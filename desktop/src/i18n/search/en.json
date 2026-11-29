@@ -1521,6 +1521,16 @@
     "high quality streams access",
     "extra soundcloud permissions"
   ],
+  "mobileLink.uq.title": [
+    "go plus",
+    "use my go+ subscription",
+    "share my go+",
+    "stop using my go+",
+    "lend my subscription",
+    "upgrade tracks with my subscription",
+    "go+ background upgrade",
+    "soundcloud go plus account"
+  ],
   "settings.liveBackground": [
     "animated background",
     "moving glow",

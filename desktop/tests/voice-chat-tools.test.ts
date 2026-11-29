@@ -61,6 +61,7 @@ test('only the tools the model must hear back from ask for another round', () =>
       'player_buttons',
       'together',
       'open_rooms',
+      'go_plus_quality',
     ],
   );
 });
@@ -573,6 +574,19 @@ test('dislike and superlike rate the current track and a full quota goes back to
     'superlike:true',
     'superlike:false',
   ]);
+});
+
+test('go_plus_quality reads and turns the Go+ switch and says why it is not there', async () => {
+  const { app, run } = setup();
+  assert.deepEqual((await run('go_plus_quality')).result, { ok: true, on: true });
+  assert.deepEqual((await run('go_plus_quality', { on: false })).result, { ok: true, on: false });
+  assert.deepEqual((await run('go_plus_quality')).result, { ok: true, on: false });
+  assert.equal((await run('go_plus_quality', { on: 'maybe' })).result.reason, 'bad_args:on');
+  app.goPlus = { state: 'no_go_plus' };
+  const missing = await run('go_plus_quality', { on: true });
+  assert.deepEqual(missing.result, { ok: false, reason: 'no_go_plus' });
+  assert.equal(missing.returns, true);
+  assert.deepEqual(app.calls, ['go_plus:read', 'go_plus:false', 'go_plus:read', 'go_plus:true']);
 });
 
 test('together opens a room with a copied invite, refuses a second one and leaves', async () => {

@@ -3104,6 +3104,10 @@
   "mobileLink": {
     "title": "SoundCloud extended access",
     "desc": "Your own Go+, comment likes and reactions",
+    "uq": {
+      "title": "Use my Go+ for UQ",
+      "desc": "Upgrades tracks in the background"
+    },
     "state": {
       "off": "Not linked",
       "active": "Active",

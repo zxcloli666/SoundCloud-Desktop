@@ -68,6 +68,13 @@ export function unlinkMobile(): Promise<void> {
   return apiRequest<void>('/auth/mobile', { method: 'DELETE' });
 }
 
+export function chooseUq(optIn: boolean): Promise<MobileAccess> {
+  return apiRequest<MobileAccess>('/me/mobile/uq', {
+    method: 'PUT',
+    body: JSON.stringify({ optIn }),
+  });
+}
+
 export function describeSubmitError(error: unknown): SubmitFailure {
   if (error instanceof ApiError) {
     return { status: error.status, code: error.code, retryAfterSeconds: error.retryAfterSeconds };

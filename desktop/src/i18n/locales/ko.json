@@ -3041,6 +3041,10 @@
   "mobileLink": {
     "title": "SoundCloud 확장 액세스",
     "desc": "내 Go+, 댓글 좋아요와 반응",
+    "uq": {
+      "title": "내 Go+를 UQ에 사용",
+      "desc": "백그라운드에서 트랙을 개선합니다"
+    },
     "state": {
       "off": "연결 안 됨",
       "active": "활성",

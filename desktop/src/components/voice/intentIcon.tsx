@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  AudioLines,
   Compass,
   Disc3,
   FastForward,
@@ -112,6 +113,7 @@ const TOOL_ICONS: Record<string, (size: number) => ReactNode> = {
   superlike: (s) => <Star size={s} />,
   together: (s) => <Users size={s} />,
   open_rooms: (s) => <Radio size={s} />,
+  go_plus_quality: (s) => <AudioLines size={s} />,
   ask_user: (s) => <Ear size={s} />,
   talk_mode: (s) => <MessageCircle size={s} />,
 };

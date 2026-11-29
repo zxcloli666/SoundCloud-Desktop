@@ -7,7 +7,7 @@ import {
 } from '../src/lib/player-zones.ts';
 import type { Brief } from '../src/lib/voice/chat/context';
 import { addNote, dropNote } from '../src/lib/voice/chat/notes.ts';
-import type { AppPort, ButtonPlace } from '../src/lib/voice/chat/ports';
+import type { AppPort, ButtonPlace, GoPlusUq } from '../src/lib/voice/chat/ports';
 import type { SettingKey, SettingValue } from '../src/lib/voice/chat/settings';
 import type {
   ChatBody,
@@ -44,6 +44,7 @@ export interface FakeApp extends AppPort {
   looking: ButtonPlace;
   playerShown: boolean;
   placed: Record<ButtonPlace, Placed[]>;
+  goPlus: GoPlusUq;
 }
 
 const SURFACES: Record<ButtonPlace, Surface> = { bar: 'player', home: 'deck' };
@@ -61,6 +62,7 @@ export function fakeApp(): FakeApp {
     looking: 'bar',
     playerShown: true,
     placed: { bar: defaultPlacement('player'), home: defaultPlacement('deck') },
+    goPlus: { state: 'ok', on: true },
     view: {
       page: 'search',
       title: 'Поиск',
@@ -184,6 +186,11 @@ export function fakeApp(): FakeApp {
     playStation: async (station) => {
       calls.push(`station:${station}`);
       return station !== 'fresh_drops';
+    },
+    goPlusUq: async (on) => {
+      calls.push(`go_plus:${on ?? 'read'}`);
+      if (app.goPlus.state === 'ok' && on !== null) app.goPlus = { state: 'ok', on };
+      return app.goPlus;
     },
     dislike: async (on) => {
       calls.push(`dislike:${on}`);

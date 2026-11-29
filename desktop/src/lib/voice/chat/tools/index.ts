@@ -4,6 +4,7 @@ import { readArgs } from '../args.ts';
 import { candidatesOf } from '../context.ts';
 import type { AppPort } from '../ports';
 import type { ChatTool, Ran, ToolEnv, ToolRun } from '../types';
+import { accountTools } from './account.ts';
 import { appTools } from './app.ts';
 import { buttonTools } from './buttons.ts';
 import { catalogTools } from './catalog.ts';
@@ -29,6 +30,7 @@ export function chatTools(player: PlayerPort, app: AppPort, offered: Entity[]): 
     ...stationTools(app),
     ...tasteTools(app),
     ...togetherTools(app),
+    ...accountTools(app),
     ...talkTools(),
     ...memoryTools(app),
   ];

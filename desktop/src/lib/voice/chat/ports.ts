@@ -1,4 +1,5 @@
 import type { AppIconId } from '../../app-icons';
+import type { UqBlock } from '../../mobile-link/go-plus';
 import type { ButtonAct, PlacementMap, Zone } from '../../player-zones';
 import type { PlaylistPlace } from '../../playlist-edits';
 import type { ItemKind, Screen, ScrollTo } from '../screen/shape';
@@ -84,6 +85,8 @@ export type ButtonDone =
   | { state: 'ok'; place: ButtonPlace; zone: Zone; position: number; hidden: boolean }
   | { state: 'no_button' | 'no_zone' | 'bad_zone' };
 
+export type GoPlusUq = { state: 'ok'; on: boolean } | { state: UqBlock | 'failed' };
+
 export interface AppPort {
   resolve(query: string, kinds: EntityKind[]): Promise<Entity[]>;
   open(page: Page, query: string, section: SettingsSection | null): OpenResult;
@@ -115,4 +118,5 @@ export interface AppPort {
   buttons(): Record<ButtonPlace, PlacementMap>;
   placeButton(ask: ButtonAsk): ButtonDone;
   playStation(station: Station): Promise<boolean>;
+  goPlusUq(on: boolean | null): Promise<GoPlusUq>;
 }
