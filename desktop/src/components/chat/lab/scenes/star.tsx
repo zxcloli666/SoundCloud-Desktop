@@ -99,6 +99,17 @@ const PLANS: PlansResponse = {
       shared: true,
     },
     {
+      id: 'crypto_tg',
+      tag: 'world',
+      currency: 'RUB',
+      flow: 'open',
+      bind: null,
+      renew_plans: [],
+      period_days: null,
+      gift: true,
+      shared: true,
+    },
+    {
       id: 'stars',
       tag: 'world',
       currency: 'XTR',
@@ -453,7 +464,7 @@ const STATES: { id: string; title: string; setup: Setup }[] = [
       kit.after(() => press('[data-recipient="gift"]'));
     },
   },
-  ...(['sbp', 'card_ru', 'card_intl', 'crypto', 'stars'] as const).map((method) => ({
+  ...(['sbp', 'card_ru', 'card_intl', 'crypto', 'crypto_tg', 'stars'] as const).map((method) => ({
     id: `checkout-${method}`,
     title: `checkout, ${method}`,
     setup: (kit: LabKit) => {
@@ -620,6 +631,32 @@ const STATES: { id: string; title: string; setup: Setup }[] = [
       });
       kit.after(async () => {
         await pick('crypto');
+        await pay();
+      });
+    },
+  },
+  {
+    id: 'pay-open-crypto-tg',
+    title: 'pay, crypto invoice in Telegram',
+    setup: (kit) => {
+      kit.star(false);
+      world({
+        sub: FREE,
+        placed: order(
+          {
+            type: 'open',
+            url: 'https://t.me/CryptoBot?start=IVlab',
+            alt: [
+              { kind: 'app', url: 'https://t.me/CryptoBot?start=IVlab' },
+              { kind: 'web', url: 'https://pay.lab/cryptobot' },
+              { kind: 'mini', url: 'https://t.me/CryptoBot/app?startapp=invoice-lab' },
+            ],
+          },
+          { method: 'crypto_tg' },
+        ),
+      });
+      kit.after(async () => {
+        await pick('crypto_tg');
         await pay();
       });
     },

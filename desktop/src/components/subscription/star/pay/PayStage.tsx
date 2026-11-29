@@ -57,11 +57,6 @@ const StageBody = memo(function StageBody({
   const payOnce = usePayOnce();
   const view = usePayStage(first, order, phase, api.retryLast);
   const title = t(`starpass.method.${tileOf(first.method).i18n}.title`);
-  const other = (
-    <Btn tone="quiet" onClick={api.goMethod}>
-      {t('starpass.changeMethod')}
-    </Btn>
-  );
 
   switch (view.kind) {
     case 'refreshing':
@@ -80,6 +75,7 @@ const StageBody = memo(function StageBody({
       return (
         <StageLayout
           data-ui="star-pay-failed"
+          onChangeMethod={api.goMethod}
           visual={
             <Orb tone="bad">
               <X size={24} />
@@ -101,7 +97,6 @@ const StageBody = memo(function StageBody({
             </Btn>
           )}
           {payOnce && <Btn onClick={payOnce}>{t('starpass.bind.payOnce')}</Btn>}
-          {other}
         </StageLayout>
       );
     case 'confirm':
@@ -123,6 +118,7 @@ const StageBody = memo(function StageBody({
       return (
         <StageLayout
           data-ui="star-pay-qr"
+          onChangeMethod={api.goMethod}
           visual={<QrCode payload={view.action.qr} size={184} margin={12} />}
           title={title}
           aside={<TimeRing until={order.expires_at} />}
@@ -145,13 +141,13 @@ const StageBody = memo(function StageBody({
               <ExternalLink size={13} />
             </Btn>
           )}
-          {other}
         </StageLayout>
       );
     case 'open':
       return (
         <StageLayout
           data-ui="star-pay-open"
+          onChangeMethod={api.goMethod}
           visual={
             <Orb tone="wait">
               <ExternalLink size={22} />
@@ -175,7 +171,6 @@ const StageBody = memo(function StageBody({
               <ExternalLink size={14} />
             </Btn>
           )}
-          {other}
         </StageLayout>
       );
     default:

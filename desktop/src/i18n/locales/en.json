@@ -2048,6 +2048,10 @@
         "title": "Crypto",
         "body": "On-chain, direct"
       },
+      "cryptoTg": {
+        "title": "CryptoBot",
+        "body": "Wallet in Telegram"
+      },
       "tgStars": {
         "title": "Telegram Stars",
         "body": "pay with TG stars"

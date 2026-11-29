@@ -49,6 +49,7 @@ const CARD_INTL = method({
   shared: false,
 });
 const CRYPTO = method({ id: 'crypto', tag: 'world' });
+const CRYPTO_TG = method({ id: 'crypto_tg', tag: 'world' });
 const STARS = method({
   id: 'stars',
   tag: 'world',
@@ -61,7 +62,7 @@ const PLANS = {
   api: 2,
   plans: [],
   shared: [],
-  methods: [STARS, CRYPTO, CARD_INTL, CARD_RU, SBP],
+  methods: [STARS, CRYPTO_TG, CRYPTO, CARD_INTL, CARD_RU, SBP],
 } as PlansResponse;
 
 const SOLO: RouteContext = { planId: 'm1', gift: false, shared: false };
@@ -69,7 +70,7 @@ const SOLO: RouteContext = { planId: 'm1', gift: false, shared: false };
 test('methods come in a fixed order whatever order pay sends', () => {
   assert.deepEqual(
     payMethods(PLANS).map((m) => m.id),
-    ['sbp', 'card_ru', 'card_intl', 'crypto', 'stars'],
+    ['sbp', 'card_ru', 'card_intl', 'crypto', 'crypto_tg', 'stars'],
   );
 });
 

@@ -219,7 +219,7 @@ desktop/
 
 ## Оплата STAR (pay api 2)
 
-Клиент не знает провайдеров: в коде и i18n нет их имён, маршрут выбирает pay. Подписи и значки способов (`sbp`, `card_ru`, `card_intl`, `crypto`, `stars`) лежат в клиенте по id способа (`components/subscription/methods.ts`); новый вид способа требует релиза.
+Клиент не знает провайдеров: в коде и i18n нет их имён, маршрут выбирает pay. Подписи и значки способов (`sbp`, `card_ru`, `card_intl`, `crypto`, `crypto_tg`, `stars`) лежат в клиенте по id способа (`components/subscription/methods.ts`); новый вид способа требует релиза.
 
 - `lib/pay-client.ts` шлёт на каждый запрос `x-app-version` (версия приложения) и `x-pay-caps` (`runner=2; flows=open,qr,card_form,confirm`, без ключей раннера `runner=0; flows=open,qr`). Ответ api 2 без `"api": 2` это ошибка `PayShapeError`, а не старый формат.
 - `GET /api/plans` → `methods`: переключатель автопродления доступен только для планов из `renew_plans`. Без автопродления на способе с привязкой pay списывает один раз (`recurring: false`), сначала привязка, если её нет. `gift`/`shared` из способа решают, можно ли подарок и общий тариф.

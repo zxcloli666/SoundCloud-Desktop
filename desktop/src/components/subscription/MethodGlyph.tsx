@@ -59,6 +59,26 @@ export const MethodGlyph = memo(function MethodGlyph({
           />
         </svg>
       );
+    case 'crypto_tg':
+      return (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <rect
+            x="3"
+            y="6"
+            width="18"
+            height="13"
+            rx="3"
+            stroke="var(--color-accent)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M3 10h13a2 2 0 012 2v0a2 2 0 01-2 2H3"
+            stroke="var(--color-accent)"
+            strokeWidth="1.5"
+          />
+          <circle cx="16.5" cy="12" r="1.2" fill="var(--color-accent)" />
+        </svg>
+      );
     case 'stars':
       return (
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>

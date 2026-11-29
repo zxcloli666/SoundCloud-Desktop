@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Btn } from '../ui/Btn';
 
 export function StageLayout({
   'data-ui': ui,
@@ -7,6 +9,7 @@ export function StageLayout({
   hint,
   aside,
   children,
+  onChangeMethod,
 }: {
   'data-ui': string;
   visual: ReactNode;
@@ -14,7 +17,9 @@ export function StageLayout({
   hint?: ReactNode;
   aside?: ReactNode;
   children?: ReactNode;
+  onChangeMethod?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div data-ui={ui} className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
       <div className="shrink-0">{visual}</div>
@@ -29,6 +34,13 @@ export function StageLayout({
         {children && (
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
             {children}
+          </div>
+        )}
+        {onChangeMethod && (
+          <div className="mt-2 flex justify-center sm:justify-start">
+            <Btn tone="quiet" onClick={onChangeMethod}>
+              {t('starpass.changeMethod')}
+            </Btn>
           </div>
         )}
       </div>

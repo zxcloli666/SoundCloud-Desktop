@@ -1970,6 +1970,10 @@
         "title": "Kripto",
         "body": "On-chain, doğrudan"
       },
+      "cryptoTg": {
+        "title": "CryptoBot",
+        "body": "Telegram cüzdanı"
+      },
       "tgStars": {
         "title": "Telegram Stars",
         "body": "TG yıldızlarıyla öde"

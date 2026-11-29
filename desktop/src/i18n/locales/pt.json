@@ -1961,6 +1961,10 @@
         "title": "Cripto",
         "body": "On-chain, direto"
       },
+      "cryptoTg": {
+        "title": "CryptoBot",
+        "body": "Carteira no Telegram"
+      },
       "tgStars": {
         "title": "Telegram Stars",
         "body": "pague com estrelas do TG"

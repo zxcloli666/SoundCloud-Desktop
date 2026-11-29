@@ -18,13 +18,14 @@ export interface Route {
   viaBind: boolean;
 }
 
-const ORDER: MethodId[] = ['sbp', 'card_ru', 'card_intl', 'crypto', 'stars'];
+const ORDER: MethodId[] = ['sbp', 'card_ru', 'card_intl', 'crypto', 'crypto_tg', 'stars'];
 
 const I18N: Record<MethodId, string> = {
   sbp: 'sbp',
   card_ru: 'cardRu',
   card_intl: 'cardIntl',
   crypto: 'crypto',
+  crypto_tg: 'cryptoTg',
   stars: 'tgStars',
 };
 
@@ -33,6 +34,7 @@ const TAGS: Record<MethodId, string> = {
   card_ru: '3-D SECURE',
   card_intl: 'USD',
   crypto: 'ON-CHAIN',
+  crypto_tg: '@CryptoBot',
   stars: '★',
 };
 

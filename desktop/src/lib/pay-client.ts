@@ -73,7 +73,7 @@ const shaped = <T>(path: string, init?: RequestInit) => payRequest<T>(path, init
 const post = <T>(path: string, body?: object) =>
   shaped<T>(path, { method: 'POST', body: body ? JSON.stringify(body) : undefined });
 
-export type MethodId = 'sbp' | 'card_ru' | 'card_intl' | 'crypto' | 'stars';
+export type MethodId = 'sbp' | 'card_ru' | 'card_intl' | 'crypto' | 'crypto_tg' | 'stars';
 export type Currency = 'RUB' | 'USD' | 'XTR';
 
 export interface Price {

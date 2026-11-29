@@ -2097,6 +2097,10 @@
         "title": "Криптовалюта",
         "body": "On-chain, напрямую"
       },
+      "cryptoTg": {
+        "title": "CryptoBot",
+        "body": "Кошелёк в Telegram"
+      },
       "tgStars": {
         "title": "Telegram Stars",
         "body": "оплата звёздами TG"

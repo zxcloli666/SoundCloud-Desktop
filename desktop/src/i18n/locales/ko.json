@@ -1888,6 +1888,10 @@
         "title": "암호화폐",
         "body": "온체인 직접 결제"
       },
+      "cryptoTg": {
+        "title": "CryptoBot",
+        "body": "텔레그램 지갑"
+      },
       "tgStars": {
         "title": "Telegram Stars",
         "body": "TG Stars로 결제"

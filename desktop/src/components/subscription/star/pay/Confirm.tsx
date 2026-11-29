@@ -22,6 +22,7 @@ export const Confirm = memo(function Confirm({
   return (
     <StageLayout
       data-ui="star-pay-confirm"
+      onChangeMethod={onChangeMethod}
       visual={
         <Orb tone={failed ? 'bad' : 'wait'}>{failed ? <X size={24} /> : <Lock size={22} />}</Orb>
       }
@@ -52,9 +53,6 @@ export const Confirm = memo(function Confirm({
           {t('starpass.confirm.reopen')}
         </Btn>
       )}
-      <Btn tone="quiet" onClick={onChangeMethod}>
-        {t('starpass.changeMethod')}
-      </Btn>
     </StageLayout>
   );
 });
