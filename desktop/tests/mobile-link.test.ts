@@ -11,6 +11,7 @@ import {
   reachedStep,
   wasSeen,
 } from '../src/lib/mobile-link/flow.ts';
+import { uqAccess } from '../src/lib/mobile-link/go-plus.ts';
 
 test('server statuses map to phases', () => {
   assert.equal(phaseOfStatus('waiting', 'pending'), 'waiting');
@@ -77,4 +78,23 @@ test('the step marker only moves forward', () => {
 
 test('polling speeds up once the code is sent', () => {
   assert.ok(pollDelay('received') < pollDelay('waiting'));
+});
+
+test('the Go+ switch is there only for a linked active Go+ account', () => {
+  const goPlus = {
+    available: true,
+    linked: true,
+    status: 'active',
+    plan: 'high_tier',
+    planSeenAt: '2026-11-29T10:00:00Z',
+    uqOptIn: true,
+  } as const;
+  assert.equal(uqAccess(goPlus), goPlus);
+  assert.equal(uqAccess(undefined), 'unavailable');
+  assert.equal(uqAccess(null), 'unavailable');
+  assert.equal(uqAccess({ ...goPlus, available: false }), 'unavailable');
+  assert.equal(uqAccess({ ...goPlus, linked: false }), 'not_linked');
+  assert.equal(uqAccess({ ...goPlus, status: 'relink_required' }), 'relink_needed');
+  assert.equal(uqAccess({ ...goPlus, plan: 'free' }), 'no_go_plus');
+  assert.equal(uqAccess({ ...goPlus, plan: null }), 'no_go_plus');
 });

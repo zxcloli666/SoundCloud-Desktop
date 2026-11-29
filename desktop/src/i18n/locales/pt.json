@@ -3219,6 +3219,10 @@
   "mobileLink": {
     "title": "Acesso estendido do SoundCloud",
     "desc": "Seu próprio Go+, curtidas em comentários e reações",
+    "uq": {
+      "title": "Usar meu Go+ para UQ",
+      "desc": "Melhora as faixas em segundo plano"
+    },
     "state": {
       "off": "Não conectado",
       "active": "Ativo",

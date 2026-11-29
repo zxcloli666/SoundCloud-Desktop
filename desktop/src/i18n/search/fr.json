@@ -1468,6 +1468,14 @@
     "accès aux flux haute qualité",
     "permissions supplémentaires soundcloud"
   ],
+  "mobileLink.uq.title": [
+    "go plus",
+    "utiliser mon abonnement go+",
+    "partager mon go+",
+    "ne plus utiliser mon go+",
+    "monter les morceaux avec mon abonnement",
+    "compte soundcloud go plus"
+  ],
   "settings.liveBackground": [
     "fond animé",
     "halo en mouvement",

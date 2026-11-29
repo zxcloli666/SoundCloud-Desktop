@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Smartphone, User } from '../../../lib/icons';
 import { useAppStatusStore } from '../../../stores/app-status';
 import { useAuthStore } from '../../../stores/auth';
+import { GoPlusUqRow } from '../../mobile-link/GoPlusUqRow';
 import { MobileAccessRow } from '../../mobile-link/MobileAccessRow';
 import { SyncStatusRow } from '../../sync/SyncStatusRow';
 import { Avatar } from '../../ui/Avatar';
@@ -61,6 +62,7 @@ export function AccountCard() {
       <Profile />
       <SyncStatusRow />
       <MobileAccessRow />
+      <GoPlusUqRow />
       <Block className="flex flex-wrap items-center justify-between gap-2 py-3">
         <button type="button" onClick={() => setTransferOpen(true)} className="set-btn">
           <Smartphone size={14} />

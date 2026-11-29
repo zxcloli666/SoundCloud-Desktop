@@ -11,7 +11,7 @@ const ACCESS_STALE_MS = 60_000;
 
 type LinkNeed = 'link' | 'relink';
 
-const accessQuery = {
+export const accessQuery = {
   queryKey: MOBILE_ACCESS_KEY,
   queryFn: fetchMobileAccess,
   staleTime: ACCESS_STALE_MS,

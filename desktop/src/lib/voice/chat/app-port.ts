@@ -11,6 +11,7 @@ import type { Screen, ScrollTo } from '../screen/shape';
 import { readScreen } from '../screen/snapshot';
 import { useVoiceStore } from '../store';
 import { buttons, placeButton } from './app-buttons';
+import { goPlusUq } from './app-go-plus';
 import { toPlaylist } from './app-playlist';
 import { applySetting, readSettings } from './app-settings';
 import { setEffect, setSleep, showSoundView } from './app-sound';
@@ -128,4 +129,5 @@ export const appPort: AppPort = {
   buttons,
   placeButton,
   playStation,
+  goPlusUq,
 };

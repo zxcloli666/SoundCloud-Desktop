@@ -3136,6 +3136,10 @@
   "mobileLink": {
     "title": "SoundCloud genişletilmiş erişim",
     "desc": "Kendi Go+ aboneliğin, yorum beğenileri ve tepkiler",
+    "uq": {
+      "title": "Go+ aboneliğimi UQ için kullan",
+      "desc": "Parçaları arka planda iyileştirir"
+    },
     "state": {
       "off": "Bağlı değil",
       "active": "Etkin",
