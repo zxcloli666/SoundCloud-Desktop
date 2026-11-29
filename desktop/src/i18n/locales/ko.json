@@ -3040,6 +3040,7 @@
   },
   "mobileLink": {
     "title": "SoundCloud 확장 액세스",
+    "desc": "내 Go+, 댓글 좋아요와 반응",
     "state": {
       "off": "연결 안 됨",
       "active": "활성",

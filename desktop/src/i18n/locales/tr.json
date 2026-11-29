@@ -3135,6 +3135,7 @@
   },
   "mobileLink": {
     "title": "SoundCloud genişletilmiş erişim",
+    "desc": "Kendi Go+ aboneliğin, yorum beğenileri ve tepkiler",
     "state": {
       "off": "Bağlı değil",
       "active": "Etkin",

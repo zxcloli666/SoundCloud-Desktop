@@ -57,7 +57,7 @@ export function MobileAccessRow() {
   return (
     <Row
       title={t('mobileLink.title')}
-      desc={running ? t('mobileLink.hint.minutes', { count: flow.minutes }) : undefined}
+      desc={running ? t('mobileLink.hint.minutes', { count: flow.minutes }) : t('mobileLink.desc')}
     >
       <span
         data-ui="mobile-access-badge"

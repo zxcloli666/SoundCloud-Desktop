@@ -3103,6 +3103,7 @@
   },
   "mobileLink": {
     "title": "SoundCloud extended access",
+    "desc": "Your own Go+, comment likes and reactions",
     "state": {
       "off": "Not linked",
       "active": "Active",

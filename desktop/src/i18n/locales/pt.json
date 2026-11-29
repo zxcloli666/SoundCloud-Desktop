@@ -3218,6 +3218,7 @@
   },
   "mobileLink": {
     "title": "Acesso estendido do SoundCloud",
+    "desc": "Seu próprio Go+, curtidas em comentários e reações",
     "state": {
       "off": "Não conectado",
       "active": "Ativo",
