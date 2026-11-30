@@ -23,6 +23,13 @@ fn main() {
     let app = tauri::Builder::default()
         .setup(move |app| {
             let mut setup = setup.take().expect("setup runs once");
+            #[cfg(target_os = "macos")]
+            {
+                let handle = app.handle().clone();
+                setup.on_main_thread(move |job| {
+                    let _ = handle.run_on_main_thread(job);
+                });
+            }
             let window = Arc::new(MainWindow::new(app.handle().clone()));
             setup.dialogs.window = Some(window.dialog_runner());
             let dev_ui = std::env::var("SCD_DEV_UI").ok();

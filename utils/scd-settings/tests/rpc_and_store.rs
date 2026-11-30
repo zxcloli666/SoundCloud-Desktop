@@ -57,7 +57,7 @@ async fn patch_validates_clamps_and_updates_slice() {
             "wallhavenApiKey": "  key ",
             "customFontName": "  My \"Font\"  (x) ",
             "trackColumns": {"plays": 10, "time": 500},
-            "globalHotkeys": {"mute": " Control+M "}
+            "globalHotkeys": {"mute": " Control+KeyM "}
         }),
     )
     .await
@@ -77,7 +77,7 @@ async fn patch_validates_clamps_and_updates_slice() {
     assert_eq!(next.track_columns.plays, Some(40));
     assert_eq!(next.track_columns.time, Some(160));
     assert_eq!(next.track_columns.likes, None);
-    assert_eq!(next.global_hotkeys.mute, "Control+M");
+    assert_eq!(next.global_hotkeys.mute, "Control+KeyM");
     assert_eq!(next.global_hotkeys.play_pause, "Control+Alt+Space");
     assert_eq!(handle.get(), next);
     assert_eq!(handle.slice().get(), next);
@@ -369,11 +369,44 @@ async fn hotkeys_and_layouts() {
     let next = call(
         &app,
         "settings.desktop_set_global_hotkey",
-        json!({"action": "like", "accelerator": " Control+L "}),
+        json!({"action": "like", "accelerator": " Super+Shift+KeyL "}),
     )
     .await
     .unwrap();
-    assert_eq!(next.global_hotkeys.like, "Control+L");
+    assert_eq!(next.global_hotkeys.like, "Shift+Super+KeyL");
+    for bad in [
+        "KeyL",
+        "Control+M",
+        "Control+KeyK",
+        "Control+MediaPlayPause",
+        "Control+Alt+Space",
+        "Control+Alt+Unknown",
+    ] {
+        let err = call(
+            &app,
+            "settings.desktop_set_global_hotkey",
+            json!({"action": "mute", "accelerator": bad}),
+        )
+        .await
+        .unwrap_err();
+        assert!(!err.is_empty(), "{bad} should fail");
+    }
+    let err = call(
+        &app,
+        "settings.desktop_patch",
+        json!({"globalHotkeys": {"mute": "Control+Alt+Space"}}),
+    )
+    .await
+    .unwrap_err();
+    assert!(err.contains("playPause"), "{err}");
+    let cleared = call(
+        &app,
+        "settings.desktop_set_global_hotkey",
+        json!({"action": "like", "accelerator": "   "}),
+    )
+    .await
+    .unwrap();
+    assert_eq!(cleared.global_hotkeys.like, "");
     let next = call(&app, "settings.desktop_reset_global_hotkeys", Value::Null)
         .await
         .unwrap();

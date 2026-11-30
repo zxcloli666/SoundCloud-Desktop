@@ -6,7 +6,7 @@ use crate::args::{
     ArtistArgs, ColorArgs, HotkeyArgs, IdArgs, LayoutScopeArgs, PerfModeArgs, PinPlaylistArgs,
     PresetArgs, RenamePlaylistArgs, ReorderPlaylistsArgs, SetLayoutArgs, TrackColumnArgs, UrnArgs,
 };
-use crate::hotkeys::GlobalHotkeys;
+use crate::hotkeys::{self, GlobalHotkeys};
 use crate::patch::{DesktopPatch, DesktopResetArgs, apply_patch, apply_reset};
 use crate::types::DesktopSettings;
 use crate::{pins, theme};
@@ -174,8 +174,7 @@ async fn refresh_pinned_artist(app: App, args: ArtistArgs) -> Result<DesktopSett
 
 async fn set_global_hotkey(app: App, args: HotkeyArgs) -> Result<DesktopSettings, RpcError> {
     edit(&app, |s| {
-        *s.global_hotkeys.slot(args.action) = args.accelerator;
-        Ok(())
+        hotkeys::set_binding(&mut s.global_hotkeys, args.action, &args.accelerator)
     })
 }
 

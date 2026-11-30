@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use scd_dialogs::DialogsConfig;
+use scd_hotkeys::HotkeysConfig;
 use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
 use scd_opener::OpenerConfig;
 
@@ -16,6 +17,7 @@ pub struct Setup {
     pub log_dir: PathBuf,
     pub autostart: scd_autostart::AutostartConfig,
     pub dialogs: DialogsConfig,
+    pub hotkeys: HotkeysConfig,
     pub instance: InstanceConfig,
     pub opener: OpenerConfig,
     pub api: sc_api::Endpoints,
@@ -35,6 +37,7 @@ impl Setup {
         Ok(Self {
             autostart: scd_autostart::AutostartConfig::system(),
             dialogs: DialogsConfig::default(),
+            hotkeys: HotkeysConfig::system(),
             instance: InstanceConfig::system(),
             health: true,
             ffmpeg: true,
@@ -68,6 +71,13 @@ impl Setup {
         }
     }
 
+    pub fn on_main_thread(
+        &mut self,
+        dispatch: impl Fn(Box<dyn FnOnce() + Send>) + Send + Sync + 'static,
+    ) {
+        self.hotkeys.on_main_thread(dispatch);
+    }
+
     fn with_dirs(data_dir: PathBuf, cache_dir: PathBuf, log_dir: PathBuf) -> Self {
         let opener = OpenerConfig::new(vec![data_dir.clone(), cache_dir.clone(), log_dir.clone()]);
         Self {
@@ -76,6 +86,7 @@ impl Setup {
             log_dir,
             autostart: scd_autostart::AutostartConfig::system(),
             dialogs: DialogsConfig::default(),
+            hotkeys: HotkeysConfig::disabled(),
             instance: InstanceConfig::system(),
             opener,
             api: sc_api::Endpoints::default(),

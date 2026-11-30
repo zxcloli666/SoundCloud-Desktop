@@ -27,6 +27,7 @@ export type BulkProgress = { phase: BulkPhase, scope: string, total: number, don
 export type BulkStartArgs = { scope: string, entries: Array<Entry>, };
 export type BulkView = { active: BulkProgress | null, finished: BulkProgress | null, };
 export type CacheInventoryEntry = { urn: string, bytes: number, stage: Stage, liked: boolean, quality: PlaybackQuality | null, source: DownloadSource | null, durationMs: number | null, expectedDurationMs: number | null, modifiedAt: number | null, };
+export type ChordProblem = "needsModifier" | "mediaKey" | "unsupported" | "reserved" | "invalid";
 export type ClientMsg = { "type": "subscribe", keys: Array<string>, } | { "type": "unsubscribe", keys: Array<string>, };
 export type CloseAction = "tray" | "quit";
 export type CollectionArgs = { scope: string, meta: CollectionMeta, tracks: Array<Track>, };
@@ -101,6 +102,12 @@ export type HostVerdict = "unknown" | "up" | "down";
 export type Hosts = { main: HostVerdict, star: HostVerdict, net: NetVerdict, remote: HostVerdict, routeBlocked: boolean, mainDegraded: boolean, reachable: boolean, probing: boolean, incident: number, modalDismissed: boolean, bannerDismissed: boolean, failover: Failover, };
 export type HotkeyAction = "playPause" | "next" | "prev" | "volumeUp" | "volumeDown" | "mute" | "like" | "seekForward" | "seekBack";
 export type HotkeyArgs = { action: HotkeyAction, accelerator: string, };
+export type HotkeyBackend = "native" | "wayland" | "unavailable";
+export type HotkeyStatus = "registered" | "taken" | "unsupported";
+export type HotkeysStatus = { backend: HotkeyBackend, suspended: boolean, statuses: { [key in HotkeyAction]?: HotkeyStatus }, };
+export type HotkeysSuspendArgs = { suspended: boolean, };
+export type HotkeysValidateArgs = { accelerator: string, };
+export type HotkeysValidation = { valid: boolean, accelerator: string | null, problem: ChordProblem | null, };
 export type IdArgs = { id: string, };
 export type IndexState = "pending" | "indexed" | "failed" | "too_long" | "unknown";
 export type InstanceLink = { "kind": "auth", code: string, state: string, };
@@ -422,6 +429,9 @@ export type Methods = {
   "cache.upgrade": { args: EnsureArgs, out: boolean };
   "dialogs.pick": { args: DialogPickArgs, out: Array<string> };
   "dialogs.save": { args: DialogSaveArgs, out: string | null };
+  "hotkeys.set_suspended": { args: HotkeysSuspendArgs, out: HotkeysStatus };
+  "hotkeys.status": { args: null, out: HotkeysStatus };
+  "hotkeys.validate": { args: HotkeysValidateArgs, out: HotkeysValidation };
   "instance.parse_link": { args: ParseLinkArgs, out: InstanceLink };
   "instance.take_pending": { args: null, out: InstanceLink | null };
   "library.aura_set": { args: LibraryAura, out: boolean };
@@ -589,6 +599,7 @@ export type Slices = {
   "cache.bulk": BulkView;
   "cache.offline": OfflineView;
   "cache.saved": Saved;
+  "hotkeys.status": HotkeysStatus;
   "instance.state": InstanceState;
   "library.blocked": Array<BlockedArtist>;
   "library.counts": ReactionCounts;

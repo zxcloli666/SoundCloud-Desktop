@@ -14,6 +14,9 @@ async fn export_typescript() {
         "autostart.set_minimized",
         "dialogs.pick",
         "dialogs.save",
+        "hotkeys.status",
+        "hotkeys.set_suspended",
+        "hotkeys.validate",
         "instance.parse_link",
         "instance.take_pending",
         "opener.open_url",
@@ -34,6 +37,7 @@ async fn export_typescript() {
     ];
     let slices = [
         scd_autostart::SLICE_KEY,
+        scd_hotkeys::SLICE_KEY,
         scd_instance::SLICE_KEY,
         scd_opener::SLICE_KEY,
         sc_settings::SLICE_KEY,

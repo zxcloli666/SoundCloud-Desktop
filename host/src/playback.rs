@@ -5,8 +5,9 @@ use sc_app::Builder;
 use sc_audio::{Engine, EngineConfig};
 use sc_auth::Auth;
 use sc_cache::{Bases, Deps, Transcoder};
+use sc_library::Library;
 use sc_net::Net;
-use sc_player::{Pace, Parts, Timing};
+use sc_player::{Pace, Parts, Player, Timing};
 use sc_scrobble::Scrobbler;
 use sc_settings::SettingsHandle;
 use sc_store::Store;
@@ -31,7 +32,7 @@ pub struct Playback {
     pub silent: bool,
 }
 
-pub fn register(app: &mut Builder, playback: Playback) -> Result<(), StartError> {
+pub fn register(app: &mut Builder, playback: Playback) -> Result<(Player, Library), StartError> {
     let cache_dir = app.config().cache_dir.clone();
     let player = sc_player::register(app, &playback.store, &playback.api, Timing::default())?;
     let transcoder = Arc::new(FfmpegTranscoder::new(cache_dir.join(FFMPEG_DIR)));
@@ -80,17 +81,17 @@ pub fn register(app: &mut Builder, playback: Playback) -> Result<(), StartError>
             auth: playback.auth.clone(),
         },
     )?;
-    sc_library::register(
+    let library = sc_library::register(
         app,
         sc_library::Deps {
             store: playback.store,
             api: playback.api,
             auth: playback.auth,
-            player,
+            player: player.clone(),
             settings: playback.settings,
             cache,
             timing: sc_library::Timing::default(),
         },
     )?;
-    Ok(())
+    Ok((player, library))
 }

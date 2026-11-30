@@ -1,5 +1,6 @@
 mod decrypt;
 mod host;
+mod hotkeys;
 mod modules;
 mod pins;
 mod playback;

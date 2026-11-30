@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 
+use crate::hotkeys;
 use crate::pins::{clean_artists, clean_playlists};
 use crate::types::{
     DEFAULT_ACCENT, DEFAULT_BG, DEFAULT_OBS_PORT, DEFAULT_ROTATION_MINUTES, DesktopSettings,
@@ -38,7 +39,7 @@ pub fn normalize(settings: &mut DesktopSettings) {
     settings.custom_font_name = clean_font_name(&settings.custom_font_name);
     settings.layouts.clean_all();
     settings.deck_cover_opacity = clamp_unit(settings.deck_cover_opacity, 1.0);
-    settings.global_hotkeys.trim();
+    hotkeys::clean_map(&mut settings.global_hotkeys);
     if !port_is_valid(settings.obs_port) {
         settings.obs_port = DEFAULT_OBS_PORT;
     }
