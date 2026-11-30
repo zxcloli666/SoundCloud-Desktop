@@ -5,13 +5,12 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use scd_dialogs::{
-    BUSY, DialogMode, DialogRunner, DialogSpec, DialogsConfig, LOCAL_AUDIO_EXTENSIONS,
-    UPLOAD_AUDIO_EXTENSIONS,
+    BUSY, DialogMode, DialogRunner, DialogSpec, LOCAL_AUDIO_EXTENSIONS, UPLOAD_AUDIO_EXTENSIONS,
 };
 use serde_json::json;
 use tokio::sync::{Notify, oneshot};
 
-use common::{app_with, app_with_runner};
+use common::app_with_runner;
 
 fn scripted(replies: Vec<Vec<PathBuf>>) -> (DialogRunner, Arc<Mutex<Vec<DialogSpec>>>) {
     let queue = Arc::new(Mutex::new(VecDeque::from(replies)));
@@ -236,7 +235,7 @@ async fn rejects_unknown_fields_and_invalid_cover_extension() {
 #[cfg(target_os = "macos")]
 #[tokio::test]
 async fn macos_without_window_returns_unavailable_error() {
-    let (_dir, app, _) = app_with(DialogsConfig::default());
+    let (_dir, app, _) = common::app_with(scd_dialogs::DialogsConfig::default());
     let err = app
         .dispatch("dialogs.pick", json!({ "purpose": "uploadAudio" }))
         .await
