@@ -30,6 +30,7 @@ export type CacheInventoryEntry = { urn: string, bytes: number, stage: Stage, li
 export type ChordProblem = "needsModifier" | "mediaKey" | "unsupported" | "reserved" | "invalid";
 export type ClientMsg = { "type": "subscribe", keys: Array<string>, } | { "type": "unsubscribe", keys: Array<string>, };
 export type CloseAction = "tray" | "quit";
+export type CloseDecision = "ask" | "hideToTray" | "quit";
 export type CollectionArgs = { scope: string, meta: CollectionMeta, tracks: Array<Track>, };
 export type CollectionExport = { scope: string, title: string, format: ExportFormat, status: ExportStatus, cancelling: boolean, total: number, done: number, failed: number, skipped: number, firstPath?: string | null, };
 export type CollectionInfo = { state: CollectionState, waiting?: WaitKind | null, errorCode?: string | null, queuedSince?: string | null, waitingSince?: number | null, longAt?: number | null, retryAt: number, wait?: SyncWait | null, waitAt: number, syncedItems?: number | null, delivery?: Delivery | null, unreadable: boolean, trackCount?: number | null, };
@@ -346,6 +347,10 @@ export type TrackVideo = { kind: string, url: string, offsetMs: number, loop: bo
 export type TracksSort = "popular" | "recent";
 export type TranscodeStatus = { ffmpeg: TranscoderState, incoming: number, incomingBytes: number, transcoding: number, transcodingUrns: Array<string>, clean: number, cleanBytes: number, };
 export type TranscoderState = "ready" | "preparing" | "unavailable";
+export type TrayAnchor = { cursorX?: number | null, cursorY?: number | null, rect?: TrayRect | null, };
+export type TrayBackend = "native" | "ksni" | "unavailable";
+export type TrayRect = { x: number, y: number, width: number, height: number, };
+export type TrayStatus = { available: boolean, backend: TrayBackend, reason?: string | null, closeDecision: CloseDecision, };
 export type Trigger = "manual" | "auto";
 export type Upload = { phase: UploadPhase, title: string, sent: number, total: number, problem?: UploadProblem | null, action?: UploadAction | null, reason?: string | null, retryAfter?: number | null, failedAt?: number | null, trackUrn?: string | null, };
 export type UploadAction = "signIn" | "retry" | "restart";
@@ -584,6 +589,9 @@ export type Methods = {
   "sound.set_eq_preamp": { args: SoundPreamp, out: null };
   "sound.set_fx": { args: FxPatch, out: null };
   "sound.toggle_effects": { args: null, out: null };
+  "tray.hide_popover": { args: null, out: null };
+  "tray.show_window": { args: null, out: null };
+  "tray.status": { args: null, out: TrayStatus };
   "window.close": { args: null, out: null };
   "window.is_fullscreen": { args: null, out: boolean };
   "window.minimize": { args: null, out: null };
@@ -622,6 +630,7 @@ export type Slices = {
   "sound.presets": SoundPresets;
   "sound.tokens": SoundTokens;
   "sound.track": SoundTrack;
+  "tray.status": TrayStatus;
 };
 
 export type Families = {
@@ -649,4 +658,6 @@ export type Events = {
   "player.notice": PlayerNotice;
   "player.queue_ended": QueueEnded;
   "player.skipped": TrackSkipped;
+  "tray.close_prompt": null;
+  "tray.popover": TrayAnchor;
 };

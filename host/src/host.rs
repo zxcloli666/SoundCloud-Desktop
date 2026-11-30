@@ -8,6 +8,7 @@ use scd_hotkeys::HotkeysHandle;
 use scd_http::{Server, Ui};
 use scd_instance::{InstanceError, InstanceHandle};
 use scd_opener::{NavigationPolicy, OpenerHandle, SystemOpener};
+use scd_tray::{CloseDecision, TrayHandle, TrayShellEvent};
 use tokio::runtime::Handle;
 use tokio::sync::broadcast;
 
@@ -21,6 +22,7 @@ pub struct Host {
     health: Option<HealthHandle>,
     instance: InstanceHandle,
     hotkeys: HotkeysHandle,
+    tray: TrayHandle,
 }
 
 #[derive(Debug)]
@@ -81,7 +83,7 @@ impl Host {
             opener: opener.clone(),
         };
         let mut builder = App::builder(config, Handle::current(), ports);
-        let (health, instance, hotkeys) = modules::register(&mut builder, setup, opener)?;
+        let handles = modules::register(&mut builder, setup, opener)?;
         let app = builder.build();
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),
@@ -95,9 +97,10 @@ impl Host {
             app,
             server,
             dev_ui: dev_ui.map(str::to_owned),
-            health,
-            instance,
-            hotkeys,
+            health: handles.health,
+            instance: handles.instance,
+            hotkeys: handles.hotkeys,
+            tray: handles.tray,
         })
     }
 
@@ -135,10 +138,31 @@ impl Host {
     pub fn hotkeys(&self) -> &HotkeysHandle {
         &self.hotkeys
     }
+
+    pub fn tray(&self) -> &TrayHandle {
+        &self.tray
+    }
+
+    pub fn tray_events(&self) -> broadcast::Receiver<TrayShellEvent> {
+        self.tray.shell_events()
+    }
+
+    pub fn close_decision(&self) -> CloseDecision {
+        self.tray.close_decision()
+    }
+
+    pub fn request_close(&self) -> CloseDecision {
+        self.tray.request_close()
+    }
+
+    pub fn attach_taskbar(&self, hwnd: isize) {
+        self.tray.attach_taskbar(hwnd);
+    }
 }
 
 impl Drop for Host {
     fn drop(&mut self) {
+        self.tray.shutdown();
         self.hotkeys.shutdown();
         self.instance.shutdown();
         if let Some(health) = &self.health {

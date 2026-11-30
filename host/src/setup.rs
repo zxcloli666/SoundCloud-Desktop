@@ -1,9 +1,11 @@
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use scd_dialogs::DialogsConfig;
 use scd_hotkeys::HotkeysConfig;
 use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
 use scd_opener::OpenerConfig;
+use scd_tray::TrayConfig;
 
 use crate::host::StartError;
 
@@ -20,6 +22,7 @@ pub struct Setup {
     pub hotkeys: HotkeysConfig,
     pub instance: InstanceConfig,
     pub opener: OpenerConfig,
+    pub tray: TrayConfig,
     pub api: sc_api::Endpoints,
     pub scrobble: sc_scrobble::Endpoints,
     pub bases: sc_cache::Bases,
@@ -39,6 +42,7 @@ impl Setup {
             dialogs: DialogsConfig::default(),
             hotkeys: HotkeysConfig::system(),
             instance: InstanceConfig::system(),
+            tray: TrayConfig::system(),
             health: true,
             ffmpeg: true,
             ..Self::with_dirs(
@@ -75,7 +79,10 @@ impl Setup {
         &mut self,
         dispatch: impl Fn(Box<dyn FnOnce() + Send>) + Send + Sync + 'static,
     ) {
-        self.hotkeys.on_main_thread(dispatch);
+        let shared = Arc::new(dispatch);
+        let for_hotkeys = Arc::clone(&shared);
+        self.hotkeys.on_main_thread(move |job| for_hotkeys(job));
+        self.tray.on_main_thread(move |job| shared(job));
     }
 
     fn with_dirs(data_dir: PathBuf, cache_dir: PathBuf, log_dir: PathBuf) -> Self {
@@ -89,6 +96,7 @@ impl Setup {
             hotkeys: HotkeysConfig::disabled(),
             instance: InstanceConfig::system(),
             opener,
+            tray: TrayConfig::disabled(),
             api: sc_api::Endpoints::default(),
             scrobble: sc_scrobble::Endpoints::default(),
             bases: sc_cache::Bases::default(),

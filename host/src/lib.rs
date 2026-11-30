@@ -1,3 +1,4 @@
+mod actions;
 mod decrypt;
 mod host;
 mod hotkeys;
@@ -6,6 +7,7 @@ mod pins;
 mod playback;
 mod prefs;
 mod setup;
+mod tray;
 
 pub use host::{Host, StartError};
 pub use setup::Setup;

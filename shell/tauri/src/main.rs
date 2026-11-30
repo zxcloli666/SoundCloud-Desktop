@@ -5,8 +5,9 @@ mod main_window;
 use std::sync::Arc;
 
 use scd_host::{Host, Setup};
+use scd_tray::{CloseDecision, TrayShellEvent};
 use tauri::webview::NewWindowResponse;
-use tauri::{Manager, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tokio::sync::broadcast::error::RecvError;
 
 use main_window::{MAIN, MainWindow};
@@ -23,13 +24,10 @@ fn main() {
     let app = tauri::Builder::default()
         .setup(move |app| {
             let mut setup = setup.take().expect("setup runs once");
-            #[cfg(target_os = "macos")]
-            {
-                let handle = app.handle().clone();
-                setup.on_main_thread(move |job| {
-                    let _ = handle.run_on_main_thread(job);
-                });
-            }
+            let main_handle = app.handle().clone();
+            setup.on_main_thread(move |job| {
+                let _ = main_handle.run_on_main_thread(job);
+            });
             let window = Arc::new(MainWindow::new(app.handle().clone()));
             setup.dialogs.window = Some(window.dialog_runner());
             let dev_ui = std::env::var("SCD_DEV_UI").ok();
@@ -40,7 +38,7 @@ fn main() {
             let nav_policy = host.navigation_policy();
             let popup_opener = nav_opener.clone();
             let popup_policy = nav_policy.clone();
-            WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(url))
+            let main = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(url))
                 .title("SoundCloud Desktop")
                 .inner_size(1200.0, 800.0)
                 .min_inner_size(800.0, 470.0)
@@ -52,6 +50,12 @@ fn main() {
                     NewWindowResponse::Deny
                 })
                 .build()?;
+            #[cfg(windows)]
+            if let Ok(hwnd) = main.hwnd() {
+                host.attach_taskbar(hwnd.0 as isize);
+            }
+            #[cfg(not(windows))]
+            let _ = main;
             let mut focus = host.focus_requests();
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
@@ -59,8 +63,45 @@ fn main() {
                     main_window::show(&handle);
                 }
             });
+            let mut tray_events = host.tray_events();
+            let tray_handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    match tray_events.recv().await {
+                        Ok(TrayShellEvent::ShowWindow) => main_window::show(&tray_handle),
+                        Ok(TrayShellEvent::Quit) => {
+                            tray_handle.exit(0);
+                            return;
+                        }
+                        Ok(TrayShellEvent::TogglePopover { .. })
+                        | Ok(TrayShellEvent::HidePopover)
+                        | Ok(TrayShellEvent::AskClose)
+                        | Err(RecvError::Lagged(_)) => {}
+                        Err(RecvError::Closed) => return,
+                    }
+                }
+            });
             app.manage(host);
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if window.label() != MAIN {
+                return;
+            }
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                match window.app_handle().state::<Host>().request_close() {
+                    CloseDecision::HideToTray => {
+                        api.prevent_close();
+                        let _ = window.hide();
+                    }
+                    CloseDecision::Ask => {
+                        api.prevent_close();
+                    }
+                    CloseDecision::Quit => {
+                        window.app_handle().exit(0);
+                    }
+                }
+            }
         })
         .build(tauri::generate_context!())
         .expect("the tauri shell failed");

@@ -34,12 +34,16 @@ async fn export_typescript() {
         "player.seek",
         "cache.ensure",
         "cache.preload",
+        "tray.status",
+        "tray.show_window",
+        "tray.hide_popover",
     ];
     let slices = [
         scd_autostart::SLICE_KEY,
         scd_hotkeys::SLICE_KEY,
         scd_instance::SLICE_KEY,
         scd_opener::SLICE_KEY,
+        scd_tray::SLICE_KEY,
         sc_settings::SLICE_KEY,
         scd_settings::SLICE_KEY,
         sc_netcheck::SLICE_KEY,
@@ -55,7 +59,12 @@ async fn export_typescript() {
         sc_cache::OFFLINE_KEY,
         sc_cache::BULK_KEY,
     ];
-    let events = [scd_instance::LINK_EVENT, scd_instance::FOCUS_EVENT];
+    let events = [
+        scd_instance::LINK_EVENT,
+        scd_instance::FOCUS_EVENT,
+        scd_tray::POPOVER_EVENT,
+        scd_tray::CLOSE_PROMPT_EVENT,
+    ];
     for key in methods.into_iter().chain(slices).chain(events) {
         assert!(ts.contains(&format!("\"{key}\": ")), "{key} missing");
     }
