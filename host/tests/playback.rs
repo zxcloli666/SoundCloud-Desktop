@@ -59,3 +59,25 @@ async fn a_track_played_over_rpc_loads_through_the_cache_and_the_clock_runs_on_t
     })
     .await;
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_library_and_the_sound_answer_and_the_track_family_follows_the_queue() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let mut socket = fixture.socket(&cookie).await;
+    let family = format!("track:{URN}");
+    let snapshot = subscribe(
+        &mut socket,
+        &["library.counts", "library.blocked", "sound.eq", &family],
+    )
+    .await;
+    assert!(slice(&snapshot, "library.counts").is_object());
+    assert_eq!(slice(&snapshot, "library.blocked"), &json!([]));
+    assert!(slice(&snapshot, "sound.eq").is_object());
+
+    fixture
+        .rpc(&cookie, "player.play", json!({ "track": track() }))
+        .await;
+    let entry = until(&mut socket, &family, |track| track.is_object()).await;
+    assert_eq!(entry["title"], "fixture track");
+}

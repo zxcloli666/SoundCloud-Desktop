@@ -24,6 +24,7 @@ sc-net = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewr
 sc-netcheck = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-cache = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-app = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-library = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-player = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-rpc = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-scrobble = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
@@ -39,6 +40,7 @@ sc-auth = { path = "../core-sound/crates/sc-auth" }
 sc-cache = { path = "../core-sound/crates/sc-cache" }
 sc-net = { path = "../core-sound/crates/sc-net" }
 sc-netcheck = { path = "../core-sound/crates/sc-netcheck" }
+sc-library = { path = "../core-sound/crates/sc-library" }
 sc-player = { path = "../core-sound/crates/sc-player" }
 sc-rpc = { path = "../core-sound/crates/sc-rpc" }
 sc-scrobble = { path = "../core-sound/crates/sc-scrobble" }

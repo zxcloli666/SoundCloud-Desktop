@@ -43,7 +43,7 @@ pub fn register(app: &mut Builder, playback: Playback) -> Result<(), StartError>
         app,
         Deps {
             net: playback.net,
-            api: playback.api,
+            api: playback.api.clone(),
             auth: playback.auth.clone(),
             store: playback.store.clone(),
             bases: playback.bases,
@@ -63,7 +63,7 @@ pub fn register(app: &mut Builder, playback: Playback) -> Result<(), StartError>
         &player,
         Parts {
             engine: engine.clone(),
-            cache,
+            cache: cache.clone(),
             auth: playback.auth.clone(),
             scrobbler: Some(playback.scrobbler),
             pace: Pace::default(),
@@ -74,10 +74,22 @@ pub fn register(app: &mut Builder, playback: Playback) -> Result<(), StartError>
         app,
         &playback.store,
         sc_sound::Parts {
+            player: player.clone(),
+            settings: playback.settings.clone(),
+            engine,
+            auth: playback.auth.clone(),
+        },
+    )?;
+    sc_library::register(
+        app,
+        sc_library::Deps {
+            store: playback.store,
+            api: playback.api,
+            auth: playback.auth,
             player,
             settings: playback.settings,
-            engine,
-            auth: playback.auth,
+            cache,
+            timing: sc_library::Timing::default(),
         },
     )?;
     Ok(())

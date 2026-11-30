@@ -4126,6 +4126,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "sc-library"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "fastrand",
+ "percent-encoding",
+ "sc-api",
+ "sc-app",
+ "sc-auth",
+ "sc-cache",
+ "sc-model",
+ "sc-player",
+ "sc-rpc",
+ "sc-settings",
+ "sc-store",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "ts-rs",
+ "unicode-normalization",
+]
+
+[[package]]
 name = "sc-model"
 version = "0.1.0"
 dependencies = [
@@ -4299,6 +4323,7 @@ dependencies = [
  "sc-audio",
  "sc-auth",
  "sc-cache",
+ "sc-library",
  "sc-net",
  "sc-netcheck",
  "sc-player",
