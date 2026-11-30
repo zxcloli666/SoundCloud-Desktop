@@ -1,7 +1,8 @@
-use std::sync::mpsc;
+use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use sc_app::{PortError, Window};
+use scd_dialogs::{RawParent, WindowRunner};
 use tauri::{AppHandle, Manager, WebviewWindow};
 
 pub const MAIN: &str = "main";
@@ -27,6 +28,20 @@ pub struct MainWindow {
 impl MainWindow {
     pub fn new(app: AppHandle) -> Self {
         Self { app }
+    }
+
+    pub fn dialog_runner(&self) -> WindowRunner {
+        let app = self.app.clone();
+        Arc::new(move |op| {
+            let handle = app.clone();
+            app.run_on_main_thread(move || {
+                let parent = handle
+                    .get_webview_window(MAIN)
+                    .and_then(|window| RawParent::from_window(&window));
+                op(parent);
+            })
+            .map_err(|error| error.to_string())
+        })
     }
 
     fn on_main_thread<T: Send + 'static>(

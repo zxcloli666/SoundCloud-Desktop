@@ -28,6 +28,7 @@ pub fn register(
     let desktop = scd_settings::register(app, &store)?;
     pins::follow(app, desktop);
     scd_autostart::register(app, &store, setup.autostart)?;
+    scd_dialogs::register(app, setup.dialogs);
     let instance = scd_instance::register(app, setup.instance, setup.lock)?;
     scd_opener::register(app, opener);
     let net = Net::new(net_config(app.config()))?;

@@ -239,6 +239,24 @@ async fn opener_offer_slice_and_root_checks_work_over_host() {
     assert_eq!(fixture.opened.lock().unwrap().len(), 3);
 }
 
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn headless_host_rejects_dialogs_without_hanging() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let response = fixture
+        .client
+        .post(format!("{}/rpc/dialogs.pick", fixture.base))
+        .header("cookie", cookie)
+        .json(&json!({ "purpose": "exportFolder" }))
+        .send()
+        .await
+        .unwrap();
+    assert!(!response.status().is_success());
+    let body: Value = response.json().await.unwrap();
+    assert_eq!(body["code"], scd_dialogs::UNAVAILABLE);
+}
+
 fn old_files(dir: &std::path::Path) -> Vec<Vec<u8>> {
     ["sc-settings.json", "sc-auth.json", "scrobble_accounts.json"]
         .into_iter()

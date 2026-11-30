@@ -12,6 +12,7 @@ tauri-build = "2.7.3"
 
 [dependencies]
 sc-app.workspace = true
+scd-dialogs = { path = "../../utils/scd-dialogs" }
 scd-host = { path = "../../host" }
 tauri = "2.12.4"
 tokio = { version = "1", features = ["sync"] }
