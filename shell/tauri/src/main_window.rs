@@ -1,0 +1,76 @@
+use std::sync::mpsc;
+use std::time::Duration;
+
+use sc_app::{PortError, Window};
+use tauri::{AppHandle, Manager, WebviewWindow};
+
+pub const MAIN: &str = "main";
+
+const WAIT: Duration = Duration::from_secs(5);
+
+pub struct MainWindow {
+    app: AppHandle,
+}
+
+impl MainWindow {
+    pub fn new(app: AppHandle) -> Self {
+        Self { app }
+    }
+
+    fn on_main_thread<T: Send + 'static>(
+        &self,
+        op: impl FnOnce(WebviewWindow) -> tauri::Result<T> + Send + 'static,
+    ) -> Result<T, PortError> {
+        let (done, result) = mpsc::channel();
+        let app = self.app.clone();
+        self.app
+            .run_on_main_thread(move || {
+                let outcome = app
+                    .get_webview_window(MAIN)
+                    .ok_or(tauri::Error::WindowNotFound)
+                    .and_then(op);
+                let _ = done.send(outcome);
+            })
+            .map_err(failed)?;
+        result
+            .recv_timeout(WAIT)
+            .map_err(|_| PortError::new("the window did not answer"))?
+            .map_err(failed)
+    }
+}
+
+fn failed(error: tauri::Error) -> PortError {
+    PortError::new(error.to_string())
+}
+
+impl Window for MainWindow {
+    fn minimize(&self) -> Result<(), PortError> {
+        self.on_main_thread(|window| window.minimize())
+    }
+
+    fn toggle_maximize(&self) -> Result<(), PortError> {
+        self.on_main_thread(|window| {
+            if window.is_maximized()? {
+                window.unmaximize()
+            } else {
+                window.maximize()
+            }
+        })
+    }
+
+    fn close(&self) -> Result<(), PortError> {
+        self.on_main_thread(|window| window.close())
+    }
+
+    fn start_drag(&self) -> Result<(), PortError> {
+        self.on_main_thread(|window| window.start_dragging())
+    }
+
+    fn set_fullscreen(&self, fullscreen: bool) -> Result<(), PortError> {
+        self.on_main_thread(move |window| window.set_fullscreen(fullscreen))
+    }
+
+    fn is_fullscreen(&self) -> Result<bool, PortError> {
+        self.on_main_thread(|window| window.is_fullscreen())
+    }
+}

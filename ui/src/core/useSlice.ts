@@ -1,0 +1,38 @@
+import { useCallback, useRef, useSyncExternalStore } from 'react';
+import * as socket from './socket';
+import type { SliceKey, Values } from './store';
+import * as store from './store';
+
+type Memo<S> = { source: unknown; select: unknown; selected: S };
+
+export function useSlice<K extends SliceKey, S>(
+  key: K,
+  select: (value: Values[K] | undefined) => S,
+  isEqual: (a: S, b: S) => boolean = Object.is,
+): S {
+  const memo = useRef<Memo<S> | null>(null);
+
+  const subscribe = useCallback(
+    (changed: () => void) => {
+      const stop = store.listen(key, changed);
+      const release = socket.hold(key);
+      return () => {
+        stop();
+        release();
+      };
+    },
+    [key],
+  );
+
+  const read = () => {
+    const source = store.get(key);
+    const last = memo.current;
+    if (last && last.source === source && last.select === select) return last.selected;
+    const selected = select(source as Values[K] | undefined);
+    const stable = last && isEqual(last.selected, selected) ? last.selected : selected;
+    memo.current = { source, select, selected: stable };
+    return stable;
+  };
+
+  return useSyncExternalStore(subscribe, read, read);
+}

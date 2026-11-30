@@ -1,0 +1,22 @@
+[package]
+name = "scd-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Desktop composition: the app kit, desktop ports and the local server"
+
+[[bin]]
+name = "scd-host-dev"
+path = "src/bin/scd-host-dev.rs"
+
+[dependencies]
+sc-app.workspace = true
+scd-http = { path = "../utils/scd-http" }
+dirs = "6"
+opener = { version = "0.8", features = ["reveal"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal"] }
+
+[dev-dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+serde_json = "1"
