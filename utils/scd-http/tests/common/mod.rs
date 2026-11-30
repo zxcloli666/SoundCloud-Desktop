@@ -1,11 +1,13 @@
 #![allow(dead_code)]
 
-use std::path::Path;
+use std::io;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
-use futures_util::{SinkExt, StreamExt};
+use futures_util::{SinkExt, StreamExt, stream};
 use reqwest::{Client, Response, StatusCode};
-use sc_app::{App, Config, Event, Opener, PortError, Ports, Slice, Window};
+use sc_app::{App, Chunks, Config, Event, Opener, PortError, Ports, Request, Slice, Window};
 use scd_http::{Server, Ui};
 use serde_json::{Value, json};
 use tokio::net::TcpStream;
@@ -56,6 +58,7 @@ impl Opener for FakeOpener {
 
 pub struct Fixture {
     pub server: Server,
+    pub files: tempfile::TempDir,
     pub counter: Slice<u64>,
     pub ping: Event<String>,
     pub client: Client,
@@ -63,6 +66,37 @@ pub struct Fixture {
 }
 
 pub type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
+
+async fn serve(dir: PathBuf, request: Request) -> sc_app::Response {
+    match request.path.as_str() {
+        "bytes" => {
+            sc_app::Response::bytes("text/plain", "hello").header("cache-control", "no-store")
+        }
+        "stream" => sc_app::Response::stream("application/octet-stream", slow_chunks()),
+        "page" => sc_app::Response::bytes("text/html", "<script>parent.x = 1</script>"),
+        path if path.starts_with("echo/") => {
+            let seen = format!(
+                "{}|{}|{}",
+                request.path,
+                request.query,
+                request.header("cookie").is_some()
+            );
+            sc_app::Response::bytes("text/plain", seen)
+        }
+        name => sc_app::Response::file(&dir.join(name), "video/mp4", request.header("range")).await,
+    }
+}
+
+fn slow_chunks() -> Chunks {
+    Box::pin(stream::unfold(0u8, |at| async move {
+        if at == 5 {
+            return None;
+        }
+        tokio::time::sleep(Duration::from_millis(5)).await;
+        let chunk = Ok::<_, io::Error>(vec![at; 10].into());
+        Some((chunk, at + 1))
+    }))
+}
 
 pub async fn fixture() -> Fixture {
     fixture_with(Ui::Embedded).await
@@ -78,18 +112,23 @@ pub async fn fixture_with(ui: Ui) -> Fixture {
         window: Arc::new(FakeWindow),
         opener: Arc::new(FakeOpener),
     };
+    let files = tempfile::tempdir().unwrap();
+    std::fs::write(files.path().join("clip.mp4"), (0..100).collect::<Vec<u8>>()).unwrap();
+    let dir = files.path().to_owned();
     let mut slice = None;
     let mut event = None;
     let app = App::builder(config, Handle::current(), ports)
         .module(|builder| {
             slice = Some(builder.slice("test.counter", 0u64));
             event = Some(builder.event::<String>("test.ping"));
+            builder.route("test", move |_, request| serve(dir.clone(), request));
         })
         .build();
     let server = Server::start(app, ui).await.unwrap();
     Fixture {
         base: format!("http://127.0.0.1:{}", server.port()),
         server,
+        files,
         counter: slice.unwrap(),
         ping: event.unwrap(),
         client: Client::new(),
@@ -133,6 +172,17 @@ impl Fixture {
             .send()
             .await
             .unwrap()
+    }
+
+    pub async fn media(&self, cookie: &str, path: &str, range: Option<&str>) -> Response {
+        let mut request = self
+            .client
+            .get(format!("{}/m/{path}", self.base))
+            .header("cookie", cookie);
+        if let Some(range) = range {
+            request = request.header("range", range);
+        }
+        request.send().await.unwrap()
     }
 
     pub async fn socket(&self, cookie: &str) -> Socket {

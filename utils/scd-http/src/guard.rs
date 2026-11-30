@@ -12,7 +12,7 @@ pub async fn guard(State(shared): State<Shared>, request: Request, next: Next) -
         return StatusCode::FORBIDDEN.into_response();
     }
     let mut response = next.run(request).await;
-    if is_html(&response) {
+    if is_html(&response) && !response.headers().contains_key(CONTENT_SECURITY_POLICY) {
         response
             .headers_mut()
             .insert(CONTENT_SECURITY_POLICY, shared.csp.clone());

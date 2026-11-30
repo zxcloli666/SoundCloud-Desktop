@@ -1,5 +1,6 @@
 mod auth;
 mod guard;
+mod route;
 mod rpc;
 mod server;
 mod state;

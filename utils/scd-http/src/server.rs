@@ -10,7 +10,7 @@ use tokio::task::JoinHandle;
 
 use crate::state::{Shared, State};
 use crate::ui::{self, Ui};
-use crate::{auth, guard, rpc, ws};
+use crate::{auth, guard, route, rpc, ws};
 
 pub struct Server {
     shared: Shared,
@@ -26,6 +26,7 @@ impl Server {
             .route("/auth", post(auth::login))
             .route("/rpc/{method}", post(rpc::call))
             .route("/ws", get(ws::upgrade))
+            .route("/m/{*rest}", get(route::serve))
             .fallback(ui::serve)
             .layer(from_fn_with_state(shared.clone(), guard::guard))
             .with_state(shared.clone());

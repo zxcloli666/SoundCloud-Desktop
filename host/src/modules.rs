@@ -19,6 +19,7 @@ pub fn register(app: &mut Builder, setup: Setup) -> Result<Option<HealthHandle>,
     sc_settings::register(app, &store)?;
     scd_settings::register(app, &store)?;
     let net = Net::new(net_config(app.config()))?;
+    sc_net::register(app, &net);
     let health = setup.health.then(|| net.start_health_on(app.runtime()));
     sc_netcheck::register(app, net.clone(), netcheck_config());
     let api = Api::new(net.clone(), setup.api);
