@@ -12,6 +12,8 @@ async fn export_typescript() {
         "autostart.get",
         "autostart.set_enabled",
         "autostart.set_minimized",
+        "dialogs.pick",
+        "dialogs.save",
         "instance.parse_link",
         "instance.take_pending",
         "opener.open_url",

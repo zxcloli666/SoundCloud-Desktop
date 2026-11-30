@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 
+use scd_dialogs::DialogsConfig;
 use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
 use scd_opener::OpenerConfig;
 
@@ -14,6 +15,7 @@ pub struct Setup {
     pub cache_dir: PathBuf,
     pub log_dir: PathBuf,
     pub autostart: scd_autostart::AutostartConfig,
+    pub dialogs: DialogsConfig,
     pub instance: InstanceConfig,
     pub opener: OpenerConfig,
     pub api: sc_api::Endpoints,
@@ -32,6 +34,7 @@ impl Setup {
         let log_dir = installed_log_dir()?;
         Ok(Self {
             autostart: scd_autostart::AutostartConfig::system(),
+            dialogs: DialogsConfig::default(),
             instance: InstanceConfig::system(),
             health: true,
             ffmpeg: true,
@@ -72,6 +75,7 @@ impl Setup {
             cache_dir,
             log_dir,
             autostart: scd_autostart::AutostartConfig::system(),
+            dialogs: DialogsConfig::default(),
             instance: InstanceConfig::system(),
             opener,
             api: sc_api::Endpoints::default(),

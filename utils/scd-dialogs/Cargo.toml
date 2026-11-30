@@ -1,0 +1,23 @@
+[package]
+name = "scd-dialogs"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Desktop native file, folder, and save pickers by purpose"
+
+[dependencies]
+raw-window-handle = "0.6"
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal", "wayland"] }
+sc-app.workspace = true
+sc-library.workspace = true
+sc-rpc.workspace = true
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tokio = { version = "1", features = ["sync", "time"] }
+tracing = "0.1.44"
+ts-rs = { version = "12.0.1", features = ["serde-json-impl", "no-serde-warnings"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "sync", "time"] }

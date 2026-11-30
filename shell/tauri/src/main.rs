@@ -22,8 +22,9 @@ fn main() {
     let mut setup = Some(setup);
     let app = tauri::Builder::default()
         .setup(move |app| {
-            let setup = setup.take().expect("setup runs once");
+            let mut setup = setup.take().expect("setup runs once");
             let window = Arc::new(MainWindow::new(app.handle().clone()));
+            setup.dialogs.window = Some(window.dialog_runner());
             let dev_ui = std::env::var("SCD_DEV_UI").ok();
             let host =
                 tauri::async_runtime::block_on(Host::start(setup, window, dev_ui.as_deref()))?;
