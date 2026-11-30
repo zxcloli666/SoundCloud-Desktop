@@ -11,12 +11,26 @@ name = "scd-host-dev"
 path = "src/bin/scd-host-dev.rs"
 
 [dependencies]
+sc-api.workspace = true
 sc-app.workspace = true
+sc-auth.workspace = true
+sc-net.workspace = true
+sc-netcheck.workspace = true
+sc-scrobble.workspace = true
+sc-settings.workspace = true
+sc-store.workspace = true
 scd-http = { path = "../utils/scd-http" }
+scd-netprobe = { path = "../utils/scd-netprobe" }
+scd-settings = { path = "../utils/scd-settings" }
 dirs = "6"
 opener = { version = "0.8", features = ["reveal"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
+sc-api = { workspace = true, features = ["testing"] }
+futures-util = "0.3"
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 serde_json = "1"
+tempfile = "3.27.0"
+tokio-tungstenite = "0.28"

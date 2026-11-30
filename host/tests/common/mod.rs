@@ -1,9 +1,25 @@
 #![allow(dead_code)]
 
+use std::path::Path;
 use std::sync::Arc;
+use std::time::Duration;
 
+use futures_util::{SinkExt, StreamExt};
+use reqwest::{Client, StatusCode};
+use sc_api::testing::{Hit, Reply, Server, endpoints};
 use sc_app::{PortError, Window};
-use scd_host::Host;
+use scd_host::{Host, Setup};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use tokio::net::TcpStream;
+use tokio_tungstenite::tungstenite::Message;
+use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
+
+pub const FAKE_TOKEN: &str = "fake-session-for-tests";
+pub const USER: &str = r#"{"id":7,"urn":"soundcloud:users:7","username":"fixture"}"#;
+
+pub type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
 struct NoWindow;
 
@@ -33,6 +49,155 @@ impl Window for NoWindow {
     }
 }
 
-pub async fn start() -> Host {
-    Host::start(Arc::new(NoWindow), None).await.unwrap()
+pub struct Fixture {
+    pub host: Host,
+    pub dir: TempDir,
+    pub api: Server,
+    pub base: String,
+    pub client: Client,
+}
+
+pub async fn start() -> Fixture {
+    start_with(|_| {}).await
+}
+
+pub async fn start_with(fill: impl FnOnce(&Path)) -> Fixture {
+    let dir = tempfile::tempdir().unwrap();
+    fill(dir.path());
+    let api = Server::start(answer).await;
+    let status = Server::closed().await;
+    let mut setup = Setup::in_dir(dir.path());
+    setup.api = endpoints(&api.base, &api.base, &status);
+    setup.scrobble = sc_scrobble::Endpoints {
+        lastfm_api: status.clone(),
+        lastfm_auth_page: status.clone(),
+        listenbrainz_api: status.clone(),
+        listenbrainz_site: status,
+    };
+    let host = Host::start(setup, Arc::new(NoWindow), None).await.unwrap();
+    let url = host.issue_url();
+    let base = url.split_once("/#t=").unwrap().0.to_owned();
+    Fixture {
+        host,
+        dir,
+        api,
+        base,
+        client: Client::new(),
+    }
+}
+
+fn answer(hit: &Hit) -> Reply {
+    match hit.path.split('?').next() {
+        Some("/me") => Reply::json(200, USER),
+        Some("/me/subscription") => Reply::json(200, r#"{"premium":false}"#),
+        _ => Reply::json(200, "{}"),
+    }
+}
+
+pub fn legacy_files(dir: &Path) {
+    let settings = json!({
+        "state": {
+            "language": "ru",
+            "crossfadeSec": 4,
+            "accentColor": "#112233",
+            "uiScale": 110
+        },
+        "version": 27
+    });
+    let auth = json!({ "state": { "sessionId": FAKE_TOKEN }, "version": 0 });
+    let scrobble = json!({
+        "lastfm": null,
+        "listenbrainz": { "token": "fake-listenbrainz-token", "profile": { "name": "fixture" } }
+    });
+    std::fs::write(dir.join("sc-settings.json"), settings.to_string()).unwrap();
+    std::fs::write(dir.join("sc-auth.json"), auth.to_string()).unwrap();
+    std::fs::write(dir.join("scrobble_accounts.json"), scrobble.to_string()).unwrap();
+}
+
+impl Fixture {
+    pub async fn login(&self) -> String {
+        let url = self.host.issue_url();
+        let token = url.split_once("/#t=").unwrap().1;
+        let login = self
+            .client
+            .post(format!("{}/auth", self.base))
+            .json(&json!({ "token": token }))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(login.status(), StatusCode::NO_CONTENT);
+        let cookie = login.headers()["set-cookie"].to_str().unwrap();
+        cookie.split(';').next().unwrap().to_owned()
+    }
+
+    pub async fn rpc(&self, cookie: &str, method: &str, args: Value) -> Value {
+        let response = self
+            .client
+            .post(format!("{}/rpc/{method}", self.base))
+            .header("cookie", cookie)
+            .json(&args)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{method}");
+        response.json().await.unwrap()
+    }
+
+    pub async fn socket(&self, cookie: &str) -> Socket {
+        let url = self.base.replacen("http://", "ws://", 1);
+        let mut request = format!("{url}/ws").into_client_request().unwrap();
+        request
+            .headers_mut()
+            .insert("cookie", cookie.parse().unwrap());
+        tokio_tungstenite::connect_async(request).await.unwrap().0
+    }
+}
+
+pub async fn subscribe(socket: &mut Socket, keys: &[&str]) -> Value {
+    let message = json!({ "type": "subscribe", "keys": keys });
+    socket
+        .send(Message::text(message.to_string()))
+        .await
+        .unwrap();
+    let snapshot = next(socket).await;
+    assert_eq!(snapshot["type"], "snapshot");
+    snapshot
+}
+
+pub async fn next(socket: &mut Socket) -> Value {
+    let message = tokio::time::timeout(Duration::from_secs(5), socket.next())
+        .await
+        .expect("no push message in time")
+        .unwrap()
+        .unwrap();
+    serde_json::from_str(message.to_text().unwrap()).unwrap()
+}
+
+pub fn slice<'a>(snapshot: &'a Value, key: &str) -> &'a Value {
+    snapshot["slices"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|slice| slice["key"] == key)
+        .map(|slice| &slice["value"])
+        .unwrap_or_else(|| panic!("no {key} in {snapshot}"))
+}
+
+pub async fn next_slice(socket: &mut Socket, key: &str) -> Value {
+    loop {
+        let message = next(socket).await;
+        if message["type"] == "slice" && message["key"] == key {
+            return message["value"].clone();
+        }
+    }
+}
+
+pub async fn eventually(what: &str, mut check: impl AsyncFnMut() -> bool) {
+    for _ in 0..250 {
+        if check().await {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("{what} never happened");
 }

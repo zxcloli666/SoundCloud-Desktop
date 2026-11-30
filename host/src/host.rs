@@ -3,20 +3,25 @@ use std::io;
 use std::sync::Arc;
 
 use sc_app::{App, Config, Ports, Window};
+use sc_net::{HealthHandle, NetError};
 use scd_http::{Server, Ui};
 use tokio::runtime::Handle;
 
-use crate::paths;
+use crate::modules;
+use crate::setup::Setup;
 use crate::system_opener::SystemOpener;
 
 pub struct Host {
     app: App,
     server: Server,
+    health: Option<HealthHandle>,
 }
 
 #[derive(Debug)]
 pub enum StartError {
     NoDataDir,
+    Store(sc_store::Error),
+    Net(NetError),
     Server(io::Error),
 }
 
@@ -24,6 +29,8 @@ impl fmt::Display for StartError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NoDataDir => f.write_str("this os has no user data directory"),
+            Self::Store(error) => write!(f, "app state did not open: {error}"),
+            Self::Net(error) => write!(f, "network client did not start: {error}"),
             Self::Server(error) => write!(f, "local server did not start: {error}"),
         }
     }
@@ -31,18 +38,36 @@ impl fmt::Display for StartError {
 
 impl std::error::Error for StartError {}
 
+impl From<sc_store::Error> for StartError {
+    fn from(error: sc_store::Error) -> Self {
+        Self::Store(error)
+    }
+}
+
+impl From<NetError> for StartError {
+    fn from(error: NetError) -> Self {
+        Self::Net(error)
+    }
+}
+
 impl Host {
-    pub async fn start(window: Arc<dyn Window>, dev_ui: Option<&str>) -> Result<Self, StartError> {
+    pub async fn start(
+        setup: Setup,
+        window: Arc<dyn Window>,
+        dev_ui: Option<&str>,
+    ) -> Result<Self, StartError> {
         let config = Config {
             version: env!("CARGO_PKG_VERSION").to_owned(),
-            data_dir: paths::data_dir().ok_or(StartError::NoDataDir)?,
-            cache_dir: paths::cache_dir().ok_or(StartError::NoDataDir)?,
+            data_dir: setup.data_dir.clone(),
+            cache_dir: setup.cache_dir.clone(),
         };
         let ports = Ports {
             window,
             opener: Arc::new(SystemOpener),
         };
-        let app = App::builder(config, Handle::current(), ports).build();
+        let mut builder = App::builder(config, Handle::current(), ports);
+        let health = modules::register(&mut builder, setup)?;
+        let app = builder.build();
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),
             None => Ok(Ui::Embedded),
@@ -51,7 +76,11 @@ impl Host {
         let server = Server::start(app.clone(), ui)
             .await
             .map_err(StartError::Server)?;
-        Ok(Self { app, server })
+        Ok(Self {
+            app,
+            server,
+            health,
+        })
     }
 
     pub fn app(&self) -> &App {
@@ -60,5 +89,13 @@ impl Host {
 
     pub fn issue_url(&self) -> String {
         self.server.issue_url()
+    }
+}
+
+impl Drop for Host {
+    fn drop(&mut self) {
+        if let Some(health) = &self.health {
+            health.stop();
+        }
     }
 }

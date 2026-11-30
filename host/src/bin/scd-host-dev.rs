@@ -1,7 +1,14 @@
+use std::io;
+use std::path::PathBuf;
+use std::process::exit;
 use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use sc_app::{PortError, Window};
-use scd_host::Host;
+use scd_host::{Host, Setup};
+use tracing_subscriber::EnvFilter;
+
+const USAGE: &str = "usage: scd-host-dev [--data-dir <path>]";
 
 struct BrowserWindow;
 
@@ -39,14 +46,42 @@ impl Window for BrowserWindow {
 
 #[tokio::main]
 async fn main() {
+    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
+    tracing_subscriber::fmt()
+        .with_env_filter(filter)
+        .with_writer(std::io::stderr)
+        .init();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let data_dir = match args.as_slice() {
+        [] => fresh_dir().unwrap_or_else(|error| fail(&format!("no temp data dir: {error}"))),
+        [flag, path] if flag == "--data-dir" => PathBuf::from(path),
+        _ => fail(USAGE),
+    };
+    eprintln!("data dir {}", data_dir.display());
     let dev_ui = std::env::var("SCD_DEV_UI").ok();
-    let host = match Host::start(Arc::new(BrowserWindow), dev_ui.as_deref()).await {
+    let setup = Setup {
+        health: true,
+        ..Setup::in_dir(data_dir)
+    };
+    let host = match Host::start(setup, Arc::new(BrowserWindow), dev_ui.as_deref()).await {
         Ok(host) => host,
-        Err(error) => {
-            eprintln!("{error}");
-            std::process::exit(1);
-        }
+        Err(error) => fail(&error.to_string()),
     };
     println!("{}", host.issue_url());
     let _ = tokio::signal::ctrl_c().await;
+}
+
+fn fresh_dir() -> io::Result<PathBuf> {
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("scd-host-dev-{stamp}"));
+    std::fs::create_dir(&dir)?;
+    Ok(dir)
+}
+
+fn fail(message: &str) -> ! {
+    eprintln!("{message}");
+    exit(1)
 }

@@ -13,7 +13,7 @@ pub(crate) struct DesktopPatch(pub Map<String, Value>);
 
 #[derive(Debug, Default, Clone, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct ResetArgs {
+pub(crate) struct DesktopResetArgs {
     #[serde(default)]
     #[ts(optional, type = "Array<keyof DesktopSettings>")]
     pub keys: Option<Vec<String>>,
