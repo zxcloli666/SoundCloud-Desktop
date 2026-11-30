@@ -5,6 +5,7 @@ mod main_window;
 use std::sync::Arc;
 
 use scd_host::{Host, Setup};
+use tauri::webview::NewWindowResponse;
 use tauri::{Manager, Url, WebviewUrl, WebviewWindowBuilder};
 use tokio::sync::broadcast::error::RecvError;
 
@@ -27,12 +28,21 @@ fn main() {
             let host =
                 tauri::async_runtime::block_on(Host::start(setup, window, dev_ui.as_deref()))?;
             let url: Url = host.issue_url().parse()?;
+            let nav_opener = host.opener();
+            let nav_policy = host.navigation_policy();
+            let popup_opener = nav_opener.clone();
+            let popup_policy = nav_policy.clone();
             WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(url))
                 .title("SoundCloud Desktop")
                 .inner_size(1200.0, 800.0)
                 .min_inner_size(800.0, 470.0)
                 .decorations(false)
                 .visible(!host.starts_hidden())
+                .on_navigation(move |url| nav_opener.handle_navigation(&nav_policy, url.as_str()))
+                .on_new_window(move |url, _| {
+                    popup_opener.handle_new_window(&popup_policy, url.as_str());
+                    NewWindowResponse::Deny
+                })
                 .build()?;
             let mut focus = host.focus_requests();
             let handle = app.handle().clone();

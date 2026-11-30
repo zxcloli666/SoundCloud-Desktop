@@ -175,6 +175,70 @@ async fn second_instance_forwards_link_over_host_socket_and_requests_focus() {
     );
 }
 
+#[tokio::test]
+async fn opener_offer_slice_and_root_checks_work_over_host() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let mut socket = fixture.socket(&cookie).await;
+
+    let snapshot = subscribe(&mut socket, &[scd_opener::SLICE_KEY]).await;
+    assert_eq!(
+        slice(&snapshot, scd_opener::SLICE_KEY),
+        &json!({ "url": null })
+    );
+
+    let opener = fixture.host.opener();
+    let policy = fixture.host.navigation_policy();
+    assert!(opener.handle_navigation(&policy, &format!("{}/home", fixture.base)));
+    assert!(!opener.handle_navigation(&policy, "https://example.com/out"));
+    let offered = next_slice(&mut socket, scd_opener::SLICE_KEY).await;
+    assert_eq!(offered, json!({ "url": "https://example.com/out" }));
+
+    fixture
+        .rpc(&cookie, "opener.answer", json!({ "open": true }))
+        .await;
+    let cleared = next_slice(&mut socket, scd_opener::SLICE_KEY).await;
+    assert_eq!(cleared, json!({ "url": null }));
+    assert_eq!(
+        *fixture.opened.lock().unwrap(),
+        vec![scd_opener::OpenAction::OpenUrl(
+            "https://example.com/out".to_owned()
+        )]
+    );
+
+    let log_dir = fixture.dir.path().join("logs");
+    std::fs::create_dir_all(&log_dir).unwrap();
+    let log_file = log_dir.join("desktop.log");
+    std::fs::write(&log_file, "ok").unwrap();
+    fixture
+        .rpc(
+            &cookie,
+            "opener.reveal",
+            json!({ "path": log_file.to_string_lossy() }),
+        )
+        .await;
+    fixture
+        .rpc(
+            &cookie,
+            "opener.open_dir",
+            json!({ "path": log_dir.to_string_lossy() }),
+        )
+        .await;
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
+    {
+        fixture
+            .rpc(
+                &cookie,
+                "opener.open_settings",
+                json!({ "page": "microphone" }),
+            )
+            .await;
+        assert_eq!(fixture.opened.lock().unwrap().len(), 4);
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    assert_eq!(fixture.opened.lock().unwrap().len(), 3);
+}
+
 fn old_files(dir: &std::path::Path) -> Vec<Vec<u8>> {
     ["sc-settings.json", "sc-auth.json", "scrobble_accounts.json"]
         .into_iter()

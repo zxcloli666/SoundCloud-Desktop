@@ -28,12 +28,12 @@ scd-autostart = { path = "../utils/scd-autostart" }
 scd-http = { path = "../utils/scd-http" }
 scd-instance = { path = "../utils/scd-instance" }
 scd-netprobe = { path = "../utils/scd-netprobe" }
+scd-opener = { path = "../utils/scd-opener" }
 scd-settings = { path = "../utils/scd-settings" }
 scd-transcode = { path = "../utils/scd-transcode" }
 decrypt-client = { path = "../utils/decrypt-client" }
 dirs = "6"
 serde_json = "1"
-opener = { version = "0.8", features = ["reveal"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 

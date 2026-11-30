@@ -1,0 +1,24 @@
+[package]
+name = "scd-opener"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Desktop URL opener, file manager reveal, and external navigation policy"
+
+[dependencies]
+sc-app.workspace = true
+sc-rpc.workspace = true
+serde = { version = "1.0.229", features = ["derive"] }
+tokio = { version = "1", features = ["rt", "sync", "time"] }
+tracing = "0.1.44"
+ts-rs = { version = "12.0.1", features = ["serde-json-impl", "no-serde-warnings"] }
+url = "2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+
+[dev-dependencies]
+serde_json = "1.0.154"
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros"] }
