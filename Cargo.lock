@@ -4001,6 +4001,7 @@ dependencies = [
 [[package]]
 name = "sc-api"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "fastrand",
  "futures-util",
@@ -4019,6 +4020,7 @@ dependencies = [
 [[package]]
 name = "sc-app"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "bytes",
  "futures-util",
@@ -4032,6 +4034,7 @@ dependencies = [
 [[package]]
 name = "sc-audio"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "audiopus",
  "biquad",
@@ -4052,6 +4055,7 @@ dependencies = [
 [[package]]
 name = "sc-auth"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "sc-api",
  "sc-app",
@@ -4068,6 +4072,7 @@ dependencies = [
 [[package]]
 name = "sc-cache"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -4091,6 +4096,7 @@ dependencies = [
 [[package]]
 name = "sc-diag"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "chrono",
  "hex",
@@ -4103,6 +4109,7 @@ dependencies = [
 [[package]]
 name = "sc-fingerprint"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "dashmap",
  "futures-util",
@@ -4119,6 +4126,7 @@ dependencies = [
 [[package]]
 name = "sc-i18n"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "serde",
  "serde_json",
@@ -4128,6 +4136,7 @@ dependencies = [
 [[package]]
 name = "sc-library"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "chrono",
  "fastrand",
@@ -4152,6 +4161,7 @@ dependencies = [
 [[package]]
 name = "sc-model"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "percent-encoding",
  "regex",
@@ -4164,6 +4174,7 @@ dependencies = [
 [[package]]
 name = "sc-net"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -4192,6 +4203,7 @@ dependencies = [
 [[package]]
 name = "sc-netcheck"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "chrono",
  "futures-util",
@@ -4214,6 +4226,7 @@ dependencies = [
 [[package]]
 name = "sc-player"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "fastrand",
  "percent-encoding",
@@ -4239,6 +4252,7 @@ dependencies = [
 [[package]]
 name = "sc-rpc"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "serde",
  "serde_json",
@@ -4248,6 +4262,7 @@ dependencies = [
 [[package]]
 name = "sc-scrobble"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "hex",
  "md-5",
@@ -4269,6 +4284,7 @@ dependencies = [
 [[package]]
 name = "sc-settings"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "sc-app",
  "sc-rpc",
@@ -4282,6 +4298,7 @@ dependencies = [
 [[package]]
 name = "sc-sound"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "sc-app",
  "sc-audio",
@@ -4301,6 +4318,7 @@ dependencies = [
 [[package]]
 name = "sc-store"
 version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
 dependencies = [
  "serde",
  "serde_json",

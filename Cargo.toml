@@ -31,19 +31,3 @@ sc-scrobble = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = 
 sc-settings = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-sound = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
-
-[patch."https://github.com/zxcloli666/SoundCloud-Core"]
-sc-api = { path = "../core-sound/crates/sc-api" }
-sc-app = { path = "../core-sound/crates/sc-app" }
-sc-audio = { path = "../core-sound/crates/sc-audio" }
-sc-auth = { path = "../core-sound/crates/sc-auth" }
-sc-cache = { path = "../core-sound/crates/sc-cache" }
-sc-net = { path = "../core-sound/crates/sc-net" }
-sc-netcheck = { path = "../core-sound/crates/sc-netcheck" }
-sc-library = { path = "../core-sound/crates/sc-library" }
-sc-player = { path = "../core-sound/crates/sc-player" }
-sc-rpc = { path = "../core-sound/crates/sc-rpc" }
-sc-scrobble = { path = "../core-sound/crates/sc-scrobble" }
-sc-settings = { path = "../core-sound/crates/sc-settings" }
-sc-sound = { path = "../core-sound/crates/sc-sound" }
-sc-store = { path = "../core-sound/crates/sc-store" }
