@@ -8,6 +8,9 @@ export type ArtistArgs = { artist: PinnedArtist, };
 export type AskRelogin = { reason: RecoveryReason, };
 export type AuthSession = { loggedIn: boolean, validated: boolean, user: UserProfile | null, premium: boolean, recovery: RecoveryView, };
 export type AutoCheckArgs = { reason: string, };
+export type AutostartSetEnabledArgs = { enabled: boolean, reason: string, };
+export type AutostartSetMinimizedArgs = { startMinimized: boolean, };
+export type AutostartState = { enabled: boolean, startMinimized: boolean, trayAvailable: boolean, };
 export type BlockKind = "user" | "artist";
 export type BlockedArtist = { kind: BlockKind, id: string, name: string, avatarUrl?: string | null, scUserIds: Array<string>, createdAt?: string | null, };
 export type BulkPhase = "start" | "progress" | "done" | "cancelled";
@@ -308,6 +311,9 @@ export type Methods = {
   "auth.set_oauth_active": { args: SetOauthActive, out: null };
   "auth.set_session": { args: SetSession, out: null };
   "auth.status": { args: null, out: AuthSession };
+  "autostart.get": { args: null, out: AutostartState };
+  "autostart.set_enabled": { args: AutostartSetEnabledArgs, out: AutostartState };
+  "autostart.set_minimized": { args: AutostartSetMinimizedArgs, out: AutostartState };
   "cache.bulk_cancel": { args: null, out: null };
   "cache.bulk_start": { args: BulkStartArgs, out: null };
   "cache.bulk_status": { args: null, out: BulkProgress | null };
@@ -471,6 +477,7 @@ export type Methods = {
 export type Slices = {
   "api.hosts": Hosts;
   "auth.session": AuthSession;
+  "autostart.state": AutostartState;
   "cache.bulk": BulkView;
   "cache.offline": OfflineView;
   "cache.saved": Saved;

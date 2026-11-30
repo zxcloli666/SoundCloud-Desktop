@@ -23,6 +23,7 @@ fn main() {
                 .inner_size(1200.0, 800.0)
                 .min_inner_size(800.0, 470.0)
                 .decorations(false)
+                .visible(!host.starts_hidden())
                 .build()?;
             app.manage(host);
             Ok(())

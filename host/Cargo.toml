@@ -24,6 +24,7 @@ sc-scrobble.workspace = true
 sc-settings.workspace = true
 sc-sound.workspace = true
 sc-store.workspace = true
+scd-autostart = { path = "../utils/scd-autostart" }
 scd-http = { path = "../utils/scd-http" }
 scd-netprobe = { path = "../utils/scd-netprobe" }
 scd-settings = { path = "../utils/scd-settings" }
