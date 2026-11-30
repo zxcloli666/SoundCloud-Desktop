@@ -1,0 +1,16 @@
+[package]
+name = "scd-shell-tauri"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Tauri shell: one window on the local host url"
+build = "build.rs"
+
+[build-dependencies]
+tauri-build = "2.7.3"
+
+[dependencies]
+sc-app.workspace = true
+scd-host = { path = "../../host" }
+tauri = "2.12.4"

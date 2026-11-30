@@ -1,0 +1,58 @@
+use std::io;
+use std::net::Ipv4Addr;
+
+use axum::Router;
+use axum::middleware::from_fn_with_state;
+use axum::routing::{get, post};
+use sc_app::App;
+use tokio::net::TcpListener;
+use tokio::task::JoinHandle;
+
+use crate::state::{Shared, State};
+use crate::ui::{self, Ui};
+use crate::{auth, guard, rpc, ws};
+
+pub struct Server {
+    shared: Shared,
+    task: JoinHandle<()>,
+}
+
+impl Server {
+    pub async fn start(app: App, ui: Ui) -> io::Result<Self> {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
+        let port = listener.local_addr()?.port();
+        let shared = State::new(app, ui, port);
+        let router = Router::new()
+            .route("/auth", post(auth::login))
+            .route("/rpc/{method}", post(rpc::call))
+            .route("/ws", get(ws::upgrade))
+            .fallback(ui::serve)
+            .layer(from_fn_with_state(shared.clone(), guard::guard))
+            .with_state(shared.clone());
+        let task = tokio::spawn(async move {
+            let _ = axum::serve(listener, router).await;
+        });
+        Ok(Self { shared, task })
+    }
+
+    pub fn port(&self) -> u16 {
+        self.shared.port
+    }
+
+    pub fn token(&self) -> &str {
+        &self.shared.token
+    }
+
+    pub fn url(&self) -> String {
+        format!(
+            "http://127.0.0.1:{}/#t={}",
+            self.shared.port, self.shared.token
+        )
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        self.task.abort();
+    }
+}
