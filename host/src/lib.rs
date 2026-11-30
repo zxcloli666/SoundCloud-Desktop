@@ -1,5 +1,8 @@
+mod decrypt;
 mod host;
 mod modules;
+mod playback;
+mod prefs;
 mod setup;
 mod system_opener;
 

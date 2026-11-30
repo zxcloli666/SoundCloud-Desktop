@@ -68,6 +68,8 @@ pub async fn start_with(fill: impl FnOnce(&Path)) -> Fixture {
     let status = Server::closed().await;
     let mut setup = Setup::in_dir(dir.path());
     setup.api = endpoints(&api.base, &api.base, &status);
+    setup.bases = bases(&api.base);
+    setup.silent = true;
     setup.scrobble = sc_scrobble::Endpoints {
         lastfm_api: status.clone(),
         lastfm_auth_page: status.clone(),
@@ -90,8 +92,41 @@ fn answer(hit: &Hit) -> Reply {
     match hit.path.split('?').next() {
         Some("/me") => Reply::json(200, USER),
         Some("/me/subscription") => Reply::json(200, r#"{"premium":false}"#),
+        Some(path) if path.starts_with("/tracks/") && path.ends_with("/stream") => {
+            Reply::json(307, "").header("location", "/audio/1")
+        }
+        Some("/audio/1") => Reply::json(200, &wav()).header("x-audio-quality", "hq"),
         _ => Reply::json(200, "{}"),
     }
+}
+
+fn bases(base: &str) -> sc_cache::Bases {
+    sc_cache::Bases {
+        api: base.to_owned(),
+        api_star: base.to_owned(),
+        stream: base.to_owned(),
+        stream_star: base.to_owned(),
+        storage: base.to_owned(),
+        storage_star: base.to_owned(),
+    }
+}
+
+fn wav() -> String {
+    let samples: u32 = 16_128;
+    let mut bytes = b"RIFF".to_vec();
+    bytes.extend((36 + samples).to_le_bytes());
+    bytes.extend(b"WAVEfmt ");
+    bytes.extend(16u32.to_le_bytes());
+    bytes.extend(1u16.to_le_bytes());
+    bytes.extend(1u16.to_le_bytes());
+    bytes.extend(8000u32.to_le_bytes());
+    bytes.extend(8000u32.to_le_bytes());
+    bytes.extend(1u16.to_le_bytes());
+    bytes.extend(8u16.to_le_bytes());
+    bytes.extend(b"data");
+    bytes.extend(samples.to_le_bytes());
+    bytes.resize(bytes.len() + samples as usize, b'@');
+    String::from_utf8(bytes).expect("an 8-bit wav of plain ascii bytes")
 }
 
 pub fn legacy_files(dir: &Path) {

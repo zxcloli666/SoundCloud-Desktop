@@ -8,7 +8,7 @@ use sc_app::{PortError, Window};
 use scd_host::{Host, Setup};
 use tracing_subscriber::EnvFilter;
 
-const USAGE: &str = "usage: scd-host-dev [--data-dir <path>]";
+const USAGE: &str = "usage: scd-host-dev [--data-dir <path>] [--silent]";
 
 struct BrowserWindow;
 
@@ -51,16 +51,27 @@ async fn main() {
         .with_env_filter(filter)
         .with_writer(std::io::stderr)
         .init();
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let data_dir = match args.as_slice() {
-        [] => fresh_dir().unwrap_or_else(|error| fail(&format!("no temp data dir: {error}"))),
-        [flag, path] if flag == "--data-dir" => PathBuf::from(path),
-        _ => fail(USAGE),
-    };
+    let mut data_dir = None;
+    let mut silent = false;
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--data-dir" => {
+                data_dir = Some(PathBuf::from(args.next().unwrap_or_else(|| fail(USAGE))))
+            }
+            "--silent" => silent = true,
+            _ => fail(USAGE),
+        }
+    }
+    let data_dir = data_dir.unwrap_or_else(|| {
+        fresh_dir().unwrap_or_else(|error| fail(&format!("no temp data dir: {error}")))
+    });
     eprintln!("data dir {}", data_dir.display());
     let dev_ui = std::env::var("SCD_DEV_UI").ok();
     let setup = Setup {
         health: true,
+        ffmpeg: true,
+        silent,
         ..Setup::in_dir(data_dir)
     };
     let host = match Host::start(setup, Arc::new(BrowserWindow), dev_ui.as_deref()).await {

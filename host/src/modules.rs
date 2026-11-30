@@ -9,6 +9,7 @@ use sc_store::Store;
 use scd_netprobe::{OsNetProbe, OsSystemProxy};
 
 use crate::host::StartError;
+use crate::playback::{self, Playback};
 use crate::setup::Setup;
 
 const STATE_DIR: &str = "state";
@@ -16,7 +17,7 @@ const CLIENT_PREFIX: &str = "tauri";
 
 pub fn register(app: &mut Builder, setup: Setup) -> Result<Option<HealthHandle>, StartError> {
     let store = Store::new(app.config().data_dir.join(STATE_DIR), app.runtime().clone());
-    sc_settings::register(app, &store)?;
+    let settings = sc_settings::register(app, &store)?;
     scd_settings::register(app, &store)?;
     let net = Net::new(net_config(app.config()))?;
     sc_net::register(app, &net);
@@ -24,8 +25,23 @@ pub fn register(app: &mut Builder, setup: Setup) -> Result<Option<HealthHandle>,
     sc_netcheck::register(app, net.clone(), netcheck_config());
     let api = Api::new(net.clone(), setup.api);
     sc_api::register(app, &api);
-    sc_auth::register(app, &store, &api)?;
-    sc_scrobble::register(app, net, &store, scrobble_config(setup.scrobble))?;
+    let auth = sc_auth::register(app, &store, &api)?;
+    let scrobbler =
+        sc_scrobble::register(app, net.clone(), &store, scrobble_config(setup.scrobble))?;
+    playback::register(
+        app,
+        Playback {
+            net,
+            api,
+            auth,
+            store,
+            settings,
+            scrobbler,
+            bases: setup.bases,
+            ffmpeg: setup.ffmpeg,
+            silent: setup.silent,
+        },
+    )?;
     Ok(health)
 }
 
