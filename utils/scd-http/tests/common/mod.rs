@@ -101,8 +101,16 @@ impl Fixture {
         self.server.port()
     }
 
+    pub fn issue_token(&self) -> String {
+        let url = self.server.issue_url();
+        let (base, token) = url.split_once("/#t=").expect("issued url carries a token");
+        assert_eq!(base, self.base);
+        token.to_owned()
+    }
+
     pub async fn login(&self) -> String {
-        let response = self.login_with(self.server.token()).await;
+        let token = self.issue_token();
+        let response = self.login_with(&token).await;
         assert_eq!(response.status(), StatusCode::NO_CONTENT);
         let cookie = response.headers()["set-cookie"].to_str().unwrap();
         cookie.split(';').next().unwrap().to_owned()

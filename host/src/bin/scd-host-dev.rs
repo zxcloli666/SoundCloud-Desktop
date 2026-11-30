@@ -47,6 +47,6 @@ async fn main() {
             std::process::exit(1);
         }
     };
-    println!("{}", host.url());
+    println!("{}", host.issue_url());
     let _ = tokio::signal::ctrl_c().await;
 }

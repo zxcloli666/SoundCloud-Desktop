@@ -6,7 +6,7 @@ use serde_json::json;
 #[tokio::test]
 async fn url_logs_in_and_calls_app_info() {
     let host = common::start().await;
-    let url = host.url();
+    let url = host.issue_url();
     let (base, token) = url.split_once("/#t=").unwrap();
     let client = reqwest::Client::new();
 
