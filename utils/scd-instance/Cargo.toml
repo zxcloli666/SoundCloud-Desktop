@@ -1,0 +1,27 @@
+[package]
+name = "scd-instance"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Desktop single instance lock, local arg handoff, and sc:// scheme registration"
+
+[dependencies]
+dirs = "6"
+getrandom = "0.3"
+sc-app.workspace = true
+sc-deep-link = { path = "../sc-deep-link" }
+sc-rpc.workspace = true
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+subtle = "2"
+tokio = { version = "1", features = ["io-util", "net", "rt", "sync", "time"] }
+tracing = "0.1.44"
+ts-rs = { version = "12.0.1", features = ["serde-json-impl", "no-serde-warnings"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-registry = "0.6"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "time"] }

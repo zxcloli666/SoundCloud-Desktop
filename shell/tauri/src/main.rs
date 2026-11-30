@@ -6,15 +6,24 @@ use std::sync::Arc;
 
 use scd_host::{Host, Setup};
 use tauri::{Manager, Url, WebviewUrl, WebviewWindowBuilder};
+use tokio::sync::broadcast::error::RecvError;
 
 use main_window::{MAIN, MainWindow};
 
 fn main() {
-    tauri::Builder::default()
-        .setup(|app| {
+    let args: Vec<String> = std::env::args().collect();
+    let mut setup = Setup::installed().expect("failed to resolve app directories");
+    match setup.acquire_instance(&args) {
+        Ok(true) => {}
+        Ok(false) => return,
+        Err(error) => panic!("single instance failed: {error}"),
+    }
+    let mut setup = Some(setup);
+    let app = tauri::Builder::default()
+        .setup(move |app| {
+            let setup = setup.take().expect("setup runs once");
             let window = Arc::new(MainWindow::new(app.handle().clone()));
             let dev_ui = std::env::var("SCD_DEV_UI").ok();
-            let setup = Setup::installed()?;
             let host =
                 tauri::async_runtime::block_on(Host::start(setup, window, dev_ui.as_deref()))?;
             let url: Url = host.issue_url().parse()?;
@@ -25,9 +34,33 @@ fn main() {
                 .decorations(false)
                 .visible(!host.starts_hidden())
                 .build()?;
+            let mut focus = host.focus_requests();
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                while let Ok(()) | Err(RecvError::Lagged(_)) = focus.recv().await {
+                    main_window::show(&handle);
+                }
+            });
             app.manage(host);
             Ok(())
         })
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())
         .expect("the tauri shell failed");
+
+    app.run(|app, event| {
+        #[cfg(target_os = "macos")]
+        match event {
+            tauri::RunEvent::Opened { urls } => {
+                let raw: Vec<String> = urls.into_iter().map(String::from).collect();
+                app.state::<Host>().open_urls(&raw);
+            }
+            tauri::RunEvent::Reopen {
+                has_visible_windows: false,
+                ..
+            } => main_window::show(app),
+            _ => {}
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = (app, event);
+    });
 }

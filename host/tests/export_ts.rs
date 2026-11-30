@@ -12,6 +12,8 @@ async fn export_typescript() {
         "autostart.get",
         "autostart.set_enabled",
         "autostart.set_minimized",
+        "instance.parse_link",
+        "instance.take_pending",
         "settings.patch",
         "settings.desktop_patch",
         "netcheck.last",
@@ -25,6 +27,7 @@ async fn export_typescript() {
     ];
     let slices = [
         scd_autostart::SLICE_KEY,
+        scd_instance::SLICE_KEY,
         sc_settings::SLICE_KEY,
         scd_settings::SLICE_KEY,
         sc_netcheck::SLICE_KEY,
@@ -40,7 +43,8 @@ async fn export_typescript() {
         sc_cache::OFFLINE_KEY,
         sc_cache::BULK_KEY,
     ];
-    for key in methods.into_iter().chain(slices) {
+    let events = [scd_instance::LINK_EVENT, scd_instance::FOCUS_EVENT];
+    for key in methods.into_iter().chain(slices).chain(events) {
         assert!(ts.contains(&format!("\"{key}\": ")), "{key} missing");
     }
     if let Ok(dir) = std::env::var("SC_TS_OUT") {

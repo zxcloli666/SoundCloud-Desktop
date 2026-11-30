@@ -1,5 +1,5 @@
 [workspace]
-members = ["utils/scd-autostart", "utils/scd-http", "utils/scd-netprobe", "utils/scd-settings", "utils/scd-transcode", "host", "shell/tauri"]
+members = ["utils/scd-autostart", "utils/scd-http", "utils/scd-instance", "utils/scd-netprobe", "utils/scd-settings", "utils/scd-transcode", "host", "shell/tauri"]
 exclude = [
     "desktop/src-tauri",
     "utils/call",

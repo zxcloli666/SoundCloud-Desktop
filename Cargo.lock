@@ -4094,6 +4094,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "sc-deep-link"
+version = "0.1.0"
+
+[[package]]
 name = "sc-diag"
 version = "0.1.0"
 source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bae01b4c61ea0ff43659a6e80b21a261d347526d"
@@ -4371,6 +4375,7 @@ dependencies = [
  "sc-store",
  "scd-autostart",
  "scd-http",
+ "scd-instance",
  "scd-netprobe",
  "scd-settings",
  "scd-transcode",
@@ -4401,6 +4406,25 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-tungstenite 0.28.0",
+]
+
+[[package]]
+name = "scd-instance"
+version = "0.1.0"
+dependencies = [
+ "dirs 6.0.0",
+ "getrandom 0.3.4",
+ "sc-app",
+ "sc-deep-link",
+ "sc-rpc",
+ "serde",
+ "serde_json",
+ "subtle",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "ts-rs",
+ "windows-registry",
 ]
 
 [[package]]
@@ -4444,6 +4468,7 @@ dependencies = [
  "scd-host",
  "tauri",
  "tauri-build",
+ "tokio",
 ]
 
 [[package]]
