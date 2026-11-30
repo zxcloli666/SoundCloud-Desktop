@@ -27,7 +27,6 @@ pub fn normalize(settings: &mut DesktopSettings) {
     if !ROTATION_MINUTES.contains(&settings.wallpaper_rotation_minutes) {
         settings.wallpaper_rotation_minutes = DEFAULT_ROTATION_MINUTES;
     }
-    settings.wallhaven_api_key = settings.wallhaven_api_key.trim().to_owned();
     settings.ui_scale = snap_ui_scale(settings.ui_scale);
     settings.mini_player_opacity = settings
         .mini_player_opacity

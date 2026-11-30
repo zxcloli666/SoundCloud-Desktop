@@ -8,6 +8,7 @@ use scd_app_icon::AppIconHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_http::{Server, Ui};
 use scd_instance::{InstanceError, InstanceHandle};
+use scd_keychain::KeychainHandle;
 use scd_opener::{NavigationPolicy, OpenerHandle, SystemOpener};
 use scd_tray::{CloseDecision, TrayHandle, TrayShellEvent};
 use tokio::runtime::Handle;
@@ -117,6 +118,10 @@ impl Host {
 
     pub fn opener(&self) -> OpenerHandle {
         self.app.state::<OpenerHandle>().clone()
+    }
+
+    pub fn keychain(&self) -> KeychainHandle {
+        self.app.state::<KeychainHandle>().clone()
     }
 
     pub fn navigation_policy(&self) -> NavigationPolicy {

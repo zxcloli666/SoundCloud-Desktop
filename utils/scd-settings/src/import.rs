@@ -9,8 +9,16 @@ use crate::normalize::normalize;
 use crate::pins::{PinnedArtist, PinnedPlaylist};
 use crate::types::DesktopSettings;
 
-pub(crate) fn import_legacy(path: &Path) -> Option<DesktopSettings> {
-    Some(from_v27(&load_v27(path)?))
+pub(crate) fn import_legacy(path: &Path) -> Option<(DesktopSettings, Option<String>)> {
+    let v27 = load_v27(path)?;
+    let key = v27
+        .as_object()
+        .and_then(|obj| obj.get("wallhavenApiKey"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|text| !text.is_empty())
+        .map(str::to_owned);
+    Some((from_v27(&v27), key))
 }
 
 pub(crate) fn from_v27(v27: &Value) -> DesktopSettings {

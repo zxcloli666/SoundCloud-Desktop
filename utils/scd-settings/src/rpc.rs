@@ -1,5 +1,6 @@
 use sc_app::{App, Builder};
 use sc_rpc::RpcError;
+use scd_keychain::ChatError;
 
 use crate::DesktopSettingsHandle;
 use crate::args::{
@@ -7,7 +8,11 @@ use crate::args::{
     PresetArgs, RenamePlaylistArgs, ReorderPlaylistsArgs, SetLayoutArgs, TrackColumnArgs, UrnArgs,
 };
 use crate::hotkeys::{self, GlobalHotkeys};
-use crate::patch::{DesktopPatch, DesktopResetArgs, apply_patch, apply_reset};
+use crate::patch::{
+    DesktopPatch, DesktopResetArgs, apply_patch, apply_reset, split_wallhaven_patch,
+    split_wallhaven_reset,
+};
+use crate::secret::{WALLHAVEN_API_KEY, apply_wallhaven_key};
 use crate::types::DesktopSettings;
 use crate::{pins, theme};
 
@@ -50,6 +55,15 @@ fn bad_args(message: String) -> RpcError {
     RpcError::new(RpcError::BAD_ARGS, message)
 }
 
+fn keychain_error(error: ChatError) -> RpcError {
+    let code = match error {
+        ChatError::KeychainDenied => "keychain_denied",
+        ChatError::Keychain => "keychain",
+        _ => RpcError::INTERNAL,
+    };
+    RpcError::new(code, error.to_string())
+}
+
 fn edit(
     app: &App,
     change: impl FnOnce(&mut DesktopSettings) -> Result<(), String>,
@@ -59,20 +73,40 @@ fn edit(
         .map_err(bad_args)
 }
 
-async fn patch(app: App, args: DesktopPatch) -> Result<DesktopSettings, RpcError> {
-    let (_, next) = app
-        .state::<DesktopSettingsHandle>()
-        .mutate(|settings| apply_patch(settings, args.0))
-        .map_err(bad_args)?;
+async fn patch(app: App, mut args: DesktopPatch) -> Result<DesktopSettings, RpcError> {
+    let wallhaven = split_wallhaven_patch(&mut args.0).map_err(bad_args)?;
+    let handle = app.state::<DesktopSettingsHandle>();
+    let keychain = handle.keychain().clone();
+    let (_, next) = handle.mutate(|settings| {
+        let mut draft = settings.clone();
+        apply_patch(&mut draft, args.0).map_err(bad_args)?;
+        if let Some(raw) = wallhaven {
+            draft.wallhaven_api_key_set =
+                apply_wallhaven_key(&keychain, &raw).map_err(keychain_error)?;
+        }
+        *settings = draft;
+        Ok::<(), RpcError>(())
+    })?;
     Ok(next)
 }
 
 async fn reset(app: App, args: Option<DesktopResetArgs>) -> Result<DesktopSettings, RpcError> {
     let keys = args.and_then(|a| a.keys);
-    let (_, next) = app
-        .state::<DesktopSettingsHandle>()
-        .mutate(|settings| apply_reset(settings, keys.as_deref()))
-        .map_err(bad_args)?;
+    let (reset_wallhaven, remaining) = split_wallhaven_reset(keys.as_deref());
+    let handle = app.state::<DesktopSettingsHandle>();
+    let keychain = handle.keychain().clone();
+    let (_, next) = handle.mutate(|settings| {
+        let mut draft = settings.clone();
+        apply_reset(&mut draft, remaining.as_deref()).map_err(bad_args)?;
+        if reset_wallhaven {
+            keychain
+                .delete_secret(WALLHAVEN_API_KEY)
+                .map_err(keychain_error)?;
+            draft.wallhaven_api_key_set = false;
+        }
+        *settings = draft;
+        Ok::<(), RpcError>(())
+    })?;
     Ok(next)
 }
 
