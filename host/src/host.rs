@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use sc_app::{App, Config, Ports, Window};
 use sc_net::{HealthHandle, NetError};
+use scd_hotkeys::HotkeysHandle;
 use scd_http::{Server, Ui};
 use scd_instance::{InstanceError, InstanceHandle};
 use scd_opener::{NavigationPolicy, OpenerHandle, SystemOpener};
@@ -19,6 +20,7 @@ pub struct Host {
     dev_ui: Option<String>,
     health: Option<HealthHandle>,
     instance: InstanceHandle,
+    hotkeys: HotkeysHandle,
 }
 
 #[derive(Debug)]
@@ -79,7 +81,7 @@ impl Host {
             opener: opener.clone(),
         };
         let mut builder = App::builder(config, Handle::current(), ports);
-        let (health, instance) = modules::register(&mut builder, setup, opener)?;
+        let (health, instance, hotkeys) = modules::register(&mut builder, setup, opener)?;
         let app = builder.build();
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),
@@ -95,6 +97,7 @@ impl Host {
             dev_ui: dev_ui.map(str::to_owned),
             health,
             instance,
+            hotkeys,
         })
     }
 
@@ -128,10 +131,15 @@ impl Host {
     pub fn open_urls<S: AsRef<str>>(&self, urls: &[S]) {
         self.instance.open_urls(urls);
     }
+
+    pub fn hotkeys(&self) -> &HotkeysHandle {
+        &self.hotkeys
+    }
 }
 
 impl Drop for Host {
     fn drop(&mut self) {
+        self.hotkeys.shutdown();
         self.instance.shutdown();
         if let Some(health) = &self.health {
             health.stop();

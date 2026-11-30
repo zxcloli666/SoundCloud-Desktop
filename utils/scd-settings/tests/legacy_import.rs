@@ -50,7 +50,7 @@ async fn imports_the_old_file_once_and_never_writes_it() {
                 "home": [{"id": "river", "hidden": false}, {"id": 4}],
                 "deck": [{"id": "sound", "hidden": false, "zone": "bogus"}]
             },
-            "globalHotkeys": {"playPause": "Alt+P"},
+            "globalHotkeys": {"playPause": "Alt+KeyP", "mute": "not-a-key"},
             "obsPort": 99,
             "obsTemplate": "{title}",
             "language": "ru",
@@ -76,7 +76,8 @@ async fn imports_the_old_file_once_and_never_writes_it() {
     assert_eq!(serde_json::to_value(got.interface_font).unwrap(), "rubik");
     assert_eq!(got.layouts.home.len(), 1);
     assert_eq!(got.layouts.deck[0].zone, None);
-    assert_eq!(got.global_hotkeys.play_pause, "Alt+P");
+    assert_eq!(got.global_hotkeys.play_pause, "Alt+KeyP");
+    assert_eq!(got.global_hotkeys.mute, "");
     assert_eq!(got.global_hotkeys.next, "Control+Alt+ArrowRight");
     assert_eq!(got.obs_port, 48555);
     assert_eq!(got.obs_template, "{title}");

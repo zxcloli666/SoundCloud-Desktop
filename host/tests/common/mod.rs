@@ -64,6 +64,10 @@ pub async fn start() -> Fixture {
 }
 
 pub async fn start_with(fill: impl FnOnce(&Path)) -> Fixture {
+    start_custom(fill, |_| {}).await
+}
+
+pub async fn start_custom(fill: impl FnOnce(&Path), tweak: impl FnOnce(&mut Setup)) -> Fixture {
     let dir = tempfile::tempdir().unwrap();
     fill(dir.path());
     let api = Server::start(answer).await;
@@ -84,6 +88,7 @@ pub async fn start_with(fill: impl FnOnce(&Path)) -> Fixture {
         listenbrainz_api: status.clone(),
         listenbrainz_site: status,
     };
+    tweak(&mut setup);
     let host = Host::start(setup, Arc::new(NoWindow), None).await.unwrap();
     let url = host.issue_url();
     let base = url.split_once("/#t=").unwrap().0.to_owned();

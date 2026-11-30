@@ -3,6 +3,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 use ts_rs::TS;
 
+use crate::hotkeys;
 use crate::normalize::{OBS_PORT_MIN, normalize, port_is_valid};
 use crate::types::DesktopSettings;
 
@@ -26,6 +27,9 @@ pub(crate) fn apply_patch(
     let mut next = merge_patch(settings, &patch)?;
     if patch.contains_key("obsPort") && !port_is_valid(next.obs_port) {
         return Err(format!("obsPort must be {OBS_PORT_MIN}..65535"));
+    }
+    if patch.contains_key("globalHotkeys") {
+        hotkeys::validate_map(&mut next.global_hotkeys)?;
     }
     normalize(&mut next);
     *settings = next;
