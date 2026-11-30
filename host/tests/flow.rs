@@ -1,39 +1,109 @@
 mod common;
 
-use reqwest::StatusCode;
-use serde_json::json;
+use serde_json::{Value, json};
+
+use common::{FAKE_TOKEN, eventually, legacy_files, next_slice, slice, subscribe};
 
 #[tokio::test]
 async fn url_logs_in_and_calls_app_info() {
-    let host = common::start().await;
-    let url = host.issue_url();
-    let (base, token) = url.split_once("/#t=").unwrap();
-    let client = reqwest::Client::new();
-
-    let login = client
-        .post(format!("{base}/auth"))
-        .json(&json!({ "token": token }))
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(login.status(), StatusCode::NO_CONTENT);
-    let cookie = login.headers()["set-cookie"]
-        .to_str()
-        .unwrap()
-        .split(';')
-        .next()
-        .unwrap()
-        .to_owned();
-
-    let info: serde_json::Value = client
-        .post(format!("{base}/rpc/app.info"))
-        .header("cookie", cookie)
-        .send()
-        .await
-        .unwrap()
-        .json()
-        .await
-        .unwrap();
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let info = fixture.rpc(&cookie, "app.info", Value::Null).await;
     assert_eq!(info["version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(info["os"], std::env::consts::OS);
+    assert!(!fixture.dir.path().join("health_identity.json").exists());
+}
+
+#[tokio::test]
+async fn legacy_settings_load_and_patches_reach_the_socket() {
+    let fixture = common::start_with(legacy_files).await;
+    let cookie = fixture.login().await;
+    let mut socket = fixture.socket(&cookie).await;
+
+    let snapshot = subscribe(&mut socket, &[sc_settings::SLICE_KEY]).await;
+    let core = slice(&snapshot, sc_settings::SLICE_KEY);
+    assert_eq!(core["language"], "ru");
+    assert_eq!(core["crossfadeSec"], 4);
+
+    let patched = fixture
+        .rpc(&cookie, "settings.patch", json!({ "crossfadeSec": 6 }))
+        .await;
+    assert_eq!(patched["crossfadeSec"], 6);
+    assert_eq!(patched["language"], "ru");
+    let pushed = next_slice(&mut socket, sc_settings::SLICE_KEY).await;
+    assert_eq!(pushed, patched);
+
+    let desktop = fixture
+        .rpc(&cookie, "settings.desktop_patch", json!({ "uiScale": 120 }))
+        .await;
+    assert_eq!(desktop["uiScale"], 120);
+    assert_eq!(desktop["accentColor"], "#112233");
+
+    let state = fixture.dir.path().join("state");
+    eventually("settings docs on disk", async || {
+        state.join("settings.json").exists() && state.join("desktop-settings.json").exists()
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn session_hosts_netcheck_and_scrobble_answer() {
+    let fixture = common::start_with(legacy_files).await;
+    let cookie = fixture.login().await;
+
+    let status = fixture.rpc(&cookie, "auth.status", Value::Null).await;
+    assert_eq!(status["loggedIn"], true);
+    eventually("the imported session reads the user", async || {
+        let status = fixture.rpc(&cookie, "auth.status", Value::Null).await;
+        status["user"]["username"] == "fixture"
+    })
+    .await;
+    let me = fixture.api.hits().into_iter().find(|hit| hit.path == "/me");
+    let session = me
+        .expect("/me was asked")
+        .header("x-session-id")
+        .map(str::to_owned);
+    assert_eq!(session.as_deref(), Some(FAKE_TOKEN));
+
+    let mut socket = fixture.socket(&cookie).await;
+    let snapshot = subscribe(&mut socket, &[sc_api::HOSTS_KEY]).await;
+    assert!(slice(&snapshot, sc_api::HOSTS_KEY)["main"].is_string());
+    assert!(fixture.api.count("/health") > 0);
+
+    let last = fixture.rpc(&cookie, "netcheck.last", Value::Null).await;
+    assert_eq!(last, Value::Null);
+
+    let scrobble = fixture.rpc(&cookie, "scrobble.status", Value::Null).await;
+    assert_eq!(scrobble["listenbrainz"]["available"], true);
+    assert_eq!(scrobble["listenbrainz"]["profile"]["name"], "fixture");
+    assert_eq!(scrobble["listenbrainz"]["pending"], 0);
+    assert_eq!(scrobble["lastfmAuth"]["phase"], "idle");
+    assert_eq!(scrobble["lastError"], Value::Null);
+}
+
+#[tokio::test]
+async fn old_files_are_only_read() {
+    let fixture = common::start_with(legacy_files).await;
+    let before = old_files(fixture.dir.path());
+    let cookie = fixture.login().await;
+    fixture
+        .rpc(&cookie, "settings.patch", json!({ "language": "fr" }))
+        .await;
+    fixture
+        .rpc(&cookie, "settings.desktop_patch", json!({ "uiScale": 90 }))
+        .await;
+    fixture.rpc(&cookie, "auth.logout", Value::Null).await;
+    let state = fixture.dir.path().join("state");
+    eventually("the new docs are written", async || {
+        state.join("auth.json").exists() && state.join("settings.json").exists()
+    })
+    .await;
+    assert_eq!(old_files(fixture.dir.path()), before);
+}
+
+fn old_files(dir: &std::path::Path) -> Vec<Vec<u8>> {
+    ["sc-settings.json", "sc-auth.json", "scrobble_accounts.json"]
+        .into_iter()
+        .map(|name| std::fs::read(dir.join(name)).unwrap())
+        .collect()
 }

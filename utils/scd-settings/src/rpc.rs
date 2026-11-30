@@ -8,7 +8,7 @@ use crate::args::{
 };
 use crate::hotkeys::GlobalHotkeys;
 use crate::normalize::normalize;
-use crate::patch::{DesktopPatch, ResetArgs, apply_patch, apply_reset};
+use crate::patch::{DesktopPatch, DesktopResetArgs, apply_patch, apply_reset};
 use crate::types::DesktopSettings;
 use crate::{pins, theme};
 
@@ -76,7 +76,7 @@ async fn patch(app: App, args: DesktopPatch) -> Result<DesktopSettings, RpcError
     Ok(next)
 }
 
-async fn reset(app: App, args: Option<ResetArgs>) -> Result<DesktopSettings, RpcError> {
+async fn reset(app: App, args: Option<DesktopResetArgs>) -> Result<DesktopSettings, RpcError> {
     let keys = args.and_then(|a| a.keys);
     let (_, next) = app
         .state::<DesktopSettingsHandle>()
@@ -107,14 +107,14 @@ async fn set_perf_mode(app: App, args: PerfModeArgs) -> Result<DesktopSettings, 
     })
 }
 
-async fn reset_theme(app: App, _args: Option<()>) -> Result<DesktopSettings, RpcError> {
+async fn reset_theme(app: App, _: ()) -> Result<DesktopSettings, RpcError> {
     edit(&app, |s| {
         theme::reset(s);
         Ok(())
     })
 }
 
-async fn toggle_sidebar(app: App, _args: Option<()>) -> Result<DesktopSettings, RpcError> {
+async fn toggle_sidebar(app: App, _: ()) -> Result<DesktopSettings, RpcError> {
     edit(&app, |s| {
         s.sidebar_collapsed = !s.sidebar_collapsed;
         Ok(())
@@ -190,7 +190,7 @@ async fn set_global_hotkey(app: App, args: HotkeyArgs) -> Result<DesktopSettings
     })
 }
 
-async fn reset_global_hotkeys(app: App, _args: Option<()>) -> Result<DesktopSettings, RpcError> {
+async fn reset_global_hotkeys(app: App, _: ()) -> Result<DesktopSettings, RpcError> {
     edit(&app, |s| {
         s.global_hotkeys = GlobalHotkeys::default();
         Ok(())

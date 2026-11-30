@@ -4,7 +4,7 @@ mod main_window;
 
 use std::sync::Arc;
 
-use scd_host::Host;
+use scd_host::{Host, Setup};
 use tauri::{Manager, Url, WebviewUrl, WebviewWindowBuilder};
 
 use main_window::{MAIN, MainWindow};
@@ -14,7 +14,9 @@ fn main() {
         .setup(|app| {
             let window = Arc::new(MainWindow::new(app.handle().clone()));
             let dev_ui = std::env::var("SCD_DEV_UI").ok();
-            let host = tauri::async_runtime::block_on(Host::start(window, dev_ui.as_deref()))?;
+            let setup = Setup::installed()?;
+            let host =
+                tauri::async_runtime::block_on(Host::start(setup, window, dev_ui.as_deref()))?;
             let url: Url = host.issue_url().parse()?;
             WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(url))
                 .title("SoundCloud Desktop")

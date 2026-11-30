@@ -1,0 +1,40 @@
+use std::path::PathBuf;
+
+use crate::host::StartError;
+
+const IDENTIFIER: &str = "com.soundcloud.desktop";
+const CACHE_DIR: &str = "cache";
+
+pub struct Setup {
+    pub data_dir: PathBuf,
+    pub cache_dir: PathBuf,
+    pub api: sc_api::Endpoints,
+    pub scrobble: sc_scrobble::Endpoints,
+    pub health: bool,
+}
+
+impl Setup {
+    pub fn installed() -> Result<Self, StartError> {
+        let data_dir = dirs::data_dir().ok_or(StartError::NoDataDir)?;
+        let cache_dir = dirs::cache_dir().ok_or(StartError::NoDataDir)?;
+        Ok(Self {
+            health: true,
+            ..Self::with_dirs(data_dir.join(IDENTIFIER), cache_dir.join(IDENTIFIER))
+        })
+    }
+
+    pub fn in_dir(root: impl Into<PathBuf>) -> Self {
+        let root = root.into();
+        Self::with_dirs(root.clone(), root.join(CACHE_DIR))
+    }
+
+    fn with_dirs(data_dir: PathBuf, cache_dir: PathBuf) -> Self {
+        Self {
+            data_dir,
+            cache_dir,
+            api: sc_api::Endpoints::default(),
+            scrobble: sc_scrobble::Endpoints::default(),
+            health: false,
+        }
+    }
+}
