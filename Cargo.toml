@@ -1,5 +1,5 @@
 [workspace]
-members = ["utils/scd-http", "host", "shell/tauri"]
+members = ["utils/scd-http", "utils/scd-netprobe", "host", "shell/tauri"]
 exclude = [
     "desktop/src-tauri",
     "utils/call",
@@ -17,5 +17,7 @@ license = "MIT"
 repository = "https://github.com/zxcloli666/SoundCloud-Desktop"
 
 [workspace.dependencies]
+sc-net = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-netcheck = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-app = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-rpc = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
