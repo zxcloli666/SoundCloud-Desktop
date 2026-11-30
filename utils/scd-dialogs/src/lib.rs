@@ -25,9 +25,9 @@ use crate::purpose::{build_pick_spec, build_save_spec};
 pub use crate::filename::{default_save_name, normalize_cover_extension, sanitize_stem};
 pub use crate::parent::{RawParent, WindowRunner};
 pub use crate::purpose::{
-    CHAT_BACKDROP_EXTENSIONS, CHAT_IMAGE_EXTENSIONS, COVER_IMAGE_EXTENSIONS, DialogFilter,
-    DialogMode, DialogSpec, EQ_OPEN_EXTENSIONS, EqSaveFormat, LOCAL_AUDIO_EXTENSIONS, PickPurpose,
-    SavePurpose, TEXT_EXTENSIONS, TRACK_AUDIO_EXTENSIONS, UPLOAD_ARTWORK_EXTENSIONS,
+    APP_ICON_EXTENSIONS, CHAT_BACKDROP_EXTENSIONS, CHAT_IMAGE_EXTENSIONS, COVER_IMAGE_EXTENSIONS,
+    DialogFilter, DialogMode, DialogSpec, EQ_OPEN_EXTENSIONS, EqSaveFormat, LOCAL_AUDIO_EXTENSIONS,
+    PickPurpose, SavePurpose, TEXT_EXTENSIONS, TRACK_AUDIO_EXTENSIONS, UPLOAD_ARTWORK_EXTENSIONS,
     UPLOAD_AUDIO_EXTENSIONS,
 };
 pub use crate::rpc::{DialogPickArgs, DialogSaveArgs};

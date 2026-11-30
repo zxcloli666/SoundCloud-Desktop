@@ -4,6 +4,8 @@ export type Access = "playable" | "preview" | "blocked" | "unknown";
 export type Album = { id: string, title: string, kind: string, releaseYear?: number | null, coverUrl?: string | null, confidence: number, scPlaylistUrn?: string | null, primaryArtist?: AlbumArtist | null, artists: Array<AlbumArtist>, };
 export type AlbumArtist = { id: string, name: string, role: string, avatarUrl?: string | null, };
 export type AppIcon = "ember" | "mono" | "glass" | "dusk" | "wave" | "porcelain" | "sakura" | "vinyl" | "aurora" | "neon" | "moon" | "holo" | "paper" | "pixel" | "jelly" | "gold" | "phones" | "cat" | "synthwave" | "cassette" | "classic";
+export type AppIconSetArgs = { path: string, };
+export type AppIconState = { custom: boolean, version: number, };
 export type AppInfo = { version: string, os: string, arch: string, };
 export type AppProbe = { ok: boolean, status: number | null, ms: number | null, fail: Fail | null, };
 export type Artist = { id: string, name: string, country?: string | null, bio?: string | null, avatarUrl?: string | null, confidence: number, socials: Array<ArtistSocial>, scAccounts: Array<ArtistScAccount>, trackCount: number, trackCountPrimary: number, trackCountFeatured: number, albumCount: number, relatedArtists: Array<RelatedArtist>, };
@@ -185,7 +187,7 @@ export type PerfMode = "light" | "medium" | "beauty";
 export type PerfModeArgs = { mode: PerfMode, };
 export type Phase = "dns" | "tcp" | "tls" | "firstByte";
 export type PhaseProbe = { addr: string | null, dnsMs: number | null, tcpMs: number | null, tlsMs: number | null, firstByteMs: number | null, status: number | null, fail: Fail | null, certIssuer: string | null, tcpTimestamps: boolean | null, synRetrans: number | null, };
-export type PickPurpose = "uploadAudio" | "uploadArtwork" | "localFiles" | "localFolders" | "exportFolder" | "storageFolder" | "eqPreset" | "chatImages" | "chatAvatar" | "chatBackdrop";
+export type PickPurpose = "uploadAudio" | "uploadArtwork" | "localFiles" | "localFolders" | "exportFolder" | "storageFolder" | "eqPreset" | "chatImages" | "chatAvatar" | "chatBackdrop" | "appIcon";
 export type PinPlaylistArgs = { playlist: PinnedPlaylist, };
 export type PinnedArtist = { id: string, name: string, avatarUrl: string | null, path: string, };
 export type PinnedPlaylist = { urn: string, title: string, artworkUrl: string | null, };
@@ -386,6 +388,8 @@ export type Methods = {
   "api.probe": { args: ProbeArgs, out: null };
   "api.reopen_modal": { args: null, out: null };
   "app.info": { args: null, out: AppInfo };
+  "app_icon.reset": { args: null, out: AppIconState };
+  "app_icon.set": { args: AppIconSetArgs, out: AppIconState };
   "auth.ask_relogin": { args: AskRelogin, out: null };
   "auth.dismiss": { args: null, out: null };
   "auth.logout": { args: null, out: null };
@@ -602,6 +606,7 @@ export type Methods = {
 
 export type Slices = {
   "api.hosts": Hosts;
+  "app_icon.state": AppIconState;
   "auth.session": AuthSession;
   "autostart.state": AutostartState;
   "cache.bulk": BulkView;

@@ -53,8 +53,11 @@ fn main() {
             #[cfg(windows)]
             if let Ok(hwnd) = main.hwnd() {
                 host.attach_taskbar(hwnd.0 as isize);
+                host.attach_window_icon(hwnd.0 as isize);
             }
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
+            follow_linux_window_icon(app.handle().clone(), &main, &host);
+            #[cfg(not(any(windows, target_os = "linux")))]
             let _ = main;
             let mut focus = host.focus_requests();
             let handle = app.handle().clone();
@@ -122,4 +125,45 @@ fn main() {
         #[cfg(not(target_os = "macos"))]
         let _ = (app, event);
     });
+}
+
+#[cfg(target_os = "linux")]
+fn follow_linux_window_icon(app: tauri::AppHandle, window: &tauri::WebviewWindow, host: &Host) {
+    let icon_handle = host.app_icon().clone();
+    let initial = icon_handle.state();
+    if initial.custom {
+        apply_linux_window_icon(
+            window,
+            icon_handle.icon_rgba(scd_app_icon::WINDOW_SIZE_LINUX),
+        );
+    }
+    let mut last_version = initial.version;
+    let mut bus = host.app().store().bus().subscribe();
+    tauri::async_runtime::spawn(async move {
+        loop {
+            match bus.recv().await {
+                Ok(sc_app::Change::Slice(slice)) if &*slice.key == scd_app_icon::SLICE_KEY => {}
+                Ok(_) => continue,
+                Err(RecvError::Closed) => return,
+                Err(RecvError::Lagged(_)) => {}
+            }
+            let next_version = icon_handle.state().version;
+            if next_version != last_version {
+                last_version = next_version;
+                let rgba = icon_handle.icon_rgba(scd_app_icon::WINDOW_SIZE_LINUX);
+                let target = app.clone();
+                let _ = app.run_on_main_thread(move || {
+                    if let Some(window) = target.get_webview_window(MAIN) {
+                        apply_linux_window_icon(&window, rgba);
+                    }
+                });
+            }
+        }
+    });
+}
+
+#[cfg(target_os = "linux")]
+fn apply_linux_window_icon(window: &tauri::WebviewWindow, icon: scd_app_icon::IconRgba) {
+    let image = tauri::image::Image::new_owned(icon.rgba, icon.width, icon.height);
+    let _ = window.set_icon(image);
 }

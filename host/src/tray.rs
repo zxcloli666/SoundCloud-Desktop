@@ -3,30 +3,37 @@ use sc_i18n::Lang;
 use sc_library::Library;
 use sc_player::Player;
 use sc_settings::{Language, SettingsHandle};
+use scd_app_icon::{AppIconHandle, IconRgba};
 use scd_autostart::AutostartHandle;
 use scd_settings::{CloseAction, DesktopSettingsHandle};
-use scd_tray::{ClosePreference, MenuState, TrayAction, TrayConfig, TrayHandle};
+use scd_tray::{ClosePreference, MenuState, TrayAction, TrayConfig, TrayHandle, TrayIconImage};
 use tokio::sync::broadcast::error::RecvError;
 
 use crate::actions::{self, MediaAction};
 
+#[allow(clippy::too_many_arguments)]
 pub fn register(
     app: &mut Builder,
     config: TrayConfig,
     settings: SettingsHandle,
     desktop: DesktopSettingsHandle,
     autostart: AutostartHandle,
+    app_icon: AppIconHandle,
     player: Player,
     library: Library,
 ) -> TrayHandle {
     let initial_menu = menu_state_of(&settings, &player, &library);
     let initial_close = map_close_action(desktop.get().close_action);
-    let config = config
+    let initial_icon = app_icon.state();
+    let mut config = config
         .with_initial_menu(initial_menu)
         .with_close_preference(initial_close)
         .on_availability(move |available| {
             autostart.set_tray_available(available);
         });
+    if initial_icon.custom {
+        config = config.with_icon(to_tray_icon(app_icon.tray_icon()));
+    }
 
     let runtime = app.runtime().clone();
     let action_player = player.clone();
@@ -39,6 +46,7 @@ pub fn register(
 
     let mut last_menu = initial_menu;
     let mut last_close = initial_close;
+    let mut last_icon_version = initial_icon.version;
     let mut bus = app.store().bus().subscribe();
     let follower = handle.clone();
     app.runtime().spawn(async move {
@@ -59,6 +67,11 @@ pub fn register(
                 follower.set_close_preference(next_close);
                 last_close = next_close;
             }
+            let next_icon_version = app_icon.state().version;
+            if next_icon_version != last_icon_version {
+                follower.set_icon(to_tray_icon(app_icon.tray_icon()));
+                last_icon_version = next_icon_version;
+            }
         }
     });
 
@@ -68,8 +81,17 @@ pub fn register(
 fn is_relevant(key: &str) -> bool {
     key == sc_settings::SLICE_KEY
         || key == scd_settings::SLICE_KEY
+        || key == scd_app_icon::SLICE_KEY
         || key == sc_player::NOW_KEY
         || key.starts_with(sc_library::REACTION_FAMILY)
+}
+
+fn to_tray_icon(icon: IconRgba) -> TrayIconImage {
+    TrayIconImage {
+        rgba: icon.rgba,
+        width: icon.width,
+        height: icon.height,
+    }
 }
 
 fn menu_state_of(settings: &SettingsHandle, player: &Player, library: &Library) -> MenuState {

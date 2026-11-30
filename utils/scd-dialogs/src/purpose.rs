@@ -16,6 +16,7 @@ pub const TEXT_EXTENSIONS: &[&str] = &["txt"];
 pub const TRACK_AUDIO_EXTENSIONS: &[&str] = &["m4a"];
 pub const CHAT_IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp", "gif"];
 pub const CHAT_BACKDROP_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp"];
+pub const APP_ICON_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp"];
 pub const COVER_IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp", "gif"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -31,6 +32,7 @@ pub enum PickPurpose {
     ChatImages,
     ChatAvatar,
     ChatBackdrop,
+    AppIcon,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -99,6 +101,7 @@ pub fn build_pick_spec(
         PickPurpose::ChatImages => (DialogMode::Files, Some(CHAT_IMAGE_EXTENSIONS), None),
         PickPurpose::ChatAvatar => (DialogMode::File, Some(CHAT_IMAGE_EXTENSIONS), None),
         PickPurpose::ChatBackdrop => (DialogMode::File, Some(CHAT_BACKDROP_EXTENSIONS), None),
+        PickPurpose::AppIcon => (DialogMode::File, Some(APP_ICON_EXTENSIONS), None),
     };
     DialogSpec {
         mode,
@@ -230,6 +233,12 @@ mod tests {
                 PickPurpose::ChatBackdrop,
                 DialogMode::File,
                 CHAT_BACKDROP_EXTENSIONS,
+                None,
+            ),
+            (
+                PickPurpose::AppIcon,
+                DialogMode::File,
+                APP_ICON_EXTENSIONS,
                 None,
             ),
         ];

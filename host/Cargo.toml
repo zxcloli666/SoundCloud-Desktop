@@ -25,6 +25,7 @@ sc-scrobble.workspace = true
 sc-settings.workspace = true
 sc-sound.workspace = true
 sc-store.workspace = true
+scd-app-icon = { path = "../utils/scd-app-icon" }
 scd-autostart = { path = "../utils/scd-autostart" }
 scd-dialogs = { path = "../utils/scd-dialogs" }
 scd-hotkeys = { path = "../utils/scd-hotkeys" }
