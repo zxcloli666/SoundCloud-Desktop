@@ -8,6 +8,18 @@ pub const MAIN: &str = "main";
 
 const WAIT: Duration = Duration::from_secs(5);
 
+pub fn show(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let Some(window) = handle.get_webview_window(MAIN) else {
+            return;
+        };
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    });
+}
+
 pub struct MainWindow {
     app: AppHandle,
 }

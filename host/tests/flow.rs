@@ -131,6 +131,50 @@ async fn old_files_are_only_read() {
     assert_eq!(old_files(fixture.dir.path()), before);
 }
 
+#[tokio::test]
+async fn second_instance_forwards_link_over_host_socket_and_requests_focus() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let mut socket = fixture.socket(&cookie).await;
+    let mut focus = fixture.host.focus_requests();
+
+    let snapshot = subscribe(
+        &mut socket,
+        &[scd_instance::SLICE_KEY, scd_instance::LINK_EVENT],
+    )
+    .await;
+    assert_eq!(slice(&snapshot, scd_instance::SLICE_KEY)["safeMode"], false);
+
+    let data_dir = fixture.dir.path().to_path_buf();
+    let args = vec!["app".into(), "sc://auth?code=hostc&state=hosts".into()];
+    let handed = tokio::task::spawn_blocking(move || scd_instance::acquire(&data_dir, &args))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(matches!(handed, scd_instance::Acquire::Secondary));
+
+    let mut saw_link = false;
+    while !saw_link {
+        let msg = common::next(&mut socket).await;
+        if msg["type"] == "event" && msg["name"] == scd_instance::LINK_EVENT {
+            assert_eq!(
+                msg["payload"],
+                json!({ "kind": "auth", "code": "hostc", "state": "hosts" })
+            );
+            saw_link = true;
+        }
+    }
+    focus.try_recv().unwrap();
+
+    let pending = fixture
+        .rpc(&cookie, "instance.take_pending", Value::Null)
+        .await;
+    assert_eq!(
+        pending,
+        json!({ "kind": "auth", "code": "hostc", "state": "hosts" })
+    );
+}
+
 fn old_files(dir: &std::path::Path) -> Vec<Vec<u8>> {
     ["sc-settings.json", "sc-auth.json", "scrobble_accounts.json"]
         .into_iter()

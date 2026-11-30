@@ -81,6 +81,8 @@ export type HotkeyAction = "playPause" | "next" | "prev" | "volumeUp" | "volumeD
 export type HotkeyArgs = { action: HotkeyAction, accelerator: string, };
 export type IdArgs = { id: string, };
 export type IndexState = "pending" | "indexed" | "failed" | "too_long" | "unknown";
+export type InstanceLink = { "kind": "auth", code: string, state: string, };
+export type InstanceState = { safeMode: boolean, hasPendingLink: boolean, };
 export type InterfaceFont = "inter" | "manrope" | "onest" | "golos" | "montserrat" | "rubik" | "nunito" | "raleway" | "comfortaa" | "system" | "custom";
 export type Internet = "online" | "offline" | "unknown";
 export type ItemKind = "track" | "user" | "playlist" | "history" | "userExtra";
@@ -127,6 +129,7 @@ export type OfflineView = { likedUrns: Array<string>, updatedAt: number | null, 
 export type OpenUrl = { url: string, };
 export type OrderList = "likes" | "superlikes";
 export type OrderTarget = { "to": "top" } | { "to": "bottom" } | { "to": "after", urn: string, };
+export type ParseLinkArgs = { url: string, };
 export type PathEvent = { atMs: number, origin: string, tier: Tier, role: Role, ok: boolean, status: number | null, fail: FailKind | null, ms: number | null, source: string, };
 export type PerfMode = "light" | "medium" | "beauty";
 export type PerfModeArgs = { mode: PerfMode, };
@@ -349,6 +352,8 @@ export type Methods = {
   "cache.size": { args: null, out: number };
   "cache.transcode_status": { args: null, out: TranscodeStatus };
   "cache.upgrade": { args: EnsureArgs, out: boolean };
+  "instance.parse_link": { args: ParseLinkArgs, out: InstanceLink };
+  "instance.take_pending": { args: null, out: InstanceLink | null };
   "library.block": { args: LibraryBlock, out: boolean };
   "library.check": { args: LibraryUrn, out: null };
   "library.clear_history": { args: null, out: boolean };
@@ -481,6 +486,7 @@ export type Slices = {
   "cache.bulk": BulkView;
   "cache.offline": OfflineView;
   "cache.saved": Saved;
+  "instance.state": InstanceState;
   "library.blocked": Array<BlockedArtist>;
   "library.counts": ReactionCounts;
   "library.sync": SyncView;
@@ -516,6 +522,8 @@ export type Families = {
 
 export type Events = {
   "api.refused": Refusal;
+  "instance.focus": null;
+  "instance.link": InstanceLink;
   "library.notice": LibraryNotice;
   "player.notice": PlayerNotice;
   "player.queue_ended": QueueEnded;

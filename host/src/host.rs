@@ -5,7 +5,9 @@ use std::sync::Arc;
 use sc_app::{App, Config, Ports, Window};
 use sc_net::{HealthHandle, NetError};
 use scd_http::{Server, Ui};
+use scd_instance::{InstanceError, InstanceHandle};
 use tokio::runtime::Handle;
+use tokio::sync::broadcast;
 
 use crate::modules;
 use crate::setup::Setup;
@@ -15,6 +17,7 @@ pub struct Host {
     app: App,
     server: Server,
     health: Option<HealthHandle>,
+    instance: InstanceHandle,
 }
 
 #[derive(Debug)]
@@ -22,6 +25,7 @@ pub enum StartError {
     NoDataDir,
     Store(sc_store::Error),
     Net(NetError),
+    Instance(InstanceError),
     Server(io::Error),
 }
 
@@ -31,6 +35,7 @@ impl fmt::Display for StartError {
             Self::NoDataDir => f.write_str("this os has no user data directory"),
             Self::Store(error) => write!(f, "app state did not open: {error}"),
             Self::Net(error) => write!(f, "network client did not start: {error}"),
+            Self::Instance(error) => write!(f, "single instance failed: {error}"),
             Self::Server(error) => write!(f, "local server did not start: {error}"),
         }
     }
@@ -50,6 +55,12 @@ impl From<NetError> for StartError {
     }
 }
 
+impl From<InstanceError> for StartError {
+    fn from(error: InstanceError) -> Self {
+        Self::Instance(error)
+    }
+}
+
 impl Host {
     pub async fn start(
         setup: Setup,
@@ -66,7 +77,7 @@ impl Host {
             opener: Arc::new(SystemOpener),
         };
         let mut builder = App::builder(config, Handle::current(), ports);
-        let health = modules::register(&mut builder, setup)?;
+        let (health, instance) = modules::register(&mut builder, setup)?;
         let app = builder.build();
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),
@@ -80,6 +91,7 @@ impl Host {
             app,
             server,
             health,
+            instance,
         })
     }
 
@@ -95,11 +107,21 @@ impl Host {
         self.app
             .state::<scd_autostart::AutostartHandle>()
             .starts_hidden()
+            && !self.instance.has_pending_link()
+    }
+
+    pub fn focus_requests(&self) -> broadcast::Receiver<()> {
+        self.instance.focus_requests()
+    }
+
+    pub fn open_urls<S: AsRef<str>>(&self, urls: &[S]) {
+        self.instance.open_urls(urls);
     }
 }
 
 impl Drop for Host {
     fn drop(&mut self) {
+        self.instance.shutdown();
         if let Some(health) = &self.health {
             health.stop();
         }

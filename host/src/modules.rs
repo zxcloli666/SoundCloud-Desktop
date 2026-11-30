@@ -6,6 +6,7 @@ use sc_net::{HealthHandle, Net, NetConfig};
 use sc_netcheck::NetCheckConfig;
 use sc_scrobble::{LastfmKeys, ScrobbleConfig};
 use sc_store::Store;
+use scd_instance::InstanceHandle;
 use scd_netprobe::{OsNetProbe, OsSystemProxy};
 
 use crate::host::StartError;
@@ -15,11 +16,15 @@ use crate::setup::Setup;
 const STATE_DIR: &str = "state";
 const CLIENT_PREFIX: &str = "tauri";
 
-pub fn register(app: &mut Builder, setup: Setup) -> Result<Option<HealthHandle>, StartError> {
+pub fn register(
+    app: &mut Builder,
+    setup: Setup,
+) -> Result<(Option<HealthHandle>, InstanceHandle), StartError> {
     let store = Store::new(app.config().data_dir.join(STATE_DIR), app.runtime().clone());
     let settings = sc_settings::register(app, &store)?;
     scd_settings::register(app, &store)?;
     scd_autostart::register(app, &store, setup.autostart)?;
+    let instance = scd_instance::register(app, setup.instance, setup.lock)?;
     let net = Net::new(net_config(app.config()))?;
     sc_net::register(app, &net);
     let health = setup.health.then(|| net.start_health_on(app.runtime()));
@@ -43,7 +48,7 @@ pub fn register(app: &mut Builder, setup: Setup) -> Result<Option<HealthHandle>,
             silent: setup.silent,
         },
     )?;
-    Ok(health)
+    Ok((health, instance))
 }
 
 fn net_config(config: &Config) -> NetConfig {
