@@ -300,3 +300,45 @@ async fn pinned_playlists_follow_library_renames_and_deletes() {
         pins = next_slice(&mut socket, "settings.desktop").await["pinnedPlaylists"].clone();
     }
 }
+
+#[tokio::test]
+async fn keychain_slice_and_wallhaven_secret_round_trip_over_host() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let mut socket = fixture.socket(&cookie).await;
+    let snapshot = subscribe(&mut socket, &[scd_keychain::SLICE_KEY, "settings.desktop"]).await;
+    assert_eq!(
+        slice(&snapshot, scd_keychain::SLICE_KEY),
+        &json!({ "storage": "os", "denied": false })
+    );
+    assert_eq!(
+        slice(&snapshot, "settings.desktop")["wallhavenApiKeySet"],
+        false
+    );
+
+    let patched = fixture
+        .rpc(
+            &cookie,
+            "settings.desktop_patch",
+            json!({ "wallhavenApiKey": "host-wh-secret" }),
+        )
+        .await;
+    assert_eq!(patched["wallhavenApiKeySet"], true);
+    assert!(patched.get("wallhavenApiKey").is_none());
+    let pushed = next_slice(&mut socket, "settings.desktop").await;
+    assert_eq!(pushed["wallhavenApiKeySet"], true);
+    assert!(pushed.get("wallhavenApiKey").is_none());
+    assert_eq!(
+        fixture
+            .host
+            .keychain()
+            .get_secret(scd_settings::WALLHAVEN_API_KEY)
+            .unwrap()
+            .unwrap()
+            .as_slice(),
+        b"host-wh-secret"
+    );
+
+    let retried = fixture.rpc(&cookie, "keychain.retry", Value::Null).await;
+    assert_eq!(retried, json!({ "storage": "os", "denied": false }));
+}

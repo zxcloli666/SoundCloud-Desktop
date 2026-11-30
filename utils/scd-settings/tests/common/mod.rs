@@ -1,9 +1,12 @@
+#![allow(dead_code)]
+
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
 use sc_app::{App, Config, Opener, PortError, Ports, Window};
 use sc_store::Store;
+use scd_keychain::{Keychain, KeychainConfig, KeychainHandle, Vault};
 use scd_settings::{DesktopSettingsHandle, register};
 use tempfile::TempDir;
 
@@ -47,7 +50,18 @@ impl Opener for NoopOpener {
     }
 }
 
-pub fn app_in(dir: &Path) -> (App, DesktopSettingsHandle) {
+pub fn keychain_in(dir: &Path) -> KeychainHandle {
+    let chat_dir = dir.join("chat");
+    KeychainHandle::in_memory(&chat_dir, chat_dir.join("chat.db"))
+}
+
+pub fn keychain_with(dir: &Path, vault: Box<dyn Vault>) -> KeychainHandle {
+    let chat_dir = dir.join("chat");
+    let config = KeychainConfig::with_vault(&chat_dir, chat_dir.join("chat.db"), vault);
+    KeychainHandle::from_keychain(Arc::new(Keychain::new(config)))
+}
+
+pub fn app_in_with_keychain(dir: &Path, keychain: &KeychainHandle) -> (App, DesktopSettingsHandle) {
     let runtime = tokio::runtime::Handle::current();
     let store =
         Store::new(dir.join("state"), runtime.clone()).with_throttle(Duration::from_millis(20));
@@ -61,11 +75,15 @@ pub fn app_in(dir: &Path) -> (App, DesktopSettingsHandle) {
         opener: Arc::new(NoopOpener),
     };
     let mut builder = App::builder(config, runtime, ports);
-    let handle = register(&mut builder, &store).unwrap();
+    let handle = register(&mut builder, &store, keychain).unwrap();
     (builder.build(), handle)
 }
 
-#[allow(dead_code)]
+pub fn app_in(dir: &Path) -> (App, DesktopSettingsHandle) {
+    let keychain = keychain_in(dir);
+    app_in_with_keychain(dir, &keychain)
+}
+
 pub fn test_app() -> (TempDir, App, DesktopSettingsHandle) {
     let dir = tempfile::tempdir().unwrap();
     let (app, handle) = app_in(dir.path());

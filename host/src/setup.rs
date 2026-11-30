@@ -5,6 +5,7 @@ use scd_app_icon::AppIconConfig;
 use scd_dialogs::DialogsConfig;
 use scd_hotkeys::HotkeysConfig;
 use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
+use scd_keychain::{CHAT_DIR, KeychainConfig};
 use scd_opener::OpenerConfig;
 use scd_tray::TrayConfig;
 
@@ -13,6 +14,9 @@ use crate::host::StartError;
 const IDENTIFIER: &str = "com.soundcloud.desktop";
 const CACHE_DIR: &str = "cache";
 const LOGS_DIR: &str = "logs";
+const CHAT_DATABASE: &str = "chat.db";
+const CHAT_MEDIA_DIR: &str = "media";
+const CHAT_UPLOADS_DIR: &str = "uploads";
 
 pub struct Setup {
     pub data_dir: PathBuf,
@@ -23,6 +27,7 @@ pub struct Setup {
     pub dialogs: DialogsConfig,
     pub hotkeys: HotkeysConfig,
     pub instance: InstanceConfig,
+    pub keychain: KeychainConfig,
     pub opener: OpenerConfig,
     pub tray: TrayConfig,
     pub api: sc_api::Endpoints,
@@ -39,20 +44,25 @@ impl Setup {
         let data_dir = dirs::data_dir().ok_or(StartError::NoDataDir)?;
         let cache_dir = dirs::cache_dir().ok_or(StartError::NoDataDir)?;
         let log_dir = installed_log_dir()?;
+        let app_data = data_dir.join(IDENTIFIER);
+        let keychain_dir = installed_keychain_dir(&app_data);
+        let keychain = KeychainConfig::system(
+            IDENTIFIER,
+            keychain_dir.clone(),
+            keychain_dir.join(CHAT_DATABASE),
+        )
+        .with_reset_dirs(chat_reset_dirs(&keychain_dir));
         Ok(Self {
             app_icon: AppIconConfig::system(),
             autostart: scd_autostart::AutostartConfig::system(),
             dialogs: DialogsConfig::default(),
             hotkeys: HotkeysConfig::system(),
             instance: InstanceConfig::system(),
+            keychain,
             tray: TrayConfig::system(),
             health: true,
             ffmpeg: true,
-            ..Self::with_dirs(
-                data_dir.join(IDENTIFIER),
-                cache_dir.join(IDENTIFIER),
-                log_dir,
-            )
+            ..Self::with_dirs(app_data, cache_dir.join(IDENTIFIER), log_dir)
         })
     }
 
@@ -92,6 +102,10 @@ impl Setup {
 
     fn with_dirs(data_dir: PathBuf, cache_dir: PathBuf, log_dir: PathBuf) -> Self {
         let opener = OpenerConfig::new(vec![data_dir.clone(), cache_dir.clone(), log_dir.clone()]);
+        let keychain_dir = data_dir.join(CHAT_DIR);
+        let keychain =
+            KeychainConfig::in_memory(keychain_dir.clone(), keychain_dir.join(CHAT_DATABASE))
+                .with_reset_dirs(chat_reset_dirs(&keychain_dir));
         Self {
             data_dir,
             cache_dir,
@@ -101,6 +115,7 @@ impl Setup {
             dialogs: DialogsConfig::default(),
             hotkeys: HotkeysConfig::disabled(),
             instance: InstanceConfig::system(),
+            keychain,
             opener,
             tray: TrayConfig::disabled(),
             api: sc_api::Endpoints::default(),
@@ -112,6 +127,20 @@ impl Setup {
             lock: None,
         }
     }
+}
+
+fn chat_reset_dirs(dir: &std::path::Path) -> Vec<PathBuf> {
+    vec![dir.join(CHAT_MEDIA_DIR), dir.join(CHAT_UPLOADS_DIR)]
+}
+
+fn installed_keychain_dir(app_data: &std::path::Path) -> PathBuf {
+    #[cfg(target_os = "windows")]
+    {
+        if let Some(local) = dirs::data_local_dir() {
+            return local.join(IDENTIFIER).join(CHAT_DIR);
+        }
+    }
+    app_data.join(CHAT_DIR)
 }
 
 fn installed_log_dir() -> Result<PathBuf, StartError> {

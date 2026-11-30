@@ -9,6 +9,7 @@ mod normalize;
 mod patch;
 mod pins;
 mod rpc;
+mod secret;
 mod theme;
 mod types;
 
@@ -17,6 +18,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{Builder, Slice};
 use sc_store::{Doc, Error as StoreError, Migrations, Store};
+use scd_keychain::{ChatError, KeychainHandle, Zeroizing};
 
 pub use app_icon::AppIcon;
 pub use columns::{TRACK_COLUMN_MAX, TRACK_COLUMN_MIN, TrackColumnId, TrackColumns};
@@ -31,23 +33,88 @@ pub use normalize::{
     OBS_PORT_MIN, ROTATION_MINUTES, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP,
 };
 pub use pins::{PinnedArtist, PinnedPlaylist};
+pub use secret::WALLHAVEN_API_KEY;
 pub use types::DesktopSettings;
 
 pub const SLICE_KEY: &str = "settings.desktop";
 
 const DOC_NAME: &str = "desktop-settings";
-const DOC_VERSION: u32 = 1;
+const DOC_VERSION: u32 = 2;
 const LEGACY_FILE: &str = "sc-settings.json";
 
-pub fn open(store: &Store, legacy_path: Option<&Path>) -> Result<Doc<DesktopSettings>, StoreError> {
+pub fn open(
+    store: &Store,
+    keychain: &KeychainHandle,
+    legacy_path: Option<&Path>,
+) -> Result<Doc<DesktopSettings>, StoreError> {
     let doc_path = store.root().join(format!("{DOC_NAME}.json"));
     let existed = doc_path.exists();
-    let doc = store.doc_with::<DesktopSettings>(DOC_NAME, Migrations::new(DOC_VERSION))?;
-    if !existed
-        && let Some(path) = legacy_path
-        && let Some(imported) = import::import_legacy(path)
+    if existed {
+        return open_existing(store, keychain, &doc_path);
+    }
+    let migrations = Migrations::new(DOC_VERSION).step(DOC_VERSION, |value| {
+        secret::strip_wallhaven_field(value, false)
+    });
+    let doc = store.doc_with::<DesktopSettings>(DOC_NAME, migrations)?;
+    if let Some(path) = legacy_path
+        && let Some((mut imported, plain_key)) = import::import_legacy(path)
     {
+        if let Some(key) = plain_key {
+            match keychain.set_secret(WALLHAVEN_API_KEY, key.as_bytes()) {
+                Ok(()) => imported.wallhaven_api_key_set = true,
+                Err(error) => {
+                    tracing::warn!(%error, "failed to move legacy wallhaven api key to keychain");
+                }
+            }
+        }
         doc.set(imported);
+    }
+    Ok(doc)
+}
+
+fn open_existing(
+    store: &Store,
+    keychain: &KeychainHandle,
+    doc_path: &Path,
+) -> Result<Doc<DesktopSettings>, StoreError> {
+    let inspection = secret::inspect_doc(doc_path);
+    let mut moved = false;
+    let mut keep_v1 = false;
+    let mut rewrite_v2 = false;
+    if let Some(info) = inspection {
+        match info.plain {
+            Some(secret::PlainKey::Value(key)) => {
+                match keychain.set_secret(WALLHAVEN_API_KEY, key.as_bytes()) {
+                    Ok(()) => {
+                        moved = true;
+                        rewrite_v2 = info.version >= DOC_VERSION;
+                    }
+                    Err(error) => {
+                        tracing::warn!(%error, "failed to move wallhaven api key to keychain");
+                        keep_v1 = info.version < DOC_VERSION;
+                    }
+                }
+            }
+            Some(secret::PlainKey::Empty) => {
+                rewrite_v2 = info.version >= DOC_VERSION;
+            }
+            None => {}
+        }
+    }
+    let migrations = if keep_v1 {
+        Migrations::new(1)
+    } else {
+        Migrations::new(DOC_VERSION).step(DOC_VERSION, move |value| {
+            secret::strip_wallhaven_field(value, moved)
+        })
+    };
+    let doc = store.doc_with::<DesktopSettings>(DOC_NAME, migrations)?;
+    if rewrite_v2 {
+        let mut current = doc.get();
+        if moved {
+            current.wallhaven_api_key_set = true;
+        }
+        doc.set(current);
     }
     Ok(doc)
 }
@@ -56,6 +123,7 @@ pub fn open(store: &Store, legacy_path: Option<&Path>) -> Result<Doc<DesktopSett
 pub struct DesktopSettingsHandle {
     doc: Doc<DesktopSettings>,
     slice: Slice<DesktopSettings>,
+    keychain: KeychainHandle,
     write_lock: Arc<Mutex<()>>,
 }
 
@@ -74,6 +142,23 @@ impl DesktopSettingsHandle {
 
     pub fn slice(&self) -> &Slice<DesktopSettings> {
         &self.slice
+    }
+
+    pub fn keychain(&self) -> &KeychainHandle {
+        &self.keychain
+    }
+
+    pub fn wallhaven_api_key(&self) -> Result<Option<Zeroizing<String>>, ChatError> {
+        secret::read_wallhaven_key(&self.keychain)
+    }
+
+    pub fn set_wallhaven_api_key(&self, key: &str) -> Result<DesktopSettings, ChatError> {
+        let keychain = self.keychain.clone();
+        let (_, next) = self.mutate(|settings| -> Result<(), ChatError> {
+            settings.wallhaven_api_key_set = secret::apply_wallhaven_key(&keychain, key)?;
+            Ok(())
+        })?;
+        Ok(next)
     }
 
     pub async fn flush(&self) -> Result<(), StoreError> {
@@ -129,13 +214,18 @@ impl DesktopSettingsHandle {
     }
 }
 
-pub fn register(app: &mut Builder, store: &Store) -> Result<DesktopSettingsHandle, StoreError> {
+pub fn register(
+    app: &mut Builder,
+    store: &Store,
+    keychain: &KeychainHandle,
+) -> Result<DesktopSettingsHandle, StoreError> {
     let legacy_path = app.config().data_dir.join(LEGACY_FILE);
-    let doc = open(store, Some(&legacy_path))?;
+    let doc = open(store, keychain, Some(&legacy_path))?;
     let slice = app.slice(SLICE_KEY, doc.get());
     let handle = DesktopSettingsHandle {
         doc,
         slice,
+        keychain: keychain.clone(),
         write_lock: Arc::new(Mutex::new(())),
     };
     app.provide(handle.clone());

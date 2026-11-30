@@ -72,7 +72,8 @@ async fn patch_validates_clamps_and_updates_slice() {
     assert_eq!(next.ui_scale, 90);
     assert_eq!(next.mini_player_opacity, Some(0.1));
     assert_eq!(next.deck_cover_opacity, 0.0);
-    assert_eq!(next.wallhaven_api_key, "key");
+    assert!(next.wallhaven_api_key_set);
+    assert_eq!(handle.wallhaven_api_key().unwrap().unwrap().as_str(), "key");
     assert_eq!(next.custom_font_name, "My Font x");
     assert_eq!(next.track_columns.plays, Some(40));
     assert_eq!(next.track_columns.time, Some(160));
@@ -486,4 +487,126 @@ async fn doc_survives_restart() {
             .join("desktop-settings.json")
             .exists()
     );
+}
+
+#[tokio::test]
+async fn wallhaven_key_stays_in_keychain_and_never_leaks_to_json_or_ui() {
+    let dir = tempfile::tempdir().unwrap();
+    let keychain = common::keychain_in(dir.path());
+    let (app, handle) = common::app_in_with_keychain(dir.path(), &keychain);
+
+    let raw = app
+        .dispatch(
+            "settings.desktop_patch",
+            json!({"wallhavenApiKey": "  super-secret-wh  "}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(raw["wallhavenApiKeySet"], true);
+    assert!(raw.get("wallhavenApiKey").is_none());
+    assert_eq!(
+        handle.wallhaven_api_key().unwrap().unwrap().as_str(),
+        "super-secret-wh"
+    );
+
+    handle.flush().await.unwrap();
+    let on_disk =
+        std::fs::read_to_string(dir.path().join("state").join("desktop-settings.json")).unwrap();
+    assert!(!on_disk.contains("super-secret-wh"));
+    assert!(!on_disk.contains("\"wallhavenApiKey\""));
+
+    let err = call(
+        &app,
+        "settings.desktop_patch",
+        json!({"wallhavenApiKeySet": false}),
+    )
+    .await
+    .unwrap_err();
+    assert!(err.contains("wallhavenApiKeySet"), "{err}");
+
+    let err = call(
+        &app,
+        "settings.desktop_patch",
+        json!({"wallhavenApiKey": "should-not-save", "obsPort": 80}),
+    )
+    .await
+    .unwrap_err();
+    assert!(err.contains("obsPort"), "{err}");
+    assert_eq!(
+        handle.wallhaven_api_key().unwrap().unwrap().as_str(),
+        "super-secret-wh"
+    );
+
+    let cleared = call(
+        &app,
+        "settings.desktop_patch",
+        json!({"wallhavenApiKey": "   "}),
+    )
+    .await
+    .unwrap();
+    assert!(!cleared.wallhaven_api_key_set);
+    assert!(handle.wallhaven_api_key().unwrap().is_none());
+
+    call(
+        &app,
+        "settings.desktop_patch",
+        json!({"wallhavenApiKey": "again"}),
+    )
+    .await
+    .unwrap();
+    let after_other_reset = call(&app, "settings.desktop_reset", json!({"keys": ["uiScale"]}))
+        .await
+        .unwrap();
+    assert!(after_other_reset.wallhaven_api_key_set);
+    assert_eq!(
+        handle.wallhaven_api_key().unwrap().unwrap().as_str(),
+        "again"
+    );
+
+    let after_key_reset = call(
+        &app,
+        "settings.desktop_reset",
+        json!({"keys": ["wallhavenApiKey"]}),
+    )
+    .await
+    .unwrap();
+    assert!(!after_key_reset.wallhaven_api_key_set);
+    assert!(handle.wallhaven_api_key().unwrap().is_none());
+}
+
+struct DeniedVault;
+
+impl scd_keychain::Vault for DeniedVault {
+    fn load(
+        &self,
+        _name: &str,
+    ) -> scd_keychain::ChatResult<Option<scd_keychain::Zeroizing<Vec<u8>>>> {
+        Err(scd_keychain::ChatError::KeychainDenied)
+    }
+
+    fn save(&self, _name: &str, _secret: &[u8]) -> scd_keychain::ChatResult<()> {
+        Err(scd_keychain::ChatError::KeychainDenied)
+    }
+
+    fn delete(&self, _name: &str) -> scd_keychain::ChatResult<()> {
+        Err(scd_keychain::ChatError::KeychainDenied)
+    }
+}
+
+#[tokio::test]
+async fn wallhaven_patch_reports_keychain_denial_without_mutating_settings() {
+    let dir = tempfile::tempdir().unwrap();
+    let keychain = common::keychain_with(dir.path(), Box::new(DeniedVault));
+    let (app, handle) = common::app_in_with_keychain(dir.path(), &keychain);
+
+    let err = app
+        .dispatch(
+            "settings.desktop_patch",
+            json!({"uiScale": 120, "wallhavenApiKey": "secret"}),
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(err.code, "keychain_denied");
+    assert_eq!(handle.get().ui_scale, 100);
+    assert!(!handle.get().wallhaven_api_key_set);
 }

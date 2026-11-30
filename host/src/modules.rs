@@ -37,8 +37,9 @@ pub fn register(
     opener: Arc<SystemOpener>,
 ) -> Result<Handles, StartError> {
     let store = Store::new(app.config().data_dir.join(STATE_DIR), app.runtime().clone());
+    let keychain = scd_keychain::register(app, setup.keychain);
     let settings = sc_settings::register(app, &store)?;
-    let desktop = scd_settings::register(app, &store)?;
+    let desktop = scd_settings::register(app, &store, &keychain)?;
     pins::follow(app, desktop.clone());
     let app_icon = scd_app_icon::register(app, setup.app_icon);
     let autostart = scd_autostart::register(app, &store, setup.autostart)?;
