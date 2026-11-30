@@ -125,6 +125,7 @@ mod tests {
             .collect()
     }
 
+    #[cfg(unix)]
     #[test]
     fn builds_xdg_open_commands_and_file_uri() {
         let url_cmd = open_url_command("https://example.com/a?b=c&d=e");
