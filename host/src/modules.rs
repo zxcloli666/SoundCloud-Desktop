@@ -10,26 +10,35 @@ use scd_hotkeys::HotkeysHandle;
 use scd_instance::InstanceHandle;
 use scd_netprobe::{OsNetProbe, OsSystemProxy};
 use scd_opener::SystemOpener;
+use scd_tray::TrayHandle;
 
 use crate::host::StartError;
 use crate::hotkeys;
 use crate::pins;
 use crate::playback::{self, Playback};
 use crate::setup::Setup;
+use crate::tray;
 
 const STATE_DIR: &str = "state";
 const CLIENT_PREFIX: &str = "tauri";
+
+pub struct Handles {
+    pub health: Option<HealthHandle>,
+    pub instance: InstanceHandle,
+    pub hotkeys: HotkeysHandle,
+    pub tray: TrayHandle,
+}
 
 pub fn register(
     app: &mut Builder,
     setup: Setup,
     opener: Arc<SystemOpener>,
-) -> Result<(Option<HealthHandle>, InstanceHandle, HotkeysHandle), StartError> {
+) -> Result<Handles, StartError> {
     let store = Store::new(app.config().data_dir.join(STATE_DIR), app.runtime().clone());
     let settings = sc_settings::register(app, &store)?;
     let desktop = scd_settings::register(app, &store)?;
     pins::follow(app, desktop.clone());
-    scd_autostart::register(app, &store, setup.autostart)?;
+    let autostart = scd_autostart::register(app, &store, setup.autostart)?;
     scd_dialogs::register(app, setup.dialogs);
     let instance = scd_instance::register(app, setup.instance, setup.lock)?;
     scd_opener::register(app, opener);
@@ -49,15 +58,29 @@ pub fn register(
             api,
             auth,
             store,
-            settings,
+            settings: settings.clone(),
             scrobbler,
             bases: setup.bases,
             ffmpeg: setup.ffmpeg,
             silent: setup.silent,
         },
     )?;
-    let hotkeys = hotkeys::register(app, setup.hotkeys, desktop, player, library);
-    Ok((health, instance, hotkeys))
+    let hotkeys = hotkeys::register(
+        app,
+        setup.hotkeys,
+        desktop.clone(),
+        player.clone(),
+        library.clone(),
+    );
+    let tray = tray::register(
+        app, setup.tray, settings, desktop, autostart, player, library,
+    );
+    Ok(Handles {
+        health,
+        instance,
+        hotkeys,
+        tray,
+    })
 }
 
 fn net_config(config: &Config) -> NetConfig {

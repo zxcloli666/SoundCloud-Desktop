@@ -16,6 +16,7 @@ sc-app.workspace = true
 sc-audio.workspace = true
 sc-auth.workspace = true
 sc-cache.workspace = true
+sc-i18n.workspace = true
 sc-library.workspace = true
 sc-net.workspace = true
 sc-netcheck.workspace = true
@@ -33,6 +34,7 @@ scd-netprobe = { path = "../utils/scd-netprobe" }
 scd-opener = { path = "../utils/scd-opener" }
 scd-settings = { path = "../utils/scd-settings" }
 scd-transcode = { path = "../utils/scd-transcode" }
+scd-tray = { path = "../utils/scd-tray" }
 decrypt-client = { path = "../utils/decrypt-client" }
 dirs = "6"
 serde_json = "1"
