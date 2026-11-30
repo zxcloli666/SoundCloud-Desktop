@@ -1,0 +1,90 @@
+use serde::Deserialize;
+use ts_rs::TS;
+
+use crate::columns::TrackColumnId;
+use crate::enums::{PerfMode, ThemePreset};
+use crate::hotkeys::HotkeyAction;
+use crate::layouts::{LayoutEntry, LayoutScope};
+use crate::pins::{PinnedArtist, PinnedPlaylist};
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ColorArgs {
+    pub color: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct PresetArgs {
+    pub preset: ThemePreset,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct PerfModeArgs {
+    pub mode: PerfMode,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct TrackColumnArgs {
+    pub id: TrackColumnId,
+    pub width: Option<f64>,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct PinPlaylistArgs {
+    pub playlist: PinnedPlaylist,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct UrnArgs {
+    pub urn: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct RenamePlaylistArgs {
+    pub urn: String,
+    pub title: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ReorderPlaylistsArgs {
+    pub urns: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ArtistArgs {
+    pub artist: PinnedArtist,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct IdArgs {
+    pub id: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct HotkeyArgs {
+    pub action: HotkeyAction,
+    pub accelerator: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct SetLayoutArgs {
+    pub scope: LayoutScope,
+    pub entries: Vec<LayoutEntry>,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ScopeArgs {
+    pub scope: LayoutScope,
+}

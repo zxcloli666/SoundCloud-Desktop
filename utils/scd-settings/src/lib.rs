@@ -1,0 +1,114 @@
+mod app_icon;
+mod args;
+mod columns;
+mod enums;
+mod hotkeys;
+mod import;
+mod layouts;
+mod normalize;
+mod patch;
+mod pins;
+mod rpc;
+mod theme;
+mod types;
+
+use std::path::Path;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use sc_app::{Builder, Slice};
+use sc_store::{Doc, Error as StoreError, Migrations, Store};
+
+pub use app_icon::AppIcon;
+pub use columns::{TRACK_COLUMN_MAX, TRACK_COLUMN_MIN, TrackColumnId, TrackColumns};
+pub use enums::{
+    CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,
+    ObsTheme, PerfMode, Scheme, StartupPage, StationId, ThemePreset, WallpaperRotationOrder,
+};
+pub use hotkeys::{GlobalHotkeys, HotkeyAction};
+pub use layouts::{LayoutEntry, LayoutScope, Layouts, Zone};
+pub use normalize::{
+    BACKGROUND_BLUR_MAX, BACKGROUND_DIM_MAX, BACKGROUND_OPACITY_MAX, MINI_PLAYER_OPACITY_MIN,
+    OBS_PORT_MIN, ROTATION_MINUTES, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP,
+};
+pub use pins::{PinnedArtist, PinnedPlaylist};
+pub use types::DesktopSettings;
+
+pub const SLICE_KEY: &str = "settings.desktop";
+
+const DOC_NAME: &str = "desktop-settings";
+const DOC_VERSION: u32 = 1;
+const LEGACY_FILE: &str = "sc-settings.json";
+
+pub fn open(store: &Store, legacy_path: Option<&Path>) -> Result<Doc<DesktopSettings>, StoreError> {
+    let doc_path = store.root().join(format!("{DOC_NAME}.json"));
+    let existed = doc_path.exists();
+    let doc = store.doc_with::<DesktopSettings>(DOC_NAME, Migrations::new(DOC_VERSION))?;
+    if !existed
+        && let Some(path) = legacy_path
+        && let Some(imported) = import::import_legacy(path)
+    {
+        doc.set(imported);
+    }
+    Ok(doc)
+}
+
+#[derive(Clone)]
+pub struct DesktopSettingsHandle {
+    doc: Doc<DesktopSettings>,
+    slice: Slice<DesktopSettings>,
+    write_lock: Arc<Mutex<()>>,
+}
+
+impl DesktopSettingsHandle {
+    pub fn get(&self) -> DesktopSettings {
+        self.doc.get()
+    }
+
+    pub fn read<R>(&self, f: impl FnOnce(&DesktopSettings) -> R) -> R {
+        self.doc.read(f)
+    }
+
+    pub fn doc(&self) -> &Doc<DesktopSettings> {
+        &self.doc
+    }
+
+    pub fn slice(&self) -> &Slice<DesktopSettings> {
+        &self.slice
+    }
+
+    pub async fn flush(&self) -> Result<(), StoreError> {
+        self.doc.flush().await
+    }
+
+    pub(crate) fn mutate<R, E>(
+        &self,
+        f: impl FnOnce(&mut DesktopSettings) -> Result<R, E>,
+    ) -> Result<(R, DesktopSettings), E> {
+        let _guard = self
+            .write_lock
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let current = self.doc.get();
+        let mut next = current.clone();
+        let out = f(&mut next)?;
+        if next != current {
+            self.doc.set(next.clone());
+            self.slice.set(next.clone());
+        }
+        Ok((out, next))
+    }
+}
+
+pub fn register(app: &mut Builder, store: &Store) -> Result<DesktopSettingsHandle, StoreError> {
+    let legacy_path = app.config().data_dir.join(LEGACY_FILE);
+    let doc = open(store, Some(&legacy_path))?;
+    let slice = app.slice(SLICE_KEY, doc.get());
+    let handle = DesktopSettingsHandle {
+        doc,
+        slice,
+        write_lock: Arc::new(Mutex::new(())),
+    };
+    app.provide(handle.clone());
+    rpc::register_methods(app);
+    Ok(handle)
+}
