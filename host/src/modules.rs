@@ -10,6 +10,7 @@ use scd_instance::InstanceHandle;
 use scd_netprobe::{OsNetProbe, OsSystemProxy};
 
 use crate::host::StartError;
+use crate::pins;
 use crate::playback::{self, Playback};
 use crate::setup::Setup;
 
@@ -22,7 +23,8 @@ pub fn register(
 ) -> Result<(Option<HealthHandle>, InstanceHandle), StartError> {
     let store = Store::new(app.config().data_dir.join(STATE_DIR), app.runtime().clone());
     let settings = sc_settings::register(app, &store)?;
-    scd_settings::register(app, &store)?;
+    let desktop = scd_settings::register(app, &store)?;
+    pins::follow(app, desktop);
     scd_autostart::register(app, &store, setup.autostart)?;
     let instance = scd_instance::register(app, setup.instance, setup.lock)?;
     let net = Net::new(net_config(app.config()))?;

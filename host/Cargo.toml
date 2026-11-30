@@ -32,6 +32,7 @@ scd-settings = { path = "../utils/scd-settings" }
 scd-transcode = { path = "../utils/scd-transcode" }
 decrypt-client = { path = "../utils/decrypt-client" }
 dirs = "6"
+serde_json = "1"
 opener = { version = "0.8", features = ["reveal"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
@@ -40,6 +41,5 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 sc-api = { workspace = true, features = ["testing"] }
 futures-util = "0.3"
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
-serde_json = "1"
 tempfile = "3.27.0"
 tokio-tungstenite = "0.28"
