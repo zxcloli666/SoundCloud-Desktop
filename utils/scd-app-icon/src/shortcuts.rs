@@ -43,7 +43,7 @@ fn in_com<T>(work: impl FnOnce() -> T) -> T {
 
 fn folders() -> Vec<PathBuf> {
     let programs = known_folder(&FOLDERID_Programs);
-    let nested = programs.iter().flat_map(|dir| subfolders(dir));
+    let nested: Vec<PathBuf> = programs.iter().flat_map(|dir| subfolders(dir)).collect();
     known_folder(&FOLDERID_Desktop)
         .into_iter()
         .chain(known_folder(&FOLDERID_UserPinned).map(|dir| dir.join("TaskBar")))

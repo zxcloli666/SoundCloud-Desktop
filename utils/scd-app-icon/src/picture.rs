@@ -12,9 +12,9 @@ pub const TRAY_SIZE: u32 = 64;
 pub const WINDOW_SIZE_LINUX: u32 = 256;
 pub const WINDOW_SIZE_WINDOWS: u32 = 32;
 
-#[cfg(any(target_os = "macos", test))]
+#[cfg(target_os = "macos")]
 pub const DOCK_SIZE: u32 = 512;
-#[cfg(any(target_os = "macos", test))]
+#[cfg(target_os = "macos")]
 pub const DOCK_INNER: u32 = 412;
 
 const MAX_ALLOC_BYTES: u64 = 64 * 1024 * 1024;
