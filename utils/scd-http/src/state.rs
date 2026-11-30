@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 use axum::http::HeaderValue;
 use sc_app::App;
 
-use crate::token;
+use crate::token::Pending;
 use crate::ui::Ui;
 
 pub type Shared = Arc<State>;
@@ -13,7 +13,7 @@ pub struct State {
     pub app: App,
     pub ui: Ui,
     pub port: u16,
-    pub token: String,
+    pub pending: Pending,
     pub cookie_name: String,
     pub sessions: Mutex<HashSet<String>>,
     pub csp: HeaderValue,
@@ -36,7 +36,7 @@ impl State {
             app,
             ui,
             port,
-            token: token::random_hex(),
+            pending: Pending::default(),
             cookie_name: format!("scd_session_{port}"),
             sessions: Mutex::default(),
             csp: HeaderValue::from_str(&csp).expect("csp is ascii"),

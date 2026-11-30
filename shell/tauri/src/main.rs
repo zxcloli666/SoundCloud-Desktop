@@ -15,7 +15,7 @@ fn main() {
             let window = Arc::new(MainWindow::new(app.handle().clone()));
             let dev_ui = std::env::var("SCD_DEV_UI").ok();
             let host = tauri::async_runtime::block_on(Host::start(window, dev_ui.as_deref()))?;
-            let url: Url = host.url().parse()?;
+            let url: Url = host.issue_url().parse()?;
             WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(url))
                 .title("SoundCloud Desktop")
                 .inner_size(1200.0, 800.0)

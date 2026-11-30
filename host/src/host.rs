@@ -58,7 +58,7 @@ impl Host {
         &self.app
     }
 
-    pub fn url(&self) -> String {
-        self.server.url()
+    pub fn issue_url(&self) -> String {
+        self.server.issue_url()
     }
 }

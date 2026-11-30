@@ -7,6 +7,7 @@ use serde_json::json;
 async fn wrong_host_is_forbidden_everywhere() {
     let fixture = common::fixture().await;
     let cookie = fixture.login().await;
+    let token = fixture.issue_token();
     let wrong = [
         "evil.example".to_owned(),
         "evil.example:80".to_owned(),
@@ -29,7 +30,7 @@ async fn wrong_host_is_forbidden_everywhere() {
             .client
             .post(format!("{}/auth", fixture.base))
             .header("host", &host)
-            .json(&json!({ "token": fixture.server.token() }))
+            .json(&json!({ "token": token }))
             .send()
             .await
             .unwrap();
@@ -50,6 +51,7 @@ async fn wrong_host_is_forbidden_everywhere() {
 async fn wrong_origin_is_forbidden() {
     let fixture = common::fixture().await;
     let cookie = fixture.login().await;
+    let token = fixture.issue_token();
     let port = fixture.port();
     let wrong = [
         "https://evil.example".to_owned(),
@@ -73,7 +75,7 @@ async fn wrong_origin_is_forbidden() {
             .client
             .post(format!("{}/auth", fixture.base))
             .header("origin", &origin)
-            .json(&json!({ "token": fixture.server.token() }))
+            .json(&json!({ "token": token }))
             .send()
             .await
             .unwrap();

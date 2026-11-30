@@ -39,15 +39,9 @@ impl Server {
         self.shared.port
     }
 
-    pub fn token(&self) -> &str {
-        &self.shared.token
-    }
-
-    pub fn url(&self) -> String {
-        format!(
-            "http://127.0.0.1:{}/#t={}",
-            self.shared.port, self.shared.token
-        )
+    pub fn issue_url(&self) -> String {
+        let token = self.shared.pending.issue();
+        format!("http://127.0.0.1:{}/#t={token}", self.shared.port)
     }
 }
 

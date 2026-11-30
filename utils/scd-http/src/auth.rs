@@ -15,7 +15,7 @@ pub struct Login {
 }
 
 pub async fn login(State(shared): State<Shared>, Json(login): Json<Login>) -> Response {
-    if !token::same(&login.token, &shared.token) {
+    if !shared.pending.take(&login.token) {
         return StatusCode::UNAUTHORIZED.into_response();
     }
     let session = token::random_hex();
