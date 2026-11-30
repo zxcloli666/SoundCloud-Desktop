@@ -41,3 +41,5 @@ worker/venv/
 
 # chat lab remote control (DEV only)
 /desktop/.chat-lab/
+
+/shell/tauri/gen/
