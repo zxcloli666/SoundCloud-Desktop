@@ -181,3 +181,40 @@ fn old_files(dir: &std::path::Path) -> Vec<Vec<u8>> {
         .map(|name| std::fs::read(dir.join(name)).unwrap())
         .collect()
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn pinned_playlists_follow_library_renames_and_deletes() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let kept = "soundcloud:playlists:1";
+    let gone = "soundcloud:playlists:2";
+    for urn in [gone, kept] {
+        let playlist = json!({ "urn": urn, "title": "old", "artworkUrl": null });
+        fixture
+            .rpc(
+                &cookie,
+                "settings.desktop_pin_playlist",
+                json!({ "playlist": playlist }),
+            )
+            .await;
+    }
+    let mut socket = fixture.socket(&cookie).await;
+    let snapshot = subscribe(&mut socket, &["settings.desktop"]).await;
+    let mut pins = slice(&snapshot, "settings.desktop")["pinnedPlaylists"].clone();
+    assert_eq!(pins.as_array().map(Vec::len), Some(2));
+
+    fixture
+        .rpc(
+            &cookie,
+            "library.playlist_details",
+            json!({ "playlist": kept, "title": "new" }),
+        )
+        .await;
+    fixture
+        .rpc(&cookie, "library.playlist_delete", json!({ "urn": gone }))
+        .await;
+    let want = json!([{ "urn": kept, "title": "new", "artworkUrl": null }]);
+    while pins != want {
+        pins = next_slice(&mut socket, "settings.desktop").await["pinnedPlaylists"].clone();
+    }
+}

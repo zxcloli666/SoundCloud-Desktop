@@ -7,7 +7,6 @@ use crate::args::{
     PresetArgs, RenamePlaylistArgs, ReorderPlaylistsArgs, SetLayoutArgs, TrackColumnArgs, UrnArgs,
 };
 use crate::hotkeys::GlobalHotkeys;
-use crate::normalize::normalize;
 use crate::patch::{DesktopPatch, DesktopResetArgs, apply_patch, apply_reset};
 use crate::types::DesktopSettings;
 use crate::{pins, theme};
@@ -55,17 +54,9 @@ fn edit(
     app: &App,
     change: impl FnOnce(&mut DesktopSettings) -> Result<(), String>,
 ) -> Result<DesktopSettings, RpcError> {
-    let (_, next) = app
-        .state::<DesktopSettingsHandle>()
-        .mutate(|settings| {
-            let mut draft = settings.clone();
-            change(&mut draft)?;
-            normalize(&mut draft);
-            *settings = draft;
-            Ok(())
-        })
-        .map_err(bad_args)?;
-    Ok(next)
+    app.state::<DesktopSettingsHandle>()
+        .edit(change)
+        .map_err(bad_args)
 }
 
 async fn patch(app: App, args: DesktopPatch) -> Result<DesktopSettings, RpcError> {
@@ -136,20 +127,18 @@ async fn pin_playlist(app: App, args: PinPlaylistArgs) -> Result<DesktopSettings
 }
 
 async fn unpin_playlist(app: App, args: UrnArgs) -> Result<DesktopSettings, RpcError> {
-    edit(&app, |s| {
-        pins::unpin_playlist(&mut s.pinned_playlists, &args.urn);
-        Ok(())
-    })
+    Ok(app
+        .state::<DesktopSettingsHandle>()
+        .unpin_playlist(&args.urn))
 }
 
 async fn rename_pinned_playlist(
     app: App,
     args: RenamePlaylistArgs,
 ) -> Result<DesktopSettings, RpcError> {
-    edit(&app, |s| {
-        pins::rename_playlist(&mut s.pinned_playlists, &args.urn, &args.title);
-        Ok(())
-    })
+    Ok(app
+        .state::<DesktopSettingsHandle>()
+        .rename_pinned_playlist(&args.urn, &args.title))
 }
 
 async fn reorder_pinned_playlists(

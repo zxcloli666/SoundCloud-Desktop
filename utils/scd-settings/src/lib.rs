@@ -80,6 +80,36 @@ impl DesktopSettingsHandle {
         self.doc.flush().await
     }
 
+    pub fn unpin_playlist(&self, urn: &str) -> DesktopSettings {
+        self.edit(|s| {
+            pins::unpin_playlist(&mut s.pinned_playlists, urn);
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
+    pub fn rename_pinned_playlist(&self, urn: &str, title: &str) -> DesktopSettings {
+        self.edit(|s| {
+            pins::rename_playlist(&mut s.pinned_playlists, urn, title);
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
+    pub(crate) fn edit(
+        &self,
+        change: impl FnOnce(&mut DesktopSettings) -> Result<(), String>,
+    ) -> Result<DesktopSettings, String> {
+        let (_, next) = self.mutate(|settings| -> Result<(), String> {
+            let mut draft = settings.clone();
+            change(&mut draft)?;
+            normalize::normalize(&mut draft);
+            *settings = draft;
+            Ok(())
+        })?;
+        Ok(next)
+    }
+
     pub(crate) fn mutate<R, E>(
         &self,
         f: impl FnOnce(&mut DesktopSettings) -> Result<R, E>,
