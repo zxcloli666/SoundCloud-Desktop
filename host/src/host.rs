@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use sc_app::{App, Config, Ports, Window};
 use sc_net::{HealthHandle, NetError};
+use scd_app_icon::AppIconHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_http::{Server, Ui};
 use scd_instance::{InstanceError, InstanceHandle};
@@ -20,6 +21,7 @@ pub struct Host {
     server: Server,
     dev_ui: Option<String>,
     health: Option<HealthHandle>,
+    app_icon: AppIconHandle,
     instance: InstanceHandle,
     hotkeys: HotkeysHandle,
     tray: TrayHandle,
@@ -98,6 +100,7 @@ impl Host {
             server,
             dev_ui: dev_ui.map(str::to_owned),
             health: handles.health,
+            app_icon: handles.app_icon,
             instance: handles.instance,
             hotkeys: handles.hotkeys,
             tray: handles.tray,
@@ -141,6 +144,14 @@ impl Host {
 
     pub fn tray(&self) -> &TrayHandle {
         &self.tray
+    }
+
+    pub fn app_icon(&self) -> &AppIconHandle {
+        &self.app_icon
+    }
+
+    pub fn attach_window_icon(&self, hwnd: isize) {
+        self.app_icon.attach_window(hwnd);
     }
 
     pub fn tray_events(&self) -> broadcast::Receiver<TrayShellEvent> {

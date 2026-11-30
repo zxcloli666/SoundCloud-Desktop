@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use scd_app_icon::AppIconConfig;
 use scd_dialogs::DialogsConfig;
 use scd_hotkeys::HotkeysConfig;
 use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
@@ -17,6 +18,7 @@ pub struct Setup {
     pub data_dir: PathBuf,
     pub cache_dir: PathBuf,
     pub log_dir: PathBuf,
+    pub app_icon: AppIconConfig,
     pub autostart: scd_autostart::AutostartConfig,
     pub dialogs: DialogsConfig,
     pub hotkeys: HotkeysConfig,
@@ -38,6 +40,7 @@ impl Setup {
         let cache_dir = dirs::cache_dir().ok_or(StartError::NoDataDir)?;
         let log_dir = installed_log_dir()?;
         Ok(Self {
+            app_icon: AppIconConfig::system(),
             autostart: scd_autostart::AutostartConfig::system(),
             dialogs: DialogsConfig::default(),
             hotkeys: HotkeysConfig::system(),
@@ -80,7 +83,9 @@ impl Setup {
         dispatch: impl Fn(Box<dyn FnOnce() + Send>) + Send + Sync + 'static,
     ) {
         let shared = Arc::new(dispatch);
+        let for_app_icon = Arc::clone(&shared);
         let for_hotkeys = Arc::clone(&shared);
+        self.app_icon.on_main_thread(move |job| for_app_icon(job));
         self.hotkeys.on_main_thread(move |job| for_hotkeys(job));
         self.tray.on_main_thread(move |job| shared(job));
     }
@@ -91,6 +96,7 @@ impl Setup {
             data_dir,
             cache_dir,
             log_dir,
+            app_icon: AppIconConfig::disabled(),
             autostart: scd_autostart::AutostartConfig::system(),
             dialogs: DialogsConfig::default(),
             hotkeys: HotkeysConfig::disabled(),

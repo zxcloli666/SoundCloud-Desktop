@@ -9,6 +9,8 @@ async fn export_typescript() {
         "{ts}"
     );
     let methods = [
+        "app_icon.set",
+        "app_icon.reset",
         "autostart.get",
         "autostart.set_enabled",
         "autostart.set_minimized",
@@ -39,6 +41,7 @@ async fn export_typescript() {
         "tray.hide_popover",
     ];
     let slices = [
+        scd_app_icon::SLICE_KEY,
         scd_autostart::SLICE_KEY,
         scd_hotkeys::SLICE_KEY,
         scd_instance::SLICE_KEY,
