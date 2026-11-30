@@ -39,7 +39,7 @@ jobs:
         if: runner.os == 'Linux'
         uses: ./.github/actions/apt-packages
         with:
-          packages: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev
+          packages: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev ffmpeg
 
       - name: Toolchain
         run: rustup toolchain install
@@ -56,6 +56,8 @@ jobs:
 
       - name: Tests
         run: cargo test --workspace --locked
+        env:
+          SCD_REQUIRE_FFMPEG: ${{ runner.os == 'Linux' && '1' || '' }}
 
       - name: Generated types are current
         if: runner.os == 'Linux'
