@@ -15,6 +15,10 @@ async fn export_typescript() {
         "api.probe",
         "auth.status",
         "scrobble.status",
+        "player.play",
+        "player.seek",
+        "cache.ensure",
+        "cache.preload",
     ];
     let slices = [
         sc_settings::SLICE_KEY,
@@ -24,6 +28,13 @@ async fn export_typescript() {
         sc_auth::SLICE_KEY,
         sc_scrobble::STATE_KEY,
         sc_scrobble::LIVE_KEY,
+        sc_player::NOW_KEY,
+        sc_player::CLOCK_KEY,
+        sc_player::QUEUE_KEY,
+        sc_player::DECK_KEY,
+        sc_cache::SAVED_KEY,
+        sc_cache::OFFLINE_KEY,
+        sc_cache::BULK_KEY,
     ];
     for key in methods.into_iter().chain(slices) {
         assert!(ts.contains(&format!("\"{key}\": ")), "{key} missing");

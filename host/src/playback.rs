@@ -1,0 +1,74 @@
+use std::sync::Arc;
+
+use sc_api::Api;
+use sc_app::Builder;
+use sc_audio::{Engine, EngineConfig};
+use sc_auth::Auth;
+use sc_cache::{Bases, Deps, Transcoder};
+use sc_net::Net;
+use sc_player::{Pace, Parts, Timing};
+use sc_scrobble::Scrobbler;
+use sc_settings::SettingsHandle;
+use sc_store::Store;
+use scd_transcode::FfmpegTranscoder;
+
+use crate::decrypt::Decrypt;
+use crate::host::StartError;
+use crate::prefs;
+
+const FFMPEG_DIR: &str = "ffmpeg";
+const ANALYSIS_DIR: &str = "audio-normalization";
+
+pub struct Playback {
+    pub net: Net,
+    pub api: Api,
+    pub auth: Auth,
+    pub store: Store,
+    pub settings: SettingsHandle,
+    pub scrobbler: Scrobbler,
+    pub bases: Bases,
+    pub ffmpeg: bool,
+    pub silent: bool,
+}
+
+pub fn register(app: &mut Builder, playback: Playback) -> Result<(), StartError> {
+    let cache_dir = app.config().cache_dir.clone();
+    let player = sc_player::register(app, &playback.store, &playback.api, Timing::default())?;
+    let transcoder = Arc::new(FfmpegTranscoder::new(cache_dir.join(FFMPEG_DIR)));
+    if playback.ffmpeg {
+        let ffmpeg = transcoder.clone();
+        app.runtime().spawn(async move { ffmpeg.acquire().await });
+    }
+    let cache = sc_cache::register(
+        app,
+        Deps {
+            net: playback.net,
+            api: playback.api,
+            auth: playback.auth.clone(),
+            store: playback.store,
+            bases: playback.bases,
+            roots: None,
+            transcoder: Some(transcoder as Arc<dyn Transcoder>),
+            decryptor: Some(Arc::new(Decrypt)),
+            prefs: prefs::follow(app, playback.settings),
+            playing: player.playing(),
+        },
+    )?;
+    let engine = Engine::start(EngineConfig {
+        cache_dir: Some(cache_dir.join(ANALYSIS_DIR)),
+        silent: playback.silent,
+    });
+    sc_player::bind(
+        app,
+        &player,
+        Parts {
+            engine,
+            cache,
+            auth: playback.auth,
+            scrobbler: Some(playback.scrobbler),
+            pace: Pace::default(),
+            local: None,
+        },
+    );
+    Ok(())
+}

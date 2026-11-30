@@ -85,6 +85,6 @@ pub(crate) struct SetLayoutArgs {
 
 #[derive(Debug, Clone, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct ScopeArgs {
+pub(crate) struct LayoutScopeArgs {
     pub scope: LayoutScope,
 }

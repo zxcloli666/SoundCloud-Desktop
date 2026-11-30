@@ -3,8 +3,8 @@ use sc_rpc::RpcError;
 
 use crate::DesktopSettingsHandle;
 use crate::args::{
-    ArtistArgs, ColorArgs, HotkeyArgs, IdArgs, PerfModeArgs, PinPlaylistArgs, PresetArgs,
-    RenamePlaylistArgs, ReorderPlaylistsArgs, ScopeArgs, SetLayoutArgs, TrackColumnArgs, UrnArgs,
+    ArtistArgs, ColorArgs, HotkeyArgs, IdArgs, LayoutScopeArgs, PerfModeArgs, PinPlaylistArgs,
+    PresetArgs, RenamePlaylistArgs, ReorderPlaylistsArgs, SetLayoutArgs, TrackColumnArgs, UrnArgs,
 };
 use crate::hotkeys::GlobalHotkeys;
 use crate::normalize::normalize;
@@ -204,7 +204,7 @@ async fn set_layout(app: App, args: SetLayoutArgs) -> Result<DesktopSettings, Rp
     })
 }
 
-async fn reset_layout(app: App, args: ScopeArgs) -> Result<DesktopSettings, RpcError> {
+async fn reset_layout(app: App, args: LayoutScopeArgs) -> Result<DesktopSettings, RpcError> {
     edit(&app, |s| {
         s.layouts.reset(args.scope);
         Ok(())

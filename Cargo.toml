@@ -18,12 +18,28 @@ repository = "https://github.com/zxcloli666/SoundCloud-Desktop"
 
 [workspace.dependencies]
 sc-api = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-audio = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-auth = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-net = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-netcheck = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-cache = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-app = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-player = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-rpc = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-scrobble = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-settings = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+
+[patch."https://github.com/zxcloli666/SoundCloud-Core"]
+sc-api = { path = "../core-player-b/crates/sc-api" }
+sc-app = { path = "../core-player-b/crates/sc-app" }
+sc-audio = { path = "../core-player-b/crates/sc-audio" }
+sc-auth = { path = "../core-player-b/crates/sc-auth" }
+sc-cache = { path = "../core-player-b/crates/sc-cache" }
+sc-net = { path = "../core-player-b/crates/sc-net" }
+sc-netcheck = { path = "../core-player-b/crates/sc-netcheck" }
+sc-player = { path = "../core-player-b/crates/sc-player" }
+sc-rpc = { path = "../core-player-b/crates/sc-rpc" }
+sc-scrobble = { path = "../core-player-b/crates/sc-scrobble" }
+sc-settings = { path = "../core-player-b/crates/sc-settings" }
+sc-store = { path = "../core-player-b/crates/sc-store" }

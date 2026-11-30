@@ -10,7 +10,10 @@ pub struct Setup {
     pub cache_dir: PathBuf,
     pub api: sc_api::Endpoints,
     pub scrobble: sc_scrobble::Endpoints,
+    pub bases: sc_cache::Bases,
     pub health: bool,
+    pub ffmpeg: bool,
+    pub silent: bool,
 }
 
 impl Setup {
@@ -19,6 +22,7 @@ impl Setup {
         let cache_dir = dirs::cache_dir().ok_or(StartError::NoDataDir)?;
         Ok(Self {
             health: true,
+            ffmpeg: true,
             ..Self::with_dirs(data_dir.join(IDENTIFIER), cache_dir.join(IDENTIFIER))
         })
     }
@@ -34,7 +38,10 @@ impl Setup {
             cache_dir,
             api: sc_api::Endpoints::default(),
             scrobble: sc_scrobble::Endpoints::default(),
+            bases: sc_cache::Bases::default(),
             health: false,
+            ffmpeg: false,
+            silent: false,
         }
     }
 }
