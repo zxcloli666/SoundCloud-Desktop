@@ -4328,6 +4328,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "scd-autostart"
+version = "0.1.0"
+dependencies = [
+ "dirs 6.0.0",
+ "futures-util",
+ "sc-app",
+ "sc-rpc",
+ "sc-store",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "ts-rs",
+ "uuid",
+ "windows-registry",
+ "zbus",
+]
+
+[[package]]
 name = "scd-host"
 version = "9.1.0"
 dependencies = [
@@ -4349,6 +4369,7 @@ dependencies = [
  "sc-settings",
  "sc-sound",
  "sc-store",
+ "scd-autostart",
  "scd-http",
  "scd-netprobe",
  "scd-settings",
@@ -5611,6 +5632,7 @@ dependencies = [
  "signal-hook-registry",
  "socket2",
  "tokio-macros",
+ "tracing",
  "windows-sys 0.61.2",
 ]
 
@@ -6971,6 +6993,7 @@ dependencies = [
  "rustix",
  "serde",
  "serde_repr",
+ "tokio",
  "tracing",
  "uds_windows",
  "uuid",

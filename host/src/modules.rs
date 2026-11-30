@@ -19,6 +19,7 @@ pub fn register(app: &mut Builder, setup: Setup) -> Result<Option<HealthHandle>,
     let store = Store::new(app.config().data_dir.join(STATE_DIR), app.runtime().clone());
     let settings = sc_settings::register(app, &store)?;
     scd_settings::register(app, &store)?;
+    scd_autostart::register(app, &store, setup.autostart)?;
     let net = Net::new(net_config(app.config()))?;
     sc_net::register(app, &net);
     let health = setup.health.then(|| net.start_health_on(app.runtime()));

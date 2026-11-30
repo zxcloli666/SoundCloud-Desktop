@@ -82,6 +82,36 @@ async fn session_hosts_netcheck_and_scrobble_answer() {
 }
 
 #[tokio::test]
+async fn autostart_rpc_and_slice_round_trip() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let mut socket = fixture.socket(&cookie).await;
+
+    let snapshot = subscribe(&mut socket, &[scd_autostart::SLICE_KEY]).await;
+    let initial = slice(&snapshot, scd_autostart::SLICE_KEY);
+    assert_eq!(initial["enabled"], false);
+    assert_eq!(initial["startMinimized"], false);
+    assert_eq!(initial["trayAvailable"], false);
+
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    {
+        let enabled = fixture
+            .rpc(
+                &cookie,
+                "autostart.set_enabled",
+                json!({ "enabled": true, "reason": "Start at login" }),
+            )
+            .await;
+        assert_eq!(enabled["enabled"], true);
+        let pushed = next_slice(&mut socket, scd_autostart::SLICE_KEY).await;
+        assert_eq!(pushed, enabled);
+
+        let fetched = fixture.rpc(&cookie, "autostart.get", Value::Null).await;
+        assert_eq!(fetched, enabled);
+    }
+}
+
+#[tokio::test]
 async fn old_files_are_only_read() {
     let fixture = common::start_with(legacy_files).await;
     let before = old_files(fixture.dir.path());

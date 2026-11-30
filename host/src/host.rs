@@ -90,6 +90,12 @@ impl Host {
     pub fn issue_url(&self) -> String {
         self.server.issue_url()
     }
+
+    pub fn starts_hidden(&self) -> bool {
+        self.app
+            .state::<scd_autostart::AutostartHandle>()
+            .starts_hidden()
+    }
 }
 
 impl Drop for Host {

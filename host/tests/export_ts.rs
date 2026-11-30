@@ -9,6 +9,9 @@ async fn export_typescript() {
         "{ts}"
     );
     let methods = [
+        "autostart.get",
+        "autostart.set_enabled",
+        "autostart.set_minimized",
         "settings.patch",
         "settings.desktop_patch",
         "netcheck.last",
@@ -21,6 +24,7 @@ async fn export_typescript() {
         "cache.preload",
     ];
     let slices = [
+        scd_autostart::SLICE_KEY,
         sc_settings::SLICE_KEY,
         scd_settings::SLICE_KEY,
         sc_netcheck::SLICE_KEY,
