@@ -1,17 +1,21 @@
 use std::path::PathBuf;
 
 use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
+use scd_opener::OpenerConfig;
 
 use crate::host::StartError;
 
 const IDENTIFIER: &str = "com.soundcloud.desktop";
 const CACHE_DIR: &str = "cache";
+const LOGS_DIR: &str = "logs";
 
 pub struct Setup {
     pub data_dir: PathBuf,
     pub cache_dir: PathBuf,
+    pub log_dir: PathBuf,
     pub autostart: scd_autostart::AutostartConfig,
     pub instance: InstanceConfig,
+    pub opener: OpenerConfig,
     pub api: sc_api::Endpoints,
     pub scrobble: sc_scrobble::Endpoints,
     pub bases: sc_cache::Bases,
@@ -25,12 +29,17 @@ impl Setup {
     pub fn installed() -> Result<Self, StartError> {
         let data_dir = dirs::data_dir().ok_or(StartError::NoDataDir)?;
         let cache_dir = dirs::cache_dir().ok_or(StartError::NoDataDir)?;
+        let log_dir = installed_log_dir()?;
         Ok(Self {
             autostart: scd_autostart::AutostartConfig::system(),
             instance: InstanceConfig::system(),
             health: true,
             ffmpeg: true,
-            ..Self::with_dirs(data_dir.join(IDENTIFIER), cache_dir.join(IDENTIFIER))
+            ..Self::with_dirs(
+                data_dir.join(IDENTIFIER),
+                cache_dir.join(IDENTIFIER),
+                log_dir,
+            )
         })
     }
 
@@ -41,7 +50,7 @@ impl Setup {
         Self {
             autostart,
             instance,
-            ..Self::with_dirs(root.clone(), root.join(CACHE_DIR))
+            ..Self::with_dirs(root.clone(), root.join(CACHE_DIR), root.join(LOGS_DIR))
         }
     }
 
@@ -56,12 +65,15 @@ impl Setup {
         }
     }
 
-    fn with_dirs(data_dir: PathBuf, cache_dir: PathBuf) -> Self {
+    fn with_dirs(data_dir: PathBuf, cache_dir: PathBuf, log_dir: PathBuf) -> Self {
+        let opener = OpenerConfig::new(vec![data_dir.clone(), cache_dir.clone(), log_dir.clone()]);
         Self {
             data_dir,
             cache_dir,
+            log_dir,
             autostart: scd_autostart::AutostartConfig::system(),
             instance: InstanceConfig::system(),
+            opener,
             api: sc_api::Endpoints::default(),
             scrobble: sc_scrobble::Endpoints::default(),
             bases: sc_cache::Bases::default(),
@@ -71,4 +83,12 @@ impl Setup {
             lock: None,
         }
     }
+}
+
+fn installed_log_dir() -> Result<PathBuf, StartError> {
+    #[cfg(target_os = "macos")]
+    let dir = dirs::home_dir().map(|home| home.join("Library").join("Logs").join(IDENTIFIER));
+    #[cfg(not(target_os = "macos"))]
+    let dir = dirs::data_local_dir().map(|data| data.join(IDENTIFIER).join(LOGS_DIR));
+    dir.ok_or(StartError::NoDataDir)
 }

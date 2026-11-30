@@ -6,16 +6,17 @@ use sc_app::{App, Config, Ports, Window};
 use sc_net::{HealthHandle, NetError};
 use scd_http::{Server, Ui};
 use scd_instance::{InstanceError, InstanceHandle};
+use scd_opener::{NavigationPolicy, OpenerHandle, SystemOpener};
 use tokio::runtime::Handle;
 use tokio::sync::broadcast;
 
 use crate::modules;
 use crate::setup::Setup;
-use crate::system_opener::SystemOpener;
 
 pub struct Host {
     app: App,
     server: Server,
+    dev_ui: Option<String>,
     health: Option<HealthHandle>,
     instance: InstanceHandle,
 }
@@ -63,7 +64,7 @@ impl From<InstanceError> for StartError {
 
 impl Host {
     pub async fn start(
-        setup: Setup,
+        mut setup: Setup,
         window: Arc<dyn Window>,
         dev_ui: Option<&str>,
     ) -> Result<Self, StartError> {
@@ -72,12 +73,13 @@ impl Host {
             data_dir: setup.data_dir.clone(),
             cache_dir: setup.cache_dir.clone(),
         };
+        let opener = Arc::new(SystemOpener::new(std::mem::take(&mut setup.opener)));
         let ports = Ports {
             window,
-            opener: Arc::new(SystemOpener),
+            opener: opener.clone(),
         };
         let mut builder = App::builder(config, Handle::current(), ports);
-        let (health, instance) = modules::register(&mut builder, setup)?;
+        let (health, instance) = modules::register(&mut builder, setup, opener)?;
         let app = builder.build();
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),
@@ -90,6 +92,7 @@ impl Host {
         Ok(Self {
             app,
             server,
+            dev_ui: dev_ui.map(str::to_owned),
             health,
             instance,
         })
@@ -101,6 +104,14 @@ impl Host {
 
     pub fn issue_url(&self) -> String {
         self.server.issue_url()
+    }
+
+    pub fn opener(&self) -> OpenerHandle {
+        self.app.state::<OpenerHandle>().clone()
+    }
+
+    pub fn navigation_policy(&self) -> NavigationPolicy {
+        NavigationPolicy::loopback(self.server.port(), self.dev_ui.as_deref())
     }
 
     pub fn starts_hidden(&self) -> bool {

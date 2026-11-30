@@ -1,7 +1,7 @@
 #![allow(dead_code)]
 
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
@@ -9,6 +9,7 @@ use reqwest::{Client, StatusCode};
 use sc_api::testing::{Hit, Reply, Server, endpoints};
 use sc_app::{PortError, Window};
 use scd_host::{Host, Setup};
+use scd_opener::OpenAction;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tokio::net::TcpStream;
@@ -55,6 +56,7 @@ pub struct Fixture {
     pub api: Server,
     pub base: String,
     pub client: Client,
+    pub opened: Arc<Mutex<Vec<OpenAction>>>,
 }
 
 pub async fn start() -> Fixture {
@@ -66,7 +68,13 @@ pub async fn start_with(fill: impl FnOnce(&Path)) -> Fixture {
     fill(dir.path());
     let api = Server::start(answer).await;
     let status = Server::closed().await;
+    let opened = Arc::new(Mutex::new(Vec::new()));
+    let sink = Arc::clone(&opened);
     let mut setup = Setup::in_dir(dir.path());
+    setup.opener = setup.opener.with_runner(Arc::new(move |action| {
+        sink.lock().unwrap().push(action);
+        Ok(())
+    }));
     setup.api = endpoints(&api.base, &api.base, &status);
     setup.bases = bases(&api.base);
     setup.silent = true;
@@ -85,6 +93,7 @@ pub async fn start_with(fill: impl FnOnce(&Path)) -> Fixture {
         api,
         base,
         client: Client::new(),
+        opened,
     }
 }
 
