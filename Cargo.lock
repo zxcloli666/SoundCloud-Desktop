@@ -4256,6 +4256,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "sc-sound"
+version = "0.1.0"
+dependencies = [
+ "sc-app",
+ "sc-audio",
+ "sc-auth",
+ "sc-i18n",
+ "sc-player",
+ "sc-rpc",
+ "sc-settings",
+ "sc-store",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "ts-rs",
+]
+
+[[package]]
 name = "sc-store"
 version = "0.1.0"
 dependencies = [
@@ -4285,6 +4304,7 @@ dependencies = [
  "sc-player",
  "sc-scrobble",
  "sc-settings",
+ "sc-sound",
  "sc-store",
  "scd-http",
  "scd-netprobe",

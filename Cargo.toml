@@ -28,18 +28,20 @@ sc-player = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "r
 sc-rpc = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-scrobble = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-settings = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-sound = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 
 [patch."https://github.com/zxcloli666/SoundCloud-Core"]
-sc-api = { path = "../core-player-b/crates/sc-api" }
-sc-app = { path = "../core-player-b/crates/sc-app" }
-sc-audio = { path = "../core-player-b/crates/sc-audio" }
-sc-auth = { path = "../core-player-b/crates/sc-auth" }
-sc-cache = { path = "../core-player-b/crates/sc-cache" }
-sc-net = { path = "../core-player-b/crates/sc-net" }
-sc-netcheck = { path = "../core-player-b/crates/sc-netcheck" }
-sc-player = { path = "../core-player-b/crates/sc-player" }
-sc-rpc = { path = "../core-player-b/crates/sc-rpc" }
-sc-scrobble = { path = "../core-player-b/crates/sc-scrobble" }
-sc-settings = { path = "../core-player-b/crates/sc-settings" }
-sc-store = { path = "../core-player-b/crates/sc-store" }
+sc-api = { path = "../core-sound/crates/sc-api" }
+sc-app = { path = "../core-sound/crates/sc-app" }
+sc-audio = { path = "../core-sound/crates/sc-audio" }
+sc-auth = { path = "../core-sound/crates/sc-auth" }
+sc-cache = { path = "../core-sound/crates/sc-cache" }
+sc-net = { path = "../core-sound/crates/sc-net" }
+sc-netcheck = { path = "../core-sound/crates/sc-netcheck" }
+sc-player = { path = "../core-sound/crates/sc-player" }
+sc-rpc = { path = "../core-sound/crates/sc-rpc" }
+sc-scrobble = { path = "../core-sound/crates/sc-scrobble" }
+sc-settings = { path = "../core-sound/crates/sc-settings" }
+sc-sound = { path = "../core-sound/crates/sc-sound" }
+sc-store = { path = "../core-sound/crates/sc-store" }

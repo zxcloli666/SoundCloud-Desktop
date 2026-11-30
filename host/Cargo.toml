@@ -21,6 +21,7 @@ sc-netcheck.workspace = true
 sc-player.workspace = true
 sc-scrobble.workspace = true
 sc-settings.workspace = true
+sc-sound.workspace = true
 sc-store.workspace = true
 scd-http = { path = "../utils/scd-http" }
 scd-netprobe = { path = "../utils/scd-netprobe" }
