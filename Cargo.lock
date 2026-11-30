@@ -629,6 +629,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
+name = "cfg_aliases"
+version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
+
+[[package]]
 name = "chrono"
 version = "0.4.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -704,6 +710,15 @@ name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a"
+
+[[package]]
+name = "constant_time_eq"
+version = "0.6.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "144e7f1de087984240b7816d47f698b414979faa6f40839c5b86d6bd47db57b7"
+dependencies = [
+ "rustversion",
+]
 
 [[package]]
 name = "cookie"
@@ -1237,6 +1252,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ffmpeg-sidecar"
+version = "2.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fc609f6f6aa68a90ffa65dad68032af672072919b7ce7021fa249cdceae9fda6"
+dependencies = [
+ "anyhow",
+ "tar",
+ "ureq",
+ "xz2",
+ "zip",
+]
+
+[[package]]
 name = "field-offset"
 version = "0.3.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1244,6 +1272,16 @@ checksum = "38e2275cc4e4fc009b0669731a1e5ab7ebf11f469eaede2bab9309a5b4d6057f"
 dependencies = [
  "memoffset",
  "rustc_version",
+]
+
+[[package]]
+name = "filetime"
+version = "0.2.30"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e1255e7a9f1902190d4c10a75f2f7f495d3d3ce13e9ba26e6c48683a0f4dbed7"
+dependencies = [
+ "cfg-if",
+ "libc",
 ]
 
 [[package]]
@@ -1550,8 +1588,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
 dependencies = [
  "cfg-if",
+ "js-sys",
  "libc",
  "r-efi 6.0.0",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -2402,6 +2442,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "lzma-sys"
+version = "0.1.20"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5fda04ab3764e6cde78b9974eec4f779acaba7c4e84b36eca3cf77c581b85d27"
+dependencies = [
+ "cc",
+ "libc",
+ "pkg-config",
+]
+
+[[package]]
 name = "markup5ever"
 version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2548,6 +2599,18 @@ name = "new_debug_unreachable"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
+
+[[package]]
+name = "nix"
+version = "0.32.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc"
+dependencies = [
+ "bitflags",
+ "cfg-if",
+ "cfg_aliases",
+ "libc",
+]
 
 [[package]]
 name = "nom"
@@ -3367,6 +3430,7 @@ version = "0.23.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
 dependencies = [
+ "log",
  "once_cell",
  "ring",
  "rustls-pki-types",
@@ -3417,9 +3481,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "sc-api"
+version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
+dependencies = [
+ "fastrand",
+ "futures-util",
+ "sc-app",
+ "sc-net",
+ "sc-rpc",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "ts-rs",
+ "url",
+]
+
+[[package]]
 name = "sc-app"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#78ffcc6e03e8a759294d41f897187cc8aaa80da9"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
 dependencies = [
  "sc-rpc",
  "serde",
@@ -3429,9 +3512,50 @@ dependencies = [
 ]
 
 [[package]]
+name = "sc-auth"
+version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
+dependencies = [
+ "sc-api",
+ "sc-app",
+ "sc-model",
+ "sc-rpc",
+ "sc-store",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "ts-rs",
+]
+
+[[package]]
+name = "sc-cache"
+version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
+dependencies = [
+ "base64 0.22.1",
+ "bytes",
+ "futures-util",
+ "regex",
+ "sc-api",
+ "sc-app",
+ "sc-auth",
+ "sc-model",
+ "sc-net",
+ "sc-rpc",
+ "sc-store",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "ts-rs",
+ "url",
+]
+
+[[package]]
 name = "sc-diag"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#78ffcc6e03e8a759294d41f897187cc8aaa80da9"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
 dependencies = [
  "chrono",
  "hex",
@@ -3444,7 +3568,7 @@ dependencies = [
 [[package]]
 name = "sc-fingerprint"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#78ffcc6e03e8a759294d41f897187cc8aaa80da9"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
 dependencies = [
  "dashmap",
  "futures-util",
@@ -3461,7 +3585,7 @@ dependencies = [
 [[package]]
 name = "sc-i18n"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#78ffcc6e03e8a759294d41f897187cc8aaa80da9"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
 dependencies = [
  "serde",
  "serde_json",
@@ -3469,9 +3593,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "sc-model"
+version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
+dependencies = [
+ "percent-encoding",
+ "regex",
+ "serde",
+ "ts-rs",
+ "unicode-normalization",
+ "unicode-properties",
+]
+
+[[package]]
 name = "sc-net"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#78ffcc6e03e8a759294d41f897187cc8aaa80da9"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -3497,7 +3634,7 @@ dependencies = [
 [[package]]
 name = "sc-netcheck"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#78ffcc6e03e8a759294d41f897187cc8aaa80da9"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
 dependencies = [
  "chrono",
  "futures-util",
@@ -3520,7 +3657,7 @@ dependencies = [
 [[package]]
 name = "sc-rpc"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#78ffcc6e03e8a759294d41f897187cc8aaa80da9"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
 dependencies = [
  "serde",
  "serde_json",
@@ -3530,7 +3667,7 @@ dependencies = [
 [[package]]
 name = "sc-settings"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#78ffcc6e03e8a759294d41f897187cc8aaa80da9"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
 dependencies = [
  "sc-app",
  "sc-rpc",
@@ -3544,7 +3681,7 @@ dependencies = [
 [[package]]
 name = "sc-store"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#78ffcc6e03e8a759294d41f897187cc8aaa80da9"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#12b46aee8c8499fbed458d20f8e4cd501979e320"
 dependencies = [
  "serde",
  "serde_json",
@@ -3628,6 +3765,18 @@ dependencies = [
  "scd-host",
  "tauri",
  "tauri-build",
+]
+
+[[package]]
+name = "scd-transcode"
+version = "0.1.0"
+dependencies = [
+ "ffmpeg-sidecar",
+ "futures-util",
+ "sc-cache",
+ "tempfile",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -4268,6 +4417,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "tar"
+version = "0.4.46"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3f6221d9a6003c78398e3b239969f352578258df48c8eb051caadae0015bc840"
+dependencies = [
+ "filetime",
+ "libc",
+ "xattr",
+]
+
+[[package]]
 name = "target-lexicon"
 version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4488,7 +4648,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -4931,6 +5091,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "typed-path"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e"
+
+[[package]]
 name = "typeid"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4966,6 +5132,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
+name = "unicode-normalization"
+version = "0.1.26"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
+dependencies = [
+ "tinyvec",
+]
+
+[[package]]
+name = "unicode-properties"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "993ad287eb20e8ba755312801cfe1413e0f25d604075863acaddca10b04c1833"
+
+[[package]]
 name = "unicode-segmentation"
 version = "1.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4976,6 +5157,35 @@ name = "untrusted"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
+
+[[package]]
+name = "ureq"
+version = "3.5.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3ac5cecf619ca81f66a96482db09687c9f7465af65f4300a8c30cca05bd5a59d"
+dependencies = [
+ "base64 0.23.1",
+ "flate2",
+ "log",
+ "percent-encoding",
+ "rustls",
+ "rustls-pki-types",
+ "ureq-proto",
+ "utf8-zero",
+ "webpki-roots",
+]
+
+[[package]]
+name = "ureq-proto"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "622dce33c252115466d83f63e9744a18f12b4406aae51a01c15ad8fcf1185eb3"
+dependencies = [
+ "base64 0.23.1",
+ "http",
+ "httparse",
+ "log",
+]
 
 [[package]]
 name = "url"
@@ -5007,6 +5217,12 @@ name = "utf-8"
 version = "0.7.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09cc8ee72d2a9becf2f2febe0205bbed8fc6615b7cb429ad062dc7b7ddd036a9"
+
+[[package]]
+name = "utf8-zero"
+version = "0.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b8c0a043c9540bae7c578c88f91dda8bd82e59ae27c21baca69c8b191aaf5a6e"
 
 [[package]]
 name = "utf8_iter"
@@ -5250,6 +5466,15 @@ name = "webpki-root-certs"
 version = "1.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "293198dcebfb821155b5092ab94b5a82ff180eddd7241df3bd6e66a4ffd1a585"
+dependencies = [
+ "rustls-pki-types",
+]
+
+[[package]]
+name = "webpki-roots"
+version = "1.0.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297"
 dependencies = [
  "rustls-pki-types",
 ]
@@ -5794,6 +6019,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "xattr"
+version = "1.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "963d6fab92d5504b971dc8bd90ca743c2575e590bc8071ea5bc571598667ae08"
+dependencies = [
+ "libc",
+ "rustix",
+]
+
+[[package]]
+name = "xz2"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "388c44dc09d76f1536602ead6d325eb532f5c122f17782bd57fb47baeeb767e2"
+dependencies = [
+ "lzma-sys",
+]
+
+[[package]]
 name = "yoke"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5932,6 +6176,20 @@ name = "zeroize"
 version = "1.9.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
+dependencies = [
+ "zeroize_derive",
+]
+
+[[package]]
+name = "zeroize_derive"
+version = "1.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
 
 [[package]]
 name = "zerotrie"
@@ -5967,6 +6225,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "zip"
+version = "9.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "07db37dec4a7c468df4723fba4cadb4822d1d0f10dbea367100b6a6881b2a9c9"
+dependencies = [
+ "constant_time_eq",
+ "crc32fast",
+ "flate2",
+ "getrandom 0.4.3",
+ "indexmap 2.14.2",
+ "libc",
+ "memchr",
+ "nix",
+ "typed-path",
+ "windows-sys 0.61.2",
+ "zeroize",
+ "zopfli",
+]
+
+[[package]]
 name = "zlib-rs"
 version = "0.6.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5977,6 +6255,18 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+
+[[package]]
+name = "zopfli"
+version = "0.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aaf7fc5d30c28483d93805c4a5e12b05bbb52407fa67c5f8bd552374cd01fb11"
+dependencies = [
+ "bumpalo",
+ "crc32fast",
+ "log",
+ "simd-adler32",
+]
 
 [[package]]
 name = "zstd"
