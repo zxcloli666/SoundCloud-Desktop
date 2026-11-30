@@ -10,7 +10,7 @@ description = "ffmpeg transcoder of the desktop app: acquisition, m4a remux, dur
 sc-cache.workspace = true
 ffmpeg-sidecar = "2.5.2"
 futures-util = "0.3"
-tokio = { version = "1", features = ["rt", "sync", "fs", "io-util", "process"] }
+tokio = { version = "1", features = ["rt", "sync", "fs", "io-util", "process", "time"] }
 tracing = "0.1"
 
 [dev-dependencies]
