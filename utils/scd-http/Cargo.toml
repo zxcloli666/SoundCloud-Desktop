@@ -4,7 +4,7 @@ version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Local http server of the desktop app: token login, rpc, push socket, ui files"
+description = "Local http server of the desktop app: token login, rpc, push socket, module routes, ui files"
 
 [dependencies]
 sc-app.workspace = true
@@ -22,6 +22,7 @@ tokio = { version = "1", features = ["rt", "net", "io-util", "macros", "sync", "
 
 [dev-dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
+tempfile = "3.27.0"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "test-util"] }
 tokio-tungstenite = "0.28"
 futures-util = "0.3"
