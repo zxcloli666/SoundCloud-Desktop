@@ -16,6 +16,7 @@ use scd_media_keys::MediaKeysHandle;
 use scd_notify::NotifyHandle;
 use scd_obs::ObsHandle;
 use scd_opener::{NavigationPolicy, OpenerHandle, SystemOpener};
+use scd_themes::ThemesHandle;
 use scd_tray::{CloseDecision, TrayHandle, TrayShellEvent};
 use scd_wallpaper::WallpaperHandle;
 use tokio::runtime::Handle;
@@ -37,6 +38,7 @@ pub struct Host {
     media_keys: MediaKeysHandle,
     notify: NotifyHandle,
     obs: ObsHandle,
+    themes: ThemesHandle,
     tray: TrayHandle,
     wallpaper: WallpaperHandle,
 }
@@ -124,6 +126,7 @@ impl Host {
             media_keys: handles.media_keys,
             notify: handles.notify,
             obs: handles.obs,
+            themes: handles.themes,
             tray: handles.tray,
             wallpaper: handles.wallpaper,
         })
@@ -207,6 +210,10 @@ impl Host {
         &self.obs
     }
 
+    pub fn themes(&self) -> &ThemesHandle {
+        &self.themes
+    }
+
     pub fn attach_window_icon(&self, hwnd: isize) {
         self.app_icon.attach_window(hwnd);
     }
@@ -239,6 +246,7 @@ impl Host {
 impl Drop for Host {
     fn drop(&mut self) {
         self.wallpaper.shutdown();
+        self.themes.shutdown();
         self.discord.shutdown();
         self.obs.shutdown();
         self.media_keys.shutdown();

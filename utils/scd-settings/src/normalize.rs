@@ -82,7 +82,7 @@ fn clean_names(names: &[String]) -> Vec<String> {
         .collect()
 }
 
-fn clean_font_name(name: &str) -> String {
+pub fn clean_font_name(name: &str) -> String {
     let stripped: String = name
         .chars()
         .filter(|c| {

@@ -1,0 +1,165 @@
+use std::sync::Arc;
+
+use sc_app::PickText;
+
+use crate::custom_assets::CssAssetItem;
+use crate::fonts::FontSlice;
+use crate::look::{CoverPalette, LookSlice, ResolvedScheme};
+use crate::manager::ThemesManager;
+use crate::probe::{ProbeReport, ProbeVerdict};
+use crate::safe_mode::PanicResult;
+use crate::slices::{
+    ActiveThemeSlice, CatalogSlice, CssAssetsSlice, CustomCssSlice, InstalledSlice,
+    ThemeErrorSlice, TrialSlice,
+};
+
+#[derive(Clone)]
+pub struct ThemesHandle {
+    manager: Arc<ThemesManager>,
+}
+
+impl ThemesHandle {
+    pub(crate) fn new(manager: Arc<ThemesManager>) -> Self {
+        Self { manager }
+    }
+
+    pub async fn refresh(&self, manual: bool) -> Result<(), String> {
+        self.manager.refresh(manual).await
+    }
+
+    pub async fn install(&self, id: &str) -> Result<(), String> {
+        self.manager.install(id).await
+    }
+
+    pub async fn activate(&self, id: &str) -> Result<(), String> {
+        self.manager.activate(id).await
+    }
+
+    pub async fn start_trial(&self, id: &str) -> Result<(), String> {
+        self.manager.start_trial(id).await
+    }
+
+    pub fn keep_trial(&self) {
+        self.manager.keep_trial();
+    }
+
+    pub fn revert_trial(&self) {
+        self.manager.revert_trial();
+    }
+
+    pub fn deactivate(&self) {
+        self.manager.deactivate();
+    }
+
+    pub fn uninstall(&self, id: &str) {
+        self.manager.uninstall(id);
+    }
+
+    pub async fn update(&self, id: &str) -> Result<(), String> {
+        self.manager.update(id).await
+    }
+
+    pub fn rollback(&self, id: &str, pinned: bool) {
+        self.manager.rollback(id, pinned);
+    }
+
+    pub fn set_enabled(&self, enabled: bool) {
+        self.manager.set_enabled(enabled);
+    }
+
+    pub fn set_pinned(&self, id: &str, pinned: bool) {
+        self.manager.set_pinned(id, pinned);
+    }
+
+    pub fn set_auto_update(&self, auto_update: bool) {
+        self.manager.set_auto_update(auto_update);
+    }
+
+    pub fn report_alive(&self, alive: bool) {
+        self.manager.report_alive(alive);
+    }
+
+    pub fn mark_reload(&self) -> bool {
+        self.manager.mark_reload()
+    }
+
+    pub fn submit_probe(&self, report: &ProbeReport) -> ProbeVerdict {
+        self.manager.submit_probe(report)
+    }
+
+    pub fn set_system_scheme(&self, scheme: ResolvedScheme) {
+        self.manager.set_system_scheme(scheme);
+    }
+
+    pub fn set_cover_palette(&self, palette: Option<CoverPalette>) {
+        self.manager.set_cover_palette(palette);
+    }
+
+    pub fn panic_toggle(&self) -> PanicResult {
+        self.manager.panic_toggle()
+    }
+
+    pub async fn pick_css_asset(&self, pick: PickText) -> Result<Option<CssAssetItem>, String> {
+        self.manager.pick_css_asset(pick).await
+    }
+
+    pub fn remove_css_asset(&self, name: &str) -> Result<(), String> {
+        self.manager.remove_css_asset(name)
+    }
+
+    pub async fn pick_font(&self, pick: PickText) -> Result<Option<FontSlice>, String> {
+        self.manager.pick_font(pick).await
+    }
+
+    pub fn remove_font(&self) -> FontSlice {
+        self.manager.remove_font()
+    }
+
+    pub fn clear_error(&self) {
+        self.manager.clear_error();
+    }
+
+    pub fn catalog(&self) -> CatalogSlice {
+        self.manager.slices.catalog.get()
+    }
+
+    pub fn installed(&self) -> InstalledSlice {
+        self.manager.slices.installed.get()
+    }
+
+    pub fn active(&self) -> ActiveThemeSlice {
+        self.manager.slices.active.get()
+    }
+
+    pub fn trial(&self) -> TrialSlice {
+        self.manager.slices.trial.get()
+    }
+
+    pub fn custom_css(&self) -> CustomCssSlice {
+        self.manager.slices.custom_css.get()
+    }
+
+    pub fn css_assets(&self) -> CssAssetsSlice {
+        self.manager.slices.css_assets.get()
+    }
+
+    pub fn font(&self) -> FontSlice {
+        self.manager.slices.font.get()
+    }
+
+    pub fn look(&self) -> LookSlice {
+        self.manager.slices.look.get()
+    }
+
+    pub fn error(&self) -> ThemeErrorSlice {
+        self.manager.slices.error.get()
+    }
+
+    pub fn shutdown(&self) {
+        self.manager.shutdown(false);
+    }
+
+    pub fn shutdown_with_visibility(&self, hidden: bool) {
+        self.manager.shutdown(hidden);
+    }
+}
