@@ -19,11 +19,11 @@ impl TrayLabels {
             show: text(lang, "tray.show"),
             mini: text(lang, "tray.mini"),
             play_pause: text(lang, "tray.play_pause"),
-            play: play_label(lang).to_owned(),
-            pause: pause_label(lang).to_owned(),
+            play: text(lang, "tray.play"),
+            pause: text(lang, "tray.pause"),
             prev: text(lang, "tray.prev"),
             next: text(lang, "tray.next"),
-            like: like_label(lang).to_owned(),
+            like: text(lang, "tray.like"),
             quit: text(lang, "tray.quit"),
         }
     }
@@ -42,41 +42,5 @@ impl TrayLabels {
 impl Default for TrayLabels {
     fn default() -> Self {
         Self::for_lang(Lang::En)
-    }
-}
-
-fn play_label(lang: Lang) -> &'static str {
-    match lang {
-        Lang::En => "Play",
-        Lang::Ru => "Слушать",
-        Lang::Tr => "Çal",
-        Lang::Ko => "재생",
-        Lang::Pt => "Reproduzir",
-        Lang::Es => "Reproducir",
-        Lang::Fr => "Lire",
-    }
-}
-
-fn pause_label(lang: Lang) -> &'static str {
-    match lang {
-        Lang::En => "Pause",
-        Lang::Ru => "Пауза",
-        Lang::Tr => "Duraklat",
-        Lang::Ko => "일시정지",
-        Lang::Pt => "Pausar",
-        Lang::Es => "Pausa",
-        Lang::Fr => "Pause",
-    }
-}
-
-fn like_label(lang: Lang) -> &'static str {
-    match lang {
-        Lang::En => "Like",
-        Lang::Ru => "Лайкнуть",
-        Lang::Tr => "Beğen",
-        Lang::Ko => "좋아요",
-        Lang::Pt => "Curtir",
-        Lang::Es => "Me gusta",
-        Lang::Fr => "J'aime",
     }
 }

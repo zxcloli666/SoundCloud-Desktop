@@ -1,0 +1,23 @@
+[package]
+name = "scd-discord"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Discord Rich Presence that follows the player and the Discord settings"
+
+[dependencies]
+discord-rich-presence = "1"
+sc-app.workspace = true
+sc-i18n.workspace = true
+sc-model.workspace = true
+sc-player.workspace = true
+sc-settings.workspace = true
+scd-settings = { path = "../scd-settings" }
+serde = { version = "1.0.229", features = ["derive"] }
+tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+tracing = "0.1.44"
+ts-rs = { version = "12.0.1", features = ["serde-json-impl", "no-serde-warnings"] }
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["rt", "macros", "time", "test-util"] }

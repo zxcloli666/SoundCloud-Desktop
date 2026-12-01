@@ -805,7 +805,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a347dcabdae9c31b0825fd6a8bed285ec9c2acb89c47827126d52fa4f59cece3"
 dependencies = [
  "fnv",
- "uuid",
+ "uuid 1.29.3",
  "web-time",
 ]
 
@@ -1537,6 +1537,21 @@ dependencies = [
  "option-ext",
  "redox_users",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "discord-rich-presence"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "90c55d69cab17c19677ce3a5f8face993a9e6eaf847fecac3547f3a3ff4a2494"
+dependencies = [
+ "log",
+ "serde",
+ "serde_derive",
+ "serde_json",
+ "serde_repr",
+ "thiserror 2.0.21",
+ "uuid 0.8.2",
 ]
 
 [[package]]
@@ -4977,7 +4992,7 @@ dependencies = [
 [[package]]
 name = "sc-api"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "fastrand",
  "futures-util",
@@ -4996,7 +5011,7 @@ dependencies = [
 [[package]]
 name = "sc-app"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "bytes",
  "futures-util",
@@ -5010,7 +5025,7 @@ dependencies = [
 [[package]]
 name = "sc-audio"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "audiopus",
  "biquad",
@@ -5031,7 +5046,7 @@ dependencies = [
 [[package]]
 name = "sc-auth"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "sc-api",
  "sc-app",
@@ -5048,7 +5063,7 @@ dependencies = [
 [[package]]
 name = "sc-cache"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -5072,7 +5087,7 @@ dependencies = [
 [[package]]
 name = "sc-chat"
 version = "0.2.12"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -5089,7 +5104,7 @@ dependencies = [
  "sha2 0.10.9",
  "thiserror 2.0.21",
  "thumbhash",
- "uuid",
+ "uuid 1.29.3",
  "webp",
  "zeroize",
 ]
@@ -5097,7 +5112,7 @@ dependencies = [
 [[package]]
 name = "sc-chat-wire"
 version = "0.1.5"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "blake2 0.10.6",
  "chacha20poly1305",
@@ -5120,7 +5135,7 @@ version = "0.1.0"
 [[package]]
 name = "sc-diag"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "chrono",
  "hex",
@@ -5133,7 +5148,7 @@ dependencies = [
 [[package]]
 name = "sc-fingerprint"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "dashmap",
  "futures-util",
@@ -5150,7 +5165,7 @@ dependencies = [
 [[package]]
 name = "sc-i18n"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "serde",
  "serde_json",
@@ -5160,7 +5175,7 @@ dependencies = [
 [[package]]
 name = "sc-library"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "bytes",
  "chrono",
@@ -5188,7 +5203,7 @@ dependencies = [
 [[package]]
 name = "sc-model"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "percent-encoding",
  "regex",
@@ -5201,7 +5216,7 @@ dependencies = [
 [[package]]
 name = "sc-net"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -5223,14 +5238,14 @@ dependencies = [
  "tracing",
  "ts-rs",
  "url",
- "uuid",
+ "uuid 1.29.3",
  "wreq",
 ]
 
 [[package]]
 name = "sc-netcheck"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "chrono",
  "futures-util",
@@ -5253,7 +5268,7 @@ dependencies = [
 [[package]]
 name = "sc-notify"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "serde",
 ]
@@ -5261,7 +5276,7 @@ dependencies = [
 [[package]]
 name = "sc-player"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "fastrand",
  "percent-encoding",
@@ -5287,7 +5302,7 @@ dependencies = [
 [[package]]
 name = "sc-rpc"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "bytes",
  "serde",
@@ -5298,7 +5313,7 @@ dependencies = [
 [[package]]
 name = "sc-scrobble"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "hex",
  "md-5",
@@ -5320,7 +5335,7 @@ dependencies = [
 [[package]]
 name = "sc-settings"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "sc-app",
  "sc-rpc",
@@ -5334,7 +5349,7 @@ dependencies = [
 [[package]]
 name = "sc-sound"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "sc-app",
  "sc-audio",
@@ -5354,7 +5369,7 @@ dependencies = [
 [[package]]
 name = "sc-store"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#bb3a1cf4a4227ea0557ae420d5023c6ac69a0200"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#2810a5d14f9bb2a6f657511bef90928645fe9de1"
 dependencies = [
  "serde",
  "serde_json",
@@ -5400,7 +5415,7 @@ dependencies = [
  "tokio",
  "tracing",
  "ts-rs",
- "uuid",
+ "uuid 1.29.3",
  "windows-registry",
  "zbus",
 ]
@@ -5432,6 +5447,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "scd-discord"
+version = "0.1.0"
+dependencies = [
+ "discord-rich-presence",
+ "sc-app",
+ "sc-i18n",
+ "sc-model",
+ "sc-player",
+ "sc-settings",
+ "scd-settings",
+ "serde",
+ "tokio",
+ "tracing",
+ "ts-rs",
+]
+
+[[package]]
 name = "scd-host"
 version = "9.1.0"
 dependencies = [
@@ -5458,6 +5490,7 @@ dependencies = [
  "scd-autostart",
  "scd-badge",
  "scd-dialogs",
+ "scd-discord",
  "scd-hotkeys",
  "scd-http",
  "scd-instance",
@@ -5550,7 +5583,7 @@ dependencies = [
  "tokio",
  "tracing",
  "ts-rs",
- "uuid",
+ "uuid 1.29.3",
  "windows-sys 0.61.2",
  "zbus-secret-service-keyring-store",
  "zeroize",
@@ -5702,7 +5735,7 @@ dependencies = [
  "serde",
  "serde_json",
  "url",
- "uuid",
+ "uuid 1.29.3",
 ]
 
 [[package]]
@@ -6716,7 +6749,7 @@ dependencies = [
  "syn 2.0.119",
  "tauri-utils",
  "thiserror 2.0.21",
- "uuid",
+ "uuid 1.29.3",
  "walkdir",
 ]
 
@@ -6818,7 +6851,7 @@ dependencies = [
  "toml",
  "url",
  "urlpattern",
- "uuid",
+ "uuid 1.29.3",
  "walkdir",
 ]
 
@@ -7503,6 +7536,15 @@ name = "utf_types"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
+
+[[package]]
+name = "uuid"
+version = "0.8.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bc5cf98d8186244414c848017f0e2676b3fcb46807f6668a97dfe67359a3c4b7"
+dependencies = [
+ "getrandom 0.2.17",
+]
 
 [[package]]
 name = "uuid"
@@ -8482,7 +8524,7 @@ dependencies = [
  "tokio",
  "tracing",
  "uds_windows",
- "uuid",
+ "uuid 1.29.3",
  "windows-sys 0.61.2",
  "winnow",
  "zbus_macros",

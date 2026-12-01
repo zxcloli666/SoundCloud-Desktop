@@ -24,6 +24,8 @@ finish-args:
   # Discord RPC
   - --filesystem=xdg-run/discord-ipc-0
   - --filesystem=xdg-run/app/com.discordapp.Discord
+  - --filesystem=xdg-run/app/dev.vencord.Vesktop
+  - --filesystem=xdg-run/snap.discord
   - --filesystem=/media
   - --filesystem=/run/media
   - --filesystem=/mnt

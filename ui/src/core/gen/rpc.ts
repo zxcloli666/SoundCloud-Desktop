@@ -65,6 +65,7 @@ export type DesktopResetArgs = { keys?: Array<Exclude<keyof DesktopSettings, "wa
 export type DesktopSettings = { scheme: Scheme, accentColor: string, bgPrimary: string, themePreset: ThemePreset, coverTint: boolean, coverAccent: boolean, liveBackground: boolean, customCss: string, customCssEnabled: boolean, perfMode: PerfMode, perfModeUserSet: boolean, perfProbed: boolean, backgroundImage: string, backgroundOpacity: number, backgroundDim: number, backgroundBlur: number, wallpaperRotation: boolean, wallpaperRotationNames: Array<string>, wallpaperRotationMinutes: number, wallpaperRotationOrder: WallpaperRotationOrder, wallhavenApiKeySet: boolean, sidebarCollapsed: boolean, startupPage: StartupPage, closeAction: CloseAction, uiScale: number, appIcon: AppIcon, miniPlayerOpacity: number | null, miniPlayerSolid: boolean, trackColumns: TrackColumns, pinnedPlaylists: Array<PinnedPlaylist>, pinnedArtists: Array<PinnedArtist>, interfaceFont: InterfaceFont, customFontName: string, customFontFile: string, layouts: Layouts, deckCoverOpacity: number, homeShelfTab: HomeShelfTab, homeShelfOpen: boolean, homeAside: HomeAside, homeStation: StationId, artistWaveCollapsed: boolean, globalHotkeysEnabled: boolean, globalHotkeys: GlobalHotkeys, discordRpcEnabled: boolean, discordRpcMode: DiscordRpcMode, discordRpcStatus: DiscordRpcStatus, discordRpcShowButton: boolean, discordRpcHidePaused: boolean, discordRpcLyrics: boolean, obsEnabled: boolean, obsServer: boolean, obsPort: number, obsTheme: ObsTheme, obsProgress: boolean, obsHidePaused: boolean, obsTxt: boolean, obsTxtPath: string, obsTemplate: string, };
 export type DiscordRpcMode = "track" | "artist" | "activity";
 export type DiscordRpcStatus = "app" | "track" | "artist";
+export type DiscordStatus = "idle" | "connected" | "unavailable";
 export type DiscoverSummary = { artistsCount: number, albumsCount: number, freshCount: number, freshWindowDays: number, };
 export type DislikeUndo = { urn: string, liked: boolean, superliked: boolean, index?: number | null, done: boolean, };
 export type DnsAnswer = { addrs: string[], ms: number | null, fail: Fail | null, provider: string | null, };
@@ -663,6 +664,7 @@ export type Slices = {
   "cache.bulk": BulkView;
   "cache.offline": OfflineView;
   "cache.saved": Saved;
+  "discord.status": DiscordStatus;
   "hotkeys.status": HotkeysStatus;
   "instance.state": InstanceState;
   "keychain.status": KeychainStatus;
