@@ -11,6 +11,7 @@ use scd_hotkeys::HotkeysHandle;
 use scd_http::{Server, Ui};
 use scd_instance::{InstanceError, InstanceHandle};
 use scd_keychain::KeychainHandle;
+use scd_media_keys::MediaKeysHandle;
 use scd_notify::NotifyHandle;
 use scd_opener::{NavigationPolicy, OpenerHandle, SystemOpener};
 use scd_tray::{CloseDecision, TrayHandle, TrayShellEvent};
@@ -29,6 +30,7 @@ pub struct Host {
     badge: BadgeHandle,
     instance: InstanceHandle,
     hotkeys: HotkeysHandle,
+    media_keys: MediaKeysHandle,
     notify: NotifyHandle,
     tray: TrayHandle,
 }
@@ -112,6 +114,7 @@ impl Host {
             badge: handles.badge,
             instance: handles.instance,
             hotkeys: handles.hotkeys,
+            media_keys: handles.media_keys,
             notify: handles.notify,
             tray: handles.tray,
         })
@@ -163,6 +166,10 @@ impl Host {
         &self.hotkeys
     }
 
+    pub fn media_keys(&self) -> &MediaKeysHandle {
+        &self.media_keys
+    }
+
     pub fn tray(&self) -> &TrayHandle {
         &self.tray
     }
@@ -187,6 +194,10 @@ impl Host {
         self.badge.attach_window(hwnd);
     }
 
+    pub fn attach_media_keys(&self, hwnd: isize) {
+        self.media_keys.attach_window(hwnd);
+    }
+
     pub fn tray_events(&self) -> broadcast::Receiver<TrayShellEvent> {
         self.tray.shell_events()
     }
@@ -206,6 +217,7 @@ impl Host {
 
 impl Drop for Host {
     fn drop(&mut self) {
+        self.media_keys.shutdown();
         self.badge.shutdown();
         self.notify.shutdown();
         self.tray.shutdown();

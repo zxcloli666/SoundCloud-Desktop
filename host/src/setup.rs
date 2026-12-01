@@ -7,6 +7,7 @@ use scd_dialogs::DialogsConfig;
 use scd_hotkeys::HotkeysConfig;
 use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
 use scd_keychain::{CHAT_DIR, KeychainConfig};
+use scd_media_keys::MediaKeysConfig;
 use scd_notify::NotifyConfig;
 use scd_opener::OpenerConfig;
 use scd_tray::TrayConfig;
@@ -31,6 +32,7 @@ pub struct Setup {
     pub hotkeys: HotkeysConfig,
     pub instance: InstanceConfig,
     pub keychain: KeychainConfig,
+    pub media_keys: MediaKeysConfig,
     pub notify: NotifyConfig,
     pub opener: OpenerConfig,
     pub tray: TrayConfig,
@@ -64,6 +66,7 @@ impl Setup {
             hotkeys: HotkeysConfig::system(),
             instance: InstanceConfig::system(),
             keychain,
+            media_keys: MediaKeysConfig::system(),
             notify: NotifyConfig::system(),
             tray: TrayConfig::system(),
             health: true,
@@ -102,10 +105,13 @@ impl Setup {
         let for_app_icon = Arc::clone(&shared);
         let for_badge = Arc::clone(&shared);
         let for_hotkeys = Arc::clone(&shared);
+        let for_media_keys = Arc::clone(&shared);
         let for_notify = Arc::clone(&shared);
         self.app_icon.on_main_thread(move |job| for_app_icon(job));
         self.badge.on_main_thread(move |job| for_badge(job));
         self.hotkeys.on_main_thread(move |job| for_hotkeys(job));
+        self.media_keys
+            .on_main_thread(move |job| for_media_keys(job));
         self.notify.on_main_thread(move |job| for_notify(job));
         self.tray.on_main_thread(move |job| shared(job));
     }
@@ -127,6 +133,7 @@ impl Setup {
             hotkeys: HotkeysConfig::disabled(),
             instance: InstanceConfig::system(),
             keychain,
+            media_keys: MediaKeysConfig::disabled(),
             notify: NotifyConfig::disabled(),
             opener,
             tray: TrayConfig::disabled(),

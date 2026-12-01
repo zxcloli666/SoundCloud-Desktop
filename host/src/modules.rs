@@ -10,10 +10,11 @@ use scd_app_icon::AppIconHandle;
 use scd_badge::BadgeHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_instance::InstanceHandle;
+use scd_media_keys::{MediaKeysHandle, MediaShellEvent};
 use scd_netprobe::{OsNetProbe, OsSystemProxy};
 use scd_notify::NotifyHandle;
 use scd_opener::SystemOpener;
-use scd_tray::TrayHandle;
+use scd_tray::{TrayAction, TrayHandle};
 
 use crate::host::StartError;
 use crate::hotkeys;
@@ -31,6 +32,7 @@ pub struct Handles {
     pub badge: BadgeHandle,
     pub instance: InstanceHandle,
     pub hotkeys: HotkeysHandle,
+    pub media_keys: MediaKeysHandle,
     pub notify: NotifyHandle,
     pub tray: TrayHandle,
 }
@@ -88,8 +90,17 @@ pub fn register(
         desktop,
         autostart,
         app_icon.clone(),
-        player,
+        player.clone(),
         library,
+    );
+    let tray_for_media = tray.clone();
+    let media_keys = scd_media_keys::register(
+        app,
+        setup.media_keys.on_shell(move |event| match event {
+            MediaShellEvent::Raise => tray_for_media.trigger_action(TrayAction::ShowWindow),
+            MediaShellEvent::Quit => tray_for_media.trigger_action(TrayAction::Quit),
+        }),
+        player,
     );
     Ok(Handles {
         health,
@@ -97,6 +108,7 @@ pub fn register(
         badge,
         instance,
         hotkeys,
+        media_keys,
         notify,
         tray,
     })

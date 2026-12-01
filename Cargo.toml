@@ -1,5 +1,5 @@
 [workspace]
-members = ["utils/scd-app-icon", "utils/scd-autostart", "utils/scd-badge", "utils/scd-dialogs", "utils/scd-hotkeys", "utils/scd-http", "utils/scd-instance", "utils/scd-keychain", "utils/scd-netprobe", "utils/scd-notify", "utils/scd-opener", "utils/scd-settings", "utils/scd-transcode", "utils/scd-tray", "host", "shell/tauri"]
+members = ["utils/scd-app-icon", "utils/scd-autostart", "utils/scd-badge", "utils/scd-dialogs", "utils/scd-hotkeys", "utils/scd-http", "utils/scd-instance", "utils/scd-keychain", "utils/scd-media-keys", "utils/scd-netprobe", "utils/scd-notify", "utils/scd-opener", "utils/scd-settings", "utils/scd-transcode", "utils/scd-tray", "host", "shell/tauri"]
 exclude = [
     "desktop/src-tauri",
     "utils/call",
@@ -21,6 +21,7 @@ sc-api = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewr
 sc-audio = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-auth = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-i18n = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-model = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-net = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-netcheck = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-notify = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
