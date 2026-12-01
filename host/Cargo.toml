@@ -33,6 +33,7 @@ scd-hotkeys = { path = "../utils/scd-hotkeys" }
 scd-http = { path = "../utils/scd-http" }
 scd-instance = { path = "../utils/scd-instance" }
 scd-keychain = { path = "../utils/scd-keychain" }
+scd-media-keys = { path = "../utils/scd-media-keys" }
 scd-netprobe = { path = "../utils/scd-netprobe" }
 scd-notify = { path = "../utils/scd-notify" }
 scd-opener = { path = "../utils/scd-opener" }
