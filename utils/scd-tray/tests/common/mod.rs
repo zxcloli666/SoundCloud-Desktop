@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use sc_app::{App, Config, Opener, PortError, Ports, Window};
+use sc_app::{App, Config, NoPicker, Opener, PortError, Ports, Window};
 use scd_tray::{
     MenuChange, RawTrayEvent, TrayAction, TrayBackend, TrayConfig, TrayDriver, TrayHandle,
     TrayIconImage, TrayRect,
@@ -172,6 +172,7 @@ pub fn test_harness(driver: ScriptedDriver) -> Harness {
     let ports = Ports {
         window: Arc::new(NoopWindow),
         opener: Arc::new(NoopOpener),
+        picker: Arc::new(NoPicker),
     };
     let (event_tx, event_rx) = mpsc::unbounded_channel();
     let (action_tx, action_rx) = mpsc::unbounded_channel();

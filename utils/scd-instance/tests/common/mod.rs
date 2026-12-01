@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use sc_app::{App, Config, Opener, PortError, Ports, Window};
+use sc_app::{App, Config, NoPicker, Opener, PortError, Ports, Window};
 use scd_instance::{InstanceConfig, InstanceHandle, InstanceLock, register};
 use tempfile::TempDir;
 
@@ -59,6 +59,7 @@ pub fn app_in(
     let ports = Ports {
         window: Arc::new(NoopWindow),
         opener: Arc::new(NoopOpener),
+        picker: Arc::new(NoPicker),
     };
     let mut instance = InstanceConfig::in_dir(dir.join("scheme"));
     instance.launch_args = launch_args;

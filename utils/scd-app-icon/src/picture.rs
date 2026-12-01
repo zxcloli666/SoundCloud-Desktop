@@ -5,6 +5,7 @@ use image::{ImageFormat, ImageReader, Limits, RgbaImage};
 
 use crate::{AppIconError, IconRgba};
 
+pub const APP_ICON_EXTENSIONS: [&str; 4] = ["png", "jpg", "jpeg", "webp"];
 pub const MAX_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_SIDE: u32 = 4096;
 pub const STORED_SIZE: u32 = 512;

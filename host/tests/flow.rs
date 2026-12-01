@@ -246,15 +246,15 @@ async fn headless_host_rejects_dialogs_without_hanging() {
     let cookie = fixture.login().await;
     let response = fixture
         .client
-        .post(format!("{}/rpc/dialogs.pick", fixture.base))
+        .post(format!("{}/rpc/app_icon.pick", fixture.base))
         .header("cookie", cookie)
-        .json(&json!({ "purpose": "exportFolder" }))
+        .json(&json!({}))
         .send()
         .await
         .unwrap();
     assert!(!response.status().is_success());
     let body: Value = response.json().await.unwrap();
-    assert_eq!(body["code"], scd_dialogs::UNAVAILABLE);
+    assert_eq!(body["code"], sc_app::PickError::UNAVAILABLE);
 }
 
 fn old_files(dir: &std::path::Path) -> Vec<Vec<u8>> {

@@ -3,10 +3,10 @@ use std::path::PathBuf;
 use std::pin::Pin;
 
 use rfd::{AsyncFileDialog, FileHandle};
+use sc_app::PickError;
 
-use crate::DialogError;
 use crate::parent::{RawParent, WindowRunner};
-use crate::purpose::{DialogMode, DialogSpec};
+use crate::spec::{DialogMode, DialogSpec};
 
 pub(crate) fn build_dialog(spec: &DialogSpec, parent: Option<&RawParent>) -> AsyncFileDialog {
     let mut dialog = AsyncFileDialog::new();
@@ -61,7 +61,7 @@ pub(crate) fn start_dialog(
 pub(crate) async fn run_native(
     spec: DialogSpec,
     window: Option<WindowRunner>,
-) -> Result<Vec<PathBuf>, DialogError> {
+) -> Result<Vec<PathBuf>, PickError> {
     #[cfg(target_os = "macos")]
     {
         crate::macos::run(spec, window).await
@@ -77,7 +77,7 @@ pub(crate) async fn run_native(
     #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
     {
         let _ = (spec, window);
-        Err(DialogError::Unavailable(
+        Err(PickError::Unavailable(
             "native file dialogs are not supported on this platform".into(),
         ))
     }

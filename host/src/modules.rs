@@ -48,7 +48,6 @@ pub fn register(
     let app_icon = scd_app_icon::register(app, setup.app_icon);
     let autostart = scd_autostart::register(app, &store, setup.autostart)?;
     let badge = scd_badge::register(app, setup.badge);
-    scd_dialogs::register(app, setup.dialogs);
     let instance = scd_instance::register(app, setup.instance, setup.lock)?;
     let notify = scd_notify::register(app, setup.notify);
     scd_opener::register(app, opener);

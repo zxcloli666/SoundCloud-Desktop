@@ -20,7 +20,10 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use sc_app::{Builder, Request, Response, Slice};
+use sc_app::{
+    Builder, FileFilter, FilePicker, OpenSpec, PickError, PickKind, PickText, Request, Response,
+    Slice,
+};
 use serde::{Deserialize, Serialize};
 use tokio::runtime::Handle;
 use ts_rs::TS;
@@ -30,10 +33,10 @@ use crate::platform::MainThread;
 
 pub use crate::driver::{IconDriver, NoopDriver};
 pub use crate::picture::{
-    MAX_BYTES, MAX_SIDE, STORED_SIZE, TRAY_SIZE, WINDOW_SIZE_LINUX, WINDOW_SIZE_WINDOWS, decode,
-    default_png, encode, fit, prepare, square,
+    APP_ICON_EXTENSIONS, MAX_BYTES, MAX_SIDE, STORED_SIZE, TRAY_SIZE, WINDOW_SIZE_LINUX,
+    WINDOW_SIZE_WINDOWS, decode, default_png, encode, fit, prepare, square,
 };
-pub use crate::rpc::AppIconSetArgs;
+pub use crate::rpc::AppIconPick;
 pub use image::RgbaImage;
 
 pub const SLICE_KEY: &str = "app_icon.state";
@@ -60,6 +63,7 @@ pub enum AppIconError {
     UnsupportedFormat,
     InvalidImage(String),
     Io(String),
+    Pick(PickError),
 }
 
 impl fmt::Display for AppIconError {
@@ -70,6 +74,7 @@ impl fmt::Display for AppIconError {
             Self::UnsupportedFormat => f.write_str("unsupported picture format"),
             Self::InvalidImage(message) => write!(f, "invalid picture: {message}"),
             Self::Io(message) => write!(f, "app icon io error: {message}"),
+            Self::Pick(error) => write!(f, "{error}"),
         }
     }
 }
@@ -142,6 +147,7 @@ pub struct AppIconHandle {
     manager: Arc<Manager>,
     slice: Slice<AppIconState>,
     runtime: Handle,
+    picker: Arc<dyn FilePicker>,
 }
 
 impl AppIconHandle {
@@ -175,6 +181,20 @@ impl AppIconHandle {
             .spawn_blocking(move || manager.set_from_path_blocking(&path))
             .await
             .map_err(|error| AppIconError::Io(error.to_string()))?
+    }
+
+    pub async fn pick(&self, text: PickText) -> Result<Option<AppIconState>, AppIconError> {
+        let spec = OpenSpec {
+            kind: PickKind::File,
+            title: text.title,
+            filter: Some(FileFilter::new(text.label, &APP_ICON_EXTENSIONS)),
+            directory: None,
+        };
+        let paths = self.picker.open(spec).await.map_err(AppIconError::Pick)?;
+        let Some(path) = paths.into_iter().next() else {
+            return Ok(None);
+        };
+        self.set_from_path(path).await.map(Some)
     }
 
     pub async fn set_bytes(&self, bytes: Vec<u8>) -> Result<AppIconState, AppIconError> {
@@ -230,6 +250,7 @@ pub fn register(app: &mut Builder, config: AppIconConfig) -> AppIconHandle {
         manager,
         slice,
         runtime,
+        picker: app.ports().picker.clone(),
     };
 
     let route_handle = handle.clone();

@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use global_hotkey::hotkey::HotKey;
-use sc_app::{App, Config, Opener, PortError, Ports, Window};
+use sc_app::{App, Config, NoPicker, Opener, PortError, Ports, Window};
 use scd_hotkeys::{
     HotkeyAction, HotkeyBackend, HotkeysConfig, HotkeysHandle, KeyEvent, KeyState, RegisterError,
     Registrar, parse_accelerator,
@@ -179,6 +179,7 @@ pub fn test_harness(registrar: ScriptedRegistrar) -> Harness {
     let ports = Ports {
         window: Arc::new(NoopWindow),
         opener: Arc::new(NoopOpener),
+        picker: Arc::new(NoPicker),
     };
     let (event_tx, event_rx) = mpsc::unbounded_channel();
     let (action_tx, action_rx) = mpsc::unbounded_channel();
