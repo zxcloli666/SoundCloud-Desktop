@@ -2,6 +2,7 @@ mod actions;
 mod decrypt;
 mod host;
 mod hotkeys;
+mod lyrics;
 mod modules;
 mod pins;
 mod playback;

@@ -6,6 +6,7 @@ use sc_audio::{Engine, EngineConfig};
 use sc_auth::Auth;
 use sc_cache::{Bases, Deps, Transcoder};
 use sc_library::Library;
+use sc_lyrics::Lyrics;
 use sc_net::Net;
 use sc_player::{Pace, Parts, Player, Timing};
 use sc_scrobble::Scrobbler;
@@ -32,7 +33,10 @@ pub struct Playback {
     pub silent: bool,
 }
 
-pub fn register(app: &mut Builder, playback: Playback) -> Result<(Player, Library), StartError> {
+pub fn register(
+    app: &mut Builder,
+    playback: Playback,
+) -> Result<(Player, Library, Lyrics), StartError> {
     let cache_dir = app.config().cache_dir.clone();
     let player = sc_player::register(app, &playback.store, &playback.api, Timing::default())?;
     let transcoder = Arc::new(FfmpegTranscoder::new(cache_dir.join(FFMPEG_DIR)));
@@ -84,14 +88,26 @@ pub fn register(app: &mut Builder, playback: Playback) -> Result<(Player, Librar
     let library = sc_library::register(
         app,
         sc_library::Deps {
-            store: playback.store,
-            api: playback.api,
-            auth: playback.auth,
+            store: playback.store.clone(),
+            api: playback.api.clone(),
+            auth: playback.auth.clone(),
             player: player.clone(),
-            settings: playback.settings,
+            settings: playback.settings.clone(),
             cache,
             timing: sc_library::Timing::default(),
         },
     )?;
-    Ok((player, library))
+    let lyrics = sc_lyrics::register(
+        app,
+        &playback.store,
+        sc_lyrics::Parts {
+            api: playback.api,
+            auth: playback.auth,
+            player: player.clone(),
+            settings: playback.settings,
+            library: library.clone(),
+            timing: sc_lyrics::Timing::default(),
+        },
+    )?;
+    Ok((player, library, lyrics))
 }

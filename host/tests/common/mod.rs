@@ -20,6 +20,9 @@ use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 pub const FAKE_TOKEN: &str = "fake-session-for-tests";
 pub const USER: &str = r#"{"id":7,"urn":"soundcloud:users:7","username":"fixture"}"#;
 
+pub const LYRICS: &str =
+    r#"{"syncedLrc":"[00:00.00]la la la","plainText":null,"source":"lrclib","status":"found"}"#;
+
 pub type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
 struct NoWindow;
@@ -110,6 +113,9 @@ fn answer(hit: &Hit) -> Reply {
             Reply::json(307, "").header("location", "/audio/1")
         }
         Some("/audio/1") => Reply::json(200, &wav()).header("x-audio-quality", "hq"),
+        Some(path) if path.starts_with("/lyrics/") && !path.ends_with("/own") => {
+            Reply::json(200, LYRICS)
+        }
         _ => Reply::json(200, "{}"),
     }
 }
@@ -126,7 +132,7 @@ fn bases(base: &str) -> sc_cache::Bases {
 }
 
 fn wav() -> String {
-    let samples: u32 = 16_128;
+    let samples: u32 = 98_048;
     let mut bytes = b"RIFF".to_vec();
     bytes.extend((36 + samples).to_le_bytes());
     bytes.extend(b"WAVEfmt ");
