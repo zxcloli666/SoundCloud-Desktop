@@ -12,6 +12,7 @@ use scd_media_keys::MediaKeysConfig;
 use scd_notify::NotifyConfig;
 use scd_obs::ObsConfig;
 use scd_opener::OpenerConfig;
+use scd_themes::ThemesConfig;
 use scd_tray::TrayConfig;
 use scd_wallpaper::WallpaperConfig;
 
@@ -40,6 +41,7 @@ pub struct Setup {
     pub notify: NotifyConfig,
     pub obs: ObsConfig,
     pub opener: OpenerConfig,
+    pub themes: ThemesConfig,
     pub tray: TrayConfig,
     pub wallpaper: WallpaperConfig,
     pub api: sc_api::Endpoints,
@@ -77,6 +79,7 @@ impl Setup {
             media_keys: MediaKeysConfig::system(),
             notify: NotifyConfig::system(),
             obs: ObsConfig::system(),
+            themes: ThemesConfig::system(),
             tray: TrayConfig::system(),
             wallpaper: WallpaperConfig::system(),
             health: true,
@@ -150,6 +153,7 @@ impl Setup {
             notify: NotifyConfig::disabled(),
             obs: ObsConfig::disabled(),
             opener,
+            themes: ThemesConfig::system().with_background_sync(false),
             tray: TrayConfig::disabled(),
             wallpaper: WallpaperConfig::disabled(),
             api: sc_api::Endpoints::default(),

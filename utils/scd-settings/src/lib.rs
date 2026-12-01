@@ -30,7 +30,7 @@ pub use hotkeys::{GlobalHotkeys, HotkeyAction};
 pub use layouts::{LayoutEntry, LayoutScope, Layouts, Zone};
 pub use normalize::{
     BACKGROUND_BLUR_MAX, BACKGROUND_DIM_MAX, BACKGROUND_OPACITY_MAX, MINI_PLAYER_OPACITY_MIN,
-    OBS_PORT_MIN, ROTATION_MINUTES, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP,
+    OBS_PORT_MIN, ROTATION_MINUTES, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP, clean_font_name,
 };
 pub use pins::{PinnedArtist, PinnedPlaylist};
 pub use secret::WALLHAVEN_API_KEY;
@@ -184,6 +184,36 @@ impl DesktopSettingsHandle {
     pub fn update(&self, change: impl FnOnce(&mut DesktopSettings)) -> DesktopSettings {
         self.edit(|s| {
             change(s);
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
+    pub fn set_custom_css_enabled(&self, enabled: bool) -> DesktopSettings {
+        self.edit(|s| {
+            s.custom_css_enabled = enabled;
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
+    pub fn set_custom_font(&self, name: &str, file: &str) -> DesktopSettings {
+        self.edit(|s| {
+            s.interface_font = InterfaceFont::Custom;
+            s.custom_font_name = name.to_owned();
+            s.custom_font_file = file.to_owned();
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
+    pub fn clear_custom_font(&self) -> DesktopSettings {
+        self.edit(|s| {
+            s.custom_font_name.clear();
+            s.custom_font_file.clear();
+            if s.interface_font == InterfaceFont::Custom {
+                s.interface_font = InterfaceFont::Inter;
+            }
             Ok(())
         })
         .unwrap_or_else(|_| self.get())

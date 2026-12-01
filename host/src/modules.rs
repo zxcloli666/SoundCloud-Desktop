@@ -16,6 +16,7 @@ use scd_netprobe::{OsNetProbe, OsSystemProxy};
 use scd_notify::NotifyHandle;
 use scd_obs::ObsHandle;
 use scd_opener::SystemOpener;
+use scd_themes::ThemesHandle;
 use scd_tray::{TrayAction, TrayHandle};
 use scd_wallpaper::WallpaperHandle;
 
@@ -40,6 +41,7 @@ pub struct Handles {
     pub media_keys: MediaKeysHandle,
     pub notify: NotifyHandle,
     pub obs: ObsHandle,
+    pub themes: ThemesHandle,
     pub tray: TrayHandle,
     pub wallpaper: WallpaperHandle,
 }
@@ -76,13 +78,22 @@ pub fn register(
             net: net.clone(),
             api,
             auth,
-            store,
+            store: store.clone(),
             settings: settings.clone(),
             scrobbler,
             bases: setup.bases,
             ffmpeg: setup.ffmpeg,
             silent: setup.silent,
         },
+    )?;
+    let themes = scd_themes::register(
+        app,
+        setup.themes,
+        &store,
+        net.clone(),
+        settings.clone(),
+        desktop.clone(),
+        instance.clone(),
     )?;
     let hotkeys = hotkeys::register(
         app,
@@ -136,6 +147,7 @@ pub fn register(
         media_keys,
         notify,
         obs,
+        themes,
         tray,
         wallpaper,
     })

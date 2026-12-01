@@ -103,6 +103,7 @@ pub(crate) struct Inner {
     link_event: Event<InstanceLink>,
     focus_event: Event<()>,
     focus_tx: broadcast::Sender<()>,
+    safe_mode_tx: broadcast::Sender<()>,
     state_lock: Mutex<()>,
 }
 
@@ -154,6 +155,7 @@ impl Inner {
     pub(crate) fn handle_second_instance<S: AsRef<str>>(&self, args: &[S]) {
         if has_no_custom_css(args) {
             self.publish(Some(true));
+            let _ = self.safe_mode_tx.send(());
         }
         let mut accepted = 0usize;
         for arg in args {
@@ -226,6 +228,10 @@ impl InstanceHandle {
         self.inner.focus_tx.subscribe()
     }
 
+    pub fn safe_mode_requests(&self) -> broadcast::Receiver<()> {
+        self.inner.safe_mode_tx.subscribe()
+    }
+
     pub fn slice(&self) -> &Slice<InstanceState> {
         &self.inner.slice
     }
@@ -277,6 +283,7 @@ pub fn register(
     let link_event = app.event::<InstanceLink>(LINK_EVENT);
     let focus_event = app.event::<()>(FOCUS_EVENT);
     let (focus_tx, _) = broadcast::channel(FOCUS_CAPACITY);
+    let (safe_mode_tx, _) = broadcast::channel(FOCUS_CAPACITY);
 
     let inner = Arc::new(Inner {
         inbox: Inbox::default(),
@@ -284,6 +291,7 @@ pub fn register(
         link_event,
         focus_event,
         focus_tx,
+        safe_mode_tx,
         state_lock: Mutex::new(()),
     });
 

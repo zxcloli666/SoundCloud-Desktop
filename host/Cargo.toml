@@ -41,6 +41,7 @@ scd-notify = { path = "../utils/scd-notify" }
 scd-obs = { path = "../utils/scd-obs" }
 scd-opener = { path = "../utils/scd-opener" }
 scd-settings = { path = "../utils/scd-settings" }
+scd-themes = { path = "../utils/scd-themes" }
 scd-transcode = { path = "../utils/scd-transcode" }
 scd-tray = { path = "../utils/scd-tray" }
 scd-wallpaper = { path = "../utils/scd-wallpaper" }
@@ -56,6 +57,8 @@ sc-api = { workspace = true, features = ["testing"] }
 sc-notify.workspace = true
 bytes = "1"
 futures-util = "0.3"
+hex = "0.4.3"
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
+sha2 = "0.10.9"
 tempfile = "3.27.0"
 tokio-tungstenite = "0.28"
