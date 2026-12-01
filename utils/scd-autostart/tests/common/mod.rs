@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use sc_app::{App, Config, Opener, PortError, Ports, Window};
+use sc_app::{App, Config, NoPicker, Opener, PortError, Ports, Window};
 use sc_store::Store;
 use scd_autostart::{AutostartConfig, AutostartHandle, register};
 use tempfile::TempDir;
@@ -59,6 +59,7 @@ pub fn app_in(dir: &Path, exe: Option<PathBuf>) -> (App, AutostartHandle) {
     let ports = Ports {
         window: Arc::new(NoopWindow),
         opener: Arc::new(NoopOpener),
+        picker: Arc::new(NoPicker),
     };
     let mut autostart = AutostartConfig::in_dir(dir.join("autostart-os"));
     autostart.exe = exe.or_else(|| Some(PathBuf::from("/opt/soundcloud/soundcloud-desktop")));

@@ -4,6 +4,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use image::{Rgba, RgbaImage};
+use sc_app::testing::ScriptedPicker;
 use sc_app::{App, Config, Opener, PortError, Ports, Window};
 use scd_app_icon::{AppIconConfig, AppIconHandle, IconDriver, encode};
 use tempfile::TempDir;
@@ -92,6 +93,7 @@ pub struct Harness {
     pub app: App,
     pub handle: AppIconHandle,
     pub driver: RecordingDriver,
+    pub picker: ScriptedPicker,
 }
 
 pub fn build_in(dir: &Path) -> Harness {
@@ -101,9 +103,11 @@ pub fn build_in(dir: &Path) -> Harness {
         data_dir: dir.to_path_buf(),
         cache_dir: dir.join("cache"),
     };
+    let picker = ScriptedPicker::default();
     let ports = Ports {
         window: Arc::new(NoopWindow),
         opener: Arc::new(NoopOpener),
+        picker: Arc::new(picker.clone()),
     };
     let mut builder = App::builder(config, tokio::runtime::Handle::current(), ports);
     let icon_config = AppIconConfig::custom(Box::new(driver.clone()));
@@ -113,6 +117,16 @@ pub fn build_in(dir: &Path) -> Harness {
         app,
         handle,
         driver,
+        picker,
+    }
+}
+
+impl Harness {
+    pub async fn pick(&self, path: &Path) -> Result<serde_json::Value, sc_rpc::RpcError> {
+        self.picker.answer([path.to_path_buf()]);
+        self.app
+            .dispatch("app_icon.pick", serde_json::json!({}))
+            .await
     }
 }
 

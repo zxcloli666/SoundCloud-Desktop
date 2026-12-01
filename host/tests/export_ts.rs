@@ -9,13 +9,11 @@ async fn export_typescript() {
         "{ts}"
     );
     let methods = [
-        "app_icon.set",
+        "app_icon.pick",
         "app_icon.reset",
         "autostart.get",
         "autostart.set_enabled",
         "autostart.set_minimized",
-        "dialogs.pick",
-        "dialogs.save",
         "hotkeys.status",
         "hotkeys.set_suspended",
         "hotkeys.validate",
@@ -38,6 +36,13 @@ async fn export_typescript() {
         "player.seek",
         "cache.ensure",
         "cache.preload",
+        "library.export_pick",
+        "library.save_track_pick",
+        "library.save_cover_pick",
+        "library.upload_audio_pick",
+        "library.upload_artwork_pick",
+        "sound.import_eq_pick",
+        "sound.save_eq_pick",
         "tray.status",
         "tray.show_window",
         "tray.hide_popover",
@@ -74,6 +79,21 @@ async fn export_typescript() {
     ];
     for key in methods.into_iter().chain(slices).chain(events) {
         assert!(ts.contains(&format!("\"{key}\": ")), "{key} missing");
+    }
+    for gone in [
+        "dialogs.pick",
+        "dialogs.save",
+        "app_icon.set",
+        "library.save_track",
+        "library.save_cover",
+        "library.save_names",
+        "library.upload_title",
+        "cache.export",
+        "cache.export_to_dir",
+        "cache.export_renumber",
+        "cache.cover_save",
+    ] {
+        assert!(!ts.contains(&format!("\"{gone}\": ")), "{gone} is back");
     }
     if let Ok(dir) = std::env::var("SC_TS_OUT") {
         let path = fixture.host.app().write_typescript(dir.as_ref()).unwrap();

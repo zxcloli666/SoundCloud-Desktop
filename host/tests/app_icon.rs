@@ -1,10 +1,14 @@
 mod common;
 
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use common::{eventually, next_slice, slice, subscribe};
 use reqwest::StatusCode;
-use scd_app_icon::{AppIconConfig, IconDriver, MEDIA_ROUTE, SLICE_KEY, TRAY_SIZE, default_png};
+use scd_app_icon::{
+    APP_ICON_EXTENSIONS, AppIconConfig, IconDriver, MEDIA_ROUTE, SLICE_KEY, TRAY_SIZE, default_png,
+};
+use scd_dialogs::{DialogMode, DialogRunner, DialogSpec, DialogsConfig};
 use scd_tray::{MenuChange, TrayBackend, TrayConfig, TrayDriver, TrayIconImage};
 use serde_json::json;
 
@@ -65,17 +69,37 @@ impl IconDriver for RecordingIconDriver {
     }
 }
 
+#[derive(Clone, Default)]
+struct NativeDialog {
+    answer: Arc<Mutex<Vec<PathBuf>>>,
+    seen: Arc<Mutex<Vec<DialogSpec>>>,
+}
+
+impl NativeDialog {
+    fn runner(&self) -> DialogRunner {
+        let dialog = self.clone();
+        Arc::new(move |spec| {
+            dialog.seen.lock().unwrap().push(spec);
+            let answer = std::mem::take(&mut *dialog.answer.lock().unwrap());
+            Box::pin(async move { Ok(answer) })
+        })
+    }
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn app_icon_rpc_updates_slice_media_route_and_tray_icon() {
     let tray = RecordingTray::default();
     let icon_driver = RecordingIconDriver::default();
+    let dialog = NativeDialog::default();
     let tray_for_host = tray.clone();
     let icon_for_host = icon_driver.clone();
+    let runner = dialog.runner();
     let fixture = common::start_custom(
         |_| {},
         move |setup| {
             setup.tray = TrayConfig::custom(Box::new(tray_for_host), None);
             setup.app_icon = AppIconConfig::custom(Box::new(icon_for_host));
+            setup.dialogs = DialogsConfig::with_runner(runner);
         },
     )
     .await;
@@ -103,10 +127,26 @@ async fn app_icon_rpc_updates_slice_media_route_and_tray_icon() {
     let picked = fixture.dir.path().join("picked.png");
     std::fs::write(&picked, RED_PNG).unwrap();
 
-    let set_out = fixture
-        .rpc(&cookie, "app_icon.set", json!({ "path": picked }))
-        .await;
+    let cancelled = fixture.rpc(&cookie, "app_icon.pick", json!({})).await;
+    assert_eq!(cancelled, json!(null));
+    assert!(icon_driver.applied().is_empty());
+
+    *dialog.answer.lock().unwrap() = vec![picked];
+    let label = json!({ "dialog": { "label": "Images" } });
+    let set_out = fixture.rpc(&cookie, "app_icon.pick", label).await;
     assert_eq!(set_out, json!({ "custom": true, "version": 1 }));
+    {
+        let seen = dialog.seen.lock().unwrap();
+        assert_eq!(seen.len(), 2);
+        assert!(seen.iter().all(|spec| spec.mode == DialogMode::File));
+        let filter = seen[1].filter.as_ref().unwrap();
+        assert_eq!(filter.label, "Images");
+        assert_eq!(filter.extensions, APP_ICON_EXTENSIONS);
+        assert_eq!(
+            seen[0].filter.as_ref().unwrap().label,
+            "*.png, *.jpg, *.jpeg, *.webp"
+        );
+    }
     assert_eq!(
         next_slice(&mut socket, SLICE_KEY).await,
         json!({ "custom": true, "version": 1 })

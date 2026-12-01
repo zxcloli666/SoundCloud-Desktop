@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
-use sc_app::{App, Config, Opener, PortError, Ports, Window};
+use sc_app::{App, Config, NoPicker, Opener, PortError, Ports, Window};
 use scd_keychain::{ChatError, ChatResult, KeychainConfig, KeychainHandle, Vault, Zeroizing};
 
 #[derive(Clone, Default)]
@@ -205,6 +205,7 @@ pub fn app_with(dir: &Path, vault: Box<dyn Vault>) -> (App, KeychainHandle) {
     let ports = Ports {
         window: Arc::new(NoopWindow),
         opener: Arc::new(NoopOpener),
+        picker: Arc::new(NoPicker),
     };
     let mut builder = App::builder(config, runtime, ports);
     let handle = scd_keychain::register(&mut builder, config_with(dir, vault));

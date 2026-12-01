@@ -30,6 +30,7 @@ windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com"
 
 [dev-dependencies]
 hex = "0.4"
+sc-app = { workspace = true, features = ["testing"] }
 serde_json = "1.0.154"
 sha2 = "0.11"
 tempfile = "3.27.0"

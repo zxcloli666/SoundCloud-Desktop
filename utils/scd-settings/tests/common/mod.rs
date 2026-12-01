@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use sc_app::{App, Config, Opener, PortError, Ports, Window};
+use sc_app::{App, Config, NoPicker, Opener, PortError, Ports, Window};
 use sc_store::Store;
 use scd_keychain::{Keychain, KeychainConfig, KeychainHandle, Vault};
 use scd_settings::{DesktopSettingsHandle, register};
@@ -73,6 +73,7 @@ pub fn app_in_with_keychain(dir: &Path, keychain: &KeychainHandle) -> (App, Desk
     let ports = Ports {
         window: Arc::new(NoopWindow),
         opener: Arc::new(NoopOpener),
+        picker: Arc::new(NoPicker),
     };
     let mut builder = App::builder(config, runtime, ports);
     let handle = register(&mut builder, &store, keychain).unwrap();

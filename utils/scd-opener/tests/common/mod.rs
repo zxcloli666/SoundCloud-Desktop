@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use sc_app::{App, Config, PortError, Ports, Window};
+use sc_app::{App, Config, NoPicker, PortError, Ports, Window};
 use scd_opener::{OpenAction, OpenerConfig, OpenerError, OpenerHandle, SystemOpener, register};
 use tempfile::TempDir;
 
@@ -82,6 +82,7 @@ impl Harness {
         let ports = Ports {
             window: Arc::new(NoopWindow),
             opener: opener.clone(),
+            picker: Arc::new(NoPicker),
         };
         let mut builder = App::builder(config, tokio::runtime::Handle::current(), ports);
         let handle = register(&mut builder, opener);

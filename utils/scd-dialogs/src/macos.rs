@@ -1,28 +1,28 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+use sc_app::PickError;
 use tokio::sync::oneshot;
 
-use crate::DialogError;
 use crate::parent::WindowRunner;
 use crate::platform::{build_dialog, start_dialog};
-use crate::purpose::DialogSpec;
+use crate::spec::DialogSpec;
 
 const START_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub(crate) async fn run(
     spec: DialogSpec,
     window: Option<WindowRunner>,
-) -> Result<Vec<PathBuf>, DialogError> {
+) -> Result<Vec<PathBuf>, PickError> {
     let Some(runner) = window else {
-        return Err(DialogError::Unavailable(
+        return Err(PickError::Unavailable(
             "native file dialogs require a desktop window on macOS".into(),
         ));
     };
     let (tx, rx) = oneshot::channel();
     runner(Box::new(move |parent| {
         let Some(parent) = parent else {
-            let _ = tx.send(Err(DialogError::Unavailable(
+            let _ = tx.send(Err(PickError::Unavailable(
                 "no desktop window is open for the macOS dialog".into(),
             )));
             return;
@@ -31,11 +31,11 @@ pub(crate) async fn run(
         let future = start_dialog(dialog, spec.mode);
         let _ = tx.send(Ok(future));
     }))
-    .map_err(DialogError::Unavailable)?;
+    .map_err(PickError::Unavailable)?;
 
     let future = tokio::time::timeout(START_TIMEOUT, rx)
         .await
-        .map_err(|_| DialogError::Unavailable("macOS main thread did not answer".into()))?
-        .map_err(|_| DialogError::Unavailable("macOS dialog start was dropped".into()))??;
+        .map_err(|_| PickError::Unavailable("macOS main thread did not answer".into()))?
+        .map_err(|_| PickError::Unavailable("macOS dialog start was dropped".into()))??;
     Ok(future.await)
 }

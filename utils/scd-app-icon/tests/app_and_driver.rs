@@ -3,8 +3,11 @@ mod common;
 use std::time::Duration;
 
 use common::{build_in, solid_png, tempdir};
-use sc_app::{Body, Request};
-use scd_app_icon::{AppIconState, MEDIA_ROUTE, SLICE_KEY, TRAY_SIZE, decode, default_png};
+use sc_app::testing::Asked;
+use sc_app::{Body, FileFilter, OpenSpec, PickKind, Request};
+use scd_app_icon::{
+    APP_ICON_EXTENSIONS, AppIconState, MEDIA_ROUTE, SLICE_KEY, TRAY_SIZE, decode, default_png,
+};
 use serde_json::json;
 
 fn slice_state(app: &sc_app::App) -> AppIconState {
@@ -48,14 +51,8 @@ async fn stores_icon_and_restores_on_next_start() {
         );
         assert!(harness.driver.take_applied().is_empty());
 
-        let out: AppIconState = serde_json::from_value(
-            harness
-                .app
-                .dispatch("app_icon.set", json!({ "path": input }))
-                .await
-                .unwrap(),
-        )
-        .unwrap();
+        let out: AppIconState =
+            serde_json::from_value(harness.pick(&input).await.unwrap()).unwrap();
         assert_eq!(
             out,
             AppIconState {
@@ -113,14 +110,7 @@ async fn the_same_icon_is_not_applied_twice() {
     );
     assert!(harness.driver.take_applied().is_empty());
 
-    let first: AppIconState = serde_json::from_value(
-        harness
-            .app
-            .dispatch("app_icon.set", json!({ "path": file_a }))
-            .await
-            .unwrap(),
-    )
-    .unwrap();
+    let first: AppIconState = serde_json::from_value(harness.pick(&file_a).await.unwrap()).unwrap();
     assert_eq!(
         first,
         AppIconState {
@@ -130,14 +120,8 @@ async fn the_same_icon_is_not_applied_twice() {
     );
     assert_eq!(harness.driver.take_applied(), vec![Some([1, 10, 20, 255])]);
 
-    let second: AppIconState = serde_json::from_value(
-        harness
-            .app
-            .dispatch("app_icon.set", json!({ "path": file_b }))
-            .await
-            .unwrap(),
-    )
-    .unwrap();
+    let second: AppIconState =
+        serde_json::from_value(harness.pick(&file_b).await.unwrap()).unwrap();
     assert_eq!(second, first);
     assert!(harness.driver.take_applied().is_empty());
 
@@ -181,33 +165,17 @@ async fn a_broken_or_missing_picture_leaves_the_old_icon() {
     std::fs::write(&broken, b"not a picture").unwrap();
     std::fs::write(&empty, b"").unwrap();
 
-    harness
-        .app
-        .dispatch("app_icon.set", json!({ "path": good }))
-        .await
-        .unwrap();
+    harness.pick(&good).await.unwrap();
     assert_eq!(harness.driver.take_applied(), vec![Some([5, 10, 20, 255])]);
 
-    let broken_err = harness
-        .app
-        .dispatch("app_icon.set", json!({ "path": broken }))
-        .await
-        .unwrap_err();
+    let broken_err = harness.pick(&broken).await.unwrap_err();
     assert_eq!(broken_err.code, "unsupported_format");
 
-    let empty_err = harness
-        .app
-        .dispatch("app_icon.set", json!({ "path": empty }))
-        .await
-        .unwrap_err();
+    let empty_err = harness.pick(&empty).await.unwrap_err();
     assert_eq!(empty_err.code, "empty");
 
     let missing_err = harness
-        .app
-        .dispatch(
-            "app_icon.set",
-            json!({ "path": dir.path().join("nope.png") }),
-        )
+        .pick(&dir.path().join("nope.png"))
         .await
         .unwrap_err();
     assert_eq!(missing_err.code, "io");
@@ -228,11 +196,7 @@ async fn a_broken_or_missing_picture_leaves_the_old_icon() {
         5
     );
 
-    let same = harness
-        .app
-        .dispatch("app_icon.set", json!({ "path": good }))
-        .await
-        .unwrap();
+    let same = harness.pick(&good).await.unwrap();
     assert_eq!(
         serde_json::from_value::<AppIconState>(same).unwrap(),
         AppIconState {
@@ -317,4 +281,32 @@ async fn media_route_serves_current_icon_and_resets_to_default() {
         panic!("expected bytes body");
     };
     assert_eq!(reset_bytes.as_ref(), default_png());
+}
+
+#[tokio::test]
+async fn a_cancelled_pick_keeps_the_icon_and_the_dialog_gets_the_image_list() {
+    let dir = tempdir();
+    let harness = build_in(dir.path());
+    harness.picker.cancel();
+    let dialog = json!({ "dialog": { "title": "App icon", "label": "Images" } });
+    let cancelled = harness.app.dispatch("app_icon.pick", dialog).await.unwrap();
+    assert_eq!(cancelled, serde_json::Value::Null);
+    assert!(harness.driver.take_applied().is_empty());
+    assert!(!dir.path().join("app-icon.png").exists());
+    assert_eq!(
+        slice_state(&harness.app),
+        AppIconState {
+            custom: false,
+            version: 0,
+        }
+    );
+    assert_eq!(
+        harness.picker.asked(),
+        [Asked::Open(OpenSpec {
+            kind: PickKind::File,
+            title: Some("App icon".into()),
+            filter: Some(FileFilter::new(Some("Images".into()), &APP_ICON_EXTENSIONS)),
+            directory: None,
+        })]
+    );
 }

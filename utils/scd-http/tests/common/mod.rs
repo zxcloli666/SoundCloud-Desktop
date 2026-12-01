@@ -8,8 +8,8 @@ use std::time::Duration;
 use futures_util::{SinkExt, StreamExt, stream};
 use reqwest::{Client, Response, StatusCode};
 use sc_app::{
-    App, Builder, Chunks, Config, Event, Family, Opener, PortError, Ports, Request, Scope, Slice,
-    Window,
+    App, Builder, Chunks, Config, Event, Family, NoPicker, Opener, PortError, Ports, Request,
+    Scope, Slice, Window,
 };
 use sc_rpc::{Raw, RpcError};
 use scd_http::{Server, Ui};
@@ -164,6 +164,7 @@ pub async fn fixture_with(ui: Ui) -> Fixture {
     let ports = Ports {
         window: Arc::new(FakeWindow),
         opener: Arc::new(FakeOpener),
+        picker: Arc::new(NoPicker),
     };
     let files = tempfile::tempdir().unwrap();
     std::fs::write(files.path().join("clip.mp4"), (0..100).collect::<Vec<u8>>()).unwrap();

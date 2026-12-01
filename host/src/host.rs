@@ -6,6 +6,7 @@ use sc_app::{App, Config, Ports, Window, WindowState};
 use sc_net::{HealthHandle, NetError};
 use scd_app_icon::AppIconHandle;
 use scd_badge::BadgeHandle;
+use scd_dialogs::NativePicker;
 use scd_hotkeys::HotkeysHandle;
 use scd_http::{Server, Ui};
 use scd_instance::{InstanceError, InstanceHandle};
@@ -85,9 +86,11 @@ impl Host {
             cache_dir: setup.cache_dir.clone(),
         };
         let opener = Arc::new(SystemOpener::new(std::mem::take(&mut setup.opener)));
+        let picker = NativePicker::new(std::mem::take(&mut setup.dialogs));
         let ports = Ports {
             window,
             opener: opener.clone(),
+            picker: Arc::new(picker),
         };
         let mut builder = App::builder(config, Handle::current(), ports);
         let handles = modules::register(&mut builder, setup, opener)?;
