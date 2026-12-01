@@ -4,6 +4,7 @@ use std::sync::Arc;
 use scd_app_icon::AppIconConfig;
 use scd_badge::BadgeConfig;
 use scd_dialogs::DialogsConfig;
+use scd_discord::DiscordConfig;
 use scd_hotkeys::HotkeysConfig;
 use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
 use scd_keychain::{CHAT_DIR, KeychainConfig};
@@ -29,6 +30,7 @@ pub struct Setup {
     pub autostart: scd_autostart::AutostartConfig,
     pub badge: BadgeConfig,
     pub dialogs: DialogsConfig,
+    pub discord: DiscordConfig,
     pub hotkeys: HotkeysConfig,
     pub instance: InstanceConfig,
     pub keychain: KeychainConfig,
@@ -63,6 +65,7 @@ impl Setup {
             autostart: scd_autostart::AutostartConfig::system(),
             badge: BadgeConfig::system(),
             dialogs: DialogsConfig::default(),
+            discord: DiscordConfig::system(),
             hotkeys: HotkeysConfig::system(),
             instance: InstanceConfig::system(),
             keychain,
@@ -130,6 +133,7 @@ impl Setup {
             autostart: scd_autostart::AutostartConfig::system(),
             badge: BadgeConfig::disabled(),
             dialogs: DialogsConfig::default(),
+            discord: DiscordConfig::disabled(),
             hotkeys: HotkeysConfig::disabled(),
             instance: InstanceConfig::system(),
             keychain,

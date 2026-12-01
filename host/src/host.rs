@@ -7,6 +7,7 @@ use sc_net::{HealthHandle, NetError};
 use scd_app_icon::AppIconHandle;
 use scd_badge::BadgeHandle;
 use scd_dialogs::NativePicker;
+use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_http::{Server, Ui};
 use scd_instance::{InstanceError, InstanceHandle};
@@ -28,6 +29,7 @@ pub struct Host {
     health: Option<HealthHandle>,
     app_icon: AppIconHandle,
     badge: BadgeHandle,
+    discord: DiscordHandle,
     instance: InstanceHandle,
     hotkeys: HotkeysHandle,
     media_keys: MediaKeysHandle,
@@ -112,6 +114,7 @@ impl Host {
             health: handles.health,
             app_icon: handles.app_icon,
             badge: handles.badge,
+            discord: handles.discord,
             instance: handles.instance,
             hotkeys: handles.hotkeys,
             media_keys: handles.media_keys,
@@ -182,6 +185,10 @@ impl Host {
         &self.badge
     }
 
+    pub fn discord(&self) -> &DiscordHandle {
+        &self.discord
+    }
+
     pub fn notify(&self) -> &NotifyHandle {
         &self.notify
     }
@@ -217,6 +224,7 @@ impl Host {
 
 impl Drop for Host {
     fn drop(&mut self) {
+        self.discord.shutdown();
         self.media_keys.shutdown();
         self.badge.shutdown();
         self.notify.shutdown();

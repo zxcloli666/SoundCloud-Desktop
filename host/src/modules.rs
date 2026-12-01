@@ -8,6 +8,7 @@ use sc_scrobble::{LastfmKeys, ScrobbleConfig};
 use sc_store::Store;
 use scd_app_icon::AppIconHandle;
 use scd_badge::BadgeHandle;
+use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_instance::InstanceHandle;
 use scd_media_keys::{MediaKeysHandle, MediaShellEvent};
@@ -30,6 +31,7 @@ pub struct Handles {
     pub health: Option<HealthHandle>,
     pub app_icon: AppIconHandle,
     pub badge: BadgeHandle,
+    pub discord: DiscordHandle,
     pub instance: InstanceHandle,
     pub hotkeys: HotkeysHandle,
     pub media_keys: MediaKeysHandle,
@@ -83,6 +85,13 @@ pub fn register(
         player.clone(),
         library.clone(),
     );
+    let discord = scd_discord::register(
+        app,
+        setup.discord,
+        player.clone(),
+        settings.clone(),
+        desktop.clone(),
+    );
     let tray = tray::register(
         app,
         setup.tray,
@@ -106,6 +115,7 @@ pub fn register(
         health,
         app_icon,
         badge,
+        discord,
         instance,
         hotkeys,
         media_keys,

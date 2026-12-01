@@ -29,6 +29,7 @@ scd-app-icon = { path = "../utils/scd-app-icon" }
 scd-autostart = { path = "../utils/scd-autostart" }
 scd-badge = { path = "../utils/scd-badge" }
 scd-dialogs = { path = "../utils/scd-dialogs" }
+scd-discord = { path = "../utils/scd-discord" }
 scd-hotkeys = { path = "../utils/scd-hotkeys" }
 scd-http = { path = "../utils/scd-http" }
 scd-instance = { path = "../utils/scd-instance" }
