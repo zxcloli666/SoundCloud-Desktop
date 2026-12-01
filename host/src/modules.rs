@@ -23,6 +23,7 @@ use scd_wallpaper::WallpaperHandle;
 use crate::host::StartError;
 use crate::hotkeys;
 use crate::lyrics;
+use crate::palette;
 use crate::pins;
 use crate::playback::{self, Playback};
 use crate::setup::Setup;
@@ -95,6 +96,14 @@ pub fn register(
         desktop.clone(),
         instance.clone(),
     )?;
+    let colors = sc_palette::register(
+        app,
+        sc_palette::Deps {
+            net: net.clone(),
+            player: player.clone(),
+        },
+    );
+    palette::follow(app, colors, themes.clone());
     let hotkeys = hotkeys::register(
         app,
         setup.hotkeys,

@@ -16,7 +16,7 @@ use crate::catalog::{Catalog, read_cached_catalog};
 use crate::custom_assets::{CSS_ASSETS_URL_PREFIX, assets_dir, list_assets};
 use crate::files::{InstalledVersion, ThemeFileStore};
 use crate::fonts::{FontSlice, build_font_slice};
-use crate::look::{CoverPalette, LookInput, LookSlice, ResolvedScheme, compute_look};
+use crate::look::{LookInput, LookSlice, ResolvedScheme, compute_look};
 use crate::media::THEME_FILES_URL_PREFIX;
 use crate::records::PersistedThemes;
 use crate::safe_mode::SafeOffSnapshot;
@@ -50,7 +50,7 @@ pub(crate) struct RuntimeState {
     pub suppressed: bool,
     pub last_safe_off: Option<SafeOffSnapshot>,
     pub system_scheme: ResolvedScheme,
-    pub palette: Option<CoverPalette>,
+    pub cover_accent: Option<String>,
     pub last_error: Option<ThemeNotice>,
 }
 
@@ -125,7 +125,7 @@ impl ThemesManager {
             settings: &desktop_now,
             active_theme: None,
             system_scheme: ResolvedScheme::Dark,
-            palette: None,
+            cover_accent: None,
         });
 
         let slices = ThemeSlices {
@@ -198,7 +198,7 @@ impl ThemesManager {
                 suppressed: false,
                 last_safe_off: None,
                 system_scheme: ResolvedScheme::Dark,
-                palette: None,
+                cover_accent: None,
                 last_error: None,
             }),
             trial_secs: params.trial_secs,

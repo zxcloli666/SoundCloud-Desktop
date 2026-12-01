@@ -7,7 +7,7 @@ use scd_settings::{InterfaceFont, Scheme};
 
 use crate::custom_assets::assets_dir;
 use crate::fonts::fonts_dir;
-use crate::look::{CoverPalette, ResolvedScheme, WHITE_BG, fit_accent};
+use crate::look::{ResolvedScheme, WHITE_BG, fit_accent};
 use crate::slices::ThemeNoticeKind;
 use crate::tests::harness::{FakePicker, TestEnv};
 
@@ -133,10 +133,7 @@ async fn look_variables_cover_palette_safe_mode_and_panic_toggle() {
     assert!(!custom.css.contains("evil.test"));
 
     env.themes.set_system_scheme(ResolvedScheme::White);
-    env.themes.set_cover_palette(Some(CoverPalette {
-        accent: Some("#112233".to_owned()),
-        tint: None,
-    }));
+    env.themes.set_cover_accent(Some("#112233".to_owned()));
     let look = env.themes.look();
     assert_eq!(look.scheme, ResolvedScheme::White);
     assert_eq!(look.bg, WHITE_BG);

@@ -21,6 +21,7 @@ sc-library.workspace = true
 sc-lyrics.workspace = true
 sc-net.workspace = true
 sc-netcheck.workspace = true
+sc-palette.workspace = true
 sc-player.workspace = true
 sc-scrobble.workspace = true
 sc-settings.workspace = true
@@ -53,6 +54,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
 base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png"] }
 sc-api = { workspace = true, features = ["testing"] }
 sc-notify.workspace = true
 bytes = "1"

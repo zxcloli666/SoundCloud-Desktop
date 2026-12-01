@@ -4,7 +4,7 @@ use sc_app::PickText;
 
 use crate::custom_assets::CssAssetItem;
 use crate::fonts::FontSlice;
-use crate::look::{CoverPalette, LookSlice, ResolvedScheme};
+use crate::look::{LookSlice, ResolvedScheme};
 use crate::manager::ThemesManager;
 use crate::probe::{ProbeReport, ProbeVerdict};
 use crate::safe_mode::PanicResult;
@@ -91,8 +91,8 @@ impl ThemesHandle {
         self.manager.set_system_scheme(scheme);
     }
 
-    pub fn set_cover_palette(&self, palette: Option<CoverPalette>) {
-        self.manager.set_cover_palette(palette);
+    pub fn set_cover_accent(&self, accent: Option<String>) {
+        self.manager.set_cover_accent(accent);
     }
 
     pub fn panic_toggle(&self) -> PanicResult {
