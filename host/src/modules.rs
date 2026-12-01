@@ -18,6 +18,7 @@ use scd_obs::ObsHandle;
 use scd_opener::SystemOpener;
 use scd_themes::ThemesHandle;
 use scd_tray::{TrayAction, TrayHandle};
+use scd_updater::UpdaterHandle;
 use scd_wallpaper::WallpaperHandle;
 
 use crate::host::StartError;
@@ -28,6 +29,7 @@ use crate::pins;
 use crate::playback::{self, Playback};
 use crate::setup::Setup;
 use crate::tray;
+use crate::updates;
 
 const STATE_DIR: &str = "state";
 const CLIENT_PREFIX: &str = "tauri";
@@ -44,6 +46,7 @@ pub struct Handles {
     pub obs: ObsHandle,
     pub themes: ThemesHandle,
     pub tray: TrayHandle,
+    pub updater: UpdaterHandle,
     pub wallpaper: WallpaperHandle,
 }
 
@@ -68,6 +71,7 @@ pub fn register(
     let wallpaper = scd_wallpaper::register(app, setup.wallpaper, net.clone(), desktop.clone());
     let health = setup.health.then(|| net.start_health_on(app.runtime()));
     sc_netcheck::register(app, net.clone(), netcheck_config());
+    let updater = scd_updater::register(app, setup.updater, net.clone(), settings.clone());
     let api = Api::new(net.clone(), setup.api);
     sc_api::register(app, &api);
     let auth = sc_auth::register(app, &store, &api)?;
@@ -137,6 +141,7 @@ pub fn register(
         player.clone(),
         library,
     );
+    updates::follow(app, updater.clone(), instance.clone(), tray.clone());
     let tray_for_media = tray.clone();
     let media_keys = scd_media_keys::register(
         app,
@@ -158,6 +163,7 @@ pub fn register(
         obs,
         themes,
         tray,
+        updater,
         wallpaper,
     })
 }
