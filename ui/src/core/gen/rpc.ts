@@ -192,6 +192,8 @@ export type NetCheckState = { running: boolean, report: NetReport | null, };
 export type NetReport = { version: number, atMs: number, trigger: Trigger, reason: string | null, durationMs: number, app: ReportAppInfo, verdict: Verdict, hint: Hint, remote: Remote, internet: Internet, targets: Array<TargetCheck>, doh: Array<DohProbe>, env: EnvInfo | null, probeMissing: boolean, edge: EdgeSnapshot, recent: Array<PathEvent>, addrs: string[], volume: VolumeProbe | null, relayVolume: Array<VolumeProbe>, proVolume: Array<VolumeProbe>, call: string | null, };
 export type NetVerdict = "unknown" | "online" | "no_internet";
 export type NoticeKind = "loadError" | "noStream" | "fileDamaged" | "skippedStuck" | "skipHalted" | "slowLoad" | "serversDown" | "localMissing";
+export type ObsError = "in_use" | "failed";
+export type ObsStatus = { running: boolean, port: number, error: ObsError | null, txtError: string | null, preview: string, };
 export type ObsTheme = "card" | "minimal" | "vinyl";
 export type OfflineCollection = { kind: CollectionKind, title: string, author: string, artworkUrl: string | null, scope: string, trackUrns: Array<string>, savedAt: number, };
 export type OfflineView = { likedUrns: Array<string>, updatedAt: number | null, cacheOrder: Array<string>, pinnedUrns: Array<string>, collections: Array<OfflineCollection>, };
@@ -677,6 +679,7 @@ export type Slices = {
   "library.upload_draft": UploadDraft;
   "library.uploads": Array<string>;
   "netcheck.state": NetCheckState;
+  "obs.status": ObsStatus;
   "opener.offer": OpenerOffer;
   "player.clock": PlayerClock;
   "player.deck": PlayerDeck;

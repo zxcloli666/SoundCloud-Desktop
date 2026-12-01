@@ -14,6 +14,7 @@ use scd_instance::{InstanceError, InstanceHandle};
 use scd_keychain::KeychainHandle;
 use scd_media_keys::MediaKeysHandle;
 use scd_notify::NotifyHandle;
+use scd_obs::ObsHandle;
 use scd_opener::{NavigationPolicy, OpenerHandle, SystemOpener};
 use scd_tray::{CloseDecision, TrayHandle, TrayShellEvent};
 use tokio::runtime::Handle;
@@ -34,6 +35,7 @@ pub struct Host {
     hotkeys: HotkeysHandle,
     media_keys: MediaKeysHandle,
     notify: NotifyHandle,
+    obs: ObsHandle,
     tray: TrayHandle,
 }
 
@@ -119,6 +121,7 @@ impl Host {
             hotkeys: handles.hotkeys,
             media_keys: handles.media_keys,
             notify: handles.notify,
+            obs: handles.obs,
             tray: handles.tray,
         })
     }
@@ -193,6 +196,10 @@ impl Host {
         &self.notify
     }
 
+    pub fn obs(&self) -> &ObsHandle {
+        &self.obs
+    }
+
     pub fn attach_window_icon(&self, hwnd: isize) {
         self.app_icon.attach_window(hwnd);
     }
@@ -225,6 +232,7 @@ impl Host {
 impl Drop for Host {
     fn drop(&mut self) {
         self.discord.shutdown();
+        self.obs.shutdown();
         self.media_keys.shutdown();
         self.badge.shutdown();
         self.notify.shutdown();

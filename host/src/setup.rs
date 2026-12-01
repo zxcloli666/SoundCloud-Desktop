@@ -10,6 +10,7 @@ use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
 use scd_keychain::{CHAT_DIR, KeychainConfig};
 use scd_media_keys::MediaKeysConfig;
 use scd_notify::NotifyConfig;
+use scd_obs::ObsConfig;
 use scd_opener::OpenerConfig;
 use scd_tray::TrayConfig;
 
@@ -36,6 +37,7 @@ pub struct Setup {
     pub keychain: KeychainConfig,
     pub media_keys: MediaKeysConfig,
     pub notify: NotifyConfig,
+    pub obs: ObsConfig,
     pub opener: OpenerConfig,
     pub tray: TrayConfig,
     pub api: sc_api::Endpoints,
@@ -71,6 +73,7 @@ impl Setup {
             keychain,
             media_keys: MediaKeysConfig::system(),
             notify: NotifyConfig::system(),
+            obs: ObsConfig::system(),
             tray: TrayConfig::system(),
             health: true,
             ffmpeg: true,
@@ -139,6 +142,7 @@ impl Setup {
             keychain,
             media_keys: MediaKeysConfig::disabled(),
             notify: NotifyConfig::disabled(),
+            obs: ObsConfig::disabled(),
             opener,
             tray: TrayConfig::disabled(),
             api: sc_api::Endpoints::default(),
