@@ -85,25 +85,33 @@ fn main() {
                 }
             });
             app.manage(host);
+            main_window::report(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {
             if window.label() != MAIN {
                 return;
             }
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                match window.app_handle().state::<Host>().request_close() {
-                    CloseDecision::HideToTray => {
-                        api.prevent_close();
-                        let _ = window.hide();
-                    }
-                    CloseDecision::Ask => {
-                        api.prevent_close();
-                    }
-                    CloseDecision::Quit => {
-                        window.app_handle().exit(0);
+            match event {
+                WindowEvent::CloseRequested { api, .. } => {
+                    match window.app_handle().state::<Host>().request_close() {
+                        CloseDecision::HideToTray => {
+                            api.prevent_close();
+                            let _ = window.hide();
+                            main_window::report(window.app_handle());
+                        }
+                        CloseDecision::Ask => {
+                            api.prevent_close();
+                        }
+                        CloseDecision::Quit => {
+                            window.app_handle().exit(0);
+                        }
                     }
                 }
+                WindowEvent::Focused(_) | WindowEvent::Resized(_) => {
+                    main_window::report(window.app_handle());
+                }
+                _ => {}
             }
         })
         .build(tauri::generate_context!())

@@ -4,7 +4,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::time::Duration;
 
-use sc_app::{Change, Feed};
+use sc_app::{Change, Feed, Scope};
 use sc_rpc::ServerMsg;
 use scd_instance::{
     Acquire, FOCUS_EVENT, InstanceLink, LINK_EVENT, LOGIN_ARG, NO_CUSTOM_CSS_ARG, SLICE_KEY,
@@ -33,7 +33,7 @@ async fn next_event(feed: &mut Feed, name: &str) -> Value {
 #[tokio::test]
 async fn two_instances_in_one_process_hand_off_args_link_and_focus() {
     let (dir, app, handle) = test_app(vec!["soundcloud-desktop".into()]);
-    let mut feed = app.feed();
+    let mut feed = app.feed(Scope::Main);
     feed.subscribe(vec![LINK_EVENT.into(), FOCUS_EVENT.into()]);
     let mut focus = handle.focus_requests();
 
@@ -125,7 +125,7 @@ async fn stale_lock_and_endpoint_after_crash_do_not_block_next_start() {
 
     std::fs::write(dir.path().join("instance.endpoint"), stale_bytes).unwrap();
     let (app, handle) = app_in(dir.path(), vec![], None);
-    let mut feed = app.feed();
+    let mut feed = app.feed(Scope::Main);
     feed.subscribe(vec![LINK_EVENT.into()]);
 
     let data_dir = dir.path().to_path_buf();

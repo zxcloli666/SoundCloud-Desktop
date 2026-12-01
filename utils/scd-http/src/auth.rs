@@ -4,6 +4,7 @@ use axum::http::header::{COOKIE, SET_COOKIE};
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
+use sc_app::Scope;
 use serde::Deserialize;
 
 use crate::state::Shared;
@@ -15,11 +16,15 @@ pub struct Login {
 }
 
 pub async fn login(State(shared): State<Shared>, Json(login): Json<Login>) -> Response {
-    if !shared.pending.take(&login.token) {
+    let Some(scope) = shared.pending.take(&login.token) else {
         return StatusCode::UNAUTHORIZED.into_response();
-    }
+    };
     let session = token::random_hex();
-    shared.sessions.lock().unwrap().insert(session.clone());
+    shared
+        .sessions
+        .lock()
+        .unwrap()
+        .insert(session.clone(), scope);
     let cookie = format!(
         "{}={session}; HttpOnly; SameSite=Strict; Path=/",
         shared.cookie_name
@@ -27,7 +32,7 @@ pub async fn login(State(shared): State<Shared>, Json(login): Json<Login>) -> Re
     (StatusCode::NO_CONTENT, [(SET_COOKIE, cookie)]).into_response()
 }
 
-pub struct Session;
+pub struct Session(pub Scope);
 
 impl FromRequestParts<Shared> for Session {
     type Rejection = StatusCode;
@@ -35,11 +40,11 @@ impl FromRequestParts<Shared> for Session {
     async fn from_request_parts(parts: &mut Parts, shared: &Shared) -> Result<Self, StatusCode> {
         let session =
             cookie(&parts.headers, &shared.cookie_name).ok_or(StatusCode::UNAUTHORIZED)?;
-        if shared.sessions.lock().unwrap().contains(session) {
-            Ok(Session)
-        } else {
-            Err(StatusCode::UNAUTHORIZED)
-        }
+        let sessions = shared.sessions.lock().unwrap();
+        sessions
+            .get(session)
+            .map(|scope| Session(*scope))
+            .ok_or(StatusCode::UNAUTHORIZED)
     }
 }
 

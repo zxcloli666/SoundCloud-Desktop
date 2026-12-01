@@ -7,7 +7,11 @@ use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt, stream};
 use reqwest::{Client, Response, StatusCode};
-use sc_app::{App, Chunks, Config, Event, Opener, PortError, Ports, Request, Slice, Window};
+use sc_app::{
+    App, Builder, Chunks, Config, Event, Family, Opener, PortError, Ports, Request, Scope, Slice,
+    Window,
+};
+use sc_rpc::{Raw, RpcError};
 use scd_http::{Server, Ui};
 use serde_json::{Value, json};
 use tokio::net::TcpStream;
@@ -56,13 +60,62 @@ impl Opener for FakeOpener {
     }
 }
 
+pub const UPLOAD_LIMIT: usize = 48 * 1024 * 1024;
+
 pub struct Fixture {
     pub server: Server,
     pub files: tempfile::TempDir,
     pub counter: Slice<u64>,
     pub ping: Event<String>,
+    pub open: Slice<u64>,
+    pub news: Event<String>,
+    pub items: Family<u64>,
     pub client: Client,
     pub base: String,
+}
+
+struct Parts {
+    counter: Slice<u64>,
+    ping: Event<String>,
+    open: Slice<u64>,
+    news: Event<String>,
+    items: Family<u64>,
+}
+
+async fn upload(_: App, raw: Raw) -> Result<Value, RpcError> {
+    let headers: Vec<&str> = raw.headers.iter().map(|(key, _)| key.as_str()).collect();
+    Ok(json!({
+        "len": raw.body.len(),
+        "name": raw.header("x-test-name"),
+        "headers": headers,
+    }))
+}
+
+async fn look(_: App, _: ()) -> Result<String, RpcError> {
+    Ok("shared".into())
+}
+
+fn module(builder: &mut Builder, dir: PathBuf) -> Parts {
+    let parts = Parts {
+        counter: builder.slice("test.counter", 0u64),
+        ping: builder.event::<String>("test.ping"),
+        open: builder.slice("test.open", 0u64),
+        news: builder.event::<String>("test.news"),
+        items: builder.family::<u64>("item:"),
+    };
+    builder
+        .route("test", move |_, request| serve(dir.clone(), request))
+        .route("open", |_, _| async {
+            sc_app::Response::bytes("text/plain", "shared")
+        })
+        .method("test.look", look)
+        .method_bytes("test.upload", UPLOAD_LIMIT, &["x-test-name"], upload)
+        .share("test.open")
+        .share("test.news")
+        .share("item:")
+        .share("test.look")
+        .share("open");
+    parts
 }
 
 pub type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
@@ -115,22 +168,21 @@ pub async fn fixture_with(ui: Ui) -> Fixture {
     let files = tempfile::tempdir().unwrap();
     std::fs::write(files.path().join("clip.mp4"), (0..100).collect::<Vec<u8>>()).unwrap();
     let dir = files.path().to_owned();
-    let mut slice = None;
-    let mut event = None;
+    let mut parts = None;
     let app = App::builder(config, Handle::current(), ports)
-        .module(|builder| {
-            slice = Some(builder.slice("test.counter", 0u64));
-            event = Some(builder.event::<String>("test.ping"));
-            builder.route("test", move |_, request| serve(dir.clone(), request));
-        })
+        .module(|builder| parts = Some(module(builder, dir)))
         .build();
+    let parts = parts.unwrap();
     let server = Server::start(app, ui).await.unwrap();
     Fixture {
         base: format!("http://127.0.0.1:{}", server.port()),
         server,
         files,
-        counter: slice.unwrap(),
-        ping: event.unwrap(),
+        counter: parts.counter,
+        ping: parts.ping,
+        open: parts.open,
+        news: parts.news,
+        items: parts.items,
         client: Client::new(),
     }
 }
@@ -149,7 +201,16 @@ impl Fixture {
 
     pub async fn login(&self) -> String {
         let token = self.issue_token();
-        let response = self.login_with(&token).await;
+        self.cookie_for(&token).await
+    }
+
+    pub async fn login_scoped(&self) -> String {
+        let token = self.server.issue_token(Scope::Shared);
+        self.cookie_for(&token).await
+    }
+
+    async fn cookie_for(&self, token: &str) -> String {
+        let response = self.login_with(token).await;
         assert_eq!(response.status(), StatusCode::NO_CONTENT);
         let cookie = response.headers()["set-cookie"].to_str().unwrap();
         cookie.split(';').next().unwrap().to_owned()
@@ -172,6 +233,25 @@ impl Fixture {
             .send()
             .await
             .unwrap()
+    }
+
+    pub async fn bytes(
+        &self,
+        cookie: &str,
+        method: &str,
+        body: impl Into<reqwest::Body>,
+        headers: &[(&str, &str)],
+    ) -> Response {
+        let mut request = self
+            .client
+            .post(format!("{}/rpc/{method}", self.base))
+            .header("cookie", cookie)
+            .header("content-type", "application/octet-stream")
+            .body(body);
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        request.send().await.unwrap()
     }
 
     pub async fn media(&self, cookie: &str, path: &str, range: Option<&str>) -> Response {

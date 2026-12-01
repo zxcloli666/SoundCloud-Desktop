@@ -2,7 +2,7 @@ use std::fmt;
 use std::io;
 use std::sync::Arc;
 
-use sc_app::{App, Config, Ports, Window};
+use sc_app::{App, Config, Ports, Window, WindowState};
 use sc_net::{HealthHandle, NetError};
 use scd_app_icon::AppIconHandle;
 use scd_hotkeys::HotkeysHandle;
@@ -114,6 +114,13 @@ impl Host {
 
     pub fn issue_url(&self) -> String {
         self.server.issue_url()
+    }
+
+    pub fn set_window(&self, state: WindowState) {
+        let window = self.app.window();
+        if window.get() != state {
+            window.set(state);
+        }
     }
 
     pub fn opener(&self) -> OpenerHandle {

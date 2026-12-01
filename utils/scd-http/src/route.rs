@@ -11,13 +11,16 @@ use crate::state::Shared;
 const SANDBOX: &str = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox";
 
 pub async fn serve(
-    _: Session,
+    Session(scope): Session,
     State(shared): State<Shared>,
     Path(rest): Path<String>,
     RawQuery(query): RawQuery,
     headers: HeaderMap,
 ) -> Response {
     let (prefix, path) = rest.split_once('/').unwrap_or((&rest, ""));
+    if !shared.app.allows(scope, prefix) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
     let request = Request {
         path: path.to_owned(),
         query: query.unwrap_or_default(),
@@ -39,7 +42,7 @@ pub async fn serve(
         .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
-fn forwarded(headers: &HeaderMap) -> Vec<(String, String)> {
+pub fn forwarded(headers: &HeaderMap) -> Vec<(String, String)> {
     headers
         .iter()
         .filter(|(name, _)| *name != COOKIE)

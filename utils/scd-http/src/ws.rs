@@ -8,11 +8,11 @@ use crate::auth::Session;
 use crate::state::Shared;
 
 pub async fn upgrade(
-    _: Session,
+    Session(scope): Session,
     State(shared): State<Shared>,
     socket: WebSocketUpgrade,
 ) -> Response {
-    let feed = shared.app.feed();
+    let feed = shared.app.feed(scope);
     socket.on_upgrade(|socket| run(socket, feed))
 }
 

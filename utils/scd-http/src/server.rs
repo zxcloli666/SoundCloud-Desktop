@@ -4,7 +4,7 @@ use std::net::Ipv4Addr;
 use axum::Router;
 use axum::middleware::from_fn_with_state;
 use axum::routing::{get, post};
-use sc_app::App;
+use sc_app::{App, Scope};
 use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
 
@@ -41,8 +41,12 @@ impl Server {
     }
 
     pub fn issue_url(&self) -> String {
-        let token = self.shared.pending.issue();
+        let token = self.issue_token(Scope::Main);
         format!("http://127.0.0.1:{}/#t={token}", self.shared.port)
+    }
+
+    pub fn issue_token(&self, scope: Scope) -> String {
+        self.shared.pending.issue(scope)
     }
 }
 

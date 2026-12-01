@@ -1,8 +1,8 @@
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use axum::http::HeaderValue;
-use sc_app::App;
+use sc_app::{App, Scope};
 
 use crate::token::Pending;
 use crate::ui::Ui;
@@ -15,7 +15,7 @@ pub struct State {
     pub port: u16,
     pub pending: Pending,
     pub cookie_name: String,
-    pub sessions: Mutex<HashSet<String>>,
+    pub sessions: Mutex<HashMap<String, Scope>>,
     pub csp: HeaderValue,
 }
 
