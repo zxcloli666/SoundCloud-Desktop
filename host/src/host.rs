@@ -5,10 +5,12 @@ use std::sync::Arc;
 use sc_app::{App, Config, Ports, Window, WindowState};
 use sc_net::{HealthHandle, NetError};
 use scd_app_icon::AppIconHandle;
+use scd_badge::BadgeHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_http::{Server, Ui};
 use scd_instance::{InstanceError, InstanceHandle};
 use scd_keychain::KeychainHandle;
+use scd_notify::NotifyHandle;
 use scd_opener::{NavigationPolicy, OpenerHandle, SystemOpener};
 use scd_tray::{CloseDecision, TrayHandle, TrayShellEvent};
 use tokio::runtime::Handle;
@@ -23,8 +25,10 @@ pub struct Host {
     dev_ui: Option<String>,
     health: Option<HealthHandle>,
     app_icon: AppIconHandle,
+    badge: BadgeHandle,
     instance: InstanceHandle,
     hotkeys: HotkeysHandle,
+    notify: NotifyHandle,
     tray: TrayHandle,
 }
 
@@ -102,8 +106,10 @@ impl Host {
             dev_ui: dev_ui.map(str::to_owned),
             health: handles.health,
             app_icon: handles.app_icon,
+            badge: handles.badge,
             instance: handles.instance,
             hotkeys: handles.hotkeys,
+            notify: handles.notify,
             tray: handles.tray,
         })
     }
@@ -162,8 +168,20 @@ impl Host {
         &self.app_icon
     }
 
+    pub fn badge(&self) -> &BadgeHandle {
+        &self.badge
+    }
+
+    pub fn notify(&self) -> &NotifyHandle {
+        &self.notify
+    }
+
     pub fn attach_window_icon(&self, hwnd: isize) {
         self.app_icon.attach_window(hwnd);
+    }
+
+    pub fn attach_badge(&self, hwnd: isize) {
+        self.badge.attach_window(hwnd);
     }
 
     pub fn tray_events(&self) -> broadcast::Receiver<TrayShellEvent> {
@@ -185,6 +203,8 @@ impl Host {
 
 impl Drop for Host {
     fn drop(&mut self) {
+        self.badge.shutdown();
+        self.notify.shutdown();
         self.tray.shutdown();
         self.hotkeys.shutdown();
         self.instance.shutdown();

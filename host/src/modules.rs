@@ -7,9 +7,11 @@ use sc_netcheck::NetCheckConfig;
 use sc_scrobble::{LastfmKeys, ScrobbleConfig};
 use sc_store::Store;
 use scd_app_icon::AppIconHandle;
+use scd_badge::BadgeHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_instance::InstanceHandle;
 use scd_netprobe::{OsNetProbe, OsSystemProxy};
+use scd_notify::NotifyHandle;
 use scd_opener::SystemOpener;
 use scd_tray::TrayHandle;
 
@@ -26,8 +28,10 @@ const CLIENT_PREFIX: &str = "tauri";
 pub struct Handles {
     pub health: Option<HealthHandle>,
     pub app_icon: AppIconHandle,
+    pub badge: BadgeHandle,
     pub instance: InstanceHandle,
     pub hotkeys: HotkeysHandle,
+    pub notify: NotifyHandle,
     pub tray: TrayHandle,
 }
 
@@ -43,8 +47,10 @@ pub fn register(
     pins::follow(app, desktop.clone());
     let app_icon = scd_app_icon::register(app, setup.app_icon);
     let autostart = scd_autostart::register(app, &store, setup.autostart)?;
+    let badge = scd_badge::register(app, setup.badge);
     scd_dialogs::register(app, setup.dialogs);
     let instance = scd_instance::register(app, setup.instance, setup.lock)?;
+    let notify = scd_notify::register(app, setup.notify);
     scd_opener::register(app, opener);
     let net = Net::new(net_config(app.config()))?;
     sc_net::register(app, &net);
@@ -89,8 +95,10 @@ pub fn register(
     Ok(Handles {
         health,
         app_icon,
+        badge,
         instance,
         hotkeys,
+        notify,
         tray,
     })
 }
