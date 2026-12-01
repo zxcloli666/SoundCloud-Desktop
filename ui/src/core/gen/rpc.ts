@@ -413,13 +413,13 @@ export type Verdict = "checking" | "ok" | "backupDown" | "partial" | "relayOnly"
 export type VideoKind = "clip" | "loop" | "generated";
 export type VideoPlace = "cover" | "background";
 export type Visibility = "public" | "private";
-export type VisibleArgs = { visible: boolean, };
 export type VolumeProbe = { host: string, shape: string, bytes: number, ms: number, cut: boolean, speed: number, };
 export type WaitKind = "syncing" | "stalled";
 export type WaitLane = "read" | "queue" | "other";
 export type WallpaperRotationOrder = "sequence" | "shuffle";
 export type WaveTrouble = "error" | "allLiked" | "building" | "cold";
 export type WebProfile = { id: number, kind: string, service: string, title: string, url: string, username?: string | null, };
+export type WindowState = { visible: boolean, focused: boolean, fullscreen: boolean, };
 export type YearBucket = { year: number, items: Array<CatalogAlbum>, };
 export type YmImportOrder = "newest" | "oldest";
 export type ZapretConfig = { path: string, values: { [key in string]: string }, };
@@ -475,7 +475,6 @@ export type Methods = {
   "cache.purge_played": { args: PurgeArgs | null, out: number };
   "cache.remove": { args: UrnArgs, out: boolean };
   "cache.save_offline": { args: SaveOfflineArgs, out: TrackCacheEntry };
-  "cache.set_visible": { args: VisibleArgs, out: null };
   "cache.size": { args: null, out: number };
   "cache.transcode_status": { args: null, out: TranscodeStatus };
   "cache.upgrade": { args: EnsureArgs, out: boolean };
@@ -663,6 +662,9 @@ export type Methods = {
   "window.toggle_maximize": { args: null, out: null };
 };
 
+export type BytesMethods = {
+};
+
 export type Slices = {
   "api.hosts": Hosts;
   "app_icon.state": AppIconState;
@@ -698,6 +700,7 @@ export type Slices = {
   "sound.tokens": SoundTokens;
   "sound.track": SoundTrack;
   "tray.status": TrayStatus;
+  "window.state": WindowState;
 };
 
 export type Families = {

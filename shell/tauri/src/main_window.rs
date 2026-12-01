@@ -1,8 +1,9 @@
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
-use sc_app::{PortError, Window};
+use sc_app::{PortError, Window, WindowState};
 use scd_dialogs::{RawParent, WindowRunner};
+use scd_host::Host;
 use tauri::{AppHandle, Manager, WebviewWindow};
 
 pub const MAIN: &str = "main";
@@ -18,6 +19,19 @@ pub fn show(app: &AppHandle) {
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
+        report(&handle);
+    });
+}
+
+pub fn report(app: &AppHandle) {
+    let (Some(host), Some(window)) = (app.try_state::<Host>(), app.get_webview_window(MAIN)) else {
+        return;
+    };
+    let shown = window.is_visible().unwrap_or(true) && !window.is_minimized().unwrap_or(false);
+    host.set_window(WindowState {
+        visible: shown,
+        focused: window.is_focused().unwrap_or(false),
+        fullscreen: window.is_fullscreen().unwrap_or(false),
     });
 }
 

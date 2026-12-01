@@ -1,6 +1,7 @@
 use std::sync::Mutex;
 use std::time::Duration;
 
+use sc_app::Scope;
 use subtle::ConstantTimeEq;
 use tokio::time::Instant;
 
@@ -8,6 +9,7 @@ const TTL: Duration = Duration::from_secs(120);
 
 struct Issued {
     value: String,
+    scope: Scope,
     expires_at: Instant,
 }
 
@@ -17,19 +19,20 @@ pub struct Pending {
 }
 
 impl Pending {
-    pub fn issue(&self) -> String {
+    pub fn issue(&self, scope: Scope) -> String {
         let now = Instant::now();
         let value = random_hex();
         let mut tokens = self.tokens.lock().unwrap();
         tokens.retain(|entry| entry.expires_at > now);
         tokens.push(Issued {
             value: value.clone(),
+            scope,
             expires_at: now + TTL,
         });
         value
     }
 
-    pub fn take(&self, candidate: &str) -> bool {
+    pub fn take(&self, candidate: &str) -> Option<Scope> {
         let now = Instant::now();
         let mut tokens = self.tokens.lock().unwrap();
         tokens.retain(|entry| entry.expires_at > now);
@@ -39,13 +42,7 @@ impl Pending {
                 matched = Some(index);
             }
         }
-        match matched {
-            Some(index) => {
-                tokens.swap_remove(index);
-                true
-            }
-            None => false,
-        }
+        matched.map(|index| tokens.swap_remove(index).scope)
     }
 }
 
