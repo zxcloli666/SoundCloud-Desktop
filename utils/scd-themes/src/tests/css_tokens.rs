@@ -1,3 +1,6 @@
+use std::time::{Duration, Instant};
+
+use crate::css_rewrite::strip_remote_css;
 use crate::css_tokens::{Position, TokenType, tokenize};
 
 #[test]
@@ -111,4 +114,46 @@ fn reports_lex_problems_and_positions() {
     assert_eq!(loc.locate(0), Position { line: 1, column: 1 });
     assert_eq!(loc.locate(3), Position { line: 2, column: 1 });
     assert_eq!(loc.locate(5), Position { line: 3, column: 1 });
+}
+
+#[test]
+fn positions_count_chars_not_bytes_on_every_line() {
+    let css = "\u{e9}\u{1f600}a{b:c}\r\n\u{448}\u{448} d\n\u{c}x";
+    let scan = tokenize(css);
+    let at = |value: &str| {
+        let token = scan.tokens.iter().find(|t| t.value == value).unwrap();
+        (token.line, token.column)
+    };
+    assert_eq!(at("{"), (1, 4));
+    assert_eq!(at("c"), (1, 7));
+    assert_eq!(at("d"), (2, 4));
+    assert_eq!(at("x"), (4, 1));
+    let d = css.find('d').unwrap();
+    assert_eq!(scan.locate(d), Position { line: 2, column: 4 });
+    assert_eq!(scan.locate(css.len() + 10), Position { line: 4, column: 2 });
+}
+
+fn fastest(run: impl Fn()) -> Duration {
+    (0..3)
+        .map(|_| {
+            let started = Instant::now();
+            run();
+            started.elapsed()
+        })
+        .min()
+        .unwrap()
+}
+
+#[test]
+fn tokenizer_and_strip_stay_linear_on_one_long_line() {
+    let small = "@import (".repeat(20_000);
+    let large = small.repeat(8);
+    let short = fastest(|| {
+        strip_remote_css(&small);
+    });
+    let long = fastest(|| {
+        strip_remote_css(&large);
+    });
+    let ratio = long.as_secs_f64() / short.as_secs_f64().max(1e-6);
+    assert!(ratio < 24.0, "8x input took {ratio:.1}x the time");
 }

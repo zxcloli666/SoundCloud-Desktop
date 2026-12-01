@@ -1,5 +1,3 @@
-use std::time::Instant;
-
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
@@ -152,7 +150,6 @@ fn guard_survives_hostile_input_and_svg_errors_have_no_newlines() {
     assert!(codes(&deep).contains(&GuardCode::Unbalanced));
     assert_eq!(strip_remote_css(&deep).blocked, 0);
 
-    let started = Instant::now();
     let hostile_svg = format!(
         "<svg {}{}{}",
         "a".repeat(300_000),
@@ -178,7 +175,6 @@ fn guard_survives_hostile_input_and_svg_errors_have_no_newlines() {
     for unit in ["data:image/png;", "data:image/png;x", "data:image/png,"] {
         let _ = inspect_svg(&format!("<svg>{}", unit.repeat(32_000)));
     }
-    assert!(started.elapsed().as_secs() < 5);
 
     let report = inspect_svg("<svg><image href=\"\n::error::x\"/><a b=\"&\n::error::y\"/></svg>");
     assert!(report.errors.len() >= 2);

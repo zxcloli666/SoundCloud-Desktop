@@ -1,14 +1,14 @@
 pub use crate::css_token_types::{Position, Problem, Scan, Token, TokenType, ascii_lower};
 use crate::css_token_types::{
-    is_name_char, is_name_start, is_newline, is_whitespace, line_starts, locate_in, punctuation,
+    TextMap, is_name_char, is_name_start, is_newline, is_whitespace, punctuation,
 };
 
 pub fn tokenize(css: &str) -> Scan<'_> {
-    let lines = line_starts(css);
+    let map = TextMap::new(css);
     let mut lexer = Lexer {
         css,
         bytes: css.as_bytes(),
-        lines: &lines,
+        map: &map,
         pos: 0,
         tokens: Vec::new(),
         problems: Vec::new(),
@@ -18,14 +18,14 @@ pub fn tokenize(css: &str) -> Scan<'_> {
         tokens: lexer.tokens,
         problems: lexer.problems,
         source: css,
-        lines,
+        map,
     }
 }
 
 pub(crate) struct Lexer<'a> {
     pub(crate) css: &'a str,
     pub(crate) bytes: &'a [u8],
-    pub(crate) lines: &'a [usize],
+    pub(crate) map: &'a TextMap,
     pub(crate) pos: usize,
     pub(crate) tokens: Vec<Token>,
     pub(crate) problems: Vec<Problem>,
@@ -151,7 +151,7 @@ impl Lexer<'_> {
     }
 
     pub(crate) fn push(&mut self, kind: TokenType, start: usize, value: String) {
-        let pos = locate_in(self.css, self.lines, start);
+        let pos = self.map.locate(start, self.css.len());
         self.tokens.push(Token {
             kind,
             start,

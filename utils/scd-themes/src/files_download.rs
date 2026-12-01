@@ -1,7 +1,5 @@
 use std::sync::PoisonError;
 
-use sha2::{Digest, Sha256};
-
 use crate::catalog::{CatalogTheme, ThemeFile, file_url, local_name};
 use crate::css_guard::inspect_theme_css;
 use crate::files::{FileStoreError, InstalledVersion, ThemeFileStore, ThemeFiles};
@@ -131,13 +129,13 @@ impl ThemeFileStore {
             }
             let url = file_url(raw_base, rev, id, &file.path);
             let bytes = fetcher
-                .fetch(&url, file.size as usize)
+                .fetch(&url, file.size as usize, Some(&file.sha256))
                 .await
-                .map_err(|err: FetchError| FileStoreError::Download(err.to_string()))?;
+                .map_err(|err| match err {
+                    FetchError::HashMismatch => FileStoreError::Check(err.to_string()),
+                    _ => FileStoreError::Download(err.to_string()),
+                })?;
             let ext = name.split_once('.').map_or("", |(_, ext)| ext);
-            if hex::encode(Sha256::digest(&bytes)) != file.sha256 {
-                return Err(FileStoreError::Check("hash mismatch".to_owned()));
-            }
             if file.path == CSS_PATH {
                 let text = std::str::from_utf8(&bytes)
                     .map_err(|_| FileStoreError::Check("not utf-8".to_owned()))?;

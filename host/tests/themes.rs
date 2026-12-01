@@ -182,6 +182,10 @@ async fn installs_and_activates_theme_through_host_rpc_slices_and_media_route() 
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(response.headers()["content-type"], "image/svg+xml");
     assert_eq!(response.headers()["x-content-type-options"], "nosniff");
+    assert_eq!(
+        response.headers()["cache-control"],
+        "public, max-age=31536000, immutable"
+    );
     assert_eq!(response.bytes().await.unwrap().as_ref(), SVG);
 
     let anon = fixture.client.get(&asset_url).send().await.unwrap();

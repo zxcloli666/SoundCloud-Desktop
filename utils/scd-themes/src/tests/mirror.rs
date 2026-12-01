@@ -98,3 +98,45 @@ async fn mirror_url_uses_images_upstream_for_raw_base_only() {
     assert_eq!(fetcher.mirror_url("http://127.0.0.1:80801/other"), None);
     assert_eq!(fetcher.mirror_url("https://example.com/theme.css"), None);
 }
+
+#[tokio::test]
+async fn a_wrong_file_from_the_mirror_is_fetched_again_directly() {
+    let direct = CatalogServer::start().await;
+    let mirror = MirrorServer::start().await;
+    let hash = sha256_hex(b"mirror-wrong-file-v1");
+    let index = json!({
+        "schema": 1,
+        "generated": "2026-10-17T12:00:00Z",
+        "rev": REV,
+        "themes": [make_theme_entry("midnight", REV, "1.0.0", CSS, SVG, &hash)],
+        "revoked": []
+    });
+    direct.put(&format!("{REV}/themes/midnight/theme.css"), CSS);
+    direct.put(&format!("{REV}/themes/midnight/assets/stars.svg"), SVG);
+    direct.set_index(&index);
+
+    let css_url = file_url(&direct.base, REV, "midnight", "theme.css");
+    let svg_url = file_url(&direct.base, REV, "midnight", "assets/stars.svg");
+    mirror.put_target(
+        &index_url(&direct.base),
+        serde_json::to_vec(&index).unwrap(),
+    );
+    mirror.put_target(&css_url, b"[data-ui=\"app\"]{color:red}".to_vec());
+    mirror.put_target(&svg_url, SVG);
+
+    let env = TestEnv::build_with_mirror(&direct.base, &mirror.base, None, Vec::new(), |_| {});
+    env.themes.refresh(true).await.unwrap();
+    env.themes.install("midnight").await.unwrap();
+    env.themes.activate("midnight").await.unwrap();
+
+    let active = env.themes.active();
+    assert_eq!(active.id.as_deref(), Some("midnight"));
+    assert!(active.css.contains("background:url("), "{}", active.css);
+    assert!(!active.css.contains("color:red"), "{}", active.css);
+    assert!(
+        mirror
+            .requests()
+            .contains(&format!("/x-target/{}", BASE64.encode(css_url.as_bytes())))
+    );
+    env.themes.shutdown();
+}

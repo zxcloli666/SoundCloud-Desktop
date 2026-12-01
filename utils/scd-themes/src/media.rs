@@ -8,6 +8,8 @@ use crate::fonts::{FONTS_ROUTE, fonts_dir, is_safe_font_file};
 
 pub const THEME_FILES_ROUTE: &str = "theme_files";
 pub const THEME_FILES_URL_PREFIX: &str = "/m/theme_files/";
+const IMMUTABLE: &str = "public, max-age=31536000, immutable";
+const NO_STORE: &str = "no-store";
 
 pub fn register_routes(app: &mut Builder, data_dir: &Path) {
     let theme_dir = files_dir(data_dir);
@@ -16,22 +18,27 @@ pub fn register_routes(app: &mut Builder, data_dir: &Path) {
 
     app.route(THEME_FILES_ROUTE, move |_, request| {
         let dir = theme_dir.clone();
-        async move { serve_dir(&dir, &request, is_served_name).await }
+        async move { serve_dir(&dir, &request, is_served_name, IMMUTABLE).await }
     });
     app.route(CSS_ASSETS_ROUTE, move |_, request| {
         let dir = assets.clone();
-        async move { serve_dir(&dir, &request, is_safe_asset_file).await }
+        async move { serve_dir(&dir, &request, is_safe_asset_file, NO_STORE).await }
     });
     app.route(FONTS_ROUTE, move |_, request| {
         let dir = fonts.clone();
-        async move { serve_dir(&dir, &request, is_safe_font_file).await }
+        async move { serve_dir(&dir, &request, is_safe_font_file, NO_STORE).await }
     });
     app.share(THEME_FILES_ROUTE)
         .share(CSS_ASSETS_ROUTE)
         .share(FONTS_ROUTE);
 }
 
-async fn serve_dir(dir: &Path, request: &Request, accept: fn(&str) -> bool) -> Response {
+async fn serve_dir(
+    dir: &Path,
+    request: &Request,
+    accept: fn(&str) -> bool,
+    cache: &'static str,
+) -> Response {
     let name = percent_encoding::percent_decode_str(&request.path)
         .decode_utf8()
         .map(|s| s.into_owned())
@@ -47,7 +54,7 @@ async fn serve_dir(dir: &Path, request: &Request, accept: fn(&str) -> bool) -> R
         return Response::new(404);
     };
     let ct = content_type_for(&name);
-    Response::bytes(ct, bytes).header("cache-control", "no-store")
+    Response::bytes(ct, bytes).header("cache-control", cache)
 }
 
 pub fn content_type_for(filename: &str) -> &'static str {

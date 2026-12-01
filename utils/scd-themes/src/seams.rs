@@ -6,6 +6,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use futures_util::future::BoxFuture;
 use sc_net::{FetchRequest, Head, Net};
+use sha2::{Digest, Sha256};
 
 pub const DEFAULT_THEMES_RAW_BASE: &str =
     "https://raw.githubusercontent.com/zxcloli666/SoundCloud-Desktop";
@@ -16,6 +17,7 @@ const DIRECT_TIMEOUT: Duration = Duration::from_secs(10);
 pub enum FetchError {
     Http(u16),
     TooLarge,
+    HashMismatch,
     Network(String),
 }
 
@@ -24,6 +26,7 @@ impl fmt::Display for FetchError {
         match self {
             Self::Http(status) => write!(f, "HTTP {status}"),
             Self::TooLarge => f.write_str("response too large"),
+            Self::HashMismatch => f.write_str("hash mismatch"),
             Self::Network(message) => f.write_str(message),
         }
     }
@@ -67,30 +70,36 @@ impl NetFetcher {
         ))
     }
 
-    pub async fn fetch(&self, url: &str, max_bytes: usize) -> Result<Vec<u8>, FetchError> {
+    pub async fn fetch(
+        &self,
+        url: &str,
+        max_bytes: usize,
+        sha256: Option<&str>,
+    ) -> Result<Vec<u8>, FetchError> {
         if let Some(mirrored) = self.mirror_url(url) {
             let mirror_id = self.next_id.fetch_add(1, Ordering::Relaxed);
-            if let Ok(bytes) = Self::fetch_one(
+            let fetched = Self::fetch_one(
                 self.net.clone(),
                 mirror_id,
                 mirrored,
                 max_bytes,
                 MIRROR_TIMEOUT,
             )
-            .await
-            {
+            .await;
+            if let Ok(bytes) = fetched.and_then(|bytes| checked(bytes, sha256)) {
                 return Ok(bytes);
             }
         }
         let direct_id = self.next_id.fetch_add(1, Ordering::Relaxed);
-        Self::fetch_one(
+        let bytes = Self::fetch_one(
             self.net.clone(),
             direct_id,
             url.to_owned(),
             max_bytes,
             DIRECT_TIMEOUT,
         )
-        .await
+        .await?;
+        checked(bytes, sha256)
     }
 
     async fn fetch_one(
@@ -131,6 +140,15 @@ impl NetFetcher {
             }
             Head::Failed { error } => Err(FetchError::Network(error.message)),
         }
+    }
+}
+
+fn checked(bytes: Vec<u8>, sha256: Option<&str>) -> Result<Vec<u8>, FetchError> {
+    match sha256 {
+        Some(expected) if hex::encode(Sha256::digest(&bytes)) != expected => {
+            Err(FetchError::HashMismatch)
+        }
+        _ => Ok(bytes),
     }
 }
 

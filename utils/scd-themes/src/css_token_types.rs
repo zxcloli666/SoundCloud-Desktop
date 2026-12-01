@@ -94,12 +94,12 @@ pub struct Scan<'a> {
     pub tokens: Vec<Token>,
     pub problems: Vec<Problem>,
     pub(crate) source: &'a str,
-    pub(crate) lines: Vec<usize>,
+    pub(crate) map: TextMap,
 }
 
 impl Scan<'_> {
     pub fn locate(&self, offset: usize) -> Position {
-        locate_in(self.source, &self.lines, offset)
+        self.map.locate(offset, self.source.len())
     }
 }
 
@@ -143,36 +143,56 @@ pub(crate) fn is_non_printable(c: char) -> bool {
     n <= 8 || n == 11 || (14..=31).contains(&n) || n == 127
 }
 
-pub(crate) fn line_starts(text: &str) -> Vec<usize> {
-    let bytes = text.as_bytes();
-    let mut starts = vec![0];
-    let mut i = 0;
-    while i < bytes.len() {
-        let b = bytes[i];
-        if b == b'\r' && bytes.get(i + 1) == Some(&b'\n') {
-            i += 2;
-            starts.push(i);
-        } else if matches!(b, b'\n' | b'\r' | 0x0c) {
-            i += 1;
-            starts.push(i);
-        } else {
-            i += 1;
-        }
-    }
-    starts
+pub(crate) struct TextMap {
+    lines: Vec<usize>,
+    wide: Vec<(usize, usize)>,
 }
 
-pub(crate) fn locate_in(source: &str, lines: &[usize], offset: usize) -> Position {
-    let idx = lines
-        .partition_point(|&start| start <= offset)
-        .saturating_sub(1);
-    let line_start = lines[idx];
-    let bounded = offset.min(source.len());
-    let column = source
-        .get(line_start..bounded)
-        .map_or(1, |slice| slice.chars().count() + 1);
-    Position {
-        line: idx + 1,
-        column,
+impl TextMap {
+    pub(crate) fn new(text: &str) -> Self {
+        let bytes = text.as_bytes();
+        let mut lines = vec![0];
+        let mut i = 0;
+        while i < bytes.len() {
+            let b = bytes[i];
+            if b == b'\r' && bytes.get(i + 1) == Some(&b'\n') {
+                i += 2;
+                lines.push(i);
+            } else if matches!(b, b'\n' | b'\r' | 0x0c) {
+                i += 1;
+                lines.push(i);
+            } else {
+                i += 1;
+            }
+        }
+        let mut wide = Vec::new();
+        let mut extra = 0usize;
+        for (offset, ch) in text.char_indices() {
+            if ch.len_utf8() > 1 {
+                extra += ch.len_utf8() - 1;
+                wide.push((offset, extra));
+            }
+        }
+        Self { lines, wide }
+    }
+
+    pub(crate) fn locate(&self, offset: usize, len: usize) -> Position {
+        let idx = self
+            .lines
+            .partition_point(|&start| start <= offset)
+            .saturating_sub(1);
+        let line_start = self.lines[idx];
+        let bounded = offset.min(len).max(line_start);
+        let bytes = bounded - line_start;
+        let extra = self.extra_before(bounded) - self.extra_before(line_start);
+        Position {
+            line: idx + 1,
+            column: bytes - extra + 1,
+        }
+    }
+
+    fn extra_before(&self, offset: usize) -> usize {
+        let idx = self.wide.partition_point(|&(start, _)| start < offset);
+        idx.checked_sub(1).map_or(0, |last| self.wide[last].1)
     }
 }

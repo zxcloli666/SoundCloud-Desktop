@@ -130,7 +130,7 @@ pub async fn load_catalog(
 ) -> Result<Catalog, String> {
     let url = index_url(raw_base);
     let bytes = fetcher
-        .fetch(&url, INDEX_MAX_BYTES)
+        .fetch(&url, INDEX_MAX_BYTES, None)
         .await
         .map_err(|err: FetchError| err.to_string())?;
     let json: Value = serde_json::from_slice(&bytes).map_err(|err| err.to_string())?;
