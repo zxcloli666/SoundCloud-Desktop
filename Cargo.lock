@@ -3507,6 +3507,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 
 [[package]]
+name = "minisign-verify"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "871285dc19d8d0ebe0eef3d0e99a205f2a71363b122632cbbfa4a6c370a960ce"
+
+[[package]]
 name = "miniz_oxide"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5550,12 +5556,14 @@ dependencies = [
  "scd-themes",
  "scd-transcode",
  "scd-tray",
+ "scd-updater",
  "scd-wallpaper",
  "serde_json",
  "sha2 0.10.9",
  "tempfile",
  "tokio",
  "tokio-tungstenite 0.28.0",
+ "tracing",
  "tracing-subscriber",
 ]
 
@@ -5823,6 +5831,34 @@ dependencies = [
  "windows-registry",
  "windows-sys 0.61.2",
  "zbus",
+]
+
+[[package]]
+name = "scd-updater"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "blake2 0.10.6",
+ "ed25519-dalek",
+ "flate2",
+ "futures-util",
+ "libc",
+ "minisign-verify",
+ "sc-app",
+ "sc-net",
+ "sc-rpc",
+ "sc-settings",
+ "sc-store",
+ "semver",
+ "serde",
+ "serde_json",
+ "tar",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "ts-rs",
+ "url",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

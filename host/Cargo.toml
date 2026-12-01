@@ -45,11 +45,13 @@ scd-settings = { path = "../utils/scd-settings" }
 scd-themes = { path = "../utils/scd-themes" }
 scd-transcode = { path = "../utils/scd-transcode" }
 scd-tray = { path = "../utils/scd-tray" }
+scd-updater = { path = "../utils/scd-updater" }
 scd-wallpaper = { path = "../utils/scd-wallpaper" }
 decrypt-client = { path = "../utils/decrypt-client" }
 dirs = "6"
 serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync"] }
+tracing = "0.1.44"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
@@ -61,6 +63,7 @@ bytes = "1"
 futures-util = "0.3"
 hex = "0.4.3"
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
+scd-updater = { path = "../utils/scd-updater", features = ["testing"] }
 sha2 = "0.10.9"
 tempfile = "3.27.0"
 tokio-tungstenite = "0.28"

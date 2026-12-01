@@ -117,6 +117,7 @@ export type FailKind = "dns" | "dnsBogus" | "timeout" | "refused" | "unreachable
 export type Failover = "none" | "star_active" | "star_offer" | "all_down";
 export type FindPick = { lrclibId: number, artist: string, title: string, album?: string | null, length: string, sameLength: boolean, synced: boolean, preview: Array<string>, current: boolean, };
 export type FindView = { urn?: string | null, query: string, picks: Array<FindPick>, loading: boolean, searching: boolean, failed: boolean, empty: boolean, };
+export type FlatpakScope = "user" | "system";
 export type FontSlice = { font: InterfaceFont, family: string, stack: string, customName: string, customFile: string, customUrl: string | null, overriddenByTheme: string | null, };
 export type FxPatch = { reverb?: number, room?: number, eightD?: boolean, eightDHz?: number, bassDb?: number, };
 export type FxRanges = { reverb: Range, room: Range, eightDHz: Range, bassDb: Range, };
@@ -142,6 +143,7 @@ export type HotkeysValidateArgs = { accelerator: string, };
 export type HotkeysValidation = { valid: boolean, accelerator: string | null, problem: ChordProblem | null, };
 export type IdArgs = { id: string, };
 export type IndexState = "pending" | "indexed" | "failed" | "too_long" | "unknown";
+export type InstallKind = "nsis" | "msi" | "portable" | "macApp" | "appImage" | "deb" | "rpm" | "aur" | "flatpak" | "source";
 export type InstalledSlice = { items: { [key in string]: InstalledTheme }, activeId: string | null, enabled: boolean, autoUpdate: boolean, };
 export type InstalledTheme = { pinned: boolean, installedAt: number, previous: InstalledVersion | null, brokenFor: string | null, version: string, hash: string, rev: string, name: string, accent?: string | null, background?: string | null, font?: string | null, scheme?: ThemeScheme | null, files: ThemeFiles, };
 export type InstalledVersion = { version: string, hash: string, rev: string, name: string, accent?: string | null, background?: string | null, font?: string | null, scheme?: ThemeScheme | null, files: ThemeFiles, };
@@ -222,6 +224,7 @@ export type LyricsStatus = "loading" | "none" | "plain" | "synced" | "pending" |
 export type LyricsSwitch = { on: boolean, };
 export type LyricsText = { text: string, };
 export type LyricsUrn = { urn: string, };
+export type ManualUpdate = { hint: string, download: UpdateAsset | null, page: string | null, downloads: string, commands: Array<string>, };
 export type Mark = { t: number, p: number, };
 export type Moment = { second: number, total: number, counts: Array<ValueCount>, own?: string | null, };
 export type Moments = { moments: Array<Moment>, };
@@ -457,6 +460,12 @@ export type TrialState = { id: string, name: string, version: string, hash: stri
 export type Trigger = "manual" | "auto";
 export type Trouble = "timeout" | "busy" | "soundcloud" | "scBusy" | "vibe" | "offline" | "failed";
 export type Typed = { text: string, settled: string, };
+export type UpdateAsset = { name: string, size: number, url: string, };
+export type UpdateError = "network" | "manifest" | "signature" | "install";
+export type UpdatePhase = { "name": "idle" } | { "name": "checking" } | { "name": "available" } | { "name": "downloading", done: number, total: number | null, stalled: boolean, } | { "name": "verifying" } | { "name": "installing" } | { "name": "ready" } | { "name": "manual" } | { "name": "error", kind: UpdateError, };
+export type UpdateRelease = { version: string, title: string | null, notes: string | null, date: string | null, manual: ManualUpdate, };
+export type UpdaterInfo = { os: string, arch: string, kind: InstallKind, selfUpdate: boolean, flatpakScope: FlatpakScope | null, };
+export type UpdaterStatus = { info: UpdaterInfo, phase: UpdatePhase, release: UpdateRelease | null, checkedAt: number | null, prompt: boolean, };
 export type Upload = { phase: UploadPhase, title: string, sent: number, total: number, problem?: UploadProblem | null, action?: UploadAction | null, reason?: string | null, retryAfter?: number | null, failedAt?: number | null, trackUrn?: string | null, };
 export type UploadAction = "signIn" | "retry" | "restart";
 export type UploadDraft = { audio?: string | null, artwork?: string | null, title?: string | null, };
@@ -768,6 +777,10 @@ export type Methods = {
   "tray.hide_popover": { args: null, out: null };
   "tray.show_window": { args: null, out: null };
   "tray.status": { args: null, out: TrayStatus };
+  "updater.cancel": { args: null, out: UpdaterStatus };
+  "updater.check": { args: null, out: UpdaterStatus };
+  "updater.dismiss": { args: null, out: UpdaterStatus };
+  "updater.install": { args: null, out: UpdaterStatus };
   "wallpaper.clear": { args: null, out: WallpaperState };
   "wallpaper.delete": { args: WallpaperNameArgs, out: WallpaperState };
   "wallpaper.download": { args: WallpaperDownloadArgs, out: WallpaperItem };
@@ -841,6 +854,7 @@ export type Slices = {
   "themes.look": LookSlice;
   "themes.trial": TrialSlice;
   "tray.status": TrayStatus;
+  "updater.status": UpdaterStatus;
   "wallpaper.list": Array<WallpaperItem>;
   "wallpaper.state": WallpaperState;
   "window.state": WindowState;

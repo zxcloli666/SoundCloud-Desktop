@@ -14,6 +14,7 @@ use scd_obs::ObsConfig;
 use scd_opener::OpenerConfig;
 use scd_themes::ThemesConfig;
 use scd_tray::TrayConfig;
+use scd_updater::UpdaterConfig;
 use scd_wallpaper::WallpaperConfig;
 
 use crate::host::StartError;
@@ -43,6 +44,7 @@ pub struct Setup {
     pub opener: OpenerConfig,
     pub themes: ThemesConfig,
     pub tray: TrayConfig,
+    pub updater: UpdaterConfig,
     pub wallpaper: WallpaperConfig,
     pub api: sc_api::Endpoints,
     pub scrobble: sc_scrobble::Endpoints,
@@ -81,6 +83,7 @@ impl Setup {
             obs: ObsConfig::system(),
             themes: ThemesConfig::system(),
             tray: TrayConfig::system(),
+            updater: UpdaterConfig::system(option_env!("TAURI_UPDATER_PUBKEY")),
             wallpaper: WallpaperConfig::system(),
             health: true,
             ffmpeg: true,
@@ -155,6 +158,7 @@ impl Setup {
             opener,
             themes: ThemesConfig::system().with_background_sync(false),
             tray: TrayConfig::disabled(),
+            updater: UpdaterConfig::disabled(),
             wallpaper: WallpaperConfig::disabled(),
             api: sc_api::Endpoints::default(),
             scrobble: sc_scrobble::Endpoints::default(),
