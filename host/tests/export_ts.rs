@@ -74,13 +74,14 @@ async fn export_typescript() {
         "themes.mark_reload",
         "themes.probe",
         "themes.set_system_scheme",
-        "themes.set_cover_palette",
         "themes.panic_toggle",
         "themes.css_asset_add",
         "themes.css_asset_remove",
         "themes.font_pick",
         "themes.font_remove",
         "themes.clear_error",
+        "palette.cover",
+        "palette.scene",
     ];
     let slices = [
         sc_app::WINDOW_KEY,
@@ -119,6 +120,7 @@ async fn export_typescript() {
         scd_themes::FONT_KEY,
         scd_themes::LOOK_KEY,
         scd_themes::ERROR_KEY,
+        sc_palette::CURRENT_KEY,
     ];
     let events = [
         scd_instance::LINK_EVENT,
@@ -142,6 +144,7 @@ async fn export_typescript() {
         "cache.export_to_dir",
         "cache.export_renumber",
         "cache.cover_save",
+        "themes.set_cover_palette",
     ] {
         assert!(!ts.contains(&format!("\"{gone}\": ")), "{gone} is back");
     }

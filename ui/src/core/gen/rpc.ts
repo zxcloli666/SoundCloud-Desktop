@@ -62,7 +62,7 @@ export type Comment = { id: number, urn: string, body: string, created_at: strin
 export type CommentLike = { liked: boolean, count: number, };
 export type CommentsTimeline = { track?: string | null, loading: boolean, items: Array<string>, active?: number | null, shown?: Span | null, };
 export type CoverChange = { phase: CoverPhase, problem?: CoverProblem | null, };
-export type CoverPalette = { accent?: string, tint?: string, };
+export type CoverPalette = { average: [number, number, number], primary: [number, number, number], secondary: [number, number, number], tintPrimary: [number, number, number], tintSecondary: [number, number, number], accent?: string | null, };
 export type CoverPhase = "sending" | "syncing" | "failed";
 export type CoverProblem = "tooSmall" | "tooLarge" | "unsupported" | "unreadable" | "notSaved";
 export type CreateState = "queued" | "delayed" | "failed" | "other";
@@ -70,6 +70,7 @@ export type Created = { queued: boolean, };
 export type CrossfadeCurve = "equal_power" | "linear" | "smooth";
 export type CssAssetItem = { name: string, url: string, snippet: string, };
 export type CssAssetsSlice = { items: Array<CssAssetItem>, };
+export type CurrentPalette = { coverUrl?: string | null, cover?: CoverPalette | null, sceneUrl?: string | null, scene?: ScenePalette | null, };
 export type CustomCssSlice = { css: string, enabled: boolean, suppressed: boolean, blockedCount: number, assetBase: string, };
 export type Delivery = "sending" | "blocked";
 export type DesktopPatch = Partial<Omit<DesktopSettings, "wallhavenApiKeySet">> & { wallhavenApiKey?: string };
@@ -243,6 +244,7 @@ export type OrderTarget = { "to": "top" } | { "to": "bottom" } | { "to": "after"
 export type OwnCheck = { kind: OwnKind, lines: number, badLine?: number | null, silent: boolean, tooLong: boolean, canSave: boolean, };
 export type OwnKind = "empty" | "plain" | "synced";
 export type PageData = { "page": "artist", artist: Artist, } | { "page": "album", album: Album, } | { "page": "artistAlbums", albums: Array<ArtistAlbum>, } | { "page": "star", star: ArtistStar, } | { "page": "aura", aura: Aura, } | { "page": "stats", stats: Stats, } | { "page": "vibe", genres: Array<string>, preparing: boolean, slow: boolean, } | { "page": "lyrics", lines: { [key in string]: string }, } | { "page": "years", buckets: Array<YearBucket>, } | { "page": "tags", tags: Array<CatalogTag>, } | { "page": "spotlight", items: Array<SpotlightItem>, } | { "page": "summary", summary: DiscoverSummary, } | { "page": "clusters", clusters: Array<Cluster>, trouble?: WaveTrouble | null, } | { "page": "feed", genres: Array<GenreShelf>, } | { "page": "releases", heard: Array<string>, };
+export type PaletteUrl = { url: string, };
 export type PanicResult = { safeMode: boolean, changed: boolean, };
 export type ParseLinkArgs = { url: string, };
 export type PathEvent = { atMs: number, origin: string, tier: Tier, role: Role, ok: boolean, status: number | null, fail: FailKind | null, ms: number | null, source: string, };
@@ -331,6 +333,7 @@ export type RoomCrossfade = "mine" | "room";
 export type RpcError = { code: string, message: string, };
 export type SaveOfflineArgs = { refetch: boolean, urn: string, durationMs: number | null, storageQuality: PlaybackQuality | null, quality: PlaybackQuality | null, };
 export type Saved = { urns: Array<string>, };
+export type ScenePalette = { colors: [[number, number, number], [number, number, number], [number, number, number], [number, number, number]], key: string, };
 export type Scheme = "dark" | "white" | "system";
 export type ScopeArgs = { scope: string, };
 export type Scrobble = { artist: string, title: string, timestamp: number, durationSecs: number | null, url: string | null, };
@@ -650,6 +653,8 @@ export type Methods = {
   "opener.open_settings": { args: OpenerSettingsArgs, out: null };
   "opener.open_url": { args: OpenUrl, out: null };
   "opener.reveal": { args: OpenerPathArgs, out: null };
+  "palette.cover": { args: PaletteUrl, out: CoverPalette | null };
+  "palette.scene": { args: PaletteUrl, out: ScenePalette | null };
   "player.ab_clear": { args: null, out: null };
   "player.ab_cycle": { args: PlayerAbCycle, out: null };
   "player.ab_nudge": { args: PlayerAbNudge, out: null };
@@ -752,7 +757,6 @@ export type Methods = {
   "themes.refresh": { args: RefreshArgs | null, out: null };
   "themes.rollback": { args: RollbackArgs, out: null };
   "themes.set_auto_update": { args: AutoUpdateArgs, out: null };
-  "themes.set_cover_palette": { args: CoverPalette | null, out: null };
   "themes.set_enabled": { args: EnabledArgs, out: null };
   "themes.set_pinned": { args: PinnedArgs, out: null };
   "themes.set_system_scheme": { args: SystemSchemeArgs, out: null };
@@ -812,6 +816,7 @@ export type Slices = {
   "netcheck.state": NetCheckState;
   "obs.status": ObsStatus;
   "opener.offer": OpenerOffer;
+  "palette.current": CurrentPalette | null;
   "player.clock": PlayerClock;
   "player.deck": PlayerDeck;
   "player.now": PlayerNow;

@@ -29,22 +29,11 @@ impl From<ThemeScheme> for ResolvedScheme {
     }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub struct CoverPalette {
-    #[serde(default)]
-    #[ts(optional)]
-    pub accent: Option<String>,
-    #[serde(default)]
-    #[ts(optional)]
-    pub tint: Option<String>,
-}
-
 pub struct LookInput<'a> {
     pub settings: &'a DesktopSettings,
     pub active_theme: Option<&'a InstalledVersion>,
     pub system_scheme: ResolvedScheme,
-    pub palette: Option<&'a CoverPalette>,
+    pub cover_accent: Option<&'a str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -101,8 +90,7 @@ pub fn compute_look(input: LookInput<'_>) -> LookSlice {
     };
     let user_accent = if settings.cover_accent {
         input
-            .palette
-            .and_then(|p| p.accent.as_deref())
+            .cover_accent
             .filter(|hex| parse_rgb(hex).is_some())
             .unwrap_or(settings.accent_color.as_str())
     } else {

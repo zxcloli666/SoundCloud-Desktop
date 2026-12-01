@@ -77,7 +77,7 @@ impl ThemesManager {
     pub(crate) fn publish_active_and_look(&self) {
         let persisted = self.doc.get();
         let desktop = self.desktop.get();
-        let (effective, trying, verifying, system_scheme, palette) = {
+        let (effective, trying, verifying, system_scheme, cover_accent) = {
             let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             let chosen = if state.suppressed {
                 None
@@ -94,7 +94,7 @@ impl ThemesManager {
                 chosen.as_ref().is_some_and(|(_, _, is_trial)| *is_trial),
                 state.verifying,
                 state.system_scheme,
-                state.palette.clone(),
+                state.cover_accent.clone(),
             )
         };
 
@@ -135,7 +135,7 @@ impl ThemesManager {
             settings: &desktop,
             active_theme: active_ver,
             system_scheme,
-            palette: palette.as_ref(),
+            cover_accent: cover_accent.as_deref(),
         });
         self.slices.active.set(active_slice);
         self.slices.font.set(font);

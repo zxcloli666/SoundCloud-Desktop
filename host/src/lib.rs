@@ -4,6 +4,7 @@ mod host;
 mod hotkeys;
 mod lyrics;
 mod modules;
+mod palette;
 mod pins;
 mod playback;
 mod prefs;

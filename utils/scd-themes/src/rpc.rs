@@ -6,7 +6,7 @@ use ts_rs::TS;
 use crate::ThemesHandle;
 use crate::custom_assets::CssAssetItem;
 use crate::fonts::FontSlice;
-use crate::look::{CoverPalette, ResolvedScheme};
+use crate::look::ResolvedScheme;
 use crate::probe::{ProbeReport, ProbeVerdict};
 use crate::safe_mode::PanicResult;
 
@@ -88,7 +88,6 @@ pub(crate) fn register_methods(app: &mut Builder) {
         .method("themes.mark_reload", mark_reload)
         .method("themes.probe", probe)
         .method("themes.set_system_scheme", set_system_scheme)
-        .method("themes.set_cover_palette", set_cover_palette)
         .method("themes.panic_toggle", panic_toggle)
         .method("themes.css_asset_add", css_asset_add)
         .method("themes.css_asset_remove", css_asset_remove)
@@ -195,11 +194,6 @@ async fn probe(app: App, args: ProbeReport) -> Result<ProbeVerdict, RpcError> {
 
 async fn set_system_scheme(app: App, args: SystemSchemeArgs) -> Result<(), RpcError> {
     app.state::<ThemesHandle>().set_system_scheme(args.scheme);
-    Ok(())
-}
-
-async fn set_cover_palette(app: App, args: Option<CoverPalette>) -> Result<(), RpcError> {
-    app.state::<ThemesHandle>().set_cover_palette(args);
     Ok(())
 }
 

@@ -3,7 +3,7 @@ use std::sync::PoisonError;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::look::{CoverPalette, ResolvedScheme};
+use crate::look::ResolvedScheme;
 use crate::manager::ThemesManager;
 use crate::records::active_theme;
 use crate::slices::ThemeNoticeKind;
@@ -134,11 +134,11 @@ impl ThemesManager {
         }
     }
 
-    pub(crate) fn set_cover_palette(&self, palette: Option<CoverPalette>) {
+    pub(crate) fn set_cover_accent(&self, accent: Option<String>) {
         let changed = {
             let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let changed = state.palette != palette;
-            state.palette = palette;
+            let changed = state.cover_accent != accent;
+            state.cover_accent = accent;
             changed
         };
         if changed {
