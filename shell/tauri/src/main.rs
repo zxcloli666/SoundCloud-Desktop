@@ -54,6 +54,7 @@ fn main() {
             if let Ok(hwnd) = main.hwnd() {
                 host.attach_taskbar(hwnd.0 as isize);
                 host.attach_window_icon(hwnd.0 as isize);
+                host.attach_badge(hwnd.0 as isize);
             }
             #[cfg(target_os = "linux")]
             follow_linux_window_icon(app.handle().clone(), &main, &host);

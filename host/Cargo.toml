@@ -27,12 +27,14 @@ sc-sound.workspace = true
 sc-store.workspace = true
 scd-app-icon = { path = "../utils/scd-app-icon" }
 scd-autostart = { path = "../utils/scd-autostart" }
+scd-badge = { path = "../utils/scd-badge" }
 scd-dialogs = { path = "../utils/scd-dialogs" }
 scd-hotkeys = { path = "../utils/scd-hotkeys" }
 scd-http = { path = "../utils/scd-http" }
 scd-instance = { path = "../utils/scd-instance" }
 scd-keychain = { path = "../utils/scd-keychain" }
 scd-netprobe = { path = "../utils/scd-netprobe" }
+scd-notify = { path = "../utils/scd-notify" }
 scd-opener = { path = "../utils/scd-opener" }
 scd-settings = { path = "../utils/scd-settings" }
 scd-transcode = { path = "../utils/scd-transcode" }
@@ -45,6 +47,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
 sc-api = { workspace = true, features = ["testing"] }
+sc-notify.workspace = true
 futures-util = "0.3"
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 tempfile = "3.27.0"

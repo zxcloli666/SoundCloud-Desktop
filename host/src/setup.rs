@@ -2,10 +2,12 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use scd_app_icon::AppIconConfig;
+use scd_badge::BadgeConfig;
 use scd_dialogs::DialogsConfig;
 use scd_hotkeys::HotkeysConfig;
 use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
 use scd_keychain::{CHAT_DIR, KeychainConfig};
+use scd_notify::NotifyConfig;
 use scd_opener::OpenerConfig;
 use scd_tray::TrayConfig;
 
@@ -24,10 +26,12 @@ pub struct Setup {
     pub log_dir: PathBuf,
     pub app_icon: AppIconConfig,
     pub autostart: scd_autostart::AutostartConfig,
+    pub badge: BadgeConfig,
     pub dialogs: DialogsConfig,
     pub hotkeys: HotkeysConfig,
     pub instance: InstanceConfig,
     pub keychain: KeychainConfig,
+    pub notify: NotifyConfig,
     pub opener: OpenerConfig,
     pub tray: TrayConfig,
     pub api: sc_api::Endpoints,
@@ -55,10 +59,12 @@ impl Setup {
         Ok(Self {
             app_icon: AppIconConfig::system(),
             autostart: scd_autostart::AutostartConfig::system(),
+            badge: BadgeConfig::system(),
             dialogs: DialogsConfig::default(),
             hotkeys: HotkeysConfig::system(),
             instance: InstanceConfig::system(),
             keychain,
+            notify: NotifyConfig::system(),
             tray: TrayConfig::system(),
             health: true,
             ffmpeg: true,
@@ -94,9 +100,13 @@ impl Setup {
     ) {
         let shared = Arc::new(dispatch);
         let for_app_icon = Arc::clone(&shared);
+        let for_badge = Arc::clone(&shared);
         let for_hotkeys = Arc::clone(&shared);
+        let for_notify = Arc::clone(&shared);
         self.app_icon.on_main_thread(move |job| for_app_icon(job));
+        self.badge.on_main_thread(move |job| for_badge(job));
         self.hotkeys.on_main_thread(move |job| for_hotkeys(job));
+        self.notify.on_main_thread(move |job| for_notify(job));
         self.tray.on_main_thread(move |job| shared(job));
     }
 
@@ -112,10 +122,12 @@ impl Setup {
             log_dir,
             app_icon: AppIconConfig::disabled(),
             autostart: scd_autostart::AutostartConfig::system(),
+            badge: BadgeConfig::disabled(),
             dialogs: DialogsConfig::default(),
             hotkeys: HotkeysConfig::disabled(),
             instance: InstanceConfig::system(),
             keychain,
+            notify: NotifyConfig::disabled(),
             opener,
             tray: TrayConfig::disabled(),
             api: sc_api::Endpoints::default(),
