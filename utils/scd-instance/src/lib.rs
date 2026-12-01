@@ -1,17 +1,14 @@
-mod inbox;
 #[cfg(any(target_os = "linux", test))]
 mod linux;
 mod lock;
 #[cfg(target_os = "macos")]
 mod macos;
-mod rpc;
 mod scheme;
 #[cfg(any(target_os = "windows", test))]
 mod windows;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::Instant;
 
 use sc_app::{Builder, Event, Slice};
 use serde::{Deserialize, Serialize};
@@ -20,14 +17,9 @@ use tokio::sync::broadcast;
 use tokio::task::AbortHandle;
 use ts_rs::TS;
 
-use crate::inbox::{Inbox, looks_like_sc_url};
-
-pub use crate::inbox::{InstanceLink, PENDING_TTL, parse_link};
 pub use crate::lock::{Acquire, InstanceError, InstanceLock, acquire};
-pub use crate::rpc::ParseLinkArgs;
 
 pub const SLICE_KEY: &str = "instance.state";
-pub const LINK_EVENT: &str = "instance.link";
 pub const FOCUS_EVENT: &str = "instance.focus";
 pub const SCHEME: &str = "sc";
 pub const NO_CUSTOM_CSS_ARG: &str = "--no-custom-css";
@@ -36,6 +28,9 @@ pub const ENTRY_NAME: &str = "soundcloud-desktop";
 pub const DISPLAY_NAME: &str = "SoundCloud Desktop";
 
 const FOCUS_CAPACITY: usize = 32;
+const SCHEME_PREFIX: &str = "sc://";
+
+pub type OnLink = Arc<dyn Fn(&str) -> bool + Send + Sync>;
 
 #[derive(Debug, Clone)]
 pub struct InstanceConfig {
@@ -82,7 +77,6 @@ impl Default for InstanceConfig {
 #[serde(rename_all = "camelCase")]
 pub struct InstanceState {
     pub safe_mode: bool,
-    pub has_pending_link: bool,
 }
 
 pub fn has_no_custom_css<S: AsRef<str>>(args: &[S]) -> bool {
@@ -93,14 +87,20 @@ pub fn is_login_launch<S: AsRef<str>>(args: &[S]) -> bool {
     args.iter().any(|arg| arg.as_ref() == LOGIN_ARG)
 }
 
+pub fn looks_like_sc_url(raw: &str) -> bool {
+    raw.trim()
+        .get(..SCHEME_PREFIX.len())
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(SCHEME_PREFIX))
+}
+
 pub fn register_scheme(config: &InstanceConfig) -> Result<(), String> {
     scheme::register(config)
 }
 
 pub(crate) struct Inner {
-    inbox: Inbox,
+    on_link: OnLink,
+    launched_by_link: bool,
     slice: Slice<InstanceState>,
-    link_event: Event<InstanceLink>,
     focus_event: Event<()>,
     focus_tx: broadcast::Sender<()>,
     safe_mode_tx: broadcast::Sender<()>,
@@ -116,27 +116,9 @@ impl Inner {
         let current = self.slice.get();
         let next = InstanceState {
             safe_mode: safe_mode.unwrap_or(current.safe_mode),
-            has_pending_link: self.inbox.has_pending(Instant::now()),
         };
         if current != next {
             self.slice.set(next);
-        }
-    }
-
-    fn ingest_link(&self, raw: &str) -> bool {
-        match parse_link(raw) {
-            Ok(link) => {
-                if !self.inbox.accept(&link, Instant::now()) {
-                    return false;
-                }
-                self.publish(None);
-                self.link_event.emit(&link);
-                true
-            }
-            Err(error) => {
-                tracing::warn!(%error, "ignored invalid sc:// link");
-                false
-            }
         }
     }
 
@@ -147,7 +129,7 @@ impl Inner {
         for arg in args {
             let text = arg.as_ref();
             if looks_like_sc_url(text) {
-                self.ingest_link(text);
+                (self.on_link)(text);
             }
         }
     }
@@ -160,7 +142,7 @@ impl Inner {
         let mut accepted = 0usize;
         for arg in args {
             let text = arg.as_ref();
-            if looks_like_sc_url(text) && self.ingest_link(text) {
+            if looks_like_sc_url(text) && (self.on_link)(text) {
                 accepted += 1;
             }
         }
@@ -172,7 +154,7 @@ impl Inner {
     fn open_urls<S: AsRef<str>>(&self, urls: &[S]) {
         let mut accepted = 0usize;
         for url in urls {
-            if self.ingest_link(url.as_ref()) {
+            if (self.on_link)(url.as_ref()) {
                 accepted += 1;
             }
         }
@@ -184,12 +166,6 @@ impl Inner {
     fn request_focus(&self) {
         self.focus_event.emit(&());
         let _ = self.focus_tx.send(());
-    }
-
-    fn take_pending(&self) -> Option<InstanceLink> {
-        let link = self.inbox.take(Instant::now());
-        self.publish(None);
-        link
     }
 }
 
@@ -216,12 +192,8 @@ impl InstanceHandle {
         self.inner.open_urls(urls);
     }
 
-    pub fn take_pending(&self) -> Option<InstanceLink> {
-        self.inner.take_pending()
-    }
-
-    pub fn has_pending_link(&self) -> bool {
-        self.inner.inbox.has_pending(Instant::now())
+    pub fn launched_by_link(&self) -> bool {
+        self.inner.launched_by_link
     }
 
     pub fn focus_requests(&self) -> broadcast::Receiver<()> {
@@ -254,6 +226,7 @@ pub fn register(
     app: &mut Builder,
     config: InstanceConfig,
     lock: Option<InstanceLock>,
+    on_link: OnLink,
 ) -> Result<InstanceHandle, InstanceError> {
     let lock = match lock {
         Some(lock) => Some(lock),
@@ -273,22 +246,15 @@ pub fn register(
         tracing::warn!(%error, "failed to register url scheme");
     }
 
-    let slice = app.slice(
-        SLICE_KEY,
-        InstanceState {
-            safe_mode: false,
-            has_pending_link: false,
-        },
-    );
-    let link_event = app.event::<InstanceLink>(LINK_EVENT);
+    let slice = app.slice(SLICE_KEY, InstanceState { safe_mode: false });
     let focus_event = app.event::<()>(FOCUS_EVENT);
     let (focus_tx, _) = broadcast::channel(FOCUS_CAPACITY);
     let (safe_mode_tx, _) = broadcast::channel(FOCUS_CAPACITY);
 
     let inner = Arc::new(Inner {
-        inbox: Inbox::default(),
+        on_link,
+        launched_by_link: config.launch_args.iter().any(|arg| looks_like_sc_url(arg)),
         slice,
-        link_event,
         focus_event,
         focus_tx,
         safe_mode_tx,
@@ -320,7 +286,6 @@ pub fn register(
         port,
     };
     app.provide(handle.clone());
-    rpc::register_methods(app);
     Ok(handle)
 }
 
@@ -334,5 +299,13 @@ mod tests {
         assert!(!has_no_custom_css(&["app", "--no-custom-css=1"]));
         assert!(is_login_launch(&["app", LOGIN_ARG]));
         assert!(!is_login_launch(&["app", "--autostart=1"]));
+    }
+
+    #[test]
+    fn detects_sc_urls_case_insensitively() {
+        assert!(looks_like_sc_url("sc://auth?code=c&state=s"));
+        assert!(looks_like_sc_url("  SC://AUTH?code=c&state=s "));
+        assert!(!looks_like_sc_url("--autostart"));
+        assert!(!looks_like_sc_url("/usr/bin/soundcloud-desktop"));
     }
 }

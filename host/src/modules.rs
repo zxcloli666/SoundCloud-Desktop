@@ -2,15 +2,17 @@ use std::sync::Arc;
 
 use sc_api::Api;
 use sc_app::{Builder, Config};
+use sc_link::Link;
 use sc_net::{HealthHandle, Net, NetConfig};
 use sc_netcheck::NetCheckConfig;
 use sc_scrobble::{LastfmKeys, ScrobbleConfig};
 use sc_store::Store;
 use scd_app_icon::AppIconHandle;
 use scd_badge::BadgeHandle;
+use scd_chat::DockHandle;
 use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
-use scd_instance::InstanceHandle;
+use scd_instance::{InstanceHandle, OnLink};
 use scd_media_keys::{MediaKeysHandle, MediaShellEvent};
 use scd_netprobe::{OsNetProbe, OsSystemProxy};
 use scd_notify::NotifyHandle;
@@ -20,7 +22,10 @@ use scd_themes::ThemesHandle;
 use scd_tray::{TrayAction, TrayHandle};
 use scd_updater::UpdaterHandle;
 use scd_wallpaper::WallpaperHandle;
+use tokio::sync::watch;
 
+use crate::chat::{self, Wiring};
+use crate::chat_follow::{self, Follow};
 use crate::host::StartError;
 use crate::hotkeys;
 use crate::lyrics;
@@ -40,6 +45,8 @@ pub struct Handles {
     pub badge: BadgeHandle,
     pub discord: DiscordHandle,
     pub instance: InstanceHandle,
+    pub dock: DockHandle,
+    pub title: watch::Receiver<String>,
     pub hotkeys: HotkeysHandle,
     pub media_keys: MediaKeysHandle,
     pub notify: NotifyHandle,
@@ -63,7 +70,6 @@ pub fn register(
     let app_icon = scd_app_icon::register(app, setup.app_icon);
     let autostart = scd_autostart::register(app, &store, setup.autostart)?;
     let badge = scd_badge::register(app, setup.badge);
-    let instance = scd_instance::register(app, setup.instance, setup.lock)?;
     let notify = scd_notify::register(app, setup.notify);
     scd_opener::register(app, opener);
     let net = Net::new(net_config(app.config(), setup.images_upstream))?;
@@ -72,6 +78,7 @@ pub fn register(
     let health = setup.health.then(|| net.start_health_on(app.runtime()));
     sc_netcheck::register(app, net.clone(), netcheck_config());
     let updater = scd_updater::register(app, setup.updater, net.clone(), settings.clone());
+    let origins = setup.chat.origins(&setup.api);
     let api = Api::new(net.clone(), setup.api);
     sc_api::register(app, &api);
     let auth = sc_auth::register(app, &store, &api)?;
@@ -81,8 +88,8 @@ pub fn register(
         app,
         Playback {
             net: net.clone(),
-            api,
-            auth,
+            api: api.clone(),
+            auth: auth.clone(),
             store: store.clone(),
             settings: settings.clone(),
             scrobbler,
@@ -91,6 +98,46 @@ pub fn register(
             silent: setup.silent,
         },
     )?;
+    let tray = tray::register(
+        app,
+        setup.tray,
+        settings.clone(),
+        desktop.clone(),
+        autostart,
+        app_icon.clone(),
+        player.clone(),
+        library.clone(),
+    );
+    let version = app.config().version.clone();
+    let chats = chat::register(
+        app,
+        Wiring {
+            setup: setup.chat,
+            origins,
+            version,
+            store: store.clone(),
+            api,
+            auth,
+            net: net.clone(),
+            library: library.clone(),
+            keychain,
+            notify: notify.clone(),
+            badge: badge.clone(),
+            tray: tray.clone(),
+        },
+    )?;
+    let title = chat_follow::title_channel();
+    chat_follow::follow(
+        app,
+        Follow {
+            chat: chats.chat,
+            dock: chats.dock.clone(),
+            desktop: desktop.clone(),
+            tray: tray.clone(),
+            title: title.clone(),
+        },
+    );
+    let instance = scd_instance::register(app, setup.instance, setup.lock, on_link(chats.link))?;
     let themes = scd_themes::register(
         app,
         setup.themes,
@@ -131,16 +178,6 @@ pub fn register(
         settings.clone(),
         desktop.clone(),
     );
-    let tray = tray::register(
-        app,
-        setup.tray,
-        settings,
-        desktop,
-        autostart,
-        app_icon.clone(),
-        player.clone(),
-        library,
-    );
     updates::follow(app, updater.clone(), instance.clone(), tray.clone());
     let tray_for_media = tray.clone();
     let media_keys = scd_media_keys::register(
@@ -157,6 +194,8 @@ pub fn register(
         badge,
         discord,
         instance,
+        dock: chats.dock,
+        title: title.subscribe(),
         hotkeys,
         media_keys,
         notify,
@@ -165,6 +204,16 @@ pub fn register(
         tray,
         updater,
         wallpaper,
+    })
+}
+
+fn on_link(link: Link) -> OnLink {
+    Arc::new(move |raw| match link.incoming(raw) {
+        Ok(intent) => intent.is_some(),
+        Err(error) => {
+            tracing::warn!(%error, "ignored an invalid app link");
+            false
+        }
     })
 }
 

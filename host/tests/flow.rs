@@ -138,11 +138,7 @@ async fn second_instance_forwards_link_over_host_socket_and_requests_focus() {
     let mut socket = fixture.socket(&cookie).await;
     let mut focus = fixture.host.focus_requests();
 
-    let snapshot = subscribe(
-        &mut socket,
-        &[scd_instance::SLICE_KEY, scd_instance::LINK_EVENT],
-    )
-    .await;
+    let snapshot = subscribe(&mut socket, &[scd_instance::SLICE_KEY, sc_link::OPEN_EVENT]).await;
     assert_eq!(slice(&snapshot, scd_instance::SLICE_KEY)["safeMode"], false);
 
     let data_dir = fixture.dir.path().to_path_buf();
@@ -156,7 +152,7 @@ async fn second_instance_forwards_link_over_host_socket_and_requests_focus() {
     let mut saw_link = false;
     while !saw_link {
         let msg = common::next(&mut socket).await;
-        if msg["type"] == "event" && msg["name"] == scd_instance::LINK_EVENT {
+        if msg["type"] == "event" && msg["name"] == sc_link::OPEN_EVENT {
             assert_eq!(
                 msg["payload"],
                 json!({ "kind": "auth", "code": "hostc", "state": "hosts" })
@@ -166,13 +162,8 @@ async fn second_instance_forwards_link_over_host_socket_and_requests_focus() {
     }
     focus.try_recv().unwrap();
 
-    let pending = fixture
-        .rpc(&cookie, "instance.take_pending", Value::Null)
-        .await;
-    assert_eq!(
-        pending,
-        json!({ "kind": "auth", "code": "hostc", "state": "hosts" })
-    );
+    let pending = fixture.rpc(&cookie, "link.take_pending", Value::Null).await;
+    assert_eq!(pending, Value::Null);
 }
 
 #[tokio::test]

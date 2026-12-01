@@ -146,7 +146,13 @@ impl TestEnv {
         let mut inst_cfg = InstanceConfig::in_dir(data_dir.join("scheme"));
         inst_cfg.single_instance = false;
         inst_cfg.launch_args = launch_args;
-        let instance = scd_instance::register(&mut builder, inst_cfg, None).unwrap();
+        let instance = scd_instance::register(
+            &mut builder,
+            inst_cfg,
+            None,
+            std::sync::Arc::new(|_: &str| false),
+        )
+        .unwrap();
         let mut net_cfg = NetConfig::new(&data_dir, &cache_dir);
         net_cfg.images_upstream = images_upstream.to_owned();
         let net = Net::new(net_cfg).unwrap();

@@ -16,11 +16,16 @@ sc-app.workspace = true
 sc-audio.workspace = true
 sc-auth.workspace = true
 sc-cache.workspace = true
+sc-chat.workspace = true
+sc-chat-app.workspace = true
+sc-chat-runtime.workspace = true
 sc-i18n.workspace = true
 sc-library.workspace = true
+sc-link.workspace = true
 sc-lyrics.workspace = true
 sc-net.workspace = true
 sc-netcheck.workspace = true
+sc-notify.workspace = true
 sc-palette.workspace = true
 sc-player.workspace = true
 sc-scrobble.workspace = true
@@ -30,6 +35,7 @@ sc-store.workspace = true
 scd-app-icon = { path = "../utils/scd-app-icon" }
 scd-autostart = { path = "../utils/scd-autostart" }
 scd-badge = { path = "../utils/scd-badge" }
+scd-chat = { path = "../utils/scd-chat" }
 scd-dialogs = { path = "../utils/scd-dialogs" }
 scd-discord = { path = "../utils/scd-discord" }
 scd-hotkeys = { path = "../utils/scd-hotkeys" }
@@ -49,6 +55,7 @@ scd-updater = { path = "../utils/scd-updater" }
 scd-wallpaper = { path = "../utils/scd-wallpaper" }
 decrypt-client = { path = "../utils/decrypt-client" }
 dirs = "6"
+serde = "1"
 serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync"] }
 tracing = "0.1.44"
@@ -58,7 +65,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 base64 = "0.22"
 image = { version = "0.25", default-features = false, features = ["png"] }
 sc-api = { workspace = true, features = ["testing"] }
-sc-notify.workspace = true
+sc-chat = { workspace = true, features = ["test-support"] }
 bytes = "1"
 futures-util = "0.3"
 hex = "0.4.3"
@@ -67,3 +74,4 @@ scd-updater = { path = "../utils/scd-updater", features = ["testing"] }
 sha2 = "0.10.9"
 tempfile = "3.27.0"
 tokio-tungstenite = "0.28"
+uuid = "1"

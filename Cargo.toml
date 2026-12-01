@@ -1,11 +1,10 @@
 [workspace]
-members = ["utils/scd-app-icon", "utils/scd-autostart", "utils/scd-badge", "utils/scd-dialogs", "utils/scd-discord", "utils/scd-hotkeys", "utils/scd-http", "utils/scd-instance", "utils/scd-keychain", "utils/scd-media-keys", "utils/scd-netprobe", "utils/scd-notify", "utils/scd-obs", "utils/scd-opener", "utils/scd-settings", "utils/scd-transcode", "utils/scd-tray", "utils/scd-updater", "utils/scd-wallpaper", "utils/scd-themes", "host", "shell/tauri"]
+members = ["utils/scd-app-icon", "utils/scd-autostart", "utils/scd-badge", "utils/scd-chat", "utils/scd-dialogs", "utils/scd-discord", "utils/scd-hotkeys", "utils/scd-http", "utils/scd-instance", "utils/scd-keychain", "utils/scd-media-keys", "utils/scd-netprobe", "utils/scd-notify", "utils/scd-obs", "utils/scd-opener", "utils/scd-settings", "utils/scd-transcode", "utils/scd-tray", "utils/scd-updater", "utils/scd-wallpaper", "utils/scd-themes", "host", "shell/tauri"]
 exclude = [
     "desktop/src-tauri",
     "utils/call",
     "utils/decrypt-client",
     "utils/pay-card",
-    "utils/sc-deep-link",
     "utils/voice",
 ]
 resolver = "3"
@@ -27,8 +26,11 @@ sc-netcheck = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = 
 sc-notify = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-cache = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-chat = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-chat-app = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-chat-runtime = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-app = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-library = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-link = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-lyrics = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-palette = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-player = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }

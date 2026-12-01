@@ -6,6 +6,7 @@ use sc_app::{App, Config, Ports, Window, WindowState};
 use sc_net::{HealthHandle, NetError};
 use scd_app_icon::AppIconHandle;
 use scd_badge::BadgeHandle;
+use scd_chat::DockHandle;
 use scd_dialogs::NativePicker;
 use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
@@ -21,7 +22,7 @@ use scd_tray::{CloseDecision, TrayHandle, TrayShellEvent};
 use scd_updater::UpdaterHandle;
 use scd_wallpaper::WallpaperHandle;
 use tokio::runtime::Handle;
-use tokio::sync::broadcast;
+use tokio::sync::{broadcast, watch};
 
 use crate::modules;
 use crate::setup::Setup;
@@ -35,6 +36,8 @@ pub struct Host {
     badge: BadgeHandle,
     discord: DiscordHandle,
     instance: InstanceHandle,
+    dock: DockHandle,
+    title: watch::Receiver<String>,
     hotkeys: HotkeysHandle,
     media_keys: MediaKeysHandle,
     notify: NotifyHandle,
@@ -124,6 +127,8 @@ impl Host {
             badge: handles.badge,
             discord: handles.discord,
             instance: handles.instance,
+            dock: handles.dock,
+            title: handles.title,
             hotkeys: handles.hotkeys,
             media_keys: handles.media_keys,
             notify: handles.notify,
@@ -166,11 +171,19 @@ impl Host {
         self.app
             .state::<scd_autostart::AutostartHandle>()
             .starts_hidden()
-            && !self.instance.has_pending_link()
+            && !self.instance.launched_by_link()
     }
 
     pub fn focus_requests(&self) -> broadcast::Receiver<()> {
         self.instance.focus_requests()
+    }
+
+    pub fn window_title(&self) -> watch::Receiver<String> {
+        self.title.clone()
+    }
+
+    pub fn dock(&self) -> &DockHandle {
+        &self.dock
     }
 
     pub fn open_urls<S: AsRef<str>>(&self, urls: &[S]) {

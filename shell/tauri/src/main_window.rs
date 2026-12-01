@@ -23,6 +23,15 @@ pub fn show(app: &AppHandle) {
     });
 }
 
+pub fn set_title(app: &AppHandle, title: String) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(window) = handle.get_webview_window(MAIN) {
+            let _ = window.set_title(&title);
+        }
+    });
+}
+
 pub fn report(app: &AppHandle) {
     let (Some(host), Some(window)) = (app.try_state::<Host>(), app.get_webview_window(MAIN)) else {
         return;

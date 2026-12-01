@@ -1,0 +1,27 @@
+[package]
+name = "scd-chat"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Desktop chat parts: the chat folder and its move to local data on Windows, the dock layout document"
+
+[dependencies]
+hex = "0.4"
+sc-app.workspace = true
+sc-chat = { workspace = true, features = ["ts"] }
+sc-chat-app.workspace = true
+sc-rpc.workspace = true
+sc-store.workspace = true
+scd-keychain = { path = "../scd-keychain" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.10"
+tracing = "0.1.44"
+ts-rs = { version = "12.0.1", features = ["uuid-impl", "no-serde-warnings"] }
+
+[dev-dependencies]
+sc-api = { workspace = true, features = ["testing"] }
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "time"] }
+uuid = { version = "1", features = ["v4"] }

@@ -7,6 +7,7 @@ mod linux;
 mod macos;
 mod reset;
 mod rpc;
+mod runtime;
 mod vault;
 #[cfg(target_os = "windows")]
 mod windows;
@@ -25,9 +26,10 @@ use ts_rs::TS;
 
 use crate::file::FileVault;
 
-pub use crate::reset::{RESET_RECENT_MS, ResetPlan, choose_reset_plan};
+pub use crate::reset::RESET_RECENT_MS;
 pub use crate::vault::{MemoryVault, Vault, validate_secret_name};
 pub use sc_chat::{ChatError, ChatResult, KeyName, KeyStorage, KeyStore, Zeroizing};
+pub use sc_chat_runtime::{ResetPlan, choose_plan as choose_reset_plan};
 
 pub const SLICE_KEY: &str = "keychain.status";
 pub const RELEASE_KEYCHAIN_SUFFIX: &str = ".chat";

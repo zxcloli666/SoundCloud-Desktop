@@ -8,7 +8,7 @@ use sc_app::{PortError, Window};
 use scd_host::{Host, Setup};
 use tracing_subscriber::EnvFilter;
 
-const USAGE: &str = "usage: scd-host-dev [--data-dir <path>] [--silent]";
+const USAGE: &str = "usage: scd-host-dev [--data-dir <path>] [--silent]\nenv: SCD_DEV_UI, SC_DEV_API (full api url), SC_DEV_CHAT (chat origin), SC_CHAT_DEV_OCK (version:hex public key)";
 
 struct BrowserWindow;
 
@@ -68,12 +68,18 @@ async fn main() {
     });
     eprintln!("data dir {}", data_dir.display());
     let dev_ui = std::env::var("SCD_DEV_UI").ok();
-    let setup = Setup {
+    let mut setup = Setup {
         health: true,
         ffmpeg: true,
         silent,
         ..Setup::in_dir(data_dir)
     };
+    if let Ok(api) = std::env::var("SC_DEV_API") {
+        setup.dev_api(&api);
+    }
+    if let Ok(chat) = std::env::var("SC_DEV_CHAT") {
+        setup.dev_chat(&chat);
+    }
     let host = match Host::start(setup, Arc::new(BrowserWindow), dev_ui.as_deref()).await {
         Ok(host) => host,
         Err(error) => fail(&error.to_string()),
