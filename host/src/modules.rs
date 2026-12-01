@@ -20,6 +20,7 @@ use scd_tray::{TrayAction, TrayHandle};
 
 use crate::host::StartError;
 use crate::hotkeys;
+use crate::lyrics;
 use crate::pins;
 use crate::playback::{self, Playback};
 use crate::setup::Setup;
@@ -66,7 +67,7 @@ pub fn register(
     let auth = sc_auth::register(app, &store, &api)?;
     let scrobbler =
         sc_scrobble::register(app, net.clone(), &store, scrobble_config(setup.scrobble))?;
-    let (player, library) = playback::register(
+    let (player, library, lyrics) = playback::register(
         app,
         Playback {
             net: net.clone(),
@@ -94,6 +95,7 @@ pub fn register(
         settings.clone(),
         desktop.clone(),
     );
+    lyrics::follow(app, lyrics, discord.clone(), desktop.clone());
     let obs = scd_obs::register(
         app,
         setup.obs,

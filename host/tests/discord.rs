@@ -118,12 +118,20 @@ async fn presence_follows_player_and_settings_through_the_host() {
             json!({ "discordRpcLyrics": true }),
         )
         .await;
-    fixture
-        .host
-        .discord()
-        .set_lyric(Some("la la la".to_owned()));
-    eventually("lyric line shown", || async {
+    eventually("the lyric line from the lyrics module shown", || async {
         log.last().as_deref() == Some("set Host Song | la la la | true")
+    })
+    .await;
+
+    fixture
+        .rpc(
+            &cookie,
+            "settings.desktop_patch",
+            json!({ "discordRpcLyrics": false }),
+        )
+        .await;
+    eventually("the artist back without lyrics", || async {
+        log.last().as_deref() == Some("set Host Song | fixture | true")
     })
     .await;
 
