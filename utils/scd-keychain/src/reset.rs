@@ -7,8 +7,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use sc_chat::crypto::DeviceKeys;
 use sc_chat::store::{remove_database, remove_orphans};
 use sc_chat::{ChatError, ChatResult, KeyName, KeyStorage, KeyStore};
-use serde::{Deserialize, Serialize};
-use ts_rs::TS;
+use sc_chat_runtime::{ResetPlan, choose_plan};
 use uuid::Uuid;
 
 use crate::vault::Vault;
@@ -16,52 +15,25 @@ use crate::{Keychain, erase, remove_marker, write_marker};
 
 pub const RESET_RECENT_MS: u64 = 7 * 24 * 3_600_000;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "snake_case")]
-pub enum ResetPlan {
-    File,
-    Probe,
-    InPlace,
-}
-
-impl ResetPlan {
-    fn label(self) -> &'static str {
-        match self {
-            Self::File => "file",
-            Self::Probe => "probe",
-            Self::InPlace => "in-place",
-        }
-    }
-
-    fn parse(label: &str) -> Self {
-        match label.trim() {
-            "probe" => Self::Probe,
-            "in-place" => Self::InPlace,
-            _ => Self::File,
-        }
+fn label(plan: ResetPlan) -> &'static str {
+    match plan {
+        ResetPlan::File => "file",
+        ResetPlan::Probe => "probe",
+        ResetPlan::InPlace => "in-place",
     }
 }
 
-pub fn choose_reset_plan(
-    chats_open: bool,
-    windows: bool,
-    storage: KeyStorage,
-    reset_lately: bool,
-) -> ResetPlan {
-    if storage == KeyStorage::File || reset_lately {
-        ResetPlan::File
-    } else if chats_open {
-        ResetPlan::InPlace
-    } else if windows {
-        ResetPlan::Probe
-    } else {
-        ResetPlan::File
+fn parse(label: &str) -> ResetPlan {
+    match label.trim() {
+        "probe" => ResetPlan::Probe,
+        "in-place" => ResetPlan::InPlace,
+        _ => ResetPlan::File,
     }
 }
 
 impl Keychain {
     pub fn choose_reset_plan(&self, chats_open: bool) -> ResetPlan {
-        choose_reset_plan(
+        choose_plan(
             chats_open,
             cfg!(windows),
             self.storage(),
@@ -91,7 +63,7 @@ impl Keychain {
             Err(error) if error.kind() == ErrorKind::NotFound => return None,
             Err(_) => String::new(),
         };
-        Some(ResetPlan::parse(&label))
+        Some(parse(&label))
     }
 
     pub(crate) fn reset_held(&self, plan: ResetPlan) -> ChatResult<()> {
@@ -100,7 +72,7 @@ impl Keychain {
         } else {
             plan
         };
-        write_marker(&self.resetting, plan.label().as_bytes())?;
+        write_marker(&self.resetting, label(plan).as_bytes())?;
         self.clear_local()?;
         let storage = match plan {
             ResetPlan::File => KeyStorage::File,
@@ -117,7 +89,7 @@ impl Keychain {
         write_marker(&self.reset, now_ms().to_string().as_bytes())?;
         remove_marker(&self.resetting)?;
         self.allow();
-        tracing::info!(plan = plan.label(), ?storage, "chat keys reset");
+        tracing::info!(plan = label(plan), ?storage, "chat keys reset");
         Ok(())
     }
 
@@ -191,7 +163,7 @@ pub(crate) fn now_ms() -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{RESET_RECENT_MS, ResetPlan, choose_reset_plan, lately};
+    use super::{RESET_RECENT_MS, ResetPlan, choose_plan as choose_reset_plan, lately};
     use sc_chat::KeyStorage;
 
     #[test]

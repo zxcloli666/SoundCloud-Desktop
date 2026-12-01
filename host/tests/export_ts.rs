@@ -17,8 +17,25 @@ async fn export_typescript() {
         "hotkeys.status",
         "hotkeys.set_suspended",
         "hotkeys.validate",
-        "instance.parse_link",
-        "instance.take_pending",
+        "link.incoming",
+        "link.take_pending",
+        "login.start",
+        "link.qr_start",
+        "link.approve_scan",
+        "link.phone_start",
+        "chat.login_begin",
+        "chat.retry_keychain",
+        "chat.reset_keys",
+        "chat.show",
+        "chat.open",
+        "chat.compose_send",
+        "chat.attach_pick",
+        "chat.dock_hotkey",
+        "chat.dock_open",
+        "chat.dock_width",
+        "chat.dock_show",
+        "chat.dock_close_tab",
+        "chat.dock_tabs",
         "keychain.status",
         "keychain.retry",
         "opener.open_url",
@@ -126,9 +143,27 @@ async fn export_typescript() {
         scd_themes::LOOK_KEY,
         scd_themes::ERROR_KEY,
         sc_palette::CURRENT_KEY,
+        sc_chat_app::STATUS_KEY,
+        sc_chat_app::CONFIG_KEY,
+        sc_chat_app::BADGE_KEY,
+        sc_chat_app::LIST_KEY,
+        sc_chat_app::TOASTS_KEY,
+        sc_chat_app::STORAGE_KEY,
+        sc_chat_app::CONV_FAMILY,
+        sc_chat_app::THREAD_FAMILY,
+        sc_chat_app::MSG_FAMILY,
+        sc_chat_app::MEDIA_FAMILY,
+        scd_chat::DOCK_KEY,
+        sc_link::LOGIN_KEY,
+        sc_link::QR_KEY,
+        sc_link::APPROVE_KEY,
+        sc_link::PHONE_KEY,
+        sc_link::MOBILE_KEY,
     ];
     let events = [
-        scd_instance::LINK_EVENT,
+        sc_chat_app::OPEN_EVENT,
+        sc_link::OPEN_EVENT,
+        sc_link::PHONE_DONE_EVENT,
         scd_instance::FOCUS_EVENT,
         scd_tray::POPOVER_EVENT,
         scd_tray::CLOSE_PROMPT_EVENT,
@@ -150,8 +185,27 @@ async fn export_typescript() {
         "cache.export_renumber",
         "cache.cover_save",
         "themes.set_cover_palette",
+        "instance.parse_link",
+        "instance.take_pending",
+        "instance.link",
     ] {
         assert!(!ts.contains(&format!("\"{gone}\": ")), "{gone} is back");
+    }
+    let mut names = std::collections::HashSet::new();
+    for line in ts.lines() {
+        if let Some(rest) = line.strip_prefix("export type ") {
+            let name = rest.split([' ', '<']).next().unwrap();
+            assert!(names.insert(name.to_owned()), "{name} is declared twice");
+        }
+    }
+    for chat_type in [
+        "ResetPlan",
+        "ChatState",
+        "ChatBadge",
+        "DockLayout",
+        "LinkIntent",
+    ] {
+        assert!(names.contains(chat_type), "{chat_type} missing");
     }
     if let Ok(dir) = std::env::var("SC_TS_OUT") {
         let path = fixture.host.app().write_typescript(dir.as_ref()).unwrap();

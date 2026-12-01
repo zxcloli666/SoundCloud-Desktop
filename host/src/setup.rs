@@ -7,7 +7,7 @@ use scd_dialogs::DialogsConfig;
 use scd_discord::DiscordConfig;
 use scd_hotkeys::HotkeysConfig;
 use scd_instance::{Acquire, InstanceConfig, InstanceError, InstanceLock};
-use scd_keychain::{CHAT_DIR, KeychainConfig};
+use scd_keychain::KeychainConfig;
 use scd_media_keys::MediaKeysConfig;
 use scd_notify::NotifyConfig;
 use scd_obs::ObsConfig;
@@ -17,12 +17,12 @@ use scd_tray::TrayConfig;
 use scd_updater::UpdaterConfig;
 use scd_wallpaper::WallpaperConfig;
 
+use crate::chat::ChatSetup;
 use crate::host::StartError;
 
 const IDENTIFIER: &str = "com.soundcloud.desktop";
 const CACHE_DIR: &str = "cache";
 const LOGS_DIR: &str = "logs";
-const CHAT_DATABASE: &str = "chat.db";
 const CHAT_MEDIA_DIR: &str = "media";
 const CHAT_UPLOADS_DIR: &str = "uploads";
 
@@ -38,6 +38,7 @@ pub struct Setup {
     pub hotkeys: HotkeysConfig,
     pub instance: InstanceConfig,
     pub keychain: KeychainConfig,
+    pub chat: ChatSetup,
     pub media_keys: MediaKeysConfig,
     pub notify: NotifyConfig,
     pub obs: ObsConfig,
@@ -62,13 +63,17 @@ impl Setup {
         let cache_dir = dirs::cache_dir().ok_or(StartError::NoDataDir)?;
         let log_dir = installed_log_dir()?;
         let app_data = data_dir.join(IDENTIFIER);
-        let keychain_dir = installed_keychain_dir(&app_data);
+        let chat = ChatSetup {
+            wake: true,
+            public_watch: true,
+            ..ChatSetup::new(scd_chat::home(&app_data, local_data(IDENTIFIER).as_deref()))
+        };
         let keychain = KeychainConfig::system(
             IDENTIFIER,
-            keychain_dir.clone(),
-            keychain_dir.join(CHAT_DATABASE),
+            chat.dir.clone(),
+            sc_chat_runtime::database_path(&chat.dir),
         )
-        .with_reset_dirs(chat_reset_dirs(&keychain_dir));
+        .with_reset_dirs(chat_reset_dirs(&chat.dir));
         Ok(Self {
             app_icon: AppIconConfig::system(),
             autostart: scd_autostart::AutostartConfig::system(),
@@ -78,6 +83,7 @@ impl Setup {
             hotkeys: HotkeysConfig::system(),
             instance: InstanceConfig::system(),
             keychain,
+            chat,
             media_keys: MediaKeysConfig::system(),
             notify: NotifyConfig::system(),
             obs: ObsConfig::system(),
@@ -113,6 +119,21 @@ impl Setup {
         }
     }
 
+    pub fn dev_api(&mut self, base: &str) {
+        if cfg!(debug_assertions) {
+            self.api.main = base.to_owned();
+            self.api.star = base.to_owned();
+            self.bases.api = base.to_owned();
+            self.bases.api_star = base.to_owned();
+        }
+    }
+
+    pub fn dev_chat(&mut self, origin: &str) {
+        if cfg!(debug_assertions) {
+            self.chat.origin = Some(origin.to_owned());
+        }
+    }
+
     pub fn on_main_thread(
         &mut self,
         dispatch: impl Fn(Box<dyn FnOnce() + Send>) + Send + Sync + 'static,
@@ -136,10 +157,10 @@ impl Setup {
 
     fn with_dirs(data_dir: PathBuf, cache_dir: PathBuf, log_dir: PathBuf) -> Self {
         let opener = OpenerConfig::new(vec![data_dir.clone(), cache_dir.clone(), log_dir.clone()]);
-        let keychain_dir = data_dir.join(CHAT_DIR);
+        let chat = ChatSetup::new(data_dir.join(scd_chat::DIR));
         let keychain =
-            KeychainConfig::in_memory(keychain_dir.clone(), keychain_dir.join(CHAT_DATABASE))
-                .with_reset_dirs(chat_reset_dirs(&keychain_dir));
+            KeychainConfig::in_memory(chat.dir.clone(), sc_chat_runtime::database_path(&chat.dir))
+                .with_reset_dirs(chat_reset_dirs(&chat.dir));
         Self {
             data_dir,
             cache_dir,
@@ -152,6 +173,7 @@ impl Setup {
             hotkeys: HotkeysConfig::disabled(),
             instance: InstanceConfig::system(),
             keychain,
+            chat,
             media_keys: MediaKeysConfig::disabled(),
             notify: NotifyConfig::disabled(),
             obs: ObsConfig::disabled(),
@@ -176,14 +198,12 @@ fn chat_reset_dirs(dir: &std::path::Path) -> Vec<PathBuf> {
     vec![dir.join(CHAT_MEDIA_DIR), dir.join(CHAT_UPLOADS_DIR)]
 }
 
-fn installed_keychain_dir(app_data: &std::path::Path) -> PathBuf {
-    #[cfg(target_os = "windows")]
-    {
-        if let Some(local) = dirs::data_local_dir() {
-            return local.join(IDENTIFIER).join(CHAT_DIR);
-        }
+fn local_data(identifier: &str) -> Option<PathBuf> {
+    if cfg!(windows) {
+        dirs::data_local_dir().map(|local| local.join(identifier))
+    } else {
+        None
     }
-    app_data.join(CHAT_DIR)
 }
 
 fn installed_log_dir() -> Result<PathBuf, StartError> {

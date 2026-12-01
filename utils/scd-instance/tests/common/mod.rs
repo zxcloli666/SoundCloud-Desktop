@@ -1,8 +1,8 @@
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use sc_app::{App, Config, NoPicker, Opener, PortError, Ports, Window};
-use scd_instance::{InstanceConfig, InstanceHandle, InstanceLock, register};
+use scd_instance::{InstanceConfig, InstanceHandle, InstanceLock, OnLink, register};
 use tempfile::TempDir;
 
 struct NoopWindow;
@@ -45,10 +45,30 @@ impl Opener for NoopOpener {
     }
 }
 
+#[derive(Clone, Default)]
+pub struct Links(Arc<Mutex<Vec<String>>>);
+
+impl Links {
+    pub fn seen(&self) -> Vec<String> {
+        self.0.lock().unwrap().clone()
+    }
+
+    pub fn sink(&self) -> OnLink {
+        let seen = self.0.clone();
+        Arc::new(move |raw| {
+            let mut seen = seen.lock().unwrap();
+            let fresh = !seen.iter().any(|known| known == raw);
+            seen.push(raw.to_owned());
+            fresh
+        })
+    }
+}
+
 pub fn app_in(
     dir: &Path,
     launch_args: Vec<String>,
     lock: Option<InstanceLock>,
+    links: &Links,
 ) -> (App, InstanceHandle) {
     let runtime = tokio::runtime::Handle::current();
     let config = Config {
@@ -64,12 +84,13 @@ pub fn app_in(
     let mut instance = InstanceConfig::in_dir(dir.join("scheme"));
     instance.launch_args = launch_args;
     let mut builder = App::builder(config, runtime, ports);
-    let handle = register(&mut builder, instance, lock).unwrap();
+    let handle = register(&mut builder, instance, lock, links.sink()).unwrap();
     (builder.build(), handle)
 }
 
-pub fn test_app(launch_args: Vec<String>) -> (TempDir, App, InstanceHandle) {
+pub fn test_app(launch_args: Vec<String>) -> (TempDir, App, InstanceHandle, Links) {
     let dir = tempfile::tempdir().unwrap();
-    let (app, handle) = app_in(dir.path(), launch_args, None);
-    (dir, app, handle)
+    let links = Links::default();
+    let (app, handle) = app_in(dir.path(), launch_args, None, &links);
+    (dir, app, handle, links)
 }

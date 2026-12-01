@@ -68,6 +68,14 @@ fn main() {
                     main_window::show(&handle);
                 }
             });
+            let mut title = host.window_title();
+            let title_handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                while title.changed().await.is_ok() {
+                    let text = title.borrow_and_update().clone();
+                    main_window::set_title(&title_handle, text);
+                }
+            });
             let mut tray_events = host.tray_events();
             let tray_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {

@@ -4,37 +4,14 @@ use std::io::{BufRead, BufReader, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::time::Duration;
 
-use sc_app::{Change, Feed, Scope};
-use sc_rpc::ServerMsg;
-use scd_instance::{
-    Acquire, FOCUS_EVENT, InstanceLink, LINK_EVENT, LOGIN_ARG, NO_CUSTOM_CSS_ARG, SLICE_KEY,
-    acquire,
-};
-use serde_json::{Value, json};
+use scd_instance::{Acquire, LOGIN_ARG, NO_CUSTOM_CSS_ARG, SLICE_KEY, acquire};
+use serde_json::Value;
 
-use common::{app_in, test_app};
-
-async fn next_event(feed: &mut Feed, name: &str) -> Value {
-    let deadline = tokio::time::Instant::now() + Duration::from_secs(3);
-    loop {
-        let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
-        let msg = tokio::time::timeout(remaining, feed.next())
-            .await
-            .expect("event arrived in time")
-            .expect("feed stayed open");
-        if let ServerMsg::Event(event) = msg
-            && event.name.as_ref() == name
-        {
-            return (*event.payload).clone();
-        }
-    }
-}
+use common::{Links, app_in, test_app};
 
 #[tokio::test]
 async fn two_instances_in_one_process_hand_off_args_link_and_focus() {
-    let (dir, app, handle) = test_app(vec!["soundcloud-desktop".into()]);
-    let mut feed = app.feed(Scope::Main);
-    feed.subscribe(vec![LINK_EVENT.into(), FOCUS_EVENT.into()]);
+    let (dir, _app, handle, links) = test_app(vec!["soundcloud-desktop".into()]);
     let mut focus = handle.focus_requests();
 
     let data_dir = dir.path().to_path_buf();
@@ -49,42 +26,20 @@ async fn two_instances_in_one_process_hand_off_args_link_and_focus() {
         .unwrap();
     assert!(matches!(second, Acquire::Secondary));
 
-    let payload = next_event(&mut feed, LINK_EVENT).await;
-    assert_eq!(
-        payload,
-        json!({ "kind": "auth", "code": "c42", "state": "s99" })
-    );
+    assert_eq!(links.seen(), ["sc://auth?code=c42&state=s99"]);
     tokio::time::timeout(Duration::from_secs(1), focus.recv())
         .await
         .expect("focus arrived")
         .unwrap();
 
-    let state = handle.slice().get();
-    assert!(state.safe_mode);
-    assert!(state.has_pending_link);
+    assert!(handle.slice().get().safe_mode);
     assert_eq!(SLICE_KEY, "instance.state");
-
-    let pending = app
-        .dispatch("instance.take_pending", Value::Null)
-        .await
-        .unwrap();
-    assert_eq!(
-        pending,
-        json!({ "kind": "auth", "code": "c42", "state": "s99" })
-    );
-    assert!(!handle.slice().get().has_pending_link);
-    let empty = app
-        .dispatch("instance.take_pending", Value::Null)
-        .await
-        .unwrap();
-    assert_eq!(empty, Value::Null);
-
     handle.shutdown();
 }
 
 #[tokio::test]
 async fn second_instance_autostart_without_link_does_not_focus() {
-    let (dir, _app, handle) = test_app(vec!["soundcloud-desktop".into()]);
+    let (dir, _app, handle, links) = test_app(vec!["soundcloud-desktop".into()]);
     let mut focus = handle.focus_requests();
 
     let data_dir = dir.path().to_path_buf();
@@ -97,6 +52,7 @@ async fn second_instance_autostart_without_link_does_not_focus() {
 
     let received = tokio::time::timeout(Duration::from_millis(120), focus.recv()).await;
     assert!(received.is_err());
+    assert!(links.seen().is_empty());
 
     handle.shutdown();
 }
@@ -124,9 +80,8 @@ async fn stale_lock_and_endpoint_after_crash_do_not_block_next_start() {
     drop(first_lock);
 
     std::fs::write(dir.path().join("instance.endpoint"), stale_bytes).unwrap();
-    let (app, handle) = app_in(dir.path(), vec![], None);
-    let mut feed = app.feed(Scope::Main);
-    feed.subscribe(vec![LINK_EVENT.into()]);
+    let links = Links::default();
+    let (_app, handle) = app_in(dir.path(), vec![], None, &links);
 
     let data_dir = dir.path().to_path_buf();
     let args = vec!["app".into(), "sc://auth?code=after&state=crash1".into()];
@@ -136,110 +91,51 @@ async fn stale_lock_and_endpoint_after_crash_do_not_block_next_start() {
         .unwrap();
     assert!(matches!(second, Acquire::Secondary));
 
-    let payload = next_event(&mut feed, LINK_EVENT).await;
-    assert_eq!(
-        payload,
-        json!({ "kind": "auth", "code": "after", "state": "crash1" })
-    );
+    assert_eq!(links.seen(), ["sc://auth?code=after&state=crash1"]);
     handle.shutdown();
 }
 
 #[tokio::test]
-async fn launch_args_open_urls_and_rpc_work_on_real_app() {
-    let (_dir, app, handle) = test_app(vec![
+async fn launch_args_and_open_urls_reach_the_sink_and_only_new_ones_focus() {
+    let (_dir, _app, handle, links) = test_app(vec![
         "soundcloud-desktop".into(),
         NO_CUSTOM_CSS_ARG.into(),
         "sc://auth?code=cold&state=st1".into(),
     ]);
     assert!(handle.slice().get().safe_mode);
-    assert!(handle.slice().get().has_pending_link);
+    assert!(handle.launched_by_link());
+    assert_eq!(links.seen(), ["sc://auth?code=cold&state=st1"]);
 
-    let cold: Option<InstanceLink> = serde_json::from_value(
-        app.dispatch("instance.take_pending", Value::Null)
-            .await
-            .unwrap(),
-    )
-    .unwrap();
-    assert_eq!(
-        cold,
-        Some(InstanceLink::Auth {
-            code: "cold".into(),
-            state: "st1".into(),
-        })
-    );
-
-    let mut bus = app.store().bus().subscribe();
     let mut focus = handle.focus_requests();
     handle.open_urls(&[
         "sc://auth?code=mac&state=st2",
-        "sc://auth?code=dup&state=st1",
-        "https://example.com/ignored",
+        "sc://auth?code=cold&state=st1",
     ]);
-
-    let first_change = tokio::time::timeout(Duration::from_secs(1), bus.recv())
-        .await
-        .unwrap()
-        .unwrap();
-    let mut saw_link = false;
-    let mut saw_focus = false;
-    let mut changes = vec![first_change];
-    while let Ok(Ok(change)) = tokio::time::timeout(Duration::from_millis(50), bus.recv()).await {
-        changes.push(change);
-    }
-    for change in changes {
-        if let Change::Event(event) = change {
-            if event.name.as_ref() == LINK_EVENT {
-                assert_eq!(
-                    *event.payload,
-                    json!({ "kind": "auth", "code": "mac", "state": "st2" })
-                );
-                saw_link = true;
-            } else if event.name.as_ref() == FOCUS_EVENT {
-                saw_focus = true;
-            }
-        }
-    }
-    assert!(saw_link);
-    assert!(saw_focus);
-    focus.try_recv().unwrap();
-
-    let parsed = app
-        .dispatch(
-            "instance.parse_link",
-            json!({ "url": "sc://auth?code=manual&state=st3" }),
-        )
-        .await
-        .unwrap();
     assert_eq!(
-        parsed,
-        json!({ "kind": "auth", "code": "manual", "state": "st3" })
+        links.seen(),
+        [
+            "sc://auth?code=cold&state=st1",
+            "sc://auth?code=mac&state=st2",
+            "sc://auth?code=cold&state=st1"
+        ]
     );
-
-    let bad = app
-        .dispatch("instance.parse_link", json!({ "url": "https://nope" }))
-        .await
-        .unwrap_err();
-    assert_eq!(bad.code, "invalid_link");
-
-    let unknown = app
-        .dispatch(
-            "instance.parse_link",
-            json!({ "url": "sc://auth?code=a&state=b", "extra": 1 }),
-        )
-        .await
-        .unwrap_err();
-    assert!(
-        unknown.message.contains("unknown field"),
-        "{}",
-        unknown.message
-    );
+    focus.try_recv().unwrap();
+    assert!(focus.try_recv().is_err());
 
     handle.shutdown();
 }
 
 #[tokio::test]
+async fn a_launch_without_a_link_is_not_a_link_launch() {
+    let (_dir, _app, handle, links) = test_app(vec!["soundcloud-desktop".into(), LOGIN_ARG.into()]);
+    assert!(!handle.launched_by_link());
+    assert!(links.seen().is_empty());
+    handle.shutdown();
+}
+
+#[tokio::test]
 async fn wrong_token_on_local_channel_is_rejected() {
-    let (_dir, _app, handle) = test_app(vec![]);
+    let (_dir, _app, handle, links) = test_app(vec![]);
     let port = handle.port().unwrap();
     let mut focus = handle.focus_requests();
 
@@ -262,7 +158,7 @@ async fn wrong_token_on_local_channel_is_rejected() {
 
     let parsed: Value = serde_json::from_str(reply.trim()).unwrap();
     assert_eq!(parsed["ok"], false);
-    assert!(!handle.has_pending_link());
+    assert!(links.seen().is_empty());
     assert!(
         tokio::time::timeout(Duration::from_millis(80), focus.recv())
             .await

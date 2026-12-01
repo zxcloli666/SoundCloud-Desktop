@@ -1,4 +1,6 @@
 mod actions;
+mod chat;
+mod chat_follow;
 mod decrypt;
 mod host;
 mod hotkeys;
@@ -8,9 +10,11 @@ mod palette;
 mod pins;
 mod playback;
 mod prefs;
+mod raise;
 mod setup;
 mod tray;
 mod updates;
 
+pub use chat::ChatSetup;
 pub use host::{Host, StartError};
 pub use setup::Setup;
