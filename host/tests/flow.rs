@@ -239,7 +239,7 @@ async fn headless_host_rejects_dialogs_without_hanging() {
         .client
         .post(format!("{}/rpc/app_icon.pick", fixture.base))
         .header("cookie", cookie)
-        .json(&json!({}))
+        .json(&json!(null))
         .send()
         .await
         .unwrap();

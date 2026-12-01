@@ -4,16 +4,12 @@ version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Desktop custom app icon storage, validation, scaling and per-OS installation"
+description = "Desktop drivers for the app icon: Dock, taskbar and shortcuts, hicolor"
 
 [dependencies]
-image = { version = "0.25", default-features = false, features = ["ico", "jpeg", "png", "webp"] }
-sc-app.workspace = true
-sc-rpc.workspace = true
-serde = { version = "1.0.229", features = ["derive"] }
-tokio = { version = "1", features = ["rt", "sync"] }
+image = { version = "0.25", default-features = false, features = ["ico", "png"] }
+sc-app-icon.workspace = true
 tracing = "0.1.44"
-ts-rs = { version = "12.0.1", features = ["serde-json-impl", "no-serde-warnings"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
@@ -30,8 +26,5 @@ windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com"
 
 [dev-dependencies]
 hex = "0.4"
-sc-app = { workspace = true, features = ["testing"] }
-serde_json = "1.0.154"
 sha2 = "0.11"
 tempfile = "3.27.0"
-tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "time"] }

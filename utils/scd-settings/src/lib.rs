@@ -1,4 +1,3 @@
-mod app_icon;
 mod args;
 mod columns;
 mod enums;
@@ -20,7 +19,6 @@ use sc_app::{Builder, Slice};
 use sc_store::{Doc, Error as StoreError, Migrations, Store};
 use scd_keychain::{ChatError, KeychainHandle, Zeroizing};
 
-pub use app_icon::AppIcon;
 pub use columns::{TRACK_COLUMN_MAX, TRACK_COLUMN_MIN, TrackColumnId, TrackColumns};
 pub use enums::{
     CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,

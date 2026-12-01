@@ -12,7 +12,7 @@ tauri-build = "2.7.3"
 
 [dependencies]
 sc-app.workspace = true
-scd-app-icon = { path = "../../utils/scd-app-icon" }
+sc-app-icon.workspace = true
 scd-dialogs = { path = "../../utils/scd-dialogs" }
 scd-host = { path = "../../host" }
 scd-tray = { path = "../../utils/scd-tray" }

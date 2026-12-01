@@ -4,7 +4,6 @@ use image::codecs::ico::{IcoEncoder, IcoFrame};
 use image::{ExtendedColorType, RgbaImage};
 use sha2::{Digest, Sha256};
 
-use crate::picture;
 use crate::platform::atomic_write;
 
 pub(crate) const SIZES: [u32; 7] = [16, 20, 24, 32, 48, 64, 256];
@@ -36,7 +35,7 @@ pub(crate) fn encode(chosen: &RgbaImage) -> image::ImageResult<Vec<u8>> {
     let frames = SIZES
         .iter()
         .map(|size| {
-            let frame = picture::fit(chosen, *size);
+            let frame = sc_app_icon::fit(chosen, *size);
             IcoFrame::as_png(frame.as_raw(), *size, *size, ExtendedColorType::Rgba8)
         })
         .collect::<image::ImageResult<Vec<_>>>()?;

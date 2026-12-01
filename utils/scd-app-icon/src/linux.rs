@@ -2,14 +2,14 @@ use std::path::{Path, PathBuf};
 
 use image::RgbaImage;
 
-use crate::driver::IconDriver;
 use crate::hicolor;
+use crate::platform::Platform;
 
 struct LinuxDriver {
     xdg_data_dir: Option<PathBuf>,
 }
 
-impl IconDriver for LinuxDriver {
+impl Platform for LinuxDriver {
     fn apply(&self, icon: Option<&RgbaImage>) -> Result<(), String> {
         if self.xdg_data_dir.is_none() && is_sandboxed() {
             return Ok(());
@@ -22,7 +22,7 @@ impl IconDriver for LinuxDriver {
     }
 }
 
-pub(crate) fn create(xdg_data_dir: Option<PathBuf>) -> Box<dyn IconDriver> {
+pub(crate) fn create(xdg_data_dir: Option<PathBuf>) -> Box<dyn Platform> {
     Box::new(LinuxDriver { xdg_data_dir })
 }
 

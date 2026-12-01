@@ -13,9 +13,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::HSTRING;
 
-use crate::driver::IconDriver;
 use crate::ico;
-use crate::platform::MainThread;
+use crate::platform::{MainThread, Platform};
 use crate::shortcuts;
 
 const DISPATCH_TIMEOUT: Duration = Duration::from_secs(5);
@@ -80,7 +79,7 @@ impl WindowsDriver {
     }
 }
 
-impl IconDriver for WindowsDriver {
+impl Platform for WindowsDriver {
     fn apply(&self, icon: Option<&RgbaImage>) -> Result<(), String> {
         let exe = match &self.exe {
             Some(exe) => exe.clone(),
@@ -113,7 +112,7 @@ pub(crate) fn create(
     data_dir: PathBuf,
     exe: Option<PathBuf>,
     main_thread: Option<MainThread>,
-) -> Box<dyn IconDriver> {
+) -> Box<dyn Platform> {
     Box::new(WindowsDriver {
         data_dir,
         exe,

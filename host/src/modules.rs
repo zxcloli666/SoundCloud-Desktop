@@ -2,12 +2,13 @@ use std::sync::Arc;
 
 use sc_api::Api;
 use sc_app::{Builder, Config};
+use sc_app_icon::AppIcon;
 use sc_link::Link;
 use sc_net::{HealthHandle, Net, NetConfig};
 use sc_netcheck::NetCheckConfig;
 use sc_scrobble::{LastfmKeys, ScrobbleConfig};
 use sc_store::Store;
-use scd_app_icon::AppIconHandle;
+use scd_app_icon::SystemDriver;
 use scd_badge::BadgeHandle;
 use scd_chat::DockHandle;
 use scd_discord::DiscordHandle;
@@ -41,7 +42,8 @@ const CLIENT_PREFIX: &str = "tauri";
 
 pub struct Handles {
     pub health: Option<HealthHandle>,
-    pub app_icon: AppIconHandle,
+    pub app_icon: AppIcon,
+    pub window_icon: Option<Arc<SystemDriver>>,
     pub badge: BadgeHandle,
     pub discord: DiscordHandle,
     pub instance: InstanceHandle,
@@ -67,7 +69,14 @@ pub fn register(
     let settings = sc_settings::register(app, &store)?;
     let desktop = scd_settings::register(app, &store, &keychain)?;
     pins::follow(app, desktop.clone());
-    let app_icon = scd_app_icon::register(app, setup.app_icon);
+    let drivers = setup.app_icon.build(app.config().data_dir.clone());
+    let app_icon = sc_app_icon::register(
+        app,
+        sc_app_icon::Deps {
+            settings: settings.clone(),
+            driver: drivers.driver,
+        },
+    );
     let autostart = scd_autostart::register(app, &store, setup.autostart)?;
     let badge = scd_badge::register(app, setup.badge);
     let notify = scd_notify::register(app, setup.notify);
@@ -195,6 +204,7 @@ pub fn register(
     Ok(Handles {
         health,
         app_icon,
+        window_icon: drivers.window,
         badge,
         discord,
         instance,
