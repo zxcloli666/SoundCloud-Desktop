@@ -1,13 +1,34 @@
-use std::path::{Path, PathBuf};
+#[cfg(any(target_os = "windows", target_os = "linux", test))]
+use std::path::Path;
+use std::path::PathBuf;
 use std::sync::Arc;
+#[cfg(any(target_os = "windows", target_os = "linux", test))]
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::driver::{IconDriver, NoopDriver};
+use image::RgbaImage;
 
 pub type MainThread = Arc<dyn Fn(Box<dyn FnOnce() + Send>) + Send + Sync>;
 
+pub(crate) trait Platform: Send + Sync {
+    fn apply(&self, icon: Option<&RgbaImage>) -> Result<(), String>;
+
+    fn attach_window(&self, _hwnd: isize) {}
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+struct Unsupported;
+
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+impl Platform for Unsupported {
+    fn apply(&self, _icon: Option<&RgbaImage>) -> Result<(), String> {
+        Ok(())
+    }
+}
+
+#[cfg(any(target_os = "windows", target_os = "linux", test))]
 static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
+#[cfg(any(target_os = "windows", target_os = "linux", test))]
 pub(crate) fn atomic_write(path: &Path, content: &[u8]) -> Result<(), String> {
     let parent = path
         .parent()
@@ -31,12 +52,12 @@ pub(crate) fn atomic_write(path: &Path, content: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
-pub(crate) fn create_driver(
+pub(crate) fn create(
     data_dir: PathBuf,
     main_thread: Option<MainThread>,
     xdg_data_dir: Option<PathBuf>,
     exe: Option<PathBuf>,
-) -> Box<dyn IconDriver> {
+) -> Box<dyn Platform> {
     #[cfg(target_os = "macos")]
     {
         let _ = (data_dir, xdg_data_dir, exe);
@@ -55,10 +76,6 @@ pub(crate) fn create_driver(
     #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
     {
         let _ = (data_dir, main_thread, xdg_data_dir, exe);
-        Box::new(NoopDriver)
+        Box::new(Unsupported)
     }
-}
-
-pub(crate) fn noop_driver() -> Box<dyn IconDriver> {
-    Box::new(NoopDriver)
 }

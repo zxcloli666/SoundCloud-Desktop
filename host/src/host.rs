@@ -3,8 +3,9 @@ use std::io;
 use std::sync::Arc;
 
 use sc_app::{App, Config, Ports, Window, WindowState};
+use sc_app_icon::AppIcon;
 use sc_net::{HealthHandle, NetError};
-use scd_app_icon::AppIconHandle;
+use scd_app_icon::SystemDriver;
 use scd_badge::BadgeHandle;
 use scd_chat::DockHandle;
 use scd_dialogs::NativePicker;
@@ -32,7 +33,8 @@ pub struct Host {
     server: Server,
     dev_ui: Option<String>,
     health: Option<HealthHandle>,
-    app_icon: AppIconHandle,
+    app_icon: AppIcon,
+    window_icon: Option<Arc<SystemDriver>>,
     badge: BadgeHandle,
     discord: DiscordHandle,
     instance: InstanceHandle,
@@ -124,6 +126,7 @@ impl Host {
             dev_ui: dev_ui.map(str::to_owned),
             health: handles.health,
             app_icon: handles.app_icon,
+            window_icon: handles.window_icon,
             badge: handles.badge,
             discord: handles.discord,
             instance: handles.instance,
@@ -210,7 +213,7 @@ impl Host {
         &self.wallpaper
     }
 
-    pub fn app_icon(&self) -> &AppIconHandle {
+    pub fn app_icon(&self) -> &AppIcon {
         &self.app_icon
     }
 
@@ -235,7 +238,9 @@ impl Host {
     }
 
     pub fn attach_window_icon(&self, hwnd: isize) {
-        self.app_icon.attach_window(hwnd);
+        if let Some(driver) = &self.window_icon {
+            driver.attach_window(hwnd);
+        }
     }
 
     pub fn attach_badge(&self, hwnd: isize) {

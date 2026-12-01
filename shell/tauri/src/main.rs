@@ -12,6 +12,9 @@ use tokio::sync::broadcast::error::RecvError;
 
 use main_window::{MAIN, MainWindow};
 
+#[cfg(target_os = "linux")]
+const WINDOW_ICON_SIZE: u32 = 256;
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut setup = Setup::installed().expect("failed to resolve app directories");
@@ -158,18 +161,13 @@ fn main() {
 fn follow_linux_window_icon(app: tauri::AppHandle, window: &tauri::WebviewWindow, host: &Host) {
     let icon_handle = host.app_icon().clone();
     let initial = icon_handle.state();
-    if initial.custom {
-        apply_linux_window_icon(
-            window,
-            icon_handle.icon_rgba(scd_app_icon::WINDOW_SIZE_LINUX),
-        );
-    }
+    apply_linux_window_icon(window, icon_handle.icon_rgba(WINDOW_ICON_SIZE));
     let mut last_version = initial.version;
     let mut bus = host.app().store().bus().subscribe();
     tauri::async_runtime::spawn(async move {
         loop {
             match bus.recv().await {
-                Ok(sc_app::Change::Slice(slice)) if &*slice.key == scd_app_icon::SLICE_KEY => {}
+                Ok(sc_app::Change::Slice(slice)) if &*slice.key == sc_app_icon::STATE_KEY => {}
                 Ok(_) => continue,
                 Err(RecvError::Closed) => return,
                 Err(RecvError::Lagged(_)) => {}
@@ -177,7 +175,7 @@ fn follow_linux_window_icon(app: tauri::AppHandle, window: &tauri::WebviewWindow
             let next_version = icon_handle.state().version;
             if next_version != last_version {
                 last_version = next_version;
-                let rgba = icon_handle.icon_rgba(scd_app_icon::WINDOW_SIZE_LINUX);
+                let rgba = icon_handle.icon_rgba(WINDOW_ICON_SIZE);
                 let target = app.clone();
                 let _ = app.run_on_main_thread(move || {
                     if let Some(window) = target.get_webview_window(MAIN) {
@@ -190,7 +188,7 @@ fn follow_linux_window_icon(app: tauri::AppHandle, window: &tauri::WebviewWindow
 }
 
 #[cfg(target_os = "linux")]
-fn apply_linux_window_icon(window: &tauri::WebviewWindow, icon: scd_app_icon::IconRgba) {
+fn apply_linux_window_icon(window: &tauri::WebviewWindow, icon: sc_app_icon::IconRgba) {
     let image = tauri::image::Image::new_owned(icon.rgba, icon.width, icon.height);
     let _ = window.set_icon(image);
 }

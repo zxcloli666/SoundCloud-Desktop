@@ -9,6 +9,7 @@ async fn export_typescript() {
         "{ts}"
     );
     let methods = [
+        "app_icon.set",
         "app_icon.pick",
         "app_icon.reset",
         "autostart.get",
@@ -127,7 +128,7 @@ async fn export_typescript() {
     ];
     let slices = [
         sc_app::WINDOW_KEY,
-        scd_app_icon::SLICE_KEY,
+        sc_app_icon::STATE_KEY,
         scd_discord::SLICE_KEY,
         scd_obs::SLICE_KEY,
         scd_autostart::SLICE_KEY,
@@ -204,7 +205,6 @@ async fn export_typescript() {
     for gone in [
         "dialogs.pick",
         "dialogs.save",
-        "app_icon.set",
         "library.save_track",
         "library.save_cover",
         "library.save_names",

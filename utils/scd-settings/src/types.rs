@@ -1,7 +1,6 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::app_icon::AppIcon;
 use crate::columns::TrackColumns;
 use crate::enums::{
     CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,
@@ -45,7 +44,6 @@ pub struct DesktopSettings {
     pub startup_page: StartupPage,
     pub close_action: CloseAction,
     pub ui_scale: u16,
-    pub app_icon: AppIcon,
     pub mini_player_opacity: Option<f64>,
     pub mini_player_solid: bool,
     pub track_columns: TrackColumns,
@@ -108,7 +106,6 @@ impl Default for DesktopSettings {
             startup_page: StartupPage::Home,
             close_action: CloseAction::Tray,
             ui_scale: 100,
-            app_icon: AppIcon::Ember,
             mini_player_opacity: None,
             mini_player_solid: false,
             track_columns: TrackColumns::default(),

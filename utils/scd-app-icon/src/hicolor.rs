@@ -3,7 +3,6 @@ use std::path::{Path, PathBuf};
 
 use image::RgbaImage;
 
-use crate::picture;
 use crate::platform::atomic_write;
 
 pub(crate) const SIZES: [u32; 5] = [32, 64, 128, 256, 512];
@@ -29,7 +28,8 @@ fn write_size(file: &Path, size: u32, chosen: Option<&RgbaImage>) -> Result<(), 
     let Some(chosen) = chosen else {
         return remove_if_present(file);
     };
-    let png = picture::encode(&picture::fit(chosen, size)).map_err(|error| error.to_string())?;
+    let png =
+        sc_app_icon::encode(&sc_app_icon::fit(chosen, size)).map_err(|error| error.to_string())?;
     if std::fs::read(file).is_ok_and(|saved| saved == png) {
         return Ok(());
     }
@@ -55,7 +55,8 @@ mod tests {
         let icon = RgbaImage::from_pixel(512, 512, Rgba([1, 2, 3, 255]));
         write_icons(&icons, Some(&icon)).unwrap();
         for size in SIZES {
-            let saved = picture::decode(&std::fs::read(icon_file(&icons, size)).unwrap()).unwrap();
+            let saved =
+                sc_app_icon::decode(&std::fs::read(icon_file(&icons, size)).unwrap()).unwrap();
             assert_eq!(saved.dimensions(), (size, size));
         }
         write_icons(&icons, None).unwrap();

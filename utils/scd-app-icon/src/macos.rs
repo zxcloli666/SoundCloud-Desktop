@@ -1,13 +1,15 @@
 use std::ffi::c_int;
 
 use image::RgbaImage;
+use image::imageops;
 use objc2::{AllocAnyThread, MainThreadMarker};
 use objc2_app_kit::{NSApplication, NSImage};
 use objc2_foundation::NSData;
 
-use crate::driver::IconDriver;
-use crate::picture::{self, DOCK_INNER, DOCK_SIZE};
-use crate::platform::MainThread;
+use crate::platform::{MainThread, Platform};
+
+const DOCK_SIZE: u32 = 512;
+const DOCK_INNER: u32 = 412;
 
 unsafe extern "C" {
     fn pthread_main_np() -> c_int;
@@ -21,7 +23,7 @@ struct MacDriver {
     dispatch: Option<MainThread>,
 }
 
-impl IconDriver for MacDriver {
+impl Platform for MacDriver {
     fn apply(&self, icon: Option<&RgbaImage>) -> Result<(), String> {
         let png = icon.map(dock_png).transpose()?;
         if is_main_thread() {
@@ -37,13 +39,13 @@ impl IconDriver for MacDriver {
     }
 }
 
-pub(crate) fn create(dispatch: Option<MainThread>) -> Box<dyn IconDriver> {
+pub(crate) fn create(dispatch: Option<MainThread>) -> Box<dyn Platform> {
     Box::new(MacDriver { dispatch })
 }
 
 fn dock_png(chosen: &RgbaImage) -> Result<Vec<u8>, String> {
-    let framed = picture::with_margin(chosen, DOCK_SIZE, DOCK_INNER);
-    picture::encode(&framed).map_err(|error| error.to_string())
+    let framed = with_margin(chosen, DOCK_SIZE, DOCK_INNER);
+    sc_app_icon::encode(&framed).map_err(|error| error.to_string())
 }
 
 fn set_dock(png: Option<&[u8]>) {
@@ -63,5 +65,34 @@ fn set_dock(png: Option<&[u8]>) {
     };
     unsafe {
         NSApplication::sharedApplication(main_thread).setApplicationIconImage(image.as_deref());
+    }
+}
+
+fn with_margin(picture: &RgbaImage, size: u32, inner: u32) -> RgbaImage {
+    let mut canvas = RgbaImage::new(size, size);
+    let offset = i64::from((size - inner) / 2);
+    imageops::replace(
+        &mut canvas,
+        &sc_app_icon::fit(picture, inner),
+        offset,
+        offset,
+    );
+    canvas
+}
+
+#[cfg(test)]
+mod tests {
+    use image::Rgba;
+
+    use super::*;
+
+    #[test]
+    fn the_margin_is_transparent_and_the_picture_is_centered() {
+        let red = RgbaImage::from_pixel(8, 8, Rgba([255, 0, 0, 255]));
+        let framed = with_margin(&red, 100, 80);
+        assert_eq!(framed.get_pixel(9, 50).0[3], 0);
+        assert_eq!(framed.get_pixel(10, 50).0, [255, 0, 0, 255]);
+        assert_eq!(framed.get_pixel(89, 50).0, [255, 0, 0, 255]);
+        assert_eq!(framed.get_pixel(90, 50).0[3], 0);
     }
 }

@@ -1,15 +1,17 @@
 use sc_app::{Builder, Change};
+use sc_app_icon::{AppIcon, IconRgba, STATE_KEY};
 use sc_i18n::Lang;
 use sc_library::Library;
 use sc_player::Player;
 use sc_settings::{Language, SettingsHandle};
-use scd_app_icon::{AppIconHandle, IconRgba};
 use scd_autostart::AutostartHandle;
 use scd_settings::{CloseAction, DesktopSettingsHandle};
 use scd_tray::{ClosePreference, MenuState, TrayAction, TrayConfig, TrayHandle, TrayIconImage};
 use tokio::sync::broadcast::error::RecvError;
 
 use crate::actions::{self, MediaAction};
+
+const TRAY_SIZE: u32 = 64;
 
 #[allow(clippy::too_many_arguments)]
 pub fn register(
@@ -18,22 +20,20 @@ pub fn register(
     settings: SettingsHandle,
     desktop: DesktopSettingsHandle,
     autostart: AutostartHandle,
-    app_icon: AppIconHandle,
+    app_icon: AppIcon,
     player: Player,
     library: Library,
 ) -> TrayHandle {
     let initial_menu = menu_state_of(&settings, &player, &library);
     let initial_close = map_close_action(desktop.get().close_action);
     let initial_icon = app_icon.state();
-    let mut config = config
+    let config = config
         .with_initial_menu(initial_menu)
         .with_close_preference(initial_close)
         .on_availability(move |available| {
             autostart.set_tray_available(available);
-        });
-    if initial_icon.custom {
-        config = config.with_icon(to_tray_icon(app_icon.tray_icon()));
-    }
+        })
+        .with_icon(to_tray_icon(app_icon.icon_rgba(TRAY_SIZE)));
 
     let runtime = app.runtime().clone();
     let action_player = player.clone();
@@ -69,7 +69,7 @@ pub fn register(
             }
             let next_icon_version = app_icon.state().version;
             if next_icon_version != last_icon_version {
-                follower.set_icon(to_tray_icon(app_icon.tray_icon()));
+                follower.set_icon(to_tray_icon(app_icon.icon_rgba(TRAY_SIZE)));
                 last_icon_version = next_icon_version;
             }
         }
@@ -81,7 +81,7 @@ pub fn register(
 fn is_relevant(key: &str) -> bool {
     key == sc_settings::SLICE_KEY
         || key == scd_settings::SLICE_KEY
-        || key == scd_app_icon::SLICE_KEY
+        || key == STATE_KEY
         || key == sc_player::NOW_KEY
         || key.starts_with(sc_library::REACTION_FAMILY)
 }

@@ -5,12 +5,13 @@ use std::sync::{Arc, Mutex};
 
 use common::{eventually, next_slice, slice, subscribe};
 use reqwest::StatusCode;
-use scd_app_icon::{
-    APP_ICON_EXTENSIONS, AppIconConfig, IconDriver, MEDIA_ROUTE, SLICE_KEY, TRAY_SIZE, default_png,
-};
+use sc_app_icon::{AppIconDriver, Icon, STATE_KEY};
+use scd_app_icon::AppIconConfig;
 use scd_dialogs::{DialogMode, DialogRunner, DialogSpec, DialogsConfig};
 use scd_tray::{MenuChange, TrayBackend, TrayConfig, TrayDriver, TrayIconImage};
 use serde_json::json;
+
+const TRAY_SIZE: u32 = 64;
 
 const RED_PNG: &[u8] = &[
     137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0,
@@ -26,10 +27,6 @@ struct RecordingTray {
 impl RecordingTray {
     fn icons(&self) -> Vec<TrayIconImage> {
         self.icons.lock().unwrap().clone()
-    }
-
-    fn take_icons(&self) -> Vec<TrayIconImage> {
-        std::mem::take(&mut self.icons.lock().unwrap())
     }
 }
 
@@ -52,19 +49,24 @@ impl TrayDriver for RecordingTray {
 }
 
 #[derive(Clone, Default)]
-struct RecordingIconDriver {
-    applied: Arc<Mutex<Vec<bool>>>,
+struct FakeDriver {
+    applied: Arc<Mutex<Vec<String>>>,
 }
 
-impl RecordingIconDriver {
-    fn applied(&self) -> Vec<bool> {
+impl FakeDriver {
+    fn applied(&self) -> Vec<String> {
         self.applied.lock().unwrap().clone()
     }
 }
 
-impl IconDriver for RecordingIconDriver {
-    fn apply(&self, icon: Option<&scd_app_icon::RgbaImage>) -> Result<(), String> {
-        self.applied.lock().unwrap().push(icon.is_some());
+impl AppIconDriver for FakeDriver {
+    fn allows_custom(&self) -> bool {
+        true
+    }
+
+    fn apply(&self, icon: &Icon) -> Result<(), String> {
+        let name = icon.preset().unwrap_or("custom");
+        self.applied.lock().unwrap().push(name.to_owned());
         Ok(())
     }
 }
@@ -86,19 +88,23 @@ impl NativeDialog {
     }
 }
 
+fn is_red(icon: &TrayIconImage) -> bool {
+    icon.width == TRAY_SIZE && icon.height == TRAY_SIZE && icon.rgba[..4] == [255, 0, 0, 255]
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn app_icon_rpc_updates_slice_media_route_and_tray_icon() {
+async fn the_whole_choice_flow_reaches_slice_route_driver_and_tray() {
     let tray = RecordingTray::default();
-    let icon_driver = RecordingIconDriver::default();
+    let driver = FakeDriver::default();
     let dialog = NativeDialog::default();
     let tray_for_host = tray.clone();
-    let icon_for_host = icon_driver.clone();
+    let driver_for_host = driver.clone();
     let runner = dialog.runner();
     let fixture = common::start_custom(
         |_| {},
         move |setup| {
             setup.tray = TrayConfig::custom(Box::new(tray_for_host), None);
-            setup.app_icon = AppIconConfig::custom(Box::new(icon_for_host));
+            setup.app_icon = AppIconConfig::custom(Arc::new(driver_for_host));
             setup.dialogs = DialogsConfig::with_runner(runner);
         },
     )
@@ -106,136 +112,142 @@ async fn app_icon_rpc_updates_slice_media_route_and_tray_icon() {
 
     let cookie = fixture.login().await;
     let mut socket = fixture.socket(&cookie).await;
-    let snapshot = subscribe(&mut socket, &[SLICE_KEY]).await;
-    assert_eq!(
-        slice(&snapshot, SLICE_KEY),
-        &json!({ "custom": false, "version": 0 })
-    );
+    let snapshot = subscribe(&mut socket, &[STATE_KEY]).await;
+    let initial = slice(&snapshot, STATE_KEY);
+    assert_eq!(initial["choice"], "ember");
+    assert_eq!(initial["version"], 0);
+    assert_eq!(initial["customAllowed"], true);
+    assert_eq!(initial["presets"].as_array().unwrap().len(), 21);
+    eventually("the default icon is handed to the driver", || {
+        let driver = driver.clone();
+        async move { driver.applied() == ["ember"] }
+    })
+    .await;
 
-    let media_url = format!("{}/m/{MEDIA_ROUTE}/current", fixture.base);
-    let initial_media = fixture
+    let current = format!("{}/m/app_icon/current", fixture.base);
+    let art = format!("{}/m/app_icon/vinyl.webp", fixture.base);
+    let anonymous = fixture.client.get(&current).send().await.unwrap();
+    assert_eq!(anonymous.status(), StatusCode::UNAUTHORIZED);
+    let shown = fixture
         .client
-        .get(&media_url)
+        .get(&current)
         .header("cookie", &cookie)
         .send()
         .await
         .unwrap();
-    assert_eq!(initial_media.status(), StatusCode::OK);
-    assert_eq!(initial_media.headers()["content-type"], "image/png");
-    assert_eq!(initial_media.bytes().await.unwrap().as_ref(), default_png());
+    assert_eq!(shown.status(), StatusCode::OK);
+    assert_eq!(shown.headers()["content-type"], "image/png");
+    let ember_png = shown.bytes().await.unwrap();
+    let preset = fixture
+        .client
+        .get(&art)
+        .header("cookie", &cookie)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(preset.status(), StatusCode::OK);
+    assert_eq!(preset.headers()["content-type"], "image/webp");
+
+    let ember_tray = fixture.host.app_icon().icon_rgba(TRAY_SIZE);
+    let set = fixture
+        .rpc(&cookie, "app_icon.set", json!({ "id": "vinyl" }))
+        .await;
+    assert_eq!(set["choice"], "vinyl");
+    assert_eq!(set["version"], 1);
+    assert_eq!(next_slice(&mut socket, STATE_KEY).await["choice"], "vinyl");
+    assert_eq!(driver.applied(), ["ember", "vinyl"]);
+    let vinyl_tray = fixture.host.app_icon().icon_rgba(TRAY_SIZE);
+    assert_ne!(vinyl_tray.rgba, ember_tray.rgba);
+    eventually("the tray icon follows the preset", || {
+        let tray = tray.clone();
+        let wanted = vinyl_tray.rgba.clone();
+        async move { tray.icons().last().is_some_and(|icon| icon.rgba == wanted) }
+    })
+    .await;
+    let vinyl_png = fixture
+        .client
+        .get(&current)
+        .header("cookie", &cookie)
+        .send()
+        .await
+        .unwrap()
+        .bytes()
+        .await
+        .unwrap();
+    assert_ne!(vinyl_png, ember_png);
+
+    let unknown = fixture
+        .client
+        .post(format!("{}/rpc/app_icon.set", fixture.base))
+        .header("cookie", &cookie)
+        .json(&json!({ "id": "nope" }))
+        .send()
+        .await
+        .unwrap();
+    assert!(!unknown.status().is_success());
+    assert_eq!(driver.applied(), ["ember", "vinyl"]);
+
+    assert_eq!(
+        fixture.rpc(&cookie, "app_icon.pick", json!(null)).await,
+        json!(null)
+    );
+    assert_eq!(dialog.seen.lock().unwrap().len(), 1);
+    assert_eq!(driver.applied(), ["ember", "vinyl"]);
 
     let picked = fixture.dir.path().join("picked.png");
     std::fs::write(&picked, RED_PNG).unwrap();
-
-    let cancelled = fixture.rpc(&cookie, "app_icon.pick", json!({})).await;
-    assert_eq!(cancelled, json!(null));
-    assert!(icon_driver.applied().is_empty());
-
     *dialog.answer.lock().unwrap() = vec![picked];
-    let label = json!({ "dialog": { "label": "Images" } });
-    let set_out = fixture.rpc(&cookie, "app_icon.pick", label).await;
-    assert_eq!(set_out, json!({ "custom": true, "version": 1 }));
-    {
-        let seen = dialog.seen.lock().unwrap();
-        assert_eq!(seen.len(), 2);
-        assert!(seen.iter().all(|spec| spec.mode == DialogMode::File));
-        let filter = seen[1].filter.as_ref().unwrap();
-        assert_eq!(filter.label, "Images");
-        assert_eq!(filter.extensions, APP_ICON_EXTENSIONS);
-        assert_eq!(
-            seen[0].filter.as_ref().unwrap().label,
-            "*.png, *.jpg, *.jpeg, *.webp"
-        );
-    }
-    assert_eq!(
-        next_slice(&mut socket, SLICE_KEY).await,
-        json!({ "custom": true, "version": 1 })
+    let custom = fixture.rpc(&cookie, "app_icon.pick", json!(null)).await;
+    assert_eq!(custom["choice"], "custom");
+    assert_eq!(custom["version"], 2);
+    assert!(
+        dialog
+            .seen
+            .lock()
+            .unwrap()
+            .iter()
+            .all(|spec| spec.mode == DialogMode::File)
     );
-    assert_eq!(icon_driver.applied(), vec![true]);
-
-    eventually("tray icon follows custom app icon", || {
+    assert_eq!(driver.applied(), ["ember", "vinyl", "custom"]);
+    eventually("the tray icon follows the custom picture", || {
         let tray = tray.clone();
-        async move {
-            tray.icons().last().is_some_and(|icon| {
-                icon.width == TRAY_SIZE
-                    && icon.height == TRAY_SIZE
-                    && icon.rgba[..4] == [255, 0, 0, 255]
-            })
-        }
+        async move { tray.icons().last().is_some_and(is_red) }
     })
     .await;
-    tray.take_icons();
+    assert!(fixture.dir.path().join("app-icon.png").exists());
 
-    let custom_media = fixture
-        .client
-        .get(&media_url)
-        .header("cookie", &cookie)
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(custom_media.status(), StatusCode::OK);
-    let custom_bytes = custom_media.bytes().await.unwrap();
-    assert_ne!(custom_bytes.as_ref(), default_png());
-
-    let reset_out = fixture.rpc(&cookie, "app_icon.reset", json!(null)).await;
-    assert_eq!(reset_out, json!({ "custom": false, "version": 2 }));
-    assert_eq!(
-        next_slice(&mut socket, SLICE_KEY).await,
-        json!({ "custom": false, "version": 2 })
-    );
-    assert_eq!(icon_driver.applied(), vec![true, false]);
-
-    eventually("tray icon restores default on reset", || {
+    let reset = fixture.rpc(&cookie, "app_icon.reset", json!(null)).await;
+    assert_eq!(reset["choice"], "ember");
+    assert_eq!(driver.applied(), ["ember", "vinyl", "custom", "ember"]);
+    eventually("the tray icon leaves the custom picture", || {
         let tray = tray.clone();
-        async move {
-            tray.icons().last().is_some_and(|icon| {
-                icon.width == TRAY_SIZE
-                    && icon.height == TRAY_SIZE
-                    && icon.rgba[..4] != [255, 0, 0, 255]
-            })
-        }
+        async move { tray.icons().last().is_some_and(|icon| !is_red(icon)) }
     })
     .await;
-
-    let reset_media = fixture
-        .client
-        .get(&media_url)
-        .header("cookie", &cookie)
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(reset_media.status(), StatusCode::OK);
-    assert_eq!(reset_media.bytes().await.unwrap().as_ref(), default_png());
+    assert!(!fixture.dir.path().join("app-icon.png").exists());
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn saved_custom_icon_restores_once_at_start_without_reapplying_tray() {
-    let tray = RecordingTray::default();
-    let icon_driver = RecordingIconDriver::default();
-    let tray_for_host = tray.clone();
-    let icon_for_host = icon_driver.clone();
+async fn a_saved_custom_picture_is_restored_once_at_start() {
+    let driver = FakeDriver::default();
+    let driver_for_host = driver.clone();
     let fixture = common::start_custom(
-        |dir| {
-            std::fs::write(dir.join("app-icon.png"), RED_PNG).unwrap();
-        },
-        move |setup| {
-            setup.tray = TrayConfig::custom(Box::new(tray_for_host), None);
-            setup.app_icon = AppIconConfig::custom(Box::new(icon_for_host));
-        },
+        |dir| std::fs::write(dir.join("app-icon.png"), RED_PNG).unwrap(),
+        move |setup| setup.app_icon = AppIconConfig::custom(Arc::new(driver_for_host)),
     )
     .await;
 
-    assert_eq!(
-        fixture.host.app_icon().state(),
-        scd_app_icon::AppIconState {
-            custom: true,
-            version: 0,
-        }
-    );
-    eventually("saved icon applied once at startup", || {
-        let icon_driver = icon_driver.clone();
-        async move { icon_driver.applied() == vec![true] }
+    assert_eq!(fixture.host.app_icon().state().choice, "custom");
+    eventually("the saved picture is applied once", || {
+        let driver = driver.clone();
+        async move { driver.applied() == ["custom"] }
     })
     .await;
-    assert!(tray.icons().is_empty());
+    assert!(is_red_rgba(
+        &fixture.host.app_icon().icon_rgba(TRAY_SIZE).rgba
+    ));
+}
+
+fn is_red_rgba(rgba: &[u8]) -> bool {
+    rgba[..4] == [255, 0, 0, 255]
 }
