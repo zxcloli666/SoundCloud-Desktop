@@ -317,12 +317,14 @@ export type ScrobbleServiceStatus = { available: boolean, profile: ScrobbleProfi
 export type ScrobbleStatus = { lastfm: ScrobbleServiceStatus, listenbrainz: ScrobbleServiceStatus, lastfmAuth: LastfmAuth, lastError: ScrobbleError | null, };
 export type ScrobbleTrackArgs = { track: Scrobble, };
 export type SearchBox = "search" | "discover";
+export type SearchError = "invalid_url" | "unauthorized" | "rate_limited" | "bad_response" | "network";
 export type SearchLayout = "tiles" | "list";
 export type SearchMode = "catalog" | "vibe" | "soundcloud";
 export type SearchPlayback = "similar" | "results";
 export type SearchPrefs = { mode: SearchMode, view: SearchView, layout: SearchLayout, };
 export type SearchSource = "catalog" | "soundcloud";
 export type SearchState = { history: Array<string>, prefs: SearchPrefs, from?: string | null, typed: Typed, discover: Typed, };
+export type SearchStatus = "loading" | "ready" | "error";
 export type SearchView = "covers" | "moments";
 export type ServerMsg = { "type": "slice" } & SliceMsg | { "type": "snapshot" } & SnapshotMsg | { "type": "event" } & EventMsg;
 export type ServiceInfo = { name: string, image: string | null, strategy: string | null, start: number | null, };
@@ -433,7 +435,20 @@ export type Visibility = "public" | "private";
 export type VolumeProbe = { host: string, shape: string, bytes: number, ms: number, cut: boolean, speed: number, };
 export type WaitKind = "syncing" | "stalled";
 export type WaitLane = "read" | "queue" | "other";
+export type WallpaperApiKeyArgs = { apiKey: string, };
+export type WallpaperCategory = "anime" | "general" | "people";
+export type WallpaperDesktopArgs = { enabled: boolean, };
+export type WallpaperDownloadArgs = { url: string, };
+export type WallpaperHit = { id: string, thumb: string, thumbUrl: string, full: string, resolution: string, };
+export type WallpaperItem = { name: string, url: string, };
+export type WallpaperNameArgs = { name: string, };
+export type WallpaperPickArgs = { dialog?: PickText, };
+export type WallpaperRotationArgs = { enabled: boolean, };
 export type WallpaperRotationOrder = "sequence" | "shuffle";
+export type WallpaperSearchArgs = { source: WallpaperSource, query: string, category?: WallpaperCategory, color?: string, adult: boolean, cursor?: string, append: boolean, };
+export type WallpaperSearchState = { key: string, source: WallpaperSource, query: string, items: Array<WallpaperHit>, cursor: string | null, status: SearchStatus, error: SearchError | null, adultActive: boolean, adultNeedsKey: boolean, };
+export type WallpaperSource = "wallhaven" | "pinterest" | "konachan" | "safebooru";
+export type WallpaperState = { name: string | null, url: string | null, opacity: number, dim: number, blur: number, followingDesktop: boolean, desktopAvailable: boolean, desktopLost: boolean, rotation: boolean, rotationNames: Array<string>, rotationMinutes: number, rotationOrder: WallpaperRotationOrder, wallhavenKeySet: boolean, };
 export type WaveTrouble = "error" | "allLiked" | "building" | "cold";
 export type WebProfile = { id: number, kind: string, service: string, title: string, url: string, username?: string | null, };
 export type WindowState = { visible: boolean, focused: boolean, fullscreen: boolean, };
@@ -685,6 +700,17 @@ export type Methods = {
   "tray.hide_popover": { args: null, out: null };
   "tray.show_window": { args: null, out: null };
   "tray.status": { args: null, out: TrayStatus };
+  "wallpaper.clear": { args: null, out: WallpaperState };
+  "wallpaper.delete": { args: WallpaperNameArgs, out: WallpaperState };
+  "wallpaper.download": { args: WallpaperDownloadArgs, out: WallpaperItem };
+  "wallpaper.follow_desktop": { args: WallpaperDesktopArgs, out: WallpaperState };
+  "wallpaper.next": { args: null, out: WallpaperState };
+  "wallpaper.pick": { args: WallpaperPickArgs, out: WallpaperItem | null };
+  "wallpaper.search": { args: WallpaperSearchArgs, out: WallpaperSearchState };
+  "wallpaper.select": { args: WallpaperNameArgs, out: WallpaperState };
+  "wallpaper.set_api_key": { args: WallpaperApiKeyArgs, out: WallpaperState };
+  "wallpaper.set_rotation": { args: WallpaperRotationArgs, out: WallpaperState };
+  "wallpaper.toggle_rotation_item": { args: WallpaperNameArgs, out: WallpaperState };
   "window.close": { args: null, out: null };
   "window.is_fullscreen": { args: null, out: boolean };
   "window.minimize": { args: null, out: null };
@@ -737,6 +763,8 @@ export type Slices = {
   "sound.tokens": SoundTokens;
   "sound.track": SoundTrack;
   "tray.status": TrayStatus;
+  "wallpaper.list": Array<WallpaperItem>;
+  "wallpaper.state": WallpaperState;
   "window.state": WindowState;
 };
 
@@ -758,6 +786,7 @@ export type Families = {
   "upload:": Upload;
   "user:": UserProfile;
   "user_extra:": UserExtra;
+  "wallpaper_search:": WallpaperSearchState;
 };
 
 export type Events = {

@@ -13,6 +13,7 @@ use scd_notify::NotifyConfig;
 use scd_obs::ObsConfig;
 use scd_opener::OpenerConfig;
 use scd_tray::TrayConfig;
+use scd_wallpaper::WallpaperConfig;
 
 use crate::host::StartError;
 
@@ -40,9 +41,11 @@ pub struct Setup {
     pub obs: ObsConfig,
     pub opener: OpenerConfig,
     pub tray: TrayConfig,
+    pub wallpaper: WallpaperConfig,
     pub api: sc_api::Endpoints,
     pub scrobble: sc_scrobble::Endpoints,
     pub bases: sc_cache::Bases,
+    pub images_upstream: String,
     pub health: bool,
     pub ffmpeg: bool,
     pub silent: bool,
@@ -75,6 +78,7 @@ impl Setup {
             notify: NotifyConfig::system(),
             obs: ObsConfig::system(),
             tray: TrayConfig::system(),
+            wallpaper: WallpaperConfig::system(),
             health: true,
             ffmpeg: true,
             ..Self::with_dirs(app_data, cache_dir.join(IDENTIFIER), log_dir)
@@ -113,13 +117,15 @@ impl Setup {
         let for_hotkeys = Arc::clone(&shared);
         let for_media_keys = Arc::clone(&shared);
         let for_notify = Arc::clone(&shared);
+        let for_tray = Arc::clone(&shared);
         self.app_icon.on_main_thread(move |job| for_app_icon(job));
         self.badge.on_main_thread(move |job| for_badge(job));
         self.hotkeys.on_main_thread(move |job| for_hotkeys(job));
         self.media_keys
             .on_main_thread(move |job| for_media_keys(job));
         self.notify.on_main_thread(move |job| for_notify(job));
-        self.tray.on_main_thread(move |job| shared(job));
+        self.tray.on_main_thread(move |job| for_tray(job));
+        self.wallpaper.on_main_thread(move |job| shared(job));
     }
 
     fn with_dirs(data_dir: PathBuf, cache_dir: PathBuf, log_dir: PathBuf) -> Self {
@@ -145,9 +151,11 @@ impl Setup {
             obs: ObsConfig::disabled(),
             opener,
             tray: TrayConfig::disabled(),
+            wallpaper: WallpaperConfig::disabled(),
             api: sc_api::Endpoints::default(),
             scrobble: sc_scrobble::Endpoints::default(),
             bases: sc_cache::Bases::default(),
+            images_upstream: sc_net::image_cache::DEFAULT_UPSTREAM.to_owned(),
             health: false,
             ffmpeg: false,
             silent: false,

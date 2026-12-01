@@ -17,6 +17,7 @@ use scd_notify::NotifyHandle;
 use scd_obs::ObsHandle;
 use scd_opener::SystemOpener;
 use scd_tray::{TrayAction, TrayHandle};
+use scd_wallpaper::WallpaperHandle;
 
 use crate::host::StartError;
 use crate::hotkeys;
@@ -40,6 +41,7 @@ pub struct Handles {
     pub notify: NotifyHandle,
     pub obs: ObsHandle,
     pub tray: TrayHandle,
+    pub wallpaper: WallpaperHandle,
 }
 
 pub fn register(
@@ -58,8 +60,9 @@ pub fn register(
     let instance = scd_instance::register(app, setup.instance, setup.lock)?;
     let notify = scd_notify::register(app, setup.notify);
     scd_opener::register(app, opener);
-    let net = Net::new(net_config(app.config()))?;
+    let net = Net::new(net_config(app.config(), setup.images_upstream))?;
     sc_net::register(app, &net);
+    let wallpaper = scd_wallpaper::register(app, setup.wallpaper, net.clone(), desktop.clone());
     let health = setup.health.then(|| net.start_health_on(app.runtime()));
     sc_netcheck::register(app, net.clone(), netcheck_config());
     let api = Api::new(net.clone(), setup.api);
@@ -134,11 +137,13 @@ pub fn register(
         notify,
         obs,
         tray,
+        wallpaper,
     })
 }
 
-fn net_config(config: &Config) -> NetConfig {
+fn net_config(config: &Config, images_upstream: String) -> NetConfig {
     let mut net = NetConfig::new(&config.data_dir, &config.cache_dir);
+    net.images_upstream = images_upstream;
     net.client_prefix = CLIENT_PREFIX.to_owned();
     net.user_agent = format!("soundcloud-desktop-health/{}", config.version);
     net.app_version = config.version.clone();

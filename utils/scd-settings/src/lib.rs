@@ -181,6 +181,14 @@ impl DesktopSettingsHandle {
         .unwrap_or_else(|_| self.get())
     }
 
+    pub fn update(&self, change: impl FnOnce(&mut DesktopSettings)) -> DesktopSettings {
+        self.edit(|s| {
+            change(s);
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
     pub(crate) fn edit(
         &self,
         change: impl FnOnce(&mut DesktopSettings) -> Result<(), String>,
