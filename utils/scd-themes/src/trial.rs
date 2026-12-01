@@ -110,8 +110,8 @@ impl ThemesManager {
                 handle.abort();
             }
         }
-        self.publish_trial();
         self.publish_active_and_look();
+        self.publish_trial();
         self.publish_custom_css();
         Ok(())
     }
@@ -146,8 +146,8 @@ impl ThemesManager {
         }
         self.collect_garbage(false);
         self.publish_installed();
-        self.publish_trial();
         self.publish_active_and_look();
+        self.publish_trial();
     }
 
     pub(crate) fn revert_trial(&self) {
@@ -167,7 +167,7 @@ impl ThemesManager {
             return;
         }
         self.collect_garbage(true);
-        self.publish_trial();
         self.publish_active_and_look();
+        self.publish_trial();
     }
 }

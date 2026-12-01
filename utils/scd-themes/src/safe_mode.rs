@@ -47,8 +47,8 @@ impl ThemesManager {
         }
         tracing::info!(relaunch, custom_on, theme_on, "safe mode turned styles off");
         self.publish_installed();
-        self.publish_trial();
         self.publish_active_and_look();
+        self.publish_trial();
         self.publish_custom_css();
         if relaunch {
             self.emit_notice(ThemeNoticeKind::SafeModeRelaunch, None, None, None, &[]);

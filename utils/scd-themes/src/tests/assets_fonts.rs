@@ -20,7 +20,7 @@ async fn css_assets_and_fonts_pick_and_remove_with_fake_picker() {
     std::fs::write(&png_path, BASE64.decode(PNG_1X1).unwrap()).unwrap();
     let bad_path = src_dir.path().join("fake.png");
     std::fs::write(&bad_path, b"not a png").unwrap();
-    let font_path = src_dir.path().join("Cool_Font;\"Name.woff2");
+    let font_path = src_dir.path().join("Cool_Font;{Name}.woff2");
     std::fs::write(&font_path, b"wOF2\x00\x01\x00\x00testfontdata").unwrap();
 
     let picker = Arc::new(FakePicker::new(vec![png_path.clone()]));

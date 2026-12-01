@@ -59,8 +59,8 @@ impl ThemesManager {
             data.enabled = true;
         });
         self.publish_installed();
-        self.publish_trial();
         self.publish_active_and_look();
+        self.publish_trial();
         self.publish_custom_css();
         Ok(())
     }

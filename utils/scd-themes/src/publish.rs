@@ -18,8 +18,8 @@ impl ThemesManager {
     pub(crate) fn publish_all(&self) {
         self.publish_catalog();
         self.publish_installed();
-        self.publish_trial();
         self.publish_active_and_look();
+        self.publish_trial();
         self.publish_custom_css();
         self.publish_css_assets();
     }
