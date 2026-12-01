@@ -113,7 +113,7 @@ fn artwork_falls_back_to_the_avatar_and_local_tracks_have_no_link_or_cover() {
     let bare = info_of(&track(json!({ "artwork_url": null })));
     assert_eq!(bare.artwork, None);
     let local = info_of(&track(
-        json!({ "urn": "local:abc", "artwork_url": "file:///x.png" }),
+        json!({ "urn": "local:tracks:abc", "artwork_url": "file:///x.png" }),
     ));
     assert_eq!(local.url, None);
     assert_eq!(local.artwork, None);

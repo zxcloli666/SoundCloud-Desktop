@@ -10,6 +10,7 @@ description = "Discord Rich Presence that follows the player and the Discord set
 discord-rich-presence = "1"
 sc-app.workspace = true
 sc-i18n.workspace = true
+sc-local.workspace = true
 sc-model.workspace = true
 sc-player.workspace = true
 sc-settings.workspace = true

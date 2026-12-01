@@ -84,7 +84,7 @@ pub fn register(
     let auth = sc_auth::register(app, &store, &api)?;
     let scrobbler =
         sc_scrobble::register(app, net.clone(), &store, scrobble_config(setup.scrobble))?;
-    let (player, library, lyrics) = playback::register(
+    let (player, library, lyrics, local) = playback::register(
         app,
         Playback {
             net: net.clone(),
@@ -96,6 +96,7 @@ pub fn register(
             bases: setup.bases,
             ffmpeg: setup.ffmpeg,
             silent: setup.silent,
+            video_source: setup.video_source,
         },
     )?;
     let tray = tray::register(
@@ -182,10 +183,13 @@ pub fn register(
     let tray_for_media = tray.clone();
     let media_keys = scd_media_keys::register(
         app,
-        setup.media_keys.on_shell(move |event| match event {
-            MediaShellEvent::Raise => tray_for_media.trigger_action(TrayAction::ShowWindow),
-            MediaShellEvent::Quit => tray_for_media.trigger_action(TrayAction::Quit),
-        }),
+        setup
+            .media_keys
+            .with_local_covers(Arc::new(move |urn| local.cover_path(urn)))
+            .on_shell(move |event| match event {
+                MediaShellEvent::Raise => tray_for_media.trigger_action(TrayAction::ShowWindow),
+                MediaShellEvent::Quit => tray_for_media.trigger_action(TrayAction::Quit),
+            }),
         player,
     );
     Ok(Handles {

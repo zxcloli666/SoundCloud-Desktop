@@ -12,6 +12,7 @@ bytes = "1"
 futures-util = "0.3"
 sc-app.workspace = true
 sc-i18n.workspace = true
+sc-local.workspace = true
 sc-model.workspace = true
 sc-net.workspace = true
 sc-player.workspace = true

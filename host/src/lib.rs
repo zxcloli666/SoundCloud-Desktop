@@ -2,6 +2,7 @@ mod actions;
 mod chat;
 mod chat_follow;
 mod decrypt;
+mod drops;
 mod host;
 mod hotkeys;
 mod lyrics;

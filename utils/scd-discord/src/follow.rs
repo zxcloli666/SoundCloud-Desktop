@@ -14,8 +14,6 @@ use tokio::sync::watch;
 use crate::input::{Input, Prefs, TrackInfo};
 use crate::status::DiscordStatus;
 
-const LOCAL_PREFIX: &str = "local:";
-
 pub(crate) struct Sources {
     pub player: Player,
     pub settings: SettingsHandle,
@@ -120,7 +118,7 @@ fn prefs_of(settings: &scd_settings::DesktopSettings) -> Prefs {
 }
 
 fn info_of(track: &Track) -> TrackInfo {
-    let local = track.urn.starts_with(LOCAL_PREFIX);
+    let local = sc_local::is_local_urn(&track.urn);
     let primary = artist_display(track).primary;
     let artist = if primary.trim().is_empty() {
         track.user.username.clone()

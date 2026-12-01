@@ -1,6 +1,8 @@
 #![allow(dead_code)]
 
-use std::path::Path;
+pub mod media_files;
+
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -148,6 +150,13 @@ fn wav() -> String {
     bytes.extend(samples.to_le_bytes());
     bytes.resize(bytes.len() + samples as usize, b'@');
     String::from_utf8(bytes).expect("an 8-bit wav of plain ascii bytes")
+}
+
+pub fn picking(answer: Vec<PathBuf>) -> scd_dialogs::DialogRunner {
+    Arc::new(move |_| {
+        let answer = answer.clone();
+        Box::pin(async move { Ok(answer) })
+    })
 }
 
 pub fn legacy_files(dir: &Path) {

@@ -1,3 +1,4 @@
+mod cover;
 mod driver;
 #[cfg(target_os = "linux")]
 mod linux;
@@ -24,6 +25,7 @@ use tokio::task::AbortHandle;
 use crate::driver::NoopDriver;
 use crate::session::{SessionArgs, ShellCallback};
 
+pub use crate::cover::LocalCovers;
 pub use crate::driver::MediaKeysDriver;
 pub use crate::metadata::{cover_url_of, duration_of, metadata_of, secs_to_duration};
 pub use crate::platform::{DISPLAY_NAME, MPRIS_BUS_SUFFIX, MainThread, SEEK_STEP_SECS};
@@ -45,6 +47,7 @@ pub struct MediaKeysConfig {
     backend: Backend,
     main_thread: Option<MainThread>,
     on_shell: Option<ShellCallback>,
+    local_covers: Option<LocalCovers>,
     sync_interval: Duration,
 }
 
@@ -54,6 +57,7 @@ impl MediaKeysConfig {
             backend: Backend::System,
             main_thread: None,
             on_shell: None,
+            local_covers: None,
             sync_interval: POSITION_SYNC_INTERVAL,
         }
     }
@@ -84,6 +88,11 @@ impl MediaKeysConfig {
 
     pub fn on_shell(mut self, callback: impl Fn(MediaShellEvent) + Send + Sync + 'static) -> Self {
         self.on_shell = Some(Arc::new(callback));
+        self
+    }
+
+    pub fn with_local_covers(mut self, covers: LocalCovers) -> Self {
+        self.local_covers = Some(covers);
         self
     }
 
@@ -155,6 +164,7 @@ pub fn register(app: &mut Builder, config: MediaKeysConfig, player: Player) -> M
     let disabled = matches!(config.backend, Backend::Disabled);
     let main_thread = config.main_thread;
     let on_shell = config.on_shell;
+    let local_covers = config.local_covers;
     let sync_interval = config.sync_interval;
 
     let (driver, events_rx): (Arc<dyn MediaKeysDriver>, Option<_>) = match config.backend {
@@ -176,6 +186,7 @@ pub fn register(app: &mut Builder, config: MediaKeysConfig, player: Player) -> M
             events_rx,
             shell_tx: shell_tx.clone(),
             on_shell,
+            local_covers,
             sync_interval,
         };
         app.runtime().spawn(session::run(args)).abort_handle()

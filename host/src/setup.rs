@@ -54,6 +54,7 @@ pub struct Setup {
     pub health: bool,
     pub ffmpeg: bool,
     pub silent: bool,
+    pub video_source: sc_video::SourceRule,
     pub lock: Option<InstanceLock>,
 }
 
@@ -189,6 +190,7 @@ impl Setup {
             health: false,
             ffmpeg: false,
             silent: false,
+            video_source: sc_video::SourceRule::Storage,
             lock: None,
         }
     }

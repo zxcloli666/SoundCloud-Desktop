@@ -31,12 +31,13 @@ pub struct Playback {
     pub bases: Bases,
     pub ffmpeg: bool,
     pub silent: bool,
+    pub video_source: sc_video::SourceRule,
 }
 
 pub fn register(
     app: &mut Builder,
     playback: Playback,
-) -> Result<(Player, Library, Lyrics), StartError> {
+) -> Result<(Player, Library, Lyrics, sc_local::Local), StartError> {
     let cache_dir = app.config().cache_dir.clone();
     let player = sc_player::register(app, &playback.store, &playback.api, Timing::default())?;
     let transcoder = Arc::new(FfmpegTranscoder::new(cache_dir.join(FFMPEG_DIR)));
@@ -47,7 +48,7 @@ pub fn register(
     let cache = sc_cache::register(
         app,
         Deps {
-            net: playback.net,
+            net: playback.net.clone(),
             api: playback.api.clone(),
             auth: playback.auth.clone(),
             store: playback.store.clone(),
@@ -57,6 +58,14 @@ pub fn register(
             decryptor: Some(Arc::new(Decrypt)),
             prefs: prefs::follow(app, playback.settings.clone()),
             playing: player.playing(),
+        },
+    )?;
+    let local = sc_local::register(
+        app,
+        &playback.store,
+        sc_local::Deps {
+            player: Some(player.clone()),
+            ..sc_local::Deps::default()
         },
     )?;
     let engine = Engine::start(EngineConfig {
@@ -72,9 +81,16 @@ pub fn register(
             auth: playback.auth.clone(),
             scrobbler: Some(playback.scrobbler),
             pace: Pace::default(),
-            local: None,
+            local: Some(Arc::new(local.clone())),
         },
     );
+    let mut video = sc_video::Deps::new(
+        playback.net.clone(),
+        player.clone(),
+        playback.settings.clone(),
+    );
+    video.source = playback.video_source;
+    sc_video::register(app, video);
     sc_sound::register(
         app,
         &playback.store,
@@ -109,5 +125,5 @@ pub fn register(
             timing: sc_lyrics::Timing::default(),
         },
     )?;
-    Ok((player, library, lyrics))
+    Ok((player, library, lyrics, local))
 }

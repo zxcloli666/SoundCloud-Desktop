@@ -22,6 +22,7 @@ sc-chat-runtime.workspace = true
 sc-i18n.workspace = true
 sc-library.workspace = true
 sc-link.workspace = true
+sc-local.workspace = true
 sc-lyrics.workspace = true
 sc-net.workspace = true
 sc-netcheck.workspace = true
@@ -32,6 +33,7 @@ sc-scrobble.workspace = true
 sc-settings.workspace = true
 sc-sound.workspace = true
 sc-store.workspace = true
+sc-video.workspace = true
 scd-app-icon = { path = "../utils/scd-app-icon" }
 scd-autostart = { path = "../utils/scd-autostart" }
 scd-badge = { path = "../utils/scd-badge" }
@@ -75,3 +77,4 @@ sha2 = "0.10.9"
 tempfile = "3.27.0"
 tokio-tungstenite = "0.28"
 uuid = "1"
+url = "2"

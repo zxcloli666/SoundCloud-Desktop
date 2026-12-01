@@ -101,7 +101,7 @@ fn menu_state_of(settings: &SettingsHandle, player: &Player, library: &Library) 
     let can_like = now
         .track
         .as_deref()
-        .is_some_and(|urn| !urn.starts_with("local:"));
+        .is_some_and(|urn| !sc_local::is_local_urn(urn));
     let liked = now
         .track
         .as_deref()
