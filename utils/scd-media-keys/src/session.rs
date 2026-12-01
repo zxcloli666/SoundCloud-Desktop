@@ -3,11 +3,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use sc_app::{Change, Store};
+use sc_model::Track;
 use sc_player::{DECK_KEY, NOW_KEY, Player, PlayerEvent, QUEUE_KEY, TrackStart};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::{broadcast, mpsc};
 use tokio::time::{Instant, Sleep};
 
+use crate::cover::{LocalCovers, file_cover_url};
 use crate::driver::MediaKeysDriver;
 use crate::metadata::{deck_duration_of, duration_of, metadata_of, secs_to_duration};
 use crate::types::{MediaKeyEvent, MediaShellEvent, PlaybackState, TrackMetadata};
@@ -23,6 +25,7 @@ pub(crate) struct SessionArgs {
     pub events_rx: Option<mpsc::UnboundedReceiver<MediaKeyEvent>>,
     pub shell_tx: broadcast::Sender<MediaShellEvent>,
     pub on_shell: Option<ShellCallback>,
+    pub local_covers: Option<LocalCovers>,
     pub sync_interval: Duration,
 }
 
@@ -32,6 +35,7 @@ struct Session {
     store: Store,
     shell_tx: broadcast::Sender<MediaShellEvent>,
     on_shell: Option<ShellCallback>,
+    local_covers: Option<LocalCovers>,
     periodic_sync: bool,
     sync_interval: Duration,
     last_metadata: Option<TrackMetadata>,
@@ -50,6 +54,7 @@ pub(crate) async fn run(args: SessionArgs) {
         store: args.store,
         shell_tx: args.shell_tx,
         on_shell: args.on_shell,
+        local_covers: args.local_covers,
         periodic_sync,
         sync_interval: args.sync_interval,
         last_metadata: None,
@@ -113,6 +118,17 @@ pub(crate) async fn run(args: SessionArgs) {
 }
 
 impl Session {
+    fn meta(&self, track: &Track) -> TrackMetadata {
+        let mut meta = metadata_of(track, deck_duration_of(&self.store, &track.urn));
+        if meta.cover_url.is_none()
+            && let Some(covers) = &self.local_covers
+            && let Some(path) = covers(&track.urn)
+        {
+            meta.cover_url = file_cover_url(&path);
+        }
+        meta
+    }
+
     fn sync_initial(&mut self, timer_armed: &mut bool, sync_sleep: Pin<&mut Sleep>) {
         if self.player.current().is_some() {
             self.sync_full(timer_armed, sync_sleep);
@@ -125,7 +141,7 @@ impl Session {
             return;
         };
         let now = self.player.now();
-        let meta = metadata_of(&track, deck_duration_of(&self.store, &track.urn));
+        let meta = self.meta(&track);
         let playback = playback_of(now.playing, self.player.position());
         if self.last_metadata.as_ref() != Some(&meta) {
             self.driver.set_metadata(&meta);
@@ -146,10 +162,7 @@ impl Session {
         if self.player.now().play_seq > start.play_seq {
             return;
         }
-        let meta = metadata_of(
-            &start.track,
-            deck_duration_of(&self.store, &start.track.urn),
-        );
+        let meta = self.meta(&start.track);
         let meta_changed = self.last_metadata.as_ref() != Some(&meta);
         let seq_changed = self.last_play_seq != Some(start.play_seq);
         let playing_changed = self.last_playing != Some(start.playing);
@@ -172,7 +185,7 @@ impl Session {
             self.clear_if_needed(timer_armed);
             return;
         };
-        let meta = metadata_of(&track, deck_duration_of(&self.store, &track.urn));
+        let meta = self.meta(&track);
         if self.last_metadata.as_ref() != Some(&meta) {
             self.driver.set_metadata(&meta);
             self.last_metadata = Some(meta);
@@ -212,7 +225,7 @@ impl Session {
             self.clear_if_needed(timer_armed);
             return;
         };
-        let meta = metadata_of(&track, deck_duration_of(&self.store, &track.urn));
+        let meta = self.meta(&track);
         if self.last_metadata.as_ref() == Some(&meta) {
             return;
         }

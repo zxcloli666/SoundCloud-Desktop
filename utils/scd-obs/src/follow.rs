@@ -16,8 +16,6 @@ use crate::input::{Clock, Input, Prefs, TrackInfo};
 use crate::status::ObsStatus;
 use crate::view::now_ms;
 
-const LOCAL_PREFIX: &str = "local:";
-
 pub(crate) struct Sources {
     pub player: Player,
     pub settings: SettingsHandle,
@@ -153,7 +151,7 @@ pub(crate) fn prefs_of(settings: &DesktopSettings) -> Prefs {
 }
 
 pub(crate) fn info_of(track: &Track) -> TrackInfo {
-    let local = track.urn.starts_with(LOCAL_PREFIX);
+    let local = sc_local::is_local_urn(&track.urn);
     let primary = artist_display(track).primary;
     let artist = if primary.trim().is_empty() {
         track.user.username.clone()

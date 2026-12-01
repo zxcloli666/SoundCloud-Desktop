@@ -148,6 +148,11 @@ impl SystemOpener {
         self.execute(OpenAction::OpenDir(resolved))
     }
 
+    fn reveal_known(&self, path: &Path) -> Result<(), OpenerError> {
+        let resolved = paths::resolve_existing(path)?;
+        self.execute(OpenAction::Reveal(resolved))
+    }
+
     fn execute(&self, action: OpenAction) -> Result<(), OpenerError> {
         match &self.config.runner {
             Some(runner) => runner(action),
@@ -162,7 +167,7 @@ impl Opener for SystemOpener {
     }
 
     fn reveal_path(&self, path: &Path) -> Result<(), PortError> {
-        SystemOpener::reveal(self, path).map_err(Into::into)
+        self.reveal_known(path).map_err(Into::into)
     }
 }
 

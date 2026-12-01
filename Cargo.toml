@@ -30,6 +30,7 @@ sc-chat-app = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = 
 sc-chat-runtime = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-app = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-library = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-local = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-link = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-lyrics = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-palette = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
@@ -38,4 +39,5 @@ sc-rpc = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewr
 sc-scrobble = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-settings = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-sound = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-video = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }

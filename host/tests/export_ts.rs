@@ -103,6 +103,27 @@ async fn export_typescript() {
         "themes.clear_error",
         "palette.cover",
         "palette.scene",
+        "local.pick_files",
+        "local.pick_folders",
+        "local.rescan",
+        "local.check_missing",
+        "local.remove_tracks",
+        "local.remove_folder",
+        "local.reveal",
+        "local.play",
+        "local.play_next",
+        "local.playlist_create",
+        "local.set_query",
+        "video.fetch",
+        "video.ahead",
+        "video.cache_size",
+        "video.cache_clear",
+        "video.report",
+        "video.media_error",
+        "video.retry",
+        "video.claim",
+        "video.release",
+        "video.set_env",
     ];
     let slices = [
         sc_app::WINDOW_KEY,
@@ -159,6 +180,13 @@ async fn export_typescript() {
         sc_link::APPROVE_KEY,
         sc_link::PHONE_KEY,
         sc_link::MOBILE_KEY,
+        sc_local::LIBRARY_KEY,
+        sc_local::VIEW_KEY,
+        sc_local::IMPORT_KEY,
+        sc_local::TRACK_FAMILY,
+        sc_local::PLAYLIST_FAMILY,
+        sc_video::NOW_KEY,
+        sc_video::SYNC_KEY,
     ];
     let events = [
         sc_chat_app::OPEN_EVENT,
@@ -168,6 +196,7 @@ async fn export_typescript() {
         scd_tray::POPOVER_EVENT,
         scd_tray::CLOSE_PROMPT_EVENT,
         scd_themes::NOTICE_EVENT,
+        sc_local::IMPORTED_EVENT,
     ];
     for key in methods.into_iter().chain(slices).chain(events) {
         assert!(ts.contains(&format!("\"{key}\": ")), "{key} missing");
@@ -204,6 +233,10 @@ async fn export_typescript() {
         "ChatBadge",
         "DockLayout",
         "LinkIntent",
+        "LocalImportResult",
+        "LocalTrackItem",
+        "VideoNow",
+        "VideoSync",
     ] {
         assert!(names.contains(chat_type), "{chat_type} missing");
     }

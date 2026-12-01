@@ -32,7 +32,7 @@ pub fn dispatch(action: MediaAction, player: &Player, library: &Library, runtime
         MediaAction::Mute => player.toggle_mute(),
         MediaAction::Like => {
             if let Some(track) = player.current()
-                && !track.urn.starts_with("local:")
+                && !sc_local::is_local_urn(&track.urn)
             {
                 let liked = library.reaction(&track.urn).liked;
                 let urn = track.urn.clone();

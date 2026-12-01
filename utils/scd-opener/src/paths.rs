@@ -4,6 +4,22 @@ use std::path::{Path, PathBuf};
 
 use crate::OpenerError;
 
+pub(crate) fn resolve_existing(path: &Path) -> Result<PathBuf, OpenerError> {
+    if path.as_os_str().is_empty() {
+        return Err(OpenerError::NotFound("path is empty".to_owned()));
+    }
+    if !path.is_absolute() {
+        return Err(OpenerError::OutsideRoots(format!(
+            "path must be absolute: {}",
+            path.display()
+        )));
+    }
+    fs::canonicalize(path).map_err(|err| match err.kind() {
+        ErrorKind::NotFound => OpenerError::NotFound(format!("path not found: {}", path.display())),
+        _ => OpenerError::Launch(format!("cannot resolve path {}: {err}", path.display())),
+    })
+}
+
 pub(crate) fn resolve_in_roots(path: &Path, roots: &[PathBuf]) -> Result<PathBuf, OpenerError> {
     if path.as_os_str().is_empty() {
         return Err(OpenerError::NotFound("path is empty".to_owned()));
@@ -46,6 +62,25 @@ pub(crate) fn resolve_dir_in_roots(path: &Path, roots: &[PathBuf]) -> Result<Pat
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_existing_absolute_path_resolves_anywhere() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("song.flac");
+        fs::write(&file, "x").unwrap();
+        assert_eq!(
+            resolve_existing(&file).unwrap(),
+            fs::canonicalize(&file).unwrap()
+        );
+        assert!(matches!(
+            resolve_existing(&dir.path().join("gone.flac")),
+            Err(OpenerError::NotFound(_))
+        ));
+        assert!(matches!(
+            resolve_existing(Path::new("song.flac")),
+            Err(OpenerError::OutsideRoots(_))
+        ));
+    }
 
     #[test]
     fn allows_files_and_dirs_inside_roots() {

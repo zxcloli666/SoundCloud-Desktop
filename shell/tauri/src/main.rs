@@ -7,7 +7,7 @@ use std::sync::Arc;
 use scd_host::{Host, Setup};
 use scd_tray::{CloseDecision, TrayShellEvent};
 use tauri::webview::NewWindowResponse;
-use tauri::{Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{DragDropEvent, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tokio::sync::broadcast::error::RecvError;
 
 use main_window::{MAIN, MainWindow};
@@ -120,6 +120,15 @@ fn main() {
                 }
                 WindowEvent::Focused(_) | WindowEvent::Resized(_) => {
                     main_window::report(window.app_handle());
+                }
+                WindowEvent::DragDrop(drag) => {
+                    let host = window.app_handle().state::<Host>();
+                    match drag {
+                        DragDropEvent::Enter { paths, .. } => host.drag_enter(paths),
+                        DragDropEvent::Leave => host.drag_leave(),
+                        DragDropEvent::Drop { paths, .. } => host.drop_paths(paths.clone()),
+                        _ => {}
+                    }
                 }
                 _ => {}
             }
