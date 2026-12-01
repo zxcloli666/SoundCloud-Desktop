@@ -37,6 +37,7 @@ scd-keychain = { path = "../utils/scd-keychain" }
 scd-media-keys = { path = "../utils/scd-media-keys" }
 scd-netprobe = { path = "../utils/scd-netprobe" }
 scd-notify = { path = "../utils/scd-notify" }
+scd-obs = { path = "../utils/scd-obs" }
 scd-opener = { path = "../utils/scd-opener" }
 scd-settings = { path = "../utils/scd-settings" }
 scd-transcode = { path = "../utils/scd-transcode" }
@@ -50,6 +51,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 [dev-dependencies]
 sc-api = { workspace = true, features = ["testing"] }
 sc-notify.workspace = true
+bytes = "1"
 futures-util = "0.3"
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 tempfile = "3.27.0"

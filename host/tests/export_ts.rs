@@ -51,6 +51,7 @@ async fn export_typescript() {
         sc_app::WINDOW_KEY,
         scd_app_icon::SLICE_KEY,
         scd_discord::SLICE_KEY,
+        scd_obs::SLICE_KEY,
         scd_autostart::SLICE_KEY,
         scd_hotkeys::SLICE_KEY,
         scd_instance::SLICE_KEY,

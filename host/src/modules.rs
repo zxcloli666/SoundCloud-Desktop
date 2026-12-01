@@ -14,6 +14,7 @@ use scd_instance::InstanceHandle;
 use scd_media_keys::{MediaKeysHandle, MediaShellEvent};
 use scd_netprobe::{OsNetProbe, OsSystemProxy};
 use scd_notify::NotifyHandle;
+use scd_obs::ObsHandle;
 use scd_opener::SystemOpener;
 use scd_tray::{TrayAction, TrayHandle};
 
@@ -36,6 +37,7 @@ pub struct Handles {
     pub hotkeys: HotkeysHandle,
     pub media_keys: MediaKeysHandle,
     pub notify: NotifyHandle,
+    pub obs: ObsHandle,
     pub tray: TrayHandle,
 }
 
@@ -67,7 +69,7 @@ pub fn register(
     let (player, library) = playback::register(
         app,
         Playback {
-            net,
+            net: net.clone(),
             api,
             auth,
             store,
@@ -88,6 +90,14 @@ pub fn register(
     let discord = scd_discord::register(
         app,
         setup.discord,
+        player.clone(),
+        settings.clone(),
+        desktop.clone(),
+    );
+    let obs = scd_obs::register(
+        app,
+        setup.obs,
+        net,
         player.clone(),
         settings.clone(),
         desktop.clone(),
@@ -120,6 +130,7 @@ pub fn register(
         hotkeys,
         media_keys,
         notify,
+        obs,
         tray,
     })
 }

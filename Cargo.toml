@@ -1,5 +1,5 @@
 [workspace]
-members = ["utils/scd-app-icon", "utils/scd-autostart", "utils/scd-badge", "utils/scd-dialogs", "utils/scd-discord", "utils/scd-hotkeys", "utils/scd-http", "utils/scd-instance", "utils/scd-keychain", "utils/scd-media-keys", "utils/scd-netprobe", "utils/scd-notify", "utils/scd-opener", "utils/scd-settings", "utils/scd-transcode", "utils/scd-tray", "host", "shell/tauri"]
+members = ["utils/scd-app-icon", "utils/scd-autostart", "utils/scd-badge", "utils/scd-dialogs", "utils/scd-discord", "utils/scd-hotkeys", "utils/scd-http", "utils/scd-instance", "utils/scd-keychain", "utils/scd-media-keys", "utils/scd-netprobe", "utils/scd-notify", "utils/scd-obs", "utils/scd-opener", "utils/scd-settings", "utils/scd-transcode", "utils/scd-tray", "host", "shell/tauri"]
 exclude = [
     "desktop/src-tauri",
     "utils/call",
