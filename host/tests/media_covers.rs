@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 mod common;
 
 use std::fs;
@@ -37,7 +39,6 @@ impl Recorder {
     }
 }
 
-#[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn local_tracks_reach_the_media_keys_with_a_file_cover_only_when_one_exists() {
     let music = tempfile::tempdir().unwrap();
