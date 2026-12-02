@@ -84,10 +84,11 @@ const STEMS: &[(&str, Gender)] = &[
 pub fn gender_of(word: &str) -> Option<Gender> {
     let mut best: Option<(usize, Gender)> = None;
     for (stem, gender) in STEMS {
-        if let Some(rest) = word.strip_prefix(stem) {
-            if rest.chars().count() <= 3 && best.is_none_or(|(len, _)| stem.len() > len) {
-                best = Some((stem.len(), *gender));
-            }
+        if let Some(rest) = word.strip_prefix(stem)
+            && rest.chars().count() <= 3
+            && best.is_none_or(|(len, _)| stem.len() > len)
+        {
+            best = Some((stem.len(), *gender));
         }
     }
     best.map(|(_, g)| g)

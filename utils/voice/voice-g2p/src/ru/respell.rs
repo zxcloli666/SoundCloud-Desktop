@@ -95,10 +95,9 @@ fn replace(letters: &mut Vec<Letter>, from: &str, to: &str) {
             if let Some(l) = new.last_mut() {
                 l.end = last.end;
             }
-            if stressed {
-                if let Some(pos) = new.iter().position(|l| "аеёиоуыэюя".contains(l.c)) {
-                    new[pos].stressed = true;
-                }
+            if stressed && let Some(pos) = new.iter().position(|l| "аеёиоуыэюя".contains(l.c))
+            {
+                new[pos].stressed = true;
             }
             let n = new.len();
             letters.splice(i..i + from.len(), new);

@@ -173,9 +173,7 @@ fn sentence_end(text: &[char]) -> Option<usize> {
         if loud && closed == run {
             return Some(closed);
         }
-        let Some(next) = text.get(space).copied() else {
-            return None;
-        };
+        let next = text.get(space).copied()?;
         let continues = next.is_lowercase() || DASHES.contains(&next);
         let ends = match (loud, mark.len() == 1 && mark[0] == '.') {
             (true, _) => !continues,

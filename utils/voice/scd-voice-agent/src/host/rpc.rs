@@ -33,6 +33,18 @@ pub struct VoiceAnswerArgs {
 
 #[derive(Debug, Clone, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
+pub struct VoiceUndoArgs {
+    pub id: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct VoiceHoldArgs {
+    pub on: bool,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct VoiceMeterArgs {
     pub on: bool,
 }
@@ -94,7 +106,10 @@ pub fn register_methods(app: &mut Builder) {
         .method("voice.preview_stop", preview_stop)
         .method("voice.headset_learn", headset_learn)
         .method("voice.headset_learn_stop", headset_learn_stop)
-        .method("voice.mic_access", mic_access);
+        .method("voice.mic_access", mic_access)
+        .method("voice.undo", undo)
+        .method("voice.island_hold", island_hold)
+        .method("voice.island_close", island_close);
 }
 
 async fn start(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
@@ -206,5 +221,28 @@ async fn headset_learn_stop(app: App, _: ()) -> Result<(), RpcError> {
 async fn mic_access(app: App, _: ()) -> Result<(), RpcError> {
     let running = running(&app)?;
     access::mic(&running.link, running.opener.as_ref());
+    Ok(())
+}
+
+async fn undo(app: App, args: VoiceUndoArgs) -> Result<bool, RpcError> {
+    let link = link(&app)?;
+    let answer = {
+        let exec = link.exec.lock().unwrap_or_else(PoisonError::into_inner);
+        exec.as_ref()
+            .ok_or_else(|| RpcError::new("voice_unavailable", "commands are not running"))?
+            .undo(args.id)
+    };
+    answer
+        .await
+        .map_err(|error| RpcError::internal(error.to_string()))
+}
+
+async fn island_hold(app: App, args: VoiceHoldArgs) -> Result<(), RpcError> {
+    link(&app)?.island.hold(args.on);
+    Ok(())
+}
+
+async fn island_close(app: App, _: ()) -> Result<(), RpcError> {
+    link(&app)?.island.close();
     Ok(())
 }

@@ -1,6 +1,4 @@
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -14,167 +12,19 @@ use scd_hotkeys::{
 };
 use scd_media_keys::HeadsetHook;
 use scd_opener::{OpenAction, OpenerConfig, SystemOpener};
-use scd_voice_agent::{Commands, Permission, VoiceHost, VoiceMic, VoiceSetup};
+use scd_voice_agent::{Commands, Permission, Port, Source, VoiceHost, VoiceMic, VoiceSetup};
 use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use ts_rs::TS;
-use voice_audio::source::{Msg, OpenFn, SourceCtx};
-use voice_audio::{Capture, Device, DeviceList, RefTap, Transport};
-use voice_engine::{Ask, Clip, Output, Said, Server, Sink, Stream, Voice};
+use voice_audio::source::OpenFn;
+use voice_audio::{Capture, DeviceList, RefTap};
+use voice_engine::{Server, Voice};
 
+use super::fakes::{Calls, FakeOutput, one_device, silent};
 use super::{Started, start_with};
 
 pub const HOTKEY: &str = "Control+Alt+KeyV";
-
-#[derive(Clone, Default)]
-pub struct Calls(pub Arc<Mutex<Vec<String>>>);
-
-impl Calls {
-    pub fn list(&self) -> Vec<String> {
-        self.0.lock().unwrap().clone()
-    }
-
-    fn push(&self, call: String) {
-        self.0.lock().unwrap().push(call);
-    }
-}
-
-pub struct FakeOutput {
-    pub calls: Calls,
-    pub hushed: Mutex<Arc<AtomicBool>>,
-}
-
-impl Output for FakeOutput {
-    fn duck(&self, level: f32) {
-        self.calls.push(format!("duck {level:.2}"));
-    }
-
-    fn reference(&self, on: bool) {
-        self.calls.push(format!("reference {on}"));
-    }
-
-    fn device(&self) -> Option<String> {
-        None
-    }
-
-    fn speak(&self, stream: Stream) -> Result<Receiver<()>, String> {
-        let calls = self.calls.clone();
-        let hushed = Arc::new(AtomicBool::new(false));
-        let previous = std::mem::replace(&mut *self.hushed.lock().unwrap(), hushed.clone());
-        previous.store(true, Ordering::Relaxed);
-        let (tx, rx) = channel();
-        std::thread::spawn(move || {
-            let mut stream = stream;
-            let rate = stream.rate();
-            let started = Instant::now();
-            let mut count = 0;
-            while !hushed.load(Ordering::Relaxed) {
-                let due = (started.elapsed().as_secs_f64() * rate as f64) as usize;
-                let wanted = due.saturating_sub(count);
-                let played: Vec<f32> = stream.by_ref().take(wanted).collect();
-                count += played.len();
-                if played.len() < wanted {
-                    break;
-                }
-                std::thread::sleep(Duration::from_millis(5));
-            }
-            calls.push(format!("speak {count} at {rate}"));
-            let _ = tx.send(());
-        });
-        Ok(rx)
-    }
-
-    fn hush(&self) {
-        self.calls.push("hush".into());
-        self.hushed.lock().unwrap().store(true, Ordering::Relaxed);
-    }
-}
-
-pub struct Tone(pub usize);
-
-impl Voice for Tone {
-    fn rate(&self) -> u32 {
-        24_000
-    }
-
-    fn say(&mut self, _: &str, sink: &mut dyn Sink) -> Result<(), String> {
-        for _ in 0..self.0 {
-            if !sink.wanted() {
-                return Ok(());
-            }
-            sink.audio(vec![0.25; 2400]);
-            std::thread::sleep(Duration::from_millis(100));
-        }
-        Ok(())
-    }
-}
-
-pub struct Served(pub Clip);
-
-impl Server for Served {
-    fn say(&self, _: &Ask, _: &dyn Fn() -> bool) -> Result<Said, String> {
-        Ok(Said {
-            clip: Clip {
-                samples: self.0.samples.clone(),
-                rate: self.0.rate,
-            },
-            revision: None,
-        })
-    }
-}
-
-pub fn silent() -> OpenFn {
-    Arc::new(|ctx: SourceCtx| {
-        let _ = ctx.ready.send(Ok(()));
-        while !ctx.stop.load(Ordering::Relaxed) {
-            let _ = ctx.out.send(Msg::Chunk {
-                input: ctx.input,
-                samples: vec![0.0; 160],
-                rate: 16_000,
-            });
-            std::thread::sleep(Duration::from_millis(10));
-        }
-    })
-}
-
-pub fn feeding(samples: Vec<f32>, rate: u32) -> OpenFn {
-    Arc::new(move |ctx: SourceCtx| {
-        let _ = ctx.ready.send(Ok(()));
-        let started = Instant::now();
-        let per = rate as usize / 100;
-        let mut all = samples.clone();
-        all.extend(std::iter::repeat_n(0.0, rate as usize * 12));
-        for (at, chunk) in all.chunks(per).enumerate() {
-            if ctx.stop.load(Ordering::Relaxed) {
-                return;
-            }
-            let due = started + Duration::from_millis(10) * at as u32;
-            std::thread::sleep(due.saturating_duration_since(Instant::now()));
-            let _ = ctx.out.send(Msg::Chunk {
-                input: ctx.input,
-                samples: chunk.to_vec(),
-                rate,
-            });
-        }
-        while !ctx.stop.load(Ordering::Relaxed) {
-            std::thread::sleep(Duration::from_millis(5));
-        }
-    })
-}
-
-pub fn one_device() -> DeviceList {
-    DeviceList {
-        inputs: vec![Device {
-            id: "mic".into(),
-            name: "Built-in Microphone".into(),
-            transport: Transport::Builtin,
-            default: true,
-            group: None,
-        }],
-        outputs: Vec::new(),
-    }
-}
 
 pub struct FakePermission {
     pub mic: Mutex<VoiceMic>,
@@ -222,6 +72,7 @@ impl Registrar for Keys {
 #[serde(rename_all = "camelCase")]
 pub struct FakeAuth {
     pub premium: bool,
+    pub logged_in: bool,
 }
 
 pub struct Plan {
@@ -232,6 +83,7 @@ pub struct Plan {
     pub voice: Option<Arc<Mutex<dyn Voice>>>,
     pub models: Option<PathBuf>,
     pub commands: Option<Commands>,
+    pub bind: Option<(Arc<dyn Port>, Arc<dyn Source>)>,
     pub premium: bool,
     pub mic: VoiceMic,
     pub manifest: Option<(voice_models::Manifest, voice_models::Options)>,
@@ -249,6 +101,7 @@ impl Default for Plan {
             voice: None,
             models: None,
             commands: None,
+            bind: None,
             premium: true,
             mic: VoiceMic::Granted,
             manifest: None,
@@ -266,6 +119,7 @@ pub struct Rig {
     pub opens: Arc<Mutex<Vec<OpenAction>>>,
     pub permission: Arc<FakePermission>,
     pub auth: sc_app::Slice<FakeAuth>,
+    pub owned: sc_app::Slice<Value>,
     pub dir: tempfile::TempDir,
 }
 
@@ -336,14 +190,17 @@ pub fn rig(plan: Plan) -> Rig {
             .push(parse_accelerator(accelerator).unwrap().id());
     }
     let mut slot = None;
+    let mut owned_slot = None;
     let started = start_with(dir.path(), Language::Ru, |builder| {
         let auth = builder.slice(
             "auth.session",
             FakeAuth {
                 premium: plan.premium,
+                logged_in: true,
             },
         );
         slot = Some(auth);
+        owned_slot = Some(builder.slice("library.owned", json!({"epoch": 0})));
         let recorded = opens.clone();
         let opener = SystemOpener::new(OpenerConfig::new(Vec::new()).with_runner(Arc::new(
             move |action| {
@@ -396,6 +253,9 @@ pub fn rig(plan: Plan) -> Rig {
             setup,
         })
     });
+    if let Some((port, source)) = plan.bind {
+        scd_voice_agent::bind_with(&started.app, port, source, Duration::from_millis(300));
+    }
     Rig {
         started,
         calls,
@@ -404,6 +264,7 @@ pub fn rig(plan: Plan) -> Rig {
         opens,
         permission,
         auth: slot.unwrap(),
+        owned: owned_slot.unwrap(),
         dir,
     }
 }

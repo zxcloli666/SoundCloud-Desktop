@@ -148,7 +148,7 @@ impl Acc {
         let tail = self.cur % 100;
         let ok = match w {
             Word::Zero => !self.open,
-            Word::Unit(_) => tail == 0 || (tail >= 20 && tail % 10 == 0),
+            Word::Unit(_) => tail == 0 || (tail >= 20 && tail.is_multiple_of(10)),
             Word::Teen(_) | Word::Ten(_) => tail == 0,
             Word::Hundred(_) => self.cur == 0,
             Word::Hundreds => self.cur < 10,

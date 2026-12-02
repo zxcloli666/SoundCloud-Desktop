@@ -41,14 +41,15 @@ fn on_the_same_scale(said: &[Tok], mut sized: Vec<Tok>) -> Vec<Tok> {
     let number = |toks: &[Tok]| toks.iter().rposition(|t| numbers::is_number(&t.w));
     let sets = intent::detect(said).intent == Intent::VolumeSet;
     let named = sized.iter().any(|t| unit(&t.w));
-    if let (true, false, Some(was), Some(now)) = (sets, named, number(said), number(&sized)) {
-        if !tenth(&said[was]) && tenth(&sized[now]) {
-            let percent = Tok {
-                w: PERCENT.into(),
-                amb: false,
-            };
-            sized.insert(now + 1, percent);
-        }
+    if let (true, false, Some(was), Some(now)) = (sets, named, number(said), number(&sized))
+        && !tenth(&said[was])
+        && tenth(&sized[now])
+    {
+        let percent = Tok {
+            w: PERCENT.into(),
+            amb: false,
+        };
+        sized.insert(now + 1, percent);
     }
     sized
 }

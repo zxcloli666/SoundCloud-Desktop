@@ -126,12 +126,13 @@ fn segments(letters: &[Letter]) -> Vec<Seg> {
                     segs.push(Seg::J);
                 }
                 let mut v = vowel(l, &segs, iotate);
-                if l.c == 'и' && l.start {
-                    if let Some(Seg::C(c)) = segs.last() {
-                        if !c.soft && !always_soft(c.c) {
-                            v.letter = 'ы';
-                        }
-                    }
+                if l.c == 'и'
+                    && l.start
+                    && let Some(Seg::C(c)) = segs.last()
+                    && !c.soft
+                    && !always_soft(c.c)
+                {
+                    v.letter = 'ы';
                 }
                 segs.push(Seg::V(v));
             }
@@ -156,11 +157,11 @@ fn vowel(l: Letter, segs: &[Seg], iotated: bool) -> Vow {
     }
 }
 
-fn assimilate(segs: &mut Vec<Seg>) {
-    if let Some(Seg::C(last)) = segs.last_mut() {
-        if let Some(v) = voiceless_of(last.c) {
-            last.c = v;
-        }
+fn assimilate(segs: &mut [Seg]) {
+    if let Some(Seg::C(last)) = segs.last_mut()
+        && let Some(v) = voiceless_of(last.c)
+    {
+        last.c = v;
     }
     let n = segs.len();
     for i in (0..n.saturating_sub(1)).rev() {
@@ -199,11 +200,12 @@ fn assimilate(segs: &mut Vec<Seg>) {
 fn merge_long(segs: Vec<Seg>) -> Vec<Seg> {
     let mut out: Vec<Seg> = Vec::new();
     for seg in segs {
-        if let (Seg::C(cur), Some(Seg::C(prev))) = (seg, out.last_mut()) {
-            if cur.c == prev.c && cur.soft == prev.soft {
-                prev.long = true;
-                continue;
-            }
+        if let (Seg::C(cur), Some(Seg::C(prev))) = (seg, out.last_mut())
+            && cur.c == prev.c
+            && cur.soft == prev.soft
+        {
+            prev.long = true;
+            continue;
         }
         out.push(seg);
     }

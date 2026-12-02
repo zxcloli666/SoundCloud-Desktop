@@ -29,6 +29,7 @@ mod speak;
 mod speaker;
 mod speech;
 mod stream;
+mod timing;
 mod tts;
 mod turn;
 mod voices;
@@ -54,15 +55,15 @@ pub use config::{
     SpeakMode, Wake,
 };
 pub use event::{
-    Ahead, CommandEvent, DecisionEvent, EntityEvent, ErrorEvent, Event, HeardEvent, LevelEvent,
-    Looked, Outcome, PartialEvent, ScoredEvent, Source, Spoke, State, StateEvent, Timed, TurnEvent,
-    WakeEvent,
+    CommandEvent, DecisionEvent, EntityEvent, ErrorEvent, Event, HeardEvent, LevelEvent, Outcome,
+    PartialEvent, SaidEvent, ScoredEvent, Source, State, StateEvent, TurnEvent, WakeEvent,
 };
 pub use gesture::{LEARN_FOR, Learned, Learner, Press, Presses, Signal, WINDOW};
 pub use models::{ASR_EN, ASR_RU, EXACT_EN, EXACT_RU, VAD, hearing, required};
 pub use output::Output;
 pub use server::{Ask, Said, Server};
 pub use stream::{Resampled, Stream};
+pub use timing::{Ahead, Looked, Spoke, Timed};
 pub use tts::Voice;
 pub use turn::Chat;
 pub use voice_qwen::Sink;

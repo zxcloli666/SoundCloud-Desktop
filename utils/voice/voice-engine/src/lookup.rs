@@ -7,8 +7,8 @@ use voice_nlu::{Kind, Variant};
 use voice_resolve::{Entity, Lookup};
 
 use crate::catalog::Catalog;
-use crate::event::{Looked, Timed};
 use crate::memory::Memory;
+use crate::timing::{Looked, Timed};
 
 const STOPPED: &str = "the lookup stopped";
 

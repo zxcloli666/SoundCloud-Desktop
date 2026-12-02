@@ -1,44 +1,62 @@
+mod exec;
 mod handle;
 mod held;
 mod history;
 mod host;
 mod hotkey;
 mod ids;
+mod island;
 mod legacy;
+mod library;
 mod live;
 mod normalize;
 mod notes;
 mod patch;
+mod readings;
 mod register;
 mod rpc;
 mod shown;
+mod texts;
 mod types;
 mod voices;
 mod wake;
 
+pub use exec::{
+    Deps, Playing, Port, Repeat, Runner, Sink, StepKind, StepResult, TARGETS, View, invoke,
+};
 pub use handle::{Clock, VoiceHandle};
 pub use history::{
     HISTORY_CAP, VoiceEntityKind, VoiceHistoryRow, VoiceIntent, VoiceRowReply, VoiceRowResult,
     VoiceSource, VoiceToolMark,
 };
 pub use host::{
-    ApiCatalog, ApiServer, CaptureFactory, Commands, HeadsetPort, Link, MainThread, OutputFactory,
-    Permission, Running, SystemPermission, Voice, VoiceAnswerArgs, VoiceHost, VoiceMeterArgs,
-    VoiceModelArgs, VoicePreviewArgs, VoiceSetup, VoiceSourceArgs, VoiceTextArgs,
+    ApiCatalog, ApiServer, CaptureFactory, Commands, HeadsetPort, Link, MainThread, OWNED_SETTLE,
+    OutputFactory, Permission, Running, SystemPermission, Voice, VoiceAnswerArgs, VoiceHoldArgs,
+    VoiceHost, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs, VoiceSetup, VoiceSourceArgs,
+    VoiceTextArgs, VoiceUndoArgs, bind, bind_with,
 };
 pub use hotkey::{DUPLICATE as HOTKEY_DUPLICATE, INVALID as HOTKEY_INVALID};
 pub use ids::VoiceModelId;
+pub use island::{
+    AFTER_SPEECH_MS, ASKING_MS, Cancel, FAILED_MS, Island, NOT_FOUND_MS, READ_BASE_MS, READ_MAX_MS,
+    READ_PER_CHAR_MS, UNDO_WINDOW_MS, VoiceChatPhase, VoiceIsland, VoiceIslandEntity,
+    VoiceIslandItem, VoiceIslandView,
+};
 pub use legacy::{READINGS_CAP, Reading};
+pub use library::{Answer, Later, Lists, Said, Source};
 pub use live::*;
 pub use notes::{NOTE_MAX, NOTES_CAP};
 pub use patch::{
     VoiceActivationPatch, VoiceBoostsPatch, VoiceFollowPatch, VoiceListenPatch, VoiceListenerPatch,
     VoicePatch, VoiceRelationPatch, VoiceSpeakPatch, VoiceWakePatch,
 };
+pub use readings::{learned, marked, spoken};
 pub use register::{
     CONFIG_KEY, HISTORY_KEY, NOTES_KEY, VoiceDeps, WAKE_KEY, register, system_clock,
 };
 pub use rpc::VoiceNoteArgs;
+pub use shown::Shown;
+pub use texts::{Reply, ReplyKey, Vars, address_of, reply};
 pub use types::*;
 pub use voices::{DEFAULT_VOICE, VoiceGender, has_server_voice, known_voice, voice_gender};
 pub use wake::{VoiceWake, VoiceWakeHour, WAKE_WINDOW_MS, WakeMark};

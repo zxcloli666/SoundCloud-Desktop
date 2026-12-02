@@ -2,8 +2,9 @@ mod common;
 
 use std::sync::{Arc, Mutex};
 
+use common::fakes::Tone;
 use common::http::{Response, serve};
-use common::rig::{HOTKEY, Plan, Tone, eventually, rig};
+use common::rig::{HOTKEY, Plan, eventually, rig};
 use scd_voice_agent::VoiceMic;
 use serde_json::{Value, json};
 use voice_engine::{Command, Outcome};
@@ -176,7 +177,10 @@ async fn losing_star_stops_the_engine() {
     enable(&rig).await;
     rig.say("включи басту");
     eventually("speaking", || phase(&rig) == "speaking").await;
-    rig.auth.set(common::rig::FakeAuth { premium: false });
+    rig.auth.set(common::rig::FakeAuth {
+        premium: false,
+        logged_in: true,
+    });
     eventually("idle without star", || phase(&rig) == "idle").await;
     eventually("access knows", || {
         rig.slice("voice.access")["star"] == false
@@ -184,7 +188,10 @@ async fn losing_star_stops_the_engine() {
     .await;
     assert!(rig.calls.list().contains(&"hush".to_owned()));
     assert_eq!(rig.slice("voice.activation")["hotkey"], Value::Null);
-    rig.auth.set(common::rig::FakeAuth { premium: true });
+    rig.auth.set(common::rig::FakeAuth {
+        premium: true,
+        logged_in: true,
+    });
     eventually("star is back", || rig.slice("voice.access")["star"] == true).await;
     eventually("the key is back", || {
         rig.slice("voice.activation")["hotkey"]["status"] == "ok"

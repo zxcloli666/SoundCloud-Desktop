@@ -66,6 +66,10 @@ impl Pump {
             Event::State(event) => {
                 let next = phase(event.state);
                 let was = slices.state.get().phase;
+                let previewing = slices.preview.get().playing.is_some();
+                self.link
+                    .island
+                    .state(next, Some(source(event.source)), event.follow, previewing);
                 slices.state.change(|state| {
                     if next == VoicePhase::Listening {
                         state.error = None;
@@ -104,9 +108,15 @@ impl Pump {
                     partial: String::new(),
                     final_text: command.heard.clone(),
                 });
-                match &self.link.commands {
-                    Some(commands) => commands(&self.link, *command),
-                    None => self.link.send(Command::Done {
+                let exec = self
+                    .link
+                    .exec
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                match (&self.link.commands, exec.as_ref()) {
+                    (Some(commands), _) => commands(&self.link, *command),
+                    (None, Some(exec)) => exec.enqueue(*command),
+                    (None, None) => self.link.send(Command::Done {
                         id: command.id,
                         outcome: Outcome {
                             ok: true,
@@ -116,6 +126,7 @@ impl Pump {
                 }
             }
             Event::Error(error) => {
+                self.link.island.failed(error.code);
                 if error.code == "tts_failed" {
                     self.link
                         .previewing

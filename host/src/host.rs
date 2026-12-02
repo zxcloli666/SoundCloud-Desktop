@@ -117,6 +117,7 @@ impl Host {
         let mut builder = App::builder(config, Handle::current(), ports);
         let handles = modules::register(&mut builder, setup, opener)?;
         let app = builder.build();
+        scd_voice_agent::bind(&app);
         outputs::refresh_on_focus(&app);
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),

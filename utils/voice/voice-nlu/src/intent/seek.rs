@@ -65,14 +65,14 @@ fn time(c: &Ctx) -> Time {
             i += 1;
             continue;
         }
-        if ONE_AND_HALF.contains(&w) {
-            if let Some(per) = unit_secs(c.at(i + 1)) {
-                t.secs += per * 3 / 2;
-                t.found = true;
-                t.measured = true;
-                i += 2;
-                continue;
-            }
+        if ONE_AND_HALF.contains(&w)
+            && let Some(per) = unit_secs(c.at(i + 1))
+        {
+            t.secs += per * 3 / 2;
+            t.found = true;
+            t.measured = true;
+            i += 2;
+            continue;
         }
         let halved = english::half(c, i).map(|said| (said, false));
         let spoken = halved.or_else(|| english::position(c, i).map(|said| (said, true)));
@@ -99,15 +99,14 @@ fn time(c: &Ctx) -> Time {
             if given.is_some() {
                 t.measured |= count != 1;
                 at += 1;
-            } else if per == 60 {
-                if let Some(extra) = numbers::value(c.at(at)) {
-                    if unit_secs(c.at(at + 1)).is_none() {
-                        t.secs += extra;
-                        t.clock = true;
-                        t.measured = true;
-                        at += 1;
-                    }
-                }
+            } else if per == 60
+                && let Some(extra) = numbers::value(c.at(at))
+                && unit_secs(c.at(at + 1)).is_none()
+            {
+                t.secs += extra;
+                t.clock = true;
+                t.measured = true;
+                at += 1;
             }
             let half = half_after(c, at);
             if half > 0 {
@@ -160,14 +159,14 @@ fn time(c: &Ctx) -> Time {
         if half > 0 {
             t.secs += per / 2;
             i += half;
-        } else if per == 60 {
-            if let Some(extra) = numbers::value(c.at(i)) {
-                let followed = unit_secs(c.at(i + 1)).is_some();
-                if !followed {
-                    t.secs += extra;
-                    t.clock = true;
-                    i += 1;
-                }
+        } else if per == 60
+            && let Some(extra) = numbers::value(c.at(i))
+        {
+            let followed = unit_secs(c.at(i + 1)).is_some();
+            if !followed {
+                t.secs += extra;
+                t.clock = true;
+                i += 1;
             }
         }
     }
@@ -376,11 +375,12 @@ pub fn detect(c: &Ctx) -> Option<Detected> {
         return Some(Detected::new(intent, vec![]).number(secs));
     }
 
-    if c.len() <= 5 && (c.has(RESTART) || c.has(&["начала"])) && !t.found {
-        if c.has(FROM_THE_TOP) || (c.has(&["с", "в"]) && c.has(&["начала", "начало"]))
-        {
-            return Some(Detected::new(Intent::SeekTo, vec![]).number(0));
-        }
+    if c.len() <= 5
+        && (c.has(RESTART) || c.has(&["начала"]))
+        && !t.found
+        && (c.has(FROM_THE_TOP) || (c.has(&["с", "в"]) && c.has(&["начала", "начало"])))
+    {
+        return Some(Detected::new(Intent::SeekTo, vec![]).number(0));
     }
     None
 }

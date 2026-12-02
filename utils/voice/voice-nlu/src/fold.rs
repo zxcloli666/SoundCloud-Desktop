@@ -117,7 +117,7 @@ fn split_words(text: &str) -> Vec<String> {
 fn dedupe(s: &str) -> String {
     let mut out = String::new();
     for c in s.chars() {
-        if out.chars().last() != Some(c) || c.is_ascii_digit() {
+        if !out.ends_with(c) || c.is_ascii_digit() {
             out.push(c);
         }
     }
@@ -154,13 +154,7 @@ fn cyrillic(word: &str) -> String {
             'и' | 'ы' => "i",
             'й' => {
                 let before_vowel = next.is_some_and(is_cyr_vowel);
-                if before_vowel && !prev.is_some_and(is_cyr_vowel) {
-                    ""
-                } else if before_vowel {
-                    ""
-                } else {
-                    "i"
-                }
+                if before_vowel { "" } else { "i" }
             }
             'к' => "k",
             'л' => "l",
@@ -228,9 +222,7 @@ fn latin(word: &str) -> String {
     };
     let mut out = String::new();
     let mut i = 0;
-    if at(0, "kn") {
-        i = 1;
-    } else if at(0, "wr") {
+    if at(0, "kn") || at(0, "wr") {
         i = 1;
     } else if at(0, "wh") {
         out.push('v');
@@ -322,9 +314,9 @@ fn latin(word: &str) -> String {
                 }
             }
             'y' => {
-                if is_vowel_letter(next) && (i == 0 || !is_vowel_letter(prev)) {
-                } else if is_vowel_letter(prev) {
-                } else {
+                let silent = (is_vowel_letter(next) && (i == 0 || !is_vowel_letter(prev)))
+                    || is_vowel_letter(prev);
+                if !silent {
                     out.push('i');
                 }
             }
@@ -408,7 +400,7 @@ pub fn skeleton(key: &str) -> String {
             'Z' | 'C' | 'J' => 'S',
             other => other,
         };
-        if out.chars().last() != Some(m) {
+        if !out.ends_with(m) {
             out.push(m);
         }
     }
@@ -481,18 +473,18 @@ pub fn distance(a: &str, b: &str) -> f32 {
     for j in 0..b.len() {
         prev.push(prev[j] + indel_cost(b[j]));
     }
-    for i in 0..a.len() {
+    for &ai in &a {
         let mut cur = Vec::with_capacity(b.len() + 1);
-        cur.push(prev[0] + indel_cost(a[i]));
+        cur.push(prev[0] + indel_cost(ai));
         for j in 0..b.len() {
             let sub = prev[j]
-                + sub_cost(a[i], b[j])
-                    * if is_vowel(a[i]) && is_vowel(b[j]) {
+                + sub_cost(ai, b[j])
+                    * if is_vowel(ai) && is_vowel(b[j]) {
                         vowel_scale
                     } else {
                         1.0
                     };
-            let del = prev[j + 1] + indel_cost(a[i]);
+            let del = prev[j + 1] + indel_cost(ai);
             let ins = cur[j] + indel_cost(b[j]);
             cur.push(sub.min(del).min(ins));
         }

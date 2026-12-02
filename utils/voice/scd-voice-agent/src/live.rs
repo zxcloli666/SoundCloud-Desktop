@@ -11,6 +11,8 @@ pub const DEVICES_KEY: &str = "voice.devices";
 pub const MODELS_KEY: &str = "voice.models";
 pub const ACTIVATION_KEY: &str = "voice.activation";
 pub const PREVIEW_KEY: &str = "voice.preview";
+pub const ISLAND_KEY: &str = "voice.island";
+pub const UNDO_KEY: &str = "voice.undo";
 pub const MODEL_FAMILY: &str = "voice_model:";
 pub const LEVEL_EVENT: &str = "voice.level";
 
@@ -164,4 +166,11 @@ pub struct VoicePreview {
 pub struct VoiceLevel {
     pub input: String,
     pub rms: f32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+pub struct VoiceUndo {
+    pub id: String,
+    #[ts(type = "number")]
+    pub until: i64,
 }

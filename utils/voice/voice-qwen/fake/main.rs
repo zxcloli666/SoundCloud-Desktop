@@ -16,7 +16,7 @@ fn main() {
     let devices: Vec<(&str, &str)> = plan.lines().filter_map(|l| l.split_once(' ')).collect();
     let asked = match args.get(3) {
         Some(name) => devices.iter().position(|(device, _)| device == name),
-        None => Some(0).filter(|_| !devices.is_empty()),
+        None => (!devices.is_empty()).then_some(0),
     };
     let mut out = io::stdout().lock();
     let Some(at) = asked else {

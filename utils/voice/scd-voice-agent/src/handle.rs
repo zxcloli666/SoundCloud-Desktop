@@ -7,7 +7,7 @@ use scd_settings::DesktopSettingsHandle;
 use tokio::task::AbortHandle;
 
 use crate::held::Held;
-use crate::history::VoiceHistoryRow;
+use crate::history::{HISTORY_CAP, VoiceHistoryRow};
 use crate::legacy::Reading;
 use crate::patch::{VoicePatch, apply};
 use crate::types::{VoiceConfig, VoiceConfigView, VoiceHeadsetGesture};
@@ -57,6 +57,32 @@ impl VoiceHandle {
         self.config
             .change(|config| apply(config, patch, &desktop))?;
         Ok(self.config.get().view())
+    }
+
+    pub fn add_row(&self, row: VoiceHistoryRow) {
+        let _ = self.history.change(|rows| -> Result<(), Infallible> {
+            rows.retain(|seen| seen.id != row.id);
+            rows.insert(0, row);
+            rows.truncate(HISTORY_CAP);
+            Ok(())
+        });
+    }
+
+    pub fn mark_undone(&self, id: &str) {
+        let _ = self.history.change(|rows| -> Result<(), Infallible> {
+            if let Some(row) = rows.iter_mut().find(|row| row.id == id) {
+                row.undoable = false;
+            }
+            Ok(())
+        });
+    }
+
+    pub fn learn_readings(&self, pairs: &[(String, String)]) {
+        let known = self.readings.get();
+        let next = crate::readings::learned(&known, pairs);
+        if next != known {
+            self.readings.set(next);
+        }
     }
 
     pub fn clear_history(&self) {

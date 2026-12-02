@@ -43,6 +43,7 @@ pub struct Scored {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "decision", rename_all = "snake_case")]
+#[allow(clippy::large_enum_variant)]
 pub enum Decision {
     Act {
         pick: Scored,

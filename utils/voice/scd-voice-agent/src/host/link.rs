@@ -11,7 +11,9 @@ use voice_resolve::Library;
 use super::catalog::ApiCatalog;
 use super::setup::{Commands, Permission};
 use super::slices::Slices;
+use crate::exec::Executor;
 use crate::handle::VoiceHandle;
+use crate::island::Island;
 use crate::types::VoiceConfig;
 
 pub struct Link {
@@ -25,6 +27,8 @@ pub struct Link {
     pub hotkeys: HotkeysHandle,
     pub listing: fn() -> DeviceList,
     pub commands: Option<Commands>,
+    pub island: Island,
+    pub exec: Mutex<Option<Executor>>,
     pub star: AtomicBool,
     pub meter: AtomicBool,
     pub devices: Mutex<Option<DeviceList>>,
