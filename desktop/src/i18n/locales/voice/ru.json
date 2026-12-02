@@ -216,7 +216,9 @@
         "open_rooms": "Открытые комнаты",
         "go_plus_quality": "Go+ для UQ",
         "ask_user": "Слушаю",
-        "talk_mode": "Беседа"
+        "talk_mode": "Беседа",
+        "open_news": "Открыть новости",
+        "latest_news": "Последняя новость"
       }
     },
     "you": {

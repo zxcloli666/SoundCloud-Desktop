@@ -19,6 +19,7 @@ pub struct Slices {
     pub chat: Shown<VoiceChat>,
     pub progress: Family<VoiceModelProgress>,
     pub level: Event<VoiceLevel>,
+    pub open_news: Event<()>,
 }
 
 impl Slices {
@@ -45,6 +46,7 @@ impl Slices {
             chat: Shown::new(app.slice(CHAT_KEY, VoiceChat::default())),
             progress: app.family(MODEL_FAMILY),
             level: app.event(LEVEL_EVENT),
+            open_news: app.event(OPEN_NEWS_EVENT),
         }
     }
 }

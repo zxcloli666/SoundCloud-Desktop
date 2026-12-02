@@ -25,6 +25,7 @@ sc-import = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "r
 sc-model = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-net = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-netcheck = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-news = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-notify = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-cache = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-chat = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }

@@ -92,6 +92,51 @@ async fn offer_slice_holds_one_pending_offer_and_answer_controls_opening() {
 }
 
 #[tokio::test]
+async fn offer_rpc_queues_one_url_for_confirmation() {
+    let h = Harness::new();
+    let url = "https://discord.gg/xQcGBP8fGG";
+
+    assert_eq!(
+        h.app
+            .dispatch("opener.offer", json!({ "url": "javascript:alert(1)" }))
+            .await
+            .unwrap(),
+        json!(false)
+    );
+    assert_eq!(h.handle.slice().get(), OpenerOffer { url: None });
+
+    assert_eq!(
+        h.app
+            .dispatch("opener.offer", json!({ "url": url }))
+            .await
+            .unwrap(),
+        json!(true)
+    );
+    assert_eq!(
+        h.handle.slice().get(),
+        OpenerOffer {
+            url: Some(url.to_owned()),
+        }
+    );
+
+    assert_eq!(
+        h.app
+            .dispatch("opener.offer", json!({ "url": "https://example.com/next" }))
+            .await
+            .unwrap(),
+        json!(false)
+    );
+    assert_eq!(h.handle.slice().get().url.as_deref(), Some(url));
+
+    h.app
+        .dispatch("opener.answer", json!({ "open": true }))
+        .await
+        .unwrap();
+    assert_eq!(h.handle.slice().get(), OpenerOffer { url: None });
+    assert_eq!(h.taken(), vec![OpenAction::OpenUrl(url.to_owned())]);
+}
+
+#[tokio::test]
 async fn failed_answer_still_clears_pending_offer() {
     let h = Harness::failing();
     let policy = NavigationPolicy::loopback(41234, None);
@@ -199,6 +244,16 @@ async fn open_settings_rpc_builds_os_url_or_returns_unsupported() {
 #[tokio::test]
 async fn rpc_rejects_unknown_fields() {
     let h = Harness::new();
+    let err = h
+        .app
+        .dispatch(
+            "opener.offer",
+            json!({ "url": "https://example.com", "extra": 1 }),
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(err.code, "bad_args");
+
     let err = h
         .app
         .dispatch("opener.answer", json!({ "open": true, "extra": 1 }))

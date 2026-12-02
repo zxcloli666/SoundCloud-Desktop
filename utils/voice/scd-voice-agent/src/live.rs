@@ -18,6 +18,7 @@ pub const REPLY_KEY: &str = "voice.reply";
 pub const CHAT_KEY: &str = "voice.chat";
 pub const MODEL_FAMILY: &str = "voice_model:";
 pub const LEVEL_EVENT: &str = "voice.level";
+pub const OPEN_NEWS_EVENT: &str = "voice.open_news";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]

@@ -1,7 +1,9 @@
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 
 use sc_diag_app::LogSink;
+use sc_news::NewsConfig;
 use scd_app_icon::AppIconConfig;
 use scd_badge::BadgeConfig;
 use scd_boot::BootState;
@@ -57,6 +59,7 @@ pub struct Setup {
     pub keychain: KeychainConfig,
     pub chat: ChatSetup,
     pub media_keys: MediaKeysConfig,
+    pub news: NewsConfig,
     pub notify: NotifyConfig,
     pub obs: ObsConfig,
     pub opener: OpenerConfig,
@@ -118,6 +121,7 @@ impl Setup {
             keychain,
             chat,
             media_keys: MediaKeysConfig::system(),
+            news: NewsConfig::default(),
             notify: NotifyConfig::system(),
             obs: ObsConfig::system(),
             pay: PaySetup {
@@ -243,6 +247,10 @@ impl Setup {
             keychain,
             chat,
             media_keys: MediaKeysConfig::disabled(),
+            news: NewsConfig {
+                startup_delay: Duration::from_secs(3600),
+                ..NewsConfig::default()
+            },
             notify: NotifyConfig::disabled(),
             obs: ObsConfig::disabled(),
             opener,

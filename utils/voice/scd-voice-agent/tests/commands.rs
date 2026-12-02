@@ -159,8 +159,11 @@ async fn the_island_can_be_held_and_closed_over_rpc() {
     let rig = rig(plan(port.clone(), &api.base));
     enable(&rig).await;
     rig.say("пауза");
-    eventually_for("the card", 30, || island(&rig)["view"]["kind"] == "done").await;
-    assert!(island(&rig)["hideAt"].is_number());
+    eventually_for("the card with its hide time", 30, || {
+        let island = island(&rig);
+        island["view"]["kind"] == "done" && island["hideAt"].is_number()
+    })
+    .await;
     rig.call("voice.island_hold", json!({"on": true}))
         .await
         .unwrap();

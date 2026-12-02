@@ -210,7 +210,9 @@
         "open_rooms": "Salas abiertas",
         "go_plus_quality": "Go+ para UQ",
         "ask_user": "Escuchando",
-        "talk_mode": "Conversación"
+        "talk_mode": "Conversación",
+        "open_news": "Abrir noticias",
+        "latest_news": "Última noticia"
       }
     },
     "you": {

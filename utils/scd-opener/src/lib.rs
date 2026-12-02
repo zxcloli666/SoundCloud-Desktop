@@ -21,7 +21,7 @@ use ts_rs::TS;
 use url::Url;
 
 pub use crate::policy::{NavigationDecision, NavigationPolicy, decide_navigation};
-pub use crate::rpc::{OpenerAnswerArgs, OpenerPathArgs, OpenerSettingsArgs};
+pub use crate::rpc::{OpenerAnswerArgs, OpenerOfferArgs, OpenerPathArgs, OpenerSettingsArgs};
 
 pub const SLICE_KEY: &str = "opener.offer";
 

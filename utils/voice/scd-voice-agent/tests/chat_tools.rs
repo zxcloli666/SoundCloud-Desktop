@@ -10,7 +10,7 @@ use voice_chat::{ArgSpec, ArgType, ArgsSchema, TOOLS_MAX};
 fn registry_has_stable_unique_4a_tools_with_valid_schemas() {
     let registry = Registry::standard();
     let specs = registry.specs();
-    assert_eq!(specs.len(), 18);
+    assert_eq!(specs.len(), 20);
     assert!(specs.len() <= TOOLS_MAX);
     assert_eq!(
         registry.names(),
@@ -33,6 +33,8 @@ fn registry_has_stable_unique_4a_tools_with_valid_schemas() {
             "talk_mode",
             "remember",
             "forget",
+            "open_news",
+            "latest_news",
         ]
     );
     for spec in &specs {

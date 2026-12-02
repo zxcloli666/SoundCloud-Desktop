@@ -29,6 +29,7 @@ sc-local.workspace = true
 sc-lyrics.workspace = true
 sc-net.workspace = true
 sc-netcheck.workspace = true
+sc-news.workspace = true
 sc-notify.workspace = true
 sc-palette.workspace = true
 sc-pay.workspace = true

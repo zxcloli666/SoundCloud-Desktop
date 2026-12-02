@@ -24,8 +24,8 @@ mod voices;
 mod wake;
 
 pub use exec::{
-    ChatRunner, Context, Deps, Playing, Port, Repeat, Runner, Sink, Stack, StepKind, StepResult,
-    TARGETS, View, execute, invoke,
+    AppBridge, ChatRunner, Context, Deps, LatestNews, Playing, Port, Repeat, Runner, Sink, Stack,
+    StepKind, StepResult, TARGETS, View, execute, invoke,
 };
 pub use handle::{Clock, VoiceHandle};
 pub use history::{
