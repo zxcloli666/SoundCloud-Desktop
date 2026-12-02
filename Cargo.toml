@@ -3,6 +3,7 @@ members = ["utils/scd-app-icon", "utils/scd-autostart", "utils/scd-badge", "util
 exclude = [
     "desktop/src-tauri",
     "utils/call",
+    "utils/decrypt",
     "utils/decrypt-client",
     "utils/pay-card",
     "utils/voice",
