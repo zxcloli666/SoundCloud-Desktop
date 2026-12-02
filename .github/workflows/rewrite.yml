@@ -21,6 +21,7 @@ env:
 jobs:
   rust:
     name: Rust ${{ matrix.os }}
+    needs: ui
     strategy:
       fail-fast: false
       matrix:
@@ -34,6 +35,12 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
+
+      - name: Download UI dist
+        uses: actions/download-artifact@v8
+        with:
+          name: ui-dist
+          path: ui/dist
 
       - name: System packages
         if: runner.os == 'Linux'
@@ -176,11 +183,19 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      - name: Bundle
+        run: pnpm exec vite build
+
+      - name: Upload UI dist
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-dist
+          path: ui/dist/
+          retention-days: 1
+          if-no-files-found: error
+
       - name: Types
         run: pnpm exec tsc
 
       - name: Biome
         run: pnpm exec biome check .
-
-      - name: Bundle
-        run: pnpm exec vite build

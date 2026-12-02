@@ -1,11 +1,11 @@
 use scd_host::Host;
 use scd_tray::TrayAnchor;
-use tauri::{AppHandle, Window, WindowEvent};
+use tauri::{AppHandle, Manager, Window, WindowEvent};
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 use scd_tray::{TRAY_MENU_INITIAL_HEIGHT, TRAY_MENU_LABEL, tray_menu_width};
 #[cfg(any(target_os = "macos", target_os = "windows"))]
-use tauri::{Manager, Url, WebviewWindow};
+use tauri::{Url, WebviewWindow};
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 use crate::flyout::{self, FlyoutSpec};
