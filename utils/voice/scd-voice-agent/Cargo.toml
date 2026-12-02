@@ -21,6 +21,7 @@ sc-auth.workspace = true
 sc-library.workspace = true
 sc-model.workspace = true
 sc-net.workspace = true
+sc-news.workspace = true
 sc-player.workspace = true
 sc-rpc.workspace = true
 sc-settings.workspace = true

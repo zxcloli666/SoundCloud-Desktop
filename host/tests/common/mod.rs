@@ -105,6 +105,7 @@ pub async fn start_custom(fill: impl FnOnce(&Path), tweak: impl FnOnce(&mut Setu
     setup.api = endpoints(&api.base, &api.base, &status);
     setup.bases = bases(&api.base);
     setup.images_upstream = status.clone();
+    setup.news.raw_base = status.clone();
     setup.pay.base = status.clone();
     setup.silent = true;
     setup.scrobble = sc_scrobble::Endpoints {

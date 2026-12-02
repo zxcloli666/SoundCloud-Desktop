@@ -19,6 +19,6 @@ pub(crate) mod view;
 pub use bridge::AppBridge;
 pub use execute::{ChatRunner, Context, StepKind, StepResult, TARGETS, execute};
 pub use executor::{Deps, Executor, Runner, Sink};
-pub use port::{Port, invoke};
+pub use port::{LatestNews, Port, invoke};
 pub use undo::Stack;
 pub use view::{Playing, Repeat, View};

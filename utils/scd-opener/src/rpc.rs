@@ -15,6 +15,12 @@ pub struct OpenerPathArgs {
 
 #[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OpenerOfferArgs {
+    pub url: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct OpenerAnswerArgs {
     pub open: bool,
 }
@@ -29,6 +35,7 @@ pub(crate) fn register_methods(app: &mut Builder) {
     app.method("opener.reveal", reveal)
         .method("opener.open_dir", open_dir)
         .method("opener.open_settings", open_settings)
+        .method("opener.offer", offer)
         .method("opener.answer", answer);
 }
 
@@ -56,6 +63,11 @@ async fn open_settings(app: App, args: OpenerSettingsArgs) -> Result<(), RpcErro
         .await
         .map_err(|err| RpcError::internal(err.to_string()))?
         .map_err(Into::into)
+}
+
+async fn offer(app: App, args: OpenerOfferArgs) -> Result<bool, RpcError> {
+    let handle = app.state::<OpenerHandle>().clone();
+    Ok(handle.offer_url(&args.url))
 }
 
 async fn answer(app: App, args: OpenerAnswerArgs) -> Result<(), RpcError> {

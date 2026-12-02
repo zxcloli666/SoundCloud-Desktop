@@ -81,6 +81,7 @@ impl Drop for Started {
 pub mod chat;
 pub mod fakes;
 pub mod http;
+pub mod news;
 pub mod port;
 pub mod rig;
 pub mod session;

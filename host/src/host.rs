@@ -5,6 +5,7 @@ use sc_app::{App, Config, Ports, Window};
 use sc_app_icon::AppIcon;
 use sc_diag_app::DiagHandle;
 use sc_net::HealthHandle;
+use sc_news::NewsHandle;
 use scd_app_icon::SystemDriver;
 use scd_badge::BadgeHandle;
 use scd_boot::BootHandle;
@@ -90,6 +91,7 @@ impl Host {
         let mut handles = modules::register(&mut builder, setup, opener, storage)?;
         let app = builder.build();
         scd_voice_agent::bind(&app);
+        crate::news::bind(&app);
         handles.tasks.push(outputs::refresh_on_focus(&app));
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),
@@ -196,6 +198,10 @@ impl Host {
         &self.discord
     }
 
+    pub fn news(&self) -> NewsHandle {
+        self.app().state::<NewsHandle>().clone()
+    }
+
     pub fn notify(&self) -> &NotifyHandle {
         &self.notify
     }
@@ -220,6 +226,7 @@ impl Drop for Host {
         self.voice.shutdown();
         self.wallpaper.shutdown();
         self.themes.shutdown();
+        self.app().state::<NewsHandle>().shutdown();
         self.discord.shutdown();
         self.obs.shutdown();
         self.media_keys.shutdown();

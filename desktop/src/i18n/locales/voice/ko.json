@@ -207,7 +207,9 @@
         "open_rooms": "공개 방",
         "go_plus_quality": "UQ용 Go+",
         "ask_user": "듣는 중",
-        "talk_mode": "대화"
+        "talk_mode": "대화",
+        "open_news": "소식 열기",
+        "latest_news": "최신 소식"
       }
     },
     "you": {

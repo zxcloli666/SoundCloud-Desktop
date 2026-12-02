@@ -114,6 +114,7 @@ pub fn register(
         },
     )?;
     let notifier: Arc<dyn Notifier> = Arc::new(notify.clone());
+    crate::news::register(app, &store, &net, &settings, setup.news)?;
     let storage = setup.bases.storage.clone();
     let playback = playback::register(
         app,

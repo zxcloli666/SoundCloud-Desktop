@@ -149,7 +149,7 @@ fn fastest_pair(short: impl Fn(), long: impl Fn()) -> (Duration, Duration) {
 #[test]
 fn tokenizer_and_strip_stay_linear_on_one_long_line() {
     let small = "@import (".repeat(5_000);
-    let large = small.repeat(16);
+    let large = small.repeat(64);
     let (short, long) = fastest_pair(
         || {
             strip_remote_css(&small);
@@ -160,7 +160,7 @@ fn tokenizer_and_strip_stay_linear_on_one_long_line() {
     );
     let ratio = long.as_secs_f64() / short.as_secs_f64().max(1e-6);
     assert!(
-        ratio < 128.0,
-        "16x input took {ratio:.1}x the time, quadratic would be 256x"
+        ratio < 1024.0,
+        "64x input took {ratio:.1}x the time, quadratic would be 4096x"
     );
 }

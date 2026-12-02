@@ -1,6 +1,7 @@
 mod args;
 mod intent;
 mod memory;
+mod news;
 mod numeric;
 mod player;
 mod switches;
@@ -19,6 +20,7 @@ use crate::notes::{Forgot, Kept};
 use crate::types::VoiceLanguage;
 
 pub use args::{ARG_TEXT_MAX, Args, EmptyArgs, clean_args, parse_args};
+pub(crate) use news::read_latest_news;
 
 pub const TOOL_TARGETS: [&str; 14] = [
     "library.play",
@@ -146,6 +148,7 @@ impl Registry {
         let mut all = player::tools();
         all.extend(talk::tools());
         all.extend(memory::tools());
+        all.extend(news::tools());
         let available = all
             .into_iter()
             .filter(|tool| tool.targets().iter().all(|method| port.has(method)))
@@ -157,6 +160,7 @@ impl Registry {
         let mut all = player::tools();
         all.extend(talk::tools());
         all.extend(memory::tools());
+        all.extend(news::tools());
         Self::new(all)
     }
 

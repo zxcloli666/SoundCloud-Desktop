@@ -109,6 +109,10 @@ pub const SLICES: &[&str] = &[
     sc_player::PREVIEW_KEY,
     sc_diag_app::INFO_KEY,
     scd_boot::RENDER_MODE_KEY,
+    sc_news::CHANNEL_KEY,
+    sc_news::FEED_KEY,
+    sc_news::ANNOUNCEMENT_KEY,
+    sc_news::BANNER_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[
@@ -125,7 +129,9 @@ pub const EVENTS: &[&str] = &[
     sc_import::NOTICE_EVENT,
     sc_rooms::NOTICE_EVENT,
     scd_voice_agent::LEVEL_EVENT,
+    scd_voice_agent::OPEN_NEWS_EVENT,
     sc_player::PREVIEW_ENDED_EVENT,
     scd_storage::PROGRESS_EVENT,
     scd_settings::PERF_NOTICE_EVENT,
+    sc_news::NAVIGATE_EVENT,
 ];

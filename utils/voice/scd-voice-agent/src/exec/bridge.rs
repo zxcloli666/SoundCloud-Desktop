@@ -1,18 +1,20 @@
-use sc_app::App;
+use sc_app::{App, Event};
 use sc_library::Library;
 use sc_player::{Player, RepeatMode, SavedQueue};
 use sc_settings::{Language, SettingsHandle};
 use serde_json::Value;
 use tokio::runtime::Handle;
 
-use super::port::Port;
+use super::port::{LatestNews, Port};
 use super::view::{Playing, Repeat, View};
+use crate::tools::read_latest_news;
 
 const UP_NEXT_LIMIT: usize = 5;
 
 pub struct AppBridge {
     pub app: App,
     pub rt: Handle,
+    pub open_news: Option<Event<()>>,
 }
 
 fn repeat(mode: RepeatMode) -> Repeat {
@@ -99,5 +101,20 @@ impl Port for AppBridge {
     fn enqueue(&self, key: Value) -> bool {
         self.call("library.queue", serde_json::json!({"key": key}))
             .is_ok_and(|queued| queued == Value::Bool(true))
+    }
+
+    fn open_news(&self) -> bool {
+        if !self.app.has_method("news.refresh") {
+            return false;
+        }
+        let Some(event) = &self.open_news else {
+            return false;
+        };
+        event.emit(&());
+        true
+    }
+
+    fn latest_news(&self) -> Option<LatestNews> {
+        read_latest_news(&self.app)
     }
 }

@@ -15,6 +15,7 @@ mod integrations;
 mod lyrics;
 mod modules;
 mod network;
+mod news;
 mod outputs;
 mod palette;
 mod pay;

@@ -49,6 +49,7 @@ pub fn bind(app: &App) {
     let port = Arc::new(AppBridge {
         app: app.clone(),
         rt: app.runtime().clone(),
+        open_news: Some(running.link.slices.open_news.clone()),
     });
     let api: Api = running.link.catalog.api.clone();
     let source = Arc::new(AppSource {
