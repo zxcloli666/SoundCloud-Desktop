@@ -14,7 +14,7 @@ use scd_voice_agent::{VoiceDeps, VoiceHandle, register};
 
 pub const NOW: i64 = 1_764_100_000_000;
 
-struct NoopWindow;
+pub(super) struct NoopWindow;
 
 impl Window for NoopWindow {
     fn minimize(&self) -> Result<(), PortError> {
@@ -42,7 +42,7 @@ impl Window for NoopWindow {
     }
 }
 
-struct NoopOpener;
+pub(super) struct NoopOpener;
 
 impl Opener for NoopOpener {
     fn open_url(&self, _url: &str) -> Result<(), PortError> {
@@ -78,6 +78,7 @@ impl Drop for Started {
     }
 }
 
+pub mod app_rig;
 pub mod chat;
 pub mod fakes;
 pub mod http;

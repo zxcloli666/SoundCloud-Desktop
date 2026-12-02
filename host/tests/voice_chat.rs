@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use common::{answer, bases, legacy_files, start_custom};
 use sc_api::testing::{Hit, Server, endpoints};
-use scd_voice_agent::{TOOL_TARGETS, VoiceSetup};
+use scd_voice_agent::{VoiceSetup, all_tool_targets};
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -188,7 +188,7 @@ async fn voice_text_drives_chat_turn_with_tool_calls_and_changes_the_real_player
         )
         .await;
     let app = fixture.host.app();
-    for method in TOOL_TARGETS {
+    for method in all_tool_targets() {
         assert!(app.has_method(method), "{method} is missing");
     }
 

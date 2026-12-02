@@ -8,8 +8,8 @@ use common::sse::{FakeChat, SSE_HEAD, Step};
 use sc_api::Api;
 use sc_api::testing::{endpoints, net};
 use scd_voice_agent::chat::{
-    ANSWER_TIMEOUT, CANCELLED_KEPT, CancelledRing, HOP_TIMEOUT, Patience, Refused, SILENCE_TIMEOUT,
-    exchange, spoken,
+    ANSWER_TIMEOUT, CANCELLED_KEPT, CancelledRing, HOP_TIMEOUT, PRO_HOP_TIMEOUT, Patience, Refused,
+    SILENCE_TIMEOUT, chat_call, exchange, spoken,
 };
 use serde_json::json;
 use tokio::sync::Notify;
@@ -65,8 +65,22 @@ async fn cancel_mid_stream_closes_connection_and_emits_no_late_events() {
 async fn patience_answer_hop_and_silence_timeouts_fire_on_paused_clock() {
     assert_eq!(ANSWER_TIMEOUT, Duration::from_secs(30));
     assert_eq!(HOP_TIMEOUT, Duration::from_secs(8));
+    assert_eq!(PRO_HOP_TIMEOUT, Duration::from_secs(20));
     assert_eq!(SILENCE_TIMEOUT, Duration::from_secs(40));
     assert_eq!(Patience::default().hop, HOP_TIMEOUT);
+    assert_eq!(Patience::default().pro_hop, PRO_HOP_TIMEOUT);
+    let call = chat_call(&body(), Patience::default());
+    assert_eq!(call.timeout, Some(HOP_TIMEOUT));
+    assert_eq!(call.pro_timeout, Some(PRO_HOP_TIMEOUT));
+    assert_eq!(call.stall, Some(SILENCE_TIMEOUT));
+    let custom = Patience {
+        hop: Duration::from_secs(5),
+        pro_hop: Duration::from_secs(17),
+        ..Patience::default()
+    };
+    let custom_call = chat_call(&body(), custom);
+    assert_eq!(custom_call.timeout, Some(Duration::from_secs(5)));
+    assert_eq!(custom_call.pro_timeout, Some(Duration::from_secs(17)));
 
     let dir = tempfile::tempdir().unwrap();
     let fresh_api =

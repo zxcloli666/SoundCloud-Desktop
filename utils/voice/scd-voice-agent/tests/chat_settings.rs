@@ -1,0 +1,242 @@
+mod common;
+
+use common::app_rig::AppRig;
+use scd_voice_agent::tools::settings::{SETTING_KEYS, SettingValue, parse_setting};
+use serde_json::json;
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn get_settings_reads_all_18_keys_from_real_slices() {
+    let rig = AppRig::start(None);
+    let read = rig.run("get_settings", json!({}));
+    assert_eq!(read.result["ok"], true);
+    assert!(read.returns);
+    let settings = read.result["settings"].as_object().unwrap();
+    assert_eq!(settings.len(), 18);
+    for key in SETTING_KEYS {
+        assert!(settings.contains_key(key), "missing {key}");
+    }
+    assert!(!settings.contains_key("wave_mode"));
+    assert_eq!(settings["theme"], "dark");
+    assert_eq!(settings["performance"], "beauty");
+    assert_eq!(settings["equalizer"], "off");
+    assert_eq!(settings["equalizer_preset"], "flat");
+    assert_eq!(settings["normalize_volume"], "on");
+    assert_eq!(settings["skip_silence"], "off");
+    assert_eq!(settings["crossfade"], 0);
+    assert_eq!(settings["crossfade_curve"], "equal_power");
+    assert_eq!(settings["stream_quality"], "auto");
+    assert_eq!(settings["autoplay"], "on");
+    assert_eq!(settings["wave_hide_liked"], "off");
+    assert_eq!(settings["wave_hide_listened"], "on");
+    assert_eq!(settings["lyrics_highlight"], "word");
+    assert_eq!(settings["lyrics_visualizer"], "off");
+    assert_eq!(settings["home_cover_opacity"], 100);
+    assert_eq!(settings["floating_comments"], "on");
+    assert_eq!(settings["spoken_replies"], "on");
+    assert_eq!(settings["voice_speed"], 1);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn set_setting_dispatches_exact_rpc_and_args_for_all_18_rules() {
+    let rig = AppRig::start(None);
+    let cases = [
+        (
+            "theme",
+            "White",
+            json!("white"),
+            "settings.desktop_patch",
+            json!({ "scheme": "white" }),
+        ),
+        (
+            "performance",
+            "light",
+            json!("light"),
+            "settings.desktop_set_perf_mode",
+            json!({ "mode": "light" }),
+        ),
+        (
+            "equalizer",
+            "on",
+            json!("on"),
+            "sound.set_eq_enabled",
+            json!({ "on": true }),
+        ),
+        (
+            "equalizer_preset",
+            "bassboost",
+            json!("bassBoost"),
+            "sound.apply_eq_preset",
+            json!({ "id": "bassBoost" }),
+        ),
+        (
+            "normalize_volume",
+            "off",
+            json!("off"),
+            "settings.patch",
+            json!({ "normalizeVolume": false }),
+        ),
+        (
+            "skip_silence",
+            "yes",
+            json!("on"),
+            "settings.patch",
+            json!({ "skipSilence": true }),
+        ),
+        (
+            "crossfade",
+            "30",
+            json!(12),
+            "settings.patch",
+            json!({ "crossfadeSec": 12 }),
+        ),
+        (
+            "crossfade_curve",
+            "Smooth",
+            json!("smooth"),
+            "settings.patch",
+            json!({ "crossfadeCurve": "smooth" }),
+        ),
+        (
+            "stream_quality",
+            "uq",
+            json!("uq"),
+            "settings.patch",
+            json!({ "streamQuality": "uq" }),
+        ),
+        (
+            "autoplay",
+            "0",
+            json!("off"),
+            "settings.patch",
+            json!({ "autoplay": false }),
+        ),
+        (
+            "wave_hide_liked",
+            "1",
+            json!("on"),
+            "settings.patch",
+            json!({ "soundwaveHideLiked": true }),
+        ),
+        (
+            "wave_hide_listened",
+            "false",
+            json!("off"),
+            "settings.patch",
+            json!({ "soundwaveHideListened": false }),
+        ),
+        (
+            "lyrics_highlight",
+            "line",
+            json!("line"),
+            "settings.patch",
+            json!({ "lyricsHighlight": "line" }),
+        ),
+        (
+            "lyrics_visualizer",
+            "true",
+            json!("on"),
+            "settings.patch",
+            json!({ "lyricsVisualizer": true }),
+        ),
+        (
+            "home_cover_opacity",
+            "42",
+            json!(40),
+            "settings.desktop_patch",
+            json!({ "deckCoverOpacity": 0.4 }),
+        ),
+        (
+            "floating_comments",
+            "no",
+            json!("off"),
+            "settings.patch",
+            json!({ "floatingComments": false }),
+        ),
+        (
+            "spoken_replies",
+            "off",
+            json!("off"),
+            "voice.patch",
+            json!({ "speak": { "replies": false } }),
+        ),
+        (
+            "voice_speed",
+            "1,17",
+            json!(1.15),
+            "voice.patch",
+            json!({ "speak": { "speed": 1.15 } }),
+        ),
+    ];
+
+    assert_eq!(cases.len(), SETTING_KEYS.len());
+    for (key, raw, shown, expected_method, expected_args) in cases {
+        let before = rig.calls().len();
+        let ran = rig.run("set_setting", json!({ "key": key, "value": raw }));
+        assert_eq!(
+            ran.result,
+            json!({ "ok": true, "key": key, "value": shown }),
+            "{key}"
+        );
+        let recorded = rig.calls();
+        assert_eq!(recorded.len(), before + 1, "{key}");
+        assert_eq!(recorded[before].0, expected_method, "{key}");
+        assert_eq!(recorded[before].1, expected_args, "{key}");
+    }
+
+    let wrong = rig.run("set_setting", json!({ "key": "theme", "value": "blue" }));
+    assert_eq!(
+        wrong.result,
+        json!({ "ok": false, "reason": "bad_value", "allowed": "dark|white|system" })
+    );
+    assert!(wrong.returns);
+
+    let dropped = rig.run(
+        "set_setting",
+        json!({ "key": "wave_mode", "value": "similar" }),
+    );
+    assert_eq!(
+        dropped.result,
+        json!({ "ok": false, "reason": "bad_args:key" })
+    );
+    let closed = rig.run("set_setting", json!({ "key": "customCss", "value": "x" }));
+    assert_eq!(
+        closed.result,
+        json!({ "ok": false, "reason": "bad_args:key" })
+    );
+}
+
+#[test]
+fn setting_value_parser_handles_switches_choices_and_ranges() {
+    assert_eq!(
+        parse_setting("autoplay", "ON"),
+        Some(SettingValue::Switch(true))
+    );
+    assert_eq!(
+        parse_setting("autoplay", "off"),
+        Some(SettingValue::Switch(false))
+    );
+    assert_eq!(parse_setting("autoplay", "maybe"), None);
+    assert_eq!(
+        parse_setting("equalizer_preset", "bassboost"),
+        Some(SettingValue::Choice("bassBoost".into()))
+    );
+    assert_eq!(parse_setting("stream_quality", "ultra"), None);
+    assert_eq!(
+        parse_setting("voice_speed", "1,17"),
+        Some(SettingValue::Number(1.15))
+    );
+    assert_eq!(
+        parse_setting("voice_speed", "9"),
+        Some(SettingValue::Number(1.3))
+    );
+    assert_eq!(
+        parse_setting("home_cover_opacity", "42"),
+        Some(SettingValue::Number(40.0))
+    );
+    assert_eq!(parse_setting("crossfade", ""), None);
+    assert_eq!(
+        parse_setting("crossfade_curve", "Smooth"),
+        Some(SettingValue::Choice("smooth".into()))
+    );
+    assert_eq!(parse_setting("crossfade_curve", "round"), None);
+}

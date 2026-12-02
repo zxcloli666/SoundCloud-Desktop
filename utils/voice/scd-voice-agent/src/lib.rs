@@ -24,8 +24,8 @@ mod voices;
 mod wake;
 
 pub use exec::{
-    AppBridge, ChatRunner, Context, Deps, LatestNews, Playing, Port, Repeat, Runner, Sink, Stack,
-    StepKind, StepResult, TARGETS, View, execute, invoke,
+    AppBridge, CatalogLink, ChatRunner, Context, Deps, LatestNews, Listed, Playing, Port, Repeat,
+    RoomView, Runner, Sink, SleepView, Stack, StepKind, StepResult, TARGETS, View, execute, invoke,
 };
 pub use handle::{Clock, VoiceHandle};
 pub use history::{
@@ -60,7 +60,10 @@ pub use register::{
 pub use rpc::VoiceNoteArgs;
 pub use shown::Shown;
 pub use texts::{Reply, ReplyKey, Vars, address_of, reply};
-pub use tools::{ARG_TEXT_MAX, NotesPort, Ran, Registry, TOOL_TARGETS, Tool, ToolEnv, ToolRun};
+pub use tools::{
+    ARG_TEXT_MAX, EXTRA_TOOL_TARGETS, NotesPort, Ran, Registry, TOOL_TARGETS, Tool, ToolEnv,
+    ToolRun, TurnCache, VOICE_TOOL_TARGETS, all_tool_targets,
+};
 pub use types::*;
 pub use voices::{DEFAULT_VOICE, VoiceGender, has_server_voice, known_voice, voice_gender};
 pub use wake::{VoiceWake, VoiceWakeHour, WAKE_WINDOW_MS, WakeMark};

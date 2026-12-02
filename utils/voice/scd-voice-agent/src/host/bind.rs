@@ -9,7 +9,7 @@ use super::pump;
 use super::slices::Slices;
 use super::{Running, Voice};
 use crate::chat::{ChatSession, Patience, SessionDeps};
-use crate::exec::{AppBridge, Deps, Executor, Port, Sink};
+use crate::exec::{AppBridge, CatalogLink, Deps, Executor, Port, Sink};
 use crate::library::{self, AppSource, Source};
 use crate::live::VoicePhase;
 use crate::shown::Shown;
@@ -46,11 +46,17 @@ pub fn bind(app: &App) {
     let Some(running) = running(app) else {
         return;
     };
-    let port = Arc::new(AppBridge {
-        app: app.clone(),
-        rt: app.runtime().clone(),
-        open_news: Some(running.link.slices.open_news.clone()),
-    });
+    let voice = running.link.voice.clone();
+    let catalog = CatalogLink {
+        catalog: running.link.catalog.clone(),
+        engine: Some(running.link.engine.clone()),
+        liked: Arc::new(move || voice.config().boosts.artists),
+    };
+    let port = Arc::new(AppBridge::from_app(
+        app.clone(),
+        Some(catalog),
+        Some(running.link.slices.open_news.clone()),
+    ));
     let api: Api = running.link.catalog.api.clone();
     let source = Arc::new(AppSource {
         app: app.clone(),

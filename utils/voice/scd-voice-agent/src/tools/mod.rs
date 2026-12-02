@@ -1,17 +1,32 @@
+pub mod account;
+pub mod app;
 mod args;
+pub mod catalog;
 mod intent;
+mod list_read;
+pub mod lists;
 mod memory;
 mod news;
 mod numeric;
+pub mod open_rooms;
 mod player;
+mod playlist;
+pub mod settings;
+mod settings_io;
+pub mod sound;
+pub mod stations;
 mod switches;
 mod talk;
+mod targets;
+pub mod taste;
+pub mod together;
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use serde_json::{Map, Value, json};
 use voice_chat::{ArgsSchema, TOOLS_MAX, ToolSpec};
-use voice_engine::CommandEvent;
+use voice_engine::{CommandEvent, EntityEvent};
 
 use crate::exec::Port;
 use crate::exec::undo::Stack;
@@ -21,23 +36,7 @@ use crate::types::VoiceLanguage;
 
 pub use args::{ARG_TEXT_MAX, Args, EmptyArgs, clean_args, parse_args};
 pub(crate) use news::read_latest_news;
-
-pub const TOOL_TARGETS: [&str; 14] = [
-    "library.play",
-    "library.like",
-    "library.queue",
-    "player.pause",
-    "player.resume",
-    "player.next",
-    "player.prev",
-    "player.seek",
-    "player.set_volume",
-    "player.toggle_mute",
-    "player.set_shuffle",
-    "player.set_repeat",
-    "player.set_rate",
-    "player.reset_rate",
-];
+pub use targets::{EXTRA_TOOL_TARGETS, TOOL_TARGETS, VOICE_TOOL_TARGETS, all_tool_targets};
 
 pub trait NotesPort: Send + Sync {
     fn remember(&self, text: &str) -> Kept;
@@ -54,11 +53,31 @@ impl NotesPort for crate::handle::VoiceHandle {
     }
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct TurnCache {
+    pub found: HashMap<(String, String), EntityEvent>,
+    pub done: HashMap<(String, String), String>,
+}
+
+impl TurnCache {
+    pub fn seeded(candidates: &[EntityEvent]) -> Self {
+        let mut found = HashMap::new();
+        for entity in candidates {
+            found.insert((entity.kind.to_owned(), entity.id.clone()), entity.clone());
+        }
+        Self {
+            found,
+            done: HashMap::new(),
+        }
+    }
+}
+
 pub struct ToolEnv<'a> {
     pub cmd: &'a CommandEvent,
     pub language: VoiceLanguage,
     pub now: i64,
     pub stack: &'a mut Stack,
+    pub cache: &'a mut TurnCache,
     pub port: &'a dyn Port,
     pub notes: &'a dyn NotesPort,
     pub undo: bool,
@@ -117,6 +136,18 @@ pub fn fail(reason: &str) -> ToolRun {
     }
 }
 
+pub fn fail_with(reason: &str, extra: Value) -> ToolRun {
+    let mut map = extra.as_object().cloned().unwrap_or_default();
+    map.insert("ok".to_owned(), Value::Bool(false));
+    map.insert("reason".to_owned(), Value::String(reason.to_owned()));
+    ToolRun {
+        result: Value::Object(map),
+        intent: None,
+        kind: None,
+        text: None,
+    }
+}
+
 pub fn tool_ok(result: Value) -> ToolRun {
     ToolRun {
         result,
@@ -124,6 +155,22 @@ pub fn tool_ok(result: Value) -> ToolRun {
         kind: None,
         text: None,
     }
+}
+
+fn all_tools() -> Vec<Arc<dyn Tool>> {
+    let mut all = player::tools();
+    all.extend(catalog::tools());
+    all.extend(lists::tools());
+    all.extend(app::tools());
+    all.extend(sound::tools());
+    all.extend(stations::tools());
+    all.extend(taste::tools());
+    all.extend(together::tools());
+    all.extend(account::tools());
+    all.extend(talk::tools());
+    all.extend(memory::tools());
+    all.extend(news::tools());
+    all
 }
 
 pub struct Registry {
@@ -145,11 +192,7 @@ impl Registry {
     }
 
     pub fn for_port(port: &dyn Port) -> Self {
-        let mut all = player::tools();
-        all.extend(talk::tools());
-        all.extend(memory::tools());
-        all.extend(news::tools());
-        let available = all
+        let available = all_tools()
             .into_iter()
             .filter(|tool| tool.targets().iter().all(|method| port.has(method)))
             .collect();
@@ -157,11 +200,7 @@ impl Registry {
     }
 
     pub fn standard() -> Self {
-        let mut all = player::tools();
-        all.extend(talk::tools());
-        all.extend(memory::tools());
-        all.extend(news::tools());
-        Self::new(all)
+        Self::new(all_tools())
     }
 
     pub fn specs(&self) -> Vec<ToolSpec> {

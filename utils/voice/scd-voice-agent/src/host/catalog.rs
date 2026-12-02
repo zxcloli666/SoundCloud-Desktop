@@ -6,7 +6,7 @@ use sc_api::{Api, ApiError, Call};
 use serde_json::Value;
 use tokio::runtime::Handle;
 use voice_engine::{Candidates, Catalog, Engine, EntityEvent};
-use voice_nlu::{Kind, Variant};
+use voice_nlu::{Kind, Parsed, Variant};
 use voice_resolve::{Boosts, Entity, Library};
 
 use super::resolve;
@@ -45,24 +45,41 @@ impl ApiCatalog {
         kinds: &[String],
         liked: &[String],
     ) -> Result<Vec<EntityEvent>, String> {
-        let asked: Vec<Kind> = kinds.iter().filter_map(|k| Kind::from_name(k)).collect();
-        let kinds = if asked.is_empty() {
-            Kind::ALL.to_vec()
-        } else {
-            asked
-        };
+        let kinds = parse_kinds(kinds);
         let readings = voice_resolve::named(name);
         let variants: Vec<Variant> = readings.iter().flat_map(|r| r.queries.clone()).collect();
         let looked = looked_up(engine.clone(), variants, kinds.clone());
         let (found, shown) = tokio::join!(looked, self.shelves(name, &kinds));
         let mut found = found?;
         joined(&mut found, shown);
-        let fit = voice_resolve::matches(&readings, &found, &kinds, &Boosts::liked_artists(liked));
-        Ok(fit
-            .iter()
-            .take(BEST)
-            .map(|s| EntityEvent::from(&s.entity))
-            .collect())
+        Ok(rank(&readings, &found, &kinds, liked))
+    }
+
+    pub async fn search_direct(
+        &self,
+        name: &str,
+        kinds: &[String],
+        liked: &[String],
+    ) -> Result<Vec<EntityEvent>, String> {
+        let kinds = parse_kinds(kinds);
+        let readings = voice_resolve::named(name);
+        let variants: Vec<Variant> = readings.iter().flat_map(|r| r.queries.clone()).collect();
+        let body = resolve::request(&variants, &kinds);
+        let resolved = async {
+            if body.variants.is_empty() {
+                return Ok(Vec::new());
+            }
+            self.post(&body).await.map(|found| found.entities)
+        };
+        let (found, shown) = tokio::join!(resolved, self.shelves(name, &kinds));
+        let mut found = found?;
+        let mine = {
+            let library = self.library.read().unwrap_or_else(PoisonError::into_inner);
+            voice_resolve::Catalog::candidates(&*library, &variants, &kinds)
+        };
+        joined(&mut found, mine);
+        joined(&mut found, shown);
+        Ok(rank(&readings, &found, &kinds, liked))
     }
 
     async fn shelves(&self, name: &str, kinds: &[Kind]) -> Vec<Entity> {
@@ -99,6 +116,28 @@ impl ApiCatalog {
             Err(error) => Err(refusal(&error)),
         }
     }
+}
+
+fn parse_kinds(kinds: &[String]) -> Vec<Kind> {
+    let asked: Vec<Kind> = kinds.iter().filter_map(|k| Kind::from_name(k)).collect();
+    if asked.is_empty() {
+        Kind::ALL.to_vec()
+    } else {
+        asked
+    }
+}
+
+fn rank(
+    readings: &[Parsed],
+    found: &[Entity],
+    kinds: &[Kind],
+    liked: &[String],
+) -> Vec<EntityEvent> {
+    let fit = voice_resolve::matches(readings, found, kinds, &Boosts::liked_artists(liked));
+    fit.iter()
+        .take(BEST)
+        .map(|s| EntityEvent::from(&s.entity))
+        .collect()
 }
 
 fn refusal(error: &ApiError) -> String {

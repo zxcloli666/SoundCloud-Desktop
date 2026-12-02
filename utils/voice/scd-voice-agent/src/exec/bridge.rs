@@ -1,20 +1,70 @@
-use sc_app::{App, Event};
+use std::sync::Arc;
+use std::time::Duration;
+
+use sc_app::{App, Change, Event};
 use sc_library::Library;
 use sc_player::{Player, RepeatMode, SavedQueue};
 use sc_settings::{Language, SettingsHandle};
 use serde_json::Value;
 use tokio::runtime::Handle;
+use tokio::time::Instant;
+use voice_engine::{Engine, EntityEvent};
 
-use super::port::{LatestNews, Port};
+use super::port::{LatestNews, Listed, Port};
+use super::slice_view::{effect_of, room_of, sleep_of, up_next_from_slices, view_from_slices};
 use super::view::{Playing, Repeat, View};
+use crate::host::ApiCatalog;
 use crate::tools::read_latest_news;
 
 const UP_NEXT_LIMIT: usize = 5;
+const SLICE_WAIT: Duration = Duration::from_secs(30);
+
+#[derive(Clone)]
+pub struct CatalogLink {
+    pub catalog: ApiCatalog,
+    pub engine: Option<Engine>,
+    pub liked: Arc<dyn Fn() -> Vec<String> + Send + Sync>,
+}
 
 pub struct AppBridge {
     pub app: App,
     pub rt: Handle,
-    pub open_news: Option<Event<()>>,
+    player: Option<Player>,
+    library: Option<Library>,
+    catalog: Option<CatalogLink>,
+    open_news: Option<Event<()>>,
+}
+
+impl AppBridge {
+    pub fn from_app(app: App, catalog: Option<CatalogLink>, open_news: Option<Event<()>>) -> Self {
+        let rt = app.runtime().clone();
+        let player = Some(app.state::<Player>().clone());
+        let library = Some(app.state::<Library>().clone());
+        Self {
+            app,
+            rt,
+            player,
+            library,
+            catalog,
+            open_news,
+        }
+    }
+
+    pub fn slices_only(
+        app: App,
+        catalog: Option<CatalogLink>,
+        open_news: Option<Event<()>>,
+    ) -> Self {
+        let rt = app.runtime().clone();
+        Self {
+            app,
+            rt,
+            player: None,
+            library: None,
+            catalog,
+            open_news,
+        }
+    }
 }
 
 fn repeat(mode: RepeatMode) -> Repeat {
@@ -46,15 +96,35 @@ fn brief(track: &sc_model::Track) -> Playing {
     }
 }
 
+fn listed(tracks: &[sc_model::Track]) -> Vec<Listed> {
+    tracks
+        .iter()
+        .enumerate()
+        .map(|(at, track)| Listed {
+            n: at + 1,
+            title: track.title.clone(),
+            artist: track.user.username.clone(),
+            id: track.urn.clone(),
+        })
+        .collect()
+}
+
 impl Port for AppBridge {
     fn view(&self) -> View {
-        let player = self.app.state::<Player>();
+        let Some(player) = &self.player else {
+            return view_from_slices(|key| self.slice(key));
+        };
         let (now, queue) = (player.now(), player.queue());
         let current = player.current();
-        let liked = current.as_ref().is_some_and(|track| {
-            track.user_favorite == Some(true)
-                || self.app.state::<Library>().reaction(&track.urn).liked
-        });
+        let reaction = current
+            .as_ref()
+            .zip(self.library.as_ref())
+            .map(|(track, library)| library.reaction(&track.urn))
+            .unwrap_or_default();
+        let liked = current
+            .as_ref()
+            .is_some_and(|track| track.user_favorite == Some(true))
+            || reaction.liked;
         let tracks = player.tracks();
         let start = queue.index.map_or(0, |index| index + 1);
         let up_next = tracks
@@ -76,16 +146,23 @@ impl Port for AppBridge {
             shuffle: queue.shuffle,
             repeat: repeat(queue.repeat),
             liked,
+            disliked: reaction.disliked,
+            superliked: reaction.superliked,
+            sleep: sleep_of(self.slice("player.sleep").as_ref()),
+            effect: effect_of(self.slice("sound.effects").as_ref()),
+            room: room_of(self.slice("rooms.state").as_ref()),
             app_language: app_language.to_owned(),
         }
     }
 
     fn saved(&self) -> Option<SavedQueue> {
-        Some(self.app.state::<Player>().peek_saved_queue())
+        self.player.as_ref().map(Player::peek_saved_queue)
     }
 
     fn restore(&self, saved: SavedQueue, playing: bool) {
-        self.app.state::<Player>().restore_queue(saved, playing);
+        if let Some(player) = &self.player {
+            player.restore_queue(saved, playing);
+        }
     }
 
     fn has(&self, method: &str) -> bool {
@@ -116,5 +193,101 @@ impl Port for AppBridge {
 
     fn latest_news(&self) -> Option<LatestNews> {
         read_latest_news(&self.app)
+    }
+
+    fn slice(&self, key: &str) -> Option<Value> {
+        self.app
+            .store()
+            .get(key)
+            .map(|slice| (*slice.value).clone())
+    }
+
+    fn wait_slice(
+        &self,
+        key: &str,
+        ready: &(dyn Fn(&Value) -> bool + Send + Sync),
+    ) -> Option<Value> {
+        if let Some(current) = self.slice(key)
+            && ready(&current)
+        {
+            return Some(current);
+        }
+        let store = self.app.store().clone();
+        self.rt.block_on(async move {
+            let mut rx = store.bus().subscribe();
+            if let Some(current) = store.get(key).map(|slice| (*slice.value).clone())
+                && ready(&current)
+            {
+                return Some(current);
+            }
+            let deadline = Instant::now() + SLICE_WAIT;
+            loop {
+                let got = tokio::time::timeout_at(deadline, rx.recv()).await;
+                match got {
+                    Ok(Ok(Change::Slice(slice))) if slice.key.as_ref() == key => {
+                        let value = (*slice.value).clone();
+                        if ready(&value) {
+                            return Some(value);
+                        }
+                    }
+                    Ok(Ok(_)) => {}
+                    Ok(Err(tokio::sync::broadcast::error::RecvError::Lagged(_))) => {
+                        if let Some(current) = store.get(key).map(|slice| (*slice.value).clone())
+                            && ready(&current)
+                        {
+                            return Some(current);
+                        }
+                    }
+                    Ok(Err(_)) | Err(_) => return None,
+                }
+            }
+        })
+    }
+
+    fn resolve(&self, query: &str, kinds: &[String]) -> Result<Vec<EntityEvent>, String> {
+        let Some(link) = &self.catalog else {
+            return Ok(Vec::new());
+        };
+        let liked = (link.liked)();
+        match &link.engine {
+            Some(engine) => self
+                .rt
+                .block_on(link.catalog.search(engine, query, kinds, &liked)),
+            None => self
+                .rt
+                .block_on(link.catalog.search_direct(query, kinds, &liked)),
+        }
+    }
+
+    fn up_next(&self, limit: usize) -> Vec<Playing> {
+        let Some(player) = &self.player else {
+            return up_next_from_slices(|key| self.slice(key), limit);
+        };
+        let queue = player.queue();
+        let tracks = player.tracks();
+        let start = queue.index.map_or(0, |index| index + 1);
+        tracks
+            .iter()
+            .skip(start)
+            .take(limit)
+            .map(|track| brief(track))
+            .collect()
+    }
+
+    fn owned_tracks(&self, list: &str) -> Option<Vec<Listed>> {
+        let library = self.library.as_ref()?;
+        match list {
+            "likes" => self
+                .rt
+                .block_on(library.all_liked())
+                .ok()
+                .map(|liked| listed(&liked.tracks)),
+            "superlikes" => self
+                .rt
+                .block_on(library.all_superlikes())
+                .ok()
+                .map(|tracks| listed(&tracks)),
+            _ => None,
+        }
     }
 }
