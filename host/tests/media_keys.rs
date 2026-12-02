@@ -200,6 +200,7 @@ async fn host_boots_media_keys_drives_player_and_shuts_down_on_drop() {
     assert_eq!(raised, TrayShellEvent::ShowWindow);
 
     driver.take();
+    drop(player);
     drop(fixture);
     assert!(driver.snapshot().contains(&Op::Shutdown));
 }

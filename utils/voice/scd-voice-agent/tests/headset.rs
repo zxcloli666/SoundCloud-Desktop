@@ -110,7 +110,7 @@ async fn skip_keys_call_the_voice_only_when_bound_to_them() {
 
 #[tokio::test(flavor = "current_thread")]
 async fn without_a_binding_every_key_passes_through() {
-    let (_, keys) = ready("off").await;
+    let (_rig, keys) = ready("off").await;
     assert!(!keys.press(HeadsetKey::Toggle));
     assert!(!keys.press(HeadsetKey::Next));
     assert!(!keys.press(HeadsetKey::Previous));

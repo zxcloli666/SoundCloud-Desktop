@@ -75,6 +75,10 @@ impl ThemesManager {
     }
 
     pub(crate) fn publish_active_and_look(&self) {
+        let _publishing = self
+            .publishing
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         let persisted = self.doc.get();
         let desktop = self.desktop.get();
         let (effective, trying, verifying, system_scheme, cover_accent) = {
@@ -143,6 +147,10 @@ impl ThemesManager {
     }
 
     pub(crate) fn publish_custom_css(&self) {
+        let _publishing = self
+            .publishing
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         let desktop = self.desktop.get();
         let suppressed = self
             .state

@@ -25,7 +25,7 @@ use tokio::task::AbortHandle;
 
 use crate::driver::NoopDriver;
 use crate::headset::HookSlot;
-use crate::session::{SessionArgs, ShellCallback};
+use crate::session::{SessionArgs, SessionDeps, ShellCallback};
 
 pub use crate::cover::LocalCovers;
 pub use crate::driver::MediaKeysDriver;
@@ -113,6 +113,7 @@ impl Default for MediaKeysConfig {
 
 struct Running {
     task: Option<AbortHandle>,
+    _deps: Option<Arc<SessionDeps>>,
 }
 
 impl Drop for Running {
@@ -191,11 +192,20 @@ pub fn register(app: &mut Builder, config: MediaKeysConfig, player: Player) -> M
 
     let (shell_tx, _) = broadcast::channel(SHELL_CAPACITY);
     let headset = HookSlot::default();
-    let task = (!disabled).then(|| {
-        let args = SessionArgs {
-            driver: Arc::clone(&driver),
+    let (task, deps) = if disabled {
+        (None, None)
+    } else {
+        let player_rx = player.subscribe();
+        let bus_rx = app.store().bus().subscribe();
+        let deps = Arc::new(SessionDeps {
             player,
             store: app.store().clone(),
+        });
+        let args = SessionArgs {
+            driver: Arc::clone(&driver),
+            deps: Arc::downgrade(&deps),
+            player_rx,
+            bus_rx,
             events_rx,
             shell_tx: shell_tx.clone(),
             headset: headset.clone(),
@@ -203,8 +213,9 @@ pub fn register(app: &mut Builder, config: MediaKeysConfig, player: Player) -> M
             local_covers,
             sync_interval,
         };
-        app.runtime().spawn(session::run(args)).abort_handle()
-    });
+        let task = app.runtime().spawn(session::run(args)).abort_handle();
+        (Some(task), Some(deps))
+    };
 
     let handle = MediaKeysHandle {
         inner: Arc::new(Inner {
@@ -213,7 +224,7 @@ pub fn register(app: &mut Builder, config: MediaKeysConfig, player: Player) -> M
             stopped: AtomicBool::new(false),
             shell_tx,
             headset,
-            running: Mutex::new(Some(Running { task })),
+            running: Mutex::new(Some(Running { task, _deps: deps })),
         }),
     };
     app.provide(handle.clone());

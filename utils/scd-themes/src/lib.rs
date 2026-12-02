@@ -153,7 +153,7 @@ pub fn register(
             app_version,
             raw_base: config.raw_base,
             fetcher,
-            clock,
+            clock: Arc::clone(&clock),
             picker,
             settings,
             desktop,
@@ -163,11 +163,12 @@ pub fn register(
         },
     )?;
 
-    follow::spawn_watcher(app, Arc::clone(&manager), instance, stop_rx.clone());
+    follow::spawn_watcher(app, Arc::downgrade(&manager), instance, stop_rx.clone());
     if config.background_sync {
         follow::spawn_scheduler(
             app,
-            Arc::clone(&manager),
+            Arc::downgrade(&manager),
+            clock,
             config.startup_idle,
             config.check_interval,
             config.check_jitter,

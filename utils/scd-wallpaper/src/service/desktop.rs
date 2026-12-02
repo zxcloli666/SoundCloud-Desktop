@@ -103,40 +103,58 @@ impl WallpaperService {
     }
 
     pub(super) fn spawn_desktop_follow(self: &Arc<Self>) -> JoinHandle<()> {
-        let service = Arc::clone(self);
+        let weak = Arc::downgrade(self);
+        let wake = Arc::clone(&self.wake_desktop);
+        let poll_interval = self.poll_interval;
         let mut stop = self.stop.subscribe();
         self.runtime.spawn(async move {
-            let initial_following = service
-                .desktop
-                .read(|s| is_desktop_wallpaper(&s.background_image));
-            if !service.reader.formats().is_empty()
-                && !initial_following
-                && service.window.get().visible
-            {
-                let found =
-                    service.reader.current().await.is_some_and(|source| {
-                        shown_ext(&source, service.reader.formats()).is_some()
-                    });
-                {
-                    let mut inner = service.inner.lock().unwrap_or_else(PoisonError::into_inner);
-                    inner.desktop_available = found;
+            let mut last_epoch = {
+                let Some(service) = weak.upgrade() else {
+                    return;
+                };
+                let initial_following = service
+                    .desktop
+                    .read(|s| is_desktop_wallpaper(&s.background_image));
+                let probe = !service.reader.formats().is_empty()
+                    && !initial_following
+                    && service.window.get().visible;
+                let reader = probe.then(|| Arc::clone(&service.reader));
+                let epoch = service.desktop_epoch.load(Ordering::Relaxed);
+                drop(service);
+                if let Some(reader) = reader {
+                    let found = reader
+                        .current()
+                        .await
+                        .is_some_and(|source| shown_ext(&source, reader.formats()).is_some());
+                    let Some(service) = weak.upgrade() else {
+                        return;
+                    };
+                    {
+                        let mut inner =
+                            service.inner.lock().unwrap_or_else(PoisonError::into_inner);
+                        inner.desktop_available = found;
+                    }
+                    service.publish_state();
                 }
-                service.publish_state();
-            }
+                epoch
+            };
 
-            let mut last_epoch = service.desktop_epoch.load(Ordering::Relaxed);
             loop {
                 if *stop.borrow() {
                     return;
                 }
+                let Some(service) = weak.upgrade() else {
+                    return;
+                };
                 let following = service
                     .desktop
                     .read(|s| is_desktop_wallpaper(&s.background_image));
                 let visible = service.window.get().visible;
                 if !following || !visible {
+                    drop(service);
                     tokio::select! {
                         _ = stop.changed() => return,
-                        () = service.wake_desktop.notified() => {}
+                        () = wake.notified() => {}
                     }
                     continue;
                 }
@@ -146,13 +164,17 @@ impl WallpaperService {
                 if !synced_fresh {
                     service.sync_desktop_once().await;
                 }
+                drop(service);
 
-                let deadline = Instant::now() + service.poll_interval;
+                let deadline = Instant::now() + poll_interval;
                 loop {
                     tokio::select! {
                         _ = stop.changed() => return,
                         () = tokio::time::sleep_until(deadline) => break,
-                        () = service.wake_desktop.notified() => {
+                        () = wake.notified() => {
+                            let Some(service) = weak.upgrade() else {
+                                return;
+                            };
                             let still_following = service
                                 .desktop
                                 .read(|s| is_desktop_wallpaper(&s.background_image));

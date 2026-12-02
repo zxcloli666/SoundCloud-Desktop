@@ -74,12 +74,29 @@ impl FilePicker for FakePicker {
     }
 }
 
+struct OwnedRuntime(Option<tokio::runtime::Runtime>);
+
+impl Drop for OwnedRuntime {
+    fn drop(&mut self) {
+        if let Some(runtime) = self.0.take() {
+            let _ = std::thread::spawn(move || drop(runtime)).join();
+        }
+    }
+}
+
 pub struct TestEnv {
-    pub dir: TempDir,
     pub app: App,
     pub themes: ThemesHandle,
     pub desktop: DesktopSettingsHandle,
     pub clock: SharedFakeClock,
+    _runtime: OwnedRuntime,
+    pub dir: TempDir,
+}
+
+impl Drop for TestEnv {
+    fn drop(&mut self) {
+        self.themes.shutdown();
+    }
 }
 
 impl TestEnv {
@@ -121,6 +138,12 @@ impl TestEnv {
         pre_fill(dir.path());
         let data_dir = dir.path().to_path_buf();
         let cache_dir = data_dir.join("cache");
+        let own_runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()
+            .unwrap();
+        let _entered = own_runtime.enter();
         let runtime = Handle::current();
         let ports = Ports {
             window: Arc::new(NoWindow),
@@ -173,12 +196,14 @@ impl TestEnv {
         )
         .unwrap();
         let app = builder.build();
+        drop(_entered);
         Self {
-            dir,
             app,
             themes,
             desktop,
             clock,
+            _runtime: OwnedRuntime(Some(own_runtime)),
+            dir,
         }
     }
 }

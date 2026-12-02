@@ -103,10 +103,18 @@ fn write(path: &Path, clip: &Clip) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    fn dir(name: &str) -> PathBuf {
+    struct Scratch(PathBuf);
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn dir(name: &str) -> Scratch {
         let dir = std::env::temp_dir().join(format!("voice-cache-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
-        dir
+        Scratch(dir)
     }
 
     fn clip(seconds: f32) -> Clip {
@@ -120,7 +128,8 @@ mod tests {
 
     #[test]
     fn a_phrase_comes_back_as_it_was_said() {
-        let cache = Cache::new(dir("round"));
+        let dir = dir("round");
+        let cache = Cache::new(dir.0.clone());
         let key = key(&["qwen-loli", "1", "Включаю."]);
         assert!(cache.get(&key).is_none());
         let said = clip(0.5);
@@ -148,7 +157,8 @@ mod tests {
 
     #[test]
     fn old_phrases_leave_when_the_cache_is_full() {
-        let mut cache = Cache::new(dir("trim"));
+        let dir = dir("trim");
+        let mut cache = Cache::new(dir.0.clone());
         cache.cap = 120_000;
         cache.put("first", &clip(1.0));
         std::thread::sleep(std::time::Duration::from_millis(30));
@@ -164,7 +174,8 @@ mod tests {
 
     #[test]
     fn silence_is_not_cached() {
-        let cache = Cache::new(dir("empty"));
+        let dir = dir("empty");
+        let cache = Cache::new(dir.0.clone());
         cache.put("nothing", &Clip::default());
         assert!(cache.get("nothing").is_none());
     }

@@ -1,21 +1,32 @@
 #![allow(dead_code)]
 
-use std::collections::VecDeque;
+mod models;
+mod output;
+mod server;
+mod sources;
+
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::mpsc::{Receiver, channel};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use voice_audio::source::{Msg, OpenFn, SourceCtx};
-use voice_audio::{Capture, CaptureError, Device, DeviceList, RefTap, Transport};
+use voice_audio::source::OpenFn;
+use voice_audio::{Capture, RefTap};
 use voice_engine::{
-    Ask, Candidates, Catalog, Chat, Clip, Command, Config, Deps, Engine, Event, Output, Said,
-    Server, Source, Spoke, State, Stream, Timing, Voice,
+    Catalog, Chat, Command, Config, Deps, Engine, Event, Server, Source, Spoke, State, Timing,
+    Voice,
 };
-use voice_models::{Fetch, FetchError, Response, Store};
-use voice_nlu::{Kind, Variant};
+use voice_models::Store;
 use voice_resolve::FixtureCatalog;
+
+#[allow(unused_imports)]
+pub use self::{
+    models::{models_ready, models_root, store},
+    output::{Calls, FakeOutput, Heard},
+    server::{Answer, FakeServer, Offline, REVISION, SERVED},
+    sources::{Clips, devices, feeding, in_real_time, refusing, silent},
+};
 
 pub const CATALOG: &str = "kind\tname\tartist\tpopularity\taliases
 artist\tСкриптонит\t\t6500000\tscriptonite
@@ -25,287 +36,6 @@ track\tХочу\tЗемфира\t3000000\t
 track\tХочу\tМот\t900000\t
 track\tЦепи\tСкриптонит\t3000000\t
 ";
-
-#[derive(Clone, Default)]
-pub struct Calls(pub Arc<Mutex<Vec<String>>>);
-
-impl Calls {
-    pub fn list(&self) -> Vec<String> {
-        self.0.lock().unwrap().clone()
-    }
-
-    fn push(&self, call: String) {
-        self.0.lock().unwrap().push(call);
-    }
-}
-
-#[derive(Clone, Default)]
-pub struct Heard(pub Arc<Mutex<Vec<f32>>>);
-
-impl Heard {
-    pub fn samples(&self) -> Vec<f32> {
-        self.0.lock().unwrap().clone()
-    }
-
-    pub fn voiced(&self) -> usize {
-        self.samples().iter().filter(|s| **s != 0.0).count()
-    }
-
-    pub fn clear(&self) {
-        self.0.lock().unwrap().clear();
-    }
-
-    pub fn tones(&self) -> Vec<f32> {
-        let mut tones = self.samples();
-        tones.retain(|s| *s != 0.0);
-        tones.dedup();
-        tones
-    }
-}
-
-pub struct FakeOutput {
-    pub calls: Calls,
-    pub heard: Heard,
-    pub hushed: Mutex<Arc<AtomicBool>>,
-}
-
-impl Output for FakeOutput {
-    fn duck(&self, level: f32) {
-        self.calls.push(format!("duck {level:.2}"));
-    }
-
-    fn reference(&self, on: bool) {
-        self.calls.push(format!("reference {on}"));
-    }
-
-    fn device(&self) -> Option<String> {
-        None
-    }
-
-    fn speak(&self, stream: Stream) -> Result<Receiver<()>, String> {
-        let calls = self.calls.clone();
-        let heard = self.heard.clone();
-        let hushed = Arc::new(AtomicBool::new(false));
-        let previous = std::mem::replace(&mut *self.hushed.lock().unwrap(), hushed.clone());
-        previous.store(true, Ordering::Relaxed);
-        let (tx, rx) = channel();
-        std::thread::spawn(move || {
-            let mut stream = stream;
-            let rate = stream.rate();
-            let started = Instant::now();
-            let mut count = 0;
-            while !hushed.load(Ordering::Relaxed) {
-                let due = (started.elapsed().as_secs_f64() * rate as f64) as usize;
-                let wanted = due.saturating_sub(count);
-                let played: Vec<f32> = stream.by_ref().take(wanted).collect();
-                count += played.len();
-                heard.0.lock().unwrap().extend_from_slice(&played);
-                if played.len() < wanted {
-                    break;
-                }
-                std::thread::sleep(Duration::from_millis(5));
-            }
-            calls.push(format!("speak {count} at {rate}"));
-            let _ = tx.send(());
-        });
-        Ok(rx)
-    }
-
-    fn hush(&self) {
-        self.calls.push("hush".into());
-        self.hushed.lock().unwrap().store(true, Ordering::Relaxed);
-    }
-}
-
-#[derive(Clone, Copy)]
-pub enum Answer {
-    Tone,
-    Late(Duration),
-    Down(&'static str),
-    Hold,
-}
-
-pub const SERVED: usize = 12_000;
-pub const REVISION: &str = "1";
-
-pub struct FakeServer {
-    pub answer: Answer,
-    pub asked: Mutex<Vec<(String, String, bool)>>,
-    pub let_go: AtomicBool,
-    pub revision: Mutex<Option<String>>,
-}
-
-impl FakeServer {
-    pub fn new(answer: Answer) -> Arc<FakeServer> {
-        Arc::new(FakeServer {
-            answer,
-            asked: Mutex::default(),
-            let_go: AtomicBool::new(false),
-            revision: Mutex::new(Some(REVISION.into())),
-        })
-    }
-
-    pub fn names(&self, revision: Option<&str>) {
-        *self.revision.lock().unwrap() = revision.map(String::from);
-    }
-
-    fn tone(&self) -> Said {
-        Said {
-            clip: tone(),
-            revision: self.revision.lock().unwrap().clone(),
-        }
-    }
-
-    pub fn asked(&self) -> Vec<(String, String, bool)> {
-        self.asked.lock().unwrap().clone()
-    }
-}
-
-impl Server for FakeServer {
-    fn say(&self, ask: &Ask, wanted: &dyn Fn() -> bool) -> Result<Said, String> {
-        let asked = (ask.voice.to_string(), ask.text.to_string(), ask.kept);
-        self.asked.lock().unwrap().push(asked);
-        match self.answer {
-            Answer::Tone => Ok(self.tone()),
-            Answer::Late(after) => {
-                std::thread::sleep(after);
-                Ok(self.tone())
-            }
-            Answer::Down(code) => Err(code.into()),
-            Answer::Hold => {
-                while wanted() {
-                    std::thread::sleep(Duration::from_millis(5));
-                }
-                self.let_go.store(true, Ordering::Relaxed);
-                Err("cancelled".into())
-            }
-        }
-    }
-}
-
-fn tone() -> Clip {
-    Clip {
-        samples: vec![0.25; SERVED],
-        rate: 24_000,
-    }
-}
-
-pub struct Offline;
-
-impl Catalog for Offline {
-    fn candidates(&self, _: &[Variant], _: &[Kind]) -> Result<Candidates, String> {
-        Err("offline".into())
-    }
-}
-
-struct NoFetch;
-
-impl Fetch for NoFetch {
-    fn get(&self, _: &str, _: u64) -> Result<Response, FetchError> {
-        Err(FetchError::Network("no network in tests".into()))
-    }
-}
-
-pub fn models_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.cache/store")
-}
-
-pub fn store(root: PathBuf) -> Arc<Store> {
-    Arc::new(Store::new(root, Arc::new(NoFetch)))
-}
-
-pub fn models_ready() -> bool {
-    let store = store(models_root());
-    let ok = [voice_engine::VAD, voice_engine::ASR_RU]
-        .iter()
-        .all(|id| matches!(store.status(id), Ok(voice_models::Status::Ready)));
-    if !ok {
-        eprintln!("models are not in {}, skipped", models_root().display());
-    }
-    ok
-}
-
-pub fn devices() -> DeviceList {
-    DeviceList {
-        inputs: vec![Device {
-            id: "mic".into(),
-            name: "Built-in Microphone".into(),
-            transport: Transport::Builtin,
-            default: true,
-            group: None,
-        }],
-        outputs: Vec::new(),
-    }
-}
-
-fn wait_stop(ctx: &SourceCtx) {
-    while !ctx.stop.load(Ordering::Relaxed) {
-        std::thread::sleep(Duration::from_millis(5));
-    }
-}
-
-pub fn feeding(samples: Vec<f32>, rate: u32) -> OpenFn {
-    Arc::new(move |ctx: SourceCtx| {
-        let _ = ctx.ready.send(Ok(()));
-        let per = rate as usize / 100;
-        let mut all = samples.clone();
-        all.extend(std::iter::repeat_n(0.0, rate as usize * 2));
-        for chunk in all.chunks(per) {
-            if ctx.stop.load(Ordering::Relaxed) {
-                return;
-            }
-            let _ = ctx.out.send(Msg::Chunk {
-                input: ctx.input,
-                samples: chunk.to_vec(),
-                rate,
-            });
-        }
-        wait_stop(&ctx);
-    })
-}
-
-pub type Clips = Arc<Mutex<VecDeque<Vec<f32>>>>;
-
-pub fn in_real_time(clips: Clips) -> OpenFn {
-    Arc::new(move |ctx: SourceCtx| {
-        let _ = ctx.ready.send(Ok(()));
-        let clip = clips.lock().unwrap().pop_front().unwrap_or_default();
-        let started = Instant::now();
-        for (at, chunk) in clip.chunks(160).enumerate() {
-            if ctx.stop.load(Ordering::Relaxed) {
-                return;
-            }
-            let due = started + Duration::from_millis(10) * at as u32;
-            std::thread::sleep(due.saturating_duration_since(Instant::now()));
-            let _ = ctx.out.send(Msg::Chunk {
-                input: ctx.input,
-                samples: chunk.to_vec(),
-                rate: 16_000,
-            });
-        }
-        wait_stop(&ctx);
-    })
-}
-
-pub fn silent() -> OpenFn {
-    Arc::new(|ctx: SourceCtx| {
-        let _ = ctx.ready.send(Ok(()));
-        while !ctx.stop.load(Ordering::Relaxed) {
-            let _ = ctx.out.send(Msg::Chunk {
-                input: ctx.input,
-                samples: vec![0.0; 160],
-                rate: 16_000,
-            });
-            std::thread::sleep(Duration::from_millis(10));
-        }
-    })
-}
-
-pub fn refusing(error: CaptureError) -> OpenFn {
-    Arc::new(move |ctx: SourceCtx| {
-        let _ = ctx.ready.send(Err(error.clone()));
-    })
-}
 
 pub struct Rig {
     pub engine: Engine,
@@ -550,5 +280,12 @@ impl Rig {
                 ..voice_engine::Outcome::default()
             },
         });
+    }
+}
+
+impl Drop for Rig {
+    fn drop(&mut self) {
+        self.engine.quit(Duration::from_secs(5));
+        let _ = std::fs::remove_dir_all(&self.phrases);
     }
 }

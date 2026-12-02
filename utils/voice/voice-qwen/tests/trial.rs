@@ -14,7 +14,26 @@ const SAMPLING: Sampling = Sampling {
 
 const BEST: &str = "best";
 
-fn real() -> Option<Paths> {
+struct TempPaths {
+    paths: Paths,
+    dir: PathBuf,
+}
+
+impl std::ops::Deref for TempPaths {
+    type Target = Paths;
+
+    fn deref(&self) -> &Self::Target {
+        &self.paths
+    }
+}
+
+impl Drop for TempPaths {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.dir);
+    }
+}
+
+fn real() -> Option<TempPaths> {
     let path = |name: &str| std::env::var_os(name).map(PathBuf::from);
     let (program, talker, codec) = (
         path("SCD_QWEN")?,
@@ -25,11 +44,12 @@ fn real() -> Option<Paths> {
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     std::os::unix::fs::symlink(program, dir.join("scd-qwen")).unwrap();
-    Some(Paths {
+    let paths = Paths {
         program: dir.join("scd-qwen"),
         talker,
         codec,
-    })
+    };
+    Some(TempPaths { paths, dir })
 }
 
 fn trial(speaker: &str) -> Request<'_> {

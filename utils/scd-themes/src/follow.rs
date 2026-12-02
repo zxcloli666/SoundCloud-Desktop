@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use rand::Rng;
@@ -8,10 +8,11 @@ use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::watch;
 
 use crate::manager::ThemesManager;
+use crate::seams::Clock;
 
 pub(crate) fn spawn_watcher(
     app: &Builder,
-    manager: Arc<ThemesManager>,
+    weak: Weak<ThemesManager>,
     instance: InstanceHandle,
     mut stop: watch::Receiver<bool>,
 ) {
@@ -21,27 +22,37 @@ pub(crate) fn spawn_watcher(
         loop {
             tokio::select! {
                 _ = stop.wait_for(|&stopped| stopped) => return,
-                safe = safe_mode_rx.recv() => match safe {
-                    Ok(()) => manager.safe_mode_off(true),
-                    Err(RecvError::Lagged(_)) => manager.safe_mode_off(true),
-                    Err(RecvError::Closed) => {}
-                },
-                change = bus.recv() => match change {
-                    Ok(Change::Slice(slice)) if slice.key.as_ref() == scd_settings::SLICE_KEY => {
-                        manager.on_desktop_settings_changed();
+                safe = safe_mode_rx.recv() => {
+                    let Some(manager) = weak.upgrade() else {
+                        return;
+                    };
+                    match safe {
+                        Ok(()) => manager.safe_mode_off(true),
+                        Err(RecvError::Lagged(_)) => manager.safe_mode_off(true),
+                        Err(RecvError::Closed) => {}
                     }
-                    Ok(Change::Slice(slice)) if slice.key.as_ref() == scd_instance::SLICE_KEY => {
-                        if instance.slice().get().safe_mode {
-                            manager.safe_mode_off(true);
+                }
+                change = bus.recv() => {
+                    let Some(manager) = weak.upgrade() else {
+                        return;
+                    };
+                    match change {
+                        Ok(Change::Slice(slice)) if slice.key.as_ref() == scd_settings::SLICE_KEY => {
+                            manager.on_desktop_settings_changed();
                         }
+                        Ok(Change::Slice(slice)) if slice.key.as_ref() == scd_instance::SLICE_KEY => {
+                            if instance.slice().get().safe_mode {
+                                manager.safe_mode_off(true);
+                            }
+                        }
+                        Ok(_) => {}
+                        Err(RecvError::Lagged(_)) => {
+                            manager.publish_custom_css();
+                            manager.publish_active_and_look();
+                        }
+                        Err(RecvError::Closed) => return,
                     }
-                    Ok(_) => {}
-                    Err(RecvError::Lagged(_)) => {
-                        manager.publish_custom_css();
-                        manager.publish_active_and_look();
-                    }
-                    Err(RecvError::Closed) => return,
-                },
+                }
             }
         }
     });
@@ -49,7 +60,8 @@ pub(crate) fn spawn_watcher(
 
 pub(crate) fn spawn_scheduler(
     app: &Builder,
-    manager: Arc<ThemesManager>,
+    weak: Weak<ThemesManager>,
+    clock: Arc<dyn Clock>,
     startup_idle: Duration,
     check_interval: Duration,
     check_jitter: Duration,
@@ -58,11 +70,15 @@ pub(crate) fn spawn_scheduler(
     app.runtime().spawn(async move {
         tokio::select! {
             _ = stop.wait_for(|&stopped| stopped) => return,
-            _ = manager.clock.sleep(startup_idle) => {}
+            _ = clock.sleep(startup_idle) => {}
         }
-        if !manager.doc.read(|d| d.installed.is_empty()) {
-            let _ = manager.refresh(false).await;
-            manager.repair_missing().await;
+        if let Some(manager) = weak.upgrade() {
+            if !manager.doc.read(|d| d.installed.is_empty()) {
+                let _ = manager.refresh(false).await;
+                manager.repair_missing().await;
+            }
+        } else {
+            return;
         }
         loop {
             let jitter_ms = if check_jitter.is_zero() {
@@ -73,8 +89,11 @@ pub(crate) fn spawn_scheduler(
             let wait = check_interval + Duration::from_millis(jitter_ms);
             tokio::select! {
                 _ = stop.wait_for(|&stopped| stopped) => return,
-                _ = manager.clock.sleep(wait) => {}
+                _ = clock.sleep(wait) => {}
             }
+            let Some(manager) = weak.upgrade() else {
+                return;
+            };
             if !manager.doc.read(|d| d.installed.is_empty()) {
                 let _ = manager.refresh(false).await;
             }

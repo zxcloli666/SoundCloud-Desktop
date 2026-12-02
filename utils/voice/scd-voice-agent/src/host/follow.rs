@@ -69,21 +69,26 @@ fn apply(link: &Arc<Link>) {
     access::publish(link);
 }
 
-pub fn follow(app: &Builder, link: Arc<Link>) {
+pub fn follow(app: &Builder, link: &Arc<Link>) -> tokio::task::AbortHandle {
     let store = app.store().clone();
     let mut bus = store.bus().subscribe();
-    app.runtime().spawn(async move {
-        loop {
-            let working = link.clone();
-            let _ = tokio::task::spawn_blocking(move || apply(&working)).await;
+    let weak = Arc::downgrade(link);
+    app.runtime()
+        .spawn(async move {
             loop {
-                match bus.recv().await {
-                    Ok(Change::Slice(slice)) if watched(&slice.key) => break,
-                    Ok(_) => {}
-                    Err(RecvError::Lagged(_)) => break,
-                    Err(RecvError::Closed) => return,
+                let Some(working) = weak.upgrade() else {
+                    return;
+                };
+                let _ = tokio::task::spawn_blocking(move || apply(&working)).await;
+                loop {
+                    match bus.recv().await {
+                        Ok(Change::Slice(slice)) if watched(&slice.key) => break,
+                        Ok(_) => {}
+                        Err(RecvError::Lagged(_)) => break,
+                        Err(RecvError::Closed) => return,
+                    }
                 }
             }
-        }
-    });
+        })
+        .abort_handle()
 }

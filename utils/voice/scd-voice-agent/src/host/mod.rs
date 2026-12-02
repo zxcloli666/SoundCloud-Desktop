@@ -169,13 +169,15 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         previewing: Default::default(),
     });
     link.send(Command::Star(star));
-    pump::spawn(link.clone(), events);
-    hotkeys::listen(link.clone(), &rt);
+    let pump = pump::spawn(link.clone(), events);
+    let hotkeys_task = hotkeys::listen(&link, &rt);
     let gestures = Gestures::new(link.clone(), rt);
     headset(Some(Arc::new(Hook(gestures.clone()))));
-    follow::follow(app, link.clone());
+    let follow_task = follow::follow(app, &link);
     let quitting = link.clone();
     handle.set_stopper(Box::new(move || {
+        follow_task.abort();
+        hotkeys_task.abort();
         quitting.island.shutdown();
         if let Some(chat) = quitting
             .chat
@@ -194,6 +196,9 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         headset(None);
         let _ = hotkeys.set_voice_key(None);
         engine.quit(QUIT_WITHIN);
+        if let Some(thread) = pump {
+            let _ = thread.join();
+        }
     }));
     Running {
         link,

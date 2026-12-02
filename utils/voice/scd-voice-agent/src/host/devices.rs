@@ -61,15 +61,25 @@ pub fn watch(link: &Arc<Link>, on: bool) {
     }
     let stop = Arc::new(AtomicBool::new(false));
     *running = Some(stop.clone());
-    let link = link.clone();
+    let listing = link.listing;
+    let weak = Arc::downgrade(link);
     let _ = std::thread::Builder::new()
         .name("voice-hotplug".into())
         .spawn(move || {
+            let Some(link) = weak.upgrade() else {
+                return;
+            };
             refresh(&link);
-            let watcher = devices::Watcher::start(POLL, link.listing);
+            drop(link);
+            let watcher = devices::Watcher::start(POLL, listing);
             while !stop.load(Ordering::Relaxed) {
                 match watcher.changes.recv_timeout(CHECK_STOP) {
-                    Ok(list) => known(&link, list),
+                    Ok(list) => {
+                        let Some(link) = weak.upgrade() else {
+                            return;
+                        };
+                        known(&link, list);
+                    }
                     Err(RecvTimeoutError::Timeout) => {}
                     Err(RecvTimeoutError::Disconnected) => return,
                 }

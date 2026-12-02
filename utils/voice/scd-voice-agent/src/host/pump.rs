@@ -19,8 +19,8 @@ struct Pump {
     leveled: Instant,
 }
 
-pub fn spawn(link: Arc<Link>, events: Receiver<Event>) {
-    let _ = std::thread::Builder::new()
+pub fn spawn(link: Arc<Link>, events: Receiver<Event>) -> Option<std::thread::JoinHandle<()>> {
+    std::thread::Builder::new()
         .name("voice-events".into())
         .spawn(move || {
             let mut pump = Pump {
@@ -36,7 +36,8 @@ pub fn spawn(link: Arc<Link>, events: Receiver<Event>) {
                     Err(RecvTimeoutError::Disconnected) => return,
                 }
             }
-        });
+        })
+        .ok()
 }
 
 fn phase(state: State) -> VoicePhase {

@@ -132,17 +132,21 @@ fn app_language(settings: &SettingsHandle) -> VoiceLanguage {
 }
 
 fn start_ticker(app: &Builder, handle: &VoiceHandle) {
-    let ticking = handle.clone();
+    let held = Arc::new(handle.clone());
+    let ticking = Arc::downgrade(&held);
     let task = app.runtime().spawn(async move {
         let mut ticks = tokio::time::interval(WAKE_REFRESH);
         ticks.tick().await;
         loop {
             ticks.tick().await;
-            ticking.refresh_wake();
+            let Some(handle) = ticking.upgrade() else {
+                return;
+            };
+            handle.refresh_wake();
         }
     });
     *handle
         .ticker
         .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(task.abort_handle());
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some((task.abort_handle(), held));
 }

@@ -73,9 +73,12 @@ impl Gestures {
             a.headset_bound = None;
             a.headset_learn = Some(VoiceHeadsetLearn { until, saw: None });
         });
-        let this = self.clone();
+        let this = Arc::downgrade(self);
         self.rt.spawn(async move {
             tokio::time::sleep(LEARN_FOR).await;
+            let Some(this) = this.upgrade() else {
+                return;
+            };
             let mut inner = this.inner();
             if inner.learning == round && inner.learner.take().is_some() {
                 this.link
@@ -116,9 +119,12 @@ impl Gestures {
         match learner.push(signal, at) {
             Some(learned) => self.learned(&mut inner, learned),
             None => {
-                let this = self.clone();
+                let this = Arc::downgrade(self);
                 self.rt.spawn(async move {
                     tokio::time::sleep(WINDOW + SETTLE_SLACK).await;
+                    let Some(this) = this.upgrade() else {
+                        return;
+                    };
                     let mut inner = this.inner();
                     let settled = inner
                         .learner
@@ -150,10 +156,13 @@ impl Gestures {
                     inner.pending + 1
                 };
                 inner.held = Some(key);
-                let this = self.clone();
+                let this = Arc::downgrade(self);
                 let replay = replay.clone();
                 self.rt.spawn(async move {
                     tokio::time::sleep(WINDOW + SETTLE_SLACK).await;
+                    let Some(this) = this.upgrade() else {
+                        return;
+                    };
                     let (held, count) = {
                         let mut inner = this.inner();
                         if inner.round != round {

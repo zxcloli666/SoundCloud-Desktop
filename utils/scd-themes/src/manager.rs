@@ -82,6 +82,7 @@ pub(crate) struct ThemesManager {
     pub runtime: Handle,
     pub slices: ThemeSlices,
     pub state: Mutex<RuntimeState>,
+    pub publishing: Mutex<()>,
     pub trial_secs: u32,
     pub sentinel_settle: Duration,
     pub stop: watch::Sender<bool>,
@@ -186,6 +187,7 @@ impl ThemesManager {
             desktop: params.desktop,
             runtime: app.runtime().clone(),
             slices,
+            publishing: Mutex::new(()),
             state: Mutex::new(RuntimeState {
                 catalog: cached_catalog,
                 status: CatalogStatus::Idle,

@@ -230,6 +230,14 @@ async fn hotkeys_drive_player_and_library_and_follow_settings_diffs() {
     })
     .await;
 
+    player.pause();
+    player.seek(0.0);
+    eventually("track 2 rests paused at its start", || {
+        let player = player.clone();
+        async move { !player.now().playing && player.position() < 1.0 }
+    })
+    .await;
+
     press(&event_tx, "Control+Alt+ArrowLeft");
     eventually("prev returns to track 1", || {
         let player = player.clone();

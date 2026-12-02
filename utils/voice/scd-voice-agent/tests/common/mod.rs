@@ -72,6 +72,12 @@ impl Started {
     }
 }
 
+impl Drop for Started {
+    fn drop(&mut self) {
+        self.voice.shutdown();
+    }
+}
+
 pub mod chat;
 pub mod fakes;
 pub mod http;

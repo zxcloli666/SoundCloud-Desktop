@@ -39,7 +39,8 @@ enum Job {
 }
 
 pub struct Executor {
-    jobs: Sender<Job>,
+    jobs: Option<Sender<Job>>,
+    worker: Option<std::thread::JoinHandle<()>>,
 }
 
 pub struct Runner {
@@ -53,20 +54,37 @@ impl Executor {
     pub fn start(deps: Deps) -> Self {
         let (jobs, inbox) = channel();
         let mut runner = Runner::new(deps);
-        let _ = std::thread::Builder::new()
+        let worker = std::thread::Builder::new()
             .name("voice-exec".into())
-            .spawn(move || runner.run(inbox));
-        Self { jobs }
+            .spawn(move || runner.run(inbox))
+            .ok();
+        Self {
+            jobs: Some(jobs),
+            worker,
+        }
     }
 
     pub fn enqueue(&self, command: CommandEvent) {
-        let _ = self.jobs.send(Job::Command(Box::new(command)));
+        if let Some(jobs) = &self.jobs {
+            let _ = jobs.send(Job::Command(Box::new(command)));
+        }
     }
 
     pub fn undo(&self, id: String) -> oneshot::Receiver<bool> {
         let (tx, rx) = oneshot::channel();
-        let _ = self.jobs.send(Job::Undo(id, tx));
+        if let Some(jobs) = &self.jobs {
+            let _ = jobs.send(Job::Undo(id, tx));
+        }
         rx
+    }
+}
+
+impl Drop for Executor {
+    fn drop(&mut self) {
+        self.jobs.take();
+        if let Some(worker) = self.worker.take() {
+            let _ = worker.join();
+        }
     }
 }
 
