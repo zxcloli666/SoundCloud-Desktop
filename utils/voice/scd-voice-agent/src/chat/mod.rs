@@ -26,8 +26,8 @@ pub use rest::{CHAT_REST_MS, Rest};
 pub use session::{ChatSession, ChatSink, REPLY_KEPT, SessionDeps};
 pub use step::{ChatStep, away_result, chat_result, refusal, refusal_of};
 pub use stream::{
-    ANSWER_TIMEOUT, CANCELLED_KEPT, CancelledRing, EVENT_STREAM, HOP_TIMEOUT, PATH, Patience,
-    Refused, SILENCE_TIMEOUT, exchange, spoken,
+    ANSWER_TIMEOUT, CANCELLED_KEPT, CancelledRing, EVENT_STREAM, HOP_TIMEOUT, PATH,
+    PRO_HOP_TIMEOUT, Patience, Refused, SILENCE_TIMEOUT, chat_call, exchange, spoken,
 };
 pub use turn::{
     BoxFuture, ChatRequest, LAST_EVENT_WAIT, MAX_ACTIONS, MAX_ROUNDS, TurnEnd, TurnHooks,

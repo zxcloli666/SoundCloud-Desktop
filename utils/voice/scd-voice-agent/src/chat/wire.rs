@@ -69,6 +69,8 @@ pub fn make_body(input: WireInput<'_>) -> ChatBody {
             artist: track.artist.clone(),
         }),
         liked: input.view.liked,
+        disliked: input.view.disliked,
+        superliked: input.view.superliked,
         position: input.view.position,
         duration: input
             .view
@@ -93,6 +95,10 @@ pub fn make_body(input: WireInput<'_>) -> ChatBody {
         time,
         weekday,
         app_language: input.view.app_language,
+        sleep: input.view.sleep,
+        effect: input.view.effect,
+        room: input.view.room,
+        now_ms: input.now,
         talking: input.talking,
     });
     build_body(BodyInput {

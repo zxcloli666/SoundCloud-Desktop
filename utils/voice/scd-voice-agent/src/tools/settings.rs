@@ -1,0 +1,160 @@
+use sc_settings::EQ_PRESETS;
+use serde_json::{Value, json};
+
+pub use super::settings_io::{apply_setting, read_settings};
+
+pub const SETTING_KEYS: [&str; 18] = [
+    "theme",
+    "performance",
+    "equalizer",
+    "equalizer_preset",
+    "normalize_volume",
+    "skip_silence",
+    "crossfade",
+    "crossfade_curve",
+    "stream_quality",
+    "autoplay",
+    "wave_hide_liked",
+    "wave_hide_listened",
+    "lyrics_highlight",
+    "lyrics_visualizer",
+    "home_cover_opacity",
+    "floating_comments",
+    "spoken_replies",
+    "voice_speed",
+];
+
+const ON: [&str; 4] = ["on", "true", "yes", "1"];
+const OFF: [&str; 4] = ["off", "false", "no", "0"];
+const THEMES: [&str; 3] = ["dark", "white", "system"];
+const PERF_MODES: [&str; 3] = ["light", "medium", "beauty"];
+const CROSSFADE_CURVES: [&str; 3] = ["equal_power", "linear", "smooth"];
+const STREAM_QUALITIES: [&str; 4] = ["auto", "sq", "hq", "uq"];
+const LYRICS_HIGHLIGHTS: [&str; 2] = ["word", "line"];
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum SettingValue {
+    Switch(bool),
+    Choice(String),
+    Number(f64),
+}
+
+enum Rule {
+    Switch,
+    Choice(Vec<&'static str>),
+    Range { min: f64, max: f64, step: f64 },
+}
+
+fn eq_preset_ids() -> Vec<&'static str> {
+    EQ_PRESETS.iter().map(|preset| preset.id).collect()
+}
+
+fn rule_of(key: &str) -> Option<Rule> {
+    Some(match key {
+        "theme" => Rule::Choice(THEMES.to_vec()),
+        "performance" => Rule::Choice(PERF_MODES.to_vec()),
+        "equalizer" => Rule::Switch,
+        "equalizer_preset" => Rule::Choice(eq_preset_ids()),
+        "normalize_volume" => Rule::Switch,
+        "skip_silence" => Rule::Switch,
+        "crossfade" => Rule::Range {
+            min: 0.0,
+            max: 12.0,
+            step: 1.0,
+        },
+        "crossfade_curve" => Rule::Choice(CROSSFADE_CURVES.to_vec()),
+        "stream_quality" => Rule::Choice(STREAM_QUALITIES.to_vec()),
+        "autoplay" => Rule::Switch,
+        "wave_hide_liked" => Rule::Switch,
+        "wave_hide_listened" => Rule::Switch,
+        "lyrics_highlight" => Rule::Choice(LYRICS_HIGHLIGHTS.to_vec()),
+        "lyrics_visualizer" => Rule::Switch,
+        "home_cover_opacity" => Rule::Range {
+            min: 0.0,
+            max: 100.0,
+            step: 5.0,
+        },
+        "floating_comments" => Rule::Switch,
+        "spoken_replies" => Rule::Switch,
+        "voice_speed" => Rule::Range {
+            min: 0.8,
+            max: 1.3,
+            step: 0.05,
+        },
+        _ => return None,
+    })
+}
+
+fn snap(value: f64, min: f64, max: f64, step: f64) -> f64 {
+    let clamped = value.clamp(min, max);
+    ((clamped / step).round() * step * 100.0).round() / 100.0
+}
+
+pub fn parse_setting(key: &str, raw: &str) -> Option<SettingValue> {
+    let rule = rule_of(key)?;
+    let text = raw.trim().to_lowercase();
+    match rule {
+        Rule::Switch => {
+            if ON.contains(&text.as_str()) {
+                Some(SettingValue::Switch(true))
+            } else if OFF.contains(&text.as_str()) {
+                Some(SettingValue::Switch(false))
+            } else {
+                None
+            }
+        }
+        Rule::Choice(options) => options
+            .into_iter()
+            .find(|option| option.to_lowercase() == text)
+            .map(|option| SettingValue::Choice(option.to_owned())),
+        Rule::Range { min, max, step } => {
+            if text.is_empty() {
+                return None;
+            }
+            let value = text.replace(',', ".").parse::<f64>().ok()?;
+            value
+                .is_finite()
+                .then(|| SettingValue::Number(snap(value, min, max, step)))
+        }
+    }
+}
+
+pub fn allowed_values(key: &str) -> String {
+    match rule_of(key) {
+        Some(Rule::Switch) => "on|off".to_owned(),
+        Some(Rule::Choice(options)) => options.join("|"),
+        Some(Rule::Range { min, max, .. }) => format!("{}-{}", format_num(min), format_num(max)),
+        None => String::new(),
+    }
+}
+
+fn format_num(value: f64) -> String {
+    if (value - value.round()).abs() < 1e-9 {
+        format!("{}", value.round() as i64)
+    } else {
+        format!("{value}")
+    }
+}
+
+pub fn settings_hint() -> String {
+    SETTING_KEYS
+        .iter()
+        .filter(|key| !matches!(rule_of(key), Some(Rule::Switch)))
+        .map(|key| format!("{key} {}", allowed_values(key)))
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+pub fn shown_value(value: &SettingValue) -> Value {
+    match value {
+        SettingValue::Switch(on) => json!(if *on { "on" } else { "off" }),
+        SettingValue::Choice(choice) => json!(choice),
+        SettingValue::Number(n) => {
+            if (*n - n.round()).abs() < 1e-9 {
+                json!(n.round() as i64)
+            } else {
+                json!(n)
+            }
+        }
+    }
+}

@@ -1,7 +1,8 @@
 use std::sync::Mutex;
 
 use scd_voice_agent::{
-    Forgot, Kept, NotesPort, Port, Registry, Stack, ToolEnv, VoiceLanguage, add_note, drop_note,
+    Forgot, Kept, NotesPort, Port, Registry, Stack, ToolEnv, TurnCache, VoiceLanguage, add_note,
+    drop_note,
 };
 use serde_json::Value;
 use voice_engine::{CommandEvent, Source};
@@ -61,12 +62,14 @@ pub fn run_one(
     name: &str,
     args: Value,
 ) -> (scd_voice_agent::Ran, bool, bool, Option<bool>) {
+    let mut cache = TurnCache::default();
     let command = cmd();
     let mut env = ToolEnv {
         cmd: &command,
         language: VoiceLanguage::Ru,
         now: 10_000,
         stack,
+        cache: &mut cache,
         port,
         notes,
         undo: false,

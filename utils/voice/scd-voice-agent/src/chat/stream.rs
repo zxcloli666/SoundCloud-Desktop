@@ -13,6 +13,7 @@ pub const PATH: &str = "/voice/chat";
 pub const EVENT_STREAM: &str = "text/event-stream";
 pub const ANSWER_TIMEOUT: Duration = Duration::from_secs(30);
 pub const HOP_TIMEOUT: Duration = Duration::from_secs(8);
+pub const PRO_HOP_TIMEOUT: Duration = Duration::from_secs(20);
 pub const SILENCE_TIMEOUT: Duration = Duration::from_secs(40);
 pub const CANCELLED_KEPT: usize = 32;
 
@@ -22,6 +23,7 @@ const NETWORK: &str = "network";
 pub struct Patience {
     pub answer: Duration,
     pub hop: Duration,
+    pub pro_hop: Duration,
     pub silence: Duration,
 }
 
@@ -30,6 +32,7 @@ impl Default for Patience {
         Self {
             answer: ANSWER_TIMEOUT,
             hop: HOP_TIMEOUT,
+            pro_hop: PRO_HOP_TIMEOUT,
             silence: SILENCE_TIMEOUT,
         }
     }
@@ -211,6 +214,17 @@ pub async fn exchange(
     result
 }
 
+pub fn chat_call(body: &ChatBody, patience: Patience) -> Call {
+    Call::post(PATH)
+        .header("accept", EVENT_STREAM)
+        .json(body)
+        .timeout(patience.hop)
+        .pro_timeout(patience.pro_hop)
+        .stall(patience.silence)
+        .quiet()
+        .long_poll()
+}
+
 async fn stream_once(
     api: &Api,
     body: &ChatBody,
@@ -222,13 +236,7 @@ async fn stream_once(
         on_event(ChatEvent::Cancelled);
         return Ok(());
     }
-    let call = Call::post(PATH)
-        .header("accept", EVENT_STREAM)
-        .json(body)
-        .timeout(patience.hop)
-        .stall(patience.silence)
-        .quiet()
-        .long_poll();
+    let call = chat_call(body, patience);
     let opened = tokio::select! {
         biased;
         () = token.cancelled() => {

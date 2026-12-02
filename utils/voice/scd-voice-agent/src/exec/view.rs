@@ -24,6 +24,20 @@ pub struct Playing {
     pub duration: f64,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SleepView {
+    TrackEnd,
+    EndsAt(i64),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RoomView {
+    pub host: bool,
+    pub code: String,
+    pub listeners: usize,
+    pub open: bool,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct View {
     pub track: Option<Playing>,
@@ -37,6 +51,11 @@ pub struct View {
     pub shuffle: bool,
     pub repeat: Repeat,
     pub liked: bool,
+    pub disliked: bool,
+    pub superliked: bool,
+    pub sleep: Option<SleepView>,
+    pub effect: Option<String>,
+    pub room: Option<RoomView>,
     pub app_language: String,
 }
 
@@ -54,6 +73,11 @@ impl Default for View {
             shuffle: false,
             repeat: Repeat::Off,
             liked: false,
+            disliked: false,
+            superliked: false,
+            sleep: None,
+            effect: None,
+            room: None,
             app_language: "en".to_owned(),
         }
     }

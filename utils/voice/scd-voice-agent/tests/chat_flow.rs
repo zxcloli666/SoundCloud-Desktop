@@ -1,12 +1,12 @@
 mod common;
 
 use common::chat::command as cmd;
-use scd_voice_agent::Repeat;
 use scd_voice_agent::chat::{
     ActiveTurn, Brief, ContextInput, DIALOG_TTL_MS, DIALOG_TURNS, Exchange, Failure, UNANSWERED_MS,
     Unanswered, build_context, candidates_of, dialog_messages, failure_of, live_dialog,
     with_exchange,
 };
+use scd_voice_agent::{Repeat, RoomView, SleepView};
 use voice_chat::{ChatMessage, ChatRole};
 use voice_engine::EntityEvent;
 
@@ -99,6 +99,8 @@ fn unanswered_dialog_context_and_failure_codes_match_rules() {
             artist: "Скриптонит".into(),
         }),
         liked: true,
+        disliked: false,
+        superliked: true,
         position: 61.4,
         duration: 200.2,
         playing: true,
@@ -116,6 +118,15 @@ fn unanswered_dialog_context_and_failure_codes_match_rules() {
         time: "2026-11-11 08:05".into(),
         weekday: "Wednesday",
         app_language: "ru".into(),
+        sleep: Some(SleepView::EndsAt(100_000 + 180_000)),
+        effect: Some("slowed_reverb".into()),
+        room: Some(RoomView {
+            host: true,
+            code: "K7M2QP".into(),
+            listeners: 2,
+            open: true,
+        }),
+        now_ms: 100_000,
         talking: true,
     });
     assert_eq!(context["queue_next"].as_array().unwrap().len(), 5);
@@ -124,6 +135,14 @@ fn unanswered_dialog_context_and_failure_codes_match_rules() {
     assert_eq!(context["talk_mode"], true);
     assert_eq!(context["now_playing"]["position"], 61);
     assert_eq!(context["now_playing"]["duration"], 200);
+    assert_eq!(context["now_playing"]["superliked"], true);
+    assert!(context["now_playing"].get("disliked").is_none());
+    assert_eq!(context["sleep_timer"]["minutes_left"], 3);
+    assert_eq!(context["effect"], "slowed_reverb");
+    assert_eq!(context["together"]["role"], "host");
+    assert_eq!(context["together"]["code"], "K7M2QP");
+    assert_eq!(context["together"]["listeners"], 2);
+    assert_eq!(context["together"]["open"], true);
 
     assert_eq!(failure_of("rate_limited"), Failure::Busy);
     assert_eq!(failure_of("unavailable"), Failure::Down);

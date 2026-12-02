@@ -13,7 +13,7 @@ use crate::chat::turn::{ChatRequest, MAX_ROUNDS, TurnHooks, TurnStatus, run_turn
 use crate::chat::unanswered::ActiveTurn;
 use crate::chat::wire::send_wire;
 use crate::exec::undo::Stack;
-use crate::tools::{Ran, ToolEnv};
+use crate::tools::{Ran, ToolEnv, TurnCache};
 use crate::types::VoiceLanguage;
 
 #[derive(Clone)]
@@ -22,6 +22,7 @@ struct Turn {
     language: VoiceLanguage,
     now: i64,
     stack: Arc<Mutex<Stack>>,
+    cache: Arc<Mutex<TurnCache>>,
     effects: Arc<Mutex<TurnEffects>>,
 }
 
@@ -44,6 +45,7 @@ impl ChatSession {
             language: self.voice.config().language,
             now,
             stack: Arc::new(Mutex::new(std::mem::take(stack))),
+            cache: Arc::new(Mutex::new(TurnCache::seeded(&candidates))),
             effects: Arc::default(),
         };
         let acting = turn.clone();
@@ -142,11 +144,13 @@ impl ChatSession {
         let called = name.clone();
         let ran = tokio::task::spawn_blocking(move || {
             let mut stack = turn.stack.lock().unwrap_or_else(PoisonError::into_inner);
+            let mut cache = turn.cache.lock().unwrap_or_else(PoisonError::into_inner);
             let mut env = ToolEnv {
                 cmd: &turn.cmd,
                 language: turn.language,
                 now: turn.now,
                 stack: &mut stack,
+                cache: &mut cache,
                 port: &*port,
                 notes: &voice,
                 undo: false,

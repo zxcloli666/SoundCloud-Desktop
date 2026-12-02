@@ -3,7 +3,7 @@ use serde::Serialize;
 use serde_json::{Map, Value, json};
 use voice_engine::{CommandEvent, EntityEvent};
 
-use crate::exec::view::Repeat;
+use crate::exec::view::{Repeat, RoomView, SleepView};
 
 pub const QUEUE_TAIL: usize = 5;
 pub const CANDIDATES_MAX: usize = 5;
@@ -18,6 +18,8 @@ pub struct Brief {
 pub struct ContextInput {
     pub track: Option<Brief>,
     pub liked: bool,
+    pub disliked: bool,
+    pub superliked: bool,
     pub position: f64,
     pub duration: f64,
     pub playing: bool,
@@ -30,6 +32,10 @@ pub struct ContextInput {
     pub time: String,
     pub weekday: &'static str,
     pub app_language: String,
+    pub sleep: Option<SleepView>,
+    pub effect: Option<String>,
+    pub room: Option<RoomView>,
+    pub now_ms: i64,
     pub talking: bool,
 }
 
@@ -68,7 +74,7 @@ pub fn local_clock(now_ms: i64) -> (String, &'static str) {
     (time, weekday_name(dt.weekday()))
 }
 
-fn entity_ref(entity: &EntityEvent) -> Value {
+pub fn entity_ref(entity: &EntityEvent) -> Value {
     json!({
         "kind": entity.kind,
         "name": entity.name,
@@ -78,16 +84,46 @@ fn entity_ref(entity: &EntityEvent) -> Value {
     })
 }
 
+fn sleep_shown(sleep: SleepView, now_ms: i64) -> Value {
+    match sleep {
+        SleepView::TrackEnd => json!("track_end"),
+        SleepView::EndsAt(ends_at) => {
+            let mins = (((ends_at - now_ms) as f64) / 60_000.0).ceil().max(1.0) as i64;
+            json!({ "minutes_left": mins })
+        }
+    }
+}
+
+fn room_shown(room: RoomView) -> Value {
+    let mut map = Map::new();
+    map.insert(
+        "role".into(),
+        json!(if room.host { "host" } else { "guest" }),
+    );
+    map.insert("code".into(), json!(room.code));
+    map.insert("listeners".into(), json!(room.listeners));
+    if room.open {
+        map.insert("open".into(), json!(true));
+    }
+    Value::Object(map)
+}
+
 pub fn build_context(input: ContextInput) -> Map<String, Value> {
     let mut map = Map::new();
     let now_playing = input.track.map(|track| {
-        json!({
-            "title": track.title,
-            "artist": track.artist,
-            "liked": input.liked,
-            "position": input.position.round() as i64,
-            "duration": input.duration.round() as i64,
-        })
+        let mut played = Map::new();
+        played.insert("title".into(), json!(track.title));
+        played.insert("artist".into(), json!(track.artist));
+        played.insert("liked".into(), json!(input.liked));
+        if input.disliked {
+            played.insert("disliked".into(), json!(true));
+        }
+        if input.superliked {
+            played.insert("superliked".into(), json!(true));
+        }
+        played.insert("position".into(), json!(input.position.round() as i64));
+        played.insert("duration".into(), json!(input.duration.round() as i64));
+        Value::Object(played)
     });
     map.insert("now_playing".into(), now_playing.unwrap_or(Value::Null));
     map.insert("playing".into(), json!(input.playing));
@@ -103,6 +139,15 @@ pub fn build_context(input: ContextInput) -> Map<String, Value> {
     map.insert("time".into(), json!(input.time));
     map.insert("weekday".into(), json!(input.weekday));
     map.insert("app_language".into(), json!(input.app_language));
+    if let Some(sleep) = input.sleep {
+        map.insert("sleep_timer".into(), sleep_shown(sleep, input.now_ms));
+    }
+    if let Some(effect) = input.effect {
+        map.insert("effect".into(), json!(effect));
+    }
+    if let Some(room) = input.room {
+        map.insert("together".into(), room_shown(room));
+    }
     if input.talking {
         map.insert("talk_mode".into(), json!(true));
     }

@@ -149,11 +149,7 @@ impl NewsRig {
     }
 
     pub fn bridge(&self) -> AppBridge {
-        AppBridge {
-            app: self.app.clone(),
-            rt: self.app.runtime().clone(),
-            open_news: Some(self.open_news.clone()),
-        }
+        AppBridge::slices_only(self.app.clone(), None, Some(self.open_news.clone()))
     }
 }
 

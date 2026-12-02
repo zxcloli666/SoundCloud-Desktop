@@ -1,11 +1,12 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 use voice_chat::{ArgSpec, ArgType, ArgsSchema};
-use voice_engine::CommandEvent;
+use voice_engine::{CommandEvent, DecisionEvent, EntityEvent, ScoredEvent};
 
 use super::args::{Args, EmptyArgs, parse_args};
 use super::{Attempt, Tool, ToolEnv, ToolRun, ok};
 use crate::exec::execute::{Context, StepKind, execute, intent_of, needs_track};
+use crate::history::VoiceEntityKind;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -19,14 +20,41 @@ impl Args for ToggleArgs {
     }
 }
 
+fn entity_kind(kind: &str) -> Option<VoiceEntityKind> {
+    match kind {
+        "track" => Some(VoiceEntityKind::Track),
+        "artist" => Some(VoiceEntityKind::Artist),
+        "album" => Some(VoiceEntityKind::Album),
+        "playlist" => Some(VoiceEntityKind::Playlist),
+        _ => None,
+    }
+}
+
 pub fn run_intent(env: &mut ToolEnv<'_>, intent: &'static str, number: Option<u32>) -> ToolRun {
+    run_intent_entity(env, intent, number, None)
+}
+
+pub fn run_intent_entity(
+    env: &mut ToolEnv<'_>,
+    intent: &'static str,
+    number: Option<u32>,
+    entity: Option<EntityEvent>,
+) -> ToolRun {
     let parsed = intent_of(intent);
     let idle = needs_track(parsed) && env.port.view().track.is_none();
+    let kind = entity.as_ref().and_then(|e| entity_kind(e.kind));
+    let decision = entity.map(|entity| DecisionEvent::Act {
+        pick: ScoredEvent {
+            entity,
+            score: 1.0,
+            said: None,
+        },
+    });
     let step = CommandEvent {
         group: Some(env.cmd.group.clone().unwrap_or_else(|| env.cmd.id.clone())),
         intent,
         number,
-        decision: None,
+        decision,
         ..env.cmd.clone()
     };
     let mut ctx = Context {
@@ -44,7 +72,7 @@ pub fn run_intent(env: &mut ToolEnv<'_>, intent: &'static str, number: Option<u3
         ToolRun {
             result: ok(),
             intent: Some(parsed),
-            kind: None,
+            kind,
             text,
         }
     } else {
@@ -54,7 +82,7 @@ pub fn run_intent(env: &mut ToolEnv<'_>, intent: &'static str, number: Option<u3
                 "reason": if idle { "nothing_playing" } else { "failed" }
             }),
             intent: Some(parsed),
-            kind: None,
+            kind,
             text,
         }
     }
