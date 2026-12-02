@@ -1222,6 +1222,7 @@ export type Methods = {
   "library.playlist_save_sort": { args: LibraryUrn, out: Array<string> };
   "library.playlist_sharing": { args: LibrarySharing, out: null };
   "library.playlist_undo": { args: LibraryUrn, out: boolean };
+  "library.queue": { args: LibraryList, out: boolean };
   "library.quota": { args: null, out: null };
   "library.random": { args: LibraryRandom, out: string | null };
   "library.react": { args: LibraryReact, out: boolean };
