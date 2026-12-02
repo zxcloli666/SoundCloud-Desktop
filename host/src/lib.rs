@@ -26,4 +26,4 @@ mod voice;
 pub use chat::ChatSetup;
 pub use host::{Host, StartError};
 pub use pay::PaySetup;
-pub use setup::Setup;
+pub use setup::{DiagSetup, Setup};

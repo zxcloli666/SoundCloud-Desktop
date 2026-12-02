@@ -52,4 +52,12 @@ pub const NAMED: &[&str] = &[
     "RoomCover",
     "RoomBackdrop",
     "RoomPreview",
+    "DiagInfo",
+    "DiagLogLevel",
+    "DiagLogArgs",
+    "DiagErrorKind",
+    "DiagErrorArgs",
+    "DiagTrigger",
+    "DiagSendArgs",
+    "DiagReportResult",
 ];

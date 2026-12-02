@@ -3,6 +3,7 @@ use std::sync::Arc;
 use sc_api::Api;
 use sc_app::Builder;
 use sc_app_icon::AppIcon;
+use sc_diag_app::{DiagConfig, DiagDeps, DiagHandle};
 use sc_link::Link;
 use sc_net::{HealthHandle, Net};
 use sc_notify::Notifier;
@@ -48,6 +49,7 @@ const STATE_DIR: &str = "state";
 
 pub struct Handles {
     pub health: Option<HealthHandle>,
+    pub diag: DiagHandle,
     pub app_icon: AppIcon,
     pub window_icon: Option<Arc<SystemDriver>>,
     pub badge: BadgeHandle,
@@ -113,11 +115,15 @@ pub fn register(
         let label = call_for_netcheck.state_label().to_owned();
         Box::pin(async move { Some(label) })
     });
-    sc_netcheck::register(app, net.clone(), netcheck_config(call_state));
+    let netcheck = sc_netcheck::register(
+        app,
+        net.clone(),
+        netcheck_config(call_state, setup.diag.install.clone()),
+    );
     let scrobbler =
         sc_scrobble::register(app, net.clone(), &store, scrobble_config(setup.scrobble))?;
     let storage = setup.bases.storage.clone();
-    let (player, library, lyrics, local, audio) = playback::register(
+    let playback = playback::register(
         app,
         Playback {
             net: net.clone(),
@@ -132,6 +138,32 @@ pub fn register(
             video_source: setup.video_source,
         },
     )?;
+    let mut diag_config = DiagConfig::new(
+        app.config().data_dir.clone(),
+        setup.log_dir,
+        scd_diag::app_meta(&app.config().version, setup.diag.install),
+    );
+    diag_config.downloads_dir = setup.diag.downloads_dir;
+    diag_config.log_sink = setup.diag.log_sink;
+    let diag = sc_diag_app::register(
+        app,
+        diag_config,
+        DiagDeps {
+            net: net.clone(),
+            api: api.clone(),
+            auth: auth.clone(),
+            settings: settings.clone(),
+            netcheck: Some(netcheck),
+            cache: Some(playback.cache),
+        },
+    )
+    .map_err(StartError::Diag)?;
+    scd_diag::register(app);
+    let player = playback.player;
+    let library = playback.library;
+    let lyrics = playback.lyrics;
+    let local = playback.local;
+    let audio = playback.audio;
     let notifier: Arc<dyn Notifier> = Arc::new(notify.clone());
     import::register(
         app,
@@ -273,6 +305,7 @@ pub fn register(
     )?;
     Ok(Handles {
         health,
+        diag,
         app_icon,
         window_icon: drivers.window,
         badge,

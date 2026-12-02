@@ -15,6 +15,7 @@ async-trait = "0.1"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 sc-app.workspace = true
 sc-app-icon.workspace = true
+sc-diag-app.workspace = true
 sc-pay.workspace = true
 scd-dialogs = { path = "../../utils/scd-dialogs" }
 scd-host = { path = "../../host" }

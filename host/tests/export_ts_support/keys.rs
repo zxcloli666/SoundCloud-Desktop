@@ -106,6 +106,7 @@ pub const SLICES: &[&str] = &[
     sc_rooms::CHAT_KEY,
     sc_player::OUTPUT_KEY,
     sc_player::PREVIEW_KEY,
+    sc_diag_app::INFO_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[

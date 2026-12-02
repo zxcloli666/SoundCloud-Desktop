@@ -4,7 +4,7 @@ use sc_api::Api;
 use sc_app::Builder;
 use sc_audio::{Engine, EngineConfig};
 use sc_auth::Auth;
-use sc_cache::{Bases, Deps, Transcoder};
+use sc_cache::{Bases, Cache, Deps, Transcoder};
 use sc_library::Library;
 use sc_lyrics::Lyrics;
 use sc_net::Net;
@@ -34,10 +34,16 @@ pub struct Playback {
     pub video_source: sc_video::SourceRule,
 }
 
-pub fn register(
-    app: &mut Builder,
-    playback: Playback,
-) -> Result<(Player, Library, Lyrics, sc_local::Local, Engine), StartError> {
+pub struct Registered {
+    pub player: Player,
+    pub cache: Cache,
+    pub library: Library,
+    pub lyrics: Lyrics,
+    pub local: sc_local::Local,
+    pub audio: Engine,
+}
+
+pub fn register(app: &mut Builder, playback: Playback) -> Result<Registered, StartError> {
     let cache_dir = app.config().cache_dir.clone();
     let player = sc_player::register(app, &playback.store, &playback.api, Timing::default())?;
     let transcoder = Arc::new(FfmpegTranscoder::new(cache_dir.join(FFMPEG_DIR)));
@@ -110,7 +116,7 @@ pub fn register(
             auth: playback.auth.clone(),
             player: player.clone(),
             settings: playback.settings.clone(),
-            cache,
+            cache: cache.clone(),
             timing: sc_library::Timing::default(),
         },
     )?;
@@ -126,5 +132,12 @@ pub fn register(
             timing: sc_lyrics::Timing::default(),
         },
     )?;
-    Ok((player, library, lyrics, local, engine))
+    Ok(Registered {
+        player,
+        cache,
+        library,
+        lyrics,
+        local,
+        audio: engine,
+    })
 }

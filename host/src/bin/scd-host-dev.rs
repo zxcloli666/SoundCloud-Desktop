@@ -5,8 +5,8 @@ use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use sc_app::{PortError, Window};
+use sc_diag_app::BootConfig;
 use scd_host::{Host, Setup};
-use tracing_subscriber::EnvFilter;
 
 const USAGE: &str = "usage: scd-host-dev [--data-dir <path>] [--silent]\nenv: SCD_DEV_UI, SC_DEV_API (full api url), SC_DEV_CHAT (chat origin), SC_CHAT_DEV_OCK (version:hex public key)";
 
@@ -47,11 +47,6 @@ impl Window for BrowserWindow {
 #[tokio::main]
 async fn main() {
     let _ = rustls::crypto::ring::default_provider().install_default();
-    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
-    tracing_subscriber::fmt()
-        .with_env_filter(filter)
-        .with_writer(std::io::stderr)
-        .init();
     let mut data_dir = None;
     let mut silent = false;
     let mut args = std::env::args().skip(1);
@@ -75,6 +70,16 @@ async fn main() {
         silent,
         ..Setup::in_dir(data_dir)
     };
+    let mut boot = BootConfig::new(
+        setup.data_dir.clone(),
+        setup.log_dir.clone(),
+        env!("CARGO_PKG_VERSION"),
+    );
+    boot.stderr = true;
+    match sc_diag_app::boot(boot) {
+        Ok(sink) => setup.diag.log_sink = Some(sink),
+        Err(error) => eprintln!("[Diagnostics] {error}"),
+    }
     if let Ok(api) = std::env::var("SC_DEV_API") {
         setup.dev_api(&api);
     }

@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use sc_app::{App, Config, Ports, Window, WindowState};
 use sc_app_icon::AppIcon;
+use sc_diag_app::DiagHandle;
 use sc_net::{HealthHandle, NetError};
 use scd_app_icon::SystemDriver;
 use scd_badge::BadgeHandle;
@@ -37,6 +38,7 @@ pub struct Host {
     server: Server,
     dev_ui: Option<String>,
     health: Option<HealthHandle>,
+    diag: DiagHandle,
     app_icon: AppIcon,
     window_icon: Option<Arc<SystemDriver>>,
     badge: BadgeHandle,
@@ -62,6 +64,7 @@ pub enum StartError {
     NoDataDir,
     Store(sc_store::Error),
     Net(NetError),
+    Diag(String),
     Instance(InstanceError),
     Server(io::Error),
 }
@@ -72,6 +75,7 @@ impl fmt::Display for StartError {
             Self::NoDataDir => f.write_str("this os has no user data directory"),
             Self::Store(error) => write!(f, "app state did not open: {error}"),
             Self::Net(error) => write!(f, "network client did not start: {error}"),
+            Self::Diag(error) => write!(f, "diagnostics did not start: {error}"),
             Self::Instance(error) => write!(f, "single instance failed: {error}"),
             Self::Server(error) => write!(f, "local server did not start: {error}"),
         }
@@ -134,6 +138,7 @@ impl Host {
             server,
             dev_ui: dev_ui.map(str::to_owned),
             health: handles.health,
+            diag: handles.diag,
             app_icon: handles.app_icon,
             window_icon: handles.window_icon,
             badge: handles.badge,
@@ -221,6 +226,10 @@ impl Host {
         &self.updater
     }
 
+    pub fn diag(&self) -> &DiagHandle {
+        &self.diag
+    }
+
     pub fn wallpaper(&self) -> &WallpaperHandle {
         &self.wallpaper
     }
@@ -288,6 +297,7 @@ impl Drop for Host {
     fn drop(&mut self) {
         self.tz.abort();
         self.call.shutdown();
+        self.diag.shutdown();
         self.updater.shutdown();
         self.voice.shutdown();
         self.wallpaper.shutdown();

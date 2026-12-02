@@ -326,3 +326,40 @@ async fn rpc_rejects_unknown_fields() {
         .unwrap_err();
     assert_eq!(err.code, "bad_args");
 }
+
+#[tokio::test]
+async fn trusted_reveal_allows_outside_roots_while_ui_rpc_refuses() {
+    let h = Harness::new();
+    let outside_file = h.outside_dir.join("scd-diagnostics-20261202-120000.json");
+    std::fs::write(&outside_file, "{}").unwrap();
+
+    let err = h
+        .app
+        .dispatch(
+            "opener.reveal",
+            json!({ "path": outside_file.to_string_lossy() }),
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(err.code, "outside_roots");
+    assert!(h.taken().is_empty());
+
+    h.handle.reveal_trusted(&outside_file).unwrap();
+    assert_eq!(
+        h.taken(),
+        vec![OpenAction::Reveal(
+            std::fs::canonicalize(&outside_file).unwrap()
+        )]
+    );
+
+    assert!(matches!(
+        h.handle.reveal_trusted(&h.outside_dir.join("missing.json")),
+        Err(scd_opener::OpenerError::NotFound(_))
+    ));
+    assert!(matches!(
+        h.handle
+            .reveal_trusted(std::path::Path::new("relative.json")),
+        Err(scd_opener::OpenerError::OutsideRoots(_))
+    ));
+    assert!(h.taken().is_empty());
+}
