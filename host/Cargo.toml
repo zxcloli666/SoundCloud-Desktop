@@ -57,6 +57,7 @@ scd-themes = { path = "../utils/scd-themes" }
 scd-transcode = { path = "../utils/scd-transcode" }
 scd-tray = { path = "../utils/scd-tray" }
 scd-updater = { path = "../utils/scd-updater" }
+scd-voice-agent = { path = "../utils/voice/scd-voice-agent" }
 scd-wallpaper = { path = "../utils/scd-wallpaper" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
 decrypt-client = { path = "../utils/decrypt-client" }

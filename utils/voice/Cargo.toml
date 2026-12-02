@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["voice-*"]
+exclude = ["scd-voice-agent"]
 
 [workspace.package]
 version = "0.1.0"

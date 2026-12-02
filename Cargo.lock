@@ -5979,6 +5979,7 @@ dependencies = [
  "scd-transcode",
  "scd-tray",
  "scd-updater",
+ "scd-voice-agent",
  "scd-wallpaper",
  "serde",
  "serde_json",
@@ -6288,6 +6289,25 @@ dependencies = [
  "ts-rs",
  "url",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "scd-voice-agent"
+version = "0.1.0"
+dependencies = [
+ "sc-app",
+ "sc-rpc",
+ "sc-settings",
+ "sc-store",
+ "scd-hotkeys",
+ "scd-keychain",
+ "scd-settings",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "ts-rs",
 ]
 
 [[package]]

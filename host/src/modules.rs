@@ -23,6 +23,7 @@ use scd_opener::SystemOpener;
 use scd_themes::ThemesHandle;
 use scd_tray::{TrayAction, TrayHandle};
 use scd_updater::UpdaterHandle;
+use scd_voice_agent::{VoiceDeps, VoiceHandle};
 use scd_wallpaper::WallpaperHandle;
 use tokio::sync::watch;
 use tokio::task::AbortHandle;
@@ -61,6 +62,7 @@ pub struct Handles {
     pub tz: AbortHandle,
     pub tray: TrayHandle,
     pub updater: UpdaterHandle,
+    pub voice: VoiceHandle,
     pub wallpaper: WallpaperHandle,
 }
 
@@ -231,6 +233,15 @@ pub fn register(
             }),
         player,
     );
+    let voice = scd_voice_agent::register(
+        app,
+        VoiceDeps {
+            store,
+            settings,
+            desktop,
+            clock: scd_voice_agent::system_clock(),
+        },
+    )?;
     Ok(Handles {
         health,
         app_icon,
@@ -248,6 +259,7 @@ pub fn register(
         tz,
         tray,
         updater,
+        voice,
         wallpaper,
     })
 }
