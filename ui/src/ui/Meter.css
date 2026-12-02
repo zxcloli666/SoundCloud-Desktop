@@ -1,0 +1,72 @@
+.ui-meter {
+  width: 100%;
+  border-radius: 999px;
+  background: var(--ui-track-bg);
+  overflow: hidden;
+  position: relative;
+}
+
+.ui-meter--sm {
+  height: 4px;
+}
+
+.ui-meter--md {
+  height: 5px;
+}
+
+.ui-meter__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 180ms var(--ease-apple);
+}
+
+.ui-meter__fill--info {
+  background: linear-gradient(90deg, rgb(var(--info)) 0%, rgb(var(--info-hi)) 100%);
+}
+
+.ui-meter__fill--star {
+  background: linear-gradient(90deg, rgb(var(--star-from)) 0%, rgb(var(--star-to)) 100%);
+}
+
+.ui-meter__fill--danger {
+  background: linear-gradient(90deg, rgb(var(--bad)) 0%, var(--color-accent) 100%);
+}
+
+.ui-meter__fill--accent {
+  background: linear-gradient(90deg, var(--color-accent-hover) 0%, var(--color-accent) 100%);
+}
+
+.ui-meter__fill--ok {
+  background: rgb(var(--ok));
+}
+
+.ui-meter__fill.is-indeterminate {
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--info-hi)),
+    rgb(var(--info)),
+    transparent
+  );
+  animation: ui-meter-sweep 1.6s ease-in-out infinite;
+}
+
+.ui-meter__fill--danger.is-indeterminate {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--bad)),
+    var(--color-accent),
+    transparent
+  );
+}
+
+@keyframes ui-meter-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}

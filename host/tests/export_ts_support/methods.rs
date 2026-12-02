@@ -85,6 +85,7 @@ pub const FIRST: &[&str] = &[
     "tray.start_drag",
     "tray.report_dpr",
     "ui.open_playlist_picker",
+    "waveform.bars",
     "updater.check",
     "updater.install",
     "updater.cancel",

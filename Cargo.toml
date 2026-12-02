@@ -48,4 +48,5 @@ sc-scrobble = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = 
 sc-settings = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-sound = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-video = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-waveform = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
