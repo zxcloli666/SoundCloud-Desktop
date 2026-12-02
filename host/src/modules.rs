@@ -131,6 +131,7 @@ pub fn register(
             video_source: setup.video_source,
             storage: storage_location,
             notifier: notifier.clone(),
+            library_timing: setup.library_timing,
         },
     )?;
     let diag = diag::register(
@@ -167,7 +168,7 @@ pub fn register(
             net: net.net.clone(),
             auth: net.auth.clone(),
             api: net.api.clone(),
-            notifier,
+            notifier: notifier.clone(),
         },
     ));
     let started_hidden = Arc::new(AtomicBool::new(false));
@@ -182,6 +183,7 @@ pub fn register(
         playback.library.clone(),
         Arc::clone(&started_hidden),
     );
+    crate::raise::on_click(&notify, tray.clone());
     let version = app.config().version.clone();
     let chats = chat::register(
         app,
@@ -195,9 +197,8 @@ pub fn register(
             net: net.net.clone(),
             library: playback.library.clone(),
             keychain,
-            notify: notify.clone(),
+            notifier,
             badge: badge.clone(),
-            tray: tray.clone(),
         },
     )?;
     let title = chat_follow::title_channel();

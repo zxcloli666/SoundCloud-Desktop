@@ -11,15 +11,13 @@ use sc_chat_runtime::SystemClock;
 use sc_library::Library;
 use sc_link::{Link, Sealed};
 use sc_net::Net;
+use sc_notify::Notifier;
 use sc_store::Store;
 use scd_badge::BadgeHandle;
 use scd_chat::DockHandle;
 use scd_keychain::KeychainHandle;
-use scd_notify::NotifyHandle;
-use scd_tray::TrayHandle;
 
 use crate::error::StartError;
-use crate::raise::RaiseOnClick;
 
 #[derive(Clone)]
 pub struct ChatSetup {
@@ -59,9 +57,8 @@ pub struct Wiring {
     pub net: Net,
     pub library: Library,
     pub keychain: KeychainHandle,
-    pub notify: NotifyHandle,
+    pub notifier: Arc<dyn Notifier>,
     pub badge: BadgeHandle,
-    pub tray: TrayHandle,
 }
 
 pub struct Chats {
@@ -84,7 +81,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Chats, StartError> 
         net: wiring.net,
         auth: wiring.auth.clone(),
         badge: Arc::new(wiring.badge),
-        notifier: Arc::new(RaiseOnClick::new(wiring.notify, wiring.tray)),
+        notifier: wiring.notifier,
         library: Some(wiring.library),
     };
     sc_chat_app::register(deps)(app);

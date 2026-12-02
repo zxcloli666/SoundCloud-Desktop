@@ -36,6 +36,7 @@ pub struct Playback {
     pub video_source: sc_video::SourceRule,
     pub storage: Arc<StorageLocation>,
     pub notifier: Arc<dyn Notifier>,
+    pub library_timing: sc_library::Timing,
 }
 
 pub struct Registered {
@@ -128,7 +129,7 @@ pub fn register(app: &mut Builder, playback: Playback) -> Result<Registered, Sta
             player: player.clone(),
             settings: playback.settings.clone(),
             cache: cache.clone(),
-            timing: sc_library::Timing::default(),
+            timing: playback.library_timing,
             notifier: Some(playback.notifier),
         },
     )?;
