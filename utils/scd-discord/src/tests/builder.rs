@@ -2,7 +2,7 @@ use sc_i18n::Lang;
 use scd_settings::{DiscordRpcMode, DiscordRpcStatus};
 
 use super::fixtures::{NOW_MS, input};
-use crate::activity::{Activity, StatusLine};
+use crate::activity::{Activity, Party, StatusLine};
 use crate::show::build;
 
 fn with(mode: DiscordRpcMode, status: DiscordRpcStatus, playing: bool) -> Option<Activity> {
@@ -220,4 +220,43 @@ fn near_ignores_small_timestamp_drift_only() {
     let mut other = base.clone();
     other.details = Some("other".to_owned());
     assert!(!base.near(&other));
+}
+
+#[test]
+fn party_size_stays_within_bounds_and_drops_empty_id() {
+    let mut sample = input();
+    sample.party = Some(Party {
+        id: String::new(),
+        size: 2,
+        max: 10,
+    });
+    assert_eq!(build(&sample).unwrap().party, None);
+
+    sample.party = Some(Party {
+        id: "together-7-100".to_owned(),
+        size: 0,
+        max: 10,
+    });
+    assert_eq!(
+        build(&sample).unwrap().party,
+        Some(Party {
+            id: "together-7-100".to_owned(),
+            size: 1,
+            max: 10,
+        })
+    );
+
+    sample.party = Some(Party {
+        id: "together-7-100".to_owned(),
+        size: 15,
+        max: 10,
+    });
+    assert_eq!(
+        build(&sample).unwrap().party,
+        Some(Party {
+            id: "together-7-100".to_owned(),
+            size: 10,
+            max: 10,
+        })
+    );
 }

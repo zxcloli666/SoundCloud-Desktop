@@ -27,7 +27,7 @@ use crate::follow::{Follower, Sources};
 use crate::system::SystemDriver;
 use crate::worker::Worker;
 
-pub use crate::activity::{Activity, Button, StatusLine};
+pub use crate::activity::{Activity, Button, Party, StatusLine};
 pub use crate::driver::{DriverError, PresenceDriver};
 pub use crate::status::{DiscordStatus, SLICE_KEY};
 
@@ -73,6 +73,7 @@ impl Default for DiscordConfig {
 
 struct Inner {
     lyric: watch::Sender<Option<String>>,
+    party: watch::Sender<Option<Party>>,
     status: watch::Receiver<DiscordStatus>,
     stop: watch::Sender<bool>,
     done: Mutex<Option<Receiver<()>>>,
@@ -89,6 +90,16 @@ impl DiscordHandle {
             let changed = *current != line;
             if changed {
                 *current = line;
+            }
+            changed
+        });
+    }
+
+    pub fn set_party(&self, party: Option<Party>) {
+        self.inner.party.send_if_modified(|current| {
+            let changed = *current != party;
+            if changed {
+                *current = party;
             }
             changed
         });
@@ -121,6 +132,7 @@ pub fn register(
 ) -> DiscordHandle {
     let slice = app.slice(SLICE_KEY, DiscordStatus::Idle);
     let (lyric_tx, lyric_rx) = watch::channel(None);
+    let (party_tx, party_rx) = watch::channel(None);
     let (status_tx, status_rx) = watch::channel(DiscordStatus::Idle);
     let (stop_tx, stop_rx) = watch::channel(false);
     let mut follower = Follower::new(Sources {
@@ -128,7 +140,7 @@ pub fn register(
         settings,
         desktop,
     });
-    let (input_tx, input_rx) = watch::channel(follower.input(None));
+    let (input_tx, input_rx) = watch::channel(follower.input(None, None));
     let driver: Option<Box<dyn PresenceDriver>> = match config.backend {
         Backend::System => Some(Box::new(SystemDriver::new(CLIENT_ID.to_owned()))),
         Backend::Disabled => None,
@@ -136,12 +148,21 @@ pub fn register(
     };
     let done = driver.map(|driver| {
         let worker = Worker::new(driver, input_rx, stop_rx, status_tx);
-        follow::spawn(app, follower, input_tx, lyric_rx, status_rx.clone(), slice);
+        follow::spawn(
+            app,
+            follower,
+            input_tx,
+            lyric_rx,
+            party_rx,
+            status_rx.clone(),
+            slice,
+        );
         run_thread(worker)
     });
     DiscordHandle {
         inner: Arc::new(Inner {
             lyric: lyric_tx,
+            party: party_tx,
             status: status_rx,
             stop: stop_tx,
             done: Mutex::new(done),

@@ -1,5 +1,5 @@
 use discord_rich_presence::activity::{
-    self, ActivityType, Assets, Button, StatusDisplayType, Timestamps,
+    self, ActivityType, Assets, Button, Party, StatusDisplayType, Timestamps,
 };
 use discord_rich_presence::error::Error;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient};
@@ -86,6 +86,13 @@ fn payload(shown: &Activity) -> activity::Activity<'_> {
             stamps = stamps.end(end);
         }
         out = out.timestamps(stamps);
+    }
+    if let Some(party) = &shown.party {
+        out = out.party(
+            Party::new()
+                .id(party.id.as_str())
+                .size([party.size, party.max]),
+        );
     }
     if let Some(button) = &shown.button {
         out = out.buttons(vec![Button::new(

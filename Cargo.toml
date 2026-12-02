@@ -38,6 +38,7 @@ sc-lyrics = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "r
 sc-palette = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-pay = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-player = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-rooms = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-rpc = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-scrobble = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-settings = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }

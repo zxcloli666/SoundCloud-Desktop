@@ -1,6 +1,6 @@
 use scd_settings::{DiscordRpcMode, DiscordRpcStatus};
 
-use crate::activity::{Activity, Button, StatusLine};
+use crate::activity::{Activity, Button, Party, StatusLine};
 use crate::input::{Input, TrackInfo};
 use crate::text;
 
@@ -26,6 +26,7 @@ pub fn build(input: &Input) -> Option<Activity> {
         large_text: None,
         start: None,
         end: None,
+        party: party_of(input.party.as_ref()),
         button: None,
     };
     match prefs.mode {
@@ -74,6 +75,16 @@ fn lyric(input: &Input) -> Option<String> {
         return None;
     }
     text::fit(input.lyric.as_deref()?)
+}
+
+fn party_of(party: Option<&Party>) -> Option<Party> {
+    let party = party.filter(|party| !party.id.is_empty())?;
+    let max = party.max.max(1);
+    Some(Party {
+        id: party.id.clone(),
+        size: party.size.clamp(1, max),
+        max,
+    })
 }
 
 fn status_line(mode: DiscordRpcMode, status: DiscordRpcStatus, playing: bool) -> StatusLine {

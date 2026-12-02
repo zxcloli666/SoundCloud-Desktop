@@ -38,6 +38,7 @@ use crate::palette;
 use crate::pay;
 use crate::pins;
 use crate::playback::{self, Playback};
+use crate::rooms;
 use crate::setup::Setup;
 use crate::tray;
 use crate::updates;
@@ -157,8 +158,8 @@ pub fn register(
             origins,
             version,
             store: store.clone(),
-            api,
-            auth,
+            api: api.clone(),
+            auth: auth.clone(),
             net: net.clone(),
             library: library.clone(),
             keychain,
@@ -171,13 +172,16 @@ pub fn register(
     chat_follow::follow(
         app,
         Follow {
-            chat: chats.chat,
+            chat: chats.chat.clone(),
             dock: chats.dock.clone(),
             desktop: desktop.clone(),
             tray: tray.clone(),
             title: title.clone(),
         },
     );
+    let mut room_deps = sc_rooms::Deps::new(api, auth, player.clone(), settings.clone());
+    room_deps.chat = Some(chats.chat);
+    let rooms = sc_rooms::register(app, room_deps);
     let instance = scd_instance::register(app, setup.instance, setup.lock, on_link(chats.link))?;
     let themes = scd_themes::register(
         app,
@@ -211,6 +215,7 @@ pub fn register(
         desktop.clone(),
     );
     lyrics::follow(app, lyrics, discord.clone(), desktop.clone());
+    rooms::follow(app, rooms, discord.clone());
     let obs = scd_obs::register(
         app,
         setup.obs,

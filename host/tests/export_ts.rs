@@ -144,6 +144,35 @@ async fn export_typescript() {
         "voice.history_clear",
         "voice.notes_forget",
         "voice.notes_clear",
+        "rooms.create",
+        "rooms.join",
+        "rooms.join_open",
+        "rooms.leave",
+        "rooms.end",
+        "rooms.set_public",
+        "rooms.open_list",
+        "rooms.open_watch",
+        "rooms.share_text",
+        "rooms.clear_error",
+        "rooms.sync_stats",
+        "rooms.chat_retry",
+        "rooms.chat_dismiss",
+        "rooms.check_link",
+        "rooms.preview",
+        "rooms.set_crossfade",
+        "rooms.kick",
+        "rooms.ban",
+        "rooms.mute",
+        "rooms.set_moderator",
+        "rooms.suggest",
+        "rooms.queue_suggestion",
+        "rooms.rename",
+        "rooms.set_chat_enabled",
+        "rooms.set_links",
+        "rooms.set_slow_mode",
+        "rooms.set_images",
+        "rooms.set_cover",
+        "rooms.set_backdrop",
     ];
     let slices = [
         sc_app::WINDOW_KEY,
@@ -233,6 +262,10 @@ async fn export_typescript() {
         scd_voice_agent::HISTORY_KEY,
         scd_voice_agent::NOTES_KEY,
         scd_voice_agent::WAKE_KEY,
+        sc_rooms::STATE_KEY,
+        sc_rooms::SYNC_KEY,
+        sc_rooms::OPEN_KEY,
+        sc_rooms::CHAT_KEY,
     ];
     let events = [
         sc_chat_app::OPEN_EVENT,
@@ -245,6 +278,7 @@ async fn export_typescript() {
         sc_local::IMPORTED_EVENT,
         sc_pay::NOTICE_EVENT,
         sc_import::NOTICE_EVENT,
+        sc_rooms::NOTICE_EVENT,
     ];
     for key in methods.into_iter().chain(slices).chain(events) {
         assert!(ts.contains(&format!("\"{key}\": ")), "{key} missing");
@@ -293,6 +327,18 @@ async fn export_typescript() {
         "VoicePatch",
         "VoiceHistoryRow",
         "VoiceWake",
+        "RoomState",
+        "RoomSync",
+        "RoomSyncStats",
+        "RoomOpenList",
+        "RoomChatState",
+        "RoomNotice",
+        "RoomError",
+        "RoomCrossfade",
+        "RoomImages",
+        "RoomCover",
+        "RoomBackdrop",
+        "RoomPreview",
     ] {
         assert!(names.contains(chat_type), "{chat_type} missing");
     }
