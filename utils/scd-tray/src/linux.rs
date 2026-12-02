@@ -1,48 +1,84 @@
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, PoisonError, mpsc};
-use std::thread::{self, JoinHandle};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use futures_util::StreamExt;
+use ksni::blocking::{Handle as KsniHandle, TrayMethods};
 use tokio::runtime::Handle;
 use tokio::sync::mpsc as tokio_mpsc;
 use tokio::task::AbortHandle;
-use tray_icon::{TrayIcon, TrayIconBuilder};
 use zbus::Connection;
 use zbus::fdo::DBusProxy;
 use zbus::names::BusName;
 
 use crate::driver::{RawTrayEvent, TrayBackend, TrayDriver, UnavailableDriver};
 use crate::icon::TrayIconImage;
+use crate::linux_menu::{build_ksni_menu, is_sandboxed, to_ksni_icon};
 use crate::menu::{MenuChange, MenuState};
-use crate::muda_menu::{NativeMenuItems, to_tray_icon};
 use crate::platform::TRAY_ID;
 
 const WATCHER_NAME: &str = "org.kde.StatusNotifierWatcher";
 const PROBE_TIMEOUT: Duration = Duration::from_millis(1500);
 const NO_WATCHER_REASON: &str = "no StatusNotifierWatcher on session D-Bus";
+const APP_TITLE: &str = "SoundCloud Desktop";
 
-enum Command {
-    ApplyMenu(Vec<MenuChange>),
-    SetIcon(TrayIconImage),
-    SetTooltip(String),
-    Shutdown,
+pub(crate) struct ScdKsniTray {
+    menu: MenuState,
+    icon: Vec<ksni::Icon>,
+    tooltip: String,
+    events_tx: tokio_mpsc::UnboundedSender<RawTrayEvent>,
+}
+
+impl ScdKsniTray {
+    pub(crate) fn emit(&self, event: RawTrayEvent) {
+        let _ = self.events_tx.send(event);
+    }
+}
+
+impl ksni::Tray for ScdKsniTray {
+    fn id(&self) -> String {
+        TRAY_ID.to_owned()
+    }
+
+    fn activate(&mut self, x: i32, y: i32) {
+        self.emit(RawTrayEvent::LeftClick {
+            cursor: Some((f64::from(x), f64::from(y))),
+            rect: None,
+        });
+    }
+
+    fn title(&self) -> String {
+        APP_TITLE.to_owned()
+    }
+
+    fn status(&self) -> ksni::Status {
+        ksni::Status::Active
+    }
+
+    fn icon_pixmap(&self) -> Vec<ksni::Icon> {
+        self.icon.clone()
+    }
+
+    fn tool_tip(&self) -> ksni::ToolTip {
+        ksni::ToolTip {
+            icon_pixmap: self.icon.clone(),
+            title: APP_TITLE.to_owned(),
+            description: self.tooltip.clone(),
+            ..Default::default()
+        }
+    }
+
+    fn menu(&self) -> Vec<ksni::MenuItem<Self>> {
+        build_ksni_menu(&self.menu)
+    }
+
+    fn menu_about_to_show(&mut self) {}
 }
 
 struct LinuxDriver {
     available: Arc<AtomicBool>,
-    tx: Mutex<Option<mpsc::Sender<Command>>>,
-    thread: Mutex<Option<JoinHandle<()>>>,
+    handle: Mutex<Option<KsniHandle<ScdKsniTray>>>,
     watcher: Mutex<Option<AbortHandle>>,
-}
-
-impl LinuxDriver {
-    fn send(&self, command: Command) {
-        let guard = self.tx.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(tx) = guard.as_ref() {
-            let _ = tx.send(command);
-        }
-    }
 }
 
 impl TrayDriver for LinuxDriver {
@@ -62,18 +98,36 @@ impl TrayDriver for LinuxDriver {
         }
     }
 
-    fn apply_menu(&self, changes: &[MenuChange]) {
-        if !changes.is_empty() {
-            self.send(Command::ApplyMenu(changes.to_vec()));
+    fn apply_menu(&self, _changes: &[MenuChange]) {}
+
+    fn sync_menu_state(&self, state: &MenuState) {
+        let next = state.clone();
+        let guard = self.handle.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(handle) = guard.as_ref() {
+            let _ = handle.update(move |tray| {
+                tray.menu = next;
+            });
         }
     }
 
     fn set_icon(&self, icon: &TrayIconImage) {
-        self.send(Command::SetIcon(icon.clone()));
+        let ksni_icon = to_ksni_icon(icon);
+        let guard = self.handle.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(handle) = guard.as_ref() {
+            let _ = handle.update(move |tray| {
+                tray.icon = vec![ksni_icon];
+            });
+        }
     }
 
     fn set_tooltip(&self, tooltip: &str) {
-        self.send(Command::SetTooltip(tooltip.to_owned()));
+        let text = tooltip.to_owned();
+        let guard = self.handle.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(handle) = guard.as_ref() {
+            let _ = handle.update(move |tray| {
+                tray.tooltip = text;
+            });
+        }
     }
 
     fn shutdown(&self) {
@@ -85,21 +139,13 @@ impl TrayDriver for LinuxDriver {
         {
             task.abort();
         }
-        if let Some(tx) = self
-            .tx
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .take()
-        {
-            let _ = tx.send(Command::Shutdown);
-        }
         if let Some(handle) = self
-            .thread
+            .handle
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .take()
         {
-            let _ = handle.join();
+            handle.shutdown().wait();
         }
     }
 }
@@ -117,31 +163,23 @@ pub(crate) fn create(
     tooltip: String,
     events_tx: tokio_mpsc::UnboundedSender<RawTrayEvent>,
 ) -> Box<dyn TrayDriver> {
-    let (cmd_tx, cmd_rx) = mpsc::channel();
-    let (ready_tx, ready_rx) = mpsc::channel();
-    let spawned = thread::Builder::new()
-        .name("scd-tray-linux".to_owned())
-        .spawn(move || run_loop(initial_menu, icon, tooltip, cmd_rx, ready_tx));
-    let thread = match spawned {
-        Ok(thread) => thread,
+    let tray = ScdKsniTray {
+        menu: initial_menu,
+        icon: vec![to_ksni_icon(&icon)],
+        tooltip,
+        events_tx: events_tx.clone(),
+    };
+    let handle = match tray
+        .assume_sni_available(true)
+        .disable_dbus_name(is_sandboxed())
+        .spawn()
+    {
+        Ok(handle) => handle,
         Err(error) => {
-            tracing::warn!(%error, "linux tray thread failed to spawn");
+            tracing::warn!(%error, "linux ksni tray failed to start");
             return Box::new(UnavailableDriver::new(error.to_string()));
         }
     };
-    match ready_rx.recv() {
-        Ok(Ok(())) => {}
-        Ok(Err(error)) => {
-            tracing::warn!(%error, "linux ksni tray failed to start");
-            let _ = thread.join();
-            return Box::new(UnavailableDriver::new(error));
-        }
-        Err(_) => {
-            tracing::warn!("linux tray thread exited before starting");
-            let _ = thread.join();
-            return Box::new(UnavailableDriver::new("linux tray thread stopped"));
-        }
-    }
 
     let initial_online = probe_watcher(runtime);
     let available = Arc::new(AtomicBool::new(initial_online));
@@ -152,66 +190,9 @@ pub(crate) fn create(
 
     Box::new(LinuxDriver {
         available,
-        tx: Mutex::new(Some(cmd_tx)),
-        thread: Mutex::new(Some(thread)),
+        handle: Mutex::new(Some(handle)),
         watcher: Mutex::new(Some(watcher)),
     })
-}
-
-fn run_loop(
-    initial_menu: MenuState,
-    icon: TrayIconImage,
-    tooltip: String,
-    cmd_rx: mpsc::Receiver<Command>,
-    ready_tx: mpsc::Sender<Result<(), String>>,
-) {
-    let built = build_tray(initial_menu, icon, tooltip);
-    let (tray, items) = match built {
-        Ok(pair) => pair,
-        Err(error) => {
-            let _ = ready_tx.send(Err(error));
-            return;
-        }
-    };
-    let _ = ready_tx.send(Ok(()));
-    while let Ok(command) = cmd_rx.recv() {
-        match command {
-            Command::ApplyMenu(changes) => items.apply(&changes),
-            Command::SetIcon(image) => match to_tray_icon(&image) {
-                Ok(icon) => {
-                    if let Err(error) = tray.set_icon(Some(icon)) {
-                        tracing::warn!(%error, "linux tray set_icon failed");
-                    }
-                }
-                Err(error) => tracing::warn!(%error, "linux tray icon decode failed"),
-            },
-            Command::SetTooltip(text) => {
-                tray.set_title(Some(&text));
-                if let Err(error) = tray.set_tooltip(Some(text)) {
-                    tracing::warn!(%error, "linux tray set_tooltip failed");
-                }
-            }
-            Command::Shutdown => break,
-        }
-    }
-}
-
-fn build_tray(
-    initial_menu: MenuState,
-    icon: TrayIconImage,
-    tooltip: String,
-) -> Result<(TrayIcon, NativeMenuItems), String> {
-    let (menu, items) = NativeMenuItems::build(&initial_menu)?;
-    let tray_icon = to_tray_icon(&icon)?;
-    let tray = TrayIconBuilder::new()
-        .with_id(TRAY_ID)
-        .with_title(&tooltip)
-        .with_tooltip(tooltip)
-        .with_menu(Box::new(menu))
-        .with_icon(tray_icon)
-        .build()
-        .map_err(|error| error.to_string())?;
-    Ok((tray, items))
 }
 
 fn probe_watcher(runtime: &Handle) -> bool {

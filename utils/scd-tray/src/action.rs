@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::menu::MenuQuality;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub enum TrayAction {
@@ -10,6 +12,13 @@ pub enum TrayAction {
     Previous,
     Next,
     Like,
+    SetQuality(MenuQuality),
+    OpenSettings,
+    OpenUpdate,
+    OpenDownloads,
+    OpenSync,
+    OpenRoom,
+    CancelSleep,
     Quit,
 }
 
@@ -72,7 +81,7 @@ pub enum PopoverTrigger {
     Menu,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum TrayShellEvent {
     ShowWindow,
@@ -81,6 +90,13 @@ pub enum TrayShellEvent {
         trigger: PopoverTrigger,
     },
     HidePopover,
+    ToggleMenu {
+        anchor: TrayAnchor,
+    },
+    HideMenu,
+    Navigate {
+        route: String,
+    },
     StartPopoverDrag,
     PopoverDpr {
         dpr: f64,

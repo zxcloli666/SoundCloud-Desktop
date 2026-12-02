@@ -43,7 +43,9 @@ pub fn toggle(app: &AppHandle, anchor: TrayAnchor, trigger: PopoverTrigger) {
                     host.tray().mark_popover_hidden();
                 }
             }
-            ToggleDecision::Debounced => {}
+            ToggleDecision::Debounced => {
+                host.tray().set_popover_open(visible);
+            }
             ToggleDecision::Show(mut point) => {
                 let window = match existing {
                     Some(window) => window,
@@ -70,6 +72,7 @@ pub fn toggle(app: &AppHandle, anchor: TrayAnchor, trigger: PopoverTrigger) {
                         .place_popover(&anchor, &fresh_screens, fresh_primary);
                 }
                 flyout::show_at(&window, point, SPEC.always_on_top);
+                host.tray().set_popover_open(true);
                 if let Some(dpr) = stored_dpr() {
                     flyout::apply_dpr_zoom(&window, dpr);
                 }

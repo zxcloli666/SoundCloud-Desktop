@@ -16,6 +16,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         tray: 'tray.html',
+        trayMenu: 'tray-menu.html',
       },
     },
   },

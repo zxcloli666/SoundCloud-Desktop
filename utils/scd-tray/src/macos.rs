@@ -4,13 +4,14 @@ use std::ffi::c_int;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc;
 
+use objc2_foundation::MainThreadMarker;
 use tray_icon::{TrayIcon, TrayIconBuilder};
 
 use crate::action::TrayRect;
 use crate::driver::{TrayBackend, TrayDriver, UnavailableDriver};
 use crate::icon::TrayIconImage;
-use crate::menu::{MenuChange, MenuState};
-use crate::muda_menu::{NativeMenuItems, to_tray_icon, to_tray_rect};
+use crate::menu::MenuChange;
+use crate::muda_menu::{to_tray_icon, to_tray_rect};
 use crate::platform::{MainThread, TRAY_ID};
 
 const AUTOSAVE_NAME: &str = "com.soundcloud.desktop.tray";
@@ -21,13 +22,12 @@ unsafe extern "C" {
     fn pthread_main_np() -> c_int;
 }
 
-fn is_main_thread() -> bool {
+pub(crate) fn is_main_thread() -> bool {
     unsafe { pthread_main_np() != 0 }
 }
 
 struct NativeMacTray {
     tray: TrayIcon,
-    items: NativeMenuItems,
 }
 
 thread_local! {
@@ -83,13 +83,7 @@ impl TrayDriver for MacDriver {
         !self.closed.load(Ordering::Relaxed)
     }
 
-    fn apply_menu(&self, changes: &[MenuChange]) {
-        if changes.is_empty() || self.closed.load(Ordering::Relaxed) {
-            return;
-        }
-        let owned = changes.to_vec();
-        self.run_on_main(move |native| native.items.apply(&owned));
-    }
+    fn apply_menu(&self, _changes: &[MenuChange]) {}
 
     fn set_icon(&self, icon: &TrayIconImage) {
         if self.closed.load(Ordering::Relaxed) {
@@ -114,6 +108,30 @@ impl TrayDriver for MacDriver {
         self.run_on_main(move |native| {
             if let Err(error) = native.tray.set_tooltip(Some(text)) {
                 tracing::warn!(%error, "macos tray set_tooltip failed");
+            }
+        });
+    }
+
+    fn set_bar_title(&self, title: Option<&str>) {
+        if self.closed.load(Ordering::Relaxed) {
+            return;
+        }
+        let text = title.map(str::to_owned);
+        self.run_on_main(move |native| {
+            native.tray.set_title(text.as_deref());
+        });
+    }
+
+    fn clear_highlight(&self) {
+        if self.closed.load(Ordering::Relaxed) {
+            return;
+        }
+        self.run_on_main(|native| {
+            if let Some(mtm) = MainThreadMarker::new()
+                && let Some(item) = native.tray.ns_status_item()
+                && let Some(button) = item.button(mtm)
+            {
+                button.highlight(false);
             }
         });
     }
@@ -150,34 +168,25 @@ impl Drop for MacDriver {
     }
 }
 
-fn build_native(
-    slot: u64,
-    initial_menu: MenuState,
-    icon: TrayIconImage,
-    tooltip: String,
-) -> Result<(), String> {
-    let (menu, items) = NativeMenuItems::build(&initial_menu)?;
+fn build_native(slot: u64, icon: TrayIconImage, tooltip: String) -> Result<(), String> {
     let tray_icon = to_tray_icon(&icon)?;
     let tray = TrayIconBuilder::new()
         .with_id(TRAY_ID)
         .with_tooltip(tooltip)
-        .with_menu(Box::new(menu))
         .with_icon(tray_icon)
         .with_menu_on_left_click(false)
+        .with_menu_on_right_click(false)
         .with_autosave_name(AUTOSAVE_NAME)
         .build()
         .map_err(|error| error.to_string())?;
     SLOTS.with(|slots| {
-        slots
-            .borrow_mut()
-            .insert(slot, NativeMacTray { tray, items });
+        slots.borrow_mut().insert(slot, NativeMacTray { tray });
     });
     Ok(())
 }
 
 pub(crate) fn create(
     dispatch: Option<MainThread>,
-    initial_menu: MenuState,
     icon: TrayIconImage,
     tooltip: String,
 ) -> Box<dyn TrayDriver> {
@@ -189,11 +198,11 @@ pub(crate) fn create(
     };
     let slot = NEXT_SLOT.fetch_add(1, Ordering::Relaxed);
     let created = if is_main_thread() {
-        build_native(slot, initial_menu, icon, tooltip)
+        build_native(slot, icon, tooltip)
     } else {
         let (tx, rx) = mpsc::channel();
         dispatch(Box::new(move || {
-            let _ = tx.send(build_native(slot, initial_menu, icon, tooltip));
+            let _ = tx.send(build_native(slot, icon, tooltip));
         }));
         match rx.recv() {
             Ok(result) => result,

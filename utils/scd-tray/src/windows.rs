@@ -12,15 +12,14 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 use crate::action::TrayRect;
 use crate::driver::{TrayBackend, TrayDriver, UnavailableDriver};
 use crate::icon::TrayIconImage;
-use crate::menu::{MenuChange, MenuState};
-use crate::muda_menu::{NativeMenuItems, to_tray_icon, to_tray_rect};
+use crate::menu::MenuChange;
+use crate::muda_menu::{to_tray_icon, to_tray_rect};
 use crate::platform::TRAY_ID;
 
 const WM_WAKE: u32 = WM_APP + 1;
 const TRAY_GUID: u128 = 0x5c0d_7a10_4e1a_4b2d_9f13_61c0_0d5e_0001;
 
 enum Command {
-    ApplyMenu(Vec<MenuChange>),
     SetIcon(TrayIconImage),
     SetTooltip(String),
     IconRect(mpsc::Sender<Option<TrayRect>>),
@@ -63,11 +62,7 @@ impl TrayDriver for WindowsDriver {
             .is_some()
     }
 
-    fn apply_menu(&self, changes: &[MenuChange]) {
-        if !changes.is_empty() {
-            self.send(Command::ApplyMenu(changes.to_vec()));
-        }
-    }
+    fn apply_menu(&self, _changes: &[MenuChange]) {}
 
     fn set_icon(&self, icon: &TrayIconImage) {
         self.send(Command::SetIcon(icon.clone()));
@@ -114,16 +109,12 @@ impl Drop for WindowsDriver {
     }
 }
 
-pub(crate) fn create(
-    initial_menu: MenuState,
-    icon: TrayIconImage,
-    tooltip: String,
-) -> Box<dyn TrayDriver> {
+pub(crate) fn create(icon: TrayIconImage, tooltip: String) -> Box<dyn TrayDriver> {
     let (cmd_tx, cmd_rx) = mpsc::channel();
     let (ready_tx, ready_rx) = mpsc::channel();
     let spawned = thread::Builder::new()
         .name("scd-tray-win".to_owned())
-        .spawn(move || run_loop(initial_menu, icon, tooltip, cmd_rx, ready_tx));
+        .spawn(move || run_loop(icon, tooltip, cmd_rx, ready_tx));
     let thread = match spawned {
         Ok(thread) => thread,
         Err(error) => {
@@ -151,7 +142,6 @@ pub(crate) fn create(
 }
 
 fn run_loop(
-    initial_menu: MenuState,
     icon: TrayIconImage,
     tooltip: String,
     cmd_rx: mpsc::Receiver<Command>,
@@ -161,9 +151,8 @@ fn run_loop(
     unsafe {
         PeekMessageW(&mut msg, ptr::null_mut(), 0, 0, PM_NOREMOVE);
     }
-    let built = build_tray(initial_menu, icon, tooltip);
-    let (tray, items) = match built {
-        Ok(pair) => pair,
+    let tray = match build_tray(icon, tooltip) {
+        Ok(tray) => tray,
         Err(error) => {
             let _ = ready_tx.send(Err(error));
             return;
@@ -173,7 +162,7 @@ fn run_loop(
     let _ = ready_tx.send(Ok(thread_id));
     while unsafe { GetMessageW(&mut msg, ptr::null_mut(), 0, 0) } > 0 {
         if msg.message == WM_WAKE {
-            if !drain_commands(&tray, &items, &cmd_rx) {
+            if !drain_commands(&tray, &cmd_rx) {
                 break;
             }
         } else {
@@ -185,33 +174,22 @@ fn run_loop(
     }
 }
 
-fn build_tray(
-    initial_menu: MenuState,
-    icon: TrayIconImage,
-    tooltip: String,
-) -> Result<(TrayIcon, NativeMenuItems), String> {
-    let (menu, items) = NativeMenuItems::build(&initial_menu)?;
+fn build_tray(icon: TrayIconImage, tooltip: String) -> Result<TrayIcon, String> {
     let tray_icon = to_tray_icon(&icon)?;
-    let tray = TrayIconBuilder::new()
+    TrayIconBuilder::new()
         .with_id(TRAY_ID)
         .with_guid(TRAY_GUID)
         .with_tooltip(tooltip)
-        .with_menu(Box::new(menu))
         .with_icon(tray_icon)
         .with_menu_on_left_click(false)
+        .with_menu_on_right_click(false)
         .build()
-        .map_err(|error| error.to_string())?;
-    Ok((tray, items))
+        .map_err(|error| error.to_string())
 }
 
-fn drain_commands(
-    tray: &TrayIcon,
-    items: &NativeMenuItems,
-    cmd_rx: &mpsc::Receiver<Command>,
-) -> bool {
+fn drain_commands(tray: &TrayIcon, cmd_rx: &mpsc::Receiver<Command>) -> bool {
     while let Ok(command) = cmd_rx.try_recv() {
         match command {
-            Command::ApplyMenu(changes) => items.apply(&changes),
             Command::SetIcon(image) => match to_tray_icon(&image) {
                 Ok(icon) => {
                     if let Err(error) = tray.set_icon(Some(icon)) {

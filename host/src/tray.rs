@@ -1,21 +1,37 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use sc_app::{Builder, Change};
-use sc_app_icon::{AppIcon, IconRgba, STATE_KEY};
-use sc_i18n::Lang;
+use sc_app::{App, Builder, Change, Event};
+use sc_app_icon::{AppIcon, IconRgba};
 use sc_library::Library;
 use sc_player::Player;
-use sc_settings::{Language, SettingsHandle};
+use sc_rpc::RpcError;
+use sc_settings::SettingsHandle;
 use scd_autostart::AutostartHandle;
 use scd_settings::{CloseAction, DesktopSettingsHandle};
-use scd_tray::{ClosePreference, MenuState, TrayAction, TrayConfig, TrayHandle, TrayIconImage};
+use scd_tray::{ClosePreference, MenuQuality, TrayAction, TrayConfig, TrayHandle, TrayIconImage};
+use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
+use ts_rs::TS;
 
 use crate::actions::{self, MediaAction};
+use crate::tray_state::{
+    is_relevant, look_is_dark, map_stream_quality, menu_state_of, tooltip_of, uq_allowed_of,
+};
 
 const TRAY_SIZE: u32 = 64;
+
+pub const OPEN_PLAYLIST_PICKER_EVENT: &str = "ui.open_playlist_picker";
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct OpenPlaylistPickerArgs {
+    pub urn: String,
+}
+
+#[derive(Clone)]
+struct PlaylistPickerEvent(Event<OpenPlaylistPickerArgs>);
 
 #[allow(clippy::too_many_arguments)]
 pub fn register(
@@ -29,12 +45,16 @@ pub fn register(
     library: Library,
     started_hidden: Arc<AtomicBool>,
 ) -> (TrayHandle, AbortHandle) {
-    let initial_menu = menu_state_of(&settings, &player, &library);
+    let store = app.store().clone();
+    let version = app.config().version.clone();
+    let initial_menu = menu_state_of(&store, &version, &settings, &player, &library);
+    let initial_tooltip = tooltip_of(&initial_menu);
     let initial_close = map_close_action(desktop.get().close_action);
     let initial_icon = app_icon.state();
     let config = config
         .with_data_dir_if_unset(app.config().data_dir.clone())
-        .with_initial_menu(initial_menu)
+        .with_initial_menu(initial_menu.clone())
+        .with_tooltip(initial_tooltip.clone())
         .with_close_preference(initial_close)
         .on_availability(move |available| {
             autostart.set_tray_available(available);
@@ -44,15 +64,41 @@ pub fn register(
     let runtime = app.runtime().clone();
     let action_player = player.clone();
     let action_library = library.clone();
-    let handle = scd_tray::register(app, config, move |action| {
-        if let Some(media) = map_action(action) {
-            actions::dispatch(media, &action_player, &action_library, &runtime);
+    let action_settings = settings.clone();
+    let action_store = store.clone();
+    let handle = scd_tray::register(app, config, move |action| match action {
+        TrayAction::SetQuality(quality) => {
+            if quality == MenuQuality::Uq && !uq_allowed_of(&action_store) {
+                return;
+            }
+            let mapped = map_stream_quality(quality);
+            let _ = action_settings.update(|s| {
+                s.stream_quality = mapped;
+                Ok(())
+            });
+        }
+        TrayAction::CancelSleep => {
+            action_player.sleep_cancel();
+        }
+        other => {
+            if let Some(media) = map_action(other) {
+                actions::dispatch(media, &action_player, &action_library, &runtime);
+            }
         }
     });
 
+    let picker_event = app.event::<OpenPlaylistPickerArgs>(OPEN_PLAYLIST_PICKER_EVENT);
+    app.provide(PlaylistPickerEvent(picker_event));
+    app.method("ui.open_playlist_picker", open_playlist_picker);
+
+    let initial_dark = look_is_dark(&store);
+    handle.set_menu_dark(initial_dark);
+
     let mut last_menu = initial_menu;
+    let mut last_tooltip = initial_tooltip;
     let mut last_close = initial_close;
     let mut last_icon_version = initial_icon.version;
+    let mut last_dark = initial_dark;
     let mut was_available = handle.is_available();
     let mut bus = app.store().bus().subscribe();
     let follower = handle.clone();
@@ -66,9 +112,14 @@ pub fn register(
                     Err(RecvError::Closed) => return,
                     Err(RecvError::Lagged(_)) => {}
                 }
-                let next_menu = menu_state_of(&settings, &player, &library);
+                let next_menu = menu_state_of(&store, &version, &settings, &player, &library);
                 if next_menu != last_menu {
-                    follower.sync_menu(next_menu);
+                    let next_tooltip = tooltip_of(&next_menu);
+                    if next_tooltip != last_tooltip {
+                        follower.set_tooltip(&next_tooltip);
+                        last_tooltip = next_tooltip;
+                    }
+                    follower.sync_menu(next_menu.clone());
                     last_menu = next_menu;
                 }
                 let next_close = map_close_action(desktop.get().close_action);
@@ -80,6 +131,11 @@ pub fn register(
                 if next_icon_version != last_icon_version {
                     follower.set_icon(to_tray_icon(app_icon.icon_rgba(TRAY_SIZE)));
                     last_icon_version = next_icon_version;
+                }
+                let next_dark = look_is_dark(&store);
+                if next_dark != last_dark {
+                    follower.set_menu_dark(next_dark);
+                    last_dark = next_dark;
                 }
                 let now_available = follower.is_available();
                 if was_available && !now_available && started_hidden.swap(false, Ordering::Relaxed)
@@ -94,13 +150,18 @@ pub fn register(
     (handle, task)
 }
 
-fn is_relevant(key: &str) -> bool {
-    key == sc_settings::SLICE_KEY
-        || key == scd_settings::SLICE_KEY
-        || key == scd_tray::SLICE_KEY
-        || key == STATE_KEY
-        || key == sc_player::NOW_KEY
-        || key.starts_with(sc_library::REACTION_FAMILY)
+async fn open_playlist_picker(app: App, args: OpenPlaylistPickerArgs) -> Result<(), RpcError> {
+    let urn = args.urn.trim();
+    if urn.is_empty() {
+        return Err(RpcError::new(RpcError::BAD_ARGS, "urn must not be empty"));
+    }
+    app.state::<PlaylistPickerEvent>()
+        .0
+        .emit(&OpenPlaylistPickerArgs {
+            urn: urn.to_owned(),
+        });
+    app.state::<TrayHandle>().show_window();
+    Ok(())
 }
 
 fn to_tray_icon(icon: IconRgba) -> TrayIconImage {
@@ -111,35 +172,22 @@ fn to_tray_icon(icon: IconRgba) -> TrayIconImage {
     }
 }
 
-fn menu_state_of(settings: &SettingsHandle, player: &Player, library: &Library) -> MenuState {
-    let lang = map_lang(settings.get().language);
-    let now = player.now();
-    let has_track = now.track.is_some();
-    let can_like = now
-        .track
-        .as_deref()
-        .is_some_and(|urn| !sc_local::is_local_urn(urn));
-    let liked = now
-        .track
-        .as_deref()
-        .filter(|_| can_like)
-        .is_some_and(|urn| library.reaction(urn).liked);
-    MenuState {
-        lang,
-        has_track,
-        playing: now.playing,
-        liked,
-        can_like,
-    }
-}
-
 fn map_action(action: TrayAction) -> Option<MediaAction> {
     match action {
         TrayAction::PlayPause => Some(MediaAction::PlayPause),
         TrayAction::Previous => Some(MediaAction::Prev),
         TrayAction::Next => Some(MediaAction::Next),
         TrayAction::Like => Some(MediaAction::Like),
-        TrayAction::ShowWindow | TrayAction::ToggleMiniPlayer | TrayAction::Quit => None,
+        TrayAction::ShowWindow
+        | TrayAction::ToggleMiniPlayer
+        | TrayAction::SetQuality(_)
+        | TrayAction::OpenSettings
+        | TrayAction::OpenUpdate
+        | TrayAction::OpenDownloads
+        | TrayAction::OpenSync
+        | TrayAction::OpenRoom
+        | TrayAction::CancelSleep
+        | TrayAction::Quit => None,
     }
 }
 
@@ -147,17 +195,5 @@ fn map_close_action(action: CloseAction) -> ClosePreference {
     match action {
         CloseAction::Tray => ClosePreference::Tray,
         CloseAction::Quit => ClosePreference::Quit,
-    }
-}
-
-fn map_lang(language: Language) -> Lang {
-    match language {
-        Language::En => Lang::En,
-        Language::Ru => Lang::Ru,
-        Language::Tr => Lang::Tr,
-        Language::Ko => Lang::Ko,
-        Language::Pt => Lang::Pt,
-        Language::Es => Lang::Es,
-        Language::Fr => Lang::Fr,
     }
 }

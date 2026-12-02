@@ -1,65 +1,158 @@
 use sc_i18n::Lang;
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::action::TrayAction;
-use crate::labels::TrayLabels;
+
+pub use crate::menu_build::build_menu;
+pub use crate::menu_diff::diff_menu;
+
+const TOOLTIP_UTF16_LIMIT: usize = 120;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum MenuQuality {
+    #[default]
+    Auto,
+    Sq,
+    Hq,
+    Uq,
+}
+
+impl MenuQuality {
+    pub const ALL: [Self; 4] = [Self::Auto, Self::Sq, Self::Hq, Self::Uq];
+
+    pub fn index(self) -> usize {
+        match self {
+            Self::Auto => 0,
+            Self::Sq => 1,
+            Self::Hq => 2,
+            Self::Uq => 3,
+        }
+    }
+
+    pub fn from_index(index: usize) -> Option<Self> {
+        Self::ALL.get(index).copied()
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MenuItemId {
-    Show,
-    Mini,
+    Status,
+    NowPlaying,
     PlayPause,
     Prev,
     Next,
     Like,
+    Download,
+    Sync,
+    Sleep,
+    Room,
+    Quality,
+    QualityAuto,
+    QualitySq,
+    QualityHq,
+    QualityUq,
+    Show,
+    Mini,
+    Settings,
     Quit,
 }
 
 impl MenuItemId {
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::Show => "show",
-            Self::Mini => "mini",
+            Self::Status => "status",
+            Self::NowPlaying => "now_playing",
             Self::PlayPause => "play_pause",
             Self::Prev => "prev",
             Self::Next => "next",
             Self::Like => "like",
+            Self::Download => "download",
+            Self::Sync => "sync",
+            Self::Sleep => "sleep",
+            Self::Room => "room",
+            Self::Quality => "quality",
+            Self::QualityAuto => "quality_auto",
+            Self::QualitySq => "quality_sq",
+            Self::QualityHq => "quality_hq",
+            Self::QualityUq => "quality_uq",
+            Self::Show => "show",
+            Self::Mini => "mini",
+            Self::Settings => "settings",
             Self::Quit => "quit",
         }
     }
 
     pub fn from_id(raw: &str) -> Option<Self> {
         match raw {
-            "show" => Some(Self::Show),
-            "mini" => Some(Self::Mini),
+            "status" => Some(Self::Status),
+            "now_playing" => Some(Self::NowPlaying),
             "play_pause" => Some(Self::PlayPause),
             "prev" => Some(Self::Prev),
             "next" => Some(Self::Next),
             "like" => Some(Self::Like),
+            "download" => Some(Self::Download),
+            "sync" => Some(Self::Sync),
+            "sleep" => Some(Self::Sleep),
+            "room" => Some(Self::Room),
+            "quality" => Some(Self::Quality),
+            "quality_auto" => Some(Self::QualityAuto),
+            "quality_sq" => Some(Self::QualitySq),
+            "quality_hq" => Some(Self::QualityHq),
+            "quality_uq" => Some(Self::QualityUq),
+            "show" => Some(Self::Show),
+            "mini" => Some(Self::Mini),
+            "settings" => Some(Self::Settings),
             "quit" => Some(Self::Quit),
             _ => None,
         }
     }
 
-    pub fn action(self) -> TrayAction {
+    pub fn action(self) -> Option<TrayAction> {
         match self {
-            Self::Show => TrayAction::ShowWindow,
-            Self::Mini => TrayAction::ToggleMiniPlayer,
-            Self::PlayPause => TrayAction::PlayPause,
-            Self::Prev => TrayAction::Previous,
-            Self::Next => TrayAction::Next,
-            Self::Like => TrayAction::Like,
-            Self::Quit => TrayAction::Quit,
+            Self::Status => Some(TrayAction::OpenUpdate),
+            Self::NowPlaying | Self::Quality => None,
+            Self::Show => Some(TrayAction::ShowWindow),
+            Self::Mini => Some(TrayAction::ToggleMiniPlayer),
+            Self::Settings => Some(TrayAction::OpenSettings),
+            Self::PlayPause => Some(TrayAction::PlayPause),
+            Self::Prev => Some(TrayAction::Previous),
+            Self::Next => Some(TrayAction::Next),
+            Self::Like => Some(TrayAction::Like),
+            Self::Download => Some(TrayAction::OpenDownloads),
+            Self::Sync => Some(TrayAction::OpenSync),
+            Self::Sleep => Some(TrayAction::CancelSleep),
+            Self::Room => Some(TrayAction::OpenRoom),
+            Self::QualityAuto => Some(TrayAction::SetQuality(MenuQuality::Auto)),
+            Self::QualitySq => Some(TrayAction::SetQuality(MenuQuality::Sq)),
+            Self::QualityHq => Some(TrayAction::SetQuality(MenuQuality::Hq)),
+            Self::QualityUq => Some(TrayAction::SetQuality(MenuQuality::Uq)),
+            Self::Quit => Some(TrayAction::Quit),
         }
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MenuState {
     pub lang: Lang,
+    pub version: String,
+    pub offline: bool,
+    pub star_days: Option<u32>,
+    pub update_version: Option<String>,
+    pub now_playing: Option<String>,
     pub has_track: bool,
     pub playing: bool,
     pub liked: bool,
     pub can_like: bool,
+    pub download: Option<(u32, u32)>,
+    pub sync_pending: Option<u32>,
+    pub sync_error: bool,
+    pub sleep_minutes: Option<u32>,
+    pub sleep_end_of_track: bool,
+    pub room: Option<(String, usize)>,
+    pub quality: MenuQuality,
+    pub uq_allowed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,139 +161,84 @@ pub enum MenuEntry {
         id: MenuItemId,
         label: String,
         enabled: bool,
+        visible: bool,
+        icon: Option<&'static str>,
     },
     Check {
         id: MenuItemId,
         label: String,
         enabled: bool,
+        visible: bool,
         checked: bool,
+    },
+    Radio {
+        id: MenuItemId,
+        label: String,
+        enabled: bool,
+        visible: bool,
+        checked: bool,
+    },
+    Submenu {
+        id: MenuItemId,
+        label: String,
+        enabled: bool,
+        visible: bool,
+        items: Vec<MenuEntry>,
     },
     Separator,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MenuChange {
-    SetText { id: MenuItemId, text: String },
-    SetEnabled { id: MenuItemId, enabled: bool },
-    SetChecked { id: MenuItemId, checked: bool },
+    SetText {
+        id: MenuItemId,
+        text: String,
+    },
+    SetEnabled {
+        id: MenuItemId,
+        enabled: bool,
+    },
+    SetChecked {
+        id: MenuItemId,
+        checked: bool,
+    },
+    SetVisible {
+        id: MenuItemId,
+        visible: bool,
+    },
+    SetIcon {
+        id: MenuItemId,
+        icon: Option<&'static str>,
+    },
 }
 
-pub fn build_menu(state: &MenuState) -> Vec<MenuEntry> {
-    let labels = TrayLabels::for_lang(state.lang);
-    let can_like = state.has_track && state.can_like;
-    vec![
-        MenuEntry::Action {
-            id: MenuItemId::Show,
-            label: labels.show.clone(),
-            enabled: true,
-        },
-        MenuEntry::Action {
-            id: MenuItemId::Mini,
-            label: labels.mini.clone(),
-            enabled: true,
-        },
-        MenuEntry::Separator,
-        MenuEntry::Action {
-            id: MenuItemId::PlayPause,
-            label: labels
-                .play_pause_for(state.has_track, state.playing)
-                .to_owned(),
-            enabled: true,
-        },
-        MenuEntry::Action {
-            id: MenuItemId::Prev,
-            label: labels.prev.clone(),
-            enabled: state.has_track,
-        },
-        MenuEntry::Action {
-            id: MenuItemId::Next,
-            label: labels.next.clone(),
-            enabled: state.has_track,
-        },
-        MenuEntry::Check {
-            id: MenuItemId::Like,
-            label: labels.like.clone(),
-            enabled: can_like,
-            checked: can_like && state.liked,
-        },
-        MenuEntry::Separator,
-        MenuEntry::Action {
-            id: MenuItemId::Quit,
-            label: labels.quit.clone(),
-            enabled: true,
-        },
-    ]
-}
-
-pub fn diff_menu(prev: &MenuState, next: &MenuState) -> Vec<MenuChange> {
-    if prev == next {
-        return Vec::new();
+pub fn truncate_chars(text: &str, max_chars: usize) -> String {
+    let mut chars = text.chars();
+    let kept: String = chars.by_ref().take(max_chars).collect();
+    if chars.next().is_some() {
+        let mut trimmed: String = kept.chars().take(max_chars.saturating_sub(1)).collect();
+        trimmed.push('…');
+        trimmed
+    } else {
+        kept
     }
-    let old = build_menu(prev);
-    let current = build_menu(next);
-    let mut changes = Vec::new();
-    for (before, after) in old.iter().zip(current.iter()) {
-        match (before, after) {
-            (
-                MenuEntry::Action {
-                    label: old_label,
-                    enabled: old_enabled,
-                    ..
-                },
-                MenuEntry::Action {
-                    id,
-                    label: new_label,
-                    enabled: new_enabled,
-                },
-            ) => {
-                if old_label != new_label {
-                    changes.push(MenuChange::SetText {
-                        id: *id,
-                        text: new_label.clone(),
-                    });
-                }
-                if old_enabled != new_enabled {
-                    changes.push(MenuChange::SetEnabled {
-                        id: *id,
-                        enabled: *new_enabled,
-                    });
-                }
-            }
-            (
-                MenuEntry::Check {
-                    label: old_label,
-                    enabled: old_enabled,
-                    checked: old_checked,
-                    ..
-                },
-                MenuEntry::Check {
-                    id,
-                    label: new_label,
-                    enabled: new_enabled,
-                    checked: new_checked,
-                },
-            ) => {
-                if old_label != new_label {
-                    changes.push(MenuChange::SetText {
-                        id: *id,
-                        text: new_label.clone(),
-                    });
-                }
-                if old_enabled != new_enabled {
-                    changes.push(MenuChange::SetEnabled {
-                        id: *id,
-                        enabled: *new_enabled,
-                    });
-                }
-                if old_checked != new_checked {
-                    changes.push(MenuChange::SetChecked {
-                        id: *id,
-                        checked: *new_checked,
-                    });
-                }
-            }
-            _ => {}
+}
+
+pub fn truncate_tooltip(text: &str) -> String {
+    let mut units = 0usize;
+    let mut out = String::new();
+    let mut truncated = false;
+    for ch in text.chars() {
+        let next = units + ch.len_utf16();
+        if next > TOOLTIP_UTF16_LIMIT - 1 {
+            truncated = true;
+            break;
         }
+        units = next;
+        out.push(ch);
     }
-    changes
+    if truncated {
+        out.push('…');
+    }
+    out
 }

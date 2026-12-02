@@ -3,7 +3,7 @@ use ts_rs::TS;
 
 use crate::action::TrayRect;
 use crate::icon::TrayIconImage;
-use crate::menu::{MenuChange, MenuItemId};
+use crate::menu::{MenuChange, MenuItemId, MenuState};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -17,6 +17,10 @@ pub enum TrayBackend {
 pub enum RawTrayEvent {
     Menu(MenuItemId),
     LeftClick {
+        cursor: Option<(f64, f64)>,
+        rect: Option<TrayRect>,
+    },
+    RightClick {
         cursor: Option<(f64, f64)>,
         rect: Option<TrayRect>,
     },
@@ -37,9 +41,15 @@ pub trait TrayDriver: Send + Sync {
 
     fn apply_menu(&self, changes: &[MenuChange]);
 
+    fn sync_menu_state(&self, _state: &MenuState) {}
+
     fn set_icon(&self, icon: &TrayIconImage);
 
     fn set_tooltip(&self, tooltip: &str);
+
+    fn set_bar_title(&self, _title: Option<&str>) {}
+
+    fn clear_highlight(&self) {}
 
     fn icon_rect(&self) -> Option<TrayRect> {
         None

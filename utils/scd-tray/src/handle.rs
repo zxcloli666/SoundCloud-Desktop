@@ -11,6 +11,7 @@ use crate::action::{
 use crate::icon::TrayIconImage;
 use crate::manager::{Manager, TrayStatus};
 use crate::menu::MenuState;
+use crate::menu_panel::MenuPanelHandle;
 use crate::platform::{EventPump, MainThread};
 use crate::popover::{Point, Screen, ToggleDecision};
 use crate::taskbar::TaskbarHandle;
@@ -66,6 +67,10 @@ impl TrayHandle {
         self.manager.set_left_click(action);
     }
 
+    pub fn set_popover_open(&self, open: bool) {
+        self.manager.set_popover_open(open);
+    }
+
     pub fn set_unread(&self, unread: bool) {
         self.manager.set_unread(unread);
     }
@@ -78,12 +83,32 @@ impl TrayHandle {
         self.manager.set_tooltip(tooltip);
     }
 
+    pub fn set_bar_title(&self, title: Option<&str>) {
+        self.manager.set_bar_title(title);
+    }
+
     pub fn show_window(&self) {
         self.manager.show_window();
     }
 
+    pub fn toggle_popover(&self) {
+        self.manager.toggle_popover();
+    }
+
     pub fn hide_popover(&self) {
         self.manager.hide_popover();
+    }
+
+    pub fn hide_menu(&self) {
+        self.manager.hide_menu();
+    }
+
+    pub fn open_route(&self, route: String) {
+        self.manager.open_route(route);
+    }
+
+    pub fn quit(&self) {
+        self.manager.quit();
     }
 
     pub fn start_popover_drag(&self) {
@@ -92,6 +117,31 @@ impl TrayHandle {
 
     pub fn report_popover_dpr(&self, dpr: f64) {
         self.manager.report_popover_dpr(dpr);
+    }
+
+    pub fn attach_menu_window(&self, raw_handle: isize) {
+        let panel = MenuPanelHandle::attach(
+            raw_handle,
+            self.main_thread.clone(),
+            self.manager.menu_dark(),
+        );
+        self.manager.attach_menu_panel(panel);
+    }
+
+    pub fn toggle_menu_window(&self, anchor: TrayAnchor) {
+        self.manager.toggle_menu_panel(anchor);
+    }
+
+    pub fn hide_menu_window(&self) {
+        self.manager.hide_menu_panel();
+    }
+
+    pub fn set_menu_height(&self, height: f64) {
+        self.manager.set_menu_height(height);
+    }
+
+    pub fn set_menu_dark(&self, dark: bool) {
+        self.manager.set_menu_dark(dark);
     }
 
     pub fn decide_popover_toggle(
@@ -140,7 +190,7 @@ impl TrayHandle {
             hwnd,
             self.main_thread.clone(),
             self.manager.action_callback(),
-            self.manager.menu_state(),
+            self.manager.taskbar_state(),
         );
         self.manager.attach_taskbar(taskbar);
     }

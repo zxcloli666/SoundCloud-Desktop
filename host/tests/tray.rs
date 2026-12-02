@@ -90,6 +90,23 @@ fn track(id: i64, urn: &str, duration: u32) -> Value {
     })
 }
 
+fn has_change(batches: &[Vec<MenuChange>], target: &MenuChange) -> bool {
+    batches.iter().flatten().any(|change| change == target)
+}
+
+fn touches_other_text(batches: &[Vec<MenuChange>], allowed: MenuItemId) -> bool {
+    const ITEMS: [MenuItemId; 5] = [
+        MenuItemId::PlayPause,
+        MenuItemId::Prev,
+        MenuItemId::Next,
+        MenuItemId::Like,
+        MenuItemId::Quit,
+    ];
+    batches.iter().flatten().any(
+        |c| matches!(c, MenuChange::SetText { id, .. } if *id != allowed && ITEMS.contains(id)),
+    )
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn tray_drives_player_library_autostart_and_menu_diffs() {
     let driver = RecordingDriver::online();
@@ -135,19 +152,13 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
     eventually("menu updates for playing track", || {
         let driver = driver.clone();
         async move {
-            driver
-                .changes
-                .lock()
-                .unwrap()
-                .iter()
-                .flatten()
-                .any(|change| {
-                    *change
-                        == MenuChange::SetText {
-                            id: MenuItemId::PlayPause,
-                            text: "Pause".into(),
-                        }
-                })
+            has_change(
+                &driver.changes.lock().unwrap(),
+                &MenuChange::SetText {
+                    id: MenuItemId::PlayPause,
+                    text: "Pause".into(),
+                },
+            )
         }
     })
     .await;
@@ -161,16 +172,28 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
         async move { !player.now().playing }
     })
     .await;
-    eventually("only playPause label changes to Play", || {
-        let driver = driver.clone();
-        async move {
-            driver.changes.lock().unwrap().as_slice()
-                == [vec![MenuChange::SetText {
-                    id: MenuItemId::PlayPause,
-                    text: "Play".into(),
-                }]]
-        }
-    })
+    eventually(
+        "playPause label and icon change to Play incrementally",
+        || {
+            let driver = driver.clone();
+            async move {
+                let changes = driver.changes.lock().unwrap();
+                has_change(
+                    &changes,
+                    &MenuChange::SetText {
+                        id: MenuItemId::PlayPause,
+                        text: "Play".into(),
+                    },
+                ) && has_change(
+                    &changes,
+                    &MenuChange::SetIcon {
+                        id: MenuItemId::PlayPause,
+                        icon: Some("media-playback-start"),
+                    },
+                ) && !touches_other_text(&changes, MenuItemId::PlayPause)
+            }
+        },
+    )
     .await;
     driver.take_changes();
 
@@ -196,14 +219,17 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
         async move { library.reaction(TRACK_1).liked }
     })
     .await;
-    eventually("only like checked state updates", || {
+    eventually("like checked state updates incrementally", || {
         let driver = driver.clone();
         async move {
-            driver.changes.lock().unwrap().as_slice()
-                == [vec![MenuChange::SetChecked {
+            let changes = driver.changes.lock().unwrap();
+            has_change(
+                &changes,
+                &MenuChange::SetChecked {
                     id: MenuItemId::Like,
                     checked: true,
-                }]]
+                },
+            ) && !touches_other_text(&changes, MenuItemId::Like)
         }
     })
     .await;
@@ -215,19 +241,13 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
     eventually("language switch translates menu labels to Russian", || {
         let driver = driver.clone();
         async move {
-            driver
-                .changes
-                .lock()
-                .unwrap()
-                .iter()
-                .flatten()
-                .any(|change| {
-                    *change
-                        == MenuChange::SetText {
-                            id: MenuItemId::Quit,
-                            text: "Выход".into(),
-                        }
-                })
+            has_change(
+                &driver.changes.lock().unwrap(),
+                &MenuChange::SetText {
+                    id: MenuItemId::Quit,
+                    text: "Выход".into(),
+                },
+            )
         }
     })
     .await;

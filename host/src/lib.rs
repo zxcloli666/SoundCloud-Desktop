@@ -27,6 +27,7 @@ mod rooms;
 mod setup;
 mod shell;
 mod tray;
+mod tray_state;
 mod updates;
 mod voice;
 
@@ -35,3 +36,4 @@ pub use error::StartError;
 pub use host::Host;
 pub use pay::PaySetup;
 pub use setup::{DiagSetup, Setup};
+pub use tray::{OPEN_PLAYLIST_PICKER_EVENT, OpenPlaylistPickerArgs};

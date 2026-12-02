@@ -6,11 +6,23 @@ mod icon;
 mod labels;
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(target_os = "linux")]
+mod linux_menu;
 #[cfg(target_os = "macos")]
 mod macos;
+#[cfg(target_os = "macos")]
+mod macos_panel;
+#[cfg(target_os = "macos")]
+mod macos_panel_monitors;
+#[cfg(target_os = "macos")]
+mod macos_panel_view;
 mod manager;
 mod manager_events;
 mod menu;
+mod menu_build;
+mod menu_diff;
+mod menu_panel;
+pub mod menu_placement;
 mod muda_menu;
 mod platform;
 pub mod popover;
@@ -19,6 +31,10 @@ mod rpc;
 mod taskbar;
 #[cfg(target_os = "windows")]
 mod windows;
+#[cfg(target_os = "windows")]
+mod windows_flyout;
+#[cfg(target_os = "windows")]
+mod windows_surface;
 
 use std::sync::{Arc, Mutex};
 
@@ -40,17 +56,28 @@ pub use crate::handle::TrayHandle;
 pub use crate::icon::{TrayIconImage, decode_png, default_icon, with_dot};
 pub use crate::labels::TrayLabels;
 pub use crate::manager::TrayStatus;
-pub use crate::menu::{MenuChange, MenuEntry, MenuItemId, MenuState, build_menu, diff_menu};
+pub use crate::menu::{
+    MenuChange, MenuEntry, MenuItemId, MenuQuality, MenuState, build_menu, diff_menu,
+    truncate_chars, truncate_tooltip,
+};
+pub use crate::menu_placement::{
+    MACOS_REOPEN_GUARD, MenuGuard, MonitorBounds, TRAY_MENU_GAP_MACOS, TRAY_MENU_GAP_WINDOWS,
+    TRAY_MENU_INITIAL_HEIGHT, TRAY_MENU_LABEL, TRAY_MENU_MARGIN, TRAY_MENU_WIDTH_MACOS,
+    TRAY_MENU_WIDTH_WINDOWS, TaskbarEdge, WINDOWS_REOPEN_GUARD, WINDOWS_SETTLE, WorkArea,
+    clamp_menu_height, detect_taskbar_edge, pick_monitor, place_flyout, place_under_status_item,
+    tray_menu_width,
+};
 pub use crate::popover::{
     MINI_PLAYER_FILE, PLACEMENT_TOLERANCE, POPOVER_GAP, POPOVER_H, POPOVER_LABEL, POPOVER_MARGIN,
     POPOVER_W, Point, PopoverSpec, PopoverState, PositionMemory, REOPEN_DEBOUNCE, Screen,
     ToggleDecision, anchor_point, anchored, fit,
 };
-pub use crate::rpc::ReportDprArgs;
+pub use crate::rpc::{OpenRouteArgs, ReportDprArgs, ResizeMenuArgs};
 
 pub const SLICE_KEY: &str = "tray.status";
 pub const POPOVER_EVENT: &str = "tray.popover";
 pub const CLOSE_PROMPT_EVENT: &str = "tray.close_prompt";
+pub const NAVIGATE_EVENT: &str = "tray.navigate";
 
 const SHELL_CAPACITY: usize = 32;
 
@@ -73,7 +100,7 @@ pub fn register(
             let driver = platform::create_driver(
                 app.runtime(),
                 main_thread.clone(),
-                initial_menu,
+                initial_menu.clone(),
                 base_icon.clone(),
                 config.tooltip,
                 tx.clone(),
@@ -96,10 +123,12 @@ pub fn register(
         backend: driver.backend(),
         reason: driver.reason(),
         close_decision: decide_close(close_preference, available),
+        popover_open: false,
     };
     let slice = app.slice(SLICE_KEY, initial_status);
     let popover_event = app.event::<TrayAnchor>(POPOVER_EVENT);
     let close_prompt_event = app.event::<()>(CLOSE_PROMPT_EVENT);
+    let navigate_event = app.event::<OpenRouteArgs>(NAVIGATE_EVENT);
     let (shell_tx, _) = broadcast::channel(SHELL_CAPACITY);
     let callback: ActionCallback = Arc::new(on_action);
 
@@ -117,6 +146,7 @@ pub fn register(
         slice.clone(),
         popover_event,
         close_prompt_event,
+        navigate_event,
         shell_tx.clone(),
         callback,
         on_availability,
