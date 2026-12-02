@@ -95,7 +95,8 @@ async fn video_slices_exist_and_the_route_answers_only_the_main_scope() {
     assert!(!app.allows(Scope::Shared, "video.claim"));
 
     let cache = fixture.dir.path().join("cache").join("video");
-    assert!(cache.join(sc_video::file_name(&url)).exists());
+    let committed = cache.join(sc_video::file_name(&url));
+    common::eventually("the cache file is committed", async || committed.is_file()).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
