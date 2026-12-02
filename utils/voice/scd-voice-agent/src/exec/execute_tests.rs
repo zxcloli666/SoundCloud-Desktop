@@ -16,6 +16,8 @@ fn run(
         address: None,
         now: 1000,
         stack,
+        chat: None,
+        refused: None,
     };
     execute(&command(intent, number, None), fake, &mut ctx)
 }

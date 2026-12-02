@@ -6,9 +6,11 @@ use sc_store::{Doc, Error as StoreError};
 use scd_settings::DesktopSettingsHandle;
 use tokio::task::AbortHandle;
 
+use crate::chat::NotesArm;
 use crate::held::Held;
 use crate::history::{HISTORY_CAP, VoiceHistoryRow};
 use crate::legacy::Reading;
+use crate::notes::{Forgot, Kept, add_note, drop_note};
 use crate::patch::{VoicePatch, apply};
 use crate::types::{VoiceConfig, VoiceConfigView, VoiceHeadsetGesture};
 use crate::wake::{VoiceWake, WakeMark, prune};
@@ -27,6 +29,7 @@ pub struct VoiceHandle {
     pub(crate) readings: Doc<Vec<Reading>>,
     pub(crate) desktop: DesktopSettingsHandle,
     pub(crate) clock: Clock,
+    pub(crate) disarm: NotesArm,
     pub(crate) ticker: Arc<Mutex<Option<AbortHandle>>>,
     pub(crate) stopper: Arc<Mutex<Option<Stop>>>,
 }
@@ -102,11 +105,42 @@ impl VoiceHandle {
         })
     }
 
+    pub fn remember_note(&self, text: &str) -> Kept {
+        let mut state = Kept::Empty;
+        let _ = self.notes.change(|notes| -> Result<(), Infallible> {
+            let (next, kept) = add_note(notes, text);
+            state = kept;
+            if kept == Kept::Ok {
+                *notes = next;
+            }
+            Ok(())
+        });
+        state
+    }
+
+    pub fn forget_note_by_text(&self, text: &str) -> Forgot {
+        let mut state = Forgot::NotFound;
+        let _ = self.notes.change(|notes| -> Result<(), Infallible> {
+            let (next, forgot) = drop_note(notes, text);
+            state = forgot;
+            if forgot == Forgot::Ok {
+                *notes = next;
+            }
+            Ok(())
+        });
+        state
+    }
+
+    pub fn arm_notes(&self) {
+        self.disarm.arm();
+    }
+
     pub fn clear_notes(&self) {
         let _ = self.notes.change(|notes| -> Result<(), Infallible> {
             notes.clear();
             Ok(())
         });
+        self.disarm.disarm();
     }
 
     pub(crate) fn set_stopper(&self, stop: Stop) {
@@ -155,6 +189,7 @@ impl VoiceHandle {
     }
 
     pub fn shutdown(&self) {
+        self.disarm.shutdown();
         let ticker = self
             .ticker
             .lock()

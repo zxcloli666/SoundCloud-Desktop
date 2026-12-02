@@ -16,24 +16,47 @@ impl Repeat {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Playing {
     pub urn: String,
     pub title: String,
     pub artist: String,
+    pub duration: f64,
 }
 
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct View {
     pub track: Option<Playing>,
     pub queue: Vec<String>,
+    pub up_next: Vec<Playing>,
     pub position: f64,
     pub playing: bool,
     pub volume: u32,
     pub muted_volume: u32,
+    pub rate: f64,
     pub shuffle: bool,
     pub repeat: Repeat,
     pub liked: bool,
+    pub app_language: String,
+}
+
+impl Default for View {
+    fn default() -> Self {
+        Self {
+            track: None,
+            queue: Vec::new(),
+            up_next: Vec::new(),
+            position: 0.0,
+            playing: false,
+            volume: 0,
+            muted_volume: 0,
+            rate: sc_player::RATE_DEFAULT,
+            shuffle: false,
+            repeat: Repeat::Off,
+            liked: false,
+            app_language: "en".to_owned(),
+        }
+    }
 }
 
 impl View {

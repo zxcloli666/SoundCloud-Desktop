@@ -1,5 +1,5 @@
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::{Arc, PoisonError};
 
 use sc_app::{Builder, Change, Store};
 use tokio::sync::broadcast::error::RecvError;
@@ -10,7 +10,7 @@ use super::{access, devices, hotkeys, models};
 use crate::register::CONFIG_KEY;
 
 #[derive(Default)]
-struct Applied {
+pub struct Applied {
     config: Option<Config>,
     key: Option<Option<String>>,
 }
@@ -26,7 +26,11 @@ fn watched(key: &str) -> bool {
     key == CONFIG_KEY || key == sc_auth::SLICE_KEY
 }
 
-fn apply(link: &Arc<Link>, applied: &mut Applied) {
+fn push(link: &Link, applied: &mut Applied) {
+    let star = premium(&link.app_store);
+    if link.star.swap(star, Ordering::Relaxed) != star {
+        link.send(Command::Star(star));
+    }
     let config = link.engine_config();
     if applied.config.as_ref() != Some(&config) {
         let voice = link.config().speak.voice;
@@ -36,10 +40,29 @@ fn apply(link: &Arc<Link>, applied: &mut Applied) {
         link.send(Command::Apply(Box::new(config.clone())));
         applied.config = Some(config);
     }
-    let key = link.config().activation.hotkey.filter(|_| link.active());
-    if applied.key.as_ref() != Some(&key) {
-        hotkeys::apply(link);
-        applied.key = Some(key);
+}
+
+pub async fn settle(link: &Arc<Link>) {
+    let working = link.clone();
+    let _ = tokio::task::spawn_blocking(move || {
+        let mut applied = working
+            .applied
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        push(&working, &mut applied);
+    })
+    .await;
+}
+
+fn apply(link: &Arc<Link>) {
+    {
+        let mut applied = link.applied.lock().unwrap_or_else(PoisonError::into_inner);
+        push(link, &mut applied);
+        let key = link.config().activation.hotkey.filter(|_| link.active());
+        if applied.key.as_ref() != Some(&key) {
+            hotkeys::apply(link);
+            applied.key = Some(key);
+        }
     }
     devices::watch(link, link.active());
     models::publish(link);
@@ -50,19 +73,9 @@ pub fn follow(app: &Builder, link: Arc<Link>) {
     let store = app.store().clone();
     let mut bus = store.bus().subscribe();
     app.runtime().spawn(async move {
-        let mut applied = Applied::default();
         loop {
-            let star = premium(&store);
-            if link.star.swap(star, Ordering::Relaxed) != star {
-                link.send(Command::Star(star));
-            }
             let working = link.clone();
-            applied = tokio::task::spawn_blocking(move || {
-                apply(&working, &mut applied);
-                applied
-            })
-            .await
-            .unwrap_or_default();
+            let _ = tokio::task::spawn_blocking(move || apply(&working)).await;
             loop {
                 match bus.recv().await {
                     Ok(Change::Slice(slice)) if watched(&slice.key) => break,

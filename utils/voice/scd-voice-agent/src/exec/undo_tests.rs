@@ -20,6 +20,8 @@ fn go(
         address: None,
         now,
         stack,
+        chat: None,
+        refused: None,
     };
     let mut cmd = command(intent, Some(20), None);
     cmd.group = group.map(str::to_owned);
@@ -102,6 +104,8 @@ fn the_stack_keeps_the_last_twenty() {
             address: None,
             now: 1000,
             stack: &mut stack,
+            chat: None,
+            refused: None,
         };
         execute(&cmd, &fake, &mut ctx);
     }
@@ -134,6 +138,8 @@ fn a_queue_add_holds_while_the_added_tracks_stay() {
         address: None,
         now: 1000,
         stack: &mut stack,
+        chat: None,
+        refused: None,
     };
     execute(
         &command("queue_add", None, Some(super::fake::act(picked))),

@@ -6,6 +6,7 @@ use sc_settings::{Language, SettingsHandle};
 use sc_store::{Error as StoreError, Store};
 use scd_settings::DesktopSettingsHandle;
 
+use crate::chat::NotesArm;
 use crate::handle::{Clock, VoiceHandle};
 use crate::held::Held;
 use crate::host::{self, Slices, VoiceHost};
@@ -77,9 +78,11 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
             None => config_doc.set(defaults),
         }
     }
+    let slices = Slices::register(app);
     let now = clock.clone();
     let names: Arc<Mutex<Vec<String>>> = Arc::default();
     let named = names.clone();
+    let disarm = NotesArm::new(slices.chat.clone(), app.runtime().clone(), clock.clone());
     let handle = VoiceHandle {
         config: Held::new(
             config_doc.clone(),
@@ -109,6 +112,7 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
         readings: readings_doc,
         desktop,
         clock,
+        disarm,
         ticker: Arc::new(Mutex::new(None)),
         stopper: Arc::default(),
     };
@@ -116,7 +120,6 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
     start_ticker(app, &handle);
     app.provide(handle.clone());
     rpc::register_methods(app);
-    let slices = Slices::register(app);
     host::attach(app, &handle, slices, host);
     Ok(handle)
 }

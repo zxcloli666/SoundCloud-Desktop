@@ -4,12 +4,13 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use tokio::sync::oneshot;
 use voice_engine::{CommandEvent, DecisionEvent, Outcome};
 
-use super::execute::{Context, StepKind, StepResult, execute};
+use super::execute::{ChatRunner, Context, StepKind, StepResult, execute};
 use super::port::Port;
 use super::rows::{Group, row_of, view_of};
 use super::undo::{Stack, TTL_MS, revert};
+use crate::chat::{ChatSession, refusal};
 use crate::handle::VoiceHandle;
-use crate::history::VoiceSource;
+use crate::history::{VoiceRowReply, VoiceSource};
 use crate::island::{Island, VoiceIslandItem, VoiceIslandView};
 use crate::live::VoiceUndo;
 use crate::readings::spoken;
@@ -29,6 +30,7 @@ pub struct Deps {
     pub undo: Shown<Option<VoiceUndo>>,
     pub sink: Arc<dyn Sink>,
     pub source: fn(voice_engine::Source) -> VoiceSource,
+    pub chat: Option<Arc<ChatSession>>,
 }
 
 enum Job {
@@ -44,6 +46,7 @@ pub struct Runner {
     deps: Deps,
     stack: Stack,
     group: Option<Group>,
+    refused: Option<String>,
 }
 
 impl Executor {
@@ -89,6 +92,7 @@ impl Runner {
             deps,
             stack: Stack::default(),
             group: None,
+            refused: None,
         }
     }
 
@@ -139,26 +143,47 @@ impl Runner {
 
     pub fn handle(&mut self, cmd: &CommandEvent) {
         let config = self.deps.voice.config();
+        let session = self.deps.chat.clone();
+        let chat: Option<&dyn ChatRunner> = session
+            .as_deref()
+            .filter(|chat| chat.chat_on())
+            .map(|chat| chat as &dyn ChatRunner);
         let mut ctx = Context {
             language: config.language,
             address: address_of(&config.listener, &config.relation),
             now: self.deps.voice.now(),
             stack: &mut self.stack,
+            chat,
+            refused: self.refused.as_deref(),
         };
         let res = execute(cmd, &*self.deps.port, &mut ctx);
+        if let Some(chat) = &session {
+            chat.drop_ahead(&cmd.id);
+        }
         self.learn(cmd, &res);
         let res = self.voiced(res);
         self.finish(cmd, res);
     }
 
     pub fn finish(&mut self, cmd: &CommandEvent, res: StepResult) {
-        if res.refusal.is_some() && self.deps.sink.reread(&cmd.id) {
-            return;
+        if let Some(code) = refusal(&res) {
+            self.refused = Some(code);
+            if self.deps.sink.reread(&cmd.id) {
+                return;
+            }
         }
         let now = self.deps.voice.now();
         let mut group = Group::of(cmd, self.group.take());
         group.add(&res);
-        if let Some(view) = view_of(cmd, &res, &group, now) {
+        if let Some(chat_end) = &res.chat {
+            if let Some(session) = &self.deps.chat {
+                if cmd.chatless {
+                    session.open_hud(cmd, &chat_end.say);
+                }
+                let undo_id = group.undo.then(|| group.id.clone());
+                session.close_hud(&cmd.id, &res, undo_id);
+            }
+        } else if let Some(view) = view_of(cmd, &res, &group, now) {
             self.deps.island.set(view);
         }
         let previous = self
@@ -167,8 +192,20 @@ impl Runner {
             .history()
             .into_iter()
             .find(|row| row.id == group.id);
+        let reply = res.chat.as_ref().map(|end| match &self.deps.chat {
+            Some(session) => session.row_reply(end),
+            None => VoiceRowReply {
+                voice: self.deps.voice.config().speak.voice,
+                text: end.say.chars().take(crate::chat::REPLY_KEPT).collect(),
+                marks: end.marks.clone(),
+                failed: match &end.status {
+                    crate::chat::TurnStatus::Failed(code) => Some(code.clone()),
+                    _ => None,
+                },
+            },
+        });
         let source = (self.deps.source)(cmd.source);
-        if let Some(row) = row_of(cmd, &res, &group, previous.as_ref(), source, now) {
+        if let Some(row) = row_of(cmd, &res, &group, previous.as_ref(), reply, source, now) {
             self.deps.voice.add_row(row);
         }
         self.group = Some(group);

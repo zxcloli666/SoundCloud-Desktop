@@ -96,6 +96,8 @@ pub const SLICES: &[&str] = &[
     scd_voice_agent::PREVIEW_KEY,
     scd_voice_agent::ISLAND_KEY,
     scd_voice_agent::UNDO_KEY,
+    scd_voice_agent::REPLY_KEY,
+    scd_voice_agent::CHAT_KEY,
     scd_voice_agent::MODEL_FAMILY,
     sc_rooms::STATE_KEY,
     sc_rooms::SYNC_KEY,

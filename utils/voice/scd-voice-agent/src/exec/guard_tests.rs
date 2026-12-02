@@ -18,6 +18,8 @@ fn run(
         address: None,
         now: 1000,
         stack,
+        chat: None,
+        refused: None,
     };
     execute(&command(intent, number, None), fake, &mut ctx)
 }
@@ -54,6 +56,8 @@ fn an_entity_plays_by_its_kind() {
             address: None,
             now: 1000,
             stack: &mut stack,
+            chat: None,
+            refused: None,
         };
         let res = execute(
             &command("play", None, Some(act(picked.clone()))),
@@ -80,6 +84,8 @@ fn queue_add_hands_the_key_to_core_playing_or_idle() {
         address: None,
         now: 1000,
         stack: &mut stack,
+        chat: None,
+        refused: None,
     };
     let fake = Fake::new(playing_view());
     let res = execute(
@@ -202,6 +208,8 @@ fn a_question_asks_with_one_or_two_names() {
         address: None,
         now: 0,
         stack: &mut stack,
+        chat: None,
+        refused: None,
     };
     let res = execute(&command("play", None, Some(two)), &fake, &mut ctx);
     assert_eq!(res.kind, StepKind::Ask);

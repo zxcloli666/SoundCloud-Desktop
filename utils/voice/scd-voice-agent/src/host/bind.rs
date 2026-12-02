@@ -8,6 +8,7 @@ use voice_engine::{Command, Engine, Outcome};
 use super::pump;
 use super::slices::Slices;
 use super::{Running, Voice};
+use crate::chat::{ChatSession, Patience, SessionDeps};
 use crate::exec::{AppBridge, Deps, Executor, Port, Sink};
 use crate::library::{self, AppSource, Source};
 use crate::live::VoicePhase;
@@ -62,6 +63,22 @@ pub fn bind_with(app: &App, port: Arc<dyn Port>, source: Arc<dyn Source>, settle
         return;
     };
     let link = &running.link;
+    let chat = Arc::new(ChatSession::new(SessionDeps {
+        api: link.catalog.api.clone(),
+        voice: link.voice.clone(),
+        port: port.clone(),
+        sink: Arc::new(link.engine.clone()),
+        island: link.island.clone(),
+        reply: Shown::clone(&link.slices.reply),
+        chat: Shown::clone(&link.slices.chat),
+        star: link.star.clone(),
+        patience: Patience::default(),
+        rt: app.runtime().clone(),
+    }));
+    *link
+        .chat
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(chat.clone());
     let sink = Arc::new(EngineSink {
         engine: link.engine.clone(),
         slices: link.slices.clone(),
@@ -73,6 +90,7 @@ pub fn bind_with(app: &App, port: Arc<dyn Port>, source: Arc<dyn Source>, settle
         undo: Shown::clone(&link.slices.undo),
         sink,
         source: pump::source,
+        chat: Some(chat),
     });
     *link
         .exec

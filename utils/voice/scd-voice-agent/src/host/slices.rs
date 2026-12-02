@@ -15,6 +15,8 @@ pub struct Slices {
     pub preview: Shown<VoicePreview>,
     pub island: Slice<VoiceIsland>,
     pub undo: Shown<Option<VoiceUndo>>,
+    pub reply: Shown<VoiceReply>,
+    pub chat: Shown<VoiceChat>,
     pub progress: Family<VoiceModelProgress>,
     pub level: Event<VoiceLevel>,
 }
@@ -39,6 +41,8 @@ impl Slices {
             preview: Shown::new(app.slice(PREVIEW_KEY, VoicePreview::default())),
             island: app.slice(ISLAND_KEY, VoiceIsland::default()),
             undo: Shown::new(app.slice(UNDO_KEY, None)),
+            reply: Shown::new(app.slice(REPLY_KEY, VoiceReply::default())),
+            chat: Shown::new(app.slice(CHAT_KEY, VoiceChat::default())),
             progress: app.family(MODEL_FAMILY),
             level: app.event(LEVEL_EVENT),
         }

@@ -8,7 +8,7 @@ use ts_rs::TS;
 use voice_engine::{Command, Source};
 
 use super::link::Link;
-use super::{Running, Voice, access, devices, models, previews};
+use super::{Running, Voice, access, devices, follow, models, previews};
 use crate::history::VoiceSource;
 use crate::ids::VoiceModelId;
 use crate::live::VoicePreview;
@@ -109,11 +109,13 @@ pub fn register_methods(app: &mut Builder) {
         .method("voice.mic_access", mic_access)
         .method("voice.undo", undo)
         .method("voice.island_hold", island_hold)
-        .method("voice.island_close", island_close);
+        .method("voice.island_close", island_close)
+        .method("voice.chat_cancel", chat_cancel);
 }
 
 async fn start(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
     let link = link(&app)?;
+    link.cancel_chat();
     let ready = link.clone();
     tokio::task::spawn_blocking(move || devices::current(&ready))
         .await
@@ -123,7 +125,9 @@ async fn start(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
 }
 
 async fn press(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
-    link(&app)?.send(Command::Press(engine(args.source)));
+    let link = link(&app)?;
+    link.cancel_chat();
+    link.send(Command::Press(engine(args.source)));
     Ok(())
 }
 
@@ -133,17 +137,24 @@ async fn release(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
 }
 
 async fn stop(app: App, _: ()) -> Result<(), RpcError> {
-    link(&app)?.send(Command::Stop);
+    let link = link(&app)?;
+    link.cancel_chat();
+    link.send(Command::Stop);
     Ok(())
 }
 
 async fn cancel(app: App, _: ()) -> Result<(), RpcError> {
-    link(&app)?.send(Command::Cancel);
+    let link = link(&app)?;
+    link.cancel_chat();
+    link.send(Command::Cancel);
     Ok(())
 }
 
 async fn text(app: App, args: VoiceTextArgs) -> Result<(), RpcError> {
-    link(&app)?.send(Command::Text {
+    let link = link(&app)?;
+    link.cancel_chat();
+    follow::settle(&link).await;
+    link.send(Command::Text {
         text: args.text,
         source: Source::Typed,
     });
@@ -244,5 +255,10 @@ async fn island_hold(app: App, args: VoiceHoldArgs) -> Result<(), RpcError> {
 
 async fn island_close(app: App, _: ()) -> Result<(), RpcError> {
     link(&app)?.island.close();
+    Ok(())
+}
+
+async fn chat_cancel(app: App, _: ()) -> Result<(), RpcError> {
+    link(&app)?.cancel_chat();
     Ok(())
 }

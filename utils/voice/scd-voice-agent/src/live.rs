@@ -1,8 +1,9 @@
 use serde::Serialize;
 use ts_rs::TS;
 
-use crate::history::VoiceSource;
+use crate::history::{VoiceSource, VoiceToolMark};
 use crate::ids::VoiceModelId;
+use crate::island::VoiceChatPhase;
 
 pub const STATE_KEY: &str = "voice.state";
 pub const HEARD_KEY: &str = "voice.heard";
@@ -13,6 +14,8 @@ pub const ACTIVATION_KEY: &str = "voice.activation";
 pub const PREVIEW_KEY: &str = "voice.preview";
 pub const ISLAND_KEY: &str = "voice.island";
 pub const UNDO_KEY: &str = "voice.undo";
+pub const REPLY_KEY: &str = "voice.reply";
+pub const CHAT_KEY: &str = "voice.chat";
 pub const MODEL_FAMILY: &str = "voice_model:";
 pub const LEVEL_EVENT: &str = "voice.level";
 
@@ -173,4 +176,25 @@ pub struct VoiceUndo {
     pub id: String,
     #[ts(type = "number")]
     pub until: i64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
+pub struct VoiceReply {
+    pub id: String,
+    pub text: String,
+    pub marks: Vec<VoiceToolMark>,
+    pub done: bool,
+    pub failed: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct VoiceChat {
+    pub busy: bool,
+    pub phase: Option<VoiceChatPhase>,
+    pub talk_mode: bool,
+    #[ts(type = "number | null")]
+    pub resting_until: Option<i64>,
+    #[ts(type = "number | null")]
+    pub disarm_until: Option<i64>,
 }

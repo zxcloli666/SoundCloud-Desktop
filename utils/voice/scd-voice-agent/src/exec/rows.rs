@@ -1,7 +1,7 @@
 use voice_engine::{CommandEvent, DecisionEvent};
 
 use super::execute::{StepKind, StepResult};
-use crate::history::{VoiceHistoryRow, VoiceIntent, VoiceRowResult, VoiceSource};
+use crate::history::{VoiceHistoryRow, VoiceIntent, VoiceRowReply, VoiceRowResult, VoiceSource};
 use crate::island::{VoiceIslandItem, VoiceIslandView, entity};
 
 pub struct Group {
@@ -65,7 +65,7 @@ pub fn view_of(
         (StepKind::Failed, _) => Some(VoiceIslandView::Failed {
             display: res.outcome.display.clone(),
         }),
-        (StepKind::Ignored, _) => Some(VoiceIslandView::Hidden),
+        (StepKind::Ignored | StepKind::Cancelled, _) => Some(VoiceIslandView::Hidden),
         _ => None,
     }
 }
@@ -76,7 +76,8 @@ fn result_of(kind: StepKind) -> VoiceRowResult {
         StepKind::Ask => VoiceRowResult::Asked,
         StepKind::NotFound => VoiceRowResult::NotFound,
         StepKind::Failed => VoiceRowResult::Failed,
-        StepKind::Ignored => VoiceRowResult::Ignored,
+        StepKind::Ignored | StepKind::Cancelled => VoiceRowResult::Ignored,
+        StepKind::Chat => VoiceRowResult::Replied,
     }
 }
 
@@ -85,21 +86,27 @@ pub fn row_of(
     res: &StepResult,
     group: &Group,
     previous: Option<&VoiceHistoryRow>,
+    reply: Option<VoiceRowReply>,
     source: VoiceSource,
     now: i64,
 ) -> Option<VoiceHistoryRow> {
+    if res.kind == StepKind::Cancelled {
+        return None;
+    }
     if res.kind == StepKind::Ignored && source != VoiceSource::Typed {
         return None;
     }
-    let label = if group.items.is_empty() {
-        res.outcome.display.clone()
-    } else {
+    let label = if !group.items.is_empty() {
         group
             .items
             .iter()
             .map(|item| item.display.as_str())
             .collect::<Vec<_>>()
             .join(", ")
+    } else if res.kind == StepKind::Chat {
+        String::new()
+    } else {
+        res.outcome.display.clone()
     };
     let mut intents: Vec<VoiceIntent> = previous.map(|row| row.intents.clone()).unwrap_or_default();
     intents.push(res.intent);
@@ -120,6 +127,6 @@ pub fn row_of(
             VoiceRowResult::Done
         },
         undoable: group.undo,
-        reply: previous.and_then(|row| row.reply.clone()),
+        reply: reply.or_else(|| previous.and_then(|row| row.reply.clone())),
     })
 }

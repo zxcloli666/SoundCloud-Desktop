@@ -15,7 +15,7 @@ Host side of the voice assistant. Phase 1: config, persistence, slices, rpc. Par
 
 ## Rpc
 
-`voice.patch` (typed `VoicePatch`, returns the config), `voice.history_clear`, `voice.notes_forget {index}`, `voice.notes_clear`.
+`voice.patch` (typed `VoicePatch`, returns the config), `voice.history_clear`, `voice.notes_forget {index}`, `voice.notes_arm` (arms forget-all for 4 s in `voice.chat.disarmUntil`), `voice.notes_clear` (clears notes and disarms).
 
 ## Register
 
