@@ -1,0 +1,68 @@
+use sc_app::WindowState;
+use scd_opener::NavigationPolicy;
+use scd_tray::{CloseDecision, TrayShellEvent};
+use tokio::sync::{broadcast, watch};
+
+use crate::host::Host;
+
+impl Host {
+    pub fn set_window(&self, state: WindowState) {
+        let window = self.app.window();
+        if window.get() != state {
+            window.set(state);
+        }
+    }
+
+    pub fn navigation_policy(&self) -> NavigationPolicy {
+        NavigationPolicy::loopback(self.server.port(), self.dev_ui.as_deref())
+    }
+
+    pub fn starts_hidden(&self) -> bool {
+        self.app
+            .state::<scd_autostart::AutostartHandle>()
+            .starts_hidden()
+            && !self.instance.launched_by_link()
+    }
+
+    pub fn focus_requests(&self) -> broadcast::Receiver<()> {
+        self.instance.focus_requests()
+    }
+
+    pub fn window_title(&self) -> watch::Receiver<String> {
+        self.title.clone()
+    }
+
+    pub fn open_urls<S: AsRef<str>>(&self, urls: &[S]) {
+        self.instance.open_urls(urls);
+    }
+
+    pub fn attach_window_icon(&self, hwnd: isize) {
+        if let Some(driver) = &self.window_icon {
+            driver.attach_window(hwnd);
+        }
+    }
+
+    pub fn attach_badge(&self, hwnd: isize) {
+        self.badge.attach_window(hwnd);
+    }
+
+    pub fn attach_media_keys(&self, hwnd: isize) {
+        self.media_keys.attach_window(hwnd);
+    }
+
+    pub fn tray_events(&self) -> broadcast::Receiver<TrayShellEvent> {
+        self.tray.shell_events()
+    }
+
+    pub fn close_decision(&self) -> CloseDecision {
+        self.tray.close_decision()
+    }
+
+    pub fn request_close(&self) -> CloseDecision {
+        self.tray.request_close()
+    }
+
+    pub fn attach_taskbar(&self, hwnd: isize) {
+        self.tray.attach_taskbar(hwnd);
+    }
+}

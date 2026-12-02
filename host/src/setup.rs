@@ -21,7 +21,7 @@ use scd_voice_agent::VoiceSetup;
 use scd_wallpaper::WallpaperConfig;
 
 use crate::chat::ChatSetup;
-use crate::host::StartError;
+use crate::error::StartError;
 use crate::pay::PaySetup;
 
 const IDENTIFIER: &str = "com.soundcloud.desktop";

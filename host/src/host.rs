@@ -1,11 +1,9 @@
-use std::fmt;
-use std::io;
 use std::sync::Arc;
 
-use sc_app::{App, Config, Ports, Window, WindowState};
+use sc_app::{App, Config, Ports, Window};
 use sc_app_icon::AppIcon;
 use sc_diag_app::DiagHandle;
-use sc_net::{HealthHandle, NetError};
+use sc_net::HealthHandle;
 use scd_app_icon::SystemDriver;
 use scd_badge::BadgeHandle;
 use scd_call::CallHandle;
@@ -14,92 +12,50 @@ use scd_dialogs::NativePicker;
 use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_http::{Server, Ui};
-use scd_instance::{InstanceError, InstanceHandle};
+use scd_instance::InstanceHandle;
 use scd_keychain::KeychainHandle;
 use scd_media_keys::MediaKeysHandle;
 use scd_notify::NotifyHandle;
 use scd_obs::ObsHandle;
-use scd_opener::{NavigationPolicy, OpenerHandle, SystemOpener};
+use scd_opener::{OpenerHandle, SystemOpener};
 use scd_themes::ThemesHandle;
-use scd_tray::{CloseDecision, TrayHandle, TrayShellEvent};
+use scd_tray::TrayHandle;
 use scd_updater::UpdaterHandle;
 use scd_voice_agent::VoiceHandle;
 use scd_wallpaper::WallpaperHandle;
 use tokio::runtime::Handle;
-use tokio::sync::{broadcast, watch};
+use tokio::sync::watch;
 use tokio::task::AbortHandle;
 
+use crate::error::StartError;
 use crate::modules;
 use crate::outputs;
 use crate::setup::Setup;
 
 pub struct Host {
-    app: App,
-    server: Server,
-    dev_ui: Option<String>,
+    pub(crate) app: App,
+    pub(crate) server: Server,
+    pub(crate) dev_ui: Option<String>,
     health: Option<HealthHandle>,
     diag: DiagHandle,
     app_icon: AppIcon,
-    window_icon: Option<Arc<SystemDriver>>,
-    badge: BadgeHandle,
+    pub(crate) window_icon: Option<Arc<SystemDriver>>,
+    pub(crate) badge: BadgeHandle,
     call: CallHandle,
     discord: DiscordHandle,
-    instance: InstanceHandle,
+    pub(crate) instance: InstanceHandle,
     dock: DockHandle,
-    title: watch::Receiver<String>,
+    pub(crate) title: watch::Receiver<String>,
     hotkeys: HotkeysHandle,
-    media_keys: MediaKeysHandle,
+    pub(crate) media_keys: MediaKeysHandle,
     notify: NotifyHandle,
     obs: ObsHandle,
     themes: ThemesHandle,
-    tray: TrayHandle,
+    pub(crate) tray: TrayHandle,
     tz: AbortHandle,
     updater: UpdaterHandle,
     voice: VoiceHandle,
     wallpaper: WallpaperHandle,
-}
-
-#[derive(Debug)]
-pub enum StartError {
-    NoDataDir,
-    Store(sc_store::Error),
-    Net(NetError),
-    Diag(String),
-    Instance(InstanceError),
-    Server(io::Error),
-}
-
-impl fmt::Display for StartError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::NoDataDir => f.write_str("this os has no user data directory"),
-            Self::Store(error) => write!(f, "app state did not open: {error}"),
-            Self::Net(error) => write!(f, "network client did not start: {error}"),
-            Self::Diag(error) => write!(f, "diagnostics did not start: {error}"),
-            Self::Instance(error) => write!(f, "single instance failed: {error}"),
-            Self::Server(error) => write!(f, "local server did not start: {error}"),
-        }
-    }
-}
-
-impl std::error::Error for StartError {}
-
-impl From<sc_store::Error> for StartError {
-    fn from(error: sc_store::Error) -> Self {
-        Self::Store(error)
-    }
-}
-
-impl From<NetError> for StartError {
-    fn from(error: NetError) -> Self {
-        Self::Net(error)
-    }
-}
-
-impl From<InstanceError> for StartError {
-    fn from(error: InstanceError) -> Self {
-        Self::Instance(error)
-    }
 }
 
 impl Host {
@@ -168,13 +124,6 @@ impl Host {
         self.server.issue_url()
     }
 
-    pub fn set_window(&self, state: WindowState) {
-        let window = self.app.window();
-        if window.get() != state {
-            window.set(state);
-        }
-    }
-
     pub fn opener(&self) -> OpenerHandle {
         self.app.state::<OpenerHandle>().clone()
     }
@@ -183,31 +132,8 @@ impl Host {
         self.app.state::<KeychainHandle>().clone()
     }
 
-    pub fn navigation_policy(&self) -> NavigationPolicy {
-        NavigationPolicy::loopback(self.server.port(), self.dev_ui.as_deref())
-    }
-
-    pub fn starts_hidden(&self) -> bool {
-        self.app
-            .state::<scd_autostart::AutostartHandle>()
-            .starts_hidden()
-            && !self.instance.launched_by_link()
-    }
-
-    pub fn focus_requests(&self) -> broadcast::Receiver<()> {
-        self.instance.focus_requests()
-    }
-
-    pub fn window_title(&self) -> watch::Receiver<String> {
-        self.title.clone()
-    }
-
     pub fn dock(&self) -> &DockHandle {
         &self.dock
-    }
-
-    pub fn open_urls<S: AsRef<str>>(&self, urls: &[S]) {
-        self.instance.open_urls(urls);
     }
 
     pub fn hotkeys(&self) -> &HotkeysHandle {
@@ -260,36 +186,6 @@ impl Host {
 
     pub fn themes(&self) -> &ThemesHandle {
         &self.themes
-    }
-
-    pub fn attach_window_icon(&self, hwnd: isize) {
-        if let Some(driver) = &self.window_icon {
-            driver.attach_window(hwnd);
-        }
-    }
-
-    pub fn attach_badge(&self, hwnd: isize) {
-        self.badge.attach_window(hwnd);
-    }
-
-    pub fn attach_media_keys(&self, hwnd: isize) {
-        self.media_keys.attach_window(hwnd);
-    }
-
-    pub fn tray_events(&self) -> broadcast::Receiver<TrayShellEvent> {
-        self.tray.shell_events()
-    }
-
-    pub fn close_decision(&self) -> CloseDecision {
-        self.tray.close_decision()
-    }
-
-    pub fn request_close(&self) -> CloseDecision {
-        self.tray.request_close()
-    }
-
-    pub fn attach_taskbar(&self, hwnd: isize) {
-        self.tray.attach_taskbar(hwnd);
     }
 }
 

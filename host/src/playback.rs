@@ -15,7 +15,7 @@ use sc_store::Store;
 use scd_transcode::FfmpegTranscoder;
 
 use crate::decrypt::Decrypt;
-use crate::host::StartError;
+use crate::error::StartError;
 use crate::prefs;
 
 const FFMPEG_DIR: &str = "ffmpeg";
