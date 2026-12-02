@@ -12,6 +12,13 @@ pub struct Button {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Party {
+    pub id: String,
+    pub size: i32,
+    pub max: i32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Activity {
     pub name: Option<String>,
     pub details: Option<String>,
@@ -21,6 +28,7 @@ pub struct Activity {
     pub large_text: Option<String>,
     pub start: Option<i64>,
     pub end: Option<i64>,
+    pub party: Option<Party>,
     pub button: Option<Button>,
 }
 

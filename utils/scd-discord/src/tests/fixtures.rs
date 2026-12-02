@@ -40,6 +40,7 @@ pub(super) fn input() -> Input {
         pos: 30.0,
         at_ms: NOW_MS,
         lyric: None,
+        party: None,
     }
 }
 

@@ -32,6 +32,7 @@ sc-notify.workspace = true
 sc-palette.workspace = true
 sc-pay.workspace = true
 sc-player.workspace = true
+sc-rooms.workspace = true
 sc-scrobble.workspace = true
 sc-settings.workspace = true
 sc-sound.workspace = true

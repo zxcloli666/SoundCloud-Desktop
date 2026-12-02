@@ -81,8 +81,14 @@ pub(crate) async fn run(args: SessionArgs) {
                     Ok(PlayerEvent::Playing(playing)) => {
                         session.on_playing(playing, &mut timer_armed, sync_sleep.as_mut());
                     }
-                    Ok(PlayerEvent::Seek(pos)) => {
+                    Ok(PlayerEvent::Seek(pos) | PlayerEvent::Align(pos)) => {
                         session.on_seek(pos, &mut timer_armed, sync_sleep.as_mut());
+                    }
+                    Ok(PlayerEvent::Replay) => {
+                        session.on_seek(0.0, &mut timer_armed, sync_sleep.as_mut());
+                    }
+                    Ok(PlayerEvent::Clear) => {
+                        session.clear_if_needed(&mut timer_armed);
                     }
                     Ok(PlayerEvent::Ended(_)) => {
                         session.on_ended(&mut timer_armed);
@@ -90,7 +96,9 @@ pub(crate) async fn run(args: SessionArgs) {
                     Ok(
                         PlayerEvent::Volume(_)
                         | PlayerEvent::Speed { .. }
-                        | PlayerEvent::AbLoop(_),
+                        | PlayerEvent::Nudge(_)
+                        | PlayerEvent::AbLoop(_)
+                        | PlayerEvent::DropCopy,
                     ) => {}
                     Err(RecvError::Lagged(_)) => {
                         session.sync_full(&mut timer_armed, sync_sleep.as_mut());

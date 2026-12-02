@@ -11,6 +11,7 @@ use scd_settings::DesktopSettingsHandle;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::watch;
 
+use crate::activity::Party;
 use crate::input::{Input, Prefs, TrackInfo};
 use crate::status::DiscordStatus;
 
@@ -33,7 +34,7 @@ impl Follower {
         }
     }
 
-    pub(crate) fn input(&mut self, lyric: Option<String>) -> Input {
+    pub(crate) fn input(&mut self, lyric: Option<String>, party: Option<Party>) -> Input {
         let now = self.sources.player.now();
         let current = self.sources.player.current();
         let track = current.map(|track| self.track_info(track));
@@ -46,6 +47,7 @@ impl Follower {
             pos: self.sources.player.position(),
             at_ms: unix_ms(),
             lyric,
+            party,
         }
     }
 
@@ -66,6 +68,7 @@ pub(crate) fn spawn(
     mut follower: Follower,
     input: watch::Sender<Input>,
     mut lyric: watch::Receiver<Option<String>>,
+    mut party: watch::Receiver<Option<Party>>,
     mut status: watch::Receiver<DiscordStatus>,
     slice: Slice<DiscordStatus>,
 ) {
@@ -84,6 +87,11 @@ pub(crate) fn spawn(
                         return;
                     }
                 }
+                changed = party.changed() => {
+                    if changed.is_err() {
+                        return;
+                    }
+                }
                 changed = status.changed() => {
                     if changed.is_err() {
                         return;
@@ -93,7 +101,8 @@ pub(crate) fn spawn(
                 }
             }
             let line = lyric.borrow_and_update().clone();
-            let next = follower.input(line);
+            let room_party = party.borrow_and_update().clone();
+            let next = follower.input(line, room_party);
             input.send_replace(next);
         }
     });

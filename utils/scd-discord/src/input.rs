@@ -1,6 +1,8 @@
 use sc_i18n::Lang;
 use scd_settings::{DiscordRpcMode, DiscordRpcStatus};
 
+use crate::activity::Party;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Prefs {
     pub enabled: bool,
@@ -30,4 +32,5 @@ pub struct Input {
     pub pos: f64,
     pub at_ms: i64,
     pub lyric: Option<String>,
+    pub party: Option<Party>,
 }
