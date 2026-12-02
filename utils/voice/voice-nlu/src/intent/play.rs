@@ -134,10 +134,10 @@ fn entity_tokens(c: &Ctx, used: &[usize]) -> usize {
 pub fn content(c: &Ctx) -> Option<Detected> {
     let verb = find_verb(c);
     let mut used: Vec<usize> = verb.iter().map(|v| v.idx).collect();
-    if let Some(v) = &verb {
-        if v.front {
-            used.extend(0..v.idx);
-        }
+    if let Some(v) = &verb
+        && v.front
+    {
+        used.extend(0..v.idx);
     }
     let has_verb = verb.is_some();
 
@@ -227,14 +227,12 @@ pub fn content(c: &Ctx) -> Option<Detected> {
     if !has_verb && anything_of_a_kind(c) {
         return Some(Detected::new(Intent::PlayWave, (0..c.len()).collect()));
     }
-    if has_verb {
-        if let Some(w) = c.pos(WAVE_NEEDS_VERB) {
-            let mut u = used.clone();
-            u.push(w);
-            u.extend(manner(c));
-            if entity_tokens(c, &u) == 0 {
-                return Some(Detected::new(Intent::PlayWave, u));
-            }
+    if has_verb && let Some(w) = c.pos(WAVE_NEEDS_VERB) {
+        let mut u = used.clone();
+        u.push(w);
+        u.extend(manner(c));
+        if entity_tokens(c, &u) == 0 {
+            return Some(Detected::new(Intent::PlayWave, u));
         }
     }
     None

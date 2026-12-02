@@ -302,7 +302,7 @@ pub(crate) fn sung(words: &[String]) -> bool {
     let over_and_over = |n: usize| {
         let mut lines = words.chunks(n);
         let first = lines.next();
-        words.len() % n == 0 && lines.all(|line| Some(line) == first)
+        words.len().is_multiple_of(n) && lines.all(|line| Some(line) == first)
     };
     (1..=words.len() / 2).any(over_and_over)
 }

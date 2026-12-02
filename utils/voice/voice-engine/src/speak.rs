@@ -9,12 +9,13 @@ use voice_audio::routing::same_physical;
 use crate::clip::Clip;
 use crate::config::{Config, Language, SpeakMode};
 use crate::draft::Draft;
-use crate::event::{Event, Spoke, State};
+use crate::event::{Event, State};
 use crate::machine::{Core, Msg, Phase};
 use crate::pauses::{Mark, Pauses};
 use crate::server::Server;
 use crate::speech::Speech;
 use crate::stream::Stream;
+use crate::timing::Spoke;
 use crate::tts::{Piece, Say, Source};
 use crate::{Timing, models, plain, speaker, voices};
 
@@ -261,7 +262,7 @@ impl Core {
                 self.play_line(now);
                 if let Some(reply) = self.reply.as_mut() {
                     reply.ended();
-                    reply.until = Some(until).filter(|_| !reply.lines.is_empty());
+                    reply.until = (!reply.lines.is_empty()).then_some(until);
                 }
                 self.rest(now);
             }

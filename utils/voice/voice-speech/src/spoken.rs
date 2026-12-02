@@ -30,7 +30,12 @@ pub fn spoken(samples: &[f32]) -> Vec<f32> {
 }
 
 fn voice(samples: &[f32]) -> Option<Range<usize>> {
-    let levels: Vec<f32> = samples.chunks_exact(WINDOW).map(level).collect();
+    let levels: Vec<f32> = samples
+        .as_chunks::<WINDOW>()
+        .0
+        .iter()
+        .map(|window| level(window))
+        .collect();
     let levels = smoothed(&levels);
     let top = levels.iter().copied().fold(0.0, f32::max);
     let room = share(&levels, ROOM_SHARE);

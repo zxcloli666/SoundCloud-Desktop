@@ -109,7 +109,7 @@ pub async fn start_custom(fill: impl FnOnce(&Path), tweak: impl FnOnce(&mut Setu
     }
 }
 
-fn answer(hit: &Hit) -> Reply {
+pub fn answer(hit: &Hit) -> Reply {
     match hit.path.split('?').next() {
         Some("/me") => Reply::json(200, USER),
         Some("/me/subscription") => Reply::json(200, r#"{"premium":false}"#),
@@ -124,7 +124,7 @@ fn answer(hit: &Hit) -> Reply {
     }
 }
 
-fn bases(base: &str) -> sc_cache::Bases {
+pub fn bases(base: &str) -> sc_cache::Bases {
     sc_cache::Bases {
         api: base.to_owned(),
         api_star: base.to_owned(),

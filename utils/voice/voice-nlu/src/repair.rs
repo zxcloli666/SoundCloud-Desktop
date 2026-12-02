@@ -91,13 +91,14 @@ pub fn glue(words: Vec<String>) -> Vec<String> {
                 continue;
             }
         }
-        if !known(w) && w.chars().count() >= 9 {
-            if let Some(v) = GLUE_VERBS.iter().find(|v| w.starts_with(**v)) {
-                out.push(v.to_string());
-                out.push(w[v.len()..].to_string());
-                i += 1;
-                continue;
-            }
+        if !known(w)
+            && w.chars().count() >= 9
+            && let Some(v) = GLUE_VERBS.iter().find(|v| w.starts_with(**v))
+        {
+            out.push(v.to_string());
+            out.push(w[v.len()..].to_string());
+            i += 1;
+            continue;
         }
         if let Some((first, second)) = run_together(w) {
             out.push(first.to_string());

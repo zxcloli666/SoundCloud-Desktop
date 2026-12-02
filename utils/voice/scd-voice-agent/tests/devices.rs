@@ -3,7 +3,8 @@ mod common;
 use std::sync::Mutex;
 use std::time::Duration;
 
-use common::rig::{HOTKEY, Plan, eventually, one_device, rig};
+use common::fakes::one_device;
+use common::rig::{HOTKEY, Plan, eventually, rig};
 use serde_json::json;
 use voice_audio::{Device, DeviceList, Transport};
 

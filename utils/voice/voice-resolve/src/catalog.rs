@@ -72,6 +72,10 @@ impl FixtureCatalog {
     pub fn len(&self) -> usize {
         self.rows.len()
     }
+
+    pub fn is_empty(&self) -> bool {
+        self.rows.is_empty()
+    }
 }
 
 impl Catalog for FixtureCatalog {

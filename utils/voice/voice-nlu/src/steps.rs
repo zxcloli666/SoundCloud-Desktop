@@ -51,10 +51,10 @@ pub fn parse(text: &str, names: &Names) -> Vec<Parsed> {
         whole.intent = Intent::None;
         whole.alt.clear();
     }
-    if let Some(steps) = linked(toks, text, false) {
-        if steps.len() <= MAX_STEPS {
-            return collapse(steps);
-        }
+    if let Some(steps) = linked(toks, text, false)
+        && steps.len() <= MAX_STEPS
+    {
+        return collapse(steps);
     }
     if whole.intent.is_control() {
         return vec![whole];
@@ -84,11 +84,11 @@ pub fn parse(text: &str, names: &Names) -> Vec<Parsed> {
         whole.alt = crate::whole_name(&names.drop(normalize(text_in).toks)).queries;
     }
     whole.split = entity_splits(toks, text);
-    if whole.intent.needs_entity() {
-        if let Some(said) = correct::renamed(text_in) {
-            let taken_back = parse_toks(text, recall::named(names.drop(said))).0;
-            whole.split.insert(0, vec![taken_back]);
-        }
+    if whole.intent.needs_entity()
+        && let Some(said) = correct::renamed(text_in)
+    {
+        let taken_back = parse_toks(text, recall::named(names.drop(said))).0;
+        whole.split.insert(0, vec![taken_back]);
     }
     if ordered && whole.intent == Intent::None {
         whole.split.extend(named_in_order(toks, text));
@@ -412,10 +412,11 @@ fn collapse(steps: Vec<Parsed>) -> Vec<Parsed> {
             out.pop();
         }
         if let Some(last) = out.last() {
-            if matches!(last.intent, Intent::ShuffleOff | Intent::RepeatOff) && !own_verb(&p) {
-                if let Some(off) = off_form(p.intent) {
-                    p.intent = off;
-                }
+            if matches!(last.intent, Intent::ShuffleOff | Intent::RepeatOff)
+                && !own_verb(&p)
+                && let Some(off) = off_form(p.intent)
+            {
+                p.intent = off;
             }
             if last.intent == Intent::Mute && p.intent == Intent::Resume {
                 p.intent = Intent::Unmute;

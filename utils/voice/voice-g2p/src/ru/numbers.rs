@@ -340,7 +340,7 @@ fn group(n: u64, case: Case, gender: Gender, out: &mut Vec<String>) {
     }
     if rest >= 20 {
         out.push(TENS[(rest / 10 - 2) as usize][c].to_string());
-        if rest % 10 > 0 {
+        if !rest.is_multiple_of(10) {
             out.push(units(rest % 10, case, gender).to_string());
         }
     } else if rest > 10 {
@@ -531,7 +531,7 @@ fn ordinal_below_thousand(n: u64, case: Case, gender: Gender, out: &mut Vec<Stri
     }
     if rest < 20 {
         out.push(ordinal_small(rest, case, gender));
-    } else if rest % 10 == 0 {
+    } else if rest.is_multiple_of(10) {
         let (stem, ending) = ORD_TENS[(rest / 10 - 2) as usize];
         out.push(ordinal_word(stem, ending, case, gender));
     } else {
@@ -546,7 +546,7 @@ pub fn ordinal(n: u64, case: Case, gender: Gender) -> Vec<String> {
         out.push(ordinal_word("нулев", "ой", case, gender));
         return out;
     }
-    if n % 1000 != 0 {
+    if !n.is_multiple_of(1000) {
         let high = n - n % 1000;
         if high > 0 {
             out.extend(cardinal(high, Case::Nom, Gender::M));

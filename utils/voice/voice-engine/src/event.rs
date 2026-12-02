@@ -1,9 +1,6 @@
-use std::fmt;
-use std::time::Duration;
-
 use serde::{Deserialize, Serialize};
 
-use crate::catalog::Candidates;
+use crate::timing::{Spoke, Timed};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -67,6 +64,16 @@ pub struct EntityEvent {
 pub struct ScoredEvent {
     pub entity: EntityEvent,
     pub score: f32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub said: Option<SaidEvent>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct SaidEvent {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub artist: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -123,39 +130,6 @@ pub struct HeardEvent {
     pub heard: String,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Looked {
-    In(Duration),
-    Cut(Duration),
-    Remembered,
-    Late,
-    Unused,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Ahead {
-    pub chat: Option<Duration>,
-    pub kept: bool,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct Timed {
-    pub read: Duration,
-    pub lookups: Vec<Looked>,
-    pub total: Duration,
-    pub ahead: Option<Ahead>,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct Spoke {
-    pub lines: usize,
-    pub chars: usize,
-    pub first: Duration,
-    pub voiced: Duration,
-    pub waited: Duration,
-    pub gaps: u32,
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
     State(StateEvent),
@@ -197,70 +171,6 @@ impl Event {
     }
 }
 
-impl Looked {
-    pub fn of(answer: &Result<Candidates, String>, took: Duration) -> Looked {
-        match answer {
-            Ok(answer) if answer.partial => Looked::Cut(took),
-            _ => Looked::In(took),
-        }
-    }
-}
-
-impl fmt::Display for Looked {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Looked::In(took) => write!(f, "{} ms", took.as_millis()),
-            Looked::Cut(took) => write!(f, "{} ms cut", took.as_millis()),
-            Looked::Remembered => f.write_str("remembered"),
-            Looked::Late => f.write_str("late"),
-            Looked::Unused => f.write_str("unused"),
-        }
-    }
-}
-
-impl fmt::Display for Timed {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let lookups: Vec<String> = self.lookups.iter().map(Looked::to_string).collect();
-        write!(
-            f,
-            "phrase: parse {} ms, lookups {} [{}], total {} ms",
-            self.read.as_millis(),
-            lookups.len(),
-            lookups.join(", "),
-            self.total.as_millis()
-        )?;
-        match self.ahead {
-            Some(ahead) => write!(f, ", {ahead}"),
-            None => Ok(()),
-        }
-    }
-}
-
-impl fmt::Display for Spoke {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "speech: {} lines of {} chars, first sound after {} ms, {} ms of sound, waited {} ms in {} gaps",
-            self.lines,
-            self.chars,
-            self.first.as_millis(),
-            self.voiced.as_millis(),
-            self.waited.as_millis(),
-            self.gaps
-        )
-    }
-}
-
-impl fmt::Display for Ahead {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let end = if self.kept { "kept" } else { "dropped" };
-        match self.chat {
-            Some(ahead) => write!(f, "chat {} ms ahead, {end}", ahead.as_millis()),
-            None => f.write_str("no chat ahead"),
-        }
-    }
-}
-
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(default)]
 pub struct Outcome {
@@ -275,6 +185,8 @@ pub struct Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::timing::{Ahead, Looked};
+    use std::time::Duration;
 
     #[test]
     fn the_timing_line_tells_the_parse_every_lookup_and_the_total() {

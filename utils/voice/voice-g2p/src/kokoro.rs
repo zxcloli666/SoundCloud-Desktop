@@ -11,10 +11,10 @@ impl Vocab {
         let mut chars = HashSet::new();
         for line in text.lines() {
             let mut it = line.chars();
-            if let Some(c) = it.next() {
-                if it.next() == Some(' ') {
-                    chars.insert(c);
-                }
+            if let Some(c) = it.next()
+                && it.next() == Some(' ')
+            {
+                chars.insert(c);
             }
         }
         Vocab { chars }

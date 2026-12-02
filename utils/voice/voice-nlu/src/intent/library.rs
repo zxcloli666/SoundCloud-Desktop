@@ -117,10 +117,10 @@ pub fn queue(c: &Ctx) -> Option<Detected> {
             }
         }
         for i in 0..c.len() {
-            if ADD_WORDS.contains(&c.w[i]) || c.w[i] == "to" || c.w[i] == "the" {
-                if !used.contains(&i) {
-                    used.push(i);
-                }
+            if (ADD_WORDS.contains(&c.w[i]) || c.w[i] == "to" || c.w[i] == "the")
+                && !used.contains(&i)
+            {
+                used.push(i);
             }
         }
         return Some(Detected::new(Intent::QueueAdd, used));
@@ -150,13 +150,13 @@ pub fn queue(c: &Ctx) -> Option<Detected> {
             return Some(Detected::new(Intent::QueueAdd, used));
         }
     }
-    if let Some(a) = c.pos(&["after"]).filter(|_| c.has(PLAY_STRONG)) {
-        if matches!(c.at(a + 1), "this" | "that" | "it") {
-            let mut used = vec![a, a + 1];
-            used.extend(c.all(PLAY_STRONG));
-            if queued(&used) {
-                return Some(Detected::new(Intent::QueueAdd, used));
-            }
+    if let Some(a) = c.pos(&["after"]).filter(|_| c.has(PLAY_STRONG))
+        && matches!(c.at(a + 1), "this" | "that" | "it")
+    {
+        let mut used = vec![a, a + 1];
+        used.extend(c.all(PLAY_STRONG));
+        if queued(&used) {
+            return Some(Detected::new(Intent::QueueAdd, used));
         }
     }
     let after = c.pos(&["после"]);

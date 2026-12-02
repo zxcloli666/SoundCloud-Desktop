@@ -41,7 +41,7 @@ pub fn lyric(toks: &[Tok]) -> bool {
 
 fn chanted(toks: &[Tok]) -> bool {
     let half = toks.len() / 2;
-    if toks.len() >= 4 && toks.len() % 2 == 0 && toks[..half] == toks[half..] {
+    if toks.len() >= 4 && toks.len().is_multiple_of(2) && toks[..half] == toks[half..] {
         return true;
     }
     toks.windows(3).any(|w| {

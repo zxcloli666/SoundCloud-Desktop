@@ -4,9 +4,10 @@ use std::time::{Duration, Instant};
 use voice_nlu::Names;
 use voice_resolve::{Bare, Boosts, Outcome as Understood, Phrase, understand};
 
-use crate::event::{Ahead, Event, HeardEvent, Source, Timed, TurnEvent};
+use crate::event::{Event, HeardEvent, Source, TurnEvent};
 use crate::lookup::Lookups;
 use crate::machine::{Core, Msg};
+use crate::timing::{Ahead, Timed};
 use crate::turn::Chat;
 use crate::wire::{self, Origin};
 

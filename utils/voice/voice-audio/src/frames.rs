@@ -51,7 +51,9 @@ impl Framer {
         self.resampled
             .drain(..whole)
             .collect::<Vec<f32>>()
-            .chunks_exact(FRAME)
+            .as_chunks::<FRAME>()
+            .0
+            .iter()
             .map(|c| {
                 let mut frame = [0.0; FRAME];
                 frame.copy_from_slice(c);

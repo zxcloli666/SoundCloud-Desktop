@@ -1,5 +1,6 @@
-use sc_app::{Builder, Event, Family};
+use sc_app::{Builder, Event, Family, Slice};
 
+use crate::island::VoiceIsland;
 use crate::live::*;
 use crate::shown::Shown;
 
@@ -12,6 +13,8 @@ pub struct Slices {
     pub models: Shown<VoiceModels>,
     pub activation: Shown<VoiceActivation>,
     pub preview: Shown<VoicePreview>,
+    pub island: Slice<VoiceIsland>,
+    pub undo: Shown<Option<VoiceUndo>>,
     pub progress: Family<VoiceModelProgress>,
     pub level: Event<VoiceLevel>,
 }
@@ -34,6 +37,8 @@ impl Slices {
             models: Shown::new(app.slice(MODELS_KEY, VoiceModels::default())),
             activation: Shown::new(app.slice(ACTIVATION_KEY, VoiceActivation::default())),
             preview: Shown::new(app.slice(PREVIEW_KEY, VoicePreview::default())),
+            island: app.slice(ISLAND_KEY, VoiceIsland::default()),
+            undo: Shown::new(app.slice(UNDO_KEY, None)),
             progress: app.family(MODEL_FAMILY),
             level: app.event(LEVEL_EVENT),
         }

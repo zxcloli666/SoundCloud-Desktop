@@ -50,10 +50,10 @@ pub fn detect(c: &Ctx) -> Option<Detected> {
             };
             return Some(Detected::new(intent, vec![n]).number(number.unwrap_or(0).min(100)));
         }
-        if c.at(n).starts_with("звук") || c.at(n).starts_with("sound") {
-            if c.has(UNMUTE_WORDS) || (c.has(&["со"]) && c.has(&["звуком"])) {
-                return Some(Detected::new(Intent::Unmute, vec![n]));
-            }
+        if (c.at(n).starts_with("звук") || c.at(n).starts_with("sound"))
+            && (c.has(UNMUTE_WORDS) || (c.has(&["со"]) && c.has(&["звуком"])))
+        {
+            return Some(Detected::new(Intent::Unmute, vec![n]));
         }
         let compared = c.has(MORE) || c.has(LESS) || c.has(HIGHER) || c.has(LOWER);
         let stepped = (c.has(UP_WORDS) || c.has(DOWN_WORDS) || compared) && !c.has(&["до"]);
@@ -164,11 +164,11 @@ pub fn detect(c: &Ctx) -> Option<Detected> {
     let set_to = |w: &&str| SET_TO.contains(w) || crate::numbers::is_number(w);
     let only_set = c.has(SETS) && c.w.iter().all(set_to);
     let in_percent = (1..c.len()).any(|i| c.w[i] == PERCENT && level(i - 1));
-    if (c.has(&["до"]) || to_a_level || in_percent) && (up || down || noun.is_some() || only_set)
+    if (c.has(&["до"]) || to_a_level || in_percent)
+        && (up || down || noun.is_some() || only_set)
+        && let Some(v) = number.or(max.then_some(100))
     {
-        if let Some(v) = number.or(max.then_some(100)) {
-            return Some(Detected::new(Intent::VolumeSet, vec![]).number(v.min(100)));
-        }
+        return Some(Detected::new(Intent::VolumeSet, vec![]).number(v.min(100)));
     }
     let mut used = c
         .all(UP_WORDS)

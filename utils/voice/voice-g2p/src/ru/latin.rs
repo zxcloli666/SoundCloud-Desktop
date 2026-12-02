@@ -220,14 +220,13 @@ pub fn read_word(word: &str) -> String {
     }
     let letters = word.chars().filter(|c| c.is_ascii_alphabetic()).count();
     let upper = word.chars().filter(|c| c.is_ascii_uppercase()).count();
-    if letters >= 2
-        && letters <= 5
+    if (2..=5).contains(&letters)
         && upper == letters
         && !lower.chars().any(|c| "aeiouy".contains(c))
     {
         return spell(word);
     }
-    if letters >= 2 && letters <= 3 && upper == letters {
+    if (2..=3).contains(&letters) && upper == letters {
         return spell(word);
     }
     transliterate(&lower)
@@ -239,7 +238,7 @@ pub struct Aliases {
 
 impl Aliases {
     pub fn new() -> Self {
-        let mut order: Vec<_> = ALIASES.iter().copied().collect();
+        let mut order: Vec<_> = ALIASES.to_vec();
         order.sort_by_key(|(k, _)| std::cmp::Reverse(k.len()));
         Aliases { order }
     }

@@ -48,10 +48,10 @@ pub fn detect(c: &Ctx) -> Option<Detected> {
     if c.w == [HALT] {
         return Some(Detected::new(Intent::Stop, vec![0]));
     }
-    if let (Some(lift), Some(pause)) = (c.pos(PAUSE_LIFTING), c.pos_stem(&["пауз"])) {
-        if c.stray(&[lift, pause]) == 0 {
-            return Some(Detected::new(Intent::Resume, vec![]));
-        }
+    if let (Some(lift), Some(pause)) = (c.pos(PAUSE_LIFTING), c.pos_stem(&["пауз"]))
+        && c.stray(&[lift, pause]) == 0
+    {
+        return Some(Detected::new(Intent::Resume, vec![]));
     }
     if c.has(STOP_WORDS)
         && c.w.iter().all(|w| {
@@ -71,21 +71,19 @@ pub fn detect(c: &Ctx) -> Option<Detected> {
             return Some(Detected::new(Intent::Previous, vec![i]));
         }
     }
-    if let Some(i) = c.pos_stem(NEXT_STRONG) {
-        if c.stray_words(&base(c, i))
+    if let Some(i) = c.pos_stem(NEXT_STRONG)
+        && c.stray_words(&base(c, i))
             .iter()
             .all(|w| NEXT_WEAK.contains(w))
-        {
-            return Some(Detected::new(Intent::Next, vec![i]));
-        }
+    {
+        return Some(Detected::new(Intent::Next, vec![i]));
     }
     if let Some(i) = c
         .pos_stem(&["пауз", "запауз", "pause"])
         .or_else(|| c.pos(PAUSE_WORDS))
+        && only_for_a_while(c, &held(c, i))
     {
-        if only_for_a_while(c, &held(c, i)) {
-            return Some(Detected::new(Intent::Pause, vec![i]));
-        }
+        return Some(Detected::new(Intent::Pause, vec![i]));
     }
     if let Some(i) = c.pos_stem(&["стоп", "stop"]).or_else(|| c.pos(STOP_WORDS)) {
         let mut said = held(c, i);

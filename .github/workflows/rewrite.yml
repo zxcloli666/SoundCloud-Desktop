@@ -76,6 +76,42 @@ jobs:
           scripts/gen-rpc-types.sh
           git diff --exit-code ui/src/core/gen
 
+  voice:
+    name: Voice crates
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: utils/voice
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: System packages
+        uses: ./.github/actions/apt-packages
+        with:
+          packages: libasound2-dev clang libclang-dev pkg-config
+
+      - name: Toolchain
+        run: rustup toolchain install
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: utils/voice
+          key: rewrite-voice
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/rewrite' }}
+
+      - name: Fresh sherpa-onnx native libraries
+        run: rm -rf target/sherpa-onnx-prebuilt target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-* target/release/build/sherpa-onnx-sys-* target/release/.fingerprint/sherpa-onnx-sys-*
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Tests
+        run: cargo test --workspace --release --locked
+
   ui:
     name: UI
     runs-on: ubuntu-latest

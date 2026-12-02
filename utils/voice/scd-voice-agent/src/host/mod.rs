@@ -1,4 +1,5 @@
 mod access;
+mod bind;
 mod catalog;
 mod devices;
 mod fetch;
@@ -25,11 +26,12 @@ use voice_audio::{Capture, DeviceList, RefTap};
 use voice_engine::{Command, Deps, Engine};
 use voice_models::Store;
 
+pub use bind::{OWNED_SETTLE, bind, bind_with};
 pub use catalog::ApiCatalog;
 pub use link::Link;
 pub use rpc::{
-    VoiceAnswerArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs, VoiceSourceArgs,
-    VoiceTextArgs,
+    VoiceAnswerArgs, VoiceHoldArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs,
+    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs,
 };
 pub use server::ApiServer;
 pub use setup::{
@@ -42,6 +44,7 @@ use self::fetch::ModelFetch;
 use self::headset::{Gestures, Hook};
 use self::output::MasterOutput;
 use crate::handle::VoiceHandle;
+use crate::island::Island;
 
 const MODELS_DIR: &str = "voice-models";
 const PHRASES_DIR: &str = "voice-phrases";
@@ -124,6 +127,13 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         .permission
         .unwrap_or_else(|| Arc::new(SystemPermission { main: setup.main }));
     let star = follow::premium(app.store());
+    let cancelling = engine.clone();
+    let island = Island::new(
+        slices.island.clone(),
+        rt.clone(),
+        handle.clock.clone(),
+        Arc::new(move || cancelling.send(Command::Cancel)),
+    );
     let link = Arc::new(Link {
         engine: engine.clone(),
         store,
@@ -135,6 +145,8 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         hotkeys: hotkeys.clone(),
         listing: setup.listing,
         commands: setup.commands,
+        island,
+        exec: Default::default(),
         star: star.into(),
         meter: false.into(),
         devices: Default::default(),
@@ -150,6 +162,12 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
     follow::follow(app, link.clone());
     let quitting = link.clone();
     handle.set_stopper(Box::new(move || {
+        quitting.island.shutdown();
+        quitting
+            .exec
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take();
         devices::watch(&quitting, false);
         headset(None);
         let _ = hotkeys.set_voice_key(None);

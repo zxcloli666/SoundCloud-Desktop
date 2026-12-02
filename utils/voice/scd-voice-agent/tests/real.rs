@@ -3,10 +3,13 @@
 mod common;
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use common::fakes::feeding;
 use common::http::{Request, Response, serve};
-use common::rig::{HOTKEY, Plan, Rig, eventually_for, feeding, rig};
+use common::port::{NoLists, fake};
+use common::rig::{HOTKEY, Plan, Rig, eventually_for, rig};
 use serde_json::{Value, json};
 
 const RATE: u32 = 16_000;
@@ -77,9 +80,10 @@ fn versioned(fetched: &Path, into: &Path) {
     }
 }
 
-async fn recognise(fetched: &Path, file: &Path) -> (String, Vec<Instant>) {
+async fn recognise(fetched: &Path, file: &Path) -> (String, Vec<Instant>, Vec<Value>) {
     let models = tempfile::tempdir().unwrap();
     versioned(fetched, models.path());
+    let port = fake();
     let catalog = serve(|request: &Request| match request.route() {
         "/search/resolve" => Response::json(200, &artists()),
         _ => Response::json(404, "{}"),
@@ -89,6 +93,7 @@ async fn recognise(fetched: &Path, file: &Path) -> (String, Vec<Instant>) {
         api: catalog.base.clone(),
         open: feeding(samples(file), RATE),
         models: Some(models.path().to_path_buf()),
+        bind: Some((port.clone(), Arc::new(NoLists))),
         ..Plan::default()
     });
     let patch =
@@ -117,7 +122,16 @@ async fn recognise(fetched: &Path, file: &Path) -> (String, Vec<Instant>) {
             writes.push(Instant::now());
         }
     }
-    (heard(&rig).1, writes)
+    eventually_for("the command reached the player", 30, || {
+        !port.calls().is_empty() && rig.slice("voice.island")["view"]["kind"] == "done"
+    })
+    .await;
+    let keys = port
+        .calls()
+        .into_iter()
+        .map(|(_, args)| args["key"].clone())
+        .collect();
+    (heard(&rig).1, writes, keys)
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -129,7 +143,9 @@ async fn spoken_phrases_are_recognised_through_the_agent() {
     let rows = rows(&set);
     assert!(!rows.is_empty());
     for (file, said) in rows {
-        let (text, writes) = recognise(&models, &file).await;
+        let (text, writes, keys) = recognise(&models, &file).await;
+        assert_eq!(keys.len(), 1, "{keys:?}");
+        assert_eq!(keys[0]["list"], "artistTracks");
         eprintln!(
             "said \"{said}\" heard \"{text}\" with {} writes",
             writes.len()

@@ -22,11 +22,11 @@ impl Out {
     }
 
     fn punct(&mut self, p: &str) {
-        if let Some(last) = self.parts.last_mut() {
-            if !matches!(last.as_str(), "," | "." | "!" | "?" | ";" | ":" | "…" | "—") {
-                last.push_str(p);
-                return;
-            }
+        if let Some(last) = self.parts.last_mut()
+            && !matches!(last.as_str(), "," | "." | "!" | "?" | ";" | ":" | "…" | "—")
+        {
+            last.push_str(p);
+            return;
         }
         if !self.parts.is_empty() {
             self.parts.push(p.to_string());
@@ -215,9 +215,7 @@ impl Normalizer {
                 let glued_start = matches!(prev_tok, None | Some(Tok::Space)) && before_num;
                 if glued_start {
                     out.word("минус");
-                } else if after_num && before_num {
-                    out.word("—");
-                } else if matches!(prev_tok, Some(Tok::Space)) {
+                } else if (after_num && before_num) || matches!(prev_tok, Some(Tok::Space)) {
                     out.word("—");
                 }
             }
@@ -256,20 +254,20 @@ impl Normalizer {
             return 1;
         }
 
-        if let Some((_, word)) = &next_word {
-            if let Some(slot) = nouns::is_year_noun(word) {
-                if (1000..=2100).contains(&value) && n.frac.is_none() {
-                    let c = match slot {
-                        1 => Case::Gen,
-                        2 if is_preposition_pre(prev) => Case::Pre,
-                        2 => Case::Dat,
-                        4 => Case::Ins,
-                        _ => Case::Nom,
-                    };
-                    out.words(ordinal(value, c, Gender::M));
-                    return 1;
-                }
-            }
+        if let Some((_, word)) = &next_word
+            && let Some(slot) = nouns::is_year_noun(word)
+            && (1000..=2100).contains(&value)
+            && n.frac.is_none()
+        {
+            let c = match slot {
+                1 => Case::Gen,
+                2 if is_preposition_pre(prev) => Case::Pre,
+                2 => Case::Dat,
+                4 => Case::Ins,
+                _ => Case::Nom,
+            };
+            out.words(ordinal(value, c, Gender::M));
+            return 1;
         }
 
         if let Some(frac) = &n.frac {
@@ -309,11 +307,11 @@ impl Normalizer {
     }
 
     fn fraction_unit(toks: &[Tok], i: usize, out: &mut Out) -> usize {
-        if let Some(j) = next_significant(toks, i + 1) {
-            if let Some((unit, last)) = unit_at(toks, j) {
-                out.word(unit.few);
-                return last - i;
-            }
+        if let Some(j) = next_significant(toks, i + 1)
+            && let Some((unit, last)) = unit_at(toks, j)
+        {
+            out.word(unit.few);
+            return last - i;
         }
         0
     }
@@ -336,22 +334,28 @@ impl Normalizer {
         out.words(cardinal(value, case, gender));
         out.word(word);
         let mut used = last - i + 1;
-        if unit.names.contains(&"°") {
-            if let Some(Tok::Word(w)) = toks.get(last + 1) {
-                match w.to_lowercase().as_str() {
-                    "c" | "с" => {
-                        out.word("цельсия");
-                        used += 1;
-                    }
-                    "f" => {
-                        out.word("фаренгейта");
-                        used += 1;
-                    }
-                    _ => {}
+        if unit.names.contains(&"°")
+            && let Some(Tok::Word(w)) = toks.get(last + 1)
+        {
+            match w.to_lowercase().as_str() {
+                "c" | "с" => {
+                    out.word("цельсия");
+                    used += 1;
                 }
+                "f" => {
+                    out.word("фаренгейта");
+                    used += 1;
+                }
+                _ => {}
             }
         }
         Some(used)
+    }
+}
+
+impl Default for Normalizer {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

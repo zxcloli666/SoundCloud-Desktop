@@ -72,7 +72,9 @@ impl Started {
     }
 }
 
+pub mod fakes;
 pub mod http;
+pub mod port;
 pub mod rig;
 
 pub fn start(dir: &Path, language: Language) -> Started {
