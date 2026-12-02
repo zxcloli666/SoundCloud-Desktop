@@ -11,10 +11,16 @@ build = "build.rs"
 tauri-build = "2.7.3"
 
 [dependencies]
+async-trait = "0.1"
 sc-app.workspace = true
 sc-app-icon.workspace = true
+sc-pay.workspace = true
 scd-dialogs = { path = "../../utils/scd-dialogs" }
 scd-host = { path = "../../host" }
 scd-tray = { path = "../../utils/scd-tray" }
 tauri = "2.12.4"
 tokio = { version = "1", features = ["sync"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["sync", "rt", "macros"] }

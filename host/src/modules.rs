@@ -6,6 +6,7 @@ use sc_app_icon::AppIcon;
 use sc_link::Link;
 use sc_net::{HealthHandle, Net, NetConfig};
 use sc_netcheck::NetCheckConfig;
+use sc_notify::Notifier;
 use sc_scrobble::{LastfmKeys, ScrobbleConfig};
 use sc_store::Store;
 use scd_app_icon::SystemDriver;
@@ -24,13 +25,16 @@ use scd_tray::{TrayAction, TrayHandle};
 use scd_updater::UpdaterHandle;
 use scd_wallpaper::WallpaperHandle;
 use tokio::sync::watch;
+use tokio::task::AbortHandle;
 
 use crate::chat::{self, Wiring};
 use crate::chat_follow::{self, Follow};
 use crate::host::StartError;
 use crate::hotkeys;
+use crate::import;
 use crate::lyrics;
 use crate::palette;
+use crate::pay;
 use crate::pins;
 use crate::playback::{self, Playback};
 use crate::setup::Setup;
@@ -54,6 +58,7 @@ pub struct Handles {
     pub notify: NotifyHandle,
     pub obs: ObsHandle,
     pub themes: ThemesHandle,
+    pub tz: AbortHandle,
     pub tray: TrayHandle,
     pub updater: UpdaterHandle,
     pub wallpaper: WallpaperHandle,
@@ -108,6 +113,31 @@ pub fn register(
             video_source: setup.video_source,
         },
     )?;
+    let notifier: Arc<dyn Notifier> = Arc::new(notify.clone());
+    import::register(
+        app,
+        import::Wiring {
+            store: store.clone(),
+            net: net.clone(),
+            api: api.clone(),
+            auth: auth.clone(),
+            library: library.clone(),
+            settings: settings.clone(),
+            notifier: notifier.clone(),
+            keychain: keychain.clone(),
+        },
+    )?;
+    let tz = pay::register(
+        app,
+        pay::Wiring {
+            setup: setup.pay,
+            net: net.clone(),
+            auth: auth.clone(),
+            api: api.clone(),
+            settings: settings.clone(),
+            notifier,
+        },
+    );
     let tray = tray::register(
         app,
         setup.tray,
@@ -215,6 +245,7 @@ pub fn register(
         notify,
         obs,
         themes,
+        tz,
         tray,
         updater,
         wallpaper,
