@@ -2,11 +2,12 @@ mod common;
 
 use std::fs;
 
-use common::{eventually, next_slice, slice, subscribe};
-use sc_import::{STATE_KEY, SYNC_KEY};
+use common::media_files::wav_bytes;
+use common::{Socket, eventually, next_slice, slice, subscribe};
+use sc_import::{NOTICE_EVENT, STATE_KEY, SYNC_KEY};
 use scd_dialogs::DialogsConfig;
 use scd_keychain::KeychainHandle;
-use serde_json::json;
+use serde_json::{Value, json};
 
 const LIST: &str = "Artist One - First Song\nArtist Two - Second Song\n";
 const LEGACY_TOKEN: &str = "legacy-ym-token";
@@ -84,6 +85,27 @@ async fn a_picked_list_file_reaches_the_import_state() {
     assert_eq!(state["kind"], "text", "{state}");
 }
 
+async fn next_state(socket: &mut Socket) -> Value {
+    next_slice(socket, STATE_KEY).await
+}
+
+#[tokio::test]
+async fn dragging_a_list_file_shows_the_drop_hint_until_it_leaves() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let mut socket = fixture.socket(&cookie).await;
+    let snapshot = subscribe(&mut socket, &[STATE_KEY]).await;
+    assert_eq!(slice(&snapshot, STATE_KEY)["dropping"], false);
+    let list = fixture.dir.path().join("Mix.TSV");
+    let image = fixture.dir.path().join("cover.png");
+
+    fixture.host.drag_enter(std::slice::from_ref(&image));
+    fixture.host.drag_enter(&[image, list]);
+    assert_eq!(next_state(&mut socket).await["dropping"], true);
+    fixture.host.drag_leave();
+    assert_eq!(next_state(&mut socket).await["dropping"], false);
+}
+
 #[tokio::test]
 async fn a_dropped_list_file_opens_the_import_dialog_with_its_text() {
     let fixture = common::start().await;
@@ -93,8 +115,61 @@ async fn a_dropped_list_file_opens_the_import_dialog_with_its_text() {
     let list = fixture.dir.path().join("Mix.TSV");
     fs::write(&list, LIST).unwrap();
     let image = fixture.dir.path().join("cover.png");
+    fixture.host.drag_enter(&[image.clone(), list.clone()]);
+    assert_eq!(next_state(&mut socket).await["dropping"], true);
     fixture.host.drop_paths(vec![image, list]);
-    let state = next_slice(&mut socket, STATE_KEY).await;
+    let state = next_state(&mut socket).await;
+    assert_eq!(state["dropping"], false, "{state}");
+    let state = if state["dialogOpen"] == true {
+        state
+    } else {
+        next_state(&mut socket).await
+    };
     assert_eq!(state["dialogOpen"], true, "{state}");
     assert_eq!(state["prefill"], json!({ "tab": "text", "value": LIST }));
+}
+
+#[tokio::test]
+async fn a_list_file_that_cannot_be_read_gives_a_notice_and_no_dialog() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let mut socket = fixture.socket(&cookie).await;
+    subscribe(&mut socket, &[STATE_KEY, NOTICE_EVENT]).await;
+    fixture
+        .host
+        .drop_paths(vec![fixture.dir.path().join("missing.txt")]);
+    let notice = loop {
+        let message = common::next(&mut socket).await;
+        if message["type"] == "event" && message["name"] == NOTICE_EVENT {
+            break message["payload"].clone();
+        }
+    };
+    assert_eq!(notice["kind"], "listFileError", "{notice}");
+    let snapshot = subscribe(&mut socket, &[STATE_KEY]).await;
+    assert_eq!(slice(&snapshot, STATE_KEY)["dialogOpen"], false);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_audio_file_dropped_with_a_list_still_goes_to_the_local_library() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let mut socket = fixture.socket(&cookie).await;
+    subscribe(&mut socket, &[STATE_KEY, "local.import"]).await;
+    let list = fixture.dir.path().join("mix.txt");
+    fs::write(&list, LIST).unwrap();
+    let song = fixture.dir.path().join("dropped.wav");
+    fs::write(&song, wav_bytes(1.0)).unwrap();
+    fixture.host.drop_paths(vec![list, song]);
+    let (mut opened, mut added) = (false, false);
+    while !(opened && added) {
+        let message = common::next(&mut socket).await;
+        if message["type"] != "slice" {
+            continue;
+        }
+        match message["key"].as_str() {
+            Some(STATE_KEY) => opened |= message["value"]["dialogOpen"] == true,
+            Some("local.import") => added |= message["value"]["last"]["outcome"] == "added",
+            _ => {}
+        }
+    }
 }

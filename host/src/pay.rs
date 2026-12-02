@@ -8,7 +8,6 @@ use sc_auth::Auth;
 use sc_net::Net;
 use sc_notify::Notifier;
 use sc_pay::{DEFAULT_PAY_BASE, Pay, PayConfig, PayWindow};
-use sc_settings::SettingsHandle;
 use tokio::task::AbortHandle;
 
 use crate::device;
@@ -36,7 +35,6 @@ pub struct Wiring {
     pub net: Net,
     pub auth: Auth,
     pub api: Api,
-    pub settings: SettingsHandle,
     pub notifier: Arc<dyn Notifier>,
 }
 
@@ -46,9 +44,6 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> AbortHandle {
         app_version: app.config().version.clone(),
         device_id: Some(device::id(&app.config().data_dir)),
         bundle_keys: wiring.setup.keys,
-        language: wiring
-            .settings
-            .read(|settings| settings.language.code().to_owned()),
         tz_offset: tz_offset(),
         pay_window: wiring.setup.window,
         notifier: Some(wiring.notifier),

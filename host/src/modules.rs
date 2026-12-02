@@ -134,7 +134,6 @@ pub fn register(
             net: net.clone(),
             auth: auth.clone(),
             api: api.clone(),
-            settings: settings.clone(),
             notifier,
         },
     );
