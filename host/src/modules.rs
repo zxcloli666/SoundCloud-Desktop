@@ -58,7 +58,7 @@ pub struct Handles {
     pub notify: NotifyHandle,
     pub obs: ObsHandle,
     pub themes: ThemesHandle,
-    pub tz: AbortHandle,
+    pub tasks: Vec<AbortHandle>,
     pub tray: TrayHandle,
     pub updater: UpdaterHandle,
     pub voice: VoiceHandle,
@@ -74,7 +74,7 @@ pub fn register(
     let keychain = scd_keychain::register(app, setup.keychain);
     let settings = sc_settings::register(app, &store, setup.locale.as_deref())?;
     let desktop = scd_settings::register(app, &store, &keychain)?;
-    pins::follow(app, desktop.clone());
+    let mut tasks = vec![pins::follow(app, desktop.clone())];
     let drivers = setup.app_icon.build(app.config().data_dir.clone());
     let app_icon = sc_app_icon::register(
         app,
@@ -147,7 +147,7 @@ pub fn register(
             keychain: keychain.clone(),
         },
     )?;
-    let tz = pay::register(
+    tasks.push(pay::register(
         app,
         pay::Wiring {
             setup: setup.pay,
@@ -157,7 +157,7 @@ pub fn register(
             api: net.api.clone(),
             notifier,
         },
-    );
+    ));
     let tray = tray::register(
         app,
         setup.tray,
@@ -187,7 +187,7 @@ pub fn register(
         },
     )?;
     let title = chat_follow::title_channel();
-    chat_follow::follow(
+    tasks.push(chat_follow::follow(
         app,
         Follow {
             chat: chats.chat.clone(),
@@ -196,7 +196,7 @@ pub fn register(
             tray: tray.clone(),
             title: title.clone(),
         },
-    );
+    ));
     let voice_api = net.api.clone();
     let mut room_deps =
         sc_rooms::Deps::new(net.api, net.auth, playback.player.clone(), settings.clone());
@@ -226,6 +226,7 @@ pub fn register(
             media_keys: setup.media_keys,
         },
     )?;
+    tasks.extend(integrated.tasks);
     let voice = voice::register(
         app,
         voice::Wiring {
@@ -257,7 +258,7 @@ pub fn register(
         notify,
         obs: integrated.obs,
         themes: integrated.themes,
-        tz,
+        tasks,
         tray,
         updater: net.updater,
         voice,

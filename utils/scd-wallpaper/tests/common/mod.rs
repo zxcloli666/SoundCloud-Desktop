@@ -191,11 +191,11 @@ impl FakeRelay {
 }
 
 pub struct Harness {
-    pub dir: TempDir,
     pub app: App,
     pub wallpaper: WallpaperHandle,
     pub desktop: DesktopSettingsHandle,
     pub picker: ScriptedPicker,
+    pub dir: TempDir,
 }
 
 impl Harness {
@@ -248,11 +248,11 @@ impl Harness {
         let wallpaper = scd_wallpaper::register(&mut builder, config, net, desktop.clone());
         let app = builder.build();
         Self {
-            dir,
             app,
             wallpaper,
             desktop,
             picker,
+            dir,
         }
     }
 }

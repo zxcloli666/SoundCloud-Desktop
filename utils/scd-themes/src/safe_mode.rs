@@ -112,11 +112,11 @@ impl ThemesManager {
     }
 
     pub(crate) fn on_desktop_settings_changed(&self) {
-        if self.desktop.read(|s| s.custom_css_enabled) {
-            self.state
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .suppressed = false;
+        {
+            let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            if self.desktop.read(|s| s.custom_css_enabled) {
+                state.suppressed = false;
+            }
         }
         self.publish_custom_css();
         self.publish_active_and_look();

@@ -1,113 +1,13 @@
-use std::fs;
-use std::path::PathBuf;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+mod rig;
 
-use voice_qwen::{CPU, Paths, Qwen, Request, Sampling, Sink};
+use std::time::{Duration, Instant};
 
-const SAMPLING: Sampling = Sampling {
-    temperature: 0.6,
-    top_p: 0.9,
-    sub_temperature: 0.6,
+use voice_qwen::{CPU, Qwen};
+
+use rig::{
+    BROKEN, DAY, DEVICE, HEALTHY, HOUR, Heard, PHRASE, PROCESSOR, chosen, heard, machine, now,
+    phrase, plan, remembered, said, stopped,
 };
-
-const PHRASE: usize = 12000;
-const DEVICE: f32 = 0.5;
-const PROCESSOR: f32 = 0.25;
-const HOUR: u64 = 60 * 60;
-const DAY: u64 = 24 * HOUR;
-const HEALTHY: &str = "FAKE0 speaks\nCPU speaks";
-const BROKEN: &str = "FAKE0 dies\nCPU speaks";
-
-#[derive(Default)]
-struct Heard {
-    samples: Vec<f32>,
-    again: usize,
-    stop_at_once: bool,
-}
-
-impl Sink for Heard {
-    fn audio(&mut self, samples: Vec<f32>) {
-        self.samples.extend(samples);
-    }
-
-    fn wanted(&self) -> bool {
-        !self.stop_at_once
-    }
-
-    fn again(&mut self) {
-        self.again += 1;
-    }
-}
-
-fn machine(name: &str, plan: &str) -> Paths {
-    let dir = std::env::temp_dir().join(format!("voice-qwen-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(&dir).unwrap();
-    let built = PathBuf::from(env!("CARGO_BIN_EXE_fake-qwen"));
-    let program = dir.join(built.file_name().unwrap());
-    if fs::hard_link(&built, &program).is_err() {
-        fs::copy(&built, &program).unwrap();
-    }
-    fs::write(dir.join("plan"), plan).unwrap();
-    Paths {
-        program,
-        talker: dir.join("plan"),
-        codec: dir.join("plan"),
-    }
-}
-
-fn phrase() -> Request<'static> {
-    Request {
-        text: "Включаю.",
-        speaker: "loli",
-        lang: "auto",
-        seed: 1,
-        max_tokens: 100,
-        sampling: SAMPLING,
-    }
-}
-
-fn heard(qwen: &mut Qwen, paths: &Paths) -> Result<Heard, String> {
-    let mut heard = Heard::default();
-    qwen.say(paths, &phrase(), &mut heard)?;
-    Ok(heard)
-}
-
-fn said(qwen: &mut Qwen, paths: &Paths) -> Result<Vec<f32>, String> {
-    Ok(heard(qwen, paths)?.samples)
-}
-
-fn chosen(paths: &Paths) -> Option<String> {
-    fs::read_to_string(paths.choice()).ok()
-}
-
-fn now() -> u64 {
-    let since = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
-    since.as_secs()
-}
-
-fn stops(paths: &Paths) -> Option<(usize, u64)> {
-    let chosen = chosen(paths)?;
-    let mut words = chosen.split(' ');
-    assert_eq!(words.next(), Some(CPU), "{chosen}");
-    let times = words.next()?.parse().unwrap();
-    let ago = now() - words.next()?.parse::<u64>().unwrap();
-    Some((times, ago))
-}
-
-fn stopped(paths: &Paths, times: usize) -> bool {
-    stops(paths).is_some_and(|(stops, ago)| stops == times && ago < HOUR)
-}
-
-fn remembered(name: &str, plan: &str, choice: String) -> Paths {
-    let paths = machine(name, plan);
-    fs::write(paths.choice(), choice).unwrap();
-    paths
-}
-
-fn plan(paths: &Paths, plan: &str) {
-    fs::write(&paths.talker, plan).unwrap();
-}
 
 #[test]
 fn a_device_that_dies_while_speaking_gives_way_to_the_cpu_and_the_phrase_is_spoken_once() {

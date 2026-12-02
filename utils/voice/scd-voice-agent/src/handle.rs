@@ -18,6 +18,7 @@ use crate::wake::{VoiceWake, WakeMark, prune};
 pub type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
 
 type Stop = Box<dyn FnOnce() + Send>;
+pub(crate) type Ticker = (AbortHandle, Arc<VoiceHandle>);
 
 #[derive(Clone)]
 pub struct VoiceHandle {
@@ -30,7 +31,7 @@ pub struct VoiceHandle {
     pub(crate) desktop: DesktopSettingsHandle,
     pub(crate) clock: Clock,
     pub(crate) disarm: NotesArm,
-    pub(crate) ticker: Arc<Mutex<Option<AbortHandle>>>,
+    pub(crate) ticker: Arc<Mutex<Option<Ticker>>>,
     pub(crate) stopper: Arc<Mutex<Option<Stop>>>,
 }
 
@@ -195,8 +196,8 @@ impl VoiceHandle {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .take();
-        if let Some(ticker) = ticker {
-            ticker.abort();
+        if let Some((task, _)) = ticker {
+            task.abort();
         }
         let stopper = self
             .stopper

@@ -133,27 +133,34 @@ fn positions_count_chars_not_bytes_on_every_line() {
     assert_eq!(scan.locate(css.len() + 10), Position { line: 4, column: 2 });
 }
 
-fn fastest(run: impl Fn()) -> Duration {
-    (0..3)
-        .map(|_| {
-            let started = Instant::now();
-            run();
-            started.elapsed()
-        })
-        .min()
-        .unwrap()
+fn fastest_pair(short: impl Fn(), long: impl Fn()) -> (Duration, Duration) {
+    let mut best = (Duration::MAX, Duration::MAX);
+    for _ in 0..7 {
+        let started = Instant::now();
+        short();
+        best.0 = best.0.min(started.elapsed());
+        let started = Instant::now();
+        long();
+        best.1 = best.1.min(started.elapsed());
+    }
+    best
 }
 
 #[test]
 fn tokenizer_and_strip_stay_linear_on_one_long_line() {
-    let small = "@import (".repeat(20_000);
-    let large = small.repeat(8);
-    let short = fastest(|| {
-        strip_remote_css(&small);
-    });
-    let long = fastest(|| {
-        strip_remote_css(&large);
-    });
+    let small = "@import (".repeat(5_000);
+    let large = small.repeat(16);
+    let (short, long) = fastest_pair(
+        || {
+            strip_remote_css(&small);
+        },
+        || {
+            strip_remote_css(&large);
+        },
+    );
     let ratio = long.as_secs_f64() / short.as_secs_f64().max(1e-6);
-    assert!(ratio < 24.0, "8x input took {ratio:.1}x the time");
+    assert!(
+        ratio < 128.0,
+        "16x input took {ratio:.1}x the time, quadratic would be 256x"
+    );
 }

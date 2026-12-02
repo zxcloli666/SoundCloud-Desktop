@@ -27,16 +27,28 @@ pub fn apply(link: &Link) {
         .change(|activation| activation.hotkey = shown);
 }
 
-pub fn listen(link: Arc<Link>, rt: &Handle) {
+pub fn listen(link: &Arc<Link>, rt: &Handle) -> tokio::task::AbortHandle {
     let mut events = link.hotkeys.voice_events();
+    let weak = Arc::downgrade(link);
     rt.spawn(async move {
         loop {
             match events.recv().await {
-                Ok(VoiceKeyEvent::Pressed) => link.send(Command::Press(Source::Hotkey)),
-                Ok(VoiceKeyEvent::Released) => link.send(Command::Release(Source::Hotkey)),
+                Ok(VoiceKeyEvent::Pressed) => {
+                    let Some(link) = weak.upgrade() else {
+                        return;
+                    };
+                    link.send(Command::Press(Source::Hotkey));
+                }
+                Ok(VoiceKeyEvent::Released) => {
+                    let Some(link) = weak.upgrade() else {
+                        return;
+                    };
+                    link.send(Command::Release(Source::Hotkey));
+                }
                 Err(RecvError::Lagged(_)) => {}
                 Err(RecvError::Closed) => return,
             }
         }
-    });
+    })
+    .abort_handle()
 }

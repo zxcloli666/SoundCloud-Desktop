@@ -18,6 +18,7 @@ use scd_settings::DesktopSettingsHandle;
 use scd_themes::{ThemesConfig, ThemesHandle};
 use scd_tray::{TrayAction, TrayHandle};
 use scd_updater::UpdaterHandle;
+use tokio::task::AbortHandle;
 
 use crate::error::StartError;
 use crate::hotkeys;
@@ -52,6 +53,7 @@ pub struct Registered {
     pub discord: DiscordHandle,
     pub obs: ObsHandle,
     pub media_keys: MediaKeysHandle,
+    pub tasks: Vec<AbortHandle>,
 }
 
 pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartError> {
@@ -71,7 +73,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartEr
             player: wiring.player.clone(),
         },
     );
-    palette::follow(app, colors, themes.clone());
+    let mut tasks = vec![palette::follow(app, colors, themes.clone())];
     let hotkeys = hotkeys::register(
         app,
         wiring.hotkeys,
@@ -86,8 +88,13 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartEr
         wiring.settings.clone(),
         wiring.desktop.clone(),
     );
-    lyrics::follow(app, wiring.lyrics, discord.clone(), wiring.desktop.clone());
-    rooms::follow(app, wiring.rooms, discord.clone());
+    tasks.push(lyrics::follow(
+        app,
+        wiring.lyrics,
+        discord.clone(),
+        wiring.desktop.clone(),
+    ));
+    tasks.push(rooms::follow(app, wiring.rooms, discord.clone()));
     let obs = scd_obs::register(
         app,
         wiring.obs,
@@ -96,7 +103,12 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartEr
         wiring.settings,
         wiring.desktop,
     );
-    updates::follow(app, wiring.updater, wiring.instance, wiring.tray.clone());
+    tasks.push(updates::follow(
+        app,
+        wiring.updater,
+        wiring.instance,
+        wiring.tray.clone(),
+    ));
     let tray_for_media = wiring.tray;
     let local = wiring.local;
     let media_keys = scd_media_keys::register(
@@ -116,5 +128,6 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartEr
         discord,
         obs,
         media_keys,
+        tasks,
     })
 }

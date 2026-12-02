@@ -123,7 +123,6 @@ impl Opener for NoOpener {
 }
 
 struct Harness {
-    _dir: TempDir,
     app: App,
     player: Player,
     deck: sc_app::Slice<PlayerDeck>,
@@ -131,6 +130,13 @@ struct Harness {
     driver: RecordingDriver,
     events_tx: mpsc::UnboundedSender<MediaKeyEvent>,
     shell_events: Arc<Mutex<Vec<MediaShellEvent>>>,
+    _dir: TempDir,
+}
+
+impl Drop for Harness {
+    fn drop(&mut self) {
+        self.handle.shutdown();
+    }
 }
 
 fn boot(periodic: bool) -> Harness {
@@ -167,7 +173,6 @@ fn boot(periodic: bool) -> Harness {
     let handle = register(&mut builder, media_config, player.clone());
     let app = builder.build();
     Harness {
-        _dir: dir,
         app,
         player,
         deck,
@@ -175,6 +180,7 @@ fn boot(periodic: bool) -> Harness {
         driver,
         events_tx,
         shell_events,
+        _dir: dir,
     }
 }
 

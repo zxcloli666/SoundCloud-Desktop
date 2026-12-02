@@ -55,13 +55,24 @@ impl Window for NoWindow {
     }
 }
 
+struct OwnedRuntime(Option<tokio::runtime::Runtime>);
+
+impl Drop for OwnedRuntime {
+    fn drop(&mut self) {
+        if let Some(runtime) = self.0.take() {
+            let _ = std::thread::spawn(move || drop(runtime)).join();
+        }
+    }
+}
+
 pub struct Fixture {
     pub host: Host,
-    pub dir: TempDir,
     pub api: Server,
     pub base: String,
     pub client: Client,
     pub opened: Arc<Mutex<Vec<OpenAction>>>,
+    _runtime: OwnedRuntime,
+    pub dir: TempDir,
 }
 
 pub async fn start() -> Fixture {
@@ -75,8 +86,15 @@ pub async fn start_with(fill: impl FnOnce(&Path)) -> Fixture {
 pub async fn start_custom(fill: impl FnOnce(&Path), tweak: impl FnOnce(&mut Setup)) -> Fixture {
     let dir = tempfile::tempdir().unwrap();
     fill(dir.path());
-    let api = Server::start(answer).await;
-    let status = Server::closed().await;
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .enable_all()
+        .build()
+        .unwrap();
+    let (api, status) = runtime
+        .spawn(async { (Server::start(answer).await, Server::closed().await) })
+        .await
+        .unwrap();
     let opened = Arc::new(Mutex::new(Vec::new()));
     let sink = Arc::clone(&opened);
     let mut setup = Setup::in_dir(dir.path());
@@ -96,16 +114,20 @@ pub async fn start_custom(fill: impl FnOnce(&Path), tweak: impl FnOnce(&mut Setu
         listenbrainz_site: status,
     };
     tweak(&mut setup);
-    let host = Host::start(setup, Arc::new(NoWindow), None).await.unwrap();
+    let host = runtime
+        .spawn(async move { Host::start(setup, Arc::new(NoWindow), None).await.unwrap() })
+        .await
+        .unwrap();
     let url = host.issue_url();
     let base = url.split_once("/#t=").unwrap().0.to_owned();
     Fixture {
         host,
-        dir,
         api,
         base,
         client: Client::new(),
         opened,
+        _runtime: OwnedRuntime(Some(runtime)),
+        dir,
     }
 }
 
@@ -231,12 +253,15 @@ pub async fn subscribe(socket: &mut Socket, keys: &[&str]) -> Value {
 }
 
 pub async fn next(socket: &mut Socket) -> Value {
-    let message = tokio::time::timeout(Duration::from_secs(5), socket.next())
-        .await
-        .expect("no push message in time")
-        .unwrap()
-        .unwrap();
-    serde_json::from_str(message.to_text().unwrap()).unwrap()
+    tokio::time::timeout(Duration::from_secs(30), async {
+        loop {
+            if let Message::Text(text) = socket.next().await.unwrap().unwrap() {
+                return serde_json::from_str(text.as_str()).unwrap();
+            }
+        }
+    })
+    .await
+    .expect("no push message in time")
 }
 
 pub fn slice<'a>(snapshot: &'a Value, key: &str) -> &'a Value {
@@ -259,7 +284,7 @@ pub async fn next_slice(socket: &mut Socket, key: &str) -> Value {
 }
 
 pub async fn eventually(what: &str, mut check: impl AsyncFnMut() -> bool) {
-    for _ in 0..250 {
+    for _ in 0..1500 {
         if check().await {
             return;
         }

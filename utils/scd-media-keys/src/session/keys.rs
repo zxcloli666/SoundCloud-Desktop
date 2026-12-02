@@ -3,31 +3,31 @@ use std::time::Duration;
 use sc_app::Store;
 use sc_player::Player;
 
-use super::Session;
+use super::{Session, SessionDeps};
 use crate::headset::{self, HeadsetKey};
 use crate::metadata::{deck_duration_of, duration_of};
 use crate::types::{MediaKeyEvent, MediaShellEvent};
 
 impl Session {
-    pub(super) fn handle_key(&self, event: MediaKeyEvent) {
+    pub(super) fn handle_key(&self, deps: &SessionDeps, event: MediaKeyEvent) {
         if let Some(key) = HeadsetKey::of(event)
             && let Some(hook) = headset::current(&self.headset)
             && hook.key(key, &self.replay)
         {
             return;
         }
-        self.apply_key(event);
+        self.apply_key(deps, event);
     }
 
-    pub(super) fn apply_key(&self, event: MediaKeyEvent) {
+    pub(super) fn apply_key(&self, deps: &SessionDeps, event: MediaKeyEvent) {
         match event {
-            MediaKeyEvent::Play => self.player.resume(),
-            MediaKeyEvent::Pause | MediaKeyEvent::Stop => self.player.pause(),
-            MediaKeyEvent::Toggle => self.player.toggle(),
-            MediaKeyEvent::Next => self.player.next(),
-            MediaKeyEvent::Previous => self.player.prev(),
-            MediaKeyEvent::Seek(pos) => seek_absolute(&self.player, &self.store, pos),
-            MediaKeyEvent::SeekRelative(offset) => seek_relative(&self.player, &self.store, offset),
+            MediaKeyEvent::Play => deps.player.resume(),
+            MediaKeyEvent::Pause | MediaKeyEvent::Stop => deps.player.pause(),
+            MediaKeyEvent::Toggle => deps.player.toggle(),
+            MediaKeyEvent::Next => deps.player.next(),
+            MediaKeyEvent::Previous => deps.player.prev(),
+            MediaKeyEvent::Seek(pos) => seek_absolute(&deps.player, &deps.store, pos),
+            MediaKeyEvent::SeekRelative(offset) => seek_relative(&deps.player, &deps.store, offset),
             MediaKeyEvent::Raise => self.emit_shell(MediaShellEvent::Raise),
             MediaKeyEvent::Quit => self.emit_shell(MediaShellEvent::Quit),
         }

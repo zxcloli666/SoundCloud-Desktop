@@ -111,6 +111,16 @@ impl Default for Plan {
     }
 }
 
+struct OwnedRuntime(Option<tokio::runtime::Runtime>);
+
+impl Drop for OwnedRuntime {
+    fn drop(&mut self) {
+        if let Some(runtime) = self.0.take() {
+            let _ = std::thread::spawn(move || drop(runtime)).join();
+        }
+    }
+}
+
 pub struct Rig {
     pub started: Started,
     pub calls: Calls,
@@ -120,6 +130,7 @@ pub struct Rig {
     pub permission: Arc<FakePermission>,
     pub auth: sc_app::Slice<FakeAuth>,
     pub owned: sc_app::Slice<Value>,
+    _runtime: OwnedRuntime,
     pub dir: tempfile::TempDir,
 }
 
@@ -174,6 +185,16 @@ pub async fn eventually_for(what: &str, seconds: u64, mut check: impl FnMut() ->
 
 pub fn rig(plan: Plan) -> Rig {
     let dir = tempfile::tempdir().unwrap();
+    let runtime = (tokio::runtime::Handle::current().runtime_flavor()
+        != tokio::runtime::RuntimeFlavor::CurrentThread)
+        .then(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(2)
+                .enable_all()
+                .build()
+                .unwrap()
+        });
+    let _entered = runtime.as_ref().map(|rt| rt.enter());
     let calls = Calls::default();
     let hook = Arc::new(Mutex::new(None));
     let opens = Arc::new(Mutex::new(Vec::new()));
@@ -256,6 +277,7 @@ pub fn rig(plan: Plan) -> Rig {
     if let Some((port, source)) = plan.bind {
         scd_voice_agent::bind_with(&started.app, port, source, Duration::from_millis(300));
     }
+    drop(_entered);
     Rig {
         started,
         calls,
@@ -265,6 +287,7 @@ pub fn rig(plan: Plan) -> Rig {
         permission,
         auth: slot.unwrap(),
         owned: owned_slot.unwrap(),
+        _runtime: OwnedRuntime(runtime),
         dir,
     }
 }

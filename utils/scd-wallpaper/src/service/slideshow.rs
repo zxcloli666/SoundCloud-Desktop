@@ -113,7 +113,8 @@ impl WallpaperService {
     }
 
     pub(super) fn spawn_slideshow(self: &Arc<Self>) -> JoinHandle<()> {
-        let service = Arc::clone(self);
+        let weak = Arc::downgrade(self);
+        let wake = Arc::clone(&self.wake_slideshow);
         let mut stop = self.stop.subscribe();
         self.runtime.spawn(async move {
             let mut tracked: Option<(u16, String)> = None;
@@ -122,22 +123,27 @@ impl WallpaperService {
                 if *stop.borrow() {
                     return;
                 }
-                let (active, minutes, current) = service.desktop.read(|s| {
-                    let active = s.wallpaper_rotation
-                        && s.wallpaper_rotation_names.len() > 1
-                        && !s.background_image.is_empty();
-                    (
-                        active,
-                        s.wallpaper_rotation_minutes,
-                        s.background_image.clone(),
-                    )
-                });
-                let visible = service.window.get().visible;
+                let (active, minutes, current, visible) = {
+                    let Some(service) = weak.upgrade() else {
+                        return;
+                    };
+                    let (active, minutes, current) = service.desktop.read(|s| {
+                        let active = s.wallpaper_rotation
+                            && s.wallpaper_rotation_names.len() > 1
+                            && !s.background_image.is_empty();
+                        (
+                            active,
+                            s.wallpaper_rotation_minutes,
+                            s.background_image.clone(),
+                        )
+                    });
+                    (active, minutes, current, service.window.get().visible)
+                };
                 if !active {
                     tracked = None;
                     tokio::select! {
                         _ = stop.changed() => return,
-                        () = service.wake_slideshow.notified() => {}
+                        () = wake.notified() => {}
                     }
                     continue;
                 }
@@ -149,7 +155,7 @@ impl WallpaperService {
                 if !visible {
                     tokio::select! {
                         _ = stop.changed() => return,
-                        () = service.wake_slideshow.notified() => {}
+                        () = wake.notified() => {}
                     }
                     continue;
                 }
@@ -159,9 +165,12 @@ impl WallpaperService {
                     _ = stop.changed() => return,
                     () = tokio::time::sleep_until(deadline) => {
                         tracked = None;
+                        let Some(service) = weak.upgrade() else {
+                            return;
+                        };
                         service.advance_slideshow();
                     }
-                    () = service.wake_slideshow.notified() => {
+                    () = wake.notified() => {
                         remaining = remaining.saturating_sub(started.elapsed());
                     }
                 }

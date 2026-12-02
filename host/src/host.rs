@@ -52,7 +52,7 @@ pub struct Host {
     obs: ObsHandle,
     themes: ThemesHandle,
     pub(crate) tray: TrayHandle,
-    tz: AbortHandle,
+    tasks: Vec<AbortHandle>,
     updater: UpdaterHandle,
     voice: VoiceHandle,
     wallpaper: WallpaperHandle,
@@ -77,10 +77,10 @@ impl Host {
             picker: Arc::new(picker),
         };
         let mut builder = App::builder(config, Handle::current(), ports);
-        let handles = modules::register(&mut builder, setup, opener)?;
+        let mut handles = modules::register(&mut builder, setup, opener)?;
         let app = builder.build();
         scd_voice_agent::bind(&app);
-        outputs::refresh_on_focus(&app);
+        handles.tasks.push(outputs::refresh_on_focus(&app));
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),
             None => Ok(Ui::Embedded),
@@ -109,7 +109,7 @@ impl Host {
             obs: handles.obs,
             themes: handles.themes,
             tray: handles.tray,
-            tz: handles.tz,
+            tasks: handles.tasks,
             updater: handles.updater,
             voice: handles.voice,
             wallpaper: handles.wallpaper,
@@ -191,7 +191,9 @@ impl Host {
 
 impl Drop for Host {
     fn drop(&mut self) {
-        self.tz.abort();
+        for task in &self.tasks {
+            task.abort();
+        }
         self.call.shutdown();
         self.diag.shutdown();
         self.updater.shutdown();
