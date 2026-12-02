@@ -1,0 +1,20 @@
+[package]
+name = "scd-diag"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Desktop diagnostics glue: OS version detection, AppMeta builder, and log/report reveal RPC"
+
+[dependencies]
+sc-app.workspace = true
+sc-diag-app.workspace = true
+sc-rpc.workspace = true
+scd-opener = { path = "../scd-opener" }
+scd-updater = { path = "../scd-updater" }
+tokio = { version = "1", features = ["rt"] }
+
+[dev-dependencies]
+serde_json = "1"
+tempfile = "3.27.0"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

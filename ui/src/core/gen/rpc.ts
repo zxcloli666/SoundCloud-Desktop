@@ -188,6 +188,14 @@ export type Device = { id: string, platform: string, name: string, appVersion: s
 export type DeviceActions = { confirm: boolean, notMe: boolean, remove: boolean, };
 export type DeviceLimit = { "kind": "daily", opensBy: number, } | { "kind": "cap", devicesMax: number, };
 export type DeviceStatus = "active" | "revoked";
+export type DiagErrorArgs = { kind: DiagErrorKind, message: string, stack: string | null, componentStack: string | null, trace: string | null, context: { [key in string]: string }, };
+export type DiagErrorKind = "render" | "unhandled" | "rejection" | "panic" | "playback" | "request";
+export type DiagInfo = { logDir: string, logFile: string, lastSavedFile: string | null, };
+export type DiagLogArgs = { level: DiagLogLevel, message: string, };
+export type DiagLogLevel = "debug" | "info" | "warn" | "error";
+export type DiagReportResult = { "kind": "code", code: string, } | { "kind": "file", file: string, };
+export type DiagSendArgs = { trigger: DiagTrigger, };
+export type DiagTrigger = "manual" | "render" | "netcheck";
 export type DiscordRpcMode = "track" | "artist" | "activity";
 export type DiscordRpcStatus = "app" | "track" | "artist";
 export type DiscordStatus = "idle" | "connected" | "unavailable";
@@ -1156,6 +1164,12 @@ export type Methods = {
   "chat.upload_cancel": { args: ChatUploadArg, out: null };
   "chat.upload_retry": { args: ChatUploadArg, out: null };
   "chat.user_card": { args: ChatUserArg, out: UserCard };
+  "diag.log": { args: DiagLogArgs, out: null };
+  "diag.open_log_dir": { args: null, out: null };
+  "diag.report_error": { args: DiagErrorArgs, out: null };
+  "diag.reveal_log": { args: null, out: null };
+  "diag.reveal_report": { args: null, out: null };
+  "diag.send_report": { args: DiagSendArgs, out: DiagReportResult };
   "hotkeys.set_suspended": { args: HotkeysSuspendArgs, out: HotkeysStatus };
   "hotkeys.status": { args: null, out: HotkeysStatus };
   "hotkeys.validate": { args: HotkeysValidateArgs, out: HotkeysValidation };
@@ -1624,6 +1638,7 @@ export type Slices = {
   "chat.status": ChatState;
   "chat.storage": ChatStorage;
   "chat.toasts": Array<ChatToast>;
+  "diag.info": DiagInfo;
   "discord.status": DiscordStatus;
   "hotkeys.status": HotkeysStatus;
   "import.history": Array<ImportHistoryEntry>;

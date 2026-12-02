@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use sc_diag_app::LogSink;
 use scd_app_icon::AppIconConfig;
 use scd_badge::BadgeConfig;
 use scd_call::CallConfig;
@@ -20,19 +21,28 @@ use scd_voice_agent::VoiceSetup;
 use scd_wallpaper::WallpaperConfig;
 
 use crate::chat::ChatSetup;
-use crate::host::StartError;
+use crate::error::StartError;
 use crate::pay::PaySetup;
 
 const IDENTIFIER: &str = "com.soundcloud.desktop";
 const CACHE_DIR: &str = "cache";
 const LOGS_DIR: &str = "logs";
+const DOWNLOADS_DIR: &str = "downloads";
 const CHAT_MEDIA_DIR: &str = "media";
 const CHAT_UPLOADS_DIR: &str = "uploads";
+
+#[derive(Clone, Default)]
+pub struct DiagSetup {
+    pub downloads_dir: Option<PathBuf>,
+    pub install: String,
+    pub log_sink: Option<LogSink>,
+}
 
 pub struct Setup {
     pub data_dir: PathBuf,
     pub cache_dir: PathBuf,
     pub log_dir: PathBuf,
+    pub diag: DiagSetup,
     pub app_icon: AppIconConfig,
     pub autostart: scd_autostart::AutostartConfig,
     pub badge: BadgeConfig,
@@ -83,6 +93,11 @@ impl Setup {
         )
         .with_reset_dirs(chat_reset_dirs(&chat.dir));
         Ok(Self {
+            diag: DiagSetup {
+                downloads_dir: dirs::download_dir(),
+                install: scd_diag::install_label(scd_updater::InstallKind::detect()).to_owned(),
+                log_sink: None,
+            },
             app_icon: AppIconConfig::system(),
             autostart: scd_autostart::AutostartConfig::system(),
             badge: BadgeConfig::system(),
@@ -119,6 +134,11 @@ impl Setup {
         let autostart = scd_autostart::AutostartConfig::in_dir(root.join("autostart"));
         let instance = InstanceConfig::in_dir(root.join("scheme"));
         Self {
+            diag: DiagSetup {
+                downloads_dir: Some(root.join(DOWNLOADS_DIR)),
+                install: scd_diag::install_label(scd_updater::InstallKind::Source).to_owned(),
+                log_sink: None,
+            },
             autostart,
             instance,
             ..Self::with_dirs(root.clone(), root.join(CACHE_DIR), root.join(LOGS_DIR))
@@ -184,6 +204,7 @@ impl Setup {
             data_dir,
             cache_dir,
             log_dir,
+            diag: DiagSetup::default(),
             app_icon: AppIconConfig::disabled(),
             autostart: scd_autostart::AutostartConfig::system(),
             badge: BadgeConfig::disabled(),

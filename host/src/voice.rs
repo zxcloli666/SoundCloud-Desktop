@@ -11,7 +11,7 @@ use scd_media_keys::MediaKeysHandle;
 use scd_settings::DesktopSettingsHandle;
 use scd_voice_agent::{VoiceDeps, VoiceHandle, VoiceHost, VoiceSetup};
 
-use crate::host::StartError;
+use crate::error::StartError;
 
 pub struct Wiring {
     pub setup: VoiceSetup,

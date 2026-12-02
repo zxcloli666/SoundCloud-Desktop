@@ -20,6 +20,7 @@ sc-cache.workspace = true
 sc-chat.workspace = true
 sc-chat-app.workspace = true
 sc-chat-runtime.workspace = true
+sc-diag-app.workspace = true
 sc-i18n.workspace = true
 sc-import.workspace = true
 sc-library.workspace = true
@@ -43,6 +44,7 @@ scd-autostart = { path = "../utils/scd-autostart" }
 scd-badge = { path = "../utils/scd-badge" }
 scd-call = { path = "../utils/scd-call" }
 scd-chat = { path = "../utils/scd-chat" }
+scd-diag = { path = "../utils/scd-diag" }
 scd-dialogs = { path = "../utils/scd-dialogs" }
 scd-discord = { path = "../utils/scd-discord" }
 scd-hotkeys = { path = "../utils/scd-hotkeys" }
@@ -70,7 +72,6 @@ serde_json = "1"
 sys-locale = "0.3"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync"] }
 tracing = "0.1.44"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
@@ -78,6 +79,7 @@ base64 = "0.22"
 image = { version = "0.25", default-features = false, features = ["png"] }
 sc-api = { workspace = true, features = ["testing"] }
 sc-chat = { workspace = true, features = ["test-support"] }
+sc-diag.workspace = true
 sc-pay = { workspace = true, features = ["testing"] }
 bytes = "1"
 futures-util = "0.3"

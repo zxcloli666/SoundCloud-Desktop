@@ -5,6 +5,7 @@ mod pay_page;
 
 use std::sync::Arc;
 
+use sc_diag_app::BootConfig;
 use scd_host::{Host, Setup};
 use scd_tray::{CloseDecision, TrayShellEvent};
 use tauri::webview::NewWindowResponse;
@@ -21,6 +22,14 @@ fn main() {
     let _ = rustls::crypto::ring::default_provider().install_default();
     let args: Vec<String> = std::env::args().collect();
     let mut setup = Setup::installed().expect("failed to resolve app directories");
+    match sc_diag_app::boot(BootConfig::new(
+        setup.data_dir.clone(),
+        setup.log_dir.clone(),
+        env!("CARGO_PKG_VERSION"),
+    )) {
+        Ok(sink) => setup.diag.log_sink = Some(sink),
+        Err(error) => eprintln!("[Diagnostics] {error}"),
+    }
     match setup.acquire_instance(&args) {
         Ok(true) => {}
         Ok(false) => return,

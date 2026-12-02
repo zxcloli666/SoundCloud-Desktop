@@ -18,7 +18,7 @@ use scd_keychain::KeychainHandle;
 use scd_notify::NotifyHandle;
 use scd_tray::TrayHandle;
 
-use crate::host::StartError;
+use crate::error::StartError;
 use crate::raise::RaiseOnClick;
 
 #[derive(Clone)]

@@ -1,4 +1,14 @@
-export { RpcFailure, rpc, rpcBytes } from './rpc';
+export {
+  DUPLICATE_WINDOW_MS,
+  EVENT_LOOP_TICK_MS,
+  EVENT_LOOP_WARN_MS,
+  logDiag,
+  NOISE,
+  type ReportDetails,
+  reportUiError,
+  setupUiDiag,
+} from './diag';
+export { RPC_WARN_MS, RpcFailure, rpc, rpcBytes } from './rpc';
 export { login } from './session';
 export { connect, onEvent } from './socket';
 export { useSlice } from './useSlice';

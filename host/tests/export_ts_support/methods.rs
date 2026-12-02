@@ -205,4 +205,10 @@ pub const SECOND: &[&str] = &[
     "preview.stop",
     "preview.pause",
     "preview.set_volume",
+    "diag.log",
+    "diag.report_error",
+    "diag.send_report",
+    "diag.open_log_dir",
+    "diag.reveal_log",
+    "diag.reveal_report",
 ];

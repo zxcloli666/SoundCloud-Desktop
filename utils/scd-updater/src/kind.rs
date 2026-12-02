@@ -19,6 +19,10 @@ pub enum InstallKind {
 }
 
 impl InstallKind {
+    pub fn detect() -> Self {
+        detect()
+    }
+
     pub fn self_updatable(self) -> bool {
         matches!(self, Self::Nsis | Self::Msi | Self::MacApp | Self::AppImage)
     }

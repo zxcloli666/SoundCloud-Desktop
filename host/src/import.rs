@@ -11,7 +11,7 @@ use sc_settings::SettingsHandle;
 use sc_store::Store;
 use scd_keychain::KeychainHandle;
 
-use crate::host::StartError;
+use crate::error::StartError;
 
 const TOKEN_PREFIX: &str = "import-ym-";
 

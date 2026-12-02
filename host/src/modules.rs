@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use sc_api::Api;
 use sc_app::Builder;
 use sc_app_icon::AppIcon;
+use sc_diag_app::DiagHandle;
 use sc_link::Link;
-use sc_net::{HealthHandle, Net};
+use sc_net::HealthHandle;
 use sc_notify::Notifier;
 use sc_store::Store;
 use scd_app_icon::SystemDriver;
@@ -14,12 +14,12 @@ use scd_chat::DockHandle;
 use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_instance::{InstanceHandle, OnLink};
-use scd_media_keys::{MediaKeysHandle, MediaShellEvent};
+use scd_media_keys::MediaKeysHandle;
 use scd_notify::NotifyHandle;
 use scd_obs::ObsHandle;
 use scd_opener::SystemOpener;
 use scd_themes::ThemesHandle;
-use scd_tray::{TrayAction, TrayHandle};
+use scd_tray::TrayHandle;
 use scd_updater::UpdaterHandle;
 use scd_voice_agent::VoiceHandle;
 use scd_wallpaper::WallpaperHandle;
@@ -28,26 +28,23 @@ use tokio::task::AbortHandle;
 
 use crate::chat::{self, Wiring};
 use crate::chat_follow::{self, Follow};
-use crate::configs::{net_config, netcheck_config, scrobble_config};
-use crate::device;
-use crate::host::StartError;
-use crate::hotkeys;
+use crate::diag;
+use crate::error::StartError;
 use crate::import;
-use crate::lyrics;
-use crate::palette;
+use crate::integrations;
+use crate::network;
 use crate::pay;
 use crate::pins;
 use crate::playback::{self, Playback};
-use crate::rooms;
 use crate::setup::Setup;
 use crate::tray;
-use crate::updates;
 use crate::voice;
 
 const STATE_DIR: &str = "state";
 
 pub struct Handles {
     pub health: Option<HealthHandle>,
+    pub diag: DiagHandle,
     pub app_icon: AppIcon,
     pub window_icon: Option<Arc<SystemDriver>>,
     pub badge: BadgeHandle,
@@ -90,46 +87,50 @@ pub fn register(
     let badge = scd_badge::register(app, setup.badge);
     let notify = scd_notify::register(app, setup.notify);
     scd_opener::register(app, opener);
-    let net = Net::new(net_config(app.config(), setup.images_upstream))?;
-    sc_net::register(app, &net);
-    let wallpaper = scd_wallpaper::register(app, setup.wallpaper, net.clone(), desktop.clone());
-    let health = setup.health.then(|| net.start_health_on(app.runtime()));
-    let updater = scd_updater::register(app, setup.updater, net.clone(), settings.clone());
     let origins = setup.chat.origins(&setup.api);
-    let api = Api::new(net.clone(), setup.api);
-    sc_api::register(app, &store, &api)?;
-    let auth = sc_auth::register(app, &store, &api)?;
-    let device_id = device::id(&app.config().data_dir);
-    let call = scd_call::register(
+    let net = network::register(
         app,
-        &store,
-        net.clone(),
-        auth.clone(),
-        device_id.clone(),
-        setup.call,
-    )?;
-    let call_for_netcheck = call.clone();
-    let call_state: sc_netcheck::CallStateFn = Arc::new(move || {
-        let label = call_for_netcheck.state_label().to_owned();
-        Box::pin(async move { Some(label) })
-    });
-    sc_netcheck::register(app, net.clone(), netcheck_config(call_state));
-    let scrobbler =
-        sc_scrobble::register(app, net.clone(), &store, scrobble_config(setup.scrobble))?;
-    let storage = setup.bases.storage.clone();
-    let (player, library, lyrics, local, audio) = playback::register(
-        app,
-        Playback {
-            net: net.clone(),
-            api: api.clone(),
-            auth: auth.clone(),
+        network::Wiring {
             store: store.clone(),
             settings: settings.clone(),
-            scrobbler,
+            desktop: desktop.clone(),
+            images_upstream: setup.images_upstream,
+            health: setup.health,
+            updater: setup.updater,
+            wallpaper: setup.wallpaper,
+            api: setup.api,
+            call: setup.call,
+            scrobble: setup.scrobble,
+            install: setup.diag.install.clone(),
+        },
+    )?;
+    let storage = setup.bases.storage.clone();
+    let playback = playback::register(
+        app,
+        Playback {
+            net: net.net.clone(),
+            api: net.api.clone(),
+            auth: net.auth.clone(),
+            store: store.clone(),
+            settings: settings.clone(),
+            scrobbler: net.scrobbler,
             bases: setup.bases,
             ffmpeg: setup.ffmpeg,
             silent: setup.silent,
             video_source: setup.video_source,
+        },
+    )?;
+    let diag = diag::register(
+        app,
+        diag::Wiring {
+            log_dir: setup.log_dir,
+            setup: setup.diag,
+            net: net.net.clone(),
+            api: net.api.clone(),
+            auth: net.auth.clone(),
+            settings: settings.clone(),
+            netcheck: net.netcheck,
+            cache: playback.cache,
         },
     )?;
     let notifier: Arc<dyn Notifier> = Arc::new(notify.clone());
@@ -137,10 +138,10 @@ pub fn register(
         app,
         import::Wiring {
             store: store.clone(),
-            net: net.clone(),
-            api: api.clone(),
-            auth: auth.clone(),
-            library: library.clone(),
+            net: net.net.clone(),
+            api: net.api.clone(),
+            auth: net.auth.clone(),
+            library: playback.library.clone(),
             settings: settings.clone(),
             notifier: notifier.clone(),
             keychain: keychain.clone(),
@@ -150,10 +151,10 @@ pub fn register(
         app,
         pay::Wiring {
             setup: setup.pay,
-            device_id,
-            net: net.clone(),
-            auth: auth.clone(),
-            api: api.clone(),
+            device_id: net.device_id,
+            net: net.net.clone(),
+            auth: net.auth.clone(),
+            api: net.api.clone(),
             notifier,
         },
     );
@@ -164,8 +165,8 @@ pub fn register(
         desktop.clone(),
         autostart,
         app_icon.clone(),
-        player.clone(),
-        library.clone(),
+        playback.player.clone(),
+        playback.library.clone(),
     );
     let version = app.config().version.clone();
     let chats = chat::register(
@@ -175,10 +176,10 @@ pub fn register(
             origins,
             version,
             store: store.clone(),
-            api: api.clone(),
-            auth: auth.clone(),
-            net: net.clone(),
-            library: library.clone(),
+            api: net.api.clone(),
+            auth: net.auth.clone(),
+            net: net.net.clone(),
+            library: playback.library.clone(),
             keychain,
             notify: notify.clone(),
             badge: badge.clone(),
@@ -196,75 +197,44 @@ pub fn register(
             title: title.clone(),
         },
     );
-    let voice_api = api.clone();
-    let mut room_deps = sc_rooms::Deps::new(api, auth, player.clone(), settings.clone());
+    let voice_api = net.api.clone();
+    let mut room_deps =
+        sc_rooms::Deps::new(net.api, net.auth, playback.player.clone(), settings.clone());
     room_deps.chat = Some(chats.chat);
     let rooms = sc_rooms::register(app, room_deps);
     let instance = scd_instance::register(app, setup.instance, setup.lock, on_link(chats.link))?;
-    let themes = scd_themes::register(
+    let voice_net = net.net.clone();
+    let integrated = integrations::register(
         app,
-        setup.themes,
-        &store,
-        net.clone(),
-        settings.clone(),
-        desktop.clone(),
-        instance.clone(),
-    )?;
-    let colors = sc_palette::register(
-        app,
-        sc_palette::Deps {
-            net: net.clone(),
-            player: player.clone(),
+        integrations::Wiring {
+            store: store.clone(),
+            net: net.net,
+            settings: settings.clone(),
+            desktop: desktop.clone(),
+            player: playback.player,
+            library: playback.library,
+            lyrics: playback.lyrics,
+            local: playback.local,
+            rooms,
+            instance: instance.clone(),
+            updater: net.updater.clone(),
+            tray: tray.clone(),
+            themes: setup.themes,
+            hotkeys: setup.hotkeys,
+            discord: setup.discord,
+            obs: setup.obs,
+            media_keys: setup.media_keys,
         },
-    );
-    palette::follow(app, colors, themes.clone());
-    let hotkeys = hotkeys::register(
-        app,
-        setup.hotkeys,
-        desktop.clone(),
-        player.clone(),
-        library.clone(),
-    );
-    let discord = scd_discord::register(
-        app,
-        setup.discord,
-        player.clone(),
-        settings.clone(),
-        desktop.clone(),
-    );
-    lyrics::follow(app, lyrics, discord.clone(), desktop.clone());
-    rooms::follow(app, rooms, discord.clone());
-    let voice_net = net.clone();
-    let obs = scd_obs::register(
-        app,
-        setup.obs,
-        net,
-        player.clone(),
-        settings.clone(),
-        desktop.clone(),
-    );
-    updates::follow(app, updater.clone(), instance.clone(), tray.clone());
-    let tray_for_media = tray.clone();
-    let media_keys = scd_media_keys::register(
-        app,
-        setup
-            .media_keys
-            .with_local_covers(Arc::new(move |urn| local.cover_path(urn)))
-            .on_shell(move |event| match event {
-                MediaShellEvent::Raise => tray_for_media.trigger_action(TrayAction::ShowWindow),
-                MediaShellEvent::Quit => tray_for_media.trigger_action(TrayAction::Quit),
-            }),
-        player,
-    );
+    )?;
     let voice = voice::register(
         app,
         voice::Wiring {
             setup: setup.voice,
             api: voice_api,
             net: voice_net,
-            audio,
-            hotkeys: hotkeys.clone(),
-            media_keys: media_keys.clone(),
+            audio: playback.audio,
+            hotkeys: integrated.hotkeys.clone(),
+            media_keys: integrated.media_keys.clone(),
             storage,
             store,
             settings,
@@ -272,25 +242,26 @@ pub fn register(
         },
     )?;
     Ok(Handles {
-        health,
+        health: net.health,
+        diag,
         app_icon,
         window_icon: drivers.window,
         badge,
-        call,
-        discord,
+        call: net.call,
+        discord: integrated.discord,
         instance,
         dock: chats.dock,
         title: title.subscribe(),
-        hotkeys,
-        media_keys,
+        hotkeys: integrated.hotkeys,
+        media_keys: integrated.media_keys,
         notify,
-        obs,
-        themes,
+        obs: integrated.obs,
+        themes: integrated.themes,
         tz,
         tray,
-        updater,
+        updater: net.updater,
         voice,
-        wallpaper,
+        wallpaper: net.wallpaper,
     })
 }
 

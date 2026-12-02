@@ -148,7 +148,7 @@ impl SystemOpener {
         self.execute(OpenAction::OpenDir(resolved))
     }
 
-    fn reveal_known(&self, path: &Path) -> Result<(), OpenerError> {
+    pub fn reveal_trusted(&self, path: &Path) -> Result<(), OpenerError> {
         let resolved = paths::resolve_existing(path)?;
         self.execute(OpenAction::Reveal(resolved))
     }
@@ -167,7 +167,7 @@ impl Opener for SystemOpener {
     }
 
     fn reveal_path(&self, path: &Path) -> Result<(), PortError> {
-        self.reveal_known(path).map_err(Into::into)
+        self.reveal_trusted(path).map_err(Into::into)
     }
 }
 
@@ -189,6 +189,10 @@ impl OpenerHandle {
 
     pub fn reveal(&self, path: &Path) -> Result<(), OpenerError> {
         self.system.reveal(path)
+    }
+
+    pub fn reveal_trusted(&self, path: &Path) -> Result<(), OpenerError> {
+        self.system.reveal_trusted(path)
     }
 
     pub fn open_dir(&self, path: &Path) -> Result<(), OpenerError> {
