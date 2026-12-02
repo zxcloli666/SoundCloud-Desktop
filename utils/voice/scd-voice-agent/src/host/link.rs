@@ -1,0 +1,57 @@
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, RwLock};
+
+use scd_hotkeys::HotkeysHandle;
+use voice_audio::DeviceList;
+use voice_engine::{Command, Config, Engine};
+use voice_models::{Cancel, Store};
+use voice_resolve::Library;
+
+use super::catalog::ApiCatalog;
+use super::setup::{Commands, Permission};
+use super::slices::Slices;
+use crate::handle::VoiceHandle;
+use crate::types::VoiceConfig;
+
+pub struct Link {
+    pub engine: Engine,
+    pub store: Arc<Store>,
+    pub slices: Slices,
+    pub voice: VoiceHandle,
+    pub library: Arc<RwLock<Library>>,
+    pub catalog: ApiCatalog,
+    pub permission: Arc<dyn Permission>,
+    pub hotkeys: HotkeysHandle,
+    pub listing: fn() -> DeviceList,
+    pub commands: Option<Commands>,
+    pub star: AtomicBool,
+    pub meter: AtomicBool,
+    pub devices: Mutex<Option<DeviceList>>,
+    pub watching: Mutex<Option<Arc<AtomicBool>>>,
+    pub previewing: Mutex<Option<String>>,
+    pub installs: Mutex<HashMap<String, Cancel>>,
+}
+
+impl Link {
+    pub fn send(&self, command: Command) {
+        self.engine.send(command);
+    }
+
+    pub fn config(&self) -> VoiceConfig {
+        self.voice.config()
+    }
+
+    pub fn engine_config(&self) -> Config {
+        let value = serde_json::to_value(self.config()).unwrap_or_default();
+        serde_json::from_value(value).unwrap_or_default()
+    }
+
+    pub fn starred(&self) -> bool {
+        self.star.load(Ordering::Relaxed)
+    }
+
+    pub fn active(&self) -> bool {
+        self.starred() && self.config().enabled
+    }
+}

@@ -187,32 +187,53 @@ fn a_catalog_that_cannot_be_reached_is_a_network_error() {
     rig.expect_state(State::Idle);
 }
 
-#[test]
-fn a_preview_plays_through_the_output() {
-    let rig = rig();
+fn preview_wav() -> Vec<u8> {
     let mut wav = Vec::new();
-    {
-        let spec = hound::WavSpec {
-            channels: 1,
-            sample_rate: 22_050,
-            bits_per_sample: 16,
-            sample_format: hound::SampleFormat::Int,
-        };
-        let mut writer = hound::WavWriter::new(std::io::Cursor::new(&mut wav), spec).unwrap();
-        for i in 0..2205 {
-            writer
-                .write_sample(((i as f32 * 0.05).sin() * 8000.0) as i16)
-                .unwrap();
-        }
-        writer.finalize().unwrap();
+    let spec = hound::WavSpec {
+        channels: 1,
+        sample_rate: 22_050,
+        bits_per_sample: 16,
+        sample_format: hound::SampleFormat::Int,
+    };
+    let mut writer = hound::WavWriter::new(std::io::Cursor::new(&mut wav), spec).unwrap();
+    for i in 0..2205 {
+        writer
+            .write_sample(((i as f32 * 0.05).sin() * 8000.0) as i16)
+            .unwrap();
     }
-    rig.engine.send(Command::Preview(wav));
-    rig.expect_state(State::Idle);
+    writer.finalize().unwrap();
+    wav
+}
+
+fn wait_for(rig: &Rig, wanted: Event) {
+    for _ in 0..20 {
+        if rig.next() == wanted {
+            return;
+        }
+    }
+    panic!("never saw {wanted:?}");
+}
+
+#[test]
+fn a_preview_plays_through_the_output_and_tells_when_it_really_ends() {
+    let rig = rig();
+    rig.engine.send(Command::Preview(preview_wav()));
+    wait_for(&rig, Event::Previewing);
+    wait_for(&rig, Event::Previewed);
     assert!(
         rig.calls
             .list()
             .contains(&"speak 2205 at 22050".to_string())
     );
+}
+
+#[test]
+fn a_hushed_preview_ends_too() {
+    let rig = rig();
+    rig.engine.send(Command::Preview(preview_wav()));
+    wait_for(&rig, Event::Previewing);
+    rig.engine.send(Command::Cancel);
+    wait_for(&rig, Event::Previewed);
 }
 
 #[test]

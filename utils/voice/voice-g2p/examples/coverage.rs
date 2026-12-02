@@ -38,7 +38,10 @@ fn main() {
                 any_ok += 1;
                 wrong.push(format!("{word} (alt)"));
             } else {
-                missing.push(format!("{word}:{:?}->{:?}/{:?}", want.stress, got.stress, got.source));
+                missing.push(format!(
+                    "{word}:{:?}->{:?}/{:?}",
+                    want.stress, got.stress, got.source
+                ));
             }
         }
     }
@@ -52,5 +55,13 @@ fn main() {
     println!("wrong or missing: {}", missing.join(" "));
     let mut unk: Vec<_> = unknown.into_iter().collect();
     unk.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
-    println!("guessed distinct {}: {}", unk.len(), unk.iter().take(60).map(|(w, n)| format!("{w}x{n}")).collect::<Vec<_>>().join(" "));
+    println!(
+        "guessed distinct {}: {}",
+        unk.len(),
+        unk.iter()
+            .take(60)
+            .map(|(w, n)| format!("{w}x{n}"))
+            .collect::<Vec<_>>()
+            .join(" ")
+    );
 }

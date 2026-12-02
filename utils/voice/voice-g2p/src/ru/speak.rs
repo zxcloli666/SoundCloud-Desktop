@@ -1,8 +1,8 @@
 use super::data::Data;
 use super::g2p::unit_ipa;
 use super::normalize::Normalizer;
-use super::respell::{respell, Letter};
-use super::stress::{self, is_enclitic, is_hyphen_suffix, is_proclitic, Source, Word};
+use super::respell::{Letter, respell};
+use super::stress::{self, Source, Word, is_enclitic, is_hyphen_suffix, is_proclitic};
 
 const PUNCT: &str = ",.!?;:…—";
 
@@ -31,7 +31,10 @@ fn items(text: &str) -> Vec<Item> {
     while i < chars.len() {
         if letter(chars[i]) {
             let mut j = i;
-            while j < chars.len() && (letter(chars[j]) || (chars[j] == '-' && j + 1 < chars.len() && letter(chars[j + 1]))) {
+            while j < chars.len()
+                && (letter(chars[j])
+                    || (chars[j] == '-' && j + 1 < chars.len() && letter(chars[j + 1])))
+            {
                 j += 1;
             }
             out.push(Item::Word(chars[i..j].iter().collect()));
@@ -70,7 +73,8 @@ impl Output {
                 self.chars.push(if word.hyphen { '-' } else { ' ' });
             }
             for (i, c) in word.letters.iter().enumerate() {
-                if word.stress == Some(i) && !matches!(word.source, Source::Weak | Source::NoVowel) {
+                if word.stress == Some(i) && !matches!(word.source, Source::Weak | Source::NoVowel)
+                {
                     self.chars.push('+');
                 }
                 self.chars.push(*c);
@@ -131,7 +135,10 @@ impl Russian {
 
     pub fn speak(&self, text: &str) -> Spoken {
         let normalized = self.normalizer.run(text);
-        let mut out = Output { ipa: String::new(), chars: String::new() };
+        let mut out = Output {
+            ipa: String::new(),
+            chars: String::new(),
+        };
         let mut report = Vec::new();
         let mut units: Vec<Vec<Word>> = Vec::new();
         let mut pending: Vec<Word> = Vec::new();
@@ -141,7 +148,10 @@ impl Russian {
                 Item::Punct(p) => {
                     if let Some(mut last) = pending.pop() {
                         if last.stress.is_none() {
-                            last.stress = last.letters.iter().position(|c| stress::VOWELS.contains(*c));
+                            last.stress = last
+                                .letters
+                                .iter()
+                                .position(|c| stress::VOWELS.contains(*c));
                         }
                         units.push(take_unit(&mut pending, last));
                     }
@@ -154,7 +164,8 @@ impl Russian {
                     for word in self.parts(&raw) {
                         let spelled: String = word.letters.iter().collect();
                         report.push((spelled.clone(), word.source));
-                        let attaches = (is_enclitic(&spelled) || (word.source == Source::Weak && !is_proclitic(&spelled)))
+                        let attaches = (is_enclitic(&spelled)
+                            || (word.source == Source::Weak && !is_proclitic(&spelled)))
                             && pending.is_empty();
                         if attaches && !units.is_empty() {
                             units.last_mut().unwrap().push(word);
@@ -169,13 +180,21 @@ impl Russian {
         }
         if let Some(mut last) = pending.pop() {
             if last.stress.is_none() {
-                last.stress = last.letters.iter().position(|c| stress::VOWELS.contains(*c));
+                last.stress = last
+                    .letters
+                    .iter()
+                    .position(|c| stress::VOWELS.contains(*c));
             }
             units.push(take_unit(&mut pending, last));
         }
         for unit in units.drain(..) {
             out.unit(&unit);
         }
-        Spoken { text: normalized, ipa: out.ipa, chars: out.chars, words: report }
+        Spoken {
+            text: normalized,
+            ipa: out.ipa,
+            chars: out.chars,
+            words: report,
+        }
     }
 }

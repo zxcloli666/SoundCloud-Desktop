@@ -63,7 +63,9 @@ fn hear(path: &str, language: Language) -> Option<(Vec<String>, voice_engine::Co
             | Event::Timed(_)
             | Event::Spoke(_)
             | Event::Heard(_)
-            | Event::Wake(_) => {}
+            | Event::Wake(_)
+            | Event::Previewing
+            | Event::Previewed => {}
         }
     }
 }

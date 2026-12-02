@@ -24,9 +24,41 @@ pub struct Word {
 }
 
 const PROCLITICS: &[&str] = &[
-    "в", "во", "к", "ко", "с", "со", "у", "о", "об", "обо", "от", "ото", "до", "на", "за", "по", "из",
-    "изо", "над", "надо", "под", "подо", "при", "про", "без", "безо", "для", "не", "ни", "и", "а", "но",
-    "да", "перед", "передо",
+    "в",
+    "во",
+    "к",
+    "ко",
+    "с",
+    "со",
+    "у",
+    "о",
+    "об",
+    "обо",
+    "от",
+    "ото",
+    "до",
+    "на",
+    "за",
+    "по",
+    "из",
+    "изо",
+    "над",
+    "надо",
+    "под",
+    "подо",
+    "при",
+    "про",
+    "без",
+    "безо",
+    "для",
+    "не",
+    "ни",
+    "и",
+    "а",
+    "но",
+    "да",
+    "перед",
+    "передо",
 ];
 
 const ENCLITICS: &[&str] = &["же", "ли", "бы", "б", "ль"];
@@ -56,7 +88,9 @@ fn vowel_positions(letters: &[char]) -> Vec<usize> {
 
 fn unpack(value: u64) -> Vec<usize> {
     let count = ((value >> 24) & 3) as usize;
-    (0..count).map(|k| ((value >> (8 * k)) & 0xff) as usize).collect()
+    (0..count)
+        .map(|k| ((value >> (8 * k)) & 0xff) as usize)
+        .collect()
 }
 
 pub fn lookup(data: &Data, raw: &str) -> Word {
@@ -78,34 +112,82 @@ pub fn lookup(data: &Data, raw: &str) -> Word {
     let vowels = vowel_positions(&letters);
 
     if let Some(pos) = marked {
-        return Word { letters, stress: Some(pos), source: Source::Marked, alternatives: vec![], hyphen: false };
+        return Word {
+            letters,
+            stress: Some(pos),
+            source: Source::Marked,
+            alternatives: vec![],
+            hyphen: false,
+        };
     }
     if let Some(pos) = letters.iter().position(|c| *c == 'ё') {
-        return Word { letters, stress: Some(pos), source: Source::Yo, alternatives: vec![], hyphen: false };
+        return Word {
+            letters,
+            stress: Some(pos),
+            source: Source::Yo,
+            alternatives: vec![],
+            hyphen: false,
+        };
     }
     if vowels.is_empty() {
-        return Word { letters, stress: None, source: Source::NoVowel, alternatives: vec![], hyphen: false };
+        return Word {
+            letters,
+            stress: None,
+            source: Source::NoVowel,
+            alternatives: vec![],
+            hyphen: false,
+        };
     }
     if is_proclitic(&word) || is_enclitic(&word) {
-        return Word { letters, stress: None, source: Source::Weak, alternatives: vec![], hyphen: false };
+        return Word {
+            letters,
+            stress: None,
+            source: Source::Weak,
+            alternatives: vec![],
+            hyphen: false,
+        };
     }
     if vowels.len() == 1 {
-        return Word { letters, stress: Some(vowels[0]), source: Source::Single, alternatives: vec![], hyphen: false };
+        return Word {
+            letters,
+            stress: Some(vowels[0]),
+            source: Source::Single,
+            alternatives: vec![],
+            hyphen: false,
+        };
     }
     if let Some(value) = data.stress.get(word.as_bytes()) {
         let all = unpack(value);
         if let Some((first, rest)) = all.split_first() {
-            return Word { letters, stress: Some(*first), source: Source::Lexicon, alternatives: rest.to_vec(), hyphen: false };
+            return Word {
+                letters,
+                stress: Some(*first),
+                source: Source::Lexicon,
+                alternatives: rest.to_vec(),
+                hyphen: false,
+            };
         }
     }
     if let Some(pos) = data.yo.get(word.as_bytes()) {
         let pos = pos as usize;
         letters[pos] = 'ё';
-        return Word { letters, stress: Some(pos), source: Source::Restored, alternatives: vec![], hyphen: false };
+        return Word {
+            letters,
+            stress: Some(pos),
+            source: Source::Restored,
+            alternatives: vec![],
+            hyphen: false,
+        };
     }
     let from_end = predict(data, &word);
     let index = vowels.len().saturating_sub(1 + from_end);
-    Word { stress: Some(vowels[index]), letters, source: Source::Guess, alternatives: vec![], hyphen: false }
+    Word {
+        stress: Some(vowels[index]),
+        letters,
+        source: Source::Guess,
+        alternatives: vec![],
+        hyphen: false,
+    }
 }
 
 fn predict(data: &Data, word: &str) -> usize {

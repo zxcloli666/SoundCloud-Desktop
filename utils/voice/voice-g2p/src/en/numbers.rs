@@ -1,6 +1,23 @@
 const ONES: [&str; 20] = [
-    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
-    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
     "nineteen",
 ];
 
@@ -99,6 +116,12 @@ pub fn year(n: u64) -> Vec<String> {
 pub fn digits(text: &str) -> Vec<String> {
     text.chars()
         .filter_map(|c| c.to_digit(10))
-        .map(|d| if d == 0 { "zero".to_string() } else { ONES[d as usize].to_string() })
+        .map(|d| {
+            if d == 0 {
+                "zero".to_string()
+            } else {
+                ONES[d as usize].to_string()
+            }
+        })
         .collect()
 }

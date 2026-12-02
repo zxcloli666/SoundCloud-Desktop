@@ -1,6 +1,7 @@
 mod actions;
 mod chat;
 mod chat_follow;
+mod configs;
 mod decrypt;
 mod device;
 mod drops;
@@ -19,6 +20,7 @@ mod rooms;
 mod setup;
 mod tray;
 mod updates;
+mod voice;
 
 pub use chat::ChatSetup;
 pub use host::{Host, StartError};

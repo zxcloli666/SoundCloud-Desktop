@@ -1,5 +1,6 @@
 mod cover;
 mod driver;
+mod headset;
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "macos")]
@@ -23,10 +24,12 @@ use tokio::sync::{broadcast, mpsc};
 use tokio::task::AbortHandle;
 
 use crate::driver::NoopDriver;
+use crate::headset::HookSlot;
 use crate::session::{SessionArgs, ShellCallback};
 
 pub use crate::cover::LocalCovers;
 pub use crate::driver::MediaKeysDriver;
+pub use crate::headset::{HeadsetHook, HeadsetKey, Replay};
 pub use crate::metadata::{cover_url_of, duration_of, metadata_of, secs_to_duration};
 pub use crate::platform::{DISPLAY_NAME, MPRIS_BUS_SUFFIX, MainThread, SEEK_STEP_SECS};
 pub use crate::session::POSITION_SYNC_INTERVAL;
@@ -125,6 +128,7 @@ struct Inner {
     disabled: bool,
     stopped: AtomicBool,
     shell_tx: broadcast::Sender<MediaShellEvent>,
+    headset: HookSlot,
     running: Mutex<Option<Running>>,
 }
 
@@ -139,6 +143,14 @@ impl MediaKeysHandle {
             return;
         }
         self.inner.driver.attach_window(hwnd);
+    }
+
+    pub fn set_headset(&self, hook: Option<Arc<dyn HeadsetHook>>) {
+        *self
+            .inner
+            .headset
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = hook;
     }
 
     pub fn shell_events(&self) -> broadcast::Receiver<MediaShellEvent> {
@@ -178,6 +190,7 @@ pub fn register(app: &mut Builder, config: MediaKeysConfig, player: Player) -> M
     };
 
     let (shell_tx, _) = broadcast::channel(SHELL_CAPACITY);
+    let headset = HookSlot::default();
     let task = (!disabled).then(|| {
         let args = SessionArgs {
             driver: Arc::clone(&driver),
@@ -185,6 +198,7 @@ pub fn register(app: &mut Builder, config: MediaKeysConfig, player: Player) -> M
             store: app.store().clone(),
             events_rx,
             shell_tx: shell_tx.clone(),
+            headset: headset.clone(),
             on_shell,
             local_covers,
             sync_interval,
@@ -198,6 +212,7 @@ pub fn register(app: &mut Builder, config: MediaKeysConfig, player: Player) -> M
             disabled,
             stopped: AtomicBool::new(false),
             shell_tx,
+            headset,
             running: Mutex::new(Some(Running { task })),
         }),
     };

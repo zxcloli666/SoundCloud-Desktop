@@ -1,4 +1,4 @@
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use sc_app::Builder;
@@ -8,6 +8,7 @@ use scd_settings::DesktopSettingsHandle;
 
 use crate::handle::{Clock, VoiceHandle};
 use crate::held::Held;
+use crate::host::{self, Slices, VoiceHost};
 use crate::legacy::{self, Reading};
 use crate::rpc;
 use crate::types::{VoiceConfig, VoiceLanguage};
@@ -31,6 +32,7 @@ pub struct VoiceDeps {
     pub settings: SettingsHandle,
     pub desktop: DesktopSettingsHandle,
     pub clock: Clock,
+    pub host: Option<VoiceHost>,
 }
 
 pub fn system_clock() -> Clock {
@@ -48,6 +50,7 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
         settings,
         desktop,
         clock,
+        host,
     } = deps;
     let fresh = !store.root().join(format!("{CONFIG_DOC}.json")).exists();
     let config_doc = store.doc::<VoiceConfig>(CONFIG_DOC)?;
@@ -75,6 +78,8 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
         }
     }
     let now = clock.clone();
+    let names: Arc<Mutex<Vec<String>>> = Arc::default();
+    let named = names.clone();
     let handle = VoiceHandle {
         config: Held::new(
             config_doc.clone(),
@@ -94,17 +99,25 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
         wake: Held::new(
             wake_doc.clone(),
             app.slice(WAKE_KEY, view(&wake_doc.get(), clock())),
-            Arc::new(move |marks| view(marks, now())),
+            Arc::new(move |marks| {
+                let mut shown = view(marks, now());
+                shown.names = named.lock().unwrap_or_else(PoisonError::into_inner).clone();
+                shown
+            }),
         ),
+        names,
         readings: readings_doc,
         desktop,
         clock,
         ticker: Arc::new(Mutex::new(None)),
+        stopper: Arc::default(),
     };
     handle.refresh_wake();
     start_ticker(app, &handle);
     app.provide(handle.clone());
     rpc::register_methods(app);
+    let slices = Slices::register(app);
+    host::attach(app, &handle, slices, host);
     Ok(handle)
 }
 

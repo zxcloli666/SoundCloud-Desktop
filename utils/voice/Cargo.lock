@@ -2138,6 +2138,7 @@ dependencies = [
 name = "voice-audio"
 version = "0.1.0"
 dependencies = [
+ "block2",
  "cpal",
  "hound",
  "objc2",

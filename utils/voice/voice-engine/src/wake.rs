@@ -96,6 +96,18 @@ impl Ear {
         }
     }
 
+    pub fn names(language: Language, voice: &str) -> Vec<&'static str> {
+        let mut names: Vec<&'static str> = Vec::new();
+        for table in [assistant(language), character(language, voice)] {
+            for name in table.sure {
+                if !names.contains(name) {
+                    names.push(name);
+                }
+            }
+        }
+        names
+    }
+
     pub fn call<'a>(&self, text: &'a str) -> Option<Call<'a>> {
         self.heard(text, self.keen)
     }
@@ -283,6 +295,22 @@ mod tests {
             Some(Call::Sure("включи кино"))
         );
         assert_eq!(ear.recall("включи кино"), None);
+    }
+
+    #[test]
+    fn the_names_list_comes_from_the_same_table_the_ear_hears() {
+        assert_eq!(
+            Ear::names(Language::Ru, voices::DEFAULT),
+            ["саунд", "лоля", "клоля", "флоля"]
+        );
+        assert_eq!(
+            Ear::names(Language::En, voices::MORIARTY),
+            ["sound", "mori"]
+        );
+        assert_eq!(Ear::names(Language::En, "af_heart"), ["sound"]);
+        for name in Ear::names(Language::Ru, voices::DEFAULT) {
+            assert!(loli(Language::Ru, USUAL).call(name).is_some());
+        }
     }
 
     #[test]

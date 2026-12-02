@@ -33,7 +33,10 @@ pub fn read(input: &mut impl Read) -> io::Result<Frame> {
     let id = u32::from_le_bytes([head[1], head[2], head[3], head[4]]);
     let size = u32::from_le_bytes([head[5], head[6], head[7], head[8]]) as usize;
     if size > MAX_PAYLOAD {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "frame is too large"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "frame is too large",
+        ));
     }
     let mut payload = vec![0u8; size];
     input.read_exact(&mut payload)?;
@@ -65,13 +68,19 @@ mod tests {
         assert_eq!((say.kind, say.id), (SAY, 7));
         assert_eq!(say.payload, "1\n300\nloli\nauto\nпривет".as_bytes());
         let cancel = read(&mut input).unwrap();
-        assert_eq!((cancel.kind, cancel.id, cancel.payload.len()), (CANCEL, 7, 0));
+        assert_eq!(
+            (cancel.kind, cancel.id, cancel.payload.len()),
+            (CANCEL, 7, 0)
+        );
         assert!(read(&mut input).is_err());
     }
 
     #[test]
     fn audio_bytes_become_samples() {
-        let bytes: Vec<u8> = [0.5f32, -1.0].iter().flat_map(|s| s.to_le_bytes()).collect();
+        let bytes: Vec<u8> = [0.5f32, -1.0]
+            .iter()
+            .flat_map(|s| s.to_le_bytes())
+            .collect();
         assert_eq!(samples(&bytes), vec![0.5, -1.0]);
     }
 

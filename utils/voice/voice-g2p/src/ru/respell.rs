@@ -8,7 +8,18 @@ pub struct Letter {
     pub stressed: bool,
 }
 
-const GEN_EXCEPTIONS: &[&str] = &["много", "немного", "строго", "убого", "дорого", "нестрого", "ого", "недорого", "итого", "налого"];
+const GEN_EXCEPTIONS: &[&str] = &[
+    "много",
+    "немного",
+    "строго",
+    "убого",
+    "дорого",
+    "нестрого",
+    "ого",
+    "недорого",
+    "итого",
+    "налого",
+];
 
 const WHOLE: &[(&str, &str)] = &[
     ("что", "што"),
@@ -71,7 +82,12 @@ fn replace(letters: &mut Vec<Letter>, from: &str, to: &str) {
             let stressed = window.iter().any(|l| l.stressed);
             let mut new: Vec<Letter> = to
                 .iter()
-                .map(|c| Letter { c: *c, start: false, end: false, stressed: false })
+                .map(|c| Letter {
+                    c: *c,
+                    start: false,
+                    end: false,
+                    stressed: false,
+                })
                 .collect();
             if let Some(f) = new.first_mut() {
                 f.start = first.start;
@@ -112,13 +128,21 @@ pub fn respell(word: &Word) -> Vec<Letter> {
     let mut letters = letters_of(word);
     let text: String = word.letters.iter().collect();
     if let Some((_, to)) = WHOLE.iter().find(|(from, _)| *from == text) {
-        let stress_vowel_rank = word
-            .stress
-            .map(|s| word.letters[..s].iter().filter(|c| "аеёиоуыэюя".contains(**c)).count());
+        let stress_vowel_rank = word.stress.map(|s| {
+            word.letters[..s]
+                .iter()
+                .filter(|c| "аеёиоуыэюя".contains(**c))
+                .count()
+        });
         let mut new: Vec<Letter> = to
             .chars()
             .filter(|c| *c != '-')
-            .map(|c| Letter { c, start: false, end: false, stressed: false })
+            .map(|c| Letter {
+                c,
+                start: false,
+                end: false,
+                stressed: false,
+            })
             .collect();
         new[0].start = true;
         let last = new.len() - 1;
@@ -136,8 +160,12 @@ pub fn respell(word: &Word) -> Vec<Letter> {
         }
         return finish(new);
     }
-    let long_enough = word.letters.len() >= 4 || matches!(text.as_str(), "его" | "того" | "кого" | "чего" | "него");
-    if (text.ends_with("ого") || text.ends_with("его")) && long_enough && !GEN_EXCEPTIONS.contains(&text.as_str()) {
+    let long_enough = word.letters.len() >= 4
+        || matches!(text.as_str(), "его" | "того" | "кого" | "чего" | "него");
+    if (text.ends_with("ого") || text.ends_with("его"))
+        && long_enough
+        && !GEN_EXCEPTIONS.contains(&text.as_str())
+    {
         let n = letters.len();
         if n >= 3 {
             letters[n - 2].c = 'в';

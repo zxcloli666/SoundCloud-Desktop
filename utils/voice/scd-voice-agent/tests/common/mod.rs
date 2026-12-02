@@ -72,7 +72,18 @@ impl Started {
     }
 }
 
+pub mod http;
+pub mod rig;
+
 pub fn start(dir: &Path, language: Language) -> Started {
+    start_with(dir, language, |_| None)
+}
+
+pub fn start_with(
+    dir: &Path,
+    language: Language,
+    wire: impl FnOnce(&mut sc_app::Builder) -> Option<scd_voice_agent::VoiceHost>,
+) -> Started {
     let runtime = tokio::runtime::Handle::current();
     let store =
         Store::new(dir.join("state"), runtime.clone()).with_throttle(Duration::from_millis(20));
@@ -99,6 +110,7 @@ pub fn start(dir: &Path, language: Language) -> Started {
     let desktop = scd_settings::register(&mut builder, &store, &keychain).unwrap();
     let time = Arc::new(AtomicI64::new(NOW));
     let clock = time.clone();
+    let host = wire(&mut builder);
     let voice = register(
         &mut builder,
         VoiceDeps {
@@ -106,6 +118,7 @@ pub fn start(dir: &Path, language: Language) -> Started {
             settings,
             desktop: desktop.clone(),
             clock: Arc::new(move || clock.load(Ordering::SeqCst)),
+            host,
         },
     )
     .unwrap();

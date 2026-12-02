@@ -10,10 +10,12 @@ use crate::held::Held;
 use crate::history::VoiceHistoryRow;
 use crate::legacy::Reading;
 use crate::patch::{VoicePatch, apply};
-use crate::types::{VoiceConfig, VoiceConfigView};
+use crate::types::{VoiceConfig, VoiceConfigView, VoiceHeadsetGesture};
 use crate::wake::{VoiceWake, WakeMark, prune};
 
 pub type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
+
+type Stop = Box<dyn FnOnce() + Send>;
 
 #[derive(Clone)]
 pub struct VoiceHandle {
@@ -21,10 +23,12 @@ pub struct VoiceHandle {
     pub(crate) history: Held<Vec<VoiceHistoryRow>, Vec<VoiceHistoryRow>>,
     pub(crate) notes: Held<Vec<String>, Vec<String>>,
     pub(crate) wake: Held<Vec<WakeMark>, VoiceWake>,
+    pub(crate) names: Arc<Mutex<Vec<String>>>,
     pub(crate) readings: Doc<Vec<Reading>>,
     pub(crate) desktop: DesktopSettingsHandle,
     pub(crate) clock: Clock,
     pub(crate) ticker: Arc<Mutex<Option<AbortHandle>>>,
+    pub(crate) stopper: Arc<Mutex<Option<Stop>>>,
 }
 
 impl VoiceHandle {
@@ -79,6 +83,21 @@ impl VoiceHandle {
         });
     }
 
+    pub(crate) fn set_stopper(&self, stop: Stop) {
+        *self.stopper.lock().unwrap_or_else(PoisonError::into_inner) = Some(stop);
+    }
+
+    pub fn now(&self) -> i64 {
+        (self.clock)()
+    }
+
+    pub(crate) fn bind_headset(&self, gesture: VoiceHeadsetGesture) {
+        let _ = self.config.change(|config| -> Result<(), Infallible> {
+            config.activation.headset = gesture;
+            Ok(())
+        });
+    }
+
     pub fn mark_wake(&self, ok: bool) {
         let now = (self.clock)();
         let _ = self.wake.change(|marks| -> Result<(), Infallible> {
@@ -86,6 +105,11 @@ impl VoiceHandle {
             prune(marks, now);
             Ok(())
         });
+    }
+
+    pub fn set_wake_names(&self, names: Vec<String>) {
+        *self.names.lock().unwrap_or_else(PoisonError::into_inner) = names;
+        self.refresh_wake();
     }
 
     pub fn refresh_wake(&self) {
@@ -112,6 +136,14 @@ impl VoiceHandle {
             .take();
         if let Some(ticker) = ticker {
             ticker.abort();
+        }
+        let stopper = self
+            .stopper
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take();
+        if let Some(stop) = stopper {
+            stop();
         }
     }
 }

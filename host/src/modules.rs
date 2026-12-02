@@ -1,13 +1,11 @@
 use std::sync::Arc;
 
 use sc_api::Api;
-use sc_app::{Builder, Config};
+use sc_app::Builder;
 use sc_app_icon::AppIcon;
 use sc_link::Link;
-use sc_net::{HealthHandle, Net, NetConfig};
-use sc_netcheck::NetCheckConfig;
+use sc_net::{HealthHandle, Net};
 use sc_notify::Notifier;
-use sc_scrobble::{LastfmKeys, ScrobbleConfig};
 use sc_store::Store;
 use scd_app_icon::SystemDriver;
 use scd_badge::BadgeHandle;
@@ -16,20 +14,20 @@ use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_instance::{InstanceHandle, OnLink};
 use scd_media_keys::{MediaKeysHandle, MediaShellEvent};
-use scd_netprobe::{OsNetProbe, OsSystemProxy};
 use scd_notify::NotifyHandle;
 use scd_obs::ObsHandle;
 use scd_opener::SystemOpener;
 use scd_themes::ThemesHandle;
 use scd_tray::{TrayAction, TrayHandle};
 use scd_updater::UpdaterHandle;
-use scd_voice_agent::{VoiceDeps, VoiceHandle};
+use scd_voice_agent::VoiceHandle;
 use scd_wallpaper::WallpaperHandle;
 use tokio::sync::watch;
 use tokio::task::AbortHandle;
 
 use crate::chat::{self, Wiring};
 use crate::chat_follow::{self, Follow};
+use crate::configs::{net_config, netcheck_config, scrobble_config};
 use crate::host::StartError;
 use crate::hotkeys;
 use crate::import;
@@ -42,9 +40,9 @@ use crate::rooms;
 use crate::setup::Setup;
 use crate::tray;
 use crate::updates;
+use crate::voice;
 
 const STATE_DIR: &str = "state";
-const CLIENT_PREFIX: &str = "tauri";
 
 pub struct Handles {
     pub health: Option<HealthHandle>,
@@ -101,7 +99,8 @@ pub fn register(
     let auth = sc_auth::register(app, &store, &api)?;
     let scrobbler =
         sc_scrobble::register(app, net.clone(), &store, scrobble_config(setup.scrobble))?;
-    let (player, library, lyrics, local) = playback::register(
+    let storage = setup.bases.storage.clone();
+    let (player, library, lyrics, local, audio) = playback::register(
         app,
         Playback {
             net: net.clone(),
@@ -179,6 +178,7 @@ pub fn register(
             title: title.clone(),
         },
     );
+    let voice_api = api.clone();
     let mut room_deps = sc_rooms::Deps::new(api, auth, player.clone(), settings.clone());
     room_deps.chat = Some(chats.chat);
     let rooms = sc_rooms::register(app, room_deps);
@@ -216,6 +216,7 @@ pub fn register(
     );
     lyrics::follow(app, lyrics, discord.clone(), desktop.clone());
     rooms::follow(app, rooms, discord.clone());
+    let voice_net = net.clone();
     let obs = scd_obs::register(
         app,
         setup.obs,
@@ -237,13 +238,19 @@ pub fn register(
             }),
         player,
     );
-    let voice = scd_voice_agent::register(
+    let voice = voice::register(
         app,
-        VoiceDeps {
+        voice::Wiring {
+            setup: setup.voice,
+            api: voice_api,
+            net: voice_net,
+            audio,
+            hotkeys: hotkeys.clone(),
+            media_keys: media_keys.clone(),
+            storage,
             store,
             settings,
             desktop,
-            clock: scd_voice_agent::system_clock(),
         },
     )?;
     Ok(Handles {
@@ -275,38 +282,5 @@ fn on_link(link: Link) -> OnLink {
             tracing::warn!(%error, "ignored an invalid app link");
             false
         }
-    })
-}
-
-fn net_config(config: &Config, images_upstream: String) -> NetConfig {
-    let mut net = NetConfig::new(&config.data_dir, &config.cache_dir);
-    net.images_upstream = images_upstream;
-    net.client_prefix = CLIENT_PREFIX.to_owned();
-    net.user_agent = format!("soundcloud-desktop-health/{}", config.version);
-    net.app_version = config.version.clone();
-    net.system_proxy = Some(Arc::new(OsSystemProxy::new()));
-    net.dns_not_found_texts = scd_netprobe::dns_not_found_texts();
-    net
-}
-
-fn netcheck_config() -> NetCheckConfig {
-    NetCheckConfig {
-        probe: Some(Arc::new(OsNetProbe::new())),
-        ..NetCheckConfig::default()
-    }
-}
-
-fn scrobble_config(endpoints: sc_scrobble::Endpoints) -> ScrobbleConfig {
-    ScrobbleConfig {
-        lastfm: lastfm_keys(),
-        endpoints,
-        ..ScrobbleConfig::default()
-    }
-}
-
-fn lastfm_keys() -> Option<LastfmKeys> {
-    Some(LastfmKeys {
-        key: option_env!("LASTFM_API_KEY")?.to_owned(),
-        secret: option_env!("LASTFM_API_SECRET")?.to_owned(),
     })
 }

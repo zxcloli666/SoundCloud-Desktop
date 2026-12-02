@@ -169,6 +169,8 @@ pub enum Event {
     Spoke(Spoke),
     Heard(HeardEvent),
     Wake(WakeEvent),
+    Previewing,
+    Previewed,
 }
 
 impl Event {
@@ -185,6 +187,8 @@ impl Event {
             Event::Spoke(_) => "voice:spoke",
             Event::Heard(_) => "voice:heard",
             Event::Wake(_) => "voice:wake",
+            Event::Previewing => "voice:previewing",
+            Event::Previewed => "voice:previewed",
         }
     }
 

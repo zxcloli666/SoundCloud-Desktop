@@ -227,6 +227,7 @@ impl Core {
             Msg::Previewed(r#gen) => {
                 if self.preview == Some(r#gen) {
                     self.preview = None;
+                    self.emit(Event::Previewed);
                     self.emit_state(self.state(), None);
                 }
             }

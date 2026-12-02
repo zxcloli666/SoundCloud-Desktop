@@ -49,6 +49,10 @@ impl Store {
         Store::with_manifest(root, Manifest::embedded(), fetch, Options::default())
     }
 
+    pub fn at(root: impl Into<PathBuf>, base: &str, fetch: Arc<dyn Fetch>) -> Store {
+        Store::with_manifest(root, Manifest::embedded_at(base), fetch, Options::default())
+    }
+
     pub fn with_manifest(
         root: impl Into<PathBuf>,
         manifest: Manifest,

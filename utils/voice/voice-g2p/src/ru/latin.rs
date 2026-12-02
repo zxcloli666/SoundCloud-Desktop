@@ -1,8 +1,32 @@
 use super::latin_table::ALIASES;
 
 const LETTERS: [&str; 26] = [
-    "эй", "би", "си", "ди", "и", "эф", "джи", "эйч", "ай", "джей", "кей", "эл", "эм", "эн", "оу",
-    "пи", "кью", "ар", "эс", "ти", "ю", "ви", "дабл-ю", "икс", "уай", "зед",
+    "эй",
+    "би",
+    "си",
+    "ди",
+    "и",
+    "эф",
+    "джи",
+    "эйч",
+    "ай",
+    "джей",
+    "кей",
+    "эл",
+    "эм",
+    "эн",
+    "оу",
+    "пи",
+    "кью",
+    "ар",
+    "эс",
+    "ти",
+    "ю",
+    "ви",
+    "дабл-ю",
+    "икс",
+    "уай",
+    "зед",
 ];
 
 const MULTI: &[(&str, &str)] = &[
@@ -53,7 +77,13 @@ fn is_vowel(c: char) -> bool {
     matches!(c, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
 }
 
-fn single(c: char, next: Option<char>, first: bool, prev_vowel: bool, next_vowel: bool) -> &'static str {
+fn single(
+    c: char,
+    next: Option<char>,
+    first: bool,
+    prev_vowel: bool,
+    next_vowel: bool,
+) -> &'static str {
     match c {
         'a' => "э",
         'e' => "э",
@@ -124,7 +154,11 @@ fn transliterate(word: &str) -> String {
     let magic = magic_e(&chars);
     let mut out = String::new();
     let mut i = 0;
-    let end = if magic.is_some() { chars.len() - 1 } else { chars.len() };
+    let end = if magic.is_some() {
+        chars.len() - 1
+    } else {
+        chars.len()
+    };
     'outer: while i < end {
         let rest: String = chars[i..end].iter().collect();
         if Some(i) == magic {
@@ -186,7 +220,11 @@ pub fn read_word(word: &str) -> String {
     }
     let letters = word.chars().filter(|c| c.is_ascii_alphabetic()).count();
     let upper = word.chars().filter(|c| c.is_ascii_uppercase()).count();
-    if letters >= 2 && letters <= 5 && upper == letters && !lower.chars().any(|c| "aeiouy".contains(c)) {
+    if letters >= 2
+        && letters <= 5
+        && upper == letters
+        && !lower.chars().any(|c| "aeiouy".contains(c))
+    {
         return spell(word);
     }
     if letters >= 2 && letters <= 3 && upper == letters {

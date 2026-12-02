@@ -1,5 +1,6 @@
 use sherpa_onnx::{
-    GenerationConfig, OfflineTts, OfflineTtsConfig, OfflineTtsKokoroModelConfig, OfflineTtsModelConfig,
+    GenerationConfig, OfflineTts, OfflineTtsConfig, OfflineTtsKokoroModelConfig,
+    OfflineTtsModelConfig,
 };
 use std::path::Path;
 use std::time::Instant;
@@ -32,7 +33,9 @@ impl Kokoro {
             max_num_sentences: 1,
             ..Default::default()
         };
-        Some(Kokoro { tts: OfflineTts::create(&config)? })
+        Some(Kokoro {
+            tts: OfflineTts::create(&config)?,
+        })
     }
 
     pub fn speak(&self, sentences: &[String], sid: i32, speed: f32) -> Option<Spoken> {
@@ -47,7 +50,9 @@ impl Kokoro {
             ..Default::default()
         };
         let started = Instant::now();
-        let audio = self.tts.generate_with_config("", &config, None::<fn(&[f32], f32) -> bool>)?;
+        let audio = self
+            .tts
+            .generate_with_config("", &config, None::<fn(&[f32], f32) -> bool>)?;
         let compute = started.elapsed().as_secs_f64();
         let rate = audio.sample_rate();
         let mut samples = audio.samples().to_vec();
