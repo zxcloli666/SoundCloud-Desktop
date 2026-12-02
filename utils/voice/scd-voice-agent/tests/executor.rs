@@ -64,6 +64,7 @@ fn rig(language: sc_settings::Language) -> Rig {
         undo: Shown::new(undo),
         sink: sink.clone(),
         source: |_| scd_voice_agent::VoiceSource::Typed,
+        chat: None,
     });
     Rig {
         runner,
@@ -168,6 +169,7 @@ async fn a_refused_step_waits_for_the_reread_and_goes_on_when_there_is_none() {
         intent: VoiceIntent::Pause,
         entity: None,
         refusal: Some("busy".into()),
+        chat: None,
     };
     rig.sink.reread_ok.store(true, Ordering::SeqCst);
     rig.runner.finish(&cmd, refused());

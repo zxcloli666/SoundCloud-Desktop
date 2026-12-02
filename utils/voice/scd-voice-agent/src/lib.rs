@@ -1,3 +1,4 @@
+pub mod chat;
 mod exec;
 mod handle;
 mod held;
@@ -17,12 +18,14 @@ mod register;
 mod rpc;
 mod shown;
 mod texts;
+pub mod tools;
 mod types;
 mod voices;
 mod wake;
 
 pub use exec::{
-    Deps, Playing, Port, Repeat, Runner, Sink, StepKind, StepResult, TARGETS, View, invoke,
+    ChatRunner, Context, Deps, Playing, Port, Repeat, Runner, Sink, Stack, StepKind, StepResult,
+    TARGETS, View, execute, invoke,
 };
 pub use handle::{Clock, VoiceHandle};
 pub use history::{
@@ -45,7 +48,7 @@ pub use island::{
 pub use legacy::{READINGS_CAP, Reading};
 pub use library::{Answer, Later, Lists, Said, Source};
 pub use live::*;
-pub use notes::{NOTE_MAX, NOTES_CAP};
+pub use notes::{Forgot, Kept, NOTE_MAX, NOTES_CAP, add_note, drop_note};
 pub use patch::{
     VoiceActivationPatch, VoiceBoostsPatch, VoiceFollowPatch, VoiceListenPatch, VoiceListenerPatch,
     VoicePatch, VoiceRelationPatch, VoiceSpeakPatch, VoiceWakePatch,
@@ -57,6 +60,7 @@ pub use register::{
 pub use rpc::VoiceNoteArgs;
 pub use shown::Shown;
 pub use texts::{Reply, ReplyKey, Vars, address_of, reply};
+pub use tools::{ARG_TEXT_MAX, NotesPort, Ran, Registry, TOOL_TARGETS, Tool, ToolEnv, ToolRun};
 pub use types::*;
 pub use voices::{DEFAULT_VOICE, VoiceGender, has_server_voice, known_voice, voice_gender};
 pub use wake::{VoiceWake, VoiceWakeHour, WAKE_WINDOW_MS, WakeMark};

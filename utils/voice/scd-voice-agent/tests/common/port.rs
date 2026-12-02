@@ -15,6 +15,7 @@ pub fn track(n: u32) -> Playing {
         urn: format!("soundcloud:tracks:{n}"),
         title: format!("Title {n}"),
         artist: format!("Artist {n}"),
+        duration: 200.0,
     }
 }
 
@@ -74,6 +75,12 @@ impl Port for Fake {
             "player.set_volume" => {
                 self.change(|v| v.volume = args["volume"].as_u64().unwrap_or(0) as u32)
             }
+            "player.set_rate" => {
+                self.change(|v| {
+                    v.rate = sc_player::clamp_rate(args["rate"].as_f64().unwrap_or(1.0))
+                });
+            }
+            "player.reset_rate" => self.change(|v| v.rate = sc_player::RATE_DEFAULT),
             "player.set_repeat" => self.change(|v| v.repeat = Repeat::All),
             "library.play" => {
                 if !*self.plays.lock().unwrap() {

@@ -17,7 +17,7 @@ mod server;
 mod setup;
 mod slices;
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use sc_app::Builder;
@@ -127,12 +127,23 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         .permission
         .unwrap_or_else(|| Arc::new(SystemPermission { main: setup.main }));
     let star = follow::premium(app.store());
+    let chat_slot: Arc<Mutex<Option<Arc<crate::chat::ChatSession>>>> = Arc::default();
     let cancelling = engine.clone();
+    let cancelling_chat = chat_slot.clone();
     let island = Island::new(
         slices.island.clone(),
         rt.clone(),
         handle.clock.clone(),
-        Arc::new(move || cancelling.send(Command::Cancel)),
+        Arc::new(move || {
+            if let Some(chat) = cancelling_chat
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .clone()
+            {
+                chat.cancel_all();
+            }
+            cancelling.send(Command::Cancel);
+        }),
     );
     let link = Arc::new(Link {
         engine: engine.clone(),
@@ -147,7 +158,10 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         commands: setup.commands,
         island,
         exec: Default::default(),
-        star: star.into(),
+        chat: chat_slot,
+        app_store: app.store().clone(),
+        applied: Default::default(),
+        star: Arc::new(star.into()),
         meter: false.into(),
         devices: Default::default(),
         watching: Default::default(),
@@ -163,6 +177,14 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
     let quitting = link.clone();
     handle.set_stopper(Box::new(move || {
         quitting.island.shutdown();
+        if let Some(chat) = quitting
+            .chat
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take()
+        {
+            chat.shutdown();
+        }
         quitting
             .exec
             .lock()

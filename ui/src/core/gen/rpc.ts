@@ -925,6 +925,7 @@ export type VoiceAddress = "informal" | "formal";
 export type VoiceAnswerArgs = { choice: string, };
 export type VoiceBoostsConfig = { artists: Array<string>, spoken: Array<string>, };
 export type VoiceBoostsPatch = { artists?: Array<string>, spoken?: Array<string>, };
+export type VoiceChat = { busy: boolean, phase: VoiceChatPhase | null, talkMode: boolean, restingUntil: number | null, disarmUntil: number | null, };
 export type VoiceChatPhase = "live" | "done" | "failed";
 export type VoiceConfigView = { gender: VoiceGender, enabled: boolean, language: VoiceLanguage, activation: VoiceActivationConfig, listen: VoiceListenConfig, speak: VoiceSpeakConfig, duck: number, echo: VoiceEchoMode, llm: boolean, boosts: VoiceBoostsConfig, listener: VoiceListenerConfig, relation: VoiceRelationConfig, follow: VoiceFollowConfig, };
 export type VoiceDevice = { id: string, name: string, transport: string, default: boolean, paired: string | null, };
@@ -969,6 +970,7 @@ export type VoicePreviewArgs = { voice: string, };
 export type VoiceRelationConfig = { role: VoiceRelationRole | null, own: string, };
 export type VoiceRelationPatch = { role?: VoiceRelationRole | null, own?: string, };
 export type VoiceRelationRole = "friend" | "assistant" | "butler" | "mentor" | "own";
+export type VoiceReply = { id: string, text: string, marks: Array<VoiceToolMark>, done: boolean, failed: string | null, };
 export type VoiceRowReply = { voice: string, text: string, marks: Array<VoiceToolMark>, failed?: string, };
 export type VoiceRowResult = "done" | "asked" | "not_found" | "failed" | "ignored" | "replied";
 export type VoiceSource = "hotkey" | "headset" | "wake" | "button" | "hud" | "typed";
@@ -1549,6 +1551,7 @@ export type Methods = {
   "video.set_env": { args: VideoEnvArgs, out: null };
   "voice.answer": { args: VoiceAnswerArgs, out: null };
   "voice.cancel": { args: null, out: null };
+  "voice.chat_cancel": { args: null, out: null };
   "voice.headset_learn": { args: null, out: null };
   "voice.headset_learn_stop": { args: null, out: null };
   "voice.history_clear": { args: null, out: null };
@@ -1559,6 +1562,7 @@ export type Methods = {
   "voice.model_cancel": { args: VoiceModelArgs, out: null };
   "voice.model_delete": { args: VoiceModelArgs, out: null };
   "voice.model_download": { args: VoiceModelArgs, out: null };
+  "voice.notes_arm": { args: null, out: null };
   "voice.notes_clear": { args: null, out: null };
   "voice.notes_forget": { args: VoiceNoteArgs, out: null };
   "voice.patch": { args: VoicePatch, out: VoiceConfigView };
@@ -1696,6 +1700,7 @@ export type Slices = {
   "video.sync": VideoSync;
   "voice.access": VoiceAccess;
   "voice.activation": VoiceActivation;
+  "voice.chat": VoiceChat;
   "voice.config": VoiceConfigView;
   "voice.devices": VoiceDevices;
   "voice.heard": VoiceHeard;
@@ -1704,6 +1709,7 @@ export type Slices = {
   "voice.models": VoiceModels;
   "voice.notes": Array<string>;
   "voice.preview": VoicePreview;
+  "voice.reply": VoiceReply;
   "voice.state": VoiceState;
   "voice.undo": VoiceUndo | null;
   "voice.wake": VoiceWake;

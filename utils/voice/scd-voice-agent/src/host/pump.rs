@@ -6,6 +6,7 @@ use voice_engine::{Command, Event, Outcome, State};
 
 use super::link::Link;
 use crate::history::VoiceSource;
+use crate::island::VoiceIslandView;
 use crate::live::{VoiceError, VoiceHeard, VoiceLevel, VoicePhase, VoicePreview};
 
 const HEARD_EVERY: Duration = Duration::from_millis(100);
@@ -67,6 +68,15 @@ impl Pump {
                 let next = phase(event.state);
                 let was = slices.state.get().phase;
                 let previewing = slices.preview.get().playing.is_some();
+                if let Some(chat) = self.link.chat_session() {
+                    chat.set_talking(event.talking);
+                    if next == VoicePhase::Listening
+                        && !event.follow
+                        && was != VoicePhase::Listening
+                    {
+                        chat.interrupt();
+                    }
+                }
                 self.link
                     .island
                     .state(next, Some(source(event.source)), event.follow, previewing);
@@ -87,6 +97,16 @@ impl Pump {
             }
             Event::Level(level) => self.level(level.input, level.rms),
             Event::Partial(partial) => {
+                let state = slices.state.get();
+                if state.phase == VoicePhase::Listening
+                    && state.follow
+                    && !partial.text.trim().is_empty()
+                    && !matches!(self.link.island.view(), VoiceIslandView::Listening { .. })
+                {
+                    self.link.island.set(VoiceIslandView::Listening {
+                        source: state.source,
+                    });
+                }
                 self.pending = Some(partial.text);
                 if self.wrote.elapsed() >= HEARD_EVERY {
                     self.flush();
@@ -97,8 +117,11 @@ impl Pump {
                 self.wrote = Instant::now();
                 slices.heard.put(VoiceHeard {
                     partial: String::new(),
-                    final_text: heard.heard,
+                    final_text: heard.heard.clone(),
                 });
+                if let Some(chat) = self.link.chat_session() {
+                    chat.start_ahead(&heard);
+                }
             }
             Event::Command(command) => {
                 tracing::info!(intent = command.intent, "voice command");
@@ -108,6 +131,10 @@ impl Pump {
                     partial: String::new(),
                     final_text: command.heard.clone(),
                 });
+                if let Some(chat) = self.link.chat_session() {
+                    chat.interrupt();
+                    chat.keep_ahead(&command.id);
+                }
                 let exec = self
                     .link
                     .exec
@@ -155,7 +182,12 @@ impl Pump {
             Event::Previewed => {
                 slices.preview.put(VoicePreview::default());
             }
-            Event::Cancelled(_) => tracing::debug!("voice turn cancelled"),
+            Event::Cancelled(turn) => {
+                tracing::debug!("voice turn cancelled");
+                if let Some(chat) = self.link.chat_session() {
+                    chat.on_engine_cancelled(&turn.id);
+                }
+            }
             Event::Trouble(trouble) => tracing::warn!(%trouble, "voice trouble"),
             Event::Timed(timed) => tracing::info!("{timed}"),
             Event::Spoke(spoke) => tracing::info!("{spoke}"),

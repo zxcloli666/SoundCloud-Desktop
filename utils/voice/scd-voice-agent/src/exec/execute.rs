@@ -4,11 +4,14 @@ use voice_engine::{CommandEvent, DecisionEvent, EntityEvent, Outcome};
 use super::perform::Run;
 use super::port::Port;
 use super::undo::{Stack, Step, keeps_queue, revert, scope_of};
+use crate::chat::failure::away_key;
+use crate::chat::step::{ChatStep, away_result, chat_result};
+use crate::chat::turn::TurnEnd;
 use crate::history::VoiceIntent;
 use crate::texts::{Reply, ReplyKey, Vars, entity_title, reply};
 use crate::types::{VoiceAddress, VoiceLanguage};
 
-pub const TARGETS: [&str; 11] = [
+pub const TARGETS: [&str; 14] = [
     "library.play",
     "library.like",
     "player.pause",
@@ -17,8 +20,11 @@ pub const TARGETS: [&str; 11] = [
     "player.prev",
     "player.seek",
     "player.set_volume",
+    "player.toggle_mute",
     "player.set_shuffle",
     "player.set_repeat",
+    "player.set_rate",
+    "player.reset_rate",
     "library.queue",
 ];
 
@@ -33,6 +39,8 @@ pub enum StepKind {
     NotFound,
     Failed,
     Ignored,
+    Chat,
+    Cancelled,
 }
 
 pub struct StepResult {
@@ -41,6 +49,17 @@ pub struct StepResult {
     pub intent: VoiceIntent,
     pub entity: Option<EntityEvent>,
     pub refusal: Option<String>,
+    pub chat: Option<TurnEnd>,
+}
+
+pub trait ChatRunner: Send + Sync {
+    fn run_chat(&self, cmd: &CommandEvent, stack: &mut Stack) -> ChatStep;
+}
+
+impl ChatRunner for crate::chat::ChatSession {
+    fn run_chat(&self, cmd: &CommandEvent, stack: &mut Stack) -> ChatStep {
+        self.run_step(cmd, stack)
+    }
 }
 
 pub struct Context<'a> {
@@ -48,13 +67,15 @@ pub struct Context<'a> {
     pub address: Option<VoiceAddress>,
     pub now: i64,
     pub stack: &'a mut Stack,
+    pub chat: Option<&'a dyn ChatRunner>,
+    pub refused: Option<&'a str>,
 }
 
 pub fn intent_of(name: &str) -> VoiceIntent {
     serde_json::from_value(Value::String(name.to_owned())).unwrap_or(VoiceIntent::None)
 }
 
-fn needs_track(intent: VoiceIntent) -> bool {
+pub fn needs_track(intent: VoiceIntent) -> bool {
     use VoiceIntent::*;
     matches!(
         intent,
@@ -91,6 +112,7 @@ fn result(
         intent: intent_of(cmd.intent),
         entity,
         refusal: None,
+        chat: None,
     }
 }
 
@@ -146,6 +168,54 @@ fn undone(cmd: &CommandEvent, port: &dyn Port, ctx: &mut Context) -> StepResult 
     result(StepKind::Done, say(ReplyKey::Undo), cmd, None, false)
 }
 
+fn talk(cmd: &CommandEvent, ctx: &mut Context) -> StepResult {
+    let help = intent_of(cmd.intent) == VoiceIntent::Help;
+    let you = Vars::you(ctx.address);
+    let plain = if help {
+        result(
+            StepKind::Done,
+            reply(ctx.language, ReplyKey::Help, &you),
+            cmd,
+            None,
+            false,
+        )
+    } else {
+        result(
+            StepKind::Ignored,
+            Reply::of("", cmd.heard.clone()),
+            cmd,
+            None,
+            false,
+        )
+    };
+    let Some(chat) = ctx.chat else {
+        return plain;
+    };
+    if cmd.heard.trim().is_empty() {
+        return plain;
+    }
+    if cmd.chatless {
+        if help {
+            return plain;
+        }
+        let line = reply(ctx.language, away_key(ctx.refused), &you);
+        return away_result(cmd, line);
+    }
+    let step = chat.run_chat(cmd, ctx.stack);
+    let res = chat_result(cmd, step, plain);
+    if help && res.kind == StepKind::Failed {
+        result(
+            StepKind::Done,
+            reply(ctx.language, ReplyKey::Help, &you),
+            cmd,
+            None,
+            false,
+        )
+    } else {
+        res
+    }
+}
+
 pub fn execute(cmd: &CommandEvent, port: &dyn Port, ctx: &mut Context) -> StepResult {
     let intent = intent_of(cmd.intent);
     let say = |key| reply(ctx.language, key, &Vars::default());
@@ -154,19 +224,7 @@ pub fn execute(cmd: &CommandEvent, port: &dyn Port, ctx: &mut Context) -> StepRe
         return asked(cmd, ctx, &first.entity, second);
     }
     match intent {
-        VoiceIntent::Help => {
-            let said = reply(ctx.language, ReplyKey::Help, &Vars::you(ctx.address));
-            return result(StepKind::Done, said, cmd, None, false);
-        }
-        VoiceIntent::None => {
-            return result(
-                StepKind::Ignored,
-                Reply::of("", cmd.heard.clone()),
-                cmd,
-                None,
-                false,
-            );
-        }
+        VoiceIntent::Help | VoiceIntent::None => return talk(cmd, ctx),
         VoiceIntent::Undo => return undone(cmd, port, ctx),
         _ => {}
     }

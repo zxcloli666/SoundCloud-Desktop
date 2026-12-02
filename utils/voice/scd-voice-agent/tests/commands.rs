@@ -51,6 +51,8 @@ fn history(rig: &Rig) -> Vec<Value> {
 async fn quiet() -> common::http::Served {
     serve(|request| match request.route() {
         "/search/resolve" => Response::json(200, r#"{"results": {}}"#),
+        "/voice/chat" => Response::new(200, "event: quiet\ndata: {}\n\nevent: done\ndata: {}\n\n")
+            .header("content-type", "text/event-stream"),
         _ => Response::json(404, "{}"),
     })
     .await
@@ -176,8 +178,8 @@ async fn the_row_count_stays_within_the_cap_and_a_row_has_no_wrong_flag() {
     let rig = rig(plan(port.clone(), &api.base));
     enable(&rig).await;
     for _ in 0..3 {
-        rig.say("пауза");
         let seen = history(&rig).len();
+        rig.say("пауза");
         eventually_for("a row", 30, || {
             history(&rig).len() > seen || history(&rig).len() == 60
         })

@@ -31,6 +31,8 @@ pub const NAMED: &[&str] = &[
     "VoiceIslandEntity",
     "VoiceIslandItem",
     "VoiceChatPhase",
+    "VoiceReply",
+    "VoiceChat",
     "VoiceUndo",
     "VoiceUndoArgs",
     "VoiceHoldArgs",

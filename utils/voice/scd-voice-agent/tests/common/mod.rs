@@ -72,10 +72,14 @@ impl Started {
     }
 }
 
+pub mod chat;
 pub mod fakes;
 pub mod http;
 pub mod port;
 pub mod rig;
+pub mod session;
+pub mod sse;
+pub mod tools;
 
 pub fn start(dir: &Path, language: Language) -> Started {
     start_with(dir, language, |_| None)

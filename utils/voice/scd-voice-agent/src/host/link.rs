@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
 use scd_hotkeys::HotkeysHandle;
 use voice_audio::DeviceList;
@@ -9,8 +9,10 @@ use voice_models::{Cancel, Store};
 use voice_resolve::Library;
 
 use super::catalog::ApiCatalog;
+use super::follow::Applied;
 use super::setup::{Commands, Permission};
 use super::slices::Slices;
+use crate::chat::ChatSession;
 use crate::exec::Executor;
 use crate::handle::VoiceHandle;
 use crate::island::Island;
@@ -29,7 +31,10 @@ pub struct Link {
     pub commands: Option<Commands>,
     pub island: Island,
     pub exec: Mutex<Option<Executor>>,
-    pub star: AtomicBool,
+    pub chat: Arc<Mutex<Option<Arc<ChatSession>>>>,
+    pub app_store: sc_app::Store,
+    pub applied: Mutex<Applied>,
+    pub star: Arc<AtomicBool>,
     pub meter: AtomicBool,
     pub devices: Mutex<Option<DeviceList>>,
     pub watching: Mutex<Option<Arc<AtomicBool>>>,
@@ -57,5 +62,18 @@ impl Link {
 
     pub fn active(&self) -> bool {
         self.starred() && self.config().enabled
+    }
+
+    pub fn chat_session(&self) -> Option<Arc<ChatSession>> {
+        self.chat
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    pub fn cancel_chat(&self) {
+        if let Some(chat) = self.chat_session() {
+            chat.cancel_all();
+        }
     }
 }

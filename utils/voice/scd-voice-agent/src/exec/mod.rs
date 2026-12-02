@@ -1,5 +1,5 @@
 mod bridge;
-mod execute;
+pub(crate) mod execute;
 #[cfg(test)]
 mod execute_tests;
 mod executor;
@@ -9,15 +9,16 @@ mod fake;
 mod guard_tests;
 mod keys;
 mod perform;
-mod port;
+pub(crate) mod port;
 mod rows;
-mod undo;
+pub(crate) mod undo;
 #[cfg(test)]
 mod undo_tests;
-mod view;
+pub(crate) mod view;
 
 pub use bridge::AppBridge;
-pub use execute::{StepKind, StepResult, TARGETS};
+pub use execute::{ChatRunner, Context, StepKind, StepResult, TARGETS, execute};
 pub use executor::{Deps, Executor, Runner, Sink};
 pub use port::{Port, invoke};
+pub use undo::Stack;
 pub use view::{Playing, Repeat, View};

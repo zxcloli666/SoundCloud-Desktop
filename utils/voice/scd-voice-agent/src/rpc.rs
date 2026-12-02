@@ -17,6 +17,7 @@ pub(crate) fn register_methods(app: &mut Builder) {
     app.method("voice.patch", patch)
         .method("voice.history_clear", history_clear)
         .method("voice.notes_forget", notes_forget)
+        .method("voice.notes_arm", notes_arm)
         .method("voice.notes_clear", notes_clear);
 }
 
@@ -31,6 +32,11 @@ async fn history_clear(app: App, _: ()) -> Result<(), RpcError> {
 
 async fn notes_forget(app: App, args: VoiceNoteArgs) -> Result<(), RpcError> {
     app.state::<VoiceHandle>().forget_note(args.index as usize)
+}
+
+async fn notes_arm(app: App, _: ()) -> Result<(), RpcError> {
+    app.state::<VoiceHandle>().arm_notes();
+    Ok(())
 }
 
 async fn notes_clear(app: App, _: ()) -> Result<(), RpcError> {
