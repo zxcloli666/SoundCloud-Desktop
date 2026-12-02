@@ -1,0 +1,26 @@
+[package]
+name = "scd-voice-agent"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+workspace = "../../.."
+description = "Voice assistant host side: config, persistence, slices and rpc"
+
+[dependencies]
+sc-app.workspace = true
+sc-rpc.workspace = true
+sc-settings.workspace = true
+sc-store.workspace = true
+scd-hotkeys = { path = "../../scd-hotkeys" }
+scd-settings = { path = "../../scd-settings" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tokio = { version = "1.54.1", features = ["rt", "time"] }
+tracing = "0.1.44"
+ts-rs = { version = "12.0.1", features = ["serde-json-impl", "no-serde-warnings"] }
+
+[dev-dependencies]
+scd-keychain = { path = "../../scd-keychain" }
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "time"] }

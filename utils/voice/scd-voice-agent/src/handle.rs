@@ -1,0 +1,117 @@
+use std::convert::Infallible;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use sc_rpc::RpcError;
+use sc_store::{Doc, Error as StoreError};
+use scd_settings::DesktopSettingsHandle;
+use tokio::task::AbortHandle;
+
+use crate::held::Held;
+use crate::history::VoiceHistoryRow;
+use crate::legacy::Reading;
+use crate::patch::{VoicePatch, apply};
+use crate::types::{VoiceConfig, VoiceConfigView};
+use crate::wake::{VoiceWake, WakeMark, prune};
+
+pub type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
+
+#[derive(Clone)]
+pub struct VoiceHandle {
+    pub(crate) config: Held<VoiceConfig, VoiceConfigView>,
+    pub(crate) history: Held<Vec<VoiceHistoryRow>, Vec<VoiceHistoryRow>>,
+    pub(crate) notes: Held<Vec<String>, Vec<String>>,
+    pub(crate) wake: Held<Vec<WakeMark>, VoiceWake>,
+    pub(crate) readings: Doc<Vec<Reading>>,
+    pub(crate) desktop: DesktopSettingsHandle,
+    pub(crate) clock: Clock,
+    pub(crate) ticker: Arc<Mutex<Option<AbortHandle>>>,
+}
+
+impl VoiceHandle {
+    pub fn config(&self) -> VoiceConfig {
+        self.config.get()
+    }
+
+    pub fn history(&self) -> Vec<VoiceHistoryRow> {
+        self.history.get()
+    }
+
+    pub fn notes(&self) -> Vec<String> {
+        self.notes.get()
+    }
+
+    pub fn wake_marks(&self) -> Vec<WakeMark> {
+        self.wake.get()
+    }
+
+    pub fn readings(&self) -> Vec<Reading> {
+        self.readings.get()
+    }
+
+    pub fn patch(&self, patch: VoicePatch) -> Result<VoiceConfigView, RpcError> {
+        let desktop = self.desktop.get();
+        self.config
+            .change(|config| apply(config, patch, &desktop))?;
+        Ok(self.config.get().view())
+    }
+
+    pub fn clear_history(&self) {
+        let _ = self.history.change(|rows| -> Result<(), Infallible> {
+            rows.clear();
+            Ok(())
+        });
+    }
+
+    pub fn forget_note(&self, index: usize) -> Result<(), RpcError> {
+        self.notes.change(|notes| {
+            if index >= notes.len() {
+                return Err(RpcError::new(RpcError::BAD_ARGS, "no note at that index"));
+            }
+            notes.remove(index);
+            Ok(())
+        })
+    }
+
+    pub fn clear_notes(&self) {
+        let _ = self.notes.change(|notes| -> Result<(), Infallible> {
+            notes.clear();
+            Ok(())
+        });
+    }
+
+    pub fn mark_wake(&self, ok: bool) {
+        let now = (self.clock)();
+        let _ = self.wake.change(|marks| -> Result<(), Infallible> {
+            marks.push(WakeMark { at: now, ok });
+            prune(marks, now);
+            Ok(())
+        });
+    }
+
+    pub fn refresh_wake(&self) {
+        let now = (self.clock)();
+        let _ = self.wake.change(|marks| -> Result<(), Infallible> {
+            prune(marks, now);
+            Ok(())
+        });
+    }
+
+    pub async fn flush(&self) -> Result<(), StoreError> {
+        self.config.doc().flush().await?;
+        self.history.doc().flush().await?;
+        self.notes.doc().flush().await?;
+        self.wake.doc().flush().await?;
+        self.readings.flush().await
+    }
+
+    pub fn shutdown(&self) {
+        let ticker = self
+            .ticker
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take();
+        if let Some(ticker) = ticker {
+            ticker.abort();
+        }
+    }
+}

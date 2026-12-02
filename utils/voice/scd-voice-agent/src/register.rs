@@ -1,0 +1,132 @@
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use sc_app::Builder;
+use sc_settings::{Language, SettingsHandle};
+use sc_store::{Error as StoreError, Store};
+use scd_settings::DesktopSettingsHandle;
+
+use crate::handle::{Clock, VoiceHandle};
+use crate::held::Held;
+use crate::legacy::{self, Reading};
+use crate::rpc;
+use crate::types::{VoiceConfig, VoiceLanguage};
+use crate::wake::view;
+
+pub const CONFIG_KEY: &str = "voice.config";
+pub const HISTORY_KEY: &str = "voice.history";
+pub const NOTES_KEY: &str = "voice.notes";
+pub const WAKE_KEY: &str = "voice.wake";
+
+const CONFIG_DOC: &str = "voice-config";
+const HISTORY_DOC: &str = "voice-history";
+const NOTES_DOC: &str = "voice-notes";
+const WAKE_DOC: &str = "voice-wake";
+const READINGS_DOC: &str = "voice-readings";
+const LEGACY_FILE: &str = "sc-voice.json";
+const WAKE_REFRESH: Duration = Duration::from_secs(3600);
+
+pub struct VoiceDeps {
+    pub store: Store,
+    pub settings: SettingsHandle,
+    pub desktop: DesktopSettingsHandle,
+    pub clock: Clock,
+}
+
+pub fn system_clock() -> Clock {
+    Arc::new(|| {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|since| since.as_millis() as i64)
+            .unwrap_or_default()
+    })
+}
+
+pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, StoreError> {
+    let VoiceDeps {
+        store,
+        settings,
+        desktop,
+        clock,
+    } = deps;
+    let fresh = !store.root().join(format!("{CONFIG_DOC}.json")).exists();
+    let config_doc = store.doc::<VoiceConfig>(CONFIG_DOC)?;
+    let history_doc = store.doc(HISTORY_DOC)?;
+    let notes_doc = store.doc(NOTES_DOC)?;
+    let wake_doc = store.doc(WAKE_DOC)?;
+    let readings_doc = store.doc::<Vec<Reading>>(READINGS_DOC)?;
+    if fresh {
+        let defaults = VoiceConfig::defaults(app_language(&settings));
+        let legacy_path = app.config().data_dir.join(LEGACY_FILE);
+        match legacy::import(&legacy_path, &defaults, clock()) {
+            Some(imported) => {
+                tracing::info!(
+                    history = imported.history.len(),
+                    notes = imported.notes.len(),
+                    "imported the old voice file"
+                );
+                config_doc.set(imported.config);
+                history_doc.set(imported.history);
+                notes_doc.set(imported.notes);
+                wake_doc.set(imported.wake);
+                readings_doc.set(imported.readings);
+            }
+            None => config_doc.set(defaults),
+        }
+    }
+    let now = clock.clone();
+    let handle = VoiceHandle {
+        config: Held::new(
+            config_doc.clone(),
+            app.slice(CONFIG_KEY, config_doc.get().view()),
+            Arc::new(VoiceConfig::view),
+        ),
+        history: Held::new(
+            history_doc.clone(),
+            app.slice(HISTORY_KEY, history_doc.get()),
+            Arc::new(Vec::clone),
+        ),
+        notes: Held::new(
+            notes_doc.clone(),
+            app.slice(NOTES_KEY, notes_doc.get()),
+            Arc::new(Vec::clone),
+        ),
+        wake: Held::new(
+            wake_doc.clone(),
+            app.slice(WAKE_KEY, view(&wake_doc.get(), clock())),
+            Arc::new(move |marks| view(marks, now())),
+        ),
+        readings: readings_doc,
+        desktop,
+        clock,
+        ticker: Arc::new(Mutex::new(None)),
+    };
+    handle.refresh_wake();
+    start_ticker(app, &handle);
+    app.provide(handle.clone());
+    rpc::register_methods(app);
+    Ok(handle)
+}
+
+fn app_language(settings: &SettingsHandle) -> VoiceLanguage {
+    match settings.read(|settings| settings.language) {
+        Language::Ru => VoiceLanguage::Ru,
+        _ => VoiceLanguage::En,
+    }
+}
+
+fn start_ticker(app: &Builder, handle: &VoiceHandle) {
+    let ticking = handle.clone();
+    let task = app.runtime().spawn(async move {
+        let mut ticks = tokio::time::interval(WAKE_REFRESH);
+        ticks.tick().await;
+        loop {
+            ticks.tick().await;
+            ticking.refresh_wake();
+        }
+    });
+    *handle
+        .ticker
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(task.abort_handle());
+}

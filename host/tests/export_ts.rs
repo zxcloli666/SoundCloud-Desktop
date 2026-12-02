@@ -140,6 +140,10 @@ async fn export_typescript() {
         "import.save",
         "import.sync_enable",
         "import.sync_disconnect_ym",
+        "voice.patch",
+        "voice.history_clear",
+        "voice.notes_forget",
+        "voice.notes_clear",
     ];
     let slices = [
         sc_app::WINDOW_KEY,
@@ -225,6 +229,10 @@ async fn export_typescript() {
         sc_import::HISTORY_KEY,
         sc_import::SYNC_KEY,
         sc_import::CHUNK_FAMILY,
+        scd_voice_agent::CONFIG_KEY,
+        scd_voice_agent::HISTORY_KEY,
+        scd_voice_agent::NOTES_KEY,
+        scd_voice_agent::WAKE_KEY,
     ];
     let events = [
         sc_chat_app::OPEN_EVENT,
@@ -281,6 +289,10 @@ async fn export_typescript() {
         "PayNotice",
         "ImportState",
         "ImportNotice",
+        "VoiceConfigView",
+        "VoicePatch",
+        "VoiceHistoryRow",
+        "VoiceWake",
     ] {
         assert!(names.contains(chat_type), "{chat_type} missing");
     }

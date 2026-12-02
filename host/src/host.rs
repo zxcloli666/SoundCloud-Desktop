@@ -21,6 +21,7 @@ use scd_opener::{NavigationPolicy, OpenerHandle, SystemOpener};
 use scd_themes::ThemesHandle;
 use scd_tray::{CloseDecision, TrayHandle, TrayShellEvent};
 use scd_updater::UpdaterHandle;
+use scd_voice_agent::VoiceHandle;
 use scd_wallpaper::WallpaperHandle;
 use tokio::runtime::Handle;
 use tokio::sync::{broadcast, watch};
@@ -49,6 +50,7 @@ pub struct Host {
     tray: TrayHandle,
     tz: AbortHandle,
     updater: UpdaterHandle,
+    voice: VoiceHandle,
     wallpaper: WallpaperHandle,
 }
 
@@ -142,6 +144,7 @@ impl Host {
             tray: handles.tray,
             tz: handles.tz,
             updater: handles.updater,
+            voice: handles.voice,
             wallpaper: handles.wallpaper,
         })
     }
@@ -275,6 +278,7 @@ impl Drop for Host {
     fn drop(&mut self) {
         self.tz.abort();
         self.updater.shutdown();
+        self.voice.shutdown();
         self.wallpaper.shutdown();
         self.themes.shutdown();
         self.discord.shutdown();
