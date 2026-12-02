@@ -5,6 +5,10 @@ use crate::device::{Device, DeviceList};
 use super::transport;
 
 pub fn list() -> DeviceList {
+    crate::cpal_host::run(enumerate).unwrap_or_default()
+}
+
+fn enumerate() -> DeviceList {
     let host = cpal::default_host();
     let default_input = default_id(host.default_input_device());
     let default_output = default_id(host.default_output_device());

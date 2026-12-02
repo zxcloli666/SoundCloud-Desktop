@@ -1,6 +1,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::RecvTimeoutError;
 use std::sync::{Arc, PoisonError};
+use std::thread::JoinHandle;
 use std::time::Duration;
 
 use voice_audio::{Device, DeviceList, devices};
@@ -10,7 +11,18 @@ use super::link::Link;
 use crate::live::{VoiceDevice, VoiceDevices};
 
 const POLL: Duration = Duration::from_secs(2);
-const CHECK_STOP: Duration = Duration::from_millis(500);
+const CHECK_STOP: Duration = Duration::from_millis(50);
+
+#[derive(Default)]
+pub struct WatchState {
+    closed: bool,
+    running: Option<Watching>,
+}
+
+struct Watching {
+    stop: Arc<AtomicBool>,
+    thread: JoinHandle<()>,
+}
 
 fn info(device: &Device) -> VoiceDevice {
     VoiceDevice {
@@ -50,39 +62,69 @@ pub fn current(link: &Link) -> DeviceList {
     list.unwrap_or_else(|| refresh(link))
 }
 
+fn stop_watching(watching: Option<Watching>) {
+    if let Some(watching) = watching {
+        watching.stop.store(true, Ordering::Relaxed);
+        let _ = watching.thread.join();
+    }
+}
+
+pub fn shutdown(link: &Link) {
+    let running = {
+        let mut state = link.watching.lock().unwrap_or_else(PoisonError::into_inner);
+        state.closed = true;
+        state.running.take()
+    };
+    stop_watching(running);
+}
+
 pub fn watch(link: &Arc<Link>, on: bool) {
-    let mut running = link.watching.lock().unwrap_or_else(PoisonError::into_inner);
-    if on == running.is_some() {
-        return;
-    }
-    if let Some(stop) = running.take() {
-        stop.store(true, Ordering::Relaxed);
-        return;
-    }
-    let stop = Arc::new(AtomicBool::new(false));
-    *running = Some(stop.clone());
-    let listing = link.listing;
-    let weak = Arc::downgrade(link);
-    let _ = std::thread::Builder::new()
-        .name("voice-hotplug".into())
-        .spawn(move || {
-            let Some(link) = weak.upgrade() else {
-                return;
-            };
-            refresh(&link);
-            drop(link);
-            let watcher = devices::Watcher::start(POLL, listing);
-            while !stop.load(Ordering::Relaxed) {
-                match watcher.changes.recv_timeout(CHECK_STOP) {
-                    Ok(list) => {
-                        let Some(link) = weak.upgrade() else {
-                            return;
-                        };
-                        known(&link, list);
+    let stopped = {
+        let mut state = link.watching.lock().unwrap_or_else(PoisonError::into_inner);
+        if state.closed || on == state.running.is_some() {
+            return;
+        }
+        if !on {
+            state.running.take()
+        } else {
+            let stop = Arc::new(AtomicBool::new(false));
+            let flag = stop.clone();
+            let listing = link.listing;
+            let weak = Arc::downgrade(link);
+            if let Ok(thread) = std::thread::Builder::new()
+                .name("voice-hotplug".into())
+                .spawn(move || {
+                    let Some(link) = weak.upgrade() else {
+                        return;
+                    };
+                    refresh(&link);
+                    drop(link);
+                    if flag.load(Ordering::Relaxed) {
+                        return;
                     }
-                    Err(RecvTimeoutError::Timeout) => {}
-                    Err(RecvTimeoutError::Disconnected) => return,
-                }
+                    let watcher = devices::Watcher::start(POLL, listing);
+                    while !flag.load(Ordering::Relaxed) {
+                        match watcher.changes.recv_timeout(CHECK_STOP) {
+                            Ok(list) => {
+                                let Some(link) = weak.upgrade() else {
+                                    return;
+                                };
+                                known(&link, list);
+                            }
+                            Err(RecvTimeoutError::Timeout) => {
+                                if weak.strong_count() == 0 {
+                                    return;
+                                }
+                            }
+                            Err(RecvTimeoutError::Disconnected) => return,
+                        }
+                    }
+                })
+            {
+                state.running = Some(Watching { stop, thread });
             }
-        });
+            None
+        }
+    };
+    stop_watching(stopped);
 }

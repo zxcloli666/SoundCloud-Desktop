@@ -29,10 +29,18 @@ pub fn play(device: Option<String>, speech: Stream) -> Result<(Playing, Receiver
         .name("voice-speaker".into())
         .spawn(move || {
             let done = Arc::new(AtomicBool::new(false));
-            let stream = match open(device.as_deref(), speech, done.clone()) {
-                Ok(stream) => stream,
-                Err(error) => {
+            let opened = voice_audio::cpal_host::run({
+                let done = done.clone();
+                move || open(device.as_deref(), speech, done)
+            });
+            let stream = match opened {
+                Some(Ok(stream)) => stream,
+                Some(Err(error)) => {
                     let _ = ready_tx.send(Err(error));
+                    return;
+                }
+                None => {
+                    let _ = ready_tx.send(Err("audio worker stopped".to_string()));
                     return;
                 }
             };

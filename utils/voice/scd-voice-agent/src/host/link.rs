@@ -9,6 +9,7 @@ use voice_models::{Cancel, Store};
 use voice_resolve::Library;
 
 use super::catalog::ApiCatalog;
+use super::devices::WatchState;
 use super::follow::Applied;
 use super::setup::{Commands, Permission};
 use super::slices::Slices;
@@ -37,7 +38,7 @@ pub struct Link {
     pub star: Arc<AtomicBool>,
     pub meter: AtomicBool,
     pub devices: Mutex<Option<DeviceList>>,
-    pub watching: Mutex<Option<Arc<AtomicBool>>>,
+    pub watching: Mutex<WatchState>,
     pub previewing: Mutex<Option<String>>,
     pub installs: Mutex<HashMap<String, Cancel>>,
 }
