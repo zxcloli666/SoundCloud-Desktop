@@ -72,7 +72,7 @@ pub fn register(
 ) -> Result<Handles, StartError> {
     let store = Store::new(app.config().data_dir.join(STATE_DIR), app.runtime().clone());
     let keychain = scd_keychain::register(app, setup.keychain);
-    let settings = sc_settings::register(app, &store)?;
+    let settings = sc_settings::register(app, &store, setup.locale.as_deref())?;
     let desktop = scd_settings::register(app, &store, &keychain)?;
     pins::follow(app, desktop.clone());
     let drivers = setup.app_icon.build(app.config().data_dir.clone());
@@ -95,7 +95,7 @@ pub fn register(
     let updater = scd_updater::register(app, setup.updater, net.clone(), settings.clone());
     let origins = setup.chat.origins(&setup.api);
     let api = Api::new(net.clone(), setup.api);
-    sc_api::register(app, &api);
+    sc_api::register(app, &store, &api)?;
     let auth = sc_auth::register(app, &store, &api)?;
     let scrobbler =
         sc_scrobble::register(app, net.clone(), &store, scrobble_config(setup.scrobble))?;

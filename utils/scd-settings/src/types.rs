@@ -4,7 +4,7 @@ use ts_rs::TS;
 use crate::columns::TrackColumns;
 use crate::enums::{
     CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,
-    ObsTheme, PerfMode, Scheme, StartupPage, StationId, ThemePreset, WallpaperRotationOrder,
+    ObsTheme, PerfMode, Scheme, StartupPage, ThemePreset, WallpaperRotationOrder,
 };
 use crate::hotkeys::GlobalHotkeys;
 use crate::layouts::Layouts;
@@ -57,7 +57,6 @@ pub struct DesktopSettings {
     pub home_shelf_tab: HomeShelfTab,
     pub home_shelf_open: bool,
     pub home_aside: HomeAside,
-    pub home_station: StationId,
     pub artist_wave_collapsed: bool,
     pub global_hotkeys_enabled: bool,
     pub global_hotkeys: GlobalHotkeys,
@@ -119,7 +118,6 @@ impl Default for DesktopSettings {
             home_shelf_tab: HomeShelfTab::Liked,
             home_shelf_open: true,
             home_aside: HomeAside::Next,
-            home_station: StationId::Wave,
             artist_wave_collapsed: false,
             global_hotkeys_enabled: false,
             global_hotkeys: GlobalHotkeys::default(),

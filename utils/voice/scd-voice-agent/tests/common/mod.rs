@@ -98,7 +98,7 @@ pub fn start_with(
         picker: Arc::new(NoPicker),
     };
     let mut builder = App::builder(config, runtime, ports);
-    let settings = sc_settings::register(&mut builder, &store).unwrap();
+    let settings = sc_settings::register(&mut builder, &store, None).unwrap();
     settings
         .update(|settings| {
             settings.language = language;

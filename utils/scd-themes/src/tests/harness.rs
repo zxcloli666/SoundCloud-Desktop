@@ -141,7 +141,7 @@ impl TestEnv {
             &mut builder,
             KeychainConfig::in_memory(data_dir.join("chat"), data_dir.join("chat/chat.db")),
         );
-        let settings = sc_settings::register(&mut builder, &store).unwrap();
+        let settings = sc_settings::register(&mut builder, &store, None).unwrap();
         let desktop = scd_settings::register(&mut builder, &store, &keychain).unwrap();
         let mut inst_cfg = InstanceConfig::in_dir(data_dir.join("scheme"));
         inst_cfg.single_instance = false;

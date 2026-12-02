@@ -8,3 +8,5 @@
 - Media and files come from module routes: `GET /m/<prefix>/<path>` with the session cookie, `Range` supported (Core `docs/rpc.md`, section Routes). Covers: `/m/img/<payload>`.
 - `pnpm gen` in `ui/` rewrites `ui/src/core/gen/rpc.ts` from the Rust schema. CI fails when it is stale.
 - Core comes from the `rewrite` branch of SoundCloud-Core. For local work on both, add an untracked `[patch."https://github.com/zxcloli666/SoundCloud-Core"]` section pointing at `../Core`.
+- `/ws` also carries binary streams. Text `{"type":"listen","streams":[..]}` answers `{"type":"streams","ids":{name:id}}`, `unlisten` drops them, closing the socket drops all. A binary frame is one id byte (1..255, per socket) plus the payload. `player.spectrum`: 64 `f32` little endian (256 bytes), about 30 a second; the analyser runs only while a socket listens. Unknown names and names the socket scope may not see are left out of `ids`.
+- The window focus gain refreshes the output list in the host (`output.list`), like the old audio device card did on `window` focus.

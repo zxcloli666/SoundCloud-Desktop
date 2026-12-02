@@ -58,6 +58,7 @@ pub struct Setup {
     pub health: bool,
     pub ffmpeg: bool,
     pub silent: bool,
+    pub locale: Option<String>,
     pub video_source: sc_video::SourceRule,
     pub lock: Option<InstanceLock>,
 }
@@ -105,6 +106,7 @@ impl Setup {
             voice: VoiceSetup::system(),
             health: true,
             ffmpeg: true,
+            locale: sys_locale::get_locale(),
             ..Self::with_dirs(app_data, cache_dir.join(IDENTIFIER), log_dir)
         })
     }
@@ -205,6 +207,7 @@ impl Setup {
             health: false,
             ffmpeg: false,
             silent: false,
+            locale: None,
             video_source: sc_video::SourceRule::Storage,
             lock: None,
         }

@@ -72,6 +72,7 @@ pub fn register(
         cache_dir: Some(cache_dir.join(ANALYSIS_DIR)),
         silent: playback.silent,
     });
+    app.provide(engine.clone());
     sc_player::bind(
         app,
         &player,

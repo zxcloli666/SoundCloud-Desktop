@@ -28,6 +28,7 @@ use tokio::sync::{broadcast, watch};
 use tokio::task::AbortHandle;
 
 use crate::modules;
+use crate::outputs;
 use crate::setup::Setup;
 
 pub struct Host {
@@ -116,6 +117,7 @@ impl Host {
         let mut builder = App::builder(config, Handle::current(), ports);
         let handles = modules::register(&mut builder, setup, opener)?;
         let app = builder.build();
+        outputs::refresh_on_focus(&app);
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),
             None => Ok(Ui::Embedded),

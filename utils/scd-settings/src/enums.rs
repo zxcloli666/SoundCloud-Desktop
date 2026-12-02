@@ -108,19 +108,6 @@ pub enum HomeAside {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
-#[serde(rename_all = "snake_case")]
-pub enum StationId {
-    #[default]
-    Wave,
-    SameVibe,
-    DeepCuts,
-    Adjacent,
-    TopArtists,
-    FreshDrops,
-    Discover,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum DiscordRpcMode {
     #[default]
