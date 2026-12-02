@@ -30,8 +30,15 @@ pub fn expand(text: &str) -> String {
         while let Some(found) = out[start..].to_lowercase().find(from) {
             let at = start + found;
             let end = at + from.len();
-            let before_ok = out[..at].chars().last().is_none_or(|c| !c.is_alphanumeric());
-            let after_ok = from.ends_with('.') || out[end..].chars().next().is_none_or(|c| !c.is_alphanumeric());
+            let before_ok = out[..at]
+                .chars()
+                .last()
+                .is_none_or(|c| !c.is_alphanumeric());
+            let after_ok = from.ends_with('.')
+                || out[end..]
+                    .chars()
+                    .next()
+                    .is_none_or(|c| !c.is_alphanumeric());
             if before_ok && after_ok && out.is_char_boundary(end) {
                 out.replace_range(at..end, to);
                 start = at + to.len();

@@ -106,7 +106,12 @@ fn number_at(chars: &[char], i: usize) -> (Tok, usize) {
         }
         let len = s_end - (end + 1);
         if (1..=3).contains(&len) && !chars.get(s_end).is_some_and(|c| is_letter(*c)) {
-            suffix = Some(chars[end + 1..s_end].iter().collect::<String>().to_lowercase());
+            suffix = Some(
+                chars[end + 1..s_end]
+                    .iter()
+                    .collect::<String>()
+                    .to_lowercase(),
+            );
             end = s_end;
         }
     }
@@ -141,8 +146,16 @@ pub fn written(text: &str) -> Vec<(Tok, String)> {
     while i < chars.len() {
         let c = chars[i];
         let (tok, end) = if c.is_ascii_digit() {
-            date_at(&chars, i).or_else(|| time_at(&chars, i)).unwrap_or_else(|| number_at(&chars, i))
-        } else if is_letter(c) || (c == '+' && chars.get(i + 1).is_some_and(|n| is_letter(*n)) && !chars.get(i.wrapping_sub(1)).is_some_and(|p| p.is_ascii_digit())) {
+            date_at(&chars, i)
+                .or_else(|| time_at(&chars, i))
+                .unwrap_or_else(|| number_at(&chars, i))
+        } else if is_letter(c)
+            || (c == '+'
+                && chars.get(i + 1).is_some_and(|n| is_letter(*n))
+                && !chars
+                    .get(i.wrapping_sub(1))
+                    .is_some_and(|p| p.is_ascii_digit()))
+        {
             let end = word_at(&chars, i);
             (Tok::Word(chars[i..end].iter().collect()), end)
         } else if c == '\n' || !c.is_whitespace() {

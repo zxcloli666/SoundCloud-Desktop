@@ -365,7 +365,9 @@ impl Core {
         if let Some(playing) = self.playing.take() {
             playing.stop();
         }
-        self.preview = None;
+        if self.preview.take().is_some() {
+            self.emit(Event::Previewed);
+        }
         if self.reply.take().is_some() {
             self.tts.forget();
         }
@@ -478,6 +480,7 @@ impl Core {
             Ok(ended) => {
                 wait(ended, self.inbox.clone(), Msg::Previewed(r#gen));
                 self.preview = Some(r#gen);
+                self.emit(Event::Previewing);
             }
             Err(error) => self.fail("tts_failed", Some(error)),
         }

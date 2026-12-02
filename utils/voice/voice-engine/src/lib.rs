@@ -67,6 +67,7 @@ pub use tts::Voice;
 pub use turn::Chat;
 pub use voice_qwen::Sink;
 pub use voices::KOKORO;
+pub use wake::Ear;
 
 pub enum Command {
     Apply(Box<Config>),

@@ -37,7 +37,7 @@ pub struct Playback {
 pub fn register(
     app: &mut Builder,
     playback: Playback,
-) -> Result<(Player, Library, Lyrics, sc_local::Local), StartError> {
+) -> Result<(Player, Library, Lyrics, sc_local::Local, Engine), StartError> {
     let cache_dir = app.config().cache_dir.clone();
     let player = sc_player::register(app, &playback.store, &playback.api, Timing::default())?;
     let transcoder = Arc::new(FfmpegTranscoder::new(cache_dir.join(FFMPEG_DIR)));
@@ -97,7 +97,7 @@ pub fn register(
         sc_sound::Parts {
             player: player.clone(),
             settings: playback.settings.clone(),
-            engine,
+            engine: engine.clone(),
             auth: playback.auth.clone(),
         },
     )?;
@@ -125,5 +125,5 @@ pub fn register(
             timing: sc_lyrics::Timing::default(),
         },
     )?;
-    Ok((player, library, lyrics, local))
+    Ok((player, library, lyrics, local, engine))
 }

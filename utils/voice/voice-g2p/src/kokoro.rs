@@ -36,7 +36,12 @@ pub const RU_TO_KOKORO: &[(char, char)] = &[('ʐ', 'ʒ')];
 
 pub fn map_russian(ipa: &str) -> String {
     ipa.chars()
-        .map(|c| RU_TO_KOKORO.iter().find(|(from, _)| *from == c).map_or(c, |(_, to)| *to))
+        .map(|c| {
+            RU_TO_KOKORO
+                .iter()
+                .find(|(from, _)| *from == c)
+                .map_or(c, |(_, to)| *to)
+        })
         .collect()
 }
 

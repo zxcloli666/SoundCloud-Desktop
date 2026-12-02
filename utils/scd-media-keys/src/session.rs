@@ -4,17 +4,22 @@ use std::time::Duration;
 
 use sc_app::{Change, Store};
 use sc_model::Track;
-use sc_player::{DECK_KEY, NOW_KEY, Player, PlayerEvent, QUEUE_KEY, TrackStart};
+use sc_player::{Player, PlayerEvent, TrackStart};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::{broadcast, mpsc};
 use tokio::time::{Instant, Sleep};
 
+use self::feed::{is_metadata_slice, next_event, playback_of};
 use crate::cover::{LocalCovers, file_cover_url};
 use crate::driver::MediaKeysDriver;
-use crate::metadata::{deck_duration_of, duration_of, metadata_of, secs_to_duration};
-use crate::types::{MediaKeyEvent, MediaShellEvent, PlaybackState, TrackMetadata};
+use crate::headset::{HeadsetKey, HookSlot, Replay};
+use crate::metadata::{deck_duration_of, metadata_of};
+use crate::types::{MediaKeyEvent, MediaShellEvent, TrackMetadata};
 
 pub const POSITION_SYNC_INTERVAL: Duration = Duration::from_secs(2);
+
+mod feed;
+mod keys;
 
 pub(crate) type ShellCallback = Arc<dyn Fn(MediaShellEvent) + Send + Sync>;
 
@@ -24,6 +29,7 @@ pub(crate) struct SessionArgs {
     pub store: Store,
     pub events_rx: Option<mpsc::UnboundedReceiver<MediaKeyEvent>>,
     pub shell_tx: broadcast::Sender<MediaShellEvent>,
+    pub headset: HookSlot,
     pub on_shell: Option<ShellCallback>,
     pub local_covers: Option<LocalCovers>,
     pub sync_interval: Duration,
@@ -34,6 +40,8 @@ struct Session {
     player: Player,
     store: Store,
     shell_tx: broadcast::Sender<MediaShellEvent>,
+    headset: HookSlot,
+    replay: Replay,
     on_shell: Option<ShellCallback>,
     local_covers: Option<LocalCovers>,
     periodic_sync: bool,
@@ -48,11 +56,17 @@ pub(crate) async fn run(args: SessionArgs) {
     let mut player_rx = args.player.subscribe();
     let mut bus_rx = args.store.bus().subscribe();
     let mut events_rx = args.events_rx;
+    let (replay_tx, mut replay_rx) = mpsc::unbounded_channel::<HeadsetKey>();
+    let replay: Replay = Arc::new(move |key| {
+        let _ = replay_tx.send(key);
+    });
     let mut session = Session {
         driver: args.driver,
         player: args.player,
         store: args.store,
         shell_tx: args.shell_tx,
+        headset: args.headset,
+        replay,
         on_shell: args.on_shell,
         local_covers: args.local_covers,
         periodic_sync,
@@ -72,6 +86,9 @@ pub(crate) async fn run(args: SessionArgs) {
         tokio::select! {
             event = next_event(&mut events_rx) => {
                 session.handle_key(event);
+            }
+            Some(key) = replay_rx.recv() => {
+                session.apply_key(key.event());
             }
             msg = player_rx.recv() => {
                 match msg {
@@ -98,6 +115,7 @@ pub(crate) async fn run(args: SessionArgs) {
                         | PlayerEvent::Speed { .. }
                         | PlayerEvent::Nudge(_)
                         | PlayerEvent::AbLoop(_)
+                        | PlayerEvent::Fade(_)
                         | PlayerEvent::DropCopy,
                     ) => {}
                     Err(RecvError::Lagged(_)) => {
@@ -275,81 +293,5 @@ impl Session {
         } else {
             *timer_armed = false;
         }
-    }
-
-    fn handle_key(&self, event: MediaKeyEvent) {
-        match event {
-            MediaKeyEvent::Play => self.player.resume(),
-            MediaKeyEvent::Pause | MediaKeyEvent::Stop => self.player.pause(),
-            MediaKeyEvent::Toggle => self.player.toggle(),
-            MediaKeyEvent::Next => self.player.next(),
-            MediaKeyEvent::Previous => self.player.prev(),
-            MediaKeyEvent::Seek(pos) => seek_absolute(&self.player, &self.store, pos),
-            MediaKeyEvent::SeekRelative(offset) => seek_relative(&self.player, &self.store, offset),
-            MediaKeyEvent::Raise => self.emit_shell(MediaShellEvent::Raise),
-            MediaKeyEvent::Quit => self.emit_shell(MediaShellEvent::Quit),
-        }
-    }
-
-    fn emit_shell(&self, event: MediaShellEvent) {
-        let _ = self.shell_tx.send(event);
-        if let Some(callback) = &self.on_shell {
-            callback(event);
-        }
-    }
-}
-
-fn playback_of(playing: bool, pos_secs: f64) -> PlaybackState {
-    let position = Some(secs_to_duration(pos_secs));
-    if playing {
-        PlaybackState::Playing { position }
-    } else {
-        PlaybackState::Paused { position }
-    }
-}
-
-fn seek_absolute(player: &Player, store: &Store, pos: Duration) {
-    let Some(track) = player.current() else {
-        return;
-    };
-    let duration = duration_of(&track, deck_duration_of(store, &track.urn));
-    player.seek(clamp_position(pos.as_secs_f64(), duration));
-}
-
-fn seek_relative(player: &Player, store: &Store, offset: f64) {
-    if !offset.is_finite() {
-        return;
-    }
-    let Some(track) = player.current() else {
-        return;
-    };
-    let duration = duration_of(&track, deck_duration_of(store, &track.urn));
-    player.seek(clamp_position(player.position() + offset, duration));
-}
-
-fn clamp_position(target: f64, duration: Option<Duration>) -> f64 {
-    if !target.is_finite() {
-        return 0.0;
-    }
-    match duration.map(|dur| dur.as_secs_f64()) {
-        Some(limit) if limit > 0.0 => target.clamp(0.0, limit),
-        _ => target.max(0.0),
-    }
-}
-
-fn is_metadata_slice(key: &str) -> bool {
-    key == DECK_KEY || key == QUEUE_KEY || key == NOW_KEY
-}
-
-async fn next_event(rx: &mut Option<mpsc::UnboundedReceiver<MediaKeyEvent>>) -> MediaKeyEvent {
-    match rx {
-        Some(receiver) => match receiver.recv().await {
-            Some(event) => event,
-            None => {
-                *rx = None;
-                std::future::pending().await
-            }
-        },
-        None => std::future::pending().await,
     }
 }

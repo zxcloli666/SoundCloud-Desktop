@@ -61,7 +61,11 @@ pub struct Manifest {
 
 impl Manifest {
     pub fn embedded() -> Manifest {
-        Manifest::parse(EMBEDDED)
+        Manifest::embedded_at(STORAGE_BASE)
+    }
+
+    pub fn embedded_at(base: &str) -> Manifest {
+        Manifest::parse_at(EMBEDDED, base)
             .expect("embedded manifest is valid")
             .on(&platform())
     }
@@ -73,15 +77,17 @@ impl Manifest {
     }
 
     pub fn parse(text: &str) -> Result<Manifest, Error> {
+        Manifest::parse_at(text, STORAGE_BASE)
+    }
+
+    pub fn parse_at(text: &str, base: &str) -> Result<Manifest, Error> {
+        let base = base.trim_end_matches('/');
         let mut raw: Raw =
             serde_json::from_str(text).map_err(|e| Error::Manifest(e.to_string()))?;
         for model in &mut raw.models {
             for file in &mut model.files {
                 if file.url.is_empty() {
-                    file.url = format!(
-                        "{STORAGE_BASE}/{}/{}/{}",
-                        model.id, model.version, file.path
-                    );
+                    file.url = format!("{base}/{}/{}/{}", model.id, model.version, file.path);
                 }
             }
         }

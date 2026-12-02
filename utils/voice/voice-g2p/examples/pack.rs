@@ -1,5 +1,5 @@
 use fst::MapBuilder;
-use std::fs::{read_to_string, write, File};
+use std::fs::{File, read_to_string, write};
 use std::io::BufWriter;
 
 fn rows(path: &str) -> Vec<(String, String)> {

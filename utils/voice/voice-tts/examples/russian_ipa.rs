@@ -1,5 +1,5 @@
 use std::path::Path;
-use voice_g2p::kokoro::{map_russian, split_sentences, Vocab};
+use voice_g2p::kokoro::{Vocab, map_russian, split_sentences};
 use voice_g2p::ru::Russian;
 use voice_tts::Kokoro;
 
@@ -16,13 +16,18 @@ fn main() {
     println!("{}\n{}", spoken.text, spoken.ipa);
 
     let vocab = Vocab::from_tokens_txt(&std::fs::read_to_string(dir.join("tokens.txt")).unwrap());
-    println!("missing from kokoro vocab: {:?}", vocab.missing(&spoken.ipa));
+    println!(
+        "missing from kokoro vocab: {:?}",
+        vocab.missing(&spoken.ipa)
+    );
     let mapped = map_russian(&spoken.ipa);
     println!("still missing after mapping: {:?}", vocab.missing(&mapped));
     println!("{mapped}");
 
     let tts = Kokoro::open(dir, model, 2).expect("open kokoro");
-    let audio = tts.speak(&split_sentences(&mapped), sid, 1.0).expect("speak");
+    let audio = tts
+        .speak(&split_sentences(&mapped), sid, 1.0)
+        .expect("speak");
     let spec = hound::WavSpec {
         channels: 1,
         sample_rate: audio.sample_rate as u32,
@@ -31,7 +36,9 @@ fn main() {
     };
     let mut writer = hound::WavWriter::create(out, spec).unwrap();
     for s in &audio.samples {
-        writer.write_sample((s.clamp(-1.0, 1.0) * 32767.0) as i16).unwrap();
+        writer
+            .write_sample((s.clamp(-1.0, 1.0) * 32767.0) as i16)
+            .unwrap();
     }
     writer.finalize().unwrap();
     println!(

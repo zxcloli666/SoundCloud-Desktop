@@ -3,7 +3,7 @@ pub(crate) mod normalize;
 pub mod numbers;
 
 pub use lexicon::Lexicon;
-use normalize::{pieces, Piece};
+use normalize::{Piece, pieces};
 
 const EXTRA: &[(&str, &str)] = &[
     ("weeknd", "wˈikɛnd"),
@@ -95,12 +95,23 @@ impl English {
         if let Some((a, b)) = lower.split_once('-') {
             return Some(format!("{} {}", self.word(a)?, self.word(b)?));
         }
-        for (suffix, tail) in [("ies", "z"), ("es", "ᵻz"), ("s", "z"), ("ed", "d"), ("ing", "ɪŋ"), ("ly", "li")] {
+        for (suffix, tail) in [
+            ("ies", "z"),
+            ("es", "ᵻz"),
+            ("s", "z"),
+            ("ed", "d"),
+            ("ing", "ɪŋ"),
+            ("ly", "li"),
+        ] {
             if let Some(stem) = lower.strip_suffix(suffix) {
                 if stem.len() < 3 {
                     continue;
                 }
-                let stem = if suffix == "ies" { format!("{stem}y") } else { stem.to_string() };
+                let stem = if suffix == "ies" {
+                    format!("{stem}y")
+                } else {
+                    stem.to_string()
+                };
                 for candidate in [stem.clone(), format!("{stem}e")] {
                     if let Some(p) = self.lexicon.get(&candidate) {
                         let tail = match (suffix, p.chars().last()) {

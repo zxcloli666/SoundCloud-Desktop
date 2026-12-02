@@ -104,7 +104,11 @@ fn segments(letters: &[Letter]) -> Vec<Seg> {
             let hard_forced = always_hard(c);
             let soft_next = matches!(next, Some('ь' | 'я' | 'ю' | 'е' | 'ё' | 'и'));
             let soft = always_soft(c) || (soft_next && !hard_forced);
-            segs.push(Seg::C(Cons { c, soft, long: false }));
+            segs.push(Seg::C(Cons {
+                c,
+                soft,
+                long: false,
+            }));
             continue;
         }
         match l.c {
@@ -178,7 +182,10 @@ fn assimilate(segs: &mut Vec<Seg>) {
         }
         let softens = match cur.c {
             's' | 'z' | 't' | 'd' => next.soft && matches!(next.c, 'n' | 'l'),
-            'n' => next.soft && matches!(next.c, 't' | 'd' | 's' | 'z' | 'l' | 'n') || matches!(next.c, 'ʨ' | 'ɕ'),
+            'n' => {
+                next.soft && matches!(next.c, 't' | 'd' | 's' | 'z' | 'l' | 'n')
+                    || matches!(next.c, 'ʨ' | 'ɕ')
+            }
             'l' => matches!(next.c, 'ʨ' | 'ɕ'),
             _ => false,
         };
@@ -238,16 +245,32 @@ fn reduce(segs: &[Seg]) -> Vec<(Vow, char)> {
         } else {
             match v.letter {
                 'а' | 'о' if after_ch => {
-                    if pretonic { 'ɪ' } else { 'ə' }
+                    if pretonic {
+                        'ɪ'
+                    } else {
+                        'ə'
+                    }
                 }
                 'а' | 'о' => {
-                    if first_pretonic || (pretonic && *id == 0) { 'ɐ' } else { 'ə' }
+                    if first_pretonic || (pretonic && *id == 0) {
+                        'ɐ'
+                    } else {
+                        'ə'
+                    }
                 }
                 'я' => {
-                    if pretonic || !v.word_end { 'ɪ' } else { 'ə' }
+                    if pretonic || !v.word_end {
+                        'ɪ'
+                    } else {
+                        'ə'
+                    }
                 }
                 'е' | 'э' if v.hard_before => {
-                    if pretonic { 'ɨ' } else { 'ə' }
+                    if pretonic {
+                        'ɨ'
+                    } else {
+                        'ə'
+                    }
                 }
                 'е' if v.after_j && !pretonic => 'ə',
                 'е' | 'э' => 'ɪ',

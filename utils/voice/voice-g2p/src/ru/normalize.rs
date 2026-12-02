@@ -1,8 +1,8 @@
 use super::abbrev;
-use super::latin::{read_word, Aliases};
+use super::latin::{Aliases, read_word};
 use super::nouns::{self, MONTHS_GEN};
-use super::numbers::{cardinal, ordinal, Case, Gender};
-use super::tokens::{tokenize, Number, Tok};
+use super::numbers::{Case, Gender, cardinal, ordinal};
+use super::tokens::{Number, Tok, tokenize};
 
 pub struct Normalizer {
     aliases: Aliases,
@@ -173,10 +173,19 @@ impl Normalizer {
         out.render()
     }
 
-    pub(crate) fn figure(toks: &[Tok], i: usize, prev: Option<&str>) -> Option<(Vec<String>, usize)> {
+    pub(crate) fn figure(
+        toks: &[Tok],
+        i: usize,
+        prev: Option<&str>,
+    ) -> Option<(Vec<String>, usize)> {
         let mut out = Out { parts: Vec::new() };
         let used = match toks.get(i)? {
-            Tok::Num(_) if matches!(toks.get(i + 1), Some(Tok::Word(_))) && unit_at(toks, i + 1).is_none() => return None,
+            Tok::Num(_)
+                if matches!(toks.get(i + 1), Some(Tok::Word(_)))
+                    && unit_at(toks, i + 1).is_none() =>
+            {
+                return None;
+            }
             Tok::Num(n) => Self::number(toks, i, n, prev, &mut out),
             Tok::Time(h, m) => {
                 out.words(time_words(*h, *m));
@@ -265,7 +274,14 @@ impl Normalizer {
 
         if let Some(frac) = &n.frac {
             let mut words = cardinal(value, Case::Nom, Gender::F);
-            words.push(if count_class(value) == 0 { "целая" } else { "целых" }.to_string());
+            words.push(
+                if count_class(value) == 0 {
+                    "целая"
+                } else {
+                    "целых"
+                }
+                .to_string(),
+            );
             let fv: u64 = frac.parse().unwrap_or(0);
             for _ in frac.chars().take_while(|c| *c == '0') {
                 words.push("ноль".to_string());
@@ -283,7 +299,11 @@ impl Normalizer {
         }
 
         let gender = next_gender.unwrap_or(Gender::M);
-        let gender = if gender == Gender::P { Gender::M } else { gender };
+        let gender = if gender == Gender::P {
+            Gender::M
+        } else {
+            gender
+        };
         out.words(cardinal(value, case, gender));
         1
     }
@@ -308,7 +328,11 @@ impl Normalizer {
             (1, Case::Nom | Case::Acc | Case::Gen) => unit.few,
             _ => unit.many,
         };
-        let gender = if unit.gender == Gender::P { Gender::M } else { unit.gender };
+        let gender = if unit.gender == Gender::P {
+            Gender::M
+        } else {
+            unit.gender
+        };
         out.words(cardinal(value, case, gender));
         out.word(word);
         let mut used = last - i + 1;
@@ -348,12 +372,16 @@ fn unit_at(toks: &[Tok], j: usize) -> Option<(&'static nouns::Unit, usize)> {
         Tok::Word(w) => w.to_lowercase(),
         _ => return None,
     };
-    if matches!(name.as_str(), "с" | "р" | "м") && matches!(toks.get(j + 1), Some(Tok::Word(_))) {
+    if matches!(name.as_str(), "с" | "р" | "м") && matches!(toks.get(j + 1), Some(Tok::Word(_)))
+    {
         return None;
     }
     let unit = nouns::unit(&name)?;
     let mut last = j;
-    if matches!(toks.get(j + 1), Some(Tok::Sym('.'))) && name.chars().all(|c| c.is_alphabetic()) && name.chars().count() > 1 {
+    if matches!(toks.get(j + 1), Some(Tok::Sym('.')))
+        && name.chars().all(|c| c.is_alphabetic())
+        && name.chars().count() > 1
+    {
         let after = toks.get(j + 2);
         if !matches!(after, Some(Tok::Word(_))) {
             last = j + 1;

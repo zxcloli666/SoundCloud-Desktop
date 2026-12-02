@@ -1,0 +1,163 @@
+mod access;
+mod catalog;
+mod devices;
+mod fetch;
+mod follow;
+mod headset;
+mod hotkeys;
+mod link;
+mod models;
+mod output;
+mod previews;
+mod pump;
+mod resolve;
+mod rpc;
+mod server;
+mod setup;
+mod slices;
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use sc_app::Builder;
+use scd_opener::OpenerHandle;
+use voice_audio::{Capture, DeviceList, RefTap};
+use voice_engine::{Command, Deps, Engine};
+use voice_models::Store;
+
+pub use catalog::ApiCatalog;
+pub use link::Link;
+pub use rpc::{
+    VoiceAnswerArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs, VoiceSourceArgs,
+    VoiceTextArgs,
+};
+pub use server::ApiServer;
+pub use setup::{
+    CaptureFactory, Commands, HeadsetPort, MainThread, OutputFactory, Permission, SystemPermission,
+    VoiceHost, VoiceSetup,
+};
+pub use slices::Slices;
+
+use self::fetch::ModelFetch;
+use self::headset::{Gestures, Hook};
+use self::output::MasterOutput;
+use crate::handle::VoiceHandle;
+
+const MODELS_DIR: &str = "voice-models";
+const PHRASES_DIR: &str = "voice-phrases";
+const QUIT_WITHIN: Duration = Duration::from_millis(500);
+
+pub struct Running {
+    pub link: Arc<Link>,
+    pub gestures: Arc<Gestures>,
+    pub opener: Option<OpenerHandle>,
+}
+
+pub struct Voice(pub Option<Arc<Running>>);
+
+pub fn attach(app: &mut Builder, handle: &VoiceHandle, slices: Slices, host: Option<VoiceHost>) {
+    rpc::register_methods(app);
+    let running = host
+        .filter(|host| host.setup.run)
+        .map(|host| Arc::new(start(app, handle, slices, host)));
+    app.provide(Voice(running));
+}
+
+fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -> Running {
+    let VoiceHost {
+        api,
+        net,
+        audio,
+        hotkeys,
+        headset,
+        storage,
+        setup,
+    } = host;
+    let rt = app.runtime().clone();
+    let tap = RefTap::new();
+    let capture = match setup.capture {
+        Some(make) => make(tap.clone()),
+        None => Capture::new(tap.clone()),
+    };
+    let root = setup
+        .models_root
+        .unwrap_or_else(|| app.config().data_dir.join(MODELS_DIR));
+    let fetch = Arc::new(ModelFetch {
+        net,
+        rt: rt.clone(),
+    });
+    let store = Arc::new(match setup.manifest {
+        Some((manifest, options)) => Store::with_manifest(root, manifest, fetch, options),
+        None => Store::at(root, &format!("{storage}/voice-models"), fetch),
+    });
+    let retired = store.clone();
+    rt.spawn_blocking(move || retired.drop_retired());
+    let library = Arc::default();
+    let catalog = ApiCatalog {
+        api: api.clone(),
+        rt: rt.clone(),
+        library: Arc::clone(&library),
+    };
+    let output = match setup.output {
+        Some(make) => make(tap),
+        None => Box::new(MasterOutput::new(audio, rt.clone(), tap)),
+    };
+    let server = setup.server.unwrap_or_else(|| {
+        Arc::new(ApiServer {
+            api,
+            rt: rt.clone(),
+        })
+    });
+    let deps = Deps {
+        capture,
+        store: store.clone(),
+        catalog: Arc::new(catalog.clone()),
+        output,
+        devices: DeviceList::default(),
+        timing: setup.timing,
+        phrases: app.config().cache_dir.join(PHRASES_DIR),
+        voice: setup.voice,
+        server: Some(server),
+    };
+    let (engine, events) = Engine::start(deps);
+    let permission = setup
+        .permission
+        .unwrap_or_else(|| Arc::new(SystemPermission { main: setup.main }));
+    let star = follow::premium(app.store());
+    let link = Arc::new(Link {
+        engine: engine.clone(),
+        store,
+        slices,
+        voice: handle.clone(),
+        library,
+        catalog,
+        permission,
+        hotkeys: hotkeys.clone(),
+        listing: setup.listing,
+        commands: setup.commands,
+        star: star.into(),
+        meter: false.into(),
+        devices: Default::default(),
+        watching: Default::default(),
+        installs: Default::default(),
+        previewing: Default::default(),
+    });
+    link.send(Command::Star(star));
+    pump::spawn(link.clone(), events);
+    hotkeys::listen(link.clone(), &rt);
+    let gestures = Gestures::new(link.clone(), rt);
+    headset(Some(Arc::new(Hook(gestures.clone()))));
+    follow::follow(app, link.clone());
+    let quitting = link.clone();
+    handle.set_stopper(Box::new(move || {
+        devices::watch(&quitting, false);
+        headset(None);
+        let _ = hotkeys.set_voice_key(None);
+        engine.quit(QUIT_WITHIN);
+    }));
+    Running {
+        link,
+        gestures,
+        opener: app.state::<OpenerHandle>().cloned(),
+    }
+}

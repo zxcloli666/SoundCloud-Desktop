@@ -1,13 +1,17 @@
 mod handle;
 mod held;
 mod history;
+mod host;
 mod hotkey;
+mod ids;
 mod legacy;
+mod live;
 mod normalize;
 mod notes;
 mod patch;
 mod register;
 mod rpc;
+mod shown;
 mod types;
 mod voices;
 mod wake;
@@ -17,8 +21,15 @@ pub use history::{
     HISTORY_CAP, VoiceEntityKind, VoiceHistoryRow, VoiceIntent, VoiceRowReply, VoiceRowResult,
     VoiceSource, VoiceToolMark,
 };
+pub use host::{
+    ApiCatalog, ApiServer, CaptureFactory, Commands, HeadsetPort, Link, MainThread, OutputFactory,
+    Permission, Running, SystemPermission, Voice, VoiceAnswerArgs, VoiceHost, VoiceMeterArgs,
+    VoiceModelArgs, VoicePreviewArgs, VoiceSetup, VoiceSourceArgs, VoiceTextArgs,
+};
 pub use hotkey::{DUPLICATE as HOTKEY_DUPLICATE, INVALID as HOTKEY_INVALID};
+pub use ids::VoiceModelId;
 pub use legacy::{READINGS_CAP, Reading};
+pub use live::*;
 pub use notes::{NOTE_MAX, NOTES_CAP};
 pub use patch::{
     VoiceActivationPatch, VoiceBoostsPatch, VoiceFollowPatch, VoiceListenPatch, VoiceListenerPatch,

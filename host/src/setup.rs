@@ -15,6 +15,7 @@ use scd_opener::OpenerConfig;
 use scd_themes::ThemesConfig;
 use scd_tray::TrayConfig;
 use scd_updater::UpdaterConfig;
+use scd_voice_agent::VoiceSetup;
 use scd_wallpaper::WallpaperConfig;
 
 use crate::chat::ChatSetup;
@@ -49,6 +50,7 @@ pub struct Setup {
     pub tray: TrayConfig,
     pub updater: UpdaterConfig,
     pub wallpaper: WallpaperConfig,
+    pub voice: VoiceSetup,
     pub api: sc_api::Endpoints,
     pub scrobble: sc_scrobble::Endpoints,
     pub bases: sc_cache::Bases,
@@ -100,6 +102,7 @@ impl Setup {
             tray: TrayConfig::system(),
             updater: UpdaterConfig::system(option_env!("TAURI_UPDATER_PUBKEY")),
             wallpaper: WallpaperConfig::system(),
+            voice: VoiceSetup::system(),
             health: true,
             ffmpeg: true,
             ..Self::with_dirs(app_data, cache_dir.join(IDENTIFIER), log_dir)
@@ -154,6 +157,7 @@ impl Setup {
         let for_media_keys = Arc::clone(&shared);
         let for_notify = Arc::clone(&shared);
         let for_tray = Arc::clone(&shared);
+        let for_voice = Arc::clone(&shared);
         self.app_icon.on_main_thread(move |job| for_app_icon(job));
         self.badge.on_main_thread(move |job| for_badge(job));
         self.hotkeys.on_main_thread(move |job| for_hotkeys(job));
@@ -161,6 +165,7 @@ impl Setup {
             .on_main_thread(move |job| for_media_keys(job));
         self.notify.on_main_thread(move |job| for_notify(job));
         self.tray.on_main_thread(move |job| for_tray(job));
+        self.voice.on_main_thread(move |job| for_voice(job));
         self.wallpaper.on_main_thread(move |job| shared(job));
     }
 
@@ -192,6 +197,7 @@ impl Setup {
             tray: TrayConfig::disabled(),
             updater: UpdaterConfig::disabled(),
             wallpaper: WallpaperConfig::disabled(),
+            voice: VoiceSetup::disabled(),
             api: sc_api::Endpoints::default(),
             scrobble: sc_scrobble::Endpoints::default(),
             bases: sc_cache::Bases::default(),

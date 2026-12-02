@@ -55,17 +55,29 @@ pub fn pieces(text: &str) -> Vec<Piece> {
         let c = chars[i];
         if c.is_ascii_digit() {
             let mut j = i;
-            while j < chars.len() && (chars[j].is_ascii_digit() || (chars[j] == ',' && chars.get(j + 1).is_some_and(|d| d.is_ascii_digit()) && chars.get(j + 3).is_some_and(|d| !d.is_ascii_digit()) && j > i)) {
+            while j < chars.len()
+                && (chars[j].is_ascii_digit()
+                    || (chars[j] == ','
+                        && chars.get(j + 1).is_some_and(|d| d.is_ascii_digit())
+                        && chars.get(j + 3).is_some_and(|d| !d.is_ascii_digit())
+                        && j > i))
+            {
                 j += 1;
             }
             let int: String = chars[i..j].iter().filter(|c| **c != ',').collect();
-            if chars.get(j) == Some(&':') && chars.get(j + 1).is_some_and(|d| d.is_ascii_digit()) && int.len() <= 2 {
+            if chars.get(j) == Some(&':')
+                && chars.get(j + 1).is_some_and(|d| d.is_ascii_digit())
+                && int.len() <= 2
+            {
                 let mut k = j + 1;
                 while k < chars.len() && chars[k].is_ascii_digit() {
                     k += 1;
                 }
                 let minutes: String = chars[j + 1..k].iter().collect();
-                push_words(&mut out, time_words(int.parse().unwrap_or(0), minutes.parse().unwrap_or(0)));
+                push_words(
+                    &mut out,
+                    time_words(int.parse().unwrap_or(0), minutes.parse().unwrap_or(0)),
+                );
                 i = k;
                 continue;
             }
@@ -109,9 +121,15 @@ pub fn pieces(text: &str) -> Vec<Piece> {
             while j < chars.len() && chars[j].is_ascii_digit() {
                 j += 1;
             }
-            let value: u64 = chars[i + 1..j].iter().collect::<String>().parse().unwrap_or(0);
+            let value: u64 = chars[i + 1..j]
+                .iter()
+                .collect::<String>()
+                .parse()
+                .unwrap_or(0);
             push_words(&mut out, numbers::cardinal(value));
-            out.push(Piece::Word(if value == 1 { "dollar" } else { "dollars" }.to_string()));
+            out.push(Piece::Word(
+                if value == 1 { "dollar" } else { "dollars" }.to_string(),
+            ));
             i = j;
         } else if c.is_ascii_alphabetic() {
             let mut j = i;
@@ -126,7 +144,10 @@ pub fn pieces(text: &str) -> Vec<Piece> {
                     break;
                 }
             }
-            let word: String = chars[i..j].iter().map(|c| if *c == '’' { '\'' } else { *c }).collect();
+            let word: String = chars[i..j]
+                .iter()
+                .map(|c| if *c == '’' { '\'' } else { *c })
+                .collect();
             out.push(Piece::Word(word));
             i = j;
         } else {
