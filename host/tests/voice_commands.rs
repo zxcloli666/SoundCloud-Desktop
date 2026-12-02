@@ -112,7 +112,10 @@ async fn typed_commands_drive_the_real_player_and_undo_puts_it_back() {
         read("voice.island")["view"]["kind"] == "done"
     })
     .await;
-    assert_eq!(read("voice.history")[0]["intents"], json!(["next"]));
+    until("the history row", async || {
+        read("voice.history")[0]["intents"] == json!(["next"])
+    })
+    .await;
     until("idle", async || read("voice.state")["phase"] == "idle").await;
     until("undo of next", async || read("voice.undo") != Value::Null).await;
     let id = read("voice.undo")["id"].as_str().unwrap().to_owned();
@@ -122,7 +125,10 @@ async fn typed_commands_drive_the_real_player_and_undo_puts_it_back() {
         read("player.now")["track"] == "soundcloud:tracks:1"
     })
     .await;
-    assert_eq!(read("player.queue")["tracks"].as_array().unwrap().len(), 3);
+    until("the whole queue back", async || {
+        read("player.queue")["tracks"].as_array().map(Vec::len) == Some(3)
+    })
+    .await;
 
     fixture
         .rpc(&cookie, "voice.text", json!({"text": "пауза"}))
@@ -230,10 +236,10 @@ async fn queue_add_with_nothing_playing_starts_the_first_track() {
             && read("player.now")["playing"] == true
     })
     .await;
-    assert_eq!(
-        read("player.queue")["tracks"],
-        json!(["soundcloud:tracks:11", "soundcloud:tracks:12"])
-    );
+    until("the artist queue", async || {
+        read("player.queue")["tracks"] == json!(["soundcloud:tracks:11", "soundcloud:tracks:12"])
+    })
+    .await;
     until("undo offered", async || read("voice.undo") != Value::Null).await;
     let id = read("voice.undo")["id"].as_str().unwrap().to_owned();
     let undone = fixture.rpc(&cookie, "voice.undo", json!({"id": id})).await;
