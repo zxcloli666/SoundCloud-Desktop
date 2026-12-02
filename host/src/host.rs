@@ -24,6 +24,7 @@ use scd_updater::UpdaterHandle;
 use scd_wallpaper::WallpaperHandle;
 use tokio::runtime::Handle;
 use tokio::sync::{broadcast, watch};
+use tokio::task::AbortHandle;
 
 use crate::modules;
 use crate::setup::Setup;
@@ -46,6 +47,7 @@ pub struct Host {
     obs: ObsHandle,
     themes: ThemesHandle,
     tray: TrayHandle,
+    tz: AbortHandle,
     updater: UpdaterHandle,
     wallpaper: WallpaperHandle,
 }
@@ -138,6 +140,7 @@ impl Host {
             obs: handles.obs,
             themes: handles.themes,
             tray: handles.tray,
+            tz: handles.tz,
             updater: handles.updater,
             wallpaper: handles.wallpaper,
         })
@@ -270,6 +273,7 @@ impl Host {
 
 impl Drop for Host {
     fn drop(&mut self) {
+        self.tz.abort();
         self.updater.shutdown();
         self.wallpaper.shutdown();
         self.themes.shutdown();

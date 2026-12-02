@@ -125,6 +125,21 @@ async fn export_typescript() {
         "video.claim",
         "video.release",
         "video.set_env",
+        "pay.open",
+        "pay.refresh_plans",
+        "pay.checkout",
+        "pay.card_link_start",
+        "pay.card_link_submit",
+        "pay.sbp_link_start",
+        "pay.redeem_submit",
+        "pay.set_tz_offset",
+        "pay.aura_pick",
+        "import.pick_list_file",
+        "import.open_dialog",
+        "import.start",
+        "import.save",
+        "import.sync_enable",
+        "import.sync_disconnect_ym",
     ];
     let slices = [
         sc_app::WINDOW_KEY,
@@ -188,6 +203,28 @@ async fn export_typescript() {
         sc_local::PLAYLIST_FAMILY,
         sc_video::NOW_KEY,
         sc_video::SYNC_KEY,
+        sc_pay::PLANS_KEY,
+        sc_pay::CHOOSER_KEY,
+        sc_pay::ORDER_KEY,
+        sc_pay::SUBSCRIPTION_KEY,
+        sc_pay::BINDS_KEY,
+        sc_pay::CARD_LINK_KEY,
+        sc_pay::SBP_LINK_KEY,
+        sc_pay::SHARED_KEY,
+        sc_pay::REDEEM_KEY,
+        sc_pay::GROWTH_KEY,
+        sc_pay::OFFER_KEY,
+        sc_pay::MOMENT_KEY,
+        sc_pay::WINBACK_KEY,
+        sc_pay::DISCORD_KEY,
+        sc_pay::VIEWER_AURA_KEY,
+        sc_pay::AURA_PRESETS_KEY,
+        sc_pay::PROFILE_PREFIX,
+        sc_pay::ARTIST_PREFIX,
+        sc_import::STATE_KEY,
+        sc_import::HISTORY_KEY,
+        sc_import::SYNC_KEY,
+        sc_import::CHUNK_FAMILY,
     ];
     let events = [
         sc_chat_app::OPEN_EVENT,
@@ -198,6 +235,8 @@ async fn export_typescript() {
         scd_tray::CLOSE_PROMPT_EVENT,
         scd_themes::NOTICE_EVENT,
         sc_local::IMPORTED_EVENT,
+        sc_pay::NOTICE_EVENT,
+        sc_import::NOTICE_EVENT,
     ];
     for key in methods.into_iter().chain(slices).chain(events) {
         assert!(ts.contains(&format!("\"{key}\": ")), "{key} missing");
@@ -237,6 +276,11 @@ async fn export_typescript() {
         "LocalTrackItem",
         "VideoNow",
         "VideoSync",
+        "PayPlansView",
+        "PayOrderView",
+        "PayNotice",
+        "ImportState",
+        "ImportNotice",
     ] {
         assert!(names.contains(chat_type), "{chat_type} missing");
     }

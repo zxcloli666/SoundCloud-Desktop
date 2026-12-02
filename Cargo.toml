@@ -20,6 +20,7 @@ sc-api = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewr
 sc-audio = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-auth = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-i18n = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-import = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-model = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-net = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-netcheck = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
@@ -35,6 +36,7 @@ sc-local = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "re
 sc-link = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-lyrics = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-palette = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
+sc-pay = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-player = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-rpc = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 sc-scrobble = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }

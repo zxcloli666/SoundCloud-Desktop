@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod main_window;
+mod pay_page;
 
 use std::sync::Arc;
 
@@ -11,6 +12,7 @@ use tauri::{DragDropEvent, Manager, Url, WebviewUrl, WebviewWindowBuilder, Windo
 use tokio::sync::broadcast::error::RecvError;
 
 use main_window::{MAIN, MainWindow};
+use pay_page::PayPage;
 
 #[cfg(target_os = "linux")]
 const WINDOW_ICON_SIZE: u32 = 256;
@@ -33,6 +35,7 @@ fn main() {
             });
             let window = Arc::new(MainWindow::new(app.handle().clone()));
             setup.dialogs.window = Some(window.dialog_runner());
+            setup.pay.window = Some(Arc::new(PayPage::new(app.handle().clone())));
             let dev_ui = std::env::var("SCD_DEV_UI").ok();
             let host =
                 tauri::async_runtime::block_on(Host::start(setup, window, dev_ui.as_deref()))?;

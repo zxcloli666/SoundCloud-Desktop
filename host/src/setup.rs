@@ -19,6 +19,7 @@ use scd_wallpaper::WallpaperConfig;
 
 use crate::chat::ChatSetup;
 use crate::host::StartError;
+use crate::pay::PaySetup;
 
 const IDENTIFIER: &str = "com.soundcloud.desktop";
 const CACHE_DIR: &str = "cache";
@@ -43,6 +44,7 @@ pub struct Setup {
     pub notify: NotifyConfig,
     pub obs: ObsConfig,
     pub opener: OpenerConfig,
+    pub pay: PaySetup,
     pub themes: ThemesConfig,
     pub tray: TrayConfig,
     pub updater: UpdaterConfig,
@@ -88,6 +90,12 @@ impl Setup {
             media_keys: MediaKeysConfig::system(),
             notify: NotifyConfig::system(),
             obs: ObsConfig::system(),
+            pay: PaySetup {
+                keys: option_env!("BOOSTY_BUNDLE_KEYS")
+                    .unwrap_or_default()
+                    .to_owned(),
+                ..PaySetup::default()
+            },
             themes: ThemesConfig::system(),
             tray: TrayConfig::system(),
             updater: UpdaterConfig::system(option_env!("TAURI_UPDATER_PUBKEY")),
@@ -179,6 +187,7 @@ impl Setup {
             notify: NotifyConfig::disabled(),
             obs: ObsConfig::disabled(),
             opener,
+            pay: PaySetup::default(),
             themes: ThemesConfig::system().with_background_sync(false),
             tray: TrayConfig::disabled(),
             updater: UpdaterConfig::disabled(),

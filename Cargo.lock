@@ -409,6 +409,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "base16ct"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4c7f02d4ea65f2c1853089ffd8d2787bdbc63de2f0d29dedbcf8ccdfa0ccd4cf"
+
+[[package]]
 name = "base64"
 version = "0.21.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -637,6 +643,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bf88ba1141d185c399bee5288d850d63b8369520c1eafc32a0430b5b6c287bf4"
 dependencies = [
  "tinyvec",
+]
+
+[[package]]
+name = "bstr"
+version = "1.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a680398c10c7bc0488067c4612226ea905a85f607134b69f3068d505d58c4214"
+dependencies = [
+ "memchr",
+ "serde_core",
 ]
 
 [[package]]
@@ -1159,6 +1175,18 @@ name = "crossbeam-utils"
 version = "0.8.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
+
+[[package]]
+name = "crypto-bigint"
+version = "0.5.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0dc92fb57ca44df6db8059111ab3af99a63d5d0f8375d9972e319a379c6bab76"
+dependencies = [
+ "generic-array",
+ "rand_core 0.6.4",
+ "subtle",
+ "zeroize",
+]
 
 [[package]]
 name = "crypto-common"
@@ -1702,6 +1730,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ecdsa"
+version = "0.16.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee27f32b5c5292967d2d4a9d7f1e0b0aed2c15daded5a60300e4abb9d8020bca"
+dependencies = [
+ "der",
+ "elliptic-curve",
+ "signature",
+ "spki",
+]
+
+[[package]]
 name = "ed25519"
 version = "2.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1730,6 +1770,26 @@ name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+
+[[package]]
+name = "elliptic-curve"
+version = "0.13.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b5e6043086bf7973472e0c7dff2142ea0b680d30e18d9cc40f267efbf222bd47"
+dependencies = [
+ "base16ct",
+ "crypto-bigint",
+ "digest 0.10.7",
+ "ff",
+ "generic-array",
+ "group",
+ "hkdf 0.12.4",
+ "pkcs8",
+ "rand_core 0.6.4",
+ "sec1",
+ "subtle",
+ "zeroize",
+]
 
 [[package]]
 name = "embed-resource"
@@ -1791,6 +1851,12 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "env_home"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c7f84e12ccf0a7ddc17a6c41c93326024c42920d7ee630d04950e6926645c0fe"
 
 [[package]]
 name = "equivalent"
@@ -1882,6 +1948,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
 dependencies = [
  "simd-adler32",
+]
+
+[[package]]
+name = "ff"
+version = "0.13.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c0b50bfb653653f9ca9095b427bed08ab8d75a137839d9ad64eb11810d5b6393"
+dependencies = [
+ "rand_core 0.6.4",
+ "subtle",
 ]
 
 [[package]]
@@ -2207,6 +2283,7 @@ checksum = "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a"
 dependencies = [
  "typenum",
  "version_check",
+ "zeroize",
 ]
 
 [[package]]
@@ -2381,6 +2458,17 @@ dependencies = [
  "glib-sys",
  "libc",
  "system-deps 9.0.1",
+]
+
+[[package]]
+name = "group"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f0f9ef7462f7c099f518d754361858f86d8a07af53ba9af0fe635bbccb151a63"
+dependencies = [
+ "ff",
+ "rand_core 0.6.4",
+ "subtle",
 ]
 
 [[package]]
@@ -3374,6 +3462,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "lua-src"
+version = "547.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1edaf29e3517b49b8b746701e5648ccb5785cde1c119062cbabbc5d5cd115e42"
+dependencies = [
+ "cc",
+]
+
+[[package]]
+name = "luajit-src"
+version = "210.5.12+a4f56a4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b3a8e7962a5368d5f264d045a5a255e90f9aa3fc1941ae15a8d2940d42cac671"
+dependencies = [
+ "cc",
+ "which",
+]
+
+[[package]]
 name = "lzma-sys"
 version = "0.1.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3541,6 +3648,37 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "mlua"
+version = "0.10.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c1f5f8fbebc7db5f671671134b9321c4b9aa9adeafccfd9a8c020ae45c6a35d0"
+dependencies = [
+ "bstr",
+ "either",
+ "erased-serde",
+ "mlua-sys",
+ "num-traits",
+ "parking_lot",
+ "rustc-hash 2.1.3",
+ "rustversion",
+ "serde",
+ "serde-value",
+]
+
+[[package]]
+name = "mlua-sys"
+version = "0.6.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "380c1f7e2099cafcf40e51d3a9f20a346977587aa4d012eae1f043149a728a93"
+dependencies = [
+ "cc",
+ "cfg-if",
+ "lua-src",
+ "luajit-src",
+ "pkg-config",
 ]
 
 [[package]]
@@ -4073,6 +4211,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 
 [[package]]
+name = "ordered-float"
+version = "2.10.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "68f19d67e5a2795c94e73e0bb1cc1a7edeb2e28efd39e2e1c9b7a40c1108b11c"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
 name = "ordered-stream"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4080,6 +4227,17 @@ checksum = "9aa2b01e1d916879f73a53d01d1d6cee68adbb31d6d9177a8cfce093cced1d50"
 dependencies = [
  "futures-core",
  "pin-project-lite",
+]
+
+[[package]]
+name = "p256"
+version = "0.13.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c9863ad85fa8f4460f9c48cb909d38a0d689dba1f6f6988a5e3e0d31071bcd4b"
+dependencies = [
+ "ecdsa",
+ "elliptic-curve",
+ "primeorder",
 ]
 
 [[package]]
@@ -4373,6 +4531,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dc0d895b311e3af9902528fbb8f928688abbd95872819320517cc24ca6b2bd08"
 dependencies = [
  "num-integer",
+]
+
+[[package]]
+name = "primeorder"
+version = "0.13.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "353e1ca18966c16d9deb1c69278edbc5f194139612772bd9537af60ac231e1e6"
+dependencies = [
+ "elliptic-curve",
 ]
 
 [[package]]
@@ -5006,7 +5173,7 @@ dependencies = [
 [[package]]
 name = "sc-api"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "fastrand",
  "futures-util",
@@ -5025,7 +5192,7 @@ dependencies = [
 [[package]]
 name = "sc-app"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "bytes",
  "futures-util",
@@ -5039,7 +5206,7 @@ dependencies = [
 [[package]]
 name = "sc-app-icon"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "bytes",
  "image",
@@ -5056,7 +5223,7 @@ dependencies = [
 [[package]]
 name = "sc-audio"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "audiopus",
  "biquad",
@@ -5077,7 +5244,7 @@ dependencies = [
 [[package]]
 name = "sc-auth"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "sc-api",
  "sc-app",
@@ -5094,7 +5261,7 @@ dependencies = [
 [[package]]
 name = "sc-cache"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -5118,7 +5285,7 @@ dependencies = [
 [[package]]
 name = "sc-chat"
 version = "0.2.12"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -5144,7 +5311,7 @@ dependencies = [
 [[package]]
 name = "sc-chat-app"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "bytes",
  "chrono",
@@ -5171,7 +5338,7 @@ dependencies = [
 [[package]]
 name = "sc-chat-media"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "bytes",
  "futures-util",
@@ -5191,7 +5358,7 @@ dependencies = [
 [[package]]
 name = "sc-chat-runtime"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "sc-chat",
  "serde",
@@ -5206,7 +5373,7 @@ dependencies = [
 [[package]]
 name = "sc-chat-wire"
 version = "0.1.5"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "blake2 0.10.6",
  "chacha20poly1305",
@@ -5225,7 +5392,7 @@ dependencies = [
 [[package]]
 name = "sc-diag"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "chrono",
  "hex",
@@ -5238,7 +5405,7 @@ dependencies = [
 [[package]]
 name = "sc-fingerprint"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "dashmap",
  "futures-util",
@@ -5255,7 +5422,7 @@ dependencies = [
 [[package]]
 name = "sc-i18n"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "serde",
  "serde_json",
@@ -5263,9 +5430,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "sc-import"
+version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "futures-util",
+ "percent-encoding",
+ "sc-api",
+ "sc-app",
+ "sc-auth",
+ "sc-i18n",
+ "sc-library",
+ "sc-model",
+ "sc-net",
+ "sc-notify",
+ "sc-rpc",
+ "sc-settings",
+ "sc-store",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "ts-rs",
+ "url",
+]
+
+[[package]]
 name = "sc-library"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "bytes",
  "chrono",
@@ -5293,7 +5488,7 @@ dependencies = [
 [[package]]
 name = "sc-link"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "async-trait",
  "chrono",
@@ -5315,7 +5510,7 @@ dependencies = [
 [[package]]
 name = "sc-local"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "fastrand",
  "hex",
@@ -5337,7 +5532,7 @@ dependencies = [
 [[package]]
 name = "sc-lyrics"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "percent-encoding",
  "sc-api",
@@ -5359,7 +5554,7 @@ dependencies = [
 [[package]]
 name = "sc-model"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "percent-encoding",
  "regex",
@@ -5372,7 +5567,7 @@ dependencies = [
 [[package]]
 name = "sc-net"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -5401,7 +5596,7 @@ dependencies = [
 [[package]]
 name = "sc-netcheck"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "chrono",
  "futures-util",
@@ -5424,7 +5619,7 @@ dependencies = [
 [[package]]
 name = "sc-notify"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "serde",
 ]
@@ -5432,7 +5627,7 @@ dependencies = [
 [[package]]
 name = "sc-palette"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "image",
  "sc-app",
@@ -5446,9 +5641,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "sc-pay"
+version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "futures-util",
+ "qrcode",
+ "sc-api",
+ "sc-app",
+ "sc-auth",
+ "sc-i18n",
+ "sc-net",
+ "sc-notify",
+ "sc-pay-card",
+ "sc-rpc",
+ "sc-settings",
+ "sc-store",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "ts-rs",
+ "url",
+ "uuid 1.29.3",
+ "zeroize",
+]
+
+[[package]]
+name = "sc-pay-card"
+version = "0.1.0"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "ed25519-dalek",
+ "mlua",
+ "p256",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+ "tokio",
+ "url",
+ "zeroize",
+]
+
+[[package]]
 name = "sc-player"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "fastrand",
  "percent-encoding",
@@ -5474,7 +5717,7 @@ dependencies = [
 [[package]]
 name = "sc-rpc"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "bytes",
  "serde",
@@ -5485,7 +5728,7 @@ dependencies = [
 [[package]]
 name = "sc-scrobble"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "hex",
  "md-5",
@@ -5507,7 +5750,7 @@ dependencies = [
 [[package]]
 name = "sc-settings"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "sc-app",
  "sc-rpc",
@@ -5521,7 +5764,7 @@ dependencies = [
 [[package]]
 name = "sc-sound"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "sc-app",
  "sc-audio",
@@ -5541,7 +5784,7 @@ dependencies = [
 [[package]]
 name = "sc-store"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "serde",
  "serde_json",
@@ -5553,7 +5796,7 @@ dependencies = [
 [[package]]
 name = "sc-video"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#84b4d90edaa9913651105bac4d9f3711a783910e"
+source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=rewrite#9d7dc92e45e82c22d44e89cc11b3ae5a729d8ea4"
 dependencies = [
  "bytes",
  "futures-util",
@@ -5683,6 +5926,7 @@ version = "9.1.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
+ "chrono",
  "decrypt-client",
  "dirs 6.0.0",
  "futures-util",
@@ -5699,6 +5943,7 @@ dependencies = [
  "sc-chat-app",
  "sc-chat-runtime",
  "sc-i18n",
+ "sc-import",
  "sc-library",
  "sc-link",
  "sc-local",
@@ -5707,6 +5952,7 @@ dependencies = [
  "sc-netcheck",
  "sc-notify",
  "sc-palette",
+ "sc-pay",
  "sc-player",
  "sc-scrobble",
  "sc-settings",
@@ -5938,14 +6184,17 @@ dependencies = [
 name = "scd-shell-tauri"
 version = "9.1.0"
 dependencies = [
+ "async-trait",
  "sc-app",
  "sc-app-icon",
+ "sc-pay",
  "scd-dialogs",
  "scd-host",
  "scd-tray",
  "tauri",
  "tauri-build",
  "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -6144,6 +6393,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
+name = "sec1"
+version = "0.7.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d3e97a565f76233a6003f9f5c54be1d9c5bdfa3eccfb189469f11ec4901c47dc"
+dependencies = [
+ "base16ct",
+ "der",
+ "generic-array",
+ "pkcs8",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
 name = "secret-service"
 version = "5.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6232,6 +6495,16 @@ dependencies = [
  "serde",
  "serde_core",
  "typeid",
+]
+
+[[package]]
+name = "serde-value"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f3a1a3341211875ef120e117ea7fd5228530ae7e7036a779fdc9117be6b3282c"
+dependencies = [
+ "ordered-float",
+ "serde",
 ]
 
 [[package]]
@@ -8255,6 +8528,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 
 [[package]]
+name = "which"
+version = "7.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "24d643ce3fd3e5b54854602a080f34fb10ab75e0b813ee32d00ca2b44fa74762"
+dependencies = [
+ "either",
+ "env_home",
+ "rustix",
+ "winsafe",
+]
+
+[[package]]
 name = "winapi"
 version = "0.3.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8606,6 +8891,12 @@ dependencies = [
  "cfg-if",
  "windows-sys 0.59.0",
 ]
+
+[[package]]
+name = "winsafe"
+version = "0.0.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d135d17ab770252ad95e9a872d365cf3090e3be864a34ab46f48555993efc904"
 
 [[package]]
 name = "wit-bindgen"
