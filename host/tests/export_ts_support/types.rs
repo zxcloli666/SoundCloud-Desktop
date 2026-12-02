@@ -65,4 +65,11 @@ pub const NAMED: &[&str] = &[
     "StorageRelocateArgs",
     "StoragePickResult",
     "ImageCacheLimitArgs",
+    "RenderModeState",
+    "RenderModeSetArgs",
+    "ReportDprArgs",
+    "PerfProbeInput",
+    "PerfProbeOutcome",
+    "PerfNotice",
+    "PerfNoticeKind",
 ];

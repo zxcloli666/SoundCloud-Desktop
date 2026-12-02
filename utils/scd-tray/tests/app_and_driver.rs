@@ -7,8 +7,8 @@ use sc_app::Change;
 use sc_i18n::Lang;
 use scd_tray::{
     CLOSE_PROMPT_EVENT, CloseDecision, ClosePreference, LeftClickAction, MenuChange, MenuItemId,
-    MenuState, POPOVER_EVENT, RawTrayEvent, SLICE_KEY, TrayAction, TrayAnchor, TrayBackend,
-    TrayRect, TrayShellEvent, TrayStatus,
+    MenuState, POPOVER_EVENT, PopoverTrigger, RawTrayEvent, SLICE_KEY, TrayAction, TrayAnchor,
+    TrayBackend, TrayRect, TrayShellEvent, TrayStatus,
 };
 
 #[tokio::test]
@@ -112,7 +112,8 @@ async fn left_click_respects_setting_and_emits_anchor_event() {
     assert_eq!(
         shell_event,
         TrayShellEvent::TogglePopover {
-            anchor: expected_anchor
+            anchor: expected_anchor,
+            trigger: PopoverTrigger::Click,
         }
     );
     let action = tokio::time::timeout(Duration::from_secs(1), harness.actions.recv())
@@ -269,6 +270,30 @@ async fn unavailable_driver_reports_false_and_reason_and_rpc_works() {
         .await
         .unwrap();
     assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::HidePopover);
+
+    harness
+        .app
+        .dispatch("tray.start_drag", serde_json::Value::Null)
+        .await
+        .unwrap();
+    assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::StartPopoverDrag);
+
+    harness
+        .app
+        .dispatch("tray.report_dpr", serde_json::json!({ "dpr": 1.25 }))
+        .await
+        .unwrap();
+    assert_eq!(
+        shell.try_recv().unwrap(),
+        TrayShellEvent::PopoverDpr { dpr: 1.25 }
+    );
+
+    let bad = harness
+        .app
+        .dispatch("tray.report_dpr", serde_json::json!({ "dpr": -1.0 }))
+        .await
+        .unwrap_err();
+    assert_eq!(bad.code, "bad_args");
 
     harness.handle.shutdown();
     assert_eq!(driver.shutdown_count(), 1);

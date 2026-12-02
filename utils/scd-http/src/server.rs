@@ -41,8 +41,13 @@ impl Server {
     }
 
     pub fn issue_url(&self) -> String {
-        let token = self.issue_token(Scope::Main);
-        format!("http://127.0.0.1:{}/#t={token}", self.shared.port)
+        self.issue_url_for("/", Scope::Main)
+    }
+
+    pub fn issue_url_for(&self, path: &str, scope: Scope) -> String {
+        let token = self.issue_token(scope);
+        let clean = path.trim_start_matches('/');
+        format!("http://127.0.0.1:{}/{clean}#t={token}", self.shared.port)
     }
 
     pub fn issue_token(&self, scope: Scope) -> String {

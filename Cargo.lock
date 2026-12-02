@@ -6093,6 +6093,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "scd-boot"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "sc-app",
+ "sc-rpc",
+ "scd-autostart",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "ts-rs",
+]
+
+[[package]]
 name = "scd-call"
 version = "0.1.0"
 dependencies = [
@@ -6224,6 +6240,7 @@ dependencies = [
  "scd-app-icon",
  "scd-autostart",
  "scd-badge",
+ "scd-boot",
  "scd-call",
  "scd-chat",
  "scd-diag",
@@ -6451,13 +6468,17 @@ name = "scd-shell-tauri"
 version = "9.1.0"
 dependencies = [
  "async-trait",
+ "dirs 6.0.0",
  "rustls",
  "sc-app",
  "sc-app-icon",
  "sc-diag-app",
  "sc-pay",
+ "scd-boot",
  "scd-dialogs",
  "scd-host",
+ "scd-opener",
+ "scd-settings",
  "scd-tray",
  "tauri",
  "tauri-build",

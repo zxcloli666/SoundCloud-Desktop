@@ -1,4 +1,5 @@
 mod actions;
+mod boot;
 mod chat;
 mod chat_follow;
 mod configs;

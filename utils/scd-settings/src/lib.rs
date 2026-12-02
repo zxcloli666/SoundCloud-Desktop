@@ -6,17 +6,18 @@ mod import;
 mod layouts;
 mod normalize;
 mod patch;
+pub mod perf_probe;
 mod pins;
 mod rpc;
 mod secret;
+mod storage;
 mod theme;
 mod types;
 
-use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use sc_app::{Builder, Slice};
-use sc_store::{Doc, Error as StoreError, Migrations, Store};
+use sc_app::{Builder, Event, Slice};
+use sc_store::{Doc, Error as StoreError, Store};
 use scd_keychain::{ChatError, KeychainHandle, Zeroizing};
 
 pub use columns::{TRACK_COLUMN_MAX, TRACK_COLUMN_MIN, TrackColumnId, TrackColumns};
@@ -30,97 +31,25 @@ pub use normalize::{
     BACKGROUND_BLUR_MAX, BACKGROUND_DIM_MAX, BACKGROUND_OPACITY_MAX, MINI_PLAYER_OPACITY_MIN,
     OBS_PORT_MIN, ROTATION_MINUTES, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP, clean_font_name,
 };
+pub use perf_probe::{
+    PERF_NOTICE_EVENT, PROBE_DELAY_MS, PROBE_DURATION_MS, PerfNotice, PerfNoticeKind,
+    PerfProbeInput, PerfProbeOutcome, RESAMPLE_DELAY_MS, SLOW_FRAME_MS, SOFTWARE_RENDERER_PATTERNS,
+    TOAST_DURATION_MS, is_software_renderer,
+};
 pub use pins::{PinnedArtist, PinnedPlaylist};
 pub use secret::WALLHAVEN_API_KEY;
+pub use storage::open;
 pub use types::DesktopSettings;
 
 pub const SLICE_KEY: &str = "settings.desktop";
 
-const DOC_NAME: &str = "desktop-settings";
-const DOC_VERSION: u32 = 2;
 const LEGACY_FILE: &str = "sc-settings.json";
-
-pub fn open(
-    store: &Store,
-    keychain: &KeychainHandle,
-    legacy_path: Option<&Path>,
-) -> Result<Doc<DesktopSettings>, StoreError> {
-    let doc_path = store.root().join(format!("{DOC_NAME}.json"));
-    let existed = doc_path.exists();
-    if existed {
-        return open_existing(store, keychain, &doc_path);
-    }
-    let migrations = Migrations::new(DOC_VERSION).step(DOC_VERSION, |value| {
-        secret::strip_wallhaven_field(value, false)
-    });
-    let doc = store.doc_with::<DesktopSettings>(DOC_NAME, migrations)?;
-    if let Some(path) = legacy_path
-        && let Some((mut imported, plain_key)) = import::import_legacy(path)
-    {
-        if let Some(key) = plain_key {
-            match keychain.set_secret(WALLHAVEN_API_KEY, key.as_bytes()) {
-                Ok(()) => imported.wallhaven_api_key_set = true,
-                Err(error) => {
-                    tracing::warn!(%error, "failed to move legacy wallhaven api key to keychain");
-                }
-            }
-        }
-        doc.set(imported);
-    }
-    Ok(doc)
-}
-
-fn open_existing(
-    store: &Store,
-    keychain: &KeychainHandle,
-    doc_path: &Path,
-) -> Result<Doc<DesktopSettings>, StoreError> {
-    let inspection = secret::inspect_doc(doc_path);
-    let mut moved = false;
-    let mut keep_v1 = false;
-    let mut rewrite_v2 = false;
-    if let Some(info) = inspection {
-        match info.plain {
-            Some(secret::PlainKey::Value(key)) => {
-                match keychain.set_secret(WALLHAVEN_API_KEY, key.as_bytes()) {
-                    Ok(()) => {
-                        moved = true;
-                        rewrite_v2 = info.version >= DOC_VERSION;
-                    }
-                    Err(error) => {
-                        tracing::warn!(%error, "failed to move wallhaven api key to keychain");
-                        keep_v1 = info.version < DOC_VERSION;
-                    }
-                }
-            }
-            Some(secret::PlainKey::Empty) => {
-                rewrite_v2 = info.version >= DOC_VERSION;
-            }
-            None => {}
-        }
-    }
-    let migrations = if keep_v1 {
-        Migrations::new(1)
-    } else {
-        Migrations::new(DOC_VERSION).step(DOC_VERSION, move |value| {
-            secret::strip_wallhaven_field(value, moved)
-        })
-    };
-    let doc = store.doc_with::<DesktopSettings>(DOC_NAME, migrations)?;
-    if rewrite_v2 {
-        let mut current = doc.get();
-        if moved {
-            current.wallhaven_api_key_set = true;
-        }
-        doc.set(current);
-    }
-    Ok(doc)
-}
 
 #[derive(Clone)]
 pub struct DesktopSettingsHandle {
     doc: Doc<DesktopSettings>,
     slice: Slice<DesktopSettings>,
+    perf_notice: Event<PerfNotice>,
     keychain: KeychainHandle,
     write_lock: Arc<Mutex<()>>,
 }
@@ -161,6 +90,40 @@ impl DesktopSettingsHandle {
 
     pub async fn flush(&self) -> Result<(), StoreError> {
         self.doc.flush().await
+    }
+
+    pub fn lighten_for_software_rendering(&self) -> bool {
+        let switched = self
+            .mutate(|settings| -> Result<bool, ()> {
+                if !perf_probe::still_on_default(settings) {
+                    return Ok(false);
+                }
+                settings.perf_mode = PerfMode::Light;
+                Ok(true)
+            })
+            .map(|(changed, _)| changed)
+            .unwrap_or(false);
+        if switched {
+            self.perf_notice.emit(&PerfNotice {
+                kind: PerfNoticeKind::SoftwareRenderingAutoLight,
+            });
+        }
+        switched
+    }
+
+    pub fn apply_perf_probe(&self, input: &PerfProbeInput, is_linux: bool) -> PerfProbeOutcome {
+        let outcome = self
+            .mutate(|settings| -> Result<PerfProbeOutcome, ()> {
+                Ok(perf_probe::evaluate_probe(settings, input, is_linux))
+            })
+            .map(|(outcome, _)| outcome)
+            .unwrap_or(PerfProbeOutcome::Ignored);
+        if outcome == PerfProbeOutcome::SwitchedToLight {
+            self.perf_notice.emit(&PerfNotice {
+                kind: PerfNoticeKind::PerfAutoLight,
+            });
+        }
+        outcome
     }
 
     pub fn unpin_playlist(&self, urn: &str) -> DesktopSettings {
@@ -258,9 +221,11 @@ pub fn register(
     let legacy_path = app.config().data_dir.join(LEGACY_FILE);
     let doc = open(store, keychain, Some(&legacy_path))?;
     let slice = app.slice(SLICE_KEY, doc.get());
+    let perf_notice = app.event::<PerfNotice>(PERF_NOTICE_EVENT);
     let handle = DesktopSettingsHandle {
         doc,
         slice,
+        perf_notice,
         keychain: keychain.clone(),
         write_lock: Arc::new(Mutex::new(())),
     };

@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use crate::kind::InstallKind;
 
 const LOGIN_ARG: &str = "--autostart";
+const SAFE_RENDER_ARG: &str = "--safe-render";
 const EXECUTABLE_KEY: &str = "<key>CFBundleExecutable</key>";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,7 +15,7 @@ pub struct Launch {
 pub(crate) fn restart_args(args: &[String]) -> Vec<String> {
     args.iter()
         .skip(1)
-        .filter(|arg| arg.starts_with("--") && *arg != LOGIN_ARG)
+        .filter(|arg| arg.starts_with("--") && *arg != LOGIN_ARG && *arg != SAFE_RENDER_ARG)
         .cloned()
         .collect()
 }

@@ -9,6 +9,7 @@ use sc_player::Player;
 use sc_rooms::Rooms;
 use sc_settings::SettingsHandle;
 use sc_store::Store;
+use scd_autostart::AutostartHandle;
 use scd_discord::{DiscordConfig, DiscordHandle};
 use scd_hotkeys::{HotkeysConfig, HotkeysHandle};
 use scd_instance::InstanceHandle;
@@ -32,6 +33,7 @@ pub struct Wiring {
     pub net: Net,
     pub settings: SettingsHandle,
     pub desktop: DesktopSettingsHandle,
+    pub autostart: AutostartHandle,
     pub player: Player,
     pub library: Library,
     pub lyrics: Lyrics,
@@ -100,14 +102,20 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartEr
         wiring.obs,
         wiring.net,
         wiring.player.clone(),
-        wiring.settings,
-        wiring.desktop,
+        wiring.settings.clone(),
+        wiring.desktop.clone(),
     );
     tasks.push(updates::follow(
         app,
-        wiring.updater,
-        wiring.instance,
-        wiring.tray.clone(),
+        updates::UpdateFollow {
+            updater: wiring.updater,
+            instance: wiring.instance,
+            tray: wiring.tray.clone(),
+            themes: themes.clone(),
+            settings: wiring.settings,
+            desktop: wiring.desktop,
+            autostart: wiring.autostart,
+        },
     ));
     let tray_for_media = wiring.tray;
     let local = wiring.local;

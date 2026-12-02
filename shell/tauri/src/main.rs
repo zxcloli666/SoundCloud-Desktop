@@ -1,27 +1,32 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod flyout;
+mod follow;
 mod main_window;
 mod pay_page;
+mod popover;
+mod visibility;
+#[cfg(windows)]
+mod webview2;
 
 use std::sync::Arc;
 
 use sc_diag_app::BootConfig;
+use scd_boot::BootState;
 use scd_host::{Host, Setup};
-use scd_tray::{CloseDecision, TrayShellEvent};
+use scd_tray::{CloseDecision, POPOVER_LABEL};
 use tauri::webview::NewWindowResponse;
 use tauri::{DragDropEvent, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
-use tokio::sync::broadcast::error::RecvError;
 
 use main_window::{MAIN, MainWindow};
 use pay_page::PayPage;
 
-#[cfg(target_os = "linux")]
-const WINDOW_ICON_SIZE: u32 = 256;
-
 fn main() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
     let args: Vec<String> = std::env::args().collect();
+    let mut boot = BootState::init_early(args.clone());
     let mut setup = Setup::installed().expect("failed to resolve app directories");
+    boot.apply_render_mode(&setup.data_dir);
+
     match sc_diag_app::boot(BootConfig::new(
         setup.data_dir.clone(),
         setup.log_dir.clone(),
@@ -30,11 +35,24 @@ fn main() {
         Ok(sink) => setup.diag.log_sink = Some(sink),
         Err(error) => eprintln!("[Diagnostics] {error}"),
     }
+    boot.log_deferred();
+    let _ = rustls::crypto::ring::default_provider().install_default();
+
     match setup.acquire_instance(&args) {
         Ok(true) => {}
         Ok(false) => return,
         Err(error) => panic!("single instance failed: {error}"),
     }
+    let _ = scd_boot::webview_data::wipe_before_launch(
+        &setup.cache_dir,
+        &setup.local_data_dir,
+        dirs::home_dir().as_deref(),
+        Setup::app_identifier(),
+    );
+    #[cfg(windows)]
+    webview2::exit_if_runtime_missing();
+
+    setup.boot = boot;
     let mut setup = Some(setup);
     let app = tauri::Builder::default()
         .setup(move |app| {
@@ -54,7 +72,7 @@ fn main() {
             let nav_policy = host.navigation_policy();
             let popup_opener = nav_opener.clone();
             let popup_policy = nav_policy.clone();
-            let main = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(url))
+            let built = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(url))
                 .title("SoundCloud Desktop")
                 .inner_size(1200.0, 800.0)
                 .min_inner_size(800.0, 470.0)
@@ -65,7 +83,29 @@ fn main() {
                     popup_opener.handle_new_window(&popup_policy, url.as_str());
                     NewWindowResponse::Deny
                 })
-                .build()?;
+                .build();
+            let main = match built {
+                Ok(window) => {
+                    #[cfg(windows)]
+                    if window.inner_size().is_err() {
+                        webview2::exit_with_runtime_error();
+                    }
+                    window
+                }
+                Err(error) => {
+                    #[cfg(windows)]
+                    {
+                        tracing::error!(%error, "main webview window failed to build");
+                        webview2::exit_with_runtime_error();
+                    }
+                    #[cfg(not(windows))]
+                    return Err(error.into());
+                }
+            };
+            if host.starts_hidden() {
+                visibility::set_page_visible(&main, false);
+            }
+            main_window::apply_zoom_on(&main, &host);
             #[cfg(windows)]
             if let Ok(hwnd) = main.hwnd() {
                 host.attach_taskbar(hwnd.0 as isize);
@@ -74,47 +114,18 @@ fn main() {
                 host.attach_media_keys(hwnd.0 as isize);
             }
             #[cfg(target_os = "linux")]
-            follow_linux_window_icon(app.handle().clone(), &main, &host);
-            #[cfg(not(any(windows, target_os = "linux")))]
-            let _ = main;
-            let mut focus = host.focus_requests();
-            let handle = app.handle().clone();
-            tauri::async_runtime::spawn(async move {
-                while let Ok(()) | Err(RecvError::Lagged(_)) = focus.recv().await {
-                    main_window::show(&handle);
-                }
-            });
-            let mut title = host.window_title();
-            let title_handle = app.handle().clone();
-            tauri::async_runtime::spawn(async move {
-                while title.changed().await.is_ok() {
-                    let text = title.borrow_and_update().clone();
-                    main_window::set_title(&title_handle, text);
-                }
-            });
-            let mut tray_events = host.tray_events();
-            let tray_handle = app.handle().clone();
-            tauri::async_runtime::spawn(async move {
-                loop {
-                    match tray_events.recv().await {
-                        Ok(TrayShellEvent::ShowWindow) => main_window::show(&tray_handle),
-                        Ok(TrayShellEvent::Quit) => {
-                            tray_handle.exit(0);
-                            return;
-                        }
-                        Ok(TrayShellEvent::TogglePopover { .. })
-                        | Ok(TrayShellEvent::HidePopover)
-                        | Ok(TrayShellEvent::AskClose)
-                        | Err(RecvError::Lagged(_)) => {}
-                        Err(RecvError::Closed) => return,
-                    }
-                }
-            });
+            follow::follow_linux_window_icon(app.handle().clone(), &main, &host);
+            follow::spawn_listeners(app.handle(), &host);
+            visibility::start_watch(app.handle());
             app.manage(host);
             main_window::report(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {
+            if window.label() == POPOVER_LABEL {
+                popover::handle_window_event(window, event);
+                return;
+            }
             if window.label() != MAIN {
                 return;
             }
@@ -123,8 +134,7 @@ fn main() {
                     match window.app_handle().state::<Host>().request_close() {
                         CloseDecision::HideToTray => {
                             api.prevent_close();
-                            let _ = window.hide();
-                            main_window::report(window.app_handle());
+                            main_window::hide_to_tray(window);
                         }
                         CloseDecision::Ask => {
                             api.prevent_close();
@@ -134,8 +144,18 @@ fn main() {
                         }
                     }
                 }
-                WindowEvent::Focused(_) | WindowEvent::Resized(_) => {
+                WindowEvent::Focused(focused) => {
+                    if *focused {
+                        visibility::restore_focused_main(window);
+                    }
                     main_window::report(window.app_handle());
+                }
+                WindowEvent::Resized(size) => {
+                    visibility::follow_minimize(window, size);
+                    main_window::report(window.app_handle());
+                }
+                WindowEvent::ScaleFactorChanged { .. } => {
+                    main_window::apply_zoom(window.app_handle());
                 }
                 WindowEvent::DragDrop(drag) => {
                     let host = window.app_handle().state::<Host>();
@@ -152,56 +172,22 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("the tauri shell failed");
 
-    app.run(|app, event| {
+    app.run(|app, event| match event {
+        tauri::RunEvent::Exit => {
+            if let Some(host) = app.try_state::<Host>() {
+                host.shutdown_for_exit(visibility::pages_hidden());
+            }
+        }
         #[cfg(target_os = "macos")]
-        match event {
-            tauri::RunEvent::Opened { urls } => {
-                let raw: Vec<String> = urls.into_iter().map(String::from).collect();
-                app.state::<Host>().open_urls(&raw);
-            }
-            tauri::RunEvent::Reopen {
-                has_visible_windows: false,
-                ..
-            } => main_window::show(app),
-            _ => {}
+        tauri::RunEvent::Opened { urls } => {
+            let raw: Vec<String> = urls.into_iter().map(String::from).collect();
+            app.state::<Host>().open_urls(&raw);
         }
-        #[cfg(not(target_os = "macos"))]
-        let _ = (app, event);
+        #[cfg(target_os = "macos")]
+        tauri::RunEvent::Reopen {
+            has_visible_windows: false,
+            ..
+        } => main_window::show(app),
+        _ => {}
     });
-}
-
-#[cfg(target_os = "linux")]
-fn follow_linux_window_icon(app: tauri::AppHandle, window: &tauri::WebviewWindow, host: &Host) {
-    let icon_handle = host.app_icon().clone();
-    let initial = icon_handle.state();
-    apply_linux_window_icon(window, icon_handle.icon_rgba(WINDOW_ICON_SIZE));
-    let mut last_version = initial.version;
-    let mut bus = host.app().store().bus().subscribe();
-    tauri::async_runtime::spawn(async move {
-        loop {
-            match bus.recv().await {
-                Ok(sc_app::Change::Slice(slice)) if &*slice.key == sc_app_icon::STATE_KEY => {}
-                Ok(_) => continue,
-                Err(RecvError::Closed) => return,
-                Err(RecvError::Lagged(_)) => {}
-            }
-            let next_version = icon_handle.state().version;
-            if next_version != last_version {
-                last_version = next_version;
-                let rgba = icon_handle.icon_rgba(WINDOW_ICON_SIZE);
-                let target = app.clone();
-                let _ = app.run_on_main_thread(move || {
-                    if let Some(window) = target.get_webview_window(MAIN) {
-                        apply_linux_window_icon(&window, rgba);
-                    }
-                });
-            }
-        }
-    });
-}
-
-#[cfg(target_os = "linux")]
-fn apply_linux_window_icon(window: &tauri::WebviewWindow, icon: sc_app_icon::IconRgba) {
-    let image = tauri::image::Image::new_owned(icon.rgba, icon.width, icon.height);
-    let _ = window.set_icon(image);
 }

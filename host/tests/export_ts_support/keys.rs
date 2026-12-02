@@ -108,6 +108,7 @@ pub const SLICES: &[&str] = &[
     sc_player::OUTPUT_KEY,
     sc_player::PREVIEW_KEY,
     sc_diag_app::INFO_KEY,
+    scd_boot::RENDER_MODE_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[
@@ -126,4 +127,5 @@ pub const EVENTS: &[&str] = &[
     scd_voice_agent::LEVEL_EVENT,
     sc_player::PREVIEW_ENDED_EVENT,
     scd_storage::PROGRESS_EVENT,
+    scd_settings::PERF_NOTICE_EVENT,
 ];

@@ -131,6 +131,26 @@ async fn two_issued_urls_each_work_once() {
 }
 
 #[tokio::test]
+async fn issue_url_for_subpath_swaps_for_a_working_cookie() {
+    let fixture = common::fixture().await;
+    let url = fixture
+        .server
+        .issue_url_for("/tray.html", sc_app::Scope::Main);
+    let prefix = format!("{}/tray.html#t=", fixture.base);
+    let token = url.strip_prefix(&prefix).expect("tray url prefix");
+    let login = fixture.login_with(token).await;
+    assert_eq!(login.status(), StatusCode::NO_CONTENT);
+    let cookie = login.headers()["set-cookie"]
+        .to_str()
+        .unwrap()
+        .split(';')
+        .next()
+        .unwrap();
+    let response = fixture.rpc(cookie, "app.info", Value::Null).await;
+    assert_eq!(response.status(), StatusCode::OK);
+}
+
+#[tokio::test]
 async fn a_forged_cookie_is_unauthorized() {
     let fixture = common::fixture().await;
     let name = format!("scd_session_{}", fixture.port());

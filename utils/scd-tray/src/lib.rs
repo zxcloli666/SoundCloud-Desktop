@@ -1,5 +1,7 @@
 mod action;
+mod config;
 mod driver;
+mod handle;
 mod icon;
 mod labels;
 #[cfg(target_os = "linux")]
@@ -7,240 +9,50 @@ mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
 mod manager;
+mod manager_events;
 mod menu;
 mod muda_menu;
 mod platform;
+pub mod popover;
+mod popover_position;
 mod rpc;
 mod taskbar;
 #[cfg(target_os = "windows")]
 mod windows;
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex};
 
-use sc_app::{Builder, Slice};
+use sc_app::Builder;
 use tokio::sync::{broadcast, mpsc};
-use tokio::task::AbortHandle;
 
+use crate::config::Backend;
 use crate::driver::UnavailableDriver;
-use crate::manager::{ActionCallback, AvailabilityCallback, Manager};
-use crate::platform::{EventPump, MainThread};
-use crate::taskbar::TaskbarHandle;
+use crate::handle::Running;
+use crate::manager::{ActionCallback, Manager};
 
 pub use crate::action::{
-    CloseDecision, ClosePreference, LeftClickAction, TrayAction, TrayAnchor, TrayRect,
-    TrayShellEvent, decide_close,
+    CloseDecision, ClosePreference, LeftClickAction, PopoverTrigger, TrayAction, TrayAnchor,
+    TrayRect, TrayShellEvent, decide_close,
 };
+pub use crate::config::TrayConfig;
 pub use crate::driver::{RawTrayEvent, TrayBackend, TrayDriver};
+pub use crate::handle::TrayHandle;
 pub use crate::icon::{TrayIconImage, decode_png, default_icon, with_dot};
 pub use crate::labels::TrayLabels;
 pub use crate::manager::TrayStatus;
 pub use crate::menu::{MenuChange, MenuEntry, MenuItemId, MenuState, build_menu, diff_menu};
+pub use crate::popover::{
+    MINI_PLAYER_FILE, PLACEMENT_TOLERANCE, POPOVER_GAP, POPOVER_H, POPOVER_LABEL, POPOVER_MARGIN,
+    POPOVER_W, Point, PopoverSpec, PopoverState, PositionMemory, REOPEN_DEBOUNCE, Screen,
+    ToggleDecision, anchor_point, anchored, fit,
+};
+pub use crate::rpc::ReportDprArgs;
 
 pub const SLICE_KEY: &str = "tray.status";
 pub const POPOVER_EVENT: &str = "tray.popover";
 pub const CLOSE_PROMPT_EVENT: &str = "tray.close_prompt";
 
-const DEFAULT_TOOLTIP: &str = "SoundCloud Desktop";
 const SHELL_CAPACITY: usize = 32;
-
-enum Backend {
-    System,
-    Disabled,
-    Custom {
-        driver: Box<dyn TrayDriver>,
-        events: Option<mpsc::UnboundedReceiver<RawTrayEvent>>,
-    },
-}
-
-pub struct TrayConfig {
-    backend: Backend,
-    main_thread: Option<MainThread>,
-    tooltip: String,
-    icon: Option<TrayIconImage>,
-    left_click: LeftClickAction,
-    close_preference: ClosePreference,
-    initial_menu: MenuState,
-    on_availability: Option<AvailabilityCallback>,
-}
-
-impl TrayConfig {
-    pub fn system() -> Self {
-        Self {
-            backend: Backend::System,
-            main_thread: None,
-            tooltip: DEFAULT_TOOLTIP.to_owned(),
-            icon: None,
-            left_click: LeftClickAction::default(),
-            close_preference: ClosePreference::default(),
-            initial_menu: MenuState::default(),
-            on_availability: None,
-        }
-    }
-
-    pub fn disabled() -> Self {
-        Self {
-            backend: Backend::Disabled,
-            ..Self::system()
-        }
-    }
-
-    pub fn custom(
-        driver: Box<dyn TrayDriver>,
-        events: Option<mpsc::UnboundedReceiver<RawTrayEvent>>,
-    ) -> Self {
-        Self {
-            backend: Backend::Custom { driver, events },
-            ..Self::system()
-        }
-    }
-
-    pub fn on_main_thread(
-        &mut self,
-        dispatch: impl Fn(Box<dyn FnOnce() + Send>) + Send + Sync + 'static,
-    ) {
-        self.main_thread = Some(Arc::new(dispatch));
-    }
-
-    pub fn with_initial_menu(mut self, menu: MenuState) -> Self {
-        self.initial_menu = menu;
-        self
-    }
-
-    pub fn with_close_preference(mut self, preference: ClosePreference) -> Self {
-        self.close_preference = preference;
-        self
-    }
-
-    pub fn with_left_click(mut self, action: LeftClickAction) -> Self {
-        self.left_click = action;
-        self
-    }
-
-    pub fn with_icon(mut self, icon: TrayIconImage) -> Self {
-        self.icon = Some(icon);
-        self
-    }
-
-    pub fn with_tooltip(mut self, tooltip: impl Into<String>) -> Self {
-        self.tooltip = tooltip.into();
-        self
-    }
-
-    pub fn on_availability(mut self, callback: impl Fn(bool) + Send + Sync + 'static) -> Self {
-        self.on_availability = Some(Arc::new(callback));
-        self
-    }
-}
-
-impl Default for TrayConfig {
-    fn default() -> Self {
-        Self::system()
-    }
-}
-
-struct Running {
-    _pump: Option<EventPump>,
-    task: Option<AbortHandle>,
-}
-
-impl Drop for Running {
-    fn drop(&mut self) {
-        if let Some(task) = self.task.take() {
-            task.abort();
-        }
-    }
-}
-
-#[derive(Clone)]
-pub struct TrayHandle {
-    manager: Arc<Manager>,
-    slice: Slice<TrayStatus>,
-    shell_tx: broadcast::Sender<TrayShellEvent>,
-    main_thread: Option<MainThread>,
-    running: Arc<Mutex<Option<Running>>>,
-}
-
-impl TrayHandle {
-    pub fn status(&self) -> TrayStatus {
-        self.manager.status()
-    }
-
-    pub fn is_available(&self) -> bool {
-        self.manager.status().available
-    }
-
-    pub fn close_decision(&self) -> CloseDecision {
-        self.manager.close_decision()
-    }
-
-    pub fn request_close(&self) -> CloseDecision {
-        self.manager.request_close()
-    }
-
-    pub fn sync_menu(&self, menu: MenuState) {
-        self.manager.sync_menu(menu);
-    }
-
-    pub fn set_close_preference(&self, preference: ClosePreference) -> TrayStatus {
-        self.manager.set_close_preference(preference)
-    }
-
-    pub fn set_left_click(&self, action: LeftClickAction) {
-        self.manager.set_left_click(action);
-    }
-
-    pub fn set_unread(&self, unread: bool) {
-        self.manager.set_unread(unread);
-    }
-
-    pub fn set_icon(&self, icon: TrayIconImage) {
-        self.manager.set_icon(icon);
-    }
-
-    pub fn set_tooltip(&self, tooltip: &str) {
-        self.manager.set_tooltip(tooltip);
-    }
-
-    pub fn show_window(&self) {
-        self.manager.show_window();
-    }
-
-    pub fn hide_popover(&self) {
-        self.manager.hide_popover();
-    }
-
-    pub fn trigger_action(&self, action: TrayAction) {
-        self.manager.trigger_action(action, None);
-    }
-
-    pub fn shell_events(&self) -> broadcast::Receiver<TrayShellEvent> {
-        self.shell_tx.subscribe()
-    }
-
-    pub fn attach_taskbar(&self, hwnd: isize) {
-        let taskbar = TaskbarHandle::attach(
-            hwnd,
-            self.main_thread.clone(),
-            self.manager.action_callback(),
-            self.manager.menu_state(),
-        );
-        self.manager.attach_taskbar(taskbar);
-    }
-
-    pub fn slice(&self) -> &Slice<TrayStatus> {
-        &self.slice
-    }
-
-    pub fn shutdown(&self) {
-        let running = self
-            .running
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .take();
-        drop(running);
-        self.manager.shutdown();
-    }
-}
 
 pub fn register(
     app: &mut Builder,
@@ -252,6 +64,7 @@ pub fn register(
     let initial_menu = config.initial_menu;
     let close_preference = config.close_preference;
     let left_click = config.left_click;
+    let data_dir = config.data_dir;
     let on_availability = config.on_availability;
 
     let (driver, pump, events) = match config.backend {
@@ -294,6 +107,7 @@ pub fn register(
         notify(available);
     }
 
+    let popover = PopoverState::load(data_dir.as_deref());
     let manager = Arc::new(Manager::new(
         driver,
         initial_menu,
@@ -306,6 +120,7 @@ pub fn register(
         shell_tx.clone(),
         callback,
         on_availability,
+        popover,
     ));
 
     let task = events.map(|mut rx| {
