@@ -12,6 +12,7 @@ use crate::patch::{
     DesktopPatch, DesktopResetArgs, apply_patch, apply_reset, split_wallhaven_patch,
     split_wallhaven_reset,
 };
+use crate::perf_probe::{PerfProbeInput, PerfProbeOutcome};
 use crate::secret::{WALLHAVEN_API_KEY, apply_wallhaven_key};
 use crate::types::DesktopSettings;
 use crate::{pins, theme};
@@ -23,6 +24,7 @@ pub(crate) fn register_methods(app: &mut Builder) {
         .method("settings.desktop_set_bg_primary", set_bg_primary)
         .method("settings.desktop_set_theme_preset", set_theme_preset)
         .method("settings.desktop_set_perf_mode", set_perf_mode)
+        .method("settings.desktop_report_perf_probe", report_perf_probe)
         .method("settings.desktop_reset_theme", reset_theme)
         .method("settings.desktop_toggle_sidebar", toggle_sidebar)
         .method("settings.desktop_set_track_column", set_track_column)
@@ -130,6 +132,22 @@ async fn set_perf_mode(app: App, args: PerfModeArgs) -> Result<DesktopSettings, 
         theme::set_perf_mode(s, args.mode);
         Ok(())
     })
+}
+
+async fn report_perf_probe(app: App, args: PerfProbeInput) -> Result<PerfProbeOutcome, RpcError> {
+    if !args.median_frame_ms.is_finite()
+        || args.median_frame_ms < 0.0
+        || args
+            .resample_frame_ms
+            .is_some_and(|ms| !ms.is_finite() || ms < 0.0)
+    {
+        return Err(bad_args(
+            "frame times must be non-negative finite numbers".to_owned(),
+        ));
+    }
+    Ok(app
+        .state::<DesktopSettingsHandle>()
+        .apply_perf_probe(&args, cfg!(target_os = "linux")))
 }
 
 async fn reset_theme(app: App, _: ()) -> Result<DesktopSettings, RpcError> {

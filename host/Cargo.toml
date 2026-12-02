@@ -42,6 +42,7 @@ sc-video.workspace = true
 scd-app-icon = { path = "../utils/scd-app-icon" }
 scd-autostart = { path = "../utils/scd-autostart" }
 scd-badge = { path = "../utils/scd-badge" }
+scd-boot = { path = "../utils/scd-boot" }
 scd-call = { path = "../utils/scd-call" }
 scd-chat = { path = "../utils/scd-chat" }
 scd-diag = { path = "../utils/scd-diag" }

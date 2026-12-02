@@ -9,9 +9,10 @@ use crate::action::{
     CloseDecision, ClosePreference, LeftClickAction, TrayAction, TrayAnchor, TrayShellEvent,
     decide_close,
 };
-use crate::driver::{RawTrayEvent, TrayBackend, TrayDriver};
+use crate::driver::{TrayBackend, TrayDriver};
 use crate::icon::TrayIconImage;
 use crate::menu::{MenuState, diff_menu};
+use crate::popover::PopoverState;
 use crate::taskbar::TaskbarHandle;
 
 pub type ActionCallback = Arc<dyn Fn(TrayAction) + Send + Sync>;
@@ -27,27 +28,28 @@ pub struct TrayStatus {
     pub close_decision: CloseDecision,
 }
 
-struct State {
-    menu: MenuState,
-    close_preference: ClosePreference,
-    left_click: LeftClickAction,
-    base_icon: TrayIconImage,
-    unread: bool,
-    available: bool,
-    reason: Option<String>,
+pub(crate) struct State {
+    pub(crate) menu: MenuState,
+    pub(crate) close_preference: ClosePreference,
+    pub(crate) left_click: LeftClickAction,
+    pub(crate) base_icon: TrayIconImage,
+    pub(crate) unread: bool,
+    pub(crate) available: bool,
+    pub(crate) reason: Option<String>,
 }
 
 pub(crate) struct Manager {
-    driver: Box<dyn TrayDriver>,
+    pub(crate) driver: Box<dyn TrayDriver>,
     backend: TrayBackend,
-    state: Mutex<State>,
+    pub(crate) state: Mutex<State>,
     slice: Slice<TrayStatus>,
-    popover_event: Event<TrayAnchor>,
+    pub(crate) popover_event: Event<TrayAnchor>,
     close_prompt_event: Event<()>,
-    shell_tx: broadcast::Sender<TrayShellEvent>,
-    on_action: ActionCallback,
+    pub(crate) shell_tx: broadcast::Sender<TrayShellEvent>,
+    pub(crate) on_action: ActionCallback,
     on_availability: Option<AvailabilityCallback>,
     taskbar: Mutex<Option<TaskbarHandle>>,
+    pub(crate) popover: PopoverState,
 }
 
 impl Manager {
@@ -64,6 +66,7 @@ impl Manager {
         shell_tx: broadcast::Sender<TrayShellEvent>,
         on_action: ActionCallback,
         on_availability: Option<AvailabilityCallback>,
+        popover: PopoverState,
     ) -> Self {
         let backend = driver.backend();
         let available = driver.available();
@@ -87,6 +90,7 @@ impl Manager {
             on_action,
             on_availability,
             taskbar: Mutex::new(None),
+            popover,
         }
     }
 
@@ -200,65 +204,6 @@ impl Manager {
         }
     }
 
-    pub(crate) fn show_window(&self) {
-        let _ = self.shell_tx.send(TrayShellEvent::ShowWindow);
-    }
-
-    pub(crate) fn hide_popover(&self) {
-        let _ = self.shell_tx.send(TrayShellEvent::HidePopover);
-    }
-
-    pub(crate) fn handle_raw(&self, event: RawTrayEvent) {
-        match event {
-            RawTrayEvent::Menu(item) => self.trigger_action(item.action(), None),
-            RawTrayEvent::LeftClick { cursor, rect } => {
-                let action = self
-                    .state
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .left_click;
-                match action {
-                    LeftClickAction::ShowWindow => {
-                        self.trigger_action(TrayAction::ShowWindow, None)
-                    }
-                    LeftClickAction::MiniPlayer => {
-                        let anchor = TrayAnchor {
-                            cursor_x: cursor.map(|point| point.0),
-                            cursor_y: cursor.map(|point| point.1),
-                            rect: rect.or_else(|| self.driver.icon_rect()),
-                        };
-                        self.trigger_action(TrayAction::ToggleMiniPlayer, Some(anchor));
-                    }
-                }
-            }
-            RawTrayEvent::AvailabilityChanged { available, reason } => {
-                self.set_availability(available, reason);
-            }
-        }
-    }
-
-    pub(crate) fn trigger_action(&self, action: TrayAction, anchor: Option<TrayAnchor>) {
-        match action {
-            TrayAction::ShowWindow => {
-                let _ = self.shell_tx.send(TrayShellEvent::ShowWindow);
-            }
-            TrayAction::ToggleMiniPlayer => {
-                let anchor = anchor.unwrap_or_else(|| TrayAnchor {
-                    cursor_x: None,
-                    cursor_y: None,
-                    rect: self.driver.icon_rect(),
-                });
-                self.popover_event.emit(&anchor);
-                let _ = self.shell_tx.send(TrayShellEvent::TogglePopover { anchor });
-            }
-            TrayAction::Quit => {
-                let _ = self.shell_tx.send(TrayShellEvent::Quit);
-            }
-            TrayAction::PlayPause | TrayAction::Previous | TrayAction::Next | TrayAction::Like => {}
-        }
-        (self.on_action)(action);
-    }
-
     pub(crate) fn attach_taskbar(&self, taskbar: Option<TaskbarHandle>) {
         let mut slot = self.taskbar.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(previous) = slot.take() {
@@ -272,6 +217,7 @@ impl Manager {
     }
 
     pub(crate) fn shutdown(&self) {
+        self.popover.persist();
         if let Some(taskbar) = self
             .taskbar
             .lock()

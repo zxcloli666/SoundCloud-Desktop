@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use sc_app::{App, Config, Ports, Window};
 use sc_app_icon::AppIcon;
@@ -6,6 +7,7 @@ use sc_diag_app::DiagHandle;
 use sc_net::HealthHandle;
 use scd_app_icon::SystemDriver;
 use scd_badge::BadgeHandle;
+use scd_boot::BootHandle;
 use scd_call::CallHandle;
 use scd_chat::DockHandle;
 use scd_dialogs::NativePicker;
@@ -42,6 +44,7 @@ pub struct Host {
     app_icon: AppIcon,
     pub(crate) window_icon: Option<Arc<SystemDriver>>,
     pub(crate) badge: BadgeHandle,
+    pub(crate) boot: BootHandle,
     call: CallHandle,
     discord: DiscordHandle,
     pub(crate) instance: InstanceHandle,
@@ -51,11 +54,12 @@ pub struct Host {
     pub(crate) media_keys: MediaKeysHandle,
     notify: NotifyHandle,
     obs: ObsHandle,
-    themes: ThemesHandle,
+    pub(crate) themes: ThemesHandle,
     pub(crate) tray: TrayHandle,
     tasks: Vec<AbortHandle>,
+    pub(crate) started_hidden: Arc<AtomicBool>,
     updater: UpdaterHandle,
-    voice: VoiceHandle,
+    pub(crate) voice: VoiceHandle,
     wallpaper: WallpaperHandle,
 }
 
@@ -95,7 +99,7 @@ impl Host {
         let server = Server::start(app.clone(), ui)
             .await
             .map_err(StartError::Server)?;
-        Ok(Self {
+        let host = Self {
             app,
             server,
             dev_ui: dev_ui.map(str::to_owned),
@@ -104,6 +108,7 @@ impl Host {
             app_icon: handles.app_icon,
             window_icon: handles.window_icon,
             badge: handles.badge,
+            boot: handles.boot,
             call: handles.call,
             discord: handles.discord,
             instance: handles.instance,
@@ -116,10 +121,15 @@ impl Host {
             themes: handles.themes,
             tray: handles.tray,
             tasks: handles.tasks,
+            started_hidden: handles.started_hidden,
             updater: handles.updater,
             voice: handles.voice,
             wallpaper: handles.wallpaper,
-        })
+        };
+        if host.starts_hidden() {
+            host.started_hidden.store(true, Ordering::Relaxed);
+        }
+        Ok(host)
     }
 
     pub fn app(&self) -> &App {

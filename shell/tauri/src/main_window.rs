@@ -4,7 +4,10 @@ use std::time::Duration;
 use sc_app::{PortError, Window, WindowState};
 use scd_dialogs::{RawParent, WindowRunner};
 use scd_host::Host;
+use scd_settings::DesktopSettingsHandle;
 use tauri::{AppHandle, Manager, WebviewWindow};
+
+use crate::visibility;
 
 pub const MAIN: &str = "main";
 
@@ -16,10 +19,36 @@ pub fn show(app: &AppHandle) {
         let Some(window) = handle.get_webview_window(MAIN) else {
             return;
         };
+        visibility::set_page_visible(&window, true);
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
         report(&handle);
+    });
+}
+
+pub fn hide_to_tray(window: &tauri::Window) {
+    let _ = window.hide();
+    visibility::set_window_page_visible(window, false);
+    report(window.app_handle());
+}
+
+pub fn apply_zoom_on(window: &WebviewWindow, host: &Host) {
+    let ui_scale = host.app().state::<DesktopSettingsHandle>().get().ui_scale;
+    let scale = window.scale_factor().unwrap_or(1.0);
+    let dpr = host.boot().main_dpr().unwrap_or(scale);
+    let zoom = scd_boot::zoom::main_zoom(ui_scale, scale, dpr);
+    let _ = window.set_zoom(zoom);
+}
+
+pub fn apply_zoom(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let (Some(host), Some(window)) =
+            (handle.try_state::<Host>(), handle.get_webview_window(MAIN))
+        {
+            apply_zoom_on(&window, &host);
+        }
     });
 }
 

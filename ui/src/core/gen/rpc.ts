@@ -588,6 +588,10 @@ export type PayWinbackView = { open: boolean, key: string, ended_at: number, dat
 export type PayYearOffer = { plan_id: string, percent: number, saved_rub: number, label: PayText, saved: PayText, };
 export type PerfMode = "light" | "medium" | "beauty";
 export type PerfModeArgs = { mode: PerfMode, };
+export type PerfNotice = { kind: PerfNoticeKind, };
+export type PerfNoticeKind = "softwareRenderingAutoLight" | "perfAutoLight";
+export type PerfProbeInput = { webglAvailable: boolean, renderer: string | null, medianFrameMs: number, resampleFrameMs: number | null, focusedVisible: boolean, };
+export type PerfProbeOutcome = "passed" | "switchedToLight" | "ignored";
 export type Phase = "dns" | "tcp" | "tls" | "firstByte";
 export type PhaseProbe = { addr: string | null, dnsMs: number | null, tcpMs: number | null, tlsMs: number | null, firstByteMs: number | null, status: number | null, fail: Fail | null, certIssuer: string | null, tcpTimestamps: boolean | null, synRetrans: number | null, };
 export type PhoneAccount = { username: string, avatarUrl: string | null, };
@@ -687,10 +691,13 @@ export type RelatedArtist = { id: string, name: string, country?: string | null,
 export type RelayRoute = { services: Array<ServiceRoute>, upstreams: Array<Upstream>, };
 export type Remote = "up" | "down" | "unknown";
 export type RenamePlaylistArgs = { urn: string, title: string, };
+export type RenderModeSetArgs = { softwareRendering: boolean, };
+export type RenderModeState = { supported: boolean, softwareRendering: boolean, safeRender: boolean, restartRequired: boolean, };
 export type RenewFailure = "dead" | "transient";
 export type ReorderPlaylistsArgs = { urns: Array<string>, };
 export type RepeatMode = "off" | "one" | "all";
 export type ReportAppInfo = { version: string, os: string, arch: string, install: string, };
+export type ReportDprArgs = { dpr: number, };
 export type ReportInput = { conversationId: string, seqFrom: number, seqTo: number, reason: ReportReason, comment: string | null, };
 export type ReportReason = "spam" | "harassment" | "doxxing" | "illegal" | "other";
 export type ReportTextArgs = { lang: string | null, };
@@ -1037,6 +1044,7 @@ export type Methods = {
   "api.reopen_modal": { args: null, out: null };
   "api.set_offline_bypass": { args: ApiOfflineBypass, out: null };
   "app.info": { args: null, out: AppInfo };
+  "app.restart": { args: null, out: null };
   "app_icon.pick": { args: null, out: AppIconState | null };
   "app_icon.reset": { args: null, out: AppIconState };
   "app_icon.set": { args: AppIconSet, out: AppIconState };
@@ -1454,6 +1462,9 @@ export type Methods = {
   "preview.play": { args: PlayerPreviewPlay, out: PlayerPreviewStarted };
   "preview.set_volume": { args: PlayerPreviewVolume, out: null };
   "preview.stop": { args: PlayerPreviewStop, out: null };
+  "render_mode.get": { args: null, out: RenderModeState };
+  "render_mode.restart": { args: null, out: null };
+  "render_mode.set": { args: RenderModeSetArgs, out: RenderModeState };
   "rooms.ban": { args: RoomMemberArgs, out: null };
   "rooms.chat_dismiss": { args: null, out: null };
   "rooms.chat_retry": { args: null, out: null };
@@ -1498,6 +1509,7 @@ export type Methods = {
   "settings.desktop_refresh_pinned_artist": { args: ArtistArgs, out: DesktopSettings };
   "settings.desktop_rename_pinned_playlist": { args: RenamePlaylistArgs, out: DesktopSettings };
   "settings.desktop_reorder_pinned_playlists": { args: ReorderPlaylistsArgs, out: DesktopSettings };
+  "settings.desktop_report_perf_probe": { args: PerfProbeInput, out: PerfProbeOutcome };
   "settings.desktop_reset": { args: DesktopResetArgs | null, out: DesktopSettings };
   "settings.desktop_reset_global_hotkeys": { args: null, out: DesktopSettings };
   "settings.desktop_reset_layout": { args: LayoutScopeArgs, out: DesktopSettings };
@@ -1565,7 +1577,9 @@ export type Methods = {
   "themes.uninstall": { args: ThemeIdArgs, out: null };
   "themes.update": { args: ThemeIdArgs, out: null };
   "tray.hide_popover": { args: null, out: null };
+  "tray.report_dpr": { args: ReportDprArgs, out: null };
   "tray.show_window": { args: null, out: null };
+  "tray.start_drag": { args: null, out: null };
   "tray.status": { args: null, out: TrayStatus };
   "updater.cancel": { args: null, out: UpdaterStatus };
   "updater.check": { args: null, out: UpdaterStatus };
@@ -1621,6 +1635,7 @@ export type Methods = {
   "window.close": { args: null, out: null };
   "window.is_fullscreen": { args: null, out: boolean };
   "window.minimize": { args: null, out: null };
+  "window.report_dpr": { args: ReportDprArgs, out: null };
   "window.set_fullscreen": { args: SetFullscreen, out: null };
   "window.start_drag": { args: null, out: null };
   "window.toggle_maximize": { args: null, out: null };
@@ -1706,6 +1721,7 @@ export type Slices = {
   "player.preview": PlayerPreview;
   "player.queue": PlayerQueue;
   "player.sleep": PlayerSleep;
+  "render_mode.state": RenderModeState;
   "rooms.chat": RoomChatState;
   "rooms.open": RoomOpenList;
   "rooms.state": RoomState;
@@ -1805,6 +1821,7 @@ export type Events = {
   "local.imported": LocalImportResult;
   "lyrics.notice": LyricsNotice;
   "pay.notice": PayNotice;
+  "perf.notice": PerfNotice;
   "player.notice": PlayerNotice;
   "player.preview_ended": PlayerPreviewEnded;
   "player.queue_ended": QueueEnded;

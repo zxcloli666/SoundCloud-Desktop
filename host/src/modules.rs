@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 
 use sc_app::Builder;
 use sc_app_icon::AppIcon;
@@ -9,6 +10,7 @@ use sc_notify::Notifier;
 use sc_store::Store;
 use scd_app_icon::SystemDriver;
 use scd_badge::BadgeHandle;
+use scd_boot::BootHandle;
 use scd_call::CallHandle;
 use scd_chat::DockHandle;
 use scd_discord::DiscordHandle;
@@ -27,6 +29,7 @@ use scd_wallpaper::WallpaperHandle;
 use tokio::sync::watch;
 use tokio::task::AbortHandle;
 
+use crate::boot;
 use crate::chat::{self, Wiring};
 use crate::chat_follow::{self, Follow};
 use crate::diag;
@@ -49,6 +52,7 @@ pub struct Handles {
     pub app_icon: AppIcon,
     pub window_icon: Option<Arc<SystemDriver>>,
     pub badge: BadgeHandle,
+    pub boot: BootHandle,
     pub call: CallHandle,
     pub discord: DiscordHandle,
     pub instance: InstanceHandle,
@@ -60,6 +64,7 @@ pub struct Handles {
     pub obs: ObsHandle,
     pub themes: ThemesHandle,
     pub tasks: Vec<AbortHandle>,
+    pub started_hidden: Arc<AtomicBool>,
     pub tray: TrayHandle,
     pub updater: UpdaterHandle,
     pub voice: VoiceHandle,
@@ -76,6 +81,7 @@ pub fn register(
     let keychain = scd_keychain::register(app, setup.keychain);
     let settings = sc_settings::register(app, &store, setup.locale.as_deref())?;
     let desktop = scd_settings::register(app, &store, &keychain)?;
+    let booted = boot::register(app, setup.boot, desktop.clone());
     let mut tasks = vec![pins::follow(app, desktop.clone())];
     let drivers = setup.app_icon.build(app.config().data_dir.clone());
     let app_icon = sc_app_icon::register(
@@ -163,15 +169,17 @@ pub fn register(
             notifier,
         },
     ));
-    let tray = tray::register(
+    let started_hidden = Arc::new(AtomicBool::new(false));
+    let (tray, tray_task) = tray::register(
         app,
         setup.tray,
         settings.clone(),
         desktop.clone(),
-        autostart,
+        autostart.clone(),
         app_icon.clone(),
         playback.player.clone(),
         playback.library.clone(),
+        Arc::clone(&started_hidden),
     );
     let version = app.config().version.clone();
     let chats = chat::register(
@@ -216,6 +224,7 @@ pub fn register(
             net: net.net,
             settings: settings.clone(),
             desktop: desktop.clone(),
+            autostart,
             player: playback.player,
             library: playback.library,
             lyrics: playback.lyrics,
@@ -247,12 +256,17 @@ pub fn register(
             desktop,
         },
     )?;
+    tasks.push(tray_task);
+    if let Some(fd_monitor) = booted.fd_monitor {
+        tasks.push(fd_monitor);
+    }
     Ok(Handles {
         health: net.health,
         diag,
         app_icon,
         window_icon: drivers.window,
         badge,
+        boot: booted.boot,
         call: net.call,
         discord: integrated.discord,
         instance,
@@ -264,6 +278,7 @@ pub fn register(
         obs: integrated.obs,
         themes: integrated.themes,
         tasks,
+        started_hidden,
         tray,
         updater: net.updater,
         voice,

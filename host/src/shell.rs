@@ -1,12 +1,24 @@
-use sc_app::WindowState;
+use std::io;
+use std::sync::atomic::Ordering;
+
+use sc_app::{Scope, WindowState};
+use sc_settings::SettingsHandle;
+use scd_autostart::AutostartHandle;
+use scd_boot::{BootHandle, RestartPlan, ShellCommand};
 use scd_opener::NavigationPolicy;
-use scd_tray::{CloseDecision, TrayShellEvent};
+use scd_settings::DesktopSettingsHandle;
+use scd_tray::{CloseDecision, TrayAction, TrayShellEvent};
 use tokio::sync::{broadcast, watch};
 
 use crate::host::Host;
 
+const TRAY_PATH: &str = "/tray.html";
+
 impl Host {
     pub fn set_window(&self, state: WindowState) {
+        if state.visible {
+            self.started_hidden.store(false, Ordering::Relaxed);
+        }
         let window = self.app.window();
         if window.get() != state {
             window.set(state);
@@ -17,11 +29,24 @@ impl Host {
         NavigationPolicy::loopback(self.server.port(), self.dev_ui.as_deref())
     }
 
+    pub fn issue_tray_url(&self) -> String {
+        self.server.issue_url_for(TRAY_PATH, Scope::Main)
+    }
+
+    pub fn boot(&self) -> &BootHandle {
+        &self.boot
+    }
+
+    pub fn shell_commands(&self) -> broadcast::Receiver<ShellCommand> {
+        self.boot.shell_commands()
+    }
+
     pub fn starts_hidden(&self) -> bool {
-        self.app
-            .state::<scd_autostart::AutostartHandle>()
-            .starts_hidden()
-            && !self.instance.launched_by_link()
+        self.app.state::<AutostartHandle>().starts_hidden() && !self.instance.launched_by_link()
+    }
+
+    pub fn mark_started_hidden(&self, hidden: bool) {
+        self.started_hidden.store(hidden, Ordering::Relaxed);
     }
 
     pub fn focus_requests(&self) -> broadcast::Receiver<()> {
@@ -64,5 +89,33 @@ impl Host {
 
     pub fn attach_taskbar(&self, hwnd: isize) {
         self.tray.attach_taskbar(hwnd);
+    }
+
+    pub async fn flush_stores(&self) {
+        let _ = self.app.state::<SettingsHandle>().flush().await;
+        let _ = self.app.state::<DesktopSettingsHandle>().flush().await;
+        let _ = self.app.state::<AutostartHandle>().flush().await;
+    }
+
+    pub async fn prepare_restart(&self, custom_plan: Option<RestartPlan>) -> io::Result<()> {
+        self.flush_stores().await;
+        self.tray.persist_popover_position();
+        self.themes.shutdown();
+        self.instance.shutdown();
+        let plan = match custom_plan {
+            Some(plan) => plan,
+            None => self.boot.restart_plan()?,
+        };
+        self.boot.spawn_relaunch(&plan)?;
+        self.tray.trigger_action(TrayAction::Quit);
+        Ok(())
+    }
+
+    pub fn shutdown_for_exit(&self, hidden: bool) {
+        self.tray.persist_popover_position();
+        self.themes.shutdown_with_visibility(hidden);
+        self.voice.shutdown();
+        self.tray.shutdown();
+        self.instance.shutdown();
     }
 }

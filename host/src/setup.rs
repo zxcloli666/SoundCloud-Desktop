@@ -4,6 +4,7 @@ use std::sync::Arc;
 use sc_diag_app::LogSink;
 use scd_app_icon::AppIconConfig;
 use scd_badge::BadgeConfig;
+use scd_boot::BootState;
 use scd_call::CallConfig;
 use scd_dialogs::DialogsConfig;
 use scd_discord::DiscordConfig;
@@ -40,8 +41,10 @@ pub struct DiagSetup {
 
 pub struct Setup {
     pub data_dir: PathBuf,
+    pub local_data_dir: PathBuf,
     pub cache_dir: PathBuf,
     pub log_dir: PathBuf,
+    pub boot: BootState,
     pub diag: DiagSetup,
     pub app_icon: AppIconConfig,
     pub autostart: scd_autostart::AutostartConfig,
@@ -76,11 +79,17 @@ pub struct Setup {
 }
 
 impl Setup {
+    pub fn app_identifier() -> &'static str {
+        IDENTIFIER
+    }
+
     pub fn installed() -> Result<Self, StartError> {
         let data_dir = dirs::data_dir().ok_or(StartError::NoDataDir)?;
+        let local_root = dirs::data_local_dir().ok_or(StartError::NoDataDir)?;
         let cache_dir = dirs::cache_dir().ok_or(StartError::NoDataDir)?;
         let log_dir = installed_log_dir()?;
         let app_data = data_dir.join(IDENTIFIER);
+        let local_data_dir = local_root.join(IDENTIFIER);
         let chat = ChatSetup {
             wake: true,
             public_watch: true,
@@ -118,14 +127,19 @@ impl Setup {
                 ..PaySetup::default()
             },
             themes: ThemesConfig::system(),
-            tray: TrayConfig::system(),
+            tray: TrayConfig::system().with_data_dir(app_data.clone()),
             updater: UpdaterConfig::system(option_env!("TAURI_UPDATER_PUBKEY")),
             wallpaper: WallpaperConfig::system(),
             voice: VoiceSetup::system(),
             health: true,
             ffmpeg: true,
             locale: sys_locale::get_locale(),
-            ..Self::with_dirs(app_data, cache_dir.join(IDENTIFIER), log_dir)
+            ..Self::with_dirs(
+                app_data,
+                local_data_dir,
+                cache_dir.join(IDENTIFIER),
+                log_dir,
+            )
         })
     }
 
@@ -141,13 +155,18 @@ impl Setup {
             },
             autostart,
             instance,
-            ..Self::with_dirs(root.clone(), root.join(CACHE_DIR), root.join(LOGS_DIR))
+            ..Self::with_dirs(
+                root.clone(),
+                root.clone(),
+                root.join(CACHE_DIR),
+                root.join(LOGS_DIR),
+            )
         }
     }
 
     pub fn acquire_instance(&mut self, args: &[String]) -> Result<bool, InstanceError> {
         self.instance.launch_args = args.to_vec();
-        match scd_instance::acquire(&self.data_dir, args)? {
+        match scd_instance::acquire(&self.local_data_dir, args)? {
             Acquire::Primary(lock) => {
                 self.lock = Some(lock);
                 Ok(true)
@@ -194,16 +213,24 @@ impl Setup {
         self.wallpaper.on_main_thread(move |job| shared(job));
     }
 
-    fn with_dirs(data_dir: PathBuf, cache_dir: PathBuf, log_dir: PathBuf) -> Self {
+    fn with_dirs(
+        data_dir: PathBuf,
+        local_data_dir: PathBuf,
+        cache_dir: PathBuf,
+        log_dir: PathBuf,
+    ) -> Self {
         let opener = OpenerConfig::new(vec![data_dir.clone(), cache_dir.clone(), log_dir.clone()]);
         let chat = ChatSetup::new(data_dir.join(scd_chat::DIR));
         let keychain =
             KeychainConfig::in_memory(chat.dir.clone(), sc_chat_runtime::database_path(&chat.dir))
                 .with_reset_dirs(chat_reset_dirs(&chat.dir));
+        let tray = TrayConfig::disabled().with_data_dir(data_dir.clone());
         Self {
             data_dir,
+            local_data_dir,
             cache_dir,
             log_dir,
+            boot: BootState::default(),
             diag: DiagSetup::default(),
             app_icon: AppIconConfig::disabled(),
             autostart: scd_autostart::AutostartConfig::system(),
@@ -221,7 +248,7 @@ impl Setup {
             opener,
             pay: PaySetup::default(),
             themes: ThemesConfig::system().with_background_sync(false),
-            tray: TrayConfig::disabled(),
+            tray,
             updater: UpdaterConfig::disabled(),
             wallpaper: WallpaperConfig::disabled(),
             voice: VoiceSetup::disabled(),

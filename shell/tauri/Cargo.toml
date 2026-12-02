@@ -12,16 +12,20 @@ tauri-build = "2.7.3"
 
 [dependencies]
 async-trait = "0.1"
+dirs = "6"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 sc-app.workspace = true
 sc-app-icon.workspace = true
 sc-diag-app.workspace = true
 sc-pay.workspace = true
+scd-boot = { path = "../../utils/scd-boot" }
 scd-dialogs = { path = "../../utils/scd-dialogs" }
 scd-host = { path = "../../host" }
+scd-opener = { path = "../../utils/scd-opener" }
+scd-settings = { path = "../../utils/scd-settings" }
 scd-tray = { path = "../../utils/scd-tray" }
-tauri = "2.12.4"
-tokio = { version = "1", features = ["sync"] }
+tauri = { version = "2.12.4", features = ["macos-private-api"] }
+tokio = { version = "1", features = ["sync", "time"] }
 tracing = "0.1.44"
 
 [dev-dependencies]

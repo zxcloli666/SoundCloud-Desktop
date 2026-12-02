@@ -65,12 +65,26 @@ pub struct TrayAnchor {
     pub rect: Option<TrayRect>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum PopoverTrigger {
+    Click,
+    Menu,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum TrayShellEvent {
     ShowWindow,
-    TogglePopover { anchor: TrayAnchor },
+    TogglePopover {
+        anchor: TrayAnchor,
+        trigger: PopoverTrigger,
+    },
     HidePopover,
+    StartPopoverDrag,
+    PopoverDpr {
+        dpr: f64,
+    },
     AskClose,
     Quit,
 }
