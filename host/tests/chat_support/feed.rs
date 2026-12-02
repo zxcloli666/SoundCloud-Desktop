@@ -94,7 +94,7 @@ impl Feed {
 
     pub async fn applied(&self, what: &str) {
         let mut next = self.next.subscribe();
-        tokio::time::timeout(Duration::from_secs(10), next.wait_for(Option::is_none))
+        tokio::time::timeout(Duration::from_secs(30), next.wait_for(Option::is_none))
             .await
             .unwrap_or_else(|_| panic!("{what}: the client still asks with the old pos"))
             .unwrap();

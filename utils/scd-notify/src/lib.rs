@@ -9,6 +9,8 @@ mod platform;
 pub mod sound;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_clicks;
 #[cfg(any(target_os = "windows", test))]
 mod toast_xml;
 #[cfg(target_os = "windows")]
@@ -102,7 +104,17 @@ struct Inner {
     driver: Box<dyn NotifyDriver>,
     app_name: String,
     disabled: bool,
-    on_click: Arc<RwLock<Option<ClickHandler>>>,
+    on_click: Arc<RwLock<Vec<ClickHandler>>>,
+}
+
+fn dispatch_click(handlers: &RwLock<Vec<ClickHandler>>, id: &str) {
+    let current = handlers
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    for handler in current {
+        handler(id);
+    }
 }
 
 #[derive(Clone)]
@@ -112,16 +124,11 @@ pub struct NotifyHandle {
 
 impl NotifyHandle {
     pub fn new(config: NotifyConfig, runtime: Handle) -> Self {
-        let on_click: Arc<RwLock<Option<ClickHandler>>> = Arc::new(RwLock::new(None));
+        let on_click: Arc<RwLock<Vec<ClickHandler>>> = Arc::new(RwLock::new(Vec::new()));
         let disabled = matches!(config.backend, Backend::Disabled);
         let callback: ClickCallback = {
-            let slot = Arc::clone(&on_click);
-            Arc::new(move |id| {
-                let handler = slot.read().unwrap_or_else(PoisonError::into_inner).clone();
-                if let Some(handler) = handler {
-                    handler(id);
-                }
-            })
+            let handlers = Arc::clone(&on_click);
+            Arc::new(move |id| dispatch_click(&handlers, id))
         };
         let app_name = config.app_name;
         let driver = match config.backend {
@@ -168,26 +175,18 @@ impl Notifier for NotifyHandle {
         if self.inner.disabled {
             return;
         }
-        *self
-            .inner
+        self.inner
             .on_click
             .write()
-            .unwrap_or_else(PoisonError::into_inner) = Some(handler);
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(handler);
     }
 
     fn clicked(&self, id: &str) {
         if self.inner.disabled {
             return;
         }
-        let handler = self
-            .inner
-            .on_click
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone();
-        if let Some(handler) = handler {
-            handler(id);
-        }
+        dispatch_click(&self.inner.on_click, id);
     }
 }
 

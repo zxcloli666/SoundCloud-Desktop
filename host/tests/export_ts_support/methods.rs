@@ -112,6 +112,13 @@ pub const FIRST: &[&str] = &[
     "themes.probe",
     "themes.set_system_scheme",
     "themes.panic_toggle",
+    "chat.embeds_open",
+    "chat.embeds_more",
+    "chat.embeds_close",
+    "chat.backdrop_stored",
+    "chat.backdrop_stop",
+    "chat.backdrop_report",
+    "library.play_station",
 ];
 
 pub const SECOND: &[&str] = &[
@@ -234,4 +241,8 @@ pub const SECOND: &[&str] = &[
     "news.mark_seen",
     "news.dismiss",
     "news.act",
+    "rooms.backdrop_pick",
+    "rooms.backdrop_stored",
+    "rooms.backdrop_stop",
+    "rooms.backdrop_report",
 ];

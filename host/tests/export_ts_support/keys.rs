@@ -113,6 +113,8 @@ pub const SLICES: &[&str] = &[
     sc_news::FEED_KEY,
     sc_news::ANNOUNCEMENT_KEY,
     sc_news::BANNER_KEY,
+    sc_chat_app::EMBEDS_FAMILY,
+    sc_chat_app::DROP_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[
@@ -134,4 +136,7 @@ pub const EVENTS: &[&str] = &[
     scd_storage::PROGRESS_EVENT,
     scd_settings::PERF_NOTICE_EVENT,
     sc_news::NAVIGATE_EVENT,
+    sc_chat_app::DROP_EVENT,
+    sc_library::RELEASES_EVENT,
+    sc_library::RELEASES_OPEN_EVENT,
 ];

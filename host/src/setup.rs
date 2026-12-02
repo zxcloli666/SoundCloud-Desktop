@@ -78,6 +78,7 @@ pub struct Setup {
     pub silent: bool,
     pub locale: Option<String>,
     pub video_source: sc_video::SourceRule,
+    pub library_timing: sc_library::Timing,
     pub lock: Option<InstanceLock>,
 }
 
@@ -269,6 +270,7 @@ impl Setup {
             silent: false,
             locale: None,
             video_source: sc_video::SourceRule::Storage,
+            library_timing: sc_library::Timing::default(),
             lock: None,
         }
     }
