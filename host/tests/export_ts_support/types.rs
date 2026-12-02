@@ -1,5 +1,8 @@
 pub const NAMED: &[&str] = &[
     "ResetPlan",
+    "CallState",
+    "CallStatus",
+    "CallSetEnabledArgs",
     "ChatState",
     "ChatBadge",
     "DockLayout",

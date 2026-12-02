@@ -4,6 +4,7 @@ pub const SLICES: &[&str] = &[
     scd_discord::SLICE_KEY,
     scd_obs::SLICE_KEY,
     scd_autostart::SLICE_KEY,
+    scd_call::SLICE_KEY,
     scd_hotkeys::SLICE_KEY,
     scd_instance::SLICE_KEY,
     scd_keychain::SLICE_KEY,

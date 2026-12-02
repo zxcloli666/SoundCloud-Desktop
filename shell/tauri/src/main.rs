@@ -18,6 +18,7 @@ use pay_page::PayPage;
 const WINDOW_ICON_SIZE: u32 = 256;
 
 fn main() {
+    let _ = rustls::crypto::ring::default_provider().install_default();
     let args: Vec<String> = std::env::args().collect();
     let mut setup = Setup::installed().expect("failed to resolve app directories");
     match setup.acquire_instance(&args) {

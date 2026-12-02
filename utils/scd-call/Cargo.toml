@@ -1,0 +1,27 @@
+[package]
+name = "scd-call"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Desktop call proxy agent: opt-in flag, node ordering and probes, supervisor and RPC"
+
+[dependencies]
+call-client = { path = "../call/client" }
+futures-util = "0.3"
+sc-app.workspace = true
+sc-auth.workspace = true
+sc-net.workspace = true
+sc-rpc.workspace = true
+sc-store.workspace = true
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.10.9"
+tokio = { version = "1", features = ["rt", "sync", "time"] }
+tracing = "0.1.44"
+ts-rs = { version = "12.0.1", features = ["serde-json-impl", "no-serde-warnings"] }
+
+[dev-dependencies]
+sc-api = { workspace = true, features = ["testing"] }
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "net", "io-util", "time"] }

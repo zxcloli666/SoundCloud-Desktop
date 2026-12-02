@@ -12,6 +12,7 @@ tauri-build = "2.7.3"
 
 [dependencies]
 async-trait = "0.1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 sc-app.workspace = true
 sc-app-icon.workspace = true
 sc-pay.workspace = true

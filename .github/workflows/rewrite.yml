@@ -76,6 +76,48 @@ jobs:
           scripts/gen-rpc-types.sh
           git diff --exit-code ui/src/core/gen
 
+  real-crates:
+    name: Real call and decrypt-client crates
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: System packages
+        uses: ./.github/actions/apt-packages
+        with:
+          packages: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libasound2-dev libopus-dev protobuf-compiler cmake clang libclang-dev pkg-config
+
+      - name: Toolchain
+        run: rustup toolchain install
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          key: rewrite-real-crates
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/rewrite' }}
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/SoundCloud-Internal
+          token: ${{ secrets.INTERNAL_PAT }}
+          path: _internal
+          sparse-checkout: |
+            call
+            decrypt-client
+
+      - name: Real crates
+        run: |
+          rm -rf utils/call utils/decrypt-client
+          mv _internal/call _internal/decrypt-client utils/
+
+      - name: Fresh sherpa-onnx native libraries
+        shell: bash
+        run: rm -rf target/sherpa-onnx-prebuilt target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-*
+
+      - name: Check
+        run: cargo check -p scd-call -p scd-host --all-targets
+
   voice:
     name: Voice crates
     runs-on: ubuntu-22.04

@@ -815,6 +815,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "call-client"
+version = "0.1.0"
+dependencies = [
+ "thiserror 2.0.21",
+ "wreq",
+]
+
+[[package]]
 name = "camino"
 version = "1.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6067,6 +6075,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "scd-call"
+version = "0.1.0"
+dependencies = [
+ "call-client",
+ "futures-util",
+ "sc-api",
+ "sc-app",
+ "sc-auth",
+ "sc-net",
+ "sc-rpc",
+ "sc-store",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "ts-rs",
+]
+
+[[package]]
 name = "scd-chat"
 version = "0.1.0"
 dependencies = [
@@ -6130,6 +6159,7 @@ dependencies = [
  "hex",
  "image",
  "reqwest 0.12.28",
+ "rustls",
  "sc-api",
  "sc-app",
  "sc-app-icon",
@@ -6160,6 +6190,7 @@ dependencies = [
  "scd-app-icon",
  "scd-autostart",
  "scd-badge",
+ "scd-call",
  "scd-chat",
  "scd-dialogs",
  "scd-discord",
@@ -6385,6 +6416,7 @@ name = "scd-shell-tauri"
 version = "9.1.0"
 dependencies = [
  "async-trait",
+ "rustls",
  "sc-app",
  "sc-app-icon",
  "sc-pay",

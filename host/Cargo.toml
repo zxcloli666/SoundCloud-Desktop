@@ -41,6 +41,7 @@ sc-video.workspace = true
 scd-app-icon = { path = "../utils/scd-app-icon" }
 scd-autostart = { path = "../utils/scd-autostart" }
 scd-badge = { path = "../utils/scd-badge" }
+scd-call = { path = "../utils/scd-call" }
 scd-chat = { path = "../utils/scd-chat" }
 scd-dialogs = { path = "../utils/scd-dialogs" }
 scd-discord = { path = "../utils/scd-discord" }
@@ -63,6 +64,7 @@ scd-wallpaper = { path = "../utils/scd-wallpaper" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
 decrypt-client = { path = "../utils/decrypt-client" }
 dirs = "6"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde = "1"
 serde_json = "1"
 sys-locale = "0.3"

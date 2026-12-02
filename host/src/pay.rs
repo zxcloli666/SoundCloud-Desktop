@@ -10,8 +10,6 @@ use sc_notify::Notifier;
 use sc_pay::{DEFAULT_PAY_BASE, Pay, PayConfig, PayWindow};
 use tokio::task::AbortHandle;
 
-use crate::device;
-
 const TZ_CHECK: Duration = Duration::from_secs(60);
 
 pub struct PaySetup {
@@ -32,6 +30,7 @@ impl Default for PaySetup {
 
 pub struct Wiring {
     pub setup: PaySetup,
+    pub device_id: String,
     pub net: Net,
     pub auth: Auth,
     pub api: Api,
@@ -42,7 +41,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> AbortHandle {
     let config = PayConfig {
         base: wiring.setup.base,
         app_version: app.config().version.clone(),
-        device_id: Some(device::id(&app.config().data_dir)),
+        device_id: Some(wiring.device_id),
         bundle_keys: wiring.setup.keys,
         tz_offset: tz_offset(),
         pay_window: wiring.setup.window,
