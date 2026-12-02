@@ -18,6 +18,7 @@ use scd_media_keys::MediaKeysHandle;
 use scd_notify::NotifyHandle;
 use scd_obs::ObsHandle;
 use scd_opener::SystemOpener;
+use scd_storage::StorageLocation;
 use scd_themes::ThemesHandle;
 use scd_tray::TrayHandle;
 use scd_updater::UpdaterHandle;
@@ -69,6 +70,7 @@ pub fn register(
     app: &mut Builder,
     setup: Setup,
     opener: Arc<SystemOpener>,
+    storage_location: Arc<StorageLocation>,
 ) -> Result<Handles, StartError> {
     let store = Store::new(app.config().data_dir.join(STATE_DIR), app.runtime().clone());
     let keychain = scd_keychain::register(app, setup.keychain);
@@ -86,7 +88,8 @@ pub fn register(
     let autostart = scd_autostart::register(app, &store, setup.autostart)?;
     let badge = scd_badge::register(app, setup.badge);
     let notify = scd_notify::register(app, setup.notify);
-    scd_opener::register(app, opener);
+    let opener_handle = scd_opener::register(app, opener);
+    scd_storage::register(app, storage_location.clone(), opener_handle);
     let origins = setup.chat.origins(&setup.api);
     let net = network::register(
         app,
@@ -104,6 +107,7 @@ pub fn register(
             install: setup.diag.install.clone(),
         },
     )?;
+    let notifier: Arc<dyn Notifier> = Arc::new(notify.clone());
     let storage = setup.bases.storage.clone();
     let playback = playback::register(
         app,
@@ -118,6 +122,8 @@ pub fn register(
             ffmpeg: setup.ffmpeg,
             silent: setup.silent,
             video_source: setup.video_source,
+            storage: storage_location,
+            notifier: notifier.clone(),
         },
     )?;
     let diag = diag::register(
@@ -133,7 +139,6 @@ pub fn register(
             cache: playback.cache,
         },
     )?;
-    let notifier: Arc<dyn Notifier> = Arc::new(notify.clone());
     import::register(
         app,
         import::Wiring {

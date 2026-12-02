@@ -9,6 +9,7 @@ pub const SLICES: &[&str] = &[
     scd_instance::SLICE_KEY,
     scd_keychain::SLICE_KEY,
     scd_opener::SLICE_KEY,
+    scd_storage::SLICE_KEY,
     scd_tray::SLICE_KEY,
     scd_updater::SLICE_KEY,
     scd_wallpaper::STATE_KEY,
@@ -124,4 +125,5 @@ pub const EVENTS: &[&str] = &[
     sc_rooms::NOTICE_EVENT,
     scd_voice_agent::LEVEL_EVENT,
     sc_player::PREVIEW_ENDED_EVENT,
+    scd_storage::PROGRESS_EVENT,
 ];
