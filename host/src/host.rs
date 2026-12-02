@@ -7,6 +7,7 @@ use sc_app_icon::AppIcon;
 use sc_net::{HealthHandle, NetError};
 use scd_app_icon::SystemDriver;
 use scd_badge::BadgeHandle;
+use scd_call::CallHandle;
 use scd_chat::DockHandle;
 use scd_dialogs::NativePicker;
 use scd_discord::DiscordHandle;
@@ -39,6 +40,7 @@ pub struct Host {
     app_icon: AppIcon,
     window_icon: Option<Arc<SystemDriver>>,
     badge: BadgeHandle,
+    call: CallHandle,
     discord: DiscordHandle,
     instance: InstanceHandle,
     dock: DockHandle,
@@ -135,6 +137,7 @@ impl Host {
             app_icon: handles.app_icon,
             window_icon: handles.window_icon,
             badge: handles.badge,
+            call: handles.call,
             discord: handles.discord,
             instance: handles.instance,
             dock: handles.dock,
@@ -230,6 +233,10 @@ impl Host {
         &self.badge
     }
 
+    pub fn call(&self) -> &CallHandle {
+        &self.call
+    }
+
     pub fn discord(&self) -> &DiscordHandle {
         &self.discord
     }
@@ -280,6 +287,7 @@ impl Host {
 impl Drop for Host {
     fn drop(&mut self) {
         self.tz.abort();
+        self.call.shutdown();
         self.updater.shutdown();
         self.voice.shutdown();
         self.wallpaper.shutdown();

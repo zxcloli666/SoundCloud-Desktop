@@ -9,6 +9,7 @@ use sc_notify::Notifier;
 use sc_store::Store;
 use scd_app_icon::SystemDriver;
 use scd_badge::BadgeHandle;
+use scd_call::CallHandle;
 use scd_chat::DockHandle;
 use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
@@ -28,6 +29,7 @@ use tokio::task::AbortHandle;
 use crate::chat::{self, Wiring};
 use crate::chat_follow::{self, Follow};
 use crate::configs::{net_config, netcheck_config, scrobble_config};
+use crate::device;
 use crate::host::StartError;
 use crate::hotkeys;
 use crate::import;
@@ -49,6 +51,7 @@ pub struct Handles {
     pub app_icon: AppIcon,
     pub window_icon: Option<Arc<SystemDriver>>,
     pub badge: BadgeHandle,
+    pub call: CallHandle,
     pub discord: DiscordHandle,
     pub instance: InstanceHandle,
     pub dock: DockHandle,
@@ -91,12 +94,26 @@ pub fn register(
     sc_net::register(app, &net);
     let wallpaper = scd_wallpaper::register(app, setup.wallpaper, net.clone(), desktop.clone());
     let health = setup.health.then(|| net.start_health_on(app.runtime()));
-    sc_netcheck::register(app, net.clone(), netcheck_config());
     let updater = scd_updater::register(app, setup.updater, net.clone(), settings.clone());
     let origins = setup.chat.origins(&setup.api);
     let api = Api::new(net.clone(), setup.api);
     sc_api::register(app, &store, &api)?;
     let auth = sc_auth::register(app, &store, &api)?;
+    let device_id = device::id(&app.config().data_dir);
+    let call = scd_call::register(
+        app,
+        &store,
+        net.clone(),
+        auth.clone(),
+        device_id.clone(),
+        setup.call,
+    )?;
+    let call_for_netcheck = call.clone();
+    let call_state: sc_netcheck::CallStateFn = Arc::new(move || {
+        let label = call_for_netcheck.state_label().to_owned();
+        Box::pin(async move { Some(label) })
+    });
+    sc_netcheck::register(app, net.clone(), netcheck_config(call_state));
     let scrobbler =
         sc_scrobble::register(app, net.clone(), &store, scrobble_config(setup.scrobble))?;
     let storage = setup.bases.storage.clone();
@@ -133,6 +150,7 @@ pub fn register(
         app,
         pay::Wiring {
             setup: setup.pay,
+            device_id,
             net: net.clone(),
             auth: auth.clone(),
             api: api.clone(),
@@ -258,6 +276,7 @@ pub fn register(
         app_icon,
         window_icon: drivers.window,
         badge,
+        call,
         discord,
         instance,
         dock: chats.dock,

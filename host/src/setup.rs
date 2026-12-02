@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use scd_app_icon::AppIconConfig;
 use scd_badge::BadgeConfig;
+use scd_call::CallConfig;
 use scd_dialogs::DialogsConfig;
 use scd_discord::DiscordConfig;
 use scd_hotkeys::HotkeysConfig;
@@ -35,6 +36,7 @@ pub struct Setup {
     pub app_icon: AppIconConfig,
     pub autostart: scd_autostart::AutostartConfig,
     pub badge: BadgeConfig,
+    pub call: CallConfig,
     pub dialogs: DialogsConfig,
     pub discord: DiscordConfig,
     pub hotkeys: HotkeysConfig,
@@ -84,6 +86,7 @@ impl Setup {
             app_icon: AppIconConfig::system(),
             autostart: scd_autostart::AutostartConfig::system(),
             badge: BadgeConfig::system(),
+            call: CallConfig::system(),
             dialogs: DialogsConfig::default(),
             discord: DiscordConfig::system(),
             hotkeys: HotkeysConfig::system(),
@@ -184,6 +187,7 @@ impl Setup {
             app_icon: AppIconConfig::disabled(),
             autostart: scd_autostart::AutostartConfig::system(),
             badge: BadgeConfig::disabled(),
+            call: CallConfig::disabled(),
             dialogs: DialogsConfig::default(),
             discord: DiscordConfig::disabled(),
             hotkeys: HotkeysConfig::disabled(),

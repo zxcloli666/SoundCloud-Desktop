@@ -44,6 +44,9 @@ export type BulkProgress = { phase: BulkPhase, scope: string, total: number, don
 export type BulkStartArgs = { scope: string, entries: Array<Entry>, };
 export type BulkView = { active: BulkProgress | null, finished: BulkProgress | null, };
 export type CacheInventoryEntry = { urn: string, bytes: number, stage: Stage, liked: boolean, quality: PlaybackQuality | null, source: DownloadSource | null, durationMs: number | null, expectedDurationMs: number | null, modifiedAt: number | null, };
+export type CallSetEnabledArgs = { enabled: boolean, };
+export type CallState = { enabled: boolean, available: boolean, deviceId: string, status: CallStatus, };
+export type CallStatus = { "kind": "disabled" } | { "kind": "connecting" } | { "kind": "provisioning" } | { "kind": "active" } | { "kind": "failed", error: string, };
 export type CatalogAlbum = { id: string, title: string, kind: AlbumKind, releaseYear?: number | null, releaseMonth?: number | null, coverUrl?: string | null, confidence: number, primaryArtist: CatalogAlbumArtist, trackCount: number, totalDurationMs: number, popularity: number, star: boolean, };
 export type CatalogAlbumArtist = { id: string, name: string, avatarUrl?: string | null, };
 export type CatalogArtist = { id: string, name: string, country?: string | null, avatarUrl?: string | null, confidence: number, trackCountPrimary: number, trackCountFeatured: number, albumCount: number, monthlyListeners: number, trending: number, popularity: number, tags: Array<string>, star: boolean, auraId?: string | null, customHex?: string | null, };
@@ -1065,6 +1068,9 @@ export type Methods = {
   "cache.size": { args: null, out: number };
   "cache.transcode_status": { args: null, out: TranscodeStatus };
   "cache.upgrade": { args: EnsureArgs, out: boolean };
+  "call.device_id": { args: null, out: string };
+  "call.get": { args: null, out: CallState };
+  "call.set_enabled": { args: CallSetEnabledArgs, out: CallState };
   "chat.accept": { args: ChatConvArg, out: null };
   "chat.actions": { args: ChatMessageArg, out: MessageActions };
   "chat.album_cancel": { args: ChatConvArg, out: null };
@@ -1605,6 +1611,7 @@ export type Slices = {
   "cache.bulk": BulkView;
   "cache.offline": OfflineView;
   "cache.saved": Saved;
+  "call.state": CallState;
   "chat.badge": ChatBadge;
   "chat.config": ChatCaps | null;
   "chat.devices": ChatDevices;

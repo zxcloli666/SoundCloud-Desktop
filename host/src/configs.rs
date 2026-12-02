@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use sc_app::Config;
 use sc_net::NetConfig;
-use sc_netcheck::NetCheckConfig;
+use sc_netcheck::{CallStateFn, NetCheckConfig};
 use sc_scrobble::{LastfmKeys, ScrobbleConfig};
 use scd_netprobe::{OsNetProbe, OsSystemProxy};
 
@@ -19,9 +19,10 @@ pub(crate) fn net_config(config: &Config, images_upstream: String) -> NetConfig 
     net
 }
 
-pub(crate) fn netcheck_config() -> NetCheckConfig {
+pub(crate) fn netcheck_config(call_state: CallStateFn) -> NetCheckConfig {
     NetCheckConfig {
         probe: Some(Arc::new(OsNetProbe::new())),
+        call_state: Some(call_state),
         ..NetCheckConfig::default()
     }
 }
