@@ -1,0 +1,457 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/zxcloli666/SoundCloud-Desktop/main/news/news.schema.json",
+  "title": "SoundCloud Desktop news item",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "publishedAt", "text"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,62}[a-z0-9]$",
+      "not": { "enum": ["tools", "schema"] }
+    },
+    "kind": { "enum": ["chat", "announce", "banner"] },
+    "alsoInChat": { "type": "boolean" },
+    "publishedAt": { "$ref": "#/$defs/utcTime" },
+    "priority": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "from": { "$ref": "#/$defs/utcTime" },
+        "until": { "$ref": "#/$defs/utcTime" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minApp": { "$ref": "#/$defs/version" },
+        "maxApp": { "$ref": "#/$defs/version" },
+        "star": { "type": "boolean" },
+        "os": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["windows", "macos", "linux", "android", "ios"] }
+        },
+        "strictLang": { "type": "boolean" }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accent": {
+          "oneOf": [
+            { "enum": ["violet", "amber", "sky", "emerald", "rose", "neutral"] },
+            { "type": "string", "pattern": "^#[0-9a-f]{6}$" }
+          ]
+        },
+        "tone": { "enum": ["info", "feature", "promo", "warning", "outage"] },
+        "dismissible": { "type": "boolean" }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 7,
+      "properties": {
+        "en": { "$ref": "#/$defs/localeText" },
+        "ru": { "$ref": "#/$defs/localeText" },
+        "tr": { "$ref": "#/$defs/localeText" },
+        "ko": { "$ref": "#/$defs/localeText" },
+        "pt": { "$ref": "#/$defs/localeText" },
+        "es": { "$ref": "#/$defs/localeText" },
+        "fr": { "$ref": "#/$defs/localeText" }
+      }
+    },
+    "media": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "role"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^media/[a-z0-9][a-z0-9_-]{0,47}\\.(webp|png|jpg|jpeg|avif|gif)$"
+          },
+          "role": { "enum": ["hero", "cover", "inline"] },
+          "alt": { "$ref": "#/$defs/altMap" }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 3,
+      "items": { "$ref": "#/$defs/action" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "chat" } } },
+      "then": {
+        "not": { "required": ["alsoInChat"] },
+        "properties": {
+          "style": { "properties": { "dismissible": { "const": true } } },
+          "text": { "additionalProperties": { "required": ["body"] } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "announce" } } },
+      "then": {
+        "properties": {
+          "style": { "properties": { "dismissible": { "const": true } } },
+          "media": { "maxItems": 1 },
+          "text": { "additionalProperties": { "required": ["body"] } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "banner" } } },
+      "then": {
+        "properties": {
+          "media": { "maxItems": 0 },
+          "actions": { "maxItems": 1 },
+          "text": {
+            "additionalProperties": {
+              "properties": { "body": { "maxLength": 200 } }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "utcTime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "singleLine": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+    },
+    "localeText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 80 }] },
+        "summary": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "badge": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 24 }] }
+      }
+    },
+    "altMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 7,
+      "properties": {
+        "en": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "ru": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "tr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "ko": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "pt": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "es": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "fr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] }
+      }
+    },
+    "labelMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 7,
+      "properties": {
+        "en": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "ru": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "tr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "ko": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "pt": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "es": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "fr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] }
+      }
+    },
+    "actionBase": {
+      "required": ["id", "label", "type"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" },
+        "style": { "enum": ["primary", "secondary", "ghost"] },
+        "label": { "$ref": "#/$defs/labelMap" }
+      }
+    },
+    "trackUrn": { "type": "string", "pattern": "^soundcloud:tracks:[1-9]\\d*$" },
+    "playlistUrn": {
+      "type": "string",
+      "pattern": "^soundcloud:(?:playlists:[1-9]\\d*|system-playlists:[A-Za-z0-9:_-]{1,64})$"
+    },
+    "entityId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "action": {
+      "type": "object",
+      "oneOf": [
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["url"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "link" },
+            "url": { "type": "string", "pattern": "^https?://", "maxLength": 2048 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["target", "page"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "route" },
+            "target": { "const": "page" },
+            "page": {
+              "enum": [
+                "home",
+                "moments",
+                "search",
+                "library",
+                "librarySection",
+                "offline",
+                "discover",
+                "recap",
+                "chats",
+                "settings",
+                "track",
+                "playlist",
+                "user",
+                "artist",
+                "album"
+              ]
+            },
+            "param": { "type": "string", "minLength": 1, "maxLength": 128 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["target", "category"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "route" },
+            "target": { "const": "setting" },
+            "category": {
+              "enum": [
+                "general",
+                "appearance",
+                "audio",
+                "voice",
+                "chats",
+                "account",
+                "advanced",
+                "network",
+                "integrations",
+                "storage",
+                "video",
+                "css",
+                "about"
+              ]
+            },
+            "focus": { "$ref": "#/$defs/entityId" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["target", "themeId"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "route" },
+            "target": { "const": "theme" },
+            "themeId": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$",
+              "not": { "enum": ["tools"] }
+            },
+            "mode": { "enum": ["view", "try", "install"] }
+          },
+          "additionalProperties": false
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["target"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "route" },
+            "target": { "const": "star" },
+            "intent": { "enum": ["buy", "extend", "trial", "gift", "invite", "confirm"] },
+            "plan": { "$ref": "#/$defs/entityId" },
+            "offerId": { "$ref": "#/$defs/entityId" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["target", "chat"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "route" },
+            "target": { "const": "chat" },
+            "chat": {
+              "oneOf": [
+                { "enum": ["public", "news"] },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id"],
+                  "properties": { "id": { "$ref": "#/$defs/uuid" } }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["target"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "route" },
+            "target": { "const": "room" },
+            "code": { "type": "string", "pattern": "^[A-Za-z0-9-]{3,32}$" },
+            "hostId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$" },
+            "openList": { "const": true }
+          },
+          "oneOf": [
+            { "required": ["code"] },
+            { "required": ["hostId"] },
+            { "required": ["openList"] }
+          ],
+          "additionalProperties": false
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["media", "urn"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "play" },
+            "media": { "const": "track" },
+            "urn": { "$ref": "#/$defs/trackUrn" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["media", "urn"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "play" },
+            "media": { "const": "playlist" },
+            "urn": { "$ref": "#/$defs/playlistUrn" },
+            "shuffle": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["media", "albumId"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "play" },
+            "media": { "const": "album" },
+            "albumId": { "$ref": "#/$defs/entityId" },
+            "shuffle": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "allOf": [{ "$ref": "#/$defs/actionBase" }],
+          "required": ["media", "station"],
+          "properties": {
+            "id": {},
+            "style": {},
+            "label": {},
+            "type": { "const": "play" },
+            "media": { "const": "station" },
+            "station": {
+              "oneOf": [
+                { "const": "home" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["cluster"],
+                  "properties": {
+                    "cluster": {
+                      "enum": [
+                        "wave",
+                        "essence",
+                        "vibe",
+                        "neighbors",
+                        "deep",
+                        "forYou",
+                        "topArtists",
+                        "adjacent",
+                        "freshDrops",
+                        "sameVibe",
+                        "deepCuts",
+                        "sameArtist",
+                        "featuredWith",
+                        "fansAlso",
+                        "discover"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["similarUrn"],
+                  "properties": { "similarUrn": { "$ref": "#/$defs/trackUrn" } }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["artistId"],
+                  "properties": { "artistId": { "$ref": "#/$defs/entityId" } }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

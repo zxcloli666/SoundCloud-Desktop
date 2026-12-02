@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../news.schema.json",
+  "id": "good-announce",
+  "kind": "announce",
+  "publishedAt": "2026-12-02T10:00:00Z",
+  "priority": 40,
+  "target": { "minApp": "9.0.0", "maxApp": "10.0.0", "os": ["windows", "macos", "linux"], "strictLang": true },
+  "style": { "accent": "#7aa2ff", "tone": "promo", "dismissible": true },
+  "text": {
+    "en": {
+      "title": "Big launch",
+      "badge": "Launch",
+      "body": "### Highlights\n\nWelcome to the new release."
+    }
+  },
+  "media": [{ "path": "media/hero.webp", "role": "hero" }],
+  "actions": [
+    {
+      "id": "try-theme",
+      "type": "route",
+      "target": "theme",
+      "themeId": "bonbon",
+      "mode": "try",
+      "style": "primary",
+      "label": { "en": "Try Bonbon" }
+    }
+  ]
+}
