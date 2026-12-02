@@ -10,6 +10,7 @@ mod hotkeys;
 mod import;
 mod lyrics;
 mod modules;
+mod outputs;
 mod palette;
 mod pay;
 mod pins;

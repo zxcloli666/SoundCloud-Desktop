@@ -54,6 +54,10 @@ jobs:
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/rewrite' }}
 
+      - name: Fresh sherpa-onnx native libraries
+        shell: bash
+        run: rm -rf target/sherpa-onnx-prebuilt target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-*
+
       - name: Format
         if: runner.os == 'Linux'
         run: cargo fmt --all --check

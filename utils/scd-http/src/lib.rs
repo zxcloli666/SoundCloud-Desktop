@@ -4,6 +4,7 @@ mod route;
 mod rpc;
 mod server;
 mod state;
+mod streams;
 mod token;
 mod ui;
 mod ws;

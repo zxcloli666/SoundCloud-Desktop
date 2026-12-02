@@ -219,7 +219,7 @@ pub(crate) fn builder(dir: &Path) -> (Builder, SettingsHandle, Net) {
     let runtime = tokio::runtime::Handle::current();
     let mut builder = App::builder(config, runtime.clone(), ports);
     let store = Store::new(dir.join("state"), runtime);
-    let settings = sc_settings::register(&mut builder, &store).unwrap();
+    let settings = sc_settings::register(&mut builder, &store, None).unwrap();
     let net = Net::new(NetConfig::new(dir, dir.join("cache"))).unwrap();
     (builder, settings, net)
 }

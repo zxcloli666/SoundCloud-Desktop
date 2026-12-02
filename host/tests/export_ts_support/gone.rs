@@ -1,0 +1,16 @@
+pub const GONE: &[&str] = &[
+    "dialogs.pick",
+    "dialogs.save",
+    "library.save_track",
+    "library.save_cover",
+    "library.save_names",
+    "library.upload_title",
+    "cache.export",
+    "cache.export_to_dir",
+    "cache.export_renumber",
+    "cache.cover_save",
+    "themes.set_cover_palette",
+    "instance.parse_link",
+    "instance.take_pending",
+    "instance.link",
+];

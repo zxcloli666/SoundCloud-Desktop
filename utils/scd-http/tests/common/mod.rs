@@ -9,7 +9,7 @@ use futures_util::{SinkExt, StreamExt, stream};
 use reqwest::{Client, Response, StatusCode};
 use sc_app::{
     App, Builder, Chunks, Config, Event, Family, NoPicker, Opener, PortError, Ports, Request,
-    Scope, Slice, Window,
+    Scope, Slice, Stream, Window,
 };
 use sc_rpc::{Raw, RpcError};
 use scd_http::{Server, Ui};
@@ -70,6 +70,9 @@ pub struct Fixture {
     pub open: Slice<u64>,
     pub news: Event<String>,
     pub items: Family<u64>,
+    pub hot: Stream,
+    pub warm: Stream,
+    pub private: Stream,
     pub client: Client,
     pub base: String,
 }
@@ -80,6 +83,9 @@ struct Parts {
     open: Slice<u64>,
     news: Event<String>,
     items: Family<u64>,
+    hot: Stream,
+    warm: Stream,
+    private: Stream,
 }
 
 async fn upload(_: App, raw: Raw) -> Result<Value, RpcError> {
@@ -102,6 +108,9 @@ fn module(builder: &mut Builder, dir: PathBuf) -> Parts {
         open: builder.slice("test.open", 0u64),
         news: builder.event::<String>("test.news"),
         items: builder.family::<u64>("item:"),
+        hot: builder.stream("test.hot"),
+        warm: builder.stream("test.warm"),
+        private: builder.stream("test.private"),
     };
     builder
         .route("test", move |_, request| serve(dir.clone(), request))
@@ -112,6 +121,8 @@ fn module(builder: &mut Builder, dir: PathBuf) -> Parts {
         .method_bytes("test.upload", UPLOAD_LIMIT, &["x-test-name"], upload)
         .share("test.open")
         .share("test.news")
+        .share("test.hot")
+        .share("test.warm")
         .share("item:")
         .share("test.look")
         .share("open");
@@ -184,6 +195,9 @@ pub async fn fixture_with(ui: Ui) -> Fixture {
         open: parts.open,
         news: parts.news,
         items: parts.items,
+        hot: parts.hot,
+        warm: parts.warm,
+        private: parts.private,
         client: Client::new(),
     }
 }

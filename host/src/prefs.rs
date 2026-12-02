@@ -39,5 +39,6 @@ fn prefs_of(settings: &Settings) -> Prefs {
             StreamQuality::Hq => StreamMode::Hq,
             StreamQuality::Uq => StreamMode::Uq,
         },
+        hover_preload: settings.hover_preload,
     }
 }
