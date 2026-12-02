@@ -18,6 +18,7 @@ use scd_media_keys::MediaKeysHandle;
 use scd_notify::NotifyHandle;
 use scd_obs::ObsHandle;
 use scd_opener::{OpenerHandle, SystemOpener};
+use scd_storage::{StorageHandle, StorageLocation};
 use scd_themes::ThemesHandle;
 use scd_tray::TrayHandle;
 use scd_updater::UpdaterHandle;
@@ -69,6 +70,11 @@ impl Host {
             data_dir: setup.data_dir.clone(),
             cache_dir: setup.cache_dir.clone(),
         };
+        let storage = Arc::new(StorageLocation::init(&setup.cache_dir, &setup.data_dir));
+        let active_root = storage.active_root().to_path_buf();
+        if !setup.opener.roots.contains(&active_root) {
+            setup.opener.roots.push(active_root);
+        }
         let opener = Arc::new(SystemOpener::new(std::mem::take(&mut setup.opener)));
         let picker = NativePicker::new(std::mem::take(&mut setup.dialogs));
         let ports = Ports {
@@ -77,7 +83,7 @@ impl Host {
             picker: Arc::new(picker),
         };
         let mut builder = App::builder(config, Handle::current(), ports);
-        let mut handles = modules::register(&mut builder, setup, opener)?;
+        let mut handles = modules::register(&mut builder, setup, opener, storage)?;
         let app = builder.build();
         scd_voice_agent::bind(&app);
         handles.tasks.push(outputs::refresh_on_focus(&app));
@@ -126,6 +132,10 @@ impl Host {
 
     pub fn opener(&self) -> OpenerHandle {
         self.app.state::<OpenerHandle>().clone()
+    }
+
+    pub fn storage(&self) -> StorageHandle {
+        self.app.state::<StorageHandle>().clone()
     }
 
     pub fn keychain(&self) -> KeychainHandle {

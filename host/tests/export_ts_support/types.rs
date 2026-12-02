@@ -60,4 +60,9 @@ pub const NAMED: &[&str] = &[
     "DiagTrigger",
     "DiagSendArgs",
     "DiagReportResult",
+    "StorageLocationInfo",
+    "StorageRelocateProgress",
+    "StorageRelocateArgs",
+    "StoragePickResult",
+    "ImageCacheLimitArgs",
 ];

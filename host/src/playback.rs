@@ -8,10 +8,12 @@ use sc_cache::{Bases, Cache, Deps, Transcoder};
 use sc_library::Library;
 use sc_lyrics::Lyrics;
 use sc_net::Net;
+use sc_notify::Notifier;
 use sc_player::{Pace, Parts, Player, Timing};
 use sc_scrobble::Scrobbler;
 use sc_settings::SettingsHandle;
 use sc_store::Store;
+use scd_storage::StorageLocation;
 use scd_transcode::FfmpegTranscoder;
 
 use crate::decrypt::Decrypt;
@@ -32,6 +34,8 @@ pub struct Playback {
     pub ffmpeg: bool,
     pub silent: bool,
     pub video_source: sc_video::SourceRule,
+    pub storage: Arc<StorageLocation>,
+    pub notifier: Arc<dyn Notifier>,
 }
 
 pub struct Registered {
@@ -59,13 +63,20 @@ pub fn register(app: &mut Builder, playback: Playback) -> Result<Registered, Sta
             auth: playback.auth.clone(),
             store: playback.store.clone(),
             bases: playback.bases,
-            roots: None,
+            roots: Some(playback.storage.roots()),
             transcoder: Some(transcoder as Arc<dyn Transcoder>),
             decryptor: Some(Arc::new(Decrypt)),
             prefs: prefs::follow(app, playback.settings.clone()),
             playing: player.playing(),
         },
     )?;
+    let sweeper = playback.storage;
+    let saved_cache = cache.clone();
+    app.runtime().spawn_blocking(move || {
+        if sweeper.sweep_stale_roots() {
+            saved_cache.refresh_saved();
+        }
+    });
     let local = sc_local::register(
         app,
         &playback.store,
@@ -118,6 +129,7 @@ pub fn register(app: &mut Builder, playback: Playback) -> Result<Registered, Sta
             settings: playback.settings.clone(),
             cache: cache.clone(),
             timing: sc_library::Timing::default(),
+            notifier: Some(playback.notifier),
         },
     )?;
     let lyrics = sc_lyrics::register(

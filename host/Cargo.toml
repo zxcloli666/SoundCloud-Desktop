@@ -57,6 +57,7 @@ scd-notify = { path = "../utils/scd-notify" }
 scd-obs = { path = "../utils/scd-obs" }
 scd-opener = { path = "../utils/scd-opener" }
 scd-settings = { path = "../utils/scd-settings" }
+scd-storage = { path = "../utils/scd-storage" }
 scd-themes = { path = "../utils/scd-themes" }
 scd-transcode = { path = "../utils/scd-transcode" }
 scd-tray = { path = "../utils/scd-tray" }
