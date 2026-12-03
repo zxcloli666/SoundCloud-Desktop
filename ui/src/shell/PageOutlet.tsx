@@ -1,5 +1,6 @@
 import { memo, type ReactNode, type RefObject, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
+import { HomePage } from '../home';
 import { type MessageKey, useT } from '../i18n';
 import { goBack, navigate, type RouteMatch, startupPath, useCanGoBack, useRoute } from '../router';
 import {
@@ -118,6 +119,8 @@ export const PageOutlet = memo(function PageOutlet() {
 
   if (route.kind === 'index') return null;
 
+  if (route.kind === 'home') return <HomePage />;
+
   const info = infoForRoute(route);
   const title = t(info.titleKey);
 
@@ -127,7 +130,7 @@ export const PageOutlet = memo(function PageOutlet() {
         title={title}
         subtitle={info.detail}
         icon={info.icon}
-        onBack={canBack && route.kind !== 'home' ? goBack : undefined}
+        onBack={canBack ? goBack : undefined}
         backLabel={t('back')}
       />
       <div className="sh-page__body">
@@ -138,8 +141,8 @@ export const PageOutlet = memo(function PageOutlet() {
           actionLabel={t('playWave')}
           actionIcon={<WaveIcon size={14} />}
           onAction={() => void rpc('library.play_station', { station: 'wave' }).catch(() => {})}
-          secondaryLabel={route.kind !== 'home' ? t('navHome') : undefined}
-          onSecondary={route.kind !== 'home' ? () => navigate('/home') : undefined}
+          secondaryLabel={t('navHome')}
+          onSecondary={() => navigate('/home')}
         />
       </div>
     </section>

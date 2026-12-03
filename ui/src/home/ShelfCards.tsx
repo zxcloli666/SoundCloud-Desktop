@@ -1,0 +1,233 @@
+import { memo, useCallback } from 'react';
+import { rpc, useSlice } from '../core';
+import type { HomeShelfItem, HomeShelfKind } from '../core/gen/rpc';
+import { useT } from '../i18n';
+import { navigate } from '../router';
+import {
+  Button,
+  Card,
+  CheckIcon,
+  formatCount,
+  formatRelativeAge,
+  HeartIcon,
+  imageProxyUrl,
+  LockIcon,
+  StarIcon,
+  TrackRating,
+} from '../ui';
+import './ShelfCards.css';
+
+const TEASER_HUES = [18, 200, 285, 150, 340];
+const TEASER_TILES = Array.from(
+  { length: 14 },
+  (_, i) => (TEASER_HUES[i % TEASER_HUES.length] ?? 18) + Math.floor(i / TEASER_HUES.length) * 24,
+);
+
+const RemoveAction = memo(function RemoveAction({
+  urn,
+  kind,
+}: {
+  urn: string;
+  kind: 'like' | 'superlike' | 'playlist';
+}) {
+  const t = useT();
+  const label = kind === 'superlike' ? t('homeRemoveSuperlike') : t('homeRemoveLiked');
+  const onClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      if (kind === 'superlike') {
+        void rpc('library.superlike', { urn, on: false }).catch(() => {});
+      } else if (kind === 'playlist') {
+        void rpc('library.like_playlist', { urn, on: false }).catch(() => {});
+      } else {
+        void rpc('library.like', { urn, on: false }).catch(() => {});
+      }
+    },
+    [urn, kind],
+  );
+
+  return (
+    <button
+      type="button"
+      data-scheme="dark"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="hs-act"
+    >
+      {kind === 'superlike' ? <StarIcon size={12} filled /> : <HeartIcon size={12} filled />}
+    </button>
+  );
+});
+
+export const TrackShelfCard = memo(function TrackShelfCard({
+  item,
+  shelf,
+  removes,
+}: {
+  item: HomeShelfItem;
+  shelf: HomeShelfKind;
+  removes?: 'like' | 'superlike';
+}) {
+  const active = useSlice('player.now', (n) => n?.track === item.urn);
+  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
+  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+
+  const onOpen = useCallback(() => {
+    void rpc('ui.home_play_shelf', { shelf, urn: item.urn }).catch(() => {});
+  }, [shelf, item.urn]);
+
+  return (
+    <Card
+      size="sm"
+      dataUi="shelf-card"
+      scrollKey={item.urn}
+      cover={cover}
+      title={item.title}
+      subtitle={item.subtitle}
+      active={active}
+      playing={playing}
+      onOpen={onOpen}
+      bottomLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
+      action={removes ? <RemoveAction urn={item.urn} kind={removes} /> : undefined}
+    />
+  );
+});
+
+export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item: HomeShelfItem }) {
+  const t = useT();
+  const active = useSlice('player.now', (n) => n?.track === item.urn);
+  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
+  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const age = formatRelativeAge(item.age);
+
+  const onOpen = useCallback(() => {
+    void rpc('ui.home_play_shelf', { shelf: 'releases', urn: item.urn }).catch(() => {});
+  }, [item.urn]);
+
+  return (
+    <Card
+      size="sm"
+      dataUi="shelf-card"
+      scrollKey={item.urn}
+      cover={cover}
+      title={item.title}
+      subtitle={item.subtitle}
+      active={active}
+      playing={playing}
+      dimmed={item.heard && !active}
+      onOpen={onOpen}
+      topLeft={
+        item.heard ? (
+          <span data-scheme="dark" title={t('homeReleaseHeard')} className="hs-heard">
+            <CheckIcon size={10} />
+          </span>
+        ) : (
+          <span
+            role="img"
+            aria-label={t('homeReleaseNew')}
+            title={t('homeReleaseNew')}
+            className="hs-new-dot"
+          />
+        )
+      }
+      bottomLeft={
+        age ? (
+          <span data-scheme="dark" className="hs-age">
+            {age}
+          </span>
+        ) : undefined
+      }
+      bottomRight={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
+    />
+  );
+});
+
+export const ArtistShelfCard = memo(function ArtistShelfCard({ item }: { item: HomeShelfItem }) {
+  const t = useT();
+  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const subtitle =
+    item.count != null ? t('homeFollowers', { value: formatCount(item.count) }) : undefined;
+
+  const onOpen = useCallback(() => {
+    navigate(`/user/${encodeURIComponent(item.urn)}`);
+  }, [item.urn]);
+
+  return (
+    <Card
+      size="sm"
+      dataUi="shelf-card"
+      scrollKey={item.urn}
+      round
+      cover={cover}
+      title={item.title}
+      subtitle={subtitle}
+      showPlayOverlay={false}
+      onOpen={onOpen}
+    />
+  );
+});
+
+export const PlaylistShelfCard = memo(function PlaylistShelfCard({
+  item,
+}: {
+  item: HomeShelfItem;
+}) {
+  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+
+  const onOpen = useCallback(() => {
+    navigate(`/playlist/${encodeURIComponent(item.urn)}`);
+  }, [item.urn]);
+
+  return (
+    <Card
+      size="sm"
+      dataUi="shelf-card"
+      scrollKey={item.urn}
+      cover={cover}
+      title={item.title}
+      subtitle={item.subtitle || undefined}
+      showPlayOverlay={false}
+      onOpen={onOpen}
+      action={<RemoveAction urn={item.urn} kind="playlist" />}
+    />
+  );
+});
+
+export const ReleaseTeaser = memo(function ReleaseTeaser() {
+  const t = useT();
+  return (
+    <div data-ui="shelf-locked" className="hs-locked">
+      <div aria-hidden="true" className="hs-locked__tiles">
+        {TEASER_TILES.map((hue, idx) => (
+          <div key={idx} className="hs-locked__tile">
+            <div
+              className="hs-locked__art"
+              style={{
+                background: `linear-gradient(135deg, hsl(${hue} 70% 58%), hsl(${hue + 50} 60% 38%))`,
+              }}
+            />
+            <div className="hs-locked__line" />
+          </div>
+        ))}
+      </div>
+      <div className="hs-locked__veil">
+        <span className="hs-locked__icon" aria-hidden="true">
+          <LockIcon size={16} />
+        </span>
+        <div className="hs-locked__copy">
+          <p className="hs-locked__title">{t('homeReleasesTitle')}</p>
+          <p className="hs-locked__desc">{t('homeReleasesLockedWhy')}</p>
+        </div>
+        <Button
+          variant="primary"
+          size="sm"
+          icon={<StarIcon size={13} filled />}
+          onClick={() => navigate('/star')}
+        >
+          {t('star')}
+        </Button>
+      </div>
+    </div>
+  );
+});

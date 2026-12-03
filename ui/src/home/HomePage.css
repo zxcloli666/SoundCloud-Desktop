@@ -1,0 +1,14 @@
+.hm-page {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+}
+
+.hm-inner {
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: clamp(12px, 2vh, 32px) clamp(18px, 2.8vw, 52px) 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

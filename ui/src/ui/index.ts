@@ -1,8 +1,12 @@
 export { Avatar, type AvatarProps } from './Avatar';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
+export { Card, type CardProps, type CardSize } from './Card';
+export { Chip, type ChipProps } from './Chip';
 export {
   extrapolatePosition,
+  formatCount,
   formatCountdown,
+  formatRelativeAge,
   formatSignedDelta,
   formatTime,
 } from './clock';
@@ -23,6 +27,15 @@ export { type DisplayTrack, imageProxyUrl, resolveTrackDisplay } from './media';
 export { Row, type RowProps } from './Row';
 export { Seek, type SeekProps, type SeekVariant } from './Seek';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './Segmented';
+export { Shelf, type ShelfProps } from './Shelf';
 export { Skeleton, type SkeletonProps } from './Skeleton';
 export { Slider, type SliderProps } from './Slider';
+export { TrackRating, type TrackRatingProps } from './TrackRating';
+export { TrackRow, type TrackRowProps } from './TrackRow';
 export { useThemeLook } from './theme';
+export {
+  VirtualGrid,
+  type VirtualGridProps,
+  VirtualList,
+  type VirtualListProps,
+} from './VirtualList';

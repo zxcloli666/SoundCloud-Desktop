@@ -1,3 +1,5 @@
+mod home;
+mod home_tracks;
 mod media;
 pub mod themes;
 
@@ -106,6 +108,7 @@ pub fn seed_profile(root: &Path) {
     for seed in &SEEDS {
         media::write_cover(&images_dir, &cover_url(seed.slug), seed.palette);
     }
+    home::seed_extra_covers(&images_dir);
 }
 
 pub fn answer(hit: &Hit) -> Reply {
@@ -159,14 +162,6 @@ pub fn answer(hit: &Hit) -> Reply {
             })
             .to_string(),
         ),
-        "/me/likes/tracks" => Reply::json(
-            200,
-            &json!({
-                "collection": [track_json(&SEEDS[0]), track_json(&SEEDS[2]), track_json(&SEEDS[4])],
-                "next_href": Value::Null,
-            })
-            .to_string(),
-        ),
         p if p.starts_with("/tracks/") && p.ends_with("/stream") => {
             let id = p.trim_start_matches("/tracks/").trim_end_matches("/stream");
             Reply::json(307, "").header("location", &format!("/audio/{id}"))
@@ -186,6 +181,8 @@ pub fn answer(hit: &Hit) -> Reply {
                 0x0000_4000
             } else if let Some(seed) = track_id.and_then(|tid| SEEDS.iter().find(|s| s.id == tid)) {
                 ascii_samples(seed.duration_ms)
+            } else if let Some(ms) = track_id.and_then(home::extra_duration) {
+                ascii_samples(ms)
             } else {
                 0x001F_7F00
             };
@@ -197,7 +194,7 @@ pub fn answer(hit: &Hit) -> Reply {
             }
             reply
         }
-        _ => Reply::json(200, "{}"),
+        _ => home::answer_home(hit, &tracks()).unwrap_or_else(|| Reply::json(200, "{}")),
     }
 }
 

@@ -35,3 +35,20 @@ export function formatCountdown(ms: number): string {
   }
   return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 }
+
+export function formatCount(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value) || value < 0) return '0';
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  return String(Math.round(value));
+}
+
+export function formatRelativeAge(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const parsed = Date.parse(iso);
+  if (!Number.isFinite(parsed)) return null;
+  const diffSec = Math.max(0, Math.floor((Date.now() - parsed) / 1000));
+  if (diffSec < 3600) return `${Math.max(1, Math.floor(diffSec / 60))}m`;
+  if (diffSec < 86_400) return `${Math.floor(diffSec / 3600)}h`;
+  return `${Math.floor(diffSec / 86_400)}d`;
+}

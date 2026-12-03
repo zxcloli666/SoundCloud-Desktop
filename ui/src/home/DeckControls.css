@@ -1,0 +1,119 @@
+.dk-controls {
+  margin-top: clamp(10px, 1.5vh, 16px);
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.4vh, 16px);
+}
+
+.dk-controls__seek {
+  width: 100%;
+  max-width: 480px;
+}
+
+.dk-seek {
+  min-width: 0;
+  width: 100%;
+}
+
+.dk-seek__capsule.ui-seek--waveform {
+  height: 46px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.14);
+  background: rgb(var(--ink) / 0.045);
+  box-shadow: inset 0 1px 0 rgb(var(--ink) / 0.08);
+  justify-content: center;
+}
+
+.ui-seek__overlay-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.dk-seek__capsule .ui-seek__bars {
+  height: 28px;
+}
+
+.ui-seek__overlay-times {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.deck-time {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--ink) / 0.14);
+  background: color-mix(in srgb, rgb(var(--paper)) 78%, transparent);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+}
+
+.deck-time__sep {
+  color: rgb(var(--ink) / 0.45);
+}
+
+.deck-time .ui-seek__cur,
+.deck-time .ui-seek__dur {
+  color: inherit;
+  font-size: inherit;
+}
+
+.dk-controls__transport [data-ui="player-transport"] {
+  gap: 14px;
+}
+
+.dk-controls__transport .npb-play {
+  width: 62px;
+  height: 62px;
+}
+
+.dk-controls__transport .npb-play svg {
+  width: 24px;
+  height: 24px;
+}
+
+.dk-controls__tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 22px;
+}
+
+.deck-round .npb-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--ink) / 0.045);
+}
+
+.deck-round .npb-btn:hover:not(:disabled) {
+  border-color: rgb(var(--ink) / 0.26);
+  background: rgb(var(--ink) / 0.1);
+}
+
+.deck-round .npb-vol-slider {
+  display: none;
+}
+
+.deck-round .npb-vol:is(:hover, :focus-within) .npb-vol-pop {
+  display: block;
+}
+
+.deck-round .npb-sep {
+  display: none;
+}

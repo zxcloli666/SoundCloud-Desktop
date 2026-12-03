@@ -1,9 +1,12 @@
 use sc_app::{Builder, Change, Slice, Store};
+use sc_library::TrackRating;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
 use ts_rs::TS;
+
+use crate::ui_home::display::read_rating;
 
 pub const UI_PLAYER_TRACK_KEY: &str = "ui.player_track";
 pub const UI_PLAYER_REACTIONS_KEY: &str = "ui.player_reactions";
@@ -11,7 +14,7 @@ pub const UI_PLAYER_REACTIONS_KEY: &str = "ui.player_reactions";
 const PLAYER_NOW_KEY: &str = "player.now";
 const LOCAL_PREFIX: &str = "local:track:";
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayerTrackView {
     pub urn: Option<String>,
@@ -24,6 +27,8 @@ pub struct PlayerTrackView {
     pub quality: Option<String>,
     #[ts(type = "number")]
     pub duration_ms: u64,
+    pub rating: Option<TrackRating>,
+    pub has_video: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -88,6 +93,7 @@ fn is_relevant(key: &str, current_urn: Option<&str>) -> bool {
     key.strip_prefix("track:").is_some_and(|u| u == urn)
         || key.strip_prefix("local_track:").is_some_and(|u| u == urn)
         || key.strip_prefix("reaction:").is_some_and(|u| u == urn)
+        || key.strip_prefix("rating:").is_some_and(|u| u == urn)
 }
 
 fn non_empty(value: Option<&str>) -> Option<String> {
@@ -147,6 +153,11 @@ fn build_track_view(store: &Store, last_quality: &mut Option<String>) -> PlayerT
         );
         let user_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
         let duration_ms = v.get("duration").and_then(Value::as_u64).unwrap_or(0);
+        let rating = read_rating(store, &urn);
+        let has_video = v
+            .get("videos")
+            .and_then(Value::as_array)
+            .is_some_and(|arr| !arr.is_empty());
         return PlayerTrackView {
             urn: Some(urn),
             is_local: false,
@@ -157,6 +168,8 @@ fn build_track_view(store: &Store, last_quality: &mut Option<String>) -> PlayerT
             user_urn,
             quality,
             duration_ms,
+            rating,
+            has_video,
         };
     }
 
@@ -184,6 +197,8 @@ fn build_track_view(store: &Store, last_quality: &mut Option<String>) -> PlayerT
             user_urn: None,
             quality,
             duration_ms,
+            rating: None,
+            has_video: false,
         };
     }
 

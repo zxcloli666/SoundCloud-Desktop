@@ -91,7 +91,9 @@ impl Host {
         let mut handles = modules::register(&mut builder, setup, opener, storage)?;
         handles.tasks.push(crate::ui_shell::register(&mut builder));
         handles.tasks.push(crate::ui_player::register(&mut builder));
+        let home_slices = crate::ui_home::register(&mut builder);
         let app = builder.build();
+        handles.tasks.push(crate::ui_home::bind(&app, home_slices));
         scd_voice_agent::bind(&app);
         crate::news::bind(&app);
         handles.tasks.push(outputs::refresh_on_focus(&app));
