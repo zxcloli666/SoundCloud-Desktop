@@ -29,6 +29,7 @@ mod shell;
 mod tray;
 mod tray_state;
 mod ui_home;
+mod ui_library;
 mod ui_player;
 mod ui_shell;
 mod ui_toasts;
@@ -48,6 +49,17 @@ pub use ui_home::{
     HomeToggleBlockArgs, HomeToggleStationArgs, HomeUpNextItem, HomeUpNextView, HomeWaveRow,
     HomeWaveView, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY, UI_HOME_MOMENTS_KEY,
     UI_HOME_RELEASES_KEY, UI_HOME_SHELF_KEY, UI_HOME_UP_NEXT_KEY, UI_HOME_WAVE_KEY,
+};
+pub use ui_library::{
+    LibraryCollectionView, LibraryFilterArgs, LibraryFreshView, LibraryGenreArgs,
+    LibraryHistoryItem, LibraryHubBlock, LibraryHubBlockEntry, LibraryHubView, LibraryLayoutView,
+    LibraryLocalItem, LibraryMountArgs, LibraryMountMode, LibraryNoticeKind, LibraryOrderSection,
+    LibraryPlayAllArgs, LibraryPlayAllSource, LibraryPlayPlaylistArgs, LibraryPlaySource,
+    LibraryPlayTrackArgs, LibraryPlaylistItem, LibraryRefreshArgs, LibraryRefreshScope,
+    LibraryReorderArgs, LibraryResetOrderArgs, LibrarySection, LibrarySectionArgs,
+    LibrarySoundprint, LibraryStatsPeriodArgs, LibraryStatsTeaser, LibrarySyncNotice,
+    LibraryToggleBlockArgs, LibraryTrackItem, LibraryUserItem, LibraryWaitRail,
+    UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY, UI_LIBRARY_LAYOUT_KEY,
 };
 pub use ui_player::{
     PlayerReactionsView, PlayerTrackView, UI_PLAYER_REACTIONS_KEY, UI_PLAYER_TRACK_KEY,

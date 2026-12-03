@@ -5,6 +5,7 @@ use sc_api::testing::{Hit, Reply};
 use serde_json::{Value, json};
 
 use super::home_tracks::{EXTRA_SEEDS, SeedRow};
+use super::library;
 use super::media;
 
 pub fn seed_extra_covers(images_dir: &Path) {
@@ -22,14 +23,14 @@ pub fn extra_duration(track_id: u64) -> Option<u64> {
 
 pub fn answer_home(hit: &Hit, base_tracks: &[Value]) -> Option<Reply> {
     let path = hit.path.split('?').next().unwrap_or("");
-    let all = merged_tracks(base_tracks);
+    let mut all = merged_tracks(base_tracks);
+    library::attach_genres(&mut all);
+    if let Some(reply) = library::answer_library(hit, &all) {
+        return Some(reply);
+    }
     match path {
         "/recommendations" => Some(Reply::json(200, &recommendations_json(&all))),
         "/recommendations/wave" => Some(Reply::json(200, &wave_batch_json(&all))),
-        "/me/likes/tracks" => Some(Reply::json(
-            200,
-            &json!({ "collection": all, "next_href": Value::Null }).to_string(),
-        )),
         "/superlikes" => Some(Reply::json(
             200,
             &json!({
@@ -40,8 +41,6 @@ pub fn answer_home(hit: &Hit, base_tracks: &[Value]) -> Option<Reply> {
         )),
         "/me/followings/tracks" => Some(Reply::json(200, &releases_json(&all))),
         "/me/followings" => Some(Reply::json(200, &followings_json(&all))),
-        "/me/likes/playlists" => Some(Reply::json(200, &playlists_json(&all))),
-        "/history" => Some(Reply::json(200, &history_json(&all))),
         p if p.starts_with("/artists/") && p.ends_with("/tracks") => {
             Some(Reply::json(200, &artist_tracks_json(p, &all)))
         }
@@ -171,46 +170,6 @@ fn followings_json(all: &[Value]) -> String {
         })
         .collect();
     json!({ "collection": users, "next_href": Value::Null }).to_string()
-}
-
-fn playlists_json(all: &[Value]) -> String {
-    let names = [
-        ("501", "Night Drive", 0, 24),
-        ("502", "After Hours", 1, 18),
-        ("503", "Analog Fog", 2, 31),
-        ("504", "Neon Highway", 3, 15),
-        ("505", "Deep Focus", 5, 42),
-        ("506", "Late Rain", 7, 19),
-    ];
-    let items: Vec<Value> = names
-        .iter()
-        .map(|(id, title, idx, count)| {
-            let tr = &all[*idx];
-            json!({
-                "id": id.parse::<u64>().unwrap_or(501),
-                "urn": format!("soundcloud:playlists:{id}"),
-                "title": title,
-                "artwork_url": tr["artwork_url"],
-                "track_count": count,
-                "user": tr["user"],
-            })
-        })
-        .collect();
-    json!({ "collection": items, "next_href": Value::Null }).to_string()
-}
-
-fn history_json(all: &[Value]) -> String {
-    let entries: Vec<Value> = pick(all, &[0, 5, 3, 6, 1, 2, 4])
-        .into_iter()
-        .enumerate()
-        .map(|(i, track)| {
-            json!({
-                "track": track,
-                "playedAt": 1_796_000_000_000i64 - (i as i64) * 300_000,
-            })
-        })
-        .collect();
-    json!({ "items": entries, "total": entries.len() }).to_string()
 }
 
 fn artist_tracks_json(path: &str, all: &[Value]) -> String {

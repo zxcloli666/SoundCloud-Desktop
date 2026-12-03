@@ -1,0 +1,52 @@
+.lib-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lib-rail__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 4px;
+}
+
+.lib-rail__icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ui-muted);
+}
+
+.lib-rail__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ui-text);
+}
+
+.lib-rail__count {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+}
+
+.lib-rail__spacer {
+  flex: 1;
+}
+
+.lib-rail__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ui-muted);
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.lib-rail__more:hover {
+  color: var(--ui-text);
+}

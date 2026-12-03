@@ -1,0 +1,26 @@
+.lib-pl-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-bottom: 24px;
+}
+
+.lib-pl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lib-pl-group__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ui-text);
+}
+
+.lib-pl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 20px;
+}

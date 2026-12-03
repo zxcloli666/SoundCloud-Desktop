@@ -1,0 +1,138 @@
+.lib-super-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 20px 24px;
+  border-radius: 24px;
+  border: 1px solid var(--shell-line);
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--color-superlike-from) 20%, transparent),
+    color-mix(in srgb, var(--color-superlike-via) 14%, transparent) 45%,
+    color-mix(in srgb, var(--color-superlike-to) 16%, transparent)
+  );
+  flex-shrink: 0;
+}
+
+.lib-super-hero__heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    var(--color-superlike-from),
+    var(--color-superlike-via),
+    var(--color-superlike-to)
+  );
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.lib-super-hero__copy {
+  flex: 1;
+  min-width: 200px;
+}
+
+.lib-super-hero__kicker {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ui-muted);
+}
+
+.lib-super-hero__tag {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.lib-super-hero__quota {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.lib-super-hero__count {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-muted);
+}
+
+.lib-super-hero__pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(var(--shade) / 0.25);
+  color: var(--ui-text);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lib-super-hero__star {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--shell-line-hi);
+  background: rgb(var(--ink) / 0.05);
+  color: var(--ui-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lib-super-hero__acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lib-super-hero__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(
+    90deg,
+    var(--color-superlike-from),
+    var(--color-superlike-via),
+    var(--color-superlike-to)
+  );
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lib-super-hero__shuffle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--shell-line-hi);
+  border-radius: 14px;
+  background: rgb(var(--ink) / 0.06);
+  color: var(--ui-text);
+  cursor: pointer;
+}
+
+.lib-super-hero__shuffle:hover {
+  background: rgb(var(--ink) / 0.12);
+}

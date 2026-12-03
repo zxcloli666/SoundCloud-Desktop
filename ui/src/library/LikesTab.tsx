@@ -1,0 +1,123 @@
+import { memo, useCallback, useRef } from 'react';
+import { rpc, useSlice } from '../core';
+import type { LibraryTrackItem } from '../core/gen/rpc';
+import { useT } from '../i18n';
+import { ClockIcon, Empty, HeadphonesIcon, HeartIcon, Skeleton, VirtualList } from '../ui';
+import { SyncNoticeCard } from './LibraryNotices';
+import { LibraryTrackRow } from './LibraryTrackRow';
+import './LikesTab.css';
+
+const EMPTY_TRACKS: LibraryTrackItem[] = [];
+
+export const TrackColumnsHeader = memo(function TrackColumnsHeader() {
+  const t = useT();
+  return (
+    <div data-ui="track-columns" className="lib-cols" aria-hidden="true">
+      <span className="lib-cols__grip" />
+      <span className="lib-cols__idx">#</span>
+      <span className="lib-cols__art" />
+      <span className="lib-cols__title">{t('libColTitle')}</span>
+      <span className="lib-cols__stat lib-cols__stat--plays">
+        <HeadphonesIcon size={12} />
+      </span>
+      <span className="lib-cols__stat lib-cols__stat--likes">
+        <HeartIcon size={12} />
+      </span>
+      <span className="lib-cols__acts" />
+      <span className="lib-cols__dur">
+        <ClockIcon size={12} />
+      </span>
+    </div>
+  );
+});
+
+export const LikesTab = memo(function LikesTab() {
+  const t = useT();
+  const tracks = useSlice('ui.library_collection', (c) => c?.tracks ?? EMPTY_TRACKS);
+  const loading = useSlice('ui.library_collection', (c) => c?.loading ?? false);
+  const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
+  const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');
+  const orderable = useSlice('ui.library_collection', (c) => c?.orderable ?? false);
+  const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
+  const draggingRef = useRef<string | null>(null);
+
+  const onNearEnd = useCallback(() => {
+    if (!more) return;
+    void rpc('ui.library_more', { section: 'likes' }).catch(() => {});
+  }, [more]);
+
+  const onRetry = useCallback(() => {
+    void rpc('ui.library_refresh', { scope: 'collection' }).catch(() => {});
+  }, []);
+
+  const onDragStartUrn = useCallback((urn: string) => {
+    draggingRef.current = urn;
+  }, []);
+
+  const onDropAfterUrn = useCallback((targetUrn: string) => {
+    const dragged = draggingRef.current;
+    draggingRef.current = null;
+    if (!dragged || dragged === targetUrn) return;
+    void rpc('ui.library_reorder', {
+      section: 'likes',
+      urn: dragged,
+      target: { to: 'after', urn: targetUrn },
+    }).catch(() => {});
+  }, []);
+
+  const getKey = useCallback((item: LibraryTrackItem) => item.urn, []);
+
+  const renderRow = useCallback(
+    (item: LibraryTrackItem, index: number) => (
+      <LibraryTrackRow
+        item={item}
+        index={index}
+        source="likes"
+        orderSection="likes"
+        orderable={orderable}
+        fixedLiked
+        fixedSuperliked={item.superliked}
+        onDragStartUrn={onDragStartUrn}
+        onDropAfterUrn={onDropAfterUrn}
+      />
+    ),
+    [onDragStartUrn, onDropAfterUrn, orderable],
+  );
+
+  if (loading && tracks.length === 0) {
+    return (
+      <div className="lib-list-skel">
+        {Array.from({ length: 8 }, (_, i) => (
+          <Skeleton key={i} height={58} radius={14} />
+        ))}
+      </div>
+    );
+  }
+
+  if (tracks.length === 0) {
+    if (filter.trim()) {
+      return <Empty compact title={more ? t('libSyncSyncing') : t('libNoMatches')} />;
+    }
+    if (notice) {
+      return <SyncNoticeCard notice={notice} onRetry={onRetry} />;
+    }
+    return <Empty compact icon={<HeartIcon size={22} />} title={t('libNoLikedTracks')} />;
+  }
+
+  return (
+    <div className="lib-list-wrap">
+      <TrackColumnsHeader />
+      <VirtualList
+        items={tracks}
+        rowHeight={62}
+        gap={2}
+        overscan={8}
+        initialCount={16}
+        getKey={getKey}
+        renderRow={renderRow}
+        onNearEnd={more ? onNearEnd : undefined}
+        className="lib-vlist"
+      />
+    </div>
+  );
+});

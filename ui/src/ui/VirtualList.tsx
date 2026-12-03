@@ -10,6 +10,7 @@ export type VirtualListProps<T> = {
   height?: number | string;
   getKey: (item: T, index: number) => string;
   renderRow: (item: T, index: number) => ReactNode;
+  onNearEnd?: () => void;
   className?: string;
 };
 
@@ -23,6 +24,7 @@ export type VirtualGridProps<T> = {
   height?: number | string;
   getKey: (item: T, index: number) => string;
   renderItem: (item: T, index: number) => ReactNode;
+  onNearEnd?: () => void;
   className?: string;
 };
 
@@ -51,9 +53,12 @@ export function VirtualList<T>({
   height,
   getKey,
   renderRow,
+  onNearEnd,
   className,
 }: VirtualListProps<T>) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const onNearEndRef = useRef(onNearEnd);
+  onNearEndRef.current = onNearEnd;
   const stride = rowHeight + gap;
   const total = items.length;
   const [range, setRange] = useState<Range>(() => ({
@@ -83,6 +88,12 @@ export function VirtualList<T>({
         raf = requestAnimationFrame(() => {
           raf = 0;
           update();
+          if (
+            onNearEndRef.current &&
+            el.scrollHeight - el.clientHeight - el.scrollTop < Math.max(360, el.clientHeight * 0.5)
+          ) {
+            onNearEndRef.current();
+          }
         });
       }
     };
@@ -134,13 +145,18 @@ export function VirtualGrid<T>({
   height,
   getKey,
   renderItem,
+  onNearEnd,
   className,
 }: VirtualGridProps<T>) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const onNearEndRef = useRef(onNearEnd);
+  onNearEndRef.current = onNearEnd;
   const [cols, setCols] = useState(4);
   const rows = Math.ceil(items.length / cols);
   const stride = rowHeight + gap;
   const [range, setRange] = useState<Range>({ start: 0, end: Math.min(rows, 10) });
+  const rangeRef = useRef(range);
+  rangeRef.current = range;
 
   const update = useCallback(() => {
     const el = scrollerRef.current;
@@ -150,7 +166,9 @@ export function VirtualGrid<T>({
     setCols((prev) => (prev === nextCols ? prev : nextCols));
     const nextRows = Math.ceil(items.length / nextCols);
     const next = sliceRange(el.scrollTop, el.clientHeight, nextRows, stride, overscan);
-    setRange((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
+    if (rangeRef.current.start === next.start && rangeRef.current.end === next.end) return;
+    rangeRef.current = next;
+    setRange(next);
   }, [gap, minColumnWidth, items.length, stride, overscan]);
 
   useLayoutEffect(update, [update]);
@@ -164,6 +182,12 @@ export function VirtualGrid<T>({
         raf = requestAnimationFrame(() => {
           raf = 0;
           update();
+          if (
+            onNearEndRef.current &&
+            el.scrollHeight - el.clientHeight - el.scrollTop < Math.max(360, el.clientHeight * 0.5)
+          ) {
+            onNearEndRef.current();
+          }
         });
       }
     };

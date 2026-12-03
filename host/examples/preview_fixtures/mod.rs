@@ -1,6 +1,8 @@
 mod home;
 mod home_tracks;
+mod library;
 mod media;
+mod stats;
 pub mod themes;
 
 use std::fs;
@@ -134,6 +136,10 @@ pub fn answer(hit: &Hit) -> Reply {
                 "urn": "soundcloud:users:7",
                 "username": "loli",
                 "full_name": "Loli",
+                "avatar_url": cover_url("nightcall"),
+                "public_favorites_count": 2000,
+                "playlist_count": 4,
+                "followings_count": 10,
             })
             .to_string(),
         ),

@@ -1,0 +1,149 @@
+import { memo, useEffect, useState } from 'react';
+import { rpc, useSlice } from '../core';
+import type { LibrarySection } from '../core/gen/rpc';
+import { ProfileScope } from '../core/profile';
+import { type MessageKey, useT } from '../i18n';
+import { navigate } from '../router';
+import { Chip, RotateCcwIcon } from '../ui';
+import { DislikesTab } from './DislikesTab';
+import { HistoryTab } from './HistoryTab';
+import { ProfileGate } from './LibraryNotices';
+import { LibrarySubHeader } from './LibrarySubHeader';
+import { LikesSortMenu, ResetOrderDialog } from './LikesSortMenu';
+import { LikesTab } from './LikesTab';
+import { FollowingTab, PlaylistsTab } from './PlaylistsTab';
+import { StatsView } from './StatsView';
+import { SuperlikesTab } from './SuperlikesTab';
+import './LibraryCollectionPage.css';
+
+const VALID_SECTIONS: ReadonlyArray<LibrarySection> = [
+  'likes',
+  'playlists',
+  'following',
+  'history',
+  'stats',
+  'dislikes',
+  'superlikes',
+];
+
+const TITLE_KEY: Record<LibrarySection, MessageKey> = {
+  likes: 'libLikedTracks',
+  playlists: 'quickPlaylists',
+  following: 'quickFollowing',
+  history: 'quickHistory',
+  stats: 'libStatsTitle',
+  dislikes: 'libDislikesTitle',
+  superlikes: 'quickSuperlikes',
+};
+
+function parseSection(raw: string): LibrarySection | null {
+  return VALID_SECTIONS.includes(raw as LibrarySection) ? (raw as LibrarySection) : null;
+}
+
+const SuperlikesResetAction = memo(function SuperlikesResetAction({
+  online,
+  total,
+}: {
+  online: boolean;
+  total: number;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  if (!online || total <= 1) return null;
+
+  return (
+    <>
+      <Chip
+        icon={<RotateCcwIcon size={13} />}
+        label={t('libResetOrder')}
+        onClick={() => setOpen(true)}
+      />
+      <ResetOrderDialog open={open} section="superlikes" onClose={() => setOpen(false)} />
+    </>
+  );
+});
+
+const CollectionHeader = memo(function CollectionHeader({ section }: { section: LibrarySection }) {
+  const t = useT();
+  const total = useSlice('ui.library_collection', (c) => (c?.section === section ? c.total : null));
+  const sort = useSlice('ui.library_collection', (c) =>
+    c?.section === section ? c.sort : 'default',
+  );
+  const online = useSlice('ui.library_collection', (c) => c?.online ?? true);
+  const filterable = section !== 'history' && section !== 'stats';
+
+  return (
+    <ProfileScope id="library-header">
+      <LibrarySubHeader
+        section={section}
+        title={t(TITLE_KEY[section])}
+        count={total}
+        filterable={filterable}
+        actions={
+          section === 'likes' ? (
+            <LikesSortMenu sort={sort} online={online} />
+          ) : section === 'superlikes' ? (
+            <SuperlikesResetAction online={online} total={total ?? 0} />
+          ) : undefined
+        }
+      />
+    </ProfileScope>
+  );
+});
+
+export const LibraryCollectionPage = memo(function LibraryCollectionPage({
+  section: rawSection,
+}: {
+  section: string;
+}) {
+  const section = parseSection(rawSection);
+  const hasUser = useSlice('ui.library_layout', (l) => Boolean(l?.username));
+
+  useEffect(() => {
+    if (!section) {
+      navigate('/library', true);
+      return;
+    }
+    void rpc('ui.library_mount', { mode: 'collection', section }).catch(() => {});
+  }, [section]);
+
+  useEffect(() => {
+    return () => {
+      void rpc('ui.library_mount', { mode: 'none' }).catch(() => {});
+    };
+  }, []);
+
+  if (!section) return null;
+
+  const isScrollBody = section === 'playlists' || section === 'stats';
+  const pageAttr = section === 'history' ? 'history' : 'library';
+
+  return (
+    <ProfileScope id="library-collection-page">
+      <div
+        data-ui="page"
+        data-page={pageAttr}
+        className={isScrollBody ? 'lib-col-page is-flow' : 'lib-col-page'}
+      >
+        <div className="lib-col-inner">
+          {!hasUser ? (
+            <ProfileGate />
+          ) : (
+            <>
+              <CollectionHeader section={section} />
+              <ProfileScope id="library-list">
+                {section === 'likes' && <LikesTab />}
+                {section === 'superlikes' && <SuperlikesTab />}
+                {section === 'playlists' && <PlaylistsTab />}
+                {section === 'following' && <FollowingTab />}
+                {section === 'history' && <HistoryTab />}
+                {section === 'dislikes' && <DislikesTab />}
+                {section === 'stats' && <StatsView />}
+              </ProfileScope>
+            </>
+          )}
+        </div>
+      </div>
+    </ProfileScope>
+  );
+});

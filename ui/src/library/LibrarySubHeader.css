@@ -1,0 +1,105 @@
+.lib-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.lib-sub__nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lib-sub__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ui-muted);
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.lib-sub__back:hover {
+  color: var(--ui-text);
+}
+
+.lib-sub__tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.lib-sub__tab {
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ui-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.lib-sub__tab:hover {
+  background: rgb(var(--ink) / 0.06);
+  color: var(--ui-text);
+}
+
+.lib-sub__tab.is-active {
+  background: var(--ui-pill-bg);
+  border-color: var(--shell-line-hi);
+  color: var(--ui-text);
+}
+
+.lib-sub__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lib-sub__titles {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lib-sub__title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ui-text);
+}
+
+.lib-sub__count {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+}
+
+.lib-sub__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lib-sub__filter {
+  width: 240px;
+}

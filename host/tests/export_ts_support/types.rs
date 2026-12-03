@@ -122,4 +122,7 @@ pub const NAMED: &[&str] = &[
     "ToastIdArgs",
     "PlayerTrackView",
     "PlayerReactionsView",
+    "LibraryLayoutView",
+    "LibraryHubView",
+    "LibraryCollectionView",
 ];
