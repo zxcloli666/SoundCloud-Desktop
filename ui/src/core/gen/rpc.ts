@@ -1069,6 +1069,8 @@ export type WallpaperSearchState = { key: string, source: WallpaperSource, query
 export type WallpaperSource = "wallhaven" | "pinterest" | "konachan" | "safebooru";
 export type WallpaperState = { name: string | null, url: string | null, opacity: number, dim: number, blur: number, followingDesktop: boolean, desktopAvailable: boolean, desktopLost: boolean, rotation: boolean, rotationNames: Array<string>, rotationMinutes: number, rotationOrder: WallpaperRotationOrder, wallhavenKeySet: boolean, };
 export type WaveTrouble = "error" | "allLiked" | "building" | "cold";
+export type WaveformBars = { bars: Array<number>, };
+export type WaveformBarsArgs = { urn?: string | null, url?: string | null, count: number, startMs?: number | null, lengthMs?: number | null, durationMs?: number | null, };
 export type WebProfile = { id: number, kind: string, service: string, title: string, url: string, username?: string | null, };
 export type WindowState = { visible: boolean, focused: boolean, fullscreen: boolean, };
 export type YearBucket = { year: number, items: Array<CatalogAlbum>, };
@@ -1696,6 +1698,7 @@ export type Methods = {
   "wallpaper.set_api_key": { args: WallpaperApiKeyArgs, out: WallpaperState };
   "wallpaper.set_rotation": { args: WallpaperRotationArgs, out: WallpaperState };
   "wallpaper.toggle_rotation_item": { args: WallpaperNameArgs, out: WallpaperState };
+  "waveform.bars": { args: WaveformBarsArgs, out: WaveformBars | null };
   "window.close": { args: null, out: null };
   "window.is_fullscreen": { args: null, out: boolean };
   "window.minimize": { args: null, out: null };

@@ -1,0 +1,23 @@
+.tm-quality-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 14px;
+  font-size: 12.5px;
+}
+
+.tm-quality-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ui-text);
+}
+
+.tm-row-ic {
+  color: var(--ui-muted);
+  display: inline-flex;
+  width: 15px;
+  justify-content: center;
+  flex-shrink: 0;
+}

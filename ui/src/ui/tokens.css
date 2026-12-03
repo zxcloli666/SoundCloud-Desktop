@@ -1,0 +1,132 @@
+:root,
+[data-scheme="dark"] {
+  color-scheme: dark;
+  --ink: 255 255 255;
+  --paper: 8 8 10;
+  --surface: 18 18 22;
+  --surface-hi: 28 28 32;
+  --shade: 0 0 0;
+  --shade-alpha: 1;
+  --ink-lift: 0;
+  --glow-alpha: 0.22;
+  --ok: 48 209 88;
+  --bad: 255 92 92;
+  --warn: 251 191 36;
+  --info: 59 130 246;
+  --info-hi: 96 165 250;
+  --star-from: 245 184 61;
+  --star-to: 255 107 26;
+  --color-accent: #ff5500;
+  --color-accent-hover: #ff7324;
+  --color-accent-contrast: #ffffff;
+  --accent-rgb: 255 85 0;
+  --color-accent-glow: rgb(var(--accent-rgb) / var(--glow-alpha));
+  --color-superlike-from: #ffd166;
+  --color-superlike-via: #ff7a59;
+  --color-superlike-to: #ff3d81;
+  --glass-blur-soft: 28px;
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
+    system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --ui-text: rgb(var(--ink) / 0.94);
+  --ui-muted: rgb(var(--ink) / 0.56);
+  --ui-subtle: rgb(var(--ink) / 0.38);
+  --ui-pill-bg: rgb(var(--ink) / 0.13);
+  --ui-pill-hover: rgb(var(--ink) / 0.2);
+  --ui-row-hover: rgb(var(--ink) / 0.11);
+  --ui-card-bg: rgb(var(--ink) / 0.06);
+  --ui-card-border: rgb(var(--ink) / 0.08);
+  --ui-track-bg: rgb(var(--ink) / 0.15);
+  --ui-sep: rgb(var(--ink) / 0.11);
+  --ui-focus: var(--color-accent-hover);
+  --ui-seg-active: rgb(var(--ink) / 0.22);
+  --ui-seg-shadow: 0 1px 3px rgb(var(--shade) / 0.28);
+  --ui-star-bg: rgb(var(--star-from) / 0.2);
+  --ui-star-fg: #ffd166;
+  --ui-warn-bg: rgb(var(--bad) / 0.2);
+  --ui-warn-fg: rgb(var(--bad));
+  --ui-update-from: #ff9f1a;
+  --ui-update-to: #ff6b00;
+  --ui-menu-bg: rgb(34 35 39 / 0.78);
+  --ui-menu-solid: rgb(34 35 39 / 0.96);
+  --ui-menu-border: rgb(var(--ink) / 0.16);
+  --ui-menu-inset-top: rgb(var(--ink) / 0.24);
+  --ui-menu-inset-bot: rgb(var(--ink) / 0.06);
+  --ui-menu-shadow: 0 20px 48px rgb(var(--shade) / 0.5), 0 4px 12px rgb(var(--shade) / 0.28);
+  --ui-play-bg: rgb(var(--ink) / 0.94);
+  --ui-play-fg: rgb(var(--paper));
+  --ui-eq-bg: rgb(0 0 0 / 0.58);
+  --ui-eq-fg: #ffffff;
+  --ui-vu-bg: rgb(8 8 12 / 0.72);
+  --ui-vu-border: rgb(255 255 255 / 0.14);
+  --ui-spinner-track: rgb(255 255 255 / 0.28);
+}
+
+[data-scheme="white"] {
+  color-scheme: light;
+  --ink: 22 20 28;
+  --paper: 245 245 247;
+  --surface: 255 255 255;
+  --surface-hi: 255 255 255;
+  --shade: 30 26 46;
+  --shade-alpha: 0.28;
+  --ink-lift: 0.5;
+  --glow-alpha: 0.14;
+  --ok: 21 128 61;
+  --bad: 220 38 38;
+  --warn: 180 83 9;
+  --info: 37 99 235;
+  --info-hi: 59 130 246;
+  --star-from: 234 152 24;
+  --star-to: 234 88 12;
+  --ui-text: rgb(var(--ink) / 0.92);
+  --ui-muted: rgb(var(--ink) / 0.56);
+  --ui-subtle: rgb(var(--ink) / 0.38);
+  --ui-pill-bg: rgb(var(--ink) / 0.08);
+  --ui-pill-hover: rgb(var(--ink) / 0.13);
+  --ui-row-hover: rgb(var(--ink) / 0.065);
+  --ui-card-bg: rgb(var(--surface) / 0.56);
+  --ui-card-border: rgb(var(--ink) / 0.08);
+  --ui-track-bg: rgb(var(--ink) / 0.12);
+  --ui-sep: rgb(var(--ink) / 0.09);
+  --ui-focus: var(--color-accent);
+  --ui-seg-active: rgb(var(--surface) / 0.94);
+  --ui-seg-shadow: 0 1px 3px rgb(var(--shade) / 0.14);
+  --ui-star-bg: rgb(217 119 6 / 0.14);
+  --ui-star-fg: #b45309;
+  --ui-warn-bg: rgb(var(--bad) / 0.12);
+  --ui-warn-fg: rgb(var(--bad));
+  --ui-menu-bg: rgb(248 248 250 / 0.8);
+  --ui-menu-solid: rgb(248 248 250 / 0.97);
+  --ui-menu-border: rgb(var(--ink) / 0.11);
+  --ui-menu-inset-top: rgb(255 255 255 / 0.9);
+  --ui-menu-inset-bot: rgb(var(--ink) / 0.04);
+  --ui-menu-shadow: 0 18px 42px rgb(var(--shade) / 0.18), 0 2px 10px rgb(var(--shade) / 0.08);
+  --ui-play-bg: rgb(var(--ink) / 0.92);
+  --ui-play-fg: rgb(var(--surface));
+}
+
+[data-app-hidden="1"] *,
+[data-app-hidden="1"] *::before,
+[data-app-hidden="1"] *::after {
+  animation-play-state: paused;
+}
+
+html[data-perf="light"] *,
+html[data-perf="light"] *::before,
+html[data-perf="light"] *::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
+}

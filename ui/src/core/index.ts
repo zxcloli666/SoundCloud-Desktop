@@ -10,5 +10,11 @@ export {
 } from './diag';
 export { RPC_WARN_MS, RpcFailure, rpc, rpcBytes } from './rpc';
 export { login } from './session';
-export { connect, onEvent } from './socket';
+export {
+  type ConnectionStatus,
+  connect,
+  onEvent,
+  reconnect,
+  useConnectionStatus,
+} from './socket';
 export { useSlice } from './useSlice';

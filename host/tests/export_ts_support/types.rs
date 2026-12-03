@@ -113,4 +113,6 @@ pub const NAMED: &[&str] = &[
     "EmbedHit",
     "TrackDisplay",
     "TrackEntity",
+    "WaveformBars",
+    "WaveformBarsArgs",
 ];

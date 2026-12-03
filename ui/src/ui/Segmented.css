@@ -1,0 +1,44 @@
+.ui-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--ui-pill-bg);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ui-segmented__btn {
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition:
+    background 120ms var(--ease-apple),
+    color 120ms var(--ease-apple);
+}
+
+.ui-segmented__btn:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -1px;
+}
+
+.ui-segmented__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ui-segmented__btn:hover:not(:disabled):not(.is-active) {
+  color: var(--ui-text);
+}
+
+.ui-segmented__btn.is-active {
+  background: var(--ui-seg-active);
+  color: var(--ui-text);
+  box-shadow: var(--ui-seg-shadow);
+}
