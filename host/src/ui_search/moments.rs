@@ -131,6 +131,7 @@ pub async fn moments_step(app: App, args: SearchMomentsStepArgs) -> Result<(), R
     }
 
     if let Some(item) = view.tracks.get(next_idx) {
+        controller.set_moment_task(None);
         controller.set_played_moment(Some(item.urn.clone()));
         play_moment_item(&app, item).await;
         if let Some(url) = view
@@ -141,6 +142,7 @@ pub async fn moments_step(app: App, args: SearchMomentsStepArgs) -> Result<(), R
             let _ = app.dispatch("video.ahead", json!({ "url": url })).await;
         }
     } else {
+        controller.set_moment_task(None);
         controller.set_played_moment(None);
         stop_moment_preview(&app, 280).await;
     }
@@ -172,6 +174,7 @@ pub async fn moments_toggle(app: App, _: ()) -> Result<(), RpcError> {
 }
 
 pub async fn moments_listen_full(app: App, args: SearchUrnArgs) -> Result<bool, RpcError> {
+    app.state::<SearchController>().set_moment_task(None);
     let _ = app
         .dispatch("preview.stop", json!({ "fadeMs": 0, "kind": "moment" }))
         .await;
@@ -217,9 +220,10 @@ pub(crate) fn spawn_moment_sync(
     let Some(transition) = controller.take_moment_transition(next_urn) else {
         return;
     };
+    controller.set_moment_task(None);
     let rt = app.runtime().clone();
     let app = app.clone();
-    rt.spawn(async move {
+    let task = rt.spawn(async move {
         if transition.is_some()
             && let Some((item, next_video)) = active
         {
@@ -231,6 +235,15 @@ pub(crate) fn spawn_moment_sync(
             stop_moment_preview(&app, 220).await;
         }
     });
+    controller.set_moment_task(Some(task.abort_handle()));
+}
+
+pub(crate) fn start_index_for(store: &Store, search: &SearchState) -> usize {
+    let Some(from) = search.from.as_deref() else {
+        return 0;
+    };
+    let view = build_moments_view(store, search, 0, false);
+    view.tracks.iter().position(|t| t.urn == from).unwrap_or(0)
 }
 
 pub(crate) async fn play_moment_item(app: &App, item: &SearchMomentItem) {

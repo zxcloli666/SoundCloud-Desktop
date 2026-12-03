@@ -1,5 +1,5 @@
 use std::collections::HashSet;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use sc_app::{App, Slice, Store};
 use sc_library::{Library, LinkOutcome, ListKey, SearchMode, SearchState, SearchView};
@@ -8,7 +8,7 @@ use tokio::task::AbortHandle;
 use super::build::{active_query, build_header_view, build_sections, desired_lists};
 use super::display::read_search_state;
 use super::link::LinkTask;
-use super::moments::{build_moments_view, spawn_moment_sync};
+use super::moments::{build_moments_view, spawn_moment_sync, start_index_for};
 use super::types::{
     SearchCollectionsView, SearchHeaderView, SearchLyricsView, SearchMomentsView, SearchResultKind,
     SearchStateView, SearchStripsView, SearchTracksView,
@@ -35,6 +35,7 @@ struct State {
     moments_index: usize,
     wave_continued: bool,
     played_moment: Option<String>,
+    moment_task: Option<AbortHandle>,
     hover_task: Option<AbortHandle>,
 }
 
@@ -51,6 +52,7 @@ impl Default for State {
             moments_index: 0,
             wave_continued: false,
             played_moment: None,
+            moment_task: None,
             hover_task: None,
         }
     }
@@ -70,22 +72,26 @@ impl SearchController {
         }
     }
 
+    fn lock_state(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     pub(crate) fn attach(&self, slices: SearchSlices) {
         *self.slices.lock().unwrap_or_else(PoisonError::into_inner) = Some(slices);
     }
 
     pub(crate) fn is_mounted(&self) -> bool {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .mounted
+        self.lock_state().mounted
     }
 
     pub(crate) fn set_mounted(&self, mounted: bool) {
-        let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut guard = self.lock_state();
         guard.mounted = mounted;
         if !mounted {
             if let Some(task) = guard.hover_task.take() {
+                task.abort();
+            }
+            if let Some(task) = guard.moment_task.take() {
                 task.abort();
             }
             guard.link.clear();
@@ -94,29 +100,31 @@ impl SearchController {
     }
 
     pub(crate) fn set_kind(&self, kind: SearchResultKind) {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .kind = kind;
+        self.lock_state().kind = kind;
     }
 
     pub(crate) fn set_hover_task(&self, task: Option<AbortHandle>) {
-        let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut guard = self.lock_state();
         if let Some(prev) = guard.hover_task.take() {
             prev.abort();
         }
         guard.hover_task = task;
     }
 
+    pub(crate) fn set_moment_task(&self, task: Option<AbortHandle>) {
+        let mut guard = self.lock_state();
+        if let Some(prev) = guard.moment_task.take() {
+            prev.abort();
+        }
+        guard.moment_task = task;
+    }
+
     pub(crate) fn set_played_moment(&self, urn: Option<String>) {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .played_moment = urn;
+        self.lock_state().played_moment = urn;
     }
 
     pub(crate) fn moments_position(&self) -> (usize, bool) {
-        let guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let guard = self.lock_state();
         (guard.moments_index, guard.wave_continued)
     }
 
@@ -127,7 +135,7 @@ impl SearchController {
     ) -> Option<(usize, SearchMomentsView)> {
         let state = read_search_state(store);
         let (next_idx, wave) = {
-            let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            let mut guard = self.lock_state();
             let view = build_moments_view(store, &state, guard.moments_index, guard.wave_continued);
             let max_idx = if view.tail {
                 view.tracks.len()
@@ -147,7 +155,7 @@ impl SearchController {
     }
 
     pub(crate) fn enable_wave(&self) -> bool {
-        let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut guard = self.lock_state();
         if guard.wave_continued {
             return false;
         }
@@ -161,7 +169,7 @@ impl SearchController {
         let search = read_search_state(store);
         self.sync_query_reset(&search, store);
         {
-            let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            let mut guard = self.lock_state();
             if guard.mounted {
                 guard.link.sync(self, app, &search);
             }
@@ -172,21 +180,12 @@ impl SearchController {
     }
 
     pub(crate) fn retry_link(&self, app: &App) {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .link
-            .clear();
+        self.lock_state().link.clear();
         self.sync(app);
     }
 
     pub(crate) fn finish_link(&self, app: &App, key: &str, url: &str, outcome: LinkOutcome) {
-        let updated = self
-            .state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .link
-            .finish(key, url, outcome);
+        let updated = self.lock_state().link.finish(key, url, outcome);
         if updated {
             let search = read_search_state(app.store());
             self.push_all(app.store(), &search);
@@ -196,7 +195,7 @@ impl SearchController {
     fn sync_query_reset(&self, search: &SearchState, store: &Store) {
         let (q, searching) = active_query(search);
         let mkey = format!("{:?}:{q}", search.prefs.mode);
-        let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut guard = self.lock_state();
         if guard.last_query != q || guard.last_mode != search.prefs.mode {
             guard.last_query = q.clone();
             guard.last_mode = search.prefs.mode;
@@ -215,7 +214,7 @@ impl SearchController {
 
     fn sync_opened(&self, library: &Library, search: &SearchState) {
         let (to_open, to_close) = {
-            let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            let mut guard = self.lock_state();
             let desired = desired_lists(guard.mounted, search, guard.wave_continued);
             let open: Vec<ListKey> = desired.difference(&guard.opened).cloned().collect();
             let close: Vec<ListKey> = guard.opened.difference(&desired).cloned().collect();
@@ -234,7 +233,7 @@ impl SearchController {
         &self,
         next_urn: Option<String>,
     ) -> Option<Option<String>> {
-        let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut guard = self.lock_state();
         match next_urn {
             Some(urn) if guard.mounted => {
                 if guard.played_moment.as_deref() == Some(urn.as_str()) {
@@ -254,7 +253,7 @@ impl SearchController {
         search: &SearchState,
     ) -> Option<SearchMomentsView> {
         let (mounted, kind, link, m_idx, wave) = {
-            let guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            let guard = self.lock_state();
             (
                 guard.mounted,
                 guard.kind,
@@ -288,12 +287,4 @@ fn set_if_changed<T: PartialEq + Clone + serde::Serialize + Send + Sync + 'stati
     if slice.read(|cur| *cur != next) {
         slice.set(next);
     }
-}
-
-fn start_index_for(store: &Store, search: &SearchState) -> usize {
-    let Some(from) = search.from.as_deref() else {
-        return 0;
-    };
-    let view = build_moments_view(store, search, 0, false);
-    view.tracks.iter().position(|t| t.urn == from).unwrap_or(0)
 }

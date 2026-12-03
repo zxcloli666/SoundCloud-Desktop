@@ -73,6 +73,14 @@ pub fn register(app: &mut Builder) -> SearchSlices {
     slices
 }
 
+struct Cleanup(SearchController);
+
+impl Drop for Cleanup {
+    fn drop(&mut self) {
+        self.0.set_mounted(false);
+    }
+}
+
 pub fn bind(app: &App, slices: SearchSlices) -> AbortHandle {
     let app = app.clone();
     let rt = app.runtime().clone();
@@ -81,6 +89,7 @@ pub fn bind(app: &App, slices: SearchSlices) -> AbortHandle {
     let mut bus = app.store().bus().subscribe();
 
     rt.spawn(async move {
+        let _cleanup = Cleanup(controller.clone());
         loop {
             let first = match bus.recv().await {
                 Ok(Change::Slice(changed)) => Some(changed.key.to_string()),
