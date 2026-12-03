@@ -114,3 +114,110 @@ pub fn bind(app: &App, slices: PlaylistSlices) -> AbortHandle {
     })
     .abort_handle()
 }
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+    use std::sync::Arc;
+
+    use sc_app::{App, Config, PortError, Ports, Slice, Window};
+    use scd_dialogs::{DialogsConfig, NativePicker};
+    use scd_opener::{OpenerConfig, SystemOpener};
+    use serde_json::{Value, json};
+
+    use super::build_hero::build_hero;
+
+    const URN: &str = "soundcloud:playlists:501";
+
+    struct NoWindow;
+
+    impl Window for NoWindow {
+        fn minimize(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn toggle_maximize(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn close(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn start_drag(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn set_fullscreen(&self, _: bool) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn is_fullscreen(&self) -> Result<bool, PortError> {
+            Ok(false)
+        }
+    }
+
+    fn app_with_playlist(auth: Value) -> (App, Slice<Value>) {
+        let config = Config {
+            version: "0.0.0".to_owned(),
+            data_dir: PathBuf::new(),
+            cache_dir: PathBuf::new(),
+        };
+        let ports = Ports {
+            window: Arc::new(NoWindow),
+            opener: Arc::new(SystemOpener::new(OpenerConfig::new(Vec::new()))),
+            picker: Arc::new(NativePicker::new(DialogsConfig::default())),
+        };
+        let mut builder = App::builder(config, tokio::runtime::Handle::current(), ports);
+        let auth_slice = builder.slice(sc_auth::SLICE_KEY, auth);
+        let playlists = builder.family("playlist:");
+        playlists.set(
+            URN,
+            json!({
+                "id": 501,
+                "urn": URN,
+                "title": "Night Drive",
+                "user": { "id": 7, "urn": "soundcloud:users:7", "username": "loli" }
+            }),
+        );
+        (builder.build(), auth_slice)
+    }
+
+    #[tokio::test]
+    async fn hero_waits_for_signed_in_user_before_publishing_ownership() {
+        let (app, auth) = app_with_playlist(json!({
+            "loggedIn": true,
+            "validated": false,
+            "user": null
+        }));
+        let pending = build_hero(app.store(), URN, &[]);
+        assert!(!pending.loaded);
+        assert!(pending.loading);
+        assert!(!pending.is_owner);
+
+        auth.set(json!({
+            "loggedIn": true,
+            "validated": true,
+            "user": { "urn": "soundcloud:users:7", "username": "loli" }
+        }));
+        let ready = build_hero(app.store(), URN, &[]);
+        assert!(ready.loaded);
+        assert!(ready.is_owner);
+    }
+
+    #[tokio::test]
+    async fn hero_loads_immediately_when_logged_out_or_validated_without_user() {
+        let (guest, _) = app_with_playlist(json!({
+            "loggedIn": false,
+            "validated": false,
+            "user": null
+        }));
+        let guest_hero = build_hero(guest.store(), URN, &[]);
+        assert!(guest_hero.loaded);
+        assert!(!guest_hero.is_owner);
+
+        let (offline, _) = app_with_playlist(json!({
+            "loggedIn": true,
+            "validated": true,
+            "user": null
+        }));
+        let offline_hero = build_hero(offline.store(), URN, &[]);
+        assert!(offline_hero.loaded);
+        assert!(!offline_hero.is_owner);
+    }
+}

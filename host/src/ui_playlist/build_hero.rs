@@ -37,6 +37,11 @@ pub fn is_owner(store: &Store, playlist: &Playlist) -> bool {
         .is_some_and(|u| u.urn == playlist.user.urn)
 }
 
+fn auth_pending(store: &Store) -> bool {
+    let auth = read_slice::<AuthSnap>(store, sc_auth::SLICE_KEY);
+    auth.logged_in && !auth.validated && auth.user.is_none()
+}
+
 pub fn declared_count(playlist: &Playlist, tracks_list: &ListSnap, loaded: usize) -> u64 {
     if let Some(proj) = tracks_list.sync.as_ref().and_then(|s| s.track_count) {
         return proj;
@@ -100,13 +105,17 @@ pub fn build_hero(store: &Store, urn: &str, raw_urns: &[String]) -> PlaylistHero
     );
     let scope = playlist_scope(urn);
     let offline_copy = has_offline_copy(store, &scope);
-    let Some(playlist) = read_playlist(store, urn) else {
+    let pending_auth = auth_pending(store);
+    let playlist = (!pending_auth).then(|| read_playlist(store, urn)).flatten();
+    let Some(playlist) = playlist else {
         return PlaylistHeroView {
             urn: urn.to_owned(),
             loaded: false,
-            loading: pl_list.loading || (pl_list.error.is_none() && tr_list.loading),
+            loading: pending_auth
+                || pl_list.loading
+                || (pl_list.error.is_none() && tr_list.loading),
             fetching: pl_list.fetching,
-            error: pl_list.error_message(),
+            error: (!pending_auth).then(|| pl_list.error_message()).flatten(),
             offline_copy,
             ..Default::default()
         };

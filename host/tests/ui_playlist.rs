@@ -53,21 +53,13 @@ fn playlist_answer(state: &Arc<Mutex<(String, String)>>, hit: &Hit) -> Reply {
         ("GET", "/me") => return Reply::json(200, common::USER),
         ("GET", "/me/subscription") => json!({ "premium": true }),
         ("GET", "/playlists/soundcloud%3Aplaylists%3A501") => json!({
-            "id": 501,
-            "urn": "soundcloud:playlists:501",
-            "title": title,
-            "description": "Late cruise set",
-            "sharing": sharing,
-            "track_count": 3,
-            "likes_count": 42,
-            "duration": 600_000,
+            "id": 501, "urn": "soundcloud:playlists:501", "title": title,
+            "description": "Late cruise set", "sharing": sharing,
+            "track_count": 3, "likes_count": 42, "duration": 600_000,
             "permalink_url": "https://soundcloud.com/loli/sets/night-drive?utm_source=app",
             "user": {
-                "id": 7,
-                "urn": "soundcloud:users:7",
-                "username": "loli",
-                "followers_count": 120,
-                "track_count": 8
+                "id": 7, "urn": "soundcloud:users:7", "username": "loli",
+                "followers_count": 120, "track_count": 8
             }
         }),
         ("GET", "/playlists/soundcloud%3Aplaylists%3A501/tracks") => json!({
@@ -79,28 +71,19 @@ fn playlist_answer(state: &Arc<Mutex<(String, String)>>, hit: &Hit) -> Reply {
             "has_more": false
         }),
         ("GET", "/users/soundcloud%3Ausers%3A7") => json!({
-            "id": 7,
-            "urn": "soundcloud:users:7",
-            "username": "loli",
-            "followers_count": 120,
-            "track_count": 8
+            "id": 7, "urn": "soundcloud:users:7", "username": "loli",
+            "followers_count": 120, "track_count": 8
         }),
         ("GET", "/users/soundcloud%3Ausers%3A7/playlists") | ("GET", "/me/playlists") => json!({
             "collection": [
                 {
-                    "id": 501,
-                    "urn": "soundcloud:playlists:501",
-                    "title": title,
-                    "track_count": 3,
-                    "sharing": sharing,
+                    "id": 501, "urn": "soundcloud:playlists:501", "title": title,
+                    "track_count": 3, "sharing": sharing,
                     "user": { "id": 7, "urn": "soundcloud:users:7", "username": "loli" }
                 },
                 {
-                    "id": 502,
-                    "urn": "soundcloud:playlists:502",
-                    "title": "After Hours",
-                    "track_count": 5,
-                    "sharing": "private",
+                    "id": 502, "urn": "soundcloud:playlists:502", "title": "After Hours",
+                    "track_count": 5, "sharing": "private",
                     "user": { "id": 7, "urn": "soundcloud:users:7", "username": "loli" }
                 }
             ],
@@ -154,7 +137,7 @@ async fn playlist_page_slices_edits_play_and_picker() {
     .await;
     let cookie = fixture.login().await;
     wait_slice(&fixture, "auth validated", sc_auth::SLICE_KEY, |v| {
-        v["validated"] == true
+        v["validated"] == true && v["user"]["urn"] == "soundcloud:users:7"
     })
     .await;
     let app = fixture.host.app();
@@ -167,41 +150,53 @@ async fn playlist_page_slices_edits_play_and_picker() {
         )
         .await;
 
-    let hero = wait_slice(
-        &fixture,
-        "playlist hero loaded",
-        UI_PLAYLIST_HERO_KEY,
-        |v| v["loaded"] == true,
-    )
-    .await;
     let tracks = wait_slice(
         &fixture,
         "playlist tracks loaded",
         UI_PLAYLIST_TRACKS_KEY,
-        |v| v["tracks"].as_array().is_some_and(|a| a.len() == 3),
+        |v| v["tracks"].as_array().is_some_and(|a| a.len() == 3) && v["isOwner"] == true,
     )
     .await;
-
-    assert_eq!(hero["title"], "Night Drive");
-    assert_eq!(hero["isOwner"], true);
-    assert_eq!(hero["canArrange"], true);
-
-    let ledger = app.store().get(UI_PLAYLIST_LEDGER_KEY).unwrap();
-    assert_eq!(ledger.value["distinctArtists"], 2);
-    assert_eq!(ledger.value["distinctGenres"], 2);
-    assert_eq!(ledger.value["yearFrom"], 2013);
-    assert_eq!(ledger.value["yearTo"], 2015);
-
-    let ribbon = app.store().get(UI_PLAYLIST_RIBBON_KEY).unwrap();
-    assert_eq!(ribbon.value["bars"].as_array().unwrap().len(), 3);
+    wait_slice(&fixture, "playlist hero ready", UI_PLAYLIST_HERO_KEY, |v| {
+        v["loaded"] == true
+            && v["title"] == "Night Drive"
+            && v["isOwner"] == true
+            && v["canArrange"] == true
+    })
+    .await;
+    wait_slice(
+        &fixture,
+        "playlist ledger ready",
+        UI_PLAYLIST_LEDGER_KEY,
+        |v| {
+            v["distinctArtists"] == 2
+                && v["distinctGenres"] == 2
+                && v["yearFrom"] == 2013
+                && v["yearTo"] == 2015
+        },
+    )
+    .await;
+    wait_slice(
+        &fixture,
+        "playlist ribbon ready",
+        UI_PLAYLIST_RIBBON_KEY,
+        |v| v["bars"].as_array().is_some_and(|a| a.len() == 3),
+    )
+    .await;
 
     let list = tracks["tracks"].as_array().unwrap();
     assert_eq!(list[0]["key"], "soundcloud:tracks:101");
     assert_eq!(list[2]["key"], "soundcloud:tracks:101#2");
 
-    let curator = app.store().get(UI_PLAYLIST_CURATOR_KEY).unwrap();
-    assert_eq!(curator.value["username"], "loli");
-    assert_eq!(curator.value["description"], "Late cruise set");
+    wait_slice(
+        &fixture,
+        "playlist curator ready",
+        UI_PLAYLIST_CURATOR_KEY,
+        |v| {
+            v["username"] == "loli" && v["description"] == "Late cruise set" && v["isOwner"] == true
+        },
+    )
+    .await;
 
     wait_slice(&fixture, "more crates loaded", UI_PLAYLIST_MORE_KEY, |v| {
         v["playlists"].as_array().is_some_and(|a| a.len() == 1)
