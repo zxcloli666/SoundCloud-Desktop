@@ -7,8 +7,8 @@ use sc_library::Library;
 use sc_player::Player;
 use scd_autostart::AutostartHandle;
 use scd_tray::{
-    CloseDecision, MenuChange, MenuItemId, RawTrayEvent, SLICE_KEY, TrayBackend, TrayConfig,
-    TrayDriver, TrayIconImage, TrayRect,
+    CloseDecision, MenuChange, MenuItemId, MenuState, RawTrayEvent, SLICE_KEY, TrayBackend,
+    TrayConfig, TrayDriver, TrayIconImage, TrayRect,
 };
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
@@ -16,38 +16,37 @@ use tokio::sync::mpsc;
 const TRACK_1: &str = "soundcloud:tracks:1";
 const TRACK_2: &str = "soundcloud:tracks:2";
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 struct RecordingDriver {
-    available: bool,
     reason: Option<String>,
     changes: Arc<Mutex<Vec<Vec<MenuChange>>>>,
+    menu: Arc<Mutex<Option<MenuState>>>,
 }
 
 impl RecordingDriver {
     fn online() -> Self {
-        Self {
-            available: true,
-            reason: None,
-            changes: Arc::new(Mutex::new(Vec::new())),
-        }
+        Self::default()
     }
 
     fn offline(reason: &str) -> Self {
         Self {
-            available: false,
             reason: Some(reason.to_owned()),
-            changes: Arc::new(Mutex::new(Vec::new())),
+            ..Self::default()
         }
     }
 
     fn take_changes(&self) -> Vec<Vec<MenuChange>> {
         std::mem::take(&mut self.changes.lock().unwrap())
     }
+
+    fn menu(&self) -> Option<MenuState> {
+        self.menu.lock().unwrap().clone()
+    }
 }
 
 impl TrayDriver for RecordingDriver {
     fn backend(&self) -> TrayBackend {
-        if self.available {
+        if self.available() {
             TrayBackend::Native
         } else {
             TrayBackend::Unavailable
@@ -55,7 +54,7 @@ impl TrayDriver for RecordingDriver {
     }
 
     fn available(&self) -> bool {
-        self.available
+        self.reason.is_none()
     }
 
     fn reason(&self) -> Option<String> {
@@ -64,6 +63,10 @@ impl TrayDriver for RecordingDriver {
 
     fn apply_menu(&self, changes: &[MenuChange]) {
         self.changes.lock().unwrap().push(changes.to_vec());
+    }
+
+    fn sync_menu_state(&self, state: &MenuState) {
+        *self.menu.lock().unwrap() = Some(state.clone());
     }
 
     fn set_icon(&self, _icon: &TrayIconImage) {}
@@ -149,17 +152,14 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
     let library = fixture.host.app().state::<Library>().clone();
     assert!(player.now().playing);
 
-    eventually("menu updates for playing track", || {
-        let driver = driver.clone();
-        async move {
-            has_change(
-                &driver.changes.lock().unwrap(),
-                &MenuChange::SetText {
-                    id: MenuItemId::PlayPause,
-                    text: "Pause".into(),
-                },
-            )
-        }
+    eventually("menu updates for playing track", || async {
+        has_change(
+            &driver.changes.lock().unwrap(),
+            &MenuChange::SetText {
+                id: MenuItemId::PlayPause,
+                text: "Pause".into(),
+            },
+        )
     })
     .await;
     driver.take_changes();
@@ -167,70 +167,67 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
     event_tx
         .send(RawTrayEvent::Menu(MenuItemId::PlayPause))
         .unwrap();
-    eventually("tray playPause pauses player", || {
-        let player = player.clone();
-        async move { !player.now().playing }
+    eventually("tray playPause pauses player", || async {
+        !player.now().playing
     })
     .await;
     eventually(
         "playPause label and icon change to Play incrementally",
-        || {
-            let driver = driver.clone();
-            async move {
-                let changes = driver.changes.lock().unwrap();
-                has_change(
-                    &changes,
-                    &MenuChange::SetText {
-                        id: MenuItemId::PlayPause,
-                        text: "Play".into(),
-                    },
-                ) && has_change(
-                    &changes,
-                    &MenuChange::SetIcon {
-                        id: MenuItemId::PlayPause,
-                        icon: Some("media-playback-start"),
-                    },
-                ) && !touches_other_text(&changes, MenuItemId::PlayPause)
-            }
+        || async {
+            let changes = driver.changes.lock().unwrap();
+            has_change(
+                &changes,
+                &MenuChange::SetText {
+                    id: MenuItemId::PlayPause,
+                    text: "Play".into(),
+                },
+            ) && has_change(
+                &changes,
+                &MenuChange::SetIcon {
+                    id: MenuItemId::PlayPause,
+                    icon: Some("media-playback-start"),
+                },
+            ) && !touches_other_text(&changes, MenuItemId::PlayPause)
+                && driver.menu().is_some_and(|menu| !menu.playing)
         },
     )
     .await;
     driver.take_changes();
 
     event_tx.send(RawTrayEvent::Menu(MenuItemId::Next)).unwrap();
-    eventually("tray next advances to track 2", || {
-        let player = player.clone();
-        async move { player.now().track.as_deref() == Some(TRACK_2) }
+    eventually("tray next advances to track 2", || async {
+        player.now().track.as_deref() == Some(TRACK_2)
     })
     .await;
 
     event_tx.send(RawTrayEvent::Menu(MenuItemId::Prev)).unwrap();
-    eventually("tray prev returns to track 1", || {
-        let player = player.clone();
-        async move { player.now().track.as_deref() == Some(TRACK_1) }
+    eventually("tray prev returns to track 1", || async {
+        player.now().track.as_deref() == Some(TRACK_1)
+    })
+    .await;
+    eventually("menu syncs back to playing track 1", || async {
+        driver.menu().is_some_and(|menu| {
+            menu.playing && menu.now_playing.as_deref() == Some("track 1 - fixture")
+        })
     })
     .await;
     driver.take_changes();
 
     assert!(!library.reaction(TRACK_1).liked);
     event_tx.send(RawTrayEvent::Menu(MenuItemId::Like)).unwrap();
-    eventually("tray like marks current track liked", || {
-        let library = library.clone();
-        async move { library.reaction(TRACK_1).liked }
+    eventually("tray like marks current track liked", || async {
+        library.reaction(TRACK_1).liked
     })
     .await;
-    eventually("like checked state updates incrementally", || {
-        let driver = driver.clone();
-        async move {
-            let changes = driver.changes.lock().unwrap();
-            has_change(
-                &changes,
-                &MenuChange::SetChecked {
-                    id: MenuItemId::Like,
-                    checked: true,
-                },
-            ) && !touches_other_text(&changes, MenuItemId::Like)
-        }
+    eventually("like checked state updates incrementally", || async {
+        let changes = driver.changes.lock().unwrap();
+        has_change(
+            &changes,
+            &MenuChange::SetChecked {
+                id: MenuItemId::Like,
+                checked: true,
+            },
+        ) && !touches_other_text(&changes, MenuItemId::Like)
     })
     .await;
     driver.take_changes();
@@ -238,9 +235,9 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
     fixture
         .rpc(&cookie, "settings.patch", json!({ "language": "ru" }))
         .await;
-    eventually("language switch translates menu labels to Russian", || {
-        let driver = driver.clone();
-        async move {
+    eventually(
+        "language switch translates menu labels to Russian",
+        || async {
             has_change(
                 &driver.changes.lock().unwrap(),
                 &MenuChange::SetText {
@@ -248,8 +245,8 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
                     text: "Выход".into(),
                 },
             )
-        }
-    })
+        },
+    )
     .await;
 
     fixture
@@ -271,9 +268,8 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
             reason: Some("watcher gone".into()),
         })
         .unwrap();
-    eventually("availability drop updates autostart", || {
-        let autostart = autostart.clone();
-        async move { !autostart.slice().get().tray_available }
+    eventually("availability drop updates autostart", || async {
+        !autostart.slice().get().tray_available
     })
     .await;
 }
