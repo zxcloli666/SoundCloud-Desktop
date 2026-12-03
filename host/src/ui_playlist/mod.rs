@@ -1,0 +1,223 @@
+mod actions;
+mod args;
+mod build_hero;
+mod build_tracks;
+mod controller;
+mod play;
+mod types;
+mod watch;
+
+use sc_app::{App, Builder, Change};
+use tokio::sync::broadcast::error::RecvError;
+use tokio::task::AbortHandle;
+
+pub use self::args::{
+    PlaylistArrangeArgs, PlaylistDropDupesArgs, PlaylistEditArgs, PlaylistExportArgs,
+    PlaylistHoverArgs, PlaylistMountArgs, PlaylistMoveArgs, PlaylistPlayAllArgs,
+    PlaylistPlayTrackArgs, PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs,
+    PlaylistRetryScope, PlaylistSharingArgs, PlaylistSortArgs, PlaylistUrnArgs,
+};
+use self::controller::PlaylistController;
+pub use self::controller::PlaylistSlices;
+pub use self::types::{
+    PlaylistCuratorView, PlaylistDuplicateGroup, PlaylistDuplicateItem, PlaylistHeroView,
+    PlaylistLedgerView, PlaylistMoreView, PlaylistNoticeKind, PlaylistNoticeView,
+    PlaylistRibbonView, PlaylistTracksView, RibbonBar, UI_PLAYLIST_CURATOR_KEY,
+    UI_PLAYLIST_HERO_KEY, UI_PLAYLIST_LEDGER_KEY, UI_PLAYLIST_LIKE_KEY, UI_PLAYLIST_MORE_KEY,
+    UI_PLAYLIST_PLAY_KEY, UI_PLAYLIST_RIBBON_KEY, UI_PLAYLIST_SAVE_KEY, UI_PLAYLIST_TRACKS_KEY,
+};
+use self::watch::{Dirty, classify};
+use crate::ui_collection::{CollectionLikeView, CollectionPlayView, CollectionSaveView};
+
+pub fn register(app: &mut Builder) -> PlaylistSlices {
+    let slices = PlaylistSlices {
+        hero: app.slice(UI_PLAYLIST_HERO_KEY, PlaylistHeroView::default()),
+        like: app.slice(UI_PLAYLIST_LIKE_KEY, CollectionLikeView::default()),
+        play: app.slice(UI_PLAYLIST_PLAY_KEY, CollectionPlayView::default()),
+        curator: app.slice(UI_PLAYLIST_CURATOR_KEY, PlaylistCuratorView::default()),
+        ledger: app.slice(UI_PLAYLIST_LEDGER_KEY, PlaylistLedgerView::default()),
+        ribbon: app.slice(UI_PLAYLIST_RIBBON_KEY, PlaylistRibbonView::default()),
+        tracks: app.slice(UI_PLAYLIST_TRACKS_KEY, PlaylistTracksView::default()),
+        more: app.slice(UI_PLAYLIST_MORE_KEY, PlaylistMoreView::default()),
+        save: app.slice(UI_PLAYLIST_SAVE_KEY, CollectionSaveView::default()),
+    };
+    app.provide(PlaylistController::new());
+    app.method("ui.playlist_mount", actions::mount);
+    app.method("ui.playlist_set_query", actions::set_query);
+    app.method("ui.playlist_set_sort", actions::set_sort);
+    app.method("ui.playlist_save_sort", actions::save_sort);
+    app.method("ui.playlist_more", actions::more);
+    app.method("ui.playlist_retry", actions::retry);
+    app.method("ui.playlist_play_all", play::play_all);
+    app.method("ui.playlist_play_track", play::play_track);
+    app.method("ui.playlist_hover", play::hover);
+    app.method("ui.playlist_play_related", play::play_related);
+    app.method("ui.playlist_move_track", actions::move_track);
+    app.method("ui.playlist_remove_track", actions::remove_track);
+    app.method("ui.playlist_arrange", actions::arrange);
+    app.method("ui.playlist_duplicates", actions::duplicates);
+    app.method("ui.playlist_drop_duplicates", actions::drop_duplicates);
+    app.method("ui.playlist_undo_order", actions::undo_order);
+    app.method("ui.playlist_edit", actions::edit);
+    app.method("ui.playlist_set_sharing", actions::set_sharing);
+    app.method("ui.playlist_delete", actions::delete);
+    app.method("ui.playlist_toggle_like", actions::toggle_like);
+    app.method("ui.playlist_toggle_pin", actions::toggle_pin);
+    app.method("ui.playlist_toggle_follow", actions::toggle_follow);
+    app.method("ui.playlist_save_cache", actions::save_cache);
+    app.method("ui.playlist_cancel_cache", actions::cancel_cache);
+    app.method("ui.playlist_export", actions::export);
+    app.method("ui.playlist_cancel_export", actions::cancel_export);
+    slices
+}
+
+pub fn bind(app: &App, slices: PlaylistSlices) -> AbortHandle {
+    let app = app.clone();
+    let rt = app.runtime().clone();
+    let controller = app.state::<PlaylistController>().clone();
+    controller.attach(slices);
+    let mut bus = app.store().bus().subscribe();
+
+    rt.spawn(async move {
+        loop {
+            let first = match bus.recv().await {
+                Ok(Change::Slice(changed)) => Some(changed.key.to_string()),
+                Ok(Change::Event(_)) => continue,
+                Err(RecvError::Closed) => return,
+                Err(RecvError::Lagged(_)) => None,
+            };
+            let mut all = first.is_none();
+            let mut keys = Vec::new();
+            if let Some(k) = first {
+                keys.push(k);
+            }
+            while let Ok(msg) = bus.try_recv() {
+                if let Change::Slice(changed) = msg {
+                    keys.push(changed.key.to_string());
+                }
+            }
+            if keys.len() > 256 {
+                all = true;
+            }
+            let (Some(urn), curator) = controller.mounted() else {
+                continue;
+            };
+            let dirty = if all {
+                Dirty::all()
+            } else {
+                classify(&keys, &urn, curator.as_deref())
+            };
+            if dirty.any() {
+                controller.sync(&app, dirty);
+            }
+        }
+    })
+    .abort_handle()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+    use std::sync::Arc;
+
+    use sc_app::{App, Config, PortError, Ports, Slice, Window};
+    use scd_dialogs::{DialogsConfig, NativePicker};
+    use scd_opener::{OpenerConfig, SystemOpener};
+    use serde_json::{Value, json};
+
+    use super::build_hero::build_hero;
+
+    const URN: &str = "soundcloud:playlists:501";
+
+    struct NoWindow;
+
+    impl Window for NoWindow {
+        fn minimize(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn toggle_maximize(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn close(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn start_drag(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn set_fullscreen(&self, _: bool) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn is_fullscreen(&self) -> Result<bool, PortError> {
+            Ok(false)
+        }
+    }
+
+    fn app_with_playlist(auth: Value) -> (App, Slice<Value>) {
+        let config = Config {
+            version: "0.0.0".to_owned(),
+            data_dir: PathBuf::new(),
+            cache_dir: PathBuf::new(),
+        };
+        let ports = Ports {
+            window: Arc::new(NoWindow),
+            opener: Arc::new(SystemOpener::new(OpenerConfig::new(Vec::new()))),
+            picker: Arc::new(NativePicker::new(DialogsConfig::default())),
+        };
+        let mut builder = App::builder(config, tokio::runtime::Handle::current(), ports);
+        let auth_slice = builder.slice(sc_auth::SLICE_KEY, auth);
+        let playlists = builder.family("playlist:");
+        playlists.set(
+            URN,
+            json!({
+                "id": 501,
+                "urn": URN,
+                "title": "Night Drive",
+                "user": { "id": 7, "urn": "soundcloud:users:7", "username": "loli" }
+            }),
+        );
+        (builder.build(), auth_slice)
+    }
+
+    #[tokio::test]
+    async fn hero_waits_for_signed_in_user_before_publishing_ownership() {
+        let (app, auth) = app_with_playlist(json!({
+            "loggedIn": true,
+            "validated": false,
+            "user": null
+        }));
+        let pending = build_hero(app.store(), URN, &[]);
+        assert!(!pending.loaded);
+        assert!(pending.loading);
+        assert!(!pending.is_owner);
+
+        auth.set(json!({
+            "loggedIn": true,
+            "validated": true,
+            "user": { "urn": "soundcloud:users:7", "username": "loli" }
+        }));
+        let ready = build_hero(app.store(), URN, &[]);
+        assert!(ready.loaded);
+        assert!(ready.is_owner);
+    }
+
+    #[tokio::test]
+    async fn hero_loads_immediately_when_logged_out_or_validated_without_user() {
+        let (guest, _) = app_with_playlist(json!({
+            "loggedIn": false,
+            "validated": false,
+            "user": null
+        }));
+        let guest_hero = build_hero(guest.store(), URN, &[]);
+        assert!(guest_hero.loaded);
+        assert!(!guest_hero.is_owner);
+
+        let (offline, _) = app_with_playlist(json!({
+            "loggedIn": true,
+            "validated": true,
+            "user": null
+        }));
+        let offline_hero = build_hero(offline.store(), URN, &[]);
+        assert!(offline_hero.loaded);
+        assert!(!offline_hero.is_owner);
+    }
+}

@@ -1,0 +1,95 @@
+.pl-ribbon {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--ui-card-bg);
+  border: 1px solid var(--ui-card-border);
+}
+
+.pl-ribbon__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pl-ribbon__label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ui-subtle);
+  flex-shrink: 0;
+}
+
+.pl-ribbon__hint {
+  font-size: 11.5px;
+  color: var(--ui-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-ribbon__stage {
+  position: relative;
+  height: 40px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.04);
+}
+
+.pl-ribbon__progress {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: rgb(var(--accent-rgb) / 0.16);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pl-ribbon__bars {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 100%;
+  padding: 4px 4px 0;
+}
+
+.pl-ribbon__bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pl-ribbon__stick {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 2px 2px 0 0;
+  opacity: 0.65;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.pl-ribbon__bar:hover .pl-ribbon__stick,
+.pl-ribbon__bar.is-current .pl-ribbon__stick {
+  opacity: 1;
+  transform: scaleY(1.06);
+  transform-origin: bottom;
+}
+
+.pl-ribbon__bar.is-passed .pl-ribbon__stick {
+  opacity: 0.88;
+}

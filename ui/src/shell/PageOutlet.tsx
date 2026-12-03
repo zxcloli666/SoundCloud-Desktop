@@ -1,8 +1,10 @@
 import { memo, type ReactNode, type RefObject, useEffect, useState } from 'react';
+import { AlbumPage } from '../album';
 import { rpc, useSlice } from '../core';
 import { HomePage } from '../home';
 import { type MessageKey, useT } from '../i18n';
 import { LibraryCollectionPage, LibraryPage } from '../library';
+import { PlaylistPage } from '../playlist';
 import { goBack, navigate, type RouteMatch, startupPath, useCanGoBack, useRoute } from '../router';
 import { SearchPage } from '../search';
 import {
@@ -127,6 +129,8 @@ export const PageOutlet = memo(function PageOutlet() {
   if (route.kind === 'librarySection') {
     return <LibraryCollectionPage section={route.section} />;
   }
+  if (route.kind === 'playlist') return <PlaylistPage urn={route.urn} />;
+  if (route.kind === 'album') return <AlbumPage id={route.id} />;
 
   const info = infoForRoute(route);
   const title = t(info.titleKey);

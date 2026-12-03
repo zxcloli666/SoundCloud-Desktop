@@ -1,0 +1,291 @@
+import { type DragEvent, type MouseEvent, memo, useCallback, useState } from 'react';
+import { rpc, useSlice } from '../core';
+import { ProfileScope } from '../core/profile';
+import { useT } from '../i18n';
+import { navigate } from '../router';
+import {
+  CollectionTrackActions,
+  CollectionTrackMenu,
+  type CollectionTrackRowProps,
+  sameCollectionTrack,
+} from './CollectionTrackMenu';
+
+export type { CollectionTrackRowProps };
+
+import { formatCount, formatTime } from './clock';
+import {
+  GripIcon,
+  HeadphonesIcon,
+  HeartIcon,
+  MusicNoteIcon,
+  PauseIcon,
+  PlayIcon,
+  TrashIcon,
+} from './Icons';
+import { imageProxyUrl } from './media';
+import { TrackRating } from './TrackRating';
+import './CollectionTrackRow.css';
+
+function sameRowProps(a: CollectionTrackRowProps, b: CollectionTrackRowProps): boolean {
+  return (
+    a.index === b.index &&
+    a.reorderable === b.reorderable &&
+    a.showGenreBar === b.showGenreBar &&
+    a.showAddToPlaylist === b.showAddToPlaylist &&
+    a.onPlay === b.onPlay &&
+    a.onHover === b.onHover &&
+    a.onRemove === b.onRemove &&
+    a.onDragStartIndex === b.onDragStartIndex &&
+    a.onDropAtIndex === b.onDropAtIndex &&
+    sameCollectionTrack(a.item, b.item)
+  );
+}
+
+export const CollectionTrackRow = memo(function CollectionTrackRow({
+  item,
+  index,
+  reorderable = false,
+  showGenreBar = false,
+  showAddToPlaylist = false,
+  onPlay,
+  onHover,
+  onRemove,
+  onDragStartIndex,
+  onDropAtIndex,
+}: CollectionTrackRowProps) {
+  const t = useT();
+  const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
+  const active = playState > 0;
+  const playing = playState === 2;
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+
+  const handlePlay = useCallback(() => {
+    if (!item.locked) onPlay(index);
+  }, [index, item.locked, onPlay]);
+
+  const handlePlayNext = useCallback(
+    (e?: MouseEvent) => {
+      e?.stopPropagation();
+      void rpc('ui.library_queue_next', { urn: item.urn }).catch(() => {});
+    },
+    [item.urn],
+  );
+
+  const handleAddPlaylist = useCallback(
+    (e?: MouseEvent) => {
+      e?.stopPropagation();
+      void rpc('ui.open_playlist_picker', { urn: item.urn }).catch(() => {});
+    },
+    [item.urn],
+  );
+
+  const handleRemove = useCallback(
+    (e?: MouseEvent) => {
+      e?.stopPropagation();
+      onRemove?.(item.urn);
+    },
+    [item.urn, onRemove],
+  );
+
+  const handleOpenAlbum = useCallback(
+    (e?: MouseEvent) => {
+      e?.stopPropagation();
+      if (item.albumId) navigate(`/album/${encodeURIComponent(item.albumId)}`);
+    },
+    [item.albumId],
+  );
+
+  const handleContextMenu = useCallback((e: MouseEvent) => {
+    e.preventDefault();
+    setMenuAt({ x: e.clientX, y: e.clientY });
+  }, []);
+
+  const handleDragStart = useCallback(
+    (e: DragEvent) => {
+      if (!reorderable || !onDragStartIndex) return;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(index));
+      onDragStartIndex(index);
+    },
+    [index, onDragStartIndex, reorderable],
+  );
+
+  const handleDragOver = useCallback(
+    (e: DragEvent) => {
+      if (!reorderable) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    },
+    [reorderable],
+  );
+
+  const handleDrop = useCallback(
+    (e: DragEvent) => {
+      if (!reorderable || !onDropAtIndex) return;
+      e.preventDefault();
+      onDropAtIndex(index);
+    },
+    [index, onDropAtIndex, reorderable],
+  );
+
+  const handleEnter = useCallback(() => {
+    if (!item.locked) onHover?.(item.urn);
+  }, [item.locked, item.urn, onHover]);
+
+  const handleLeave = useCallback(() => {
+    onHover?.(null);
+  }, [onHover]);
+
+  const cls = [
+    'ui-crow',
+    active && 'is-active',
+    playing && 'is-playing',
+    item.locked && 'is-locked',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <ProfileScope id="track-row">
+      <div
+        data-ui="track-row"
+        data-active={active ? 'true' : undefined}
+        draggable={reorderable}
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+        onContextMenu={handleContextMenu}
+        onMouseEnter={onHover ? handleEnter : undefined}
+        onMouseLeave={onHover ? handleLeave : undefined}
+        className={cls}
+      >
+        {showGenreBar && item.genreColor && (
+          <span
+            className="ui-crow__bar"
+            style={{ background: item.genreColor, opacity: active ? 1 : 0.42 }}
+            aria-hidden="true"
+          />
+        )}
+
+        {reorderable && (
+          <span className="ui-crow__grip" aria-hidden="true">
+            <GripIcon size={13} />
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={handlePlay}
+          disabled={item.locked}
+          aria-label={playing ? t('pause') : t('play')}
+          className="ui-crow__idx"
+        >
+          <span className="ui-crow__num">{index + 1}</span>
+          <span className="ui-crow__play">
+            {playing ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handlePlay}
+          disabled={item.locked}
+          data-ui="artwork"
+          aria-label={item.title}
+          className="ui-crow__art"
+        >
+          {cover ? (
+            <img
+              src={cover}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="ui-crow__img"
+            />
+          ) : (
+            <span className="ui-crow__fallback" aria-hidden="true">
+              <MusicNoteIcon size={14} />
+            </span>
+          )}
+        </button>
+
+        <div className="ui-crow__info">
+          <button
+            type="button"
+            data-ui="track-title"
+            onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+            className="ui-crow__title"
+          >
+            {item.title}
+          </button>
+          <button
+            type="button"
+            data-ui="artist-name"
+            onClick={() =>
+              item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)
+            }
+            className="ui-crow__artist"
+          >
+            {item.artist}
+          </button>
+        </div>
+
+        <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+
+        <span className="ui-crow__stat ui-crow__stat--plays">
+          {item.plays != null && (
+            <>
+              <HeadphonesIcon size={11} />
+              <span>{formatCount(item.plays)}</span>
+            </>
+          )}
+        </span>
+
+        <span className="ui-crow__stat ui-crow__stat--likes">
+          {item.likes != null && (
+            <>
+              <HeartIcon size={11} />
+              <span>{formatCount(item.likes)}</span>
+            </>
+          )}
+        </span>
+
+        <CollectionTrackActions
+          urn={item.urn}
+          albumId={item.albumId}
+          showAddToPlaylist={showAddToPlaylist}
+          onAddPlaylist={handleAddPlaylist}
+          onOpenAlbum={handleOpenAlbum}
+          onPlayNext={handlePlayNext}
+        />
+
+        <span className="ui-crow__dur">{formatTime(item.durationMs / 1000)}</span>
+
+        {onRemove && (
+          <button
+            type="button"
+            onClick={handleRemove}
+            title={t('plRemoveTrack')}
+            aria-label={t('plRemoveTrack')}
+            className="ui-crow__rm"
+          >
+            <TrashIcon size={13} />
+          </button>
+        )}
+      </div>
+
+      {menuAt && (
+        <CollectionTrackMenu
+          item={item}
+          point={menuAt}
+          onClose={() => setMenuAt(null)}
+          onPlayNext={handlePlayNext}
+          onAddPlaylist={handleAddPlaylist}
+          onRemove={onRemove}
+        />
+      )}
+    </ProfileScope>
+  );
+}, sameRowProps);

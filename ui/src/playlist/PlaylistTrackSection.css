@@ -1,0 +1,124 @@
+.pl-tracks-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pl-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  border: 1px solid var(--ui-card-border);
+  background: var(--ui-card-bg);
+  color: var(--ui-muted);
+}
+
+.pl-notice.is-warn {
+  border-color: rgb(var(--warn) / 0.34);
+  background: rgb(var(--warn) / 0.1);
+  color: var(--ui-text);
+}
+
+.pl-notice.is-info {
+  border-color: rgb(var(--accent-rgb) / 0.3);
+}
+
+.pl-notice__msg {
+  flex: 1;
+  min-width: 0;
+}
+
+.pl-tracks-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pl-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--ui-card-bg);
+  border: 1px solid var(--ui-card-border);
+  min-width: 180px;
+  max-width: 240px;
+}
+
+.pl-filter:focus-within {
+  border-color: rgb(var(--accent-rgb) / 0.5);
+}
+
+.pl-filter__icon {
+  display: inline-flex;
+  color: var(--ui-subtle);
+  flex-shrink: 0;
+}
+
+.pl-filter__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.pl-filter__input::placeholder {
+  color: var(--ui-subtle);
+}
+
+.pl-filter__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ui-subtle);
+  cursor: pointer;
+}
+
+.pl-filter__clear:hover {
+  color: var(--ui-text);
+  background: var(--ui-pill-bg);
+}
+
+.pl-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-card-border);
+  background: var(--ui-card-bg);
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pl-sort-btn:hover {
+  color: var(--ui-text);
+  background: var(--ui-pill-bg);
+}
+
+.pl-tracks-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+}

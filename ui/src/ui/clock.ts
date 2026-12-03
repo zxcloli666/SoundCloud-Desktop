@@ -52,3 +52,36 @@ export function formatRelativeAge(iso: string | null | undefined): string | null
   if (diffSec < 86_400) return `${Math.floor(diffSec / 3600)}h`;
   return `${Math.floor(diffSec / 86_400)}d`;
 }
+
+export function formatDurationLong(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return '0m';
+  const totalMins = Math.floor(ms / 60_000);
+  const hours = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  if (hours > 0) return `${hours}h ${mins}m`;
+  if (totalMins > 0) return `${totalMins}m`;
+  return `${Math.max(1, Math.floor(ms / 1000))}s`;
+}
+
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (bytes >= 1_073_741_824) return `${(bytes / 1_073_741_824).toFixed(1)} GB`;
+  if (bytes >= 1_048_576) return `${Math.round(bytes / 1_048_576)} MB`;
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${Math.round(bytes)} B`;
+}
+
+export function formatDateShort(iso: string | null | undefined, lang = 'en'): string {
+  if (!iso) return '';
+  const parsed = Date.parse(iso);
+  if (!Number.isFinite(parsed)) return '';
+  try {
+    return new Intl.DateTimeFormat(lang, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }).format(new Date(parsed));
+  } catch {
+    return new Date(parsed).toLocaleDateString();
+  }
+}

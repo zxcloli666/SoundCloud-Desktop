@@ -1,5 +1,5 @@
 use sc_app::Store;
-use sc_library::{ListKey, Stats, SuperlikeQuota, WaitKind, WaitLane};
+use sc_library::{Delivery, ListKey, Stats, SuperlikeQuota, WaitKind, WaitLane};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -9,6 +9,7 @@ use super::types::{LibraryNoticeKind, LibrarySyncNotice};
 #[derive(Deserialize, Default)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AuthUserSnap {
+    pub urn: String,
     pub username: String,
     #[serde(rename = "avatar_url")]
     pub avatar_url: Option<String>,
@@ -83,6 +84,19 @@ pub struct SyncSnap {
     pub waiting: Option<String>,
     pub error_code: Option<String>,
     pub wait: Option<WaitSnap>,
+    pub track_count: Option<u64>,
+    pub delivery: Option<String>,
+    pub unreadable: bool,
+}
+
+impl SyncSnap {
+    pub fn delivery(&self) -> Option<Delivery> {
+        match self.delivery.as_deref() {
+            Some("sending") => Some(Delivery::Sending),
+            Some("blocked") => Some(Delivery::Blocked),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Deserialize, Default)]
@@ -100,6 +114,14 @@ pub struct ListSnap {
 }
 
 impl ListSnap {
+    pub fn error_message(&self) -> Option<String> {
+        let err = self.error.as_ref()?;
+        err.get("message")
+            .and_then(Value::as_str)
+            .or_else(|| err.as_str())
+            .map(str::to_owned)
+    }
+
     pub fn releases_heard(&self) -> Vec<String> {
         let Some(page) = &self.page else {
             return Vec::new();

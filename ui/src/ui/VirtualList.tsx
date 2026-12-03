@@ -8,6 +8,7 @@ export type VirtualListProps<T> = {
   overscan?: number;
   initialCount?: number;
   height?: number | string;
+  useMainScroll?: boolean;
   getKey: (item: T, index: number) => string;
   renderRow: (item: T, index: number) => ReactNode;
   onNearEnd?: () => void;
@@ -51,6 +52,7 @@ export function VirtualList<T>({
   overscan = 5,
   initialCount,
   height,
+  useMainScroll = false,
   getKey,
   renderRow,
   onNearEnd,
@@ -71,17 +73,31 @@ export function VirtualList<T>({
   const update = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const next = sliceRange(el.scrollTop, el.clientHeight, total, stride, overscan);
+    let scrollTop = el.scrollTop;
+    let viewport = el.clientHeight;
+    if (useMainScroll) {
+      const main = el.closest<HTMLElement>('[data-ui="main"], main');
+      if (main) {
+        const offsetTop =
+          el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+        scrollTop = Math.max(0, main.scrollTop - offsetTop);
+        viewport = main.clientHeight;
+      }
+    }
+    const next = sliceRange(scrollTop, viewport, total, stride, overscan);
     if (rangeRef.current.start === next.start && rangeRef.current.end === next.end) return;
     rangeRef.current = next;
     setRange(next);
-  }, [total, stride, overscan]);
+  }, [total, stride, overscan, useMainScroll]);
 
   useLayoutEffect(update, [update]);
 
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
+    const scrollTarget = useMainScroll
+      ? (el.closest<HTMLElement>('[data-ui="main"], main') ?? el)
+      : el;
     let raf = 0;
     const onScroll = () => {
       if (raf === 0) {
@@ -90,7 +106,8 @@ export function VirtualList<T>({
           update();
           if (
             onNearEndRef.current &&
-            el.scrollHeight - el.clientHeight - el.scrollTop < Math.max(360, el.clientHeight * 0.5)
+            scrollTarget.scrollHeight - scrollTarget.clientHeight - scrollTarget.scrollTop <
+              Math.max(360, scrollTarget.clientHeight * 0.5)
           ) {
             onNearEndRef.current();
           }
@@ -98,21 +115,24 @@ export function VirtualList<T>({
       }
     };
     const ro = new ResizeObserver(update);
-    ro.observe(el);
-    el.addEventListener('scroll', onScroll, { passive: true });
+    ro.observe(scrollTarget);
+    if (scrollTarget !== el) ro.observe(el);
+    scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       ro.disconnect();
-      el.removeEventListener('scroll', onScroll);
+      scrollTarget.removeEventListener('scroll', onScroll);
       if (raf !== 0) cancelAnimationFrame(raf);
     };
-  }, [update]);
+  }, [update, useMainScroll]);
 
   const totalHeight = Math.max(0, total * stride - gap);
 
   return (
     <div
       ref={scrollerRef}
-      className={['ui-vlist', className].filter(Boolean).join(' ')}
+      className={[useMainScroll ? 'ui-vlist-main' : 'ui-vlist', className]
+        .filter(Boolean)
+        .join(' ')}
       style={height !== undefined ? { height } : undefined}
     >
       <div className="ui-vlist__inner" style={{ height: `${totalHeight}px` }}>

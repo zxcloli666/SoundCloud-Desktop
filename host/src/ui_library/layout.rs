@@ -5,7 +5,7 @@ use sc_app::Store;
 use scd_settings::{DesktopSettings, LayoutEntry};
 
 pub use super::snap::{
-    AuthSnap, CountsSnap, HostsSnap, ListSnap, LocalLibSnap, read_list, read_slice,
+    AuthSnap, CountsSnap, HostsSnap, ListSnap, LocalLibSnap, SyncSnap, read_list, read_slice,
 };
 use super::types::{LibraryHubBlock, LibraryHubBlockEntry, LibraryLayoutView, LibrarySection};
 

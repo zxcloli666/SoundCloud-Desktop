@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from 'react';
 import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { NowPlayingBar } from '../player/NowPlayingBar';
+import { PlaylistPickerModal } from '../playlist';
 import { usePathname } from '../router';
 import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { BackToTop, PageOutlet } from './PageOutlet';
@@ -104,6 +105,7 @@ export const AppShell = memo(function AppShell() {
       <ThemeTryBar />
       <ToastHost />
       <KeybindingsModal />
+      <PlaylistPickerModal />
       <div id="portal-root" />
     </div>
   );

@@ -126,6 +126,14 @@ impl DesktopSettingsHandle {
         outcome
     }
 
+    pub fn pin_playlist(&self, playlist: PinnedPlaylist) -> DesktopSettings {
+        self.edit(|s| {
+            pins::pin_playlist(&mut s.pinned_playlists, playlist);
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
     pub fn unpin_playlist(&self, urn: &str) -> DesktopSettings {
         self.edit(|s| {
             pins::unpin_playlist(&mut s.pinned_playlists, urn);

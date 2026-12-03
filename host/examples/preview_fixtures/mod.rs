@@ -1,3 +1,5 @@
+mod collection;
+mod collection_album;
 mod home;
 mod home_tracks;
 mod library;

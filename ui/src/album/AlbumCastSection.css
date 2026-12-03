@@ -1,0 +1,81 @@
+.alb-cast {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--ui-card-bg);
+  border: 1px solid var(--ui-card-border);
+}
+
+.alb-cast__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alb-cast__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ui-text);
+}
+
+.alb-cast__count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ui-pill-bg);
+  color: var(--ui-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.alb-cast__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+.alb-cast__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alb-cast__role {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ui-subtle);
+}
+
+.alb-cast__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.alb-cast__card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-card-border);
+  background: rgb(var(--ink) / 0.04);
+  color: var(--ui-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.alb-cast__card:hover {
+  border-color: rgb(var(--accent-rgb) / 0.42);
+  background: var(--ui-pill-bg);
+}
+
+.alb-cast__name {
+  white-space: nowrap;
+}

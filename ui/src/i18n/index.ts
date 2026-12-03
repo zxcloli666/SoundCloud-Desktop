@@ -1,6 +1,13 @@
 import { useCallback } from 'react';
 import { useSlice } from '../core';
 import type { Language } from '../core/gen/rpc';
+import { collectionEn } from './locales/collection/en';
+import { collectionEs } from './locales/collection/es';
+import { collectionFr } from './locales/collection/fr';
+import { collectionKo } from './locales/collection/ko';
+import { collectionPt } from './locales/collection/pt';
+import { collectionRu } from './locales/collection/ru';
+import { collectionTr } from './locales/collection/tr';
 import { en as baseEn } from './locales/en';
 import { es as baseEs } from './locales/es';
 import { fr as baseFr } from './locales/fr';
@@ -23,18 +30,18 @@ import { searchRu } from './locales/search/ru';
 import { searchTr } from './locales/search/tr';
 import { tr as baseTr } from './locales/tr';
 
-const en = { ...baseEn, ...libraryEn, ...searchEn };
+const en = { ...baseEn, ...libraryEn, ...searchEn, ...collectionEn };
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
 
 const LOCALES: Record<Language, Messages> = {
   en,
-  ru: { ...baseRu, ...libraryRu, ...searchRu },
-  tr: { ...baseTr, ...libraryTr, ...searchTr },
-  ko: { ...baseKo, ...libraryKo, ...searchKo },
-  pt: { ...basePt, ...libraryPt, ...searchPt },
-  es: { ...baseEs, ...libraryEs, ...searchEs },
-  fr: { ...baseFr, ...libraryFr, ...searchFr },
+  ru: { ...baseRu, ...libraryRu, ...searchRu, ...collectionRu },
+  tr: { ...baseTr, ...libraryTr, ...searchTr, ...collectionTr },
+  ko: { ...baseKo, ...libraryKo, ...searchKo, ...collectionKo },
+  pt: { ...basePt, ...libraryPt, ...searchPt, ...collectionPt },
+  es: { ...baseEs, ...libraryEs, ...searchEs, ...collectionEs },
+  fr: { ...baseFr, ...libraryFr, ...searchFr, ...collectionFr },
 };
 
 export function translate(

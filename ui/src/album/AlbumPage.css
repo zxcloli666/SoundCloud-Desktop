@@ -1,0 +1,29 @@
+.alb-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 24px calc(var(--dock-height) + 32px);
+  max-width: 1280px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.alb-page__top {
+  display: flex;
+  align-items: center;
+}
+
+.alb-page__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+
+.alb-tracks-foot {
+  padding: 12px 14px 4px;
+  font-size: 12px;
+  color: var(--ui-subtle);
+  font-variant-numeric: tabular-nums;
+}
