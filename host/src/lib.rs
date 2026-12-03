@@ -28,9 +28,13 @@ mod setup;
 mod shell;
 mod tray;
 mod tray_state;
+mod ui_album;
+mod ui_collection;
 mod ui_home;
 mod ui_library;
+mod ui_picker;
 mod ui_player;
+mod ui_playlist;
 mod ui_search;
 mod ui_shell;
 mod ui_toasts;
@@ -43,6 +47,15 @@ pub use host::Host;
 pub use pay::PaySetup;
 pub use setup::{DiagSetup, Setup};
 pub use tray::{OPEN_PLAYLIST_PICKER_EVENT, OpenPlaylistPickerArgs};
+pub use ui_album::{
+    AlbumArtistItem, AlbumCastGroup, AlbumCastView, AlbumExportArgs, AlbumHeroView, AlbumHoverArgs,
+    AlbumMountArgs, AlbumPlayAllArgs, AlbumPlayTrackArgs, AlbumTracksView, UI_ALBUM_CAST_KEY,
+    UI_ALBUM_HERO_KEY, UI_ALBUM_LIKE_KEY, UI_ALBUM_PLAY_KEY, UI_ALBUM_SAVE_KEY,
+    UI_ALBUM_TRACKS_KEY,
+};
+pub use ui_collection::{
+    CollectionLikeView, CollectionPlayView, CollectionSaveView, CollectionTrackItem,
+};
 pub use ui_home::{
     HomeArchiveShelf, HomeArchiveView, HomeBlock, HomeBlockEntry, HomeLayoutView, HomeMomentsView,
     HomeMountArgs, HomePlayShelfArgs, HomePlayStationRowArgs, HomeReleasesView, HomeShelfArgs,
@@ -62,8 +75,23 @@ pub use ui_library::{
     LibraryToggleBlockArgs, LibraryTrackItem, LibraryUserItem, LibraryWaitRail,
     UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY, UI_LIBRARY_LAYOUT_KEY,
 };
+pub use ui_picker::{
+    PickerCreateArgs, PickerPlaceArgs, PickerPlaylistItem, PickerQueryArgs, PickerToggleArgs,
+    PlaylistPickerView, UI_PLAYLIST_PICKER_KEY,
+};
 pub use ui_player::{
     PlayerReactionsView, PlayerTrackView, UI_PLAYER_REACTIONS_KEY, UI_PLAYER_TRACK_KEY,
+};
+pub use ui_playlist::{
+    PlaylistArrangeArgs, PlaylistCuratorView, PlaylistDropDupesArgs, PlaylistDuplicateGroup,
+    PlaylistDuplicateItem, PlaylistEditArgs, PlaylistExportArgs, PlaylistHeroView,
+    PlaylistHoverArgs, PlaylistLedgerView, PlaylistMoreView, PlaylistMountArgs, PlaylistMoveArgs,
+    PlaylistNoticeKind, PlaylistNoticeView, PlaylistPlayAllArgs, PlaylistPlayTrackArgs,
+    PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs, PlaylistRetryScope,
+    PlaylistRibbonView, PlaylistSharingArgs, PlaylistSortArgs, PlaylistTracksView, PlaylistUrnArgs,
+    RibbonBar, UI_PLAYLIST_CURATOR_KEY, UI_PLAYLIST_HERO_KEY, UI_PLAYLIST_LEDGER_KEY,
+    UI_PLAYLIST_LIKE_KEY, UI_PLAYLIST_MORE_KEY, UI_PLAYLIST_PLAY_KEY, UI_PLAYLIST_RIBBON_KEY,
+    UI_PLAYLIST_SAVE_KEY, UI_PLAYLIST_TRACKS_KEY,
 };
 pub use ui_search::{
     SearchCollectionItem, SearchCollectionKind, SearchCollectionsView, SearchEntityChip,

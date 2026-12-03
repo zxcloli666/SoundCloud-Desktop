@@ -4,6 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use sc_api::testing::{Hit, Reply};
 use serde_json::{Value, json};
 
+use super::collection;
 use super::home_tracks::{EXTRA_SEEDS, SeedRow};
 use super::library;
 use super::media;
@@ -26,6 +27,9 @@ pub fn answer_home(hit: &Hit, base_tracks: &[Value]) -> Option<Reply> {
     let path = hit.path.split('?').next().unwrap_or("");
     let mut all = merged_tracks(base_tracks);
     library::attach_genres(&mut all);
+    if let Some(reply) = collection::answer_collection(hit, &all) {
+        return Some(reply);
+    }
     if let Some(reply) = library::answer_library(hit, &all) {
         return Some(reply);
     }

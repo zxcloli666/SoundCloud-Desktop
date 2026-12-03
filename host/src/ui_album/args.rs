@@ -1,0 +1,38 @@
+use sc_cache::ExportFormat;
+use serde::Deserialize;
+use ts_rs::TS;
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AlbumMountArgs {
+    #[serde(default)]
+    #[ts(optional)]
+    pub id: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AlbumPlayAllArgs {
+    pub shuffle: bool,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AlbumPlayTrackArgs {
+    #[ts(type = "number")]
+    pub index: usize,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AlbumHoverArgs {
+    #[serde(default)]
+    #[ts(optional)]
+    pub urn: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AlbumExportArgs {
+    pub format: ExportFormat,
+}

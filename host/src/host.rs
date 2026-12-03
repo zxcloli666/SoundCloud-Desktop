@@ -94,6 +94,9 @@ impl Host {
         let home_slices = crate::ui_home::register(&mut builder);
         let library_slices = crate::ui_library::register(&mut builder);
         let search_slices = crate::ui_search::register(&mut builder);
+        let playlist_slices = crate::ui_playlist::register(&mut builder);
+        let album_slices = crate::ui_album::register(&mut builder);
+        crate::ui_picker::register(&mut builder);
         let app = builder.build();
         handles.tasks.push(crate::ui_home::bind(&app, home_slices));
         handles
@@ -102,6 +105,13 @@ impl Host {
         handles
             .tasks
             .push(crate::ui_search::bind(&app, search_slices));
+        handles
+            .tasks
+            .push(crate::ui_playlist::bind(&app, playlist_slices));
+        handles
+            .tasks
+            .push(crate::ui_album::bind(&app, album_slices));
+        handles.tasks.push(crate::ui_picker::bind(&app));
         scd_voice_agent::bind(&app);
         crate::news::bind(&app);
         handles.tasks.push(outputs::refresh_on_focus(&app));

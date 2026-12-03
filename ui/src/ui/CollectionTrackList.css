@@ -1,0 +1,147 @@
+.ui-clist {
+  border-radius: 24px;
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-bg-glass);
+  padding: 12px 16px;
+  container-type: inline-size;
+}
+
+.ui-clist__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 12px 12px;
+}
+
+.ui-clist__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgb(var(--ink) / 0.56);
+}
+
+.ui-clist__count {
+  color: rgb(var(--ink) / 0.3);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-clist__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ui-clist__clock {
+  display: inline-flex;
+  color: rgb(var(--ink) / 0.28);
+}
+
+.ui-clist__more {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.ui-clist__foot {
+  padding: 16px 12px 8px;
+}
+
+.ui-clist__wanted {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ui-clist__wanted-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+}
+
+.ui-clist__wanted-pill {
+  border-radius: 999px;
+  border: 1px solid rgb(var(--accent-rgb) / 0.3);
+  background: rgb(var(--accent-rgb) / 0.1);
+  padding: 4px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--ui-text);
+}
+
+.ui-clist__wanted-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+}
+
+.ui-clist__wanted-line {
+  flex: 1;
+  height: 1px;
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ui-clist__wanted-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ui-crow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 16px;
+  border-radius: 14px;
+  user-select: none;
+  transition: background-color 160ms var(--ease-apple);
+}
+
+.ui-crow:hover {
+  background: rgb(var(--ink) / 0.035);
+}
+
+.ui-crow.is-active {
+  background: rgb(var(--accent-rgb) / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.22);
+}
+
+.ui-crow.is-locked,
+.ui-crow.is-wanted {
+  opacity: 0.5;
+}
+
+.ui-crow__bar {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 999px;
+  transition: opacity 240ms ease;
+}
+
+.ui-crow__grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  color: rgb(var(--ink) / 0.24);
+  cursor: grab;
+  flex-shrink: 0;
+}
+
+.ui-crow:hover .ui-crow__grip {
+  color: rgb(var(--ink) / 0.52);
+}

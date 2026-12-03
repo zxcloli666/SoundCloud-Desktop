@@ -1,0 +1,260 @@
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { rpc, useSlice } from '../core';
+import type { PlaylistNoticeView, TrackSort } from '../core/gen/rpc';
+import { type MessageKey, useT } from '../i18n';
+import {
+  ArrowUpDownIcon,
+  Button,
+  CheckIcon,
+  CloseIcon,
+  CollectionTrackList,
+  Empty,
+  Menu,
+  MenuItem,
+  MusicNoteIcon,
+  RefreshIcon,
+  SearchIcon,
+} from '../ui';
+import './PlaylistTrackSection.css';
+
+const SORT_OPTIONS: ReadonlyArray<{ value: TrackSort; label: MessageKey }> = [
+  { value: 'default', label: 'plSortDefault' },
+  { value: 'reverse', label: 'plSortReverse' },
+  { value: 'released', label: 'plSortReleased' },
+  { value: 'plays', label: 'plSortPlays' },
+  { value: 'likes', label: 'plSortLikes' },
+  { value: 'reposts', label: 'plSortReposts' },
+  { value: 'title', label: 'plSortTitle' },
+  { value: 'artist', label: 'plSortArtist' },
+  { value: 'duration', label: 'plSortDuration' },
+];
+
+function NoticeBanner({ notice }: { notice: PlaylistNoticeView }) {
+  const t = useT();
+  const retry = () => void rpc('ui.playlist_retry', { scope: 'tracks' }).catch(() => {});
+
+  if (notice.kind === 'syncing') {
+    const detail =
+      notice.ahead && notice.ahead > 0 && notice.etaSeconds != null
+        ? t('libSyncQueue', { ahead: notice.ahead, eta: `${notice.etaSeconds}s` })
+        : t('libSyncSyncing');
+    return (
+      <div className="pl-notice is-info">
+        <span className="ui-save-spin" aria-hidden="true" />
+        <span className="pl-notice__msg">{detail}</span>
+      </div>
+    );
+  }
+
+  if (notice.kind === 'stalled' || notice.kind === 'refused' || notice.kind === 'failed') {
+    const msg =
+      notice.kind === 'refused'
+        ? t('libSyncRefused')
+        : notice.kind === 'stalled'
+          ? t('libSyncStalled')
+          : t('libSyncFailed');
+    return (
+      <div className="pl-notice is-warn">
+        <span className="pl-notice__msg">{msg}</span>
+        <Button variant="ghost" size="xs" icon={<RefreshIcon size={12} />} onClick={retry}>
+          {t('retry')}
+        </Button>
+      </div>
+    );
+  }
+
+  if (notice.kind === 'unavailable') {
+    return (
+      <div className="pl-notice is-muted">
+        <span className="pl-notice__msg">{t('plTracksUnavailable')}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pl-notice is-muted">
+      <span className="pl-notice__msg">
+        {t('plPartialTracks', { shown: notice.shown, total: notice.total })}
+      </span>
+    </div>
+  );
+}
+
+export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
+  const t = useT();
+  const view = useSlice('ui.playlist_tracks', (s) => s);
+  const [sortOpen, setSortOpen] = useState(false);
+  const [savingOrder, setSavingOrder] = useState(false);
+  const sortRef = useRef<HTMLButtonElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const onPlay = useCallback((index: number) => {
+    void rpc('ui.playlist_play_track', { index }).catch(() => {});
+  }, []);
+
+  const onHover = useCallback((urn: string | null) => {
+    void rpc('ui.playlist_hover', { urn: urn ?? undefined }).catch(() => {});
+  }, []);
+
+  const onMove = useCallback((from: number, to: number) => {
+    void rpc('ui.playlist_move_track', { from, to }).catch(() => {});
+  }, []);
+
+  const onRemove = useCallback((trackUrn: string) => {
+    void rpc('ui.playlist_remove_track', { trackUrn }).catch(() => {});
+  }, []);
+
+  const onNearEnd = useCallback(() => {
+    void rpc('ui.playlist_more').catch(() => {});
+  }, []);
+
+  const onSaveOrder = useCallback(async () => {
+    setSavingOrder(true);
+    try {
+      await rpc('ui.playlist_save_sort');
+    } catch {
+    } finally {
+      setSavingOrder(false);
+    }
+  }, []);
+
+  if (!view) return null;
+
+  const trimmed = view.query.trim();
+  const countLabel = trimmed
+    ? t('plFindCount', { count: view.tracks.length, total: view.totalLoaded })
+    : String(view.tracks.length);
+
+  const currentSortLabel =
+    SORT_OPTIONS.find((opt) => opt.value === view.sort)?.label ?? 'plSortDefault';
+
+  const headerRight = (
+    <div className="pl-tracks-controls">
+      <div className="pl-filter">
+        <span className="pl-filter__icon" aria-hidden="true">
+          <SearchIcon size={13} />
+        </span>
+        <input
+          ref={inputRef}
+          type="text"
+          value={view.query}
+          onChange={(e) =>
+            void rpc('ui.playlist_set_query', { query: e.target.value }).catch(() => {})
+          }
+          placeholder={t('plFind')}
+          aria-label={t('plFind')}
+          className="pl-filter__input"
+        />
+        {view.searching ? (
+          <span className="ui-save-spin" aria-hidden="true" />
+        ) : (
+          view.query && (
+            <button
+              type="button"
+              aria-label={t('plFindClear')}
+              className="pl-filter__clear"
+              onClick={() => void rpc('ui.playlist_set_query', { query: '' }).catch(() => {})}
+            >
+              <CloseIcon size={11} />
+            </button>
+          )
+        )}
+      </div>
+
+      {view.canSaveOrder && (
+        <Button
+          variant="primary"
+          size="sm"
+          title={t('plSortSaveOrderHint')}
+          disabled={savingOrder}
+          onClick={() => void onSaveOrder()}
+        >
+          {savingOrder ? t('plSaving') : t('plSortSaveOrder')}
+        </Button>
+      )}
+
+      <button
+        ref={sortRef}
+        type="button"
+        className="pl-sort-btn"
+        aria-haspopup="menu"
+        aria-expanded={sortOpen}
+        onClick={() => setSortOpen((v) => !v)}
+      >
+        <ArrowUpDownIcon size={13} />
+        <span>{t(currentSortLabel)}</span>
+      </button>
+
+      <Menu
+        open={sortOpen}
+        anchorRef={sortRef}
+        align="end"
+        width={196}
+        ariaLabel={t('plSortLabel')}
+        onClose={() => setSortOpen(false)}
+      >
+        {SORT_OPTIONS.map((opt) => (
+          <MenuItem
+            key={opt.value}
+            label={t(opt.label)}
+            active={view.sort === opt.value}
+            right={view.sort === opt.value ? <CheckIcon size={13} /> : undefined}
+            onClick={() => {
+              setSortOpen(false);
+              void rpc('ui.playlist_set_sort', { sort: opt.value }).catch(() => {});
+            }}
+          />
+        ))}
+      </Menu>
+    </div>
+  );
+
+  const empty = view.loading ? (
+    <div className="pl-tracks-loading">
+      <span className="ui-save-spin" aria-hidden="true" />
+    </div>
+  ) : trimmed ? (
+    <Empty
+      icon={<SearchIcon size={22} />}
+      title={t('plFindNoMatches', { query: trimmed })}
+      actionLabel={t('plFindClear')}
+      onAction={() => void rpc('ui.playlist_set_query', { query: '' }).catch(() => {})}
+    />
+  ) : (
+    <Empty icon={<MusicNoteIcon size={22} />} title={t('plEmptyCrate')} />
+  );
+
+  return (
+    <div className="pl-tracks-wrap" data-ui="playlist-tracks">
+      {view.notice && <NoticeBanner notice={view.notice} />}
+      <CollectionTrackList
+        title={t('plTheSequence')}
+        countLabel={countLabel}
+        headerRight={headerRight}
+        tracks={view.tracks}
+        reorderable={view.reorderable}
+        showGenreBar
+        showAddToPlaylist
+        onPlay={onPlay}
+        onHover={onHover}
+        onMove={view.reorderable ? onMove : undefined}
+        onRemove={view.isOwner ? onRemove : undefined}
+        onNearEnd={view.more ? onNearEnd : undefined}
+        fetchingMore={view.fetchingMore}
+        empty={empty}
+      />
+    </div>
+  );
+});
