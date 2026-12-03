@@ -1,0 +1,28 @@
+.sr-wall-wrap {
+  padding: 0 16px 32px;
+}
+
+.sr-wall--virtual {
+  position: relative;
+  width: 100%;
+}
+
+.sr-wall-sk {
+  display: grid;
+  grid-auto-flow: dense;
+}
+
+.sr-wall__more {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0 8px;
+}
+
+.sr-wall__spin {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid rgb(var(--ink) / 0.12);
+  border-top-color: var(--color-accent);
+  animation: sr-spin 650ms linear infinite;
+}

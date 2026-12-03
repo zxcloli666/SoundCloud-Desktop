@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use super::home_tracks::{EXTRA_SEEDS, SeedRow};
 use super::library;
 use super::media;
+use super::search;
 
 pub fn seed_extra_covers(images_dir: &Path) {
     for &(_, _, _, _, _, _, slug, palette) in &EXTRA_SEEDS {
@@ -26,6 +27,9 @@ pub fn answer_home(hit: &Hit, base_tracks: &[Value]) -> Option<Reply> {
     let mut all = merged_tracks(base_tracks);
     library::attach_genres(&mut all);
     if let Some(reply) = library::answer_library(hit, &all) {
+        return Some(reply);
+    }
+    if let Some(reply) = search::answer_search(hit, &all) {
         return Some(reply);
     }
     match path {

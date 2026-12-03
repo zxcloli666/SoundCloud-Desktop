@@ -1,0 +1,62 @@
+.sr-lyrics {
+  margin-bottom: 16px;
+}
+
+.sr-lyrics__head {
+  margin: 0 0 8px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ui-subtle);
+}
+
+.sr-lyrics__shelf .ui-shelf__track {
+  padding: 4px 16px 8px;
+}
+
+.sr-lyrics__cell {
+  width: 184px;
+  height: 184px;
+  flex-shrink: 0;
+}
+
+.sr-lyrics__more {
+  width: 184px;
+  height: 184px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.03);
+  color: var(--ui-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-apple),
+    color 150ms var(--ease-apple);
+}
+
+.sr-lyrics__more:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.07);
+  color: var(--ui-text);
+}
+
+.sr-lyrics__spin {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid rgb(var(--ink) / 0.14);
+  border-top-color: var(--color-accent);
+  animation: sr-spin 650ms linear infinite;
+}

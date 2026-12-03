@@ -34,6 +34,8 @@ export { Slider, type SliderProps } from './Slider';
 export { TrackRating, type TrackRatingProps } from './TrackRating';
 export { TrackRow, type TrackRowProps } from './TrackRow';
 export { useThemeLook } from './theme';
+export { VideoLoadMark, type VideoLoadMarkProps } from './VideoLoadMark';
+export { VideoSlot, type VideoSlotProps } from './VideoSlot';
 export {
   VirtualGrid,
   type VirtualGridProps,

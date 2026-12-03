@@ -1,0 +1,68 @@
+.ui-vslot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ui-vslot.is-solid {
+  background: #000000;
+}
+
+.ui-vslot.is-dim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.45),
+    rgb(0 0 0 / 0.55) 50%,
+    rgb(0 0 0 / 0.8)
+  );
+}
+
+.ui-vslot__el {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ui-vload {
+  position: absolute;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: rgb(0 0 0 / 0.55);
+  color: rgb(255 255 255 / 0.82);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.ui-vload.is-on {
+  opacity: 1;
+}
+
+.ui-vload__ring {
+  position: absolute;
+  inset: 0;
+  animation: ui-vload-spin 1.4s linear infinite;
+}
+
+html[data-perf="light"] .ui-vload__ring {
+  animation: none;
+}
+
+@keyframes ui-vload-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

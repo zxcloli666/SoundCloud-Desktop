@@ -4,6 +4,7 @@ import { HomePage } from '../home';
 import { type MessageKey, useT } from '../i18n';
 import { LibraryCollectionPage, LibraryPage } from '../library';
 import { goBack, navigate, type RouteMatch, startupPath, useCanGoBack, useRoute } from '../router';
+import { SearchPage } from '../search';
 import {
   ArrowUpIcon,
   ChatsIcon,
@@ -121,6 +122,7 @@ export const PageOutlet = memo(function PageOutlet() {
   if (route.kind === 'index') return null;
 
   if (route.kind === 'home') return <HomePage />;
+  if (route.kind === 'search') return <SearchPage />;
   if (route.kind === 'library') return <LibraryPage />;
   if (route.kind === 'librarySection') {
     return <LibraryCollectionPage section={route.section} />;

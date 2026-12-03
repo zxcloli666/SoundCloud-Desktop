@@ -53,6 +53,9 @@ pub async fn start_shipped_catalog() -> ThemeCatalogServer {
         "/refs/heads/themes-dist/v1/index.json".to_owned(),
         serde_json::to_vec(&index).unwrap(),
     );
+    let clip = include_bytes!("clip.mp4").to_vec();
+    files.insert("/video/nightcall-clip.mp4".to_owned(), clip.clone());
+    files.insert("/video/acid-rain-clip.mp4".to_owned(), clip);
 
     let files = Arc::new(files);
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
@@ -74,12 +77,34 @@ pub async fn start_shipped_catalog() -> ThemeCatalogServer {
                     .unwrap_or("");
                 match files.get(path) {
                     Some(bytes) => {
-                        let head = format!(
-                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                            bytes.len()
-                        );
-                        let _ = stream.write_all(head.as_bytes()).await;
-                        let _ = stream.write_all(bytes).await;
+                        let range = req.lines().find_map(|line| {
+                            let (k, v) = line.split_once(':')?;
+                            k.eq_ignore_ascii_case("range").then(|| v.trim())
+                        });
+                        if let Some(spec) = range.and_then(|r| r.strip_prefix("bytes=")) {
+                            let (a, b) = spec.split_once('-').unwrap_or((spec, ""));
+                            let start = a.parse::<usize>().unwrap_or(0).min(bytes.len());
+                            let end = b
+                                .parse::<usize>()
+                                .map(|n| (n + 1).min(bytes.len()))
+                                .unwrap_or(bytes.len());
+                            let slice = &bytes[start..end.max(start)];
+                            let head = format!(
+                                "HTTP/1.1 206 Partial Content\r\nAccept-Ranges: bytes\r\nContent-Range: bytes {start}-{}/{}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                start + slice.len().saturating_sub(1),
+                                bytes.len(),
+                                slice.len()
+                            );
+                            let _ = stream.write_all(head.as_bytes()).await;
+                            let _ = stream.write_all(slice).await;
+                        } else {
+                            let head = format!(
+                                "HTTP/1.1 200 OK\r\nAccept-Ranges: bytes\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                bytes.len()
+                            );
+                            let _ = stream.write_all(head.as_bytes()).await;
+                            let _ = stream.write_all(bytes).await;
+                        }
                     }
                     None => {
                         let _ = stream

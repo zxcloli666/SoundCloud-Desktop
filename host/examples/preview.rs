@@ -47,7 +47,9 @@ async fn main() {
     let api = Server::start(fixtures::answer).await;
     let closed = Server::closed().await;
     let theme_catalog = fixtures::themes::start_shipped_catalog().await;
+    fixtures::search::set_video_base(theme_catalog.base.clone());
     let mut setup = Setup::in_dir(dir.path());
+    setup.video_source = sc_video::SourceRule::Origin(theme_catalog.base.clone());
     setup.api = endpoints(&api.base, &api.base, &closed);
     setup.bases = sc_cache::Bases {
         api: api.base.clone(),
@@ -249,6 +251,9 @@ async fn seed_live_state(host: &Host) {
         json!({ "pos": 68.0 }),
     )
     .await;
+    for (method, args) in fixtures::search::seed_rpcs() {
+        let _ = rpc(&client, base, &cookie, method, args).await;
+    }
     tokio::time::sleep(Duration::from_millis(150)).await;
 }
 

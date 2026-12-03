@@ -17,4 +17,4 @@ export {
   reconnect,
   useConnectionStatus,
 } from './socket';
-export { useSlice } from './useSlice';
+export { useSlice, watchSlice } from './useSlice';

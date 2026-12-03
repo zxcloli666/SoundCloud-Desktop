@@ -1,0 +1,242 @@
+.sr-mo,
+.sr-mo-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.sr-mo {
+  flex-direction: column;
+}
+
+.sr-mo-stage,
+.sr-mo-loading {
+  align-items: center;
+  justify-content: center;
+}
+
+.sr-mo-stage {
+  padding: 16px 56px 56px;
+}
+
+.sr-mo-loading {
+  display: flex;
+  flex: 1;
+  gap: 44px;
+  padding: 24px 32px 56px;
+}
+
+.sr-mo-loading__copy,
+.sr-mo-info,
+.sr-mo-tail {
+  display: flex;
+  flex-direction: column;
+}
+
+.sr-mo-loading__copy,
+.sr-mo-info {
+  gap: 14px;
+}
+
+.sr-mo-card {
+  display: flex;
+  align-items: center;
+  gap: 44px;
+  width: 100%;
+  max-width: 960px;
+}
+
+.sr-mo-cover {
+  position: relative;
+  width: min(46vh, 380px);
+  height: min(46vh, 380px);
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.06);
+  box-shadow: 0 28px 72px rgb(var(--shade) / calc(0.5 * var(--shade-alpha)));
+  cursor: pointer;
+}
+
+.sr-mo-cover__img,
+.sr-mo-cover__fb,
+.sr-mo-tail__cover > img {
+  width: 100%;
+  height: 100%;
+}
+
+.sr-mo-cover__img,
+.sr-mo-tail__cover > img {
+  object-fit: cover;
+  display: block;
+}
+
+.sr-mo-cover__fb {
+  display: grid;
+  place-items: center;
+  color: var(--ui-subtle);
+}
+
+.sr-mo-vload {
+  top: 14px;
+  right: 14px;
+}
+
+.sr-mo-badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.34);
+  transition: background-color 200ms var(--ease-apple);
+}
+
+.sr-mo-badge.is-playing {
+  background: transparent;
+}
+.sr-mo-cover:hover .sr-mo-badge.is-playing {
+  background: rgb(0 0 0 / 0.28);
+}
+
+.sr-mo-badge__btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.38);
+  transition:
+    transform 180ms var(--ease-apple),
+    opacity 180ms var(--ease-apple);
+}
+
+.sr-mo-badge.is-playing .sr-mo-badge__btn {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.sr-mo-cover:hover .sr-mo-badge.is-playing .sr-mo-badge__btn {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sr-mo-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.sr-mo-title {
+  margin: 0;
+  font-size: clamp(22px, 2.8vw, 36px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+}
+
+.sr-mo-artist {
+  align-self: flex-start;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ui-muted);
+  cursor: pointer;
+}
+
+.sr-mo-artist:hover {
+  color: var(--ui-text);
+}
+
+.sr-mo-window {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+}
+
+.sr-mo-window__bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent), rgb(var(--ink) / 0.14));
+}
+
+.sr-mo-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sr-mo-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.06);
+  color: var(--ui-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--ease-apple),
+    color 140ms var(--ease-apple);
+}
+
+.sr-mo-circle:hover {
+  background: rgb(var(--ink) / 0.12);
+  color: var(--ui-text);
+}
+.sr-mo-circle.is-liked {
+  color: var(--color-accent);
+}
+
+.sr-mo-full {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 6px 24px var(--color-accent-glow);
+  cursor: pointer;
+}
+
+.sr-mo-tail {
+  align-items: center;
+  gap: 32px;
+}
+
+.sr-mo-tail__fan {
+  display: flex;
+  align-items: flex-end;
+  padding-left: 32px;
+}
+
+.sr-mo-tail__cover {
+  margin-left: -32px;
+  width: min(20vh, 128px);
+  height: min(20vh, 128px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.07);
+  box-shadow:
+    0 18px 42px rgb(var(--shade) / calc(0.48 * var(--shade-alpha))),
+    0 0 0 1px rgb(var(--ink) / 0.12);
+}

@@ -1,0 +1,120 @@
+.sr-estrip {
+  padding: 6px 0;
+}
+
+.sr-estrip__title {
+  margin: 0;
+  padding: 0 16px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ui-subtle);
+}
+
+.sr-estrip__shelf .ui-shelf__track {
+  padding: 2px 16px;
+}
+
+.sr-echip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 4px 14px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.025);
+  transition:
+    background-color 140ms var(--ease-apple),
+    border-color 140ms var(--ease-apple);
+}
+
+.sr-echip:hover {
+  background: rgb(var(--ink) / 0.065);
+  border-color: rgb(var(--ink) / 0.14);
+}
+
+.sr-echip__art {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.06);
+  cursor: pointer;
+}
+
+.sr-echip__art.is-round {
+  border-radius: 999px;
+}
+
+.sr-echip__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sr-echip__fb {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ui-subtle);
+}
+
+.sr-echip__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.52);
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 140ms var(--ease-apple);
+}
+
+.sr-echip:hover .sr-echip__play,
+.sr-echip__art:focus-visible .sr-echip__play {
+  opacity: 1;
+}
+
+.sr-echip__open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.sr-echip__label {
+  max-width: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.sr-echip__sub {
+  max-width: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  color: var(--ui-subtle);
+}

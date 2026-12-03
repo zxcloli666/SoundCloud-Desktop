@@ -36,3 +36,16 @@ export function useSlice<K extends SliceKey, S>(
 
   return useSyncExternalStore(subscribe, read, read);
 }
+
+export function watchSlice<K extends SliceKey>(
+  key: K,
+  listener: (value: Values[K] | undefined) => void,
+): () => void {
+  const stop = store.listen(key, () => listener(store.get(key) as Values[K] | undefined));
+  const release = socket.hold(key);
+  listener(store.get(key) as Values[K] | undefined);
+  return () => {
+    stop();
+    release();
+  };
+}
