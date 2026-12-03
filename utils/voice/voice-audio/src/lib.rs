@@ -1,5 +1,6 @@
 pub mod aec;
 pub mod capture;
+pub mod cpal_host;
 pub mod device;
 pub mod devices;
 pub mod echo_gate;

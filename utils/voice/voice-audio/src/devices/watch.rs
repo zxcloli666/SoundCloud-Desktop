@@ -26,6 +26,9 @@ impl Watcher {
                     while started.elapsed() < interval && !flag.load(Ordering::Relaxed) {
                         std::thread::sleep(Duration::from_millis(50));
                     }
+                    if flag.load(Ordering::Relaxed) {
+                        break;
+                    }
                     let now = list();
                     if now != last {
                         last = now.clone();

@@ -192,7 +192,7 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .take();
-        devices::watch(&quitting, false);
+        devices::shutdown(&quitting);
         headset(None);
         let _ = hotkeys.set_voice_key(None);
         engine.quit(QUIT_WITHIN);
