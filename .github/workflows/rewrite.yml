@@ -73,6 +73,7 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       - name: Tests
+        timeout-minutes: 30
         run: cargo test --workspace --locked
         env:
           SCD_REQUIRE_FFMPEG: ${{ runner.os == 'Linux' && '1' || '' }}
@@ -159,6 +160,7 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       - name: Tests
+        timeout-minutes: 30
         run: cargo test --workspace --release --locked
 
   ui:
