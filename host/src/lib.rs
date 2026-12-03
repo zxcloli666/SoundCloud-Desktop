@@ -31,6 +31,7 @@ mod tray_state;
 mod ui_home;
 mod ui_library;
 mod ui_player;
+mod ui_search;
 mod ui_shell;
 mod ui_toasts;
 mod updates;
@@ -63,6 +64,17 @@ pub use ui_library::{
 };
 pub use ui_player::{
     PlayerReactionsView, PlayerTrackView, UI_PLAYER_REACTIONS_KEY, UI_PLAYER_TRACK_KEY,
+};
+pub use ui_search::{
+    SearchCollectionItem, SearchCollectionKind, SearchCollectionsView, SearchEntityChip,
+    SearchEntityKind, SearchGenreArgs, SearchGenreChip, SearchHeaderView, SearchHoverArgs,
+    SearchKindArgs, SearchLinkStatus, SearchLinkView, SearchLyricsView, SearchMomentItem,
+    SearchMomentsStatus, SearchMomentsStepArgs, SearchMomentsView, SearchMoreArgs, SearchMoreScope,
+    SearchMountArgs, SearchPlayArtistArgs, SearchPlayCollectionArgs, SearchPlaySource,
+    SearchPlayTrackArgs, SearchQueryArgs, SearchResultKind, SearchRetryArgs, SearchRetryScope,
+    SearchStateView, SearchStripsView, SearchTrackItem, SearchTracksView, SearchUrnArgs,
+    UI_SEARCH_COLLECTIONS_KEY, UI_SEARCH_HEADER_KEY, UI_SEARCH_LYRICS_KEY, UI_SEARCH_MOMENTS_KEY,
+    UI_SEARCH_STATE_KEY, UI_SEARCH_STRIPS_KEY, UI_SEARCH_TRACKS_KEY,
 };
 pub use ui_shell::{
     ShellOpenArgs, ShellState, ShellToast, ToastIdArgs, ToastTone, UI_SHELL_KEY, UI_TOASTS_KEY,

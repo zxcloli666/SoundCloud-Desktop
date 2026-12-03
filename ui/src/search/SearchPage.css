@@ -1,0 +1,36 @@
+.sr-page {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+  padding-top: 18px;
+  isolation: isolate;
+}
+
+.sr-page--moments {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: 10px;
+  overflow: hidden;
+}
+
+@keyframes sr-breathe {
+  0%,
+  100% {
+    transform: scale(0.974);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes sr-ring-sweep {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

@@ -3,7 +3,7 @@ mod common;
 mod support;
 
 use support::gone::GONE;
-use support::keys::{EVENTS, SLICES};
+use support::keys::{EVENTS, SEARCH_METHODS, SLICES};
 use support::methods::{FIRST, SECOND};
 use support::types::NAMED;
 
@@ -15,7 +15,10 @@ async fn export_typescript() {
         ts.contains("\"app.info\": { args: null, out: AppInfo };"),
         "{ts}"
     );
-    for key in [FIRST, SECOND, SLICES, EVENTS].into_iter().flatten() {
+    for key in [FIRST, SECOND, SEARCH_METHODS, SLICES, EVENTS]
+        .into_iter()
+        .flatten()
+    {
         assert!(ts.contains(&format!("\"{key}\": ")), "{key} missing");
     }
     for field in ["offlineBypass", "homeStation"] {

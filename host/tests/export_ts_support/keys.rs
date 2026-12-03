@@ -129,6 +129,31 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_LIBRARY_LAYOUT_KEY,
     scd_host::UI_LIBRARY_HUB_KEY,
     scd_host::UI_LIBRARY_COLLECTION_KEY,
+    scd_host::UI_SEARCH_HEADER_KEY,
+    scd_host::UI_SEARCH_STATE_KEY,
+    scd_host::UI_SEARCH_TRACKS_KEY,
+    scd_host::UI_SEARCH_LYRICS_KEY,
+    scd_host::UI_SEARCH_STRIPS_KEY,
+    scd_host::UI_SEARCH_COLLECTIONS_KEY,
+    scd_host::UI_SEARCH_MOMENTS_KEY,
+];
+
+pub const SEARCH_METHODS: &[&str] = &[
+    "ui.search_mount",
+    "ui.search_set_kind",
+    "ui.search_pick_genre",
+    "ui.search_pick_history",
+    "ui.search_more",
+    "ui.search_retry",
+    "ui.search_clear_link",
+    "ui.search_play_track",
+    "ui.search_play_collection",
+    "ui.search_play_artist",
+    "ui.search_hover",
+    "ui.search_moments_step",
+    "ui.search_moments_toggle",
+    "ui.search_moments_listen_full",
+    "ui.search_moments_continue_wave",
 ];
 
 pub const EVENTS: &[&str] = &[

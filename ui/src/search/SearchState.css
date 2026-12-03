@@ -1,0 +1,37 @@
+.sr-state-wrap {
+  padding: 28px 16px 40px;
+}
+
+.sr-sec-err {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--ui-subtle);
+}
+
+.sr-sec-err__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 140ms var(--ease-apple);
+}
+
+.sr-sec-err__btn:hover {
+  color: var(--ui-text);
+}
+
+.sr-strip-sk {
+  display: flex;
+  gap: 12px;
+  padding: 8px 16px;
+  overflow: hidden;
+}

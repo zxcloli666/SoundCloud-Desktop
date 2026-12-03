@@ -2,6 +2,8 @@ mod home;
 mod home_tracks;
 mod library;
 mod media;
+pub mod search;
+mod search_entities;
 mod stats;
 pub mod themes;
 

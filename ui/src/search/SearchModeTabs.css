@@ -1,0 +1,110 @@
+.sr-strip {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  margin-bottom: 14px;
+}
+
+.sr-strip--compact {
+  margin-bottom: 6px;
+}
+
+.sr-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.04);
+}
+
+.sr-pill-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ui-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-apple),
+    color 150ms var(--ease-apple),
+    box-shadow 150ms var(--ease-apple);
+}
+
+.sr-pill-seg--icon {
+  padding: 0 10px;
+}
+
+.sr-pill-seg:hover {
+  color: var(--ui-text);
+}
+
+.sr-pill-seg[aria-selected="true"],
+.sr-pill-seg[aria-checked="true"] {
+  background: var(--ui-seg-active);
+  color: var(--ui-text);
+  box-shadow: var(--ui-seg-shadow);
+}
+
+.sr-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  background: rgb(var(--ink) / 0.045);
+  color: var(--ui-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-apple),
+    border-color 150ms var(--ease-apple),
+    color 150ms var(--ease-apple);
+}
+
+.sr-view-btn:hover {
+  background: rgb(var(--ink) / 0.085);
+  border-color: rgb(var(--ink) / 0.16);
+  color: var(--ui-text);
+}
+
+.sr-view-btn__stack {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 8px;
+}
+
+.sr-view-btn__chip {
+  margin-left: -8px;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px rgb(var(--ink) / 0.22);
+  background: rgb(var(--ink) / 0.08);
+}
+
+.sr-view-btn__chip > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

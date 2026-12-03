@@ -14,20 +14,27 @@ import { libraryRu } from './locales/library/ru';
 import { libraryTr } from './locales/library/tr';
 import { pt as basePt } from './locales/pt';
 import { ru as baseRu } from './locales/ru';
+import { searchEn } from './locales/search/en';
+import { searchEs } from './locales/search/es';
+import { searchFr } from './locales/search/fr';
+import { searchKo } from './locales/search/ko';
+import { searchPt } from './locales/search/pt';
+import { searchRu } from './locales/search/ru';
+import { searchTr } from './locales/search/tr';
 import { tr as baseTr } from './locales/tr';
 
-const en = { ...baseEn, ...libraryEn };
+const en = { ...baseEn, ...libraryEn, ...searchEn };
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
 
 const LOCALES: Record<Language, Messages> = {
   en,
-  ru: { ...baseRu, ...libraryRu },
-  tr: { ...baseTr, ...libraryTr },
-  ko: { ...baseKo, ...libraryKo },
-  pt: { ...basePt, ...libraryPt },
-  es: { ...baseEs, ...libraryEs },
-  fr: { ...baseFr, ...libraryFr },
+  ru: { ...baseRu, ...libraryRu, ...searchRu },
+  tr: { ...baseTr, ...libraryTr, ...searchTr },
+  ko: { ...baseKo, ...libraryKo, ...searchKo },
+  pt: { ...basePt, ...libraryPt, ...searchPt },
+  es: { ...baseEs, ...libraryEs, ...searchEs },
+  fr: { ...baseFr, ...libraryFr, ...searchFr },
 };
 
 export function translate(

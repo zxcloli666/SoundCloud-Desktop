@@ -1,0 +1,31 @@
+.sr-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.sr-kinds-wrap {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 12px;
+  padding: 0 16px;
+  display: flex;
+}
+
+.sr-chips-wrap {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 8px;
+}
+
+.sr-list-wrap {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+
+.sr-list-sk {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

@@ -1,0 +1,283 @@
+.sr-tile,
+.sr-tile__breath,
+.sr-tile__lift {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.sr-tile {
+  transition: opacity 520ms var(--ease-apple);
+}
+
+.sr-tile:hover {
+  z-index: 5;
+}
+
+.sr-tile.is-locked {
+  opacity: 0.45;
+}
+
+.sr-wall:has(.sr-tile:hover) .sr-tile:not(:hover) {
+  opacity: 0.56;
+}
+
+.sr-tile__halo,
+.sr-tile__active-ring,
+.sr-tile__ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sr-tile__halo {
+  inset: -6px;
+  border-radius: 22px;
+  opacity: 0.48;
+  background: radial-gradient(60% 60% at 50% 50%, var(--color-accent-glow), transparent 70%);
+  filter: blur(18px);
+  mix-blend-mode: screen;
+  transition: opacity 420ms var(--ease-apple);
+}
+
+html[data-perf="light"] .sr-tile__halo {
+  inset: 0;
+  border-radius: 16px;
+  background: none;
+  filter: none;
+  mix-blend-mode: normal;
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+  opacity: 0;
+}
+
+.sr-tile:hover .sr-tile__halo {
+  opacity: 0.95;
+}
+
+html[data-perf="light"] .sr-tile:hover .sr-tile__halo {
+  opacity: 1;
+}
+
+.sr-tile__breath {
+  animation: sr-breathe 8.5s ease-in-out infinite;
+}
+
+html[data-perf="light"] .sr-tile__breath,
+.sr-tile:hover .sr-tile__breath {
+  animation-play-state: paused;
+}
+
+.sr-tile__lift {
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.04);
+  box-shadow:
+    0 14px 32px rgb(0 0 0 / 0.42),
+    inset 0 0 0 1px rgb(var(--ink) / 0.07);
+  transition:
+    transform 420ms var(--ease-apple),
+    box-shadow 420ms var(--ease-apple);
+}
+
+.sr-tile.is-vibe .sr-tile__lift {
+  transform: scale(1.018);
+}
+
+.sr-tile:hover .sr-tile__lift {
+  transform: translateY(-4px) scale(1.045);
+  box-shadow:
+    0 26px 64px rgb(0 0 0 / 0.54),
+    inset 0 0 0 1px rgb(var(--ink) / 0.12);
+}
+
+.sr-tile__hit,
+.sr-tile__img,
+.sr-tile__fb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sr-tile__hit {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sr-tile__img {
+  object-fit: cover;
+  display: block;
+  transition: transform 600ms var(--ease-apple);
+}
+
+.sr-tile:hover .sr-tile__img {
+  transform: scale(1.07);
+}
+
+.sr-tile__fb {
+  display: grid;
+  place-items: center;
+  color: var(--ui-subtle);
+  background: linear-gradient(140deg, rgb(var(--ink) / 0.07), rgb(var(--ink) / 0.02));
+}
+
+.sr-tile__cap,
+.sr-tile__quote {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  text-align: left;
+  pointer-events: none;
+}
+
+.sr-tile__cap {
+  padding: 32px 10px 10px;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.8), transparent);
+  opacity: 0;
+  transition: opacity 280ms var(--ease-apple);
+}
+
+.sr-tile:hover .sr-tile__cap,
+.sr-tile.is-active .sr-tile__cap,
+.sr-tile__hit:focus-visible .sr-tile__cap {
+  opacity: 1;
+}
+
+.sr-tile__title,
+.sr-tile__artist {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sr-tile__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.sr-tile.is-hero .sr-tile__title {
+  font-size: 14px;
+}
+
+.sr-tile__artist {
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.65);
+}
+
+.sr-tile__quote {
+  padding: 32px 12px 12px;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.86), transparent);
+}
+
+.sr-tile__quote > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding-left: 8px;
+  border-left: 2px solid var(--color-accent);
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.32;
+  color: rgb(255 255 255 / 0.94);
+}
+
+.sr-tile__vibe-icon {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  color: var(--color-accent);
+  opacity: 0.78;
+}
+
+.sr-tile__play,
+.sr-tile__act {
+  position: absolute;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.58);
+  color: rgb(255 255 255 / 0.88);
+  opacity: 0;
+  transition:
+    opacity 180ms var(--ease-apple),
+    color 160ms var(--ease-apple),
+    background-color 160ms var(--ease-apple);
+}
+
+.sr-tile__play {
+  top: 8px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  color: #ffffff;
+}
+
+.sr-tile.is-hero .sr-tile__play {
+  width: 40px;
+  height: 40px;
+}
+
+.sr-tile__act {
+  border: 0;
+  cursor: pointer;
+}
+
+.sr-tile__act:hover {
+  background: rgb(0 0 0 / 0.78);
+  color: #ffffff;
+}
+
+.sr-tile__act--like {
+  top: 44px;
+}
+.sr-tile__act--moments {
+  top: 80px;
+}
+
+.sr-tile__act.is-liked,
+.sr-tile__act.is-super,
+.sr-tile__act:focus-visible,
+.sr-tile:hover .sr-tile__play,
+.sr-tile.is-playing .sr-tile__play,
+.sr-tile:hover .sr-tile__act {
+  opacity: 1;
+}
+
+.sr-tile__act--like.is-liked {
+  color: var(--color-accent);
+}
+.sr-tile__act--like.is-super {
+  color: var(--color-superlike-from);
+}
+
+.sr-tile.is-hero .sr-tile__act {
+  right: 12px;
+}
+.sr-tile.is-hero .sr-tile__act--like {
+  top: 56px;
+}
+.sr-tile.is-hero .sr-tile__act--moments {
+  top: 94px;
+}
+
+.sr-tile__active-ring {
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.sr-tile__ring {
+  width: 100%;
+  height: 100%;
+}
+
+.sr-tile__ring rect {
+  stroke-dashoffset: 1000;
+  animation: sr-ring-sweep 15000ms linear forwards;
+}

@@ -1,0 +1,129 @@
+@keyframes sr-col-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sr-col-wrap {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+
+.sr-col-box {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.015);
+}
+
+.sr-col-row {
+  display: grid;
+  grid-template-columns: 28px 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  transition: background-color 140ms var(--ease-apple);
+}
+
+.sr-col-row:hover {
+  background: var(--ui-row-hover);
+}
+
+.sr-col-row__idx {
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+}
+
+.sr-col-row__art {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.06);
+  cursor: pointer;
+}
+
+.sr-col-row__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sr-col-row__fb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ui-subtle);
+}
+
+.sr-col-row__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.56);
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 150ms var(--ease-apple);
+}
+
+.sr-col-row:hover .sr-col-row__play,
+.sr-col-row__art:focus-visible .sr-col-row__play,
+.sr-col-row__play.is-busy {
+  opacity: 1;
+}
+
+.sr-col-row__spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.3);
+  border-top-color: #ffffff;
+  animation: sr-col-spin 650ms linear infinite;
+}
+
+.sr-col-row__info {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.sr-col-row__title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.sr-col-row__author {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--ui-muted);
+}
+
+.sr-col-row__meta {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+}
