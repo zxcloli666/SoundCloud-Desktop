@@ -18,9 +18,9 @@ use windows::core::w;
 
 use crate::labels::TrayLabels;
 use crate::manager::ActionCallback;
-use crate::menu::MenuState;
 use crate::platform::MainThread;
 
+use super::TaskbarState;
 use super::button::Button;
 use super::glyph::{self, Glyph};
 
@@ -42,7 +42,7 @@ struct Toolbar {
     on_dark: Icons,
     on_light: Icons,
     light: Cell<bool>,
-    menu: Cell<MenuState>,
+    menu: Cell<TaskbarState>,
     added: Cell<bool>,
     failed: Cell<bool>,
     on_action: ActionCallback,
@@ -59,7 +59,7 @@ impl TaskbarHandle {
         hwnd: isize,
         dispatch: Option<MainThread>,
         on_action: ActionCallback,
-        initial: MenuState,
+        initial: TaskbarState,
     ) -> Option<Self> {
         let Some(dispatch) = dispatch else {
             tracing::info!("windows taskbar toolbar requires a main thread dispatcher");
@@ -82,7 +82,7 @@ impl TaskbarHandle {
         })
     }
 
-    pub(crate) fn sync(&self, next: MenuState) {
+    pub(crate) fn sync(&self, next: TaskbarState) {
         if self.closed.load(Ordering::Relaxed) {
             return;
         }
@@ -130,7 +130,7 @@ fn install(
     slot: u64,
     raw_hwnd: isize,
     on_action: ActionCallback,
-    initial: MenuState,
+    initial: TaskbarState,
 ) -> Result<(), Box<dyn Error>> {
     let hwnd = HWND(raw_hwnd as *mut c_void);
     let list: ITaskbarList3 =

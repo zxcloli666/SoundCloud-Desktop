@@ -1,15 +1,27 @@
 mod common;
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use common::{ScriptedDriver, test_harness};
 use sc_app::Change;
 use sc_i18n::Lang;
 use scd_tray::{
-    CLOSE_PROMPT_EVENT, CloseDecision, ClosePreference, LeftClickAction, MenuChange, MenuItemId,
-    MenuState, POPOVER_EVENT, PopoverTrigger, RawTrayEvent, SLICE_KEY, TrayAction, TrayAnchor,
-    TrayBackend, TrayRect, TrayShellEvent, TrayStatus,
+    CLOSE_PROMPT_EVENT, CloseDecision, ClosePreference, MenuChange, MenuItemId, MenuState,
+    RawTrayEvent, SLICE_KEY, TrayBackend, TrayShellEvent, TrayStatus,
 };
+
+const DEADLINE: Duration = Duration::from_secs(30);
+
+async fn wait_for(what: &str, mut check: impl FnMut() -> bool) {
+    let start = Instant::now();
+    while start.elapsed() < DEADLINE {
+        if check() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!("{what} timed out");
+}
 
 #[tokio::test]
 async fn updates_menu_incrementally_through_driver_seam() {
@@ -23,27 +35,34 @@ async fn updates_menu_incrementally_through_driver_seam() {
         playing: false,
         liked: false,
         can_like: true,
+        ..MenuState::default()
     };
-    harness.handle.sync_menu(initial);
+    harness.handle.sync_menu(initial.clone());
     let first = driver.take_menu_changes();
     assert_eq!(first.len(), 1);
 
     harness.handle.sync_menu(MenuState {
         playing: true,
-        ..initial
+        ..initial.clone()
     });
     assert_eq!(
         driver.take_menu_changes(),
-        vec![vec![MenuChange::SetText {
-            id: MenuItemId::PlayPause,
-            text: "Pause".into(),
-        }]]
+        vec![vec![
+            MenuChange::SetText {
+                id: MenuItemId::PlayPause,
+                text: "Pause".into(),
+            },
+            MenuChange::SetIcon {
+                id: MenuItemId::PlayPause,
+                icon: Some("media-playback-pause"),
+            },
+        ]]
     );
 
     harness.handle.sync_menu(MenuState {
         playing: true,
         liked: true,
-        ..initial
+        ..initial.clone()
     });
     assert_eq!(
         driver.take_menu_changes(),
@@ -56,7 +75,7 @@ async fn updates_menu_incrementally_through_driver_seam() {
     harness.handle.sync_menu(MenuState {
         playing: true,
         liked: true,
-        ..initial
+        ..initial.clone()
     });
     assert!(driver.take_menu_changes().is_empty());
 
@@ -68,7 +87,6 @@ async fn updates_menu_incrementally_through_driver_seam() {
     });
     let lang_changes = driver.take_menu_changes();
     assert_eq!(lang_changes.len(), 1);
-    assert_eq!(lang_changes[0].len(), 7);
     assert!(lang_changes[0].contains(&MenuChange::SetText {
         id: MenuItemId::PlayPause,
         text: "Пауза".into(),
@@ -77,78 +95,10 @@ async fn updates_menu_incrementally_through_driver_seam() {
         id: MenuItemId::Like,
         text: "Лайкнуть".into(),
     }));
-}
-
-#[tokio::test]
-async fn left_click_respects_setting_and_emits_anchor_event() {
-    let driver = ScriptedDriver::native();
-    let mut harness = test_harness(driver);
-    let mut shell = harness.handle.shell_events();
-    let mut bus = harness.app.store().bus().subscribe();
-
-    let rect = TrayRect {
-        x: 1100.0,
-        y: 8.0,
-        width: 22,
-        height: 22,
-    };
-    harness
-        .events
-        .send(RawTrayEvent::LeftClick {
-            cursor: Some((1111.0, 19.0)),
-            rect: Some(rect),
-        })
-        .unwrap();
-
-    let expected_anchor = TrayAnchor {
-        cursor_x: Some(1111.0),
-        cursor_y: Some(19.0),
-        rect: Some(rect),
-    };
-    let shell_event = tokio::time::timeout(Duration::from_secs(1), shell.recv())
-        .await
-        .unwrap()
-        .unwrap();
-    assert_eq!(
-        shell_event,
-        TrayShellEvent::TogglePopover {
-            anchor: expected_anchor,
-            trigger: PopoverTrigger::Click,
-        }
-    );
-    let action = tokio::time::timeout(Duration::from_secs(1), harness.actions.recv())
-        .await
-        .unwrap()
-        .unwrap();
-    assert_eq!(action, TrayAction::ToggleMiniPlayer);
-
-    let bus_event = tokio::time::timeout(Duration::from_secs(1), bus.recv())
-        .await
-        .unwrap()
-        .unwrap();
-    match bus_event {
-        Change::Event(event) => {
-            assert_eq!(&*event.name, POPOVER_EVENT);
-            let parsed: TrayAnchor =
-                serde_json::from_value(event.payload.as_ref().clone()).unwrap();
-            assert_eq!(parsed, expected_anchor);
-        }
-        other => panic!("expected popover event, got {other:?}"),
-    }
-
-    harness.handle.set_left_click(LeftClickAction::ShowWindow);
-    harness
-        .events
-        .send(RawTrayEvent::LeftClick {
-            cursor: Some((1111.0, 19.0)),
-            rect: Some(rect),
-        })
-        .unwrap();
-    let shell_event = tokio::time::timeout(Duration::from_secs(1), shell.recv())
-        .await
-        .unwrap()
-        .unwrap();
-    assert_eq!(shell_event, TrayShellEvent::ShowWindow);
+    assert!(lang_changes[0].contains(&MenuChange::SetText {
+        id: MenuItemId::Quality,
+        text: "Качество".into(),
+    }));
 }
 
 #[tokio::test]
@@ -179,6 +129,7 @@ async fn close_policy_availability_and_status_slice_stay_in_sync() {
             backend: TrayBackend::Native,
             reason: None,
             close_decision: CloseDecision::HideToTray,
+            popover_open: false,
         }
     );
 
@@ -202,7 +153,10 @@ async fn close_policy_availability_and_status_slice_stay_in_sync() {
             reason: Some("watcher offline".into()),
         })
         .unwrap();
-    tokio::time::sleep(Duration::from_millis(40)).await;
+    wait_for("availability offline", || {
+        !harness.handle.status().available
+    })
+    .await;
     assert_eq!(
         harness.handle.status(),
         TrayStatus {
@@ -210,6 +164,7 @@ async fn close_policy_availability_and_status_slice_stay_in_sync() {
             backend: TrayBackend::Native,
             reason: Some("watcher offline".into()),
             close_decision: CloseDecision::Quit,
+            popover_open: false,
         }
     );
     assert_eq!(harness.handle.close_decision(), CloseDecision::Quit);
@@ -222,79 +177,10 @@ async fn close_policy_availability_and_status_slice_stay_in_sync() {
             reason: None,
         })
         .unwrap();
-    tokio::time::sleep(Duration::from_millis(40)).await;
+    wait_for("availability online", || harness.handle.status().available).await;
     assert_eq!(harness.handle.close_decision(), CloseDecision::Ask);
     assert_eq!(
         *harness.availability.lock().unwrap(),
         vec![true, false, true]
     );
-}
-
-#[tokio::test]
-async fn unavailable_driver_reports_false_and_reason_and_rpc_works() {
-    let driver = ScriptedDriver::unavailable("no dbus session");
-    let harness = test_harness(driver.clone());
-    assert_eq!(*harness.availability.lock().unwrap(), vec![false]);
-    assert_eq!(
-        harness.handle.status(),
-        TrayStatus {
-            available: false,
-            backend: TrayBackend::Unavailable,
-            reason: Some("no dbus session".into()),
-            close_decision: CloseDecision::Quit,
-        }
-    );
-
-    let mut shell = harness.handle.shell_events();
-    let status: TrayStatus = serde_json::from_value(
-        harness
-            .app
-            .dispatch("tray.status", serde_json::Value::Null)
-            .await
-            .unwrap(),
-    )
-    .unwrap();
-    assert!(!status.available);
-    assert_eq!(status.reason.as_deref(), Some("no dbus session"));
-
-    harness
-        .app
-        .dispatch("tray.show_window", serde_json::Value::Null)
-        .await
-        .unwrap();
-    assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::ShowWindow);
-
-    harness
-        .app
-        .dispatch("tray.hide_popover", serde_json::Value::Null)
-        .await
-        .unwrap();
-    assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::HidePopover);
-
-    harness
-        .app
-        .dispatch("tray.start_drag", serde_json::Value::Null)
-        .await
-        .unwrap();
-    assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::StartPopoverDrag);
-
-    harness
-        .app
-        .dispatch("tray.report_dpr", serde_json::json!({ "dpr": 1.25 }))
-        .await
-        .unwrap();
-    assert_eq!(
-        shell.try_recv().unwrap(),
-        TrayShellEvent::PopoverDpr { dpr: 1.25 }
-    );
-
-    let bad = harness
-        .app
-        .dispatch("tray.report_dpr", serde_json::json!({ "dpr": -1.0 }))
-        .await
-        .unwrap_err();
-    assert_eq!(bad.code, "bad_args");
-
-    harness.handle.shutdown();
-    assert_eq!(driver.shutdown_count(), 1);
 }

@@ -6,7 +6,7 @@ use scd_tray::TrayShellEvent;
 use tauri::{AppHandle, Manager};
 use tokio::sync::broadcast::error::RecvError;
 
-use crate::{main_window, popover};
+use crate::{main_window, popover, tray_menu};
 
 #[cfg(target_os = "linux")]
 const WINDOW_ICON_SIZE: u32 = 256;
@@ -89,6 +89,9 @@ fn spawn_tray_events(handle: AppHandle, host: &Host) {
                     popover::toggle(&handle, anchor, trigger);
                 }
                 Ok(TrayShellEvent::HidePopover) => popover::hide(&handle),
+                Ok(TrayShellEvent::ToggleMenu { anchor }) => tray_menu::toggle(&handle, anchor),
+                Ok(TrayShellEvent::HideMenu) => tray_menu::hide(&handle),
+                Ok(TrayShellEvent::Navigate { .. }) => {}
                 Ok(TrayShellEvent::StartPopoverDrag) => popover::start_drag(&handle),
                 Ok(TrayShellEvent::PopoverDpr { dpr }) => popover::report_dpr(&handle, dpr),
                 Ok(TrayShellEvent::Quit) => {

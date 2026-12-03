@@ -6249,6 +6249,7 @@ dependencies = [
  "sc-link",
  "sc-local",
  "sc-lyrics",
+ "sc-model",
  "sc-net",
  "sc-netcheck",
  "sc-news",
@@ -6257,6 +6258,7 @@ dependencies = [
  "sc-pay",
  "sc-player",
  "sc-rooms",
+ "sc-rpc",
  "sc-scrobble",
  "sc-settings",
  "sc-sound",
@@ -6296,6 +6298,7 @@ dependencies = [
  "tokio",
  "tokio-tungstenite 0.28.0",
  "tracing",
+ "ts-rs",
  "url",
  "uuid 1.29.3",
 ]
@@ -6572,9 +6575,17 @@ dependencies = [
 name = "scd-tray"
 version = "0.1.0"
 dependencies = [
+ "block2",
  "crossbeam-channel",
  "futures-util",
+ "ksni",
  "muda",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-foundation",
+ "objc2-quartz-core",
  "png",
  "sc-app",
  "sc-i18n",

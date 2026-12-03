@@ -5,6 +5,7 @@ mod follow;
 mod main_window;
 mod pay_page;
 mod popover;
+mod tray_menu;
 mod visibility;
 #[cfg(windows)]
 mod webview2;
@@ -14,7 +15,7 @@ use std::sync::Arc;
 use sc_diag_app::BootConfig;
 use scd_boot::BootState;
 use scd_host::{Host, Setup};
-use scd_tray::{CloseDecision, POPOVER_LABEL};
+use scd_tray::{CloseDecision, POPOVER_LABEL, TRAY_MENU_LABEL};
 use tauri::webview::NewWindowResponse;
 use tauri::{DragDropEvent, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
@@ -115,6 +116,7 @@ fn main() {
             }
             #[cfg(target_os = "linux")]
             follow::follow_linux_window_icon(app.handle().clone(), &main, &host);
+            tray_menu::prepare(app.handle(), &host);
             follow::spawn_listeners(app.handle(), &host);
             visibility::start_watch(app.handle());
             app.manage(host);
@@ -124,6 +126,10 @@ fn main() {
         .on_window_event(|window, event| {
             if window.label() == POPOVER_LABEL {
                 popover::handle_window_event(window, event);
+                return;
+            }
+            if window.label() == TRAY_MENU_LABEL {
+                tray_menu::handle_window_event(window, event);
                 return;
             }
             if window.label() != MAIN {

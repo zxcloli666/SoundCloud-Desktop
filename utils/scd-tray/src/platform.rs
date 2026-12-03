@@ -72,12 +72,12 @@ impl Drop for EventPump {
     }
 }
 
-fn map_tray_event(event: TrayIconEvent) -> Option<RawTrayEvent> {
+pub(crate) fn map_tray_event(event: TrayIconEvent) -> Option<RawTrayEvent> {
     let TrayIconEvent::Click {
         id,
         position,
         rect,
-        button: MouseButton::Left,
+        button,
         button_state: MouseButtonState::Up,
     } = event
     else {
@@ -92,10 +92,17 @@ fn map_tray_event(event: TrayIconEvent) -> Option<RawTrayEvent> {
     } else {
         Some((position.x, position.y))
     };
-    Some(RawTrayEvent::LeftClick {
-        cursor,
-        rect: mapped_rect,
-    })
+    match button {
+        MouseButton::Left => Some(RawTrayEvent::LeftClick {
+            cursor,
+            rect: mapped_rect,
+        }),
+        MouseButton::Right => Some(RawTrayEvent::RightClick {
+            cursor,
+            rect: mapped_rect,
+        }),
+        MouseButton::Middle => None,
+    }
 }
 
 pub(crate) fn create_driver(
@@ -108,13 +115,13 @@ pub(crate) fn create_driver(
 ) -> Box<dyn TrayDriver> {
     #[cfg(target_os = "macos")]
     {
-        let _ = (runtime, events_tx);
-        crate::macos::create(main_thread, initial_menu, icon, tooltip)
+        let _ = (runtime, initial_menu, events_tx);
+        crate::macos::create(main_thread, icon, tooltip)
     }
     #[cfg(target_os = "windows")]
     {
-        let _ = (runtime, main_thread, events_tx);
-        crate::windows::create(initial_menu, icon, tooltip)
+        let _ = (runtime, main_thread, initial_menu, events_tx);
+        crate::windows::create(icon, tooltip)
     }
     #[cfg(target_os = "linux")]
     {
@@ -134,8 +141,52 @@ pub(crate) fn start_pump(
     backend: TrayBackend,
     tx: mpsc::UnboundedSender<RawTrayEvent>,
 ) -> Option<EventPump> {
-    if backend == TrayBackend::Unavailable {
+    if backend != TrayBackend::Native {
         return None;
     }
     Some(EventPump::start(tx))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tray_icon::dpi::{PhysicalPosition, PhysicalSize};
+    use tray_icon::{Rect, TrayIconId};
+
+    fn click(button: MouseButton, button_state: MouseButtonState) -> TrayIconEvent {
+        TrayIconEvent::Click {
+            id: TrayIconId::new(TRAY_ID),
+            position: PhysicalPosition::new(100.0, 20.0),
+            rect: Rect {
+                position: PhysicalPosition::new(90.0, 4.0),
+                size: PhysicalSize::new(24, 24),
+            },
+            button,
+            button_state,
+        }
+    }
+
+    #[test]
+    fn maps_left_and_right_clicks_only_on_button_up() {
+        assert!(matches!(
+            map_tray_event(click(MouseButton::Left, MouseButtonState::Up)),
+            Some(RawTrayEvent::LeftClick { .. })
+        ));
+        assert!(matches!(
+            map_tray_event(click(MouseButton::Right, MouseButtonState::Up)),
+            Some(RawTrayEvent::RightClick { .. })
+        ));
+        assert_eq!(
+            map_tray_event(click(MouseButton::Left, MouseButtonState::Down)),
+            None
+        );
+        assert_eq!(
+            map_tray_event(click(MouseButton::Right, MouseButtonState::Down)),
+            None
+        );
+        assert_eq!(
+            map_tray_event(click(MouseButton::Middle, MouseButtonState::Up)),
+            None
+        );
+    }
 }

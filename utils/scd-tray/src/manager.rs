@@ -11,9 +11,11 @@ use crate::action::{
 };
 use crate::driver::{TrayBackend, TrayDriver};
 use crate::icon::TrayIconImage;
-use crate::menu::{MenuState, diff_menu};
+use crate::menu::{MenuState, diff_menu, truncate_tooltip};
+use crate::menu_panel::MenuPanelHandle;
 use crate::popover::PopoverState;
-use crate::taskbar::TaskbarHandle;
+use crate::rpc::OpenRouteArgs;
+use crate::taskbar::{TaskbarHandle, TaskbarState};
 
 pub type ActionCallback = Arc<dyn Fn(TrayAction) + Send + Sync>;
 pub type AvailabilityCallback = Arc<dyn Fn(bool) + Send + Sync>;
@@ -26,6 +28,7 @@ pub struct TrayStatus {
     pub backend: TrayBackend,
     pub reason: Option<String>,
     pub close_decision: CloseDecision,
+    pub popover_open: bool,
 }
 
 pub(crate) struct State {
@@ -36,6 +39,8 @@ pub(crate) struct State {
     pub(crate) unread: bool,
     pub(crate) available: bool,
     pub(crate) reason: Option<String>,
+    pub(crate) popover_open: bool,
+    pub(crate) menu_dark: bool,
 }
 
 pub(crate) struct Manager {
@@ -45,10 +50,12 @@ pub(crate) struct Manager {
     slice: Slice<TrayStatus>,
     pub(crate) popover_event: Event<TrayAnchor>,
     close_prompt_event: Event<()>,
+    pub(crate) navigate_event: Event<OpenRouteArgs>,
     pub(crate) shell_tx: broadcast::Sender<TrayShellEvent>,
     pub(crate) on_action: ActionCallback,
     on_availability: Option<AvailabilityCallback>,
     taskbar: Mutex<Option<TaskbarHandle>>,
+    pub(crate) menu_panel: Mutex<Option<MenuPanelHandle>>,
     pub(crate) popover: PopoverState,
 }
 
@@ -63,6 +70,7 @@ impl Manager {
         slice: Slice<TrayStatus>,
         popover_event: Event<TrayAnchor>,
         close_prompt_event: Event<()>,
+        navigate_event: Event<OpenRouteArgs>,
         shell_tx: broadcast::Sender<TrayShellEvent>,
         on_action: ActionCallback,
         on_availability: Option<AvailabilityCallback>,
@@ -82,14 +90,18 @@ impl Manager {
                 unread: false,
                 available,
                 reason,
+                popover_open: false,
+                menu_dark: true,
             }),
             slice,
             popover_event,
             close_prompt_event,
+            navigate_event,
             shell_tx,
             on_action,
             on_availability,
             taskbar: Mutex::new(None),
+            menu_panel: Mutex::new(None),
             popover,
         }
     }
@@ -113,31 +125,31 @@ impl Manager {
     }
 
     pub(crate) fn sync_menu(&self, next: MenuState) {
-        let changes = {
+        let (changes, taskbar_state) = {
             let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             let changes = diff_menu(&state.menu, &next);
             if changes.is_empty() {
                 return;
             }
-            state.menu = next;
-            changes
+            let taskbar_state = TaskbarState::from(&next);
+            state.menu = next.clone();
+            (changes, taskbar_state)
         };
         self.driver.apply_menu(&changes);
+        self.driver.sync_menu_state(&next);
         if let Some(taskbar) = self
             .taskbar
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .as_ref()
         {
-            taskbar.sync(next);
+            taskbar.sync(taskbar_state);
         }
     }
 
-    pub(crate) fn menu_state(&self) -> MenuState {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .menu
+    pub(crate) fn taskbar_state(&self) -> TaskbarState {
+        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        TaskbarState::from(&state.menu)
     }
 
     pub(crate) fn set_close_preference(&self, preference: ClosePreference) -> TrayStatus {
@@ -155,6 +167,28 @@ impl Manager {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .left_click = action;
+    }
+
+    pub(crate) fn set_popover_open(&self, open: bool) {
+        let next = {
+            let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            if state.popover_open == open {
+                return;
+            }
+            state.popover_open = open;
+            self.snapshot(&state)
+        };
+        self.publish(next);
+    }
+
+    pub(crate) fn flip_popover_open(&self) -> bool {
+        let (open, next) = {
+            let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            state.popover_open = !state.popover_open;
+            (state.popover_open, self.snapshot(&state))
+        };
+        self.publish(next);
+        open
     }
 
     pub(crate) fn set_unread(&self, unread: bool) {
@@ -187,7 +221,12 @@ impl Manager {
     }
 
     pub(crate) fn set_tooltip(&self, tooltip: &str) {
-        self.driver.set_tooltip(tooltip);
+        let safe = truncate_tooltip(tooltip);
+        self.driver.set_tooltip(&safe);
+    }
+
+    pub(crate) fn set_bar_title(&self, title: Option<&str>) {
+        self.driver.set_bar_title(title);
     }
 
     pub(crate) fn set_availability(&self, available: bool, reason: Option<String>) {
@@ -218,6 +257,14 @@ impl Manager {
 
     pub(crate) fn shutdown(&self) {
         self.popover.persist();
+        if let Some(panel) = self
+            .menu_panel
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
+        {
+            panel.shutdown();
+        }
         if let Some(taskbar) = self
             .taskbar
             .lock()
@@ -235,6 +282,7 @@ impl Manager {
             backend: self.backend,
             reason: state.reason.clone(),
             close_decision: decide_close(state.close_preference, state.available),
+            popover_open: state.popover_open,
         }
     }
 

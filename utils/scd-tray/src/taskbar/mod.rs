@@ -5,13 +5,32 @@ mod glyph;
 #[cfg(target_os = "windows")]
 mod toolbar;
 
+use sc_i18n::Lang;
+
+use crate::menu::MenuState;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct TaskbarState {
+    pub(crate) lang: Lang,
+    pub(crate) has_track: bool,
+    pub(crate) playing: bool,
+}
+
+impl From<&MenuState> for TaskbarState {
+    fn from(menu: &MenuState) -> Self {
+        Self {
+            lang: menu.lang,
+            has_track: menu.has_track,
+            playing: menu.playing,
+        }
+    }
+}
+
 #[cfg(target_os = "windows")]
 pub(crate) use self::toolbar::TaskbarHandle;
 
 #[cfg(not(target_os = "windows"))]
 use crate::manager::ActionCallback;
-#[cfg(not(target_os = "windows"))]
-use crate::menu::MenuState;
 #[cfg(not(target_os = "windows"))]
 use crate::platform::MainThread;
 
@@ -24,12 +43,12 @@ impl TaskbarHandle {
         _hwnd: isize,
         _dispatch: Option<MainThread>,
         _on_action: ActionCallback,
-        _initial: MenuState,
+        _initial: TaskbarState,
     ) -> Option<Self> {
         None
     }
 
-    pub(crate) fn sync(&self, _next: MenuState) {}
+    pub(crate) fn sync(&self, _next: TaskbarState) {}
 
     pub(crate) fn shutdown(&self) {}
 }
