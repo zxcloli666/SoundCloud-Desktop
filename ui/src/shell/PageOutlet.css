@@ -1,0 +1,47 @@
+.sh-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.sh-page__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 28px 32px;
+}
+
+.sh-top-btn {
+  position: fixed;
+  right: calc(var(--right-dock) + 24px);
+  bottom: calc(var(--dock-height) + 18px);
+  z-index: 25;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--shell-line-hi);
+  background: rgb(var(--surface-hi) / 0.94);
+  color: var(--ui-text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgb(var(--shade) / calc(0.45 * var(--shade-alpha)));
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition:
+    opacity 180ms var(--ease-apple),
+    transform 180ms var(--ease-apple),
+    color 140ms var(--ease-apple);
+}
+
+.sh-top-btn.is-shown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.sh-top-btn:hover {
+  color: var(--color-accent);
+}

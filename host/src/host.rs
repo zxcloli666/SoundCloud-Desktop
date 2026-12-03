@@ -89,6 +89,8 @@ impl Host {
         };
         let mut builder = App::builder(config, Handle::current(), ports);
         let mut handles = modules::register(&mut builder, setup, opener, storage)?;
+        handles.tasks.push(crate::ui_shell::register(&mut builder));
+        handles.tasks.push(crate::ui_player::register(&mut builder));
         let app = builder.build();
         scd_voice_agent::bind(&app);
         crate::news::bind(&app);

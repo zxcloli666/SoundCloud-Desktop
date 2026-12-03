@@ -1,0 +1,144 @@
+import { memo, useRef, useState } from 'react';
+import { rpc, useSlice } from '../core';
+import { useT } from '../i18n';
+import { navigate, usePathname } from '../router';
+import { ClockIcon, CloseIcon, SearchIcon } from '../ui';
+import './GlobalSearch.css';
+
+const IS_MAC = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform);
+const SC_URL_RE = /https?:\/\/(?:www\.|m\.|on\.)?soundcloud\.com\/\S+/i;
+
+function sameHistory(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+export const GlobalSearch = memo(function GlobalSearch() {
+  const t = useT();
+  const pathname = usePathname();
+  const q = useSlice('library.search', (s) => s?.typed.text ?? '');
+  const history = useSlice('library.search', (s) => s?.history ?? [], sameHistory);
+  const [focused, setFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const isUrl = SC_URL_RE.test(q);
+  const showHistory = focused && q.trim() === '' && history.length > 0;
+
+  const ensureSearchRoute = () => {
+    if (pathname !== '/search') navigate('/search');
+  };
+
+  const setQuery = (text: string, now = false) => {
+    void rpc('library.type', { box: 'search', text, now }).catch(() => {});
+  };
+
+  const pick = (item: string) => {
+    setQuery(item, true);
+    ensureSearchRoute();
+    setFocused(false);
+    inputRef.current?.blur();
+  };
+
+  return (
+    <div data-ui="search" className="sh-search">
+      <div className="sh-search__box" data-focused={focused || undefined}>
+        <SearchIcon size={16} />
+        <input
+          ref={inputRef}
+          id="global-search-input"
+          value={q}
+          placeholder={t('searchPlaceholder')}
+          spellCheck={false}
+          aria-label={t('navSearch')}
+          className="sh-search__input"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={(event) => {
+            const next = event.target.value;
+            setQuery(next);
+            if (next) ensureSearchRoute();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              const trimmed = q.trim();
+              if (!isUrl && trimmed.length >= 2) {
+                void rpc('library.search_remember', { q: trimmed }).catch(() => {});
+              }
+              setQuery(q, true);
+              ensureSearchRoute();
+              event.currentTarget.blur();
+            } else if (event.key === 'Escape') {
+              event.currentTarget.blur();
+            }
+          }}
+        />
+        {isUrl && <span className="sh-search__url">{t('searchUrlHint')}</span>}
+        {q ? (
+          <button
+            type="button"
+            className="sh-search__clear"
+            aria-label={t('clear')}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setQuery('', true)}
+          >
+            <CloseIcon size={12} />
+          </button>
+        ) : (
+          !focused && (
+            <kbd className="sh-search__kbd" data-ui="kbd">
+              {IS_MAC ? '⌘ K' : 'Ctrl K'}
+            </kbd>
+          )
+        )}
+      </div>
+
+      {showHistory && (
+        <div className="sh-search__drop" role="listbox">
+          <div className="sh-search__drop-head">
+            <span>{t('searchHistory')}</span>
+            <button
+              type="button"
+              className="sh-search__drop-clear"
+              onMouseDown={(event) => {
+                event.preventDefault();
+                void rpc('library.search_clear').catch(() => {});
+              }}
+            >
+              {t('searchClearHistory')}
+            </button>
+          </div>
+          {history.slice(0, 8).map((item) => (
+            <div
+              key={item}
+              role="option"
+              aria-selected={false}
+              className="sh-search__hist-row"
+              onMouseDown={(event) => {
+                event.preventDefault();
+                pick(item);
+              }}
+            >
+              <ClockIcon size={13} />
+              <span className="sh-search__hist-text">{item}</span>
+              <button
+                type="button"
+                className="sh-search__hist-del"
+                aria-label={t('clear')}
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  void rpc('library.search_forget', { q: item }).catch(() => {});
+                }}
+              >
+                <CloseIcon size={10} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+});

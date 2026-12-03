@@ -1,0 +1,112 @@
+.ui-menu {
+  position: fixed;
+  z-index: 120;
+  min-width: 172px;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid var(--shell-line-hi);
+  background: rgb(var(--surface-hi) / 0.94);
+  backdrop-filter: blur(var(--glass-blur-soft));
+  -webkit-backdrop-filter: blur(var(--glass-blur-soft));
+  box-shadow: var(--ui-menu-shadow);
+  animation: ui-menu-in 140ms var(--ease-apple);
+}
+
+html[data-perf="light"] .ui-menu {
+  background: rgb(var(--surface-hi));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: none;
+}
+
+.ui-menu__item {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ui-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 100ms var(--ease-apple),
+    color 100ms var(--ease-apple);
+}
+
+.ui-menu__item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ui-menu__item:focus-visible,
+.ui-menu__item:hover:not(:disabled) {
+  background: var(--ui-row-hover);
+  outline: none;
+}
+
+.ui-menu__item.is-active {
+  color: var(--color-accent);
+  background: rgb(var(--accent-rgb) / 0.1);
+}
+
+.ui-menu__item.is-danger {
+  color: rgb(var(--bad));
+}
+
+.ui-menu__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  flex-shrink: 0;
+  color: var(--ui-muted);
+}
+
+.ui-menu__item.is-active .ui-menu__icon,
+.ui-menu__item.is-danger .ui-menu__icon {
+  color: currentColor;
+}
+
+.ui-menu__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-menu__right {
+  font-size: 11px;
+  color: var(--ui-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ui-menu__sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--ui-sep);
+}
+
+@keyframes ui-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

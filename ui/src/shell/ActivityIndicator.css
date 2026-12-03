@@ -1,0 +1,152 @@
+.sh-act-pill {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--shell-line-hi);
+  background: var(--shell-fill);
+  color: var(--ui-text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 140ms var(--ease-apple),
+    border-color 140ms var(--ease-apple);
+}
+
+.sh-act-pill:hover {
+  background: var(--shell-fill-hi);
+}
+
+.sh-act-pill.is-warn {
+  border-color: rgb(var(--bad) / 0.42);
+  color: rgb(var(--bad));
+}
+
+.sh-act-pill__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent-glow);
+}
+
+.sh-act-pill.is-warn .sh-act-pill__dot {
+  background: rgb(var(--bad));
+  box-shadow: none;
+}
+
+.sh-act-pill__text {
+  white-space: nowrap;
+}
+
+.sh-act-pill__bar {
+  width: 30px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.14);
+  overflow: hidden;
+}
+
+.sh-act-pill__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: 999px;
+}
+
+.sh-act-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px;
+}
+
+.sh-act-pop__head {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-subtle);
+  padding: 2px 4px 0;
+}
+
+.sh-act-job {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgb(var(--ink) / 0.04);
+  border: 1px solid var(--shell-line);
+}
+
+.sh-act-job.is-clickable,
+.sh-act-chip.is-clickable {
+  cursor: pointer;
+}
+
+.sh-act-job.is-clickable:hover,
+.sh-act-chip.is-clickable:hover {
+  background: rgb(var(--ink) / 0.08);
+}
+
+.sh-act-job__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sh-act-job__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ui-text);
+}
+
+.sh-act-job__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sh-act-job__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.sh-act-job__val {
+  font-size: 11px;
+  color: var(--ui-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sh-act-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgb(var(--ink) / 0.04);
+  border: 1px solid var(--shell-line);
+  font-size: 12px;
+}
+
+.sh-act-chip__l,
+.sh-act-chip__r {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -1,0 +1,134 @@
+.sh-titlebar {
+  position: relative;
+  z-index: 50;
+  height: 56px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  user-select: none;
+  border-bottom: 1px solid var(--shell-line);
+  background: var(--shell-top);
+}
+
+.sh-titlebar__left,
+.sh-titlebar__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.sh-titlebar__center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.sh-brand {
+  display: flex;
+  align-items: center;
+}
+
+.sh-brand__img {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.sh-brand__name {
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink) / 0.88);
+  max-width: 140px;
+  padding-left: 10px;
+  opacity: 1;
+  transition:
+    max-width 360ms var(--ease-apple),
+    opacity 240ms ease,
+    padding-left 360ms var(--ease-apple);
+}
+
+.sh-brand__name.is-collapsed {
+  max-width: 0;
+  padding-left: 0;
+  opacity: 0;
+}
+
+.sh-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shell-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: var(--shell-fill);
+  color: rgb(var(--ink) / 0.62);
+  transition:
+    color 140ms var(--ease-apple),
+    background-color 140ms var(--ease-apple),
+    border-color 140ms var(--ease-apple);
+}
+
+.shell-btn:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.shell-btn:focus-visible,
+.shell-btn[aria-current="page"],
+.shell-btn:hover:not(:disabled) {
+  border-color: var(--shell-line-hi);
+  background: var(--shell-fill-hi);
+  color: rgb(var(--ink));
+  outline: none;
+}
+
+.sh-win-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.sh-win-btn {
+  width: 38px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.48);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    color 140ms var(--ease-apple),
+    background-color 140ms var(--ease-apple);
+}
+
+.sh-win-btn:hover {
+  color: rgb(var(--ink));
+  background: rgb(var(--ink) / 0.08);
+}
+
+.sh-win-btn.is-danger:hover {
+  color: #ffffff;
+  background: rgb(220 38 38 / 0.85);
+}

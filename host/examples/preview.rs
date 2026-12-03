@@ -46,6 +46,7 @@ async fn main() {
 
     let api = Server::start(fixtures::answer).await;
     let closed = Server::closed().await;
+    let theme_catalog = fixtures::themes::start_shipped_catalog().await;
     let mut setup = Setup::in_dir(dir.path());
     setup.api = endpoints(&api.base, &api.base, &closed);
     setup.bases = sc_cache::Bases {
@@ -59,6 +60,9 @@ async fn main() {
     setup.images_upstream = api.base.clone();
     setup.pay.base = api.base.clone();
     setup.news.raw_base = closed.clone();
+    setup.themes = scd_themes::ThemesConfig::system()
+        .with_raw_base(theme_catalog.base.clone())
+        .with_background_sync(false);
     setup.silent = true;
     setup.scrobble = sc_scrobble::Endpoints {
         lastfm_api: closed.clone(),
@@ -80,6 +84,7 @@ async fn main() {
 
     let _ = tokio::signal::ctrl_c().await;
     drop(host);
+    drop(theme_catalog);
     drop(api);
     drop(dir);
 }
@@ -96,6 +101,78 @@ async fn seed_live_state(host: &Host) {
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
+
+    let _ = rpc(
+        &client,
+        base,
+        &cookie,
+        "themes.refresh",
+        json!({ "manual": true }),
+    )
+    .await;
+    if let Ok(theme_id) = std::env::var("SCD_PREVIEW_THEME")
+        && !theme_id.trim().is_empty()
+    {
+        let id = theme_id.trim();
+        let _ = rpc(
+            &client,
+            base,
+            &cookie,
+            "themes.install",
+            json!({ "id": id }),
+        )
+        .await;
+        let _ = rpc(
+            &client,
+            base,
+            &cookie,
+            "themes.activate",
+            json!({ "id": id }),
+        )
+        .await;
+    }
+    if let Ok(lang) = std::env::var("SCD_PREVIEW_LANG")
+        && !lang.trim().is_empty()
+    {
+        let _ = rpc(
+            &client,
+            base,
+            &cookie,
+            "settings.patch",
+            json!({ "language": lang.trim() }),
+        )
+        .await;
+    }
+
+    let _ = rpc(
+        &client,
+        base,
+        &cookie,
+        "settings.desktop_pin_playlist",
+        json!({
+            "playlist": {
+                "urn": "soundcloud:playlists:501",
+                "title": "Night Drive",
+                "artworkUrl": "https://i1.sndcdn.com/artworks-nightcall-t200x200.png"
+            }
+        }),
+    )
+    .await;
+    let _ = rpc(
+        &client,
+        base,
+        &cookie,
+        "settings.desktop_pin_artist",
+        json!({
+            "artist": {
+                "id": "11",
+                "name": "Kavinsky",
+                "avatarUrl": "https://i1.sndcdn.com/artworks-resonance-t200x200.png",
+                "path": "/artist/11"
+            }
+        }),
+    )
+    .await;
 
     let _ = rpc(
         &client,
@@ -189,7 +266,9 @@ async fn rpc(client: &Client, base: &str, cookie: &str, method: &str, args: Valu
         .await
         .expect("rpc request");
     if !res.status().is_success() {
-        eprintln!("preview seed {method}: {}", res.status());
+        let status = res.status();
+        let body = res.text().await.unwrap_or_default();
+        eprintln!("preview seed {method}: {status} {body}");
         return Value::Null;
     }
     res.json().await.unwrap_or(Value::Null)
