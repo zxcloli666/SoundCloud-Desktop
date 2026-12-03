@@ -407,6 +407,7 @@ export type LibraryPlaylistArrange = { playlist: string, mode: LibraryArrangeMod
 export type LibraryPlaylistCreate = { title: string, sharing?: Visibility, tracks?: Array<string>, };
 export type LibraryPlaylistDetails = { playlist: string, title: string, description?: string, };
 export type LibraryPlaylistItem = { urn: string, title: string, owner: string, coverRaw: string | null, trackCount: number | null, likesCount: number | null, sharing: string | null, releaseKind: PlaylistKind | null, genre: string | null, };
+export type LibraryPlaylistMove = { playlist: string, from: number, to: number, };
 export type LibraryPlaylistOrder = { playlist: string, tracks: Array<string>, };
 export type LibraryPlaylistTrack = { playlist: string, track: string, place?: PlaylistPlace, };
 export type LibraryRandom = { kind: RandomKind, };
@@ -1404,6 +1405,7 @@ export type Methods = {
   "library.playlist_details": { args: LibraryPlaylistDetails, out: null };
   "library.playlist_drop_copies": { args: LibraryDropCopies, out: Array<string> };
   "library.playlist_duplicates": { args: LibraryUrn, out: Array<DuplicateGroup> };
+  "library.playlist_move_track": { args: LibraryPlaylistMove, out: boolean };
   "library.playlist_order": { args: LibraryPlaylistOrder, out: boolean };
   "library.playlist_remove": { args: LibraryPlaylistTrack, out: null };
   "library.playlist_save_sort": { args: LibraryUrn, out: Array<string> };
