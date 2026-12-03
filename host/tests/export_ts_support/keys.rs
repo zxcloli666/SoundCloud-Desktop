@@ -115,6 +115,10 @@ pub const SLICES: &[&str] = &[
     sc_news::BANNER_KEY,
     sc_chat_app::EMBEDS_FAMILY,
     sc_chat_app::DROP_KEY,
+    scd_host::UI_SHELL_KEY,
+    scd_host::UI_TOASTS_KEY,
+    scd_host::UI_PLAYER_TRACK_KEY,
+    scd_host::UI_PLAYER_REACTIONS_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[

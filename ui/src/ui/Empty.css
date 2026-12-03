@@ -1,0 +1,65 @@
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 56px 24px;
+  margin: auto;
+  max-width: 420px;
+}
+
+.ui-empty--compact {
+  padding: 28px 16px;
+  gap: 10px;
+}
+
+.ui-empty__glyph {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  border: 1px solid var(--shell-line-hi);
+  background: var(--shell-fill);
+  color: var(--color-accent);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 12px 32px -14px var(--color-accent-glow);
+}
+
+.ui-empty--compact .ui-empty__glyph {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+.ui-empty__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ui-empty__title {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--ui-text);
+}
+
+.ui-empty--compact .ui-empty__title {
+  font-size: 14px;
+}
+
+.ui-empty__hint {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ui-muted);
+}
+
+.ui-empty__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}

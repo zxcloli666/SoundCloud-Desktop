@@ -1,0 +1,179 @@
+use std::collections::HashMap;
+use std::fs;
+use std::net::Ipv4Addr;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpListener;
+use tokio::task::JoinHandle;
+
+const REV: &str = "1111111111111111111111111111111111111111";
+
+pub struct ThemeCatalogServer {
+    pub base: String,
+    task: JoinHandle<()>,
+}
+
+impl Drop for ThemeCatalogServer {
+    fn drop(&mut self) {
+        self.task.abort();
+    }
+}
+
+pub async fn start_shipped_catalog() -> ThemeCatalogServer {
+    let root = themes_root();
+    let mut files: HashMap<String, Vec<u8>> = HashMap::new();
+    let mut entries = Vec::new();
+
+    if let Ok(read_dir) = fs::read_dir(&root) {
+        let mut dirs: Vec<PathBuf> = read_dir
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|p| p.is_dir() && p.join("theme.json").is_file())
+            .collect();
+        dirs.sort();
+        for dir in dirs {
+            if let Some(entry) = load_theme(&dir, &mut files) {
+                entries.push(entry);
+            }
+        }
+    }
+
+    let index = json!({
+        "schema": 1,
+        "generated": "2026-12-03T00:00:00Z",
+        "rev": REV,
+        "themes": entries,
+        "revoked": []
+    });
+    files.insert(
+        "/refs/heads/themes-dist/v1/index.json".to_owned(),
+        serde_json::to_vec(&index).unwrap(),
+    );
+
+    let files = Arc::new(files);
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let task = tokio::spawn(async move {
+        loop {
+            let Ok((mut stream, _)) = listener.accept().await else {
+                return;
+            };
+            let files = Arc::clone(&files);
+            tokio::spawn(async move {
+                let mut buf = [0u8; 4096];
+                let n = stream.read(&mut buf).await.unwrap_or(0);
+                let req = String::from_utf8_lossy(&buf[..n]);
+                let path = req
+                    .lines()
+                    .next()
+                    .and_then(|line| line.split_whitespace().nth(1))
+                    .unwrap_or("");
+                match files.get(path) {
+                    Some(bytes) => {
+                        let head = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                            bytes.len()
+                        );
+                        let _ = stream.write_all(head.as_bytes()).await;
+                        let _ = stream.write_all(bytes).await;
+                    }
+                    None => {
+                        let _ = stream
+                            .write_all(
+                                b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                            )
+                            .await;
+                    }
+                }
+            });
+        }
+    });
+
+    ThemeCatalogServer {
+        base: format!("http://127.0.0.1:{port}"),
+        task,
+    }
+}
+
+fn themes_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .join("themes")
+}
+
+fn sha(bytes: &[u8]) -> String {
+    hex::encode(Sha256::digest(bytes))
+}
+
+fn load_theme(dir: &Path, files: &mut HashMap<String, Vec<u8>>) -> Option<Value> {
+    let meta: Value = serde_json::from_slice(&fs::read(dir.join("theme.json")).ok()?).ok()?;
+    let id = meta["id"].as_str()?.to_owned();
+    let css = fs::read(dir.join("theme.css")).ok()?;
+    let css_sha = sha(&css);
+    let mut total_size = css.len();
+    files.insert(format!("/{REV}/themes/{id}/theme.css"), css);
+
+    let mut assets = Vec::new();
+    let assets_dir = dir.join("assets");
+    if let Ok(read_dir) = fs::read_dir(&assets_dir) {
+        let mut paths: Vec<PathBuf> = read_dir
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|p| p.is_file())
+            .collect();
+        paths.sort();
+        for path in paths {
+            let name = path.file_name()?.to_str()?.to_owned();
+            let bytes = fs::read(&path).ok()?;
+            let digest = sha(&bytes);
+            total_size += bytes.len();
+            let rel = format!("assets/{name}");
+            files.insert(format!("/{REV}/themes/{id}/{rel}"), bytes.clone());
+            assets.push(json!({
+                "path": rel,
+                "sha256": digest,
+                "size": bytes.len(),
+            }));
+        }
+    }
+
+    let preview = fs::read(dir.join("preview.webp")).unwrap_or_default();
+    let preview_sha = sha(&preview);
+    let preview_len = preview.len();
+    files.insert(format!("/{REV}/themes/{id}/preview.webp"), preview);
+
+    let hash = sha(format!("{id}:{css_sha}:{total_size}").as_bytes());
+    let mut obj = meta;
+    let map = obj.as_object_mut()?;
+    map.remove("$schema");
+    map.remove("minApp");
+    map.insert("rev".to_owned(), json!(REV));
+    map.insert("updated".to_owned(), json!("2026-12-03T00:00:00Z"));
+    map.insert("hash".to_owned(), json!(hash));
+    map.insert("size".to_owned(), json!(total_size));
+    map.insert(
+        "preview".to_owned(),
+        json!({
+            "path": "preview.webp",
+            "sha256": preview_sha,
+            "size": preview_len,
+            "width": 1280,
+            "height": 800,
+        }),
+    );
+    map.insert(
+        "css".to_owned(),
+        json!({
+            "path": "theme.css",
+            "sha256": css_sha,
+            "size": files[&format!("/{REV}/themes/{id}/theme.css")].len(),
+        }),
+    );
+    map.insert("assets".to_owned(), Value::Array(assets));
+    Some(obj)
+}

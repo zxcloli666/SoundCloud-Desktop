@@ -115,4 +115,11 @@ pub const NAMED: &[&str] = &[
     "TrackEntity",
     "WaveformBars",
     "WaveformBarsArgs",
+    "ShellState",
+    "ShellOpenArgs",
+    "ShellToast",
+    "ToastTone",
+    "ToastIdArgs",
+    "PlayerTrackView",
+    "PlayerReactionsView",
 ];

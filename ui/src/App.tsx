@@ -1,13 +1,5 @@
-import { AppInfoPanel } from './AppInfoPanel';
-import { Titlebar } from './Titlebar';
+import { AppShell } from './shell/AppShell';
 
 export function App() {
-  return (
-    <>
-      <Titlebar />
-      <main>
-        <AppInfoPanel />
-      </main>
-    </>
-  );
+  return <AppShell />;
 }

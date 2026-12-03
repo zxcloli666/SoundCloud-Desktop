@@ -28,6 +28,9 @@ mod setup;
 mod shell;
 mod tray;
 mod tray_state;
+mod ui_player;
+mod ui_shell;
+mod ui_toasts;
 mod updates;
 mod voice;
 
@@ -37,3 +40,9 @@ pub use host::Host;
 pub use pay::PaySetup;
 pub use setup::{DiagSetup, Setup};
 pub use tray::{OPEN_PLAYLIST_PICKER_EVENT, OpenPlaylistPickerArgs};
+pub use ui_player::{
+    PlayerReactionsView, PlayerTrackView, UI_PLAYER_REACTIONS_KEY, UI_PLAYER_TRACK_KEY,
+};
+pub use ui_shell::{
+    ShellOpenArgs, ShellState, ShellToast, ToastIdArgs, ToastTone, UI_SHELL_KEY, UI_TOASTS_KEY,
+};

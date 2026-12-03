@@ -169,6 +169,11 @@ html[data-perf="light"] .ui-seek__playhead {
   z-index: 4;
 }
 
+.ui-seek__needle[hidden],
+.ui-seek__tip[hidden] {
+  display: none;
+}
+
 .ui-seek__delta {
   color: var(--color-accent);
 }
@@ -234,6 +239,29 @@ html[data-perf="light"] .ui-seek__playhead {
 
 .ui-seek__dur--btn:hover {
   color: var(--ui-text);
+}
+
+.ui-seek--inline {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ui-seek--inline > .npb-lane > .ui-seek__interactive {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-seek--inline .ui-seek__bars {
+  height: 18px;
+  gap: 2px;
+}
+
+.ui-seek--inline .ui-seek__bars > .ui-seek__bar {
+  border-radius: 1.5px;
 }
 
 @keyframes ui-seek-scan {

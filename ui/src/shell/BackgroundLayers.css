@@ -1,0 +1,129 @@
+.sh-wall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.sh-wall__img,
+.sh-wall__vignette,
+.sh-wall__dim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sh-wall__img {
+  object-fit: cover;
+  user-select: none;
+}
+
+.sh-wall__dim {
+  background: rgb(var(--paper));
+}
+
+[data-ui="page-glow"] {
+  --glow-k: 1;
+  --orb-a: 0.13;
+  --orb-b: 0.08;
+  --orb-c: 0.09;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+[data-ui="page-glow"][data-level="off"] {
+  --glow-k: 0;
+}
+
+[data-scheme="white"] [data-ui="page-glow"]:not([data-level="off"]) {
+  --glow-k: 0.55;
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--orb) 0%,
+    color-mix(in srgb, var(--orb) 72%, transparent) 22%,
+    color-mix(in srgb, var(--orb) 36%, transparent) 48%,
+    color-mix(in srgb, var(--orb) 12%, transparent) 72%,
+    transparent 100%
+  );
+}
+
+.glow-orb-a {
+  --orb: var(--glow-a);
+  top: calc(8% - 34vmax);
+  left: calc(30% - 34vmax);
+  width: 68vmax;
+  height: 68vmax;
+  opacity: calc(var(--orb-a) * var(--glow-k));
+}
+
+.glow-orb-b {
+  --orb: var(--glow-b);
+  top: calc(30% - 32vmax);
+  left: calc(98% - 32vmax);
+  width: 64vmax;
+  height: 64vmax;
+  opacity: calc(var(--orb-b) * var(--glow-k));
+}
+
+.glow-orb-c {
+  --orb: var(--glow-c);
+  top: calc(108% - 38vmax);
+  left: calc(56% - 38vmax);
+  width: 76vmax;
+  height: 76vmax;
+  opacity: calc(var(--orb-c) * var(--glow-k));
+}
+
+[data-ui="page-glow"][data-drift] .glow-orb {
+  will-change: transform;
+  animation: sh-glow-drift 32s ease-in-out infinite;
+}
+
+[data-ui="page-glow"][data-drift] .glow-orb-b {
+  animation-duration: 40s;
+  animation-delay: -12s;
+}
+
+[data-ui="page-glow"][data-drift] .glow-orb-c {
+  animation-duration: 48s;
+  animation-delay: -24s;
+}
+
+.sh-ambient {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 360px;
+  opacity: 0.055;
+  filter: blur(96px);
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
+}
+
+@keyframes sh-glow-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  33% {
+    transform: translate3d(3%, 4%, 0);
+  }
+  66% {
+    transform: translate3d(-3%, 2%, 0);
+  }
+}

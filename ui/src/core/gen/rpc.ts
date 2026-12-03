@@ -671,6 +671,7 @@ export type PlayerPreviewStop = { fadeMs: number | undefined, kind: PlayerPrevie
 export type PlayerPreviewVolume = { volume: number, };
 export type PlayerQueue = { tracks: Array<string>, index: number | null, detached: boolean, origins: { [key in string]: QueueOrigin }, context: QueueContext | null, shuffle: boolean, repeat: RepeatMode, playNext: number, };
 export type PlayerRate = { rate: number, };
+export type PlayerReactionsView = { urn: string | null, usable: boolean, liked: boolean, superliked: boolean, disliked: boolean, };
 export type PlayerRepeat = { mode: RepeatMode, };
 export type PlayerSeek = { pos: number, };
 export type PlayerShuffle = { on: boolean, };
@@ -678,6 +679,7 @@ export type PlayerSink = { name: string, description: string, isDefault: boolean
 export type PlayerSleep = { kind: SleepKind | null, endsAt: number | null, };
 export type PlayerSleepStart = { minutes: number, };
 export type PlayerTrack = { track: Track, };
+export type PlayerTrackView = { urn: string | null, isLocal: boolean, title: string, artist: string, coverRaw: string | null, primaryArtistId: string | null, userUrn: string | null, quality: string | null, durationMs: number, };
 export type PlayerTracks = { tracks: Array<Track>, };
 export type PlayerVolume = { volume: number, };
 export type Playlist = { kind?: PlaylistKind | null, id: number, urn: string, title: string, permalink_url?: string | null, description?: string | null, duration: number, artwork_url?: string | null, genre?: string | null, tag_list?: string | null, track_count: number, likes_count?: number | null, repost_count?: number | null, release_year?: number | null, release_date?: string | null, label_name?: string | null, created_at?: string | null, last_modified?: string | null, sharing?: string | null, playlist_type?: string | null, user_favorite?: boolean | null, tracks: Array<Track>, user: User, };
@@ -840,6 +842,9 @@ export type Settings = { audioCacheLimitMB: number, imageCacheLimitMB: number, v
 export type SettingsPage = "microphone";
 export type SettingsPatch = Partial<Omit<Settings, "eqEnabled" | "eqGains" | "eqPreset" | "eqPreamp" | "eqCustomPresets">>;
 export type Sharing = "public" | "private" | "unknown";
+export type ShellOpenArgs = { open: boolean, };
+export type ShellState = { queueOpen: boolean, lyricsOpen: boolean, shortcutsOpen: boolean, };
+export type ShellToast = { id: number, tone: ToastTone, key: string, text: string | null, actionRoute: string | null, actionKey: string | null, };
 export type SkipReason = "disliked" | "hidden";
 export type SkipStuckAfterSec = 0 | 10 | 20 | 30 | 60;
 export type SleepKind = "time" | "track";
@@ -906,6 +911,8 @@ export type ThemePreview = { path: string, sha256: string, size: number, width: 
 export type ThemeScheme = "dark" | "white";
 export type Tier = "direct" | "relay" | "pro";
 export type TimelineBar = { key: string, plays: number, listenedMs: number, };
+export type ToastIdArgs = { id: number, };
+export type ToastTone = "info" | "ok" | "warn" | "bad";
 export type Tone = "ok" | "warn" | "fail" | "skip" | "pending";
 export type TopArtist = { artistName: string, artistUrn?: string | null, artworkUrl?: string | null, plays: number, tracks: number, listenedMs: number, };
 export type TopTrack = { trackUrn: string, title: string, artistName: string, artistUrn?: string | null, artworkUrl?: string | null, duration: number, plays: number, listenedMs: number, };
@@ -1646,7 +1653,15 @@ export type Methods = {
   "tray.start_drag": { args: null, out: null };
   "tray.status": { args: null, out: TrayStatus };
   "tray.toggle_popover": { args: null, out: null };
+  "ui.close_overlay": { args: null, out: ShellState };
+  "ui.dismiss_toast": { args: ToastIdArgs, out: null };
   "ui.open_playlist_picker": { args: OpenPlaylistPickerArgs, out: null };
+  "ui.set_lyrics_open": { args: ShellOpenArgs, out: ShellState };
+  "ui.set_queue_open": { args: ShellOpenArgs, out: ShellState };
+  "ui.set_shortcuts_open": { args: ShellOpenArgs, out: ShellState };
+  "ui.toggle_lyrics": { args: null, out: ShellState };
+  "ui.toggle_queue": { args: null, out: ShellState };
+  "ui.toggle_shortcuts": { args: null, out: ShellState };
   "updater.cancel": { args: null, out: UpdaterStatus };
   "updater.check": { args: null, out: UpdaterStatus };
   "updater.dismiss": { args: null, out: UpdaterStatus };
@@ -1819,6 +1834,10 @@ export type Slices = {
   "themes.look": LookSlice;
   "themes.trial": TrialSlice;
   "tray.status": TrayStatus;
+  "ui.player_reactions": PlayerReactionsView;
+  "ui.player_track": PlayerTrackView;
+  "ui.shell": ShellState;
+  "ui.toasts": Array<ShellToast>;
   "updater.status": UpdaterStatus;
   "video.now": VideoNow;
   "video.sync": VideoSync;

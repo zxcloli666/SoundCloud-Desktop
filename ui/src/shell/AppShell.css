@@ -1,0 +1,34 @@
+.sh-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background: var(--shell);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
+
+.sh-body {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  isolation: isolate;
+}
+
+.sh-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: var(--right-dock);
+  padding-bottom: calc(var(--dock-height) + 8px);
+  transition: padding-right 220ms var(--ease-apple);
+}
+
+.sh-main[data-scrolling="1"] * {
+  pointer-events: none;
+}

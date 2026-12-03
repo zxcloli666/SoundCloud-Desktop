@@ -1,4 +1,5 @@
 mod media;
+pub mod themes;
 
 use std::fs;
 use std::path::Path;
@@ -108,14 +109,20 @@ pub fn seed_profile(root: &Path) {
 }
 
 pub fn answer(hit: &Hit) -> Reply {
-    if let Some(target) = hit.header("x-target")
-        && let Ok(raw) = BASE64.decode(target.as_bytes())
-        && let Ok(url) = String::from_utf8(raw)
-        && url.ends_with(".json")
-    {
-        return Reply::json(200, &media::waveform_json(&url));
+    if let Some(target) = hit.header("x-target") {
+        if let Ok(raw) = BASE64.decode(target.as_bytes())
+            && let Ok(url) = String::from_utf8(raw)
+            && url.contains("wave.sndcdn.com")
+            && url.ends_with(".json")
+        {
+            return Reply::json(200, &media::waveform_json(&url));
+        }
+        return Reply::json(502, "{}");
     }
     let path = hit.path.split('?').next().unwrap_or("");
+    if path.starts_with("/x-target/") {
+        return Reply::json(502, "{}");
+    }
     match path {
         "/me" => Reply::json(
             200,
@@ -155,7 +162,7 @@ pub fn answer(hit: &Hit) -> Reply {
         "/me/likes/tracks" => Reply::json(
             200,
             &json!({
-                "collection": tracks().into_iter().take(3).collect::<Vec<_>>(),
+                "collection": [track_json(&SEEDS[0]), track_json(&SEEDS[2]), track_json(&SEEDS[4])],
                 "next_href": Value::Null,
             })
             .to_string(),
@@ -171,8 +178,14 @@ pub fn answer(hit: &Hit) -> Reply {
                 .next()
                 .and_then(|s| s.parse::<u64>().ok())
                 .filter(|&n| n >= 900);
+            let track_id = id
+                .rsplit([':', 'A'])
+                .next()
+                .and_then(|s| s.parse::<u64>().ok());
             let samples = if bulk_num.is_some() {
                 0x0000_4000
+            } else if let Some(seed) = track_id.and_then(|tid| SEEDS.iter().find(|s| s.id == tid)) {
+                ascii_samples(seed.duration_ms)
             } else {
                 0x001F_7F00
             };
@@ -206,6 +219,16 @@ fn track_json(seed: &TrackSeed) -> Value {
 
 fn cover_url(slug: &str) -> String {
     format!("https://i1.sndcdn.com/artworks-{slug}-t200x200.png")
+}
+
+fn ascii_samples(duration_ms: u64) -> u32 {
+    let mut n = ((duration_ms * 8) as u32) & 0x7F7F_7F7F;
+    while !n.to_le_bytes().iter().all(|&b| b < 0x80)
+        || !(n + 36).to_le_bytes().iter().all(|&b| b < 0x80)
+    {
+        n = n.saturating_add(1);
+    }
+    n
 }
 
 fn subscription_json() -> String {
