@@ -55,7 +55,12 @@ const ScrollGuard = memo(function ScrollGuard({
 });
 
 export const AppShell = memo(function AppShell() {
+  const pathname = usePathname();
   const hasWall = useSlice('wallpaper.state', (w) => Boolean(w?.url));
+  const authenticated = useSlice('auth.session', (s) => s?.loggedIn ?? true);
+  const deckVisible = useSlice('ui.home_layout', (l) => (l ? l.blocks.includes('river') : true));
+  const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
+  const hideNowPlaying = onHome || /^\/moments\/?$/.test(pathname);
   const mainRef = useRef<HTMLElement | null>(null);
 
   return (
@@ -74,7 +79,11 @@ export const AppShell = memo(function AppShell() {
         <ProfileScope id="sidebar">
           <Sidebar />
         </ProfileScope>
-        <main ref={mainRef} data-ui="main" className="sh-main">
+        <main
+          ref={mainRef}
+          data-ui="main"
+          className={hideNowPlaying ? 'sh-main is-deck' : 'sh-main'}
+        >
           <ScrollGuard mainRef={mainRef} />
           <ProfileScope id="page-outlet">
             <PageOutlet />
@@ -83,9 +92,11 @@ export const AppShell = memo(function AppShell() {
         <BackToTop target={mainRef} />
       </div>
 
-      <ProfileScope id="now-playing">
-        <NowPlayingBar />
-      </ProfileScope>
+      {!hideNowPlaying && (
+        <ProfileScope id="now-playing">
+          <NowPlayingBar />
+        </ProfileScope>
+      )}
 
       <ProfileScope id="queue-drawer">
         <QueueDrawer />

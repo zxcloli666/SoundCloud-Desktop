@@ -29,6 +29,10 @@
   transition: padding-right 220ms var(--ease-apple);
 }
 
+.sh-main.is-deck {
+  padding-bottom: 0;
+}
+
 .sh-main[data-scrolling="1"] * {
   pointer-events: none;
 }

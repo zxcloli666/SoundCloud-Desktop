@@ -211,6 +211,18 @@ async fn seed_live_state(host: &Host) {
         json!({ "volume": 72 }),
     )
     .await;
+    if let Ok(mode) = std::env::var("SCD_PREVIEW_REPEAT")
+        && !mode.trim().is_empty()
+    {
+        let _ = rpc(
+            &client,
+            base,
+            &cookie,
+            "player.set_repeat",
+            json!({ "mode": mode.trim() }),
+        )
+        .await;
+    }
     let _ = rpc(
         &client,
         base,

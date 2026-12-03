@@ -1,0 +1,131 @@
+.ui-trow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 66px;
+  padding: 0 10px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: rgb(var(--ink) / 0.03);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  contain: layout style;
+  transition:
+    background-color 140ms var(--ease-apple),
+    border-color 140ms var(--ease-apple);
+}
+
+.ui-trow.is-framed {
+  border-color: rgb(var(--ink) / 0.1);
+}
+
+.ui-trow:hover {
+  border-color: rgb(var(--ink) / 0.14);
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ui-trow.is-active {
+  border-color: rgb(var(--ink) / 0.2);
+  background: rgb(var(--ink) / 0.09);
+}
+
+.ui-trow:focus-visible {
+  border-color: rgb(var(--accent-rgb) / 0.65);
+}
+
+.ui-trow__art {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ui-trow.is-round .ui-trow__art {
+  border-radius: 999px;
+}
+
+.ui-trow__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ui-trow__fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: rgb(var(--ink) / 0.3);
+}
+
+.ui-trow__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.5);
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.ui-trow:hover .ui-trow__overlay,
+.ui-trow:focus-visible .ui-trow__overlay,
+.ui-trow.is-playing .ui-trow__overlay {
+  opacity: 1;
+}
+
+.ui-trow__info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ui-trow__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.22;
+  color: rgb(var(--ink) / 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-trow.is-active .ui-trow__title {
+  color: rgb(var(--ink));
+}
+
+.ui-trow__sub {
+  font-size: 12.5px;
+  line-height: 1.22;
+  color: var(--ui-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-trow__badge,
+.ui-trow__trailing {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ui-trow__dur {
+  flex-shrink: 0;
+  padding-right: 2px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+}

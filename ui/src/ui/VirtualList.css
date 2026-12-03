@@ -1,0 +1,30 @@
+.ui-vlist {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  contain: layout style;
+}
+
+.ui-vlist__inner {
+  position: relative;
+  width: 100%;
+}
+
+.ui-vlist__row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.ui-vgrid__row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+}
+
+.ui-vgrid__cell {
+  min-width: 0;
+}

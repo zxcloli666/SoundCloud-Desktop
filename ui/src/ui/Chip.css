@@ -1,0 +1,80 @@
+.ui-chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.72);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--ease-apple),
+    border-color 160ms var(--ease-apple),
+    color 160ms var(--ease-apple);
+}
+
+.ui-chip:hover {
+  border-color: rgb(var(--ink) / 0.14);
+  background: rgb(var(--ink) / 0.1);
+  color: rgb(var(--ink) / 0.95);
+}
+
+.ui-chip:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.ui-chip.is-active {
+  border-color: rgb(var(--accent-rgb) / 0.35);
+  background: rgb(var(--accent-rgb) / 0.14);
+  color: rgb(var(--ink));
+}
+
+.ui-chip__icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ui-chip__label {
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-chip__switch {
+  position: relative;
+  width: 22px;
+  height: 12px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.16);
+  flex-shrink: 0;
+  transition: background-color 180ms var(--ease-apple);
+}
+
+.ui-chip__switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.72);
+  transition:
+    transform 180ms var(--ease-apple),
+    background-color 180ms var(--ease-apple);
+}
+
+.ui-chip.is-active .ui-chip__switch {
+  background: var(--color-accent);
+}
+
+.ui-chip.is-active .ui-chip__switch::after {
+  transform: translateX(10px);
+  background: var(--color-accent-contrast);
+}

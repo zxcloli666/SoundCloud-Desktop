@@ -1,0 +1,31 @@
+.ui-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.72);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+}
+
+.ui-rating.is-art {
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(0 0 0 / 0.58);
+  color: rgb(255 255 255 / 0.9);
+}
+
+.ui-rating[data-hq="uq"] .ui-rating__q {
+  color: var(--ui-star-fg);
+}
+
+.ui-rating__vid {
+  display: inline-flex;
+  align-items: center;
+}

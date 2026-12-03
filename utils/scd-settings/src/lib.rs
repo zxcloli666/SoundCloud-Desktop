@@ -180,6 +180,22 @@ impl DesktopSettingsHandle {
         .unwrap_or_else(|_| self.get())
     }
 
+    pub fn set_layout(&self, scope: LayoutScope, entries: Vec<LayoutEntry>) -> DesktopSettings {
+        self.edit(|s| {
+            s.layouts.set(scope, entries);
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
+    pub fn reset_layout(&self, scope: LayoutScope) -> DesktopSettings {
+        self.edit(|s| {
+            s.layouts.reset(scope);
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
     pub(crate) fn edit(
         &self,
         change: impl FnOnce(&mut DesktopSettings) -> Result<(), String>,

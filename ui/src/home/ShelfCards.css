@@ -1,0 +1,132 @@
+.hs-act {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.58);
+  color: rgb(255 255 255 / 0.9);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.hs-act:hover {
+  background: rgb(0 0 0 / 0.78);
+  color: #ffffff;
+}
+
+.hs-heard {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.58);
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+}
+
+.hs-new-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.45);
+}
+
+.hs-age {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.58);
+  color: rgb(255 255 255 / 0.9);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hs-locked {
+  position: relative;
+  height: 136px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  overflow: hidden;
+}
+
+.hs-locked__tiles {
+  display: flex;
+  gap: 16px;
+  padding: 12px;
+  filter: blur(8px);
+  opacity: 0.72;
+  pointer-events: none;
+  user-select: none;
+}
+
+html[data-perf="light"] .hs-locked__tiles {
+  filter: none;
+  opacity: 0.28;
+}
+
+.hs-locked__tile {
+  width: 92px;
+  flex-shrink: 0;
+}
+
+.hs-locked__art {
+  aspect-ratio: 1;
+  border-radius: 11px;
+}
+
+.hs-locked__line {
+  margin-top: 8px;
+  height: 10px;
+  width: 72%;
+  border-radius: 4px;
+  background: rgb(var(--ink) / 0.2);
+}
+
+.hs-locked__veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--paper) / 0.92) 0%,
+    rgb(var(--paper) / 0.74) 44%,
+    rgb(var(--paper) / 0.2) 100%
+  );
+}
+
+.hs-locked__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.1);
+  color: rgb(var(--ink) / 0.72);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.hs-locked__copy {
+  min-width: 0;
+  max-width: 400px;
+}
+
+.hs-locked__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.92);
+}
+
+.hs-locked__desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ui-muted);
+}
