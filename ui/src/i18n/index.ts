@@ -1,17 +1,34 @@
 import { useCallback } from 'react';
 import { useSlice } from '../core';
 import type { Language } from '../core/gen/rpc';
-import { en, type MessageKey, type Messages } from './locales/en';
-import { es } from './locales/es';
-import { fr } from './locales/fr';
-import { ko } from './locales/ko';
-import { pt } from './locales/pt';
-import { ru } from './locales/ru';
-import { tr } from './locales/tr';
+import { en as baseEn } from './locales/en';
+import { es as baseEs } from './locales/es';
+import { fr as baseFr } from './locales/fr';
+import { ko as baseKo } from './locales/ko';
+import { libraryEn } from './locales/library/en';
+import { libraryEs } from './locales/library/es';
+import { libraryFr } from './locales/library/fr';
+import { libraryKo } from './locales/library/ko';
+import { libraryPt } from './locales/library/pt';
+import { libraryRu } from './locales/library/ru';
+import { libraryTr } from './locales/library/tr';
+import { pt as basePt } from './locales/pt';
+import { ru as baseRu } from './locales/ru';
+import { tr as baseTr } from './locales/tr';
 
-export type { MessageKey };
+const en = { ...baseEn, ...libraryEn };
+export type MessageKey = keyof typeof en;
+export type Messages = Record<MessageKey, string>;
 
-const LOCALES: Record<Language, Messages> = { en, ru, tr, ko, pt, es, fr };
+const LOCALES: Record<Language, Messages> = {
+  en,
+  ru: { ...baseRu, ...libraryRu },
+  tr: { ...baseTr, ...libraryTr },
+  ko: { ...baseKo, ...libraryKo },
+  pt: { ...basePt, ...libraryPt },
+  es: { ...baseEs, ...libraryEs },
+  fr: { ...baseFr, ...libraryFr },
+};
 
 export function translate(
   lang: Language,

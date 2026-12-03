@@ -5,7 +5,6 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
 } from 'react';
 import { createPortal } from 'react-dom';
 import './Menu.css';
@@ -43,8 +42,7 @@ function portalRoot(): HTMLElement {
   return document.getElementById('portal-root') ?? document.body;
 }
 
-export function Menu({
-  open,
+function MenuPortal({
   anchorRef,
   point,
   side = 'bottom',
@@ -55,19 +53,16 @@ export function Menu({
   onClose,
   children,
   className,
-}: MenuProps) {
+}: Omit<MenuProps, 'open'>) {
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const posRef = useRef<{ left: number; top: number } | null>(null);
 
   useLayoutEffect(() => {
-    if (!open) {
-      setPos(null);
-      return;
-    }
     const el = menuRef.current;
-    const rect = el?.getBoundingClientRect();
-    const mw = rect?.width ?? width ?? 220;
-    const mh = rect?.height ?? 180;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const mw = rect.width || width || 220;
+    const mh = rect.height || 180;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
@@ -94,11 +89,13 @@ export function Menu({
     if (left < PAD) left = PAD;
     if (top + mh > vh - PAD) top = Math.max(PAD, vh - mh - PAD);
     if (top < PAD) top = PAD;
-    setPos({ left, top });
-  }, [open, anchorRef, point, side, align, offset, width]);
+    posRef.current = { left, top };
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+    el.style.visibility = 'visible';
+  }, [anchorRef, point, side, align, offset, width]);
 
   useEffect(() => {
-    if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
       if (!target) return;
@@ -121,10 +118,9 @@ export function Menu({
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('resize', onClose);
     };
-  }, [open, anchorRef, onClose]);
+  }, [anchorRef, onClose]);
 
-  if (!open) return null;
-
+  const pos = posRef.current;
   const style: CSSProperties = {
     left: pos ? `${pos.left}px` : '-9999px',
     top: pos ? `${pos.top}px` : '-9999px',
@@ -145,6 +141,11 @@ export function Menu({
     </div>,
     portalRoot(),
   );
+}
+
+export function Menu({ open, ...rest }: MenuProps) {
+  if (!open) return null;
+  return <MenuPortal {...rest} />;
 }
 
 export function MenuItem({

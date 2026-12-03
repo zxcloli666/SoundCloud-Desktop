@@ -1,0 +1,85 @@
+.lib-list-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.lib-vlist {
+  flex: 1;
+  min-height: 0;
+}
+
+.lib-list-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lib-cols {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 28px;
+  padding: 0 14px 0 8px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ui-subtle);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.lib-cols__grip {
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.lib-cols__idx {
+  width: 30px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.lib-cols__art {
+  width: 42px;
+  flex-shrink: 0;
+}
+
+.lib-cols__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.lib-cols__stat {
+  display: inline-flex;
+  align-items: center;
+  width: 78px;
+  flex-shrink: 0;
+}
+
+.lib-cols__acts {
+  width: 124px;
+  flex-shrink: 0;
+}
+
+.lib-cols__dur {
+  display: inline-flex;
+  justify-content: flex-end;
+  width: 44px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .lib-cols__stat--likes {
+    display: none;
+  }
+}
+
+@media (max-width: 780px) {
+  .lib-cols__stat--plays {
+    display: none;
+  }
+}

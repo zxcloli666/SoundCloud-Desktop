@@ -1,0 +1,196 @@
+.lib-masthead {
+  border-radius: 22px;
+  border: 1px solid var(--shell-line);
+  background: var(--ui-card-bg);
+  padding: 24px 28px;
+}
+
+.lib-masthead__top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.lib-masthead__greet {
+  flex: 1;
+  min-width: 180px;
+}
+
+.lib-masthead__eyebrow {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ui-subtle);
+}
+
+.lib-masthead__title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ui-text);
+}
+
+.lib-masthead__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    transform 120ms ease;
+}
+
+.lib-masthead__cta:hover {
+  background: var(--color-accent-hover);
+}
+
+.lib-masthead__cta:active {
+  transform: scale(0.97);
+}
+
+.lib-masthead__cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.lib-masthead__sp {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--shell-line);
+}
+
+.lib-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.06);
+  color: var(--ui-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.lib-sync-pill__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.lib-sync-pill.is-warn {
+  color: rgb(var(--warn));
+}
+
+.lib-sync-pill.is-bad {
+  color: rgb(var(--bad));
+}
+
+.lib-sp__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.lib-sp__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ui-subtle);
+}
+
+.lib-sp__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 92px;
+}
+
+.lib-sp__bar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  animation: lib-sp-rise 520ms var(--ease-apple) both;
+  transition: opacity 240ms ease;
+}
+
+.lib-sp__bar.is-dim {
+  opacity: 0.42;
+}
+
+.lib-sp__track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.lib-sp__fill {
+  width: 100%;
+  border-radius: 7px 7px 2px 2px;
+  transform-origin: bottom;
+  transition: filter 200ms ease;
+}
+
+.lib-sp__bar.is-active .lib-sp__fill,
+.lib-sp__bar:hover .lib-sp__fill {
+  filter: saturate(1.22) brightness(1.08);
+}
+
+.lib-sp__name {
+  margin-top: 8px;
+  width: 100%;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ui-muted);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-sp__bar.is-active .lib-sp__name,
+.lib-sp__bar:hover .lib-sp__name {
+  color: var(--ui-text);
+}
+
+.lib-sp__pct {
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+  text-align: center;
+}
+
+@keyframes lib-sp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

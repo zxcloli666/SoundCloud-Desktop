@@ -1,0 +1,29 @@
+.lib-page {
+  width: 100%;
+  min-height: 100%;
+  background: radial-gradient(
+    ellipse 70% 260px at 50% -40px,
+    color-mix(in srgb, var(--lib-tint, var(--color-accent)) 14%, transparent),
+    transparent 75%
+  );
+}
+
+.lib-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 28px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.lib-empty-wrap {
+  padding: 24px 0;
+}
+
+.lib-empty-msg {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ui-subtle);
+}

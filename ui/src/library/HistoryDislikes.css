@@ -1,0 +1,199 @@
+.lib-htoolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.lib-hpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--shell-line);
+  border-radius: 999px;
+  background: var(--ui-card-bg);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.lib-hpill:hover {
+  background: var(--ui-row-hover);
+}
+
+.lib-hpill--danger:hover {
+  color: rgb(var(--bad));
+}
+
+.lib-hhead {
+  display: flex;
+  align-items: flex-end;
+  height: 62px;
+  padding: 0 12px 10px;
+}
+
+.lib-hhead__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ui-subtle);
+}
+
+.lib-hrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 62px;
+  padding: 0 14px;
+  border-radius: 14px;
+  transition: background 140ms ease;
+}
+
+.lib-hrow:hover {
+  background: rgb(var(--ink) / 0.045);
+}
+
+.lib-hrow.is-active {
+  background: rgb(var(--accent-rgb) / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.22);
+}
+
+.lib-hrow__art {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.05);
+  cursor: pointer;
+}
+
+.lib-hrow__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lib-hrow__fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--ui-subtle);
+}
+
+.lib-hrow__ov {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.44);
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.lib-hrow:hover .lib-hrow__ov,
+.lib-hrow__ov.is-playing {
+  opacity: 1;
+}
+
+.lib-hrow__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.lib-hrow.is-muted .lib-hrow__art,
+.lib-hrow.is-muted .lib-hrow__info {
+  opacity: 0.56;
+  filter: grayscale(0.4);
+}
+
+.lib-hrow__title,
+.lib-hrow__artist {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lib-hrow__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.lib-hrow.is-active .lib-hrow__title {
+  color: var(--color-accent);
+}
+
+.lib-hrow__artist {
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+
+.lib-hrow__time {
+  width: 56px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+}
+
+.lib-dislike-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--shell-line);
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.04);
+  color: var(--ui-muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.lib-dislike-btn:hover {
+  background: rgb(var(--ink) / 0.09);
+  color: var(--ui-text);
+}
+
+.lib-dislike-btn.is-on {
+  border-color: rgb(var(--bad) / 0.25);
+  color: var(--ui-text);
+}

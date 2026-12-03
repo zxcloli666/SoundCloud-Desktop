@@ -1,0 +1,235 @@
+import { type MouseEvent, memo, useCallback } from 'react';
+import { rpc, useSlice } from '../core';
+import type {
+  LibraryLocalItem,
+  LibraryPlaylistItem,
+  LibraryPlaySource,
+  LibraryTrackItem,
+  LibraryUserItem,
+  PlaylistKind,
+} from '../core/gen/rpc';
+import { type MessageKey, useT } from '../i18n';
+import { navigate } from '../router';
+import {
+  Card,
+  DiscIcon,
+  formatCount,
+  HardDriveIcon,
+  imageProxyUrl,
+  ListMusicIcon,
+  LockIcon,
+  PlayIcon,
+  TrackRating,
+} from '../ui';
+import { RowLikeLeaf } from './RowLikeLeaf';
+import './LibraryCards.css';
+
+export { RowLikeLeaf };
+
+const KIND_LABELS: Record<PlaylistKind, MessageKey> = {
+  playlist: 'libKindSet',
+  album: 'libKindAlbum',
+  ep: 'libKindEp',
+  single: 'libKindSingle',
+  compilation: 'libKindCompilation',
+  unknown: 'libKindSet',
+};
+
+export const LibraryTrackCard = memo(function LibraryTrackCard({
+  item,
+  source,
+  fixedLiked,
+  fixedSuperliked,
+}: {
+  item: LibraryTrackItem;
+  source: LibraryPlaySource;
+  fixedLiked?: boolean;
+  fixedSuperliked?: boolean;
+}) {
+  const active = useSlice('player.now', (n) => n?.track === item.urn);
+  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
+  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+
+  const onOpen = useCallback(() => {
+    void rpc('ui.library_play_track', { source, urn: item.urn }).catch(() => {});
+  }, [source, item.urn]);
+
+  const onTitleClick = useCallback(() => {
+    navigate(`/track/${encodeURIComponent(item.urn)}`);
+  }, [item.urn]);
+
+  return (
+    <Card
+      size="md"
+      width={150}
+      dataUi="track-card"
+      scrollKey={item.urn}
+      cover={cover}
+      title={item.title}
+      subtitle={item.artist}
+      active={active}
+      playing={playing}
+      onOpen={onOpen}
+      onTitleClick={onTitleClick}
+      bottomLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
+      action={
+        <RowLikeLeaf urn={item.urn} fixedLiked={fixedLiked} fixedSuperliked={fixedSuperliked} />
+      }
+    />
+  );
+});
+
+export const LibraryPlaylistCard = memo(function LibraryPlaylistCard({
+  item,
+  rail = false,
+}: {
+  item: LibraryPlaylistItem;
+  rail?: boolean;
+}) {
+  const t = useT();
+  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const active = useSlice(
+    'player.queue',
+    (q) => q?.context?.kind === 'playlist' && q.context.id === item.urn,
+  );
+  const playing = useSlice('player.now', (n) => Boolean(active && n?.playing));
+
+  const openPlaylist = useCallback(() => {
+    navigate(`/playlist/${encodeURIComponent(item.urn)}`);
+  }, [item.urn]);
+
+  const playPlaylist = useCallback(
+    (e: MouseEvent) => {
+      e.stopPropagation();
+      void rpc('ui.library_play_playlist', { urn: item.urn }).catch(() => {});
+    },
+    [item.urn],
+  );
+
+  const kindLabel = item.releaseKind ? t(KIND_LABELS[item.releaseKind]) : null;
+  const owner = item.owner || t('libUnknownArtist');
+
+  return (
+    <Card
+      size="md"
+      width={rail ? 150 : undefined}
+      dataUi="playlist-card"
+      scrollKey={item.urn}
+      cover={cover}
+      title={item.title}
+      subtitle={owner}
+      active={active}
+      playing={playing}
+      showPlayOverlay={false}
+      onOpen={openPlaylist}
+      onTitleClick={openPlaylist}
+      topLeft={
+        item.sharing === 'private' ? (
+          <span
+            data-scheme="dark"
+            title={t('libPrivate')}
+            aria-label={t('libPrivate')}
+            className="lib-pl-badge lib-pl-badge--priv"
+          >
+            <LockIcon size={11} />
+          </span>
+        ) : undefined
+      }
+      topRight={
+        kindLabel ? (
+          <span data-scheme="dark" className="lib-pl-badge">
+            <DiscIcon size={11} />
+            {kindLabel}
+          </span>
+        ) : undefined
+      }
+      bottomRight={
+        item.trackCount != null ? (
+          <span data-scheme="dark" className="lib-pl-badge">
+            <ListMusicIcon size={11} />
+            {item.trackCount}
+          </span>
+        ) : undefined
+      }
+      action={
+        <button
+          type="button"
+          data-scheme="dark"
+          aria-label={t('play')}
+          title={t('play')}
+          onClick={playPlaylist}
+          className="lib-pl-play"
+        >
+          <PlayIcon size={14} />
+        </button>
+      }
+    />
+  );
+});
+
+export const LibraryArtistCard = memo(function LibraryArtistCard({
+  item,
+  rail = false,
+}: {
+  item: LibraryUserItem;
+  rail?: boolean;
+}) {
+  const t = useT();
+  const cover = imageProxyUrl(item.avatarRaw, 't300x300');
+  const subtitle =
+    item.followers != null ? t('homeFollowers', { value: formatCount(item.followers) }) : undefined;
+
+  const openUser = useCallback(() => {
+    navigate(`/user/${encodeURIComponent(item.urn)}`);
+  }, [item.urn]);
+
+  return (
+    <Card
+      size="md"
+      width={rail ? 150 : undefined}
+      dataUi="shelf-card"
+      scrollKey={item.urn}
+      round={!rail}
+      cover={cover}
+      title={item.username}
+      subtitle={subtitle}
+      showPlayOverlay={false}
+      onOpen={openUser}
+      className={rail ? undefined : 'lib-user-card'}
+    />
+  );
+});
+
+export const LibraryLocalCard = memo(function LibraryLocalCard({
+  item,
+}: {
+  item: LibraryLocalItem;
+}) {
+  const active = useSlice('player.now', (n) => n?.track === item.urn);
+  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
+  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+
+  const onOpen = useCallback(() => {
+    void rpc('ui.library_play_track', { source: 'hubLocal', urn: item.urn }).catch(() => {});
+  }, [item.urn]);
+
+  return (
+    <Card
+      size="md"
+      width={150}
+      dataUi="track-card"
+      scrollKey={item.urn}
+      cover={cover}
+      title={item.title}
+      subtitle={item.artist}
+      active={active}
+      playing={playing}
+      onOpen={onOpen}
+      topLeft={
+        <span data-scheme="dark" className="lib-pl-badge">
+          <HardDriveIcon size={11} />
+        </span>
+      }
+    />
+  );
+});

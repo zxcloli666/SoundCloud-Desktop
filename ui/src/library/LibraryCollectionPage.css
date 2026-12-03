@@ -1,0 +1,23 @@
+.lib-col-page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.lib-col-page.is-flow {
+  height: auto;
+  min-height: 100%;
+}
+
+.lib-col-inner {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+  min-height: 0;
+}

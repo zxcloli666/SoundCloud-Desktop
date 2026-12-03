@@ -2,6 +2,7 @@ import { memo, type ReactNode, type RefObject, useEffect, useState } from 'react
 import { rpc, useSlice } from '../core';
 import { HomePage } from '../home';
 import { type MessageKey, useT } from '../i18n';
+import { LibraryCollectionPage, LibraryPage } from '../library';
 import { goBack, navigate, type RouteMatch, startupPath, useCanGoBack, useRoute } from '../router';
 import {
   ArrowUpIcon,
@@ -120,6 +121,10 @@ export const PageOutlet = memo(function PageOutlet() {
   if (route.kind === 'index') return null;
 
   if (route.kind === 'home') return <HomePage />;
+  if (route.kind === 'library') return <LibraryPage />;
+  if (route.kind === 'librarySection') {
+    return <LibraryCollectionPage section={route.section} />;
+  }
 
   const info = infoForRoute(route);
   const title = t(info.titleKey);

@@ -1,0 +1,270 @@
+import { type DragEvent, type MouseEvent, memo, useCallback, useState } from 'react';
+import { rpc, useSlice } from '../core';
+import type { LibraryOrderSection, LibraryPlaySource, LibraryTrackItem } from '../core/gen/rpc';
+import { useT } from '../i18n';
+import { navigate } from '../router';
+import {
+  DiscIcon,
+  formatCount,
+  formatTime,
+  GripIcon,
+  HeadphonesIcon,
+  HeartIcon,
+  imageProxyUrl,
+  ListPlusIcon,
+  MusicNoteIcon,
+  PauseIcon,
+  PlayIcon,
+  PlaylistAddIcon,
+  TrackRating,
+} from '../ui';
+import { RowLikeLeaf } from './RowLikeLeaf';
+import { TrackRowMenu } from './TrackRowMenu';
+import './LibraryTrackRow.css';
+
+export const LibraryTrackRow = memo(function LibraryTrackRow({
+  item,
+  index,
+  source,
+  orderSection,
+  orderable = false,
+  fixedLiked,
+  fixedSuperliked,
+  onDragStartUrn,
+  onDropAfterUrn,
+}: {
+  item: LibraryTrackItem;
+  index: number;
+  source: LibraryPlaySource;
+  orderSection?: LibraryOrderSection;
+  orderable?: boolean;
+  fixedLiked?: boolean;
+  fixedSuperliked?: boolean;
+  onDragStartUrn?: (urn: string) => void;
+  onDropAfterUrn?: (targetUrn: string) => void;
+}) {
+  const t = useT();
+  const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
+  const active = playState > 0;
+  const playing = playState === 2;
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+
+  const onPlay = useCallback(() => {
+    void rpc('ui.library_play_track', { source, urn: item.urn }).catch(() => {});
+  }, [source, item.urn]);
+
+  const onPlayNext = useCallback(
+    (e?: MouseEvent) => {
+      e?.stopPropagation();
+      void rpc('ui.library_queue_next', { urn: item.urn }).catch(() => {});
+    },
+    [item.urn],
+  );
+
+  const onAddPlaylist = useCallback(
+    (e?: MouseEvent) => {
+      e?.stopPropagation();
+      void rpc('ui.open_playlist_picker', { urn: item.urn }).catch(() => {});
+    },
+    [item.urn],
+  );
+
+  const onOpenAlbum = useCallback(
+    (e?: MouseEvent) => {
+      e?.stopPropagation();
+      if (item.albumId) navigate(`/album/${encodeURIComponent(item.albumId)}`);
+    },
+    [item.albumId],
+  );
+
+  const onContextMenu = useCallback((e: MouseEvent) => {
+    e.preventDefault();
+    setMenuAt({ x: e.clientX, y: e.clientY });
+  }, []);
+
+  const closeMenu = useCallback(() => setMenuAt(null), []);
+
+  const onDragStart = useCallback(
+    (e: DragEvent) => {
+      if (!orderable || !onDragStartUrn) return;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', item.urn);
+      onDragStartUrn(item.urn);
+    },
+    [item.urn, onDragStartUrn, orderable],
+  );
+
+  const onDragOver = useCallback(
+    (e: DragEvent) => {
+      if (!orderable) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    },
+    [orderable],
+  );
+
+  const onDrop = useCallback(
+    (e: DragEvent) => {
+      if (!orderable || !onDropAfterUrn) return;
+      e.preventDefault();
+      onDropAfterUrn(item.urn);
+    },
+    [item.urn, onDropAfterUrn, orderable],
+  );
+
+  const rowCls = ['lib-trow', active && 'is-active', playing && 'is-playing']
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <>
+      <div
+        data-ui="track-row"
+        data-menu-scope={
+          orderable && orderSection
+            ? orderSection === 'likes'
+              ? 'liked-order'
+              : 'superliked-order'
+            : undefined
+        }
+        draggable={orderable}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDrop={onDrop}
+        onContextMenu={onContextMenu}
+        className={rowCls}
+      >
+        <span
+          className={orderable ? 'lib-trow__grip is-live' : 'lib-trow__grip'}
+          aria-hidden="true"
+        >
+          {orderable && <GripIcon size={13} />}
+        </span>
+
+        <button
+          type="button"
+          onClick={onPlay}
+          aria-label={playing ? t('pause') : t('play')}
+          className="lib-trow__idx"
+        >
+          <span className="lib-trow__num">{index + 1}</span>
+          <span className="lib-trow__play">
+            {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onPlay}
+          data-ui="artwork"
+          aria-label={item.title}
+          className="lib-trow__art"
+        >
+          {cover ? (
+            <img
+              src={cover}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="lib-trow__img"
+            />
+          ) : (
+            <span className="lib-trow__fallback" aria-hidden="true">
+              <MusicNoteIcon size={14} />
+            </span>
+          )}
+        </button>
+
+        <div className="lib-trow__info">
+          <button
+            type="button"
+            data-ui="track-title"
+            onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+            className="lib-trow__title"
+          >
+            {item.title}
+          </button>
+          <button
+            type="button"
+            data-ui="artist-name"
+            onClick={() =>
+              item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)
+            }
+            className="lib-trow__artist"
+          >
+            {item.artist}
+          </button>
+        </div>
+
+        <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+
+        <span className="lib-trow__stat lib-trow__stat--plays">
+          {item.plays != null && (
+            <>
+              <HeadphonesIcon size={11} />
+              <span>{formatCount(item.plays)}</span>
+            </>
+          )}
+        </span>
+
+        <span className="lib-trow__stat lib-trow__stat--likes">
+          {item.likes != null && (
+            <>
+              <HeartIcon size={11} />
+              <span>{formatCount(item.likes)}</span>
+            </>
+          )}
+        </span>
+
+        <div className="lib-trow__acts">
+          <RowLikeLeaf urn={item.urn} fixedLiked={fixedLiked} fixedSuperliked={fixedSuperliked} />
+          <button
+            type="button"
+            onClick={onAddPlaylist}
+            title={t('addToPlaylist')}
+            aria-label={t('addToPlaylist')}
+            className="lib-trow__act"
+          >
+            <PlaylistAddIcon size={14} />
+          </button>
+          {item.albumId && (
+            <button
+              type="button"
+              onClick={onOpenAlbum}
+              title={t('libOpenAlbum')}
+              aria-label={t('libOpenAlbum')}
+              className="lib-trow__act"
+            >
+              <DiscIcon size={14} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onPlayNext}
+            title={t('libPlayNext')}
+            aria-label={t('libPlayNext')}
+            className="lib-trow__act"
+          >
+            <ListPlusIcon size={14} />
+          </button>
+        </div>
+
+        <span className="lib-trow__dur">{formatTime(item.durationMs / 1000)}</span>
+      </div>
+
+      {menuAt && (
+        <TrackRowMenu
+          item={item}
+          point={menuAt}
+          orderSection={orderSection}
+          orderable={orderable}
+          onPlayNext={onPlayNext}
+          onAddPlaylist={onAddPlaylist}
+          onClose={closeMenu}
+        />
+      )}
+    </>
+  );
+});

@@ -1,0 +1,160 @@
+import { memo, useCallback } from 'react';
+import { rpc, useSlice } from '../core';
+import type { LibraryTrackItem } from '../core/gen/rpc';
+import { useT } from '../i18n';
+import { navigate } from '../router';
+import {
+  DislikeIcon,
+  Empty,
+  formatTime,
+  imageProxyUrl,
+  MusicNoteIcon,
+  PauseIcon,
+  PlayIcon,
+  Skeleton,
+  TrackRating,
+  VirtualList,
+} from '../ui';
+import { SyncNoticeCard } from './LibraryNotices';
+import './HistoryDislikes.css';
+
+const EMPTY_TRACKS: LibraryTrackItem[] = [];
+
+const DislikedTrackRow = memo(function DislikedTrackRow({ item }: { item: LibraryTrackItem }) {
+  const t = useT();
+  const active = useSlice('player.now', (n) => n?.track === item.urn);
+  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
+  const disliked = useSlice(`reaction:${item.urn}`, (r) => r?.disliked ?? true);
+  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+
+  const onPlay = useCallback(() => {
+    void rpc('ui.library_play_track', { source: 'dislikes', urn: item.urn }).catch(() => {});
+  }, [item.urn]);
+
+  const onToggle = useCallback(() => {
+    void rpc('library.set_disliked', { urn: item.urn, on: !disliked }).catch(() => {});
+  }, [disliked, item.urn]);
+
+  const cls = ['lib-hrow', active && 'is-active', disliked && 'is-muted'].filter(Boolean).join(' ');
+
+  return (
+    <div data-ui="track-row" className={cls}>
+      <button
+        type="button"
+        onClick={onPlay}
+        data-ui="artwork"
+        aria-label={playing ? t('pause') : t('play')}
+        className="lib-hrow__art"
+      >
+        {cover ? (
+          <img
+            src={cover}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="lib-hrow__img"
+          />
+        ) : (
+          <span className="lib-hrow__fallback" aria-hidden="true">
+            <MusicNoteIcon size={14} />
+          </span>
+        )}
+        <span data-scheme="dark" className={playing ? 'lib-hrow__ov is-playing' : 'lib-hrow__ov'}>
+          {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
+        </span>
+      </button>
+
+      <div className="lib-hrow__info">
+        <button
+          type="button"
+          data-ui="track-title"
+          onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+          className="lib-hrow__title"
+        >
+          {item.title}
+        </button>
+        <button
+          type="button"
+          data-ui="artist-name"
+          onClick={() => item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)}
+          className="lib-hrow__artist"
+        >
+          {item.artist}
+        </button>
+      </div>
+
+      <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+      <span className="lib-trow__dur">{formatTime(item.durationMs / 1000)}</span>
+      <button
+        type="button"
+        aria-pressed={disliked}
+        onClick={onToggle}
+        className={disliked ? 'lib-dislike-btn is-on' : 'lib-dislike-btn'}
+      >
+        <DislikeIcon size={13} />
+        <span>{disliked ? t('removeDislike') : t('dislike')}</span>
+      </button>
+    </div>
+  );
+});
+
+export const DislikesTab = memo(function DislikesTab() {
+  const t = useT();
+  const tracks = useSlice('ui.library_collection', (c) => c?.tracks ?? EMPTY_TRACKS);
+  const loading = useSlice('ui.library_collection', (c) => c?.loading ?? false);
+  const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
+  const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');
+  const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
+
+  const onNearEnd = useCallback(() => {
+    if (!more) return;
+    void rpc('ui.library_more', { section: 'dislikes' }).catch(() => {});
+  }, [more]);
+
+  const onRetry = useCallback(() => {
+    void rpc('ui.library_refresh', { scope: 'collection' }).catch(() => {});
+  }, []);
+
+  const getKey = useCallback((item: LibraryTrackItem) => item.urn, []);
+  const renderRow = useCallback((item: LibraryTrackItem) => <DislikedTrackRow item={item} />, []);
+
+  if (loading && tracks.length === 0) {
+    return (
+      <div className="lib-list-skel">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} height={58} radius={14} />
+        ))}
+      </div>
+    );
+  }
+
+  if (tracks.length === 0) {
+    if (filter.trim()) return <Empty compact title={t('libNoMatches')} />;
+    if (notice) return <SyncNoticeCard notice={notice} onRetry={onRetry} />;
+    return (
+      <Empty
+        compact
+        icon={<DislikeIcon size={22} />}
+        title={t('libDislikesEmpty')}
+        hint={t('libDislikesHint')}
+      />
+    );
+  }
+
+  return (
+    <div className="lib-list-wrap">
+      <VirtualList
+        items={tracks}
+        rowHeight={62}
+        gap={2}
+        overscan={8}
+        initialCount={16}
+        getKey={getKey}
+        renderRow={renderRow}
+        onNearEnd={more ? onNearEnd : undefined}
+        className="lib-vlist"
+      />
+    </div>
+  );
+});

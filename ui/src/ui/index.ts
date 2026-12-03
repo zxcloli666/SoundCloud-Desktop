@@ -19,6 +19,7 @@ export {
   type IconButtonVariant,
 } from './IconButton';
 export * from './Icons';
+export { Input, type InputProps } from './Input';
 export { Marquee, type MarqueeProps } from './Marquee';
 export { Menu, MenuItem, type MenuItemProps, type MenuProps, MenuSeparator } from './Menu';
 export { Meter, type MeterProps, type MeterSize, type MeterTone } from './Meter';
