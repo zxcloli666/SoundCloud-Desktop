@@ -1,0 +1,20 @@
+{
+  "$schema": "../theme.schema.json",
+  "id": "molar-blueprint",
+  "name": "Molar Blueprint",
+  "description": {
+    "ru": "Светлая техно-тема с сеткой, тонкими линиями и небесно-синими блоками",
+    "en": "Light cyber-blueprint theme with dot grid, crisp lines, and sky-blue blocks"
+  },
+  "version": "1.0.0",
+  "author": {
+    "name": "kolgolfoi-ops",
+    "github": "kolgolfoi-ops"
+  },
+  "license": "MIT",
+  "scheme": "white",
+  "accent": "#2b8cff",
+  "background": "#f4f6f9",
+  "font": "onest",
+  "minApp": "8.7.0"
+}
