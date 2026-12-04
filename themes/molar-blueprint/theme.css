@@ -1,0 +1,77 @@
+:root {
+  --molar-sky: #2b8cff;
+  --molar-sky-soft: rgba(43, 140, 255, 0.14);
+  --molar-line: rgba(16, 24, 38, 0.14);
+  --molar-grid: rgba(16, 24, 38, 0.08);
+  --molar-glass: rgba(255, 255, 255, 0.72);
+}
+
+/* Тонкая техническая сетка и акцентный слой поверх базового фона */
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  background-image:
+    linear-gradient(to right, var(--molar-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--molar-grid) 1px, transparent 1px),
+    url("assets/bg.webp");
+  background-size: 24px 24px, 24px 24px, cover;
+  background-position: 0 0, 0 0, center;
+  background-repeat: repeat, repeat, no-repeat;
+  background-attachment: fixed;
+}
+
+/* Основные контейнеры и панели интерфейса */
+[data-ui="app-shell"],
+[data-ui="sidebar"],
+[data-ui="topbar"],
+[data-ui="player"],
+[data-ui="surface"] {
+  background-color: var(--molar-glass) !important;
+  backdrop-filter: blur(10px);
+  border-color: var(--molar-line) !important;
+}
+
+/* Чёткие графические рамки и акценты в духе чертежа */
+[data-ui="card"],
+[data-ui="panel"],
+[data-ui="button"] {
+  border-radius: 2px;
+  border-color: var(--molar-line);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+[data-ui="button"]:hover,
+[data-ui="card"]:hover {
+  border-color: var(--molar-sky) !important;
+}
+
+[data-ui="button"][data-active="true"],
+[data-ui="nav-item"][aria-current="page"],
+[data-ui="nav-item"][data-active="true"] {
+  background-color: var(--molar-sky-soft) !important;
+  color: var(--ink) !important;
+  border-inline-start: 3px solid var(--molar-sky) !important;
+}
+
+/* Прогресс-бары и ползунки */
+[data-ui="progress-fill"],
+[data-ui="slider-fill"] {
+  background-color: var(--molar-sky) !important;
+}
+
+/* Режим производительности "Лайт": убираем blur и анимации */
+html[data-perf="light"] body {
+  background-attachment: scroll;
+}
+
+html[data-perf="light"] [data-ui],
+html[data-perf="light"] [data-ui="app-shell"],
+html[data-perf="light"] [data-ui="sidebar"],
+html[data-ui="topbar"],
+html[data-ui="player"],
+html[data-ui="surface"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+  transition: none !important;
+}
