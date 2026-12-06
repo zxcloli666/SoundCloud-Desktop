@@ -16,6 +16,7 @@ import { StarMomentsHost } from '../star-moments';
 import { TogetherHost } from '../together';
 import { UpdateChecker } from '../update';
 import { UploadTrackDialog } from '../upload';
+import { VoiceHost } from '../voice';
 import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { KeybindingsModal, QueueDrawer, ThemeTryBar, ToastHost } from './ShellHosts';
@@ -129,6 +130,7 @@ export const AppShell = memo(function AppShell() {
           <PlaylistPickerModal />
           <SoundConsole />
           <TogetherHost />
+          <VoiceHost />
           <MobileLinkHost />
           <DropImportOverlay />
           <StarMomentsHost />

@@ -215,8 +215,9 @@ export function QueueIcon({ size = 16 }: IconProps) {
 export function LyricsIcon({ size = 16 }: IconProps) {
   return (
     <Svg size={size}>
-      <path d="M12 3a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 1 1-7 0v-4A3.5 3.5 0 0 1 12 3Z" />
-      <path d="M6.5 11a5.5 5.5 0 0 0 11 0M12 16.5V21m-3.5 0h7" />
+      <path d="m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12" />
+      <path d="M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5" />
+      <circle cx="16" cy="7" r="5" />
     </Svg>
   );
 }

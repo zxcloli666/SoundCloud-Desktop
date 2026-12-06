@@ -13,6 +13,7 @@ use crate::host::{self, Slices, VoiceHost};
 use crate::legacy::{self, Reading};
 use crate::rpc;
 use crate::types::{VoiceConfig, VoiceLanguage};
+use crate::ui_port::{UI_EVENT, UiPort};
 use crate::wake::view;
 
 pub const CONFIG_KEY: &str = "voice.config";
@@ -79,6 +80,9 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
         }
     }
     let slices = Slices::register(app);
+    app.provide(slices.clone());
+    let ui_port = UiPort::new(app.event(UI_EVENT));
+    app.provide(ui_port);
     let now = clock.clone();
     let names: Arc<Mutex<Vec<String>>> = Arc::default();
     let named = names.clone();

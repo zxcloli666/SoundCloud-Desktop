@@ -11,10 +11,13 @@ use tokio::time::Instant;
 use voice_engine::{Engine, EntityEvent};
 
 use super::port::{LatestNews, Listed, Port};
-use super::slice_view::{effect_of, room_of, sleep_of, up_next_from_slices, view_from_slices};
+use super::slice_view::{
+    effect_of, page_of, room_of, sleep_of, up_next_from_slices, view_from_slices,
+};
 use super::view::{Playing, Repeat, View};
 use crate::host::ApiCatalog;
 use crate::tools::read_latest_news;
+use crate::ui_port::{UiPort, UiPortError, VoiceUiAnswer, VoiceUiAsk};
 
 const UP_NEXT_LIMIT: usize = 5;
 const SLICE_WAIT: Duration = Duration::from_secs(30);
@@ -38,8 +41,10 @@ pub struct AppBridge {
 impl AppBridge {
     pub fn from_app(app: App, catalog: Option<CatalogLink>, open_news: Option<Event<()>>) -> Self {
         let rt = app.runtime().clone();
-        let player = Some(app.state::<Player>().clone());
-        let library = Some(app.state::<Library>().clone());
+        let (player, library) = (
+            Some(app.state::<Player>().clone()),
+            Some(app.state::<Library>().clone()),
+        );
         Self {
             app,
             rt,
@@ -152,6 +157,7 @@ impl Port for AppBridge {
             effect: effect_of(self.slice("sound.effects").as_ref()),
             room: room_of(self.slice("rooms.state").as_ref()),
             app_language: app_language.to_owned(),
+            page: page_of(self.slice("ui.route").as_ref()),
         }
     }
 
@@ -289,5 +295,12 @@ impl Port for AppBridge {
                 .map(|tracks| listed(&tracks)),
             _ => None,
         }
+    }
+
+    fn ui_ask(&self, ask: VoiceUiAsk) -> Result<VoiceUiAnswer, UiPortError> {
+        if !self.app.has_method("voice.ui_answer") {
+            return Err(UiPortError::Unavailable);
+        }
+        self.app.state::<UiPort>().ask_blocking(&self.rt, ask)
     }
 }

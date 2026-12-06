@@ -89,6 +89,7 @@ async fn main() {
         .await
         .expect("start preview host");
 
+    fixtures::voice::bind_app(host.app().clone());
     seed_live_state(&host).await;
 
     println!("MAIN: {}", host.issue_url());
@@ -195,6 +196,13 @@ async fn seed_live_state(host: &Host) {
     }
     if std::env::var("SCD_PREVIEW_NEWS").ok().as_deref() == Some("1") {
         rpc.call("news.refresh", json!({ "manual": true })).await;
+    }
+    rpc.call("voice.patch", json!({ "enabled": true })).await;
+    fixtures::voice::seed_base(host.app());
+    if let Ok(mode) = std::env::var("SCD_PREVIEW_VOICE")
+        && !mode.trim().is_empty()
+    {
+        fixtures::voice::apply_state(host.app(), mode.trim());
     }
     if let Ok(mode) = std::env::var("SCD_PREVIEW_TOGETHER") {
         match mode.trim() {

@@ -107,6 +107,7 @@ import { trackKo } from './locales/track/ko';
 import { trackPt } from './locales/track/pt';
 import { trackRu } from './locales/track/ru';
 import { trackTr } from './locales/track/tr';
+import { voiceEn, voiceEs, voiceFr, voiceKo, voicePt, voiceRu, voiceTr } from './locales/voice';
 
 const en = {
   ...baseEn,
@@ -125,6 +126,7 @@ const en = {
   ...settingsExtraEn,
   ...importEn,
   ...togetherEn,
+  ...voiceEn,
 };
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
@@ -148,6 +150,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsExtraRu,
     ...importRu,
     ...togetherRu,
+    ...voiceRu,
   },
   tr: {
     ...baseTr,
@@ -166,6 +169,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsExtraTr,
     ...importTr,
     ...togetherTr,
+    ...voiceTr,
   },
   ko: {
     ...baseKo,
@@ -184,6 +188,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsExtraKo,
     ...importKo,
     ...togetherKo,
+    ...voiceKo,
   },
   pt: {
     ...basePt,
@@ -202,6 +207,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsExtraPt,
     ...importPt,
     ...togetherPt,
+    ...voicePt,
   },
   es: {
     ...baseEs,
@@ -220,6 +226,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsExtraEs,
     ...importEs,
     ...togetherEs,
+    ...voiceEs,
   },
   fr: {
     ...baseFr,
@@ -238,6 +245,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsExtraFr,
     ...importFr,
     ...togetherFr,
+    ...voiceFr,
   },
 };
 

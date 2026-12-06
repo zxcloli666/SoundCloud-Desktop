@@ -7,7 +7,7 @@ use voice_engine::{Command, Event, Outcome, State};
 use super::link::Link;
 use crate::history::VoiceSource;
 use crate::island::VoiceIslandView;
-use crate::live::{VoiceError, VoiceHeard, VoiceLevel, VoicePhase, VoicePreview};
+use crate::live::{VoiceError, VoiceErrorCode, VoiceHeard, VoiceLevel, VoicePhase, VoicePreview};
 
 const HEARD_EVERY: Duration = Duration::from_millis(100);
 const LEVEL_EVERY: Duration = Duration::from_millis(33);
@@ -154,8 +154,9 @@ impl Pump {
                 }
             }
             Event::Error(error) => {
-                self.link.island.failed(error.code);
-                if error.code == "tts_failed" {
+                let code = VoiceErrorCode::from_engine(error.code);
+                self.link.island.failed(code);
+                if code == VoiceErrorCode::TtsFailed {
                     self.link
                         .previewing
                         .lock()
@@ -165,7 +166,7 @@ impl Pump {
                 }
                 slices.state.change(|state| {
                     state.error = Some(VoiceError {
-                        code: error.code.to_owned(),
+                        code,
                         detail: error.detail,
                     });
                 });
@@ -204,6 +205,9 @@ impl Pump {
     }
 
     fn level(&mut self, input: String, rms: f32) {
+        if !self.link.is_drawing() {
+            return;
+        }
         let slices = &self.link.slices;
         let shown = matches!(
             slices.state.get().phase,

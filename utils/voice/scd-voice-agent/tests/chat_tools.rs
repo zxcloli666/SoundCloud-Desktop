@@ -15,7 +15,7 @@ use voice_chat::{
     build_body, bytes_of,
 };
 
-const EXPECTED_TOOLS: [&str; 41] = [
+const EXPECTED_TOOLS: [&str; 51] = [
     "pause",
     "resume",
     "next",
@@ -36,6 +36,7 @@ const EXPECTED_TOOLS: [&str; 41] = [
     "play_found",
     "list_tracks",
     "play_list",
+    "open_page",
     "get_settings",
     "set_setting",
     "app_icon",
@@ -43,8 +44,17 @@ const EXPECTED_TOOLS: [&str; 41] = [
     "queue_list",
     "queue_clear",
     "add_to_playlist",
+    "screen",
+    "press",
+    "type_text",
+    "scroll",
+    "play_screen",
+    "open_item",
     "sleep_timer",
     "effect",
+    "sound_window",
+    "player_buttons",
+    "player_button",
     "play_station",
     "dislike",
     "superlike",
@@ -59,13 +69,16 @@ const EXPECTED_TOOLS: [&str; 41] = [
     "latest_news",
 ];
 
-const EXPECTED_RETURNS: [&str; 10] = [
+const EXPECTED_RETURNS: [&str; 13] = [
     "play",
     "queue_add",
     "search",
     "list_tracks",
     "get_settings",
     "queue_list",
+    "screen",
+    "scroll",
+    "player_buttons",
     "together",
     "open_rooms",
     "go_plus_quality",
@@ -97,7 +110,7 @@ fn registry_has_stable_unique_4b_tools_with_valid_schemas_and_64_cap() {
     let registry = Registry::standard();
     let specs = registry.specs();
     assert_eq!(registry.names(), EXPECTED_TOOLS);
-    assert_eq!(specs.len(), 41);
+    assert_eq!(specs.len(), 51);
     assert!(specs.len() <= TOOLS_MAX);
     let unique: HashSet<&str> = registry.names().into_iter().collect();
     assert_eq!(unique.len(), specs.len());
@@ -127,7 +140,7 @@ fn registry_has_stable_unique_4b_tools_with_valid_schemas_and_64_cap() {
             assert!(spec.args.properties.contains_key(req), "{}", spec.name);
         }
     }
-    assert_eq!(all_tool_targets().len(), 48);
+    assert_eq!(all_tool_targets().len(), 50);
 
     let names: Vec<&'static str> = (0..70)
         .map(|n| -> &'static str { Box::leak(format!("t_{n}").into_boxed_str()) })

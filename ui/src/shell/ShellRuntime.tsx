@@ -9,7 +9,7 @@ import type {
   WindowState,
 } from '../core/gen/rpc';
 import * as store from '../core/store';
-import { navigate, routeFromNews, routeFromTray } from '../router';
+import { navigate, routeFromNews, routeFromTray, usePathname } from '../router';
 import { extrapolatePosition } from '../ui';
 
 function isEditable(el: EventTarget | null): boolean {
@@ -21,6 +21,12 @@ function isEditable(el: EventTarget | null): boolean {
 }
 
 export const ShellRuntime = memo(function ShellRuntime() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    void rpc('ui.set_route', { pathname }).catch(() => {});
+  }, [pathname]);
+
   useEffect(() => {
     const offTray = onEvent('tray.navigate', (payload) => {
       const arg = payload as OpenRouteArgs | null;

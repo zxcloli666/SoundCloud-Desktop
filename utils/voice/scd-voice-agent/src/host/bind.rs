@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use sc_api::Api;
@@ -103,6 +104,30 @@ pub fn bind_with(app: &App, port: Arc<dyn Port>, source: Arc<dyn Source>, settle
         .exec
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(executor);
+    let mut drawing = app.watch_drawing();
+    let initial_drawing = *drawing.borrow();
+    link.drawing.store(initial_drawing, Ordering::Relaxed);
+    if !initial_drawing && link.meter.load(Ordering::Relaxed) {
+        link.send(Command::Meter(false));
+    }
+    let watch_link = link.clone();
+    let watch_task = app.runtime().spawn(async move {
+        while drawing.changed().await.is_ok() {
+            let visible = *drawing.borrow_and_update();
+            watch_link.drawing.store(visible, Ordering::Relaxed);
+            if watch_link.meter.load(Ordering::Relaxed) {
+                watch_link.send(Command::Meter(visible));
+            }
+        }
+    });
+    if let Some(old) = link
+        .drawing_task
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .replace(watch_task.abort_handle())
+    {
+        old.abort();
+    }
     library::follow(
         app.clone(),
         link.voice.clone(),

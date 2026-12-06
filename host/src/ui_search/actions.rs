@@ -37,10 +37,14 @@ pub async fn pick_genre(app: App, args: SearchGenreArgs) -> Result<(), RpcError>
     Ok(())
 }
 
-pub async fn pick_history(app: App, args: SearchQueryArgs) -> Result<(), RpcError> {
+pub(crate) fn run_query(app: &App, query: &str) {
     let library = app.state::<Library>().clone();
-    library.type_query(SearchBox::Search, &args.query, true);
-    app.state::<SearchController>().sync(&app);
+    library.type_query(SearchBox::Search, query, true);
+    app.state::<SearchController>().sync(app);
+}
+
+pub async fn pick_history(app: App, args: SearchQueryArgs) -> Result<(), RpcError> {
+    run_query(&app, &args.query);
     Ok(())
 }
 

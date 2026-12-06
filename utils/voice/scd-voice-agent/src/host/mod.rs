@@ -31,7 +31,8 @@ pub use catalog::ApiCatalog;
 pub use link::Link;
 pub use rpc::{
     VoiceAnswerArgs, VoiceHoldArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs,
-    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs,
+    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs, close_island, download_model, open_mic_access,
+    start_listening, stop_listening,
 };
 pub use server::ApiServer;
 pub use setup::{
@@ -163,6 +164,8 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         applied: Default::default(),
         star: Arc::new(star.into()),
         meter: false.into(),
+        drawing: Arc::new(true.into()),
+        drawing_task: Default::default(),
         devices: Default::default(),
         watching: Default::default(),
         installs: Default::default(),
@@ -178,6 +181,14 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
     handle.set_stopper(Box::new(move || {
         follow_task.abort();
         hotkeys_task.abort();
+        if let Some(task) = quitting
+            .drawing_task
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take()
+        {
+            task.abort();
+        }
         quitting.island.shutdown();
         if let Some(chat) = quitting
             .chat

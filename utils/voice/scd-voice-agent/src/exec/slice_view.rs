@@ -1,8 +1,27 @@
 use serde_json::Value;
 
 use super::view::{Playing, Repeat, RoomView, SleepView, View};
+use crate::tools::pages::page_name;
 
 const UP_NEXT_LIMIT: usize = 5;
+
+pub fn page_of(slice: Option<&Value>) -> String {
+    let Some(slice) = slice else {
+        return String::new();
+    };
+    if let Some(page) = slice.get("page").and_then(Value::as_str)
+        && !page.is_empty()
+    {
+        return page.to_owned();
+    }
+    slice
+        .get("pathname")
+        .and_then(Value::as_str)
+        .filter(|path| !path.is_empty())
+        .map(page_name)
+        .unwrap_or_default()
+        .to_owned()
+}
 
 pub fn sleep_of(slice: Option<&Value>) -> Option<SleepView> {
     let slice = slice?;
@@ -220,5 +239,6 @@ pub fn view_from_slices(read: impl Fn(&str) -> Option<Value>) -> View {
         effect: effect_of(read("sound.effects").as_ref()),
         room: room_of(read("rooms.state").as_ref()),
         app_language,
+        page: page_of(read("ui.route").as_ref()),
     }
 }

@@ -9,7 +9,9 @@ use voice_models::{Cancel, Error, Kind, Progress, Status};
 use super::access;
 use super::link::Link;
 use crate::ids::VoiceModelId;
-use crate::live::{VoiceError, VoiceModelInfo, VoiceModelProgress, VoiceModelState, VoiceModels};
+use crate::live::{
+    VoiceError, VoiceErrorCode, VoiceModelInfo, VoiceModelProgress, VoiceModelState, VoiceModels,
+};
 
 const PROGRESS_EVERY: Duration = Duration::from_millis(150);
 const BUSY_WAIT: Duration = Duration::from_millis(100);
@@ -150,13 +152,13 @@ fn install(link: &Arc<Link>, id: &str, ids: &[String], cancel: &Cancel) {
         Err(Error::Cancelled) => {}
         Err(error) => {
             let code = match error {
-                Error::Sha256Mismatch { .. } => "model_corrupt",
-                _ => "network",
+                Error::Sha256Mismatch { .. } => VoiceErrorCode::ModelCorrupt,
+                _ => VoiceErrorCode::Network,
             };
-            tracing::warn!(model = id, code, "model download failed");
+            tracing::warn!(model = id, code = code.as_str(), "model download failed");
             link.slices.state.change(|state| {
                 state.error = Some(VoiceError {
-                    code: code.to_owned(),
+                    code,
                     detail: Some(error.to_string()),
                 });
             });

@@ -259,8 +259,11 @@ async fn open_sound_section(app: App, args: SoundSectionArgs) -> Result<ShellSta
 
 async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
     let closed_child = app
-        .state::<crate::ui_together::TogetherUiController>()
-        .close_overlay_if_open(&app)
+        .state::<crate::ui_voice::VoiceUiController>()
+        .close_island_if_open(&app)
+        || app
+            .state::<crate::ui_together::TogetherUiController>()
+            .close_overlay_if_open(&app)
         || app
             .state::<crate::ui_import::ImportUiController>()
             .close_overlay_if_open(&app);

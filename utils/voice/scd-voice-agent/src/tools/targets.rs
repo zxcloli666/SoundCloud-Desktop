@@ -37,10 +37,11 @@ pub const TOOL_TARGETS: [&str; 36] = [
     "rooms.set_public",
 ];
 
-pub const EXTRA_TOOL_TARGETS: [&str; 11] = [
+pub const EXTRA_TOOL_TARGETS: [&str; 12] = [
     "news.refresh",
     "rooms.share_text",
     "settings.desktop_patch",
+    "settings.desktop_set_layout",
     "settings.desktop_set_perf_mode",
     "settings.patch",
     "sleep.at_track_end",
@@ -51,7 +52,7 @@ pub const EXTRA_TOOL_TARGETS: [&str; 11] = [
     "sound.set_eq_enabled",
 ];
 
-pub const VOICE_TOOL_TARGETS: [&str; 1] = ["voice.patch"];
+pub const VOICE_TOOL_TARGETS: [&str; 2] = ["voice.patch", "voice.ui_answer"];
 
 pub fn all_tool_targets() -> Vec<&'static str> {
     let mut out = Vec::with_capacity(

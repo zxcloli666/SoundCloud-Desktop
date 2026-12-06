@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use voice_chat::{ArgSpec, ArgType, ArgsSchema};
 
 use super::args::{Args, EmptyArgs, parse_args};
+use super::pages::open_page_tool;
 use super::playlist::AddToPlaylistTool;
 use super::settings::{
     SETTING_KEYS, allowed_values, apply_setting, parse_setting, read_settings, settings_hint,
@@ -285,6 +286,7 @@ impl Tool for QueueClearTool {
 
 pub fn tools() -> Vec<Arc<dyn Tool>> {
     vec![
+        open_page_tool(),
         Arc::new(GetSettingsTool),
         Arc::new(SetSettingTool),
         Arc::new(AppIconTool),

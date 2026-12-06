@@ -52,6 +52,7 @@ mod ui_toasts;
 mod ui_together;
 mod ui_track;
 mod ui_user;
+mod ui_voice;
 mod updates;
 mod voice;
 
@@ -203,4 +204,10 @@ pub use ui_user::{
     UserHeroView, UserHoverArgs, UserMountArgs, UserMyMusicView, UserPlayPlaylistArgs,
     UserPlayTrackArgs, UserPlaylistsView, UserQueryArgs, UserRetryArgs, UserRetryScope,
     UserTabArgs, UserTabId, UserTabItem, UserTabsView, UserTracksView, UserWebProfileItem,
+};
+pub use ui_voice::{
+    UI_ROUTE_KEY, UI_VOICE_HEARD_KEY, UI_VOICE_ISLAND_KEY, UI_VOICE_MIC_KEY, UI_VOICE_REPLY_KEY,
+    UiRoute, UiRouteArgs, UiSettingsSectionArgs, VoiceDownloadSummary, VoiceErrorFix, VoiceFixArgs,
+    VoiceFixOutcome, VoiceIslandUiView, VoiceMicUiView, VoiceReplyUiView, VoiceSearchArgs,
+    VoiceToolMarkView, VoiceToolName,
 };

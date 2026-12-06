@@ -7,10 +7,12 @@ use voice_chat::{ArgSpec, ArgType, ArgsSchema};
 use super::args::{Args, parse_args};
 use super::{Attempt, Tool, ToolEnv, fail, fail_with, ok, ok_with, tool_ok};
 use crate::exec::port::invoke;
+use crate::ui_port::{VoiceSoundView, VoiceUiAnswer, VoiceUiAsk, VoiceUiPanel};
 
 pub const SLEEP_MOST: u32 = sc_player::SLEEP_MOST;
 pub const SLEEP_WHEN: [&str; 3] = ["minutes", "track_end", "off"];
 pub const EFFECTS: [&str; 5] = ["off", "slowed_reverb", "sped_up", "eight_d", "bass"];
+pub const SOUND_VIEWS: [&str; 3] = ["all", "equalizer", "effects"];
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -146,6 +148,63 @@ impl Tool for EffectTool {
     }
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SoundWindowArgs {
+    open: bool,
+    view: Option<VoiceSoundView>,
+}
+
+impl Args for SoundWindowArgs {
+    fn schema() -> ArgsSchema {
+        ArgsSchema::object(
+            [
+                ("open", ArgSpec::of(ArgType::Boolean)),
+                ("view", ArgSpec::choices(&SOUND_VIEWS)),
+            ],
+            &["open"],
+        )
+    }
+}
+
+struct SoundWindowTool;
+
+impl Tool for SoundWindowTool {
+    fn name(&self) -> &'static str {
+        "sound_window"
+    }
+
+    fn description(&self) -> &'static str {
+        "Open or close the sound settings panel, optionally switching to all, equalizer, or effects."
+    }
+
+    fn args(&self) -> ArgsSchema {
+        SoundWindowArgs::schema()
+    }
+
+    fn targets(&self) -> &'static [&'static str] {
+        &["voice.ui_answer"]
+    }
+
+    fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
+        let (parsed, args) = parse_args::<SoundWindowArgs>(raw)?;
+        match env.port.ui_ask(VoiceUiAsk::OpenPanel {
+            panel: VoiceUiPanel::Sound,
+            open: parsed.open,
+            view: parsed.view,
+        }) {
+            Ok(VoiceUiAnswer::Ok) => Ok(Some((tool_ok(ok()), args))),
+            Ok(VoiceUiAnswer::Fail { reason }) => Ok(Some((fail(&reason), args))),
+            Ok(_) => Ok(Some((fail("no_player"), args))),
+            Err(error) => Ok(Some((fail(error.reason()), args))),
+        }
+    }
+}
+
 pub fn tools() -> Vec<Arc<dyn Tool>> {
-    vec![Arc::new(SleepTimerTool), Arc::new(EffectTool)]
+    vec![
+        Arc::new(SleepTimerTool),
+        Arc::new(EffectTool),
+        Arc::new(SoundWindowTool),
+    ]
 }

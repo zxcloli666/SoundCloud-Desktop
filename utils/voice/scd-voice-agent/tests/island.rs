@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use scd_voice_agent::{
-    Island, VoiceChatPhase, VoiceIsland, VoiceIslandEntity, VoiceIslandItem, VoiceIslandView,
-    VoicePhase, VoiceSource,
+    Island, VoiceChatPhase, VoiceErrorCode, VoiceIsland, VoiceIslandEntity, VoiceIslandItem,
+    VoiceIslandView, VoicePhase, VoiceSource,
 };
 use serde_json::json;
 
@@ -194,11 +194,11 @@ async fn the_engine_states_drive_the_card() {
     rig.island.state(VoicePhase::Idle, None, false, false);
     assert!(matches!(rig.island.view(), VoiceIslandView::Failed { .. }));
     rig.island.set(VoiceIslandView::Thinking);
-    rig.island.failed("stt_failed");
+    rig.island.failed(VoiceErrorCode::AsrFailed);
     assert_eq!(
         rig.island.view(),
         VoiceIslandView::Error {
-            code: "stt_failed".into()
+            code: VoiceErrorCode::AsrFailed
         }
     );
     assert!(rig.time.load(Ordering::SeqCst) > 0);
@@ -219,7 +219,7 @@ async fn a_lost_voice_marks_the_chat_card_and_a_read_time_follows_its_length() {
         rig.started.slice("test.island")["hideAt"],
         json!(common::NOW + 9500)
     );
-    rig.island.failed("tts_failed");
+    rig.island.failed(VoiceErrorCode::TtsFailed);
     assert!(matches!(
         rig.island.view(),
         VoiceIslandView::Chat {
@@ -227,6 +227,27 @@ async fn a_lost_voice_marks_the_chat_card_and_a_read_time_follows_its_length() {
             ..
         }
     ));
+}
+
+#[test]
+fn every_engine_error_code_roundtrips_through_enum() {
+    let all = [
+        ("mic_denied", VoiceErrorCode::MicDenied),
+        ("mic_busy", VoiceErrorCode::MicBusy),
+        ("mic_lost", VoiceErrorCode::MicLost),
+        ("no_models", VoiceErrorCode::NoModels),
+        ("model_corrupt", VoiceErrorCode::ModelCorrupt),
+        ("not_star", VoiceErrorCode::NotStar),
+        ("network", VoiceErrorCode::Network),
+        ("asr_failed", VoiceErrorCode::AsrFailed),
+        ("tts_failed", VoiceErrorCode::TtsFailed),
+        ("engine_missing", VoiceErrorCode::EngineMissing),
+    ];
+    for (raw, expected) in all {
+        assert_eq!(VoiceErrorCode::from_engine(raw), expected);
+        assert_eq!(expected.as_str(), raw);
+        assert_eq!(serde_json::to_value(expected).unwrap(), json!(raw));
+    }
 }
 
 #[tokio::test(start_paused = true)]
