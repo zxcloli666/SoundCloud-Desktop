@@ -1,59 +1,153 @@
-import { memo, type ReactNode } from 'react';
-import { rpc, useSlice } from '../core';
-import type { SleepKind } from '../core/gen/rpc';
-import { useT } from '../i18n';
+import type { ReactNode } from 'react';
+import { rpc } from '../core';
+import type { ActivityItem } from '../core/gen/rpc';
+import { useLang, useT } from '../i18n';
+import { navigate } from '../router';
 import {
   Button,
   CloseIcon,
+  DownloadIcon,
+  FolderInputIcon,
+  formatExportSkipped,
   IconButton,
   Meter,
   type MeterTone,
   MoonIcon,
+  SyncIcon,
   UploadIcon,
   UsersIcon,
 } from '../ui';
 
-export type JobItem = {
-  key: string;
-  icon: ReactNode;
-  title: string;
-  badge?: string;
-  sub?: string;
-  failedText?: string;
-  skippedText?: string;
-  value?: string;
-  ratio?: number;
-  indeterminate?: boolean;
-  tone?: MeterTone;
-  onOpen?: () => void;
-  onCancel?: () => void;
-  onRetry?: () => void;
-};
+export function formatItemValue(
+  item: ActivityItem,
+  t: ReturnType<typeof useT>,
+): string | undefined {
+  switch (item.kind) {
+    case 'bulk':
+    case 'scan':
+      return item.total ? `${item.done} / ${item.total}` : undefined;
+    case 'import':
+    case 'relocate':
+      return item.total ? `${item.done} / ${item.total}` : undefined;
+    case 'export':
+      return item.status !== 'preparing' && item.total ? `${item.done} / ${item.total}` : undefined;
+    case 'sync':
+      return item.status !== 'error' && item.pending > 0
+        ? t('activitySyncLeft', { count: item.pending })
+        : undefined;
+    case 'upload':
+    case 'update':
+      return item.pct !== null ? `${item.pct}%` : undefined;
+    default:
+      return undefined;
+  }
+}
 
-export function JobCard({
-  icon,
-  title,
-  badge,
-  sub,
-  failedText,
-  skippedText,
-  value,
-  ratio,
-  indeterminate,
-  tone = 'info',
-  onOpen,
-  onCancel,
-  onRetry,
-  retryLabel,
-  cancelLabel,
-}: Omit<JobItem, 'key'> & { retryLabel: string; cancelLabel: string }) {
+export function itemTitle(item: ActivityItem, t: ReturnType<typeof useT>): string {
+  switch (item.kind) {
+    case 'bulk':
+      return t('activityDownloads');
+    case 'sync':
+      return item.status === 'error' ? t('activitySyncError') : t('activitySync');
+    case 'import':
+      return t('activityImport');
+    case 'autoSync':
+      return item.title || t('activityAutoSync');
+    case 'upload':
+      return item.title || t('activityUpload');
+    case 'export':
+      if (item.status === 'stopping') return t('saveExportStopping');
+      if (item.status === 'preparing') return t('saveCachePreparing');
+      return t('saveExportProgress');
+    case 'scan':
+      return t('activityScan');
+    case 'relocate':
+      return t('activityRelocate');
+    case 'update':
+      return t('activityUpdate');
+    case 'room':
+      return item.title || t('activityRoom');
+    case 'sleep':
+      return t('activitySleep');
+  }
+}
+
+function itemIcon(item: ActivityItem): ReactNode {
+  switch (item.kind) {
+    case 'bulk':
+    case 'import':
+    case 'update':
+      return <DownloadIcon size={13} />;
+    case 'export':
+      return <FolderInputIcon size={13} />;
+    case 'upload':
+      return <UploadIcon size={13} />;
+    default:
+      return <SyncIcon size={13} />;
+  }
+}
+
+function JobCard({ item, onClose }: { item: ActivityItem; onClose: () => void }) {
+  const t = useT();
+  const lang = useLang();
+  const title = itemTitle(item, t);
+  const value = formatItemValue(item, t);
+  const tone: MeterTone = item.tone;
+
+  const onOpen =
+    item.kind === 'bulk'
+      ? () => {
+          onClose();
+          navigate('/offline');
+        }
+      : item.kind === 'import'
+        ? () => {
+            onClose();
+            void rpc('import.open_dialog', null).catch(() => {});
+          }
+        : item.kind === 'upload'
+          ? () => {
+              onClose();
+              void rpc('ui.set_upload_open', { open: true }).catch(() => {});
+            }
+          : undefined;
+
+  const onCancel = !item.canCancel
+    ? undefined
+    : item.kind === 'bulk'
+      ? () => void rpc('cache.bulk_cancel').catch(() => {})
+      : item.kind === 'import'
+        ? () => void rpc('import.stop').catch(() => {})
+        : item.kind === 'export'
+          ? () => void rpc('library.export_cancel').catch(() => {})
+          : item.kind === 'upload' && item.id
+            ? () => void rpc('library.upload_cancel', { id: item.id as string }).catch(() => {})
+            : undefined;
+
+  const onRetry = !item.canRetry
+    ? undefined
+    : item.kind === 'sync'
+      ? () => void rpc('library.sync_retry', {}).catch(() => {})
+      : item.kind === 'upload' && item.id
+        ? () => void rpc('library.upload_retry', { id: item.id as string }).catch(() => {})
+        : undefined;
+
+  const failedText =
+    item.kind === 'export' && item.failed > 0
+      ? t('offlineFailedCount', { count: item.failed })
+      : undefined;
+  const skippedText =
+    item.kind === 'export' && item.skipped > 0
+      ? formatExportSkipped(t, lang, item.skipped)
+      : undefined;
+
   return (
     <div className={onOpen ? 'sh-act-job is-clickable' : 'sh-act-job'} onClick={onOpen}>
       <div className="sh-act-job__head">
         <span className="sh-act-job__name">
-          {icon}
+          {itemIcon(item)}
           <span className="sh-act-job__title">{title}</span>
-          {badge && <span className="sh-act-job__badge">{badge}</span>}
+          {item.badge && <span className="sh-act-job__badge">{item.badge}</span>}
         </span>
         <span className="sh-act-job__meta">
           {onRetry ? (
@@ -66,7 +160,7 @@ export function JobCard({
                 onRetry();
               }}
             >
-              {retryLabel}
+              {t('retry')}
             </Button>
           ) : (
             value && <span className="sh-act-job__val">{value}</span>
@@ -76,7 +170,7 @@ export function JobCard({
               variant="subtle"
               size="xs"
               round
-              aria-label={cancelLabel}
+              aria-label={t('cancel')}
               icon={<CloseIcon size={9} />}
               onClick={(e) => {
                 e.stopPropagation();
@@ -86,114 +180,86 @@ export function JobCard({
           )}
         </span>
       </div>
-      {sub && <div className="sh-act-job__sub">{sub}</div>}
+      {item.subtitle && <div className="sh-act-job__sub">{item.subtitle}</div>}
       {failedText && <div className="sh-act-job__fail">{failedText}</div>}
       {skippedText && <div className="sh-act-job__skip">{skippedText}</div>}
-      <Meter value={ratio} indeterminate={indeterminate} tone={tone} size="sm" label={title} />
+      <Meter
+        value={item.ratio ?? undefined}
+        indeterminate={item.indeterminate}
+        tone={tone}
+        size="sm"
+        label={title}
+      />
     </div>
   );
 }
 
-export const UploadJobRow = memo(function UploadJobRow({
-  id,
-  onClose,
-}: {
-  id: string;
-  onClose?: () => void;
-}) {
-  const t = useT();
-  const up = useSlice(`upload:${id}`, (u) => u);
-  if (!up || up.phase === 'done' || up.phase === 'cancelled') return null;
-  const failed = up.phase === 'failed';
-  const ratio = up.total > 0 ? up.sent / up.total : 0;
-  return (
-    <JobCard
-      icon={<UploadIcon size={13} />}
-      title={up.title || t('activityUpload')}
-      value={up.total > 0 ? `${Math.round(ratio * 100)}%` : undefined}
-      ratio={failed ? 1 : ratio}
-      indeterminate={!failed && up.total <= 0}
-      tone={failed ? 'danger' : 'info'}
-      onOpen={() => {
-        onClose?.();
-        void rpc('ui.set_upload_open', { open: true }).catch(() => {});
-      }}
-      onRetry={failed ? () => void rpc('library.upload_retry', { id }).catch(() => {}) : undefined}
-      onCancel={() => void rpc('library.upload_cancel', { id }).catch(() => {})}
-      retryLabel={t('retry')}
-      cancelLabel={t('cancel')}
-    />
-  );
-});
-
 export function ActivityPopoverBody({
-  jobs,
-  firstUpload,
-  room,
-  sleep,
+  items,
   onClose,
 }: {
-  jobs: readonly JobItem[];
-  firstUpload: string | null;
-  room: { title: string; onlineCount: number } | null;
-  sleep: { kind: SleepKind; endsAt: number | null } | null;
+  items: readonly ActivityItem[];
   onClose: () => void;
 }) {
   const t = useT();
   return (
     <div className="sh-act-pop">
       <div className="sh-act-pop__head">{t('activity')}</div>
-      {jobs.map(({ key, ...rest }) => (
-        <JobCard key={key} {...rest} retryLabel={t('retry')} cancelLabel={t('cancel')} />
-      ))}
-      {firstUpload && <UploadJobRow id={firstUpload} onClose={onClose} />}
-      {room && (
-        <div
-          className="sh-act-chip is-clickable"
-          onClick={() => {
-            onClose();
-            void rpc('ui.together_set_open', { open: true, view: 'live' }).catch(() => {});
-          }}
-        >
-          <span className="sh-act-chip__l">
-            <UsersIcon size={13} />
-            <span>{room.title || t('activityRoom')}</span>
-          </span>
-          <span className="sh-act-chip__r">
-            <span>{room.onlineCount}</span>
-            <IconButton
-              variant="subtle"
-              size="xs"
-              round
-              aria-label={t('leave')}
-              icon={<CloseIcon size={9} />}
-              onClick={(e) => {
-                e.stopPropagation();
-                void rpc('rooms.leave').catch(() => {});
+      {items.map((item) => {
+        if (item.kind === 'room') {
+          return (
+            <div
+              key="room"
+              className="sh-act-chip is-clickable"
+              onClick={() => {
+                onClose();
+                void rpc('ui.together_set_open', { open: true, view: 'live' }).catch(() => {});
               }}
-            />
-          </span>
-        </div>
-      )}
-      {sleep && (
-        <div className="sh-act-chip">
-          <span className="sh-act-chip__l">
-            <MoonIcon size={13} />
-            <span>{t('activitySleep')}</span>
-          </span>
-          <span className="sh-act-chip__r">
-            <span>{sleep.kind === 'track' ? t('sleepEndOfTrack') : '...'}</span>
-            <IconButton
-              variant="subtle"
-              size="xs"
-              round
-              aria-label={t('cancel')}
-              icon={<CloseIcon size={9} />}
-              onClick={() => void rpc('sleep.cancel').catch(() => {})}
-            />
-          </span>
-        </div>
-      )}
+            >
+              <span className="sh-act-chip__l">
+                <UsersIcon size={13} />
+                <span>{item.title || t('activityRoom')}</span>
+              </span>
+              <span className="sh-act-chip__r">
+                <span>{item.onlineCount}</span>
+                <IconButton
+                  variant="subtle"
+                  size="xs"
+                  round
+                  aria-label={t('leave')}
+                  icon={<CloseIcon size={9} />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void rpc('rooms.leave').catch(() => {});
+                  }}
+                />
+              </span>
+            </div>
+          );
+        }
+        if (item.kind === 'sleep' && item.sleepKind) {
+          return (
+            <div key="sleep" className="sh-act-chip">
+              <span className="sh-act-chip__l">
+                <MoonIcon size={13} />
+                <span>{t('activitySleep')}</span>
+              </span>
+              <span className="sh-act-chip__r">
+                <span>{item.sleepKind === 'track' ? t('sleepEndOfTrack') : '...'}</span>
+                <IconButton
+                  variant="subtle"
+                  size="xs"
+                  round
+                  aria-label={t('cancel')}
+                  icon={<CloseIcon size={9} />}
+                  onClick={() => void rpc('sleep.cancel').catch(() => {})}
+                />
+              </span>
+            </div>
+          );
+        }
+        return <JobCard key={`${item.kind}:${item.id ?? ''}`} item={item} onClose={onClose} />;
+      })}
     </div>
   );
 }

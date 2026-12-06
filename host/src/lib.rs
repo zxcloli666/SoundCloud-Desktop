@@ -28,6 +28,7 @@ mod setup;
 mod shell;
 mod tray;
 mod tray_state;
+mod ui_activity;
 mod ui_album;
 mod ui_artist;
 mod ui_collection;
@@ -65,6 +66,10 @@ pub use host::Host;
 pub use pay::PaySetup;
 pub use setup::{DiagSetup, Setup};
 pub use tray::{OPEN_PLAYLIST_PICKER_EVENT, OpenPlaylistPickerArgs};
+pub use ui_activity::{
+    ActivityItem, ActivityKind, ActivityStatus, ActivityTone, ActivityView, UI_ACTIVITY_KEY,
+    build_activity, should_publish as should_publish_activity,
+};
 pub use ui_album::{
     AlbumArtistItem, AlbumCastGroup, AlbumCastView, AlbumExportArgs, AlbumHeroView, AlbumHoverArgs,
     AlbumMountArgs, AlbumPlayAllArgs, AlbumPlayTrackArgs, AlbumTracksView, UI_ALBUM_CAST_KEY,

@@ -1,6 +1,7 @@
 import { memo, useCallback, useRef, useState } from 'react';
 import { useSlice } from '../core';
 import type { CollectionSaveView, ExportFormat } from '../core/gen/rpc';
+import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { ArrowDownToLineIcon, CheckIcon } from './Icons';
 import { SavePopover, type SaveSliceKey } from './SaveCollectionPopover';
@@ -110,11 +111,17 @@ export const SaveCollectionMenu = memo(function SaveCollectionMenu({
       >
         <span className="ui-save-trig__icon">
           {active && (
-            <TriggerProgressRing sliceKey={sliceKey} size={variant === 'rail' ? 34 : 28} />
+            <ProfileScope id="save-trigger-ring">
+              <TriggerProgressRing sliceKey={sliceKey} size={variant === 'rail' ? 34 : 28} />
+            </ProfileScope>
           )}
           {complete && !active ? <CheckIcon size={15} /> : <ArrowDownToLineIcon size={15} />}
         </span>
-        {variant === 'pill' && <TriggerPillText sliceKey={sliceKey} active={active} />}
+        {variant === 'pill' && (
+          <ProfileScope id="save-trigger-text">
+            <TriggerPillText sliceKey={sliceKey} active={active} />
+          </ProfileScope>
+        )}
       </button>
 
       {open && (
