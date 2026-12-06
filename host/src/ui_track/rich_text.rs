@@ -35,7 +35,7 @@ pub fn parse_rich_text(text: &str, max_seconds: f64) -> Vec<RichTextPart> {
             cursor = end;
             continue;
         }
-        i += 1;
+        i += text[i..].chars().next().map_or(1, char::len_utf8);
     }
 
     if !has_special {
@@ -58,11 +58,11 @@ fn match_token(
     let rest = &text[i..];
     if rest.starts_with("http://") || rest.starts_with("https://") {
         let mut end = i;
-        while end < bytes.len()
-            && !bytes[end].is_ascii_whitespace()
-            && !matches!(bytes[end], b'<' | b'>' | b'"' | b'\'' | b')')
-        {
-            end += 1;
+        for ch in rest.chars() {
+            if ch.is_whitespace() || matches!(ch, '<' | '>' | '"' | '\'' | ')') {
+                break;
+            }
+            end += ch.len_utf8();
         }
         let href = text[i..end].to_owned();
         return Some((
@@ -278,6 +278,8 @@ mod tests {
             }
         );
         assert!(parse_rich_text("Plain comment text", 258.0).is_empty());
+        let utf8 = parse_rich_text("Привет — https://sc.dev/a @lorn", 0.0);
+        assert_eq!(utf8.len(), 4);
         assert_eq!(format_timestamp_ms(32_000), "0:32");
         assert_eq!(format_timestamp_ms(3_725_000), "1:02:05");
         assert_eq!(initials_of("Mira Sol"), "MS");

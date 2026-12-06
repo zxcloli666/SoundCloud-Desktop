@@ -8,6 +8,7 @@ use super::collection;
 use super::home_tracks::{EXTRA_SEEDS, SeedRow};
 use super::library;
 use super::media;
+use super::people;
 use super::search;
 use super::track;
 
@@ -29,6 +30,9 @@ pub fn answer_home(hit: &Hit, base_tracks: &[Value]) -> Option<Reply> {
     let mut all = merged_tracks(base_tracks);
     library::attach_genres(&mut all);
     if let Some(reply) = track::answer_track(hit, &all) {
+        return Some(reply);
+    }
+    if let Some(reply) = people::answer_people(hit, &all) {
         return Some(reply);
     }
     if let Some(reply) = collection::answer_collection(hit, &all) {

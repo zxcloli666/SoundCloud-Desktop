@@ -8,10 +8,33 @@ const RETRY_MIN_MS = 250;
 const RETRY_MAX_MS = 5000;
 
 const wanted = new Map<string, number>();
+const pendingSub = new Set<string>();
+const pendingUnsub = new Set<string>();
+let flushScheduled = false;
 const handlers = new Map<string, Set<(payload: JsonValue) => void>>();
 const streamWanted = new Map<string, Set<(buf: ArrayBuffer) => void>>();
 const streamIds = new Map<number, string>();
 const statusListeners = new Set<() => void>();
+
+function flushSubs() {
+  flushScheduled = false;
+  if (pendingUnsub.size > 0) {
+    const keys = [...pendingUnsub];
+    pendingUnsub.clear();
+    send({ type: 'unsubscribe', keys });
+  }
+  if (pendingSub.size > 0) {
+    const keys = [...pendingSub];
+    pendingSub.clear();
+    send({ type: 'subscribe', keys });
+  }
+}
+
+function scheduleFlush() {
+  if (flushScheduled) return;
+  flushScheduled = true;
+  queueMicrotask(flushSubs);
+}
 
 let socket: WebSocket | null = null;
 let retries = 0;
@@ -63,6 +86,8 @@ function open() {
   ws.onopen = () => {
     retries = 0;
     streamIds.clear();
+    pendingSub.clear();
+    pendingUnsub.clear();
     setStatus('connected');
     if (wanted.size > 0) send({ type: 'subscribe', keys: [...wanted.keys()] });
     if (streamWanted.size > 0) send({ type: 'listen', streams: [...streamWanted.keys()] });
@@ -114,7 +139,12 @@ export function useConnectionStatus(): ConnectionStatus {
 export function hold(key: string): () => void {
   const count = wanted.get(key) ?? 0;
   wanted.set(key, count + 1);
-  if (count === 0) send({ type: 'subscribe', keys: [key] });
+  if (count === 0) {
+    if (!pendingUnsub.delete(key)) {
+      pendingSub.add(key);
+      scheduleFlush();
+    }
+  }
   return () => {
     const left = (wanted.get(key) ?? 1) - 1;
     if (left > 0) {
@@ -122,8 +152,11 @@ export function hold(key: string): () => void {
       return;
     }
     wanted.delete(key);
-    send({ type: 'unsubscribe', keys: [key] });
     store.forget(key);
+    if (!pendingSub.delete(key)) {
+      pendingUnsub.add(key);
+      scheduleFlush();
+    }
   };
 }
 

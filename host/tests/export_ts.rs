@@ -3,10 +3,11 @@ mod common;
 mod support;
 
 use support::gone::GONE;
-use support::keys::{
-    EVENTS, PLAYLIST_ALBUM_METHODS, SEARCH_METHODS, SETTINGS_METHODS, SLICES, TRACK_METHODS,
-};
+use support::keys::{EVENTS, SLICES};
 use support::methods::{FIRST, SECOND};
+use support::page_methods::{
+    PEOPLE_METHODS, PLAYLIST_ALBUM_METHODS, SEARCH_METHODS, SETTINGS_METHODS, TRACK_METHODS,
+};
 use support::types::NAMED;
 
 #[tokio::test]
@@ -24,6 +25,7 @@ async fn export_typescript() {
         PLAYLIST_ALBUM_METHODS,
         TRACK_METHODS,
         SETTINGS_METHODS,
+        PEOPLE_METHODS,
         SLICES,
         EVENTS,
     ]

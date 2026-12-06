@@ -1,0 +1,77 @@
+.usr-aura {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  background: rgb(var(--ink) / 0.04);
+}
+
+.usr-aura__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.4);
+}
+
+.usr-aura__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.usr-aura__dot {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+
+.usr-aura__dot:hover {
+  transform: scale(1.1);
+}
+
+.usr-aura__custom {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: conic-gradient(
+    from 0deg,
+    #ef4444,
+    #f59e0b,
+    #10b981,
+    #06b6d4,
+    #6366f1,
+    #ec4899,
+    #ef4444
+  );
+  transition: transform 180ms ease;
+}
+
+.usr-aura__custom:hover {
+  transform: scale(1.1);
+}
+
+.usr-aura__input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}

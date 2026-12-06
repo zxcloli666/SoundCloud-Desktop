@@ -19,6 +19,13 @@ import { libraryKo } from './locales/library/ko';
 import { libraryPt } from './locales/library/pt';
 import { libraryRu } from './locales/library/ru';
 import { libraryTr } from './locales/library/tr';
+import { peopleEn } from './locales/people/en';
+import { peopleEs } from './locales/people/es';
+import { peopleFr } from './locales/people/fr';
+import { peopleKo } from './locales/people/ko';
+import { peoplePt } from './locales/people/pt';
+import { peopleRu } from './locales/people/ru';
+import { peopleTr } from './locales/people/tr';
 import { pt as basePt } from './locales/pt';
 import { ru as baseRu } from './locales/ru';
 import { searchEn } from './locales/search/en';
@@ -64,6 +71,7 @@ const en = {
   ...searchEn,
   ...collectionEn,
   ...trackEn,
+  ...peopleEn,
   ...soundEn,
   ...settingsCoreEn,
   ...settingsExtraEn,
@@ -79,6 +87,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchRu,
     ...collectionRu,
     ...trackRu,
+    ...peopleRu,
     ...soundRu,
     ...settingsCoreRu,
     ...settingsExtraRu,
@@ -89,6 +98,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchTr,
     ...collectionTr,
     ...trackTr,
+    ...peopleTr,
     ...soundTr,
     ...settingsCoreTr,
     ...settingsExtraTr,
@@ -99,6 +109,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchKo,
     ...collectionKo,
     ...trackKo,
+    ...peopleKo,
     ...soundKo,
     ...settingsCoreKo,
     ...settingsExtraKo,
@@ -109,6 +120,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchPt,
     ...collectionPt,
     ...trackPt,
+    ...peoplePt,
     ...soundPt,
     ...settingsCorePt,
     ...settingsExtraPt,
@@ -119,6 +131,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchEs,
     ...collectionEs,
     ...trackEs,
+    ...peopleEs,
     ...soundEs,
     ...settingsCoreEs,
     ...settingsExtraEs,
@@ -129,6 +142,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchFr,
     ...collectionFr,
     ...trackFr,
+    ...peopleFr,
     ...soundFr,
     ...settingsCoreFr,
     ...settingsExtraFr,

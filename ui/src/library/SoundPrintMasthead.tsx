@@ -40,17 +40,26 @@ const SyncPill = memo(function SyncPill() {
   );
 });
 
-const SoundprintBars = memo(function SoundprintBars({
+export const SoundprintBars = memo(function SoundprintBars({
   spectrum,
   selected,
+  onPick,
 }: {
   spectrum: ReadonlyArray<GenreShare>;
   selected: string | null;
+  onPick?: (genre: string | null) => void;
 }) {
   const t = useT();
-  const onPick = useCallback((genre: string | null) => {
-    void rpc('ui.library_set_genre', { genre }).catch(() => {});
-  }, []);
+  const handlePick = useCallback(
+    (genre: string | null) => {
+      if (onPick) {
+        onPick(genre);
+      } else {
+        void rpc('ui.library_set_genre', { genre }).catch(() => {});
+      }
+    },
+    [onPick],
+  );
 
   if (spectrum.length === 0) return null;
   const max = spectrum[0]?.share || 1;
@@ -77,7 +86,7 @@ const SoundprintBars = memo(function SoundprintBars({
               type="button"
               aria-pressed={active}
               title={item.genre}
-              onClick={() => onPick(active ? null : item.genre)}
+              onClick={() => handlePick(active ? null : item.genre)}
               className={cls}
               style={{ animationDelay: `${(idx * 0.06).toFixed(2)}s` }}
             >

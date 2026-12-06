@@ -81,8 +81,19 @@ const LikeButton = memo(function LikeButton({
   );
 });
 
-const LiveLikeLeaf = memo(function LiveLikeLeaf({ urn }: { urn: string }) {
-  const state = useSlice(`reaction:${urn}`, (r) => (r?.liked ? 1 : 0) | (r?.superliked ? 2 : 0));
+const LiveLikeLeaf = memo(function LiveLikeLeaf({
+  urn,
+  initialLiked = false,
+  initialSuperliked = false,
+}: {
+  urn: string;
+  initialLiked?: boolean;
+  initialSuperliked?: boolean;
+}) {
+  const fallback = (initialLiked ? 1 : 0) | (initialSuperliked ? 2 : 0);
+  const state = useSlice(`reaction:${urn}`, (r) =>
+    r ? (r.liked ? 1 : 0) | (r.superliked ? 2 : 0) : fallback,
+  );
   return (
     <LikeButton
       urn={urn}
@@ -97,10 +108,14 @@ export const RowLikeLeaf = memo(function RowLikeLeaf({
   urn,
   fixedLiked,
   fixedSuperliked,
+  initialLiked,
+  initialSuperliked,
 }: {
   urn: string;
   fixedLiked?: boolean;
   fixedSuperliked?: boolean;
+  initialLiked?: boolean;
+  initialSuperliked?: boolean;
 }) {
   if (fixedLiked !== undefined || fixedSuperliked !== undefined) {
     return (
@@ -112,5 +127,7 @@ export const RowLikeLeaf = memo(function RowLikeLeaf({
       />
     );
   }
-  return <LiveLikeLeaf urn={urn} />;
+  return (
+    <LiveLikeLeaf urn={urn} initialLiked={initialLiked} initialSuperliked={initialSuperliked} />
+  );
 });

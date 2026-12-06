@@ -29,6 +29,7 @@ mod shell;
 mod tray;
 mod tray_state;
 mod ui_album;
+mod ui_artist;
 mod ui_collection;
 mod ui_home;
 mod ui_library;
@@ -40,6 +41,7 @@ mod ui_settings;
 mod ui_shell;
 mod ui_toasts;
 mod ui_track;
+mod ui_user;
 mod updates;
 mod voice;
 
@@ -54,6 +56,16 @@ pub use ui_album::{
     AlbumMountArgs, AlbumPlayAllArgs, AlbumPlayTrackArgs, AlbumTracksView, UI_ALBUM_CAST_KEY,
     UI_ALBUM_HERO_KEY, UI_ALBUM_LIKE_KEY, UI_ALBUM_PLAY_KEY, UI_ALBUM_SAVE_KEY,
     UI_ALBUM_TRACKS_KEY,
+};
+pub use ui_artist::{
+    ArtistAlbumCardItem, ArtistAlbumsView, ArtistCoversView, ArtistHeroView, ArtistHoverArgs,
+    ArtistMountArgs, ArtistPlayTrackArgs, ArtistPlayView, ArtistPlayWaveItemArgs,
+    ArtistRelatedItem, ArtistRelatedView, ArtistRetryArgs, ArtistRetryScope, ArtistScAccountItem,
+    ArtistSocialItem, ArtistSortArgs, ArtistTabArgs, ArtistTabId, ArtistTabItem, ArtistTabsView,
+    ArtistTracksView, ArtistTracksViewMode, ArtistViewArgs, ArtistWaveView, ArtistYearAlbumsGroup,
+    ArtistYearTracksGroup, UI_ARTIST_ALBUMS_KEY, UI_ARTIST_COVERS_KEY, UI_ARTIST_HERO_KEY,
+    UI_ARTIST_PLAY_KEY, UI_ARTIST_RELATED_KEY, UI_ARTIST_TABS_KEY, UI_ARTIST_TRACKS_KEY,
+    UI_ARTIST_WAVE_KEY,
 };
 pub use ui_collection::{
     CollectionLikeView, CollectionPlayView, CollectionSaveView, CollectionTrackItem,
@@ -127,4 +139,12 @@ pub use ui_track::{
     UI_TRACK_HERO_KEY, UI_TRACK_LIKE_KEY, UI_TRACK_LINER_KEY, UI_TRACK_LYRICS_KEY,
     UI_TRACK_PLAY_KEY, UI_TRACK_SIMILAR_KEY, UI_TRACK_SLEEVE_KEY, UI_TRACK_WAVEFORM_KEY,
     WaveVoiceDotView,
+};
+pub use ui_user::{
+    UI_USER_CONNECTIONS_KEY, UI_USER_FOLLOW_KEY, UI_USER_HERO_KEY, UI_USER_MY_MUSIC_KEY,
+    UI_USER_PLAY_KEY, UI_USER_PLAYLISTS_KEY, UI_USER_TABS_KEY, UI_USER_TRACKS_KEY, UserAuraArgs,
+    UserConnectionsMode, UserConnectionsView, UserErrorKind, UserFollowView, UserGenreArgs,
+    UserHeroView, UserHoverArgs, UserMountArgs, UserMyMusicView, UserPlayPlaylistArgs,
+    UserPlayTrackArgs, UserPlaylistsView, UserQueryArgs, UserRetryArgs, UserRetryScope,
+    UserTabArgs, UserTabId, UserTabItem, UserTabsView, UserTracksView, UserWebProfileItem,
 };

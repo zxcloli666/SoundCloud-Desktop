@@ -62,6 +62,16 @@ export const PageGlow = memo(function PageGlow() {
   const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
   const coverTint = useSlice('settings.desktop', (s) => s?.coverTint ?? true);
   const trackGlow = useSlice('ui.track_hero', (h) => (h?.loaded ? (h.glow[0] ?? null) : null));
+  const artistGlow = useSlice('ui.artist_hero', (h) =>
+    h?.loaded && h.glow.length > 0
+      ? `${h.hasStar ? 'star' : 'page'}|${h.glow[0]}|${h.glow[1] ?? h.glow[0]}|${h.glow[2] ?? h.glow[0]}`
+      : null,
+  );
+  const userGlow = useSlice('ui.user_hero', (h) =>
+    h?.loaded && h.glow.length > 0
+      ? `${h.hasStar ? 'star' : 'page'}|${h.glow[0]}|${h.glow[1] ?? h.glow[0]}|${h.glow[2] ?? h.glow[0]}`
+      : null,
+  );
   const colors = useSlice(
     'palette.current',
     (p): GlowColors => {
@@ -84,11 +94,14 @@ export const PageGlow = memo(function PageGlow() {
     sameGlow,
   );
 
-  const level = !coverTint || perf === 'light' ? 'off' : trackGlow ? 'page' : colors.level;
+  const pageOverride = artistGlow ?? userGlow;
+  const parts = pageOverride ? pageOverride.split('|') : null;
+  const level =
+    !coverTint || perf === 'light' ? 'off' : parts ? parts[0] : trackGlow ? 'page' : colors.level;
   const style = {
-    ['--glow-a' as string]: trackGlow ?? colors.a,
-    ['--glow-b' as string]: trackGlow ?? colors.b,
-    ['--glow-c' as string]: colors.c,
+    ['--glow-a' as string]: parts ? parts[1] : (trackGlow ?? colors.a),
+    ['--glow-b' as string]: parts ? parts[2] : (trackGlow ?? colors.b),
+    ['--glow-c' as string]: parts ? parts[3] : colors.c,
   } as CSSProperties;
 
   return (

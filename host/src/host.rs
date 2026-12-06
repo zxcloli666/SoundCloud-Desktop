@@ -101,28 +101,22 @@ impl Host {
         let album_slices = crate::ui_album::register(&mut builder);
         let track_slices = crate::ui_track::register(&mut builder);
         let settings_slices = crate::ui_settings::register(&mut builder);
+        let artist_slices = crate::ui_artist::register(&mut builder);
+        let user_slices = crate::ui_user::register(&mut builder);
         crate::ui_picker::register(&mut builder);
         let app = builder.build();
-        handles.tasks.push(crate::ui_home::bind(&app, home_slices));
-        handles
-            .tasks
-            .push(crate::ui_library::bind(&app, library_slices));
-        handles
-            .tasks
-            .push(crate::ui_search::bind(&app, search_slices));
-        handles
-            .tasks
-            .push(crate::ui_playlist::bind(&app, playlist_slices));
-        handles
-            .tasks
-            .push(crate::ui_album::bind(&app, album_slices));
-        handles
-            .tasks
-            .push(crate::ui_track::bind(&app, track_slices));
-        handles
-            .tasks
-            .push(crate::ui_settings::bind(&app, settings_slices));
-        handles.tasks.push(crate::ui_picker::bind(&app));
+        handles.tasks.extend([
+            crate::ui_home::bind(&app, home_slices),
+            crate::ui_library::bind(&app, library_slices),
+            crate::ui_search::bind(&app, search_slices),
+            crate::ui_playlist::bind(&app, playlist_slices),
+            crate::ui_album::bind(&app, album_slices),
+            crate::ui_track::bind(&app, track_slices),
+            crate::ui_settings::bind(&app, settings_slices),
+            crate::ui_artist::bind(&app, artist_slices),
+            crate::ui_user::bind(&app, user_slices),
+            crate::ui_picker::bind(&app),
+        ]);
         scd_voice_agent::bind(&app);
         crate::news::bind(&app);
         handles.tasks.push(outputs::refresh_on_focus(&app));

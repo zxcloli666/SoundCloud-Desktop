@@ -2,6 +2,7 @@ export * from './AppIcons';
 export * from './CollectionIcons';
 export * from './HomeIcons';
 export * from './LibraryIcons';
+export * from './PeopleIcons';
 export * from './PlayerIcons';
 export * from './SearchIcons';
 export * from './SettingsIcons';

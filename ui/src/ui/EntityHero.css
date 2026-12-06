@@ -148,11 +148,17 @@
   border-top: 1px solid rgb(var(--ink) / 0.07);
 }
 
+.ui-hero__aside {
+  width: 100%;
+  flex-shrink: 0;
+}
+
 @container (min-width: 740px) {
   .ui-hero__body {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: flex-start;
-    gap: 44px;
+    gap: 32px 36px;
   }
 
   .ui-hero__media {
@@ -168,5 +174,16 @@
   .ui-hero__meta,
   .ui-hero__actions {
     justify-content: flex-start;
+  }
+}
+
+@container (min-width: 900px) {
+  .ui-hero__body {
+    flex-wrap: nowrap;
+  }
+
+  .ui-hero__aside {
+    width: auto;
+    align-self: stretch;
   }
 }

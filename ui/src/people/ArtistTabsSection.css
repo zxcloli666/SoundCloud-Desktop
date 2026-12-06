@@ -1,0 +1,271 @@
+.art-panel {
+  border-radius: 22px;
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-bg-glass);
+  padding: 18px 20px;
+}
+
+.art-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.art-toolbar__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.art-toolbar__meta {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.36);
+}
+
+.art-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.03);
+}
+
+.art-seg.is-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.art-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.55);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.art-seg__btn:hover {
+  color: rgb(var(--ink) / 0.88);
+}
+
+.art-seg__btn[aria-checked="true"] {
+  background: rgb(var(--ink) / 0.11);
+  color: rgb(var(--ink));
+}
+
+.art-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.art-year-row {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.art-year-mark {
+  position: sticky;
+  top: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.art-year-mark__num {
+  font-size: clamp(40px, 5vw, 62px);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.art-year-mark__sub {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-align: right;
+  color: rgb(var(--ink) / 0.36);
+}
+
+.art-year-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.art-albums-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 18px;
+}
+
+.art-album-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 11px;
+  border-radius: 18px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.025);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.art-album-card:hover {
+  background: rgb(var(--ink) / 0.06);
+  border-color: rgb(var(--ink) / 0.14);
+}
+
+.art-album-card__art {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(var(--ink) / 0.2);
+}
+
+.art-album-card__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.art-album-card__kind {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.62);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.art-album-card__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.art-album-card__sub {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.art-related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 16px;
+}
+
+.art-related-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  padding: 20px 16px;
+  border-radius: 22px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.025);
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.art-related-card:hover {
+  background: rgb(var(--ink) / 0.06);
+  border-color: rgb(var(--ink) / 0.16);
+}
+
+.art-related-card__name {
+  margin: 0;
+  max-width: 100%;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.art-related-card__country {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: rgb(var(--ink) / 0.4);
+}
+
+.art-related-card__bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.08);
+  overflow: hidden;
+}
+
+.art-related-card__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+.art-related-card__aff {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.36);
+}
+
+@media (max-width: 860px) {
+  .art-year-row {
+    grid-template-columns: 1fr;
+  }
+
+  .art-year-mark {
+    position: static;
+    align-items: flex-start;
+  }
+}

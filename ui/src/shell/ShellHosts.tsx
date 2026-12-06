@@ -48,6 +48,14 @@ export const ThemeTryBar = memo(function ThemeTryBar() {
 const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'themes.safe_mode_off': 'toastSafeModeOff',
   'themes.safe_mode_on': 'toastSafeModeOn',
+  'people.follow_failed': 'toastPeopleFollowFailed',
+  'people.blocked': 'toastPeopleBlocked',
+  'people.unblocked': 'toastPeopleUnblocked',
+  'people.block_failed': 'toastPeopleBlockFailed',
+  'people.pinned': 'toastPeoplePinned',
+  'people.unpinned': 'toastPeopleUnpinned',
+  'people.signed_out': 'toastPeopleSignedOut',
+  'people.aura_failed': 'toastPeopleAuraFailed',
 };
 
 function toastLabel(toast: ShellToast, t: (key: MessageKey) => string): string {

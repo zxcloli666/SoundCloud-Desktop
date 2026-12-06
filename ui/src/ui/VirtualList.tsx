@@ -15,19 +15,7 @@ export type VirtualListProps<T> = {
   className?: string;
 };
 
-export type VirtualGridProps<T> = {
-  items: ReadonlyArray<T>;
-  minColumnWidth: number;
-  rowHeight: number;
-  gap?: number;
-  overscan?: number;
-  initialCount?: number;
-  height?: number | string;
-  getKey: (item: T, index: number) => string;
-  renderItem: (item: T, index: number) => ReactNode;
-  onNearEnd?: () => void;
-  className?: string;
-};
+export { VirtualGrid, type VirtualGridProps } from './VirtualGrid';
 
 type Range = { start: number; end: number };
 
@@ -176,109 +164,6 @@ export function VirtualList<T>({
               }}
             >
               {renderRow(item, index)}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-export function VirtualGrid<T>({
-  items,
-  minColumnWidth,
-  rowHeight,
-  gap = 16,
-  overscan = 3,
-  height,
-  getKey,
-  renderItem,
-  onNearEnd,
-  className,
-}: VirtualGridProps<T>) {
-  const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const onNearEndRef = useRef(onNearEnd);
-  onNearEndRef.current = onNearEnd;
-  const [cols, setCols] = useState(4);
-  const rows = Math.ceil(items.length / cols);
-  const stride = rowHeight + gap;
-  const [range, setRange] = useState<Range>({ start: 0, end: Math.min(rows, 10) });
-  const rangeRef = useRef(range);
-  rangeRef.current = range;
-
-  const update = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const width = el.clientWidth;
-    const nextCols = Math.max(1, Math.floor((width + gap) / (minColumnWidth + gap)));
-    setCols((prev) => (prev === nextCols ? prev : nextCols));
-    const nextRows = Math.ceil(items.length / nextCols);
-    const next = sliceRange(el.scrollTop, el.clientHeight, nextRows, stride, overscan);
-    if (rangeRef.current.start === next.start && rangeRef.current.end === next.end) return;
-    rangeRef.current = next;
-    setRange(next);
-  }, [gap, minColumnWidth, items.length, stride, overscan]);
-
-  useLayoutEffect(update, [update]);
-
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    let raf = 0;
-    const onScroll = () => {
-      if (raf === 0) {
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          update();
-          if (
-            onNearEndRef.current &&
-            el.scrollHeight - el.clientHeight - el.scrollTop < Math.max(360, el.clientHeight * 0.5)
-          ) {
-            onNearEndRef.current();
-          }
-        });
-      }
-    };
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      ro.disconnect();
-      el.removeEventListener('scroll', onScroll);
-      if (raf !== 0) cancelAnimationFrame(raf);
-    };
-  }, [update]);
-
-  const totalHeight = Math.max(0, rows * stride - gap);
-  const visibleRows: number[] = [];
-  for (let r = range.start; r < range.end; r += 1) visibleRows.push(r);
-
-  return (
-    <div
-      ref={scrollerRef}
-      className={['ui-vlist', className].filter(Boolean).join(' ')}
-      style={height !== undefined ? { height } : undefined}
-    >
-      <div className="ui-vlist__inner" style={{ height: `${totalHeight}px` }}>
-        {visibleRows.map((rowIndex) => {
-          const start = rowIndex * cols;
-          const slice = items.slice(start, start + cols);
-          return (
-            <div
-              key={rowIndex}
-              className="ui-vgrid__row"
-              style={{
-                height: `${rowHeight}px`,
-                gap: `${gap}px`,
-                gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-                transform: `translate3d(0, ${rowIndex * stride}px, 0)`,
-              }}
-            >
-              {slice.map((item, col) => (
-                <div key={getKey(item, start + col)} className="ui-vgrid__cell">
-                  {renderItem(item, start + col)}
-                </div>
-              ))}
             </div>
           );
         })}
