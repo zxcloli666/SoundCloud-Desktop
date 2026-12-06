@@ -14,6 +14,7 @@ const OpenRoomsHeader = memo(function OpenRoomsHeader() {
   const t = useT();
   const loading = useSlice('ui.together_open', (s) => s?.loading ?? false);
   const query = useSlice('ui.together_open', (s) => s?.query ?? '');
+  const [draft, setDraft] = useState(query);
   const hideFull = useSlice('ui.together_open', (s) => s?.hideFull ?? false);
   const totalCount = useSlice('ui.together_open', (s) => s?.totalCount ?? 0);
 
@@ -21,7 +22,12 @@ const OpenRoomsHeader = memo(function OpenRoomsHeader() {
     void rpc('rooms.open_list').catch(() => {});
   }, []);
 
-  const showFilter = totalCount > 4 || query.length > 0 || hideFull;
+  const onQuery = useCallback((value: string) => {
+    setDraft(value);
+    void rpc('ui.together_set_open_filter', { query: value, hideFull: null }).catch(() => {});
+  }, []);
+
+  const showFilter = totalCount > 4 || draft.length > 0 || hideFull;
 
   return (
     <>
@@ -56,15 +62,10 @@ const OpenRoomsHeader = memo(function OpenRoomsHeader() {
             <SearchIcon size={13} />
             <input
               type="text"
-              value={query}
+              value={draft}
               placeholder={t('tgOpenSearch')}
               aria-label={t('tgOpenSearch')}
-              onChange={(e) =>
-                void rpc('ui.together_set_open_filter', {
-                  query: e.target.value,
-                  hideFull: null,
-                }).catch(() => {})
-              }
+              onChange={(e) => onQuery(e.target.value)}
             />
           </div>
           <button
