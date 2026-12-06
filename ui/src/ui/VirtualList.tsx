@@ -1,6 +1,8 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './VirtualList.css';
 
+export { VirtualGrid, type VirtualGridProps } from './VirtualGrid';
+
 export type VirtualListProps<T> = {
   items: ReadonlyArray<T>;
   rowHeight: number;
@@ -14,8 +16,6 @@ export type VirtualListProps<T> = {
   onNearEnd?: () => void;
   className?: string;
 };
-
-export { VirtualGrid, type VirtualGridProps } from './VirtualGrid';
 
 type Range = { start: number; end: number };
 

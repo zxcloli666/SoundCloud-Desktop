@@ -1,0 +1,236 @@
+import { type CSSProperties, memo, useCallback } from 'react';
+import { rpc } from '../core';
+import type { AlbumKind, DiscoverAlbumCard, DiscoverArtistCard } from '../core/gen/rpc';
+import { type MessageKey, useT } from '../i18n';
+import { navigate } from '../router';
+import {
+  CheckIcon,
+  DiscIcon,
+  formatCount,
+  formatTime,
+  HeadphonesIcon,
+  imageProxyUrl,
+  MusicNoteIcon,
+  PlayIcon,
+  StarIcon,
+  UserIcon,
+} from '../ui';
+import './DiscoverCards.css';
+import './DiscoverArtistCard.css';
+
+export const ALBUM_CARD_TEXT = 72;
+export const ARTIST_CARD_HEIGHT = 236;
+
+const KIND_KEY: Record<AlbumKind, MessageKey> = {
+  album: 'discAlbumKindAlbum',
+  ep: 'discAlbumKindEp',
+  single: 'discAlbumKindSingle',
+  compilation: 'discAlbumKindCompilation',
+};
+
+export const AlbumGridCard = memo(function AlbumGridCard({ album }: { album: DiscoverAlbumCard }) {
+  const t = useT();
+  const cover = imageProxyUrl(album.coverRaw, 't300x300');
+  const facts = [
+    t('discTracksCount', { count: album.trackCount }),
+    album.totalDurationMs > 0 ? formatTime(album.totalDurationMs / 1000) : null,
+    album.releaseYear ?? null,
+  ].filter(Boolean);
+
+  const onPlay = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      void rpc('ui.discover_play_album', { id: album.id }).catch(() => {});
+    },
+    [album.id],
+  );
+
+  return (
+    <div
+      data-ui="playlist-card"
+      role="button"
+      tabIndex={0}
+      className="ds-al-card"
+      onClick={() => navigate(`/album/${encodeURIComponent(album.id)}`)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          navigate(`/album/${encodeURIComponent(album.id)}`);
+        }
+      }}
+    >
+      <div className="ds-al-card__art">
+        {cover ? (
+          <img
+            data-ui="artwork"
+            src={cover}
+            alt=""
+            decoding="async"
+            loading="lazy"
+            draggable={false}
+          />
+        ) : (
+          <span className="ds-al-card__fb">
+            <DiscIcon size={30} />
+          </span>
+        )}
+        <span data-scheme="dark" className="ds-al-card__kind">
+          {t(KIND_KEY[album.kind])}
+        </span>
+        {album.star && (
+          <span data-scheme="dark" className="ds-al-card__star">
+            <StarIcon size={11} filled />
+          </span>
+        )}
+        <button
+          type="button"
+          data-ui="play-button"
+          className="ds-al-card__play"
+          aria-label={album.title}
+          onClick={onPlay}
+        >
+          <PlayIcon size={13} />
+        </button>
+      </div>
+      <span className="ds-al-card__title">{album.title}</span>
+      <span className="ds-al-card__artist">{album.artistName}</span>
+      <span className="ds-al-card__facts">{facts.join(' · ')}</span>
+    </div>
+  );
+});
+
+export const ArtistGridCard = memo(function ArtistGridCard({
+  artist,
+}: {
+  artist: DiscoverArtistCard;
+}) {
+  const t = useT();
+  const avatar = imageProxyUrl(artist.avatarRaw, 't300x300');
+  const ring = artist.auraOrbs;
+  const ringStyle = ring
+    ? ({
+        '--aura-1': ring[0],
+        '--aura-2': ring[1],
+        '--aura-3': ring[2],
+      } as CSSProperties)
+    : undefined;
+
+  const onPlay = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      void rpc('ui.discover_play_artist', { id: artist.id }).catch(() => {});
+    },
+    [artist.id],
+  );
+
+  return (
+    <div
+      data-ui="track-card"
+      role="button"
+      tabIndex={0}
+      className="ds-ar-card"
+      onClick={() => navigate(`/artist/${encodeURIComponent(artist.id)}`)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          navigate(`/artist/${encodeURIComponent(artist.id)}`);
+        }
+      }}
+    >
+      <div className="ds-ar-card__avatar-wrap">
+        {ring ? (
+          <div className="ds-ar-card__aura" style={ringStyle}>
+            {avatar ? (
+              <img
+                data-ui="artwork"
+                src={avatar}
+                alt=""
+                decoding="async"
+                loading="lazy"
+                draggable={false}
+              />
+            ) : (
+              <span className="ds-ar-card__fb">
+                <UserIcon size={26} />
+              </span>
+            )}
+          </div>
+        ) : (
+          <span className="ds-ar-card__avatar">
+            {avatar ? (
+              <img
+                data-ui="artwork"
+                src={avatar}
+                alt=""
+                decoding="async"
+                loading="lazy"
+                draggable={false}
+              />
+            ) : (
+              <UserIcon size={26} />
+            )}
+          </span>
+        )}
+        {artist.star && (
+          <span data-scheme="dark" className="ds-ar-card__star">
+            <StarIcon size={11} filled />
+          </span>
+        )}
+        <button
+          type="button"
+          data-ui="play-button"
+          className="ds-ar-card__play"
+          aria-label={artist.name}
+          onClick={onPlay}
+        >
+          <PlayIcon size={12} />
+        </button>
+      </div>
+
+      <div className="ds-ar-card__name-row">
+        <span className="ds-ar-card__name">{artist.name}</span>
+        {artist.verified && (
+          <span className="ds-ar-card__verified" title={t('discVerified')}>
+            <CheckIcon size={9} />
+          </span>
+        )}
+      </div>
+
+      <div className="ds-ar-card__meta">
+        <span className="ds-ar-card__meta-item">
+          <HeadphonesIcon size={10} />
+          {formatCount(artist.monthlyListeners)}
+        </span>
+        {artist.country && <span className="ds-ar-card__meta-item">{artist.country}</span>}
+      </div>
+
+      {artist.tags.length > 0 && (
+        <div className="ds-ar-card__tags">
+          {artist.tags.slice(0, 2).map((tag) => (
+            <span key={tag} className="ds-ar-card__tag">
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="ds-ar-card__foot">
+        <span className="ds-ar-card__stat">
+          <MusicNoteIcon size={10} />
+          <strong>{formatCount(artist.tracksPrimary)}</strong>
+        </span>
+        {artist.tracksFeatured > 0 && (
+          <span className="ds-ar-card__stat">
+            <StarIcon size={10} filled={false} />
+            <strong>{formatCount(artist.tracksFeatured)}</strong>
+          </span>
+        )}
+        <span className="ds-ar-card__stat">
+          <DiscIcon size={10} />
+          <strong>{formatCount(artist.albumsCount)}</strong>
+        </span>
+        <span className="ds-ar-card__trend">{t('discTrendValue', { value: artist.trendPct })}</span>
+      </div>
+    </div>
+  );
+});

@@ -201,7 +201,13 @@ Tailwind class names change from release to release. These attributes do not.
 | `[data-ui="user-banner"]` | Profile banner above that block |
 | `[data-ui="track-hero"]` | Top block of a track page |
 | `[data-ui="track-cover-video"]` | Video layer inside the track page cover, fades out when the track stops being current |
-| `[data-ui="discover-hero"]` | Top block of Discover |
+| `[data-ui="discover-atlas"]` | Top deck of Discover holding the Sound Atlas card on the left and the territory and featured column on the right |
+| `[data-ui="discover-hero"]` | Sound Atlas header and map card on Discover (counts, Roll, Wave) |
+| `[data-ui="discover-map"]` | Interactive 2D genre and energy map inside Discover (`role="radiogroup"`); genre orbs are `[data-ui="chip"]` with `[aria-checked="true"]` on the selected one |
+| `[data-ui="discover-territory"]` | Selected genre territory track deck next to the Sound Atlas |
+| `[data-ui="discover-featured"]` | Pinned Featured card under the territory deck on Discover |
+| `[data-ui="discover-stations"]` | Station tabs (Fresh Drops, Same Vibe, Deep Cuts, Close Worlds, Spotlight) and cover-first shelf on Discover |
+| `[data-ui="discover-catalog"]` | Virtualized Albums and Artists archive at the bottom of Discover |
 | `[data-ui="comments"]` | Comments list |
 | `[data-ui="comment"]` | A comment |
 | `[data-ui="comment-like"]` | Comment like button |
@@ -366,6 +372,9 @@ Other chat windows (new chat, report, delete) are `[data-ui="modal"]`. Chat colo
 | `--bg-primary` | Window background |
 | `--font-sans` | Interface font |
 | `--glass-blur`, `--glass-blur-strong`, `--glass-blur-soft` | Blur of glass panels |
+| `--orb-x`, `--orb-y`, `--orb-col` | Active orb position and tint colour on `[data-ui="discover-map"]` |
+| `--terr-col` | Active genre dot colour on `[data-ui="discover-territory"]` |
+| `--aura-1`, `--aura-2`, `--aura-3` | Conic gradient colours of a STAR artist aura ring on Discover |
 
 The app writes the accent, background and font variables from your theme settings, so add `!important` when you override them:
 

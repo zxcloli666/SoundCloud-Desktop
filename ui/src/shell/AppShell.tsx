@@ -5,6 +5,7 @@ import { NowPlayingBar } from '../player/NowPlayingBar';
 import { PlaylistPickerModal } from '../playlist';
 import { usePathname } from '../router';
 import { SoundConsole } from '../sound';
+import { StarMomentsHost } from '../star-moments';
 import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { KeybindingsModal, QueueDrawer, ThemeTryBar, ToastHost } from './ShellHosts';
@@ -108,6 +109,7 @@ export const AppShell = memo(function AppShell() {
       <KeybindingsModal />
       <PlaylistPickerModal />
       <SoundConsole />
+      <StarMomentsHost />
       <div id="portal-root" />
     </div>
   );

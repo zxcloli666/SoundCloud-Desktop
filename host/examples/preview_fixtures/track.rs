@@ -69,7 +69,8 @@ pub fn answer_track(hit: &Hit, all: &[Value]) -> Option<Reply> {
         return Some(Reply::json(200, &favoriters_json()));
     }
     if path.starts_with("/tracks/") && path.ends_with("/related") && method == "GET" {
-        let items: Vec<Value> = all.iter().skip(1).take(8).cloned().collect();
+        let mut items: Vec<Value> = all.iter().skip(1).take(8).cloned().collect();
+        items.extend(super::discover::extra_related_tracks(all));
         return Some(Reply::json(
             200,
             &json!({ "collection": items }).to_string(),

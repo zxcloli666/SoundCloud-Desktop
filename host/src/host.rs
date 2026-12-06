@@ -103,6 +103,9 @@ impl Host {
         let settings_slices = crate::ui_settings::register(&mut builder);
         let artist_slices = crate::ui_artist::register(&mut builder);
         let user_slices = crate::ui_user::register(&mut builder);
+        let discover_slices = crate::ui_discover::register(&mut builder);
+        let moments_slice = crate::ui_moments::register(&mut builder);
+        let recap_slice = crate::ui_recap::register(&mut builder);
         crate::ui_picker::register(&mut builder);
         let app = builder.build();
         handles.tasks.extend([
@@ -115,6 +118,9 @@ impl Host {
             crate::ui_settings::bind(&app, settings_slices),
             crate::ui_artist::bind(&app, artist_slices),
             crate::ui_user::bind(&app, user_slices),
+            crate::ui_discover::bind(&app, discover_slices),
+            crate::ui_moments::bind(&app, moments_slice),
+            crate::ui_recap::bind(&app, recap_slice),
             crate::ui_picker::bind(&app),
         ]);
         scd_voice_agent::bind(&app);

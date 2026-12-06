@@ -29,6 +29,9 @@ pub fn answer_home(hit: &Hit, base_tracks: &[Value]) -> Option<Reply> {
     let path = hit.path.split('?').next().unwrap_or("");
     let mut all = merged_tracks(base_tracks);
     library::attach_genres(&mut all);
+    if let Some(reply) = super::discover::answer_discover(hit, &all) {
+        return Some(reply);
+    }
     if let Some(reply) = track::answer_track(hit, &all) {
         return Some(reply);
     }
@@ -118,7 +121,7 @@ fn recommendations_json(all: &[Value]) -> String {
     let same_vibe = pick(all, &[3, 5, 6, 7, 8, 9]);
     let deep_cuts = pick(all, &[10, 11, 12, 13, 14, 15]);
     let adj_tracks = pick(all, &[6, 7, 8, 12]);
-    let discover = pick(all, &[16, 17, 18, 19, 20, 21]);
+    let fresh_drops = pick(all, &[16, 17, 18, 19, 20, 21]);
     let neighbors: Vec<Value> = adj_tracks
         .iter()
         .map(|t| {
@@ -133,10 +136,11 @@ fn recommendations_json(all: &[Value]) -> String {
     json!({
         "clusters": [
             { "id": "wave", "title": "Wave", "track_ids": urns(&wave), "tracks": wave },
+            { "id": "fresh_drops", "title": "Fresh drops", "track_ids": urns(&fresh_drops), "tracks": fresh_drops },
             { "id": "same_vibe", "title": "Same vibe", "track_ids": urns(&same_vibe), "tracks": same_vibe },
             { "id": "deep_cuts", "title": "Deeper", "track_ids": urns(&deep_cuts), "tracks": deep_cuts },
             { "id": "adjacent", "title": "Adjacent worlds", "track_ids": urns(&adj_tracks), "tracks": adj_tracks, "neighbors": neighbors },
-            { "id": "discover", "title": "Discover", "track_ids": urns(&discover), "tracks": discover },
+            { "id": "discover", "title": "Discover", "track_ids": urns(&fresh_drops), "tracks": fresh_drops },
         ]
     })
     .to_string()

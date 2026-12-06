@@ -1,5 +1,6 @@
 import { type CSSProperties, memo } from 'react';
 import { useSlice } from '../core';
+import { usePathname } from '../router';
 import { imageProxyUrl } from '../ui';
 import './BackgroundLayers.css';
 
@@ -59,6 +60,8 @@ function sameGlow(x: GlowColors, y: GlowColors): boolean {
 }
 
 export const PageGlow = memo(function PageGlow() {
+  const pathname = usePathname();
+  const onDiscover = /^\/discover\/?$/.test(pathname);
   const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
   const coverTint = useSlice('settings.desktop', (s) => s?.coverTint ?? true);
   const trackGlow = useSlice('ui.track_hero', (h) => (h?.loaded ? (h.glow[0] ?? null) : null));
@@ -71,6 +74,9 @@ export const PageGlow = memo(function PageGlow() {
     h?.loaded && h.glow.length > 0
       ? `${h.hasStar ? 'star' : 'page'}|${h.glow[0]}|${h.glow[1] ?? h.glow[0]}|${h.glow[2] ?? h.glow[0]}`
       : null,
+  );
+  const atlasGlow = useSlice('ui.discover_atlas', (a) =>
+    onDiscover ? (a?.activeColor ?? null) : null,
   );
   const colors = useSlice(
     'palette.current',
@@ -96,10 +102,11 @@ export const PageGlow = memo(function PageGlow() {
 
   const pageOverride = artistGlow ?? userGlow;
   const parts = pageOverride ? pageOverride.split('|') : null;
+  const pageColor = trackGlow ?? atlasGlow;
   const level =
-    !coverTint || perf === 'light' ? 'off' : parts ? parts[0] : trackGlow ? 'page' : colors.level;
+    !coverTint || perf === 'light' ? 'off' : parts ? parts[0] : pageColor ? 'page' : colors.level;
   const style = {
-    ['--glow-a' as string]: parts ? parts[1] : (trackGlow ?? colors.a),
+    ['--glow-a' as string]: parts ? parts[1] : (pageColor ?? colors.a),
     ['--glow-b' as string]: parts ? parts[2] : (trackGlow ?? colors.b),
     ['--glow-c' as string]: parts ? parts[3] : colors.c,
   } as CSSProperties;
@@ -108,8 +115,8 @@ export const PageGlow = memo(function PageGlow() {
     <div
       data-ui="page-glow"
       data-level={level}
-      data-animate={perf !== 'light' ? '' : undefined}
-      data-drift={perf === 'beauty' ? '' : undefined}
+      data-animate={perf !== 'light' && !onDiscover ? '' : undefined}
+      data-drift={perf === 'beauty' && !onDiscover ? '' : undefined}
       style={style}
       aria-hidden="true"
     >

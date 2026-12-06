@@ -1,0 +1,248 @@
+.ds-cat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--shell-line);
+}
+
+.ds-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ds-cat-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-cat-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-bg-glass);
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ds-cat-tab:hover {
+  color: var(--ui-text);
+  background: var(--color-bg-glass-hover);
+}
+
+.ds-cat-tab[aria-selected="true"] {
+  background: rgb(var(--ink));
+  color: rgb(var(--paper));
+  border-color: transparent;
+}
+
+.ds-cat-tab__count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-cat-search {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+}
+
+.ds-cat-search__ico {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  transform: translateY(-50%);
+  color: var(--ui-subtle);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.ds-cat-search__input {
+  width: 100%;
+  height: 32px;
+  padding: 0 30px 0 32px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-bg-glass);
+  color: var(--ui-text);
+  font-size: 12px;
+  outline: none;
+}
+
+.ds-cat-search__input::placeholder {
+  color: var(--ui-subtle);
+}
+
+.ds-cat-search__input:focus {
+  border-color: var(--color-border-glass-hi);
+  background: var(--color-bg-glass-hover);
+}
+
+.ds-cat-search__clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--ui-subtle);
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.ds-cat-search__clear:hover {
+  color: var(--ui-text);
+}
+
+.ds-cat-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ds-cat-filters.is-stack {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ds-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+
+.ds-filter-row::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-filter-row.is-wrap {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.ds-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  height: 27px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-bg-glass);
+  color: var(--ui-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ds-filter-chip:hover {
+  background: var(--color-bg-glass-hover);
+  color: var(--ui-text);
+}
+
+.ds-filter-chip.is-active {
+  background: rgb(var(--accent-rgb) / 0.14);
+  border-color: var(--color-accent);
+  color: var(--ui-text);
+}
+
+.ds-filter-chip__count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+}
+
+.ds-cat-years {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.ds-cat-year {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-cat-year__head {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-cat-year__num {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ui-text);
+}
+
+.ds-cat-year__cnt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ui-subtle);
+}
+
+.ds-cat-skel-al {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 18px;
+}
+
+.ds-cat-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-cat-skel-ar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.ds-cat-skel-ar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+  height: 236px;
+}
+
+.ds-cat-more {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.ds-cat-cap {
+  margin: 6px auto 14px;
+  max-width: 420px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ui-subtle);
+}

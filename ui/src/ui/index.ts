@@ -54,3 +54,4 @@ export {
   VirtualList,
   type VirtualListProps,
 } from './VirtualList';
+export { WaveGenreFilter, WaveHideListenedToggle, WaveLanguageFilter } from './WaveFilters';

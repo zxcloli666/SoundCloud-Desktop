@@ -1,5 +1,7 @@
 mod collection;
 mod collection_album;
+pub mod discover;
+mod discover_moments;
 mod home;
 mod home_tracks;
 mod library;
@@ -188,7 +190,7 @@ pub fn answer(hit: &Hit) -> Reply {
                 .rsplit([':', 'A'])
                 .next()
                 .and_then(|s| s.parse::<u64>().ok())
-                .filter(|&n| n >= 900);
+                .filter(|&n| (900..1000).contains(&n));
             let track_id = id
                 .rsplit([':', 'A'])
                 .next()

@@ -1,0 +1,97 @@
+import { memo, useEffect, useRef } from 'react';
+import { rpc } from '../core';
+import { formatTime } from '../ui';
+import { driveMomentProgress } from './momentClock';
+
+export const MomentWave = memo(function MomentWave({
+  urn,
+  startMs,
+  lengthMs,
+  bars,
+}: {
+  urn: string;
+  startMs: number;
+  lengthMs: number;
+  bars: ReadonlyArray<number>;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const clockRef = useRef<HTMLSpanElement>(null);
+  const scrubRef = useRef(false);
+
+  useEffect(() => {
+    return driveMomentProgress(urn, startMs, lengthMs, (share) => {
+      if (scrubRef.current) return;
+      rootRef.current?.style.setProperty('--sw-progress', `${share * 100}%`);
+      if (clockRef.current) {
+        clockRef.current.textContent = formatTime((share * lengthMs) / 1000);
+      }
+    });
+  }, [urn, startMs, lengthMs]);
+
+  const seekAt = (event: React.PointerEvent<HTMLDivElement>, commit = false) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const share =
+      box.width > 0 ? Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)) : 0;
+    rootRef.current?.style.setProperty('--sw-progress', `${share * 100}%`);
+    if (clockRef.current) {
+      clockRef.current.textContent = formatTime((share * lengthMs) / 1000);
+    }
+    scrubRef.current = !commit;
+    if (commit) void rpc('ui.moments_seek', { share }).catch(() => {});
+  };
+
+  return (
+    <div className="mo-wave-wrap">
+      <div
+        ref={rootRef}
+        data-ui="moment-wave"
+        data-no-drag=""
+        role="slider"
+        tabIndex={-1}
+        aria-valuemin={0}
+        aria-valuemax={Math.round(lengthMs / 1000)}
+        aria-valuenow={0}
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          seekAt(event);
+        }}
+        onPointerMove={(event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) seekAt(event);
+        }}
+        onPointerUp={(event) => seekAt(event, true)}
+        className="mo-wave"
+      >
+        <div className="mo-wave__layer mo-wave__layer--muted">
+          {bars.map((v, i) => (
+            <span
+              key={i}
+              className="mo-wave__bar"
+              style={{ height: `${Math.max(12, v * 100)}%` }}
+            />
+          ))}
+        </div>
+        <div className="mo-wave__layer mo-wave__layer--accent">
+          {bars.map((v, i) => (
+            <span
+              key={i}
+              className="mo-wave__bar"
+              style={{ height: `${Math.max(12, v * 100)}%` }}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="mo-wave__times">
+        <span>
+          <span ref={clockRef} className="mo-wave__now">
+            0:00
+          </span>
+          <span className="mo-wave__sep">/</span>
+          {formatTime(lengthMs / 1000)}
+        </span>
+        <span>
+          {formatTime(startMs / 1000)} - {formatTime((startMs + lengthMs) / 1000)}
+        </span>
+      </div>
+    </div>
+  );
+});

@@ -87,10 +87,9 @@ export const ShellRuntime = memo(function ShellRuntime() {
           break;
         case 'ArrowLeft':
         case 'ArrowRight': {
-          if (
-            event.target instanceof HTMLElement &&
-            event.target.getAttribute('role') === 'slider'
-          ) {
+          const role =
+            event.target instanceof HTMLElement ? event.target.getAttribute('role') : null;
+          if (role === 'slider' || role === 'radio' || role === 'tab') {
             return;
           }
           const clock = store.get('player.clock') as PlayerClock | undefined;
@@ -106,10 +105,9 @@ export const ShellRuntime = memo(function ShellRuntime() {
         }
         case 'ArrowUp':
         case 'ArrowDown': {
-          if (
-            event.target instanceof HTMLElement &&
-            event.target.getAttribute('role') === 'slider'
-          ) {
+          const role =
+            event.target instanceof HTMLElement ? event.target.getAttribute('role') : null;
+          if (role === 'slider' || role === 'radio' || role === 'tab') {
             return;
           }
           event.preventDefault();

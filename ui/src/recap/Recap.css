@@ -1,0 +1,213 @@
+.rc-page {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+}
+
+.rc-inner {
+  margin: 0 auto;
+  display: flex;
+  height: calc(100vh - 170px);
+  min-height: 520px;
+  max-width: 920px;
+  flex-direction: column;
+  padding: 16px 24px 24px;
+}
+
+.rc-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.rc-story {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.rc-bars {
+  display: flex;
+  gap: 6px;
+  padding: 6px 4px 0;
+}
+
+.rc-bar {
+  flex: 1;
+  height: 12px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.rc-bar__fill {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.14);
+  position: relative;
+  overflow: hidden;
+}
+
+.rc-bar__fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.88);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.rc-bar__fill.is-done::after {
+  transform: scaleX(1);
+}
+
+.rc-bar__fill.is-running::after {
+  animation: rc-fill 7000ms linear forwards;
+}
+
+.rc-bar__fill.is-paused::after,
+html[data-app-hidden] .rc-bar__fill.is-running::after {
+  animation-play-state: paused;
+}
+
+@keyframes rc-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.rc-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.rc-tap {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  border: 0;
+  background: transparent;
+}
+
+.rc-tap--prev {
+  left: 0;
+  width: 33%;
+  cursor: w-resize;
+}
+
+.rc-tap--next {
+  left: auto;
+  right: 0;
+  width: 67%;
+  cursor: e-resize;
+}
+
+.rc-slide-wrap {
+  pointer-events: none;
+  position: relative;
+  z-index: 20;
+  height: 100%;
+  animation: rc-in 480ms var(--ease-apple) both;
+}
+
+@keyframes rc-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rc-frame {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  text-align: center;
+}
+
+.rc-eyebrow {
+  margin-bottom: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.rc-giant {
+  font-size: clamp(64px, 13vw, 152px);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: rgb(var(--ink));
+  font-variant-numeric: tabular-nums;
+}
+
+.rc-giant--hero {
+  font-size: clamp(92px, 20vw, 220px);
+}
+
+.rc-giant--artist {
+  font-size: clamp(36px, 6.5vw, 78px);
+}
+
+.rc-giant--rhythm {
+  font-size: clamp(40px, 7.5vw, 88px);
+}
+
+.rc-giant--outro {
+  font-size: clamp(80px, 17vw, 196px);
+}
+
+.rc-unit {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.rc-sub {
+  margin-top: 18px;
+  max-width: 520px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: rgb(var(--ink) / 0.62);
+}
+
+.rc-artist-art {
+  width: clamp(140px, 20vw, 210px);
+  height: clamp(140px, 20vw, 210px);
+  margin-bottom: 24px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.06);
+  border: 1px solid rgb(var(--ink) / 0.14);
+}
+
+.rc-artist-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

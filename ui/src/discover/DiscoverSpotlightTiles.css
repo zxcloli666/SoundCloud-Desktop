@@ -1,0 +1,209 @@
+.st-spot-al {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-glass);
+  background: var(--ui-card-bg);
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 280ms var(--ease-apple),
+    opacity 220ms var(--ease-apple);
+}
+
+.st-spot-ar {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-glass);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+  background:
+    radial-gradient(80% 70% at 50% 24%, rgb(var(--accent-rgb) / 0.16), transparent 72%),
+    var(--ui-card-bg);
+  transition:
+    transform 280ms var(--ease-apple),
+    opacity 220ms var(--ease-apple);
+}
+
+.st-spot-al:hover,
+.st-spot-ar:hover {
+  z-index: 4;
+  transform: translateY(-3px) scale(1.022);
+  border-color: rgb(var(--ink) / 0.24);
+  box-shadow: 0 20px 42px -16px rgb(var(--shade) / calc(0.7 * var(--shade-alpha)));
+}
+
+.st-spot-al:focus-visible,
+.st-spot-ar:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.st-spot-al:hover .st-cov-img {
+  transform: scale(1.06);
+}
+
+.st-spot-badge {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.st-spot-bot {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 2;
+}
+
+.st-spot-copy {
+  min-width: 0;
+}
+
+.st-spot-title {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-spot-fab {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -6px var(--color-accent-glow);
+  transition: transform 160ms var(--ease-snap);
+}
+
+.st-spot-al:hover .st-spot-fab {
+  transform: scale(1.07);
+}
+
+.st-aura-ring {
+  width: 82px;
+  height: 82px;
+  border-radius: 999px;
+  padding: 2.5px;
+  background: conic-gradient(
+    from 200deg,
+    var(--aura-1),
+    var(--aura-2),
+    var(--aura-3),
+    var(--aura-1)
+  );
+  flex-shrink: 0;
+}
+
+.st-aura-ring > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2px solid rgb(var(--paper));
+}
+
+.st-ar-plain {
+  width: 78px;
+  height: 78px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-glass-hi);
+  background: rgb(var(--ink) / 0.06);
+  display: grid;
+  place-items: center;
+  color: var(--ui-subtle);
+  flex-shrink: 0;
+}
+
+.st-ar-plain > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.st-ar-fb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: rgb(var(--surface));
+  color: var(--ui-subtle);
+}
+
+.st-spot-ar-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ui-text);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-spot-ar-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ui-muted);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-spot-ar-play {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 180ms var(--ease-apple);
+}
+
+.st-spot-ar:hover .st-spot-ar-play,
+.st-spot-ar:focus-within .st-spot-ar-play {
+  opacity: 1;
+}
