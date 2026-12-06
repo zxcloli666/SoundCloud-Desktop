@@ -255,6 +255,9 @@ async fn seed_live_state(host: &Host) {
     for (method, args) in fixtures::search::seed_rpcs() {
         let _ = rpc(&client, base, &cookie, method, args).await;
     }
+    for (method, args) in fixtures::settings::seed_rpcs() {
+        let _ = rpc(&client, base, &cookie, method, args).await;
+    }
     tokio::time::sleep(Duration::from_millis(150)).await;
 }
 

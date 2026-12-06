@@ -6,6 +6,7 @@ mod library;
 mod media;
 pub mod search;
 mod search_entities;
+pub mod settings;
 mod stats;
 pub mod themes;
 pub mod track;

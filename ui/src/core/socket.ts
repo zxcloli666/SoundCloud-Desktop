@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { ClientMsg, JsonValue, ServerMsg } from './gen/rpc';
+import type { ClientMsg, JsonValue, ServerMsg, StreamMsg, StreamsMsg } from './gen/rpc';
 import * as store from './store';
 
 export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
@@ -9,6 +9,8 @@ const RETRY_MAX_MS = 5000;
 
 const wanted = new Map<string, number>();
 const handlers = new Map<string, Set<(payload: JsonValue) => void>>();
+const streamWanted = new Map<string, Set<(buf: ArrayBuffer) => void>>();
+const streamIds = new Map<number, string>();
 const statusListeners = new Set<() => void>();
 
 let socket: WebSocket | null = null;
@@ -22,15 +24,31 @@ function setStatus(next: ConnectionStatus) {
   for (const listener of statusListeners) listener();
 }
 
-function send(message: ClientMsg) {
+function send(message: ClientMsg | StreamMsg) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
 }
 
 function receive(raw: string) {
-  const message: ServerMsg = JSON.parse(raw);
-  if (message.type === 'snapshot') store.replace(message);
-  else if (message.type === 'slice') store.apply(message);
-  else for (const handler of handlers.get(message.name) ?? []) handler(message.payload);
+  const parsed = JSON.parse(raw) as ServerMsg | StreamsMsg;
+  if (parsed.type === 'streams') {
+    for (const [name, id] of Object.entries(parsed.ids)) streamIds.set(id, name);
+    return;
+  }
+  if (parsed.type === 'snapshot') store.replace(parsed);
+  else if (parsed.type === 'slice') store.apply(parsed);
+  else for (const handler of handlers.get(parsed.name) ?? []) handler(parsed.payload);
+}
+
+function receiveBinary(buf: ArrayBuffer) {
+  if (buf.byteLength < 2) return;
+  const id = new Uint8Array(buf, 0, 1)[0];
+  if (id === undefined) return;
+  const name = streamIds.get(id);
+  if (!name) return;
+  const set = streamWanted.get(name);
+  if (!set || set.size === 0) return;
+  const payload = buf.slice(1);
+  for (const handler of set) handler(payload);
 }
 
 function open() {
@@ -40,13 +58,19 @@ function open() {
   }
   const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
   const ws = new WebSocket(`${scheme}://${location.host}/ws`);
+  ws.binaryType = 'arraybuffer';
   socket = ws;
   ws.onopen = () => {
     retries = 0;
+    streamIds.clear();
     setStatus('connected');
     if (wanted.size > 0) send({ type: 'subscribe', keys: [...wanted.keys()] });
+    if (streamWanted.size > 0) send({ type: 'listen', streams: [...streamWanted.keys()] });
   };
-  ws.onmessage = (event) => receive(String(event.data));
+  ws.onmessage = (event) => {
+    if (event.data instanceof ArrayBuffer) receiveBinary(event.data);
+    else receive(String(event.data));
+  };
   ws.onclose = () => {
     if (socket !== ws) return;
     socket = null;
@@ -115,5 +139,23 @@ export function onEvent(name: string, handler: (payload: JsonValue) => void): ()
     set.delete(handler);
     if (set.size === 0) handlers.delete(name);
     release();
+  };
+}
+
+export function listenStream(name: string, handler: (buf: ArrayBuffer) => void): () => void {
+  let set = streamWanted.get(name);
+  const first = !set;
+  if (!set) {
+    set = new Set();
+    streamWanted.set(name, set);
+  }
+  set.add(handler);
+  if (first) send({ type: 'listen', streams: [name] });
+  return () => {
+    set.delete(handler);
+    if (set.size === 0) {
+      streamWanted.delete(name);
+      send({ type: 'unlisten', streams: [name] });
+    }
   };
 }

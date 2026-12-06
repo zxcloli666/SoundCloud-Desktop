@@ -41,6 +41,7 @@ export { Segmented, type SegmentedOption, type SegmentedProps } from './Segmente
 export { Shelf, type ShelfProps } from './Shelf';
 export { Skeleton, type SkeletonProps } from './Skeleton';
 export { Slider, type SliderProps } from './Slider';
+export { Switch, type SwitchProps } from './Switch';
 export { TrackRating, type TrackRatingProps } from './TrackRating';
 export { TrackRow, type TrackRowProps } from './TrackRow';
 export { useThemeLook } from './theme';

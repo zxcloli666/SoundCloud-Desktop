@@ -161,6 +161,18 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_TRACK_SIMILAR_KEY,
     scd_host::UI_TRACK_COMMENTS_KEY,
     scd_host::UI_TRACK_SLEEVE_KEY,
+    scd_host::UI_SETTINGS_SEARCH_KEY,
+    scd_host::UI_SETTINGS_STORAGE_KEY,
+];
+
+pub const SETTINGS_METHODS: &[&str] = &[
+    "ui.set_sound_open",
+    "ui.toggle_sound",
+    "ui.open_sound_section",
+    "ui.settings_mount",
+    "ui.settings_search",
+    "ui.settings_storage_refresh",
+    "ui.settings_pick_obs_txt",
 ];
 
 pub const TRACK_METHODS: &[&str] = &[
