@@ -69,19 +69,38 @@ export function VirtualList<T>({
   }));
   const rangeRef = useRef(range);
   rangeRef.current = range;
+  const mainRef = useRef<HTMLElement | null>(null);
+  const offsetTopRef = useRef(0);
+  const viewportRef = useRef(0);
+
+  const measure = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    if (useMainScroll) {
+      const main = el.closest<HTMLElement>('[data-ui="main"], main');
+      mainRef.current = main;
+      if (main) {
+        offsetTopRef.current =
+          el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+        viewportRef.current = main.clientHeight;
+        return;
+      }
+    }
+    mainRef.current = null;
+    offsetTopRef.current = 0;
+    viewportRef.current = el.clientHeight;
+  }, [useMainScroll]);
 
   const update = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
     let scrollTop = el.scrollTop;
-    let viewport = el.clientHeight;
+    let viewport = viewportRef.current || el.clientHeight;
     if (useMainScroll) {
-      const main = el.closest<HTMLElement>('[data-ui="main"], main');
+      const main = mainRef.current;
       if (main) {
-        const offsetTop =
-          el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
-        scrollTop = Math.max(0, main.scrollTop - offsetTop);
-        viewport = main.clientHeight;
+        scrollTop = Math.max(0, main.scrollTop - offsetTopRef.current);
+        viewport = viewportRef.current || main.clientHeight;
       }
     }
     const next = sliceRange(scrollTop, viewport, total, stride, overscan);
@@ -90,14 +109,16 @@ export function VirtualList<T>({
     setRange(next);
   }, [total, stride, overscan, useMainScroll]);
 
-  useLayoutEffect(update, [update]);
+  useLayoutEffect(() => {
+    measure();
+    update();
+  }, [measure, update]);
 
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const scrollTarget = useMainScroll
-      ? (el.closest<HTMLElement>('[data-ui="main"], main') ?? el)
-      : el;
+    measure();
+    const scrollTarget = useMainScroll ? (mainRef.current ?? el) : el;
     let raf = 0;
     const onScroll = () => {
       if (raf === 0) {
@@ -114,16 +135,23 @@ export function VirtualList<T>({
         });
       }
     };
-    const ro = new ResizeObserver(update);
+    const onResize = () => {
+      measure();
+      update();
+    };
+    const ro = new ResizeObserver(onResize);
     ro.observe(scrollTarget);
-    if (scrollTarget !== el) ro.observe(el);
+    if (scrollTarget !== el) {
+      ro.observe(el);
+      if (scrollTarget.firstElementChild) ro.observe(scrollTarget.firstElementChild);
+    }
     scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       ro.disconnect();
       scrollTarget.removeEventListener('scroll', onScroll);
       if (raf !== 0) cancelAnimationFrame(raf);
     };
-  }, [update, useMainScroll]);
+  }, [measure, update, useMainScroll]);
 
   const totalHeight = Math.max(0, total * stride - gap);
 

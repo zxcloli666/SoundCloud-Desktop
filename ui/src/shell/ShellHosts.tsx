@@ -73,18 +73,37 @@ export const ToastHost = memo(function ToastHost() {
         >
           <span className="sh-toast__dot" aria-hidden="true" />
           <span className="sh-toast__msg">{toastLabel(toast, t)}</span>
-          {toast.actionRoute && toast.actionKey && (
+          {toast.undoComment ? (
             <Button
               variant="ghost"
               size="xs"
               pill
               onClick={() => {
-                if (toast.actionRoute) navigate(toast.actionRoute);
+                if (toast.undoComment) {
+                  void rpc('library.comment_undo_delete', { comment: toast.undoComment }).catch(
+                    () => {},
+                  );
+                }
                 void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
               }}
             >
-              {toast.actionKey === 'settings' ? t('navSettings') : t('open')}
+              {toast.actionLabel || t('trUndo')}
             </Button>
+          ) : (
+            toast.actionRoute &&
+            toast.actionKey && (
+              <Button
+                variant="ghost"
+                size="xs"
+                pill
+                onClick={() => {
+                  if (toast.actionRoute) navigate(toast.actionRoute);
+                  void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
+                }}
+              >
+                {toast.actionKey === 'settings' ? t('navSettings') : t('open')}
+              </Button>
+            )
           )}
           <IconButton
             variant="ghost"

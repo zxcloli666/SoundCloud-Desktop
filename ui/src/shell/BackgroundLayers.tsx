@@ -61,6 +61,7 @@ function sameGlow(x: GlowColors, y: GlowColors): boolean {
 export const PageGlow = memo(function PageGlow() {
   const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
   const coverTint = useSlice('settings.desktop', (s) => s?.coverTint ?? true);
+  const trackGlow = useSlice('ui.track_hero', (h) => (h?.loaded ? (h.glow[0] ?? null) : null));
   const colors = useSlice(
     'palette.current',
     (p): GlowColors => {
@@ -83,10 +84,10 @@ export const PageGlow = memo(function PageGlow() {
     sameGlow,
   );
 
-  const level = !coverTint || perf === 'light' ? 'off' : colors.level;
+  const level = !coverTint || perf === 'light' ? 'off' : trackGlow ? 'page' : colors.level;
   const style = {
-    ['--glow-a' as string]: colors.a,
-    ['--glow-b' as string]: colors.b,
+    ['--glow-a' as string]: trackGlow ?? colors.a,
+    ['--glow-b' as string]: trackGlow ?? colors.b,
     ['--glow-c' as string]: colors.c,
   } as CSSProperties;
 

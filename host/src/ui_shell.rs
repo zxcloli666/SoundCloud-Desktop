@@ -51,6 +51,8 @@ pub struct ShellToast {
     pub text: Option<String>,
     pub action_route: Option<String>,
     pub action_key: Option<String>,
+    pub action_label: Option<String>,
+    pub undo_comment: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -80,22 +82,18 @@ impl ShellController {
         next
     }
 
-    fn push_toast(
-        &self,
-        tone: ToastTone,
-        key: String,
-        text: Option<String>,
-        action_route: Option<String>,
-        action_key: Option<String>,
-    ) {
+    fn push_toast(&self, spec: crate::ui_toasts::ToastSpec) {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
+        let ttl = spec.ttl.unwrap_or(TOAST_TTL);
         let toast = ShellToast {
             id,
-            tone,
-            key,
-            text,
-            action_route,
-            action_key,
+            tone: spec.tone,
+            key: spec.key,
+            text: spec.text,
+            action_route: spec.action_route,
+            action_key: spec.action_key,
+            action_label: spec.action_label,
+            undo_comment: spec.undo_comment,
         };
         let next = {
             let mut guard = self.toasts.lock().unwrap_or_else(PoisonError::into_inner);
@@ -108,7 +106,7 @@ impl ShellController {
         self.toasts_slice.set(next);
         let this = self.clone();
         self.runtime.spawn(async move {
-            tokio::time::sleep(TOAST_TTL).await;
+            tokio::time::sleep(ttl).await;
             this.dismiss_toast(id);
         });
     }
@@ -156,10 +154,8 @@ pub fn register(app: &mut Builder) -> AbortHandle {
             loop {
                 match bus.recv().await {
                     Ok(Change::Event(event)) => {
-                        if let Some((tone, key, text, route, action_key)) =
-                            toast_from_event(&event.name, &event.payload)
-                        {
-                            controller.push_toast(tone, key, text, route, action_key);
+                        if let Some(spec) = toast_from_event(&event.name, &event.payload) {
+                            controller.push_toast(spec);
                         }
                     }
                     Ok(Change::Slice(_)) => {}

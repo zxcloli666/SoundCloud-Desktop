@@ -7,6 +7,7 @@ import { LibraryCollectionPage, LibraryPage } from '../library';
 import { PlaylistPage } from '../playlist';
 import { goBack, navigate, type RouteMatch, startupPath, useCanGoBack, useRoute } from '../router';
 import { SearchPage } from '../search';
+import { TrackPage } from '../track';
 import {
   ArrowUpIcon,
   ChatsIcon,
@@ -131,6 +132,7 @@ export const PageOutlet = memo(function PageOutlet() {
   }
   if (route.kind === 'playlist') return <PlaylistPage urn={route.urn} />;
   if (route.kind === 'album') return <AlbumPage id={route.id} />;
+  if (route.kind === 'track') return <TrackPage urn={route.urn} />;
 
   const info = infoForRoute(route);
   const title = t(info.titleKey);
