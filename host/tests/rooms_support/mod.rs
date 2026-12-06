@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_api::testing::{Gate, Hit, Reply, Server, endpoints};

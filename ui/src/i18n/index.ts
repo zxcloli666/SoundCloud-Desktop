@@ -92,6 +92,13 @@ import { systemKo } from './locales/system/ko';
 import { systemPt } from './locales/system/pt';
 import { systemRu } from './locales/system/ru';
 import { systemTr } from './locales/system/tr';
+import { togetherEn } from './locales/together/en';
+import { togetherEs } from './locales/together/es';
+import { togetherFr } from './locales/together/fr';
+import { togetherKo } from './locales/together/ko';
+import { togetherPt } from './locales/together/pt';
+import { togetherRu } from './locales/together/ru';
+import { togetherTr } from './locales/together/tr';
 import { tr as baseTr } from './locales/tr';
 import { trackEn } from './locales/track/en';
 import { trackEs } from './locales/track/es';
@@ -117,6 +124,7 @@ const en = {
   ...settingsCoreEn,
   ...settingsExtraEn,
   ...importEn,
+  ...togetherEn,
 };
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
@@ -139,6 +147,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsCoreRu,
     ...settingsExtraRu,
     ...importRu,
+    ...togetherRu,
   },
   tr: {
     ...baseTr,
@@ -156,6 +165,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsCoreTr,
     ...settingsExtraTr,
     ...importTr,
+    ...togetherTr,
   },
   ko: {
     ...baseKo,
@@ -173,6 +183,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsCoreKo,
     ...settingsExtraKo,
     ...importKo,
+    ...togetherKo,
   },
   pt: {
     ...basePt,
@@ -190,6 +201,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsCorePt,
     ...settingsExtraPt,
     ...importPt,
+    ...togetherPt,
   },
   es: {
     ...baseEs,
@@ -207,6 +219,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsCoreEs,
     ...settingsExtraEs,
     ...importEs,
+    ...togetherEs,
   },
   fr: {
     ...baseFr,
@@ -224,6 +237,7 @@ const LOCALES: Record<Language, Messages> = {
     ...settingsCoreFr,
     ...settingsExtraFr,
     ...importFr,
+    ...togetherFr,
   },
 };
 

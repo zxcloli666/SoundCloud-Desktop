@@ -43,11 +43,13 @@ mod ui_picker;
 mod ui_player;
 mod ui_playlist;
 mod ui_recap;
+mod ui_register;
 mod ui_search;
 mod ui_settings;
 mod ui_shell;
 mod ui_star;
 mod ui_toasts;
+mod ui_together;
 mod ui_track;
 mod ui_user;
 mod updates;
@@ -173,6 +175,14 @@ pub use ui_shell::{
     UI_TOASTS_KEY,
 };
 pub use ui_star::{StarMountArgs, StarUserBrief, StarUsersView, UI_STAR_USERS_KEY};
+pub use ui_together::{
+    TogetherBackdropKind, TogetherBackdropLock, TogetherBackdropOpenArgs, TogetherBackdropView,
+    TogetherJoinInputArgs, TogetherLiveView, TogetherMemberItem, TogetherMembersView,
+    TogetherOpenArgs, TogetherOpenFilterArgs, TogetherOpenRoomItem, TogetherOpenView,
+    TogetherShellView, TogetherSyncView, TogetherTrackView, TogetherView, TogetherViewArgs,
+    UI_TOGETHER_BACKDROP_KEY, UI_TOGETHER_LIVE_KEY, UI_TOGETHER_MEMBERS_KEY, UI_TOGETHER_OPEN_KEY,
+    UI_TOGETHER_SHELL_KEY, UI_TOGETHER_SYNC_KEY, UI_TOGETHER_TRACK_KEY,
+};
 pub use ui_track::{
     MomentEmojiCount, MomentMarkView, TrackCommentItem, TrackCommentUrnArgs, TrackCommentsView,
     TrackCreditItem, TrackCreditKind, TrackEditArgs, TrackFavoriterItem, TrackHeroView,

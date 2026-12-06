@@ -1,0 +1,291 @@
+.tg-live {
+  position: relative;
+}
+
+.tg-live__bg {
+  position: absolute;
+  inset: -14px;
+  overflow: hidden;
+  border-radius: 20px;
+  pointer-events: none;
+}
+
+.tg-live__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+}
+
+.tg-live__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--surface) / 0.55),
+    rgb(var(--surface) / 0.92) 55%
+  );
+}
+
+.tg-live__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.tg-live__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.tg-live__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tg-live__dot {
+  position: relative;
+  display: flex;
+  width: 8px;
+  height: 8px;
+}
+
+.tg-live__ping {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  opacity: 0.55;
+  animation: tg-pulse-ring 1.8s ease-out infinite;
+}
+
+.tg-live__core {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+.tg-live__label {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(var(--ink) / 0.72);
+}
+
+.tg-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 190px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tg-sync[data-tone="good"] {
+  border-color: rgb(var(--ok) / 0.24);
+  background: rgb(var(--ok) / 0.08);
+  color: rgb(var(--ok));
+}
+
+.tg-sync[data-tone="busy"] {
+  border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  color: var(--color-accent);
+}
+
+.tg-sync[data-tone="warn"] {
+  border-color: rgb(var(--warn) / 0.25);
+  background: rgb(var(--warn) / 0.08);
+  color: rgb(var(--warn));
+}
+
+.tg-sync__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tg-sync__drift {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.tg-code-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-accent) 14%, transparent),
+    rgb(var(--ink) / 0.03) 60%,
+    transparent
+  );
+  padding: 12px;
+}
+
+.tg-code-card__glow {
+  pointer-events: none;
+  position: absolute;
+  top: -36px;
+  right: -28px;
+  width: 104px;
+  height: 104px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  filter: blur(28px);
+}
+
+.tg-code-card__label {
+  position: relative;
+  margin: 0;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.tg-code-card__row {
+  position: relative;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tg-code-card__val {
+  user-select: all;
+  font-family: var(--font-mono);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgb(var(--ink));
+}
+
+.tg-copy-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: rgb(var(--ink) / 0.09);
+  color: rgb(var(--ink) / 0.78);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms,
+    color 160ms;
+}
+
+.tg-copy-btn:hover {
+  background: rgb(var(--ink) / 0.15);
+  color: rgb(var(--ink));
+}
+
+.tg-copy-btn.is-copied {
+  background: rgb(var(--ok) / 0.18);
+  color: rgb(var(--ok));
+}
+
+.tg-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgb(var(--ink) / 0.04);
+}
+
+.tg-now__art {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.07);
+}
+
+.tg-now__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tg-now__eq {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding-bottom: 6px;
+  background: rgb(0 0 0 / 0.36);
+}
+
+.tg-now__eq i {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: #ffffff;
+  transform-origin: bottom;
+  animation: npb-eq 900ms ease-in-out infinite;
+}
+
+.tg-now__eq i:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.tg-now__eq i:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.tg-now__meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.tg-now__cap,
+.tg-now__title,
+.tg-now__artist {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tg-now__cap {
+  font-size: 10.5px;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.tg-now__title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.92);
+}
+
+.tg-now__artist {
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.5);
+}

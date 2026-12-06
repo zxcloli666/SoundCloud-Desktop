@@ -92,45 +92,7 @@ impl Host {
         };
         let mut builder = App::builder(config, Handle::current(), ports);
         let mut handles = modules::register(&mut builder, setup, opener, storage)?;
-        handles.tasks.push(crate::ui_shell::register(&mut builder));
-        handles.tasks.push(crate::ui_player::register(&mut builder));
-        let home_slices = crate::ui_home::register(&mut builder);
-        let library_slices = crate::ui_library::register(&mut builder);
-        let search_slices = crate::ui_search::register(&mut builder);
-        let playlist_slices = crate::ui_playlist::register(&mut builder);
-        let album_slices = crate::ui_album::register(&mut builder);
-        let track_slices = crate::ui_track::register(&mut builder);
-        let settings_slices = crate::ui_settings::register(&mut builder);
-        let artist_slices = crate::ui_artist::register(&mut builder);
-        let user_slices = crate::ui_user::register(&mut builder);
-        let discover_slices = crate::ui_discover::register(&mut builder);
-        let moments_slice = crate::ui_moments::register(&mut builder);
-        let recap_slice = crate::ui_recap::register(&mut builder);
-        let offline_slices = crate::ui_offline::register(&mut builder);
-        crate::ui_netcheck::register(&mut builder);
-        let import_slices = crate::ui_import::register(&mut builder);
-        let star_slice = crate::ui_star::register(&mut builder);
-        crate::ui_picker::register(&mut builder);
-        let app = builder.build();
-        handles.tasks.extend([
-            crate::ui_home::bind(&app, home_slices),
-            crate::ui_library::bind(&app, library_slices),
-            crate::ui_search::bind(&app, search_slices),
-            crate::ui_playlist::bind(&app, playlist_slices),
-            crate::ui_album::bind(&app, album_slices),
-            crate::ui_track::bind(&app, track_slices),
-            crate::ui_settings::bind(&app, settings_slices),
-            crate::ui_artist::bind(&app, artist_slices),
-            crate::ui_user::bind(&app, user_slices),
-            crate::ui_discover::bind(&app, discover_slices),
-            crate::ui_moments::bind(&app, moments_slice),
-            crate::ui_recap::bind(&app, recap_slice),
-            crate::ui_offline::bind(&app, offline_slices),
-            crate::ui_netcheck::bind(&app),
-            crate::ui_import::bind(&app, import_slices),
-            crate::ui_star::bind(&app, star_slice),
-            crate::ui_picker::bind(&app),
-        ]);
+        let app = crate::ui_register::build_app(builder, &mut handles.tasks);
         scd_voice_agent::bind(&app);
         crate::news::bind(&app);
         handles.tasks.push(outputs::refresh_on_focus(&app));

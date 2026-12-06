@@ -1,0 +1,48 @@
+use sc_app::{App, Builder};
+use tokio::task::AbortHandle;
+
+pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> App {
+    tasks.push(crate::ui_shell::register(&mut builder));
+    tasks.push(crate::ui_player::register(&mut builder));
+    let home = crate::ui_home::register(&mut builder);
+    let library = crate::ui_library::register(&mut builder);
+    let search = crate::ui_search::register(&mut builder);
+    let playlist = crate::ui_playlist::register(&mut builder);
+    let album = crate::ui_album::register(&mut builder);
+    let track = crate::ui_track::register(&mut builder);
+    let settings = crate::ui_settings::register(&mut builder);
+    let artist = crate::ui_artist::register(&mut builder);
+    let user = crate::ui_user::register(&mut builder);
+    let discover = crate::ui_discover::register(&mut builder);
+    let moments = crate::ui_moments::register(&mut builder);
+    let recap = crate::ui_recap::register(&mut builder);
+    let offline = crate::ui_offline::register(&mut builder);
+    crate::ui_netcheck::register(&mut builder);
+    let import = crate::ui_import::register(&mut builder);
+    let star = crate::ui_star::register(&mut builder);
+    crate::ui_picker::register(&mut builder);
+    let together = crate::ui_together::register(&mut builder);
+
+    let app = builder.build();
+    tasks.extend([
+        crate::ui_home::bind(&app, home),
+        crate::ui_library::bind(&app, library),
+        crate::ui_search::bind(&app, search),
+        crate::ui_playlist::bind(&app, playlist),
+        crate::ui_album::bind(&app, album),
+        crate::ui_track::bind(&app, track),
+        crate::ui_settings::bind(&app, settings),
+        crate::ui_artist::bind(&app, artist),
+        crate::ui_user::bind(&app, user),
+        crate::ui_discover::bind(&app, discover),
+        crate::ui_moments::bind(&app, moments),
+        crate::ui_recap::bind(&app, recap),
+        crate::ui_offline::bind(&app, offline),
+        crate::ui_netcheck::bind(&app),
+        crate::ui_import::bind(&app, import),
+        crate::ui_star::bind(&app, star),
+        crate::ui_picker::bind(&app),
+    ]);
+    tasks.extend(crate::ui_together::bind(&app, together));
+    app
+}

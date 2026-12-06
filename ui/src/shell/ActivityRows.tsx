@@ -2,7 +2,6 @@ import { memo, type ReactNode } from 'react';
 import { rpc, useSlice } from '../core';
 import type { SleepKind } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { navigate } from '../router';
 import {
   Button,
   CloseIcon,
@@ -141,7 +140,7 @@ export function ActivityPopoverBody({
           className="sh-act-chip is-clickable"
           onClick={() => {
             onClose();
-            navigate('/chats');
+            void rpc('ui.together_set_open', { open: true, view: 'live' }).catch(() => {});
           }}
         >
           <span className="sh-act-chip__l">

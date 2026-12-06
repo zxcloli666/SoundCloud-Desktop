@@ -9,6 +9,7 @@ mod import_seed;
 mod library;
 pub mod login;
 mod media;
+pub mod news;
 mod offline;
 mod offline_local;
 pub mod people;
@@ -21,6 +22,8 @@ pub mod star;
 mod star_data;
 mod stats;
 pub mod themes;
+pub mod together;
+mod together_data;
 pub mod track;
 mod track_data;
 mod updater;
@@ -217,7 +220,8 @@ pub fn answer(hit: &Hit) -> Reply {
             }
             reply
         }
-        _ => import::answer_import(hit)
+        _ => together::answer_together(hit)
+            .or_else(|| import::answer_import(hit))
             .or_else(|| home::answer_home(hit, &tracks()))
             .unwrap_or_else(|| Reply::json(200, "{}")),
     }
