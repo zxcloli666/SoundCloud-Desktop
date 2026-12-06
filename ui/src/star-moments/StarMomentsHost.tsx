@@ -4,6 +4,7 @@ import { rpc, useSlice } from '../core';
 import type { PayMoment } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { navigate, usePathname } from '../router';
+import { OfferBar, OfferHeadline, OfferRenews, OfferTimer, openStar } from '../star';
 import {
   AudioLinesIcon,
   ChevronRightIcon,
@@ -86,7 +87,7 @@ const MomentBody = memo(function MomentBody({ moment }: { moment: PayMoment }) {
             className="sm-ghost"
             onClick={() => {
               close();
-              navigate('/star');
+              openStar();
             }}
           >
             {t('starMomentChargeOff')}
@@ -101,10 +102,6 @@ const MomentBody = memo(function MomentBody({ moment }: { moment: PayMoment }) {
 
   if (moment.kind === 'offer') {
     const { offer } = moment;
-    const remainSecs =
-      offer.ends_at != null ? Math.max(0, offer.ends_at - Date.now() / 1000) : offer.window_secs;
-    const share =
-      offer.window_secs > 0 ? Math.min(1, Math.max(0, remainSecs / offer.window_secs)) : 1;
     return (
       <StarMomentCard
         onClose={() => void rpc('pay.offer_dismiss', { id: offer.id }).catch(() => {})}
@@ -113,22 +110,33 @@ const MomentBody = memo(function MomentBody({ moment }: { moment: PayMoment }) {
           {offer.proof && (
             <div className="sm-eyebrow sm-eyebrow--accent">{formatPayText(offer.proof, t)}</div>
           )}
-          <div className="sm-title">{formatPayText(offer.headline, t)}</div>
-          {offer.renews && <div className="sm-sub">{formatPayText(offer.renews, t)}</div>}
+          <div className="sm-title">
+            <OfferHeadline offer={offer} size="md" />
+          </div>
+          {offer.renews && (
+            <div className="sm-sub">
+              <OfferRenews offer={offer} />
+            </div>
+          )}
         </div>
-        <div className="sm-bar">
-          <span className="sm-bar__fill" style={{ transform: `scaleX(${share})` }} />
-        </div>
+        <OfferBar
+          endsAt={offer.ends_at}
+          windowSecs={offer.window_secs}
+          className="sm-bar"
+          fillClassName="sm-bar__fill"
+        />
         <div className="sm-actions sm-actions--between">
-          <span className="sm-sub">
-            {formatPayText(offer.left, t) || formatPayText(offer.deadline, t)}
-          </span>
+          <OfferTimer
+            endsAt={offer.ends_at}
+            fallback={formatPayText(offer.left, t) || formatPayText(offer.deadline, t)}
+            className="sm-sub"
+          />
           <button
             type="button"
             className="sm-cta sm-cta--sm"
             onClick={() => {
               void rpc('pay.offer_take', { id: offer.id }).catch(() => {});
-              navigate('/star');
+              openStar({ intent: 'buy', plan: offer.plan_id, offerId: offer.id });
             }}
           >
             <StarIcon size={12} filled />
@@ -258,7 +266,10 @@ export const StarMomentsHost = memo(function StarMomentsHost() {
   }, [loggedIn]);
 
   if (!loggedIn) return null;
-  const visible = moment && !(moment.kind === 'recap' && pathname.startsWith('/recap'));
+  const visible =
+    moment &&
+    !pathname.startsWith('/star') &&
+    !(moment.kind === 'recap' && pathname.startsWith('/recap'));
 
   return (
     <>

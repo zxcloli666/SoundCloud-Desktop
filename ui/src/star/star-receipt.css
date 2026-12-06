@@ -1,0 +1,145 @@
+.sp-receipt,
+.sp-pass-summary {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--surface));
+}
+
+.sp-pass-summary {
+  overflow: hidden;
+}
+
+.sp-receipt__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 0;
+}
+
+.sp-receipt__user {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.sp-receipt__gift {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.sp-receipt__top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+}
+
+.sp-receipt__tear {
+  position: relative;
+  border-top: 1px dashed rgb(var(--ink) / 0.15);
+}
+
+.sp-receipt__notch {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: rgb(var(--paper));
+}
+
+.sp-receipt__notch--l {
+  left: -8px;
+}
+.sp-receipt__notch--r {
+  right: -8px;
+}
+
+.sp-receipt__bot {
+  padding: 16px 20px 20px;
+}
+
+.sp-receipt__acts {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sp-receipt__extras {
+  margin-top: 12px;
+}
+
+.sp-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sp-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.sp-line__label {
+  flex-shrink: 0;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.sp-line__dots {
+  flex: 1;
+  min-width: 12px;
+  margin-bottom: 3px;
+  border-bottom: 1px dotted rgb(var(--ink) / 0.15);
+}
+
+.sp-line__val {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.sp-total {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sp-total__label {
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.sp-total__right {
+  min-width: 0;
+  text-align: right;
+}
+
+.sp-total__amount {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+}
+
+.sp-total__sub {
+  margin-top: 4px;
+  display: block;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.45);
+}

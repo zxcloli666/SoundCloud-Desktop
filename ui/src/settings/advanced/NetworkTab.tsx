@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
-import { navigate } from '../../router';
+import { openStar } from '../../star';
 import { ActivityIcon, LockIcon, PowerIcon, WifiIcon } from '../../ui';
 import {
   SettingsBlock,
@@ -85,7 +85,7 @@ const CallProxyCard = memo(function CallProxyCard() {
 
   const onToggle = () => {
     if (locked) {
-      navigate('/star');
+      openStar({ intent: 'buy' });
       return;
     }
     void rpc('call.set_enabled', { enabled: !enabled }).catch(() => {});

@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { HomeShelfItem, HomeShelfKind } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { navigate } from '../router';
+import { openStar } from '../star';
 import {
   Button,
   Card,
@@ -223,7 +224,7 @@ export const ReleaseTeaser = memo(function ReleaseTeaser() {
           variant="primary"
           size="sm"
           icon={<StarIcon size={13} filled />}
-          onClick={() => navigate('/star')}
+          onClick={() => openStar({ intent: 'buy' })}
         >
           {t('star')}
         </Button>

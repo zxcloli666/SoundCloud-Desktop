@@ -1,7 +1,8 @@
 import { memo, useCallback, useMemo } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
-import { Link, navigate } from '../router';
+import { Link } from '../router';
+import { openStar } from '../star';
 import {
   Avatar,
   Button,
@@ -118,7 +119,7 @@ export const ReleasesShelf = memo(function ReleasesShelf() {
             variant="primary"
             size="sm"
             icon={<StarIcon size={13} filled />}
-            onClick={() => navigate('/star')}
+            onClick={() => openStar({ intent: 'buy' })}
           >
             {t('star')}
           </Button>

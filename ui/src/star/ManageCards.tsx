@@ -1,0 +1,286 @@
+import { memo, type ReactNode, useState } from 'react';
+import { rpc, useSlice } from '../core';
+import { type MessageKey, useT } from '../i18n';
+import { Avatar, TriangleAlertIcon } from '../ui';
+import { methodTitleKey, passDate, tierLabelKey } from './format';
+import { StarBadge } from './StarBadge';
+import { DiscordMarkIcon } from './StarIcons';
+import { StarBtn, StarPanel } from './StarPrimitives';
+
+const SOON_DAYS = 7;
+const TENURE_R = 28;
+const TENURE_C = 2 * Math.PI * TENURE_R;
+const TENURE_TIER_KEYS: ReadonlyArray<MessageKey> = [
+  'starTenureTier0',
+  'starTenureTier1',
+  'starTenureTier2',
+  'starTenureTier3',
+];
+
+function tenureTierKey(tier: number): MessageKey {
+  return TENURE_TIER_KEYS[Math.min(3, Math.max(0, tier))] ?? 'starTenureTier0';
+}
+
+const StarAlert = memo(function StarAlert({
+  'data-ui': ui,
+  tone,
+  title,
+  sub,
+  bar,
+  children,
+}: {
+  'data-ui': string;
+  tone: 'warn' | 'bad';
+  title: ReactNode;
+  sub?: ReactNode;
+  bar?: number;
+  children?: ReactNode;
+}) {
+  return (
+    <div data-ui={ui} data-tone={tone} className={`sp-alert sp-alert--${tone}`}>
+      <span className="sp-alert__icon">
+        <TriangleAlertIcon size={18} />
+      </span>
+      <div className="sp-alert__body">
+        <div className="sp-alert__title">{title}</div>
+        {sub && <div className="sp-alert__sub sp-tabular">{sub}</div>}
+      </div>
+      {children && <div className="sp-alert__end">{children}</div>}
+      {bar !== undefined && (
+        <span
+          className="sp-alert__bar"
+          style={{ transform: `scaleX(${Math.min(1, Math.max(0.04, bar))})` }}
+        />
+      )}
+    </div>
+  );
+});
+
+export const ManageAlerts = memo(function ManageAlerts() {
+  const t = useT();
+  const status = useSlice('pay.subscription', (s) => s?.status ?? null);
+  const paying = useSlice('pay.chooser', (c) => c?.paying ?? false);
+
+  if (status?.kind === 'confirm') {
+    return (
+      <StarAlert
+        data-ui="star-confirm-renewal"
+        tone="warn"
+        title={t('spConfirmRenewal')}
+        sub={`${t(methodTitleKey(status.method))} · ${status.charge} · ${passDate(status.at)}`}
+      >
+        <StarBtn
+          tone="primary"
+          size="sm"
+          disabled={paying}
+          onClick={() => void rpc('pay.confirm_renewal').catch(() => {})}
+        >
+          {t('spConfirmCta')}
+        </StarBtn>
+      </StarAlert>
+    );
+  }
+
+  if (status?.kind === 'ends' && status.level !== 'calm' && status.can_extend) {
+    return (
+      <StarAlert
+        data-ui="star-expiring"
+        tone={status.level === 'urgent' ? 'bad' : 'warn'}
+        title={t('starMomentExpiryLeft', { count: status.days })}
+        bar={status.days / SOON_DAYS}
+      >
+        <StarBtn
+          tone="primary"
+          size="sm"
+          onClick={() => {
+            void rpc('pay.set_recipient', { recipient: 'self_pass' }).catch(() => {});
+            void rpc('pay.set_step', { step: 'overview' }).catch(() => {});
+          }}
+        >
+          {t(status.trial ? 'starMomentGetStar' : 'spManageExtend')}
+        </StarBtn>
+      </StarAlert>
+    );
+  }
+
+  return null;
+});
+
+export const MemberCard = memo(function MemberCard() {
+  const t = useT();
+  const plan = useSlice('pay.shared', (s) => s?.member_of ?? null);
+  const memberDaysLeft = useSlice('pay.shared', (s) => s?.member_days_left ?? 0);
+  const busy = useSlice('pay.shared', (s) => s?.busy ?? false);
+  const owner = useSlice('ui.star_users', (u) =>
+    plan ? (u?.users[plan.owner_sc_user_id] ?? null) : null,
+  );
+  const [asking, setAsking] = useState(false);
+
+  if (!plan) return null;
+
+  return (
+    <StarPanel data-ui="star-member">
+      <div className="sp-member-row">
+        <Avatar src={owner?.avatarUrl} alt={owner?.username ?? plan.owner_sc_user_id} size={40} />
+        <div className="sp-member-row__body">
+          <div className="sp-member-row__title">
+            {t('spSharedMemberFrom', {
+              name: owner?.username ?? '…',
+              tier: t(tierLabelKey(plan.tier)),
+            })}
+          </div>
+          <div className="sp-member-row__sub sp-tabular">
+            {t('spSharedMemberSub', { date: passDate(plan.ends_at) })} ·{' '}
+            {t('spDaysLeft', { count: memberDaysLeft })}
+          </div>
+        </div>
+        {!asking && (
+          <StarBtn size="sm" onClick={() => setAsking(true)}>
+            {t('spSharedMemberLeave')}
+          </StarBtn>
+        )}
+      </div>
+      {asking && (
+        <div className="sp-member-ask star-in">
+          <span className="sp-member-ask__text">{t('spSharedMemberLeaveAsk')}</span>
+          <StarBtn size="sm" tone="quiet" onClick={() => setAsking(false)}>
+            {t('spSharedMemberLeaveNo')}
+          </StarBtn>
+          <StarBtn
+            size="sm"
+            tone="bad"
+            disabled={busy}
+            onClick={() => void rpc('pay.shared_leave').catch(() => {})}
+          >
+            {t('spSharedMemberLeaveYes')}
+          </StarBtn>
+        </div>
+      )}
+    </StarPanel>
+  );
+});
+
+export const TenureCard = memo(function TenureCard() {
+  const t = useT();
+  const tenure = useSlice('pay.subscription', (s) => s?.tenure ?? null);
+  if (!tenure) return null;
+
+  const maxed = tenure.next_tier === null;
+  const stroke = maxed ? '#fcd34d' : 'var(--color-accent)';
+
+  return (
+    <StarPanel data-ui="star-tenure" className="sp-tenure">
+      <div className="sp-tenure__ring">
+        <svg viewBox="0 0 68 68" className="sp-ring-svg" aria-hidden="true">
+          <circle
+            cx="34"
+            cy="34"
+            r={TENURE_R}
+            fill="none"
+            stroke="rgb(var(--ink) / 0.08)"
+            strokeWidth="6"
+          />
+          <circle
+            cx="34"
+            cy="34"
+            r={TENURE_R}
+            fill="none"
+            stroke={stroke}
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={TENURE_C}
+            strokeDashoffset={
+              TENURE_C * (1 - Math.min(1, Math.max(0.02, tenure.ring_permille / 1000)))
+            }
+            className="sp-ring-progress"
+          />
+        </svg>
+        <span className="sp-tenure__num sp-tabular">{tenure.months}</span>
+      </div>
+      <div className="sp-tenure__body">
+        <div className="sp-label sp-label--inline">{t('spTenureTitle')}</div>
+        <div className="sp-tenure__months">{t('starTenureMonths', { count: tenure.months })}</div>
+        <div className="sp-tenure__next">
+          {maxed
+            ? t(tenureTierKey(tenure.tier))
+            : t('spTenureNext', {
+                count: tenure.months_to_next,
+                tier: t(tenureTierKey(tenure.next_tier ?? 0)),
+              })}
+        </div>
+      </div>
+      <div className="sp-tenure__badges">
+        <StarBadge size="lg" tier={tenure.tier} />
+        {tenure.next_tier !== null && (
+          <span className="sp-tenure__arrow">
+            <span aria-hidden="true">→</span>
+            <StarBadge size="sm" tier={tenure.next_tier} />
+          </span>
+        )}
+      </div>
+    </StarPanel>
+  );
+});
+
+export const DiscordCard = memo(function DiscordCard() {
+  const t = useT();
+  const discord = useSlice('pay.discord', (d) => d);
+  const linked = discord?.linked ?? false;
+  const name = linked ? discord?.name || t('spDiscordMember') : '';
+
+  return (
+    <StarPanel data-ui="star-discord" className="sp-discord">
+      <span className="sp-discord__avatar">
+        {linked ? (
+          <>
+            <span className="sp-discord__initials">{discord?.initials || '?'}</span>
+            {discord?.avatar_url && (
+              <img
+                src={discord.avatar_url}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="sp-discord__img"
+              />
+            )}
+          </>
+        ) : (
+          <DiscordMarkIcon size={18} />
+        )}
+      </span>
+      <div className="sp-discord__body">
+        <div className="sp-discord__eyebrow">
+          {linked && <DiscordMarkIcon size={14} />}
+          {t('spDiscordLabel')}
+        </div>
+        {linked ? (
+          <>
+            <div className="sp-discord__name">{name}</div>
+            {discord?.username && <div className="sp-discord__sub">@{discord.username}</div>}
+          </>
+        ) : (
+          <>
+            <div className="sp-discord__name">{t('spDiscordUnlinked')}</div>
+            <div className="sp-discord__sub">{t('spDiscordLinkHint')}</div>
+          </>
+        )}
+      </div>
+      {linked ? (
+        (discord?.booster || discord?.star_role) && (
+          <div className="sp-discord__chips">
+            {discord.booster && <span className="sp-discord-chip">{t('spDiscordBooster')}</span>}
+            {discord.star_role && <span className="sp-discord-chip">{t('spDiscordStarRole')}</span>}
+          </div>
+        )
+      ) : (
+        <button
+          type="button"
+          className="sp-discord__cmd"
+          onClick={() => void rpc('pay.discord_open').catch(() => {})}
+        >
+          {discord?.command || '/sc-link'}
+        </button>
+      )}
+    </StarPanel>
+  );
+});

@@ -1,0 +1,174 @@
+.sp-badge-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.sp-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.sp-badge--lg {
+  gap: 6px;
+  padding: 4px 12px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.sp-badge--sm {
+  gap: 3px;
+  padding: 1px 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.sp-badge__star {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sp-badge__pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sp-badge__pip {
+  transform: rotate(45deg);
+}
+
+.sp-badge__sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sp-badge__sparkle {
+  position: absolute;
+  background: #fffbeb;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 3px rgba(250, 204, 21, 0.9));
+}
+
+.star-badge-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.star-badge-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 62%
+  );
+  animation: star-badge-sheen 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.star-badge-twinkle {
+  animation: star-badge-twinkle 2.4s ease-in-out infinite;
+}
+
+.star-in,
+.star-stagger > * {
+  animation: star-in 0.42s var(--ease-apple) both;
+}
+
+.star-stagger > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+.star-stagger > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+.star-stagger > *:nth-child(4) {
+  animation-delay: 150ms;
+}
+.star-stagger > *:nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+
+.star-pop {
+  animation: star-pop 0.5s var(--ease-apple) both;
+}
+
+.star-pulse {
+  animation: star-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes sp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes star-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes star-pulse {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes star-badge-sheen {
+  0%,
+  55% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes star-badge-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}

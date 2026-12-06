@@ -1,0 +1,22 @@
+import { starCoreEn } from './core/en';
+import { starCoreEs } from './core/es';
+import { starCoreFr } from './core/fr';
+import { starCoreKo } from './core/ko';
+import { starCorePt } from './core/pt';
+import { starCoreRu } from './core/ru';
+import { starCoreTr } from './core/tr';
+import { starManageEn } from './manage/en';
+import { starManageEs } from './manage/es';
+import { starManageFr } from './manage/fr';
+import { starManageKo } from './manage/ko';
+import { starManagePt } from './manage/pt';
+import { starManageRu } from './manage/ru';
+import { starManageTr } from './manage/tr';
+
+export const starEn = { ...starCoreEn, ...starManageEn };
+export const starRu = { ...starCoreRu, ...starManageRu };
+export const starTr = { ...starCoreTr, ...starManageTr };
+export const starKo = { ...starCoreKo, ...starManageKo };
+export const starPt = { ...starCorePt, ...starManagePt };
+export const starEs = { ...starCoreEs, ...starManageEs };
+export const starFr = { ...starCoreFr, ...starManageFr };

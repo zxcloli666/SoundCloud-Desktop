@@ -20,12 +20,25 @@ const KEY_MAP: Record<string, MessageKey> = {
   'pay.moment_winback_sync_star': 'starMomentWinbackSyncStar',
   'pay.moment_winback_sync_free': 'starMomentWinbackSyncFree',
   'pay.offer_proof': 'starOfferProof',
+  'pay.offer_first_m1': 'starOfferFirstOne',
+  'pay.offer_first_m2': 'starOfferFirstTwo',
   'pay.offer_first_one': 'starOfferFirstOne',
   'pay.offer_first_two': 'starOfferFirstTwo',
+  'pay.offer_short_m1': 'spOfferShortOne',
+  'pay.offer_short_m2': 'spOfferShortTwo',
+  'pay.offer_readout_m1': 'spOfferReadoutOne',
+  'pay.offer_readout_m2': 'spOfferReadoutTwo',
+  'pay.offer_readout_plain_m1': 'spOfferReadoutPlainOne',
+  'pay.offer_readout_plain_m2': 'spOfferReadoutPlainTwo',
   'pay.offer_renews': 'starOfferRenews',
   'pay.offer_until': 'starOfferUntil',
   'pay.offer_left': 'starOfferLeft',
   'pay.offer_take': 'starOfferTake',
+  'pay.star_active': 'spStarActive',
+  'pay.star_until': 'spStarUntilDate',
+  'pay.trial_until': 'spTrialUntil',
+  'pay.status_relink': 'starRelink',
+  'pay.status_confirm': 'starConfirm',
 };
 
 export function formatPayText(
@@ -33,6 +46,11 @@ export function formatPayText(
   t: (key: MessageKey, vars?: Record<string, string | number>) => string,
 ): string {
   if (!text) return '';
+  if (text.key === 'pay.status_renews') {
+    const date = text.args.date ?? '';
+    const charge = text.args.charge ?? '';
+    return date && charge ? `${date} · ${charge}` : date || charge;
+  }
   const mapped = KEY_MAP[text.key];
   const vars: Record<string, string | number> = { ...text.args };
   if (text.count != null) vars.count = text.count;

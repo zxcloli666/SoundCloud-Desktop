@@ -84,6 +84,7 @@ import { soundKo } from './locales/sound/ko';
 import { soundPt } from './locales/sound/pt';
 import { soundRu } from './locales/sound/ru';
 import { soundTr } from './locales/sound/tr';
+import { starEn, starEs, starFr, starKo, starPt, starRu, starTr } from './locales/star';
 import { systemEn } from './locales/system/en';
 import { systemEs } from './locales/system/es';
 import { systemFr } from './locales/system/fr';
@@ -112,6 +113,7 @@ const en = {
   ...discoverEn,
   ...peopleEn,
   ...soundEn,
+  ...starEn,
   ...settingsCoreEn,
   ...settingsExtraEn,
   ...importEn,
@@ -133,6 +135,7 @@ const LOCALES: Record<Language, Messages> = {
     ...discoverRu,
     ...peopleRu,
     ...soundRu,
+    ...starRu,
     ...settingsCoreRu,
     ...settingsExtraRu,
     ...importRu,
@@ -149,6 +152,7 @@ const LOCALES: Record<Language, Messages> = {
     ...discoverTr,
     ...peopleTr,
     ...soundTr,
+    ...starTr,
     ...settingsCoreTr,
     ...settingsExtraTr,
     ...importTr,
@@ -165,6 +169,7 @@ const LOCALES: Record<Language, Messages> = {
     ...discoverKo,
     ...peopleKo,
     ...soundKo,
+    ...starKo,
     ...settingsCoreKo,
     ...settingsExtraKo,
     ...importKo,
@@ -181,6 +186,7 @@ const LOCALES: Record<Language, Messages> = {
     ...discoverPt,
     ...peoplePt,
     ...soundPt,
+    ...starPt,
     ...settingsCorePt,
     ...settingsExtraPt,
     ...importPt,
@@ -197,6 +203,7 @@ const LOCALES: Record<Language, Messages> = {
     ...discoverEs,
     ...peopleEs,
     ...soundEs,
+    ...starEs,
     ...settingsCoreEs,
     ...settingsExtraEs,
     ...importEs,
@@ -213,6 +220,7 @@ const LOCALES: Record<Language, Messages> = {
     ...discoverFr,
     ...peopleFr,
     ...soundFr,
+    ...starFr,
     ...settingsCoreFr,
     ...settingsExtraFr,
     ...importFr,

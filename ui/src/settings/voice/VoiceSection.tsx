@@ -9,7 +9,7 @@ import type {
   VoiceRelationRole,
 } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { navigate } from '../../router';
+import { openStar } from '../../star';
 import { LockIcon, MicIcon, Switch } from '../../ui';
 import {
   SettingsBlock,
@@ -49,7 +49,7 @@ export const VoiceSection = memo(function VoiceSection() {
             <SettingsButton
               tone="accent"
               label={t('stStarStatus')}
-              onClick={() => navigate('/star')}
+              onClick={() => openStar({ intent: 'buy' })}
             />
           }
         />

@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { EffectPreset } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
-import { navigate } from '../router';
+import { openStar } from '../star';
 import { Button, ExpandIcon, LockIcon, MinimizeIcon, Switch } from '../ui';
 
 const PRESETS: ReadonlyArray<{ id: EffectPreset; labelKey: MessageKey }> = [
@@ -168,7 +168,7 @@ export const EffectsSection = memo(function EffectsSection({
                 pill
                 onClick={() => {
                   void rpc('ui.set_sound_open', { open: false }).catch(() => {});
-                  navigate('/star');
+                  openStar({ intent: 'buy' });
                 }}
               >
                 {t('sndStarUnlock')}

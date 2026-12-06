@@ -68,6 +68,8 @@ async fn main() {
     };
     setup.images_upstream = api.base.clone();
     setup.pay.base = api.base.clone();
+    setup.pay.keys = fixtures::star::PREVIEW_CARD_KEY.to_owned();
+    setup.pay.window = Some(Arc::new(fixtures::star::PreviewPayWindow));
     setup.news.raw_base = closed.clone();
     setup.themes = scd_themes::ThemesConfig::system()
         .with_raw_base(theme_catalog.base.clone())
@@ -144,7 +146,9 @@ async fn seed_live_state(host: &Host) {
     });
     rpc.call("settings.desktop_pin_artist", json!({ "artist": artist }))
         .await;
-    rpc.call("pay.refresh_subscription", json!(null)).await;
+    for (method, args) in fixtures::star::seed_rpcs() {
+        rpc.call(method, args).await;
+    }
     rpc.call("link.mobile_refresh", json!(null)).await;
     rpc.call("library.open", json!({ "key": { "list": "likes" } }))
         .await;

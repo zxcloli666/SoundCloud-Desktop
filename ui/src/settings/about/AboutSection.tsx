@@ -1,7 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
-import { navigate } from '../../router';
+import { openStar } from '../../star';
 import {
   ActivityIcon,
   FolderIcon,
@@ -126,7 +126,7 @@ const SupportAndMobileCards = memo(function SupportAndMobileCards() {
               tone="accent"
               icon={<StarIcon size={14} filled />}
               label={t('stStarStatus')}
-              onClick={() => navigate('/star')}
+              onClick={() => openStar()}
             />
             <SettingsButton
               label="Boosty"

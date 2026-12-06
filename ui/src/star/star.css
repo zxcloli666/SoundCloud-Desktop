@@ -1,0 +1,244 @@
+.sp-page {
+  position: relative;
+  width: 100%;
+}
+
+.sp-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 32px 24px;
+}
+
+.sp-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 64px;
+}
+
+.sp-header__star {
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+}
+
+.sp-header__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+}
+
+.sp-back-btn {
+  margin-left: -6px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.6);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.sp-back-btn:hover {
+  background: rgb(var(--ink) / 0.07);
+  color: rgb(var(--ink));
+}
+
+.sp-layout {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.sp-aside-slot {
+  position: sticky;
+  top: 16px;
+}
+
+@media (max-width: 1079px) {
+  .sp-wrap {
+    padding: 0 16px 24px;
+  }
+
+  .sp-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sp-aside-slot {
+    position: static;
+  }
+}
+
+.sp-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sp-panel {
+  border-radius: 20px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--surface));
+}
+
+.sp-panel--pad {
+  padding: 20px;
+}
+
+.sp-label {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.sp-label--inline {
+  margin-bottom: 0;
+}
+
+.sp-title-wrap {
+  margin-bottom: 16px;
+}
+
+.sp-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+}
+
+.sp-subtitle {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.sp-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-accent-text {
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+}
+
+.sp-error-text {
+  font-size: 12.5px;
+  color: rgb(var(--bad));
+}
+
+.sp-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-weight: 600;
+  border: 0;
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease-apple),
+    color 200ms var(--ease-apple),
+    opacity 200ms ease,
+    transform 120ms ease;
+}
+
+.sp-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.sp-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.sp-btn.is-wide {
+  width: 100%;
+}
+
+.sp-btn--sm {
+  height: 32px;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.sp-btn--md {
+  height: 40px;
+  border-radius: 12px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.sp-btn--lg {
+  height: 48px;
+  border-radius: 14px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+.sp-btn--primary {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.sp-btn--primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.sp-btn--ghost {
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.85);
+}
+
+.sp-btn--ghost:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.09);
+  color: rgb(var(--ink));
+}
+
+.sp-btn--quiet {
+  background: transparent;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.sp-btn--quiet:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.9);
+}
+
+.sp-btn--bad {
+  border: 1px solid rgb(var(--bad) / 0.4);
+  background: rgb(var(--bad) / 0.08);
+  color: rgb(var(--bad));
+}
+
+.sp-btn--bad:hover:not(:disabled) {
+  background: rgb(var(--bad) / 0.14);
+}
+
+.sp-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--color-accent) 26%, transparent);
+  border-top-color: var(--color-accent);
+  animation: sp-spin 0.8s linear infinite;
+}

@@ -715,7 +715,7 @@ export type PayCardRetryArgs = { mode: PayCardRetryMode, };
 export type PayCardRetryMode = "same" | "edit" | "fresh";
 export type PayCardSubmitArgs = { number: string, expiry: string, cvv: string, };
 export type PayCardWorkerPhase = "sending" | "confirm" | "checking" | "linking";
-export type PayChooserView = { step: PayStep, tier: PayTierId, recipient: PayRecipient, plan_id: string | null, method_id: PayMethodId | null, renew_pref: boolean | null, ref_bonus: PayRefBonus | null, offer_id: string | null, plans: Array<PayPlanItem>, tiers: Array<PayTierOption>, methods: Array<PayMethodOption>, currency: PayCurrency, amount_text: string, recurring: boolean, via_bind: boolean, bind_state: PayBindState | null, needs_link: boolean, can_once: boolean, renew_available: boolean, period_days: number, shared_preview: PaySharedPreview | null, can_pay: boolean, paying: boolean, pay_error: PayOrderFailure | null, trial_method: PayMethodId | null, trial_amount_text: string, trial_blocked: PayTrialRefusal | null, ask_trial: boolean, offer_renews_text: string | null, offer_grant_days: number, receipt: PayReceiptView, };
+export type PayChooserView = { step: PayStep, tier: PayTierId, recipient: PayRecipient, plan_id: string | null, method_id: PayMethodId | null, renew_pref: boolean | null, ref_bonus: PayRefBonus | null, offer_id: string | null, plans: Array<PayPlanItem>, tiers: Array<PayTierOption>, methods: Array<PayMethodOption>, currency: PayCurrency, amount_text: string, recurring: boolean, via_bind: boolean, bind_state: PayBindState | null, needs_link: boolean, can_once: boolean, renew_available: boolean, period_days: number, shared_preview: PaySharedPreview | null, can_pay: boolean, paying: boolean, pay_error: PayOrderFailure | null, trial_method: PayMethodId | null, trial_amount_text: string, trial_zero_text: string, trial_next_at: number | null, trial_blocked: PayTrialRefusal | null, ask_trial: boolean, buying: boolean, back_step: PayStep | null, offer_renews_text: string | null, offer_grant_days: number, receipt: PayReceiptView, };
 export type PayCodeArgs = { code: string, };
 export type PayCodeError = { "kind": "redeem", "error": PayRedeemFailure } | { "kind": "shared", "error": PaySharedFailure };
 export type PayCodeKind = "star" | "join";
@@ -786,13 +786,13 @@ export type PaySharedPreview = { tier: PayTierId, from_personal_days: number, fr
 export type PaySharedPreviewArgs = { tier: PayTierId, plan_id: string, };
 export type PaySharedRole = "owner" | "member" | "none";
 export type PaySharedTier = { tier: PayTierId, seats: number, plans: Array<PayPlan>, };
-export type PaySharedView = { loading: boolean, loaded: boolean, error: PaySharedFailure | null, role: PaySharedRole, owner: PaySharedOwner | null, member_of: PaySharedMembership | null, busy: boolean, members: Array<PaySharedMember>, };
+export type PaySharedView = { loading: boolean, loaded: boolean, error: PaySharedFailure | null, role: PaySharedRole, owner: PaySharedOwner | null, member_of: PaySharedMembership | null, member_days_left: number, busy: boolean, members: Array<PaySharedMember>, };
 export type PaySource = { category: PaySourceCategory, ends_at: number, renews: boolean, };
 export type PaySourceCategory = "paid" | "code" | "supporter" | "admin" | "community" | "trial" | "referral" | "shared" | "other";
 export type PayStarStatus = { "kind": "renews", at: number, days: number, charge: string, method: PayMethodId, soon: boolean, trial_until: number | null, } | { "kind": "relink", at: number, method: PayMethodId, } | { "kind": "confirm", at: number, charge: string, method: PayMethodId, renewal: PayRenewal, } | { "kind": "ends", at: number, days: number, level: PayEndLevel, trial: boolean, can_extend: boolean, } | { "kind": "open", category: PaySourceCategory, };
 export type PayStep = "overview" | "method" | "card" | "sbp" | "pay" | "success" | "redeem" | "manage" | "invite" | "gifts" | "plan" | "trial";
 export type PayStepArgs = { step: PayStep, };
-export type PaySubscriptionView = { loading: boolean, loaded: boolean, error: PayOrderFailure | null, premium: boolean, premium_until: number, star_since: number | null, last_ended_at: number | null, sources: Array<PaySource>, renewal: PayRenewal | null, trial: PayTrialOffer | null, discord: PayDiscordLink | null, status: PayStarStatus | null, line: PayText | null, tenure: PayTenure | null, canceling: boolean, };
+export type PaySubscriptionView = { loading: boolean, loaded: boolean, error: PayOrderFailure | null, premium: boolean, premium_until: number, star_since: number | null, last_ended_at: number | null, sources: Array<PaySource>, primary_source: PaySource | null, days_left: number, renewal: PayRenewal | null, trial: PayTrialOffer | null, discord: PayDiscordLink | null, status: PayStarStatus | null, line: PayText | null, tenure: PayTenure | null, canceling: boolean, };
 export type PayTenure = { months: number, tier: number, next_tier: number | null, months_to_next: number, progress_permille: number, ring_permille: number, };
 export type PayText = { key: string, count: number | null, args: { [key in string]: string }, };
 export type PayTierArgs = { tier: PayTierId, };
@@ -1144,6 +1144,9 @@ export type Source = "lrclib" | "musixmatch" | "genius" | "netease" | "self_gen"
 export type Span = { from: number, to: number, };
 export type SpotlightItem = { "kind": "artist", artist: CatalogArtist, } | { "kind": "album", album: CatalogAlbum, };
 export type Stage = "clean" | "raw";
+export type StarMountArgs = { mounted: boolean, };
+export type StarUserBrief = { username: string, avatarUrl: string | null, };
+export type StarUsersView = { users: { [key in string]: StarUserBrief }, };
 export type StartupPage = "home" | "search" | "library" | "settings";
 export type Stats = { period: StatsPeriod, unit: StatsUnit, from: string, to: string, totals: StatsTotals, previous?: StatsTotals | null, delta: StatsDelta, topTracks: Array<TopTrack>, topArtists: Array<TopArtist>, bars: Array<TimelineBar>, rhythm: Rhythm, };
 export type StatsDelta = { plays?: number | null, listenedMs?: number | null, tracks?: number | null, artists?: number | null, };
@@ -1776,6 +1779,7 @@ export type Methods = {
   "pay.ask_trial": { args: PayAskTrialArgs, out: null };
   "pay.aura_pick": { args: PayAuraArgs, out: null };
   "pay.aura_pick_custom": { args: PayHexArgs, out: null };
+  "pay.back": { args: null, out: null };
   "pay.bind_remove": { args: PayMethodArgs, out: null };
   "pay.cancel_subscription": { args: PayMethodArgs, out: null };
   "pay.card_link_cancel": { args: null, out: null };
@@ -2158,6 +2162,7 @@ export type Methods = {
   "ui.settings_pick_obs_txt": { args: null, out: string | null };
   "ui.settings_search": { args: SettingsSearchArgs, out: SettingsSearchView };
   "ui.settings_storage_refresh": { args: null, out: SettingsStorageView };
+  "ui.star_mount": { args: StarMountArgs, out: null };
   "ui.toggle_lyrics": { args: null, out: ShellState };
   "ui.toggle_queue": { args: null, out: ShellState };
   "ui.toggle_shortcuts": { args: null, out: ShellState };
@@ -2435,6 +2440,7 @@ export type Slices = {
   "ui.settings_search": SettingsSearchView;
   "ui.settings_storage": SettingsStorageView;
   "ui.shell": ShellState;
+  "ui.star_users": StarUsersView;
   "ui.toasts": Array<ShellToast>;
   "ui.track_comments": TrackCommentsView;
   "ui.track_hero": TrackHeroView;

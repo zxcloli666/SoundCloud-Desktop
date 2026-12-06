@@ -233,8 +233,18 @@ fn user_profile_json(urn: &str) -> Value {
     let username = match id_num {
         11 => "Kavinsky",
         12 => "Lorn",
+        13 => "Burial",
+        14 => "HOME",
+        15 => "Clams Casino",
         429 => "Rate Limited Artist",
         _ => "Night Creator",
+    };
+    let avatar_idx = match id_num {
+        12 => 1,
+        13 => 2,
+        14 => 3,
+        15 => 4,
+        _ => 0,
     };
     json!({
         "id": id_num,
@@ -242,7 +252,7 @@ fn user_profile_json(urn: &str) -> Value {
         "username": username,
         "full_name": if id_num == 11 { "Vincent Belorgey" } else { username },
         "description": "Midnight analog synths, cinema scores and neon tape experiments. Tour archive: https://scnative.dev/kavinsky — collabs with @lorn and @seba.",
-        "avatar_url": cover(if id_num == 12 { 1 } else { 0 }),
+        "avatar_url": cover(avatar_idx),
         "banner_url": cover(3),
         "permalink_url": format!("https://soundcloud.com/{}", username.to_lowercase()),
         "verified": true,

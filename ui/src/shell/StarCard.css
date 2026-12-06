@@ -7,7 +7,6 @@
   background: var(--shell-fill);
   display: flex;
   align-items: center;
-  gap: 10px;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
@@ -33,6 +32,21 @@
   border-color: rgb(var(--bad) / 0.55);
 }
 
+.sh-star-card__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sh-star-card__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .sh-star-card__icon {
   color: rgb(var(--star-from));
   display: inline-flex;
@@ -49,7 +63,7 @@
 }
 
 .sh-star-card__title {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 650;
   color: var(--ui-text);
   white-space: nowrap;
@@ -60,6 +74,7 @@
 .sh-star-card__sub {
   font-size: 10.5px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--ui-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -68,20 +83,83 @@
 
 .sh-star-card[data-tone="warn"] .sh-star-card__sub {
   color: rgb(var(--warn));
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .sh-star-card[data-tone="bad"] .sh-star-card__sub {
   color: rgb(var(--bad));
-  font-weight: 650;
+  font-weight: 700;
+}
+
+.sh-star-card__meta {
+  font-size: 9.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.5);
+  white-space: nowrap;
 }
 
 .sh-star-card__dot {
   position: absolute;
   top: 5px;
   right: 5px;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--color-accent);
+}
+
+.sh-star-card__pill {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  height: 16px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--paper));
+  background: rgb(var(--warn));
+}
+
+.sh-star-card__pill.is-bad {
+  background: rgb(var(--bad));
+}
+
+.sh-star-card__track {
+  display: block;
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.08);
+}
+
+.sh-star-card__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: rgb(var(--warn));
+}
+
+.sh-star-card__fill.is-bad {
+  background: rgb(var(--bad));
+}
+
+.sh-star-card__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 0;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
 }
