@@ -121,7 +121,5 @@ export const offlinePt = {
   offFilterMissing: 'Ausentes',
   offErrorLoad: 'Não foi possível carregar a biblioteca offline',
   offErrorClearCache: 'Não foi possível limpar o cache',
-  offContinueOffline: 'Continuar sem entrar',
-  offContinueOfflineDesc: 'Ouça faixas baixadas, curtidas e seus arquivos locais',
   offNetCheck: 'Verificar rede',
 };

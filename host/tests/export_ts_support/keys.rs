@@ -186,6 +186,7 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_DISCOVER_CATALOG_KEY,
     scd_host::UI_MOMENTS_KEY,
     scd_host::UI_RECAP_KEY,
+    scd_host::UI_NETCHECK_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[

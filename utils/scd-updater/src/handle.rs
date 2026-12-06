@@ -97,6 +97,16 @@ impl UpdaterHandle {
         self.inner.slice.get()
     }
 
+    pub fn open(&self) -> UpdaterStatus {
+        let _state = self.state();
+        self.inner.slice.update(|status| {
+            if status.release.is_some() {
+                status.prompt = true;
+            }
+        });
+        self.inner.slice.get()
+    }
+
     pub fn ready(&self) -> watch::Receiver<bool> {
         self.inner.ready.subscribe()
     }

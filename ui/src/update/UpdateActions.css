@@ -1,0 +1,218 @@
+.up-prog {
+  border-radius: 12px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--shade) / calc(0.3 * var(--shade-alpha)));
+  padding: 14px 16px;
+}
+
+.up-prog__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.up-prog__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.82);
+}
+
+.up-prog__pct {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.72);
+}
+
+.up-prog__track {
+  margin-top: 12px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.07);
+}
+
+.up-prog__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 12px var(--color-accent-glow);
+  transition: width 260ms ease-out;
+}
+
+.up-prog__fill.is-indet {
+  width: 34%;
+  animation: ml-pulse 1.5s ease-in-out infinite;
+}
+
+.up-prog__foot {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.up-prog__mb {
+  margin: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.4);
+}
+
+.up-prog__cancel {
+  border: 0;
+  background: transparent;
+  padding: 2px 6px;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.46);
+  cursor: pointer;
+}
+
+.up-prog__cancel:hover {
+  color: rgb(var(--ink) / 0.82);
+}
+
+.up-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--bad) / 0.22);
+  background: rgb(var(--bad) / 0.07);
+  color: rgb(var(--bad));
+}
+
+.up-notice__text {
+  margin: 0;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgb(var(--ink) / 0.72);
+}
+
+.up-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.03);
+}
+
+.up-info__ic {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--color-accent);
+}
+
+.up-info__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.up-info__hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgb(var(--ink) / 0.64);
+}
+
+.up-info__asset {
+  margin: 8px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.38);
+}
+
+.up-cmds {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.up-cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  background: rgb(var(--shade) / calc(0.3 * var(--shade-alpha)));
+  border: 1px solid rgb(var(--ink) / 0.06);
+  padding: 4px 4px 4px 12px;
+}
+
+.up-cmd__dollar {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--color-accent) 75%, transparent);
+  user-select: none;
+}
+
+.up-cmd__code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.78);
+  user-select: text;
+}
+
+.up-cmd__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.46);
+  cursor: pointer;
+}
+
+.up-cmd__btn:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.88);
+}
+
+.up-links {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.up-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.4);
+  cursor: pointer;
+}
+
+.up-link:hover {
+  color: rgb(var(--ink) / 0.76);
+}

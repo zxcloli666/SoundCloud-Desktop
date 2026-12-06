@@ -5,6 +5,7 @@ mod discover_moments;
 mod home;
 mod home_tracks;
 mod library;
+pub mod login;
 mod media;
 mod offline;
 mod offline_local;
@@ -18,6 +19,7 @@ mod stats;
 pub mod themes;
 pub mod track;
 mod track_data;
+mod updater;
 
 use std::fs;
 use std::path::Path;
@@ -107,19 +109,13 @@ pub fn bulk_entries() -> Vec<Value> {
 }
 
 pub fn seed_profile(root: &Path) {
-    let settings = json!({
-        "state": {
-            "language": "ru",
-            "streamQuality": "hq",
-        },
-        "version": 27,
-    });
-    let auth = json!({
-        "state": { "sessionId": SESSION_TOKEN },
-        "version": 0,
-    });
+    let settings = json!({ "state": { "language": "ru", "streamQuality": "hq" }, "version": 27 });
+    let auth = json!({ "state": { "sessionId": SESSION_TOKEN }, "version": 0 });
     fs::write(root.join("sc-settings.json"), settings.to_string()).unwrap();
-    fs::write(root.join("sc-auth.json"), auth.to_string()).unwrap();
+    if !login::logged_out() {
+        fs::write(root.join("sc-auth.json"), auth.to_string()).unwrap();
+    }
+    login::seed_netcheck(root);
     let images_dir = root.join("images");
     for seed in &SEEDS {
         media::write_cover(&images_dir, &cover_url(seed.slug), seed.palette);
@@ -142,6 +138,9 @@ pub fn answer(hit: &Hit) -> Reply {
     let path = hit.path.split('?').next().unwrap_or("");
     if path.starts_with("/x-target/") {
         return Reply::json(502, "{}");
+    }
+    if let Some(reply) = login::answer_login(hit) {
+        return reply;
     }
     match path {
         "/me" => Reply::json(

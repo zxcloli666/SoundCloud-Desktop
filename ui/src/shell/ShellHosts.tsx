@@ -56,6 +56,10 @@ const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'people.unpinned': 'toastPeopleUnpinned',
   'people.signed_out': 'toastPeopleSignedOut',
   'people.aura_failed': 'toastPeopleAuraFailed',
+  'link.phone_completed': 'mlPhaseCompleted',
+  'link.phone_mismatch': 'mlPhaseMismatch',
+  'link.phone_failed': 'mlPhaseFailed',
+  'link.phone_expired': 'mlPhaseExpired',
 };
 
 function toastLabel(toast: ShellToast, t: (key: MessageKey) => string): string {
@@ -96,6 +100,18 @@ export const ToastHost = memo(function ToastHost() {
               }}
             >
               {toast.actionLabel || t('trUndo')}
+            </Button>
+          ) : toast.actionKey === 'phone_link' ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              pill
+              onClick={() => {
+                void rpc('link.phone_open').catch(() => {});
+                void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
+              }}
+            >
+              {t('mlRetry')}
             </Button>
           ) : (
             toast.actionRoute &&

@@ -1,0 +1,220 @@
+.qr-sheet {
+  position: relative;
+  padding: 28px;
+  isolation: isolate;
+}
+
+.qr-sheet__glow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) translateZ(0);
+  width: 75%;
+  height: 96px;
+  pointer-events: none;
+  background: radial-gradient(ellipse, var(--color-accent-glow) 0%, transparent 70%);
+}
+
+.qr-sheet__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--ink) / 0.3);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.qr-sheet__close:hover {
+  color: rgb(var(--ink) / 0.7);
+  background: rgb(var(--ink) / 0.06);
+}
+
+.qr-sheet__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.qr-sheet__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, rgb(var(--ink) / 0.06), rgb(var(--ink) / 0.02));
+  border: 0.5px solid rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.6);
+}
+
+.qr-sheet__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.qr-sheet__sub {
+  margin: 6px 0 0;
+  max-width: 320px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.qr-sheet__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 0;
+}
+
+.qr-sheet__spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 2px solid rgb(var(--ink) / 0.08);
+  border-top-color: var(--color-accent);
+  animation: au-spin 800ms linear infinite;
+}
+
+.qr-sheet__muted {
+  margin: 0;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.36);
+}
+
+.qr-sheet__pending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.qr-sheet__timer {
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.38);
+  font-variant-numeric: tabular-nums;
+}
+
+.qr-sheet__claimed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 0;
+}
+
+.qr-sheet__ok {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgb(var(--ok) / 0.22), rgb(var(--ok) / 0.05));
+  border: 0.5px solid rgb(var(--ok) / 0.35);
+  color: rgb(var(--ok));
+}
+
+.qr-sheet__ok-text {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.72);
+}
+
+.qr-sheet__failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0;
+}
+
+.qr-sheet__err {
+  margin: 0;
+  max-width: 280px;
+  text-align: center;
+  font-size: 12.5px;
+  color: rgb(var(--bad) / 0.85);
+}
+
+.qr-sheet__retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.7);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.qr-sheet__retry:hover {
+  background: rgb(var(--ink) / 0.09);
+  color: rgb(var(--ink) / 0.9);
+}
+
+.qr-sheet__foot {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.38);
+}
+
+.qr-sheet__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--color-accent);
+  opacity: 0.85;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.qr-sheet__link:hover {
+  opacity: 1;
+}
+
+.qr-sheet__dot {
+  color: rgb(var(--ink) / 0.22);
+}
+
+.qr-sheet__cancel {
+  border: 0;
+  background: transparent;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.38);
+  cursor: pointer;
+}
+
+.qr-sheet__cancel:hover {
+  color: rgb(var(--ink) / 0.7);
+}

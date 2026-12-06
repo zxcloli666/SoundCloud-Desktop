@@ -1,0 +1,159 @@
+.au-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.au-orb {
+  position: absolute;
+  border-radius: 999px;
+  mix-blend-mode: screen;
+  transition:
+    opacity 1200ms ease,
+    background 1200ms ease;
+}
+
+.au-orb--a {
+  top: -22%;
+  left: -12%;
+  width: 78vw;
+  height: 78vw;
+  background: radial-gradient(circle, var(--color-accent) 0%, transparent 62%);
+  opacity: 0.34;
+  filter: blur(120px);
+  animation: au-orb-drift 26.4s ease-in-out infinite;
+}
+
+.au-orb--b {
+  top: -6%;
+  right: -24%;
+  width: 72vw;
+  height: 72vw;
+  background: radial-gradient(circle, var(--color-accent-hover) 0%, transparent 66%);
+  opacity: 0.24;
+  filter: blur(150px);
+  animation: au-orb-drift 33s ease-in-out -10s infinite;
+}
+
+.au-orb--c {
+  bottom: -22%;
+  left: 16%;
+  width: 72vw;
+  height: 72vw;
+  background: radial-gradient(
+    circle,
+    var(--color-accent) 0%,
+    rgb(var(--ink) / 0.4) 45%,
+    transparent 60%
+  );
+  opacity: 0.16;
+  filter: blur(160px);
+  animation: au-orb-drift 39.6s ease-in-out -18s infinite;
+}
+
+.au-orb--flat {
+  top: -22%;
+  left: -12%;
+  width: 78vw;
+  height: 78vw;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--color-accent) 0%, transparent 62%);
+  opacity: 0.08;
+}
+
+html[data-perf="medium"] .au-orb--a {
+  filter: blur(60px);
+  animation-name: au-orb-drift-lite;
+}
+
+html[data-perf="medium"] .au-orb--b {
+  filter: blur(75px);
+  animation-name: au-orb-drift-lite;
+}
+
+html[data-perf="medium"] .au-orb--c {
+  display: none;
+}
+
+.au-star-dot {
+  position: absolute;
+  border-radius: 999px;
+  animation: au-star-twinkle var(--au-dur) ease-in-out var(--au-del) infinite;
+}
+
+.au-star-shape {
+  position: absolute;
+  animation: au-star-twinkle var(--au-dur) ease-in-out var(--au-del) infinite;
+}
+
+@keyframes au-orb-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.06);
+  }
+}
+
+@keyframes au-orb-drift-lite {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(2%, -1.5%, 0);
+  }
+}
+
+@keyframes au-star-twinkle {
+  0%,
+  100% {
+    opacity: var(--au-min);
+  }
+  50% {
+    opacity: var(--au-max);
+  }
+}
+
+@keyframes au-sonar {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+@keyframes au-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes au-shine {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-orb,
+  .au-star-dot,
+  .au-star-shape,
+  .au-anim {
+    animation: none;
+  }
+}

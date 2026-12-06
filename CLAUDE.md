@@ -23,3 +23,7 @@ Desktop/
 - В `ui/` не использовать голые циклы `requestAnimationFrame` и `setInterval`: брать `useVisibleRaf` / `startVisibleRaf` и `useVisibleInterval` / `startVisibleInterval` из `core` (`core/visibility.ts`).
 - Чисто рисовальные RPC (`waveform.bars`, `video.report`, `tray.resize_menu` и аналогичные) запускать только при `usePageVisible()` / `isPageVisible()`.
 - Не путать `window.state` (главное окно: фокус, прочтения, рефетч) с `App::drawing()` (есть ли хоть одна видимая поверхность: главное окно, поповер, меню трея или оверлей).
+
+## CSS
+
+- Пиши только `backdrop-filter`, без пары `-webkit-backdrop-filter`: префикс добавляет сборка. Если пара стоит в исходнике, LightningCSS выкидывает стандартное свойство, и в Chromium (WebView2, Brave) пропадает размытие. `pnpm check` падает на такой паре.

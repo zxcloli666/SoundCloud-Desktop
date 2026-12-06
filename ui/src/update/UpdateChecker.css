@@ -1,0 +1,250 @@
+.up-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 12px;
+}
+
+.up-head__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.up-head__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+}
+
+.up-head__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.92);
+}
+
+.up-head__ver {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.38);
+}
+
+.up-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.45);
+  cursor: pointer;
+}
+
+.up-close:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.up-close:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.1);
+  color: rgb(var(--ink) / 0.8);
+}
+
+.up-rel-title {
+  padding: 0 20px 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.82);
+}
+
+.up-notes {
+  margin: 0 20px 16px;
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: rgb(var(--shade) / calc(0.3 * var(--shade-alpha)));
+  border: 1px solid rgb(var(--ink) / 0.08);
+  padding: 16px;
+  user-select: text;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.up-notes__gap {
+  height: 8px;
+}
+
+.up-notes__h3 {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.88);
+}
+
+.up-notes__h3:first-child {
+  margin-top: 0;
+}
+
+.up-notes__h4 {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.82);
+}
+
+.up-notes__h4:first-child {
+  margin-top: 0;
+}
+
+.up-notes__p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgb(var(--ink) / 0.64);
+  white-space: pre-wrap;
+}
+
+.up-notes__li {
+  margin: 0;
+  padding-left: 12px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgb(var(--ink) / 0.64);
+}
+
+.up-notes__img {
+  display: block;
+  margin-top: 8px;
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+}
+
+.up-notes__link {
+  display: inline;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.up-notes__link:hover {
+  text-decoration: underline;
+}
+
+.up-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+.up-callout--warn {
+  border-color: rgb(var(--warn) / 0.25);
+  background: rgb(var(--warn) / 0.1);
+  color: rgb(var(--warn));
+}
+
+.up-callout--accent {
+  border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: rgb(var(--ink) / 0.88);
+}
+
+.up-callout--ok {
+  border-color: rgb(var(--ok) / 0.25);
+  background: rgb(var(--ok) / 0.1);
+  color: rgb(var(--ok));
+}
+
+.up-callout--info {
+  border-color: rgb(var(--info) / 0.25);
+  background: rgb(var(--info) / 0.1);
+  color: rgb(var(--info-hi));
+}
+
+.up-callout__kind {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.up-callout__body {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgb(var(--ink) / 0.84);
+}
+
+.up-pad {
+  padding: 0 20px 20px;
+}
+
+.up-hint {
+  margin: 0 0 16px;
+  padding: 0 2px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.up-row {
+  display: flex;
+  gap: 8px;
+}
+
+.up-btn-later {
+  flex: 1;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.56);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.up-btn-later:hover {
+  background: rgb(var(--ink) / 0.1);
+  color: rgb(var(--ink) / 0.82);
+}
+
+.up-btn-go {
+  flex: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 20px var(--color-accent-glow);
+}
+
+.up-btn-go:hover {
+  background: var(--color-accent-hover);
+}

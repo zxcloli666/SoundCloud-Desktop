@@ -51,7 +51,7 @@ const UpdatesCard = memo(function UpdatesCard() {
           <SettingsButton
             tone="accent"
             label={t('stUpdatesInstall')}
-            onClick={() => void rpc('updater.install').catch(() => {})}
+            onClick={() => void rpc('updater.open').catch(() => {})}
           />
         ) : (
           <SettingsButton
@@ -92,7 +92,7 @@ const HelpCard = memo(function HelpCard() {
           <SettingsButton
             icon={<ActivityIcon size={14} />}
             label={t('stNetCheckRun')}
-            onClick={() => void rpc('netcheck.run').catch(() => {})}
+            onClick={() => void rpc('ui.netcheck_open').catch(() => {})}
           />
           <SettingsButton label={t('stDiagSendReport')} disabled={sending} onClick={sendReport} />
           <SettingsButton

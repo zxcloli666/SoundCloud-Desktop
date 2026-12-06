@@ -143,6 +143,22 @@ pub fn toast_from_event(name: &str, payload: &Value) -> Option<ToastSpec> {
             }
             Some(spec)
         }
+        "link.phone_done" => {
+            if payload.get("dialogOpen").and_then(Value::as_bool) == Some(true) {
+                return None;
+            }
+            let phase = payload.get("phase")?.as_str()?;
+            if phase == "completed" {
+                return Some(ToastSpec::simple(
+                    ToastTone::Ok,
+                    "link.phone_completed".to_owned(),
+                    None,
+                ));
+            }
+            let mut spec = ToastSpec::simple(ToastTone::Bad, format!("link.phone_{phase}"), None);
+            spec.action_key = Some("phone_link".to_owned());
+            Some(spec)
+        }
         _ => None,
     }
 }

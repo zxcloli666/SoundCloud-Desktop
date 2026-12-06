@@ -1,12 +1,17 @@
 import { memo, useEffect, useRef } from 'react';
+import { LoginPage, SessionRecoveryModal } from '../auth';
 import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
+import { HostStatusBanner, HostStatusModal } from '../host-status';
+import { MobileLinkHost } from '../mobile-link';
+import { NetCheckModal } from '../net-check';
 import { DropImportOverlay } from '../offline';
 import { NowPlayingBar } from '../player/NowPlayingBar';
 import { PlaylistPickerModal } from '../playlist';
 import { usePathname } from '../router';
 import { SoundConsole } from '../sound';
 import { StarMomentsHost } from '../star-moments';
+import { UpdateChecker } from '../update';
 import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { KeybindingsModal, QueueDrawer, ThemeTryBar, ToastHost } from './ShellHosts';
@@ -61,57 +66,78 @@ const ScrollGuard = memo(function ScrollGuard({
 export const AppShell = memo(function AppShell() {
   const pathname = usePathname();
   const hasWall = useSlice('wallpaper.state', (w) => Boolean(w?.url));
-  const authenticated = useSlice('auth.session', (s) => s?.loggedIn ?? true);
+  const authLoaded = useSlice('auth.session', (s) => s !== undefined);
+  const authenticated = useSlice('auth.session', (s) => s?.loggedIn ?? false);
+  const offlineBypass = useSlice('api.hosts', (h) => h?.offlineBypass ?? false);
   const deckVisible = useSlice('ui.home_layout', (l) => (l ? l.blocks.includes('river') : true));
+  const showLogin = authLoaded && !authenticated && !offlineBypass;
   const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
   const hideNowPlaying = onHome || /^\/moments\/?$/.test(pathname);
   const mainRef = useRef<HTMLElement | null>(null);
 
   return (
-    <div data-ui="app" data-wall={hasWall ? '' : undefined} className="sh-app">
+    <div data-ui="app" data-wall={!showLogin && hasWall ? '' : undefined} className="sh-app">
       <ThemeRuntime />
       <ShellRuntime />
-      <WallpaperLayer />
-      <PageGlow />
-      <AmbientGlow />
 
-      <ProfileScope id="titlebar">
-        <Titlebar />
-      </ProfileScope>
-
-      <div className="sh-body">
-        <ProfileScope id="sidebar">
-          <Sidebar />
+      {!authLoaded ? null : showLogin ? (
+        <ProfileScope id="login-page">
+          <LoginPage />
         </ProfileScope>
-        <main
-          ref={mainRef}
-          data-ui="main"
-          className={hideNowPlaying ? 'sh-main is-deck' : 'sh-main'}
-        >
-          <ScrollGuard mainRef={mainRef} />
-          <ProfileScope id="page-outlet">
-            <PageOutlet />
+      ) : (
+        <>
+          <WallpaperLayer />
+          <PageGlow />
+          <AmbientGlow />
+
+          <ProfileScope id="titlebar">
+            <Titlebar />
           </ProfileScope>
-        </main>
-        <BackToTop target={mainRef} />
-      </div>
 
-      {!hideNowPlaying && (
-        <ProfileScope id="now-playing">
-          <NowPlayingBar />
-        </ProfileScope>
+          <div className="sh-body">
+            <ProfileScope id="sidebar">
+              <Sidebar />
+            </ProfileScope>
+            <main
+              ref={mainRef}
+              data-ui="main"
+              className={hideNowPlaying ? 'sh-main is-deck' : 'sh-main'}
+            >
+              <ScrollGuard mainRef={mainRef} />
+              <ProfileScope id="page-outlet">
+                <PageOutlet />
+              </ProfileScope>
+            </main>
+            <BackToTop target={mainRef} />
+          </div>
+
+          {!hideNowPlaying && (
+            <ProfileScope id="now-playing">
+              <NowPlayingBar />
+            </ProfileScope>
+          )}
+
+          <ProfileScope id="queue-drawer">
+            <QueueDrawer />
+          </ProfileScope>
+          <ThemeTryBar />
+          <KeybindingsModal />
+          <PlaylistPickerModal />
+          <SoundConsole />
+          <MobileLinkHost />
+          <DropImportOverlay />
+          <StarMomentsHost />
+        </>
       )}
 
-      <ProfileScope id="queue-drawer">
-        <QueueDrawer />
-      </ProfileScope>
-      <ThemeTryBar />
       <ToastHost />
-      <DropImportOverlay />
-      <KeybindingsModal />
-      <PlaylistPickerModal />
-      <SoundConsole />
-      <StarMomentsHost />
+      <SessionRecoveryModal />
+      <UpdateChecker />
+      <HostStatusModal />
+      <ProfileScope id="host-banner">
+        <HostStatusBanner />
+      </ProfileScope>
+      <NetCheckModal />
       <div id="portal-root" />
     </div>
   );

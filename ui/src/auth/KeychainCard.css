@@ -1,0 +1,240 @@
+.kc-card {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.03);
+}
+
+.kc-bloom {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(0);
+  width: 75%;
+  height: 112px;
+  pointer-events: none;
+  contain: strict;
+  background: radial-gradient(ellipse, rgb(var(--warn) / 0.16) 0%, transparent 70%);
+}
+
+html[data-perf="light"] .kc-bloom {
+  display: none;
+}
+
+.kc-inner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.kc-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--warn));
+}
+
+.kc-icon--bad {
+  border-color: rgb(var(--bad) / 0.25);
+  background: rgb(var(--bad) / 0.1);
+  color: rgb(var(--bad));
+}
+
+.kc-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.kc-body {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgb(var(--ink) / 0.6);
+}
+
+.kc-note {
+  margin: 0;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.kc-banner {
+  width: 100%;
+  margin: 0;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--warn) / 0.22);
+  background: rgb(var(--warn) / 0.07);
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgb(var(--ink) / 0.78);
+  box-sizing: border-box;
+}
+
+.kc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.85);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 200ms var(--ease-apple),
+    background-color 200ms ease;
+}
+
+.kc-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.kc-btn:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.1);
+}
+
+.kc-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.kc-btn--ghost {
+  background: transparent;
+  color: rgb(var(--ink) / 0.7);
+}
+
+.kc-btn--danger {
+  border-color: transparent;
+  background: rgb(var(--bad));
+  color: rgb(var(--paper));
+}
+
+.kc-btn--danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+  background: rgb(var(--bad));
+}
+
+.kc-link {
+  border: 0;
+  background: transparent;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.48);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--ink) / 0.22);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.kc-link:hover {
+  color: rgb(var(--ink) / 0.78);
+}
+
+.kc-lost {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--bad) / 0.2);
+  background: rgb(var(--bad) / 0.07);
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgb(var(--ink) / 0.82);
+  box-sizing: border-box;
+}
+
+.kc-lost__icon {
+  flex-shrink: 0;
+  color: rgb(var(--bad));
+  margin-top: 1px;
+}
+
+.kc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0 2px;
+  list-style: none;
+}
+
+.kc-list__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgb(var(--ink) / 0.65);
+}
+
+.kc-list__ic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.kc-list__ic--ok {
+  color: rgb(var(--ok));
+}
+
+.kc-list__ic--warn {
+  color: rgb(var(--warn));
+}
+
+.kc-err {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgb(var(--bad));
+}
+
+.kc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.kc-spin {
+  animation: au-spin 900ms linear infinite;
+}
+
+@keyframes au-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

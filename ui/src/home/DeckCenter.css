@@ -153,7 +153,6 @@
   border-radius: 999px;
   background: rgb(0 0 0 / 0.48);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   opacity: 0;
   transition: opacity 240ms ease;
 }

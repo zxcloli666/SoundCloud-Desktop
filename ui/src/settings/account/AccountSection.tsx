@@ -1,8 +1,10 @@
-import { memo, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
+import { QrLinkSheet } from '../../auth';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
+import { GoPlusUqRow, MobileAccessRow } from '../../mobile-link';
 import { navigate } from '../../router';
-import { Avatar, Modal, SmartphoneIcon, StarIcon, Switch, UserIcon } from '../../ui';
+import { Avatar, SmartphoneIcon, StarIcon, UserIcon } from '../../ui';
 import {
   SettingsBlock,
   SettingsButton,
@@ -47,52 +49,6 @@ const SyncRow = memo(function SyncRow() {
   );
 });
 
-const MobileAccessRow = memo(function MobileAccessRow() {
-  const t = useT();
-  const linked = useSlice('link.mobile', (s) => s?.linked ?? false);
-  const uqOptIn = useSlice('link.mobile', (s) => s?.uqOptIn ?? false);
-  const goPlus = useSlice('link.mobile', (s) => s?.uq ?? false);
-
-  return (
-    <>
-      <SettingsRow title={t('stMobileAccess')}>
-        <div className="set-inline-row">
-          <span
-            data-ui="mobile-access-badge"
-            data-state={linked ? 'linked' : 'unlinked'}
-            className="set-chip"
-            data-tone={linked ? 'ok' : undefined}
-          >
-            {linked ? t('stMobileLinked') : t('stMobileUnlinked')}
-          </span>
-          {linked ? (
-            <SettingsButton
-              tone="danger"
-              label={t('stMobileUnlink')}
-              onClick={() => void rpc('link.mobile_unlink').catch(() => {})}
-            />
-          ) : (
-            <SettingsButton
-              tone="accent"
-              label={t('stMobileLink')}
-              onClick={() => void rpc('link.phone_open').catch(() => {})}
-            />
-          )}
-        </div>
-      </SettingsRow>
-      {linked && (
-        <SettingsRow title={t('stGoPlusUq')} desc={goPlus ? t('stGoPlusUqDesc') : undefined}>
-          <Switch
-            checked={uqOptIn}
-            label={t('stGoPlusUq')}
-            onChange={(next) => void rpc('link.mobile_set_uq', { opt_in: next }).catch(() => {})}
-          />
-        </SettingsRow>
-      )}
-    </>
-  );
-});
-
 const StarStatusRow = memo(function StarStatusRow() {
   const t = useT();
   const isPremium = useSlice('auth.session', (s) => s?.premium ?? false);
@@ -118,47 +74,13 @@ const StarStatusRow = memo(function StarStatusRow() {
   );
 });
 
-const QrTransferModal = memo(function QrTransferModal({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
-  const t = useT();
-  const status = useSlice('link.qr', (s) => s?.status ?? 'idle');
-  const payload = useSlice('link.qr', (s) => s?.payload ?? null);
-
-  return (
-    <Modal open={open} title={t('stQrTransfer')} closeLabel={t('close')} onClose={onClose}>
-      <div data-ui="mobile-link" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div data-ui="mobile-link-status" className="set-chip">
-          {status}
-        </div>
-        {payload && (
-          <code className="set-mono" style={{ wordBreak: 'break-all' }}>
-            {payload}
-          </code>
-        )}
-      </div>
-    </Modal>
-  );
-});
-
 export const AccountSection = memo(function AccountSection() {
   const t = useT();
   const loggedIn = useSlice('auth.session', (s) => s?.loggedIn ?? false);
   const [qrOpen, setQrOpen] = useState(false);
 
-  const openQr = () => {
-    setQrOpen(true);
-    void rpc('link.qr_start', { mode: 'push', plain: false }).catch(() => {});
-  };
-
-  const closeQr = () => {
-    setQrOpen(false);
-    void rpc('link.qr_stop').catch(() => {});
-  };
+  const openQr = useCallback(() => setQrOpen(true), []);
+  const closeQr = useCallback(() => setQrOpen(false), []);
 
   if (!loggedIn) {
     return (
@@ -171,7 +93,6 @@ export const AccountSection = memo(function AccountSection() {
             label={t('stSignIn')}
             onClick={() => {
               void rpc('api.set_offline_bypass', { enabled: false }).catch(() => {});
-              void rpc('login.start', { plain: false, sealed_only: false }).catch(() => {});
             }}
           />
         }
@@ -184,6 +105,7 @@ export const AccountSection = memo(function AccountSection() {
       <ProfileBlock />
       <SyncRow />
       <MobileAccessRow />
+      <GoPlusUqRow />
       <StarStatusRow />
       <SettingsBlock>
         <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>
@@ -199,7 +121,7 @@ export const AccountSection = memo(function AccountSection() {
           />
         </div>
       </SettingsBlock>
-      <QrTransferModal open={qrOpen} onClose={closeQr} />
+      <QrLinkSheet open={qrOpen} mode="push" onClose={closeQr} />
     </SettingsCard>
   );
 });

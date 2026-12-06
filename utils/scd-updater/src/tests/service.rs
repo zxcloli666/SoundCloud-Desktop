@@ -230,6 +230,8 @@ async fn background_check_runs_on_start_and_respects_dismiss() {
     assert!(status.prompt);
     assert!(!harness.call("updater.dismiss").await.unwrap().prompt);
     assert!(!harness.handle.check_now(false).await.prompt);
+    assert!(harness.call("updater.open").await.unwrap().prompt);
+    assert!(!harness.call("updater.dismiss").await.unwrap().prompt);
     assert!(harness.call("updater.check").await.unwrap().prompt);
 }
 

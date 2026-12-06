@@ -39,14 +39,12 @@ html[data-perf="light"] .npb {
   background: color-mix(in srgb, var(--shell-side-solid) 94%, transparent);
   border: 1px solid var(--shell-line-hi);
   backdrop-filter: blur(var(--glass-blur-soft));
-  -webkit-backdrop-filter: blur(var(--glass-blur-soft));
   contain: strict;
   transform: translateZ(0);
 }
 
 html[data-perf="light"] .npb-glass {
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   background: rgb(var(--surface));
 }
 

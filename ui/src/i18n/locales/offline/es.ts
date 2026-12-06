@@ -123,7 +123,5 @@ export const offlineEs = {
   offFilterMissing: 'Faltantes',
   offErrorLoad: 'No se pudo cargar la biblioteca sin conexión',
   offErrorClearCache: 'No se pudo vaciar la caché',
-  offContinueOffline: 'Continuar sin iniciar sesión',
-  offContinueOfflineDesc: 'Escucha pistas descargadas, me gusta y tus archivos locales',
   offNetCheck: 'Comprobar red',
 };

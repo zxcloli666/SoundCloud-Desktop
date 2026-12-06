@@ -198,7 +198,6 @@
 [data-ui="app"][data-wall] [data-ui="settings-header"] {
   background: var(--set-panel);
   backdrop-filter: blur(var(--glass-blur-soft));
-  -webkit-backdrop-filter: blur(var(--glass-blur-soft));
 }
 
 [data-ui="app"][data-wall] [data-ui="settings-header"] {
@@ -214,7 +213,6 @@
     border-radius: 16px;
     background: var(--set-panel);
     backdrop-filter: blur(var(--glass-blur-soft));
-    -webkit-backdrop-filter: blur(var(--glass-blur-soft));
   }
 }
 
@@ -240,7 +238,6 @@
     border-bottom: 1px solid var(--set-rule);
     background: color-mix(in srgb, var(--shell) 88%, transparent);
     backdrop-filter: blur(var(--glass-blur-soft));
-    -webkit-backdrop-filter: blur(var(--glass-blur-soft));
   }
 
   .set-rail > [data-ui="settings-search"] {
