@@ -6,10 +6,11 @@ import type {
   PlayerClock,
   PlayerDeck,
   PlayerNow,
+  UiRoute,
   WindowState,
 } from '../core/gen/rpc';
 import * as store from '../core/store';
-import { navigate, routeFromNews, routeFromTray } from '../router';
+import { navigate, routeFromNews, routeFromTray, usePathname } from '../router';
 import { extrapolatePosition } from '../ui';
 
 function isEditable(el: EventTarget | null): boolean {
@@ -21,6 +22,14 @@ function isEditable(el: EventTarget | null): boolean {
 }
 
 export const ShellRuntime = memo(function ShellRuntime() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const current = store.get('ui.route') as UiRoute | undefined;
+    const settingsSection = pathname === '/settings' ? (current?.settingsSection ?? null) : null;
+    void rpc('ui.set_route', { pathname, settingsSection }).catch(() => {});
+  }, [pathname]);
+
   useEffect(() => {
     const offTray = onEvent('tray.navigate', (payload) => {
       const arg = payload as OpenRouteArgs | null;

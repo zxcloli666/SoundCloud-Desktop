@@ -91,7 +91,7 @@ pub fn make_body(input: WireInput<'_>) -> ChatBody {
             })
             .collect(),
         candidates: input.candidates.to_vec(),
-        page: String::new(),
+        page: input.view.page,
         time,
         weekday,
         app_language: input.view.app_language,

@@ -37,6 +37,8 @@ pub struct Link {
     pub applied: Mutex<Applied>,
     pub star: Arc<AtomicBool>,
     pub meter: AtomicBool,
+    pub drawing: Arc<AtomicBool>,
+    pub drawing_task: Mutex<Option<tokio::task::AbortHandle>>,
     pub devices: Mutex<Option<DeviceList>>,
     pub watching: Mutex<WatchState>,
     pub previewing: Mutex<Option<String>>,
@@ -63,6 +65,10 @@ impl Link {
 
     pub fn active(&self) -> bool {
         self.starred() && self.config().enabled
+    }
+
+    pub fn is_drawing(&self) -> bool {
+        self.drawing.load(Ordering::Relaxed)
     }
 
     pub fn chat_session(&self) -> Option<Arc<ChatSession>> {

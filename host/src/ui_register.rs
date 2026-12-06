@@ -22,6 +22,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     let star = crate::ui_star::register(&mut builder);
     crate::ui_picker::register(&mut builder);
     let together = crate::ui_together::register(&mut builder);
+    let voice = crate::ui_voice::register(&mut builder);
 
     let app = builder.build();
     tasks.extend([
@@ -42,6 +43,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
         crate::ui_import::bind(&app, import),
         crate::ui_star::bind(&app, star),
         crate::ui_picker::bind(&app),
+        crate::ui_voice::bind(&app, voice),
     ]);
     tasks.extend(crate::ui_together::bind(&app, together));
     app

@@ -59,10 +59,17 @@ export const SettingsPage = memo(function SettingsPage() {
     [chatShown],
   );
 
-  const [target, setTarget] = useState<string>('general');
+  const routeSection = useSlice('ui.route', (r) => r?.settingsSection ?? null);
+  const [target, setTarget] = useState<string>(() => routeSection ?? 'general');
   const lastPage = useRef(new Map<string, string>());
   const fieldRef = useRef<SearchFieldHandle | null>(null);
   const paneRef = useRef<SearchPaneHandle | null>(null);
+
+  useEffect(() => {
+    if (routeSection && findPlace(categories, routeSection)) {
+      setTarget(routeSection);
+    }
+  }, [routeSection, categories]);
 
   const resolved = findPlace(categories, target) ?? {
     category: categories[0]!,
@@ -73,10 +80,13 @@ export const SettingsPage = memo(function SettingsPage() {
 
   useEffect(() => {
     void rpc('ui.settings_mount', { active: true, page: page.id }).catch(() => {});
+    void rpc('ui.set_route', { pathname: '/settings', settingsSection: category.id }).catch(
+      () => {},
+    );
     return () => {
       void rpc('ui.settings_mount', { active: false, page: null }).catch(() => {});
     };
-  }, [page.id]);
+  }, [page.id, category.id]);
 
   const openTarget = useCallback(
     (id: string) => {

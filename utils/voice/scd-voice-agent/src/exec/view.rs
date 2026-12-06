@@ -57,6 +57,7 @@ pub struct View {
     pub effect: Option<String>,
     pub room: Option<RoomView>,
     pub app_language: String,
+    pub page: String,
 }
 
 impl Default for View {
@@ -79,6 +80,7 @@ impl Default for View {
             effect: None,
             room: None,
             app_language: "en".to_owned(),
+            page: String::new(),
         }
     }
 }

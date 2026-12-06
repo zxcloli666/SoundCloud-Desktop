@@ -169,13 +169,14 @@ async fn answer(app: App, args: VoiceAnswerArgs) -> Result<(), RpcError> {
 async fn meter(app: App, args: VoiceMeterArgs) -> Result<(), RpcError> {
     let link = link(&app)?;
     link.meter.store(args.on, Ordering::Relaxed);
-    if args.on {
+    let active = args.on && link.is_drawing();
+    if active {
         let ready = link.clone();
         tokio::task::spawn_blocking(move || devices::current(&ready))
             .await
             .map_err(|error| RpcError::internal(error.to_string()))?;
     }
-    link.send(Command::Meter(args.on));
+    link.send(Command::Meter(active));
     Ok(())
 }
 

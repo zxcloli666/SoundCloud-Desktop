@@ -4,6 +4,7 @@ use serde_json::Value;
 use voice_engine::EntityEvent;
 
 use super::view::{Playing, View};
+use crate::ui_port::{UiPortError, VoiceUiAnswer, VoiceUiAsk};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Listed {
@@ -59,6 +60,10 @@ pub trait Port: Send + Sync {
 
     fn owned_tracks(&self, _list: &str) -> Option<Vec<Listed>> {
         None
+    }
+
+    fn ui_ask(&self, _ask: VoiceUiAsk) -> Result<VoiceUiAnswer, UiPortError> {
+        Err(UiPortError::Unavailable)
     }
 }
 

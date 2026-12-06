@@ -1,0 +1,234 @@
+@import "./keyframes.css";
+
+.vx-mark-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vx-mic {
+  position: relative;
+}
+
+.vx-mic__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgb(var(--accent-rgb) / 0.25);
+  pointer-events: none;
+  transform: scale(calc(1 + var(--lvl, 0) * 0.55));
+  transition: transform 90ms linear;
+}
+
+.vx-mic__spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    var(--color-accent) 120deg,
+    transparent 220deg
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: vx-spin 1s linear infinite;
+}
+
+.vx-mic__icon {
+  position: relative;
+}
+
+.vx-orb {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.vx-orb__bloom {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.vx-orb__outer,
+.vx-orb__mid {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  transition:
+    transform 90ms linear,
+    opacity 220ms ease;
+}
+
+.vx-orb__outer {
+  inset: 0;
+  transform: scale(calc(1 + var(--lvl, 0) * 0.3));
+}
+
+.vx-orb__mid {
+  inset: 9%;
+  transform: scale(calc(1 + var(--lvl, 0) * 0.16));
+}
+
+.vx-orb__spin {
+  position: absolute;
+  inset: 4%;
+  border-radius: 999px;
+  pointer-events: none;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: vx-spin 1.1s linear infinite;
+}
+
+.vx-orb__ripple {
+  position: absolute;
+  inset: 16%;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.vx-orb__core {
+  position: absolute;
+  inset: 17%;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent-contrast);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 150ms var(--ease-apple);
+}
+
+.vx-orb__core.is-static {
+  cursor: default;
+}
+
+.vx-orb__core:not(.is-static):active {
+  transform: scale(0.94);
+}
+
+.vx-orb__gloss {
+  position: absolute;
+  inset: 7% 34% 58% 14%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, transparent);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.vx-orb__icon {
+  position: relative;
+}
+
+.vx-avatar {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.vx-avatar__pulse {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  height: 100%;
+}
+
+.vx-avatar__ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.vx-avatar__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: calc(0.25 + var(--lvl, 0) * 0.75);
+  transform: scale(calc(1.06 + var(--lvl, 0) * 0.24));
+  transition:
+    transform 90ms linear,
+    opacity 90ms linear;
+}
+
+.vx-avatar__body {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  transition: transform 90ms linear;
+}
+
+.vx-avatar__body.is-speaking {
+  transform: scale(calc(1 + var(--lvl, 0) * 0.08));
+}
+
+.vx-avatar__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vx-avatar__inset {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgb(var(--shade) / 0.14);
+}
+
+.vx-countdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vx-countdown__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.vx-countdown__track {
+  stroke: rgb(var(--ink) / 0.12);
+}
+
+.vx-countdown__prog {
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+}
+
+.vx-countdown__inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vx-wave {
+  display: block;
+}
+
+[data-ui="voice-island"]:hover .vx-ring {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-mic__spin,
+  .vx-orb__spin,
+  .vx-orb__ripple,
+  .vx-avatar__ripple,
+  .vx-ring {
+    animation: none;
+  }
+}

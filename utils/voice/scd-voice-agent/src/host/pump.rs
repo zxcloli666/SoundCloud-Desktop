@@ -204,6 +204,9 @@ impl Pump {
     }
 
     fn level(&mut self, input: String, rms: f32) {
+        if !self.link.is_drawing() {
+            return;
+        }
         let slices = &self.link.slices;
         let shown = matches!(
             slices.state.get().phase,

@@ -42,6 +42,7 @@ const PLAYER_BUTTONS = [
   'shuffle',
   'repeat',
   'together',
+  'mic',
   'volume',
 ] as const;
 

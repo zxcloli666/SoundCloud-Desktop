@@ -27,6 +27,8 @@ mod together_data;
 pub mod track;
 mod track_data;
 mod updater;
+pub mod voice;
+mod voice_states;
 
 use std::fs;
 use std::path::Path;
@@ -220,7 +222,8 @@ pub fn answer(hit: &Hit) -> Reply {
             }
             reply
         }
-        _ => together::answer_together(hit)
+        _ => voice::answer_voice(hit)
+            .or_else(|| together::answer_together(hit))
             .or_else(|| import::answer_import(hit))
             .or_else(|| home::answer_home(hit, &tracks()))
             .unwrap_or_else(|| Reply::json(200, "{}")),

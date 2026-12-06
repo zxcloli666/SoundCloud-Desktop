@@ -8,6 +8,7 @@ import { useT } from '../i18n';
 import { SoundBtn } from '../sound';
 import { TogetherButton } from '../together';
 import { IconButton, LyricsIcon, QueueIcon, Slider } from '../ui';
+import { VoiceMicButton } from '../voice';
 
 const VOLUME_MAX = 150;
 const VOLUME_SNAPS = [50, 100] as const;
@@ -193,6 +194,9 @@ export const PlayerTools = memo(function PlayerTools() {
     <div data-ui="player-zone" data-zone="right" className="npb-tool-btns">
       <ProfileScope id="together-button">
         <TogetherButton />
+      </ProfileScope>
+      <ProfileScope id="voice-mic">
+        <VoiceMicButton />
       </ProfileScope>
       <SoundBtn />
       <LyricsBtn />
