@@ -9,6 +9,7 @@ pub struct Dirty {
     pub tracks: bool,
     pub more: bool,
     pub save: bool,
+    pub forge: bool,
 }
 
 impl Dirty {
@@ -21,6 +22,7 @@ impl Dirty {
             tracks: true,
             more: true,
             save: true,
+            forge: false,
         }
     }
 
@@ -73,16 +75,18 @@ pub fn classify(keys: &[String], urn: &str, curator_urn: Option<&str>) -> Dirty 
             dirty.hero = true;
             dirty.curator = true;
             dirty.tracks = true;
+            dirty.save = true;
         } else if key == sc_settings::SLICE_KEY {
             dirty.tracks = true;
             dirty.hero = true;
-        } else if key == sc_cache::BULK_KEY
-            || key == sc_cache::SAVED_KEY
-            || key == sc_cache::OFFLINE_KEY
-            || key == EXPORT_KEY
-        {
+            dirty.save = true;
+        } else if key == sc_cache::OFFLINE_KEY {
             dirty.save = true;
             dirty.hero = true;
+        } else if key == sc_cache::BULK_KEY || key == sc_cache::SAVED_KEY || key == EXPORT_KEY {
+            dirty.save = true;
+        } else if key == sc_cache::FORGE_KEY {
+            dirty.forge = true;
         } else if curator_entity.as_deref() == Some(key.as_str())
             || curator_reaction.as_deref() == Some(key.as_str())
         {

@@ -1,3 +1,4 @@
+use sc_app::PickText;
 use sc_cache::ExportFormat;
 use serde::Deserialize;
 use ts_rs::TS;
@@ -35,4 +36,7 @@ pub struct AlbumHoverArgs {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AlbumExportArgs {
     pub format: ExportFormat,
+    #[serde(default)]
+    #[ts(optional)]
+    pub dialog: Option<PickText>,
 }

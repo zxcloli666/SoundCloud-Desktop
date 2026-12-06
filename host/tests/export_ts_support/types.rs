@@ -124,6 +124,7 @@ pub const NAMED: &[&str] = &[
     "ShellState",
     "ShellOpenArgs",
     "ShellToast",
+    "ToastCounts",
     "ToastTone",
     "ToastIdArgs",
     "PlayerTrackView",

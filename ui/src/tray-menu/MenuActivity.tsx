@@ -1,50 +1,23 @@
 import { memo, type ReactNode } from 'react';
 import { rpc, useSlice } from '../core';
-import type { SleepKind, SyncPhase } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import {
+  type ExportInfo,
+  type Pair,
+  type RoomInfo,
+  type SleepInfo,
+  type SyncInfo,
+  sameExport,
+  samePair,
+  sameRoom,
+  sameSleep,
+  sameSync,
+  sameUpdate,
+  type UpdateDl,
+} from '../shell/activityTypes';
 import { DownloadIcon, SyncIcon } from '../ui';
 import { ActivityBar, MenuRoomRow, MenuSleepRow, MenuUploadBar } from './MenuActivityRows';
 import './MenuActivity.css';
-
-type Pair = { done: number; total: number };
-
-function samePair(a: Pair | null, b: Pair | null): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  return a.done === b.done && a.total === b.total;
-}
-
-type SyncInfo = { phase: SyncPhase; pending: number };
-
-function sameSync(a: SyncInfo | null, b: SyncInfo | null): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  return a.phase === b.phase && a.pending === b.pending;
-}
-
-type UpdateDl = { done: number; total: number | null };
-
-function sameUpdateDl(a: UpdateDl | null, b: UpdateDl | null): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  return a.done === b.done && a.total === b.total;
-}
-
-type RoomInfo = { title: string; onlineCount: number };
-
-function sameRoom(a: RoomInfo | null, b: RoomInfo | null): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  return a.title === b.title && a.onlineCount === b.onlineCount;
-}
-
-type SleepInfo = { kind: SleepKind; endsAt: number | null };
-
-function sameSleep(a: SleepInfo | null, b: SleepInfo | null): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  return a.kind === b.kind && a.endsAt === b.endsAt;
-}
 
 export const MenuActivity = memo(function MenuActivity() {
   const t = useT();
@@ -90,11 +63,20 @@ export const MenuActivity = memo(function MenuActivity() {
   const firstUpload = useSlice('library.uploads', (list) => list?.[0] ?? null);
   const exp = useSlice(
     'library.export',
-    (e): Pair | null =>
+    (e): ExportInfo | null =>
       e && (e.status === 'preparing' || e.status === 'running')
-        ? { done: e.done, total: e.total }
+        ? {
+            title: e.title,
+            format: e.format,
+            status: e.status,
+            cancelling: e.cancelling,
+            done: e.done,
+            total: e.total,
+            failed: e.failed,
+            skipped: e.skipped,
+          }
         : null,
-    samePair,
+    sameExport,
   );
   const localScan = useSlice(
     'local.import',
@@ -105,7 +87,7 @@ export const MenuActivity = memo(function MenuActivity() {
     'updater.status',
     (u): UpdateDl | null =>
       u?.phase.name === 'downloading' ? { done: u.phase.done, total: u.phase.total } : null,
-    sameUpdateDl,
+    sameUpdate,
   );
   const room = useSlice(
     'rooms.state',
@@ -218,17 +200,25 @@ export const MenuActivity = memo(function MenuActivity() {
   }
 
   if (exp) {
+    const preparing = exp.status === 'preparing';
+    const title = exp.cancelling
+      ? t('saveExportStopping')
+      : preparing
+        ? t('saveCachePreparing')
+        : t('saveExportProgress');
     bars.push({
       key: 'export',
       node: (
         <ActivityBar
           ui="tray-menu-export"
           icon={<DownloadIcon size={13} />}
-          title={t('activityExport')}
-          valueText={exp.total > 0 ? `${exp.done} / ${exp.total}` : undefined}
+          title={title}
+          valueText={!preparing && exp.total > 0 ? `${exp.done} / ${exp.total}` : undefined}
           ratio={exp.total > 0 ? exp.done / exp.total : 0}
-          indeterminate={exp.total <= 0}
-          onCancel={() => void rpc('library.export_cancel').catch(() => {})}
+          indeterminate={preparing || exp.total <= 0}
+          onCancel={
+            exp.cancelling ? undefined : () => void rpc('library.export_cancel').catch(() => {})
+          }
           cancelLabel={t('cancel')}
         />
       ),

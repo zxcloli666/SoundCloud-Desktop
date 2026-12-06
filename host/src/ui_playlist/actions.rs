@@ -1,22 +1,21 @@
 use sc_app::App;
-use sc_cache::{Cache, CollectionKind};
+use sc_cache::Cache;
 use sc_library::{Library, ListKey};
 use sc_rpc::RpcError;
 use sc_settings::{SettingsHandle, TrackSort};
 use scd_settings::{DesktopSettings, DesktopSettingsHandle, PinnedPlaylist};
 
 use super::args::{
-    PlaylistArrangeArgs, PlaylistDropDupesArgs, PlaylistEditArgs, PlaylistExportArgs,
-    PlaylistMountArgs, PlaylistMoveArgs, PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs,
-    PlaylistRetryScope, PlaylistSharingArgs, PlaylistSortArgs,
+    PlaylistArrangeArgs, PlaylistDropDupesArgs, PlaylistEditArgs, PlaylistMountArgs,
+    PlaylistMoveArgs, PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs, PlaylistRetryScope,
+    PlaylistSharingArgs, PlaylistSortArgs,
 };
-use super::build_hero::{playlist_scope, read_playlist};
-use super::build_tracks::{build_duplicates, raw_track_urns};
+use super::build_hero::read_playlist;
+use super::build_tracks::build_duplicates;
 use super::controller::PlaylistController;
 use super::types::PlaylistDuplicateGroup;
 use super::watch::Dirty;
 use crate::ui_collection::helpers::non_empty;
-use crate::ui_collection::save::start_bulk_cache;
 use crate::ui_library::layout::{read_list, read_slice};
 
 pub async fn mount(app: App, args: PlaylistMountArgs) -> Result<(), RpcError> {
@@ -229,59 +228,4 @@ pub async fn toggle_follow(app: App, _: ()) -> Result<bool, RpcError> {
     let library = app.state::<Library>();
     let next = !library.reaction(&pl.user.urn).followed;
     Ok(library.follow(&pl.user.urn, next).await)
-}
-
-pub async fn save_cache(app: App, _: ()) -> Result<usize, RpcError> {
-    let Some(urn) = app.state::<PlaylistController>().current_urn() else {
-        return Ok(0);
-    };
-    let Some(pl) = read_playlist(app.store(), &urn) else {
-        return Ok(0);
-    };
-    let tr_list = read_list(app.store(), &ListKey::PlaylistTracks { urn: urn.clone() });
-    let raw = raw_track_urns(Some(&pl), &tr_list);
-    let cover = non_empty(pl.artwork_url.as_deref()).or_else(|| {
-        raw.first().and_then(|u| {
-            app.store()
-                .get(&format!("track:{u}"))
-                .and_then(|s| non_empty(s.value.get("artwork_url").and_then(|v| v.as_str())))
-        })
-    });
-    start_bulk_cache(
-        app.state::<Cache>(),
-        app.store(),
-        &playlist_scope(&urn),
-        CollectionKind::Playlist,
-        &pl.title,
-        &pl.user.username,
-        cover,
-        &raw,
-    )
-}
-
-pub async fn cancel_cache(app: App, _: ()) -> Result<(), RpcError> {
-    app.state::<Cache>().cancel_bulk_cache();
-    Ok(())
-}
-
-pub async fn export(app: App, args: PlaylistExportArgs) -> Result<bool, RpcError> {
-    let Some(urn) = app.state::<PlaylistController>().current_urn() else {
-        return Ok(false);
-    };
-    let Some(pl) = read_playlist(app.store(), &urn) else {
-        return Ok(false);
-    };
-    app.state::<Library>()
-        .export_pick(
-            ListKey::PlaylistTracks { urn },
-            &pl.title,
-            args.format,
-            Default::default(),
-        )
-        .await
-}
-
-pub async fn cancel_export(app: App, _: ()) -> Result<(), RpcError> {
-    app.state::<Library>().cancel_export();
-    Ok(())
 }

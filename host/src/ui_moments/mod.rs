@@ -6,10 +6,9 @@ mod effects;
 mod state;
 mod types;
 
-use sc_app::{App, Builder, Change, Slice};
+use sc_app::{App, Builder, Slice};
 use sc_library::TRACK_FAMILY;
-use sc_player::PREVIEW_ENDED_EVENT;
-use serde_json::Value;
+use sc_player::{PREVIEW_ENDED_EVENT, PlayerPreviewEnded, PlayerPreviewKind};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
 
@@ -61,18 +60,17 @@ pub fn bind(app: &App, slice: Slice<MomentsView>) -> AbortHandle {
                 proj_ctrl.sync(&proj_app, 450);
             }
         });
-        let mut events = store.bus().subscribe();
+        let mut events = store.bus().subscribe_events();
         let preview_end = async move {
             loop {
                 match events.recv().await {
-                    Ok(Change::Event(ev))
-                        if ev.name.as_ref() == PREVIEW_ENDED_EVENT
-                            && ev.payload.get("kind").and_then(Value::as_str) == Some("moment") =>
-                    {
-                        if controller.is_mounted()
-                            && let Some(urn) = ev.payload.get("urn").and_then(Value::as_str)
+                    Ok(ev) if ev.name.as_ref() == PREVIEW_ENDED_EVENT => {
+                        if let Ok(ended) =
+                            serde_json::from_value::<PlayerPreviewEnded>((*ev.payload).clone())
+                            && ended.kind == PlayerPreviewKind::Moment
+                            && controller.is_mounted()
                         {
-                            controller.on_preview_ended(&app, urn);
+                            controller.on_preview_ended(&app, &ended.urn);
                         }
                     }
                     Ok(_) | Err(RecvError::Lagged(_)) => {}

@@ -99,6 +99,8 @@ pub const PLAYLIST_ALBUM_METHODS: &[&str] = &[
     "ui.playlist_toggle_like",
     "ui.playlist_toggle_pin",
     "ui.playlist_toggle_follow",
+    "library.export_reveal",
+    "ui.collection_set_export_format",
     "ui.playlist_save_cache",
     "ui.playlist_cancel_cache",
     "ui.playlist_export",

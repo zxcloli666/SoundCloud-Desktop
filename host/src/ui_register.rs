@@ -4,6 +4,7 @@ use tokio::task::AbortHandle;
 pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> App {
     tasks.push(crate::ui_shell::register(&mut builder));
     tasks.push(crate::ui_player::register(&mut builder));
+    crate::ui_collection::register(&mut builder);
     let home = crate::ui_home::register(&mut builder);
     let library = crate::ui_library::register(&mut builder);
     let search = crate::ui_search::register(&mut builder);

@@ -1,31 +1,35 @@
 import { memo, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import type { SleepKind, SyncPhase } from '../core/gen/rpc';
-import { useT } from '../i18n';
+import { useLang, useT } from '../i18n';
 import { navigate } from '../router';
-import { ActivityIcon, DownloadIcon, Menu, SyncIcon } from '../ui';
+import {
+  ActivityIcon,
+  DownloadIcon,
+  FolderInputIcon,
+  formatExportSkipped,
+  Menu,
+  SyncIcon,
+} from '../ui';
 import { ActivityPopoverBody, type JobItem } from './ActivityRows';
+import {
+  type ExportInfo,
+  type Pair,
+  type RoomInfo,
+  type SleepInfo,
+  type SyncInfo,
+  sameExport,
+  samePair,
+  sameRoom,
+  sameSleep,
+  sameSync,
+  sameUpdate,
+  type UpdateDl,
+} from './activityTypes';
 import './ActivityIndicator.css';
-
-type Pair = { done: number; total: number };
-type SyncInfo = { phase: SyncPhase; pending: number };
-type UpdateDl = { done: number; total: number | null };
-type RoomInfo = { title: string; onlineCount: number };
-type SleepInfo = { kind: SleepKind; endsAt: number | null };
-
-const samePair = (a: Pair | null, b: Pair | null) =>
-  a === b || (Boolean(a && b) && a!.done === b!.done && a!.total === b!.total);
-const sameSync = (a: SyncInfo | null, b: SyncInfo | null) =>
-  a === b || (Boolean(a && b) && a!.phase === b!.phase && a!.pending === b!.pending);
-const sameUpdate = (a: UpdateDl | null, b: UpdateDl | null) =>
-  a === b || (Boolean(a && b) && a!.done === b!.done && a!.total === b!.total);
-const sameRoom = (a: RoomInfo | null, b: RoomInfo | null) =>
-  a === b || (Boolean(a && b) && a!.title === b!.title && a!.onlineCount === b!.onlineCount);
-const sameSleep = (a: SleepInfo | null, b: SleepInfo | null) =>
-  a === b || (Boolean(a && b) && a!.kind === b!.kind && a!.endsAt === b!.endsAt);
 
 export const ActivityIndicator = memo(function ActivityIndicator() {
   const t = useT();
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -65,11 +69,20 @@ export const ActivityIndicator = memo(function ActivityIndicator() {
   );
   const exp = useSlice(
     'library.export',
-    (e): Pair | null =>
+    (e): ExportInfo | null =>
       e && (e.status === 'preparing' || e.status === 'running')
-        ? { done: e.done, total: e.total }
+        ? {
+            title: e.title,
+            format: e.format,
+            status: e.status,
+            cancelling: e.cancelling,
+            done: e.done,
+            total: e.total,
+            failed: e.failed,
+            skipped: e.skipped,
+          }
         : null,
-    samePair,
+    sameExport,
   );
   const localScan = useSlice(
     'local.import',
@@ -164,14 +177,27 @@ export const ActivityIndicator = memo(function ActivityIndicator() {
     });
   }
   if (exp) {
+    const r = exp.total > 0 ? exp.done / exp.total : 0;
+    if (pillRatio === null && exp.total > 0) pillRatio = r;
+    const label = exp.cancelling
+      ? t('saveExportStopping')
+      : exp.status === 'preparing'
+        ? t('saveCachePreparing')
+        : t('saveExportProgress');
     jobs.push({
       key: 'export',
-      icon: <DownloadIcon size={13} />,
-      title: t('activityExport'),
-      value: exp.total > 0 ? `${exp.done} / ${exp.total}` : undefined,
-      ratio: exp.total > 0 ? exp.done / exp.total : 0,
-      indeterminate: exp.total <= 0,
-      onCancel: () => void rpc('library.export_cancel').catch(() => {}),
+      icon: <FolderInputIcon size={13} />,
+      title: label,
+      badge: exp.format.toUpperCase(),
+      sub: exp.title || undefined,
+      failedText: exp.failed > 0 ? t('offlineFailedCount', { count: exp.failed }) : undefined,
+      skippedText: exp.skipped > 0 ? formatExportSkipped(t, lang, exp.skipped) : undefined,
+      value: exp.status === 'running' && exp.total > 0 ? `${exp.done} / ${exp.total}` : undefined,
+      ratio: r,
+      indeterminate: exp.status === 'preparing' || exp.total <= 0,
+      onCancel: exp.cancelling
+        ? undefined
+        : () => void rpc('library.export_cancel').catch(() => {}),
     });
   }
   if (localScan) {

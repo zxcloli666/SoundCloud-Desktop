@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use scd_dialogs::{DialogRunner, DialogsConfig};
+use scd_dialogs::{DialogMode, DialogRunner, DialogsConfig};
 use serde_json::json;
 
 use super::media;
@@ -106,6 +106,19 @@ pub fn seed_import_profile(root: &Path) {
     let _ = fs::write(&audio_path, wav_bytes.as_bytes());
     let cover_path = upload_cover_path(root);
     let _ = fs::write(&cover_path, TINY_PNG);
+    let audio_dir = root.join("cache").join("audio");
+    let liked_dir = root.join("cache").join("audio_liked");
+    let _ = fs::create_dir_all(&audio_dir);
+    let _ = fs::create_dir_all(&liked_dir);
+    for id in 70_001u64..=70_010 {
+        let dir = if id <= 70_003 { &liked_dir } else { &audio_dir };
+        let file = dir.join(format!("soundcloud_tracks_{id}.audio"));
+        let _ = fs::write(&file, wav_bytes.as_bytes());
+    }
+    for id in 101u64..=104 {
+        let file = liked_dir.join(format!("soundcloud_tracks_{id}.audio"));
+        let _ = fs::write(&file, wav_bytes.as_bytes());
+    }
 }
 
 const TINY_PNG: &[u8] = &[
@@ -125,10 +138,16 @@ pub fn upload_cover_path(root: &Path) -> PathBuf {
 pub fn dialogs_config(root: &Path) -> DialogsConfig {
     let audio = upload_audio_path(root);
     let cover = upload_cover_path(root);
+    let exports = root.join("exports");
     let runner: DialogRunner = Arc::new(move |spec| {
         let audio = audio.clone();
         let cover = cover.clone();
+        let exports = exports.clone();
         Box::pin(async move {
+            if spec.mode == DialogMode::Folder {
+                let _ = fs::create_dir_all(&exports);
+                return Ok(vec![exports]);
+            }
             let wants_image = spec
                 .filter
                 .as_ref()

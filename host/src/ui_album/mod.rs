@@ -5,6 +5,7 @@ mod controller;
 mod types;
 
 use sc_app::{App, Builder};
+use sc_cache::Cache;
 use sc_library::{EXPORT_KEY, ListKey};
 use tokio::task::AbortHandle;
 
@@ -45,6 +46,19 @@ pub fn register(app: &mut Builder) -> AlbumSlices {
     slices
 }
 
+pub(crate) fn sync_save(app: &App) {
+    let controller = app.state::<AlbumController>();
+    if controller.current_id().is_some() {
+        controller.sync(
+            app,
+            AlbumDirty {
+                save: true,
+                ..Default::default()
+            },
+        );
+    }
+}
+
 pub fn bind(app: &App, slices: AlbumSlices) -> AbortHandle {
     let app = app.clone();
     let rt = app.runtime().clone();
@@ -62,6 +76,16 @@ pub fn bind(app: &App, slices: AlbumSlices) -> AbortHandle {
                 Batch::All => AlbumDirty::all(),
                 Batch::Keys(keys) => classify(keys, &id, artist_id.as_deref(), pl_urn.as_deref()),
             };
+            if dirty.forge && !controller.mp3_supported() {
+                let bg_app = app.clone();
+                let bg_ctrl = controller.clone();
+                app.runtime().spawn(async move {
+                    if bg_app.state::<Cache>().mp3_supported().await {
+                        bg_ctrl.set_mp3(true);
+                        sync_save(&bg_app);
+                    }
+                });
+            }
             if dirty.any() {
                 controller.sync(&app, dirty);
             }
@@ -91,13 +115,18 @@ fn classify(
             dirty.play = true;
             dirty.like = true;
             dirty.save = true;
-        } else if key == sc_cache::BULK_KEY
-            || key == sc_cache::SAVED_KEY
-            || key == sc_cache::OFFLINE_KEY
-            || key == EXPORT_KEY
-        {
+        } else if key == sc_cache::OFFLINE_KEY {
             dirty.save = true;
             dirty.main = true;
+        } else if key == sc_cache::BULK_KEY
+            || key == sc_cache::SAVED_KEY
+            || key == EXPORT_KEY
+            || key == sc_settings::SLICE_KEY
+            || key == sc_auth::SLICE_KEY
+        {
+            dirty.save = true;
+        } else if key == sc_cache::FORGE_KEY {
+            dirty.forge = true;
         }
     }
     dirty

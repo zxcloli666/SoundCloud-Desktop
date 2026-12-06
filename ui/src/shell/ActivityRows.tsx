@@ -17,6 +17,10 @@ export type JobItem = {
   key: string;
   icon: ReactNode;
   title: string;
+  badge?: string;
+  sub?: string;
+  failedText?: string;
+  skippedText?: string;
   value?: string;
   ratio?: number;
   indeterminate?: boolean;
@@ -29,6 +33,10 @@ export type JobItem = {
 export function JobCard({
   icon,
   title,
+  badge,
+  sub,
+  failedText,
+  skippedText,
   value,
   ratio,
   indeterminate,
@@ -45,6 +53,7 @@ export function JobCard({
         <span className="sh-act-job__name">
           {icon}
           <span className="sh-act-job__title">{title}</span>
+          {badge && <span className="sh-act-job__badge">{badge}</span>}
         </span>
         <span className="sh-act-job__meta">
           {onRetry ? (
@@ -77,6 +86,9 @@ export function JobCard({
           )}
         </span>
       </div>
+      {sub && <div className="sh-act-job__sub">{sub}</div>}
+      {failedText && <div className="sh-act-job__fail">{failedText}</div>}
+      {skippedText && <div className="sh-act-job__skip">{skippedText}</div>}
       <Meter value={ratio} indeterminate={indeterminate} tone={tone} size="sm" label={title} />
     </div>
   );

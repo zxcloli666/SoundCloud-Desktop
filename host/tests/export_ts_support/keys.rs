@@ -223,4 +223,5 @@ pub const EVENTS: &[&str] = &[
     sc_chat_app::DROP_EVENT,
     sc_library::RELEASES_EVENT,
     sc_library::RELEASES_OPEN_EVENT,
+    sc_cache::BULK_FINISHED_EVENT,
 ];

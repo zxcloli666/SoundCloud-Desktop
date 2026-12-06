@@ -2,7 +2,6 @@ use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{App, Slice};
-use sc_cache::Cache;
 use sc_library::{Library, ListKey};
 use tokio::task::AbortHandle;
 
@@ -30,6 +29,7 @@ pub struct AlbumDirty {
     pub like: bool,
     pub main: bool,
     pub save: bool,
+    pub forge: bool,
 }
 
 impl AlbumDirty {
@@ -39,6 +39,7 @@ impl AlbumDirty {
             like: true,
             main: true,
             save: true,
+            forge: false,
         }
     }
 
@@ -111,6 +112,13 @@ impl AlbumController {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .mp3_supported = ok;
+    }
+
+    pub(crate) fn mp3_supported(&self) -> bool {
+        self.state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .mp3_supported
     }
 
     pub(crate) fn set_hover_task(&self, task: Option<AbortHandle>) {
@@ -205,12 +213,13 @@ impl AlbumController {
         if dirty.save {
             let durations: Vec<u64> = available.iter().map(|t| t.duration_ms).collect();
             let title = album.as_ref().map(|a| a.title.as_str()).unwrap_or_default();
+            let export_scope = ListKey::Album { id: id.clone() }.id();
             set_if_changed(
                 &s.save,
                 build_save_view(
-                    store,
-                    app.state::<Cache>(),
+                    app,
                     &album_scope(&id),
+                    &export_scope,
                     title,
                     &playable_urns,
                     playable_urns.len(),

@@ -58,15 +58,22 @@ const PlaylistLikeLeaf = memo(function PlaylistLikeLeaf() {
 });
 
 const PlaylistSaveLeaf = memo(function PlaylistSaveLeaf() {
+  const t = useT();
   const onCacheStart = useCallback(() => {
     void rpc('ui.playlist_save_cache').catch(() => {});
   }, []);
   const onCacheCancel = useCallback(() => {
     void rpc('ui.playlist_cancel_cache').catch(() => {});
   }, []);
-  const onExportStart = useCallback((format: ExportFormat) => {
-    void rpc('ui.playlist_export', { format }).catch(() => {});
-  }, []);
+  const onExportStart = useCallback(
+    (format: ExportFormat) => {
+      void rpc('ui.playlist_export', {
+        format,
+        dialog: { title: t('savePickFolder') },
+      }).catch(() => {});
+    },
+    [t],
+  );
   const onExportCancel = useCallback(() => {
     void rpc('ui.playlist_cancel_export').catch(() => {});
   }, []);

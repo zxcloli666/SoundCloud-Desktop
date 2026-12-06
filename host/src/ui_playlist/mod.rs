@@ -4,10 +4,12 @@ mod build_hero;
 mod build_tracks;
 mod controller;
 mod play;
+mod save;
 mod types;
 mod watch;
 
 use sc_app::{App, Builder};
+use sc_cache::Cache;
 use tokio::task::AbortHandle;
 
 use crate::ui_gate::{Batch, run_projection};
@@ -65,11 +67,24 @@ pub fn register(app: &mut Builder) -> PlaylistSlices {
     app.method("ui.playlist_toggle_like", actions::toggle_like);
     app.method("ui.playlist_toggle_pin", actions::toggle_pin);
     app.method("ui.playlist_toggle_follow", actions::toggle_follow);
-    app.method("ui.playlist_save_cache", actions::save_cache);
-    app.method("ui.playlist_cancel_cache", actions::cancel_cache);
-    app.method("ui.playlist_export", actions::export);
-    app.method("ui.playlist_cancel_export", actions::cancel_export);
+    app.method("ui.playlist_save_cache", save::save_cache);
+    app.method("ui.playlist_cancel_cache", save::cancel_cache);
+    app.method("ui.playlist_export", save::export);
+    app.method("ui.playlist_cancel_export", save::cancel_export);
     slices
+}
+
+pub(crate) fn sync_save(app: &App) {
+    let controller = app.state::<PlaylistController>();
+    if controller.current_urn().is_some() {
+        controller.sync(
+            app,
+            Dirty {
+                save: true,
+                ..Default::default()
+            },
+        );
+    }
 }
 
 pub fn bind(app: &App, slices: PlaylistSlices) -> AbortHandle {
@@ -89,6 +104,16 @@ pub fn bind(app: &App, slices: PlaylistSlices) -> AbortHandle {
                 Batch::All => Dirty::all(),
                 Batch::Keys(keys) => classify(keys, &urn, curator.as_deref()),
             };
+            if dirty.forge && !controller.mp3_supported() {
+                let bg_app = app.clone();
+                let bg_ctrl = controller.clone();
+                app.runtime().spawn(async move {
+                    if bg_app.state::<Cache>().mp3_supported().await {
+                        bg_ctrl.set_mp3(true);
+                        sync_save(&bg_app);
+                    }
+                });
+            }
             if dirty.any() {
                 controller.sync(&app, dirty);
             }

@@ -111,6 +111,11 @@
   color: rgb(var(--bad));
 }
 
+.ui-save-prog__skip {
+  font-size: 11px;
+  color: var(--ui-subtle);
+}
+
 .ui-save-prog__nums {
   font-family: var(--font-mono);
   font-size: 12px;

@@ -47,8 +47,11 @@ mod ui_register;
 mod ui_search;
 mod ui_settings;
 mod ui_shell;
+mod ui_shell_types;
 mod ui_star;
 mod ui_toasts;
+mod ui_toasts_library;
+pub use ui_toasts::{ToastSpec, toast_from_event};
 mod ui_together;
 mod ui_track;
 mod ui_user;
@@ -79,7 +82,8 @@ pub use ui_artist::{
     UI_ARTIST_WAVE_KEY,
 };
 pub use ui_collection::{
-    CollectionLikeView, CollectionPlayView, CollectionSaveView, CollectionTrackItem,
+    CollectionExportFormatArgs, CollectionLikeView, CollectionPlayView, CollectionSaveView,
+    CollectionTrackItem,
 };
 pub use ui_discover::{
     DiscoverAlbumCard, DiscoverAlbumKindArgs, DiscoverAlbumKindFilter, DiscoverAlbumSortArgs,
@@ -172,8 +176,8 @@ pub use ui_settings::{
     UI_SETTINGS_STORAGE_KEY, catalog as settings_catalog, phrases_for as settings_phrases_for,
 };
 pub use ui_shell::{
-    ShellOpenArgs, ShellState, ShellToast, SoundSectionArgs, ToastIdArgs, ToastTone, UI_SHELL_KEY,
-    UI_TOASTS_KEY,
+    ShellOpenArgs, ShellState, ShellToast, SoundSectionArgs, ToastCounts, ToastIdArgs, ToastTone,
+    UI_SHELL_KEY, UI_TOASTS_KEY,
 };
 pub use ui_star::{StarMountArgs, StarUserBrief, StarUsersView, UI_STAR_USERS_KEY};
 pub use ui_together::{
