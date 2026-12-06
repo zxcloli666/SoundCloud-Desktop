@@ -121,6 +121,17 @@ pub struct PlaylistNoticeView {
     #[ts(type = "number | null")]
     pub eta_seconds: Option<u64>,
     pub error_code: Option<String>,
+    pub queued_since: Option<String>,
+    #[ts(type = "number | null")]
+    pub waiting_since: Option<u64>,
+    #[ts(type = "number | null")]
+    pub long_at: Option<u64>,
+    #[ts(type = "number")]
+    pub retry_at: u64,
+    #[ts(type = "number")]
+    pub wait_at: u64,
+    #[ts(type = "number | null")]
+    pub synced_items: Option<u64>,
     #[ts(type = "number")]
     pub shown: usize,
     #[ts(type = "number")]

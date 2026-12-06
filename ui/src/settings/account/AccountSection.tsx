@@ -4,6 +4,7 @@ import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
 import { GoPlusUqRow, MobileAccessRow } from '../../mobile-link';
 import { navigate } from '../../router';
+import { SyncStatusRow } from '../../sync';
 import { Avatar, SmartphoneIcon, StarIcon, UserIcon } from '../../ui';
 import {
   SettingsBlock,
@@ -26,26 +27,6 @@ const ProfileBlock = memo(function ProfileBlock() {
         </div>
       </div>
     </SettingsBlock>
-  );
-});
-
-const SyncRow = memo(function SyncRow() {
-  const t = useT();
-  const phase = useSlice('library.sync', (s) => s?.phase ?? 'synced');
-  const tone =
-    phase === 'synced' ? 'ok' : phase === 'syncing' || phase === 'delayed' ? 'warn' : 'bad';
-  return (
-    <SettingsRow title={t('stSyncTitle')}>
-      <div className="set-inline-row">
-        <SettingsChip tone={tone}>{phase}</SettingsChip>
-        {phase !== 'synced' && phase !== 'syncing' && (
-          <SettingsButton
-            label={t('retry')}
-            onClick={() => void rpc('library.sync_retry', {}).catch(() => {})}
-          />
-        )}
-      </div>
-    </SettingsRow>
   );
 });
 
@@ -103,7 +84,7 @@ export const AccountSection = memo(function AccountSection() {
   return (
     <SettingsCard title={t('stAccount')} icon={<UserIcon size={17} />}>
       <ProfileBlock />
-      <SyncRow />
+      <SyncStatusRow />
       <MobileAccessRow />
       <GoPlusUqRow />
       <StarStatusRow />

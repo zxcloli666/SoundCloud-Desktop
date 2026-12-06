@@ -4,6 +4,8 @@ pub mod discover;
 mod discover_moments;
 mod home;
 mod home_tracks;
+pub mod import;
+mod import_seed;
 mod library;
 pub mod login;
 mod media;
@@ -122,6 +124,7 @@ pub fn seed_profile(root: &Path) {
     }
     home::seed_extra_covers(&images_dir);
     offline::seed_profile(root, &tracks());
+    import::seed_import_profile(root);
 }
 
 pub fn answer(hit: &Hit) -> Reply {
@@ -171,17 +174,7 @@ pub fn answer(hit: &Hit) -> Reply {
             })
             .to_string(),
         ),
-        "/me/sync" => Reply::json(
-            200,
-            &json!({
-                "pendingCount": 4,
-                "failedCount": 0,
-                "delayedCount": 0,
-                "deadCount": 0,
-                "needsRelogin": false,
-            })
-            .to_string(),
-        ),
+        "/me/sync" => import::answer_sync(),
         p if p.starts_with("/tracks/") && p.ends_with("/stream") => {
             let id = p.trim_start_matches("/tracks/").trim_end_matches("/stream");
             Reply::json(307, "").header("location", &format!("/audio/{id}"))
@@ -214,7 +207,9 @@ pub fn answer(hit: &Hit) -> Reply {
             }
             reply
         }
-        _ => home::answer_home(hit, &tracks()).unwrap_or_else(|| Reply::json(200, "{}")),
+        _ => import::answer_import(hit)
+            .or_else(|| home::answer_home(hit, &tracks()))
+            .unwrap_or_else(|| Reply::json(200, "{}")),
     }
 }
 

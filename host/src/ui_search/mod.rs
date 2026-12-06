@@ -25,6 +25,7 @@ pub use self::args::{
 use self::build::build_header_view;
 use self::controller::SearchController;
 pub use self::controller::SearchSlices;
+pub(crate) use self::display::encode_uri;
 use self::display::read_search_state;
 pub use self::types::{
     SearchCollectionItem, SearchCollectionKind, SearchCollectionsView, SearchEntityChip,

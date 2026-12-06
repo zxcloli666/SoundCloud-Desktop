@@ -1,0 +1,52 @@
+.imp-bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.08);
+}
+
+.imp-bar.is-sm {
+  height: 6px;
+}
+
+.imp-bar__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transition: transform 420ms ease-out;
+}
+
+.imp-bar__sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  border-radius: 999px;
+  background: var(--color-accent);
+  animation: imp-bar-sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes imp-bar-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+[data-app-idle="1"] .imp-bar__sweep {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imp-bar__sweep {
+    animation: none;
+    transform: translateX(75%);
+  }
+}

@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { LibraryHubBlock } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
+import type { WaitScope } from '../sync-wait';
 import {
   BookmarkIcon,
   ClockIcon,
@@ -40,6 +41,14 @@ export const BLOCK_LABELS: Record<LibraryHubBlock, MessageKey> = {
   dislikes: 'libDislikesTitle',
 };
 
+const WAIT_SCOPES: Partial<Record<LibraryHubBlock, WaitScope>> = {
+  playlists: 'playlists',
+  likedPlaylists: 'playlists',
+  likedAlbums: 'playlists',
+  artists: 'followings',
+  likes: 'likes',
+};
+
 const WAIT_ICONS: Partial<Record<LibraryHubBlock, ReactNode>> = {
   playlists: <ListMusicIcon size={16} />,
   likedPlaylists: <BookmarkIcon size={16} />,
@@ -70,6 +79,7 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
           icon={WAIT_ICONS[id] ?? <HeartIcon size={16} />}
           title={t(BLOCK_LABELS[id])}
           notice={waiting.notice}
+          scope={WAIT_SCOPES[id] ?? 'tracks'}
           lead={waiting.lead}
         />
       );
@@ -231,7 +241,7 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
       {hub.libraryEmpty && (
         <div className="lib-empty-wrap">
           {hub.notice ? (
-            <SyncNoticeCard notice={hub.notice} onRetry={retryAll} />
+            <SyncNoticeCard notice={hub.notice} ownedByMe scope="likes" onRetry={retryAll} />
           ) : (
             <p className="lib-empty-msg">{t('libEmptyAll')}</p>
           )}

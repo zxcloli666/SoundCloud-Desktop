@@ -1,0 +1,107 @@
+.imp-done {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  background: rgb(var(--ink) / 0.03);
+}
+
+.imp-done__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-accent) 12%, transparent),
+    transparent 60%
+  );
+}
+
+.imp-done__main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+}
+
+.imp-done__cover {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.06);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.imp-done__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.imp-done__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.imp-done__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.92);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imp-done__count {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.imp-done__btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.imp-done__sync {
+  position: relative;
+  border-top: 1px solid rgb(var(--ink) / 0.07);
+  padding: 12px 20px;
+}
+
+.imp-pending {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.imp-pending__warn {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: rgb(253 230 138 / 0.85);
+}
+
+.imp-pending__bad {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: rgb(var(--bad) / 0.92);
+}
+
+.imp-pending__muted {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.5);
+}

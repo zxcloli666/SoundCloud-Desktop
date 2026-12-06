@@ -3,6 +3,7 @@ import { LoginPage, SessionRecoveryModal } from '../auth';
 import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { HostStatusBanner, HostStatusModal } from '../host-status';
+import { ImportHost } from '../import';
 import { MobileLinkHost } from '../mobile-link';
 import { NetCheckModal } from '../net-check';
 import { DropImportOverlay } from '../offline';
@@ -12,6 +13,7 @@ import { usePathname } from '../router';
 import { SoundConsole } from '../sound';
 import { StarMomentsHost } from '../star-moments';
 import { UpdateChecker } from '../update';
+import { UploadTrackDialog } from '../upload';
 import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { KeybindingsModal, QueueDrawer, ThemeTryBar, ToastHost } from './ShellHosts';
@@ -127,6 +129,8 @@ export const AppShell = memo(function AppShell() {
           <MobileLinkHost />
           <DropImportOverlay />
           <StarMomentsHost />
+          <ImportHost />
+          <UploadTrackDialog />
         </>
       )}
 

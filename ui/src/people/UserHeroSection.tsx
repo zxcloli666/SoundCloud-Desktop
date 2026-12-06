@@ -18,6 +18,7 @@ import {
   SocialIcon,
   SparklesIcon,
 } from '../ui';
+import { UploadTrackButton } from '../upload';
 import { AuraPicker } from './AuraPicker';
 import {
   AvatarArtifact,
@@ -204,6 +205,7 @@ export const UserHeroSection = memo(function UserHeroSection() {
               <span>{hero.isBlocked ? t('artBlocked') : t('artBlock')}</span>
             </button>
           )}
+          {hero.isOwnProfile && <UploadTrackButton />}
           {hero.isOwnProfile && hero.hasStar && (
             <AuraPicker
               activeId={hero.aura?.id ?? 'aurora'}

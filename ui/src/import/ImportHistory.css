@@ -1,0 +1,97 @@
+.imp-hist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(var(--ink) / 0.07);
+}
+
+.imp-hist__head {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.6);
+}
+
+.imp-hist__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.imp-hist__item {
+  border-radius: 12px;
+  padding: 8px 10px;
+  transition: background-color 140ms ease;
+}
+
+.imp-hist__item:hover {
+  background: rgb(var(--ink) / 0.05);
+}
+
+.imp-hist__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.imp-hist__ico {
+  flex-shrink: 0;
+  color: rgb(var(--ink) / 0.42);
+  display: inline-flex;
+}
+
+.imp-hist__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imp-hist__ratio {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.imp-hist__btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.imp-hist__btn:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.85);
+}
+
+.imp-hist__del {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.imp-hist__del:focus-visible,
+.imp-hist__item:hover .imp-hist__del {
+  opacity: 1;
+}
+
+.imp-hist__sync {
+  margin-top: 8px;
+  padding-left: 24px;
+}

@@ -60,9 +60,30 @@ const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'link.phone_mismatch': 'mlPhaseMismatch',
   'link.phone_failed': 'mlPhaseFailed',
   'link.phone_expired': 'mlPhaseExpired',
+  'import.bad_file': 'impErrBadFile',
+  'upload.cancelled': 'upCancelled',
+  'upload.failed': 'upFailedToast',
 };
 
-function toastLabel(toast: ShellToast, t: (key: MessageKey) => string): string {
+function toastLabel(
+  toast: ShellToast,
+  t: (key: MessageKey, vars?: Record<string, string | number>) => string,
+): string {
+  if (toast.key === 'import.saved') {
+    return t('impSaved', { count: Number(toast.text ?? 0) });
+  }
+  if (toast.key === 'upload.done') {
+    return t('upDoneToast', { title: toast.text ?? '' });
+  }
+  if (toast.key === 'import.paste.spotify') {
+    return t('impPasted', { source: t('impSourceSpotify') });
+  }
+  if (toast.key === 'import.paste.youtube') {
+    return t('impPasted', { source: t('impSourceYoutube') });
+  }
+  if (toast.key === 'import.paste.yandex') {
+    return t('impPasted', { source: t('impSourceYandex') });
+  }
   if (toast.text) return toast.text;
   const mapped = TOAST_KEY_MAP[toast.key];
   return mapped ? t(mapped) : t('toastNoticeFallback');
@@ -85,7 +106,23 @@ export const ToastHost = memo(function ToastHost() {
         >
           <span className="sh-toast__dot" aria-hidden="true" />
           <span className="sh-toast__msg">{toastLabel(toast, t)}</span>
-          {toast.undoComment ? (
+          {toast.importLink ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              pill
+              onClick={() => {
+                if (toast.importLink) {
+                  void rpc('import.open_dialog', { tab: 'link', value: toast.importLink }).catch(
+                    () => {},
+                  );
+                }
+                void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
+              }}
+            >
+              {t('impStart')}
+            </Button>
+          ) : toast.undoComment ? (
             <Button
               variant="ghost"
               size="xs"
@@ -125,7 +162,11 @@ export const ToastHost = memo(function ToastHost() {
                   void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
                 }}
               >
-                {toast.actionKey === 'settings' ? t('navSettings') : t('open')}
+                {toast.actionKey === 'settings'
+                  ? t('navSettings')
+                  : toast.actionKey === 'open_playlist'
+                    ? t('impOpenPlaylist')
+                    : t('open')}
               </Button>
             )
           )}

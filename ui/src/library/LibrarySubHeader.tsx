@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { LibrarySection } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { Link, navigate } from '../router';
+import { SyncStatusChip } from '../sync';
 import { ChevronLeftIcon, formatCount, IconButton, Input, PinIcon, SearchIcon } from '../ui';
 import './LibrarySubHeader.css';
 
@@ -114,6 +115,7 @@ export const LibrarySubHeader = memo(function LibrarySubHeader({
           {count != null && count > 0 && (
             <span className="lib-sub__count">{formatCount(count)}</span>
           )}
+          <SyncStatusChip quietWhenSynced />
         </div>
         <div className="lib-sub__controls">
           <PinQuickButton section={section} />

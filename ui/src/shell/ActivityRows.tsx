@@ -83,7 +83,13 @@ export function JobCard({
   );
 }
 
-export const UploadJobRow = memo(function UploadJobRow({ id }: { id: string }) {
+export const UploadJobRow = memo(function UploadJobRow({
+  id,
+  onClose,
+}: {
+  id: string;
+  onClose?: () => void;
+}) {
   const t = useT();
   const up = useSlice(`upload:${id}`, (u) => u);
   if (!up || up.phase === 'done' || up.phase === 'cancelled') return null;
@@ -97,6 +103,10 @@ export const UploadJobRow = memo(function UploadJobRow({ id }: { id: string }) {
       ratio={failed ? 1 : ratio}
       indeterminate={!failed && up.total <= 0}
       tone={failed ? 'danger' : 'info'}
+      onOpen={() => {
+        onClose?.();
+        void rpc('ui.set_upload_open', { open: true }).catch(() => {});
+      }}
       onRetry={failed ? () => void rpc('library.upload_retry', { id }).catch(() => {}) : undefined}
       onCancel={() => void rpc('library.upload_cancel', { id }).catch(() => {})}
       retryLabel={t('retry')}
@@ -125,7 +135,7 @@ export function ActivityPopoverBody({
       {jobs.map(({ key, ...rest }) => (
         <JobCard key={key} {...rest} retryLabel={t('retry')} cancelLabel={t('cancel')} />
       ))}
-      {firstUpload && <UploadJobRow id={firstUpload} />}
+      {firstUpload && <UploadJobRow id={firstUpload} onClose={onClose} />}
       {room && (
         <div
           className="sh-act-chip is-clickable"

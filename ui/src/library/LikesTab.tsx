@@ -99,7 +99,7 @@ export const LikesTab = memo(function LikesTab() {
       return <Empty compact title={more ? t('libSyncSyncing') : t('libNoMatches')} />;
     }
     if (notice) {
-      return <SyncNoticeCard notice={notice} onRetry={onRetry} />;
+      return <SyncNoticeCard notice={notice} ownedByMe scope="likes" onRetry={onRetry} />;
     }
     return <Empty compact icon={<HeartIcon size={22} />} title={t('libNoLikedTracks')} />;
   }

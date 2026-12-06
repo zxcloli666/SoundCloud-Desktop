@@ -1,7 +1,9 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import type { PlaylistNoticeView, TrackSort } from '../core/gen/rpc';
+import type { LibrarySyncNotice, PlaylistNoticeView, TrackSort } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
+import { SyncNoticeCard } from '../library/LibraryNotices';
+import { WaitStrip } from '../sync-wait';
 import {
   ArrowUpDownIcon,
   Button,
@@ -12,7 +14,6 @@ import {
   Menu,
   MenuItem,
   MusicNoteIcon,
-  RefreshIcon,
   SearchIcon,
 } from '../ui';
 import './PlaylistTrackSection.css';
@@ -29,37 +30,59 @@ const SORT_OPTIONS: ReadonlyArray<{ value: TrackSort; label: MessageKey }> = [
   { value: 'duration', label: 'plSortDuration' },
 ];
 
+function asLibNotice(notice: PlaylistNoticeView): LibrarySyncNotice {
+  return {
+    kind:
+      notice.kind === 'stalled'
+        ? 'stalled'
+        : notice.kind === 'refused'
+          ? 'refused'
+          : notice.kind === 'failed'
+            ? 'failed'
+            : 'syncing',
+    waiting: notice.waiting,
+    lane: notice.lane,
+    ahead: notice.ahead,
+    etaSeconds: notice.etaSeconds,
+    errorCode: notice.errorCode,
+    queuedSince: notice.queuedSince,
+    waitingSince: notice.waitingSince,
+    longAt: notice.longAt,
+    retryAt: notice.retryAt,
+    waitAt: notice.waitAt,
+    syncedItems: notice.syncedItems,
+  };
+}
+
 function NoticeBanner({ notice }: { notice: PlaylistNoticeView }) {
   const t = useT();
   const retry = () => void rpc('ui.playlist_retry', { scope: 'tracks' }).catch(() => {});
 
-  if (notice.kind === 'syncing') {
-    const detail =
-      notice.ahead && notice.ahead > 0 && notice.etaSeconds != null
-        ? t('libSyncQueue', { ahead: notice.ahead, eta: `${notice.etaSeconds}s` })
-        : t('libSyncSyncing');
-    return (
-      <div className="pl-notice is-info">
-        <span className="ui-save-spin" aria-hidden="true" />
-        <span className="pl-notice__msg">{detail}</span>
-      </div>
-    );
+  if (notice.kind === 'syncing' || notice.kind === 'stalled') {
+    const lib = asLibNotice(notice);
+    if (notice.shown > 0) {
+      return (
+        <WaitStrip
+          kind={notice.kind}
+          notice={lib}
+          scope="tracks"
+          icon={<MusicNoteIcon size={16} />}
+          title={t('plTheSequence')}
+          lead
+        />
+      );
+    }
+    return <SyncNoticeCard notice={lib} ownedByMe={notice.owned} scope="tracks" onRetry={retry} />;
   }
 
-  if (notice.kind === 'stalled' || notice.kind === 'refused' || notice.kind === 'failed') {
-    const msg =
-      notice.kind === 'refused'
-        ? t('libSyncRefused')
-        : notice.kind === 'stalled'
-          ? t('libSyncStalled')
-          : t('libSyncFailed');
+  if (notice.kind === 'refused' || notice.kind === 'failed') {
     return (
-      <div className="pl-notice is-warn">
-        <span className="pl-notice__msg">{msg}</span>
-        <Button variant="ghost" size="xs" icon={<RefreshIcon size={12} />} onClick={retry}>
-          {t('retry')}
-        </Button>
-      </div>
+      <SyncNoticeCard
+        notice={asLibNotice(notice)}
+        ownedByMe={notice.owned}
+        scope="tracks"
+        onRetry={retry}
+      />
     );
   }
 

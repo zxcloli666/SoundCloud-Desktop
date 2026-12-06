@@ -1,5 +1,7 @@
 use std::time::Duration;
 
+use sc_app::Store;
+use sc_import::{ImportNotice, ImportState};
 use serde_json::Value;
 
 use crate::ui_shell::ToastTone;
@@ -12,11 +14,12 @@ pub struct ToastSpec {
     pub action_key: Option<String>,
     pub action_label: Option<String>,
     pub undo_comment: Option<String>,
+    pub import_link: Option<String>,
     pub ttl: Option<Duration>,
 }
 
 impl ToastSpec {
-    fn simple(tone: ToastTone, key: String, text: Option<String>) -> Self {
+    pub(crate) fn simple(tone: ToastTone, key: String, text: Option<String>) -> Self {
         Self {
             tone,
             key,
@@ -25,12 +28,13 @@ impl ToastSpec {
             action_key: None,
             action_label: None,
             undo_comment: None,
+            import_link: None,
             ttl: None,
         }
     }
 }
 
-pub fn toast_from_event(name: &str, payload: &Value) -> Option<ToastSpec> {
+pub fn toast_from_event(store: &Store, name: &str, payload: &Value) -> Option<ToastSpec> {
     match name {
         "player.notice" => {
             let kind = payload.get("kind")?.as_str()?;
@@ -116,6 +120,13 @@ pub fn toast_from_event(name: &str, payload: &Value) -> Option<ToastSpec> {
         }
         "library.notice" => {
             let kind = payload.get("kind")?.as_str()?;
+            if kind == "uploadCancelled" {
+                return Some(ToastSpec::simple(
+                    ToastTone::Info,
+                    "upload.cancelled".to_owned(),
+                    None,
+                ));
+            }
             let text = payload
                 .get("message")
                 .or_else(|| payload.get("body"))
@@ -159,6 +170,42 @@ pub fn toast_from_event(name: &str, payload: &Value) -> Option<ToastSpec> {
             spec.action_key = Some("phone_link".to_owned());
             Some(spec)
         }
+        "import.notice" => match serde_json::from_value::<ImportNotice>(payload.clone()).ok()? {
+            ImportNotice::Saved {
+                count,
+                playlist_urn,
+                ..
+            } => {
+                let open = store
+                    .get(sc_import::STATE_KEY)
+                    .and_then(|s| serde_json::from_value::<ImportState>((*s.value).clone()).ok())
+                    .is_some_and(|st| st.dialog_open);
+                if open {
+                    return None;
+                }
+                let mut spec = ToastSpec::simple(
+                    ToastTone::Ok,
+                    "import.saved".to_owned(),
+                    Some(count.to_string()),
+                );
+                if let Some(urn) = playlist_urn.filter(|urn| !urn.is_empty()) {
+                    spec.action_route =
+                        Some(format!("/playlist/{}", crate::ui_search::encode_uri(&urn)));
+                    spec.action_key = Some("open_playlist".to_owned());
+                }
+                Some(spec)
+            }
+            ImportNotice::SyncAdded { title, count, .. } => Some(ToastSpec::simple(
+                ToastTone::Ok,
+                "import.sync_added".to_owned(),
+                Some(format!("{title} (+{count})")),
+            )),
+            ImportNotice::ListFileError { .. } => Some(ToastSpec::simple(
+                ToastTone::Bad,
+                "import.bad_file".to_owned(),
+                None,
+            )),
+        },
         _ => None,
     }
 }

@@ -25,6 +25,13 @@ import { discoverTr } from './locales/discover/tr';
 import { en as baseEn } from './locales/en';
 import { es as baseEs } from './locales/es';
 import { fr as baseFr } from './locales/fr';
+import { importEn } from './locales/import/en';
+import { importEs } from './locales/import/es';
+import { importFr } from './locales/import/fr';
+import { importKo } from './locales/import/ko';
+import { importPt } from './locales/import/pt';
+import { importRu } from './locales/import/ru';
+import { importTr } from './locales/import/tr';
 import { ko as baseKo } from './locales/ko';
 import { libraryEn } from './locales/library/en';
 import { libraryEs } from './locales/library/es';
@@ -107,6 +114,7 @@ const en = {
   ...soundEn,
   ...settingsCoreEn,
   ...settingsExtraEn,
+  ...importEn,
 };
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
@@ -127,6 +135,7 @@ const LOCALES: Record<Language, Messages> = {
     ...soundRu,
     ...settingsCoreRu,
     ...settingsExtraRu,
+    ...importRu,
   },
   tr: {
     ...baseTr,
@@ -142,6 +151,7 @@ const LOCALES: Record<Language, Messages> = {
     ...soundTr,
     ...settingsCoreTr,
     ...settingsExtraTr,
+    ...importTr,
   },
   ko: {
     ...baseKo,
@@ -157,6 +167,7 @@ const LOCALES: Record<Language, Messages> = {
     ...soundKo,
     ...settingsCoreKo,
     ...settingsExtraKo,
+    ...importKo,
   },
   pt: {
     ...basePt,
@@ -172,6 +183,7 @@ const LOCALES: Record<Language, Messages> = {
     ...soundPt,
     ...settingsCorePt,
     ...settingsExtraPt,
+    ...importPt,
   },
   es: {
     ...baseEs,
@@ -187,6 +199,7 @@ const LOCALES: Record<Language, Messages> = {
     ...soundEs,
     ...settingsCoreEs,
     ...settingsExtraEs,
+    ...importEs,
   },
   fr: {
     ...baseFr,
@@ -202,6 +215,7 @@ const LOCALES: Record<Language, Messages> = {
     ...soundFr,
     ...settingsCoreFr,
     ...settingsExtraFr,
+    ...importFr,
   },
 };
 

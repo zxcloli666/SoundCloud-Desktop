@@ -36,6 +36,9 @@ pub const PEOPLE_METHODS: &[&str] = &[
     "ui.user_play_track",
     "ui.user_play_playlist",
     "ui.user_hover",
+    "import.missed_text",
+    "ui.set_upload_open",
+    "ui.import_paste",
 ];
 
 pub const TRACK_METHODS: &[&str] = &[
