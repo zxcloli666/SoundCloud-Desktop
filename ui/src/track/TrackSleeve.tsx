@@ -1,0 +1,172 @@
+import { memo, useCallback } from 'react';
+import { rpc, useSlice } from '../core';
+import type { TrackRelatedItem } from '../core/gen/rpc';
+import { useT } from '../i18n';
+import { RowLikeLeaf } from '../library/RowLikeLeaf';
+import { navigate } from '../router';
+import {
+  Avatar,
+  formatCount,
+  formatTime,
+  imageProxyUrl,
+  MusicNoteIcon,
+  PauseIcon,
+  PlayIcon,
+  TrackRating,
+} from '../ui';
+import './TrackSleeve.css';
+
+const RelatedTrackRow = memo(function RelatedTrackRow({ item }: { item: TrackRelatedItem }) {
+  const isCurrent = useSlice('player.now', (n) => n?.track === item.urn);
+  const isPlaying = useSlice('player.now', (n) => n?.track === item.urn && n.playing);
+
+  const onPlay = useCallback(() => {
+    if (item.locked) return;
+    void rpc('ui.track_play_related', { urn: item.urn }).catch(() => {});
+  }, [item.urn, item.locked]);
+
+  const onEnter = useCallback(() => {
+    if (!item.locked) void rpc('ui.track_hover', { urn: item.urn }).catch(() => {});
+  }, [item.urn, item.locked]);
+
+  const onLeave = useCallback(() => {
+    void rpc('ui.track_hover', { urn: null }).catch(() => {});
+  }, []);
+
+  const cover = imageProxyUrl(item.artworkUrl, 't200x200');
+  const rowCls = ['tr-rel-row', isCurrent && 'is-active', item.locked && 'is-locked']
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <div
+      data-ui="track-row"
+      data-active={isCurrent ? 'true' : undefined}
+      className={rowCls}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+    >
+      <button
+        type="button"
+        data-ui="artwork"
+        disabled={item.locked}
+        aria-label={item.title}
+        onClick={onPlay}
+        className="tr-rel-row__art"
+      >
+        {cover ? (
+          <img src={cover} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <MusicNoteIcon size={16} />
+        )}
+        <span data-scheme="dark" className="tr-rel-row__ov">
+          {isPlaying ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
+        </span>
+      </button>
+
+      <div className="tr-rel-row__info">
+        <button
+          type="button"
+          data-ui="track-title"
+          className="tr-rel-row__title"
+          onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+        >
+          {item.title}
+        </button>
+        <div className="tr-rel-row__sub">
+          <span data-ui="artist-name" className="tr-rel-row__artist">
+            {item.artist}
+          </span>
+          <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+        </div>
+      </div>
+
+      <div className="tr-rel-row__right">
+        {!item.locked && <RowLikeLeaf urn={item.urn} />}
+        <div className="tr-rel-row__meta">
+          <span>{formatTime(item.durationMs / 1000)}</span>
+          {item.plays != null && (
+            <span className="tr-rel-row__plays">{formatCount(item.plays)}</span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export const TrackSleeveSection = memo(function TrackSleeveSection() {
+  const t = useT();
+  const sleeve = useSlice('ui.track_sleeve', (v) => v);
+  if (!sleeve?.urn) return null;
+
+  const uploader = sleeve.uploader;
+
+  return (
+    <aside className="tr-sleeve">
+      {uploader && (
+        <button
+          type="button"
+          onClick={() => navigate(`/user/${encodeURIComponent(uploader.urn)}`)}
+          className="tr-uploader"
+        >
+          <Avatar
+            src={imageProxyUrl(uploader.avatarUrl, 't200x200')}
+            alt={uploader.username}
+            size={76}
+          />
+          <strong className="tr-uploader__name">{uploader.username}</strong>
+          {(uploader.followersCount != null || uploader.trackCount != null) && (
+            <span className="tr-uploader__stats">
+              {uploader.followersCount != null &&
+                `${formatCount(uploader.followersCount)} ${t('userFollowers')}`}
+              {uploader.followersCount != null && uploader.trackCount != null && ' · '}
+              {uploader.trackCount != null &&
+                `${formatCount(uploader.trackCount)} ${t('userTracks')}`}
+            </span>
+          )}
+        </button>
+      )}
+
+      {sleeve.favoriters.length > 0 && (
+        <div className="tr-vibes">
+          <h3 className="tr-kicker">{t('trWhoVibes')}</h3>
+          <div className="tr-vibes__row">
+            <div className="tr-vibes__stack">
+              {sleeve.favoriters.map((u) => (
+                <button
+                  key={u.urn}
+                  type="button"
+                  title={u.username}
+                  onClick={() => navigate(`/user/${encodeURIComponent(u.urn)}`)}
+                  className="tr-vibes__av"
+                >
+                  <Avatar src={imageProxyUrl(u.avatarUrl, 'small')} alt={u.username} size={34} />
+                </button>
+              ))}
+            </div>
+            {sleeve.favoritersExtra > 0 && (
+              <span className="tr-vibes__extra">+{formatCount(sleeve.favoritersExtra)}</span>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="tr-related">
+        <h3 className="tr-kicker tr-related__head">{t('trRelated')}</h3>
+        {sleeve.relatedLoading ? (
+          <div className="tr-related__empty">
+            <span className="ui-save-spin" aria-hidden="true" />
+          </div>
+        ) : sleeve.related.length === 0 ? (
+          <p className="tr-related__empty">{t('trRelatedEmpty')}</p>
+        ) : (
+          <div className="tr-related__list">
+            {sleeve.related.map((item) => (
+              <RelatedTrackRow key={item.urn} item={item} />
+            ))}
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+});

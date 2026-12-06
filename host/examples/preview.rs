@@ -48,6 +48,7 @@ async fn main() {
     let closed = Server::closed().await;
     let theme_catalog = fixtures::themes::start_shipped_catalog().await;
     fixtures::search::set_video_base(theme_catalog.base.clone());
+    fixtures::track::set_video_base(theme_catalog.base.clone());
     let mut setup = Setup::in_dir(dir.path());
     setup.video_source = sc_video::SourceRule::Origin(theme_catalog.base.clone());
     setup.api = endpoints(&api.base, &api.base, &closed);

@@ -12,6 +12,7 @@ export type EntityHeroProps = {
   meta?: ReactNode;
   actions?: ReactNode;
   extra?: ReactNode;
+  footer?: ReactNode;
   className?: string;
 };
 
@@ -26,6 +27,7 @@ export const EntityHero = memo(function EntityHero({
   meta,
   actions,
   extra,
+  footer,
   className,
 }: EntityHeroProps) {
   const lit = Boolean(glow && glow.length > 0);
@@ -50,6 +52,7 @@ export const EntityHero = memo(function EntityHero({
           {extra && <div className="ui-hero__extra">{extra}</div>}
         </div>
       </div>
+      {footer && <div className="ui-hero__footer">{footer}</div>}
     </div>
   );
 });

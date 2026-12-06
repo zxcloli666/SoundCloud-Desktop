@@ -8,6 +8,8 @@ pub mod search;
 mod search_entities;
 mod stats;
 pub mod themes;
+pub mod track;
+mod track_data;
 
 use std::fs;
 use std::path::Path;
@@ -209,7 +211,7 @@ pub fn answer(hit: &Hit) -> Reply {
 }
 
 fn track_json(seed: &TrackSeed) -> Value {
-    json!({
+    let mut obj = json!({
         "id": seed.id,
         "urn": format!("soundcloud:tracks:{}", seed.id),
         "title": seed.title,
@@ -221,7 +223,22 @@ fn track_json(seed: &TrackSeed) -> Value {
             "urn": format!("soundcloud:users:{}", seed.user_id),
             "username": seed.username,
         },
-    })
+    });
+    if seed.id == 101
+        && let Some(map) = obj.as_object_mut()
+    {
+        map.insert("playback_count".into(), json!(1_420_800));
+        map.insert("favoritings_count".into(), json!(2_140));
+        map.insert("likes_count".into(), json!(2_140));
+        map.insert("reposts_count".into(), json!(418));
+        if let Some(url) = track::nightcall_video_url() {
+            map.insert(
+                "videos".into(),
+                json!([{ "kind": "loop", "url": url, "offsetMs": 0, "loop": true }]),
+            );
+        }
+    }
+    obj
 }
 
 fn cover_url(slug: &str) -> String {

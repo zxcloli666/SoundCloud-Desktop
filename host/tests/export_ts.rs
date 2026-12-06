@@ -3,7 +3,7 @@ mod common;
 mod support;
 
 use support::gone::GONE;
-use support::keys::{EVENTS, PLAYLIST_ALBUM_METHODS, SEARCH_METHODS, SLICES};
+use support::keys::{EVENTS, PLAYLIST_ALBUM_METHODS, SEARCH_METHODS, SLICES, TRACK_METHODS};
 use support::methods::{FIRST, SECOND};
 use support::types::NAMED;
 
@@ -20,6 +20,7 @@ async fn export_typescript() {
         SECOND,
         SEARCH_METHODS,
         PLAYLIST_ALBUM_METHODS,
+        TRACK_METHODS,
         SLICES,
         EVENTS,
     ]

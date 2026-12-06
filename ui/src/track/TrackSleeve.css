@@ -1,0 +1,234 @@
+.tr-sleeve {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tr-uploader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 24px 20px;
+  border-radius: 22px;
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-bg-glass);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
+}
+
+.tr-uploader:hover {
+  border-color: rgb(var(--ink) / 0.16);
+  background: rgb(var(--ink) / 0.045);
+}
+
+.tr-uploader__name {
+  font-size: 15px;
+  font-weight: 800;
+  color: rgb(var(--ink) / 0.92);
+}
+
+.tr-uploader__stats {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.tr-vibes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-bg-glass);
+}
+
+.tr-vibes__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tr-vibes__stack {
+  display: flex;
+  align-items: center;
+}
+
+.tr-vibes__av {
+  position: relative;
+  margin-left: -10px;
+  padding: 0;
+  border: 2px solid rgb(var(--paper));
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.tr-vibes__av:first-child {
+  margin-left: 0;
+}
+
+.tr-vibes__av:hover {
+  z-index: 4;
+  transform: translateY(-2px);
+}
+
+.tr-vibes__extra {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.58);
+}
+
+.tr-related {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tr-related__head {
+  padding: 0 4px;
+}
+
+.tr-related__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tr-related__empty {
+  margin: 0;
+  padding: 8px 4px;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.tr-rel-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  transition: background 140ms ease;
+}
+
+.tr-rel-row:hover {
+  background: rgb(var(--ink) / 0.05);
+}
+
+.tr-rel-row.is-active {
+  background: rgb(var(--accent-rgb) / 0.1);
+}
+
+.tr-rel-row.is-locked {
+  opacity: 0.5;
+}
+
+.tr-rel-row__art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: rgb(var(--ink) / 0.07);
+  color: rgb(var(--ink) / 0.4);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.tr-rel-row__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tr-rel-row__ov {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.48);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.tr-rel-row:hover .tr-rel-row__ov,
+.tr-rel-row.is-active .tr-rel-row__ov {
+  opacity: 1;
+}
+
+.tr-rel-row__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tr-rel-row__title {
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tr-rel-row__title:hover {
+  color: var(--color-accent);
+}
+
+.tr-rel-row__sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tr-rel-row__artist {
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.48);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tr-rel-row__right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tr-rel-row__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.tr-rel-row__plays {
+  font-size: 9.5px;
+  color: rgb(var(--ink) / 0.34);
+}

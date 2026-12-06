@@ -38,6 +38,7 @@ mod ui_playlist;
 mod ui_search;
 mod ui_shell;
 mod ui_toasts;
+mod ui_track;
 mod updates;
 mod voice;
 
@@ -106,4 +107,17 @@ pub use ui_search::{
 };
 pub use ui_shell::{
     ShellOpenArgs, ShellState, ShellToast, ToastIdArgs, ToastTone, UI_SHELL_KEY, UI_TOASTS_KEY,
+};
+pub use ui_track::{
+    MomentEmojiCount, MomentMarkView, TrackCommentItem, TrackCommentUrnArgs, TrackCommentsView,
+    TrackCreditItem, TrackCreditKind, TrackEditArgs, TrackFavoriterItem, TrackHeroView,
+    TrackHoverArgs, TrackLikeCommentArgs, TrackLikeView, TrackLinerView, TrackLinkItem,
+    TrackLyricsOpenArgs, TrackLyricsTab, TrackLyricsView, TrackMountArgs, TrackNeighborCardItem,
+    TrackPlaySimilarArgs, TrackPlayView, TrackPostCommentArgs, TrackPrimaryArtist,
+    TrackReactMomentArgs, TrackRelatedItem, TrackRetryArgs, TrackRetryScope, TrackSeekArgs,
+    TrackSharingArgs, TrackSimilarCardItem, TrackSimilarClusterView, TrackSimilarView,
+    TrackSleeveView, TrackUploaderView, TrackUrnArg, TrackWaveformView, UI_TRACK_COMMENTS_KEY,
+    UI_TRACK_HERO_KEY, UI_TRACK_LIKE_KEY, UI_TRACK_LINER_KEY, UI_TRACK_LYRICS_KEY,
+    UI_TRACK_PLAY_KEY, UI_TRACK_SIMILAR_KEY, UI_TRACK_SLEEVE_KEY, UI_TRACK_WAVEFORM_KEY,
+    WaveVoiceDotView,
 };

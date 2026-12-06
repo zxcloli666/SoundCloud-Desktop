@@ -29,19 +29,26 @@ import { searchPt } from './locales/search/pt';
 import { searchRu } from './locales/search/ru';
 import { searchTr } from './locales/search/tr';
 import { tr as baseTr } from './locales/tr';
+import { trackEn } from './locales/track/en';
+import { trackEs } from './locales/track/es';
+import { trackFr } from './locales/track/fr';
+import { trackKo } from './locales/track/ko';
+import { trackPt } from './locales/track/pt';
+import { trackRu } from './locales/track/ru';
+import { trackTr } from './locales/track/tr';
 
-const en = { ...baseEn, ...libraryEn, ...searchEn, ...collectionEn };
+const en = { ...baseEn, ...libraryEn, ...searchEn, ...collectionEn, ...trackEn };
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
 
 const LOCALES: Record<Language, Messages> = {
   en,
-  ru: { ...baseRu, ...libraryRu, ...searchRu, ...collectionRu },
-  tr: { ...baseTr, ...libraryTr, ...searchTr, ...collectionTr },
-  ko: { ...baseKo, ...libraryKo, ...searchKo, ...collectionKo },
-  pt: { ...basePt, ...libraryPt, ...searchPt, ...collectionPt },
-  es: { ...baseEs, ...libraryEs, ...searchEs, ...collectionEs },
-  fr: { ...baseFr, ...libraryFr, ...searchFr, ...collectionFr },
+  ru: { ...baseRu, ...libraryRu, ...searchRu, ...collectionRu, ...trackRu },
+  tr: { ...baseTr, ...libraryTr, ...searchTr, ...collectionTr, ...trackTr },
+  ko: { ...baseKo, ...libraryKo, ...searchKo, ...collectionKo, ...trackKo },
+  pt: { ...basePt, ...libraryPt, ...searchPt, ...collectionPt, ...trackPt },
+  es: { ...baseEs, ...libraryEs, ...searchEs, ...collectionEs, ...trackEs },
+  fr: { ...baseFr, ...libraryFr, ...searchFr, ...collectionFr, ...trackFr },
 };
 
 export function translate(

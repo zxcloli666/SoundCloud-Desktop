@@ -1,14 +1,34 @@
+use std::time::Duration;
+
 use serde_json::Value;
 
 use crate::ui_shell::ToastTone;
 
-pub type ToastSpec = (
-    ToastTone,
-    String,
-    Option<String>,
-    Option<String>,
-    Option<String>,
-);
+pub struct ToastSpec {
+    pub tone: ToastTone,
+    pub key: String,
+    pub text: Option<String>,
+    pub action_route: Option<String>,
+    pub action_key: Option<String>,
+    pub action_label: Option<String>,
+    pub undo_comment: Option<String>,
+    pub ttl: Option<Duration>,
+}
+
+impl ToastSpec {
+    fn simple(tone: ToastTone, key: String, text: Option<String>) -> Self {
+        Self {
+            tone,
+            key,
+            text,
+            action_route: None,
+            action_key: None,
+            action_label: None,
+            undo_comment: None,
+            ttl: None,
+        }
+    }
+}
 
 pub fn toast_from_event(name: &str, payload: &Value) -> Option<ToastSpec> {
     match name {
@@ -27,12 +47,10 @@ pub fn toast_from_event(name: &str, payload: &Value) -> Option<ToastSpec> {
             } else {
                 ToastTone::Bad
             };
-            Some((
+            Some(ToastSpec::simple(
                 tone,
                 format!("notice.player.{kind}"),
                 detail.or(title),
-                None,
-                None,
             ))
         }
         "themes.notice" => {
@@ -48,7 +66,7 @@ pub fn toast_from_event(name: &str, payload: &Value) -> Option<ToastSpec> {
                 "safeModeOff" | "safeModeOn" | "safeModeRelaunch" => ToastTone::Info,
                 _ => ToastTone::Warn,
             };
-            Some((tone, key, text, None, None))
+            Some(ToastSpec::simple(tone, key, text))
         }
         "rooms.notice" => {
             let text = payload
@@ -66,7 +84,11 @@ pub fn toast_from_event(name: &str, payload: &Value) -> Option<ToastSpec> {
             } else {
                 ToastTone::Info
             };
-            Some((tone, "notice.rooms".to_owned(), Some(text), None, None))
+            Some(ToastSpec::simple(
+                tone,
+                "notice.rooms".to_owned(),
+                Some(text),
+            ))
         }
         "local.imported" => {
             let text = payload
@@ -80,23 +102,17 @@ pub fn toast_from_event(name: &str, payload: &Value) -> Option<ToastSpec> {
                 "failed" => ToastTone::Bad,
                 _ => ToastTone::Info,
             };
-            Some((
-                tone,
-                "notice.local".to_owned(),
-                Some(text),
-                Some("/offline".to_owned()),
-                Some("open".to_owned()),
-            ))
+            let mut spec = ToastSpec::simple(tone, "notice.local".to_owned(), Some(text));
+            spec.action_route = Some("/offline".to_owned());
+            spec.action_key = Some("open".to_owned());
+            Some(spec)
         }
         "perf.notice" => {
             let kind = payload.get("kind")?.as_str()?;
-            Some((
-                ToastTone::Info,
-                format!("notice.perf.{kind}"),
-                None,
-                Some("/settings".to_owned()),
-                Some("settings".to_owned()),
-            ))
+            let mut spec = ToastSpec::simple(ToastTone::Info, format!("notice.perf.{kind}"), None);
+            spec.action_route = Some("/settings".to_owned());
+            spec.action_key = Some("settings".to_owned());
+            Some(spec)
         }
         "library.notice" => {
             let kind = payload.get("kind")?.as_str()?;
@@ -110,7 +126,22 @@ pub fn toast_from_event(name: &str, payload: &Value) -> Option<ToastSpec> {
             } else {
                 ToastTone::Info
             };
-            Some((tone, format!("notice.library.{kind}"), text, None, None))
+            let mut spec = ToastSpec::simple(tone, format!("notice.library.{kind}"), text);
+            if kind == "commentDeleted" {
+                spec.undo_comment = payload
+                    .get("comment")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned);
+                spec.action_label = payload
+                    .get("undoLabel")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned);
+                spec.ttl = payload
+                    .get("durationMs")
+                    .and_then(Value::as_u64)
+                    .map(Duration::from_millis);
+            }
+            Some(spec)
         }
         _ => None,
     }

@@ -136,6 +136,16 @@
   .ui-hero__body {
     padding: 36px 40px;
   }
+
+  .ui-hero__footer {
+    padding: 20px 40px 28px;
+  }
+}
+
+.ui-hero__footer {
+  position: relative;
+  padding: 18px 24px 24px;
+  border-top: 1px solid rgb(var(--ink) / 0.07);
 }
 
 @container (min-width: 740px) {
