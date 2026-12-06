@@ -1,6 +1,6 @@
 mod common;
 
-use common::UPLOAD_LIMIT;
+use common::app::UPLOAD_LIMIT;
 use reqwest::StatusCode;
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};

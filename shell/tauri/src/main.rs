@@ -68,7 +68,8 @@ fn main() {
             let dev_ui = std::env::var("SCD_DEV_UI").ok();
             let host =
                 tauri::async_runtime::block_on(Host::start(setup, window, dev_ui.as_deref()))?;
-            let url: Url = host.issue_url().parse()?;
+            let mut url: Url = host.issue_url().parse()?;
+            url.set_query(Some("surface=main"));
             let nav_opener = host.opener();
             let nav_policy = host.navigation_policy();
             let popup_opener = nav_opener.clone();
@@ -118,7 +119,6 @@ fn main() {
             follow::follow_linux_window_icon(app.handle().clone(), &main, &host);
             tray_menu::prepare(app.handle(), &host);
             follow::spawn_listeners(app.handle(), &host);
-            visibility::start_watch(app.handle());
             app.manage(host);
             main_window::report(app.handle());
             Ok(())
@@ -151,14 +151,21 @@ fn main() {
                     }
                 }
                 WindowEvent::Focused(focused) => {
-                    if *focused {
-                        visibility::restore_focused_main(window);
-                    }
+                    visibility::on_main_focus(window, *focused);
                     main_window::report(window.app_handle());
                 }
                 WindowEvent::Resized(size) => {
-                    visibility::follow_minimize(window, size);
+                    visibility::sync_main(window, Some(size));
                     main_window::report(window.app_handle());
+                }
+                WindowEvent::Moved(_) => {
+                    visibility::sync_main(window, None);
+                    main_window::report(window.app_handle());
+                }
+                WindowEvent::Destroyed => {
+                    if let Some(host) = window.app_handle().try_state::<Host>() {
+                        host.drop_surface(MAIN);
+                    }
                 }
                 WindowEvent::ScaleFactorChanged { .. } => {
                     main_window::apply_zoom(window.app_handle());
@@ -181,7 +188,7 @@ fn main() {
     app.run(|app, event| match event {
         tauri::RunEvent::Exit => {
             if let Some(host) = app.try_state::<Host>() {
-                host.shutdown_for_exit(visibility::pages_hidden());
+                host.shutdown_for_exit(visibility::pages_hidden(app));
             }
         }
         #[cfg(target_os = "macos")]

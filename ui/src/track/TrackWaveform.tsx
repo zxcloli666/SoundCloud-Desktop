@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, startVisibleRaf, useSlice } from '../core';
 import type { MomentMarkView, PlayerClock, WaveVoiceDotView } from '../core/gen/rpc';
 import * as store from '../core/store';
 import { useT } from '../i18n';
@@ -24,45 +24,45 @@ const MomentMarks = memo(function MomentMarks({
 
   useEffect(() => {
     if (!isCurrent || marks.length === 0 || durationSec <= 0) return;
-    let raf = 0;
     let lastPos = -1;
     const timers = new Map<number, number>();
     const tick = () => {
-      if (document.visibilityState !== 'hidden') {
-        const clock = store.get('player.clock') as PlayerClock | undefined;
-        const pos = extrapolatePosition(clock, 0);
-        if (clock?.playing && lastPos >= 0) {
-          const prevRatio = lastPos / durationSec;
-          const nextRatio = pos / durationSec;
-          const step = nextRatio - prevRatio;
-          if (step > 0 && step < 0.03) {
-            for (const m of marks) {
-              const r = m.second / durationSec;
-              if (r >= prevRatio && r <= nextRatio) {
-                const el = nodesRef.current.get(m.slot);
-                if (el) {
-                  el.dataset.bloom = '1';
-                  const prevTimer = timers.get(m.slot);
-                  if (prevTimer) window.clearTimeout(prevTimer);
-                  timers.set(
-                    m.slot,
-                    window.setTimeout(() => {
-                      delete el.dataset.bloom;
-                      timers.delete(m.slot);
-                    }, MOMENT_BLOOM_MS),
-                  );
-                }
+      const clock = store.get('player.clock') as PlayerClock | undefined;
+      const pos = extrapolatePosition(clock, 0);
+      if (clock?.playing && lastPos >= 0) {
+        const prevRatio = lastPos / durationSec;
+        const nextRatio = pos / durationSec;
+        const step = nextRatio - prevRatio;
+        if (step > 0 && step < 0.03) {
+          for (const m of marks) {
+            const r = m.second / durationSec;
+            if (r >= prevRatio && r <= nextRatio) {
+              const el = nodesRef.current.get(m.slot);
+              if (el) {
+                el.dataset.bloom = '1';
+                const prevTimer = timers.get(m.slot);
+                if (prevTimer) window.clearTimeout(prevTimer);
+                timers.set(
+                  m.slot,
+                  window.setTimeout(() => {
+                    delete el.dataset.bloom;
+                    timers.delete(m.slot);
+                  }, MOMENT_BLOOM_MS),
+                );
               }
             }
           }
         }
-        lastPos = pos;
       }
-      raf = requestAnimationFrame(tick);
+      lastPos = pos;
     };
-    raf = requestAnimationFrame(tick);
+    const stopRaf = startVisibleRaf(tick, {
+      onHide: () => {
+        lastPos = -1;
+      },
+    });
     return () => {
-      cancelAnimationFrame(raf);
+      stopRaf();
       for (const id of timers.values()) window.clearTimeout(id);
     };
   }, [isCurrent, marks, durationSec]);
@@ -117,46 +117,46 @@ const WaveVoices = memo(function WaveVoices({
 
   useEffect(() => {
     if (!isCurrent || dots.length === 0 || durationMs <= 0) return;
-    let raf = 0;
     let lastPos = -1;
     const timers = new Map<number, number>();
     const durSec = durationMs / 1000;
     const tick = () => {
-      if (document.visibilityState !== 'hidden') {
-        const clock = store.get('player.clock') as PlayerClock | undefined;
-        const pos = extrapolatePosition(clock, 0);
-        if (clock?.playing && lastPos >= 0) {
-          const prevRatio = lastPos / durSec;
-          const nextRatio = pos / durSec;
-          const delta = nextRatio - prevRatio;
-          if (delta > 0 && delta < 0.03) {
-            for (const d of dots) {
-              const r = d.timestampMs / durationMs;
-              if (r >= prevRatio && r <= nextRatio) {
-                const el = nodesRef.current.get(d.slot);
-                if (el) {
-                  el.dataset.bloom = '1';
-                  const prevTimer = timers.get(d.slot);
-                  if (prevTimer) window.clearTimeout(prevTimer);
-                  timers.set(
-                    d.slot,
-                    window.setTimeout(() => {
-                      delete el.dataset.bloom;
-                      timers.delete(d.slot);
-                    }, VOICE_BLOOM_MS),
-                  );
-                }
+      const clock = store.get('player.clock') as PlayerClock | undefined;
+      const pos = extrapolatePosition(clock, 0);
+      if (clock?.playing && lastPos >= 0) {
+        const prevRatio = lastPos / durSec;
+        const nextRatio = pos / durSec;
+        const delta = nextRatio - prevRatio;
+        if (delta > 0 && delta < 0.03) {
+          for (const d of dots) {
+            const r = d.timestampMs / durationMs;
+            if (r >= prevRatio && r <= nextRatio) {
+              const el = nodesRef.current.get(d.slot);
+              if (el) {
+                el.dataset.bloom = '1';
+                const prevTimer = timers.get(d.slot);
+                if (prevTimer) window.clearTimeout(prevTimer);
+                timers.set(
+                  d.slot,
+                  window.setTimeout(() => {
+                    delete el.dataset.bloom;
+                    timers.delete(d.slot);
+                  }, VOICE_BLOOM_MS),
+                );
               }
             }
           }
         }
-        lastPos = pos;
       }
-      raf = requestAnimationFrame(tick);
+      lastPos = pos;
     };
-    raf = requestAnimationFrame(tick);
+    const stopRaf = startVisibleRaf(tick, {
+      onHide: () => {
+        lastPos = -1;
+      },
+    });
     return () => {
-      cancelAnimationFrame(raf);
+      stopRaf();
       for (const id of timers.values()) window.clearTimeout(id);
     };
   }, [isCurrent, dots, durationMs]);

@@ -1,4 +1,5 @@
 use std::io;
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use sc_app::{Scope, WindowState};
@@ -26,6 +27,17 @@ impl Host {
         }
     }
 
+    pub fn set_surface(&self, id: &str, visible: bool) {
+        if id == "main" && visible {
+            self.started_hidden.store(false, Ordering::Relaxed);
+        }
+        self.app.set_surface(id, visible);
+    }
+
+    pub fn drop_surface(&self, id: &str) {
+        self.app.drop_surface(id);
+    }
+
     pub fn navigation_policy(&self) -> NavigationPolicy {
         NavigationPolicy::loopback(self.server.port(), self.dev_ui.as_deref())
     }
@@ -39,7 +51,13 @@ impl Host {
     }
 
     pub fn attach_tray_menu(&self, raw_handle: isize) {
-        self.tray.attach_menu_window(raw_handle);
+        let app = self.app.clone();
+        self.tray.attach_menu_window(
+            raw_handle,
+            Some(Arc::new(move |visible| {
+                app.set_surface("tray-menu", visible);
+            })),
+        );
     }
 
     pub fn boot(&self) -> &BootHandle {

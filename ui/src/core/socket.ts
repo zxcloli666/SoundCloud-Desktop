@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import type { ClientMsg, JsonValue, ServerMsg, StreamMsg, StreamsMsg } from './gen/rpc';
+import type { ClientMsg, JsonValue, ServerMsg, StreamsMsg, WsControl } from './gen/rpc';
 import * as store from './store';
+import { isPageVisible, subscribeVisibility } from './visibility';
 
 export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
 
@@ -40,6 +41,7 @@ let socket: WebSocket | null = null;
 let retries = 0;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let status: ConnectionStatus = 'reconnecting';
+let visibilityBound = false;
 
 function setStatus(next: ConnectionStatus) {
   if (status === next) return;
@@ -47,8 +49,25 @@ function setStatus(next: ConnectionStatus) {
   for (const listener of statusListeners) listener();
 }
 
-function send(message: ClientMsg | StreamMsg) {
+function send(message: ClientMsg | WsControl) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+}
+
+function surfaceId(): string | undefined {
+  if (typeof location === 'undefined') return undefined;
+  const raw = new URLSearchParams(location.search).get('surface')?.trim();
+  return raw && raw.length > 0 ? raw : undefined;
+}
+
+function sendVisibility(visible: boolean) {
+  const surface = surfaceId();
+  send(surface ? { type: 'visibility', visible, surface } : { type: 'visibility', visible });
+}
+
+function bindVisibility() {
+  if (visibilityBound) return;
+  visibilityBound = true;
+  subscribeVisibility((visible) => sendVisibility(visible));
 }
 
 function receive(raw: string) {
@@ -89,6 +108,7 @@ function open() {
     pendingSub.clear();
     pendingUnsub.clear();
     setStatus('connected');
+    sendVisibility(isPageVisible());
     if (wanted.size > 0) send({ type: 'subscribe', keys: [...wanted.keys()] });
     if (streamWanted.size > 0) send({ type: 'listen', streams: [...streamWanted.keys()] });
   };
@@ -107,10 +127,12 @@ function open() {
 }
 
 export function connect() {
+  bindVisibility();
   if (!socket) open();
 }
 
 export function reconnect() {
+  bindVisibility();
   retries = 0;
   setStatus('reconnecting');
   if (socket) {

@@ -11,6 +11,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 use crate::action::TrayAnchor;
+use crate::menu_panel::VisibilityCallback;
 use crate::menu_placement::{MenuGuard, TRAY_MENU_INITIAL_HEIGHT, clamp_menu_height};
 use crate::platform::MainThread;
 use crate::windows_surface::{
@@ -28,6 +29,7 @@ struct Flyout {
     height: Cell<f64>,
     last_anchor: Cell<Option<TrayAnchor>>,
     guard: RefCell<MenuGuard>,
+    on_visibility: Option<VisibilityCallback>,
 }
 
 thread_local! {
@@ -45,6 +47,7 @@ impl WinFlyoutHandle {
         raw_hwnd: isize,
         dispatch: Option<MainThread>,
         dark: bool,
+        on_visibility: Option<VisibilityCallback>,
     ) -> Option<Self> {
         let dispatch = dispatch?;
         if raw_hwnd == 0 {
@@ -53,7 +56,7 @@ impl WinFlyoutHandle {
         let slot = NEXT_SLOT.fetch_add(1, Ordering::Relaxed);
         let setup_dispatch = dispatch.clone();
         setup_dispatch(Box::new(move || {
-            install(slot, raw_hwnd, dark);
+            install(slot, raw_hwnd, dark, on_visibility);
         }));
         Some(Self {
             slot,
@@ -97,9 +100,13 @@ impl WinFlyoutHandle {
             let ptr = FLYOUTS.with(|map| map.borrow_mut().remove(&slot));
             if let Some(ptr) = ptr {
                 let flyout = unsafe { Box::from_raw(ptr) };
+                let was_visible = flyout.guard.borrow().is_visible();
                 unsafe {
                     let _ = RemoveWindowSubclass(flyout.hwnd, Some(on_message), SUBCLASS_ID);
                     let _ = ShowWindow(flyout.hwnd, SW_HIDE);
+                }
+                if was_visible && let Some(cb) = &flyout.on_visibility {
+                    cb(false);
                 }
             }
         }));
@@ -123,7 +130,7 @@ fn lookup(slot: u64) -> Option<*mut Flyout> {
     FLYOUTS.with(|map| map.borrow().get(&slot).copied())
 }
 
-fn install(slot: u64, raw_hwnd: isize, dark: bool) {
+fn install(slot: u64, raw_hwnd: isize, dark: bool, on_visibility: Option<VisibilityCallback>) {
     let hwnd = HWND(raw_hwnd as *mut c_void);
     let build = windows_build_number();
     apply_surface(hwnd, build, dark);
@@ -134,6 +141,7 @@ fn install(slot: u64, raw_hwnd: isize, dark: bool) {
         height: Cell::new(TRAY_MENU_INITIAL_HEIGHT),
         last_anchor: Cell::new(None),
         guard: RefCell::new(MenuGuard::windows()),
+        on_visibility,
     }));
     let ok = unsafe { SetWindowSubclass(hwnd, Some(on_message), SUBCLASS_ID, flyout as usize) };
     if !ok.as_bool() {
@@ -166,6 +174,9 @@ unsafe extern "system" fn on_message(
                 unsafe {
                     let _ = ShowWindow(hwnd, SW_HIDE);
                 }
+                if let Some(cb) = &flyout.on_visibility {
+                    cb(false);
+                }
             }
         }
         WM_NCDESTROY => {
@@ -175,7 +186,12 @@ unsafe extern "system" fn on_message(
                 let _ = RemoveWindowSubclass(hwnd, Some(on_message), SUBCLASS_ID);
             }
             if let Some(owned) = removed {
-                unsafe { drop(Box::from_raw(owned)) };
+                let owned = unsafe { Box::from_raw(owned) };
+                if owned.guard.borrow().is_visible()
+                    && let Some(cb) = &owned.on_visibility
+                {
+                    cb(false);
+                }
             }
             return unsafe { DefSubclassProc(hwnd, message, wparam, lparam) };
         }
@@ -195,6 +211,9 @@ fn toggle_slot(slot: u64, anchor: TrayAnchor) {
         unsafe {
             let _ = ShowWindow(flyout.hwnd, SW_HIDE);
         }
+        if let Some(cb) = &flyout.on_visibility {
+            cb(false);
+        }
         return;
     }
     if !flyout.guard.borrow().can_open(now) {
@@ -206,6 +225,9 @@ fn toggle_slot(slot: u64, anchor: TrayAnchor) {
     unsafe {
         let _ = ShowWindow(flyout.hwnd, SW_SHOW);
         let _ = SetForegroundWindow(flyout.hwnd);
+    }
+    if let Some(cb) = &flyout.on_visibility {
+        cb(true);
     }
 }
 
@@ -221,6 +243,9 @@ fn hide_slot(slot: u64) {
     flyout.guard.borrow_mut().mark_hidden(now);
     unsafe {
         let _ = ShowWindow(flyout.hwnd, SW_HIDE);
+    }
+    if let Some(cb) = &flyout.on_visibility {
+        cb(false);
     }
 }
 

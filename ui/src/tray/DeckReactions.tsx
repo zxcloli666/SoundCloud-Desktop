@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { rpc, useConnectionStatus, useSlice } from '../core';
+import { isPageVisible, rpc, subscribeVisibility, useConnectionStatus, useSlice } from '../core';
 import { useT } from '../i18n';
 import { DislikeIcon, HeartIcon, IconButton, PlaylistAddIcon } from '../ui';
 import './DeckReactions.css';
@@ -52,11 +52,17 @@ const DeckReactionsActive = memo(function DeckReactionsActive({
 
   useEffect(() => {
     void urn;
-    return stopHold;
+    const stopVisibility = subscribeVisibility((visible) => {
+      if (!visible) stopHold();
+    });
+    return () => {
+      stopVisibility();
+      stopHold();
+    };
   }, [urn, stopHold]);
 
   const onLikeDown = () => {
-    if (disabled || isLocal) return;
+    if (disabled || isLocal || !isPageVisible()) return;
     triggeredRef.current = false;
     startRef.current = performance.now();
     const step = (now: number) => {

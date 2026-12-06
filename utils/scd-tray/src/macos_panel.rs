@@ -12,6 +12,7 @@ use crate::action::TrayAnchor;
 use crate::macos::is_main_thread;
 use crate::macos_panel_monitors::{PanelMonitors, install_monitors};
 use crate::macos_panel_view::{apply_appearance, build_panel, position_panel};
+use crate::menu_panel::VisibilityCallback;
 use crate::menu_placement::{MenuGuard, clamp_menu_height};
 use crate::platform::MainThread;
 
@@ -42,6 +43,7 @@ pub(crate) struct MacPanel {
     pub(crate) height: f64,
     pub(crate) last_anchor: Option<TrayAnchor>,
     pub(crate) monitors: PanelMonitors,
+    pub(crate) on_visibility: Option<VisibilityCallback>,
 }
 
 thread_local! {
@@ -59,6 +61,7 @@ impl MacPanelHandle {
         raw_ns_window: isize,
         dispatch: Option<MainThread>,
         dark: bool,
+        on_visibility: Option<VisibilityCallback>,
     ) -> Option<Self> {
         let dispatch = dispatch?;
         if raw_ns_window == 0 {
@@ -69,7 +72,7 @@ impl MacPanelHandle {
             let Some(mtm) = MainThreadMarker::new() else {
                 return;
             };
-            if let Some(panel) = build_panel(raw_ns_window, dark, mtm) {
+            if let Some(panel) = build_panel(raw_ns_window, dark, on_visibility, mtm) {
                 PANELS.with(|map| {
                     map.borrow_mut().insert(slot, panel);
                 });
@@ -121,8 +124,12 @@ impl MacPanelHandle {
         let remove = move || {
             let removed = PANELS.with(|map| map.borrow_mut().remove(&slot));
             if let Some(mut entry) = removed {
+                let was_visible = entry.guard.is_visible();
                 entry.monitors.clear();
                 entry.panel.orderOut(None);
+                if was_visible && let Some(cb) = &entry.on_visibility {
+                    cb(false);
+                }
             }
         };
         if is_main_thread() {
@@ -152,8 +159,12 @@ impl Drop for MacPanelHandle {
 
 enum ToggleOp {
     None,
-    Hide(Retained<TrayMenuPanel>, PanelMonitors),
-    Show(Retained<TrayMenuPanel>, f64),
+    Hide(
+        Retained<TrayMenuPanel>,
+        PanelMonitors,
+        Option<VisibilityCallback>,
+    ),
+    Show(Retained<TrayMenuPanel>, f64, Option<VisibilityCallback>),
 }
 
 fn toggle_slot(slot: u64, anchor: TrayAnchor) {
@@ -166,26 +177,36 @@ fn toggle_slot(slot: u64, anchor: TrayAnchor) {
         if entry.guard.is_visible() {
             let monitors = std::mem::replace(&mut entry.monitors, PanelMonitors::empty());
             entry.guard.mark_hidden(now);
-            return ToggleOp::Hide(entry.panel.clone(), monitors);
+            return ToggleOp::Hide(entry.panel.clone(), monitors, entry.on_visibility.clone());
         }
         if !entry.guard.can_open(now) {
             return ToggleOp::None;
         }
         entry.last_anchor = Some(anchor);
         entry.guard.mark_opened(now);
-        ToggleOp::Show(entry.panel.clone(), entry.height)
+        ToggleOp::Show(
+            entry.panel.clone(),
+            entry.height,
+            entry.on_visibility.clone(),
+        )
     });
     match op {
         ToggleOp::None => {}
-        ToggleOp::Hide(panel, mut monitors) => {
+        ToggleOp::Hide(panel, mut monitors, on_vis) => {
             monitors.clear();
             panel.orderOut(None);
+            if let Some(cb) = on_vis {
+                cb(false);
+            }
         }
-        ToggleOp::Show(panel, height) => {
+        ToggleOp::Show(panel, height, on_vis) => {
             position_panel(&panel, &anchor, height);
             panel.orderFrontRegardless();
             panel.makeKeyWindow();
             install_monitors(slot);
+            if let Some(cb) = on_vis {
+                cb(true);
+            }
         }
     }
 }
@@ -200,11 +221,14 @@ pub(crate) fn hide_slot(slot: u64) {
         }
         let monitors = std::mem::replace(&mut entry.monitors, PanelMonitors::empty());
         entry.guard.mark_hidden(now);
-        Some((entry.panel.clone(), monitors))
+        Some((entry.panel.clone(), monitors, entry.on_visibility.clone()))
     });
-    if let Some((panel, mut monitors)) = op {
+    if let Some((panel, mut monitors, on_vis)) = op {
         monitors.clear();
         panel.orderOut(None);
+        if let Some(cb) = on_vis {
+            cb(false);
+        }
     }
 }
 

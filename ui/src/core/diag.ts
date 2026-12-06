@@ -1,5 +1,6 @@
 import type { DiagErrorKind, DiagLogLevel } from './gen/rpc';
 import { rpc } from './rpc';
+import { startVisibleInterval } from './visibility';
 
 export const EVENT_LOOP_TICK_MS = 1000;
 export const EVENT_LOOP_WARN_MS = 500;
@@ -62,19 +63,23 @@ export function setupUiDiag() {
   logDiag('info', '[Perf] UI watchdog started');
 
   let expectedAt = performance.now() + EVENT_LOOP_TICK_MS;
-  window.setInterval(() => {
-    const now = performance.now();
-    const lag = now - expectedAt;
-    expectedAt = now + EVENT_LOOP_TICK_MS;
+  startVisibleInterval(
+    () => {
+      const now = performance.now();
+      const lag = now - expectedAt;
+      expectedAt = now + EVENT_LOOP_TICK_MS;
 
-    if (document.visibilityState === 'visible' && lag > EVENT_LOOP_WARN_MS) {
-      logDiag('warn', `[Perf] UI event loop lag detected: ${Math.round(lag)}ms`);
-    }
-  }, EVENT_LOOP_TICK_MS);
-
-  document.addEventListener('visibilitychange', () => {
-    expectedAt = performance.now() + EVENT_LOOP_TICK_MS;
-  });
+      if (lag > EVENT_LOOP_WARN_MS) {
+        logDiag('warn', `[Perf] UI event loop lag detected: ${Math.round(lag)}ms`);
+      }
+    },
+    EVENT_LOOP_TICK_MS,
+    {
+      onShow: () => {
+        expectedAt = performance.now() + EVENT_LOOP_TICK_MS;
+      },
+    },
+  );
 
   window.addEventListener('error', (event) => {
     const message = event.message || String(event.error ?? 'Unknown error');

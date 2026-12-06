@@ -241,17 +241,35 @@ body { font-family: var(--font); color: #fff; -webkit-font-smoothing: antialiase
     el.np.classList.toggle("on", visible);
   };
 
+  let raf = 0;
+  const draw = () => {
+    if (!current) return;
+    const pos = position();
+    const ratio = current.durationMs > 0 ? pos / current.durationMs : 0;
+    el.fill.style.transform = `scaleX(${ratio})`;
+    el.arc.style.strokeDashoffset = String(circumference * (1 - ratio));
+    el.cur.textContent = clock(pos);
+    el.dur.textContent = clock(current.durationMs);
+    el.clock.textContent = `${clock(pos)} / ${clock(current.durationMs)}`;
+  };
+
   const tick = () => {
-    if (current) {
-      const pos = position();
-      const ratio = current.durationMs > 0 ? pos / current.durationMs : 0;
-      el.fill.style.transform = `scaleX(${ratio})`;
-      el.arc.style.strokeDashoffset = String(circumference * (1 - ratio));
-      el.cur.textContent = clock(pos);
-      el.dur.textContent = clock(current.durationMs);
-      el.clock.textContent = `${clock(pos)} / ${clock(current.durationMs)}`;
+    raf = 0;
+    if (document.visibilityState === "hidden") return;
+    draw();
+    raf = requestAnimationFrame(tick);
+  };
+
+  const syncRaf = () => {
+    if (document.visibilityState === "hidden") {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      return;
     }
-    requestAnimationFrame(tick);
+    draw();
+    if (!raf) raf = requestAnimationFrame(tick);
   };
 
   const connect = () => {
@@ -267,7 +285,8 @@ body { font-family: var(--font); color: #fff; -webkit-font-smoothing: antialiase
   };
 
   window.addEventListener("resize", fitTitle);
-  requestAnimationFrame(tick);
+  document.addEventListener("visibilitychange", syncRaf);
+  syncRaf();
   connect();
 })();
 </script>

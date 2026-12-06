@@ -2,6 +2,7 @@ mod search_data;
 mod search_hits;
 mod search_index;
 mod search_text;
+mod storage;
 mod types;
 
 use std::sync::{Arc, Mutex, PoisonError};
@@ -10,15 +11,17 @@ use std::time::Duration;
 use sc_app::{App, Builder, Change, FileFilter, SaveSpec, Slice};
 use sc_rpc::RpcError;
 use sc_settings::SettingsHandle;
-use serde_json::{Value, json};
+use serde_json::json;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
+
+use self::storage::{is_chat_shown, read_storage};
 
 pub use self::search_data::{catalog, phrases_for};
 pub use self::types::{
     SettingsMountArgs, SettingsSearchArgs, SettingsSearchHit, SettingsSearchKind,
-    SettingsSearchView, SettingsStorageView, SettingsTranscodeView, SoundSection,
-    UI_SETTINGS_SEARCH_KEY, UI_SETTINGS_STORAGE_KEY,
+    SettingsSearchView, SettingsStorageView, SoundSection, UI_SETTINGS_SEARCH_KEY,
+    UI_SETTINGS_STORAGE_KEY,
 };
 
 const STORAGE_POLL: Duration = Duration::from_secs(3);
@@ -63,7 +66,7 @@ impl SettingsController {
             .unwrap_or_else(PoisonError::into_inner)
             .as_ref()
         {
-            s.search.set(view);
+            s.search.set_if_changed(view);
         }
     }
 
@@ -74,7 +77,7 @@ impl SettingsController {
             .unwrap_or_else(PoisonError::into_inner)
             .as_ref()
         {
-            s.storage.set(view);
+            s.storage.set_if_changed(view);
         }
     }
 
@@ -92,72 +95,20 @@ impl SettingsController {
         view
     }
 
+    fn has_query(&self) -> bool {
+        !self
+            .mount
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .query
+            .trim()
+            .is_empty()
+    }
+
     fn is_storage_mounted(&self) -> bool {
         let guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
         guard.active && guard.page.as_deref() == Some("storage")
     }
-}
-
-fn is_chat_shown(app: &App) -> bool {
-    let config = app.store().get(sc_chat_app::CONFIG_KEY);
-    let enabled = config
-        .as_ref()
-        .and_then(|msg| msg.value.get("enabled"))
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    let phase = app.store().get(sc_chat_app::STATUS_KEY).and_then(|msg| {
-        msg.value
-            .get("phase")
-            .and_then(Value::as_str)
-            .map(str::to_owned)
-    });
-    enabled || matches!(phase.as_deref(), Some("ready" | "syncing" | "setup"))
-}
-
-async fn read_storage(app: &App) -> SettingsStorageView {
-    let audio_bytes = dispatch_u64(app, "cache.size").await;
-    let liked_bytes = dispatch_u64(app, "cache.liked_size").await;
-    let image_bytes = dispatch_u64(app, "image_cache.size").await;
-    let video_bytes = dispatch_u64(app, "video.cache_size").await;
-    let raw = app
-        .dispatch("cache.transcode_status", Value::Null)
-        .await
-        .unwrap_or(Value::Null);
-    let transcode = SettingsTranscodeView {
-        ffmpeg: raw
-            .get("ffmpeg")
-            .and_then(Value::as_str)
-            .unwrap_or("idle")
-            .to_owned(),
-        incoming: raw.get("incoming").and_then(Value::as_u64).unwrap_or(0) as u32,
-        incoming_bytes: raw
-            .get("incomingBytes")
-            .and_then(Value::as_u64)
-            .unwrap_or(0),
-        transcoding: raw.get("transcoding").and_then(Value::as_u64).unwrap_or(0) as u32,
-        clean: raw.get("clean").and_then(Value::as_u64).unwrap_or(0) as u32,
-        clean_bytes: raw.get("cleanBytes").and_then(Value::as_u64).unwrap_or(0),
-    };
-    SettingsStorageView {
-        audio_bytes,
-        liked_bytes,
-        image_bytes,
-        video_bytes,
-        total_bytes: audio_bytes
-            .saturating_add(liked_bytes)
-            .saturating_add(image_bytes)
-            .saturating_add(video_bytes),
-        transcode,
-        loading: false,
-    }
-}
-
-async fn dispatch_u64(app: &App, method: &str) -> u64 {
-    app.dispatch(method, Value::Null)
-        .await
-        .ok()
-        .and_then(|v| v.as_u64())
-        .unwrap_or(0)
 }
 
 pub fn register(app: &mut Builder) -> SettingsSlices {
@@ -179,48 +130,69 @@ pub fn bind(app: &App, slices: SettingsSlices) -> AbortHandle {
     let controller = app.state::<SettingsController>().clone();
     controller.attach(slices);
     let mut bus = app.store().bus().subscribe();
+    let mut drawing = app.watch_drawing();
 
     rt.spawn(async move {
         let mut tick = tokio::time::interval(STORAGE_POLL);
         tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        let (mut dirty_search, mut dirty_storage) = (false, false);
         loop {
+            let visible = *drawing.borrow();
+            let poll_storage = async {
+                if visible {
+                    tick.tick().await;
+                } else {
+                    std::future::pending::<()>().await;
+                }
+            };
             tokio::select! {
-                _ = tick.tick() => {
-                    if controller.is_storage_mounted() {
-                        let view = read_storage(&app).await;
-                        controller.publish_storage(view);
+                changed = drawing.changed() => {
+                    if changed.is_err() {
+                        return;
+                    }
+                    if *drawing.borrow_and_update() {
+                        tick.reset();
+                        if dirty_search && controller.has_query() {
+                            let _ = controller.run_search(&app);
+                        }
+                        if (dirty_storage || controller.is_storage_mounted())
+                            && controller.is_storage_mounted()
+                        {
+                            controller.publish_storage(read_storage(&app).await);
+                        }
+                        dirty_search = false;
+                        dirty_storage = false;
                     }
                 }
-                msg = bus.recv() => {
-                    match msg {
-                        Ok(Change::Slice(changed)) => {
-                            let key = changed.key.as_ref();
-                            if key == sc_settings::SLICE_KEY
-                                || key == sc_chat_app::CONFIG_KEY
-                                || key == sc_chat_app::STATUS_KEY
-                            {
-                                let has_query = !controller
-                                    .mount
-                                    .lock()
-                                    .unwrap_or_else(PoisonError::into_inner)
-                                    .query
-                                    .trim()
-                                    .is_empty();
-                                if has_query {
-                                    let _ = controller.run_search(&app);
-                                }
-                            } else if (key == sc_cache::SAVED_KEY || key == sc_cache::BULK_KEY)
-                                && controller.is_storage_mounted()
-                            {
-                                let view = read_storage(&app).await;
-                                controller.publish_storage(view);
+                _ = poll_storage => {
+                    if controller.is_storage_mounted() {
+                        controller.publish_storage(read_storage(&app).await);
+                    }
+                }
+                msg = bus.recv() => match msg {
+                    Ok(Change::Slice(changed)) => {
+                        let key = changed.key.as_ref();
+                        if matches!(key, sc_settings::SLICE_KEY | sc_chat_app::CONFIG_KEY | sc_chat_app::STATUS_KEY) {
+                            if !visible {
+                                dirty_search = true;
+                            } else if controller.has_query() {
+                                let _ = controller.run_search(&app);
+                            }
+                        } else if matches!(key, sc_cache::SAVED_KEY | sc_cache::BULK_KEY) {
+                            if !visible {
+                                dirty_storage = true;
+                            } else if controller.is_storage_mounted() {
+                                controller.publish_storage(read_storage(&app).await);
                             }
                         }
-                        Ok(Change::Event(_)) => {}
-                        Err(RecvError::Closed) => return,
-                        Err(RecvError::Lagged(_)) => {}
                     }
-                }
+                    Ok(Change::Event(_)) => {}
+                    Err(RecvError::Closed) => return,
+                    Err(RecvError::Lagged(_)) => {
+                        dirty_search = true;
+                        dirty_storage = true;
+                    }
+                },
             }
         }
     })

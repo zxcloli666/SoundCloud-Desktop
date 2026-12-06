@@ -7,9 +7,10 @@ mod play;
 mod types;
 mod watch;
 
-use sc_app::{App, Builder, Change};
-use tokio::sync::broadcast::error::RecvError;
+use sc_app::{App, Builder};
 use tokio::task::AbortHandle;
+
+use crate::ui_gate::{Batch, run_projection};
 
 pub use self::args::{
     PlaylistArrangeArgs, PlaylistDropDupesArgs, PlaylistEditArgs, PlaylistExportArgs,
@@ -76,41 +77,23 @@ pub fn bind(app: &App, slices: PlaylistSlices) -> AbortHandle {
     let rt = app.runtime().clone();
     let controller = app.state::<PlaylistController>().clone();
     controller.attach(slices);
-    let mut bus = app.store().bus().subscribe();
+    let drawing = app.watch_drawing();
 
     rt.spawn(async move {
-        loop {
-            let first = match bus.recv().await {
-                Ok(Change::Slice(changed)) => Some(changed.key.to_string()),
-                Ok(Change::Event(_)) => continue,
-                Err(RecvError::Closed) => return,
-                Err(RecvError::Lagged(_)) => None,
-            };
-            let mut all = first.is_none();
-            let mut keys = Vec::new();
-            if let Some(k) = first {
-                keys.push(k);
-            }
-            while let Ok(msg) = bus.try_recv() {
-                if let Change::Slice(changed) = msg {
-                    keys.push(changed.key.to_string());
-                }
-            }
-            if keys.len() > 256 {
-                all = true;
-            }
+        let store = app.store().clone();
+        run_projection(store, drawing, move |batch| {
             let (Some(urn), curator) = controller.mounted() else {
-                continue;
+                return;
             };
-            let dirty = if all {
-                Dirty::all()
-            } else {
-                classify(&keys, &urn, curator.as_deref())
+            let dirty = match &batch {
+                Batch::All => Dirty::all(),
+                Batch::Keys(keys) => classify(keys, &urn, curator.as_deref()),
             };
             if dirty.any() {
                 controller.sync(&app, dirty);
             }
-        }
+        })
+        .await;
     })
     .abort_handle()
 }

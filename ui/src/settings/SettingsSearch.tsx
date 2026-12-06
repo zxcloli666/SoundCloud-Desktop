@@ -1,5 +1,5 @@
 import { memo, type RefObject, useImperativeHandle, useRef, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { isPageVisible, rpc, useSlice } from '../core';
 import type { SettingsSearchHit, SettingsSearchView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { AudioLinesIcon, KeyboardIcon, MicIcon, MoonIcon, SlidersIcon, SparklesIcon } from '../ui';
@@ -48,8 +48,10 @@ export function activatePointer(hit: SettingsSearchHit) {
 }
 
 export function revealHit(hit: SettingsSearchHit) {
+  if (!isPageVisible()) return;
   let tries = 0;
   const check = () => {
+    if (!isPageVisible()) return;
     const root = document.querySelector('[data-page="settings"]');
     if (!root) return;
     const targets = hit.titles.map((s) => s.toLowerCase()).filter(Boolean);

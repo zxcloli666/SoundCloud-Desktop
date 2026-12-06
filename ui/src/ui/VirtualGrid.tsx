@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { isPageVisible, subscribeVisibility } from '../core';
 import './VirtualList.css';
 
 export type VirtualGridProps<T> = {
@@ -178,30 +179,54 @@ export function VirtualGrid<T>({
     measure();
     const scrollTarget = useMainScroll ? (mainRef.current ?? el) : el;
     let raf = 0;
-    const onScroll = () => {
-      if (raf === 0) {
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          update();
-          if (
-            onNearEndRef.current &&
-            scrollTarget.scrollHeight - scrollTarget.clientHeight - scrollTarget.scrollTop <
-              Math.max(420, scrollTarget.clientHeight * 0.6)
-          ) {
-            onNearEndRef.current();
-          }
-        });
+    let dirty = false;
+    const flush = () => {
+      raf = 0;
+      dirty = false;
+      update();
+      if (
+        onNearEndRef.current &&
+        scrollTarget.scrollHeight - scrollTarget.clientHeight - scrollTarget.scrollTop <
+          Math.max(420, scrollTarget.clientHeight * 0.6)
+      ) {
+        onNearEndRef.current();
       }
     };
+    const onScroll = () => {
+      if (!isPageVisible()) {
+        dirty = true;
+        return;
+      }
+      if (raf === 0) raf = requestAnimationFrame(flush);
+    };
     const onResize = () => {
+      if (!isPageVisible()) {
+        dirty = true;
+        return;
+      }
       measure();
       update();
     };
+    const unsubVis = subscribeVisibility((visible) => {
+      if (!visible) {
+        if (raf !== 0) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+          dirty = true;
+        }
+        return;
+      }
+      if (dirty) {
+        measure();
+        flush();
+      }
+    });
     const ro = new ResizeObserver(onResize);
     ro.observe(scrollTarget);
     if (scrollTarget !== el) ro.observe(el);
     scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      unsubVis();
       ro.disconnect();
       scrollTarget.removeEventListener('scroll', onScroll);
       if (raf !== 0) cancelAnimationFrame(raf);

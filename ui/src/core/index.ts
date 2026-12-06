@@ -18,3 +18,12 @@ export {
   useConnectionStatus,
 } from './socket';
 export { useSlice, watchSlice } from './useSlice';
+export {
+  isPageVisible,
+  startVisibleInterval,
+  startVisibleRaf,
+  subscribeVisibility,
+  usePageVisible,
+  useVisibleInterval,
+  useVisibleRaf,
+} from './visibility';

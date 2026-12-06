@@ -1,70 +1,48 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
+use scd_host::Host;
+use scd_tray::{POPOVER_LABEL, TRAY_MENU_LABEL};
 use tauri::{AppHandle, Manager, PhysicalSize, WebviewWindow};
 
-use crate::main_window::MAIN;
+use crate::main_window::{self, MAIN};
 
-const WATCH_INTERVAL: Duration = Duration::from_secs(1);
+const MINIMIZE_SETTLE: Duration = Duration::from_millis(400);
 
-static PAGES_HIDDEN: AtomicBool = AtomicBool::new(false);
 static MAIN_MINIMIZED: AtomicBool = AtomicBool::new(false);
 static MAIN_PAGE_HIDDEN: AtomicBool = AtomicBool::new(false);
+static BLUR_GEN: AtomicU64 = AtomicU64::new(0);
 
-pub fn pages_hidden() -> bool {
-    PAGES_HIDDEN.load(Ordering::Relaxed)
+pub fn surface_id(label: &str) -> &str {
+    match label {
+        POPOVER_LABEL => "popover",
+        TRAY_MENU_LABEL => "tray-menu",
+        other => other,
+    }
 }
 
-pub fn start_watch(app: &AppHandle) {
-    let handle = app.clone();
-    tauri::async_runtime::spawn(async move {
-        let mut ticks = tokio::time::interval(WATCH_INTERVAL);
-        ticks.tick().await;
-        loop {
-            ticks.tick().await;
-            let target = handle.clone();
-            let _ = handle.run_on_main_thread(move || {
-                let shown = target.webview_windows().values().any(|window| {
-                    window.is_visible().unwrap_or(true) && !window.is_minimized().unwrap_or(false)
-                });
-                PAGES_HIDDEN.store(!shown, Ordering::Relaxed);
-                restore_stuck_main(&target);
-            });
-        }
-    });
-}
-
-fn restore_stuck_main(app: &AppHandle) {
-    if !MAIN_PAGE_HIDDEN.load(Ordering::Relaxed) {
-        return;
-    }
-    let Some(window) = app.get_webview_window(MAIN) else {
-        return;
-    };
-    if window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(true) {
-        MAIN_MINIMIZED.store(false, Ordering::Relaxed);
-        set_page_visible(&window, true);
-    }
+pub fn pages_hidden(app: &AppHandle) -> bool {
+    app.try_state::<Host>()
+        .is_some_and(|host| !host.app().drawing())
 }
 
 pub fn set_page_visible(window: &WebviewWindow, visible: bool) {
-    if visible {
-        PAGES_HIDDEN.store(false, Ordering::Relaxed);
+    let label = window.label();
+    if label == MAIN {
+        MAIN_PAGE_HIDDEN.store(!visible, Ordering::Relaxed);
+        if visible {
+            MAIN_MINIMIZED.store(false, Ordering::Relaxed);
+        }
     }
-    if window.label() == MAIN {
-        MAIN_PAGE_HIDDEN.store(!visible && cfg!(windows), Ordering::Relaxed);
+    let webview: &tauri::Webview = window.as_ref();
+    let _ = if visible {
+        webview.show()
+    } else {
+        webview.hide()
+    };
+    if let Some(host) = window.app_handle().try_state::<Host>() {
+        host.set_surface(surface_id(label), visible);
     }
-    #[cfg(windows)]
-    {
-        let webview: &tauri::Webview = window.as_ref();
-        let _ = if visible {
-            webview.show()
-        } else {
-            webview.hide()
-        };
-    }
-    #[cfg(not(windows))]
-    let _ = (window, visible);
 }
 
 pub fn set_window_page_visible(window: &tauri::Window, visible: bool) {
@@ -73,16 +51,47 @@ pub fn set_window_page_visible(window: &tauri::Window, visible: bool) {
     }
 }
 
-pub fn follow_minimize(window: &tauri::Window, size: &PhysicalSize<u32>) {
-    let minimized = size.width == 0 && size.height == 0;
-    if MAIN_MINIMIZED.swap(minimized, Ordering::Relaxed) != minimized {
-        set_window_page_visible(window, !minimized);
+pub fn sync_main(window: &tauri::Window, size: Option<&PhysicalSize<u32>>) {
+    let zero_size = size.is_some_and(|s| s.width == 0 && s.height == 0);
+    let minimized = zero_size || window.is_minimized().unwrap_or(false);
+    let visible = window.is_visible().unwrap_or(false) && !minimized;
+    let prev_min = MAIN_MINIMIZED.swap(minimized, Ordering::Relaxed);
+    let was_hidden = MAIN_PAGE_HIDDEN.load(Ordering::Relaxed);
+    if minimized || !visible {
+        if !prev_min || !was_hidden {
+            set_window_page_visible(window, false);
+        }
+    } else if prev_min || was_hidden {
+        set_window_page_visible(window, true);
     }
 }
 
-pub fn restore_focused_main(window: &tauri::Window) {
-    if MAIN_PAGE_HIDDEN.load(Ordering::Relaxed) && !window.is_minimized().unwrap_or(true) {
-        MAIN_MINIMIZED.store(false, Ordering::Relaxed);
-        set_window_page_visible(window, true);
+pub fn on_main_focus(window: &tauri::Window, focused: bool) {
+    let seq = BLUR_GEN.fetch_add(1, Ordering::Relaxed) + 1;
+    sync_main(window, None);
+    if focused || MAIN_PAGE_HIDDEN.load(Ordering::Relaxed) {
+        return;
     }
+    let handle = window.app_handle().clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(MINIMIZE_SETTLE).await;
+        if BLUR_GEN.load(Ordering::Relaxed) != seq {
+            return;
+        }
+        let target = handle.clone();
+        let _ = handle.run_on_main_thread(move || {
+            if BLUR_GEN.load(Ordering::Relaxed) != seq {
+                return;
+            }
+            if let Some(win) = target.get_webview_window(MAIN) {
+                let minimized = win.is_minimized().unwrap_or(false);
+                let visible = win.is_visible().unwrap_or(false) && !minimized;
+                if minimized || !visible {
+                    MAIN_MINIMIZED.store(minimized, Ordering::Relaxed);
+                    set_page_visible(&win, false);
+                    main_window::report(&target);
+                }
+            }
+        });
+    });
 }

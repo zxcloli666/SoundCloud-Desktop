@@ -1,4 +1,4 @@
-import { rpc, watchSlice } from '../core';
+import { isPageVisible, rpc, subscribeVisibility, watchSlice } from '../core';
 import type { VideoHost, VideoNow, VideoSync } from '../core/gen/rpc';
 
 const H264 = 'video/mp4; codecs="avc1.640028"';
@@ -50,6 +50,15 @@ function ensureStarted() {
   });
   watchSlice('video.sync', (next) => {
     currentSync = next;
+    applySync();
+  });
+  subscribeVisibility((visible) => {
+    if (!visible) {
+      stopReportTimer();
+      if (videoEl && !videoEl.paused) videoEl.pause();
+      return;
+    }
+    appliedEpoch = -1;
     applySync();
   });
 }
@@ -139,7 +148,7 @@ function applySync() {
   if (!v || !now || !sync || !mountedSlot || !now.src) return;
   if (!now.track || sync.track !== now.track) return;
 
-  if (sync.phase === 'idle' || sync.phase === 'waiting') {
+  if (!isPageVisible() || sync.phase === 'idle' || sync.phase === 'waiting') {
     stopReportTimer();
     if (!v.paused) v.pause();
     return;
@@ -152,7 +161,7 @@ function applySync() {
       if (Number.isFinite(dur) && dur > 0) {
         target = Math.min(target, Math.max(0, dur - 0.05));
       }
-      if (Math.abs(v.currentTime - target) > 0.08) {
+      if (Math.abs(v.currentTime - target) > 0.015) {
         v.currentTime = target;
       }
       appliedEpoch = sync.seekEpoch;
@@ -175,6 +184,7 @@ function applySync() {
 }
 
 function sendReport(v: HTMLVideoElement, buffering: boolean) {
+  if (!isPageVisible()) return;
   const track = currentNow?.track;
   if (!track || !mountedSlot || !currentSrc) return;
   const durationS = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : null;

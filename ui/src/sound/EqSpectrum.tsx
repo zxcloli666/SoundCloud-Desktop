@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
+import { isPageVisible, subscribeVisibility } from '../core';
 import * as socket from '../core/socket';
 
 const BARS = 40;
@@ -20,7 +21,7 @@ export const EqSpectrum = memo(function EqSpectrum({ active }: { active: boolean
 
     const paint = () => {
       raf = 0;
-      if (document.visibilityState === 'hidden') return;
+      if (!isPageVisible()) return;
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (w <= 0 || h <= 0) return;
@@ -50,13 +51,13 @@ export const EqSpectrum = memo(function EqSpectrum({ active }: { active: boolean
         ctx.fillRect(i * step + 1.5, h - barH, barW, barH);
       }
       ctx.globalAlpha = 1;
-      if (moving) raf = requestAnimationFrame(paint);
+      if (moving && isPageVisible()) raf = requestAnimationFrame(paint);
     };
 
     const startStream = () => {
-      if (document.visibilityState === 'hidden' || unlisten) return;
+      if (!isPageVisible() || unlisten) return;
       unlisten = socket.listenStream('player.spectrum', (buf) => {
-        if (document.visibilityState === 'hidden') return;
+        if (!isPageVisible()) return;
         const count = Math.floor(buf.byteLength / 4);
         if (count > 0) {
           latest = new Float32Array(buf, 0, count);
@@ -76,15 +77,13 @@ export const EqSpectrum = memo(function EqSpectrum({ active }: { active: boolean
       }
     };
 
-    const onVis = () => {
-      if (document.visibilityState === 'hidden') stopStream();
-      else startStream();
-    };
-
     startStream();
-    document.addEventListener('visibilitychange', onVis);
+    const unsubVis = subscribeVisibility((visible) => {
+      if (visible) startStream();
+      else stopStream();
+    });
     return () => {
-      document.removeEventListener('visibilitychange', onVis);
+      unsubVis();
       stopStream();
     };
   }, [active]);

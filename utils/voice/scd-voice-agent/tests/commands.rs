@@ -65,7 +65,12 @@ async fn next_and_pause_reach_the_player_and_leave_a_card_a_row_and_an_undo() {
     let rig = rig(plan(port.clone(), &api.base));
     enable(&rig).await;
     rig.say("дальше");
-    eventually_for("the card", 30, || island(&rig)["view"]["kind"] == "done").await;
+    eventually_for("the card, the row and the undo", 30, || {
+        island(&rig)["view"]["kind"] == "done"
+            && !history(&rig).is_empty()
+            && rig.slice("voice.undo") != Value::Null
+    })
+    .await;
     assert_eq!(port.methods(), ["player.next"]);
     assert_eq!(island(&rig)["view"]["items"][0]["intent"], "next");
     assert_eq!(island(&rig)["view"]["undo"], true);
@@ -123,7 +128,10 @@ async fn an_artist_is_found_and_played_through_the_library() {
     .await;
     let key = json!({"list": "artistTracks", "id": "a1", "role": "primary", "sort": "popular"});
     assert_eq!(port.calls()[0].1, json!({"key": key}));
-    eventually_for("the card", 30, || island(&rig)["view"]["kind"] == "done").await;
+    eventually_for("the card and the row", 30, || {
+        island(&rig)["view"]["kind"] == "done" && !history(&rig).is_empty()
+    })
+    .await;
     assert_eq!(island(&rig)["view"]["items"][0]["entity"]["name"], "Баста");
     assert_eq!(history(&rig)[0]["label"], "Баста");
 }

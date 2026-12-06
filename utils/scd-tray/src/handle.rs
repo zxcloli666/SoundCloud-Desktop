@@ -11,7 +11,7 @@ use crate::action::{
 use crate::icon::TrayIconImage;
 use crate::manager::{Manager, TrayStatus};
 use crate::menu::MenuState;
-use crate::menu_panel::MenuPanelHandle;
+use crate::menu_panel::{MenuPanelHandle, VisibilityCallback};
 use crate::platform::{EventPump, MainThread};
 use crate::popover::{Point, Screen, ToggleDecision};
 use crate::taskbar::TaskbarHandle;
@@ -119,11 +119,12 @@ impl TrayHandle {
         self.manager.report_popover_dpr(dpr);
     }
 
-    pub fn attach_menu_window(&self, raw_handle: isize) {
+    pub fn attach_menu_window(&self, raw_handle: isize, on_visibility: Option<VisibilityCallback>) {
         let panel = MenuPanelHandle::attach(
             raw_handle,
             self.main_thread.clone(),
             self.manager.menu_dark(),
+            on_visibility,
         );
         self.manager.attach_menu_panel(panel);
     }

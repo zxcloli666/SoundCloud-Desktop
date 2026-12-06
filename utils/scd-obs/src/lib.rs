@@ -106,7 +106,6 @@ pub fn register(
             player,
             settings,
             desktop,
-            store: app.store().clone(),
         });
         let (input_tx, input_rx) = watch::channel(follower.input());
         follow::spawn(app, follower, input_tx, status_rx.clone(), slice);

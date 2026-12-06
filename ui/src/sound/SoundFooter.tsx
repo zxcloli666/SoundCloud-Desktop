@@ -1,5 +1,5 @@
-import { memo, useEffect, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { memo, useState } from 'react';
+import { rpc, useSlice, useVisibleInterval } from '../core';
 import { useT } from '../i18n';
 import { formatCountdown, formatTime, Slider } from '../ui';
 
@@ -85,15 +85,7 @@ const SleepControl = memo(function SleepControl() {
   const endsAt = useSlice('player.sleep', (s) => s?.endsAt ?? null);
   const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
 
-  useEffect(() => {
-    if (!endsAt) return;
-    const tick = () => {
-      if (document.visibilityState !== 'hidden') setNowSec(Math.floor(Date.now() / 1000));
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [endsAt]);
+  useVisibleInterval(Boolean(endsAt), () => setNowSec(Math.floor(Date.now() / 1000)), 1000, true);
 
   const leftSec = endsAt ? Math.max(0, Math.round(endsAt / 1000 - nowSec)) : 0;
 

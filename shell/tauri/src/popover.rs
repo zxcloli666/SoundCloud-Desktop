@@ -50,9 +50,10 @@ pub fn toggle(app: &AppHandle, anchor: TrayAnchor, trigger: PopoverTrigger) {
                 let window = match existing {
                     Some(window) => window,
                     None => {
-                        let Ok(url) = host.issue_tray_url().parse::<Url>() else {
+                        let Ok(mut url) = host.issue_tray_url().parse::<Url>() else {
                             return;
                         };
+                        url.set_query(Some("surface=popover"));
                         let Some(window) = flyout::get_or_create(
                             &handle,
                             SPEC,
@@ -127,6 +128,11 @@ pub fn handle_window_event(window: &Window, event: &WindowEvent) {
                 && let Some(webview) = window.get_webview_window(POPOVER_LABEL)
             {
                 flyout::apply_dpr_zoom(&webview, dpr);
+            }
+        }
+        WindowEvent::Destroyed => {
+            if let Some(host) = window.app_handle().try_state::<Host>() {
+                host.drop_surface("popover");
             }
         }
         _ => {}

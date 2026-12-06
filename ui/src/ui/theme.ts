@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useSlice } from '../core';
+import { isPageVisible, subscribeVisibility, useSlice } from '../core';
 import type { LookSlice } from '../core/gen/rpc';
 
 function sameLook(a: LookSlice | undefined, b: LookSlice | undefined): boolean {
@@ -43,15 +43,11 @@ export function useThemeLook() {
   }, [look]);
 
   useEffect(() => {
-    const sync = () => {
-      const hidden = document.visibilityState === 'hidden';
-      if (hidden) document.documentElement.dataset.appHidden = '1';
+    const apply = (visible: boolean) => {
+      if (!visible) document.documentElement.dataset.appHidden = '1';
       else delete document.documentElement.dataset.appHidden;
     };
-    sync();
-    document.addEventListener('visibilitychange', sync);
-    return () => {
-      document.removeEventListener('visibilitychange', sync);
-    };
+    apply(isPageVisible());
+    return subscribeVisibility(apply);
   }, []);
 }

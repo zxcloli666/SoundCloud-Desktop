@@ -53,18 +53,48 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> AbortHandle {
 }
 
 fn follow_tz(app: &Builder, pay: Pay) -> AbortHandle {
+    let mut drawing = app.watch_drawing();
     app.runtime()
         .spawn(async move {
             let mut last = tz_offset();
             pay.set_tz_offset(last);
-            let mut ticks = tokio::time::interval(TZ_CHECK);
             loop {
+                if !*drawing.borrow() {
+                    if drawing.changed().await.is_err() {
+                        return;
+                    }
+                    if !*drawing.borrow_and_update() {
+                        continue;
+                    }
+                    let now = tz_offset();
+                    if now != last {
+                        tracing::info!(minutes = now, "local utc offset changed");
+                        last = now;
+                        pay.set_tz_offset(now);
+                    }
+                }
+                let mut ticks = tokio::time::interval(TZ_CHECK);
                 ticks.tick().await;
-                let now = tz_offset();
-                if now != last {
-                    tracing::info!(minutes = now, "local utc offset changed");
-                    last = now;
-                    pay.set_tz_offset(now);
+                loop {
+                    tokio::select! {
+                        biased;
+                        changed = drawing.changed() => {
+                            if changed.is_err() {
+                                return;
+                            }
+                            if !*drawing.borrow_and_update() {
+                                break;
+                            }
+                        }
+                        _ = ticks.tick() => {
+                            let now = tz_offset();
+                            if now != last {
+                                tracing::info!(minutes = now, "local utc offset changed");
+                                last = now;
+                                pay.set_tz_offset(now);
+                            }
+                        }
+                    }
                 }
             }
         })

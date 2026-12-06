@@ -122,10 +122,10 @@ async fn ids_are_not_reused_while_live_and_not_shared_between_sockets() {
 
 #[test]
 fn stream_wire_types_match_json_shape() {
-    use scd_http::{StreamMsg, StreamsMsg};
+    use scd_http::{StreamsMsg, WsControl};
     use std::collections::BTreeMap;
 
-    let listen = StreamMsg::Listen {
+    let listen = WsControl::Listen {
         streams: vec!["player.spectrum".to_owned()],
     };
     assert_eq!(
@@ -133,13 +133,29 @@ fn stream_wire_types_match_json_shape() {
         json!({ "type": "listen", "streams": ["player.spectrum"] })
     );
     assert_eq!(
-        serde_json::from_value::<StreamMsg>(json!({
+        serde_json::from_value::<WsControl>(json!({
             "type": "unlisten",
             "streams": ["player.spectrum"]
         }))
         .unwrap(),
-        StreamMsg::Unlisten {
+        WsControl::Unlisten {
             streams: vec!["player.spectrum".to_owned()],
+        }
+    );
+    let vis = WsControl::Visibility {
+        visible: false,
+        surface: Some("main".to_owned()),
+    };
+    assert_eq!(
+        serde_json::to_value(&vis).unwrap(),
+        json!({ "type": "visibility", "visible": false, "surface": "main" })
+    );
+    assert_eq!(
+        serde_json::from_value::<WsControl>(json!({ "type": "visibility", "visible": true }))
+            .unwrap(),
+        WsControl::Visibility {
+            visible: true,
+            surface: None,
         }
     );
     let mut ids = BTreeMap::new();

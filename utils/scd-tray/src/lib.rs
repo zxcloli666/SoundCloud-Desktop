@@ -60,6 +60,7 @@ pub use crate::menu::{
     MenuChange, MenuEntry, MenuItemId, MenuQuality, MenuState, build_menu, diff_menu,
     truncate_chars, truncate_tooltip,
 };
+pub use crate::menu_panel::VisibilityCallback;
 pub use crate::menu_placement::{
     MACOS_REOPEN_GUARD, MenuGuard, MonitorBounds, TRAY_MENU_GAP_MACOS, TRAY_MENU_GAP_WINDOWS,
     TRAY_MENU_INITIAL_HEIGHT, TRAY_MENU_LABEL, TRAY_MENU_MARGIN, TRAY_MENU_WIDTH_MACOS,
