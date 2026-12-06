@@ -28,6 +28,27 @@ import { searchKo } from './locales/search/ko';
 import { searchPt } from './locales/search/pt';
 import { searchRu } from './locales/search/ru';
 import { searchTr } from './locales/search/tr';
+import { settingsCoreEn } from './locales/settings/core/en';
+import { settingsCoreEs } from './locales/settings/core/es';
+import { settingsCoreFr } from './locales/settings/core/fr';
+import { settingsCoreKo } from './locales/settings/core/ko';
+import { settingsCorePt } from './locales/settings/core/pt';
+import { settingsCoreRu } from './locales/settings/core/ru';
+import { settingsCoreTr } from './locales/settings/core/tr';
+import { settingsExtraEn } from './locales/settings/extra/en';
+import { settingsExtraEs } from './locales/settings/extra/es';
+import { settingsExtraFr } from './locales/settings/extra/fr';
+import { settingsExtraKo } from './locales/settings/extra/ko';
+import { settingsExtraPt } from './locales/settings/extra/pt';
+import { settingsExtraRu } from './locales/settings/extra/ru';
+import { settingsExtraTr } from './locales/settings/extra/tr';
+import { soundEn } from './locales/sound/en';
+import { soundEs } from './locales/sound/es';
+import { soundFr } from './locales/sound/fr';
+import { soundKo } from './locales/sound/ko';
+import { soundPt } from './locales/sound/pt';
+import { soundRu } from './locales/sound/ru';
+import { soundTr } from './locales/sound/tr';
 import { tr as baseTr } from './locales/tr';
 import { trackEn } from './locales/track/en';
 import { trackEs } from './locales/track/es';
@@ -37,18 +58,81 @@ import { trackPt } from './locales/track/pt';
 import { trackRu } from './locales/track/ru';
 import { trackTr } from './locales/track/tr';
 
-const en = { ...baseEn, ...libraryEn, ...searchEn, ...collectionEn, ...trackEn };
+const en = {
+  ...baseEn,
+  ...libraryEn,
+  ...searchEn,
+  ...collectionEn,
+  ...trackEn,
+  ...soundEn,
+  ...settingsCoreEn,
+  ...settingsExtraEn,
+};
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
 
 const LOCALES: Record<Language, Messages> = {
   en,
-  ru: { ...baseRu, ...libraryRu, ...searchRu, ...collectionRu, ...trackRu },
-  tr: { ...baseTr, ...libraryTr, ...searchTr, ...collectionTr, ...trackTr },
-  ko: { ...baseKo, ...libraryKo, ...searchKo, ...collectionKo, ...trackKo },
-  pt: { ...basePt, ...libraryPt, ...searchPt, ...collectionPt, ...trackPt },
-  es: { ...baseEs, ...libraryEs, ...searchEs, ...collectionEs, ...trackEs },
-  fr: { ...baseFr, ...libraryFr, ...searchFr, ...collectionFr, ...trackFr },
+  ru: {
+    ...baseRu,
+    ...libraryRu,
+    ...searchRu,
+    ...collectionRu,
+    ...trackRu,
+    ...soundRu,
+    ...settingsCoreRu,
+    ...settingsExtraRu,
+  },
+  tr: {
+    ...baseTr,
+    ...libraryTr,
+    ...searchTr,
+    ...collectionTr,
+    ...trackTr,
+    ...soundTr,
+    ...settingsCoreTr,
+    ...settingsExtraTr,
+  },
+  ko: {
+    ...baseKo,
+    ...libraryKo,
+    ...searchKo,
+    ...collectionKo,
+    ...trackKo,
+    ...soundKo,
+    ...settingsCoreKo,
+    ...settingsExtraKo,
+  },
+  pt: {
+    ...basePt,
+    ...libraryPt,
+    ...searchPt,
+    ...collectionPt,
+    ...trackPt,
+    ...soundPt,
+    ...settingsCorePt,
+    ...settingsExtraPt,
+  },
+  es: {
+    ...baseEs,
+    ...libraryEs,
+    ...searchEs,
+    ...collectionEs,
+    ...trackEs,
+    ...soundEs,
+    ...settingsCoreEs,
+    ...settingsExtraEs,
+  },
+  fr: {
+    ...baseFr,
+    ...libraryFr,
+    ...searchFr,
+    ...collectionFr,
+    ...trackFr,
+    ...soundFr,
+    ...settingsCoreFr,
+    ...settingsExtraFr,
+  },
 };
 
 export function translate(

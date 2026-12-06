@@ -1,0 +1,54 @@
+.set-range {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.set-range::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  appearance: none;
+  box-shadow:
+    0 1px 4px rgb(var(--shade) / calc(0.45 * var(--shade-alpha))),
+    0 0 0 0.5px rgb(var(--shade) / 0.2);
+}
+
+.set-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--set-well);
+  color: rgb(var(--ink) / 0.72);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.set-chip[data-tone="ok"] {
+  background: rgb(var(--ok) / 0.14);
+  color: rgb(var(--ok));
+}
+
+.set-chip[data-tone="warn"] {
+  background: rgb(var(--warn) / 0.14);
+  color: rgb(var(--warn));
+}
+
+.set-chip[data-tone="bad"] {
+  background: rgb(var(--bad) / 0.14);
+  color: rgb(var(--bad));
+}
+
+.set-chip[data-tone="accent"] {
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+}

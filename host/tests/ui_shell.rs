@@ -12,7 +12,13 @@ async fn shell_overlay_rpcs_update_slice_and_close_in_priority_order() {
     let snapshot = subscribe(&mut socket, &[UI_SHELL_KEY, UI_TOASTS_KEY]).await;
     assert_eq!(
         *slice(&snapshot, UI_SHELL_KEY),
-        json!({ "queueOpen": false, "lyricsOpen": false, "shortcutsOpen": false })
+        json!({
+            "queueOpen": false,
+            "lyricsOpen": false,
+            "shortcutsOpen": false,
+            "soundOpen": false,
+            "soundSection": "main"
+        })
     );
     assert_eq!(*slice(&snapshot, UI_TOASTS_KEY), json!([]));
 
@@ -40,6 +46,20 @@ async fn shell_overlay_rpcs_update_slice_and_close_in_priority_order() {
         next_slice(&mut socket, UI_SHELL_KEY).await["shortcutsOpen"],
         true
     );
+
+    let sound = fixture
+        .rpc(&cookie, "ui.open_sound_section", json!({ "section": "eq" }))
+        .await;
+    assert_eq!(sound["soundOpen"], true);
+    assert_eq!(sound["soundSection"], "eq");
+    assert_eq!(
+        next_slice(&mut socket, UI_SHELL_KEY).await["soundOpen"],
+        true
+    );
+
+    let after_sound = fixture.rpc(&cookie, "ui.close_overlay", json!(null)).await;
+    assert_eq!(after_sound["soundOpen"], false);
+    assert_eq!(after_sound["shortcutsOpen"], true);
 
     let after_first = fixture.rpc(&cookie, "ui.close_overlay", json!(null)).await;
     assert_eq!(after_first["shortcutsOpen"], false);

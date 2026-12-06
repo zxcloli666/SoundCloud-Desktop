@@ -3,7 +3,8 @@ use axum::extract::State;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::response::Response;
 use sc_app::Feed;
-use sc_rpc::{ClientMsg, ServerMsg};
+use sc_rpc::ClientMsg;
+use serde::Serialize;
 use tokio::sync::mpsc;
 
 use crate::auth::Session;
@@ -34,7 +35,7 @@ async fn run(
                         match message {
                             StreamMsg::Listen { streams: names } => {
                                 let answer = streams.listen(names);
-                                if socket.send(Message::Text(answer.into())).await.is_err() {
+                                if send(&mut socket, &answer).await.is_err() {
                                     break;
                                 }
                             }
@@ -76,7 +77,7 @@ async fn run(
     }
 }
 
-async fn send(socket: &mut WebSocket, message: &ServerMsg) -> Result<(), axum::Error> {
+async fn send<T: Serialize>(socket: &mut WebSocket, message: &T) -> Result<(), axum::Error> {
     let text = serde_json::to_string(message).expect("push message serializes");
     socket.send(Message::Text(text.into())).await
 }

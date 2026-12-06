@@ -18,7 +18,7 @@ let url = server.issue_url();
 - HTTP endpoints:
   - `POST /auth`: single-use 32-byte hex token (120 s TTL) -> `204` + `Set-Cookie: scd_session_<port>=...; HttpOnly; SameSite=Strict; Path=/`.
   - `POST /rpc/{method}`: JSON (2 MiB cap) or `application/octet-stream` (`app.bytes_limit`); maps `RpcError` (`unknown_method` 404, `bad_args` 400, `internal` 500, other 422, forbidden 403, wrong content-type 415, oversized 413).
-  - `GET /ws`: `sc_rpc::ClientMsg` (`subscribe`/`unsubscribe`) plus stream `listen`/`unlisten` (`streams` map + 1-byte stream id `1..=255` prefixed binary frames).
+  - `GET /ws`: `sc_rpc::ClientMsg` (`subscribe`/`unsubscribe`) plus `StreamMsg` (`listen`/`unlisten`) answered by `StreamsMsg` (`streams` map of 1-byte ids `1..=255`, then binary frames prefixed with that id); both are exported to `ui/src/core/gen/rpc.ts`.
   - `GET /m/{*rest}`: forwards to `app.serve(prefix, request)` without `Cookie`, adding `X-Content-Type-Options: nosniff` and sandbox CSP.
   - Fallback UI: `Ui::Embedded` (`ui/dist`, SPA fallback to `index.html`) or `Ui::dev(url)` (HTTP + Upgrade/HMR proxy).
 - Host/Origin guard rejecting anything outside `127.0.0.1:<port>` or `localhost:<port>` with `403`.

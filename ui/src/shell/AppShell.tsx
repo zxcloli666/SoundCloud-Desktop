@@ -4,6 +4,7 @@ import { ProfileScope } from '../core/profile';
 import { NowPlayingBar } from '../player/NowPlayingBar';
 import { PlaylistPickerModal } from '../playlist';
 import { usePathname } from '../router';
+import { SoundConsole } from '../sound';
 import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { KeybindingsModal, QueueDrawer, ThemeTryBar, ToastHost } from './ShellHosts';
@@ -106,6 +107,7 @@ export const AppShell = memo(function AppShell() {
       <ToastHost />
       <KeybindingsModal />
       <PlaylistPickerModal />
+      <SoundConsole />
       <div id="portal-root" />
     </div>
   );

@@ -10,6 +10,7 @@ use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
 use ts_rs::TS;
 
+use crate::ui_settings::SoundSection;
 use crate::ui_toasts::toast_from_event;
 
 pub const UI_SHELL_KEY: &str = "ui.shell";
@@ -24,12 +25,20 @@ pub struct ShellState {
     pub queue_open: bool,
     pub lyrics_open: bool,
     pub shortcuts_open: bool,
+    pub sound_open: bool,
+    pub sound_section: SoundSection,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct ShellOpenArgs {
     pub open: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct SoundSectionArgs {
+    pub section: SoundSection,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -145,6 +154,9 @@ pub fn register(app: &mut Builder) -> AbortHandle {
     app.method("ui.toggle_lyrics", toggle_lyrics);
     app.method("ui.set_shortcuts_open", set_shortcuts_open);
     app.method("ui.toggle_shortcuts", toggle_shortcuts);
+    app.method("ui.set_sound_open", set_sound_open);
+    app.method("ui.toggle_sound", toggle_sound);
+    app.method("ui.open_sound_section", open_sound_section);
     app.method("ui.close_overlay", close_overlay);
     app.method("ui.dismiss_toast", dismiss_toast);
 
@@ -203,9 +215,30 @@ async fn toggle_shortcuts(app: App, _: ()) -> Result<ShellState, RpcError> {
     }))
 }
 
+async fn set_sound_open(app: App, args: ShellOpenArgs) -> Result<ShellState, RpcError> {
+    Ok(app.state::<ShellController>().update_shell(|s| {
+        s.sound_open = args.open;
+    }))
+}
+
+async fn toggle_sound(app: App, _: ()) -> Result<ShellState, RpcError> {
+    Ok(app.state::<ShellController>().update_shell(|s| {
+        s.sound_open = !s.sound_open;
+    }))
+}
+
+async fn open_sound_section(app: App, args: SoundSectionArgs) -> Result<ShellState, RpcError> {
+    Ok(app.state::<ShellController>().update_shell(|s| {
+        s.sound_open = true;
+        s.sound_section = args.section;
+    }))
+}
+
 async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
     Ok(app.state::<ShellController>().update_shell(|s| {
-        if s.shortcuts_open {
+        if s.sound_open {
+            s.sound_open = false;
+        } else if s.shortcuts_open {
             s.shortcuts_open = false;
         } else if s.lyrics_open {
             s.lyrics_open = false;

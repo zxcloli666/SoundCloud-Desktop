@@ -36,6 +36,7 @@ mod ui_picker;
 mod ui_player;
 mod ui_playlist;
 mod ui_search;
+mod ui_settings;
 mod ui_shell;
 mod ui_toasts;
 mod ui_track;
@@ -105,8 +106,14 @@ pub use ui_search::{
     UI_SEARCH_COLLECTIONS_KEY, UI_SEARCH_HEADER_KEY, UI_SEARCH_LYRICS_KEY, UI_SEARCH_MOMENTS_KEY,
     UI_SEARCH_STATE_KEY, UI_SEARCH_STRIPS_KEY, UI_SEARCH_TRACKS_KEY,
 };
+pub use ui_settings::{
+    SettingsMountArgs, SettingsSearchArgs, SettingsSearchHit, SettingsSearchKind,
+    SettingsSearchView, SettingsStorageView, SoundSection, UI_SETTINGS_SEARCH_KEY,
+    UI_SETTINGS_STORAGE_KEY, catalog as settings_catalog, phrases_for as settings_phrases_for,
+};
 pub use ui_shell::{
-    ShellOpenArgs, ShellState, ShellToast, ToastIdArgs, ToastTone, UI_SHELL_KEY, UI_TOASTS_KEY,
+    ShellOpenArgs, ShellState, ShellToast, SoundSectionArgs, ToastIdArgs, ToastTone, UI_SHELL_KEY,
+    UI_TOASTS_KEY,
 };
 pub use ui_track::{
     MomentEmojiCount, MomentMarkView, TrackCommentItem, TrackCommentUrnArgs, TrackCommentsView,

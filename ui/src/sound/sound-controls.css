@@ -1,0 +1,224 @@
+.sound-eq-stage {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  min-height: 152px;
+}
+
+.sound-preamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 52px;
+  padding: 6px 4px;
+  border: 1px solid rgb(var(--ink) / 0.07);
+  border-radius: 11px;
+  background: rgb(var(--ink) / 0.03);
+}
+
+.sound-preamp[data-clipping="true"] {
+  border-color: rgb(var(--bad) / 0.45);
+}
+
+.sound-preamp__val {
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.72);
+}
+
+.sound-preamp__auto {
+  border: 0;
+  border-radius: 6px;
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.72);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.sound-preamp__auto[data-active="true"] {
+  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  color: var(--color-accent);
+}
+
+.sound-curve-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 152px;
+  border: 1px solid rgb(var(--ink) / 0.07);
+  border-radius: 12px;
+  background: rgb(var(--surface) / 0.7);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.sound-spectrum {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.sound-curve-svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.sound-bands {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
+  font-size: 10px;
+  text-align: center;
+  color: rgb(var(--ink) / 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.sound-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sound-preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.68);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sound-preset:hover {
+  border-color: rgb(var(--ink) / 0.2);
+  color: rgb(var(--ink));
+}
+
+.sound-preset[data-active="true"] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+}
+
+.sound-preset__del {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0 2px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.sound-transfer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  border-radius: 12px;
+  background: rgb(var(--surface) / 0.65);
+}
+
+.sound-foot-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  border-radius: 14px;
+  background: rgb(var(--ink) / 0.03);
+}
+
+.sound-foot-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.75);
+}
+
+.sound-foot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sound-mini-btn {
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  border-radius: 7px;
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.78);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sound-mini-btn:hover {
+  border-color: rgb(var(--ink) / 0.24);
+  color: rgb(var(--ink));
+}
+
+.sound-mini-btn[data-active="true"] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  color: var(--color-accent);
+}
+
+.sound-live-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: radial-gradient(
+    80% 100% at 15% 50%,
+    color-mix(in srgb, var(--color-accent) 22%, transparent),
+    rgb(var(--ink) / 0.04)
+  );
+  border: 1px solid rgb(var(--ink) / 0.08);
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.88);
+}
+
+.sound-manual-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgb(var(--ink) / 0.03);
+}
+
+.sound-manual-cell__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.75);
+}

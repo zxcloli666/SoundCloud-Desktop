@@ -10,4 +10,5 @@ mod ui;
 mod ws;
 
 pub use server::Server;
+pub use streams::{StreamMsg, StreamsMsg};
 pub use ui::Ui;

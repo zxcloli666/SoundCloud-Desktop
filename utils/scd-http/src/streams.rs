@@ -1,19 +1,25 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use axum::body::Bytes;
 use sc_app::{App, Scope};
-use serde::Deserialize;
-use serde_json::json;
+use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
 use tokio::task::AbortHandle;
+use ts_rs::TS;
 
 const BACKLOG: usize = 64;
 
-#[derive(Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum StreamMsg {
     Listen { streams: Vec<String> },
     Unlisten { streams: Vec<String> },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum StreamsMsg {
+    Streams { ids: BTreeMap<String, u8> },
 }
 
 struct Live {
@@ -40,11 +46,11 @@ impl Streams {
         (streams, receiver)
     }
 
-    pub fn listen(&mut self, names: Vec<String>) -> String {
-        let mut ids = serde_json::Map::new();
+    pub fn listen(&mut self, names: Vec<String>) -> StreamsMsg {
+        let mut ids = BTreeMap::new();
         for name in names {
             if let Some(id) = self.id_of(&name) {
-                ids.insert(name, json!(id));
+                ids.insert(name, id);
                 continue;
             }
             let Some(id) = (1..=u8::MAX).find(|id| !self.live.contains_key(id)) else {
@@ -64,7 +70,7 @@ impl Streams {
                     }
                 }
             });
-            ids.insert(name.clone(), json!(id));
+            ids.insert(name.clone(), id);
             self.live.insert(
                 id,
                 Live {
@@ -73,7 +79,7 @@ impl Streams {
                 },
             );
         }
-        json!({ "type": "streams", "ids": ids }).to_string()
+        StreamsMsg::Streams { ids }
     }
 
     pub fn unlisten(&mut self, names: &[String]) {

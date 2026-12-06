@@ -125,4 +125,6 @@ pub const NAMED: &[&str] = &[
     "LibraryLayoutView",
     "LibraryHubView",
     "LibraryCollectionView",
+    "StreamMsg",
+    "StreamsMsg",
 ];

@@ -3,14 +3,16 @@ mod common;
 mod support;
 
 use support::gone::GONE;
-use support::keys::{EVENTS, PLAYLIST_ALBUM_METHODS, SEARCH_METHODS, SLICES, TRACK_METHODS};
+use support::keys::{
+    EVENTS, PLAYLIST_ALBUM_METHODS, SEARCH_METHODS, SETTINGS_METHODS, SLICES, TRACK_METHODS,
+};
 use support::methods::{FIRST, SECOND};
 use support::types::NAMED;
 
 #[tokio::test]
 async fn export_typescript() {
     let fixture = common::start().await;
-    let ts = fixture.host.app().typescript();
+    let ts = fixture.host.typescript();
     assert!(
         ts.contains("\"app.info\": { args: null, out: AppInfo };"),
         "{ts}"
@@ -21,6 +23,7 @@ async fn export_typescript() {
         SEARCH_METHODS,
         PLAYLIST_ALBUM_METHODS,
         TRACK_METHODS,
+        SETTINGS_METHODS,
         SLICES,
         EVENTS,
     ]
@@ -62,7 +65,7 @@ async fn export_typescript() {
         assert!(names.contains(name), "{name} missing");
     }
     if let Ok(dir) = std::env::var("SC_TS_OUT") {
-        let path = fixture.host.app().write_typescript(dir.as_ref()).unwrap();
+        let path = fixture.host.write_typescript(dir.as_ref()).unwrap();
         println!("wrote {}", path.display());
     }
 }

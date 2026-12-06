@@ -119,3 +119,36 @@ async fn ids_are_not_reused_while_live_and_not_shared_between_sockets() {
     let id = ids["test.warm"].as_u64().unwrap() as u8;
     assert_eq!(frame(&mut other).await, [id, 5]);
 }
+
+#[test]
+fn stream_wire_types_match_json_shape() {
+    use scd_http::{StreamMsg, StreamsMsg};
+    use std::collections::BTreeMap;
+
+    let listen = StreamMsg::Listen {
+        streams: vec!["player.spectrum".to_owned()],
+    };
+    assert_eq!(
+        serde_json::to_value(&listen).unwrap(),
+        json!({ "type": "listen", "streams": ["player.spectrum"] })
+    );
+    assert_eq!(
+        serde_json::from_value::<StreamMsg>(json!({
+            "type": "unlisten",
+            "streams": ["player.spectrum"]
+        }))
+        .unwrap(),
+        StreamMsg::Unlisten {
+            streams: vec!["player.spectrum".to_owned()],
+        }
+    );
+    let mut ids = BTreeMap::new();
+    ids.insert("player.spectrum".to_owned(), 1);
+    let answer = StreamsMsg::Streams { ids };
+    let wire = serde_json::to_value(&answer).unwrap();
+    assert_eq!(
+        wire,
+        json!({ "type": "streams", "ids": { "player.spectrum": 1 } })
+    );
+    assert_eq!(serde_json::from_value::<StreamsMsg>(wire).unwrap(), answer);
+}

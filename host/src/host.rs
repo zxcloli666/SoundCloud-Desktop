@@ -1,5 +1,7 @@
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::{fs, io};
 
 use sc_app::{App, Config, Ports, Window};
 use sc_app_icon::AppIcon;
@@ -14,7 +16,7 @@ use scd_chat::DockHandle;
 use scd_dialogs::NativePicker;
 use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
-use scd_http::{Server, Ui};
+use scd_http::{Server, StreamMsg, StreamsMsg, Ui};
 use scd_instance::InstanceHandle;
 use scd_keychain::KeychainHandle;
 use scd_media_keys::MediaKeysHandle;
@@ -30,6 +32,7 @@ use scd_wallpaper::WallpaperHandle;
 use tokio::runtime::Handle;
 use tokio::sync::watch;
 use tokio::task::AbortHandle;
+use ts_rs::TS;
 
 use crate::error::StartError;
 use crate::modules;
@@ -97,6 +100,7 @@ impl Host {
         let playlist_slices = crate::ui_playlist::register(&mut builder);
         let album_slices = crate::ui_album::register(&mut builder);
         let track_slices = crate::ui_track::register(&mut builder);
+        let settings_slices = crate::ui_settings::register(&mut builder);
         crate::ui_picker::register(&mut builder);
         let app = builder.build();
         handles.tasks.push(crate::ui_home::bind(&app, home_slices));
@@ -115,6 +119,9 @@ impl Host {
         handles
             .tasks
             .push(crate::ui_track::bind(&app, track_slices));
+        handles
+            .tasks
+            .push(crate::ui_settings::bind(&app, settings_slices));
         handles.tasks.push(crate::ui_picker::bind(&app));
         scd_voice_agent::bind(&app);
         crate::news::bind(&app);
@@ -162,6 +169,26 @@ impl Host {
 
     pub fn app(&self) -> &App {
         &self.app
+    }
+
+    pub fn typescript(&self) -> String {
+        let base = self.app.typescript();
+        let Some((head, tail)) = base.split_once("\n\nexport type Methods = {\n") else {
+            return base;
+        };
+        let cfg = ts_rs::Config::new().with_large_int("number");
+        let mut decls: Vec<String> = head.lines().map(str::to_owned).collect();
+        decls.push(format!("export {}", StreamMsg::decl(&cfg)));
+        decls.push(format!("export {}", StreamsMsg::decl(&cfg)));
+        decls.sort();
+        format!("{}\n\nexport type Methods = {{\n{tail}", decls.join("\n"))
+    }
+
+    pub fn write_typescript(&self, dir: &Path) -> io::Result<PathBuf> {
+        fs::create_dir_all(dir)?;
+        let path = dir.join("rpc.ts");
+        fs::write(&path, self.typescript())?;
+        Ok(path)
     }
 
     pub fn issue_url(&self) -> String {
