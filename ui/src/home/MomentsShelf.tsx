@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
+import { setPendingMomentStart } from '../moments';
 import { navigate } from '../router';
 import { Button, formatTime, imageProxyUrl, MomentsIcon } from '../ui';
 import './MomentsShelf.css';
@@ -30,7 +31,7 @@ const FanTile = memo(function FanTile({ urn, tilt }: { urn: string; tilt: number
   }, [track, urn]);
 
   const onOpen = useCallback(() => {
-    void rpc('library.open', { key: { list: 'moments', start: urn } }).catch(() => {});
+    setPendingMomentStart(urn);
     navigate('/moments');
   }, [urn]);
 

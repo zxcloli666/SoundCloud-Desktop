@@ -1,0 +1,238 @@
+.mo-card {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 64px 56px;
+}
+
+.mo-card__layout {
+  display: flex;
+  width: 100%;
+  max-width: 1060px;
+  align-items: center;
+  gap: 52px;
+}
+
+.mo-cover {
+  position: relative;
+  width: min(56vh, 42vw, 480px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  border-radius: 28px;
+  background: rgb(var(--ink) / 0.05);
+  box-shadow:
+    0 30px 80px rgb(var(--shade) / calc(0.55 * var(--shade-alpha))),
+    0 0 0 1px rgb(var(--ink) / 0.1);
+  cursor: pointer;
+}
+
+.mo-cover__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mo-cover__fb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: rgb(var(--ink) / 0.22);
+}
+
+.mo-cover__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.34);
+  transition: background 0.25s ease;
+}
+
+.mo-cover__scrim.is-playing {
+  background: rgb(0 0 0 / 0);
+}
+
+.mo-cover:hover .mo-cover__scrim.is-playing {
+  background: rgb(0 0 0 / 0.28);
+}
+
+.mo-cover__btn {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b0b0e;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.mo-cover__btn.is-playing {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.mo-cover:hover .mo-cover__btn.is-playing {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.mo-cover__failed {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mo-cover__vload {
+  top: 16px;
+  right: 16px;
+}
+
+.mo-cover__handed {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.mo-eq {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 4;
+  display: flex;
+  height: 20px;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.mo-eq i {
+  display: block;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: #fff;
+  transform-origin: bottom;
+  animation: mo-eq 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes mo-eq {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.mo-info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mo-title {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 38px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+  cursor: pointer;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mo-artist {
+  margin-top: 8px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.55);
+  cursor: pointer;
+  text-align: left;
+}
+
+.mo-artist:hover {
+  color: rgb(var(--ink) / 0.92);
+}
+
+.mo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mo-circle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.72);
+  cursor: pointer;
+}
+
+.mo-circle:hover {
+  background: rgb(var(--ink) / 0.12);
+  color: rgb(var(--ink));
+}
+
+.mo-circle.is-liked {
+  color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+.mo-full-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    0 6px 24px var(--color-accent-glow),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.mo-full-btn:hover {
+  background: var(--color-accent-hover);
+}

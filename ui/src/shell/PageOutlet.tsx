@@ -1,11 +1,14 @@
 import { memo, type ReactNode, type RefObject, useEffect, useState } from 'react';
 import { AlbumPage } from '../album';
 import { rpc, useSlice } from '../core';
+import { DiscoverPage } from '../discover';
 import { HomePage } from '../home';
 import { type MessageKey, useT } from '../i18n';
 import { LibraryCollectionPage, LibraryPage } from '../library';
+import { MomentsPage } from '../moments';
 import { ArtistPage, UserPage } from '../people';
 import { PlaylistPage } from '../playlist';
+import { RecapPage } from '../recap';
 import { goBack, navigate, type RouteMatch, startupPath, useCanGoBack, useRoute } from '../router';
 import { SearchPage } from '../search';
 import { SettingsPage } from '../settings';
@@ -127,6 +130,9 @@ export const PageOutlet = memo(function PageOutlet() {
   if (route.kind === 'index') return null;
 
   if (route.kind === 'home') return <HomePage />;
+  if (route.kind === 'discover') return <DiscoverPage />;
+  if (route.kind === 'moments') return <MomentsPage />;
+  if (route.kind === 'recap') return <RecapPage />;
   if (route.kind === 'search') return <SearchPage />;
   if (route.kind === 'library') return <LibraryPage />;
   if (route.kind === 'librarySection') {

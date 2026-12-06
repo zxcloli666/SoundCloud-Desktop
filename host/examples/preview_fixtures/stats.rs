@@ -94,7 +94,7 @@ pub fn stats_json(hit: &Hit, all: &[Value]) -> String {
         })
         .collect();
     let mut rhythm = Vec::new();
-    for wd in 0..7 {
+    for wd in 1..=7 {
         for hr in [9, 12, 15, 18, 20, 21, 22, 23, 0, 1] {
             let weight = if hr >= 20 || hr <= 1 { 6 } else { 2 };
             let plays = ((wd + hr) as u64 % 5 + weight) * mult;

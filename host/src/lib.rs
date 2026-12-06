@@ -31,12 +31,15 @@ mod tray_state;
 mod ui_album;
 mod ui_artist;
 mod ui_collection;
+mod ui_discover;
 mod ui_gate;
 mod ui_home;
 mod ui_library;
+mod ui_moments;
 mod ui_picker;
 mod ui_player;
 mod ui_playlist;
+mod ui_recap;
 mod ui_search;
 mod ui_settings;
 mod ui_shell;
@@ -71,6 +74,18 @@ pub use ui_artist::{
 pub use ui_collection::{
     CollectionLikeView, CollectionPlayView, CollectionSaveView, CollectionTrackItem,
 };
+pub use ui_discover::{
+    DiscoverAlbumCard, DiscoverAlbumKindArgs, DiscoverAlbumKindFilter, DiscoverAlbumSortArgs,
+    DiscoverArtistCard, DiscoverArtistSortArgs, DiscoverArtistTagArgs, DiscoverAtlasBoxArgs,
+    DiscoverAtlasNode, DiscoverAtlasView, DiscoverCatalogView, DiscoverEnergyBand,
+    DiscoverFeaturedItem, DiscoverFeaturedView, DiscoverGenreArgs, DiscoverIdArgs,
+    DiscoverMountArgs, DiscoverPlayStationItemArgs, DiscoverPlayTerritoryArgs, DiscoverQueryArgs,
+    DiscoverRetryArgs, DiscoverRetryScope, DiscoverSpotlightItem, DiscoverStationTab,
+    DiscoverStationTabArgs, DiscoverStationTrack, DiscoverStationsView, DiscoverTab,
+    DiscoverTabArgs, DiscoverTerritoryTrack, DiscoverTerritoryView, DiscoverYearBucket,
+    UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY, UI_DISCOVER_FEATURED_KEY,
+    UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
+};
 pub use ui_home::{
     HomeArchiveShelf, HomeArchiveView, HomeBlock, HomeBlockEntry, HomeLayoutView, HomeMomentsView,
     HomeMountArgs, HomePlayShelfArgs, HomePlayStationRowArgs, HomeReleasesView, HomeShelfArgs,
@@ -90,6 +105,10 @@ pub use ui_library::{
     LibraryToggleBlockArgs, LibraryTrackItem, LibraryUserItem, LibraryWaitRail,
     UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY, UI_LIBRARY_LAYOUT_KEY,
 };
+pub use ui_moments::{
+    MomentCardView, MomentPeekView, MomentRailDot, MomentRailState, MomentsMountArgs,
+    MomentsSeekArgs, MomentsStatus, MomentsStepArgs, MomentsUrnArgs, MomentsView, UI_MOMENTS_KEY,
+};
 pub use ui_picker::{
     PickerCreateArgs, PickerPlaceArgs, PickerPlaylistItem, PickerQueryArgs, PickerToggleArgs,
     PlaylistPickerView, UI_PLAYLIST_PICKER_KEY,
@@ -107,6 +126,10 @@ pub use ui_playlist::{
     RibbonBar, UI_PLAYLIST_CURATOR_KEY, UI_PLAYLIST_HERO_KEY, UI_PLAYLIST_LEDGER_KEY,
     UI_PLAYLIST_LIKE_KEY, UI_PLAYLIST_MORE_KEY, UI_PLAYLIST_PLAY_KEY, UI_PLAYLIST_RIBBON_KEY,
     UI_PLAYLIST_SAVE_KEY, UI_PLAYLIST_TRACKS_KEY,
+};
+pub use ui_recap::{
+    RecapGotoArgs, RecapHeldArgs, RecapMountArgs, RecapShareArgs, RecapStepArgs, RecapView,
+    UI_RECAP_KEY,
 };
 pub use ui_search::{
     SearchCollectionItem, SearchCollectionKind, SearchCollectionsView, SearchEntityChip,

@@ -8,6 +8,13 @@ import { collectionKo } from './locales/collection/ko';
 import { collectionPt } from './locales/collection/pt';
 import { collectionRu } from './locales/collection/ru';
 import { collectionTr } from './locales/collection/tr';
+import { discoverEn } from './locales/discover/en';
+import { discoverEs } from './locales/discover/es';
+import { discoverFr } from './locales/discover/fr';
+import { discoverKo } from './locales/discover/ko';
+import { discoverPt } from './locales/discover/pt';
+import { discoverRu } from './locales/discover/ru';
+import { discoverTr } from './locales/discover/tr';
 import { en as baseEn } from './locales/en';
 import { es as baseEs } from './locales/es';
 import { fr as baseFr } from './locales/fr';
@@ -71,6 +78,7 @@ const en = {
   ...searchEn,
   ...collectionEn,
   ...trackEn,
+  ...discoverEn,
   ...peopleEn,
   ...soundEn,
   ...settingsCoreEn,
@@ -87,6 +95,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchRu,
     ...collectionRu,
     ...trackRu,
+    ...discoverRu,
     ...peopleRu,
     ...soundRu,
     ...settingsCoreRu,
@@ -98,6 +107,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchTr,
     ...collectionTr,
     ...trackTr,
+    ...discoverTr,
     ...peopleTr,
     ...soundTr,
     ...settingsCoreTr,
@@ -109,6 +119,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchKo,
     ...collectionKo,
     ...trackKo,
+    ...discoverKo,
     ...peopleKo,
     ...soundKo,
     ...settingsCoreKo,
@@ -120,6 +131,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchPt,
     ...collectionPt,
     ...trackPt,
+    ...discoverPt,
     ...peoplePt,
     ...soundPt,
     ...settingsCorePt,
@@ -131,6 +143,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchEs,
     ...collectionEs,
     ...trackEs,
+    ...discoverEs,
     ...peopleEs,
     ...soundEs,
     ...settingsCoreEs,
@@ -142,6 +155,7 @@ const LOCALES: Record<Language, Messages> = {
     ...searchFr,
     ...collectionFr,
     ...trackFr,
+    ...discoverFr,
     ...peopleFr,
     ...soundFr,
     ...settingsCoreFr,

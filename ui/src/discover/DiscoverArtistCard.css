@@ -1,0 +1,218 @@
+.ds-ar-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 16px 12px 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+  transition: transform 200ms var(--ease-apple);
+}
+
+.ds-ar-card:hover {
+  background: var(--color-bg-glass);
+  border-color: var(--color-border-glass);
+  transform: translateY(-2px);
+}
+
+.ds-ar-card:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.ds-ar-card__avatar-wrap {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+}
+
+.ds-ar-card__aura {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  padding: 2.5px;
+  background: conic-gradient(
+    from 200deg,
+    var(--aura-1),
+    var(--aura-2),
+    var(--aura-3),
+    var(--aura-1)
+  );
+}
+
+.ds-ar-card__aura > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2px solid rgb(var(--paper));
+}
+
+.ds-ar-card__avatar {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ui-card-bg);
+  border: 1px solid var(--color-border-glass-hi);
+  color: var(--ui-subtle);
+}
+
+.ds-ar-card__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ds-ar-card__fb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: rgb(var(--surface));
+  color: var(--ui-subtle);
+}
+
+.ds-ar-card__star {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.72);
+  color: var(--color-accent);
+}
+
+.ds-ar-card__play {
+  position: absolute;
+  left: -4px;
+  bottom: -2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 160ms var(--ease-apple);
+}
+
+.ds-ar-card:hover .ds-ar-card__play,
+.ds-ar-card:focus-within .ds-ar-card__play {
+  opacity: 1;
+}
+
+.ds-ar-card__name-row {
+  margin-top: 11px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ds-ar-card__name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ui-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-ar-card__verified {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--info));
+  color: #ffffff;
+}
+
+.ds-ar-card__meta {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-muted);
+}
+
+.ds-ar-card__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ds-ar-card__tags {
+  margin-top: 9px;
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ds-ar-card__tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.06);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ui-muted);
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-ar-card__foot {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-muted);
+}
+
+.ds-ar-card__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ds-ar-card__stat strong {
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.ds-ar-card__trend {
+  color: var(--ui-subtle);
+}

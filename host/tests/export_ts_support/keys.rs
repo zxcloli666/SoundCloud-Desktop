@@ -179,6 +179,13 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_USER_TRACKS_KEY,
     scd_host::UI_USER_PLAYLISTS_KEY,
     scd_host::UI_USER_CONNECTIONS_KEY,
+    scd_host::UI_DISCOVER_ATLAS_KEY,
+    scd_host::UI_DISCOVER_TERRITORY_KEY,
+    scd_host::UI_DISCOVER_FEATURED_KEY,
+    scd_host::UI_DISCOVER_STATIONS_KEY,
+    scd_host::UI_DISCOVER_CATALOG_KEY,
+    scd_host::UI_MOMENTS_KEY,
+    scd_host::UI_RECAP_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[

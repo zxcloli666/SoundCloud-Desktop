@@ -13,7 +13,7 @@ import './VirtualList.css';
 export type VirtualGridProps<T> = {
   items: ReadonlyArray<T>;
   minColumnWidth: number;
-  rowHeight: number;
+  rowHeight: number | ((columnWidth: number) => number);
   gap?: number;
   overscan?: number;
   initialCount?: number;
@@ -26,6 +26,7 @@ export type VirtualGridProps<T> = {
 };
 
 type Range = { start: number; end: number };
+type GridMeasure = { cols: number; colWidth: number };
 
 function sliceRange(
   scrollTop: number,
@@ -113,24 +114,35 @@ export function VirtualGrid<T>({
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const onNearEndRef = useRef(onNearEnd);
   onNearEndRef.current = onNearEnd;
-  const [cols, setCols] = useState(4);
-  const rows = Math.ceil(items.length / cols);
-  const stride = rowHeight + gap;
+  const mainRef = useRef<HTMLElement | null>(null);
+  const offsetTopRef = useRef(0);
+  const viewportRef = useRef(0);
+
+  const [grid, setGrid] = useState<GridMeasure>({ cols: 4, colWidth: minColumnWidth });
+  const resolvedHeight =
+    typeof rowHeight === 'function' ? Math.ceil(rowHeight(grid.colWidth)) : rowHeight;
+  const rows = Math.ceil(items.length / grid.cols);
+  const stride = resolvedHeight + gap;
   const [range, setRange] = useState<Range>({
     start: 0,
     end: Math.min(rows, initialCount ?? 10),
   });
   const rangeRef = useRef(range);
   rangeRef.current = range;
-  const mainRef = useRef<HTMLElement | null>(null);
-  const offsetTopRef = useRef(0);
-  const viewportRef = useRef(0);
-  const widthRef = useRef(0);
 
   const measure = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    widthRef.current = el.clientWidth;
+    const width = el.clientWidth;
+    if (width > 0) {
+      const nextCols = Math.max(1, Math.floor((width + gap) / (minColumnWidth + gap)));
+      const nextColWidth = (width - gap * (nextCols - 1)) / nextCols;
+      setGrid((prev) =>
+        prev.cols === nextCols && Math.abs(prev.colWidth - nextColWidth) < 0.5
+          ? prev
+          : { cols: nextCols, colWidth: nextColWidth },
+      );
+    }
     if (useMainScroll) {
       const main = el.closest<HTMLElement>('[data-ui="main"], main');
       mainRef.current = main;
@@ -144,29 +156,23 @@ export function VirtualGrid<T>({
     mainRef.current = null;
     offsetTopRef.current = 0;
     viewportRef.current = el.clientHeight;
-  }, [useMainScroll]);
+  }, [gap, minColumnWidth, useMainScroll]);
 
   const update = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const width = widthRef.current || el.clientWidth;
-    const nextCols = Math.max(1, Math.floor((width + gap) / (minColumnWidth + gap)));
-    setCols((prev) => (prev === nextCols ? prev : nextCols));
-    const nextRows = Math.ceil(items.length / nextCols);
     let scrollTop = el.scrollTop;
     let viewport = viewportRef.current || el.clientHeight;
-    if (useMainScroll) {
-      const main = mainRef.current;
-      if (main) {
-        scrollTop = Math.max(0, main.scrollTop - offsetTopRef.current);
-        viewport = viewportRef.current || main.clientHeight;
-      }
+    if (useMainScroll && mainRef.current) {
+      scrollTop = Math.max(0, mainRef.current.scrollTop - offsetTopRef.current);
+      viewport = viewportRef.current || mainRef.current.clientHeight;
     }
+    const nextRows = Math.ceil(items.length / grid.cols);
     const next = sliceRange(scrollTop, viewport, nextRows, stride, overscan);
     if (rangeRef.current.start === next.start && rangeRef.current.end === next.end) return;
     rangeRef.current = next;
     setRange(next);
-  }, [gap, minColumnWidth, items.length, stride, overscan, useMainScroll]);
+  }, [grid.cols, items.length, stride, overscan, useMainScroll]);
 
   useLayoutEffect(() => {
     measure();
@@ -223,7 +229,10 @@ export function VirtualGrid<T>({
     });
     const ro = new ResizeObserver(onResize);
     ro.observe(scrollTarget);
-    if (scrollTarget !== el) ro.observe(el);
+    if (scrollTarget !== el) {
+      ro.observe(el);
+      if (scrollTarget.firstElementChild) ro.observe(scrollTarget.firstElementChild);
+    }
     scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       unsubVis();
@@ -248,8 +257,8 @@ export function VirtualGrid<T>({
           items={items}
           startRow={range.start}
           endRow={range.end}
-          cols={cols}
-          rowHeight={rowHeight}
+          cols={grid.cols}
+          rowHeight={resolvedHeight}
           gap={gap}
           getKey={getKey}
           renderItem={renderItem}

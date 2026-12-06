@@ -6,7 +6,8 @@ use support::gone::GONE;
 use support::keys::{EVENTS, SLICES};
 use support::methods::{FIRST, SECOND};
 use support::page_methods::{
-    PEOPLE_METHODS, PLAYLIST_ALBUM_METHODS, SEARCH_METHODS, SETTINGS_METHODS, TRACK_METHODS,
+    DISCOVER_METHODS, PEOPLE_METHODS, PLAYLIST_ALBUM_METHODS, SEARCH_METHODS, SETTINGS_METHODS,
+    TRACK_METHODS,
 };
 use support::types::NAMED;
 
@@ -26,6 +27,7 @@ async fn export_typescript() {
         TRACK_METHODS,
         SETTINGS_METHODS,
         PEOPLE_METHODS,
+        DISCOVER_METHODS,
         SLICES,
         EVENTS,
     ]
