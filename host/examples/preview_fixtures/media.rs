@@ -54,7 +54,7 @@ pub fn wav(samples: u32) -> String {
     String::from_utf8(bytes).expect("ascii wav bytes")
 }
 
-fn render_cover(palette: ([u8; 3], [u8; 3], [u8; 3])) -> Vec<u8> {
+pub fn render_cover(palette: ([u8; 3], [u8; 3], [u8; 3])) -> Vec<u8> {
     let size = 96u32;
     let mut img = RgbaImage::new(size, size);
     let (a, b, c) = palette;

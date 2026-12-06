@@ -26,6 +26,13 @@ import { libraryKo } from './locales/library/ko';
 import { libraryPt } from './locales/library/pt';
 import { libraryRu } from './locales/library/ru';
 import { libraryTr } from './locales/library/tr';
+import { offlineEn } from './locales/offline/en';
+import { offlineEs } from './locales/offline/es';
+import { offlineFr } from './locales/offline/fr';
+import { offlineKo } from './locales/offline/ko';
+import { offlinePt } from './locales/offline/pt';
+import { offlineRu } from './locales/offline/ru';
+import { offlineTr } from './locales/offline/tr';
 import { peopleEn } from './locales/people/en';
 import { peopleEs } from './locales/people/es';
 import { peopleFr } from './locales/people/fr';
@@ -75,6 +82,7 @@ import { trackTr } from './locales/track/tr';
 const en = {
   ...baseEn,
   ...libraryEn,
+  ...offlineEn,
   ...searchEn,
   ...collectionEn,
   ...trackEn,
@@ -92,6 +100,7 @@ const LOCALES: Record<Language, Messages> = {
   ru: {
     ...baseRu,
     ...libraryRu,
+    ...offlineRu,
     ...searchRu,
     ...collectionRu,
     ...trackRu,
@@ -104,6 +113,7 @@ const LOCALES: Record<Language, Messages> = {
   tr: {
     ...baseTr,
     ...libraryTr,
+    ...offlineTr,
     ...searchTr,
     ...collectionTr,
     ...trackTr,
@@ -116,6 +126,7 @@ const LOCALES: Record<Language, Messages> = {
   ko: {
     ...baseKo,
     ...libraryKo,
+    ...offlineKo,
     ...searchKo,
     ...collectionKo,
     ...trackKo,
@@ -128,6 +139,7 @@ const LOCALES: Record<Language, Messages> = {
   pt: {
     ...basePt,
     ...libraryPt,
+    ...offlinePt,
     ...searchPt,
     ...collectionPt,
     ...trackPt,
@@ -140,6 +152,7 @@ const LOCALES: Record<Language, Messages> = {
   es: {
     ...baseEs,
     ...libraryEs,
+    ...offlineEs,
     ...searchEs,
     ...collectionEs,
     ...trackEs,
@@ -152,6 +165,7 @@ const LOCALES: Record<Language, Messages> = {
   fr: {
     ...baseFr,
     ...libraryFr,
+    ...offlineFr,
     ...searchFr,
     ...collectionFr,
     ...trackFr,

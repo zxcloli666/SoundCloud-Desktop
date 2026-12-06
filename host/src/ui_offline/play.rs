@@ -1,0 +1,246 @@
+use std::collections::HashSet;
+use std::sync::PoisonError;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use sc_api::Api;
+use sc_app::App;
+use sc_cache::{Ask, Cache, Entry, PlaybackQuality, Priority};
+use sc_local::{Local, LocalPlayScope};
+use sc_model::Track;
+use sc_player::Player;
+use sc_rpc::RpcError;
+use serde_json::json;
+
+use super::args::{
+    OfflineClearArgs, OfflineLimitArgs, OfflinePlayArgs, OfflineReorderArgs, OfflineUrnArgs,
+};
+use super::controller::OfflineController;
+use super::types::{OfflineErrorCode, OfflineSection};
+
+pub(crate) async fn play(app: App, args: OfflinePlayArgs) -> Result<(), RpcError> {
+    let controller = app.state::<OfflineController>().clone();
+    let (section, mut queue) = {
+        let d = controller
+            .data
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        (
+            d.section,
+            d.playable_tracks
+                .iter()
+                .map(|t| (**t).clone())
+                .collect::<Vec<_>>(),
+        )
+    };
+    if section == OfflineSection::Local {
+        return app
+            .state::<Local>()
+            .play(args.urn, LocalPlayScope::View, None, None, args.shuffle);
+    }
+    if queue.is_empty() {
+        return Ok(());
+    }
+    if args.shuffle && queue.len() > 1 {
+        shuffle_slice(&mut queue);
+    }
+    let first = match args.urn {
+        Some(urn) => queue
+            .iter()
+            .find(|t| t.urn == urn)
+            .cloned()
+            .unwrap_or_else(|| queue[0].clone()),
+        None => queue[0].clone(),
+    };
+    app.state::<Player>().play(first, Some(queue), None);
+    Ok(())
+}
+
+pub(crate) async fn download_track(app: App, args: OfflineUrnArgs) -> Result<(), RpcError> {
+    let controller = app.state::<OfflineController>().clone();
+    let ask = {
+        let d = controller
+            .data
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        ask_of(d.track_by_urn.get(&args.urn).map(|t| t.as_ref()))
+    };
+    let cache = app.state::<Cache>().clone();
+    let req = cache.request_for(&args.urn, &ask, Priority::Playback, false);
+    cache
+        .save_offline(req, false)
+        .await
+        .map_err(|e| RpcError::new("cache", e))?;
+    controller.refresh_inventory(&app).await;
+    Ok(())
+}
+
+pub(crate) async fn refetch_track(app: App, args: OfflineUrnArgs) -> Result<(), RpcError> {
+    let controller = app.state::<OfflineController>().clone();
+    let ask = {
+        let d = controller
+            .data
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        ask_of(d.track_by_urn.get(&args.urn).map(|t| t.as_ref()))
+    };
+    let cache = app.state::<Cache>().clone();
+    let req = cache.request_for(&args.urn, &ask, Priority::Playback, true);
+    cache
+        .save_offline(req, true)
+        .await
+        .map_err(|e| RpcError::new("cache", e))?;
+    controller.refresh_inventory(&app).await;
+    Ok(())
+}
+
+pub(crate) async fn remove_track(app: App, args: OfflineUrnArgs) -> Result<bool, RpcError> {
+    let cache = app.state::<Cache>().clone();
+    let urn = args.urn;
+    let removed = tokio::task::spawn_blocking(move || cache.remove_cached(&urn))
+        .await
+        .map_err(|e| RpcError::new("cache", e.to_string()))?;
+    app.state::<OfflineController>()
+        .refresh_inventory(&app)
+        .await;
+    Ok(removed)
+}
+
+pub(crate) async fn reorder(app: App, args: OfflineReorderArgs) -> Result<(), RpcError> {
+    app.state::<Cache>().offline_save_order(args.urns);
+    app.state::<OfflineController>()
+        .refresh_inventory(&app)
+        .await;
+    Ok(())
+}
+
+pub(crate) async fn start_cache_likes(app: App, _: ()) -> Result<usize, RpcError> {
+    let controller = app.state::<OfflineController>().clone();
+    let entries: Vec<Entry> = {
+        let d = controller
+            .data
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let cached: HashSet<&str> = d.inventory.iter().map(|i| i.urn.as_str()).collect();
+        d.liked_tracks
+            .iter()
+            .filter(|t| !t.is_locked() && !cached.contains(t.urn.as_str()))
+            .map(|t| Entry {
+                urn: t.urn.clone(),
+                ask: ask_of(Some(t.as_ref())),
+            })
+            .collect()
+    };
+    if entries.is_empty() {
+        return Ok(0);
+    }
+    let count = entries.len();
+    let cache = app.state::<Cache>().clone();
+    cache
+        .begin_bulk_cache("likes".into(), count as u32)
+        .map_err(|busy| RpcError::new("busy", busy))?;
+    tokio::spawn(async move {
+        cache.run_bulk_cache(entries).await;
+    });
+    Ok(count)
+}
+
+pub(crate) async fn clear_cache(app: App, args: OfflineClearArgs) -> Result<(), RpcError> {
+    let controller = app.state::<OfflineController>().clone();
+    {
+        let mut d = controller
+            .data
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        d.clearing = true;
+        d.storage_error = None;
+    }
+    controller.publish_view_only(&app);
+    let cache = app.state::<Cache>().clone();
+    let result = tokio::task::spawn_blocking(move || {
+        if args.liked {
+            cache.clear_liked_cache();
+        } else {
+            cache.clear_cache();
+        }
+    })
+    .await;
+    {
+        let mut d = controller
+            .data
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        d.clearing = false;
+        if result.is_err() {
+            d.storage_error = Some(OfflineErrorCode::ClearCacheFailed);
+        }
+    }
+    controller.refresh_inventory(&app).await;
+    Ok(())
+}
+
+pub(crate) async fn set_limit(app: App, args: OfflineLimitArgs) -> Result<(), RpcError> {
+    let _ = app
+        .dispatch(
+            "settings.patch",
+            json!({ "audioCacheLimitMB": args.limit_mb }),
+        )
+        .await?;
+    if args.limit_mb > 0 {
+        let _ = app
+            .dispatch(
+                "cache.enforce_limit",
+                json!({ "limitMb": args.limit_mb as u64 }),
+            )
+            .await;
+    } else if args.limit_mb < 0 {
+        let _ = app.dispatch("cache.purge_played", json!(null)).await;
+    }
+    app.state::<OfflineController>()
+        .refresh_inventory(&app)
+        .await;
+    Ok(())
+}
+
+pub(crate) async fn try_online(app: App, _: ()) -> Result<bool, RpcError> {
+    let api = app.state::<Api>();
+    api.request_probe(true);
+    let hosts = api.hosts().borrow().clone();
+    let online = !hosts.offline || hosts.reachable;
+    if online && hosts.offline_bypass {
+        api.set_offline_bypass(false);
+    }
+    Ok(online)
+}
+
+fn ask_of(track: Option<&Track>) -> Ask {
+    let Some(track) = track else {
+        return Ask::default();
+    };
+    let storage_quality = track
+        .scd_meta
+        .as_ref()
+        .and_then(|m| m.storage_quality)
+        .and_then(|q| serde_json::to_value(q).ok())
+        .and_then(|v| v.as_str().and_then(PlaybackQuality::parse));
+    Ask {
+        duration_ms: Some(u64::from(track.full_duration.unwrap_or(track.duration))),
+        storage_quality,
+        quality: None,
+    }
+}
+
+fn shuffle_slice<T>(items: &mut [T]) {
+    let mut state = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0x9e37_79b9_7f4a_7c15, |d| d.as_nanos() as u64);
+    if state == 0 {
+        state = 0x9e37_79b9_7f4a_7c15;
+    }
+    for i in (1..items.len()).rev() {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        let j = (state as usize) % (i + 1);
+        items.swap(i, j);
+    }
+}

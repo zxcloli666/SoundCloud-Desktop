@@ -1,0 +1,130 @@
+.off-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.off-head__title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: rgb(var(--ink) / 0.94);
+}
+
+@media (min-width: 768px) {
+  .off-head__title {
+    font-size: 34px;
+  }
+}
+
+.off-head__stats {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.off-stat {
+  min-width: 72px;
+}
+
+.off-stat__val {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.92);
+}
+
+.off-stat__lbl {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.off-head__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.off-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.04);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.72);
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.off-chip--btn {
+  cursor: pointer;
+}
+
+.off-chip--btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.off-chip--btn:hover:not(:disabled) {
+  border-color: rgb(var(--ink) / 0.22);
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.92);
+}
+
+.off-chip--ok {
+  border-color: rgb(var(--ok) / 0.25);
+  background: rgb(var(--ok) / 0.08);
+  color: rgb(var(--ok));
+}
+
+.off-chip--warn {
+  border-color: rgb(var(--warn) / 0.3);
+  background: rgb(var(--warn) / 0.09);
+  color: rgb(var(--warn));
+}
+
+.off-chip--bad {
+  border-color: rgb(var(--bad) / 0.3);
+  background: rgb(var(--bad) / 0.09);
+  color: rgb(var(--bad));
+}
+
+.off-chip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.4);
+}
+
+.off-chip__dot.is-online {
+  background: var(--color-accent);
+  animation: off-pulse 2.2s ease-in-out -0.4s infinite;
+}
+
+.off-chip__spin {
+  animation: off-spin 0.9s linear infinite;
+}
+
+@keyframes off-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

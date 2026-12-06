@@ -67,7 +67,7 @@ pub async fn play_track(app: App, args: LibraryPlayTrackArgs) -> Result<bool, Rp
         }
         LibraryPlaySource::HubLocal => app
             .state::<Local>()
-            .play(Some(args.urn), Default::default(), None, None)
+            .play(Some(args.urn), Default::default(), None, None, false)
             .is_ok(),
         LibraryPlaySource::Likes => {
             let filter = controller.filter();

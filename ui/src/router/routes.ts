@@ -26,7 +26,12 @@ export type RouteMatch =
   | { kind: 'search'; page: 'search' }
   | { kind: 'library'; page: 'library' }
   | { kind: 'librarySection'; page: 'library' | 'history'; section: string }
-  | { kind: 'offline'; page: 'offline' }
+  | {
+      kind: 'offline';
+      page: 'offline';
+      section?: 'likes' | 'playlists' | 'cached' | 'local';
+      collection?: string;
+    }
   | { kind: 'track'; page: 'track'; urn: string }
   | { kind: 'playlist'; page: 'playlist'; urn: string }
   | { kind: 'user'; page: 'user'; urn: string }
@@ -90,8 +95,21 @@ export function matchRoute(rawPathname: string): RouteMatch {
         };
       }
       return { kind: 'library', page: 'library' };
-    case 'offline':
+    case 'offline': {
+      const third = parts[2];
+      if (second === 'collection' && third) {
+        return { kind: 'offline', page: 'offline', collection: decode(third) };
+      }
+      if (
+        second === 'likes' ||
+        second === 'playlists' ||
+        second === 'cached' ||
+        second === 'local'
+      ) {
+        return { kind: 'offline', page: 'offline', section: second };
+      }
       return { kind: 'offline', page: 'offline' };
+    }
     case 'track':
       if (second) return { kind: 'track', page: 'track', urn: decode(second) };
       return { kind: 'home', page: 'home' };

@@ -5,6 +5,7 @@ import { test } from 'node:test';
 
 const root = join(import.meta.dirname, '..', '..');
 const src = join(root, 'desktop', 'src');
+const apps = [src, join(root, 'ui', 'src')];
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {
@@ -14,7 +15,7 @@ function* files(dir) {
   }
 }
 
-const code = [...files(src)].map((path) => readFileSync(path, 'utf8')).join('\n');
+const code = apps.flatMap((dir) => [...files(dir)]).map((path) => readFileSync(path, 'utf8')).join('\n');
 
 function documented(doc) {
   const text = readFileSync(join(root, 'docs', doc), 'utf8');
@@ -24,7 +25,7 @@ function documented(doc) {
 test('every documented hook is in the app', () => {
   for (const doc of ['CUSTOM_CSS.md', 'CUSTOM_CSS.ru.md']) {
     for (const hook of documented(doc)) {
-      assert.ok(code.includes(`data-ui="${hook}"`), `${doc}: ${hook} is not in desktop/src`);
+      assert.ok(code.includes(`data-ui="${hook}"`), `${doc}: ${hook} is not in desktop/src or ui/src`);
     }
   }
 });

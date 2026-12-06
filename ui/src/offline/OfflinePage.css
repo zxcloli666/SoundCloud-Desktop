@@ -1,0 +1,138 @@
+.off-page {
+  position: relative;
+  min-height: 100%;
+  padding: 24px 20px 120px;
+}
+
+@media (min-width: 768px) {
+  .off-page {
+    padding: 24px 32px 120px;
+  }
+}
+
+.off-inner {
+  position: relative;
+  z-index: 1;
+  margin: 0 auto;
+  display: flex;
+  width: 100%;
+  max-width: 1320px;
+  flex-direction: column;
+  gap: 20px;
+  isolation: isolate;
+}
+
+.off-panel {
+  border-radius: 18px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: var(--ui-card-bg);
+}
+
+.off-hero-panel {
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.off-hero-divider {
+  margin: 0 20px;
+  height: 1px;
+  background: rgb(var(--ink) / 0.09);
+}
+
+@media (min-width: 1024px) {
+  .off-hero-panel {
+    grid-template-columns: minmax(0, 1.28fr) 1px minmax(0, 1fr);
+  }
+  .off-hero-divider {
+    margin: 0;
+    height: auto;
+    width: 1px;
+  }
+}
+
+.off-skel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.off-empty-box {
+  border-radius: 18px;
+  border: 1px dashed rgb(var(--ink) / 0.12);
+  background: rgb(var(--ink) / 0.015);
+  padding: 48px 20px;
+  text-align: center;
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.38);
+}
+
+@keyframes off-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes off-flicker {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  38% {
+    opacity: 0.85;
+  }
+  62% {
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes off-spark {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-44px) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes off-belt {
+  to {
+    transform: translateX(21px);
+  }
+}
+
+@keyframes off-sheen {
+  to {
+    transform: translateX(420%);
+  }
+}
+
+@keyframes off-rowsheen {
+  to {
+    transform: translateX(560%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .off-page .off-anim {
+    animation: none;
+  }
+}
+
+html[data-app-hidden] .off-page .off-anim,
+html[data-app-idle] .off-page .off-anim,
+html[data-perf="light"] .off-page .off-anim {
+  animation: none;
+}
