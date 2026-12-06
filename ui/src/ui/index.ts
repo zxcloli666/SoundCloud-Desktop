@@ -34,6 +34,7 @@ export { Menu, MenuItem, type MenuItemProps, type MenuProps, MenuSeparator } fro
 export { Meter, type MeterProps, type MeterSize, type MeterTone } from './Meter';
 export { Modal, type ModalProps } from './Modal';
 export { type DisplayTrack, imageProxyUrl, resolveTrackDisplay } from './media';
+export { RichText, type RichTextProps } from './RichText';
 export { Row, type RowProps } from './Row';
 export { SaveCollectionMenu } from './SaveCollectionMenu';
 export { Seek, type SeekProps, type SeekVariant } from './Seek';

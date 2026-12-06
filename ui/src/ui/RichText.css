@@ -1,0 +1,36 @@
+.ui-rich__link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.ui-rich__link:hover {
+  color: var(--color-accent-hover);
+}
+
+.ui-rich__mention {
+  color: rgb(var(--ink) / 0.92);
+  font-weight: 600;
+}
+
+.ui-rich__time {
+  border: 0;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgb(var(--accent-rgb) / 0.14);
+  color: var(--color-accent);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ui-rich__time:hover {
+  background: rgb(var(--accent-rgb) / 0.24);
+}

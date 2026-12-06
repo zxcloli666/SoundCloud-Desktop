@@ -1,0 +1,220 @@
+@keyframes pp-ring-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pp-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 164px;
+  height: 164px;
+}
+
+.pp-avatar-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 34px;
+  padding: 3px;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.pp-avatar-ring__spin {
+  position: absolute;
+  inset: -42%;
+  animation: pp-ring-rotate 12s linear infinite;
+}
+
+[data-perf="light"] .pp-avatar-ring__spin,
+[data-app-hidden="1"] .pp-avatar-ring__spin {
+  animation: none;
+}
+
+.pp-avatar-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 30px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.04);
+  border: 1px solid rgb(var(--ink) / 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pp-avatar-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pp-avatar-fallback {
+  color: rgb(var(--ink) / 0.2);
+}
+
+.pp-star-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgb(var(--shade) / 0.78);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  color: #fbbf24;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.pp-star-badge[data-tier="1"] {
+  color: #f59e0b;
+}
+
+.pp-star-badge[data-tier="2"] {
+  color: #e879f9;
+}
+
+.pp-star-badge[data-tier="3"] {
+  color: #38bdf8;
+}
+
+.pp-verified {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #3b82f6;
+  color: #fff;
+  box-shadow: 0 0 0 2px rgb(var(--ink) / 0.18);
+}
+
+.pp-pro-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(var(--accent-rgb) / 0.12);
+  border: 1px solid rgb(var(--accent-rgb) / 0.28);
+  color: var(--color-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pp-pro-chip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+.pp-stats-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 176px;
+  flex-shrink: 0;
+}
+
+.pp-stat-orb {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.04);
+}
+
+.pp-stat-orb__val {
+  font-size: 19px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+}
+
+.pp-stat-orb__lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.pp-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pp-chip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.72);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.pp-chip-link:hover {
+  background: rgb(var(--ink) / 0.09);
+  border-color: rgb(var(--ink) / 0.16);
+  color: rgb(var(--ink));
+}
+
+.pp-chip-link__label {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-chip-link__ok {
+  color: rgb(var(--ok));
+  flex-shrink: 0;
+}
+
+@container (max-width: 899px) {
+  .pp-stats-col {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pp-stat-orb {
+    flex: 1 1 130px;
+  }
+}

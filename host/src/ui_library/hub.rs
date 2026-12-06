@@ -208,7 +208,11 @@ pub fn build_hub_view(
     }
 }
 
-fn build_soundprint(store: &Store, like_urns: &[String], genre: Option<&str>) -> LibrarySoundprint {
+pub(crate) fn build_soundprint(
+    store: &Store,
+    like_urns: &[String],
+    genre: Option<&str>,
+) -> LibrarySoundprint {
     let genres: Vec<Option<String>> = like_urns
         .iter()
         .take(SOUNDPRINT_SAMPLE)

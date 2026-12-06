@@ -1,0 +1,132 @@
+.usr-page {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 28px 128px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.usr-page__top {
+  display: flex;
+  align-items: center;
+}
+
+.usr-page__error {
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.usr-hero-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.usr-hero-has-banner {
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+.usr-hero__fullname {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.usr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.usr-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.usr-search__icon {
+  position: absolute;
+  left: 13px;
+  color: rgb(var(--ink) / 0.36);
+  pointer-events: none;
+  display: flex;
+}
+
+.usr-search__input {
+  width: 100%;
+  height: 42px;
+  padding: 0 78px 0 38px;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  background: rgb(var(--ink) / 0.035);
+  color: rgb(var(--ink));
+  font-size: 13px;
+  outline: none;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.usr-search__input::placeholder {
+  color: rgb(var(--ink) / 0.34);
+}
+
+.usr-search__input:focus {
+  border-color: rgb(var(--accent-rgb) / 0.45);
+  background: rgb(var(--ink) / 0.06);
+}
+
+.usr-search__input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.usr-search__tail {
+  position: absolute;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.usr-search__clear {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.42);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.usr-search__clear:hover {
+  background: rgb(var(--ink) / 0.09);
+  color: rgb(var(--ink));
+}
+
+.usr-search__db {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.07);
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.44);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

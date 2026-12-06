@@ -248,6 +248,20 @@ async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
     }))
 }
 
+pub(crate) fn push_toast(app: &App, tone: ToastTone, key: &str, text: Option<String>) {
+    app.state::<ShellController>()
+        .push_toast(crate::ui_toasts::ToastSpec {
+            tone,
+            key: key.to_owned(),
+            text,
+            action_route: None,
+            action_key: None,
+            action_label: None,
+            undo_comment: None,
+            ttl: None,
+        });
+}
+
 async fn dismiss_toast(app: App, args: ToastIdArgs) -> Result<(), RpcError> {
     app.state::<ShellController>().dismiss_toast(args.id);
     Ok(())

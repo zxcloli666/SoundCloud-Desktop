@@ -16,11 +16,11 @@ fn parse_cluster_id(raw: &str) -> Option<ClusterId> {
     serde_json::from_value(Value::String(raw.to_owned())).ok()
 }
 
-pub fn build_similar(store: &Store, urn: &str) -> TrackSimilarView {
-    let key = ListKey::SimilarWave {
-        urn: urn.to_owned(),
-    };
-    let list = read_list(store, &key);
+pub(crate) fn read_clusters(
+    store: &Store,
+    key: &ListKey,
+) -> (bool, Vec<TrackSimilarClusterView>, Vec<String>, bool) {
+    let list = read_list(store, key);
     let raw_clusters = list
         .page
         .as_ref()
@@ -95,6 +95,19 @@ pub fn build_similar(store: &Store, urn: &str) -> TrackSimilarView {
         }
     }
 
+    let can_play_wave = wave_urns
+        .iter()
+        .any(|u| read_track_value(store, u).is_some_and(|v| !is_locked_value(&v)));
+    let loading = list.loading && clusters.is_empty();
+    (loading, clusters, wave_urns, can_play_wave)
+}
+
+pub fn build_similar(store: &Store, urn: &str) -> TrackSimilarView {
+    let key = ListKey::SimilarWave {
+        urn: urn.to_owned(),
+    };
+    let (loading, clusters, wave_urns, can_play_wave) = read_clusters(store, &key);
+
     let now = store.get(sc_player::NOW_KEY);
     let current = now
         .as_ref()
@@ -113,13 +126,10 @@ pub fn build_similar(store: &Store, urn: &str) -> TrackSimilarView {
     });
     let wave_playing =
         playing && similar_ctx && current.is_some_and(|cur| wave_urns.iter().any(|u| u == cur));
-    let can_play_wave = wave_urns
-        .iter()
-        .any(|u| read_track_value(store, u).is_some_and(|v| !is_locked_value(&v)));
 
     TrackSimilarView {
         urn: Some(urn.to_owned()),
-        loading: list.loading && clusters.is_empty(),
+        loading,
         wave_playing,
         can_play_wave,
         clusters,
@@ -236,6 +246,15 @@ fn read_similar_card(store: &Store, urn: &str) -> Option<TrackSimilarCardItem> {
         .get("videos")
         .and_then(Value::as_array)
         .is_some_and(|a| !a.is_empty());
+    let reaction = store.get(&format!("reaction:{urn}"));
+    let liked = reaction
+        .as_ref()
+        .and_then(|s| s.value.get("liked").and_then(Value::as_bool))
+        .unwrap_or(false);
+    let superliked = reaction
+        .as_ref()
+        .and_then(|s| s.value.get("superliked").and_then(Value::as_bool))
+        .unwrap_or(false);
     Some(TrackSimilarCardItem {
         urn: urn.to_owned(),
         title,
@@ -246,6 +265,8 @@ fn read_similar_card(store: &Store, urn: &str) -> Option<TrackSimilarCardItem> {
         locked,
         has_video,
         rating: read_rating(store, urn),
+        liked,
+        superliked,
     })
 }
 

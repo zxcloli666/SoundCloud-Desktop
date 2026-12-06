@@ -5,6 +5,7 @@ export type EntityHeroProps = {
   bodyDataUi: 'playlist-hero' | 'album-hero' | 'artist-hero' | 'user-hero' | 'track-hero';
   glow?: readonly string[];
   star?: boolean;
+  banner?: ReactNode;
   media: ReactNode;
   badges?: ReactNode;
   title: ReactNode;
@@ -12,6 +13,7 @@ export type EntityHeroProps = {
   meta?: ReactNode;
   actions?: ReactNode;
   extra?: ReactNode;
+  aside?: ReactNode;
   footer?: ReactNode;
   className?: string;
 };
@@ -20,6 +22,7 @@ export const EntityHero = memo(function EntityHero({
   bodyDataUi,
   glow,
   star = false,
+  banner,
   media,
   badges,
   title,
@@ -27,6 +30,7 @@ export const EntityHero = memo(function EntityHero({
   meta,
   actions,
   extra,
+  aside,
   footer,
   className,
 }: EntityHeroProps) {
@@ -41,6 +45,7 @@ export const EntityHero = memo(function EntityHero({
 
   return (
     <div data-ui="hero" data-star={star ? '' : undefined} className={cls} style={style}>
+      {banner}
       <div data-ui={bodyDataUi} className="ui-hero__body">
         <div className="ui-hero__media">{media}</div>
         <div className="ui-hero__info">
@@ -51,6 +56,7 @@ export const EntityHero = memo(function EntityHero({
           {actions && <div className="ui-hero__actions">{actions}</div>}
           {extra && <div className="ui-hero__extra">{extra}</div>}
         </div>
+        {aside && <div className="ui-hero__aside">{aside}</div>}
       </div>
       {footer && <div className="ui-hero__footer">{footer}</div>}
     </div>

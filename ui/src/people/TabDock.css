@@ -1,0 +1,101 @@
+.pp-dock-wrap {
+  position: sticky;
+  top: 10px;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  min-width: 0;
+}
+
+.pp-dock-shell {
+  pointer-events: auto;
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--color-border-glass);
+  background: var(--shell, var(--color-bg-glass));
+  backdrop-filter: blur(var(--glass-blur-soft, 20px));
+  -webkit-backdrop-filter: blur(var(--glass-blur-soft, 20px));
+}
+
+.pp-dock {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 16px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  user-select: none;
+}
+
+.pp-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.pp-dock__pill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  border-radius: 12px;
+  background: rgb(var(--ink) / 0.1);
+  transition:
+    left 260ms var(--ease-apple, cubic-bezier(0.22, 1, 0.36, 1)),
+    width 260ms var(--ease-apple, cubic-bezier(0.22, 1, 0.36, 1));
+  pointer-events: none;
+}
+
+.pp-dock__btn {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.5);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.pp-dock__btn:hover {
+  color: rgb(var(--ink) / 0.88);
+}
+
+.pp-dock__btn[data-active="true"] {
+  color: rgb(var(--ink));
+}
+
+.pp-dock__count {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.42);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-dock__btn[data-active="true"] .pp-dock__count {
+  background: rgb(var(--ink) / 0.16);
+  color: rgb(var(--ink));
+}
+
+[data-perf="light"] .pp-dock-shell {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

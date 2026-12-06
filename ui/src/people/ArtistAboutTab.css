@@ -1,0 +1,90 @@
+.art-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 20px;
+}
+
+.art-about-card {
+  border-radius: 18px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.025);
+  padding: 20px;
+}
+
+.art-about-card h3 {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.art-about-bio {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: rgb(var(--ink) / 0.78);
+  white-space: pre-line;
+  user-select: text;
+}
+
+.art-about-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.art-about-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.art-about-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.art-about-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.8);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.art-about-row:hover {
+  background: rgb(var(--ink) / 0.09);
+  color: rgb(var(--ink));
+}
+
+.art-about-row__sub {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.3);
+}
+
+@media (max-width: 860px) {
+  .art-about-grid {
+    grid-template-columns: 1fr;
+  }
+}

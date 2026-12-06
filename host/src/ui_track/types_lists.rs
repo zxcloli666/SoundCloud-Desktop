@@ -17,6 +17,8 @@ pub struct TrackSimilarCardItem {
     pub locked: bool,
     pub has_video: bool,
     pub rating: Option<TrackRating>,
+    pub liked: bool,
+    pub superliked: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]

@@ -28,6 +28,7 @@
   left: 0;
   right: 0;
   display: grid;
+  contain: layout style;
 }
 
 .ui-vgrid__cell {

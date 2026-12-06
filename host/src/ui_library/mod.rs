@@ -3,7 +3,7 @@ mod args;
 mod collection;
 mod controller;
 pub(crate) mod display;
-mod hub;
+pub(crate) mod hub;
 pub(crate) mod layout;
 mod play;
 mod snap;

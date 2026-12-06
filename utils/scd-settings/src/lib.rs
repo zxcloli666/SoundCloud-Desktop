@@ -142,6 +142,22 @@ impl DesktopSettingsHandle {
         .unwrap_or_else(|_| self.get())
     }
 
+    pub fn pin_artist(&self, artist: PinnedArtist) -> DesktopSettings {
+        self.edit(|s| {
+            pins::pin_artist(&mut s.pinned_artists, artist);
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
+    pub fn unpin_artist(&self, id: &str) -> DesktopSettings {
+        self.edit(|s| {
+            pins::unpin_artist(&mut s.pinned_artists, id);
+            Ok(())
+        })
+        .unwrap_or_else(|_| self.get())
+    }
+
     pub fn rename_pinned_playlist(&self, urn: &str, title: &str) -> DesktopSettings {
         self.edit(|s| {
             pins::rename_playlist(&mut s.pinned_playlists, urn, title);

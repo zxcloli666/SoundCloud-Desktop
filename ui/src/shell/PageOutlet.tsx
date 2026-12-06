@@ -4,6 +4,7 @@ import { rpc, useSlice } from '../core';
 import { HomePage } from '../home';
 import { type MessageKey, useT } from '../i18n';
 import { LibraryCollectionPage, LibraryPage } from '../library';
+import { ArtistPage, UserPage } from '../people';
 import { PlaylistPage } from '../playlist';
 import { goBack, navigate, type RouteMatch, startupPath, useCanGoBack, useRoute } from '../router';
 import { SearchPage } from '../search';
@@ -135,6 +136,8 @@ export const PageOutlet = memo(function PageOutlet() {
   if (route.kind === 'album') return <AlbumPage id={route.id} />;
   if (route.kind === 'track') return <TrackPage urn={route.urn} />;
   if (route.kind === 'settings') return <SettingsPage />;
+  if (route.kind === 'artist') return <ArtistPage id={route.id} />;
+  if (route.kind === 'user') return <UserPage urn={route.urn} />;
 
   const info = infoForRoute(route);
   const title = t(info.titleKey);
