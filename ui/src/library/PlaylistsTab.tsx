@@ -58,7 +58,7 @@ export const PlaylistsTab = memo(function PlaylistsTab() {
   const totalEmpty = created.length === 0 && liked.length === 0 && albums.length === 0;
   if (totalEmpty) {
     if (filter.trim()) return <Empty compact title={t('libNoMatches')} />;
-    if (notice) return <SyncNoticeCard notice={notice} onRetry={onRetry} />;
+    if (notice) return <SyncNoticeCard notice={notice} onRetry={onRetry} scope="playlists" />;
     return <Empty compact icon={<ListMusicIcon size={22} />} title={t('libNoPlaylists')} />;
   }
 
@@ -69,6 +69,7 @@ export const PlaylistsTab = memo(function PlaylistsTab() {
           icon={<ListMusicIcon size={16} />}
           title={t('libYourPlaylists')}
           notice={mineWait}
+          scope="playlists"
         />
       ) : (
         <PlaylistGroup title={t('libYourPlaylists')} items={created} />
@@ -78,6 +79,7 @@ export const PlaylistsTab = memo(function PlaylistsTab() {
           icon={<BookmarkIcon size={16} />}
           title={t('libLikedPlaylists')}
           notice={likedWait}
+          scope="playlists"
         />
       ) : (
         <>
@@ -121,7 +123,7 @@ export const FollowingTab = memo(function FollowingTab() {
 
   if (users.length === 0) {
     if (filter.trim()) return <Empty compact title={t('libNoMatches')} />;
-    if (notice) return <SyncNoticeCard notice={notice} onRetry={onRetry} />;
+    if (notice) return <SyncNoticeCard notice={notice} onRetry={onRetry} scope="followings" />;
     return <Empty compact icon={<UsersIcon size={22} />} title={t('libNotFollowing')} />;
   }
 

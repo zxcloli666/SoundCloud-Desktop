@@ -59,7 +59,10 @@ export const ActivityIndicator = memo(function ActivityIndicator() {
   const autoSync = useSlice('import.sync', (s) =>
     s?.running ? (s.entries.find((e) => e.id === s.running)?.title ?? '') : null,
   );
-  const firstUpload = useSlice('library.uploads', (list) => list?.[0] ?? null);
+  const activeUploadId = useSlice('ui.upload_dialog', (d) => d?.activeId ?? null);
+  const firstUpload = useSlice(`upload:${activeUploadId ?? ''}`, (u) =>
+    activeUploadId && u && u.phase !== 'done' && u.phase !== 'cancelled' ? activeUploadId : null,
+  );
   const exp = useSlice(
     'library.export',
     (e): Pair | null =>
@@ -145,6 +148,10 @@ export const ActivityIndicator = memo(function ActivityIndicator() {
       value: imp.total > 0 ? `${imp.done} / ${imp.total}` : undefined,
       ratio: r,
       indeterminate: imp.total <= 0,
+      onOpen: () => {
+        setOpen(false);
+        void rpc('import.open_dialog', null).catch(() => {});
+      },
       onCancel: () => void rpc('import.stop').catch(() => {}),
     });
   }

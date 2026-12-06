@@ -34,6 +34,7 @@ mod ui_collection;
 mod ui_discover;
 mod ui_gate;
 mod ui_home;
+mod ui_import;
 mod ui_library;
 mod ui_moments;
 mod ui_netcheck;
@@ -95,6 +96,10 @@ pub use ui_home::{
     HomeToggleBlockArgs, HomeToggleStationArgs, HomeUpNextItem, HomeUpNextView, HomeWaveRow,
     HomeWaveView, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY, UI_HOME_MOMENTS_KEY,
     UI_HOME_RELEASES_KEY, UI_HOME_SHELF_KEY, UI_HOME_UP_NEXT_KEY, UI_HOME_WAVE_KEY,
+};
+pub use ui_import::{
+    ImportPasteArgs, ImportPlaylistOption, ImportPlaylistsView, UI_IMPORT_PLAYLISTS_KEY,
+    UI_UPLOAD_DIALOG_KEY, UploadDialogView, UploadOpenArgs,
 };
 pub use ui_library::{
     LibraryCollectionView, LibraryFilterArgs, LibraryFreshView, LibraryGenreArgs,

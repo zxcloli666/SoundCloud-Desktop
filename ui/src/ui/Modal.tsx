@@ -6,10 +6,13 @@ import './Modal.css';
 
 export type ModalProps = {
   open: boolean;
+  icon?: ReactNode;
   title?: ReactNode;
   subtitle?: ReactNode;
   closeLabel: string;
   onClose: () => void;
+  closeOnBackdrop?: boolean;
+  closeOnEscape?: boolean;
   footer?: ReactNode;
   width?: number;
   bare?: boolean;
@@ -24,10 +27,13 @@ function portalRoot(): HTMLElement {
 
 export function Modal({
   open,
+  icon,
   title,
   subtitle,
   closeLabel,
   onClose,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
   footer,
   width = 520,
   bare = false,
@@ -36,7 +42,7 @@ export function Modal({
   children,
 }: ModalProps) {
   useEffect(() => {
-    if (!open) return;
+    if (!open || !closeOnEscape) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -46,7 +52,7 @@ export function Modal({
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [open, locked, onClose]);
+  }, [open, locked, closeOnEscape, onClose]);
 
   if (!open) return null;
 
@@ -55,7 +61,7 @@ export function Modal({
       className="ui-modal-backdrop"
       style={zIndex !== undefined ? { zIndex } : undefined}
       onMouseDown={() => {
-        if (!locked) onClose();
+        if (!locked && closeOnBackdrop) onClose();
       }}
     >
       <div
@@ -71,9 +77,12 @@ export function Modal({
           ) : (
             <>
               <div className="ui-modal__head">
-                <div className="ui-modal__titles">
-                  <h2 className="ui-modal__title">{title}</h2>
-                  {subtitle && <p className="ui-modal__sub">{subtitle}</p>}
+                <div className="ui-modal__head-main">
+                  {icon && <span className="ui-modal__icon">{icon}</span>}
+                  <div className="ui-modal__titles">
+                    <h2 className="ui-modal__title">{title}</h2>
+                    {subtitle && <p className="ui-modal__sub">{subtitle}</p>}
+                  </div>
                 </div>
                 <IconButton
                   variant="ghost"

@@ -83,6 +83,7 @@ const ConnectionsMoreBar = memo(function ConnectionsMoreBar({
 export const UserConnectionsPanel = memo(function UserConnectionsPanel() {
   const t = useT();
   const data = useSlice('ui.user_connections', (v) => v);
+  const isOwnProfile = useSlice('ui.user_hero', (h) => h?.isOwnProfile ?? false);
 
   const onMore = useCallback(() => {
     void rpc('ui.user_more').catch(() => {});
@@ -125,7 +126,12 @@ export const UserConnectionsPanel = memo(function UserConnectionsPanel() {
   if (data.users.length === 0 && data.notice) {
     return (
       <ProfileScope id="user-tab-panel">
-        <SyncNoticeCard notice={data.notice} onRetry={onRetry} />
+        <SyncNoticeCard
+          notice={data.notice}
+          onRetry={onRetry}
+          ownedByMe={isOwnProfile}
+          scope="followings"
+        />
       </ProfileScope>
     );
   }

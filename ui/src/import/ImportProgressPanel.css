@@ -1,0 +1,102 @@
+.imp-prog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.imp-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.imp-step {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+}
+
+.imp-step:last-child {
+  flex: none;
+}
+
+.imp-step__dot {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.35);
+}
+
+.imp-step__dot.is-done {
+  border-color: color-mix(in srgb, var(--color-accent) 34%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  color: var(--color-accent);
+}
+
+.imp-step__dot.is-curr {
+  border-color: color-mix(in srgb, var(--color-accent) 44%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+}
+
+.imp-step__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.42);
+  white-space: nowrap;
+}
+
+.imp-step__label.is-curr {
+  color: rgb(var(--ink) / 0.88);
+}
+
+.imp-step__line {
+  height: 1px;
+  flex: 1;
+  background: rgb(var(--ink) / 0.08);
+}
+
+.imp-step__line.is-done {
+  background: color-mix(in srgb, var(--color-accent) 42%, transparent);
+}
+
+.imp-prog__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 18px;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.imp-prog__eta {
+  margin-left: 8px;
+  color: rgb(var(--ink) / 0.32);
+}
+
+.imp-prog__counts {
+  display: inline-flex;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.imp-prog__counts .is-ok {
+  color: rgb(var(--ok) / 0.92);
+}
+
+.imp-prog__counts .is-bad {
+  color: rgb(var(--bad) / 0.92);
+}
+
+.imp-prog__partial {
+  margin: 0;
+  font-size: 12px;
+  color: rgb(252 211 77 / 0.85);
+}

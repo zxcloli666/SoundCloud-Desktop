@@ -1,0 +1,103 @@
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.sync-badge.is-synced {
+  border-color: rgb(var(--ok) / 0.28);
+  background: rgb(var(--ok) / 0.08);
+  color: rgb(var(--ok) / 0.92);
+}
+
+.sync-badge.is-syncing {
+  border-color: color-mix(in srgb, var(--color-accent) 26%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  color: rgb(var(--ink) / 0.78);
+}
+
+.sync-badge.is-delayed,
+.sync-badge.is-relogin {
+  border-color: rgb(251 191 36 / 0.3);
+  background: rgb(251 191 36 / 0.1);
+  color: rgb(253 230 138 / 0.92);
+}
+
+html[data-scheme="white"] .sync-badge.is-delayed,
+html[data-scheme="white"] .sync-badge.is-relogin {
+  color: rgb(161 98 7 / 0.96);
+}
+
+.sync-badge.is-failed,
+.sync-badge.is-dead {
+  border-color: rgb(var(--bad) / 0.32);
+  background: rgb(var(--bad) / 0.1);
+  color: rgb(var(--bad) / 0.92);
+}
+
+.sync-badge.is-btn {
+  cursor: pointer;
+}
+
+.sync-badge.is-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.sync-badge.is-btn:hover:not(:disabled) {
+  border-color: rgb(var(--ink) / 0.3);
+}
+
+.sync-badge__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sync-badge__act {
+  flex-shrink: 0;
+  padding-left: 7px;
+  border-left: 1px solid rgb(var(--ink) / 0.16);
+  font-weight: 600;
+}
+
+.sync-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sync-ico.is-spin {
+  animation: sync-spin 2.4s linear infinite;
+}
+
+[data-app-idle="1"] .sync-ico.is-spin {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sync-ico.is-spin {
+    animation: none;
+  }
+}
+
+@keyframes sync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

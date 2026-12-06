@@ -72,6 +72,7 @@ async fn main() {
     setup.themes = scd_themes::ThemesConfig::system()
         .with_raw_base(theme_catalog.base.clone())
         .with_background_sync(false);
+    setup.dialogs = fixtures::import::dialogs_config(dir.path());
     setup.silent = true;
     setup.scrobble = sc_scrobble::Endpoints {
         lastfm_api: closed.clone(),

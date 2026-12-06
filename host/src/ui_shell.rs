@@ -62,6 +62,7 @@ pub struct ShellToast {
     pub action_key: Option<String>,
     pub action_label: Option<String>,
     pub undo_comment: Option<String>,
+    pub import_link: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -103,6 +104,7 @@ impl ShellController {
             action_key: spec.action_key,
             action_label: spec.action_label,
             undo_comment: spec.undo_comment,
+            import_link: spec.import_link,
         };
         let next = {
             let mut guard = self.toasts.lock().unwrap_or_else(PoisonError::into_inner);
@@ -179,7 +181,7 @@ pub fn register(app: &mut Builder) -> AbortHandle {
                         }
                         msg = rx.recv() => match msg {
                             Ok(event) => {
-                                if let Some(spec) = toast_from_event(&event.name, &event.payload) {
+                                if let Some(spec) = toast_from_event(&store, &event.name, &event.payload) {
                                     controller.push_toast(spec);
                                 }
                             }
@@ -256,6 +258,12 @@ async fn open_sound_section(app: App, args: SoundSectionArgs) -> Result<ShellSta
 }
 
 async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
+    if app
+        .state::<crate::ui_import::ImportUiController>()
+        .close_overlay_if_open(&app)
+    {
+        return Ok(app.state::<ShellController>().shell_slice.get());
+    }
     Ok(app.state::<ShellController>().update_shell(|s| {
         if s.sound_open {
             s.sound_open = false;
@@ -269,18 +277,15 @@ async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
     }))
 }
 
+pub(crate) fn push_toast_spec(app: &App, spec: crate::ui_toasts::ToastSpec) {
+    app.state::<ShellController>().push_toast(spec);
+}
+
 pub(crate) fn push_toast(app: &App, tone: ToastTone, key: &str, text: Option<String>) {
-    app.state::<ShellController>()
-        .push_toast(crate::ui_toasts::ToastSpec {
-            tone,
-            key: key.to_owned(),
-            text,
-            action_route: None,
-            action_key: None,
-            action_label: None,
-            undo_comment: None,
-            ttl: None,
-        });
+    push_toast_spec(
+        app,
+        crate::ui_toasts::ToastSpec::simple(tone, key.to_owned(), text),
+    );
 }
 
 async fn dismiss_toast(app: App, args: ToastIdArgs) -> Result<(), RpcError> {

@@ -23,7 +23,7 @@ html[data-perf="light"] .ui-modal-backdrop {
 .ui-modal {
   display: flex;
   flex-direction: column;
-  max-height: min(78vh, calc(100vh - 48px));
+  max-height: min(88vh, calc(100vh - 40px));
   border-radius: 20px;
   border: 1px solid var(--shell-line-hi);
   background: rgb(var(--surface-hi));
@@ -38,15 +38,36 @@ html[data-perf="light"] .ui-modal {
 
 .ui-modal__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 20px 24px 14px;
   border-bottom: 1px solid var(--shell-line);
 }
 
+.ui-modal__head-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ui-modal__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .ui-modal__titles {
   min-width: 0;
+  flex: 1;
 }
 
 .ui-modal__title {

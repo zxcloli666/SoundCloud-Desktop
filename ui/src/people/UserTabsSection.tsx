@@ -26,6 +26,7 @@ import './UserTabsSection.css';
 const UserTracksPanel = memo(function UserTracksPanel() {
   const t = useT();
   const data = useSlice('ui.user_tracks', (v) => v);
+  const isOwnProfile = useSlice('ui.user_hero', (h) => h?.isOwnProfile ?? false);
 
   const onPlay = useCallback((index: number) => {
     void rpc('ui.user_play_track', { index }).catch(() => {});
@@ -61,7 +62,14 @@ const UserTracksPanel = memo(function UserTracksPanel() {
   }
 
   if (data.tracks.length === 0 && data.notice) {
-    return <SyncNoticeCard notice={data.notice} onRetry={onRetry} />;
+    return (
+      <SyncNoticeCard
+        notice={data.notice}
+        onRetry={onRetry}
+        ownedByMe={isOwnProfile}
+        scope={data.tab === 'likes' ? 'likes' : 'tracks'}
+      />
+    );
   }
 
   if (data.tracks.length === 0 && data.error) {
@@ -156,6 +164,7 @@ const UserPlaylistCard = memo(function UserPlaylistCard({ item }: { item: Librar
 const UserPlaylistsPanel = memo(function UserPlaylistsPanel() {
   const t = useT();
   const data = useSlice('ui.user_playlists', (v) => v);
+  const isOwnProfile = useSlice('ui.user_hero', (h) => h?.isOwnProfile ?? false);
 
   const onMore = useCallback(() => {
     void rpc('ui.user_more').catch(() => {});
@@ -186,7 +195,14 @@ const UserPlaylistsPanel = memo(function UserPlaylistsPanel() {
   }
 
   if (data.items.length === 0 && data.notice) {
-    return <SyncNoticeCard notice={data.notice} onRetry={onRetry} />;
+    return (
+      <SyncNoticeCard
+        notice={data.notice}
+        onRetry={onRetry}
+        ownedByMe={isOwnProfile}
+        scope="playlists"
+      />
+    );
   }
 
   if (data.items.length === 0 && data.error) {

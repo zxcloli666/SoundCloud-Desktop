@@ -1,54 +1,135 @@
 import { memo, type ReactNode, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibrarySyncNotice } from '../core/gen/rpc';
+import { useVisibleInterval } from '../core/visibility';
 import { useT } from '../i18n';
 import { navigate } from '../router';
-import { Button, Empty, formatTime, Skeleton, WifiOffIcon } from '../ui';
+import { syncTimeText } from '../sync';
+import { HelpLink, SyncWait, type WaitScope, WaitStrip } from '../sync-wait';
+import { Button, Empty, LoaderIcon, LockIcon, RotateCcwIcon, Skeleton, WifiOffIcon } from '../ui';
 import './LibraryNotices.css';
+
+const WAIT_TICK_MS = 60_000;
 
 export const SyncNoticeCard = memo(function SyncNoticeCard({
   notice,
+  ownedByMe = true,
+  scope = 'tracks',
   onRetry,
 }: {
   notice: LibrarySyncNotice;
+  ownedByMe?: boolean;
+  scope?: WaitScope;
   onRetry?: () => void;
 }) {
   const t = useT();
-  const title =
-    notice.kind === 'syncing'
-      ? t('libSyncSyncing')
-      : notice.kind === 'stalled'
-        ? t('libSyncStalled')
-        : notice.kind === 'refused'
-          ? t('libSyncRefused')
-          : t('libSyncFailed');
-  const queueHint =
-    notice.ahead != null && notice.etaSeconds != null
-      ? t('libSyncQueue', { ahead: notice.ahead, eta: formatTime(notice.etaSeconds) })
-      : undefined;
+  const premium = useSlice('auth.session', (s) => s?.premium ?? false);
+  const [now, setNow] = useState(Date.now);
+  const queuedAt = notice.queuedSince ? Date.parse(notice.queuedSince) : Number.NaN;
+  const waiting = notice.kind === 'syncing' && !Number.isNaN(queuedAt);
+  const unavailable = notice.kind === 'refused' && notice.errorCode === 'unavailable';
+  const ticking = waiting || unavailable;
+
+  useVisibleInterval(ticking, () => setNow(Date.now()), WAIT_TICK_MS, true);
+
+  if (notice.kind === 'syncing') {
+    const waitedSec = (now - queuedAt) / 1000;
+    const note = waiting
+      ? t('syncWaitWaiting', { time: syncTimeText(t, waitedSec) })
+      : t('libSyncSyncing');
+    if (ownedByMe) {
+      return (
+        <SyncWait
+          kind="syncing"
+          scope={scope}
+          since={notice.waitingSince}
+          longAt={notice.longAt}
+          note={note}
+        />
+      );
+    }
+    return (
+      <div data-ui="sync-notice" className="lib-notice">
+        <div className="lib-notice__text">
+          <p className="lib-notice__title">
+            <LoaderIcon size={14} className="sw-spin" /> {note}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (notice.kind === 'stalled') {
+    const note = t('syncWaitQueueNote');
+    if (ownedByMe && !premium) {
+      return (
+        <SyncWait
+          kind="stalled"
+          scope={scope}
+          since={notice.waitingSince}
+          longAt={notice.longAt}
+          note={note}
+        />
+      );
+    }
+    return (
+      <div data-ui="sync-notice" className="lib-notice">
+        <div className="lib-notice__text">
+          <p className="lib-notice__title">{note}</p>
+        </div>
+        <HelpLink />
+      </div>
+    );
+  }
+
+  if (notice.kind === 'refused') {
+    const code = notice.errorCode ?? '';
+    const signIn = code === 'auth_required' && ownedByMe;
+    const msg =
+      code === 'auth_required' && ownedByMe
+        ? t('syncRefusedAuthRequired')
+        : code === 'not_found'
+          ? t('syncRefusedNotFound')
+          : code === 'forbidden'
+            ? t('syncRefusedForbidden')
+            : code === 'unavailable'
+              ? t('syncRefusedUnavailable')
+              : t('libSyncRefused');
+    const retryLeft = (notice.retryAt - now) / 1000;
+    const line = unavailable
+      ? `${msg} · ${t('syncRetryIn', { time: syncTimeText(t, retryLeft) })}`
+      : msg;
+
+    return (
+      <div data-ui="sync-notice" className="lib-notice">
+        <div className="lib-notice__text">
+          <p className="lib-notice__title">{line}</p>
+        </div>
+        {signIn && (
+          <Button
+            size="sm"
+            variant="primary"
+            icon={<LockIcon size={12} />}
+            onClick={() =>
+              void rpc('login.start', { plain: false, sealed_only: false }).catch(() => {})
+            }
+          >
+            {t('syncSignIn')}
+          </Button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div data-ui="sync-notice" className="lib-notice">
       <div className="lib-notice__text">
-        <p className="lib-notice__title">{title}</p>
-        {queueHint && <p className="lib-notice__hint">{queueHint}</p>}
+        <p className="lib-notice__title">{t('libSyncFailed')}</p>
       </div>
-      {notice.kind === 'refused' ? (
-        <Button
-          size="sm"
-          variant="primary"
-          onClick={() =>
-            void rpc('login.start', { plain: false, sealed_only: false }).catch(() => {})
-          }
-        >
-          {t('signIn')}
+      {onRetry && (
+        <Button size="sm" icon={<RotateCcwIcon size={12} />} onClick={onRetry}>
+          {t('retry')}
         </Button>
-      ) : (
-        onRetry && (
-          <Button size="sm" onClick={onRetry}>
-            {t('retry')}
-          </Button>
-        )
       )}
     </div>
   );
@@ -58,38 +139,18 @@ export const WaitStripCard = memo(function WaitStripCard({
   icon,
   title,
   notice,
+  scope = 'tracks',
   lead = false,
 }: {
   icon: ReactNode;
   title: string;
   notice: LibrarySyncNotice;
+  scope?: WaitScope;
   lead?: boolean;
 }) {
-  const t = useT();
-  const stage = lead ? 'long' : 'calm';
   const kind = notice.kind === 'stalled' ? 'stalled' : 'syncing';
-  const sub =
-    notice.ahead != null && notice.etaSeconds != null
-      ? t('libSyncQueue', { ahead: notice.ahead, eta: formatTime(notice.etaSeconds) })
-      : kind === 'stalled'
-        ? t('libSyncStalled')
-        : t('libSyncSyncing');
-
   return (
-    <div data-ui="sync-wait" data-stage={stage} data-kind={kind} className="lib-wait">
-      <span className="lib-wait__ico" aria-hidden="true">
-        {icon}
-      </span>
-      <div className="lib-wait__body">
-        <p className="lib-wait__title">{title}</p>
-        <p className="lib-wait__sub">{sub}</p>
-        <div
-          data-ui="sync-wait-progress"
-          data-lane={notice.lane ?? 'read'}
-          className="lib-wait__bar"
-        />
-      </div>
-    </div>
+    <WaitStrip kind={kind} notice={notice} scope={scope} icon={icon} title={title} lead={lead} />
   );
 });
 

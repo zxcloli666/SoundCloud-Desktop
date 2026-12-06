@@ -1,0 +1,180 @@
+.imp-cover {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.08);
+  display: inline-block;
+}
+
+.imp-cover__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.imp-finder {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--surface-hi) / 0.98);
+  box-shadow: 0 18px 60px rgb(var(--shade) / calc(0.42 * var(--shade-alpha)));
+}
+
+.imp-finder__sub {
+  margin-bottom: 8px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.45);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imp-finder__title {
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.84);
+}
+
+.imp-finder__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.imp-finder__field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.45);
+}
+
+.imp-finder__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.9);
+  outline: none;
+}
+
+.imp-finder__rm,
+.imp-finder__close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.imp-finder__rm {
+  border: 1px solid rgb(var(--bad) / 0.22);
+  background: rgb(var(--bad) / 0.1);
+  color: rgb(var(--bad) / 0.9);
+}
+
+.imp-finder__close {
+  border: 0;
+  background: transparent;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.imp-finder__close:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.8);
+}
+
+.imp-finder__list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.imp-finder__skel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px;
+}
+
+.imp-finder__skel-txt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.imp-finder__hit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.imp-finder__hit:hover {
+  background: rgb(var(--ink) / 0.07);
+}
+
+.imp-finder__hit.is-picked {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.imp-finder__hit-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.imp-finder__hit-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.88);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imp-finder__hit-artist {
+  display: block;
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.45);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imp-finder__empty {
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.45);
+}

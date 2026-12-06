@@ -2,6 +2,7 @@ import { memo, useCallback, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { GenreShare } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
+import { SyncStatusChip } from '../sync';
 import { AudioLinesIcon, Avatar, ShuffleIcon } from '../ui';
 import './SoundPrintMasthead.css';
 
@@ -12,33 +13,6 @@ function greetingKey(): MessageKey {
   if (hour < 18) return 'libGreetDay';
   return 'libGreetEvening';
 }
-
-const SyncPill = memo(function SyncPill() {
-  const t = useT();
-  const phase = useSlice('library.sync', (s) => s?.phase ?? 'synced');
-  const pending = useSlice('library.sync', (s) => s?.status?.pendingCount ?? 0);
-  if (phase === 'synced') return null;
-
-  const tone =
-    phase === 'failed' || phase === 'dead' || phase === 'relogin'
-      ? 'bad'
-      : phase === 'delayed'
-        ? 'warn'
-        : 'calm';
-  const text =
-    phase === 'syncing' && pending > 0
-      ? t('activitySyncLeft', { count: pending })
-      : phase === 'syncing'
-        ? t('activitySync')
-        : t('activitySyncError');
-
-  return (
-    <span className={`lib-sync-pill is-${tone}`}>
-      <span className="lib-sync-pill__dot" />
-      {text}
-    </span>
-  );
-});
 
 export const SoundprintBars = memo(function SoundprintBars({
   spectrum,
@@ -131,7 +105,9 @@ export const SoundPrintMasthead = memo(function SoundPrintMasthead() {
         <div data-ui="greeting" className="lib-masthead__greet">
           <p className="lib-masthead__eyebrow">{t('navLibrary')}</p>
           <h1 className="lib-masthead__title">{t(greetingKey(), { name: username })}</h1>
-          <SyncPill />
+          <div style={{ marginTop: 10 }}>
+            <SyncStatusChip quietWhenSynced />
+          </div>
         </div>
         <button type="button" disabled={busy} onClick={playSound} className="lib-masthead__cta">
           <ShuffleIcon size={17} />

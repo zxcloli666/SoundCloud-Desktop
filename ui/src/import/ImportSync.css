@@ -1,0 +1,147 @@
+.imp-sync-sw {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.imp-sync-sw__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.imp-sync-sw__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.78);
+}
+
+.imp-sync-sw__spin {
+  color: rgb(var(--ink) / 0.45);
+}
+
+.imp-sync-sw__locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.imp-star-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.imp-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.4);
+}
+
+.imp-sync-paused {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.48);
+}
+
+.imp-sync-paused__text {
+  min-width: 0;
+  flex: 1;
+}
+
+.imp-sync-errbox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.imp-sync-err {
+  margin: 0;
+  font-size: 11.5px;
+  color: rgb(var(--bad) / 0.92);
+}
+
+.imp-sync-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.48);
+}
+
+.imp-sync-status__run {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.imp-sync-fresh {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.imp-sync-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.imp-sync-now:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.imp-sync-now:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.imp-sync-reconn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.imp-sync-reconn__input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--ink) / 0.05);
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.88);
+  outline: none;
+}
+
+.imp-sync-reconn__input:focus {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}

@@ -84,6 +84,7 @@ pub const SLICES: &[&str] = &[
     sc_import::STATE_KEY,
     sc_import::HISTORY_KEY,
     sc_import::SYNC_KEY,
+    sc_import::MISSED_KEY,
     sc_import::CHUNK_FAMILY,
     scd_voice_agent::CONFIG_KEY,
     scd_voice_agent::HISTORY_KEY,
@@ -187,6 +188,8 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_MOMENTS_KEY,
     scd_host::UI_RECAP_KEY,
     scd_host::UI_NETCHECK_KEY,
+    scd_host::UI_IMPORT_PLAYLISTS_KEY,
+    scd_host::UI_UPLOAD_DIALOG_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[

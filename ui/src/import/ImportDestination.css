@@ -1,0 +1,22 @@
+.imp-dest {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.imp-dest__create {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.imp-dest__count {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.imp-select {
+  appearance: auto;
+  cursor: pointer;
+}

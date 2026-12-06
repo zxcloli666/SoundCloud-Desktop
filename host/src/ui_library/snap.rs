@@ -83,7 +83,13 @@ pub struct SyncSnap {
     pub state: String,
     pub waiting: Option<String>,
     pub error_code: Option<String>,
+    pub queued_since: Option<String>,
+    pub waiting_since: Option<u64>,
+    pub long_at: Option<u64>,
+    pub retry_at: u64,
     pub wait: Option<WaitSnap>,
+    pub wait_at: u64,
+    pub synced_items: Option<u64>,
     pub track_count: Option<u64>,
     pub delivery: Option<String>,
     pub unreadable: bool,
@@ -179,6 +185,12 @@ impl ListSnap {
                         ahead: None,
                         eta_seconds: None,
                         error_code: sync.error_code.clone(),
+                        queued_since: sync.queued_since.clone(),
+                        waiting_since: sync.waiting_since,
+                        long_at: sync.long_at,
+                        retry_at: sync.retry_at,
+                        wait_at: sync.wait_at,
+                        synced_items: sync.synced_items,
                     });
                 }
                 _ => {}
@@ -191,6 +203,12 @@ impl ListSnap {
             ahead: None,
             eta_seconds: None,
             error_code: None,
+            queued_since: None,
+            waiting_since: None,
+            long_at: None,
+            retry_at: 0,
+            wait_at: 0,
+            synced_items: None,
         })
     }
 }
@@ -227,6 +245,12 @@ fn notice_from_sync(
         ahead: sync.wait.as_ref().map(|w| w.ahead),
         eta_seconds: sync.wait.as_ref().map(|w| w.eta_seconds),
         error_code: sync.error_code.clone(),
+        queued_since: sync.queued_since.clone(),
+        waiting_since: sync.waiting_since,
+        long_at: sync.long_at,
+        retry_at: sync.retry_at,
+        wait_at: sync.wait_at,
+        synced_items: sync.synced_items,
     }
 }
 
