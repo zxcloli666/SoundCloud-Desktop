@@ -149,6 +149,9 @@ pub(crate) fn build_island(store: &Store, route: &UiRoute) -> VoiceIslandUiView 
         None
     };
     let shown = view != VoiceIslandView::Hidden || download.is_some();
+    if !shown {
+        return VoiceIslandUiView::default();
+    }
 
     VoiceIslandUiView {
         shown,

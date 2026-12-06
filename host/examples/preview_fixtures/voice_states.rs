@@ -2,10 +2,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use sc_app::App;
 use scd_voice_agent::{
-    Slices, VoiceChatPhase, VoiceEntityKind, VoiceErrorCode, VoiceHeard, VoiceIntent, VoiceIsland,
-    VoiceIslandEntity, VoiceIslandItem, VoiceIslandView, VoiceModelId, VoiceModelInfo,
-    VoiceModelProgress, VoiceModelState, VoiceModels, VoicePhase, VoiceReply, VoiceSource,
-    VoiceState, VoiceToolMark, VoiceUndo,
+    ReplyKey, Slices, Vars, VoiceChatPhase, VoiceEntityKind, VoiceErrorCode, VoiceHeard,
+    VoiceIntent, VoiceIsland, VoiceIslandEntity, VoiceIslandItem, VoiceIslandView, VoiceLanguage,
+    VoiceModelId, VoiceModelInfo, VoiceModelProgress, VoiceModelState, VoiceModels, VoicePhase,
+    VoiceReply, VoiceSource, VoiceState, VoiceToolMark, VoiceUndo, reply,
 };
 
 fn now_ms() -> i64 {
@@ -15,11 +15,40 @@ fn now_ms() -> i64 {
         .unwrap_or(0)
 }
 
+fn island(view: VoiceIslandView) -> VoiceIsland {
+    VoiceIsland {
+        view,
+        hide_at: None,
+        held: false,
+    }
+}
+
+fn fixture_language(app: &App) -> VoiceLanguage {
+    match app
+        .store()
+        .get("settings.core")
+        .and_then(|s| s.value.get("language")?.as_str().map(str::to_owned))
+        .as_deref()
+    {
+        Some("ru") => VoiceLanguage::Ru,
+        _ => VoiceLanguage::En,
+    }
+}
+
 pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
     let slices = app.state::<Slices>();
+    let lang = fixture_language(app);
+    let liked_text = reply(lang, ReplyKey::Like, &Vars::default()).display;
+    if mode == "idle" {
+        slices.island.set(VoiceIsland::default());
+        slices.state.put(VoiceState::default());
+        slices.undo.put(None);
+        slices.models.put(VoiceModels::default());
+        slices.reply.put(VoiceReply::default());
+        return None;
+    }
     slices.undo.put(None);
     slices.models.put(VoiceModels::default());
-    slices.heard.put(VoiceHeard::default());
     slices.reply.put(VoiceReply::default());
     match mode {
         "listening" => {
@@ -35,13 +64,9 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
                 partial: "Play something synthwave like Nightcall".into(),
                 final_text: String::new(),
             });
-            slices.island.set(VoiceIsland {
-                view: VoiceIslandView::Listening {
-                    source: Some(VoiceSource::Hotkey),
-                },
-                hide_at: None,
-                held: false,
-            });
+            slices.island.set(island(VoiceIslandView::Listening {
+                source: Some(VoiceSource::Hotkey),
+            }));
             Some("mic-default")
         }
         "thinking" => {
@@ -57,11 +82,7 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
                 partial: "Turn on slowed reverb".into(),
                 final_text: "Turn on slowed reverb".into(),
             });
-            slices.island.set(VoiceIsland {
-                view: VoiceIslandView::Thinking,
-                hide_at: None,
-                held: false,
-            });
+            slices.island.set(island(VoiceIslandView::Thinking));
             None
         }
         "speaking" => {
@@ -73,11 +94,7 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
                 talking: false,
                 error: None,
             });
-            slices.island.set(VoiceIsland {
-                view: VoiceIslandView::Speaking,
-                hide_at: None,
-                held: false,
-            });
+            slices.island.set(island(VoiceIslandView::Speaking));
             Some("speech")
         }
         "ask" => {
@@ -89,26 +106,22 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
                 talking: false,
                 error: None,
             });
-            slices.island.set(VoiceIsland {
-                view: VoiceIslandView::Asking {
-                    id: "ask-1".into(),
-                    heard: "play nightcall".into(),
-                    first: VoiceIslandEntity {
-                        kind: VoiceEntityKind::Track,
-                        name: "Nightcall".into(),
-                        artist: "Kavinsky".into(),
-                        id: "soundcloud:tracks:101".into(),
-                    },
-                    second: Some(VoiceIslandEntity {
-                        kind: VoiceEntityKind::Album,
-                        name: "OutRun".into(),
-                        artist: "Kavinsky".into(),
-                        id: "401".into(),
-                    }),
+            slices.island.set(island(VoiceIslandView::Asking {
+                id: "ask-1".into(),
+                heard: "play nightcall".into(),
+                first: VoiceIslandEntity {
+                    kind: VoiceEntityKind::Track,
+                    name: "Nightcall".into(),
+                    artist: "Kavinsky".into(),
+                    id: "soundcloud:tracks:101".into(),
                 },
-                hide_at: None,
-                held: false,
-            });
+                second: Some(VoiceIslandEntity {
+                    kind: VoiceEntityKind::Album,
+                    name: "OutRun".into(),
+                    artist: "Kavinsky".into(),
+                    id: "401".into(),
+                }),
+            }));
             None
         }
         "chat" => {
@@ -129,14 +142,14 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
                         ok: true,
                         intent: None,
                         kind: None,
-                        text: Some("Slowed + Reverb".into()),
+                        text: None,
                     },
                     VoiceToolMark {
                         tool: "like".into(),
                         ok: true,
                         intent: Some(VoiceIntent::Like),
                         kind: None,
-                        text: Some("Liked".into()),
+                        text: Some(liked_text),
                     },
                 ],
                 done: true,
@@ -146,18 +159,14 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
                 id: "chat-1".into(),
                 until: now_ms() + 60_000,
             }));
-            slices.island.set(VoiceIsland {
-                view: VoiceIslandView::Chat {
-                    id: "chat-1".into(),
-                    heard: "put slowed reverb and like this".into(),
-                    phase: VoiceChatPhase::Done,
-                    undo: Some("chat-1".into()),
-                    voice_lost: false,
-                    chars: 82,
-                },
-                hide_at: None,
-                held: false,
-            });
+            slices.island.set(island(VoiceIslandView::Chat {
+                id: "chat-1".into(),
+                heard: "put slowed reverb and like this".into(),
+                phase: VoiceChatPhase::Done,
+                undo: Some("chat-1".into()),
+                voice_lost: false,
+                chars: 82,
+            }));
             None
         }
         "chat_failed" => {
@@ -169,18 +178,14 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
                 done: true,
                 failed: Some("rate_limited".into()),
             });
-            slices.island.set(VoiceIsland {
-                view: VoiceIslandView::Chat {
-                    id: "chat-f".into(),
-                    heard: "recommend chill tracks".into(),
-                    phase: VoiceChatPhase::Failed,
-                    undo: None,
-                    voice_lost: false,
-                    chars: 0,
-                },
-                hide_at: None,
-                held: false,
-            });
+            slices.island.set(island(VoiceIslandView::Chat {
+                id: "chat-f".into(),
+                heard: "recommend chill tracks".into(),
+                phase: VoiceChatPhase::Failed,
+                undo: None,
+                voice_lost: false,
+                chars: 0,
+            }));
             None
         }
         "done" => {
@@ -189,33 +194,29 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
                 id: "done-1".into(),
                 until: now_ms() + 60_000,
             }));
-            slices.island.set(VoiceIsland {
-                view: VoiceIslandView::Done {
-                    id: "done-1".into(),
-                    heard: "play Kavinsky and like it".into(),
-                    items: vec![
-                        VoiceIslandItem {
-                            intent: VoiceIntent::Play,
-                            entity: Some(VoiceIslandEntity {
-                                kind: VoiceEntityKind::Track,
-                                name: "Nightcall".into(),
-                                artist: "Kavinsky".into(),
-                                id: "soundcloud:tracks:101".into(),
-                            }),
-                            display: "Kavinsky - Nightcall".into(),
-                        },
-                        VoiceIslandItem {
-                            intent: VoiceIntent::Like,
-                            entity: None,
-                            display: "Liked".into(),
-                        },
-                    ],
-                    undo: true,
-                    at: now_ms(),
-                },
-                hide_at: None,
-                held: false,
-            });
+            slices.island.set(island(VoiceIslandView::Done {
+                id: "done-1".into(),
+                heard: "play Kavinsky and like it".into(),
+                items: vec![
+                    VoiceIslandItem {
+                        intent: VoiceIntent::Play,
+                        entity: Some(VoiceIslandEntity {
+                            kind: VoiceEntityKind::Track,
+                            name: "Nightcall".into(),
+                            artist: "Kavinsky".into(),
+                            id: "soundcloud:tracks:101".into(),
+                        }),
+                        display: "Kavinsky - Nightcall".into(),
+                    },
+                    VoiceIslandItem {
+                        intent: VoiceIntent::Like,
+                        entity: None,
+                        display: liked_text,
+                    },
+                ],
+                undo: true,
+                at: now_ms(),
+            }));
             None
         }
         "download" => {
@@ -245,40 +246,28 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
         }
         "not_found" => {
             slices.state.put(VoiceState::default());
-            slices.island.set(VoiceIsland {
-                view: VoiceIslandView::NotFound {
-                    heard: "midnight neon echo".into(),
-                },
-                hide_at: None,
-                held: false,
-            });
+            slices.island.set(island(VoiceIslandView::NotFound {
+                heard: "midnight neon echo".into(),
+            }));
             None
         }
         "failed" => {
             slices.state.put(VoiceState::default());
-            slices.island.set(VoiceIsland {
-                view: VoiceIslandView::Failed {
-                    display: "Nothing is playing right now".into(),
-                },
-                hide_at: None,
-                held: false,
-            });
+            slices.island.set(island(VoiceIslandView::Failed {
+                display: "Nothing is playing right now".into(),
+            }));
             None
         }
         "error" => {
             slices.state.put(VoiceState::default());
-            slices.island.set(VoiceIsland {
-                view: VoiceIslandView::Error {
-                    code: VoiceErrorCode::MicDenied,
-                },
-                hide_at: None,
-                held: false,
-            });
+            slices.island.set(island(VoiceIslandView::Error {
+                code: VoiceErrorCode::MicDenied,
+            }));
             None
         }
         _ => {
-            slices.state.put(VoiceState::default());
             slices.island.set(VoiceIsland::default());
+            slices.state.put(VoiceState::default());
             None
         }
     }

@@ -86,6 +86,17 @@ async fn ui_voice_hidden_publishes_zero_slices_and_rebuilds_once_on_show() {
             .iter()
             .all(|k| k != UI_VOICE_HEARD_KEY)
     );
+
+    slices.island.set(island(VoiceIslandView::Hidden));
+    settle().await;
+    let _ = collect_voice_slices(&mut bus);
+    slices.state.put(VoiceState::default());
+    settle().await;
+    assert!(
+        collect_voice_slices(&mut bus)
+            .iter()
+            .all(|k| k != UI_VOICE_ISLAND_KEY)
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
