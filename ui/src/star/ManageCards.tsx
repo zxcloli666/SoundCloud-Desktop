@@ -2,7 +2,7 @@ import { memo, type ReactNode, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { type MessageKey, useT } from '../i18n';
 import { Avatar, TriangleAlertIcon } from '../ui';
-import { daysUntil, methodTitleKey, passDate, tierLabelKey } from './format';
+import { methodTitleKey, passDate, tierLabelKey } from './format';
 import { StarBadge } from './StarBadge';
 import { DiscordMarkIcon } from './StarIcons';
 import { StarBtn, StarPanel } from './StarPrimitives';
@@ -109,6 +109,7 @@ export const ManageAlerts = memo(function ManageAlerts() {
 export const MemberCard = memo(function MemberCard() {
   const t = useT();
   const plan = useSlice('pay.shared', (s) => s?.member_of ?? null);
+  const memberDaysLeft = useSlice('pay.shared', (s) => s?.member_days_left ?? 0);
   const busy = useSlice('pay.shared', (s) => s?.busy ?? false);
   const owner = useSlice('ui.star_users', (u) =>
     plan ? (u?.users[plan.owner_sc_user_id] ?? null) : null,
@@ -130,7 +131,7 @@ export const MemberCard = memo(function MemberCard() {
           </div>
           <div className="sp-member-row__sub sp-tabular">
             {t('spSharedMemberSub', { date: passDate(plan.ends_at) })} ·{' '}
-            {t('spDaysLeft', { count: daysUntil(plan.ends_at) })}
+            {t('spDaysLeft', { count: memberDaysLeft })}
           </div>
         </div>
         {!asking && (

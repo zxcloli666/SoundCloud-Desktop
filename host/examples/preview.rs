@@ -68,6 +68,8 @@ async fn main() {
     };
     setup.images_upstream = api.base.clone();
     setup.pay.base = api.base.clone();
+    setup.pay.keys = fixtures::star::PREVIEW_CARD_KEY.to_owned();
+    setup.pay.window = Some(Arc::new(fixtures::star::PreviewPayWindow));
     setup.news.raw_base = closed.clone();
     setup.themes = scd_themes::ThemesConfig::system()
         .with_raw_base(theme_catalog.base.clone())

@@ -7,7 +7,6 @@ import type {
   PayRefFailure,
   PaySbpFailure,
   PaySharedFailure,
-  PaySource,
   PaySourceCategory,
   PayTierId,
   PayTrialRefusal,
@@ -20,13 +19,6 @@ export function passDate(epochSec: number | null | undefined): string {
   const dd = String(d.getDate()).padStart(2, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   return `${dd}.${mm}.${d.getFullYear()}`;
-}
-
-export function daysUntil(epochSec: number | null | undefined): number {
-  if (!epochSec || epochSec <= 0) return 0;
-  const diff = epochSec * 1000 - Date.now();
-  if (diff <= 0) return 0;
-  return Math.ceil(diff / 86_400_000);
 }
 
 export function monthsPlanKey(months: number): MessageKey {
@@ -99,14 +91,6 @@ const SOURCE_KEYS: Record<PaySourceCategory, MessageKey> = {
 
 export function sourceLabelKey(cat: PaySourceCategory): MessageKey {
   return SOURCE_KEYS[cat] ?? 'spSourceOther';
-}
-
-export function primarySource(sources: PaySource[]): PaySource | null {
-  let best: PaySource | null = null;
-  for (const s of sources) {
-    if (!best || s.ends_at > best.ends_at) best = s;
-  }
-  return best;
 }
 
 const ORDER_ERROR: Record<PayOrderFailure, MessageKey> = {
@@ -201,10 +185,6 @@ const SHARED_ERROR: Record<PaySharedFailure, MessageKey> = {
   not_a_member: 'spErrNotAMember',
   generic: 'spErrGeneric',
 };
-
-export function sharedFailureKey(err: PaySharedFailure): MessageKey {
-  return SHARED_ERROR[err] ?? 'spErrGeneric';
-}
 
 export function codeErrorKey(err: PayCodeError): MessageKey {
   return err.kind === 'redeem' ? REDEEM_ERROR[err.error] : SHARED_ERROR[err.error];

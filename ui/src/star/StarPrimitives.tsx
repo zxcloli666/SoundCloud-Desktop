@@ -43,8 +43,8 @@ export const StarTitle = memo(function StarTitle({
   );
 });
 
-export type StarBtnTone = 'primary' | 'ghost' | 'quiet' | 'bad';
-export type StarBtnSize = 'sm' | 'md' | 'lg';
+type StarBtnTone = 'primary' | 'ghost' | 'quiet' | 'bad';
+type StarBtnSize = 'sm' | 'md' | 'lg';
 
 export const StarBtn = memo(function StarBtn({
   children,

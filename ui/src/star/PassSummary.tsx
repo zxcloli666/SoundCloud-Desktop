@@ -4,7 +4,7 @@ import type { PayStarStatus, PayStep } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
 import { ChevronRightIcon, PlusIcon, UsersIcon } from '../ui';
-import { daysUntil, methodTitleKey, passDate, primarySource, sourceLabelKey } from './format';
+import { methodTitleKey, passDate, sourceLabelKey } from './format';
 import { StarBadge } from './StarBadge';
 import { GiftIcon, KeyRoundIcon } from './StarIcons';
 
@@ -37,9 +37,9 @@ export const PassSummary = memo(function PassSummary() {
   const sub = useSlice('pay.subscription', (s) => s);
   const status = sub?.status ?? null;
   const tier = sub?.tenure?.tier ?? 0;
-  const source = sub ? primarySource(sub.sources) : null;
+  const source = sub?.primary_source ?? null;
   const endsAt = source?.ends_at ?? sub?.premium_until ?? 0;
-  const days = daysUntil(endsAt);
+  const days = sub?.days_left ?? 0;
   const color = statusColor(status);
 
   let head = passDate(endsAt);
@@ -64,7 +64,7 @@ export const PassSummary = memo(function PassSummary() {
         break;
       case 'ends':
         head = passDate(status.at);
-        subLine = t('starMomentExpiryLeft', { count: daysUntil(status.at) });
+        subLine = t('starMomentExpiryLeft', { count: status.days });
         break;
     }
   }

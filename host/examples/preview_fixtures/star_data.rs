@@ -1,4 +1,26 @@
+use std::future::Future;
+use std::pin::Pin;
+
+use sc_pay::{PayPageJudge, PayWindow, PayWindowEnd};
 use serde_json::{Value, json};
+
+pub struct PreviewPayWindow;
+
+impl PayWindow for PreviewPayWindow {
+    fn open<'a, 'b>(
+        &'a self,
+        _: String,
+        _: PayPageJudge,
+    ) -> Pin<Box<dyn Future<Output = PayWindowEnd> + Send + 'b>>
+    where
+        'a: 'b,
+        Self: 'b,
+    {
+        Box::pin(async { PayWindowEnd::Closed })
+    }
+
+    fn close(&self) {}
+}
 
 pub fn plans_json() -> Value {
     json!({
@@ -198,7 +220,35 @@ pub fn binds_json(premium: bool) -> Value {
     })
 }
 
-pub fn bind_start_json(now: i64) -> Value {
+pub const PREVIEW_CARD_KEY: &str = "preview1:TSeJaOnqy2WJLm2+i8+qjdWLz4CSmuQNKg8v73D5CpA=";
+
+pub fn bind_start_json(now: i64, method: &str) -> Value {
+    if method == "card_ru" || method == "card_intl" {
+        return json!({
+            "api": 2,
+            "state": "open",
+            "session_id": 7002,
+            "method": method,
+            "flow": "card_form",
+            "expires_at": now + 600,
+            "qr": Value::Null,
+            "runner": {
+                "bundle": {
+                    "contract": 2,
+                    "serial": 10_000_000_100i64,
+                    "not_after": 4_000_000_000i64,
+                    "kid": "preview1",
+                    "entry": "card_preview",
+                    "flow": "card_form",
+                    "allowed_hosts": ["acq.test"],
+                    "page_hosts": ["acq.test"],
+                    "script": "return { state = \"pending\" }",
+                    "sig": "6qn22z6+EPuAP+qjPGC0HaQieKiTgpvfvQL4/e6ul09zsmZsgTZzKmz9ejGPR44ihkjU80c4eNy0a8ossXOHDg=="
+                },
+                "params": { "sid": "preview-card" }
+            }
+        });
+    }
     json!({
         "api": 2,
         "state": "open",

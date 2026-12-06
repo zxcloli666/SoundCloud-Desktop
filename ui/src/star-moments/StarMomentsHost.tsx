@@ -4,7 +4,7 @@ import { rpc, useSlice } from '../core';
 import type { PayMoment } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { navigate, usePathname } from '../router';
-import { OfferBar, OfferTimer, openStar } from '../star';
+import { OfferBar, OfferHeadline, OfferRenews, OfferTimer, openStar } from '../star';
 import {
   AudioLinesIcon,
   ChevronRightIcon,
@@ -110,8 +110,14 @@ const MomentBody = memo(function MomentBody({ moment }: { moment: PayMoment }) {
           {offer.proof && (
             <div className="sm-eyebrow sm-eyebrow--accent">{formatPayText(offer.proof, t)}</div>
           )}
-          <div className="sm-title">{formatPayText(offer.headline, t)}</div>
-          {offer.renews && <div className="sm-sub">{formatPayText(offer.renews, t)}</div>}
+          <div className="sm-title">
+            <OfferHeadline offer={offer} size="md" />
+          </div>
+          {offer.renews && (
+            <div className="sm-sub">
+              <OfferRenews offer={offer} />
+            </div>
+          )}
         </div>
         <OfferBar
           endsAt={offer.ends_at}

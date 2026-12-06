@@ -2,6 +2,8 @@ use std::time::Duration;
 
 use sc_app::Store;
 use sc_import::{ImportNotice, ImportState};
+use sc_pay::PayNotice;
+use serde::Serialize;
 use serde_json::Value;
 
 use crate::ui_shell::ToastTone;
@@ -206,41 +208,75 @@ pub fn toast_from_event(store: &Store, name: &str, payload: &Value) -> Option<To
                 None,
             )),
         },
-        "pay.notice" => {
-            let kind = payload.get("kind")?.as_str()?;
-            match kind {
-                "bind_removed_card"
-                | "bind_removed_sbp"
-                | "subscription_canceled"
-                | "trial_canceled"
-                | "seat_removed"
-                | "invite_regenerated"
-                | "left_shared" => Some(ToastSpec::simple(
-                    ToastTone::Ok,
-                    format!("pay.notice.{kind}"),
-                    None,
-                )),
-                "bind_remove_failed" | "subscription_cancel_failed" | "trial_cancel_failed" => {
-                    Some(ToastSpec::simple(
-                        ToastTone::Bad,
-                        format!("pay.notice.{kind}"),
-                        None,
-                    ))
-                }
-                "shared_failed" | "checkout_failed" => {
-                    let error = payload
-                        .get("error")
-                        .and_then(Value::as_str)
-                        .unwrap_or("generic");
-                    Some(ToastSpec::simple(
-                        ToastTone::Bad,
-                        format!("pay.notice.{kind}.{error}"),
-                        None,
-                    ))
-                }
-                _ => None,
-            }
-        }
+        "pay.notice" => match serde_json::from_value::<PayNotice>(payload.clone()).ok()? {
+            PayNotice::BindRemovedCard => Some(ToastSpec::simple(
+                ToastTone::Ok,
+                "pay.notice.bind_removed_card".to_owned(),
+                None,
+            )),
+            PayNotice::BindRemovedSbp => Some(ToastSpec::simple(
+                ToastTone::Ok,
+                "pay.notice.bind_removed_sbp".to_owned(),
+                None,
+            )),
+            PayNotice::BindRemoveFailed => Some(ToastSpec::simple(
+                ToastTone::Bad,
+                "pay.notice.bind_remove_failed".to_owned(),
+                None,
+            )),
+            PayNotice::SubscriptionCanceled => Some(ToastSpec::simple(
+                ToastTone::Ok,
+                "pay.notice.subscription_canceled".to_owned(),
+                None,
+            )),
+            PayNotice::SubscriptionCancelFailed => Some(ToastSpec::simple(
+                ToastTone::Bad,
+                "pay.notice.subscription_cancel_failed".to_owned(),
+                None,
+            )),
+            PayNotice::TrialCanceled => Some(ToastSpec::simple(
+                ToastTone::Ok,
+                "pay.notice.trial_canceled".to_owned(),
+                None,
+            )),
+            PayNotice::TrialCancelFailed => Some(ToastSpec::simple(
+                ToastTone::Bad,
+                "pay.notice.trial_cancel_failed".to_owned(),
+                None,
+            )),
+            PayNotice::SeatRemoved => Some(ToastSpec::simple(
+                ToastTone::Ok,
+                "pay.notice.seat_removed".to_owned(),
+                None,
+            )),
+            PayNotice::InviteRegenerated => Some(ToastSpec::simple(
+                ToastTone::Ok,
+                "pay.notice.invite_regenerated".to_owned(),
+                None,
+            )),
+            PayNotice::LeftShared => Some(ToastSpec::simple(
+                ToastTone::Ok,
+                "pay.notice.left_shared".to_owned(),
+                None,
+            )),
+            PayNotice::SharedFailed { error } => Some(ToastSpec::simple(
+                ToastTone::Bad,
+                format!("pay.notice.shared_failed.{}", snake_key(error)),
+                None,
+            )),
+            PayNotice::CheckoutFailed { error } => Some(ToastSpec::simple(
+                ToastTone::Bad,
+                format!("pay.notice.checkout_failed.{}", snake_key(error)),
+                None,
+            )),
+        },
         _ => None,
     }
+}
+
+fn snake_key(value: impl Serialize) -> String {
+    serde_json::to_value(value)
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .unwrap_or_else(|| "generic".to_owned())
 }

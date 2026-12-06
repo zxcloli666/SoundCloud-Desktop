@@ -228,16 +228,16 @@ async fn star_hidden_skips_slices_and_rebuilds_once_on_show() {
     .await;
     tokio::time::sleep(Duration::from_millis(40)).await;
     let mut rx = store.bus().subscribe();
-    let count_key = |rx: &mut tokio::sync::broadcast::Receiver<Change>| -> usize {
-        let mut n = 0;
+    let collect_values = |rx: &mut tokio::sync::broadcast::Receiver<Change>| -> Vec<Value> {
+        let mut out = Vec::new();
         while let Ok(msg) = rx.try_recv() {
             if let Change::Slice(s) = msg
                 && s.key.as_ref() == UI_STAR_USERS_KEY
             {
-                n += 1;
+                out.push((*s.value).clone());
             }
         }
-        n
+        out
     };
 
     second.store(true, Ordering::SeqCst);
@@ -245,13 +245,29 @@ async fn star_hidden_skips_slices_and_rebuilds_once_on_show() {
         .rpc(&cookie, "pay.refresh_shared", json!(null))
         .await;
     tokio::time::sleep(Duration::from_millis(80)).await;
-    assert_eq!(count_key(&mut rx), 0);
+    assert!(collect_values(&mut rx).is_empty());
 
     fixture.host.set_surface("main", true);
-    wait_users(&fixture, "second member on show", |v| {
+    let shown = wait_users(&fixture, "second member on show", |v| {
         v["users"]["43"]["username"] == "Ren"
     })
     .await;
     tokio::time::sleep(Duration::from_millis(60)).await;
-    assert_eq!(count_key(&mut rx), 1);
+    let published = collect_values(&mut rx);
+    assert!(!published.is_empty());
+    assert!(published.windows(2).all(|w| w[0] != w[1]));
+
+    let expected = json!({
+        "users": {
+            "42": {
+                "username": "Miku",
+                "avatarUrl": "https://i1.sndcdn.com/avatars-miku.png"
+            },
+            "43": {
+                "username": "Ren",
+                "avatarUrl": "https://i1.sndcdn.com/avatars-ren.png"
+            }
+        }
+    });
+    assert_eq!(shown, expected);
 }

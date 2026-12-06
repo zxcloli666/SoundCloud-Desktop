@@ -1,5 +1,3 @@
-import type { PayCardField } from '../core/gen/rpc';
-
 export type CardFields = {
   number: string;
   expiry: string;
@@ -10,9 +8,7 @@ export type CardBrand = 'mir' | 'visa' | 'mc' | 'amex' | 'unionpay';
 
 export const EMPTY_CARD: CardFields = { number: '', expiry: '', cvv: '' };
 
-const MAX_YEARS_AHEAD = 20;
-
-export function digitsOf(raw: string): string {
+function digitsOf(raw: string): string {
   return raw.replace(/\D/g, '');
 }
 
@@ -50,41 +46,4 @@ export function formatCardExpiry(raw: string, previous = ''): string {
 
 export function formatCardCvv(raw: string, number: string): string {
   return digitsOf(raw).slice(0, cvvLength(number));
-}
-
-function luhn(digits: string): boolean {
-  let sum = 0;
-  for (let i = 0; i < digits.length; i++) {
-    let digit = Number(digits[digits.length - 1 - i]);
-    if (i % 2 === 1) {
-      digit *= 2;
-      if (digit > 9) digit -= 9;
-    }
-    sum += digit;
-  }
-  return sum % 10 === 0;
-}
-
-function validNumber(raw: string): boolean {
-  const d = digitsOf(raw);
-  return d.length >= 12 && d.length <= 19 && luhn(d);
-}
-
-function validExpiry(raw: string, now: Date): boolean {
-  const match = /^(\d{2})\/(\d{2})$/.exec(raw);
-  if (!match) return false;
-  const month = Number(match[1]);
-  const year = 2000 + Number(match[2]);
-  if (month < 1 || month > 12) return false;
-  const thisYear = now.getFullYear();
-  if (year > thisYear + MAX_YEARS_AHEAD) return false;
-  return year * 12 + month >= thisYear * 12 + now.getMonth() + 1;
-}
-
-export function invalidCardFields(card: CardFields, now = new Date()): PayCardField[] {
-  const out: PayCardField[] = [];
-  if (!validNumber(card.number)) out.push('number');
-  if (!validExpiry(card.expiry, now)) out.push('expiry');
-  if (card.cvv.length !== cvvLength(card.number)) out.push('cvv');
-  return out;
 }

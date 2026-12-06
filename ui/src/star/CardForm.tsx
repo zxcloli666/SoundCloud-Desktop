@@ -1,16 +1,16 @@
 import { type KeyboardEvent, memo, type ReactNode, useEffect, useRef, useState } from 'react';
-import type { PayCardField } from '../core/gen/rpc';
+import type { PayCardField, PayCardLinkPhase } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { LockIcon } from '../ui';
 import {
   brandOf,
   type CardBrand,
   type CardFields,
+  cvvLength,
   EMPTY_CARD,
   formatCardCvv,
   formatCardExpiry,
   formatCardNumber,
-  invalidCardFields,
 } from './cardFormat';
 import { AccentSpinner, StarBtn } from './StarPrimitives';
 
@@ -96,24 +96,43 @@ const Field = memo(function Field({
 });
 
 export const CardForm = memo(function CardForm({
+  phase,
   amount,
   invalid,
   onSubmit,
   onCancel,
 }: {
+  phase: PayCardLinkPhase;
   amount: string | null;
   invalid: PayCardField[];
-  onSubmit: (card: CardFields) => void;
+  onSubmit: (card: CardFields) => Promise<void>;
   onCancel: () => void;
 }) {
   const t = useT();
   const [fields, setFields] = useState<CardFields>(EMPTY_CARD);
   const [flagged, setFlagged] = useState<PayCardField[]>(invalid);
+  const [submitting, setSubmitting] = useState(false);
+  const invalidRef = useRef<PayCardField[]>(invalid);
+  const mountedRef = useRef(true);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
+
+  invalidRef.current = invalid;
 
   useEffect(() => {
     setFlagged(invalid);
   }, [invalid]);
+
+  useEffect(() => {
+    if (phase !== 'form') setFields(EMPTY_CARD);
+  }, [phase]);
+
+  useEffect(
+    () => () => {
+      mountedRef.current = false;
+      setFields(EMPTY_CARD);
+    },
+    [],
+  );
 
   const setField = (name: PayCardField, value: string) => {
     setFields((now) => ({ ...now, [name]: value }));
@@ -130,17 +149,22 @@ export const CardForm = memo(function CardForm({
     target.setSelectionRange(caret, caret);
   };
 
-  const send = () => {
-    const wrong = invalidCardFields(fields);
-    setFlagged(wrong);
-    if (wrong.length > 0) return;
+  const send = async () => {
+    if (submitting) return;
     const payload: CardFields = {
       number: fields.number,
       expiry: fields.expiry,
       cvv: fields.cvv,
     };
-    setFields(EMPTY_CARD);
-    onSubmit(payload);
+    setSubmitting(true);
+    try {
+      await onSubmit(payload);
+    } finally {
+      if (mountedRef.current) {
+        setSubmitting(false);
+        if (invalidRef.current.length > 0) setFlagged(invalidRef.current);
+      }
+    }
   };
 
   const common = {
@@ -156,7 +180,7 @@ export const CardForm = memo(function CardForm({
       className="sp-card-form"
       onSubmit={(e) => {
         e.preventDefault();
-        send();
+        void send();
       }}
     >
       <div className="sp-card-form__visual">
@@ -203,13 +227,14 @@ export const CardForm = memo(function CardForm({
             onKeyDown={hop(2)}
             className={flagged.includes('cvv') ? 'sp-card-input is-bad' : 'sp-card-input'}
             inputMode="numeric"
+            maxLength={cvvLength(fields.number)}
             placeholder="•••"
             value={fields.cvv}
             onChange={(e) => setField('cvv', formatCardCvv(e.target.value, fields.number))}
           />
         </Field>
         <div className="sp-card-form__acts">
-          <StarBtn tone="primary" size="lg" submit act="card-submit">
+          <StarBtn tone="primary" size="lg" submit act="card-submit" disabled={submitting}>
             {amount ? `${t('spBindLinkPay')} · ${amount}` : t('spBindLink')}
           </StarBtn>
           <StarBtn tone="quiet" onClick={onCancel}>

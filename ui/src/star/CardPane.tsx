@@ -127,8 +127,8 @@ export const CardPane = memo(function CardPane() {
   const canOnce = useSlice('pay.chooser', (c) => c?.can_once ?? false);
   const phase = view?.phase ?? 'idle';
 
-  const onSubmit = (card: CardFields) => {
-    void rpc('pay.card_link_submit', {
+  const onSubmit = async (card: CardFields) => {
+    await rpc('pay.card_link_submit', {
       number: card.number,
       expiry: card.expiry,
       cvv: card.cvv,
@@ -147,6 +147,7 @@ export const CardPane = memo(function CardPane() {
         {phase === 'starting' && <CardFace busy />}
         {phase === 'form' && (
           <CardForm
+            phase={phase}
             amount={view?.for_checkout ? amount : null}
             invalid={view?.invalid_fields ?? []}
             onSubmit={onSubmit}

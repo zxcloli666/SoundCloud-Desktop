@@ -5,6 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use sc_api::testing::{Hit, Reply};
 use serde_json::{Value, json};
 
+pub use super::star_data::{PREVIEW_CARD_KEY, PreviewPayWindow};
 use super::star_data::{
     bind_start_json, bind_step_json, binds_json, gifts_json, offer_json, plans_json, referral_json,
     shared_json, subscription_json,
@@ -85,7 +86,9 @@ pub fn answer_star(hit: &Hit) -> Option<Reply> {
         ("GET", "/api/binds") => Some(Reply::json(200, &binds_json(is_premium_mode()).to_string())),
         ("POST", "/api/binds/start") => {
             BIND_STEP_SEQ.store(0, Ordering::Relaxed);
-            Some(Reply::json(200, &bind_start_json(now).to_string()))
+            let req: Value = serde_json::from_str(&hit.body).unwrap_or_default();
+            let method = req.get("method").and_then(Value::as_str).unwrap_or("sbp");
+            Some(Reply::json(200, &bind_start_json(now, method).to_string()))
         }
         ("POST", "/api/binds/step") => {
             let tick = BIND_STEP_SEQ.fetch_add(1, Ordering::Relaxed) + 1;
