@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "check": "biome check .",
+    "check": "biome check . && node scripts/css-prefixes.mjs",
     "fix": "biome check --write .",
     "gen": "sh ../scripts/gen-rpc-types.sh"
   },

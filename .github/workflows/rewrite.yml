@@ -201,3 +201,6 @@ jobs:
 
       - name: Biome
         run: pnpm exec biome check .
+
+      - name: CSS prefixes
+        run: node scripts/css-prefixes.mjs

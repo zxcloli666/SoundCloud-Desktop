@@ -162,7 +162,6 @@ html[data-perf="light"] {
 [data-ui="app"][data-wall] [data-ui="sidebar"],
 [data-ui="app"][data-wall] [data-ui="titlebar"] {
   backdrop-filter: blur(var(--glass-blur-soft));
-  -webkit-backdrop-filter: blur(var(--glass-blur-soft));
 }
 
 [data-app-hidden="1"] *,

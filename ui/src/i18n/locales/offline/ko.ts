@@ -120,7 +120,5 @@ export const offlineKo = {
   offFilterMissing: '파일 없음',
   offErrorLoad: '오프라인 라이브러리를 불러오지 못했습니다',
   offErrorClearCache: '캐시를 비우지 못했습니다',
-  offContinueOffline: '로그인 없이 계속',
-  offContinueOfflineDesc: '저장된 트랙, 좋아요 및 로컬 파일을 감상하세요',
   offNetCheck: '네트워크 확인',
 };

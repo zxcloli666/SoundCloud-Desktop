@@ -80,7 +80,6 @@
   opacity: 1;
   pointer-events: auto;
   backdrop-filter: blur(var(--glass-blur-soft));
-  -webkit-backdrop-filter: blur(var(--glass-blur-soft));
 }
 
 .ui-shelf__arrow:hover {

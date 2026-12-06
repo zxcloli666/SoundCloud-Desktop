@@ -70,7 +70,6 @@
     var(--sound-tint),
     linear-gradient(168deg, rgb(var(--surface-hi) / 0.94), rgb(var(--surface) / 0.97));
   backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
   box-shadow: 0 24px 64px -20px rgb(var(--shade) / calc(0.7 * var(--shade-alpha)));
   container: sound / inline-size;
   padding: 16px;

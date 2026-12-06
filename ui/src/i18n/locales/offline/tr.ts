@@ -121,7 +121,5 @@ export const offlineTr = {
   offFilterMissing: 'Eksik',
   offErrorLoad: 'Çevrimdışı kitaplık yüklenemedi',
   offErrorClearCache: 'Önbellek temizlenemedi',
-  offContinueOffline: 'Giriş yapmadan devam et',
-  offContinueOfflineDesc: 'İndirilen parçaları, beğenileri ve yerel dosyaları dinle',
   offNetCheck: 'Ağ kontrolü',
 };

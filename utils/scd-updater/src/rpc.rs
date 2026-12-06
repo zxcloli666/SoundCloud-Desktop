@@ -8,7 +8,8 @@ pub(crate) fn register_methods(app: &mut Builder) {
     app.method("updater.check", check)
         .method("updater.install", install)
         .method("updater.cancel", cancel)
-        .method("updater.dismiss", dismiss);
+        .method("updater.dismiss", dismiss)
+        .method("updater.open", open);
 }
 
 async fn check(app: App, _: ()) -> Result<UpdaterStatus, RpcError> {
@@ -27,4 +28,8 @@ async fn cancel(app: App, _: ()) -> Result<UpdaterStatus, RpcError> {
 
 async fn dismiss(app: App, _: ()) -> Result<UpdaterStatus, RpcError> {
     Ok(app.state::<UpdaterHandle>().dismiss())
+}
+
+async fn open(app: App, _: ()) -> Result<UpdaterStatus, RpcError> {
+    Ok(app.state::<UpdaterHandle>().open())
 }

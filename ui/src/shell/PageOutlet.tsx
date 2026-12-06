@@ -6,7 +6,7 @@ import { HomePage } from '../home';
 import { type MessageKey, useT } from '../i18n';
 import { LibraryCollectionPage, LibraryPage } from '../library';
 import { MomentsPage } from '../moments';
-import { OfflineEntryCard, OfflinePage } from '../offline';
+import { OfflinePage } from '../offline';
 import { ArtistPage, UserPage } from '../people';
 import { PlaylistPage } from '../playlist';
 import { RecapPage } from '../recap';
@@ -112,22 +112,7 @@ export const PageOutlet = memo(function PageOutlet() {
     }
   }, [loggedIn, offlineBypass, route.kind, startup]);
 
-  if (!loggedIn && !offlineBypass) {
-    return (
-      <section data-ui="page" data-page="login" className="sh-page">
-        <Empty
-          icon={<UserIcon size={24} />}
-          title={t('signInPrompt')}
-          hint={t('signInSub')}
-          actionLabel={t('signIn')}
-          onAction={() =>
-            void rpc('login.start', { plain: false, sealed_only: false }).catch(() => {})
-          }
-        />
-        <OfflineEntryCard />
-      </section>
-    );
-  }
+  if (!loggedIn && !offlineBypass) return null;
 
   if (route.kind === 'index') return null;
 

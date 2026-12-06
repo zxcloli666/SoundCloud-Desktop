@@ -42,7 +42,7 @@ const NetCheckCard = memo(function NetCheckCard() {
             icon={<ActivityIcon size={13} />}
             label={t('stNetCheckRun')}
             disabled={running}
-            onClick={() => void rpc('netcheck.run').catch(() => {})}
+            onClick={() => void rpc('ui.netcheck_open').catch(() => {})}
           />
         </div>
       }

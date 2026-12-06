@@ -5,15 +5,13 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgb(var(--shade) / calc(0.58 * var(--shade-alpha)));
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgb(var(--shade) / calc(0.62 * var(--shade-alpha)));
+  backdrop-filter: blur(8px);
   animation: ui-modal-fade 150ms var(--ease-apple);
 }
 
 html[data-perf="light"] .ui-modal-backdrop {
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   animation: none;
 }
 
@@ -28,7 +26,7 @@ html[data-perf="light"] .ui-modal-backdrop {
   max-height: min(78vh, calc(100vh - 48px));
   border-radius: 20px;
   border: 1px solid var(--shell-line-hi);
-  background: rgb(var(--surface-hi) / 0.96);
+  background: rgb(var(--surface-hi));
   box-shadow: 0 24px 64px rgb(var(--shade) / calc(0.55 * var(--shade-alpha)));
   overflow: hidden;
   animation: ui-modal-pop 180ms var(--ease-apple);

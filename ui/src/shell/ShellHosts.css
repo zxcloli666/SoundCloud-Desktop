@@ -15,7 +15,6 @@
   border: 1px solid var(--shell-line-hi);
   background: rgb(var(--surface-hi) / 0.9);
   backdrop-filter: blur(var(--glass-blur-soft));
-  -webkit-backdrop-filter: blur(var(--glass-blur-soft));
   box-shadow:
     0 18px 44px rgb(var(--shade) / calc(0.48 * var(--shade-alpha))),
     0 0 24px -6px var(--color-accent-glow);
@@ -164,7 +163,6 @@
   border-left: 1px solid var(--shell-line);
   background: rgb(var(--surface) / 0.94);
   backdrop-filter: blur(var(--glass-blur-soft));
-  -webkit-backdrop-filter: blur(var(--glass-blur-soft));
 }
 
 .sh-queue__head {

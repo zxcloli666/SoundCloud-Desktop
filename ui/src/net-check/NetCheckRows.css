@@ -1,0 +1,247 @@
+.nc-table {
+  margin-top: 20px;
+  border-radius: 16px;
+  background: rgb(var(--shade) / calc(0.2 * var(--shade-alpha)));
+  border: 1px solid rgb(var(--ink) / 0.06);
+  overflow: hidden;
+}
+
+.nc-table__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgb(var(--ink) / 0.05);
+}
+
+.nc-table__cols {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.nc-table__col {
+  width: 28px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgb(var(--ink) / 0.36);
+}
+
+.nc-table__ms-col {
+  width: 64px;
+  flex-shrink: 0;
+}
+
+.nc-row {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgb(var(--ink) / 0.04);
+}
+
+.nc-row:last-child {
+  border-bottom: 0;
+}
+
+.nc-row__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nc-row__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.nc-row__name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.82);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nc-row__host {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: rgb(var(--ink) / 0.36);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nc-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 28px;
+}
+
+.nc-tone-ok {
+  color: rgb(var(--ok));
+}
+
+.nc-tone-warn {
+  color: rgb(var(--warn));
+}
+
+.nc-tone-fail {
+  color: rgb(var(--bad));
+}
+
+.nc-tone-skip {
+  color: rgb(var(--ink) / 0.18);
+}
+
+.nc-tone-sky {
+  color: rgb(var(--info-hi));
+}
+
+.nc-tone-muted {
+  color: rgb(var(--ink) / 0.56);
+}
+
+.nc-row__ms {
+  width: 64px;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.nc-row__speed {
+  font-size: 10px;
+  color: rgb(var(--ink) / 0.34);
+}
+
+.nc-routes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+}
+
+.nc-routes__arrow {
+  flex-shrink: 0;
+  color: rgb(var(--ink) / 0.24);
+}
+
+.nc-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+}
+
+.nc-route__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.nc-route--ok .nc-route__dot {
+  background: rgb(var(--ok) / 0.85);
+}
+
+.nc-route--ok {
+  color: rgb(var(--ink) / 0.48);
+}
+
+.nc-route--backup .nc-route__dot {
+  background: rgb(var(--warn) / 0.88);
+}
+
+.nc-route--backup {
+  color: rgb(var(--warn));
+}
+
+.nc-route--down .nc-route__dot {
+  background: rgb(var(--bad) / 0.88);
+}
+
+.nc-route--down {
+  color: rgb(var(--bad));
+}
+
+.nc-manual {
+  margin-top: 20px;
+}
+
+.nc-manual__title {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgb(var(--ink) / 0.38);
+}
+
+.nc-manual__desc {
+  margin: 2px 0 8px;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.38);
+}
+
+.nc-manual__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nc-actions__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.nc-report-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--shade) / calc(0.25 * var(--shade-alpha)));
+  padding: 16px;
+}
+
+.nc-report-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nc-report-code__val {
+  user-select: text;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+
+.nc-report-file {
+  user-select: text;
+  word-break: break-all;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.72);
+}
+
+.nc-report-note {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.48);
+}

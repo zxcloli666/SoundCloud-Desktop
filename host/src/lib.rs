@@ -36,6 +36,7 @@ mod ui_gate;
 mod ui_home;
 mod ui_library;
 mod ui_moments;
+mod ui_netcheck;
 mod ui_offline;
 mod ui_picker;
 mod ui_player;
@@ -109,6 +110,10 @@ pub use ui_library::{
 pub use ui_moments::{
     MomentCardView, MomentPeekView, MomentRailDot, MomentRailState, MomentsMountArgs,
     MomentsSeekArgs, MomentsStatus, MomentsStepArgs, MomentsUrnArgs, MomentsView, UI_MOMENTS_KEY,
+};
+pub use ui_netcheck::{
+    NetCheckChip, NetCheckChipKind, NetCheckChipTone, NetCheckManual, NetCheckRow, NetCheckUi,
+    UI_NETCHECK_KEY, build_view as ui_netcheck_build_view,
 };
 pub use ui_offline::{
     OFFLINE_TRACK_FAMILY, OfflineClearArgs, OfflineCollectionItem, OfflineCollectionsView,

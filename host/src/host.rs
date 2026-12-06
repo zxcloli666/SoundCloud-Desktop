@@ -107,6 +107,7 @@ impl Host {
         let moments_slice = crate::ui_moments::register(&mut builder);
         let recap_slice = crate::ui_recap::register(&mut builder);
         let offline_slices = crate::ui_offline::register(&mut builder);
+        crate::ui_netcheck::register(&mut builder);
         crate::ui_picker::register(&mut builder);
         let app = builder.build();
         handles.tasks.extend([
@@ -123,6 +124,7 @@ impl Host {
             crate::ui_moments::bind(&app, moments_slice),
             crate::ui_recap::bind(&app, recap_slice),
             crate::ui_offline::bind(&app, offline_slices),
+            crate::ui_netcheck::bind(&app),
             crate::ui_picker::bind(&app),
         ]);
         scd_voice_agent::bind(&app);

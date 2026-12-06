@@ -1,6 +1,13 @@
 import { useCallback } from 'react';
 import { useSlice } from '../core';
 import type { Language } from '../core/gen/rpc';
+import { authEn } from './locales/auth/en';
+import { authEs } from './locales/auth/es';
+import { authFr } from './locales/auth/fr';
+import { authKo } from './locales/auth/ko';
+import { authPt } from './locales/auth/pt';
+import { authRu } from './locales/auth/ru';
+import { authTr } from './locales/auth/tr';
 import { collectionEn } from './locales/collection/en';
 import { collectionEs } from './locales/collection/es';
 import { collectionFr } from './locales/collection/fr';
@@ -70,6 +77,13 @@ import { soundKo } from './locales/sound/ko';
 import { soundPt } from './locales/sound/pt';
 import { soundRu } from './locales/sound/ru';
 import { soundTr } from './locales/sound/tr';
+import { systemEn } from './locales/system/en';
+import { systemEs } from './locales/system/es';
+import { systemFr } from './locales/system/fr';
+import { systemKo } from './locales/system/ko';
+import { systemPt } from './locales/system/pt';
+import { systemRu } from './locales/system/ru';
+import { systemTr } from './locales/system/tr';
 import { tr as baseTr } from './locales/tr';
 import { trackEn } from './locales/track/en';
 import { trackEs } from './locales/track/es';
@@ -81,6 +95,8 @@ import { trackTr } from './locales/track/tr';
 
 const en = {
   ...baseEn,
+  ...authEn,
+  ...systemEn,
   ...libraryEn,
   ...offlineEn,
   ...searchEn,
@@ -99,6 +115,8 @@ const LOCALES: Record<Language, Messages> = {
   en,
   ru: {
     ...baseRu,
+    ...authRu,
+    ...systemRu,
     ...libraryRu,
     ...offlineRu,
     ...searchRu,
@@ -112,6 +130,8 @@ const LOCALES: Record<Language, Messages> = {
   },
   tr: {
     ...baseTr,
+    ...authTr,
+    ...systemTr,
     ...libraryTr,
     ...offlineTr,
     ...searchTr,
@@ -125,6 +145,8 @@ const LOCALES: Record<Language, Messages> = {
   },
   ko: {
     ...baseKo,
+    ...authKo,
+    ...systemKo,
     ...libraryKo,
     ...offlineKo,
     ...searchKo,
@@ -138,6 +160,8 @@ const LOCALES: Record<Language, Messages> = {
   },
   pt: {
     ...basePt,
+    ...authPt,
+    ...systemPt,
     ...libraryPt,
     ...offlinePt,
     ...searchPt,
@@ -151,6 +175,8 @@ const LOCALES: Record<Language, Messages> = {
   },
   es: {
     ...baseEs,
+    ...authEs,
+    ...systemEs,
     ...libraryEs,
     ...offlineEs,
     ...searchEs,
@@ -164,6 +190,8 @@ const LOCALES: Record<Language, Messages> = {
   },
   fr: {
     ...baseFr,
+    ...authFr,
+    ...systemFr,
     ...libraryFr,
     ...offlineFr,
     ...searchFr,

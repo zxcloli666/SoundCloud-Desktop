@@ -124,7 +124,5 @@ export const offlineFr = {
   offFilterMissing: 'Manquants',
   offErrorLoad: 'Impossible de charger la bibliothèque hors ligne',
   offErrorClearCache: 'Impossible de vider le cache',
-  offContinueOffline: 'Continuer sans connexion',
-  offContinueOfflineDesc: "Écoutez vos titres en cache, j'aime et fichiers locaux",
   offNetCheck: 'Vérifier le réseau',
 };

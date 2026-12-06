@@ -121,7 +121,5 @@ export const offlineEn = {
   offFilterMissing: 'Missing',
   offErrorLoad: 'Could not load the offline library',
   offErrorClearCache: 'Could not clear the cache',
-  offContinueOffline: 'Continue without signing in',
-  offContinueOfflineDesc: 'Listen to cached tracks, likes and your local files',
   offNetCheck: 'Check network',
 };

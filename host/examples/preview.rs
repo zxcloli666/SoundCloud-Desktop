@@ -41,18 +41,23 @@ impl Window for PreviewWindow {
 #[tokio::main]
 async fn main() {
     let _ = rustls::crypto::ring::default_provider().install_default();
+    fixtures::login::init_env();
     let dir = tempfile::tempdir().expect("temp dir");
     fixtures::seed_profile(dir.path());
 
     let api = Server::start(fixtures::answer).await;
+    let main_api = Server::start(fixtures::login::answer_main).await;
     let closed = Server::closed().await;
     let theme_catalog = fixtures::themes::start_shipped_catalog().await;
+    let updater = fixtures::login::start_updater().await;
     fixtures::search::set_video_base(theme_catalog.base.clone());
     fixtures::track::set_video_base(theme_catalog.base.clone());
     fixtures::discover::set_video_base(theme_catalog.base.clone());
     let mut setup = Setup::in_dir(dir.path());
     setup.video_source = sc_video::SourceRule::Origin(theme_catalog.base.clone());
-    setup.api = endpoints(&api.base, &api.base, &closed);
+    setup.api = endpoints(&main_api.base, &api.base, &api.base);
+    setup.opener = setup.opener.with_runner(Arc::new(|_| Ok(())));
+    setup.updater = updater.config(dir.path());
     setup.bases = sc_cache::Bases {
         api: api.base.clone(),
         api_star: api.base.clone(),
@@ -85,213 +90,143 @@ async fn main() {
     println!("MAIN: {}", host.issue_url());
     println!("TRAY: {}", host.issue_tray_url());
     println!("TRAY_MENU: {}", host.issue_tray_menu_url());
+    println!("PREVIEW_API: {}", api.base);
 
     let _ = tokio::signal::ctrl_c().await;
-    drop(host);
-    drop(theme_catalog);
-    drop(api);
-    drop(dir);
+    drop((host, updater, theme_catalog, main_api, api, dir));
 }
 
 async fn seed_live_state(host: &Host) {
-    let client = Client::new();
     let main_url = host.issue_url();
     let (base, token) = main_url.split_once("/#t=").expect("main url token");
-    let cookie = login(&client, base, token).await;
+    let rpc = Rpc::connect(base, token).await;
     for _ in 0..40 {
-        let auth = rpc(&client, base, &cookie, "auth.status", json!(null)).await;
-        if auth["validated"] == true {
+        if rpc.call("auth.status", json!(null)).await["validated"] == true {
             break;
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
 
-    let _ = rpc(
-        &client,
-        base,
-        &cookie,
-        "themes.refresh",
-        json!({ "manual": true }),
-    )
-    .await;
+    rpc.call("themes.refresh", json!({ "manual": true })).await;
     if let Ok(theme_id) = std::env::var("SCD_PREVIEW_THEME")
         && !theme_id.trim().is_empty()
     {
         let id = theme_id.trim();
-        let _ = rpc(
-            &client,
-            base,
-            &cookie,
-            "themes.install",
-            json!({ "id": id }),
-        )
-        .await;
-        let _ = rpc(
-            &client,
-            base,
-            &cookie,
-            "themes.activate",
-            json!({ "id": id }),
-        )
-        .await;
+        rpc.call("themes.install", json!({ "id": id })).await;
+        rpc.call("themes.activate", json!({ "id": id })).await;
     }
     if let Ok(lang) = std::env::var("SCD_PREVIEW_LANG")
         && !lang.trim().is_empty()
     {
-        let _ = rpc(
-            &client,
-            base,
-            &cookie,
-            "settings.patch",
-            json!({ "language": lang.trim() }),
-        )
-        .await;
+        rpc.call("settings.patch", json!({ "language": lang.trim() }))
+            .await;
+    }
+    if fixtures::login::logged_out() {
+        return;
     }
 
-    let _ = rpc(
-        &client,
-        base,
-        &cookie,
+    let playlist = json!({
+        "urn": "soundcloud:playlists:501",
+        "title": "Night Drive",
+        "artworkUrl": "https://i1.sndcdn.com/artworks-nightcall-t200x200.png"
+    });
+    rpc.call(
         "settings.desktop_pin_playlist",
-        json!({
-            "playlist": {
-                "urn": "soundcloud:playlists:501",
-                "title": "Night Drive",
-                "artworkUrl": "https://i1.sndcdn.com/artworks-nightcall-t200x200.png"
-            }
-        }),
+        json!({ "playlist": playlist }),
     )
     .await;
-    let _ = rpc(
-        &client,
-        base,
-        &cookie,
-        "settings.desktop_pin_artist",
-        json!({
-            "artist": {
-                "id": "11",
-                "name": "Kavinsky",
-                "avatarUrl": "https://i1.sndcdn.com/artworks-resonance-t200x200.png",
-                "path": "/artist/11"
-            }
-        }),
-    )
-    .await;
-
-    let _ = rpc(
-        &client,
-        base,
-        &cookie,
-        "pay.refresh_subscription",
-        json!(null),
-    )
-    .await;
-    let _ = rpc(&client, base, &cookie, "link.mobile_refresh", json!(null)).await;
-    let _ = rpc(
-        &client,
-        base,
-        &cookie,
-        "library.open",
-        json!({ "key": { "list": "likes" } }),
-    )
-    .await;
+    let artist = json!({
+        "id": "11",
+        "name": "Kavinsky",
+        "avatarUrl": "https://i1.sndcdn.com/artworks-resonance-t200x200.png",
+        "path": "/artist/11"
+    });
+    rpc.call("settings.desktop_pin_artist", json!({ "artist": artist }))
+        .await;
+    rpc.call("pay.refresh_subscription", json!(null)).await;
+    rpc.call("link.mobile_refresh", json!(null)).await;
+    rpc.call("library.open", json!({ "key": { "list": "likes" } }))
+        .await;
 
     let tracks = fixtures::tracks();
     let first = tracks[0].clone();
     let first_urn = first["urn"].as_str().unwrap().to_owned();
-    let _ = rpc(
-        &client,
-        base,
-        &cookie,
-        "library.like",
-        json!({ "urn": first_urn, "on": true }),
-    )
-    .await;
-    let _ = rpc(
-        &client,
-        base,
-        &cookie,
-        "player.set_volume",
-        json!({ "volume": 72 }),
-    )
-    .await;
+    rpc.call("library.like", json!({ "urn": first_urn, "on": true }))
+        .await;
+    rpc.call("player.set_volume", json!({ "volume": 72 })).await;
     if let Ok(mode) = std::env::var("SCD_PREVIEW_REPEAT")
         && !mode.trim().is_empty()
     {
-        let _ = rpc(
-            &client,
-            base,
-            &cookie,
-            "player.set_repeat",
-            json!({ "mode": mode.trim() }),
-        )
-        .await;
+        rpc.call("player.set_repeat", json!({ "mode": mode.trim() }))
+            .await;
     }
-    let _ = rpc(
-        &client,
-        base,
-        &cookie,
-        "player.play",
-        json!({ "track": first, "queue": tracks }),
-    )
-    .await;
-    let _ = rpc(
-        &client,
-        base,
-        &cookie,
-        "cache.bulk_start",
-        json!({ "scope": "preview", "entries": fixtures::bulk_entries() }),
-    )
-    .await;
+    rpc.call("player.play", json!({ "track": first, "queue": tracks }))
+        .await;
+    let bulk = json!({ "scope": "preview", "entries": fixtures::bulk_entries() });
+    rpc.call("cache.bulk_start", bulk).await;
 
     tokio::time::sleep(Duration::from_millis(450)).await;
-    let _ = rpc(
-        &client,
-        base,
-        &cookie,
-        "player.seek",
-        json!({ "pos": 68.0 }),
-    )
-    .await;
+    rpc.call("player.seek", json!({ "pos": 68.0 })).await;
     for (method, args) in fixtures::search::seed_rpcs() {
-        let _ = rpc(&client, base, &cookie, method, args).await;
+        rpc.call(method, args).await;
     }
     for (method, args) in fixtures::settings::seed_rpcs() {
-        let _ = rpc(&client, base, &cookie, method, args).await;
+        rpc.call(method, args).await;
+    }
+    if fixtures::login::auto_update() {
+        rpc.call("updater.check", json!(null)).await;
+    }
+    if fixtures::login::auto_outage() {
+        rpc.call("api.probe", json!({ "force": true })).await;
     }
     tokio::time::sleep(Duration::from_millis(150)).await;
 }
 
-async fn login(client: &Client, base: &str, token: &str) -> String {
-    let res = client
-        .post(format!("{base}/auth"))
-        .json(&json!({ "token": token }))
-        .send()
-        .await
-        .expect("auth request");
-    assert_eq!(res.status(), StatusCode::NO_CONTENT);
-    res.headers()["set-cookie"]
-        .to_str()
-        .expect("cookie header")
-        .split(';')
-        .next()
-        .expect("cookie value")
-        .to_owned()
+struct Rpc {
+    client: Client,
+    base: String,
+    cookie: String,
 }
 
-async fn rpc(client: &Client, base: &str, cookie: &str, method: &str, args: Value) -> Value {
-    let res = client
-        .post(format!("{base}/rpc/{method}"))
-        .header("cookie", cookie)
-        .json(&args)
-        .send()
-        .await
-        .expect("rpc request");
-    if !res.status().is_success() {
-        let status = res.status();
-        let body = res.text().await.unwrap_or_default();
-        eprintln!("preview seed {method}: {status} {body}");
-        return Value::Null;
+impl Rpc {
+    async fn connect(base: &str, token: &str) -> Self {
+        let client = Client::new();
+        let res = client
+            .post(format!("{base}/auth"))
+            .json(&json!({ "token": token }))
+            .send()
+            .await
+            .expect("auth request");
+        assert_eq!(res.status(), StatusCode::NO_CONTENT);
+        let cookie = res.headers()["set-cookie"]
+            .to_str()
+            .expect("cookie header")
+            .split(';')
+            .next()
+            .expect("cookie value")
+            .to_owned();
+        Self {
+            client,
+            base: base.to_owned(),
+            cookie,
+        }
     }
-    res.json().await.unwrap_or(Value::Null)
+
+    async fn call(&self, method: &str, args: Value) -> Value {
+        let res = self
+            .client
+            .post(format!("{}/rpc/{method}", self.base))
+            .header("cookie", &self.cookie)
+            .json(&args)
+            .send()
+            .await
+            .expect("rpc request");
+        if !res.status().is_success() {
+            let status = res.status();
+            let body = res.text().await.unwrap_or_default();
+            eprintln!("preview seed {method}: {status} {body}");
+            return Value::Null;
+        }
+        res.json().await.unwrap_or(Value::Null)
+    }
 }
