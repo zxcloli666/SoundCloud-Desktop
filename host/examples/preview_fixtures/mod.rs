@@ -6,6 +6,8 @@ mod home;
 mod home_tracks;
 mod library;
 mod media;
+mod offline;
+mod offline_local;
 pub mod people;
 mod people_data;
 mod people_user;
@@ -123,6 +125,7 @@ pub fn seed_profile(root: &Path) {
         media::write_cover(&images_dir, &cover_url(seed.slug), seed.palette);
     }
     home::seed_extra_covers(&images_dir);
+    offline::seed_profile(root, &tracks());
 }
 
 pub fn answer(hit: &Hit) -> Reply {
@@ -195,8 +198,8 @@ pub fn answer(hit: &Hit) -> Reply {
                 .rsplit([':', 'A'])
                 .next()
                 .and_then(|s| s.parse::<u64>().ok());
-            let samples = if bulk_num.is_some() {
-                0x0000_4000
+            let samples = if bulk_num.is_some() || track_id.is_some_and(|tid| tid >= 10_000) {
+                0x0000_2000
             } else if let Some(seed) = track_id.and_then(|tid| SEEDS.iter().find(|s| s.id == tid)) {
                 ascii_samples(seed.duration_ms)
             } else if let Some(ms) = track_id.and_then(home::extra_duration) {

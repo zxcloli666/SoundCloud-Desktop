@@ -158,7 +158,7 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
               icon={<HardDriveIcon size={16} />}
               title={t('libLocalFiles')}
               count={hub.localCount}
-              to="/offline"
+              to="/offline/local"
             >
               {hub.localTracks.map((tr) => (
                 <LibraryLocalCard key={tr.urn} item={tr} />

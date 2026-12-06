@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
+import { DropImportOverlay } from '../offline';
 import { NowPlayingBar } from '../player/NowPlayingBar';
 import { PlaylistPickerModal } from '../playlist';
 import { usePathname } from '../router';
@@ -106,6 +107,7 @@ export const AppShell = memo(function AppShell() {
       </ProfileScope>
       <ThemeTryBar />
       <ToastHost />
+      <DropImportOverlay />
       <KeybindingsModal />
       <PlaylistPickerModal />
       <SoundConsole />

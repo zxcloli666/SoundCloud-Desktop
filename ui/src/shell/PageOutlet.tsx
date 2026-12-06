@@ -6,6 +6,7 @@ import { HomePage } from '../home';
 import { type MessageKey, useT } from '../i18n';
 import { LibraryCollectionPage, LibraryPage } from '../library';
 import { MomentsPage } from '../moments';
+import { OfflineEntryCard, OfflinePage } from '../offline';
 import { ArtistPage, UserPage } from '../people';
 import { PlaylistPage } from '../playlist';
 import { RecapPage } from '../recap';
@@ -123,6 +124,7 @@ export const PageOutlet = memo(function PageOutlet() {
             void rpc('login.start', { plain: false, sealed_only: false }).catch(() => {})
           }
         />
+        <OfflineEntryCard />
       </section>
     );
   }
@@ -137,6 +139,9 @@ export const PageOutlet = memo(function PageOutlet() {
   if (route.kind === 'library') return <LibraryPage />;
   if (route.kind === 'librarySection') {
     return <LibraryCollectionPage section={route.section} />;
+  }
+  if (route.kind === 'offline') {
+    return <OfflinePage initialSection={route.section} initialScope={route.collection} />;
   }
   if (route.kind === 'playlist') return <PlaylistPage urn={route.urn} />;
   if (route.kind === 'album') return <AlbumPage id={route.id} />;

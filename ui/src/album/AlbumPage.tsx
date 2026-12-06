@@ -9,7 +9,7 @@ import { AlbumHeroSection } from './AlbumHeroSection';
 import { AlbumTrackSection } from './AlbumTrackSection';
 import './AlbumPage.css';
 
-const AlbumStateGate = memo(function AlbumStateGate() {
+const AlbumStateGate = memo(function AlbumStateGate({ id }: { id: string }) {
   const t = useT();
   const gate = useSlice('ui.album_hero', (h) => {
     if (h?.loaded) return 'ok';
@@ -30,7 +30,11 @@ const AlbumStateGate = memo(function AlbumStateGate() {
           actionIcon={<RefreshIcon size={14} />}
           onAction={() => void rpc('ui.album_retry').catch(() => {})}
           secondaryLabel={offlineCopy ? t('openOfflineCopy') : undefined}
-          onSecondary={offlineCopy ? () => navigate('/offline') : undefined}
+          onSecondary={
+            offlineCopy
+              ? () => navigate(`/offline/collection/${encodeURIComponent(`album:${id}`)}`)
+              : undefined
+          }
         />
       );
     }
@@ -76,7 +80,7 @@ export const AlbumPage = memo(function AlbumPage({ id }: { id: string }) {
           </Button>
         </div>
       )}
-      <AlbumStateGate />
+      <AlbumStateGate id={id} />
     </section>
   );
 });

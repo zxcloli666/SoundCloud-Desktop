@@ -36,6 +36,7 @@ mod ui_gate;
 mod ui_home;
 mod ui_library;
 mod ui_moments;
+mod ui_offline;
 mod ui_picker;
 mod ui_player;
 mod ui_playlist;
@@ -108,6 +109,15 @@ pub use ui_library::{
 pub use ui_moments::{
     MomentCardView, MomentPeekView, MomentRailDot, MomentRailState, MomentsMountArgs,
     MomentsSeekArgs, MomentsStatus, MomentsStepArgs, MomentsUrnArgs, MomentsView, UI_MOMENTS_KEY,
+};
+pub use ui_offline::{
+    OFFLINE_TRACK_FAMILY, OfflineClearArgs, OfflineCollectionItem, OfflineCollectionsView,
+    OfflineFilterArgs, OfflineFilterMode, OfflineForgeView, OfflineHeadView, OfflineLimitArgs,
+    OfflineMountArgs, OfflinePlayArgs, OfflineQueryArgs, OfflineReorderArgs, OfflineScopeArgs,
+    OfflineSection, OfflineSectionArgs, OfflineSortArgs, OfflineSortMode, OfflineStorageView,
+    OfflineToolbarView, OfflineTrackItem, OfflineTrackListView, OfflineUrnArgs,
+    UI_OFFLINE_COLLECTIONS_KEY, UI_OFFLINE_FORGE_KEY, UI_OFFLINE_HEAD_KEY, UI_OFFLINE_LIST_KEY,
+    UI_OFFLINE_STORAGE_KEY, UI_OFFLINE_TOOLBAR_KEY,
 };
 pub use ui_picker::{
     PickerCreateArgs, PickerPlaceArgs, PickerPlaylistItem, PickerQueryArgs, PickerToggleArgs,

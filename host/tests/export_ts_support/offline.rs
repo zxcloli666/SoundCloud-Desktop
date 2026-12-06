@@ -1,0 +1,30 @@
+pub const OFFLINE_SLICES: &[&str] = &[
+    sc_cache::FORGE_KEY,
+    scd_host::UI_OFFLINE_HEAD_KEY,
+    scd_host::UI_OFFLINE_FORGE_KEY,
+    scd_host::UI_OFFLINE_STORAGE_KEY,
+    scd_host::UI_OFFLINE_TOOLBAR_KEY,
+    scd_host::UI_OFFLINE_COLLECTIONS_KEY,
+    scd_host::UI_OFFLINE_LIST_KEY,
+    scd_host::OFFLINE_TRACK_FAMILY,
+];
+
+pub const OFFLINE_METHODS: &[&str] = &[
+    "ui.offline_mount",
+    "ui.offline_refresh",
+    "ui.offline_set_section",
+    "ui.offline_open_collection",
+    "ui.offline_remove_collection",
+    "ui.offline_set_query",
+    "ui.offline_set_sort",
+    "ui.offline_set_filter",
+    "ui.offline_play",
+    "ui.offline_download_track",
+    "ui.offline_refetch_track",
+    "ui.offline_remove_track",
+    "ui.offline_reorder",
+    "ui.offline_start_cache_likes",
+    "ui.offline_clear_cache",
+    "ui.offline_set_limit",
+    "ui.offline_try_online",
+];

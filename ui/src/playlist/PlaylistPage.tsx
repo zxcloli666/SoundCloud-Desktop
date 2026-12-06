@@ -18,11 +18,13 @@ import { PlaylistTrackSection } from './PlaylistTrackSection';
 import './PlaylistPage.css';
 
 const PlaylistStateGate = memo(function PlaylistStateGate({
+  urn,
   onEdit,
   onDupes,
   onDelete,
   onShare,
 }: {
+  urn: string;
   onEdit: () => void;
   onDupes: () => void;
   onDelete: () => void;
@@ -48,7 +50,11 @@ const PlaylistStateGate = memo(function PlaylistStateGate({
           actionIcon={<RefreshIcon size={14} />}
           onAction={() => void rpc('ui.playlist_retry', { scope: 'playlist' }).catch(() => {})}
           secondaryLabel={offlineCopy ? t('openOfflineCopy') : undefined}
-          onSecondary={offlineCopy ? () => navigate('/offline') : undefined}
+          onSecondary={
+            offlineCopy
+              ? () => navigate(`/offline/collection/${encodeURIComponent(`playlist:${urn}`)}`)
+              : undefined
+          }
         />
       );
     }
@@ -115,7 +121,13 @@ export const PlaylistPage = memo(function PlaylistPage({ urn }: { urn: string })
         </div>
       )}
 
-      <PlaylistStateGate onEdit={onEdit} onDupes={onDupes} onDelete={onDelete} onShare={onShare} />
+      <PlaylistStateGate
+        urn={urn}
+        onEdit={onEdit}
+        onDupes={onDupes}
+        onDelete={onDelete}
+        onShare={onShare}
+      />
 
       <EditPlaylistModal open={editOpen} onClose={() => setEditOpen(false)} />
       <DuplicatesModal open={dupesOpen} onClose={() => setDupesOpen(false)} />
