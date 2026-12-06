@@ -206,6 +206,41 @@ pub fn toast_from_event(store: &Store, name: &str, payload: &Value) -> Option<To
                 None,
             )),
         },
+        "pay.notice" => {
+            let kind = payload.get("kind")?.as_str()?;
+            match kind {
+                "bind_removed_card"
+                | "bind_removed_sbp"
+                | "subscription_canceled"
+                | "trial_canceled"
+                | "seat_removed"
+                | "invite_regenerated"
+                | "left_shared" => Some(ToastSpec::simple(
+                    ToastTone::Ok,
+                    format!("pay.notice.{kind}"),
+                    None,
+                )),
+                "bind_remove_failed" | "subscription_cancel_failed" | "trial_cancel_failed" => {
+                    Some(ToastSpec::simple(
+                        ToastTone::Bad,
+                        format!("pay.notice.{kind}"),
+                        None,
+                    ))
+                }
+                "shared_failed" | "checkout_failed" => {
+                    let error = payload
+                        .get("error")
+                        .and_then(Value::as_str)
+                        .unwrap_or("generic");
+                    Some(ToastSpec::simple(
+                        ToastTone::Bad,
+                        format!("pay.notice.{kind}.{error}"),
+                        None,
+                    ))
+                }
+                _ => None,
+            }
+        }
         _ => None,
     }
 }

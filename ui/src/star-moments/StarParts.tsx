@@ -1,8 +1,8 @@
 import { memo, type ReactNode } from 'react';
-import { rpc, useSlice } from '../core';
+import { useSlice } from '../core';
 import type { PayIntent, PayTenure, PayYearOffer } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
-import { navigate } from '../router';
+import { openStar } from '../star';
 import { CloseIcon, StarIcon } from '../ui';
 import { formatPayText } from './payText';
 import './StarMoments.css';
@@ -107,8 +107,7 @@ export const StarCta = memo(function StarCta({
       className={size === 'sm' ? 'sm-cta sm-cta--sm' : 'sm-cta'}
       onClick={() => {
         onOpen?.();
-        void rpc('pay.open', { intent: wanted, plan: null, offer_id: null }).catch(() => {});
-        navigate('/star');
+        openStar({ intent: wanted });
       }}
     >
       <StarIcon size={size === 'sm' ? 11 : 13} filled />
@@ -135,10 +134,7 @@ export const YearCta = memo(function YearCta({
       className={size === 'sm' ? 'sm-year sm-year--sm' : 'sm-year'}
       onClick={() => {
         onOpen?.();
-        void rpc('pay.open', { intent: 'extend', plan: offer.plan_id, offer_id: null }).catch(
-          () => {},
-        );
-        navigate('/star');
+        openStar({ intent: 'extend', plan: offer.plan_id });
       }}
     >
       <span>{formatPayText(offer.label, t)}</span>

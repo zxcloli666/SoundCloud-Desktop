@@ -46,6 +46,7 @@ mod ui_recap;
 mod ui_search;
 mod ui_settings;
 mod ui_shell;
+mod ui_star;
 mod ui_toasts;
 mod ui_track;
 mod ui_user;
@@ -171,6 +172,7 @@ pub use ui_shell::{
     ShellOpenArgs, ShellState, ShellToast, SoundSectionArgs, ToastIdArgs, ToastTone, UI_SHELL_KEY,
     UI_TOASTS_KEY,
 };
+pub use ui_star::{StarMountArgs, StarUserBrief, StarUsersView, UI_STAR_USERS_KEY};
 pub use ui_track::{
     MomentEmojiCount, MomentMarkView, TrackCommentItem, TrackCommentUrnArgs, TrackCommentsView,
     TrackCreditItem, TrackCreditKind, TrackEditArgs, TrackFavoriterItem, TrackHeroView,

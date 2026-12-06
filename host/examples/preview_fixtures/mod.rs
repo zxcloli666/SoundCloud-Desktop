@@ -17,6 +17,8 @@ mod people_user;
 pub mod search;
 mod search_entities;
 pub mod settings;
+pub mod star;
+mod star_data;
 mod stats;
 pub mod themes;
 pub mod track;
@@ -25,7 +27,7 @@ mod updater;
 
 use std::fs;
 use std::path::Path;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
@@ -160,8 +162,16 @@ pub fn answer(hit: &Hit) -> Reply {
             })
             .to_string(),
         ),
-        "/me/subscription" => Reply::json(200, r#"{"premium":true}"#),
-        "/api/me/subscription" => Reply::json(200, &subscription_json()),
+        "/me/subscription" => {
+            if star::is_premium_mode() {
+                Reply::json(200, r#"{"premium":true}"#)
+            } else {
+                Reply::json(200, r#"{"premium":false}"#)
+            }
+        }
+        p if p.starts_with("/api/") => {
+            star::answer_star(hit).unwrap_or_else(|| Reply::json(404, "{}"))
+        }
         "/me/mobile" => Reply::json(
             200,
             &json!({
@@ -256,40 +266,4 @@ fn ascii_samples(duration_ms: u64) -> u32 {
         n = n.saturating_add(1);
     }
     n
-}
-
-fn subscription_json() -> String {
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(1_796_000_000);
-    let until = now + 16 * 86_400;
-    let since = now - 140 * 86_400;
-    json!({
-        "api": 2,
-        "premium": true,
-        "premium_until": until,
-        "star_since": since,
-        "last_ended_at": Value::Null,
-        "sources": [],
-        "renewal": {
-            "at": until,
-            "amount_minor": 29900,
-            "currency": "RUB",
-            "period_days": 30,
-            "method": "card_ru",
-            "trial": false,
-            "relink": false,
-            "needs_confirm": false,
-        },
-        "trial": {
-            "available": false,
-            "days": 3,
-            "methods": [],
-            "reason": Value::Null,
-            "active": Value::Null,
-        },
-        "discord": Value::Null,
-    })
-    .to_string()
 }

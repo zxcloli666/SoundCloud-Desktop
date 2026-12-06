@@ -109,6 +109,7 @@ impl Host {
         let offline_slices = crate::ui_offline::register(&mut builder);
         crate::ui_netcheck::register(&mut builder);
         let import_slices = crate::ui_import::register(&mut builder);
+        let star_slice = crate::ui_star::register(&mut builder);
         crate::ui_picker::register(&mut builder);
         let app = builder.build();
         handles.tasks.extend([
@@ -127,6 +128,7 @@ impl Host {
             crate::ui_offline::bind(&app, offline_slices),
             crate::ui_netcheck::bind(&app),
             crate::ui_import::bind(&app, import_slices),
+            crate::ui_star::bind(&app, star_slice),
             crate::ui_picker::bind(&app),
         ]);
         scd_voice_agent::bind(&app);

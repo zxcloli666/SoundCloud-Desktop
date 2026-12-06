@@ -3,7 +3,7 @@ import { QrLinkSheet } from '../../auth';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
 import { GoPlusUqRow, MobileAccessRow } from '../../mobile-link';
-import { navigate } from '../../router';
+import { openStar } from '../../star';
 import { SyncStatusRow } from '../../sync';
 import { Avatar, SmartphoneIcon, StarIcon, UserIcon } from '../../ui';
 import {
@@ -49,7 +49,7 @@ const StarStatusRow = memo(function StarStatusRow() {
         <SettingsChip tone={active ? 'ok' : undefined}>
           {active ? t('stStarActive') : 'Free'}
         </SettingsChip>
-        <SettingsButton label={t('open')} onClick={() => navigate('/star')} />
+        <SettingsButton label={t('open')} onClick={() => openStar()} />
       </div>
     </SettingsRow>
   );

@@ -1,0 +1,189 @@
+.sp-discord {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sp-discord__avatar {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgb(var(--ink) / 0.07);
+  color: rgb(var(--ink) / 0.6);
+}
+
+.sp-discord__initials {
+  font-size: 14px;
+  font-weight: 700;
+}
+.sp-discord__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sp-discord__body {
+  min-width: 0;
+  flex: 1;
+}
+.sp-discord__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.45);
+}
+.sp-discord__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: rgb(var(--ink));
+}
+.sp-discord__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.45);
+}
+.sp-discord__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sp-discord-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  border-radius: 999px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.9);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+.sp-discord__cmd {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.06);
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.85);
+  cursor: pointer;
+}
+
+.sp-discord__cmd:hover {
+  background: rgb(var(--ink) / 0.11);
+}
+
+.sp-pass-summary__mid {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+}
+.sp-pass-ring {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.sp-pass-ring__inner {
+  position: relative;
+  text-align: center;
+}
+.sp-pass-ring__days {
+  display: block;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+}
+.sp-pass-ring__unit {
+  margin-top: 4px;
+  display: block;
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.45);
+}
+.sp-pass-summary__copy {
+  min-width: 0;
+}
+.sp-pass-summary__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-pass-summary__dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 999px;
+}
+.sp-pass-summary__title {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+}
+.sp-pass-summary__sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.5);
+}
+.sp-pass-summary__source {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.4);
+}
+.sp-pass-summary__acts {
+  border-top: 1px solid rgb(var(--ink) / 0.07);
+  padding: 6px;
+}
+
+.sp-summary-act {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 0 14px;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.85);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.sp-summary-act:hover {
+  background: rgb(var(--ink) / 0.06);
+}
+.sp-summary-act__label {
+  flex: 1;
+}
+.sp-summary-act__chev {
+  color: rgb(var(--ink) / 0.3);
+  display: inline-flex;
+}

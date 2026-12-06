@@ -1,28 +1,23 @@
 import { memo } from 'react';
 import { useSlice } from '../core';
-import type { PayStarStatus } from '../core/gen/rpc';
-import { formatShortDate, useLang, useT } from '../i18n';
-import { navigate } from '../router';
-import { StarIcon } from '../ui';
+import type { PayOfferView, PayStarStatus, PayText } from '../core/gen/rpc';
+import { ProfileScope } from '../core/profile';
+import { useT } from '../i18n';
+import { OfferBar, OfferTimer, openStar } from '../star';
+import { formatPayText } from '../star-moments/payText';
+import { RefreshIcon, StarIcon } from '../ui';
 import './StarCard.css';
 
 type Tone = 'calm' | 'warn' | 'bad';
+const SOON_DAYS = 7;
 
-type StarView = {
-  premium: boolean;
-  until: number;
+type StarCardSnap = {
   status: PayStarStatus | null;
+  line: PayText | null;
 };
 
-function sameStar(a: StarView, b: StarView): boolean {
-  return (
-    a.premium === b.premium &&
-    a.until === b.until &&
-    a.status?.kind === b.status?.kind &&
-    (a.status?.kind === 'ends' && b.status?.kind === 'ends'
-      ? a.status.days === b.status.days && a.status.level === b.status.level
-      : true)
-  );
+function sameSnap(a: StarCardSnap, b: StarCardSnap): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
 }
 
 function toneOf(status: PayStarStatus | null): Tone {
@@ -36,49 +31,118 @@ function toneOf(status: PayStarStatus | null): Tone {
   return 'calm';
 }
 
+function sameOffer(a: PayOfferView | null, b: PayOfferView | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.id === b.id && a.ends_at === b.ends_at && a.window_secs === b.window_secs;
+}
+
 export const StarCard = memo(function StarCard({ collapsed }: { collapsed: boolean }) {
   const t = useT();
-  const lang = useLang();
-  const star = useSlice(
+  const snap = useSlice(
     'pay.subscription',
-    (s): StarView => ({
-      premium: s?.premium ?? false,
-      until: s?.premium_until ?? 0,
+    (s): StarCardSnap => ({
       status: s?.status ?? null,
+      line: s?.line ?? null,
     }),
-    sameStar,
+    sameSnap,
   );
-  const hasOffer = useSlice('pay.offer', (o) => Boolean(o?.offer));
+  const personal = useSlice('pay.offer', (o) => o?.offer ?? null, sameOffer);
 
-  const tone = toneOf(star.status);
-  let sub = t('starGetIt');
-  if (star.status?.kind === 'relink') sub = t('starRelink');
-  else if (star.status?.kind === 'confirm') sub = t('starConfirm');
-  else if (star.status?.kind === 'ends') {
-    sub = t('starDaysShort', { days: star.status.days });
-  } else if (star.premium && star.until > 0) {
-    sub = t('starActiveUntil', { date: formatShortDate(lang, star.until) });
+  const status = snap.status;
+  const line = snap.line ? formatPayText(snap.line, t) : null;
+  const tone = toneOf(status);
+  const ending = status?.kind === 'ends' && status.level !== 'calm' ? status : null;
+  const charging = status?.kind === 'renews' && status.soon ? status : null;
+  const extendIntent = ending?.can_extend ? (ending.trial ? 'buy' : 'extend') : null;
+  const deal = personal?.ends_at != null && !ending && !charging ? personal : null;
+
+  const open = () => {
+    if (deal) openStar({ intent: 'buy', plan: deal.plan_id, offerId: deal.id });
+    else if (extendIntent) openStar({ intent: extendIntent });
+    else openStar();
+  };
+
+  if (collapsed) {
+    const title = deal
+      ? `${t('starTitle')} · ${formatPayText(deal.short, t)}`
+      : line
+        ? `${t('starTitle')} · ${line}`
+        : t('starTitle');
+    return (
+      <ProfileScope id="star-sidebar-card">
+        <button
+          type="button"
+          data-ui="star-card"
+          data-tone={tone}
+          className="sh-star-card is-collapsed"
+          title={title}
+          onClick={open}
+        >
+          <span className="sh-star-card__icon">
+            <StarIcon size={16} filled />
+          </span>
+          {deal && <span className="sh-star-card__dot" aria-hidden="true" />}
+          {(ending || charging) && (
+            <span className={`sh-star-card__pill is-${tone}`}>
+              {ending ? ending.days : <RefreshIcon size={9} />}
+            </span>
+          )}
+        </button>
+      </ProfileScope>
+    );
   }
 
   return (
-    <button
-      type="button"
-      data-ui="star-card"
-      data-tone={tone}
-      className={collapsed ? 'sh-star-card is-collapsed' : 'sh-star-card'}
-      title={collapsed ? `${t('starTitle')} - ${sub}` : undefined}
-      onClick={() => navigate('/star')}
-    >
-      <span className="sh-star-card__icon">
-        <StarIcon size={16} filled />
-      </span>
-      {!collapsed && (
-        <span className="sh-star-card__copy">
-          <span className="sh-star-card__title">{t('starTitle')}</span>
-          <span className="sh-star-card__sub">{sub}</span>
-        </span>
-      )}
-      {collapsed && hasOffer && <span className="sh-star-card__dot" aria-hidden="true" />}
-    </button>
+    <ProfileScope id="star-sidebar-card">
+      <button
+        type="button"
+        data-ui="star-card"
+        data-tone={tone}
+        className="sh-star-card"
+        onClick={open}
+      >
+        <div className="sh-star-card__stack">
+          <div className="sh-star-card__top">
+            <span className="sh-star-card__icon">
+              <StarIcon size={16} filled />
+            </span>
+            <span className="sh-star-card__copy">
+              <span className="sh-star-card__title">{t('starTitle')}</span>
+              <span className="sh-star-card__sub">
+                {deal ? formatPayText(deal.short, t) : (line ?? t('starGetIt'))}
+              </span>
+              {deal && (
+                <span className="sh-star-card__meta">
+                  <OfferTimer endsAt={deal.ends_at} />
+                </span>
+              )}
+              {charging && (
+                <span className="sh-star-card__meta">
+                  {charging.trial_until
+                    ? `↻ ${t('spStarInDays', { count: charging.days })} · ${charging.charge}`
+                    : t('spStarInDays', { count: charging.days })}
+                </span>
+              )}
+            </span>
+          </div>
+          {deal && <OfferBar endsAt={deal.ends_at} windowSecs={deal.window_secs} />}
+          {ending && (
+            <span className="sh-star-card__track">
+              <span
+                className={`sh-star-card__fill is-${tone}`}
+                style={{ width: `${Math.min(100, Math.max(4, (ending.days / SOON_DAYS) * 100))}%` }}
+              />
+            </span>
+          )}
+          {extendIntent && ending?.level === 'urgent' && (
+            <span className="sh-star-card__cta">
+              <StarIcon size={10} filled />
+              {t(extendIntent === 'buy' ? 'starMomentGetStar' : 'starMomentExtend')}
+            </span>
+          )}
+        </div>
+      </button>
+    </ProfileScope>
   );
 });

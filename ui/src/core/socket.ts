@@ -22,6 +22,7 @@ function flushSubs() {
   if (pendingUnsub.size > 0) {
     const keys = [...pendingUnsub];
     pendingUnsub.clear();
+    for (const key of keys) store.forget(key);
     send({ type: 'unsubscribe', keys });
   }
   if (pendingSub.size > 0) {
@@ -174,8 +175,9 @@ export function hold(key: string): () => void {
       return;
     }
     wanted.delete(key);
-    store.forget(key);
-    if (!pendingSub.delete(key)) {
+    if (pendingSub.delete(key)) {
+      store.forget(key);
+    } else {
       pendingUnsub.add(key);
       scheduleFlush();
     }

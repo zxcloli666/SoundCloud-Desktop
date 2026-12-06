@@ -715,7 +715,7 @@ export type PayCardRetryArgs = { mode: PayCardRetryMode, };
 export type PayCardRetryMode = "same" | "edit" | "fresh";
 export type PayCardSubmitArgs = { number: string, expiry: string, cvv: string, };
 export type PayCardWorkerPhase = "sending" | "confirm" | "checking" | "linking";
-export type PayChooserView = { step: PayStep, tier: PayTierId, recipient: PayRecipient, plan_id: string | null, method_id: PayMethodId | null, renew_pref: boolean | null, ref_bonus: PayRefBonus | null, offer_id: string | null, plans: Array<PayPlanItem>, tiers: Array<PayTierOption>, methods: Array<PayMethodOption>, currency: PayCurrency, amount_text: string, recurring: boolean, via_bind: boolean, bind_state: PayBindState | null, needs_link: boolean, can_once: boolean, renew_available: boolean, period_days: number, shared_preview: PaySharedPreview | null, can_pay: boolean, paying: boolean, pay_error: PayOrderFailure | null, trial_method: PayMethodId | null, trial_amount_text: string, trial_blocked: PayTrialRefusal | null, ask_trial: boolean, offer_renews_text: string | null, offer_grant_days: number, receipt: PayReceiptView, };
+export type PayChooserView = { step: PayStep, tier: PayTierId, recipient: PayRecipient, plan_id: string | null, method_id: PayMethodId | null, renew_pref: boolean | null, ref_bonus: PayRefBonus | null, offer_id: string | null, plans: Array<PayPlanItem>, tiers: Array<PayTierOption>, methods: Array<PayMethodOption>, currency: PayCurrency, amount_text: string, recurring: boolean, via_bind: boolean, bind_state: PayBindState | null, needs_link: boolean, can_once: boolean, renew_available: boolean, period_days: number, shared_preview: PaySharedPreview | null, can_pay: boolean, paying: boolean, pay_error: PayOrderFailure | null, trial_method: PayMethodId | null, trial_amount_text: string, trial_zero_text: string, trial_next_at: number | null, trial_blocked: PayTrialRefusal | null, ask_trial: boolean, buying: boolean, back_step: PayStep | null, offer_renews_text: string | null, offer_grant_days: number, receipt: PayReceiptView, };
 export type PayCodeArgs = { code: string, };
 export type PayCodeError = { "kind": "redeem", "error": PayRedeemFailure } | { "kind": "shared", "error": PaySharedFailure };
 export type PayCodeKind = "star" | "join";
@@ -1144,6 +1144,9 @@ export type Source = "lrclib" | "musixmatch" | "genius" | "netease" | "self_gen"
 export type Span = { from: number, to: number, };
 export type SpotlightItem = { "kind": "artist", artist: CatalogArtist, } | { "kind": "album", album: CatalogAlbum, };
 export type Stage = "clean" | "raw";
+export type StarMountArgs = { mounted: boolean, };
+export type StarUserBrief = { username: string, avatarUrl: string | null, };
+export type StarUsersView = { users: { [key in string]: StarUserBrief }, };
 export type StartupPage = "home" | "search" | "library" | "settings";
 export type Stats = { period: StatsPeriod, unit: StatsUnit, from: string, to: string, totals: StatsTotals, previous?: StatsTotals | null, delta: StatsDelta, topTracks: Array<TopTrack>, topArtists: Array<TopArtist>, bars: Array<TimelineBar>, rhythm: Rhythm, };
 export type StatsDelta = { plays?: number | null, listenedMs?: number | null, tracks?: number | null, artists?: number | null, };
@@ -1776,6 +1779,7 @@ export type Methods = {
   "pay.ask_trial": { args: PayAskTrialArgs, out: null };
   "pay.aura_pick": { args: PayAuraArgs, out: null };
   "pay.aura_pick_custom": { args: PayHexArgs, out: null };
+  "pay.back": { args: null, out: null };
   "pay.bind_remove": { args: PayMethodArgs, out: null };
   "pay.cancel_subscription": { args: PayMethodArgs, out: null };
   "pay.card_link_cancel": { args: null, out: null };
@@ -2158,6 +2162,7 @@ export type Methods = {
   "ui.settings_pick_obs_txt": { args: null, out: string | null };
   "ui.settings_search": { args: SettingsSearchArgs, out: SettingsSearchView };
   "ui.settings_storage_refresh": { args: null, out: SettingsStorageView };
+  "ui.star_mount": { args: StarMountArgs, out: null };
   "ui.toggle_lyrics": { args: null, out: ShellState };
   "ui.toggle_queue": { args: null, out: ShellState };
   "ui.toggle_shortcuts": { args: null, out: ShellState };
@@ -2435,6 +2440,7 @@ export type Slices = {
   "ui.settings_search": SettingsSearchView;
   "ui.settings_storage": SettingsStorageView;
   "ui.shell": ShellState;
+  "ui.star_users": StarUsersView;
   "ui.toasts": Array<ShellToast>;
   "ui.track_comments": TrackCommentsView;
   "ui.track_hero": TrackHeroView;

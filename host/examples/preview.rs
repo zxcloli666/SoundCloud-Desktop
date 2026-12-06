@@ -144,7 +144,9 @@ async fn seed_live_state(host: &Host) {
     });
     rpc.call("settings.desktop_pin_artist", json!({ "artist": artist }))
         .await;
-    rpc.call("pay.refresh_subscription", json!(null)).await;
+    for (method, args) in fixtures::star::seed_rpcs() {
+        rpc.call(method, args).await;
+    }
     rpc.call("link.mobile_refresh", json!(null)).await;
     rpc.call("library.open", json!({ "key": { "list": "likes" } }))
         .await;

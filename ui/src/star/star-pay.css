@@ -1,0 +1,282 @@
+.sp-pay-panel {
+  padding: 32px;
+}
+
+.sp-stage {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.sp-stage__visual {
+  flex-shrink: 0;
+}
+
+.sp-stage__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.sp-stage__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.sp-stage__title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+}
+
+.sp-stage__hint {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgb(var(--ink) / 0.55);
+}
+
+.sp-stage__acts {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-stage__back {
+  margin-top: 8px;
+}
+
+.sp-orb {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-items: center;
+}
+
+.sp-orb__halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+.sp-orb__core {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  color: var(--color-accent);
+}
+
+.sp-orb--bad .sp-orb__halo {
+  background: rgb(var(--bad) / 0.12);
+}
+
+.sp-orb--bad .sp-orb__core {
+  background: rgb(var(--bad) / 0.16);
+  color: rgb(var(--bad));
+}
+
+.sp-paid-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.sp-done {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+}
+
+.sp-done__text {
+  font-size: 15px;
+  font-weight: 700;
+  color: rgb(var(--ink));
+}
+
+.sp-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.8);
+}
+
+.sp-timer__svg,
+.sp-ring-svg {
+  transform: rotate(-90deg);
+}
+
+.sp-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sp-timer__arc {
+  transition: stroke-dashoffset 1s linear;
+}
+
+.sp-ring-progress {
+  transition: stroke-dashoffset 0.9s var(--ease-apple);
+}
+
+.sp-confirm-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sp-confirm-bars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-confirm-bar {
+  height: 6px;
+  width: 36px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.12);
+  opacity: 0.55;
+  transition:
+    background-color 400ms ease,
+    opacity 400ms ease;
+}
+
+.sp-confirm-bar.is-lit {
+  background: var(--color-accent);
+}
+
+.sp-confirm-bar.is-now {
+  opacity: 1;
+}
+
+.sp-qr {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 18px;
+  padding: 12px;
+  background: #ffffff;
+}
+
+.sp-qr--empty {
+  background: rgb(var(--ink) / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.1);
+}
+
+.sp-sbp {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.sp-sbp__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.sp-sbp__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+
+.sp-sbp-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sp-sbp-steps__item {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.75);
+}
+
+.sp-step-num {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  color: var(--color-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sp-sbp__note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.sp-sbp__help {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.sp-sbp__acts {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-sbp-problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.sp-sbp-problem__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgb(var(--ink) / 0.8);
+}
+
+.sp-bad-dot {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgb(var(--bad) / 0.15);
+  color: rgb(var(--bad));
+}
+
+.sp-bad-dot--sm {
+  width: 24px;
+  height: 24px;
+}

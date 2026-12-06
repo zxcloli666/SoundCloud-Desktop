@@ -13,6 +13,7 @@ import { RecapPage } from '../recap';
 import { goBack, navigate, type RouteMatch, startupPath, useCanGoBack, useRoute } from '../router';
 import { SearchPage } from '../search';
 import { SettingsPage } from '../settings';
+import { StarPage } from '../star';
 import { TrackPage } from '../track';
 import {
   ArrowUpIcon,
@@ -132,6 +133,7 @@ export const PageOutlet = memo(function PageOutlet() {
   if (route.kind === 'album') return <AlbumPage id={route.id} />;
   if (route.kind === 'track') return <TrackPage urn={route.urn} />;
   if (route.kind === 'settings') return <SettingsPage />;
+  if (route.kind === 'star') return <StarPage />;
   if (route.kind === 'artist') return <ArtistPage id={route.id} />;
   if (route.kind === 'user') return <UserPage urn={route.urn} />;
 
