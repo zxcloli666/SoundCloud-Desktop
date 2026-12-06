@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use sc_app::{App, Builder, Change, Slice};
+use sc_app::{App, Builder, Slice};
 use sc_rpc::RpcError;
 use serde::{Deserialize, Serialize};
 use tokio::runtime::Handle;
@@ -87,7 +87,7 @@ impl ShellController {
         f(&mut guard);
         let next = *guard;
         drop(guard);
-        self.shell_slice.set(next);
+        self.shell_slice.set_if_changed(next);
         next
     }
 
@@ -160,19 +160,40 @@ pub fn register(app: &mut Builder) -> AbortHandle {
     app.method("ui.close_overlay", close_overlay);
     app.method("ui.dismiss_toast", dismiss_toast);
 
-    let mut bus = app.store().bus().subscribe();
+    let store = app.store().clone();
+    let mut drawing = app.watch_drawing();
     app.runtime()
         .spawn(async move {
+            let mut events = (*drawing.borrow()).then(|| store.bus().subscribe_events());
             loop {
-                match bus.recv().await {
-                    Ok(Change::Event(event)) => {
-                        if let Some(spec) = toast_from_event(&event.name, &event.payload) {
-                            controller.push_toast(spec);
+                if let Some(rx) = events.as_mut() {
+                    tokio::select! {
+                        biased;
+                        changed = drawing.changed() => {
+                            if changed.is_err() {
+                                return;
+                            }
+                            if !*drawing.borrow_and_update() {
+                                events = None;
+                            }
                         }
+                        msg = rx.recv() => match msg {
+                            Ok(event) => {
+                                if let Some(spec) = toast_from_event(&event.name, &event.payload) {
+                                    controller.push_toast(spec);
+                                }
+                            }
+                            Err(RecvError::Closed) => return,
+                            Err(RecvError::Lagged(_)) => {}
+                        },
                     }
-                    Ok(Change::Slice(_)) => {}
-                    Err(RecvError::Closed) => return,
-                    Err(RecvError::Lagged(_)) => {}
+                } else {
+                    if drawing.changed().await.is_err() {
+                        return;
+                    }
+                    if *drawing.borrow_and_update() {
+                        events = Some(store.bus().subscribe_events());
+                    }
                 }
             }
         })

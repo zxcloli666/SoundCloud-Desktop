@@ -1,11 +1,11 @@
-use sc_app::{Builder, Change, Slice, Store};
+use sc_app::{Builder, Slice, Store};
 use sc_library::TrackRating;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
 use ts_rs::TS;
 
+use crate::ui_gate::{Batch, run_projection};
 use crate::ui_home::display::read_rating;
 
 pub const UI_PLAYER_TRACK_KEY: &str = "ui.player_track";
@@ -53,20 +53,19 @@ pub fn register(app: &mut Builder) -> AbortHandle {
 
     let mut last_track = initial_track;
     let mut last_reactions = initial_reactions;
-    let mut bus = store.bus().subscribe();
+    let drawing = app.watch_drawing();
 
     app.runtime()
         .spawn(async move {
-            loop {
-                match bus.recv().await {
-                    Ok(Change::Slice(changed)) => {
-                        if !is_relevant(&changed.key, last_track.urn.as_deref()) {
-                            continue;
-                        }
-                    }
-                    Ok(Change::Event(_)) => continue,
-                    Err(RecvError::Closed) => return,
-                    Err(RecvError::Lagged(_)) => {}
+            run_projection(store.clone(), drawing, move |batch| {
+                let hit = match &batch {
+                    Batch::All => true,
+                    Batch::Keys(keys) => keys
+                        .iter()
+                        .any(|k| is_relevant(k, last_track.urn.as_deref())),
+                };
+                if !hit {
+                    return;
                 }
                 let next_track = build_track_view(&store, &mut last_quality);
                 if next_track != last_track {
@@ -78,7 +77,8 @@ pub fn register(app: &mut Builder) -> AbortHandle {
                     reactions_slice.set(next_reactions.clone());
                     last_reactions = next_reactions;
                 }
-            }
+            })
+            .await;
         })
         .abort_handle()
 }

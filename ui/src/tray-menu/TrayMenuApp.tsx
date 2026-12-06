@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { rpc } from '../core';
+import { isPageVisible, rpc, subscribeVisibility } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useThemeLook } from '../ui';
 import { MenuActions } from './MenuActions';
@@ -34,6 +34,7 @@ export function TrayMenuApp() {
     const el = rootRef.current;
     if (!el) return;
     const report = () => {
+      if (!isPageVisible()) return;
       const next = Math.ceil(el.getBoundingClientRect().height);
       if (next > 0 && next !== lastHeightRef.current) {
         lastHeightRef.current = next;
@@ -43,7 +44,11 @@ export function TrayMenuApp() {
     report();
     const observer = new ResizeObserver(report);
     observer.observe(el);
+    const stopVisibility = subscribeVisibility((visible) => {
+      if (visible) report();
+    });
     return () => {
+      stopVisibility();
       observer.disconnect();
     };
   }, []);

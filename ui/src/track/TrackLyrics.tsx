@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, startVisibleRaf, useSlice } from '../core';
 import type { LyricLine, PlayerClock, TrackLyricsTab } from '../core/gen/rpc';
 import * as store from '../core/store';
 import { useT } from '../i18n';
@@ -56,19 +56,14 @@ const SyncedLines = memo(function SyncedLines({
     if (!line || !el) return;
     const next = lines[activeIndex + 1];
     const span = Math.max(0.4, line.duration ?? (next ? next.time - line.time : FALLBACK_SPAN));
-    let raf = 0;
     const paint = () => {
-      if (document.visibilityState !== 'hidden') {
-        const clock = store.get('player.clock') as PlayerClock | undefined;
-        const pos = extrapolatePosition(clock, 0) + offset;
-        const p = Math.max(0, Math.min(1, (pos - line.time) / span));
-        el.style.setProperty('--lyric-progress', `${(p * 100).toFixed(1)}%`);
-        el.style.setProperty('--char-progress', p.toFixed(3));
-      }
-      raf = requestAnimationFrame(paint);
+      const clock = store.get('player.clock') as PlayerClock | undefined;
+      const pos = extrapolatePosition(clock, 0) + offset;
+      const p = Math.max(0, Math.min(1, (pos - line.time) / span));
+      el.style.setProperty('--lyric-progress', `${(p * 100).toFixed(1)}%`);
+      el.style.setProperty('--char-progress', p.toFixed(3));
     };
-    raf = requestAnimationFrame(paint);
-    return () => cancelAnimationFrame(raf);
+    return startVisibleRaf(paint, { onShow: paint });
   }, [activeIndex, lines, offset]);
 
   const seek = useCallback(

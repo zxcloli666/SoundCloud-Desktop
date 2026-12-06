@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
-import { useSlice } from '../core';
+import { startVisibleRaf, useSlice } from '../core';
 import type { LyricLine, PlayerClock } from '../core/gen/rpc';
 import * as store from '../core/store';
 import { extrapolatePosition } from '../ui';
@@ -75,24 +75,19 @@ const LitLine = memo(function LitLine({
     const end = next?.time ?? line.time + FALLBACK_LINE_SEC;
     const span = Math.max(MIN_LINE_SEC, end - line.time);
     let lastLit = -1;
-    let raf = 0;
     const paint = () => {
-      if (document.visibilityState !== 'hidden') {
-        const clock = store.get('player.clock') as PlayerClock | undefined;
-        const pos = extrapolatePosition(clock, 0) + offset;
-        const progress = Math.max(0, Math.min(1, (pos - line.time) / span));
-        const lit = Math.ceil(chars.length * progress);
-        if (lit !== lastLit) {
-          for (let i = 0; i < spans.length; i += 1) {
-            spans[i]?.classList.toggle('is-lit', i < lit);
-          }
-          lastLit = lit;
+      const clock = store.get('player.clock') as PlayerClock | undefined;
+      const pos = extrapolatePosition(clock, 0) + offset;
+      const progress = Math.max(0, Math.min(1, (pos - line.time) / span));
+      const lit = Math.ceil(chars.length * progress);
+      if (lit !== lastLit) {
+        for (let i = 0; i < spans.length; i += 1) {
+          spans[i]?.classList.toggle('is-lit', i < lit);
         }
+        lastLit = lit;
       }
-      raf = requestAnimationFrame(paint);
     };
-    raf = requestAnimationFrame(paint);
-    return () => cancelAnimationFrame(raf);
+    return startVisibleRaf(paint, { onShow: paint });
   }, [line.time, next?.time, offset, chars.length]);
 
   return (

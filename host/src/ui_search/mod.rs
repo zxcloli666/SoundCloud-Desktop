@@ -11,9 +11,10 @@ mod sections;
 mod types;
 mod watch;
 
-use sc_app::{App, Builder, Change};
-use tokio::sync::broadcast::error::RecvError;
+use sc_app::{App, Builder};
 use tokio::task::AbortHandle;
+
+use crate::ui_gate::{Batch, run_projection};
 
 pub use self::args::{
     SearchGenreArgs, SearchHoverArgs, SearchKindArgs, SearchMomentsStepArgs, SearchMoreArgs,
@@ -86,36 +87,25 @@ pub fn bind(app: &App, slices: SearchSlices) -> AbortHandle {
     let rt = app.runtime().clone();
     let controller = app.state::<SearchController>().clone();
     controller.attach(slices);
-    let mut bus = app.store().bus().subscribe();
+    let drawing = app.watch_drawing();
 
     rt.spawn(async move {
         let _cleanup = Cleanup(controller.clone());
-        loop {
-            let first = match bus.recv().await {
-                Ok(Change::Slice(changed)) => Some(changed.key.to_string()),
-                Ok(Change::Event(_)) => continue,
-                Err(RecvError::Closed) => return,
-                Err(RecvError::Lagged(_)) => None,
-            };
-            let mut all = first.is_none();
-            let mut keys = Vec::new();
-            if let Some(k) = first {
-                keys.push(k);
-            }
-            while let Ok(msg) = bus.try_recv() {
-                if let Change::Slice(changed) = msg {
-                    keys.push(changed.key.to_string());
+        let store = app.store().clone();
+        run_projection(store, drawing, move |batch| {
+            let hit = match &batch {
+                Batch::All => true,
+                Batch::Keys(keys) => {
+                    keys.iter().any(|k| is_search_key(k))
+                        && (controller.is_mounted()
+                            || keys.iter().any(|k| k == sc_library::SEARCH_KEY))
                 }
-            }
-            if keys.len() > 256 {
-                all = true;
-            }
-            if (all || keys.iter().any(|k| is_search_key(k)))
-                && (controller.is_mounted() || keys.iter().any(|k| k == sc_library::SEARCH_KEY))
-            {
+            };
+            if hit {
                 controller.sync(&app);
             }
-        }
+        })
+        .await;
     })
     .abort_handle()
 }

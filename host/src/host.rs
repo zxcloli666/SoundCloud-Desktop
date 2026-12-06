@@ -16,7 +16,7 @@ use scd_chat::DockHandle;
 use scd_dialogs::NativePicker;
 use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
-use scd_http::{Server, StreamMsg, StreamsMsg, Ui};
+use scd_http::{Server, StreamsMsg, Ui, WsControl};
 use scd_instance::InstanceHandle;
 use scd_keychain::KeychainHandle;
 use scd_media_keys::MediaKeysHandle;
@@ -157,6 +157,7 @@ impl Host {
         };
         if host.starts_hidden() {
             host.started_hidden.store(true, Ordering::Relaxed);
+            host.app.set_surface("main", false);
         }
         Ok(host)
     }
@@ -172,7 +173,7 @@ impl Host {
         };
         let cfg = ts_rs::Config::new().with_large_int("number");
         let mut decls: Vec<String> = head.lines().map(str::to_owned).collect();
-        decls.push(format!("export {}", StreamMsg::decl(&cfg)));
+        decls.push(format!("export {}", WsControl::decl(&cfg)));
         decls.push(format!("export {}", StreamsMsg::decl(&cfg)));
         decls.sort();
         format!("{}\n\nexport type Methods = {{\n{tail}", decls.join("\n"))

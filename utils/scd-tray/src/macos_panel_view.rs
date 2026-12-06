@@ -16,6 +16,7 @@ use objc2_foundation::{
 use crate::action::{TrayAnchor, TrayRect};
 use crate::macos_panel::{MacPanel, TrayMenuPanel};
 use crate::macos_panel_monitors::PanelMonitors;
+use crate::menu_panel::VisibilityCallback;
 use crate::menu_placement::{
     MenuGuard, TRAY_MENU_GAP_MACOS, TRAY_MENU_INITIAL_HEIGHT, TRAY_MENU_MARGIN,
     TRAY_MENU_WIDTH_MACOS, WorkArea, place_under_status_item,
@@ -27,6 +28,7 @@ const VIBRANCY_RADIUS: f64 = 12.0;
 pub(crate) fn build_panel(
     raw_ns_window: isize,
     dark: bool,
+    on_visibility: Option<VisibilityCallback>,
     mtm: MainThreadMarker,
 ) -> Option<MacPanel> {
     let source = unsafe { (raw_ns_window as *const NSWindow).as_ref()? };
@@ -79,6 +81,7 @@ pub(crate) fn build_panel(
         height: TRAY_MENU_INITIAL_HEIGHT,
         last_anchor: None,
         monitors: PanelMonitors::empty(),
+        on_visibility,
     })
 }
 

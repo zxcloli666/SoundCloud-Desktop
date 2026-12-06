@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { isPageVisible, rpc, startVisibleRaf, useSlice } from '../core';
 import type { PlayerClock } from '../core/gen/rpc';
 import * as socket from '../core/socket';
 import * as store from '../core/store';
@@ -36,7 +36,7 @@ export const PlaylistSetRibbon = memo(function PlaylistSetRibbon() {
       const clock = store.get('player.clock') as PlayerClock | undefined;
       const deck = store.get('player.deck') as { duration?: number } | undefined;
       const dur = deck?.duration ?? 0;
-      const pos = extrapolatePosition(clock, dur, performance.now());
+      const pos = extrapolatePosition(clock, dur, Date.now());
       const intra = dur > 0 ? Math.max(0, Math.min(1, pos / dur)) : 0;
       const pct = ((activeBarIdx + intra) / bars.length) * 100;
       fill.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`;
@@ -44,17 +44,12 @@ export const PlaylistSetRibbon = memo(function PlaylistSetRibbon() {
 
     const unsub = socket.hold('player.clock');
     const unlisten = store.listen('player.clock', paint);
-    paint();
+    if (isPageVisible()) paint();
 
-    let raf = 0;
-    const tick = () => {
-      paint();
-      raf = requestAnimationFrame(tick);
-    };
-    if (playing) raf = requestAnimationFrame(tick);
+    const stopRaf = playing ? startVisibleRaf(paint, { onShow: paint }) : undefined;
 
     return () => {
-      if (raf) cancelAnimationFrame(raf);
+      stopRaf?.();
       unlisten();
       unsub();
     };

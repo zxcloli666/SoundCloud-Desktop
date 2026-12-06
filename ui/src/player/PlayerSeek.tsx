@@ -1,5 +1,5 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { rpc, useConnectionStatus, useSlice } from '../core';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { rpc, useConnectionStatus, usePageVisible, useSlice } from '../core';
 import type { AbLoop } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { Seek } from '../ui';
@@ -68,21 +68,26 @@ export const PlayerSeek = memo(function PlayerSeek() {
     samePlayback,
   );
 
+  const visible = usePageVisible();
   const [loaded, setLoaded] = useState<{ urn: string; bars: number[] } | null>(null);
+  const loadedUrnRef = useRef<string | null>(null);
 
   useEffect(() => {
     const urn = track.urn;
-    if (!urn || track.isLocal) return;
+    if (!visible || !urn || track.isLocal || loadedUrnRef.current === urn) return;
     let alive = true;
     void rpc('waveform.bars', { urn, count: BAR_COUNT })
       .then((res) => {
-        if (alive && res && res.bars.length > 0) setLoaded({ urn, bars: res.bars });
+        if (alive && res && res.bars.length > 0) {
+          loadedUrnRef.current = urn;
+          setLoaded({ urn, bars: res.bars });
+        }
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [track.urn, track.isLocal]);
+  }, [track.urn, track.isLocal, visible]);
 
   const fallback = useMemo(() => (track.urn ? fallbackBars(track.urn) : undefined), [track.urn]);
   const bars = track.urn && loaded?.urn === track.urn ? loaded.bars : fallback;

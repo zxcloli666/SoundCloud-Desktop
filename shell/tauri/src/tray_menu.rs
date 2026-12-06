@@ -60,9 +60,17 @@ pub fn hide(app: &AppHandle) {
 }
 
 pub fn handle_window_event(window: &Window, event: &WindowEvent) {
-    if let WindowEvent::CloseRequested { api, .. } = event {
-        api.prevent_close();
-        hide(window.app_handle());
+    match event {
+        WindowEvent::CloseRequested { api, .. } => {
+            api.prevent_close();
+            hide(window.app_handle());
+        }
+        WindowEvent::Destroyed => {
+            if let Some(host) = window.app_handle().try_state::<Host>() {
+                host.drop_surface("tray-menu");
+            }
+        }
+        _ => {}
     }
 }
 
@@ -71,7 +79,9 @@ fn ensure_attached(app: &AppHandle, host: &Host) -> Option<WebviewWindow> {
     if let Some(window) = app.get_webview_window(TRAY_MENU_LABEL) {
         return Some(window);
     }
-    let url = host.issue_tray_menu_url().parse::<Url>().ok()?;
+    let mut url = host.issue_tray_menu_url().parse::<Url>().ok()?;
+    url.set_query(Some("surface=tray-menu"));
+    host.set_surface("tray-menu", false);
     let window = flyout::get_or_create(app, SPEC, url, host.opener(), host.navigation_policy())?;
     attach_handle(&window, host);
     Some(window)

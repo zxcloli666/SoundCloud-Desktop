@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
-import { useSlice } from '../core';
+import { isPageVisible, subscribeVisibility, useSlice } from '../core';
 import type { PlayerNow } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import * as socket from '../core/socket';
@@ -42,17 +42,17 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
     if (!dock) return;
     const syncPlaying = () => {
       const now = store.get('player.now') as PlayerNow | undefined;
-      const active = Boolean(now?.playing) && document.visibilityState !== 'hidden';
+      const active = Boolean(now?.playing) && isPageVisible();
       dock.dataset.playing = active ? 'true' : 'false';
     };
     syncPlaying();
     const stop = store.listen('player.now', syncPlaying);
     const release = socket.hold('player.now');
-    document.addEventListener('visibilitychange', syncPlaying);
+    const stopVisibility = subscribeVisibility(syncPlaying);
     return () => {
       stop();
       release();
-      document.removeEventListener('visibilitychange', syncPlaying);
+      stopVisibility();
     };
   }, []);
 

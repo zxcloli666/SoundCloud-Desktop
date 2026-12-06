@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, startVisibleRaf, useSlice } from '../core';
 import type { PlayerClock } from '../core/gen/rpc';
 import * as store from '../core/store';
 import { useT } from '../i18n';
@@ -43,21 +43,16 @@ export const CommentComposer = memo(function CommentComposer({
 
   useEffect(() => {
     if (!isCurrent) return;
-    let raf = 0;
     let lastSec = -1;
     const paint = () => {
-      if (document.visibilityState !== 'hidden') {
-        const clock = store.get('player.clock') as PlayerClock | undefined;
-        const sec = Math.max(0, Math.floor(extrapolatePosition(clock, 0)));
-        if (sec !== lastSec && momentRef.current) {
-          momentRef.current.textContent = formatTime(sec);
-          lastSec = sec;
-        }
+      const clock = store.get('player.clock') as PlayerClock | undefined;
+      const sec = Math.max(0, Math.floor(extrapolatePosition(clock, 0)));
+      if (sec !== lastSec && momentRef.current) {
+        momentRef.current.textContent = formatTime(sec);
+        lastSec = sec;
       }
-      raf = requestAnimationFrame(paint);
     };
-    raf = requestAnimationFrame(paint);
-    return () => cancelAnimationFrame(raf);
+    return startVisibleRaf(paint, { onShow: paint });
   }, [isCurrent]);
 
   const submit = useCallback(() => {

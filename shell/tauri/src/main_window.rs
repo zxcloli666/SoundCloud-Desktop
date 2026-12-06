@@ -71,6 +71,7 @@ pub fn report(app: &AppHandle) {
         focused: window.is_focused().unwrap_or(false),
         fullscreen: window.is_fullscreen().unwrap_or(false),
     });
+    host.set_surface(MAIN, shown);
 }
 
 pub struct MainWindow {
@@ -124,7 +125,15 @@ fn failed(error: tauri::Error) -> PortError {
 
 impl Window for MainWindow {
     fn minimize(&self) -> Result<(), PortError> {
-        self.on_main_thread(|window| window.minimize())
+        let app = self.app.clone();
+        self.on_main_thread(move |window| {
+            let result = window.minimize();
+            if result.is_ok() {
+                visibility::set_page_visible(&window, false);
+                report(&app);
+            }
+            result
+        })
     }
 
     fn toggle_maximize(&self) -> Result<(), PortError> {

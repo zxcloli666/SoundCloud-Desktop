@@ -10,11 +10,12 @@ mod snap;
 mod types;
 mod watch;
 
-use sc_app::{App, Builder, Change};
+use sc_app::{App, Builder};
 use sc_library::Library;
 use sc_rpc::RpcError;
-use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
+
+use crate::ui_gate::{Batch, run_projection};
 
 pub use self::args::{
     LibraryFilterArgs, LibraryGenreArgs, LibraryMountArgs, LibraryMountMode, LibraryOrderSection,
@@ -70,30 +71,15 @@ pub fn bind(app: &App, slices: LibrarySlices) -> AbortHandle {
     let layout_slice = slices.layout.clone();
     controller.attach(slices);
     let mut last_layout = build_layout_view(&store);
-    let mut bus = store.bus().subscribe();
+    let drawing = app.watch_drawing();
 
     app.runtime()
         .spawn(async move {
-            loop {
-                let first = match bus.recv().await {
-                    Ok(Change::Slice(changed)) => Some(changed.key.to_string()),
-                    Ok(Change::Event(_)) => continue,
-                    Err(RecvError::Closed) => return,
-                    Err(RecvError::Lagged(_)) => None,
+            run_projection(store.clone(), drawing, move |batch| {
+                let (all, keys) = match &batch {
+                    Batch::All => (true, &[][..]),
+                    Batch::Keys(list) => (false, list.as_slice()),
                 };
-                let mut all = first.is_none();
-                let mut keys = Vec::new();
-                if let Some(k) = first {
-                    keys.push(k);
-                }
-                while let Ok(msg) = bus.try_recv() {
-                    if let Change::Slice(changed) = msg {
-                        keys.push(changed.key.to_string());
-                    }
-                }
-                if keys.len() > 256 {
-                    all = true;
-                }
                 let layout_hit = all || keys.iter().any(|k| is_layout_key(k));
                 if layout_hit {
                     let next = build_layout_view(&store);
@@ -118,7 +104,8 @@ pub fn bind(app: &App, slices: LibrarySlices) -> AbortHandle {
                         }
                     }
                 }
-            }
+            })
+            .await;
         })
         .abort_handle()
 }

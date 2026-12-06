@@ -4,10 +4,11 @@ mod build;
 mod controller;
 mod types;
 
-use sc_app::{App, Builder, Change};
+use sc_app::{App, Builder};
 use sc_library::{EXPORT_KEY, ListKey};
-use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
+
+use crate::ui_gate::{Batch, run_projection};
 
 pub use self::args::{
     AlbumExportArgs, AlbumHoverArgs, AlbumMountArgs, AlbumPlayAllArgs, AlbumPlayTrackArgs,
@@ -49,41 +50,23 @@ pub fn bind(app: &App, slices: AlbumSlices) -> AbortHandle {
     let rt = app.runtime().clone();
     let controller = app.state::<AlbumController>().clone();
     controller.attach(slices);
-    let mut bus = app.store().bus().subscribe();
+    let drawing = app.watch_drawing();
 
     rt.spawn(async move {
-        loop {
-            let first = match bus.recv().await {
-                Ok(Change::Slice(changed)) => Some(changed.key.to_string()),
-                Ok(Change::Event(_)) => continue,
-                Err(RecvError::Closed) => return,
-                Err(RecvError::Lagged(_)) => None,
-            };
-            let mut all = first.is_none();
-            let mut keys = Vec::new();
-            if let Some(k) = first {
-                keys.push(k);
-            }
-            while let Ok(msg) = bus.try_recv() {
-                if let Change::Slice(changed) = msg {
-                    keys.push(changed.key.to_string());
-                }
-            }
-            if keys.len() > 256 {
-                all = true;
-            }
+        let store = app.store().clone();
+        run_projection(store, drawing, move |batch| {
             let (Some(id), artist_id, pl_urn) = controller.tracked() else {
-                continue;
+                return;
             };
-            let dirty = if all {
-                AlbumDirty::all()
-            } else {
-                classify(&keys, &id, artist_id.as_deref(), pl_urn.as_deref())
+            let dirty = match &batch {
+                Batch::All => AlbumDirty::all(),
+                Batch::Keys(keys) => classify(keys, &id, artist_id.as_deref(), pl_urn.as_deref()),
             };
             if dirty.any() {
                 controller.sync(&app, dirty);
             }
-        }
+        })
+        .await;
     })
     .abort_handle()
 }

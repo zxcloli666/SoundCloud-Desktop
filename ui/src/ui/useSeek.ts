@@ -10,6 +10,7 @@ import {
 import type { PlayerClock, PlayerDeck } from '../core/gen/rpc';
 import * as socket from '../core/socket';
 import * as store from '../core/store';
+import { isPageVisible, useVisibleRaf } from '../core/visibility';
 import { extrapolatePosition } from './clock';
 import { clampPos, paintSeek, ratioFromClientX } from './seekPaint';
 
@@ -145,17 +146,14 @@ export function useSeekController({
     void clock;
     void bars;
     void durationSec;
+    void disabled;
     void showRemaining;
-    paint(Date.now());
-    if (disabled || !isPlaying) return;
-    let raf = 0;
-    const tick = () => {
-      if (document.visibilityState !== 'hidden') paint(Date.now());
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [clock, isPlaying, durationSec, disabled, bars, showRemaining, paint]);
+    if (isPageVisible()) paint(Date.now());
+  }, [clock, durationSec, disabled, bars, showRemaining, paint]);
+
+  useVisibleRaf(!disabled && isPlaying, () => paint(Date.now()), {
+    onShow: () => paint(Date.now()),
+  });
 
   useEffect(() => {
     return () => {

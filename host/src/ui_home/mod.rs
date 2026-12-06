@@ -7,13 +7,14 @@ mod types;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use sc_app::{App, Builder, Change, Slice, Store};
+use sc_app::{App, Builder, Slice, Store};
 use sc_library::{Library, ListKey};
 use sc_lyrics::Lyrics;
 use sc_rpc::RpcError;
 use scd_settings::DesktopSettings;
-use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
+
+use crate::ui_gate::{Batch, run_projection};
 
 use self::build::{
     build_archive_view, build_moments_view, build_releases_view, build_shelf_view,
@@ -132,86 +133,75 @@ pub fn bind(app: &App, slices: HomeSlices) -> AbortHandle {
     let mut last_wave = build_wave_view(&store, &last_layout);
     let mut last_up_next = build_up_next_view(&store);
     let mut last_shelf = build_shelf_view(&store, &last_layout);
-    let mut last_moments = build_moments_view(&store);
-    let mut last_releases = build_releases_view(&store, &last_layout);
-    let mut last_archive = build_archive_view(&store);
-    let mut bus = store.bus().subscribe();
+    let drawing = app.watch_drawing();
 
     app.runtime()
         .spawn(async move {
-            loop {
-                let key = match bus.recv().await {
-                    Ok(Change::Slice(changed)) => Some(changed.key.to_string()),
-                    Ok(Change::Event(_)) => continue,
-                    Err(RecvError::Closed) => return,
-                    Err(RecvError::Lagged(_)) => None,
+            run_projection(store.clone(), drawing, move |batch| {
+                let (all, keys) = match &batch {
+                    Batch::All => (true, &[][..]),
+                    Batch::Keys(list) => (false, list.as_slice()),
                 };
-                let all = key.is_none();
-                let k = key.as_deref().unwrap_or("");
-                let layout_hit = all || k == scd_settings::SLICE_KEY || k == sc_auth::SLICE_KEY;
+                let any = |pred: &dyn Fn(&str) -> bool| all || keys.iter().any(|k| pred(k));
+                let layout_hit = any(&|k| k == scd_settings::SLICE_KEY || k == sc_auth::SLICE_KEY);
                 if layout_hit {
-                    let next = build_layout_view(&store);
-                    if next != last_layout {
-                        slices.layout.set(next.clone());
-                        last_layout = next;
+                    if slices
+                        .layout
+                        .set_if_changed(build_layout_view(&store))
+                        .is_some()
+                    {
+                        last_layout = slices.layout.get();
                     }
                     controller.sync_opened(&store, &library, &lyrics);
                 }
-                if all
-                    || layout_hit
-                    || k == sc_library::HOME_KEY
-                    || k == ListKey::HomeWave.family_key()
-                    || entity_hit(k, last_wave.rows.iter().map(|r| r.urn.as_str()))
+                if (layout_hit
+                    || any(&|k| {
+                        k == sc_library::HOME_KEY
+                            || k == ListKey::HomeWave.family_key()
+                            || entity_hit(k, last_wave.rows.iter().map(|r| r.urn.as_str()))
+                    }))
+                    && slices
+                        .wave
+                        .set_if_changed(build_wave_view(&store, &last_layout))
+                        .is_some()
                 {
-                    let next = build_wave_view(&store, &last_layout);
-                    if next != last_wave {
-                        slices.wave.set(next.clone());
-                        last_wave = next;
-                    }
+                    last_wave = slices.wave.get();
                 }
-                if all
-                    || k == sc_player::QUEUE_KEY
-                    || entity_hit(k, last_up_next.items.iter().map(|i| i.urn.as_str()))
+                if any(&|k| {
+                    k == sc_player::QUEUE_KEY
+                        || entity_hit(k, last_up_next.items.iter().map(|i| i.urn.as_str()))
+                }) && slices
+                    .up_next
+                    .set_if_changed(build_up_next_view(&store))
+                    .is_some()
                 {
-                    let next = build_up_next_view(&store);
-                    if next != last_up_next {
-                        slices.up_next.set(next.clone());
-                        last_up_next = next;
-                    }
+                    last_up_next = slices.up_next.get();
                 }
-                if all
-                    || layout_hit
-                    || is_shelf_source(k)
-                    || entity_hit(k, last_shelf.items.iter().map(|i| i.urn.as_str()))
+                if (layout_hit
+                    || any(&|k| {
+                        is_shelf_source(k)
+                            || entity_hit(k, last_shelf.items.iter().map(|i| i.urn.as_str()))
+                    }))
+                    && slices
+                        .shelf
+                        .set_if_changed(build_shelf_view(&store, &last_layout))
+                        .is_some()
                 {
-                    let next = build_shelf_view(&store, &last_layout);
-                    if next != last_shelf {
-                        slices.shelf.set(next.clone());
-                        last_shelf = next;
-                    }
+                    last_shelf = slices.shelf.get();
                 }
-                if all || k == ListKey::MomentsTeaser.family_key() || k.starts_with("track:") {
-                    let next = build_moments_view(&store);
-                    if next != last_moments {
-                        slices.moments.set(next.clone());
-                        last_moments = next;
-                    }
+                if any(&|k| k == ListKey::MomentsTeaser.family_key() || k.starts_with("track:")) {
+                    slices.moments.set_if_changed(build_moments_view(&store));
                 }
-                if all || layout_hit || k == ListKey::Releases.family_key() {
-                    let next = build_releases_view(&store, &last_layout);
-                    if next != last_releases {
-                        slices.releases.set(next.clone());
-                        last_releases = next;
-                    }
+                if layout_hit || any(&|k| k == ListKey::Releases.family_key()) {
+                    slices
+                        .releases
+                        .set_if_changed(build_releases_view(&store, &last_layout));
                 }
-                if all || is_archive_source(k) {
-                    let next = build_archive_view(&store);
-                    if next != last_archive {
-                        slices.archive.set(next.clone());
-                        last_archive = next;
-                    }
+                if any(&is_archive_source) {
+                    slices.archive.set_if_changed(build_archive_view(&store));
                 }
-            }
+            })
+            .await;
         })
         .abort_handle()
 }

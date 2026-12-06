@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
-import { rpc, useConnectionStatus, useSlice } from '../core';
+import { rpc, useConnectionStatus, usePageVisible, useSlice } from '../core';
 import type { AbLoop } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { PlayerReactions } from '../player/PlayerReactions';
@@ -71,16 +71,19 @@ const DeckSeek = memo(function DeckSeek() {
     }),
     samePlayback,
   );
+  const visible = usePageVisible();
   const barsRef = useRef<HTMLDivElement | null>(null);
+  const loadedUrnRef = useRef<string | null>(null);
   const fallback = useMemo(() => (track.urn ? fallbackBars(track.urn) : undefined), [track.urn]);
 
   useEffect(() => {
     const urn = track.urn;
-    if (!urn || track.isLocal) return;
+    if (!visible || !urn || track.isLocal || loadedUrnRef.current === urn) return;
     let alive = true;
     void rpc('waveform.bars', { urn, count: DECK_BARS })
       .then((res) => {
         if (!alive || !res || res.bars.length === 0) return;
+        loadedUrnRef.current = urn;
         const container = barsRef.current;
         if (!container) return;
         const nodes = container.querySelectorAll<HTMLElement>('.ui-seek__bar');
@@ -96,7 +99,7 @@ const DeckSeek = memo(function DeckSeek() {
     return () => {
       alive = false;
     };
-  }, [track.urn, track.isLocal]);
+  }, [track.urn, track.isLocal, visible]);
 
   const onSeek = useCallback((pos: number) => {
     void rpc('player.seek', { pos }).catch(() => {});

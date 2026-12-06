@@ -31,6 +31,7 @@ mod tray_state;
 mod ui_album;
 mod ui_artist;
 mod ui_collection;
+mod ui_gate;
 mod ui_home;
 mod ui_library;
 mod ui_picker;

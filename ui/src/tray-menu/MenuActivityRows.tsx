@@ -1,5 +1,5 @@
-import { memo, type ReactNode, useEffect, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { memo, type ReactNode, useState } from 'react';
+import { rpc, useSlice, useVisibleInterval } from '../core';
 import type { SleepKind } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import {
@@ -123,12 +123,7 @@ export const MenuSleepRow = memo(function MenuSleepRow({
   const t = useT();
   const [now, setNow] = useState(() => Date.now());
 
-  useEffect(() => {
-    if (kind !== 'time' || endsAt === null) return;
-    setNow(Date.now());
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [kind, endsAt]);
+  useVisibleInterval(kind === 'time' && endsAt !== null, () => setNow(Date.now()), 1000);
 
   const text =
     kind === 'track'
