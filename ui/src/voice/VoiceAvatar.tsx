@@ -1,6 +1,6 @@
 import { memo, useId, useRef } from 'react';
 import { useSlice } from '../core';
-import { LoliMark, MARKS } from './avatars';
+import { MARKS } from './avatars';
 import { SPEECH, useLevelDrive } from './level';
 import type { VoiceInfo } from './voices';
 import './voice.css';
@@ -19,7 +19,7 @@ export const VoiceAvatar = memo(function VoiceAvatar({
   const pulseRef = useRef<HTMLSpanElement>(null);
   useLevelDrive(pulseRef, SPEECH, speaking);
 
-  const Mark = MARKS[voice.id] ?? LoliMark;
+  const Mark = MARKS[voice.id];
   const shadow =
     perf !== 'light'
       ? `0 ${Math.round(size * 0.12)}px ${Math.round(size * 0.4)}px -${Math.round(size * 0.16)}px ${voice.glow}`

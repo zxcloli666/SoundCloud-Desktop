@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react';
-import type { VoiceEntityKind, VoiceIntent, VoiceIslandItem, VoiceToolMark } from '../core/gen/rpc';
+import type {
+  VoiceEntityKind,
+  VoiceIntent,
+  VoiceIslandItem,
+  VoiceToolMarkView,
+  VoiceToolName,
+} from '../core/gen/rpc';
 import {
   BellIcon,
   CompassIcon,
@@ -44,24 +50,25 @@ import {
 
 export function kindIcon(kind: VoiceEntityKind, size = 14): ReactNode {
   switch (kind) {
+    case 'track':
+      return <MusicNoteIcon size={size} />;
     case 'artist':
       return <UserIcon size={size} />;
     case 'album':
       return <DiscIcon size={size} />;
     case 'playlist':
       return <ListMusicIcon size={size} />;
-    default:
-      return <MusicNoteIcon size={size} />;
   }
 }
 
 export function intentIcon(intent: VoiceIntent, size = 14): ReactNode {
   switch (intent) {
+    case 'play':
+    case 'resume':
+      return <PlayIcon size={size} />;
     case 'pause':
     case 'stop':
       return <PauseIcon size={size} />;
-    case 'resume':
-      return <PlayIcon size={size} />;
     case 'next':
       return <NextIcon size={size} />;
     case 'previous':
@@ -105,8 +112,6 @@ export function intentIcon(intent: VoiceIntent, size = 14): ReactNode {
       return <InfoCircleIcon size={size} />;
     case 'none':
       return <MessageCircleIcon size={size} />;
-    default:
-      return <PlayIcon size={size} />;
   }
 }
 
@@ -117,12 +122,47 @@ export function itemIcon(item: VoiceIslandItem, size = 14): ReactNode {
   return intentIcon(item.intent, size);
 }
 
-function toolIcon(tool: string, size: number): ReactNode | null {
+function toolIcon(tool: VoiceToolName, size: number): ReactNode {
   switch (tool) {
+    case 'pause':
+      return <PauseIcon size={size} />;
+    case 'resume':
+    case 'play':
+    case 'play_found':
+    case 'play_list':
+    case 'play_screen':
+      return <PlayIcon size={size} />;
+    case 'next':
+      return <NextIcon size={size} />;
+    case 'previous':
+      return <PrevIcon size={size} />;
+    case 'seek':
+      return <VxFastForward size={size} />;
+    case 'volume':
+      return <VolumeIcon size={size} />;
+    case 'like':
+    case 'play_likes':
+      return <HeartIcon size={size} filled />;
+    case 'shuffle':
+      return <ShuffleIcon size={size} />;
+    case 'repeat':
+      return <RepeatIcon size={size} />;
     case 'speed':
       return <VxGauge size={size} />;
+    case 'undo':
+      return <VxUndo size={size} />;
+    case 'play_wave':
+    case 'play_station':
+      return <RadioIcon size={size} />;
+    case 'play_similar':
+      return <SparklesIcon size={size} />;
+    case 'queue_add':
+    case 'add_to_playlist':
+      return <ListPlusIcon size={size} />;
     case 'search':
       return <SearchIcon size={size} />;
+    case 'list_tracks':
+      return <ListMusicIcon size={size} />;
     case 'open_page':
     case 'open_item':
     case 'screen':
@@ -130,8 +170,6 @@ function toolIcon(tool: string, size: number): ReactNode | null {
     case 'type_text':
     case 'scroll':
       return <CompassIcon size={size} />;
-    case 'play_screen':
-      return <PlayIcon size={size} />;
     case 'get_settings':
     case 'set_setting':
     case 'player_buttons':
@@ -145,8 +183,6 @@ function toolIcon(tool: string, size: number): ReactNode | null {
       return <QueueIcon size={size} />;
     case 'queue_clear':
       return <TrashIcon size={size} />;
-    case 'add_to_playlist':
-      return <ListPlusIcon size={size} />;
     case 'remember':
       return <VxBrain size={size} />;
     case 'forget':
@@ -156,8 +192,6 @@ function toolIcon(tool: string, size: number): ReactNode | null {
     case 'effect':
     case 'sound_window':
       return <SlidersIcon size={size} />;
-    case 'play_station':
-      return <RadioIcon size={size} />;
     case 'dislike':
       return <DislikeIcon size={size} />;
     case 'superlike':
@@ -172,13 +206,11 @@ function toolIcon(tool: string, size: number): ReactNode | null {
     case 'open_news':
     case 'latest_news':
       return <BellIcon size={size} />;
-    default:
-      return null;
   }
 }
 
-export function markIcon(mark: VoiceToolMark, size = 11): ReactNode {
+export function markIcon(mark: VoiceToolMarkView, size = 11): ReactNode {
   if (mark.kind) return kindIcon(mark.kind, size);
   if (mark.intent) return intentIcon(mark.intent, size);
-  return toolIcon(mark.tool, size) ?? <PlayIcon size={size} />;
+  return mark.tool ? toolIcon(mark.tool, size) : <PlayIcon size={size} />;
 }

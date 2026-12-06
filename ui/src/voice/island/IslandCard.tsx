@@ -1,5 +1,5 @@
 import { memo, type ReactNode } from 'react';
-import type { VoiceIslandUiView } from '../../core/gen/rpc';
+import type { VoiceErrorCode, VoiceIslandUiView } from '../../core/gen/rpc';
 import { AskView } from './AskView';
 import { ChatView } from './ChatView';
 import { DoneView } from './DoneView';
@@ -14,7 +14,7 @@ export interface IslandHandlers {
   onUndo: (id: string) => void;
   onPick: (choice: 'first' | 'second') => void;
   onFind: (query: string) => void;
-  onFix: (code: string) => void;
+  onFix: (code: VoiceErrorCode) => void;
   onOpenSettings: () => void;
 }
 
@@ -107,7 +107,7 @@ function Body({
           onClose={handlers.onClose}
         />
       );
-    default:
+    case 'hidden':
       return island.download ? (
         <DownloadView summary={island.download} onOpenSettings={handlers.onOpenSettings} />
       ) : null;

@@ -31,7 +31,8 @@ pub use catalog::ApiCatalog;
 pub use link::Link;
 pub use rpc::{
     VoiceAnswerArgs, VoiceHoldArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs,
-    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs,
+    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs, close_island, download_model, open_mic_access,
+    start_listening, stop_listening,
 };
 pub use server::ApiServer;
 pub use setup::{

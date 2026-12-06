@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { onEvent, rpc } from '../core';
 import type {
   SoundSection,
-  UiRoute,
   VoiceItemKind,
   VoiceScroll,
   VoiceSoundView,
@@ -10,8 +9,8 @@ import type {
   VoiceUiAsk,
   VoiceUiRequest,
 } from '../core/gen/rpc';
-import * as store from '../core/store';
 import { navigate } from '../router';
+import { openSettings } from '../settings';
 import { elementByRef, MAIN_SELECTOR, readScreen, rowByNumber } from './uiSnapshot';
 
 const PAGE_SHARE = 0.8;
@@ -107,12 +106,10 @@ async function handleAsk(ask: VoiceUiAsk): Promise<VoiceUiAnswer> {
         await rpc('ui.search_pick_history', { query: ask.query }).catch(() => {});
       }
       if (ask.section) {
-        await rpc('ui.set_route', {
-          pathname: ask.to,
-          settingsSection: ask.section,
-        }).catch(() => {});
+        openSettings(ask.section);
+      } else {
+        navigate(ask.to);
       }
-      navigate(ask.to);
       return { kind: 'ok' };
     }
     case 'open_panel': {
@@ -122,15 +119,6 @@ async function handleAsk(ask: VoiceUiAsk): Promise<VoiceUiAnswer> {
         await rpc('ui.set_sound_open', { open: false });
       }
       return { kind: 'ok' };
-    }
-    case 'buttons': {
-      const route = store.get('ui.route') as UiRoute | undefined;
-      return {
-        kind: 'buttons',
-        place: route?.page === 'home' ? 'home' : 'bar',
-        bar: null,
-        home: null,
-      };
     }
   }
 }

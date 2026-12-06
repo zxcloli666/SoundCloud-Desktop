@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex};
 use common::tools::{FakeNotes, run_one};
 use sc_player::SavedQueue;
 use scd_voice_agent::{
-    Playing, Port, Registry, Stack, TRACKS_SHOWN, UiPortError, View, VoiceScreen, VoiceScreenRow,
-    VoiceSoundView, VoiceUiAnswer, VoiceUiAsk, VoiceUiPanel,
+    Playing, Port, Registry, Stack, TRACKS_SHOWN, UiPortError, View, VoiceDomScreen,
+    VoiceScreenRow, VoiceSoundView, VoiceUiAnswer, VoiceUiAsk, VoiceUiPanel,
 };
 use serde_json::{Value, json};
 
@@ -80,8 +80,7 @@ fn screen_open_page_sound_window_and_button_tools_work() {
         calls: calls.clone(),
         responder: Box::new(|ask| match ask {
             VoiceUiAsk::Screen | VoiceUiAsk::Scroll { .. } => Ok(VoiceUiAnswer::Screen {
-                screen: VoiceScreen {
-                    page: "home".into(),
+                screen: VoiceDomScreen {
                     title: "Home".into(),
                     dialog: None,
                     tracks: (1..=25)
@@ -111,6 +110,7 @@ fn screen_open_page_sound_window_and_button_tools_work() {
 
     let (res, _, _, _) = run_one(&registry, &port, &notes, &mut stack, "screen", json!({}));
     assert_eq!(res.result["ok"], true);
+    assert_eq!(res.result["screen"]["page"], "home");
     assert_eq!(
         res.result["screen"]["tracks"].as_array().unwrap().len(),
         TRACKS_SHOWN
@@ -197,4 +197,53 @@ fn screen_open_page_sound_window_and_button_tools_work() {
             view: Some(VoiceSoundView::Equalizer)
         }
     )));
+}
+
+#[test]
+fn player_button_defaults_to_home_or_bar_from_route_page() {
+    let registry = Registry::standard();
+    let notes = FakeNotes::default();
+
+    for (page, expected_place, expected_scope) in [
+        ("home", "home", "deck"),
+        ("library", "bar", "player"),
+        ("settings", "bar", "player"),
+    ] {
+        let asks = Arc::new(Mutex::new(Vec::new()));
+        let calls = Arc::new(Mutex::new(Vec::new()));
+        let port = UiFakePort {
+            view: View {
+                page: page.into(),
+                ..View::default()
+            },
+            slices: Vec::new(),
+            asks,
+            calls: calls.clone(),
+            responder: Box::new(|_| {
+                Ok(VoiceUiAnswer::Screen {
+                    screen: VoiceDomScreen::default(),
+                })
+            }),
+        };
+        let mut stack = Stack::default();
+        let (res, _, _, _) = run_one(
+            &registry,
+            &port,
+            &notes,
+            &mut stack,
+            "player_button",
+            json!({ "button": "mic", "act": "show", "zone": "right" }),
+        );
+        assert_eq!(res.result["ok"], true);
+        assert_eq!(res.result["place"], expected_place);
+        let recorded_calls = calls.lock().unwrap();
+        assert_eq!(recorded_calls.len(), 1);
+        assert_eq!(recorded_calls[0].0, "settings.desktop_set_layout");
+        assert_eq!(recorded_calls[0].1["scope"], expected_scope);
+
+        let (screen_res, _, _, _) =
+            run_one(&registry, &port, &notes, &mut stack, "screen", json!({}));
+        assert_eq!(screen_res.result["ok"], true);
+        assert_eq!(screen_res.result["screen"]["page"], page);
+    }
 }

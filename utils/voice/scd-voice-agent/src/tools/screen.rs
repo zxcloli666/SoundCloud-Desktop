@@ -41,7 +41,8 @@ impl Tool for ScreenTool {
         let (_, args) = parse_args::<EmptyArgs>(raw)?;
         match env.port.ui_ask(VoiceUiAsk::Screen) {
             Ok(VoiceUiAnswer::Screen { screen }) => {
-                let capped = clamp_screen(screen, SCREEN_BYTES);
+                let page = env.port.view().page;
+                let capped = clamp_screen(screen.with_page(page), SCREEN_BYTES);
                 Ok(Some((tool_ok(ok_with(json!({ "screen": capped }))), args)))
             }
             Ok(VoiceUiAnswer::Fail { reason }) => Ok(Some((fail(&reason), args))),
@@ -192,7 +193,8 @@ impl Tool for ScrollTool {
         let (parsed, args) = parse_args::<ScrollArgs>(raw)?;
         match env.port.ui_ask(VoiceUiAsk::Scroll { to: parsed.to }) {
             Ok(VoiceUiAnswer::Screen { screen }) => {
-                let capped = clamp_screen(screen, SCREEN_BYTES);
+                let page = env.port.view().page;
+                let capped = clamp_screen(screen.with_page(page), SCREEN_BYTES);
                 Ok(Some((tool_ok(ok_with(json!({ "screen": capped }))), args)))
             }
             Ok(VoiceUiAnswer::Fail { reason }) => Ok(Some((fail(&reason), args))),

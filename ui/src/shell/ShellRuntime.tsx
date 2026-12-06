@@ -6,7 +6,6 @@ import type {
   PlayerClock,
   PlayerDeck,
   PlayerNow,
-  UiRoute,
   WindowState,
 } from '../core/gen/rpc';
 import * as store from '../core/store';
@@ -25,9 +24,7 @@ export const ShellRuntime = memo(function ShellRuntime() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const current = store.get('ui.route') as UiRoute | undefined;
-    const settingsSection = pathname === '/settings' ? (current?.settingsSection ?? null) : null;
-    void rpc('ui.set_route', { pathname, settingsSection }).catch(() => {});
+    void rpc('ui.set_route', { pathname }).catch(() => {});
   }, [pathname]);
 
   useEffect(() => {

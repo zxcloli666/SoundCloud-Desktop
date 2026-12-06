@@ -2,7 +2,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use sc_app::App;
 use scd_voice_agent::{
-    Slices, VoiceChatPhase, VoiceEntityKind, VoiceHeard, VoiceIntent, VoiceIsland,
+    Slices, VoiceChatPhase, VoiceEntityKind, VoiceErrorCode, VoiceHeard, VoiceIntent, VoiceIsland,
     VoiceIslandEntity, VoiceIslandItem, VoiceIslandView, VoiceModelId, VoiceModelInfo,
     VoiceModelProgress, VoiceModelState, VoiceModels, VoicePhase, VoiceReply, VoiceSource,
     VoiceState, VoiceToolMark, VoiceUndo,
@@ -269,7 +269,7 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
             slices.state.put(VoiceState::default());
             slices.island.set(VoiceIsland {
                 view: VoiceIslandView::Error {
-                    code: "mic_denied".into(),
+                    code: VoiceErrorCode::MicDenied,
                 },
                 hide_at: None,
                 held: false,

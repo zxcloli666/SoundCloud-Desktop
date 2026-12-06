@@ -7,11 +7,11 @@ mod types;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{App, Builder, Slice};
+use scd_voice_agent::tools::pages::page_name;
 use scd_voice_agent::{
     ACCESS_KEY, CHAT_KEY, CONFIG_KEY, HEARD_KEY, ISLAND_KEY, MODEL_FAMILY, MODELS_KEY, PREVIEW_KEY,
     REPLY_KEY, STATE_KEY, UNDO_KEY, VoiceHeard, VoiceIslandView,
 };
-use serde_json::Value;
 use tokio::task::AbortHandle;
 
 use crate::ui_collection::helpers::set_if_changed;
@@ -21,8 +21,9 @@ use self::build::{ReplyTracker, build_heard, build_island, build_mic, build_repl
 
 pub use self::types::{
     UI_ROUTE_KEY, UI_VOICE_HEARD_KEY, UI_VOICE_ISLAND_KEY, UI_VOICE_MIC_KEY, UI_VOICE_REPLY_KEY,
-    UiRoute, UiRouteArgs, VoiceDownloadSummary, VoiceErrorFix, VoiceFixArgs, VoiceFixOutcome,
-    VoiceIslandUiView, VoiceMicUiView, VoiceReplyUiView, VoiceSearchArgs,
+    UiRoute, UiRouteArgs, UiSettingsSectionArgs, VoiceDownloadSummary, VoiceErrorFix, VoiceFixArgs,
+    VoiceFixOutcome, VoiceIslandUiView, VoiceMicUiView, VoiceReplyUiView, VoiceSearchArgs,
+    VoiceToolMarkView, VoiceToolName,
 };
 
 #[derive(Clone)]
@@ -40,11 +41,38 @@ pub struct VoiceUiSlices {
 }
 
 impl VoiceUiController {
-    pub(crate) fn set_route(&self, app: &App, route: UiRoute) {
-        set_if_changed(&self.route_slice, route);
+    pub(crate) fn set_route(&self, app: &App, pathname: String) -> UiRoute {
+        let page = page_name(&pathname).to_owned();
+        let current = self.route_slice.get();
+        let settings_section = if page == "settings" {
+            current.settings_section
+        } else {
+            None
+        };
+        let next = UiRoute {
+            pathname,
+            page,
+            settings_section,
+        };
+        set_if_changed(&self.route_slice, next.clone());
         if app.drawing() {
             self.sync_island(app);
         }
+        next
+    }
+
+    pub(crate) fn set_settings_section(&self, app: &App, section: Option<String>) -> UiRoute {
+        let current = self.route_slice.get();
+        let next = UiRoute {
+            pathname: current.pathname,
+            page: current.page,
+            settings_section: section,
+        };
+        set_if_changed(&self.route_slice, next.clone());
+        if app.drawing() {
+            self.sync_island(app);
+        }
+        next
     }
 
     pub(crate) fn close_island_if_open(&self, app: &App) -> bool {
@@ -52,20 +80,7 @@ impl VoiceUiController {
         if current.view == VoiceIslandView::Hidden {
             return false;
         }
-        let close_app = app.clone();
-        app.runtime().spawn(async move {
-            if close_app
-                .dispatch("voice.island_close", Value::Null)
-                .await
-                .is_err()
-            {
-                close_app
-                    .state::<scd_voice_agent::Slices>()
-                    .island
-                    .set(scd_voice_agent::VoiceIsland::default());
-            }
-        });
-        true
+        scd_voice_agent::close_island(app).is_ok()
     }
 
     fn sync_mic(&self, app: &App) {

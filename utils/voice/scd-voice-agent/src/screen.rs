@@ -76,6 +76,38 @@ pub struct VoiceScreenRow {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct VoiceDomScreen {
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub dialog: Option<String>,
+    #[serde(default)]
+    pub tracks: Vec<VoiceScreenRow>,
+    #[serde(default)]
+    pub controls: Vec<VoiceScreenControl>,
+    #[serde(default)]
+    pub more_below: bool,
+}
+
+impl VoiceDomScreen {
+    pub fn with_page(self, page: String) -> VoiceScreen {
+        let title = if self.title.trim().is_empty() {
+            page.clone()
+        } else {
+            self.title
+        };
+        VoiceScreen {
+            page,
+            title,
+            dialog: self.dialog,
+            tracks: self.tracks,
+            controls: self.controls,
+            more_below: self.more_below,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct VoiceScreen {
     pub page: String,
     pub title: String,

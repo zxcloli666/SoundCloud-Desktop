@@ -1,5 +1,7 @@
 use scd_voice_agent::chat::Failure;
-use scd_voice_agent::{VoiceGender, VoiceIslandView, VoicePhase, VoiceToolMark};
+use scd_voice_agent::{
+    VoiceEntityKind, VoiceErrorCode, VoiceGender, VoiceId, VoiceIntent, VoiceIslandView, VoicePhase,
+};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -21,8 +23,12 @@ pub struct UiRoute {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UiRouteArgs {
     pub pathname: String,
-    #[serde(default)]
-    pub settings_section: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct UiSettingsSectionArgs {
+    pub section: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -65,7 +71,79 @@ pub enum VoiceErrorFix {
     RetryListen,
     PickMic,
     PickVoice,
-    Settings,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum VoiceToolName {
+    Pause,
+    Resume,
+    Next,
+    Previous,
+    Seek,
+    Volume,
+    Like,
+    Shuffle,
+    Repeat,
+    Speed,
+    Undo,
+    PlayLikes,
+    PlayWave,
+    PlaySimilar,
+    Play,
+    QueueAdd,
+    Search,
+    PlayFound,
+    ListTracks,
+    PlayList,
+    OpenPage,
+    GetSettings,
+    SetSetting,
+    AppIcon,
+    Lyrics,
+    QueueList,
+    QueueClear,
+    AddToPlaylist,
+    Screen,
+    Press,
+    TypeText,
+    Scroll,
+    PlayScreen,
+    OpenItem,
+    SleepTimer,
+    Effect,
+    SoundWindow,
+    PlayerButtons,
+    PlayerButton,
+    PlayStation,
+    Dislike,
+    Superlike,
+    Together,
+    OpenRooms,
+    GoPlusQuality,
+    AskUser,
+    TalkMode,
+    Remember,
+    Forget,
+    OpenNews,
+    LatestNews,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct VoiceToolMarkView {
+    pub tool: Option<VoiceToolName>,
+    pub raw_tool: String,
+    pub ok: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub intent: Option<VoiceIntent>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kind: Option<VoiceEntityKind>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub text: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -74,7 +152,7 @@ pub struct VoiceIslandUiView {
     pub shown: bool,
     pub view: VoiceIslandView,
     pub download: Option<VoiceDownloadSummary>,
-    pub voice_id: String,
+    pub voice_id: VoiceId,
     pub voice_gender: VoiceGender,
     pub speaking: bool,
     pub coming: bool,
@@ -95,7 +173,7 @@ impl Default for VoiceIslandUiView {
             shown: false,
             view: VoiceIslandView::Hidden,
             download: None,
-            voice_id: scd_voice_agent::DEFAULT_VOICE.to_owned(),
+            voice_id: VoiceId::Loli,
             voice_gender: VoiceGender::Female,
             speaking: false,
             coming: false,
@@ -118,7 +196,7 @@ pub struct VoiceReplyUiView {
     pub id: String,
     pub chunks: Vec<String>,
     pub text: String,
-    pub marks: Vec<VoiceToolMark>,
+    pub marks: Vec<VoiceToolMarkView>,
     pub done: bool,
     pub failure: Option<Failure>,
 }
@@ -126,7 +204,7 @@ pub struct VoiceReplyUiView {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct VoiceFixArgs {
-    pub code: String,
+    pub code: VoiceErrorCode,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]

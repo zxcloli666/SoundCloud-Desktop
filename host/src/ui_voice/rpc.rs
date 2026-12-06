@@ -1,118 +1,97 @@
 use sc_app::{App, Builder};
 use sc_rpc::RpcError;
-use scd_voice_agent::tools::pages::page_name;
 use scd_voice_agent::{
-    ACCESS_KEY, CONFIG_KEY, STATE_KEY, Slices, Voice, VoiceIsland, VoiceIslandView, VoiceSource,
-    VoiceSourceArgs,
+    Slices, Voice, VoiceErrorCode, VoiceHandle, VoiceIsland, VoiceIslandView, VoicePatch,
+    VoicePhase, VoiceSource, VoiceSourceArgs,
 };
-use serde_json::{Value, json};
 
 use super::VoiceUiController;
 use super::build::{fix_for, is_model_ready, missing_needed_models};
 use super::types::{
-    UiRoute, UiRouteArgs, VoiceErrorFix, VoiceFixArgs, VoiceFixOutcome, VoiceSearchArgs,
+    UiRoute, UiRouteArgs, UiSettingsSectionArgs, VoiceErrorFix, VoiceFixArgs, VoiceFixOutcome,
+    VoiceSearchArgs,
 };
 
 pub(crate) fn register_methods(app: &mut Builder) {
     app.method("ui.set_route", set_route)
+        .method("ui.set_settings_section", set_settings_section)
         .method("ui.voice_toggle_mic", toggle_mic)
         .method("ui.voice_fix_error", fix_error)
         .method("ui.voice_search", voice_search);
 }
 
 async fn set_route(app: App, args: UiRouteArgs) -> Result<UiRoute, RpcError> {
-    let next = UiRoute {
-        page: page_name(&args.pathname).to_owned(),
-        pathname: args.pathname,
-        settings_section: args.settings_section,
-    };
-    let ctrl = app.state::<VoiceUiController>();
-    ctrl.set_route(&app, next.clone());
-    Ok(next)
+    Ok(app
+        .state::<VoiceUiController>()
+        .set_route(&app, args.pathname))
 }
 
-fn show_error(app: &App, code: &str) {
+async fn set_settings_section(app: App, args: UiSettingsSectionArgs) -> Result<UiRoute, RpcError> {
+    Ok(app
+        .state::<VoiceUiController>()
+        .set_settings_section(&app, args.section))
+}
+
+fn show_error(app: &App, code: VoiceErrorCode) {
     if let Some(running) = app.state::<Voice>().0.clone() {
         running.link.island.failed(code);
         return;
     }
     app.state::<Slices>().island.set(VoiceIsland {
-        view: VoiceIslandView::Error {
-            code: code.to_owned(),
-        },
+        view: VoiceIslandView::Error { code },
         hide_at: None,
         held: false,
     });
 }
 
 async fn toggle_mic(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
-    let phase = app
-        .store()
-        .get(STATE_KEY)
-        .and_then(|s| {
-            s.value
-                .get("phase")
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-        })
-        .unwrap_or_else(|| "idle".to_owned());
-    if phase == "listening" {
-        let _ = app.dispatch("voice.stop", Value::Null).await;
-        return Ok(());
+    let slices = app.state::<Slices>();
+    if slices.state.get().phase == VoicePhase::Listening {
+        return scd_voice_agent::stop_listening(&app);
     }
-    let star = app
-        .store()
-        .get(ACCESS_KEY)
-        .and_then(|s| s.value.get("star").and_then(Value::as_bool))
-        .unwrap_or(false);
-    if !star {
-        show_error(&app, "not_star");
+    if !slices.access.get().star {
+        show_error(&app, VoiceErrorCode::NotStar);
         return Ok(());
     }
     if !is_model_ready(app.store()) {
-        show_error(&app, "no_models");
+        show_error(&app, VoiceErrorCode::NoModels);
         return Ok(());
     }
-    let enabled = app
-        .store()
-        .get(CONFIG_KEY)
-        .and_then(|s| s.value.get("enabled").and_then(Value::as_bool))
-        .unwrap_or(false);
-    if !enabled {
-        let _ = app
-            .dispatch("voice.patch", json!({ "enabled": true }))
-            .await;
+    let handle = app.state::<VoiceHandle>();
+    if !handle.config().enabled {
+        handle.patch(VoicePatch {
+            enabled: Some(true),
+            ..VoicePatch::default()
+        })?;
     }
-    if app
-        .dispatch("voice.start", json!({ "source": args.source }))
-        .await
-        .is_err()
-    {
-        show_error(&app, "engine_missing");
+    match scd_voice_agent::start_listening(&app, args.source).await {
+        Ok(()) => Ok(()),
+        Err(error) if error.code == "voice_unavailable" => {
+            show_error(&app, VoiceErrorCode::EngineMissing);
+            Ok(())
+        }
+        Err(error) => Err(error),
     }
-    Ok(())
 }
 
 async fn fix_error(app: App, args: VoiceFixArgs) -> Result<VoiceFixOutcome, RpcError> {
-    match fix_for(&args.code) {
+    match fix_for(args.code) {
         VoiceErrorFix::Star => {
-            close_island(&app).await;
+            scd_voice_agent::close_island(&app)?;
             Ok(VoiceFixOutcome {
                 open_star: true,
                 ..VoiceFixOutcome::default()
             })
         }
         VoiceErrorFix::Privacy => {
-            let _ = app.dispatch("voice.mic_access", Value::Null).await;
+            scd_voice_agent::open_mic_access(&app)?;
             Ok(VoiceFixOutcome::default())
         }
         VoiceErrorFix::Download => {
             for id in missing_needed_models(app.store()) {
-                let _ = app
-                    .dispatch("voice.model_download", json!({ "id": id }))
-                    .await;
+                scd_voice_agent::download_model(&app, id)?;
             }
-            close_island(&app).await;
+            scd_voice_agent::close_island(&app)?;
             Ok(VoiceFixOutcome::default())
         }
         VoiceErrorFix::RetryEngine | VoiceErrorFix::RetryListen => {
@@ -125,8 +104,8 @@ async fn fix_error(app: App, args: VoiceFixArgs) -> Result<VoiceFixOutcome, RpcE
             .await?;
             Ok(VoiceFixOutcome::default())
         }
-        VoiceErrorFix::PickMic | VoiceErrorFix::PickVoice | VoiceErrorFix::Settings => {
-            close_island(&app).await;
+        VoiceErrorFix::PickMic | VoiceErrorFix::PickVoice => {
+            scd_voice_agent::close_island(&app)?;
             Ok(VoiceFixOutcome {
                 navigate: Some("/settings".to_owned()),
                 settings_section: Some("voice".to_owned()),
@@ -139,20 +118,7 @@ async fn fix_error(app: App, args: VoiceFixArgs) -> Result<VoiceFixOutcome, RpcE
 async fn voice_search(app: App, args: VoiceSearchArgs) -> Result<(), RpcError> {
     let query = args.query.trim();
     if !query.is_empty() {
-        let _ = app
-            .dispatch("ui.search_pick_history", json!({ "query": query }))
-            .await;
+        crate::ui_search::run_query(&app, query);
     }
-    close_island(&app).await;
-    Ok(())
-}
-
-async fn close_island(app: &App) {
-    if app
-        .dispatch("voice.island_close", Value::Null)
-        .await
-        .is_err()
-    {
-        app.state::<Slices>().island.set(VoiceIsland::default());
-    }
+    scd_voice_agent::close_island(&app)
 }

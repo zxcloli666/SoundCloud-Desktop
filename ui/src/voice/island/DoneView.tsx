@@ -1,5 +1,5 @@
 import { Fragment, memo } from 'react';
-import type { VoiceIslandItem } from '../../core/gen/rpc';
+import type { VoiceId, VoiceIslandItem } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { CountdownRing } from '../CountdownRing';
 import { VxUndo } from '../icons';
@@ -40,7 +40,7 @@ export const DoneView = memo(function DoneView({
 }: {
   heard: string;
   items: VoiceIslandItem[];
-  voiceId: string;
+  voiceId: VoiceId;
   speaking: boolean;
   undoId: string | null;
   undoMs: number;

@@ -63,7 +63,6 @@ async fn ui_port_ask_and_answer_roundtrip_for_all_asks() {
             open: true,
             view: Some(VoiceSoundView::Equalizer),
         },
-        VoiceUiAsk::Buttons,
     ];
 
     for ask in asks {

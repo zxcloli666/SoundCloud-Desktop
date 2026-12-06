@@ -3,6 +3,7 @@ use crate::chat::turn::{TurnEnd, TurnStatus};
 use crate::exec::execute::StepResult;
 use crate::history::VoiceRowReply;
 use crate::island::{VoiceChatPhase, VoiceIslandView};
+use crate::live::VoiceErrorCode;
 use voice_engine::CommandEvent;
 
 impl ChatSession {
@@ -70,7 +71,7 @@ impl ChatSession {
             TurnStatus::Cancelled => self.island.hide(),
             TurnStatus::Failed(code) if code == "star_required" => {
                 self.island.set(VoiceIslandView::Error {
-                    code: "not_star".into(),
+                    code: VoiceErrorCode::NotStar,
                 });
             }
             TurnStatus::Failed(_) => self.island.set(chat_view(VoiceChatPhase::Failed, None)),

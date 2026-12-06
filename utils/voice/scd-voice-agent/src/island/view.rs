@@ -3,6 +3,7 @@ use ts_rs::TS;
 use voice_engine::EntityEvent;
 
 use crate::history::{VoiceEntityKind, VoiceIntent, VoiceSource};
+use crate::live::VoiceErrorCode;
 
 pub const UNDO_WINDOW_MS: u64 = 6000;
 pub const NOT_FOUND_MS: u64 = 9000;
@@ -66,7 +67,7 @@ pub enum VoiceIslandView {
         display: String,
     },
     Error {
-        code: String,
+        code: VoiceErrorCode,
     },
     Chat {
         id: String,
@@ -172,7 +173,12 @@ mod tests {
         );
         assert_eq!(wait(VoiceIslandView::Listening { source: None }), None);
         assert_eq!(wait(VoiceIslandView::Thinking), None);
-        assert_eq!(wait(VoiceIslandView::Error { code: "x".into() }), None);
+        assert_eq!(
+            wait(VoiceIslandView::Error {
+                code: VoiceErrorCode::AsrFailed
+            }),
+            None
+        );
     }
 
     #[test]

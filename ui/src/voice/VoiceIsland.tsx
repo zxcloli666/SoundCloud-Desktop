@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { navigate } from '../router';
+import { openSettings } from '../settings';
 import { openStar } from '../star';
 import { IslandCard, type IslandHandlers } from './island/IslandCard';
 import './voice.css';
@@ -42,24 +43,18 @@ export const VoiceIsland = memo(function VoiceIsland() {
               openStar({ intent: 'buy' });
               return;
             }
+            if (outcome.settingsSection) {
+              openSettings(outcome.settingsSection);
+              return;
+            }
             if (outcome.navigate) {
-              if (outcome.settingsSection) {
-                void rpc('ui.set_route', {
-                  pathname: outcome.navigate,
-                  settingsSection: outcome.settingsSection,
-                }).catch(() => {});
-              }
               navigate(outcome.navigate);
             }
           })
           .catch(() => {});
       },
       onOpenSettings: () => {
-        void rpc('ui.set_route', {
-          pathname: '/settings',
-          settingsSection: 'voice',
-        }).catch(() => {});
-        navigate('/settings');
+        openSettings('voice');
       },
     }),
     [],

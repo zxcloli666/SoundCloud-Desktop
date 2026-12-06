@@ -83,11 +83,44 @@ fn link(app: &App) -> Result<Arc<Link>, RpcError> {
     Ok(running(app)?.link.clone())
 }
 
-fn id(args: &VoiceModelArgs) -> String {
-    serde_json::to_value(args.id)
+fn model_id_str(id: VoiceModelId) -> String {
+    serde_json::to_value(id)
         .ok()
         .and_then(|value| value.as_str().map(str::to_owned))
         .unwrap_or_default()
+}
+
+pub async fn start_listening(app: &App, source: VoiceSource) -> Result<(), RpcError> {
+    let link = link(app)?;
+    link.cancel_chat();
+    let ready = link.clone();
+    tokio::task::spawn_blocking(move || devices::current(&ready))
+        .await
+        .map_err(|error| RpcError::internal(error.to_string()))?;
+    link.send(Command::Start(engine(source)));
+    Ok(())
+}
+
+pub fn stop_listening(app: &App) -> Result<(), RpcError> {
+    let link = link(app)?;
+    link.cancel_chat();
+    link.send(Command::Stop);
+    Ok(())
+}
+
+pub fn open_mic_access(app: &App) -> Result<(), RpcError> {
+    let running = running(app)?;
+    access::mic(&running.link, running.opener.as_ref());
+    Ok(())
+}
+
+pub fn download_model(app: &App, id: VoiceModelId) -> Result<(), RpcError> {
+    models::download(&link(app)?, &model_id_str(id))
+}
+
+pub fn close_island(app: &App) -> Result<(), RpcError> {
+    link(app)?.island.close();
+    Ok(())
 }
 
 pub fn register_methods(app: &mut Builder) {
@@ -114,14 +147,7 @@ pub fn register_methods(app: &mut Builder) {
 }
 
 async fn start(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
-    let link = link(&app)?;
-    link.cancel_chat();
-    let ready = link.clone();
-    tokio::task::spawn_blocking(move || devices::current(&ready))
-        .await
-        .map_err(|error| RpcError::internal(error.to_string()))?;
-    link.send(Command::Start(engine(args.source)));
-    Ok(())
+    start_listening(&app, args.source).await
 }
 
 async fn press(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
@@ -137,10 +163,7 @@ async fn release(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
 }
 
 async fn stop(app: App, _: ()) -> Result<(), RpcError> {
-    let link = link(&app)?;
-    link.cancel_chat();
-    link.send(Command::Stop);
-    Ok(())
+    stop_listening(&app)
 }
 
 async fn cancel(app: App, _: ()) -> Result<(), RpcError> {
@@ -181,17 +204,17 @@ async fn meter(app: App, args: VoiceMeterArgs) -> Result<(), RpcError> {
 }
 
 async fn model_download(app: App, args: VoiceModelArgs) -> Result<(), RpcError> {
-    models::download(&link(&app)?, &id(&args))
+    download_model(&app, args.id)
 }
 
 async fn model_cancel(app: App, args: VoiceModelArgs) -> Result<(), RpcError> {
-    models::cancel(&*link(&app)?, &id(&args));
+    models::cancel(&*link(&app)?, &model_id_str(args.id));
     Ok(())
 }
 
 async fn model_delete(app: App, args: VoiceModelArgs) -> Result<(), RpcError> {
     let link = link(&app)?;
-    let id = id(&args);
+    let id = model_id_str(args.id);
     tokio::task::spawn_blocking(move || models::delete(&link, &id))
         .await
         .map_err(|error| RpcError::internal(error.to_string()))?
@@ -231,9 +254,7 @@ async fn headset_learn_stop(app: App, _: ()) -> Result<(), RpcError> {
 }
 
 async fn mic_access(app: App, _: ()) -> Result<(), RpcError> {
-    let running = running(&app)?;
-    access::mic(&running.link, running.opener.as_ref());
-    Ok(())
+    open_mic_access(&app)
 }
 
 async fn undo(app: App, args: VoiceUndoArgs) -> Result<bool, RpcError> {
@@ -255,8 +276,7 @@ async fn island_hold(app: App, args: VoiceHoldArgs) -> Result<(), RpcError> {
 }
 
 async fn island_close(app: App, _: ()) -> Result<(), RpcError> {
-    link(&app)?.island.close();
-    Ok(())
+    close_island(&app)
 }
 
 async fn chat_cancel(app: App, _: ()) -> Result<(), RpcError> {

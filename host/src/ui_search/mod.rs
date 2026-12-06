@@ -16,6 +16,7 @@ use tokio::task::AbortHandle;
 
 use crate::ui_gate::{Batch, run_projection};
 
+pub(crate) use self::actions::run_query;
 pub use self::args::{
     SearchGenreArgs, SearchHoverArgs, SearchKindArgs, SearchMomentsStepArgs, SearchMoreArgs,
     SearchMoreScope, SearchMountArgs, SearchPlayArtistArgs, SearchPlayCollectionArgs,

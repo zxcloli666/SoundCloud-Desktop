@@ -1,11 +1,9 @@
 import type {
-  UiRoute,
   VoiceControlRole,
-  VoiceScreen,
+  VoiceDomScreen,
   VoiceScreenControl,
   VoiceScreenRow,
 } from '../core/gen/rpc';
-import * as store from '../core/store';
 
 const INTERACTIVE =
   'button, a[href], input, textarea, select, [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="menuitemcheckbox"], [role="option"], [role="slider"], [role="combobox"]';
@@ -187,19 +185,16 @@ function readTracks(root: HTMLElement): VoiceScreenRow[] {
   return rows;
 }
 
-export function readScreen(): VoiceScreen | null {
+export function readScreen(): VoiceDomScreen | null {
   forgetGone();
   const found = rootOf();
   if (!found) return null;
-  const route = store.get('ui.route') as UiRoute | undefined;
-  const page = route?.page || 'home';
   const heading = found.root.querySelector<HTMLElement>('h1,h2,[role="heading"]');
-  const title = heading?.textContent?.trim() || document.title || page;
+  const title = heading?.textContent?.trim() || document.title || '';
   const main = document.querySelector<HTMLElement>(MAIN_SELECTOR);
   const more_below =
     !found.dialog && Boolean(main && main.scrollTop + main.clientHeight < main.scrollHeight - EDGE);
   return {
-    page,
     title,
     dialog: found.dialog,
     tracks: readTracks(found.root),

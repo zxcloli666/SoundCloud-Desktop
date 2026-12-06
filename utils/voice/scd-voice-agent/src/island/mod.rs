@@ -11,7 +11,7 @@ pub use view::*;
 
 use crate::handle::Clock;
 use crate::history::VoiceSource;
-use crate::live::VoicePhase;
+use crate::live::{VoiceErrorCode, VoicePhase};
 use crate::shown::Shown;
 
 pub type Cancel = Arc<dyn Fn() + Send + Sync>;
@@ -147,7 +147,7 @@ impl Island {
         }
     }
 
-    pub fn failed(&self, code: &str) {
+    pub fn failed(&self, code: VoiceErrorCode) {
         match self.view() {
             VoiceIslandView::Chat {
                 id,
@@ -156,7 +156,7 @@ impl Island {
                 undo,
                 chars,
                 ..
-            } if code == "tts_failed" => self.set(VoiceIslandView::Chat {
+            } if code == VoiceErrorCode::TtsFailed => self.set(VoiceIslandView::Chat {
                 id,
                 heard,
                 phase,
@@ -164,9 +164,7 @@ impl Island {
                 voice_lost: true,
                 chars,
             }),
-            _ => self.set(VoiceIslandView::Error {
-                code: code.to_owned(),
-            }),
+            _ => self.set(VoiceIslandView::Error { code }),
         }
     }
 

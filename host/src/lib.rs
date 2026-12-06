@@ -207,6 +207,7 @@ pub use ui_user::{
 };
 pub use ui_voice::{
     UI_ROUTE_KEY, UI_VOICE_HEARD_KEY, UI_VOICE_ISLAND_KEY, UI_VOICE_MIC_KEY, UI_VOICE_REPLY_KEY,
-    UiRoute, UiRouteArgs, VoiceDownloadSummary, VoiceErrorFix, VoiceFixArgs, VoiceFixOutcome,
-    VoiceIslandUiView, VoiceMicUiView, VoiceReplyUiView, VoiceSearchArgs,
+    UiRoute, UiRouteArgs, UiSettingsSectionArgs, VoiceDownloadSummary, VoiceErrorFix, VoiceFixArgs,
+    VoiceFixOutcome, VoiceIslandUiView, VoiceMicUiView, VoiceReplyUiView, VoiceSearchArgs,
+    VoiceToolMarkView, VoiceToolName,
 };

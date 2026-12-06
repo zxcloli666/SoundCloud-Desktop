@@ -1,11 +1,12 @@
 use sc_app::Store;
 use scd_voice_agent::chat::failure_of;
 use scd_voice_agent::{
-    ACCESS_KEY, HEARD_KEY, MODEL_FAMILY, MODELS_KEY, REPLY_KEY, VoiceHeard, VoiceToolMark,
+    ACCESS_KEY, HEARD_KEY, MODEL_FAMILY, MODELS_KEY, REPLY_KEY, VoiceHeard, VoiceModelId,
+    VoiceToolMark,
 };
 use serde_json::Value;
 
-use super::types::{VoiceDownloadSummary, VoiceReplyUiView};
+use super::types::{VoiceDownloadSummary, VoiceReplyUiView, VoiceToolMarkView, VoiceToolName};
 
 #[derive(Default)]
 pub(crate) struct ReplyTracker {
@@ -133,7 +134,10 @@ pub(crate) fn build_reply(store: &Store, tracker: &mut ReplyTracker) -> VoiceRep
         .get("marks")
         .cloned()
         .and_then(|m| serde_json::from_value::<Vec<VoiceToolMark>>(m).ok())
-        .unwrap_or_default();
+        .unwrap_or_default()
+        .into_iter()
+        .map(to_mark_view)
+        .collect();
     let failure = val.get("failed").and_then(Value::as_str).map(failure_of);
     let chunks = tracker.update(&id, &text, done);
     VoiceReplyUiView {
@@ -146,7 +150,19 @@ pub(crate) fn build_reply(store: &Store, tracker: &mut ReplyTracker) -> VoiceRep
     }
 }
 
-pub(crate) fn missing_needed_models(store: &Store) -> Vec<Value> {
+fn to_mark_view(mark: VoiceToolMark) -> VoiceToolMarkView {
+    let tool = serde_json::from_value::<VoiceToolName>(Value::String(mark.tool.clone())).ok();
+    VoiceToolMarkView {
+        tool,
+        raw_tool: mark.tool,
+        ok: mark.ok,
+        intent: mark.intent,
+        kind: mark.kind,
+        text: mark.text,
+    }
+}
+
+pub(crate) fn missing_needed_models(store: &Store) -> Vec<VoiceModelId> {
     let Some(models) = read_value(store, MODELS_KEY) else {
         return Vec::new();
     };
@@ -163,6 +179,7 @@ pub(crate) fn missing_needed_models(store: &Store) -> Vec<Value> {
             needed && matches!(state, "missing" | "corrupt")
         })
         .filter_map(|item| item.get("id").cloned())
+        .filter_map(|id| serde_json::from_value::<VoiceModelId>(id).ok())
         .collect()
 }
 

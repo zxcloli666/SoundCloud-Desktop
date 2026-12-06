@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import type { VoiceErrorFix, VoiceGender } from '../../core/gen/rpc';
+import type { VoiceErrorCode, VoiceErrorFix, VoiceGender } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { SearchIcon } from '../../ui';
 import { errorMessageKey, fixLabelKey } from '../format';
@@ -59,10 +59,10 @@ export const ErrorView = memo(function ErrorView({
   onFix,
   onClose,
 }: {
-  code: string;
+  code: VoiceErrorCode;
   gender: VoiceGender;
   fix: VoiceErrorFix | null;
-  onFix: (code: string) => void;
+  onFix: (code: VoiceErrorCode) => void;
   onClose: () => void;
 }) {
   const t = useT();

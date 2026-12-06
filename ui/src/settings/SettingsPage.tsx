@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { SettingsSearchHit } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
+import { consumePendingSettingsSection, subscribeOpenSettings } from './openSettings';
 import {
   findPlace,
   pagesOf,
@@ -59,17 +60,10 @@ export const SettingsPage = memo(function SettingsPage() {
     [chatShown],
   );
 
-  const routeSection = useSlice('ui.route', (r) => r?.settingsSection ?? null);
-  const [target, setTarget] = useState<string>(() => routeSection ?? 'general');
+  const [target, setTarget] = useState<string>(() => consumePendingSettingsSection() ?? 'general');
   const lastPage = useRef(new Map<string, string>());
   const fieldRef = useRef<SearchFieldHandle | null>(null);
   const paneRef = useRef<SearchPaneHandle | null>(null);
-
-  useEffect(() => {
-    if (routeSection && findPlace(categories, routeSection)) {
-      setTarget(routeSection);
-    }
-  }, [routeSection, categories]);
 
   const resolved = findPlace(categories, target) ?? {
     category: categories[0]!,
@@ -80,13 +74,20 @@ export const SettingsPage = memo(function SettingsPage() {
 
   useEffect(() => {
     void rpc('ui.settings_mount', { active: true, page: page.id }).catch(() => {});
-    void rpc('ui.set_route', { pathname: '/settings', settingsSection: category.id }).catch(
-      () => {},
-    );
     return () => {
       void rpc('ui.settings_mount', { active: false, page: null }).catch(() => {});
     };
-  }, [page.id, category.id]);
+  }, [page.id]);
+
+  useEffect(() => {
+    void rpc('ui.set_settings_section', { section: category.id }).catch(() => {});
+  }, [category.id]);
+
+  useEffect(() => {
+    return () => {
+      void rpc('ui.set_settings_section', { section: null }).catch(() => {});
+    };
+  }, []);
 
   const openTarget = useCallback(
     (id: string) => {
@@ -102,6 +103,17 @@ export const SettingsPage = memo(function SettingsPage() {
   const clearSearch = useCallback(() => {
     fieldRef.current?.clear();
   }, []);
+
+  useEffect(() => {
+    const apply = (section: string) => {
+      if (!findPlace(categories, section)) return;
+      clearSearch();
+      openTarget(section);
+    };
+    const pending = consumePendingSettingsSection();
+    if (pending) apply(pending);
+    return subscribeOpenSettings(apply);
+  }, [categories, clearSearch, openTarget]);
 
   const onNavChange = useCallback(
     (id: SettingsCategoryId) => {

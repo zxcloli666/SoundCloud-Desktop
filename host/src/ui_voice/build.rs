@@ -2,7 +2,8 @@ use sc_app::Store;
 use scd_voice_agent::chat::{Failure, failure_of};
 use scd_voice_agent::{
     ACCESS_KEY, CONFIG_KEY, DEFAULT_VOICE, ISLAND_KEY, PREVIEW_KEY, REPLY_KEY, STATE_KEY, UNDO_KEY,
-    UNDO_WINDOW_MS, VoiceChatPhase, VoiceIslandView, VoicePhase, voice_gender,
+    UNDO_WINDOW_MS, VoiceChatPhase, VoiceErrorCode, VoiceIslandView, VoicePhase, voice_gender,
+    voice_id_of,
 };
 use serde_json::Value;
 
@@ -32,16 +33,17 @@ fn has_mic_privacy_url() -> bool {
     cfg!(any(target_os = "macos", target_os = "windows"))
 }
 
-pub(crate) fn fix_for(code: &str) -> VoiceErrorFix {
+pub(crate) fn fix_for(code: VoiceErrorCode) -> VoiceErrorFix {
     match code {
-        "not_star" => VoiceErrorFix::Star,
-        "mic_denied" if has_mic_privacy_url() => VoiceErrorFix::Privacy,
-        "mic_denied" | "mic_lost" => VoiceErrorFix::PickMic,
-        "no_models" | "model_corrupt" => VoiceErrorFix::Download,
-        "engine_missing" => VoiceErrorFix::RetryEngine,
-        "mic_busy" | "network" | "asr_failed" => VoiceErrorFix::RetryListen,
-        "tts_failed" => VoiceErrorFix::PickVoice,
-        _ => VoiceErrorFix::Settings,
+        VoiceErrorCode::NotStar => VoiceErrorFix::Star,
+        VoiceErrorCode::MicDenied if has_mic_privacy_url() => VoiceErrorFix::Privacy,
+        VoiceErrorCode::MicDenied | VoiceErrorCode::MicLost => VoiceErrorFix::PickMic,
+        VoiceErrorCode::NoModels | VoiceErrorCode::ModelCorrupt => VoiceErrorFix::Download,
+        VoiceErrorCode::EngineMissing => VoiceErrorFix::RetryEngine,
+        VoiceErrorCode::MicBusy | VoiceErrorCode::Network | VoiceErrorCode::AsrFailed => {
+            VoiceErrorFix::RetryListen
+        }
+        VoiceErrorCode::TtsFailed => VoiceErrorFix::PickVoice,
     }
 }
 
@@ -90,12 +92,12 @@ pub(crate) fn build_island(store: &Store, route: &UiRoute) -> VoiceIslandUiView 
         .and_then(|v| v.get("playing").and_then(Value::as_str).map(str::to_owned))
         .is_some();
     let cfg = read_value(store, CONFIG_KEY);
-    let voice_id = cfg
+    let raw_voice = cfg
         .as_ref()
         .and_then(|v| v.pointer("/speak/voice").and_then(Value::as_str))
-        .unwrap_or(DEFAULT_VOICE)
-        .to_owned();
-    let voice_gender = voice_gender(&voice_id);
+        .unwrap_or(DEFAULT_VOICE);
+    let voice_id = voice_id_of(raw_voice);
+    let voice_gender = voice_gender(raw_voice);
     let speaking = phase == VoicePhase::Speaking && !previewing;
     let coming = phase == VoicePhase::Thinking
         && matches!(
@@ -126,7 +128,7 @@ pub(crate) fn build_island(store: &Store, route: &UiRoute) -> VoiceIslandUiView 
     };
 
     let fix = match &view {
-        VoiceIslandView::Error { code } => Some(fix_for(code)),
+        VoiceIslandView::Error { code } => Some(fix_for(*code)),
         _ => None,
     };
     let chat_failure = match &view {

@@ -37,7 +37,7 @@ pub(crate) fn parse_island_view(value: &Value) -> Option<VoiceIslandView> {
             display: value.get("display")?.as_str()?.to_owned(),
         }),
         "error" => Some(VoiceIslandView::Error {
-            code: value.get("code")?.as_str()?.to_owned(),
+            code: serde_json::from_value(value.get("code")?.clone()).ok()?,
         }),
         "chat" => Some(VoiceIslandView::Chat {
             id: value.get("id")?.as_str()?.to_owned(),

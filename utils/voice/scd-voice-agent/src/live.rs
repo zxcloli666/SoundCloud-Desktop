@@ -1,4 +1,4 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::history::{VoiceSource, VoiceToolMark};
@@ -30,9 +30,56 @@ pub enum VoicePhase {
     Speaking,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum VoiceErrorCode {
+    MicDenied,
+    MicBusy,
+    MicLost,
+    NoModels,
+    ModelCorrupt,
+    NotStar,
+    Network,
+    AsrFailed,
+    TtsFailed,
+    EngineMissing,
+}
+
+impl VoiceErrorCode {
+    pub fn from_engine(code: &str) -> Self {
+        match code {
+            "mic_denied" => Self::MicDenied,
+            "mic_busy" => Self::MicBusy,
+            "mic_lost" => Self::MicLost,
+            "no_models" => Self::NoModels,
+            "model_corrupt" => Self::ModelCorrupt,
+            "not_star" => Self::NotStar,
+            "network" => Self::Network,
+            "asr_failed" => Self::AsrFailed,
+            "tts_failed" => Self::TtsFailed,
+            _ => Self::EngineMissing,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::MicDenied => "mic_denied",
+            Self::MicBusy => "mic_busy",
+            Self::MicLost => "mic_lost",
+            Self::NoModels => "no_models",
+            Self::ModelCorrupt => "model_corrupt",
+            Self::NotStar => "not_star",
+            Self::Network => "network",
+            Self::AsrFailed => "asr_failed",
+            Self::TtsFailed => "tts_failed",
+            Self::EngineMissing => "engine_missing",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct VoiceError {
-    pub code: String,
+    pub code: VoiceErrorCode,
     pub detail: Option<String>,
 }
 

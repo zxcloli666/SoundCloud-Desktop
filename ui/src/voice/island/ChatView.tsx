@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { useSlice } from '../../core';
-import type { Failure, VoiceChatPhase } from '../../core/gen/rpc';
+import type { Failure, VoiceChatPhase, VoiceId } from '../../core/gen/rpc';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
 import { MessageCircleIcon, VolumeIcon } from '../../ui';
@@ -30,7 +30,7 @@ export const ChatView = memo(function ChatView({
 }: {
   heard: string;
   phase: VoiceChatPhase;
-  voiceId: string;
+  voiceId: VoiceId;
   speaking: boolean;
   coming: boolean;
   following: boolean;
@@ -86,7 +86,7 @@ export const ChatView = memo(function ChatView({
 
         <ChatMarks undoId={phase === 'done' ? undoId : null} onUndo={onUndo} />
 
-        {phase === 'failed' && (
+        {phase === 'failed' && failure && (
           <div className={soloFailure ? 'vx-chat-fail is-solo' : 'vx-chat-fail'}>
             {!soloFailure && <VxAlert size={12} />}
             <span>{t(chatFailureKey(failure))}</span>

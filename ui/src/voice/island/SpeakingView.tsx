@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import type { VoiceId } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { VoiceAvatar } from '../VoiceAvatar';
 import { voiceById } from '../voices';
@@ -10,7 +11,7 @@ export const SpeakingView = memo(function SpeakingView({
   voiceId,
   onClose,
 }: {
-  voiceId: string;
+  voiceId: VoiceId;
   onClose: () => void;
 }) {
   const t = useT();

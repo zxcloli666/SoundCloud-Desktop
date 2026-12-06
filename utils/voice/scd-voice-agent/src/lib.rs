@@ -38,7 +38,8 @@ pub use host::{
     ApiCatalog, ApiServer, CaptureFactory, Commands, HeadsetPort, Link, MainThread, OWNED_SETTLE,
     OutputFactory, Permission, Running, Slices, SystemPermission, Voice, VoiceAnswerArgs,
     VoiceHoldArgs, VoiceHost, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs, VoiceSetup,
-    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs, bind, bind_with,
+    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs, bind, bind_with, close_island, download_model,
+    open_mic_access, start_listening, stop_listening,
 };
 pub use hotkey::{DUPLICATE as HOTKEY_DUPLICATE, INVALID as HOTKEY_INVALID};
 pub use ids::VoiceModelId;
@@ -62,8 +63,8 @@ pub use register::{
 pub use rpc::VoiceNoteArgs;
 pub use screen::{
     ARTIST_MAX, CONTROLS_SHOWN, LABEL_MAX, SAME_LABEL_SHOWN, SCREEN_BYTES, TITLE_MAX, TRACKS_SHOWN,
-    VALUE_MAX, VoiceControlRole, VoiceItemKind, VoiceScreen, VoiceScreenControl, VoiceScreenRow,
-    VoiceScroll, clamp_screen, clipped, trim_controls, trim_tracks,
+    VALUE_MAX, VoiceControlRole, VoiceDomScreen, VoiceItemKind, VoiceScreen, VoiceScreenControl,
+    VoiceScreenRow, VoiceScroll, clamp_screen, clipped, trim_controls, trim_tracks,
 };
 pub use shown::Shown;
 pub use texts::{Reply, ReplyKey, Vars, address_of, reply};
@@ -76,5 +77,8 @@ pub use ui_port::{
     UI_EVENT, UI_TIMEOUT, UiPort, UiPortError, VoiceSoundView, VoiceUiAnswer, VoiceUiAnswerArgs,
     VoiceUiAsk, VoiceUiPanel, VoiceUiRequest,
 };
-pub use voices::{DEFAULT_VOICE, VoiceGender, has_server_voice, known_voice, voice_gender};
+pub use voice_engine::{CommandEvent, Source as EngineSource};
+pub use voices::{
+    DEFAULT_VOICE, VoiceGender, VoiceId, has_server_voice, known_voice, voice_gender, voice_id_of,
+};
 pub use wake::{VoiceWake, VoiceWakeHour, WAKE_WINDOW_MS, WakeMark};

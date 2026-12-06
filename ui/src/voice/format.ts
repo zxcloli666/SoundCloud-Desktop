@@ -1,5 +1,11 @@
 import { useCallback } from 'react';
-import type { Failure, VoiceErrorFix, VoiceGender } from '../core/gen/rpc';
+import type {
+  Failure,
+  VoiceErrorCode,
+  VoiceErrorFix,
+  VoiceGender,
+  VoiceToolName,
+} from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 
 const STEP = 1024;
@@ -27,7 +33,7 @@ export function useFormatBytes(): (bytes: number) => string {
   );
 }
 
-const ERROR_KEYS: Record<string, MessageKey> = {
+const ERROR_KEYS: Record<VoiceErrorCode, MessageKey> = {
   mic_denied: 'vxErrMicDenied',
   mic_busy: 'vxErrMicBusy',
   mic_lost: 'vxErrMicLost',
@@ -40,43 +46,36 @@ const ERROR_KEYS: Record<string, MessageKey> = {
   engine_missing: 'vxErrEngineMissing',
 };
 
-export function errorMessageKey(code: string, gender: VoiceGender): MessageKey {
+export function errorMessageKey(code: VoiceErrorCode, gender: VoiceGender): MessageKey {
   if (code === 'asr_failed' && gender === 'male') return 'vxErrAsrFailedMale';
-  return ERROR_KEYS[code] ?? 'vxErrEngineMissing';
+  return ERROR_KEYS[code];
 }
 
-export function fixLabelKey(fix: VoiceErrorFix): MessageKey {
-  switch (fix) {
-    case 'privacy':
-      return 'vxFixPrivacy';
-    case 'download':
-      return 'vxFixDownload';
-    case 'retry_engine':
-    case 'retry_listen':
-      return 'vxFixRetry';
-    case 'pick_mic':
-      return 'vxFixPickMic';
-    case 'pick_voice':
-      return 'vxFixPickVoice';
-    default:
-      return 'vxFixSettings';
-  }
+const FIX_KEYS: Record<Exclude<VoiceErrorFix, 'star'>, MessageKey> = {
+  privacy: 'vxFixPrivacy',
+  download: 'vxFixDownload',
+  retry_engine: 'vxFixRetry',
+  retry_listen: 'vxFixRetry',
+  pick_mic: 'vxFixPickMic',
+  pick_voice: 'vxFixPickVoice',
+};
+
+export function fixLabelKey(fix: Exclude<VoiceErrorFix, 'star'>): MessageKey {
+  return FIX_KEYS[fix];
 }
 
-export function chatFailureKey(failure: Failure | null | undefined): MessageKey {
-  switch (failure) {
-    case 'busy':
-      return 'vxChatBusy';
-    case 'down':
-      return 'vxChatDown';
-    case 'no_star':
-      return 'vxChatNoStar';
-    default:
-      return 'vxChatLost';
-  }
+const CHAT_FAILURE_KEYS: Record<Failure, MessageKey> = {
+  busy: 'vxChatBusy',
+  down: 'vxChatDown',
+  no_star: 'vxChatNoStar',
+  lost: 'vxChatLost',
+};
+
+export function chatFailureKey(failure: Failure): MessageKey {
+  return CHAT_FAILURE_KEYS[failure];
 }
 
-const TOOL_KEYS: Record<string, MessageKey> = {
+const TOOL_KEYS: Record<VoiceToolName, MessageKey> = {
   pause: 'vxToolPause',
   resume: 'vxToolResume',
   next: 'vxToolNext',
@@ -130,6 +129,6 @@ const TOOL_KEYS: Record<string, MessageKey> = {
   latest_news: 'vxToolLatestNews',
 };
 
-export function toolLabelKey(tool: string): MessageKey | null {
-  return TOOL_KEYS[tool] ?? null;
+export function toolLabelKey(tool: VoiceToolName): MessageKey {
+  return TOOL_KEYS[tool];
 }

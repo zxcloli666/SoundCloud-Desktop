@@ -5,12 +5,11 @@ use std::time::Duration;
 
 use sc_app::Event;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
 use ts_rs::TS;
 
-use crate::screen::{VoiceItemKind, VoiceScreen, VoiceScroll};
+use crate::screen::{VoiceDomScreen, VoiceItemKind, VoiceScroll};
 
 pub const UI_EVENT: &str = "voice.ui";
 pub const UI_TIMEOUT: Duration = Duration::from_secs(3);
@@ -71,7 +70,6 @@ pub enum VoiceUiAsk {
         #[ts(optional)]
         view: Option<VoiceSoundView>,
     },
-    Buttons,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -80,24 +78,17 @@ pub struct VoiceUiRequest {
     pub ask: VoiceUiAsk,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum VoiceUiAnswer {
     Ok,
     Screen {
-        screen: VoiceScreen,
+        screen: VoiceDomScreen,
     },
     PlayScreen {
         started: bool,
         title: String,
         urn: String,
-    },
-    Buttons {
-        place: String,
-        #[ts(type = "unknown")]
-        bar: Value,
-        #[ts(type = "unknown")]
-        home: Value,
     },
     Fail {
         reason: String,

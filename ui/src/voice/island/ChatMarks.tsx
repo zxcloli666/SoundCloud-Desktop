@@ -1,21 +1,27 @@
 import { memo } from 'react';
 import { useSlice } from '../../core';
-import type { VoiceToolMark } from '../../core/gen/rpc';
+import type { VoiceToolMarkView } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { toolLabelKey } from '../format';
 import { VxUndo } from '../icons';
 import { markIcon } from '../intentIcon';
 
 const LABELLED = 2;
-const EMPTY_MARKS: VoiceToolMark[] = [];
+const EMPTY_MARKS: VoiceToolMarkView[] = [];
 
-function sameMarks(a: VoiceToolMark[], b: VoiceToolMark[]): boolean {
+function sameMarks(a: VoiceToolMarkView[], b: VoiceToolMarkView[]): boolean {
   if (a === b) return true;
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) {
     const x = a[i]!;
     const y = b[i]!;
-    if (x.tool !== y.tool || x.ok !== y.ok || x.text !== y.text || x.intent !== y.intent) {
+    if (
+      x.tool !== y.tool ||
+      x.rawTool !== y.rawTool ||
+      x.ok !== y.ok ||
+      x.text !== y.text ||
+      x.intent !== y.intent
+    ) {
       return false;
     }
   }
@@ -38,11 +44,10 @@ export const ChatMarks = memo(function ChatMarks({
   return (
     <div data-ui="voice-marks" className="vx-marks">
       {marks.map((mark, i) => {
-        const key = toolLabelKey(mark.tool);
-        const label = mark.text || (key ? t(key) : mark.tool);
+        const label = mark.text || (mark.tool ? t(toolLabelKey(mark.tool)) : mark.rawTool);
         return (
           <span
-            key={`${mark.tool}-${i}`}
+            key={`${mark.rawTool}-${i}`}
             role="img"
             aria-label={label}
             title={label}
