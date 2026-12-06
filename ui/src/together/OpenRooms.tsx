@@ -1,0 +1,232 @@
+import { memo, useCallback, useState } from 'react';
+import { RpcFailure, rpc, useSlice } from '../core';
+import type { TogetherOpenRoomItem } from '../core/gen/rpc';
+import { ProfileScope } from '../core/profile';
+import { useT } from '../i18n';
+import { ChevronLeftIcon, RadioIcon, RefreshIcon, SearchIcon, VirtualList } from '../ui';
+import { roomErrorKey } from './errors';
+import { OpenRoomRow } from './OpenRoomRow';
+
+const SKELETON_ROWS = [0, 1, 2];
+const EMPTY_ROOMS: ReadonlyArray<TogetherOpenRoomItem> = [];
+
+const OpenRoomsHeader = memo(function OpenRoomsHeader() {
+  const t = useT();
+  const loading = useSlice('ui.together_open', (s) => s?.loading ?? false);
+  const query = useSlice('ui.together_open', (s) => s?.query ?? '');
+  const [draft, setDraft] = useState(query);
+  const hideFull = useSlice('ui.together_open', (s) => s?.hideFull ?? false);
+  const totalCount = useSlice('ui.together_open', (s) => s?.totalCount ?? 0);
+
+  const refresh = useCallback(() => {
+    void rpc('rooms.open_list').catch(() => {});
+  }, []);
+
+  const onQuery = useCallback((value: string) => {
+    setDraft(value);
+    void rpc('ui.together_set_open_filter', { query: value, hideFull: null }).catch(() => {});
+  }, []);
+
+  const showFilter = totalCount > 4 || draft.length > 0 || hideFull;
+
+  return (
+    <>
+      <div className="tg-open__head">
+        <button
+          type="button"
+          title={t('tgOpenBack')}
+          aria-label={t('tgOpenBack')}
+          className="tg-icon-btn"
+          onClick={() => void rpc('ui.together_set_view', { view: 'start' }).catch(() => {})}
+        >
+          <ChevronLeftIcon size={16} />
+        </button>
+        <p className="tg-open__title">{t('tgOpenTitle')}</p>
+        <button
+          type="button"
+          title={t('tgOpenRefresh')}
+          aria-label={t('tgOpenRefresh')}
+          disabled={loading}
+          className="tg-icon-btn"
+          onClick={refresh}
+        >
+          <span className={loading ? 'tg-spin' : undefined}>
+            <RefreshIcon size={14} />
+          </span>
+        </button>
+      </div>
+
+      {showFilter && (
+        <div className="tg-open__filter">
+          <div className="tg-open__search">
+            <SearchIcon size={13} />
+            <input
+              type="text"
+              value={draft}
+              placeholder={t('tgOpenSearch')}
+              aria-label={t('tgOpenSearch')}
+              onChange={(e) => onQuery(e.target.value)}
+            />
+          </div>
+          <button
+            type="button"
+            aria-pressed={hideFull}
+            className={hideFull ? 'tg-open__chip is-on' : 'tg-open__chip'}
+            onClick={() =>
+              void rpc('ui.together_set_open_filter', {
+                query: null,
+                hideFull: !hideFull,
+              }).catch(() => {})
+            }
+          >
+            {t('tgOpenHideFull')}
+          </button>
+        </div>
+      )}
+    </>
+  );
+});
+
+const OpenRoomsWindow = memo(function OpenRoomsWindow({
+  items,
+  joining,
+  disabled,
+  onJoin,
+}: {
+  items: ReadonlyArray<TogetherOpenRoomItem>;
+  joining: string | null;
+  disabled: boolean;
+  onJoin: (hostId: string) => void;
+}) {
+  const getKey = useCallback((room: TogetherOpenRoomItem) => room.hostId, []);
+  const renderRow = useCallback(
+    (room: TogetherOpenRoomItem) => (
+      <OpenRoomRow
+        room={room}
+        joining={joining === room.hostId}
+        disabled={disabled}
+        onJoin={onJoin}
+      />
+    ),
+    [disabled, joining, onJoin],
+  );
+
+  return (
+    <ProfileScope id="together-open-window">
+      <VirtualList
+        items={items}
+        rowHeight={56}
+        gap={4}
+        height={300}
+        overscan={4}
+        className="tg-open__list tg-open__list--virt"
+        getKey={getKey}
+        renderRow={renderRow}
+      />
+    </ProfileScope>
+  );
+});
+
+const OpenRoomsBody = memo(function OpenRoomsBody() {
+  const t = useT();
+  const connecting = useSlice('ui.together_shell', (s) => s?.connecting ?? false);
+  const loaded = useSlice('ui.together_open', (s) => s?.loaded ?? false);
+  const loading = useSlice('ui.together_open', (s) => s?.loading ?? false);
+  const failed = useSlice('ui.together_open', (s) => s?.failed ?? false);
+  const listError = useSlice('ui.together_open', (s) => s?.error ?? null);
+  const totalCount = useSlice('ui.together_open', (s) => s?.totalCount ?? 0);
+  const items = useSlice('ui.together_open', (s) => s?.rooms ?? EMPTY_ROOMS);
+
+  const [joining, setJoining] = useState<string | null>(null);
+  const [joinErr, setJoinErr] = useState<string | null>(null);
+
+  const onJoin = useCallback(
+    (hostId: string) => {
+      setJoining(hostId);
+      setJoinErr(null);
+      void rpc('rooms.join_open', { hostId })
+        .catch((err: unknown) => {
+          if (err instanceof RpcFailure && err.message) setJoinErr(err.message);
+          else setJoinErr(t('tgErrClosed'));
+        })
+        .finally(() => setJoining(null));
+    },
+    [t],
+  );
+
+  const errText = joinErr ?? (listError ? t(roomErrorKey(listError, true)) : null);
+
+  return (
+    <>
+      {!loaded && loading && (
+        <div className="tg-open__list">
+          {SKELETON_ROWS.map((row) => (
+            <div key={row} className="tg-open-skel">
+              <div className="tg-open-skel__art" />
+              <div className="tg-open-skel__lines">
+                <div className="tg-open-skel__l1" />
+                <div className="tg-open-skel__l2" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!loaded && !loading && failed && (
+        <div className="tg-notice">
+          <span className="tg-notice__icon">
+            <RadioIcon size={18} />
+          </span>
+          <p className="tg-notice__title">{t('tgOpenFailed')}</p>
+        </div>
+      )}
+
+      {loaded && items.length === 0 && (
+        <div className="tg-notice">
+          <span className="tg-notice__icon">
+            <RadioIcon size={18} />
+          </span>
+          <p className="tg-notice__title">
+            {totalCount > 0 ? t('tgOpenFilteredEmpty') : t('tgOpenEmpty')}
+          </p>
+          {totalCount === 0 && <p className="tg-notice__hint">{t('tgOpenEmptyHint')}</p>}
+        </div>
+      )}
+
+      {items.length > 0 &&
+        (items.length > 12 ? (
+          <OpenRoomsWindow
+            items={items}
+            joining={joining}
+            disabled={joining !== null || connecting}
+            onJoin={onJoin}
+          />
+        ) : (
+          <div className="tg-open__list">
+            {items.map((room) => (
+              <OpenRoomRow
+                key={room.hostId}
+                room={room}
+                joining={joining === room.hostId}
+                disabled={joining !== null || connecting}
+                onJoin={onJoin}
+              />
+            ))}
+          </div>
+        ))}
+
+      {errText && <p className="tg-footnote is-error">{errText}</p>}
+    </>
+  );
+});
+
+export const OpenRooms = memo(function OpenRooms() {
+  return (
+    <div className="tg-open">
+      <ProfileScope id="together-open-panel">
+        <OpenRoomsHeader />
+      </ProfileScope>
+      <OpenRoomsBody />
+    </div>
+  );
+});

@@ -1,0 +1,212 @@
+.tg-open__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.tg-open__title {
+  margin: 0;
+  flex: 1;
+  font-size: 13px;
+  font-weight: 650;
+  color: rgb(var(--ink) / 0.92);
+}
+
+.tg-icon-btn {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.56);
+  cursor: pointer;
+}
+
+.tg-icon-btn:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink));
+}
+
+.tg-open__filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.tg-open__search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.035);
+  color: rgb(var(--ink) / 0.42);
+}
+
+.tg-open__search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--ink) / 0.9);
+  font-size: 12px;
+  outline: none;
+}
+
+.tg-open__chip {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.035);
+  color: rgb(var(--ink) / 0.6);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tg-open__chip.is-on {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+}
+
+.tg-open__list {
+  max-height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tg-open__list--virt {
+  height: 300px;
+}
+
+.tg-open-row {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  transition: background-color 150ms;
+}
+
+.tg-open-row:hover {
+  background: rgb(var(--ink) / 0.04);
+}
+
+.tg-open-row__bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.tg-open-row__tile {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tg-open-row__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--paper) / 0.62);
+}
+
+.tg-open-row__tint {
+  position: absolute;
+  inset: 0;
+}
+
+.tg-open-row[data-accent] .tg-open-row__tint {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--tg-cover-accent) 22%, transparent),
+    transparent 62%
+  );
+}
+
+.tg-open-row__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+}
+
+.tg-open-row__art-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tg-open-row__art {
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.07);
+}
+
+.tg-open-row[data-accent] .tg-open-row__art {
+  box-shadow:
+    0 0 0 1.5px var(--tg-cover-accent),
+    0 6px 16px -8px var(--tg-cover-accent);
+}
+
+.tg-open-row__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tg-open-row__avatar {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  box-shadow: 0 0 0 2px rgb(var(--surface));
+}
+
+.tg-open-row__meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.tg-open-row__host {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.92);
+}
+
+.tg-open-row__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tg-open-row__track {
+  margin: 2px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.48);
+}
+
+.tg-open-row__track.is-over-art {
+  color: rgb(var(--ink) / 0.74);
+}

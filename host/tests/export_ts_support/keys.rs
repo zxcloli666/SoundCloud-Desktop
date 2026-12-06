@@ -190,6 +190,13 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_NETCHECK_KEY,
     scd_host::UI_IMPORT_PLAYLISTS_KEY,
     scd_host::UI_UPLOAD_DIALOG_KEY,
+    scd_host::UI_TOGETHER_SHELL_KEY,
+    scd_host::UI_TOGETHER_LIVE_KEY,
+    scd_host::UI_TOGETHER_TRACK_KEY,
+    scd_host::UI_TOGETHER_MEMBERS_KEY,
+    scd_host::UI_TOGETHER_SYNC_KEY,
+    scd_host::UI_TOGETHER_OPEN_KEY,
+    scd_host::UI_TOGETHER_BACKDROP_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[

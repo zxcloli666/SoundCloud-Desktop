@@ -1,10 +1,12 @@
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import type { PlayerNow } from '../core/gen/rpc';
+import { ProfileScope } from '../core/profile';
 import * as socket from '../core/socket';
 import * as store from '../core/store';
 import { useT } from '../i18n';
 import { SoundBtn } from '../sound';
+import { TogetherButton } from '../together';
 import { IconButton, LyricsIcon, QueueIcon, Slider } from '../ui';
 
 const VOLUME_MAX = 150;
@@ -189,6 +191,9 @@ const QueueBtn = memo(function QueueBtn() {
 export const PlayerTools = memo(function PlayerTools() {
   return (
     <div data-ui="player-zone" data-zone="right" className="npb-tool-btns">
+      <ProfileScope id="together-button">
+        <TogetherButton />
+      </ProfileScope>
       <SoundBtn />
       <LyricsBtn />
       <QueueBtn />

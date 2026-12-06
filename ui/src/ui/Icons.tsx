@@ -9,4 +9,5 @@ export * from './SearchIcons';
 export * from './SettingsIcons';
 export * from './ShellIcons';
 export * from './SystemIcons';
+export * from './TogetherIcons';
 export * from './TrackIcons';

@@ -49,6 +49,7 @@ async fn main() {
     let main_api = Server::start(fixtures::login::answer_main).await;
     let closed = Server::closed().await;
     let theme_catalog = fixtures::themes::start_shipped_catalog().await;
+    let news_server = fixtures::news::start_news_server().await;
     let updater = fixtures::login::start_updater().await;
     fixtures::search::set_video_base(theme_catalog.base.clone());
     fixtures::track::set_video_base(theme_catalog.base.clone());
@@ -70,7 +71,7 @@ async fn main() {
     setup.pay.base = api.base.clone();
     setup.pay.keys = fixtures::star::PREVIEW_CARD_KEY.to_owned();
     setup.pay.window = Some(Arc::new(fixtures::star::PreviewPayWindow));
-    setup.news.raw_base = closed.clone();
+    setup.news.raw_base = news_server.base.clone();
     setup.themes = scd_themes::ThemesConfig::system()
         .with_raw_base(theme_catalog.base.clone())
         .with_background_sync(false);
@@ -96,7 +97,15 @@ async fn main() {
     println!("PREVIEW_API: {}", api.base);
 
     let _ = tokio::signal::ctrl_c().await;
-    drop((host, updater, theme_catalog, main_api, api, dir));
+    drop((
+        host,
+        updater,
+        news_server,
+        theme_catalog,
+        main_api,
+        api,
+        dir,
+    ));
 }
 
 async fn seed_live_state(host: &Host) {
@@ -183,6 +192,48 @@ async fn seed_live_state(host: &Host) {
     }
     if fixtures::login::auto_outage() {
         rpc.call("api.probe", json!({ "force": true })).await;
+    }
+    if std::env::var("SCD_PREVIEW_NEWS").ok().as_deref() == Some("1") {
+        rpc.call("news.refresh", json!({ "manual": true })).await;
+    }
+    if let Ok(mode) = std::env::var("SCD_PREVIEW_TOGETHER") {
+        match mode.trim() {
+            "start" => {
+                rpc.call("rooms.open_list", json!(null)).await;
+                rpc.call(
+                    "ui.together_set_open",
+                    json!({ "open": true, "view": "start" }),
+                )
+                .await;
+            }
+            "rooms" => {
+                rpc.call("rooms.open_list", json!(null)).await;
+                rpc.call(
+                    "ui.together_set_open",
+                    json!({ "open": true, "view": "openRooms" }),
+                )
+                .await;
+            }
+            "live" => {
+                rpc.call("rooms.create", json!({ "public": true, "title": null }))
+                    .await;
+                rpc.call(
+                    "ui.together_set_open",
+                    json!({ "open": true, "view": "live" }),
+                )
+                .await;
+            }
+            "guest" => {
+                rpc.call("rooms.join_open", json!({ "hostId": "200" }))
+                    .await;
+                rpc.call(
+                    "ui.together_set_open",
+                    json!({ "open": true, "view": "live" }),
+                )
+                .await;
+            }
+            _ => {}
+        }
     }
     tokio::time::sleep(Duration::from_millis(150)).await;
 }

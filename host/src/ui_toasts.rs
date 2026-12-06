@@ -80,6 +80,14 @@ pub fn toast_from_event(store: &Store, name: &str, payload: &Value) -> Option<To
                 .and_then(Value::as_str)
                 .filter(|s| !s.is_empty())
                 .map(str::to_owned)?;
+            let detail = payload
+                .get("detail")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty());
+            let full = match detail {
+                Some(hint) => format!("{text} - {hint}"),
+                None => text,
+            };
             let is_err = payload
                 .get("kind")
                 .and_then(|k| k.get("kind"))
@@ -93,7 +101,7 @@ pub fn toast_from_event(store: &Store, name: &str, payload: &Value) -> Option<To
             Some(ToastSpec::simple(
                 tone,
                 "notice.rooms".to_owned(),
-                Some(text),
+                Some(full),
             ))
         }
         "local.imported" => {

@@ -28,7 +28,11 @@ export const ShellRuntime = memo(function ShellRuntime() {
     });
     const offNews = onEvent('news.navigate', (payload) => {
       const nav = payload as NewsNavigate | null;
-      if (nav) navigate(routeFromNews(nav));
+      if (!nav) return;
+      if (nav.kind === 'room' || nav.kind === 'roomsOpen') {
+        return;
+      }
+      navigate(routeFromNews(nav));
     });
     return () => {
       offTray();

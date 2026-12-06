@@ -6,12 +6,14 @@ import { HostStatusBanner, HostStatusModal } from '../host-status';
 import { ImportHost } from '../import';
 import { MobileLinkHost } from '../mobile-link';
 import { NetCheckModal } from '../net-check';
+import { NewsToast, OpenerOfferModal } from '../news';
 import { DropImportOverlay } from '../offline';
 import { NowPlayingBar } from '../player/NowPlayingBar';
 import { PlaylistPickerModal } from '../playlist';
 import { usePathname } from '../router';
 import { SoundConsole } from '../sound';
 import { StarMomentsHost } from '../star-moments';
+import { TogetherHost } from '../together';
 import { UpdateChecker } from '../update';
 import { UploadTrackDialog } from '../upload';
 import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
@@ -126,15 +128,18 @@ export const AppShell = memo(function AppShell() {
           <KeybindingsModal />
           <PlaylistPickerModal />
           <SoundConsole />
+          <TogetherHost />
           <MobileLinkHost />
           <DropImportOverlay />
           <StarMomentsHost />
           <ImportHost />
           <UploadTrackDialog />
+          {authenticated && <NewsToast />}
         </>
       )}
 
       <ToastHost />
+      <OpenerOfferModal />
       <SessionRecoveryModal />
       <UpdateChecker />
       <HostStatusModal />
