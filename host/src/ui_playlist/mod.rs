@@ -18,7 +18,7 @@ pub use self::args::{
     PlaylistArrangeArgs, PlaylistDropDupesArgs, PlaylistEditArgs, PlaylistExportArgs,
     PlaylistHoverArgs, PlaylistMountArgs, PlaylistMoveArgs, PlaylistPlayAllArgs,
     PlaylistPlayTrackArgs, PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs,
-    PlaylistRetryScope, PlaylistSharingArgs, PlaylistSortArgs, PlaylistUrnArgs,
+    PlaylistRetryScope, PlaylistSharingArgs, PlaylistSortArgs, PlaylistUndoArgs, PlaylistUrnArgs,
 };
 use self::controller::PlaylistController;
 pub use self::controller::PlaylistSlices;

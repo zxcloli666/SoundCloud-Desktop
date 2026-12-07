@@ -59,8 +59,8 @@ async fn main() {
     setup.autostart = fixtures::settings::autostart_config();
     setup.discord = fixtures::settings::discord_config();
     setup.obs = scd_obs::ObsConfig::system();
-    let real_audio = std::env::var("SCD_PREVIEW_REAL_AUDIO").ok().as_deref() == Some("1");
-    setup.silent = !real_audio;
+    fixtures::library_bits::configure(&mut setup);
+    setup.silent = std::env::var("SCD_PREVIEW_REAL_AUDIO").ok().as_deref() != Some("1");
     setup.scrobble = sc_scrobble::Endpoints {
         lastfm_api: scrobble_api.base.clone(),
         lastfm_auth_page: scrobble_api.base.clone(),

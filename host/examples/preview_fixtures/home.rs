@@ -41,6 +41,9 @@ pub fn answer_home(hit: &Hit, base_tracks: &[Value]) -> Option<Reply> {
     if let Some(reply) = collection::answer_collection(hit, &all) {
         return Some(reply);
     }
+    if let Some(reply) = super::library_bits::answer_library_bits(hit, &all) {
+        return Some(reply);
+    }
     if let Some(reply) = library::answer_library(hit, &all) {
         return Some(reply);
     }
@@ -164,7 +167,7 @@ fn releases_json(all: &[Value]) -> String {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(1_796_000_000);
-    let mut items = Vec::new();
+    let mut items = super::library_bits::extra_releases();
     for (i, idx) in [5, 6, 7, 8, 9, 10].iter().enumerate() {
         if let Some(mut tr) = all.get(*idx).cloned() {
             let secs = now.saturating_sub((i as u64 + 1) * 86_400);

@@ -1,0 +1,126 @@
+[data-ui="like-button"][data-holding="true"],
+[data-ui="player-like"][data-holding="true"] {
+  opacity: 1;
+  overflow: visible;
+}
+
+.superlike-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.superlike-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220%;
+  height: 220%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.superlike-ring circle {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.superlike-ring .superlike-ring-track {
+  stroke: rgb(var(--ink) / 0.16);
+}
+
+.superlike-ring .superlike-ring-fill {
+  stroke: var(--color-superlike-via);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: superlike-ring-fill var(--superlike-hold, 360ms) linear forwards;
+}
+
+.superlike-pop {
+  animation: superlike-pop 420ms var(--ease-apple) both;
+}
+
+.superlike-wave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  height: 200%;
+  margin: -100% 0 0 -100%;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-superlike-via);
+  pointer-events: none;
+  animation: superlike-wave 520ms ease-out forwards;
+}
+
+.superlike-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: var(--superlike-spark-color, var(--color-superlike-from));
+  animation: superlike-spark 560ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes superlike-ring-fill {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes superlike-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  55% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes superlike-wave {
+  from {
+    transform: scale(0.45);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes superlike-spark {
+  from {
+    transform: rotate(var(--superlike-angle)) translateY(0) scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--superlike-angle)) translateY(var(--superlike-reach)) scale(1);
+    opacity: 0;
+  }
+}
+
+html[data-perf="light"] .superlike-ring .superlike-ring-fill {
+  stroke-dashoffset: 25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .superlike-pop {
+    animation: none;
+  }
+
+  .superlike-wave,
+  .superlike-spark {
+    display: none;
+  }
+}

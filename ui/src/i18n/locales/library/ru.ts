@@ -115,4 +115,30 @@ export const libraryRu: LibraryMessages = {
   libStatsApprox: 'Статистика учитывает прослушивания в этом приложении',
   libRecapTitle: 'Итоги {year}',
   libRecapSub: 'Ваш музыкальный год готов',
+  libSuperHoldHint: 'Зажми, чтобы поставить суперлайк',
+  libSuperHoldToRemove: 'Зажми, чтобы убрать суперлайк',
+  libSuperSuperliked: 'Суперлайк',
+  libSuperLimitTitle: 'Получи безграничное число суперлайков со <star/>',
+  libSuperLimitBodyOne:
+    'Без Star одновременно активен до {count} суперлайка. Подключи Star или перенеси суперлайк с другого трека.',
+  libSuperLimitBodyFew:
+    'Без Star одновременно активны до {count} суперлайков. Подключи Star или перенеси суперлайк с другого трека.',
+  libSuperLimitBodyOther:
+    'Без Star одновременно активны до {count} суперлайков. Подключи Star или перенеси суперлайк с другого трека.',
+  libSuperGetStar: 'Подключить Star',
+  libSuperFreeSlot: 'Или освободи место: нажми на обложку, и её суперлайк перейдёт на новый трек',
+  libSuperFreeSlotsOne:
+    'Освободи {count} место: нажимай на обложки, чтобы убрать их суперлайки, а последний перейдёт на новый трек',
+  libSuperFreeSlotsFew:
+    'Освободи {count} места: нажимай на обложки, чтобы убрать их суперлайки, а последний перейдёт на новый трек',
+  libSuperFreeSlotsOther:
+    'Освободи {count} мест: нажимай на обложки, чтобы убрать их суперлайки, а последний перейдёт на новый трек',
+  libSuperMoveFrom: 'Перенести суперлайк с «{title}»',
+  libSuperRemoveFrom: 'Убрать суперлайк с «{title}»',
+  libSuperMoved: 'Суперлайк перенесён',
+  libSuperMoveFailed: 'Не удалось перенести суперлайк',
+  libSuperRemoveFailed: 'Не удалось убрать суперлайк',
+  plReordered: 'Порядок треков сохранён',
+  plReorderFailed: 'Не удалось вернуть порядок треков',
+  releasesOpen: 'Открыть',
 };

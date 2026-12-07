@@ -15,6 +15,7 @@ import {
   imageProxyUrl,
   LockIcon,
   StarIcon,
+  SuperHeart,
   TrackRating,
 } from '../ui';
 import './ShelfCards.css';
@@ -57,7 +58,7 @@ const RemoveAction = memo(function RemoveAction({
       onClick={onClick}
       className="hs-act"
     >
-      {kind === 'superlike' ? <StarIcon size={12} filled /> : <HeartIcon size={12} filled />}
+      {kind === 'superlike' ? <SuperHeart size={12} /> : <HeartIcon size={12} filled />}
     </button>
   );
 });

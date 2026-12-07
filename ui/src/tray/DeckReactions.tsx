@@ -1,11 +1,19 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { isPageVisible, rpc, subscribeVisibility, useConnectionStatus, useSlice } from '../core';
+import { memo, useCallback } from 'react';
+import { rpc, useConnectionStatus, useSlice } from '../core';
 import { useT } from '../i18n';
-import { DislikeIcon, HeartIcon, IconButton, PlaylistAddIcon } from '../ui';
+import {
+  DislikeIcon,
+  HeartIcon,
+  HoldHeart,
+  heartLabel,
+  heartTitle,
+  IconButton,
+  PlaylistAddIcon,
+  useHeartGesture,
+} from '../ui';
 import './DeckReactions.css';
 
 const LOCAL_PREFIX = 'local:track:';
-const HOLD_MS = 550;
 
 type ReactionFlags = {
   liked: boolean;
@@ -36,61 +44,27 @@ const DeckReactionsActive = memo(function DeckReactionsActive({
     sameFlags,
   );
 
-  const [holdProgress, setHoldProgress] = useState(0);
-  const rafRef = useRef(0);
-  const startRef = useRef(0);
-  const triggeredRef = useRef(false);
+  const blocked = disabled || isLocal;
 
-  const stopHold = useCallback(() => {
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-    startRef.current = 0;
-    setHoldProgress(0);
-  }, []);
+  const onTap = useCallback(() => {
+    if (blocked) return;
+    void rpc('library.like', { urn, on: !flags.liked }).catch(() => {});
+  }, [blocked, flags.liked, urn]);
 
-  useEffect(() => {
-    void urn;
-    const stopVisibility = subscribeVisibility((visible) => {
-      if (!visible) stopHold();
-    });
-    return () => {
-      stopVisibility();
-      stopHold();
-    };
-  }, [urn, stopHold]);
+  const onSuperlike = useCallback(() => {
+    if (blocked) return false;
+    return rpc('library.superlike', { urn, on: !flags.superliked }).catch(() => false);
+  }, [blocked, flags.superliked, urn]);
 
-  const onLikeDown = () => {
-    if (disabled || isLocal || !isPageVisible()) return;
-    triggeredRef.current = false;
-    startRef.current = performance.now();
-    const step = (now: number) => {
-      const elapsed = now - startRef.current;
-      const ratio = Math.min(1, elapsed / HOLD_MS);
-      setHoldProgress(ratio);
-      if (ratio >= 1) {
-        triggeredRef.current = true;
-        stopHold();
-        void rpc('library.superlike', { urn, on: !flags.superliked }).catch(() => {});
-        return;
-      }
-      rafRef.current = requestAnimationFrame(step);
-    };
-    rafRef.current = requestAnimationFrame(step);
-  };
-
-  const onLikeUp = () => {
-    if (!startRef.current) return;
-    const wasTriggered = triggeredRef.current;
-    stopHold();
-    if (!wasTriggered) {
-      void rpc('library.like', { urn, on: !flags.liked }).catch(() => {});
-    }
-  };
+  const gesture = useHeartGesture({
+    superliked: flags.superliked,
+    disabled: blocked,
+    onTap,
+    onSuperlike,
+  });
 
   const onDislike = () => {
-    if (disabled || isLocal) return;
+    if (blocked) return;
     if (flags.disliked) {
       void rpc('library.set_disliked', { urn, on: false }).catch(() => {});
     } else {
@@ -99,12 +73,10 @@ const DeckReactionsActive = memo(function DeckReactionsActive({
   };
 
   const onAddPlaylist = () => {
-    if (disabled || isLocal) return;
+    if (blocked) return;
     void rpc('ui.open_playlist_picker', { urn }).catch(() => {});
     void rpc('tray.hide_popover').catch(() => {});
   };
-
-  const blocked = disabled || isLocal;
 
   return (
     <div className="dk-react" data-ui="tray-reactions">
@@ -113,16 +85,21 @@ const DeckReactionsActive = memo(function DeckReactionsActive({
         size="md"
         active={flags.liked || flags.superliked}
         led={flags.liked || flags.superliked}
-        holdProgress={holdProgress}
         disabled={blocked}
-        aria-label={flags.superliked ? t('superlike') : t('like')}
+        aria-label={heartLabel(t, flags.liked, flags.superliked)}
         aria-pressed={flags.liked || flags.superliked}
+        title={heartTitle(t, flags.liked, flags.superliked)}
         data-ui="like-button"
-        icon={<HeartIcon size={14} filled={flags.liked || flags.superliked} />}
-        onPointerDown={onLikeDown}
-        onPointerUp={onLikeUp}
-        onPointerLeave={stopHold}
-        onPointerCancel={stopHold}
+        data-holding={gesture.holding ? 'true' : undefined}
+        icon={
+          <HoldHeart
+            liked={flags.liked}
+            superliked={flags.superliked}
+            size={14}
+            gesture={gesture}
+          />
+        }
+        {...gesture.handlers}
       />
       <IconButton
         variant="key"

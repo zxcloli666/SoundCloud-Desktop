@@ -9,11 +9,11 @@ import {
   ChevronRightIcon,
   formatCount,
   formatTime,
-  HeartIcon,
   imageProxyUrl,
   PlaylistAddIcon,
   Shelf,
   Skeleton,
+  TrackHeartButton,
   TrackRating,
 } from '../ui';
 import './ArchiveStation.css';
@@ -30,28 +30,15 @@ const ARCHIVE_META: Record<ArchiveKind, { label: MessageKey; shelf: HomeShelfKin
   };
 
 export const CardLikeLeaf = memo(function CardLikeLeaf({ urn }: { urn: string }) {
-  const t = useT();
-  const liked = useSlice(`reaction:${urn}`, (r) => Boolean(r?.liked || r?.superliked));
-  const onClick = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      void rpc('library.like', { urn, on: !liked }).catch(() => {});
-    },
-    [urn, liked],
-  );
   return (
-    <button
-      type="button"
-      data-ui="like-button"
-      data-scheme="dark"
-      aria-pressed={liked}
-      aria-label={liked ? t('unlike') : t('like')}
-      title={liked ? t('unlike') : t('like')}
-      onClick={onClick}
-      className={liked ? 'hx-like is-on' : 'hx-like'}
-    >
-      <HeartIcon size={14} filled={liked} />
-    </button>
+    <TrackHeartButton
+      urn={urn}
+      size={14}
+      className="hx-like"
+      likedClassName="is-on"
+      superClassName="is-on is-super"
+      dataScheme="dark"
+    />
   );
 });
 

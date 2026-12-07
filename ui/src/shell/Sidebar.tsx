@@ -21,6 +21,7 @@ import {
   SidebarToggleIcon,
   StarIcon,
 } from '../ui';
+import { LibraryNavBadge } from './LibraryNavBadge';
 import {
   EMPTY_LAYOUT_ITEMS,
   LANGUAGES,
@@ -216,6 +217,7 @@ export const Sidebar = memo(function Sidebar() {
                   {t(item.label)}
                 </span>
                 {id === 'chats' && <ChatNavBadge collapsed={collapsed} />}
+                {id === 'library' && <LibraryNavBadge collapsed={collapsed} />}
               </NavLink>
             </div>
           );

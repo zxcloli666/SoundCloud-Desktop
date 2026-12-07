@@ -152,6 +152,8 @@ pub const PLAYLIST_ALBUM_METHODS: &[&str] = &[
     "ui.picker_toggle",
     "ui.picker_create",
     "ui.picker_set_place",
+    "ui.superlike_limit_close",
+    "ui.superlike_limit_pick",
 ];
 
 pub const SEARCH_METHODS: &[&str] = &[

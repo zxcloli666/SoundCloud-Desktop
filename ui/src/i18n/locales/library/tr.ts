@@ -115,4 +115,30 @@ export const libraryTr: LibraryMessages = {
   libStatsApprox: 'İstatistikler bu uygulamadaki çalmaları yansıtır',
   libRecapTitle: '{year} Özeti',
   libRecapSub: 'Müzik yılın hazır',
+  libSuperHoldHint: 'Süper beğeni için basılı tut',
+  libSuperHoldToRemove: 'Süper beğeniyi kaldırmak için basılı tut',
+  libSuperSuperliked: 'Süper beğenildi',
+  libSuperLimitTitle: '<star/> ile sınırsız süper beğeni al',
+  libSuperLimitBodyOne:
+    'Star olmadan aynı anda en fazla {count} süper beğeni etkin olabilir. Star al ya da süper beğeniyi başka bir parçadan taşı.',
+  libSuperLimitBodyFew:
+    'Star olmadan aynı anda en fazla {count} süper beğeni etkin olabilir. Star al ya da süper beğeniyi başka bir parçadan taşı.',
+  libSuperLimitBodyOther:
+    'Star olmadan aynı anda en fazla {count} süper beğeni etkin olabilir. Star al ya da süper beğeniyi başka bir parçadan taşı.',
+  libSuperGetStar: 'Star al',
+  libSuperFreeSlot: 'Ya da yer aç: bir kapağa dokun, süper beğenisi yeni parçaya geçsin',
+  libSuperFreeSlotsOne:
+    '{count} yer aç: süper beğenilerini kaldırmak için kapaklara dokun, son dokunduğun yeni parçaya geçer',
+  libSuperFreeSlotsFew:
+    '{count} yer aç: süper beğenilerini kaldırmak için kapaklara dokun, son dokunduğun yeni parçaya geçer',
+  libSuperFreeSlotsOther:
+    '{count} yer aç: süper beğenilerini kaldırmak için kapaklara dokun, son dokunduğun yeni parçaya geçer',
+  libSuperMoveFrom: 'Süper beğeniyi {title} parçasından taşı',
+  libSuperRemoveFrom: '{title} parçasındaki süper beğeniyi kaldır',
+  libSuperMoved: 'Süper beğeni taşındı',
+  libSuperMoveFailed: 'Süper beğeni taşınamadı',
+  libSuperRemoveFailed: 'Süper beğeni kaldırılamadı',
+  plReordered: 'Parça sırası kaydedildi',
+  plReorderFailed: 'Parça sırası geri alınamadı',
+  releasesOpen: 'Aç',
 };

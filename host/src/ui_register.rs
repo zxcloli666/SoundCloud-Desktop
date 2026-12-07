@@ -13,6 +13,8 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     let home = crate::ui_home::register(&mut builder);
     let lyrics_panel = crate::ui_lyrics::register(&mut builder);
     let library = crate::ui_library::register(&mut builder);
+    let library_badge = crate::ui_library_badge::register(&mut builder);
+    let superlike_limit = crate::ui_superlike::register(&mut builder);
     let search = crate::ui_search::register(&mut builder);
     let playlist = crate::ui_playlist::register(&mut builder);
     let album = crate::ui_album::register(&mut builder);
@@ -78,6 +80,8 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     tasks.extend(crate::ui_chat_media::bind(&app, chat_media));
     tasks.extend(crate::ui_chat_backdrop::bind(&app, chat_backdrop));
     tasks.extend(crate::ui_chat_room::bind(&app, chat_room));
+    tasks.extend(crate::ui_library_badge::bind(&app, library_badge));
+    tasks.extend(crate::ui_superlike::bind(&app, superlike_limit));
     app
 }
 
@@ -119,6 +123,9 @@ pub(crate) fn close_child_overlay(app: &App) -> bool {
             .close_layout_menu_if_open(app)
         || app
             .state::<crate::ui_player_block::BlockController>()
+            .close_if_open(app)
+        || app
+            .state::<crate::ui_superlike::SuperlikeLimitController>()
             .close_if_open(app)
         || app
             .state::<crate::ui_appearance::AppearanceController>()

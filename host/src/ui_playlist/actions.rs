@@ -8,7 +8,7 @@ use scd_settings::{DesktopSettings, DesktopSettingsHandle, PinnedPlaylist};
 use super::args::{
     PlaylistArrangeArgs, PlaylistDropDupesArgs, PlaylistEditArgs, PlaylistMountArgs,
     PlaylistMoveArgs, PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs, PlaylistRetryScope,
-    PlaylistSharingArgs, PlaylistSortArgs,
+    PlaylistSharingArgs, PlaylistSortArgs, PlaylistUndoArgs,
 };
 use super::build_hero::read_playlist;
 use super::build_tracks::build_duplicates;
@@ -17,6 +17,7 @@ use super::types::PlaylistDuplicateGroup;
 use super::watch::Dirty;
 use crate::ui_collection::helpers::non_empty;
 use crate::ui_library::layout::{read_list, read_slice};
+use crate::ui_shell::{ToastTone, push_toast};
 
 pub async fn mount(app: App, args: PlaylistMountArgs) -> Result<(), RpcError> {
     let controller = app.state::<PlaylistController>().clone();
@@ -150,11 +151,26 @@ pub async fn drop_duplicates(app: App, args: PlaylistDropDupesArgs) -> Result<bo
     Ok(!prev.is_empty())
 }
 
-pub async fn undo_order(app: App, _: ()) -> Result<bool, RpcError> {
-    let Some(urn) = app.state::<PlaylistController>().current_urn() else {
+pub async fn undo_order(app: App, args: PlaylistUndoArgs) -> Result<bool, RpcError> {
+    let Some(urn) = args
+        .urn
+        .filter(|u| !u.is_empty())
+        .or_else(|| app.state::<PlaylistController>().current_urn())
+    else {
         return Ok(false);
     };
-    app.state::<Library>().undo_playlist_order(&urn).await
+    match app.state::<Library>().undo_playlist_order(&urn).await {
+        Ok(restored) => {
+            if restored {
+                push_toast(&app, ToastTone::Ok, "playlist.reordered", None);
+            }
+            Ok(restored)
+        }
+        Err(err) => {
+            push_toast(&app, ToastTone::Bad, "playlist.reorder_failed", None);
+            Err(err)
+        }
+    }
 }
 
 pub async fn edit(app: App, args: PlaylistEditArgs) -> Result<(), RpcError> {

@@ -6,7 +6,6 @@ import { openTrackMenu } from '../menu';
 import {
   Empty,
   formatTime,
-  HeartIcon,
   imageProxyUrl,
   LockIcon,
   MusicNoteIcon,
@@ -14,6 +13,7 @@ import {
   PlayIcon,
   PreviewRing,
   Skeleton,
+  TrackHeartButton,
   TrackRating,
   UserIcon,
   WaveIcon,
@@ -30,22 +30,14 @@ const TAB_LABEL: Record<DiscoverStationTab, MessageKey> = {
 };
 
 const TileLikeButton = memo(function TileLikeButton({ urn }: { urn: string }) {
-  const t = useT();
-  const liked = useSlice(`reaction:${urn}`, (r) => Boolean(r?.liked));
   return (
-    <button
-      type="button"
-      data-ui="like-button"
-      aria-label={liked ? t('unlike') : t('like')}
-      aria-pressed={liked}
-      className={liked ? 'st-act-btn is-liked' : 'st-act-btn'}
-      onClick={(e) => {
-        e.stopPropagation();
-        void rpc('library.like', { urn, on: !liked }).catch(() => {});
-      }}
-    >
-      <HeartIcon size={12} filled={liked} />
-    </button>
+    <TrackHeartButton
+      urn={urn}
+      size={12}
+      className="st-act-btn"
+      likedClassName="is-liked"
+      superClassName="is-liked is-super"
+    />
   );
 });
 

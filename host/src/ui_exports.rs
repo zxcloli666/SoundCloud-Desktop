@@ -78,6 +78,7 @@ pub use crate::ui_library::{
     LibraryToggleBlockArgs, LibraryTrackItem, LibraryUserItem, LibraryWaitRail,
     UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY, UI_LIBRARY_LAYOUT_KEY,
 };
+pub use crate::ui_library_badge::{LibraryBadgeView, UI_LIBRARY_BADGE_KEY};
 pub use crate::ui_lyrics::{
     LYRICS_SPLIT_DEFAULT, LYRICS_SPLIT_MAX, LYRICS_SPLIT_MIN, LyricsEditorApplyArgs,
     LyricsEditorBusy, LyricsEditorFailure, LyricsEditorOpenArgs, LyricsEditorPasteArgs,
@@ -125,10 +126,10 @@ pub use crate::ui_playlist::{
     PlaylistHoverArgs, PlaylistLedgerView, PlaylistMoreView, PlaylistMountArgs, PlaylistMoveArgs,
     PlaylistNoticeKind, PlaylistNoticeView, PlaylistPlayAllArgs, PlaylistPlayTrackArgs,
     PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs, PlaylistRetryScope,
-    PlaylistRibbonView, PlaylistSharingArgs, PlaylistSortArgs, PlaylistTracksView, PlaylistUrnArgs,
-    RibbonBar, UI_PLAYLIST_CURATOR_KEY, UI_PLAYLIST_HERO_KEY, UI_PLAYLIST_LEDGER_KEY,
-    UI_PLAYLIST_LIKE_KEY, UI_PLAYLIST_MORE_KEY, UI_PLAYLIST_PLAY_KEY, UI_PLAYLIST_RIBBON_KEY,
-    UI_PLAYLIST_SAVE_KEY, UI_PLAYLIST_TRACKS_KEY,
+    PlaylistRibbonView, PlaylistSharingArgs, PlaylistSortArgs, PlaylistTracksView,
+    PlaylistUndoArgs, PlaylistUrnArgs, RibbonBar, UI_PLAYLIST_CURATOR_KEY, UI_PLAYLIST_HERO_KEY,
+    UI_PLAYLIST_LEDGER_KEY, UI_PLAYLIST_LIKE_KEY, UI_PLAYLIST_MORE_KEY, UI_PLAYLIST_PLAY_KEY,
+    UI_PLAYLIST_RIBBON_KEY, UI_PLAYLIST_SAVE_KEY, UI_PLAYLIST_TRACKS_KEY,
 };
 pub use crate::ui_queue::{
     QueueGroup, QueueHeadView, QueueListItem, QueueListView, QueuePlayedArgs, QueueRowTone,
@@ -172,6 +173,9 @@ pub use crate::ui_shell::{
     UI_SHELL_KEY, UI_TOASTS_KEY,
 };
 pub use crate::ui_star::{StarMountArgs, StarUserBrief, StarUsersView, UI_STAR_USERS_KEY};
+pub use crate::ui_superlike::{
+    SuperlikeLimitPickArgs, SuperlikeLimitView, SuperlikeSlotItem, UI_SUPERLIKE_LIMIT_KEY,
+};
 pub use crate::ui_together::{
     TogetherBackdropKind, TogetherBackdropLock, TogetherBackdropOpenArgs, TogetherBackdropView,
     TogetherJoinInputArgs, TogetherLiveView, TogetherMemberItem, TogetherMembersView,

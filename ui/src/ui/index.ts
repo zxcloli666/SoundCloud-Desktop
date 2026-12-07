@@ -57,6 +57,19 @@ export { Skeleton, type SkeletonProps } from './Skeleton';
 export { Slider, type SliderProps } from './Slider';
 export { Switch, type SwitchProps } from './Switch';
 export {
+  type HeartGesture,
+  HeartGlyph,
+  HOLD_MS,
+  HoldHeart,
+  heartLabel,
+  heartTitle,
+  RING_FILL_MS,
+  SuperHeart,
+  TrackHeartButton,
+  type TrackHeartButtonProps,
+  useHeartGesture,
+} from './superlike';
+export {
   ColumnHandle,
   TRACK_COLUMN_DEFAULTS,
   TRACK_COLUMN_MAX,
