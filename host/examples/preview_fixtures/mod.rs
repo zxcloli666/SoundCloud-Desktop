@@ -33,6 +33,8 @@ pub mod track;
 mod track_data;
 mod updater;
 pub mod voice;
+mod voice_settings;
+mod voice_settings_data;
 mod voice_states;
 
 use std::fs;

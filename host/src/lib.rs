@@ -268,8 +268,18 @@ pub use ui_user::{
     UserTabArgs, UserTabId, UserTabItem, UserTabsView, UserTracksView, UserWebProfileItem,
 };
 pub use ui_voice::{
-    UI_ROUTE_KEY, UI_VOICE_HEARD_KEY, UI_VOICE_ISLAND_KEY, UI_VOICE_MIC_KEY, UI_VOICE_REPLY_KEY,
-    UiRoute, UiRouteArgs, UiSettingsSectionArgs, VoiceDownloadSummary, VoiceErrorFix, VoiceFixArgs,
-    VoiceFixOutcome, VoiceIslandUiView, VoiceMicUiView, VoiceReplyUiView, VoiceSearchArgs,
-    VoiceToolMarkView, VoiceToolName,
+    UI_ROUTE_KEY, UI_VOICE_ACTIVATION_KEY, UI_VOICE_CREDITS_KEY, UI_VOICE_HEARD_KEY,
+    UI_VOICE_HERO_KEY, UI_VOICE_HISTORY_KEY, UI_VOICE_ISLAND_KEY, UI_VOICE_MEMORY_KEY,
+    UI_VOICE_MIC_KEY, UI_VOICE_MICS_KEY, UI_VOICE_MODELS_SUMMARY_KEY, UI_VOICE_REPLY_KEY,
+    UI_VOICE_VOICES_KEY, UI_VOICE_YOU_KEY, UiRoute, UiRouteArgs, UiSettingsSectionArgs,
+    VoiceActivationSettingsUiView, VoiceCreditGroupUi, VoiceCreditsSettingsUiView,
+    VoiceDownloadSummary, VoiceErrorFix, VoiceFixArgs, VoiceFixOutcome, VoiceHeadsetEnabledArgs,
+    VoiceHeadsetGestureArgs, VoiceHeadsetPhase, VoiceHeroState, VoiceHeroUiView,
+    VoiceHistoryReplyUi, VoiceHistoryRowUi, VoiceHistorySettingsUiView, VoiceHotkeyProblemView,
+    VoiceIslandUiView, VoiceMemorySettingsUiView, VoiceMicItemUi, VoiceMicUiView,
+    VoiceMicsSettingsUiView, VoiceModelsSummaryUiView, VoiceOrbMode, VoiceOutputItemUi,
+    VoiceRecordHotkeyArgs, VoiceReplyUiView, VoiceRescanArgs, VoiceSearchArgs, VoiceSpeakModeArgs,
+    VoiceTileUi, VoiceTimeoutOptionUi, VoiceToggleMicDeviceArgs, VoiceTogglePreviewArgs,
+    VoiceToolMarkView, VoiceToolName, VoiceVoicesSettingsUiView, VoiceWakeHourUi,
+    VoiceYouSettingsUiView,
 };

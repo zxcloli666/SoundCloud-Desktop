@@ -228,6 +228,7 @@ pub fn apply_mode(app: &App, mode: &str) -> Option<&'static str> {
                     kind: "tts".into(),
                     language: "ru".into(),
                     size: 980_000_000,
+                    done: 412_000_000,
                     state: VoiceModelState::Downloading,
                     license: "Apache-2.0".into(),
                     needed: true,

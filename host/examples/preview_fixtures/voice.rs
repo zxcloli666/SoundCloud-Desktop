@@ -9,6 +9,9 @@ use scd_voice_agent::{
 };
 use serde_json::json;
 
+use super::voice_settings::{
+    append_history, apply_settings_mode, set_preview, spawn_meter_ticks, step_model_tick,
+};
 use super::voice_states::apply_mode;
 
 static APP: OnceLock<App> = OnceLock::new();
@@ -128,6 +131,34 @@ pub fn answer_voice(hit: &Hit) -> Option<Reply> {
             spawn_levels(app.clone(), "mic-default", 30);
             Some(Reply::json(200, r#"{"ok":true}"#))
         }
+        "meter_ticks" => {
+            let secs = qs
+                .strip_prefix("secs=")
+                .and_then(|s| s.parse::<u64>().ok())
+                .unwrap_or(10);
+            spawn_meter_ticks(app.clone(), secs);
+            Some(Reply::json(200, r#"{"ok":true}"#))
+        }
+        "model_tick" => {
+            step_model_tick(app);
+            Some(Reply::json(200, r#"{"ok":true}"#))
+        }
+        "preview_on" => {
+            let voice = qs
+                .strip_prefix("voice=")
+                .filter(|s| !s.is_empty())
+                .unwrap_or("loli");
+            set_preview(app, Some(voice.to_owned()));
+            Some(Reply::json(200, r#"{"ok":true}"#))
+        }
+        "preview_off" => {
+            set_preview(app, None);
+            Some(Reply::json(200, r#"{"ok":true}"#))
+        }
+        "history_append" => {
+            append_history(app);
+            Some(Reply::json(200, r#"{"ok":true}"#))
+        }
         "stream" => {
             spawn_stream(app.clone());
             Some(Reply::json(200, r#"{"ok":true}"#))
@@ -148,7 +179,9 @@ pub fn answer_voice(hit: &Hit) -> Option<Reply> {
             Some(Reply::json(200, r#"{"ok":true}"#))
         }
         mode => {
-            apply_state(app, mode);
+            if !apply_settings_mode(app, mode) {
+                apply_state(app, mode);
+            }
             Some(Reply::json(
                 200,
                 &json!({ "ok": true, "mode": mode }).to_string(),

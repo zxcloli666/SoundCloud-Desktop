@@ -1,0 +1,238 @@
+.vs-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  padding: 24px 28px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: linear-gradient(
+    160deg,
+    rgb(var(--ink) / 0.07),
+    rgb(var(--ink) / 0.015) 55%,
+    rgb(var(--ink) / 0.04)
+  );
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow:
+    0 24px 70px rgb(var(--shade) / calc(0.42 * var(--shade-alpha))),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+[data-perf="light"] .vs-hero {
+  background: rgb(var(--surface) / 0.88);
+  backdrop-filter: none;
+}
+
+.vs-hero__bloom {
+  position: absolute;
+  left: -96px;
+  top: -112px;
+  width: 420px;
+  height: 420px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--color-accent-glow) 0%, transparent 65%);
+  transition: opacity 700ms var(--ease-apple);
+}
+
+.vs-hero__sheen {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--ink) / 0.25), transparent);
+}
+
+.vs-hero__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  isolation: isolate;
+}
+
+.vs-hero__main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vs-hero__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-hero__titles {
+  min-width: 0;
+  flex: 1;
+}
+
+.vs-hero__state {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.38);
+}
+
+.vs-hero__name {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vs-hero__lang {
+  width: 104px;
+  flex-shrink: 0;
+}
+
+.vs-hero__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-hero__right {
+  margin-left: auto;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.vs-hero__hk {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.vs-speech {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--shade) / 0.2);
+  transition: border-color 240ms ease;
+}
+
+.vs-speech:hover {
+  border-color: rgb(var(--ink) / 0.14);
+}
+
+.vs-speech:focus-within {
+  border-color: rgb(var(--accent-rgb) / 0.5);
+}
+
+.vs-speech--live {
+  border-color: rgb(var(--accent-rgb) / 0.32);
+  background: rgb(var(--accent-rgb) / 0.06);
+}
+
+.vs-speech__dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--color-accent-glow);
+  animation: vx-wait 1.1s ease-in-out infinite;
+}
+
+.vs-speech__live-text {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.vs-speech__live-text.is-empty {
+  color: rgb(var(--ink) / 0.42);
+}
+
+.vs-speech__icon {
+  display: flex;
+  flex-shrink: 0;
+  color: rgb(var(--ink) / 0.35);
+}
+
+.vs-speech:focus-within .vs-speech__icon {
+  color: var(--color-accent);
+}
+
+.vs-speech__input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--ink) / 0.92);
+  font-size: 14.5px;
+  font-weight: 500;
+  outline: none;
+}
+
+.vs-speech__input::placeholder {
+  color: rgb(var(--ink) / 0.32);
+}
+
+.vs-speech__send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 11px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.vs-speech__send:hover {
+  transform: scale(1.05);
+}
+
+.vs-speech__send:active {
+  transform: scale(0.95);
+}
+
+.vs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container settings (width < 600px) {
+  .vs-hero__row {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-speech__dot {
+    animation: none;
+  }
+}

@@ -132,7 +132,7 @@ pub struct VoiceAccess {
     pub needed: Vec<VoiceModelId>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct VoiceDevice {
     pub id: String,
     pub name: String,
@@ -141,7 +141,7 @@ pub struct VoiceDevice {
     pub paired: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct VoiceDevices {
     pub inputs: Vec<VoiceDevice>,
     pub outputs: Vec<VoiceDevice>,
@@ -151,6 +151,7 @@ pub struct VoiceDevices {
 #[serde(rename_all = "snake_case")]
 pub enum VoiceModelState {
     Missing,
+    Partial,
     Ready,
     Corrupt,
     Downloading,
@@ -163,6 +164,8 @@ pub struct VoiceModelInfo {
     pub language: String,
     #[ts(type = "number")]
     pub size: u64,
+    #[ts(type = "number")]
+    pub done: u64,
     pub state: VoiceModelState,
     pub license: String,
     pub needed: bool,
@@ -183,7 +186,7 @@ pub struct VoiceModelProgress {
     pub total: u64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum VoiceHotkey {
     Ok,

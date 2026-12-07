@@ -220,6 +220,15 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_CHAT_MODALS_KEY,
     scd_host::UI_CHAT_TOASTS_KEY,
     scd_host::UI_CHAT_TIME_FAMILY,
+    scd_host::UI_VOICE_HERO_KEY,
+    scd_host::UI_VOICE_MODELS_SUMMARY_KEY,
+    scd_host::UI_VOICE_ACTIVATION_KEY,
+    scd_host::UI_VOICE_MICS_KEY,
+    scd_host::UI_VOICE_VOICES_KEY,
+    scd_host::UI_VOICE_YOU_KEY,
+    scd_host::UI_VOICE_MEMORY_KEY,
+    scd_host::UI_VOICE_HISTORY_KEY,
+    scd_host::UI_VOICE_CREDITS_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[
@@ -239,6 +248,7 @@ pub const EVENTS: &[&str] = &[
     sc_rooms::NOTICE_EVENT,
     scd_voice_agent::LEVEL_EVENT,
     scd_voice_agent::OPEN_NEWS_EVENT,
+    scd_voice_agent::NOTICE_EVENT,
     sc_player::PREVIEW_ENDED_EVENT,
     scd_storage::PROGRESS_EVENT,
     scd_settings::PERF_NOTICE_EVENT,

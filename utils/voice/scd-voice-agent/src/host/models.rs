@@ -12,6 +12,7 @@ use crate::ids::VoiceModelId;
 use crate::live::{
     VoiceError, VoiceErrorCode, VoiceModelInfo, VoiceModelProgress, VoiceModelState, VoiceModels,
 };
+use crate::notice::{VoiceNotice, VoiceNoticeKind};
 
 const PROGRESS_EVERY: Duration = Duration::from_millis(150);
 const BUSY_WAIT: Duration = Duration::from_millis(100);
@@ -29,19 +30,30 @@ fn kind_name(kind: Kind) -> &'static str {
     }
 }
 
-fn state_of(link: &Link, id: &str) -> VoiceModelState {
+fn state_of(link: &Link, id: &str, size: u64) -> (VoiceModelState, u64) {
     let installing = link
         .installs
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .contains_key(id);
     if installing {
-        return VoiceModelState::Downloading;
+        let done = link
+            .app_store
+            .get(&format!("{}{id}", crate::live::MODEL_FAMILY))
+            .and_then(|slice| slice.value.get("done").and_then(|v| v.as_u64()))
+            .or_else(|| match link.store.status(id) {
+                Ok(Status::Partial(done)) => Some(done),
+                _ => None,
+            })
+            .unwrap_or(0)
+            .min(size);
+        return (VoiceModelState::Downloading, done);
     }
     match link.store.status(id) {
-        Ok(Status::Ready) => VoiceModelState::Ready,
-        Ok(Status::Corrupted) => VoiceModelState::Corrupt,
-        Ok(Status::Partial(_) | Status::Missing) | Err(_) => VoiceModelState::Missing,
+        Ok(Status::Ready) => (VoiceModelState::Ready, size),
+        Ok(Status::Partial(done)) => (VoiceModelState::Partial, done.min(size)),
+        Ok(Status::Corrupted) => (VoiceModelState::Corrupt, 0),
+        Ok(Status::Missing) | Err(_) => (VoiceModelState::Missing, 0),
     }
 }
 
@@ -58,12 +70,14 @@ pub fn list(link: &Link) -> VoiceModels {
         .models
         .iter()
         .filter_map(|model| {
+            let (state, done) = state_of(link, &model.id, model.unpacked_size);
             Some(VoiceModelInfo {
                 id: VoiceModelId::of(&model.id)?,
                 kind: kind_name(model.kind).to_owned(),
                 language: model.language.clone(),
                 size: model.unpacked_size,
-                state: state_of(link, &model.id),
+                done,
+                state,
                 license: model.license.clone(),
                 needed: needed.contains(&model.id),
                 listen: hearing.contains(&model.id.as_str()),
@@ -90,6 +104,10 @@ pub fn download(link: &Arc<Link>, id: &str) -> Result<(), RpcError> {
         .cloned()
         .chain([id.to_owned()])
         .collect();
+    let initial_done = match link.store.status(id) {
+        Ok(Status::Partial(done)) => done.min(model.unpacked_size),
+        _ => 0,
+    };
     let cancel = {
         let mut installs = link.installs.lock().unwrap_or_else(PoisonError::into_inner);
         if installs.contains_key(id) {
@@ -99,6 +117,14 @@ pub fn download(link: &Arc<Link>, id: &str) -> Result<(), RpcError> {
         installs.insert(id.to_owned(), cancel.clone());
         cancel
     };
+    link.slices.progress.set(
+        id,
+        VoiceModelProgress {
+            state: VoiceModelState::Downloading,
+            done: initial_done,
+            total: model.unpacked_size,
+        },
+    );
     publish(link);
     let link = link.clone();
     let id = id.to_owned();
@@ -151,6 +177,9 @@ fn install(link: &Arc<Link>, id: &str, ids: &[String], cancel: &Cancel) {
         Ok(()) => link.send(Command::Models),
         Err(Error::Cancelled) => {}
         Err(error) => {
+            link.slices.notice.emit(&VoiceNotice {
+                kind: VoiceNoticeKind::ModelDownloadFailed,
+            });
             let code = match error {
                 Error::Sha256Mismatch { .. } => VoiceErrorCode::ModelCorrupt,
                 _ => VoiceErrorCode::Network,
@@ -164,6 +193,19 @@ fn install(link: &Arc<Link>, id: &str, ids: &[String], cancel: &Cancel) {
             });
         }
     }
+}
+
+pub fn download_missing(link: &Arc<Link>) -> Result<(), RpcError> {
+    for id in required(link) {
+        let (state, _) = state_of(link, &id, 0);
+        if matches!(
+            state,
+            VoiceModelState::Missing | VoiceModelState::Partial | VoiceModelState::Corrupt
+        ) {
+            download(link, &id)?;
+        }
+    }
+    Ok(())
 }
 
 pub fn cancel(link: &Link, id: &str) {

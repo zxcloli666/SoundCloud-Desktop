@@ -120,6 +120,7 @@ async fn ui_voice_route_section_drop_and_screen_page_from_route() {
             kind: "tts".into(),
             language: "ru".into(),
             size: 1000,
+            done: 0,
             state: VoiceModelState::Downloading,
             license: "Apache-2.0".into(),
             needed: true,

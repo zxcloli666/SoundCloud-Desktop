@@ -3,7 +3,7 @@ use std::sync::{Arc, PoisonError};
 
 use sc_app::{Builder, Change, Store};
 use tokio::sync::broadcast::error::RecvError;
-use voice_engine::{Command, Config, Ear};
+use voice_engine::{Command, Config};
 
 use super::link::Link;
 use super::{access, devices, hotkeys, models};
@@ -33,10 +33,9 @@ fn push(link: &Link, applied: &mut Applied) {
     }
     let config = link.engine_config();
     if applied.config.as_ref() != Some(&config) {
-        let voice = link.config().speak.voice;
-        let names = Ear::names(config.language, &voice);
-        link.voice
-            .set_wake_names(names.into_iter().map(str::to_owned).collect());
+        let voice_cfg = link.config();
+        let names = crate::wake::display_names(voice_cfg.language, &voice_cfg.speak.voice);
+        link.voice.set_wake_names(names);
         link.send(Command::Apply(Box::new(config.clone())));
         applied.config = Some(config);
     }

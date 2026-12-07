@@ -82,7 +82,7 @@ impl ShellController {
 
     fn push_toasts_now(&self, specs: Vec<ToastSpec>) {
         let mut timers = Vec::with_capacity(specs.len());
-        let next = {
+        {
             let mut guard = self.toasts.lock().unwrap_or_else(PoisonError::into_inner);
             for spec in specs {
                 let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
@@ -112,9 +112,9 @@ impl ShellController {
             while guard.len() > MAX_TOASTS {
                 guard.remove(0);
             }
-            guard.iter().map(|item| item.toast.clone()).collect()
-        };
-        self.toasts_slice.set(next);
+            let next = guard.iter().map(|item| item.toast.clone()).collect();
+            self.toasts_slice.set(next);
+        }
         for (id, ttl) in timers {
             let this = self.clone();
             self.runtime.spawn(async move {
@@ -125,15 +125,13 @@ impl ShellController {
     }
 
     fn dismiss_toast(&self, id: u64) {
-        let next = {
-            let mut guard = self.toasts.lock().unwrap_or_else(PoisonError::into_inner);
-            let before = guard.len();
-            guard.retain(|item| item.toast.id != id);
-            if guard.len() == before {
-                return;
-            }
-            guard.iter().map(|item| item.toast.clone()).collect()
-        };
+        let mut guard = self.toasts.lock().unwrap_or_else(PoisonError::into_inner);
+        let before = guard.len();
+        guard.retain(|item| item.toast.id != id);
+        if guard.len() == before {
+            return;
+        }
+        let next = guard.iter().map(|item| item.toast.clone()).collect();
         self.toasts_slice.set(next);
     }
 }
