@@ -15,11 +15,11 @@ use crate::icon::TrayIconImage;
 use crate::menu::{MenuState, diff_menu, truncate_tooltip};
 use crate::menu_panel::MenuPanelHandle;
 use crate::popover::PopoverState;
-use crate::rpc::OpenRouteArgs;
 use crate::taskbar::{TaskbarHandle, TaskbarState};
 
 pub type ActionCallback = Arc<dyn Fn(TrayAction) + Send + Sync>;
 pub type AvailabilityCallback = Arc<dyn Fn(bool) + Send + Sync>;
+pub type RouteCallback = Arc<dyn Fn(&str) + Send + Sync>;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -54,11 +54,11 @@ pub(crate) struct Manager {
     pub(crate) popover_event: Event<TrayAnchor>,
     pub(crate) close_prompt_event: Event<()>,
     pub(crate) close_save_failed_event: Event<CloseSaveFailedNotice>,
-    pub(crate) navigate_event: Event<OpenRouteArgs>,
     pub(crate) shell_tx: broadcast::Sender<TrayShellEvent>,
     pub(crate) on_action: ActionCallback,
     on_availability: Option<AvailabilityCallback>,
     pub(crate) on_close_save: Option<CloseSaveCallback>,
+    pub(crate) on_open_route: Mutex<Option<RouteCallback>>,
     taskbar: Mutex<Option<TaskbarHandle>>,
     pub(crate) menu_panel: Mutex<Option<MenuPanelHandle>>,
     pub(crate) popover: PopoverState,
@@ -76,7 +76,6 @@ impl Manager {
         popover_event: Event<TrayAnchor>,
         close_prompt_event: Event<()>,
         close_save_failed_event: Event<CloseSaveFailedNotice>,
-        navigate_event: Event<OpenRouteArgs>,
         shell_tx: broadcast::Sender<TrayShellEvent>,
         on_action: ActionCallback,
         on_availability: Option<AvailabilityCallback>,
@@ -105,11 +104,11 @@ impl Manager {
             popover_event,
             close_prompt_event,
             close_save_failed_event,
-            navigate_event,
             shell_tx,
             on_action,
             on_availability,
             on_close_save,
+            on_open_route: Mutex::new(None),
             taskbar: Mutex::new(None),
             menu_panel: Mutex::new(None),
             popover,
@@ -238,6 +237,13 @@ impl Manager {
             previous.shutdown();
         }
         *slot = taskbar;
+    }
+
+    pub(crate) fn set_on_open_route(&self, callback: RouteCallback) {
+        *self
+            .on_open_route
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(callback);
     }
 
     pub(crate) fn action_callback(&self) -> ActionCallback {

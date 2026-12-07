@@ -14,7 +14,5 @@ export {
   normalizePathname,
   type PageName,
   type RouteMatch,
-  routeFromNews,
-  routeFromTray,
   startupPath,
 } from './routes';

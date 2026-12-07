@@ -151,9 +151,6 @@ fn spawn_tray_events(proxy: EventLoopProxy<UserEvent>, host: Arc<Host>, runtime:
                         return;
                     }
                 }
-                Ok(TrayShellEvent::Navigate { route }) => {
-                    host.set_route_from_tray(&route);
-                }
                 Ok(TrayShellEvent::StartPopoverDrag) => {
                     if proxy.send_event(UserEvent::StartPopoverDrag).is_err() {
                         return;

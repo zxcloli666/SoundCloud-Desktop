@@ -1,5 +1,6 @@
 mod build;
 mod build_parts;
+mod nav;
 mod parse;
 mod rpc;
 mod settings_activation;
@@ -58,6 +59,7 @@ pub struct VoiceUiController {
     reply_slice: Slice<VoiceReplyUiView>,
     settings: VoiceSettingsSlices,
     tracker: Arc<Mutex<ReplyTracker>>,
+    route_lock: Arc<Mutex<()>>,
 }
 
 pub struct VoiceUiSlices {
@@ -66,28 +68,64 @@ pub struct VoiceUiSlices {
 
 impl VoiceUiController {
     pub(crate) fn set_route(&self, app: &App, pathname: String) -> UiRoute {
+        self.apply_route(app, pathname, None, false)
+    }
+
+    pub(crate) fn navigate_from_host(
+        &self,
+        app: &App,
+        pathname: String,
+        settings_section: Option<String>,
+    ) -> UiRoute {
+        self.apply_route(app, pathname, settings_section, true)
+    }
+
+    pub(crate) fn navigate_from_tray(&self, app: &App, route: &str) -> UiRoute {
+        self.navigate_from_host(app, nav::tray_route_pathname(route), None)
+    }
+
+    fn apply_route(
+        &self,
+        app: &App,
+        pathname: String,
+        explicit_section: Option<String>,
+        bump_nav: bool,
+    ) -> UiRoute {
         let normalized = crate::ui_scroll::normalize_pathname(&pathname);
         let page = page_name(&normalized).to_owned();
-        let current = self.route_slice.get();
-        let was_voice = current.settings_section.as_deref() == Some("voice");
-        let settings_section = if page == "settings" {
-            current.settings_section
-        } else {
-            None
+        let (was_voice, next) = {
+            let _guard = self
+                .route_lock
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            let current = self.route_slice.get();
+            let was_voice = current.settings_section.as_deref() == Some("voice");
+            let settings_section = if page == "settings" {
+                explicit_section.or(current.settings_section)
+            } else {
+                None
+            };
+            let nav = if bump_nav {
+                current.nav.saturating_add(1)
+            } else {
+                current.nav
+            };
+            let next = UiRoute {
+                pathname: normalized,
+                page,
+                settings_section,
+                nav,
+            };
+            if current.pathname != next.pathname {
+                app.state::<crate::ui_scroll::ScrollController>()
+                    .reset_for_route(&next.pathname);
+            }
+            set_if_changed(&self.route_slice, next.clone());
+            (was_voice, next)
         };
-        if was_voice && settings_section.as_deref() != Some("voice") {
+        if was_voice && next.settings_section.as_deref() != Some("voice") {
             self.settings.leave_section(app);
         }
-        let next = UiRoute {
-            pathname: normalized,
-            page,
-            settings_section,
-        };
-        if current.pathname != next.pathname {
-            app.state::<crate::ui_scroll::ScrollController>()
-                .reset_for_route(&next.pathname);
-        }
-        set_if_changed(&self.route_slice, next.clone());
         if app.drawing() {
             self.sync_island(app);
         }
@@ -95,17 +133,25 @@ impl VoiceUiController {
     }
 
     pub(crate) fn set_settings_section(&self, app: &App, section: Option<String>) -> UiRoute {
-        let current = self.route_slice.get();
-        let was_voice = current.settings_section.as_deref() == Some("voice");
-        if was_voice && section.as_deref() != Some("voice") {
+        let (was_voice, next) = {
+            let _guard = self
+                .route_lock
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            let current = self.route_slice.get();
+            let was_voice = current.settings_section.as_deref() == Some("voice");
+            let next = UiRoute {
+                pathname: current.pathname,
+                page: current.page,
+                settings_section: section,
+                nav: current.nav,
+            };
+            set_if_changed(&self.route_slice, next.clone());
+            (was_voice, next)
+        };
+        if was_voice && next.settings_section.as_deref() != Some("voice") {
             self.settings.leave_section(app);
         }
-        let next = UiRoute {
-            pathname: current.pathname,
-            page: current.page,
-            settings_section: section,
-        };
-        set_if_changed(&self.route_slice, next.clone());
         if app.drawing() {
             self.sync_island(app);
         }
@@ -170,21 +216,30 @@ pub fn register(app: &mut Builder) -> VoiceUiSlices {
         reply_slice: app.slice(UI_VOICE_REPLY_KEY, VoiceReplyUiView::default()),
         settings: VoiceSettingsSlices::register(app),
         tracker: Arc::default(),
+        route_lock: Arc::default(),
     };
     app.provide(controller.clone());
     rpc::register_methods(app);
     VoiceUiSlices { controller }
 }
 
-pub fn bind(app: &App, slices: VoiceUiSlices) -> AbortHandle {
+pub fn bind(app: &App, slices: VoiceUiSlices) -> Vec<AbortHandle> {
     let controller = slices.controller;
     if *app.watch_drawing().borrow() {
         controller.sync_all(app);
     }
+    let tray_app = app.clone();
+    let tray_ctrl = controller.clone();
+    app.state::<scd_tray::TrayHandle>()
+        .set_on_open_route(move |route| {
+            tray_ctrl.navigate_from_tray(&tray_app, route);
+        });
+    let news_nav = nav::spawn_news_listener(app.clone(), controller.clone());
     let proj_app = app.clone();
     let store = app.store().clone();
     let drawing = app.watch_drawing();
-    app.runtime()
+    let proj = app
+        .runtime()
         .spawn(async move {
             run_projection(store, drawing, move |batch| match batch {
                 Batch::All => controller.sync_all(&proj_app),
@@ -192,7 +247,8 @@ pub fn bind(app: &App, slices: VoiceUiSlices) -> AbortHandle {
             })
             .await;
         })
-        .abort_handle()
+        .abort_handle();
+    vec![proj, news_nav]
 }
 
 fn handle_keys(ctrl: &VoiceUiController, app: &App, keys: &[String]) {

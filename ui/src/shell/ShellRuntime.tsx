@@ -1,18 +1,18 @@
-import { memo, useEffect } from 'react';
-import { onEvent, rpc } from '../core';
+import { memo, useEffect, useRef } from 'react';
+import { rpc, watchSlice } from '../core';
 import type {
   HotkeysStatus,
-  NewsNavigate,
-  OpenRouteArgs,
   PlayerClock,
   PlayerDeck,
   PlayerNow,
   ScaleStep,
+  UiRoute,
   WindowState,
 } from '../core/gen/rpc';
 import * as store from '../core/store';
 import { activeSyncedLyricsUrn } from '../lyrics/marks';
-import { navigate, routeFromNews, routeFromTray, usePathname } from '../router';
+import { navigate, usePathname } from '../router';
+import { openSettings } from '../settings';
 import { extrapolatePosition } from '../ui';
 import { startPerfProbe } from './perfProbe';
 
@@ -38,6 +38,8 @@ function stepScale(action: ScaleStep) {
 
 export const ShellRuntime = memo(function ShellRuntime() {
   const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
 
   useEffect(() => {
     if (pathname === '/') return;
@@ -66,22 +68,17 @@ export const ShellRuntime = memo(function ShellRuntime() {
   }, []);
 
   useEffect(() => {
-    const offTray = onEvent('tray.navigate', (payload) => {
-      const arg = payload as OpenRouteArgs | null;
-      if (arg?.route) navigate(routeFromTray(arg.route));
-    });
-    const offNews = onEvent('news.navigate', (payload) => {
-      const nav = payload as NewsNavigate | null;
-      if (!nav) return;
-      if (nav.kind === 'room' || nav.kind === 'roomsOpen') {
-        return;
+    let seenNav = (store.get('ui.route') as UiRoute | undefined)?.nav ?? 0;
+    return watchSlice('ui.route', (route) => {
+      if (!route || route.nav <= seenNav) return;
+      seenNav = route.nav;
+      if (!route.pathname || route.pathname === '/') return;
+      if (route.pathname === '/settings' && route.settingsSection) {
+        openSettings(route.settingsSection);
+      } else if (route.pathname !== pathnameRef.current) {
+        navigate(route.pathname);
       }
-      navigate(routeFromNews(nav));
     });
-    return () => {
-      offTray();
-      offNews();
-    };
   }, []);
 
   useEffect(() => {

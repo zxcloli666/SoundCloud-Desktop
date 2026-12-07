@@ -116,7 +116,11 @@ impl TrayHandle {
     }
 
     pub fn open_route(&self, route: String) {
-        self.manager.open_route(route);
+        self.manager.open_route(&route);
+    }
+
+    pub fn set_on_open_route(&self, callback: impl Fn(&str) + Send + Sync + 'static) {
+        self.manager.set_on_open_route(Arc::new(callback));
     }
 
     pub fn quit(&self) {

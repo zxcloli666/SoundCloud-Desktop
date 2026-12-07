@@ -80,7 +80,6 @@ pub const SLICE_KEY: &str = "tray.status";
 pub const POPOVER_EVENT: &str = "tray.popover";
 pub const CLOSE_PROMPT_EVENT: &str = "tray.close_prompt";
 pub const CLOSE_SAVE_FAILED_EVENT: &str = "tray.close_save_failed";
-pub const NAVIGATE_EVENT: &str = "tray.navigate";
 
 const SHELL_CAPACITY: usize = 32;
 
@@ -134,7 +133,6 @@ pub fn register(
     let popover_event = app.event::<TrayAnchor>(POPOVER_EVENT);
     let close_prompt_event = app.event::<()>(CLOSE_PROMPT_EVENT);
     let close_save_failed_event = app.event::<CloseSaveFailedNotice>(CLOSE_SAVE_FAILED_EVENT);
-    let navigate_event = app.event::<OpenRouteArgs>(NAVIGATE_EVENT);
     let (shell_tx, _) = broadcast::channel(SHELL_CAPACITY);
     let callback: ActionCallback = Arc::new(on_action);
 
@@ -153,7 +151,6 @@ pub fn register(
         popover_event,
         close_prompt_event,
         close_save_failed_event,
-        navigate_event,
         shell_tx.clone(),
         callback,
         on_availability,

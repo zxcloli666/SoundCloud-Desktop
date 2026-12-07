@@ -70,19 +70,9 @@ impl Host {
     }
 
     pub fn set_route_from_tray(&self, route: &str) {
-        let clean = route.trim().trim_start_matches('/');
-        let pathname = match clean {
-            "" | "home" => "/home".to_owned(),
-            "settings" => "/settings".to_owned(),
-            "offline" | "downloads" => "/offline".to_owned(),
-            "star" => "/star".to_owned(),
-            "library" => "/library".to_owned(),
-            "chats" | "rooms" => "/chats".to_owned(),
-            other => format!("/{other}"),
-        };
         self.app
             .state::<crate::ui_voice::VoiceUiController>()
-            .set_route(&self.app, pathname);
+            .navigate_from_tray(&self.app, route);
     }
 
     pub fn issue_tray_url(&self) -> String {

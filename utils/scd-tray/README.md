@@ -19,7 +19,7 @@ let tray = scd_tray::register(
 ## Owns
 
 - Slice: `tray.status` (`TrayStatus`).
-- Events (3): `tray.popover` (`TrayAnchor`), `tray.close_prompt` (`()`), `tray.navigate` (`OpenRouteArgs`).
+- Events (3): `tray.popover` (`TrayAnchor`), `tray.close_prompt` (`()`), `tray.close_save_failed` (`CloseSaveFailedNotice`).
 - RPC methods (10): `tray.status`, `tray.show_window`, `tray.toggle_popover`, `tray.hide_popover`, `tray.hide_menu`, `tray.open_route`, `tray.resize_menu`, `tray.quit`, `tray.start_drag`, `tray.report_dpr`.
 - Broadcast channel (`TrayHandle::shell_events()`): `TrayShellEvent`.
 - Direct JSON file (not `sc-store`): `<data_dir>/mini_player.json`.

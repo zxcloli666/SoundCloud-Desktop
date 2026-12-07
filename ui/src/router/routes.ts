@@ -1,4 +1,4 @@
-import type { NewsNavigate, StartupPage } from '../core/gen/rpc';
+import type { StartupPage } from '../core/gen/rpc';
 
 export type PageName =
   | 'home'
@@ -139,60 +139,5 @@ export function matchRoute(rawPathname: string): RouteMatch {
       return { kind: 'chats', page: 'chats' };
     default:
       return { kind: 'index' };
-  }
-}
-
-export function routeFromTray(route: string): string {
-  const clean = route.trim().replace(/^\/+/, '');
-  switch (clean) {
-    case '':
-    case 'home':
-      return '/home';
-    case 'settings':
-      return '/settings';
-    case 'offline':
-    case 'downloads':
-      return '/offline';
-    case 'star':
-      return '/star';
-    case 'library':
-      return '/library';
-    case 'chats':
-    case 'rooms':
-      return '/chats';
-    default:
-      return `/${clean}`;
-  }
-}
-
-export function routeFromNews(nav: NewsNavigate): string {
-  switch (nav.kind) {
-    case 'star':
-      return '/star';
-    case 'setting':
-    case 'theme':
-      return '/settings';
-    case 'chat':
-      return `/chats/${encodeURIComponent(nav.convId)}`;
-    case 'newsChat':
-      return '/chats/news';
-    case 'room':
-    case 'roomsOpen':
-      return '/chats';
-    case 'page':
-      if (nav.page === 'librarySection' && nav.id) {
-        return `/library/${encodeURIComponent(nav.id)}`;
-      }
-      if (
-        (nav.page === 'track' ||
-          nav.page === 'playlist' ||
-          nav.page === 'user' ||
-          nav.page === 'artist' ||
-          nav.page === 'album') &&
-        nav.id
-      ) {
-        return `/${nav.page}/${encodeURIComponent(nav.id)}`;
-      }
-      return `/${nav.page}`;
   }
 }

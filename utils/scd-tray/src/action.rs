@@ -117,9 +117,6 @@ pub enum TrayShellEvent {
         anchor: TrayAnchor,
     },
     HideMenu,
-    Navigate {
-        route: String,
-    },
     StartPopoverDrag,
     PopoverDpr {
         dpr: f64,
