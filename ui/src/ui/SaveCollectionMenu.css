@@ -149,6 +149,7 @@
 .ui-save-tile__ic.is-accent {
   background: rgb(var(--accent-rgb) / 0.16);
   color: var(--color-accent);
+  box-shadow: 0 0 18px var(--color-accent-glow);
 }
 
 .ui-save-tile__info {

@@ -1,5 +1,6 @@
 import { type MouseEvent, memo } from 'react';
 import { rpc, useSlice } from '../core';
+import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import {
   goBack,
@@ -207,7 +208,9 @@ export const Titlebar = memo(function Titlebar() {
         <GlobalSearch />
       </div>
       <div className="sh-titlebar__right">
-        <ActivityIndicator />
+        <ProfileScope id="activity-indicator">
+          <ActivityIndicator />
+        </ProfileScope>
         <SchemeToggle />
         <WindowControls />
       </div>

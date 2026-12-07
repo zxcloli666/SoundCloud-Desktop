@@ -1,8 +1,10 @@
-use sc_app::{Builder, Change};
-use sc_cache::{Prefs, StreamMode};
+use sc_app::{App, Builder, Change};
+use sc_cache::{PlaybackQuality, Prefs, StreamMode};
 use sc_settings::{Settings, SettingsHandle, StreamQuality};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::watch;
+
+use crate::ui_library::layout::{AuthSnap, read_slice};
 
 pub fn follow(app: &Builder, settings: SettingsHandle) -> watch::Receiver<Prefs> {
     let (prefs, receiver) = watch::channel(prefs_of(&settings.get()));
@@ -27,6 +29,11 @@ pub fn follow(app: &Builder, settings: SettingsHandle) -> watch::Receiver<Prefs>
         }
     });
     receiver
+}
+
+pub fn requested_quality(app: &App) -> PlaybackQuality {
+    let auth = read_slice::<AuthSnap>(app.store(), sc_auth::SLICE_KEY);
+    prefs_of(&app.state::<SettingsHandle>().get()).requested_quality(auth.premium)
 }
 
 fn prefs_of(settings: &Settings) -> Prefs {

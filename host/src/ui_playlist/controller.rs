@@ -2,7 +2,6 @@ use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{App, Slice};
-use sc_cache::Cache;
 use sc_library::{Library, ListKey};
 use serde_json::Value;
 use tokio::task::AbortHandle;
@@ -111,6 +110,13 @@ impl PlaylistController {
             .mp3_supported = ok;
     }
 
+    pub(crate) fn mp3_supported(&self) -> bool {
+        self.state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .mp3_supported
+    }
+
     pub(crate) fn set_hover_task(&self, task: Option<AbortHandle>) {
         let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(prev) = g.hover_task.take() {
@@ -187,7 +193,6 @@ impl PlaylistController {
         };
         let store = app.store();
         let library = app.state::<Library>();
-        let cache = app.state::<Cache>();
         let (query, mp3) = {
             let g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             (g.query.clone(), g.mp3_supported)
@@ -247,10 +252,14 @@ impl PlaylistController {
                 .zip(tr_list.as_ref())
                 .map(|(p, l)| declared_count(p, l, raw.len()) as usize)
                 .unwrap_or(raw.len());
+            let export_scope = ListKey::PlaylistTracks {
+                urn: urn.to_owned(),
+            }
+            .id();
             build_save_view(
-                store,
-                cache,
+                app,
                 &playlist_scope(urn),
+                &export_scope,
                 title,
                 &raw,
                 total,

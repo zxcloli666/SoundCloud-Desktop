@@ -15,6 +15,7 @@ use super::controller::{AlbumController, AlbumDirty};
 use crate::ui_collection::helpers::non_empty;
 use crate::ui_collection::save::{preload_hover_track, start_bulk_cache};
 use crate::ui_library::layout::read_list;
+use crate::ui_shell::{ToastTone, push_toast};
 
 const HOVER_DELAY: Duration = Duration::from_millis(120);
 
@@ -113,8 +114,7 @@ pub async fn save_cache(app: App, _: ()) -> Result<usize, RpcError> {
         .map(|a| a.name.as_str())
         .unwrap_or_default();
     start_bulk_cache(
-        app.state::<Cache>(),
-        app.store(),
+        &app,
         &album_scope(&id),
         CollectionKind::Album,
         &album.title,
@@ -137,14 +137,22 @@ pub async fn export(app: App, args: AlbumExportArgs) -> Result<bool, RpcError> {
     let Some(album) = read_album(&list) else {
         return Ok(false);
     };
-    app.state::<Library>()
+    match app
+        .state::<Library>()
         .export_pick(
             ListKey::Album { id },
             &album.title,
             args.format,
-            Default::default(),
+            args.dialog.unwrap_or_default(),
         )
         .await
+    {
+        Ok(started) => Ok(started),
+        Err(err) => {
+            push_toast(&app, ToastTone::Bad, "library.export_failed", None);
+            Err(err)
+        }
+    }
 }
 
 pub async fn cancel_export(app: App, _: ()) -> Result<(), RpcError> {

@@ -1,3 +1,4 @@
+use sc_app::PickText;
 use sc_cache::ExportFormat;
 use sc_library::{LibraryArrangeMode, Visibility};
 use sc_settings::TrackSort;
@@ -103,6 +104,9 @@ pub struct PlaylistRetryArgs {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlaylistExportArgs {
     pub format: ExportFormat,
+    #[serde(default)]
+    #[ts(optional)]
+    pub dialog: Option<PickText>,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]

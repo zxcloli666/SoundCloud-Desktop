@@ -140,7 +140,9 @@ export const AppShell = memo(function AppShell() {
         </>
       )}
 
-      <ToastHost />
+      <ProfileScope id="toast-host">
+        <ToastHost />
+      </ProfileScope>
       <OpenerOfferModal />
       <SessionRecoveryModal />
       <UpdateChecker />

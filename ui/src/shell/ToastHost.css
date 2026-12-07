@@ -1,0 +1,115 @@
+.sh-export-toast {
+  pointer-events: auto;
+  width: 356px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  background: rgb(var(--surface-hi) / 0.94);
+  backdrop-filter: blur(20px) saturate(1.6);
+  color: var(--ui-text);
+  box-shadow:
+    0 20px 60px rgb(var(--shade) / calc(0.5 * var(--shade-alpha))),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.sh-export-toast__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px 12px;
+}
+
+.sh-export-toast__ic {
+  margin-top: 2px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.76);
+}
+
+.sh-export-toast__ic.is-ok {
+  background: rgb(var(--accent-rgb) / 0.16);
+  color: var(--color-accent);
+  box-shadow: 0 0 18px var(--color-accent-glow);
+}
+
+.sh-export-toast__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.sh-export-toast__head {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-text);
+  line-height: 1.3;
+}
+
+.sh-export-toast__meta {
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ui-muted);
+}
+
+.sh-export-toast__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sh-export-toast__fmt {
+  flex-shrink: 0;
+  border-radius: 5px;
+  background: rgb(var(--ink) / 0.07);
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ui-muted);
+}
+
+.sh-export-toast__skip {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--ui-subtle);
+}
+
+.sh-export-toast__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  border-top: 1px solid rgb(var(--ink) / 0.06);
+  padding: 8px 12px;
+}
+
+.sh-export-toast__reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 9px;
+  padding: 6px 12px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.82);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.sh-export-toast__reveal:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: var(--ui-text);
+}

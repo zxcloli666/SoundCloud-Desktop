@@ -92,15 +92,22 @@ const AlbumLikeButton = memo(function AlbumLikeButton({ hasUrn }: { hasUrn: bool
 });
 
 const AlbumSaveMenu = memo(function AlbumSaveMenu() {
+  const t = useT();
   const onSaveCache = useCallback(() => {
     void rpc('ui.album_save_cache').catch(() => {});
   }, []);
   const onCancelCache = useCallback(() => {
     void rpc('ui.album_cancel_cache').catch(() => {});
   }, []);
-  const onExport = useCallback((format: 'm4a' | 'mp3') => {
-    void rpc('ui.album_export', { format }).catch(() => {});
-  }, []);
+  const onExport = useCallback(
+    (format: 'm4a' | 'mp3') => {
+      void rpc('ui.album_export', {
+        format,
+        dialog: { title: t('savePickFolder') },
+      }).catch(() => {});
+    },
+    [t],
+  );
   const onCancelExport = useCallback(() => {
     void rpc('ui.album_cancel_export').catch(() => {});
   }, []);

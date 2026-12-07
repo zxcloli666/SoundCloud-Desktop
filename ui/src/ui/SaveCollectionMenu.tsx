@@ -1,197 +1,58 @@
-import { memo, type RefObject, useRef, useState } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 import { useSlice } from '../core';
 import type { CollectionSaveView, ExportFormat } from '../core/gen/rpc';
+import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
-import { formatBytes } from './clock';
-import { ArrowDownToLineIcon, CheckIcon, FolderInputIcon, LockIcon } from './Icons';
-import { Menu } from './Menu';
-import { ProgressCard, ProgressRing } from './SaveCollectionProgress';
+import { ArrowDownToLineIcon, CheckIcon } from './Icons';
+import { SavePopover, type SaveSliceKey } from './SaveCollectionPopover';
+import { ProgressRing } from './SaveCollectionProgress';
 import './SaveCollectionMenu.css';
 import './SaveCollectionProgress.css';
 
-const LARGE_COLLECTION = 300;
-const FORMATS: ReadonlyArray<ExportFormat> = ['m4a', 'mp3'];
+export type { SaveSliceKey };
 
-export type SaveSliceKey = 'ui.playlist_save' | 'ui.album_save';
+type TriggerMode = 'none' | 'cache' | 'export' | 'done' | 'idle';
 
-function triggerSignature(view: CollectionSaveView | undefined): string {
+function selectTriggerMode(view: CollectionSaveView | undefined): TriggerMode {
   if (!view) return 'none';
-  if (view.caching) return `cache:${view.cacheDone}:${view.cacheTotal}`;
-  if (view.exportActive) return `export:${view.exportDone}:${view.exportTotal}`;
-  if (view.total > 0 && view.saved >= view.total) return 'done:0:0';
-  return 'idle:0:0';
+  if (view.caching) return 'cache';
+  if (view.exportActive) return 'export';
+  if (view.total > 0 && view.saved >= view.total) return 'done';
+  return 'idle';
 }
 
-const SavePopover = memo(function SavePopover({
+type Pair = { done: number; total: number };
+const samePair = (a: Pair, b: Pair) => a.done === b.done && a.total === b.total;
+
+function selectActivePair(view: CollectionSaveView | undefined): Pair {
+  if (!view) return { done: 0, total: 0 };
+  if (view.caching) return { done: view.cacheDone, total: view.cacheTotal };
+  if (view.exportActive) return { done: view.exportDone, total: view.exportTotal };
+  return { done: 0, total: 0 };
+}
+
+const TriggerProgressRing = memo(function TriggerProgressRing({
   sliceKey,
-  anchorRef,
-  onClose,
-  onCacheStart,
-  onCacheCancel,
-  onExportStart,
-  onExportCancel,
+  size,
 }: {
   sliceKey: SaveSliceKey;
-  anchorRef: RefObject<HTMLButtonElement | null>;
-  onClose: () => void;
-  onCacheStart: () => void;
-  onCacheCancel: () => void;
-  onExportStart: (format: ExportFormat) => void;
-  onExportCancel: () => void;
+  size: number;
+}) {
+  const { done, total } = useSlice(sliceKey, selectActivePair, samePair);
+  const pct = total > 0 ? done / total : 0;
+  return <ProgressRing value={pct} size={size} />;
+});
+
+const TriggerPillText = memo(function TriggerPillText({
+  sliceKey,
+  active,
+}: {
+  sliceKey: SaveSliceKey;
+  active: boolean;
 }) {
   const t = useT();
-  const view = useSlice(sliceKey, (s) => s);
-  const [format, setFormat] = useState<ExportFormat>('m4a');
-  if (!view) return null;
-
-  const complete = view.total > 0 && view.saved >= view.total;
-  const partial = view.saved > 0 && !complete;
-  const tracksText = t('plTracksCount', { count: view.total });
-  const exportLabel = view.exportCancelling
-    ? t('saveExportStopping')
-    : view.exportPreparing
-      ? t('saveCachePreparing')
-      : t('saveExportProgress');
-
-  return (
-    <Menu
-      open
-      anchorRef={anchorRef}
-      align="center"
-      offset={10}
-      width={320}
-      ariaLabel={t('saveMenuLabel')}
-      onClose={onClose}
-      className="ui-save-pop"
-    >
-      <div className="ui-save-pop__head">
-        <div className="ui-save-pop__kicker">{t('saveKicker')}</div>
-        <div className="ui-save-pop__title">{view.title}</div>
-      </div>
-
-      <div className="ui-save-pop__body">
-        {view.caching ? (
-          <ProgressCard
-            label={view.cacheTotal > 0 ? t('saveCacheProgress') : t('saveCachePreparing')}
-            done={view.cacheDone}
-            total={view.cacheTotal}
-            failed={view.cacheFailed}
-            onCancel={onCacheCancel}
-          />
-        ) : (
-          <button
-            type="button"
-            disabled={view.cacheBusy || view.total === 0}
-            onClick={onCacheStart}
-            className="ui-save-tile"
-          >
-            <span className={complete ? 'ui-save-tile__ic is-accent' : 'ui-save-tile__ic'}>
-              {complete ? <CheckIcon size={15} /> : <ArrowDownToLineIcon size={15} />}
-            </span>
-            <span className="ui-save-tile__info">
-              <span className="ui-save-tile__top">
-                <span className="ui-save-tile__title">
-                  {complete
-                    ? t('saveCacheAllSaved')
-                    : partial
-                      ? t('saveCacheResume')
-                      : t('saveCacheTitle')}
-                </span>
-                {partial && (
-                  <span className="ui-save-tile__badge">
-                    {view.saved}/{view.total}
-                  </span>
-                )}
-              </span>
-              <span className="ui-save-tile__sub">
-                {complete
-                  ? t('saveCacheSavedSub', { tracks: tracksText })
-                  : t('saveCacheSub', {
-                      tracks: tracksText,
-                      size: formatBytes(view.estimatedBytes),
-                    })}
-              </span>
-              <span className="ui-save-tile__foot">
-                <LockIcon size={10} />
-                {t('saveCacheProtected')}
-              </span>
-              {view.cacheBusy ? (
-                <span className="ui-save-tile__hint">{t('saveBusyHint')}</span>
-              ) : !complete && view.total > LARGE_COLLECTION ? (
-                <span className="ui-save-tile__hint">{t('saveLargeHint')}</span>
-              ) : null}
-            </span>
-          </button>
-        )}
-
-        <div className="ui-save-pop__sep" />
-
-        {view.exportActive ? (
-          <ProgressCard
-            label={exportLabel}
-            done={view.exportDone}
-            total={view.exportTotal}
-            failed={view.exportFailed}
-            onCancel={view.exportCancelling ? undefined : onExportCancel}
-          />
-        ) : (
-          <div className="ui-save-export">
-            <button
-              type="button"
-              disabled={view.exportBusy || view.total === 0}
-              onClick={() => {
-                onClose();
-                onExportStart(format);
-              }}
-              className="ui-save-tile"
-            >
-              <span className="ui-save-tile__ic">
-                <FolderInputIcon size={15} />
-              </span>
-              <span className="ui-save-tile__info">
-                <span className="ui-save-tile__title">{t('saveExportTitle')}</span>
-                <span className="ui-save-tile__sub">
-                  {t('saveExportSub', { format: format.toUpperCase() })}
-                </span>
-                <span className="ui-save-tile__foot">
-                  {format === 'm4a' ? t('saveFormatHintM4a') : t('saveFormatHintMp3')}
-                </span>
-                {view.exportBusy && <span className="ui-save-tile__hint">{t('saveBusyHint')}</span>}
-              </span>
-            </button>
-
-            <div className="ui-save-fmt">
-              <span className="ui-save-fmt__label">{t('saveFormat')}</span>
-              <div className="ui-save-fmt__seg">
-                {FORMATS.map((f) => {
-                  const disabled = f === 'mp3' && !view.mp3Supported;
-                  const activeFmt = format === f;
-                  return (
-                    <button
-                      key={f}
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => setFormat(f)}
-                      title={
-                        disabled
-                          ? t('saveMp3Unavailable')
-                          : f === 'm4a'
-                            ? t('saveFormatHintM4a')
-                            : t('saveFormatHintMp3')
-                      }
-                      className={activeFmt ? 'ui-save-fmt__btn is-active' : 'ui-save-fmt__btn'}
-                    >
-                      {f}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </Menu>
-  );
+  const { done, total } = useSlice(sliceKey, selectActivePair, samePair);
+  return <span>{active && total > 0 ? `${done} / ${total}` : t('savePillLabel')}</span>;
 });
 
 export const SaveCollectionMenu = memo(function SaveCollectionMenu({
@@ -210,19 +71,16 @@ export const SaveCollectionMenu = memo(function SaveCollectionMenu({
   onExportCancel: () => void;
 }) {
   const t = useT();
-  const sig = useSlice(sliceKey, triggerSignature);
+  const mode = useSlice(sliceKey, selectTriggerMode);
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
+  const close = useCallback(() => setOpen(false), []);
 
-  if (sig === 'none') return null;
+  if (mode === 'none') return null;
 
-  const [mode, doneStr, totalStr] = sig.split(':');
-  const done = Number(doneStr);
-  const total = Number(totalStr);
   const active = mode === 'cache' || mode === 'export';
   const complete = mode === 'done';
   const lit = active || complete;
-  const pct = active && total > 0 ? done / total : 0;
 
   const triggerLabel =
     mode === 'cache'
@@ -238,6 +96,7 @@ export const SaveCollectionMenu = memo(function SaveCollectionMenu({
       <button
         ref={btnRef}
         type="button"
+        data-ui="save-collection-trigger"
         title={triggerLabel}
         aria-label={triggerLabel}
         onClick={() => setOpen((prev) => !prev)}
@@ -251,11 +110,17 @@ export const SaveCollectionMenu = memo(function SaveCollectionMenu({
           .join(' ')}
       >
         <span className="ui-save-trig__icon">
-          {active && <ProgressRing value={pct} size={variant === 'rail' ? 34 : 28} />}
+          {active && (
+            <ProfileScope id="save-trigger-ring">
+              <TriggerProgressRing sliceKey={sliceKey} size={variant === 'rail' ? 34 : 28} />
+            </ProfileScope>
+          )}
           {complete && !active ? <CheckIcon size={15} /> : <ArrowDownToLineIcon size={15} />}
         </span>
         {variant === 'pill' && (
-          <span>{active && total > 0 ? `${done} / ${total}` : t('savePillLabel')}</span>
+          <ProfileScope id="save-trigger-text">
+            <TriggerPillText sliceKey={sliceKey} active={active} />
+          </ProfileScope>
         )}
       </button>
 
@@ -263,7 +128,7 @@ export const SaveCollectionMenu = memo(function SaveCollectionMenu({
         <SavePopover
           sliceKey={sliceKey}
           anchorRef={btnRef}
-          onClose={() => setOpen(false)}
+          onClose={close}
           onCacheStart={onCacheStart}
           onCacheCancel={onCacheCancel}
           onExportStart={onExportStart}

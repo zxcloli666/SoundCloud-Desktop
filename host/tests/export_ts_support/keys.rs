@@ -118,6 +118,7 @@ pub const SLICES: &[&str] = &[
     sc_chat_app::DROP_KEY,
     scd_host::UI_SHELL_KEY,
     scd_host::UI_TOASTS_KEY,
+    scd_host::UI_ACTIVITY_KEY,
     scd_host::UI_PLAYER_TRACK_KEY,
     scd_host::UI_PLAYER_REACTIONS_KEY,
     scd_host::UI_HOME_LAYOUT_KEY,
@@ -223,4 +224,5 @@ pub const EVENTS: &[&str] = &[
     sc_chat_app::DROP_EVENT,
     sc_library::RELEASES_EVENT,
     sc_library::RELEASES_OPEN_EVENT,
+    sc_cache::BULK_FINISHED_EVENT,
 ];

@@ -132,6 +132,36 @@
   font-variant-numeric: tabular-nums;
 }
 
+.sh-act-job__badge {
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: rgb(var(--ink) / 0.08);
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ui-muted);
+}
+
+.sh-act-job__sub {
+  font-size: 11px;
+  color: var(--ui-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sh-act-job__fail {
+  font-size: 11px;
+  color: rgb(var(--bad));
+}
+
+.sh-act-job__skip {
+  font-size: 11px;
+  color: var(--ui-subtle);
+}
+
 .sh-act-chip {
   display: flex;
   align-items: center;

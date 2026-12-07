@@ -1,5 +1,5 @@
 import { memo, type ReactNode, useState } from 'react';
-import { rpc, useSlice, useVisibleInterval } from '../core';
+import { rpc, useVisibleInterval } from '../core';
 import type { SleepKind } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import {
@@ -10,7 +10,6 @@ import {
   Meter,
   type MeterTone,
   MoonIcon,
-  UploadIcon,
 } from '../ui';
 import './MenuActivityRows.css';
 
@@ -87,31 +86,6 @@ export function ActivityBar({
     </div>
   );
 }
-
-export const MenuUploadBar = memo(function MenuUploadBar({ id }: { id: string }) {
-  const t = useT();
-  const upload = useSlice(`upload:${id}`, (u) => u);
-  if (!upload || upload.phase === 'done' || upload.phase === 'cancelled') return null;
-  const failed = upload.phase === 'failed';
-  const ratio = upload.total > 0 ? upload.sent / upload.total : 0;
-  const label = upload.title || t('activityUpload');
-
-  return (
-    <ActivityBar
-      ui="tray-menu-upload"
-      icon={<UploadIcon size={13} />}
-      title={label}
-      valueText={upload.total > 0 ? `${Math.round(ratio * 100)}%` : undefined}
-      ratio={failed ? 1 : ratio}
-      indeterminate={!failed && upload.total <= 0}
-      tone={failed ? 'danger' : 'info'}
-      onRetry={failed ? () => void rpc('library.upload_retry', { id }).catch(() => {}) : undefined}
-      retryLabel={t('retry')}
-      onCancel={() => void rpc('library.upload_cancel', { id }).catch(() => {})}
-      cancelLabel={t('cancel')}
-    />
-  );
-});
 
 export const MenuSleepRow = memo(function MenuSleepRow({
   kind,

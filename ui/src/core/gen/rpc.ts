@@ -2,12 +2,17 @@ export type AbBound = "a" | "b";
 export type AbLoop = { a: number, b?: number | null, };
 export type Access = "playable" | "preview" | "blocked" | "unknown";
 export type ActiveThemeSlice = { id: string | null, name: string | null, version: string | null, hash: string | null, css: string, assetBase: string, trying: boolean, verifying: boolean, };
+export type ActivityItem = { kind: ActivityKind, status: ActivityStatus, tone: ActivityTone, title: string | null, subtitle: string | null, badge: string | null, id: string | null, done: number, total: number | null, failed: number, skipped: number, pending: number, onlineCount: number, ratio: number | null, pct: number | null, indeterminate: boolean, canCancel: boolean, canRetry: boolean, sleepKind: SleepKind | null, sleepEndsAt: number | null, };
+export type ActivityKind = "bulk" | "sync" | "import" | "autoSync" | "upload" | "export" | "scan" | "relocate" | "update" | "room" | "sleep";
+export type ActivityStatus = "active" | "preparing" | "stopping" | "error";
+export type ActivityTone = "info" | "danger" | "accent";
+export type ActivityView = { items: Array<ActivityItem>, leadKind: ActivityKind | null, leadRatio: number | null, leadPct: number | null, hasError: boolean, totalCount: number, };
 export type Album = { id: string, title: string, kind: string, releaseYear?: number | null, coverUrl?: string | null, confidence: number, scPlaylistUrn?: string | null, primaryArtist?: AlbumArtist | null, artists: Array<AlbumArtist>, };
 export type AlbumArtist = { id: string, name: string, role: string, avatarUrl?: string | null, };
 export type AlbumArtistItem = { id: string, name: string, role: string, avatarRaw: string | null, };
 export type AlbumCastGroup = { role: string, items: Array<AlbumArtistItem>, };
 export type AlbumCastView = { total: number, groups: Array<AlbumCastGroup>, };
-export type AlbumExportArgs = { format: ExportFormat, };
+export type AlbumExportArgs = { format: ExportFormat, dialog?: PickText, };
 export type AlbumHeroView = { id: string, loaded: boolean, loading: boolean, fetching: boolean, error: string | null, offlineCopy: boolean, title: string, kind: string, coverRaw: string | null, verified: boolean, releaseYear: number | null, trackCount: number, availableCount: number, totalDurationMs: number, primaryArtist: AlbumArtistItem | null, featuredArtists: Array<AlbumArtistItem>, hasStar: boolean, aura: AuraPalette | null, scPlaylistUrn: string | null, };
 export type AlbumHoverArgs = { urn?: string, };
 export type AlbumKind = "album" | "ep" | "single" | "compilation";
@@ -198,13 +203,14 @@ export type Cluster = { id: ClusterId, tracks: Array<string>, neighbors: Array<C
 export type ClusterId = "wave" | "essence" | "vibe" | "neighbors" | "deep" | "forYou" | "topArtists" | "adjacent" | "freshDrops" | "sameVibe" | "deepCuts" | "sameArtist" | "featuredWith" | "fansAlso" | "discover";
 export type ClusterNeighbor = { artistId: string, artistName: string, avatarUrl?: string | null, trackUrn: string, };
 export type CollectionArgs = { scope: string, meta: CollectionMeta, tracks: Array<Track>, };
-export type CollectionExport = { scope: string, title: string, format: ExportFormat, status: ExportStatus, cancelling: boolean, total: number, done: number, failed: number, skipped: number, firstPath?: string | null, };
+export type CollectionExport = { scope: string, title: string, format: ExportFormat, status: ExportStatus, cancelling: boolean, total: number, done: number, failed: number, skipped: number, hasFile: boolean, };
+export type CollectionExportFormatArgs = { format: ExportFormat, };
 export type CollectionInfo = { state: CollectionState, waiting?: WaitKind | null, errorCode?: string | null, queuedSince?: string | null, waitingSince?: number | null, longAt?: number | null, retryAt: number, wait?: SyncWait | null, waitAt: number, syncedItems?: number | null, delivery?: Delivery | null, unreadable: boolean, trackCount?: number | null, };
 export type CollectionKind = "playlist" | "album";
 export type CollectionLikeView = { urn: string | null, liked: boolean, count: number | null, };
 export type CollectionMeta = { kind: CollectionKind, title: string, author: string, artworkUrl: string | null, };
 export type CollectionPlayView = { playingFrom: boolean, pausedFrom: boolean, activeIndex: number | null, total: number, };
-export type CollectionSaveView = { scope: string, title: string, total: number, saved: number, estimatedBytes: number, caching: boolean, cacheBusy: boolean, cacheDone: number, cacheTotal: number, cacheFailed: number, exportActive: boolean, exportBusy: boolean, exportCancelling: boolean, exportPreparing: boolean, exportDone: number, exportTotal: number, exportFailed: number, mp3Supported: boolean, };
+export type CollectionSaveView = { scope: string, title: string, total: number, saved: number, estimatedBytes: number, largeCollection: boolean, caching: boolean, cachePreparing: boolean, cacheBusy: boolean, cacheDone: number, cacheTotal: number, cacheFailed: number, cacheSkipped: number, exportActive: boolean, exportBusy: boolean, exportCancelling: boolean, exportPreparing: boolean, exportDone: number, exportTotal: number, exportFailed: number, exportSkipped: number, exportFormat: ExportFormat, mp3Supported: boolean, };
 export type CollectionState = "complete" | "syncing" | "stalled" | "refused";
 export type CollectionTrackItem = { key: string, urn: string, title: string, artist: string, artistUrn: string | null, albumId: string | null, coverRaw: string | null, durationMs: number, plays: number | null, likes: number | null, genreColor: string | null, rating: TrackRating | null, hasVideo: boolean, locked: boolean, wanted: boolean, };
 export type ColorArgs = { color: string, };
@@ -474,7 +480,7 @@ export type LibraryMoments = { track: string, durationMs: number, at?: number, }
 export type LibraryMountArgs = { mode: LibraryMountMode, section?: LibrarySection, };
 export type LibraryMountMode = "none" | "hub" | "collection";
 export type LibraryMoveSuperlike = { from: string, to: string, };
-export type LibraryNotice = { "kind": "superlikeLimit", urn: string, } | { "kind": "linkNeeded", relink: boolean, } | { "kind": "orderFailed", list: OrderList, changed: boolean, } | { "kind": "syncRetryFailed" } | { "kind": "uploadCancelled" } | { "kind": "playlistRenamed", urn: string, title: string, } | { "kind": "playlistDeleted", urn: string, } | { "kind": "playlistArranged", urn: string, message: string, undoLabel: string, } | { "kind": "playlistDupesRemoved", urn: string, message: string, undoLabel: string, } | { "kind": "commentDeleted", track: string, comment: string, message: string, undoLabel: string, durationMs: number, } | { "kind": "releasesReady", body: string, openLabel: string, };
+export type LibraryNotice = { "kind": "superlikeLimit", urn: string, } | { "kind": "linkNeeded", relink: boolean, } | { "kind": "orderFailed", list: OrderList, changed: boolean, } | { "kind": "syncRetryFailed" } | { "kind": "uploadCancelled" } | { "kind": "playlistRenamed", urn: string, title: string, } | { "kind": "playlistDeleted", urn: string, } | { "kind": "playlistArranged", urn: string, message: string, undoLabel: string, } | { "kind": "playlistDupesRemoved", urn: string, message: string, undoLabel: string, } | { "kind": "commentDeleted", track: string, comment: string, message: string, undoLabel: string, durationMs: number, } | { "kind": "releasesReady", body: string, openLabel: string, } | { "kind": "exportFinished", scope: string, title: string, format: ExportFormat, status: ExportStatus, total: number, done: number, failed: number, skipped: number, hasFile: boolean, };
 export type LibraryNoticeKind = "syncing" | "stalled" | "refused" | "failed";
 export type LibraryOrder = { list: OrderList, urn: string, target: OrderTarget, };
 export type LibraryOrderReset = { list: OrderList, };
@@ -882,7 +888,7 @@ export type PlaylistDropDupesArgs = { indices: Array<number>, };
 export type PlaylistDuplicateGroup = { keep: PlaylistDuplicateItem, copies: Array<PlaylistDuplicateItem>, };
 export type PlaylistDuplicateItem = { index: number, urn: string, title: string, artist: string, coverRaw: string | null, durationMs: number, rating: TrackRating | null, hasVideo: boolean, sameTrack: boolean, };
 export type PlaylistEditArgs = { title: string, description: string, };
-export type PlaylistExportArgs = { format: ExportFormat, };
+export type PlaylistExportArgs = { format: ExportFormat, dialog?: PickText, };
 export type PlaylistHeroView = { urn: string, loaded: boolean, loading: boolean, fetching: boolean, error: string | null, offlineCopy: boolean, title: string, kindKey: string, sharing: string | null, isOwner: boolean, isPinned: boolean, covers: Array<string>, trackCount: number, durationMs: number, lastModified: string | null, labelName: string | null, permalinkUrl: string | null, genres: Array<GenreShare>, delivery: Delivery | null, coverChange: CoverChange | null, canArrange: boolean, canShare: boolean, };
 export type PlaylistHoverArgs = { urn?: string, };
 export type PlaylistKind = "playlist" | "album" | "ep" | "single" | "compilation" | "unknown";
@@ -1114,7 +1120,7 @@ export type SettingsTranscodeView = { ffmpeg: string, incoming: number, incoming
 export type Sharing = "public" | "private" | "unknown";
 export type ShellOpenArgs = { open: boolean, };
 export type ShellState = { queueOpen: boolean, lyricsOpen: boolean, shortcutsOpen: boolean, soundOpen: boolean, soundSection: SoundSection, };
-export type ShellToast = { id: number, tone: ToastTone, key: string, text: string | null, actionRoute: string | null, actionKey: string | null, actionLabel: string | null, undoComment: string | null, importLink: string | null, };
+export type ShellToast = { id: number, tone: ToastTone, key: string, text: string | null, badge: string | null, counts: ToastCounts | null, actionRoute: string | null, actionKey: string | null, actionLabel: string | null, undoComment: string | null, importLink: string | null, };
 export type SkipReason = "disliked" | "hidden";
 export type SkipStuckAfterSec = 0 | 10 | 20 | 30 | 60;
 export type SleepKind = "time" | "track";
@@ -1188,6 +1194,7 @@ export type ThemePreview = { path: string, sha256: string, size: number, width: 
 export type ThemeScheme = "dark" | "white";
 export type Tier = "direct" | "relay" | "pro";
 export type TimelineBar = { key: string, plays: number, listenedMs: number, };
+export type ToastCounts = { ok: number, total: number, failed: number, skipped: number, };
 export type ToastIdArgs = { id: number, };
 export type ToastTone = "info" | "ok" | "warn" | "bad";
 export type TogetherBackdropKind = "none" | "preset" | "image";
@@ -1672,6 +1679,7 @@ export type Methods = {
   "library.dislike": { args: LibraryUrn, out: DislikeUndo };
   "library.export_cancel": { args: null, out: null };
   "library.export_pick": { args: LibraryExportPick, out: boolean };
+  "library.export_reveal": { args: null, out: boolean };
   "library.filter": { args: LibraryFilter, out: Array<string> };
   "library.follow": { args: LibraryToggle, out: boolean };
   "library.genre_aura": { args: LibraryGenreAura, out: GenreAura };
@@ -2066,6 +2074,7 @@ export type Methods = {
   "ui.artist_toggle_pin": { args: null, out: boolean };
   "ui.artist_toggle_wave_collapsed": { args: null, out: boolean };
   "ui.close_overlay": { args: null, out: ShellState };
+  "ui.collection_set_export_format": { args: CollectionExportFormatArgs, out: ExportFormat };
   "ui.discover_more": { args: null, out: null };
   "ui.discover_mount": { args: DiscoverMountArgs, out: null };
   "ui.discover_play_album": { args: DiscoverIdArgs, out: boolean };
@@ -2438,6 +2447,7 @@ export type Slices = {
   "themes.look": LookSlice;
   "themes.trial": TrialSlice;
   "tray.status": TrayStatus;
+  "ui.activity": ActivityView;
   "ui.album_cast": AlbumCastView;
   "ui.album_hero": AlbumHeroView;
   "ui.album_like": CollectionLikeView;
@@ -2596,6 +2606,7 @@ export type Families = {
 
 export type Events = {
   "api.refused": Refusal;
+  "cache.bulk_finished": BulkProgress;
   "chat.drop_notice": ChatDropNotice;
   "chat.open": ChatOpened;
   "import.notice": ImportNotice;

@@ -1,17 +1,17 @@
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use sc_app::{App, Builder, Slice};
 use sc_rpc::RpcError;
-use serde::{Deserialize, Serialize};
 use tokio::runtime::Handle;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
-use ts_rs::TS;
 
-use crate::ui_settings::SoundSection;
-use crate::ui_toasts::toast_from_event;
+pub use crate::ui_shell_types::{
+    ShellOpenArgs, ShellState, ShellToast, SoundSectionArgs, ToastCounts, ToastIdArgs, ToastTone,
+};
+use crate::ui_toasts::{ToastSpec, toast_from_event};
 
 pub const UI_SHELL_KEY: &str = "ui.shell";
 pub const UI_TOASTS_KEY: &str = "ui.toasts";
@@ -19,64 +19,13 @@ pub const UI_TOASTS_KEY: &str = "ui.toasts";
 const MAX_TOASTS: usize = 4;
 const TOAST_TTL: Duration = Duration::from_millis(4500);
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub struct ShellState {
-    pub queue_open: bool,
-    pub lyrics_open: bool,
-    pub shortcuts_open: bool,
-    pub sound_open: bool,
-    pub sound_section: SoundSection,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct ShellOpenArgs {
-    pub open: bool,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct SoundSectionArgs {
-    pub section: SoundSection,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "lowercase")]
-pub enum ToastTone {
-    Info,
-    Ok,
-    Warn,
-    Bad,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub struct ShellToast {
-    #[ts(type = "number")]
-    pub id: u64,
-    pub tone: ToastTone,
-    pub key: String,
-    pub text: Option<String>,
-    pub action_route: Option<String>,
-    pub action_key: Option<String>,
-    pub action_label: Option<String>,
-    pub undo_comment: Option<String>,
-    pub import_link: Option<String>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct ToastIdArgs {
-    #[ts(type = "number")]
-    pub id: u64,
-}
-
 #[derive(Clone)]
 struct ShellController {
     state: Arc<Mutex<ShellState>>,
     shell_slice: Slice<ShellState>,
     toasts: Arc<Mutex<Vec<ShellToast>>>,
+    pending: Arc<Mutex<Vec<ToastSpec>>>,
+    drawing: Arc<AtomicBool>,
     toasts_slice: Slice<Vec<ShellToast>>,
     next_id: Arc<AtomicU64>,
     runtime: Handle,
@@ -92,34 +41,66 @@ impl ShellController {
         next
     }
 
-    fn push_toast(&self, spec: crate::ui_toasts::ToastSpec) {
-        let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
-        let ttl = spec.ttl.unwrap_or(TOAST_TTL);
-        let toast = ShellToast {
-            id,
-            tone: spec.tone,
-            key: spec.key,
-            text: spec.text,
-            action_route: spec.action_route,
-            action_key: spec.action_key,
-            action_label: spec.action_label,
-            undo_comment: spec.undo_comment,
-            import_link: spec.import_link,
-        };
+    fn set_drawing(&self, visible: bool) {
+        self.drawing.store(visible, Ordering::Release);
+        if visible {
+            let queued = {
+                let mut pending = self.pending.lock().unwrap_or_else(PoisonError::into_inner);
+                std::mem::take(&mut *pending)
+            };
+            if !queued.is_empty() {
+                self.push_toasts_now(queued);
+            }
+        }
+    }
+
+    fn push_toast(&self, spec: ToastSpec) {
+        if !self.drawing.load(Ordering::Acquire) {
+            let mut pending = self.pending.lock().unwrap_or_else(PoisonError::into_inner);
+            pending.push(spec);
+            while pending.len() > MAX_TOASTS {
+                pending.remove(0);
+            }
+            return;
+        }
+        self.push_toasts_now(vec![spec]);
+    }
+
+    fn push_toasts_now(&self, specs: Vec<ToastSpec>) {
+        let mut timers = Vec::with_capacity(specs.len());
         let next = {
             let mut guard = self.toasts.lock().unwrap_or_else(PoisonError::into_inner);
-            guard.push(toast);
+            for spec in specs {
+                let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
+                let ttl = spec.ttl.unwrap_or(TOAST_TTL);
+                guard.push(ShellToast {
+                    id,
+                    tone: spec.tone,
+                    key: spec.key,
+                    text: spec.text,
+                    badge: spec.badge,
+                    counts: spec.counts,
+                    action_route: spec.action_route,
+                    action_key: spec.action_key,
+                    action_label: spec.action_label,
+                    undo_comment: spec.undo_comment,
+                    import_link: spec.import_link,
+                });
+                timers.push((id, ttl));
+            }
             while guard.len() > MAX_TOASTS {
                 guard.remove(0);
             }
             guard.clone()
         };
         self.toasts_slice.set(next);
-        let this = self.clone();
-        self.runtime.spawn(async move {
-            tokio::time::sleep(ttl).await;
-            this.dismiss_toast(id);
-        });
+        for (id, ttl) in timers {
+            let this = self.clone();
+            self.runtime.spawn(async move {
+                tokio::time::sleep(ttl).await;
+                this.dismiss_toast(id);
+            });
+        }
     }
 
     fn dismiss_toast(&self, id: u64) {
@@ -140,10 +121,14 @@ pub fn register(app: &mut Builder) -> AbortHandle {
     let initial = ShellState::default();
     let shell_slice = app.slice(UI_SHELL_KEY, initial);
     let toasts_slice = app.slice(UI_TOASTS_KEY, Vec::<ShellToast>::new());
+    let mut drawing = app.watch_drawing();
+    let initial_drawing = *drawing.borrow();
     let controller = ShellController {
         state: Arc::new(Mutex::new(initial)),
         shell_slice,
         toasts: Arc::new(Mutex::new(Vec::new())),
+        pending: Arc::new(Mutex::new(Vec::new())),
+        drawing: Arc::new(AtomicBool::new(initial_drawing)),
         toasts_slice,
         next_id: Arc::new(AtomicU64::new(0)),
         runtime: app.runtime().clone(),
@@ -163,39 +148,27 @@ pub fn register(app: &mut Builder) -> AbortHandle {
     app.method("ui.dismiss_toast", dismiss_toast);
 
     let store = app.store().clone();
-    let mut drawing = app.watch_drawing();
+    let mut events = store.bus().subscribe_events();
     app.runtime()
         .spawn(async move {
-            let mut events = (*drawing.borrow()).then(|| store.bus().subscribe_events());
             loop {
-                if let Some(rx) = events.as_mut() {
-                    tokio::select! {
-                        biased;
-                        changed = drawing.changed() => {
-                            if changed.is_err() {
-                                return;
-                            }
-                            if !*drawing.borrow_and_update() {
-                                events = None;
+                tokio::select! {
+                    biased;
+                    changed = drawing.changed() => {
+                        if changed.is_err() {
+                            return;
+                        }
+                        controller.set_drawing(*drawing.borrow_and_update());
+                    }
+                    msg = events.recv() => match msg {
+                        Ok(event) => {
+                            if let Some(spec) = toast_from_event(&store, &event.name, &event.payload) {
+                                controller.push_toast(spec);
                             }
                         }
-                        msg = rx.recv() => match msg {
-                            Ok(event) => {
-                                if let Some(spec) = toast_from_event(&store, &event.name, &event.payload) {
-                                    controller.push_toast(spec);
-                                }
-                            }
-                            Err(RecvError::Closed) => return,
-                            Err(RecvError::Lagged(_)) => {}
-                        },
-                    }
-                } else {
-                    if drawing.changed().await.is_err() {
-                        return;
-                    }
-                    if *drawing.borrow_and_update() {
-                        events = Some(store.bus().subscribe_events());
-                    }
+                        Err(RecvError::Closed) => return,
+                        Err(RecvError::Lagged(_)) => {}
+                    },
                 }
             }
         })
@@ -283,15 +256,12 @@ async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
     }))
 }
 
-pub(crate) fn push_toast_spec(app: &App, spec: crate::ui_toasts::ToastSpec) {
+pub(crate) fn push_toast_spec(app: &App, spec: ToastSpec) {
     app.state::<ShellController>().push_toast(spec);
 }
 
 pub(crate) fn push_toast(app: &App, tone: ToastTone, key: &str, text: Option<String>) {
-    push_toast_spec(
-        app,
-        crate::ui_toasts::ToastSpec::simple(tone, key.to_owned(), text),
-    );
+    push_toast_spec(app, ToastSpec::simple(tone, key.to_owned(), text));
 }
 
 async fn dismiss_toast(app: App, args: ToastIdArgs) -> Result<(), RpcError> {
