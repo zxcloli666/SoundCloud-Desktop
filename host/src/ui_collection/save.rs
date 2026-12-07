@@ -184,7 +184,7 @@ pub fn build_save_view(
         title: title.to_owned(),
         total: count,
         saved,
-        estimated_bytes: estimate_bytes(durations_ms, count, cache.requested_quality()),
+        estimated_bytes: estimate_bytes(durations_ms, count, crate::prefs::requested_quality(app)),
         large_collection: count > LARGE_COLLECTION,
         caching,
         cache_preparing,
