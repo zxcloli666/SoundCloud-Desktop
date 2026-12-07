@@ -1,0 +1,20 @@
+[package]
+name = "scd-paint"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "CPU scene renderer for native mini-player, tray menu, dialogs, installers and theme previews"
+
+[dependencies]
+cosmic-text = { version = "0.19.0", default-features = false, features = ["std", "swash", "fontconfig", "shape-run-cache"] }
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
+lru = "0.19.2"
+resvg = { version = "0.50.0", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"
+tiny-skia = { version = "0.12.0", default-features = false, features = ["std", "simd", "png-format"] }
+usvg = { version = "0.50.0", default-features = false }
+
+[dev-dependencies]
+png = "0.18.1"

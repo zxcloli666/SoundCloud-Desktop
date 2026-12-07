@@ -1,0 +1,47 @@
+[package]
+name = "scd-surface"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Native OS window and per-pixel alpha presentation layer for scd-paint over a tao event loop"
+
+[dependencies]
+accesskit = "0.25.2"
+raw-window-handle = "0.6.2"
+scd-paint = { path = "../scd-paint" }
+tao = "0.38.0"
+thiserror = "2.0.21"
+tracing = "0.1.44"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+accesskit_macos = "0.27.3"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "objc2-quartz-core", "NSAppearance", "NSApplication", "NSColor", "NSEvent", "NSGraphics", "NSPanel", "NSResponder", "NSScreen", "NSTrackingArea", "NSView", "NSVisualEffectView", "NSWindow"] }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFCGTypes", "CFData", "CFDictionary", "CFNumber", "CFString"] }
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["std", "CGColorSpace", "CGDataProvider", "CGDirectDisplay", "CGImage"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "NSArray", "NSGeometry", "NSObject", "NSRunLoop", "NSString", "NSThread"] }
+objc2-io-surface = { version = "0.3.2", default-features = false, features = ["std", "IOSurfaceBase", "IOSurfaceRef", "IOSurfaceTypes", "libc", "objc2-core-foundation"] }
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "CADisplayLink", "CAFrameRateRange", "CALayer", "CATransaction"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+accesskit_windows = "0.35.3"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_DirectComposition", "Win32_Graphics_Dwm", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi", "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows-registry = "0.6"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+accesskit_unix = { version = "0.24.2", default-features = false, features = ["async-io"] }
+libc = "0.2"
+memmap2 = "0.9"
+wayland-backend = { version = "0.3", features = ["client_system", "dlopen"] }
+wayland-client = { version = "0.31", features = ["system", "dlopen"] }
+wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
+wayland-protocols-plasma = { version = "0.3", features = ["client"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+x11rb = { version = "0.13", features = ["shape", "render", "shm"] }
+
+[dev-dependencies]
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSRunningApplication", "NSWorkspace"] }
