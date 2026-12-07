@@ -8,14 +8,15 @@ use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use scd_paint::Rect;
 use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
-use windows::Win32::Foundation::HWND;
+use windows::Win32::Foundation::{COLORREF, HWND};
 use windows::Win32::UI::Shell::{RemoveWindowSubclass, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GWL_EXSTYLE, GWL_STYLE, GetWindowLongPtrW, HWND_NOTOPMOST, HWND_TOPMOST, SW_HIDE, SW_SHOW,
-    SW_SHOWNOACTIVATE, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowLongPtrW,
-    SetWindowPos, ShowWindow, WS_BORDER, WS_CAPTION, WS_DLGFRAME, WS_EX_APPWINDOW,
-    WS_EX_CLIENTEDGE, WS_EX_DLGMODALFRAME, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
-    WS_EX_TRANSPARENT, WS_EX_WINDOWEDGE, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+    GWL_EXSTYLE, GWL_STYLE, GetWindowLongPtrW, HWND_NOTOPMOST, HWND_TOPMOST, LWA_ALPHA, SW_HIDE,
+    SW_SHOW, SW_SHOWNOACTIVATE, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+    SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos, ShowWindow, WS_BORDER, WS_CAPTION,
+    WS_DLGFRAME, WS_EX_APPWINDOW, WS_EX_CLIENTEDGE, WS_EX_DLGMODALFRAME, WS_EX_LAYERED,
+    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_EX_WINDOWEDGE,
+    WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
 };
 
 use crate::a11y::{A11yShared, CallbackActionHandler, SharedActivation};
@@ -228,8 +229,9 @@ impl PlatformSurface {
             style = (style & !chrome) | WS_POPUP.0 as isize;
             let _ = SetWindowLongPtrW(self.hwnd, GWL_STYLE, style);
 
+            let is_dcomp = matches!(self.presenter, Presenter::DComp(_));
             let mut ex = GetWindowLongPtrW(self.hwnd, GWL_EXSTYLE);
-            let managed = (WS_EX_NOACTIVATE.0
+            let mut managed = (WS_EX_NOACTIVATE.0
                 | WS_EX_TOPMOST.0
                 | WS_EX_TOOLWINDOW.0
                 | WS_EX_APPWINDOW.0
@@ -237,6 +239,9 @@ impl PlatformSurface {
                 | WS_EX_WINDOWEDGE.0
                 | WS_EX_CLIENTEDGE.0
                 | WS_EX_DLGMODALFRAME.0) as isize;
+            if is_dcomp {
+                managed |= WS_EX_LAYERED.0 as isize;
+            }
             ex &= !managed;
             ex |= if self.mode == WindowMode::OverlayNoFocus {
                 (WS_EX_NOACTIVATE.0 | WS_EX_TOPMOST.0 | WS_EX_TOOLWINDOW.0) as isize
@@ -247,8 +252,14 @@ impl PlatformSurface {
             };
             if self.click_through {
                 ex |= WS_EX_TRANSPARENT.0 as isize;
+                if is_dcomp {
+                    ex |= WS_EX_LAYERED.0 as isize;
+                }
             }
             let _ = SetWindowLongPtrW(self.hwnd, GWL_EXSTYLE, ex);
+            if is_dcomp && self.click_through {
+                let _ = SetLayeredWindowAttributes(self.hwnd, COLORREF(0), 255, LWA_ALPHA);
+            }
             let z = if self.mode == WindowMode::OverlayNoFocus {
                 HWND_TOPMOST
             } else {
