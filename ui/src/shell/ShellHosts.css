@@ -40,7 +40,7 @@
 
 .sh-toasts {
   position: fixed;
-  right: 18px;
+  right: calc(var(--right-float, 0px) + 18px);
   bottom: calc(var(--dock-height) + 18px);
   z-index: 110;
   display: flex;

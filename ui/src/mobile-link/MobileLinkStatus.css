@@ -204,7 +204,7 @@
 .ml-island-wrap {
   position: fixed;
   bottom: calc(var(--dock-height) + 45px);
-  left: calc(50% - var(--right-dock) / 2);
+  left: calc(50% - var(--right-float) / 2);
   transform: translateX(-50%);
   z-index: 70;
 }

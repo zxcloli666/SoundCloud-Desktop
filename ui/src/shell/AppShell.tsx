@@ -137,7 +137,9 @@ export const AppShell = memo(function AppShell() {
           <VoiceHost />
           <MobileLinkHost />
           <DropImportOverlay />
-          <StarMomentsHost />
+          <ProfileScope id="star-moments">
+            <StarMomentsHost />
+          </ProfileScope>
           <ImportHost />
           <UploadTrackDialog />
           {authenticated && <NewsToast />}

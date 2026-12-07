@@ -2,7 +2,7 @@
   pointer-events: none;
   position: fixed;
   bottom: calc(var(--dock-height, 92px) + 6px);
-  left: calc(50% - var(--right-dock, 0px) / 2);
+  left: calc(50% - var(--right-float, 0px) / 2);
   transform: translateX(-50%);
   z-index: 70;
 }

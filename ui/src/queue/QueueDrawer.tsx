@@ -20,6 +20,9 @@ import './QueueList.css';
 import './QueueRow.css';
 
 const QUEUE_DOCK_WIDTH = 380;
+const QUEUE_OVERLAY_MIN = 360;
+const QUEUE_OVERLAY_MAX = 420;
+const QUEUE_OVERLAY_GAP = 8;
 const PAGE_MIN_WIDTH = 600;
 const SIDEBAR_EXPANDED = 228;
 const SIDEBAR_COLLAPSED = 68;
@@ -38,14 +41,21 @@ function useQueueDock(open: boolean): boolean {
   const vw = useSyncExternalStore(subscribeResize, readViewportWidth, () => 1280);
   const sidebar = collapsed ? SIDEBAR_COLLAPSED : SIDEBAR_EXPANDED;
   const beside = vw - sidebar - QUEUE_DOCK_WIDTH >= PAGE_MIN_WIDTH;
-  const width = open && beside ? QUEUE_DOCK_WIDTH : 0;
+  const dockWidth = open && beside ? QUEUE_DOCK_WIDTH : 0;
+  const overlayWidth =
+    Math.round(Math.min(QUEUE_OVERLAY_MAX, Math.max(QUEUE_OVERLAY_MIN, vw * 0.25))) +
+    QUEUE_OVERLAY_GAP;
+  const floatWidth = !open ? 0 : beside ? QUEUE_DOCK_WIDTH : overlayWidth;
 
   useLayoutEffect(() => {
-    document.documentElement.style.setProperty('--right-dock', `${width}px`);
+    const root = document.documentElement.style;
+    root.setProperty('--right-dock', `${dockWidth}px`);
+    root.setProperty('--right-float', `${floatWidth}px`);
     return () => {
-      document.documentElement.style.setProperty('--right-dock', '0px');
+      root.setProperty('--right-dock', '0px');
+      root.setProperty('--right-float', '0px');
     };
-  }, [width]);
+  }, [dockWidth, floatWidth]);
 
   return beside;
 }

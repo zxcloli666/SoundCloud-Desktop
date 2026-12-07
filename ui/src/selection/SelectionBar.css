@@ -1,6 +1,6 @@
 .sel-bar-wrap {
   position: fixed;
-  left: calc(50% - var(--right-dock, 0px) / 2);
+  left: calc(50% - var(--right-float, 0px) / 2);
   bottom: calc(var(--dock-height) - 11px);
   z-index: 90;
   transform: translateX(-50%);
