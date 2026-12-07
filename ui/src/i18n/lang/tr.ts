@@ -20,6 +20,7 @@ import { systemTr } from '../locales/system/tr';
 import { togetherTr } from '../locales/together/tr';
 import { tr as baseTr } from '../locales/tr';
 import { trackTr } from '../locales/track/tr';
+import { voiceSettingsTr } from '../locales/voice/settings/tr';
 import { voiceTr } from '../locales/voice/tr';
 import type { Messages } from './en';
 
@@ -44,6 +45,7 @@ const tr: Messages = {
   ...importTr,
   ...togetherTr,
   ...voiceTr,
+  ...voiceSettingsTr,
   ...queueTr,
   ...chatShellTr,
   ...chatExtraTr,

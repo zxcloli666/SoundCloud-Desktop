@@ -21,6 +21,7 @@ import { systemEn } from '../locales/system/en';
 import { togetherEn } from '../locales/together/en';
 import { trackEn } from '../locales/track/en';
 import { voiceEn } from '../locales/voice/en';
+import { voiceSettingsEn } from '../locales/voice/settings/en';
 
 export const en = {
   ...baseEn,
@@ -43,6 +44,7 @@ export const en = {
   ...importEn,
   ...togetherEn,
   ...voiceEn,
+  ...voiceSettingsEn,
   ...queueEn,
   ...chatShellEn,
   ...chatExtraEn,

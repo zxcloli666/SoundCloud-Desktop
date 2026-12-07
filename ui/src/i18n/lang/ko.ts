@@ -21,6 +21,7 @@ import { systemKo } from '../locales/system/ko';
 import { togetherKo } from '../locales/together/ko';
 import { trackKo } from '../locales/track/ko';
 import { voiceKo } from '../locales/voice/ko';
+import { voiceSettingsKo } from '../locales/voice/settings/ko';
 import type { Messages } from './en';
 
 const ko: Messages = {
@@ -44,6 +45,7 @@ const ko: Messages = {
   ...importKo,
   ...togetherKo,
   ...voiceKo,
+  ...voiceSettingsKo,
   ...queueKo,
   ...chatShellKo,
   ...chatExtraKo,

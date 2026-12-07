@@ -21,6 +21,7 @@ import { systemEs } from '../locales/system/es';
 import { togetherEs } from '../locales/together/es';
 import { trackEs } from '../locales/track/es';
 import { voiceEs } from '../locales/voice/es';
+import { voiceSettingsEs } from '../locales/voice/settings/es';
 import type { Messages } from './en';
 
 const es: Messages = {
@@ -44,6 +45,7 @@ const es: Messages = {
   ...importEs,
   ...togetherEs,
   ...voiceEs,
+  ...voiceSettingsEs,
   ...queueEs,
   ...chatShellEs,
   ...chatExtraEs,

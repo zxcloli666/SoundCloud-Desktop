@@ -21,6 +21,7 @@ import { systemFr } from '../locales/system/fr';
 import { togetherFr } from '../locales/together/fr';
 import { trackFr } from '../locales/track/fr';
 import { voiceFr } from '../locales/voice/fr';
+import { voiceSettingsFr } from '../locales/voice/settings/fr';
 import type { Messages } from './en';
 
 const fr: Messages = {
@@ -44,6 +45,7 @@ const fr: Messages = {
   ...importFr,
   ...togetherFr,
   ...voiceFr,
+  ...voiceSettingsFr,
   ...queueFr,
   ...chatShellFr,
   ...chatExtraFr,

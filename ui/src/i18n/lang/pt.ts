@@ -21,6 +21,7 @@ import { systemPt } from '../locales/system/pt';
 import { togetherPt } from '../locales/together/pt';
 import { trackPt } from '../locales/track/pt';
 import { voicePt } from '../locales/voice/pt';
+import { voiceSettingsPt } from '../locales/voice/settings/pt';
 import type { Messages } from './en';
 
 const pt: Messages = {
@@ -44,6 +45,7 @@ const pt: Messages = {
   ...importPt,
   ...togetherPt,
   ...voicePt,
+  ...voiceSettingsPt,
   ...queuePt,
   ...chatShellPt,
   ...chatExtraPt,

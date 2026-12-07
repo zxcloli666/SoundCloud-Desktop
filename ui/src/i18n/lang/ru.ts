@@ -21,6 +21,7 @@ import { systemRu } from '../locales/system/ru';
 import { togetherRu } from '../locales/together/ru';
 import { trackRu } from '../locales/track/ru';
 import { voiceRu } from '../locales/voice/ru';
+import { voiceSettingsRu } from '../locales/voice/settings/ru';
 import type { Messages } from './en';
 
 const ru: Messages = {
@@ -44,6 +45,7 @@ const ru: Messages = {
   ...importRu,
   ...togetherRu,
   ...voiceRu,
+  ...voiceSettingsRu,
   ...queueRu,
   ...chatShellRu,
   ...chatExtraRu,
