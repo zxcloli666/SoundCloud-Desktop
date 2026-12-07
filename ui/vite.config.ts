@@ -12,11 +12,30 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    rollupOptions: {
+    manifest: true,
+    rolldownOptions: {
       input: {
         main: 'index.html',
         tray: 'tray.html',
         trayMenu: 'tray-menu.html',
+      },
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-core',
+              minShareCount: 2,
+              test: /\/(node_modules|src\/(core|i18n|router|ui\/|ErrorBoundary))/,
+              priority: 20,
+            },
+            {
+              name: 'app-shell',
+              test: /\/src\/App\.tsx$/,
+              includeDependenciesRecursively: true,
+              priority: 10,
+            },
+          ],
+        },
       },
     },
   },

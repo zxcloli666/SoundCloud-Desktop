@@ -1,14 +1,19 @@
 [package]
-name = "scd-shell-tauri"
+name = "scd-shell-native"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Tauri shell: one window on the local host url"
-build = "build.rs"
+description = "Native tao + wry shell for SoundCloud Desktop"
+default-run = "soundcloud-desktop"
 
-[build-dependencies]
-tauri-build = "2.7.3"
+[[bin]]
+name = "soundcloud-desktop"
+path = "src/bin/soundcloud-desktop.rs"
+
+[[bin]]
+name = "scd-native-dev"
+path = "src/bin/scd-native-dev.rs"
 
 [dependencies]
 async-trait = "0.1"
@@ -23,10 +28,21 @@ scd-dialogs = { path = "../../utils/scd-dialogs" }
 scd-host = { path = "../../host" }
 scd-opener = { path = "../../utils/scd-opener" }
 scd-settings = { path = "../../utils/scd-settings" }
+scd-themes = { path = "../../utils/scd-themes" }
 scd-tray = { path = "../../utils/scd-tray" }
-tauri = { version = "2.12.4", features = ["macos-private-api"] }
-tokio = { version = "1", features = ["sync", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tao = "0.38"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
 tracing = "0.1.44"
+url = "2"
+wry = "0.58"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+muda = "0.22"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
 
 [dev-dependencies]
-tokio = { version = "1", features = ["sync", "rt", "macros"] }
+tempfile = "3"

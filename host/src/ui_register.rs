@@ -3,6 +3,7 @@ use tokio::task::AbortHandle;
 
 pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> App {
     tasks.push(crate::ui_shell::register(&mut builder));
+    crate::ui_scroll::register(&mut builder);
     tasks.push(crate::ui_player::register(&mut builder));
     let perf = crate::ui_perf::register(&mut builder);
     let scene = crate::ui_scene::register(&mut builder);

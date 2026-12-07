@@ -1,0 +1,35 @@
+use scd_dialogs::RawParent;
+use scd_tray::{PopoverTrigger, TrayAnchor};
+
+use crate::pay_visit::OpenPayRequest;
+use crate::window_port::WindowCmd;
+
+pub(crate) enum UserEvent {
+    MainThread(Box<dyn FnOnce() + Send>),
+    DialogParent(Box<dyn FnOnce(Option<RawParent>) + Send>),
+    WindowCmd(WindowCmd),
+    ShowMain,
+    HideMain,
+    SetTitle(String),
+    SetBackground(String),
+    ApplyZoom,
+    MainPageLoaded,
+    MainFirstPaint,
+    BlurSettle(u64),
+    TogglePopover {
+        anchor: TrayAnchor,
+        trigger: PopoverTrigger,
+    },
+    HidePopover,
+    StartPopoverDrag,
+    PopoverDpr(f64),
+    ToggleMenu {
+        anchor: TrayAnchor,
+    },
+    HideMenu,
+    OpenPayPage(OpenPayRequest),
+    ClosePayPage(Option<u64>),
+    #[cfg(target_os = "linux")]
+    SetIcon(sc_app_icon::IconRgba),
+    Quit,
+}

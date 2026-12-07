@@ -42,6 +42,49 @@ impl Host {
         NavigationPolicy::loopback(self.server.port(), self.dev_ui.as_deref())
     }
 
+    pub fn current_route(&self) -> Option<String> {
+        let raw = self.app.store().get(crate::UI_ROUTE_KEY)?;
+        let pathname = raw.value.get("pathname")?.as_str()?;
+        let normalized = crate::ui_scroll::normalize_pathname(pathname);
+        (normalized != "/").then_some(normalized)
+    }
+
+    pub fn issue_main_url(&self) -> String {
+        let path = self
+            .current_route()
+            .filter(|route| !route.rsplit('/').next().is_some_and(|s| s.contains('.')))
+            .unwrap_or_else(|| "/".to_owned());
+        self.server.issue_url_for(&path, Scope::Main)
+    }
+
+    pub fn issue_main_boot(&self) -> (String, String) {
+        let path = self
+            .current_route()
+            .filter(|route| !route.rsplit('/').next().is_some_and(|s| s.contains('.')))
+            .unwrap_or_else(|| "/".to_owned());
+        self.server.issue_boot_url(&path, Scope::Main)
+    }
+
+    pub fn auth_header_name(&self) -> &'static str {
+        scd_http::AUTH_HEADER
+    }
+
+    pub fn set_route_from_tray(&self, route: &str) {
+        let clean = route.trim().trim_start_matches('/');
+        let pathname = match clean {
+            "" | "home" => "/home".to_owned(),
+            "settings" => "/settings".to_owned(),
+            "offline" | "downloads" => "/offline".to_owned(),
+            "star" => "/star".to_owned(),
+            "library" => "/library".to_owned(),
+            "chats" | "rooms" => "/chats".to_owned(),
+            other => format!("/{other}"),
+        };
+        self.app
+            .state::<crate::ui_voice::VoiceUiController>()
+            .set_route(&self.app, pathname);
+    }
+
     pub fn issue_tray_url(&self) -> String {
         self.server.issue_url_for(TRAY_PATH, Scope::Main)
     }

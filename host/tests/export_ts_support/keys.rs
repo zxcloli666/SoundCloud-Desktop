@@ -122,6 +122,7 @@ pub const SLICES: &[&str] = &[
     sc_chat_app::EMBEDS_FAMILY,
     sc_chat_app::DROP_KEY,
     scd_host::UI_SHELL_KEY,
+    scd_host::UI_SCROLL_KEY,
     scd_host::UI_TOASTS_KEY,
     scd_host::UI_ACTIVITY_KEY,
     scd_host::UI_PERF_KEY,

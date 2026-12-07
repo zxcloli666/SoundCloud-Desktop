@@ -1,0 +1,52 @@
+import { authTr } from '../locales/auth/tr';
+import { chatExtraTr } from '../locales/chat/extra/tr';
+import { chatShellTr } from '../locales/chat/shell/tr';
+import { collectionTr } from '../locales/collection/tr';
+import { discoverTr } from '../locales/discover/tr';
+import { importTr } from '../locales/import/tr';
+import { libraryTr } from '../locales/library/tr';
+import { lyricsTr } from '../locales/lyrics/tr';
+import { offlineTr } from '../locales/offline/tr';
+import { peopleTr } from '../locales/people/tr';
+import { queueTr } from '../locales/queue/tr';
+import { searchTr } from '../locales/search/tr';
+import { settingsCoreTr } from '../locales/settings/core/tr';
+import { settingsExtraTr } from '../locales/settings/extra/tr';
+import { settingsParityTr } from '../locales/settings/parity/tr';
+import { soundTr } from '../locales/sound/tr';
+import { starCoreTr } from '../locales/star/core/tr';
+import { starManageTr } from '../locales/star/manage/tr';
+import { systemTr } from '../locales/system/tr';
+import { togetherTr } from '../locales/together/tr';
+import { tr as baseTr } from '../locales/tr';
+import { trackTr } from '../locales/track/tr';
+import { voiceTr } from '../locales/voice/tr';
+import type { Messages } from './en';
+
+const tr: Messages = {
+  ...baseTr,
+  ...authTr,
+  ...systemTr,
+  ...libraryTr,
+  ...offlineTr,
+  ...searchTr,
+  ...collectionTr,
+  ...trackTr,
+  ...lyricsTr,
+  ...discoverTr,
+  ...peopleTr,
+  ...soundTr,
+  ...starCoreTr,
+  ...starManageTr,
+  ...settingsCoreTr,
+  ...settingsExtraTr,
+  ...settingsParityTr,
+  ...importTr,
+  ...togetherTr,
+  ...voiceTr,
+  ...queueTr,
+  ...chatShellTr,
+  ...chatExtraTr,
+};
+
+export default tr;

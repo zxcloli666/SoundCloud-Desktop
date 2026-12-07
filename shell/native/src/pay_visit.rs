@@ -1,19 +1,11 @@
 use std::future::Future;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use async_trait::async_trait;
-use sc_pay::{PayPageJudge, PayWindow, PayWindowEnd};
-use tauri::webview::{NewWindowResponse, PageLoadEvent};
-use tauri::{AppHandle, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use sc_pay::{PayPageJudge, PayWindowEnd};
 use tokio::sync::oneshot;
+use url::Url;
 
-const LABEL: &str = "pay-page";
-const TITLE: &str = "SoundCloud Desktop";
-const SIZE: (f64, f64) = (480.0, 760.0);
-const MIN_SIZE: (f64, f64) = (360.0, 520.0);
-
-trait Judge: Clone + Send + Sync + 'static {
+pub(crate) trait Judge: Clone + Send + Sync + 'static {
     fn allows(&self, url: &str) -> bool;
 
     fn check(&self, url: String) -> impl Future<Output = bool> + Send;
@@ -30,13 +22,13 @@ impl Judge for PayPageJudge {
 }
 
 #[derive(Clone)]
-struct Visit<J> {
+pub(crate) struct Visit<J = PayPageJudge> {
     judge: J,
     end: Arc<Mutex<Option<oneshot::Sender<PayWindowEnd>>>>,
 }
 
 impl<J: Judge> Visit<J> {
-    fn new(judge: J) -> (Self, oneshot::Receiver<PayWindowEnd>) {
+    pub(crate) fn new(judge: J) -> (Self, oneshot::Receiver<PayWindowEnd>) {
         let (end, ended) = oneshot::channel();
         let visit = Self {
             judge,
@@ -45,7 +37,7 @@ impl<J: Judge> Visit<J> {
         (visit, ended)
     }
 
-    fn navigates(&self, url: &Url) -> bool {
+    pub(crate) fn navigates(&self, url: &Url) -> bool {
         let allowed = self.judge.allows(url.as_str());
         if !allowed {
             tracing::warn!(
@@ -57,13 +49,13 @@ impl<J: Judge> Visit<J> {
         allowed
     }
 
-    async fn loaded(self, url: String) {
+    pub(crate) async fn loaded(self, url: String) {
         if self.judge.check(url).await {
             self.end(PayWindowEnd::Done);
         }
     }
 
-    fn end(&self, how: PayWindowEnd) {
+    pub(crate) fn end(&self, how: PayWindowEnd) {
         let end = self
             .end
             .lock()
@@ -75,85 +67,10 @@ impl<J: Judge> Visit<J> {
     }
 }
 
-struct Shown(WebviewWindow);
-
-impl Drop for Shown {
-    fn drop(&mut self) {
-        let _ = self.0.destroy();
-    }
-}
-
-pub struct PayPage {
-    app: AppHandle,
-    shown: Mutex<Option<WebviewWindow>>,
-    opened: AtomicU64,
-}
-
-impl PayPage {
-    pub fn new(app: AppHandle) -> Self {
-        Self {
-            app,
-            shown: Mutex::new(None),
-            opened: AtomicU64::new(0),
-        }
-    }
-}
-
-#[async_trait]
-impl PayWindow for PayPage {
-    async fn open(&self, url: String, judge: PayPageJudge) -> PayWindowEnd {
-        let Ok(page) = Url::parse(&url) else {
-            return PayWindowEnd::Failed;
-        };
-        self.close();
-        let label = format!("{LABEL}-{}", self.opened.fetch_add(1, Ordering::Relaxed));
-        let (visit, ended) = Visit::new(judge);
-        let gate = visit.clone();
-        let loads = visit.clone();
-        let built = WebviewWindowBuilder::new(&self.app, label, WebviewUrl::External(page))
-            .title(TITLE)
-            .inner_size(SIZE.0, SIZE.1)
-            .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
-            .center()
-            .focused(true)
-            .incognito(true)
-            .on_navigation(move |url| gate.navigates(url))
-            .on_new_window(|_, _| NewWindowResponse::Deny)
-            .on_page_load(move |_, load| {
-                if load.event() == PageLoadEvent::Started {
-                    tauri::async_runtime::spawn(loads.clone().loaded(load.url().to_string()));
-                }
-            })
-            .build();
-        let window = match built {
-            Ok(window) => Shown(window),
-            Err(error) => {
-                tracing::warn!(%error, "[PayPage] window failed");
-                return PayWindowEnd::Failed;
-            }
-        };
-        window.0.on_window_event(move |event| {
-            if matches!(
-                event,
-                WindowEvent::CloseRequested { .. } | WindowEvent::Destroyed
-            ) {
-                visit.end(PayWindowEnd::Closed);
-            }
-        });
-        *self.shown.lock().unwrap_or_else(PoisonError::into_inner) = Some(window.0.clone());
-        ended.await.unwrap_or(PayWindowEnd::Closed)
-    }
-
-    fn close(&self) {
-        let shown = self
-            .shown
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .take();
-        if let Some(window) = shown {
-            let _ = window.destroy();
-        }
-    }
+pub(crate) struct OpenPayRequest {
+    pub id: u64,
+    pub url: Url,
+    pub visit: Visit,
 }
 
 #[cfg(test)]

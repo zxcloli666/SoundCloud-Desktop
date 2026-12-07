@@ -1,0 +1,52 @@
+import { authKo } from '../locales/auth/ko';
+import { chatExtraKo } from '../locales/chat/extra/ko';
+import { chatShellKo } from '../locales/chat/shell/ko';
+import { collectionKo } from '../locales/collection/ko';
+import { discoverKo } from '../locales/discover/ko';
+import { importKo } from '../locales/import/ko';
+import { ko as baseKo } from '../locales/ko';
+import { libraryKo } from '../locales/library/ko';
+import { lyricsKo } from '../locales/lyrics/ko';
+import { offlineKo } from '../locales/offline/ko';
+import { peopleKo } from '../locales/people/ko';
+import { queueKo } from '../locales/queue/ko';
+import { searchKo } from '../locales/search/ko';
+import { settingsCoreKo } from '../locales/settings/core/ko';
+import { settingsExtraKo } from '../locales/settings/extra/ko';
+import { settingsParityKo } from '../locales/settings/parity/ko';
+import { soundKo } from '../locales/sound/ko';
+import { starCoreKo } from '../locales/star/core/ko';
+import { starManageKo } from '../locales/star/manage/ko';
+import { systemKo } from '../locales/system/ko';
+import { togetherKo } from '../locales/together/ko';
+import { trackKo } from '../locales/track/ko';
+import { voiceKo } from '../locales/voice/ko';
+import type { Messages } from './en';
+
+const ko: Messages = {
+  ...baseKo,
+  ...authKo,
+  ...systemKo,
+  ...libraryKo,
+  ...offlineKo,
+  ...searchKo,
+  ...collectionKo,
+  ...trackKo,
+  ...lyricsKo,
+  ...discoverKo,
+  ...peopleKo,
+  ...soundKo,
+  ...starCoreKo,
+  ...starManageKo,
+  ...settingsCoreKo,
+  ...settingsExtraKo,
+  ...settingsParityKo,
+  ...importKo,
+  ...togetherKo,
+  ...voiceKo,
+  ...queueKo,
+  ...chatShellKo,
+  ...chatExtraKo,
+};
+
+export default ko;

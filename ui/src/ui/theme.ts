@@ -19,27 +19,39 @@ function sameLook(a: LookSlice | undefined, b: LookSlice | undefined): boolean {
   return ak.every((key) => a.vars[key] === b.vars[key]);
 }
 
+let lastAppliedKeys: string[] = [];
+
+export function applyThemeLook(look: LookSlice | undefined) {
+  const root = document.documentElement;
+  const scheme = look?.scheme ?? 'dark';
+  const perf = look?.perfMode ?? 'beauty';
+  if (root.dataset.scheme !== scheme) root.dataset.scheme = scheme;
+  if (root.dataset.perf !== perf) root.dataset.perf = perf;
+  for (const key of lastAppliedKeys) {
+    if (!look || !(key in look.vars)) {
+      root.style.removeProperty(key);
+    }
+  }
+  const nextKeys: string[] = [];
+  if (look) {
+    for (const [key, value] of Object.entries(look.vars)) {
+      if (root.style.getPropertyValue(key) !== value) {
+        root.style.setProperty(key, value);
+      }
+      nextKeys.push(key);
+    }
+  }
+  lastAppliedKeys = nextKeys;
+}
+
 export function useThemeLook() {
   const look = useSlice('themes.look', (value) => value, sameLook);
-  const appliedKeys = useRef<string[]>([]);
+  const lastRef = useRef<LookSlice | undefined>(undefined);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.scheme = look?.scheme ?? 'dark';
-    root.dataset.perf = look?.perfMode ?? 'beauty';
-    for (const key of appliedKeys.current) {
-      if (!look || !(key in look.vars)) {
-        root.style.removeProperty(key);
-      }
-    }
-    const nextKeys: string[] = [];
-    if (look) {
-      for (const [key, value] of Object.entries(look.vars)) {
-        root.style.setProperty(key, value);
-        nextKeys.push(key);
-      }
-    }
-    appliedKeys.current = nextKeys;
+    if (sameLook(lastRef.current, look) && lastAppliedKeys.length > 0) return;
+    lastRef.current = look;
+    applyThemeLook(look);
   }, [look]);
 
   useEffect(() => {

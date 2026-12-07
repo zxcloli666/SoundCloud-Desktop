@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { PlayerTrackView } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { openTrackMenu } from '../menu';
+import { openTrackMenu } from '../menu/openMenu';
 import { Link } from '../router';
 import { imageProxyUrl, Marquee } from '../ui';
 

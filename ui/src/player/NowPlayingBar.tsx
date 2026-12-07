@@ -59,12 +59,28 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
   useEffect(() => {
     const dock = dockRef.current;
     if (!dock) return;
-    const measure = () => {
-      const h = Math.round(dock.getBoundingClientRect().height + 24);
-      document.documentElement.style.setProperty('--dock-height', `${h}px`);
+    let last = '';
+    const apply = (rawHeight: number) => {
+      const h = Math.round(rawHeight + 24);
+      const next = `${h}px`;
+      if (next === last) return;
+      const style = document.documentElement.style;
+      const current = style.getPropertyValue('--dock-height');
+      if (!current && h === 110) {
+        last = next;
+        return;
+      }
+      if (current !== next) {
+        style.setProperty('--dock-height', next);
+      }
+      last = next;
     };
-    measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const boxHeight = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
+      if (boxHeight > 0) apply(boxHeight);
+    });
     ro.observe(dock);
     return () => ro.disconnect();
   }, []);

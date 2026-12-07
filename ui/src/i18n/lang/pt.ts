@@ -1,0 +1,52 @@
+import { authPt } from '../locales/auth/pt';
+import { chatExtraPt } from '../locales/chat/extra/pt';
+import { chatShellPt } from '../locales/chat/shell/pt';
+import { collectionPt } from '../locales/collection/pt';
+import { discoverPt } from '../locales/discover/pt';
+import { importPt } from '../locales/import/pt';
+import { libraryPt } from '../locales/library/pt';
+import { lyricsPt } from '../locales/lyrics/pt';
+import { offlinePt } from '../locales/offline/pt';
+import { peoplePt } from '../locales/people/pt';
+import { pt as basePt } from '../locales/pt';
+import { queuePt } from '../locales/queue/pt';
+import { searchPt } from '../locales/search/pt';
+import { settingsCorePt } from '../locales/settings/core/pt';
+import { settingsExtraPt } from '../locales/settings/extra/pt';
+import { settingsParityPt } from '../locales/settings/parity/pt';
+import { soundPt } from '../locales/sound/pt';
+import { starCorePt } from '../locales/star/core/pt';
+import { starManagePt } from '../locales/star/manage/pt';
+import { systemPt } from '../locales/system/pt';
+import { togetherPt } from '../locales/together/pt';
+import { trackPt } from '../locales/track/pt';
+import { voicePt } from '../locales/voice/pt';
+import type { Messages } from './en';
+
+const pt: Messages = {
+  ...basePt,
+  ...authPt,
+  ...systemPt,
+  ...libraryPt,
+  ...offlinePt,
+  ...searchPt,
+  ...collectionPt,
+  ...trackPt,
+  ...lyricsPt,
+  ...discoverPt,
+  ...peoplePt,
+  ...soundPt,
+  ...starCorePt,
+  ...starManagePt,
+  ...settingsCorePt,
+  ...settingsExtraPt,
+  ...settingsParityPt,
+  ...importPt,
+  ...togetherPt,
+  ...voicePt,
+  ...queuePt,
+  ...chatShellPt,
+  ...chatExtraPt,
+};
+
+export default pt;

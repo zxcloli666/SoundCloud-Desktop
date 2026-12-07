@@ -64,7 +64,7 @@ export {
 } from './TrackColumns';
 export { TrackRating, type TrackRatingProps } from './TrackRating';
 export { TrackRow, type TrackRowProps } from './TrackRow';
-export { useThemeLook } from './theme';
+export { applyThemeLook, useThemeLook } from './theme';
 export { useThemeCss } from './themeCss';
 export { VideoLoadMark, type VideoLoadMarkProps } from './VideoLoadMark';
 export { VideoLoadRing } from './VideoLoadRing';

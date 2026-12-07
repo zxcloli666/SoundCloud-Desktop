@@ -1,0 +1,52 @@
+import { authRu } from '../locales/auth/ru';
+import { chatExtraRu } from '../locales/chat/extra/ru';
+import { chatShellRu } from '../locales/chat/shell/ru';
+import { collectionRu } from '../locales/collection/ru';
+import { discoverRu } from '../locales/discover/ru';
+import { importRu } from '../locales/import/ru';
+import { libraryRu } from '../locales/library/ru';
+import { lyricsRu } from '../locales/lyrics/ru';
+import { offlineRu } from '../locales/offline/ru';
+import { peopleRu } from '../locales/people/ru';
+import { queueRu } from '../locales/queue/ru';
+import { ru as baseRu } from '../locales/ru';
+import { searchRu } from '../locales/search/ru';
+import { settingsCoreRu } from '../locales/settings/core/ru';
+import { settingsExtraRu } from '../locales/settings/extra/ru';
+import { settingsParityRu } from '../locales/settings/parity/ru';
+import { soundRu } from '../locales/sound/ru';
+import { starCoreRu } from '../locales/star/core/ru';
+import { starManageRu } from '../locales/star/manage/ru';
+import { systemRu } from '../locales/system/ru';
+import { togetherRu } from '../locales/together/ru';
+import { trackRu } from '../locales/track/ru';
+import { voiceRu } from '../locales/voice/ru';
+import type { Messages } from './en';
+
+const ru: Messages = {
+  ...baseRu,
+  ...authRu,
+  ...systemRu,
+  ...libraryRu,
+  ...offlineRu,
+  ...searchRu,
+  ...collectionRu,
+  ...trackRu,
+  ...lyricsRu,
+  ...discoverRu,
+  ...peopleRu,
+  ...soundRu,
+  ...starCoreRu,
+  ...starManageRu,
+  ...settingsCoreRu,
+  ...settingsExtraRu,
+  ...settingsParityRu,
+  ...importRu,
+  ...togetherRu,
+  ...voiceRu,
+  ...queueRu,
+  ...chatShellRu,
+  ...chatExtraRu,
+};
+
+export default ru;

@@ -40,10 +40,30 @@ export const ShellRuntime = memo(function ShellRuntime() {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (pathname === '/') return;
+    const current = store.get('ui.route') as { pathname?: string } | undefined;
+    if (current?.pathname === pathname) return;
     void rpc('ui.set_route', { pathname }).catch(() => {});
   }, [pathname]);
 
-  useEffect(() => startPerfProbe(), []);
+  useEffect(() => {
+    let stop: (() => void) | null = null;
+    let raf2 = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        timer = setTimeout(() => {
+          stop = startPerfProbe();
+        }, 50);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2 !== 0) cancelAnimationFrame(raf2);
+      if (timer !== null) clearTimeout(timer);
+      stop?.();
+    };
+  }, []);
 
   useEffect(() => {
     const offTray = onEvent('tray.navigate', (payload) => {
@@ -269,7 +289,9 @@ export const ShellRuntime = memo(function ShellRuntime() {
     };
 
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   return null;

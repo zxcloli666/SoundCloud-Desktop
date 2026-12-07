@@ -1447,6 +1447,8 @@ export type Trouble = "timeout" | "busy" | "soundcloud" | "scBusy" | "vibe" | "o
 export type Typed = { text: string, settled: string, };
 export type UiRoute = { pathname: string, page: string, settingsSection: string | null, };
 export type UiRouteArgs = { pathname: string, };
+export type UiScroll = { pathname: string, pageTop: number, listTop: number, };
+export type UiScrollArgs = { pathname: string, pageTop: number | null, listTop: number | null, };
 export type UiSettingsSectionArgs = { section: string | null, };
 export type UpdateAsset = { name: string, size: number, url: string, };
 export type UpdateError = "network" | "manifest" | "signature" | "install";
@@ -2532,6 +2534,7 @@ export type Methods = {
   "ui.set_lyrics_open": { args: ShellOpenArgs, out: ShellState };
   "ui.set_queue_open": { args: ShellOpenArgs, out: ShellState };
   "ui.set_route": { args: UiRouteArgs, out: UiRoute };
+  "ui.set_scroll": { args: UiScrollArgs, out: UiScroll };
   "ui.set_settings_section": { args: UiSettingsSectionArgs, out: UiRoute };
   "ui.set_shortcuts_open": { args: ShellOpenArgs, out: ShellState };
   "ui.set_sound_open": { args: ShellOpenArgs, out: ShellState };
@@ -2875,6 +2878,7 @@ export type Slices = {
   "ui.scene_deck": DeckSceneView;
   "ui.scene_glow": GlowSceneView;
   "ui.scene_moments": MomentsSceneView;
+  "ui.scroll": UiScroll;
   "ui.search_collections": SearchCollectionsView;
   "ui.search_header": SearchHeaderView;
   "ui.search_lyrics": SearchLyricsView;

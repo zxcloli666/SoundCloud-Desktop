@@ -1,0 +1,52 @@
+import { authFr } from '../locales/auth/fr';
+import { chatExtraFr } from '../locales/chat/extra/fr';
+import { chatShellFr } from '../locales/chat/shell/fr';
+import { collectionFr } from '../locales/collection/fr';
+import { discoverFr } from '../locales/discover/fr';
+import { fr as baseFr } from '../locales/fr';
+import { importFr } from '../locales/import/fr';
+import { libraryFr } from '../locales/library/fr';
+import { lyricsFr } from '../locales/lyrics/fr';
+import { offlineFr } from '../locales/offline/fr';
+import { peopleFr } from '../locales/people/fr';
+import { queueFr } from '../locales/queue/fr';
+import { searchFr } from '../locales/search/fr';
+import { settingsCoreFr } from '../locales/settings/core/fr';
+import { settingsExtraFr } from '../locales/settings/extra/fr';
+import { settingsParityFr } from '../locales/settings/parity/fr';
+import { soundFr } from '../locales/sound/fr';
+import { starCoreFr } from '../locales/star/core/fr';
+import { starManageFr } from '../locales/star/manage/fr';
+import { systemFr } from '../locales/system/fr';
+import { togetherFr } from '../locales/together/fr';
+import { trackFr } from '../locales/track/fr';
+import { voiceFr } from '../locales/voice/fr';
+import type { Messages } from './en';
+
+const fr: Messages = {
+  ...baseFr,
+  ...authFr,
+  ...systemFr,
+  ...libraryFr,
+  ...offlineFr,
+  ...searchFr,
+  ...collectionFr,
+  ...trackFr,
+  ...lyricsFr,
+  ...discoverFr,
+  ...peopleFr,
+  ...soundFr,
+  ...starCoreFr,
+  ...starManageFr,
+  ...settingsCoreFr,
+  ...settingsExtraFr,
+  ...settingsParityFr,
+  ...importFr,
+  ...togetherFr,
+  ...voiceFr,
+  ...queueFr,
+  ...chatShellFr,
+  ...chatExtraFr,
+};
+
+export default fr;

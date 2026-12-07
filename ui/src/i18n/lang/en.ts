@@ -1,0 +1,54 @@
+import { authEn } from '../locales/auth/en';
+import { chatExtraEn } from '../locales/chat/extra/en';
+import { chatShellEn } from '../locales/chat/shell/en';
+import { collectionEn } from '../locales/collection/en';
+import { discoverEn } from '../locales/discover/en';
+import { en as baseEn } from '../locales/en';
+import { importEn } from '../locales/import/en';
+import { libraryEn } from '../locales/library/en';
+import { lyricsEn } from '../locales/lyrics/en';
+import { offlineEn } from '../locales/offline/en';
+import { peopleEn } from '../locales/people/en';
+import { queueEn } from '../locales/queue/en';
+import { searchEn } from '../locales/search/en';
+import { settingsCoreEn } from '../locales/settings/core/en';
+import { settingsExtraEn } from '../locales/settings/extra/en';
+import { settingsParityEn } from '../locales/settings/parity/en';
+import { soundEn } from '../locales/sound/en';
+import { starCoreEn } from '../locales/star/core/en';
+import { starManageEn } from '../locales/star/manage/en';
+import { systemEn } from '../locales/system/en';
+import { togetherEn } from '../locales/together/en';
+import { trackEn } from '../locales/track/en';
+import { voiceEn } from '../locales/voice/en';
+
+export const en = {
+  ...baseEn,
+  ...authEn,
+  ...systemEn,
+  ...libraryEn,
+  ...offlineEn,
+  ...searchEn,
+  ...collectionEn,
+  ...trackEn,
+  ...lyricsEn,
+  ...discoverEn,
+  ...peopleEn,
+  ...soundEn,
+  ...starCoreEn,
+  ...starManageEn,
+  ...settingsCoreEn,
+  ...settingsExtraEn,
+  ...settingsParityEn,
+  ...importEn,
+  ...togetherEn,
+  ...voiceEn,
+  ...queueEn,
+  ...chatShellEn,
+  ...chatExtraEn,
+};
+
+export type MessageKey = keyof typeof en;
+export type Messages = Record<MessageKey, string>;
+
+export default en;

@@ -53,6 +53,7 @@ mod ui_queue;
 mod ui_recap;
 mod ui_register;
 mod ui_scene;
+mod ui_scroll;
 mod ui_search;
 mod ui_selection;
 mod ui_settings;
@@ -225,6 +226,7 @@ pub use ui_scene::{
     AmbientSceneView, DeckSceneMotion, DeckSceneView, GlowSceneView, MomentsSceneView,
     UI_SCENE_AMBIENT_KEY, UI_SCENE_DECK_KEY, UI_SCENE_GLOW_KEY, UI_SCENE_MOMENTS_KEY,
 };
+pub use ui_scroll::{UI_SCROLL_KEY, UiScroll, UiScrollArgs};
 pub use ui_search::{
     SearchCollectionItem, SearchCollectionKind, SearchCollectionsView, SearchEntityChip,
     SearchEntityKind, SearchGenreArgs, SearchGenreChip, SearchHeaderView, SearchHoverArgs,

@@ -1,0 +1,70 @@
+import { memo } from 'react';
+import { SessionRecoveryModal } from '../auth/SessionRecoveryModal';
+import { ProfileScope } from '../core/profile';
+import { HostStatusBanner, HostStatusModal } from '../host-status';
+import { ImportHost } from '../import';
+import { LyricsPanel } from '../lyrics';
+import { TrackContextMenuHost } from '../menu/TrackContextMenuHost';
+import { MobileLinkHost } from '../mobile-link';
+import { NetCheckModal } from '../net-check';
+import { NewsToast, OpenerOfferModal } from '../news';
+import { DropImportOverlay } from '../offline/local/DropImportOverlay';
+import { PlaylistPickerModal } from '../playlist';
+import { SelectionBar } from '../selection';
+import { SoundConsole } from '../sound/SoundConsole';
+import { StarMomentsHost } from '../star-moments';
+import { TogetherHost } from '../together/TogetherPopover';
+import { UpdateChecker } from '../update';
+import { UploadTrackDialog } from '../upload';
+import { VoiceHost } from '../voice/VoiceHost';
+import { ClosePromptModal, KeybindingsModal, QueueDrawer, ThemeTryBar } from './ShellHosts';
+
+export const DeferredShellHosts = memo(function DeferredShellHosts({
+  loggedInShell,
+  authenticated,
+}: {
+  loggedInShell: boolean;
+  authenticated: boolean;
+}) {
+  return (
+    <>
+      {loggedInShell && (
+        <>
+          <ProfileScope id="lyrics-panel">
+            <LyricsPanel />
+          </ProfileScope>
+          <ProfileScope id="queue-drawer">
+            <QueueDrawer />
+          </ProfileScope>
+          <SelectionBar />
+          <TrackContextMenuHost />
+          <ThemeTryBar />
+          <KeybindingsModal />
+          <PlaylistPickerModal />
+          <SoundConsole />
+          <TogetherHost />
+          <VoiceHost />
+          <MobileLinkHost />
+          <DropImportOverlay />
+          <ProfileScope id="star-moments">
+            <StarMomentsHost />
+          </ProfileScope>
+          <ImportHost />
+          <UploadTrackDialog />
+          {authenticated && <NewsToast />}
+        </>
+      )}
+      <ClosePromptModal />
+      <OpenerOfferModal />
+      <SessionRecoveryModal />
+      <UpdateChecker />
+      <HostStatusModal />
+      <ProfileScope id="host-banner">
+        <HostStatusBanner />
+      </ProfileScope>
+      <NetCheckModal />
+    </>
+  );
+});
+
+export default DeferredShellHosts;

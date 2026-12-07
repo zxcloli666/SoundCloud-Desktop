@@ -1,5 +1,6 @@
 import { memo, useCallback, useState } from 'react';
-import { ShareButton, useOpenChat } from '../chat';
+import { useOpenChat } from '../chat/openChat';
+import { ShareButton } from '../chat/share/ShareButton';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';

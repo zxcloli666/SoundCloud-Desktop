@@ -33,7 +33,7 @@ unsafe extern "system" {
 }
 
 pub fn exit_if_runtime_missing() {
-    if tauri::webview_version().is_ok_and(|version| version != "0.0.0") {
+    if wry::webview_version().is_ok_and(|version| version != "0.0.0") {
         return;
     }
     exit_with_runtime_error();
