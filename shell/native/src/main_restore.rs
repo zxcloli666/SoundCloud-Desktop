@@ -3,8 +3,13 @@ use std::time::Instant;
 
 use scd_host::Host;
 use tao::event_loop::EventLoopProxy;
+#[cfg(target_os = "linux")]
+use tao::platform::unix::WindowExtUnix;
 use tokio::runtime::Handle;
 use wry::WebContext;
+
+#[cfg(target_os = "linux")]
+use gtk::prelude::*;
 
 use crate::UserEvent;
 use crate::main_window::MainWindowHost;
@@ -193,10 +198,22 @@ impl MainWindowHost {
     }
 
     fn raise_window(&self) {
-        self.window.set_visible(true);
-        if self.window.is_minimized() {
-            self.window.set_minimized(false);
+        #[cfg(target_os = "linux")]
+        {
+            let gtk_win = self.window.gtk_window();
+            gtk_win.show();
+            if self.window.is_minimized() {
+                gtk_win.deiconify();
+            }
+            gtk_win.present();
         }
-        self.window.set_focus();
+        #[cfg(not(target_os = "linux"))]
+        {
+            self.window.set_visible(true);
+            if self.window.is_minimized() {
+                self.window.set_minimized(false);
+            }
+            self.window.set_focus();
+        }
     }
 }

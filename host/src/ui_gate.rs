@@ -14,6 +14,9 @@ pub(crate) async fn run_projection(
 ) {
     let mut bus = (*drawing.borrow()).then(|| store.bus().subscribe());
     let mut dirty = bus.is_none();
+    if bus.is_some() {
+        on_batch(Batch::All);
+    }
     loop {
         if let Some(rx) = bus.as_mut() {
             tokio::select! {

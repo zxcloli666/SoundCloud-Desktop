@@ -73,6 +73,40 @@ async fn scroll_slice_persists_page_and_list_and_resets_on_route_change() {
         json!({ "pathname": "/library/likes", "pageTop": 320.0, "listTop": 1420.0 })
     );
 
+    fixture.host.set_route_from_tray("settings");
+    assert_eq!(
+        next_slice(&mut socket, UI_SCROLL_KEY).await,
+        json!({ "pathname": "/settings", "pageTop": 0.0, "listTop": 0.0 })
+    );
+    assert_eq!(fixture.host.current_route().as_deref(), Some("/settings"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn visible_window_accepts_scroll_and_hidden_window_ignores_it() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+
+    fixture
+        .rpc(
+            &cookie,
+            "ui.set_route",
+            json!({ "pathname": "/library/likes" }),
+        )
+        .await;
+    assert!(fixture.host.app().window().get().visible);
+
+    let accepted = fixture
+        .rpc(
+            &cookie,
+            "ui.set_scroll",
+            json!({ "pathname": "/library/likes", "listTop": 900.0, "pageTop": 120.0 }),
+        )
+        .await;
+    assert_eq!(
+        accepted,
+        json!({ "pathname": "/library/likes", "pageTop": 120.0, "listTop": 900.0 })
+    );
+
     fixture.host.set_window(sc_app::WindowState {
         visible: false,
         focused: false,
@@ -82,29 +116,34 @@ async fn scroll_slice_persists_page_and_list_and_resets_on_route_change() {
         .rpc(
             &cookie,
             "ui.set_scroll",
-            json!({ "pathname": "/library/likes", "listTop": 0.0 }),
+            json!({ "pathname": "/library/likes", "listTop": 0.0, "pageTop": 0.0 }),
         )
         .await;
     assert_eq!(
         ignored,
-        json!({ "pathname": "/library/likes", "pageTop": 320.0, "listTop": 1420.0 })
+        json!({ "pathname": "/library/likes", "pageTop": 120.0, "listTop": 900.0 })
     );
     assert_eq!(
         *fixture.host.app().store().get(UI_SCROLL_KEY).unwrap().value,
-        json!({ "pathname": "/library/likes", "pageTop": 320.0, "listTop": 1420.0 })
+        json!({ "pathname": "/library/likes", "pageTop": 120.0, "listTop": 900.0 })
     );
+
     fixture.host.set_window(sc_app::WindowState {
         visible: true,
         focused: true,
         fullscreen: false,
     });
-
-    fixture.host.set_route_from_tray("settings");
+    let after_restore = fixture
+        .rpc(
+            &cookie,
+            "ui.set_scroll",
+            json!({ "pathname": "/library/likes", "listTop": 1500.0 }),
+        )
+        .await;
     assert_eq!(
-        next_slice(&mut socket, UI_SCROLL_KEY).await,
-        json!({ "pathname": "/settings", "pageTop": 0.0, "listTop": 0.0 })
+        after_restore,
+        json!({ "pathname": "/library/likes", "pageTop": 120.0, "listTop": 1500.0 })
     );
-    assert_eq!(fixture.host.current_route().as_deref(), Some("/settings"));
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

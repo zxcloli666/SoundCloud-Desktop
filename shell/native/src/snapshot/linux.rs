@@ -50,6 +50,7 @@ impl PlatformSnapshotLayer {
         let overlay = gtk::Overlay::new();
         let web_host = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let snapshot_box = gtk::EventBox::new();
+        snapshot_box.set_no_show_all(true);
         snapshot_box.set_visible_window(true);
         snapshot_box.set_above_child(true);
         snapshot_box.set_can_focus(true);
