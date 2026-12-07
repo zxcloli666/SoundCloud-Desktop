@@ -42,6 +42,7 @@ impl PlatformSnapshotLayer {
         let hwnd = HWND(window.hwnd() as *mut c_void);
         let state = Rc::new(RefCell::new(SharedState {
             showing: false,
+            in_size_minimized: false,
             intercept_syscommand: false,
             bg,
             stored: None,
@@ -185,12 +186,16 @@ impl PlatformSnapshotLayer {
 
     pub fn on_resized(
         &mut self,
-        _window: &Window,
+        window: &Window,
         size: PhysicalSize<u32>,
         webview: Option<&WebView>,
         restoring: bool,
     ) {
-        if size.width == 0 || size.height == 0 {
+        if window.is_minimized()
+            || self.state.borrow().in_size_minimized
+            || size.width == 0
+            || size.height == 0
+        {
             return;
         }
         if restoring {

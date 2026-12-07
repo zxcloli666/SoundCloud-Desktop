@@ -20,6 +20,7 @@ use crate::snapshot::windows_paint::{
 
 pub(super) struct SharedState {
     pub(super) showing: bool,
+    pub(super) in_size_minimized: bool,
     pub(super) intercept_syscommand: bool,
     pub(super) bg: (u8, u8, u8, u8),
     pub(super) stored: Option<SnapshotImage>,
@@ -60,12 +61,19 @@ pub(super) unsafe extern "system" fn subclass_proc(
             }
         }
         WM_SIZE => {
-            let st = state_cell.borrow();
             if wparam.0 == SIZE_MINIMIZED as usize {
-                let _ = st
-                    .proxy
-                    .send_event(UserEvent::Minimize(MinimizeEvent::OsMinimized));
+                {
+                    let mut st = state_cell.borrow_mut();
+                    st.in_size_minimized = true;
+                    let _ = st
+                        .proxy
+                        .send_event(UserEvent::Minimize(MinimizeEvent::OsMinimized));
+                }
+                let res = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
+                state_cell.borrow_mut().in_size_minimized = false;
+                return res;
             } else if wparam.0 == SIZE_RESTORED as usize || wparam.0 == SIZE_MAXIMIZED as usize {
+                let st = state_cell.borrow();
                 let _ = st
                     .proxy
                     .send_event(UserEvent::Minimize(MinimizeEvent::OsRestored));

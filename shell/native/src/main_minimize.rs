@@ -30,16 +30,16 @@ impl MainWindowHost {
             }
             MinimizeDecision::MinimizeAndArmUnload(seq) => {
                 self.sync_intercept_flag();
-                self.snapshot.finish_minimize(&self.window);
                 self.visibility.mark_main_minimized_keep_view(host);
                 self.report(host);
+                self.snapshot.finish_minimize(&self.window);
                 self.arm_unload_timer(seq, proxy, runtime);
             }
             MinimizeDecision::MinimizeOnly => {
-                self.snapshot.finish_minimize(&self.window);
                 self.visibility
                     .mark_main_minimized(self.webview.as_ref(), host);
                 self.report(host);
+                self.snapshot.finish_minimize(&self.window);
             }
             MinimizeDecision::CaptureAndArmUnload(_)
             | MinimizeDecision::ArmUnloadOnly(_)
@@ -117,9 +117,9 @@ impl MainWindowHost {
                         }
                         self.arm_unload_timer(seq, proxy, runtime);
                         if minimize_after {
-                            self.snapshot.finish_minimize(&self.window);
                             self.visibility.mark_main_minimized_keep_view(host);
                             self.report(host);
+                            self.snapshot.finish_minimize(&self.window);
                         } else if self.window.is_minimized() {
                             self.visibility
                                 .hide_webview_if_minimized(self.webview.as_ref());

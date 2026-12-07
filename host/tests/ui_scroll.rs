@@ -73,6 +73,32 @@ async fn scroll_slice_persists_page_and_list_and_resets_on_route_change() {
         json!({ "pathname": "/library/likes", "pageTop": 320.0, "listTop": 1420.0 })
     );
 
+    fixture.host.set_window(sc_app::WindowState {
+        visible: false,
+        focused: false,
+        fullscreen: false,
+    });
+    let ignored = fixture
+        .rpc(
+            &cookie,
+            "ui.set_scroll",
+            json!({ "pathname": "/library/likes", "listTop": 0.0 }),
+        )
+        .await;
+    assert_eq!(
+        ignored,
+        json!({ "pathname": "/library/likes", "pageTop": 320.0, "listTop": 1420.0 })
+    );
+    assert_eq!(
+        *fixture.host.app().store().get(UI_SCROLL_KEY).unwrap().value,
+        json!({ "pathname": "/library/likes", "pageTop": 320.0, "listTop": 1420.0 })
+    );
+    fixture.host.set_window(sc_app::WindowState {
+        visible: true,
+        focused: true,
+        fullscreen: false,
+    });
+
     fixture.host.set_route_from_tray("settings");
     assert_eq!(
         next_slice(&mut socket, UI_SCROLL_KEY).await,
