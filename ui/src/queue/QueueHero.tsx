@@ -7,6 +7,14 @@ import { navigate } from '../router';
 import { imageProxyUrl, Marquee, MusicNoteIcon, PauseIcon, PlayIcon } from '../ui';
 import { HeroProgress } from './HeroProgress';
 
+const HeroLikeLeaf = memo(function HeroLikeLeaf({ urn }: { urn: string }) {
+  const liked = useSlice('ui.player_reactions', (r) => Boolean(r?.urn === urn && r.liked));
+  const superliked = useSlice('ui.player_reactions', (r) =>
+    Boolean(r?.urn === urn && r.superliked),
+  );
+  return <RowLikeLeaf urn={urn} fixedLiked={liked} fixedSuperliked={superliked} />;
+});
+
 export const QueueHero = memo(function QueueHero({
   sentinelRef,
 }: {
@@ -107,7 +115,7 @@ export const QueueHero = memo(function QueueHero({
         </div>
         {!track.isLocal && (
           <span className="q-hero__like">
-            <RowLikeLeaf urn={urn} />
+            <HeroLikeLeaf urn={urn} />
           </span>
         )}
       </div>

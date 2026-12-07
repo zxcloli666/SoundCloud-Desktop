@@ -63,7 +63,7 @@ export const SoundBtn = memo(function SoundBtn() {
       className="sound-btn"
       onClick={() => void rpc('ui.toggle_sound').catch(() => {})}
     >
-      <span className="sound-faders" style={{ display: 'flex' }}>
+      <span className="sound-faders">
         <SlidersIcon size={15} />
       </span>
       {!live && <span className="sound-name">{t('sndButton')}</span>}

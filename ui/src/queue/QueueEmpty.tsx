@@ -1,22 +1,11 @@
-import { memo, useState } from 'react';
-import { rpc } from '../core';
+import { memo } from 'react';
+import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { WaveIcon } from '../ui';
 
 export const QueueEmpty = memo(function QueueEmpty() {
   const t = useT();
-  const [busy, setBusy] = useState(false);
-
-  const onPlayWave = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await rpc('library.play_station', { station: 'wave' });
-    } catch {
-    } finally {
-      setBusy(false);
-    }
-  };
+  const busy = useSlice('ui.queue_head', (h) => h?.startingWave ?? false);
 
   return (
     <div data-ui="queue-empty" className="q-empty">
@@ -28,7 +17,7 @@ export const QueueEmpty = memo(function QueueEmpty() {
       <button
         type="button"
         disabled={busy}
-        onClick={() => void onPlayWave()}
+        onClick={() => void rpc('ui.queue_play_wave').catch(() => {})}
         className="q-empty__cta"
       >
         <WaveIcon size={15} />

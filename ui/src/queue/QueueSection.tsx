@@ -41,11 +41,9 @@ function contextIcon(kind: QueueContextKind | null): ReactNode {
 export const PlayedToggle = memo(function PlayedToggle({
   count,
   open,
-  at,
 }: {
   count: number;
   open: boolean;
-  at: number;
 }) {
   const t = useT();
   return (
@@ -53,7 +51,6 @@ export const PlayedToggle = memo(function PlayedToggle({
       <button
         type="button"
         data-ui="queue-played"
-        data-q-at={at}
         aria-expanded={open}
         onClick={() => void rpc('ui.queue_toggle_played').catch(() => {})}
         className="q-played"

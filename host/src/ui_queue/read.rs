@@ -1,10 +1,13 @@
 use std::collections::HashMap;
 
 use sc_app::Store;
+use sc_library::TrackRating;
 use sc_model::Track;
 use sc_model::display::track_display;
 use sc_player::{NOW_KEY, QUEUE_KEY, QueueContextKind, QueueOrigin};
 use serde_json::Value;
+
+use crate::ui_home::display::read_rating;
 
 const LOCAL_PREFIX: &str = "local:track:";
 
@@ -22,6 +25,9 @@ pub(crate) struct RowMeta {
     pub artist: String,
     pub cover_raw: Option<String>,
     pub duration_ms: u64,
+    pub rating: Option<TrackRating>,
+    pub liked: bool,
+    pub superliked: bool,
     pub has_video: bool,
     pub local: bool,
 }
@@ -125,14 +131,42 @@ pub(crate) fn track_duration(track: &Track) -> u64 {
     )
 }
 
-pub(crate) fn row_meta(urn: &str, track: Option<&Track>) -> RowMeta {
+pub(crate) fn read_reaction_flags(store: &Store, urn: &str) -> (bool, bool) {
+    store
+        .get(&format!("reaction:{urn}"))
+        .map(|s| {
+            let liked = s
+                .value
+                .get("liked")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let superliked = s
+                .value
+                .get("superliked")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            (liked, superliked && liked)
+        })
+        .unwrap_or((false, false))
+}
+
+pub(crate) fn row_meta(store: &Store, urn: &str, track: Option<&Track>) -> RowMeta {
     let local = urn.starts_with(LOCAL_PREFIX);
+    let rating = if local { None } else { read_rating(store, urn) };
+    let (liked, superliked) = if local {
+        (false, false)
+    } else {
+        read_reaction_flags(store, urn)
+    };
     let Some(track) = track else {
         return RowMeta {
             title: urn.to_owned(),
             artist: String::new(),
             cover_raw: None,
             duration_ms: 0,
+            rating,
+            liked,
+            superliked,
             has_video: false,
             local,
         };
@@ -159,6 +193,9 @@ pub(crate) fn row_meta(urn: &str, track: Option<&Track>) -> RowMeta {
         artist,
         cover_raw,
         duration_ms: track_duration(track),
+        rating,
+        liked,
+        superliked,
         has_video,
         local,
     }

@@ -1,6 +1,6 @@
 import { type MouseEvent, memo, type PointerEvent, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
-import type { QueueGroup, QueueRowTone } from '../core/gen/rpc';
+import type { QueueGroup, QueueRowTone, TrackRating as TrackRatingData } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { RowLikeLeaf } from '../library/RowLikeLeaf';
@@ -26,6 +26,11 @@ export type QueueDragMeta = {
   coverRaw: string | null;
 };
 
+function readRowIndex(el: Element): number {
+  const slot = el.closest<HTMLElement>('[data-q-index]');
+  return slot ? Number(slot.dataset.qIndex) : -1;
+}
+
 const QueueRowNowState = memo(function QueueRowNowState({ active }: { active: boolean }) {
   const playing = useSlice('player.now', (n) => Boolean(active && n?.playing));
   if (!active) return null;
@@ -45,6 +50,47 @@ const QueueRowNowState = memo(function QueueRowNowState({ active }: { active: bo
   );
 });
 
+type QueueRowProps = {
+  itemKey: string;
+  urn: string;
+  title: string;
+  artist: string;
+  coverRaw: string | null;
+  durationMs: number;
+  rating: TrackRatingData | null;
+  liked: boolean;
+  superliked: boolean;
+  hasVideo: boolean;
+  local: boolean;
+  tone: QueueRowTone;
+  group: QueueGroup;
+  sortable: boolean;
+  dragging: boolean;
+  onGripDown: (event: PointerEvent<HTMLSpanElement>, meta: QueueDragMeta) => void;
+};
+
+function sameQueueRowProps(a: QueueRowProps, b: QueueRowProps): boolean {
+  return (
+    a.itemKey === b.itemKey &&
+    a.urn === b.urn &&
+    a.title === b.title &&
+    a.artist === b.artist &&
+    a.coverRaw === b.coverRaw &&
+    a.durationMs === b.durationMs &&
+    a.liked === b.liked &&
+    a.superliked === b.superliked &&
+    a.hasVideo === b.hasVideo &&
+    a.local === b.local &&
+    a.tone === b.tone &&
+    a.group === b.group &&
+    a.sortable === b.sortable &&
+    a.dragging === b.dragging &&
+    a.onGripDown === b.onGripDown &&
+    a.rating?.tier === b.rating?.tier &&
+    a.rating?.quality === b.rating?.quality
+  );
+}
+
 export const QueueRow = memo(function QueueRow({
   itemKey,
   urn,
@@ -52,66 +98,55 @@ export const QueueRow = memo(function QueueRow({
   artist,
   coverRaw,
   durationMs,
+  rating,
+  liked,
+  superliked,
   hasVideo,
   local,
-  index,
-  at,
   tone,
   group,
   sortable,
   dragging,
   onGripDown,
-}: {
-  itemKey: string;
-  urn: string;
-  title: string;
-  artist: string;
-  coverRaw: string | null;
-  durationMs: number;
-  hasVideo: boolean;
-  local: boolean;
-  index: number;
-  at: number;
-  tone: QueueRowTone;
-  group: QueueGroup;
-  sortable: boolean;
-  dragging: boolean;
-  onGripDown: (event: PointerEvent<HTMLSpanElement>, meta: QueueDragMeta) => void;
-}) {
+}: QueueRowProps) {
   const t = useT();
-  const rating = useSlice(`rating:${urn}`, (v) => v ?? null);
   const cover = imageProxyUrl(coverRaw, 't200x200');
   const isNow = tone === 'now';
 
-  const onPlay = useCallback(() => {
-    if (isNow) {
-      void rpc('player.toggle').catch(() => {});
-    } else {
-      void rpc('player.play_index', { index }).catch(() => {});
-    }
-  }, [index, isNow]);
-
-  const onRemove = useCallback(
-    (event: MouseEvent) => {
-      event.stopPropagation();
-      void rpc('player.queue_remove', { index }).catch(() => {});
+  const onPlay = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      if (isNow) {
+        void rpc('player.toggle').catch(() => {});
+        return;
+      }
+      const index = readRowIndex(event.currentTarget);
+      if (index >= 0) void rpc('player.play_index', { index }).catch(() => {});
     },
-    [index],
+    [isNow],
   );
 
+  const onRemove = useCallback((event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    const index = readRowIndex(event.currentTarget);
+    if (index >= 0) void rpc('player.queue_remove', { index }).catch(() => {});
+  }, []);
+
   const onContextMenu = useCallback(
-    (event: MouseEvent) => {
-      openTrackMenu(event, { urn, surface: 'queue', queueIndex: index });
+    (event: MouseEvent<HTMLDivElement>) => {
+      const index = readRowIndex(event.currentTarget);
+      openTrackMenu(event, { urn, surface: 'queue', queueIndex: index >= 0 ? index : undefined });
     },
-    [index, urn],
+    [urn],
   );
 
   const onPointerDown = useCallback(
     (event: PointerEvent<HTMLSpanElement>) => {
       if (!sortable) return;
+      const index = readRowIndex(event.currentTarget);
+      if (index < 0) return;
       onGripDown(event, { key: itemKey, urn, index, group, title, artist, coverRaw });
     },
-    [artist, coverRaw, group, index, itemKey, onGripDown, sortable, title, urn],
+    [artist, coverRaw, group, itemKey, onGripDown, sortable, title, urn],
   );
 
   return (
@@ -119,8 +154,6 @@ export const QueueRow = memo(function QueueRow({
       <div
         data-ui="queue-item"
         data-tone={tone}
-        data-q-at={at}
-        data-q-index={index}
         data-dragging={dragging ? 'true' : undefined}
         tabIndex={0}
         aria-current={isNow || undefined}
@@ -171,7 +204,9 @@ export const QueueRow = memo(function QueueRow({
         <span className="q-row__tail">
           <span className="q-row__dur">{durationMs > 0 ? formatTime(durationMs / 1000) : ''}</span>
           <span className="q-row__acts" onClick={(e) => e.stopPropagation()}>
-            {!local && <RowLikeLeaf urn={urn} />}
+            {!local && (
+              <RowLikeLeaf urn={urn} initialLiked={liked} initialSuperliked={superliked} />
+            )}
             {!isNow && (
               <button
                 type="button"
@@ -189,7 +224,7 @@ export const QueueRow = memo(function QueueRow({
       </div>
     </ProfileScope>
   );
-});
+}, sameQueueRowProps);
 
 export const QueueRowLifted = memo(function QueueRowLifted({
   title,

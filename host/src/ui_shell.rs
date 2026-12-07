@@ -176,12 +176,21 @@ pub fn register(app: &mut Builder) -> AbortHandle {
 }
 
 async fn set_queue_open(app: App, args: ShellOpenArgs) -> Result<ShellState, RpcError> {
+    if args.open {
+        app.state::<crate::ui_queue::QueueController>()
+            .prepare_open(&app);
+    }
     Ok(app.state::<ShellController>().update_shell(|s| {
         s.queue_open = args.open;
     }))
 }
 
 async fn toggle_queue(app: App, _: ()) -> Result<ShellState, RpcError> {
+    let opening = !app.state::<ShellController>().shell_slice.get().queue_open;
+    if opening {
+        app.state::<crate::ui_queue::QueueController>()
+            .prepare_open(&app);
+    }
     Ok(app.state::<ShellController>().update_shell(|s| {
         s.queue_open = !s.queue_open;
     }))

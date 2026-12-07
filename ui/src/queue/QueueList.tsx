@@ -36,6 +36,17 @@ function findFirstAtOrAfter(items: ReadonlyArray<QueueListItem>, y: number): num
   return lo;
 }
 
+function computeWindow(
+  items: ReadonlyArray<QueueListItem>,
+  viewTop: number,
+  viewBottom: number,
+): [number, number] {
+  if (items.length === 0) return [0, 0];
+  const first = findFirstAtOrAfter(items, viewTop);
+  const last = findFirstAtOrAfter(items, viewBottom);
+  return [Math.max(0, first - OVERSCAN), Math.min(items.length, last + OVERSCAN + 1)];
+}
+
 const QueueVirtualWindow = memo(function QueueVirtualWindow({
   items,
   totalHeight,
@@ -51,55 +62,40 @@ const QueueVirtualWindow = memo(function QueueVirtualWindow({
   const itemsRef = useRef(items);
   itemsRef.current = items;
   const [dragMeta, setDragMeta] = useState<QueueDragMeta | null>(null);
-  const [range, setRange] = useState<[number, number]>(() => [0, Math.min(items.length, 24)]);
-  const rangeRef = useRef(range);
-  rangeRef.current = range;
+  const [viewport, setViewport] = useState<{ top: number; bottom: number }>(() => ({
+    top: 0,
+    bottom: scrollRef.current?.clientHeight || 680,
+  }));
 
-  const computeRange = useCallback(
-    (cur: ReadonlyArray<QueueListItem> = itemsRef.current) => {
-      const list = listRef.current;
-      const scroller = scrollRef.current;
-      if (!list || !scroller || cur.length === 0) {
-        if (rangeRef.current[0] !== 0 || rangeRef.current[1] !== 0) {
-          const zero: [number, number] = [0, 0];
-          rangeRef.current = zero;
-          setRange(zero);
-        }
-        return;
-      }
-      const listTop = list.getBoundingClientRect().top;
-      const scrollerTop = scroller.getBoundingClientRect().top;
-      const viewTop = Math.max(0, scrollerTop - listTop);
-      const viewBottom = viewTop + scroller.clientHeight;
-      const first = findFirstAtOrAfter(cur, viewTop);
-      const last = findFirstAtOrAfter(cur, viewBottom);
-      const start = Math.max(0, first - OVERSCAN);
-      const end = Math.min(cur.length, last + OVERSCAN + 1);
-      if (start !== rangeRef.current[0] || end !== rangeRef.current[1]) {
-        const next: [number, number] = [start, end];
-        rangeRef.current = next;
-        setRange(next);
-      }
-    },
-    [scrollRef],
-  );
+  const [start, end] = computeWindow(items, viewport.top, viewport.bottom);
+  const rangeRef = useRef<[number, number]>([start, end]);
+  rangeRef.current = [start, end];
 
-  useEffect(() => {
-    computeRange(items);
-  }, [computeRange, items]);
+  const syncViewport = useCallback(() => {
+    const list = listRef.current;
+    const scroller = scrollRef.current;
+    if (!list || !scroller) return;
+    const listTop = list.getBoundingClientRect().top;
+    const scrollerTop = scroller.getBoundingClientRect().top;
+    const nextTop = Math.max(0, scrollerTop - listTop);
+    const nextBottom = nextTop + scroller.clientHeight;
+    const [nextStart, nextEnd] = computeWindow(itemsRef.current, nextTop, nextBottom);
+    if (nextStart !== rangeRef.current[0] || nextEnd !== rangeRef.current[1]) {
+      setViewport({ top: nextTop, bottom: nextBottom });
+    }
+  }, [scrollRef]);
 
   useEffect(() => {
     const scroller = scrollRef.current;
     if (!scroller) return;
-    const onScroll = () => computeRange();
-    const ro = new ResizeObserver(() => computeRange());
+    const ro = new ResizeObserver(syncViewport);
     ro.observe(scroller);
-    scroller.addEventListener('scroll', onScroll, { passive: true });
+    scroller.addEventListener('scroll', syncViewport, { passive: true });
     return () => {
-      scroller.removeEventListener('scroll', onScroll);
+      scroller.removeEventListener('scroll', syncViewport);
       ro.disconnect();
     };
-  }, [computeRange, scrollRef]);
+  }, [scrollRef, syncViewport]);
 
   const onGripDown = useCallback(
     (event: PointerEvent<HTMLSpanElement>, meta: QueueDragMeta) => {
@@ -125,14 +121,12 @@ const QueueVirtualWindow = memo(function QueueVirtualWindow({
         items: itemsRef.current,
         listRef,
         scrollRef,
-        onSyncRange: computeRange,
+        onSyncRange: syncViewport,
       });
     },
-    [computeRange, scrollRef],
+    [scrollRef, syncViewport],
   );
 
-  const start = Math.min(range[0], items.length);
-  const end = Math.min(range[1], items.length);
   const visible = items.slice(start, end);
 
   return (
@@ -150,6 +144,8 @@ const QueueVirtualWindow = memo(function QueueVirtualWindow({
             <div
               key={item.key}
               role="listitem"
+              data-q-at={at}
+              data-q-index={item.kind === 'track' ? item.index : undefined}
               className="q-slot"
               style={{
                 height: `${item.height}px`,
@@ -157,7 +153,7 @@ const QueueVirtualWindow = memo(function QueueVirtualWindow({
               }}
             >
               {item.kind === 'played' ? (
-                <PlayedToggle count={item.count} open={item.open} at={at} />
+                <PlayedToggle count={item.count} open={item.open} />
               ) : item.kind === 'section' ? (
                 <QueueSection group={item.group} count={item.count} autoplay={item.autoplay} />
               ) : item.kind === 'hint' ? (
@@ -170,10 +166,11 @@ const QueueVirtualWindow = memo(function QueueVirtualWindow({
                   artist={item.artist}
                   coverRaw={item.coverRaw}
                   durationMs={item.durationMs}
+                  rating={item.rating}
+                  liked={item.liked}
+                  superliked={item.superliked}
                   hasVideo={item.hasVideo}
                   local={item.local}
-                  index={item.index}
-                  at={at}
                   tone={item.tone}
                   group={item.group}
                   sortable={item.sortable}

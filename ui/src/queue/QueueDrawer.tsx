@@ -60,9 +60,13 @@ const QueueFrame = memo(function QueueFrame({ beside }: { beside: boolean }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
-  const empty = useSlice('ui.queue_head', (h) => h?.empty ?? true);
+  const headState = useSlice('ui.queue_head', (h) => (h === undefined ? -1 : h.empty ? 1 : 0));
+  const listReady = useSlice('ui.queue_list', (l) => l !== undefined);
   const primary = useSlice('palette.current', (p) => p?.cover?.tintPrimary);
   const secondary = useSlice('palette.current', (p) => p?.cover?.tintSecondary);
+
+  const ready = headState !== -1 && listReady;
+  const empty = headState !== 0;
 
   const onClose = useCallback(() => {
     void rpc('ui.set_queue_open', { open: false }).catch(() => {});
@@ -98,29 +102,34 @@ const QueueFrame = memo(function QueueFrame({ beside }: { beside: boolean }) {
         <div className="q-bg" />
         <div data-empty={empty ? 'true' : 'false'} className="q-wash" />
         <div className="q-content">
-          <ProfileScope id="queue-header">
-            <QueueHeader
-              empty={empty}
-              scrollRef={scrollRef}
-              sentinelRef={sentinelRef}
-              onClose={onClose}
-              onTop={onTop}
-            />
-          </ProfileScope>
+          {ready ? (
+            <ProfileScope id="queue-header">
+              <QueueHeader
+                empty={empty}
+                scrollRef={scrollRef}
+                sentinelRef={sentinelRef}
+                onClose={onClose}
+                onTop={onTop}
+              />
+            </ProfileScope>
+          ) : (
+            <div className="q-head" aria-hidden="true" />
+          )}
           <div className="q-body">
             <div ref={scrollRef} data-scroll-root="" className="q-scroll">
-              {empty ? (
-                <QueueEmpty />
-              ) : (
-                <div className="q-inner">
-                  <ProfileScope id="queue-hero">
-                    <QueueHero sentinelRef={sentinelRef} />
-                  </ProfileScope>
-                  <div className="q-list-pad">
-                    <QueueList scrollRef={scrollRef} />
+              {ready &&
+                (empty ? (
+                  <QueueEmpty />
+                ) : (
+                  <div className="q-inner">
+                    <ProfileScope id="queue-hero">
+                      <QueueHero sentinelRef={sentinelRef} />
+                    </ProfileScope>
+                    <div className="q-list-pad">
+                      <QueueList scrollRef={scrollRef} />
+                    </div>
                   </div>
-                </div>
-              )}
+                ))}
             </div>
           </div>
         </div>

@@ -8,6 +8,7 @@ use std::time::Duration;
 use sc_app::{App, Builder, Slice, Store};
 use sc_player::{NOW_KEY, Player, QUEUE_KEY};
 use sc_rpc::RpcError;
+use serde_json::json;
 use tokio::task::AbortHandle;
 
 use crate::ui_gate::{Batch, run_projection};
@@ -35,6 +36,7 @@ pub(crate) struct QueueController {
 #[derive(Default)]
 struct QueueUiState {
     played_open: bool,
+    starting_wave: bool,
     last_head: QueueHeadView,
     last_list: QueueListView,
     slices: Option<QueueSlices>,
@@ -45,6 +47,7 @@ impl QueueController {
         Self {
             inner: Arc::new(Mutex::new(QueueUiState {
                 played_open: false,
+                starting_wave: false,
                 last_head: head,
                 last_list: list,
                 slices: None,
@@ -59,11 +62,46 @@ impl QueueController {
             .slices = Some(slices);
     }
 
+    pub(crate) fn prepare_open(&self, app: &App) {
+        if !app.drawing() {
+            return;
+        }
+        self.sync(app.store(), app.state::<Player>(), true);
+    }
+
+    fn try_begin_wave(&self, store: &Store, player: &Player) -> bool {
+        {
+            let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+            if guard.starting_wave {
+                return false;
+            }
+            guard.starting_wave = true;
+        }
+        self.sync(store, player, false);
+        true
+    }
+
+    fn finish_wave(&self, store: &Store, player: &Player) {
+        {
+            let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+            if !guard.starting_wave {
+                return;
+            }
+            guard.starting_wave = false;
+        }
+        self.sync(store, player, false);
+    }
+
     fn sync(&self, store: &Store, player: &Player, force_list: bool) {
         let open = is_queue_open(store);
-        let head = build::build_head(store, player);
+        let starting_wave = self
+            .inner
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .starting_wave;
+        let head = build::build_head(store, player, starting_wave);
         let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-        if !open && guard.played_open {
+        if !open && !force_list && guard.played_open {
             guard.played_open = false;
         }
         let played_open = guard.played_open;
@@ -132,6 +170,7 @@ pub(crate) fn register(app: &mut Builder) -> QueueSlices {
     app.method("ui.queue_toggle_played", toggle_played);
     app.method("ui.queue_set_played_open", set_played_open);
     app.method("ui.queue_clear", clear_queue);
+    app.method("ui.queue_play_wave", play_wave);
     slices
 }
 
@@ -199,4 +238,31 @@ async fn clear_queue(app: App, _: ()) -> Result<usize, RpcError> {
         push_toast_spec(&app, spec);
     }
     Ok(count)
+}
+
+struct WaveGuard {
+    controller: QueueController,
+    app: App,
+}
+
+impl Drop for WaveGuard {
+    fn drop(&mut self) {
+        self.controller
+            .finish_wave(self.app.store(), self.app.state::<Player>());
+    }
+}
+
+async fn play_wave(app: App, _: ()) -> Result<(), RpcError> {
+    let controller = app.state::<QueueController>().clone();
+    if !controller.try_begin_wave(app.store(), app.state::<Player>()) {
+        return Ok(());
+    }
+    let _guard = WaveGuard {
+        controller,
+        app: app.clone(),
+    };
+    let _ = app
+        .dispatch("library.play_station", json!({ "station": "wave" }))
+        .await;
+    Ok(())
 }

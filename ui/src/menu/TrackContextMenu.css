@@ -53,3 +53,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.tcm-menu .ui-menu__item.is-active {
+  color: var(--ui-text);
+  background: transparent;
+}
+
+.tcm-menu .ui-menu__item.is-active:focus-visible,
+.tcm-menu .ui-menu__item.is-active:hover:not(:disabled) {
+  background: var(--ui-row-hover);
+}
+
+.tcm-menu .ui-menu__item.is-active .ui-menu__icon {
+  color: var(--color-accent);
+}

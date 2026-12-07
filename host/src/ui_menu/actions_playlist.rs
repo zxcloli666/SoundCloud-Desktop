@@ -1,5 +1,5 @@
 use sc_app::App;
-use sc_cache::{Cache, CollectionKind};
+use sc_cache::CollectionKind;
 use sc_library::{Library, ListKey};
 use sc_rpc::RpcError;
 use scd_settings::{DesktopSettings, DesktopSettingsHandle, PinnedPlaylist};
@@ -69,8 +69,7 @@ pub(crate) async fn run_playlist_action(
             let urns = playlist_track_urns(app, &info.urn);
             if !urns.is_empty() {
                 let _ = start_bulk_cache(
-                    app.state::<Cache>(),
-                    app.store(),
+                    app,
                     &scope,
                     CollectionKind::Playlist,
                     &info.title,

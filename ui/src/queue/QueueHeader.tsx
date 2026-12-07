@@ -116,7 +116,7 @@ export const QueueHeader = memo(function QueueHeader({
           }
           aria-hidden={!compact || undefined}
         >
-          <HeaderNow onTop={onTop} />
+          {compact && <HeaderNow onTop={onTop} />}
         </div>
       </div>
 

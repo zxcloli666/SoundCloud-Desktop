@@ -176,7 +176,7 @@
 .lib-trow__acts {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 2px;
   width: 124px;
   flex-shrink: 0;

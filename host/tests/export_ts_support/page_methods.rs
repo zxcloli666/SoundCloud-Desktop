@@ -181,6 +181,7 @@ pub const DISCOVER_METHODS: &[&str] = &[
     "ui.queue_toggle_played",
     "ui.queue_set_played_open",
     "ui.queue_clear",
+    "ui.queue_play_wave",
     "ui.selection_click",
     "ui.selection_clear",
     "ui.selection_shuffle",

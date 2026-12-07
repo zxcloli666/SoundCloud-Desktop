@@ -47,6 +47,7 @@ async fn queue_projection_grouping_reorder_clear_undo_and_played_toggle() {
             && v["upcomingDurationMs"] == 555_000
             && v["hasTracks"] == true
             && v["empty"] == false
+            && v["startingWave"] == false
     })
     .await;
     wait_slice(&fixture, "queue list grouped", UI_QUEUE_LIST_KEY, |v| {

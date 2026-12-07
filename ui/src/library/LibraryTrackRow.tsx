@@ -19,7 +19,6 @@ import {
   PauseIcon,
   PlayIcon,
   PlaylistAddIcon,
-  PreviewRing,
   TrackRating,
 } from '../ui';
 import { RowLikeLeaf } from './RowLikeLeaf';
@@ -56,7 +55,6 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
   const cover = imageProxyUrl(item.coverRaw, 't200x200');
 
   const onPlay = useCallback(() => {
-    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
     void rpc('ui.library_play_track', { source, urn: item.urn }).catch(() => {});
   }, [source, item.urn]);
 
@@ -83,14 +81,6 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
     },
     [item.albumId],
   );
-
-  const onEnter = useCallback(() => {
-    void rpc('ui.hover_track', { urn: item.urn, preview: true, hard: false }).catch(() => {});
-  }, [item.urn]);
-
-  const onLeave = useCallback(() => {
-    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
-  }, []);
 
   const onContextMenu = useCallback(
     (e: MouseEvent) => {
@@ -154,8 +144,6 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDrop={onDrop}
-        onMouseEnter={onEnter}
-        onMouseLeave={onLeave}
         onContextMenu={onContextMenu}
         className={rowCls}
       >
@@ -199,7 +187,6 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
               <MusicNoteIcon size={14} />
             </span>
           )}
-          <PreviewRing urn={item.urn} radius={10} />
         </button>
 
         <div className="lib-trow__info">

@@ -16,7 +16,7 @@ pub(crate) const SECTION_HEIGHT: u32 = 44;
 pub(crate) const PLAYED_HEIGHT: u32 = 46;
 pub(crate) const HINT_HEIGHT: u32 = 40;
 
-pub(crate) fn build_head(store: &Store, player: &Player) -> QueueHeadView {
+pub(crate) fn build_head(store: &Store, player: &Player, starting_wave: bool) -> QueueHeadView {
     let raw = read_queue(store);
     let tracks = player.tracks();
     let has_current = has_current_track(store);
@@ -41,12 +41,14 @@ pub(crate) fn build_head(store: &Store, player: &Player) -> QueueHeadView {
         upcoming_count,
         upcoming_duration_ms,
         autoplay,
+        starting_wave,
         context_kind: raw.context_kind,
         playlist_title,
     }
 }
 
 struct ListBuilder<'a> {
+    store: &'a Store,
     raw: &'a super::read::RawQueue,
     tracks: &'a [Arc<Track>],
     ids: &'a [String],
@@ -58,7 +60,7 @@ struct ListBuilder<'a> {
 impl<'a> ListBuilder<'a> {
     fn push_track(&mut self, index: usize, tone: QueueRowTone, sortable: bool) {
         let urn = &self.raw.tracks[index];
-        let meta = row_meta(urn, self.tracks.get(index).map(Arc::as_ref));
+        let meta = row_meta(self.store, urn, self.tracks.get(index).map(Arc::as_ref));
         self.items.push(QueueListItem::Track {
             key: self.ids[index].clone(),
             y: self.y,
@@ -69,6 +71,9 @@ impl<'a> ListBuilder<'a> {
             artist: meta.artist,
             cover_raw: meta.cover_raw,
             duration_ms: meta.duration_ms,
+            rating: meta.rating,
+            liked: meta.liked,
+            superliked: meta.superliked,
             has_video: meta.has_video,
             local: meta.local,
             tone,
@@ -103,6 +108,7 @@ pub(crate) fn build_list(store: &Store, player: &Player, played_open: bool) -> Q
         .collect();
 
     let mut out = ListBuilder {
+        store,
         raw: &raw,
         tracks: &tracks,
         ids: &ids,

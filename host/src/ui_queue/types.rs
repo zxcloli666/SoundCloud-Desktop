@@ -1,3 +1,4 @@
+use sc_library::TrackRating;
 use sc_player::QueueContextKind;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -30,11 +31,12 @@ pub struct QueueHeadView {
     #[ts(type = "number")]
     pub upcoming_duration_ms: u64,
     pub autoplay: bool,
+    pub starting_wave: bool,
     pub context_kind: Option<QueueContextKind>,
     pub playlist_title: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum QueueListItem {
     Played {
@@ -64,6 +66,9 @@ pub enum QueueListItem {
         cover_raw: Option<String>,
         #[ts(type = "number")]
         duration_ms: u64,
+        rating: Option<TrackRating>,
+        liked: bool,
+        superliked: bool,
         has_video: bool,
         local: bool,
         tone: QueueRowTone,
@@ -77,7 +82,7 @@ pub enum QueueListItem {
     },
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct QueueListView {
     pub played_open: bool,

@@ -29,11 +29,19 @@ export function handleQueueKeyDown({
   scrollRef: RefObject<HTMLDivElement | null>;
   onSyncRange: () => void;
 }) {
-  const target = event.target as HTMLElement;
-  if (!target.hasAttribute('data-q-at')) return;
-  const at = Number(target.dataset.qAt);
+  const slot = (event.target as HTMLElement).closest<HTMLElement>('[data-q-at]');
+  if (!slot) return;
+  const at = Number(slot.dataset.qAt);
   const item = items[at];
   const track = item?.kind === 'track' ? item : null;
+
+  const focusNode = (idx: number) => {
+    const el = listRef.current?.querySelector<HTMLElement>(
+      `[data-q-at="${idx}"] [data-ui="queue-item"], [data-q-at="${idx}"] [data-ui="queue-played"]`,
+    );
+    el?.focus({ preventScroll: true });
+    return Boolean(el);
+  };
 
   const focusAt = (nextAt: number) => {
     const it = items[nextAt];
@@ -53,9 +61,7 @@ export function handleQueueKeyDown({
       onSyncRange();
     }
     afterFrame(() => {
-      listRef.current?.querySelector<HTMLElement>(`[data-q-at="${nextAt}"]`)?.focus({
-        preventScroll: true,
-      });
+      focusNode(nextAt);
     });
   };
 
@@ -114,10 +120,7 @@ export function handleQueueKeyDown({
       if (!track || track.tone === 'now') return;
       void rpc('player.queue_remove', { index: track.index }).catch(() => {});
       afterFrame(() => {
-        const el =
-          listRef.current?.querySelector<HTMLElement>(`[data-q-at="${at}"]`) ??
-          listRef.current?.querySelector<HTMLElement>(`[data-q-at="${at - 1}"]`);
-        el?.focus({ preventScroll: true });
+        if (!focusNode(at)) focusNode(at - 1);
       });
       break;
     default:

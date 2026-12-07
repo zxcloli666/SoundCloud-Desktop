@@ -948,8 +948,8 @@ export type QueueContext = { kind: QueueContextKind, id?: string | null, };
 export type QueueContextKind = "wave" | "artistWave" | "similar" | "likes" | "superlikes" | "playlist";
 export type QueueEnded = { reason: EndReason, };
 export type QueueGroup = "added" | "context" | "auto";
-export type QueueHeadView = { empty: boolean, hasTracks: boolean, upcomingCount: number, upcomingDurationMs: number, autoplay: boolean, contextKind: QueueContextKind | null, playlistTitle: string | null, };
-export type QueueListItem = { "kind": "played", key: string, y: number, height: number, count: number, open: boolean, } | { "kind": "section", key: string, y: number, height: number, group: QueueGroup, count: number, autoplay: boolean, } | { "kind": "track", key: string, y: number, height: number, index: number, urn: string, title: string, artist: string, coverRaw: string | null, durationMs: number, hasVideo: boolean, local: boolean, tone: QueueRowTone, group: QueueGroup, sortable: boolean, } | { "kind": "hint", key: string, y: number, height: number, };
+export type QueueHeadView = { empty: boolean, hasTracks: boolean, upcomingCount: number, upcomingDurationMs: number, autoplay: boolean, startingWave: boolean, contextKind: QueueContextKind | null, playlistTitle: string | null, };
+export type QueueListItem = { "kind": "played", key: string, y: number, height: number, count: number, open: boolean, } | { "kind": "section", key: string, y: number, height: number, group: QueueGroup, count: number, autoplay: boolean, } | { "kind": "track", key: string, y: number, height: number, index: number, urn: string, title: string, artist: string, coverRaw: string | null, durationMs: number, rating: TrackRating | null, liked: boolean, superliked: boolean, hasVideo: boolean, local: boolean, tone: QueueRowTone, group: QueueGroup, sortable: boolean, } | { "kind": "hint", key: string, y: number, height: number, };
 export type QueueListView = { playedOpen: boolean, totalHeight: number, items: Array<QueueListItem>, };
 export type QueueOrigin = "added" | "auto";
 export type QueuePlayedArgs = { open: boolean, };
@@ -2215,6 +2215,7 @@ export type Methods = {
   "ui.playlist_toggle_pin": { args: null, out: boolean };
   "ui.playlist_undo_order": { args: null, out: boolean };
   "ui.queue_clear": { args: null, out: number };
+  "ui.queue_play_wave": { args: null, out: null };
   "ui.queue_set_played_open": { args: QueuePlayedArgs, out: boolean };
   "ui.queue_toggle_played": { args: null, out: boolean };
   "ui.recap_goto": { args: RecapGotoArgs, out: null };
