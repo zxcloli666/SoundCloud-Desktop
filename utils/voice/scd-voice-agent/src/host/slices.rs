@@ -2,6 +2,7 @@ use sc_app::{Builder, Event, Family, Slice};
 
 use crate::island::VoiceIsland;
 use crate::live::*;
+use crate::notice::{NOTICE_EVENT, VoiceNotice};
 use crate::shown::Shown;
 
 #[derive(Clone)]
@@ -20,6 +21,7 @@ pub struct Slices {
     pub progress: Family<VoiceModelProgress>,
     pub level: Event<VoiceLevel>,
     pub open_news: Event<()>,
+    pub notice: Event<VoiceNotice>,
 }
 
 impl Slices {
@@ -47,6 +49,7 @@ impl Slices {
             progress: app.family(MODEL_FAMILY),
             level: app.event(LEVEL_EVENT),
             open_news: app.event(OPEN_NEWS_EVENT),
+            notice: app.event(NOTICE_EVENT),
         }
     }
 }

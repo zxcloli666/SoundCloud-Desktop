@@ -13,7 +13,7 @@ use crate::legacy::Reading;
 use crate::notes::{Forgot, Kept, add_note, drop_note};
 use crate::patch::{VoicePatch, apply};
 use crate::types::{VoiceConfig, VoiceConfigView, VoiceHeadsetGesture};
-use crate::wake::{VoiceWake, WakeMark, prune};
+use crate::wake::{VoiceWake, WakeMark, display_names, prune};
 
 pub type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
 
@@ -60,7 +60,21 @@ impl VoiceHandle {
         let desktop = self.desktop.get();
         self.config
             .change(|config| apply(config, patch, &desktop))?;
-        Ok(self.config.get().view())
+        let next = self.config.get();
+        let next_names = display_names(next.language, &next.speak.voice);
+        let changed = {
+            let mut slot = self.names.lock().unwrap_or_else(PoisonError::into_inner);
+            if *slot != next_names {
+                *slot = next_names;
+                true
+            } else {
+                false
+            }
+        };
+        if changed {
+            self.refresh_wake();
+        }
+        Ok(next.view())
     }
 
     pub fn add_row(&self, row: VoiceHistoryRow) {
@@ -94,6 +108,30 @@ impl VoiceHandle {
             rows.clear();
             Ok(())
         });
+    }
+
+    pub async fn clear_history_checked(&self) -> Result<(), RpcError> {
+        let prev = self.history.get();
+        let _ = self.history.change(|rows| -> Result<(), Infallible> {
+            rows.clear();
+            Ok(())
+        });
+        if let Err(err) = self.history.doc().flush().await {
+            let _ = self.history.change(|rows| -> Result<(), Infallible> {
+                *rows = prev;
+                Ok(())
+            });
+            return Err(RpcError::internal(err.to_string()));
+        }
+        Ok(())
+    }
+
+    pub async fn flush_notes(&self) -> Result<(), RpcError> {
+        self.notes
+            .doc()
+            .flush()
+            .await
+            .map_err(|err| RpcError::internal(err.to_string()))
     }
 
     pub fn forget_note(&self, index: usize) -> Result<(), RpcError> {
@@ -160,9 +198,13 @@ impl VoiceHandle {
     }
 
     pub fn mark_wake(&self, ok: bool) {
-        let now = (self.clock)();
+        self.mark_wake_at((self.clock)(), ok);
+    }
+
+    pub fn mark_wake_at(&self, at: i64, ok: bool) {
+        let now = (self.clock)().max(at);
         let _ = self.wake.change(|marks| -> Result<(), Infallible> {
-            marks.push(WakeMark { at: now, ok });
+            marks.push(WakeMark { at, ok });
             prune(marks, now);
             Ok(())
         });

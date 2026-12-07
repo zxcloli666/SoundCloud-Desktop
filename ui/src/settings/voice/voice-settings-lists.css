@@ -1,0 +1,221 @@
+.vs-prog-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.vs-prog-track {
+  position: relative;
+  height: 6px;
+  min-width: 80px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.08);
+}
+
+.vs-prog-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transition: transform 350ms ease-out;
+}
+
+.vs-prog-fill.is-partial {
+  background: rgb(var(--ink) / 0.32);
+}
+
+.vs-prog-num {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.54);
+}
+
+.vs-model {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.vs-model + .vs-model {
+  border-top: 1px solid var(--set-rule);
+}
+
+.vs-model__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.52);
+}
+
+.vs-model[data-state="ready"] .vs-model__icon {
+  background: rgb(var(--ok) / 0.1);
+  color: rgb(var(--ok));
+}
+
+.vs-model[data-state="corrupt"] .vs-model__icon {
+  background: rgb(var(--bad) / 0.1);
+  color: rgb(var(--bad));
+}
+
+.vs-model[data-state="downloading"] .vs-model__icon {
+  background: rgb(var(--accent-rgb) / 0.15);
+  color: var(--color-accent);
+}
+
+.vs-model__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.vs-model__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-model__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.86);
+}
+
+.vs-model__meta {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.vs-model__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.vs-model__pct {
+  width: 38px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+
+.vs-model__del {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.42);
+  cursor: pointer;
+}
+
+.vs-model__del:hover {
+  background: rgb(var(--bad) / 0.12);
+  color: rgb(var(--bad));
+}
+
+.vs-model__get {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  border-radius: 10px;
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.78);
+  cursor: pointer;
+}
+
+.vs-model__get:hover {
+  background: rgb(var(--accent-rgb) / 0.14);
+  border-color: rgb(var(--accent-rgb) / 0.35);
+  color: var(--color-accent);
+}
+
+.vs-credits {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vs-credits__group-title {
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.36);
+}
+
+.vs-credits__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  column-gap: 12px;
+}
+
+.vs-credit {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 -8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vs-credit:hover {
+  background: rgb(var(--ink) / 0.05);
+}
+
+.vs-credit__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.86);
+}
+
+.vs-credit__desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.vs-credit__lic {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgb(var(--ink) / 0.07);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.56);
+}

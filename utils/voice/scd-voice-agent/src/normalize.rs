@@ -6,6 +6,28 @@ use crate::voices::known_voice;
 const SPEED: (f64, f64) = (0.5, 2.0);
 const PITCH: (f64, f64) = (-12.0, 12.0);
 const FOLLOW_MAX: f64 = 120.0;
+pub const NAME_MAX: usize = 40;
+pub const OWN_MAX: usize = 300;
+
+fn one_line(text: &str, max: usize) -> String {
+    let replaced: String = text
+        .chars()
+        .map(|ch| {
+            if ch.is_control() || ch == '\u{2028}' || ch == '\u{2029}' {
+                ' '
+            } else {
+                ch
+            }
+        })
+        .collect();
+    replaced
+        .trim()
+        .chars()
+        .take(max)
+        .collect::<String>()
+        .trim()
+        .to_owned()
+}
 
 pub fn normalize(config: &mut VoiceConfig) {
     config.activation.wake.sensitivity = config.activation.wake.sensitivity.clamp(0.0, 1.0);
@@ -15,6 +37,8 @@ pub fn normalize(config: &mut VoiceConfig) {
     config.follow.after = config.follow.after.clamp(0.0, FOLLOW_MAX);
     config.follow.talk = config.follow.talk.clamp(0.0, FOLLOW_MAX);
     config.speak.voice = known_voice(&config.speak.voice).to_owned();
+    config.listener.name = one_line(&config.listener.name, NAME_MAX);
+    config.relation.own = one_line(&config.relation.own, OWN_MAX);
     config.activation.hotkey = clean_hotkey(config.activation.hotkey.take());
 }
 

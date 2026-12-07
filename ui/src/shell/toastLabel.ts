@@ -106,6 +106,18 @@ const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'chat.error.muted': 'chErrMuted',
   'chat.error.not_member': 'chErrNotMember',
   'chat.error.generic': 'chErrGeneric',
+  'voice.failed.model_download': 'vsErrModelDownload',
+  'voice.failed.model_delete': 'vsErrModelDelete',
+  'voice.failed.model_cancel': 'vsErrModelCancel',
+  'voice.failed.mic_access': 'vsErrMicAccess',
+  'voice.failed.notes_add': 'vsErrNotesAdd',
+  'voice.failed.notes_forget': 'vsErrNotesForget',
+  'voice.failed.history_clear': 'vsErrHistoryClear',
+  'voice.failed.undo': 'vsErrUndo',
+  'voice.failed.preview': 'vsErrPreview',
+  'voice.failed.devices_rescan': 'vsErrDevicesRescan',
+  'voice.failed.hotkey': 'vsErrHotkey',
+  'voice.failed.patch': 'vsErrPatch',
 };
 
 export function toastLabel(

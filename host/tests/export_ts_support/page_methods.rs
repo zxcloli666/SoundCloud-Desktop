@@ -204,6 +204,20 @@ pub const DISCOVER_METHODS: &[&str] = &[
     "ui.menu_run",
     "ui.menu_copy_done",
     "ui.hover_track",
+    "voice.notes_add",
+    "voice.devices_refresh",
+    "voice.models_download_missing",
+    "ui.voice_turn_on",
+    "ui.voice_download_missing",
+    "ui.voice_record_hotkey",
+    "ui.voice_clear_hotkey",
+    "ui.voice_clear_hotkey_problem",
+    "ui.voice_set_headset_enabled",
+    "ui.voice_set_headset_gesture",
+    "ui.voice_toggle_mic_device",
+    "ui.voice_rescan_devices",
+    "ui.voice_set_speak_mode",
+    "ui.voice_toggle_preview",
 ];
 
 pub const CHAT_UI_METHODS: &[&str] = &[

@@ -1,0 +1,148 @@
+.vs-hist-row {
+  padding: 10px 0;
+}
+
+.vs-hist-row + .vs-hist-row {
+  border-top: 1px solid var(--set-rule);
+}
+
+.vs-hist-row__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-hist-row__src {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  border: 1px solid rgb(var(--ink) / 0.06);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.5);
+}
+
+.vs-hist-row__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.vs-hist-row__heard {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.86);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vs-hist-row__sub {
+  margin: 3px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.vs-hist-row__intents {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  color: rgb(var(--ink) / 0.58);
+}
+
+.vs-hist-row__time {
+  flex-shrink: 0;
+  color: rgb(var(--ink) / 0.34);
+}
+
+.vs-hist-reply {
+  margin: 8px 0 0 44px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.vs-hist-reply__bubble {
+  min-width: 0;
+  max-width: 560px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border-top-left-radius: 6px;
+  border: 1px solid rgb(var(--ink) / 0.06);
+  background: rgb(var(--ink) / 0.035);
+}
+
+.vs-hist-reply__who {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.vs-hist-reply__text {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.38;
+  color: rgb(var(--ink) / 0.82);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.vs-hist-reply__marks {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.vs-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgb(var(--accent-rgb) / 0.14);
+  color: var(--color-accent);
+}
+
+.vs-mark[data-ok="false"] {
+  background: rgb(var(--bad) / 0.12);
+  color: rgb(var(--bad));
+}
+
+.vs-mark__label {
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vs-hist-more {
+  margin-top: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.48);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vs-hist-more:hover {
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.8);
+}

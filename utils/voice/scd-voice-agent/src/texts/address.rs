@@ -1,14 +1,18 @@
 use crate::types::{VoiceAddress, VoiceListenerConfig, VoiceRelationConfig, VoiceRelationRole};
 
+pub fn role_address(role: Option<VoiceRelationRole>) -> Option<VoiceAddress> {
+    match role? {
+        VoiceRelationRole::Friend | VoiceRelationRole::Mentor => Some(VoiceAddress::Informal),
+        VoiceRelationRole::Assistant | VoiceRelationRole::Butler => Some(VoiceAddress::Formal),
+        VoiceRelationRole::Own => None,
+    }
+}
+
 pub fn address_of(
     listener: &VoiceListenerConfig,
     relation: &VoiceRelationConfig,
 ) -> Option<VoiceAddress> {
-    listener.address.or(match relation.role? {
-        VoiceRelationRole::Friend | VoiceRelationRole::Mentor => Some(VoiceAddress::Informal),
-        VoiceRelationRole::Assistant | VoiceRelationRole::Butler => Some(VoiceAddress::Formal),
-        VoiceRelationRole::Own => None,
-    })
+    listener.address.or_else(|| role_address(relation.role))
 }
 
 #[cfg(test)]

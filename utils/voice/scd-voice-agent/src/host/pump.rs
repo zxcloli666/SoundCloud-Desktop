@@ -126,6 +126,9 @@ impl Pump {
             }
             Event::Command(command) => {
                 tracing::info!(intent = command.intent, "voice command");
+                if command.source == voice_engine::Source::Wake {
+                    self.link.wake_confirm.confirmed();
+                }
                 self.pending = None;
                 self.wrote = Instant::now();
                 slices.heard.put(VoiceHeard {
@@ -171,7 +174,7 @@ impl Pump {
                     });
                 });
             }
-            Event::Wake(_) => self.link.voice.mark_wake(true),
+            Event::Wake(_) => self.link.wake_confirm.heard(),
             Event::Previewing => {
                 let playing = self
                     .link

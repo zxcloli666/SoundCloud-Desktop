@@ -1,0 +1,213 @@
+import { memo, useCallback } from 'react';
+import { rpc, useSlice } from '../../core';
+import type { HotkeyAction } from '../../core/gen/rpc';
+import { type MessageKey, useT } from '../../i18n';
+import {
+  CloseIcon,
+  type HotkeyChordInput,
+  HotkeyRecorder,
+  KeyboardIcon,
+  MessageCircleIcon,
+  Switch,
+  superKeyName,
+} from '../../ui';
+import { VxEar, VxWand } from '../../voice/icons';
+import { SettingsCard, SettingsSegmented } from '../primitives';
+import { VoiceBlock } from './Block';
+import { HeadsetTester, WakeBlock } from './HeadsetAndWake';
+import { HandIcon, HeadsetIcon } from './voiceIcons';
+
+const ACTION_LABEL_MAP: Record<HotkeyAction, MessageKey> = {
+  playPause: 'stHkPlayPause',
+  next: 'stHkNext',
+  prev: 'stHkPrev',
+  volumeUp: 'stHkVolUp',
+  volumeDown: 'stHkVolDown',
+  mute: 'stHkMute',
+  like: 'stHkLike',
+  seekForward: 'stHkSeekFwd',
+  seekBack: 'stHkSeekBack',
+};
+
+export const ActivationCard = memo(function ActivationCard() {
+  const t = useT();
+  const act = useSlice('ui.voice_settings_activation', (a) => a);
+
+  const clearProblem = useCallback(() => {
+    void rpc('ui.voice_clear_hotkey_problem').catch(() => {});
+  }, []);
+
+  const onChord = useCallback(
+    (chord: HotkeyChordInput) => rpc('ui.voice_record_hotkey', chord).catch(() => false),
+    [],
+  );
+
+  const onClearHotkey = useCallback(() => {
+    void rpc('ui.voice_clear_hotkey').catch(() => {});
+  }, []);
+
+  if (!act) return null;
+
+  const problemText = act.hotkeyProblem
+    ? act.hotkeyProblem.problem === 'needsModifier'
+      ? t('hkProblemNeedsModifier', { super: superKeyName() })
+      : act.hotkeyProblem.problem === 'mediaKey'
+        ? t('hkProblemMediaKey')
+        : act.hotkeyProblem.problem === 'unsupported'
+          ? t('hkProblemUnsupported')
+          : act.hotkeyProblem.problem === 'reserved'
+            ? t('hkProblemReserved')
+            : act.hotkeyProblem.problem === 'duplicate' && act.hotkeyProblem.duplicateAction
+              ? t('hkProblemDuplicate', {
+                  action: t(ACTION_LABEL_MAP[act.hotkeyProblem.duplicateAction]),
+                })
+              : t('hkProblemInvalid')
+    : null;
+
+  const statusErr =
+    act.hotkey && act.hotkeyStatus?.status === 'taken'
+      ? t('hkStatusTaken')
+      : act.hotkey && act.hotkeyStatus?.status === 'unsupported'
+        ? t('hkStatusUnsupported')
+        : null;
+
+  const secLabel = (seconds: number) =>
+    seconds === 0 ? t('vsActFollowOff') : t('vsActSeconds', { count: seconds });
+
+  const followAfterSelected =
+    act.followAfterOptions.find((o) => o.selected)?.seconds ?? act.followAfter;
+  const followTalkSelected =
+    act.followTalkOptions.find((o) => o.selected)?.seconds ?? act.followTalk;
+
+  return (
+    <SettingsCard title={t('vsActTitle')} icon={<HandIcon size={17} />}>
+      <VoiceBlock
+        mark="settings-row"
+        icon={<KeyboardIcon size={14} />}
+        title={t('vsActHotkey')}
+        control={
+          <>
+            <HotkeyRecorder
+              value={act.hotkey ?? ''}
+              ariaLabel={t('vsActHotkey')}
+              placeholder={t('stHotkeysUnset')}
+              recordingLabel={t('hkRecordHint')}
+              onChange={(accelerator) => {
+                if (!accelerator) onClearHotkey();
+              }}
+              onChord={onChord}
+              onStart={clearProblem}
+              onCancel={clearProblem}
+            />
+            <button
+              type="button"
+              className="set-btn"
+              data-tone="erase"
+              disabled={!act.hotkey}
+              style={{ width: 32, padding: 0, opacity: act.hotkey ? undefined : 0 }}
+              aria-label={t('stHotkeysClear')}
+              onClick={onClearHotkey}
+            >
+              <CloseIcon size={12} />
+            </button>
+          </>
+        }
+      >
+        {problemText && <p className="set-hk-row__err">{problemText}</p>}
+        {!problemText && statusErr && (
+          <p className="set-hk-row__err" data-tone="bad">
+            {statusErr}
+          </p>
+        )}
+        <div style={{ maxWidth: 340, marginTop: problemText || statusErr ? 8 : 0 }}>
+          <SettingsSegmented<'hold' | 'tap'>
+            value={act.hold ? 'hold' : 'tap'}
+            full
+            options={[
+              { id: 'hold', label: t('vsActHold') },
+              { id: 'tap', label: t('vsActTap') },
+            ]}
+            onChange={(mode) =>
+              void rpc('voice.patch', { activation: { hold: mode === 'hold' } }).catch(() => {})
+            }
+          />
+        </div>
+      </VoiceBlock>
+
+      <VoiceBlock
+        mark="settings-row"
+        icon={<HeadsetIcon size={14} />}
+        title={t('vsActHeadset')}
+        control={
+          <Switch
+            checked={act.headsetOn}
+            label={t('vsActHeadset')}
+            onChange={(on) => void rpc('ui.voice_set_headset_enabled', { on }).catch(() => {})}
+          />
+        }
+      >
+        {act.headsetOn && <HeadsetTester act={act} />}
+      </VoiceBlock>
+
+      <VoiceBlock
+        mark="settings-row"
+        icon={<VxWand size={14} />}
+        title={t('vsActWake')}
+        control={
+          <Switch
+            checked={act.wakeOn}
+            label={t('vsActWake')}
+            onChange={(on) =>
+              void rpc('voice.patch', { activation: { wake: { on } } }).catch(() => {})
+            }
+          />
+        }
+      >
+        {act.wakeOn && <WakeBlock act={act} />}
+      </VoiceBlock>
+
+      <VoiceBlock
+        mark="settings-row"
+        icon={<VxEar size={14} />}
+        title={t('vsActFollow')}
+        control={
+          <div style={{ width: 196 }}>
+            <SettingsSegmented<string>
+              value={String(followAfterSelected)}
+              full
+              options={act.followAfterOptions.map((o) => ({
+                id: String(o.seconds),
+                label: secLabel(o.seconds),
+              }))}
+              onChange={(val) =>
+                void rpc('voice.patch', { follow: { after: Number(val) } }).catch(() => {})
+              }
+            />
+          </div>
+        }
+      />
+
+      <VoiceBlock
+        mark="settings-row"
+        icon={<MessageCircleIcon size={14} />}
+        title={t('vsActTalk')}
+        desc={t('vsActTalkHow')}
+        control={
+          <div style={{ width: 196 }}>
+            <SettingsSegmented<string>
+              value={String(followTalkSelected)}
+              full
+              options={act.followTalkOptions.map((o) => ({
+                id: String(o.seconds),
+                label: secLabel(o.seconds),
+              }))}
+              onChange={(val) =>
+                void rpc('voice.patch', { follow: { talk: Number(val) } }).catch(() => {})
+              }
+            />
+          </div>
+        }
+      />
+    </SettingsCard>
+  );
+});

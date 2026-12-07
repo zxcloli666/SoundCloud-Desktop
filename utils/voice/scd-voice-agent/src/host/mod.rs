@@ -13,9 +13,11 @@ mod previews;
 mod pump;
 mod resolve;
 mod rpc;
+mod rpc_args;
 mod server;
 mod setup;
 mod slices;
+mod wake_confirm;
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -30,9 +32,12 @@ pub use bind::{OWNED_SETTLE, bind, bind_with};
 pub use catalog::ApiCatalog;
 pub use link::Link;
 pub use rpc::{
+    close_island, download_missing_models, download_model, open_mic_access, play_preview,
+    refresh_devices, set_headset_learn, start_listening, stop_listening, stop_preview,
+};
+pub use rpc_args::{
     VoiceAnswerArgs, VoiceHoldArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs,
-    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs, close_island, download_model, open_mic_access,
-    start_listening, stop_listening,
+    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs,
 };
 pub use server::ApiServer;
 pub use setup::{
@@ -40,6 +45,7 @@ pub use setup::{
     VoiceHost, VoiceSetup,
 };
 pub use slices::Slices;
+pub use wake_confirm::{CONFIRM_MS as WAKE_CONFIRM_MS, WakeConfirm};
 
 use self::fetch::ModelFetch;
 use self::headset::{Gestures, Hook};
@@ -170,6 +176,7 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         watching: Default::default(),
         installs: Default::default(),
         previewing: Default::default(),
+        wake_confirm: WakeConfirm::new(handle.clone(), rt.clone()),
     });
     link.send(Command::Star(star));
     let pump = pump::spawn(link.clone(), events);
@@ -189,6 +196,7 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         {
             task.abort();
         }
+        quitting.wake_confirm.shutdown();
         quitting.island.shutdown();
         if let Some(chat) = quitting
             .chat

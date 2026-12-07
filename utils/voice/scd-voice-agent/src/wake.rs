@@ -2,6 +2,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ts_rs::TS;
 
+use crate::types::VoiceLanguage;
+
 pub const WAKE_WINDOW_MS: i64 = 24 * 60 * 60 * 1000;
 const HOUR_MS: i64 = 3_600_000;
 const HOURS: usize = 24;
@@ -26,11 +28,29 @@ pub struct VoiceWake {
     pub hours: Vec<VoiceWakeHour>,
 }
 
+pub fn display_names(language: VoiceLanguage, voice: &str) -> Vec<String> {
+    let common = match language {
+        VoiceLanguage::Ru => "Саунд",
+        VoiceLanguage::En => "Sound",
+    };
+    let own: &[&str] = match (voice, language) {
+        ("loli", VoiceLanguage::Ru) => &["Лоля"],
+        ("loli", VoiceLanguage::En) => &["Loli"],
+        ("moriarty", VoiceLanguage::Ru) => &["Мори", "Мориарти"],
+        ("moriarty", VoiceLanguage::En) => &["Mori", "Moriarty"],
+        _ => &[],
+    };
+    let mut names = Vec::with_capacity(1 + own.len());
+    names.push(common.to_owned());
+    names.extend(own.iter().map(|name| (*name).to_owned()));
+    names
+}
+
 pub fn prune(marks: &mut Vec<WakeMark>, now: i64) {
     marks.retain(|mark| now - mark.at < WAKE_WINDOW_MS);
 }
 
-pub fn view(marks: &[WakeMark], now: i64) -> VoiceWake {
+pub fn view_with_names(marks: &[WakeMark], now: i64, names: Vec<String>) -> VoiceWake {
     let mut hours = vec![VoiceWakeHour::default(); HOURS];
     let mut false_today = 0;
     for mark in marks {
@@ -49,7 +69,7 @@ pub fn view(marks: &[WakeMark], now: i64) -> VoiceWake {
         }
     }
     VoiceWake {
-        names: Vec::new(),
+        names,
         false_today,
         hours,
     }

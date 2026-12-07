@@ -1,4 +1,5 @@
 pub mod chat;
+mod credits;
 mod exec;
 mod handle;
 mod held;
@@ -12,6 +13,7 @@ mod library;
 mod live;
 mod normalize;
 mod notes;
+mod notice;
 mod patch;
 mod readings;
 mod register;
@@ -25,6 +27,7 @@ mod ui_port;
 mod voices;
 mod wake;
 
+pub use credits::{CREDIT_GROUPS, VoiceCredit, VoiceCreditGroup, VoiceCreditUse, credits};
 pub use exec::{
     AppBridge, CatalogLink, ChatRunner, Context, Deps, LatestNews, Listed, Playing, Port, Repeat,
     RoomView, Runner, Sink, SleepView, Stack, StepKind, StepResult, TARGETS, View, execute, invoke,
@@ -38,8 +41,9 @@ pub use host::{
     ApiCatalog, ApiServer, CaptureFactory, Commands, HeadsetPort, Link, MainThread, OWNED_SETTLE,
     OutputFactory, Permission, Running, Slices, SystemPermission, Voice, VoiceAnswerArgs,
     VoiceHoldArgs, VoiceHost, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs, VoiceSetup,
-    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs, bind, bind_with, close_island, download_model,
-    open_mic_access, start_listening, stop_listening,
+    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs, WAKE_CONFIRM_MS, WakeConfirm, bind, bind_with,
+    close_island, download_missing_models, download_model, open_mic_access, play_preview,
+    refresh_devices, set_headset_learn, start_listening, stop_listening, stop_preview,
 };
 pub use hotkey::{DUPLICATE as HOTKEY_DUPLICATE, INVALID as HOTKEY_INVALID};
 pub use ids::VoiceModelId;
@@ -51,7 +55,9 @@ pub use island::{
 pub use legacy::{READINGS_CAP, Reading};
 pub use library::{Answer, Later, Lists, Said, Source};
 pub use live::*;
+pub use normalize::{NAME_MAX, OWN_MAX};
 pub use notes::{Forgot, Kept, NOTE_MAX, NOTES_CAP, add_note, drop_note};
+pub use notice::{NOTICE_EVENT, VoiceNotice, VoiceNoticeKind, emit_notice};
 pub use patch::{
     VoiceActivationPatch, VoiceBoostsPatch, VoiceFollowPatch, VoiceListenPatch, VoiceListenerPatch,
     VoicePatch, VoiceRelationPatch, VoiceSpeakPatch, VoiceWakePatch,
@@ -60,14 +66,14 @@ pub use readings::{learned, marked, spoken};
 pub use register::{
     CONFIG_KEY, HISTORY_KEY, NOTES_KEY, VoiceDeps, WAKE_KEY, register, system_clock,
 };
-pub use rpc::VoiceNoteArgs;
+pub use rpc::{VoiceNoteAddArgs, VoiceNoteArgs};
 pub use screen::{
     ARTIST_MAX, CONTROLS_SHOWN, LABEL_MAX, SAME_LABEL_SHOWN, SCREEN_BYTES, TITLE_MAX, TRACKS_SHOWN,
     VALUE_MAX, VoiceControlRole, VoiceDomScreen, VoiceItemKind, VoiceScreen, VoiceScreenControl,
     VoiceScreenRow, VoiceScroll, clamp_screen, clipped, trim_controls, trim_tracks,
 };
 pub use shown::Shown;
-pub use texts::{Reply, ReplyKey, Vars, address_of, reply};
+pub use texts::{Reply, ReplyKey, Vars, address_of, reply, role_address};
 pub use tools::{
     ARG_TEXT_MAX, EXTRA_TOOL_TARGETS, NotesPort, Ran, Registry, TOOL_TARGETS, Tool, ToolEnv,
     ToolRun, TurnCache, VOICE_TOOL_TARGETS, all_tool_targets,
@@ -77,8 +83,11 @@ pub use ui_port::{
     UI_EVENT, UI_TIMEOUT, UiPort, UiPortError, VoiceSoundView, VoiceUiAnswer, VoiceUiAnswerArgs,
     VoiceUiAsk, VoiceUiPanel, VoiceUiRequest,
 };
-pub use voice_engine::{CommandEvent, Source as EngineSource};
+pub use voice_engine::{CommandEvent, LEARN_FOR as HEADSET_LEARN_FOR, Source as EngineSource};
 pub use voices::{
-    DEFAULT_VOICE, VoiceGender, VoiceId, has_server_voice, known_voice, voice_gender, voice_id_of,
+    DEFAULT_VOICE, VOICES as VOICE_CATALOG, VoiceGender, VoiceId, VoiceMeta, has_server_voice,
+    known_voice, voice_gender, voice_id_of, voice_names, voice_of_model, voice_str,
 };
-pub use wake::{VoiceWake, VoiceWakeHour, WAKE_WINDOW_MS, WakeMark};
+pub use wake::{
+    VoiceWake, VoiceWakeHour, WAKE_WINDOW_MS, WakeMark, display_names as wake_display_names,
+};

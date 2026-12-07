@@ -14,7 +14,7 @@ use crate::legacy::{self, Reading};
 use crate::rpc;
 use crate::types::{VoiceConfig, VoiceLanguage};
 use crate::ui_port::{UI_EVENT, UiPort};
-use crate::wake::view;
+use crate::wake::{display_names, view_with_names};
 
 pub const CONFIG_KEY: &str = "voice.config";
 pub const HISTORY_KEY: &str = "voice.history";
@@ -84,13 +84,15 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
     let ui_port = UiPort::new(app.event(UI_EVENT));
     app.provide(ui_port);
     let now = clock.clone();
-    let names: Arc<Mutex<Vec<String>>> = Arc::default();
+    let cfg = config_doc.get();
+    let initial_names = display_names(cfg.language, &cfg.speak.voice);
+    let names: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(initial_names.clone()));
     let named = names.clone();
     let disarm = NotesArm::new(slices.chat.clone(), app.runtime().clone(), clock.clone());
     let handle = VoiceHandle {
         config: Held::new(
             config_doc.clone(),
-            app.slice(CONFIG_KEY, config_doc.get().view()),
+            app.slice(CONFIG_KEY, cfg.view()),
             Arc::new(VoiceConfig::view),
         ),
         history: Held::new(
@@ -105,11 +107,13 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
         ),
         wake: Held::new(
             wake_doc.clone(),
-            app.slice(WAKE_KEY, view(&wake_doc.get(), clock())),
+            app.slice(
+                WAKE_KEY,
+                view_with_names(&wake_doc.get(), clock(), initial_names),
+            ),
             Arc::new(move |marks| {
-                let mut shown = view(marks, now());
-                shown.names = named.lock().unwrap_or_else(PoisonError::into_inner).clone();
-                shown
+                let current_names = named.lock().unwrap_or_else(PoisonError::into_inner).clone();
+                view_with_names(marks, now(), current_names)
             }),
         ),
         names,

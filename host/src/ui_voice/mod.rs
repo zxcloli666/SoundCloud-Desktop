@@ -2,6 +2,13 @@ mod build;
 mod build_parts;
 mod parse;
 mod rpc;
+mod settings_activation;
+mod settings_build;
+mod settings_build_cards;
+mod settings_card_types;
+mod settings_rpc;
+mod settings_slices;
+mod settings_types;
 mod types;
 
 use std::sync::{Arc, Mutex, PoisonError};
@@ -18,7 +25,23 @@ use crate::ui_collection::helpers::set_if_changed;
 use crate::ui_gate::{Batch, run_projection};
 
 use self::build::{ReplyTracker, build_heard, build_island, build_mic, build_reply};
+use self::settings_slices::VoiceSettingsSlices;
 
+pub use self::settings_card_types::{
+    VoiceHeadsetEnabledArgs, VoiceHeadsetGestureArgs, VoiceHistoryReplyUi, VoiceHistoryRowUi,
+    VoiceHistorySettingsUiView, VoiceMicItemUi, VoiceMicsSettingsUiView, VoiceOutputItemUi,
+    VoiceRecordHotkeyArgs, VoiceRescanArgs, VoiceSpeakModeArgs, VoiceTileUi,
+    VoiceToggleMicDeviceArgs, VoiceTogglePreviewArgs, VoiceVoicesSettingsUiView,
+    VoiceYouSettingsUiView,
+};
+pub use self::settings_types::{
+    UI_VOICE_ACTIVATION_KEY, UI_VOICE_CREDITS_KEY, UI_VOICE_HERO_KEY, UI_VOICE_HISTORY_KEY,
+    UI_VOICE_MEMORY_KEY, UI_VOICE_MICS_KEY, UI_VOICE_MODELS_SUMMARY_KEY, UI_VOICE_VOICES_KEY,
+    UI_VOICE_YOU_KEY, VoiceActivationSettingsUiView, VoiceCreditGroupUi,
+    VoiceCreditsSettingsUiView, VoiceHeadsetPhase, VoiceHeroState, VoiceHeroUiView,
+    VoiceHotkeyProblemView, VoiceMemorySettingsUiView, VoiceModelsSummaryUiView, VoiceOrbMode,
+    VoiceTimeoutOptionUi, VoiceWakeHourUi,
+};
 pub use self::types::{
     UI_ROUTE_KEY, UI_VOICE_HEARD_KEY, UI_VOICE_ISLAND_KEY, UI_VOICE_MIC_KEY, UI_VOICE_REPLY_KEY,
     UiRoute, UiRouteArgs, UiSettingsSectionArgs, VoiceDownloadSummary, VoiceErrorFix, VoiceFixArgs,
@@ -33,6 +56,7 @@ pub struct VoiceUiController {
     island_slice: Slice<VoiceIslandUiView>,
     heard_slice: Slice<VoiceHeard>,
     reply_slice: Slice<VoiceReplyUiView>,
+    settings: VoiceSettingsSlices,
     tracker: Arc<Mutex<ReplyTracker>>,
 }
 
@@ -44,11 +68,15 @@ impl VoiceUiController {
     pub(crate) fn set_route(&self, app: &App, pathname: String) -> UiRoute {
         let page = page_name(&pathname).to_owned();
         let current = self.route_slice.get();
+        let was_voice = current.settings_section.as_deref() == Some("voice");
         let settings_section = if page == "settings" {
             current.settings_section
         } else {
             None
         };
+        if was_voice && settings_section.as_deref() != Some("voice") {
+            self.settings.leave_section(app);
+        }
         let next = UiRoute {
             pathname,
             page,
@@ -63,6 +91,10 @@ impl VoiceUiController {
 
     pub(crate) fn set_settings_section(&self, app: &App, section: Option<String>) -> UiRoute {
         let current = self.route_slice.get();
+        let was_voice = current.settings_section.as_deref() == Some("voice");
+        if was_voice && section.as_deref() != Some("voice") {
+            self.settings.leave_section(app);
+        }
         let next = UiRoute {
             pathname: current.pathname,
             page: current.page,
@@ -73,6 +105,18 @@ impl VoiceUiController {
             self.sync_island(app);
         }
         next
+    }
+
+    pub(crate) fn set_hotkey_problem(&self, app: &App, problem: Option<VoiceHotkeyProblemView>) {
+        self.settings.set_hotkey_problem(app, problem);
+    }
+
+    pub(crate) fn set_headset_open(&self, app: &App, open: bool) {
+        self.settings.set_headset_open(app, open);
+    }
+
+    pub(crate) fn set_rescanning(&self, app: &App, on: bool) -> bool {
+        self.settings.set_rescanning(app, on)
     }
 
     pub(crate) fn close_island_if_open(&self, app: &App) -> bool {
@@ -108,6 +152,7 @@ impl VoiceUiController {
         self.sync_island(app);
         self.sync_heard(app);
         self.sync_reply(app);
+        self.settings.sync_all(app);
     }
 }
 
@@ -118,6 +163,7 @@ pub fn register(app: &mut Builder) -> VoiceUiSlices {
         island_slice: app.slice(UI_VOICE_ISLAND_KEY, VoiceIslandUiView::default()),
         heard_slice: app.slice(UI_VOICE_HEARD_KEY, VoiceHeard::default()),
         reply_slice: app.slice(UI_VOICE_REPLY_KEY, VoiceReplyUiView::default()),
+        settings: VoiceSettingsSlices::register(app),
         tracker: Arc::default(),
     };
     app.provide(controller.clone());
@@ -170,4 +216,5 @@ fn handle_keys(ctrl: &VoiceUiController, app: &App, keys: &[String]) {
     {
         ctrl.sync_island(app);
     }
+    ctrl.settings.handle_keys(app, keys);
 }

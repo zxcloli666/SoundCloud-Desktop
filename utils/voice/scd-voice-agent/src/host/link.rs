@@ -13,6 +13,7 @@ use super::devices::WatchState;
 use super::follow::Applied;
 use super::setup::{Commands, Permission};
 use super::slices::Slices;
+use super::wake_confirm::WakeConfirm;
 use crate::chat::ChatSession;
 use crate::exec::Executor;
 use crate::handle::VoiceHandle;
@@ -43,6 +44,7 @@ pub struct Link {
     pub watching: Mutex<WatchState>,
     pub previewing: Mutex<Option<String>>,
     pub installs: Mutex<HashMap<String, Cancel>>,
+    pub wake_confirm: WakeConfirm,
 }
 
 impl Link {
@@ -56,7 +58,9 @@ impl Link {
 
     pub fn engine_config(&self) -> Config {
         let value = serde_json::to_value(self.config()).unwrap_or_default();
-        serde_json::from_value(value).unwrap_or_default()
+        let mut config: Config = serde_json::from_value(value).unwrap_or_default();
+        config.names = crate::voices::voice_names(&config.speak.voice);
+        config
     }
 
     pub fn starred(&self) -> bool {

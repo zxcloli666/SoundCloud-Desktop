@@ -150,7 +150,7 @@ pub(crate) fn build_reply(store: &Store, tracker: &mut ReplyTracker) -> VoiceRep
     }
 }
 
-fn to_mark_view(mark: VoiceToolMark) -> VoiceToolMarkView {
+pub(crate) fn to_mark_view(mark: VoiceToolMark) -> VoiceToolMarkView {
     let tool = serde_json::from_value::<VoiceToolName>(Value::String(mark.tool.clone())).ok();
     VoiceToolMarkView {
         tool,
@@ -176,7 +176,7 @@ pub(crate) fn missing_needed_models(store: &Store) -> Vec<VoiceModelId> {
                 .get("state")
                 .and_then(Value::as_str)
                 .unwrap_or("missing");
-            needed && matches!(state, "missing" | "corrupt")
+            needed && matches!(state, "missing" | "partial" | "corrupt")
         })
         .filter_map(|item| item.get("id").cloned())
         .filter_map(|id| serde_json::from_value::<VoiceModelId>(id).ok())

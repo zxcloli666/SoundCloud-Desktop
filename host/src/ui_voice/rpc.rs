@@ -7,6 +7,7 @@ use scd_voice_agent::{
 
 use super::VoiceUiController;
 use super::build::{fix_for, is_model_ready, missing_needed_models};
+use super::settings_rpc::register_settings_methods;
 use super::types::{
     UiRoute, UiRouteArgs, UiSettingsSectionArgs, VoiceErrorFix, VoiceFixArgs, VoiceFixOutcome,
     VoiceSearchArgs,
@@ -18,6 +19,7 @@ pub(crate) fn register_methods(app: &mut Builder) {
         .method("ui.voice_toggle_mic", toggle_mic)
         .method("ui.voice_fix_error", fix_error)
         .method("ui.voice_search", voice_search);
+    register_settings_methods(app);
 }
 
 async fn set_route(app: App, args: UiRouteArgs) -> Result<UiRoute, RpcError> {

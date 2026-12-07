@@ -15,6 +15,7 @@ use scd_settings::{
 use scd_themes::NOTICE_EVENT as THEMES_NOTICE_EVENT;
 use scd_themes::slices::{ThemeNotice, ThemeNoticeKind};
 use scd_tray::{CLOSE_SAVE_FAILED_EVENT, CloseSaveFailedNotice};
+use scd_voice_agent::{NOTICE_EVENT as VOICE_NOTICE_EVENT, VoiceNotice, VoiceNoticeKind};
 use serde_json::Value;
 
 use crate::ui_shell::{ToastCounts, ToastTone};
@@ -73,6 +74,7 @@ pub fn toast_from_event(store: &Store, name: &str, payload: &Value) -> Option<To
         "import.notice" => import_toast(store, serde_json::from_value(payload.clone()).ok()?),
         "pay.notice" => pay_toast(serde_json::from_value(payload.clone()).ok()?),
         LYRICS_NOTICE_EVENT => lyrics_toast(serde_json::from_value(payload.clone()).ok()?),
+        VOICE_NOTICE_EVENT => voice_toast(serde_json::from_value(payload.clone()).ok()?),
         _ => None,
     }
 }
@@ -247,4 +249,26 @@ fn lyrics_toast(notice: LyricsNotice) -> Option<ToastSpec> {
         LyricsNotice::ResetFailed { .. } => "lyrics.reset_failed",
     };
     Some(ToastSpec::simple(ToastTone::Bad, key.to_owned(), None))
+}
+
+fn voice_toast(notice: VoiceNotice) -> Option<ToastSpec> {
+    let suffix = match notice.kind {
+        VoiceNoticeKind::ModelDownloadFailed => "model_download",
+        VoiceNoticeKind::ModelDeleteFailed => "model_delete",
+        VoiceNoticeKind::ModelCancelFailed => "model_cancel",
+        VoiceNoticeKind::MicAccessFailed => "mic_access",
+        VoiceNoticeKind::NotesAddFailed => "notes_add",
+        VoiceNoticeKind::NotesForgetFailed => "notes_forget",
+        VoiceNoticeKind::HistoryClearFailed => "history_clear",
+        VoiceNoticeKind::UndoFailed => "undo",
+        VoiceNoticeKind::PreviewFailed => "preview",
+        VoiceNoticeKind::DevicesRescanFailed => "devices_rescan",
+        VoiceNoticeKind::HotkeyFailed => "hotkey",
+        VoiceNoticeKind::PatchFailed => "patch",
+    };
+    Some(ToastSpec::simple(
+        ToastTone::Bad,
+        format!("voice.failed.{suffix}"),
+        None,
+    ))
 }

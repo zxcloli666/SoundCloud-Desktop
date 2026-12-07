@@ -3,73 +3,28 @@ use std::sync::{Arc, PoisonError};
 
 use sc_app::{App, Builder};
 use sc_rpc::RpcError;
-use serde::Deserialize;
-use ts_rs::TS;
 use voice_engine::{Command, Source};
 
 use super::link::Link;
+use super::rpc_args::{
+    VoiceAnswerArgs, VoiceHoldArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs,
+    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs, engine_source,
+};
 use super::{Running, Voice, access, devices, follow, models, previews};
 use crate::history::VoiceSource;
 use crate::ids::VoiceModelId;
-use crate::live::VoicePreview;
+use crate::live::{VoiceDevices, VoicePreview};
+use crate::notice::{VoiceNoticeKind, emit_notice};
 
-#[derive(Debug, Clone, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct VoiceSourceArgs {
-    pub source: VoiceSource,
-}
-
-#[derive(Debug, Clone, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct VoiceTextArgs {
-    pub text: String,
-}
-
-#[derive(Debug, Clone, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct VoiceAnswerArgs {
-    pub choice: String,
-}
-
-#[derive(Debug, Clone, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct VoiceUndoArgs {
-    pub id: String,
-}
-
-#[derive(Debug, Clone, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct VoiceHoldArgs {
-    pub on: bool,
-}
-
-#[derive(Debug, Clone, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct VoiceMeterArgs {
-    pub on: bool,
-}
-
-#[derive(Debug, Clone, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct VoiceModelArgs {
-    pub id: VoiceModelId,
-}
-
-#[derive(Debug, Clone, Deserialize, TS)]
-#[serde(deny_unknown_fields)]
-pub struct VoicePreviewArgs {
-    pub voice: String,
-}
-
-fn engine(source: VoiceSource) -> Source {
-    match source {
-        VoiceSource::Hotkey => Source::Hotkey,
-        VoiceSource::Headset => Source::Headset,
-        VoiceSource::Wake => Source::Wake,
-        VoiceSource::Button => Source::Button,
-        VoiceSource::Hud => Source::Hud,
-        VoiceSource::Typed => Source::Typed,
+fn notify_err<T>(
+    app: &App,
+    kind: VoiceNoticeKind,
+    res: Result<T, RpcError>,
+) -> Result<T, RpcError> {
+    if res.is_err() {
+        emit_notice(app, kind);
     }
+    res
 }
 
 fn running(app: &App) -> Result<Arc<Running>, RpcError> {
@@ -97,7 +52,7 @@ pub async fn start_listening(app: &App, source: VoiceSource) -> Result<(), RpcEr
     tokio::task::spawn_blocking(move || devices::current(&ready))
         .await
         .map_err(|error| RpcError::internal(error.to_string()))?;
-    link.send(Command::Start(engine(source)));
+    link.send(Command::Start(engine_source(source)));
     Ok(())
 }
 
@@ -109,17 +64,66 @@ pub fn stop_listening(app: &App) -> Result<(), RpcError> {
 }
 
 pub fn open_mic_access(app: &App) -> Result<(), RpcError> {
-    let running = running(app)?;
+    let running = notify_err(app, VoiceNoticeKind::MicAccessFailed, running(app))?;
     access::mic(&running.link, running.opener.as_ref());
     Ok(())
 }
 
 pub fn download_model(app: &App, id: VoiceModelId) -> Result<(), RpcError> {
-    models::download(&link(app)?, &model_id_str(id))
+    let res = link(app).and_then(|l| models::download(&l, &model_id_str(id)));
+    notify_err(app, VoiceNoticeKind::ModelDownloadFailed, res)
+}
+
+pub fn download_missing_models(app: &App) -> Result<(), RpcError> {
+    let res = link(app).and_then(|l| models::download_missing(&l));
+    notify_err(app, VoiceNoticeKind::ModelDownloadFailed, res)
+}
+
+pub async fn refresh_devices(app: &App) -> Result<VoiceDevices, RpcError> {
+    let link = notify_err(app, VoiceNoticeKind::DevicesRescanFailed, link(app))?;
+    let list = notify_err(
+        app,
+        VoiceNoticeKind::DevicesRescanFailed,
+        tokio::task::spawn_blocking(move || devices::refresh(&link))
+            .await
+            .map_err(|error| RpcError::internal(error.to_string())),
+    )?;
+    Ok(devices::shape(&list))
 }
 
 pub fn close_island(app: &App) -> Result<(), RpcError> {
     link(app)?.island.close();
+    Ok(())
+}
+
+pub fn set_headset_learn(app: &App, on: bool) -> Result<(), RpcError> {
+    running(app)?.gestures.learn(on);
+    Ok(())
+}
+
+pub fn play_preview(app: &App, voice: String) -> Result<(), RpcError> {
+    let link = notify_err(app, VoiceNoticeKind::PreviewFailed, link(app))?;
+    let clip = notify_err(
+        app,
+        VoiceNoticeKind::PreviewFailed,
+        previews::clip(&voice).ok_or_else(|| RpcError::new(RpcError::BAD_ARGS, "unknown voice")),
+    )?;
+    *link
+        .previewing
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner) = Some(voice);
+    link.send(Command::Preview(clip.to_vec()));
+    Ok(())
+}
+
+pub fn stop_preview(app: &App) -> Result<(), RpcError> {
+    let link = notify_err(app, VoiceNoticeKind::PreviewFailed, link(app))?;
+    link.previewing
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .take();
+    link.send(Command::Cancel);
+    link.slices.preview.put(VoicePreview::default());
     Ok(())
 }
 
@@ -132,7 +136,9 @@ pub fn register_methods(app: &mut Builder) {
         .method("voice.text", text)
         .method("voice.answer", answer)
         .method("voice.meter", meter)
+        .method("voice.devices_refresh", devices_refresh)
         .method("voice.model_download", model_download)
+        .method("voice.models_download_missing", models_download_missing)
         .method("voice.model_cancel", model_cancel)
         .method("voice.model_delete", model_delete)
         .method("voice.preview", preview)
@@ -153,12 +159,12 @@ async fn start(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
 async fn press(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
     let link = link(&app)?;
     link.cancel_chat();
-    link.send(Command::Press(engine(args.source)));
+    link.send(Command::Press(engine_source(args.source)));
     Ok(())
 }
 
 async fn release(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
-    link(&app)?.send(Command::Release(engine(args.source)));
+    link(&app)?.send(Command::Release(engine_source(args.source)));
     Ok(())
 }
 
@@ -203,54 +209,48 @@ async fn meter(app: App, args: VoiceMeterArgs) -> Result<(), RpcError> {
     Ok(())
 }
 
+async fn devices_refresh(app: App, _: ()) -> Result<VoiceDevices, RpcError> {
+    refresh_devices(&app).await
+}
+
 async fn model_download(app: App, args: VoiceModelArgs) -> Result<(), RpcError> {
     download_model(&app, args.id)
 }
 
+async fn models_download_missing(app: App, _: ()) -> Result<(), RpcError> {
+    download_missing_models(&app)
+}
+
 async fn model_cancel(app: App, args: VoiceModelArgs) -> Result<(), RpcError> {
-    models::cancel(&*link(&app)?, &model_id_str(args.id));
+    let link = notify_err(&app, VoiceNoticeKind::ModelCancelFailed, link(&app))?;
+    models::cancel(&link, &model_id_str(args.id));
     Ok(())
 }
 
 async fn model_delete(app: App, args: VoiceModelArgs) -> Result<(), RpcError> {
-    let link = link(&app)?;
+    let link = notify_err(&app, VoiceNoticeKind::ModelDeleteFailed, link(&app))?;
     let id = model_id_str(args.id);
-    tokio::task::spawn_blocking(move || models::delete(&link, &id))
+    let res = tokio::task::spawn_blocking(move || models::delete(&link, &id))
         .await
-        .map_err(|error| RpcError::internal(error.to_string()))?
+        .map_err(|error| RpcError::internal(error.to_string()))
+        .and_then(|inner| inner);
+    notify_err(&app, VoiceNoticeKind::ModelDeleteFailed, res)
 }
 
 async fn preview(app: App, args: VoicePreviewArgs) -> Result<(), RpcError> {
-    let link = link(&app)?;
-    let clip = previews::clip(&args.voice)
-        .ok_or_else(|| RpcError::new(RpcError::BAD_ARGS, "unknown voice"))?;
-    *link
-        .previewing
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner) = Some(args.voice);
-    link.send(Command::Preview(clip.to_vec()));
-    Ok(())
+    play_preview(&app, args.voice)
 }
 
 async fn preview_stop(app: App, _: ()) -> Result<(), RpcError> {
-    let link = link(&app)?;
-    link.previewing
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .take();
-    link.send(Command::Cancel);
-    link.slices.preview.put(VoicePreview::default());
-    Ok(())
+    stop_preview(&app)
 }
 
 async fn headset_learn(app: App, _: ()) -> Result<(), RpcError> {
-    running(&app)?.gestures.learn(true);
-    Ok(())
+    set_headset_learn(&app, true)
 }
 
 async fn headset_learn_stop(app: App, _: ()) -> Result<(), RpcError> {
-    running(&app)?.gestures.learn(false);
-    Ok(())
+    set_headset_learn(&app, false)
 }
 
 async fn mic_access(app: App, _: ()) -> Result<(), RpcError> {
@@ -258,16 +258,28 @@ async fn mic_access(app: App, _: ()) -> Result<(), RpcError> {
 }
 
 async fn undo(app: App, args: VoiceUndoArgs) -> Result<bool, RpcError> {
-    let link = link(&app)?;
+    let link = notify_err(&app, VoiceNoticeKind::UndoFailed, link(&app))?;
     let answer = {
         let exec = link.exec.lock().unwrap_or_else(PoisonError::into_inner);
-        exec.as_ref()
-            .ok_or_else(|| RpcError::new("voice_unavailable", "commands are not running"))?
-            .undo(args.id)
+        notify_err(
+            &app,
+            VoiceNoticeKind::UndoFailed,
+            exec.as_ref()
+                .ok_or_else(|| RpcError::new("voice_unavailable", "commands are not running"))
+                .map(|e| e.undo(args.id)),
+        )?
     };
-    answer
-        .await
-        .map_err(|error| RpcError::internal(error.to_string()))
+    let ok = notify_err(
+        &app,
+        VoiceNoticeKind::UndoFailed,
+        answer
+            .await
+            .map_err(|error| RpcError::internal(error.to_string())),
+    )?;
+    if !ok {
+        emit_notice(&app, VoiceNoticeKind::UndoFailed);
+    }
+    Ok(ok)
 }
 
 async fn island_hold(app: App, args: VoiceHoldArgs) -> Result<(), RpcError> {
