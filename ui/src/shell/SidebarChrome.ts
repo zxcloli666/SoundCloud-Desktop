@@ -1,6 +1,48 @@
 import { useSyncExternalStore } from 'react';
 import { useSlice } from '../core';
-import type { LayoutEntry } from '../core/gen/rpc';
+import type { Language, LayoutItemView } from '../core/gen/rpc';
+
+export const LANGUAGES: ReadonlyArray<{ code: Language; label: string }> = [
+  { code: 'en', label: 'English' },
+  { code: 'ru', label: 'Русский' },
+  { code: 'tr', label: 'Türkçe' },
+  { code: 'ko', label: '한국어' },
+  { code: 'pt', label: 'Português' },
+  { code: 'es', label: 'Español' },
+  { code: 'fr', label: 'Français' },
+];
+
+export type ProfileView = {
+  urn: string;
+  username: string;
+  avatar: string | null;
+  premium: boolean;
+};
+
+export function sameProfile(a: ProfileView | null, b: ProfileView | null): boolean {
+  return (
+    a === b ||
+    (Boolean(a && b) &&
+      a!.urn === b!.urn &&
+      a!.username === b!.username &&
+      a!.avatar === b!.avatar &&
+      a!.premium === b!.premium)
+  );
+}
+
+export const EMPTY_LAYOUT_ITEMS: readonly LayoutItemView[] = [];
+
+export function sameLayoutItems(
+  a: readonly LayoutItemView[],
+  b: readonly LayoutItemView[],
+): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i]?.id !== b[i]?.id || a[i]?.hidden !== b[i]?.hidden) return false;
+  }
+  return true;
+}
 
 const NARROW_QUERY = '(max-width: 899px)';
 
@@ -26,54 +68,4 @@ export function useSidebarCollapsed(): boolean {
   const narrow = useNarrowWindow();
   const stored = useSlice('settings.desktop', (s) => s?.sidebarCollapsed ?? false);
   return narrow || stored;
-}
-
-export const DEFAULT_SIDEBAR_IDS = [
-  'home',
-  'moments',
-  'search',
-  'discover',
-  'library',
-  'chats',
-  'offline',
-] as const;
-
-export const DEFAULT_QUICK_IDS = [
-  'history',
-  'likes',
-  'superlikes',
-  'playlists',
-  'following',
-  'stats',
-  'dislikes',
-] as const;
-
-export function resolveLayoutIds(
-  entries: readonly LayoutEntry[] | undefined,
-  defaults: readonly string[],
-  defaultVisible: readonly string[],
-): { visible: string[]; hidden: string[] } {
-  if (!entries || entries.length === 0) {
-    const visibleSet = new Set(defaultVisible);
-    return {
-      visible: defaults.filter((id) => visibleSet.has(id)),
-      hidden: defaults.filter((id) => !visibleSet.has(id)),
-    };
-  }
-  const visible: string[] = [];
-  const hidden: string[] = [];
-  const seen = new Set<string>();
-  for (const entry of entries) {
-    if (entry.id === 'rest' || !defaults.includes(entry.id)) continue;
-    seen.add(entry.id);
-    if (entry.hidden) hidden.push(entry.id);
-    else visible.push(entry.id);
-  }
-  for (const id of defaults) {
-    if (!seen.has(id)) {
-      if (defaultVisible.includes(id)) visible.push(id);
-      else hidden.push(id);
-    }
-  }
-  return { visible, hidden };
 }

@@ -25,6 +25,11 @@ import './settings-chips.css';
 import './settings-cards.css';
 import './settings-parity.css';
 import './settings-integrations.css';
+import './appearance/appearance.css';
+import './appearance/appearance-catalog.css';
+import './appearance/appearance-look.css';
+import './appearance/appearance-wallpaper.css';
+import './appearance/appearance-layout.css';
 
 const SettingsBodySlot = memo(function SettingsBodySlot({
   category,

@@ -14,6 +14,7 @@ import { peoplePt } from '../locales/people/pt';
 import { pt as basePt } from '../locales/pt';
 import { queuePt } from '../locales/queue/pt';
 import { searchPt } from '../locales/search/pt';
+import { settingsAppearancePt } from '../locales/settings/appearance/pt';
 import { settingsCorePt } from '../locales/settings/core/pt';
 import { settingsExtraPt } from '../locales/settings/extra/pt';
 import { settingsParityPt } from '../locales/settings/parity/pt';
@@ -45,6 +46,7 @@ const pt: Messages = {
   ...settingsCorePt,
   ...settingsExtraPt,
   ...settingsParityPt,
+  ...settingsAppearancePt,
   ...importPt,
   ...togetherPt,
   ...voicePt,

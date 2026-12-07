@@ -79,6 +79,7 @@ pub(crate) fn register_methods(app: &mut Builder) {
         .method("wallpaper.set_rotation", set_rotation)
         .method("wallpaper.next", next)
         .method("wallpaper.follow_desktop", follow_desktop)
+        .method("wallpaper.probe_desktop", probe_desktop)
         .method("wallpaper.search", search)
         .method("wallpaper.set_api_key", set_api_key);
 }
@@ -136,6 +137,10 @@ async fn follow_desktop(app: App, args: WallpaperDesktopArgs) -> Result<Wallpape
         .follow_desktop(args.enabled)
         .await
         .map_err(RpcError::from)
+}
+
+async fn probe_desktop(app: App, _: ()) -> Result<WallpaperState, RpcError> {
+    Ok(app.state::<WallpaperHandle>().probe_desktop().await)
 }
 
 async fn search(app: App, args: WallpaperSearchArgs) -> Result<WallpaperSearchState, RpcError> {

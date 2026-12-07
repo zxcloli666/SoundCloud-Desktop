@@ -113,7 +113,12 @@ impl RelayClient {
 }
 
 pub fn proxied_thumb_url(thumb: &str, upstream: &str) -> String {
-    let payload = serde_json::to_string(&[thumb, upstream]).unwrap_or_default();
+    let target_upstream = if upstream.starts_with("https://images.") {
+        upstream
+    } else {
+        sc_net::image_cache::DEFAULT_UPSTREAM
+    };
+    let payload = serde_json::to_string(&[thumb, target_upstream]).unwrap_or_default();
     let encoded = BASE64.encode(payload.as_bytes());
     let escaped = utf8_percent_encode(&encoded, NON_ALPHANUMERIC);
     format!("/m/{IMAGE_ROUTE}/{escaped}")

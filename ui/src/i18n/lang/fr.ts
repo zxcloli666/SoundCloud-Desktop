@@ -14,6 +14,7 @@ import { offlineFr } from '../locales/offline/fr';
 import { peopleFr } from '../locales/people/fr';
 import { queueFr } from '../locales/queue/fr';
 import { searchFr } from '../locales/search/fr';
+import { settingsAppearanceFr } from '../locales/settings/appearance/fr';
 import { settingsCoreFr } from '../locales/settings/core/fr';
 import { settingsExtraFr } from '../locales/settings/extra/fr';
 import { settingsParityFr } from '../locales/settings/parity/fr';
@@ -45,6 +46,7 @@ const fr: Messages = {
   ...settingsCoreFr,
   ...settingsExtraFr,
   ...settingsParityFr,
+  ...settingsAppearanceFr,
   ...importFr,
   ...togetherFr,
   ...voiceFr,

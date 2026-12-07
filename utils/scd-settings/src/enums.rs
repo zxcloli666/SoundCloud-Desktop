@@ -23,6 +23,14 @@ pub enum ThemePreset {
 }
 
 impl ThemePreset {
+    pub const BUILTINS: [Self; 5] = [
+        Self::Soundcloud,
+        Self::Dark,
+        Self::Neon,
+        Self::Forest,
+        Self::Crimson,
+    ];
+
     pub const fn colors(self) -> Option<(&'static str, &'static str)> {
         match self {
             Self::Soundcloud => Some(("#ff5500", "#08080a")),
@@ -30,6 +38,17 @@ impl ThemePreset {
             Self::Neon => Some(("#bf5af2", "#08060f")),
             Self::Forest => Some(("#22c55e", "#050e08")),
             Self::Crimson => Some(("#ff2d55", "#0c0507")),
+            Self::Custom => None,
+        }
+    }
+
+    pub const fn preview(self) -> Option<(&'static str, &'static str, &'static str)> {
+        match self {
+            Self::Soundcloud => Some(("#ff5500", "#08080a", "#141418")),
+            Self::Dark => Some(("#ffffff", "#000000", "#111111")),
+            Self::Neon => Some(("#bf5af2", "#08060f", "#141022")),
+            Self::Forest => Some(("#22c55e", "#050e08", "#0c1a11")),
+            Self::Crimson => Some(("#ff2d55", "#0c0507", "#1a0c10")),
             Self::Custom => None,
         }
     }

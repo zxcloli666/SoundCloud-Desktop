@@ -1,0 +1,235 @@
+.ap-perf-art {
+  height: 56px;
+  aspect-ratio: auto;
+  background: rgb(var(--paper));
+}
+
+.ap-perf-orb {
+  position: absolute;
+  top: -12px;
+  left: -8px;
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--color-accent-glow), transparent 70%);
+}
+
+.ap-perf-mote {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+.ap-perf-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  height: 12px;
+  border-radius: 5px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+}
+
+.ap-perf-desc {
+  padding: 2px 6px 4px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgb(var(--ink) / 0.48);
+}
+
+.ap-scale-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.ap-scale-art {
+  height: 40px;
+  aspect-ratio: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  color: rgb(var(--ink) / 0.88);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ap-scale-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ap-scale-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.42);
+}
+
+.ap-scale-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 12px 0;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.ap-scale-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ap-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 10px;
+}
+
+.ap-icon-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    transform 150ms;
+}
+
+.ap-icon-tile:hover {
+  border-color: rgb(var(--ink) / 0.14);
+}
+
+.ap-icon-tile[aria-checked="true"] {
+  border-color: var(--color-accent);
+}
+
+.ap-icon-tile img {
+  width: 100%;
+  max-width: 68px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.ap-mini-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.ap-mini-checker {
+  position: relative;
+  width: 112px;
+  height: 64px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--set-line);
+  border-radius: 10px;
+  background:
+    repeating-conic-gradient(rgb(var(--ink) / 0.16) 0 25%, rgb(var(--ink) / 0.04) 0 50%) 0 0 / 12px
+    12px;
+}
+
+.ap-mini-box {
+  position: absolute;
+  inset: 10px;
+  border-radius: 9px;
+  border: 1px solid rgb(var(--ink) / 0.14);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.ap-mini-box.is-solid {
+  border-color: transparent;
+}
+
+.ap-mini-art {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--color-accent);
+  flex: none;
+}
+
+.ap-mini-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.ap-mini-slider {
+  flex: 1;
+  min-width: 180px;
+  transition: opacity 180ms;
+}
+
+.ap-mini-slider.is-dim {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.ap-mini-slider__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.ap-cover-preview {
+  position: relative;
+  height: 92px;
+  overflow: hidden;
+  border: 1px solid var(--set-line);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 14px;
+}
+
+.ap-cover-preview--idle {
+  justify-content: center;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.ap-cover-art {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 6px 18px rgb(var(--shade) / calc(0.35 * var(--shade-alpha)));
+}
+
+.ap-cover-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ap-cover-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.22);
+}

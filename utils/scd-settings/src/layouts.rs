@@ -66,6 +66,15 @@ const PLAYER: &[&str] = &[
 ];
 const STAYS_LAST: &str = "rest";
 
+pub const PLAYER_ZONES: [Zone; 4] = [Zone::Left, Zone::Before, Zone::After, Zone::Right];
+pub const DECK_ZONES: [Zone; 5] = [
+    Zone::Title,
+    Zone::Left,
+    Zone::Before,
+    Zone::After,
+    Zone::Right,
+];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum Zone {
@@ -74,6 +83,39 @@ pub enum Zone {
     Before,
     After,
     Right,
+}
+
+impl Zone {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Title => "title",
+            Self::Left => "left",
+            Self::Before => "before",
+            Self::After => "after",
+            Self::Right => "right",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw {
+            "title" => Some(Self::Title),
+            "left" => Some(Self::Left),
+            "before" => Some(Self::Before),
+            "after" => Some(Self::After),
+            "right" => Some(Self::Right),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ZoneIds {
+    pub title: Vec<String>,
+    pub left: Vec<String>,
+    pub before: Vec<String>,
+    pub after: Vec<String>,
+    pub right: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -89,7 +131,7 @@ pub enum LayoutScope {
 }
 
 impl LayoutScope {
-    const ALL: [LayoutScope; 7] = [
+    pub const ALL: [LayoutScope; 7] = [
         Self::Sidebar,
         Self::Quick,
         Self::Library,
@@ -99,7 +141,7 @@ impl LayoutScope {
         Self::Deck,
     ];
 
-    fn ids(self) -> &'static [&'static str] {
+    pub const fn ids(self) -> &'static [&'static str] {
         match self {
             Self::Sidebar => SIDEBAR,
             Self::Quick => QUICK,
@@ -110,12 +152,66 @@ impl LayoutScope {
         }
     }
 
-    fn allows(self, zone: Zone) -> bool {
+    pub const fn zones(self) -> &'static [Zone] {
+        match self {
+            Self::Player => &PLAYER_ZONES,
+            Self::Deck => &DECK_ZONES,
+            _ => &[],
+        }
+    }
+
+    pub const fn is_surface(self) -> bool {
+        matches!(self, Self::Player | Self::Deck)
+    }
+
+    pub fn allows(self, zone: Zone) -> bool {
         match self {
             Self::Player => zone != Zone::Title,
             Self::Deck => true,
             _ => false,
         }
+    }
+
+    pub fn is_locked(self, id: &str) -> bool {
+        self == Self::Stations && id == "wave"
+    }
+}
+
+pub fn stays_last(id: &str) -> bool {
+    id == STAYS_LAST
+}
+
+pub fn default_hidden(scope: LayoutScope, id: &str) -> bool {
+    match scope {
+        LayoutScope::Sidebar => matches!(id, "search" | "discover" | "offline"),
+        LayoutScope::Quick => matches!(id, "playlists" | "following" | "stats" | "dislikes"),
+        LayoutScope::Library => false,
+        LayoutScope::Home => matches!(
+            id,
+            "moments" | "releases" | "superlikes" | "likes" | "recommended"
+        ),
+        LayoutScope::Stations => matches!(id, "top_artists" | "fresh_drops"),
+        LayoutScope::Player | LayoutScope::Deck => matches!(
+            id,
+            "dislike" | "addToPlaylist" | "album" | "block" | "quality" | "mic"
+        ),
+    }
+}
+
+pub fn default_zone(scope: LayoutScope, id: &str) -> Zone {
+    if scope == LayoutScope::Deck {
+        if matches!(id, "more" | "queue") {
+            return Zone::Title;
+        }
+        if id == "sound" {
+            return Zone::Left;
+        }
+    }
+    match id {
+        "like" | "dislike" | "addToPlaylist" | "album" | "block" | "quality" | "more" => Zone::Left,
+        "shuffle" => Zone::Before,
+        "repeat" => Zone::After,
+        _ => Zone::Right,
     }
 }
 
@@ -141,6 +237,18 @@ pub struct Layouts {
 }
 
 impl Layouts {
+    pub fn scope(&self, scope: LayoutScope) -> &[LayoutEntry] {
+        match scope {
+            LayoutScope::Sidebar => &self.sidebar,
+            LayoutScope::Quick => &self.quick,
+            LayoutScope::Library => &self.library,
+            LayoutScope::Home => &self.home,
+            LayoutScope::Stations => &self.stations,
+            LayoutScope::Player => &self.player,
+            LayoutScope::Deck => &self.deck,
+        }
+    }
+
     fn scope_mut(&mut self, scope: LayoutScope) -> &mut Vec<LayoutEntry> {
         match scope {
             LayoutScope::Sidebar => &mut self.sidebar,

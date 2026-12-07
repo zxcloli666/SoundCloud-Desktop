@@ -1,0 +1,186 @@
+.ap-override {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-accent) 11%, transparent);
+}
+
+.ap-override__icon {
+  color: var(--color-accent);
+  display: inline-flex;
+  flex: none;
+}
+
+.ap-override__text {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: rgb(var(--ink) / 0.85);
+}
+
+.ap-scheme-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ap-scheme-grid.is-locked {
+  pointer-events: none;
+  opacity: 0.48;
+}
+
+.ap-scheme-art {
+  height: 60px;
+  aspect-ratio: auto;
+}
+
+.ap-mini-win {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: rgb(var(--paper));
+}
+
+.ap-mini-win--left {
+  clip-path: polygon(0 0, 55% 0, 45% 100%, 0 100%);
+}
+
+.ap-mini-win--right {
+  clip-path: polygon(55% 0, 100% 0, 100% 100%, 45% 100%);
+}
+
+.ap-mini-win__side {
+  width: 26%;
+  height: 100%;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgb(var(--ink) / 0.05);
+  border-right: 1px solid rgb(var(--ink) / 0.06);
+}
+
+.ap-mini-win__main {
+  flex: 1;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ap-mini-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.22);
+}
+
+.ap-mini-bar--accent {
+  width: 75%;
+  background: var(--color-accent);
+}
+
+.ap-mini-bar--title {
+  width: 52%;
+  height: 5px;
+  background: rgb(var(--ink) / 0.62);
+}
+
+.ap-mini-card {
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ap-preset-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.ap-preset-art {
+  height: 48px;
+  aspect-ratio: auto;
+}
+
+.ap-preset-art--custom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--shell-line-hi);
+  background: transparent;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.ap-preset-dot {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+}
+
+.ap-preset-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  height: 14px;
+  border-radius: 5px;
+}
+
+.ap-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ap-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  cursor: pointer;
+}
+
+.ap-swatch.is-active {
+  outline-color: rgb(var(--ink));
+}
+
+.ap-swatch--add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--shell-line-hi);
+  background: transparent;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.ap-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.ap-spin {
+  animation: apSpin 0.9s linear infinite;
+}
+
+@keyframes apSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

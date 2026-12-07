@@ -57,17 +57,46 @@ pub fn interface_font_from_theme(raw: &str) -> Option<InterfaceFont> {
     }
 }
 
+pub const BUNDLED_FONTS: [InterfaceFont; 10] = [
+    InterfaceFont::Inter,
+    InterfaceFont::Manrope,
+    InterfaceFont::Onest,
+    InterfaceFont::Golos,
+    InterfaceFont::Montserrat,
+    InterfaceFont::Rubik,
+    InterfaceFont::Nunito,
+    InterfaceFont::Raleway,
+    InterfaceFont::Comfortaa,
+    InterfaceFont::System,
+];
+
+pub fn bundled_label(font: InterfaceFont) -> &'static str {
+    match font {
+        InterfaceFont::Inter => "Inter",
+        InterfaceFont::Manrope => "Manrope",
+        InterfaceFont::Onest => "Onest",
+        InterfaceFont::Golos => "Golos Text",
+        InterfaceFont::Montserrat => "Montserrat",
+        InterfaceFont::Rubik => "Rubik",
+        InterfaceFont::Nunito => "Nunito",
+        InterfaceFont::Raleway => "Raleway",
+        InterfaceFont::Comfortaa => "Comfortaa",
+        InterfaceFont::System => "System",
+        InterfaceFont::Custom => "Custom",
+    }
+}
+
 pub fn bundled_family(font: InterfaceFont) -> Option<&'static str> {
     match font {
         InterfaceFont::Inter => Some("\"Inter\""),
-        InterfaceFont::Manrope => Some("\"Manrope Variable\""),
-        InterfaceFont::Onest => Some("\"Onest Variable\""),
-        InterfaceFont::Golos => Some("\"Golos Text Variable\""),
-        InterfaceFont::Montserrat => Some("\"Montserrat Variable\""),
-        InterfaceFont::Rubik => Some("\"Rubik Variable\""),
-        InterfaceFont::Nunito => Some("\"Nunito Variable\""),
-        InterfaceFont::Raleway => Some("\"Raleway Variable\""),
-        InterfaceFont::Comfortaa => Some("\"Comfortaa Variable\""),
+        InterfaceFont::Manrope => Some("\"Manrope Variable\", \"Manrope\""),
+        InterfaceFont::Onest => Some("\"Onest Variable\", \"Onest\""),
+        InterfaceFont::Golos => Some("\"Golos Text Variable\", \"Golos Text\""),
+        InterfaceFont::Montserrat => Some("\"Montserrat Variable\", \"Montserrat\""),
+        InterfaceFont::Rubik => Some("\"Rubik Variable\", \"Rubik\""),
+        InterfaceFont::Nunito => Some("\"Nunito Variable\", \"Nunito\""),
+        InterfaceFont::Raleway => Some("\"Raleway Variable\", \"Raleway\""),
+        InterfaceFont::Comfortaa => Some("\"Comfortaa Variable\", \"Comfortaa\""),
         InterfaceFont::System => Some("system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\""),
         InterfaceFont::Custom => None,
     }

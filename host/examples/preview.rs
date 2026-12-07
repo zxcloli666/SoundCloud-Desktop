@@ -52,6 +52,7 @@ async fn main() {
     setup.themes = scd_themes::ThemesConfig::system()
         .with_raw_base(theme_catalog.base.clone())
         .with_background_sync(false);
+    setup.wallpaper = fixtures::appearance::wallpaper_config(dir.path());
     setup.dialogs = fixtures::import::dialogs_config(dir.path());
     setup.hotkeys = fixtures::settings::hotkeys_config();
     setup.tray = fixtures::settings::tray_config(dir.path().to_path_buf());
@@ -132,24 +133,41 @@ async fn seed_live_state(host: &Host, obs_port: u16) {
         return;
     }
 
-    let playlist = json!({
-        "urn": "soundcloud:playlists:501",
-        "title": "Night Drive",
-        "artworkUrl": "https://i1.sndcdn.com/artworks-nightcall-t200x200.png"
-    });
-    rpc.call(
-        "settings.desktop_pin_playlist",
-        json!({ "playlist": playlist }),
-    )
-    .await;
-    let artist = json!({
-        "id": "11",
-        "name": "Kavinsky",
-        "avatarUrl": "https://i1.sndcdn.com/artworks-resonance-t200x200.png",
-        "path": "/artist/11"
-    });
-    rpc.call("settings.desktop_pin_artist", json!({ "artist": artist }))
+    for playlist in [
+        json!({
+            "urn": "soundcloud:playlists:502",
+            "title": "Late Synthwave",
+            "artworkUrl": "https://i1.sndcdn.com/artworks-resonance-t200x200.png"
+        }),
+        json!({
+            "urn": "soundcloud:playlists:501",
+            "title": "Night Drive",
+            "artworkUrl": "https://i1.sndcdn.com/artworks-nightcall-t200x200.png"
+        }),
+    ] {
+        rpc.call(
+            "settings.desktop_pin_playlist",
+            json!({ "playlist": playlist }),
+        )
         .await;
+    }
+    for artist in [
+        json!({
+            "id": "12",
+            "name": "Lorn",
+            "avatarUrl": "https://i1.sndcdn.com/artworks-acid-rain-t200x200.png",
+            "path": "/artist/12"
+        }),
+        json!({
+            "id": "11",
+            "name": "Kavinsky",
+            "avatarUrl": "https://i1.sndcdn.com/artworks-resonance-t200x200.png",
+            "path": "/artist/11"
+        }),
+    ] {
+        rpc.call("settings.desktop_pin_artist", json!({ "artist": artist }))
+            .await;
+    }
     for (method, args) in fixtures::star::seed_rpcs() {
         rpc.call(method, args).await;
     }

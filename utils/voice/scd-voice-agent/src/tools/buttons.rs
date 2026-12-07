@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use scd_settings::{LayoutEntry, Zone};
+use scd_settings::{LayoutEntry, LayoutScope, Zone, default_zone, resolve_scope, zone_ids};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use voice_chat::{ArgSpec, ArgType, ArgsSchema};
@@ -30,85 +30,49 @@ pub const PLAYER_IDS: [&str; 15] = [
     "volume",
 ];
 
-fn default_zone(id: &str) -> Zone {
-    match id {
-        "like" | "dislike" | "addToPlaylist" | "album" | "block" | "quality" | "more" => Zone::Left,
-        "shuffle" => Zone::Before,
-        "repeat" => Zone::After,
-        _ => Zone::Right,
+fn parse_scope(scope: &str) -> LayoutScope {
+    if scope == "deck" {
+        LayoutScope::Deck
+    } else {
+        LayoutScope::Player
     }
 }
 
-fn default_hidden(id: &str) -> bool {
-    matches!(
-        id,
-        "dislike" | "addToPlaylist" | "album" | "block" | "quality" | "mic"
-    )
-}
-
-fn zone_name(zone: Zone) -> &'static str {
-    match zone {
-        Zone::Title => "title",
-        Zone::Left => "left",
-        Zone::Before => "before",
-        Zone::After => "after",
-        Zone::Right => "right",
-    }
-}
-
-fn parse_zone(raw: &str) -> Option<Zone> {
-    match raw {
-        "title" => Some(Zone::Title),
-        "left" => Some(Zone::Left),
-        "before" => Some(Zone::Before),
-        "after" => Some(Zone::After),
-        "right" => Some(Zone::Right),
-        _ => None,
-    }
-}
-
-fn read_entries(env: &ToolEnv<'_>, scope: &str) -> Vec<LayoutEntry> {
+fn read_entries(env: &ToolEnv<'_>, scope: LayoutScope) -> Vec<LayoutEntry> {
+    let name = if scope == LayoutScope::Deck {
+        "deck"
+    } else {
+        "player"
+    };
     let saved = env
         .port
         .slice("settings.desktop")
-        .and_then(|s| s.pointer(&format!("/layouts/{scope}")).cloned())
+        .and_then(|s| s.pointer(&format!("/layouts/{name}")).cloned())
         .and_then(|v| serde_json::from_value::<Vec<LayoutEntry>>(v).ok())
         .unwrap_or_default();
-    let mut out = Vec::with_capacity(PLAYER_IDS.len());
-    for entry in saved {
-        if PLAYER_IDS.contains(&entry.id.as_str())
-            && out.iter().all(|seen: &LayoutEntry| seen.id != entry.id)
-        {
-            out.push(entry);
-        }
-    }
-    for id in PLAYER_IDS {
-        if out.iter().all(|entry| entry.id != id) {
-            out.push(LayoutEntry {
-                id: id.to_owned(),
-                hidden: default_hidden(id),
-                zone: Some(default_zone(id)),
-            });
-        }
-    }
-    out
+    resolve_scope(scope, &saved, true)
 }
 
-fn placement_map(entries: &[LayoutEntry]) -> Value {
+fn placement_map(scope: LayoutScope, entries: &[LayoutEntry]) -> Value {
+    let placed = zone_ids(scope, entries, false);
+    let hidden: Vec<Value> = entries
+        .iter()
+        .filter(|e| e.hidden)
+        .map(|e| Value::String(e.id.clone()))
+        .collect();
     let mut zones: Map<String, Value> = Map::new();
-    let mut hidden: Vec<Value> = Vec::new();
-    for z in ZONES {
-        zones.insert(z.to_owned(), Value::Array(Vec::new()));
-    }
-    for entry in entries {
-        if entry.hidden {
-            hidden.push(Value::String(entry.id.clone()));
-            continue;
-        }
-        let z = zone_name(entry.zone.unwrap_or_else(|| default_zone(&entry.id)));
-        if let Some(Value::Array(list)) = zones.get_mut(z) {
-            list.push(Value::String(entry.id.clone()));
-        }
+    for &z in scope.zones() {
+        let list = match z {
+            Zone::Title => &placed.title,
+            Zone::Left => &placed.left,
+            Zone::Before => &placed.before,
+            Zone::After => &placed.after,
+            Zone::Right => &placed.right,
+        };
+        zones.insert(
+            z.as_str().to_owned(),
+            Value::Array(list.iter().cloned().map(Value::String).collect()),
+        );
     }
     zones.insert("hidden".to_owned(), Value::Array(hidden));
     Value::Object(zones)
@@ -135,8 +99,8 @@ impl Tool for PlayerButtonsTool {
 
     fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
         let (_, args) = parse_args::<EmptyArgs>(raw)?;
-        let bar = placement_map(&read_entries(env, "player"));
-        let home = placement_map(&read_entries(env, "deck"));
+        let bar = placement_map(LayoutScope::Player, &read_entries(env, LayoutScope::Player));
+        let home = placement_map(LayoutScope::Deck, &read_entries(env, LayoutScope::Deck));
         Ok(Some((
             tool_ok(ok_with(json!({ "bar": bar, "home": home }))),
             args,
@@ -200,7 +164,8 @@ impl Tool for PlayerButtonTool {
                 "bar"
             }
         });
-        let scope = if place == "home" { "deck" } else { "player" };
+        let scope_name = if place == "home" { "deck" } else { "player" };
+        let scope = parse_scope(scope_name);
         if let Some(pos) = parsed.position
             && pos < 1
         {
@@ -211,13 +176,13 @@ impl Tool for PlayerButtonTool {
             return Ok(Some((fail("no_button"), args)));
         };
         let mut entry = entries.remove(pos_idx);
-        let current_zone = entry.zone.unwrap_or_else(|| default_zone(&entry.id));
+        let current_zone = entry.zone.unwrap_or_else(|| default_zone(scope, &entry.id));
         let next_zone = match parsed.zone.as_deref() {
             Some(raw_zone) => {
-                let Some(z) = parse_zone(raw_zone) else {
+                let Some(z) = Zone::parse(raw_zone) else {
                     return Ok(Some((fail("bad_zone"), args)));
                 };
-                if scope == "player" && z == Zone::Title {
+                if !scope.allows(z) {
                     return Ok(Some((fail("bad_zone"), args)));
                 }
                 z
@@ -234,7 +199,8 @@ impl Tool for PlayerButtonTool {
             let mut count = 0usize;
             let mut insert_at = entries.len();
             for (idx, item) in entries.iter().enumerate() {
-                if !item.hidden && item.zone.unwrap_or_else(|| default_zone(&item.id)) == next_zone
+                if !item.hidden
+                    && item.zone.unwrap_or_else(|| default_zone(scope, &item.id)) == next_zone
                 {
                     count += 1;
                     if count == pos as usize {
@@ -252,7 +218,7 @@ impl Tool for PlayerButtonTool {
         if invoke(
             env.port,
             "settings.desktop_set_layout",
-            json!({ "scope": scope, "entries": entries }),
+            json!({ "scope": scope_name, "entries": entries }),
         )
         .is_err()
         {
@@ -260,7 +226,7 @@ impl Tool for PlayerButtonTool {
         }
         let mut out = json!({
             "place": place,
-            "zone": zone_name(next_zone),
+            "zone": next_zone.as_str(),
             "hidden": entry.hidden,
         });
         if let Some(pos) = parsed.position {

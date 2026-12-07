@@ -14,6 +14,7 @@ import { offlineEn } from '../locales/offline/en';
 import { peopleEn } from '../locales/people/en';
 import { queueEn } from '../locales/queue/en';
 import { searchEn } from '../locales/search/en';
+import { settingsAppearanceEn } from '../locales/settings/appearance/en';
 import { settingsCoreEn } from '../locales/settings/core/en';
 import { settingsExtraEn } from '../locales/settings/extra/en';
 import { settingsParityEn } from '../locales/settings/parity/en';
@@ -44,6 +45,7 @@ export const en = {
   ...settingsCoreEn,
   ...settingsExtraEn,
   ...settingsParityEn,
+  ...settingsAppearanceEn,
   ...importEn,
   ...togetherEn,
   ...voiceEn,

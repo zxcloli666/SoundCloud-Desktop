@@ -1,8 +1,8 @@
 import { memo, type ReactNode, useRef, useState } from 'react';
 import { ChatNavBadge } from '../chat/ChatNavBadge';
 import { rpc, useSlice } from '../core';
-import type { Language } from '../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../i18n';
+import { useLayoutContextMenu } from '../player/LayoutContextMenu';
 import { NavLink } from '../router';
 import {
   Avatar,
@@ -22,8 +22,11 @@ import {
   StarIcon,
 } from '../ui';
 import {
-  DEFAULT_SIDEBAR_IDS,
-  resolveLayoutIds,
+  EMPTY_LAYOUT_ITEMS,
+  LANGUAGES,
+  type ProfileView,
+  sameLayoutItems,
+  sameProfile,
   sidebarWidth,
   useNarrowWindow,
   useSidebarCollapsed,
@@ -31,16 +34,6 @@ import {
 import { SidebarPins } from './SidebarPins';
 import { StarCard } from './StarCard';
 import './Sidebar.css';
-
-const LANGUAGES: ReadonlyArray<{ code: Language; label: string }> = [
-  { code: 'en', label: 'English' },
-  { code: 'ru', label: 'Русский' },
-  { code: 'tr', label: 'Türkçe' },
-  { code: 'ko', label: '한국어' },
-  { code: 'pt', label: 'Português' },
-  { code: 'es', label: 'Español' },
-  { code: 'fr', label: 'Français' },
-];
 
 type NavSpec = { id: string; to: string; label: MessageKey; icon: ReactNode };
 
@@ -58,21 +51,6 @@ const NAV_MAP: Record<string, NavSpec> = {
   chats: { id: 'chats', to: '/chats', label: 'navChats', icon: <ChatsIcon size={17} /> },
   offline: { id: 'offline', to: '/offline', label: 'navOffline', icon: <DownloadIcon size={17} /> },
 };
-
-const DEFAULT_VISIBLE_NAV = ['home', 'search', 'discover', 'library', 'chats', 'offline'] as const;
-
-type ProfileView = { urn: string; username: string; avatar: string | null; premium: boolean };
-
-function sameProfile(a: ProfileView | null, b: ProfileView | null): boolean {
-  return (
-    a === b ||
-    (Boolean(a && b) &&
-      a!.urn === b!.urn &&
-      a!.username === b!.username &&
-      a!.avatar === b!.avatar &&
-      a!.premium === b!.premium)
-  );
-}
 
 const SidebarProfile = memo(function SidebarProfile({ collapsed }: { collapsed: boolean }) {
   const profile = useSlice(
@@ -168,48 +146,89 @@ export const Sidebar = memo(function Sidebar() {
   const t = useT();
   const collapsed = useSidebarCollapsed();
   const narrow = useNarrowWindow();
-  const sidebarLayout = useSlice('settings.desktop', (s) => s?.layouts.sidebar);
-  const offline = useSlice('api.hosts', (h) => Boolean(h?.offline || h?.offlineBypass));
-  const chatNavVisible = useSlice('ui.chat_shell', (s) => s?.navVisible ?? true);
-
-  const { visible, hidden } = resolveLayoutIds(
-    sidebarLayout,
-    DEFAULT_SIDEBAR_IDS,
-    DEFAULT_VISIBLE_NAV,
+  const sidebarItems = useSlice(
+    'ui.layouts',
+    (l) => l?.sidebar ?? EMPTY_LAYOUT_ITEMS,
+    sameLayoutItems,
   );
-  const baseNav = offline && !visible.includes('offline') ? [...visible, 'offline'] : visible;
-  const navIds = chatNavVisible ? baseNav : baseNav.filter((id) => id !== 'chats');
-  const hiddenNav = hidden
-    .filter((id) => !navIds.includes(id) && (chatNavVisible || id !== 'chats'))
-    .map((id) => NAV_MAP[id])
+  const offline = useSlice('api.hosts', (h) => Boolean(h?.offline || h?.offlineBypass));
+  const sidebarMenu = useLayoutContextMenu('sidebar');
+  const quickMenu = useLayoutContextMenu('quick');
+  const [dragging, setDragging] = useState<string | null>(null);
+
+  const navIds = sidebarItems
+    .filter((entry) => !entry.hidden || (entry.id === 'offline' && offline))
+    .map((entry) => entry.id);
+  const hiddenNav = sidebarItems
+    .filter((entry) => entry.hidden && !(entry.id === 'offline' && offline))
+    .map((entry) => NAV_MAP[entry.id])
     .filter((item): item is NavSpec => Boolean(item));
 
   return (
-    <aside data-ui="sidebar" className="sh-sidebar" style={{ width: sidebarWidth(collapsed) }}>
+    <aside
+      data-ui="sidebar"
+      className="sh-sidebar"
+      style={{ width: sidebarWidth(collapsed) }}
+      onContextMenu={(e) => {
+        if (!e.defaultPrevented) sidebarMenu.onContextMenu(e);
+      }}
+    >
       <nav className="sh-sidebar__nav">
         {navIds.map((id) => {
           const item = NAV_MAP[id];
           if (!item) return null;
           const alert = id === 'offline' && offline;
           return (
-            <NavLink
+            <div
               key={id}
-              to={item.to}
-              data-ui="nav-item"
-              title={collapsed ? t(item.label) : undefined}
-              className={alert ? 'sh-row nav-row is-alert' : 'sh-row nav-row'}
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', id);
+                setDragging(id);
+              }}
+              onDragOver={(e) => {
+                if (!dragging || dragging === id) return;
+                e.preventDefault();
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                const from = dragging ?? e.dataTransfer.getData('text/plain');
+                setDragging(null);
+                if (from && from !== id) {
+                  void rpc('ui.appearance_layout_move', {
+                    scope: 'sidebar',
+                    from,
+                    to: id,
+                  }).catch(() => {});
+                }
+              }}
+              onDragEnd={() => setDragging(null)}
             >
-              <span className="sh-row__icon">{item.icon}</span>
-              <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>
-                {t(item.label)}
-              </span>
-              {id === 'chats' && <ChatNavBadge collapsed={collapsed} />}
-            </NavLink>
+              <NavLink
+                to={item.to}
+                data-ui="nav-item"
+                title={collapsed ? t(item.label) : undefined}
+                className={alert ? 'sh-row nav-row is-alert' : 'sh-row nav-row'}
+              >
+                <span className="sh-row__icon">{item.icon}</span>
+                <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>
+                  {t(item.label)}
+                </span>
+                {id === 'chats' && <ChatNavBadge collapsed={collapsed} />}
+              </NavLink>
+            </div>
           );
         })}
       </nav>
 
-      <div data-ui="quick-access" className="sh-quick">
+      <div
+        data-ui="quick-access"
+        className="sh-quick"
+        onContextMenu={(e) => {
+          quickMenu.onContextMenu(e);
+        }}
+      >
         <div className="sh-quick__head">
           <span className={collapsed ? 'sh-quick__rule is-visible' : 'sh-quick__rule'} />
           <span className={collapsed ? 'sh-quick__title is-hidden' : 'sh-quick__title'}>
@@ -255,6 +274,8 @@ export const Sidebar = memo(function Sidebar() {
       </div>
 
       <SidebarProfile collapsed={collapsed} />
+      {sidebarMenu.menu}
+      {quickMenu.menu}
     </aside>
   );
 });

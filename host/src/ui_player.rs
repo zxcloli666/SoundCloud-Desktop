@@ -25,6 +25,8 @@ pub struct PlayerTrackView {
     pub primary_artist_id: Option<String>,
     pub user_urn: Option<String>,
     pub artist_route: Option<String>,
+    pub album_route: Option<String>,
+    pub album_title: Option<String>,
     pub quality: Option<String>,
     #[ts(type = "number")]
     pub duration_ms: u64,
@@ -161,6 +163,11 @@ fn build_track_view(store: &Store, last_quality: &mut Option<String>) -> PlayerT
                     .as_deref()
                     .map(|u| format!("/user/{}", crate::ui_search::encode_uri(u)))
             });
+        let album_id = non_empty(v.pointer("/enrichment/album/id").and_then(Value::as_str));
+        let album_route = album_id
+            .as_deref()
+            .map(|id| format!("/album/{}", crate::ui_search::encode_uri(id)));
+        let album_title = non_empty(v.pointer("/enrichment/album/title").and_then(Value::as_str));
         let duration_ms = v.get("duration").and_then(Value::as_u64).unwrap_or(0);
         let rating = read_rating(store, &urn);
         let has_video = v
@@ -176,6 +183,8 @@ fn build_track_view(store: &Store, last_quality: &mut Option<String>) -> PlayerT
             primary_artist_id,
             user_urn,
             artist_route,
+            album_route,
+            album_title,
             quality,
             duration_ms,
             rating,
@@ -206,6 +215,8 @@ fn build_track_view(store: &Store, last_quality: &mut Option<String>) -> PlayerT
             primary_artist_id: None,
             user_urn: None,
             artist_route: None,
+            album_route: None,
+            album_title: None,
             quality,
             duration_ms,
             rating: None,

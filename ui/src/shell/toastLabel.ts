@@ -28,6 +28,18 @@ function formatSlowValue(
 const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'themes.safe_mode_off': 'toastSafeModeOff',
   'themes.safe_mode_on': 'toastSafeModeOn',
+  'themes.safe_mode_relaunch': 'apThemesSafeRelaunch',
+  'themes.updated': 'apThemesUpdatedToast',
+  'themes.revoked': 'apThemesRevokedToast',
+  'themes.download_failed': 'apThemesDownloadFailed',
+  'themes.check_failed': 'apThemesCheckFailed',
+  'themes.breaks_ui': 'apThemesBreaksUi',
+  'themes.crash_off': 'apThemesCrashOff',
+  'themes.font_upload_failed': 'apFontUploadFailed',
+  'wallpaper.added': 'apWpAdded',
+  'wallpaper.load_error': 'apWpLoadError',
+  'wallpaper.pick_error': 'apWpPickError',
+  'render_mode.failed': 'apSoftRenderFailed',
   'people.follow_failed': 'toastPeopleFollowFailed',
   'people.blocked': 'toastPeopleBlocked',
   'people.unblocked': 'toastPeopleUnblocked',
@@ -253,6 +265,17 @@ export function toastLabel(
   if (toast.key.startsWith('library.export_')) {
     const mapped = TOAST_KEY_MAP[toast.key];
     return mapped ? t(mapped) : t('saveExportFailed');
+  }
+  if (
+    toast.key === 'themes.updated' ||
+    toast.key === 'themes.revoked' ||
+    toast.key === 'themes.download_failed' ||
+    toast.key === 'themes.check_failed' ||
+    toast.key === 'themes.breaks_ui' ||
+    toast.key === 'themes.crash_off'
+  ) {
+    const mapped = TOAST_KEY_MAP[toast.key];
+    if (mapped) return t(mapped, { name: toast.text ?? '' });
   }
   if (toast.text) return toast.text;
   const mapped = TOAST_KEY_MAP[toast.key];

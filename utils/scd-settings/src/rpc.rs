@@ -5,8 +5,8 @@ use scd_keychain::ChatError;
 use crate::DesktopSettingsHandle;
 use crate::args::{
     ArtistArgs, ColorArgs, HotkeyArgs, IdArgs, LayoutScopeArgs, PerfModeArgs, PinPlaylistArgs,
-    PresetArgs, RenamePlaylistArgs, ReorderPlaylistsArgs, ScaleStep, ScaleStepArgs, SetLayoutArgs,
-    TrackColumnArgs, UrnArgs,
+    PresetArgs, RenamePlaylistArgs, ReorderArtistsArgs, ReorderPlaylistsArgs, ScaleStep,
+    ScaleStepArgs, SetLayoutArgs, TrackColumnArgs, UrnArgs,
 };
 use crate::hotkeys::{self, GlobalHotkeys};
 use crate::normalize::{UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP};
@@ -46,6 +46,10 @@ pub(crate) fn register_methods(app: &mut Builder) {
         .method(
             "settings.desktop_refresh_pinned_artist",
             refresh_pinned_artist,
+        )
+        .method(
+            "settings.desktop_reorder_pinned_artists",
+            reorder_pinned_artists,
         )
         .method("settings.desktop_set_global_hotkey", set_global_hotkey)
         .method(
@@ -228,6 +232,16 @@ async fn unpin_artist(app: App, args: IdArgs) -> Result<DesktopSettings, RpcErro
 async fn refresh_pinned_artist(app: App, args: ArtistArgs) -> Result<DesktopSettings, RpcError> {
     edit(&app, |s| {
         pins::refresh_artist(&mut s.pinned_artists, args.artist);
+        Ok(())
+    })
+}
+
+async fn reorder_pinned_artists(
+    app: App,
+    args: ReorderArtistsArgs,
+) -> Result<DesktopSettings, RpcError> {
+    edit(&app, |s| {
+        pins::reorder_artists(&mut s.pinned_artists, &args.ids);
         Ok(())
     })
 }

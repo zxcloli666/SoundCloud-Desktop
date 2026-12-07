@@ -91,7 +91,22 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 14px 22px;
+  gap: 12px 22px;
+}
+
+.dk-controls__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dk-title-zone {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .deck-round .npb-btn {

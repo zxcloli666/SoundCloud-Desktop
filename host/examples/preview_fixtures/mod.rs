@@ -1,3 +1,4 @@
+pub mod appearance;
 pub mod chat;
 mod chat_data;
 mod chat_origin;
@@ -143,16 +144,20 @@ pub fn seed_profile(root: &Path) {
     home::seed_extra_covers(&images_dir);
     offline::seed_profile(root, &tracks());
     import::seed_import_profile(root);
+    appearance::seed_profile(root);
 }
 
 pub fn answer(hit: &Hit) -> Reply {
     if let Some(target) = hit.header("x-target") {
         if let Ok(raw) = BASE64.decode(target.as_bytes())
             && let Ok(url) = String::from_utf8(raw)
-            && url.contains("wave.sndcdn.com")
-            && url.ends_with(".json")
         {
-            return Reply::json(200, &media::waveform_json(&url));
+            if url.contains("wave.sndcdn.com") && url.ends_with(".json") {
+                return Reply::json(200, &media::waveform_json(&url));
+            }
+            if let Some(reply) = appearance::answer_relay(&url) {
+                return reply;
+            }
         }
         return Reply::json(502, "{}");
     }

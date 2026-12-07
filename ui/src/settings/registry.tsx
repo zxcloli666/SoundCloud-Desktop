@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ProfileScope } from '../core/profile';
 import type { MessageKey } from '../i18n';
 import {
   BracesIcon,
@@ -101,16 +102,36 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
     icon: <SparklesIcon size={ICON} />,
     Body: () => (
       <>
-        <ThemeCard />
-        <ThemesCard />
-        <WallpaperCard />
-        <AppIconCard />
-        <FontCard />
-        <UiScaleCard />
-        <CoverColorsCard />
-        <LayoutCard />
-        <MiniPlayerCard />
-        <PerformanceCard />
+        <ProfileScope id="appearance-theme">
+          <ThemeCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-catalog">
+          <ThemesCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-wallpaper">
+          <WallpaperCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-app-icon">
+          <AppIconCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-font">
+          <FontCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-scale">
+          <UiScaleCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-cover-colors">
+          <CoverColorsCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-layout">
+          <LayoutCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-mini-player">
+          <MiniPlayerCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-performance">
+          <PerformanceCard />
+        </ProfileScope>
       </>
     ),
   },

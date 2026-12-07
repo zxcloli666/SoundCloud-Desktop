@@ -45,7 +45,7 @@ impl WallpaperService {
             return self.state();
         }
         let available = self.storage.list();
-        self.list_slice.set(available.clone());
+        self.list_slice.set_if_changed(available.clone());
         self.desktop.update(|s| {
             let names = rotation::initial_names(
                 &s.wallpaper_rotation_names,

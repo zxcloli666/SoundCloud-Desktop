@@ -10,12 +10,19 @@ pub const UI_SCALE_MIN: u16 = 80;
 pub const UI_SCALE_MAX: u16 = 130;
 pub const UI_SCALE_STEP: u16 = 10;
 pub const BACKGROUND_OPACITY_MAX: f64 = 0.7;
+pub const BACKGROUND_OPACITY_STEP: f64 = 0.01;
 pub const BACKGROUND_DIM_MAX: f64 = 0.85;
+pub const BACKGROUND_DIM_STEP: f64 = 0.01;
 pub const BACKGROUND_BLUR_MAX: u8 = 40;
+pub const BACKGROUND_BLUR_STEP: u8 = 1;
+pub const DECK_COVER_OPACITY_MAX: f64 = 1.0;
+pub const DECK_COVER_OPACITY_STEP: f64 = 0.05;
 pub const MINI_PLAYER_OPACITY_MIN: f64 = 0.1;
+pub const MINI_PLAYER_OPACITY_SLIDER_MIN: f64 = 0.35;
+pub const MINI_PLAYER_OPACITY_STEP: f64 = 0.01;
 pub const ROTATION_MINUTES: [u16; 5] = [1, 5, 15, 30, 60];
 pub const OBS_PORT_MIN: u16 = 1024;
-const FONT_NAME_MAX: usize = 64;
+pub const FONT_NAME_MAX: usize = 64;
 
 pub fn normalize(settings: &mut DesktopSettings) {
     settings.accent_color = clean_hex(&settings.accent_color, DEFAULT_ACCENT);

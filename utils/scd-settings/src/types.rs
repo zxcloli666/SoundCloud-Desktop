@@ -14,6 +14,11 @@ pub const DEFAULT_ACCENT: &str = "#ff5500";
 pub const DEFAULT_BG: &str = "#08080a";
 pub const DEFAULT_OBS_PORT: u16 = 48555;
 pub const DEFAULT_ROTATION_MINUTES: u16 = 15;
+pub const DEFAULT_UI_SCALE: u16 = 100;
+pub const DEFAULT_BACKGROUND_OPACITY: f64 = 0.15;
+pub const DEFAULT_BACKGROUND_DIM: f64 = 0.0;
+pub const DEFAULT_BACKGROUND_BLUR: u8 = 0;
+pub const DEFAULT_DECK_COVER_OPACITY: f64 = 1.0;
 pub const OBS_TEMPLATE: &str = "{artist} - {title}";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -93,9 +98,9 @@ impl Default for DesktopSettings {
             perf_mode_user_set: false,
             perf_probed: false,
             background_image: String::new(),
-            background_opacity: 0.15,
-            background_dim: 0.0,
-            background_blur: 0,
+            background_opacity: DEFAULT_BACKGROUND_OPACITY,
+            background_dim: DEFAULT_BACKGROUND_DIM,
+            background_blur: DEFAULT_BACKGROUND_BLUR,
             wallpaper_rotation: false,
             wallpaper_rotation_names: Vec::new(),
             wallpaper_rotation_minutes: DEFAULT_ROTATION_MINUTES,
@@ -104,7 +109,7 @@ impl Default for DesktopSettings {
             sidebar_collapsed: false,
             startup_page: StartupPage::Home,
             close_action: CloseAction::Tray,
-            ui_scale: 100,
+            ui_scale: DEFAULT_UI_SCALE,
             mini_player_opacity: None,
             mini_player_solid: false,
             track_columns: TrackColumns::default(),
@@ -114,7 +119,7 @@ impl Default for DesktopSettings {
             custom_font_name: String::new(),
             custom_font_file: String::new(),
             layouts: Layouts::default(),
-            deck_cover_opacity: 1.0,
+            deck_cover_opacity: DEFAULT_DECK_COVER_OPACITY,
             home_shelf_tab: HomeShelfTab::Liked,
             home_shelf_open: true,
             home_aside: HomeAside::Next,

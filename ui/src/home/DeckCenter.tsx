@@ -1,9 +1,9 @@
-import { memo, type ReactNode, useState } from 'react';
+import { type MouseEventHandler, memo, type ReactNode, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import type { TrackRating as RatingData } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { PlayerZone } from '../player/PlayerZones';
 import { navigate } from '../router';
-import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, TrackRating } from '../ui';
+import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon } from '../ui';
 import { DeckScene } from './scene/DeckScene';
 import './DeckCenter.css';
 
@@ -20,9 +20,6 @@ type CoverInfo = {
 type TitleInfo = {
   urn: string | null;
   title: string;
-  quality: string | null;
-  rating: RatingData | null;
-  hasVideo: boolean;
 };
 
 function sameHeading(a: HeadingInfo, b: HeadingInfo): boolean {
@@ -34,14 +31,7 @@ function sameCover(a: CoverInfo, b: CoverInfo): boolean {
 }
 
 function sameTitle(a: TitleInfo, b: TitleInfo): boolean {
-  return (
-    a.urn === b.urn &&
-    a.title === b.title &&
-    a.quality === b.quality &&
-    a.hasVideo === b.hasVideo &&
-    a.rating?.tier === b.rating?.tier &&
-    a.rating?.quality === b.rating?.quality
-  );
+  return a.urn === b.urn && a.title === b.title;
 }
 
 export const DeckFrame = memo(function DeckFrame({ children }: { children: ReactNode }) {
@@ -151,21 +141,21 @@ export const DeckCover = memo(function DeckCover() {
   );
 });
 
-export const DeckTitle = memo(function DeckTitle() {
+export const DeckTitle = memo(function DeckTitle({
+  onContextMenu,
+}: {
+  onContextMenu?: MouseEventHandler;
+}) {
   const t = useT();
   const info = useSlice(
     'ui.player_track',
     (v): TitleInfo => ({
       urn: v?.urn ?? null,
       title: v?.title ?? '',
-      quality: v?.quality ?? null,
-      rating: v?.rating ?? null,
-      hasVideo: v?.hasVideo ?? false,
     }),
     sameTitle,
   );
   const title = info.title.trim() || t('homeIdleTitle');
-  const showBadge = Boolean(info.urn && (info.quality || info.rating || info.hasVideo));
 
   return (
     <div className="deck-title dk-title-row">
@@ -184,14 +174,12 @@ export const DeckTitle = memo(function DeckTitle() {
           )}
         </Marquee>
       </h2>
-      {showBadge && (
-        <div data-ui="player-zone" data-zone="title" className="dk-title-zone">
-          <div data-ui="player-quality" className="dk-quality">
-            {info.quality && <span>{info.quality.toUpperCase()}</span>}
-            <TrackRating rating={info.rating} hasVideo={info.hasVideo} dataUi="player-rating" />
-          </div>
-        </div>
-      )}
+      <PlayerZone
+        surface="deck"
+        zone="title"
+        className="dk-title-zone"
+        onContextMenu={onContextMenu}
+      />
     </div>
   );
 });

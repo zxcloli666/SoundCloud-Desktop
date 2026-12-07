@@ -9,6 +9,7 @@ import { MobileLinkHost } from '../mobile-link';
 import { NetCheckModal } from '../net-check';
 import { NewsToast, OpenerOfferModal } from '../news';
 import { DropImportOverlay } from '../offline/local/DropImportOverlay';
+import { LayoutContextMenuHost } from '../player/LayoutContextMenu';
 import { PlaylistPickerModal } from '../playlist';
 import { SelectionBar } from '../selection';
 import { SoundConsole } from '../sound/SoundConsole';
@@ -38,6 +39,9 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
           </ProfileScope>
           <SelectionBar />
           <TrackContextMenuHost />
+          <ProfileScope id="layout-context-menu">
+            <LayoutContextMenuHost />
+          </ProfileScope>
           <ThemeTryBar />
           <KeybindingsModal />
           <PlaylistPickerModal />
