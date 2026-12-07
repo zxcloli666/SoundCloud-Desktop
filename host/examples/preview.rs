@@ -59,7 +59,8 @@ async fn main() {
     setup.autostart = fixtures::settings::autostart_config();
     setup.discord = fixtures::settings::discord_config();
     setup.obs = scd_obs::ObsConfig::system();
-    setup.silent = true;
+    let real_audio = std::env::var("SCD_PREVIEW_REAL_AUDIO").ok().as_deref() == Some("1");
+    setup.silent = !real_audio;
     setup.scrobble = sc_scrobble::Endpoints {
         lastfm_api: scrobble_api.base.clone(),
         lastfm_auth_page: scrobble_api.base.clone(),
@@ -180,7 +181,13 @@ async fn seed_live_state(host: &Host, obs_port: u16) {
     let first_urn = first["urn"].as_str().unwrap().to_owned();
     rpc.call("library.like", json!({ "urn": first_urn, "on": true }))
         .await;
-    rpc.call("player.set_volume", json!({ "volume": 72 })).await;
+    let real_audio = std::env::var("SCD_PREVIEW_REAL_AUDIO").ok().as_deref() == Some("1");
+    let volume: u32 = std::env::var("SCD_PREVIEW_VOLUME")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(if real_audio { 0 } else { 72 });
+    rpc.call("player.set_volume", json!({ "volume": volume }))
+        .await;
     if let Ok(mode) = std::env::var("SCD_PREVIEW_REPEAT")
         && !mode.trim().is_empty()
     {
