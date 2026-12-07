@@ -27,22 +27,29 @@ export const ThemeRuntime = memo(function ThemeRuntime() {
         scheme: media.matches ? 'white' : 'dark',
       }).catch(() => {});
     };
-    sync();
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, []);
-
-  useEffect(() => {
-    const report = () => {
+    const reportDpr = () => {
       void rpc('window.report_dpr', { dpr: window.devicePixelRatio || 1 }).catch(() => {});
     };
-    report();
-    window.addEventListener('resize', report);
-    return () => window.removeEventListener('resize', report);
-  }, []);
-
-  useEffect(() => {
-    void rpc('themes.alive', { alive: true }).catch(() => {});
+    let raf2 = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        timer = setTimeout(() => {
+          sync();
+          reportDpr();
+          void rpc('themes.alive', { alive: true }).catch(() => {});
+        }, 50);
+      });
+    });
+    media.addEventListener('change', sync);
+    window.addEventListener('resize', reportDpr);
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2 !== 0) cancelAnimationFrame(raf2);
+      if (timer !== null) clearTimeout(timer);
+      media.removeEventListener('change', sync);
+      window.removeEventListener('resize', reportDpr);
+    };
   }, []);
 
   return null;

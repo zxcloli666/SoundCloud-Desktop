@@ -1,17 +1,69 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useSlice } from '../core';
 import type { Language } from '../core/gen/rpc';
-import { en, LOCALES, type MessageKey } from './bundles';
+import type { MessageKey, Messages } from './lang/en';
 
-export type { MessageKey, Messages } from './bundles';
+export type { MessageKey, Messages } from './lang/en';
+
+const LOADERS: Record<Language, () => Promise<{ default: Messages }>> = {
+  en: () => import('./lang/en'),
+  ru: () => import('./lang/ru'),
+  tr: () => import('./lang/tr'),
+  ko: () => import('./lang/ko'),
+  pt: () => import('./lang/pt'),
+  es: () => import('./lang/es'),
+  fr: () => import('./lang/fr'),
+};
+
+const loaded = new Map<Language, Messages>();
+const inflight = new Map<Language, Promise<Messages>>();
+const listeners = new Set<() => void>();
+let version = 0;
+
+function notify() {
+  version += 1;
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function snapshot(): number {
+  return version;
+}
+
+export function ensureLocale(lang: Language): Promise<Messages> {
+  const existing = loaded.get(lang);
+  if (existing) return Promise.resolve(existing);
+  const pending = inflight.get(lang);
+  if (pending) return pending;
+  const loader = LOADERS[lang] ?? LOADERS.en;
+  const promise = loader()
+    .then((mod) => {
+      loaded.set(lang, mod.default);
+      inflight.delete(lang);
+      notify();
+      return mod.default;
+    })
+    .catch((err) => {
+      inflight.delete(lang);
+      throw err;
+    });
+  inflight.set(lang, promise);
+  return promise;
+}
 
 export function translate(
   lang: Language,
   key: MessageKey,
   vars?: Record<string, string | number>,
 ): string {
-  const table = LOCALES[lang] ?? en;
-  const raw = table[key] ?? en[key];
+  const table = loaded.get(lang) ?? loaded.get('en');
+  const raw = table?.[key] ?? loaded.get('en')?.[key] ?? String(key);
   if (!vars) return raw;
   return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? ''));
 }
@@ -32,8 +84,17 @@ export function useLang(): Language {
 
 export function useT() {
   const lang = useLang();
+  const ver = useSyncExternalStore(subscribe, snapshot, snapshot);
+  useEffect(() => {
+    if (!loaded.has(lang)) {
+      void ensureLocale(lang).catch(() => {});
+    }
+  }, [lang]);
   return useCallback(
-    (key: MessageKey, vars?: Record<string, string | number>) => translate(lang, key, vars),
-    [lang],
+    (key: MessageKey, vars?: Record<string, string | number>) => {
+      void ver;
+      return translate(lang, key, vars);
+    },
+    [lang, ver],
   );
 }

@@ -1,41 +1,21 @@
-import { memo, useEffect, useRef } from 'react';
-import { LoginPage, SessionRecoveryModal } from '../auth';
-import { ChatDock } from '../chat';
-import { useSlice } from '../core';
+import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
+import { bindScrollSync, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
-import { HostStatusBanner, HostStatusModal } from '../host-status';
-import { ImportHost } from '../import';
-import { LyricsPanel } from '../lyrics';
-import { TrackContextMenuHost } from '../menu';
-import { MobileLinkHost } from '../mobile-link';
-import { NetCheckModal } from '../net-check';
-import { NewsToast, OpenerOfferModal } from '../news';
-import { DropImportOverlay } from '../offline';
 import { NowPlayingBar } from '../player/NowPlayingBar';
-import { PlaylistPickerModal } from '../playlist';
 import { usePathname } from '../router';
-import { SelectionBar } from '../selection';
-import { SoundConsole } from '../sound';
-import { StarMomentsHost } from '../star-moments';
-import { TogetherHost } from '../together';
 import { TrackColumnsSync } from '../ui';
-import { UpdateChecker } from '../update';
-import { UploadTrackDialog } from '../upload';
-import { VoiceHost } from '../voice';
 import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
+import { loginPage } from './lazyPages';
 import { BackToTop, PageOutlet } from './PageOutlet';
-import {
-  ClosePromptModal,
-  KeybindingsModal,
-  QueueDrawer,
-  ThemeTryBar,
-  ToastHost,
-} from './ShellHosts';
 import { ShellRuntime } from './ShellRuntime';
 import { Sidebar } from './Sidebar';
 import { ThemeRuntime } from './ThemeRuntime';
 import { Titlebar } from './Titlebar';
+import { ToastHost } from './ToastHost';
 import './AppShell.css';
+
+const ChatDock = lazy(() => import('../chat/ChatDock').then((m) => ({ default: m.ChatDock })));
+const DeferredShellHosts = lazy(() => import('./DeferredShellHosts'));
 
 const ScrollGuard = memo(function ScrollGuard({
   mainRef,
@@ -43,10 +23,17 @@ const ScrollGuard = memo(function ScrollGuard({
   mainRef: React.RefObject<HTMLElement | null>;
 }) {
   const pathname = usePathname();
+  const prevPathRef = useRef<string | null>(null);
 
   useEffect(() => {
-    void pathname;
-    if (mainRef.current) mainRef.current.scrollTop = 0;
+    const main = mainRef.current;
+    if (!main) return;
+    if (prevPathRef.current !== null && prevPathRef.current !== pathname) {
+      main.scrollTop = 0;
+    }
+    prevPathRef.current = pathname;
+    if (pathname === '/') return;
+    return bindScrollSync(main, 'pageTop', pathname);
   }, [pathname, mainRef]);
 
   useEffect(() => {
@@ -79,6 +66,30 @@ const ScrollGuard = memo(function ScrollGuard({
   return null;
 });
 
+function useAfterPaint(immediate: boolean): boolean {
+  const [ready, setReady] = useState(immediate);
+  useEffect(() => {
+    if (ready) return;
+    if (immediate) {
+      setReady(true);
+      return;
+    }
+    let raf2 = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        timer = setTimeout(() => setReady(true), 50);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2 !== 0) cancelAnimationFrame(raf2);
+      if (timer !== null) clearTimeout(timer);
+    };
+  }, [immediate, ready]);
+  return ready;
+}
+
 export const AppShell = memo(function AppShell() {
   const pathname = usePathname();
   const hasWall = useSlice('wallpaper.state', (w) => Boolean(w?.url));
@@ -86,7 +97,12 @@ export const AppShell = memo(function AppShell() {
   const authenticated = useSlice('auth.session', (s) => s?.loggedIn ?? false);
   const offlineBypass = useSlice('api.hosts', (h) => h?.offlineBypass ?? false);
   const deckVisible = useSlice('ui.home_layout', (l) => (l ? l.blocks.includes('river') : true));
+  const immediatePanels = useSlice('ui.shell', (s) => Boolean(s?.queueOpen || s?.shortcutsOpen));
+  const lyricsOpen = useSlice('ui.lyrics_panel', (p) => Boolean(p?.open));
+  const chatDockOpen = useSlice('ui.chat_dock', (d) => Boolean(d?.dockOpen));
+  const hostsReady = useAfterPaint(immediatePanels || lyricsOpen || chatDockOpen);
   const showLogin = authLoaded && !authenticated && !offlineBypass;
+  const loggedInShell = authLoaded && !showLogin;
   const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
   const hideNowPlaying = onHome || /^\/moments\/?$/.test(pathname);
   const mainRef = useRef<HTMLElement | null>(null);
@@ -98,9 +114,14 @@ export const AppShell = memo(function AppShell() {
       <ShellRuntime />
 
       {!authLoaded ? null : showLogin ? (
-        <ProfileScope id="login-page">
-          <LoginPage />
-        </ProfileScope>
+        <Suspense fallback={null}>
+          <ProfileScope id="login-page">
+            {(() => {
+              const Login = loginPage.sync() ?? loginPage.Component;
+              return <Login />;
+            })()}
+          </ProfileScope>
+        </Suspense>
       ) : (
         <>
           <div className="under-lyrics">
@@ -126,7 +147,11 @@ export const AppShell = memo(function AppShell() {
                   <PageOutlet />
                 </ProfileScope>
               </main>
-              <ChatDock />
+              {hostsReady && (
+                <Suspense fallback={null}>
+                  <ChatDock />
+                </Suspense>
+              )}
               <BackToTop target={mainRef} />
             </div>
           </div>
@@ -136,44 +161,17 @@ export const AppShell = memo(function AppShell() {
               <NowPlayingBar />
             </ProfileScope>
           )}
-
-          <ProfileScope id="lyrics-panel">
-            <LyricsPanel />
-          </ProfileScope>
-          <ProfileScope id="queue-drawer">
-            <QueueDrawer />
-          </ProfileScope>
-          <SelectionBar />
-          <TrackContextMenuHost />
-          <ThemeTryBar />
-          <KeybindingsModal />
-          <PlaylistPickerModal />
-          <SoundConsole />
-          <TogetherHost />
-          <VoiceHost />
-          <MobileLinkHost />
-          <DropImportOverlay />
-          <ProfileScope id="star-moments">
-            <StarMomentsHost />
-          </ProfileScope>
-          <ImportHost />
-          <UploadTrackDialog />
-          {authenticated && <NewsToast />}
         </>
       )}
 
       <ProfileScope id="toast-host">
         <ToastHost />
       </ProfileScope>
-      <ClosePromptModal />
-      <OpenerOfferModal />
-      <SessionRecoveryModal />
-      <UpdateChecker />
-      <HostStatusModal />
-      <ProfileScope id="host-banner">
-        <HostStatusBanner />
-      </ProfileScope>
-      <NetCheckModal />
+      {hostsReady && (
+        <Suspense fallback={null}>
+          <DeferredShellHosts loggedInShell={loggedInShell} authenticated={authenticated} />
+        </Suspense>
+      )}
       <div id="portal-root" />
     </div>
   );

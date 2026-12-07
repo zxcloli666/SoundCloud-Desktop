@@ -78,6 +78,9 @@ jobs:
         env:
           SCD_REQUIRE_FFMPEG: ${{ runner.os == 'Linux' && '1' || '' }}
 
+      - name: Native shell binary
+        run: cargo build --locked -p scd-shell-native --bin soundcloud-desktop
+
       - name: Generated types are current
         if: runner.os == 'Linux'
         run: |

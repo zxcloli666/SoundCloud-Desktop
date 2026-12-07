@@ -1,7 +1,8 @@
 import { memo, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import type { LibrarySection } from '../core/gen/rpc';
+import type { LibraryCollectionView, LibrarySection } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
+import * as store from '../core/store';
 import { type MessageKey, useT } from '../i18n';
 import { navigate } from '../router';
 import { Chip, RotateCcwIcon } from '../ui';
@@ -103,6 +104,23 @@ export const LibraryCollectionPage = memo(function LibraryCollectionPage({
     if (!section) {
       navigate('/library', true);
       return;
+    }
+    const existing = store.get('ui.library_collection') as LibraryCollectionView | undefined;
+    if (existing?.section === section && existing.tracks.length > 0) {
+      let raf2 = 0;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          timer = setTimeout(() => {
+            void rpc('ui.library_mount', { mode: 'collection', section }).catch(() => {});
+          }, 50);
+        });
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        if (raf2 !== 0) cancelAnimationFrame(raf2);
+        if (timer !== null) clearTimeout(timer);
+      };
     }
     void rpc('ui.library_mount', { mode: 'collection', section }).catch(() => {});
   }, [section]);

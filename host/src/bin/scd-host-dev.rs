@@ -8,7 +8,7 @@ use sc_app::{PortError, Window};
 use sc_diag_app::BootConfig;
 use scd_host::{Host, Setup};
 
-const USAGE: &str = "usage: scd-host-dev [--data-dir <path>] [--silent]\nenv: SCD_DEV_UI, SC_DEV_API (full api url), SC_DEV_CHAT (chat origin), SC_CHAT_DEV_OCK (version:hex public key)";
+const USAGE: &str = "usage: scd-host-dev [--data-dir <path>] [--silent]\nenv: SCD_DEV_UI, SC_DEV_API, SC_DEV_PAY, SC_DEV_CHAT, SC_DEV_HEALTH, SC_DEV_FFMPEG, SC_CHAT_DEV_OCK";
 
 struct BrowserWindow;
 
@@ -80,12 +80,7 @@ async fn main() {
         Ok(sink) => setup.diag.log_sink = Some(sink),
         Err(error) => eprintln!("[Diagnostics] {error}"),
     }
-    if let Ok(api) = std::env::var("SC_DEV_API") {
-        setup.dev_api(&api);
-    }
-    if let Ok(chat) = std::env::var("SC_DEV_CHAT") {
-        setup.dev_chat(&chat);
-    }
+    setup.apply_dev_env();
     let host = match Host::start(setup, Arc::new(BrowserWindow), dev_ui.as_deref()).await {
         Ok(host) => host,
         Err(error) => fail(&error.to_string()),

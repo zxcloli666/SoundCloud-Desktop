@@ -100,6 +100,10 @@
   animation-delay: -24s;
 }
 
+[data-ui="page-glow"][data-level="off"] .glow-orb {
+  display: none;
+}
+
 .sh-ambient {
   position: absolute;
   bottom: 0;

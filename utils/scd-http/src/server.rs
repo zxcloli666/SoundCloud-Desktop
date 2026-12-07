@@ -50,6 +50,15 @@ impl Server {
         format!("http://127.0.0.1:{}/{clean}#t={token}", self.shared.port)
     }
 
+    pub fn issue_boot_url(&self, path: &str, scope: Scope) -> (String, String) {
+        let token = self.issue_token(scope);
+        let clean = path.trim_start_matches('/');
+        (
+            format!("http://127.0.0.1:{}/{clean}", self.shared.port),
+            token,
+        )
+    }
+
     pub fn issue_token(&self, scope: Scope) -> String {
         self.shared.pending.issue(scope)
     }

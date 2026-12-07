@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { useOpenRoomChat } from '../chat';
+import { useOpenRoomChat } from '../chat/openChat';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { UsersIcon } from '../ui';

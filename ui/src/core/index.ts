@@ -9,7 +9,8 @@ export {
   setupUiDiag,
 } from './diag';
 export { RPC_WARN_MS, RpcFailure, rpc, rpcBytes } from './rpc';
-export { login } from './session';
+export { bindScrollSync, type ScrollField } from './scrollSync';
+export { hydrateBoot, login } from './session';
 export {
   type ConnectionStatus,
   connect,

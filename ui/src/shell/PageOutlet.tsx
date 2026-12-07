@@ -1,21 +1,7 @@
-import { memo, type ReactNode, type RefObject, useEffect, useState } from 'react';
-import { AlbumPage } from '../album';
-import { ChatsPage } from '../chat';
+import { memo, type ReactNode, type RefObject, Suspense, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import { DiscoverPage } from '../discover';
-import { HomePage } from '../home';
 import { type MessageKey, useT } from '../i18n';
-import { LibraryCollectionPage, LibraryPage } from '../library';
-import { MomentsPage } from '../moments';
-import { OfflinePage } from '../offline';
-import { ArtistPage, UserPage } from '../people';
-import { PlaylistPage } from '../playlist';
-import { RecapPage } from '../recap';
 import { goBack, navigate, type RouteMatch, startupPath, useCanGoBack, useRoute } from '../router';
-import { SearchPage } from '../search';
-import { SettingsPage } from '../settings';
-import { StarPage } from '../star';
-import { TrackPage } from '../track';
 import {
   ArrowUpIcon,
   ChatsIcon,
@@ -35,6 +21,24 @@ import {
   UserIcon,
   WaveIcon,
 } from '../ui';
+import {
+  albumPage,
+  artistPage,
+  chatsPage,
+  discoverPage,
+  homePage,
+  libraryCollectionPage,
+  libraryPage,
+  momentsPage,
+  offlinePage,
+  playlistPage,
+  recapPage,
+  searchPage,
+  settingsPage,
+  starPage,
+  trackPage,
+  userPage,
+} from './lazyPages';
 import './PageOutlet.css';
 
 type RouteInfo = { titleKey: MessageKey; icon: ReactNode; detail?: string };
@@ -94,6 +98,74 @@ function infoForRoute(route: Exclude<RouteMatch, { kind: 'index' }>): RouteInfo 
   }
 }
 
+function renderPage(route: Exclude<RouteMatch, { kind: 'index' }>): ReactNode | null {
+  if (route.kind === 'home') {
+    const C = homePage.sync() ?? homePage.Component;
+    return <C />;
+  }
+  if (route.kind === 'discover') {
+    const C = discoverPage.sync() ?? discoverPage.Component;
+    return <C />;
+  }
+  if (route.kind === 'moments') {
+    const C = momentsPage.sync() ?? momentsPage.Component;
+    return <C />;
+  }
+  if (route.kind === 'recap') {
+    const C = recapPage.sync() ?? recapPage.Component;
+    return <C />;
+  }
+  if (route.kind === 'search') {
+    const C = searchPage.sync() ?? searchPage.Component;
+    return <C />;
+  }
+  if (route.kind === 'library') {
+    const C = libraryPage.sync() ?? libraryPage.Component;
+    return <C />;
+  }
+  if (route.kind === 'librarySection') {
+    const C = libraryCollectionPage.sync() ?? libraryCollectionPage.Component;
+    return <C section={route.section} />;
+  }
+  if (route.kind === 'offline') {
+    const C = offlinePage.sync() ?? offlinePage.Component;
+    return <C initialSection={route.section} initialScope={route.collection} />;
+  }
+  if (route.kind === 'playlist') {
+    const C = playlistPage.sync() ?? playlistPage.Component;
+    return <C urn={route.urn} />;
+  }
+  if (route.kind === 'album') {
+    const C = albumPage.sync() ?? albumPage.Component;
+    return <C id={route.id} />;
+  }
+  if (route.kind === 'track') {
+    const C = trackPage.sync() ?? trackPage.Component;
+    return <C urn={route.urn} />;
+  }
+  if (route.kind === 'settings') {
+    const C = settingsPage.sync() ?? settingsPage.Component;
+    return <C />;
+  }
+  if (route.kind === 'star') {
+    const C = starPage.sync() ?? starPage.Component;
+    return <C />;
+  }
+  if (route.kind === 'artist') {
+    const C = artistPage.sync() ?? artistPage.Component;
+    return <C id={route.id} />;
+  }
+  if (route.kind === 'user') {
+    const C = userPage.sync() ?? userPage.Component;
+    return <C urn={route.urn} />;
+  }
+  if (route.kind === 'chats') {
+    const C = chatsPage.sync() ?? chatsPage.Component;
+    return <C selectedId={route.id} />;
+  }
+  return null;
+}
+
 export const PageOutlet = memo(function PageOutlet() {
   const t = useT();
   const route = useRoute();
@@ -101,6 +173,7 @@ export const PageOutlet = memo(function PageOutlet() {
   const loggedIn = useSlice('auth.session', (s) => s?.loggedIn ?? true);
   const offlineBypass = useSlice('api.hosts', (h) => h?.offlineBypass ?? false);
   const startup = useSlice('settings.desktop', (s) => s?.startupPage);
+  const savedRoute = useSlice('ui.route', (r) => (r === undefined ? undefined : r.pathname));
 
   useEffect(() => {
     if (!loggedIn && offlineBypass) {
@@ -110,34 +183,20 @@ export const PageOutlet = memo(function PageOutlet() {
       return;
     }
     if (route.kind === 'index') {
-      navigate(startupPath(startup), true);
+      if (savedRoute === undefined) return;
+      const target = savedRoute && savedRoute !== '/' ? savedRoute : startupPath(startup);
+      navigate(target, true);
     }
-  }, [loggedIn, offlineBypass, route.kind, startup]);
+  }, [loggedIn, offlineBypass, route.kind, savedRoute, startup]);
 
   if (!loggedIn && !offlineBypass) return null;
 
   if (route.kind === 'index') return null;
 
-  if (route.kind === 'home') return <HomePage />;
-  if (route.kind === 'discover') return <DiscoverPage />;
-  if (route.kind === 'moments') return <MomentsPage />;
-  if (route.kind === 'recap') return <RecapPage />;
-  if (route.kind === 'search') return <SearchPage />;
-  if (route.kind === 'library') return <LibraryPage />;
-  if (route.kind === 'librarySection') {
-    return <LibraryCollectionPage section={route.section} />;
+  const page = renderPage(route);
+  if (page !== null) {
+    return <Suspense fallback={null}>{page}</Suspense>;
   }
-  if (route.kind === 'offline') {
-    return <OfflinePage initialSection={route.section} initialScope={route.collection} />;
-  }
-  if (route.kind === 'playlist') return <PlaylistPage urn={route.urn} />;
-  if (route.kind === 'album') return <AlbumPage id={route.id} />;
-  if (route.kind === 'track') return <TrackPage urn={route.urn} />;
-  if (route.kind === 'settings') return <SettingsPage />;
-  if (route.kind === 'star') return <StarPage />;
-  if (route.kind === 'artist') return <ArtistPage id={route.id} />;
-  if (route.kind === 'user') return <UserPage urn={route.urn} />;
-  if (route.kind === 'chats') return <ChatsPage selectedId={route.id} />;
 
   const info = infoForRoute(route);
   const title = t(info.titleKey);
@@ -182,7 +241,6 @@ export const BackToTop = memo(function BackToTop({
       const next = el.scrollTop > el.clientHeight * 1.5;
       setShown((prev) => (prev === next ? prev : next));
     };
-    onScroll();
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
   }, [target]);

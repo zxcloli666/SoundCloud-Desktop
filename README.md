@@ -338,10 +338,10 @@ npx biome check src/     # линтинг
 
 ## Crates
 
-Desktop-only Rust crates of the rewrite (no crate under `utils/` or `host/` imports Tauri). Shared cross-platform crates live in [SoundCloud-Core](https://github.com/zxcloli666/SoundCloud-Core). See [docs/rewrite-dev.md](docs/rewrite-dev.md) for running the local dev bridge.
+Desktop-only Rust crates of the rewrite (no workspace crate depends on Tauri). Shared cross-platform crates live in [SoundCloud-Core](https://github.com/zxcloli666/SoundCloud-Core). See [docs/rewrite-dev.md](docs/rewrite-dev.md) for running the local dev bridge.
 
 - [`host/`](host) (`scd-host`): composes `sc-app` with all Core and `scd-*` modules, runs desktop UI view-model slices, manages lifecycle and drag-and-drop fanout, starts `scd-http`, and ships the `scd-host-dev` browser binary.
-- [`shell/tauri/`](shell/tauri) (`scd-shell-tauri`): thin native shell that opens the main window, tray popover, custom tray menu, and payment webview against `scd-http`, implements `sc_app::Window` and `sc_pay::PayWindow`, and forwards OS window/drop/open events to `host/`.
+- [`shell/native/`](shell/native) (`scd-shell-native`): native `tao` + `wry` shell (`soundcloud-desktop` and `scd-native-dev`) that opens the main window (dropping the main webview when hidden to tray), tray popover, custom tray menu, and payment webview against `scd-http`, implements `sc_app::Window` and `sc_pay::PayWindow`, and forwards OS window/drop/open events to `host/`.
 - [`ui/`](ui): React 19 + Vite + TypeScript renderer subscribing to slices over `/ws` and calling `/rpc/<method>`.
 
 | Crate | What it is |

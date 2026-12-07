@@ -66,7 +66,8 @@ pub struct VoiceUiSlices {
 
 impl VoiceUiController {
     pub(crate) fn set_route(&self, app: &App, pathname: String) -> UiRoute {
-        let page = page_name(&pathname).to_owned();
+        let normalized = crate::ui_scroll::normalize_pathname(&pathname);
+        let page = page_name(&normalized).to_owned();
         let current = self.route_slice.get();
         let was_voice = current.settings_section.as_deref() == Some("voice");
         let settings_section = if page == "settings" {
@@ -78,10 +79,14 @@ impl VoiceUiController {
             self.settings.leave_section(app);
         }
         let next = UiRoute {
-            pathname,
+            pathname: normalized,
             page,
             settings_section,
         };
+        if current.pathname != next.pathname {
+            app.state::<crate::ui_scroll::ScrollController>()
+                .reset_for_route(&next.pathname);
+        }
         set_if_changed(&self.route_slice, next.clone());
         if app.drawing() {
             self.sync_island(app);

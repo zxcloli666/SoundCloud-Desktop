@@ -38,7 +38,13 @@ function readCurrentWidth(id: TrackColumnId, fallback: number): number {
 
 function applyColumnVar(id: TrackColumnId, width: number) {
   if (typeof document === 'undefined') return;
-  document.documentElement.style.setProperty(`--col-${id}`, `${clampWidth(width)}px`);
+  const prop = `--col-${id}`;
+  const value = `${clampWidth(width)}px`;
+  const style = document.documentElement.style;
+  const current = style.getPropertyValue(prop);
+  if (current === value) return;
+  if (!current && width === TRACK_COLUMN_DEFAULTS[id]) return;
+  style.setProperty(prop, value);
 }
 
 function sameColumns(a: TrackColumns | undefined, b: TrackColumns | undefined): boolean {

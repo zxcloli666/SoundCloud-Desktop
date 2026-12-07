@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useSlice, watchSlice } from '../core';
 import type { SettingsSearchHit } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { consumePendingSettingsSection, subscribeOpenSettings } from './openSettings';
@@ -60,10 +60,34 @@ export const SettingsPage = memo(function SettingsPage() {
     [chatShown],
   );
 
-  const [target, setTarget] = useState<string>(() => consumePendingSettingsSection() ?? 'general');
+  const initialPending = useRef<string | null>(consumePendingSettingsSection());
+  const [target, setTarget] = useState<string>(() => initialPending.current ?? 'general');
+  const [sectionReady, setSectionReady] = useState<boolean>(() => initialPending.current !== null);
+  const userPicked = useRef(initialPending.current !== null);
   const lastPage = useRef(new Map<string, string>());
   const fieldRef = useRef<SearchFieldHandle | null>(null);
   const paneRef = useRef<SearchPaneHandle | null>(null);
+
+  useEffect(() => {
+    if (userPicked.current) return;
+    let stop: (() => void) | null = null;
+    stop = watchSlice('ui.route', (route) => {
+      if (route === undefined) return;
+      if (
+        !userPicked.current &&
+        route.settingsSection &&
+        findPlace(categories, route.settingsSection)
+      ) {
+        setTarget(route.settingsSection);
+      }
+      setSectionReady(true);
+      stop?.();
+      stop = null;
+    });
+    return () => {
+      stop?.();
+    };
+  }, [categories]);
 
   const resolved = findPlace(categories, target) ?? {
     category: categories[0]!,
@@ -80,8 +104,9 @@ export const SettingsPage = memo(function SettingsPage() {
   }, [page.id]);
 
   useEffect(() => {
+    if (!sectionReady) return;
     void rpc('ui.set_settings_section', { section: category.id }).catch(() => {});
-  }, [category.id]);
+  }, [category.id, sectionReady]);
 
   useEffect(() => {
     return () => {
@@ -91,6 +116,8 @@ export const SettingsPage = memo(function SettingsPage() {
 
   const openTarget = useCallback(
     (id: string) => {
+      userPicked.current = true;
+      setSectionReady(true);
       const hit = findPlace(categories, id);
       if (hit) lastPage.current.set(hit.category.id, hit.page.id);
       setTarget(id);

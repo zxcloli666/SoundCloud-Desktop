@@ -5,10 +5,10 @@ import { ProfileScope } from '../core/profile';
 import * as socket from '../core/socket';
 import * as store from '../core/store';
 import { useT } from '../i18n';
-import { SoundBtn } from '../sound';
-import { TogetherButton } from '../together';
+import { SoundBtn } from '../sound/SoundBtn';
+import { TogetherButton } from '../together/TogetherButton';
 import { IconButton, LyricsIcon, QueueIcon, Slider } from '../ui';
-import { VoiceMicButton } from '../voice';
+import { VoiceMicButton } from '../voice/VoiceMicButton';
 
 const VOLUME_MAX = 150;
 const VOLUME_SNAPS = [50, 100] as const;

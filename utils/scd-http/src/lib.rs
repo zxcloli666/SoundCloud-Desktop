@@ -9,6 +9,7 @@ mod token;
 mod ui;
 mod ws;
 
+pub use auth::AUTH_HEADER;
 pub use server::Server;
 pub use streams::{StreamsMsg, WsControl};
 pub use ui::Ui;

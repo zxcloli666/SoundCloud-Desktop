@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { ShareButton } from '../chat';
+import { ShareButton } from '../chat/share/ShareButton';
 import { rpc, useSlice } from '../core';
 import type { TrackHeroView } from '../core/gen/rpc';
 import { useT } from '../i18n';

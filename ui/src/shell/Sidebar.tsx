@@ -1,5 +1,5 @@
 import { memo, type ReactNode, useRef, useState } from 'react';
-import { ChatNavBadge } from '../chat';
+import { ChatNavBadge } from '../chat/ChatNavBadge';
 import { rpc, useSlice } from '../core';
 import type { Language } from '../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../i18n';
