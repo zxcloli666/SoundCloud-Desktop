@@ -1,0 +1,40 @@
+.ui-col-handle {
+  position: absolute;
+  left: -10px;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  width: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.ui-col-handle__bar {
+  width: 1px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.16);
+  transition:
+    height 140ms ease,
+    width 140ms ease,
+    background-color 140ms ease;
+}
+
+.ui-col-handle:hover .ui-col-handle__bar,
+.ui-col-handle:focus-visible .ui-col-handle__bar,
+.ui-col-handle[data-dragging="true"] .ui-col-handle__bar {
+  height: 18px;
+  width: 2px;
+  background: var(--color-accent);
+}
+
+.ui-col-cell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}

@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { rpc } from '../core';
 import type { SearchEntityChip } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { openPlaylistMenu } from '../menu';
 import { navigate } from '../router';
 import { imageProxyUrl, PlayIcon, Shelf } from '../ui';
 import './EntityStrip.css';
@@ -32,7 +33,11 @@ const ChipItem = memo(function ChipItem({
   };
 
   return (
-    <div className="sr-echip" data-ui={item.kind === 'playlist' ? 'playlist-card' : undefined}>
+    <div
+      className="sr-echip"
+      data-ui={item.kind === 'playlist' ? 'playlist-card' : undefined}
+      onContextMenu={item.kind === 'playlist' ? (e) => openPlaylistMenu(e, item.id) : undefined}
+    >
       <button
         type="button"
         className={item.round ? 'sr-echip__art is-round' : 'sr-echip__art'}

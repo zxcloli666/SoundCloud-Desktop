@@ -36,7 +36,6 @@ struct State {
     wave_continued: bool,
     played_moment: Option<String>,
     moment_task: Option<AbortHandle>,
-    hover_task: Option<AbortHandle>,
 }
 
 impl Default for State {
@@ -53,7 +52,6 @@ impl Default for State {
             wave_continued: false,
             played_moment: None,
             moment_task: None,
-            hover_task: None,
         }
     }
 }
@@ -88,9 +86,6 @@ impl SearchController {
         let mut guard = self.lock_state();
         guard.mounted = mounted;
         if !mounted {
-            if let Some(task) = guard.hover_task.take() {
-                task.abort();
-            }
             if let Some(task) = guard.moment_task.take() {
                 task.abort();
             }
@@ -101,14 +96,6 @@ impl SearchController {
 
     pub(crate) fn set_kind(&self, kind: SearchResultKind) {
         self.lock_state().kind = kind;
-    }
-
-    pub(crate) fn set_hover_task(&self, task: Option<AbortHandle>) {
-        let mut guard = self.lock_state();
-        if let Some(prev) = guard.hover_task.take() {
-            prev.abort();
-        }
-        guard.hover_task = task;
     }
 
     pub(crate) fn set_moment_task(&self, task: Option<AbortHandle>) {

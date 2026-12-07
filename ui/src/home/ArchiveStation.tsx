@@ -2,6 +2,7 @@ import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { HomeShelfKind } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { Link, navigate } from '../router';
 import {
   Card,
@@ -106,6 +107,7 @@ const ArchiveTrackCard = memo(function ArchiveTrackCard({
       playing={playing}
       onOpen={onOpen}
       onTitleClick={onTitleClick}
+      onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'home' })}
       action={<CardLikeLeaf urn={urn} />}
       topRight={
         <button

@@ -83,6 +83,7 @@
 }
 
 .lib-trow__art {
+  position: relative;
   width: 42px;
   height: 42px;
   flex-shrink: 0;
@@ -156,11 +157,20 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  width: 78px;
   flex-shrink: 0;
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   color: var(--ui-subtle);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.lib-trow__stat--plays {
+  width: var(--col-plays, 64px);
+}
+
+.lib-trow__stat--likes {
+  width: var(--col-likes, 56px);
 }
 
 .lib-trow__acts {

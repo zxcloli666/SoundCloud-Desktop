@@ -222,6 +222,7 @@ fn build_tracks_view(
     };
     SearchTracksView {
         mode,
+        selection_key: Some(crate::ui_selection::selection_slice_key("search:tracks")),
         query: query.to_owned(),
         layout,
         tracks,

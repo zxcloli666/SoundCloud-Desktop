@@ -9,6 +9,7 @@ import type {
   PlaylistKind,
 } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
+import { openPlaylistMenu, openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import {
   Card,
@@ -71,6 +72,7 @@ export const LibraryTrackCard = memo(function LibraryTrackCard({
       playing={playing}
       onOpen={onOpen}
       onTitleClick={onTitleClick}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library' })}
       bottomLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
       action={
         <RowLikeLeaf urn={item.urn} fixedLiked={fixedLiked} fixedSuperliked={fixedSuperliked} />
@@ -123,6 +125,7 @@ export const LibraryPlaylistCard = memo(function LibraryPlaylistCard({
       showPlayOverlay={false}
       onOpen={openPlaylist}
       onTitleClick={openPlaylist}
+      onContextMenu={(e) => openPlaylistMenu(e, item.urn)}
       topLeft={
         item.sharing === 'private' ? (
           <span
@@ -225,6 +228,7 @@ export const LibraryLocalCard = memo(function LibraryLocalCard({
       active={active}
       playing={playing}
       onOpen={onOpen}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'offline' })}
       topLeft={
         <span data-scheme="dark" className="lib-pl-badge">
           <HardDriveIcon size={11} />

@@ -127,6 +127,8 @@ pub struct UserTabsView {
 #[serde(rename_all = "camelCase")]
 pub struct UserTracksView {
     pub urn: String,
+    #[ts(type = "`ui_selection:${string}` | null")]
+    pub selection_key: Option<String>,
     pub tab: UserTabId,
     pub searching: bool,
     pub loading: bool,

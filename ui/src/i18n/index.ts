@@ -55,6 +55,7 @@ import { peoplePt } from './locales/people/pt';
 import { peopleRu } from './locales/people/ru';
 import { peopleTr } from './locales/people/tr';
 import { pt as basePt } from './locales/pt';
+import { queueEn, queueEs, queueFr, queueKo, queuePt, queueRu, queueTr } from './locales/queue';
 import { ru as baseRu } from './locales/ru';
 import { searchEn } from './locales/search/en';
 import { searchEs } from './locales/search/es';
@@ -127,6 +128,7 @@ const en = {
   ...importEn,
   ...togetherEn,
   ...voiceEn,
+  ...queueEn,
 };
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
@@ -151,6 +153,7 @@ const LOCALES: Record<Language, Messages> = {
     ...importRu,
     ...togetherRu,
     ...voiceRu,
+    ...queueRu,
   },
   tr: {
     ...baseTr,
@@ -170,6 +173,7 @@ const LOCALES: Record<Language, Messages> = {
     ...importTr,
     ...togetherTr,
     ...voiceTr,
+    ...queueTr,
   },
   ko: {
     ...baseKo,
@@ -189,6 +193,7 @@ const LOCALES: Record<Language, Messages> = {
     ...importKo,
     ...togetherKo,
     ...voiceKo,
+    ...queueKo,
   },
   pt: {
     ...basePt,
@@ -208,6 +213,7 @@ const LOCALES: Record<Language, Messages> = {
     ...importPt,
     ...togetherPt,
     ...voicePt,
+    ...queuePt,
   },
   es: {
     ...baseEs,
@@ -227,6 +233,7 @@ const LOCALES: Record<Language, Messages> = {
     ...importEs,
     ...togetherEs,
     ...voiceEs,
+    ...queueEs,
   },
   fr: {
     ...baseFr,
@@ -246,6 +253,7 @@ const LOCALES: Record<Language, Messages> = {
     ...importFr,
     ...togetherFr,
     ...voiceFr,
+    ...queueFr,
   },
 };
 

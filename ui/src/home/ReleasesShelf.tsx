@@ -1,6 +1,7 @@
 import { memo, useCallback, useMemo } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { Link } from '../router';
 import { openStar } from '../star';
 import {
@@ -58,6 +59,7 @@ const BigReleaseCard = memo(function BigReleaseCard({
       dimmed={heard && !active}
       glow={!heard}
       onOpen={onOpen}
+      onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'home' })}
       topLeft={
         heard ? (
           <span data-scheme="dark" title={t('homeReleaseHeard')} className="hx-rel-heard">

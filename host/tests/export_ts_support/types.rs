@@ -139,4 +139,12 @@ pub const NAMED: &[&str] = &[
     "LibraryCollectionView",
     "WsControl",
     "StreamsMsg",
+    "QueueHeadView",
+    "QueueListView",
+    "QueueListItem",
+    "SelectionBarView",
+    "SelectionListView",
+    "ContextMenuView",
+    "MenuRunOutcome",
+    "HoverTrackArgs",
 ];

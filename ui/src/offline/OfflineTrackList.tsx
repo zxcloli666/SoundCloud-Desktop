@@ -2,7 +2,8 @@ import { memo, useCallback, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
-import { VirtualList } from '../ui';
+import type { SelectionKey } from '../selection';
+import { ColumnHandle, VirtualList } from '../ui';
 import { OFFLINE_ROW_HEIGHT, OfflineTrackRow } from './OfflineTrackRow';
 import './OfflineList.css';
 import './OfflineRow.css';
@@ -11,10 +12,12 @@ const EMPTY_URNS: string[] = [];
 
 const OfflineTrackWindow = memo(function OfflineTrackWindow({
   items,
+  selectionKey,
   sortable,
   likesSection,
 }: {
   items: ReadonlyArray<string>;
+  selectionKey?: SelectionKey | null;
   sortable: boolean;
   likesSection: boolean;
 }) {
@@ -45,13 +48,14 @@ const OfflineTrackWindow = memo(function OfflineTrackWindow({
       <OfflineTrackRow
         urn={urn}
         index={index}
+        selectionKey={selectionKey}
         sortable={sortable}
         likesSection={likesSection}
         onDragStartIndex={sortable ? onDragStartIndex : undefined}
         onDropAtIndex={sortable ? onDropAtIndex : undefined}
       />
     ),
-    [likesSection, onDragStartIndex, onDropAtIndex, sortable],
+    [likesSection, onDragStartIndex, onDropAtIndex, selectionKey, sortable],
   );
 
   return (
@@ -72,6 +76,7 @@ const OfflineTrackWindow = memo(function OfflineTrackWindow({
 export const OfflineTrackList = memo(function OfflineTrackList() {
   const t = useT();
   const items = useSlice('ui.offline_list', (l) => l?.items ?? EMPTY_URNS);
+  const selectionKey = useSlice('ui.offline_list', (l) => l?.selectionKey ?? null);
   const sortable = useSlice('ui.offline_list', (l) => l?.sortable ?? false);
   const likesSection = useSlice('ui.offline_list', (l) => l?.likesSection ?? false);
   const section = useSlice('ui.offline_list', (l) => l?.section ?? 'likes');
@@ -90,14 +95,25 @@ export const OfflineTrackList = memo(function OfflineTrackList() {
 
   return (
     <section className="off-list">
-      <div className="off-list__head">
+      <div data-ui="track-columns" className="off-list__head">
         <span className="off-list__head-num">№</span>
         <span>{t('offListTrack')}</span>
         <span className="off-list__head-stamp">{t('offListStamp')}</span>
-        <span className="off-list__head-right">{t('offListWeight')}</span>
-        <span className="off-list__head-right">{t('offListTime')}</span>
+        <span className="off-list__head-right">
+          <ColumnHandle id="size" />
+          <span>{t('offListWeight')}</span>
+        </span>
+        <span className="off-list__head-right">
+          <ColumnHandle id="time" />
+          <span>{t('offListTime')}</span>
+        </span>
       </div>
-      <OfflineTrackWindow items={items} sortable={sortable} likesSection={likesSection} />
+      <OfflineTrackWindow
+        items={items}
+        selectionKey={selectionKey}
+        sortable={sortable}
+        likesSection={likesSection}
+      />
     </section>
   );
 });

@@ -72,6 +72,7 @@ const SoundCloudTracksSection = memo(function SoundCloudTracksSection({
       {data.layout === 'list' ? (
         <SearchTrackList
           tracks={data.tracks}
+          selectionKey={data.selectionKey}
           loading={data.loading}
           hasMore={data.more}
           fetchingMore={data.fetchingMore}
@@ -80,6 +81,7 @@ const SoundCloudTracksSection = memo(function SoundCloudTracksSection({
       ) : (
         <SearchWall
           items={data.tracks}
+          selectionKey={data.selectionKey}
           loading={data.loading}
           hasMore={data.more}
           fetchingMore={data.fetchingMore}
@@ -152,6 +154,7 @@ export const VibeResultsView = memo(function VibeResultsView({
         {data.layout === 'list' ? (
           <SearchTrackList
             tracks={data.tracks}
+            selectionKey={data.selectionKey}
             loading={data.loading}
             hasMore={data.more}
             fetchingMore={data.fetchingMore}
@@ -160,6 +163,7 @@ export const VibeResultsView = memo(function VibeResultsView({
         ) : (
           <SearchWall
             items={data.tracks}
+            selectionKey={data.selectionKey}
             vibe
             loading={data.loading}
             hasMore={data.more}

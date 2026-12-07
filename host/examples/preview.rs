@@ -243,6 +243,7 @@ async fn seed_live_state(host: &Host) {
             _ => {}
         }
     }
+    fixtures::queue::apply_env(host.app(), &tracks).await;
     tokio::time::sleep(Duration::from_millis(150)).await;
 }
 

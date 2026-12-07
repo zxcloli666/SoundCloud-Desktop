@@ -145,6 +145,8 @@ pub struct ArtistYearTracksGroup {
 #[serde(rename_all = "camelCase")]
 pub struct ArtistTracksView {
     pub id: String,
+    #[ts(type = "`ui_selection:${string}` | null")]
+    pub selection_key: Option<String>,
     pub role: ArtistRole,
     pub view: ArtistTracksViewMode,
     pub loading: bool,
@@ -162,6 +164,7 @@ impl Default for ArtistTracksView {
     fn default() -> Self {
         Self {
             id: String::new(),
+            selection_key: None,
             role: ArtistRole::Primary,
             view: ArtistTracksViewMode::List,
             loading: false,
@@ -180,6 +183,8 @@ impl Default for ArtistTracksView {
 #[serde(rename_all = "camelCase")]
 pub struct ArtistCoversView {
     pub id: String,
+    #[ts(type = "`ui_selection:${string}` | null")]
+    pub selection_key: Option<String>,
     pub loading: bool,
     pub error: Option<String>,
     pub tracks: Vec<CollectionTrackItem>,

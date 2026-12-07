@@ -66,6 +66,8 @@ pub struct AlbumCastView {
 #[serde(rename_all = "camelCase")]
 pub struct AlbumTracksView {
     pub id: String,
+    #[ts(type = "`ui_selection:${string}` | null")]
+    pub selection_key: Option<String>,
     pub available: Vec<CollectionTrackItem>,
     pub wanted: Vec<CollectionTrackItem>,
     #[ts(type = "number")]

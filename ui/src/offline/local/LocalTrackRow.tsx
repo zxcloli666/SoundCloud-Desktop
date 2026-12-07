@@ -2,6 +2,7 @@ import { type DragEvent, memo, useCallback } from 'react';
 import { rpc, useSlice } from '../../core';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
+import { openTrackMenu } from '../../menu';
 import {
   FolderIcon,
   formatBytes,
@@ -119,6 +120,7 @@ export const LocalTrackRow = memo(function LocalTrackRow({
         data-ui="track-row"
         data-active={active ? 'true' : undefined}
         draggable={sortable}
+        onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'offline' })}
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDrop={onDrop}

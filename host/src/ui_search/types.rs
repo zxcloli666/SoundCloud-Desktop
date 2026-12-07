@@ -140,6 +140,8 @@ pub struct SearchStateView {
 #[serde(rename_all = "camelCase")]
 pub struct SearchTracksView {
     pub mode: SearchMode,
+    #[ts(type = "`ui_selection:${string}` | null")]
+    pub selection_key: Option<String>,
     pub query: String,
     pub layout: SearchLayout,
     pub tracks: Vec<SearchTrackItem>,

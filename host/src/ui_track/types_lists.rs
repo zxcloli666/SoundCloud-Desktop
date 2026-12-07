@@ -129,6 +129,8 @@ pub struct TrackRelatedItem {
 #[serde(rename_all = "camelCase")]
 pub struct TrackSleeveView {
     pub urn: Option<String>,
+    #[ts(type = "`ui_selection:${string}` | null")]
+    pub selection_key: Option<String>,
     pub uploader: Option<TrackUploaderView>,
     pub favoriters: Vec<TrackFavoriterItem>,
     pub favoriters_extra: u32,

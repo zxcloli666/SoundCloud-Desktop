@@ -156,6 +156,7 @@ const CatalogTracksSection = memo(function CatalogTracksSection({
       {data.layout === 'list' ? (
         <SearchTrackList
           tracks={data.tracks}
+          selectionKey={data.selectionKey}
           loading={data.loading}
           hasMore={data.more}
           fetchingMore={data.fetchingMore}
@@ -164,6 +165,7 @@ const CatalogTracksSection = memo(function CatalogTracksSection({
       ) : (
         <SearchWall
           items={data.tracks}
+          selectionKey={data.selectionKey}
           loading={data.loading}
           hasMore={data.more}
           fetchingMore={data.fetchingMore}

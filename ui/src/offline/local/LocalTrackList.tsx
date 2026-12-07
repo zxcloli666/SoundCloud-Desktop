@@ -2,7 +2,7 @@ import { memo, useCallback, useRef } from 'react';
 import { rpc } from '../../core';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
-import { VirtualList } from '../../ui';
+import { ColumnHandle, VirtualList } from '../../ui';
 import { LOCAL_ROW_HEIGHT, LocalTrackRow } from './LocalTrackRow';
 import '../OfflineList.css';
 import '../OfflineRow.css';
@@ -98,12 +98,18 @@ export const LocalTrackList = memo(function LocalTrackList({
   return (
     <ProfileScope id="local-track-list">
       <section className="off-list">
-        <div className="off-list__head">
+        <div data-ui="track-columns" className="off-list__head">
           <span className="off-list__head-num">№</span>
           <span>{t('offListTrack')}</span>
           <span className="off-list__head-stamp">{t('locListFormat')}</span>
-          <span className="off-list__head-right">{t('offListWeight')}</span>
-          <span className="off-list__head-right">{t('offListTime')}</span>
+          <span className="off-list__head-right">
+            <ColumnHandle id="size" />
+            <span>{t('offListWeight')}</span>
+          </span>
+          <span className="off-list__head-right">
+            <ColumnHandle id="time" />
+            <span>{t('offListTime')}</span>
+          </span>
         </div>
         <LocalTrackWindow
           items={items}

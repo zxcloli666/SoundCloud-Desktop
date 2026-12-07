@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
+import { openPlaylistMenu } from '../menu';
 import { navigate } from '../router';
 import { Card, imageProxyUrl, Shelf } from '../ui';
 import './PlaylistMoreCrates.css';
@@ -27,6 +28,7 @@ export const PlaylistMoreCrates = memo(function PlaylistMoreCrates() {
             subtitle={t('plTracksCount', { count: item.trackCount ?? 0 })}
             onOpen={() => void rpc('ui.playlist_play_related', { urn: item.urn }).catch(() => {})}
             onTitleClick={() => navigate(`/playlist/${encodeURIComponent(item.urn)}`)}
+            onContextMenu={(e) => openPlaylistMenu(e, item.urn)}
           />
         ))}
       </Shelf>

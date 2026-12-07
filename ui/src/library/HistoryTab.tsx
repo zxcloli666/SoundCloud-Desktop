@@ -2,11 +2,14 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibraryHistoryItem } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { Link, navigate } from '../router';
+import { type SelectionKey, useRowSelect } from '../selection';
 import {
   Button,
   ChartBarIcon,
   ClockIcon,
+  ColumnHandle,
   Empty,
   imageProxyUrl,
   Modal,
@@ -47,10 +50,17 @@ function dateGroupLabel(iso: string, lang: string, today: string, yesterday: str
   }
 }
 
-const HistoryEntryRow = memo(function HistoryEntryRow({ item }: { item: LibraryHistoryItem }) {
+const HistoryEntryRow = memo(function HistoryEntryRow({
+  item,
+  selectionKey,
+}: {
+  item: LibraryHistoryItem;
+  selectionKey?: SelectionKey | null;
+}) {
   const t = useT();
   const active = useSlice('player.now', (n) => n?.track === item.trackUrn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.trackUrn));
+  const select = useRowSelect(selectionKey, item.trackUrn);
   const cover = imageProxyUrl(item.coverRaw, 't200x200');
   const time = useMemo(() => {
     const d = new Date(item.playedAt);
@@ -68,7 +78,15 @@ const HistoryEntryRow = memo(function HistoryEntryRow({ item }: { item: LibraryH
   }, [item.id, item.trackUrn]);
 
   return (
-    <div data-ui="track-row" className={active ? 'lib-hrow is-active' : 'lib-hrow'}>
+    <div
+      data-ui="track-row"
+      data-picked={select['data-picked']}
+      onClickCapture={select.onClickCapture}
+      onContextMenu={(e) =>
+        openTrackMenu(e, { urn: item.trackUrn, surface: 'library', selectionKey })
+      }
+      className={active ? 'lib-hrow is-active' : 'lib-hrow'}
+    >
       <button
         type="button"
         onClick={onPlay}
@@ -124,6 +142,7 @@ export const HistoryTab = memo(function HistoryTab() {
   const t = useT();
   const lang = useLang();
   const entries = useSlice('ui.library_collection', (c) => c?.history ?? EMPTY_HISTORY);
+  const selectionKey = useSlice('ui.library_collection', (c) => c?.selectionKey ?? null);
   const loading = useSlice('ui.library_collection', (c) => c?.loading ?? false);
   const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
@@ -174,9 +193,9 @@ export const HistoryTab = memo(function HistoryTab() {
           <span className="lib-hhead__label">{row.label}</span>
         </div>
       ) : (
-        <HistoryEntryRow item={row.item} />
+        <HistoryEntryRow item={row.item} selectionKey={selectionKey} />
       ),
-    [],
+    [selectionKey],
   );
 
   if (loading && entries.length === 0) {
@@ -209,6 +228,14 @@ export const HistoryTab = memo(function HistoryTab() {
           <TrashIcon size={13} />
           <span>{t('libClearHistory')}</span>
         </button>
+      </div>
+
+      <div data-ui="track-columns" className="lib-hcols">
+        <span className="lib-hcols__grow">{t('libColTitle')}</span>
+        <span className="ui-col-cell lib-hcols__time">
+          <ColumnHandle id="time" />
+          <span>{t('libColTime')}</span>
+        </span>
       </div>
 
       <VirtualList

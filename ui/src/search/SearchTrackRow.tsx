@@ -1,8 +1,10 @@
-import { type MouseEvent, memo, useCallback, useState } from 'react';
+import { type MouseEvent, memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { SearchTrackItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
+import { type SelectionKey, useRowSelect } from '../selection';
 import {
   DiscIcon,
   formatCount,
@@ -11,13 +13,11 @@ import {
   HeartIcon,
   imageProxyUrl,
   ListPlusIcon,
-  Menu,
-  MenuItem,
-  MenuSeparator,
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
   PlaylistAddIcon,
+  PreviewRing,
   TrackRating,
 } from '../ui';
 import './SearchTrackRow.css';
@@ -58,15 +58,17 @@ const SearchLikeLeaf = memo(function SearchLikeLeaf({ urn }: { urn: string }) {
 export const SearchTrackRow = memo(function SearchTrackRow({
   item,
   index,
+  selectionKey,
 }: {
   item: SearchTrackItem;
   index: number;
+  selectionKey?: SelectionKey | null;
 }) {
   const t = useT();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
+  const select = useRowSelect(selectionKey, item.urn, item.locked);
   const active = playState > 0;
   const playing = playState === 2;
-  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const cover = imageProxyUrl(item.coverRaw, 't200x200');
 
   const onPlay = useCallback(() => {
@@ -98,11 +100,16 @@ export const SearchTrackRow = memo(function SearchTrackRow({
     [item.urn],
   );
 
-  const onContextMenu = useCallback((e: MouseEvent) => {
-    e.preventDefault();
-    void rpc('ui.search_hover', { urn: null }).catch(() => {});
-    setMenuAt({ x: e.clientX, y: e.clientY });
-  }, []);
+  const onContextMenu = useCallback(
+    (e: MouseEvent) => {
+      openTrackMenu(e, {
+        urn: item.urn,
+        surface: 'search',
+        selectionKey,
+      });
+    },
+    [item.urn, selectionKey],
+  );
 
   const rowCls = [
     'sr-trow',
@@ -114,164 +121,125 @@ export const SearchTrackRow = memo(function SearchTrackRow({
     .join(' ');
 
   return (
-    <>
-      <div
-        data-ui="track-row"
-        data-active={active ? 'true' : undefined}
-        className={rowCls}
-        onMouseEnter={onEnter}
-        onMouseLeave={onLeave}
-        onContextMenu={onContextMenu}
+    <div
+      data-ui="track-row"
+      data-active={active ? 'true' : undefined}
+      data-picked={select['data-picked']}
+      className={rowCls}
+      onClickCapture={select.onClickCapture}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      onContextMenu={onContextMenu}
+    >
+      <button
+        type="button"
+        className="sr-trow__idx"
+        aria-label={playing ? t('pause') : t('play')}
+        onClick={onPlay}
       >
-        <button
-          type="button"
-          className="sr-trow__idx"
-          aria-label={playing ? t('pause') : t('play')}
-          onClick={onPlay}
-        >
-          <span className="sr-trow__num">{index + 1}</span>
-          <span className="sr-trow__play">
-            {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
+        <span className="sr-trow__num">{index + 1}</span>
+        <span className="sr-trow__play">
+          {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        data-ui="artwork"
+        className="sr-trow__art"
+        aria-label={item.title}
+        onClick={onPlay}
+      >
+        {cover ? (
+          <img
+            src={cover}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="sr-trow__img"
+          />
+        ) : (
+          <span className="sr-trow__fb" aria-hidden="true">
+            <MusicNoteIcon size={14} />
           </span>
-        </button>
+        )}
+        <PreviewRing urn={item.urn} radius={10} />
+      </button>
 
+      <div className="sr-trow__info">
         <button
           type="button"
-          data-ui="artwork"
-          className="sr-trow__art"
-          aria-label={item.title}
-          onClick={onPlay}
+          data-ui="track-title"
+          className="sr-trow__title"
+          onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
         >
-          {cover ? (
-            <img
-              src={cover}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="sr-trow__img"
-            />
-          ) : (
-            <span className="sr-trow__fb" aria-hidden="true">
-              <MusicNoteIcon size={14} />
-            </span>
-          )}
+          {item.title}
         </button>
-
-        <div className="sr-trow__info">
-          <button
-            type="button"
-            data-ui="track-title"
-            className="sr-trow__title"
-            onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
-          >
-            {item.title}
-          </button>
-          <button
-            type="button"
-            data-ui="artist-name"
-            className="sr-trow__artist"
-            onClick={() =>
-              item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)
-            }
-          >
-            {item.artist}
-          </button>
-        </div>
-
-        <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
-
-        <span className="sr-trow__stat sr-trow__stat--plays">
-          {item.plays != null && (
-            <>
-              <HeadphonesIcon size={11} />
-              <span>{formatCount(item.plays)}</span>
-            </>
-          )}
-        </span>
-
-        <span className="sr-trow__stat sr-trow__stat--likes">
-          {item.likes != null && (
-            <>
-              <HeartIcon size={11} />
-              <span>{formatCount(item.likes)}</span>
-            </>
-          )}
-        </span>
-
-        <div className="sr-trow__acts">
-          <SearchLikeLeaf urn={item.urn} />
-          <button
-            type="button"
-            className="sr-trow__act"
-            title={t('addToPlaylist')}
-            aria-label={t('addToPlaylist')}
-            onClick={onAddPlaylist}
-          >
-            <PlaylistAddIcon size={14} />
-          </button>
-          {item.albumId && (
-            <button
-              type="button"
-              className="sr-trow__act"
-              title={t('libOpenAlbum')}
-              aria-label={t('libOpenAlbum')}
-              onClick={() => item.albumId && navigate(`/album/${encodeURIComponent(item.albumId)}`)}
-            >
-              <DiscIcon size={14} />
-            </button>
-          )}
-          <button
-            type="button"
-            className="sr-trow__act"
-            title={t('libPlayNext')}
-            aria-label={t('libPlayNext')}
-            onClick={onPlayNext}
-          >
-            <ListPlusIcon size={14} />
-          </button>
-        </div>
-
-        <span className="sr-trow__dur">{formatTime(item.durationMs / 1000)}</span>
+        <button
+          type="button"
+          data-ui="artist-name"
+          className="sr-trow__artist"
+          onClick={() => item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)}
+        >
+          {item.artist}
+        </button>
       </div>
 
-      {menuAt && (
-        <Menu open point={menuAt} onClose={() => setMenuAt(null)}>
-          <MenuItem
-            icon={<ListPlusIcon size={14} />}
-            label={t('libPlayNext')}
-            onClick={() => {
-              onPlayNext();
-              setMenuAt(null);
-            }}
-          />
-          <MenuItem
-            icon={<PlaylistAddIcon size={14} />}
-            label={t('addToPlaylist')}
-            onClick={() => {
-              onAddPlaylist();
-              setMenuAt(null);
-            }}
-          />
-          <MenuSeparator />
-          <MenuItem
-            label={t('navTrack')}
-            onClick={() => {
-              navigate(`/track/${encodeURIComponent(item.urn)}`);
-              setMenuAt(null);
-            }}
-          />
-          {item.artistUrn && (
-            <MenuItem
-              label={t('navArtist')}
-              onClick={() => {
-                if (item.artistUrn) navigate(`/user/${encodeURIComponent(item.artistUrn)}`);
-                setMenuAt(null);
-              }}
-            />
-          )}
-        </Menu>
-      )}
-    </>
+      <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+
+      <span className="sr-trow__stat sr-trow__stat--plays">
+        {item.plays != null && (
+          <>
+            <HeadphonesIcon size={11} />
+            <span>{formatCount(item.plays)}</span>
+          </>
+        )}
+      </span>
+
+      <span className="sr-trow__stat sr-trow__stat--likes">
+        {item.likes != null && (
+          <>
+            <HeartIcon size={11} />
+            <span>{formatCount(item.likes)}</span>
+          </>
+        )}
+      </span>
+
+      <div className="sr-trow__acts">
+        <SearchLikeLeaf urn={item.urn} />
+        <button
+          type="button"
+          className="sr-trow__act"
+          title={t('addToPlaylist')}
+          aria-label={t('addToPlaylist')}
+          onClick={onAddPlaylist}
+        >
+          <PlaylistAddIcon size={14} />
+        </button>
+        {item.albumId && (
+          <button
+            type="button"
+            className="sr-trow__act"
+            title={t('libOpenAlbum')}
+            aria-label={t('libOpenAlbum')}
+            onClick={() => item.albumId && navigate(`/album/${encodeURIComponent(item.albumId)}`)}
+          >
+            <DiscIcon size={14} />
+          </button>
+        )}
+        <button
+          type="button"
+          className="sr-trow__act"
+          title={t('libPlayNext')}
+          aria-label={t('libPlayNext')}
+          onClick={onPlayNext}
+        >
+          <ListPlusIcon size={14} />
+        </button>
+      </div>
+
+      <span className="sr-trow__dur">{formatTime(item.durationMs / 1000)}</span>
+    </div>
   );
 });

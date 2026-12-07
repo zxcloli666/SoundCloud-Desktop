@@ -139,11 +139,20 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  width: 76px;
   flex-shrink: 0;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: rgb(var(--ink) / 0.3);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ui-crow__stat--plays {
+  width: var(--col-plays, 64px);
+}
+
+.ui-crow__stat--likes {
+  width: var(--col-likes, 56px);
 }
 
 .ui-crow__acts {

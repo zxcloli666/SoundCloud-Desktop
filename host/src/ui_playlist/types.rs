@@ -143,6 +143,8 @@ pub struct PlaylistNoticeView {
 #[serde(rename_all = "camelCase")]
 pub struct PlaylistTracksView {
     pub urn: String,
+    #[ts(type = "`ui_selection:${string}` | null")]
+    pub selection_key: Option<String>,
     pub loading: bool,
     pub more: bool,
     pub fetching_more: bool,

@@ -1,0 +1,243 @@
+.q-row {
+  position: relative;
+  display: flex;
+  height: 52px;
+  margin: 2px 0;
+  padding-right: 4px;
+  align-items: center;
+  gap: 9px;
+  border-radius: 14px;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition:
+    background-color 140ms ease,
+    opacity 140ms ease;
+}
+
+.q-row:hover {
+  background: rgb(var(--ink) / 0.055);
+}
+
+.q-row:focus-visible {
+  box-shadow: inset 0 0 0 2px rgb(var(--accent-rgb) / 0.6);
+}
+
+.q-row[data-tone="played"] {
+  opacity: 0.55;
+}
+
+.q-row[data-tone="played"]:hover {
+  opacity: 1;
+}
+
+.q-row[data-tone="now"] {
+  background: rgb(var(--accent-rgb) / 0.11);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.26);
+}
+
+.q-row.is-dragging {
+  background: rgb(var(--ink) / 0.04);
+  outline: 1px dashed rgb(var(--ink) / 0.24);
+}
+
+.q-row.is-dragging > * {
+  visibility: hidden;
+}
+
+.q-row__grip {
+  display: flex;
+  width: 18px;
+  height: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--ui-subtle);
+  opacity: 0;
+  touch-action: none;
+  transition: opacity 140ms ease;
+}
+
+.q-row:hover .q-row__grip.is-live,
+.q-row:focus-within .q-row__grip.is-live {
+  opacity: 0.75;
+  cursor: grab;
+}
+
+.q-row__art {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgb(var(--ink) / 0.06);
+  display: grid;
+  place-items: center;
+  color: var(--ui-subtle);
+}
+
+.q-row__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.q-row__eq,
+.q-row__ov {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.48);
+  color: #fff;
+  transition: opacity 140ms ease;
+}
+
+.q-row__ov {
+  opacity: 0;
+}
+
+.q-row:hover .q-row__eq {
+  opacity: 0;
+}
+
+.q-row:hover .q-row__ov {
+  opacity: 1;
+}
+
+.q-row__copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.q-row__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.q-row__title.is-now {
+  color: var(--color-accent);
+}
+
+.q-row__artist {
+  font-size: 11.5px;
+  color: var(--ui-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.q-row__tail {
+  position: relative;
+  width: 64px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.q-row__dur,
+.q-row__acts {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  transition: opacity 140ms ease;
+}
+
+.q-row__dur {
+  padding-right: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+}
+
+.q-row__acts {
+  opacity: 0;
+  gap: 2px;
+}
+
+.q-row:hover .q-row__dur,
+.q-row:focus-within .q-row__dur {
+  opacity: 0;
+}
+
+.q-row:hover .q-row__acts,
+.q-row:focus-within .q-row__acts {
+  opacity: 1;
+}
+
+.q-row__rm {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ui-muted);
+  cursor: pointer;
+}
+
+.q-row__rm:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: var(--ui-text);
+}
+
+.q-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+}
+
+.q-bars i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: #fff;
+  transform-origin: bottom;
+  transform: scaleY(0.45);
+}
+
+.q-bars i:nth-child(2) {
+  transform: scaleY(0.9);
+}
+
+.q-bars i:nth-child(3) {
+  transform: scaleY(0.65);
+}
+
+.q-bars[data-live="true"] i {
+  animation: q-bar 850ms ease-in-out infinite alternate;
+}
+
+.q-bars[data-live="true"] i:nth-child(2) {
+  animation-duration: 680ms;
+  animation-delay: -320ms;
+}
+
+.q-bars[data-live="true"] i:nth-child(3) {
+  animation-duration: 1050ms;
+  animation-delay: -560ms;
+}
+
+@keyframes q-bar {
+  from {
+    transform: scaleY(0.2);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}

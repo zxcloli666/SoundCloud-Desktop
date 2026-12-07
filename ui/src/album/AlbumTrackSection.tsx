@@ -40,6 +40,7 @@ export const AlbumTrackSection = memo(function AlbumTrackSection() {
         tracks={view.available}
         wanted={view.wanted}
         wantedLabel={t('albComingSoon')}
+        selectionKey={view.selectionKey}
         showAddToPlaylist
         onPlay={onPlay}
         onHover={onHover}

@@ -1,17 +1,15 @@
-import { type DragEvent, type MouseEvent, memo, useCallback, useState } from 'react';
+import { type DragEvent, type MouseEvent, memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
+import { useRowSelect } from '../selection';
 import {
   CollectionTrackActions,
-  CollectionTrackMenu,
   type CollectionTrackRowProps,
   sameCollectionTrack,
-} from './CollectionTrackMenu';
-
-export type { CollectionTrackRowProps };
-
+} from './CollectionTrackParts';
 import { formatCount, formatTime } from './clock';
 import {
   GripIcon,
@@ -26,9 +24,13 @@ import { imageProxyUrl } from './media';
 import { TrackRating } from './TrackRating';
 import './CollectionTrackRow.css';
 
+export type { CollectionTrackRowProps };
+
 function sameRowProps(a: CollectionTrackRowProps, b: CollectionTrackRowProps): boolean {
   return (
     a.index === b.index &&
+    a.selectionKey === b.selectionKey &&
+    a.playlistUrn === b.playlistUrn &&
     a.reorderable === b.reorderable &&
     a.showGenreBar === b.showGenreBar &&
     a.showAddToPlaylist === b.showAddToPlaylist &&
@@ -44,6 +46,8 @@ function sameRowProps(a: CollectionTrackRowProps, b: CollectionTrackRowProps): b
 export const CollectionTrackRow = memo(function CollectionTrackRow({
   item,
   index,
+  selectionKey,
+  playlistUrn,
   reorderable = false,
   showGenreBar = false,
   showAddToPlaylist = false,
@@ -55,9 +59,9 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
 }: CollectionTrackRowProps) {
   const t = useT();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
+  const select = useRowSelect(selectionKey, item.urn, item.locked);
   const active = playState > 0;
   const playing = playState === 2;
-  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const cover = imageProxyUrl(item.coverRaw, 't200x200');
 
   const handlePlay = useCallback(() => {
@@ -96,10 +100,17 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
     [item.albumId],
   );
 
-  const handleContextMenu = useCallback((e: MouseEvent) => {
-    e.preventDefault();
-    setMenuAt({ x: e.clientX, y: e.clientY });
-  }, []);
+  const handleContextMenu = useCallback(
+    (e: MouseEvent) => {
+      openTrackMenu(e, {
+        urn: item.urn,
+        surface: 'collection',
+        selectionKey,
+        playlistUrn,
+      });
+    },
+    [item.urn, playlistUrn, selectionKey],
+  );
 
   const handleDragStart = useCallback(
     (e: DragEvent) => {
@@ -151,7 +162,9 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
       <div
         data-ui="track-row"
         data-active={active ? 'true' : undefined}
+        data-picked={select['data-picked']}
         draggable={reorderable}
+        onClickCapture={select.onClickCapture}
         onDragStart={handleDragStart}
         onDragOver={handleDragOver}
         onDrop={handleDrop}
@@ -275,17 +288,6 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           </button>
         )}
       </div>
-
-      {menuAt && (
-        <CollectionTrackMenu
-          item={item}
-          point={menuAt}
-          onClose={() => setMenuAt(null)}
-          onPlayNext={handlePlayNext}
-          onAddPlaylist={handleAddPlaylist}
-          onRemove={onRemove}
-        />
-      )}
     </ProfileScope>
   );
 }, sameRowProps);

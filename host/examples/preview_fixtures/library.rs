@@ -109,6 +109,7 @@ fn likes_2000_json(all: &[Value]) -> String {
             "created_at": format!("2025-{month:02}-{day:02}T12:00:00Z"),
             "artwork_url": tpl["artwork_url"],
             "waveform_url": tpl["waveform_url"],
+            "permalink_url": format!("https://soundcloud.com/preview/track-{id}"),
             "user": {
                 "id": 500 + (i % SYNTH_ARTISTS.len()),
                 "urn": format!("soundcloud:users:{}", 500 + (i % SYNTH_ARTISTS.len())),

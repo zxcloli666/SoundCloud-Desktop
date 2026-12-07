@@ -4,6 +4,7 @@ import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { HostStatusBanner, HostStatusModal } from '../host-status';
 import { ImportHost } from '../import';
+import { TrackContextMenuHost } from '../menu';
 import { MobileLinkHost } from '../mobile-link';
 import { NetCheckModal } from '../net-check';
 import { NewsToast, OpenerOfferModal } from '../news';
@@ -11,9 +12,11 @@ import { DropImportOverlay } from '../offline';
 import { NowPlayingBar } from '../player/NowPlayingBar';
 import { PlaylistPickerModal } from '../playlist';
 import { usePathname } from '../router';
+import { SelectionBar } from '../selection';
 import { SoundConsole } from '../sound';
 import { StarMomentsHost } from '../star-moments';
 import { TogetherHost } from '../together';
+import { TrackColumnsSync } from '../ui';
 import { UpdateChecker } from '../update';
 import { UploadTrackDialog } from '../upload';
 import { VoiceHost } from '../voice';
@@ -83,6 +86,7 @@ export const AppShell = memo(function AppShell() {
   return (
     <div data-ui="app" data-wall={!showLogin && hasWall ? '' : undefined} className="sh-app">
       <ThemeRuntime />
+      <TrackColumnsSync />
       <ShellRuntime />
 
       {!authLoaded ? null : showLogin ? (
@@ -122,9 +126,9 @@ export const AppShell = memo(function AppShell() {
             </ProfileScope>
           )}
 
-          <ProfileScope id="queue-drawer">
-            <QueueDrawer />
-          </ProfileScope>
+          <QueueDrawer />
+          <SelectionBar />
+          <TrackContextMenuHost />
           <ThemeTryBar />
           <KeybindingsModal />
           <PlaylistPickerModal />

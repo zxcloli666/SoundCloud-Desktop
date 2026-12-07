@@ -2,6 +2,7 @@ import { memo, useCallback, useState } from 'react';
 import { rpc } from '../core';
 import type { SearchCollectionItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { openPlaylistMenu } from '../menu';
 import { navigate } from '../router';
 import { imageProxyUrl, PlayIcon } from '../ui';
 import './CollectionList.css';
@@ -33,7 +34,11 @@ const CollectionRow = memo(function CollectionRow({
   }, [item.route, query]);
 
   return (
-    <div className="sr-col-row" data-ui={item.kind === 'playlist' ? 'playlist-card' : 'card'}>
+    <div
+      className="sr-col-row"
+      data-ui={item.kind === 'playlist' ? 'playlist-card' : 'card'}
+      onContextMenu={item.kind === 'playlist' ? (e) => openPlaylistMenu(e, item.id) : undefined}
+    >
       <span className="sr-col-row__idx">{index + 1}</span>
       <button
         type="button"

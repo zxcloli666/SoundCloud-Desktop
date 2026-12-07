@@ -2,7 +2,8 @@ import { type DragEvent, memo, useCallback, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
-import { navigate } from '../router';
+import { openTrackMenu } from '../menu';
+import { type SelectionKey, useRowSelect } from '../selection';
 import {
   ArrowDownToLineIcon,
   DownloadIcon,
@@ -17,51 +18,14 @@ import {
   TrackRating,
   TrashIcon,
 } from '../ui';
+import { OfflineRowSubtitle } from './OfflineRowSubtitle';
 
 export const OFFLINE_ROW_HEIGHT = 56;
-
-const OfflineRowSubtitle = memo(function OfflineRowSubtitle({
-  urn,
-  artist,
-  artistUrn,
-  forging,
-}: {
-  urn: string;
-  artist: string;
-  artistUrn: string | null;
-  forging: boolean;
-}) {
-  const t = useT();
-  const progress = useSlice(`download:${urn}`, (d) => d?.progress ?? null);
-
-  if (progress !== null) {
-    return (
-      <div className="off-row__dl-bar">
-        <span className="off-row__dl-fill" style={{ transform: `scaleX(${progress})` }} />
-      </div>
-    );
-  }
-  if (forging) return <p className="off-row__sub is-forging">{t('offRowForging')}</p>;
-  return (
-    <p className="off-row__sub">
-      {artistUrn ? (
-        <button
-          type="button"
-          onClick={() => navigate(`/user/${encodeURIComponent(artistUrn)}`)}
-          className="off-row__artist-btn"
-        >
-          {artist}
-        </button>
-      ) : (
-        artist
-      )}
-    </p>
-  );
-});
 
 export const OfflineTrackRow = memo(function OfflineTrackRow({
   urn,
   index,
+  selectionKey,
   sortable,
   likesSection,
   onDragStartIndex,
@@ -69,6 +33,7 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
 }: {
   urn: string;
   index: number;
+  selectionKey?: SelectionKey | null;
   sortable: boolean;
   likesSection: boolean;
   onDragStartIndex?: (index: number) => void;
@@ -77,6 +42,7 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
   const t = useT();
   const item = useSlice(`offline_track:${urn}`, (v) => v);
   const playState = useSlice('player.now', (n) => (n?.track !== urn ? 0 : n.playing ? 2 : 1));
+  const select = useRowSelect(selectionKey, urn);
   const [saving, setSaving] = useState(false);
 
   const onPlay = useCallback(
@@ -146,7 +112,10 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
       <div
         data-ui="track-row"
         data-active={active ? 'true' : undefined}
+        data-picked={select['data-picked']}
         draggable={sortable}
+        onClickCapture={select.onClickCapture}
+        onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'offline', selectionKey })}
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDrop={onDrop}

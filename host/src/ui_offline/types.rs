@@ -161,6 +161,8 @@ pub struct OfflineTrackItem {
 #[ts(optional_fields = nullable)]
 pub struct OfflineTrackListView {
     pub section: OfflineSection,
+    #[ts(type = "`ui_selection:${string}` | null")]
+    pub selection_key: Option<String>,
     pub open_scope: Option<String>,
     pub sortable: bool,
     pub likes_section: bool,

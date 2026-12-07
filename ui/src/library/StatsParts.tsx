@@ -2,6 +2,7 @@ import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { ListenerKind, Rhythm, TopArtist, TopTrack } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import {
   Avatar,
@@ -112,7 +113,11 @@ const TopTrackItem = memo(function TopTrackItem({
   }, [item.trackUrn]);
 
   return (
-    <div data-ui="track-row" className={active ? 'lib-strack is-active' : 'lib-strack'}>
+    <div
+      data-ui="track-row"
+      className={active ? 'lib-strack is-active' : 'lib-strack'}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.trackUrn, surface: 'library' })}
+    >
       <span className="lib-rank-row__num">{index + 1}</span>
       <button
         type="button"
