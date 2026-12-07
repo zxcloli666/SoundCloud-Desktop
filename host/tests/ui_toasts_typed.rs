@@ -176,10 +176,10 @@ async fn typed_toast_parsers_preserve_keys_tones_and_actions() {
             &cookie,
             "settings.desktop_report_perf_probe",
             json!({
-                "webglAvailable": false,
-                "renderer": "SwiftShader",
-                "medianFrameMs": 16.0,
-                "resampleFrameMs": null,
+                "webglAvailable": true,
+                "renderer": "Apple M1",
+                "medianFrameMs": 60.0,
+                "resampleFrameMs": 60.0,
                 "focusedVisible": true
             }),
         )
