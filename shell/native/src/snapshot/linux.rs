@@ -18,7 +18,7 @@ use crate::minimize::MinimizeEvent;
 use crate::snapshot::store_pending_snapshot;
 
 pub struct SnapshotImage {
-    surface: Surface,
+    surface: ImageSurface,
     width: u32,
     height: u32,
 }
@@ -161,22 +161,30 @@ impl PlatformSnapshotLayer {
             None::<&webkit2gtk::gio::Cancellable>,
             move |res| {
                 if let Ok(surface) = res {
-                    let (surface, width, height, distinct_colors) = inspect_surface(surface);
-                    tracing::info!(
-                        seq,
-                        width,
-                        height,
-                        distinct_colors,
-                        "[MainWindow] captured linux webview snapshot"
-                    );
-                    if width > 0 && height > 0 {
-                        store_pending_snapshot(
+                    if let Some((surface, width, height, distinct_colors)) =
+                        inspect_surface(surface)
+                    {
+                        tracing::info!(
                             seq,
-                            SnapshotImage {
-                                surface,
-                                width,
-                                height,
-                            },
+                            width,
+                            height,
+                            distinct_colors,
+                            "[MainWindow] captured linux webview snapshot"
+                        );
+                        if width > 0 && height > 0 {
+                            store_pending_snapshot(
+                                seq,
+                                SnapshotImage {
+                                    surface,
+                                    width,
+                                    height,
+                                },
+                            );
+                        }
+                    } else {
+                        tracing::warn!(
+                            seq,
+                            "[MainWindow] linux webview snapshot was not an image surface"
                         );
                     }
                 }
@@ -255,11 +263,9 @@ impl PlatformSnapshotLayer {
     }
 }
 
-fn inspect_surface(surface: Surface) -> (Surface, u32, u32, usize) {
-    let mut img = match ImageSurface::try_from(surface) {
-        Ok(img) => img,
-        Err(orig) => return (orig, 0, 0, 0),
-    };
+fn inspect_surface(surface: Surface) -> Option<(ImageSurface, u32, u32, usize)> {
+    let mut img = ImageSurface::try_from(surface).ok()?;
+    img.flush();
     let width = img.width().max(0) as u32;
     let height = img.height().max(0) as u32;
     let stride = img.stride().max(0) as usize;
@@ -288,5 +294,5 @@ fn inspect_surface(surface: Surface) -> (Surface, u32, u32, usize) {
         }
     }
     let count = colors.len();
-    (img.into(), width, height, count)
+    Some((img, width, height, count))
 }
