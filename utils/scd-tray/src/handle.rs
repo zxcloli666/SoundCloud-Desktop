@@ -5,8 +5,8 @@ use tokio::sync::broadcast;
 use tokio::task::AbortHandle;
 
 use crate::action::{
-    CloseDecision, ClosePreference, LeftClickAction, PopoverTrigger, TrayAction, TrayAnchor,
-    TrayShellEvent,
+    CloseDecision, ClosePreference, ClosePromptAction, LeftClickAction, PopoverTrigger, TrayAction,
+    TrayAnchor, TrayShellEvent,
 };
 use crate::icon::TrayIconImage;
 use crate::manager::{Manager, TrayStatus};
@@ -55,6 +55,14 @@ impl TrayHandle {
         self.manager.request_close()
     }
 
+    pub fn dismiss_close_prompt(&self) {
+        self.manager.dismiss_close_prompt();
+    }
+
+    pub async fn choose_close_prompt(&self, action: ClosePromptAction, remember: bool) {
+        self.manager.choose_close_prompt(action, remember).await;
+    }
+
     pub fn sync_menu(&self, menu: MenuState) {
         self.manager.sync_menu(menu);
     }
@@ -89,6 +97,10 @@ impl TrayHandle {
 
     pub fn show_window(&self) {
         self.manager.show_window();
+    }
+
+    pub fn hide_window(&self) {
+        self.manager.hide_window();
     }
 
     pub fn toggle_popover(&self) {

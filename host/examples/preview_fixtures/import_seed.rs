@@ -139,14 +139,32 @@ pub fn dialogs_config(root: &Path) -> DialogsConfig {
     let audio = upload_audio_path(root);
     let cover = upload_cover_path(root);
     let exports = root.join("exports");
+    let relocate_dir = root.join("relocated-data");
+    let obs_txt = root.join("now-playing.txt");
     let runner: DialogRunner = Arc::new(move |spec| {
         let audio = audio.clone();
         let cover = cover.clone();
         let exports = exports.clone();
+        let relocate_dir = relocate_dir.clone();
+        let obs_txt = obs_txt.clone();
         Box::pin(async move {
-            if spec.mode == DialogMode::Folder {
-                let _ = fs::create_dir_all(&exports);
-                return Ok(vec![exports]);
+            match spec.mode {
+                DialogMode::Folder if spec.directory.is_some() => {
+                    let _ = fs::create_dir_all(&relocate_dir);
+                    return Ok(vec![relocate_dir]);
+                }
+                DialogMode::Folder => {
+                    let _ = fs::create_dir_all(&exports);
+                    return Ok(vec![exports]);
+                }
+                DialogMode::Folders => {
+                    let _ = fs::create_dir_all(&relocate_dir);
+                    return Ok(vec![relocate_dir]);
+                }
+                DialogMode::Save => {
+                    return Ok(vec![obs_txt]);
+                }
+                _ => {}
             }
             let wants_image = spec
                 .filter

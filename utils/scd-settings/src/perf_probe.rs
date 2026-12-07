@@ -37,11 +37,33 @@ pub struct PerfProbeInput {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum PerfProbePlan {
+    None,
+    Sample {
+        #[serde(rename = "delayMs")]
+        #[ts(type = "number")]
+        delay_ms: u64,
+        #[serde(rename = "durationMs")]
+        #[ts(type = "number")]
+        duration_ms: u64,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub enum PerfProbeOutcome {
     Passed,
     SwitchedToLight,
     Ignored,
+    Resample {
+        #[serde(rename = "delayMs")]
+        #[ts(type = "number")]
+        delay_ms: u64,
+        #[serde(rename = "durationMs")]
+        #[ts(type = "number")]
+        duration_ms: u64,
+    },
 }
 
 pub fn is_software_renderer(renderer: Option<&str>) -> bool {
@@ -58,6 +80,16 @@ pub(crate) fn still_on_default(settings: &DesktopSettings) -> bool {
     settings.perf_mode == PerfMode::Beauty && !settings.perf_mode_user_set
 }
 
+pub(crate) fn probe_plan(settings: &DesktopSettings) -> PerfProbePlan {
+    if settings.perf_probed || !still_on_default(settings) {
+        return PerfProbePlan::None;
+    }
+    PerfProbePlan::Sample {
+        delay_ms: PROBE_DELAY_MS,
+        duration_ms: PROBE_DURATION_MS,
+    }
+}
+
 pub(crate) fn evaluate_probe(
     settings: &mut DesktopSettings,
     input: &PerfProbeInput,
@@ -68,14 +100,26 @@ pub(crate) fn evaluate_probe(
     }
     let software_gpu =
         !is_linux && (!input.webgl_available || is_software_renderer(input.renderer.as_deref()));
-    let slow_frames = input.median_frame_ms > SLOW_FRAME_MS
-        && input
-            .resample_frame_ms
-            .is_some_and(|resample| resample > SLOW_FRAME_MS);
-    if software_gpu || slow_frames {
+    if software_gpu {
         settings.perf_mode = PerfMode::Light;
         settings.perf_probed = true;
         return PerfProbeOutcome::SwitchedToLight;
+    }
+    if input.median_frame_ms > SLOW_FRAME_MS {
+        match input.resample_frame_ms {
+            None => {
+                return PerfProbeOutcome::Resample {
+                    delay_ms: RESAMPLE_DELAY_MS,
+                    duration_ms: PROBE_DURATION_MS,
+                };
+            }
+            Some(resample) if resample > SLOW_FRAME_MS => {
+                settings.perf_mode = PerfMode::Light;
+                settings.perf_probed = true;
+                return PerfProbeOutcome::SwitchedToLight;
+            }
+            Some(_) => {}
+        }
     }
     if input.focused_visible {
         settings.perf_probed = true;

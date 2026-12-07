@@ -133,7 +133,8 @@ async fn tray_offline_reveals_window_started_hidden_and_exit_persists_popover() 
     let fixture = common::start_custom(
         |_| {},
         move |setup| {
-            setup.tray = TrayConfig::custom(Box::new(driver), Some(event_rx));
+            setup.tray = TrayConfig::custom(Box::new(driver), Some(event_rx))
+                .with_data_dir(setup.data_dir.clone());
         },
     )
     .await;

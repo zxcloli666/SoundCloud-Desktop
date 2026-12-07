@@ -22,6 +22,14 @@ export { Empty, type EmptyProps } from './Empty';
 export { EntityHero, type EntityHeroProps } from './EntityHero';
 export { Header, type HeaderProps } from './Header';
 export {
+  acceleratorToLabels,
+  HotkeyCaps,
+  type HotkeyChordInput,
+  HotkeyRecorder,
+  type HotkeyRecorderProps,
+  superKeyName,
+} from './HotkeyRecorder';
+export {
   IconButton,
   type IconButtonProps,
   type IconButtonSize,
@@ -55,6 +63,7 @@ export {
 export { TrackRating, type TrackRatingProps } from './TrackRating';
 export { TrackRow, type TrackRowProps } from './TrackRow';
 export { useThemeLook } from './theme';
+export { useThemeCss } from './themeCss';
 export { VideoLoadMark, type VideoLoadMarkProps } from './VideoLoadMark';
 export { VideoSlot, type VideoSlotProps } from './VideoSlot';
 export {

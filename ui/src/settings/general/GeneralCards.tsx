@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { CloseAction, Language, StartupPage } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { BellIcon, GlobeIcon, PowerIcon, Switch } from '../../ui';
+import { AlertCircleIcon, BellIcon, GlobeIcon, PowerIcon, Switch } from '../../ui';
 import {
   LockedToggle,
   PremiumBadge,
@@ -78,28 +78,46 @@ const AutostartRows = memo(function AutostartRows() {
   const enabled = useSlice('autostart.state', (s) => s?.enabled ?? false);
   const startMinimized = useSlice('autostart.state', (s) => s?.startMinimized ?? false);
   const trayAvailable = useSlice('autostart.state', (s) => s?.trayAvailable ?? true);
+  const saving = useSlice('ui.settings_actions', (a) => a?.autostartSaving ?? false);
+
+  const toggleEnabled = (next: boolean) => {
+    if (saving) return;
+    void rpc('ui.settings_set_autostart', {
+      enabled: next,
+      reason: t('stAutostartPortalReason'),
+    }).catch(() => {});
+  };
+
+  const toggleMinimized = (next: boolean) => {
+    if (saving) return;
+    void rpc('ui.settings_set_autostart_minimized', { startMinimized: next }).catch(() => {});
+  };
 
   return (
     <>
       <SettingsRow title={t('stAutostart')} desc={t('stAutostartDesc')}>
         <Switch
           checked={enabled}
+          disabled={saving}
           label={t('stAutostart')}
-          onChange={(next) =>
-            void rpc('autostart.set_enabled', { enabled: next, reason: 'settings' }).catch(() => {})
-          }
+          onChange={toggleEnabled}
         />
       </SettingsRow>
-      {enabled && trayAvailable && (
-        <SettingsRow title={t('stAutostartMin')} desc={t('stAutostartMinDesc')}>
-          <Switch
-            checked={startMinimized}
-            label={t('stAutostartMin')}
-            onChange={(next) =>
-              void rpc('autostart.set_minimized', { startMinimized: next }).catch(() => {})
-            }
-          />
-        </SettingsRow>
+      <SettingsRow title={t('stAutostartMin')} desc={t('stAutostartMinDesc')}>
+        <Switch
+          checked={startMinimized && trayAvailable}
+          disabled={saving || !enabled || !trayAvailable}
+          label={t('stAutostartMin')}
+          onChange={toggleMinimized}
+        />
+      </SettingsRow>
+      {enabled && !trayAvailable && (
+        <div className="set-notice">
+          <span className="set-notice__icon">
+            <AlertCircleIcon size={15} />
+          </span>
+          <span>{t('stAutostartNoTray')}</span>
+        </div>
       )}
     </>
   );
@@ -119,21 +137,40 @@ export const CloseButtonCard = memo(function CloseButtonCard() {
   const t = useT();
   const closeAction = useSlice('settings.desktop', (s) => s?.closeAction ?? 'tray');
   const trayAvailable = useSlice('tray.status', (s) => s?.available ?? true);
+  const active: CloseAction = trayAvailable ? closeAction : 'quit';
   const options: ReadonlyArray<{ id: CloseAction; label: string; disabled?: boolean }> = [
     { id: 'tray', label: t('stCloseTray'), disabled: !trayAvailable },
     { id: 'quit', label: t('stCloseQuit') },
   ];
   return (
-    <SettingsCard title={t('stCloseButton')} icon={<PowerIcon size={17} />}>
+    <SettingsCard
+      title={t('stCloseButton')}
+      info={
+        trayAvailable
+          ? active === 'tray'
+            ? t('stCloseTrayHint')
+            : t('stCloseQuitHint')
+          : undefined
+      }
+      icon={<PowerIcon size={17} />}
+    >
       <SettingsRow title={t('stCloseButton')}>
         <SettingsSegmented
-          value={trayAvailable ? closeAction : 'quit'}
+          value={active}
           options={options}
           onChange={(next) =>
             void rpc('settings.desktop_patch', { closeAction: next }).catch(() => {})
           }
         />
       </SettingsRow>
+      {!trayAvailable && (
+        <div className="set-notice">
+          <span className="set-notice__icon">
+            <AlertCircleIcon size={15} />
+          </span>
+          <span>{t('stCloseNoTray')}</span>
+        </div>
+      )}
     </SettingsCard>
   );
 });

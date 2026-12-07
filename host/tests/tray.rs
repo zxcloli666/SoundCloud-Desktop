@@ -118,7 +118,8 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
     let fixture = common::start_custom(
         |_| {},
         move |setup| {
-            setup.tray = TrayConfig::custom(Box::new(driver_for_host), Some(event_rx));
+            setup.tray = TrayConfig::custom(Box::new(driver_for_host), Some(event_rx))
+                .with_data_dir(setup.data_dir.clone());
         },
     )
     .await;
@@ -280,7 +281,8 @@ async fn failed_tray_disables_autostart_tray_and_forces_quit_on_close() {
     let fixture = common::start_custom(
         |_| {},
         move |setup| {
-            setup.tray = TrayConfig::custom(Box::new(driver), None);
+            setup.tray =
+                TrayConfig::custom(Box::new(driver), None).with_data_dir(setup.data_dir.clone());
         },
     )
     .await;

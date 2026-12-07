@@ -1,9 +1,12 @@
 mod accelerator;
 mod action;
+mod code;
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
 mod manager;
+mod manager_actions;
+mod manager_voice;
 mod platform;
 mod registrar;
 mod rpc;
@@ -23,8 +26,8 @@ use crate::platform::{EventPump, MainThread};
 pub use global_hotkey::hotkey::HotKey;
 
 pub use crate::accelerator::{
-    Accelerator, ChordProblem, is_media_code, is_modifier_code, is_supported_code,
-    parse_accelerator, validate_accelerator,
+    Accelerator, ChordProblem, DomChord, build_accelerator, is_media_code, is_modifier_code,
+    is_supported_code, parse_accelerator, validate_accelerator,
 };
 pub use crate::action::{GlobalHotkeys, HotkeyAction};
 pub use crate::linux::runs_on_wayland;
@@ -140,6 +143,14 @@ impl HotkeysHandle {
         self.manager.status()
     }
 
+    pub fn duplicate_owner(
+        &self,
+        canonical: &str,
+        exclude: Option<HotkeyAction>,
+    ) -> Option<HotkeyAction> {
+        self.manager.duplicate_owner(canonical, exclude)
+    }
+
     pub fn slice(&self) -> &Slice<HotkeysStatus> {
         &self.slice
     }
@@ -177,6 +188,7 @@ pub fn register(
     let initial = HotkeysStatus {
         backend: registrar.backend(),
         suspended: false,
+        is_default: true,
         statuses: BTreeMap::new(),
     };
     let slice = app.slice(SLICE_KEY, initial);

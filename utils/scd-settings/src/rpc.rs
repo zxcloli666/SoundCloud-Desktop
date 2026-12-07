@@ -5,14 +5,16 @@ use scd_keychain::ChatError;
 use crate::DesktopSettingsHandle;
 use crate::args::{
     ArtistArgs, ColorArgs, HotkeyArgs, IdArgs, LayoutScopeArgs, PerfModeArgs, PinPlaylistArgs,
-    PresetArgs, RenamePlaylistArgs, ReorderPlaylistsArgs, SetLayoutArgs, TrackColumnArgs, UrnArgs,
+    PresetArgs, RenamePlaylistArgs, ReorderPlaylistsArgs, ScaleStep, ScaleStepArgs, SetLayoutArgs,
+    TrackColumnArgs, UrnArgs,
 };
 use crate::hotkeys::{self, GlobalHotkeys};
+use crate::normalize::{UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP};
 use crate::patch::{
     DesktopPatch, DesktopResetArgs, apply_patch, apply_reset, split_wallhaven_patch,
     split_wallhaven_reset,
 };
-use crate::perf_probe::{PerfProbeInput, PerfProbeOutcome};
+use crate::perf_probe::{PerfProbeInput, PerfProbeOutcome, PerfProbePlan};
 use crate::secret::{WALLHAVEN_API_KEY, apply_wallhaven_key};
 use crate::types::DesktopSettings;
 use crate::{pins, theme};
@@ -24,6 +26,7 @@ pub(crate) fn register_methods(app: &mut Builder) {
         .method("settings.desktop_set_bg_primary", set_bg_primary)
         .method("settings.desktop_set_theme_preset", set_theme_preset)
         .method("settings.desktop_set_perf_mode", set_perf_mode)
+        .method("settings.desktop_perf_probe_plan", perf_probe_plan)
         .method("settings.desktop_report_perf_probe", report_perf_probe)
         .method("settings.desktop_reset_theme", reset_theme)
         .method("settings.desktop_toggle_sidebar", toggle_sidebar)
@@ -50,7 +53,8 @@ pub(crate) fn register_methods(app: &mut Builder) {
             reset_global_hotkeys,
         )
         .method("settings.desktop_set_layout", set_layout)
-        .method("settings.desktop_reset_layout", reset_layout);
+        .method("settings.desktop_reset_layout", reset_layout)
+        .method("settings.desktop_step_scale", step_scale);
 }
 
 fn bad_args(message: String) -> RpcError {
@@ -132,6 +136,10 @@ async fn set_perf_mode(app: App, args: PerfModeArgs) -> Result<DesktopSettings, 
         theme::set_perf_mode(s, args.mode);
         Ok(())
     })
+}
+
+async fn perf_probe_plan(app: App, _: ()) -> Result<PerfProbePlan, RpcError> {
+    Ok(app.state::<DesktopSettingsHandle>().perf_probe_plan())
 }
 
 async fn report_perf_probe(app: App, args: PerfProbeInput) -> Result<PerfProbeOutcome, RpcError> {
@@ -249,4 +257,18 @@ async fn reset_layout(app: App, args: LayoutScopeArgs) -> Result<DesktopSettings
         s.layouts.reset(args.scope);
         Ok(())
     })
+}
+
+async fn step_scale(app: App, args: ScaleStepArgs) -> Result<DesktopSettings, RpcError> {
+    let next = edit(&app, |s| {
+        s.ui_scale = match args.action {
+            ScaleStep::In => s.ui_scale.saturating_add(UI_SCALE_STEP).min(UI_SCALE_MAX),
+            ScaleStep::Out => s.ui_scale.saturating_sub(UI_SCALE_STEP).max(UI_SCALE_MIN),
+            ScaleStep::Reset => 100,
+        };
+        Ok(())
+    })?;
+    app.state::<DesktopSettingsHandle>()
+        .emit_scale_notice(next.ui_scale);
+    Ok(next)
 }

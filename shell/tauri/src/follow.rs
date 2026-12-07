@@ -85,6 +85,7 @@ fn spawn_tray_events(handle: AppHandle, host: &Host) {
         loop {
             match tray_events.recv().await {
                 Ok(TrayShellEvent::ShowWindow) => main_window::show(&handle),
+                Ok(TrayShellEvent::HideWindow) => main_window::hide(&handle),
                 Ok(TrayShellEvent::TogglePopover { anchor, trigger }) => {
                     popover::toggle(&handle, anchor, trigger);
                 }

@@ -139,6 +139,18 @@ export const ToastHost = memo(function ToastHost() {
               >
                 {toast.actionLabel || t('trUndo')}
               </Button>
+            ) : toast.actionKey === 'perf_undo' ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                pill
+                onClick={() => {
+                  void rpc('settings.desktop_set_perf_mode', { mode: 'beauty' }).catch(() => {});
+                  void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
+                }}
+              >
+                {t('perfAutoLightUndo')}
+              </Button>
             ) : toast.actionKey === 'phone_link' ? (
               <Button
                 variant="ghost"

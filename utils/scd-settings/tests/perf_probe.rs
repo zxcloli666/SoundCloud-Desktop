@@ -2,8 +2,8 @@ mod common;
 
 use sc_app::Change;
 use scd_settings::{
-    PERF_NOTICE_EVENT, PerfMode, PerfNotice, PerfNoticeKind, PerfProbeInput, PerfProbeOutcome,
-    is_software_renderer,
+    PERF_NOTICE_EVENT, PROBE_DELAY_MS, PROBE_DURATION_MS, PerfMode, PerfNotice, PerfNoticeKind,
+    PerfProbeInput, PerfProbeOutcome, PerfProbePlan, RESAMPLE_DELAY_MS, is_software_renderer,
 };
 use serde_json::json;
 
@@ -220,4 +220,73 @@ async fn perf_probe_slow_frames_resample_unfocused_undo_and_disk_persistence() {
     assert!(!saved.perf_mode_user_set);
 
     let _ = app;
+}
+
+#[tokio::test]
+async fn perf_probe_plan_and_resample_handshake() {
+    let (_dir, app, handle) = common::test_app();
+
+    let plan: PerfProbePlan = serde_json::from_value(
+        app.dispatch("settings.desktop_perf_probe_plan", json!(null))
+            .await
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        plan,
+        PerfProbePlan::Sample {
+            delay_ms: PROBE_DELAY_MS,
+            duration_ms: PROBE_DURATION_MS,
+        }
+    );
+
+    let first: PerfProbeOutcome = serde_json::from_value(
+        app.dispatch(
+            "settings.desktop_report_perf_probe",
+            json!({
+                "webglAvailable": true,
+                "renderer": "Apple M3",
+                "medianFrameMs": 55.0,
+                "resampleFrameMs": null,
+                "focusedVisible": true,
+            }),
+        )
+        .await
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        first,
+        PerfProbeOutcome::Resample {
+            delay_ms: RESAMPLE_DELAY_MS,
+            duration_ms: PROBE_DURATION_MS,
+        }
+    );
+    assert!(!handle.get().perf_probed);
+
+    let second: PerfProbeOutcome = serde_json::from_value(
+        app.dispatch(
+            "settings.desktop_report_perf_probe",
+            json!({
+                "webglAvailable": true,
+                "renderer": "Apple M3",
+                "medianFrameMs": 55.0,
+                "resampleFrameMs": 46.0,
+                "focusedVisible": true,
+            }),
+        )
+        .await
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(second, PerfProbeOutcome::SwitchedToLight);
+    assert!(handle.get().perf_probed);
+
+    let after: PerfProbePlan = serde_json::from_value(
+        app.dispatch("settings.desktop_perf_probe_plan", json!(null))
+            .await
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(after, PerfProbePlan::None);
 }

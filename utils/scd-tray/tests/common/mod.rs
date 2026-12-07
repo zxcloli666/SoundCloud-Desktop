@@ -162,6 +162,13 @@ impl Opener for NoopOpener {
 }
 
 pub fn test_harness(driver: ScriptedDriver) -> Harness {
+    test_harness_with(driver, |cfg| cfg)
+}
+
+pub fn test_harness_with(
+    driver: ScriptedDriver,
+    configure: impl FnOnce(TrayConfig) -> TrayConfig,
+) -> Harness {
     let dir = tempfile::tempdir().unwrap();
     let runtime = tokio::runtime::Handle::current();
     let config = Config {
@@ -179,10 +186,12 @@ pub fn test_harness(driver: ScriptedDriver) -> Harness {
     let availability = Arc::new(Mutex::new(Vec::new()));
     let avail_sink = Arc::clone(&availability);
     let mut builder = App::builder(config, runtime, ports);
-    let tray_config = TrayConfig::custom(Box::new(driver.clone()), Some(event_rx)).on_availability(
-        move |online| {
-            avail_sink.lock().unwrap().push(online);
-        },
+    let tray_config = configure(
+        TrayConfig::custom(Box::new(driver.clone()), Some(event_rx))
+            .with_data_dir(dir.path().to_path_buf())
+            .on_availability(move |online| {
+                avail_sink.lock().unwrap().push(online);
+            }),
     );
     let handle = scd_tray::register(&mut builder, tray_config, move |action| {
         let _ = action_tx.send(action);

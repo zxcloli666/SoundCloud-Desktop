@@ -2,8 +2,9 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use sc_app::{App, Builder, Slice};
+use sc_app::{App, Builder, Slice, Store};
 use sc_rpc::RpcError;
+use serde_json::Value;
 use tokio::runtime::Handle;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
@@ -20,10 +21,17 @@ const MAX_TOASTS: usize = 4;
 const TOAST_TTL: Duration = Duration::from_millis(4500);
 
 #[derive(Clone)]
+struct StoredToast {
+    toast: ShellToast,
+    dedup_key: Option<String>,
+}
+
+#[derive(Clone)]
 struct ShellController {
+    store: Store,
     state: Arc<Mutex<ShellState>>,
     shell_slice: Slice<ShellState>,
-    toasts: Arc<Mutex<Vec<ShellToast>>>,
+    toasts: Arc<Mutex<Vec<StoredToast>>>,
     pending: Arc<Mutex<Vec<ToastSpec>>>,
     drawing: Arc<AtomicBool>,
     toasts_slice: Slice<Vec<ShellToast>>,
@@ -55,8 +63,14 @@ impl ShellController {
     }
 
     fn push_toast(&self, spec: ToastSpec) {
+        if spec.tone == ToastTone::Bad && !spec.always_show && !show_error_toasts(&self.store) {
+            return;
+        }
         if !self.drawing.load(Ordering::Acquire) {
             let mut pending = self.pending.lock().unwrap_or_else(PoisonError::into_inner);
+            if let Some(ref key) = spec.dedup_key {
+                pending.retain(|item| item.dedup_key.as_deref() != Some(key.as_str()));
+            }
             pending.push(spec);
             while pending.len() > MAX_TOASTS {
                 pending.remove(0);
@@ -73,25 +87,32 @@ impl ShellController {
             for spec in specs {
                 let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
                 let ttl = spec.ttl.unwrap_or(TOAST_TTL);
-                guard.push(ShellToast {
-                    id,
-                    tone: spec.tone,
-                    key: spec.key,
-                    text: spec.text,
-                    badge: spec.badge,
-                    counts: spec.counts,
-                    action_route: spec.action_route,
-                    action_key: spec.action_key,
-                    action_label: spec.action_label,
-                    undo_comment: spec.undo_comment,
-                    import_link: spec.import_link,
+                let dedup = spec.dedup_key;
+                if let Some(ref key) = dedup {
+                    guard.retain(|item| item.dedup_key.as_deref() != Some(key.as_str()));
+                }
+                guard.push(StoredToast {
+                    toast: ShellToast {
+                        id,
+                        tone: spec.tone,
+                        key: spec.key,
+                        text: spec.text,
+                        badge: spec.badge,
+                        counts: spec.counts,
+                        action_route: spec.action_route,
+                        action_key: spec.action_key,
+                        action_label: spec.action_label,
+                        undo_comment: spec.undo_comment,
+                        import_link: spec.import_link,
+                    },
+                    dedup_key: dedup,
                 });
                 timers.push((id, ttl));
             }
             while guard.len() > MAX_TOASTS {
                 guard.remove(0);
             }
-            guard.clone()
+            guard.iter().map(|item| item.toast.clone()).collect()
         };
         self.toasts_slice.set(next);
         for (id, ttl) in timers {
@@ -107,14 +128,21 @@ impl ShellController {
         let next = {
             let mut guard = self.toasts.lock().unwrap_or_else(PoisonError::into_inner);
             let before = guard.len();
-            guard.retain(|item| item.id != id);
+            guard.retain(|item| item.toast.id != id);
             if guard.len() == before {
                 return;
             }
-            guard.clone()
+            guard.iter().map(|item| item.toast.clone()).collect()
         };
         self.toasts_slice.set(next);
     }
+}
+
+fn show_error_toasts(store: &Store) -> bool {
+    store
+        .get(sc_settings::SLICE_KEY)
+        .and_then(|slice| slice.value.get("showErrorToasts").and_then(Value::as_bool))
+        .unwrap_or(true)
 }
 
 pub fn register(app: &mut Builder) -> AbortHandle {
@@ -124,6 +152,7 @@ pub fn register(app: &mut Builder) -> AbortHandle {
     let mut drawing = app.watch_drawing();
     let initial_drawing = *drawing.borrow();
     let controller = ShellController {
+        store: app.store().clone(),
         state: Arc::new(Mutex::new(initial)),
         shell_slice,
         toasts: Arc::new(Mutex::new(Vec::new())),
@@ -271,15 +300,15 @@ async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
     }))
 }
 
+async fn dismiss_toast(app: App, args: ToastIdArgs) -> Result<(), RpcError> {
+    app.state::<ShellController>().dismiss_toast(args.id);
+    Ok(())
+}
+
 pub(crate) fn push_toast_spec(app: &App, spec: ToastSpec) {
     app.state::<ShellController>().push_toast(spec);
 }
 
 pub(crate) fn push_toast(app: &App, tone: ToastTone, key: &str, text: Option<String>) {
     push_toast_spec(app, ToastSpec::simple(tone, key.to_owned(), text));
-}
-
-async fn dismiss_toast(app: App, args: ToastIdArgs) -> Result<(), RpcError> {
-    app.state::<ShellController>().dismiss_toast(args.id);
-    Ok(())
 }

@@ -103,7 +103,8 @@ async fn the_whole_choice_flow_reaches_slice_route_driver_and_tray() {
     let fixture = common::start_custom(
         |_| {},
         move |setup| {
-            setup.tray = TrayConfig::custom(Box::new(tray_for_host), None);
+            setup.tray = TrayConfig::custom(Box::new(tray_for_host), None)
+                .with_data_dir(setup.data_dir.clone());
             setup.app_icon = AppIconConfig::custom(Arc::new(driver_for_host));
             setup.dialogs = DialogsConfig::with_runner(runner);
         },

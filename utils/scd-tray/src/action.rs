@@ -40,6 +40,28 @@ pub enum ClosePreference {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum ClosePromptAction {
+    Tray,
+    Quit,
+}
+
+impl ClosePromptAction {
+    pub const fn preference(self) -> ClosePreference {
+        match self {
+            Self::Tray => ClosePreference::Tray,
+            Self::Quit => ClosePreference::Quit,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct CloseSaveFailedNotice {
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub enum CloseDecision {
     Ask,
@@ -85,6 +107,7 @@ pub enum PopoverTrigger {
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum TrayShellEvent {
     ShowWindow,
+    HideWindow,
     TogglePopover {
         anchor: TrayAnchor,
         trigger: PopoverTrigger,

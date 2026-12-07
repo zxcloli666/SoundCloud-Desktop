@@ -1,44 +1,40 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { ObsTheme } from '../../core/gen/rpc';
-import { useT } from '../../i18n';
-import { FolderIcon, LinkChainIcon, Switch } from '../../ui';
+import { useLang, useT } from '../../i18n';
+import { RadioIcon, Switch } from '../../ui';
+import { SettingsBlock, SettingsCard, SettingsRow, SettingsSegmented } from '../primitives';
 import {
-  SettingsButton,
-  SettingsCard,
-  SettingsChip,
-  SettingsRow,
-  SettingsSegmented,
-} from '../primitives';
+  buildOverlayUrl,
+  CopyRow,
+  ObsHeaderChip,
+  ObsPortRow,
+  ObsServerSection,
+} from './ObsServerSection';
+import { ObsTextPanel } from './ObsTextPanel';
 
 export const ObsCard = memo(function ObsCard() {
   const t = useT();
+  const lang = useLang();
   const enabled = useSlice('settings.desktop', (s) => s?.obsEnabled ?? false);
   const server = useSlice('settings.desktop', (s) => s?.obsServer ?? true);
   const port = useSlice('settings.desktop', (s) => s?.obsPort ?? 48555);
   const theme = useSlice('settings.desktop', (s) => s?.obsTheme ?? 'card');
   const progress = useSlice('settings.desktop', (s) => s?.obsProgress ?? true);
   const hidePaused = useSlice('settings.desktop', (s) => s?.obsHidePaused ?? false);
-  const txt = useSlice('settings.desktop', (s) => s?.obsTxt ?? false);
-  const txtPath = useSlice('settings.desktop', (s) => s?.obsTxtPath ?? '');
-  const template = useSlice('settings.desktop', (s) => s?.obsTemplate ?? '{artist} - {title}');
-  const running = useSlice('obs.status', (o) => o?.running ?? false);
-  const preview = useSlice('obs.status', (o) => o?.preview ?? '');
 
-  const overlayUrl = `http://127.0.0.1:${port}/overlay?theme=${theme}`;
+  const overlayUrl = buildOverlayUrl(port, theme, progress, hidePaused, lang);
+  const origin = `http://127.0.0.1:${port}`;
 
   return (
     <SettingsCard
       title={t('stObsTitle')}
       desc={t('stObsDesc')}
-      icon={<LinkChainIcon size={17} />}
+      info={enabled ? t('stObsPrivacy') : undefined}
+      icon={<RadioIcon size={17} />}
       action={
         <div className="set-inline-row">
-          {enabled && (
-            <SettingsChip tone={running ? 'ok' : undefined}>
-              {running ? `:${port}` : 'Off'}
-            </SettingsChip>
-          )}
+          <ObsHeaderChip enabled={enabled} port={port} />
           <Switch
             checked={enabled}
             label={t('stObsTitle')}
@@ -49,9 +45,13 @@ export const ObsCard = memo(function ObsCard() {
         </div>
       }
     >
-      {enabled && (
+      {!enabled ? (
+        <SettingsBlock>
+          <span className="set-muted">{t('stObsIntro')}</span>
+        </SettingsBlock>
+      ) : (
         <>
-          <SettingsRow title={t('stObsOverlay')}>
+          <SettingsRow title={t('stObsOverlay')} desc={t('stObsOverlayDesc')}>
             <Switch
               checked={server}
               label={t('stObsOverlay')}
@@ -62,20 +62,26 @@ export const ObsCard = memo(function ObsCard() {
           </SettingsRow>
           {server && (
             <>
+              <ObsServerSection
+                port={port}
+                theme={theme}
+                progress={progress}
+                hidePaused={hidePaused}
+              />
               <SettingsRow title={t('stObsTheme')}>
                 <SettingsSegmented<ObsTheme>
                   value={theme}
                   options={[
-                    { id: 'card', label: 'Card' },
-                    { id: 'minimal', label: 'Minimal' },
-                    { id: 'vinyl', label: 'Vinyl' },
+                    { id: 'card', label: t('stObsThemeCard') },
+                    { id: 'minimal', label: t('stObsThemeMinimal') },
+                    { id: 'vinyl', label: t('stObsThemeVinyl') },
                   ]}
                   onChange={(next) =>
                     void rpc('settings.desktop_patch', { obsTheme: next }).catch(() => {})
                   }
                 />
               </SettingsRow>
-              <SettingsRow title={t('stObsProgress')}>
+              <SettingsRow title={t('stObsProgress')} desc={t('stObsProgressDesc')}>
                 <Switch
                   checked={progress}
                   label={t('stObsProgress')}
@@ -84,7 +90,7 @@ export const ObsCard = memo(function ObsCard() {
                   }
                 />
               </SettingsRow>
-              <SettingsRow title={t('stObsHidePaused')}>
+              <SettingsRow title={t('stObsHidePaused')} desc={t('stObsHidePausedDesc')}>
                 <Switch
                   checked={hidePaused}
                   label={t('stObsHidePaused')}
@@ -93,62 +99,19 @@ export const ObsCard = memo(function ObsCard() {
                   }
                 />
               </SettingsRow>
-              <SettingsRow title={t('stObsPort')} desc={overlayUrl}>
-                <div className="set-inline-row">
-                  <input
-                    type="number"
-                    min={1024}
-                    max={65535}
-                    value={port}
-                    className="set-input"
-                    style={{ width: 92 }}
-                    onChange={(e) => {
-                      const next = Number(e.target.value);
-                      if (next >= 1024 && next <= 65535) {
-                        void rpc('settings.desktop_patch', { obsPort: next }).catch(() => {});
-                      }
-                    }}
-                  />
-                  <SettingsButton
-                    label={t('sndEqCopy')}
-                    onClick={() => void navigator.clipboard?.writeText(overlayUrl)}
-                  />
+              <SettingsRow title={t('stObsLink')} desc={t('stObsOverlayHint')} stacked>
+                <CopyRow value={overlayUrl} />
+              </SettingsRow>
+              <ObsPortRow port={port} />
+              <SettingsRow title={t('stObsApi')} desc={t('stObsApiDesc')} stacked>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <CopyRow label="JSON" value={`${origin}/np.json`} />
+                  <CopyRow label="TXT" value={`${origin}/np.txt`} />
                 </div>
               </SettingsRow>
             </>
           )}
-          <SettingsRow title={t('stObsTxtFile')}>
-            <Switch
-              checked={txt}
-              label={t('stObsTxtFile')}
-              onChange={(next) =>
-                void rpc('settings.desktop_patch', { obsTxt: next }).catch(() => {})
-              }
-            />
-          </SettingsRow>
-          {txt && (
-            <>
-              <SettingsRow title="Path" desc={txtPath || undefined}>
-                <SettingsButton
-                  icon={<FolderIcon size={13} />}
-                  label={t('stObsPickFile')}
-                  onClick={() => void rpc('ui.settings_pick_obs_txt').catch(() => {})}
-                />
-              </SettingsRow>
-              <SettingsRow title={t('stObsTemplate')} desc={preview || undefined} stacked>
-                <input
-                  type="text"
-                  value={template}
-                  className="set-input"
-                  onChange={(e) =>
-                    void rpc('settings.desktop_patch', { obsTemplate: e.target.value }).catch(
-                      () => {},
-                    )
-                  }
-                />
-              </SettingsRow>
-            </>
-          )}
+          <ObsTextPanel />
         </>
       )}
     </SettingsCard>
