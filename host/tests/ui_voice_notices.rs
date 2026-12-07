@@ -1,15 +1,15 @@
 mod common;
 
+#[cfg(unix)]
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
+#[cfg(unix)]
 use std::path::Path;
 
 use common::eventually;
 use scd_host::{ToastTone, UI_TOASTS_KEY, toast_from_event};
-use scd_voice_agent::{
-    NOTES_CAP, NOTICE_EVENT, VoiceHandle, VoiceHistoryRow, VoiceIntent, VoiceNotice,
-    VoiceNoticeKind, VoiceRowResult, VoiceSource,
-};
+use scd_voice_agent::{NOTES_CAP, NOTICE_EVENT, VoiceHandle, VoiceNotice, VoiceNoticeKind};
 use serde_json::json;
 
 async fn wait_for_toast(app: &sc_app::App, key: &str) {
@@ -43,6 +43,7 @@ async fn clear_toasts(app: &sc_app::App) {
     }
 }
 
+#[cfg(unix)]
 fn set_mode(path: &Path, mode: u32) {
     let _ = fs::set_permissions(path, fs::Permissions::from_mode(mode));
 }
@@ -180,31 +181,34 @@ async fn failing_voice_actions_emit_typed_notices_into_ui_toasts() {
     wait_for_toast(&app, "voice.failed.patch").await;
     clear_toasts(&app).await;
 
-    handle.add_row(VoiceHistoryRow {
-        id: "h-1".into(),
-        at: 1_700_000_000_000,
-        source: VoiceSource::Typed,
-        heard: "like".into(),
-        intents: vec![VoiceIntent::Like],
-        label: "Liked".into(),
-        result: VoiceRowResult::Done,
-        undoable: false,
-        reply: None,
-    });
-    handle.flush().await.unwrap();
-    let state_dir = app.config().data_dir.join("state");
-    set_mode(&state_dir, 0o555);
-    let hist_res = app.dispatch("voice.history_clear", json!(null)).await;
-    let hk_res = app
-        .dispatch(
-            "ui.voice_record_hotkey",
-            json!({ "code": "Space", "ctrl": false, "alt": true, "shift": false, "meta": false }),
-        )
-        .await;
-    set_mode(&state_dir, 0o755);
+    #[cfg(unix)]
+    {
+        handle.add_row(scd_voice_agent::VoiceHistoryRow {
+            id: "h-1".into(),
+            at: 1_700_000_000_000,
+            source: scd_voice_agent::VoiceSource::Typed,
+            heard: "like".into(),
+            intents: vec![scd_voice_agent::VoiceIntent::Like],
+            label: "Liked".into(),
+            result: scd_voice_agent::VoiceRowResult::Done,
+            undoable: false,
+            reply: None,
+        });
+        handle.flush().await.unwrap();
+        let state_dir = app.config().data_dir.join("state");
+        set_mode(&state_dir, 0o555);
+        let hist_res = app.dispatch("voice.history_clear", json!(null)).await;
+        let hk_res = app
+            .dispatch(
+                "ui.voice_record_hotkey",
+                json!({ "code": "Space", "ctrl": false, "alt": true, "shift": false, "meta": false }),
+            )
+            .await;
+        set_mode(&state_dir, 0o755);
 
-    assert!(hist_res.is_err());
-    wait_for_toast(&app, "voice.failed.history_clear").await;
-    assert!(hk_res.is_err());
-    wait_for_toast(&app, "voice.failed.hotkey").await;
+        assert!(hist_res.is_err());
+        wait_for_toast(&app, "voice.failed.history_clear").await;
+        assert!(hk_res.is_err());
+        wait_for_toast(&app, "voice.failed.hotkey").await;
+    }
 }
