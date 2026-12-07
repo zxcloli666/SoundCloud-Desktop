@@ -175,6 +175,7 @@ export function routeFromNews(nav: NewsNavigate): string {
     case 'chat':
       return `/chats/${encodeURIComponent(nav.convId)}`;
     case 'newsChat':
+      return '/chats/news';
     case 'room':
     case 'roomsOpen':
       return '/chats';

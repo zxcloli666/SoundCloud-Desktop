@@ -24,6 +24,7 @@ async fn main() {
     let scrobble_api = Server::start(fixtures::settings::answer_scrobble).await;
     let theme_catalog = fixtures::themes::start_shipped_catalog().await;
     let news_server = fixtures::news::start_news_server().await;
+    let chat_origin = fixtures::chat::start_origin().await;
     let updater = fixtures::login::start_updater().await;
     fixtures::search::set_video_base(theme_catalog.base.clone());
     fixtures::track::set_video_base(theme_catalog.base.clone());
@@ -46,6 +47,8 @@ async fn main() {
     setup.pay.keys = fixtures::star::PREVIEW_CARD_KEY.to_owned();
     setup.pay.window = Some(Arc::new(fixtures::star::PreviewPayWindow));
     setup.news.raw_base = news_server.base.clone();
+    setup.chat.origin = Some(chat_origin.base.clone());
+    setup.chat.pin = Some(chat_origin.pin());
     setup.themes = scd_themes::ThemesConfig::system()
         .with_raw_base(theme_catalog.base.clone())
         .with_background_sync(false);
@@ -66,15 +69,18 @@ async fn main() {
     let obs_port = fixtures::settings::free_obs_port();
     let window = Arc::new(PreviewWindow::new());
     let dev_ui = std::env::var("SCD_DEV_UI").ok();
-    let host = Host::start(
-        setup,
-        Arc::clone(&window) as Arc<dyn Window>,
-        dev_ui.as_deref(),
-    )
-    .await
-    .expect("start preview host");
+    let host = Arc::new(
+        Host::start(
+            setup,
+            Arc::clone(&window) as Arc<dyn Window>,
+            dev_ui.as_deref(),
+        )
+        .await
+        .expect("start preview host"),
+    );
     window.bind(host.app().clone());
 
+    fixtures::chat::bind(chat_origin.clone(), host.clone());
     fixtures::voice::bind_app(host.app().clone());
     seed_live_state(&host, obs_port).await;
 
@@ -86,6 +92,7 @@ async fn main() {
     let _ = tokio::signal::ctrl_c().await;
     drop((
         host,
+        chat_origin,
         updater,
         news_server,
         theme_catalog,
@@ -181,9 +188,12 @@ async fn seed_live_state(host: &Host, obs_port: u16) {
     if fixtures::login::auto_outage() {
         rpc.call("api.probe", json!({ "force": true })).await;
     }
-    if std::env::var("SCD_PREVIEW_NEWS").ok().as_deref() == Some("1") {
+    if std::env::var("SCD_PREVIEW_NEWS").ok().as_deref() == Some("1")
+        || std::env::var("SCD_PREVIEW_CHAT").is_ok()
+    {
         rpc.call("news.refresh", json!({ "manual": true })).await;
     }
+    fixtures::chat::seed_mode(host.app()).await;
     rpc.call("voice.patch", json!({ "enabled": true })).await;
     fixtures::voice::seed_base(host.app());
     if let Ok(mode) = std::env::var("SCD_PREVIEW_VOICE")
@@ -192,42 +202,24 @@ async fn seed_live_state(host: &Host, obs_port: u16) {
         fixtures::voice::apply_state(host.app(), mode.trim());
     }
     if let Ok(mode) = std::env::var("SCD_PREVIEW_TOGETHER") {
-        match mode.trim() {
-            "start" => {
-                rpc.call("rooms.open_list", json!(null)).await;
-                rpc.call(
-                    "ui.together_set_open",
-                    json!({ "open": true, "view": "start" }),
-                )
-                .await;
-            }
-            "rooms" => {
-                rpc.call("rooms.open_list", json!(null)).await;
-                rpc.call(
-                    "ui.together_set_open",
-                    json!({ "open": true, "view": "openRooms" }),
-                )
-                .await;
-            }
-            "live" => {
-                rpc.call("rooms.create", json!({ "public": true, "title": null }))
-                    .await;
-                rpc.call(
-                    "ui.together_set_open",
-                    json!({ "open": true, "view": "live" }),
-                )
-                .await;
-            }
-            "guest" => {
-                rpc.call("rooms.join_open", json!({ "hostId": "200" }))
-                    .await;
-                rpc.call(
-                    "ui.together_set_open",
-                    json!({ "open": true, "view": "live" }),
-                )
-                .await;
-            }
-            _ => {}
+        let pair = match mode.trim() {
+            "start" => Some(("rooms.open_list", json!(null), "start")),
+            "rooms" => Some(("rooms.open_list", json!(null), "openRooms")),
+            "live" => Some((
+                "rooms.create",
+                json!({ "public": true, "title": null }),
+                "live",
+            )),
+            "guest" => Some(("rooms.join_open", json!({ "hostId": "200" }), "live")),
+            _ => None,
+        };
+        if let Some((method, args, view)) = pair {
+            rpc.call(method, args).await;
+            rpc.call(
+                "ui.together_set_open",
+                json!({ "open": true, "view": view }),
+            )
+            .await;
         }
     }
     fixtures::queue::apply_env(host.app(), &tracks).await;

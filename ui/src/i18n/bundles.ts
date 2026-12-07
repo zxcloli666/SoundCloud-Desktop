@@ -6,6 +6,7 @@ import { authKo } from './locales/auth/ko';
 import { authPt } from './locales/auth/pt';
 import { authRu } from './locales/auth/ru';
 import { authTr } from './locales/auth/tr';
+import { chatEn, chatEs, chatFr, chatKo, chatPt, chatRu, chatTr } from './locales/chat';
 import { collectionEn } from './locales/collection/en';
 import { collectionEs } from './locales/collection/es';
 import { collectionFr } from './locales/collection/fr';
@@ -139,6 +140,7 @@ export const en = {
   ...togetherEn,
   ...voiceEn,
   ...queueEn,
+  ...chatEn,
 };
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
@@ -166,6 +168,7 @@ export const LOCALES: Record<Language, Messages> = {
     ...togetherRu,
     ...voiceRu,
     ...queueRu,
+    ...chatRu,
   },
   tr: {
     ...baseTr,
@@ -188,6 +191,7 @@ export const LOCALES: Record<Language, Messages> = {
     ...togetherTr,
     ...voiceTr,
     ...queueTr,
+    ...chatTr,
   },
   ko: {
     ...baseKo,
@@ -210,6 +214,7 @@ export const LOCALES: Record<Language, Messages> = {
     ...togetherKo,
     ...voiceKo,
     ...queueKo,
+    ...chatKo,
   },
   pt: {
     ...basePt,
@@ -232,6 +237,7 @@ export const LOCALES: Record<Language, Messages> = {
     ...togetherPt,
     ...voicePt,
     ...queuePt,
+    ...chatPt,
   },
   es: {
     ...baseEs,
@@ -254,6 +260,7 @@ export const LOCALES: Record<Language, Messages> = {
     ...togetherEs,
     ...voiceEs,
     ...queueEs,
+    ...chatEs,
   },
   fr: {
     ...baseFr,
@@ -276,5 +283,6 @@ export const LOCALES: Record<Language, Messages> = {
     ...togetherFr,
     ...voiceFr,
     ...queueFr,
+    ...chatFr,
   },
 };

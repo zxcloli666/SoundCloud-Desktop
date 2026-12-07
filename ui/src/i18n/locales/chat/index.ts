@@ -1,0 +1,22 @@
+import { chatExtraEn } from './extra/en';
+import { chatExtraEs } from './extra/es';
+import { chatExtraFr } from './extra/fr';
+import { chatExtraKo } from './extra/ko';
+import { chatExtraPt } from './extra/pt';
+import { chatExtraRu } from './extra/ru';
+import { chatExtraTr } from './extra/tr';
+import { chatShellEn } from './shell/en';
+import { chatShellEs } from './shell/es';
+import { chatShellFr } from './shell/fr';
+import { chatShellKo } from './shell/ko';
+import { chatShellPt } from './shell/pt';
+import { chatShellRu } from './shell/ru';
+import { chatShellTr } from './shell/tr';
+
+export const chatEn = { ...chatShellEn, ...chatExtraEn };
+export const chatRu = { ...chatShellRu, ...chatExtraRu };
+export const chatTr = { ...chatShellTr, ...chatExtraTr };
+export const chatKo = { ...chatShellKo, ...chatExtraKo };
+export const chatPt = { ...chatShellPt, ...chatExtraPt };
+export const chatEs = { ...chatShellEs, ...chatExtraEs };
+export const chatFr = { ...chatShellFr, ...chatExtraFr };

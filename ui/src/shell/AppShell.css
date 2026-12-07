@@ -24,7 +24,7 @@
   min-width: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-right: var(--right-dock);
+  padding-right: var(--queue-dock);
   padding-bottom: calc(var(--dock-height) + 8px);
   transition: padding-right 220ms var(--ease-apple);
 }

@@ -1,4 +1,5 @@
 export * from './AppIcons';
+export * from './ChatIcons';
 export * from './CollectionIcons';
 export * from './HomeIcons';
 export * from './ImportIcons';

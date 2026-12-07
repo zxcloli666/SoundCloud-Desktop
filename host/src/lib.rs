@@ -31,6 +31,7 @@ mod tray_state;
 mod ui_activity;
 mod ui_album;
 mod ui_artist;
+mod ui_chat;
 mod ui_collection;
 mod ui_discover;
 mod ui_gate;
@@ -92,6 +93,21 @@ pub use ui_artist::{
     ArtistYearTracksGroup, UI_ARTIST_ALBUMS_KEY, UI_ARTIST_COVERS_KEY, UI_ARTIST_HERO_KEY,
     UI_ARTIST_PLAY_KEY, UI_ARTIST_RELATED_KEY, UI_ARTIST_TABS_KEY, UI_ARTIST_TRACKS_KEY,
     UI_ARTIST_WAVE_KEY,
+};
+pub use ui_chat::{
+    ChatAlertActArg, ChatAlertActionKind, ChatAlertOutcome, ChatBadgeUiView, ChatConfirmerView,
+    ChatCountdownView, ChatDeleteConfirmArg, ChatDeleteTargetView, ChatDesktopOs, ChatDeviceActArg,
+    ChatDeviceActionKind, ChatDeviceAlertView, ChatDeviceErrorCode, ChatDeviceHint,
+    ChatDeviceRowView, ChatDevicesUiView, ChatDirectArg, ChatDockUiView, ChatErrorCode,
+    ChatHistoryBannerView, ChatKeychainUiView, ChatListUiView, ChatModalsUiView, ChatMountArg,
+    ChatMuteHoursArg, ChatNewChatUiView, ChatNewCreateArg, ChatNewToggleArg, ChatNewsActArg,
+    ChatPeopleQueryArg, ChatPeopleUiView, ChatQuickReplyArg, ChatRelativeTime, ChatReloginUiView,
+    ChatReportOpenArg, ChatReportPhase, ChatReportSubmitArg, ChatReportTargetView,
+    ChatRequestActArg, ChatRequestAction, ChatRowTimeKind, ChatRowTimeView, ChatShellUiView,
+    ChatSoonTimeView, ChatSpanPart, ChatSpanUnit, ChatToastsUiView, UI_CHAT_BADGE_KEY,
+    UI_CHAT_DEVICES_KEY, UI_CHAT_DOCK_KEY, UI_CHAT_LIST_KEY, UI_CHAT_MODALS_KEY,
+    UI_CHAT_OPEN_EVENT, UI_CHAT_PEOPLE_KEY, UI_CHAT_RELOGIN_KEY, UI_CHAT_SHELL_KEY,
+    UI_CHAT_TIME_FAMILY, UI_CHAT_TOASTS_KEY,
 };
 pub use ui_collection::{
     CollectionExportFormatArgs, CollectionLikeView, CollectionPlayView, CollectionSaveView,

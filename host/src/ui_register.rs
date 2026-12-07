@@ -32,6 +32,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     let selection = crate::ui_selection::register(&mut builder);
     let menu = crate::ui_menu::register(&mut builder);
     crate::ui_hover::register(&mut builder);
+    let chat = crate::ui_chat::register(&mut builder);
 
     let app = builder.build();
     tasks.extend([
@@ -63,5 +64,34 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
         crate::ui_hover::bind(&app),
     ]);
     tasks.extend(crate::ui_together::bind(&app, together));
+    tasks.extend(crate::ui_chat::bind(&app, chat));
     app
+}
+
+pub(crate) fn close_child_overlay(app: &App) -> bool {
+    app.state::<crate::ui_menu::MenuController>()
+        .close_if_open()
+        || app
+            .state::<crate::ui_selection::SelectionController>()
+            .clear_if_active()
+        || app
+            .state::<crate::ui_chat::ChatUiController>()
+            .close_modal_if_open(app)
+        || app
+            .state::<crate::ui_voice::VoiceUiController>()
+            .close_island_if_open(app)
+        || app
+            .state::<crate::ui_together::TogetherUiController>()
+            .close_overlay_if_open(app)
+        || app
+            .state::<crate::ui_import::ImportUiController>()
+            .close_overlay_if_open(app)
+        || app
+            .state::<crate::ui_lyrics::LyricsEditorController>()
+            .close_if_open(app)
+}
+
+pub(crate) fn close_dock_if_open(app: &App) -> bool {
+    app.state::<crate::ui_chat::ChatUiController>()
+        .close_dock_if_open(app)
 }

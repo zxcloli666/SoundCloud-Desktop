@@ -1,0 +1,185 @@
+import { memo } from 'react';
+import { rpc, useSlice } from '../core';
+import type { ChatSettings as ChatSettingsData } from '../core/gen/rpc';
+import { useT } from '../i18n';
+import { navigate } from '../router';
+import { SettingsButton, SettingsCard, SettingsRow } from '../settings/primitives';
+import {
+  Avatar,
+  BanIcon,
+  Button,
+  FileTextIcon,
+  formatBytes,
+  HotkeyRecorder,
+  ImageIcon,
+  KeyRoundIcon,
+  MiniPlayerIcon,
+  RotateCcwIcon,
+  ShieldIcon,
+} from '../ui';
+import { keyStorageKey, openUserProfile } from './format';
+import { ResetKeysDialog } from './KeychainCard';
+
+export const DockHotkeyCard = memo(function DockHotkeyCard() {
+  const t = useT();
+  const hotkey = useSlice('ui.chat_dock', (d) => d?.hotkey ?? '');
+  const defaultHotkey = useSlice('ui.chat_dock', (d) => d?.defaultHotkey ?? '');
+
+  return (
+    <SettingsCard
+      title={t('chSetDockTitle')}
+      icon={<MiniPlayerIcon size={17} />}
+      action={
+        defaultHotkey && hotkey !== defaultHotkey ? (
+          <Button
+            variant="default"
+            size="xs"
+            icon={<RotateCcwIcon size={12} />}
+            onClick={() => void rpc('chat.dock_hotkey', { hotkey: defaultHotkey }).catch(() => {})}
+          >
+            {t('chSetDockReset')}
+          </Button>
+        ) : undefined
+      }
+    >
+      <SettingsRow title={t('chSetDockHotkey')}>
+        <HotkeyRecorder
+          value={hotkey}
+          ariaLabel={t('chSetDockHotkey')}
+          placeholder={t('stHotkeysUnset')}
+          recordingLabel={t('stHotkeysPress')}
+          onChange={(next) => void rpc('chat.dock_hotkey', { hotkey: next }).catch(() => {})}
+        />
+      </SettingsRow>
+    </SettingsCard>
+  );
+});
+
+export const KeysCard = memo(function KeysCard() {
+  const t = useT();
+  const storage = useSlice('ui.chat_shell', (s) => s?.keyStorage ?? 'os');
+  const os = useSlice('ui.chat_shell', (s) => s?.os ?? 'linux');
+
+  return (
+    <SettingsCard title={t('chSetKeysTitle')} icon={<KeyRoundIcon size={17} />}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div
+          data-ui="chat-keys-storage"
+          data-storage={storage}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            borderRadius: 12,
+            background: 'var(--set-well)',
+            padding: '12px 14px',
+          }}
+        >
+          {storage === 'file' ? <FileTextIcon size={15} /> : <ShieldIcon size={15} />}
+          <span style={{ fontSize: 13, fontWeight: 600 }}>{t(keyStorageKey(storage, os))}</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <span className="ch-card__hint" style={{ flex: 1 }}>
+            {t('chSetKeysResetHint')}
+          </span>
+          <Button
+            variant="danger"
+            size="xs"
+            data-ui="chat-keys-reset-open"
+            icon={<RotateCcwIcon size={12} />}
+            onClick={() => void rpc('ui.chat_reset_open').catch(() => {})}
+          >
+            {t('chSetKeysReset')}
+          </Button>
+        </div>
+      </div>
+      <ResetKeysDialog />
+    </SettingsCard>
+  );
+});
+
+export const BlockedCard = memo(function BlockedCard({
+  blocked,
+}: {
+  blocked: ChatSettingsData['blocked'];
+}) {
+  const t = useT();
+  return (
+    <SettingsCard title={t('chSetBlockedTitle')} icon={<BanIcon size={17} />}>
+      {blocked.length === 0 ? (
+        <p className="ch-card__hint">{t('chSetBlockedEmpty')}</p>
+      ) : (
+        <div
+          style={{
+            display: 'flex',
+            maxHeight: 320,
+            flexDirection: 'column',
+            gap: 6,
+            overflowY: 'auto',
+          }}
+        >
+          {blocked.map((user) => (
+            <div
+              key={user.id}
+              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 0' }}
+            >
+              <button
+                type="button"
+                aria-label={t('chProfile')}
+                onClick={() => openUserProfile(user.id)}
+                style={{
+                  display: 'flex',
+                  minWidth: 0,
+                  flex: 1,
+                  cursor: 'pointer',
+                  alignItems: 'center',
+                  gap: 10,
+                  border: 0,
+                  background: 'transparent',
+                  padding: 0,
+                  textAlign: 'left',
+                  color: 'inherit',
+                }}
+              >
+                <Avatar src={user.avatarUrl} alt={user.name} size={32} />
+                <span className="ch-row__title">{user.name}</span>
+              </button>
+              <Button
+                variant="default"
+                size="xs"
+                onClick={() => void rpc('chat.unblock', { userId: user.id }).catch(() => {})}
+              >
+                {t('chSetBlockedUnblock')}
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+    </SettingsCard>
+  );
+});
+
+export const StorageEntryCard = memo(function StorageEntryCard() {
+  const t = useT();
+  const used = useSlice('ui.chat_shell', (s) => s?.storageUsed ?? 0);
+  const quota = useSlice('ui.chat_shell', (s) => s?.storageQuota ?? 0);
+  const mediaEnabled = useSlice('ui.chat_shell', (s) => s?.mediaEnabled ?? false);
+  if (!mediaEnabled) return null;
+
+  return (
+    <div data-ui="chat-storage-entry">
+      <SettingsCard title={t('chStorageTitle')} icon={<ImageIcon size={17} />}>
+        <SettingsRow
+          title={t('chStorageLine')}
+          desc={
+            quota > 0
+              ? t('chStorageUsed', { used: formatBytes(used), quota: formatBytes(quota) })
+              : undefined
+          }
+        >
+          <SettingsButton label={t('chStorageOpen')} onClick={() => navigate('/chats/storage')} />
+        </SettingsRow>
+      </SettingsCard>
+    </div>
+  );
+});

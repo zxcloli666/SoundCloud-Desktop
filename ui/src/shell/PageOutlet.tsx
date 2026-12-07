@@ -1,5 +1,6 @@
 import { memo, type ReactNode, type RefObject, useEffect, useState } from 'react';
 import { AlbumPage } from '../album';
+import { ChatsPage } from '../chat';
 import { rpc, useSlice } from '../core';
 import { DiscoverPage } from '../discover';
 import { HomePage } from '../home';
@@ -136,6 +137,7 @@ export const PageOutlet = memo(function PageOutlet() {
   if (route.kind === 'star') return <StarPage />;
   if (route.kind === 'artist') return <ArtistPage id={route.id} />;
   if (route.kind === 'user') return <UserPage urn={route.urn} />;
+  if (route.kind === 'chats') return <ChatsPage selectedId={route.id} />;
 
   const info = infoForRoute(route);
   const title = t(info.titleKey);

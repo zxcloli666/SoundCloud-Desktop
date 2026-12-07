@@ -1,0 +1,126 @@
+use std::sync::{Arc, OnceLock};
+use std::time::Duration;
+
+use sc_api::testing::{Hit, Reply};
+use sc_app::App;
+use sc_chat_app::{Chat, STATUS_KEY};
+use scd_host::Host;
+use serde_json::{Value, json};
+
+use super::chat_origin::ChatOrigin;
+
+struct Handle {
+    origin: Arc<ChatOrigin>,
+    host: Arc<Host>,
+}
+
+static HANDLE: OnceLock<Handle> = OnceLock::new();
+
+pub async fn start_origin() -> Arc<ChatOrigin> {
+    let mode = std::env::var("SCD_PREVIEW_CHAT")
+        .unwrap_or_default()
+        .trim()
+        .to_owned();
+    Arc::new(ChatOrigin::start(mode).await)
+}
+
+pub fn bind(origin: Arc<ChatOrigin>, host: Arc<Host>) {
+    let chat = host.app().state::<Chat>().clone();
+    origin.bind_chat(chat);
+    let _ = HANDLE.set(Handle { origin, host });
+}
+
+pub async fn seed_mode(app: &App) {
+    let mode = std::env::var("SCD_PREVIEW_CHAT")
+        .unwrap_or_default()
+        .trim()
+        .to_owned();
+    if mode == "relogin" || mode == "limit" {
+        for _ in 0..40 {
+            let phase = app
+                .store()
+                .get(STATUS_KEY)
+                .and_then(|s| s.value["phase"].as_str().map(str::to_owned));
+            if matches!(phase.as_deref(), Some("unbound" | "bound_other" | "off")) {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        return;
+    }
+    for _ in 0..80 {
+        let ready = app
+            .store()
+            .get(STATUS_KEY)
+            .is_some_and(|s| s.value["phase"] == "ready");
+        if ready {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    let _ = app.dispatch("chat.devices_refresh", Value::Null).await;
+    if mode != "alert" {
+        let _ = app
+            .dispatch(
+                "chat.device_alerts_seen",
+                json!({ "id": "00000000-0000-0000-0000-000000000020", "later": false }),
+            )
+            .await;
+    }
+    let _ = app.dispatch("chat.settings_get", Value::Null).await;
+    if mode == "requests" {
+        let _ = app
+            .dispatch("chat.list_filter", json!({ "filter": "requests" }))
+            .await;
+    } else if mode == "alert"
+        && let Some(h) = HANDLE.get()
+    {
+        h.origin.push_device_alert();
+    }
+}
+
+pub fn answer_chat(hit: &Hit) -> Option<Reply> {
+    let (path, qs) = hit.path.split_once('?').unwrap_or((&hit.path, ""));
+    let rest = path.strip_prefix("/__preview/chat/")?;
+    let Some(handle) = HANDLE.get() else {
+        return Some(Reply::json(503, r#"{"ok":false}"#));
+    };
+    match rest {
+        "bg_msg" => {
+            let mut idx = None;
+            let mut text = "New background mix update".to_owned();
+            for pair in qs.split('&') {
+                if let Some(v) = pair.strip_prefix("idx=") {
+                    idx = v.parse::<usize>().ok();
+                } else if let Some(v) = pair.strip_prefix("text=") {
+                    text = v.replace("%20", " ");
+                }
+            }
+            let (conv, seq) = handle.origin.push_bg_message(idx, &text);
+            Some(Reply::json(
+                200,
+                &json!({ "ok": true, "conv": conv, "seq": seq }).to_string(),
+            ))
+        }
+        "typing" => {
+            let conv = handle.origin.push_typing();
+            Some(Reply::json(
+                200,
+                &json!({ "ok": true, "conv": conv }).to_string(),
+            ))
+        }
+        "device_alert" => {
+            handle.origin.push_device_alert();
+            Some(Reply::json(200, r#"{"ok":true}"#))
+        }
+        "hidden" => {
+            let visible = qs != "v=0";
+            handle.host.set_surface("main", visible);
+            Some(Reply::json(
+                200,
+                &json!({ "ok": true, "visible": visible }).to_string(),
+            ))
+        }
+        _ => Some(Reply::json(404, r#"{"ok":false}"#)),
+    }
+}

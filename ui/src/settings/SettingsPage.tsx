@@ -52,9 +52,7 @@ const SettingsBodySlot = memo(function SettingsBodySlot({
 });
 
 export const SettingsPage = memo(function SettingsPage() {
-  const chatEnabled = useSlice('chat.config', (c) => c?.enabled ?? false);
-  const chatPhase = useSlice('chat.status', (s) => s?.phase ?? null);
-  const chatShown = chatEnabled || chatPhase === 'ready' || chatPhase === 'starting';
+  const chatShown = useSlice('ui.chat_shell', (s) => s?.settingsShown ?? false);
 
   const categories = useMemo(
     () =>

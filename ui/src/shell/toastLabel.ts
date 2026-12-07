@@ -93,6 +93,19 @@ const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'tray.close_save_failed': 'closePromptSaveFailed',
   'lyrics.save_refused': 'lySaveRefused',
   'lyrics.reset_failed': 'lyResetFailed',
+  'chat.news_act_failed': 'chErrGeneric',
+  'chat.error.unavailable': 'chErrUnavailable',
+  'chat.error.request_limit': 'chErrRequestLimit',
+  'chat.error.too_young': 'chErrTooYoung',
+  'chat.error.send_limited': 'chErrSendLimited',
+  'chat.error.slow_mode': 'chErrSlowMode',
+  'chat.error.busy': 'chErrBusy',
+  'chat.error.offline': 'chErrOffline',
+  'chat.error.disabled': 'chErrDisabled',
+  'chat.error.send_paused': 'chErrSendPaused',
+  'chat.error.muted': 'chErrMuted',
+  'chat.error.not_member': 'chErrNotMember',
+  'chat.error.generic': 'chErrGeneric',
 };
 
 export function toastLabel(

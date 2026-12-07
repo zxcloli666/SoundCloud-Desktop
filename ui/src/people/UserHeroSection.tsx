@@ -1,4 +1,5 @@
 import { memo, useCallback, useState } from 'react';
+import { useOpenChat } from '../chat';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
@@ -79,6 +80,8 @@ const UserPlayAllButton = memo(function UserPlayAllButton() {
 export const UserHeroSection = memo(function UserHeroSection() {
   const t = useT();
   const lang = useLang();
+  const openChat = useOpenChat();
+  const chatShown = useSlice('ui.chat_shell', (s) => s?.shown ?? false);
   const hero = useSlice('ui.user_hero', (h) => h);
   const [bioOpenFor, setBioOpenFor] = useState<string | null>(null);
   const heroUrn = hero?.urn ?? null;
@@ -175,8 +178,16 @@ export const UserHeroSection = memo(function UserHeroSection() {
         <>
           <UserPlayAllButton />
           {!hero.isOwnProfile && <UserFollowButton />}
-          {!hero.isOwnProfile && (
-            <button type="button" onClick={() => navigate('/chats')} className="pp-act-pill">
+          {!hero.isOwnProfile && chatShown && (
+            <button
+              type="button"
+              onClick={() => {
+                void rpc('ui.chat_start_direct', { userId: hero.urn })
+                  .then((convId) => openChat(convId))
+                  .catch(() => navigate('/chats'));
+              }}
+              className="pp-act-pill"
+            >
               <MessageCircleIcon size={14} />
               <span>{t('usrMessage')}</span>
             </button>

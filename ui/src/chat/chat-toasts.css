@@ -1,0 +1,144 @@
+.ch-toast-stack {
+  pointer-events: none;
+  position: fixed;
+  bottom: calc(var(--dock-height, 84px) + 40px + var(--moment-card-height, 0px));
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ch-toast {
+  pointer-events: auto;
+  position: relative;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  animation: chat-pop 420ms var(--ease-apple) both;
+}
+
+.ch-toast__bg {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--surface) / 0.82);
+  backdrop-filter: blur(var(--glass-blur-soft)) saturate(1.5);
+}
+
+html[data-perf="light"] .ch-toast__bg {
+  background: rgb(var(--surface) / 0.97);
+  backdrop-filter: none;
+}
+
+.ch-toast__bar {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+.ch-toast__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  isolation: isolate;
+}
+
+.ch-toast__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ch-toast__open {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  align-items: flex-start;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+}
+
+.ch-toast__acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -4px;
+}
+
+.ch-toast__act {
+  display: inline-flex;
+  height: 28px;
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.65);
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.ch-toast__act:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink));
+}
+
+.ch-quick-reply {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--shade) / 0.25);
+  padding: 0 4px 0 12px;
+}
+
+.ch-quick-reply__input {
+  height: 36px;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.9);
+  outline: none;
+}
+
+.ch-quick-reply__send {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.ch-quick-reply__send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

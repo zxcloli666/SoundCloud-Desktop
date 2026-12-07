@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef } from 'react';
 import { LoginPage, SessionRecoveryModal } from '../auth';
+import { ChatDock } from '../chat';
 import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { HostStatusBanner, HostStatusModal } from '../host-status';
@@ -125,6 +126,7 @@ export const AppShell = memo(function AppShell() {
                   <PageOutlet />
                 </ProfileScope>
               </main>
+              <ChatDock />
               <BackToTop target={mainRef} />
             </div>
           </div>

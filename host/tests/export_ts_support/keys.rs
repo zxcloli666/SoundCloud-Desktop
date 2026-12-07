@@ -210,6 +210,16 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_SELECTION_KEY,
     scd_host::UI_SELECTION_FAMILY,
     scd_host::UI_CONTEXT_MENU_KEY,
+    scd_host::UI_CHAT_SHELL_KEY,
+    scd_host::UI_CHAT_BADGE_KEY,
+    scd_host::UI_CHAT_DOCK_KEY,
+    scd_host::UI_CHAT_LIST_KEY,
+    scd_host::UI_CHAT_RELOGIN_KEY,
+    scd_host::UI_CHAT_DEVICES_KEY,
+    scd_host::UI_CHAT_PEOPLE_KEY,
+    scd_host::UI_CHAT_MODALS_KEY,
+    scd_host::UI_CHAT_TOASTS_KEY,
+    scd_host::UI_CHAT_TIME_FAMILY,
 ];
 
 pub const EVENTS: &[&str] = &[
@@ -237,4 +247,5 @@ pub const EVENTS: &[&str] = &[
     sc_library::RELEASES_EVENT,
     sc_library::RELEASES_OPEN_EVENT,
     sc_cache::BULK_FINISHED_EVENT,
+    scd_host::UI_CHAT_OPEN_EVENT,
 ];
