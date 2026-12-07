@@ -2,7 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import { onEvent, rpc, useSlice } from '../../core';
 import type { StorageRelocateProgress } from '../../core/gen/rpc';
 import { type MessageKey, useT } from '../../i18n';
-import { AlertCircleIcon, Button, formatBytes, Meter, Modal } from '../../ui';
+import { AlertCircleIcon, Button, Meter, Modal, useFormatBytes } from '../../ui';
 
 type Phase = 'confirm' | 'moving' | 'restarting';
 
@@ -40,6 +40,7 @@ export const StorageRelocateDialog = memo(function StorageRelocateDialog({
   onClose: () => void;
 }) {
   const t = useT();
+  const formatBytes = useFormatBytes();
   const sliceProgress = useSlice('storage.location', (s) => s?.progress ?? null);
   const [phase, setPhase] = useState<Phase>('confirm');
   const [liveProgress, setLiveProgress] = useState<StorageRelocateProgress | null>(null);

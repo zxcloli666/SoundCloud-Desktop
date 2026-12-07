@@ -18,11 +18,13 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Notify, watch};
 
 use super::chat_data::{BG_CONV_INDEX, TYPING_CONV_INDEX, build_seed, conv_id, now_ms, user_id};
+use super::chat_media::MediaBucket;
 use super::chat_origin_routes::handle_thread_route;
 use super::chat_payloads::{
     CK, INC, config_json, current_device_json, default_settings_json, devices_json, read_http_body,
     sealed_post, waiting_device_json, write_http,
 };
+use super::chat_storage::{StorageFixture, seed_storage_key_messages};
 
 pub struct ChatOrigin {
     pub base: String,
@@ -39,6 +41,8 @@ struct OriginState {
     bg_seq: AtomicI64,
     sync_tx: watch::Sender<Option<Value>>,
     settings: Mutex<Value>,
+    bucket: MediaBucket,
+    storage: StorageFixture,
 }
 
 impl ChatOrigin {
@@ -48,6 +52,8 @@ impl ChatOrigin {
         let mut init = answer(1, INC, Vec::new());
         init["requests_count"] = json!(5);
         let (sync_tx, _) = watch::channel(Some(init));
+        let bucket = MediaBucket::start().await;
+        let storage = StorageFixture::new(now_ms());
         let state = Arc::new(OriginState {
             secret,
             mode,
@@ -58,6 +64,8 @@ impl ChatOrigin {
             bg_seq: AtomicI64::new(1100),
             sync_tx,
             settings: Mutex::new(default_settings_json(now_ms())),
+            bucket,
+            storage,
         });
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
@@ -84,18 +92,13 @@ impl ChatOrigin {
 
     pub fn push_bg_message(&self, conv_idx: Option<usize>, text_body: &str) -> (ConvId, i64) {
         let idx = conv_idx.unwrap_or(BG_CONV_INDEX);
-        let id = conv_id(idx);
-        let sender = user_id(idx);
+        let (id, sender) = (conv_id(idx), user_id(idx));
         let seq = self.state.bg_seq.fetch_add(1, Ordering::SeqCst) + 1;
         let pos = self.state.pos.fetch_add(1, Ordering::SeqCst) + 1;
         let entry = json!({
-            "id": id,
-            "last_seq": seq,
-            "key_epoch": 1,
+            "id": id, "last_seq": seq, "key_epoch": 1,
             "messages": [sealed_post(id, seq, &sender, text_body, now_ms())],
-            "more": false,
-            "marks": [],
-            "typing": [],
+            "more": false, "marks": [], "typing": [],
         });
         let mut payload = answer(pos, INC, vec![entry]);
         payload["requests_count"] = json!(5);
@@ -107,17 +110,11 @@ impl ChatOrigin {
     }
 
     pub fn push_typing(&self) -> ConvId {
-        let id = conv_id(TYPING_CONV_INDEX);
-        let sender = user_id(TYPING_CONV_INDEX);
+        let (id, sender) = (conv_id(TYPING_CONV_INDEX), user_id(TYPING_CONV_INDEX));
         let pos = self.state.pos.fetch_add(1, Ordering::SeqCst) + 1;
         let entry = json!({
-            "id": id,
-            "last_seq": 10,
-            "key_epoch": 1,
-            "messages": [],
-            "more": false,
-            "marks": [],
-            "typing": [sender],
+            "id": id, "last_seq": 10, "key_epoch": 1,
+            "messages": [], "more": false, "marks": [], "typing": [sender],
         });
         let mut payload = answer(pos, INC, vec![entry]);
         payload["requests_count"] = json!(5);
@@ -136,6 +133,18 @@ impl ChatOrigin {
         if let Some(chat) = self.state.chat.get() {
             chat.runtime().kick();
         }
+    }
+
+    pub fn set_upload_hold(&self, on: bool) {
+        self.state.bucket.set_hold(on);
+    }
+
+    pub fn set_upload_slow_ms(&self, ms: u64) {
+        self.state.bucket.set_slow_ms(ms);
+    }
+
+    pub fn uploaded_count(&self) -> usize {
+        self.state.bucket.uploaded_count()
     }
 }
 
@@ -176,7 +185,8 @@ impl OriginState {
             self.seeded.store(false, Ordering::SeqCst);
             return;
         };
-        let bundle = build_seed(now_ms());
+        let mut bundle = build_seed(now_ms());
+        seed_storage_key_messages(now_ms(), &mut bundle.messages);
         let _ = core.store.set_sync_state(SyncState {
             pos: 0,
             inc: Some(INC),
@@ -228,13 +238,14 @@ impl OriginState {
                 let raw = p
                     .trim_start_matches("/chat/conversations/")
                     .trim_end_matches("/keys");
-                let id = ConvId::parse_str(raw).unwrap_or_else(|_| conv_id(1));
-                ok_json(keys(id, &[1]))
+                ok_json(keys(
+                    ConvId::parse_str(raw).unwrap_or_else(|_| conv_id(1)),
+                    &[1],
+                ))
             }
             ("DELETE", p) if p.starts_with("/chat/blocks/") => {
                 let uid = p.trim_start_matches("/chat/blocks/");
-                let mut cur = self.settings.lock().unwrap();
-                if let Some(arr) = cur["blocked"].as_array_mut() {
+                if let Some(arr) = self.settings.lock().unwrap()["blocked"].as_array_mut() {
                     arr.retain(|b| b["user_id"].as_str() != Some(uid));
                 }
                 (204, Vec::new())
@@ -246,11 +257,14 @@ impl OriginState {
             {
                 (204, Vec::new())
             }
-            (m, p) => {
-                let seq = self.bg_seq.fetch_add(1, Ordering::SeqCst) + 1;
-                handle_thread_route(m, p, &inner.body, seq)
-                    .unwrap_or_else(|| ok_json(json!({ "ok": true })))
-            }
+            (m, p) => self
+                .storage
+                .handle_route(m, p, &inner.body, &self.bucket)
+                .or_else(|| {
+                    let seq = self.bg_seq.fetch_add(1, Ordering::SeqCst) + 1;
+                    handle_thread_route(m, p, &inner.body, seq)
+                })
+                .unwrap_or_else(|| ok_json(json!({ "ok": true }))),
         }
     }
 

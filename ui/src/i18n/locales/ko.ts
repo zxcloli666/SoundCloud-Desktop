@@ -118,7 +118,6 @@ export const ko: Messages = {
   searchHistory: '최근 검색',
   searchClearHistory: '지우기',
   searchUrlHint: '링크',
-  pageSoonHint: '이 화면은 다음 단계에서 추가됩니다',
   themeKeep: '유지',
   themeRevert: '되돌리기',
   kbTitle: '단축키',

@@ -3,7 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { OfflineCollectionItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openPlaylistMenu } from '../menu';
-import { DiscIcon, formatBytes, imageProxyUrl, ListMusicIcon } from '../ui';
+import { DiscIcon, imageProxyUrl, ListMusicIcon, useFormatBytes } from '../ui';
 import './CollectionGrid.css';
 
 const EMPTY_ITEMS: OfflineCollectionItem[] = [];
@@ -33,6 +33,7 @@ export const CollectionCover = memo(function CollectionCover({
 
 const CollectionCard = memo(function CollectionCard({ item }: { item: OfflineCollectionItem }) {
   const t = useT();
+  const formatBytes = useFormatBytes();
   const pct = item.total > 0 ? item.savedCount / item.total : 0;
   const complete = item.total > 0 && item.savedCount >= item.total;
 

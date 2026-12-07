@@ -2,34 +2,16 @@ import { memo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { ChatInfoTab, Invite } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
-import {
-  BellOffIcon,
-  CloseIcon,
-  CopyIcon,
-  ImagePlusIcon,
-  LinkIcon,
-  Switch,
-  TimerIcon,
-  TrashIcon,
-} from '../../ui';
+import { BellOffIcon, CloseIcon, CopyIcon, LinkIcon, Switch, TimerIcon, TrashIcon } from '../../ui';
 import { ConversationAvatar } from '../ConversationAvatar';
 import { convTitle } from '../format';
+import { GalleryTab } from '../media/GalleryTab';
+import { GroupAvatarEdit } from '../media/GroupAvatarEdit';
 import { LogTab, SlowModePicker, StaffTab } from '../public/PublicTabs';
 import { formatTtlLabel, tPlural } from '../threadFormat';
 import { BackdropTileIcon } from '../threadIcons';
 import { MembersTab } from './MembersTab';
 import { TracksTab } from './TracksTab';
-
-const GallerySlotTab = memo(function GallerySlotTab() {
-  const t = useT();
-  return (
-    <div data-ui="chat-gallery-slot" className="ch-info__empty">
-      <ImagePlusIcon size={22} />
-      <p>{t('chSlotMediaGalleryEmpty')}</p>
-      <span className="ch-info__empty-sub">{t('chSlotMediaGalleryHint')}</span>
-    </div>
-  );
-});
 
 const BackdropSlotRow = memo(function BackdropSlotRow() {
   const t = useT();
@@ -79,7 +61,7 @@ export const InfoSheet = memo(function InfoSheet({
 
   const tabs: { id: ChatInfoTab; label: string }[] = [
     { id: 'tracks', label: t('chThInfoTracks') },
-    { id: 'gallery', label: t('chSlotMediaGalleryTab') },
+    { id: 'gallery', label: t('chMedGalleryTab') },
   ];
   if (isGroup) tabs.push({ id: 'members', label: t('chThInfoMembersTab') });
   if (isPublic) tabs.push({ id: 'staff', label: t('chPubStaffTitle') });
@@ -119,7 +101,16 @@ export const InfoSheet = memo(function InfoSheet({
       </div>
       <div className="ch-info__scroll">
         <div className="ch-info__hero">
-          <ConversationAvatar kind={conv.kind} src={conv.avatar} name={title} size={64} />
+          {isGroup ? (
+            <GroupAvatarEdit
+              convId={convId}
+              title={title}
+              src={conv.avatar}
+              canEdit={conv.role === 'owner' || conv.role === 'admin'}
+            />
+          ) : (
+            <ConversationAvatar kind={conv.kind} src={conv.avatar} name={title} size={64} />
+          )}
           <h3 className="ch-info__name">{title}</h3>
           <p className="ch-info__sub">{subtitle}</p>
         </div>
@@ -238,7 +229,7 @@ export const InfoSheet = memo(function InfoSheet({
         </div>
 
         {info.tab === 'tracks' && <TracksTab convId={convId} onJump={onJump} />}
-        {info.tab === 'gallery' && <GallerySlotTab />}
+        {info.tab === 'gallery' && <GalleryTab convId={convId} />}
         {info.tab === 'members' && <MembersTab convId={convId} myRole={conv.role} />}
         {info.tab === 'staff' && <StaffTab convId={convId} isOwner={isOwner} />}
         {info.tab === 'log' && <LogTab />}

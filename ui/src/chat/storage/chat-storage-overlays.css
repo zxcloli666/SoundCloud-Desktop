@@ -1,0 +1,234 @@
+.ch-sto-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.56);
+  padding: 20px;
+  backdrop-filter: blur(10px);
+}
+
+.ch-sto-modal {
+  display: flex;
+  width: min(420px, 100%);
+  flex-direction: column;
+  gap: 14px;
+  border-radius: 20px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--surface-hi) / 0.96);
+  padding: 18px 20px;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.42);
+}
+
+.ch-sto-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ch-sto-modal__head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.94);
+}
+
+.ch-sto-modal__title-ico {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(var(--danger, 239 68 68));
+}
+
+.ch-sto-fan {
+  position: relative;
+  display: flex;
+  height: 76px;
+  align-items: center;
+  justify-content: center;
+}
+
+.ch-sto-fan__card {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid rgb(var(--surface-hi));
+  background: rgb(var(--ink) / 0.08);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.28);
+}
+
+.ch-sto-fan__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ch-sto-fan__lost {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: rgb(var(--ink) / 0.48);
+}
+
+.ch-sto-modal__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 8px;
+}
+
+.ch-sto-modal__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border-radius: 12px;
+  background: rgb(var(--ink) / 0.05);
+  padding: 10px 8px;
+}
+
+.ch-sto-modal__stat strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.92);
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-sto-modal__stat span {
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.54);
+}
+
+.ch-sto-modal__warn {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgb(var(--ink) / 0.72);
+}
+
+.ch-sto-modal__err {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgb(var(--danger, 239 68 68));
+}
+
+.ch-sto-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.78);
+}
+
+.ch-sto-modal__input {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--ink) / 0.14);
+  background: rgb(var(--surface) / 0.8);
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13.5px;
+  color: rgb(var(--ink) / 0.94);
+  outline: none;
+}
+
+.ch-sto-modal__input:focus {
+  border-color: var(--color-accent);
+}
+
+.ch-sto-modal__acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ch-sto-undo {
+  position: fixed;
+  right: 22px;
+  bottom: 92px;
+  z-index: 1120;
+  display: flex;
+  max-width: min(400px, calc(100vw - 44px));
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--surface-hi) / 0.95);
+  padding: 10px 14px 13px;
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.34);
+  backdrop-filter: blur(18px);
+}
+
+.ch-sto-undo__body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ch-sto-undo__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.92);
+}
+
+.ch-sto-undo__sub {
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.62);
+}
+
+.ch-sto-undo__sub.is-err {
+  color: rgb(var(--danger, 239 68 68));
+}
+
+.ch-sto-undo__btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.ch-sto-undo__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ch-sto-undo__sec {
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-sto-undo__bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: rgb(var(--ink) / 0.08);
+}
+
+.ch-sto-undo__fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 180ms linear;
+}

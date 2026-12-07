@@ -11,8 +11,8 @@ import {
   LoaderIcon,
   Switch,
   SyncIcon,
+  useFormatBytes,
 } from '../../ui';
-import { useFormatBytes } from '../../voice/format';
 import { VxMic, VxStop } from '../../voice/icons';
 import { Orb } from '../../voice/Orb';
 import { SettingsButton, SettingsSegmented } from '../primitives';

@@ -74,6 +74,7 @@ impl ChatThreadUiController {
     pub(crate) fn close_overlay_if_open(&self, app: &App) -> bool {
         let mut sync_modals = false;
         let mut sync_share = false;
+        let mut closed_info_conv: Option<String> = None;
         let closed = {
             let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
             if local.link_confirm.is_some() {
@@ -103,15 +104,26 @@ impl ChatThreadUiController {
                 local.share.error = None;
                 sync_share = true;
                 true
-            } else if local.info.is_some() {
-                local.info = None;
+            } else if let Some(info) = local.info.take() {
                 local.public_log.open = false;
+                closed_info_conv = Some(info.conv_id);
                 sync_modals = true;
                 true
             } else {
                 false
             }
         };
+        if let Some(conv) = closed_info_conv {
+            let task_app = app.clone();
+            app.runtime().spawn(async move {
+                let _ = task_app
+                    .dispatch("chat.embeds_close", serde_json::json!({ "conv": conv }))
+                    .await;
+                let _ = task_app
+                    .dispatch("chat.gallery_close", serde_json::json!({ "conv": conv }))
+                    .await;
+            });
+        }
         if closed && app.drawing() {
             if sync_modals {
                 self.sync_modals(app);
@@ -202,7 +214,7 @@ impl ChatThreadUiController {
     }
 }
 
-pub fn register(app: &mut Builder) -> ChatThreadUiSlices {
+pub(crate) fn register(app: &mut Builder) -> ChatThreadUiSlices {
     let controller = ChatThreadUiController {
         local: Arc::new(Mutex::new(ThreadLocalState::default())),
         modals_slice: app.slice(UI_CHAT_THREAD_MODALS_KEY, default_modals()),
@@ -224,7 +236,7 @@ pub fn register(app: &mut Builder) -> ChatThreadUiSlices {
     ChatThreadUiSlices { controller }
 }
 
-pub fn bind(app: &App, slices: ChatThreadUiSlices) -> Vec<AbortHandle> {
+pub(crate) fn bind(app: &App, slices: ChatThreadUiSlices) -> Vec<AbortHandle> {
     let controller = slices.controller;
     if *app.watch_drawing().borrow() {
         controller.sync_all(app);

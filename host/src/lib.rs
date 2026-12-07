@@ -34,6 +34,7 @@ mod ui_album;
 mod ui_appearance;
 mod ui_artist;
 mod ui_chat;
+mod ui_chat_media;
 mod ui_chat_thread;
 mod ui_collection;
 mod ui_discover;

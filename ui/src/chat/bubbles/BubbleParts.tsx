@@ -6,7 +6,6 @@ import {
   CheckCheckIcon,
   CheckIcon,
   ClockIcon,
-  ImagePlusIcon,
   PinIcon,
   TimerIcon,
   TriangleAlertIcon,
@@ -30,7 +29,7 @@ export const ReplyQuote = memo(function ReplyQuote({
       ? t('chThBubDeleted')
       : reply.kind === 'locked'
         ? t('chThBubLocked')
-        : reply.snippet.trim() || t('chThReplyGone');
+        : reply.snippet.trim() || (reply.hasMedia ? t('chPrevImage') : t('chThReplyGone'));
 
   return (
     <button
@@ -124,37 +123,5 @@ export const BubbleMeta = memo(function BubbleMeta({
       <time className="ch-bub__time">{formatMsgClock(at, lang)}</time>
       {tick && <Ticks tick={tick} />}
     </span>
-  );
-});
-
-export interface MediaBubbleSlotProps {
-  convId: string;
-  mediaIds: readonly string[];
-}
-
-export const MediaBubbleSlot = memo(function MediaBubbleSlot({
-  convId,
-  mediaIds,
-}: MediaBubbleSlotProps) {
-  const t = useT();
-  if (mediaIds.length === 0) return null;
-  const shown = mediaIds.slice(0, 4);
-  const extra = mediaIds.length - shown.length;
-  return (
-    <div
-      data-ui="chat-media-slot"
-      data-conv={convId}
-      data-count={mediaIds.length}
-      className={shown.length > 1 ? 'ch-media-slot is-grid' : 'ch-media-slot'}
-    >
-      {shown.map((id, i) => (
-        <div key={id} className="ch-media-slot__tile">
-          <ImagePlusIcon size={20} />
-          <span className="ch-media-slot__label">
-            {i === shown.length - 1 && extra > 0 ? `+${extra}` : t('chPrevImage')}
-          </span>
-        </div>
-      ))}
-    </div>
   );
 });

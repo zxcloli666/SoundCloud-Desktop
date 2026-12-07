@@ -1,8 +1,7 @@
 import { memo } from 'react';
 import type { VoiceDownloadSummary } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { HardDriveIcon } from '../../ui';
-import { useFormatBytes } from '../format';
+import { HardDriveIcon, useFormatBytes } from '../../ui';
 import { IconTile } from './parts';
 
 export const DownloadView = memo(function DownloadView({

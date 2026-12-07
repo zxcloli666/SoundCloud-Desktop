@@ -4,9 +4,10 @@ import { useT } from '../../i18n';
 import { StaffMark } from '../ConversationAvatar';
 import { EmbedCard } from '../embeds/EmbedCard';
 import { openUserProfile } from '../format';
+import { MediaBubble, useHasBubbleMedia } from '../media/MediaBubble';
 import { senderColor } from '../threadFormat';
 import { ForwardIcon } from '../threadIcons';
-import { BubbleMeta, MediaBubbleSlot, ReplyQuote } from './BubbleParts';
+import { BubbleMeta, ReplyQuote } from './BubbleParts';
 import { MessageText } from './MessageText';
 import { Reactions } from './Reactions';
 
@@ -29,8 +30,9 @@ export const Bubble = memo(function Bubble({
   const isTombstone = msg.kind === 'deleted' || msg.kind === 'locked' || msg.kind === 'unknown';
   const hasText = msg.parts.length > 0;
   const hasEmbeds = msg.embeds.length > 0;
-  const hasMedia = msg.media.length > 0;
-  const mediaOnly = !isTombstone && !hasText && !hasEmbeds && hasMedia;
+  const hasMedia = useHasBubbleMedia(msg);
+  const mediaOnly =
+    !isTombstone && !hasText && !hasEmbeds && msg.reactions.length === 0 && hasMedia;
 
   const groupCls =
     msg.first && msg.last ? 'is-single' : msg.first ? 'is-first' : msg.last ? 'is-last' : 'is-mid';
@@ -86,7 +88,7 @@ export const Bubble = memo(function Bubble({
         </div>
       )}
       {msg.reply && <ReplyQuote reply={msg.reply} onJump={onJump} />}
-      {hasMedia && <MediaBubbleSlot convId={convId} mediaIds={msg.media} />}
+      {hasMedia && <MediaBubble convId={convId} msg={msg} solo={mediaOnly} />}
       {hasText && <MessageText parts={msg.parts} />}
       {hasEmbeds && (
         <div className="ch-bub__embeds">
@@ -98,13 +100,15 @@ export const Bubble = memo(function Bubble({
       {msg.reactions.length > 0 && (
         <Reactions convId={convId} clientId={msg.clientId} reactions={msg.reactions} />
       )}
-      <BubbleMeta
-        at={msg.at}
-        editedAt={msg.editedAt}
-        expiresAt={msg.expiresAt}
-        pinned={msg.pinned}
-        tick={msg.tick}
-      />
+      {!mediaOnly && (
+        <BubbleMeta
+          at={msg.at}
+          editedAt={msg.editedAt}
+          expiresAt={msg.expiresAt}
+          pinned={msg.pinned}
+          tick={msg.tick}
+        />
+      )}
     </div>
   );
 });

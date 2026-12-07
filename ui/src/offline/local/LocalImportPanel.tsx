@@ -8,10 +8,10 @@ import {
   CloseIcon,
   FolderIcon,
   FolderInputIcon,
-  formatBytes,
   MusicNoteIcon,
   PlusIcon,
   RefreshIcon,
+  useFormatBytes,
 } from '../../ui';
 
 const LocalScanBar = memo(function LocalScanBar() {
@@ -72,6 +72,7 @@ export const LocalImportPanel = memo(function LocalImportPanel({
   folders: readonly LocalFolder[];
 }) {
   const t = useT();
+  const formatBytes = useFormatBytes();
   const busy = useSlice('local.import', (s) => s?.scanning != null);
 
   const onAddFiles = useCallback(() => {

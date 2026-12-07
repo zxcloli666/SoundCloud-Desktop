@@ -1,11 +1,12 @@
 import { memo } from 'react';
 import { useSlice } from '../../core';
-import { useT } from '../../i18n';
+import { useLang, useT } from '../../i18n';
 import { CpuIcon, formatBytes } from '../../ui';
 import { SettingsBlock, SettingsCard, SettingsChip } from '../primitives';
 
 export const SoundForgeCard = memo(function SoundForgeCard() {
   const t = useT();
+  const lang = useLang();
   const tr = useSlice('ui.settings_storage', (s) => s?.transcode);
 
   const ffmpeg = tr?.ffmpeg ?? 'preparing';
@@ -48,7 +49,7 @@ export const SoundForgeCard = memo(function SoundForgeCard() {
           <div className="sound-manual-cell">
             <span className="set-muted">{t('stForgeIncoming')}</span>
             <strong>{tr?.incoming ?? 0}</strong>
-            <span className="set-muted">{formatBytes(tr?.incomingBytes ?? 0)}</span>
+            <span className="set-muted">{formatBytes(tr?.incomingBytes ?? 0, lang)}</span>
           </div>
           <div className="sound-manual-cell">
             <span className="set-muted">{t('stForgeWorking')}</span>
@@ -58,7 +59,7 @@ export const SoundForgeCard = memo(function SoundForgeCard() {
           <div className="sound-manual-cell">
             <span className="set-muted">{t('stForgeClean')}</span>
             <strong>{tr?.clean ?? 0}</strong>
-            <span className="set-muted">{formatBytes(tr?.cleanBytes ?? 0)}</span>
+            <span className="set-muted">{formatBytes(tr?.cleanBytes ?? 0, lang)}</span>
           </div>
         </div>
         <div className="set-preview-box" style={{ marginTop: 10 }}>

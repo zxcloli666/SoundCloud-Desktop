@@ -62,24 +62,33 @@ async fn info_close(app: App, _: ()) -> Result<(), RpcError> {
         let _ = app
             .dispatch("chat.embeds_close", json!({ "conv": conv }))
             .await;
+        let _ = app
+            .dispatch("chat.gallery_close", json!({ "conv": conv }))
+            .await;
     }
     Ok(())
 }
 
 async fn info_set_tab(app: App, arg: ChatInfoTabArg) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatThreadUiController>();
-    let conv_id = {
+    let (conv_id, prev_tab) = {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
         let Some(info) = local.info.as_mut() else {
             return Ok(());
         };
+        let prev = info.tab;
         info.tab = arg.tab;
-        info.conv_id.clone()
+        (info.conv_id.clone(), prev)
     };
     if app.drawing() {
         ctrl.sync_modals(&app);
     }
     if let Ok(conv) = conv_id.parse() {
+        if prev_tab == ChatInfoTab::Gallery && arg.tab != ChatInfoTab::Gallery {
+            let _ = app
+                .dispatch("chat.gallery_close", json!({ "conv": conv }))
+                .await;
+        }
         activate_info_tab(&app, conv, arg.tab).await;
     }
     Ok(())
@@ -102,7 +111,11 @@ async fn activate_info_tab(app: &App, conv: ConvId, tab: ChatInfoTab) {
                 .dispatch("ui.chat_public_log_open", serde_json::Value::Null)
                 .await;
         }
-        ChatInfoTab::Gallery => {}
+        ChatInfoTab::Gallery => {
+            let _ = app
+                .dispatch("chat.gallery_open", json!({ "conv": conv }))
+                .await;
+        }
     }
 }
 

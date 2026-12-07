@@ -118,7 +118,6 @@ export const es: Messages = {
   searchHistory: 'Recientes',
   searchClearHistory: 'Limpiar',
   searchUrlHint: 'Enlace',
-  pageSoonHint: 'Esta pantalla llega en el próximo paso',
   themeKeep: 'Mantener',
   themeRevert: 'Revertir',
   kbTitle: 'Atajos de teclado',

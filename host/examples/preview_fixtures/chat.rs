@@ -7,6 +7,8 @@ use sc_chat_app::{Chat, STATUS_KEY};
 use scd_host::Host;
 use serde_json::{Value, json};
 
+use super::chat_data::conv_id;
+use super::chat_media::sample_png_bytes;
 use super::chat_origin::ChatOrigin;
 
 struct Handle {
@@ -138,6 +140,63 @@ pub fn answer_chat(hit: &Hit) -> Option<Reply> {
                 200,
                 &json!({ "ok": true, "visible": visible }).to_string(),
             ))
+        }
+        "upload_mode" => {
+            for pair in qs.split('&') {
+                if let Some(v) = pair.strip_prefix("hold=") {
+                    handle.origin.set_upload_hold(v == "1");
+                } else if let Some(v) = pair.strip_prefix("slow=") {
+                    let ms = v.parse::<u64>().unwrap_or(0);
+                    handle.origin.set_upload_slow_ms(ms);
+                }
+            }
+            Some(Reply::json(
+                200,
+                &json!({ "ok": true, "uploaded": handle.origin.uploaded_count() }).to_string(),
+            ))
+        }
+        "attach_sample" => {
+            let mut idx = 1usize;
+            let mut art = 0usize;
+            for pair in qs.split('&') {
+                if let Some(v) = pair.strip_prefix("idx=") {
+                    idx = v.parse().unwrap_or(1);
+                } else if let Some(v) = pair.strip_prefix("art=") {
+                    art = v.parse().unwrap_or(0);
+                }
+            }
+            let conv = conv_id(idx);
+            let app = handle.host.app().clone();
+            let bytes = sample_png_bytes(art);
+            handle.host.app().runtime().spawn(async move {
+                let raw = sc_rpc::Raw {
+                    body: bytes::Bytes::from(bytes),
+                    headers: vec![
+                        ("x-chat-conv".into(), conv.to_string()),
+                        ("x-chat-name".into(), format!("studio-{art}.png")),
+                    ],
+                };
+                let _ = app.dispatch_bytes("chat.attach_data", raw).await;
+            });
+            Some(Reply::json(
+                200,
+                &json!({ "ok": true, "conv": conv }).to_string(),
+            ))
+        }
+        "drop_sample" => {
+            let mut art = 1usize;
+            for pair in qs.split('&') {
+                if let Some(v) = pair.strip_prefix("art=") {
+                    art = v.parse().unwrap_or(1);
+                }
+            }
+            let path = std::env::temp_dir().join(format!("sc-drop-sample-{art}.png"));
+            let _ = std::fs::write(&path, sample_png_bytes(art));
+            handle.host.drag_enter(std::slice::from_ref(&path));
+            if qs.contains("release=1") {
+                handle.host.drop_paths(vec![path]);
+            }
+            Some(Reply::json(200, r#"{"ok":true}"#))
         }
         _ => Some(Reply::json(404, r#"{"ok":false}"#)),
     }

@@ -5,9 +5,9 @@ import { navigate } from '../router';
 import {
   ActivityIcon,
   CheckIcon,
-  formatBytes,
   RefreshIcon,
   RotateCcwIcon,
+  useFormatBytes,
   WifiIcon,
   WifiOffIcon,
 } from '../ui';
@@ -131,6 +131,7 @@ const OfflineNetChips = memo(function OfflineNetChips() {
 
 export const OfflineHead = memo(function OfflineHead() {
   const t = useT();
+  const formatBytes = useFormatBytes();
   const cachedCount = useSlice('ui.offline_head', (h) => h?.cachedCount ?? 0);
   const likedCachedCount = useSlice('ui.offline_head', (h) => h?.likedCachedCount ?? 0);
   const totalBytes = useSlice('ui.offline_head', (h) => h?.totalBytes ?? 0);

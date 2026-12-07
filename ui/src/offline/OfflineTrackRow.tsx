@@ -7,7 +7,6 @@ import { type SelectionKey, useRowSelect } from '../selection';
 import {
   ArrowDownToLineIcon,
   DownloadIcon,
-  formatBytes,
   formatTime,
   GripIcon,
   imageProxyUrl,
@@ -17,6 +16,7 @@ import {
   RefreshIcon,
   TrackRating,
   TrashIcon,
+  useFormatBytes,
 } from '../ui';
 import { OfflineRowSubtitle } from './OfflineRowSubtitle';
 
@@ -40,6 +40,7 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
   onDropAtIndex?: (index: number) => void;
 }) {
   const t = useT();
+  const formatBytes = useFormatBytes();
   const item = useSlice(`offline_track:${urn}`, (v) => v);
   const playState = useSlice('player.now', (n) => (n?.track !== urn ? 0 : n.playing ? 2 : 1));
   const select = useRowSelect(selectionKey, urn);

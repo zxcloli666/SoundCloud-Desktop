@@ -1,13 +1,14 @@
 import { memo, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
-import { ChevronLeftIcon, formatBytes, TrashIcon } from '../ui';
+import { ChevronLeftIcon, TrashIcon, useFormatBytes } from '../ui';
 import { CollectionCover } from './CollectionGrid';
 
 const CONFIRM_MS = 4000;
 
 export const CollectionHeader = memo(function CollectionHeader() {
   const t = useT();
+  const formatBytes = useFormatBytes();
   const view = useSlice('ui.offline_collections', (c) => c?.openView ?? null);
   const [confirming, setConfirming] = useState(false);
 

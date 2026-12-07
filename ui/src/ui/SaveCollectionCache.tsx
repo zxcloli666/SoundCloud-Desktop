@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
-import { useT } from '../i18n';
-import { formatBytes } from './clock';
+import { useLang, useT } from '../i18n';
+import { formatBytes } from './formatBytes';
 import { ArrowDownToLineIcon, CheckIcon, LockIcon } from './Icons';
 import { ActionTile, ProgressCard } from './SaveCollectionProgress';
 
@@ -70,6 +70,7 @@ const CacheIdleTile = memo(function CacheIdleTile({
   onStart: () => void;
 }) {
   const t = useT();
+  const lang = useLang();
   const state = useSlice(
     sliceKey,
     (s): CacheIdleSlice => ({
@@ -94,7 +95,7 @@ const CacheIdleTile = memo(function CacheIdleTile({
       subtitle={
         complete
           ? t('saveCacheSavedSub', { tracks: tracksText })
-          : t('saveCacheSub', { tracks: tracksText, size: formatBytes(state.estimatedBytes) })
+          : t('saveCacheSub', { tracks: tracksText, size: formatBytes(state.estimatedBytes, lang) })
       }
       badge={partial ? `${state.saved}/${state.total}` : undefined}
       hint={

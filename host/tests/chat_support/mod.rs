@@ -1,5 +1,8 @@
+#[allow(dead_code)]
 pub mod feed;
 pub mod http;
+#[allow(dead_code)]
+pub mod media;
 pub mod origin;
 
 use std::fmt::Debug;
@@ -139,7 +142,14 @@ fn config() -> Value {
             "star": true,
             "quota": 1_073_741_824,
             "used": 1_024,
-            "limits": {"album_max": 10, "room_album_max": 4},
+            "limits": {
+                "image_max_bytes": 10_485_760,
+                "thumb_max_bytes": 524_288,
+                "avatar_max_bytes": 2_097_152,
+                "album_max": 10,
+                "room_album_max": 4,
+                "restore_window_s": 30,
+            },
         },
     })
 }

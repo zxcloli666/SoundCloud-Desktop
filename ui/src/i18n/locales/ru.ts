@@ -118,7 +118,6 @@ export const ru: Messages = {
   searchHistory: 'Недавние',
   searchClearHistory: 'Очистить',
   searchUrlHint: 'Ссылка',
-  pageSoonHint: 'Этот раздел появится в следующем шаге',
   themeKeep: 'Оставить',
   themeRevert: 'Отменить',
   kbTitle: 'Горячие клавиши',
