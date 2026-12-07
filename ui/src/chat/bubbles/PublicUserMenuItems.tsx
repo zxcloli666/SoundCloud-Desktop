@@ -5,7 +5,7 @@ import { BanIcon, MenuSeparator } from '../../ui';
 import { formatDurationLabel } from '../threadFormat';
 import { GavelIcon, ShieldCheckIcon, ShieldOffIcon, VolumeMuteIcon } from '../threadIcons';
 
-const MUTE_OPTIONS = [600, 3600, 86400];
+const EMPTY_NUMS: readonly number[] = [];
 
 export const PublicUserMenuItems = memo(function PublicUserMenuItems({
   convId,
@@ -24,6 +24,7 @@ export const PublicUserMenuItems = memo(function PublicUserMenuItems({
   const lang = useLang();
   const publicState = useSlice('chat.public', (p) => p);
   const members = useSlice(`chat_members:${convId}`, (m) => m);
+  const muteOptions = useSlice('ui.chat_thread_modals', (m) => m?.publicMuteOptions ?? EMPTY_NUMS);
   const sanction = publicState?.sanctions[userId];
   const isOwner = publicState?.role === 'owner';
   const targetIsMod = members?.list.find((m) => m.userId === userId)?.role === 'admin';
@@ -53,7 +54,7 @@ export const PublicUserMenuItems = memo(function PublicUserMenuItems({
           <span className="ui-menu__label">{t('chPubMenuUnmute')}</span>
         </button>
       ) : (
-        MUTE_OPTIONS.map((sec) => (
+        muteOptions.map((sec) => (
           <button
             key={sec}
             type="button"

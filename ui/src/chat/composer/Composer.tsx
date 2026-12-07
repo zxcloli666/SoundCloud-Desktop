@@ -3,15 +3,12 @@ import {
   type KeyboardEvent,
   memo,
   useCallback,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 import { rpc, useSlice } from '../../core';
-import type { ChatMsg, ChatThread } from '../../core/gen/rpc';
 import { ProfileScope } from '../../core/profile';
-import * as store from '../../core/store';
 import { useT } from '../../i18n';
 import {
   EmojiButton,
@@ -22,23 +19,7 @@ import {
 } from './ComposerControls';
 import { ComposerGate, isHardGate } from './ComposerGate';
 import { ComposerContext, ComposerEmbeds, MentionPopup } from './ComposerParts';
-
-const MAX_HEIGHT = 156;
-
-function findLastEditableMine(convId: string): string | null {
-  const thread = store.get(`chat_thread:${convId}`) as ChatThread | undefined;
-  if (!thread) return null;
-  for (let i = thread.rows.length - 1; i >= 0; i -= 1) {
-    const row = thread.rows[i];
-    if (!row?.startsWith('msg:')) continue;
-    const cid = row.slice(4);
-    const msg = store.get(`chat_msg:${convId}:${cid}`) as ChatMsg | undefined;
-    if (msg?.mine && msg.kind === 'text' && msg.seq !== null) {
-      return cid;
-    }
-  }
-  return null;
-}
+import { composeDisplayEqual, findLastEditableMine, syncHeight } from './composeHelpers';
 
 const ComposerInner = memo(function ComposerInner({
   convId,
@@ -48,7 +29,7 @@ const ComposerInner = memo(function ComposerInner({
   isPublic: boolean;
 }) {
   const t = useT();
-  const compose = useSlice(`chat_compose:${convId}`, (c) => c);
+  const compose = useSlice(`chat_compose:${convId}`, (c) => c, composeDisplayEqual);
   const slowLeftS = useSlice('ui.chat_thread_clock', (c) =>
     isPublic ? (c?.publicSlowLeftS ?? 0) : 0,
   );
@@ -59,7 +40,6 @@ const ComposerInner = memo(function ComposerInner({
   const areaRef = useRef<HTMLTextAreaElement | null>(null);
   const composingRef = useRef(false);
   const lastRevRef = useRef(-1);
-  const [draft, setDraft] = useState(compose?.text ?? '');
   const mentionKey = `${compose?.mention?.query ?? ''}:${compose?.mention?.candidates.length ?? 0}`;
   const [mentionState, setMentionState] = useState({ key: '', idx: 0 });
   const mentionIdx = mentionState.key === mentionKey ? mentionState.idx : 0;
@@ -67,45 +47,36 @@ const ComposerInner = memo(function ComposerInner({
   const rev = compose?.rev;
   const composeText = compose?.text;
   const composeCaret = compose?.caret;
-
-  useEffect(() => {
-    if (rev === undefined || composeText === undefined || composeCaret === undefined) return;
-    if (rev !== lastRevRef.current) {
-      lastRevRef.current = rev;
-      setDraft(composeText);
-      const el = areaRef.current;
-      if (el) {
-        const pos = Math.min(composeCaret, composeText.length);
-        requestAnimationFrame(() => {
-          if (document.activeElement === el) {
-            el.setSelectionRange(pos, pos);
-          }
-        });
-      }
-    }
-  }, [rev, composeText, composeCaret]);
+  const gated = isHardGate(compose?.hint ?? null);
 
   useLayoutEffect(() => {
+    if (gated) return;
     const el = areaRef.current;
-    if (!el) return;
-    el.style.height = '0px';
-    const next = draft.length > 0 ? Math.min(MAX_HEIGHT, Math.max(24, el.scrollHeight)) : 24;
-    el.style.height = `${next}px`;
-  }, [draft]);
-
-  const pushText = useCallback(
-    (text: string, caret: number) => {
-      setDraft(text);
-      void rpc('chat.compose_text', { conv: convId, text, caret }).catch(() => {});
-    },
-    [convId],
-  );
+    if (!el || rev === undefined || composeText === undefined || composeCaret === undefined) return;
+    if (rev === lastRevRef.current) return;
+    const initial = lastRevRef.current === -1;
+    lastRevRef.current = rev;
+    if (el.value !== composeText) {
+      el.value = composeText;
+    }
+    syncHeight(el);
+    if (!initial && document.activeElement === el) {
+      const pos = Math.min(composeCaret, composeText.length);
+      el.setSelectionRange(pos, pos);
+    }
+  }, [rev, composeText, composeCaret, gated]);
 
   const onChange = useCallback(
     (e: ChangeEvent<HTMLTextAreaElement>) => {
-      pushText(e.target.value, e.target.selectionStart ?? e.target.value.length);
+      const el = e.currentTarget;
+      syncHeight(el);
+      void rpc('chat.compose_text', {
+        conv: convId,
+        text: el.value,
+        caret: el.selectionStart ?? el.value.length,
+      }).catch(() => {});
     },
-    [pushText],
+    [convId],
   );
 
   const onSelect = useCallback(() => {
@@ -138,16 +109,20 @@ const ComposerInner = memo(function ComposerInner({
     (marker: string) => {
       const el = areaRef.current;
       if (!el) return;
+      const cur = el.value;
       const start = el.selectionStart ?? 0;
       const end = el.selectionEnd ?? start;
-      const before = draft.slice(0, start);
-      const selected = draft.slice(start, end);
-      const after = draft.slice(end);
+      const before = cur.slice(0, start);
+      const selected = cur.slice(start, end);
+      const after = cur.slice(end);
       const next = `${before}${marker}${selected}${marker}${after}`;
       const caret = end + marker.length * (selected ? 2 : 1);
-      pushText(next, caret);
+      el.value = next;
+      el.setSelectionRange(caret, caret);
+      syncHeight(el);
+      void rpc('chat.compose_text', { conv: convId, text: next, caret }).catch(() => {});
     },
-    [draft, pushText],
+    [convId],
   );
 
   const onKeyDown = useCallback(
@@ -188,7 +163,11 @@ const ComposerInner = memo(function ComposerInner({
           return;
         }
       }
-      if (e.key === 'ArrowUp' && draft.length === 0 && compose?.mode === 'new') {
+      if (
+        e.key === 'ArrowUp' &&
+        (areaRef.current?.value.length ?? 0) === 0 &&
+        compose?.mode === 'new'
+      ) {
         const target = findLastEditableMine(convId);
         if (target) {
           e.preventDefault();
@@ -207,26 +186,13 @@ const ComposerInner = memo(function ComposerInner({
         if (compose?.canSend) send();
       }
     },
-    [
-      compose,
-      mentionIdx,
-      mentionKey,
-      pickMention,
-      wrapSelection,
-      draft.length,
-      convId,
-      cancel,
-      send,
-    ],
+    [compose, mentionIdx, mentionKey, pickMention, wrapSelection, convId, cancel, send],
   );
 
   if (!compose) return null;
-  if (isHardGate(compose.hint)) {
+  if (gated) {
     return <ComposerGate hint={compose.hint!} />;
   }
-
-  const showCounter = compose.textMax > 0 && compose.richLen >= Math.floor(compose.textMax * 0.85);
-  const overMax = compose.richLen > compose.textMax;
 
   return (
     <div data-ui="chat-composer" className="ch-comp">
@@ -247,7 +213,7 @@ const ComposerInner = memo(function ComposerInner({
         <textarea
           ref={areaRef}
           rows={1}
-          value={draft}
+          defaultValue={compose.text}
           onChange={onChange}
           onSelect={onSelect}
           onKeyDown={onKeyDown}
@@ -264,10 +230,14 @@ const ComposerInner = memo(function ComposerInner({
         />
         <div className="ch-comp__tools">
           {compose.newcomerMax !== null && compose.newcomerBytes !== null && (
-            <NewcomerRing used={compose.newcomerBytes} max={compose.newcomerMax} />
+            <NewcomerRing
+              used={compose.newcomerBytes}
+              max={compose.newcomerMax}
+              over={compose.newcomerOver}
+            />
           )}
-          {showCounter && (
-            <span className={overMax ? 'ch-comp__count is-over' : 'ch-comp__count'}>
+          {compose.showCounter && (
+            <span className={compose.overMax ? 'ch-comp__count is-over' : 'ch-comp__count'}>
               {compose.textMax - compose.richLen}
             </span>
           )}
@@ -292,7 +262,7 @@ const ComposerInner = memo(function ComposerInner({
 export const Composer = memo(function Composer(props: { convId: string; isPublic: boolean }) {
   return (
     <ProfileScope id="chat-composer">
-      <ComposerInner {...props} />
+      <ComposerInner key={props.convId} {...props} />
     </ProfileScope>
   );
 });

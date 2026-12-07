@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
-import type { ChatInfoTab } from '../../core/gen/rpc';
+import type { ChatInfoTab, Invite } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
 import {
   BellOffIcon,
@@ -19,8 +19,6 @@ import { formatTtlLabel, tPlural } from '../threadFormat';
 import { BackdropTileIcon } from '../threadIcons';
 import { MembersTab } from './MembersTab';
 import { TracksTab } from './TracksTab';
-
-const TTL_OPTIONS: (number | null)[] = [null, 3600, 86400, 604800];
 
 const GallerySlotTab = memo(function GallerySlotTab() {
   const t = useT();
@@ -92,15 +90,17 @@ export const InfoSheet = memo(function InfoSheet({
   };
 
   const activeInvite = members?.invites[0] ?? null;
-  const copyInvite = (token: string) => {
-    const url = `scd://invite?token=${token}`;
-    void navigator.clipboard
-      .writeText(url)
-      .then(() => {
-        setCopiedToken(token);
-        window.setTimeout(() => setCopiedToken(null), 1800);
-      })
-      .catch(() => {});
+  const copyInvite = async (invite: Invite) => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(invite.url);
+      ok = true;
+      setCopiedToken(invite.token);
+      window.setTimeout(() => setCopiedToken(null), 1800);
+    } catch {
+      ok = false;
+    }
+    void rpc('ui.chat_invite_copy_done', { ok }).catch(() => {});
   };
 
   return (
@@ -148,7 +148,7 @@ export const InfoSheet = memo(function InfoSheet({
                 <span>{t('chThTimerTitle')}</span>
               </div>
               <div className="ch-info__chips">
-                {TTL_OPTIONS.map((ttl) => (
+                {info.ttlOptions.map((ttl) => (
                   <button
                     key={String(ttl)}
                     type="button"
@@ -167,7 +167,10 @@ export const InfoSheet = memo(function InfoSheet({
             </div>
           )}
           {isPublic && isPublicStaff && (
-            <SlowModePicker seconds={publicState?.slowModeS ?? conv.slowModeS} />
+            <SlowModePicker
+              seconds={publicState?.slowModeS ?? conv.slowModeS}
+              options={info.slowModeOptions}
+            />
           )}
           {isGroup && members?.canInvite && (
             <div className="ch-info__sec">
@@ -179,7 +182,7 @@ export const InfoSheet = memo(function InfoSheet({
                 <div className="ch-info__invite">
                   <button
                     type="button"
-                    onClick={() => copyInvite(activeInvite.token)}
+                    onClick={() => void copyInvite(activeInvite)}
                     className="ch-btn ch-btn--ghost ch-info__invite-copy"
                   >
                     <CopyIcon size={13} />

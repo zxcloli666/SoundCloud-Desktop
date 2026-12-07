@@ -83,14 +83,15 @@ export const NowPlayingButton = memo(function NowPlayingButton({
 export const NewcomerRing = memo(function NewcomerRing({
   used,
   max,
+  over,
 }: {
   used: number;
   max: number;
+  over: boolean;
 }) {
   const t = useT();
   const lang = useLang();
   const ratio = max > 0 ? Math.min(1, used / max) : 0;
-  const over = used > max;
   const left = Math.max(0, max - used);
   const r = 9;
   const c = 2 * Math.PI * r;

@@ -13,8 +13,9 @@ use crate::ui_shell::{ToastTone, push_toast};
 
 use super::ChatThreadUiController;
 use super::args::{
-    ChatInviteJoinLinkArg, ChatInviteRevokeUiArg, ChatLinkOpenArg, ChatMemberRemoveUiArg,
-    ChatMemberRoleUiArg, ChatMsgPinUiArg, ChatMsgReactUiArg, ChatMsgTargetArg, ChatThreadTtlArg,
+    ChatInviteCopyDoneArg, ChatInviteJoinLinkArg, ChatInviteRevokeUiArg, ChatLinkOpenArg,
+    ChatMemberRemoveUiArg, ChatMemberRoleUiArg, ChatMsgPinUiArg, ChatMsgReactUiArg,
+    ChatMsgTargetArg, ChatThreadTtlArg,
 };
 use super::types::ChatLinkConfirmView;
 
@@ -41,6 +42,7 @@ pub(crate) fn register_methods(app: &mut Builder) {
     app.method("ui.chat_invite_create", invite_create)
         .method("ui.chat_invite_revoke", invite_revoke)
         .method("ui.chat_invite_join_link", invite_join_link)
+        .method("ui.chat_invite_copy_done", invite_copy_done)
         .method("ui.chat_thread_set_ttl", thread_set_ttl)
         .method("ui.chat_thread_toggle_mute", thread_toggle_mute)
         .method("ui.chat_member_role", member_role)
@@ -126,6 +128,15 @@ async fn invite_join_link(
             Ok(None)
         }
     }
+}
+
+async fn invite_copy_done(app: App, arg: ChatInviteCopyDoneArg) -> Result<(), RpcError> {
+    if arg.ok {
+        push_toast(&app, ToastTone::Ok, "chat.invite.copied", None);
+    } else {
+        push_toast(&app, ToastTone::Bad, "chat.invite.copy_failed", None);
+    }
+    Ok(())
 }
 
 async fn thread_set_ttl(app: App, arg: ChatThreadTtlArg) -> Result<(), RpcError> {

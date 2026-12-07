@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { isPageVisible, rpc, useSlice } from '../../core';
+import { isPageVisible, rpc, usePageVisible, useSlice } from '../../core';
 import type { ChatMsg, ConversationKind } from '../../core/gen/rpc';
 import { ProfileScope } from '../../core/profile';
 import * as store from '../../core/store';
@@ -60,6 +60,18 @@ const TimelineInner = memo(
     const [scrolling, setScrolling] = useState(false);
     const [floatDay, setFloatDay] = useState<string | null>(null);
     const [highlightId, setHighlightId] = useState<string | null>(null);
+    const pageVisible = usePageVisible();
+    const tailActive = atBottom && !thread?.moreAfter && pageVisible;
+
+    useEffect(() => {
+      void rpc('chat.tail', { conv: convId, atBottom: tailActive }).catch(() => {});
+    }, [convId, tailActive]);
+
+    useEffect(() => {
+      return () => {
+        void rpc('chat.tail', { conv: convId, atBottom: false }).catch(() => {});
+      };
+    }, [convId]);
 
     const rows = thread?.rows ?? [];
     const rowsRef = useRef(rows);

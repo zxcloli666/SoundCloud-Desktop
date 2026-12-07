@@ -23,20 +23,20 @@ use crate::ui_chat::build_devices::now_ms;
 use crate::ui_collection::helpers::set_if_changed;
 use crate::ui_gate::{Batch, run_projection};
 
-use self::build::{build_modals, build_public_log, build_share};
-use self::build_live::{build_clock, build_room_preview, scan_expiring_msgs};
+use self::build::{build_modals, build_public_log, build_share, default_modals};
+use self::build_live::{build_clock, build_room_preview, initial_clock, scan_expiring_msgs};
 use self::clock::{handle_keys, run_clock, run_room_poll};
 use self::state::ThreadLocalState;
 
 pub use self::args::{
     ChatAddMembersOpenArg, ChatAddMembersToggleArg, ChatConvIdArg, ChatEmbedCodeArg,
     ChatEmbedPlayPlaylistArg, ChatEmbedPlayTrackArg, ChatEmbedQueueTrackArg, ChatEmbedUrnArg,
-    ChatEmbedWatchRoomArg, ChatInfoOpenArg, ChatInfoTabArg, ChatInviteJoinLinkArg,
-    ChatInviteRevokeUiArg, ChatLinkOpenArg, ChatMemberRemoveUiArg, ChatMemberRoleUiArg,
-    ChatMsgDeleteConfirmArg, ChatMsgPinUiArg, ChatMsgReactUiArg, ChatMsgTargetArg,
-    ChatPublicLogLiftArg, ChatPublicQuickModArg, ChatQueryArg, ChatSanctionOpenArg,
-    ChatSanctionSubmitArg, ChatShareOpenEmbedArg, ChatShareOpenUrnArg, ChatShareSendArg,
-    ChatThreadTtlArg,
+    ChatEmbedWatchRoomArg, ChatInfoOpenArg, ChatInfoTabArg, ChatInviteCopyDoneArg,
+    ChatInviteJoinLinkArg, ChatInviteRevokeUiArg, ChatLinkOpenArg, ChatMemberRemoveUiArg,
+    ChatMemberRoleUiArg, ChatMsgDeleteConfirmArg, ChatMsgPinUiArg, ChatMsgReactUiArg,
+    ChatMsgTargetArg, ChatPublicLogLiftArg, ChatPublicQuickModArg, ChatQueryArg,
+    ChatSanctionOpenArg, ChatSanctionSubmitArg, ChatShareOpenEmbedArg, ChatShareOpenUrnArg,
+    ChatShareSendArg, ChatThreadTtlArg,
 };
 pub use self::types::{
     ChatAddMembersMode, ChatAddMembersView, ChatDeleteMsgView, ChatForwardView, ChatInfoTab,
@@ -205,10 +205,10 @@ impl ChatThreadUiController {
 pub fn register(app: &mut Builder) -> ChatThreadUiSlices {
     let controller = ChatThreadUiController {
         local: Arc::new(Mutex::new(ThreadLocalState::default())),
-        modals_slice: app.slice(UI_CHAT_THREAD_MODALS_KEY, ChatThreadModalsView::default()),
+        modals_slice: app.slice(UI_CHAT_THREAD_MODALS_KEY, default_modals()),
         share_slice: app.slice(UI_CHAT_SHARE_KEY, ChatShareUiView::default()),
         public_log_slice: app.slice(UI_CHAT_PUBLIC_LOG_KEY, ChatPublicLogView::default()),
-        clock_slice: app.slice(UI_CHAT_THREAD_CLOCK_KEY, ChatThreadClockView::default()),
+        clock_slice: app.slice(UI_CHAT_THREAD_CLOCK_KEY, initial_clock(now_ms())),
         room_preview_family: app.family(UI_CHAT_ROOM_PREVIEW_FAMILY),
         clock_wake: Arc::new(Notify::new()),
         rooms_wake: Arc::new(Notify::new()),

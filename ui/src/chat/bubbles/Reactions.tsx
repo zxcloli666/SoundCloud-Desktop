@@ -1,10 +1,10 @@
 import { type FormEvent, type MouseEvent, memo, useState } from 'react';
-import { rpc } from '../../core';
+import { rpc, useSlice } from '../../core';
 import type { ReactionGroup } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { EllipsisIcon, HeartIcon, ReplyIcon, SmilePlusIcon } from '../../ui';
 
-const QUICK_EMOJIS = ['❤️', '🔥', '😂', '👍', '😮', '😢', '🙏'];
+const EMPTY_EMOJIS: readonly string[] = [];
 
 export const Reactions = memo(function Reactions({
   convId,
@@ -49,6 +49,7 @@ export const ReactionPicker = memo(function ReactionPicker({
   onClose: () => void;
 }) {
   const t = useT();
+  const quickEmojis = useSlice('ui.chat_thread_modals', (m) => m?.quickEmojis ?? EMPTY_EMOJIS);
   const [custom, setCustom] = useState('');
 
   const submitCustom = (e: FormEvent) => {
@@ -67,7 +68,7 @@ export const ReactionPicker = memo(function ReactionPicker({
       onClick={(e) => e.stopPropagation()}
     >
       <div className="ch-react-picker__row">
-        {QUICK_EMOJIS.map((em) => (
+        {quickEmojis.map((em) => (
           <button
             key={em}
             type="button"

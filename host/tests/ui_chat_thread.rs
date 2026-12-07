@@ -11,7 +11,7 @@ use sc_chat::testkit::{ME, PEER, START_MS};
 use sc_chat_app::{Chat, PUBLIC_KEY, STATUS_KEY};
 use scd_host::{
     UI_CHAT_DOCK_KEY, UI_CHAT_LIST_KEY, UI_CHAT_MODALS_KEY, UI_CHAT_PUBLIC_LOG_KEY,
-    UI_CHAT_SHARE_KEY, UI_CHAT_THREAD_MODALS_KEY, UI_TOASTS_KEY,
+    UI_CHAT_SHARE_KEY, UI_CHAT_THREAD_CLOCK_KEY, UI_CHAT_THREAD_MODALS_KEY, UI_TOASTS_KEY,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -48,8 +48,7 @@ async fn until<T: DeserializeOwned + std::fmt::Debug>(
     support::until_slice(fixture.host.app().store(), key, done).await
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn ui_chat_thread_hidden_publishes_zero_and_matches_rows_on_show() {
+async fn start_chat_fixture() -> (Stack, common::Fixture, Uuid) {
     let stack = Stack::start().await;
     let (origin, pin) = (stack.origin.base.clone(), stack.origin.pin());
     let fixture = common::start_custom(
@@ -60,12 +59,23 @@ async fn ui_chat_thread_hidden_publishes_zero_and_matches_rows_on_show() {
         },
     )
     .await;
-
     let app = fixture.host.app();
-    let chat = app.state::<Chat>().clone();
+    let clock = app.store().get(UI_CHAT_THREAD_CLOCK_KEY).unwrap().value;
+    assert!(!clock["todayKey"].as_str().unwrap_or("").is_empty());
+    assert!(!clock["yesterdayKey"].as_str().unwrap_or("").is_empty());
+    assert!(clock["thisYear"].as_i64().unwrap_or(0) >= 2024);
     let first = conv(1);
     let id = first.id;
+    let chat = app.state::<Chat>().clone();
     stack.script(&chat, vec![first], vec![user(PEER, "Peer")]);
+    (stack, fixture, id)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn ui_chat_thread_hidden_publishes_zero_and_matches_rows_on_show() {
+    let (stack, fixture, id) = start_chat_fixture().await;
+    let app = fixture.host.app();
+    let chat = app.state::<Chat>().clone();
 
     fixture.host.set_surface("main", true);
     app.state::<Auth>().set_session(TOKEN).await.unwrap();
@@ -138,22 +148,8 @@ async fn ui_chat_thread_hidden_publishes_zero_and_matches_rows_on_show() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn ui_chat_thread_escape_chain_share_and_public_toasts_work() {
-    let stack = Stack::start().await;
-    let (origin, pin) = (stack.origin.base.clone(), stack.origin.pin());
-    let fixture = common::start_custom(
-        |_| {},
-        move |setup| {
-            setup.chat.origin = Some(origin);
-            setup.chat.pin = Some(pin);
-        },
-    )
-    .await;
-
+    let (stack, fixture, id) = start_chat_fixture().await;
     let app = fixture.host.app();
-    let chat = app.state::<Chat>().clone();
-    let first = conv(1);
-    let id = first.id;
-    stack.script(&chat, vec![first], vec![user(PEER, "Peer")]);
 
     fixture.host.set_surface("main", true);
     app.state::<Auth>().set_session(TOKEN).await.unwrap();
@@ -180,10 +176,29 @@ async fn ui_chat_thread_escape_chain_share_and_public_toasts_work() {
     .await
     .unwrap();
 
-    until::<Value>(&fixture, UI_CHAT_THREAD_MODALS_KEY, |m| {
+    let modals = until::<Value>(&fixture, UI_CHAT_THREAD_MODALS_KEY, |m| {
         !m["linkConfirm"].is_null() && !m["info"].is_null()
     })
     .await;
+    assert_eq!(modals["info"]["ttlOptions"].as_array().unwrap().len(), 4);
+    assert_eq!(
+        modals["info"]["slowModeOptions"].as_array().unwrap().len(),
+        6
+    );
+    assert_eq!(modals["publicMuteOptions"].as_array().unwrap().len(), 3);
+    assert_eq!(modals["quickEmojis"].as_array().unwrap().len(), 7);
+    for (ok, key) in [
+        (true, "chat.invite.copied"),
+        (false, "chat.invite.copy_failed"),
+    ] {
+        app.dispatch("ui.chat_invite_copy_done", json!({ "ok": ok }))
+            .await
+            .unwrap();
+        until::<Vec<Value>>(&fixture, UI_TOASTS_KEY, |l| {
+            l.iter().any(|t| t["key"] == key)
+        })
+        .await;
+    }
 
     app.dispatch("ui.close_overlay", Value::Null).await.unwrap();
     until::<Value>(&fixture, UI_CHAT_THREAD_MODALS_KEY, |m| {

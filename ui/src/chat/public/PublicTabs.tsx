@@ -8,8 +8,6 @@ import { formatRowTime, openUserProfile } from '../format';
 import { formatPublicLogText, formatSlowLabel } from '../threadFormat';
 import { ShieldOffIcon } from '../threadIcons';
 
-const SLOW_OPTIONS = [0, 5, 15, 30, 60, 300];
-
 export const SlowModeChip = memo(function SlowModeChip({ seconds }: { seconds: number }) {
   const t = useT();
   if (seconds <= 0) return null;
@@ -21,7 +19,13 @@ export const SlowModeChip = memo(function SlowModeChip({ seconds }: { seconds: n
   );
 });
 
-export const SlowModePicker = memo(function SlowModePicker({ seconds }: { seconds: number }) {
+export const SlowModePicker = memo(function SlowModePicker({
+  seconds,
+  options,
+}: {
+  seconds: number;
+  options: readonly number[];
+}) {
   const t = useT();
   const pick = (sec: number) => {
     void rpc('ui.chat_public_quick_moderate', {
@@ -38,7 +42,7 @@ export const SlowModePicker = memo(function SlowModePicker({ seconds }: { second
         <span>{t('chPubSlowTitle')}</span>
       </div>
       <div className="ch-info__chips">
-        {SLOW_OPTIONS.map((sec) => (
+        {options.map((sec) => (
           <button
             key={sec}
             type="button"

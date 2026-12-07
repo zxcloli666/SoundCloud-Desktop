@@ -4,6 +4,7 @@ import type {
   ChatDeviceErrorCode,
   ChatErrorCode,
   ChatRelativeTime,
+  ChatRowTimeKind,
   ChatRowTimeView,
   ChatSoonTimeView,
   ChatSpanPart,
@@ -37,10 +38,14 @@ function rtf(lang: string): Intl.RelativeTimeFormat {
   return cached;
 }
 
-export function formatRowTime(time: ChatRowTimeView | undefined, lang: Language): string {
-  if (!time || time.at <= 0) return '';
-  const date = new Date(time.at);
-  switch (time.kind) {
+export function formatRowTimeAt(
+  at: number | undefined,
+  kind: ChatRowTimeKind | undefined,
+  lang: Language,
+): string {
+  if (!at || at <= 0 || !kind) return '';
+  const date = new Date(at);
+  switch (kind) {
     case 'clock':
       return dtf(lang, 'clock', { hour: '2-digit', minute: '2-digit' }).format(date);
     case 'weekday':
@@ -50,6 +55,10 @@ export function formatRowTime(time: ChatRowTimeView | undefined, lang: Language)
     case 'date':
       return dtf(lang, 'date', { day: '2-digit', month: '2-digit', year: '2-digit' }).format(date);
   }
+}
+
+export function formatRowTime(time: ChatRowTimeView | undefined, lang: Language): string {
+  return formatRowTimeAt(time?.at, time?.kind, lang);
 }
 
 export function formatSoonTime(soon: ChatSoonTimeView, lang: Language): string {

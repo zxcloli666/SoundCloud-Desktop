@@ -1,4 +1,5 @@
 pub const CHAT_THREAD_METHODS: &[&str] = &[
+    "chat.tail",
     "chat.compose_attach_embed",
     "chat.compose_remove_embed",
     "chat.compose_dismiss_link",
@@ -29,6 +30,7 @@ pub const CHAT_THREAD_METHODS: &[&str] = &[
     "ui.chat_invite_create",
     "ui.chat_invite_revoke",
     "ui.chat_invite_join_link",
+    "ui.chat_invite_copy_done",
     "ui.chat_thread_set_ttl",
     "ui.chat_thread_toggle_mute",
     "ui.chat_member_role",

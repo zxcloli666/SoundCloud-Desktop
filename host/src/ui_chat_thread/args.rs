@@ -79,6 +79,12 @@ pub struct ChatInviteJoinLinkArg {
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+pub struct ChatInviteCopyDoneArg {
+    pub ok: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
 pub struct ChatThreadTtlArg {
     pub conv: ConvId,
     pub ttl: Option<u32>,

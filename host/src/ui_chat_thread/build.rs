@@ -22,6 +22,19 @@ use super::types::{
     ChatPublicLogView, ChatShareTargetView, ChatShareUiView, ChatThreadModalsView,
 };
 
+const TTL_OPTIONS: [Option<u32>; 4] = [None, Some(3600), Some(86400), Some(604800)];
+const SLOW_MODE_OPTIONS: [u32; 6] = [0, 5, 15, 30, 60, 300];
+const PUBLIC_MUTE_OPTIONS: [u32; 3] = [600, 3600, 86400];
+const QUICK_EMOJIS: [&str; 7] = ["❤️", "🔥", "😂", "👍", "😮", "😢", "🙏"];
+
+pub(crate) fn default_modals() -> ChatThreadModalsView {
+    ChatThreadModalsView {
+        public_mute_options: PUBLIC_MUTE_OPTIONS.to_vec(),
+        quick_emojis: QUICK_EMOJIS.iter().map(|s| (*s).to_owned()).collect(),
+        ..ChatThreadModalsView::default()
+    }
+}
+
 pub(crate) fn share_targets(
     store: &Store,
     query: &str,
@@ -113,6 +126,8 @@ pub(crate) fn build_modals(store: &Store, local: &ThreadLocalState) -> ChatThrea
         tab: info.tab,
         invite_busy: info.invite_busy,
         invite_error: info.invite_error,
+        ttl_options: TTL_OPTIONS.to_vec(),
+        slow_mode_options: SLOW_MODE_OPTIONS.to_vec(),
     });
     let add_members = local.add_members.as_ref().map(|add| {
         let people = build_people(store, &add.query);
@@ -166,6 +181,8 @@ pub(crate) fn build_modals(store: &Store, local: &ThreadLocalState) -> ChatThrea
         sanction: local.sanction.clone(),
         info,
         add_members,
+        public_mute_options: PUBLIC_MUTE_OPTIONS.to_vec(),
+        quick_emojis: QUICK_EMOJIS.iter().map(|s| (*s).to_owned()).collect(),
     }
 }
 

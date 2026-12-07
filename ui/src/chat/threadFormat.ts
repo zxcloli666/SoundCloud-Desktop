@@ -72,12 +72,13 @@ export function formatDayHeading(
   t: Translate,
   lang: Language,
 ): string {
-  if (clock && dayKey === clock.todayKey) return t('chThDayToday');
-  if (clock && dayKey === clock.yesterdayKey) return t('chThDayYesterday');
+  if (!clock) return '';
+  if (dayKey === clock.todayKey) return t('chThDayToday');
+  if (dayKey === clock.yesterdayKey) return t('chThDayYesterday');
   const [y, m, d] = dayKey.split('-').map(Number);
   if (!y || !m || !d) return dayKey;
   const date = new Date(y, m - 1, d);
-  const sameYear = clock ? y === clock.thisYear : date.getFullYear() === new Date().getFullYear();
+  const sameYear = y === clock.thisYear;
   return dtf(
     lang,
     sameYear ? 'daySameYear' : 'dayWithYear',

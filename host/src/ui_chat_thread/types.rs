@@ -96,6 +96,8 @@ pub struct ChatInfoView {
     pub tab: ChatInfoTab,
     pub invite_busy: bool,
     pub invite_error: Option<ChatErrorCode>,
+    pub ttl_options: Vec<Option<u32>>,
+    pub slow_mode_options: Vec<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -122,6 +124,8 @@ pub struct ChatThreadModalsView {
     pub sanction: Option<ChatSanctionView>,
     pub info: Option<ChatInfoView>,
     pub add_members: Option<ChatAddMembersView>,
+    pub public_mute_options: Vec<u32>,
+    pub quick_emojis: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]

@@ -36,16 +36,23 @@ pub(crate) fn keys_have_expiring(store: &Store, keys: &[String]) -> bool {
     })
 }
 
-pub(crate) fn build_clock(store: &Store, now: Millis, has_expiring: bool) -> ChatThreadClockView {
+pub(crate) fn initial_clock(now: Millis) -> ChatThreadClockView {
     let dt = Local
         .timestamp_millis_opt(now)
         .single()
         .unwrap_or_else(Local::now);
-    let today_key = dt.format("%Y-%m-%d").to_string();
-    let yesterday_key = (dt - ChronoDuration::days(1))
-        .format("%Y-%m-%d")
-        .to_string();
-    let this_year = dt.year();
+    ChatThreadClockView {
+        today_key: dt.format("%Y-%m-%d").to_string(),
+        yesterday_key: (dt - ChronoDuration::days(1))
+            .format("%Y-%m-%d")
+            .to_string(),
+        this_year: dt.year(),
+        ..ChatThreadClockView::default()
+    }
+}
+
+pub(crate) fn build_clock(store: &Store, now: Millis, has_expiring: bool) -> ChatThreadClockView {
+    let mut base = initial_clock(now);
 
     let public = read_slice::<ChatPublic>(store, PUBLIC_KEY).unwrap_or_default();
     let slow_left_s = public
@@ -75,20 +82,16 @@ pub(crate) fn build_clock(store: &Store, now: Millis, has_expiring: bool) -> Cha
         0
     };
 
-    ChatThreadClockView {
-        today_key,
-        yesterday_key,
-        this_year,
-        public_slow_left_s: slow_left_s,
-        public_slow_total_s: public.slow_mode_s,
-        public_mute_left_s: mute_left_s,
-        public_mute_progress_milli: mute_progress_milli,
-        public_mute_until: public.muted_until.map(|u| soon_time(u, now)),
-        public_gate_left_s: gate_left_s,
-        public_gate_until: gate_until.map(|u| soon_time(u, now)),
-        public_newcomer_left_s: newcomer_left_s,
-        expiry_now_ms,
-    }
+    base.public_slow_left_s = slow_left_s;
+    base.public_slow_total_s = public.slow_mode_s;
+    base.public_mute_left_s = mute_left_s;
+    base.public_mute_progress_milli = mute_progress_milli;
+    base.public_mute_until = public.muted_until.map(|u| soon_time(u, now));
+    base.public_gate_left_s = gate_left_s;
+    base.public_gate_until = gate_until.map(|u| soon_time(u, now));
+    base.public_newcomer_left_s = newcomer_left_s;
+    base.expiry_now_ms = expiry_now_ms;
+    base
 }
 
 pub(crate) fn build_room_preview(
