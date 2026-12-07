@@ -1,6 +1,9 @@
 import { authFr } from '../locales/auth/fr';
+import { chatEmbedsFr } from '../locales/chat/embeds/fr';
 import { chatExtraFr } from '../locales/chat/extra/fr';
+import { chatPublicFr } from '../locales/chat/public/fr';
 import { chatShellFr } from '../locales/chat/shell/fr';
+import { chatThreadFr } from '../locales/chat/thread/fr';
 import { collectionFr } from '../locales/collection/fr';
 import { discoverFr } from '../locales/discover/fr';
 import { fr as baseFr } from '../locales/fr';
@@ -49,6 +52,9 @@ const fr: Messages = {
   ...queueFr,
   ...chatShellFr,
   ...chatExtraFr,
+  ...chatThreadFr,
+  ...chatEmbedsFr,
+  ...chatPublicFr,
 };
 
 export default fr;

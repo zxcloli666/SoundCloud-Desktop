@@ -1,6 +1,9 @@
 import { authKo } from '../locales/auth/ko';
+import { chatEmbedsKo } from '../locales/chat/embeds/ko';
 import { chatExtraKo } from '../locales/chat/extra/ko';
+import { chatPublicKo } from '../locales/chat/public/ko';
 import { chatShellKo } from '../locales/chat/shell/ko';
+import { chatThreadKo } from '../locales/chat/thread/ko';
 import { collectionKo } from '../locales/collection/ko';
 import { discoverKo } from '../locales/discover/ko';
 import { importKo } from '../locales/import/ko';
@@ -49,6 +52,9 @@ const ko: Messages = {
   ...queueKo,
   ...chatShellKo,
   ...chatExtraKo,
+  ...chatThreadKo,
+  ...chatEmbedsKo,
+  ...chatPublicKo,
 };
 
 export default ko;

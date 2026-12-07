@@ -1,6 +1,9 @@
 import { authEn } from '../locales/auth/en';
+import { chatEmbedsEn } from '../locales/chat/embeds/en';
 import { chatExtraEn } from '../locales/chat/extra/en';
+import { chatPublicEn } from '../locales/chat/public/en';
 import { chatShellEn } from '../locales/chat/shell/en';
+import { chatThreadEn } from '../locales/chat/thread/en';
 import { collectionEn } from '../locales/collection/en';
 import { discoverEn } from '../locales/discover/en';
 import { en as baseEn } from '../locales/en';
@@ -48,6 +51,9 @@ export const en = {
   ...queueEn,
   ...chatShellEn,
   ...chatExtraEn,
+  ...chatThreadEn,
+  ...chatEmbedsEn,
+  ...chatPublicEn,
 };
 
 export type MessageKey = keyof typeof en;

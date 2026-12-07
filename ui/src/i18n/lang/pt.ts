@@ -1,6 +1,9 @@
 import { authPt } from '../locales/auth/pt';
+import { chatEmbedsPt } from '../locales/chat/embeds/pt';
 import { chatExtraPt } from '../locales/chat/extra/pt';
+import { chatPublicPt } from '../locales/chat/public/pt';
 import { chatShellPt } from '../locales/chat/shell/pt';
+import { chatThreadPt } from '../locales/chat/thread/pt';
 import { collectionPt } from '../locales/collection/pt';
 import { discoverPt } from '../locales/discover/pt';
 import { importPt } from '../locales/import/pt';
@@ -49,6 +52,9 @@ const pt: Messages = {
   ...queuePt,
   ...chatShellPt,
   ...chatExtraPt,
+  ...chatThreadPt,
+  ...chatEmbedsPt,
+  ...chatPublicPt,
 };
 
 export default pt;

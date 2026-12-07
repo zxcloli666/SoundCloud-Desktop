@@ -1,6 +1,9 @@
 import { authRu } from '../locales/auth/ru';
+import { chatEmbedsRu } from '../locales/chat/embeds/ru';
 import { chatExtraRu } from '../locales/chat/extra/ru';
+import { chatPublicRu } from '../locales/chat/public/ru';
 import { chatShellRu } from '../locales/chat/shell/ru';
+import { chatThreadRu } from '../locales/chat/thread/ru';
 import { collectionRu } from '../locales/collection/ru';
 import { discoverRu } from '../locales/discover/ru';
 import { importRu } from '../locales/import/ru';
@@ -49,6 +52,9 @@ const ru: Messages = {
   ...queueRu,
   ...chatShellRu,
   ...chatExtraRu,
+  ...chatThreadRu,
+  ...chatEmbedsRu,
+  ...chatPublicRu,
 };
 
 export default ru;
