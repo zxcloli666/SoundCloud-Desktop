@@ -31,6 +31,7 @@ function writeConfig(out) {
 }
 
 function writeManifest(dir, version) {
+  const tagBase = `https://github.com/${repository}/releases/download/${encodeURIComponent(version)}`;
   const files = readdirSync(dir);
   const platforms = {};
   for (const file of files) {
@@ -39,7 +40,7 @@ function writeManifest(dir, version) {
     if (!target || !existsSync(sigPath)) continue;
     const entry = {
       signature: readFileSync(sigPath, 'utf8').trim(),
-      url: mirrored(manifestMirror, `${downloadBase}/${encodeURIComponent(file)}`),
+      url: mirrored(manifestMirror, `${tagBase}/${encodeURIComponent(file)}`),
     };
     for (const key of target.keys) platforms[key] = entry;
   }
