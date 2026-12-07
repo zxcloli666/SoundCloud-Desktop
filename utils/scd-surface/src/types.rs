@@ -1,4 +1,5 @@
 use scd_paint::LayerId;
+use tao::window::Window;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -101,6 +102,28 @@ pub struct MonitorInfo {
     pub height: u32,
     pub scale_factor: f64,
     pub is_primary: bool,
+}
+
+impl MonitorInfo {
+    pub(crate) fn from_window(window: &Window) -> Vec<Self> {
+        let primary = window.primary_monitor().map(|m| m.position());
+        window
+            .available_monitors()
+            .map(|m| {
+                let pos = m.position();
+                let sz = m.size();
+                Self {
+                    name: m.name(),
+                    x: pos.x,
+                    y: pos.y,
+                    width: sz.width,
+                    height: sz.height,
+                    scale_factor: m.scale_factor(),
+                    is_primary: primary == Some(pos),
+                }
+            })
+            .collect()
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

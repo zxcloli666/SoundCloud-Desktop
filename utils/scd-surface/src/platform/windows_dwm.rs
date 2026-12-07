@@ -3,9 +3,9 @@ use std::mem::size_of_val;
 
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::Dwm::{
-    DWMSBT_MAINWINDOW, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE,
-    DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND,
-    DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
+    DWMSBT_MAINWINDOW, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE,
+    DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE,
+    DWMWCP_DONOTROUND, DWMWCP_ROUND, DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
 };
 use windows::Win32::UI::Controls::MARGINS;
 
@@ -33,8 +33,19 @@ pub(crate) fn apply_dwm_material(
     if build < WIN11_21H2_BUILD {
         return;
     }
+    let wants_backdrop = allow_backdrop
+        && build >= WIN11_22H2_BUILD
+        && matches!(
+            material,
+            WindowMaterial::Acrylic | WindowMaterial::Mica | WindowMaterial::Auto
+        );
     let dark_val = i32::from(dark);
-    let corner = DWMWCP_ROUND;
+    let corner = if wants_backdrop {
+        DWMWCP_ROUND
+    } else {
+        DWMWCP_DONOTROUND
+    };
+    let no_border = DWMWA_COLOR_NONE;
     unsafe {
         let _ = DwmSetWindowAttribute(
             hwnd,
@@ -48,20 +59,38 @@ pub(crate) fn apply_dwm_material(
             (&raw const corner).cast::<c_void>(),
             size_of_val(&corner) as u32,
         );
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_BORDER_COLOR,
+            (&raw const no_border).cast::<c_void>(),
+            size_of_val(&no_border) as u32,
+        );
     }
     if build < WIN11_22H2_BUILD || !allow_backdrop {
         return;
     }
-    let backdrop = match material {
-        WindowMaterial::Acrylic | WindowMaterial::Auto => DWMSBT_TRANSIENTWINDOW,
-        WindowMaterial::Mica => DWMSBT_MAINWINDOW,
-        _ => DWMSBT_NONE,
+    let backdrop = if wants_backdrop {
+        match material {
+            WindowMaterial::Mica => DWMSBT_MAINWINDOW,
+            _ => DWMSBT_TRANSIENTWINDOW,
+        }
+    } else {
+        DWMSBT_NONE
     };
-    let margins = MARGINS {
-        cxLeftWidth: -1,
-        cxRightWidth: -1,
-        cyTopHeight: -1,
-        cyBottomHeight: -1,
+    let margins = if wants_backdrop {
+        MARGINS {
+            cxLeftWidth: -1,
+            cxRightWidth: -1,
+            cyTopHeight: -1,
+            cyBottomHeight: -1,
+        }
+    } else {
+        MARGINS {
+            cxLeftWidth: 0,
+            cxRightWidth: 0,
+            cyTopHeight: 0,
+            cyBottomHeight: 0,
+        }
     };
     unsafe {
         let _ = DwmExtendFrameIntoClientArea(hwnd, &margins);

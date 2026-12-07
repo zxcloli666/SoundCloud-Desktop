@@ -11,20 +11,21 @@ use tao::window::Window;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Shell::{RemoveWindowSubclass, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GWL_EXSTYLE, GetWindowLongPtrW, HWND_NOTOPMOST, HWND_TOPMOST, SW_HIDE, SW_SHOW,
+    GWL_EXSTYLE, GWL_STYLE, GetWindowLongPtrW, HWND_NOTOPMOST, HWND_TOPMOST, SW_HIDE, SW_SHOW,
     SW_SHOWNOACTIVATE, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowLongPtrW,
-    SetWindowPos, ShowWindow, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP,
-    WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT,
+    SetWindowPos, ShowWindow, WS_BORDER, WS_CAPTION, WS_DLGFRAME, WS_EX_APPWINDOW,
+    WS_EX_CLIENTEDGE, WS_EX_DLGMODALFRAME, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+    WS_EX_TRANSPARENT, WS_EX_WINDOWEDGE, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
 };
 
 use crate::a11y::{A11yShared, CallbackActionHandler, SharedActivation};
-use crate::platform::windows_dcomp::DCompPresenter;
+use crate::platform::windows_dcomp::{DCompPresenter, DCompSeed};
 use crate::platform::windows_dwm::{WIN11_22H2_BUILD, apply_dwm_material, windows_build_number};
 use crate::platform::windows_layered::LayeredPresenter;
 use crate::platform::windows_pacer::{SUBCLASS_ID, SubclassFlags, WindowsPacer, subclass_proc};
 use crate::types::{
-    A11yAction, PresentMode, SurfaceCapabilities, SurfaceConfig, SurfaceError, SurfaceEvent,
-    WindowMaterial, WindowMode,
+    A11yAction, SurfaceCapabilities, SurfaceConfig, SurfaceError, SurfaceEvent, WindowMaterial,
+    WindowMode,
 };
 
 enum Presenter {
@@ -54,6 +55,7 @@ impl PlatformSurface {
         proxy: EventLoopProxy<SurfaceEvent>,
         shared_a11y: Arc<Mutex<A11yShared>>,
         on_a11y: Arc<dyn Fn(A11yAction) + Send + Sync>,
+        dcomp_seed: Option<DCompSeed>,
     ) -> Result<Self, SurfaceError> {
         let handle = window
             .window_handle()
@@ -64,22 +66,14 @@ impl PlatformSurface {
         };
         let build = windows_build_number();
         let size = window.inner_size();
-        let presenter = match config.present_mode {
-            PresentMode::Compatibility => Presenter::Layered(LayeredPresenter::new(hwnd)),
-            PresentMode::Auto => match DCompPresenter::new(hwnd, size.width, size.height) {
-                Ok(dc) => {
-                    unsafe {
-                        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-                        let _ = SetWindowLongPtrW(
-                            hwnd,
-                            GWL_EXSTYLE,
-                            ex | WS_EX_NOREDIRECTIONBITMAP.0 as isize,
-                        );
-                    }
-                    Presenter::DComp(dc)
-                }
-                Err(_) => Presenter::Layered(LayeredPresenter::new(hwnd)),
-            },
+        let presenter = match dcomp_seed {
+            Some(seed) => Presenter::DComp(DCompPresenter::from_seed(
+                seed,
+                hwnd,
+                size.width,
+                size.height,
+            )?),
+            None => Presenter::Layered(LayeredPresenter::new(hwnd)),
         };
 
         let flags = Arc::new(SubclassFlags {
@@ -227,12 +221,22 @@ impl PlatformSurface {
 
     fn apply_window_styles(&self) {
         unsafe {
+            let mut style = GetWindowLongPtrW(self.hwnd, GWL_STYLE);
+            let chrome =
+                (WS_CAPTION.0 | WS_THICKFRAME.0 | WS_BORDER.0 | WS_DLGFRAME.0 | WS_SYSMENU.0)
+                    as isize;
+            style = (style & !chrome) | WS_POPUP.0 as isize;
+            let _ = SetWindowLongPtrW(self.hwnd, GWL_STYLE, style);
+
             let mut ex = GetWindowLongPtrW(self.hwnd, GWL_EXSTYLE);
             let managed = (WS_EX_NOACTIVATE.0
                 | WS_EX_TOPMOST.0
                 | WS_EX_TOOLWINDOW.0
                 | WS_EX_APPWINDOW.0
-                | WS_EX_TRANSPARENT.0) as isize;
+                | WS_EX_TRANSPARENT.0
+                | WS_EX_WINDOWEDGE.0
+                | WS_EX_CLIENTEDGE.0
+                | WS_EX_DLGMODALFRAME.0) as isize;
             ex &= !managed;
             ex |= if self.mode == WindowMode::OverlayNoFocus {
                 (WS_EX_NOACTIVATE.0 | WS_EX_TOPMOST.0 | WS_EX_TOOLWINDOW.0) as isize

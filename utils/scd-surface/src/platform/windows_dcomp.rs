@@ -18,7 +18,27 @@ use windows::Win32::Graphics::Dxgi::IDXGIDevice;
 use windows::core::Interface;
 
 use crate::dirty::{PixelRect, copy_rgba_to_bgra_packed, logical_damage_to_pixels};
-use crate::types::SurfaceError;
+use crate::types::{PresentMode, SurfaceError};
+
+pub(crate) struct DCompSeed {
+    device: ID3D11Device,
+    context: ID3D11DeviceContext,
+    dcomp: IDCompositionDevice,
+}
+
+pub(crate) fn prepare_dcomp(present_mode: PresentMode) -> Option<DCompSeed> {
+    if present_mode == PresentMode::Compatibility {
+        return None;
+    }
+    let (device, context) = create_d3d11_device().ok()?;
+    let dxgi_device: IDXGIDevice = device.cast().ok()?;
+    let dcomp: IDCompositionDevice = unsafe { DCompositionCreateDevice(&dxgi_device).ok()? };
+    Some(DCompSeed {
+        device,
+        context,
+        dcomp,
+    })
+}
 
 pub(crate) struct DCompPresenter {
     _device: ID3D11Device,
@@ -34,17 +54,19 @@ pub(crate) struct DCompPresenter {
 }
 
 impl DCompPresenter {
-    pub(crate) fn new(hwnd: HWND, width: u32, height: u32) -> Result<Self, SurfaceError> {
+    pub(crate) fn from_seed(
+        seed: DCompSeed,
+        hwnd: HWND,
+        width: u32,
+        height: u32,
+    ) -> Result<Self, SurfaceError> {
         let w = width.max(1);
         let h = height.max(1);
-        let (device, context) = create_d3d11_device()?;
-        let dxgi_device: IDXGIDevice = device
-            .cast()
-            .map_err(|e| SurfaceError::Present(e.to_string()))?;
-        let dcomp: IDCompositionDevice = unsafe {
-            DCompositionCreateDevice(&dxgi_device)
-                .map_err(|e| SurfaceError::Present(e.to_string()))?
-        };
+        let DCompSeed {
+            device,
+            context,
+            dcomp,
+        } = seed;
         let target = unsafe {
             dcomp
                 .CreateTargetForHwnd(hwnd, true)

@@ -48,12 +48,15 @@ impl SurfaceWindow {
             builder = builder.with_position(LogicalPosition::new(x, y));
         }
         #[cfg(target_os = "windows")]
-        {
+        let dcomp_seed = {
             use tao::platform::windows::WindowBuilderExtWindows;
-            builder = builder.with_skip_taskbar(
-                config.skip_taskbar || config.mode == WindowMode::OverlayNoFocus,
-            );
-        }
+            let seed = crate::platform::prepare_dcomp(config.present_mode);
+            builder = builder
+                .with_skip_taskbar(config.skip_taskbar || config.mode == WindowMode::OverlayNoFocus)
+                .with_undecorated_shadow(false)
+                .with_no_redirection_bitmap(seed.is_some());
+            seed
+        };
         #[cfg(target_os = "linux")]
         {
             use tao::platform::unix::WindowBuilderExtUnix;
@@ -78,6 +81,16 @@ impl SurfaceWindow {
             let _ = a11y_proxy.send_event(SurfaceEvent::A11y(act));
         });
 
+        #[cfg(target_os = "windows")]
+        let platform = PlatformSurface::new(
+            &window,
+            &config,
+            proxy,
+            Arc::clone(&shared_a11y),
+            on_a11y,
+            dcomp_seed,
+        )?;
+        #[cfg(not(target_os = "windows"))]
         let platform =
             PlatformSurface::new(&window, &config, proxy, Arc::clone(&shared_a11y), on_a11y)?;
 
@@ -268,23 +281,7 @@ impl SurfaceWindow {
     }
 
     pub fn monitors(&self) -> Vec<MonitorInfo> {
-        let primary = self.window.primary_monitor().map(|m| m.position());
-        self.window
-            .available_monitors()
-            .map(|m| {
-                let pos = m.position();
-                let sz = m.size();
-                MonitorInfo {
-                    name: m.name(),
-                    x: pos.x,
-                    y: pos.y,
-                    width: sz.width,
-                    height: sz.height,
-                    scale_factor: m.scale_factor(),
-                    is_primary: primary == Some(pos),
-                }
-            })
-            .collect()
+        MonitorInfo::from_window(&self.window)
     }
 
     pub fn request_redraw(&self) {

@@ -7,7 +7,7 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Dwm::DwmFlush;
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    HTTRANSPARENT, MA_NOACTIVATE, WM_MOUSEACTIVATE, WM_NCDESTROY, WM_NCHITTEST,
+    HTTRANSPARENT, MA_NOACTIVATE, WM_ERASEBKGND, WM_MOUSEACTIVATE, WM_NCDESTROY, WM_NCHITTEST,
 };
 
 use crate::types::SurfaceEvent;
@@ -29,6 +29,7 @@ pub(crate) unsafe extern "system" fn subclass_proc(
 ) -> LRESULT {
     let flags = unsafe { &*(data as *const SubclassFlags) };
     match msg {
+        WM_ERASEBKGND => return LRESULT(1),
         WM_MOUSEACTIVATE if flags.no_activate.load(Ordering::Relaxed) => {
             return LRESULT(MA_NOACTIVATE as isize);
         }

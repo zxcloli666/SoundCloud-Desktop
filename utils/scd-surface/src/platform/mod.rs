@@ -39,3 +39,5 @@ pub(crate) use linux::PlatformSurface;
 pub(crate) use macos::PlatformSurface;
 #[cfg(target_os = "windows")]
 pub(crate) use windows::PlatformSurface;
+#[cfg(target_os = "windows")]
+pub(crate) use windows_dcomp::prepare_dcomp;

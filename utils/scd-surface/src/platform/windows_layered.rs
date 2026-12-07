@@ -4,6 +4,7 @@ use std::ptr;
 
 use scd_paint::Rect;
 use windows::Win32::Foundation::{COLORREF, HWND, POINT, RECT, SIZE};
+use windows::Win32::Graphics::Dwm::{DWM_BB_ENABLE, DWM_BLURBEHIND, DwmEnableBlurBehindWindow};
 use windows::Win32::Graphics::Gdi::{
     AC_SRC_ALPHA, AC_SRC_OVER, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION,
     CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, GetDC, HBITMAP,
@@ -44,7 +45,14 @@ pub(crate) struct LayeredPresenter {
 
 impl LayeredPresenter {
     pub(crate) fn new(hwnd: HWND) -> Self {
+        let bb = DWM_BLURBEHIND {
+            dwFlags: DWM_BB_ENABLE,
+            fEnable: false.into(),
+            hRgnBlur: windows::Win32::Graphics::Gdi::HRGN::default(),
+            fTransitionOnMaximized: false.into(),
+        };
         unsafe {
+            let _ = DwmEnableBlurBehindWindow(hwnd, &bb);
             let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
             let _ = SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_LAYERED.0 as isize);
         }
@@ -108,7 +116,7 @@ impl LayeredPresenter {
             cbSize: size_of::<UPDATELAYEREDWINDOWINFO>() as u32,
             hdcDst: screen_dc,
             pptDst: ptr::null(),
-            psize: &size,
+            psize: if self.full_needed { &size } else { ptr::null() },
             hdcSrc: backing.mem_dc,
             pptSrc: &src_pt,
             crKey: COLORREF(0),
