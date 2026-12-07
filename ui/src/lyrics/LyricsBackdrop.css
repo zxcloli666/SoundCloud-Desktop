@@ -1,0 +1,30 @@
+.ly-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.ly-backdrop__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.ly-backdrop__wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.78;
+  transform: scale(1.08) translateZ(0);
+}
+
+.ly-backdrop__art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.3;
+  transform: scale(1.2) translateZ(0);
+}

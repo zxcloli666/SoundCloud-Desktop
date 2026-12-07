@@ -49,9 +49,10 @@ const ORB_COLORS = [
 ] as const;
 
 export const AuthBackdrop = memo(function AuthBackdrop() {
-  const perfMode = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const light = useSlice('ui.perf', (p) => p?.light ?? false);
+  const ratio = useSlice('ui.perf', (p) => p?.authStarRatio ?? 1);
 
-  if (perfMode === 'light') {
+  if (light) {
     return (
       <div className="au-backdrop" aria-hidden="true">
         <div className="au-orb--flat" />
@@ -59,7 +60,6 @@ export const AuthBackdrop = memo(function AuthBackdrop() {
     );
   }
 
-  const ratio = perfMode === 'medium' ? 0.5 : 1;
   const dots = DOT_SEEDS.slice(0, Math.round(DOT_SEEDS.length * ratio));
   const stars = STAR_SEEDS.slice(0, Math.round(STAR_SEEDS.length * ratio));
 

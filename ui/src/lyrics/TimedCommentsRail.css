@@ -1,0 +1,142 @@
+.ly-tc-wrap {
+  flex: 1;
+  min-height: 0;
+  padding: 0 32px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ly-tc-wrap--compact {
+  padding: 0;
+  max-height: 360px;
+}
+
+.ly-tc-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 32vh 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  mask-image: linear-gradient(transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.ly-tc-wrap--compact .ly-tc-scroll {
+  padding: 12px 4px;
+  gap: 8px;
+}
+
+.ly-tc-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ly-tc-row {
+  position: relative;
+  transition:
+    transform 260ms var(--ease-apple),
+    opacity 260ms var(--ease-apple),
+    filter 260ms var(--ease-apple);
+}
+
+.ly-tc-card {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.06);
+  background: rgb(var(--ink) / 0.045);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.ly-tc-card:hover {
+  background: rgb(var(--ink) / 0.07);
+}
+
+.ly-tc-row[data-state="past"] .ly-tc-card {
+  background: rgb(var(--ink) / 0.025);
+  border-color: rgb(var(--ink) / 0.04);
+}
+
+.ly-tc-row[data-state="active"] .ly-tc-card {
+  background: linear-gradient(135deg, rgb(var(--ink) / 0.14), rgb(var(--ink) / 0.08));
+  border-color: color-mix(in srgb, var(--color-accent) 36%, rgb(var(--ink) / 0.14));
+  box-shadow: 0 16px 36px rgb(var(--shade) / calc(0.28 * var(--shade-alpha)));
+}
+
+.ly-tc-card__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.ly-tc-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ly-tc-card__name {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ly-tc-card__ts {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.35);
+  flex-shrink: 0;
+}
+
+.ly-tc-row[data-state="active"] .ly-tc-card__ts {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.ly-tc-card__age {
+  margin-left: auto;
+  font-size: 10px;
+  color: rgb(var(--ink) / 0.24);
+  flex-shrink: 0;
+}
+
+.ly-tc-card__text {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgb(var(--ink) / 0.65);
+  word-break: break-word;
+  user-select: text;
+}
+
+.ly-tc-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px 24px;
+  color: rgb(var(--ink) / 0.35);
+  text-align: center;
+}
+
+.ly-tc-empty p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}

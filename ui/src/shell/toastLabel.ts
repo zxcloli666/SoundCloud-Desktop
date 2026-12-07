@@ -91,6 +91,8 @@ const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'updater.up_to_date': 'stUpdatesUpToDate',
   'updater.failed': 'stUpdatesFailed',
   'tray.close_save_failed': 'closePromptSaveFailed',
+  'lyrics.save_refused': 'lySaveRefused',
+  'lyrics.reset_failed': 'lyResetFailed',
 };
 
 export function toastLabel(

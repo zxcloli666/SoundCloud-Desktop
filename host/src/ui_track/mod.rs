@@ -22,7 +22,7 @@ pub use self::args::{
     TrackMountArgs, TrackPlaySimilarArgs, TrackPostCommentArgs, TrackReactMomentArgs,
     TrackRetryArgs, TrackRetryScope, TrackSeekArgs, TrackSharingArgs, TrackUrnArg,
 };
-use self::controller::TrackController;
+pub(crate) use self::controller::TrackController;
 pub use self::controller::TrackSlices;
 pub use self::types::{
     MomentEmojiCount, MomentMarkView, TrackCreditItem, TrackCreditKind, TrackHeroView,

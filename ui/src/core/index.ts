@@ -13,6 +13,7 @@ export { login } from './session';
 export {
   type ConnectionStatus,
   connect,
+  listenStream,
   onEvent,
   reconnect,
   useConnectionStatus,

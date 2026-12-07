@@ -1,0 +1,71 @@
+.ly-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ly-ctrl__btn {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.38);
+  cursor: pointer;
+  outline: none;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+.ly-ctrl__btn.is-sm {
+  width: 36px;
+  height: 36px;
+}
+
+.ly-ctrl__btn.is-skip {
+  width: 40px;
+  height: 40px;
+  color: rgb(var(--ink) / 0.65);
+}
+
+.ly-ctrl__btn:hover {
+  color: rgb(var(--ink) / 0.9);
+  background: rgb(var(--ink) / 0.08);
+}
+
+.ly-ctrl__btn.is-accent {
+  color: var(--color-accent);
+}
+
+.ly-ctrl__btn.is-danger {
+  color: rgb(var(--bad));
+}
+
+.ly-ctrl__play {
+  width: 56px;
+  height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0b0b0e;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  transition: transform 180ms var(--ease-apple);
+}
+
+.ly-ctrl__play:hover {
+  transform: scale(1.05);
+}
+
+.ly-ctrl__play:active {
+  transform: scale(0.95);
+}

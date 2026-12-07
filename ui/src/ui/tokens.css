@@ -1,3 +1,25 @@
+:root {
+  --color-accent: #ff5500;
+  --color-accent-hover: #ff7324;
+  --color-accent-contrast: #ffffff;
+  --accent-rgb: 255 85 0;
+  --color-superlike-from: #ffd166;
+  --color-superlike-via: #ff7a59;
+  --color-superlike-to: #ff3d81;
+  --glass-blur: 40px;
+  --glass-blur-strong: 60px;
+  --glass-blur-soft: 28px;
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
+    system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --dock-height: 110px;
+  --right-dock: 0px;
+  --right-float: 0px;
+}
+
 :root,
 [data-scheme="dark"] {
   color-scheme: dark;
@@ -16,20 +38,10 @@
   --info-hi: 96 165 250;
   --star-from: 245 184 61;
   --star-to: 255 107 26;
-  --color-accent: #ff5500;
-  --color-accent-hover: #ff7324;
-  --color-accent-contrast: #ffffff;
-  --accent-rgb: 255 85 0;
   --color-accent-selection: rgb(var(--accent-rgb) / 0.3);
   --color-accent-glow: rgb(var(--accent-rgb) / var(--glow-alpha));
-  --color-superlike-from: #ffd166;
-  --color-superlike-via: #ff7a59;
-  --color-superlike-to: #ff3d81;
   --bg-primary: #08080a;
   --bg-titlebar: rgb(var(--paper) / 0.95);
-  --glass-blur: 40px;
-  --glass-blur-strong: 60px;
-  --glass-blur-soft: 28px;
   --color-bg-glass: rgb(var(--ink) / 0.03);
   --color-bg-glass-hover: rgb(var(--ink) / 0.06);
   --color-bg-glass-active: rgb(var(--ink) / 0.09);
@@ -38,12 +50,6 @@
   --color-text-primary: rgb(var(--ink) / 0.92);
   --color-text-secondary: rgb(var(--ink) / calc(0.55 * (1 + var(--ink-lift) * 0.45)));
   --color-text-tertiary: rgb(var(--ink) / calc(0.28 * (1 + var(--ink-lift) * 0.75)));
-  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1);
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
-    system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ui-text: rgb(var(--ink) / 0.94);
   --ui-muted: rgb(var(--ink) / 0.56);
   --ui-subtle: rgb(var(--ink) / 0.38);
@@ -76,9 +82,6 @@
   --ui-vu-bg: rgb(8 8 12 / 0.72);
   --ui-vu-border: rgb(255 255 255 / 0.14);
   --ui-spinner-track: rgb(255 255 255 / 0.28);
-  --dock-height: 110px;
-  --right-dock: 0px;
-  --right-float: 0px;
 }
 
 [data-scheme="white"] {

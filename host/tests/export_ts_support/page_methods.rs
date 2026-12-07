@@ -73,6 +73,17 @@ pub const TRACK_METHODS: &[&str] = &[
     "ui.track_edit",
     "ui.track_set_sharing",
     "ui.track_delete",
+    "ui.lyrics_open_panel",
+    "ui.lyrics_set_tab",
+    "ui.lyrics_set_right_open",
+    "ui.lyrics_toggle_right",
+    "ui.lyrics_set_split",
+    "ui.lyrics_editor_open",
+    "ui.lyrics_editor_set_tab",
+    "ui.lyrics_editor_close",
+    "ui.lyrics_editor_reset",
+    "ui.lyrics_editor_paste",
+    "ui.lyrics_editor_apply",
 ];
 
 pub const PLAYLIST_ALBUM_METHODS: &[&str] = &[

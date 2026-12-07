@@ -54,6 +54,7 @@
 .ui-vload__ring {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   animation: ui-vload-spin 1.4s linear infinite;
 }
 
@@ -65,4 +66,36 @@ html[data-perf="light"] .ui-vload__ring {
   to {
     transform: rotate(360deg);
   }
+}
+
+:is(
+  [data-ui="app"]:has(> [data-ui="lyrics"][data-settled]) > .under-lyrics,
+  [data-video-opaque="player-background"] [data-ui="lyrics-backdrop"],
+  [data-video-opaque="player-cover"] :has(> [data-place="player-cover"] > video) > img,
+  [data-video-opaque="player-view"] [data-ui="lyrics"] > *,
+  [data-video-opaque="moments"] :has(> [data-place="moments"] > video) > img,
+  [data-video-opaque="room"]
+    :has(> [data-ui="track-cover-video"]:not([data-leaving]) > [data-place="room"] > video)
+    > img
+) {
+  visibility: hidden;
+  content-visibility: hidden;
+}
+
+:is(
+    [data-ui="app"]:has(> [data-ui="lyrics"][data-settled]) > .under-lyrics,
+    [data-video-opaque="player-background"] [data-ui="lyrics-backdrop"],
+    [data-video-opaque="player-cover"] :has(> [data-place="player-cover"] > video) > img,
+    [data-video-opaque="player-view"] [data-ui="lyrics"] > *,
+    [data-video-opaque="moments"] :has(> [data-place="moments"] > video) > img,
+    [data-video-opaque="room"]
+      :has(> [data-ui="track-cover-video"]:not([data-leaving]) > [data-place="room"] > video)
+      > img
+  )
+  * {
+  animation-play-state: paused;
+}
+
+[data-video-opaque="player-view"] :has(> * > * > [data-place="player-view"]) {
+  backdrop-filter: none;
 }

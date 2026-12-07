@@ -7,17 +7,6 @@
   overflow: hidden;
 }
 
-.mo-glow {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 60% 50% at 30% 45%,
-    color-mix(in srgb, var(--color-accent) 14%, transparent),
-    transparent 70%
-  );
-}
-
 .mo-top {
   position: relative;
   z-index: 10;

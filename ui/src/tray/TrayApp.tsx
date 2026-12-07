@@ -15,19 +15,13 @@ import { DeckVolume } from './DeckVolume';
 type SurfacePrefs = {
   opacity: number | null;
   solid: boolean;
-  perfMode: string | undefined;
 };
 
 function sameSurface(a: SurfacePrefs, b: SurfacePrefs): boolean {
-  return a.opacity === b.opacity && a.solid === b.solid && a.perfMode === b.perfMode;
+  return a.opacity === b.opacity && a.solid === b.solid;
 }
 
-function stockOpacity(perfMode: string | undefined): number {
-  return perfMode === 'light' ? 0.92 : 0.82;
-}
-
-function applySurface(prefs: SurfacePrefs) {
-  const stock = stockOpacity(prefs.perfMode);
+function applySurface(prefs: SurfacePrefs, stock: number) {
   const alpha = prefs.opacity ?? stock;
   const root = document.documentElement;
   root.style.setProperty('--tp-card-fade', String(Math.min(1, alpha / stock)));
@@ -56,10 +50,10 @@ export function TrayApp() {
     (s): SurfacePrefs => ({
       opacity: s?.miniPlayerOpacity ?? null,
       solid: s?.miniPlayerSolid ?? false,
-      perfMode: s?.perfMode,
     }),
     sameSurface,
   );
+  const stockOpacity = useSlice('ui.perf', (p) => p?.trayStockOpacity ?? 0.82);
 
   const auraColor = useSlice('palette.current', (p) => {
     const cover = p?.cover;
@@ -70,8 +64,8 @@ export function TrayApp() {
   });
 
   useEffect(() => {
-    applySurface(surface);
-  }, [surface]);
+    applySurface(surface, stockOpacity);
+  }, [surface, stockOpacity]);
 
   useEffect(() => {
     const report = () => {

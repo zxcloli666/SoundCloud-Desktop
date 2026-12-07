@@ -4,9 +4,11 @@ import type { MomentCardView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { navigate } from '../router';
 import {
+  AlertCircleIcon,
   HeadphonesIcon,
   HeartIcon,
   imageProxyUrl,
+  LoaderIcon,
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
@@ -34,12 +36,21 @@ const MomentLikeLeaf = memo(function MomentLikeLeaf({ urn }: { urn: string }) {
   );
 });
 
-const CoverOverlay = memo(function CoverOverlay({ urn, failed }: { urn: string; failed: boolean }) {
+const CoverOverlay = memo(function CoverOverlay({
+  urn,
+  loading,
+  failed,
+}: {
+  urn: string;
+  loading: boolean;
+  failed: boolean;
+}) {
   const t = useT();
   const playing = useSlice(
     'player.preview',
     (p) => p?.phase === 'playing' && p.kind === 'moment' && p.urn === urn,
   );
+  const buffering = loading && !playing && !failed;
   return (
     <>
       <span
@@ -47,7 +58,18 @@ const CoverOverlay = memo(function CoverOverlay({ urn, failed }: { urn: string; 
         className={playing ? 'mo-cover__scrim is-playing' : 'mo-cover__scrim'}
       >
         {failed ? (
-          <span className="mo-cover__failed">{t('moFailed')}</span>
+          <span className="mo-cover__failed">
+            <AlertCircleIcon size={18} />
+            <span>{t('moFailed')}</span>
+          </span>
+        ) : buffering ? (
+          <span
+            className="mo-cover__btn is-loading"
+            role="status"
+            aria-label={t('trLyricsLoading')}
+          >
+            <LoaderIcon size={28} className="mo-cover__spin" />
+          </span>
         ) : (
           <span className={playing ? 'mo-cover__btn is-playing' : 'mo-cover__btn'}>
             {playing ? <PauseIcon size={28} /> : <PlayIcon size={28} />}
@@ -96,7 +118,7 @@ export const MomentCard = memo(function MomentCard({
             </span>
           )}
           <VideoSlot host="moments" active={card.hasVideo} />
-          <CoverOverlay urn={card.urn} failed={card.failed} />
+          <CoverOverlay urn={card.urn} loading={card.loading} failed={card.failed} />
           <VideoLoadMark host="moments" className="mo-cover__vload" />
           {card.handed && (
             <span data-scheme="dark" className="mo-cover__handed">

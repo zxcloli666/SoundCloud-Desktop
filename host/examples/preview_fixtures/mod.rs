@@ -206,7 +206,9 @@ pub fn answer(hit: &Hit) -> Reply {
                 .rsplit([':', 'A'])
                 .next()
                 .and_then(|s| s.parse::<u64>().ok());
-            let samples = if bulk_num.is_some() || track_id.is_some_and(|tid| tid >= 10_000) {
+            let samples = if track_id.is_some_and(|tid| (60_000..60_500).contains(&tid)) {
+                ascii_samples(120_000)
+            } else if bulk_num.is_some() || track_id.is_some_and(|tid| tid >= 10_000) {
                 0x0000_2000
             } else if let Some(seed) = track_id.and_then(|tid| SEEDS.iter().find(|s| s.id == tid)) {
                 ascii_samples(seed.duration_ms)

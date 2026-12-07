@@ -38,16 +38,19 @@ mod ui_home;
 mod ui_hover;
 mod ui_import;
 mod ui_library;
+mod ui_lyrics;
 mod ui_menu;
 mod ui_moments;
 mod ui_netcheck;
 mod ui_offline;
+mod ui_perf;
 mod ui_picker;
 mod ui_player;
 mod ui_playlist;
 mod ui_queue;
 mod ui_recap;
 mod ui_register;
+mod ui_scene;
 mod ui_search;
 mod ui_selection;
 mod ui_settings;
@@ -130,6 +133,13 @@ pub use ui_library::{
     LibraryToggleBlockArgs, LibraryTrackItem, LibraryUserItem, LibraryWaitRail,
     UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY, UI_LIBRARY_LAYOUT_KEY,
 };
+pub use ui_lyrics::{
+    LYRICS_SPLIT_DEFAULT, LYRICS_SPLIT_MAX, LYRICS_SPLIT_MIN, LyricsEditorApplyArgs,
+    LyricsEditorBusy, LyricsEditorFailure, LyricsEditorOpenArgs, LyricsEditorPasteArgs,
+    LyricsEditorResetArgs, LyricsEditorTab, LyricsEditorTabArgs, LyricsEditorView,
+    LyricsPanelOpenArgs, LyricsPanelRightArgs, LyricsPanelSplitArgs, LyricsPanelTab,
+    LyricsPanelTabArgs, LyricsPanelView, UI_LYRICS_EDITOR_KEY, UI_LYRICS_PANEL_KEY,
+};
 pub use ui_menu::{
     ContextMenuGroup, ContextMenuHeader, ContextMenuItem, ContextMenuView, MenuCopyDoneArgs,
     MenuCopyKind, MenuIcon, MenuRunOutcome, OpenPlaylistMenuArgs, OpenTrackMenuArgs, RunMenuArgs,
@@ -152,6 +162,7 @@ pub use ui_offline::{
     UI_OFFLINE_COLLECTIONS_KEY, UI_OFFLINE_FORGE_KEY, UI_OFFLINE_HEAD_KEY, UI_OFFLINE_LIST_KEY,
     UI_OFFLINE_STORAGE_KEY, UI_OFFLINE_TOOLBAR_KEY,
 };
+pub use ui_perf::{PerfView, UI_PERF_KEY, compute_perf, perf_from};
 pub use ui_picker::{
     PickerCreateArgs, PickerPlaceArgs, PickerPlaylistItem, PickerQueryArgs, PickerToggleArgs,
     PlaylistPickerView, UI_PLAYLIST_PICKER_KEY,
@@ -177,6 +188,10 @@ pub use ui_queue::{
 pub use ui_recap::{
     RecapGotoArgs, RecapHeldArgs, RecapMountArgs, RecapShareArgs, RecapStepArgs, RecapView,
     UI_RECAP_KEY,
+};
+pub use ui_scene::{
+    AmbientSceneView, DeckSceneMotion, DeckSceneView, GlowSceneView, MomentsSceneView,
+    UI_SCENE_AMBIENT_KEY, UI_SCENE_DECK_KEY, UI_SCENE_GLOW_KEY, UI_SCENE_MOMENTS_KEY,
 };
 pub use ui_search::{
     SearchCollectionItem, SearchCollectionKind, SearchCollectionsView, SearchEntityChip,

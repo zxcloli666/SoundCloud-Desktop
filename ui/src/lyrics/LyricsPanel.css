@@ -1,0 +1,67 @@
+.ly-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #08080a;
+  color: rgb(var(--ink));
+  animation: ly-panel-in 420ms var(--ease-apple) both;
+}
+
+html[data-perf="light"] .ly-panel {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ly-panel {
+    animation: none;
+  }
+}
+
+@keyframes ly-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ly-panel__split {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  padding-top: 64px;
+  isolation: isolate;
+}
+
+.ly-panel__cell {
+  min-width: 0;
+  min-height: 0;
+}
+
+.ly-panel__pane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ly-panel__focus {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  min-height: 0;
+  padding-top: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}

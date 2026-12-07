@@ -88,7 +88,26 @@
   transform: scale(1);
 }
 
+.mo-cover__btn.is-loading {
+  background: rgb(0 0 0 / 0.56);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+}
+
+.mo-cover__spin {
+  animation: mo-spin 0.9s linear infinite;
+}
+
+@keyframes mo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .mo-cover__failed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 16px;
   border-radius: 999px;
   background: rgb(0 0 0 / 0.72);
@@ -137,6 +156,10 @@
   background: #fff;
   transform-origin: bottom;
   animation: mo-eq 0.9s ease-in-out infinite alternate;
+}
+
+html[data-perf="light"] .mo-eq i {
+  animation: none;
 }
 
 @keyframes mo-eq {

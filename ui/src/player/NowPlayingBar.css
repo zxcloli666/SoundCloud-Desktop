@@ -60,7 +60,7 @@ html[data-perf="light"] .npb-glass {
 
 .npb-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: 12px;
 }
@@ -244,6 +244,8 @@ html[data-perf="light"] .npb-glass {
   }
 
   .npb-row .npb-tool-btns {
+    flex-wrap: wrap;
+    max-width: 100%;
     justify-content: center;
     margin-inline: auto;
   }

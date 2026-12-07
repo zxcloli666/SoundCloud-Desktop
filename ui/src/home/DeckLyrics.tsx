@@ -2,11 +2,9 @@ import { memo, useEffect, useRef } from 'react';
 import { startVisibleRaf, useSlice } from '../core';
 import type { LyricLine, PlayerClock } from '../core/gen/rpc';
 import * as store from '../core/store';
-import { extrapolatePosition } from '../ui';
+import { lineProgress } from '../lyrics';
+import { extrapolatePosition, usePerfGates } from '../ui';
 import './DeckLyrics.css';
-
-const FALLBACK_LINE_SEC = 2.6;
-const MIN_LINE_SEC = 0.4;
 
 type ActiveLyric = {
   line?: LyricLine;
@@ -25,11 +23,14 @@ function sameLyric(a: ActiveLyric, b: ActiveLyric): boolean {
 }
 
 function useActiveLyric(urn: string | null): ActiveLyric {
-  const activeIndex = useSlice('lyrics.active', (a) => (a?.track === urn ? (a.line ?? -1) : -1));
+  const lyricsOpen = useSlice('ui.shell', (s) => s?.lyricsOpen ?? false);
+  const activeIndex = useSlice('lyrics.active', (a) =>
+    !lyricsOpen && a?.track === urn ? (a.line ?? -1) : -1,
+  );
   return useSlice(
     (urn ? `lyrics:${urn}` : 'lyrics:') as `lyrics:${string}`,
     (entry): ActiveLyric => {
-      if (!urn || !entry || activeIndex < 0) return { offset: 0 };
+      if (!urn || lyricsOpen || !entry || activeIndex < 0) return { offset: 0 };
       const lines = entry.lines;
       const line = lines[activeIndex];
       if (!line || line.pause || !line.text.trim()) return { offset: entry.offset };
@@ -47,38 +48,24 @@ function useActiveLyric(urn: string | null): ActiveLyric {
   );
 }
 
-const LitLine = memo(function LitLine({
-  line,
-  next,
-  offset,
-  className,
-}: {
-  line: LyricLine;
-  next?: LyricLine;
-  offset: number;
-  className: string;
-}) {
+const LitLine = memo(function LitLine({ line, className }: { line: LyricLine; className: string }) {
   const ref = useRef<HTMLParagraphElement | null>(null);
+  const gates = usePerfGates();
   const chars = Array.from(line.text);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || chars.length === 0) return;
-    const reduced =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      document.documentElement.dataset.perf === 'light';
     const spans = el.children;
-    if (reduced) {
+    if (gates.light || gates.reduced) {
       for (let i = 0; i < spans.length; i += 1) spans[i]?.classList.add('is-lit');
       return;
     }
-    const end = next?.time ?? line.time + FALLBACK_LINE_SEC;
-    const span = Math.max(MIN_LINE_SEC, end - line.time);
     let lastLit = -1;
     const paint = () => {
       const clock = store.get('player.clock') as PlayerClock | undefined;
-      const pos = extrapolatePosition(clock, 0) + offset;
-      const progress = Math.max(0, Math.min(1, (pos - line.time) / span));
+      const pos = extrapolatePosition(clock, 0);
+      const progress = lineProgress(line.marks, pos);
       const lit = Math.ceil(chars.length * progress);
       if (lit !== lastLit) {
         for (let i = 0; i < spans.length; i += 1) {
@@ -88,7 +75,7 @@ const LitLine = memo(function LitLine({
       }
     };
     return startVisibleRaf(paint, { onShow: paint });
-  }, [line.time, next?.time, offset, chars.length]);
+  }, [line.marks, chars.length, gates.light, gates.reduced]);
 
   return (
     <p ref={ref} className={`deck-lyric-in ${className}`}>
@@ -103,13 +90,11 @@ const LitLine = memo(function LitLine({
 
 export const LyricCurrent = memo(function LyricCurrent() {
   const urn = useSlice('ui.player_track', (v) => v?.urn ?? null);
-  const { line, next, offset } = useActiveLyric(urn);
+  const { line } = useActiveLyric(urn);
   if (!urn) return null;
   return (
     <div data-ui="deck-lyric-current" aria-live="polite" className="dk-lyric-cur">
-      {line && (
-        <LitLine key={line.time} line={line} next={next} offset={offset} className="dk-lyric-big" />
-      )}
+      {line && <LitLine key={line.time} line={line} className="dk-lyric-big" />}
     </div>
   );
 });
@@ -131,19 +116,11 @@ export const LyricNext = memo(function LyricNext() {
 
 export const LyricInline = memo(function LyricInline() {
   const urn = useSlice('ui.player_track', (v) => v?.urn ?? null);
-  const { line, next, offset } = useActiveLyric(urn);
+  const { line, next } = useActiveLyric(urn);
   if (!urn) return null;
   return (
     <div data-ui="deck-lyrics" aria-live="polite" className="dk-lyric-inline">
-      {line && (
-        <LitLine
-          key={line.time}
-          line={line}
-          next={next}
-          offset={offset}
-          className="dk-lyric-inline__cur"
-        />
-      )}
+      {line && <LitLine key={line.time} line={line} className="dk-lyric-inline__cur" />}
       {next && <p className="dk-lyric-inline__next">{next.text}</p>}
     </div>
   );

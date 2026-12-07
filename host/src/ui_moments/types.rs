@@ -55,6 +55,7 @@ pub struct MomentCardView {
     pub length_ms: u64,
     pub has_video: bool,
     pub waveform_bars: Vec<f32>,
+    pub loading: bool,
     pub handed: bool,
     pub failed: bool,
 }

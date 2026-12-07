@@ -1,11 +1,10 @@
-import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
+import { memo, type ReactNode, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import type { TrackRating as RatingData, Slices } from '../core/gen/rpc';
-import * as socket from '../core/socket';
-import * as store from '../core/store';
+import type { TrackRating as RatingData } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { navigate } from '../router';
-import { imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, TrackRating } from '../ui';
+import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, TrackRating } from '../ui';
+import { DeckScene } from './scene/DeckScene';
 import './DeckCenter.css';
 
 type HeadingInfo = {
@@ -45,43 +44,6 @@ function sameTitle(a: TitleInfo, b: TitleInfo): boolean {
   );
 }
 
-const DeckScene = memo(function DeckScene() {
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const paint = () => {
-      const el = ref.current;
-      if (!el) return;
-      const p = store.get('palette.current') as Slices['palette.current'] | undefined;
-      const colors = p?.scene?.colors;
-      if (colors && colors.length >= 3) {
-        const c1 = colors[1];
-        const c2 = colors[2];
-        if (c1 && c2) {
-          el.style.setProperty('--scene-a', `rgb(${c1[0]} ${c1[1]} ${c1[2]})`);
-          el.style.setProperty('--scene-b', `rgb(${c2[0]} ${c2[1]} ${c2[2]})`);
-          return;
-        }
-      }
-      el.style.removeProperty('--scene-a');
-      el.style.removeProperty('--scene-b');
-    };
-    const stop = store.listen('palette.current', paint);
-    const release = socket.hold('palette.current');
-    paint();
-    return () => {
-      stop();
-      release();
-    };
-  }, []);
-
-  return (
-    <div ref={ref} aria-hidden="true" data-ui="deck-scene" data-live="false" className="deck-scene">
-      <div className="deck-scene-wash" />
-    </div>
-  );
-});
-
 export const DeckFrame = memo(function DeckFrame({ children }: { children: ReactNode }) {
   const t = useT();
   const opacity = useSlice('settings.desktop', (s) => s?.deckCoverOpacity ?? 1);
@@ -92,22 +54,15 @@ export const DeckFrame = memo(function DeckFrame({ children }: { children: React
       <div className="dk-frame__inner" style={{ opacity }}>
         {children}
       </div>
-      <div data-ui="deck-cover-fade" data-scheme="dark" className="dk-fade">
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.05}
-          value={opacity}
-          aria-label={t('homeCoverOpacity')}
-          onChange={(e) =>
-            void rpc('settings.desktop_patch', { deckCoverOpacity: Number(e.target.value) }).catch(
-              () => {},
-            )
-          }
-          className="dk-fade__range"
-        />
-      </div>
+      <CoverFade
+        value={opacity}
+        onChange={(v) =>
+          void rpc('settings.desktop_patch', { deckCoverOpacity: v }).catch(() => {})
+        }
+        label={t('homeCoverOpacity')}
+        dataUi="deck-cover-fade"
+        className="dk-fade"
+      />
     </div>
   );
 });
@@ -172,7 +127,9 @@ export const DeckCover = memo(function DeckCover() {
         type="button"
         data-ui="deck-cover"
         aria-label={info.title || t('lyrics')}
-        onClick={() => void rpc('ui.toggle_lyrics').catch(() => {})}
+        onClick={() =>
+          void rpc('ui.lyrics_open_panel', { tab: null, rightPanelOpen: false }).catch(() => {})
+        }
         className="dk-cover"
       >
         {src && !failed ? (

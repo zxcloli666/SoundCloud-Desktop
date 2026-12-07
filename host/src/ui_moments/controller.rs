@@ -6,13 +6,12 @@ use serde_json::json;
 use tokio::task::AbortHandle;
 
 use super::build::{BuildInput, RawMoment, build_view};
-use super::effects::{current_share, spawn_play, spawn_waveform};
+use super::effects::{current_share, dispatch_bg, spawn_play, spawn_tint, spawn_waveform};
 use super::state::{MomentsState, abort_opt, replace_task};
 use super::types::MomentsView;
 use crate::ui_collection::helpers::set_if_changed;
 
 const REFILL_AT: usize = 3;
-const PREFETCH_AHEAD: usize = 2;
 const AUTO_FADE_MS: u64 = 1400;
 const SWIPE_FADE_MS: u64 = 450;
 
@@ -54,6 +53,7 @@ impl MomentsController {
             g.start_urn = if mounted { start_urn } else { None };
             g.reset_cursor();
             abort_opt(&mut g.wave_task);
+            abort_opt(&mut g.tint_task);
             g.opened.take()
         };
         let library = app.state::<Library>();
@@ -66,6 +66,7 @@ impl MomentsController {
             library.open(key);
             self.sync(app, AUTO_FADE_MS);
         } else {
+            crate::ui_scene::set_moments_scene(app, None, None);
             let stop = json!({ "fadeMs": 400, "kind": "moment" });
             dispatch_bg(app, "preview.stop", stop);
         }
@@ -103,6 +104,7 @@ impl MomentsController {
             }
             g.index = target;
             g.direction = if delta > 0 { 1 } else { -1 };
+            g.loading_urn = None;
             g.failed_urn = None;
             g.handed_urn = None;
             abort_opt(&mut g.fail_task);
@@ -136,14 +138,28 @@ impl MomentsController {
     pub(crate) fn mark_handed(&self, app: &App, urn: &str) {
         let mut g = self.lock();
         g.handed_urn = Some(urn.to_owned());
+        g.loading_urn = None;
         abort_opt(&mut g.play_task);
         abort_opt(&mut g.fail_task);
         drop(g);
         self.push_only(app);
     }
 
+    pub(crate) fn finish_loading(&self, app: &App, urn: &str) {
+        let mut g = self.lock();
+        if g.loading_urn.as_deref() != Some(urn) {
+            return;
+        }
+        g.loading_urn = None;
+        drop(g);
+        self.push_only(app);
+    }
+
     pub(crate) fn mark_failed(&self, app: &App, urn: String) {
         let mut g = self.lock();
+        if g.loading_urn.as_deref() == Some(urn.as_str()) {
+            g.loading_urn = None;
+        }
         if g.played_urn.as_deref() == Some(urn.as_str()) {
             g.failed_urn = Some(urn);
         }
@@ -157,6 +173,26 @@ impl MomentsController {
         g.waveform_bars = bars;
         drop(g);
         self.push_only(app);
+    }
+
+    pub(crate) fn finish_tint(&self, app: &App, urn: String, colors: [String; 2]) {
+        let active_cover = {
+            let mut g = self.lock();
+            g.tint_for = Some(urn.clone());
+            g.tint_colors = Some(colors.clone());
+            if !g.mounted || g.played_urn.as_deref() != Some(urn.as_str()) {
+                return;
+            }
+            let (_, _, _, items) = super::build::collect_moments(
+                app.store(),
+                &ListKey::Moments {
+                    start: g.start_urn.clone(),
+                },
+            );
+            let idx = g.index.min(items.len().saturating_sub(1));
+            items.get(idx).and_then(|m| m.cover_raw.clone())
+        };
+        crate::ui_scene::set_moments_scene(app, active_cover, Some(colors));
     }
 
     pub(crate) fn still_on(&self, urn: &str) -> bool {
@@ -191,6 +227,7 @@ impl MomentsController {
                 key: &key,
                 index: g.index,
                 direction: g.direction,
+                loading_urn: g.loading_urn.as_deref(),
                 handed_urn: g.handed_urn.as_deref(),
                 failed_urn: g.failed_urn.as_deref(),
                 waveform_for: g.waveform_for.as_deref(),
@@ -203,68 +240,59 @@ impl MomentsController {
         if !app.drawing() {
             return;
         }
-        if let Some(slice) = self
-            .slice
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .as_ref()
-        {
+        let guard = self.slice.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(slice) = guard.as_ref() {
             set_if_changed(slice, view);
         }
     }
 
     pub(crate) fn push_only(&self, app: &App) {
-        let g = self.lock();
-        if g.mounted {
-            let view = Self::build_from(app, &g).0;
-            drop(g);
-            self.push_slice(app, view);
-        }
-    }
-
-    pub(crate) fn sync(&self, app: &App, crossfade_ms: u64) {
-        let (view, items) = {
+        let view = {
             let g = self.lock();
             if !g.mounted {
                 return;
             }
-            Self::build_from(app, &g)
+            Self::build_from(app, &g).0
         };
-        self.push_slice(app, view.clone());
-        let Some(active) = items.get(view.index).cloned() else {
+        self.push_slice(app, view);
+    }
+
+    pub(crate) fn sync(&self, app: &App, crossfade_ms: u64) {
+        let (view, plan) = {
+            let mut g = self.lock();
+            if !g.mounted {
+                return;
+            }
+            let key = ListKey::Moments {
+                start: g.start_urn.clone(),
+            };
+            let (_, _, _, items) = super::build::collect_moments(app.store(), &key);
+            let plan = g.plan_sync(&items, app.drawing());
+            let (view, _) = Self::build_from(app, &g);
+            (view, plan)
+        };
+
+        self.push_slice(app, view);
+        let Some(active) = plan.active else {
+            crate::ui_scene::set_moments_scene(app, None, None);
             return;
         };
-        let (should_play, should_wave) = {
-            let mut g = self.lock();
-            let play = g.played_urn.as_deref() != Some(active.urn.as_str());
-            if play {
-                g.played_urn = Some(active.urn.clone());
-            }
-            let wave = app.drawing()
-                && g.waveform_for.as_deref() != Some(active.urn.as_str())
-                && active.waveform_url.is_some();
-            (play, wave)
-        };
-        if should_wave && let Some(url) = active.waveform_url.clone() {
+        crate::ui_scene::set_moments_scene(app, active.cover_raw.clone(), plan.scene_tint);
+        if plan.should_wave
+            && let Some(url) = active.waveform_url.clone()
+        {
             let handle = spawn_waveform(self, app, active.urn.clone(), url);
             replace_task(&mut self.lock().wave_task, handle);
         }
-        if should_play {
-            let next_videos: Vec<String> = items
-                .iter()
-                .skip(view.index + 1)
-                .take(PREFETCH_AHEAD)
-                .filter_map(|m| m.first_video_url.clone())
-                .collect();
-            let handle = spawn_play(self, app, active, crossfade_ms, next_videos);
+        if plan.should_tint
+            && let Some(url) = active.cover_raw.clone()
+        {
+            let handle = spawn_tint(self, app, active.urn.clone(), url);
+            replace_task(&mut self.lock().tint_task, handle);
+        }
+        if plan.should_play {
+            let handle = spawn_play(self, app, active, crossfade_ms, plan.next_videos);
             replace_task(&mut self.lock().play_task, handle);
         }
     }
-}
-
-fn dispatch_bg(app: &App, rpc: &'static str, args: serde_json::Value) {
-    let app_bg = app.clone();
-    app.runtime().spawn(async move {
-        let _ = app_bg.dispatch(rpc, args).await;
-    });
 }

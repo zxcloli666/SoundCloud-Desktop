@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use sc_app::App;
+use sc_palette::Palette;
 use sc_player::PREVIEW_KEY;
 use sc_waveform::Waveform;
 use serde_json::{Value, json};
@@ -26,6 +27,30 @@ pub(crate) fn spawn_waveform(
             if let Some(wf_bars) = wf.bars(&url, FULL_WAVEFORM_BARS).await {
                 let bars: Vec<f32> = wf_bars.bars.into_iter().map(|v| v as f32).collect();
                 this.finish_waveform(&app_bg, urn, bars);
+            }
+        })
+        .abort_handle()
+}
+
+pub(crate) fn spawn_tint(
+    controller: &MomentsController,
+    app: &App,
+    urn: String,
+    url: String,
+) -> AbortHandle {
+    let this = controller.clone();
+    let app_bg = app.clone();
+    app.runtime()
+        .spawn(async move {
+            let palette = app_bg.state::<Palette>().clone();
+            if let Some(cover) = palette.cover(&url).await {
+                let a = cover.tint_primary;
+                let b = cover.tint_secondary;
+                let colors = [
+                    format!("rgb({} {} {})", a[0], a[1], a[2]),
+                    format!("rgb({} {} {})", b[0], b[1], b[2]),
+                ];
+                this.finish_tint(&app_bg, urn, colors);
             }
         })
         .abort_handle()
@@ -59,6 +84,7 @@ pub(crate) fn spawn_play(
                 )
                 .await;
             if res.is_ok() {
+                this.finish_loading(&app_bg, &item.urn);
                 for url in next_videos {
                     let _ = app_bg.dispatch("video.ahead", json!({ "url": url })).await;
                 }
@@ -99,4 +125,11 @@ pub(crate) fn current_share(app: &App, item: &RawMoment) -> f64 {
         .unwrap_or(0)
         .saturating_sub(item.start_ms);
     (pos as f64 / item.length_ms as f64).clamp(0.0, 1.0)
+}
+
+pub(crate) fn dispatch_bg(app: &App, rpc: &'static str, args: Value) {
+    let app_bg = app.clone();
+    app.runtime().spawn(async move {
+        let _ = app_bg.dispatch(rpc, args).await;
+    });
 }

@@ -36,3 +36,7 @@
 .sh-main[data-scrolling="1"] * {
   pointer-events: none;
 }
+
+.under-lyrics {
+  display: contents;
+}

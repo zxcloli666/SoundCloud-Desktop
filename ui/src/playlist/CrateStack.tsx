@@ -50,11 +50,11 @@ export const CrateStack = memo(function CrateStack({
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
   const t = useT();
-  const perfMode = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const max = useSlice('ui.perf', (p) => p?.crateMaxLayers ?? 5);
+  const light = useSlice('ui.perf', (p) => p?.light ?? false);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<CoverDraft>({ kind: 'loading' });
   const [preview, setPreview] = useState<string | null>(null);
-  const max = perfMode === 'light' ? 1 : perfMode === 'medium' ? 3 : 5;
   const pick = useCallback(() => inputRef.current?.click(), [inputRef]);
 
   const sourceUrl = draft.kind === 'ready' ? draft.source.url : null;
@@ -126,11 +126,10 @@ export const CrateStack = memo(function CrateStack({
           return (
             <div
               key={url}
-              className={perfMode !== 'light' ? 'pl-crate__sleeve is-anim' : 'pl-crate__sleeve'}
+              className={!light ? 'pl-crate__sleeve is-anim' : 'pl-crate__sleeve'}
               style={{
                 zIndex: f.z,
-                animationDelay:
-                  perfMode !== 'light' ? `${(shown.length - 1 - i) * 70}ms` : undefined,
+                animationDelay: !light ? `${(shown.length - 1 - i) * 70}ms` : undefined,
               }}
             >
               <div

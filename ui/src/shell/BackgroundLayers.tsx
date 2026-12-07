@@ -1,12 +1,9 @@
 import { type CSSProperties, memo } from 'react';
 import { useSlice } from '../core';
+import type { AmbientSceneView, GlowSceneView } from '../core/gen/rpc';
 import { usePathname } from '../router';
-import { imageProxyUrl } from '../ui';
+import { imageProxyUrl, useReducedMotion } from '../ui';
 import './BackgroundLayers.css';
-
-function rgbStr(rgb: [number, number, number]): string {
-  return `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]})`;
-}
 
 type WallView = {
   url: string | null;
@@ -17,6 +14,25 @@ type WallView = {
 
 function sameWall(a: WallView, b: WallView): boolean {
   return a.url === b.url && a.opacity === b.opacity && a.dim === b.dim && a.blur === b.blur;
+}
+
+function sameGlow(a: GlowSceneView | undefined, b: GlowSceneView | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.live === b.live &&
+    a.animate === b.animate &&
+    a.drift === b.drift &&
+    a.a === b.a &&
+    a.b === b.b &&
+    a.c === b.c
+  );
+}
+
+function sameAmbient(a: AmbientSceneView | undefined, b: AmbientSceneView | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.live === b.live && a.animate === b.animate && a.coverRaw === b.coverRaw;
 }
 
 export const WallpaperLayer = memo(function WallpaperLayer() {
@@ -53,17 +69,11 @@ export const WallpaperLayer = memo(function WallpaperLayer() {
   );
 });
 
-type GlowColors = { a: string; b: string; c: string; level: 'calm' | 'off' };
-
-function sameGlow(x: GlowColors, y: GlowColors): boolean {
-  return x.a === y.a && x.b === y.b && x.c === y.c && x.level === y.level;
-}
-
 export const PageGlow = memo(function PageGlow() {
   const pathname = usePathname();
   const onDiscover = /^\/discover\/?$/.test(pathname);
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
-  const coverTint = useSlice('settings.desktop', (s) => s?.coverTint ?? true);
+  const reduced = useReducedMotion();
+  const scene = useSlice('ui.scene_glow', (s) => s, sameGlow);
   const trackGlow = useSlice('ui.track_hero', (h) => (h?.loaded ? (h.glow[0] ?? null) : null));
   const artistGlow = useSlice('ui.artist_hero', (h) =>
     h?.loaded && h.glow.length > 0
@@ -78,45 +88,26 @@ export const PageGlow = memo(function PageGlow() {
   const atlasGlow = useSlice('ui.discover_atlas', (a) =>
     onDiscover ? (a?.activeColor ?? null) : null,
   );
-  const colors = useSlice(
-    'palette.current',
-    (p): GlowColors => {
-      const cover = p?.cover;
-      if (!cover) {
-        return {
-          a: 'var(--color-accent)',
-          b: 'rgb(var(--info))',
-          c: 'var(--color-accent-hover)',
-          level: 'calm',
-        };
-      }
-      return {
-        a: rgbStr(cover.tintPrimary),
-        b: rgbStr(cover.tintSecondary),
-        c: rgbStr(cover.primary),
-        level: 'calm',
-      };
-    },
-    sameGlow,
-  );
 
   const pageOverride = artistGlow ?? userGlow;
   const parts = pageOverride ? pageOverride.split('|') : null;
   const pageColor = trackGlow ?? atlasGlow;
-  const level =
-    !coverTint || perf === 'light' ? 'off' : parts ? parts[0] : pageColor ? 'page' : colors.level;
+  const live = scene?.live ?? true;
+  const animate = (scene?.animate ?? true) && !reduced && !onDiscover;
+  const drift = (scene?.drift ?? true) && !reduced && !onDiscover;
+  const level = !live ? 'off' : parts ? parts[0] : pageColor ? 'page' : 'calm';
   const style = {
-    ['--glow-a' as string]: parts ? parts[1] : (pageColor ?? colors.a),
-    ['--glow-b' as string]: parts ? parts[2] : (trackGlow ?? colors.b),
-    ['--glow-c' as string]: parts ? parts[3] : colors.c,
+    ['--glow-a' as string]: parts ? parts[1] : (pageColor ?? scene?.a ?? 'var(--color-accent)'),
+    ['--glow-b' as string]: parts ? parts[2] : (trackGlow ?? scene?.b ?? 'rgb(var(--info))'),
+    ['--glow-c' as string]: parts ? parts[3] : (scene?.c ?? 'var(--color-accent-hover)'),
   } as CSSProperties;
 
   return (
     <div
       data-ui="page-glow"
       data-level={level}
-      data-animate={perf !== 'light' && !onDiscover ? '' : undefined}
-      data-drift={perf === 'beauty' && !onDiscover ? '' : undefined}
+      data-animate={animate ? '' : undefined}
+      data-drift={drift ? '' : undefined}
       style={style}
       aria-hidden="true"
     >
@@ -128,12 +119,10 @@ export const PageGlow = memo(function PageGlow() {
 });
 
 export const AmbientGlow = memo(function AmbientGlow() {
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
-  const urn = useSlice('player.now', (n) => n?.track ?? null);
-  const cover = useSlice(`track:${urn ?? ''}`, (tr) =>
-    urn ? imageProxyUrl(tr?.artwork_url ?? tr?.user.avatar_url, 't500x500') : null,
-  );
-  if (perf !== 'beauty' || !cover) return null;
+  const reduced = useReducedMotion();
+  const scene = useSlice('ui.scene_ambient', (s) => s, sameAmbient);
+  const cover = scene?.live && !reduced ? imageProxyUrl(scene.coverRaw, 't500x500') : null;
+  if (!cover) return null;
   return (
     <div className="sh-ambient" style={{ backgroundImage: `url(${cover})` }} aria-hidden="true" />
   );

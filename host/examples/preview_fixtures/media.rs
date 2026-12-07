@@ -50,7 +50,31 @@ pub fn wav(samples: u32) -> String {
     bytes.extend(8u16.to_le_bytes());
     bytes.extend(b"data");
     bytes.extend(samples.to_le_bytes());
-    bytes.resize(bytes.len() + samples as usize, b'@');
+    bytes.reserve(samples as usize);
+    let cycle_len = (samples as usize).min(16_000);
+    let mut cycle = Vec::with_capacity(cycle_len);
+    let mut rng: u32 = 0x1234_5678;
+    for i in 0..cycle_len {
+        let t = i as f32 / 8000.0;
+        let beat = 0.6 + 0.4 * (t * 2.0 * std::f32::consts::PI * 2.0).sin();
+        let sweep = 0.5 + 0.5 * (t * 2.0 * std::f32::consts::PI * 0.5).cos();
+        rng = rng.wrapping_mul(1664525).wrapping_add(1013904223);
+        let noise = ((rng >> 24) as f32 / 255.0 - 0.5) * 0.28;
+        let wave = (t * 2.0 * std::f32::consts::PI * 74.0).sin() * 0.34
+            + (t * 2.0 * std::f32::consts::PI * 148.0).sin() * 0.24
+            + (t * 2.0 * std::f32::consts::PI * 310.0).sin() * 0.20 * sweep
+            + (t * 2.0 * std::f32::consts::PI * 640.0).sin() * 0.16
+            + (t * 2.0 * std::f32::consts::PI * 1180.0).sin() * 0.14 * beat
+            + (t * 2.0 * std::f32::consts::PI * 2240.0).sin() * 0.10 * sweep
+            + noise;
+        cycle.push((64.0 + wave * beat * 50.0).round().clamp(12.0, 118.0) as u8);
+    }
+    let mut left = samples as usize;
+    while left > 0 {
+        let take = left.min(cycle.len());
+        bytes.extend_from_slice(&cycle[..take]);
+        left -= take;
+    }
     String::from_utf8(bytes).expect("ascii wav bytes")
 }
 

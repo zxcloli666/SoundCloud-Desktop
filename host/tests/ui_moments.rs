@@ -22,7 +22,7 @@ fn moment_track(id: u64, suffix: &str) -> Value {
             "title": format!("Moment Track {id}{suffix}"),
             "duration": 200_000,
             "artwork_url": format!("https://i1.sndcdn.com/artworks-{id}-large.jpg"),
-            "highlight": { "startMs": 40_000, "lengthMs": 30_000 },
+            "highlight": { "startMs": 1_000, "lengthMs": 8_000 },
             "user": {
                 "id": 11,
                 "urn": "soundcloud:users:11",
@@ -114,6 +114,11 @@ async fn moments_steps_forward_backward_and_hands_off_to_full_player() {
     assert_eq!(first["next"]["urn"], "soundcloud:tracks:502");
     assert_eq!(first["canPrev"], false);
     assert_eq!(first["canNext"], true);
+    let settled = wait_slice(&fixture, "moment preview settled", |v| {
+        v["current"]["urn"] == "soundcloud:tracks:501" && v["current"]["loading"] == false
+    })
+    .await;
+    assert_eq!(settled["current"]["loading"], false);
 
     assert_eq!(
         fixture

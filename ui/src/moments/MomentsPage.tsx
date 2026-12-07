@@ -12,6 +12,7 @@ import {
   WaveHideListenedToggle,
   WaveLanguageFilter,
 } from '../ui';
+import { MomentsBackdrop } from './MomentsBackdrop';
 import { MomentsStage } from './MomentsStage';
 import './Moments.css';
 
@@ -73,7 +74,7 @@ export const MomentsPage = memo(function MomentsPage() {
   return (
     <ProfileScope id="moments-page">
       <div data-ui="moments" className="mo-page">
-        <div className="mo-glow" aria-hidden="true" />
+        <MomentsBackdrop />
         <MomentsTopBar />
         <div className="mo-body">
           {!data || data.status === 'loading' ? (
