@@ -109,6 +109,14 @@ pub(crate) async fn run_playlist_action(
                 ..MenuRunOutcome::default()
             });
         }
+        "pl_send_to_chat" => {
+            let _ = app
+                .dispatch(
+                    "ui.chat_share_open_playlist",
+                    serde_json::json!({ "urn": info.urn }),
+                )
+                .await;
+        }
         _ => {}
     }
     Ok(MenuRunOutcome::default())

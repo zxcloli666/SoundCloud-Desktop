@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { ShareButton } from '../chat';
 import { rpc, useSlice } from '../core';
 import type { TrackHeroView } from '../core/gen/rpc';
 import { useT } from '../i18n';
@@ -128,6 +129,7 @@ const TrackSaveButtons = memo(function TrackSaveButtons({
       >
         <ListPlusIcon size={15} />
       </button>
+      {!locked && <ShareButton kind="track" urn={urn} compact className="tr-rail-btn" />}
       <button
         type="button"
         disabled={locked}

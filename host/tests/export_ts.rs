@@ -2,6 +2,7 @@ mod common;
 #[path = "export_ts_support/mod.rs"]
 mod support;
 
+use support::chat_methods::CHAT_THREAD_METHODS;
 use support::gone::GONE;
 use support::keys::{EVENTS, SLICES};
 use support::methods::{FIRST, SECOND};
@@ -30,6 +31,7 @@ async fn export_typescript() {
         PEOPLE_METHODS,
         DISCOVER_METHODS,
         CHAT_UI_METHODS,
+        CHAT_THREAD_METHODS,
         OFFLINE_METHODS,
         OFFLINE_SLICES,
         SLICES,

@@ -1,0 +1,214 @@
+.ch-reply-quote {
+  display: flex;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 1px;
+  border: 0;
+  border-left: 2.5px solid var(--color-accent);
+  border-radius: 6px;
+  background: rgb(var(--ink) / 0.05);
+  padding: 4px 8px;
+  text-align: left;
+  color: inherit;
+}
+
+.ch-reply-quote__author {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.ch-reply-quote__snippet {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.65);
+}
+
+.ch-bub__meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.48);
+  line-height: 1;
+}
+
+.ch-bub__exp,
+.ch-bub__pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ch-tick {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ch-tick.is-read {
+  color: var(--color-accent);
+}
+
+.ch-tick.is-failed {
+  color: rgb(var(--danger, 239 68 68));
+}
+
+.ch-reacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.ch-react-pill {
+  display: inline-flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.05);
+  padding: 2px 7px;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.85);
+}
+
+.ch-react-pill.is-mine {
+  border-color: color-mix(in srgb, var(--color-accent) 48%, transparent);
+  background: var(--color-accent-glow);
+  color: var(--color-accent);
+}
+
+.ch-react-pill__n {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-hover-acts {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--surface-hi) / 0.94);
+  padding: 2px 4px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.26);
+  transition: opacity 140ms;
+}
+
+.ch-mrow:hover .ch-hover-acts,
+.ch-hover-acts.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ch-hover-acts__btn {
+  display: flex;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.68);
+}
+
+.ch-hover-acts__btn:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.95);
+}
+
+.ch-react-picker {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--surface-hi) / 0.96);
+  padding: 6px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(14px);
+}
+
+.ch-hover-acts.is-mine .ch-react-picker {
+  left: auto;
+  right: 0;
+}
+
+.ch-react-picker__row {
+  display: flex;
+  gap: 2px;
+}
+
+.ch-react-picker__btn {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 16px;
+}
+
+.ch-react-picker__btn:hover {
+  background: rgb(var(--ink) / 0.08);
+}
+
+.ch-react-picker__input {
+  width: 100%;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.04);
+  padding: 4px 8px;
+  font-size: 12px;
+  color: inherit;
+}
+
+.ch-media-slot {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  min-width: 180px;
+}
+
+.ch-media-slot.is-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.ch-media-slot__tile {
+  display: flex;
+  height: 112px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 11px;
+  border: 1px dashed rgb(var(--ink) / 0.14);
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.5);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ch-msg-menu {
+  position: fixed;
+  z-index: 80;
+  min-width: 190px;
+}

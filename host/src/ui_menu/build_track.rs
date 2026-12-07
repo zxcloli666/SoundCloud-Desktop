@@ -27,6 +27,10 @@ pub(crate) fn build_track_menu(
     let track = read_track_entity(store, cache, &args.urn)?;
     let remote = !args.urn.starts_with(LOCAL_PREFIX);
     let online = is_online(store);
+    let chat_shown = store
+        .get(sc_chat_app::STATUS_KEY)
+        .and_then(|s| s.value.get("shown").and_then(|v| v.as_bool()))
+        .unwrap_or(false);
     let playable = !track.is_locked();
     let disp = track_display(&track);
     let title = if disp.title.is_empty() {
@@ -102,6 +106,9 @@ pub(crate) fn build_track_menu(
             MenuIcon::PlaylistAdd,
             "menuAddToPlaylist",
         ));
+    }
+    if online && remote && chat_shown {
+        lib_items.push(item("send_to_chat", MenuIcon::Send, "chShareAction"));
     }
     if remote && playable {
         let mut off = item(

@@ -4,12 +4,7 @@ import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { goBack, navigate, useCanGoBack } from '../router';
 import { ArrowLeftIcon, Button, Empty, MusicNoteIcon, RefreshIcon } from '../ui';
-import {
-  DeletePlaylistModal,
-  DuplicatesModal,
-  EditPlaylistModal,
-  SharePlaylistModal,
-} from './PlaylistDialogs';
+import { DeletePlaylistModal, DuplicatesModal, EditPlaylistModal } from './PlaylistDialogs';
 import { PlaylistHeroSection } from './PlaylistHeroSection';
 import { PlaylistLedger } from './PlaylistLedger';
 import { PlaylistMoreCrates } from './PlaylistMoreCrates';
@@ -97,7 +92,6 @@ export const PlaylistPage = memo(function PlaylistPage({ urn }: { urn: string })
   const [editOpen, setEditOpen] = useState(false);
   const [dupesOpen, setDupesOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     void rpc('ui.playlist_mount', { urn }).catch(() => {});
@@ -109,7 +103,9 @@ export const PlaylistPage = memo(function PlaylistPage({ urn }: { urn: string })
   const onEdit = useCallback(() => setEditOpen(true), []);
   const onDupes = useCallback(() => setDupesOpen(true), []);
   const onDelete = useCallback(() => setDeleteOpen(true), []);
-  const onShare = useCallback(() => setShareOpen(true), []);
+  const onShare = useCallback(() => {
+    void rpc('ui.chat_share_open_playlist', { urn }).catch(() => {});
+  }, [urn]);
 
   return (
     <section data-ui="page" data-page="playlist" className="pl-page">
@@ -132,7 +128,6 @@ export const PlaylistPage = memo(function PlaylistPage({ urn }: { urn: string })
       <EditPlaylistModal open={editOpen} onClose={() => setEditOpen(false)} />
       <DuplicatesModal open={dupesOpen} onClose={() => setDupesOpen(false)} />
       <DeletePlaylistModal open={deleteOpen} onClose={() => setDeleteOpen(false)} />
-      <SharePlaylistModal open={shareOpen} onClose={() => setShareOpen(false)} />
     </section>
   );
 });

@@ -1,6 +1,6 @@
 mod args;
-mod build;
-mod build_devices;
+pub(crate) mod build;
+pub(crate) mod build_devices;
 mod clock;
 mod rpc;
 mod rpc_actions;
@@ -9,7 +9,7 @@ mod rpc_gate;
 mod rpc_new;
 mod rpc_requests;
 mod state;
-mod time;
+pub(crate) mod time;
 mod types;
 mod types_actions;
 

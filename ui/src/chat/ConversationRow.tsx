@@ -13,7 +13,7 @@ import {
   TimerIcon,
 } from '../ui';
 import { ConversationAvatar } from './ConversationAvatar';
-import { convTitle, formatRowTime, unreadLabel } from './format';
+import { convTitle, formatRowTimeAt, unreadLabel } from './format';
 import { TypingDots } from './TypingDots';
 
 export const ROW_HEIGHT = 64;
@@ -119,7 +119,7 @@ export const ConversationRow = memo(function ConversationRow({
   const lang = useLang();
   const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
   const conv = useSlice(`chat_conv:${id}`, (c) => c);
-  const rowTime = useSlice(`ui_chat_time:${id}`, (tm) => tm);
+  const timeKind = useSlice(`ui_chat_time:${id}`, (tm) => tm?.kind);
   if (!conv) return null;
 
   const title = convTitle(conv, t);
@@ -167,7 +167,7 @@ export const ConversationRow = memo(function ConversationRow({
                   : 'ch-row__time ch-row__time--hover-hide'
               }
             >
-              {formatRowTime(rowTime, lang)}
+              {formatRowTimeAt(conv.last?.at, timeKind, lang)}
             </span>
           </div>
           <div className="ch-row__bot">

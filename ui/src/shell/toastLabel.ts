@@ -1,5 +1,29 @@
-import type { ShellToast } from '../core/gen/rpc';
+import type { Language, ShellToast } from '../core/gen/rpc';
 import type { MessageKey } from '../i18n';
+
+const pluralCache = new Map<string, Intl.PluralRules>();
+
+function pluralForm(lang: Language, n: number): 'one' | 'few' | 'other' {
+  let pr = pluralCache.get(lang);
+  if (!pr) {
+    pr = new Intl.PluralRules(lang);
+    pluralCache.set(lang, pr);
+  }
+  const cat = pr.select(n);
+  if (cat === 'one') return 'one';
+  if (cat === 'few') return 'few';
+  return 'other';
+}
+
+function formatSlowValue(
+  seconds: number,
+  t: (key: MessageKey, vars?: Record<string, string | number>) => string,
+): string {
+  if (seconds >= 60 && seconds % 60 === 0) {
+    return t('chPubSlowMinutes', { value: Math.round(seconds / 60) });
+  }
+  return t('chPubSlowSeconds', { value: seconds });
+}
 
 const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'themes.safe_mode_off': 'toastSafeModeOff',
@@ -118,11 +142,16 @@ const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'voice.failed.devices_rescan': 'vsErrDevicesRescan',
   'voice.failed.hotkey': 'vsErrHotkey',
   'voice.failed.patch': 'vsErrPatch',
+  'chat.embeds.no_tracks': 'chEmbUserNoTracks',
+  'chat.public.slow_off': 'chPubToastSlowOff',
+  'chat.invite.copied': 'chMsgInviteCopied',
+  'chat.invite.copy_failed': 'chMsgCopyFailed',
 };
 
 export function toastLabel(
   toast: ShellToast,
   t: (key: MessageKey, vars?: Record<string, string | number>) => string,
+  lang: Language = 'en',
 ): string {
   const c = toast.counts;
   if (toast.key === 'library.export_done' && c) {
@@ -175,6 +204,51 @@ export function toastLabel(
   }
   if (toast.key === 'import.paste.yandex') {
     return t('impPasted', { source: t('impSourceYandex') });
+  }
+  if (toast.key === 'chat.share.sent') {
+    const count = Number(toast.text ?? 1);
+    const form = pluralForm(lang, count);
+    const k =
+      form === 'one' ? 'chShareSentOne' : form === 'few' ? 'chShareSentFew' : 'chShareSentOther';
+    return t(k, { count });
+  }
+  if (toast.key === 'chat.share.failed') {
+    const count = Number(toast.text ?? 1);
+    const form = pluralForm(lang, count);
+    const k =
+      form === 'one'
+        ? 'chShareFailedOne'
+        : form === 'few'
+          ? 'chShareFailedFew'
+          : 'chShareFailedOther';
+    return t(k, { count });
+  }
+  if (toast.key === 'chat.public.muted') {
+    const [name = '', rawUntil = ''] = (toast.text ?? '').split('\t');
+    const until = Number(rawUntil);
+    const time =
+      Number.isFinite(until) && until > 0
+        ? new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(until)
+        : '';
+    return t('chPubToastMuted', { name, time });
+  }
+  if (toast.key === 'chat.public.unmuted') {
+    return t('chPubToastUnmuted', { name: toast.text ?? '' });
+  }
+  if (toast.key === 'chat.public.banned') {
+    return t('chPubToastBanned', { name: toast.text ?? '' });
+  }
+  if (toast.key === 'chat.public.unbanned') {
+    return t('chPubToastUnbanned', { name: toast.text ?? '' });
+  }
+  if (toast.key === 'chat.public.moderator_on') {
+    return t('chPubToastModOn', { name: toast.text ?? '' });
+  }
+  if (toast.key === 'chat.public.moderator_off') {
+    return t('chPubToastModOff', { name: toast.text ?? '' });
+  }
+  if (toast.key === 'chat.public.slow_on') {
+    return t('chPubToastSlow', { value: formatSlowValue(Number(toast.text ?? 0), t) });
   }
   if (toast.key.startsWith('library.export_')) {
     const mapped = TOAST_KEY_MAP[toast.key];

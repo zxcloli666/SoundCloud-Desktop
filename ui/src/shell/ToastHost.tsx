@@ -38,7 +38,7 @@ const ExportEndToastCard = memo(function ExportEndToastCard({
           {success ? <CheckIcon size={16} /> : <FolderInputIcon size={16} />}
         </span>
         <div className="sh-export-toast__body">
-          <div className="sh-export-toast__head">{toastLabel(toast, t)}</div>
+          <div className="sh-export-toast__head">{toastLabel(toast, t, lang)}</div>
           {(toast.text || toast.badge) && (
             <div className="sh-export-toast__meta">
               {toast.text && <span className="sh-export-toast__title">{toast.text}</span>}
@@ -93,7 +93,7 @@ export const ToastHost = memo(function ToastHost() {
             className="sh-toast"
           >
             <span className="sh-toast__dot" aria-hidden="true" />
-            <span className="sh-toast__msg">{toastLabel(toast, t)}</span>
+            <span className="sh-toast__msg">{toastLabel(toast, t, lang)}</span>
             {toast.actionKey === 'undo_queue_clear' ? (
               <Button
                 variant="ghost"

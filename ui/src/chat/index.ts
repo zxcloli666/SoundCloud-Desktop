@@ -13,3 +13,4 @@ export {
   useOpenChat,
   useOpenRoomChat,
 } from './openChat';
+export { ShareButton } from './share/ShareButton';

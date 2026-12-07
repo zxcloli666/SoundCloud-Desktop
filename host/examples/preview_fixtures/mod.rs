@@ -1,7 +1,11 @@
 pub mod chat;
 mod chat_data;
 mod chat_origin;
+mod chat_origin_routes;
 mod chat_payloads;
+mod chat_thread_conv1;
+mod chat_thread_data;
+mod chat_thread_embeds;
 mod collection;
 mod collection_album;
 pub mod discover;

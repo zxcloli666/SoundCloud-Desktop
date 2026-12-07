@@ -109,6 +109,24 @@ pub fn answer_chat(hit: &Hit) -> Option<Reply> {
                 &json!({ "ok": true, "conv": conv }).to_string(),
             ))
         }
+        "open_msg" => {
+            let mut idx = 1usize;
+            let mut text = "Fresh live message".to_owned();
+            for pair in qs.split('&') {
+                if let Some(v) = pair.strip_prefix("idx=") {
+                    if let Ok(n) = v.parse::<usize>() {
+                        idx = n;
+                    }
+                } else if let Some(v) = pair.strip_prefix("text=") {
+                    text = v.replace("%20", " ");
+                }
+            }
+            let (conv, seq) = handle.origin.push_bg_message(Some(idx), &text);
+            Some(Reply::json(
+                200,
+                &json!({ "ok": true, "conv": conv, "seq": seq }).to_string(),
+            ))
+        }
         "device_alert" => {
             handle.origin.push_device_alert();
             Some(Reply::json(200, r#"{"ok":true}"#))

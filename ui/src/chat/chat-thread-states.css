@@ -1,0 +1,230 @@
+.ch-tl__float-day {
+  pointer-events: none;
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 12;
+  transform: translate(-50%, -6px);
+  opacity: 0;
+  transition:
+    opacity 180ms var(--ease-apple),
+    transform 180ms var(--ease-apple);
+}
+
+.ch-tl__float-day.is-shown {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.ch-tl__spin {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgb(var(--surface-hi) / 0.92);
+  color: rgb(var(--ink) / 0.72);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+}
+
+.ch-tl__spin.is-top {
+  top: 10px;
+}
+
+.ch-tl__spin.is-bottom {
+  bottom: 10px;
+}
+
+.ch-tl__spin svg {
+  animation: ch-spin 900ms linear infinite;
+}
+
+@keyframes ch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ch-tl__jump {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 14;
+  display: flex;
+  width: 38px;
+  height: 38px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  border-radius: 999px;
+  background: rgb(var(--surface-hi) / 0.92);
+  color: rgb(var(--ink) / 0.88);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.34);
+  backdrop-filter: blur(12px);
+  transition: transform 160ms var(--ease-apple);
+}
+
+.ch-tl__jump:hover {
+  transform: translateY(-2px);
+}
+
+.ch-tl__jump-badge {
+  position: absolute;
+  top: -7px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  padding: 0 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  color: var(--color-accent-contrast);
+}
+
+.ch-sep-day,
+.ch-sep-sys {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 6px;
+}
+
+.ch-sep-day__pill {
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--surface-hi) / 0.78);
+  padding: 3px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.65);
+  backdrop-filter: blur(10px);
+}
+
+.ch-sep-sys__pill {
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.05);
+  padding: 3px 11px;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.52);
+  text-align: center;
+}
+
+.ch-sep-unread {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.ch-sep-unread__line {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  opacity: 0.45;
+}
+
+.ch-sep-unread__label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.ch-th-state {
+  margin: auto;
+  display: flex;
+  max-width: 290px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.ch-th-state__ico {
+  display: flex;
+  width: 54px;
+  height: 54px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.46);
+}
+
+.ch-th-state__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.88);
+}
+
+.ch-th-state__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgb(var(--ink) / 0.55);
+}
+
+.ch-th-skel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 20px 18px;
+}
+
+.ch-th-skel__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ch-th-skel__row.is-mine {
+  justify-content: flex-end;
+}
+
+.ch-th-skel__av {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.07);
+}
+
+.ch-th-skel__bub {
+  height: 44px;
+  max-width: 340px;
+  border-radius: 16px;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--ink) / 0.05) 25%,
+    rgb(var(--ink) / 0.1) 50%,
+    rgb(var(--ink) / 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: ch-shimmer 1.4s ease-in-out infinite;
+}
+
+.ch-th-skel.is-paused .ch-th-skel__bub {
+  animation-play-state: paused;
+}
+
+@keyframes ch-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

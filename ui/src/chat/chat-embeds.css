@@ -1,0 +1,244 @@
+.ch-emb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 13px;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  background: rgb(var(--surface) / 0.74);
+  padding: 9px 10px;
+  min-width: 240px;
+  max-width: 390px;
+}
+
+.ch-emb.is-compact {
+  min-width: 0;
+  max-width: none;
+  padding: 7px 9px;
+}
+
+.ch-emb.is-playing {
+  border-color: color-mix(in srgb, var(--color-accent) 44%, rgb(var(--ink) / 0.1));
+}
+
+.ch-emb.is-closed {
+  opacity: 0.68;
+}
+
+.ch-emb__remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.72);
+}
+
+.ch-emb__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ch-emb__sleeve {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ch-emb__vinyl {
+  position: absolute;
+  top: 4px;
+  right: -6px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    var(--color-accent) 0 18%,
+    rgb(18 18 22) 19% 68%,
+    rgb(38 38 46) 72%,
+    rgb(16 16 20) 100%
+  );
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 220ms var(--ease-apple),
+    transform 260ms var(--ease-apple);
+}
+
+.ch-emb__sleeve.is-playing .ch-emb__vinyl {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ch-emb__vinyl.is-spinning {
+  animation: ch-spin 4.5s linear infinite;
+}
+
+.ch-emb__art {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.45);
+}
+
+.ch-emb__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ch-emb__mosaic {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgb(var(--ink) / 0.1);
+}
+
+.ch-emb__mosaic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ch-emb__play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: rgb(0 0 0 / 0.42);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 160ms;
+}
+
+.ch-emb__sleeve:hover .ch-emb__play,
+.ch-emb__play.is-playing {
+  opacity: 1;
+}
+
+.ch-emb__body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ch-emb__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ch-emb__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.94);
+}
+
+.ch-emb__title--static {
+  cursor: default;
+}
+
+.ch-emb__title:not(.ch-emb__title--static):hover {
+  text-decoration: underline;
+}
+
+.ch-emb__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.56);
+}
+
+.ch-emb__ts {
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent-glow);
+  padding: 1px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+
+.ch-emb__blocked {
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.48);
+}
+
+.ch-emb__wave-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ch-emb__wave {
+  position: relative;
+  height: 22px;
+  flex: 1;
+  cursor: pointer;
+}
+
+.ch-emb__wave-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ch-emb__wave-layer span {
+  flex: 1;
+  border-radius: 2px;
+}
+
+.ch-emb__wave-bg span {
+  background: rgb(var(--ink) / 0.18);
+}
+
+.ch-emb__wave-fg span {
+  background: var(--color-accent);
+}
+
+.ch-emb__dur {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.48);
+}
