@@ -248,38 +248,29 @@ async fn open_sound_section(app: App, args: SoundSectionArgs) -> Result<ShellSta
 }
 
 async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
-    let closed_child = app
-        .state::<crate::ui_menu::MenuController>()
-        .close_if_open()
-        || app
-            .state::<crate::ui_selection::SelectionController>()
-            .clear_if_active()
-        || app
-            .state::<crate::ui_voice::VoiceUiController>()
-            .close_island_if_open(&app)
-        || app
-            .state::<crate::ui_together::TogetherUiController>()
-            .close_overlay_if_open(&app)
-        || app
-            .state::<crate::ui_import::ImportUiController>()
-            .close_overlay_if_open(&app)
-        || app
-            .state::<crate::ui_lyrics::LyricsEditorController>()
-            .close_if_open(&app);
-    if closed_child {
+    if crate::ui_register::close_child_overlay(&app) {
         return Ok(app.state::<ShellController>().shell_slice.get());
     }
-    Ok(app.state::<ShellController>().update_shell(|s| {
+    let mut closed_shell = false;
+    let state = app.state::<ShellController>().update_shell(|s| {
         if s.sound_open {
             s.sound_open = false;
+            closed_shell = true;
         } else if s.shortcuts_open {
             s.shortcuts_open = false;
+            closed_shell = true;
         } else if s.lyrics_open {
             s.lyrics_open = false;
+            closed_shell = true;
         } else if s.queue_open {
             s.queue_open = false;
+            closed_shell = true;
         }
-    }))
+    });
+    if !closed_shell {
+        crate::ui_register::close_dock_if_open(&app);
+    }
+    Ok(state)
 }
 
 async fn dismiss_toast(app: App, args: ToastIdArgs) -> Result<(), RpcError> {

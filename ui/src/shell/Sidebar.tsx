@@ -1,4 +1,5 @@
 import { memo, type ReactNode, useRef, useState } from 'react';
+import { ChatNavBadge } from '../chat';
 import { rpc, useSlice } from '../core';
 import type { Language } from '../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../i18n';
@@ -59,13 +60,6 @@ const NAV_MAP: Record<string, NavSpec> = {
 };
 
 const DEFAULT_VISIBLE_NAV = ['home', 'search', 'discover', 'library', 'chats', 'offline'] as const;
-
-const ChatNavBadge = memo(function ChatNavBadge({ collapsed }: { collapsed: boolean }) {
-  const count = useSlice('chat.badge', (b) => b?.count ?? 0);
-  if (count <= 0) return null;
-  if (collapsed) return <span className="sh-badge-dot" aria-hidden="true" />;
-  return <span className="sh-badge-num">{count > 99 ? '99+' : count}</span>;
-});
 
 type ProfileView = { urn: string; username: string; avatar: string | null; premium: boolean };
 
@@ -176,15 +170,17 @@ export const Sidebar = memo(function Sidebar() {
   const narrow = useNarrowWindow();
   const sidebarLayout = useSlice('settings.desktop', (s) => s?.layouts.sidebar);
   const offline = useSlice('api.hosts', (h) => Boolean(h?.offline || h?.offlineBypass));
+  const chatNavVisible = useSlice('ui.chat_shell', (s) => s?.navVisible ?? true);
 
   const { visible, hidden } = resolveLayoutIds(
     sidebarLayout,
     DEFAULT_SIDEBAR_IDS,
     DEFAULT_VISIBLE_NAV,
   );
-  const navIds = offline && !visible.includes('offline') ? [...visible, 'offline'] : visible;
+  const baseNav = offline && !visible.includes('offline') ? [...visible, 'offline'] : visible;
+  const navIds = chatNavVisible ? baseNav : baseNav.filter((id) => id !== 'chats');
   const hiddenNav = hidden
-    .filter((id) => !navIds.includes(id))
+    .filter((id) => !navIds.includes(id) && (chatNavVisible || id !== 'chats'))
     .map((id) => NAV_MAP[id])
     .filter((item): item is NavSpec => Boolean(item));
 

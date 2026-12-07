@@ -1,12 +1,13 @@
 import { memo } from 'react';
+import { useOpenRoomChat } from '../chat';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
-import { navigate } from '../router';
 import { UsersIcon } from '../ui';
 import './together.css';
 
 export const TogetherButton = memo(function TogetherButton() {
   const t = useT();
+  const openRoomChat = useOpenRoomChat();
   const open = useSlice('ui.together_shell', (s) => s?.open ?? false);
   const inRoom = useSlice('ui.together_shell', (s) => s?.inRoom ?? false);
   const reconnecting = useSlice('ui.together_shell', (s) => s?.reconnecting ?? false);
@@ -15,7 +16,7 @@ export const TogetherButton = memo(function TogetherButton() {
 
   const onClick = () => {
     if (inRoom && docked) {
-      navigate('/chats');
+      openRoomChat();
       return;
     }
     void rpc('ui.together_toggle').catch(() => {});

@@ -1,0 +1,142 @@
+.ch-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 8px;
+}
+
+.ch-chips-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+}
+
+.ch-chips {
+  --chips-clear-before: 0px;
+  --chips-fade-before: 0px;
+  --chips-clear-after: 0px;
+  --chips-fade-after: 0px;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 52px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent var(--chips-clear-before),
+    #000 var(--chips-fade-before),
+    #000 calc(100% - var(--chips-fade-after)),
+    transparent calc(100% - var(--chips-clear-after))
+  );
+}
+
+.ch-chips[data-before] {
+  --chips-clear-before: 22px;
+  --chips-fade-before: 52px;
+}
+
+.ch-chips[data-after] {
+  --chips-clear-after: 22px;
+  --chips-fade-after: 52px;
+}
+
+.ch-chips > * {
+  scroll-snap-align: start;
+}
+
+.ch-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.ch-chips-prev,
+.ch-chips-next {
+  position: absolute;
+  top: 50%;
+  display: none;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.6);
+  padding: 0;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.ch-chips-prev {
+  left: 0;
+}
+
+.ch-chips-next {
+  right: 0;
+}
+
+.ch-chips-prev:hover,
+.ch-chips-next:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink));
+}
+
+.ch-chips[data-before] ~ .ch-chips-prev,
+.ch-chips[data-after] ~ .ch-chips-next {
+  display: flex;
+}
+
+.ch-chip {
+  display: flex;
+  height: 28px;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.06);
+  background: rgb(var(--ink) / 0.03);
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgb(var(--ink) / 0.5);
+  transition:
+    background 180ms,
+    color 180ms,
+    border-color 180ms;
+}
+
+.ch-chip:hover {
+  background: rgb(var(--ink) / 0.07);
+  color: rgb(var(--ink) / 0.8);
+}
+
+.ch-chip[aria-pressed="true"] {
+  background: linear-gradient(180deg, var(--color-chat-tint), transparent), rgb(var(--ink) / 0.06);
+  border-color: var(--color-chat-tint);
+  color: rgb(var(--ink));
+}
+
+.ch-chip__cnt {
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  background: rgb(var(--ink) / 0.1);
+}
+
+.ch-chip__cnt--loud {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}

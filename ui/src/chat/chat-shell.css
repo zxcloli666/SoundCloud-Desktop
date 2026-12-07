@@ -1,0 +1,147 @@
+@keyframes chat-eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes chat-live {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes chat-slide-in {
+  from {
+    transform: translate3d(24px, 0, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes chat-pop {
+  from {
+    transform: translate3d(0, 12px, 0) scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes chat-device-arrive {
+  from {
+    transform: scale(0.94);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+.ch-page {
+  position: relative;
+  height: calc(100vh - 38px - var(--dock-height));
+  min-height: 400px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.ch-glow {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
+  background:
+    radial-gradient(48% 55% at 12% 18%, var(--color-accent-glow), transparent 70%),
+    radial-gradient(42% 50% at 88% 92%, var(--color-accent-glow), transparent 72%);
+}
+
+.ch-page__wrap {
+  container-type: inline-size;
+  position: relative;
+  z-index: 10;
+  margin: 0 auto;
+  display: flex;
+  height: 100%;
+  max-width: 1480px;
+  padding: 16px 20px 8px;
+}
+
+.ch-page__cols {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  gap: 16px;
+}
+
+.ch-panel {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+.ch-panel__bg {
+  position: absolute;
+  inset: 0;
+  contain: strict;
+  transform: translateZ(0);
+  background:
+    linear-gradient(165deg, rgb(var(--ink) / 0.06), rgb(var(--ink) / 0.015) 60%),
+    rgb(var(--surface) / 0.42);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+}
+
+html[data-perf="light"] .ch-panel__bg {
+  background: rgb(var(--surface) / 0.92);
+  backdrop-filter: none;
+}
+
+.ch-panel__inner {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.ch-panel--list {
+  width: clamp(280px, 32cqw, 380px);
+  flex-shrink: 0;
+}
+
+.ch-panel--thread {
+  min-width: 0;
+  flex: 1;
+}
+
+@container (max-width: 640px) {
+  .ch-panel--list {
+    width: 100%;
+  }
+  .ch-panel.is-hidden-narrow {
+    display: none;
+  }
+}

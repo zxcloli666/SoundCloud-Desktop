@@ -1,3 +1,7 @@
+pub mod chat;
+mod chat_data;
+mod chat_origin;
+mod chat_payloads;
 mod collection;
 mod collection_album;
 pub mod discover;
@@ -225,7 +229,8 @@ pub fn answer(hit: &Hit) -> Reply {
             }
             reply
         }
-        _ => voice::answer_voice(hit)
+        _ => chat::answer_chat(hit)
+            .or_else(|| voice::answer_voice(hit))
             .or_else(|| together::answer_together(hit))
             .or_else(|| import::answer_import(hit))
             .or_else(|| home::answer_home(hit, &tracks()))

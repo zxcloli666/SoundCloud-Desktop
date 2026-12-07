@@ -1,0 +1,240 @@
+.ch-dock-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgb(var(--shade) / 0.45);
+}
+
+.ch-dock {
+  position: relative;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.ch-dock--overlay {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  bottom: calc(var(--dock-height) + 8px);
+  height: auto;
+  z-index: 50;
+  overflow: hidden;
+  border: 1px solid var(--shell-line-hi);
+  border-radius: 20px;
+  box-shadow:
+    0 32px 90px rgb(var(--shade) / calc(0.55 * var(--shade-alpha))),
+    0 2px 10px rgb(var(--shade) / calc(0.3 * var(--shade-alpha)));
+  animation: chat-slide-in 320ms var(--ease-apple) both;
+}
+
+.ch-dock__frost {
+  position: absolute;
+  inset: 0;
+  border-left: 1px solid var(--shell-line);
+  background: var(--shell-side);
+}
+
+.ch-dock--overlay .ch-dock__frost {
+  border-left: 0;
+}
+
+.ch-dock__inner {
+  container-type: inline-size;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.ch-dock__inner--overlay {
+  padding-bottom: 0;
+}
+
+.ch-dock__body {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.ch-dock-tabs {
+  display: flex;
+  height: 56px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.ch-puck {
+  position: relative;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 0;
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.55);
+  transition:
+    transform 200ms var(--ease-apple),
+    color 150ms,
+    background 150ms;
+}
+
+.ch-puck:hover {
+  transform: scale(1.06);
+  color: rgb(var(--ink) / 0.85);
+}
+
+.ch-puck:active {
+  transform: scale(0.95);
+}
+
+.ch-puck.is-active {
+  background: rgb(var(--ink) / 0.1);
+  color: rgb(var(--ink));
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    0 0 18px var(--color-accent-glow);
+}
+
+.ch-puck__dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid var(--color-chat-cutout);
+  background: var(--color-accent);
+}
+
+.ch-puck__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--color-accent);
+  animation: chat-live 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.ch-tab-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ch-tab-close {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  display: none;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--paper));
+  color: rgb(var(--ink) / 0.75);
+}
+
+.ch-tab-wrap:hover .ch-tab-close {
+  display: flex;
+}
+
+.ch-dock-tabs__sep {
+  height: 20px;
+  width: 1px;
+  flex-shrink: 0;
+  background: rgb(var(--ink) / 0.08);
+}
+
+.ch-dock-tabs__spacer {
+  flex: 1;
+}
+
+.ch-icon-round {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--ink) / 0.45);
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.ch-icon-round:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.9);
+}
+
+.ch-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -6px;
+  z-index: 30;
+  width: 12px;
+  cursor: col-resize;
+  outline: none;
+}
+
+.ch-resize__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 1px;
+  transition: background 200ms;
+}
+
+.ch-resize:hover .ch-resize__line {
+  background: rgb(var(--ink) / 0.25);
+}
+
+.ch-resize:focus-visible .ch-resize__line {
+  background: rgb(var(--ink) / 0.4);
+}
+
+.ch-resize__guide {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  width: 2px;
+  opacity: 0;
+  background: var(--color-accent);
+  box-shadow: 0 0 14px var(--color-accent-glow);
+  will-change: transform;
+}
+
+.ch-resize__label {
+  position: absolute;
+  top: 12px;
+  left: 8px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.75);
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgb(255 255 255 / 0.85);
+  font-variant-numeric: tabular-nums;
+}

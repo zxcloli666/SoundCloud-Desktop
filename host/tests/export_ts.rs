@@ -7,8 +7,8 @@ use support::keys::{EVENTS, SLICES};
 use support::methods::{FIRST, SECOND};
 use support::offline::{OFFLINE_METHODS, OFFLINE_SLICES};
 use support::page_methods::{
-    DISCOVER_METHODS, PEOPLE_METHODS, PLAYLIST_ALBUM_METHODS, SEARCH_METHODS, SETTINGS_METHODS,
-    TRACK_METHODS,
+    CHAT_UI_METHODS, DISCOVER_METHODS, PEOPLE_METHODS, PLAYLIST_ALBUM_METHODS, SEARCH_METHODS,
+    SETTINGS_METHODS, TRACK_METHODS,
 };
 use support::types::NAMED;
 
@@ -29,6 +29,7 @@ async fn export_typescript() {
         SETTINGS_METHODS,
         PEOPLE_METHODS,
         DISCOVER_METHODS,
+        CHAT_UI_METHODS,
         OFFLINE_METHODS,
         OFFLINE_SLICES,
         SLICES,

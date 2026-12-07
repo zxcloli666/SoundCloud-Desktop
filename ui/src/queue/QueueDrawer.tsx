@@ -1,12 +1,5 @@
-import {
-  type CSSProperties,
-  memo,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useSyncExternalStore,
-} from 'react';
+import { type CSSProperties, memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useChatDockWidth, useViewportWidth } from '../chat/openChat';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
@@ -27,20 +20,12 @@ const PAGE_MIN_WIDTH = 600;
 const SIDEBAR_EXPANDED = 228;
 const SIDEBAR_COLLAPSED = 68;
 
-function subscribeResize(onChange: () => void) {
-  window.addEventListener('resize', onChange);
-  return () => window.removeEventListener('resize', onChange);
-}
-
-function readViewportWidth(): number {
-  return typeof window === 'undefined' ? 1280 : window.innerWidth;
-}
-
 function useQueueDock(open: boolean): boolean {
   const collapsed = useSlice('settings.desktop', (s) => s?.sidebarCollapsed ?? false);
-  const vw = useSyncExternalStore(subscribeResize, readViewportWidth, () => 1280);
+  const chatDocked = useChatDockWidth();
+  const vw = useViewportWidth();
   const sidebar = collapsed ? SIDEBAR_COLLAPSED : SIDEBAR_EXPANDED;
-  const beside = vw - sidebar - QUEUE_DOCK_WIDTH >= PAGE_MIN_WIDTH;
+  const beside = vw - sidebar - chatDocked - QUEUE_DOCK_WIDTH >= PAGE_MIN_WIDTH;
   const dockWidth = open && beside ? QUEUE_DOCK_WIDTH : 0;
   const overlayWidth =
     Math.round(Math.min(QUEUE_OVERLAY_MAX, Math.max(QUEUE_OVERLAY_MIN, vw * 0.25))) +
@@ -49,11 +34,11 @@ function useQueueDock(open: boolean): boolean {
 
   useLayoutEffect(() => {
     const root = document.documentElement.style;
-    root.setProperty('--right-dock', `${dockWidth}px`);
-    root.setProperty('--right-float', `${floatWidth}px`);
+    root.setProperty('--queue-dock', `${dockWidth}px`);
+    root.setProperty('--queue-float', `${floatWidth}px`);
     return () => {
-      root.setProperty('--right-dock', '0px');
-      root.setProperty('--right-float', '0px');
+      root.setProperty('--queue-dock', '0px');
+      root.setProperty('--queue-float', '0px');
     };
   }, [dockWidth, floatWidth]);
 

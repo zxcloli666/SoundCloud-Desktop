@@ -2,14 +2,18 @@ pub mod feed;
 pub mod http;
 pub mod origin;
 
+use std::fmt::Debug;
 use std::sync::Arc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use sc_app::Store;
 use sc_chat::crypto::Ck;
 use sc_chat::store::SyncState;
 use sc_chat::testkit::fixtures::{answer, device, summary};
 use sc_chat::testkit::{DEVICE, ME, START_MS, Server, Step, TestClock};
 use sc_chat::{ConvId, ConversationSummary, Tier, UserRef};
 use sc_chat_app::Chat;
+use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -75,8 +79,41 @@ pub fn user(id: &str, name: &str) -> UserRef {
     }
 }
 
+#[allow(dead_code)]
+pub async fn until_slice<T: DeserializeOwned + Debug>(
+    store: &Store,
+    key: &str,
+    done: impl Fn(&T) -> bool,
+) -> T {
+    let mut changes = store.bus().subscribe();
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(15);
+    loop {
+        let now = store
+            .get(key)
+            .and_then(|s| serde_json::from_value::<T>((*s.value).clone()).ok());
+        if let Some(val) = now.as_ref()
+            && done(val)
+        {
+            return now.unwrap();
+        }
+        if tokio::time::timeout_at(deadline, changes.recv())
+            .await
+            .is_err()
+        {
+            panic!("{key} did not reach expected state: {now:?}");
+        }
+    }
+}
+
 fn device_view() -> Value {
     device(DEVICE, START_MS, true, true)
+}
+
+fn wall_now_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(START_MS)
 }
 
 fn config() -> Value {
@@ -85,7 +122,7 @@ fn config() -> Value {
         "access": "all",
         "send_paused": false,
         "hold_max_ms": 20_000,
-        "server_now": START_MS,
+        "server_now": wall_now_ms(),
         "incarnation": "00000000-0000-0000-0000-000000000000",
         "ock_current": 1,
         "limits": {

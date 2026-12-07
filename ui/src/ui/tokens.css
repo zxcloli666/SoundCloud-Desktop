@@ -16,8 +16,12 @@
     system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --dock-height: 110px;
-  --right-dock: 0px;
-  --right-float: 0px;
+  --queue-dock: 0px;
+  --queue-float: 0px;
+  --chat-dock: 0px;
+  --chat-float: 0px;
+  --right-dock: calc(var(--queue-dock) + var(--chat-dock));
+  --right-float: calc(var(--queue-float) + var(--chat-float));
 }
 
 :root,
@@ -139,6 +143,8 @@
   --shell-line-hi: rgb(var(--ink) / 0.16);
   --shell-fill: rgb(var(--ink) / 0.045);
   --shell-fill-hi: rgb(var(--ink) / 0.09);
+  --color-chat-cutout: color-mix(in srgb, rgb(var(--ink)) 7%, rgb(var(--paper)));
+  --color-chat-tint: color-mix(in srgb, var(--color-accent) 20%, transparent);
 }
 
 html[data-perf="medium"] {
