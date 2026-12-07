@@ -7,9 +7,12 @@ use sc_lyrics::Lyrics;
 use serde_json::Value;
 use tokio::task::AbortHandle;
 
+use super::build_comments::COMMENTS_PAGE_SIZE;
 use super::build_hero::read_track_value;
 use super::build_wave::{mobile_available, track_full_duration_ms};
-use super::effects::{PendingEffects, PushInput, clear_all, push_slices, spawn_effects};
+use super::effects::{
+    PendingEffects, PushInput, clear_all, desired_lists, push_slices, spawn_effects,
+};
 use super::types::{
     TrackHeroView, TrackLikeView, TrackLinerView, TrackLyricsTab, TrackLyricsView, TrackPlayView,
     TrackWaveformView,
@@ -35,6 +38,7 @@ pub struct TrackSlices {
 struct State {
     urn: Option<String>,
     uploader_urn: Option<String>,
+    fresh_mount: bool,
     lyrics_open: bool,
     lyrics_tab: TrackLyricsTab,
     lyrics_watched: Option<String>,
@@ -116,6 +120,7 @@ impl TrackController {
                 return;
             }
             g.urn = urn;
+            g.fresh_mount = g.urn.is_some();
             g.uploader_urn = None;
             g.lyrics_open = false;
             g.lyrics_tab = TrackLyricsTab::Lyrics;
@@ -198,25 +203,14 @@ impl TrackController {
             .as_ref()
             .and_then(|v| non_empty(v.pointer("/user/urn").and_then(Value::as_str)));
 
-        let mut desired = HashSet::from([
-            ListKey::Track { urn: urn.clone() },
-            ListKey::Comments { urn: urn.clone() },
-            ListKey::TimedComments { urn: urn.clone() },
-            ListKey::Favoriters { urn: urn.clone() },
-            ListKey::Related {
-                urn: urn.clone(),
-                limit: 10,
-            },
-            ListKey::SimilarWave { urn: urn.clone() },
-            ListKey::PlaylistsWith { urn: urn.clone() },
-        ]);
-        if let Some(u_urn) = &uploader_urn {
-            desired.insert(ListKey::User { urn: u_urn.clone() });
-        }
+        let desired = desired_lists(&urn, uploader_urn.as_deref());
+        let comments_items = read_list(store, &ListKey::Comments { urn: urn.clone() }).items;
 
         let effects = {
             let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             g.uploader_urn = uploader_urn;
+            let refresh_comments =
+                std::mem::take(&mut g.fresh_mount) && comments_items.len() > COMMENTS_PAGE_SIZE;
             let check = g.checked.insert(urn.clone());
             let waveform = track_val.is_some() && g.waveform_for.as_deref() != Some(urn.as_str());
             if waveform {
@@ -232,8 +226,8 @@ impl TrackController {
                 (dur > 0 && mobile_available(store) && g.moments_asked.insert(urn.clone()))
                     .then_some(dur);
             let mut comment_likes = Vec::new();
-            if mobile_available(store) {
-                for c_urn in read_list(store, &ListKey::Comments { urn: urn.clone() }).items {
+            if !refresh_comments && mobile_available(store) {
+                for c_urn in comments_items {
                     if !c_urn.starts_with("pending:comment:")
                         && g.comment_likes_asked.insert(c_urn.clone())
                     {
@@ -246,6 +240,7 @@ impl TrackController {
                 waveform,
                 reaction_values,
                 moments_dur,
+                refresh_comments,
                 comment_likes,
             }
         };

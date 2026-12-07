@@ -86,6 +86,7 @@ impl ChatUiController {
     pub(crate) fn close_modal_if_open(&self, app: &App) -> bool {
         let mut sync_modals = false;
         let mut sync_relogin = false;
+        let mut closed_new = false;
         let closed = {
             let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
             if local.keychain.reset_open && !local.keychain.reset_busy {
@@ -110,11 +111,15 @@ impl ChatUiController {
                 local.new_chat_picked.clear();
                 local.new_chat_error = None;
                 sync_modals = true;
+                closed_new = true;
                 true
             } else {
                 false
             }
         };
+        if closed_new {
+            self.close_people_list(app);
+        }
         if closed {
             if app.drawing() {
                 if sync_modals {

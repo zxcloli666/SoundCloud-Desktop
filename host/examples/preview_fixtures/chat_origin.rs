@@ -4,31 +4,39 @@ use std::time::Duration;
 
 use sc_chat::ConvId;
 use sc_chat::channel::OckPin;
-use sc_chat::crypto::Ck;
 use sc_chat::sc_chat_wire::ock::OckSecret;
 use sc_chat::sc_chat_wire::prost::Message as _;
 use sc_chat::sc_chat_wire::proto::Inner;
 use sc_chat::sc_chat_wire::random_bytes;
 use sc_chat::sc_chat_wire::seal::open_request;
-use sc_chat::store::SyncState;
 use sc_chat::testkit::fixtures::{answer, card, keys, view};
 use sc_chat_app::Chat;
 use serde_json::{Value, json};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Notify, watch};
+use tokio::task::AbortHandle;
 
-use super::chat_data::{BG_CONV_INDEX, TYPING_CONV_INDEX, build_seed, conv_id, now_ms, user_id};
+use super::chat_data::{BG_CONV_INDEX, TYPING_CONV_INDEX, conv_id, now_ms, user_id};
 use super::chat_media::MediaBucket;
-use super::chat_origin_routes::handle_thread_route;
+use super::chat_origin_routes::{handle_thread_route, hold_sync};
 use super::chat_payloads::{
-    CK, INC, config_json, current_device_json, default_settings_json, devices_json, err_json,
-    ok_json, read_http_body, sealed_post, waiting_device_json, write_http, write_sealed,
+    INC, config_json, current_device_json, default_settings_json, devices_json, err_json, ok_json,
+    read_http_body, sealed_post, seed_chat_store, waiting_device_json, write_http, write_sealed,
 };
-use super::chat_storage::{StorageFixture, seed_storage_key_messages};
+use super::chat_storage::StorageFixture;
+
+const READ_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub struct ChatOrigin {
     pub base: String,
     state: Arc<OriginState>,
+    task: AbortHandle,
+}
+
+impl Drop for ChatOrigin {
+    fn drop(&mut self) {
+        self.task.abort();
+    }
 }
 
 struct OriginState {
@@ -70,15 +78,16 @@ impl ChatOrigin {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let serving = state.clone();
-        tokio::spawn(async move {
+        let task = tokio::spawn(async move {
             while let Ok((socket, _)) = listener.accept().await {
                 let s = serving.clone();
                 tokio::spawn(async move {
                     serve_conn(socket, s).await;
                 });
             }
-        });
-        Self { base, state }
+        })
+        .abort_handle();
+        Self { base, state, task }
     }
 
     pub fn pin(&self) -> OckPin {
@@ -129,7 +138,8 @@ impl ChatOrigin {
 }
 
 async fn serve_conn(mut socket: TcpStream, state: Arc<OriginState>) {
-    let Some(body) = read_http_body(&mut socket).await else {
+    let Ok(Some(body)) = tokio::time::timeout(READ_TIMEOUT, read_http_body(&mut socket)).await
+    else {
         return;
     };
     let Ok(opened) = open_request(&body, &state.secret) else {
@@ -137,7 +147,9 @@ async fn serve_conn(mut socket: TcpStream, state: Arc<OriginState>) {
         return;
     };
     let inner = Inner::decode(opened.inner.as_slice()).unwrap();
-    let (status, payload) = state.handle(inner).await;
+    let Some((status, payload)) = state.handle(inner, &mut socket).await else {
+        return;
+    };
     write_sealed(&mut socket, &opened, status, payload).await;
 }
 
@@ -180,28 +192,18 @@ impl OriginState {
         let Some(chat) = self.chat.get() else {
             return;
         };
-        let Some(core) = chat.runtime().core() else {
+        if !seed_chat_store(chat) {
             self.seeded.store(false, Ordering::SeqCst);
-            return;
-        };
-        let mut bundle = build_seed(now_ms());
-        seed_storage_key_messages(now_ms(), &mut bundle.messages);
-        let _ = core.store.set_sync_state(SyncState {
-            pos: 0,
-            inc: Some(INC),
-        });
-        let _ = core.store.put_users(&bundle.users);
-        let _ = core.store.put_conversations(&bundle.convs);
-        let _ = core.store.put_messages(&bundle.messages);
-        for conv in &bundle.convs {
-            let _ = core.store.put_ck(conv.id, 1, &Ck::from_bytes(CK));
         }
-        let _ = core.sync.load_tally();
     }
 
-    async fn handle(&self, inner: Inner) -> (u16, Vec<u8>) {
+    async fn handle(&self, inner: Inner, socket: &mut TcpStream) -> Option<(u16, Vec<u8>)> {
         let now = now_ms();
-        match (inner.method.as_str(), inner.path.as_str()) {
+        if inner.method == "POST" && inner.path == "/chat/sync" {
+            self.ensure_seeded();
+            return hold_sync(&self.sync_tx, socket, &inner.body).await;
+        }
+        let reply = match (inner.method.as_str(), inner.path.as_str()) {
             ("GET", "/chat/config") => ok_json(config_json(now)),
             ("POST", "/chat/devices") => match self.mode.as_str() {
                 "relogin" => err_json(401, "chat_relogin_required"),
@@ -229,7 +231,6 @@ impl OriginState {
                 }
                 ok_json(cur.clone())
             }
-            ("POST", "/chat/sync") => self.handle_sync(&inner.body).await,
             ("GET", "/chat/conversations") => ok_json(json!([])),
             ("POST", "/chat/conversations") => ok_json(view(ConvId::new_v4(), 0)),
             ("GET", "/chat/users") => ok_json(json!([card("501", "Mila Novak")])),
@@ -263,7 +264,7 @@ impl OriginState {
                     if let Some((cid, r)) = rev {
                         self.emit_conv(cid, 10, Some(r), Vec::new(), Vec::new());
                     }
-                    return (st, bytes);
+                    return Some((st, bytes));
                 }
                 self.storage
                     .handle_route(m, p, &inner.body, &self.bucket)
@@ -273,23 +274,7 @@ impl OriginState {
                     })
                     .unwrap_or_else(|| ok_json(json!({ "ok": true })))
             }
-        }
-    }
-
-    async fn handle_sync(&self, body: &[u8]) -> (u16, Vec<u8>) {
-        self.ensure_seeded();
-        let asked: Value = serde_json::from_slice(body).unwrap_or_default();
-        let asked_pos = asked["pos"].as_u64().unwrap_or(0);
-        let mut rx = self.sync_tx.subscribe();
-        loop {
-            if let Some(payload) = rx.borrow().clone()
-                && payload["pos"].as_u64().unwrap_or(0) > asked_pos
-            {
-                return ok_json(payload);
-            }
-            if rx.changed().await.is_err() {
-                return ok_json(answer(asked_pos, INC, Vec::new()));
-            }
-        }
+        };
+        Some(reply)
     }
 }

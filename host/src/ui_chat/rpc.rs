@@ -6,7 +6,6 @@ use sc_chat::{
     MyPatch,
 };
 use sc_chat_app::{Chat, ChatConvArg, ChatJoinArg};
-use sc_library::Library;
 use sc_link::Link;
 use sc_rpc::RpcError;
 use scd_chat::DockHandle;
@@ -118,7 +117,7 @@ async fn people_query(app: App, arg: ChatPeopleQueryArg) -> Result<(), RpcError>
         local.people_query = arg.query.clone();
     }
     let key = people_list_key(&arg.query);
-    app.state::<Library>().open(key);
+    ctrl.open_people_list(&app, key);
     if app.drawing() {
         ctrl.sync_people(&app);
     }

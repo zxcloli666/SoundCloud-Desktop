@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
-use std::sync::Mutex;
 
+use crate::ui_settings::search_cache::{WordMatch, WordMatchCache};
 use crate::ui_settings::search_text::{similarity, swap_layout, tokenize};
 
 const LAYOUT_PENALTY: f64 = 0.9;
@@ -57,13 +57,6 @@ struct Posting {
     field: usize,
 }
 
-#[derive(Clone)]
-struct WordMatch {
-    words: Vec<(String, f64)>,
-    idf: f64,
-    best_sim: f64,
-}
-
 struct Scored {
     doc: usize,
     field: usize,
@@ -76,7 +69,7 @@ pub struct SearchIndex {
     postings: HashMap<String, Vec<Posting>>,
     idf: HashMap<String, f64>,
     unknown_idf: f64,
-    matched: Mutex<HashMap<String, WordMatch>>,
+    matched: WordMatchCache,
 }
 
 impl SearchIndex {
@@ -115,7 +108,7 @@ impl SearchIndex {
             field_lengths,
             postings,
             idf,
-            matched: Mutex::new(HashMap::new()),
+            matched: WordMatchCache::default(),
         }
     }
 
@@ -262,10 +255,8 @@ impl SearchIndex {
     }
 
     fn match_words(&self, token: &str) -> WordMatch {
-        if let Ok(guard) = self.matched.lock()
-            && let Some(known) = guard.get(token)
-        {
-            return known.clone();
+        if let Some(known) = self.matched.get(token) {
+            return known;
         }
         let mut words = Vec::new();
         let (mut best_sim, mut idf) = (0.0_f64, self.unknown_idf);
@@ -284,9 +275,7 @@ impl SearchIndex {
             idf,
             best_sim,
         };
-        if let Ok(mut guard) = self.matched.lock() {
-            guard.insert(token.to_owned(), found.clone());
-        }
+        self.matched.insert(token.to_owned(), found.clone());
         found
     }
 }

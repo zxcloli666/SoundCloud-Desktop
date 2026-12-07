@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 
 use sc_chat::{Device, UserRef};
+use sc_library::ListKey;
 use tokio::task::AbortHandle;
 
 use super::types::{
@@ -44,6 +45,7 @@ pub(crate) struct LocalState {
     pub report_target: Option<ChatReportTargetView>,
     pub report_close: Option<AbortHandle>,
     pub people_query: String,
+    pub people_list: Option<ListKey>,
     pub keychain: ChatKeychainUiView,
     pub devices_mounted: bool,
     pub devices_load_failed: bool,

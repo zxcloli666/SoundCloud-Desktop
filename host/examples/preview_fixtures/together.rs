@@ -114,9 +114,11 @@ pub fn answer_together(hit: &Hit) -> Option<Reply> {
                 let gate = room.poll_gate.clone();
                 let body = render_room(&room);
                 drop(room);
-                let mut reply = Reply::json(200, &body).until(&gate);
-                reply.delay = Duration::from_millis(10);
-                return Some(reply);
+                return Some(
+                    Reply::json(200, &body)
+                        .after(Duration::from_millis(10))
+                        .until(&gate),
+                );
             }
             Some(Reply::json(200, &render_room(&room)))
         }

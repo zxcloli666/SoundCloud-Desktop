@@ -82,7 +82,7 @@ impl SelectionController {
         drop(guard);
         if let Some(slices) = slices {
             if let Some(list_id) = prev {
-                slices.lists.set(&list_id, SelectionListView::default());
+                slices.lists.remove(&list_id);
             }
             slices.bar.set_if_changed(SelectionBarView::default());
         }
@@ -180,9 +180,13 @@ impl SelectionController {
 
         if let Some(slices) = slices {
             if let Some(prev) = switched_from {
-                slices.lists.set(&prev, SelectionListView::default());
+                slices.lists.remove(&prev);
             }
-            slices.lists.set(list_id, list_view);
+            if count > 0 {
+                slices.lists.set(list_id, list_view);
+            } else {
+                slices.lists.remove(list_id);
+            }
             slices.bar.set_if_changed(bar_view);
         }
         true
@@ -198,7 +202,7 @@ impl SelectionController {
         drop(guard);
         if let Some(slices) = slices {
             if let Some(list_id) = prev {
-                slices.lists.set(&list_id, SelectionListView::default());
+                slices.lists.remove(&list_id);
             }
             slices.bar.set_if_changed(SelectionBarView::default());
         }

@@ -64,9 +64,10 @@ pub(crate) async fn run_playlist_action(
         }
         "pl_save_offline" => {
             let library = app.state::<Library>();
-            library.open(key);
+            library.open(key.clone());
             let scope = format!("playlist:{}", info.urn);
             let urns = playlist_track_urns(app, &info.urn);
+            library.close(&key);
             if !urns.is_empty() {
                 let _ = start_bulk_cache(
                     app,

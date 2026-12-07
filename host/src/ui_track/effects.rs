@@ -1,5 +1,7 @@
+use std::collections::HashSet;
+
 use sc_app::{App, Store};
-use sc_library::{Library, ReactionValue};
+use sc_library::{Library, ListKey, ReactionValue};
 use sc_waveform::Waveform;
 
 use super::build_comments::build_comments;
@@ -86,11 +88,45 @@ pub(crate) fn push_slices(
     }
 }
 
+pub(crate) fn desired_lists(urn: &str, uploader_urn: Option<&str>) -> HashSet<ListKey> {
+    let mut desired = HashSet::from([
+        ListKey::Track {
+            urn: urn.to_owned(),
+        },
+        ListKey::Comments {
+            urn: urn.to_owned(),
+        },
+        ListKey::TimedComments {
+            urn: urn.to_owned(),
+        },
+        ListKey::Favoriters {
+            urn: urn.to_owned(),
+        },
+        ListKey::Related {
+            urn: urn.to_owned(),
+            limit: 10,
+        },
+        ListKey::SimilarWave {
+            urn: urn.to_owned(),
+        },
+        ListKey::PlaylistsWith {
+            urn: urn.to_owned(),
+        },
+    ]);
+    if let Some(u_urn) = uploader_urn {
+        desired.insert(ListKey::User {
+            urn: u_urn.to_owned(),
+        });
+    }
+    desired
+}
+
 pub(crate) struct PendingEffects {
     pub check: bool,
     pub waveform: bool,
     pub reaction_values: bool,
     pub moments_dur: Option<u64>,
+    pub refresh_comments: bool,
     pub comment_likes: Vec<String>,
 }
 
@@ -131,6 +167,11 @@ pub(crate) fn spawn_effects(
         let u = urn.to_owned();
         app.runtime().spawn(async move {
             lib.moments_read(&u, dur, 0).await;
+        });
+    }
+    if effects.refresh_comments {
+        library.refresh(&ListKey::Comments {
+            urn: urn.to_owned(),
         });
     }
     if !effects.comment_likes.is_empty() {

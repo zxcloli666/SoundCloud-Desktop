@@ -4,12 +4,12 @@ mod fixtures;
 use std::sync::Arc;
 use std::time::Duration;
 
-use reqwest::{Client, StatusCode};
 use sc_api::testing::{Server, endpoints};
 use sc_app::Window;
 use scd_host::{Host, Setup};
-use serde_json::{Value, json};
+use serde_json::json;
 
+use fixtures::rpc::Rpc;
 use fixtures::settings::PreviewWindow;
 
 #[tokio::main]
@@ -19,9 +19,9 @@ async fn main() {
     let dir = tempfile::tempdir().expect("temp dir");
     fixtures::seed_profile(dir.path());
 
-    let api = Server::start(fixtures::answer).await;
-    let main_api = Server::start(fixtures::login::answer_main).await;
-    let scrobble_api = Server::start(fixtures::settings::answer_scrobble).await;
+    let api = Server::start_unrecorded(fixtures::answer).await;
+    let main_api = Server::start_unrecorded(fixtures::login::answer_main).await;
+    let scrobble_api = Server::start_unrecorded(fixtures::settings::answer_scrobble).await;
     let theme_catalog = fixtures::themes::start_shipped_catalog().await;
     let news_server = fixtures::news::start_news_server().await;
     let chat_origin = fixtures::chat::start_origin().await;
@@ -254,53 +254,4 @@ async fn seed_live_state(host: &Host, obs_port: u16) {
             .set_close_preference(scd_tray::ClosePreference::Ask);
     }
     tokio::time::sleep(Duration::from_millis(150)).await;
-}
-
-struct Rpc {
-    client: Client,
-    base: String,
-    cookie: String,
-}
-
-impl Rpc {
-    async fn connect(base: &str, token: &str) -> Self {
-        let client = Client::new();
-        let res = client
-            .post(format!("{base}/auth"))
-            .json(&json!({ "token": token }))
-            .send()
-            .await
-            .expect("auth request");
-        assert_eq!(res.status(), StatusCode::NO_CONTENT);
-        let cookie = res.headers()["set-cookie"]
-            .to_str()
-            .expect("cookie header")
-            .split(';')
-            .next()
-            .expect("cookie value")
-            .to_owned();
-        Self {
-            client,
-            base: base.to_owned(),
-            cookie,
-        }
-    }
-
-    async fn call(&self, method: &str, args: Value) -> Value {
-        let res = self
-            .client
-            .post(format!("{}/rpc/{method}", self.base))
-            .header("cookie", &self.cookie)
-            .json(&args)
-            .send()
-            .await
-            .expect("rpc request");
-        if !res.status().is_success() {
-            let status = res.status();
-            let body = res.text().await.unwrap_or_default();
-            eprintln!("preview seed {method}: {status} {body}");
-            return Value::Null;
-        }
-        res.json().await.unwrap_or(Value::Null)
-    }
 }
