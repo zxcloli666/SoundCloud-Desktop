@@ -121,7 +121,10 @@ async fn wallpaper_search_debounce_flags_custom_font_and_meta() {
                     && v.value["adultNeedsKey"] == false
                     && v.value["adultLive"] == true
                     && v.value["status"] == "ready"
-            });
+            })
+            && st
+                .get(scd_wallpaper::CURRENT_SEARCH_KEY)
+                .is_some_and(|v| v.value["status"] == "ready" && v.value["adultActive"] == true);
         async move { ok }
     })
     .await;
