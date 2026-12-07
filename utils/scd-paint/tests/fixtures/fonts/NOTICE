@@ -1,0 +1,30 @@
+Test Font Fixtures Notice
+=========================
+
+The font files in this directory are used strictly by integration tests and
+local benchmarks under `utils/scd-paint/tests/` and `utils/scd-paint/examples/`.
+They are not included in or linked into library or application release binaries.
+
+1. test-sans-regular.ttf, test-sans-bold.ttf
+   Font: Roboto Regular / Roboto Bold (Version 2.001047; 2015)
+   Copyright: Copyright 2015 Google Inc. All Rights Reserved.
+   Source: https://github.com/googlefonts/roboto-2 (Debian fonts-roboto-unhinted)
+   License: Apache License, Version 2.0
+   URL: https://www.apache.org/licenses/LICENSE-2.0
+
+2. test-cjk.ttf
+   Font: Droid Sans Fallback (Version 2.55b; subsetted for CJK test glyphs)
+   Copyright: Digitized data copyright Google Corporation 2006
+   Source: https://android.googlesource.com/platform/frameworks/base/+/master/data/fonts/
+   License: Apache License, Version 2.0
+   URL: https://www.apache.org/licenses/LICENSE-2.0
+
+3. test-emoji.ttf
+   Font: Twemoji Mozilla (Version 0.7.0; COLR/CPAL subsetted for emoji test glyphs)
+   Font packaging: Mozilla twemoji-colr (https://github.com/mozilla/twemoji-colr),
+     licensed under Apache License, Version 2.0.
+   Artwork: Twemoji graphics by Twitter, Inc. and other contributors
+     (https://github.com/twitter/twemoji), licensed under Creative Commons
+     Attribution 4.0 International (CC-BY 4.0):
+     https://creativecommons.org/licenses/by/4.0/
+   Changes: Subsetted to the specific codepoints exercised by scd-paint golden tests.
