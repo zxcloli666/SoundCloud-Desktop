@@ -19,6 +19,24 @@ fn bump_and_wake(room: &mut RoomMock) {
     old_gate.open();
 }
 
+pub fn apply_room_settings(patch: &Value) {
+    let mut room = ROOM.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(t) = patch.get("title").and_then(Value::as_str) {
+        room.title = t.to_owned();
+    }
+    if let Some(bg) = patch.get("backdrop") {
+        room.backdrop_preset = bg.get("id").and_then(Value::as_str).map(str::to_owned);
+    }
+    bump_and_wake(&mut room);
+}
+
+pub fn push_room_suggest_event(track: &Value) {
+    super::chat::push_room_system(
+        "41",
+        json!({ "type": "suggest", "user_id": "41", "name": "Mika", "track": track }),
+    );
+}
+
 pub fn answer_together(hit: &Hit) -> Option<Reply> {
     let path = hit.path.split('?').next().unwrap_or("");
     let poll = hit.path.contains("since=");
@@ -136,8 +154,22 @@ pub fn answer_together(hit: &Hit) -> Option<Reply> {
             room.track_idx = (room.track_idx + 1) % super::tracks().len();
             room.position_ms = 0;
             room.playback_at = now_ms();
+            let tr = room_track(room.track_idx);
             bump_and_wake(&mut room);
-            Some(Reply::json(200, &render_room(&room)))
+            let out = render_room(&room);
+            drop(room);
+            super::chat::push_room_system(
+                "7",
+                json!({
+                    "type": "track",
+                    "urn": tr["urn"],
+                    "title": tr["title"],
+                    "artist": tr["user"]["username"],
+                    "artwork_url": tr["artwork_url"],
+                    "duration_ms": tr["duration"],
+                }),
+            );
+            Some(Reply::json(200, &out))
         }
         ("POST", "/_preview/rooms/drift") => {
             let mut room = ROOM.lock().unwrap_or_else(PoisonError::into_inner);

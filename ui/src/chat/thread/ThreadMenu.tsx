@@ -4,8 +4,12 @@ import { useT } from '../../i18n';
 import {
   BanIcon,
   BellOffIcon,
+  CloseIcon,
   EllipsisIcon,
+  EyeIcon,
+  EyeOffIcon,
   FlagIcon,
+  ImageIcon,
   MenuSeparator,
   TimerIcon,
   TrashIcon,
@@ -26,6 +30,7 @@ export const ThreadMenu = memo(function ThreadMenu({
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const conv = useSlice(`chat_conv:${convId}`, (c) => (open ? c : undefined));
+  const bgMenu = useSlice(`ui_chat_backdrop:${convId}`, (b) => (open ? b?.menu : undefined));
   const infoOpen = useSlice('ui.chat_thread_modals', (m) => m?.info?.convId === convId);
 
   useEffect(() => {
@@ -132,6 +137,66 @@ export const ThreadMenu = memo(function ThreadMenu({
                 <ScrollTextIcon size={14} />
               </span>
               <span className="ui-menu__label">{t('chPubMenuLog')}</span>
+            </button>
+          )}
+          {bgMenu?.canEdit && (
+            <button
+              type="button"
+              role="menuitem"
+              className="ui-menu__item"
+              onClick={() =>
+                run(() => void rpc('ui.chat_backdrop_open', { kind: 'picker', scope: convId }))
+              }
+            >
+              <span className="ui-menu__icon">
+                <ImageIcon size={14} />
+              </span>
+              <span className="ui-menu__label">{t('chBgTitle')}</span>
+            </button>
+          )}
+          {bgMenu?.canToggleHide && (
+            <button
+              type="button"
+              role="menuitem"
+              className="ui-menu__item"
+              onClick={() =>
+                run(
+                  () => void rpc('ui.chat_backdrop_hide', { conv: convId, hidden: !bgMenu.hidden }),
+                )
+              }
+            >
+              <span className="ui-menu__icon">
+                {bgMenu.hidden ? <EyeIcon size={14} /> : <EyeOffIcon size={14} />}
+              </span>
+              <span className="ui-menu__label">{t(bgMenu.hidden ? 'chBgShow' : 'chBgHide')}</span>
+            </button>
+          )}
+          {bgMenu?.canReport && (
+            <button
+              type="button"
+              role="menuitem"
+              className="ui-menu__item"
+              onClick={() =>
+                run(() => void rpc('ui.chat_backdrop_open', { kind: 'report', scope: convId }))
+              }
+            >
+              <span className="ui-menu__icon">
+                <FlagIcon size={14} />
+              </span>
+              <span className="ui-menu__label">{t('chBgReportEntry')}</span>
+            </button>
+          )}
+          {bgMenu?.canClear && (
+            <button
+              type="button"
+              role="menuitem"
+              className="ui-menu__item"
+              onClick={() => run(() => void rpc('ui.chat_backdrop_clear', { conv: convId }))}
+            >
+              <span className="ui-menu__icon">
+                <CloseIcon size={14} />
+              </span>
+              <span className="ui-menu__label">{t('chBgClear')}</span>
             </button>
           )}
           {(isDirect || conv.kind === 'group') && <MenuSeparator />}

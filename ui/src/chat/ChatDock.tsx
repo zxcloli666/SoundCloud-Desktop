@@ -2,6 +2,7 @@ import { memo, useCallback, useLayoutEffect } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { navigate } from '../router';
+import { BackdropDialogsHost } from './backdrop/BackdropDialogsHost';
 import { ChatGate } from './ChatGate';
 import { ChatToastHost } from './ChatToastHost';
 import { ConversationList } from './ConversationList';
@@ -54,6 +55,8 @@ import './chat-upload.css';
 import './chat-tray.css';
 import './chat-lightbox.css';
 import './chat-gallery.css';
+import './backdrop/styles';
+import './room/styles';
 import './storage/chat-storage-overlays.css';
 
 const OVERLAY_GAP = 48;
@@ -154,6 +157,7 @@ const ChatHosts = memo(function ChatHosts() {
       <DeleteChatDialog />
       <DeviceAlertHost />
       <ThreadModalsHost />
+      <BackdropDialogsHost />
       <SharePickerHost />
       <LightboxHost />
       <GateNoteHost />

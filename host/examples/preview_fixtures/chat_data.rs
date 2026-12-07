@@ -288,6 +288,7 @@ pub fn build_seed(now: Millis) -> SeedBundle {
     }
 
     messages.extend(build_rich_threads(now));
+    super::chat_room_data::seed_room_chat(now, &mut convs, &mut users, &mut messages);
 
     SeedBundle {
         convs,

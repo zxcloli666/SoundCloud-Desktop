@@ -1,0 +1,249 @@
+import { memo, useState } from 'react';
+import { rpc, useSlice } from '../../core';
+import type { RoomArtworkChoiceView } from '../../core/gen/rpc';
+import { type MessageKey, useT } from '../../i18n';
+import { navigate } from '../../router';
+import {
+  AlertCircleIcon,
+  Button,
+  CheckIcon,
+  ImageIcon,
+  imageProxyUrl,
+  LoaderIcon,
+  RefreshIcon,
+  RotateCcwIcon,
+  StarIcon,
+} from '../../ui';
+import { accentColor, accentInk, COVER_ACCENTS } from './accents';
+import { useRoomPopoverClose } from './RoomPopover';
+
+function coverIssueKey(code: string): MessageKey {
+  if (code === 'room_star_required' || code === 'star_required') return 'chRmPerksCoverNeedStar';
+  if (code === 'invalid') return 'chRmPerksCoverInvalid';
+  if (code === 'request_limit') return 'chRmPerksCoverLimited';
+  return 'chRmPerksCoverFailed';
+}
+
+export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  const closeParent = useRoomPopoverClose();
+  const view = useSlice('ui.chat_room_cover', (c) => c);
+  const [draftUrl, setDraftUrl] = useState<string | null>(view?.currentUrl ?? null);
+  const [draftAccent, setDraftAccent] = useState<number>(view?.currentAccent ?? 0);
+
+  if (!view?.open) return null;
+
+  const chosen = view.choices.find((c) => c.url === draftUrl) ?? null;
+  const previewSrc = imageProxyUrl(draftUrl ?? view.trackCoverRaw, 't200x200');
+  const accentHex = draftUrl ? accentColor(draftAccent) : null;
+  const changed =
+    draftUrl !== null && (draftUrl !== view.currentUrl || draftAccent !== view.currentAccent);
+
+  const apply = () => {
+    if (!draftUrl) return;
+    void rpc('ui.chat_room_cover_apply', {
+      cover: { url: draftUrl, accent: draftAccent },
+    }).catch(() => {});
+  };
+
+  const reset = () => {
+    void rpc('ui.chat_room_cover_apply', { cover: null }).catch(() => {});
+  };
+
+  return (
+    <div data-ui="room-cover-picker" className="ch-rm-cp">
+      <div className="ch-rm-cp__prev">
+        <div
+          className="ch-rm-cp__prev-tint"
+          style={{
+            background: `linear-gradient(150deg, color-mix(in srgb, ${accentHex ?? 'var(--color-accent)'} 42%, transparent), transparent 75%)`,
+          }}
+        />
+        <div className="ch-rm-cp__prev-in">
+          <div
+            className={chosen?.kind === 'avatar' ? 'ch-rm-cp__art is-round' : 'ch-rm-cp__art'}
+            style={{ boxShadow: `0 6px 18px -6px ${accentHex ?? 'var(--color-accent)'}` }}
+          >
+            {previewSrc && <img src={previewSrc} alt="" />}
+          </div>
+          <div className="ch-rm-cp__prev-meta">
+            <p className="ch-rm-cp__prev-title">
+              <span>{t('chRmPerksCoverTitle')}</span>
+              {view.starState !== 'star' && (
+                <span className="ch-rm-star-mark">
+                  <StarIcon size={9} filled />
+                </span>
+              )}
+            </p>
+            <p className="ch-rm-cp__prev-sub">
+              {chosen?.label || t(draftUrl ? 'chRmPerksCoverCustom' : 'chRmPerksCoverTrack')}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="ch-rm-cp__scroll">
+        {view.loading ? (
+          <div className="ch-rm-cp__grid">
+            {Array.from({ length: 8 }, (_, i) => (
+              <span key={i} className="ch-rm-cp__skel" />
+            ))}
+          </div>
+        ) : view.failed ? (
+          <div className="ch-rm-cp__state">
+            <p>{t('chRmPerksCoverLoadFailed')}</p>
+            <button
+              type="button"
+              className="ch-rm-cp__pill"
+              onClick={() => void rpc('ui.chat_room_cover_retry').catch(() => {})}
+            >
+              <RefreshIcon size={11} />
+              <span>{t('chRmPerksCoverRetry')}</span>
+            </button>
+          </div>
+        ) : view.choices.length === 0 ? (
+          <div className="ch-rm-cp__state">
+            <ImageIcon size={16} />
+            <p>{t('chRmPerksCoverEmpty')}</p>
+          </div>
+        ) : (
+          <div role="radiogroup" className="ch-rm-cp__grid">
+            {view.choices.map((item: RoomArtworkChoiceView) => {
+              const selected = draftUrl === item.url;
+              const thumb = imageProxyUrl(item.url, 't200x200');
+              return (
+                <button
+                  key={item.url}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  title={item.label}
+                  onClick={() => setDraftUrl(item.url)}
+                  className={selected ? 'ch-rm-cp__tile is-on' : 'ch-rm-cp__tile'}
+                  style={
+                    selected ? { boxShadow: `0 0 0 2px ${accentColor(draftAccent)}` } : undefined
+                  }
+                >
+                  {thumb && <img src={thumb} alt="" decoding="async" loading="lazy" />}
+                  {selected && (
+                    <span
+                      className="ch-rm-cp__tile-chk"
+                      style={{
+                        background: accentColor(draftAccent),
+                        color: accentInk(draftAccent),
+                      }}
+                    >
+                      <CheckIcon size={10} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div
+        role="radiogroup"
+        aria-label={t('chRmPerksCoverAccent')}
+        className={draftUrl === null ? 'ch-rm-cp__swatches is-dim' : 'ch-rm-cp__swatches'}
+      >
+        {COVER_ACCENTS.map((hex, index) => {
+          const on = index === draftAccent;
+          return (
+            <button
+              key={hex}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={t('chRmPerksCoverAccentN', { value: index + 1 })}
+              disabled={draftUrl === null}
+              onClick={() => setDraftAccent(index)}
+              className={on ? 'ch-rm-cp__dot is-on' : 'ch-rm-cp__dot'}
+              style={{
+                background: hex,
+                color: accentInk(index),
+                boxShadow: on ? `0 0 0 2px rgb(var(--surface)), 0 0 0 3.5px ${hex}` : undefined,
+              }}
+            >
+              {on && <CheckIcon size={11} />}
+            </button>
+          );
+        })}
+      </div>
+
+      {view.errorCode && (
+        <div role="alert" className="ch-rm-cp__err">
+          <AlertCircleIcon size={13} />
+          <span className="ch-rm-cp__err-txt">{t(coverIssueKey(view.errorCode))}</span>
+          {view.errorCode === 'invalid' ? (
+            <button type="button" className="ch-rm-cp__pill" onClick={() => setDraftUrl(null)}>
+              {t('chRmPerksCoverPickOther')}
+            </button>
+          ) : view.errorCode !== 'room_star_required' && view.errorCode !== 'star_required' ? (
+            <button
+              type="button"
+              disabled={view.waitS > 0}
+              className="ch-rm-cp__pill"
+              onClick={apply}
+            >
+              {view.waitS > 0
+                ? t('chRmPerksCoverWait', { value: view.waitS })
+                : t('chRmPerksCoverRetry')}
+            </button>
+          ) : null}
+        </div>
+      )}
+
+      <div className="ch-rm-cp__foot">
+        {view.starState === 'star' && view.currentUrl && (
+          <button
+            type="button"
+            disabled={view.saving !== null}
+            onClick={reset}
+            className="ch-rm-cp__reset"
+          >
+            {view.saving === 'reset' ? (
+              <LoaderIcon size={12} className="ch-bg-spin" />
+            ) : (
+              <RotateCcwIcon size={12} />
+            )}
+            <span>{t('chRmPerksCoverReset')}</span>
+          </button>
+        )}
+        <span className="ch-rm-cp__spacer" />
+        {view.starState === 'star' ? (
+          <button
+            type="button"
+            disabled={!changed || view.saving !== null || view.waitS > 0}
+            onClick={apply}
+            className="ch-rm-cp__apply"
+            style={{
+              background: accentColor(draftAccent),
+              color: accentInk(draftAccent),
+            }}
+          >
+            {view.saving === 'set' ? (
+              <LoaderIcon size={12} className="ch-bg-spin" />
+            ) : (
+              <CheckIcon size={12} />
+            )}
+            <span>{t('chRmPerksCoverApply')}</span>
+          </button>
+        ) : (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              onClose();
+              closeParent();
+              navigate('/star');
+            }}
+          >
+            STAR
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+});

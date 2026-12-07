@@ -33,6 +33,8 @@ import './chat-upload.css';
 import './chat-tray.css';
 import './chat-lightbox.css';
 import './chat-gallery.css';
+import './backdrop/styles';
+import './room/styles';
 import './storage/chat-storage-overlays.css';
 
 function Panel({ className, children }: { className: string; children: ReactNode }) {

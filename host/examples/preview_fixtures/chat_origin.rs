@@ -7,7 +7,7 @@ use sc_chat::channel::OckPin;
 use sc_chat::crypto::Ck;
 use sc_chat::sc_chat_wire::ock::OckSecret;
 use sc_chat::sc_chat_wire::prost::Message as _;
-use sc_chat::sc_chat_wire::proto::{Header, Inner, InnerResponse};
+use sc_chat::sc_chat_wire::proto::Inner;
 use sc_chat::sc_chat_wire::random_bytes;
 use sc_chat::sc_chat_wire::seal::open_request;
 use sc_chat::store::SyncState;
@@ -21,8 +21,8 @@ use super::chat_data::{BG_CONV_INDEX, TYPING_CONV_INDEX, build_seed, conv_id, no
 use super::chat_media::MediaBucket;
 use super::chat_origin_routes::handle_thread_route;
 use super::chat_payloads::{
-    CK, INC, config_json, current_device_json, default_settings_json, devices_json, read_http_body,
-    sealed_post, waiting_device_json, write_http,
+    CK, INC, config_json, current_device_json, default_settings_json, devices_json, err_json,
+    ok_json, read_http_body, sealed_post, waiting_device_json, write_http, write_sealed,
 };
 use super::chat_storage::{StorageFixture, seed_storage_key_messages};
 
@@ -94,55 +94,35 @@ impl ChatOrigin {
         let idx = conv_idx.unwrap_or(BG_CONV_INDEX);
         let (id, sender) = (conv_id(idx), user_id(idx));
         let seq = self.state.bg_seq.fetch_add(1, Ordering::SeqCst) + 1;
-        let pos = self.state.pos.fetch_add(1, Ordering::SeqCst) + 1;
-        let entry = json!({
-            "id": id, "last_seq": seq, "key_epoch": 1,
-            "messages": [sealed_post(id, seq, &sender, text_body, now_ms())],
-            "more": false, "marks": [], "typing": [],
-        });
-        let mut payload = answer(pos, INC, vec![entry]);
-        payload["requests_count"] = json!(5);
-        self.state.sync_tx.send_replace(Some(payload));
-        if let Some(chat) = self.state.chat.get() {
-            chat.runtime().kick();
-        }
+        let msg = sealed_post(id, seq, &sender, text_body, now_ms());
+        self.state.emit_conv(id, seq, None, vec![msg], Vec::new());
         (id, seq)
     }
 
     pub fn push_typing(&self) -> ConvId {
         let (id, sender) = (conv_id(TYPING_CONV_INDEX), user_id(TYPING_CONV_INDEX));
-        let pos = self.state.pos.fetch_add(1, Ordering::SeqCst) + 1;
-        let entry = json!({
-            "id": id, "last_seq": 10, "key_epoch": 1,
-            "messages": [], "more": false, "marks": [], "typing": [sender],
-        });
-        let mut payload = answer(pos, INC, vec![entry]);
-        payload["requests_count"] = json!(5);
-        self.state.sync_tx.send_replace(Some(payload));
-        if let Some(chat) = self.state.chat.get() {
-            chat.runtime().kick();
-        }
+        self.state.emit_conv(id, 10, None, Vec::new(), vec![sender]);
         id
     }
 
     pub fn push_device_alert(&self) {
-        let pos = self.state.pos.fetch_add(1, Ordering::SeqCst) + 1;
-        let mut payload = answer(pos, INC, Vec::new());
-        payload["devices"] = json!([waiting_device_json(now_ms())]);
-        self.state.sync_tx.send_replace(Some(payload));
-        if let Some(chat) = self.state.chat.get() {
-            chat.runtime().kick();
-        }
+        self.state
+            .emit_sync(Vec::new(), Some(json!([waiting_device_json(now_ms())])));
+    }
+
+    pub fn push_room_system(&self, sender: &str, body_json: Value) {
+        let id = ConvId::from_u128(super::chat_room_data::ROOM_CONV_ID);
+        let seq = self.state.bg_seq.fetch_add(1, Ordering::SeqCst) + 1;
+        let msg = super::chat_room_data::system_wire_message(seq, sender, body_json);
+        self.state.emit_conv(id, seq, None, vec![msg], Vec::new());
     }
 
     pub fn set_upload_hold(&self, on: bool) {
         self.state.bucket.set_hold(on);
     }
-
     pub fn set_upload_slow_ms(&self, ms: u64) {
         self.state.bucket.set_slow_ms(ms);
     }
-
     pub fn uploaded_count(&self) -> usize {
         self.state.bucket.uploaded_count()
     }
@@ -158,22 +138,41 @@ async fn serve_conn(mut socket: TcpStream, state: Arc<OriginState>) {
     };
     let inner = Inner::decode(opened.inner.as_slice()).unwrap();
     let (status, payload) = state.handle(inner).await;
-    let resp = InnerResponse {
-        status: u32::from(status),
-        headers: vec![Header {
-            name: "content-type".to_owned(),
-            value: "application/json".to_owned(),
-        }],
-        body: payload,
-    };
-    let sealed = opened
-        .response_key
-        .seal(&opened.enc, random_bytes().unwrap(), &resp.encode_to_vec())
-        .unwrap();
-    write_http(&mut socket, 200, &sealed).await;
+    write_sealed(&mut socket, &opened, status, payload).await;
 }
 
 impl OriginState {
+    fn emit_conv(
+        &self,
+        id: ConvId,
+        seq: i64,
+        rev: Option<i64>,
+        msgs: Vec<Value>,
+        typing: Vec<String>,
+    ) {
+        let mut entry = json!({
+            "id": id, "last_seq": seq, "key_epoch": 1,
+            "messages": msgs, "more": false, "marks": [], "typing": typing,
+        });
+        if let Some(r) = rev {
+            entry["rev"] = json!(r);
+        }
+        self.emit_sync(vec![entry], None);
+    }
+
+    fn emit_sync(&self, convs: Vec<Value>, devices: Option<Value>) {
+        let pos = self.pos.fetch_add(1, Ordering::SeqCst) + 1;
+        let mut payload = answer(pos, INC, convs);
+        payload["requests_count"] = json!(5);
+        if let Some(d) = devices {
+            payload["devices"] = d;
+        }
+        self.sync_tx.send_replace(Some(payload));
+        if let Some(chat) = self.chat.get() {
+            chat.runtime().kick();
+        }
+    }
+
     fn ensure_seeded(&self) {
         if self.seeded.swap(true, Ordering::SeqCst) {
             return;
@@ -257,14 +256,23 @@ impl OriginState {
             {
                 (204, Vec::new())
             }
-            (m, p) => self
-                .storage
-                .handle_route(m, p, &inner.body, &self.bucket)
-                .or_else(|| {
-                    let seq = self.bg_seq.fetch_add(1, Ordering::SeqCst) + 1;
-                    handle_thread_route(m, p, &inner.body, seq)
-                })
-                .unwrap_or_else(|| ok_json(json!({ "ok": true }))),
+            (m, p) => {
+                if let Some((st, bytes, rev)) =
+                    super::chat_room_data::handle_backdrop_and_room_route(m, p, &inner.body)
+                {
+                    if let Some((cid, r)) = rev {
+                        self.emit_conv(cid, 10, Some(r), Vec::new(), Vec::new());
+                    }
+                    return (st, bytes);
+                }
+                self.storage
+                    .handle_route(m, p, &inner.body, &self.bucket)
+                    .or_else(|| {
+                        let seq = self.bg_seq.fetch_add(1, Ordering::SeqCst) + 1;
+                        handle_thread_route(m, p, &inner.body, seq)
+                    })
+                    .unwrap_or_else(|| ok_json(json!({ "ok": true })))
+            }
         }
     }
 
@@ -284,15 +292,4 @@ impl OriginState {
             }
         }
     }
-}
-
-fn ok_json(value: Value) -> (u16, Vec<u8>) {
-    (200, serde_json::to_vec(&value).unwrap())
-}
-
-fn err_json(status: u16, code: &str) -> (u16, Vec<u8>) {
-    (
-        status,
-        serde_json::to_vec(&json!({ "error": code })).unwrap(),
-    )
 }

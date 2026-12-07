@@ -1,6 +1,8 @@
 import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { rpc, useSlice } from '../../core';
 import { ProfileScope } from '../../core/profile';
+import { BackdropLayer } from '../backdrop/BackdropLayer';
+import { UploadChip } from '../backdrop/UploadChip';
 import { Composer } from '../composer/Composer';
 import { InfoSheet } from '../info/InfoSheet';
 import { ThreadDrop } from '../media/ThreadDrop';
@@ -9,7 +11,7 @@ import { PublicGate, PublicSanctionBar } from '../public/PublicGate';
 import { RequestBar } from '../RequestsList';
 import { PinnedBar } from './PinnedBar';
 import { ThreadHeader } from './ThreadHeader';
-import { ThreadBackdropSlot, ThreadFailed, ThreadGone, ThreadSkeleton } from './ThreadStates';
+import { ThreadFailed, ThreadGone, ThreadSkeleton } from './ThreadStates';
 import { Timeline, type TimelineHandle } from './Timeline';
 
 const ThreadRequestSlot = memo(function ThreadRequestSlot({ convId }: { convId: string }) {
@@ -23,12 +25,16 @@ export const ChatThread = memo(function ChatThread({
   variant,
   onBack,
   isRoom = false,
+  bare = false,
+  hideComposer = false,
   headerActions,
 }: {
   conversationId: string | null;
   variant: 'page' | 'dock';
   onBack?: () => void;
   isRoom?: boolean;
+  bare?: boolean;
+  hideComposer?: boolean;
   headerActions?: ReactNode;
 }) {
   const convKey: `chat_conv:${string}` = conversationId
@@ -120,22 +126,29 @@ export const ChatThread = memo(function ChatThread({
   return (
     <ProfileScope id="chat-thread">
       <div
-        data-ui={isRoom ? 'chat-room' : 'chat-thread'}
+        data-ui={isRoom && !bare ? 'chat-room' : 'chat-thread'}
         data-kind={kind}
         className={infoOpen ? 'ch-thread has-info' : 'ch-thread'}
       >
-        {conversationId && <ThreadBackdropSlot convId={conversationId} />}
+        {conversationId && !bare && <BackdropLayer convId={conversationId} />}
+        {conversationId && !bare && (
+          <div className="ch-bg-chip-thread">
+            <UploadChip convId={conversationId} scope={conversationId} />
+          </div>
+        )}
         {conversationId && <ThreadDrop convId={conversationId} />}
         <div className="ch-thread__col">
-          <ThreadHeader
-            convId={conversationId}
-            isRoom={isRoom}
-            ttl={ttl}
-            hasTimer={hasTimer}
-            isPublicStaff={isPublicStaff}
-            onBack={onBack}
-            extraActions={headerActions}
-          />
+          {!bare && (
+            <ThreadHeader
+              convId={conversationId}
+              isRoom={isRoom}
+              ttl={ttl}
+              hasTimer={hasTimer}
+              isPublicStaff={isPublicStaff}
+              onBack={onBack}
+              extraActions={headerActions}
+            />
+          )}
           {conversationId && convRequest && <ThreadRequestSlot convId={conversationId} />}
           {conversationId && hasPins && !publicGate && (
             <PinnedBar convId={conversationId} onJump={onJump} />
@@ -143,6 +156,7 @@ export const ChatThread = memo(function ChatThread({
           <div className="ch-thread__main">{body}</div>
           {conversationId && <UploadTray currentConvId={conversationId} place="thread" />}
           {conversationId &&
+            !hideComposer &&
             !publicGate &&
             load === 'ready' &&
             (showPublicSanction ? (
@@ -155,7 +169,9 @@ export const ChatThread = memo(function ChatThread({
               <Composer convId={conversationId} isPublic={isPublic} />
             ))}
         </div>
-        {conversationId && infoOpen && <InfoSheet convId={conversationId} onJump={onJump} />}
+        {conversationId && !bare && infoOpen && (
+          <InfoSheet convId={conversationId} onJump={onJump} />
+        )}
       </div>
     </ProfileScope>
   );

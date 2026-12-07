@@ -3,28 +3,15 @@ import { rpc, useSlice } from '../../core';
 import type { ChatInfoTab, Invite } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
 import { BellOffIcon, CloseIcon, CopyIcon, LinkIcon, Switch, TimerIcon, TrashIcon } from '../../ui';
+import { BackdropRow } from '../backdrop/BackdropRow';
 import { ConversationAvatar } from '../ConversationAvatar';
 import { convTitle } from '../format';
 import { GalleryTab } from '../media/GalleryTab';
 import { GroupAvatarEdit } from '../media/GroupAvatarEdit';
 import { LogTab, SlowModePicker, StaffTab } from '../public/PublicTabs';
 import { formatTtlLabel, tPlural } from '../threadFormat';
-import { BackdropTileIcon } from '../threadIcons';
 import { MembersTab } from './MembersTab';
 import { TracksTab } from './TracksTab';
-
-const BackdropSlotRow = memo(function BackdropSlotRow() {
-  const t = useT();
-  return (
-    <div data-ui="chat-backdrop-row-slot" className="ch-info__row is-slot">
-      <div className="ch-info__row-main">
-        <BackdropTileIcon size={15} />
-        <span>{t('chSlotBackdropTitle')}</span>
-      </div>
-      <span className="ch-info__row-val">{t('chSlotBackdropNone')}</span>
-    </div>
-  );
-});
 
 export const InfoSheet = memo(function InfoSheet({
   convId,
@@ -131,7 +118,7 @@ export const InfoSheet = memo(function InfoSheet({
               />
             </div>
           )}
-          <BackdropSlotRow />
+          <BackdropRow convId={convId} />
           {thread?.hasTimer && (
             <div className="ch-info__sec">
               <div className="ch-info__sec-head">

@@ -26,6 +26,12 @@ pub async fn start_origin() -> Arc<ChatOrigin> {
     Arc::new(ChatOrigin::start(mode).await)
 }
 
+pub fn push_room_system(sender: &str, body_json: Value) {
+    if let Some(h) = HANDLE.get() {
+        h.origin.push_room_system(sender, body_json);
+    }
+}
+
 pub fn bind(origin: Arc<ChatOrigin>, host: Arc<Host>) {
     let chat = host.app().state::<Chat>().clone();
     origin.bind_chat(chat);

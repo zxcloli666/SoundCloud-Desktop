@@ -19,6 +19,7 @@ use crate::ui_collection::helpers::set_if_changed;
 use crate::ui_gate::{Batch, run_projection};
 
 use self::build_live::{build_live, build_members, build_sync, build_track, in_room};
+pub(crate) use self::build_live::{cover_accent_index, resolve_track_cover, valid_cover};
 use self::build_open::{LocalState, build_backdrop, build_open, build_shell};
 
 pub use self::args::{

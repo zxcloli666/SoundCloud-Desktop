@@ -1,5 +1,9 @@
 use sc_chat::api::wire::b64;
 use sc_chat::crypto::{Ck, MessageAt, seal_message};
+use sc_chat::sc_chat_wire::prost::Message as _;
+use sc_chat::sc_chat_wire::proto::{Header, InnerResponse};
+use sc_chat::sc_chat_wire::random_bytes;
+use sc_chat::sc_chat_wire::seal::OpenedRequest;
 use sc_chat::testkit::fixtures::{device as device_json, text};
 use sc_chat::testkit::{DEVICE, ME, PEER_DEVICE};
 use sc_chat::{ConvId, DEVICE_AGE_RULE_MS, DeviceId, MessageClass, Millis};
@@ -184,4 +188,36 @@ pub async fn write_http(socket: &mut TcpStream, status: u16, body: &[u8]) {
     let _ = socket.write_all(head.as_bytes()).await;
     let _ = socket.write_all(body).await;
     let _ = socket.shutdown().await;
+}
+
+pub fn ok_json(value: Value) -> (u16, Vec<u8>) {
+    (200, serde_json::to_vec(&value).unwrap())
+}
+
+pub fn err_json(status: u16, code: &str) -> (u16, Vec<u8>) {
+    (
+        status,
+        serde_json::to_vec(&json!({ "error": code })).unwrap(),
+    )
+}
+
+pub async fn write_sealed(
+    socket: &mut TcpStream,
+    opened: &OpenedRequest,
+    status: u16,
+    body: Vec<u8>,
+) {
+    let resp = InnerResponse {
+        status: u32::from(status),
+        headers: vec![Header {
+            name: "content-type".to_owned(),
+            value: "application/json".to_owned(),
+        }],
+        body,
+    };
+    let sealed = opened
+        .response_key
+        .seal(&opened.enc, random_bytes().unwrap(), &resp.encode_to_vec())
+        .unwrap();
+    write_http(socket, 200, &sealed).await;
 }
