@@ -35,17 +35,21 @@ mod ui_collection;
 mod ui_discover;
 mod ui_gate;
 mod ui_home;
+mod ui_hover;
 mod ui_import;
 mod ui_library;
+mod ui_menu;
 mod ui_moments;
 mod ui_netcheck;
 mod ui_offline;
 mod ui_picker;
 mod ui_player;
 mod ui_playlist;
+mod ui_queue;
 mod ui_recap;
 mod ui_register;
 mod ui_search;
+mod ui_selection;
 mod ui_settings;
 mod ui_shell;
 mod ui_shell_types;
@@ -110,6 +114,7 @@ pub use ui_home::{
     HomeWaveView, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY, UI_HOME_MOMENTS_KEY,
     UI_HOME_RELEASES_KEY, UI_HOME_SHELF_KEY, UI_HOME_UP_NEXT_KEY, UI_HOME_WAVE_KEY,
 };
+pub use ui_hover::HoverTrackArgs;
 pub use ui_import::{
     ImportPasteArgs, ImportPlaylistOption, ImportPlaylistsView, UI_IMPORT_PLAYLISTS_KEY,
     UI_UPLOAD_DIALOG_KEY, UploadDialogView, UploadOpenArgs,
@@ -124,6 +129,11 @@ pub use ui_library::{
     LibrarySoundprint, LibraryStatsPeriodArgs, LibraryStatsTeaser, LibrarySyncNotice,
     LibraryToggleBlockArgs, LibraryTrackItem, LibraryUserItem, LibraryWaitRail,
     UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY, UI_LIBRARY_LAYOUT_KEY,
+};
+pub use ui_menu::{
+    ContextMenuGroup, ContextMenuHeader, ContextMenuItem, ContextMenuView, MenuCopyDoneArgs,
+    MenuCopyKind, MenuIcon, MenuRunOutcome, OpenPlaylistMenuArgs, OpenTrackMenuArgs, RunMenuArgs,
+    TrackMenuSurface, UI_CONTEXT_MENU_KEY,
 };
 pub use ui_moments::{
     MomentCardView, MomentPeekView, MomentRailDot, MomentRailState, MomentsMountArgs,
@@ -160,6 +170,10 @@ pub use ui_playlist::{
     UI_PLAYLIST_LIKE_KEY, UI_PLAYLIST_MORE_KEY, UI_PLAYLIST_PLAY_KEY, UI_PLAYLIST_RIBBON_KEY,
     UI_PLAYLIST_SAVE_KEY, UI_PLAYLIST_TRACKS_KEY,
 };
+pub use ui_queue::{
+    QueueGroup, QueueHeadView, QueueListItem, QueueListView, QueuePlayedArgs, QueueRowTone,
+    UI_QUEUE_HEAD_KEY, UI_QUEUE_LIST_KEY,
+};
 pub use ui_recap::{
     RecapGotoArgs, RecapHeldArgs, RecapMountArgs, RecapShareArgs, RecapStepArgs, RecapView,
     UI_RECAP_KEY,
@@ -174,6 +188,10 @@ pub use ui_search::{
     SearchStateView, SearchStripsView, SearchTrackItem, SearchTracksView, SearchUrnArgs,
     UI_SEARCH_COLLECTIONS_KEY, UI_SEARCH_HEADER_KEY, UI_SEARCH_LYRICS_KEY, UI_SEARCH_MOMENTS_KEY,
     UI_SEARCH_STATE_KEY, UI_SEARCH_STRIPS_KEY, UI_SEARCH_TRACKS_KEY,
+};
+pub use ui_selection::{
+    SelectionBarView, SelectionClickArgs, SelectionListView, SelectionMode, UI_SELECTION_FAMILY,
+    UI_SELECTION_KEY,
 };
 pub use ui_settings::{
     SettingsMountArgs, SettingsSearchArgs, SettingsSearchHit, SettingsSearchKind,

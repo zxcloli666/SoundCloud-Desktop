@@ -2,7 +2,15 @@ import { memo, useCallback, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibraryTrackItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { ClockIcon, Empty, HeadphonesIcon, HeartIcon, Skeleton, VirtualList } from '../ui';
+import {
+  ClockIcon,
+  ColumnHandle,
+  Empty,
+  HeadphonesIcon,
+  HeartIcon,
+  Skeleton,
+  VirtualList,
+} from '../ui';
 import { SyncNoticeCard } from './LibraryNotices';
 import { LibraryTrackRow } from './LibraryTrackRow';
 import './LikesTab.css';
@@ -12,15 +20,17 @@ const EMPTY_TRACKS: LibraryTrackItem[] = [];
 export const TrackColumnsHeader = memo(function TrackColumnsHeader() {
   const t = useT();
   return (
-    <div data-ui="track-columns" className="lib-cols" aria-hidden="true">
+    <div data-ui="track-columns" className="lib-cols">
       <span className="lib-cols__grip" />
       <span className="lib-cols__idx">#</span>
       <span className="lib-cols__art" />
       <span className="lib-cols__title">{t('libColTitle')}</span>
-      <span className="lib-cols__stat lib-cols__stat--plays">
+      <span className="ui-col-cell lib-cols__stat lib-cols__stat--plays">
+        <ColumnHandle id="plays" />
         <HeadphonesIcon size={12} />
       </span>
-      <span className="lib-cols__stat lib-cols__stat--likes">
+      <span className="ui-col-cell lib-cols__stat lib-cols__stat--likes">
+        <ColumnHandle id="likes" />
         <HeartIcon size={12} />
       </span>
       <span className="lib-cols__acts" />
@@ -38,6 +48,7 @@ export const LikesTab = memo(function LikesTab() {
   const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
   const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');
   const orderable = useSlice('ui.library_collection', (c) => c?.orderable ?? false);
+  const selectionKey = useSlice('ui.library_collection', (c) => c?.selectionKey ?? null);
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
   const draggingRef = useRef<string | null>(null);
 
@@ -73,6 +84,7 @@ export const LikesTab = memo(function LikesTab() {
         item={item}
         index={index}
         source="likes"
+        selectionKey={selectionKey}
         orderSection="likes"
         orderable={orderable}
         fixedLiked
@@ -81,7 +93,7 @@ export const LikesTab = memo(function LikesTab() {
         onDropAfterUrn={onDropAfterUrn}
       />
     ),
-    [onDragStartUrn, onDropAfterUrn, orderable],
+    [onDragStartUrn, onDropAfterUrn, orderable, selectionKey],
   );
 
   if (loading && tracks.length === 0) {

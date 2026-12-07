@@ -2,6 +2,7 @@ import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { CollectionTrackItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import type { SelectionKey } from '../selection';
 import {
   CalendarIcon,
   CollectionTrackList,
@@ -137,6 +138,7 @@ const ArtistTracksPanel = memo(function ArtistTracksPanel() {
           tracks={data.available}
           wanted={data.wanted}
           wantedLabel={t('artComingSoon')}
+          selectionKey={data.selectionKey}
           showAddToPlaylist
           onPlay={onPlayList}
           onHover={onHover}
@@ -149,6 +151,7 @@ const ArtistTracksPanel = memo(function ArtistTracksPanel() {
               year={bucket.year}
               durationMs={bucket.durationMs}
               items={bucket.items}
+              selectionKey={data.selectionKey}
               onHover={onHover}
             />
           ))}
@@ -162,11 +165,13 @@ const YearTracksRow = memo(function YearTracksRow({
   year,
   durationMs,
   items,
+  selectionKey,
   onHover,
 }: {
   year: number | null;
   durationMs: number;
   items: ReadonlyArray<CollectionTrackItem>;
+  selectionKey?: SelectionKey | null;
   onHover: (urn: string | null) => void;
 }) {
   const t = useT();
@@ -194,6 +199,7 @@ const YearTracksRow = memo(function YearTracksRow({
             key={item.key}
             item={item}
             index={idx}
+            selectionKey={selectionKey}
             showAddToPlaylist
             onPlay={onPlay}
             onHover={onHover}
@@ -231,6 +237,7 @@ const ArtistCoversPanel = memo(function ArtistCoversPanel() {
       title={t('artCovers')}
       countLabel={formatCount(covers.tracks.length)}
       tracks={covers.tracks}
+      selectionKey={covers.selectionKey}
       showAddToPlaylist
       onPlay={onPlay}
       onHover={onHover}

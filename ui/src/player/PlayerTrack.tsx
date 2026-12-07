@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { PlayerTrackView } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { Link } from '../router';
 import { imageProxyUrl, Marquee } from '../ui';
 
@@ -50,7 +51,10 @@ export const PlayerTrack = memo(function PlayerTrack() {
       : null;
 
   return (
-    <div className="npb-meta">
+    <div
+      className="npb-meta"
+      onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'player', above: true })}
+    >
       <button
         type="button"
         className="npb-art"

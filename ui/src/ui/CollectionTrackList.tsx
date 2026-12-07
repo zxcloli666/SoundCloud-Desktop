@@ -1,8 +1,10 @@
 import { memo, type ReactNode, useCallback, useRef } from 'react';
 import type { CollectionTrackItem } from '../core/gen/rpc';
+import type { SelectionKey } from '../selection';
 import { CollectionTrackRow } from './CollectionTrackRow';
 import { formatTime } from './clock';
-import { ClockIcon, ListMusicIcon, MusicNoteIcon } from './Icons';
+import { ClockIcon, HeadphonesIcon, HeartIcon, ListMusicIcon, MusicNoteIcon } from './Icons';
+import { ColumnHandle } from './TrackColumns';
 import { VirtualList } from './VirtualList';
 import './CollectionTrackList.css';
 
@@ -13,6 +15,8 @@ export type CollectionTrackListProps = {
   tracks: ReadonlyArray<CollectionTrackItem>;
   wanted?: ReadonlyArray<CollectionTrackItem>;
   wantedLabel?: string;
+  selectionKey?: SelectionKey | null;
+  playlistUrn?: string | null;
   reorderable?: boolean;
   showGenreBar?: boolean;
   showAddToPlaylist?: boolean;
@@ -61,6 +65,8 @@ export const CollectionTrackList = memo(function CollectionTrackList({
   tracks,
   wanted,
   wantedLabel,
+  selectionKey,
+  playlistUrn,
   reorderable = false,
   showGenreBar = false,
   showAddToPlaylist = false,
@@ -96,6 +102,8 @@ export const CollectionTrackList = memo(function CollectionTrackList({
       <CollectionTrackRow
         item={item}
         index={index}
+        selectionKey={selectionKey}
+        playlistUrn={playlistUrn}
         reorderable={reorderable}
         showGenreBar={showGenreBar}
         showAddToPlaylist={showAddToPlaylist}
@@ -112,7 +120,9 @@ export const CollectionTrackList = memo(function CollectionTrackList({
       onHover,
       onPlay,
       onRemove,
+      playlistUrn,
       reorderable,
+      selectionKey,
       showAddToPlaylist,
       showGenreBar,
     ],
@@ -139,18 +149,40 @@ export const CollectionTrackList = memo(function CollectionTrackList({
       ) : (
         <>
           {tracks.length > 0 && (
-            <VirtualList
-              items={tracks}
-              rowHeight={64}
-              gap={2}
-              overscan={10}
-              initialCount={18}
-              useMainScroll
-              getKey={getKey}
-              renderRow={renderRow}
-              onNearEnd={onNearEnd}
-              className="ui-clist__vlist"
-            />
+            <>
+              <div data-ui="track-columns" className="ui-clist__cols">
+                <span className="ui-clist__cols-grow" />
+                <span className="ui-col-cell ui-clist__col-plays">
+                  <ColumnHandle id="plays" />
+                  <HeadphonesIcon size={12} />
+                </span>
+                <span className="ui-col-cell ui-clist__col-likes">
+                  <ColumnHandle id="likes" />
+                  <HeartIcon size={12} />
+                </span>
+                <span
+                  className={
+                    showAddToPlaylist ? 'ui-clist__col-acts is-wide' : 'ui-clist__col-acts'
+                  }
+                />
+                <span className="ui-clist__col-dur">
+                  <ClockIcon size={12} />
+                </span>
+                {onRemove && <span className="ui-clist__col-rm" />}
+              </div>
+              <VirtualList
+                items={tracks}
+                rowHeight={64}
+                gap={2}
+                overscan={10}
+                initialCount={18}
+                useMainScroll
+                getKey={getKey}
+                renderRow={renderRow}
+                onNearEnd={onNearEnd}
+                className="ui-clist__vlist"
+              />
+            </>
           )}
 
           {fetchingMore && (

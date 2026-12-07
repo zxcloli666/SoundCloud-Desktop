@@ -14,7 +14,7 @@
 
 .sh-top-btn {
   position: fixed;
-  right: calc(var(--right-dock) + 24px);
+  right: calc(var(--right-float) + 24px);
   bottom: calc(var(--dock-height) + 18px);
   z-index: 25;
   width: 40px;

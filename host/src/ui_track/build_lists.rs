@@ -214,6 +214,9 @@ pub fn build_sleeve(store: &Store, urn: &str) -> TrackSleeveView {
 
     TrackSleeveView {
         urn: Some(urn.to_owned()),
+        selection_key: Some(crate::ui_selection::selection_slice_key(&format!(
+            "track:{urn}:related"
+        ))),
         uploader,
         favoriters,
         favoriters_extra,

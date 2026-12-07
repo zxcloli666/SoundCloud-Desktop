@@ -2,7 +2,9 @@ import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibraryTrackItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
+import { type SelectionKey, useRowSelect } from '../selection';
 import {
   DislikeIcon,
   Empty,
@@ -20,11 +22,18 @@ import './HistoryDislikes.css';
 
 const EMPTY_TRACKS: LibraryTrackItem[] = [];
 
-const DislikedTrackRow = memo(function DislikedTrackRow({ item }: { item: LibraryTrackItem }) {
+const DislikedTrackRow = memo(function DislikedTrackRow({
+  item,
+  selectionKey,
+}: {
+  item: LibraryTrackItem;
+  selectionKey?: SelectionKey | null;
+}) {
   const t = useT();
   const active = useSlice('player.now', (n) => n?.track === item.urn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
   const disliked = useSlice(`reaction:${item.urn}`, (r) => r?.disliked ?? true);
+  const select = useRowSelect(selectionKey, item.urn);
   const cover = imageProxyUrl(item.coverRaw, 't200x200');
 
   const onPlay = useCallback(() => {
@@ -38,7 +47,13 @@ const DislikedTrackRow = memo(function DislikedTrackRow({ item }: { item: Librar
   const cls = ['lib-hrow', active && 'is-active', disliked && 'is-muted'].filter(Boolean).join(' ');
 
   return (
-    <div data-ui="track-row" className={cls}>
+    <div
+      data-ui="track-row"
+      data-picked={select['data-picked']}
+      onClickCapture={select.onClickCapture}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library', selectionKey })}
+      className={cls}
+    >
       <button
         type="button"
         onClick={onPlay}
@@ -102,6 +117,7 @@ const DislikedTrackRow = memo(function DislikedTrackRow({ item }: { item: Librar
 export const DislikesTab = memo(function DislikesTab() {
   const t = useT();
   const tracks = useSlice('ui.library_collection', (c) => c?.tracks ?? EMPTY_TRACKS);
+  const selectionKey = useSlice('ui.library_collection', (c) => c?.selectionKey ?? null);
   const loading = useSlice('ui.library_collection', (c) => c?.loading ?? false);
   const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
   const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');
@@ -117,7 +133,10 @@ export const DislikesTab = memo(function DislikesTab() {
   }, []);
 
   const getKey = useCallback((item: LibraryTrackItem) => item.urn, []);
-  const renderRow = useCallback((item: LibraryTrackItem) => <DislikedTrackRow item={item} />, []);
+  const renderRow = useCallback(
+    (item: LibraryTrackItem) => <DislikedTrackRow item={item} selectionKey={selectionKey} />,
+    [selectionKey],
+  );
 
   if (loading && tracks.length === 0) {
     return (

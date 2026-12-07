@@ -4,6 +4,7 @@ import type { LibraryPlaylistItem } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { SyncNoticeCard } from '../library/LibraryNotices';
+import { openPlaylistMenu } from '../menu';
 import { navigate } from '../router';
 import {
   Button,
@@ -106,6 +107,7 @@ const UserTracksPanel = memo(function UserTracksPanel() {
       title={listTitle}
       countLabel={formatCount(data.tracks.length)}
       tracks={data.tracks}
+      selectionKey={data.selectionKey}
       showAddToPlaylist
       onPlay={onPlay}
       onHover={onHover}
@@ -125,6 +127,7 @@ const UserPlaylistCard = memo(function UserPlaylistCard({ item }: { item: Librar
       role="button"
       tabIndex={0}
       onClick={() => navigate(`/playlist/${encodeURIComponent(item.urn)}`)}
+      onContextMenu={(e) => openPlaylistMenu(e, item.urn)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();

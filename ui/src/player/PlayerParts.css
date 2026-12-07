@@ -236,13 +236,17 @@
   display: none;
 }
 
-@container npb (width < 980px) {
+@container npb (width < 1120px) {
   .npb-vol-slider {
     display: none;
   }
 
   .npb-vol:hover .npb-vol-pop {
     display: block;
+  }
+
+  .npb-txt {
+    flex-basis: 112px;
   }
 }
 

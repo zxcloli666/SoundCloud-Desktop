@@ -127,6 +127,9 @@ pub fn build_tracks(
 
     PlaylistTracksView {
         urn: urn.to_owned(),
+        selection_key: Some(crate::ui_selection::selection_slice_key(&format!(
+            "playlist:{urn}"
+        ))),
         loading: tr_list.loading && raw_urns.is_empty(),
         more: tr_list.more,
         fetching_more: tr_list.loading_more,

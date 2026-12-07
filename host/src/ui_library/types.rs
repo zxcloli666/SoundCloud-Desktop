@@ -241,6 +241,8 @@ pub struct LibraryHubView {
 #[serde(rename_all = "camelCase")]
 pub struct LibraryCollectionView {
     pub section: LibrarySection,
+    #[ts(type = "`ui_selection:${string}` | null")]
+    pub selection_key: Option<String>,
     pub filter: String,
     pub loading: bool,
     pub fetching_more: bool,
@@ -269,6 +271,7 @@ impl Default for LibraryCollectionView {
     fn default() -> Self {
         Self {
             section: LibrarySection::Likes,
+            selection_key: Some(crate::ui_selection::selection_slice_key("library:likes")),
             filter: String::new(),
             loading: false,
             fetching_more: false,

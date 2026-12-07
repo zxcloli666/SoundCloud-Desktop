@@ -2,6 +2,7 @@ import { memo, useCallback, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import type { DiscoverStationTab, DiscoverStationTrack } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import {
   Empty,
   formatTime,
@@ -11,6 +12,7 @@ import {
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
+  PreviewRing,
   Skeleton,
   TrackRating,
   UserIcon,
@@ -61,12 +63,23 @@ const StationTrackTile = memo(function StationTrackTile({
 
   const onPlay = useCallback(() => {
     if (track.locked) return;
+    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
     if (playState > 0) {
       void rpc('player.toggle').catch(() => {});
       return;
     }
     void rpc('ui.discover_play_station_item', { tab, id: track.urn }).catch(() => {});
   }, [playState, tab, track.locked, track.urn]);
+
+  const onEnter = useCallback(() => {
+    if (!track.locked && !(tab === 'closeWorlds' && track.artistId)) {
+      void rpc('ui.hover_track', { urn: track.urn, preview: true, hard: false }).catch(() => {});
+    }
+  }, [tab, track.artistId, track.locked, track.urn]);
+
+  const onLeave = useCallback(() => {
+    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
+  }, []);
 
   if (tab === 'closeWorlds' && track.artistId) {
     return (
@@ -112,6 +125,9 @@ const StationTrackTile = memo(function StationTrackTile({
       tabIndex={track.locked ? -1 : 0}
       className={cls}
       onClick={onPlay}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      onContextMenu={(e) => openTrackMenu(e, { urn: track.urn, surface: 'discover' })}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -135,6 +151,7 @@ const StationTrackTile = memo(function StationTrackTile({
         </span>
       )}
       <div className="st-cov-scrim" aria-hidden="true" />
+      <PreviewRing urn={track.urn} radius={10} />
 
       <div className="st-cov-top">
         <TrackRating rating={track.rating} hasVideo={track.hasVideo} onArt />

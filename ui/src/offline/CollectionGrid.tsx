@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { OfflineCollectionItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { openPlaylistMenu } from '../menu';
 import { DiscIcon, formatBytes, imageProxyUrl, ListMusicIcon } from '../ui';
 import './CollectionGrid.css';
 
@@ -40,6 +41,7 @@ const CollectionCard = memo(function CollectionCard({ item }: { item: OfflineCol
       type="button"
       data-ui="playlist-card"
       onClick={() => void rpc('ui.offline_open_collection', { scope: item.scope }).catch(() => {})}
+      onContextMenu={item.kind === 'playlist' ? (e) => openPlaylistMenu(e, item.scope) : undefined}
       className="off-ccard"
     >
       <div className="off-ccard__media">

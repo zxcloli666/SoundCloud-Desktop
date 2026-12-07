@@ -8,6 +8,7 @@ import type {
 } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { RowLikeLeaf } from '../library/RowLikeLeaf';
+import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import {
   AudioLinesIcon,
@@ -101,6 +102,7 @@ const SimilarTrackCard = memo(function SimilarTrackCard({
       showPlayOverlay={!item.locked}
       onOpen={onPlay}
       onTitleClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'track' })}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       topLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} />}
@@ -145,6 +147,7 @@ const NeighborArtistCard = memo(function NeighborArtistCard({
       playing={isPlaying}
       onOpen={onPlay}
       onTitleClick={() => navigate(`/artist/${encodeURIComponent(item.artistId)}`)}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.trackUrn, surface: 'track' })}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
     />

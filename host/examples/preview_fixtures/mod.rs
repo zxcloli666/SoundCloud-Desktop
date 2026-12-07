@@ -15,6 +15,7 @@ mod offline_local;
 pub mod people;
 mod people_data;
 mod people_user;
+pub mod queue;
 pub mod search;
 mod search_entities;
 pub mod settings;
@@ -238,6 +239,7 @@ fn track_json(seed: &TrackSeed) -> Value {
         "duration": seed.duration_ms,
         "artwork_url": cover_url(seed.slug),
         "waveform_url": format!("https://wave.sndcdn.com/{}.png", seed.slug),
+        "permalink_url": format!("https://soundcloud.com/preview/{}", seed.slug),
         "user": {
             "id": seed.user_id,
             "urn": format!("soundcloud:users:{}", seed.user_id),

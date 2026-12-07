@@ -194,3 +194,61 @@ html[data-perf="light"] .npb-glass {
   stroke-linecap: round;
   stroke-dasharray: 100 100;
 }
+
+@container npb (width < 860px) {
+  .npb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+
+  .npb-row .npb-left,
+  .npb-row .npb-right {
+    display: contents;
+  }
+
+  .npb-row::after {
+    content: "";
+    order: 1;
+    width: 100%;
+  }
+
+  .npb-row .npb-meta {
+    order: 0;
+    flex: 1 1 140px;
+  }
+
+  .npb-row .npb-track-btns {
+    order: 0;
+    margin-left: auto;
+  }
+
+  .npb-row .npb-transport {
+    order: 2;
+  }
+
+  .npb-row .npb-tool-btns {
+    order: 2;
+    margin-left: auto;
+  }
+}
+
+@container npb (width < 480px) {
+  .npb-content {
+    padding-inline: 12px;
+  }
+
+  .npb-row {
+    justify-content: center;
+  }
+
+  .npb-row .npb-tool-btns {
+    justify-content: center;
+    margin-inline: auto;
+  }
+
+  .npb-sep {
+    display: none;
+  }
+}

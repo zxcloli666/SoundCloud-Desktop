@@ -137,6 +137,9 @@ pub fn build_tracks(
     let total_count = available.len() + wanted.len();
     ArtistTracksView {
         id: id.to_owned(),
+        selection_key: Some(crate::ui_selection::selection_slice_key(&format!(
+            "artist:{id}:tracks"
+        ))),
         role,
         view,
         loading: list.loading && list.items.is_empty(),
@@ -162,6 +165,9 @@ pub fn build_covers(store: &Store, id: &str) -> ArtistCoversView {
         .collect();
     ArtistCoversView {
         id: id.to_owned(),
+        selection_key: Some(crate::ui_selection::selection_slice_key(&format!(
+            "artist:{id}:covers"
+        ))),
         loading: list.loading && list.items.is_empty(),
         error: list.error_message(),
         tracks,

@@ -2,6 +2,7 @@ import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { HomeShelfItem, HomeShelfKind } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { openPlaylistMenu, openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import { openStar } from '../star';
 import {
@@ -89,6 +90,7 @@ export const TrackShelfCard = memo(function TrackShelfCard({
       active={active}
       playing={playing}
       onOpen={onOpen}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'home' })}
       bottomLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
       action={removes ? <RemoveAction urn={item.urn} kind={removes} /> : undefined}
     />
@@ -118,6 +120,7 @@ export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item:
       playing={playing}
       dimmed={item.heard && !active}
       onOpen={onOpen}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'home' })}
       topLeft={
         item.heard ? (
           <span data-scheme="dark" title={t('homeReleaseHeard')} className="hs-heard">
@@ -190,6 +193,7 @@ export const PlaylistShelfCard = memo(function PlaylistShelfCard({
       subtitle={item.subtitle || undefined}
       showPlayOverlay={false}
       onOpen={onOpen}
+      onContextMenu={(e) => openPlaylistMenu(e, item.urn)}
       action={<RemoveAction urn={item.urn} kind="playlist" />}
     />
   );

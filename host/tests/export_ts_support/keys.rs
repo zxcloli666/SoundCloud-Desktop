@@ -198,6 +198,11 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_TOGETHER_SYNC_KEY,
     scd_host::UI_TOGETHER_OPEN_KEY,
     scd_host::UI_TOGETHER_BACKDROP_KEY,
+    scd_host::UI_QUEUE_HEAD_KEY,
+    scd_host::UI_QUEUE_LIST_KEY,
+    scd_host::UI_SELECTION_KEY,
+    scd_host::UI_SELECTION_FAMILY,
+    scd_host::UI_CONTEXT_MENU_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[

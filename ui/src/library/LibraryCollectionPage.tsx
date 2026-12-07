@@ -109,6 +109,7 @@ export const LibraryCollectionPage = memo(function LibraryCollectionPage({
 
   useEffect(() => {
     return () => {
+      void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
       void rpc('ui.library_mount', { mode: 'none' }).catch(() => {});
     };
   }, []);

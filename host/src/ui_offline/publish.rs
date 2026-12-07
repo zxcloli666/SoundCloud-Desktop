@@ -161,8 +161,15 @@ pub(crate) fn publish_state(controller: &OfflineController, app: &App, sync_trac
         );
     }
 
+    let sel_tag = match d.section {
+        OfflineSection::Likes => "offline:likes",
+        OfflineSection::Playlists => "offline:playlists",
+        OfflineSection::Cached => "offline:cached",
+        OfflineSection::Local => "offline:local",
+    };
     slices.list.set_if_changed(OfflineTrackListView {
         section: d.section,
+        selection_key: Some(crate::ui_selection::selection_slice_key(sel_tag)),
         open_scope: open_scope.clone(),
         sortable,
         likes_section: d.section == OfflineSection::Likes,

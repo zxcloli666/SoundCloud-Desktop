@@ -116,8 +116,17 @@ pub fn build_tracks(store: &Store, urn: &str, tab: UserTabId, query: &str) -> Us
             item
         })
         .collect();
+    let tab_tag = match tab {
+        UserTabId::Popular => "popular",
+        UserTabId::Tracks => "tracks",
+        UserTabId::Likes => "likes",
+        _ => "other",
+    };
     UserTracksView {
         urn: urn.to_owned(),
+        selection_key: Some(crate::ui_selection::selection_slice_key(&format!(
+            "user:{urn}:{tab_tag}"
+        ))),
         tab,
         searching,
         loading: list.loading && list.items.is_empty(),

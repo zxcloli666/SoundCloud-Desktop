@@ -84,6 +84,7 @@ export const SuperlikesTab = memo(function SuperlikesTab() {
   const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
   const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');
   const orderable = useSlice('ui.library_collection', (c) => c?.orderable ?? false);
+  const selectionKey = useSlice('ui.library_collection', (c) => c?.selectionKey ?? null);
   const quota = useSlice('ui.library_collection', (c) => c?.superlikeQuota ?? null);
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
   const draggingRef = useRef<string | null>(null);
@@ -120,6 +121,7 @@ export const SuperlikesTab = memo(function SuperlikesTab() {
         item={item}
         index={index}
         source="superlikes"
+        selectionKey={selectionKey}
         orderSection="superlikes"
         orderable={orderable}
         fixedSuperliked
@@ -127,7 +129,7 @@ export const SuperlikesTab = memo(function SuperlikesTab() {
         onDropAfterUrn={onDropAfterUrn}
       />
     ),
-    [onDragStartUrn, onDropAfterUrn, orderable],
+    [onDragStartUrn, onDropAfterUrn, orderable, selectionKey],
   );
 
   return (

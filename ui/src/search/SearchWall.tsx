@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SearchTrackItem } from '../core/gen/rpc';
+import type { SelectionKey } from '../selection';
 import { Skeleton } from '../ui';
 import { CoverTile } from './CoverTile';
 import './SearchWall.css';
@@ -112,6 +113,7 @@ function initialWallWindow(): { top: number; bottom: number } {
 
 export const SearchWall = memo(function SearchWall({
   items,
+  selectionKey,
   vibe = false,
   loading,
   hasMore,
@@ -119,6 +121,7 @@ export const SearchWall = memo(function SearchWall({
   onMore,
 }: {
   items: ReadonlyArray<SearchTrackItem>;
+  selectionKey?: SelectionKey | null;
   vibe?: boolean;
   loading: boolean;
   hasMore: boolean;
@@ -253,6 +256,7 @@ export const SearchWall = memo(function SearchWall({
                 key={item.urn}
                 item={item}
                 source="tracks"
+                selectionKey={selectionKey}
                 vibe={vibe}
                 hero={p.hero}
                 moments

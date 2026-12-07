@@ -22,8 +22,16 @@ pub fn build_collection_view(
     let counts = read_slice::<CountsSnap>(store, sc_library::COUNTS_KEY);
     let trimmed = filter.trim();
 
+    let sel_id = match section {
+        LibrarySection::Likes => "library:likes",
+        LibrarySection::Superlikes => "library:superlikes",
+        LibrarySection::History => "library:history",
+        LibrarySection::Dislikes => "library:dislikes",
+        _ => "library:other",
+    };
     let mut view = LibraryCollectionView {
         section,
+        selection_key: Some(crate::ui_selection::selection_slice_key(sel_id)),
         filter: filter.to_owned(),
         sort: if section == LibrarySection::Likes {
             core_settings.likes_sort

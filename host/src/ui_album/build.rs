@@ -217,6 +217,9 @@ pub fn build_tracks(
 ) -> AlbumTracksView {
     AlbumTracksView {
         id: id.to_owned(),
+        selection_key: Some(crate::ui_selection::selection_slice_key(&format!(
+            "album:{id}"
+        ))),
         available,
         wanted,
         total_duration_ms,

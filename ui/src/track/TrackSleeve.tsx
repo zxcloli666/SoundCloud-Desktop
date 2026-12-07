@@ -3,7 +3,9 @@ import { rpc, useSlice } from '../core';
 import type { TrackRelatedItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { RowLikeLeaf } from '../library/RowLikeLeaf';
+import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
+import { type SelectionKey, useRowSelect } from '../selection';
 import {
   Avatar,
   formatCount,
@@ -16,9 +18,16 @@ import {
 } from '../ui';
 import './TrackSleeve.css';
 
-const RelatedTrackRow = memo(function RelatedTrackRow({ item }: { item: TrackRelatedItem }) {
+const RelatedTrackRow = memo(function RelatedTrackRow({
+  item,
+  selectionKey,
+}: {
+  item: TrackRelatedItem;
+  selectionKey?: SelectionKey | null;
+}) {
   const isCurrent = useSlice('player.now', (n) => n?.track === item.urn);
   const isPlaying = useSlice('player.now', (n) => n?.track === item.urn && n.playing);
+  const select = useRowSelect(selectionKey, item.urn, item.locked);
 
   const onPlay = useCallback(() => {
     if (item.locked) return;
@@ -42,9 +51,12 @@ const RelatedTrackRow = memo(function RelatedTrackRow({ item }: { item: TrackRel
     <div
       data-ui="track-row"
       data-active={isCurrent ? 'true' : undefined}
+      data-picked={select['data-picked']}
       className={rowCls}
+      onClickCapture={select.onClickCapture}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'track', selectionKey })}
     >
       <button
         type="button"
@@ -162,7 +174,7 @@ export const TrackSleeveSection = memo(function TrackSleeveSection() {
         ) : (
           <div className="tr-related__list">
             {sleeve.related.map((item) => (
-              <RelatedTrackRow key={item.urn} item={item} />
+              <RelatedTrackRow key={item.urn} item={item} selectionKey={sleeve.selectionKey} />
             ))}
           </div>
         )}

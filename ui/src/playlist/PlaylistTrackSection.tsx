@@ -267,6 +267,8 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
         countLabel={countLabel}
         headerRight={headerRight}
         tracks={view.tracks}
+        selectionKey={view.selectionKey}
+        playlistUrn={view.urn}
         reorderable={view.reorderable}
         showGenreBar
         showAddToPlaylist

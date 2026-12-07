@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { setPendingMomentStart } from '../moments';
 import { navigate } from '../router';
 import { Button, formatTime, imageProxyUrl, MomentsIcon } from '../ui';
@@ -40,6 +41,7 @@ const FanTile = memo(function FanTile({ urn, tilt }: { urn: string; tilt: number
       type="button"
       onClick={onOpen}
       onMouseEnter={onEnter}
+      onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'home' })}
       style={{ '--fan-tilt': `${tilt}deg` } as React.CSSProperties}
       className={previewing ? 'hx-fan__tile is-preview' : 'hx-fan__tile'}
     >

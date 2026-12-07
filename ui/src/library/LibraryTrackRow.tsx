@@ -1,8 +1,11 @@
-import { type DragEvent, type MouseEvent, memo, useCallback, useState } from 'react';
+import { type DragEvent, type MouseEvent, memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibraryOrderSection, LibraryPlaySource, LibraryTrackItem } from '../core/gen/rpc';
+import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
+import { type SelectionKey, useRowSelect } from '../selection';
 import {
   DiscIcon,
   formatCount,
@@ -19,13 +22,13 @@ import {
   TrackRating,
 } from '../ui';
 import { RowLikeLeaf } from './RowLikeLeaf';
-import { TrackRowMenu } from './TrackRowMenu';
 import './LibraryTrackRow.css';
 
 export const LibraryTrackRow = memo(function LibraryTrackRow({
   item,
   index,
   source,
+  selectionKey,
   orderSection,
   orderable = false,
   fixedLiked,
@@ -36,6 +39,7 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
   item: LibraryTrackItem;
   index: number;
   source: LibraryPlaySource;
+  selectionKey?: SelectionKey | null;
   orderSection?: LibraryOrderSection;
   orderable?: boolean;
   fixedLiked?: boolean;
@@ -45,9 +49,9 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
 }) {
   const t = useT();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
+  const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
   const playing = playState === 2;
-  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const cover = imageProxyUrl(item.coverRaw, 't200x200');
 
   const onPlay = useCallback(() => {
@@ -78,12 +82,17 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
     [item.albumId],
   );
 
-  const onContextMenu = useCallback((e: MouseEvent) => {
-    e.preventDefault();
-    setMenuAt({ x: e.clientX, y: e.clientY });
-  }, []);
-
-  const closeMenu = useCallback(() => setMenuAt(null), []);
+  const onContextMenu = useCallback(
+    (e: MouseEvent) => {
+      openTrackMenu(e, {
+        urn: item.urn,
+        surface: 'library',
+        selectionKey,
+        orderSection: orderable ? orderSection : undefined,
+      });
+    },
+    [item.urn, orderSection, orderable, selectionKey],
+  );
 
   const onDragStart = useCallback(
     (e: DragEvent) => {
@@ -118,9 +127,11 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
     .join(' ');
 
   return (
-    <>
+    <ProfileScope id="library-track-row">
       <div
         data-ui="track-row"
+        data-active={active ? 'true' : undefined}
+        data-picked={select['data-picked']}
         data-menu-scope={
           orderable && orderSection
             ? orderSection === 'likes'
@@ -129,6 +140,7 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
             : undefined
         }
         draggable={orderable}
+        onClickCapture={select.onClickCapture}
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDrop={onDrop}
@@ -253,18 +265,6 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
 
         <span className="lib-trow__dur">{formatTime(item.durationMs / 1000)}</span>
       </div>
-
-      {menuAt && (
-        <TrackRowMenu
-          item={item}
-          point={menuAt}
-          orderSection={orderSection}
-          orderable={orderable}
-          onPlayNext={onPlayNext}
-          onAddPlaylist={onAddPlaylist}
-          onClose={closeMenu}
-        />
-      )}
-    </>
+    </ProfileScope>
   );
 });

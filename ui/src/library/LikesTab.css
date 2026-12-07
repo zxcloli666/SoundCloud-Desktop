@@ -56,8 +56,15 @@
 .lib-cols__stat {
   display: inline-flex;
   align-items: center;
-  width: 78px;
   flex-shrink: 0;
+}
+
+.lib-cols__stat--plays {
+  width: var(--col-plays, 64px);
+}
+
+.lib-cols__stat--likes {
+  width: var(--col-likes, 56px);
 }
 
 .lib-cols__acts {

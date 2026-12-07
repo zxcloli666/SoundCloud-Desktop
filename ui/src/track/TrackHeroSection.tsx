@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { TrackLinkItem } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import {
   Avatar,
@@ -37,11 +38,13 @@ const UPLOAD_KIND_KEYS: Record<string, MessageKey> = {
 };
 
 const TrackCover = memo(function TrackCover({
+  urn,
   title,
   coverUrl,
   locked,
   hasVideo,
 }: {
+  urn: string | null;
   title: string;
   coverUrl: string | null;
   locked: boolean;
@@ -62,6 +65,7 @@ const TrackCover = memo(function TrackCover({
       disabled={locked}
       aria-label={title}
       onClick={() => void rpc('ui.track_play').catch(() => {})}
+      onContextMenu={urn ? (e) => openTrackMenu(e, { urn, surface: 'track' }) : undefined}
       className={videoOpaque && isCurrent ? 'tr-cover is-video-live' : 'tr-cover'}
     >
       {src ? (
@@ -147,6 +151,7 @@ export const TrackHeroSection = memo(function TrackHeroSection({
       glow={hero.glow}
       media={
         <TrackCover
+          urn={hero.urn}
           title={hero.title}
           coverUrl={hero.coverUrl}
           locked={hero.locked}

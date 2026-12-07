@@ -11,6 +11,7 @@ export const DiscoverPage = memo(function DiscoverPage() {
   useEffect(() => {
     void rpc('ui.discover_mount', { mounted: true }).catch(() => {});
     return () => {
+      void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
       void rpc('ui.discover_mount', { mounted: false }).catch(() => {});
     };
   }, []);

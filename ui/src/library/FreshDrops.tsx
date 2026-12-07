@@ -2,6 +2,7 @@ import { memo, useCallback, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibraryTrackItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import {
   AudioLinesIcon,
@@ -33,7 +34,10 @@ const FreshLead = memo(function FreshLead({ item }: { item: LibraryTrackItem }) 
   }, [item.urn]);
 
   return (
-    <div className={active ? 'lib-fresh-lead is-active' : 'lib-fresh-lead'}>
+    <div
+      className={active ? 'lib-fresh-lead is-active' : 'lib-fresh-lead'}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library' })}
+    >
       <button type="button" onClick={onPlay} className="lib-fresh-lead__art" data-ui="artwork">
         {cover ? (
           <img src={cover} alt="" decoding="async" className="lib-fresh-lead__img" />
@@ -102,6 +106,7 @@ const FreshDropRow = memo(function FreshDropRow({ item }: { item: LibraryTrackIt
         active={active}
         playing={playing}
         onPlay={onPlay}
+        onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library' })}
         badge={<TrackRating rating={item.rating} hasVideo={item.hasVideo} />}
         trailing={
           <span className="lib-fresh-row__trail">

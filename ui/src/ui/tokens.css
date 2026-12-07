@@ -78,6 +78,7 @@
   --ui-spinner-track: rgb(255 255 255 / 0.28);
   --dock-height: 110px;
   --right-dock: 0px;
+  --right-float: 0px;
 }
 
 [data-scheme="white"] {

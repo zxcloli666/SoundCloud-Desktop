@@ -176,12 +176,21 @@ pub fn register(app: &mut Builder) -> AbortHandle {
 }
 
 async fn set_queue_open(app: App, args: ShellOpenArgs) -> Result<ShellState, RpcError> {
+    if args.open {
+        app.state::<crate::ui_queue::QueueController>()
+            .prepare_open(&app);
+    }
     Ok(app.state::<ShellController>().update_shell(|s| {
         s.queue_open = args.open;
     }))
 }
 
 async fn toggle_queue(app: App, _: ()) -> Result<ShellState, RpcError> {
+    let opening = !app.state::<ShellController>().shell_slice.get().queue_open;
+    if opening {
+        app.state::<crate::ui_queue::QueueController>()
+            .prepare_open(&app);
+    }
     Ok(app.state::<ShellController>().update_shell(|s| {
         s.queue_open = !s.queue_open;
     }))
@@ -232,8 +241,14 @@ async fn open_sound_section(app: App, args: SoundSectionArgs) -> Result<ShellSta
 
 async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
     let closed_child = app
-        .state::<crate::ui_voice::VoiceUiController>()
-        .close_island_if_open(&app)
+        .state::<crate::ui_menu::MenuController>()
+        .close_if_open()
+        || app
+            .state::<crate::ui_selection::SelectionController>()
+            .clear_if_active()
+        || app
+            .state::<crate::ui_voice::VoiceUiController>()
+            .close_island_if_open(&app)
         || app
             .state::<crate::ui_together::TogetherUiController>()
             .close_overlay_if_open(&app)
