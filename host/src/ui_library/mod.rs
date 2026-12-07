@@ -70,7 +70,7 @@ pub fn bind(app: &App, slices: LibrarySlices) -> AbortHandle {
     let controller = app.state::<LibraryController>().clone();
     let layout_slice = slices.layout.clone();
     controller.attach(slices);
-    let mut last_layout = build_layout_view(&store);
+    let mut last_layout = layout_slice.get();
     let drawing = app.watch_drawing();
 
     app.runtime()

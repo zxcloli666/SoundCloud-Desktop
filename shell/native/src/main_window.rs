@@ -10,6 +10,7 @@ use scd_settings::DesktopSettingsHandle;
 use tao::dpi::LogicalSize;
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
 use tao::window::{Window, WindowBuilder, WindowId};
+use tokio::task::AbortHandle;
 use url::Url;
 use wry::{WebContext, WebView};
 
@@ -20,8 +21,11 @@ use crate::config::{
     APP_TITLE, MAIN_DEFAULT_HEIGHT, MAIN_DEFAULT_WIDTH, MAIN_LABEL, MAIN_MIN_HEIGHT,
     MAIN_MIN_WIDTH, parse_rgba,
 };
+use crate::minimize::MinimizeMachine;
 use crate::paint_timer::PaintTimer;
+use crate::snapshot::{self, PlatformSnapshotLayer};
 use crate::visibility::VisibilityState;
+use crate::webview::MainWebViewOpts;
 use crate::window_bounds::BoundsTracker;
 use crate::{UserEvent, icons, webview};
 
@@ -29,9 +33,14 @@ pub struct MainWindowHost {
     pub window: Window,
     pub(crate) webview: Option<WebView>,
     pub(crate) visibility: VisibilityState,
-    bg_hex: String,
+    pub(crate) bg_hex: String,
     pub(crate) bounds: BoundsTracker,
-    paint: PaintTimer,
+    pub(crate) paint: PaintTimer,
+    pub(crate) minimize: MinimizeMachine,
+    pub(crate) snapshot: PlatformSnapshotLayer,
+    pub(crate) unload_timer: Option<AbortHandle>,
+    pub(crate) capture_timer: Option<AbortHandle>,
+    pub(crate) swap_timer: Option<AbortHandle>,
 }
 
 impl MainWindowHost {
@@ -66,6 +75,8 @@ impl MainWindowHost {
         #[cfg(windows)]
         attach_windows_integrations(&window, host);
 
+        let snapshot = PlatformSnapshotLayer::attach(&window, proxy, bg_rgba);
+
         let mut this = Self {
             window,
             webview: None,
@@ -73,17 +84,27 @@ impl MainWindowHost {
             bg_hex,
             bounds,
             paint: PaintTimer::new(!starts_hidden),
+            minimize: MinimizeMachine::new(),
+            snapshot,
+            unload_timer: None,
+            capture_timer: None,
+            swap_timer: None,
         };
 
         if starts_hidden {
             this.visibility.set_main_visible(None, host, false);
         } else {
-            this.ensure_webview(web_context, host, proxy)?;
+            let opts = MainWebViewOpts {
+                focused: true,
+                offscreen_restore: false,
+            };
+            this.ensure_webview_with_opts(web_context, host, proxy, opts)?;
             this.apply_initial_zoom(host);
             this.visibility
                 .set_main_visible(this.webview.as_ref(), host, true);
         }
         this.report(host);
+        this.sync_intercept_flag();
         Ok(this)
     }
 
@@ -95,62 +116,32 @@ impl MainWindowHost {
         RawParent::from_window(&self.window)
     }
 
-    pub fn show(
-        &mut self,
-        web_context: &mut WebContext,
-        host: &Arc<Host>,
-        proxy: &EventLoopProxy<UserEvent>,
-    ) {
-        let started = self.paint.begin();
-        let latest_bg = host.themes().look().bg;
-        self.apply_background(&latest_bg);
-        self.window.set_visible(true);
-        if self.window.is_minimized() {
-            self.window.set_minimized(false);
-        }
-        self.window.set_focus();
-        let native_ms = started.elapsed().as_secs_f64() * 1000.0;
-        let recreated = self.webview.is_none();
-        if recreated {
-            if let Err(error) = self.ensure_webview(web_context, host, proxy) {
-                tracing::error!(%error, "failed to recreate main webview");
-                #[cfg(windows)]
-                crate::webview2::exit_with_runtime_error();
-            }
-            self.apply_initial_zoom(host);
-        }
-        self.visibility
-            .set_main_visible(self.webview.as_ref(), host, true);
-        if let Some(view) = &self.webview {
-            let _ = view.focus();
-        }
-        self.report(host);
-        if recreated {
-            self.paint.log_recreated(started, native_ms);
-        }
-    }
-
     pub fn hide_to_tray(&mut self, host: &Host) {
         self.bounds.record(&self.window);
         self.bounds.save();
+        self.cancel_all_minimize_timers();
+        self.minimize.on_hide_to_tray();
+        snapshot::drop_pending_snapshot();
+        self.snapshot.clear_and_hide(&self.window);
         self.window.set_visible(false);
         self.webview = None;
         self.paint.clear();
+        host.hotkeys().set_suspended(false);
         self.visibility.set_main_visible(None, host, false);
         self.report(host);
+        self.sync_intercept_flag();
         tracing::info!("[MainWindow] hidden to tray and webview dropped");
     }
 
     pub fn drop_webview(&mut self) {
+        self.cancel_all_minimize_timers();
+        snapshot::drop_pending_snapshot();
+        self.snapshot.clear_and_hide(&self.window);
         self.webview = None;
     }
 
     pub fn on_page_loaded(&self) {
         self.paint.on_page_loaded();
-    }
-
-    pub fn on_first_paint(&mut self) {
-        self.paint.on_first_paint();
     }
 
     pub fn apply_zoom(&self, host: &Host) {
@@ -161,7 +152,7 @@ impl MainWindowHost {
         let _ = view.zoom(zoom);
     }
 
-    fn apply_initial_zoom(&self, host: &Host) {
+    pub(crate) fn apply_initial_zoom(&self, host: &Host) {
         let zoom = self.desired_zoom(host);
         if (zoom - 1.0).abs() > 1e-6
             && let Some(view) = &self.webview
@@ -184,6 +175,7 @@ impl MainWindowHost {
         self.bg_hex = hex.to_owned();
         let rgba = parse_rgba(hex);
         self.window.set_background_color(Some(rgba));
+        self.snapshot.set_background(&self.window, rgba);
         if let Some(view) = &self.webview {
             let _ = view.set_background_color(rgba);
         }
@@ -214,6 +206,9 @@ impl MainWindowHost {
     }
 
     pub fn on_blur_settle(&self, seq: u64, host: &Host) {
+        if self.is_snapshot_capture_pending() {
+            return;
+        }
         if self
             .visibility
             .on_blur_settle(seq, &self.window, self.webview.as_ref(), host)
@@ -226,11 +221,12 @@ impl MainWindowHost {
         self.bounds.save();
     }
 
-    fn ensure_webview(
+    pub(crate) fn ensure_webview_with_opts(
         &mut self,
         web_context: &mut WebContext,
         host: &Arc<Host>,
         proxy: &EventLoopProxy<UserEvent>,
+        opts: MainWebViewOpts,
     ) -> Result<(), String> {
         if self.webview.is_some() {
             return Ok(());
@@ -242,15 +238,18 @@ impl MainWindowHost {
         url.set_query(Some("surface=main"));
         let view = webview::build_main_webview(
             &self.window,
+            &self.snapshot,
             web_context,
             url.as_str(),
             &auth_token,
             &self.bg_hex,
+            opts,
             host,
             proxy,
         )
         .map_err(|e| e.to_string())?;
         self.webview = Some(view);
+        self.minimize.on_webview_created_fresh();
         Ok(())
     }
 }

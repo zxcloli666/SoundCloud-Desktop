@@ -6,10 +6,10 @@ use std::time::Duration;
 use common::{eventually, next, next_slice, slice, subscribe};
 use reqwest::StatusCode;
 use sc_settings::{SettingsHandle, StreamQuality};
-use scd_host::OPEN_PLAYLIST_PICKER_EVENT;
+use scd_host::{OPEN_PLAYLIST_PICKER_EVENT, UI_ROUTE_KEY};
 use scd_tray::{
-    MenuChange, MenuItemId, NAVIGATE_EVENT, PopoverTrigger, RawTrayEvent, SLICE_KEY, TrayBackend,
-    TrayConfig, TrayDriver, TrayIconImage, TrayRect, TrayShellEvent,
+    MenuChange, MenuItemId, PopoverTrigger, RawTrayEvent, SLICE_KEY, TrayBackend, TrayConfig,
+    TrayDriver, TrayIconImage, TrayRect, TrayShellEvent,
 };
 use serde_json::{Value, json};
 use tokio::sync::{broadcast, mpsc};
@@ -108,7 +108,7 @@ async fn tray_menu_rpcs_events_shell_and_url_work_end_to_end() {
         &[
             SLICE_KEY,
             sc_settings::SLICE_KEY,
-            NAVIGATE_EVENT,
+            UI_ROUTE_KEY,
             OPEN_PLAYLIST_PICKER_EVENT,
         ],
     )
@@ -141,17 +141,11 @@ async fn tray_menu_rpcs_events_shell_and_url_work_end_to_end() {
     fixture
         .rpc(&cookie, "tray.open_route", json!({ "route": "settings" }))
         .await;
-    let nav_payload = next_ws_event(&mut socket, NAVIGATE_EVENT).await;
-    assert_eq!(nav_payload, json!({ "route": "settings" }));
+    let route = next_slice(&mut socket, UI_ROUTE_KEY).await;
+    assert_eq!(route["pathname"], "/settings");
+    assert_eq!(route["nav"], 1);
     let showed = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::ShowWindow)).await;
     assert_eq!(showed, TrayShellEvent::ShowWindow);
-    let navigated = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::Navigate { .. })).await;
-    assert_eq!(
-        navigated,
-        TrayShellEvent::Navigate {
-            route: "settings".into(),
-        }
-    );
 
     fixture.rpc(&cookie, "tray.hide_menu", json!(null)).await;
     let hidden = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::HideMenu)).await;

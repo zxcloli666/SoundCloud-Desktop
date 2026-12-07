@@ -265,7 +265,6 @@ pub const EVENTS: &[&str] = &[
     scd_instance::FOCUS_EVENT,
     scd_tray::POPOVER_EVENT,
     scd_tray::CLOSE_PROMPT_EVENT,
-    scd_tray::NAVIGATE_EVENT,
     scd_host::OPEN_PLAYLIST_PICKER_EVENT,
     scd_themes::NOTICE_EVENT,
     sc_local::IMPORTED_EVENT,

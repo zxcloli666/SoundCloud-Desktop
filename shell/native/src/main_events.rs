@@ -1,23 +1,30 @@
+use std::sync::Arc;
+
 use sc_app::PortError;
 use scd_host::Host;
 use tao::event::WindowEvent;
 use tao::event_loop::{ControlFlow, EventLoopProxy};
 use tao::window::Fullscreen;
 use tokio::runtime::Handle;
+use wry::WebContext;
 
+use crate::UserEvent;
 use crate::config::MAIN_LABEL;
 use crate::main_window::MainWindowHost;
 use crate::window_port::WindowCmd;
-use crate::{UserEvent, webview};
 
 impl MainWindowHost {
-    pub fn handle_cmd(&mut self, cmd: WindowCmd, host: &Host, control_flow: &mut ControlFlow) {
+    pub fn handle_cmd(
+        &mut self,
+        cmd: WindowCmd,
+        host: &Host,
+        proxy: &EventLoopProxy<UserEvent>,
+        runtime: &Handle,
+        control_flow: &mut ControlFlow,
+    ) {
         match cmd {
             WindowCmd::Minimize(reply) => {
-                self.window.set_minimized(true);
-                self.visibility
-                    .mark_main_minimized(self.webview.as_ref(), host);
-                self.report(host);
+                self.request_minimize(host, proxy, runtime);
                 let _ = reply.send(Ok(()));
             }
             WindowCmd::ToggleMaximize(reply) => {
@@ -52,7 +59,8 @@ impl MainWindowHost {
     pub fn handle_window_event(
         &mut self,
         event: &WindowEvent<'_>,
-        host: &Host,
+        web_context: &mut WebContext,
+        host: &Arc<Host>,
         proxy: &EventLoopProxy<UserEvent>,
         runtime: &Handle,
         control_flow: &mut ControlFlow,
@@ -61,41 +69,58 @@ impl MainWindowHost {
             WindowEvent::CloseRequested => self.handle_close_request(host, control_flow),
             WindowEvent::Focused(focused) => {
                 #[cfg(windows)]
-                if *focused && let Some(view) = &self.webview {
+                if *focused
+                    && !self.minimize.is_snapshot_displayed()
+                    && let Some(view) = &self.webview
+                {
                     let _ = view.focus();
                 }
-                self.visibility.on_main_focus(
-                    &self.window,
-                    self.webview.as_ref(),
-                    host,
-                    *focused,
-                    proxy,
-                    runtime,
-                );
+                if *focused && self.minimize.is_minimized_phase() && !self.window.is_minimized() {
+                    self.restore_if_minimized(web_context, host, proxy, runtime, false);
+                    return;
+                }
+                if !self.is_snapshot_capture_pending() && !self.minimize.is_restoring() {
+                    self.visibility.on_main_focus(
+                        &self.window,
+                        self.webview.as_ref(),
+                        host,
+                        *focused,
+                        proxy,
+                        runtime,
+                    );
+                }
                 self.report(host);
             }
             WindowEvent::Resized(size) => {
-                if let Some(view) = &self.webview
-                    && size.width > 0
-                    && size.height > 0
-                {
-                    webview::resize_main_webview(view, *size);
-                }
+                self.snapshot.on_resized(
+                    &self.window,
+                    *size,
+                    self.webview.as_ref(),
+                    self.minimize.is_restoring(),
+                );
                 self.bounds.record(&self.window);
-                self.visibility
-                    .sync_main(&self.window, self.webview.as_ref(), host, Some(size));
+                if !self.is_snapshot_capture_pending() && !self.minimize.is_restoring() {
+                    self.visibility.sync_main(
+                        &self.window,
+                        self.webview.as_ref(),
+                        host,
+                        Some(size),
+                    );
+                }
                 self.report(host);
             }
             WindowEvent::Moved(_) => {
                 self.bounds.record(&self.window);
-                self.visibility
-                    .sync_main(&self.window, self.webview.as_ref(), host, None);
+                if !self.is_snapshot_capture_pending() && !self.minimize.is_restoring() {
+                    self.visibility
+                        .sync_main(&self.window, self.webview.as_ref(), host, None);
+                }
                 self.report(host);
             }
             WindowEvent::ScaleFactorChanged { .. } => self.apply_zoom(host),
             WindowEvent::Destroyed => {
                 self.bounds.save();
-                self.webview = None;
+                self.drop_webview();
                 host.drop_surface(MAIN_LABEL);
             }
             _ => {}

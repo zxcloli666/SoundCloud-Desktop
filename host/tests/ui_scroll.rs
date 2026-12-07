@@ -82,6 +82,71 @@ async fn scroll_slice_persists_page_and_list_and_resets_on_route_change() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn visible_window_accepts_scroll_and_hidden_window_ignores_it() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+
+    fixture
+        .rpc(
+            &cookie,
+            "ui.set_route",
+            json!({ "pathname": "/library/likes" }),
+        )
+        .await;
+    assert!(fixture.host.app().window().get().visible);
+
+    let accepted = fixture
+        .rpc(
+            &cookie,
+            "ui.set_scroll",
+            json!({ "pathname": "/library/likes", "listTop": 900.0, "pageTop": 120.0 }),
+        )
+        .await;
+    assert_eq!(
+        accepted,
+        json!({ "pathname": "/library/likes", "pageTop": 120.0, "listTop": 900.0 })
+    );
+
+    fixture.host.set_window(sc_app::WindowState {
+        visible: false,
+        focused: false,
+        fullscreen: false,
+    });
+    let ignored = fixture
+        .rpc(
+            &cookie,
+            "ui.set_scroll",
+            json!({ "pathname": "/library/likes", "listTop": 0.0, "pageTop": 0.0 }),
+        )
+        .await;
+    assert_eq!(
+        ignored,
+        json!({ "pathname": "/library/likes", "pageTop": 120.0, "listTop": 900.0 })
+    );
+    assert_eq!(
+        *fixture.host.app().store().get(UI_SCROLL_KEY).unwrap().value,
+        json!({ "pathname": "/library/likes", "pageTop": 120.0, "listTop": 900.0 })
+    );
+
+    fixture.host.set_window(sc_app::WindowState {
+        visible: true,
+        focused: true,
+        fullscreen: false,
+    });
+    let after_restore = fixture
+        .rpc(
+            &cookie,
+            "ui.set_scroll",
+            json!({ "pathname": "/library/likes", "listTop": 1500.0 }),
+        )
+        .await;
+    assert_eq!(
+        after_restore,
+        json!({ "pathname": "/library/likes", "pageTop": 120.0, "listTop": 1500.0 })
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn desktop_step_scale_steps_and_resets_within_bounds() {
     let fixture = common::start().await;
     let cookie = fixture.login().await;

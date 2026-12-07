@@ -5,7 +5,6 @@ use crate::driver::RawTrayEvent;
 use crate::manager::Manager;
 use crate::menu_panel::MenuPanelHandle;
 use crate::popover::{Point, Screen, ToggleDecision};
-use crate::rpc::OpenRouteArgs;
 
 impl Manager {
     pub(crate) fn toggle_popover(&self) {
@@ -107,13 +106,17 @@ impl Manager {
             .menu_dark
     }
 
-    pub(crate) fn open_route(&self, route: String) {
+    pub(crate) fn open_route(&self, route: &str) {
         self.hide_menu_panel();
-        self.navigate_event.emit(&OpenRouteArgs {
-            route: route.clone(),
-        });
+        let on_route = self
+            .on_open_route
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        if let Some(callback) = on_route {
+            callback(route);
+        }
         let _ = self.shell_tx.send(TrayShellEvent::ShowWindow);
-        let _ = self.shell_tx.send(TrayShellEvent::Navigate { route });
     }
 
     pub(crate) fn start_popover_drag(&self) {
@@ -232,19 +235,19 @@ impl Manager {
                     .send(TrayShellEvent::TogglePopover { anchor, trigger });
             }
             TrayAction::OpenSettings | TrayAction::OpenUpdate => {
-                self.open_route("settings".to_owned());
+                self.open_route("settings");
                 return;
             }
             TrayAction::OpenDownloads => {
-                self.open_route("downloads".to_owned());
+                self.open_route("downloads");
                 return;
             }
             TrayAction::OpenSync => {
-                self.open_route("library".to_owned());
+                self.open_route("library");
                 return;
             }
             TrayAction::OpenRoom => {
-                self.open_route("rooms".to_owned());
+                self.open_route("rooms");
                 return;
             }
             TrayAction::Quit => {

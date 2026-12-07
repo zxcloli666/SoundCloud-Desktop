@@ -1,12 +1,13 @@
 mod common;
 
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use common::{ScriptedDriver, test_harness};
 use sc_app::Change;
 use scd_tray::{
-    LeftClickAction, NAVIGATE_EVENT, OpenRouteArgs, POPOVER_EVENT, PopoverTrigger, RawTrayEvent,
-    TrayAction, TrayAnchor, TrayRect, TrayShellEvent, TrayStatus,
+    LeftClickAction, POPOVER_EVENT, PopoverTrigger, RawTrayEvent, TrayAction, TrayAnchor, TrayRect,
+    TrayShellEvent, TrayStatus,
 };
 
 const DEADLINE: Duration = Duration::from_secs(30);
@@ -150,6 +151,11 @@ async fn rpc_methods_cover_popover_menu_navigate_and_quit() {
         .unwrap();
     assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::HideMenu);
 
+    let routed = Arc::new(Mutex::new(Vec::<String>::new()));
+    let routed_cb = Arc::clone(&routed);
+    harness.handle.set_on_open_route(move |route| {
+        routed_cb.lock().unwrap().push(route.to_owned());
+    });
     harness
         .app
         .dispatch(
@@ -158,29 +164,13 @@ async fn rpc_methods_cover_popover_menu_navigate_and_quit() {
         )
         .await
         .unwrap();
+    assert_eq!(*routed.lock().unwrap(), vec!["settings".to_owned()]);
     assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::ShowWindow);
-    assert_eq!(
-        shell.try_recv().unwrap(),
-        TrayShellEvent::Navigate {
-            route: "settings".into(),
-        }
-    );
-    let mut nav = None;
     while let Ok(change) = bus.try_recv() {
-        if let Change::Event(event) = change
-            && &*event.name == NAVIGATE_EVENT
-        {
-            nav = Some(
-                serde_json::from_value::<OpenRouteArgs>(event.payload.as_ref().clone()).unwrap(),
-            );
+        if let Change::Event(event) = change {
+            assert_ne!(&*event.name, "tray.navigate");
         }
     }
-    assert_eq!(
-        nav,
-        Some(OpenRouteArgs {
-            route: "settings".into(),
-        })
-    );
 
     harness
         .app

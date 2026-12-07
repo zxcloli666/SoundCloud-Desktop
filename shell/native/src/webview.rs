@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use scd_host::Host;
 use scd_opener::{NavigationPolicy, OpenerHandle};
+#[cfg(windows)]
 use tao::dpi::PhysicalSize;
 use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
@@ -22,6 +23,15 @@ use wry::Rect;
 
 use crate::UserEvent;
 use crate::config::parse_rgba;
+#[cfg(windows)]
+use crate::snapshot::OFFSCREEN_GAP_PX;
+use crate::snapshot::PlatformSnapshotLayer;
+
+#[derive(Clone, Copy)]
+pub struct MainWebViewOpts {
+    pub focused: bool,
+    pub offscreen_restore: bool,
+}
 
 pub fn web_context_for_dirs(cache_dir: &Path, local_data_dir: &Path) -> WebContext {
     #[cfg(windows)]
@@ -43,16 +53,21 @@ pub fn web_context_for_dirs(cache_dir: &Path, local_data_dir: &Path) -> WebConte
 
 const FIRST_PAINT_MSG: &str = "first-paint";
 
+const FIRST_PAINT_SELECTOR: &str =
+    r#"[data-ui="page"],[data-ui="chat-page"],[data-ui="moments"],.failure"#;
+
 pub fn main_init_script(bg_hex: &str) -> String {
     let quoted = serde_json::to_string(bg_hex).unwrap_or_else(|_| "\"#08080a\"".to_owned());
+    let selector = serde_json::to_string(FIRST_PAINT_SELECTOR).unwrap_or_default();
     format!(
         concat!(
             "(function(){{",
             "var bg={quoted};",
+            "var sel={selector};",
             "if(document.documentElement)document.documentElement.style.background=bg;",
             "var sent=false;",
             "function check(){{",
-            "if(sent||!document.querySelector('[data-ui=\"page\"]'))return;",
+            "if(sent||!document.querySelector(sel))return;",
             "sent=true;obs.disconnect();",
             "requestAnimationFrame(function(){{requestAnimationFrame(function(){{",
             "if(window.ipc)window.ipc.postMessage('{FIRST_PAINT_MSG}');",
@@ -66,16 +81,20 @@ pub fn main_init_script(bg_hex: &str) -> String {
             "}})();"
         ),
         quoted = quoted,
+        selector = selector,
         FIRST_PAINT_MSG = FIRST_PAINT_MSG,
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn build_main_webview(
     window: &Window,
+    snapshot: &PlatformSnapshotLayer,
     web_context: &mut WebContext,
     url: &str,
     auth_token: &str,
     bg_hex: &str,
+    opts: MainWebViewOpts,
     host: &Arc<Host>,
     proxy: &EventLoopProxy<UserEvent>,
 ) -> wry::Result<WebView> {
@@ -99,7 +118,7 @@ pub fn build_main_webview(
         .with_url_and_headers(url, headers)
         .with_background_color(rgba)
         .with_visible(true)
-        .with_focused(true)
+        .with_focused(opts.focused)
         .with_autoplay(true)
         .with_clipboard(true)
         .with_hotkeys_zoom(false)
@@ -125,7 +144,7 @@ pub fn build_main_webview(
             }
         });
 
-    attach_main(builder, window)
+    attach_main(builder, window, snapshot, opts.offscreen_restore)
 }
 
 pub fn build_flyout_webview(
@@ -155,38 +174,44 @@ pub fn build_flyout_webview(
     attach_standard(builder, window)
 }
 
+#[cfg(windows)]
 pub fn resize_main_webview(webview: &WebView, size: PhysicalSize<u32>) {
-    #[cfg(windows)]
-    {
-        let _ = webview.set_bounds(Rect {
-            position: PhysicalPosition::new(0, 0).into(),
-            size: size.into(),
-        });
-    }
-    #[cfg(not(windows))]
-    let _ = (webview, size);
+    let _ = webview.set_bounds(Rect {
+        position: PhysicalPosition::new(0, 0).into(),
+        size: size.into(),
+    });
 }
 
-fn attach_main(builder: WebViewBuilder<'_>, window: &Window) -> wry::Result<WebView> {
+fn attach_main(
+    builder: WebViewBuilder<'_>,
+    window: &Window,
+    snapshot: &PlatformSnapshotLayer,
+    offscreen_restore: bool,
+) -> wry::Result<WebView> {
     #[cfg(target_os = "linux")]
     {
-        let vbox = window
-            .default_vbox()
-            .ok_or(wry::Error::UnsupportedWindowHandle)?;
-        builder.build_gtk(vbox)
+        let _ = (window, offscreen_restore);
+        builder.build_gtk(snapshot.webview_container())
     }
     #[cfg(windows)]
     {
+        let _ = snapshot;
         let size = window.inner_size();
+        let x = if offscreen_restore {
+            size.width as i32 + OFFSCREEN_GAP_PX
+        } else {
+            0
+        };
         builder
             .with_bounds(Rect {
-                position: PhysicalPosition::new(0, 0).into(),
+                position: PhysicalPosition::new(x, 0).into(),
                 size: size.into(),
             })
             .build_as_child(window)
     }
     #[cfg(not(any(target_os = "linux", windows)))]
     {
+        let _ = (snapshot, offscreen_restore);
         builder.build(window)
     }
 }

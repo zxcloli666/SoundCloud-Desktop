@@ -17,6 +17,8 @@ pub struct UiRoute {
     pub pathname: String,
     pub page: String,
     pub settings_section: Option<String>,
+    #[ts(type = "number")]
+    pub nav: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]

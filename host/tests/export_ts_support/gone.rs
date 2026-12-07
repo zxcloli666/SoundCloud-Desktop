@@ -13,4 +13,5 @@ pub const GONE: &[&str] = &[
     "instance.parse_link",
     "instance.take_pending",
     "instance.link",
+    "tray.navigate",
 ];

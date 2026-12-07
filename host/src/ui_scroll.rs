@@ -31,6 +31,10 @@ pub struct ScrollController {
 }
 
 impl ScrollController {
+    pub(crate) fn current(&self) -> UiScroll {
+        self.slice.get()
+    }
+
     pub(crate) fn set_scroll(&self, args: UiScrollArgs) -> UiScroll {
         let pathname = normalize_pathname(&args.pathname);
         let current = self.slice.get();
@@ -80,7 +84,11 @@ pub fn register(app: &mut Builder) {
 }
 
 async fn set_scroll(app: App, args: UiScrollArgs) -> Result<UiScroll, RpcError> {
-    Ok(app.state::<ScrollController>().set_scroll(args))
+    let controller = app.state::<ScrollController>();
+    if !app.window().get().visible {
+        return Ok(controller.current());
+    }
+    Ok(controller.set_scroll(args))
 }
 
 pub(crate) fn normalize_pathname(raw: &str) -> String {

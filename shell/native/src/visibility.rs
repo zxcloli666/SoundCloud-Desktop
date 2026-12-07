@@ -61,6 +61,21 @@ impl VisibilityState {
         self.set_main_visible(webview, host, false);
     }
 
+    pub fn mark_main_minimized_keep_view(&self, host: &Host) {
+        self.main_minimized.store(true, Ordering::Relaxed);
+        self.main_page_hidden.store(true, Ordering::Relaxed);
+        *self.minimized_at.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
+        host.set_surface(MAIN_LABEL, false);
+    }
+
+    pub fn hide_webview_if_minimized(&self, webview: Option<&WebView>) {
+        if self.main_minimized.load(Ordering::Relaxed)
+            && let Some(view) = webview
+        {
+            let _ = view.set_visible(false);
+        }
+    }
+
     pub fn sync_main(
         &self,
         window: &Window,

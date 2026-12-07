@@ -9,6 +9,7 @@ use sc_news::{
     ANNOUNCEMENT_KEY, BANNER_KEY, CHANNEL_KEY, FEED_KEY, NAVIGATE_EVENT, NEWS_MEDIA_ROUTE,
     NEWS_MEDIA_URL_PREFIX,
 };
+use scd_host::UI_ROUTE_KEY;
 use scd_opener::{OpenAction, SLICE_KEY as OPENER_OFFER_KEY};
 use serde_json::{Value, json};
 use support::{WEBP_BYTES, login_cookie, rpc_call, start_host_in, start_news_server};
@@ -36,6 +37,7 @@ async fn host_news_serves_slices_media_and_link_confirm_over_http_and_ws() {
             BANNER_KEY,
             OPENER_OFFER_KEY,
             NAVIGATE_EVENT,
+            UI_ROUTE_KEY,
         ],
     )
     .await;
@@ -142,14 +144,20 @@ async fn host_news_serves_slices_media_and_link_confirm_over_http_and_ws() {
         )
         .await;
     assert_eq!(act_route, json!({ "ok": true, "error": null }));
-    loop {
+    let mut saw_event = false;
+    let mut saw_route = false;
+    while !(saw_event && saw_route) {
         let msg = next(&mut socket).await;
         if msg["type"] == "event" && msg["name"] == NAVIGATE_EVENT {
             assert_eq!(
                 msg["payload"],
                 json!({ "kind": "page", "page": "home", "id": null })
             );
-            break;
+            saw_event = true;
+        } else if msg["type"] == "slice" && msg["key"] == UI_ROUTE_KEY {
+            assert_eq!(msg["value"]["pathname"], "/home");
+            assert_eq!(msg["value"]["nav"], 1);
+            saw_route = true;
         }
     }
 

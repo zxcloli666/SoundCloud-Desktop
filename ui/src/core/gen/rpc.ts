@@ -1572,7 +1572,7 @@ export type TrialState = { id: string, name: string, version: string, hash: stri
 export type Trigger = "manual" | "auto";
 export type Trouble = "timeout" | "busy" | "soundcloud" | "scBusy" | "vibe" | "offline" | "failed";
 export type Typed = { text: string, settled: string, };
-export type UiRoute = { pathname: string, page: string, settingsSection: string | null, };
+export type UiRoute = { pathname: string, page: string, settingsSection: string | null, nav: number, };
 export type UiRouteArgs = { pathname: string, };
 export type UiScroll = { pathname: string, pageTop: number, listTop: number, };
 export type UiScrollArgs = { pathname: string, pageTop: number | null, listTop: number | null, };
@@ -3281,7 +3281,6 @@ export type Events = {
   "themes.notice": ThemeNotice;
   "tray.close_prompt": null;
   "tray.close_save_failed": CloseSaveFailedNotice;
-  "tray.navigate": OpenRouteArgs;
   "tray.popover": TrayAnchor;
   "ui.chat_open": ChatOpened;
   "ui.open_playlist_picker": OpenPlaylistPickerArgs;
