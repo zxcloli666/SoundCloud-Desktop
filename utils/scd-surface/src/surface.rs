@@ -36,12 +36,14 @@ impl SurfaceWindow {
         config: SurfaceConfig,
     ) -> Result<Self, SurfaceError> {
         let initial_visible = cfg!(target_os = "linux");
+        let focusable = config.mode != WindowMode::OverlayNoFocus;
         let mut builder = WindowBuilder::new()
             .with_title(&config.title)
             .with_inner_size(LogicalSize::new(config.width, config.height))
             .with_decorations(false)
             .with_transparent(true)
             .with_resizable(config.resizable)
+            .with_focused(focusable)
             .with_visible(initial_visible);
 
         if let Some((x, y)) = config.position {
@@ -52,6 +54,7 @@ impl SurfaceWindow {
             use tao::platform::windows::WindowBuilderExtWindows;
             let seed = crate::platform::prepare_dcomp(config.present_mode);
             builder = builder
+                .with_focusable(focusable)
                 .with_skip_taskbar(config.skip_taskbar || config.mode == WindowMode::OverlayNoFocus)
                 .with_undecorated_shadow(false)
                 .with_no_redirection_bitmap(seed.is_some());
