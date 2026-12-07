@@ -69,35 +69,37 @@ impl TrackController {
         *self.slices.lock().unwrap_or_else(PoisonError::into_inner) = Some(slices);
     }
 
+    fn lock(&self) -> std::sync::MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     pub(crate) fn mounted(&self) -> (Option<String>, Option<String>) {
-        let g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let g = self.lock();
         (g.urn.clone(), g.uploader_urn.clone())
     }
 
     pub(crate) fn current_urn(&self) -> Option<String> {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .urn
-            .clone()
+        self.lock().urn.clone()
+    }
+
+    pub(crate) fn wants_comments(&self) -> bool {
+        let g = self.lock();
+        g.urn.is_some() && g.lyrics_open && g.lyrics_tab == TrackLyricsTab::Comments
     }
 
     pub(crate) fn set_reaction_values(&self, vals: Vec<ReactionValue>) {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .reaction_values = vals;
+        self.lock().reaction_values = vals;
     }
 
     pub(crate) fn set_waveform_task(&self, task: AbortHandle) {
-        let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut g = self.lock();
         if let Some(prev) = g.waveform_task.replace(task) {
             prev.abort();
         }
     }
 
     pub(crate) fn finish_waveform(&self, urn: &str, bars: Vec<f32>) -> bool {
-        let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut g = self.lock();
         if g.urn.as_deref() == Some(urn) {
             g.waveform_bars = bars;
             g.waveform_loading = false;
@@ -132,26 +134,23 @@ impl TrackController {
             g.lyrics_watched.take()
         };
         if let Some(old_urn) = prev_lyrics {
-            let lyrics = app.state::<Lyrics>();
-            lyrics.close(&old_urn);
-            lyrics.follow_comments(false);
+            crate::ui_lyrics::on_track_lyrics_closed(app, &old_urn);
         }
     }
 
     pub(crate) fn set_lyrics_open(&self, app: &App, open: bool, tab: Option<TrackLyricsTab>) {
-        let (urn, prev_watch, cur_tab) = {
+        let (urn, prev_watch) = {
             let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             g.lyrics_open = open;
             if let Some(t) = tab {
                 g.lyrics_tab = t;
             }
             let prev = if !open { g.lyrics_watched.take() } else { None };
-            (g.urn.clone(), prev, g.lyrics_tab)
+            (g.urn.clone(), prev)
         };
         let lyrics = app.state::<Lyrics>();
         if let Some(old) = prev_watch {
-            lyrics.close(&old);
-            lyrics.follow_comments(false);
+            crate::ui_lyrics::on_track_lyrics_closed(app, &old);
         }
         if open && let Some(u) = urn {
             let should_open = {
@@ -166,8 +165,8 @@ impl TrackController {
             if should_open {
                 lyrics.open(&u);
             }
-            lyrics.follow_comments(cur_tab == TrackLyricsTab::Comments);
         }
+        crate::ui_lyrics::sync_follow_comments(app);
         self.sync(
             app,
             Dirty {

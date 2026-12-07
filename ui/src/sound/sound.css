@@ -160,39 +160,6 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-.sound-fx-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  height: 54px;
-  padding: 8px 10px;
-  border: 1px solid rgb(var(--ink) / 0.09);
-  border-radius: 11px;
-  background: rgb(var(--ink) / 0.04);
-  color: rgb(var(--ink) / 0.78);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  overflow: hidden;
-  transition:
-    border-color 150ms,
-    background-color 150ms,
-    color 150ms;
-}
-
-.sound-fx-tile:hover {
-  border-color: rgb(var(--ink) / 0.22);
-  color: rgb(var(--ink));
-}
-
-.sound-fx-tile[data-active="true"] {
-  border-color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 16%, rgb(var(--ink) / 0.04));
-  color: rgb(var(--ink));
-}
-
 .sound-fx-locked {
   display: flex;
   align-items: center;
@@ -241,7 +208,8 @@
     gap: 5px;
   }
 
-  .npb .sound-btn .sound-name + .sound-token {
+  .npb .sound-btn .sound-name + .sound-token,
+  .npb .sound-btn[data-live="true"] .sound-faders + .sound-token {
     border-left: 0;
     padding-left: 0;
   }

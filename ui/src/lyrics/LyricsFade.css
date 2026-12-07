@@ -1,0 +1,76 @@
+.ly-fade {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ly-fade--panel {
+  flex: 1;
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0) 0px,
+    rgb(0 0 0 / 0.015) 18px,
+    rgb(0 0 0 / 0.06) 36px,
+    rgb(0 0 0 / 0.16) 56px,
+    rgb(0 0 0 / 0.34) 78px,
+    rgb(0 0 0 / 0.58) 100px,
+    rgb(0 0 0 / 0.82) 122px,
+    rgb(0 0 0 / 0.96) 138px,
+    #000 152px,
+    #000 calc(100% - 120px),
+    rgb(0 0 0 / 0.72) calc(100% - 76px),
+    rgb(0 0 0 / 0.24) calc(100% - 34px),
+    rgb(0 0 0 / 0) 100%
+  );
+}
+
+.ly-fade--compact {
+  max-height: 360px;
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0) 0px,
+    rgb(0 0 0 / 0.02) 12px,
+    rgb(0 0 0 / 0.1) 26px,
+    rgb(0 0 0 / 0.28) 42px,
+    rgb(0 0 0 / 0.56) 58px,
+    rgb(0 0 0 / 0.84) 74px,
+    #000 88px,
+    #000 calc(100% - 72px),
+    rgb(0 0 0 / 0.62) calc(100% - 44px),
+    rgb(0 0 0 / 0.18) calc(100% - 18px),
+    rgb(0 0 0 / 0) 100%
+  );
+}
+
+.ly-plain {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 96px 48px 64px;
+}
+
+.ly-plain::-webkit-scrollbar {
+  display: none;
+}
+
+.ly-plain--compact {
+  padding: 48px 8px 36px;
+}
+
+.ly-plain__text {
+  font-size: 22px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.72);
+  white-space: pre-wrap;
+  line-height: 1.9;
+  letter-spacing: -0.015em;
+  user-select: text;
+}
+
+.ly-plain--compact .ly-plain__text {
+  font-size: 14.5px;
+  line-height: 1.75;
+}

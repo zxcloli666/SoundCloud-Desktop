@@ -1,0 +1,78 @@
+.ly-msg {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 48px;
+  text-align: center;
+  color: rgb(var(--ink) / 0.25);
+}
+
+.ly-msg__icon {
+  color: rgb(var(--ink) / 0.1);
+}
+
+.ly-msg__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.4);
+}
+
+.ly-msg__sub {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.3);
+}
+
+.ly-msg__hint {
+  margin: 0;
+  max-width: 300px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgb(var(--ink) / 0.24);
+}
+
+.ly-msg__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ly-msg__btn {
+  height: 36px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.72);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.ly-msg__btn:hover {
+  background: rgb(var(--ink) / 0.14);
+  color: rgb(var(--ink));
+}
+
+.ly-msg__btn.is-primary {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.ly-msg__btn.is-primary:hover {
+  background: var(--color-accent-hover);
+}

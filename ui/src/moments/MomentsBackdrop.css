@@ -1,0 +1,114 @@
+.mo-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.mo-bg.is-flat {
+  background: radial-gradient(
+    ellipse 60% 50% at 30% 45%,
+    color-mix(in srgb, var(--mo-tint-a, var(--color-accent)) 18%, transparent),
+    transparent 70%
+  );
+}
+
+.mo-bg__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.34;
+  transform: scale(1.2) translateZ(0);
+  animation: mo-bg-in 480ms var(--ease-apple) both;
+}
+
+@keyframes mo-bg-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.34;
+  }
+}
+
+.mo-bg__orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(84px);
+  opacity: 0.32;
+  transition: background-color 1100ms ease;
+}
+
+.mo-bg__orb--a {
+  top: -12%;
+  left: -8%;
+  width: 52vw;
+  height: 52vw;
+  background: var(--mo-tint-a, var(--color-accent));
+  animation: mo-orb-a 24s ease-in-out infinite alternate;
+}
+
+.mo-bg__orb--b {
+  right: -14%;
+  bottom: -18%;
+  width: 48vw;
+  height: 48vw;
+  background: var(--mo-tint-b, rgb(var(--info)));
+  animation: mo-orb-b 30s ease-in-out infinite alternate;
+}
+
+.mo-bg__orb--c {
+  top: 28%;
+  left: 42%;
+  width: 34vw;
+  height: 34vw;
+  opacity: 0.18;
+  background: var(--mo-tint-a, var(--color-accent));
+  animation: mo-orb-c 20s ease-in-out infinite alternate;
+}
+
+.mo-bg[data-paused="1"] .mo-bg__orb {
+  animation-play-state: paused;
+}
+
+@keyframes mo-orb-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6vw, 4vh, 0) scale(1.08);
+  }
+}
+
+@keyframes mo-orb-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-5vw, -4vh, 0) scale(1.06);
+  }
+}
+
+@keyframes mo-orb-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(0.95);
+  }
+  to {
+    transform: translate3d(-3vw, 5vh, 0) scale(1.08);
+  }
+}
+
+.mo-bg__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--paper) / 0.35) 0%,
+    rgb(var(--paper) / 0.52) 48%,
+    rgb(var(--paper) / 0.82) 100%
+  );
+}

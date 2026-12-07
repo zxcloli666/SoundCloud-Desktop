@@ -1,0 +1,83 @@
+.ly-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 20px;
+}
+
+.ly-head__tabs {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 30px rgb(var(--shade) / calc(0.35 * var(--shade-alpha)));
+}
+
+.ly-head__tab {
+  border: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.45);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.ly-head__tab:hover {
+  color: rgb(var(--ink) / 0.85);
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ly-head__tab.is-active {
+  background: rgb(var(--ink) / 0.14);
+  color: rgb(var(--ink));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.ly-head__cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ly-glass-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(20px);
+  color: rgb(var(--ink) / 0.6);
+  cursor: pointer;
+  outline: none;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.ly-glass-btn:hover {
+  color: rgb(var(--ink));
+  background: rgb(var(--ink) / 0.14);
+}

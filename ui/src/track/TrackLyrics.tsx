@@ -1,117 +1,25 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { rpc, startVisibleRaf, useSlice } from '../core';
-import type { LyricLine, PlayerClock, TrackLyricsTab } from '../core/gen/rpc';
-import * as store from '../core/store';
+import { memo, useCallback } from 'react';
+import { rpc, useSlice } from '../core';
+import type { TrackLyricsTab } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import {
+  LyricsAttach,
+  LyricsOffsetControl,
+  PlainLyricsView,
+  SyncedLyricsView,
+  TimedCommentsRail,
+} from '../lyrics';
 import {
   Button,
   CloseIcon,
-  extrapolatePosition,
   IconButton,
+  LoaderIcon,
   PencilIcon,
   RefreshIcon,
   RotateCcwIcon,
   Segmented,
 } from '../ui';
-import { TrackLyricsAttach } from './TrackLyricsAttach';
-import { TimedCommentsView } from './TrackLyricsTimed';
 import './TrackLyrics.css';
-
-const FALLBACK_SPAN = 3.2;
-
-function lineState(index: number, activeIndex: number): string {
-  if (activeIndex < 0) return 'next';
-  if (index === activeIndex) return 'active';
-  if (index === activeIndex - 1) return 'past-near';
-  if (index === activeIndex + 1) return 'next-near';
-  return index < activeIndex ? 'past' : 'next';
-}
-
-const SyncedLines = memo(function SyncedLines({
-  urn,
-  lines,
-  offset,
-}: {
-  urn: string;
-  lines: ReadonlyArray<LyricLine>;
-  offset: number;
-}) {
-  const activeIndex = useSlice('lyrics.active', (a) => (a?.track === urn ? (a.line ?? -1) : -1));
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const activeRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    if (activeIndex < 0) return;
-    const el = activeRef.current;
-    const container = listRef.current;
-    if (!el || !container) return;
-    const target = el.offsetTop - container.clientHeight * 0.36;
-    container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
-  }, [activeIndex]);
-
-  useEffect(() => {
-    if (activeIndex < 0) return;
-    const line = lines[activeIndex];
-    const el = activeRef.current;
-    if (!line || !el) return;
-    const next = lines[activeIndex + 1];
-    const span = Math.max(0.4, line.duration ?? (next ? next.time - line.time : FALLBACK_SPAN));
-    const paint = () => {
-      const clock = store.get('player.clock') as PlayerClock | undefined;
-      const pos = extrapolatePosition(clock, 0) + offset;
-      const p = Math.max(0, Math.min(1, (pos - line.time) / span));
-      el.style.setProperty('--lyric-progress', `${(p * 100).toFixed(1)}%`);
-      el.style.setProperty('--char-progress', p.toFixed(3));
-    };
-    return startVisibleRaf(paint, { onShow: paint });
-  }, [activeIndex, lines, offset]);
-
-  const seek = useCallback(
-    (sec: number) => {
-      void rpc('ui.track_seek', { seconds: Math.max(0, sec - offset) }).catch(() => {});
-    },
-    [offset],
-  );
-
-  return (
-    <div ref={listRef} className="tr-lyrics__scroll">
-      {lines.map((line, index) => {
-        const state = lineState(index, activeIndex);
-        const isActive = state === 'active';
-        if (line.pause) {
-          return (
-            <button
-              key={`p-${index}-${line.time}`}
-              ref={isActive ? activeRef : undefined}
-              type="button"
-              data-ui="lyrics-line"
-              data-state={state}
-              className="lyric-line tr-lyric-line is-pause"
-              onClick={() => seek(line.time)}
-            >
-              <span className="lyric-pause-track">
-                <span className="lyric-pause-bar" />
-              </span>
-            </button>
-          );
-        }
-        return (
-          <button
-            key={`l-${index}-${line.time}`}
-            ref={isActive ? activeRef : undefined}
-            type="button"
-            data-ui="lyrics-line"
-            data-state={state}
-            className="lyric-line tr-lyric-line"
-            onClick={() => seek(line.time)}
-          >
-            <span className="lyric-fill">{line.text}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-});
 
 export const TrackLyricsSection = memo(function TrackLyricsSection() {
   const t = useT();
@@ -123,11 +31,12 @@ export const TrackLyricsSection = memo(function TrackLyricsSection() {
     (urn && open ? `lyrics:${urn}` : 'lyrics:') as `lyrics:${string}`,
     (e) => e,
   );
-  const [editing, setEditing] = useState(false);
+  const editorTab = useSlice('ui.lyrics_editor', (e) => (e?.urn === urn ? (e.tab ?? null) : null));
+  const resetting = useSlice('ui.lyrics_editor', (e) => e?.urn === urn && e.busy.kind === 'reset');
 
-  useEffect(() => {
-    if (urn || !open) setEditing(false);
-  }, [urn, open]);
+  const onSeek = useCallback((seconds: number) => {
+    void rpc('ui.track_seek', { seconds: Math.max(0, seconds) }).catch(() => {});
+  }, []);
 
   if (!open || !urn) return null;
 
@@ -137,7 +46,16 @@ export const TrackLyricsSection = memo(function TrackLyricsSection() {
   const close = () => {
     void rpc('ui.track_set_lyrics_open', { open: false, tab: null }).catch(() => {});
   };
-  const offset = entry?.offset ?? 0;
+  const openEditor = () => {
+    void rpc('ui.lyrics_editor_open', { urn, tab: null }).catch(() => {});
+  };
+  const toggleEditor = () => {
+    if (editorTab) {
+      void rpc('ui.lyrics_editor_close').catch(() => {});
+    } else {
+      openEditor();
+    }
+  };
 
   return (
     <section data-ui="lyrics" className="tr-lyrics">
@@ -159,43 +77,23 @@ export const TrackLyricsSection = memo(function TrackLyricsSection() {
             </span>
           )}
           {tab === 'lyrics' && entry?.status === 'synced' && (
-            <div data-ui="lyrics-offset" className="tr-offset">
-              <button
-                type="button"
-                className="tr-offset__btn"
-                onClick={() =>
-                  void rpc('lyrics.step_offset', { urn, direction: -1 }).catch(() => {})
-                }
-              >
-                -0.5s
-              </button>
-              <button
-                type="button"
-                title={t('trLyricsOffsetReset')}
-                className="tr-offset__val"
-                onClick={() => void rpc('lyrics.set_offset', { urn, seconds: 0 }).catch(() => {})}
-              >
-                {offset >= 0 ? `+${offset.toFixed(1)}s` : `${offset.toFixed(1)}s`}
-              </button>
-              <button
-                type="button"
-                className="tr-offset__btn"
-                onClick={() =>
-                  void rpc('lyrics.step_offset', { urn, direction: 1 }).catch(() => {})
-                }
-              >
-                +0.5s
-              </button>
-            </div>
+            <LyricsOffsetControl urn={urn} offset={entry.offset} />
           )}
           {tab === 'lyrics' && entry?.own && (
             <IconButton
               variant="ghost"
               size="sm"
+              disabled={resetting}
               aria-label={t('trLyricsReset')}
               title={t('trLyricsReset')}
-              icon={<RotateCcwIcon size={13} />}
-              onClick={() => void rpc('lyrics.reset', { urn }).catch(() => {})}
+              icon={
+                resetting ? (
+                  <LoaderIcon size={13} className="ly-spin" />
+                ) : (
+                  <RotateCcwIcon size={13} />
+                )
+              }
+              onClick={() => void rpc('ui.lyrics_editor_reset', { urn }).catch(() => {})}
             />
           )}
           {tab === 'lyrics' && (
@@ -205,7 +103,7 @@ export const TrackLyricsSection = memo(function TrackLyricsSection() {
               aria-label={t('trLyricsEdit')}
               title={t('trLyricsEdit')}
               icon={<PencilIcon size={13} />}
-              onClick={() => setEditing((v) => !v)}
+              onClick={toggleEditor}
             />
           )}
           <IconButton
@@ -219,20 +117,16 @@ export const TrackLyricsSection = memo(function TrackLyricsSection() {
         </div>
       </div>
 
-      {editing ? (
-        <TrackLyricsAttach
-          urn={urn}
-          initialTab={entry?.edit ?? 'find'}
-          onClose={() => setEditing(false)}
-        />
+      {editorTab ? (
+        <LyricsAttach urn={urn} tab={editorTab} variant="compact" />
       ) : tab === 'comments' ? (
-        <TimedCommentsView urn={urn} />
+        <TimedCommentsRail urn={urn} onSeek={onSeek} variant="compact" />
       ) : !entry || entry.status === 'loading' ? (
         <p className="tr-lyrics__hint">{t('trLyricsLoading')}</p>
       ) : entry.status === 'pending' ? (
         <div className="tr-lyrics__empty">
           <p className="tr-lyrics__hint">{t('trLyricsPending')}</p>
-          <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
+          <Button variant="ghost" size="sm" onClick={openEditor}>
             {t('trLyricsEdit')}
           </Button>
         </div>
@@ -249,15 +143,13 @@ export const TrackLyricsSection = memo(function TrackLyricsSection() {
           </Button>
         </div>
       ) : entry.status === 'synced' ? (
-        <SyncedLines urn={urn} lines={entry.lines} offset={offset} />
+        <SyncedLyricsView urn={urn} lines={entry.lines} onSeek={onSeek} variant="compact" />
       ) : entry.status === 'plain' && entry.plain ? (
-        <div className="tr-lyrics__scroll">
-          <p className="tr-lyrics__plain">{entry.plain}</p>
-        </div>
+        <PlainLyricsView text={entry.plain} variant="compact" />
       ) : (
         <div className="tr-lyrics__empty">
           <p className="tr-lyrics__hint">{t('trLyricsEmpty')}</p>
-          <Button variant="default" size="sm" onClick={() => setEditing(true)}>
+          <Button variant="default" size="sm" onClick={openEditor}>
             {t('trLyricsEdit')}
           </Button>
         </div>

@@ -4,6 +4,7 @@ import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { HostStatusBanner, HostStatusModal } from '../host-status';
 import { ImportHost } from '../import';
+import { LyricsPanel } from '../lyrics';
 import { TrackContextMenuHost } from '../menu';
 import { MobileLinkHost } from '../mobile-link';
 import { NetCheckModal } from '../net-check';
@@ -101,29 +102,31 @@ export const AppShell = memo(function AppShell() {
         </ProfileScope>
       ) : (
         <>
-          <WallpaperLayer />
-          <PageGlow />
-          <AmbientGlow />
+          <div className="under-lyrics">
+            <WallpaperLayer />
+            <PageGlow />
+            <AmbientGlow />
 
-          <ProfileScope id="titlebar">
-            <Titlebar />
-          </ProfileScope>
-
-          <div className="sh-body">
-            <ProfileScope id="sidebar">
-              <Sidebar />
+            <ProfileScope id="titlebar">
+              <Titlebar />
             </ProfileScope>
-            <main
-              ref={mainRef}
-              data-ui="main"
-              className={hideNowPlaying ? 'sh-main is-deck' : 'sh-main'}
-            >
-              <ScrollGuard mainRef={mainRef} />
-              <ProfileScope id="page-outlet">
-                <PageOutlet />
+
+            <div className="sh-body">
+              <ProfileScope id="sidebar">
+                <Sidebar />
               </ProfileScope>
-            </main>
-            <BackToTop target={mainRef} />
+              <main
+                ref={mainRef}
+                data-ui="main"
+                className={hideNowPlaying ? 'sh-main is-deck' : 'sh-main'}
+              >
+                <ScrollGuard mainRef={mainRef} />
+                <ProfileScope id="page-outlet">
+                  <PageOutlet />
+                </ProfileScope>
+              </main>
+              <BackToTop target={mainRef} />
+            </div>
           </div>
 
           {!hideNowPlaying && (
@@ -132,7 +135,12 @@ export const AppShell = memo(function AppShell() {
             </ProfileScope>
           )}
 
-          <QueueDrawer />
+          <ProfileScope id="lyrics-panel">
+            <LyricsPanel />
+          </ProfileScope>
+          <ProfileScope id="queue-drawer">
+            <QueueDrawer />
+          </ProfileScope>
           <SelectionBar />
           <TrackContextMenuHost />
           <ThemeTryBar />

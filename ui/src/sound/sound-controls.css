@@ -187,20 +187,41 @@
   color: var(--color-accent);
 }
 
-.sound-live-banner {
+.sound-live-stage {
   position: relative;
+  min-height: 126px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.025);
+}
+
+.sound-live-stage__badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 1;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(var(--surface) / 0.65);
+  border: 1px solid rgb(var(--ink) / 0.08);
+  font-size: 11px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.8);
+  pointer-events: none;
+}
+
+.sound-live-stage__lock {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: radial-gradient(
-    80% 100% at 15% 50%,
-    color-mix(in srgb, var(--color-accent) 22%, transparent),
-    rgb(var(--ink) / 0.04)
-  );
-  border: 1px solid rgb(var(--ink) / 0.08);
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background: rgb(var(--surface) / 0.56);
   font-size: 12px;
   color: rgb(var(--ink) / 0.88);
 }

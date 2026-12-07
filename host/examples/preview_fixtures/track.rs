@@ -79,6 +79,34 @@ pub fn answer_track(hit: &Hit, all: &[Value]) -> Option<Reply> {
     if path.starts_with("/recommendations/similar/") && method == "GET" {
         return Some(Reply::json(200, &similar_json(all)));
     }
+    if path == "/lyrics/candidates" && method == "GET" {
+        return Some(Reply::json(
+            200,
+            &json!({
+                "candidates": [
+                    {
+                        "lrclibId": 7001,
+                        "artist": "Kavinsky",
+                        "title": "Nightcall",
+                        "album": "OutRun",
+                        "durationSec": 258.0,
+                        "syncedLrc": SYNTH_LYRICS,
+                        "plainText": Value::Null
+                    },
+                    {
+                        "lrclibId": 7002,
+                        "artist": "Kavinsky",
+                        "title": "Nightcall (Live Edit)",
+                        "album": "Nightcall EP",
+                        "durationSec": 261.0,
+                        "syncedLrc": Value::Null,
+                        "plainText": "Neon rain falls across the quiet glass\nDistant headlights trace the silver lane"
+                    }
+                ]
+            })
+            .to_string(),
+        ));
+    }
     if path.starts_with("/lyrics/")
         && (path.contains("tracks%3A101") || path.contains("tracks:101"))
         && method == "GET"

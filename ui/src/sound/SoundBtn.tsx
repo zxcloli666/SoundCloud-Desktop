@@ -1,27 +1,27 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { SoundToken } from '../core/gen/rpc';
-import { useT } from '../i18n';
+import { type MessageKey, useT } from '../i18n';
 import { AudioLinesIcon, MoonIcon, SlidersIcon, SparklesIcon } from '../ui';
 import './sound.css';
 
 const EMPTY: SoundToken[] = [];
 
-function tokenLabel(token: SoundToken): string {
+function tokenLabel(token: SoundToken, t: (key: MessageKey) => string): string {
   switch (token.id) {
     case 'rate':
     case 'pitch':
       return token.text;
     case 'fx':
       return token.preset === 'slowedReverb'
-        ? 'Slow'
+        ? t('sndFxSlowedReverb')
         : token.preset === 'spedUp'
-          ? 'Fast'
+          ? t('sndFxSpedUp')
           : token.preset === 'eightD'
-            ? '8D'
+            ? t('sndFxEightDPreset')
             : token.preset === 'bass'
-              ? 'Bass'
-              : 'FX';
+              ? t('sndFxBassPreset')
+              : t('sndFxCustom');
     case 'eq':
       return 'EQ';
     case 'sleep':
@@ -70,7 +70,7 @@ export const SoundBtn = memo(function SoundBtn() {
       {shown.map((tok) => (
         <span key={tok.id} className="sound-token">
           {tokenIcon(tok)}
-          <span>{tokenLabel(tok)}</span>
+          <span>{tokenLabel(tok, t)}</span>
         </span>
       ))}
     </button>

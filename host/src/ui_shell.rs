@@ -166,12 +166,27 @@ pub fn register(app: &mut Builder) -> AbortHandle {
     app.provide(controller.clone());
     app.method("ui.set_queue_open", set_queue_open);
     app.method("ui.toggle_queue", toggle_queue);
-    app.method("ui.set_lyrics_open", set_lyrics_open);
-    app.method("ui.toggle_lyrics", toggle_lyrics);
-    app.method("ui.set_shortcuts_open", set_shortcuts_open);
-    app.method("ui.toggle_shortcuts", toggle_shortcuts);
-    app.method("ui.set_sound_open", set_sound_open);
-    app.method("ui.toggle_sound", toggle_sound);
+    app.method(
+        "ui.set_lyrics_open",
+        |app: App, a: ShellOpenArgs| async move { update_rpc(&app, |s| s.lyrics_open = a.open) },
+    );
+    app.method("ui.toggle_lyrics", |app: App, _: ()| async move {
+        update_rpc(&app, |s| s.lyrics_open = !s.lyrics_open)
+    });
+    app.method(
+        "ui.set_shortcuts_open",
+        |app: App, a: ShellOpenArgs| async move { update_rpc(&app, |s| s.shortcuts_open = a.open) },
+    );
+    app.method("ui.toggle_shortcuts", |app: App, _: ()| async move {
+        update_rpc(&app, |s| s.shortcuts_open = !s.shortcuts_open)
+    });
+    app.method(
+        "ui.set_sound_open",
+        |app: App, a: ShellOpenArgs| async move { update_rpc(&app, |s| s.sound_open = a.open) },
+    );
+    app.method("ui.toggle_sound", |app: App, _: ()| async move {
+        update_rpc(&app, |s| s.sound_open = !s.sound_open)
+    });
     app.method("ui.open_sound_section", open_sound_section);
     app.method("ui.close_overlay", close_overlay);
     app.method("ui.dismiss_toast", dismiss_toast);
@@ -204,14 +219,16 @@ pub fn register(app: &mut Builder) -> AbortHandle {
         .abort_handle()
 }
 
+fn update_rpc(app: &App, f: impl FnOnce(&mut ShellState)) -> Result<ShellState, RpcError> {
+    Ok(app.state::<ShellController>().update_shell(f))
+}
+
 async fn set_queue_open(app: App, args: ShellOpenArgs) -> Result<ShellState, RpcError> {
     if args.open {
         app.state::<crate::ui_queue::QueueController>()
             .prepare_open(&app);
     }
-    Ok(app.state::<ShellController>().update_shell(|s| {
-        s.queue_open = args.open;
-    }))
+    update_rpc(&app, |s| s.queue_open = args.open)
 }
 
 async fn toggle_queue(app: App, _: ()) -> Result<ShellState, RpcError> {
@@ -220,52 +237,14 @@ async fn toggle_queue(app: App, _: ()) -> Result<ShellState, RpcError> {
         app.state::<crate::ui_queue::QueueController>()
             .prepare_open(&app);
     }
-    Ok(app.state::<ShellController>().update_shell(|s| {
-        s.queue_open = !s.queue_open;
-    }))
-}
-
-async fn set_lyrics_open(app: App, args: ShellOpenArgs) -> Result<ShellState, RpcError> {
-    Ok(app.state::<ShellController>().update_shell(|s| {
-        s.lyrics_open = args.open;
-    }))
-}
-
-async fn toggle_lyrics(app: App, _: ()) -> Result<ShellState, RpcError> {
-    Ok(app.state::<ShellController>().update_shell(|s| {
-        s.lyrics_open = !s.lyrics_open;
-    }))
-}
-
-async fn set_shortcuts_open(app: App, args: ShellOpenArgs) -> Result<ShellState, RpcError> {
-    Ok(app.state::<ShellController>().update_shell(|s| {
-        s.shortcuts_open = args.open;
-    }))
-}
-
-async fn toggle_shortcuts(app: App, _: ()) -> Result<ShellState, RpcError> {
-    Ok(app.state::<ShellController>().update_shell(|s| {
-        s.shortcuts_open = !s.shortcuts_open;
-    }))
-}
-
-async fn set_sound_open(app: App, args: ShellOpenArgs) -> Result<ShellState, RpcError> {
-    Ok(app.state::<ShellController>().update_shell(|s| {
-        s.sound_open = args.open;
-    }))
-}
-
-async fn toggle_sound(app: App, _: ()) -> Result<ShellState, RpcError> {
-    Ok(app.state::<ShellController>().update_shell(|s| {
-        s.sound_open = !s.sound_open;
-    }))
+    update_rpc(&app, |s| s.queue_open = !s.queue_open)
 }
 
 async fn open_sound_section(app: App, args: SoundSectionArgs) -> Result<ShellState, RpcError> {
-    Ok(app.state::<ShellController>().update_shell(|s| {
+    update_rpc(&app, |s| {
         s.sound_open = true;
         s.sound_section = args.section;
-    }))
+    })
 }
 
 async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
@@ -283,7 +262,10 @@ async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
             .close_overlay_if_open(&app)
         || app
             .state::<crate::ui_import::ImportUiController>()
-            .close_overlay_if_open(&app);
+            .close_overlay_if_open(&app)
+        || app
+            .state::<crate::ui_lyrics::LyricsEditorController>()
+            .close_if_open(&app);
     if closed_child {
         return Ok(app.state::<ShellController>().shell_slice.get());
     }
@@ -303,6 +285,11 @@ async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
 async fn dismiss_toast(app: App, args: ToastIdArgs) -> Result<(), RpcError> {
     app.state::<ShellController>().dismiss_toast(args.id);
     Ok(())
+}
+
+pub(crate) fn set_lyrics_open_state(app: &App, open: bool) {
+    app.state::<ShellController>()
+        .update_shell(|s| s.lyrics_open = open);
 }
 
 pub(crate) fn push_toast_spec(app: &App, spec: ToastSpec) {

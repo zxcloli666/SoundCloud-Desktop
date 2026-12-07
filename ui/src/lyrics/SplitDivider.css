@@ -1,0 +1,74 @@
+.ly-split {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 20;
+  width: 32px;
+  transform: translateX(-50%);
+  touch-action: none;
+  cursor: col-resize;
+  outline: none;
+}
+
+.ly-split__chrome {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.ly-split:hover .ly-split__chrome,
+.ly-split:focus-visible .ly-split__chrome,
+.ly-split.is-active .ly-split__chrome {
+  opacity: 1;
+}
+
+.ly-split__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: rgb(var(--ink) / 0.08);
+  transition: background-color 150ms ease;
+}
+
+.ly-split.is-active .ly-split__line {
+  background: rgb(var(--ink) / 0.22);
+}
+
+.ly-split__pill {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--ink) / 0.06);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.ly-split.is-active .ly-split__pill {
+  border-color: rgb(var(--ink) / 0.2);
+  background: rgb(var(--ink) / 0.14);
+  box-shadow: 0 0 20px rgb(255 255 255 / 0.08);
+}
+
+.ly-split__pill span {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.38);
+}

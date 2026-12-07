@@ -11,6 +11,7 @@ import type {
   WindowState,
 } from '../core/gen/rpc';
 import * as store from '../core/store';
+import { activeSyncedLyricsUrn } from '../lyrics/marks';
 import { navigate, routeFromNews, routeFromTray, usePathname } from '../router';
 import { extrapolatePosition } from '../ui';
 import { startPerfProbe } from './perfProbe';
@@ -248,6 +249,16 @@ export const ShellRuntime = memo(function ShellRuntime() {
         case 'KeyL':
           void rpc('ui.toggle_lyrics').catch(() => {});
           break;
+        case 'Comma':
+        case 'Period': {
+          const urn = activeSyncedLyricsUrn();
+          if (!urn) return;
+          event.preventDefault();
+          void rpc('lyrics.step_offset', { urn, direction: code === 'Period' ? 1 : -1 }).catch(
+            () => {},
+          );
+          break;
+        }
         case 'BracketLeft':
           void rpc('settings.desktop_toggle_sidebar').catch(() => {});
           break;

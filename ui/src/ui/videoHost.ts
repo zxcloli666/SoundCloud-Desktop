@@ -1,4 +1,5 @@
-import { isPageVisible, rpc, subscribeVisibility, watchSlice } from '../core';
+import { useSyncExternalStore } from 'react';
+import { isPageVisible, rpc, startVisibleInterval, subscribeVisibility, watchSlice } from '../core';
 import type { VideoHost, VideoNow, VideoSync } from '../core/gen/rpc';
 
 const H264 = 'video/mp4; codecs="avc1.640028"';
@@ -13,9 +14,34 @@ let currentSync: VideoSync | undefined;
 let currentSrc: string | null = null;
 let appliedEpoch = -1;
 let mountedSlot: HTMLDivElement | null = null;
-let reportTimer = 0;
+let stopReport: (() => void) | null = null;
+let opaqueHost: VideoHost | null = null;
+let cachedH264: boolean | null = null;
 
 const slots = new Map<string, SlotEntry>();
+const opaqueListeners = new Set<() => void>();
+
+export function canPlayH264(): boolean {
+  if (cachedH264 !== null) return cachedH264;
+  if (typeof document === 'undefined') return false;
+  cachedH264 = document.createElement('video').canPlayType(H264) !== '';
+  return cachedH264;
+}
+
+export function videoOpaqueIn(): VideoHost | null {
+  return opaqueHost;
+}
+
+export function subscribeVideoOpaque(listener: () => void): () => void {
+  opaqueListeners.add(listener);
+  return () => {
+    opaqueListeners.delete(listener);
+  };
+}
+
+export function useVideoOpaque(): VideoHost | null {
+  return useSyncExternalStore(subscribeVideoOpaque, videoOpaqueIn, () => null);
+}
 
 function ensureVideo(): HTMLVideoElement {
   if (videoEl) return videoEl;
@@ -33,6 +59,7 @@ function ensureVideo(): HTMLVideoElement {
 
 function sendEnv(v: HTMLVideoElement) {
   const h264 = v.canPlayType(H264) !== '';
+  cachedH264 = h264;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   void rpc('video.set_env', { h264, reducedMotion }).catch(() => {});
 }
@@ -73,9 +100,23 @@ function extrapolateTarget(sync: VideoSync, looped: boolean, duration: number): 
 }
 
 function stopReportTimer() {
-  if (reportTimer !== 0) {
-    window.clearInterval(reportTimer);
-    reportTimer = 0;
+  if (stopReport) {
+    stopReport();
+    stopReport = null;
+  }
+}
+
+function setOpaqueState(nextHost: VideoHost | null, coverOpacity: number) {
+  const root = document.documentElement;
+  if (nextHost) {
+    root.dataset.videoOpaque = nextHost;
+  } else {
+    delete root.dataset.videoOpaque;
+  }
+  root.style.setProperty('--video-cover-opacity', String(coverOpacity));
+  if (opaqueHost !== nextHost) {
+    opaqueHost = nextHost;
+    for (const listener of opaqueListeners) listener();
   }
 }
 
@@ -98,9 +139,12 @@ function detachVideo(v: HTMLVideoElement) {
 
 function applyOpaque(now: VideoNow | undefined) {
   if (now?.curtain.opaque && now.owner && slots.has(now.owner)) {
-    document.documentElement.dataset.videoOpaque = now.host;
+    const coverOpacity = Number.isFinite(now.curtain.coverOpacity)
+      ? Math.max(0, Math.min(1, now.curtain.coverOpacity))
+      : 1;
+    setOpaqueState(now.host, coverOpacity);
   } else {
-    delete document.documentElement.dataset.videoOpaque;
+    setOpaqueState(null, 1);
   }
 }
 
@@ -174,8 +218,8 @@ function applySync() {
 
   if (sync.playing && sync.phase === 'active') {
     if (v.paused) void v.play().catch(() => {});
-    if (reportTimer === 0) {
-      reportTimer = window.setInterval(() => sendReport(v, false), REPORT_INTERVAL_MS);
+    if (!stopReport) {
+      stopReport = startVisibleInterval(() => sendReport(v, false), REPORT_INTERVAL_MS);
     }
   } else {
     stopReportTimer();

@@ -1,0 +1,31 @@
+.ly-vtoggle {
+  position: relative;
+}
+
+.ly-vtoggle[data-state="on"] {
+  color: var(--color-accent);
+  border-color: var(--color-accent-glow);
+  box-shadow: 0 0 14px var(--color-accent-glow);
+}
+
+.ly-vtoggle[data-state="loading"],
+.ly-vtoggle[data-state="none"],
+.ly-vtoggle[data-state="failed"] {
+  color: var(--color-accent);
+}
+
+.ly-vtoggle__dim {
+  display: inline-flex;
+  opacity: 0.5;
+}
+
+.ly-vtoggle__err {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgb(var(--bad));
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.65);
+}

@@ -6,6 +6,7 @@ use sc_import::{ImportNotice, ImportState};
 use sc_library::NOTICE_EVENT as LIBRARY_NOTICE_EVENT;
 use sc_link::{PHONE_DONE_EVENT, PhoneDone, PhonePhase};
 use sc_local::{IMPORTED_EVENT as LOCAL_IMPORTED_EVENT, LocalImportOutcome, LocalImportResult};
+use sc_lyrics::{LyricsNotice, NOTICE_EVENT as LYRICS_NOTICE_EVENT};
 use sc_player::{NOTICE_EVENT as PLAYER_NOTICE_EVENT, NoticeKind, PlayerNotice};
 use sc_rooms::{NOTICE_EVENT as ROOMS_NOTICE_EVENT, RoomNotice, RoomNoticeKind};
 use scd_settings::{
@@ -71,6 +72,7 @@ pub fn toast_from_event(store: &Store, name: &str, payload: &Value) -> Option<To
         BULK_FINISHED_EVENT => bulk_toast(serde_json::from_value(payload.clone()).ok()?),
         "import.notice" => import_toast(store, serde_json::from_value(payload.clone()).ok()?),
         "pay.notice" => pay_toast(serde_json::from_value(payload.clone()).ok()?),
+        LYRICS_NOTICE_EVENT => lyrics_toast(serde_json::from_value(payload.clone()).ok()?),
         _ => None,
     }
 }
@@ -237,4 +239,12 @@ fn import_toast(store: &Store, notice: ImportNotice) -> Option<ToastSpec> {
             None,
         )),
     }
+}
+
+fn lyrics_toast(notice: LyricsNotice) -> Option<ToastSpec> {
+    let key = match notice {
+        LyricsNotice::SaveRefused { .. } => "lyrics.save_refused",
+        LyricsNotice::ResetFailed { .. } => "lyrics.reset_failed",
+    };
+    Some(ToastSpec::simple(ToastTone::Bad, key.to_owned(), None))
 }

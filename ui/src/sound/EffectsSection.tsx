@@ -1,9 +1,12 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { rpc, useSlice } from '../core';
-import type { EffectPreset } from '../core/gen/rpc';
+import type { EffectPreset, EffectScene } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { openStar } from '../star';
 import { Button, ExpandIcon, LockIcon, MinimizeIcon, Switch } from '../ui';
+import { EffectCanvas } from './EffectCanvas';
+import { type EffectVisualScene, QUIET_EFFECT_SCENE, TEASER_EFFECT_SCENE } from './effectScene';
+import './sound-effects.css';
 
 const PRESETS: ReadonlyArray<{ id: EffectPreset; labelKey: MessageKey }> = [
   { id: 'off', labelKey: 'sndFxOff' },
@@ -13,6 +16,20 @@ const PRESETS: ReadonlyArray<{ id: EffectPreset; labelKey: MessageKey }> = [
   { id: 'bass', labelKey: 'sndFxBassPreset' },
   { id: 'custom', labelKey: 'sndFxCustom' },
 ];
+
+const EMPTY_SCENES: ReadonlyArray<EffectScene> = [];
+
+function toVisualScene(scene: EffectScene | undefined): EffectVisualScene {
+  if (!scene) return QUIET_EFFECT_SCENE;
+  return {
+    reverb: scene.reverb,
+    room: scene.room,
+    eightD: scene.eightD,
+    eightDHz: scene.eightDHz,
+    bassDb: scene.bassDb,
+    rate: scene.rate,
+  };
+}
 
 const ManualEffects = memo(function ManualEffects() {
   const t = useT();
@@ -111,6 +128,45 @@ const ManualEffects = memo(function ManualEffects() {
   );
 });
 
+const LiveEffectPreview = memo(function LiveEffectPreview({
+  active,
+  locked,
+  scene,
+}: {
+  active: EffectPreset;
+  locked: boolean;
+  scene: EffectVisualScene;
+}) {
+  const t = useT();
+  const label = PRESETS.find((p) => p.id === active)?.labelKey ?? 'sndFxOff';
+
+  return (
+    <div data-ui="sound-live" className="sound-live-stage">
+      <EffectCanvas scene={scene} className="sound-fx-canvas" />
+      <span className="sound-live-stage__badge">
+        {t('sndFxTitle')} · {t(label)}
+      </span>
+      {locked && (
+        <div data-ui="sound-locked" className="sound-live-stage__lock">
+          <LockIcon size={13} />
+          <span>{t('sndFxLocked')}</span>
+          <Button
+            variant="star"
+            size="xs"
+            pill
+            onClick={() => {
+              void rpc('ui.set_sound_open', { open: false }).catch(() => {});
+              openStar({ intent: 'buy' });
+            }}
+          >
+            {t('sndStarUnlock')}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+});
+
 export const EffectsSection = memo(function EffectsSection({
   full,
   onToggleExpand,
@@ -122,6 +178,26 @@ export const EffectsSection = memo(function EffectsSection({
   const enabled = useSlice('sound.effects', (s) => s?.enabled ?? false);
   const active = useSlice('sound.effects', (s) => s?.active ?? 'off');
   const locked = useSlice('sound.effects', (s) => s?.locked ?? false);
+  const reverb = useSlice('sound.effects', (s) => s?.reverb ?? 0);
+  const room = useSlice('sound.effects', (s) => s?.room ?? 0.5);
+  const eightD = useSlice('sound.effects', (s) => s?.eightD ?? false);
+  const eightDHz = useSlice('sound.effects', (s) => s?.eightDHz ?? 0.15);
+  const bassDb = useSlice('sound.effects', (s) => s?.bassDb ?? 0);
+  const rate = useSlice('player.now', (n) => n?.rate ?? 1);
+  const catalogEffects = useSlice('sound.catalog', (c) => c?.effects ?? EMPTY_SCENES);
+
+  const liveScene = useMemo<EffectVisualScene>(() => {
+    if (locked) return TEASER_EFFECT_SCENE;
+    return enabled ? { reverb, room, eightD, eightDHz, bassDb, rate } : QUIET_EFFECT_SCENE;
+  }, [locked, enabled, reverb, room, eightD, eightDHz, bassDb, rate]);
+
+  const tileScenes = useMemo(() => {
+    const map = new Map<EffectPreset, EffectVisualScene>();
+    for (const item of catalogEffects) {
+      map.set(item.preset, toVisualScene(item));
+    }
+    return map;
+  }, [catalogEffects]);
 
   const select = (preset: EffectPreset) => {
     void rpc('sound.select_effect', { preset }).catch(() => {});
@@ -153,34 +229,17 @@ export const EffectsSection = memo(function EffectsSection({
         </div>
       </div>
 
-      {full && (
-        <div data-ui="sound-live" className="sound-live-banner">
-          <span>
-            {t('sndFxTitle')} · {t(PRESETS.find((p) => p.id === active)?.labelKey ?? 'sndFxOff')}
-          </span>
-          {locked && (
-            <span data-ui="sound-locked" className="set-inline-row">
-              <LockIcon size={13} />
-              <span>{t('sndFxLocked')}</span>
-              <Button
-                variant="star"
-                size="xs"
-                pill
-                onClick={() => {
-                  void rpc('ui.set_sound_open', { open: false }).catch(() => {});
-                  openStar({ intent: 'buy' });
-                }}
-              >
-                {t('sndStarUnlock')}
-              </Button>
-            </span>
-          )}
-        </div>
-      )}
+      {full && <LiveEffectPreview active={active} locked={locked} scene={liveScene} />}
 
       <div data-ui="sound-effects" role="radiogroup" className="sound-fx-grid">
         {PRESETS.map((preset) => {
           const isOn = active === preset.id;
+          const scene =
+            preset.id === 'custom'
+              ? isOn
+                ? liveScene
+                : QUIET_EFFECT_SCENE
+              : (tileScenes.get(preset.id) ?? QUIET_EFFECT_SCENE);
           return (
             <button
               key={preset.id}
@@ -193,7 +252,24 @@ export const EffectsSection = memo(function EffectsSection({
               className="sound-fx-tile"
               onClick={() => select(preset.id)}
             >
-              <span>{t(preset.labelKey)}</span>
+              <span className="sound-fx-tile__art">
+                <EffectCanvas
+                  scene={scene}
+                  className={
+                    locked
+                      ? 'sound-fx-canvas is-dim'
+                      : isOn
+                        ? 'sound-fx-canvas'
+                        : 'sound-fx-canvas is-idle'
+                  }
+                />
+              </span>
+              {locked && (
+                <span className="sound-fx-tile__lock" aria-hidden="true">
+                  <LockIcon size={10} />
+                </span>
+              )}
+              <span className="sound-fx-tile__label">{t(preset.labelKey)}</span>
             </button>
           );
         })}

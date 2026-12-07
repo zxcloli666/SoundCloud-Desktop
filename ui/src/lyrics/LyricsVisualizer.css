@@ -1,0 +1,17 @@
+.ly-vis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: clamp(320px, 62vh, 100vh);
+  pointer-events: none;
+  mask-image: linear-gradient(to top, #000 0%, #000 60%, transparent 100%);
+  contain: strict;
+  transform: translateZ(0);
+  transition: opacity 500ms ease;
+}
+
+.ly-vis__canvas {
+  display: block;
+}

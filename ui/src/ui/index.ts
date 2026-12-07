@@ -7,6 +7,7 @@ export {
   type CollectionTrackListProps,
 } from './CollectionTrackList';
 export { CollectionTrackRow, type CollectionTrackRowProps } from './CollectionTrackRow';
+export { CoverFade, type CoverFadeProps } from './CoverFade';
 export {
   extrapolatePosition,
   formatBytes,
@@ -42,6 +43,7 @@ export { Menu, MenuItem, type MenuItemProps, type MenuProps, MenuSeparator } fro
 export { Meter, type MeterProps, type MeterSize, type MeterTone } from './Meter';
 export { Modal, type ModalProps } from './Modal';
 export { type DisplayTrack, imageProxyUrl, resolveTrackDisplay } from './media';
+export { type PerfGates, usePerfGates, useReducedMotion } from './motion';
 export { PreviewRing } from './PreviewRing';
 export { RichText, type RichTextProps } from './RichText';
 export { Row, type RowProps } from './Row';
@@ -65,6 +67,7 @@ export { TrackRow, type TrackRowProps } from './TrackRow';
 export { useThemeLook } from './theme';
 export { useThemeCss } from './themeCss';
 export { VideoLoadMark, type VideoLoadMarkProps } from './VideoLoadMark';
+export { VideoLoadRing } from './VideoLoadRing';
 export { VideoSlot, type VideoSlotProps } from './VideoSlot';
 export {
   VirtualGrid,
@@ -72,4 +75,10 @@ export {
   VirtualList,
   type VirtualListProps,
 } from './VirtualList';
+export {
+  canPlayH264,
+  subscribeVideoOpaque,
+  useVideoOpaque,
+  videoOpaqueIn,
+} from './videoHost';
 export { WaveGenreFilter, WaveHideListenedToggle, WaveLanguageFilter } from './WaveFilters';

@@ -40,6 +40,8 @@ const SHORTCUTS: ReadonlyArray<{
     rows: [
       { label: 'kbQueue', keys: ['Q'] },
       { label: 'kbLyrics', keys: ['L'] },
+      { label: 'kbLyricsEarlier', keys: [','] },
+      { label: 'kbLyricsLater', keys: ['.'] },
       { label: 'kbSidebar', keys: ['['] },
       { label: 'kbFullscreen', keys: ['F11'] },
       { label: 'kbZoomIn', keys: [MOD, '+'] },
@@ -87,7 +89,6 @@ const GlobalBindingsGroup = memo(function GlobalBindingsGroup() {
     </div>
   );
 });
-
 export const KeybindingsModal = memo(function KeybindingsModal() {
   const t = useT();
   const open = useSlice('ui.shell', (s) => s?.shortcutsOpen ?? false);

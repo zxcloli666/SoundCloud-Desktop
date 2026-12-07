@@ -6,6 +6,8 @@ import { Seek } from '../ui';
 
 const BAR_COUNT = 96;
 
+let cachedBars: { urn: string; bars: number[] } | null = null;
+
 type SeekTrack = {
   urn: string | null;
   isLocal: boolean;
@@ -69,18 +71,28 @@ export const PlayerSeek = memo(function PlayerSeek() {
   );
 
   const visible = usePageVisible();
-  const [loaded, setLoaded] = useState<{ urn: string; bars: number[] } | null>(null);
-  const loadedUrnRef = useRef<string | null>(null);
+  const [loaded, setLoaded] = useState<{ urn: string; bars: number[] } | null>(() =>
+    track.urn && cachedBars?.urn === track.urn ? cachedBars : null,
+  );
+  const loadedUrnRef = useRef<string | null>(
+    track.urn && cachedBars?.urn === track.urn ? track.urn : null,
+  );
 
   useEffect(() => {
     const urn = track.urn;
     if (!visible || !urn || track.isLocal || loadedUrnRef.current === urn) return;
+    if (cachedBars?.urn === urn) {
+      loadedUrnRef.current = urn;
+      setLoaded(cachedBars);
+      return;
+    }
     let alive = true;
     void rpc('waveform.bars', { urn, count: BAR_COUNT })
       .then((res) => {
         if (alive && res && res.bars.length > 0) {
+          cachedBars = { urn, bars: res.bars };
           loadedUrnRef.current = urn;
-          setLoaded({ urn, bars: res.bars });
+          setLoaded(cachedBars);
         }
       })
       .catch(() => {});

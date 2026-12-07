@@ -115,9 +115,10 @@ pub fn seed_import_profile(root: &Path) {
         let file = dir.join(format!("soundcloud_tracks_{id}.audio"));
         let _ = fs::write(&file, wav_bytes.as_bytes());
     }
+    let track_wav = media::wav(0x001F_7E00);
     for id in 101u64..=104 {
         let file = liked_dir.join(format!("soundcloud_tracks_{id}.audio"));
-        let _ = fs::write(&file, wav_bytes.as_bytes());
+        let _ = fs::write(&file, track_wav.as_bytes());
     }
 }
 

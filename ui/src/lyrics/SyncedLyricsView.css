@@ -1,0 +1,241 @@
+.ly-sync {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.ly-sync::-webkit-scrollbar {
+  display: none;
+}
+
+.ly-sync--panel {
+  padding: 96px 48px 64px;
+}
+
+.ly-sync--compact {
+  padding: 56px 8px 44px;
+}
+
+.ly-sync__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ly-sync__pad {
+  height: 40vh;
+}
+
+.lyric-line {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 10px 0;
+  line-height: 1.32;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink) / 0.26);
+  opacity: 0.4;
+  transform-origin: left center;
+  transform: scale(0.972) translate3d(0, 0, 0);
+  will-change: transform, opacity, color;
+  transition:
+    color 0.45s var(--ease-apple),
+    opacity 0.45s var(--ease-apple),
+    transform 0.45s var(--ease-apple),
+    filter 0.45s var(--ease-apple);
+  filter: drop-shadow(0 0 0 transparent);
+  user-select: none;
+}
+
+.ly-sync--compact .lyric-line {
+  font-size: 18px;
+  padding: 6px 8px;
+  border-radius: 10px;
+}
+
+.lyric-line[data-state="active"] {
+  color: rgb(var(--ink));
+  opacity: 1;
+  transform: scale(1.02) translate3d(0, 0, 0);
+  filter: drop-shadow(0 0 18px rgb(255 255 255 / 0.38));
+}
+
+.ly-sync--compact .lyric-line[data-state="active"] {
+  transform: scale(1.01) translate3d(0, 0, 0);
+}
+
+.lyric-line[data-state="past-near"] {
+  color: rgb(var(--ink) / 0.78);
+  opacity: 0.78;
+  transform: scale(0.992) translate3d(-4px, 0, 0);
+}
+
+.lyric-line[data-state="past"] {
+  color: rgb(var(--ink) / 0.42);
+  opacity: 0.48;
+  transform: scale(0.98) translate3d(-8px, 0, 0);
+}
+
+.lyric-line[data-state="next-near"] {
+  color: rgb(var(--ink) / 0.55);
+  opacity: 0.66;
+  transform: scale(0.988) translate3d(6px, 0, 0);
+}
+
+.lyric-line[data-state="next"] {
+  color: rgb(var(--ink) / 0.32);
+  opacity: 0.28;
+  transform: scale(0.968) translate3d(12px, 0, 0);
+}
+
+.lyric-pause {
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.lyric-pause-track {
+  margin-top: 10px;
+  height: 3px;
+  width: 96px;
+  border-radius: 9999px;
+  background: rgb(var(--ink) / 0.08);
+  overflow: hidden;
+}
+
+.lyric-pause-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 9999px;
+  background: rgb(var(--ink) / 0.7);
+  transition: none;
+}
+
+.lyric-pause-bar[data-state="active"] {
+  width: 100%;
+  transition: width var(--pause-duration, 2s) linear;
+}
+
+.lyric-pause-bar[data-state="past"] {
+  width: 100%;
+}
+
+@keyframes noteGradientFlow {
+  0% {
+    background-position: 0 50%;
+  }
+  100% {
+    background-position: 144px 50%;
+  }
+}
+
+.note-gradient-text {
+  display: inline-block;
+  color: rgb(var(--ink) / 0.32);
+  background-image: none;
+  background-size: 144px 100%;
+  background-repeat: repeat-x;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition:
+    color 0.3s var(--ease-apple),
+    filter 0.3s var(--ease-apple);
+  will-change: background-position, color;
+}
+
+.ly-sync--compact .note-gradient-text {
+  font-size: 18px;
+}
+
+.lyric-line[data-state="active"] .note-gradient-text {
+  color: transparent;
+  background-clip: text;
+  background-image: linear-gradient(
+    90deg,
+    rgb(var(--ink) / 0.06) 0px,
+    rgb(var(--ink) / 0.06) 16px,
+    rgb(var(--ink) / 0.18) 32px,
+    rgb(var(--ink) / 0.45) 50px,
+    rgb(var(--ink) / 0.95) 72px,
+    rgb(var(--ink) / 0.45) 94px,
+    rgb(var(--ink) / 0.18) 112px,
+    rgb(var(--ink) / 0.06) 128px,
+    rgb(var(--ink) / 0.06) 144px
+  );
+  filter: drop-shadow(0 0 18px rgb(255 255 255 / 0.38));
+  animation: noteGradientFlow 3.2s linear infinite both;
+}
+
+.lyric-line[data-state="past"] .note-gradient-text,
+.lyric-line[data-state="past-near"] .note-gradient-text {
+  color: rgb(var(--ink) / 0.92);
+  filter: drop-shadow(0 0 8px rgb(255 255 255 / 0.08));
+}
+
+html[data-perf="light"] .lyric-line[data-state="active"] .note-gradient-text {
+  animation: none;
+}
+
+.lyric-fill {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  white-space: pre-wrap;
+  vertical-align: top;
+  color: rgb(var(--ink) / 0.32);
+}
+
+[data-highlight="line"] .lyric-fill {
+  color: inherit;
+}
+
+.lyric-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.lyric-char {
+  display: inline-block;
+  position: relative;
+  color: rgb(var(--ink) / calc(0.26 + 0.74 * var(--char-progress, 0)));
+  text-shadow:
+    0 0 calc(10px * var(--char-progress, 0)) rgb(255 255 255 / calc(0.18 * var(--char-progress, 0))),
+    0 0 calc(24px * var(--char-progress, 0)) rgb(255 255 255 / calc(0.1 * var(--char-progress, 0)));
+  transform: translateY(calc(-1.5px * var(--char-progress, 0)))
+    scale(calc(1 + 0.022 * var(--char-progress, 0)));
+  transform-origin: center 80%;
+  transition:
+    color 90ms linear,
+    text-shadow 130ms linear,
+    transform 140ms ease-out;
+  will-change: color, text-shadow, transform;
+}
+
+.lyric-line[data-state="past"] .lyric-char,
+.lyric-line[data-state="past-near"] .lyric-char {
+  color: rgb(var(--ink) / 1);
+  text-shadow: 0 0 22px rgb(255 255 255 / 0.18);
+  transform: none;
+}
+
+.lyric-line[data-state="next"] .lyric-char,
+.lyric-line[data-state="next-near"] .lyric-char {
+  color: rgb(var(--ink) / 0.3);
+  text-shadow: none;
+  transform: none;
+}
+
+.lyrics-paused .lyric-line[data-state="active"] .lyric-char {
+  transition-duration: 0ms;
+}
