@@ -1,0 +1,235 @@
+.ch-info {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  width: 312px;
+  max-width: 100%;
+  flex-shrink: 0;
+  flex-direction: column;
+  border-left: 1px solid rgb(var(--ink) / 0.07);
+  background: rgb(var(--surface) / 0.88);
+  backdrop-filter: blur(16px);
+}
+
+.ch-info__head {
+  display: flex;
+  height: 60px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgb(var(--ink) / 0.06);
+  padding: 0 14px;
+}
+
+.ch-info__head-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.ch-info__scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 14px 20px;
+}
+
+.ch-info__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 16px;
+  text-align: center;
+}
+
+.ch-info__name {
+  margin: 4px 0 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.94);
+}
+
+.ch-info__sub {
+  margin: 0;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.ch-info__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+
+.ch-info__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 12px;
+  background: rgb(var(--ink) / 0.035);
+  padding: 9px 11px;
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.85);
+}
+
+.ch-info__row.is-slot {
+  opacity: 0.7;
+}
+
+.ch-info__row-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ch-info__row-val {
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.ch-info__sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 12px;
+  background: rgb(var(--ink) / 0.035);
+  padding: 10px 11px;
+}
+
+.ch-info__sec-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.72);
+}
+
+.ch-info__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ch-info__chip {
+  cursor: pointer;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  border-radius: 999px;
+  background: transparent;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.72);
+}
+
+.ch-info__chip.is-active {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.ch-info__chip:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ch-info__invite {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ch-info__invite-copy {
+  flex: 1;
+}
+
+.ch-info__tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid rgb(var(--ink) / 0.07);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+}
+
+.ch-info__tab {
+  cursor: pointer;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.52);
+  white-space: nowrap;
+}
+
+.ch-info__tab.is-active {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.94);
+}
+
+.ch-info__tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ch-info__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 10px;
+  text-align: center;
+  font-size: 12.5px;
+  color: rgb(var(--ink) / 0.48);
+}
+
+.ch-info__empty p {
+  margin: 0;
+}
+
+.ch-info__empty-sub {
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.38);
+}
+
+.ch-info__embed-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ch-info__jump-link {
+  align-self: flex-end;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.ch-info__add-btn {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px dashed rgb(var(--ink) / 0.14);
+  border-radius: 10px;
+  background: transparent;
+  padding: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.ch-info__more {
+  align-self: center;
+}

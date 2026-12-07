@@ -1,3 +1,4 @@
+pub mod chat_methods;
 pub mod gone;
 pub mod keys;
 pub mod methods;

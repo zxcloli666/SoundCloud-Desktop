@@ -86,6 +86,11 @@ pub(crate) async fn run_track_action(
                 .dispatch("ui.open_playlist_picker", json!({ "urn": urn }))
                 .await;
         }
+        "send_to_chat" => {
+            let _ = app
+                .dispatch("ui.chat_share_open_track", json!({ "urn": urn }))
+                .await;
+        }
         "save_offline" => {
             let cache = app.state::<Cache>().clone();
             if cache.is_pinned(urn) {

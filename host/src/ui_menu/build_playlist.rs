@@ -55,6 +55,10 @@ pub(crate) fn build_playlist_menu(
 ) -> Option<ContextMenuView> {
     let info = resolve_playlist(store, &args.urn)?;
     let online = is_online(store);
+    let chat_shown = store
+        .get(sc_chat_app::STATUS_KEY)
+        .and_then(|s| s.value.get("shown").and_then(Value::as_bool))
+        .unwrap_or(false);
     let owned = is_owned_playlist(store, &info.urn);
     let liked = store
         .get(&format!("reaction:{}", info.urn))
@@ -102,6 +106,9 @@ pub(crate) fn build_playlist_menu(
             MenuIcon::HardDrive,
             "menuSaveOffline",
         ));
+    }
+    if online && chat_shown {
+        lib_items.push(item("pl_send_to_chat", MenuIcon::Send, "chShareAction"));
     }
     push_group(&mut groups, "library", lib_items);
 

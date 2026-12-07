@@ -1,5 +1,9 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use super::chat_thread_data::{
+    PUBLIC_LAST_SEQ, THREAD_CONV_1_LAST, THREAD_CONV_2_LAST, THREAD_CONV_3_COUNT,
+    build_rich_threads,
+};
 use sc_chat::sc_chat_wire::prost::Message as _;
 use sc_chat::store::{StoredContent, StoredMessage};
 use sc_chat::testkit::fixtures::{summary, text};
@@ -8,6 +12,7 @@ use sc_chat::{
     ConvId, ConversationKind, ConversationSummary, MemberRole, MemberState, MessageClass,
     MessagePreview, Millis, PreviewKind, UserRef,
 };
+
 use uuid::Uuid;
 
 pub const PUBLIC_CONV_ID: u128 = 0x5000;
@@ -144,15 +149,21 @@ pub fn build_seed(now: Millis) -> SeedBundle {
 
     let pub_id = ConvId::from_u128(PUBLIC_CONV_ID);
     let pub_text = "Anyone spinning analog synths tonight?";
-    let mut pub_conv = summary(pub_id, 42);
+    let mut pub_conv = summary(pub_id, PUBLIC_LAST_SEQ);
     pub_conv.kind = ConversationKind::Public;
+    pub_conv.role = MemberRole::Owner;
     pub_conv.title = Some("Community Lounge".to_owned());
     pub_conv.member_count = 148;
+    pub_conv.slow_mode_s = 15;
     pub_conv.last_at = now - 45_000;
-    pub_conv.last_read_seq = 42;
-    pub_conv.preview = Some(preview(42, &user_id(1), pub_text, now - 45_000));
+    pub_conv.last_read_seq = PUBLIC_LAST_SEQ;
+    pub_conv.preview = Some(preview(
+        PUBLIC_LAST_SEQ,
+        &user_id(4),
+        pub_text,
+        now - 45_000,
+    ));
     convs.push(pub_conv);
-    messages.push(stored_text(pub_id, 42, &user_id(1), pub_text, now - 45_000));
 
     let saved_id = conv_id(0);
     let saved_text = "Master bus notes: -14 LUFS, gentle glue compression.";
@@ -199,7 +210,13 @@ pub fn build_seed(now: Millis) -> SeedBundle {
         } else {
             uid.clone()
         };
-        let mut c = summary(id, 10);
+        let last_seq = match i {
+            1 => THREAD_CONV_1_LAST,
+            2 => THREAD_CONV_2_LAST,
+            3 => THREAD_CONV_3_COUNT,
+            _ => 10,
+        };
+        let mut c = summary(id, last_seq);
         c.kind = if is_group {
             ConversationKind::Group
         } else {
@@ -214,10 +231,10 @@ pub fn build_seed(now: Millis) -> SeedBundle {
         };
         c.member_count = if is_group { 6 + (i as u32 % 9) } else { 2 };
         c.last_at = at;
-        c.last_read_seq = 10 - i64::from(unread);
+        c.last_read_seq = last_seq - i64::from(unread);
         c.unread = unread;
         c.mentions = if i == 1 || i == 2 { 1 } else { 0 };
-        c.preview = Some(preview(10, &sender, msg, at));
+        c.preview = Some(preview(last_seq, &sender, msg, at));
         c.muted_until = if i == 5 || i == 8 { Some(0) } else { None };
         c.pinned_at = match i {
             1 => Some(now - 600_000),
@@ -225,11 +242,19 @@ pub fn build_seed(now: Millis) -> SeedBundle {
             _ => None,
         };
         c.archived = (202..=205).contains(&i);
-        c.ttl_s = (i == 6).then_some(3600);
+        c.ttl_s = if i == 1 {
+            Some(86_400)
+        } else if i == 6 {
+            Some(3600)
+        } else {
+            None
+        };
         c.history_locked = i == 7;
         c.has_draft = i == 4;
         convs.push(c);
-        messages.push(stored_text(id, 10, &sender, msg, at));
+        if i > 3 {
+            messages.push(stored_text(id, 10, &sender, msg, at));
+        }
     }
 
     for (r, body) in REQUEST_TEXTS.iter().enumerate() {
@@ -261,6 +286,8 @@ pub fn build_seed(now: Millis) -> SeedBundle {
         convs.push(req);
         messages.push(stored_text(id, 1, &uid, body, at));
     }
+
+    messages.extend(build_rich_threads(now));
 
     SeedBundle {
         convs,

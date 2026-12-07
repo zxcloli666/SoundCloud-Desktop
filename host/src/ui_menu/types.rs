@@ -101,6 +101,7 @@ pub enum MenuIcon {
     Dislike,
     Ban,
     Pin,
+    Send,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

@@ -127,7 +127,10 @@ export function unreadLabel(count: number): string {
   return count > 99 ? '99+' : String(count);
 }
 
-export function convTitle(conv: ChatConv | undefined, t: (k: MessageKey) => string): string {
+export function convTitle(
+  conv: Pick<ChatConv, 'kind' | 'title'> | undefined,
+  t: (k: MessageKey) => string,
+): string {
   if (!conv) return t('chUnknown');
   if (conv.kind === 'self') return t('chSaved');
   if (conv.kind === 'public') return t('chPubTitle');

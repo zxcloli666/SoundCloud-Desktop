@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from 'react';
-import { useOpenChat } from '../chat';
+import { ShareButton, useOpenChat } from '../chat';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
@@ -204,6 +204,7 @@ export const UserHeroSection = memo(function UserHeroSection() {
             </button>
           )}
           <CopyLinkButton url={hero.permalinkUrl} />
+          <ShareButton kind="user" urn={hero.urn} className="pp-act-pill" />
           {!hero.isOwnProfile && (
             <button
               type="button"

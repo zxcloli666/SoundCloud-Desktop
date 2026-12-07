@@ -24,12 +24,23 @@ import {
   useViewportWidth,
 } from './openChat';
 import { ReportSheet } from './ReportSheet';
+import { SharePickerHost } from './share/SharePickerHost';
 import { ThreadSlot } from './ThreadSlot';
+import { ThreadModalsHost } from './thread/ThreadModalsHost';
 import './chat-shell.css';
 import './chat-dock.css';
 import './chat-list.css';
 import './chat-rows.css';
 import './chat-thread.css';
+import './chat-timeline.css';
+import './chat-thread-states.css';
+import './chat-bubbles.css';
+import './chat-reactions.css';
+import './chat-composer.css';
+import './chat-embeds.css';
+import './chat-room-embed.css';
+import './chat-info.css';
+import './chat-share.css';
 import './chat-modals.css';
 import './chat-gate.css';
 import './chat-devices.css';
@@ -129,6 +140,8 @@ const ChatHosts = memo(function ChatHosts() {
       <ReportSheet />
       <DeleteChatDialog />
       <DeviceAlertHost />
+      <ThreadModalsHost />
+      <SharePickerHost />
     </>
   );
 });

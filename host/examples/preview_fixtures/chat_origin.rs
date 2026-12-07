@@ -18,6 +18,7 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Notify, watch};
 
 use super::chat_data::{BG_CONV_INDEX, TYPING_CONV_INDEX, build_seed, conv_id, now_ms, user_id};
+use super::chat_origin_routes::handle_thread_route;
 use super::chat_payloads::{
     CK, INC, config_json, current_device_json, default_settings_json, devices_json, read_http_body,
     sealed_post, waiting_device_json, write_http,
@@ -54,7 +55,7 @@ impl ChatOrigin {
             chat: OnceLock::new(),
             bound: Notify::new(),
             pos: AtomicU64::new(1),
-            bg_seq: AtomicI64::new(10),
+            bg_seq: AtomicI64::new(1100),
             sync_tx,
             settings: Mutex::new(default_settings_json(now_ms())),
         });
@@ -245,11 +246,16 @@ impl OriginState {
             {
                 (204, Vec::new())
             }
-            _ => ok_json(json!({ "ok": true })),
+            (m, p) => {
+                let seq = self.bg_seq.fetch_add(1, Ordering::SeqCst) + 1;
+                handle_thread_route(m, p, &inner.body, seq)
+                    .unwrap_or_else(|| ok_json(json!({ "ok": true })))
+            }
         }
     }
 
     async fn handle_sync(&self, body: &[u8]) -> (u16, Vec<u8>) {
+        self.ensure_seeded();
         let asked: Value = serde_json::from_slice(body).unwrap_or_default();
         let asked_pos = asked["pos"].as_u64().unwrap_or(0);
         let mut rx = self.sync_tx.subscribe();

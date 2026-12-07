@@ -1,0 +1,110 @@
+import { memo } from 'react';
+import type { ChatMsg, MemberRole } from '../../core/gen/rpc';
+import { useT } from '../../i18n';
+import { StaffMark } from '../ConversationAvatar';
+import { EmbedCard } from '../embeds/EmbedCard';
+import { openUserProfile } from '../format';
+import { senderColor } from '../threadFormat';
+import { ForwardIcon } from '../threadIcons';
+import { BubbleMeta, MediaBubbleSlot, ReplyQuote } from './BubbleParts';
+import { MessageText } from './MessageText';
+import { Reactions } from './Reactions';
+
+export const Bubble = memo(function Bubble({
+  convId,
+  msg,
+  showSender,
+  senderName,
+  senderRole,
+  onJump,
+}: {
+  convId: string;
+  msg: ChatMsg;
+  showSender: boolean;
+  senderName: string;
+  senderRole: MemberRole | null;
+  onJump: (seq: number) => void;
+}) {
+  const t = useT();
+  const isTombstone = msg.kind === 'deleted' || msg.kind === 'locked' || msg.kind === 'unknown';
+  const hasText = msg.parts.length > 0;
+  const hasEmbeds = msg.embeds.length > 0;
+  const hasMedia = msg.media.length > 0;
+  const mediaOnly = !isTombstone && !hasText && !hasEmbeds && hasMedia;
+
+  const groupCls =
+    msg.first && msg.last ? 'is-single' : msg.first ? 'is-first' : msg.last ? 'is-last' : 'is-mid';
+
+  const cls = [
+    'ch-bub',
+    msg.mine ? 'is-mine' : 'is-peer',
+    groupCls,
+    isTombstone && 'is-tombstone',
+    mediaOnly && 'is-media-only',
+    msg.mentionsMe && 'is-ping',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  if (isTombstone) {
+    const label =
+      msg.kind === 'deleted'
+        ? t('chThBubDeleted')
+        : msg.kind === 'locked'
+          ? t('chThBubLocked')
+          : t('chThBubUnknown');
+    return (
+      <div data-ui="chat-bubble" data-kind={msg.kind} className={cls}>
+        <span className="ch-bub__tomb">{label}</span>
+        <BubbleMeta at={msg.at} editedAt={null} expiresAt={null} pinned={false} tick={msg.tick} />
+      </div>
+    );
+  }
+
+  return (
+    <div data-ui="chat-bubble" data-kind="text" className={cls}>
+      {showSender && (
+        <div className="ch-bub__sender">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openUserProfile(msg.author);
+            }}
+            className="ch-bub__sender-btn"
+            style={{ color: senderColor(msg.author) }}
+          >
+            {senderName}
+          </button>
+          {senderRole && <StaffMark role={senderRole} size={11} />}
+        </div>
+      )}
+      {msg.forward && (
+        <div className="ch-bub__fwd">
+          <ForwardIcon size={11} />
+          <span>{t('chThBubForwarded', { name: msg.forward.name })}</span>
+        </div>
+      )}
+      {msg.reply && <ReplyQuote reply={msg.reply} onJump={onJump} />}
+      {hasMedia && <MediaBubbleSlot convId={convId} mediaIds={msg.media} />}
+      {hasText && <MessageText parts={msg.parts} />}
+      {hasEmbeds && (
+        <div className="ch-bub__embeds">
+          {msg.embeds.map((embed) => (
+            <EmbedCard key={embed.urn} embed={embed} />
+          ))}
+        </div>
+      )}
+      {msg.reactions.length > 0 && (
+        <Reactions convId={convId} clientId={msg.clientId} reactions={msg.reactions} />
+      )}
+      <BubbleMeta
+        at={msg.at}
+        editedAt={msg.editedAt}
+        expiresAt={msg.expiresAt}
+        pinned={msg.pinned}
+        tick={msg.tick}
+      />
+    </div>
+  );
+});

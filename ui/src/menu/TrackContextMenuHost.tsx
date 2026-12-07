@@ -28,6 +28,7 @@ import {
   PinIcon,
   PlayIcon,
   PlaylistAddIcon,
+  SendIcon,
   StarIcon,
   TrashIcon,
   UserIcon,
@@ -86,6 +87,8 @@ function renderIcon(icon: MenuIcon, active: boolean): ReactNode {
       return <BanIcon size={14} />;
     case 'pin':
       return <PinIcon size={14} />;
+    case 'send':
+      return <SendIcon size={14} />;
   }
 }
 

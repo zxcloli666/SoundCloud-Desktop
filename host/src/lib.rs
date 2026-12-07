@@ -32,6 +32,7 @@ mod ui_activity;
 mod ui_album;
 mod ui_artist;
 mod ui_chat;
+mod ui_chat_thread;
 mod ui_collection;
 mod ui_discover;
 mod ui_gate;
@@ -108,6 +109,21 @@ pub use ui_chat::{
     UI_CHAT_DEVICES_KEY, UI_CHAT_DOCK_KEY, UI_CHAT_LIST_KEY, UI_CHAT_MODALS_KEY,
     UI_CHAT_OPEN_EVENT, UI_CHAT_PEOPLE_KEY, UI_CHAT_RELOGIN_KEY, UI_CHAT_SHELL_KEY,
     UI_CHAT_TIME_FAMILY, UI_CHAT_TOASTS_KEY,
+};
+pub use ui_chat_thread::{
+    ChatAddMembersMode, ChatAddMembersOpenArg, ChatAddMembersToggleArg, ChatAddMembersView,
+    ChatConvIdArg, ChatDeleteMsgView, ChatEmbedCodeArg, ChatEmbedPlayPlaylistArg,
+    ChatEmbedPlayTrackArg, ChatEmbedQueueTrackArg, ChatEmbedUrnArg, ChatEmbedWatchRoomArg,
+    ChatForwardView, ChatInfoOpenArg, ChatInfoTab, ChatInfoTabArg, ChatInfoView,
+    ChatInviteJoinLinkArg, ChatInviteRevokeUiArg, ChatLinkConfirmView, ChatLinkOpenArg,
+    ChatMemberRemoveUiArg, ChatMemberRoleUiArg, ChatMsgDeleteConfirmArg, ChatMsgPinUiArg,
+    ChatMsgReactUiArg, ChatMsgTargetArg, ChatPublicLogLiftArg, ChatPublicLogRowView,
+    ChatPublicLogView, ChatPublicQuickModArg, ChatQueryArg, ChatRoomPreviewView, ChatSanctionKind,
+    ChatSanctionOpenArg, ChatSanctionSubmitArg, ChatSanctionView, ChatShareOpenEmbedArg,
+    ChatShareOpenUrnArg, ChatShareSendArg, ChatShareTargetView, ChatShareUiView,
+    ChatThreadClockView, ChatThreadModalsView, ChatThreadTtlArg, UI_CHAT_PUBLIC_LOG_KEY,
+    UI_CHAT_ROOM_PREVIEW_FAMILY, UI_CHAT_SHARE_KEY, UI_CHAT_THREAD_CLOCK_KEY,
+    UI_CHAT_THREAD_MODALS_KEY,
 };
 pub use ui_collection::{
     CollectionExportFormatArgs, CollectionLikeView, CollectionPlayView, CollectionSaveView,
