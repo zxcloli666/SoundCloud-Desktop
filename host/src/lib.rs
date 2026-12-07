@@ -194,9 +194,13 @@ pub use ui_selection::{
     UI_SELECTION_KEY,
 };
 pub use ui_settings::{
-    SettingsMountArgs, SettingsSearchArgs, SettingsSearchHit, SettingsSearchKind,
-    SettingsSearchView, SettingsStorageView, SoundSection, UI_SETTINGS_SEARCH_KEY,
-    UI_SETTINGS_STORAGE_KEY, catalog as settings_catalog, phrases_for as settings_phrases_for,
+    CacheClearKind, HotkeyProblemView, ScrobbleTokenError, ScrobbleUiAction, SettingsActionsView,
+    SettingsAutostartArgs, SettingsAutostartMinArgs, SettingsClearCacheArgs, SettingsLbConnectArgs,
+    SettingsMountArgs, SettingsOutputArgs, SettingsRecordHotkeyArgs, SettingsScrobbleActionArgs,
+    SettingsSearchArgs, SettingsSearchHit, SettingsSearchKind, SettingsSearchView,
+    SettingsSetHotkeyArgs, SettingsStorageView, SoundSection, UI_SETTINGS_ACTIONS_KEY,
+    UI_SETTINGS_SEARCH_KEY, UI_SETTINGS_STORAGE_KEY, catalog as settings_catalog,
+    phrases_for as settings_phrases_for,
 };
 pub use ui_shell::{
     ShellOpenArgs, ShellState, ShellToast, SoundSectionArgs, ToastCounts, ToastIdArgs, ToastTone,

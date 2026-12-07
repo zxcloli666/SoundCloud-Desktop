@@ -78,6 +78,15 @@ import { settingsExtraKo } from './locales/settings/extra/ko';
 import { settingsExtraPt } from './locales/settings/extra/pt';
 import { settingsExtraRu } from './locales/settings/extra/ru';
 import { settingsExtraTr } from './locales/settings/extra/tr';
+import {
+  settingsParityEn,
+  settingsParityEs,
+  settingsParityFr,
+  settingsParityKo,
+  settingsParityPt,
+  settingsParityRu,
+  settingsParityTr,
+} from './locales/settings/parity';
 import { soundEn } from './locales/sound/en';
 import { soundEs } from './locales/sound/es';
 import { soundFr } from './locales/sound/fr';
@@ -125,6 +134,7 @@ const en = {
   ...starEn,
   ...settingsCoreEn,
   ...settingsExtraEn,
+  ...settingsParityEn,
   ...importEn,
   ...togetherEn,
   ...voiceEn,
@@ -150,6 +160,7 @@ const LOCALES: Record<Language, Messages> = {
     ...starRu,
     ...settingsCoreRu,
     ...settingsExtraRu,
+    ...settingsParityRu,
     ...importRu,
     ...togetherRu,
     ...voiceRu,
@@ -170,6 +181,7 @@ const LOCALES: Record<Language, Messages> = {
     ...starTr,
     ...settingsCoreTr,
     ...settingsExtraTr,
+    ...settingsParityTr,
     ...importTr,
     ...togetherTr,
     ...voiceTr,
@@ -190,6 +202,7 @@ const LOCALES: Record<Language, Messages> = {
     ...starKo,
     ...settingsCoreKo,
     ...settingsExtraKo,
+    ...settingsParityKo,
     ...importKo,
     ...togetherKo,
     ...voiceKo,
@@ -210,6 +223,7 @@ const LOCALES: Record<Language, Messages> = {
     ...starPt,
     ...settingsCorePt,
     ...settingsExtraPt,
+    ...settingsParityPt,
     ...importPt,
     ...togetherPt,
     ...voicePt,
@@ -230,6 +244,7 @@ const LOCALES: Record<Language, Messages> = {
     ...starEs,
     ...settingsCoreEs,
     ...settingsExtraEs,
+    ...settingsParityEs,
     ...importEs,
     ...togetherEs,
     ...voiceEs,
@@ -250,6 +265,7 @@ const LOCALES: Record<Language, Messages> = {
     ...starFr,
     ...settingsCoreFr,
     ...settingsExtraFr,
+    ...settingsParityFr,
     ...importFr,
     ...togetherFr,
     ...voiceFr,

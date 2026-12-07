@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo, type ReactNode, useEffect, useRef } from 'react';
 import { useSlice } from '../core';
 import type { PayIntent, PayTenure, PayYearOffer } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
@@ -32,8 +32,27 @@ export const StarMomentCard = memo(function StarMomentCard({
   onClose: () => void;
 }) {
   const t = useT();
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const sync = () => {
+      const h = Math.ceil(el.offsetHeight);
+      root.style.setProperty('--moment-card-height', h > 0 ? `${h + 10}px` : '0px');
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--moment-card-height');
+    };
+  }, []);
+
   return (
-    <div className="sm-float">
+    <div ref={ref} className="sm-float">
       <div className="sm-card">
         <span className="sm-card__rim" aria-hidden="true" />
         <button type="button" className="sm-card__close" aria-label={t('close')} onClick={onClose}>

@@ -1,7 +1,7 @@
 use global_hotkey::hotkey::{Code, HotKey, Modifiers};
 use scd_hotkeys::{
-    ChordProblem, is_media_code, is_modifier_code, is_supported_code, parse_accelerator,
-    validate_accelerator,
+    ChordProblem, DomChord, build_accelerator, is_media_code, is_modifier_code, is_supported_code,
+    parse_accelerator, validate_accelerator,
 };
 
 #[test]
@@ -178,4 +178,52 @@ fn rejects_unsupported_codes_and_bad_format() {
     assert!(is_supported_code("NumpadDecimal"));
     assert!(!is_supported_code("Escape"));
     assert!(!is_supported_code("MediaPlayPause"));
+}
+
+#[test]
+fn builds_and_validates_dom_chords() {
+    let chord = |code: &str, ctrl: bool, alt: bool, shift: bool, meta: bool| DomChord {
+        code: code.to_owned(),
+        ctrl,
+        alt,
+        shift,
+        meta,
+    };
+
+    assert_eq!(
+        build_accelerator(&chord("KeyA", true, true, false, false)),
+        Ok("Control+Alt+KeyA".to_owned())
+    );
+    assert_eq!(
+        build_accelerator(&chord("Digit0", false, true, true, false)),
+        Ok("Alt+Shift+Digit0".to_owned())
+    );
+    assert_eq!(
+        build_accelerator(&chord("ArrowRight", true, false, false, true)),
+        Ok("Control+Super+ArrowRight".to_owned())
+    );
+    assert_eq!(
+        build_accelerator(&chord("F13", false, false, false, false)),
+        Ok("F13".to_owned())
+    );
+    assert_eq!(
+        build_accelerator(&chord("KeyA", false, false, false, false)),
+        Err(ChordProblem::NeedsModifier)
+    );
+    assert_eq!(
+        build_accelerator(&chord("MediaPlayPause", true, false, false, false)),
+        Err(ChordProblem::MediaKey)
+    );
+    assert_eq!(
+        build_accelerator(&chord("KeyK", true, false, false, false)),
+        Err(ChordProblem::Reserved)
+    );
+    assert_eq!(
+        build_accelerator(&chord("ControlLeft", true, false, false, false)),
+        Err(ChordProblem::Invalid)
+    );
+    assert_eq!(
+        build_accelerator(&chord("Escape", true, false, false, false)),
+        Err(ChordProblem::Unsupported)
+    );
 }

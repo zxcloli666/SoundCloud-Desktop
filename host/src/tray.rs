@@ -9,7 +9,10 @@ use sc_rpc::RpcError;
 use sc_settings::SettingsHandle;
 use scd_autostart::AutostartHandle;
 use scd_settings::{CloseAction, DesktopSettingsHandle};
-use scd_tray::{ClosePreference, MenuQuality, TrayAction, TrayConfig, TrayHandle, TrayIconImage};
+use scd_tray::{
+    ClosePreference, ClosePromptAction, MenuQuality, TrayAction, TrayConfig, TrayHandle,
+    TrayIconImage,
+};
 use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
@@ -51,13 +54,32 @@ pub fn register(
     let initial_tooltip = tooltip_of(&initial_menu);
     let initial_close = map_close_action(desktop.get().close_action);
     let initial_icon = app_icon.state();
+    let save_desktop = desktop.clone();
     let config = config
-        .with_data_dir_if_unset(app.config().data_dir.clone())
         .with_initial_menu(initial_menu.clone())
         .with_tooltip(initial_tooltip.clone())
         .with_close_preference(initial_close)
         .on_availability(move |available| {
             autostart.set_tray_available(available);
+        })
+        .on_close_save(move |action| {
+            let desktop = save_desktop.clone();
+            let mapped = match action {
+                ClosePromptAction::Tray => CloseAction::Tray,
+                ClosePromptAction::Quit => CloseAction::Quit,
+            };
+            async move {
+                let prev = desktop.get();
+                let mut next = prev.clone();
+                next.close_action = mapped;
+                desktop.doc().set(next.clone());
+                if let Err(err) = desktop.flush().await {
+                    desktop.doc().set(prev);
+                    return Err(err.to_string());
+                }
+                desktop.slice().set_if_changed(next);
+                Ok(())
+            }
         })
         .with_icon(to_tray_icon(app_icon.icon_rgba(TRAY_SIZE)));
 

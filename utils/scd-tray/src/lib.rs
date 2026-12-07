@@ -17,6 +17,7 @@ mod macos_panel_monitors;
 #[cfg(target_os = "macos")]
 mod macos_panel_view;
 mod manager;
+mod manager_close;
 mod manager_events;
 mod menu;
 mod menu_build;
@@ -47,10 +48,10 @@ use crate::handle::Running;
 use crate::manager::{ActionCallback, Manager};
 
 pub use crate::action::{
-    CloseDecision, ClosePreference, LeftClickAction, PopoverTrigger, TrayAction, TrayAnchor,
-    TrayRect, TrayShellEvent, decide_close,
+    CloseDecision, ClosePreference, ClosePromptAction, CloseSaveFailedNotice, LeftClickAction,
+    PopoverTrigger, TrayAction, TrayAnchor, TrayRect, TrayShellEvent, decide_close,
 };
-pub use crate::config::TrayConfig;
+pub use crate::config::{CloseSaveCallback, CloseSaveFuture, TrayConfig};
 pub use crate::driver::{RawTrayEvent, TrayBackend, TrayDriver};
 pub use crate::handle::TrayHandle;
 pub use crate::icon::{TrayIconImage, decode_png, default_icon, with_dot};
@@ -73,11 +74,12 @@ pub use crate::popover::{
     POPOVER_W, Point, PopoverSpec, PopoverState, PositionMemory, REOPEN_DEBOUNCE, Screen,
     ToggleDecision, anchor_point, anchored, fit,
 };
-pub use crate::rpc::{OpenRouteArgs, ReportDprArgs, ResizeMenuArgs};
+pub use crate::rpc::{ClosePromptChooseArgs, OpenRouteArgs, ReportDprArgs, ResizeMenuArgs};
 
 pub const SLICE_KEY: &str = "tray.status";
 pub const POPOVER_EVENT: &str = "tray.popover";
 pub const CLOSE_PROMPT_EVENT: &str = "tray.close_prompt";
+pub const CLOSE_SAVE_FAILED_EVENT: &str = "tray.close_save_failed";
 pub const NAVIGATE_EVENT: &str = "tray.navigate";
 
 const SHELL_CAPACITY: usize = 32;
@@ -94,6 +96,7 @@ pub fn register(
     let left_click = config.left_click;
     let data_dir = config.data_dir;
     let on_availability = config.on_availability;
+    let on_close_save = config.on_close_save;
 
     let (driver, pump, events) = match config.backend {
         Backend::System => {
@@ -125,10 +128,12 @@ pub fn register(
         reason: driver.reason(),
         close_decision: decide_close(close_preference, available),
         popover_open: false,
+        close_prompt_open: false,
     };
     let slice = app.slice(SLICE_KEY, initial_status);
     let popover_event = app.event::<TrayAnchor>(POPOVER_EVENT);
     let close_prompt_event = app.event::<()>(CLOSE_PROMPT_EVENT);
+    let close_save_failed_event = app.event::<CloseSaveFailedNotice>(CLOSE_SAVE_FAILED_EVENT);
     let navigate_event = app.event::<OpenRouteArgs>(NAVIGATE_EVENT);
     let (shell_tx, _) = broadcast::channel(SHELL_CAPACITY);
     let callback: ActionCallback = Arc::new(on_action);
@@ -147,10 +152,12 @@ pub fn register(
         slice.clone(),
         popover_event,
         close_prompt_event,
+        close_save_failed_event,
         navigate_event,
         shell_tx.clone(),
         callback,
         on_availability,
+        on_close_save,
         popover,
     ));
 

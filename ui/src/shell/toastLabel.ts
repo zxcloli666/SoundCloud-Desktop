@@ -68,6 +68,29 @@ const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'pay.notice.checkout_failed.offer_device_used': 'spErrOfferDeviceUsed',
   'pay.notice.checkout_failed.offer_card_used': 'spErrOfferCardUsed',
   'pay.notice.checkout_failed.generic': 'spCheckoutError',
+  'notice.perf.perfAutoLight': 'perfAutoLightToast',
+  'notice.perf.softwareRenderingAutoLight': 'perfSoftRenderAutoLightToast',
+  'autostart.denied': 'stAutostartDenied',
+  'autostart.failed': 'stAutostartFailed',
+  'audio.device_switched': 'stAudioDeviceSwitched',
+  'audio.device_failed': 'stAudioDeviceFailed',
+  'cache.cleared': 'stCacheCleared',
+  'cache.clear_failed': 'stCacheClearFailed',
+  'cache.likes_empty': 'stCacheLikesEmpty',
+  'cache.likes_failed': 'offBulkBusy',
+  'storage.forget_failed': 'stStorageErrFailed',
+  'hotkeys.saved': 'hkSavedToast',
+  'hotkeys.save_failed': 'hkSaveFailedToast',
+  'scrobble.connected': 'stScrobbleConnected',
+  'scrobble.refresh_failed': 'stScrobbleNetworkError',
+  'scrobble.connect_failed': 'stScrobbleNetworkError',
+  'diag.report_sent': 'stHelpReportSent',
+  'diag.report_failed': 'stHelpReportFailed',
+  'css.asset_added': 'stCssAssetAdded',
+  'css.asset_failed': 'stCssAssetFailed',
+  'updater.up_to_date': 'stUpdatesUpToDate',
+  'updater.failed': 'stUpdatesFailed',
+  'tray.close_save_failed': 'closePromptSaveFailed',
 };
 
 export function toastLabel(
@@ -101,6 +124,15 @@ export function toastLabel(
   }
   if (toast.key === 'selection.queued_end') {
     return t('selQueuedEnd', { count: Number(toast.text ?? 0) });
+  }
+  if (toast.key === 'ui.scale') {
+    return t('stUiScaleToast', { value: toast.text ?? '100' });
+  }
+  if (toast.key === 'audio.device_failed' && toast.text) {
+    return `${t('stAudioDeviceFailed')}: ${toast.text}`;
+  }
+  if (toast.key === 'tray.close_save_failed' && toast.text) {
+    return `${t('closePromptSaveFailed')}: ${toast.text}`;
   }
   if (toast.key === 'import.saved') {
     return t('impSaved', { count: Number(toast.text ?? 0) });

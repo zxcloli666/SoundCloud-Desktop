@@ -83,6 +83,26 @@ pub(crate) struct SetLayoutArgs {
     pub entries: Vec<LayoutEntry>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ScaleNotice {
+    pub ui_scale: u16,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum ScaleStep {
+    In,
+    Out,
+    Reset,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ScaleStepArgs {
+    pub action: ScaleStep,
+}
+
 #[derive(Debug, Clone, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct LayoutScopeArgs {

@@ -1,16 +1,22 @@
 import { memo, useEffect } from 'react';
 import { onEvent, rpc } from '../core';
 import type {
+  HotkeysStatus,
   NewsNavigate,
   OpenRouteArgs,
   PlayerClock,
   PlayerDeck,
   PlayerNow,
+  ScaleStep,
   WindowState,
 } from '../core/gen/rpc';
 import * as store from '../core/store';
 import { navigate, routeFromNews, routeFromTray, usePathname } from '../router';
 import { extrapolatePosition } from '../ui';
+import { startPerfProbe } from './perfProbe';
+
+const WHEEL_NOTCH = 40;
+const WHEEL_IDLE_MS = 220;
 
 function isEditable(el: EventTarget | null): boolean {
   return (
@@ -20,12 +26,23 @@ function isEditable(el: EventTarget | null): boolean {
   );
 }
 
+function hotkeysSuspended(): boolean {
+  const status = store.get('hotkeys.status') as HotkeysStatus | undefined;
+  return status?.suspended ?? false;
+}
+
+function stepScale(action: ScaleStep) {
+  void rpc('settings.desktop_step_scale', { action }).catch(() => {});
+}
+
 export const ShellRuntime = memo(function ShellRuntime() {
   const pathname = usePathname();
 
   useEffect(() => {
     void rpc('ui.set_route', { pathname }).catch(() => {});
   }, [pathname]);
+
+  useEffect(() => startPerfProbe(), []);
 
   useEffect(() => {
     const offTray = onEvent('tray.navigate', (payload) => {
@@ -47,7 +64,80 @@ export const ShellRuntime = memo(function ShellRuntime() {
   }, []);
 
   useEffect(() => {
+    let wheelArmed = false;
+    let wheelAcc = 0;
+    let wheelTimer = 0;
+
+    const resetWheel = () => {
+      wheelAcc = 0;
+      if (wheelTimer !== 0) {
+        window.clearTimeout(wheelTimer);
+        wheelTimer = 0;
+      }
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || hotkeysSuspended()) return;
+      event.preventDefault();
+      const delta =
+        event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? event.deltaY : event.deltaY * 40;
+      wheelAcc += delta;
+      if (wheelTimer !== 0) window.clearTimeout(wheelTimer);
+      wheelTimer = window.setTimeout(resetWheel, WHEEL_IDLE_MS);
+      if (Math.abs(wheelAcc) >= WHEEL_NOTCH) {
+        const action: ScaleStep = wheelAcc < 0 ? 'in' : 'out';
+        wheelAcc = 0;
+        stepScale(action);
+      }
+    };
+
+    const armWheel = (on: boolean) => {
+      if (wheelArmed === on) return;
+      wheelArmed = on;
+      if (on) {
+        window.addEventListener('wheel', onWheel, { passive: false });
+      } else {
+        window.removeEventListener('wheel', onWheel);
+        resetWheel();
+      }
+    };
+
+    const onZoomCapture = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey) armWheel(true);
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || hotkeysSuspended()) return;
+      const code = event.code;
+      if (code === 'Equal' || code === 'NumpadAdd' || event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        stepScale('in');
+      } else if (code === 'Minus' || code === 'NumpadSubtract' || event.key === '-') {
+        event.preventDefault();
+        stepScale('out');
+      } else if (code === 'Digit0' || code === 'Numpad0' || event.key === '0') {
+        event.preventDefault();
+        stepScale('reset');
+      }
+    };
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (!event.ctrlKey && !event.metaKey) armWheel(false);
+    };
+
+    const onBlur = () => armWheel(false);
+
+    window.addEventListener('keydown', onZoomCapture, true);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onZoomCapture, true);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      armWheel(false);
+    };
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (hotkeysSuspended()) return;
       const code = event.code;
       const mod = event.ctrlKey || event.metaKey;
 

@@ -23,6 +23,8 @@ import './settings.css';
 import './settings-controls.css';
 import './settings-chips.css';
 import './settings-cards.css';
+import './settings-parity.css';
+import './settings-integrations.css';
 
 const SettingsBodySlot = memo(function SettingsBodySlot({
   category,

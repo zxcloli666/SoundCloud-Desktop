@@ -15,9 +15,21 @@ import {
 
 const StreamQualityRow = memo(function StreamQualityRow() {
   const t = useT();
-  const quality = useSlice('settings.core', (s) => s?.streamQuality ?? 'auto');
+  const stored = useSlice('settings.core', (s) => s?.streamQuality ?? 'auto');
   const isPremium = useSlice('auth.session', (s) => s?.premium ?? false);
   const playingQuality = useSlice('player.now', (s) => s?.quality ?? null);
+  const playingSource = useSlice('player.now', (s) => s?.source ?? null);
+
+  const effective: StreamQuality = stored === 'uq' && !isPremium ? 'hq' : stored;
+
+  const tierDesc =
+    effective === 'sq'
+      ? t('stQualitySqDesc')
+      : effective === 'hq'
+        ? t('stQualityHqDesc')
+        : effective === 'uq'
+          ? t('stQualityUqDesc')
+          : t('stQualityAutoDesc');
 
   const options: ReadonlyArray<{
     id: StreamQuality;
@@ -39,12 +51,26 @@ const StreamQualityRow = memo(function StreamQualityRow() {
   return (
     <SettingsRow
       title={t('stStreamQuality')}
+      desc={!isPremium ? `${tierDesc} · ${t('stQualityLocked')}` : tierDesc}
+      info={
+        <div>
+          <div>{tierDesc}</div>
+          {!isPremium && <div style={{ marginTop: 6 }}>{t('stQualityLocked')}</div>}
+        </div>
+      }
       value={
-        playingQuality ? <SettingsChip>{playingQuality.toUpperCase()}</SettingsChip> : undefined
+        playingQuality ? (
+          <span className="set-inline-row" style={{ gap: 5 }} title={t('stQualityNow')}>
+            <SettingsChip>{playingQuality.toUpperCase()}</SettingsChip>
+            {playingSource === 'storage' && (
+              <SettingsChip tone="ok">{t('stQualityCdn')}</SettingsChip>
+            )}
+          </span>
+        ) : undefined
       }
     >
       <SettingsSegmented
-        value={quality}
+        value={effective}
         options={options}
         onChange={(next) => void rpc('settings.patch', { streamQuality: next }).catch(() => {})}
       />
@@ -75,8 +101,12 @@ const CrossfadeRows = memo(function CrossfadeRows() {
     <>
       <SettingsRow
         title={t('stCrossfade')}
-        desc={t('stCrossfadeDesc')}
-        value={<SettingsChip>{sec > 0 ? `${sec} s` : t('stCrossfadeOff')}</SettingsChip>}
+        desc={sec > 0 ? t('stCrossfadeDesc', { count: sec }) : undefined}
+        value={
+          <SettingsChip tone={sec > 0 ? 'accent' : undefined}>
+            {sec > 0 ? `${sec} s` : t('stCrossfadeOff')}
+          </SettingsChip>
+        }
         stacked
       >
         <div

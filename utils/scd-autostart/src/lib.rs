@@ -30,6 +30,14 @@ pub const APP_IDENTIFIER: &str = "com.soundcloud.desktop";
 pub const ENTRY_NAME: &str = "soundcloud-desktop";
 pub const DISPLAY_NAME: &str = "SoundCloud Desktop";
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum AutostartMode {
+    #[default]
+    System,
+    Denied,
+    Failing,
+}
+
 #[derive(Debug, Clone)]
 pub struct AutostartConfig {
     pub app_id: String,
@@ -39,6 +47,7 @@ pub struct AutostartConfig {
     pub exe: Option<PathBuf>,
     pub tray_available: bool,
     pub refresh_on_start: bool,
+    pub mode: AutostartMode,
 }
 
 impl AutostartConfig {
@@ -51,6 +60,7 @@ impl AutostartConfig {
             exe: None,
             tray_available: false,
             refresh_on_start: true,
+            mode: AutostartMode::System,
         }
     }
 
@@ -58,6 +68,22 @@ impl AutostartConfig {
         Self {
             base_dir: Some(base_dir.into()),
             refresh_on_start: false,
+            ..Self::system()
+        }
+    }
+
+    pub fn denied() -> Self {
+        Self {
+            refresh_on_start: false,
+            mode: AutostartMode::Denied,
+            ..Self::system()
+        }
+    }
+
+    pub fn failing() -> Self {
+        Self {
+            refresh_on_start: false,
+            mode: AutostartMode::Failing,
             ..Self::system()
         }
     }
@@ -114,6 +140,15 @@ impl AutostartHandle {
 
     pub async fn set_enabled(&self, enabled: bool, reason: &str) -> Result<AutostartState, String> {
         let _guard = self.op_lock.lock().await;
+        match self.config.mode {
+            AutostartMode::Denied => {
+                return Ok(self.publish(false, self.doc.get().start_minimized));
+            }
+            AutostartMode::Failing => {
+                return Err("autostart backend unavailable".to_owned());
+            }
+            AutostartMode::System => {}
+        }
         if let Err(error) =
             platform::set_enabled(&self.config, &self.doc, &self.write_lock, enabled, reason).await
         {
@@ -206,7 +241,8 @@ pub fn register(
     let flag = doc.get();
     let tray_available = config.tray_available;
     let initial = AutostartState {
-        enabled: platform::is_enabled(&config, &flag),
+        enabled: matches!(config.mode, AutostartMode::System)
+            && platform::is_enabled(&config, &flag),
         start_minimized: flag.start_minimized && tray_available,
         tray_available,
     };

@@ -41,7 +41,10 @@ const PlaybackCard = memo(function PlaybackCard() {
           onChange={(next) => void rpc('settings.patch', { searchPlayback: next }).catch(() => {})}
         />
       </SettingsRow>
-      <SettingsRow title={t('stSkipStuck')} desc={t('stSkipStuckDesc')}>
+      <SettingsRow
+        title={t('stSkipStuck')}
+        desc={skipStuck > 0 ? t('stSkipStuckDesc', { count: skipStuck }) : undefined}
+      >
         <SettingsSegmented
           value={String(skipStuck)}
           options={[
@@ -59,7 +62,7 @@ const PlaybackCard = memo(function PlaybackCard() {
         />
       </SettingsRow>
       {!isPremium && (
-        <SettingsRow title={t('stPlayAlt')}>
+        <SettingsRow title={t('stPlayAlt')} info={t('stPlayAltDesc')}>
           <Switch
             checked={playAlt}
             label={t('stPlayAlt')}
@@ -126,6 +129,7 @@ const AudioDeviceCard = memo(function AudioDeviceCard() {
   const t = useT();
   const devices = useSlice('player.output', (o) => o?.devices ?? EMPTY_SINKS);
   const selected = useSlice('player.output', (o) => o?.selected ?? null);
+  const switching = useSlice('ui.settings_actions', (a) => a?.outputSwitching ?? false);
 
   useEffect(() => {
     void rpc('output.list').catch(() => {});
@@ -133,16 +137,24 @@ const AudioDeviceCard = memo(function AudioDeviceCard() {
 
   if (devices.length === 0) return null;
 
+  const choose = (device: string | null) => {
+    if (switching || selected === device) return;
+    void rpc('ui.settings_set_output', { device }).catch(() => {});
+  };
+
   return (
     <SettingsCard title={t('stAudioDevice')} icon={<SpeakerIcon size={17} />}>
       <SettingsBlock>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <button
             type="button"
+            role="radio"
+            aria-checked={selected === null}
+            disabled={switching}
             className="set-tile"
             data-active={selected === null ? 'true' : 'false'}
-            style={{ padding: '8px 12px' }}
-            onClick={() => void rpc('output.set', { device: null }).catch(() => {})}
+            style={{ padding: '8px 12px', opacity: switching ? 0.6 : undefined }}
+            onClick={() => choose(null)}
           >
             <span>{t('stAudioDeviceDefault')}</span>
           </button>
@@ -150,10 +162,13 @@ const AudioDeviceCard = memo(function AudioDeviceCard() {
             <button
               key={dev.name}
               type="button"
+              role="radio"
+              aria-checked={selected === dev.name}
+              disabled={switching}
               className="set-tile"
               data-active={selected === dev.name ? 'true' : 'false'}
-              style={{ padding: '8px 12px' }}
-              onClick={() => void rpc('output.set', { device: dev.name }).catch(() => {})}
+              style={{ padding: '8px 12px', opacity: switching ? 0.6 : undefined }}
+              onClick={() => choose(dev.name)}
             >
               <span>{dev.description || dev.name}</span>
             </button>

@@ -130,6 +130,7 @@ async fn close_policy_availability_and_status_slice_stay_in_sync() {
             reason: None,
             close_decision: CloseDecision::HideToTray,
             popover_open: false,
+            close_prompt_open: false,
         }
     );
 
@@ -165,6 +166,7 @@ async fn close_policy_availability_and_status_slice_stay_in_sync() {
             reason: Some("watcher offline".into()),
             close_decision: CloseDecision::Quit,
             popover_open: false,
+            close_prompt_open: false,
         }
     );
     assert_eq!(harness.handle.close_decision(), CloseDecision::Quit);

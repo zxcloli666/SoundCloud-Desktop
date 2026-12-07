@@ -1,245 +1,200 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
+import type { CacheClearKind } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { CpuIcon, DatabaseIcon, FolderIcon, formatBytes, Meter, Switch } from '../../ui';
+import { DatabaseIcon, DownloadIcon, formatBytes, Meter, Switch } from '../../ui';
 import {
   SettingsBlock,
   SettingsButton,
   SettingsCard,
   SettingsChip,
-  SettingsRange,
   SettingsRow,
 } from '../primitives';
+import { AudioLimitSlider, ImageLimitSlider, VideoLimitSlider } from './CacheLimitSliders';
+import { SoundForgeCard } from './SoundForgeCard';
+import { StorageLocationCard } from './StorageLocationCard';
 
-const AUDIO_STEPS = [-1, 1024, 2048, 3072, 4096, 5120, 6144, 7168, 8192, 0] as const;
-const MEDIA_STEPS = [256, 512, 1024, 2048, 4096, 0] as const;
+const CACHE_SHADES = [1, 0.62, 0.38, 0.2] as const;
 
-function stepIndex(steps: readonly number[], value: number): number {
-  const idx = steps.indexOf(value);
-  return idx >= 0 ? idx : 2;
-}
+const CacheUsageBar = memo(function CacheUsageBar() {
+  const audio = useSlice('ui.settings_storage', (s) => s?.audioBytes ?? 0);
+  const liked = useSlice('ui.settings_storage', (s) => s?.likedBytes ?? 0);
+  const images = useSlice('ui.settings_storage', (s) => s?.imageBytes ?? 0);
+  const video = useSlice('ui.settings_storage', (s) => s?.videoBytes ?? 0);
+  const sizes = [audio, liked, images, video];
+  const total = audio + liked + images + video;
 
-function formatLimit(mb: number, unlimited: string): string {
-  if (mb < 0) return 'Off';
-  if (mb === 0) return unlimited;
-  return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
-}
+  return (
+    <SettingsBlock>
+      <div className="set-usage-bar" aria-hidden="true">
+        {total > 0 &&
+          sizes.map((bytes, idx) =>
+            bytes > 0 ? (
+              <span
+                key={idx}
+                className="set-usage-seg"
+                style={{ flexGrow: bytes / total, opacity: CACHE_SHADES[idx] }}
+              />
+            ) : null,
+          )}
+      </div>
+    </SettingsBlock>
+  );
+});
+
+const CacheLikesRow = memo(function CacheLikesRow() {
+  const t = useT();
+  const active = useSlice('cache.bulk', (b) => (b?.active?.scope === 'likes' ? b.active : null));
+  const starting = useSlice('ui.settings_actions', (a) => a?.cacheLikesStarting ?? false);
+  const busyErr = useSlice('ui.settings_actions', (a) => Boolean(a?.cacheLikesError));
+
+  const start = () => {
+    if (starting) return;
+    void rpc('ui.settings_start_cache_likes').catch(() => {});
+  };
+
+  if (active) {
+    const pct = active.total > 0 ? Math.min(1, active.done / active.total) : 0;
+    return (
+      <SettingsRow
+        title={t('stCacheLikes')}
+        desc={
+          active.total > 0
+            ? t('stCacheLikesProgress', { done: active.done, total: active.total })
+            : t('stCacheLikesStarting')
+        }
+        value={
+          active.failed > 0 ? (
+            <SettingsChip tone="bad">
+              {t('stCacheLikesFailed', { count: active.failed })}
+            </SettingsChip>
+          ) : undefined
+        }
+        stacked
+      >
+        <div className="set-inline-row" style={{ gap: 10 }}>
+          <div style={{ flex: 1, minWidth: 120 }}>
+            <Meter value={pct} tone="accent" />
+          </div>
+          <SettingsButton
+            tone="quiet"
+            label={t('cancel')}
+            onClick={() => void rpc('cache.bulk_cancel').catch(() => {})}
+          />
+        </div>
+      </SettingsRow>
+    );
+  }
+
+  return (
+    <SettingsRow
+      title={t('stCacheLikes')}
+      desc={busyErr ? t('offBulkBusy') : t('stCacheLikesDesc')}
+    >
+      <SettingsButton
+        icon={<DownloadIcon size={13} />}
+        label={t('stCacheLikesStart')}
+        disabled={starting}
+        onClick={start}
+      />
+    </SettingsRow>
+  );
+});
+
+const HoverPreloadRow = memo(function HoverPreloadRow() {
+  const t = useT();
+  const hoverPreload = useSlice('settings.core', (s) => s?.hoverPreload ?? true);
+  const cacheOff = useSlice('settings.core', (s) => (s?.audioCacheLimitMB ?? 1024) < 0);
+  return (
+    <SettingsRow title={t('stCacheHoverPreload')} desc={t('stCacheHoverPreloadDesc')}>
+      <Switch
+        checked={hoverPreload && !cacheOff}
+        disabled={cacheOff}
+        label={t('stCacheHoverPreload')}
+        onChange={(next) => void rpc('settings.patch', { hoverPreload: next }).catch(() => {})}
+      />
+    </SettingsRow>
+  );
+});
 
 const CacheCard = memo(function CacheCard() {
   const t = useT();
-  const storage = useSlice('ui.settings_storage', (s) => s);
-  const bulk = useSlice('cache.bulk', (b) => b?.active ?? null);
-  const hoverPreload = useSlice('settings.core', (s) => s?.hoverPreload ?? true);
-  const audioLimit = useSlice('settings.core', (s) => s?.audioCacheLimitMB ?? 1024);
-  const imageLimit = useSlice('settings.core', (s) => s?.imageCacheLimitMB ?? 1024);
-  const videoLimit = useSlice('settings.core', (s) => s?.videoCacheLimitMB ?? 1024);
+  const audioBytes = useSlice('ui.settings_storage', (s) => s?.audioBytes ?? 0);
+  const likedBytes = useSlice('ui.settings_storage', (s) => s?.likedBytes ?? 0);
+  const imageBytes = useSlice('ui.settings_storage', (s) => s?.imageBytes ?? 0);
+  const videoBytes = useSlice('ui.settings_storage', (s) => s?.videoBytes ?? 0);
+  const totalBytes = useSlice('ui.settings_storage', (s) => s?.totalBytes ?? 0);
+  const clearing = useSlice('ui.settings_actions', (a) => a?.cacheClearing ?? null);
 
-  const clear = (
-    method: 'cache.clear' | 'cache.clear_liked' | 'image_cache.clear' | 'video.cache_clear',
-  ) => {
-    void rpc(method)
-      .then(() => rpc('ui.settings_storage_refresh'))
-      .catch(() => {});
+  const clear = (kind: CacheClearKind) => {
+    if (clearing !== null) return;
+    void rpc('ui.settings_clear_cache', { kind }).catch(() => {});
   };
+
+  const rows: ReadonlyArray<{
+    kind: CacheClearKind;
+    title: string;
+    bytes: number;
+    shade: number;
+    info?: string;
+  }> = [
+    { kind: 'audio', title: t('stCacheAudio'), bytes: audioBytes, shade: CACHE_SHADES[0] },
+    {
+      kind: 'liked',
+      title: t('stCacheLiked'),
+      bytes: likedBytes,
+      shade: CACHE_SHADES[1],
+      info: t('stCacheLikedHint'),
+    },
+    {
+      kind: 'images',
+      title: t('stCacheImages'),
+      bytes: imageBytes,
+      shade: CACHE_SHADES[2],
+    },
+    {
+      kind: 'video',
+      title: t('stCacheVideo'),
+      bytes: videoBytes,
+      shade: CACHE_SHADES[3],
+    },
+  ];
 
   return (
     <SettingsCard
       title={t('stCacheTitle')}
       icon={<DatabaseIcon size={17} />}
-      action={<SettingsChip>{formatBytes(storage?.totalBytes ?? 0)}</SettingsChip>}
+      action={<SettingsChip>{t('stCacheTotal', { size: formatBytes(totalBytes) })}</SettingsChip>}
     >
-      <SettingsRow title={t('stCacheAudio')} value={formatBytes(storage?.audioBytes ?? 0)}>
-        <SettingsButton
-          tone="quiet"
-          label={t('stCacheClear')}
-          onClick={() => clear('cache.clear')}
-        />
-      </SettingsRow>
-      <SettingsRow title={t('stCacheLiked')} value={formatBytes(storage?.likedBytes ?? 0)}>
-        <SettingsButton
-          tone="quiet"
-          label={t('stCacheClear')}
-          onClick={() => clear('cache.clear_liked')}
-        />
-      </SettingsRow>
-      <SettingsRow title={t('stCacheImages')} value={formatBytes(storage?.imageBytes ?? 0)}>
-        <SettingsButton
-          tone="quiet"
-          label={t('stCacheClear')}
-          onClick={() => clear('image_cache.clear')}
-        />
-      </SettingsRow>
-      <SettingsRow title={t('stCacheVideo')} value={formatBytes(storage?.videoBytes ?? 0)}>
-        <SettingsButton
-          tone="quiet"
-          label={t('stCacheClear')}
-          onClick={() => clear('video.cache_clear')}
-        />
-      </SettingsRow>
-
-      {bulk && bulk.total > 0 && (
-        <SettingsBlock>
-          <div
-            className="set-inline-row"
-            style={{ justifyContent: 'space-between', marginBottom: 6 }}
-          >
-            <span className="set-muted">
-              {bulk.done} / {bulk.total}
+      <CacheUsageBar />
+      {rows.map((row) => (
+        <SettingsRow
+          key={row.kind}
+          title={
+            <span className="set-inline-row" style={{ gap: 8 }}>
+              <span
+                className="set-dot"
+                style={{ background: 'var(--color-accent)', opacity: row.shade }}
+              />
+              <span>{row.title}</span>
             </span>
-            <SettingsButton
-              tone="quiet"
-              label={t('sndSleepCancel')}
-              onClick={() => void rpc('cache.bulk_cancel').catch(() => {})}
-            />
-          </div>
-          <Meter value={bulk.done / bulk.total} tone="accent" />
-        </SettingsBlock>
-      )}
-
-      <SettingsRow title={t('stCacheHoverPreload')} desc={t('stCacheHoverPreloadDesc')}>
-        <Switch
-          checked={hoverPreload}
-          disabled={audioLimit < 0}
-          label={t('stCacheHoverPreload')}
-          onChange={(next) => void rpc('settings.patch', { hoverPreload: next }).catch(() => {})}
-        />
-      </SettingsRow>
-
-      <SettingsRow
-        title={t('stCacheAudioLimit')}
-        value={<SettingsChip>{formatLimit(audioLimit, t('stCacheUnlimited'))}</SettingsChip>}
-        stacked
-      >
-        <SettingsRange
-          value={stepIndex(AUDIO_STEPS, audioLimit)}
-          min={0}
-          max={AUDIO_STEPS.length - 1}
-          step={1}
-          ariaLabel={t('stCacheAudioLimit')}
-          onChange={(idx) => {
-            const next = AUDIO_STEPS[idx] ?? 1024;
-            void rpc('settings.patch', { audioCacheLimitMB: next })
-              .then(() => rpc('cache.enforce_limit', { limitMb: next }))
-              .catch(() => {});
-          }}
-        />
-      </SettingsRow>
-
-      <SettingsRow
-        title={t('stCacheImageLimit')}
-        value={<SettingsChip>{formatLimit(imageLimit, t('stCacheUnlimited'))}</SettingsChip>}
-        stacked
-      >
-        <SettingsRange
-          value={stepIndex(MEDIA_STEPS, imageLimit)}
-          min={0}
-          max={MEDIA_STEPS.length - 1}
-          step={1}
-          ariaLabel={t('stCacheImageLimit')}
-          onChange={(idx) => {
-            const next = MEDIA_STEPS[idx] ?? 1024;
-            void rpc('settings.patch', { imageCacheLimitMB: next })
-              .then(() => rpc('image_cache.enforce_limit', { limitMb: next }))
-              .catch(() => {});
-          }}
-        />
-      </SettingsRow>
-
-      <SettingsRow
-        title={t('stCacheVideoLimit')}
-        value={<SettingsChip>{formatLimit(videoLimit, t('stCacheUnlimited'))}</SettingsChip>}
-        stacked
-      >
-        <SettingsRange
-          value={stepIndex(MEDIA_STEPS, videoLimit)}
-          min={0}
-          max={MEDIA_STEPS.length - 1}
-          step={1}
-          ariaLabel={t('stCacheVideoLimit')}
-          onChange={(idx) => {
-            const next = MEDIA_STEPS[idx] ?? 1024;
-            void rpc('settings.patch', { videoCacheLimitMB: next })
-              .then(() => rpc('video.cache_enforce_limit', { limitMb: next }))
-              .catch(() => {});
-          }}
-        />
-      </SettingsRow>
-    </SettingsCard>
-  );
-});
-
-const StorageLocationCard = memo(function StorageLocationCard() {
-  const t = useT();
-  const loc = useSlice('storage.location', (s) => s);
-
-  const pickAndMove = () => {
-    void rpc('storage.pick_folder', null)
-      .then((folder) => {
-        if (!folder) return;
-        return rpc('storage.relocate', { target: folder.targetPath, moveFiles: true });
-      })
-      .catch(() => {});
-  };
-
-  return (
-    <SettingsCard
-      title={t('stStorageLocTitle')}
-      desc={t('stStorageLocDesc')}
-      icon={<FolderIcon size={17} />}
-      action={
-        <SettingsChip>
-          {loc?.isDefault === false ? t('stStorageCustom') : t('stStorageDefault')}
-        </SettingsChip>
-      }
-    >
-      <SettingsRow title={loc?.path ?? ''} stacked>
-        <div className="set-inline-row">
+          }
+          info={row.info}
+          value={formatBytes(row.bytes)}
+        >
           <SettingsButton
-            icon={<FolderIcon size={13} />}
-            label={t('stStorageLocOpen')}
-            onClick={() => void rpc('storage.open_folder').catch(() => {})}
+            tone="erase"
+            label={t('stCacheClear')}
+            disabled={clearing !== null || row.bytes === 0}
+            onClick={() => clear(row.kind)}
           />
-          <SettingsButton label={t('stStorageLocChange')} onClick={pickAndMove} />
-          {loc?.isDefault === false && (
-            <SettingsButton
-              tone="quiet"
-              label={t('stStorageLocReset')}
-              onClick={() =>
-                void rpc('storage.relocate', { target: null, moveFiles: true }).catch(() => {})
-              }
-            />
-          )}
-        </div>
-      </SettingsRow>
-    </SettingsCard>
-  );
-});
-
-const SoundForgeCard = memo(function SoundForgeCard() {
-  const t = useT();
-  const tr = useSlice('ui.settings_storage', (s) => s?.transcode);
-
-  return (
-    <SettingsCard title={t('stForgeTitle')} desc={t('stForgeDesc')} icon={<CpuIcon size={17} />}>
-      <SettingsBlock>
-        <div className="set-grid-3">
-          <div className="sound-manual-cell">
-            <span className="set-muted">{t('stForgeIncoming')}</span>
-            <strong>{tr?.incoming ?? 0}</strong>
-            <span className="set-muted">{formatBytes(tr?.incomingBytes ?? 0)}</span>
-          </div>
-          <div className="sound-manual-cell">
-            <span className="set-muted">{t('stForgeWorking')}</span>
-            <strong>{tr?.transcoding ?? 0}</strong>
-            <span className="set-muted">{tr?.ffmpeg ?? 'idle'}</span>
-          </div>
-          <div className="sound-manual-cell">
-            <span className="set-muted">{t('stForgeClean')}</span>
-            <strong>{tr?.clean ?? 0}</strong>
-            <span className="set-muted">{formatBytes(tr?.cleanBytes ?? 0)}</span>
-          </div>
-        </div>
-      </SettingsBlock>
+        </SettingsRow>
+      ))}
+      <CacheLikesRow />
+      <HoverPreloadRow />
+      <AudioLimitSlider />
+      <ImageLimitSlider />
+      <VideoLimitSlider />
     </SettingsCard>
   );
 });

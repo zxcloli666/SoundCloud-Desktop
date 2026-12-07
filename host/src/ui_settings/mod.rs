@@ -1,3 +1,7 @@
+mod actions;
+mod actions_extra;
+mod actions_hotkeys;
+mod actions_types;
 mod search_data;
 mod search_hits;
 mod search_index;
@@ -17,6 +21,12 @@ use tokio::task::AbortHandle;
 
 use self::storage::{is_chat_shown, read_storage};
 
+pub use self::actions_types::{
+    CacheClearKind, HotkeyProblemView, ScrobbleTokenError, ScrobbleUiAction, SettingsActionsView,
+    SettingsAutostartArgs, SettingsAutostartMinArgs, SettingsClearCacheArgs, SettingsLbConnectArgs,
+    SettingsOutputArgs, SettingsRecordHotkeyArgs, SettingsScrobbleActionArgs,
+    SettingsSetHotkeyArgs, UI_SETTINGS_ACTIONS_KEY,
+};
 pub use self::search_data::{catalog, phrases_for};
 pub use self::types::{
     SettingsMountArgs, SettingsSearchArgs, SettingsSearchHit, SettingsSearchKind,
@@ -116,6 +126,8 @@ pub fn register(app: &mut Builder) -> SettingsSlices {
         search: app.slice(UI_SETTINGS_SEARCH_KEY, SettingsSearchView::default()),
         storage: app.slice(UI_SETTINGS_STORAGE_KEY, SettingsStorageView::default()),
     };
+    let actions_slice = app.slice(UI_SETTINGS_ACTIONS_KEY, SettingsActionsView::default());
+    actions::register(app, actions_slice);
     app.provide(SettingsController::new());
     app.method("ui.settings_mount", mount);
     app.method("ui.settings_search", search);

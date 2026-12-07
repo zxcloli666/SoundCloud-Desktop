@@ -1,14 +1,14 @@
 import { memo } from 'react';
 import { createPortal } from 'react-dom';
 import { rpc, useSlice } from '../core';
-import { type MessageKey, useT } from '../i18n';
-import { Button, Modal } from '../ui';
+import { useT } from '../i18n';
+import { Button } from '../ui';
 import './ShellHosts.css';
 
+export { ClosePromptModal } from './ClosePromptModal';
+export { KeybindingsModal } from './KeybindingsModal';
 export { QueueDrawer } from './QueueDrawer';
 export { ToastHost } from './ToastHost';
-
-const IS_MAC = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform);
 
 function portalRoot(): HTMLElement {
   return document.getElementById('portal-root') ?? document.body;
@@ -41,83 +41,5 @@ export const ThemeTryBar = memo(function ThemeTryBar() {
       </div>
     </div>,
     portalRoot(),
-  );
-});
-
-const SHORTCUTS: ReadonlyArray<{
-  group: MessageKey;
-  rows: ReadonlyArray<{ label: MessageKey; keys: string[] }>;
-}> = [
-  {
-    group: 'kbGroupPlayback',
-    rows: [
-      { label: 'kbPlayPause', keys: ['Space', 'K'] },
-      { label: 'kbSeekBack', keys: ['←'] },
-      { label: 'kbSeekForward', keys: ['→'] },
-      { label: 'kbPrevTrack', keys: ['P'] },
-      { label: 'kbNextTrack', keys: ['N'] },
-      { label: 'kbShuffle', keys: ['S'] },
-      { label: 'kbRepeat', keys: ['R'] },
-      { label: 'kbAbLoop', keys: ['B'] },
-      { label: 'kbVolumeUp', keys: ['↑'] },
-      { label: 'kbVolumeDown', keys: ['↓'] },
-      { label: 'kbMute', keys: ['M'] },
-    ],
-  },
-  {
-    group: 'kbGroupNavigation',
-    rows: [{ label: 'kbSearch', keys: [IS_MAC ? '⌘' : 'Ctrl', 'K'] }],
-  },
-  {
-    group: 'kbGroupPanels',
-    rows: [
-      { label: 'kbQueue', keys: ['Q'] },
-      { label: 'kbLyrics', keys: ['L'] },
-      { label: 'kbSidebar', keys: ['['] },
-      { label: 'kbFullscreen', keys: ['F11'] },
-      { label: 'kbSafeCss', keys: [IS_MAC ? '⌘' : 'Ctrl', IS_MAC ? '⌥' : 'Alt', 'Shift', 'C'] },
-      { label: 'kbShortcuts', keys: [IS_MAC ? '⌘' : 'Ctrl', '/'] },
-    ],
-  },
-];
-
-export const KeybindingsModal = memo(function KeybindingsModal() {
-  const t = useT();
-  const open = useSlice('ui.shell', (s) => s?.shortcutsOpen ?? false);
-  const close = () => void rpc('ui.set_shortcuts_open', { open: false }).catch(() => {});
-
-  return (
-    <Modal
-      open={open}
-      title={t('kbTitle')}
-      subtitle={t('kbHint')}
-      closeLabel={t('close')}
-      onClose={close}
-      footer={
-        <Button variant="ghost" size="md" onClick={close}>
-          {t('close')}
-        </Button>
-      }
-    >
-      <div className="sh-kb-groups">
-        {SHORTCUTS.map((group) => (
-          <div key={group.group} className="sh-kb-group">
-            <h3 className="sh-kb-group__title">{t(group.group)}</h3>
-            {group.rows.map((row) => (
-              <div key={row.label} className="sh-kb-row">
-                <span className="sh-kb-row__label">{t(row.label)}</span>
-                <span className="sh-kb-row__keys">
-                  {row.keys.map((key) => (
-                    <kbd key={key} data-ui="kbd" className="sh-kb-cap">
-                      {key}
-                    </kbd>
-                  ))}
-                </span>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    </Modal>
   );
 });

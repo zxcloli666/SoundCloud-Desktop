@@ -8,7 +8,8 @@ use sc_local::{LocalImportOutcome, LocalImportResult};
 use sc_player::{NoticeKind, PlayerNotice};
 use sc_rooms::{RoomError, RoomNotice, RoomNoticeKind};
 use scd_host::{ToastCounts, ToastTone, UI_TOASTS_KEY, toast_from_event};
-use scd_settings::{PerfNotice, PerfNoticeKind};
+use scd_settings::{PerfNotice, PerfNoticeKind, ScaleNotice};
+use scd_tray::CloseSaveFailedNotice;
 use serde_json::json;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -169,6 +170,31 @@ async fn typed_toast_parsers_preserve_keys_tones_and_actions() {
     .unwrap();
     assert_eq!(upload_cancelled.key, "upload.cancelled");
     assert_eq!(upload_cancelled.tone, ToastTone::Info);
+
+    let scale = toast_from_event(
+        store,
+        scd_settings::SCALE_NOTICE_EVENT,
+        &serde_json::to_value(ScaleNotice { ui_scale: 120 }).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(scale.key, "ui.scale");
+    assert_eq!(scale.tone, ToastTone::Info);
+    assert_eq!(scale.text.as_deref(), Some("120"));
+    assert_eq!(scale.dedup_key.as_deref(), Some("ui-scale"));
+    assert!(scale.always_show);
+
+    let close_save = toast_from_event(
+        store,
+        scd_tray::CLOSE_SAVE_FAILED_EVENT,
+        &serde_json::to_value(CloseSaveFailedNotice {
+            reason: "disk full".to_owned(),
+        })
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(close_save.key, "tray.close_save_failed");
+    assert_eq!(close_save.tone, ToastTone::Bad);
+    assert_eq!(close_save.text.as_deref(), Some("disk full"));
 
     let cookie = fixture.login().await;
     fixture

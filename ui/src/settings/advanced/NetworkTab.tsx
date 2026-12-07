@@ -1,6 +1,8 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
-import { useT } from '../../i18n';
+import type { CallStatus } from '../../core/gen/rpc';
+import { type MessageKey, useLang, useT } from '../../i18n';
+import { VerdictIcon } from '../../net-check/VerdictIcon';
 import { openStar } from '../../star';
 import { ActivityIcon, LockIcon, PowerIcon, WifiIcon } from '../../ui';
 import {
@@ -11,14 +13,53 @@ import {
   SettingsRow,
 } from '../primitives';
 
+const CALL_STATUS_KEYS: Record<CallStatus['kind'], MessageKey> = {
+  disabled: 'stCallStatusDisabled',
+  connecting: 'stCallStatusConnecting',
+  provisioning: 'stCallStatusProvisioning',
+  active: 'stCallStatusActive',
+  failed: 'stCallStatusFailed',
+};
+
+function formatCheckedTime(ms: number, lang: string): string {
+  try {
+    return new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(
+      new Date(ms),
+    );
+  } catch {
+    return new Date(ms).toLocaleTimeString();
+  }
+}
+
 const NetCheckCard = memo(function NetCheckCard() {
   const t = useT();
-  const running = useSlice('netcheck.state', (s) => s?.running ?? false);
-  const report = useSlice('netcheck.state', (s) => s?.report ?? null);
+  const lang = useLang();
+  const running = useSlice('ui.netcheck', (s) => s?.running ?? false);
+  const hasReport = useSlice('ui.netcheck', (s) => s?.hasReport ?? false);
+  const settled = useSlice('ui.netcheck', (s) => s?.settled ?? false);
+  const verdict = useSlice('ui.netcheck', (s) => s?.verdict ?? 'checking');
+  const title = useSlice('ui.netcheck', (s) => s?.title ?? '');
+  const checkedAtMs = useSlice('ui.netcheck', (s) => s?.checkedAtMs ?? null);
 
-  const verdict = running ? 'checking' : (report?.verdict ?? null);
+  const showResult = running || hasReport;
   const tone =
-    verdict === 'ok' ? 'ok' : verdict === 'checking' ? 'warn' : verdict ? 'bad' : undefined;
+    verdict === 'ok' || verdict === 'backupDown' || verdict === 'relayOnly'
+      ? 'ok'
+      : verdict === 'checking' ||
+          verdict === 'partial' ||
+          verdict === 'cut' ||
+          verdict === 'dns' ||
+          verdict === 'timeout'
+        ? 'warn'
+        : showResult
+          ? 'bad'
+          : undefined;
+
+  const displayTitle = running
+    ? t('stNetCheckChecking')
+    : hasReport && title
+      ? title
+      : t('stNetCheckNever');
 
   return (
     <SettingsCard
@@ -27,7 +68,7 @@ const NetCheckCard = memo(function NetCheckCard() {
       icon={<ActivityIcon size={17} />}
       action={
         <div className="set-inline-row">
-          {report && (
+          {hasReport && (
             <SettingsButton
               tone="quiet"
               label={t('sndEqCopy')}
@@ -49,16 +90,18 @@ const NetCheckCard = memo(function NetCheckCard() {
     >
       <SettingsRow
         title={
-          verdict === 'checking'
-            ? t('stNetCheckChecking')
-            : verdict === 'ok'
-              ? t('stNetCheckOk')
-              : verdict
-                ? verdict
-                : t('stNetCheckNever')
+          <span className="set-inline-row" style={{ gap: 8 }}>
+            {showResult && <VerdictIcon verdict={verdict} size={15} />}
+            <span>{displayTitle}</span>
+          </span>
+        }
+        desc={
+          !running && settled && checkedAtMs !== null
+            ? t('ncCheckedAt', { time: formatCheckedTime(checkedAtMs, lang) })
+            : undefined
         }
       >
-        {verdict && <SettingsChip tone={tone}>{verdict}</SettingsChip>}
+        {showResult && <SettingsChip tone={tone}>{displayTitle}</SettingsChip>}
       </SettingsRow>
     </SettingsCard>
   );
@@ -108,7 +151,7 @@ const CallProxyCard = memo(function CallProxyCard() {
       <SettingsBlock>
         <div className="set-inline-row">
           <span className="set-dot" data-tone={tone} />
-          <span style={{ fontSize: 13 }}>{status.kind}</span>
+          <span style={{ fontSize: 13 }}>{t(CALL_STATUS_KEYS[status.kind])}</span>
         </div>
         {status.kind === 'failed' && status.error && (
           <p className="set-mono" style={{ color: 'rgb(var(--bad))', marginTop: 6 }}>

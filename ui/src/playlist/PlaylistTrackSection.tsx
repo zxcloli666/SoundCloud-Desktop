@@ -113,7 +113,7 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.code === 'KeyF') {
         e.preventDefault();
         inputRef.current?.focus();
         inputRef.current?.select();
@@ -179,6 +179,16 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
           placeholder={t('plFind')}
           aria-label={t('plFind')}
           className="pl-filter__input"
+          onKeyDown={(e) => {
+            if (e.code === 'Escape') {
+              e.stopPropagation();
+              if (view.query) {
+                void rpc('ui.playlist_set_query', { query: '' }).catch(() => {});
+              } else {
+                inputRef.current?.blur();
+              }
+            }
+          }}
         />
         {view.searching ? (
           <span className="ui-save-spin" aria-hidden="true" />

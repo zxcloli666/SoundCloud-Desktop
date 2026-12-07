@@ -94,7 +94,8 @@ async fn tray_menu_rpcs_events_shell_and_url_work_end_to_end() {
     let fixture = common::start_custom(
         |_| {},
         move |setup| {
-            setup.tray = TrayConfig::custom(Box::new(driver_for_host), Some(event_rx));
+            setup.tray = TrayConfig::custom(Box::new(driver_for_host), Some(event_rx))
+                .with_data_dir(setup.data_dir.clone());
         },
     )
     .await;

@@ -6,37 +6,11 @@ use std::time::Duration;
 
 use reqwest::{Client, StatusCode};
 use sc_api::testing::{Server, endpoints};
-use sc_app::{PortError, Window};
+use sc_app::Window;
 use scd_host::{Host, Setup};
 use serde_json::{Value, json};
 
-struct PreviewWindow;
-
-impl Window for PreviewWindow {
-    fn minimize(&self) -> Result<(), PortError> {
-        Ok(())
-    }
-
-    fn toggle_maximize(&self) -> Result<(), PortError> {
-        Ok(())
-    }
-
-    fn close(&self) -> Result<(), PortError> {
-        Ok(())
-    }
-
-    fn start_drag(&self) -> Result<(), PortError> {
-        Ok(())
-    }
-
-    fn set_fullscreen(&self, _: bool) -> Result<(), PortError> {
-        Ok(())
-    }
-
-    fn is_fullscreen(&self) -> Result<bool, PortError> {
-        Ok(false)
-    }
-}
+use fixtures::settings::PreviewWindow;
 
 #[tokio::main]
 async fn main() {
@@ -47,7 +21,7 @@ async fn main() {
 
     let api = Server::start(fixtures::answer).await;
     let main_api = Server::start(fixtures::login::answer_main).await;
-    let closed = Server::closed().await;
+    let scrobble_api = Server::start(fixtures::settings::answer_scrobble).await;
     let theme_catalog = fixtures::themes::start_shipped_catalog().await;
     let news_server = fixtures::news::start_news_server().await;
     let updater = fixtures::login::start_updater().await;
@@ -76,21 +50,33 @@ async fn main() {
         .with_raw_base(theme_catalog.base.clone())
         .with_background_sync(false);
     setup.dialogs = fixtures::import::dialogs_config(dir.path());
+    setup.hotkeys = fixtures::settings::hotkeys_config();
+    setup.tray = fixtures::settings::tray_config(dir.path().to_path_buf());
+    setup.autostart = fixtures::settings::autostart_config();
+    setup.discord = fixtures::settings::discord_config();
+    setup.obs = scd_obs::ObsConfig::system();
     setup.silent = true;
     setup.scrobble = sc_scrobble::Endpoints {
-        lastfm_api: closed.clone(),
-        lastfm_auth_page: closed.clone(),
-        listenbrainz_api: closed.clone(),
-        listenbrainz_site: closed,
+        lastfm_api: scrobble_api.base.clone(),
+        lastfm_auth_page: scrobble_api.base.clone(),
+        listenbrainz_api: scrobble_api.base.clone(),
+        listenbrainz_site: scrobble_api.base.clone(),
     };
 
+    let obs_port = fixtures::settings::free_obs_port();
+    let window = Arc::new(PreviewWindow::new());
     let dev_ui = std::env::var("SCD_DEV_UI").ok();
-    let host = Host::start(setup, Arc::new(PreviewWindow), dev_ui.as_deref())
-        .await
-        .expect("start preview host");
+    let host = Host::start(
+        setup,
+        Arc::clone(&window) as Arc<dyn Window>,
+        dev_ui.as_deref(),
+    )
+    .await
+    .expect("start preview host");
+    window.bind(host.app().clone());
 
     fixtures::voice::bind_app(host.app().clone());
-    seed_live_state(&host).await;
+    seed_live_state(&host, obs_port).await;
 
     println!("MAIN: {}", host.issue_url());
     println!("TRAY: {}", host.issue_tray_url());
@@ -103,13 +89,14 @@ async fn main() {
         updater,
         news_server,
         theme_catalog,
+        scrobble_api,
         main_api,
         api,
         dir,
     ));
 }
 
-async fn seed_live_state(host: &Host) {
+async fn seed_live_state(host: &Host, obs_port: u16) {
     let main_url = host.issue_url();
     let (base, token) = main_url.split_once("/#t=").expect("main url token");
     let rpc = Rpc::connect(base, token).await;
@@ -185,7 +172,7 @@ async fn seed_live_state(host: &Host) {
     for (method, args) in fixtures::search::seed_rpcs() {
         rpc.call(method, args).await;
     }
-    for (method, args) in fixtures::settings::seed_rpcs() {
+    for (method, args) in fixtures::settings::seed_rpcs(obs_port) {
         rpc.call(method, args).await;
     }
     if fixtures::login::auto_update() {
@@ -244,6 +231,11 @@ async fn seed_live_state(host: &Host) {
         }
     }
     fixtures::queue::apply_env(host.app(), &tracks).await;
+    if std::env::var("SCD_PREVIEW_CLOSE_ASK").ok().as_deref() == Some("1") {
+        host.app()
+            .state::<scd_tray::TrayHandle>()
+            .set_close_preference(scd_tray::ClosePreference::Ask);
+    }
     tokio::time::sleep(Duration::from_millis(150)).await;
 }
 

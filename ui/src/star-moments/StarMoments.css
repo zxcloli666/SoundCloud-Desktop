@@ -3,7 +3,7 @@
   right: calc(var(--right-float, 0px) + 16px);
   bottom: calc(var(--dock-height, 84px) + 12px);
   z-index: 90;
-  width: min(340px, calc(100vw - 32px));
+  width: min(340px, calc(100% - 32px));
   animation: sm-rise 0.35s var(--ease-apple) both;
 }
 

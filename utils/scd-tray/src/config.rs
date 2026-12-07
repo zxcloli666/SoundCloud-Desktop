@@ -1,9 +1,11 @@
+use std::future::Future;
 use std::path::PathBuf;
+use std::pin::Pin;
 use std::sync::Arc;
 
 use tokio::sync::mpsc;
 
-use crate::action::{ClosePreference, LeftClickAction};
+use crate::action::{ClosePreference, ClosePromptAction, LeftClickAction};
 use crate::driver::{RawTrayEvent, TrayDriver};
 use crate::icon::TrayIconImage;
 use crate::manager::AvailabilityCallback;
@@ -11,6 +13,9 @@ use crate::menu::MenuState;
 use crate::platform::MainThread;
 
 const DEFAULT_TOOLTIP: &str = "SoundCloud Desktop";
+
+pub type CloseSaveFuture = Pin<Box<dyn Future<Output = Result<(), String>> + Send>>;
+pub type CloseSaveCallback = Arc<dyn Fn(ClosePromptAction) -> CloseSaveFuture + Send + Sync>;
 
 pub(crate) enum Backend {
     System,
@@ -31,6 +36,7 @@ pub struct TrayConfig {
     pub(crate) initial_menu: MenuState,
     pub(crate) data_dir: Option<PathBuf>,
     pub(crate) on_availability: Option<AvailabilityCallback>,
+    pub(crate) on_close_save: Option<CloseSaveCallback>,
 }
 
 impl TrayConfig {
@@ -45,6 +51,7 @@ impl TrayConfig {
             initial_menu: MenuState::default(),
             data_dir: None,
             on_availability: None,
+            on_close_save: None,
         }
     }
 
@@ -102,15 +109,17 @@ impl TrayConfig {
         self
     }
 
-    pub fn with_data_dir_if_unset(mut self, data_dir: PathBuf) -> Self {
-        if self.data_dir.is_none() {
-            self.data_dir = Some(data_dir);
-        }
+    pub fn on_availability(mut self, callback: impl Fn(bool) + Send + Sync + 'static) -> Self {
+        self.on_availability = Some(Arc::new(callback));
         self
     }
 
-    pub fn on_availability(mut self, callback: impl Fn(bool) + Send + Sync + 'static) -> Self {
-        self.on_availability = Some(Arc::new(callback));
+    pub fn on_close_save<F, Fut>(mut self, callback: F) -> Self
+    where
+        F: Fn(ClosePromptAction) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), String>> + Send + 'static,
+    {
+        self.on_close_save = Some(Arc::new(move |action| Box::pin(callback(action))));
         self
     }
 }

@@ -115,6 +115,15 @@ pub(crate) async fn reorder(app: App, args: OfflineReorderArgs) -> Result<(), Rp
 
 pub(crate) async fn start_cache_likes(app: App, _: ()) -> Result<usize, RpcError> {
     let controller = app.state::<OfflineController>().clone();
+    let needs_load = controller
+        .data
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .liked_tracks
+        .is_empty();
+    if needs_load {
+        controller.refresh_inventory(&app).await;
+    }
     let entries: Vec<Entry> = {
         let d = controller
             .data

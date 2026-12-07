@@ -22,7 +22,13 @@ import { UploadTrackDialog } from '../upload';
 import { VoiceHost } from '../voice';
 import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { BackToTop, PageOutlet } from './PageOutlet';
-import { KeybindingsModal, QueueDrawer, ThemeTryBar, ToastHost } from './ShellHosts';
+import {
+  ClosePromptModal,
+  KeybindingsModal,
+  QueueDrawer,
+  ThemeTryBar,
+  ToastHost,
+} from './ShellHosts';
 import { ShellRuntime } from './ShellRuntime';
 import { Sidebar } from './Sidebar';
 import { ThemeRuntime } from './ThemeRuntime';
@@ -149,6 +155,7 @@ export const AppShell = memo(function AppShell() {
       <ProfileScope id="toast-host">
         <ToastHost />
       </ProfileScope>
+      <ClosePromptModal />
       <OpenerOfferModal />
       <SessionRecoveryModal />
       <UpdateChecker />

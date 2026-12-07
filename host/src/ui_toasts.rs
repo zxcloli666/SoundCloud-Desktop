@@ -8,9 +8,12 @@ use sc_link::{PHONE_DONE_EVENT, PhoneDone, PhonePhase};
 use sc_local::{IMPORTED_EVENT as LOCAL_IMPORTED_EVENT, LocalImportOutcome, LocalImportResult};
 use sc_player::{NOTICE_EVENT as PLAYER_NOTICE_EVENT, NoticeKind, PlayerNotice};
 use sc_rooms::{NOTICE_EVENT as ROOMS_NOTICE_EVENT, RoomNotice, RoomNoticeKind};
-use scd_settings::{PERF_NOTICE_EVENT, PerfNotice, PerfNoticeKind};
+use scd_settings::{
+    PERF_NOTICE_EVENT, PerfNotice, PerfNoticeKind, SCALE_NOTICE_EVENT, ScaleNotice,
+};
 use scd_themes::NOTICE_EVENT as THEMES_NOTICE_EVENT;
 use scd_themes::slices::{ThemeNotice, ThemeNoticeKind};
+use scd_tray::{CLOSE_SAVE_FAILED_EVENT, CloseSaveFailedNotice};
 use serde_json::Value;
 
 use crate::ui_shell::{ToastCounts, ToastTone};
@@ -27,7 +30,9 @@ pub struct ToastSpec {
     pub action_label: Option<String>,
     pub undo_comment: Option<String>,
     pub import_link: Option<String>,
+    pub dedup_key: Option<String>,
     pub ttl: Option<Duration>,
+    pub always_show: bool,
 }
 
 impl ToastSpec {
@@ -43,7 +48,9 @@ impl ToastSpec {
             action_label: None,
             undo_comment: None,
             import_link: None,
+            dedup_key: None,
             ttl: None,
+            always_show: false,
         }
     }
 }
@@ -55,6 +62,10 @@ pub fn toast_from_event(store: &Store, name: &str, payload: &Value) -> Option<To
         ROOMS_NOTICE_EVENT => room_toast(serde_json::from_value(payload.clone()).ok()?),
         LOCAL_IMPORTED_EVENT => local_toast(serde_json::from_value(payload.clone()).ok()?),
         PERF_NOTICE_EVENT => perf_toast(serde_json::from_value(payload.clone()).ok()?),
+        SCALE_NOTICE_EVENT => scale_toast(serde_json::from_value(payload.clone()).ok()?),
+        CLOSE_SAVE_FAILED_EVENT => {
+            close_save_failed_toast(serde_json::from_value(payload.clone()).ok()?)
+        }
         LIBRARY_NOTICE_EVENT => library_toast(serde_json::from_value(payload.clone()).ok()?),
         PHONE_DONE_EVENT => phone_toast(serde_json::from_value(payload.clone()).ok()?),
         BULK_FINISHED_EVENT => bulk_toast(serde_json::from_value(payload.clone()).ok()?),
@@ -141,8 +152,30 @@ fn perf_toast(notice: PerfNotice) -> Option<ToastSpec> {
     };
     let mut spec = ToastSpec::simple(ToastTone::Info, format!("notice.perf.{kind_key}"), None);
     spec.action_route = Some("/settings".to_owned());
-    spec.action_key = Some("settings".to_owned());
+    spec.action_key = Some("perf_undo".to_owned());
+    spec.ttl = Some(Duration::from_millis(10_000));
     Some(spec)
+}
+
+fn scale_toast(notice: ScaleNotice) -> Option<ToastSpec> {
+    let mut spec = ToastSpec::simple(
+        ToastTone::Info,
+        "ui.scale".to_owned(),
+        Some(notice.ui_scale.to_string()),
+    );
+    spec.dedup_key = Some("ui-scale".to_owned());
+    spec.ttl = Some(Duration::from_millis(1400));
+    spec.always_show = true;
+    Some(spec)
+}
+
+fn close_save_failed_toast(notice: CloseSaveFailedNotice) -> Option<ToastSpec> {
+    let text = (!notice.reason.is_empty()).then_some(notice.reason);
+    Some(ToastSpec::simple(
+        ToastTone::Bad,
+        "tray.close_save_failed".to_owned(),
+        text,
+    ))
 }
 
 fn phone_toast(done: PhoneDone) -> Option<ToastSpec> {

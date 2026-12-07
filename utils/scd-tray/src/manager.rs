@@ -6,9 +6,10 @@ use tokio::sync::broadcast;
 use ts_rs::TS;
 
 use crate::action::{
-    CloseDecision, ClosePreference, LeftClickAction, TrayAction, TrayAnchor, TrayShellEvent,
-    decide_close,
+    CloseDecision, ClosePreference, CloseSaveFailedNotice, LeftClickAction, TrayAction, TrayAnchor,
+    TrayShellEvent, decide_close,
 };
+use crate::config::CloseSaveCallback;
 use crate::driver::{TrayBackend, TrayDriver};
 use crate::icon::TrayIconImage;
 use crate::menu::{MenuState, diff_menu, truncate_tooltip};
@@ -29,6 +30,7 @@ pub struct TrayStatus {
     pub reason: Option<String>,
     pub close_decision: CloseDecision,
     pub popover_open: bool,
+    pub close_prompt_open: bool,
 }
 
 pub(crate) struct State {
@@ -40,6 +42,7 @@ pub(crate) struct State {
     pub(crate) available: bool,
     pub(crate) reason: Option<String>,
     pub(crate) popover_open: bool,
+    pub(crate) close_prompt_open: bool,
     pub(crate) menu_dark: bool,
 }
 
@@ -49,11 +52,13 @@ pub(crate) struct Manager {
     pub(crate) state: Mutex<State>,
     slice: Slice<TrayStatus>,
     pub(crate) popover_event: Event<TrayAnchor>,
-    close_prompt_event: Event<()>,
+    pub(crate) close_prompt_event: Event<()>,
+    pub(crate) close_save_failed_event: Event<CloseSaveFailedNotice>,
     pub(crate) navigate_event: Event<OpenRouteArgs>,
     pub(crate) shell_tx: broadcast::Sender<TrayShellEvent>,
     pub(crate) on_action: ActionCallback,
     on_availability: Option<AvailabilityCallback>,
+    pub(crate) on_close_save: Option<CloseSaveCallback>,
     taskbar: Mutex<Option<TaskbarHandle>>,
     pub(crate) menu_panel: Mutex<Option<MenuPanelHandle>>,
     pub(crate) popover: PopoverState,
@@ -70,10 +75,12 @@ impl Manager {
         slice: Slice<TrayStatus>,
         popover_event: Event<TrayAnchor>,
         close_prompt_event: Event<()>,
+        close_save_failed_event: Event<CloseSaveFailedNotice>,
         navigate_event: Event<OpenRouteArgs>,
         shell_tx: broadcast::Sender<TrayShellEvent>,
         on_action: ActionCallback,
         on_availability: Option<AvailabilityCallback>,
+        on_close_save: Option<CloseSaveCallback>,
         popover: PopoverState,
     ) -> Self {
         let backend = driver.backend();
@@ -91,15 +98,18 @@ impl Manager {
                 available,
                 reason,
                 popover_open: false,
+                close_prompt_open: false,
                 menu_dark: true,
             }),
             slice,
             popover_event,
             close_prompt_event,
+            close_save_failed_event,
             navigate_event,
             shell_tx,
             on_action,
             on_availability,
+            on_close_save,
             taskbar: Mutex::new(None),
             menu_panel: Mutex::new(None),
             popover,
@@ -108,20 +118,6 @@ impl Manager {
 
     pub(crate) fn status(&self) -> TrayStatus {
         self.slice.get()
-    }
-
-    pub(crate) fn close_decision(&self) -> CloseDecision {
-        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        decide_close(state.close_preference, state.available)
-    }
-
-    pub(crate) fn request_close(&self) -> CloseDecision {
-        let decision = self.close_decision();
-        if decision == CloseDecision::Ask {
-            self.close_prompt_event.emit(&());
-            let _ = self.shell_tx.send(TrayShellEvent::AskClose);
-        }
-        decision
     }
 
     pub(crate) fn sync_menu(&self, next: MenuState) {
@@ -150,16 +146,6 @@ impl Manager {
     pub(crate) fn taskbar_state(&self) -> TaskbarState {
         let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         TaskbarState::from(&state.menu)
-    }
-
-    pub(crate) fn set_close_preference(&self, preference: ClosePreference) -> TrayStatus {
-        let next = {
-            let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            state.close_preference = preference;
-            self.snapshot(&state)
-        };
-        self.publish(next.clone());
-        next
     }
 
     pub(crate) fn set_left_click(&self, action: LeftClickAction) {
@@ -235,6 +221,9 @@ impl Manager {
             let changed = state.available != available;
             state.available = available;
             state.reason = if available { None } else { reason };
+            if !available {
+                state.close_prompt_open = false;
+            }
             (changed, self.snapshot(&state))
         };
         self.publish(next);
@@ -276,17 +265,18 @@ impl Manager {
         self.driver.shutdown();
     }
 
-    fn snapshot(&self, state: &State) -> TrayStatus {
+    pub(crate) fn snapshot(&self, state: &State) -> TrayStatus {
         TrayStatus {
             available: state.available,
             backend: self.backend,
             reason: state.reason.clone(),
             close_decision: decide_close(state.close_preference, state.available),
             popover_open: state.popover_open,
+            close_prompt_open: state.close_prompt_open,
         }
     }
 
-    fn publish(&self, next: TrayStatus) {
+    pub(crate) fn publish(&self, next: TrayStatus) {
         if self.slice.get() != next {
             self.slice.set(next);
         }

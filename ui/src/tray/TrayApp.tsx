@@ -3,7 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { PlayerClock, PlayerDeck, PlayerNow, Reaction } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import * as store from '../core/store';
-import { extrapolatePosition, useThemeLook } from '../ui';
+import { extrapolatePosition, useThemeCss, useThemeLook } from '../ui';
 import { DeckBezel } from './DeckBezel';
 import { DeckHeader } from './DeckHeader';
 import { DeckReactions } from './DeckReactions';
@@ -49,6 +49,7 @@ function startDrag(event: MouseEvent<HTMLDivElement>) {
 
 export function TrayApp() {
   useThemeLook();
+  useThemeCss('tray');
 
   const surface = useSlice(
     'settings.desktop',

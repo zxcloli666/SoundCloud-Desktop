@@ -20,6 +20,7 @@ use sc_app::{Builder, Event, Slice};
 use sc_store::{Doc, Error as StoreError, Store};
 use scd_keychain::{ChatError, KeychainHandle, Zeroizing};
 
+pub use args::ScaleNotice;
 pub use columns::{TRACK_COLUMN_MAX, TRACK_COLUMN_MIN, TrackColumnId, TrackColumns};
 pub use enums::{
     CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,
@@ -33,8 +34,8 @@ pub use normalize::{
 };
 pub use perf_probe::{
     PERF_NOTICE_EVENT, PROBE_DELAY_MS, PROBE_DURATION_MS, PerfNotice, PerfNoticeKind,
-    PerfProbeInput, PerfProbeOutcome, RESAMPLE_DELAY_MS, SLOW_FRAME_MS, SOFTWARE_RENDERER_PATTERNS,
-    TOAST_DURATION_MS, is_software_renderer,
+    PerfProbeInput, PerfProbeOutcome, PerfProbePlan, RESAMPLE_DELAY_MS, SLOW_FRAME_MS,
+    SOFTWARE_RENDERER_PATTERNS, TOAST_DURATION_MS, is_software_renderer,
 };
 pub use pins::{PinnedArtist, PinnedPlaylist};
 pub use secret::WALLHAVEN_API_KEY;
@@ -42,6 +43,7 @@ pub use storage::open;
 pub use types::DesktopSettings;
 
 pub const SLICE_KEY: &str = "settings.desktop";
+pub const SCALE_NOTICE_EVENT: &str = "settings.scale_changed";
 
 const LEGACY_FILE: &str = "sc-settings.json";
 
@@ -50,6 +52,7 @@ pub struct DesktopSettingsHandle {
     doc: Doc<DesktopSettings>,
     slice: Slice<DesktopSettings>,
     perf_notice: Event<PerfNotice>,
+    scale_notice: Event<ScaleNotice>,
     keychain: KeychainHandle,
     write_lock: Arc<Mutex<()>>,
 }
@@ -109,6 +112,14 @@ impl DesktopSettingsHandle {
             });
         }
         switched
+    }
+
+    pub fn perf_probe_plan(&self) -> PerfProbePlan {
+        self.doc.read(perf_probe::probe_plan)
+    }
+
+    pub(crate) fn emit_scale_notice(&self, ui_scale: u16) {
+        self.scale_notice.emit(&ScaleNotice { ui_scale });
     }
 
     pub fn apply_perf_probe(&self, input: &PerfProbeInput, is_linux: bool) -> PerfProbeOutcome {
@@ -262,10 +273,12 @@ pub fn register(
     let doc = open(store, keychain, Some(&legacy_path))?;
     let slice = app.slice(SLICE_KEY, doc.get());
     let perf_notice = app.event::<PerfNotice>(PERF_NOTICE_EVENT);
+    let scale_notice = app.event::<ScaleNotice>(SCALE_NOTICE_EVENT);
     let handle = DesktopSettingsHandle {
         doc,
         slice,
         perf_notice,
+        scale_notice,
         keychain: keychain.clone(),
         write_lock: Arc::new(Mutex::new(())),
     };

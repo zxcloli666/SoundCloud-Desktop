@@ -8,10 +8,6 @@ use crate::popover::{Point, Screen, ToggleDecision};
 use crate::rpc::OpenRouteArgs;
 
 impl Manager {
-    pub(crate) fn show_window(&self) {
-        let _ = self.shell_tx.send(TrayShellEvent::ShowWindow);
-    }
-
     pub(crate) fn toggle_popover(&self) {
         self.flip_popover_open();
         let anchor = TrayAnchor {
@@ -118,13 +114,6 @@ impl Manager {
         });
         let _ = self.shell_tx.send(TrayShellEvent::ShowWindow);
         let _ = self.shell_tx.send(TrayShellEvent::Navigate { route });
-    }
-
-    pub(crate) fn quit(&self) {
-        self.hide_menu_panel();
-        self.popover.persist();
-        let _ = self.shell_tx.send(TrayShellEvent::Quit);
-        (self.on_action)(TrayAction::Quit);
     }
 
     pub(crate) fn start_popover_drag(&self) {

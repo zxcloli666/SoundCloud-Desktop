@@ -27,6 +27,17 @@ pub fn show(app: &AppHandle) {
     });
 }
 
+pub fn hide(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(window) = handle.get_webview_window(MAIN) {
+            let _ = window.hide();
+            visibility::set_page_visible(&window, false);
+            report(&handle);
+        }
+    });
+}
+
 pub fn hide_to_tray(window: &tauri::Window) {
     let _ = window.hide();
     visibility::set_window_page_visible(window, false);
