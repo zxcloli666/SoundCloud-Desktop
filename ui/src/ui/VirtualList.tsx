@@ -132,6 +132,8 @@ export function VirtualList<T>({
     rangeRef.current = next;
     setRange(next);
   }, [total, stride, effectiveOverscan, useMainScroll]);
+  const updateRef = useRef(update);
+  updateRef.current = update;
 
   useLayoutEffect(() => {
     const el = scrollerRef.current;
@@ -207,8 +209,8 @@ export function VirtualList<T>({
     if (!el?.closest('[data-ui="main"]')) return;
     const pathname = normalizePathname(window.location.pathname);
     if (pathname === '/') return;
-    return bindScrollSync(el, 'listTop', pathname, () => update());
-  }, [useMainScroll, update]);
+    return bindScrollSync(el, 'listTop', pathname, () => updateRef.current());
+  }, [useMainScroll]);
 
   const totalHeight = Math.max(0, total * stride - gap);
 

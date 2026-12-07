@@ -180,21 +180,6 @@ impl Setup {
         }
     }
 
-    pub fn dev_api(&mut self, base: &str) {
-        if cfg!(debug_assertions) {
-            self.api.main = base.to_owned();
-            self.api.star = base.to_owned();
-            self.bases.api = base.to_owned();
-            self.bases.api_star = base.to_owned();
-        }
-    }
-
-    pub fn dev_chat(&mut self, origin: &str) {
-        if cfg!(debug_assertions) {
-            self.chat.origin = Some(origin.to_owned());
-        }
-    }
-
     pub fn on_main_thread(
         &mut self,
         dispatch: impl Fn(Box<dyn FnOnce() + Send>) + Send + Sync + 'static,

@@ -9,7 +9,7 @@ use scd_host::Setup;
 use scd_shell_native::{RunOptions, run};
 use scd_tray::TrayConfig;
 
-const USAGE: &str = "usage: scd-native-dev [--data-dir <path>] [--silent] [--no-tray] [extra args...]\nenv: SCD_DEV_UI, SC_DEV_API, SC_DEV_CHAT, SC_CHAT_DEV_OCK";
+const USAGE: &str = "usage: scd-native-dev [--data-dir <path>] [--silent] [--no-tray] [extra args...]\nenv: SCD_DEV_UI, SC_DEV_API, SC_DEV_PAY, SC_DEV_CHAT, SC_DEV_HEALTH, SC_DEV_FFMPEG, SC_CHAT_DEV_OCK";
 
 fn main() {
     let raw_args: Vec<String> = std::env::args().collect();
@@ -49,20 +49,7 @@ fn main() {
     if !no_tray {
         setup.tray = TrayConfig::system().with_data_dir(data_dir);
     }
-    if let Ok(api) = std::env::var("SC_DEV_API") {
-        setup.api.main = api.clone();
-        setup.api.star = api.clone();
-        setup.bases.api = api.clone();
-        setup.bases.api_star = api.clone();
-        setup.bases.stream = api.clone();
-        setup.bases.stream_star = api.clone();
-        setup.bases.storage = api.clone();
-        setup.bases.storage_star = api.clone();
-        setup.images_upstream = api;
-    }
-    if let Ok(chat) = std::env::var("SC_DEV_CHAT") {
-        setup.chat.origin = Some(chat);
-    }
+    setup.apply_dev_env();
 
     boot.apply_render_mode(&setup.data_dir);
     let mut diag = BootConfig::new(

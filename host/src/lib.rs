@@ -4,6 +4,7 @@ mod chat;
 mod chat_follow;
 mod configs;
 mod decrypt;
+mod dev;
 mod device;
 mod diag;
 mod drops;
