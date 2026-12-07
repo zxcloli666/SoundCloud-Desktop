@@ -1,8 +1,10 @@
 import { authEn } from '../locales/auth/en';
 import { chatEmbedsEn } from '../locales/chat/embeds/en';
 import { chatExtraEn } from '../locales/chat/extra/en';
+import { chatMediaEn } from '../locales/chat/media/en';
 import { chatPublicEn } from '../locales/chat/public/en';
 import { chatShellEn } from '../locales/chat/shell/en';
+import { chatStorageEn } from '../locales/chat/storage/en';
 import { chatThreadEn } from '../locales/chat/thread/en';
 import { collectionEn } from '../locales/collection/en';
 import { discoverEn } from '../locales/discover/en';
@@ -54,6 +56,8 @@ export const en = {
   ...chatShellEn,
   ...chatExtraEn,
   ...chatThreadEn,
+  ...chatMediaEn,
+  ...chatStorageEn,
   ...chatEmbedsEn,
   ...chatPublicEn,
 };

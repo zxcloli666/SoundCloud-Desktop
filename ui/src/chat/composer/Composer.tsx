@@ -1,22 +1,12 @@
-import {
-  type ChangeEvent,
-  type KeyboardEvent,
-  memo,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
+import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
-import {
-  EmojiButton,
-  MediaComposeSlot,
-  NewcomerRing,
-  NowPlayingButton,
-  SendButton,
-} from './ComposerControls';
+import { AttachButton } from '../media/AttachButton';
+import { handleComposerImagePaste } from '../media/pasteImages';
+import { ComposerMediaTray } from '../media/StagedAlbum';
+import { EmojiButton, NewcomerRing, NowPlayingButton, SendButton } from './ComposerControls';
 import { ComposerGate, isHardGate } from './ComposerGate';
 import { ComposerContext, ComposerEmbeds, MentionPopup } from './ComposerParts';
 import { composeDisplayEqual, findLastEditableMine, syncHeight } from './composeHelpers';
@@ -175,11 +165,19 @@ const ComposerInner = memo(function ComposerInner({
         }
         return;
       }
-      if (e.key === 'Escape' && compose && compose.mode !== 'new') {
-        e.preventDefault();
-        e.stopPropagation();
-        cancel();
-        return;
+      if (e.key === 'Escape' && compose) {
+        if (compose.mode !== 'new') {
+          e.preventDefault();
+          e.stopPropagation();
+          cancel();
+          return;
+        }
+        if (compose.album) {
+          e.preventDefault();
+          e.stopPropagation();
+          void rpc('ui.chat_album_cancel_start', { conv: convId }).catch(() => {});
+          return;
+        }
       }
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -187,6 +185,16 @@ const ComposerInner = memo(function ComposerInner({
       }
     },
     [compose, mentionIdx, mentionKey, pickMention, wrapSelection, convId, cancel, send],
+  );
+
+  const onPaste = useCallback(
+    (e: ClipboardEvent<HTMLTextAreaElement>) => {
+      if (!compose || compose.mode === 'edit') return;
+      if (handleComposerImagePaste(convId, compose.attachGate, compose.roomHost, e.clipboardData)) {
+        e.preventDefault();
+      }
+    },
+    [compose, convId],
   );
 
   if (!compose) return null;
@@ -206,10 +214,26 @@ const ComposerInner = memo(function ComposerInner({
         onCancel={cancel}
       />
       {compose.mode !== 'edit' && (
-        <ComposerEmbeds convId={convId} attached={compose.attachedEmbeds} links={compose.links} />
+        <>
+          <ComposerMediaTray
+            convId={convId}
+            preparing={compose.preparing}
+            attachMax={compose.attachMax}
+            attachFull={compose.attachFull}
+          />
+          <ComposerEmbeds convId={convId} attached={compose.attachedEmbeds} links={compose.links} />
+        </>
       )}
       <div className="ch-comp__bar">
-        {compose.mode !== 'edit' && <MediaComposeSlot convId={convId} />}
+        {compose.mode !== 'edit' && (
+          <AttachButton
+            convId={convId}
+            gate={compose.attachGate}
+            full={compose.attachFull}
+            roomHost={compose.roomHost}
+            disabled={compose.sending}
+          />
+        )}
         <textarea
           ref={areaRef}
           rows={1}
@@ -217,6 +241,7 @@ const ComposerInner = memo(function ComposerInner({
           onChange={onChange}
           onSelect={onSelect}
           onKeyDown={onKeyDown}
+          onPaste={onPaste}
           onCompositionStart={() => {
             composingRef.current = true;
           }}

@@ -118,7 +118,6 @@ export const tr: Messages = {
   searchHistory: 'Son aramalar',
   searchClearHistory: 'Temizle',
   searchUrlHint: 'Bağlantı',
-  pageSoonHint: 'Bu ekran sıradaki adımda gelecek',
   themeKeep: 'Koru',
   themeRevert: 'Geri al',
   kbTitle: 'Klavye kısayolları',

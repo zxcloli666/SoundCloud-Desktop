@@ -34,21 +34,8 @@ pub use crate::ui_chat::{
     UI_CHAT_OPEN_EVENT, UI_CHAT_PEOPLE_KEY, UI_CHAT_RELOGIN_KEY, UI_CHAT_SHELL_KEY,
     UI_CHAT_TIME_FAMILY, UI_CHAT_TOASTS_KEY,
 };
-pub use crate::ui_chat_thread::{
-    ChatAddMembersMode, ChatAddMembersOpenArg, ChatAddMembersToggleArg, ChatAddMembersView,
-    ChatConvIdArg, ChatDeleteMsgView, ChatEmbedCodeArg, ChatEmbedPlayPlaylistArg,
-    ChatEmbedPlayTrackArg, ChatEmbedQueueTrackArg, ChatEmbedUrnArg, ChatEmbedWatchRoomArg,
-    ChatForwardView, ChatInfoOpenArg, ChatInfoTab, ChatInfoTabArg, ChatInfoView,
-    ChatInviteCopyDoneArg, ChatInviteJoinLinkArg, ChatInviteRevokeUiArg, ChatLinkConfirmView,
-    ChatLinkOpenArg, ChatMemberRemoveUiArg, ChatMemberRoleUiArg, ChatMsgDeleteConfirmArg,
-    ChatMsgPinUiArg, ChatMsgReactUiArg, ChatMsgTargetArg, ChatPublicLogLiftArg,
-    ChatPublicLogRowView, ChatPublicLogView, ChatPublicQuickModArg, ChatQueryArg,
-    ChatRoomPreviewView, ChatSanctionKind, ChatSanctionOpenArg, ChatSanctionSubmitArg,
-    ChatSanctionView, ChatShareOpenEmbedArg, ChatShareOpenUrnArg, ChatShareSendArg,
-    ChatShareTargetView, ChatShareUiView, ChatThreadClockView, ChatThreadModalsView,
-    ChatThreadTtlArg, UI_CHAT_PUBLIC_LOG_KEY, UI_CHAT_ROOM_PREVIEW_FAMILY, UI_CHAT_SHARE_KEY,
-    UI_CHAT_THREAD_CLOCK_KEY, UI_CHAT_THREAD_MODALS_KEY,
-};
+pub use crate::ui_chat_media::*;
+pub use crate::ui_chat_thread::*;
 pub use crate::ui_collection::{
     CollectionExportFormatArgs, CollectionLikeView, CollectionPlayView, CollectionSaveView,
     CollectionTrackItem,

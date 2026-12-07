@@ -1,8 +1,10 @@
 import { authTr } from '../locales/auth/tr';
 import { chatEmbedsTr } from '../locales/chat/embeds/tr';
 import { chatExtraTr } from '../locales/chat/extra/tr';
+import { chatMediaTr } from '../locales/chat/media/tr';
 import { chatPublicTr } from '../locales/chat/public/tr';
 import { chatShellTr } from '../locales/chat/shell/tr';
+import { chatStorageTr } from '../locales/chat/storage/tr';
 import { chatThreadTr } from '../locales/chat/thread/tr';
 import { collectionTr } from '../locales/collection/tr';
 import { discoverTr } from '../locales/discover/tr';
@@ -55,6 +57,8 @@ const tr: Messages = {
   ...chatShellTr,
   ...chatExtraTr,
   ...chatThreadTr,
+  ...chatMediaTr,
+  ...chatStorageTr,
   ...chatEmbedsTr,
   ...chatPublicTr,
 };

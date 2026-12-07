@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { CacheClearKind } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { DatabaseIcon, DownloadIcon, formatBytes, Meter, Switch } from '../../ui';
+import { DatabaseIcon, DownloadIcon, Meter, Switch, useFormatBytes } from '../../ui';
 import {
   SettingsBlock,
   SettingsButton,
@@ -119,6 +119,7 @@ const HoverPreloadRow = memo(function HoverPreloadRow() {
 
 const CacheCard = memo(function CacheCard() {
   const t = useT();
+  const formatBytes = useFormatBytes();
   const audioBytes = useSlice('ui.settings_storage', (s) => s?.audioBytes ?? 0);
   const likedBytes = useSlice('ui.settings_storage', (s) => s?.likedBytes ?? 0);
   const imageBytes = useSlice('ui.settings_storage', (s) => s?.imageBytes ?? 0);

@@ -9,6 +9,9 @@ import { DeleteChatDialog } from './DeleteChatDialog';
 import { DeviceAlertHost } from './DeviceAlertHost';
 import { DockResizeHandle } from './DockResizeHandle';
 import { DockTabs } from './DockTabs';
+import { LightboxHost } from './media/Lightbox';
+import { GateNoteHost } from './media/StarPreview';
+import { UploadTray } from './media/UploadTray';
 import { NewChatSheet } from './NewChatSheet';
 import {
   chatPath,
@@ -25,6 +28,7 @@ import {
 } from './openChat';
 import { ReportSheet } from './ReportSheet';
 import { SharePickerHost } from './share/SharePickerHost';
+import { UndoToast } from './storage/UndoToast';
 import { ThreadSlot } from './ThreadSlot';
 import { ThreadModalsHost } from './thread/ThreadModalsHost';
 import './chat-shell.css';
@@ -45,6 +49,12 @@ import './chat-modals.css';
 import './chat-gate.css';
 import './chat-devices.css';
 import './chat-toasts.css';
+import './chat-media.css';
+import './chat-upload.css';
+import './chat-tray.css';
+import './chat-lightbox.css';
+import './chat-gallery.css';
+import './storage/chat-storage-overlays.css';
 
 const OVERLAY_GAP = 48;
 const OVERLAY_EDGE = 8;
@@ -62,7 +72,10 @@ const DockList = memo(function DockList() {
   }, []);
 
   return (
-    <ConversationList variant="dock" selectedId={null} onOpen={onOpen} onOpenRoom={onOpenRoom} />
+    <>
+      <ConversationList variant="dock" selectedId={null} onOpen={onOpen} onOpenRoom={onOpenRoom} />
+      <UploadTray place="dock" />
+    </>
   );
 });
 
@@ -142,6 +155,9 @@ const ChatHosts = memo(function ChatHosts() {
       <DeviceAlertHost />
       <ThreadModalsHost />
       <SharePickerHost />
+      <LightboxHost />
+      <GateNoteHost />
+      <UndoToast />
     </>
   );
 });

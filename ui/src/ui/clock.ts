@@ -63,14 +63,6 @@ export function formatDurationLong(ms: number): string {
   return `${Math.max(1, Math.floor(ms / 1000))}s`;
 }
 
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
-  if (bytes >= 1_073_741_824) return `${(bytes / 1_073_741_824).toFixed(1)} GB`;
-  if (bytes >= 1_048_576) return `${Math.round(bytes / 1_048_576)} MB`;
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${Math.round(bytes)} B`;
-}
-
 export function formatDateShort(iso: string | null | undefined, lang = 'en'): string {
   if (!iso) return '';
   const parsed = Date.parse(iso);

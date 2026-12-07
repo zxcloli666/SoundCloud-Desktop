@@ -3,75 +3,34 @@ import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { navigate } from '../router';
 import { CloseIcon, ImageIcon, PlusIcon, SearchIcon } from '../ui';
+import { QuotaRing } from './storage/QuotaRing';
 
 const SEARCH_MIN = 2;
-
-const QuotaRing = memo(function QuotaRing({
-  used,
-  quota,
-  size,
-}: {
-  used: number;
-  quota: number;
-  size: number;
-}) {
-  const stroke = 2.2;
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const ratio = quota > 0 ? Math.min(1, Math.max(0, used / quota)) : 0;
-
-  return (
-    <svg
-      data-ui="chat-quota-ring"
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      style={{ transform: 'rotate(-90deg)' }}
-      aria-hidden="true"
-    >
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        fill="none"
-        stroke="rgb(var(--ink) / 0.14)"
-        strokeWidth={stroke}
-      />
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={stroke}
-        strokeLinecap="round"
-        strokeDasharray={`${c * ratio} ${c}`}
-      />
-    </svg>
-  );
-});
 
 const StorageButton = memo(function StorageButton({ big }: { big: boolean }) {
   const t = useT();
   const ready = useSlice('ui.chat_shell', (s) => s?.phase === 'ready');
-  const mediaEnabled = useSlice('ui.chat_shell', (s) => s?.mediaEnabled ?? false);
-  const used = useSlice('ui.chat_shell', (s) => s?.storageUsed ?? 0);
-  const quota = useSlice('ui.chat_shell', (s) => s?.storageQuota ?? 0);
-  const full = useSlice('ui.chat_shell', (s) => s?.storageFull ?? false);
-  if (!ready || !mediaEnabled) return null;
+  const meter = useSlice('ui.chat_storage_meter', (m) => m);
+  if (!ready || !meter?.enabled) return null;
 
   const label = t('chStorageTitle');
   return (
     <button
       type="button"
       data-ui="chat-storage-button"
-      data-full={full ? '' : undefined}
+      data-full={meter.full ? '' : undefined}
       onClick={() => navigate('/chats/storage')}
       title={label}
       aria-label={label}
       className={big ? 'ch-storage-btn' : 'ch-storage-btn ch-storage-btn--sm'}
     >
-      <QuotaRing used={used} quota={quota} size={big ? 26 : 22} />
+      <QuotaRing
+        shareMilli={meter.shareMilli}
+        tone={meter.ringTone}
+        heat={meter.ringHeat}
+        size={big ? 26 : 22}
+        stroke={2.2}
+      />
       <ImageIcon size={big ? 11 : 10} className="ch-storage-btn__ico" />
     </button>
   );

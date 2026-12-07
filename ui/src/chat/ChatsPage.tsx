@@ -6,6 +6,7 @@ import { ChatGate } from './ChatGate';
 import { ChatsGlow } from './ChatsGlow';
 import { ConversationList } from './ConversationList';
 import { EmptyThread } from './EmptyThread';
+import { UploadTray } from './media/UploadTray';
 import { NewsThread } from './NewsThread';
 import { chatPath, DOCK_ROOM, NEWS_ID } from './openChat';
 import { ThreadSlot } from './ThreadSlot';
@@ -27,6 +28,12 @@ import './chat-modals.css';
 import './chat-gate.css';
 import './chat-devices.css';
 import './chat-toasts.css';
+import './chat-media.css';
+import './chat-upload.css';
+import './chat-tray.css';
+import './chat-lightbox.css';
+import './chat-gallery.css';
+import './storage/chat-storage-overlays.css';
 
 function Panel({ className, children }: { className: string; children: ReactNode }) {
   return (
@@ -88,6 +95,7 @@ export const ChatsPage = memo(function ChatsPage({ selectedId }: { selectedId?: 
                   showNews={newsVisible}
                   serverReady={serverOpen}
                 />
+                {!selected && <UploadTray place="dock" />}
               </Panel>
               <Panel
                 className={selected ? 'ch-panel--thread' : 'ch-panel--thread is-hidden-narrow'}

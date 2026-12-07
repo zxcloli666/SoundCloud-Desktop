@@ -1,8 +1,10 @@
 import { authEs } from '../locales/auth/es';
 import { chatEmbedsEs } from '../locales/chat/embeds/es';
 import { chatExtraEs } from '../locales/chat/extra/es';
+import { chatMediaEs } from '../locales/chat/media/es';
 import { chatPublicEs } from '../locales/chat/public/es';
 import { chatShellEs } from '../locales/chat/shell/es';
+import { chatStorageEs } from '../locales/chat/storage/es';
 import { chatThreadEs } from '../locales/chat/thread/es';
 import { collectionEs } from '../locales/collection/es';
 import { discoverEs } from '../locales/discover/es';
@@ -55,6 +57,8 @@ const es: Messages = {
   ...chatShellEs,
   ...chatExtraEs,
   ...chatThreadEs,
+  ...chatMediaEs,
+  ...chatStorageEs,
   ...chatEmbedsEs,
   ...chatPublicEs,
 };

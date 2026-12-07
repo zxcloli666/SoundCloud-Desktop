@@ -1,36 +1,12 @@
 use sc_chat::envelope::Post;
-use sc_chat::sc_chat_wire::proto::{Attachment, Thumb};
 use sc_chat::store::{StoredContent, StoredMessage};
 use sc_chat::testkit::{ME, PEER_DEVICE};
 use sc_chat::{Forwarded, MessageClass, Millis, RichText, Span, SpanKind, SystemEvent, SystemKind};
-use uuid::Uuid;
 
 use super::chat_data::{conv_id, user_id};
+use super::chat_media::attachment_for;
 use super::chat_thread_data::{edit, make_post, msg_id, pin, plain, react};
 use super::chat_thread_embeds::sample_track_embed;
-
-fn sample_attachment(id: u128, thumb_id: u128, size: u32) -> Attachment {
-    Attachment {
-        media_id: Uuid::from_u128(id).to_string(),
-        kind: 1,
-        mime: "image/jpeg".to_owned(),
-        key: vec![0x11; 32],
-        nonce: vec![0x22; 24],
-        sha256_cipher: vec![0x33; 32],
-        size: u64::from(size),
-        w: 1200,
-        h: 800,
-        thumb: Some(Thumb {
-            media_id: Uuid::from_u128(thumb_id).to_string(),
-            key: vec![0x44; 32],
-            nonce: vec![0x55; 24],
-            size: 8_000,
-            w: 320,
-            h: 213,
-        }),
-        ..Attachment::default()
-    }
-}
 
 pub fn build_conv1(now: Millis, out: &mut Vec<StoredMessage>) {
     let c = conv_id(1);
@@ -166,10 +142,34 @@ pub fn build_conv1(now: Millis, out: &mut Vec<StoredMessage>) {
         None,
         Post {
             attachments: vec![
-                sample_attachment(0xAA01, 0xAB01, 120_000),
-                sample_attachment(0xAA02, 0xAB02, 98_000),
+                attachment_for(1),
+                attachment_for(2),
+                attachment_for(3),
+                attachment_for(4),
             ],
             ..plain("Patchbay photos from the studio")
+        },
+    ));
+    out.push(make_post(
+        c,
+        17,
+        ME,
+        now - 640_000,
+        None,
+        Post {
+            attachments: vec![attachment_for(5)],
+            ..plain("")
+        },
+    ));
+    out.push(make_post(
+        c,
+        18,
+        &peer,
+        now - 420_000,
+        None,
+        Post {
+            attachments: vec![attachment_for(6), attachment_for(7), attachment_for(8)],
+            ..plain("Evening lighting check on the decks")
         },
     ));
     out.push(StoredMessage {

@@ -1,29 +1,12 @@
 import { memo, type ReactNode, type RefObject, Suspense, useEffect, useState } from 'react';
-import { rpc, useSlice } from '../core';
-import { type MessageKey, useT } from '../i18n';
-import { goBack, navigate, type RouteMatch, startupPath, useCanGoBack, useRoute } from '../router';
-import {
-  ArrowUpIcon,
-  ChatsIcon,
-  ClockIcon,
-  CompassIcon,
-  DiscIcon,
-  DownloadIcon,
-  Empty,
-  Header,
-  HomeIcon,
-  LibraryIcon,
-  MomentsIcon,
-  MusicNoteIcon,
-  SearchIcon,
-  SettingsIcon,
-  StarIcon,
-  UserIcon,
-  WaveIcon,
-} from '../ui';
+import { useSlice } from '../core';
+import { useT } from '../i18n';
+import { navigate, type RouteMatch, startupPath, useRoute } from '../router';
+import { ArrowUpIcon } from '../ui';
 import {
   albumPage,
   artistPage,
+  chatStoragePage,
   chatsPage,
   discoverPage,
   homePage,
@@ -41,64 +24,7 @@ import {
 } from './lazyPages';
 import './PageOutlet.css';
 
-type RouteInfo = { titleKey: MessageKey; icon: ReactNode; detail?: string };
-
-function infoForRoute(route: Exclude<RouteMatch, { kind: 'index' }>): RouteInfo {
-  switch (route.kind) {
-    case 'home':
-      return { titleKey: 'navHome', icon: <HomeIcon size={20} /> };
-    case 'moments':
-      return { titleKey: 'navMoments', icon: <MomentsIcon size={20} /> };
-    case 'search':
-      return { titleKey: 'navSearch', icon: <SearchIcon size={20} /> };
-    case 'library':
-      return { titleKey: 'navLibrary', icon: <LibraryIcon size={20} /> };
-    case 'librarySection': {
-      const map: Record<string, MessageKey> = {
-        history: 'quickHistory',
-        likes: 'quickLikes',
-        superlikes: 'quickSuperlikes',
-        playlists: 'quickPlaylists',
-        following: 'quickFollowing',
-        stats: 'quickStats',
-        dislikes: 'quickDislikes',
-      };
-      return {
-        titleKey: map[route.section] ?? 'navLibrary',
-        icon: route.section === 'history' ? <ClockIcon size={20} /> : <LibraryIcon size={20} />,
-      };
-    }
-    case 'offline':
-      return { titleKey: 'navOffline', icon: <DownloadIcon size={20} /> };
-    case 'track':
-      return { titleKey: 'navTrack', icon: <MusicNoteIcon size={20} />, detail: route.urn };
-    case 'playlist':
-      return { titleKey: 'navPlaylist', icon: <MusicNoteIcon size={20} />, detail: route.urn };
-    case 'user':
-      return { titleKey: 'navProfile', icon: <UserIcon size={20} />, detail: route.urn };
-    case 'artist':
-      return { titleKey: 'navArtist', icon: <UserIcon size={20} />, detail: route.id };
-    case 'album':
-      return { titleKey: 'navAlbum', icon: <DiscIcon size={20} />, detail: route.id };
-    case 'discover':
-      return { titleKey: 'navDiscover', icon: <CompassIcon size={20} /> };
-    case 'star':
-      return { titleKey: 'starTitle', icon: <StarIcon size={20} filled /> };
-    case 'recap':
-      return { titleKey: 'navRecap', icon: <WaveIcon size={20} /> };
-    case 'settings':
-      return { titleKey: 'navSettings', icon: <SettingsIcon size={20} /> };
-    case 'chats':
-    case 'chatStorage':
-      return {
-        titleKey: 'navChats',
-        icon: <ChatsIcon size={20} />,
-        detail: route.kind === 'chats' ? route.id : 'storage',
-      };
-  }
-}
-
-function renderPage(route: Exclude<RouteMatch, { kind: 'index' }>): ReactNode | null {
+function renderPage(route: Exclude<RouteMatch, { kind: 'index' }>): ReactNode {
   if (route.kind === 'home') {
     const C = homePage.sync() ?? homePage.Component;
     return <C />;
@@ -163,13 +89,16 @@ function renderPage(route: Exclude<RouteMatch, { kind: 'index' }>): ReactNode | 
     const C = chatsPage.sync() ?? chatsPage.Component;
     return <C selectedId={route.id} />;
   }
-  return null;
+  if (route.kind === 'chatStorage') {
+    const C = chatStoragePage.sync() ?? chatStoragePage.Component;
+    return <C />;
+  }
+  const exhaustive: never = route;
+  return exhaustive;
 }
 
 export const PageOutlet = memo(function PageOutlet() {
-  const t = useT();
   const route = useRoute();
-  const canBack = useCanGoBack();
   const loggedIn = useSlice('auth.session', (s) => s?.loggedIn ?? true);
   const offlineBypass = useSlice('api.hosts', (h) => h?.offlineBypass ?? false);
   const startup = useSlice('settings.desktop', (s) => s?.startupPage);
@@ -193,37 +122,7 @@ export const PageOutlet = memo(function PageOutlet() {
 
   if (route.kind === 'index') return null;
 
-  const page = renderPage(route);
-  if (page !== null) {
-    return <Suspense fallback={null}>{page}</Suspense>;
-  }
-
-  const info = infoForRoute(route);
-  const title = t(info.titleKey);
-
-  return (
-    <section data-ui="page" data-page={route.page} className="sh-page">
-      <Header
-        title={title}
-        subtitle={info.detail}
-        icon={info.icon}
-        onBack={canBack ? goBack : undefined}
-        backLabel={t('back')}
-      />
-      <div className="sh-page__body">
-        <Empty
-          icon={info.icon}
-          title={title}
-          hint={t('pageSoonHint')}
-          actionLabel={t('playWave')}
-          actionIcon={<WaveIcon size={14} />}
-          onAction={() => void rpc('library.play_station', { station: 'wave' }).catch(() => {})}
-          secondaryLabel={t('navHome')}
-          onSecondary={() => navigate('/home')}
-        />
-      </div>
-    </section>
-  );
+  return <Suspense fallback={null}>{renderPage(route)}</Suspense>;
 });
 
 export const BackToTop = memo(function BackToTop({

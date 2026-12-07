@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { ChatSettings as ChatSettingsData } from '../core/gen/rpc';
-import { useT } from '../i18n';
+import { useLang, useT } from '../i18n';
 import { navigate } from '../router';
 import { SettingsButton, SettingsCard, SettingsRow } from '../settings/primitives';
 import {
@@ -19,6 +19,7 @@ import {
 } from '../ui';
 import { keyStorageKey, openUserProfile } from './format';
 import { ResetKeysDialog } from './KeychainCard';
+import { QuotaRing } from './storage/QuotaRing';
 
 export const DockHotkeyCard = memo(function DockHotkeyCard() {
   const t = useT();
@@ -161,10 +162,9 @@ export const BlockedCard = memo(function BlockedCard({
 
 export const StorageEntryCard = memo(function StorageEntryCard() {
   const t = useT();
-  const used = useSlice('ui.chat_shell', (s) => s?.storageUsed ?? 0);
-  const quota = useSlice('ui.chat_shell', (s) => s?.storageQuota ?? 0);
-  const mediaEnabled = useSlice('ui.chat_shell', (s) => s?.mediaEnabled ?? false);
-  if (!mediaEnabled) return null;
+  const lang = useLang();
+  const meter = useSlice('ui.chat_storage_meter', (m) => m);
+  if (!meter?.enabled) return null;
 
   return (
     <div data-ui="chat-storage-entry">
@@ -172,12 +172,26 @@ export const StorageEntryCard = memo(function StorageEntryCard() {
         <SettingsRow
           title={t('chStorageLine')}
           desc={
-            quota > 0
-              ? t('chStorageUsed', { used: formatBytes(used), quota: formatBytes(quota) })
+            meter.quota > 0
+              ? t('chStorageUsed', {
+                  used: formatBytes(meter.used, lang),
+                  quota: formatBytes(meter.quota, lang),
+                })
               : undefined
           }
         >
-          <SettingsButton label={t('chStorageOpen')} onClick={() => navigate('/chats/storage')} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            {meter.quota > 0 && (
+              <QuotaRing
+                shareMilli={meter.shareMilli}
+                tone={meter.ringTone}
+                heat={meter.ringHeat}
+                size={28}
+                stroke={2.6}
+              />
+            )}
+            <SettingsButton label={t('chStorageOpen')} onClick={() => navigate('/chats/storage')} />
+          </div>
         </SettingsRow>
       </SettingsCard>
     </div>

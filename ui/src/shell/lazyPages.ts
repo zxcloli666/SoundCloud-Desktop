@@ -73,6 +73,9 @@ export const userPage = makeLazy<{ urn: string }>('user', () =>
 export const chatsPage = makeLazy<{ selectedId?: string }>('chats', () =>
   import('../chat/ChatsPage').then((m) => ({ default: m.ChatsPage })),
 );
+export const chatStoragePage = makeLazy<Record<string, never>>('chatStorage', () =>
+  import('../chat/storage/ChatStoragePage').then((m) => ({ default: m.ChatStoragePage })),
+);
 export const loginPage = makeLazy<Record<string, never>>('login', () =>
   import('../auth/LoginPage').then((m) => ({ default: m.LoginPage })),
 );
@@ -116,6 +119,8 @@ export function preloadRoute(pathname: string): Promise<unknown> {
       return userPage.load();
     case 'chats':
       return chatsPage.load();
+    case 'chatStorage':
+      return chatStoragePage.load();
     default:
       return Promise.resolve();
   }

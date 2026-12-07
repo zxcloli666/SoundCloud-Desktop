@@ -6,11 +6,11 @@ import {
   CheckIcon,
   ChevronDownIcon,
   CloseIcon,
-  formatBytes,
   LockIcon,
   Menu,
   MenuItem,
   TrashIcon,
+  useFormatBytes,
 } from '../ui';
 import './StorageModule.css';
 import './StorageCta.css';
@@ -89,6 +89,7 @@ const CacheLikesCta = memo(function CacheLikesCta({ remaining }: { remaining: nu
 
 export const StorageModule = memo(function StorageModule() {
   const t = useT();
+  const formatBytes = useFormatBytes();
   const storage = useSlice('ui.offline_storage', (s) => s);
   const [confirmClear, setConfirmClear] = useState(false);
   const [limitOpen, setLimitOpen] = useState(false);
@@ -120,7 +121,7 @@ export const StorageModule = memo(function StorageModule() {
   const formatLimitOption = (mb: number) => {
     if (mb < 0) return t('offLimitOff');
     if (mb === 0) return t('offLimitUnlimited');
-    return `${mb / 1024} GB`;
+    return formatBytes(mb * 1024 * 1024);
   };
 
   const onClearClick = useCallback(() => {

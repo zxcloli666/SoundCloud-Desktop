@@ -1,0 +1,254 @@
+.ch-blur-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.ch-blur-img.is-zoom-md {
+  transform: scale(1.05);
+}
+
+.ch-blur-img.is-zoom-lg {
+  transform: scale(1.1);
+}
+
+.ch-motion-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+}
+
+.ch-motion-img.is-cover {
+  object-fit: cover;
+}
+
+.ch-motion-img.is-contain {
+  object-fit: contain;
+}
+
+.ch-prog-ring {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.ch-prog-ring.is-spin {
+  animation: ch-media-spin 1s linear infinite;
+}
+
+.ch-prog-ring__arc {
+  transition: stroke-dasharray 140ms linear;
+}
+
+@keyframes ch-media-spin {
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+@keyframes ch-media-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.ch-media-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--ink) / 0.04) 25%,
+    rgb(var(--ink) / 0.1) 50%,
+    rgb(var(--ink) / 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: ch-media-shimmer 1.4s ease-in-out infinite;
+}
+
+.ch-media-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ch-media-face__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.ch-media-face__img.is-ready {
+  opacity: 1;
+}
+
+.ch-media-gif {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  border-radius: 6px;
+  background: rgb(var(--paper) / 0.72);
+  padding: 2px 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.ch-media-gone {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.45);
+  padding: 10px;
+  text-align: center;
+}
+
+.ch-media-gone__label {
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.ch-media-gone__retry,
+.ch-media-fail-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--paper) / 0.72);
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.ch-media-fail-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+}
+
+.ch-bub.is-media-only {
+  padding: 4px;
+}
+
+.ch-media-bub {
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.ch-media-bub.is-solo {
+  margin: 0;
+}
+
+.ch-media-bub__foot {
+  margin-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ch-album {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgb(var(--ink) / 0.05);
+}
+
+.ch-album__tile {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ch-album__tile:disabled {
+  cursor: default;
+}
+
+.ch-album__tile:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  z-index: 4;
+}
+
+.ch-album__tile--up {
+  cursor: default;
+}
+
+.ch-album__scrim {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.42);
+  color: #fff;
+}
+
+.ch-album__scrim.is-failed {
+  background: rgb(185 28 28 / 0.56);
+}
+
+.ch-album__tile-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  display: flex;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.62);
+  color: #fff;
+}
+
+.ch-album__meta-pill {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 3;
+  pointer-events: none;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgb(16 16 20 / 0.68);
+  padding: 2px 7px;
+  color: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.ch-album__meta-pill .ch-bub__meta,
+.ch-album__meta-pill .ch-bub__time {
+  color: rgb(255 255 255 / 0.9);
+}

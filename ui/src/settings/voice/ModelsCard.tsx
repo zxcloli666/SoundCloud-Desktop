@@ -2,8 +2,14 @@ import { memo, type ReactNode } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { VoiceModelId, VoiceModelInfo } from '../../core/gen/rpc';
 import { type MessageKey, useT } from '../../i18n';
-import { AudioLinesIcon, CheckIcon, CloseIcon, DownloadIcon, TrashIcon } from '../../ui';
-import { useFormatBytes } from '../../voice/format';
+import {
+  AudioLinesIcon,
+  CheckIcon,
+  CloseIcon,
+  DownloadIcon,
+  TrashIcon,
+  useFormatBytes,
+} from '../../ui';
 import { VxBrain, VxDrive, VxEar } from '../../voice/icons';
 import { VOICES } from '../../voice/voices';
 import { SettingsButton, SettingsCard } from '../primitives';

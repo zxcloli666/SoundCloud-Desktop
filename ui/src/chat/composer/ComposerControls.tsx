@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { rpc, usePageVisible, useSlice } from '../../core';
 import type { ComposeMode } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
-import { CheckIcon, DiscIcon, ImagePlusIcon, SendIcon } from '../../ui';
+import { CheckIcon, DiscIcon, SendIcon } from '../../ui';
 import { osEmojiShortcut, tPlural } from '../threadFormat';
 import { SmileIcon } from '../threadIcons';
 
@@ -181,23 +181,6 @@ export const SendButton = memo(function SendButton({
       className={canSend ? 'ch-comp__send is-ready' : 'ch-comp__send'}
     >
       {mode === 'edit' ? <CheckIcon size={16} /> : <SendIcon size={15} />}
-    </button>
-  );
-});
-
-export const MediaComposeSlot = memo(function MediaComposeSlot({ convId }: { convId: string }) {
-  const t = useT();
-  return (
-    <button
-      type="button"
-      data-ui="chat-media-attach-slot"
-      data-conv={convId}
-      title={t('chSlotMediaAttachTitle')}
-      aria-label={t('chSlotMediaAttachTitle')}
-      disabled
-      className="ch-icon-round ch-comp__slot-btn"
-    >
-      <ImagePlusIcon size={16} />
     </button>
   );
 });

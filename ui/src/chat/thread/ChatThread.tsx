@@ -3,6 +3,8 @@ import { rpc, useSlice } from '../../core';
 import { ProfileScope } from '../../core/profile';
 import { Composer } from '../composer/Composer';
 import { InfoSheet } from '../info/InfoSheet';
+import { ThreadDrop } from '../media/ThreadDrop';
+import { UploadTray } from '../media/UploadTray';
 import { PublicGate, PublicSanctionBar } from '../public/PublicGate';
 import { RequestBar } from '../RequestsList';
 import { PinnedBar } from './PinnedBar';
@@ -123,6 +125,7 @@ export const ChatThread = memo(function ChatThread({
         className={infoOpen ? 'ch-thread has-info' : 'ch-thread'}
       >
         {conversationId && <ThreadBackdropSlot convId={conversationId} />}
+        {conversationId && <ThreadDrop convId={conversationId} />}
         <div className="ch-thread__col">
           <ThreadHeader
             convId={conversationId}
@@ -138,6 +141,7 @@ export const ChatThread = memo(function ChatThread({
             <PinnedBar convId={conversationId} onJump={onJump} />
           )}
           <div className="ch-thread__main">{body}</div>
+          {conversationId && <UploadTray currentConvId={conversationId} place="thread" />}
           {conversationId &&
             !publicGate &&
             load === 'ready' &&

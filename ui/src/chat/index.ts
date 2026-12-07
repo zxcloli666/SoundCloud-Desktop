@@ -14,3 +14,4 @@ export {
   useOpenRoomChat,
 } from './openChat';
 export { ShareButton } from './share/ShareButton';
+export { ChatStoragePage } from './storage/ChatStoragePage';

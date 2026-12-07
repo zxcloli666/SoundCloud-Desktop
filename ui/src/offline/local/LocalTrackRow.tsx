@@ -5,7 +5,6 @@ import { useT } from '../../i18n';
 import { openTrackMenu } from '../../menu';
 import {
   FolderIcon,
-  formatBytes,
   formatTime,
   GripIcon,
   imageProxyUrl,
@@ -15,6 +14,7 @@ import {
   PlayIcon,
   TrashIcon,
   TriangleAlertIcon,
+  useFormatBytes,
 } from '../../ui';
 import { AddToLocalPlaylist } from './AddToLocalPlaylist';
 
@@ -36,6 +36,7 @@ export const LocalTrackRow = memo(function LocalTrackRow({
   onDropAtIndex?: (index: number) => void;
 }) {
   const t = useT();
+  const formatBytes = useFormatBytes();
   const item = useSlice(`local_track:${urn}`, (v) => v);
   const playState = useSlice('player.now', (n) => (n?.track !== urn ? 0 : n.playing ? 2 : 1));
 

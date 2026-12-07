@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import type {
   Failure,
   VoiceErrorCode,
@@ -6,32 +5,7 @@ import type {
   VoiceGender,
   VoiceToolName,
 } from '../core/gen/rpc';
-import { type MessageKey, useT } from '../i18n';
-
-const STEP = 1024;
-
-export function formatBytes(
-  bytes: number,
-  units: readonly [string, string, string, string],
-): string {
-  let value = Math.max(0, bytes);
-  let unit = 0;
-  while (value >= 1000 && unit < units.length - 1) {
-    value /= STEP;
-    unit++;
-  }
-  const digits = value >= 100 || unit === 0 ? 0 : 1;
-  return `${value.toFixed(digits)} ${units[unit]}`;
-}
-
-export function useFormatBytes(): (bytes: number) => string {
-  const t = useT();
-  return useCallback(
-    (bytes: number) =>
-      formatBytes(bytes, [t('vxUnitB'), t('vxUnitKb'), t('vxUnitMb'), t('vxUnitGb')]),
-    [t],
-  );
-}
+import type { MessageKey } from '../i18n';
 
 const ERROR_KEYS: Record<VoiceErrorCode, MessageKey> = {
   mic_denied: 'vxErrMicDenied',

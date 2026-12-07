@@ -10,7 +10,6 @@ export { CollectionTrackRow, type CollectionTrackRowProps } from './CollectionTr
 export { CoverFade, type CoverFadeProps } from './CoverFade';
 export {
   extrapolatePosition,
-  formatBytes,
   formatCount,
   formatCountdown,
   formatDateShort,
@@ -22,6 +21,7 @@ export {
 export { Empty, type EmptyProps } from './Empty';
 export { EntityHero, type EntityHeroProps } from './EntityHero';
 export { loadAllBundledFonts, loadBundledFont } from './fonts';
+export { formatBytes, useFormatBytes } from './formatBytes';
 export { Header, type HeaderProps } from './Header';
 export {
   acceleratorToLabels,

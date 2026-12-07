@@ -70,7 +70,14 @@ export function composeDisplayEqual(
     sameMention(a.mention, b.mention) &&
     sameLinks(a.links, b.links) &&
     sameEmbeds(a.attachedEmbeds, b.attachedEmbeds) &&
-    sameStrings(a.attachments, b.attachments)
+    sameStrings(a.attachments, b.attachments) &&
+    a.album === b.album &&
+    a.preparing === b.preparing &&
+    a.attachGate === b.attachGate &&
+    a.attachMax === b.attachMax &&
+    a.attachLeft === b.attachLeft &&
+    a.attachFull === b.attachFull &&
+    a.roomHost === b.roomHost
   );
 }
 

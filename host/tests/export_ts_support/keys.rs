@@ -56,6 +56,8 @@ pub const SLICES: &[&str] = &[
     sc_chat_app::USER_FAMILY,
     sc_chat_app::PUBLIC_KEY,
     sc_chat_app::MEDIA_FAMILY,
+    sc_chat_app::UPLOAD_FAMILY,
+    sc_chat_app::GALLERY_FAMILY,
     scd_chat::DOCK_KEY,
     sc_link::LOGIN_KEY,
     sc_link::QR_KEY,
@@ -248,6 +250,12 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_CHAT_PUBLIC_LOG_KEY,
     scd_host::UI_CHAT_THREAD_CLOCK_KEY,
     scd_host::UI_CHAT_ROOM_PREVIEW_FAMILY,
+    scd_host::UI_CHAT_UPLOAD_INDEX_KEY,
+    scd_host::UI_CHAT_MEDIA_OVERLAYS_KEY,
+    scd_host::UI_CHAT_STORAGE_METER_KEY,
+    scd_host::UI_CHAT_STORAGE_SUMMARY_KEY,
+    scd_host::UI_CHAT_STORAGE_ITEMS_KEY,
+    scd_host::UI_CHAT_STORAGE_PICK_FAMILY,
 ];
 
 pub const EVENTS: &[&str] = &[

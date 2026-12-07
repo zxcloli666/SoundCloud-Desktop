@@ -116,7 +116,6 @@ export const en = {
   searchHistory: 'Recent',
   searchClearHistory: 'Clear',
   searchUrlHint: 'Link',
-  pageSoonHint: 'This screen is next in line',
   themeKeep: 'Keep',
   themeRevert: 'Revert',
   kbTitle: 'Keyboard shortcuts',
