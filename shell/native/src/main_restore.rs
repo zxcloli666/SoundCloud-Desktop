@@ -28,7 +28,7 @@ impl MainWindowHost {
         self.restore_if_minimized(web_context, host, proxy, runtime, true);
     }
 
-    pub fn on_first_paint(&mut self) {
+    pub fn on_first_paint(&mut self, host: &Host) {
         let first_paint_ms = self.paint.on_first_paint();
         if self.minimize.on_webview_painted() {
             self.cancel_swap_timer();
@@ -40,6 +40,7 @@ impl MainWindowHost {
             }
             let swap_ms = started.elapsed().as_secs_f64() * 1000.0;
             self.paint.log_snapshot_swap(first_paint_ms, swap_ms);
+            self.report(host);
         }
         self.sync_intercept_flag();
     }
@@ -109,6 +110,7 @@ impl MainWindowHost {
                 if bring_to_front {
                     self.raise_window();
                 }
+                self.report(host);
             }
             RestoreDecision::NormalShow => {
                 if bring_to_front {
@@ -209,10 +211,10 @@ impl MainWindowHost {
         }
         #[cfg(not(target_os = "linux"))]
         {
-            self.window.set_visible(true);
             if self.window.is_minimized() {
                 self.window.set_minimized(false);
             }
+            self.window.set_visible(true);
             self.window.set_focus();
         }
     }

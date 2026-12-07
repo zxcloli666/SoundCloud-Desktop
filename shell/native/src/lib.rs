@@ -192,7 +192,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 }
                 UserEvent::MainFirstPaint => {
                     if let Some(main_win) = &mut main {
-                        main_win.on_first_paint();
+                        main_win.on_first_paint(&host);
                     }
                 }
                 UserEvent::BlurSettle(seq) => {

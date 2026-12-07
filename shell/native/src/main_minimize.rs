@@ -140,9 +140,12 @@ impl MainWindowHost {
             }
             MinimizeEvent::UnloadTimer(seq) => {
                 self.unload_timer = None;
-                let visible = self.window.is_visible();
+                #[cfg(target_os = "macos")]
+                let not_hidden = true;
+                #[cfg(not(target_os = "macos"))]
+                let not_hidden = self.window.is_visible();
                 let minimized = self.window.is_minimized();
-                if self.minimize.on_unload_timer(seq, visible, minimized) {
+                if self.minimize.on_unload_timer(seq, not_hidden, minimized) {
                     let latest_bg = host.themes().look().bg;
                     self.apply_background(&latest_bg);
                     let rgba = parse_rgba(&self.bg_hex);
@@ -179,6 +182,12 @@ impl MainWindowHost {
                 }
             }
         }
+    }
+
+    pub(crate) fn is_snapshot_capture_pending(&self) -> bool {
+        self.minimize.is_capturing()
+            || self.capture_timer.is_some()
+            || (self.window.is_minimized() && self.minimize.can_capture(self.webview.is_some()))
     }
 
     pub(crate) fn sync_intercept_flag(&self) {

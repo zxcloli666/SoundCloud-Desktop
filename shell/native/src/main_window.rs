@@ -206,7 +206,7 @@ impl MainWindowHost {
     }
 
     pub fn on_blur_settle(&self, seq: u64, host: &Host) {
-        if self.minimize.is_capturing() {
+        if self.is_snapshot_capture_pending() {
             return;
         }
         if self

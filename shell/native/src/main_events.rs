@@ -79,7 +79,7 @@ impl MainWindowHost {
                     self.restore_if_minimized(web_context, host, proxy, runtime, false);
                     return;
                 }
-                if !self.minimize.is_capturing() && !self.minimize.is_restoring() {
+                if !self.is_snapshot_capture_pending() && !self.minimize.is_restoring() {
                     self.visibility.on_main_focus(
                         &self.window,
                         self.webview.as_ref(),
@@ -99,7 +99,7 @@ impl MainWindowHost {
                     self.minimize.is_restoring(),
                 );
                 self.bounds.record(&self.window);
-                if !self.minimize.is_capturing() && !self.minimize.is_restoring() {
+                if !self.is_snapshot_capture_pending() && !self.minimize.is_restoring() {
                     self.visibility.sync_main(
                         &self.window,
                         self.webview.as_ref(),
@@ -111,7 +111,7 @@ impl MainWindowHost {
             }
             WindowEvent::Moved(_) => {
                 self.bounds.record(&self.window);
-                if !self.minimize.is_capturing() && !self.minimize.is_restoring() {
+                if !self.is_snapshot_capture_pending() && !self.minimize.is_restoring() {
                     self.visibility
                         .sync_main(&self.window, self.webview.as_ref(), host, None);
                 }

@@ -160,32 +160,34 @@ impl PlatformSnapshotLayer {
             SnapshotOptions::NONE,
             None::<&webkit2gtk::gio::Cancellable>,
             move |res| {
-                if let Ok(surface) = res {
-                    if let Some((surface, width, height, distinct_colors)) =
-                        inspect_surface(surface)
-                    {
-                        tracing::info!(
-                            seq,
-                            width,
-                            height,
-                            distinct_colors,
-                            "[MainWindow] captured linux webview snapshot"
-                        );
-                        if width > 0 && height > 0 {
-                            store_pending_snapshot(
+                match res {
+                    Ok(surface) => {
+                        if let Some((surface, width, height, distinct_colors)) =
+                            inspect_surface(surface)
+                        {
+                            tracing::info!(
                                 seq,
-                                SnapshotImage {
-                                    surface,
-                                    width,
-                                    height,
-                                },
+                                width,
+                                height,
+                                distinct_colors,
+                                "[MainWindow] captured linux webview snapshot"
                             );
+                            if width > 0 && height > 0 {
+                                store_pending_snapshot(
+                                    seq,
+                                    SnapshotImage {
+                                        surface,
+                                        width,
+                                        height,
+                                    },
+                                );
+                            }
+                        } else {
+                            tracing::warn!(seq, "[MainWindow] linux snapshot was not image");
                         }
-                    } else {
-                        tracing::warn!(
-                            seq,
-                            "[MainWindow] linux webview snapshot was not an image surface"
-                        );
+                    }
+                    Err(error) => {
+                        tracing::warn!(seq, %error, "[MainWindow] linux webview snapshot failed");
                     }
                 }
                 let _ =
