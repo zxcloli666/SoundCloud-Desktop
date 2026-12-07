@@ -102,23 +102,26 @@ async fn wake_names_and_engine_config_names_follow_voice_and_language() {
     rig.call("voice.patch", json!({"language": "en"}))
         .await
         .unwrap();
-    assert_eq!(rig.slice("voice.wake")["names"], json!(["Sound", "Loli"]));
+    eventually("english loli names", || {
+        rig.slice("voice.wake")["names"] == json!(["Sound", "Loli"])
+    })
+    .await;
 
     rig.call("voice.patch", json!({"speak": {"voice": "moriarty"}}))
         .await
         .unwrap();
-    assert_eq!(
-        rig.slice("voice.wake")["names"],
-        json!(["Sound", "Mori", "Moriarty"])
-    );
+    eventually("english moriarty names", || {
+        rig.slice("voice.wake")["names"] == json!(["Sound", "Mori", "Moriarty"])
+    })
+    .await;
 
     rig.call("voice.patch", json!({"language": "ru"}))
         .await
         .unwrap();
-    assert_eq!(
-        rig.slice("voice.wake")["names"],
-        json!(["Саунд", "Мори", "Мориарти"])
-    );
+    eventually("russian moriarty names", || {
+        rig.slice("voice.wake")["names"] == json!(["Саунд", "Мори", "Мориарти"])
+    })
+    .await;
 
     let running = rig.started.app.state::<Voice>().0.clone().unwrap();
     assert_eq!(
