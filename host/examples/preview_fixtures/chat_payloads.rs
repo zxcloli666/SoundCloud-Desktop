@@ -4,13 +4,18 @@ use sc_chat::sc_chat_wire::prost::Message as _;
 use sc_chat::sc_chat_wire::proto::{Header, InnerResponse};
 use sc_chat::sc_chat_wire::random_bytes;
 use sc_chat::sc_chat_wire::seal::OpenedRequest;
+use sc_chat::store::SyncState;
 use sc_chat::testkit::fixtures::{device as device_json, text};
 use sc_chat::testkit::{DEVICE, ME, PEER_DEVICE};
 use sc_chat::{ConvId, DEVICE_AGE_RULE_MS, DeviceId, MessageClass, Millis};
+use sc_chat_app::Chat;
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use uuid::Uuid;
+
+use super::chat_data::{build_seed, now_ms};
+use super::chat_storage::seed_storage_key_messages;
 
 pub const CK: [u8; 32] = [7; 32];
 pub const INC: Uuid = Uuid::from_u128(0x1c);
@@ -180,14 +185,14 @@ pub async fn read_http_body(socket: &mut TcpStream) -> Option<Vec<u8>> {
     Some(body)
 }
 
-pub async fn write_http(socket: &mut TcpStream, status: u16, body: &[u8]) {
-    let head = format!(
-        "HTTP/1.1 {status} OK\r\ncontent-type: application/octet-stream\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
-        body.len()
-    );
-    let _ = socket.write_all(head.as_bytes()).await;
-    let _ = socket.write_all(body).await;
-    let _ = socket.shutdown().await;
+pub async fn peer_closed(socket: &mut TcpStream) {
+    let mut byte = [0u8; 1];
+    loop {
+        match socket.read(&mut byte).await {
+            Ok(0) | Err(_) => return,
+            Ok(_) => {}
+        }
+    }
 }
 
 pub fn ok_json(value: Value) -> (u16, Vec<u8>) {
@@ -199,6 +204,16 @@ pub fn err_json(status: u16, code: &str) -> (u16, Vec<u8>) {
         status,
         serde_json::to_vec(&json!({ "error": code })).unwrap(),
     )
+}
+
+pub async fn write_http(socket: &mut TcpStream, status: u16, body: &[u8]) {
+    let head = format!(
+        "HTTP/1.1 {status} OK\r\ncontent-type: application/octet-stream\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+        body.len()
+    );
+    let _ = socket.write_all(head.as_bytes()).await;
+    let _ = socket.write_all(body).await;
+    let _ = socket.shutdown().await;
 }
 
 pub async fn write_sealed(
@@ -220,4 +235,24 @@ pub async fn write_sealed(
         .seal(&opened.enc, random_bytes().unwrap(), &resp.encode_to_vec())
         .unwrap();
     write_http(socket, 200, &sealed).await;
+}
+
+pub fn seed_chat_store(chat: &Chat) -> bool {
+    let Some(core) = chat.runtime().core() else {
+        return false;
+    };
+    let mut bundle = build_seed(now_ms());
+    seed_storage_key_messages(now_ms(), &mut bundle.messages);
+    let _ = core.store.set_sync_state(SyncState {
+        pos: 0,
+        inc: Some(INC),
+    });
+    let _ = core.store.put_users(&bundle.users);
+    let _ = core.store.put_conversations(&bundle.convs);
+    let _ = core.store.put_messages(&bundle.messages);
+    for conv in &bundle.convs {
+        let _ = core.store.put_ck(conv.id, 1, &Ck::from_bytes(CK));
+    }
+    let _ = core.sync.load_tally();
+    true
 }

@@ -3,7 +3,7 @@ use std::sync::PoisonError;
 use sc_app::{App, Builder};
 use sc_chat::{ConversationKind, CreateConversation};
 use sc_chat_app::{Chat, ChatState, STATUS_KEY};
-use sc_library::Library;
+use sc_library::{Library, ListKey};
 use sc_rpc::RpcError;
 
 use super::ChatUiController;
@@ -11,6 +11,36 @@ use super::args::{ChatNewCreateArg, ChatNewToggleArg};
 use super::build::{group_members_max, read_slice};
 use super::build_devices::people_list_key;
 use super::time::classify_chat_error;
+
+impl ChatUiController {
+    pub(crate) fn open_people_list(&self, app: &App, key: ListKey) {
+        let key = key.normal();
+        let prev = {
+            let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
+            if local.people_list.as_ref() == Some(&key) {
+                return;
+            }
+            local.people_list.replace(key.clone())
+        };
+        let library = app.state::<Library>();
+        library.open(key);
+        if let Some(old) = prev {
+            library.close(&old);
+        }
+    }
+
+    pub(crate) fn close_people_list(&self, app: &App) {
+        let prev = self
+            .local
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .people_list
+            .take();
+        if let Some(old) = prev {
+            app.state::<Library>().close(&old);
+        }
+    }
+}
 
 pub(crate) fn register_new_methods(app: &mut Builder) {
     app.method("ui.chat_open_new", open_new)
@@ -32,7 +62,7 @@ async fn open_new(app: App, _: ()) -> Result<(), RpcError> {
         local.people_query.clear();
     }
     let key = people_list_key("");
-    app.state::<Library>().open(key);
+    ctrl.open_people_list(&app, key);
     if app.drawing() {
         ctrl.sync_modals(&app);
         ctrl.sync_people(&app);
@@ -51,6 +81,7 @@ async fn close_new(app: App, _: ()) -> Result<(), RpcError> {
         local.new_chat_picked.clear();
         local.new_chat_error = None;
     }
+    ctrl.close_people_list(&app);
     if app.drawing() {
         ctrl.sync_modals(&app);
     }
@@ -101,6 +132,7 @@ async fn finish_create(
                 local.new_chat_busy = false;
                 local.new_chat_error = None;
             }
+            ctrl.close_people_list(app);
             if app.drawing() {
                 ctrl.sync_modals(app);
             }

@@ -39,7 +39,14 @@ async fn ui_chat_request_actions_and_news_act_state() {
     let app = fixture.host.app();
     fixture.host.set_surface("main", true);
     app.state::<Auth>().set_session(TOKEN).await.unwrap();
-    until::<Value>(&fixture, STATUS_KEY, |s| s["phase"] == "ready").await;
+    let status = until::<Value>(&fixture, STATUS_KEY, |s| {
+        s["phase"] == "ready" && s["user"].is_string()
+    })
+    .await;
+    until::<Value>(&fixture, scd_chat::DOCK_KEY, |d| {
+        d["owner"] == status["user"]
+    })
+    .await;
     until::<Value>(&fixture, UI_CHAT_LIST_KEY, |l| {
         l["requests"].as_array().is_some_and(|a| a.len() == 3)
     })

@@ -1,11 +1,19 @@
+use std::time::Duration;
+
 use sc_chat::ConvId;
 use sc_chat::testkit::ME;
-use sc_chat::testkit::fixtures::view;
+use sc_chat::testkit::fixtures::{answer, view};
 use serde_json::{Value, json};
+use tokio::net::TcpStream;
+use tokio::sync::watch;
+use tokio::time::Instant;
 use uuid::Uuid;
 
 use super::chat_data::{PUBLIC_CONV_ID, conv_id, now_ms, user_id};
+use super::chat_payloads::{INC, ok_json, peer_closed};
 use super::chat_thread_data::PUBLIC_LAST_SEQ;
+
+const SYNC_HOLD_MAX: Duration = Duration::from_millis(20_000);
 
 pub fn handle_thread_route(
     method: &str,
@@ -188,4 +196,33 @@ fn member(uid: &str, role: &str) -> Value {
 
 fn ok(value: Value) -> (u16, Vec<u8>) {
     (200, serde_json::to_vec(&value).unwrap())
+}
+
+pub async fn hold_sync(
+    sync_tx: &watch::Sender<Option<Value>>,
+    socket: &mut TcpStream,
+    body: &[u8],
+) -> Option<(u16, Vec<u8>)> {
+    let asked: Value = serde_json::from_slice(body).unwrap_or_default();
+    let asked_pos = asked["pos"].as_u64().unwrap_or(0);
+    let mut rx = sync_tx.subscribe();
+    let deadline = Instant::now() + SYNC_HOLD_MAX;
+    loop {
+        if let Some(payload) = rx.borrow().clone()
+            && payload["pos"].as_u64().unwrap_or(0) > asked_pos
+        {
+            return Some(ok_json(payload));
+        }
+        tokio::select! {
+            res = rx.changed() => {
+                if res.is_err() {
+                    return Some(ok_json(answer(asked_pos, INC, Vec::new())));
+                }
+            }
+            _ = tokio::time::sleep_until(deadline) => {
+                return Some(ok_json(answer(asked_pos, INC, Vec::new())));
+            }
+            _ = peer_closed(socket) => return None,
+        }
+    }
 }

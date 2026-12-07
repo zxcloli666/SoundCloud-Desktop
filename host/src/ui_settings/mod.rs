@@ -2,6 +2,7 @@ mod actions;
 mod actions_extra;
 mod actions_hotkeys;
 mod actions_types;
+mod search_cache;
 mod search_data;
 mod search_hits;
 mod search_index;

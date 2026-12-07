@@ -12,6 +12,32 @@ use super::types_lists::{TrackCommentItem, TrackCommentsView};
 use crate::ui_collection::helpers::non_empty;
 use crate::ui_library::layout::read_list;
 
+pub(crate) const COMMENTS_PAGE_SIZE: usize = 20;
+pub(crate) const MAX_COMMENTS_BYTES: usize = 512 * 1024;
+
+pub(crate) fn comments_under_budget(store: &Store, urn: &str) -> bool {
+    let key = ListKey::Comments {
+        urn: urn.to_owned(),
+    };
+    let list = read_list(store, &key);
+    let mut bytes = 0usize;
+    for c_urn in &list.items {
+        bytes = bytes.saturating_add(c_urn.len() + 256);
+        if let Some(slice) = store.get(&format!("comment:{c_urn}")) {
+            let body_len = slice
+                .value
+                .get("body")
+                .and_then(Value::as_str)
+                .map_or(0, str::len);
+            bytes = bytes.saturating_add(body_len + 512);
+        }
+        if bytes >= MAX_COMMENTS_BYTES {
+            return false;
+        }
+    }
+    true
+}
+
 pub fn build_comments(store: &Store, urn: &str) -> TrackCommentsView {
     let key = ListKey::Comments {
         urn: urn.to_owned(),
@@ -105,5 +131,41 @@ pub fn build_comments(store: &Store, urn: &str) -> TrackCommentsView {
         mobile_buttons: mobile,
         max_seconds,
         items,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use sc_app::App;
+    use sc_library::ListKey;
+    use serde_json::json;
+
+    use super::{MAX_COMMENTS_BYTES, comments_under_budget};
+
+    #[tokio::test]
+    async fn comments_under_budget_stops_past_byte_limit() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut builder = sc_api::testing::app_builder(dir.path());
+        let lists = builder.family::<serde_json::Value>("list:");
+        let comments = builder.family::<serde_json::Value>("comment:");
+        let app: App = builder.build();
+        let track_urn = "soundcloud:tracks:101";
+        let key = ListKey::Comments {
+            urn: track_urn.to_owned(),
+        };
+
+        let mut items = Vec::new();
+        let body = "a".repeat(2048);
+        let count = (MAX_COMMENTS_BYTES / 2048) + 20;
+        for i in 0..count {
+            let urn = format!("soundcloud:comments:{i}");
+            comments.set(&urn, json!({ "body": body }));
+            items.push(urn);
+        }
+        lists.set(&key.id(), json!({ "items": &items[..10] }));
+        assert!(comments_under_budget(app.store(), track_urn));
+
+        lists.set(&key.id(), json!({ "items": items }));
+        assert!(!comments_under_budget(app.store(), track_urn));
     }
 }

@@ -203,6 +203,9 @@ pub async fn comments_more(app: App, _: ()) -> Result<(), RpcError> {
     let Some(urn) = app.state::<TrackController>().current_urn() else {
         return Ok(());
     };
+    if !super::build_comments::comments_under_budget(app.store(), &urn) {
+        return Ok(());
+    }
     app.state::<Library>().more(&ListKey::Comments { urn });
     Ok(())
 }

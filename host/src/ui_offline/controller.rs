@@ -7,7 +7,7 @@ use sc_model::Track;
 use tokio::sync::Notify;
 
 use super::publish::publish_state;
-use super::sync::TrackSyncStamp;
+use super::sync::{TrackSyncStamp, prune_track_cache};
 use super::types::{
     OfflineCollectionsView, OfflineErrorCode, OfflineFilterMode, OfflineForgeView, OfflineHeadView,
     OfflineSection, OfflineSortMode, OfflineStorageView, OfflineToolbarView, OfflineTrackItem,
@@ -225,6 +225,9 @@ impl OfflineController {
 
         {
             let mut d = self.data.lock().unwrap_or_else(PoisonError::into_inner);
+            if !d.mounted {
+                return;
+            }
             for track in resolved {
                 d.track_by_urn.insert(track.urn.clone(), Arc::new(track));
             }
@@ -251,8 +254,33 @@ impl OfflineController {
             d.forge = forge;
             d.loading = false;
             d.error = None;
+            let OfflineData {
+                track_by_urn,
+                inventory,
+                liked_tracks,
+                offline,
+                ..
+            } = &mut *d;
+            prune_track_cache(track_by_urn, inventory, liked_tracks, offline);
         }
         self.publish_all(app, true);
+    }
+
+    pub(crate) fn unmount(&self) {
+        let slices_guard = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut d = self.data.lock().unwrap_or_else(PoisonError::into_inner);
+        d.release_loaded();
+        if let Some(slices) = slices_guard.as_ref() {
+            for id in slices.tracks.ids() {
+                slices.tracks.remove(&id);
+            }
+            slices.list.set_if_changed(OfflineTrackListView {
+                section: d.section,
+                open_scope: d.open_scope.clone(),
+                likes_section: d.section == OfflineSection::Likes,
+                ..OfflineTrackListView::default()
+            });
+        }
     }
 
     pub(crate) fn publish_all(&self, app: &App, sync_tracks_family: bool) {

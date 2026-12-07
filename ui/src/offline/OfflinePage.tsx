@@ -61,14 +61,17 @@ export const OfflinePage = memo(function OfflinePage({
   initialScope,
 }: OfflinePageProps) {
   useEffect(() => {
+    return () => {
+      void rpc('ui.offline_mount', { active: false }).catch(() => {});
+    };
+  }, []);
+
+  useEffect(() => {
     void rpc('ui.offline_mount', {
       active: true,
       section: initialSection,
       collection: initialScope,
     }).catch(() => {});
-    return () => {
-      void rpc('ui.offline_mount', { active: false }).catch(() => {});
-    };
   }, [initialSection, initialScope]);
 
   return (

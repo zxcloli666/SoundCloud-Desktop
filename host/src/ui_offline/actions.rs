@@ -15,12 +15,17 @@ use super::types::{OfflineFilterMode, OfflineSection, OfflineSortMode};
 
 pub(crate) async fn mount(app: App, args: OfflineMountArgs) -> Result<(), RpcError> {
     let controller = app.state::<OfflineController>().clone();
-    let check_local = {
+    if !args.active {
+        controller.unmount();
+        return Ok(());
+    }
+    let (was_mounted, check_local) = {
         let mut d = controller
             .data
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        d.mounted = args.active;
+        let was_mounted = d.mounted;
+        d.mounted = true;
         if let Some(scope) = args.collection {
             d.section = OfflineSection::Playlists;
             d.open_scope = Some(scope);
@@ -30,16 +35,18 @@ pub(crate) async fn mount(app: App, args: OfflineMountArgs) -> Result<(), RpcErr
             d.open_scope = None;
             d.user_picked_section = true;
         }
-        args.active && d.section == OfflineSection::Local
+        (was_mounted, d.section == OfflineSection::Local)
     };
-    if args.active {
+    if was_mounted {
+        controller.publish_all(&app, true);
+    } else {
         controller.refresh_inventory(&app).await;
-        if check_local {
-            let local = app.state::<Local>().clone();
-            tokio::spawn(async move {
-                let _ = local.check_missing().await;
-            });
-        }
+    }
+    if check_local {
+        let local = app.state::<Local>().clone();
+        tokio::spawn(async move {
+            let _ = local.check_missing().await;
+        });
     }
     Ok(())
 }
@@ -65,7 +72,7 @@ pub(crate) async fn set_section(app: App, args: OfflineSectionArgs) -> Result<()
     let _ = app
         .dispatch("local.open_playlist", json!({ "id": null }))
         .await;
-    controller.publish_view_only(&app);
+    controller.publish_all(&app, true);
     if args.section == OfflineSection::Local {
         let local = app.state::<Local>().clone();
         tokio::spawn(async move {
@@ -88,7 +95,7 @@ pub(crate) async fn open_collection(app: App, args: OfflineScopeArgs) -> Result<
         }
         d.open_scope = args.scope;
     }
-    controller.publish_view_only(&app);
+    controller.publish_all(&app, true);
     Ok(())
 }
 

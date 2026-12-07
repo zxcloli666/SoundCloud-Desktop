@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use sc_api::testing::{Hit, Reply};
@@ -8,8 +9,11 @@ use super::track_data::{
     hero_track_json, moments_json, similar_json,
 };
 
+const MAX_POSTED_COMMENTS: usize = 64;
+
 static VIDEO_BASE: OnceLock<String> = OnceLock::new();
 static POSTED: OnceLock<Mutex<Vec<Value>>> = OnceLock::new();
+static NEXT_POSTED_ID: AtomicI64 = AtomicI64::new(900_000);
 
 pub fn set_video_base(base: String) {
     let _ = VIDEO_BASE.set(base);
@@ -174,7 +178,7 @@ fn post_comment(hit: &Hit) -> Reply {
         .and_then(Value::as_u64)
         .filter(|&n| n > 0);
     let mut guard = posted().lock().unwrap();
-    let next_id = 900_000 + guard.len() as i64;
+    let next_id = NEXT_POSTED_ID.fetch_add(1, Ordering::Relaxed);
     let created = json!({
         "id": next_id,
         "urn": format!("soundcloud:comments:{next_id}"),
@@ -190,6 +194,7 @@ fn post_comment(hit: &Hit) -> Reply {
         }
     });
     guard.insert(0, created.clone());
+    guard.truncate(MAX_POSTED_COMMENTS);
     Reply::json(200, &created.to_string())
 }
 

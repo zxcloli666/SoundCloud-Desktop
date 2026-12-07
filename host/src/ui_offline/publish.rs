@@ -151,14 +151,7 @@ pub(crate) fn publish_state(controller: &OfflineController, app: &App, sync_trac
         items: filter_collections(&all_collections, &d.query),
     });
     if sync_tracks_family {
-        sync_track_family(
-            &slices.tracks,
-            &d,
-            &mut stamps,
-            likes_entries,
-            cached_entries,
-            &inv_by_urn,
-        );
+        sync_track_family(&slices.tracks, &d, &mut stamps, base_entries);
     }
 
     let sel_tag = match d.section {
