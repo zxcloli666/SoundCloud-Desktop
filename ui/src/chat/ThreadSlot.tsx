@@ -4,6 +4,7 @@ import { useT } from '../i18n';
 import { navigate } from '../router';
 import { CloseIcon, FullscreenIcon, MiniPlayerIcon } from '../ui';
 import { chatPath, useMoveToDock } from './openChat';
+import { RoomDock } from './room/RoomDock';
 import { ChatThread } from './thread/ChatThread';
 
 export const PageThreadActions = memo(function PageThreadActions({ convId }: { convId: string }) {
@@ -59,21 +60,23 @@ export const ThreadSlot = memo(function ThreadSlot({
   onBack?: () => void;
   isRoom?: boolean;
 }) {
-  const actions =
-    conversationId && !isRoom ? (
-      variant === 'page' ? (
-        <PageThreadActions convId={conversationId} />
-      ) : (
-        <DockThreadActions convId={conversationId} />
-      )
-    ) : null;
+  if (isRoom) {
+    return <RoomDock variant={variant} onBack={onBack} />;
+  }
+
+  const actions = conversationId ? (
+    variant === 'page' ? (
+      <PageThreadActions convId={conversationId} />
+    ) : (
+      <DockThreadActions convId={conversationId} />
+    )
+  ) : null;
 
   return (
     <ChatThread
       conversationId={conversationId}
       variant={variant}
       onBack={onBack}
-      isRoom={isRoom}
       headerActions={actions}
     />
   );

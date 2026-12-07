@@ -1,0 +1,136 @@
+import { memo, useEffect, useRef } from 'react';
+import { rpc, useSlice } from '../../core';
+import type { RoomSuggestTrackView } from '../../core/gen/rpc';
+import { ProfileScope } from '../../core/profile';
+import { useT } from '../../i18n';
+import { imageProxyUrl, ListPlusIcon, LoaderIcon, SearchIcon } from '../../ui';
+import { RoomPopover } from './RoomPopover';
+
+const SuggestSearch = memo(function SuggestSearch() {
+  const t = useT();
+  const query = useSlice('ui.chat_room_suggest', (s) => s?.query ?? '');
+  const searching = useSlice('ui.chat_room_suggest', (s) => s?.searching ?? false);
+  const results = useSlice('ui.chat_room_suggest', (s) => s?.results);
+  const timerRef = useRef<number | null>(null);
+  const tracks = results ?? [];
+  const ready = query.trim().length >= 2;
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const onChange = (value: string) => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      void rpc('ui.chat_room_suggest_query', { query: value }).catch(() => {});
+    }, 220);
+  };
+
+  return (
+    <div className="ch-rm-sug-box">
+      <label className="ch-rm-sug-field">
+        <SearchIcon size={14} />
+        <input
+          autoFocus
+          defaultValue={query}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={t('chRmSuggestSearch')}
+          className="ch-rm-sug-input"
+        />
+        {ready && searching && <LoaderIcon size={13} className="ch-bg-spin" />}
+      </label>
+      <div className="ch-rm-sug-list">
+        {tracks.map((track: RoomSuggestTrackView) => {
+          const cover = imageProxyUrl(track.coverRaw, 't200x200');
+          return (
+            <button
+              key={track.urn}
+              type="button"
+              onClick={() =>
+                void rpc('ui.chat_room_suggest_pick', { urn: track.urn }).catch(() => {})
+              }
+              className="ch-rm-sug-row"
+            >
+              <span className="ch-rm-sug-row__art">
+                {cover && <img src={cover} alt="" decoding="async" />}
+              </span>
+              <span className="ch-rm-sug-row__meta">
+                <span className="ch-rm-sug-row__title">{track.title}</span>
+                {track.artist && <span className="ch-rm-sug-row__artist">{track.artist}</span>}
+              </span>
+            </button>
+          );
+        })}
+        {ready && !searching && tracks.length === 0 && (
+          <p className="ch-rm-sug-empty">{t('chRmSuggestEmpty')}</p>
+        )}
+      </div>
+    </div>
+  );
+});
+
+const SuggestButtonInner = memo(function SuggestButtonInner({
+  disabled,
+  direct,
+}: {
+  disabled: boolean;
+  direct: boolean;
+}) {
+  const t = useT();
+  const open = useSlice('ui.chat_room_suggest', (s) => s?.open ?? false);
+  const wait = useSlice('ui.chat_room_suggest', (s) => s?.waitS ?? 0);
+
+  const label =
+    wait > 0
+      ? t('chRmSuggestWait', { value: wait })
+      : t(direct ? 'chRmSuggestAdd' : 'chRmSuggestButton');
+
+  const setOpen = (next: boolean) => {
+    void rpc(next ? 'ui.chat_room_suggest_open' : 'ui.chat_room_suggest_close').catch(() => {});
+  };
+
+  return (
+    <RoomPopover
+      open={open}
+      onOpenChange={setOpen}
+      width={300}
+      trigger={
+        <button
+          type="button"
+          data-ui="room-suggest"
+          title={label}
+          aria-label={label}
+          disabled={disabled || wait > 0}
+          onClick={() => setOpen(!open)}
+          className="ch-rm-sug-btn"
+        >
+          <span className="ch-rm-sug-btn__ring">
+            {wait > 0 ? (
+              <span className="ch-rm-sug-btn__wait">{wait}</span>
+            ) : (
+              <ListPlusIcon size={15} />
+            )}
+          </span>
+          <span className="ch-rm-sug-btn__lbl">
+            {t(direct ? 'chRmSuggestAddShort' : 'chRmSuggestShort')}
+          </span>
+        </button>
+      }
+    >
+      <SuggestSearch />
+    </RoomPopover>
+  );
+});
+
+export const SuggestButton = memo(function SuggestButton(props: {
+  disabled: boolean;
+  direct: boolean;
+}) {
+  return (
+    <ProfileScope id="chat-room-suggest">
+      <SuggestButtonInner {...props} />
+    </ProfileScope>
+  );
+});

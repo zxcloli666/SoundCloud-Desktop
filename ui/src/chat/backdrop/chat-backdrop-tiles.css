@@ -1,0 +1,215 @@
+.ch-bg-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ch-bg-tile {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 10;
+  cursor: pointer;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.08);
+  transition:
+    transform 200ms var(--ease-apple),
+    box-shadow 200ms var(--ease-apple);
+}
+
+.ch-bg-tile:hover:not(.is-disabled) {
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.22);
+}
+
+.ch-bg-tile.is-current {
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    0 0 22px -6px var(--color-accent-glow);
+}
+
+.ch-bg-tile.is-disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+
+.ch-bg-tile__check,
+.ch-bg-tile__star {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.ch-bg-tile__check {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
+}
+
+.ch-bg-tile__star {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  color: var(--color-accent);
+}
+
+.ch-bg-tile__pending {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--shade) / 0.35);
+  color: rgb(var(--ink));
+}
+
+.ch-bg-tile__none-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(160deg, var(--color-accent-glow), transparent 75%), rgb(var(--ink) / 0.05);
+}
+
+.ch-bg-tile__none-cover {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  max-width: none;
+  object-fit: cover;
+  opacity: 0.45;
+}
+
+.ch-bg-tile__dashed {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  border: 1px dashed rgb(var(--ink) / 0.22);
+  background: rgb(var(--ink) / 0.03);
+}
+
+.ch-bg-tile__photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+}
+
+.ch-bg-tile__shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--shade) / 0.3);
+}
+
+.ch-bg-tile__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: rgb(var(--ink) / 0.65);
+}
+
+.ch-bg-tile__center--pad {
+  padding: 0 6px;
+  text-align: center;
+}
+
+.ch-bg-tile__text {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgb(var(--ink) / 0.82);
+}
+
+.ch-bg-tile__text.is-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-bg-tile__text.is-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ch-bg-tile__preset {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.04);
+}
+
+.ch-bg-tile__preset.is-live {
+  transform: none;
+  animation: ch-bg-drift 22s ease-in-out infinite;
+}
+
+.ch-bg-tile__sheen {
+  position: absolute;
+  inset: 0 auto 0 -50%;
+  width: 100%;
+  animation: ch-bg-sheen 9s ease-in-out infinite;
+}
+
+.ch-bg-tile__sheen.is-dark {
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.09) 50%,
+    transparent 70%
+  );
+}
+
+.ch-bg-tile__sheen.is-light {
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.24) 50%,
+    transparent 70%
+  );
+}
+
+.ch-bg-tile__label {
+  position: absolute;
+  inset: auto 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 16px 8px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.92);
+  background: linear-gradient(180deg, transparent, rgb(var(--paper) / 0.72));
+}
+
+.ch-bg-ring {
+  width: 34px;
+  height: 34px;
+  transform: rotate(-90deg);
+}
+
+.ch-bg-ring__track {
+  stroke: rgb(var(--ink) / 0.15);
+}
+
+.ch-bg-ring__fill {
+  stroke: var(--color-accent);
+  transition: stroke-dashoffset 300ms;
+}

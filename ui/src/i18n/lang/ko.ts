@@ -1,8 +1,10 @@
 import { authKo } from '../locales/auth/ko';
+import { chatBackdropKo } from '../locales/chat/backdrop/ko';
 import { chatEmbedsKo } from '../locales/chat/embeds/ko';
 import { chatExtraKo } from '../locales/chat/extra/ko';
 import { chatMediaKo } from '../locales/chat/media/ko';
 import { chatPublicKo } from '../locales/chat/public/ko';
+import { chatRoomKo } from '../locales/chat/room/ko';
 import { chatShellKo } from '../locales/chat/shell/ko';
 import { chatStorageKo } from '../locales/chat/storage/ko';
 import { chatThreadKo } from '../locales/chat/thread/ko';
@@ -61,6 +63,8 @@ const ko: Messages = {
   ...chatStorageKo,
   ...chatEmbedsKo,
   ...chatPublicKo,
+  ...chatBackdropKo,
+  ...chatRoomKo,
 };
 
 export default ko;

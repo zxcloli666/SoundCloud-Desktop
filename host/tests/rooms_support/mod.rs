@@ -1,5 +1,7 @@
 #![allow(dead_code)]
 
+pub mod playback;
+
 use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_api::testing::{Gate, Hit, Reply, Server, endpoints};

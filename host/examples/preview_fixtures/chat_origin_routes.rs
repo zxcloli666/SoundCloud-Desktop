@@ -169,14 +169,7 @@ pub fn handle_thread_route(
         ("GET", p) if p.starts_with("/chat/conversations/") && !p[20..].contains('/') => {
             let raw = p.trim_start_matches("/chat/conversations/");
             let id = ConvId::parse_str(raw).unwrap_or_else(|_| conv_id(1));
-            let mut v = view(id, PUBLIC_LAST_SEQ);
-            if id == ConvId::from_u128(PUBLIC_CONV_ID) {
-                v["kind"] = json!("public");
-                v["peer"] = Value::Null;
-                v["me"]["role"] = json!("owner");
-                v["settings"] = json!({ "slow_mode_s": 15 });
-            }
-            Some(ok(v))
+            Some(ok(super::chat_room_data::conv_view_with_backdrop(id)))
         }
         _ => None,
     }

@@ -1,0 +1,248 @@
+.ch-rm-mmenu {
+  display: flex;
+  flex-direction: column;
+}
+
+.ch-rm-mmenu__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 8px;
+}
+
+.ch-rm-mmenu__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.ch-rm-mmenu__sep {
+  margin: 4px 8px;
+  height: 1px;
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ch-rm-mmenu__item {
+  display: flex;
+  height: 36px;
+  width: 100%;
+  cursor: pointer;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.78);
+  text-align: left;
+  transition:
+    background 140ms,
+    color 140ms;
+}
+
+.ch-rm-mmenu__item:disabled {
+  cursor: default;
+  color: rgb(var(--ink) / 0.28);
+}
+
+.ch-rm-mmenu__item:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.07);
+  color: rgb(var(--ink));
+}
+
+.ch-rm-mmenu__item.is-danger {
+  color: rgb(var(--bad));
+}
+
+.ch-rm-mmenu__item.is-danger:hover:not(:disabled) {
+  background: rgb(var(--bad) / 0.14);
+}
+
+.ch-rm-mmenu__mute {
+  padding: 8px 10px 6px;
+}
+
+.ch-rm-mmenu__mute-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.78);
+}
+
+.ch-rm-mmenu__mins {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding-left: 24px;
+}
+
+.ch-rm-mmenu__pill {
+  height: 28px;
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.06);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.76);
+}
+
+.ch-rm-mmenu__pill:hover {
+  background: rgb(var(--bad) / 0.2);
+  color: rgb(var(--bad));
+}
+
+.ch-rm-sug-btn {
+  display: flex;
+  width: 54px;
+  flex-shrink: 0;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 4px 0;
+  color: rgb(var(--ink) / 0.58);
+}
+
+.ch-rm-sug-btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.ch-rm-sug-btn:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink));
+}
+
+.ch-rm-sug-btn__ring {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px dashed rgb(var(--ink) / 0.22);
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-rm-sug-btn__wait {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ch-rm-sug-btn__lbl {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 2px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.ch-rm-sug-field {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  background: rgb(var(--ink) / 0.06);
+  padding: 0 10px;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.ch-rm-sug-input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: rgb(var(--ink));
+  outline: none;
+}
+
+.ch-rm-sug-list {
+  margin-top: 4px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.ch-rm-sug-row {
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 6px 8px;
+  text-align: left;
+  color: inherit;
+}
+
+.ch-rm-sug-row:hover {
+  background: rgb(var(--ink) / 0.07);
+}
+
+.ch-rm-sug-row__art {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ch-rm-sug-row__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ch-rm-sug-row__meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.ch-rm-sug-row__title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.88);
+}
+
+.ch-rm-sug-row__artist {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.48);
+}
+
+.ch-rm-sug-empty {
+  margin: 0;
+  padding: 16px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.4);
+}

@@ -4,6 +4,7 @@ import type { SystemEvent } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
 import { unreadLabel } from '../format';
 import { HistoryLockedBanner } from '../HistoryLockedBanner';
+import { ModeratorRow, SuggestCard, TrackChangeRow } from '../room/RoomSystemRow';
 import { formatDayHeading, formatSystemRow, tPlural } from '../threadFormat';
 import { ChevronDownIcon } from '../threadIcons';
 
@@ -39,6 +40,15 @@ export const SystemRow = memo(function SystemRow({ row }: { row: SystemEvent }) 
   const user = useSlice(userId ? `chat_user:${userId}` : 'chat_user:', (u) =>
     userId ? u : undefined,
   );
+  if (row.kind === 'track' && row.track) {
+    return <TrackChangeRow track={row.track} />;
+  }
+  if (row.kind === 'suggest' && row.track) {
+    return <SuggestCard event={row} track={row.track} by={row.name ?? user?.name ?? ''} />;
+  }
+  if (row.kind === 'moderator') {
+    return <ModeratorRow name={row.name ?? user?.name ?? ''} on={row.on !== false} />;
+  }
   return (
     <div data-ui="chat-system-row" className="ch-sep-sys">
       <span className="ch-sep-sys__pill">{formatSystemRow(row, t, lang, user?.name)}</span>

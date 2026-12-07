@@ -1,0 +1,117 @@
+import { memo } from 'react';
+import { backdropPresetOf } from '../../assets/backdrops';
+import type { BackdropPresetView } from '../../core/gen/rpc';
+import { useT } from '../../i18n';
+import {
+  ImageIcon,
+  imageProxyUrl,
+  MusicNoteIcon,
+  UploadIcon,
+  UsersIcon,
+  usePerfGates,
+} from '../../ui';
+import { BackdropStage } from './BackdropStage';
+import { presetLabelKey } from './format';
+
+export type PickerFocus =
+  | { kind: 'preset'; preset: BackdropPresetView }
+  | { kind: 'none' }
+  | { kind: 'photo'; src: string | null }
+  | { kind: 'stored'; src: string | null };
+
+function CoverGround({ coverRaw }: { coverRaw: string | null }) {
+  const perf = usePerfGates();
+  const blur = Math.round(30 * perf.blurScale);
+  const cover = imageProxyUrl(coverRaw, 't200x200');
+  return (
+    <div aria-hidden="true" className="ch-bg-prev__cover">
+      {cover && blur > 0 && (
+        <img
+          src={cover}
+          alt=""
+          className="ch-bg-prev__cover-img"
+          style={{ filter: `blur(${blur}px) saturate(1.5)` }}
+        />
+      )}
+      <div className="ch-bg-prev__cover-glow" />
+    </div>
+  );
+}
+
+function PreviewGround({
+  focus,
+  coverRaw,
+  motionFps,
+}: {
+  focus: PickerFocus;
+  coverRaw: string | null;
+  motionFps: number;
+}) {
+  if (focus.kind === 'preset') {
+    const asset = backdropPresetOf(focus.preset.id);
+    if (!asset) return <CoverGround coverRaw={coverRaw} />;
+    return (
+      <BackdropStage
+        key={focus.preset.id}
+        src={asset.image}
+        light={focus.preset.light}
+        motion={focus.preset.tone}
+        motionFps={motionFps}
+      />
+    );
+  }
+  if (focus.kind === 'none') return <CoverGround coverRaw={coverRaw} />;
+  if (focus.src) return <BackdropStage key={focus.src} src={focus.src} motion={null} />;
+  return (
+    <div aria-hidden="true" className="ch-bg-prev__placeholder">
+      {focus.kind === 'stored' ? <ImageIcon size={26} /> : <UploadIcon size={26} />}
+    </div>
+  );
+}
+
+export const PickerPreview = memo(function PickerPreview({
+  focus,
+  coverRaw,
+  title,
+  count,
+  motionFps,
+}: {
+  focus: PickerFocus;
+  coverRaw: string | null;
+  title: string;
+  count: number | null;
+  motionFps: number;
+}) {
+  const t = useT();
+  const name =
+    focus.kind === 'preset'
+      ? t(presetLabelKey(focus.preset.id))
+      : focus.kind === 'none'
+        ? t('chBgNone')
+        : focus.kind === 'stored'
+          ? t('chBgStored')
+          : t('chBgPhoto');
+
+  return (
+    <div className="ch-bg-prev">
+      <PreviewGround focus={focus} coverRaw={coverRaw} motionFps={motionFps} />
+      <div className="ch-bg-prev__body">
+        <div className="ch-bg-prev__head">
+          <span className="ch-bg-prev__title">{title || t('chBgTitle')}</span>
+          {count !== null && (
+            <span className="ch-bg-prev__count">
+              <UsersIcon size={11} />
+              {count}
+            </span>
+          )}
+        </div>
+        <div className="ch-bg-prev__bubbles">
+          <span className="ch-bg-prev__bub-in">{name}</span>
+          <span className="ch-bg-prev__bub-out">
+            <MusicNoteIcon size={13} />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+});

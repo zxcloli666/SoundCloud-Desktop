@@ -38,6 +38,8 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     let chat = crate::ui_chat::register(&mut builder);
     let chat_thread = crate::ui_chat_thread::register(&mut builder);
     let chat_media = crate::ui_chat_media::register(&mut builder);
+    let chat_backdrop = crate::ui_chat_backdrop::register(&mut builder);
+    let chat_room = crate::ui_chat_room::register(&mut builder);
 
     let app = builder.build();
     tasks.extend([
@@ -74,6 +76,8 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     tasks.extend(crate::ui_chat::bind(&app, chat));
     tasks.extend(crate::ui_chat_thread::bind(&app, chat_thread));
     tasks.extend(crate::ui_chat_media::bind(&app, chat_media));
+    tasks.extend(crate::ui_chat_backdrop::bind(&app, chat_backdrop));
+    tasks.extend(crate::ui_chat_room::bind(&app, chat_room));
     app
 }
 
@@ -83,6 +87,12 @@ pub(crate) fn close_child_overlay(app: &App) -> bool {
         || app
             .state::<crate::ui_selection::SelectionController>()
             .clear_if_active()
+        || app
+            .state::<crate::ui_chat_backdrop::ChatBackdropUiController>()
+            .close_overlay_if_open(app)
+        || app
+            .state::<crate::ui_chat_room::ChatRoomUiController>()
+            .close_overlay_if_open(app)
         || app
             .state::<crate::ui_chat_media::ChatMediaUiController>()
             .close_overlay_if_open(app)

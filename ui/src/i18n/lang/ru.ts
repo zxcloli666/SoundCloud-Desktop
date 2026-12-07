@@ -1,8 +1,10 @@
 import { authRu } from '../locales/auth/ru';
+import { chatBackdropRu } from '../locales/chat/backdrop/ru';
 import { chatEmbedsRu } from '../locales/chat/embeds/ru';
 import { chatExtraRu } from '../locales/chat/extra/ru';
 import { chatMediaRu } from '../locales/chat/media/ru';
 import { chatPublicRu } from '../locales/chat/public/ru';
+import { chatRoomRu } from '../locales/chat/room/ru';
 import { chatShellRu } from '../locales/chat/shell/ru';
 import { chatStorageRu } from '../locales/chat/storage/ru';
 import { chatThreadRu } from '../locales/chat/thread/ru';
@@ -61,6 +63,8 @@ const ru: Messages = {
   ...chatStorageRu,
   ...chatEmbedsRu,
   ...chatPublicRu,
+  ...chatBackdropRu,
+  ...chatRoomRu,
 };
 
 export default ru;

@@ -1,0 +1,209 @@
+.ch-rm-handoff-wrap {
+  pointer-events: none;
+  position: absolute;
+  inset: 8px 0 auto;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+}
+
+.ch-rm-handoff {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgb(252 211 77 / 0.28);
+  background: color-mix(in srgb, #fcd34d 10%, rgb(var(--surface)));
+  padding: 6px 14px 6px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fef3c7;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  animation: ch-rm-drop 450ms var(--ease-apple) both;
+}
+
+.ch-rm-handoff__ico {
+  display: flex;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #fcd34d;
+  color: #17141d;
+}
+
+.ch-rm-handoff__txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ch-rm-muted {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 56px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid rgb(var(--bad) / 0.18);
+  background: linear-gradient(90deg, rgb(var(--bad) / 0.12), transparent);
+  padding: 0 16px;
+}
+
+.ch-rm-muted__ring-wrap {
+  position: relative;
+  display: flex;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: rgb(var(--bad));
+}
+
+.ch-rm-muted__svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.ch-rm-muted__track {
+  stroke: rgb(var(--bad) / 0.22);
+}
+
+.ch-rm-muted__fill {
+  stroke: rgb(var(--bad));
+  transition: stroke-dashoffset 900ms linear;
+}
+
+.ch-rm-muted__title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--bad));
+}
+
+.ch-rm-muted__time {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--bad));
+}
+
+.ch-rm-quiet {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 32px;
+  text-align: center;
+  color: rgb(var(--ink) / 0.4);
+}
+
+.ch-rm-quiet__ico {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ch-rm-quiet__txt {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.62);
+}
+
+.ch-rm-quiet__btn {
+  display: inline-flex;
+  height: 32px;
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.09);
+  padding: 0 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.8);
+}
+
+.ch-rm-exit {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 32px;
+  text-align: center;
+}
+
+.ch-rm-exit__ring {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.16);
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.78);
+  animation: ch-rm-rise 500ms var(--ease-apple) both;
+}
+
+.ch-rm-exit__ring.is-ended {
+  border-color: rgb(252 211 77 / 0.32);
+  background: rgb(252 211 77 / 0.14);
+  color: #fde68a;
+}
+
+.ch-rm-exit__ring.is-kicked {
+  border-color: rgb(var(--bad) / 0.34);
+  background: rgb(var(--bad) / 0.14);
+  color: rgb(var(--bad));
+}
+
+.ch-rm-exit__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.92);
+}
+
+.ch-rm-exit__code {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-decoration: line-through;
+  color: rgb(var(--ink) / 0.34);
+}
+
+.ch-rm-exit__btn {
+  height: 36px;
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.09);
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.84);
+}

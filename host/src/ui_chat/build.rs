@@ -84,7 +84,10 @@ pub(crate) fn build_shell(store: &Store, local: &LocalState) -> ChatShellUiView 
             });
             (room.code, title)
         }
-        None => (None, None),
+        None => match room_chat.as_ref().filter(|c| c.exit.is_some()) {
+            Some(exited) => (exited.code.clone(), None),
+            None => (None, None),
+        },
     };
     let room_conv_id = room_chat
         .filter(|_| room_code.is_some())

@@ -1,0 +1,230 @@
+.ch-rm-pop-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.ch-rm-popover {
+  position: fixed;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 16px;
+  border: 1px solid var(--color-border-glass-hi, rgb(var(--ink) / 0.14));
+  background: rgb(var(--surface) / 0.92);
+  backdrop-filter: blur(var(--glass-blur-soft, 24px)) saturate(1.7);
+  padding: 6px;
+  box-shadow:
+    0 18px 50px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  outline: none;
+}
+
+.ch-rm-rules-panel,
+.ch-rm-tuning-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.ch-rm-rule-row {
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 8px 10px;
+  text-align: left;
+  color: inherit;
+  transition: background 150ms;
+}
+
+.ch-rm-rule-row:hover {
+  background: rgb(var(--ink) / 0.05);
+}
+
+.ch-rm-rule-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.86);
+}
+
+.ch-rm-muted-ico {
+  flex-shrink: 0;
+  color: rgb(var(--ink) / 0.38);
+}
+
+.ch-rm-slow,
+.ch-rm-policy {
+  padding: 8px 10px;
+}
+
+.ch-rm-slow__head,
+.ch-rm-policy__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ch-rm-slow__group,
+.ch-rm-policy__group {
+  margin-top: 8px;
+  display: flex;
+  gap: 2px;
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.05);
+  padding: 2px;
+}
+
+.ch-rm-slow__opt {
+  height: 28px;
+  flex: 1;
+  cursor: pointer;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.48);
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.ch-rm-slow__opt.is-on {
+  background: rgb(var(--ink) / 0.14);
+  color: rgb(var(--ink));
+}
+
+.ch-rm-policy__opt {
+  display: flex;
+  flex: 1;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 6px 4px;
+  color: rgb(var(--ink) / 0.48);
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.ch-rm-policy__opt.is-on {
+  background: rgb(var(--ink) / 0.12);
+  color: rgb(var(--ink) / 0.92);
+}
+
+.ch-rm-policy__opt-lbl {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.ch-rm-pglyph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ch-rm-pglyph__face {
+  display: flex;
+  width: 15px;
+  height: 15px;
+  margin-left: -3px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.3);
+}
+
+.ch-rm-pglyph__face:first-child {
+  margin-left: 0;
+}
+
+.ch-rm-pglyph__face.is-on {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.ch-rm-pglyph__slash {
+  position: absolute;
+  inset: 50% -2px auto;
+  height: 1.5px;
+  transform: translateY(-50%) rotate(-12deg);
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.55);
+}
+
+.ch-rm-policy__star,
+.ch-rm-cap__star {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ch-rm-policy__star-lbl,
+.ch-rm-cap__star-lbl {
+  display: inline-flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.ch-rm-policy__soon {
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.52);
+}
+
+.ch-rm-cover-ico {
+  display: flex;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.35);
+}
+
+.ch-rm-cover-ico img,
+.ch-rm-bg-swatch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ch-rm-bg-swatch {
+  position: relative;
+  display: flex;
+  width: 32px;
+  height: 20px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgb(var(--ink) / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.1);
+  color: rgb(var(--ink) / 0.55);
+}

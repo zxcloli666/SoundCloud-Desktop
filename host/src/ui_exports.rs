@@ -34,7 +34,9 @@ pub use crate::ui_chat::{
     UI_CHAT_OPEN_EVENT, UI_CHAT_PEOPLE_KEY, UI_CHAT_RELOGIN_KEY, UI_CHAT_SHELL_KEY,
     UI_CHAT_TIME_FAMILY, UI_CHAT_TOASTS_KEY,
 };
+pub use crate::ui_chat_backdrop::*;
 pub use crate::ui_chat_media::*;
+pub use crate::ui_chat_room::*;
 pub use crate::ui_chat_thread::*;
 pub use crate::ui_collection::{
     CollectionExportFormatArgs, CollectionLikeView, CollectionPlayView, CollectionSaveView,

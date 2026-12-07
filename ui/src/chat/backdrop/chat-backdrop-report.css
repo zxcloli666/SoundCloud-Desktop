@@ -1,0 +1,110 @@
+.ch-bg-report {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px 24px;
+}
+
+.ch-bg-report__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ch-bg-report__ico {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--bad) / 0.25);
+  background: rgb(var(--bad) / 0.1);
+  color: rgb(var(--bad));
+}
+
+.ch-bg-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ch-bg-reason {
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--ink) / 0.07);
+  background: rgb(var(--ink) / 0.03);
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.8);
+  text-align: left;
+  transition:
+    background 150ms,
+    border-color 150ms;
+}
+
+.ch-bg-reason.is-active {
+  border-color: rgb(var(--bad) / 0.45);
+  background: rgb(var(--bad) / 0.1);
+  color: rgb(var(--ink) / 0.96);
+}
+
+.ch-bg-comment {
+  resize: none;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.03);
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.88);
+  outline: none;
+}
+
+.ch-bg-report__err {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgb(var(--bad));
+}
+
+.ch-bg-report__acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ch-bg-report-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 30px 24px 24px;
+  text-align: center;
+}
+
+.ch-bg-report-done__ico {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: rgb(var(--ok) / 0.12);
+  color: rgb(var(--ok));
+}
+
+.ch-bg-report-done__acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}

@@ -72,20 +72,3 @@ export const ThreadGone = memo(function ThreadGone() {
     </div>
   );
 });
-
-export interface ThreadBackdropSlotProps {
-  convId: string;
-}
-
-export const ThreadBackdropSlot = memo(function ThreadBackdropSlot({
-  convId,
-}: ThreadBackdropSlotProps) {
-  return (
-    <div
-      aria-hidden="true"
-      data-ui="chat-backdrop-slot"
-      data-conv={convId}
-      className="ch-backdrop-slot"
-    />
-  );
-});

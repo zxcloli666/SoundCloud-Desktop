@@ -1,8 +1,10 @@
 import { authEn } from '../locales/auth/en';
+import { chatBackdropEn } from '../locales/chat/backdrop/en';
 import { chatEmbedsEn } from '../locales/chat/embeds/en';
 import { chatExtraEn } from '../locales/chat/extra/en';
 import { chatMediaEn } from '../locales/chat/media/en';
 import { chatPublicEn } from '../locales/chat/public/en';
+import { chatRoomEn } from '../locales/chat/room/en';
 import { chatShellEn } from '../locales/chat/shell/en';
 import { chatStorageEn } from '../locales/chat/storage/en';
 import { chatThreadEn } from '../locales/chat/thread/en';
@@ -60,6 +62,8 @@ export const en = {
   ...chatStorageEn,
   ...chatEmbedsEn,
   ...chatPublicEn,
+  ...chatBackdropEn,
+  ...chatRoomEn,
 };
 
 export type MessageKey = keyof typeof en;
