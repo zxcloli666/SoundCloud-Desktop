@@ -505,7 +505,9 @@ jobs:
           pattern: '{tauri-builds-*,linux-flatpak,soundcloud-desktop-*.flatpak,web-sourcemaps}'
           merge-multiple: true
 
-      - name: Flatten and deduplicate artifacts
+      - name: Flatten artifacts under version-less names
+        env:
+          V: ${{ needs.version.outputs.version }}
         run: |
           mkdir -p /tmp/release
           find /tmp/artifacts -type f | while read -r f; do
@@ -516,6 +518,7 @@ jobs:
               *aarch64-apple-darwin*.app.tar.gz.sig) name="${name%.app.tar.gz.sig}_arm64.app.tar.gz.sig" ;;
               *x86_64-apple-darwin*.app.tar.gz.sig)  name="${name%.app.tar.gz.sig}_x64.app.tar.gz.sig" ;;
             esac
+            name=$(printf '%s' "$name" | sed -e "s/_${V}_/_/" -e "s/-${V}-1\./\./")
             cp "$f" "/tmp/release/$name"
           done
           ls -la /tmp/release/
@@ -526,19 +529,6 @@ jobs:
         run: |
           node .github/scripts/updater-manifest.mjs manifest /tmp/release "$V"
           rm -f /tmp/release/*.sig
-
-      - name: Add version-less aliases
-        working-directory: /tmp/release
-        env:
-          V: ${{ needs.version.outputs.version }}
-        run: |
-          for file in *"$V"*; do
-            alias=$(printf '%s' "$file" | sed -e "s/_${V}_/_/" -e "s/-${V}-1\./\./")
-            if [ "$alias" != "$file" ]; then
-              cp "$file" "$alias"
-              echo "$file -> $alias"
-            fi
-          done
 
       - name: Publish release
         uses: zxcloli666/release-helper@main
@@ -552,10 +542,18 @@ jobs:
           OPENAI_API_MODEL: deep-think
           LANGUAGE: "РУССКИЙ"
           RELEASE_BANNER: |
-            ###### [DISCORD](https://discord.gg/xQcGBP8fGG) | [TELEGRAM](https://t.me/soundcloud_desktop) | [САЙТ](https://getsoundcloud.app/)
+            ###### [DISCORD](https://discord.gg/xQcGBP8fGG) · [TELEGRAM](https://t.me/soundcloud_desktop) · [САЙТ](https://getsoundcloud.app/)
 
+            ### Скачать
 
-            ### НЕ ЗНАЕШЬ КАКОЙ ФАЙЛ КАЧАТЬ? СКАЧАЙ НА САЙТЕ - https://getsoundcloud.app/download
+            | | |
+            |---|---|
+            | **Windows** | [Установщик](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop_x64-setup.exe) · [MSI](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop_x64_en-US.msi) · [Portable](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop-portable.exe) |
+            | **macOS** | [Apple Silicon](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop_aarch64.dmg) · [Intel](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop_x64.dmg) |
+            | **Linux x64** | [AppImage](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop_amd64.AppImage) · [deb](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop_amd64.deb) · [rpm](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop.x86_64.rpm) · [Flatpak](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop.flatpak) · AUR `soundcloud-bin` |
+            | **Linux ARM** | [AppImage](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop_aarch64.AppImage) · [deb](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop_arm64.deb) · [rpm](https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.version }}/soundcloud-desktop.aarch64.rpm) · AUR `soundcloud-bin` |
+
+            Не знаешь, что выбрать? [getsoundcloud.app/download](https://getsoundcloud.app/download) подберёт файл под твою систему.
 
             ---
           RELEASE_FOOTER: |
