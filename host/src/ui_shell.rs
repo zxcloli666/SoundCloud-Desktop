@@ -103,6 +103,7 @@ impl ShellController {
                         action_key: spec.action_key,
                         action_label: spec.action_label,
                         undo_comment: spec.undo_comment,
+                        undo_playlist: spec.undo_playlist,
                         import_link: spec.import_link,
                     },
                     dedup_key: dedup,

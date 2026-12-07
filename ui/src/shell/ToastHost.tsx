@@ -123,6 +123,21 @@ export const ToastHost = memo(function ToastHost() {
               >
                 {t('impStart')}
               </Button>
+            ) : toast.undoPlaylist ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                pill
+                data-ui="toast-undo"
+                onClick={() => {
+                  if (toast.undoPlaylist) {
+                    void rpc('ui.playlist_undo_order', { urn: toast.undoPlaylist }).catch(() => {});
+                  }
+                  void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
+                }}
+              >
+                {toast.actionLabel || t('plUndo')}
+              </Button>
             ) : toast.undoComment ? (
               <Button
                 variant="ghost"
@@ -179,7 +194,9 @@ export const ToastHost = memo(function ToastHost() {
                     ? t('navSettings')
                     : toast.actionKey === 'open_playlist'
                       ? t('impOpenPlaylist')
-                      : t('open')}
+                      : toast.actionKey === 'releases_open'
+                        ? toast.actionLabel || t('releasesOpen')
+                        : t('open')}
                 </Button>
               )
             )}

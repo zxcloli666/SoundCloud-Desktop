@@ -115,4 +115,31 @@ export const libraryEs: LibraryMessages = {
   libStatsApprox: 'Las estadisticas reflejan reproducciones en esta app',
   libRecapTitle: 'Resumen {year}',
   libRecapSub: 'Tu ano musical esta listo',
+  libSuperHoldHint: 'Mantén pulsado para dar superlike',
+  libSuperHoldToRemove: 'Mantén pulsado para quitar el superlike',
+  libSuperSuperliked: 'Superlike',
+  libSuperLimitTitle: 'Consigue superlikes ilimitados con <star/>',
+  libSuperLimitBodyOne:
+    'Sin Star puede haber hasta {count} superlike activo a la vez. Consigue Star o mueve un superlike desde otra pista.',
+  libSuperLimitBodyFew:
+    'Sin Star puede haber hasta {count} superlikes activos a la vez. Consigue Star o mueve un superlike desde otra pista.',
+  libSuperLimitBodyOther:
+    'Sin Star puede haber hasta {count} superlikes activos a la vez. Consigue Star o mueve un superlike desde otra pista.',
+  libSuperGetStar: 'Conseguir Star',
+  libSuperFreeSlot:
+    'O libera un espacio: toca una portada para mover su superlike a la pista nueva',
+  libSuperFreeSlotsOne:
+    'Libera {count} espacio: toca las portadas para quitar sus superlikes; el último que toques pasa a la pista nueva',
+  libSuperFreeSlotsFew:
+    'Libera {count} espacios: toca las portadas para quitar sus superlikes; el último que toques pasa a la pista nueva',
+  libSuperFreeSlotsOther:
+    'Libera {count} espacios: toca las portadas para quitar sus superlikes; el último que toques pasa a la pista nueva',
+  libSuperMoveFrom: 'Mover el superlike de {title}',
+  libSuperRemoveFrom: 'Quitar el superlike de {title}',
+  libSuperMoved: 'Superlike movido',
+  libSuperMoveFailed: 'No se pudo mover el superlike',
+  libSuperRemoveFailed: 'No se pudo quitar el superlike',
+  plReordered: 'Orden de las pistas guardado',
+  plReorderFailed: 'No se pudo restaurar el orden de las pistas',
+  releasesOpen: 'Abrir',
 };

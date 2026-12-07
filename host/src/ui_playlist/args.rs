@@ -114,3 +114,11 @@ pub struct PlaylistExportArgs {
 pub struct PlaylistUrnArgs {
     pub urn: String,
 }
+
+#[derive(Debug, Clone, Default, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PlaylistUndoArgs {
+    #[serde(default)]
+    #[ts(optional)]
+    pub urn: Option<String>,
+}

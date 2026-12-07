@@ -1,11 +1,18 @@
-import { memo, useRef } from 'react';
+import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { PlayerReactionsView } from '../core/gen/rpc';
 import * as store from '../core/store';
 import { useT } from '../i18n';
-import { DislikeIcon, HeartIcon, IconButton, PlaylistAddIcon } from '../ui';
-
-const HOLD_MS = 520;
+import {
+  DislikeIcon,
+  HeartIcon,
+  HoldHeart,
+  heartLabel,
+  heartTitle,
+  IconButton,
+  PlaylistAddIcon,
+  useHeartGesture,
+} from '../ui';
 
 function readCurrentUrn(): string | null {
   const view = store.get('ui.player_reactions') as PlayerReactionsView | undefined;
@@ -17,15 +24,24 @@ export const LikeBtn = memo(function LikeBtn() {
   const usable = useSlice('ui.player_reactions', (r) => r?.usable ?? false);
   const liked = useSlice('ui.player_reactions', (r) => r?.liked ?? false);
   const superliked = useSlice('ui.player_reactions', (r) => r?.superliked ?? false);
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const heldRef = useRef(false);
 
-  const clearHold = () => {
-    if (holdTimer.current !== null) {
-      clearTimeout(holdTimer.current);
-      holdTimer.current = null;
-    }
-  };
+  const onTap = useCallback(() => {
+    const urn = readCurrentUrn();
+    if (urn) void rpc('library.like', { urn, on: !liked }).catch(() => {});
+  }, [liked]);
+
+  const onSuperlike = useCallback(() => {
+    const urn = readCurrentUrn();
+    if (!urn) return false;
+    return rpc('library.superlike', { urn, on: !superliked }).catch(() => false);
+  }, [superliked]);
+
+  const gesture = useHeartGesture({
+    superliked,
+    disabled: !usable,
+    onTap,
+    onSuperlike,
+  });
 
   if (!usable) {
     return (
@@ -49,32 +65,13 @@ export const LikeBtn = memo(function LikeBtn() {
       round
       active={liked || superliked}
       aria-pressed={liked || superliked}
-      aria-label={liked ? t('unlike') : t('like')}
-      title={superliked ? t('superlike') : liked ? t('unlike') : t('like')}
+      aria-label={heartLabel(t, liked, superliked)}
+      title={heartTitle(t, liked, superliked)}
       data-ui="player-like"
+      data-holding={gesture.holding ? 'true' : undefined}
       className="npb-btn"
-      icon={<HeartIcon size={16} filled={liked || superliked} />}
-      onPointerDown={() => {
-        heldRef.current = false;
-        clearHold();
-        holdTimer.current = setTimeout(() => {
-          heldRef.current = true;
-          holdTimer.current = null;
-          const urn = readCurrentUrn();
-          if (urn) void rpc('library.superlike', { urn, on: !superliked }).catch(() => {});
-        }, HOLD_MS);
-      }}
-      onPointerUp={clearHold}
-      onPointerLeave={clearHold}
-      onPointerCancel={clearHold}
-      onClick={() => {
-        if (heldRef.current) {
-          heldRef.current = false;
-          return;
-        }
-        const urn = readCurrentUrn();
-        if (urn) void rpc('library.like', { urn, on: !liked }).catch(() => {});
-      }}
+      icon={<HoldHeart liked={liked} superliked={superliked} size={16} gesture={gesture} />}
+      {...gesture.handlers}
     />
   );
 });

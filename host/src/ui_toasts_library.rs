@@ -1,14 +1,29 @@
 use std::time::Duration;
 
+use sc_app::Store;
 use sc_cache::{BulkPhase, BulkProgress, ExportFormat};
+use sc_i18n::{Lang, plural_suffix, text, text_with};
 use sc_library::{ExportStatus, LibraryNotice};
+use sc_notify::{cut_body, one_line};
 use sc_pay::PayNotice;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::ui_shell::{ToastCounts, ToastTone};
 use crate::ui_toasts::ToastSpec;
 
 const EXPORT_TOAST_TTL: Duration = Duration::from_secs(12);
+const ACTION_TOAST_TTL: Duration = Duration::from_secs(8);
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ReleaseAnnouncementPayload {
+    count: usize,
+    #[serde(default)]
+    artists: Vec<String>,
+    #[serde(default)]
+    more: bool,
+}
 
 pub(crate) fn library_toast(notice: LibraryNotice) -> Option<ToastSpec> {
     match notice {
@@ -17,11 +32,7 @@ pub(crate) fn library_toast(notice: LibraryNotice) -> Option<ToastSpec> {
             "upload.cancelled".to_owned(),
             None,
         )),
-        LibraryNotice::SuperlikeLimit { .. } => Some(ToastSpec::simple(
-            ToastTone::Warn,
-            "notice.library.superlikeLimit".to_owned(),
-            None,
-        )),
+        LibraryNotice::SuperlikeLimit { .. } => None,
         LibraryNotice::LinkNeeded { .. } => Some(ToastSpec::simple(
             ToastTone::Info,
             "notice.library.linkNeeded".to_owned(),
@@ -47,15 +58,25 @@ pub(crate) fn library_toast(notice: LibraryNotice) -> Option<ToastSpec> {
             "notice.library.playlistDeleted".to_owned(),
             None,
         )),
-        LibraryNotice::PlaylistArranged { message, .. } => Some(ToastSpec::simple(
-            ToastTone::Info,
-            "notice.library.playlistArranged".to_owned(),
-            Some(message),
+        LibraryNotice::PlaylistArranged {
+            urn,
+            message,
+            undo_label,
+        } => Some(playlist_undo_toast(
+            "notice.library.playlistArranged",
+            urn,
+            message,
+            undo_label,
         )),
-        LibraryNotice::PlaylistDupesRemoved { message, .. } => Some(ToastSpec::simple(
-            ToastTone::Info,
-            "notice.library.playlistDupesRemoved".to_owned(),
-            Some(message),
+        LibraryNotice::PlaylistDupesRemoved {
+            urn,
+            message,
+            undo_label,
+        } => Some(playlist_undo_toast(
+            "notice.library.playlistDupesRemoved",
+            urn,
+            message,
+            undo_label,
         )),
         LibraryNotice::CommentDeleted {
             comment,
@@ -74,11 +95,9 @@ pub(crate) fn library_toast(notice: LibraryNotice) -> Option<ToastSpec> {
             spec.ttl = Some(Duration::from_millis(u64::from(duration_ms)));
             Some(spec)
         }
-        LibraryNotice::ReleasesReady { body, .. } => Some(ToastSpec::simple(
-            ToastTone::Info,
-            "notice.library.releasesReady".to_owned(),
-            Some(body),
-        )),
+        LibraryNotice::ReleasesReady { body, open_label } => {
+            Some(releases_ready_toast(body, open_label))
+        }
         LibraryNotice::ExportFinished {
             title,
             format,
@@ -179,6 +198,72 @@ pub(crate) fn pay_toast(notice: PayNotice) -> Option<ToastSpec> {
         ),
     };
     Some(ToastSpec::simple(tone, key, None))
+}
+
+pub(crate) fn releases_event_toast(store: &Store, payload: &Value) -> Option<ToastSpec> {
+    if !window_focused(store) {
+        return None;
+    }
+    let summary: ReleaseAnnouncementPayload = serde_json::from_value(payload.clone()).ok()?;
+    if summary.count == 0 {
+        return None;
+    }
+    let lang = current_language(store);
+    let mut names = summary.artists.join(", ");
+    if summary.more {
+        names.push_str("...");
+    }
+    let count = summary.count.to_string();
+    let key = format!(
+        "library.releases_notify_body_{}",
+        plural_suffix(lang, summary.count as u64)
+    );
+    let raw_body = text_with(lang, &key, &[("count", &count), ("artists", &names)]);
+    let body = cut_body(&one_line(&raw_body));
+    let open_label = text(lang, "library.releases_open");
+    Some(releases_ready_toast(body, open_label))
+}
+
+fn playlist_undo_toast(key: &str, urn: String, message: String, undo_label: String) -> ToastSpec {
+    let mut spec = ToastSpec::simple(ToastTone::Ok, key.to_owned(), Some(message));
+    spec.dedup_key = Some(format!("playlist-undo:{urn}"));
+    spec.undo_playlist = Some(urn);
+    spec.action_label = Some(undo_label);
+    spec.ttl = Some(ACTION_TOAST_TTL);
+    spec
+}
+
+fn releases_ready_toast(body: String, open_label: String) -> ToastSpec {
+    let mut spec = ToastSpec::simple(
+        ToastTone::Info,
+        "notice.library.releasesReady".to_owned(),
+        Some(body),
+    );
+    spec.action_route = Some("/library".to_owned());
+    spec.action_key = Some("releases_open".to_owned());
+    spec.action_label = Some(open_label);
+    spec.dedup_key = Some("library-releases".to_owned());
+    spec.ttl = Some(ACTION_TOAST_TTL);
+    spec
+}
+
+fn window_focused(store: &Store) -> bool {
+    store
+        .get("window.state")
+        .and_then(|s| s.value.get("focused").and_then(Value::as_bool))
+        .unwrap_or(true)
+}
+
+fn current_language(store: &Store) -> Lang {
+    store
+        .get(sc_settings::SLICE_KEY)
+        .and_then(|s| {
+            s.value
+                .get("language")
+                .and_then(Value::as_str)
+                .map(Lang::parse)
+        })
+        .unwrap_or(Lang::En)
 }
 
 pub(crate) fn snake_key(value: impl Serialize) -> String {

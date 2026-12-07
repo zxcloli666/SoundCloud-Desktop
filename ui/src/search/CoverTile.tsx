@@ -5,7 +5,6 @@ import { useT } from '../i18n';
 import { openTrackMenu } from '../menu';
 import { type SelectionKey, useRowSelect } from '../selection';
 import {
-  HeartIcon,
   imageProxyUrl,
   MomentsIcon,
   MusicNoteIcon,
@@ -13,6 +12,7 @@ import {
   PlayIcon,
   PreviewRing,
   SparklesIcon,
+  TrackHeartButton,
 } from '../ui';
 import './CoverTile.css';
 
@@ -26,36 +26,7 @@ function hashUrn(s: string): number {
 }
 
 const TileLikeLeaf = memo(function TileLikeLeaf({ urn }: { urn: string }) {
-  const t = useT();
-  const liked = useSlice(`reaction:${urn}`, (r) => r?.liked ?? false);
-  const superliked = useSlice(`reaction:${urn}`, (r) => r?.superliked ?? false);
-
-  const onClick = useCallback(
-    (e: MouseEvent) => {
-      e.stopPropagation();
-      void rpc('library.like', { urn, on: !liked }).catch(() => {});
-    },
-    [liked, urn],
-  );
-
-  return (
-    <button
-      type="button"
-      data-ui="like-button"
-      aria-label={liked ? t('unlike') : t('like')}
-      title={liked ? t('unlike') : t('like')}
-      onClick={onClick}
-      className={
-        superliked
-          ? 'sr-tile__act sr-tile__act--like is-super'
-          : liked
-            ? 'sr-tile__act sr-tile__act--like is-liked'
-            : 'sr-tile__act sr-tile__act--like'
-      }
-    >
-      <HeartIcon size={14} filled={liked || superliked} />
-    </button>
-  );
+  return <TrackHeartButton urn={urn} size={14} className="sr-tile__act sr-tile__act--like" />;
 });
 
 export const CoverTile = memo(function CoverTile({

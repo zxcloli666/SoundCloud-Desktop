@@ -115,4 +115,31 @@ export const libraryFr: LibraryMessages = {
   libStatsApprox: 'Les statistiques refletent les lectures dans cette app',
   libRecapTitle: 'Recap {year}',
   libRecapSub: 'Votre annee musicale est prete',
+  libSuperHoldHint: 'Maintenez pour mettre un superlike',
+  libSuperHoldToRemove: 'Maintenez pour retirer le superlike',
+  libSuperSuperliked: 'Superlike',
+  libSuperLimitTitle: 'Superlikes illimités avec <star/>',
+  libSuperLimitBodyOne:
+    "Sans Star, jusqu'à {count} superlike peut être actif à la fois. Passez à Star ou déplacez un superlike depuis un autre titre.",
+  libSuperLimitBodyFew:
+    "Sans Star, jusqu'à {count} superlikes peuvent être actifs à la fois. Passez à Star ou déplacez un superlike depuis un autre titre.",
+  libSuperLimitBodyOther:
+    "Sans Star, jusqu'à {count} superlikes peuvent être actifs à la fois. Passez à Star ou déplacez un superlike depuis un autre titre.",
+  libSuperGetStar: 'Passer à Star',
+  libSuperFreeSlot:
+    'Ou libérez une place : touchez une pochette pour déplacer son superlike vers le nouveau titre',
+  libSuperFreeSlotsOne:
+    'Libérez {count} place : touchez des pochettes pour retirer leurs superlikes, le dernier touché passe au nouveau titre',
+  libSuperFreeSlotsFew:
+    'Libérez {count} places : touchez des pochettes pour retirer leurs superlikes, le dernier touché passe au nouveau titre',
+  libSuperFreeSlotsOther:
+    'Libérez {count} places : touchez des pochettes pour retirer leurs superlikes, le dernier touché passe au nouveau titre',
+  libSuperMoveFrom: 'Déplacer le superlike de {title}',
+  libSuperRemoveFrom: 'Retirer le superlike de {title}',
+  libSuperMoved: 'Superlike déplacé',
+  libSuperMoveFailed: 'Impossible de déplacer le superlike',
+  libSuperRemoveFailed: 'Impossible de retirer le superlike',
+  plReordered: 'Ordre des titres enregistré',
+  plReorderFailed: "Impossible de rétablir l'ordre des titres",
+  releasesOpen: 'Ouvrir',
 };

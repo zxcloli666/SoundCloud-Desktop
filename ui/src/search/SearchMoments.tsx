@@ -10,7 +10,6 @@ import {
   Empty,
   formatTime,
   HeadphonesIcon,
-  HeartIcon,
   imageProxyUrl,
   LayoutGridIcon,
   MusicNoteIcon,
@@ -19,6 +18,7 @@ import {
   PlaylistAddIcon,
   SearchIcon,
   Skeleton,
+  TrackHeartButton,
   VideoLoadMark,
   VideoSlot,
   WaveIcon,
@@ -29,20 +29,15 @@ import './SearchMomentsChrome.css';
 const TILT = [-9, -4.5, 0, 4.5, 9];
 
 const MomentLikeLeaf = memo(function MomentLikeLeaf({ urn }: { urn: string }) {
-  const t = useT();
-  const liked = useSlice(`reaction:${urn}`, (r) => r?.liked ?? false);
-
   return (
-    <button
-      type="button"
-      data-ui="like-button"
-      aria-label={liked ? t('unlike') : t('like')}
-      title={liked ? t('unlike') : t('like')}
-      className={liked ? 'sr-mo-circle is-liked' : 'sr-mo-circle'}
-      onClick={() => void rpc('library.like', { urn, on: !liked }).catch(() => {})}
-    >
-      <HeartIcon size={17} filled={liked} />
-    </button>
+    <TrackHeartButton
+      urn={urn}
+      size={17}
+      className="sr-mo-circle"
+      likedClassName="is-liked"
+      superClassName="is-liked is-super"
+      stopPropagation={false}
+    />
   );
 });
 

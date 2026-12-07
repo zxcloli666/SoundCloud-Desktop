@@ -1,11 +1,13 @@
-import { memo, useRef } from 'react';
+import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { PlayerReactionsView, RepeatMode } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { navigate } from '../router';
 import {
   DislikeIcon,
-  HeartIcon,
+  HoldHeart,
+  heartLabel,
+  heartTitle,
   NextIcon,
   OpenExternalIcon,
   PauseIcon,
@@ -14,10 +16,9 @@ import {
   PrevIcon,
   RepeatIcon,
   ShuffleIcon,
+  useHeartGesture,
 } from '../ui';
 import './LyricsControls.css';
-
-const HOLD_MS = 520;
 
 type QueueFlags = {
   shuffle: boolean;
@@ -54,44 +55,27 @@ const LikeButton = memo(function LikeButton({
   superliked: boolean;
 }) {
   const t = useT();
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const heldRef = useRef(false);
-
-  const clearHold = () => {
-    if (holdTimer.current !== null) {
-      clearTimeout(holdTimer.current);
-      holdTimer.current = null;
-    }
-  };
+  const onTap = useCallback(() => {
+    void rpc('library.like', { urn, on: !liked }).catch(() => {});
+  }, [liked, urn]);
+  const onSuperlike = useCallback(
+    () => rpc('library.superlike', { urn, on: !superliked }).catch(() => false),
+    [superliked, urn],
+  );
+  const gesture = useHeartGesture({ superliked, onTap, onSuperlike });
 
   return (
     <button
       type="button"
+      data-ui="like-button"
+      data-holding={gesture.holding ? 'true' : undefined}
       aria-pressed={liked || superliked}
-      aria-label={liked ? t('unlike') : t('like')}
-      title={superliked ? t('superlike') : liked ? t('unlike') : t('like')}
+      aria-label={heartLabel(t, liked, superliked)}
+      title={heartTitle(t, liked, superliked)}
       className={liked || superliked ? 'ly-ctrl__btn is-accent' : 'ly-ctrl__btn'}
-      onPointerDown={() => {
-        heldRef.current = false;
-        clearHold();
-        holdTimer.current = setTimeout(() => {
-          heldRef.current = true;
-          holdTimer.current = null;
-          void rpc('library.superlike', { urn, on: !superliked }).catch(() => {});
-        }, HOLD_MS);
-      }}
-      onPointerUp={clearHold}
-      onPointerLeave={clearHold}
-      onPointerCancel={clearHold}
-      onClick={() => {
-        if (heldRef.current) {
-          heldRef.current = false;
-          return;
-        }
-        void rpc('library.like', { urn, on: !liked }).catch(() => {});
-      }}
+      {...gesture.handlers}
     >
-      <HeartIcon size={19} filled={liked || superliked} />
+      <HoldHeart liked={liked} superliked={superliked} size={19} gesture={gesture} />
     </button>
   );
 });

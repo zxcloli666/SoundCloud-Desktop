@@ -3,7 +3,7 @@ use std::time::Duration;
 use sc_app::Store;
 use sc_cache::BULK_FINISHED_EVENT;
 use sc_import::{ImportNotice, ImportState};
-use sc_library::NOTICE_EVENT as LIBRARY_NOTICE_EVENT;
+use sc_library::{NOTICE_EVENT as LIBRARY_NOTICE_EVENT, RELEASES_EVENT as LIBRARY_RELEASES_EVENT};
 use sc_link::{PHONE_DONE_EVENT, PhoneDone, PhonePhase};
 use sc_local::{IMPORTED_EVENT as LOCAL_IMPORTED_EVENT, LocalImportOutcome, LocalImportResult};
 use sc_lyrics::{LyricsNotice, NOTICE_EVENT as LYRICS_NOTICE_EVENT};
@@ -19,7 +19,9 @@ use scd_voice_agent::{NOTICE_EVENT as VOICE_NOTICE_EVENT, VoiceNotice, VoiceNoti
 use serde_json::Value;
 
 use crate::ui_shell::{ToastCounts, ToastTone};
-use crate::ui_toasts_library::{bulk_toast, library_toast, pay_toast, snake_key};
+use crate::ui_toasts_library::{
+    bulk_toast, library_toast, pay_toast, releases_event_toast, snake_key,
+};
 
 pub struct ToastSpec {
     pub tone: ToastTone,
@@ -31,6 +33,7 @@ pub struct ToastSpec {
     pub action_key: Option<String>,
     pub action_label: Option<String>,
     pub undo_comment: Option<String>,
+    pub undo_playlist: Option<String>,
     pub import_link: Option<String>,
     pub dedup_key: Option<String>,
     pub ttl: Option<Duration>,
@@ -49,6 +52,7 @@ impl ToastSpec {
             action_key: None,
             action_label: None,
             undo_comment: None,
+            undo_playlist: None,
             import_link: None,
             dedup_key: None,
             ttl: None,
@@ -69,6 +73,7 @@ pub fn toast_from_event(store: &Store, name: &str, payload: &Value) -> Option<To
             close_save_failed_toast(serde_json::from_value(payload.clone()).ok()?)
         }
         LIBRARY_NOTICE_EVENT => library_toast(serde_json::from_value(payload.clone()).ok()?),
+        LIBRARY_RELEASES_EVENT => releases_event_toast(store, payload),
         PHONE_DONE_EVENT => phone_toast(serde_json::from_value(payload.clone()).ok()?),
         BULK_FINISHED_EVENT => bulk_toast(serde_json::from_value(payload.clone()).ok()?),
         "import.notice" => import_toast(store, serde_json::from_value(payload.clone()).ok()?),

@@ -14,6 +14,7 @@ import { PlaylistPickerModal } from '../playlist';
 import { SelectionBar } from '../selection';
 import { SoundConsole } from '../sound/SoundConsole';
 import { StarMomentsHost } from '../star-moments';
+import { SuperlikeLimitHost } from '../superlike';
 import { TogetherHost } from '../together/TogetherPopover';
 import { UpdateChecker } from '../update';
 import { UploadTrackDialog } from '../upload';
@@ -45,6 +46,9 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
           <ThemeTryBar />
           <KeybindingsModal />
           <PlaylistPickerModal />
+          <ProfileScope id="superlike-limit">
+            <SuperlikeLimitHost />
+          </ProfileScope>
           <SoundConsole />
           <TogetherHost />
           <VoiceHost />

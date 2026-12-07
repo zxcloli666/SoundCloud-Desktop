@@ -115,4 +115,30 @@ export const libraryKo: LibraryMessages = {
   libStatsApprox: '이 앱에서 재생한 기록을 기준으로 집계됩니다',
   libRecapTitle: '{year} 리캡',
   libRecapSub: '올해의 음악 결산이 준비되었습니다',
+  libSuperHoldHint: '길게 누르면 슈퍼 좋아요',
+  libSuperHoldToRemove: '길게 누르면 슈퍼 좋아요 취소',
+  libSuperSuperliked: '슈퍼 좋아요함',
+  libSuperLimitTitle: '<star/>로 슈퍼 좋아요를 무제한으로',
+  libSuperLimitBodyOne:
+    'Star 없이는 슈퍼 좋아요를 동시에 {count}개까지 쓸 수 있어요. Star를 받거나 다른 트랙의 슈퍼 좋아요를 옮겨 보세요.',
+  libSuperLimitBodyFew:
+    'Star 없이는 슈퍼 좋아요를 동시에 {count}개까지 쓸 수 있어요. Star를 받거나 다른 트랙의 슈퍼 좋아요를 옮겨 보세요.',
+  libSuperLimitBodyOther:
+    'Star 없이는 슈퍼 좋아요를 동시에 {count}개까지 쓸 수 있어요. Star를 받거나 다른 트랙의 슈퍼 좋아요를 옮겨 보세요.',
+  libSuperGetStar: 'Star 받기',
+  libSuperFreeSlot: '또는 자리를 비워 보세요. 커버를 누르면 그 슈퍼 좋아요가 새 트랙으로 옮겨져요',
+  libSuperFreeSlotsOne:
+    '{count}자리를 비워야 해요. 커버를 눌러 슈퍼 좋아요를 취소하면 마지막으로 누른 것은 새 트랙으로 옮겨져요',
+  libSuperFreeSlotsFew:
+    '{count}자리를 비워야 해요. 커버를 눌러 슈퍼 좋아요를 취소하면 마지막으로 누른 것은 새 트랙으로 옮겨져요',
+  libSuperFreeSlotsOther:
+    '{count}자리를 비워야 해요. 커버를 눌러 슈퍼 좋아요를 취소하면 마지막으로 누른 것은 새 트랙으로 옮겨져요',
+  libSuperMoveFrom: '{title}의 슈퍼 좋아요 옮기기',
+  libSuperRemoveFrom: '{title}의 슈퍼 좋아요 취소',
+  libSuperMoved: '슈퍼 좋아요를 옮겼어요',
+  libSuperMoveFailed: '슈퍼 좋아요를 옮기지 못했어요',
+  libSuperRemoveFailed: '슈퍼 좋아요를 취소하지 못했어요',
+  plReordered: '트랙 순서를 저장했어요',
+  plReorderFailed: '트랙 순서를 되돌리지 못했어요',
+  releasesOpen: '열기',
 };

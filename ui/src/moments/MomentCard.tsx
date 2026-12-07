@@ -6,13 +6,13 @@ import { navigate } from '../router';
 import {
   AlertCircleIcon,
   HeadphonesIcon,
-  HeartIcon,
   imageProxyUrl,
   LoaderIcon,
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
   PlaylistAddIcon,
+  TrackHeartButton,
   VideoLoadMark,
   VideoSlot,
 } from '../ui';
@@ -20,19 +20,15 @@ import { MomentWave } from './MomentWave';
 import './MomentCard.css';
 
 const MomentLikeLeaf = memo(function MomentLikeLeaf({ urn }: { urn: string }) {
-  const t = useT();
-  const liked = useSlice(`reaction:${urn}`, (r) => r?.liked ?? false);
   return (
-    <button
-      type="button"
-      data-ui="like-button"
-      aria-label={liked ? t('unlike') : t('like')}
-      title={liked ? t('unlike') : t('like')}
-      className={liked ? 'mo-circle is-liked' : 'mo-circle'}
-      onClick={() => void rpc('library.like', { urn, on: !liked }).catch(() => {})}
-    >
-      <HeartIcon size={17} filled={liked} />
-    </button>
+    <TrackHeartButton
+      urn={urn}
+      size={17}
+      className="mo-circle"
+      likedClassName="is-liked"
+      superClassName="is-liked is-super"
+      stopPropagation={false}
+    />
   );
 });
 

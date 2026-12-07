@@ -18,41 +18,13 @@ import {
   PlayIcon,
   PlaylistAddIcon,
   PreviewRing,
+  TrackHeartButton,
   TrackRating,
 } from '../ui';
 import './SearchTrackRow.css';
 
 const SearchLikeLeaf = memo(function SearchLikeLeaf({ urn }: { urn: string }) {
-  const t = useT();
-  const liked = useSlice(`reaction:${urn}`, (r) => r?.liked ?? false);
-  const superliked = useSlice(`reaction:${urn}`, (r) => r?.superliked ?? false);
-
-  const onClick = useCallback(
-    (e: MouseEvent) => {
-      e.stopPropagation();
-      void rpc('library.like', { urn, on: !liked }).catch(() => {});
-    },
-    [liked, urn],
-  );
-
-  return (
-    <button
-      type="button"
-      data-ui="like-button"
-      onClick={onClick}
-      aria-label={liked ? t('unlike') : t('like')}
-      title={liked ? t('unlike') : t('like')}
-      className={
-        superliked
-          ? 'sr-trow__act sr-trow__like is-super'
-          : liked
-            ? 'sr-trow__act sr-trow__like is-liked'
-            : 'sr-trow__act sr-trow__like'
-      }
-    >
-      <HeartIcon size={14} filled={liked || superliked} />
-    </button>
-  );
+  return <TrackHeartButton urn={urn} size={14} className="sr-trow__act sr-trow__like" />;
 });
 
 export const SearchTrackRow = memo(function SearchTrackRow({

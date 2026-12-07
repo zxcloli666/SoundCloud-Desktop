@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use sc_api::testing::{Hit, Reply};
-use sc_app::{App, PortError, Window};
+use sc_app::{App, PortError, Window, WindowState};
 use scd_autostart::AutostartConfig;
 use scd_discord::{Activity, DiscordConfig, DriverError, PresenceDriver};
 use scd_hotkeys::{HotKey, HotkeyBackend, HotkeysConfig, RegisterError, Registrar};
@@ -22,6 +22,11 @@ impl PreviewWindow {
     }
 
     pub fn bind(&self, app: App) {
+        app.window().set(WindowState {
+            visible: true,
+            focused: true,
+            fullscreen: false,
+        });
         let _ = self.app.set(app);
     }
 }

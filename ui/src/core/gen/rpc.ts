@@ -666,6 +666,7 @@ export type Layouts = { sidebar: Array<LayoutEntry>, quick: Array<LayoutEntry>, 
 export type LayoutsView = { sidebar: Array<LayoutItemView>, quick: Array<LayoutItemView>, library: Array<LayoutItemView>, home: Array<LayoutItemView>, stations: Array<LayoutItemView>, player: SurfaceLayoutView, deck: SurfaceLayoutView, sidebarDefault: boolean, libraryDefault: boolean, homeDefault: boolean, playerDefault: boolean, deckDefault: boolean, pinnedPlaylists: Array<PinnedPlaylist>, pinnedArtists: Array<PinnedArtist>, };
 export type LibraryArrangeMode = "reverse" | "title" | "artist" | "duration";
 export type LibraryAura = { auraId: string, customHex?: string, };
+export type LibraryBadgeView = { count: number, label?: string | null, };
 export type LibraryBlock = { entry: BlockedArtist, };
 export type LibraryCollectionView = { section: LibrarySection, selectionKey: `ui_selection:${string}` | null, filter: string, loading: boolean, fetchingMore: boolean, more: boolean, sort: TrackSort, total: number | null, orderable: boolean, online: boolean, tracks: Array<LibraryTrackItem>, createdPlaylists: Array<LibraryPlaylistItem>, likedPlaylists: Array<LibraryPlaylistItem>, likedAlbums: Array<LibraryPlaylistItem>, users: Array<LibraryUserItem>, history: Array<LibraryHistoryItem>, stats: Stats | null, statsPeriod: StatsPeriod, statsPlaceholder: boolean, superlikeQuota: SuperlikeQuota | null, notice: LibrarySyncNotice | null, mineWait: LibrarySyncNotice | null, likedWait: LibrarySyncNotice | null, };
 export type LibraryComment = { track: string, body: string, timestamp?: number, };
@@ -1153,6 +1154,7 @@ export type PlaylistRibbonView = { urn: string, totalTracks: number, playing: bo
 export type PlaylistSharingArgs = { sharing: Visibility, };
 export type PlaylistSortArgs = { sort: TrackSort, };
 export type PlaylistTracksView = { urn: string, selectionKey: `ui_selection:${string}` | null, loading: boolean, more: boolean, fetchingMore: boolean, sort: TrackSort, query: string, searching: boolean, totalLoaded: number, reorderable: boolean, canSaveOrder: boolean, isOwner: boolean, tracks: Array<CollectionTrackItem>, notice: PlaylistNoticeView | null, };
+export type PlaylistUndoArgs = { urn?: string, };
 export type PlaylistUrnArgs = { urn: string, };
 export type Point = { x: number, y: number, };
 export type PreloadArgs = { entries: Array<Entry>, hover: boolean, };
@@ -1407,7 +1409,7 @@ export type SettingsTranscodeView = { ffmpeg: string, incoming: number, incoming
 export type Sharing = "public" | "private" | "unknown";
 export type ShellOpenArgs = { open: boolean, };
 export type ShellState = { queueOpen: boolean, lyricsOpen: boolean, shortcutsOpen: boolean, soundOpen: boolean, soundSection: SoundSection, };
-export type ShellToast = { id: number, tone: ToastTone, key: string, text: string | null, badge: string | null, counts: ToastCounts | null, actionRoute: string | null, actionKey: string | null, actionLabel: string | null, undoComment: string | null, importLink: string | null, };
+export type ShellToast = { id: number, tone: ToastTone, key: string, text: string | null, badge: string | null, counts: ToastCounts | null, actionRoute: string | null, actionKey: string | null, actionLabel: string | null, undoComment: string | null, undoPlaylist: string | null, importLink: string | null, };
 export type SkipReason = "disliked" | "hidden";
 export type SkipStuckAfterSec = 0 | 10 | 20 | 30 | 60;
 export type SleepKind = "time" | "track";
@@ -1458,7 +1460,10 @@ export type StorageState = "pending" | "ok" | "failed" | "missing" | "too_long" 
 export type StreamQuality = "auto" | "sq" | "hq" | "uq";
 export type StreamsMsg = { "type": "streams", ids: { [key in string]: number }, };
 export type StripKind = "artists" | "albums" | "users" | "playlists";
+export type SuperlikeLimitPickArgs = { fromUrn: string, };
+export type SuperlikeLimitView = { open: boolean, wantedUrn?: string | null, limit: number, used: number, toFree: number, loading: boolean, busyUrn?: string | null, slots: Array<SuperlikeSlotItem>, };
 export type SuperlikeQuota = { used: number, limit?: number | null, };
+export type SuperlikeSlotItem = { urn: string, title: string, coverRaw?: string | null, };
 export type SurfaceItemView = { id: string, hidden: boolean, zone: Zone, };
 export type SurfaceLayoutView = { entries: Array<SurfaceItemView>, zones: ZoneIds, allZones: ZoneIds, isDefault: boolean, };
 export type SyncPhase = "synced" | "syncing" | "delayed" | "failed" | "dead" | "relogin";
@@ -2731,7 +2736,7 @@ export type Methods = {
   "ui.playlist_toggle_follow": { args: null, out: boolean };
   "ui.playlist_toggle_like": { args: null, out: boolean };
   "ui.playlist_toggle_pin": { args: null, out: boolean };
-  "ui.playlist_undo_order": { args: null, out: boolean };
+  "ui.playlist_undo_order": { args: PlaylistUndoArgs, out: boolean };
   "ui.queue_clear": { args: null, out: number };
   "ui.queue_play_wave": { args: null, out: null };
   "ui.queue_set_played_open": { args: QueuePlayedArgs, out: boolean };
@@ -2792,6 +2797,8 @@ export type Methods = {
   "ui.settings_start_cache_likes": { args: null, out: number };
   "ui.settings_storage_refresh": { args: null, out: SettingsStorageView };
   "ui.star_mount": { args: StarMountArgs, out: null };
+  "ui.superlike_limit_close": { args: null, out: null };
+  "ui.superlike_limit_pick": { args: SuperlikeLimitPickArgs, out: boolean };
   "ui.together_join_code": { args: TogetherJoinInputArgs, out: RoomState };
   "ui.together_parse_code": { args: TogetherJoinInputArgs, out: string | null };
   "ui.together_set_backdrop_open": { args: TogetherBackdropOpenArgs, out: TogetherBackdropView };
@@ -3097,6 +3104,7 @@ export type Slices = {
   "ui.import_playlists": ImportPlaylistsView;
   "ui.layout_menu": LayoutMenuView;
   "ui.layouts": LayoutsView;
+  "ui.library_badge": LibraryBadgeView;
   "ui.library_collection": LibraryCollectionView;
   "ui.library_hub": LibraryHubView;
   "ui.library_layout": LibraryLayoutView;
@@ -3146,6 +3154,7 @@ export type Slices = {
   "ui.settings_storage": SettingsStorageView;
   "ui.shell": ShellState;
   "ui.star_users": StarUsersView;
+  "ui.superlike_limit": SuperlikeLimitView;
   "ui.toasts": Array<ShellToast>;
   "ui.together_backdrop": TogetherBackdropView;
   "ui.together_live": TogetherLiveView;

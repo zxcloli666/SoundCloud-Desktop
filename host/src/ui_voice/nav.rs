@@ -1,4 +1,5 @@
 use sc_app::App;
+use sc_library::RELEASES_OPEN_EVENT;
 use sc_news::{NAVIGATE_EVENT, NewsNavigate, NewsPage, NewsSettingsPlace};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
@@ -141,6 +142,9 @@ pub(crate) fn spawn_news_listener(app: App, controller: VoiceUiController) -> Ab
                                 target.settings_section,
                             );
                         }
+                    }
+                    Ok(event) if &*event.name == RELEASES_OPEN_EVENT => {
+                        controller.navigate_from_host(&app, "/library".to_owned(), None);
                     }
                     Ok(_) | Err(RecvError::Lagged(_)) => {}
                     Err(RecvError::Closed) => return,

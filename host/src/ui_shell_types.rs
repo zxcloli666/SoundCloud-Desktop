@@ -61,6 +61,7 @@ pub struct ShellToast {
     pub action_key: Option<String>,
     pub action_label: Option<String>,
     pub undo_comment: Option<String>,
+    pub undo_playlist: Option<String>,
     pub import_link: Option<String>,
 }
 

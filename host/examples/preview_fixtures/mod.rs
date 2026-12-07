@@ -19,6 +19,7 @@ mod home_tracks;
 pub mod import;
 mod import_seed;
 mod library;
+pub mod library_bits;
 pub mod login;
 mod media;
 pub mod news;
@@ -73,6 +74,7 @@ pub fn seed_profile(root: &Path) {
     offline::seed_profile(root, &tracks());
     import::seed_import_profile(root);
     appearance::seed_profile(root);
+    library_bits::seed_profile(root);
 }
 
 pub fn answer(hit: &Hit) -> Reply {
@@ -112,7 +114,7 @@ pub fn answer(hit: &Hit) -> Reply {
             .to_string(),
         ),
         "/me/subscription" => {
-            if star::is_premium_mode() {
+            if star::is_premium_mode() && !library_bits::limit_mode() {
                 Reply::json(200, r#"{"premium":true}"#)
             } else {
                 Reply::json(200, r#"{"premium":false}"#)

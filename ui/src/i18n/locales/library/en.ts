@@ -113,6 +113,32 @@ export const libraryEn = {
   libStatsApprox: 'Stats reflect plays recorded in this app',
   libRecapTitle: '{year} Recap',
   libRecapSub: 'Your year in sound is ready',
+  libSuperHoldHint: 'Hold to superlike',
+  libSuperHoldToRemove: 'Hold to remove the superlike',
+  libSuperSuperliked: 'Superliked',
+  libSuperLimitTitle: 'Get unlimited superlikes with <star/>',
+  libSuperLimitBodyOne:
+    'Without Star up to {count} superlike can be active at a time. Get Star or move a superlike from another track.',
+  libSuperLimitBodyFew:
+    'Without Star up to {count} superlikes can be active at a time. Get Star or move a superlike from another track.',
+  libSuperLimitBodyOther:
+    'Without Star up to {count} superlikes can be active at a time. Get Star or move a superlike from another track.',
+  libSuperGetStar: 'Get Star',
+  libSuperFreeSlot: 'Or free a slot: tap a cover to move its superlike to the new track',
+  libSuperFreeSlotsOne:
+    'Free {count} slot: tap covers to remove their superlikes, the last one you tap moves to the new track',
+  libSuperFreeSlotsFew:
+    'Free {count} slots: tap covers to remove their superlikes, the last one you tap moves to the new track',
+  libSuperFreeSlotsOther:
+    'Free {count} slots: tap covers to remove their superlikes, the last one you tap moves to the new track',
+  libSuperMoveFrom: 'Move the superlike from {title}',
+  libSuperRemoveFrom: 'Remove the superlike from {title}',
+  libSuperMoved: 'Superlike moved',
+  libSuperMoveFailed: 'Could not move superlike',
+  libSuperRemoveFailed: 'Could not remove superlike',
+  plReordered: 'Track order saved',
+  plReorderFailed: 'Could not restore track order',
+  releasesOpen: 'Open',
 } as const;
 
 export type LibraryMessageKey = keyof typeof libraryEn;

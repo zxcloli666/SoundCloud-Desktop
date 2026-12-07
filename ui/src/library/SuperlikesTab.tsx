@@ -3,7 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { LibraryTrackItem, SuperlikeQuota } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { Link } from '../router';
-import { Empty, PlayIcon, ShuffleIcon, Skeleton, StarIcon, VirtualList } from '../ui';
+import { Empty, PlayIcon, ShuffleIcon, Skeleton, SuperHeart, VirtualList } from '../ui';
 import { SyncNoticeCard } from './LibraryNotices';
 import { LibraryTrackRow } from './LibraryTrackRow';
 import { TrackColumnsHeader } from './LikesTab';
@@ -31,7 +31,7 @@ const SuperlikesHero = memo(function SuperlikesHero({
   return (
     <section className="lib-super-hero">
       <div className="lib-super-hero__heart" aria-hidden="true">
-        <StarIcon size={28} filled />
+        <SuperHeart size={28} />
       </div>
       <div className="lib-super-hero__copy">
         <p className="lib-super-hero__kicker">{t('libSuperKicker')}</p>
@@ -149,7 +149,7 @@ export const SuperlikesTab = memo(function SuperlikesTab() {
         ) : (
           <Empty
             compact
-            icon={<StarIcon size={24} filled />}
+            icon={<SuperHeart size={28} />}
             title={t('libSuperEmptyTitle')}
             hint={t('libSuperEmptyBody')}
           />

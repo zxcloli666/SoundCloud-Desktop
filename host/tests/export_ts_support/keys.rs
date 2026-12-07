@@ -256,6 +256,8 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_CHAT_STORAGE_SUMMARY_KEY,
     scd_host::UI_CHAT_STORAGE_ITEMS_KEY,
     scd_host::UI_CHAT_STORAGE_PICK_FAMILY,
+    scd_host::UI_LIBRARY_BADGE_KEY,
+    scd_host::UI_SUPERLIKE_LIMIT_KEY,
 ];
 
 pub const EVENTS: &[&str] = &[
