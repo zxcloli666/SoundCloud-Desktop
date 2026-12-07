@@ -1,0 +1,230 @@
+.ap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ap-list-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 4px 6px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--set-well);
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    opacity 120ms;
+}
+
+.ap-list-row:hover {
+  background: var(--set-well-hi);
+}
+
+.ap-list-row.is-dragging {
+  opacity: 0.45;
+  border-style: dashed;
+  border-color: var(--color-accent);
+}
+
+.ap-list-row.is-over {
+  border-color: var(--color-accent);
+}
+
+.ap-list-grip {
+  width: 24px;
+  height: 34px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.35);
+  cursor: grab;
+}
+
+.ap-list-grip:hover {
+  color: rgb(var(--ink) / 0.75);
+}
+
+.ap-list-grip-gap {
+  width: 24px;
+  flex: none;
+}
+
+.ap-list-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-accent) 13%, transparent);
+  color: var(--color-accent);
+}
+
+.ap-list-icon.is-dim {
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.35);
+}
+
+.ap-list-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ap-list-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.ap-list-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ap-list-title.is-dim {
+  color: rgb(var(--ink) / 0.38);
+}
+
+.ap-list-hint {
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.ap-list-btn {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.42);
+  cursor: pointer;
+}
+
+.ap-list-btn:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink));
+}
+
+.ap-list-btn.is-active {
+  color: rgb(var(--ink) / 0.78);
+}
+
+.ap-zone-map {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ap-zone-cell--wide {
+  grid-column: 1 / -1;
+}
+
+.ap-zone-head {
+  margin: 0 0 6px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.ap-zone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 46px;
+  padding: 4px;
+  border: 1px dashed transparent;
+  border-radius: 12px;
+  transition:
+    border-color 140ms,
+    background-color 140ms;
+}
+
+.ap-zone-list[data-drop="open"] {
+  border-color: rgb(var(--ink) / 0.14);
+}
+
+.ap-zone-list[data-drop="over"] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+
+.ap-zone-empty {
+  height: 36px;
+  border-radius: 9px;
+  border: 1px dashed rgb(var(--ink) / 0.1);
+}
+
+.ap-zone-core {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.ap-zone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--set-line);
+  background: var(--set-well);
+  color: rgb(var(--ink) / 0.65);
+}
+
+.ap-zone-play {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgb(var(--ink));
+  color: rgb(var(--paper));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ap-subhead {
+  font-size: 13.5px;
+  font-weight: 550;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.ap-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ap-stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ap-row-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}

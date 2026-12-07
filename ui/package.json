@@ -11,6 +11,15 @@
     "gen": "sh ../scripts/gen-rpc-types.sh"
   },
   "dependencies": {
+    "@fontsource-variable/comfortaa": "^5.3.0",
+    "@fontsource-variable/golos-text": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.1",
+    "@fontsource-variable/montserrat": "^5.3.0",
+    "@fontsource-variable/nunito": "^5.3.0",
+    "@fontsource-variable/onest": "^5.3.1",
+    "@fontsource-variable/raleway": "^5.3.0",
+    "@fontsource-variable/rubik": "^5.3.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },

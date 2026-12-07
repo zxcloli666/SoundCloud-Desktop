@@ -29,20 +29,12 @@ use scd_wallpaper::WallpaperHandle;
 use tokio::sync::watch;
 use tokio::task::AbortHandle;
 
-use crate::boot;
 use crate::chat::{self, Wiring};
 use crate::chat_follow::{self, Follow};
-use crate::diag;
 use crate::error::StartError;
-use crate::import;
-use crate::integrations;
-use crate::network;
-use crate::pay;
-use crate::pins;
 use crate::playback::{self, Playback};
 use crate::setup::Setup;
-use crate::tray;
-use crate::voice;
+use crate::{boot, diag, import, integrations, network, pay, pins, tray, voice};
 
 const STATE_DIR: &str = "state";
 
@@ -92,6 +84,13 @@ pub fn register(
         },
     );
     let autostart = scd_autostart::register(app, &store, setup.autostart)?;
+    if autostart.starts_hidden() {
+        app.window().set(sc_app::WindowState {
+            visible: false,
+            focused: false,
+            fullscreen: false,
+        });
+    }
     let badge = scd_badge::register(app, setup.badge);
     let notify = scd_notify::register(app, setup.notify);
     let opener_handle = scd_opener::register(app, opener);

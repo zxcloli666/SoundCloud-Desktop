@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { rpc, useSlice } from '../core';
 import type { ElementSample, ProbeRoot } from '../core/gen/rpc';
+import { loadBundledFont } from './fonts';
 
 const PROBE_HOOKS: Record<ProbeRoot, readonly string[]> = {
   main: ['app', 'main', 'player', 'sidebar'],
@@ -66,8 +67,13 @@ export function useThemeCss(root: ProbeRoot) {
   const verifying = useSlice('themes.active', (a) => a?.verifying ?? false);
   const activeHash = useSlice('themes.active', (a) => a?.hash ?? null);
   const customCss = useSlice('themes.custom_css', (c) => c?.css ?? '');
+  const activeFont = useSlice('themes.font', (f) => f?.font ?? null);
   const customFontName = useSlice('themes.font', (f) => f?.customName ?? '');
   const customFontUrl = useSlice('themes.font', (f) => f?.customUrl ?? null);
+
+  useEffect(() => {
+    if (activeFont) void loadBundledFont(activeFont);
+  }, [activeFont]);
 
   useEffect(() => {
     upsertStyle('sc-theme-css', activeCss);

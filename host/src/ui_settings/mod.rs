@@ -119,6 +119,11 @@ impl SettingsController {
         let guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
         guard.active && guard.page.as_deref() == Some("storage")
     }
+
+    fn is_appearance_mounted(&self) -> bool {
+        let guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
+        guard.active && guard.page.as_deref() == Some("appearance")
+    }
 }
 
 pub fn register(app: &mut Builder) -> SettingsSlices {
@@ -172,6 +177,9 @@ pub fn bind(app: &App, slices: SettingsSlices) -> AbortHandle {
                         {
                             controller.publish_storage(read_storage(&app).await);
                         }
+                        if controller.is_appearance_mounted() {
+                            crate::ui_appearance::on_appearance_open(&app);
+                        }
                         dirty_search = false;
                         dirty_storage = false;
                     }
@@ -213,23 +221,31 @@ pub fn bind(app: &App, slices: SettingsSlices) -> AbortHandle {
 
 async fn mount(app: App, args: SettingsMountArgs) -> Result<(), RpcError> {
     let controller = app.state::<SettingsController>().clone();
-    let refresh = {
+    let (refresh_storage, opened_appearance) = {
         let mut g = controller
             .mount
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
+        let was_appearance = g.active && g.page.as_deref() == Some("appearance");
         g.active = args.active;
         g.page = args.page;
         if !args.active {
             g.query.clear();
         }
-        g.active && g.page.as_deref() == Some("storage")
+        let now_storage = g.active && g.page.as_deref() == Some("storage");
+        let now_appearance = g.active && g.page.as_deref() == Some("appearance");
+        (now_storage, now_appearance && !was_appearance)
     };
     if !args.active {
         controller.publish_search(SettingsSearchView::default());
+        app.state::<crate::ui_appearance::AppearanceController>()
+            .close_theme_if_open(&app);
     }
-    if refresh {
+    if refresh_storage {
         controller.publish_storage(read_storage(&app).await);
+    }
+    if opened_appearance {
+        crate::ui_appearance::on_appearance_open(&app);
     }
     Ok(())
 }

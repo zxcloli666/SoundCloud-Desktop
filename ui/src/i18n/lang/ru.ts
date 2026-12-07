@@ -14,6 +14,7 @@ import { peopleRu } from '../locales/people/ru';
 import { queueRu } from '../locales/queue/ru';
 import { ru as baseRu } from '../locales/ru';
 import { searchRu } from '../locales/search/ru';
+import { settingsAppearanceRu } from '../locales/settings/appearance/ru';
 import { settingsCoreRu } from '../locales/settings/core/ru';
 import { settingsExtraRu } from '../locales/settings/extra/ru';
 import { settingsParityRu } from '../locales/settings/parity/ru';
@@ -45,6 +46,7 @@ const ru: Messages = {
   ...settingsCoreRu,
   ...settingsExtraRu,
   ...settingsParityRu,
+  ...settingsAppearanceRu,
   ...importRu,
   ...togetherRu,
   ...voiceRu,

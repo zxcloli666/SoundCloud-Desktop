@@ -35,7 +35,7 @@ fn read_desktop_scene_flags(store: &Store) -> (bool, bool) {
         .get(scd_settings::SLICE_KEY)
         .and_then(|s| serde_json::from_value::<DesktopSettings>((*s.value).clone()).ok())
         .map(|d| (d.live_background, d.cover_tint))
-        .unwrap_or((true, true))
+        .unwrap_or((true, false))
 }
 
 fn read_palette(store: &Store) -> Option<CurrentPalette> {

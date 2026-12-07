@@ -1,6 +1,8 @@
 import { memo } from 'react';
 import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
+import { useLayoutContextMenu } from '../player/LayoutContextMenu';
+import { PlayerZoneBoard } from '../player/PlayerZones';
 import { DeckAside } from './DeckAside';
 import { DeckCover, DeckHeading, DeckIdle, DeckTitle } from './DeckCenter';
 import { DeckControls } from './DeckControls';
@@ -12,6 +14,7 @@ import './FlowDeck.css';
 export const FlowDeck = memo(function FlowDeck() {
   const authenticated = useSlice('ui.home_layout', (l) => l?.authenticated ?? false);
   const hasTrack = useSlice('ui.player_track', (v) => Boolean(v?.urn));
+  const layoutMenu = useLayoutContextMenu('deck');
 
   if (!authenticated) return null;
 
@@ -30,12 +33,12 @@ export const FlowDeck = memo(function FlowDeck() {
         <div className="fl-deck__center">
           <ProfileScope id="home-deck">
             {hasTrack ? (
-              <>
+              <PlayerZoneBoard surface="deck">
                 <DeckHeading />
                 <DeckCover />
-                <DeckTitle />
-                <DeckControls />
-              </>
+                <DeckTitle onContextMenu={layoutMenu.onContextMenu} />
+                <DeckControls onContextMenu={layoutMenu.onContextMenu} />
+              </PlayerZoneBoard>
             ) : (
               <DeckIdle />
             )}
@@ -51,6 +54,7 @@ export const FlowDeck = memo(function FlowDeck() {
           <LyricNext />
         </aside>
       </div>
+      {layoutMenu.menu}
     </section>
   );
 });

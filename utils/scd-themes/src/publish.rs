@@ -47,12 +47,12 @@ impl ThemesManager {
                 busy: state.busy.clone(),
             },
         };
-        self.slices.catalog.set(slice);
+        self.slices.catalog.set_if_changed(slice);
     }
 
     pub(crate) fn publish_installed(&self) {
         let persisted = self.doc.get();
-        self.slices.installed.set(InstalledSlice {
+        self.slices.installed.set_if_changed(InstalledSlice {
             items: persisted.installed,
             active_id: persisted.active_id,
             enabled: persisted.enabled,
@@ -71,7 +71,7 @@ impl ThemesManager {
             remaining_secs: trial.remaining_secs,
             total_secs: trial.total_secs,
         });
-        self.slices.trial.set(TrialSlice { active });
+        self.slices.trial.set_if_changed(TrialSlice { active });
     }
 
     pub(crate) fn publish_active_and_look(&self) {
@@ -141,9 +141,9 @@ impl ThemesManager {
             system_scheme,
             cover_accent: cover_accent.as_deref(),
         });
-        self.slices.active.set(active_slice);
-        self.slices.font.set(font);
-        self.slices.look.set(look);
+        self.slices.active.set_if_changed(active_slice);
+        self.slices.font.set_if_changed(font);
+        self.slices.look.set_if_changed(look);
     }
 
     pub(crate) fn publish_custom_css(&self) {
@@ -163,7 +163,7 @@ impl ThemesManager {
         } else {
             String::new()
         };
-        self.slices.custom_css.set(CustomCssSlice {
+        self.slices.custom_css.set_if_changed(CustomCssSlice {
             css,
             enabled: desktop.custom_css_enabled,
             suppressed,
@@ -174,7 +174,9 @@ impl ThemesManager {
 
     pub(crate) fn publish_css_assets(&self) {
         let items = list_assets(&assets_dir(&self.data_dir));
-        self.slices.css_assets.set(CssAssetsSlice { items });
+        self.slices
+            .css_assets
+            .set_if_changed(CssAssetsSlice { items });
     }
 
     pub(crate) fn guarded_theme_css(&self, version: &InstalledVersion) -> Option<String> {

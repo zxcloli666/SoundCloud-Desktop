@@ -200,24 +200,27 @@ pub struct Harness {
 
 impl Harness {
     pub fn new(config: WallpaperConfig) -> Self {
-        Self::build(tempfile::tempdir().unwrap(), config, None)
+        Self::build(tempfile::tempdir().unwrap(), config, None, true)
     }
-
     pub fn with_dir(dir: TempDir, config: WallpaperConfig) -> Self {
-        Self::build(dir, config, None)
+        Self::build(dir, config, None, true)
     }
-
+    pub fn with_dir_hidden(dir: TempDir, config: WallpaperConfig) -> Self {
+        Self::build(dir, config, None, false)
+    }
     pub fn with_upstream(config: WallpaperConfig, upstream: String) -> Self {
-        Self::build(tempfile::tempdir().unwrap(), config, Some(upstream))
+        Self::build(tempfile::tempdir().unwrap(), config, Some(upstream), true)
     }
-
     pub fn with_dir_and_upstream(dir: TempDir, config: WallpaperConfig, upstream: String) -> Self {
-        Self::build(dir, config, Some(upstream))
+        Self::build(dir, config, Some(upstream), true)
     }
-
-    fn build(dir: TempDir, config: WallpaperConfig, images_upstream: Option<String>) -> Self {
-        let data_dir = dir.path().join("data");
-        let cache_dir = dir.path().join("cache");
+    fn build(
+        dir: TempDir,
+        config: WallpaperConfig,
+        images_upstream: Option<String>,
+        start_visible: bool,
+    ) -> Self {
+        let (data_dir, cache_dir) = (dir.path().join("data"), dir.path().join("cache"));
         fs::create_dir_all(&data_dir).unwrap();
         fs::create_dir_all(&cache_dir).unwrap();
         let picker = ScriptedPicker::default();
@@ -232,12 +235,17 @@ impl Harness {
             cache_dir: cache_dir.clone(),
         };
         let mut builder = App::builder(app_config, Handle::current(), ports);
+        if !start_visible {
+            builder.window().set(sc_app::WindowState {
+                visible: false,
+                focused: false,
+                fullscreen: false,
+            });
+        }
         let store = Store::new(data_dir.join("state"), Handle::current());
-        let keychain_dir = data_dir.join("chat");
-        let keychain = scd_keychain::register(
-            &mut builder,
-            KeychainConfig::in_memory(keychain_dir.clone(), keychain_dir.join("chat.db")),
-        );
+        let chat = data_dir.join("chat");
+        let kc_cfg = KeychainConfig::in_memory(chat.clone(), chat.join("chat.db"));
+        let keychain = scd_keychain::register(&mut builder, kc_cfg);
         let desktop = scd_settings::register(&mut builder, &store, &keychain).unwrap();
         let mut net_config = NetConfig::new(&data_dir, &cache_dir);
         if let Some(upstream) = images_upstream {

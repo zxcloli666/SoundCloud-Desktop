@@ -1,47 +1,85 @@
-import { memo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
-import type { CatalogTheme, InstalledTheme } from '../../core/gen/rpc';
-import { useT } from '../../i18n';
-import { RefreshIcon, SparklesIcon, Switch } from '../../ui';
-import { SettingsBlock, SettingsButton, SettingsCard, SettingsRow } from '../primitives';
+import type { ThemeNotice } from '../../core/gen/rpc';
+import { type MessageKey, useT } from '../../i18n';
+import { OpenExternalIcon, PaletteIcon, RefreshIcon, Skeleton, Switch } from '../../ui';
+import { SettingsButton, SettingsCard, SettingsRow } from '../primitives';
+import { ThemeDetails } from './ThemeDetails';
+import { ThemeSwatch, ThemeTile } from './ThemeTile';
 
-const EMPTY_CATALOG: CatalogTheme[] = [];
-const EMPTY_INSTALLED: Record<string, InstalledTheme> = {};
+const NOTICE_KEYS: Record<string, MessageKey> = {
+  'themes.updated': 'apThemesUpdatedToast',
+  'themes.revoked': 'apThemesRevokedToast',
+  'themes.download_failed': 'apThemesDownloadFailed',
+  'themes.check_failed': 'apThemesCheckFailed',
+  'themes.breaks_ui': 'apThemesBreaksUi',
+  'themes.crash_off': 'apThemesCrashOff',
+  'themes.font_upload_failed': 'apFontUploadFailed',
+};
+
+function formatNotice(
+  notice: ThemeNotice,
+  t: (key: MessageKey, vars?: Record<string, string | number>) => string,
+): string {
+  const key = NOTICE_KEYS[notice.i18nKey];
+  if (key) {
+    return t(key, { name: notice.themeName ?? '' });
+  }
+  return notice.message || t('apThemesOffline');
+}
 
 export const ThemesCard = memo(function ThemesCard() {
   const t = useT();
-  const themes = useSlice('themes.catalog', (c) => c?.themes ?? EMPTY_CATALOG);
-  const busy = useSlice('themes.catalog', (c) => c?.busy ?? null);
-  const installed = useSlice('themes.installed', (i) => i?.items ?? EMPTY_INSTALLED);
-  const activeId = useSlice('themes.installed', (i) => i?.activeId ?? null);
-  const enabled = useSlice('themes.installed', (i) => i?.enabled ?? true);
-  const autoUpdate = useSlice('themes.installed', (i) => i?.autoUpdate ?? true);
-  const [filter, setFilter] = useState('');
+  const state = useSlice('ui.appearance_themes', (v) => v);
+  const meta = useSlice('ui.appearance_meta', (v) => v);
+  const desktopAccent = useSlice('settings.desktop', (s) => s?.accentColor);
+  const desktopBg = useSlice('settings.desktop', (s) => s?.bgPrimary);
+  const accent = desktopAccent ?? meta?.defaultAccent ?? '';
+  const bg = desktopBg ?? meta?.defaultBg ?? '';
+  const [query, setQuery] = useState('');
 
-  const filtered = filter.trim()
-    ? themes.filter((th) => th.name.toLowerCase().includes(filter.trim().toLowerCase()))
-    : themes;
+  const items = state?.items ?? [];
+  const needle = query.trim().toLowerCase();
+  const shown = useMemo(() => {
+    if (!needle) return items;
+    return items.filter((item) =>
+      `${item.name} ${item.authorName ?? ''} ${item.description}`.toLowerCase().includes(needle),
+    );
+  }, [items, needle]);
 
-  const activateOrInstall = (theme: CatalogTheme) => {
-    if (installed[theme.id]) {
-      void rpc('themes.activate', { id: theme.id }).catch(() => {});
-    } else {
-      void rpc('themes.install', { id: theme.id })
-        .then(() => rpc('themes.activate', { id: theme.id }))
-        .catch(() => {});
-    }
-  };
+  const openItem = useMemo(
+    () => (state?.openId ? (items.find((item) => item.id === state.openId) ?? null) : null),
+    [items, state?.openId],
+  );
+
+  const openModal = useCallback((id: string) => {
+    void rpc('ui.appearance_open_theme', { id }).catch(() => {});
+  }, []);
+
+  const closeModal = useCallback(() => {
+    void rpc('ui.appearance_close_theme').catch(() => {});
+  }, []);
+
+  const status = state?.status ?? 'idle';
+  const enabled = state?.enabled ?? true;
+  const autoUpdate = state?.autoUpdate ?? true;
+  const plain = state?.plain ?? true;
+  const busy = state?.busy ?? null;
+  const trial = state?.trial ?? null;
+  const error = state?.error ?? null;
+  const loading = status === 'loading' && items.length === 0;
 
   return (
     <SettingsCard
       title={t('stThemesTitle')}
-      icon={<SparklesIcon size={17} />}
+      icon={<PaletteIcon size={17} />}
       action={
         <div className="set-inline-row">
           <SettingsButton
             tone="quiet"
-            icon={<RefreshIcon size={13} />}
-            label={t('stThemesRefresh')}
+            disabled={status === 'loading'}
+            icon={status === 'loading' ? <RefreshIcon size={14} /> : <RefreshIcon size={14} />}
+            className={status === 'loading' ? 'ap-spin' : ''}
             onClick={() => void rpc('themes.refresh', { manual: true }).catch(() => {})}
           />
           <Switch
@@ -52,86 +90,81 @@ export const ThemesCard = memo(function ThemesCard() {
         </div>
       }
     >
-      <SettingsBlock>
-        {themes.length > 8 && (
-          <input
-            type="text"
-            value={filter}
-            placeholder={t('stThemesSearch')}
-            className="set-input"
-            style={{ marginBottom: 10 }}
-            onChange={(e) => setFilter(e.target.value)}
+      {trial && (
+        <div className="ap-banner ap-banner--warn">
+          <span className="ap-banner__text">
+            {trial.name} · {trial.remainingSecs}s
+          </span>
+          <SettingsButton
+            tone="accent"
+            label={t('apThemesKeep')}
+            onClick={() => void rpc('themes.try_keep').catch(() => {})}
           />
-        )}
-        <div className="set-grid-auto">
+          <SettingsButton
+            tone="quiet"
+            label={t('apThemesRevert')}
+            onClick={() => void rpc('themes.try_revert').catch(() => {})}
+          />
+        </div>
+      )}
+
+      {error && (
+        <div className="ap-banner ap-banner--bad">
+          <span className="ap-banner__text">{formatNotice(error, t)}</span>
+          <SettingsButton
+            tone="quiet"
+            label={t('apThemesDismissError')}
+            onClick={() => void rpc('themes.clear_error').catch(() => {})}
+          />
+        </div>
+      )}
+
+      {status === 'error' && (
+        <div className="ap-banner">
+          <span className="ap-banner__text">{t('apThemesOffline')}</span>
+          <SettingsButton
+            label={t('apThemesRetry')}
+            onClick={() => void rpc('themes.refresh', { manual: true }).catch(() => {})}
+          />
+        </div>
+      )}
+
+      {meta && items.length > meta.catalogSearchFrom && (
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('stThemesSearch')}
+          spellCheck={false}
+          className="set-input"
+        />
+      )}
+
+      <div className="ap-catalog-grid">
+        {!needle && (
           <button
             type="button"
-            className="set-tile"
-            data-active={!activeId ? 'true' : 'false'}
+            data-active={plain ? 'true' : 'false'}
             onClick={() => void rpc('themes.deactivate').catch(() => {})}
+            className="set-tile"
           >
-            <div className="set-tile-art" style={{ background: 'var(--set-well)' }} />
+            <span className="set-tile-art">
+              <ThemeSwatch accent={accent} background={bg} />
+            </span>
             <span className="set-tile-label">{t('stThemesNone')}</span>
           </button>
+        )}
+        {loading && [0, 1, 2].map((k) => <Skeleton key={k} height={112} radius={14} />)}
+        {shown.map((item) => (
+          <ThemeTile key={item.id} item={item} busy={busy === item.id} onOpen={openModal} />
+        ))}
+      </div>
 
-          {filtered.map((th) => {
-            const isActive = activeId === th.id;
-            const isInstalled = Boolean(installed[th.id]);
-            return (
-              <div key={th.id} className="set-tile" data-active={isActive ? 'true' : 'false'}>
-                <button
-                  type="button"
-                  style={{
-                    border: 0,
-                    background: 'transparent',
-                    padding: 0,
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                  }}
-                  disabled={busy === th.id}
-                  onClick={() => activateOrInstall(th)}
-                >
-                  <div
-                    className="set-tile-art"
-                    style={{
-                      background: `linear-gradient(135deg, ${th.background ?? '#111116'}, ${th.accent ?? '#ff5500'})`,
-                    }}
-                  />
-                  <div className="set-tile-label">{th.name}</div>
-                </button>
-                <div className="set-inline-row" style={{ padding: '4px 4px 2px', gap: 4 }}>
-                  <button
-                    type="button"
-                    className="sound-mini-btn"
-                    disabled={busy === th.id}
-                    onClick={() => activateOrInstall(th)}
-                  >
-                    {isActive ? t('stThemesActive') : t('stThemesApply')}
-                  </button>
-                  {isInstalled && !isActive && (
-                    <button
-                      type="button"
-                      className="sound-mini-btn"
-                      onClick={() => void rpc('themes.try_start', { id: th.id }).catch(() => {})}
-                    >
-                      20s
-                    </button>
-                  )}
-                  {isInstalled && (
-                    <button
-                      type="button"
-                      className="sound-mini-btn"
-                      onClick={() => void rpc('themes.uninstall', { id: th.id }).catch(() => {})}
-                    >
-                      {t('stThemesRemove')}
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </SettingsBlock>
+      {status === 'ready' && shown.length === 0 && (
+        <p className="set-muted" style={{ textAlign: 'center' }}>
+          {t(needle ? 'apThemesNotFound' : 'apThemesEmpty')}
+        </p>
+      )}
 
       <SettingsRow title={t('stThemesAutoUpdate')}>
         <Switch
@@ -142,6 +175,24 @@ export const ThemesCard = memo(function ThemesCard() {
           }
         />
       </SettingsRow>
+
+      {state?.guideUrl && (
+        <button
+          type="button"
+          className="ap-guide-link"
+          onClick={() => void rpc('opener.open_url', { url: state.guideUrl }).catch(() => {})}
+        >
+          <OpenExternalIcon size={12} />
+          <span>{t('stThemesGuide')}</span>
+        </button>
+      )}
+
+      <ThemeDetails
+        key={openItem?.id ?? 'closed'}
+        item={openItem}
+        busy={busy !== null}
+        onClose={closeModal}
+      />
     </SettingsCard>
   );
 });

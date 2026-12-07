@@ -35,14 +35,14 @@ fn perf_from_rules_cover_all_modes_and_software() {
     assert_eq!(beauty.blur_scale, 1.0);
     assert_eq!(beauty.crate_max_layers, 5);
     assert_eq!(beauty.auth_star_ratio, 1.0);
-    assert_eq!(beauty.tray_stock_opacity, 0.82);
+    assert_eq!(beauty.tray_stock_opacity, 0.55);
 
     let medium = perf_from(PerfMode::Medium, false);
     assert!(!medium.light && !medium.glow);
     assert_eq!(medium.blur_scale, 0.5);
     assert_eq!(medium.crate_max_layers, 3);
     assert_eq!(medium.auth_star_ratio, 0.5);
-    assert_eq!(medium.tray_stock_opacity, 0.82);
+    assert_eq!(medium.tray_stock_opacity, 0.55);
 
     let light = perf_from(PerfMode::Light, false);
     assert!(light.light && !light.glow);
@@ -96,7 +96,7 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
     })
     .await;
     assert_eq!(perf_b["glow"], true);
-    assert_eq!(perf_b["trayStockOpacity"], 0.82);
+    assert_eq!(perf_b["trayStockOpacity"], 0.55);
 
     fixture
         .rpc(

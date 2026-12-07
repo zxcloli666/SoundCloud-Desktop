@@ -1,52 +1,37 @@
-import { memo } from 'react';
+import { memo, useRef } from 'react';
 import { rpc, useSlice } from '../../core';
-import type { Scheme, ThemePreset } from '../../core/gen/rpc';
-import { useT } from '../../i18n';
-import { PaletteIcon } from '../../ui';
-import {
-  SettingsBlock,
-  SettingsButton,
-  SettingsCard,
-  SettingsChip,
-  SettingsRow,
-  SettingsSegmented,
-} from '../primitives';
+import type { PresetMetaView, ThemePreset } from '../../core/gen/rpc';
+import { type MessageKey, useT } from '../../i18n';
+import { PaletteIcon, PlusIcon, RotateCcwIcon } from '../../ui';
+import { SettingsButton, SettingsCard, SettingsRow } from '../primitives';
+import { SchemePicker } from './SchemePicker';
+import { ThemeOverrideRow } from './ThemeOverrideRow';
 
-const PRESETS: ReadonlyArray<{ id: ThemePreset; label: string; accent: string; bg: string }> = [
-  { id: 'soundcloud', label: 'SoundCloud', accent: '#ff5500', bg: '#08080a' },
-  { id: 'dark', label: 'Carbon', accent: '#a1a1aa', bg: '#09090b' },
-  { id: 'neon', label: 'Neon', accent: '#c084fc', bg: '#0a0714' },
-  { id: 'forest', label: 'Forest', accent: '#34d399', bg: '#06110d' },
-  { id: 'crimson', label: 'Crimson', accent: '#fb7185', bg: '#13070b' },
-  { id: 'custom', label: 'Custom', accent: '#38bdf8', bg: '#080b12' },
-];
+const EMPTY_PRESETS: PresetMetaView[] = [];
+const EMPTY_ACCENTS: string[] = [];
 
-const SWATCHES = [
-  '#ff5500',
-  '#f97316',
-  '#ef4444',
-  '#ec4899',
-  '#a855f7',
-  '#6366f1',
-  '#3b82f6',
-  '#06b6d4',
-  '#10b981',
-  '#eab308',
-] as const;
+const PRESET_LABELS: Record<Exclude<ThemePreset, 'custom'>, MessageKey> = {
+  soundcloud: 'apThemeSoundcloud',
+  dark: 'apThemeDark',
+  neon: 'apThemeNeon',
+  forest: 'apThemeForest',
+  crimson: 'apThemeCrimson',
+};
 
 export const ThemeCard = memo(function ThemeCard() {
   const t = useT();
-  const scheme = useSlice('settings.desktop', (s) => s?.scheme ?? 'dark');
   const preset = useSlice('settings.desktop', (s) => s?.themePreset ?? 'soundcloud');
-  const accent = useSlice('settings.desktop', (s) => s?.accentColor ?? '#ff5500');
-  const bg = useSlice('settings.desktop', (s) => s?.bgPrimary ?? '#08080a');
-  const fromTheme = useSlice('themes.look', (l) => l?.fromTheme ?? false);
+  const defaultAccent = useSlice('ui.appearance_meta', (m) => m?.defaultAccent ?? '');
+  const accent = useSlice('settings.desktop', (s) => s?.accentColor) ?? defaultAccent;
+  const overrideName = useSlice('themes.look', (l) => l?.fromTheme ?? null);
+  const presets = useSlice('ui.appearance_meta', (m) => m?.presets ?? EMPTY_PRESETS);
+  const accents = useSlice('ui.appearance_meta', (m) => m?.accents ?? EMPTY_ACCENTS);
+  const colorRef = useRef<HTMLInputElement>(null);
 
-  const schemeOptions: ReadonlyArray<{ id: Scheme; label: string }> = [
-    { id: 'dark', label: t('stSchemeDark') },
-    { id: 'white', label: t('stSchemeWhite') },
-    { id: 'system', label: t('stSchemeSystem') },
-  ];
+  const resetAll = () => {
+    void rpc('settings.desktop_reset_theme').catch(() => {});
+    void rpc('themes.deactivate').catch(() => {});
+  };
 
   return (
     <SettingsCard
@@ -55,111 +40,98 @@ export const ThemeCard = memo(function ThemeCard() {
       action={
         <SettingsButton
           tone="quiet"
-          label={t('sndEqReset')}
-          onClick={() => {
-            void rpc('themes.deactivate').catch(() => {});
-            void rpc('settings.desktop_reset_theme').catch(() => {});
-          }}
+          icon={<RotateCcwIcon size={13} />}
+          label={t('apResetDefaults')}
+          onClick={resetAll}
         />
       }
     >
-      {fromTheme && (
-        <SettingsBlock>
-          <SettingsChip tone="accent">{t('stThemesActive')}</SettingsChip>
-        </SettingsBlock>
-      )}
+      {overrideName && <ThemeOverrideRow label={t('apThemesColorsFrom', { name: overrideName })} />}
 
-      <SettingsRow title={t('stScheme')}>
-        <SettingsSegmented
-          value={scheme}
-          options={schemeOptions}
-          onChange={(next) => void rpc('settings.desktop_patch', { scheme: next }).catch(() => {})}
-        />
-      </SettingsRow>
+      <SchemePicker />
 
       <SettingsRow title={t('stThemePreset')} stacked>
-        <div className="set-grid-3">
-          {PRESETS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="set-tile"
-              data-active={preset === item.id ? 'true' : 'false'}
-              onClick={() =>
-                void rpc('settings.desktop_set_theme_preset', { preset: item.id }).catch(() => {})
-              }
-            >
-              <div
-                className="set-tile-art"
-                style={{
-                  height: 40,
-                  aspectRatio: 'auto',
-                  background: `linear-gradient(135deg, ${item.bg} 45%, ${item.accent} 100%)`,
-                }}
-              />
-              <span className="set-tile-label">{item.label}</span>
-            </button>
-          ))}
+        <div className="ap-preset-grid">
+          {presets.map((item) => {
+            if (item.id === 'custom') return null;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-active={preset === item.id ? 'true' : 'false'}
+                aria-pressed={preset === item.id}
+                onClick={() =>
+                  void rpc('settings.desktop_set_theme_preset', { preset: item.id }).catch(() => {})
+                }
+                className="set-tile"
+              >
+                <span className="set-tile-art ap-preset-art" style={{ backgroundColor: item.bg }}>
+                  <span className="ap-preset-dot" style={{ backgroundColor: item.accent }} />
+                  <span className="ap-preset-bar" style={{ backgroundColor: item.card }} />
+                </span>
+                <span className="set-tile-label" style={{ textAlign: 'center' }}>
+                  {t(PRESET_LABELS[item.id])}
+                </span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            data-active={preset === 'custom' ? 'true' : 'false'}
+            aria-pressed={preset === 'custom'}
+            onClick={() => {
+              void rpc('settings.desktop_set_theme_preset', { preset: 'custom' }).catch(() => {});
+              colorRef.current?.click();
+            }}
+            className="set-tile"
+          >
+            <span className="set-tile-art ap-preset-art ap-preset-art--custom">
+              <PlusIcon size={16} />
+            </span>
+            <span className="set-tile-label" style={{ textAlign: 'center' }}>
+              {t('apThemeCustom')}
+            </span>
+          </button>
         </div>
       </SettingsRow>
 
-      <SettingsRow title={t('stAccentColor')}>
-        <div className="set-inline-row">
-          {SWATCHES.map((hex) => (
+      {preset === 'custom' && (
+        <SettingsRow title={t('stAccentColor')} stacked>
+          <div className="ap-swatch-row">
+            {accents.map((color) => (
+              <button
+                key={color}
+                type="button"
+                aria-label={color}
+                aria-pressed={accent === color}
+                className={accent === color ? 'ap-swatch is-active' : 'ap-swatch'}
+                style={{ backgroundColor: color }}
+                onClick={() =>
+                  void rpc('settings.desktop_set_accent_color', { color }).catch(() => {})
+                }
+              />
+            ))}
             <button
-              key={hex}
               type="button"
-              aria-label={hex}
-              onClick={() =>
-                void rpc('settings.desktop_set_accent_color', { color: hex }).catch(() => {})
-              }
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: 999,
-                border:
-                  accent.toLowerCase() === hex
-                    ? '2px solid rgb(var(--ink))'
-                    : '1px solid transparent',
-                background: hex,
-                cursor: 'pointer',
-              }}
-            />
-          ))}
-          <input
-            type="color"
-            value={accent}
-            aria-label={t('stAccentColor')}
-            onChange={(e) =>
-              void rpc('settings.desktop_set_accent_color', { color: e.target.value }).catch(
-                () => {},
-              )
-            }
-            style={{
-              width: 28,
-              height: 24,
-              border: 0,
-              background: 'transparent',
-              cursor: 'pointer',
-            }}
-          />
-          <input
-            type="color"
-            value={bg}
-            aria-label="Background"
-            onChange={(e) =>
-              void rpc('settings.desktop_set_bg_primary', { color: e.target.value }).catch(() => {})
-            }
-            style={{
-              width: 28,
-              height: 24,
-              border: 0,
-              background: 'transparent',
-              cursor: 'pointer',
-            }}
-          />
-        </div>
-      </SettingsRow>
+              aria-label={t('apThemeCustom')}
+              className="ap-swatch ap-swatch--add"
+              onClick={() => colorRef.current?.click()}
+            >
+              <PlusIcon size={13} />
+            </button>
+          </div>
+        </SettingsRow>
+      )}
+
+      <input
+        ref={colorRef}
+        type="color"
+        value={accent}
+        onChange={(e) =>
+          void rpc('settings.desktop_set_accent_color', { color: e.target.value }).catch(() => {})
+        }
+        className="ap-sr-only"
+      />
     </SettingsCard>
   );
 });

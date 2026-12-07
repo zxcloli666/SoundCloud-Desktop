@@ -180,3 +180,13 @@ export function WrenchIcon(props: Props) {
     </Svg>
   );
 }
+
+export function MonitorOffIcon(props: Props) {
+  return (
+    <Svg {...props}>
+      <path d="M17 17H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h1" />
+      <path d="M10.5 3H20a2 2 0 0 1 2 2v10a2 2 0 0 1-.4 1.2" />
+      <path d="M12 17v4M8 21h8M2 2l20 20" />
+    </Svg>
+  );
+}

@@ -2,7 +2,9 @@ use sc_app::App;
 use sc_library::{Library, ListKey, OrderList};
 use sc_rpc::RpcError;
 use sc_settings::{SettingsHandle, TrackSort};
-use scd_settings::{DesktopSettings, DesktopSettingsHandle, LayoutEntry, LayoutScope};
+use scd_settings::{
+    DesktopSettings, DesktopSettingsHandle, LayoutEntry, LayoutScope, resolve_scope, toggle_entry,
+};
 
 use super::args::{
     LibraryOrderSection, LibraryRefreshArgs, LibraryRefreshScope, LibraryReorderArgs,
@@ -10,8 +12,7 @@ use super::args::{
 };
 use super::controller::LibraryController;
 use super::layout::{
-    QUICK_SECTIONS, block_wire_id, build_layout_view, read_list, read_slice, section_from_wire,
-    section_wire_id, utc_offset_minutes,
+    block_wire_id, build_layout_view, read_list, read_slice, section_wire_id, utc_offset_minutes,
 };
 use super::types::LibrarySection;
 
@@ -102,34 +103,9 @@ pub async fn reset_blocks(app: App, _: ()) -> Result<(), RpcError> {
 
 pub async fn toggle_quick_pin(app: App, args: LibrarySectionArgs) -> Result<(), RpcError> {
     let settings = read_slice::<DesktopSettings>(app.store(), scd_settings::SLICE_KEY);
-    let mut entries = settings.layouts.quick.clone();
-    if entries.is_empty() {
-        entries = QUICK_SECTIONS
-            .iter()
-            .map(|&s| LayoutEntry {
-                id: section_wire_id(s).to_owned(),
-                hidden: s != LibrarySection::History,
-                zone: None,
-            })
-            .collect();
-    }
+    let resolved = resolve_scope(LayoutScope::Quick, &settings.layouts.quick, true);
     let target = section_wire_id(args.section);
-    if let Some(found) = entries.iter_mut().find(|e| e.id == target) {
-        found.hidden = !found.hidden;
-    } else {
-        let insert_at = entries
-            .iter()
-            .position(|e| section_from_wire(&e.id).is_none())
-            .unwrap_or(entries.len());
-        entries.insert(
-            insert_at,
-            LayoutEntry {
-                id: target.to_owned(),
-                hidden: false,
-                zone: None,
-            },
-        );
-    }
+    let entries = toggle_entry(LayoutScope::Quick, &resolved, target);
     app.state::<DesktopSettingsHandle>()
         .set_layout(LayoutScope::Quick, entries);
     Ok(())

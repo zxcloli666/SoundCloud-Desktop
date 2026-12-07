@@ -14,6 +14,7 @@ import { offlineEs } from '../locales/offline/es';
 import { peopleEs } from '../locales/people/es';
 import { queueEs } from '../locales/queue/es';
 import { searchEs } from '../locales/search/es';
+import { settingsAppearanceEs } from '../locales/settings/appearance/es';
 import { settingsCoreEs } from '../locales/settings/core/es';
 import { settingsExtraEs } from '../locales/settings/extra/es';
 import { settingsParityEs } from '../locales/settings/parity/es';
@@ -45,6 +46,7 @@ const es: Messages = {
   ...settingsCoreEs,
   ...settingsExtraEs,
   ...settingsParityEs,
+  ...settingsAppearanceEs,
   ...importEs,
   ...togetherEs,
   ...voiceEs,

@@ -44,12 +44,14 @@ pub use crate::storage::{
     media_url,
 };
 pub use crate::types::{
-    SearchError, SearchStatus, WallpaperCategory, WallpaperHit, WallpaperItem,
-    WallpaperSearchQuery, WallpaperSearchState, WallpaperSource, WallpaperState,
+    SearchError, SearchStatus, WALLPAPER_COLORS, WallpaperCategory, WallpaperHit, WallpaperItem,
+    WallpaperSearchQuery, WallpaperSearchState, WallpaperSource, WallpaperSourceCaps,
+    WallpaperState,
 };
 
 pub const STATE_KEY: &str = "wallpaper.state";
 pub const LIST_KEY: &str = "wallpaper.list";
+pub const CURRENT_SEARCH_KEY: &str = "wallpaper.search";
 pub const SEARCH_FAMILY: &str = "wallpaper_search:";
 
 const WALLPAPERS_DIR: &str = "wallpapers";
@@ -74,6 +76,7 @@ pub fn register(
             blur: 0,
             following_desktop: false,
             desktop_available: false,
+            desktop_probing: false,
             desktop_lost: false,
             rotation: false,
             rotation_names: Vec::new(),
@@ -83,6 +86,7 @@ pub fn register(
         },
     );
     let list_slice = app.slice(LIST_KEY, Vec::<WallpaperItem>::new());
+    let current_search_slice = app.slice(CURRENT_SEARCH_KEY, None::<WallpaperSearchState>);
     let search_family = app.family::<WallpaperSearchState>(SEARCH_FAMILY);
 
     let service = WallpaperService::new(
@@ -95,6 +99,7 @@ pub fn register(
         app.window().clone(),
         state_slice,
         list_slice,
+        current_search_slice,
         search_family,
         poll_interval,
     );

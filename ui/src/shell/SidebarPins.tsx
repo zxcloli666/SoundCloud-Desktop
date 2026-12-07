@@ -17,7 +17,7 @@ import {
   StarIcon,
   UsersIcon,
 } from '../ui';
-import { DEFAULT_QUICK_IDS, resolveLayoutIds } from './SidebarChrome';
+import { EMPTY_LAYOUT_ITEMS, sameLayoutItems } from './SidebarChrome';
 
 const QUICK_META: Record<string, { label: MessageKey; icon: ReactNode }> = {
   history: { label: 'quickHistory', icon: <ClockIcon size={16} /> },
@@ -28,8 +28,6 @@ const QUICK_META: Record<string, { label: MessageKey; icon: ReactNode }> = {
   stats: { label: 'quickStats', icon: <ActivityIcon size={15} /> },
   dislikes: { label: 'quickDislikes', icon: <DislikeIcon size={15} /> },
 };
-
-const DEFAULT_VISIBLE_QUICK = ['history'] as const;
 
 type PinsView = {
   playlists: readonly PinnedPlaylist[];
@@ -53,6 +51,16 @@ function samePins(a: PinsView, b: PinsView): boolean {
   return true;
 }
 
+function moveId(list: readonly string[], from: string, to: string): string[] {
+  const fromIdx = list.indexOf(from);
+  const toIdx = list.indexOf(to);
+  if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return [...list];
+  const next = [...list];
+  const [item] = next.splice(fromIdx, 1);
+  if (item !== undefined) next.splice(toIdx, 0, item);
+  return next;
+}
+
 function QuickRow({
   to,
   icon,
@@ -60,6 +68,9 @@ function QuickRow({
   collapsed,
   unpinLabel,
   onUnpin,
+  dragId,
+  dragGroup,
+  onMove,
 }: {
   to: string;
   icon: ReactNode;
@@ -67,9 +78,33 @@ function QuickRow({
   collapsed: boolean;
   unpinLabel?: string;
   onUnpin?: () => void;
+  dragId?: string;
+  dragGroup?: string;
+  onMove?: (from: string, to: string) => void;
 }) {
   return (
-    <div className="sh-pin-wrap">
+    <div
+      className="sh-pin-wrap"
+      draggable={Boolean(dragId && onMove)}
+      onDragStart={(e) => {
+        if (!dragId || !dragGroup) return;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', `${dragGroup}:${dragId}`);
+      }}
+      onDragOver={(e) => {
+        if (!dragId || !onMove) return;
+        e.preventDefault();
+      }}
+      onDrop={(e) => {
+        if (!dragId || !dragGroup || !onMove) return;
+        const raw = e.dataTransfer.getData('text/plain');
+        const prefix = `${dragGroup}:`;
+        if (!raw.startsWith(prefix)) return;
+        e.preventDefault();
+        const from = raw.slice(prefix.length);
+        if (from && from !== dragId) onMove(from, dragId);
+      }}
+    >
       <NavLink to={to} exact title={collapsed ? title : undefined} className="sh-row sh-row--sub">
         <span className="sh-row__icon">{icon}</span>
         <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>{title}</span>
@@ -98,22 +133,22 @@ export const SidebarPins = memo(function SidebarPins({
 }) {
   const t = useT();
   const [moreOpen, setMoreOpen] = useState(false);
-  const quickLayout = useSlice('settings.desktop', (s) => s?.layouts.quick);
+  const quickItems = useSlice('ui.layouts', (l) => l?.quick ?? EMPTY_LAYOUT_ITEMS, sameLayoutItems);
   const pins = useSlice(
-    'settings.desktop',
-    (s): PinsView => ({
-      playlists: s?.pinnedPlaylists ?? [],
-      artists: s?.pinnedArtists ?? [],
+    'ui.layouts',
+    (l): PinsView => ({
+      playlists: l?.pinnedPlaylists ?? [],
+      artists: l?.pinnedArtists ?? [],
     }),
     samePins,
   );
 
-  const { visible, hidden } = resolveLayoutIds(
-    quickLayout,
-    DEFAULT_QUICK_IDS,
-    DEFAULT_VISIBLE_QUICK,
-  );
-  const hasMore = hiddenNav.length > 0 || hidden.length > 0;
+  const visible = quickItems.filter((e) => !e.hidden && e.id !== 'rest').map((e) => e.id);
+  const hidden = quickItems.filter((e) => e.hidden && e.id !== 'rest').map((e) => e.id);
+  const restVisible = quickItems.find((e) => e.id === 'rest')?.hidden !== true;
+  const hasMore = restVisible && (hiddenNav.length > 0 || hidden.length > 0);
+  const playlistUrns = pins.playlists.map((p) => p.urn);
+  const artistIds = pins.artists.map((a) => a.id);
 
   return (
     <>
@@ -128,6 +163,11 @@ export const SidebarPins = memo(function SidebarPins({
               icon={meta.icon}
               title={t(meta.label)}
               collapsed={collapsed}
+              dragId={id}
+              dragGroup="quick"
+              onMove={(from, to) =>
+                void rpc('ui.appearance_layout_move', { scope: 'quick', from, to }).catch(() => {})
+              }
             />
           );
         })}
@@ -141,6 +181,13 @@ export const SidebarPins = memo(function SidebarPins({
               title={pl.title}
               collapsed={collapsed}
               unpinLabel={t('sidebarUnpin')}
+              dragId={pl.urn}
+              dragGroup="pl"
+              onMove={(from, to) =>
+                void rpc('settings.desktop_reorder_pinned_playlists', {
+                  urns: moveId(playlistUrns, from, to),
+                }).catch(() => {})
+              }
               onUnpin={() =>
                 void rpc('settings.desktop_unpin_playlist', { urn: pl.urn }).catch(() => {})
               }
@@ -170,6 +217,13 @@ export const SidebarPins = memo(function SidebarPins({
             title={artist.name}
             collapsed={collapsed}
             unpinLabel={t('sidebarUnpin')}
+            dragId={artist.id}
+            dragGroup="artist"
+            onMove={(from, to) =>
+              void rpc('settings.desktop_reorder_pinned_artists', {
+                ids: moveId(artistIds, from, to),
+              }).catch(() => {})
+            }
             onUnpin={() =>
               void rpc('settings.desktop_unpin_artist', { id: artist.id }).catch(() => {})
             }

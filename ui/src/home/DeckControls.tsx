@@ -1,10 +1,8 @@
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { type MouseEventHandler, memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { rpc, useConnectionStatus, usePageVisible, useSlice } from '../core';
 import type { AbLoop } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { PlayerReactions } from '../player/PlayerReactions';
-import { PlayerTools } from '../player/PlayerTools';
-import { PlayerTransport } from '../player/PlayerTransport';
+import { PlayerTransportRow, PlayerZone } from '../player/PlayerZones';
 import { Seek } from '../ui';
 import './DeckControls.css';
 
@@ -129,18 +127,27 @@ const DeckSeek = memo(function DeckSeek() {
   );
 });
 
-export const DeckControls = memo(function DeckControls() {
+export const DeckControls = memo(function DeckControls({
+  onContextMenu,
+}: {
+  onContextMenu?: MouseEventHandler;
+}) {
   return (
-    <div data-ui="deck-controls" data-fit="tray" className="deck-round dk-controls">
+    <div
+      data-ui="deck-controls"
+      data-fit="tray"
+      className="deck-round dk-controls"
+      onContextMenu={onContextMenu}
+    >
       <div className="dk-controls__seek">
         <DeckSeek />
       </div>
       <div className="dk-controls__transport">
-        <PlayerTransport />
+        <PlayerTransportRow surface="deck" />
       </div>
       <div data-ui="deck-tray" className="dk-controls__tray">
-        <PlayerReactions />
-        <PlayerTools />
+        <PlayerZone surface="deck" zone="left" className="dk-controls__group" />
+        <PlayerZone surface="deck" zone="right" className="dk-controls__group" />
       </div>
     </div>
   );

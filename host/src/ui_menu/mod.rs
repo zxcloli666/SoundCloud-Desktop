@@ -2,7 +2,7 @@ mod actions_playlist;
 mod actions_track;
 mod build_playlist;
 mod build_track;
-mod track_meta;
+pub(crate) mod track_meta;
 mod types;
 
 use std::sync::atomic::{AtomicU64, Ordering};

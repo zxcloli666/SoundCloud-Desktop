@@ -110,7 +110,21 @@ fn theme_toast(notice: ThemeNotice) -> Option<ToastSpec> {
         | ThemeNoticeKind::SafeModeRelaunch => ToastTone::Info,
         _ => ToastTone::Warn,
     };
-    let text = (!notice.message.is_empty()).then_some(notice.message);
+    let text = match notice.kind {
+        ThemeNoticeKind::Updated
+        | ThemeNoticeKind::Revoked
+        | ThemeNoticeKind::DownloadFailed
+        | ThemeNoticeKind::CheckFailed
+        | ThemeNoticeKind::BreaksUi
+        | ThemeNoticeKind::CrashOff => notice.theme_name.filter(|s| !s.is_empty()),
+        ThemeNoticeKind::SafeModeOff
+        | ThemeNoticeKind::SafeModeOn
+        | ThemeNoticeKind::SafeModeRelaunch
+        | ThemeNoticeKind::FontUploadFailed => None,
+        ThemeNoticeKind::CssAssetType
+        | ThemeNoticeKind::CssAssetSize
+        | ThemeNoticeKind::CssAssetFailed => (!notice.message.is_empty()).then_some(notice.message),
+    };
     Some(ToastSpec::simple(tone, notice.i18n_key, text))
 }
 

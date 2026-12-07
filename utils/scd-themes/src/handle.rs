@@ -151,6 +151,25 @@ impl ThemesHandle {
         self.manager.slices.look.get()
     }
 
+    pub fn app_version(&self) -> &str {
+        &self.manager.app_version
+    }
+
+    pub fn is_catalog_stale(&self, max_age_ms: u64) -> bool {
+        let cat = self.manager.slices.catalog.get();
+        if cat.status == crate::slices::CatalogStatus::Loading {
+            return false;
+        }
+        if cat.themes.is_empty() || cat.checked_at == 0 {
+            return true;
+        }
+        self.manager
+            .clock
+            .now_unix_ms()
+            .saturating_sub(cat.checked_at)
+            >= max_age_ms
+    }
+
     pub fn error(&self) -> ThemeErrorSlice {
         self.manager.slices.error.get()
     }

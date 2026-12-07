@@ -24,7 +24,10 @@ use crate::types::{WallpaperItem, WallpaperSearchState, WallpaperState};
 
 pub(super) struct RuntimeState {
     pub desktop_available: bool,
+    pub desktop_probing: bool,
+    pub desktop_probed: bool,
     pub desktop_lost: bool,
+    pub active_search_turn: u64,
     pub search_gen: HashMap<String, u64>,
     pub search_order: VecDeque<String>,
 }
@@ -39,6 +42,7 @@ pub(crate) struct WallpaperService {
     pub(super) window: Slice<WindowState>,
     pub(super) state_slice: Slice<WallpaperState>,
     pub(super) list_slice: Slice<Vec<WallpaperItem>>,
+    pub(super) current_search_slice: Slice<Option<WallpaperSearchState>>,
     pub(super) search_family: Family<WallpaperSearchState>,
     pub(super) poll_interval: Duration,
     pub(super) inner: Mutex<RuntimeState>,
@@ -61,6 +65,7 @@ impl WallpaperService {
         window: Slice<WindowState>,
         state_slice: Slice<WallpaperState>,
         list_slice: Slice<Vec<WallpaperItem>>,
+        current_search_slice: Slice<Option<WallpaperSearchState>>,
         search_family: Family<WallpaperSearchState>,
         poll_interval: Duration,
     ) -> Arc<Self> {
@@ -75,11 +80,15 @@ impl WallpaperService {
             window,
             state_slice,
             list_slice,
+            current_search_slice,
             search_family,
             poll_interval,
             inner: Mutex::new(RuntimeState {
                 desktop_available: false,
+                desktop_probing: false,
+                desktop_probed: false,
                 desktop_lost: false,
+                active_search_turn: 0,
                 search_gen: HashMap::new(),
                 search_order: VecDeque::new(),
             }),
@@ -137,11 +146,20 @@ impl WallpaperService {
         &self.search_family
     }
 
+    pub(crate) fn current_search_slice(&self) -> &Slice<Option<WallpaperSearchState>> {
+        &self.current_search_slice
+    }
+
+    pub(crate) fn current_search(&self) -> Option<WallpaperSearchState> {
+        self.current_search_slice.get()
+    }
+
     pub(crate) fn set_api_key(&self, key: &str) -> Result<WallpaperState, WallpaperError> {
         self.desktop
             .set_wallhaven_api_key(key)
             .map_err(WallpaperError::Keychain)?;
         self.publish_state();
+        self.sync_current_search_key(!key.trim().is_empty());
         Ok(self.state())
     }
 
@@ -176,6 +194,7 @@ impl WallpaperService {
             blur: settings.background_blur,
             following_desktop,
             desktop_available: inner.desktop_available,
+            desktop_probing: inner.desktop_probing,
             desktop_lost: following_desktop && inner.desktop_lost,
             rotation: settings.wallpaper_rotation,
             rotation_names: settings.wallpaper_rotation_names.clone(),

@@ -14,6 +14,7 @@ import { offlineKo } from '../locales/offline/ko';
 import { peopleKo } from '../locales/people/ko';
 import { queueKo } from '../locales/queue/ko';
 import { searchKo } from '../locales/search/ko';
+import { settingsAppearanceKo } from '../locales/settings/appearance/ko';
 import { settingsCoreKo } from '../locales/settings/core/ko';
 import { settingsExtraKo } from '../locales/settings/extra/ko';
 import { settingsParityKo } from '../locales/settings/parity/ko';
@@ -45,6 +46,7 @@ const ko: Messages = {
   ...settingsCoreKo,
   ...settingsExtraKo,
   ...settingsParityKo,
+  ...settingsAppearanceKo,
   ...importKo,
   ...togetherKo,
   ...voiceKo,

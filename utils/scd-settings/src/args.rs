@@ -59,6 +59,12 @@ pub(crate) struct ReorderPlaylistsArgs {
 
 #[derive(Debug, Clone, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
+pub(crate) struct ReorderArtistsArgs {
+    pub ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct ArtistArgs {
     pub artist: PinnedArtist,
 }

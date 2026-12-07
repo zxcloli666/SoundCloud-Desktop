@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use chrono::{Datelike, Local};
 use sc_app::Store;
-use scd_settings::{DesktopSettings, LayoutEntry};
+use scd_settings::{DesktopSettings, LayoutEntry, LayoutScope, resolve_scope};
 
 pub use super::snap::{
     AuthSnap, CountsSnap, HostsSnap, ListSnap, LocalLibSnap, SyncSnap, read_list, read_slice,
@@ -21,16 +21,6 @@ pub const BLOCK_ORDER: [LibraryHubBlock; 11] = [
     LibraryHubBlock::Superlikes,
     LibraryHubBlock::Likes,
     LibraryHubBlock::Dislikes,
-];
-
-pub const QUICK_SECTIONS: [LibrarySection; 7] = [
-    LibrarySection::History,
-    LibrarySection::Likes,
-    LibrarySection::Superlikes,
-    LibrarySection::Playlists,
-    LibrarySection::Following,
-    LibrarySection::Stats,
-    LibrarySection::Dislikes,
 ];
 
 pub fn block_wire_id(id: LibraryHubBlock) -> &'static str {
@@ -141,19 +131,11 @@ fn resolve_blocks(saved: &[LayoutEntry]) -> Vec<LibraryHubBlockEntry> {
 }
 
 fn resolve_quick_pinned(saved: &[LayoutEntry]) -> Vec<LibrarySection> {
-    if saved.is_empty() {
-        return vec![LibrarySection::History];
-    }
-    let mut out = Vec::new();
-    for entry in saved {
-        if !entry.hidden
-            && let Some(section) = section_from_wire(&entry.id)
-            && !out.contains(&section)
-        {
-            out.push(section);
-        }
-    }
-    out
+    resolve_scope(LayoutScope::Quick, saved, true)
+        .into_iter()
+        .filter(|entry| !entry.hidden)
+        .filter_map(|entry| section_from_wire(&entry.id))
+        .collect()
 }
 
 pub fn recap_year() -> Option<i32> {

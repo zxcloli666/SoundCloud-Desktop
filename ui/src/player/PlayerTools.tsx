@@ -149,7 +149,7 @@ export const PlayerVolume = memo(function PlayerVolume() {
   );
 });
 
-const LyricsBtn = memo(function LyricsBtn() {
+export const LyricsBtn = memo(function LyricsBtn() {
   const t = useT();
   const open = useSlice('ui.shell', (s) => s?.lyricsOpen ?? false);
   return (
@@ -169,7 +169,7 @@ const LyricsBtn = memo(function LyricsBtn() {
   );
 });
 
-const QueueBtn = memo(function QueueBtn() {
+export const QueueBtn = memo(function QueueBtn() {
   const t = useT();
   const open = useSlice('ui.shell', (s) => s?.queueOpen ?? false);
   return (

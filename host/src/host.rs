@@ -134,6 +134,12 @@ impl Host {
         if host.starts_hidden() {
             host.started_hidden.store(true, Ordering::Relaxed);
             host.app.set_surface("main", false);
+        } else if !host.app.window().get().visible {
+            host.app.window().set(sc_app::WindowState {
+                visible: true,
+                focused: true,
+                fullscreen: false,
+            });
         }
         Ok(host)
     }

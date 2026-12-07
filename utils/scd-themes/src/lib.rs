@@ -56,7 +56,10 @@ use crate::seams::{Clock, DEFAULT_THEMES_RAW_BASE, NetFetcher, SystemClock};
 pub use crate::custom_assets::{CSS_ASSETS_ROUTE, CSS_ASSETS_URL_PREFIX};
 pub use crate::fonts::{FONTS_ROUTE, FONTS_URL_PREFIX};
 pub use crate::handle::ThemesHandle;
-pub use crate::media::{THEME_FILES_ROUTE, THEME_FILES_URL_PREFIX};
+pub use crate::media::{
+    THEME_FILES_ROUTE, THEME_FILES_URL_PREFIX, THEME_PREVIEWS_ROUTE, THEME_PREVIEWS_URL_PREFIX,
+    preview_url,
+};
 pub use crate::safe_mode::PanicResult;
 pub use crate::slices::{
     ACTIVE_KEY, CATALOG_KEY, CSS_ASSETS_KEY, CUSTOM_CSS_KEY, ERROR_KEY, FONT_KEY, INSTALLED_KEY,
@@ -162,6 +165,8 @@ pub fn register(
             sentinel_settle: config.sentinel_settle,
         },
     )?;
+
+    media::register_preview_route(app, Arc::clone(&manager));
 
     follow::spawn_watcher(app, Arc::downgrade(&manager), instance, stop_rx.clone());
     if config.background_sync {

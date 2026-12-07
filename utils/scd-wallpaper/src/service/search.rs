@@ -29,7 +29,7 @@ impl WallpaperService {
             WallpaperSource::Pinterest | WallpaperSource::Safebooru => false,
         };
 
-        let turn = self.begin_search(&key);
+        let (turn, active_turn) = self.begin_search(&key);
         let existing_items = if append {
             self.search_family
                 .get(&key)
@@ -38,10 +38,24 @@ impl WallpaperService {
         } else {
             Vec::new()
         };
+        let norm_category = (query.source == WallpaperSource::Wallhaven)
+            .then(|| query.category.unwrap_or_default());
+        let norm_color = (query.source == WallpaperSource::Wallhaven)
+            .then(|| {
+                query
+                    .color
+                    .as_deref()
+                    .map(|c| c.trim().trim_start_matches('#').to_ascii_lowercase())
+                    .filter(|c| !c.is_empty())
+            })
+            .flatten();
         let loading = WallpaperSearchState {
             key: key.clone(),
             source: query.source,
             query: query.query.trim().to_owned(),
+            category: norm_category,
+            color: norm_color.clone(),
+            adult: query.adult,
             items: existing_items.clone(),
             cursor: if append { cursor.clone() } else { None },
             status: SearchStatus::Loading,
@@ -49,7 +63,7 @@ impl WallpaperService {
             adult_active,
             adult_needs_key,
         };
-        self.put_search_state(&key, loading);
+        self.put_search_state(&key, active_turn, loading);
 
         let result = self
             .relay
@@ -68,6 +82,9 @@ impl WallpaperService {
                     key,
                     source: query.source,
                     query: query.query.trim().to_owned(),
+                    category: norm_category,
+                    color: norm_color,
+                    adult: query.adult,
                     items: Vec::new(),
                     cursor: None,
                     status: SearchStatus::Ready,
@@ -88,6 +105,9 @@ impl WallpaperService {
                     key: key.clone(),
                     source: query.source,
                     query: query.query.trim().to_owned(),
+                    category: norm_category,
+                    color: norm_color,
+                    adult: query.adult,
                     items,
                     cursor: page.cursor,
                     status: SearchStatus::Ready,
@@ -95,7 +115,7 @@ impl WallpaperService {
                     adult_active,
                     adult_needs_key,
                 };
-                self.put_search_state(&key, state.clone());
+                self.put_search_state(&key, active_turn, state.clone());
                 Ok(state)
             }
             Err(error) => {
@@ -103,6 +123,9 @@ impl WallpaperService {
                     key: key.clone(),
                     source: query.source,
                     query: query.query.trim().to_owned(),
+                    category: norm_category,
+                    color: norm_color,
+                    adult: query.adult,
                     items: if append { existing_items } else { Vec::new() },
                     cursor: if append { cursor } else { None },
                     status: SearchStatus::Error,
@@ -110,14 +133,29 @@ impl WallpaperService {
                     adult_active,
                     adult_needs_key,
                 };
-                self.put_search_state(&key, state);
+                self.put_search_state(&key, active_turn, state);
                 Err(error)
             }
         }
     }
 
-    fn begin_search(&self, key: &str) -> u64 {
+    pub(super) fn sync_current_search_key(&self, has_key: bool) {
+        let Some(mut current) = self.current_search_slice.get() else {
+            return;
+        };
+        if current.source != WallpaperSource::Wallhaven {
+            return;
+        }
+        current.adult_active = current.adult && has_key;
+        current.adult_needs_key = current.adult && !has_key;
+        self.search_family.set(&current.key, current.clone());
+        self.current_search_slice.set_if_changed(Some(current));
+    }
+
+    fn begin_search(&self, key: &str) -> (u64, u64) {
         let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        inner.active_search_turn += 1;
+        let active_turn = inner.active_search_turn;
         let entry = inner.search_gen.entry(key.to_owned()).or_insert(0);
         *entry += 1;
         let turn = *entry;
@@ -131,7 +169,7 @@ impl WallpaperService {
                 self.search_family.remove(&oldest);
             }
         }
-        turn
+        (turn, active_turn)
     }
 
     fn is_current_search(&self, key: &str, turn: u64) -> bool {
@@ -139,8 +177,17 @@ impl WallpaperService {
         inner.search_gen.get(key).copied() == Some(turn)
     }
 
-    fn put_search_state(&self, key: &str, state: WallpaperSearchState) {
-        self.search_family.set(key, state);
+    fn put_search_state(&self, key: &str, active_turn: u64, state: WallpaperSearchState) {
+        self.search_family.set(key, state.clone());
+        let is_active = self
+            .inner
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .active_search_turn
+            == active_turn;
+        if is_active {
+            self.current_search_slice.set_if_changed(Some(state));
+        }
     }
 }
 

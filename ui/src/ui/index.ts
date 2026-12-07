@@ -21,6 +21,7 @@ export {
 } from './clock';
 export { Empty, type EmptyProps } from './Empty';
 export { EntityHero, type EntityHeroProps } from './EntityHero';
+export { loadAllBundledFonts, loadBundledFont } from './fonts';
 export { Header, type HeaderProps } from './Header';
 export {
   acceleratorToLabels,

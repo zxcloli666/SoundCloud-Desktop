@@ -5,11 +5,10 @@ import { ProfileScope } from '../core/profile';
 import * as socket from '../core/socket';
 import * as store from '../core/store';
 import { sidebarWidth, useSidebarCollapsed } from '../shell/SidebarChrome';
-import { PlayerReactions } from './PlayerReactions';
+import { useLayoutContextMenu } from './LayoutContextMenu';
 import { PlayerSeek } from './PlayerSeek';
-import { PlayerTools } from './PlayerTools';
 import { PlayerTrack } from './PlayerTrack';
-import { PlayerTransport } from './PlayerTransport';
+import { PlayerTransportRow, PlayerZone, PlayerZoneBoard } from './PlayerZones';
 import './NowPlayingBar.css';
 import './PlayerParts.css';
 
@@ -36,6 +35,7 @@ const DockLoadRing = memo(function DockLoadRing() {
 export const NowPlayingBar = memo(function NowPlayingBar() {
   const collapsed = useSidebarCollapsed();
   const dockRef = useRef<HTMLDivElement | null>(null);
+  const layoutMenu = useLayoutContextMenu('player');
 
   useEffect(() => {
     const dock = dockRef.current;
@@ -91,37 +91,48 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
       data-ui="player"
       style={{ left: sidebarWidth(collapsed), right: 'var(--right-dock)' }}
     >
-      <div ref={dockRef} className="npb-dock" data-playing="false">
+      <div
+        ref={dockRef}
+        className="npb-dock"
+        data-playing="false"
+        onContextMenu={(e) => {
+          if ((e.target as HTMLElement).closest('.npb-meta')) return;
+          layoutMenu.onContextMenu(e);
+        }}
+      >
         <div className="npb-glass" />
         <DockLoadRing />
 
         <div className="npb-content">
-          <div className="npb-row">
-            <div className="npb-left">
-              <ProfileScope id="player-track">
-                <PlayerTrack />
-              </ProfileScope>
-              <ProfileScope id="player-reactions">
-                <PlayerReactions />
-              </ProfileScope>
-            </div>
+          <PlayerZoneBoard surface="player">
+            <div className="npb-row">
+              <div className="npb-left">
+                <ProfileScope id="player-track">
+                  <PlayerTrack />
+                </ProfileScope>
+                <ProfileScope id="player-reactions">
+                  <PlayerZone surface="player" zone="left" className="npb-track-btns" />
+                </ProfileScope>
+              </div>
 
-            <ProfileScope id="player-transport">
-              <PlayerTransport />
-            </ProfileScope>
-
-            <div className="npb-right">
-              <ProfileScope id="player-tools">
-                <PlayerTools />
+              <ProfileScope id="player-transport">
+                <PlayerTransportRow surface="player" />
               </ProfileScope>
+
+              <div className="npb-right">
+                <ProfileScope id="player-tools">
+                  <PlayerZone surface="player" zone="right" className="npb-tool-btns" />
+                </ProfileScope>
+              </div>
             </div>
-          </div>
+          </PlayerZoneBoard>
 
           <ProfileScope id="player-seek">
             <PlayerSeek />
           </ProfileScope>
         </div>
       </div>
+      {layoutMenu.menu}
     </div>
   );
 });

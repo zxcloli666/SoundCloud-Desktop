@@ -16,8 +16,7 @@ function sameTrackView(a: PlayerTrackView | undefined, b: PlayerTrackView | unde
     a.artist === b.artist &&
     a.coverRaw === b.coverRaw &&
     a.primaryArtistId === b.primaryArtistId &&
-    a.userUrn === b.userUrn &&
-    a.quality === b.quality
+    a.userUrn === b.userUrn
   );
 }
 
@@ -92,18 +91,6 @@ export const PlayerTrack = memo(function PlayerTrack() {
           </span>
         )}
       </div>
-
-      {view.isLocal ? (
-        <div data-ui="player-quality" className="npb-qual-wrap">
-          <span className="npb-qual">{t('localTrack')}</span>
-        </div>
-      ) : view.quality ? (
-        <div data-ui="player-quality" className="npb-qual-wrap">
-          <span className={view.quality === 'sq' ? 'npb-qual' : 'npb-qual is-hi'}>
-            {view.quality.toUpperCase()}
-          </span>
-        </div>
-      ) : null}
     </div>
   );
 });

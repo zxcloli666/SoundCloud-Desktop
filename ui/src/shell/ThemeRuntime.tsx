@@ -6,7 +6,8 @@ export const ThemeRuntime = memo(function ThemeRuntime() {
   useThemeLook();
   useThemeCss('main');
 
-  const uiScale = useSlice('settings.desktop', (s) => s?.uiScale ?? 100);
+  const uiScale = useSlice('settings.desktop', (s) => s?.uiScale);
+  const defaultScale = useSlice('ui.appearance_meta', (m) => m?.uiScaleDefault);
 
   useEffect(() => {
     const nativeZoom = new URLSearchParams(window.location.search).get('surface') === 'main';
@@ -14,11 +15,10 @@ export const ThemeRuntime = memo(function ThemeRuntime() {
       document.documentElement.style.zoom = '';
       return;
     }
-    const raw = uiScale || 100;
-    const pct = raw <= 4 ? raw * 100 : raw;
-    const clamped = Math.max(75, Math.min(150, pct));
-    document.documentElement.style.zoom = clamped === 100 ? '' : String(clamped / 100);
-  }, [uiScale]);
+    if (uiScale === undefined || defaultScale === undefined) return;
+    document.documentElement.style.zoom =
+      uiScale === defaultScale ? '' : String(uiScale / defaultScale);
+  }, [uiScale, defaultScale]);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: light)');

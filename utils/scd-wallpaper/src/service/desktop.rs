@@ -30,6 +30,8 @@ impl WallpaperService {
             {
                 let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
                 inner.desktop_available = false;
+                inner.desktop_probing = false;
+                inner.desktop_probed = true;
             }
             self.publish_state();
             return Err(WallpaperError::DesktopUnavailable);
@@ -37,6 +39,8 @@ impl WallpaperService {
         {
             let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
             inner.desktop_available = true;
+            inner.desktop_probing = false;
+            inner.desktop_probed = true;
             inner.desktop_lost = false;
         }
         let now = self.desktop.get();
@@ -52,6 +56,48 @@ impl WallpaperService {
         self.wake_desktop.notify_one();
         self.publish_state();
         Ok(self.state())
+    }
+
+    pub(crate) async fn probe_desktop(&self) -> WallpaperState {
+        let formats = self.reader.formats();
+        if formats.is_empty() {
+            {
+                let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+                inner.desktop_available = false;
+                inner.desktop_probing = false;
+                inner.desktop_probed = true;
+            }
+            self.publish_state();
+            return self.state();
+        }
+        let following = self
+            .desktop
+            .read(|s| is_desktop_wallpaper(&s.background_image));
+        if following {
+            self.sync_desktop_once().await;
+            let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+            inner.desktop_probed = true;
+            drop(inner);
+            return self.state();
+        }
+        {
+            let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+            inner.desktop_probing = true;
+        }
+        self.publish_state();
+        let found = self
+            .reader
+            .current()
+            .await
+            .is_some_and(|source| shown_ext(&source, formats).is_some());
+        {
+            let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+            inner.desktop_available = found;
+            inner.desktop_probing = false;
+            inner.desktop_probed = true;
+        }
+        self.publish_state();
+        self.state()
     }
 
     pub(super) fn set_desktop_lost(&self, lost: bool) {
@@ -80,6 +126,8 @@ impl WallpaperService {
                 {
                     let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
                     inner.desktop_available = true;
+                    inner.desktop_probing = false;
+                    inner.desktop_probed = true;
                     inner.desktop_lost = false;
                 }
                 let needs_update = self.desktop.read(|s| {
@@ -96,6 +144,8 @@ impl WallpaperService {
             None => {
                 let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
                 inner.desktop_available = false;
+                inner.desktop_probing = false;
+                inner.desktop_probed = true;
                 inner.desktop_lost = true;
             }
         }
@@ -118,23 +168,9 @@ impl WallpaperService {
                 let probe = !service.reader.formats().is_empty()
                     && !initial_following
                     && service.window.get().visible;
-                let reader = probe.then(|| Arc::clone(&service.reader));
                 let epoch = service.desktop_epoch.load(Ordering::Relaxed);
-                drop(service);
-                if let Some(reader) = reader {
-                    let found = reader
-                        .current()
-                        .await
-                        .is_some_and(|source| shown_ext(&source, reader.formats()).is_some());
-                    let Some(service) = weak.upgrade() else {
-                        return;
-                    };
-                    {
-                        let mut inner =
-                            service.inner.lock().unwrap_or_else(PoisonError::into_inner);
-                        inner.desktop_available = found;
-                    }
-                    service.publish_state();
+                if probe {
+                    service.probe_desktop().await;
                 }
                 epoch
             };
@@ -150,6 +186,18 @@ impl WallpaperService {
                     .desktop
                     .read(|s| is_desktop_wallpaper(&s.background_image));
                 let visible = service.window.get().visible;
+                let needs_first_probe = visible
+                    && !following
+                    && !service.reader.formats().is_empty()
+                    && !service
+                        .inner
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .desktop_probed;
+                if needs_first_probe {
+                    service.probe_desktop().await;
+                    continue;
+                }
                 if !following || !visible {
                     drop(service);
                     tokio::select! {

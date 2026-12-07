@@ -37,6 +37,14 @@ impl WallpaperHandle {
         self.service.search_family()
     }
 
+    pub fn current_search_slice(&self) -> &Slice<Option<WallpaperSearchState>> {
+        self.service.current_search_slice()
+    }
+
+    pub fn current_search(&self) -> Option<WallpaperSearchState> {
+        self.service.current_search()
+    }
+
     pub fn dir(&self) -> PathBuf {
         self.service.storage().dir().to_path_buf()
     }
@@ -82,6 +90,10 @@ impl WallpaperHandle {
 
     pub async fn follow_desktop(&self, enabled: bool) -> Result<WallpaperState, WallpaperError> {
         self.service.follow_desktop(enabled).await
+    }
+
+    pub async fn probe_desktop(&self) -> WallpaperState {
+        self.service.probe_desktop().await
     }
 
     pub async fn search(

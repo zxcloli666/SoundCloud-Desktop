@@ -68,6 +68,22 @@ pub fn refresh_artist(list: &mut [PinnedArtist], artist: PinnedArtist) {
     }
 }
 
+pub fn reorder_artists(list: &mut Vec<PinnedArtist>, ids: &[String]) {
+    let mut taken = HashSet::new();
+    let mut ordered = Vec::with_capacity(list.len());
+    for id in ids {
+        if !taken.insert(id.as_str()) {
+            continue;
+        }
+        if let Some(item) = list.iter().find(|item| &item.id == id) {
+            ordered.push(item.clone());
+        }
+    }
+    let rest = list.iter().filter(|item| !taken.contains(item.id.as_str()));
+    ordered.extend(rest.cloned());
+    *list = ordered;
+}
+
 pub fn clean_playlists(list: Vec<PinnedPlaylist>) -> Vec<PinnedPlaylist> {
     let mut seen = HashSet::new();
     list.into_iter()
@@ -80,4 +96,34 @@ pub fn clean_artists(list: Vec<PinnedArtist>) -> Vec<PinnedArtist> {
     list.into_iter()
         .filter(|item| !item.id.trim().is_empty() && seen.insert(item.id.clone()))
         .collect()
+}
+
+impl crate::DesktopSettingsHandle {
+    pub fn pin_playlist(&self, playlist: PinnedPlaylist) -> crate::DesktopSettings {
+        self.update(|s| pin_playlist(&mut s.pinned_playlists, playlist))
+    }
+
+    pub fn unpin_playlist(&self, urn: &str) -> crate::DesktopSettings {
+        self.update(|s| unpin_playlist(&mut s.pinned_playlists, urn))
+    }
+
+    pub fn pin_artist(&self, artist: PinnedArtist) -> crate::DesktopSettings {
+        self.update(|s| pin_artist(&mut s.pinned_artists, artist))
+    }
+
+    pub fn unpin_artist(&self, id: &str) -> crate::DesktopSettings {
+        self.update(|s| unpin_artist(&mut s.pinned_artists, id))
+    }
+
+    pub fn reorder_pinned_playlists(&self, urns: &[String]) -> crate::DesktopSettings {
+        self.update(|s| reorder_playlists(&mut s.pinned_playlists, urns))
+    }
+
+    pub fn reorder_pinned_artists(&self, ids: &[String]) -> crate::DesktopSettings {
+        self.update(|s| reorder_artists(&mut s.pinned_artists, ids))
+    }
+
+    pub fn rename_pinned_playlist(&self, urn: &str, title: &str) -> crate::DesktopSettings {
+        self.update(|s| rename_playlist(&mut s.pinned_playlists, urn, title))
+    }
 }

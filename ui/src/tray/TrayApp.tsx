@@ -53,7 +53,7 @@ export function TrayApp() {
     }),
     sameSurface,
   );
-  const stockOpacity = useSlice('ui.perf', (p) => p?.trayStockOpacity ?? 0.82);
+  const stockOpacity = useSlice('ui.perf', (p) => p?.trayStockOpacity);
 
   const auraColor = useSlice('palette.current', (p) => {
     const cover = p?.cover;
@@ -64,7 +64,7 @@ export function TrayApp() {
   });
 
   useEffect(() => {
-    applySurface(surface, stockOpacity);
+    if (stockOpacity !== undefined) applySurface(surface, stockOpacity);
   }, [surface, stockOpacity]);
 
   useEffect(() => {

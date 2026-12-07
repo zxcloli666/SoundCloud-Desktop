@@ -5,6 +5,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     tasks.push(crate::ui_shell::register(&mut builder));
     crate::ui_scroll::register(&mut builder);
     tasks.push(crate::ui_player::register(&mut builder));
+    let player_block = crate::ui_player_block::register(&mut builder);
     let perf = crate::ui_perf::register(&mut builder);
     let scene = crate::ui_scene::register(&mut builder);
     let activity = crate::ui_activity::register(&mut builder);
@@ -17,6 +18,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     let album = crate::ui_album::register(&mut builder);
     let track = crate::ui_track::register(&mut builder);
     let settings = crate::ui_settings::register(&mut builder);
+    let appearance = crate::ui_appearance::register(&mut builder);
     let artist = crate::ui_artist::register(&mut builder);
     let user = crate::ui_user::register(&mut builder);
     let discover = crate::ui_discover::register(&mut builder);
@@ -38,6 +40,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
 
     let app = builder.build();
     tasks.extend([
+        crate::ui_player_block::bind(&app, player_block),
         crate::ui_perf::bind(&app, perf),
         crate::ui_scene::bind(&app, scene),
         crate::ui_activity::bind(&app, activity),
@@ -49,6 +52,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
         crate::ui_album::bind(&app, album),
         crate::ui_track::bind(&app, track),
         crate::ui_settings::bind(&app, settings),
+        crate::ui_appearance::bind(&app, appearance),
         crate::ui_artist::bind(&app, artist),
         crate::ui_user::bind(&app, user),
         crate::ui_discover::bind(&app, discover),
@@ -95,6 +99,15 @@ pub(crate) fn close_child_overlay(app: &App) -> bool {
         || app
             .state::<crate::ui_lyrics::LyricsEditorController>()
             .close_if_open(app)
+        || app
+            .state::<crate::ui_appearance::AppearanceController>()
+            .close_layout_menu_if_open(app)
+        || app
+            .state::<crate::ui_player_block::BlockController>()
+            .close_if_open(app)
+        || app
+            .state::<crate::ui_appearance::AppearanceController>()
+            .close_theme_if_open(app)
 }
 
 pub(crate) fn close_dock_if_open(app: &App) -> bool {

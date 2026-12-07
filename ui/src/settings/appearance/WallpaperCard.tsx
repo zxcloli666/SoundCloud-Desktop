@@ -1,41 +1,79 @@
 import { memo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
-import type { WallpaperItem, WallpaperRotationOrder } from '../../core/gen/rpc';
+import type { WallpaperItem } from '../../core/gen/rpc';
+import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
-import { CloseIcon, ImageIcon, Switch } from '../../ui';
 import {
-  SettingsBlock,
-  SettingsButton,
-  SettingsCard,
-  SettingsRange,
-  SettingsRow,
-  SettingsSegmented,
-} from '../primitives';
+  CheckIcon,
+  ImageIcon,
+  ImagePlusIcon,
+  LinkIcon,
+  LoaderIcon,
+  SearchIcon,
+  Switch,
+} from '../../ui';
+import { SettingsBlock, SettingsButton, SettingsCard, SettingsRow } from '../primitives';
 import { WallpaperSearchBox } from './WallpaperSearchBox';
+import { WallpaperSlideshow } from './WallpaperSlideshow';
+import { AddThumb, DesktopThumb, WallSlider, WallThumb } from './WallpaperTiles';
 
-const EMPTY_WALLS: WallpaperItem[] = [];
+const EMPTY_LIST: WallpaperItem[] = [];
 const EMPTY_NAMES: string[] = [];
-const ROTATION_MINS = [1, 5, 15, 30, 60] as const;
 
 export const WallpaperCard = memo(function WallpaperCard() {
   const t = useT();
-  const list = useSlice('wallpaper.list', (l) => l ?? EMPTY_WALLS);
-  const current = useSlice('wallpaper.state', (w) => w?.name ?? '');
-  const following = useSlice('wallpaper.state', (w) => w?.followingDesktop ?? false);
-  const desktopAvail = useSlice('wallpaper.state', (w) => w?.desktopAvailable ?? false);
-  const opacity = useSlice('settings.desktop', (s) => s?.backgroundOpacity ?? 0.15);
-  const dim = useSlice('settings.desktop', (s) => s?.backgroundDim ?? 0);
-  const blur = useSlice('settings.desktop', (s) => s?.backgroundBlur ?? 0);
+  const state = useSlice('wallpaper.state', (v) => v);
+  const list = useSlice('wallpaper.list', (v) => v ?? EMPTY_LIST);
+  const meta = useSlice('ui.appearance_meta', (v) => v);
+  const searchOpen = useSlice('ui.appearance_wallpaper_search', (s) => s?.open ?? false);
   const liveBg = useSlice('settings.desktop', (s) => s?.liveBackground ?? true);
-  const deckOpacity = useSlice('settings.desktop', (s) => s?.deckCoverOpacity ?? 1);
-  const rotation = useSlice('settings.desktop', (s) => s?.wallpaperRotation ?? false);
-  const rotMins = useSlice('settings.desktop', (s) => s?.wallpaperRotationMinutes ?? 15);
-  const rotOrder = useSlice('settings.desktop', (s) => s?.wallpaperRotationOrder ?? 'sequence');
-  const rotNames = useSlice('settings.desktop', (s) => s?.wallpaperRotationNames ?? EMPTY_NAMES);
+  const deckCoverOpacity = useSlice('settings.desktop', (s) => s?.deckCoverOpacity);
+  const downloadingUrl = useSlice(
+    'ui.appearance_actions',
+    (a) => a?.wallpaperDownloadingUrl ?? false,
+  );
+  const pickingFile = useSlice('ui.appearance_actions', (a) => a?.wallpaperPickingFile ?? false);
 
-  const [urlOpen, setUrlOpen] = useState(false);
-  const [urlValue, setUrlValue] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [showUrl, setShowUrl] = useState(false);
+  const [urlDraft, setUrlDraft] = useState('');
+
+  const activeName = state?.name ?? null;
+  const activeUrl = state?.url ?? null;
+  const followingDesktop = state?.followingDesktop ?? false;
+  const desktopAvailable = state?.desktopAvailable ?? false;
+  const desktopProbing = state?.desktopProbing ?? false;
+  const desktopLost = state?.desktopLost ?? false;
+  const rotation = state?.rotation ?? false;
+  const rotationNames = state?.rotationNames ?? EMPTY_NAMES;
+  const rotationOrder = state?.rotationOrder ?? 'sequence';
+  const dimRange = meta?.wallpaperDim;
+  const opacityRange = meta?.wallpaperOpacity;
+  const blurRange = meta?.wallpaperBlur;
+  const deckRange = meta?.deckCoverOpacity;
+  const dim = dimRange ? (state?.dim ?? dimRange.default) : null;
+  const opacity = opacityRange ? (state?.opacity ?? opacityRange.default) : null;
+  const blur = blurRange ? (state?.blur ?? blurRange.default) : null;
+  const deckCover = deckRange ? (deckCoverOpacity ?? deckRange.default) : null;
+
+  const downloadUrl = () => {
+    const trimmed = urlDraft.trim();
+    if (!trimmed || downloadingUrl) return;
+    void rpc('ui.appearance_wallpaper_download', { url: trimmed })
+      .then((ok) => {
+        if (ok) {
+          setUrlDraft('');
+          setShowUrl(false);
+        }
+      })
+      .catch(() => {});
+  };
+
+  const pickFile = () => {
+    if (pickingFile) return;
+    void rpc('ui.appearance_wallpaper_pick', {
+      dialog: { title: t('stWallpaperAddFile'), label: t('stWallpaperTitle') },
+    }).catch(() => {});
+  };
 
   return (
     <SettingsCard title={t('stWallpaperTitle')} icon={<ImageIcon size={17} />}>
@@ -44,253 +82,202 @@ export const WallpaperCard = memo(function WallpaperCard() {
           <button
             type="button"
             className="set-thumb"
-            aria-pressed={!current && !following}
+            aria-pressed={!activeName}
             onClick={() => void rpc('wallpaper.clear').catch(() => {})}
           >
-            <span>{t('stWallpaperNone')}</span>
+            {t('stWallpaperNone')}
           </button>
 
-          {desktopAvail && (
-            <button
-              type="button"
-              className="set-thumb"
-              aria-pressed={following}
-              onClick={() =>
-                void rpc('wallpaper.follow_desktop', { enabled: !following }).catch(() => {})
-              }
-            >
-              <span>{t('stWallpaperDesktop')}</span>
-            </button>
-          )}
+          <DesktopThumb
+            following={followingDesktop}
+            available={desktopAvailable}
+            probing={desktopProbing}
+            lost={desktopLost}
+            url={activeUrl}
+            onClick={() =>
+              void rpc('wallpaper.follow_desktop', { enabled: !followingDesktop }).catch(() => {})
+            }
+          />
 
           {list.map((item) => {
-            const active = current === item.name;
-            const inRot = rotNames.includes(item.name);
+            const slot = rotation ? rotationNames.indexOf(item.name) : -1;
+            const picked = activeName === item.name;
+            const badge =
+              slot >= 0 ? (
+                rotationOrder === 'sequence' ? (
+                  slot + 1
+                ) : (
+                  <CheckIcon size={11} />
+                )
+              ) : picked ? (
+                <CheckIcon size={11} />
+              ) : null;
             return (
-              <div key={item.name} style={{ position: 'relative' }}>
-                <button
-                  type="button"
-                  className="set-thumb"
-                  aria-pressed={active}
-                  onClick={() => void rpc('wallpaper.select', { name: item.name }).catch(() => {})}
-                >
-                  <img src={item.url} alt="" loading="lazy" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Delete"
-                  style={{
-                    position: 'absolute',
-                    top: 4,
-                    right: 4,
-                    width: 20,
-                    height: 20,
-                    border: 0,
-                    borderRadius: 999,
-                    background: 'rgb(0 0 0 / 0.65)',
-                    color: '#fff',
-                    cursor: 'pointer',
-                    display: 'grid',
-                    placeItems: 'center',
-                  }}
-                  onClick={() => void rpc('wallpaper.delete', { name: item.name }).catch(() => {})}
-                >
-                  <CloseIcon size={10} />
-                </button>
-                {rotation && (
-                  <button
-                    type="button"
-                    className="sound-mini-btn"
-                    data-active={inRot ? 'true' : 'false'}
-                    style={{ position: 'absolute', bottom: 4, left: 4 }}
-                    onClick={() =>
-                      void rpc('wallpaper.toggle_rotation_item', { name: item.name }).catch(
-                        () => {},
-                      )
-                    }
-                  >
-                    {inRot ? '✓' : '+'}
-                  </button>
-                )}
-              </div>
+              <WallThumb
+                key={item.name}
+                url={item.url}
+                pressed={rotation ? slot >= 0 : picked}
+                dim={rotation && slot < 0}
+                badge={badge}
+                onClick={() => {
+                  if (rotation) {
+                    void rpc('wallpaper.toggle_rotation_item', { name: item.name }).catch(() => {});
+                  } else if (picked) {
+                    void rpc('wallpaper.clear').catch(() => {});
+                  } else {
+                    void rpc('wallpaper.select', { name: item.name }).catch(() => {});
+                  }
+                }}
+                onRemove={() => void rpc('wallpaper.delete', { name: item.name }).catch(() => {})}
+              />
             );
           })}
 
-          <button
-            type="button"
-            className="set-thumb"
-            data-dashed=""
-            onClick={() => void rpc('wallpaper.pick', {}).catch(() => {})}
-          >
-            <span>{t('stWallpaperAddFile')}</span>
-          </button>
-
-          <button
-            type="button"
-            className="set-thumb"
-            data-dashed=""
-            onClick={() => setUrlOpen((v) => !v)}
-          >
-            <span>URL</span>
-          </button>
-
-          <button
-            type="button"
-            className="set-thumb"
-            data-dashed=""
-            onClick={() => setSearchOpen((v) => !v)}
-          >
-            <span>{t('stWallpaperSearch')}</span>
-          </button>
+          <AddThumb
+            icon={
+              pickingFile ? (
+                <LoaderIcon size={15} className="ap-spin" />
+              ) : (
+                <ImagePlusIcon size={15} />
+              )
+            }
+            label={t('stWallpaperAddFile')}
+            disabled={pickingFile}
+            onClick={pickFile}
+          />
+          <AddThumb
+            icon={<LinkIcon size={15} />}
+            label={t('apWpUrl')}
+            pressed={showUrl}
+            onClick={() => {
+              setShowUrl((v) => !v);
+              if (searchOpen) {
+                void rpc('ui.appearance_wallpaper_search_action', {
+                  kind: 'setOpen',
+                  open: false,
+                }).catch(() => {});
+              }
+            }}
+          />
+          <AddThumb
+            icon={<SearchIcon size={15} />}
+            label={t('stWallpaperSearch')}
+            pressed={searchOpen}
+            onClick={() => {
+              setShowUrl(false);
+              void rpc('ui.appearance_wallpaper_search_action', {
+                kind: 'setOpen',
+                open: !searchOpen,
+              }).catch(() => {});
+            }}
+          />
         </div>
 
-        {urlOpen && (
-          <div className="set-inline-row" style={{ marginTop: 10 }}>
+        {followingDesktop && desktopLost && (
+          <div className="ap-banner ap-banner--warn" style={{ marginTop: 10 }}>
+            <span className="ap-banner__text">{t('apWpDesktopLost')}</span>
+          </div>
+        )}
+
+        {showUrl && (
+          <div className="set-inline-row" style={{ marginTop: 12 }}>
             <input
-              type="url"
-              value={urlValue}
-              placeholder="https://..."
+              type="text"
+              value={urlDraft}
+              onChange={(e) => setUrlDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') downloadUrl();
+              }}
+              placeholder={t('apBgUrlPlaceholder')}
               className="set-input"
-              style={{ flex: 1 }}
-              onChange={(e) => setUrlValue(e.target.value)}
+              style={{ flex: 1, minWidth: 180 }}
             />
             <SettingsButton
               tone="accent"
-              label="Download"
-              onClick={() => {
-                if (!urlValue.trim()) return;
-                void rpc('wallpaper.download', { url: urlValue.trim() }).catch(() => {});
-                setUrlValue('');
-                setUrlOpen(false);
-              }}
+              disabled={downloadingUrl || !urlDraft.trim()}
+              icon={downloadingUrl ? <LoaderIcon size={13} className="ap-spin" /> : undefined}
+              label={downloadingUrl ? undefined : t('apDownload')}
+              onClick={downloadUrl}
             />
           </div>
         )}
+
+        {searchOpen && (
+          <ProfileScope id="appearance-wallpaper-search">
+            <WallpaperSearchBox />
+          </ProfileScope>
+        )}
       </SettingsBlock>
 
-      {searchOpen && <WallpaperSearchBox />}
+      {(rotation || list.length > 1) && <WallpaperSlideshow />}
 
-      {(rotation || list.length > 1) && (
-        <>
-          <SettingsRow title={t('stSlideshow')}>
-            <div className="set-inline-row">
-              {rotation && (
-                <SettingsButton
-                  tone="quiet"
-                  label="Next"
-                  onClick={() => void rpc('wallpaper.next').catch(() => {})}
-                />
-              )}
-              <Switch
-                checked={rotation}
-                label={t('stSlideshow')}
-                onChange={(next) =>
-                  void rpc('wallpaper.set_rotation', { enabled: next }).catch(() => {})
-                }
-              />
-            </div>
-          </SettingsRow>
-          {rotation && (
-            <SettingsRow title="Interval & Order">
-              <div className="set-inline-row">
-                <SettingsSegmented
-                  value={String(rotMins)}
-                  options={ROTATION_MINS.map((m) => ({ id: String(m), label: `${m}m` }))}
-                  onChange={(v) =>
-                    void rpc('settings.desktop_patch', {
-                      wallpaperRotationMinutes: Number(v),
-                    }).catch(() => {})
-                  }
-                />
-                <SettingsSegmented<WallpaperRotationOrder>
-                  value={rotOrder}
-                  options={[
-                    { id: 'sequence', label: '1→N' },
-                    { id: 'shuffle', label: 'Shuffle' },
-                  ]}
-                  onChange={(next) =>
-                    void rpc('settings.desktop_patch', { wallpaperRotationOrder: next }).catch(
-                      () => {},
-                    )
-                  }
-                />
-              </div>
-            </SettingsRow>
-          )}
-        </>
-      )}
-
-      {(current || following) && (
-        <>
-          <SettingsRow title={t('stWallpaperDim')} value={`${Math.round(dim * 100)}%`} stacked>
-            <SettingsRange
+      {activeName &&
+        dimRange &&
+        opacityRange &&
+        blurRange &&
+        dim !== null &&
+        opacity !== null &&
+        blur !== null && (
+          <>
+            <WallSlider
+              title={t('stWallpaperDim')}
               value={dim}
-              min={0}
-              max={0.85}
-              step={0.05}
-              ariaLabel={t('stWallpaperDim')}
+              range={dimRange}
+              label={`${Math.round(dim * 100)}%`}
               onChange={(v) =>
-                void rpc('settings.desktop_patch', { backgroundDim: v }).catch(() => {})
+                void rpc('settings.desktop_patch', {
+                  backgroundDim: Math.round(v * 100) / 100,
+                }).catch(() => {})
               }
             />
-          </SettingsRow>
-          <SettingsRow
-            title={t('stWallpaperOpacity')}
-            value={`${Math.round(opacity * 100)}%`}
-            stacked
-          >
-            <SettingsRange
+            <WallSlider
+              title={t('stWallpaperOpacity')}
               value={opacity}
-              min={0}
-              max={0.7}
-              step={0.05}
-              ariaLabel={t('stWallpaperOpacity')}
+              range={opacityRange}
+              label={`${Math.round(opacity * 100)}%`}
               onChange={(v) =>
-                void rpc('settings.desktop_patch', { backgroundOpacity: v }).catch(() => {})
+                void rpc('settings.desktop_patch', {
+                  backgroundOpacity: Math.round(v * 100) / 100,
+                }).catch(() => {})
               }
             />
-          </SettingsRow>
-          <SettingsRow title={t('stWallpaperBlur')} value={`${Math.round(blur)} px`} stacked>
-            <SettingsRange
+            <WallSlider
+              title={t('stWallpaperBlur')}
               value={blur}
-              min={0}
-              max={40}
-              step={1}
-              ariaLabel={t('stWallpaperBlur')}
+              range={blurRange}
+              label={`${blur}px`}
               onChange={(v) =>
-                void rpc('settings.desktop_patch', { backgroundBlur: v }).catch(() => {})
+                void rpc('settings.desktop_patch', { backgroundBlur: Math.round(v) }).catch(
+                  () => {},
+                )
               }
             />
-          </SettingsRow>
-        </>
-      )}
+          </>
+        )}
 
       <SettingsRow title={t('stWallpaperLive')} desc={t('stWallpaperLiveDesc')}>
         <Switch
           checked={liveBg}
           label={t('stWallpaperLive')}
-          onChange={(next) =>
-            void rpc('settings.desktop_patch', { liveBackground: next }).catch(() => {})
+          onChange={(v) =>
+            void rpc('settings.desktop_patch', { liveBackground: v }).catch(() => {})
           }
         />
       </SettingsRow>
 
-      <SettingsRow
-        title={t('stDeckCoverOpacity')}
-        value={`${Math.round(deckOpacity * 100)}%`}
-        stacked
-      >
-        <SettingsRange
-          value={deckOpacity}
-          min={0}
-          max={1}
-          step={0.05}
-          ariaLabel={t('stDeckCoverOpacity')}
+      {deckRange && deckCover !== null && (
+        <WallSlider
+          title={t('stDeckCoverOpacity')}
+          value={deckCover}
+          range={deckRange}
+          label={`${Math.round(deckCover * 100)}%`}
           onChange={(v) =>
-            void rpc('settings.desktop_patch', { deckCoverOpacity: v }).catch(() => {})
+            void rpc('settings.desktop_patch', {
+              deckCoverOpacity: Math.round(v * 100) / 100,
+            }).catch(() => {})
           }
         />
-      </SettingsRow>
+      )}
     </SettingsCard>
   );
 });

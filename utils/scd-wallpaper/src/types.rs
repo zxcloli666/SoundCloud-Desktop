@@ -12,6 +12,7 @@ pub struct WallpaperState {
     pub blur: u8,
     pub following_desktop: bool,
     pub desktop_available: bool,
+    pub desktop_probing: bool,
     pub desktop_lost: bool,
     pub rotation: bool,
     pub rotation_names: Vec<String>,
@@ -37,13 +38,79 @@ pub enum WallpaperSource {
     Safebooru,
 }
 
+pub const WALLPAPER_COLORS: [&str; 29] = [
+    "660000", "990000", "cc0000", "cc3333", "ea4c88", "993399", "663399", "333399", "0066cc",
+    "0099cc", "66cccc", "77cc33", "669900", "336600", "666600", "999900", "cccc33", "ffff00",
+    "ffcc33", "ff9900", "ff6600", "cc6633", "996633", "663300", "000000", "999999", "cccccc",
+    "ffffff", "424153",
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct WallpaperSourceCaps {
+    pub category: bool,
+    pub color: bool,
+    pub tag_based: bool,
+    pub adult: bool,
+    pub adult_needs_key: bool,
+}
+
 impl WallpaperSource {
+    pub const ALL: [Self; 4] = [
+        Self::Wallhaven,
+        Self::Pinterest,
+        Self::Konachan,
+        Self::Safebooru,
+    ];
+
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Wallhaven => "wallhaven",
             Self::Pinterest => "pinterest",
             Self::Konachan => "konachan",
             Self::Safebooru => "safebooru",
+        }
+    }
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Wallhaven => "Wallhaven",
+            Self::Pinterest => "Pinterest",
+            Self::Konachan => "Konachan",
+            Self::Safebooru => "Safebooru",
+        }
+    }
+
+    pub const fn caps(self) -> WallpaperSourceCaps {
+        match self {
+            Self::Wallhaven => WallpaperSourceCaps {
+                category: true,
+                color: true,
+                tag_based: false,
+                adult: true,
+                adult_needs_key: true,
+            },
+            Self::Pinterest => WallpaperSourceCaps {
+                category: false,
+                color: false,
+                tag_based: false,
+                adult: false,
+                adult_needs_key: false,
+            },
+            Self::Konachan => WallpaperSourceCaps {
+                category: false,
+                color: false,
+                tag_based: true,
+                adult: true,
+                adult_needs_key: false,
+            },
+            Self::Safebooru => WallpaperSourceCaps {
+                category: false,
+                color: false,
+                tag_based: true,
+                adult: false,
+                adult_needs_key: false,
+            },
         }
     }
 }
@@ -141,6 +208,9 @@ pub struct WallpaperSearchState {
     pub key: String,
     pub source: WallpaperSource,
     pub query: String,
+    pub category: Option<WallpaperCategory>,
+    pub color: Option<String>,
+    pub adult: bool,
     pub items: Vec<WallpaperHit>,
     pub cursor: Option<String>,
     pub status: SearchStatus,

@@ -4,6 +4,7 @@ mod enums;
 mod hotkeys;
 mod import;
 mod layouts;
+mod layouts_ops;
 mod normalize;
 mod patch;
 pub mod perf_probe;
@@ -27,10 +28,19 @@ pub use enums::{
     ObsTheme, PerfMode, Scheme, StartupPage, ThemePreset, WallpaperRotationOrder,
 };
 pub use hotkeys::{GlobalHotkeys, HotkeyAction};
-pub use layouts::{LayoutEntry, LayoutScope, Layouts, Zone};
+pub use layouts::{
+    DECK_ZONES, LayoutEntry, LayoutScope, Layouts, PLAYER_ZONES, Zone, ZoneIds, default_hidden,
+    default_zone, stays_last,
+};
+pub use layouts_ops::{
+    is_default_scope, move_entry, place_button, resolve_scope, toggle_entry, zone_ids,
+};
 pub use normalize::{
-    BACKGROUND_BLUR_MAX, BACKGROUND_DIM_MAX, BACKGROUND_OPACITY_MAX, MINI_PLAYER_OPACITY_MIN,
-    OBS_PORT_MIN, ROTATION_MINUTES, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP, clean_font_name,
+    BACKGROUND_BLUR_MAX, BACKGROUND_BLUR_STEP, BACKGROUND_DIM_MAX, BACKGROUND_DIM_STEP,
+    BACKGROUND_OPACITY_MAX, BACKGROUND_OPACITY_STEP, DECK_COVER_OPACITY_MAX,
+    DECK_COVER_OPACITY_STEP, FONT_NAME_MAX, MINI_PLAYER_OPACITY_MIN,
+    MINI_PLAYER_OPACITY_SLIDER_MIN, MINI_PLAYER_OPACITY_STEP, OBS_PORT_MIN, ROTATION_MINUTES,
+    UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP, clean_font_name,
 };
 pub use perf_probe::{
     PERF_NOTICE_EVENT, PROBE_DELAY_MS, PROBE_DURATION_MS, PerfNotice, PerfNoticeKind,
@@ -40,7 +50,11 @@ pub use perf_probe::{
 pub use pins::{PinnedArtist, PinnedPlaylist};
 pub use secret::WALLHAVEN_API_KEY;
 pub use storage::open;
-pub use types::DesktopSettings;
+pub use types::{
+    DEFAULT_ACCENT, DEFAULT_BACKGROUND_BLUR, DEFAULT_BACKGROUND_DIM, DEFAULT_BACKGROUND_OPACITY,
+    DEFAULT_BG, DEFAULT_DECK_COVER_OPACITY, DEFAULT_OBS_PORT, DEFAULT_ROTATION_MINUTES,
+    DEFAULT_UI_SCALE, DesktopSettings, OBS_TEMPLATE,
+};
 
 pub const SLICE_KEY: &str = "settings.desktop";
 pub const SCALE_NOTICE_EVENT: &str = "settings.scale_changed";
@@ -135,46 +149,6 @@ impl DesktopSettingsHandle {
             });
         }
         outcome
-    }
-
-    pub fn pin_playlist(&self, playlist: PinnedPlaylist) -> DesktopSettings {
-        self.edit(|s| {
-            pins::pin_playlist(&mut s.pinned_playlists, playlist);
-            Ok(())
-        })
-        .unwrap_or_else(|_| self.get())
-    }
-
-    pub fn unpin_playlist(&self, urn: &str) -> DesktopSettings {
-        self.edit(|s| {
-            pins::unpin_playlist(&mut s.pinned_playlists, urn);
-            Ok(())
-        })
-        .unwrap_or_else(|_| self.get())
-    }
-
-    pub fn pin_artist(&self, artist: PinnedArtist) -> DesktopSettings {
-        self.edit(|s| {
-            pins::pin_artist(&mut s.pinned_artists, artist);
-            Ok(())
-        })
-        .unwrap_or_else(|_| self.get())
-    }
-
-    pub fn unpin_artist(&self, id: &str) -> DesktopSettings {
-        self.edit(|s| {
-            pins::unpin_artist(&mut s.pinned_artists, id);
-            Ok(())
-        })
-        .unwrap_or_else(|_| self.get())
-    }
-
-    pub fn rename_pinned_playlist(&self, urn: &str, title: &str) -> DesktopSettings {
-        self.edit(|s| {
-            pins::rename_playlist(&mut s.pinned_playlists, urn, title);
-            Ok(())
-        })
-        .unwrap_or_else(|_| self.get())
     }
 
     pub fn update(&self, change: impl FnOnce(&mut DesktopSettings)) -> DesktopSettings {

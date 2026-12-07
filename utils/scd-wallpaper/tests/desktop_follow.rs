@@ -97,3 +97,28 @@ async fn desktop_follow_swaps_on_change_pauses_when_hidden_and_sets_lost() {
     assert!(!stopped.desktop_lost);
     assert_eq!(stopped.name, None);
 }
+
+#[tokio::test]
+async fn desktop_probe_waits_for_first_show_after_hidden_start() {
+    let dir = tempfile::tempdir().unwrap();
+    let wall = dir.path().join("os.png");
+    fs::write(&wall, RED_PNG).unwrap();
+
+    let reader = FakeReader::new(Some(wall));
+    let config = WallpaperConfig::custom(Box::new(reader.clone()))
+        .with_poll_interval(Duration::from_secs(5));
+    let harness = Harness::with_dir_hidden(dir, config);
+
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert_eq!(reader.calls(), 0);
+    assert!(!harness.wallpaper.state().desktop_available);
+
+    harness.app.window().set(WindowState {
+        visible: true,
+        focused: true,
+        fullscreen: false,
+    });
+    let shown = wait_state(&harness.app, |s| s.desktop_available).await;
+    assert!(shown.desktop_available);
+    assert!(reader.calls() >= 1);
+}

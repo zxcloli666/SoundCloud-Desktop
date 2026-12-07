@@ -19,7 +19,7 @@ const AUTH_RATIO_LIGHT: f64 = 0.0;
 const AUTH_RATIO_MEDIUM: f64 = 0.5;
 const AUTH_RATIO_BEAUTY: f64 = 1.0;
 const TRAY_OPACITY_LIGHT: f64 = 0.92;
-const TRAY_OPACITY_DEFAULT: f64 = 0.82;
+pub(crate) const TRAY_OPACITY_DEFAULT: f64 = 0.55;
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]

@@ -13,6 +13,7 @@ import { offlineTr } from '../locales/offline/tr';
 import { peopleTr } from '../locales/people/tr';
 import { queueTr } from '../locales/queue/tr';
 import { searchTr } from '../locales/search/tr';
+import { settingsAppearanceTr } from '../locales/settings/appearance/tr';
 import { settingsCoreTr } from '../locales/settings/core/tr';
 import { settingsExtraTr } from '../locales/settings/extra/tr';
 import { settingsParityTr } from '../locales/settings/parity/tr';
@@ -45,6 +46,7 @@ const tr: Messages = {
   ...settingsCoreTr,
   ...settingsExtraTr,
   ...settingsParityTr,
+  ...settingsAppearanceTr,
   ...importTr,
   ...togetherTr,
   ...voiceTr,
