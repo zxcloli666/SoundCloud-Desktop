@@ -3989,6 +3989,7 @@ dependencies = [
  "block2 0.6.2",
  "objc2 0.6.5",
  "objc2-core-foundation",
+ "objc2-core-graphics",
  "objc2-foundation 0.3.2",
  "objc2-quartz-core 0.3.2",
  "objc2-uniform-type-identifiers",
@@ -4231,6 +4232,7 @@ dependencies = [
  "bitflags 2.13.2",
  "objc2 0.6.5",
  "objc2-core-foundation",
+ "objc2-core-graphics",
  "objc2-foundation 0.3.2",
 ]
 
@@ -6539,9 +6541,20 @@ name = "scd-shell-native"
 version = "9.1.0"
 dependencies = [
  "async-trait",
+ "block2 0.6.2",
+ "cairo-rs",
  "dirs 6.0.0",
+ "gdk",
  "gtk",
+ "image",
  "muda",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-foundation 0.3.2",
+ "objc2-quartz-core 0.3.2",
+ "objc2-web-kit",
  "rustls",
  "sc-app",
  "sc-app-icon",
@@ -6561,6 +6574,10 @@ dependencies = [
  "tokio",
  "tracing",
  "url",
+ "webkit2gtk",
+ "webview2-com",
+ "windows",
+ "windows-core",
  "wry",
 ]
 

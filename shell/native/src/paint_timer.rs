@@ -38,12 +38,27 @@ impl PaintTimer {
         }
     }
 
-    pub fn on_first_paint(&mut self) {
-        if let Some(started) = self.shown_at.take() {
-            tracing::info!(
-                first_paint_ms = format_args!("{:.1}", started.elapsed().as_secs_f64() * 1000.0),
-                "[MainWindow] first paint"
-            );
+    pub fn on_first_paint(&mut self) -> Option<f64> {
+        let started = self.shown_at.take()?;
+        let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
+        tracing::info!(
+            first_paint_ms = format_args!("{elapsed_ms:.1}"),
+            "[MainWindow] first paint"
+        );
+        Some(elapsed_ms)
+    }
+
+    pub fn log_snapshot_swap(&self, first_paint_ms: Option<f64>, swap_ms: f64) {
+        match first_paint_ms {
+            Some(fp) => tracing::info!(
+                first_paint_ms = format_args!("{fp:.1}"),
+                swap_ms = format_args!("{swap_ms:.2}"),
+                "[MainWindow] swapped snapshot to live webview"
+            ),
+            None => tracing::info!(
+                swap_ms = format_args!("{swap_ms:.2}"),
+                "[MainWindow] swapped snapshot to live webview"
+            ),
         }
     }
 }

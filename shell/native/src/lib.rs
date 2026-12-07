@@ -4,13 +4,17 @@ mod flyout;
 mod follow;
 pub mod icons;
 mod main_events;
+mod main_minimize;
+mod main_restore;
 mod main_window;
 #[cfg(target_os = "macos")]
 mod menu;
+pub mod minimize;
 mod paint_timer;
 mod pay_page;
 mod pay_visit;
 mod popover;
+mod snapshot;
 mod tray_menu;
 mod visibility;
 mod webview;
@@ -119,7 +123,14 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 if let Some(main_win) = &mut main
                     && window_id == main_win.id()
                 {
-                    main_win.handle_window_event(&event, &host, &proxy, &rt_handle, control_flow);
+                    main_win.handle_window_event(
+                        &event,
+                        &mut web_context,
+                        &host,
+                        &proxy,
+                        &rt_handle,
+                        control_flow,
+                    );
                 } else if popover.owns(window_id) {
                     popover.handle_window_event(&host, &event);
                 } else if tray_menu.owns(window_id) {
@@ -135,12 +146,23 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 }
                 UserEvent::WindowCmd(cmd) => {
                     if let Some(main_win) = &mut main {
-                        main_win.handle_cmd(cmd, &host, control_flow);
+                        main_win.handle_cmd(cmd, &host, &proxy, &rt_handle, control_flow);
+                    }
+                }
+                UserEvent::Minimize(ev) => {
+                    if let Some(main_win) = &mut main {
+                        main_win.handle_minimize_event(
+                            ev,
+                            &mut web_context,
+                            &host,
+                            &proxy,
+                            &rt_handle,
+                        );
                     }
                 }
                 UserEvent::ShowMain => {
                     if let Some(main_win) = &mut main {
-                        main_win.show(&mut web_context, &host, &proxy);
+                        main_win.show(&mut web_context, &host, &proxy, &rt_handle);
                     }
                 }
                 UserEvent::HideMain => {
@@ -220,7 +242,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 ..
             } => {
                 if let Some(main_win) = &mut main {
-                    main_win.show(&mut web_context, &host, &proxy);
+                    main_win.show(&mut web_context, &host, &proxy, &rt_handle);
                 }
             }
             Event::LoopDestroyed => {

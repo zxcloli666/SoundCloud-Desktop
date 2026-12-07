@@ -1,6 +1,7 @@
 use scd_dialogs::RawParent;
 use scd_tray::{PopoverTrigger, TrayAnchor};
 
+use crate::minimize::MinimizeEvent;
 use crate::pay_visit::OpenPayRequest;
 use crate::window_port::WindowCmd;
 
@@ -8,6 +9,7 @@ pub(crate) enum UserEvent {
     MainThread(Box<dyn FnOnce() + Send>),
     DialogParent(Box<dyn FnOnce(Option<RawParent>) + Send>),
     WindowCmd(WindowCmd),
+    Minimize(MinimizeEvent),
     ShowMain,
     HideMain,
     SetTitle(String),
