@@ -38,7 +38,8 @@ pub(crate) fn check_err(val: &Value, expected_substr: &str) {
 #[test]
 fn schema_file_matches_rust_generator() {
     let on_disk = std::fs::read_to_string(repo_root().join("themes/mini-player.schema.json"))
-        .expect("read themes/mini-player.schema.json");
+        .expect("read themes/mini-player.schema.json")
+        .replace("\r\n", "\n");
     assert_eq!(on_disk, mini_player_schema_string());
 }
 
