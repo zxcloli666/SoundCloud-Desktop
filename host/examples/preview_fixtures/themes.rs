@@ -28,17 +28,26 @@ pub async fn start_shipped_catalog() -> ThemeCatalogServer {
     let mut files: HashMap<String, Vec<u8>> = HashMap::new();
     let mut entries = Vec::new();
 
+    let mut dirs: Vec<PathBuf> = Vec::new();
     if let Ok(read_dir) = fs::read_dir(&root) {
-        let mut dirs: Vec<PathBuf> = read_dir
-            .filter_map(Result::ok)
-            .map(|e| e.path())
-            .filter(|p| p.is_dir() && p.join("theme.json").is_file())
-            .collect();
-        dirs.sort();
-        for dir in dirs {
-            if let Some(entry) = load_theme(&dir, &mut files) {
-                entries.push(entry);
+        dirs.extend(
+            read_dir
+                .filter_map(Result::ok)
+                .map(|e| e.path())
+                .filter(|p| p.is_dir() && p.join("theme.json").is_file()),
+        );
+    }
+    if let Some(extra) = std::env::var_os("SCD_PREVIEW_THEME_DIRS") {
+        for dir in std::env::split_paths(&extra) {
+            if dir.is_dir() && dir.join("theme.json").is_file() && !dirs.contains(&dir) {
+                dirs.push(dir);
             }
+        }
+    }
+    dirs.sort();
+    for dir in dirs {
+        if let Some(entry) = load_theme(&dir, &mut files) {
+            entries.push(entry);
         }
     }
 
@@ -167,10 +176,16 @@ fn load_theme(dir: &Path, files: &mut HashMap<String, Vec<u8>>) -> Option<Value>
         }
     }
 
-    let preview = fs::read(dir.join("preview.webp")).unwrap_or_default();
+    let (preview_name, preview) = if let Ok(bytes) = fs::read(dir.join("preview.webp")) {
+        ("preview.webp", bytes)
+    } else if let Ok(bytes) = fs::read(dir.join("preview.png")) {
+        ("preview.png", bytes)
+    } else {
+        ("preview.webp", Vec::new())
+    };
     let preview_sha = sha(&preview);
     let preview_len = preview.len();
-    files.insert(format!("/{REV}/themes/{id}/preview.webp"), preview);
+    files.insert(format!("/{REV}/themes/{id}/{preview_name}"), preview);
 
     let hash = sha(format!("{id}:{css_sha}:{total_size}").as_bytes());
     let mut obj = meta;
@@ -184,7 +199,7 @@ fn load_theme(dir: &Path, files: &mut HashMap<String, Vec<u8>>) -> Option<Value>
     map.insert(
         "preview".to_owned(),
         json!({
-            "path": "preview.webp",
+            "path": preview_name,
             "sha256": preview_sha,
             "size": preview_len,
             "width": 1280,

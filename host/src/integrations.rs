@@ -10,6 +10,7 @@ use sc_rooms::Rooms;
 use sc_settings::SettingsHandle;
 use sc_store::Store;
 use scd_autostart::AutostartHandle;
+use scd_boot::BootHandle;
 use scd_discord::{DiscordConfig, DiscordHandle};
 use scd_hotkeys::{HotkeysConfig, HotkeysHandle};
 use scd_instance::InstanceHandle;
@@ -41,6 +42,7 @@ pub struct Wiring {
     pub rooms: Rooms,
     pub instance: InstanceHandle,
     pub updater: UpdaterHandle,
+    pub boot: BootHandle,
     pub tray: TrayHandle,
     pub themes: ThemesConfig,
     pub hotkeys: HotkeysConfig,
@@ -109,6 +111,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartEr
         app,
         updates::UpdateFollow {
             updater: wiring.updater,
+            boot: wiring.boot,
             instance: wiring.instance,
             tray: wiring.tray.clone(),
             themes: themes.clone(),

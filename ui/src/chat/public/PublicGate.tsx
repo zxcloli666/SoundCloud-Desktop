@@ -107,7 +107,7 @@ export const PublicSanctionBar = memo(function PublicSanctionBar({
       </svg>
       <div className="ch-sanc-bar__copy">
         <span className="ch-sanc-bar__title">{t('chPubMutedTitle')}</span>
-        <span className="ch-sanc-bar__sub">
+        <span data-ui="chat-public-mute-reason" className="ch-sanc-bar__sub">
           {untilLabel ? t('chPubMutedUntil', { time: untilLabel }) : ''}
           {reason ? (untilLabel ? ` · ${reason}` : reason) : ''}
         </span>

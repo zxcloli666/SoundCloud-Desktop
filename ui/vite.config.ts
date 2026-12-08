@@ -13,6 +13,7 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     manifest: true,
+    sourcemap: 'hidden',
     rolldownOptions: {
       input: {
         main: 'index.html',

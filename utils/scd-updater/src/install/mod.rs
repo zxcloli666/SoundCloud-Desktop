@@ -38,10 +38,19 @@ impl Runner for SystemRunner {
     }
 
     fn relaunch(&self, launch: &Launch) -> io::Result<()> {
-        Command::new(&launch.program)
-            .args(&launch.args)
-            .spawn()
-            .map(drop)
+        let mut cmd = Command::new(&launch.program);
+        cmd.args(&launch.args);
+        for (key, value) in &launch.env {
+            match value {
+                Some(value) => {
+                    cmd.env(key, value);
+                }
+                None => {
+                    cmd.env_remove(key);
+                }
+            }
+        }
+        cmd.spawn().map(drop)
     }
 }
 

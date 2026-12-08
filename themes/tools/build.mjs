@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { GIT_REV, THEME_LIMITS } from '../../desktop/src/lib/themes/rules.ts';
+import { GIT_REV, THEME_LIMITS } from './validator.mjs';
 import { commitTime, previousIndex, repoRoot, tryGit } from './git.mjs';
 import { print, table, writeSummary } from './summary.mjs';
 import { listThemes, loadTheme, readRevoked } from './theme.mjs';

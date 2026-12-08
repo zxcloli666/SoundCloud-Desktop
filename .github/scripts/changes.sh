@@ -17,23 +17,26 @@ else
   all=true
 fi
 
-callers=$(git grep -l -E 'call_client|decrypt_client' -- desktop/src-tauri/src || true)
+callers=$(git grep -l -E 'call_client|decrypt_client' -- host/src utils/scd-call/src || true)
 
 while IFS= read -r file; do
   case $file in
-    .github/workflows/ci.yml | .github/scripts/changes.sh | .github/actions/target-cache/* | .github/actions/apt-packages/* | scripts/ci-mtime.sh | scripts/ci-prune.sh | scripts/ci-toolchain.sh | rust-toolchain.toml | .cargo/* | desktop/src-tauri/.cargo/*)
+    .github/workflows/ci.yml | .github/scripts/changes.sh | .github/actions/target-cache/* | .github/actions/apt-packages/* | scripts/ci-mtime.sh | scripts/ci-prune.sh | scripts/ci-toolchain.sh | scripts/gen-rpc-types.sh | rust-toolchain.toml | .cargo/*)
       all=true ;;
     utils/voice/*)
       rust=true
       real=true
       voice=true ;;
-    desktop/src-tauri/Cargo.* | utils/*)
+    Cargo.toml | Cargo.lock | host/Cargo.toml | shell/*/Cargo.toml | utils/*/Cargo.toml | utils/call/* | utils/decrypt-client/* | utils/scd-call/*)
       rust=true
       real=true ;;
-    desktop/src-tauri/*)
+    host/* | shell/* | utils/* | themes/* | assets/*)
       rust=true
       if grep -qxF "$file" <<< "$callers"; then real=true; fi ;;
-    desktop/*)
+    ui/src/i18n/locales/voice/*)
+      frontend=true
+      rust=true ;;
+    ui/*)
       frontend=true ;;
   esac
 done <<< "$files"

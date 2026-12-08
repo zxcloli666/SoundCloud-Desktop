@@ -1,5 +1,6 @@
 mod common;
 
+use std::ffi::OsString;
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
@@ -46,6 +47,14 @@ async fn installed_update_frees_the_lock_relaunches_and_quits() {
     let fixture = common::start_custom(
         |_| {},
         |setup| {
+            setup
+                .boot
+                .saved_env
+                .insert_original("WEBKIT_DISABLE_DMABUF_RENDERER", None);
+            setup.boot.saved_env.insert_original(
+                "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+                Some(OsString::from("--custom")),
+            );
             setup.updater = UpdaterConfig {
                 manifests: vec![manifest],
                 pubkey: Some(pubkey),
@@ -94,6 +103,13 @@ async fn installed_update_frees_the_lock_relaunches_and_quits() {
         [Launch {
             program: data_dir.join(EXE),
             args: vec!["--minimized".to_owned()],
+            env: vec![
+                ("WEBKIT_DISABLE_DMABUF_RENDERER".to_owned(), None),
+                (
+                    "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS".to_owned(),
+                    Some(OsString::from("--custom")),
+                ),
+            ],
         }]
     );
     assert!(matches!(

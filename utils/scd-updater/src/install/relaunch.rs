@@ -1,3 +1,4 @@
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use crate::kind::InstallKind;
@@ -10,6 +11,7 @@ const EXECUTABLE_KEY: &str = "<key>CFBundleExecutable</key>";
 pub struct Launch {
     pub program: PathBuf,
     pub args: Vec<String>,
+    pub env: Vec<(String, Option<OsString>)>,
 }
 
 pub(crate) fn restart_args(args: &[String]) -> Vec<String> {
@@ -34,6 +36,7 @@ pub(crate) fn plan(
     Some(Launch {
         program,
         args: args.to_vec(),
+        env: Vec::new(),
     })
 }
 

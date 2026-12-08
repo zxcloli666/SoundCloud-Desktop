@@ -2,29 +2,43 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, rewrite]
     paths:
-      - 'desktop/**'
+      - 'ui/**'
+      - 'host/**'
+      - 'shell/**'
       - 'utils/**'
+      - 'themes/**'
+      - 'assets/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - '.cargo/**'
       - 'scripts/ci-mtime.sh'
       - 'scripts/ci-prune.sh'
       - 'scripts/ci-toolchain.sh'
+      - 'scripts/gen-rpc-types.sh'
       - '.github/scripts/changes.sh'
       - '.github/actions/target-cache/**'
       - '.github/actions/apt-packages/**'
       - '.github/workflows/ci.yml'
   pull_request:
-    branches: [main]
+    branches: [main, rewrite]
     paths:
-      - 'desktop/**'
+      - 'ui/**'
+      - 'host/**'
+      - 'shell/**'
       - 'utils/**'
+      - 'themes/**'
+      - 'assets/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - '.cargo/**'
       - 'scripts/ci-mtime.sh'
       - 'scripts/ci-prune.sh'
       - 'scripts/ci-toolchain.sh'
+      - 'scripts/gen-rpc-types.sh'
       - '.github/scripts/changes.sh'
       - '.github/actions/target-cache/**'
       - '.github/actions/apt-packages/**'
@@ -39,7 +53,7 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  CARGO_INCREMENTAL: 1
+  CARGO_INCREMENTAL: 0
   CARGO_PROFILE_DEV_DEBUG: 0
   CARGO_PROFILE_TEST_DEBUG: 0
   HOMEBREW_NO_AUTO_UPDATE: 1
@@ -72,7 +86,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: desktop
+        working-directory: ui
     steps:
       - uses: actions/checkout@v7
 
@@ -84,27 +98,29 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: desktop/pnpm-lock.yaml
+          cache-dependency-path: ui/pnpm-lock.yaml
 
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm exec biome lint src/
-
-      - name: Colour scheme
-        run: node scripts/check-scheme.mjs
-
-      - name: Node tests
-        run: node --experimental-strip-types --test 'src/**/*.test.mjs' 'tests/*.test.ts'
-
       - name: Types and bundle
         run: pnpm build
 
+      - name: Upload UI dist
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-dist
+          path: ui/dist/
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Lint and CSS prefixes
+        run: pnpm check
+
   rust:
     name: Rust ${{ matrix.os }}
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    needs: [changes, frontend]
+    if: always() && needs.changes.result == 'success' && needs.changes.outputs.rust == 'true' && (needs.frontend.result == 'success' || needs.frontend.result == 'skipped')
     strategy:
       fail-fast: false
       matrix:
@@ -122,32 +138,28 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: desktop/src-tauri
     steps:
       - uses: actions/checkout@v7
 
-      - name: SeaweedFS
-        if: runner.os == 'Linux'
-        working-directory: .
-        run: |
-          printf '%s' '{"identities":[{"name":"test","credentials":[{"accessKey":"UPTESTAK","secretKey":"UPTESTSECRET"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' > "$RUNNER_TEMP/s3.json"
-          docker run -d --name seaweed -p 8333:8333 -v "$RUNNER_TEMP/s3.json:/etc/seaweedfs/s3.json:ro" \
-            mirror.gcr.io/chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d \
-            server -s3 -s3.config=/etc/seaweedfs/s3.json -dir=/data -master.volumeSizeLimitMB=64 > /dev/null
+      - name: Download UI dist
+        if: needs.frontend.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: ui-dist
+          path: ui/dist
 
       - name: System packages
         if: runner.os == 'Linux'
         uses: ./.github/actions/apt-packages
         with:
-          packages: libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev cmake clang libclang-dev pkg-config
+          packages: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev ffmpeg libasound2-dev libopus-dev cmake clang libclang-dev pkg-config
           save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
       - name: System packages
         if: runner.os == 'macOS'
-        run: brew install autoconf automake libtool
+        run: brew install opus
 
       - name: Toolchain
-        working-directory: .
         run: bash scripts/ci-toolchain.sh
 
       - name: Restore targets
@@ -156,40 +168,39 @@ jobs:
           mode: restore
           name: ci-${{ matrix.os }}
 
-      - name: Frontend placeholder
-        run: mkdir -p ../dist && echo '<!doctype html>' > ../dist/index.html
+      - name: Fresh sherpa-onnx native libraries
+        run: rm -rf target/sherpa-onnx-prebuilt target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-*
+
+      - name: Format
+        if: runner.os == 'Linux'
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       - name: Build tests
         id: build
-        run: cargo test --no-run --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.json"
+        run: cargo test --workspace --locked --no-run --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.json"
 
       - name: Stamp
         if: always()
-        working-directory: .
         env:
           BUILD: ${{ steps.build.outcome }}
         run: bash scripts/ci-mtime.sh stamp "$BUILD"
 
-      - name: Windows manifest
-        if: runner.os == 'Windows'
-        run: |
-          jq -r 'select(.reason == "compiler-artifact" and .profile.test == true and .executable != null) | .executable' "$RUNNER_TEMP/build.json" | while read -r exe; do
-            cp windows-app-manifest.xml "$(cygpath -u "$exe").manifest"
-            echo "manifest for $(basename "$exe")"
-          done
-
       - name: Tests
-        run: |
-          if [ "$RUNNER_OS" = Windows ]; then
-            cargo test --lib --bins --tests
-          else
-            cargo test
-          fi
+        timeout-minutes: 30
+        run: cargo test --workspace --locked
+        env:
+          SCD_REQUIRE_FFMPEG: ${{ runner.os == 'Linux' && '1' || '' }}
+
+      - name: Native shell binary
+        run: cargo build --locked -p scd-shell-native --bin soundcloud-desktop
 
       - name: Pay card
         working-directory: utils/pay-card
         env:
-          CARGO_TARGET_DIR: ${{ github.workspace }}/desktop/src-tauri/target
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
           cargo test --no-run --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
           cargo test
@@ -198,22 +209,13 @@ jobs:
         if: runner.os == 'Windows'
         env:
           CHAT_OTHER_VOLUME: ${{ runner.temp }}
-        run: cargo test --lib -- --ignored --exact chat::relocate::tests::a_folder_on_a_real_other_volume_is_copied_verified_and_then_removed
+        run: cargo test -p scd-chat --lib --locked -- --ignored --exact relocate::tests::a_folder_on_a_real_other_volume_is_copied_verified_and_then_removed
 
-      - name: SeaweedFS tests
-        if: runner.os == 'Linux'
-        env:
-          CHAT_SEAWEED: 127.0.0.1:8333
-        run: |
-          timeout 120 sh -c 'until curl -s -o /dev/null http://127.0.0.1:8333/; do sleep 1; done'
-          echo 's3.bucket.create -name scd-chat' | docker exec -i seaweed weed shell > /dev/null
-          cargo test --lib -- --ignored chat::upload::tests::seaweed
-
-      - name: Chat lab build
+      - name: Generated types are current
         if: runner.os == 'Linux'
         run: |
-          grep -q '^chat-lab = ' Cargo.toml || { echo "no chat-lab feature yet"; exit 0; }
-          cargo test --no-run --features chat-lab --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
+          scripts/gen-rpc-types.sh
+          git diff --exit-code ui/src/core/gen
 
       - name: Save targets
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -254,9 +256,18 @@ jobs:
           target: utils/voice/target
           lock: utils/voice/Cargo.lock
 
+      - name: Fresh sherpa-onnx native libraries
+        run: rm -rf target/sherpa-onnx-prebuilt target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-* target/release/build/sherpa-onnx-sys-* target/release/.fingerprint/sherpa-onnx-sys-*
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
       - name: Build tests
         id: build
-        run: cargo test --workspace --release --no-run --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.json"
+        run: cargo test --workspace --release --locked --no-run --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.json"
 
       - name: Stamp
         if: always()
@@ -266,7 +277,8 @@ jobs:
         run: bash scripts/ci-mtime.sh stamp "$BUILD"
 
       - name: Tests
-        run: cargo test --workspace --release --no-fail-fast
+        timeout-minutes: 30
+        run: cargo test --workspace --release --locked --no-fail-fast
 
       - name: Save targets
         if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
@@ -285,20 +297,16 @@ jobs:
     permissions:
       contents: read
       packages: write
-    defaults:
-      run:
-        working-directory: desktop/src-tauri
     steps:
       - uses: actions/checkout@v7
 
       - name: System packages
         uses: ./.github/actions/apt-packages
         with:
-          packages: libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev protobuf-compiler cmake clang libclang-dev pkg-config
+          packages: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libasound2-dev libopus-dev protobuf-compiler cmake clang libclang-dev pkg-config
           save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
       - name: Toolchain
-        working-directory: .
         run: bash scripts/ci-toolchain.sh
 
       - name: Restore targets
@@ -317,21 +325,19 @@ jobs:
             decrypt-client
 
       - name: Real crates
-        working-directory: .
         run: |
           rm -rf utils/call utils/decrypt-client
           mv _internal/call _internal/decrypt-client utils/
 
-      - name: Frontend placeholder
-        run: mkdir -p ../dist && echo '<!doctype html>' > ../dist/index.html
+      - name: Fresh sherpa-onnx native libraries
+        run: rm -rf target/sherpa-onnx-prebuilt target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-*
 
       - name: Check
         id: build
-        run: cargo check --all-targets --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.json"
+        run: cargo check -p scd-call -p scd-host -p scd-shell-native --all-targets --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.json"
 
       - name: Stamp
         if: always()
-        working-directory: .
         env:
           BUILD: ${{ steps.build.outcome }}
         run: bash scripts/ci-mtime.sh stamp "$BUILD"

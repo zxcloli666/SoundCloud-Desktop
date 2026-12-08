@@ -107,7 +107,12 @@ export const NewcomerRing = memo(function NewcomerRing({
       );
 
   return (
-    <span title={title} className={over ? 'ch-ring is-over' : 'ch-ring'}>
+    <span
+      data-ui="chat-newcomer"
+      data-over={over ? 'true' : undefined}
+      title={title}
+      className={over ? 'ch-ring is-over' : 'ch-ring'}
+    >
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r={r} className="ch-ring__track" />
         <circle

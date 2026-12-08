@@ -170,13 +170,8 @@ rendering, sharp focus, no text, no watermark, ultra-detailed.
 | macOS `.icns`  | 1024, 512, 256, 128, 64, 32, 16                                                            |
 | Windows `.ico` | 256, 128, 64, 48, 32, 16                                                                   |
 | Linux          | 512, 256, 128, 64, 48                                                                      |
-| Tauri          | drop the 1024 PNG into `src-tauri/icons/`, run `pnpm tauri icon` to auto-generate the rest |
+| Asset dir      | store generated PNGs, `.icns`, `.ico` and Windows Store logos in `assets/icons/`           |
 
 ### QR centre badge
 
-| Where                            | Size                                          |
-|----------------------------------|-----------------------------------------------|
-| `desktop/src/assets/sc-logo.png` | 256×256 PNG (already wired into `QrCode.tsx`) |
-
-Replace `desktop/src/assets/sc-logo.png` with the new badge — `QrCode.tsx` will pick it
-up on next build, the offscreen-canvas compositor adds gloss + hairline automatically.
+The current QR component (`ui/src/auth/QrCode.tsx`) renders directly to canvas without a PNG centre badge asset.

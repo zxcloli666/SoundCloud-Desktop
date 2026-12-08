@@ -14,11 +14,22 @@ pub const ASSET_MAX_SIDE: u32 = 4096;
 pub const PREVIEW_MAX_BYTES: usize = 262_144;
 pub const PREVIEW_MIN_WIDTH: u32 = 960;
 pub const PREVIEW_MAX_WIDTH: u32 = 1600;
+pub const PREVIEW_MIN_ASPECT: f64 = 1.4;
+pub const PREVIEW_MAX_ASPECT: f64 = 1.8;
 pub const INDEX_MAX_BYTES: usize = 2_097_152;
 
 pub const NAME_MAX_CHARS: usize = 32;
 pub const DESCRIPTION_MAX_CHARS: usize = 140;
 pub const AUTHOR_NAME_MAX_CHARS: usize = 40;
+
+pub const THEME_ID_PATTERN: &str = r"^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$";
+pub const THEME_ASSET_NAME_PATTERN: &str =
+    r"^[a-z0-9][a-z0-9_-]{0,47}\.(webp|png|jpg|jpeg|avif|gif|svg|woff2)$";
+pub const SHA256_PATTERN: &str = r"^[0-9a-f]{64}$";
+pub const GIT_REV_PATTERN: &str = r"^[0-9a-f]{40}$";
+pub const SEMVER_PATTERN: &str = r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$";
+pub const HEX_COLOR_PATTERN: &str = r"^#[0-9a-f]{6}$";
+pub const GITHUB_LOGIN_PATTERN: &str = r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$";
 
 pub const THEME_RESERVED_IDS: &[&str] = &["tools"];
 pub const THEME_PREVIEW_PATHS: &[&str] = &["preview.webp", "preview.png"];
@@ -67,6 +78,18 @@ pub enum AssetType {
 }
 
 impl AssetType {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Webp => "webp",
+            Self::Png => "png",
+            Self::Jpeg => "jpeg",
+            Self::Avif => "avif",
+            Self::Gif => "gif",
+            Self::Svg => "svg",
+            Self::Woff2 => "woff2",
+        }
+    }
+
     pub fn from_ext(ext: &str) -> Option<Self> {
         match ext {
             "webp" => Some(Self::Webp),

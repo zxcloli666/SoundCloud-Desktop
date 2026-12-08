@@ -12,7 +12,7 @@ export const SlowModeChip = memo(function SlowModeChip({ seconds }: { seconds: n
   const t = useT();
   if (seconds <= 0) return null;
   return (
-    <span title={t('chPubSlowTitle')} data-ui="chat-slow-chip" className="ch-slow-chip">
+    <span title={t('chPubSlowTitle')} data-ui="chat-public-slow" className="ch-slow-chip">
       <ClockIcon size={10} />
       <span>{formatSlowLabel(seconds, t)}</span>
     </span>
@@ -123,7 +123,7 @@ export const StaffTab = memo(function StaffTab({
   );
 
   return (
-    <div className="ch-info__tab-body">
+    <div data-ui="chat-public-staff" className="ch-info__tab-body">
       {isOwner && (
         <button
           type="button"
@@ -175,7 +175,7 @@ export const LogTab = memo(function LogTab() {
   }
 
   return (
-    <div className="ch-info__tab-body">
+    <div data-ui="chat-public-log" className="ch-info__tab-body">
       {log.entries.map((row) => (
         <div key={row.entry.id} className="ch-log-row">
           <div className="ch-log-row__copy">

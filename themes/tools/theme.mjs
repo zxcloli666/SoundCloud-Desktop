@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { inspectSvg, inspectThemeCss } from '../../desktop/src/lib/themes/css-guard.ts';
 import {
   compareVersions,
   GITHUB_LOGIN,
   HEX_COLOR,
   imageSize,
+  inspectSvg,
+  inspectThemeCss,
   isCleanText,
   SEMVER,
   SHA256,
@@ -21,7 +22,7 @@ import {
   THEME_PREVIEW_PATHS,
   THEME_RESERVED_IDS,
   THEME_SCHEMES,
-} from '../../desktop/src/lib/themes/rules.ts';
+} from './validator.mjs';
 import { commitTime, tryGit } from './git.mjs';
 
 const WHITE_SCHEME_APP = '8.7.0';

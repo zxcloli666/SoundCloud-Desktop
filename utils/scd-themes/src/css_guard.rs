@@ -62,6 +62,27 @@ pub enum GuardCode {
     SvgText,
 }
 
+impl GuardCode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Size => "size",
+            Self::Control => "control",
+            Self::Parse => "parse",
+            Self::Unbalanced => "unbalanced",
+            Self::AtRule => "at-rule",
+            Self::Url => "url",
+            Self::AssetMissing => "asset-missing",
+            Self::DataUri => "data-uri",
+            Self::Function => "function",
+            Self::ImageSet => "image-set",
+            Self::Attr => "attr",
+            Self::Property => "property",
+            Self::ContentText => "content-text",
+            Self::SvgText => "svg-text",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GuardIssue {
     pub code: GuardCode,

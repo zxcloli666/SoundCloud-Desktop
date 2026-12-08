@@ -6,6 +6,10 @@ license.workspace = true
 repository.workspace = true
 description = "Community themes catalog, CSS/SVG guard, crash sentinel, custom CSS, assets, fonts and look variables"
 
+[[bin]]
+name = "scd-themes-validate"
+path = "src/bin/scd-themes-validate.rs"
+
 [dependencies]
 base64 = "0.22.1"
 futures-util = "0.3"

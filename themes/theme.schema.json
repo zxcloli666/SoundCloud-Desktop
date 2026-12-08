@@ -17,13 +17,15 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 5,
+      "maxProperties": 7,
       "properties": {
         "en": { "$ref": "#/$defs/description" },
         "ru": { "$ref": "#/$defs/description" },
         "tr": { "$ref": "#/$defs/description" },
         "ko": { "$ref": "#/$defs/description" },
-        "pt": { "$ref": "#/$defs/description" }
+        "pt": { "$ref": "#/$defs/description" },
+        "es": { "$ref": "#/$defs/description" },
+        "fr": { "$ref": "#/$defs/description" }
       }
     },
     "version": { "$ref": "#/$defs/version" },

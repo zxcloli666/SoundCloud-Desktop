@@ -52,4 +52,53 @@ sc-waveform = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = 
 sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "rewrite" }
 
 [profile.release]
+lto = true
 panic = "unwind"
+
+[profile.dev.package.signalsmith-stretch]
+opt-level = 3
+
+[profile.dev.package.sonora]
+opt-level = 2
+
+[profile.dev.package.voice-audio]
+opt-level = 2
+
+[profile.dev.package.voice-nlu]
+opt-level = 2
+
+[profile.dev.package.voice-resolve]
+opt-level = 2
+
+[profile.dev.package.voice-g2p]
+opt-level = 2
+
+[profile.dev.package.rubato]
+opt-level = 2
+
+[profile.dev.package.image]
+opt-level = 3
+
+[profile.dev.package.image-webp]
+opt-level = 3
+
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+
+[profile.dev.package.png]
+opt-level = 3
+
+[profile.dev.package.fdeflate]
+opt-level = 3
+
+[profile.dev.package.miniz_oxide]
+opt-level = 3
+
+[profile.dev.package.libwebp-sys]
+opt-level = 3
+
+[profile.dev.package.qcms]
+opt-level = 3
+
+[profile.dev.package.thumbhash]
+opt-level = 3

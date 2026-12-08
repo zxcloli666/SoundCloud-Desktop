@@ -1,6 +1,7 @@
 use sc_app::Builder;
 use sc_settings::SettingsHandle;
 use scd_autostart::AutostartHandle;
+use scd_boot::BootHandle;
 use scd_instance::InstanceHandle;
 use scd_settings::DesktopSettingsHandle;
 use scd_themes::ThemesHandle;
@@ -10,6 +11,7 @@ use tokio::task::AbortHandle;
 
 pub struct UpdateFollow {
     pub updater: UpdaterHandle,
+    pub boot: BootHandle,
     pub instance: InstanceHandle,
     pub tray: TrayHandle,
     pub themes: ThemesHandle,
@@ -31,7 +33,10 @@ pub fn follow(app: &Builder, deps: UpdateFollow) -> AbortHandle {
             deps.tray.persist_popover_position();
             deps.themes.shutdown();
             deps.instance.shutdown();
-            if let Err(error) = deps.updater.relaunch() {
+            if let Err(error) = deps
+                .updater
+                .relaunch_with_env(deps.boot.saved_env().entries())
+            {
                 tracing::warn!(%error, "updated app did not start");
             }
             deps.tray.trigger_action(TrayAction::Quit);

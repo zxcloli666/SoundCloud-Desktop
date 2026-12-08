@@ -10,10 +10,10 @@ inputs:
     required: true
   target:
     description: Cargo target directory
-    default: desktop/src-tauri/target
+    default: target
   lock:
     description: Cargo.lock that picks the exact tag
-    default: desktop/src-tauri/Cargo.lock
+    default: Cargo.lock
   token:
     description: Token that may push packages
     default: ${{ github.token }}

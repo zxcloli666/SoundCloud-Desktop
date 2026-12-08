@@ -1,6 +1,6 @@
 use std::io::Cursor;
 
-const DEFAULT_PNG: &[u8] = include_bytes!("../../../desktop/src-tauri/icons/64x64.png");
+const DEFAULT_PNG: &[u8] = include_bytes!("../../../assets/icons/64x64.png");
 const DOT: [f32; 3] = [255.0, 59.0, 48.0];
 const DOT_SHARE: f32 = 0.2;
 const GAP_SHARE: f32 = 0.07;

@@ -147,6 +147,7 @@ async fn install_downloads_verifies_swaps_and_relaunches() {
         [Launch {
             program: bundle(harness.dir.path()).join("Contents/MacOS/soundcloud-desktop"),
             args: vec!["--minimized".to_owned()],
+            env: Vec::new(),
         }]
     );
     assert!(harness.call("updater.check").await.unwrap().phase == UpdatePhase::Ready);
