@@ -5,7 +5,6 @@ use scd_boot::linux::{
 use scd_boot::restart::{filter_args, resolve_program_with};
 use scd_boot::zoom::{
     UI_SCALE_DEFAULT, UI_SCALE_MAX, UI_SCALE_MIN, clamp_ui_scale, main_base_zoom, main_zoom,
-    popover_zoom,
 };
 
 #[test]
@@ -22,12 +21,6 @@ fn zoom_math_matches_old_rules() {
 
     assert!((main_zoom(120, 1.5, 1.0) - 1.8).abs() < 1e-9);
     assert!((main_zoom(100, 2.0, 2.0) - 1.0).abs() < 1e-9);
-
-    let pop = popover_zoom(1.5, 1.0).unwrap();
-    assert!((pop - 1.5).abs() < 1e-9);
-    assert_eq!(popover_zoom(1.0, 1.0), None);
-    assert_eq!(popover_zoom(1.01, 1.0), None);
-    assert!(popover_zoom(1.03, 1.0).is_some());
 }
 
 #[test]

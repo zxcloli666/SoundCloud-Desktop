@@ -97,4 +97,7 @@ export const voiceRu = {
   vxToolTalkMode: 'Беседа',
   vxToolOpenNews: 'Открыла новости',
   vxToolLatestNews: 'Проверила новости',
+  vxToolMiniPlayer: 'Мини-плеер',
+  vxToolMiniPlayerGameMode: 'Игровой режим',
+  vxToolMiniPlayerClickThrough: 'Сквозь клики',
 } as const;

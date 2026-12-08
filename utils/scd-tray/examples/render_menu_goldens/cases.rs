@@ -70,7 +70,7 @@ fn base_model(lang: Lang) -> NativeMenuModel {
         },
         quality: MenuQuality::Hq,
         uq_allowed: true,
-        popover_open: true,
+        mini_player_open: true,
         look: default_look(),
         font: default_font(),
         active_theme_id: None,
@@ -123,14 +123,14 @@ pub(crate) fn nothing_playing_model() -> NativeMenuModel {
         trial_days: Some(7),
     };
     m.uq_allowed = false;
-    m.popover_open = false;
+    m.mini_player_open = false;
     m
 }
 
 pub(crate) fn signed_out_model() -> NativeMenuModel {
     let mut m = base_model(Lang::En);
     m.logged_in = false;
-    m.popover_open = false;
+    m.mini_player_open = false;
     m
 }
 
@@ -142,7 +142,7 @@ pub(crate) fn star_expired_model() -> NativeMenuModel {
     m.star = MenuStar::Expired;
     m.uq_allowed = false;
     m.quality = MenuQuality::Sq;
-    m.popover_open = false;
+    m.mini_player_open = false;
     if let Some(np) = m.now_playing.as_mut() {
         np.badge = Some(MenuBadge::Offline(t(Lang::En, "tray.cache")));
         np.playing = false;

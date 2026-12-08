@@ -6,6 +6,7 @@ use scd_settings::DesktopSettingsHandle;
 use tokio::sync::broadcast::error::RecvError;
 
 use crate::actions::{self, MediaAction};
+use crate::miniplayer::MiniPlayerHandle;
 
 pub fn register(
     app: &mut Builder,
@@ -13,11 +14,25 @@ pub fn register(
     desktop: DesktopSettingsHandle,
     player: Player,
     library: Library,
+    miniplayer: MiniPlayerHandle,
 ) -> HotkeysHandle {
     let runtime = app.runtime().clone();
-    let handle = scd_hotkeys::register(app, config, move |action| {
-        actions::dispatch(map_action(action), &player, &library, &runtime);
+    let mp = miniplayer.clone();
+    let handle = scd_hotkeys::register(app, config, move |action| match action {
+        HotkeyAction::MiniPlayerToggle => mp.toggle(),
+        HotkeyAction::MiniPlayerMode => {
+            let _ = mp.toggle_mode();
+        }
+        HotkeyAction::MiniPlayerClickThrough => {
+            let _ = mp.toggle_click_through();
+        }
+        other => {
+            if let Some(media) = map_action(other) {
+                actions::dispatch(media, &player, &library, &runtime);
+            }
+        }
     });
+    miniplayer.bind_hotkeys(handle.clone());
     let current = desktop.get();
     let mut last = (current.global_hotkeys_enabled, current.global_hotkeys);
     handle.apply(last.0, &last.1);
@@ -43,16 +58,19 @@ pub fn register(
     handle
 }
 
-fn map_action(action: HotkeyAction) -> MediaAction {
+fn map_action(action: HotkeyAction) -> Option<MediaAction> {
     match action {
-        HotkeyAction::PlayPause => MediaAction::PlayPause,
-        HotkeyAction::Next => MediaAction::Next,
-        HotkeyAction::Prev => MediaAction::Prev,
-        HotkeyAction::VolumeUp => MediaAction::VolumeUp,
-        HotkeyAction::VolumeDown => MediaAction::VolumeDown,
-        HotkeyAction::Mute => MediaAction::Mute,
-        HotkeyAction::Like => MediaAction::Like,
-        HotkeyAction::SeekForward => MediaAction::SeekForward,
-        HotkeyAction::SeekBack => MediaAction::SeekBack,
+        HotkeyAction::PlayPause => Some(MediaAction::PlayPause),
+        HotkeyAction::Next => Some(MediaAction::Next),
+        HotkeyAction::Prev => Some(MediaAction::Prev),
+        HotkeyAction::VolumeUp => Some(MediaAction::VolumeUp),
+        HotkeyAction::VolumeDown => Some(MediaAction::VolumeDown),
+        HotkeyAction::Mute => Some(MediaAction::Mute),
+        HotkeyAction::Like => Some(MediaAction::Like),
+        HotkeyAction::SeekForward => Some(MediaAction::SeekForward),
+        HotkeyAction::SeekBack => Some(MediaAction::SeekBack),
+        HotkeyAction::MiniPlayerToggle
+        | HotkeyAction::MiniPlayerMode
+        | HotkeyAction::MiniPlayerClickThrough => None,
     }
 }

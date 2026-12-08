@@ -26,6 +26,7 @@ pub fn is_menu_slice_key(key: &str) -> bool {
             | "auth.session"
             | "ui.activity"
             | "tray.status"
+            | "miniplayer.status"
             | "settings.core"
             | "palette.current"
             | "link.mobile"
@@ -89,9 +90,9 @@ impl NativeMenuModel {
             .get("link.mobile")
             .and_then(|s| s.value.get("uq")?.as_str().map(|u| u == "allowed"))
             .unwrap_or(false);
-        let popover_open = store
-            .get("tray.status")
-            .and_then(|s| s.value.get("popoverOpen")?.as_bool())
+        let mini_player_open = store
+            .get("miniplayer.status")
+            .and_then(|s| s.value.get("open")?.as_bool())
             .unwrap_or(false);
         let look = store
             .get("themes.look")
@@ -120,7 +121,7 @@ impl NativeMenuModel {
             star,
             quality,
             uq_allowed,
-            popover_open,
+            mini_player_open,
             look,
             font,
             active_theme_id,

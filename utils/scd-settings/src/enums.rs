@@ -152,3 +152,19 @@ pub enum ObsTheme {
     Minimal,
     Vinyl,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum MiniPlayerMode {
+    #[default]
+    Normal,
+    Game,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum MiniPlayerGameLook {
+    #[default]
+    Compact,
+    Full,
+}

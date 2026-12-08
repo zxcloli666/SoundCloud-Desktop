@@ -129,6 +129,9 @@ pub enum VoiceToolName {
     Forget,
     OpenNews,
     LatestNews,
+    MiniPlayer,
+    MiniPlayerGameMode,
+    MiniPlayerClickThrough,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]

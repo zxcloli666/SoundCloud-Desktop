@@ -31,6 +31,7 @@ windows-registry = "0.6"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 accesskit_unix = { version = "0.24.2", default-features = false, features = ["async-io"] }
+gtk = "0.19"
 libc = "0.2"
 memmap2 = "0.9"
 wayland-backend = { version = "0.3", features = ["client_system", "dlopen"] }
@@ -38,6 +39,7 @@ wayland-client = { version = "0.31", features = ["system", "dlopen"] }
 wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
 wayland-protocols-plasma = { version = "0.3", features = ["client"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+x11-dl = "2.21"
 x11rb = { version = "0.13", features = ["shape", "render", "shm"] }
 
 [dev-dependencies]

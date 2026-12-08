@@ -135,9 +135,9 @@ async fn issue_url_for_subpath_swaps_for_a_working_cookie() {
     let fixture = common::fixture().await;
     let url = fixture
         .server
-        .issue_url_for("/tray.html", sc_app::Scope::Main);
-    let prefix = format!("{}/tray.html#t=", fixture.base);
-    let token = url.strip_prefix(&prefix).expect("tray url prefix");
+        .issue_url_for("/settings", sc_app::Scope::Main);
+    let prefix = format!("{}/settings#t=", fixture.base);
+    let token = url.strip_prefix(&prefix).expect("settings url prefix");
     let login = fixture.login_with(token).await;
     assert_eq!(login.status(), StatusCode::NO_CONTENT);
     let cookie = login.headers()["set-cookie"]

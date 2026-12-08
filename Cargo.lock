@@ -6329,6 +6329,7 @@ dependencies = [
  "scd-instance",
  "scd-keychain",
  "scd-media-keys",
+ "scd-miniplayer",
  "scd-native-ui",
  "scd-netprobe",
  "scd-notify",
@@ -6475,6 +6476,26 @@ dependencies = [
  "tokio",
  "tracing",
  "url",
+]
+
+[[package]]
+name = "scd-miniplayer"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "sc-app",
+ "sc-i18n",
+ "scd-native-ui",
+ "scd-paint",
+ "scd-settings",
+ "scd-surface",
+ "scd-themes",
+ "scd-tray",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -6627,7 +6648,9 @@ dependencies = [
  "scd-dialogs",
  "scd-first-run",
  "scd-host",
+ "scd-hotkeys",
  "scd-http",
+ "scd-miniplayer",
  "scd-native-ui",
  "scd-opener",
  "scd-paint",
@@ -6673,6 +6696,7 @@ dependencies = [
  "accesskit_macos",
  "accesskit_unix",
  "accesskit_windows",
+ "gtk",
  "image",
  "libc",
  "memmap2",
@@ -6695,6 +6719,7 @@ dependencies = [
  "wayland-protocols-wlr",
  "windows",
  "windows-registry",
+ "x11-dl",
  "x11rb",
 ]
 

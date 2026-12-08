@@ -87,7 +87,6 @@ async fn main() {
     seed_live_state(&host, obs_port).await;
 
     println!("MAIN: {}", host.issue_url());
-    println!("TRAY: {}", host.issue_tray_url());
     println!("PREVIEW_API: {}", api.base);
 
     let _ = tokio::signal::ctrl_c().await;

@@ -7,7 +7,7 @@ mod macos_keys;
 #[cfg(target_os = "macos")]
 mod macos_pacer;
 #[cfg(target_os = "macos")]
-mod macos_panel;
+pub(crate) mod macos_panel;
 #[cfg(target_os = "macos")]
 pub(crate) mod macos_view;
 
@@ -29,9 +29,13 @@ pub(crate) mod linux_wayland;
 #[cfg(target_os = "linux")]
 mod linux_wayland_helpers;
 #[cfg(target_os = "linux")]
+mod linux_wayland_present;
+#[cfg(target_os = "linux")]
 pub(crate) mod linux_wayland_shm;
 #[cfg(target_os = "linux")]
 mod linux_x11;
+#[cfg(target_os = "linux")]
+mod linux_x11_helpers;
 #[cfg(target_os = "linux")]
 mod linux_x11_shm;
 

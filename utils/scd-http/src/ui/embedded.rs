@@ -35,7 +35,7 @@ pub fn serve(shared: &Shared, request: &Request) -> Response {
 
 fn file(shared: &Shared, request: &Request, req_path: &str, path: &str) -> Option<Response> {
     let file = Dist::get(path)?;
-    if matches!(path, "index.html" | "tray.html")
+    if path == "index.html"
         && let Ok(raw_html) = std::str::from_utf8(file.data.as_ref())
     {
         let manifest = Dist::get(".vite/manifest.json");
@@ -43,7 +43,6 @@ fn file(shared: &Shared, request: &Request, req_path: &str, path: &str) -> Optio
             shared,
             request.headers(),
             req_path,
-            path,
             raw_html,
             manifest.as_ref().map(|m| m.data.as_ref()),
         );

@@ -10,7 +10,6 @@ use reqwest::StatusCode;
 use scd_boot::render_mode::SUPPORTED;
 use scd_boot::{RENDER_MODE_KEY, ShellCommand};
 use scd_settings::{PERF_NOTICE_EVENT, SLICE_KEY as DESKTOP_SLICE};
-use scd_tray::TrayShellEvent;
 use serde_json::{Value, json};
 
 pub(crate) const DEADLINE: Duration = Duration::from_secs(30);
@@ -131,78 +130,28 @@ async fn render_mode_perf_probe_and_dpr_work_over_http_and_ws() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn tray_popover_client_receives_player_and_settings_and_sends_shell_events() {
+async fn tray_popover_html_and_webview_rpcs_are_removed() {
     let fixture = common::start().await;
-    let main_cookie = fixture.login().await;
+    let cookie = fixture.login().await;
 
-    let tray_url = fixture.host.issue_tray_url();
-    let expected_prefix = format!("{}/tray.html#t=", fixture.base);
-    let tray_token = tray_url
-        .strip_prefix(&expected_prefix)
-        .expect("tray url must target /tray.html#t=");
-    let tray_login = fixture
+    let gone_html = fixture
         .client
-        .post(format!("{}/auth", fixture.base))
-        .json(&json!({ "token": tray_token }))
+        .get(format!("{}/tray.html", fixture.base))
+        .header("cookie", &cookie)
         .send()
         .await
         .unwrap();
-    assert_eq!(tray_login.status(), StatusCode::NO_CONTENT);
-    let tray_cookie = tray_login.headers()["set-cookie"]
-        .to_str()
-        .unwrap()
-        .split(';')
-        .next()
-        .unwrap()
-        .to_owned();
+    assert_eq!(gone_html.status(), StatusCode::NOT_FOUND);
 
-    let mut tray_socket = fixture.socket(&tray_cookie).await;
-    let snapshot = subscribe(&mut tray_socket, &[sc_player::NOW_KEY, DESKTOP_SLICE]).await;
-    assert!(slice(&snapshot, sc_player::NOW_KEY).is_object());
-    assert_eq!(slice(&snapshot, DESKTOP_SLICE)["miniPlayerSolid"], false);
-
-    fixture
-        .rpc(
-            &main_cookie,
-            "settings.desktop_patch",
-            json!({ "miniPlayerOpacity": 0.75, "miniPlayerSolid": true }),
-        )
-        .await;
-    let desktop = next_slice_deadline(&mut tray_socket, DESKTOP_SLICE).await;
-    assert_eq!(desktop["miniPlayerOpacity"], 0.75);
-    assert_eq!(desktop["miniPlayerSolid"], true);
-
-    let mut events = fixture.host.tray_events();
-    fixture
-        .rpc(&tray_cookie, "tray.start_drag", Value::Null)
-        .await;
-    assert_eq!(
-        tokio::time::timeout(DEADLINE, events.recv())
+    for removed in ["tray.hide_popover", "tray.start_drag", "tray.report_dpr"] {
+        let resp = fixture
+            .client
+            .post(format!("{}/rpc/{removed}", fixture.base))
+            .header("cookie", &cookie)
+            .json(&Value::Null)
+            .send()
             .await
-            .unwrap()
-            .unwrap(),
-        TrayShellEvent::StartPopoverDrag
-    );
-
-    fixture
-        .rpc(&tray_cookie, "tray.report_dpr", json!({ "dpr": 1.5 }))
-        .await;
-    assert_eq!(
-        tokio::time::timeout(DEADLINE, events.recv())
-            .await
-            .unwrap()
-            .unwrap(),
-        TrayShellEvent::PopoverDpr { dpr: 1.5 }
-    );
-
-    fixture
-        .rpc(&tray_cookie, "tray.hide_popover", Value::Null)
-        .await;
-    assert_eq!(
-        tokio::time::timeout(DEADLINE, events.recv())
-            .await
-            .unwrap()
-            .unwrap(),
-        TrayShellEvent::HidePopover
-    );
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::NOT_FOUND, "{removed}");
+    }
 }

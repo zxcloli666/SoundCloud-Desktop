@@ -93,6 +93,7 @@
 
 .shell-btn:focus-visible,
 .shell-btn[aria-current="page"],
+.shell-btn[aria-pressed="true"],
 .shell-btn:hover:not(:disabled) {
   border-color: var(--shell-line-hi);
   background: var(--shell-fill-hi);

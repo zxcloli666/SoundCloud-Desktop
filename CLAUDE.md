@@ -27,8 +27,8 @@ Desktop/
 
 - Каждая новая `ui_*` проекция в `host/src/` должна идти через `ui_gate::run_projection(store, app.watch_drawing(), ...)` (или снимать подписку с `bus` при `!drawing` и один раз пересобирать слайсы на `false -> true`, без публикации равных значений).
 - В `ui/` не использовать голые циклы `requestAnimationFrame` и `setInterval`: брать `useVisibleRaf` / `startVisibleRaf` и `useVisibleInterval` / `startVisibleInterval` из `core` (`core/visibility.ts`).
-- Чисто рисовальные RPC (`waveform.bars`, `video.report`, `tray.report_dpr` и аналогичные) запускать только при `usePageVisible()` / `isPageVisible()`.
-- Не путать `window.state` (главное окно: фокус, прочтения, рефетч) с `App::drawing()` (есть ли хоть одна видимая поверхность: главное окно, поповер, меню трея или оверлей).
+- Чисто рисовальные RPC (`waveform.bars`, `video.report` и аналогичные) запускать только при `usePageVisible()` / `isPageVisible()`.
+- Не путать `window.state` (главное окно: фокус, прочтения, рефетч) с `App::drawing()` (есть ли хоть одна видимая поверхность: главное окно, мини-плеер, меню трея или оверлей).
 
 ## CSS
 

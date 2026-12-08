@@ -12,8 +12,9 @@ use tao::window::Window;
 use crate::a11y::{A11yShared, CallbackActionHandler, SharedActivation};
 use crate::platform::macos_pacer::MacFramePacer;
 use crate::platform::macos_panel::{
-    OverlayPanel, apply_window_appearance, attach_container, build_overlay_panel,
-    configure_tao_window, resolve_tao_window, top_left_to_appkit_frame,
+    OverlayPanel, appkit_frame_to_top_left, apply_window_appearance, attach_container,
+    build_macos_capabilities, build_overlay_panel, configure_tao_window, mouse_location_top_left,
+    resolve_tao_window, top_left_to_appkit_frame, update_effect_corner_radius,
 };
 use crate::platform::macos_view::{
     CanvasView, InputCallback, build_host_container, update_layer_scale,
@@ -260,23 +261,25 @@ impl PlatformSurface {
         }
     }
 
-    pub(crate) fn capabilities(&self) -> SurfaceCapabilities {
-        let active_material = if matches!(
-            self.material,
-            WindowMaterial::Vibrancy | WindowMaterial::Auto
-        ) {
-            WindowMaterial::Vibrancy
-        } else {
-            WindowMaterial::None
+    pub(crate) fn outer_position(&self) -> (f64, f64) {
+        let frame = match self.mode {
+            WindowMode::Normal => self.tao_window().frame(),
+            WindowMode::OverlayNoFocus => self.panel.frame(),
         };
-        SurfaceCapabilities {
-            backend: "macos-iosurface-calayer",
-            pacer: self.pacer.pacer_name(),
-            on_top_no_focus: true,
-            click_through: true,
-            active_material,
-            on_top_unavailable_reason: None,
-        }
+        appkit_frame_to_top_left(frame, self.mtm)
+    }
+
+    pub(crate) fn cursor_position(&self) -> (f64, f64) {
+        mouse_location_top_left(self.mtm)
+    }
+
+    pub(crate) fn set_corner_radius(&mut self, radius: f64) {
+        self.corner_radius = radius;
+        update_effect_corner_radius(self._effect.as_deref(), radius);
+    }
+
+    pub(crate) fn capabilities(&self) -> SurfaceCapabilities {
+        build_macos_capabilities(self.material, self.pacer.pacer_name())
     }
 
     fn tao_window(&self) -> &NSWindow {

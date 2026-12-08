@@ -115,12 +115,12 @@ async fn hotkeys_drive_player_and_library_and_follow_settings_diffs() {
         )
         .await;
 
-    eventually("all 9 hotkeys registered", || async {
+    eventually("all 12 hotkeys registered", || async {
         let status = fixture.host.hotkeys().status();
-        status.statuses.len() == 9
+        status.statuses.len() == 12
     })
     .await;
-    assert_eq!(registrar.take_ops().len(), 9);
+    assert_eq!(registrar.take_ops().len(), 12);
 
     fixture
         .rpc(

@@ -2,66 +2,21 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 use sc_app::Builder;
-use sc_app_icon::AppIcon;
-use sc_diag_app::DiagHandle;
-use sc_link::Link;
-use sc_net::HealthHandle;
 use sc_notify::Notifier;
 use sc_store::Store;
-use scd_app_icon::SystemDriver;
-use scd_badge::BadgeHandle;
-use scd_boot::BootHandle;
-use scd_call::CallHandle;
-use scd_chat::DockHandle;
-use scd_discord::DiscordHandle;
-use scd_hotkeys::HotkeysHandle;
-use scd_instance::{InstanceHandle, OnLink};
-use scd_media_keys::MediaKeysHandle;
-use scd_notify::NotifyHandle;
-use scd_obs::ObsHandle;
 use scd_opener::SystemOpener;
 use scd_storage::StorageLocation;
-use scd_themes::ThemesHandle;
-use scd_tray::TrayHandle;
-use scd_updater::UpdaterHandle;
-use scd_voice_agent::VoiceHandle;
-use scd_wallpaper::WallpaperHandle;
-use tokio::sync::watch;
-use tokio::task::AbortHandle;
 
 use crate::chat::{self, Wiring};
 use crate::chat_follow::{self, Follow};
 use crate::error::StartError;
+use crate::miniplayer;
+pub use crate::modules_handles::Handles;
 use crate::playback::{self, Playback};
 use crate::setup::Setup;
 use crate::{boot, diag, import, integrations, network, pay, pins, tray, voice};
 
 const STATE_DIR: &str = "state";
-
-pub struct Handles {
-    pub health: Option<HealthHandle>,
-    pub diag: DiagHandle,
-    pub app_icon: AppIcon,
-    pub window_icon: Option<Arc<SystemDriver>>,
-    pub badge: BadgeHandle,
-    pub boot: BootHandle,
-    pub call: CallHandle,
-    pub discord: DiscordHandle,
-    pub instance: InstanceHandle,
-    pub dock: DockHandle,
-    pub title: watch::Receiver<String>,
-    pub hotkeys: HotkeysHandle,
-    pub media_keys: MediaKeysHandle,
-    pub notify: NotifyHandle,
-    pub obs: ObsHandle,
-    pub themes: ThemesHandle,
-    pub tasks: Vec<AbortHandle>,
-    pub started_hidden: Arc<AtomicBool>,
-    pub tray: TrayHandle,
-    pub updater: UpdaterHandle,
-    pub voice: VoiceHandle,
-    pub wallpaper: WallpaperHandle,
-}
 
 pub fn register(
     app: &mut Builder,
@@ -216,8 +171,19 @@ pub fn register(
         sc_rooms::Deps::new(net.api, net.auth, playback.player.clone(), settings.clone());
     room_deps.chat = Some(chats.chat);
     let rooms = sc_rooms::register(app, room_deps);
-    let instance = scd_instance::register(app, setup.instance, setup.lock, on_link(chats.link))?;
+    let instance = scd_instance::register(app, setup.instance, setup.lock, {
+        let link = chats.link;
+        Arc::new(move |raw| match link.incoming(raw) {
+            Ok(intent) => intent.is_some(),
+            Err(error) => {
+                tracing::warn!(%error, "ignored an invalid app link");
+                false
+            }
+        })
+    })?;
     let voice_net = net.net.clone();
+    let (miniplayer, miniplayer_task) = miniplayer::register(app, desktop.clone());
+    tasks.push(miniplayer_task);
     let integrated = integrations::register(
         app,
         integrations::Wiring {
@@ -235,6 +201,7 @@ pub fn register(
             updater: net.updater.clone(),
             boot: booted.boot.clone(),
             tray: tray.clone(),
+            miniplayer: miniplayer.clone(),
             themes: setup.themes,
             hotkeys: setup.hotkeys,
             discord: setup.discord,
@@ -276,6 +243,7 @@ pub fn register(
         title: title.subscribe(),
         hotkeys: integrated.hotkeys,
         media_keys: integrated.media_keys,
+        miniplayer,
         notify,
         obs: integrated.obs,
         themes: integrated.themes,
@@ -285,15 +253,5 @@ pub fn register(
         updater: net.updater,
         voice,
         wallpaper: net.wallpaper,
-    })
-}
-
-fn on_link(link: Link) -> OnLink {
-    Arc::new(move |raw| match link.incoming(raw) {
-        Ok(intent) => intent.is_some(),
-        Err(error) => {
-            tracing::warn!(%error, "ignored an invalid app link");
-            false
-        }
     })
 }

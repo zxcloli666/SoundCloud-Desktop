@@ -11,22 +11,24 @@ use crate::a11y::A11yShared;
 use crate::input::InputTracker;
 use crate::platform::PlatformSurface;
 use crate::types::{
-    A11yAction, MonitorInfo, PresentStats, SurfaceCapabilities, SurfaceConfig, SurfaceError,
-    SurfaceEvent, SurfaceEventSink, SurfaceInput, WindowMaterial, WindowMode,
+    A11yAction, PresentStats, SurfaceCapabilities, SurfaceConfig, SurfaceError, SurfaceEvent,
+    SurfaceEventSink, SurfaceInput, WindowMaterial, WindowMode,
 };
 use crate::window::build_surface_window;
 
 pub struct SurfaceWindow {
-    window: Window,
-    platform: PlatformSurface,
+    pub(crate) window: Window,
+    pub(crate) platform: PlatformSurface,
     shared_a11y: Arc<Mutex<A11yShared>>,
     input: InputTracker,
     mode: WindowMode,
     material: WindowMaterial,
     click_through: bool,
     skip_taskbar: bool,
-    scale_factor: f64,
-    logical_size: Size,
+    #[cfg(target_os = "linux")]
+    pub(crate) resizable: bool,
+    pub(crate) scale_factor: f64,
+    pub(crate) logical_size: Size,
     present_stats: PresentStats,
 }
 
@@ -76,8 +78,11 @@ impl SurfaceWindow {
             PlatformSurface::new(&window, &config, sink, Arc::clone(&shared_a11y), on_a11y)?;
 
         #[cfg(target_os = "linux")]
-        if !config.visible {
-            window.set_visible(false);
+        {
+            platform.sync_gtk_mode(&window, config.mode);
+            if !config.visible {
+                window.set_visible(false);
+            }
         }
 
         Ok(Self {
@@ -89,6 +94,8 @@ impl SurfaceWindow {
             material: config.material,
             click_through: config.click_through,
             skip_taskbar: config.skip_taskbar,
+            #[cfg(target_os = "linux")]
+            resizable: config.resizable,
             scale_factor,
             logical_size: Size::new(config.width as f32, config.height as f32),
             present_stats: PresentStats::default(),
@@ -209,6 +216,8 @@ impl SurfaceWindow {
 
     pub fn set_mode(&mut self, mode: WindowMode) -> Result<(), SurfaceError> {
         self.platform.set_mode(mode)?;
+        #[cfg(target_os = "linux")]
+        self.platform.sync_gtk_mode(&self.window, mode);
         self.mode = mode;
         Ok(())
     }
@@ -252,17 +261,10 @@ impl SurfaceWindow {
         self.platform.set_position(x, y);
     }
 
-    pub fn set_size(&mut self, width: f64, height: f64) {
-        self.logical_size = Size::new(width as f32, height as f32);
-        self.window
-            .set_inner_size(tao::dpi::LogicalSize::new(width, height));
-        #[cfg(target_os = "macos")]
-        self.platform.set_size(width, height);
-    }
-
     pub fn set_visible(&mut self, visible: bool) {
         #[cfg(target_os = "linux")]
-        self.window.set_visible(visible);
+        self.platform
+            .sync_gtk_window(&self.window, self.mode, visible);
         self.platform.set_visible(visible);
     }
 
@@ -284,10 +286,6 @@ impl SurfaceWindow {
 
     pub fn capabilities(&self) -> SurfaceCapabilities {
         self.platform.capabilities()
-    }
-
-    pub fn monitors(&self) -> Vec<MonitorInfo> {
-        MonitorInfo::from_window(&self.window)
     }
 
     pub fn request_redraw(&self) {

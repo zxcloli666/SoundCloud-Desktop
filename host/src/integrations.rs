@@ -25,6 +25,7 @@ use tokio::task::AbortHandle;
 use crate::error::StartError;
 use crate::hotkeys;
 use crate::lyrics;
+use crate::miniplayer::MiniPlayerHandle;
 use crate::palette;
 use crate::rooms;
 use crate::updates;
@@ -44,6 +45,7 @@ pub struct Wiring {
     pub updater: UpdaterHandle,
     pub boot: BootHandle,
     pub tray: TrayHandle,
+    pub miniplayer: MiniPlayerHandle,
     pub themes: ThemesConfig,
     pub hotkeys: HotkeysConfig,
     pub discord: DiscordConfig,
@@ -84,6 +86,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartEr
         wiring.desktop.clone(),
         wiring.player.clone(),
         wiring.library,
+        wiring.miniplayer,
     );
     let discord = scd_discord::register(
         app,

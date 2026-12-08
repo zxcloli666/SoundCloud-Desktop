@@ -2,7 +2,6 @@ use std::path::Path;
 use std::sync::Arc;
 
 use scd_host::Host;
-use scd_opener::{NavigationPolicy, OpenerHandle};
 #[cfg(windows)]
 use tao::dpi::PhysicalSize;
 use tao::event_loop::EventLoopProxy;
@@ -145,33 +144,6 @@ pub fn build_main_webview(
         });
 
     attach_main(builder, window, snapshot, opts.offscreen_restore)
-}
-
-pub fn build_flyout_webview(
-    window: &Window,
-    web_context: &mut WebContext,
-    url: &str,
-    opener: OpenerHandle,
-    policy: NavigationPolicy,
-) -> wry::Result<WebView> {
-    let popup_opener = opener.clone();
-    let popup_policy = policy.clone();
-    let builder = WebViewBuilder::new_with_web_context(web_context)
-        .with_url(url)
-        .with_transparent(true)
-        .with_visible(false)
-        .with_focused(false)
-        .with_autoplay(true)
-        .with_clipboard(true)
-        .with_hotkeys_zoom(false)
-        .with_devtools(cfg!(debug_assertions))
-        .with_navigation_handler(move |target| opener.handle_navigation(&policy, &target))
-        .with_new_window_req_handler(move |target, _| {
-            popup_opener.handle_new_window(&popup_policy, &target);
-            NewWindowResponse::Deny
-        });
-
-    attach_standard(builder, window)
 }
 
 #[cfg(windows)]

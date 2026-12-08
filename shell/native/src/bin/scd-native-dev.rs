@@ -6,16 +6,18 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use sc_diag_app::BootConfig;
 use scd_boot::BootState;
 use scd_host::Setup;
+use scd_hotkeys::HotkeysConfig;
 use scd_shell_native::{RunOptions, run};
 use scd_tray::TrayConfig;
 
-const USAGE: &str = "usage: scd-native-dev [--data-dir <path>] [--silent] [--no-tray] [extra args...]\nenv: SCD_DEV_UI, SC_DEV_API, SC_DEV_PAY, SC_DEV_CHAT, SC_DEV_HEALTH, SC_DEV_FFMPEG, SC_CHAT_DEV_OCK";
+const USAGE: &str = "usage: scd-native-dev [--data-dir <path>] [--silent] [--no-tray] [--no-hotkeys] [extra args...]\nenv: SCD_DEV_UI, SC_DEV_API, SC_DEV_PAY, SC_DEV_CHAT, SC_DEV_HEALTH, SC_DEV_FFMPEG, SC_CHAT_DEV_OCK";
 
 fn main() {
     let raw_args: Vec<String> = std::env::args().collect();
     let mut data_dir = None;
     let mut silent = false;
     let mut no_tray = false;
+    let mut no_hotkeys = false;
     let mut forward_args = Vec::with_capacity(raw_args.len());
     let mut it = raw_args.into_iter();
     if let Some(bin) = it.next() {
@@ -29,6 +31,7 @@ fn main() {
             }
             "--silent" => silent = true,
             "--no-tray" => no_tray = true,
+            "--no-hotkeys" => no_hotkeys = true,
             "--help" | "-h" => fail(USAGE),
             other => forward_args.push(other.to_owned()),
         }
@@ -48,6 +51,9 @@ fn main() {
     };
     if !no_tray {
         setup.tray = TrayConfig::system().with_data_dir(data_dir);
+    }
+    if !no_hotkeys {
+        setup.hotkeys = HotkeysConfig::system();
     }
     setup.apply_dev_env();
 

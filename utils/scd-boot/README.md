@@ -21,7 +21,7 @@ let fd_monitor = scd_boot::linux::start_fd_monitor(builder.runtime());
 - RPC methods (5): `render_mode.get`, `render_mode.set` (returns error `unsupported` on macOS), `render_mode.restart`, `app.restart`, `window.report_dpr`.
 - Direct JSON file (not `sc-store`): `<data_dir>/render_mode.json` (`{"softwareRendering": bool}`).
 - Broadcast channel (`BootHandle::shell_commands()`): `ShellCommand::{Restart, MainDpr(f64)}`.
-- Helpers: `SavedEnv` (`restore_all`, `apply_to_command`), `webview_data::wipe_before_launch` / `wipe_targets` (renames `<name>` to `<name>.trash-<pid>` and deletes `<name>.trash-*` on background thread; caller must hold `instance.lock`), `restart::filter_args` (skips `argv[0]`, `--autostart`, `--safe-render`, and case-insensitive `sc://`), `zoom::main_zoom` and `popover_zoom`.
+- Helpers: `SavedEnv` (`restore_all`, `apply_to_command`), `webview_data::wipe_before_launch` / `wipe_targets` (renames `<name>` to `<name>.trash-<pid>` and deletes `<name>.trash-*` on background thread; caller must hold `instance.lock`), `restart::filter_args` (skips `argv[0]`, `--autostart`, `--safe-render`, and case-insensitive `sc://`), `zoom::main_zoom`.
 - No families, `sc-app` events, streams, routes, or `sc-store` docs.
 
 ## Runs on its own

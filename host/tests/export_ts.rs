@@ -72,8 +72,23 @@ async fn export_typescript() {
         "PlayerSink",
         "PlayerPreview",
         "PlayerPreviewEnded",
+        "MiniPlayerStatus",
+        "MiniPlayerMode",
+        "MiniPlayerGameLook",
     ] {
         assert!(names.contains(name), "{name} missing");
+    }
+    for method in [
+        "miniplayer.status",
+        "miniplayer.open",
+        "miniplayer.close",
+        "miniplayer.toggle",
+        "miniplayer.set_mode",
+        "miniplayer.toggle_mode",
+        "miniplayer.set_click_through",
+        "miniplayer.toggle_click_through",
+    ] {
+        assert!(ts.contains(&format!("\"{method}\": ")), "{method} missing");
     }
     if let Ok(dir) = std::env::var("SC_TS_OUT") {
         let path = fixture.host.write_typescript(dir.as_ref()).unwrap();

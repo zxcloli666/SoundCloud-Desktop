@@ -36,7 +36,6 @@ const HOOKS = [
   'tab',
   'chip',
   'hero',
-  'tray',
 ] as const;
 
 const VARS = [

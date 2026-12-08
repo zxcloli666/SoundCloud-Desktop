@@ -60,6 +60,9 @@ export const settingsCoreKo = {
   stHkLike: '좋아요 / 좋아요 취소',
   stHkSeekFwd: '10초 앞으로',
   stHkSeekBack: '10초 뒤로',
+  stHkMiniToggle: '미니 플레이어 표시 / 숨기기',
+  stHkMiniMode: '미니 플레이어: 일반 / 게임 모드',
+  stHkMiniClickThrough: '미니 플레이어: 클릭 통과',
   stBlocklistTitle: '차단한 아티스트',
   stBlocklistDesc:
     '차단한 아티스트의 트랙은 재생 중에 건너뛰고 웨이브, 믹스, 신곡에서 제외돼요. 계정과 동기화돼요.',
@@ -117,6 +120,20 @@ export const settingsCoreKo = {
   stMiniOpacity: '배경 불투명도',
   stMiniSolid: '단색, 테두리 없음',
   stMiniSolidDesc: '유리 테두리 없는 불투명 배경',
+  stMiniMode: '모드',
+  stMiniModeDesc:
+    '일반 모드는 보통 창입니다. 게임 모드는 항상 위에 표시되고 포커스를 가져가지 않습니다.',
+  stMiniModeNormal: '일반',
+  stMiniModeGame: '게임',
+  stMiniGameLook: '게임 모드 모양',
+  stMiniGameLookDesc: '게임 모드에서 컴팩트 바 또는 전체 미니 플레이어 중 선택하세요',
+  stMiniGameLookCompact: '컴팩트',
+  stMiniGameLookFull: '전체',
+  stMiniGameAnim: '게임 모드 애니메이션',
+  stMiniGameAnimDesc: 'CPU 사용량을 줄이기 위해 게임 모드에서는 기본적으로 일시 중지됩니다',
+  stMiniNoOnTopTitle: 'GNOME Wayland에서는 항상 위 표시를 사용할 수 없습니다',
+  stMiniNoOnTopDesc:
+    'GNOME Wayland는 창을 다른 창 위에 고정할 수 없습니다. 게임 모드는 여전히 포커스를 빼앗지 않습니다.',
   stPerfTitle: '성능',
   stPerfDesc:
     '하드웨어에 맞게 시각 효과를 조절하세요. ‘화려하게’는 전체 디자인을 그대로 보여 줘요.',

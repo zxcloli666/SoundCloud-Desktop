@@ -4,7 +4,8 @@ use ts_rs::TS;
 use crate::columns::TrackColumns;
 use crate::enums::{
     CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,
-    ObsTheme, PerfMode, Scheme, StartupPage, ThemePreset, WallpaperRotationOrder,
+    MiniPlayerGameLook, MiniPlayerMode, ObsTheme, PerfMode, Scheme, StartupPage, ThemePreset,
+    WallpaperRotationOrder,
 };
 use crate::hotkeys::GlobalHotkeys;
 use crate::layouts::Layouts;
@@ -51,6 +52,9 @@ pub struct DesktopSettings {
     pub ui_scale: u16,
     pub mini_player_opacity: Option<f64>,
     pub mini_player_solid: bool,
+    pub mini_player_mode: MiniPlayerMode,
+    pub mini_player_game_look: MiniPlayerGameLook,
+    pub mini_player_game_animations: bool,
     pub track_columns: TrackColumns,
     pub pinned_playlists: Vec<PinnedPlaylist>,
     pub pinned_artists: Vec<PinnedArtist>,
@@ -112,6 +116,9 @@ impl Default for DesktopSettings {
             ui_scale: DEFAULT_UI_SCALE,
             mini_player_opacity: None,
             mini_player_solid: false,
+            mini_player_mode: MiniPlayerMode::Normal,
+            mini_player_game_look: MiniPlayerGameLook::Compact,
+            mini_player_game_animations: false,
             track_columns: TrackColumns::default(),
             pinned_playlists: Vec::new(),
             pinned_artists: Vec::new(),

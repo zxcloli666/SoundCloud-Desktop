@@ -97,4 +97,7 @@ export const voiceKo = {
   vxToolTalkMode: '대화',
   vxToolOpenNews: '뉴스 열기',
   vxToolLatestNews: '뉴스 확인',
+  vxToolMiniPlayer: '미니 플레이어',
+  vxToolMiniPlayerGameMode: '게임 모드',
+  vxToolMiniPlayerClickThrough: '클릭 통과',
 } as const;

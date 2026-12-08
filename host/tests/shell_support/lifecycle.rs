@@ -6,8 +6,8 @@ use std::time::{Duration, Instant};
 use scd_boot::RestartPlan;
 use scd_instance::Acquire;
 use scd_tray::{
-    MINI_PLAYER_FILE, MenuChange, RawTrayEvent, TrayBackend, TrayConfig, TrayDriver, TrayIconImage,
-    TrayRect, TrayShellEvent,
+    MenuChange, RawTrayEvent, TrayBackend, TrayConfig, TrayDriver, TrayIconImage, TrayRect,
+    TrayShellEvent,
 };
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::mpsc;
@@ -77,7 +77,6 @@ async fn prepare_restart_persists_state_releases_local_lock_and_relaunches() {
     .await;
 
     assert!(local_path.join("instance.lock").exists());
-    fixture.host.tray().record_popover_move(222, 333);
 
     let exe = std::env::current_exe().unwrap();
     let plan = RestartPlan {
@@ -104,9 +103,6 @@ async fn prepare_restart_persists_state_releases_local_lock_and_relaunches() {
     .await
     .expect("quit after prepare_restart");
 
-    let saved_pos = fs::read_to_string(fixture.dir.path().join(MINI_PLAYER_FILE)).unwrap();
-    assert_eq!(saved_pos, r#"{"x":222,"y":333}"#);
-
     assert!(matches!(
         scd_instance::acquire(&local_path, &[]).unwrap(),
         Acquire::Primary(_)
@@ -127,7 +123,7 @@ fn helper_host_relaunch_child() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn tray_offline_reveals_window_started_hidden_and_exit_persists_popover() {
+async fn tray_offline_reveals_window_started_hidden() {
     let driver = OnlineDriver::new();
     let (event_tx, event_rx) = mpsc::unbounded_channel();
     let fixture = common::start_custom(
@@ -160,10 +156,7 @@ async fn tray_offline_reveals_window_started_hidden_and_exit_persists_popover() 
     .await
     .expect("show window when tray drops offline");
 
-    fixture.host.tray().record_popover_move(444, 555);
     fixture.host.shutdown_for_exit(false);
-    let raw = fs::read_to_string(fixture.dir.path().join(MINI_PLAYER_FILE)).unwrap();
-    assert_eq!(raw, r#"{"x":444,"y":555}"#);
 }
 
 fn wait_for_file(path: &Path) {

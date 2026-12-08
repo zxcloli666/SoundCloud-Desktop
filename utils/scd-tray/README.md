@@ -1,6 +1,6 @@
 # scd-tray
 
-Desktop system tray icon, tooltip, unread dot, localized menu diffing (`MenuState` -> `TrayAction`), close-to-tray policy (`CloseDecision`), mini-player popover placement and saved coordinates (`mini_player.json`), native macOS/Windows custom tray menu panels rendered with `scd-paint`/`scd-surface`, and Windows taskbar thumbnail toolbar buttons. Does not own the main window (emits `TrayShellEvent` and `TrayAction` for the shell) and builds the native menu model in-process from `sc_app::Store`.
+Desktop system tray icon, tooltip, unread dot, localized menu diffing (`MenuState` -> `TrayAction`), close-to-tray policy (`CloseDecision`), shared tray anchor placement helpers (`anchored`, `fit`), native macOS/Windows custom tray menu panels rendered with `scd-paint`/`scd-surface`, and Windows taskbar thumbnail toolbar buttons. Does not own the main window (emits `TrayShellEvent` and `TrayAction` for the shell) and builds the native menu model in-process from `sc_app::Store`.
 
 ## Wire it
 
@@ -19,10 +19,9 @@ let tray = scd_tray::register(
 ## Owns
 
 - Slice: `tray.status` (`TrayStatus`).
-- Events (3): `tray.popover` (`TrayAnchor`), `tray.close_prompt` (`()`), `tray.close_save_failed` (`CloseSaveFailedNotice`).
-- RPC methods (8): `tray.status`, `tray.show_window`, `tray.hide_window`, `tray.dismiss_close_prompt`, `tray.close_prompt_choose`, `tray.hide_popover`, `tray.start_drag`, `tray.report_dpr`.
+- Events (2): `tray.close_prompt` (`()`), `tray.close_save_failed` (`CloseSaveFailedNotice`).
+- RPC methods (5): `tray.status`, `tray.show_window`, `tray.hide_window`, `tray.dismiss_close_prompt`, `tray.close_prompt_choose`.
 - Broadcast channel (`TrayHandle::shell_events()`): `TrayShellEvent`.
-- Direct JSON file (not `sc-store`): `<data_dir>/mini_player.json`.
 - No families, streams, routes, or `sc-store` docs.
 
 ## Runs on its own

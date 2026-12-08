@@ -12,8 +12,6 @@ use tokio::sync::{broadcast, watch};
 
 use crate::host::Host;
 
-const TRAY_PATH: &str = "/tray.html";
-
 impl Host {
     pub fn set_window(&self, state: WindowState) {
         if state.visible {
@@ -71,10 +69,6 @@ impl Host {
         self.app
             .state::<crate::ui_voice::VoiceUiController>()
             .navigate_from_tray(&self.app, route);
-    }
-
-    pub fn issue_tray_url(&self) -> String {
-        self.server.issue_url_for(TRAY_PATH, Scope::Main)
     }
 
     pub fn boot(&self) -> &BootHandle {
@@ -143,7 +137,6 @@ impl Host {
 
     pub async fn prepare_restart(&self, custom_plan: Option<RestartPlan>) -> io::Result<()> {
         self.flush_stores().await;
-        self.tray.persist_popover_position();
         self.themes.shutdown();
         self.instance.shutdown();
         let plan = match custom_plan {
@@ -156,7 +149,6 @@ impl Host {
     }
 
     pub fn shutdown_for_exit(&self, hidden: bool) {
-        self.tray.persist_popover_position();
         self.themes.shutdown_with_visibility(hidden);
         self.voice.shutdown();
         self.tray.shutdown();

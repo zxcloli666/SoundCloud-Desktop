@@ -60,7 +60,10 @@
     "skip track from keyboard",
     "control music in game",
     "key bindings",
-    "global shortcuts"
+    "global shortcuts",
+    "click through hotkey",
+    "game mode hotkey",
+    "mini player shortcut"
   ],
   "settings.updates": [
     "update app",
@@ -1473,7 +1476,13 @@
     "fade the artwork",
     "cover covers the video"
   ],
-  "settings.videoClip": ["music video", "official video", "youtube clip", "videoclip", "mv"],
+  "settings.videoClip": [
+    "music video",
+    "official video",
+    "youtube clip",
+    "videoclip",
+    "mv"
+  ],
   "settings.videoLoop": [
     "looping video",
     "short loop",
@@ -1585,5 +1594,29 @@
     "how much disk to use",
     "limit storage",
     "cache cap"
+  ],
+  "settings.miniPlayerMode": [
+    "game mode",
+    "mini player overlay",
+    "always on top",
+    "no focus overlay",
+    "click through overlay",
+    "borderless game overlay",
+    "pinned mini player"
+  ],
+  "settings.miniPlayerGameLook": [
+    "compact mini player",
+    "full mini player in game",
+    "game overlay layout",
+    "game overlay size",
+    "slim strip"
+  ],
+  "settings.miniPlayerGameAnimations": [
+    "pause animations in game",
+    "game mode fps",
+    "game mode cpu",
+    "disable mini player animations",
+    "mini player animations in game mode",
+    "stop animations while gaming"
   ]
 }

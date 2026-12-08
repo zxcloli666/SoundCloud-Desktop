@@ -1,25 +1,12 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
-import {
-  ExpandIcon,
-  imageProxyUrl,
-  MiniPlayerIcon,
-  PaletteIcon,
-  RotateCcwIcon,
-  Switch,
-} from '../../ui';
-import {
-  SettingsBlock,
-  SettingsButton,
-  SettingsCard,
-  SettingsChip,
-  SettingsRange,
-  SettingsRow,
-} from '../primitives';
+import { ExpandIcon, imageProxyUrl, PaletteIcon, RotateCcwIcon, Switch } from '../../ui';
+import { SettingsButton, SettingsCard, SettingsRow } from '../primitives';
 
 export { AppIconCard } from './AppIconCard';
 export { FontCard } from './FontCard';
+export { MiniPlayerCard } from './MiniPlayerCard';
 export { PerformanceCard } from './PerformanceCard';
 
 const EMPTY_SCALES: number[] = [];
@@ -163,71 +150,6 @@ export const CoverColorsCard = memo(function CoverColorsCard() {
           checked={coverAccent}
           label={t('stCoverAccent')}
           onChange={(v) => void rpc('settings.desktop_patch', { coverAccent: v }).catch(() => {})}
-        />
-      </SettingsRow>
-    </SettingsCard>
-  );
-});
-
-export const MiniPlayerCard = memo(function MiniPlayerCard() {
-  const t = useT();
-  const opacity = useSlice('settings.desktop', (s) => s?.miniPlayerOpacity ?? null);
-  const solid = useSlice('settings.desktop', (s) => s?.miniPlayerSolid ?? false);
-  const stockOpacity = useSlice('ui.perf', (p) => p?.trayStockOpacity);
-  const range = useSlice('ui.appearance_meta', (m) => m?.miniPlayerOpacity);
-
-  if (!range) return null;
-  const alpha = opacity ?? stockOpacity ?? range.default;
-  const percent = Math.round(alpha * 100);
-
-  return (
-    <SettingsCard
-      title={t('stMiniPlayer')}
-      desc={t('apMiniPlayerDesc')}
-      icon={<MiniPlayerIcon size={17} />}
-    >
-      <SettingsBlock>
-        <div className="ap-mini-wrap">
-          <div className="ap-mini-checker" aria-hidden="true">
-            <div
-              className={solid ? 'ap-mini-box is-solid' : 'ap-mini-box'}
-              style={{ background: `rgb(var(--surface) / ${solid ? 1 : alpha})` }}
-            >
-              <span className="ap-mini-art" />
-              <span className="ap-mini-lines">
-                <span className="ap-mini-bar ap-mini-bar--title" style={{ width: '80%' }} />
-                <span className="ap-mini-bar" style={{ width: '55%' }} />
-              </span>
-            </div>
-          </div>
-          <div className={solid ? 'ap-mini-slider is-dim' : 'ap-mini-slider'} aria-disabled={solid}>
-            <div className="ap-mini-slider__head">
-              <span>{t('stMiniOpacity')}</span>
-              <SettingsChip>{percent}%</SettingsChip>
-            </div>
-            <SettingsRange
-              value={alpha}
-              min={range.min}
-              max={range.max}
-              step={range.step}
-              disabled={solid}
-              ariaLabel={t('stMiniOpacity')}
-              onChange={(v) =>
-                void rpc('settings.desktop_patch', {
-                  miniPlayerOpacity: Math.round(v * 100) / 100,
-                }).catch(() => {})
-              }
-            />
-          </div>
-        </div>
-      </SettingsBlock>
-      <SettingsRow title={t('stMiniSolid')} desc={t('stMiniSolidDesc')}>
-        <Switch
-          checked={solid}
-          label={t('stMiniSolid')}
-          onChange={(v) =>
-            void rpc('settings.desktop_patch', { miniPlayerSolid: v }).catch(() => {})
-          }
         />
       </SettingsRow>
     </SettingsCard>

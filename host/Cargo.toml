@@ -57,6 +57,7 @@ scd-http = { path = "../utils/scd-http" }
 scd-instance = { path = "../utils/scd-instance" }
 scd-keychain = { path = "../utils/scd-keychain" }
 scd-media-keys = { path = "../utils/scd-media-keys" }
+scd-miniplayer = { path = "../utils/scd-miniplayer" }
 scd-native-ui = { path = "../utils/scd-native-ui" }
 scd-netprobe = { path = "../utils/scd-netprobe" }
 scd-notify = { path = "../utils/scd-notify" }

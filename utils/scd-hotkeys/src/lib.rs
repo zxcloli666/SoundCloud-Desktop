@@ -120,6 +120,10 @@ impl HotkeysHandle {
         self.manager.apply(enabled, bindings);
     }
 
+    pub fn set_forced_actions(&self, actions: &[HotkeyAction]) {
+        self.manager.set_forced_actions(actions);
+    }
+
     pub fn set_suspended(&self, suspended: bool) -> HotkeysStatus {
         self.manager.set_suspended(suspended)
     }

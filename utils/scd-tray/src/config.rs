@@ -34,7 +34,6 @@ pub struct TrayConfig {
     pub(crate) left_click: LeftClickAction,
     pub(crate) close_preference: ClosePreference,
     pub(crate) initial_menu: MenuState,
-    pub(crate) data_dir: Option<PathBuf>,
     pub(crate) on_availability: Option<AvailabilityCallback>,
     pub(crate) on_close_save: Option<CloseSaveCallback>,
 }
@@ -49,7 +48,6 @@ impl TrayConfig {
             left_click: LeftClickAction::default(),
             close_preference: ClosePreference::default(),
             initial_menu: MenuState::default(),
-            data_dir: None,
             on_availability: None,
             on_close_save: None,
         }
@@ -104,8 +102,7 @@ impl TrayConfig {
         self
     }
 
-    pub fn with_data_dir(mut self, data_dir: PathBuf) -> Self {
-        self.data_dir = Some(data_dir);
+    pub fn with_data_dir(self, _data_dir: PathBuf) -> Self {
         self
     }
 

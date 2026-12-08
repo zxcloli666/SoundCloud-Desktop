@@ -106,8 +106,9 @@ fn build_playing_app(uq: &str, star_kind: &str) -> TestSlices {
     let link = b.slice("link.mobile", json!({ "uq": uq }));
     let _ = b.slice(
         "tray.status",
-        json!({ "available": true, "popoverOpen": true, "closePromptOpen": false }),
+        json!({ "available": true, "closePromptOpen": false }),
     );
+    let _ = b.slice("miniplayer.status", json!({ "open": true }));
     let _ = b.slice("api.hosts", json!({ "offline": false }));
     let _ = b.slice(
         "app_icon.state",
@@ -154,7 +155,7 @@ async fn store_reader_covers_all_slices_and_states() {
     assert_eq!(model.lang, Lang::En);
     assert!(model.uq_allowed);
     assert_eq!(model.quality, MenuQuality::Hq);
-    assert!(model.popover_open);
+    assert!(model.mini_player_open);
     let np = model.now_playing.as_ref().expect("now playing");
     assert_eq!(np.title, "Nightcall");
     assert_eq!(np.artist, "Kavinsky");
@@ -172,6 +173,7 @@ async fn store_reader_covers_all_slices_and_states() {
 
     assert!(is_clock_only_key("player.clock"));
     assert!(is_menu_slice_key("player.now"));
+    assert!(is_menu_slice_key("miniplayer.status"));
     assert!(is_menu_slice_key("themes.look"));
     assert!(!is_menu_slice_key("unrelated.slice"));
 }

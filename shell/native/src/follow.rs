@@ -18,6 +18,7 @@ pub fn spawn_listeners(proxy: &EventLoopProxy<UserEvent>, host: &Arc<Host>, runt
     spawn_background(proxy.clone(), host, runtime);
     spawn_shell_commands(proxy.clone(), Arc::clone(host), runtime);
     spawn_tray_events(proxy.clone(), Arc::clone(host), runtime);
+    crate::miniplayer_watch::spawn_miniplayer_commands(proxy.clone(), Arc::clone(host), runtime);
     #[cfg(target_os = "linux")]
     spawn_linux_window_icon(proxy.clone(), host, runtime);
 }
@@ -128,16 +129,11 @@ fn spawn_tray_events(proxy: EventLoopProxy<UserEvent>, host: Arc<Host>, runtime:
                         return;
                     }
                 }
-                Ok(TrayShellEvent::TogglePopover { anchor, trigger }) => {
+                Ok(TrayShellEvent::ToggleMiniPlayer { anchor }) => {
                     if proxy
-                        .send_event(UserEvent::TogglePopover { anchor, trigger })
+                        .send_event(UserEvent::ToggleMiniPlayer { anchor })
                         .is_err()
                     {
-                        return;
-                    }
-                }
-                Ok(TrayShellEvent::HidePopover) => {
-                    if proxy.send_event(UserEvent::HidePopover).is_err() {
                         return;
                     }
                 }
@@ -148,16 +144,6 @@ fn spawn_tray_events(proxy: EventLoopProxy<UserEvent>, host: Arc<Host>, runtime:
                 }
                 Ok(TrayShellEvent::HideMenu) => {
                     if proxy.send_event(UserEvent::HideMenu).is_err() {
-                        return;
-                    }
-                }
-                Ok(TrayShellEvent::StartPopoverDrag) => {
-                    if proxy.send_event(UserEvent::StartPopoverDrag).is_err() {
-                        return;
-                    }
-                }
-                Ok(TrayShellEvent::PopoverDpr { dpr }) => {
-                    if proxy.send_event(UserEvent::PopoverDpr(dpr)).is_err() {
                         return;
                     }
                 }

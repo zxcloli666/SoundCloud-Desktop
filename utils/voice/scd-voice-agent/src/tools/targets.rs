@@ -37,7 +37,11 @@ pub const TOOL_TARGETS: [&str; 36] = [
     "rooms.set_public",
 ];
 
-pub const EXTRA_TOOL_TARGETS: [&str; 12] = [
+pub const EXTRA_TOOL_TARGETS: [&str; 16] = [
+    "miniplayer.close",
+    "miniplayer.open",
+    "miniplayer.set_click_through",
+    "miniplayer.set_mode",
     "news.refresh",
     "rooms.share_text",
     "settings.desktop_patch",

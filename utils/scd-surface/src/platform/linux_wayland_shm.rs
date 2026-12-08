@@ -4,7 +4,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use memmap2::MmapMut;
 use wayland_client::protocol::{
-    wl_buffer, wl_callback, wl_compositor, wl_region, wl_registry, wl_shm, wl_shm_pool, wl_surface,
+    wl_buffer, wl_callback, wl_compositor, wl_region, wl_registry, wl_shm, wl_shm_pool,
+    wl_subcompositor, wl_subsurface, wl_surface,
 };
 use wayland_client::{Connection, Dispatch, QueueHandle};
 use wayland_protocols_plasma::blur::client::{org_kde_kwin_blur, org_kde_kwin_blur_manager};
@@ -17,6 +18,7 @@ static SHM_SEQ: AtomicU64 = AtomicU64::new(1);
 #[derive(Default)]
 pub(crate) struct RegistryState {
     pub(crate) compositor: Option<wl_compositor::WlCompositor>,
+    pub(crate) subcompositor: Option<wl_subcompositor::WlSubcompositor>,
     pub(crate) shm: Option<wl_shm::WlShm>,
     pub(crate) layer_shell: Option<zwlr_layer_shell_v1::ZwlrLayerShellV1>,
     pub(crate) kde_blur_mgr: Option<org_kde_kwin_blur_manager::OrgKdeKwinBlurManager>,
@@ -44,6 +46,9 @@ impl Dispatch<wl_registry::WlRegistry, ()> for RegistryState {
             match interface.as_str() {
                 "wl_compositor" => {
                     state.compositor = Some(registry.bind(name, version.min(4), qh, ()));
+                }
+                "wl_subcompositor" => {
+                    state.subcompositor = Some(registry.bind(name, 1, qh, ()));
                 }
                 "wl_shm" => state.shm = Some(registry.bind(name, 1, qh, ())),
                 "zwlr_layer_shell_v1" => {
@@ -106,6 +111,8 @@ impl Dispatch<wl_callback::WlCallback, ()> for RegistryState {
 }
 
 wayland_client::delegate_noop!(RegistryState: ignore wl_compositor::WlCompositor);
+wayland_client::delegate_noop!(RegistryState: ignore wl_subcompositor::WlSubcompositor);
+wayland_client::delegate_noop!(RegistryState: ignore wl_subsurface::WlSubsurface);
 wayland_client::delegate_noop!(RegistryState: ignore wl_surface::WlSurface);
 wayland_client::delegate_noop!(RegistryState: ignore wl_region::WlRegion);
 wayland_client::delegate_noop!(RegistryState: ignore wl_shm::WlShm);

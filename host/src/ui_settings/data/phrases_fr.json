@@ -50,7 +50,10 @@
     "touches multimédia",
     "hotkey",
     "raccourci volume",
-    "contrôler sans ouvrir l'appli"
+    "contrôler sans ouvrir l'appli",
+    "raccourci mode jeu",
+    "raccourci clic traversant",
+    "raccourci mini lecteur"
   ],
   "settings.updates": [
     "nouvelle version",
@@ -1420,7 +1423,13 @@
     "estomper la pochette",
     "la pochette cache la vidéo"
   ],
-  "settings.videoClip": ["clip vidéo", "clip officiel", "clip youtube", "vidéoclip", "mv"],
+  "settings.videoClip": [
+    "clip vidéo",
+    "clip officiel",
+    "clip youtube",
+    "vidéoclip",
+    "mv"
+  ],
   "settings.videoLoop": [
     "vidéo en boucle",
     "courte boucle",
@@ -1514,5 +1523,25 @@
     "likes hors ligne",
     "enregistrer mes favoris"
   ],
-  "settings.cacheLimits": ["limite du cache", "taille max du cache", "combien d'espace utiliser"]
+  "settings.cacheLimits": [
+    "limite du cache",
+    "taille max du cache",
+    "combien d'espace utiliser"
+  ],
+  "settings.miniPlayerMode": [
+    "mode jeu",
+    "toujours au premier plan",
+    "sans prendre le focus",
+    "clic traversant",
+    "overlay de jeu"
+  ],
+  "settings.miniPlayerGameLook": [
+    "mini lecteur compact",
+    "mini lecteur complet en mode jeu",
+    "taille de l'overlay"
+  ],
+  "settings.miniPlayerGameAnimations": [
+    "mettre en pause les animations en mode jeu",
+    "cpu mode jeu"
+  ]
 }
