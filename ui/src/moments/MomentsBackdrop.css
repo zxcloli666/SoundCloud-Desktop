@@ -1,3 +1,15 @@
+@property --mo-tint-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --mo-tint-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 .mo-bg {
   position: absolute;
   inset: 0;
@@ -5,6 +17,9 @@
   overflow: hidden;
   contain: strict;
   transform: translateZ(0);
+  transition:
+    --mo-tint-a 1100ms ease,
+    --mo-tint-b 1100ms ease;
 }
 
 .mo-bg.is-flat {
@@ -38,36 +53,49 @@
 .mo-bg__orb {
   position: absolute;
   border-radius: 999px;
-  filter: blur(84px);
-  opacity: 0.32;
-  transition: background-color 1100ms ease;
+  opacity: 0.34;
 }
 
 .mo-bg__orb--a {
-  top: -12%;
-  left: -8%;
-  width: 52vw;
-  height: 52vw;
-  background: var(--mo-tint-a, var(--color-accent));
+  top: -22%;
+  left: -18%;
+  width: 72vw;
+  height: 72vw;
+  background: radial-gradient(
+    circle,
+    var(--mo-tint-a, var(--color-accent)) 0%,
+    color-mix(in srgb, var(--mo-tint-a, var(--color-accent)) 60%, transparent) 38%,
+    transparent 70%
+  );
   animation: mo-orb-a 24s ease-in-out infinite alternate;
 }
 
 .mo-bg__orb--b {
-  right: -14%;
-  bottom: -18%;
-  width: 48vw;
-  height: 48vw;
-  background: var(--mo-tint-b, rgb(var(--info)));
+  right: -24%;
+  bottom: -28%;
+  width: 68vw;
+  height: 68vw;
+  background: radial-gradient(
+    circle,
+    var(--mo-tint-b, rgb(var(--info))) 0%,
+    color-mix(in srgb, var(--mo-tint-b, rgb(var(--info))) 60%, transparent) 38%,
+    transparent 70%
+  );
   animation: mo-orb-b 30s ease-in-out infinite alternate;
 }
 
 .mo-bg__orb--c {
-  top: 28%;
-  left: 42%;
-  width: 34vw;
-  height: 34vw;
-  opacity: 0.18;
-  background: var(--mo-tint-a, var(--color-accent));
+  top: 18%;
+  left: 32%;
+  width: 52vw;
+  height: 52vw;
+  opacity: 0.2;
+  background: radial-gradient(
+    circle,
+    var(--mo-tint-a, var(--color-accent)) 0%,
+    color-mix(in srgb, var(--mo-tint-a, var(--color-accent)) 56%, transparent) 38%,
+    transparent 70%
+  );
   animation: mo-orb-c 20s ease-in-out infinite alternate;
 }
 
