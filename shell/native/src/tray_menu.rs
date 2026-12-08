@@ -1,5 +1,4 @@
 use std::sync::Arc;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
 use std::time::Instant;
 
 use scd_host::Host;
@@ -15,9 +14,7 @@ use tokio::task::AbortHandle;
 use crate::UserEvent;
 use crate::events::TrayMenuEvent;
 use crate::tray_menu_paint::MenuPaintState;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
-use crate::tray_menu_watch::create_and_attach_surface;
-use crate::tray_menu_watch::spawn_menu_watcher;
+use crate::tray_menu_watch::{create_and_attach_surface, spawn_menu_watcher};
 
 #[derive(Default)]
 pub struct TrayMenuState {
@@ -43,37 +40,29 @@ impl TrayMenuState {
         runtime: &Handle,
         anchor: TrayAnchor,
     ) {
-        #[cfg(any(target_os = "macos", target_os = "windows"))]
-        {
-            let started = Instant::now();
-            if !self.ensure_attached(target, proxy, host, runtime) {
-                return;
-            }
-            if !self.visible {
-                self.prepare_and_paint(proxy, host, true);
-                let height = self.paint.last_height();
-                host.tray().set_menu_height(height);
-                host.tray().toggle_menu_window(anchor);
-                let open_ms = started.elapsed().as_secs_f64() * 1000.0;
-                tracing::info!(
-                    tray_menu_open_ms = format_args!("{open_ms:.2}"),
-                    height,
-                    renders = self.paint.render_count(),
-                    "native tray menu opened"
-                );
-            } else {
-                host.tray().toggle_menu_window(anchor);
-            }
+        let started = Instant::now();
+        if !self.ensure_attached(target, proxy, host, runtime) {
+            return;
         }
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-        let _ = (target, proxy, host, runtime, anchor);
+        if !self.visible {
+            self.prepare_and_paint(proxy, host, true);
+            let height = self.paint.last_height();
+            host.tray().set_menu_height(height);
+            host.tray().toggle_menu_window(anchor);
+            let open_ms = started.elapsed().as_secs_f64() * 1000.0;
+            tracing::info!(
+                tray_menu_open_ms = format_args!("{open_ms:.2}"),
+                height,
+                renders = self.paint.render_count(),
+                "native tray menu opened"
+            );
+        } else {
+            host.tray().toggle_menu_window(anchor);
+        }
     }
 
     pub fn hide(&mut self, host: &Host) {
-        #[cfg(any(target_os = "macos", target_os = "windows"))]
         host.tray().hide_menu_window();
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-        let _ = host;
     }
 
     pub fn handle_event(
@@ -198,7 +187,6 @@ impl TrayMenuState {
         }
     }
 
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
     fn ensure_attached(
         &mut self,
         target: &EventLoopWindowTarget<UserEvent>,

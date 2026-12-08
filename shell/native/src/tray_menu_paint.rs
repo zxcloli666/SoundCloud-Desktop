@@ -10,7 +10,6 @@ use scd_tray::{
     build_menu_scene, measure_menu_height, tray_menu_width,
 };
 use tao::event_loop::EventLoopProxy;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
 use tokio::runtime::Handle;
 
 use crate::UserEvent;
@@ -56,7 +55,6 @@ impl MenuPaintState {
         self.render_count
     }
 
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
     pub(crate) fn ensure_covers(&mut self, host: &Host, runtime: &Handle) {
         self.covers.get_or_insert_with(|| {
             CoverLoader::new(

@@ -3,13 +3,10 @@ use std::time::Duration;
 
 use sc_app::Change;
 use scd_host::Host;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
 use scd_surface::{SurfaceConfig, SurfaceEventSink, SurfaceWindow, WindowMaterial};
-#[cfg(any(target_os = "macos", target_os = "windows"))]
 use scd_tray::{TRAY_MENU_INITIAL_HEIGHT, tray_menu_width};
 use scd_tray::{is_clock_only_key, is_menu_slice_key};
 use tao::event_loop::EventLoopProxy;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
 use tao::event_loop::EventLoopWindowTarget;
 #[cfg(target_os = "macos")]
 use tao::platform::macos::WindowExtMacOS;
@@ -146,7 +143,6 @@ fn store_has_live_sleep(store: &sc_app::Store) -> bool {
     })
 }
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
 pub(crate) fn create_and_attach_surface(
     target: &EventLoopWindowTarget<UserEvent>,
     proxy: &EventLoopProxy<UserEvent>,

@@ -15,8 +15,14 @@ mod pay_page;
 mod pay_visit;
 mod popover;
 mod snapshot;
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 mod tray_menu;
+#[cfg(target_os = "linux")]
+#[path = "tray_menu_linux.rs"]
+mod tray_menu;
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 mod tray_menu_paint;
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 mod tray_menu_watch;
 mod visibility;
 mod webview;
@@ -221,6 +227,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                     tray_menu.toggle(target, &proxy, &host, &rt_handle, anchor);
                 }
                 UserEvent::HideMenu => tray_menu.hide(&host),
+                #[cfg(any(target_os = "macos", target_os = "windows"))]
                 UserEvent::TrayMenu(ev) => tray_menu.handle_event(ev, &proxy, &host, &rt_handle),
                 UserEvent::OpenPayPage(req) => pay_page.open(target, req, &rt_handle),
                 UserEvent::ClosePayPage(id) => pay_page.close(id),
