@@ -21,6 +21,10 @@ impl MiniPlayerState {
             self.paint_current(false);
             return;
         }
+        if let SurfaceEvent::Input(SurfaceInput::Resized { .. }) = event {
+            self.handle_redraw();
+            return;
+        }
         if let SurfaceEvent::Input(SurfaceInput::ScaleChanged { .. }) = event {
             if let Some(surface) = self.surface.as_mut() {
                 place_window(

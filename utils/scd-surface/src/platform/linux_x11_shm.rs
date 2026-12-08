@@ -2,10 +2,10 @@ use std::ptr;
 
 use x11rb::connection::Connection;
 use x11rb::protocol::shm::{self, ConnectionExt as _};
-use x11rb::protocol::xproto::ImageFormat;
+use x11rb::protocol::xproto::{ConnectionExt as _, ImageFormat};
 use x11rb::rust_connection::RustConnection;
 
-use crate::dirty::{PixelRect, copy_rgba_to_bgra_rect};
+use crate::dirty::{PixelRect, copy_rgba_to_bgra_packed, copy_rgba_to_bgra_rect};
 use crate::types::SurfaceError;
 
 pub(crate) struct X11ShmBuffer {
@@ -130,78 +130,41 @@ impl X11ShmBuffer {
     }
 }
 
-pub(crate) struct X11Atoms {
-    pub net_wm_state: x11rb::protocol::xproto::Atom,
-    pub state_above: x11rb::protocol::xproto::Atom,
-    pub state_sticky: x11rb::protocol::xproto::Atom,
-    pub state_skip_taskbar: x11rb::protocol::xproto::Atom,
-    pub state_skip_pager: x11rb::protocol::xproto::Atom,
-    pub net_supported: x11rb::protocol::xproto::Atom,
-    pub kde_blur: x11rb::protocol::xproto::Atom,
-}
-
-impl X11Atoms {
-    pub(crate) fn load(conn: &RustConnection) -> Result<Self, SurfaceError> {
-        Ok(Self {
-            net_wm_state: intern(conn, b"_NET_WM_STATE")?,
-            state_above: intern(conn, b"_NET_WM_STATE_ABOVE")?,
-            state_sticky: intern(conn, b"_NET_WM_STATE_STICKY")?,
-            state_skip_taskbar: intern(conn, b"_NET_WM_STATE_SKIP_TASKBAR")?,
-            state_skip_pager: intern(conn, b"_NET_WM_STATE_SKIP_PAGER")?,
-            net_supported: intern(conn, b"_NET_SUPPORTED")?,
-            kde_blur: intern(conn, b"_KDE_NET_WM_BLUR_BEHIND_REGION")?,
-        })
-    }
-}
-
-pub(crate) fn intern(
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn put_image_chunks(
     conn: &RustConnection,
-    name: &[u8],
-) -> Result<x11rb::protocol::xproto::Atom, SurfaceError> {
-    use x11rb::protocol::xproto::ConnectionExt as _;
-    conn.intern_atom(false, name)
-        .map_err(|e| SurfaceError::Platform(e.to_string()))?
-        .reply()
-        .map(|r| r.atom)
-        .map_err(|e| SurfaceError::Platform(e.to_string()))
-}
-
-pub(crate) fn check_supported_atom(
-    conn: &RustConnection,
-    root: u32,
-    prop: x11rb::protocol::xproto::Atom,
-    target: x11rb::protocol::xproto::Atom,
-) -> bool {
-    use x11rb::protocol::xproto::{AtomEnum, ConnectionExt as _};
-    let Ok(cookie) = conn.get_property(false, root, prop, AtomEnum::ATOM, 0, 1024) else {
-        return false;
-    };
-    let Ok(reply) = cookie.reply() else {
-        return false;
-    };
-    reply
-        .value32()
-        .is_some_and(|mut iter| iter.any(|atom| atom == target))
-}
-
-pub(crate) fn send_wm_state(
-    conn: &RustConnection,
-    root: u32,
     window: u32,
-    net_wm_state: x11rb::protocol::xproto::Atom,
-    action: u32,
-    atom1: x11rb::protocol::xproto::Atom,
-    atom2: x11rb::protocol::xproto::Atom,
-) -> Result<(), SurfaceError> {
-    use x11rb::protocol::xproto::{ClientMessageEvent, ConnectionExt as _, EventMask};
-    let ev = ClientMessageEvent::new(32, window, net_wm_state, [action, atom1, atom2, 1, 0]);
-    conn.send_event(
-        false,
-        root,
-        EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY,
-        ev,
-    )
-    .map_err(|e| SurfaceError::Platform(e.to_string()))?;
+    gc: u32,
+    depth: u8,
+    rgba_premul: &[u8],
+    width: u32,
+    bgra: &mut Vec<u8>,
+    rect: PixelRect,
+) -> Result<usize, SurfaceError> {
+    let copied = copy_rgba_to_bgra_packed(rgba_premul, width, bgra, rect);
+    let row_bytes = (rect.width as usize) * 4;
+    let max_rows = (65_536usize / row_bytes.max(1)).clamp(1, 64) as u32;
+    let mut row = 0u32;
+    while row < rect.height {
+        let chunk_h = max_rows.min(rect.height - row);
+        let start = (row as usize) * row_bytes;
+        let end = ((row + chunk_h) as usize) * row_bytes;
+        conn.put_image(
+            ImageFormat::Z_PIXMAP,
+            window,
+            gc,
+            rect.width as u16,
+            chunk_h as u16,
+            rect.x as i16,
+            (rect.y + row) as i16,
+            0,
+            depth,
+            &bgra[start..end],
+        )
+        .map_err(|e| SurfaceError::Present(e.to_string()))?;
+        row += chunk_h;
+    }
     conn.flush()
-        .map_err(|e| SurfaceError::Platform(e.to_string()))
+        .map_err(|e| SurfaceError::Present(e.to_string()))?;
+    Ok(copied)
 }

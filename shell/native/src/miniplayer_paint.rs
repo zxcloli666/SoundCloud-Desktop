@@ -243,6 +243,13 @@ impl MiniPlayerPaintState {
     pub(crate) fn present_full(&self, surface: &mut SurfaceWindow) {
         if let Err(error) = surface.present_renderer(&self.renderer, None) {
             tracing::warn!(%error, "native mini-player expose present failed");
+        } else if let Some((w, h)) = self.renderer.dimensions() {
+            tracing::debug!(
+                renders = self.render_count,
+                width = w,
+                height = h,
+                "native mini-player expose present"
+            );
         }
     }
 

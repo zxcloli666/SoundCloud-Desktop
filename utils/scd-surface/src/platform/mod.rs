@@ -33,6 +33,8 @@ pub(crate) mod linux_wayland_shm;
 #[cfg(target_os = "linux")]
 mod linux_x11;
 #[cfg(target_os = "linux")]
+mod linux_x11_helpers;
+#[cfg(target_os = "linux")]
 mod linux_x11_shm;
 
 #[cfg(target_os = "linux")]

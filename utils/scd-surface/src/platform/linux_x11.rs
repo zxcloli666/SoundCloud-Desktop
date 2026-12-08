@@ -1,15 +1,19 @@
+use std::ffi::c_void;
 use std::time::Instant;
 
 use scd_paint::Rect;
 use x11rb::connection::Connection;
 use x11rb::protocol::shape::{ConnectionExt as _, SK, SO};
-use x11rb::protocol::xproto::{AtomEnum, ConnectionExt, CreateGCAux, ImageFormat, PropMode};
+use x11rb::protocol::xproto::{AtomEnum, ConnectionExt, CreateGCAux, PropMode};
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as _;
 
-use crate::dirty::{PixelRect, copy_rgba_to_bgra_packed, logical_damage_to_pixels};
+use crate::dirty::{PixelRect, logical_damage_to_pixels};
 use crate::pacer::TimerPacer;
-use crate::platform::linux_x11_shm::{X11Atoms, X11ShmBuffer, check_supported_atom, send_wm_state};
+use crate::platform::linux_x11_helpers::{
+    X11Atoms, XlibSync, check_supported_atom, send_wm_state, window_ready_for_size,
+};
+use crate::platform::linux_x11_shm::{X11ShmBuffer, put_image_chunks};
 use crate::types::{
     SurfaceCapabilities, SurfaceError, SurfaceEventSink, WindowMaterial, WindowMode,
 };
@@ -32,10 +36,16 @@ pub(crate) struct X11Surface {
     material: WindowMaterial,
     bgra: Vec<u8>,
     last_size: (u32, u32),
+    xlib_sync: XlibSync,
+    needs_full_present: bool,
 }
 
 impl X11Surface {
-    pub(crate) fn new(window: u32, sink: SurfaceEventSink) -> Result<Self, SurfaceError> {
+    pub(crate) fn new(
+        window: u32,
+        xlib_display: Option<*mut c_void>,
+        sink: SurfaceEventSink,
+    ) -> Result<Self, SurfaceError> {
         let (conn, screen_num) = RustConnection::connect(None)
             .map_err(|e| SurfaceError::Platform(format!("X11 connect failed: {e}")))?;
         let root = conn.setup().roots[screen_num].root;
@@ -69,7 +79,13 @@ impl X11Surface {
             material: WindowMaterial::None,
             bgra: Vec::new(),
             last_size: (0, 0),
+            xlib_sync: XlibSync::new(xlib_display),
+            needs_full_present: true,
         })
+    }
+
+    pub(crate) fn mark_needs_full_present(&mut self) {
+        self.needs_full_present = true;
     }
 
     pub(crate) fn present(
@@ -86,7 +102,11 @@ impl X11Surface {
         }
         let resized = self.last_size != (width, height);
         self.last_size = (width, height);
-        let rect = if resized {
+        let force_full = resized || self.needs_full_present || damage.is_none();
+        if force_full {
+            self.xlib_sync.sync();
+        }
+        let rect = if force_full {
             PixelRect::full(width, height)
         } else {
             logical_damage_to_pixels(damage, width, height, scale)
@@ -106,45 +126,32 @@ impl X11Surface {
                     Err(_) => self.shm_supported = false,
                 }
             }
-            if let Some(buf) = self.shm_buf.as_mut() {
-                return buf.present_rect(
-                    &self.conn,
-                    self.window,
-                    self.gc,
-                    self.depth,
-                    rgba_premul,
-                    rect,
-                );
-            }
         }
 
-        let copied = copy_rgba_to_bgra_packed(rgba_premul, width, &mut self.bgra, rect);
-        let row_bytes = (rect.width as usize) * 4;
-        let max_rows = (65_536usize / row_bytes.max(1)).clamp(1, 64) as u32;
-        let mut row = 0u32;
-        while row < rect.height {
-            let chunk_h = max_rows.min(rect.height - row);
-            let start = (row as usize) * row_bytes;
-            let end = ((row + chunk_h) as usize) * row_bytes;
-            self.conn
-                .put_image(
-                    ImageFormat::Z_PIXMAP,
-                    self.window,
-                    self.gc,
-                    rect.width as u16,
-                    chunk_h as u16,
-                    rect.x as i16,
-                    (rect.y + row) as i16,
-                    0,
-                    self.depth,
-                    &self.bgra[start..end],
-                )
-                .map_err(|e| SurfaceError::Present(e.to_string()))?;
-            row += chunk_h;
+        let copied = if let Some(buf) = self.shm_buf.as_mut() {
+            buf.present_rect(
+                &self.conn,
+                self.window,
+                self.gc,
+                self.depth,
+                rgba_premul,
+                rect,
+            )?
+        } else {
+            put_image_chunks(
+                &self.conn,
+                self.window,
+                self.gc,
+                self.depth,
+                rgba_premul,
+                width,
+                &mut self.bgra,
+                rect,
+            )?
+        };
+        if force_full && window_ready_for_size(&self.conn, self.window, width, height) {
+            self.needs_full_present = false;
         }
-        self.conn
-            .flush()
-            .map_err(|e| SurfaceError::Present(e.to_string()))?;
         Ok(copied)
     }
 

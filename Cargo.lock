@@ -6718,6 +6718,7 @@ dependencies = [
  "wayland-protocols-wlr",
  "windows",
  "windows-registry",
+ "x11-dl",
  "x11rb",
 ]
 

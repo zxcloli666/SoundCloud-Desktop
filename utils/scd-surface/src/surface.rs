@@ -261,7 +261,7 @@ impl SurfaceWindow {
         self.logical_size = Size::new(width as f32, height as f32);
         self.window
             .set_inner_size(tao::dpi::LogicalSize::new(width, height));
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "linux"))]
         self.platform.set_size(width, height);
     }
 

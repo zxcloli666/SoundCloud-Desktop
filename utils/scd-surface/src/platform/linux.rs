@@ -41,11 +41,14 @@ impl PlatformSurface {
         let size = window.inner_size();
 
         let mut backend = match (disp_handle.as_raw(), win_handle.as_raw()) {
+            (RawDisplayHandle::Xlib(d), RawWindowHandle::Xlib(h)) => Backend::X11(Box::new(
+                X11Surface::new(h.window as u32, d.display.map(|p| p.as_ptr()), sink)?,
+            )),
             (_, RawWindowHandle::Xlib(h)) => {
-                Backend::X11(Box::new(X11Surface::new(h.window as u32, sink)?))
+                Backend::X11(Box::new(X11Surface::new(h.window as u32, None, sink)?))
             }
             (_, RawWindowHandle::Xcb(h)) => {
-                Backend::X11(Box::new(X11Surface::new(h.window.get(), sink)?))
+                Backend::X11(Box::new(X11Surface::new(h.window.get(), None, sink)?))
             }
             (RawDisplayHandle::Wayland(d), RawWindowHandle::Wayland(w)) => {
                 Backend::Wayland(Box::new(WaylandSurface::new(
@@ -181,7 +184,17 @@ impl PlatformSurface {
         }
     }
 
-    pub(crate) fn set_visible(&mut self, _visible: bool) {}
+    pub(crate) fn set_size(&mut self, _width: f64, _height: f64) {
+        if let Backend::X11(x) = &mut self.backend {
+            x.mark_needs_full_present();
+        }
+    }
+
+    pub(crate) fn set_visible(&mut self, _visible: bool) {
+        if let Backend::X11(x) = &mut self.backend {
+            x.mark_needs_full_present();
+        }
+    }
 
     pub(crate) fn sync_gtk_mode(&self, window: &Window, mode: WindowMode) {
         if matches!(self.backend, Backend::X11(_)) {

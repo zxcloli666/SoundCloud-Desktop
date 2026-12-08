@@ -42,7 +42,10 @@ pub(crate) fn build_surface_window<E: 'static>(
     {
         use tao::platform::unix::WindowBuilderExtUnix;
         builder = builder
-            .with_skip_taskbar(config.skip_taskbar || config.mode == WindowMode::OverlayNoFocus);
+            .with_skip_taskbar(config.skip_taskbar || config.mode == WindowMode::OverlayNoFocus)
+            .with_transparent_draw(false)
+            .with_double_buffered(false)
+            .with_default_vbox(false);
     }
     let window = builder
         .build(event_loop)
