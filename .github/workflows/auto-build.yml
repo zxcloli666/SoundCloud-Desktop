@@ -149,13 +149,13 @@ jobs:
             rpm_arch: aarch64
             appimage_arch: aarch64
             job_name: linux-arm64
-          - platform: macos-latest
+          - platform: macos-26-intel
             target: aarch64-apple-darwin
             triple: aarch64-apple-darwin
             app_arch: arm64
             dmg_arch: aarch64
             job_name: macos-arm64
-          - platform: macos-latest
+          - platform: macos-26-intel
             target: x86_64-apple-darwin
             triple: x86_64-apple-darwin
             app_arch: x64
@@ -282,16 +282,23 @@ jobs:
           BOOSTY_BUNDLE_KEYS: ${{ secrets.BOOSTY_BUNDLE_KEYS }}
           LIBOPUS_STATIC: ${{ runner.os == 'Linux' && '1' || '' }}
         run: |
-          if [ "$JOB_NAME" = "macos-amd64" ]; then
-            export CFLAGS="-arch x86_64"
-            export CXXFLAGS="-arch x86_64"
-            export LDFLAGS="-arch x86_64"
-            export HOST_CFLAGS="-arch arm64"
-            export HOST_CXXFLAGS="-arch arm64"
-            export CC_x86_64_apple_darwin="clang"
-            export CXX_x86_64_apple_darwin="clang++"
-            export CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER="clang"
-            export MACOSX_DEPLOYMENT_TARGET="10.15"
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            host_arch="$(uname -m)"
+            target_arch="${TARGET%%-*}"
+            [ "$target_arch" = "aarch64" ] && target_arch="arm64"
+            if [ "$target_arch" != "$host_arch" ]; then
+              triple_env="$(printf '%s' "$TARGET" | tr '-' '_')"
+              triple_upper="$(printf '%s' "$triple_env" | tr '[:lower:]' '[:upper:]')"
+              export CFLAGS="-arch $target_arch"
+              export CXXFLAGS="-arch $target_arch"
+              export LDFLAGS="-arch $target_arch"
+              export HOST_CFLAGS="-arch $host_arch"
+              export HOST_CXXFLAGS="-arch $host_arch"
+              export "CC_${triple_env}=clang"
+              export "CXX_${triple_env}=clang++"
+              export "CARGO_TARGET_${triple_upper}_LINKER=clang"
+            fi
+            if [ "$target_arch" = "x86_64" ]; then export MACOSX_DEPLOYMENT_TARGET="10.15"; fi
           fi
           if [ -n "$TARGET" ]; then
             cargo build --release --target "$TARGET" -p scd-shell-native --bin soundcloud-desktop
