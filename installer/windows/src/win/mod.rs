@@ -193,7 +193,7 @@ pub fn remove_self_and_dir(uninstaller_path: &Path, install_dir: &Path) {
     let pid = std::process::id();
     let temp_copy = std::env::temp_dir().join(format!("scd-uninst-{pid}.tmp"));
     let src = HSTRING::from(uninstaller_path);
-    let dst = HSTRING::from(&temp_copy);
+    let dst = HSTRING::from(temp_copy.as_path());
     let moved = unsafe { MoveFileExW(&src, &dst, MOVEFILE_REPLACE_EXISTING) }.is_ok();
     if moved {
         let _ = std::fs::remove_dir(install_dir);
