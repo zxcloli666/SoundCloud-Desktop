@@ -14,4 +14,9 @@ pub const GONE: &[&str] = &[
     "instance.take_pending",
     "instance.link",
     "tray.navigate",
+    "tray.toggle_popover",
+    "tray.hide_menu",
+    "tray.open_route",
+    "tray.resize_menu",
+    "tray.quit",
 ];

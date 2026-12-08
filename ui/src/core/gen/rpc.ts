@@ -924,7 +924,6 @@ export type OpenPlaylistMenuArgs = { urn: string, x: number, y: number, above: b
 export type OpenPlaylistPickerArgs = { urn: string, };
 export type OpenRoomItem = { hostId: string, title: string | null, hostName: string, hostAvatarUrl: string | null, status: RoomPlaybackStatus, track: OpenRoomTrack | null, listeners: number, capacity: number, full: boolean, starHost: boolean, cover: RoomCover | null, backdrop: RoomBackdrop | null, createdAt: number, };
 export type OpenRoomTrack = { title: string, artist: string | null, artworkUrl: string | null, };
-export type OpenRouteArgs = { route: string, };
 export type OpenTrackMenuArgs = { urn: string, surface: TrackMenuSurface, x: number, y: number, queueIndex: number | null, selectionKey: string | null, playlistUrn: string | null, orderSection: LibraryOrderSection | null, above: boolean | null, };
 export type OpenUrl = { url: string, };
 export type OpenerAnswerArgs = { open: boolean, };
@@ -1229,7 +1228,6 @@ export type ReportReason = "spam" | "harassment" | "doxxing" | "illegal" | "othe
 export type ReportTextArgs = { lang: string | null, };
 export type ResetArgs = { keys?: Array<Exclude<keyof Settings, "eqEnabled" | "eqGains" | "eqPreset" | "eqPreamp" | "eqCustomPresets">>, };
 export type ResetPlan = "file" | "probe" | "in_place";
-export type ResizeMenuArgs = { height: number, };
 export type ResolvedScheme = "dark" | "white";
 export type RevokedTheme = { id: string, hash: string, };
 export type Rhythm = { grid: Array<Array<number>>, hours: Array<number>, weekdays: Array<number>, max: number, total: number, peakHour: number, peakWeekday: number, kind: ListenerKind, kindShare: number, };
@@ -2399,17 +2397,12 @@ export type Methods = {
   "themes.update": { args: ThemeIdArgs, out: null };
   "tray.close_prompt_choose": { args: ClosePromptChooseArgs, out: null };
   "tray.dismiss_close_prompt": { args: null, out: null };
-  "tray.hide_menu": { args: null, out: null };
   "tray.hide_popover": { args: null, out: null };
   "tray.hide_window": { args: null, out: null };
-  "tray.open_route": { args: OpenRouteArgs, out: null };
-  "tray.quit": { args: null, out: null };
   "tray.report_dpr": { args: ReportDprArgs, out: null };
-  "tray.resize_menu": { args: ResizeMenuArgs, out: null };
   "tray.show_window": { args: null, out: null };
   "tray.start_drag": { args: null, out: null };
   "tray.status": { args: null, out: TrayStatus };
-  "tray.toggle_popover": { args: null, out: null };
   "ui.album_cancel_cache": { args: null, out: null };
   "ui.album_cancel_export": { args: null, out: null };
   "ui.album_export": { args: AlbumExportArgs, out: boolean };

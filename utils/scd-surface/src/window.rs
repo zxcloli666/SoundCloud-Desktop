@@ -1,0 +1,58 @@
+use tao::dpi::{LogicalPosition, LogicalSize};
+use tao::event_loop::EventLoopWindowTarget;
+use tao::window::{Window, WindowBuilder};
+
+use crate::types::{SurfaceConfig, SurfaceError, WindowMode};
+
+#[cfg(target_os = "windows")]
+pub(crate) type BuiltWindow = (Window, Option<crate::platform::DCompSeed>);
+
+#[cfg(not(target_os = "windows"))]
+pub(crate) type BuiltWindow = Window;
+
+pub(crate) fn build_surface_window<E: 'static>(
+    event_loop: &EventLoopWindowTarget<E>,
+    config: &SurfaceConfig,
+) -> Result<BuiltWindow, SurfaceError> {
+    let initial_visible = cfg!(target_os = "linux");
+    let focusable = config.mode != WindowMode::OverlayNoFocus;
+    let mut builder = WindowBuilder::new()
+        .with_title(&config.title)
+        .with_inner_size(LogicalSize::new(config.width, config.height))
+        .with_decorations(false)
+        .with_transparent(true)
+        .with_resizable(config.resizable)
+        .with_focused(focusable)
+        .with_visible(initial_visible);
+    if let Some((x, y)) = config.position {
+        builder = builder.with_position(LogicalPosition::new(x, y));
+    }
+    #[cfg(target_os = "windows")]
+    let dcomp_seed = {
+        use tao::platform::windows::WindowBuilderExtWindows;
+        let seed = crate::platform::prepare_dcomp(config.present_mode);
+        builder = builder
+            .with_focusable(focusable)
+            .with_skip_taskbar(config.skip_taskbar || config.mode == WindowMode::OverlayNoFocus)
+            .with_undecorated_shadow(false)
+            .with_no_redirection_bitmap(seed.is_some());
+        seed
+    };
+    #[cfg(target_os = "linux")]
+    {
+        use tao::platform::unix::WindowBuilderExtUnix;
+        builder = builder
+            .with_skip_taskbar(config.skip_taskbar || config.mode == WindowMode::OverlayNoFocus);
+    }
+    let window = builder
+        .build(event_loop)
+        .map_err(|e| SurfaceError::WindowCreate(e.to_string()))?;
+    #[cfg(target_os = "windows")]
+    {
+        Ok((window, dcomp_seed))
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Ok(window)
+    }
+}

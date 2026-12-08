@@ -160,7 +160,6 @@ fn append_preloads(
     let mut seen_keys = HashSet::new();
     seen_keys.insert("index.html".to_owned());
     seen_keys.insert("tray.html".to_owned());
-    seen_keys.insert("tray-menu.html".to_owned());
     if let Some(entry) = manifest.get(if is_main { "index.html" } else { "tray.html" }) {
         for imp in &entry.imports {
             seen_keys.insert(imp.clone());

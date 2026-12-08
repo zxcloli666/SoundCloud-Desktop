@@ -18,6 +18,7 @@ pub(crate) struct A11yShared {
     height: f64,
     scale: f64,
     nodes: Vec<AccessibilityNode>,
+    focused: Option<LayerId>,
     id_map: HashMap<NodeId, LayerId>,
 }
 
@@ -29,6 +30,7 @@ impl A11yShared {
             height,
             scale,
             nodes: Vec::new(),
+            focused: None,
             id_map: HashMap::new(),
         }
     }
@@ -39,8 +41,13 @@ impl A11yShared {
         self.scale = scale;
     }
 
-    pub(crate) fn update_nodes(&mut self, list: &[AccessibilityNode]) -> TreeUpdate {
+    pub(crate) fn update_nodes(
+        &mut self,
+        list: &[AccessibilityNode],
+        focused: Option<&LayerId>,
+    ) -> TreeUpdate {
         self.nodes = list.to_vec();
+        self.focused = focused.cloned();
         self.build_tree_update()
     }
 
@@ -95,11 +102,18 @@ impl A11yShared {
         all.push((ROOT_ID, root));
         all.extend(ak_nodes);
 
+        let focus = self
+            .focused
+            .as_ref()
+            .map(layer_node_id)
+            .filter(|id| self.id_map.contains_key(id))
+            .unwrap_or(ROOT_ID);
+
         TreeUpdate {
             nodes: all,
             tree: Some(TreeInfo::new(ROOT_ID)),
             tree_id: TreeId::ROOT,
-            focus: ROOT_ID,
+            focus,
         }
     }
 }

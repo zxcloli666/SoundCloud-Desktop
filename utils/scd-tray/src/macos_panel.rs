@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use objc2::rc::Retained;
 use objc2::{MainThreadOnly, define_class};
-use objc2_app_kit::{NSPanel, NSWindow};
+use objc2_app_kit::{NSPanel, NSView, NSWindow};
 use objc2_foundation::MainThreadMarker;
 
 use crate::action::TrayAnchor;
@@ -39,6 +39,7 @@ define_class!(
 
 pub(crate) struct MacPanel {
     pub(crate) panel: Retained<TrayMenuPanel>,
+    pub(crate) canvas: Retained<NSView>,
     pub(crate) guard: MenuGuard,
     pub(crate) height: f64,
     pub(crate) last_anchor: Option<TrayAnchor>,
@@ -164,7 +165,12 @@ enum ToggleOp {
         PanelMonitors,
         Option<VisibilityCallback>,
     ),
-    Show(Retained<TrayMenuPanel>, f64, Option<VisibilityCallback>),
+    Show(
+        Retained<TrayMenuPanel>,
+        Retained<NSView>,
+        f64,
+        Option<VisibilityCallback>,
+    ),
 }
 
 fn toggle_slot(slot: u64, anchor: TrayAnchor) {
@@ -186,6 +192,7 @@ fn toggle_slot(slot: u64, anchor: TrayAnchor) {
         entry.guard.mark_opened(now);
         ToggleOp::Show(
             entry.panel.clone(),
+            entry.canvas.clone(),
             entry.height,
             entry.on_visibility.clone(),
         )
@@ -199,10 +206,11 @@ fn toggle_slot(slot: u64, anchor: TrayAnchor) {
                 cb(false);
             }
         }
-        ToggleOp::Show(panel, height, on_vis) => {
+        ToggleOp::Show(panel, canvas, height, on_vis) => {
             position_panel(&panel, &anchor, height);
             panel.orderFrontRegardless();
             panel.makeKeyWindow();
+            let _ = panel.makeFirstResponder(Some(&canvas));
             install_monitors(slot);
             if let Some(cb) = on_vis {
                 cb(true);

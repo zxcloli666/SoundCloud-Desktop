@@ -54,11 +54,7 @@ async fn close_prompt_persists_in_slice_does_not_stack_and_clears_on_answer() {
     assert!(harness.handle.status().close_prompt_open);
     let _ = events.try_recv();
     let _ = shell.try_recv();
-    harness
-        .app
-        .dispatch("tray.quit", Value::Null)
-        .await
-        .unwrap();
+    harness.handle.quit();
     assert!(!harness.handle.status().close_prompt_open);
     assert_eq!(shell.try_recv().ok(), Some(TrayShellEvent::Quit));
 }

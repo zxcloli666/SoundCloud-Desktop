@@ -14,6 +14,7 @@ use objc2_quartz_core::CALayer;
 use scd_paint::Rect;
 
 use crate::platform::macos_iosurface::IoSurfacePresenter;
+use crate::platform::macos_keys::translate_key_event;
 use crate::types::{PointerButton, SurfaceError, SurfaceInput, WindowMaterial};
 
 pub(crate) type InputCallback = Arc<dyn Fn(SurfaceInput) + Send + Sync>;
@@ -32,9 +33,36 @@ define_class!(
     pub(crate) struct CanvasView;
 
     impl CanvasView {
+        #[unsafe(method(acceptsFirstResponder))]
+        fn accepts_first_responder(&self) -> bool {
+            *self.ivars().emit_pointer.borrow()
+        }
+
         #[unsafe(method(acceptsFirstMouse:))]
         fn accepts_first_mouse(&self, _event: Option<&NSEvent>) -> bool {
             true
+        }
+
+        #[unsafe(method(keyDown:))]
+        fn key_down(&self, event: &NSEvent) {
+            if !*self.ivars().emit_pointer.borrow() {
+                return;
+            }
+            let input = translate_key_event(event, true);
+            if let Some(cb) = self.ivars().callback.borrow().as_ref() {
+                cb(input);
+            }
+        }
+
+        #[unsafe(method(keyUp:))]
+        fn key_up(&self, event: &NSEvent) {
+            if !*self.ivars().emit_pointer.borrow() {
+                return;
+            }
+            let input = translate_key_event(event, false);
+            if let Some(cb) = self.ivars().callback.borrow().as_ref() {
+                cb(input);
+            }
         }
 
         #[unsafe(method(mouseDown:))]

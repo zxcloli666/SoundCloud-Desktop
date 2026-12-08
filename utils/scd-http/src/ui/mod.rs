@@ -15,6 +15,8 @@ use http_body_util::BodyExt;
 use crate::state::Shared;
 use proxy::DevServer;
 
+pub use embedded::bundled_font_bytes;
+
 pub enum Ui {
     Embedded,
     Dev(DevServer),
@@ -63,7 +65,6 @@ async fn serve_dev(shared: &Shared, server: &DevServer, request: Request) -> Res
     };
     let html_file = match req_path.trim_start_matches('/') {
         "tray.html" => "tray.html",
-        "tray-menu.html" => "tray-menu.html",
         _ => "index.html",
     };
     let (html, set_cookie, personalized) =

@@ -1,19 +1,20 @@
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use scd_paint::{AccessibilityNode, Rect, Renderer, Size};
-use tao::dpi::{LogicalPosition, LogicalSize};
+use scd_paint::{AccessibilityNode, LayerId, Rect, Renderer, Size};
+use tao::dpi::LogicalPosition;
 use tao::event::WindowEvent;
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
-use tao::window::{Window, WindowBuilder, WindowId};
+use tao::window::{Window, WindowId};
 
 use crate::a11y::A11yShared;
 use crate::input::InputTracker;
 use crate::platform::PlatformSurface;
 use crate::types::{
     A11yAction, MonitorInfo, PresentStats, SurfaceCapabilities, SurfaceConfig, SurfaceError,
-    SurfaceEvent, SurfaceInput, WindowMaterial, WindowMode,
+    SurfaceEvent, SurfaceEventSink, SurfaceInput, WindowMaterial, WindowMode,
 };
+use crate::window::build_surface_window;
 
 pub struct SurfaceWindow {
     window: Window,
@@ -35,42 +36,19 @@ impl SurfaceWindow {
         proxy: EventLoopProxy<SurfaceEvent>,
         config: SurfaceConfig,
     ) -> Result<Self, SurfaceError> {
-        let initial_visible = cfg!(target_os = "linux");
-        let focusable = config.mode != WindowMode::OverlayNoFocus;
-        let mut builder = WindowBuilder::new()
-            .with_title(&config.title)
-            .with_inner_size(LogicalSize::new(config.width, config.height))
-            .with_decorations(false)
-            .with_transparent(true)
-            .with_resizable(config.resizable)
-            .with_focused(focusable)
-            .with_visible(initial_visible);
+        let sink: SurfaceEventSink = Arc::new(move |ev| proxy.send_event(ev).is_ok());
+        Self::new_with_sink(event_loop, sink, config)
+    }
 
-        if let Some((x, y)) = config.position {
-            builder = builder.with_position(LogicalPosition::new(x, y));
-        }
+    pub fn new_with_sink<E: 'static>(
+        event_loop: &EventLoopWindowTarget<E>,
+        sink: SurfaceEventSink,
+        config: SurfaceConfig,
+    ) -> Result<Self, SurfaceError> {
         #[cfg(target_os = "windows")]
-        let dcomp_seed = {
-            use tao::platform::windows::WindowBuilderExtWindows;
-            let seed = crate::platform::prepare_dcomp(config.present_mode);
-            builder = builder
-                .with_focusable(focusable)
-                .with_skip_taskbar(config.skip_taskbar || config.mode == WindowMode::OverlayNoFocus)
-                .with_undecorated_shadow(false)
-                .with_no_redirection_bitmap(seed.is_some());
-            seed
-        };
-        #[cfg(target_os = "linux")]
-        {
-            use tao::platform::unix::WindowBuilderExtUnix;
-            builder = builder.with_skip_taskbar(
-                config.skip_taskbar || config.mode == WindowMode::OverlayNoFocus,
-            );
-        }
-
-        let window = builder
-            .build(event_loop)
-            .map_err(|e| SurfaceError::WindowCreate(e.to_string()))?;
+        let (window, dcomp_seed) = build_surface_window(event_loop, &config)?;
+        #[cfg(not(target_os = "windows"))]
+        let window = build_surface_window(event_loop, &config)?;
         let scale_factor = window.scale_factor();
         let shared_a11y = Arc::new(Mutex::new(A11yShared::new(
             config.title.clone(),
@@ -79,23 +57,23 @@ impl SurfaceWindow {
             scale_factor,
         )));
 
-        let a11y_proxy = proxy.clone();
+        let a11y_sink = Arc::clone(&sink);
         let on_a11y: Arc<dyn Fn(A11yAction) + Send + Sync> = Arc::new(move |act| {
-            let _ = a11y_proxy.send_event(SurfaceEvent::A11y(act));
+            let _ = a11y_sink(SurfaceEvent::A11y(act));
         });
 
         #[cfg(target_os = "windows")]
         let platform = PlatformSurface::new(
             &window,
             &config,
-            proxy,
+            sink,
             Arc::clone(&shared_a11y),
             on_a11y,
             dcomp_seed,
         )?;
         #[cfg(not(target_os = "windows"))]
         let platform =
-            PlatformSurface::new(&window, &config, proxy, Arc::clone(&shared_a11y), on_a11y)?;
+            PlatformSurface::new(&window, &config, sink, Arc::clone(&shared_a11y), on_a11y)?;
 
         #[cfg(target_os = "linux")]
         if !config.visible {
@@ -139,10 +117,7 @@ impl SurfaceWindow {
         renderer: &Renderer,
         damage: Option<Rect>,
     ) -> Result<(), SurfaceError> {
-        let Some(pixels) = renderer.premul_rgba() else {
-            return Ok(());
-        };
-        let Some((w, h)) = renderer.dimensions() else {
+        let (Some(pixels), Some((w, h))) = (renderer.premul_rgba(), renderer.dimensions()) else {
             return Ok(());
         };
         self.present(pixels, w, h, damage)
@@ -171,13 +146,21 @@ impl SurfaceWindow {
     }
 
     pub fn update_accessibility(&mut self, nodes: &[AccessibilityNode]) {
+        self.update_accessibility_with_focus(nodes, None);
+    }
+
+    pub fn update_accessibility_with_focus(
+        &mut self,
+        nodes: &[AccessibilityNode],
+        focused: Option<&LayerId>,
+    ) {
         if let Ok(mut guard) = self.shared_a11y.lock() {
             guard.set_geometry(
                 f64::from(self.logical_size.width),
                 f64::from(self.logical_size.height),
                 self.scale_factor,
             );
-            let update = guard.update_nodes(nodes);
+            let update = guard.update_nodes(nodes, focused);
             drop(guard);
             self.platform.update_accessibility(update);
         }
@@ -189,9 +172,7 @@ impl SurfaceWindow {
             return None;
         }
         match translated {
-            SurfaceInput::ScaleChanged { scale } => {
-                self.scale_factor = scale;
-            }
+            SurfaceInput::ScaleChanged { scale } => self.scale_factor = scale,
             SurfaceInput::Resized { width, height } => {
                 let inv = if self.scale_factor > 0.0 {
                     1.0 / self.scale_factor as f32
@@ -203,6 +184,27 @@ impl SurfaceWindow {
             _ => {}
         }
         Some(translated)
+    }
+
+    pub fn enable_canvas_input(&mut self, enabled: bool) {
+        #[cfg(target_os = "macos")]
+        self.platform.enable_canvas_input(enabled);
+        #[cfg(not(target_os = "macos"))]
+        let _ = enabled;
+    }
+
+    pub fn set_dark(&mut self, dark: bool) {
+        #[cfg(any(target_os = "macos", target_os = "windows"))]
+        self.platform.set_dark(dark);
+        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        let _ = dark;
+    }
+
+    pub fn sync_external_geometry(&mut self, width: f64, height: f64, scale: f64) {
+        self.logical_size = Size::new(width as f32, height as f32);
+        if scale > 0.0 {
+            self.scale_factor = scale;
+        }
     }
 
     pub fn set_mode(&mut self, mode: WindowMode) -> Result<(), SurfaceError> {
@@ -252,7 +254,8 @@ impl SurfaceWindow {
 
     pub fn set_size(&mut self, width: f64, height: f64) {
         self.logical_size = Size::new(width as f32, height as f32);
-        self.window.set_inner_size(LogicalSize::new(width, height));
+        self.window
+            .set_inner_size(tao::dpi::LogicalSize::new(width, height));
         #[cfg(target_os = "macos")]
         self.platform.set_size(width, height);
     }

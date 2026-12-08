@@ -1,6 +1,10 @@
+use std::sync::Arc;
+
 use scd_paint::LayerId;
 use tao::window::Window;
 use thiserror::Error;
+
+pub type SurfaceEventSink = Arc<dyn Fn(SurfaceEvent) -> bool + Send + Sync>;
 
 #[derive(Debug, Error)]
 pub enum SurfaceError {

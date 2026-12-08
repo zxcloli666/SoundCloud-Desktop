@@ -35,7 +35,7 @@ pub fn serve(shared: &Shared, request: &Request) -> Response {
 
 fn file(shared: &Shared, request: &Request, req_path: &str, path: &str) -> Option<Response> {
     let file = Dist::get(path)?;
-    if matches!(path, "index.html" | "tray.html" | "tray-menu.html")
+    if matches!(path, "index.html" | "tray.html")
         && let Ok(raw_html) = std::str::from_utf8(file.data.as_ref())
     {
         let manifest = Dist::get(".vite/manifest.json");
@@ -72,4 +72,20 @@ fn file(shared: &Shared, request: &Request, req_path: &str, path: &str) -> Optio
         .body(Body::from(file.data.into_owned()))
         .expect("static response is valid");
     Some(response)
+}
+
+pub fn bundled_font_bytes(prefix: &str) -> Vec<Vec<u8>> {
+    let want = format!("assets/{prefix}-");
+    let mut out = Vec::new();
+    for path in Dist::iter() {
+        let s = path.as_ref();
+        if s.starts_with(&want)
+            && s.contains("-wght-normal")
+            && s.ends_with(".woff2")
+            && let Some(file) = Dist::get(s)
+        {
+            out.push(file.data.into_owned());
+        }
+    }
+    out
 }

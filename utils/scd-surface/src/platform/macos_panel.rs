@@ -110,3 +110,24 @@ pub(crate) fn top_left_to_appkit_frame(
         CGSize::new(width, height),
     )
 }
+
+pub(crate) fn resolve_tao_window(
+    window: &tao::window::Window,
+) -> Result<objc2::rc::Retained<NSWindow>, crate::types::SurfaceError> {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    let handle = window
+        .window_handle()
+        .map_err(|e| crate::types::SurfaceError::WindowCreate(e.to_string()))?;
+    let ns_view_ptr = match handle.as_raw() {
+        RawWindowHandle::AppKit(h) => h.ns_view.as_ptr(),
+        _ => {
+            return Err(crate::types::SurfaceError::WindowCreate(
+                "expected AppKit handle".into(),
+            ));
+        }
+    };
+    let tao_view: &objc2_app_kit::NSView = unsafe { &*(ns_view_ptr.cast()) };
+    tao_view.window().ok_or_else(|| {
+        crate::types::SurfaceError::WindowCreate("tao NSView has no NSWindow".into())
+    })
+}

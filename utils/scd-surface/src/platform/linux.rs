@@ -4,14 +4,13 @@ use std::time::Instant;
 use accesskit_unix::Adapter;
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle};
 use scd_paint::Rect;
-use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
 
 use crate::a11y::{A11yShared, CallbackActionHandler, NoopDeactivation, SharedActivation};
 use crate::platform::linux_wayland::WaylandSurface;
 use crate::platform::linux_x11::X11Surface;
 use crate::types::{
-    A11yAction, SurfaceCapabilities, SurfaceConfig, SurfaceError, SurfaceEvent, WindowMaterial,
+    A11yAction, SurfaceCapabilities, SurfaceConfig, SurfaceError, SurfaceEventSink, WindowMaterial,
     WindowMode,
 };
 
@@ -29,7 +28,7 @@ impl PlatformSurface {
     pub(crate) fn new(
         window: &Window,
         config: &SurfaceConfig,
-        proxy: EventLoopProxy<SurfaceEvent>,
+        sink: SurfaceEventSink,
         shared_a11y: Arc<Mutex<A11yShared>>,
         on_a11y: Arc<dyn Fn(A11yAction) + Send + Sync>,
     ) -> Result<Self, SurfaceError> {
@@ -43,10 +42,10 @@ impl PlatformSurface {
 
         let mut backend = match (disp_handle.as_raw(), win_handle.as_raw()) {
             (_, RawWindowHandle::Xlib(h)) => {
-                Backend::X11(Box::new(X11Surface::new(h.window as u32, proxy)?))
+                Backend::X11(Box::new(X11Surface::new(h.window as u32, sink)?))
             }
             (_, RawWindowHandle::Xcb(h)) => {
-                Backend::X11(Box::new(X11Surface::new(h.window.get(), proxy)?))
+                Backend::X11(Box::new(X11Surface::new(h.window.get(), sink)?))
             }
             (RawDisplayHandle::Wayland(d), RawWindowHandle::Wayland(w)) => {
                 Backend::Wayland(Box::new(WaylandSurface::new(
@@ -54,7 +53,7 @@ impl PlatformSurface {
                     w.surface.as_ptr(),
                     size.width,
                     size.height,
-                    proxy,
+                    sink,
                 )?))
             }
             _ => {

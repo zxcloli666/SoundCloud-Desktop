@@ -82,7 +82,14 @@ fn is_activity_key(key: &str) -> bool {
 }
 
 pub fn register(builder: &mut Builder) -> Slice<ActivityView> {
-    builder.slice(UI_ACTIVITY_KEY, ActivityView::default())
+    let slice = builder.slice(UI_ACTIVITY_KEY, ActivityView::default());
+    builder.provide(slice.clone());
+    slice
+}
+
+pub fn refresh(app: &App) {
+    let next = build_activity(app.store());
+    app.state::<Slice<ActivityView>>().set_if_changed(next);
 }
 
 pub fn bind(app: &App, slice: Slice<ActivityView>) -> AbortHandle {

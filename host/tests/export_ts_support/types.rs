@@ -98,8 +98,6 @@ pub const NAMED: &[&str] = &[
     "RenderModeState",
     "RenderModeSetArgs",
     "ReportDprArgs",
-    "OpenRouteArgs",
-    "ResizeMenuArgs",
     "OpenPlaylistPickerArgs",
     "PerfProbeInput",
     "PerfProbeOutcome",

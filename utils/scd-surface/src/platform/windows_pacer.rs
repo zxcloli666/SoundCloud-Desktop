@@ -2,7 +2,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-use tao::event_loop::EventLoopProxy;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Dwm::DwmFlush;
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass};
@@ -10,7 +9,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     HTTRANSPARENT, MA_NOACTIVATE, WM_ERASEBKGND, WM_MOUSEACTIVATE, WM_NCDESTROY, WM_NCHITTEST,
 };
 
-use crate::types::SurfaceEvent;
+use crate::types::{SurfaceEvent, SurfaceEventSink};
 
 pub(crate) const SUBCLASS_ID: usize = 0x5343_4453;
 
@@ -60,12 +59,12 @@ pub(crate) struct WindowsPacer {
 }
 
 impl WindowsPacer {
-    pub(crate) fn new(proxy: EventLoopProxy<SurfaceEvent>) -> Self {
+    pub(crate) fn new(sink: SurfaceEventSink) -> Self {
         let shared = Arc::new((Mutex::new(State::default()), Condvar::new()));
         let bg = Arc::clone(&shared);
         let _ = std::thread::Builder::new()
             .name("scd-win-dwm-pacer".into())
-            .spawn(move || run_dwm_loop(&bg, proxy));
+            .spawn(move || run_dwm_loop(&bg, sink));
         Self { shared }
     }
 
@@ -91,7 +90,7 @@ impl Drop for WindowsPacer {
     }
 }
 
-fn run_dwm_loop(shared: &(Mutex<State>, Condvar), proxy: EventLoopProxy<SurfaceEvent>) {
+fn run_dwm_loop(shared: &(Mutex<State>, Condvar), sink: SurfaceEventSink) {
     let (lock, cv) = shared;
     let mut guard = match lock.lock() {
         Ok(g) => g,
@@ -132,7 +131,7 @@ fn run_dwm_loop(shared: &(Mutex<State>, Condvar), proxy: EventLoopProxy<SurfaceE
         {
             guard.deadline = None;
             drop(guard);
-            if proxy.send_event(SurfaceEvent::FrameTick).is_err() {
+            if !sink(SurfaceEvent::FrameTick) {
                 break;
             }
             guard = match lock.lock() {

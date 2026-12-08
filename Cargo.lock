@@ -6307,6 +6307,7 @@ dependencies = [
  "scd-instance",
  "scd-keychain",
  "scd-media-keys",
+ "scd-native-ui",
  "scd-netprobe",
  "scd-notify",
  "scd-obs",
@@ -6428,6 +6429,22 @@ dependencies = [
  "tokio",
  "tracing",
  "url",
+]
+
+[[package]]
+name = "scd-native-ui"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "sc-i18n",
+ "sc-net",
+ "scd-paint",
+ "scd-settings",
+ "scd-surface",
+ "scd-themes",
+ "tokio",
+ "tracing",
+ "wuff",
 ]
 
 [[package]]
@@ -6563,8 +6580,12 @@ dependencies = [
  "scd-boot",
  "scd-dialogs",
  "scd-host",
+ "scd-http",
+ "scd-native-ui",
  "scd-opener",
+ "scd-paint",
  "scd-settings",
+ "scd-surface",
  "scd-themes",
  "scd-tray",
  "serde",
@@ -6690,6 +6711,12 @@ dependencies = [
  "sc-app",
  "sc-i18n",
  "sc-rpc",
+ "sc-settings",
+ "scd-native-ui",
+ "scd-paint",
+ "scd-settings",
+ "scd-surface",
+ "scd-themes",
  "serde",
  "serde_json",
  "tempfile",
@@ -9490,6 +9517,17 @@ dependencies = [
  "windows-core",
  "windows-version",
  "x11-dl",
+]
+
+[[package]]
+name = "wuff"
+version = "0.2.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f6a992b57b3d1ee972b2e3fd9225e44793104d49818836dd812d5459187712dd"
+dependencies = [
+ "brotli-decompressor 6.4.1",
+ "bytes",
+ "flate2",
 ]
 
 [[package]]

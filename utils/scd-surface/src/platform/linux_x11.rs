@@ -1,7 +1,6 @@
 use std::time::Instant;
 
 use scd_paint::Rect;
-use tao::event_loop::EventLoopProxy;
 use x11rb::connection::Connection;
 use x11rb::protocol::shape::{ConnectionExt as _, SK, SO};
 use x11rb::protocol::xproto::{AtomEnum, ConnectionExt, CreateGCAux, ImageFormat, PropMode};
@@ -11,7 +10,9 @@ use x11rb::wrapper::ConnectionExt as _;
 use crate::dirty::{PixelRect, copy_rgba_to_bgra_packed, logical_damage_to_pixels};
 use crate::pacer::TimerPacer;
 use crate::platform::linux_x11_shm::{X11Atoms, X11ShmBuffer, check_supported_atom, send_wm_state};
-use crate::types::{SurfaceCapabilities, SurfaceError, SurfaceEvent, WindowMaterial, WindowMode};
+use crate::types::{
+    SurfaceCapabilities, SurfaceError, SurfaceEventSink, WindowMaterial, WindowMode,
+};
 
 const NET_WM_STATE_REMOVE: u32 = 0;
 const NET_WM_STATE_ADD: u32 = 1;
@@ -34,10 +35,7 @@ pub(crate) struct X11Surface {
 }
 
 impl X11Surface {
-    pub(crate) fn new(
-        window: u32,
-        proxy: EventLoopProxy<SurfaceEvent>,
-    ) -> Result<Self, SurfaceError> {
+    pub(crate) fn new(window: u32, sink: SurfaceEventSink) -> Result<Self, SurfaceError> {
         let (conn, screen_num) = RustConnection::connect(None)
             .map_err(|e| SurfaceError::Platform(format!("X11 connect failed: {e}")))?;
         let root = conn.setup().roots[screen_num].root;
@@ -67,7 +65,7 @@ impl X11Surface {
             kde_blur_supported,
             shm_supported,
             shm_buf: None,
-            pacer: TimerPacer::new(proxy),
+            pacer: TimerPacer::new(sink),
             material: WindowMaterial::None,
             bgra: Vec::new(),
             last_size: (0, 0),

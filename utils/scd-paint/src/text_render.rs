@@ -14,7 +14,8 @@ use crate::error::PaintError;
 use crate::glyph_blit::blit_glyph;
 use crate::text::TextLayer;
 use crate::text_layout::{
-    LayoutKey, build_attrs, layout_text, map_text_point, text_transform_scale, to_cosmic_align,
+    LayoutKey, build_attrs, layout_text, map_text_point, measure_single_line, text_transform_scale,
+    to_cosmic_align,
 };
 
 pub struct FontRegistry {
@@ -64,6 +65,29 @@ impl FontRegistry {
     pub fn load_font_bytes(&mut self, bytes: Vec<u8>) {
         self.font_system.db_mut().load_font_data(bytes);
         self.bump_rev();
+    }
+
+    pub fn load_font_bytes_with_families(&mut self, bytes: Vec<u8>) -> Vec<String> {
+        let ids = self
+            .font_system
+            .db_mut()
+            .load_font_source(fontdb::Source::Binary(Arc::new(bytes)));
+        let mut families = Vec::new();
+        for id in ids {
+            if let Some(face) = self.font_system.db().face(id) {
+                for (name, _) in &face.families {
+                    if !families.contains(name) {
+                        families.push(name.clone());
+                    }
+                }
+            }
+        }
+        self.bump_rev();
+        families
+    }
+
+    pub fn measure_line_width(&mut self, layer: &TextLayer) -> f32 {
+        measure_single_line(&mut self.font_system, layer)
     }
 
     pub fn load_font_file(&mut self, path: impl AsRef<Path>) -> Result<(), PaintError> {

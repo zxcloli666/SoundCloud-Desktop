@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use scd_host::Host;
-use scd_tray::{POPOVER_LABEL, TRAY_MENU_LABEL};
+use scd_tray::POPOVER_LABEL;
 use tao::dpi::PhysicalSize;
 use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
@@ -150,7 +150,6 @@ impl VisibilityState {
 pub fn surface_id(label: &str) -> &str {
     match label {
         POPOVER_LABEL => "popover",
-        TRAY_MENU_LABEL => "tray-menu",
         other => other,
     }
 }
