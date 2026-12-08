@@ -303,10 +303,11 @@ jobs:
             fi
             if [ "$target_arch" = "x86_64" ]; then export MACOSX_DEPLOYMENT_TARGET="10.15"; fi
           fi
+          low_priority() { if [ "$RUNNER_OS" = "Windows" ]; then "$@"; else nice -n 10 "$@"; fi; }
           if [ -n "$TARGET" ]; then
-            cargo build --release --target "$TARGET" -p scd-shell-native --bin soundcloud-desktop
+            low_priority cargo build --release --target "$TARGET" -p scd-shell-native --bin soundcloud-desktop
           else
-            cargo build --release -p scd-shell-native --bin soundcloud-desktop
+            low_priority cargo build --release -p scd-shell-native --bin soundcloud-desktop
           fi
           if [ "${RUNNER_OS}" = "Windows" ]; then
             cargo build --release -p scd-installer-windows --bin soundcloud-uninstall
