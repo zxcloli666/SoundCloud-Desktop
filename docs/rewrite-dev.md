@@ -13,6 +13,7 @@
 
 ## Installer and Linux metadata
 
+- Packaging CLI (`installer/package/`, crate `scd-package`): builds `.app`/`.app.tar.gz`/styled DMG on macOS, `.deb`/`.rpm`/AppImage on Linux, `setup.exe`/WiX MSI on Windows, fetches Microsoft's Evergreen `MicrosoftEdgeWebview2Setup.exe`, renders AppStream metainfo (native and Flatpak IDs), signs updater artifacts with `minisign`, and generates verified tag-pinned `latest.json`.
 - Windows setup (`installer/windows/`, crate `scd-installer-windows`): build `soundcloud-desktop.exe` (`-p scd-shell-native --bin soundcloud-desktop`) and `soundcloud-uninstall.exe` (`-p scd-installer-windows --bin soundcloud-uninstall`), copy them into a staging directory as `soundcloud-desktop.exe` and `uninstall.exe`, and build `soundcloud-setup.exe` with `SCD_SETUP_PAYLOAD_DIR=<staging_dir>` (and optional `SCD_SETUP_VERSION=<ver>`): `cargo build --release --locked -p scd-installer-windows --bin soundcloud-setup`. `build.rs` packs the directory into an embedded zstd tar archive.
 - Linux AppStream metadata (`installer/linux/com.soundcloud.desktop.metainfo.xml`): references the 4 PNG screenshots in `installer/linux/screenshots/` (`screenshot-home.png`, `screenshot-search.png`, `screenshot-library.png`, `screenshot-settings.png`) at `https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/<version>/screenshot-<name>.png`. Release packaging must upload those 4 PNG files alongside the GitHub release assets for `<version>`.
 

@@ -1,0 +1,297 @@
+use std::fs::{self, File};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use flate2::Compression;
+use flate2::write::GzEncoder;
+
+use crate::{
+    APP_NAME, BUNDLE_ID, copy_file_mode, icons_dir, repo_root, run_command, strip_v_prefix,
+};
+
+const MIC_USAGE: &str = "Микрофон нужен для голосовых команд, пока вы держите или нажимаете кнопку. The microphone is used for voice commands while you hold or press the voice key.";
+const MIN_MACOS_VERSION: &str = "10.15";
+
+pub struct MacAppOptions<'a> {
+    pub binary: &'a Path,
+    pub version: &'a str,
+    pub arch: &'a str,
+    pub out_dir: &'a Path,
+    pub sign_identity: Option<&'a str>,
+    pub notarize: bool,
+}
+
+pub enum NotarizeAuth {
+    AppleId {
+        apple_id: String,
+        password: String,
+        team_id: String,
+    },
+    ApiKey {
+        key_path: PathBuf,
+        key_id: String,
+        issuer: String,
+    },
+}
+
+pub fn render_info_plist(version: &str) -> String {
+    let ver = strip_v_prefix(version);
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleDisplayName</key>
+	<string>{APP_NAME}</string>
+	<key>CFBundleExecutable</key>
+	<string>{APP_NAME}</string>
+	<key>CFBundleIdentifier</key>
+	<string>{BUNDLE_ID}</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>{APP_NAME}</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>{ver}</string>
+	<key>CFBundleVersion</key>
+	<string>{ver}</string>
+	<key>CSResourcesFileMapped</key>
+	<true/>
+	<key>LSMinimumSystemVersion</key>
+	<string>{MIN_MACOS_VERSION}</string>
+	<key>CFBundleIconFile</key>
+	<string>icon.icns</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sc</string>
+			</array>
+			<key>CFBundleURLName</key>
+			<string>{BUNDLE_ID}</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+		</dict>
+	</array>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>{MIC_USAGE}</string>
+</dict>
+</plist>
+"#
+    )
+}
+
+pub fn detect_notarize_auth() -> Option<NotarizeAuth> {
+    let env_nonempty = |k: &str| {
+        std::env::var(k)
+            .ok()
+            .map(|v| v.trim().to_owned())
+            .filter(|v| !v.is_empty())
+    };
+    if let (Some(apple_id), Some(password), Some(team_id)) = (
+        env_nonempty("APPLE_ID"),
+        env_nonempty("APPLE_PASSWORD"),
+        env_nonempty("APPLE_TEAM_ID"),
+    ) {
+        return Some(NotarizeAuth::AppleId {
+            apple_id,
+            password,
+            team_id,
+        });
+    }
+    if let (Some(key_path), Some(key_id), Some(issuer)) = (
+        env_nonempty("APPLE_API_KEY_PATH"),
+        env_nonempty("APPLE_API_KEY"),
+        env_nonempty("APPLE_API_ISSUER"),
+    ) {
+        return Some(NotarizeAuth::ApiKey {
+            key_path: PathBuf::from(key_path),
+            key_id,
+            issuer,
+        });
+    }
+    None
+}
+
+pub fn build_app_and_archive(opts: &MacAppOptions<'_>) -> Result<(PathBuf, PathBuf), String> {
+    fs::create_dir_all(opts.out_dir)
+        .map_err(|e| format!("mkdir {}: {e}", opts.out_dir.display()))?;
+    let app_dir = opts.out_dir.join(format!("{APP_NAME}.app"));
+    if app_dir.exists() {
+        fs::remove_dir_all(&app_dir).map_err(|e| format!("clean {}: {e}", app_dir.display()))?;
+    }
+    let contents = app_dir.join("Contents");
+    let macos_dir = contents.join("MacOS");
+    let resources_dir = contents.join("Resources");
+    fs::create_dir_all(&macos_dir).map_err(|e| format!("mkdir {}: {e}", macos_dir.display()))?;
+    fs::create_dir_all(&resources_dir)
+        .map_err(|e| format!("mkdir {}: {e}", resources_dir.display()))?;
+
+    copy_file_mode(opts.binary, &macos_dir.join(APP_NAME), true)
+        .map_err(|e| format!("copy binary: {e}"))?;
+    copy_file_mode(
+        &icons_dir().join("icon.icns"),
+        &resources_dir.join("icon.icns"),
+        false,
+    )
+    .map_err(|e| format!("copy icon.icns: {e}"))?;
+    fs::write(contents.join("Info.plist"), render_info_plist(opts.version))
+        .map_err(|e| format!("write Info.plist: {e}"))?;
+
+    let auth = if opts.notarize {
+        detect_notarize_auth()
+    } else {
+        None
+    };
+
+    if let Some(identity) = opts.sign_identity.filter(|s| !s.trim().is_empty()) {
+        codesign_app(&app_dir, identity, auth.is_some())?;
+        if let Some(ref auth) = auth {
+            notarize_app(&app_dir, auth)?;
+        }
+    } else if cfg!(target_os = "macos") {
+        codesign_app_adhoc(&app_dir)?;
+    }
+
+    let archive_arch = match opts.arch {
+        "aarch64" | "arm64" => "arm64",
+        "x86_64" | "x64" => "x64",
+        other => return Err(format!("unsupported macOS arch: {other}")),
+    };
+    let archive_path = opts
+        .out_dir
+        .join(format!("{APP_NAME}_{archive_arch}.app.tar.gz"));
+    pack_app_tar_gz(&app_dir, &archive_path)?;
+    Ok((app_dir, archive_path))
+}
+
+pub fn pack_app_tar_gz(app_dir: &Path, dest: &Path) -> Result<(), String> {
+    let file = File::create(dest).map_err(|e| format!("create {}: {e}", dest.display()))?;
+    let encoder = GzEncoder::new(file, Compression::best());
+    let mut builder = tar::Builder::new(encoder);
+    builder.follow_symlinks(false);
+    let root_name = app_dir
+        .file_name()
+        .ok_or_else(|| format!("{} has no file name", app_dir.display()))?;
+    builder
+        .append_dir_all(root_name, app_dir)
+        .map_err(|e| format!("tar {}: {e}", app_dir.display()))?;
+    let encoder = builder
+        .into_inner()
+        .map_err(|e| format!("finish tar {}: {e}", dest.display()))?;
+    encoder
+        .finish()
+        .map_err(|e| format!("finish gzip {}: {e}", dest.display()))?;
+    Ok(())
+}
+
+pub fn codesign_app_adhoc(app_dir: &Path) -> Result<(), String> {
+    let entitlements = repo_root()
+        .join("shell")
+        .join("native")
+        .join("entitlements.plist");
+    let mut cmd = Command::new("codesign");
+    cmd.args(["--force", "-s", "-"])
+        .arg("--entitlements")
+        .arg(&entitlements)
+        .arg(app_dir);
+    run_command(&mut cmd, "codesign app adhoc")
+}
+
+pub fn codesign_app(app_dir: &Path, identity: &str, timestamp: bool) -> Result<(), String> {
+    let entitlements = repo_root()
+        .join("shell")
+        .join("native")
+        .join("entitlements.plist");
+    let mut cmd = Command::new("codesign");
+    cmd.args(["--force", "--options", "runtime", "-s", identity]);
+    if timestamp {
+        cmd.arg("--timestamp");
+    }
+    cmd.arg("--entitlements").arg(&entitlements).arg(app_dir);
+    run_command(&mut cmd, "codesign app")
+}
+
+pub fn codesign_dmg(dmg_path: &Path, identity: &str, timestamp: bool) -> Result<(), String> {
+    let mut cmd = Command::new("codesign");
+    cmd.args(["--force", "-s", identity]);
+    if timestamp {
+        cmd.arg("--timestamp");
+    }
+    cmd.arg(dmg_path);
+    run_command(&mut cmd, "codesign dmg")
+}
+
+pub fn notarize_app(app_dir: &Path, auth: &NotarizeAuth) -> Result<(), String> {
+    let tmp = tempfile::tempdir().map_err(|e| format!("tempdir: {e}"))?;
+    let zip_path = tmp.path().join("app-notarize.zip");
+    run_command(
+        Command::new("ditto")
+            .args(["-c", "-k", "--keepParent"])
+            .arg(app_dir)
+            .arg(&zip_path),
+        "ditto zip for notarytool",
+    )?;
+    notarize_path(&zip_path, auth)?;
+    staple_path(app_dir)
+}
+
+pub fn notarize_path(path: &Path, auth: &NotarizeAuth) -> Result<(), String> {
+    let mut cmd = Command::new("xcrun");
+    cmd.args(["notarytool", "submit"]).arg(path).arg("--wait");
+    match auth {
+        NotarizeAuth::AppleId {
+            apple_id,
+            password,
+            team_id,
+        } => {
+            cmd.args([
+                "--apple-id",
+                apple_id,
+                "--password",
+                password,
+                "--team-id",
+                team_id,
+            ]);
+        }
+        NotarizeAuth::ApiKey {
+            key_path,
+            key_id,
+            issuer,
+        } => {
+            cmd.arg("--key")
+                .arg(key_path)
+                .args(["--key-id", key_id, "--issuer", issuer]);
+        }
+    }
+    run_command(&mut cmd, "xcrun notarytool submit")
+}
+
+pub fn staple_path(path: &Path) -> Result<(), String> {
+    run_command(
+        Command::new("xcrun").args(["stapler", "staple"]).arg(path),
+        "xcrun stapler staple",
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn info_plist_contains_bundle_id_and_sc_scheme() {
+        let plist = render_info_plist("v9.2.0");
+        assert!(plist.contains("<string>com.soundcloud.desktop</string>"));
+        assert!(plist.contains("<string>soundcloud-desktop</string>"));
+        assert!(plist.contains("<string>9.2.0</string>"));
+        assert!(plist.contains("<string>sc</string>"));
+        assert!(plist.contains("NSMicrophoneUsageDescription"));
+    }
+}

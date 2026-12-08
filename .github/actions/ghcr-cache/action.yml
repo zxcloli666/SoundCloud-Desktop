@@ -76,6 +76,10 @@ runs:
             "$dir"/deps/soundcloud_desktop* "$dir"/deps/libsoundcloud_desktop* \
             "$dir"/scd-native-dev* "$dir"/.fingerprint/scd-shell-native-* "$dir"/build/scd-shell-native-* \
             "$dir"/deps/scd_shell_native* "$dir"/deps/libscd_shell_native* \
+            "$dir"/soundcloud-setup* "$dir"/soundcloud-uninstall* "$dir"/.fingerprint/scd-installer-windows-* \
+            "$dir"/build/scd-installer-windows-* "$dir"/deps/scd_installer_windows* "$dir"/deps/libscd_installer_windows* \
+            "$dir"/scd-package* "$dir"/.fingerprint/scd-package-* "$dir"/build/scd-package-* \
+            "$dir"/deps/scd_package* "$dir"/deps/libscd_package* \
             "$dir"/.fingerprint/scd-host-* "$dir"/build/scd-host-* \
             "$dir"/deps/scd_host* "$dir"/deps/libscd_host*
           paths+=("$dir")
