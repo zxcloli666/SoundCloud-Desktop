@@ -31,11 +31,10 @@
 }
 
 .sr-tile__halo {
-  inset: -6px;
-  border-radius: 22px;
+  inset: -14px;
+  border-radius: 28px;
   opacity: 0.48;
-  background: radial-gradient(60% 60% at 50% 50%, var(--color-accent-glow), transparent 70%);
-  filter: blur(18px);
+  background: radial-gradient(65% 65% at 50% 50%, var(--color-accent-glow) 0%, transparent 72%);
   mix-blend-mode: screen;
   transition: opacity 420ms var(--ease-apple);
 }
