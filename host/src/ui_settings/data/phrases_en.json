@@ -1615,6 +1615,8 @@
     "pause animations in game",
     "game mode fps",
     "game mode cpu",
-    "disable mini player animations"
+    "disable mini player animations",
+    "mini player animations in game mode",
+    "stop animations while gaming"
   ]
 }

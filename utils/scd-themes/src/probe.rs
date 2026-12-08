@@ -12,14 +12,12 @@ const MAX_ZOOM: f64 = 2.0;
 #[serde(rename_all = "lowercase")]
 pub enum ProbeRoot {
     Main,
-    Tray,
 }
 
 impl ProbeRoot {
     pub fn hooks(self) -> &'static [&'static str] {
         match self {
             Self::Main => &["app", "main", "player", "sidebar"],
-            Self::Tray => &["tray"],
         }
     }
 

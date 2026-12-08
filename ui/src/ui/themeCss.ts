@@ -5,7 +5,6 @@ import { loadBundledFont } from './fonts';
 
 const PROBE_HOOKS: Record<ProbeRoot, readonly string[]> = {
   main: ['app', 'main', 'player', 'sidebar'],
-  tray: ['tray'],
 };
 
 function upsertStyle(id: string, css: string) {
