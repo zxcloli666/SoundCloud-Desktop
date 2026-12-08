@@ -1,6 +1,7 @@
 export type AbBound = "a" | "b";
 export type AbLoop = { a: number, b?: number | null, };
 export type Access = "playable" | "preview" | "blocked" | "unknown";
+export type ActiveMiniPlayerSlice = { themeId: string | null, hash: string | null, revision: number, active: boolean, error: string | null, };
 export type ActiveThemeSlice = { id: string | null, name: string | null, version: string | null, hash: string | null, css: string, assetBase: string, trying: boolean, verifying: boolean, };
 export type ActivityItem = { kind: ActivityKind, status: ActivityStatus, tone: ActivityTone, title: string | null, subtitle: string | null, badge: string | null, id: string | null, done: number, total: number | null, failed: number, skipped: number, pending: number, onlineCount: number, ratio: number | null, pct: number | null, indeterminate: boolean, canCancel: boolean, canRetry: boolean, sleepKind: SleepKind | null, sleepEndsAt: number | null, };
 export type ActivityKind = "bulk" | "sync" | "import" | "autoSync" | "upload" | "export" | "scan" | "relocate" | "update" | "room" | "sleep";
@@ -133,7 +134,7 @@ export type CatalogArtist = { id: string, name: string, country?: string | null,
 export type CatalogSlice = { status: CatalogStatus, checkedAt: number, rev: string | null, generated: string | null, themes: Array<CatalogTheme>, revoked: Array<RevokedTheme>, busy: string | null, };
 export type CatalogStatus = "idle" | "loading" | "ready" | "error";
 export type CatalogTag = { id: string, label: string, count: number, };
-export type CatalogTheme = { id: string, rev: string, name: string, description: { [key in string]: string }, version: string, author: ThemeAuthor, license: string, minApp?: string | null, accent?: string | null, background?: string | null, font?: string | null, scheme?: ThemeScheme | null, updated: string, hash: string, size: number, preview: ThemePreview, css: ThemeFile, assets: Array<ThemeFile>, compatible: boolean, };
+export type CatalogTheme = { id: string, rev: string, name: string, description: { [key in string]: string }, version: string, author: ThemeAuthor, license: string, minApp?: string | null, accent?: string | null, background?: string | null, font?: string | null, scheme?: ThemeScheme | null, updated: string, hash: string, size: number, preview: ThemePreview, miniPreview?: ThemePreview | null, miniPreviewGame?: ThemePreview | null, css: ThemeFile, miniPlayer?: ThemeFile | null, assets: Array<ThemeFile>, compatible: boolean, };
 export type ChatAccess = "beta" | "all";
 export type ChatAddMembersMode = "members" | "moderator";
 export type ChatAddMembersOpenArg = { conv: string, mode: ChatAddMembersMode, };
@@ -1485,14 +1486,14 @@ export type TargetCheck = { id: TargetId, node: string | null, host: string, pro
 export type TargetId = "relay" | "pro" | "images" | "call" | "soundCloud";
 export type TextPreview = { count: number, vk: boolean, };
 export type ThemeAuthor = { name: string, github?: string | null, };
-export type ThemeCatalogItemView = { id: string, name: string, description: string, authorName: string | null, authorGithub: string | null, version: string, installedVersion: string | null, previousVersion: string | null, minApp: string | null, compatible: boolean, size: number, accent: string | null, background: string | null, font: string | null, fontFamily: string | null, scheme: ThemeScheme | null, previewUrl: string | null, installed: boolean, active: boolean, trying: boolean, pinned: boolean, hasUpdate: boolean, canRollback: boolean, isBroken: boolean, canApply: boolean, locked: boolean, inCatalog: boolean, };
+export type ThemeCatalogItemView = { id: string, name: string, description: string, authorName: string | null, authorGithub: string | null, version: string, installedVersion: string | null, previousVersion: string | null, minApp: string | null, compatible: boolean, size: number, accent: string | null, background: string | null, font: string | null, fontFamily: string | null, scheme: ThemeScheme | null, previewUrl: string | null, miniPreviewUrl: string | null, miniPreviewGameUrl: string | null, hasMiniPlayer: boolean, installed: boolean, active: boolean, trying: boolean, pinned: boolean, hasUpdate: boolean, canRollback: boolean, isBroken: boolean, canApply: boolean, locked: boolean, inCatalog: boolean, };
 export type ThemeErrorSlice = { last: ThemeNotice | null, };
 export type ThemeFile = { path: string, sha256: string, size: number, };
-export type ThemeFiles = { css: string, assets: { [key in string]: string }, };
+export type ThemeFiles = { css: string, miniPlayer?: string | null, assets: { [key in string]: string }, };
 export type ThemeIdArgs = { id: string, };
 export type ThemeNotice = { kind: ThemeNoticeKind, themeId: string | null, themeName: string | null, i18nKey: string, message: string, action: ThemeNoticeAction | null, };
 export type ThemeNoticeAction = "rollback" | "enable";
-export type ThemeNoticeKind = "updated" | "revoked" | "downloadFailed" | "checkFailed" | "breaksUi" | "crashOff" | "safeModeOff" | "safeModeOn" | "safeModeRelaunch" | "cssAssetType" | "cssAssetSize" | "cssAssetFailed" | "fontUploadFailed";
+export type ThemeNoticeKind = "updated" | "revoked" | "downloadFailed" | "checkFailed" | "breaksUi" | "crashOff" | "safeModeOff" | "safeModeOn" | "safeModeRelaunch" | "cssAssetType" | "cssAssetSize" | "cssAssetFailed" | "fontUploadFailed" | "miniPlayerFallback";
 export type ThemePreset = "soundcloud" | "dark" | "neon" | "forest" | "crimson" | "custom";
 export type ThemePreview = { path: string, sha256: string, size: number, width: number, height: number, };
 export type ThemeScheme = "dark" | "white";
@@ -3051,6 +3052,7 @@ export type Slices = {
   "themes.font": FontSlice;
   "themes.installed": InstalledSlice;
   "themes.look": LookSlice;
+  "themes.mini_player": ActiveMiniPlayerSlice;
   "themes.trial": TrialSlice;
   "tray.status": TrayStatus;
   "ui.activity": ActivityView;

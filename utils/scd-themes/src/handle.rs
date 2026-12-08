@@ -1,5 +1,5 @@
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError};
 
 use sc_app::PickText;
 
@@ -7,7 +7,9 @@ use crate::custom_assets::CssAssetItem;
 use crate::fonts::{FontSlice, fonts_dir, is_safe_font_file};
 use crate::look::{LookSlice, ResolvedScheme};
 use crate::manager::ThemesManager;
+use crate::mini_player::{ActiveMiniPlayerSlice, LoadedMiniPlayerTheme};
 use crate::probe::{ProbeReport, ProbeVerdict};
+use crate::rules::is_theme_asset_name;
 use crate::safe_mode::PanicResult;
 use crate::slices::{
     ActiveThemeSlice, CatalogSlice, CssAssetsSlice, CustomCssSlice, InstalledSlice,
@@ -152,7 +154,49 @@ impl ThemesHandle {
         self.manager.slices.look.get()
     }
 
+    pub fn mini_player_slice(&self) -> ActiveMiniPlayerSlice {
+        self.manager.slices.mini_player.get()
+    }
+
+    pub fn active_mini_player(&self) -> Option<LoadedMiniPlayerTheme> {
+        self.manager
+            .state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .mini_player
+            .clone()
+    }
+
+    pub fn reload_dev_theme(&self) -> bool {
+        self.manager.reload_dev_theme()
+    }
+
     pub fn active_theme_font_files(&self) -> Vec<PathBuf> {
+        {
+            let state = self
+                .manager
+                .state
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            if !state.suppressed
+                && let Some(dev) = &state.dev_theme
+            {
+                return dev
+                    .version
+                    .files
+                    .assets
+                    .values()
+                    .filter(|name| {
+                        name.ends_with(".woff2")
+                            || name.ends_with(".woff")
+                            || name.ends_with(".ttf")
+                            || name.ends_with(".otf")
+                    })
+                    .map(|name| dev.assets_dir.join(name))
+                    .filter(|path| path.is_file())
+                    .collect();
+            }
+        }
         let Some(version) = self.manager.current_installed_version() else {
             return Vec::new();
         };
@@ -173,6 +217,21 @@ impl ThemesHandle {
     }
 
     pub fn active_theme_asset(&self, name: &str) -> Option<Vec<u8>> {
+        if !is_theme_asset_name(name) {
+            return None;
+        }
+        {
+            let state = self
+                .manager
+                .state
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            if !state.suppressed
+                && let Some(dev) = &state.dev_theme
+            {
+                return std::fs::read(dev.assets_dir.join(name)).ok();
+            }
+        }
         let version = self.manager.current_installed_version()?;
         let local = version.files.assets.get(name)?;
         std::fs::read(self.manager.files.dir().join(local)).ok()

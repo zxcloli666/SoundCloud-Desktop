@@ -107,6 +107,7 @@ pub(crate) fn normal_playing(lang: Lang) -> MiniPlayerModel {
             is_loop: false,
         }),
         aura_color: Some(Color::rgb(235, 64, 52)),
+        aura_secondary: None,
         opacity: None,
         stock_opacity: 0.80,
         solid: false,

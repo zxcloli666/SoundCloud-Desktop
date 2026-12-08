@@ -10,6 +10,7 @@ mod main_window;
 mod menu;
 pub mod minimize;
 mod miniplayer;
+mod miniplayer_assets;
 mod miniplayer_drag;
 mod miniplayer_input;
 mod miniplayer_paint;

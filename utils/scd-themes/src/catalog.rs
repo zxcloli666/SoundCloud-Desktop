@@ -59,7 +59,13 @@ pub struct CatalogTheme {
     pub hash: String,
     pub size: u32,
     pub preview: ThemePreview,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mini_preview: Option<ThemePreview>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mini_preview_game: Option<ThemePreview>,
     pub css: ThemeFile,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mini_player: Option<ThemeFile>,
     pub assets: Vec<ThemeFile>,
     pub compatible: bool,
 }

@@ -71,14 +71,19 @@ export function computeCpuDelta(prevCpu, nowCpu, pids, rootPid, wallNs) {
 
 export function buildMiniPlayerSummary(args) {
   const { opts, playSec, wcMainOpen, playRows, pauseRows, playPaints, pausePaints, csvPath, summaryPath } = args;
-  const clockPaints = playPaints.filter((p) => p.clock && p.damage);
-  const dmgAreas = clockPaints.map((p) => p.damage.area);
-  const dmgPcts = clockPaints.map((p) => p.damage.pct);
+  const damagedPaints = playPaints.filter((p) => p.damage);
+  const clockPaints = damagedPaints.filter((p) => p.clock);
+  const animPaints = damagedPaints.filter((p) => !p.clock);
+  const dmgAreas = damagedPaints.map((p) => p.damage.area);
+  const dmgPcts = damagedPaints.map((p) => p.damage.pct);
+  const animPcts = animPaints.map((p) => p.damage.pct);
+  const refPaint = damagedPaints[0] ?? playPaints[0];
   const rendering = {
     totalPaintsPlaying: playPaints.length,
     rendersPerSec: Number((playPaints.length / Math.max(1, playSec)).toFixed(3)),
     clockPaints: clockPaints.length,
-    canvasLogical: clockPaints[0] ? `${clockPaints[0].cw}x${clockPaints[0].ch}` : '332x116',
+    animPaints: animPaints.length,
+    canvasLogical: refPaint ? `${refPaint.cw}x${refPaint.ch}` : '332x116',
     damageAreaPx2: {
       p50: pct(dmgAreas, 50),
       p95: pct(dmgAreas, 95),
@@ -89,7 +94,12 @@ export function buildMiniPlayerSummary(args) {
       p95: pct(dmgPcts, 95),
       max: dmgPcts.length ? Math.max(...dmgPcts) : 0,
     },
-    sampleDamages: clockPaints.slice(0, 6).map((p) => p.damageRaw),
+    animDamagePctOfCanvas: {
+      p50: pct(animPcts, 50),
+      p95: pct(animPcts, 95),
+      max: animPcts.length ? Math.max(...animPcts) : 0,
+    },
+    sampleDamages: damagedPaints.slice(0, 6).map((p) => p.damageRaw),
     pausedRenders: pausePaints.length,
   };
   return {

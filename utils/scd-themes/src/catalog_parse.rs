@@ -4,6 +4,10 @@ use std::collections::BTreeMap;
 use serde_json::{Map, Value};
 
 use crate::catalog::{Catalog, CatalogTheme, RevokedTheme, ThemeAuthor, ThemeFile, ThemePreview};
+use crate::mini_player::limits::{
+    MINI_PLAYER_FILE_NAME, MINI_PLAYER_MAX_BYTES, MINI_PREVIEW_GAME_NAME, MINI_PREVIEW_MAX_BYTES,
+    MINI_PREVIEW_MAX_SIDE, MINI_PREVIEW_MIN_SIDE, MINI_PREVIEW_NORMAL_NAME,
+};
 use crate::rules::{
     ASSET_MAX_BYTES, ASSETS_MAX_COUNT, ASSETS_TOTAL_MAX_BYTES, AUTHOR_NAME_MAX_CHARS,
     CSS_MAX_BYTES, DESCRIPTION_MAX_CHARS, NAME_MAX_CHARS, PREVIEW_MAX_BYTES, PREVIEW_MAX_WIDTH,
@@ -95,7 +99,16 @@ fn parse_entry(raw: &Value, app_version: &str) -> Option<CatalogTheme> {
     let description = parse_description(obj.get("description")?)?;
     let author = parse_author(obj.get("author")?)?;
     let preview = parse_preview(obj.get("preview")?)?;
+    let mini_preview = parse_optional_mini_preview(obj, "miniPreview", MINI_PREVIEW_NORMAL_NAME)?;
+    let mini_preview_game =
+        parse_optional_mini_preview(obj, "miniPreviewGame", MINI_PREVIEW_GAME_NAME)?;
     let css = parse_file(obj.get("css")?, CSS_MAX_BYTES, |path| path == "theme.css")?;
+    let mini_player = match obj.get("miniPlayer") {
+        None | Some(Value::Null) => None,
+        Some(raw) => Some(parse_file(raw, MINI_PLAYER_MAX_BYTES, |path| {
+            path == MINI_PLAYER_FILE_NAME
+        })?),
+    };
     let assets = parse_assets(obj.get("assets")?)?;
 
     let size: u64 = u64::from(css.size) + assets.iter().map(|a| u64::from(a.size)).sum::<u64>();
@@ -125,7 +138,10 @@ fn parse_entry(raw: &Value, app_version: &str) -> Option<CatalogTheme> {
         hash: hash.to_owned(),
         size: size as u32,
         preview,
+        mini_preview,
+        mini_preview_game,
         css,
+        mini_player,
         assets,
         compatible,
     })
@@ -163,6 +179,32 @@ fn parse_preview(raw: &Value) -> Option<ThemePreview> {
         width,
         height,
     })
+}
+
+fn parse_optional_mini_preview(
+    obj: &Map<String, Value>,
+    key: &str,
+    expected_path: &str,
+) -> Option<Option<ThemePreview>> {
+    match obj.get(key) {
+        None | Some(Value::Null) => Some(None),
+        Some(raw) => {
+            let file = parse_file(raw, MINI_PREVIEW_MAX_BYTES, |path| path == expected_path)?;
+            let map = raw.as_object()?;
+            let width = size_field(map, "width", MINI_PREVIEW_MAX_SIDE as usize)?;
+            let height = size_field(map, "height", MINI_PREVIEW_MAX_SIDE as usize)?;
+            if width < MINI_PREVIEW_MIN_SIDE || height < MINI_PREVIEW_MIN_SIDE {
+                return None;
+            }
+            Some(Some(ThemePreview {
+                path: file.path,
+                sha256: file.sha256,
+                size: file.size,
+                width,
+                height,
+            }))
+        }
+    }
 }
 
 fn parse_assets(raw: &Value) -> Option<Vec<ThemeFile>> {

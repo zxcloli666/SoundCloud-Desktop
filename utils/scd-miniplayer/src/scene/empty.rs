@@ -30,7 +30,7 @@ pub(crate) fn draw_empty_header(
         .map(|r| r.x)
         .unwrap_or(if is_compact { 10.0 } else { 12.0 });
     let right_limit = if model.click_through {
-        layout.size.width - left_x
+        layout.chrome.chassis_rect.right() - 12.0
     } else {
         layout
             .rect(SlotId::EmptyWave)

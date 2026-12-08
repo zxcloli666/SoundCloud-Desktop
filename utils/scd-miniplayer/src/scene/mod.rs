@@ -3,7 +3,7 @@ mod bezel_clickthrough;
 mod bezel_game;
 mod bezel_parts;
 mod chrome;
-mod colors;
+pub(crate) mod colors;
 mod controls;
 mod controls_compact;
 mod empty;
@@ -14,9 +14,13 @@ mod seek_compact;
 mod style;
 mod up_next;
 mod volume;
+mod vu;
+
+use std::time::Duration;
 
 use scd_native_ui::{FocusGroup, ThemeTokens, WidgetCtx};
 use scd_paint::{LayerId, Rect, Scene};
+use scd_themes::LoadedMiniPlayerTheme;
 
 use crate::model::MiniPlayerModel;
 use crate::scene::bezel::draw_bezel;
@@ -26,6 +30,17 @@ use crate::scene::controls::draw_controls;
 use crate::scene::header::{HeaderAssets, draw_header};
 use crate::scene::seek::draw_seek;
 use crate::slots::{LayoutVariant, MiniPlayerLayout, SlotId};
+use crate::theme::{resolve_theme_layout, resolve_theme_palette};
+
+pub const MINIPLAYER_MAX_ANIM_FPS: f32 = 30.0;
+const ANIM_STEP_NS: u128 = 33_333_334;
+const ANIM_SNAP_NS: u128 = 2_000_000;
+
+pub fn quantize_anim_elapsed(elapsed: Duration) -> Duration {
+    let idx = (elapsed.as_nanos().saturating_add(ANIM_SNAP_NS)) / ANIM_STEP_NS;
+    let ns = idx.saturating_mul(ANIM_STEP_NS);
+    Duration::new((ns / 1_000_000_000) as u64, (ns % 1_000_000_000) as u32)
+}
 
 #[derive(Debug, Clone)]
 pub struct MiniPlayerBuildOptions<'a> {
@@ -39,6 +54,8 @@ pub struct MiniPlayerBuildOptions<'a> {
     pub volume_hovered: bool,
     pub is_macos: bool,
     pub layout_override: Option<&'a MiniPlayerLayout>,
+    pub theme: Option<&'a LoadedMiniPlayerTheme>,
+    pub asset_prefix: Option<&'a str>,
 }
 
 impl Default for MiniPlayerBuildOptions<'_> {
@@ -54,6 +71,8 @@ impl Default for MiniPlayerBuildOptions<'_> {
             volume_hovered: false,
             is_macos: cfg!(target_os = "macos"),
             layout_override: None,
+            theme: None,
+            asset_prefix: None,
         }
     }
 }
@@ -63,6 +82,7 @@ pub struct MiniPlayerGeometry {
     pub width: f32,
     pub height: f32,
     pub corner_radius: f32,
+    pub bleed: [f32; 4],
     pub seek_rect: Option<Rect>,
     pub volume_bay: Option<Rect>,
     pub volume_meter: Option<Rect>,
@@ -74,38 +94,53 @@ pub fn build_miniplayer_scene(
     tokens: &ThemeTokens,
     opts: &MiniPlayerBuildOptions<'_>,
 ) -> (Scene, MiniPlayerGeometry) {
+    let themed_layout;
     let default_layout;
-    let layout = match opts.layout_override {
-        Some(custom) => custom,
-        None => {
-            default_layout = MiniPlayerLayout::for_variant(model.layout_variant());
-            &default_layout
-        }
+    let (layout, dc, pal) = if let Some(custom) = opts.layout_override {
+        (
+            custom,
+            DeckColors::from_tokens(tokens, model.effective_alpha(), model.solid),
+            resolve_theme_palette(tokens, model, None),
+        )
+    } else if let Some(loaded) = opts.theme {
+        let prefix = opts.asset_prefix.unwrap_or("");
+        let (lay, colors, palette) = resolve_theme_layout(model, tokens, &loaded.theme, prefix);
+        themed_layout = lay;
+        (&themed_layout, colors, palette)
+    } else {
+        default_layout = MiniPlayerLayout::for_variant(model.layout_variant());
+        (
+            &default_layout,
+            DeckColors::from_tokens(tokens, model.effective_alpha(), model.solid),
+            resolve_theme_palette(tokens, model, None),
+        )
     };
 
-    let dc = DeckColors::from_tokens(tokens, model.effective_alpha(), model.solid);
-    let mut scene = Scene::new(layout.size.width, layout.size.height, opts.scale);
+    let mut scene = Scene::new(layout.size.width, layout.size.height, opts.scale)
+        .with_max_fps(MINIPLAYER_MAX_ANIM_FPS);
 
     push_chrome_under(&mut scene, layout, model, &dc, tokens.accent);
 
     let mut ctx = WidgetCtx::new(&mut scene, tokens, opts.focused, opts.focus_visible);
-    draw_bezel(&mut ctx, layout, model, &dc, opts.is_macos);
+    draw_bezel(&mut ctx, layout, model, &dc, &pal, opts.is_macos);
     draw_header(
         &mut ctx,
         layout,
         model,
         &dc,
+        &pal,
         HeaderAssets {
             cover_key: opts.cover_key,
             cover_is_svg: opts.cover_is_svg,
         },
     );
-    let seek_rect = draw_seek(&mut ctx, layout, model, &dc, opts.scale);
+    let seek_rect = draw_seek(&mut ctx, layout, model, &dc, &pal, opts.scale);
     let ctrl_out = draw_controls(
         &mut ctx,
         layout,
         model,
         &dc,
+        &pal,
         opts.upnext_cover_key,
         opts.upnext_cover_is_svg,
         opts.volume_hovered,
@@ -117,6 +152,7 @@ pub fn build_miniplayer_scene(
         width: layout.size.width,
         height: layout.size.height,
         corner_radius: layout.corner_radius,
+        bleed: layout.chrome.bleed,
         seek_rect,
         volume_bay: ctrl_out.volume_bay,
         volume_meter: ctrl_out.volume_meter,

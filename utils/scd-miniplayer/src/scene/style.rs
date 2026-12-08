@@ -1,11 +1,12 @@
 use scd_native_ui::{UiIcon, WidgetCtx, icon_layer};
 use scd_paint::{
     AccessibilityInfo, AccessibilityRole, Border, Color, CornerRadii, FontFamily, FontWeight,
-    GradientStop, Layer, LayerId, LayerKind, LayerStyle, LinearGradient, Paint, Point, Rect,
-    Shadow, StateOverride, TextAlign, TextLayer, TextOverflow,
+    GradientStop, Layer, LayerId, LayerKind, LayerStyle, LinearGradient, Paint, Palette, Point,
+    Rect, Shadow, StateOverride, TextAlign, TextLayer, TextOverflow,
 };
 
 use crate::scene::colors::DeckColors;
+use crate::slot_style::{apply_common_slot_style, resolve_color_ref_or};
 use crate::slots::{SlotId, SlotStyleOverride};
 
 pub(crate) struct KeyBtnSpec<'a> {
@@ -23,11 +24,15 @@ pub(crate) struct KeyBtnSpec<'a> {
     pub style_override: &'a SlotStyleOverride,
 }
 
-pub(crate) fn push_key_button(ctx: &mut WidgetCtx<'_>, dc: &DeckColors, spec: KeyBtnSpec<'_>) {
-    let radii = spec
-        .style_override
-        .radii
-        .unwrap_or(CornerRadii::uniform(spec.radius));
+pub(crate) fn push_key_button(
+    ctx: &mut WidgetCtx<'_>,
+    dc: &DeckColors,
+    pal: &Palette,
+    light_perf: bool,
+    spec: KeyBtnSpec<'_>,
+) {
+    let ov = spec.style_override;
+    let radii = ov.radii.unwrap_or(CornerRadii::uniform(spec.radius));
     let (fill, border_color, fg) = if spec.danger {
         (
             Paint::Solid(dc.danger_bg.into()),
@@ -36,9 +41,11 @@ pub(crate) fn push_key_button(ctx: &mut WidgetCtx<'_>, dc: &DeckColors, spec: Ke
         )
     } else if spec.active {
         (
-            Paint::Solid(dc.active_bg.into()),
+            ov.active_fill
+                .clone()
+                .unwrap_or_else(|| Paint::Solid(dc.active_bg.into())),
             dc.active_border,
-            dc.active_fg,
+            resolve_color_ref_or(ov.active_fg.as_ref(), pal, dc.active_fg),
         )
     } else {
         (
@@ -51,26 +58,42 @@ pub(crate) fn push_key_button(ctx: &mut WidgetCtx<'_>, dc: &DeckColors, spec: Ke
                 ],
             }),
             dc.key_border,
-            dc.key_fg,
+            resolve_color_ref_or(ov.fg.as_ref(), pal, dc.key_fg),
         )
     };
-    let final_fill = spec.style_override.fill.clone().unwrap_or(fill);
-    let final_border = spec
-        .style_override
-        .border
-        .clone()
-        .or_else(|| Some(Border::solid(1.0, border_color)));
-    let alpha = spec.opacity * spec.style_override.opacity.unwrap_or(1.0);
+    let final_fill = if spec.active || spec.danger {
+        fill
+    } else {
+        ov.fill.clone().unwrap_or(fill)
+    };
+    let final_border = if spec.active {
+        ov.active_border
+            .clone()
+            .or_else(|| Some(Border::solid(1.0, border_color)))
+    } else if spec.danger {
+        Some(Border::solid(1.0, border_color))
+    } else {
+        ov.border
+            .clone()
+            .or_else(|| Some(Border::solid(1.0, border_color)))
+    };
+    let alpha = spec.opacity * ov.opacity.unwrap_or(1.0);
     let eff_alpha = if spec.disabled { alpha * 0.42 } else { alpha };
 
     let mut style = LayerStyle {
         opacity: eff_alpha,
-        shadows: if spec.style_override.shadows.is_empty() && !spec.active && !spec.danger {
+        shadows: if light_perf {
+            Vec::new()
+        } else if ov.shadows.is_empty() && !spec.active && !spec.danger {
             vec![Shadow::new(0.0, 1.0, 2.0, 0.0, dc.key_shadow)]
         } else {
-            spec.style_override.shadows.clone()
+            ov.shadows.clone()
         },
-        glows: spec.style_override.glows.clone(),
+        glows: if light_perf {
+            Vec::new()
+        } else {
+            ov.glows.clone()
+        },
         ..LayerStyle::default()
     };
     if spec.disabled {
@@ -101,24 +124,27 @@ pub(crate) fn push_key_button(ctx: &mut WidgetCtx<'_>, dc: &DeckColors, spec: Ke
         },
     )
     .with_style(style);
+    apply_common_slot_style(&mut layer, ov, light_perf);
     if !spec.disabled {
         layer = layer.with_interactive(a11y);
-        layer.hover_style = Some(StateOverride {
-            fill: Some(Paint::Solid(
-                if spec.active {
-                    dc.active_bg.with_alpha(0.24)
-                } else {
-                    dc.key_hover
-                }
-                .into(),
-            )),
-            ..StateOverride::default()
-        });
-        layer.pressed_style = Some(StateOverride {
+        layer.hover_style = Some(ov.hover.clone().unwrap_or_else(|| {
+            StateOverride {
+                fill: Some(Paint::Solid(
+                    if spec.active {
+                        dc.active_bg.with_alpha(0.24)
+                    } else {
+                        dc.key_hover
+                    }
+                    .into(),
+                )),
+                ..StateOverride::default()
+            }
+        }));
+        layer.pressed_style = Some(ov.pressed.clone().unwrap_or_else(|| StateOverride {
             fill: Some(Paint::Solid(dc.key_pressed.into())),
             scale: Some(0.95),
             ..StateOverride::default()
-        });
+        }));
     } else {
         layer.accessibility = Some(a11y);
     }
@@ -158,7 +184,7 @@ pub(crate) fn push_key_button(ctx: &mut WidgetCtx<'_>, dc: &DeckColors, spec: Ke
     }
 
     if !spec.disabled {
-        ctx.maybe_focus_ring(id_str, spec.rect, spec.radius);
+        ctx.maybe_focus_ring(id_str, spec.rect, radii.top_left);
     }
 }
 

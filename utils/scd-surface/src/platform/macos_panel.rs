@@ -83,6 +83,15 @@ pub(crate) fn configure_tao_window(tao_win: &NSWindow, dark: bool, skip_taskbar:
     }
 }
 
+pub(crate) fn apply_skip_taskbar(tao_win: &NSWindow, skip: bool) {
+    let behavior = if skip {
+        NSWindowCollectionBehavior::IgnoresCycle | NSWindowCollectionBehavior::Transient
+    } else {
+        NSWindowCollectionBehavior::Default
+    };
+    tao_win.setCollectionBehavior(behavior);
+}
+
 pub(crate) fn attach_container(tao_win: &NSWindow, container: &objc2_app_kit::NSView) {
     if let Some(content) = tao_win.contentView() {
         container.setFrame(content.bounds());
@@ -150,10 +159,58 @@ pub(crate) fn mouse_location_top_left(mtm: MainThreadMarker) -> (f64, f64) {
     (pt.x, primary_h - pt.y)
 }
 
-pub(crate) fn update_effect_corner_radius(effect: Option<&NSVisualEffectView>, radius: f64) {
-    if let Some(ev) = effect
-        && let Some(layer) = ev.layer()
-    {
+pub(crate) fn switch_window_mode(
+    tao_win: &NSWindow,
+    panel: &OverlayPanel,
+    container: &objc2_app_kit::NSView,
+    canvas: &crate::platform::macos_view::CanvasView,
+    mode: crate::types::WindowMode,
+    click_through: bool,
+    visible: bool,
+) {
+    match mode {
+        crate::types::WindowMode::OverlayNoFocus => {
+            let frame = tao_win.frame();
+            container.removeFromSuperview();
+            panel.setFrame_display(frame, false);
+            panel.setContentView(Some(container));
+            canvas.set_emit_pointer(!click_through);
+            panel.setIgnoresMouseEvents(click_through);
+            tao_win.orderOut(None);
+            if visible {
+                panel.orderFrontRegardless();
+            }
+        }
+        crate::types::WindowMode::Normal => {
+            let frame = panel.frame();
+            container.removeFromSuperview();
+            panel.orderOut(None);
+            canvas.set_emit_pointer(false);
+            tao_win.setFrame_display(frame, false);
+            attach_container(tao_win, container);
+            tao_win.setIgnoresMouseEvents(click_through);
+            if visible {
+                tao_win.makeKeyAndOrderFront(None);
+            }
+        }
+    }
+}
+
+pub(crate) fn update_effect_geometry(
+    effect: Option<&NSVisualEffectView>,
+    width: f64,
+    height: f64,
+    insets: [f64; 4],
+    radius: f64,
+) {
+    let Some(ev) = effect else {
+        return;
+    };
+    let [top, right, bottom, left] = insets;
+    let w = (width - left - right).max(0.0);
+    let h = (height - top - bottom).max(0.0);
+    ev.setFrame(CGRect::new(CGPoint::new(left, bottom), CGSize::new(w, h)));
+    if let Some(layer) = ev.layer() {
         layer.setCornerRadius(radius);
         layer.setMasksToBounds(radius > 0.0);
     }
@@ -200,4 +257,21 @@ pub(crate) fn resolve_tao_window(
     tao_view.window().ok_or_else(|| {
         crate::types::SurfaceError::WindowCreate("tao NSView has no NSWindow".into())
     })
+}
+
+pub(crate) fn apply_window_visibility(
+    tao_window: &NSWindow,
+    panel: &OverlayPanel,
+    mode: crate::types::WindowMode,
+    visible: bool,
+) {
+    match (mode, visible) {
+        (crate::types::WindowMode::Normal, true) => {
+            tao_window.orderFrontRegardless();
+            tao_window.makeKeyAndOrderFront(None);
+        }
+        (crate::types::WindowMode::Normal, false) => tao_window.orderOut(None),
+        (crate::types::WindowMode::OverlayNoFocus, true) => panel.orderFrontRegardless(),
+        (crate::types::WindowMode::OverlayNoFocus, false) => panel.orderOut(None),
+    }
 }

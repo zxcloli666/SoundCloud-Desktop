@@ -28,6 +28,8 @@ export const ThemeDetails = memo(function ThemeDetails({
 }) {
   const t = useT();
   const [failed, setFailed] = useState(false);
+  const [miniFailed, setMiniFailed] = useState(false);
+  const [miniGameFailed, setMiniGameFailed] = useState(false);
 
   useEffect(() => {
     if (item?.font) void loadBundledFont(item.font);
@@ -35,6 +37,8 @@ export const ThemeDetails = memo(function ThemeDetails({
 
   if (!item) return null;
   const preview = !failed ? item.previewUrl : null;
+  const miniNormal = !miniFailed ? item.miniPreviewUrl : null;
+  const miniGame = !miniGameFailed ? item.miniPreviewGameUrl : null;
   const canApply = !busy && item.canApply;
   const shownVersion = item.installedVersion ?? item.version;
 
@@ -117,6 +121,42 @@ export const ThemeDetails = memo(function ThemeDetails({
         </div>
 
         {item.description && <p className="ap-modal-desc">{item.description}</p>}
+
+        {(miniNormal || miniGame) && (
+          <div className="ap-modal-mini">
+            <div className="ap-modal-mini-title">{t('apThemesMiniPreviewTitle')}</div>
+            <div className="ap-modal-mini-grid">
+              {miniNormal && (
+                <div className="ap-modal-mini-card">
+                  <div className="ap-modal-mini-frame">
+                    <img
+                      src={miniNormal}
+                      alt={t('apThemesMiniPreviewNormal')}
+                      decoding="async"
+                      draggable={false}
+                      onError={() => setMiniFailed(true)}
+                    />
+                  </div>
+                  <span className="ap-modal-mini-label">{t('apThemesMiniPreviewNormal')}</span>
+                </div>
+              )}
+              {miniGame && (
+                <div className="ap-modal-mini-card">
+                  <div className="ap-modal-mini-frame">
+                    <img
+                      src={miniGame}
+                      alt={t('apThemesMiniPreviewGame')}
+                      decoding="async"
+                      draggable={false}
+                      onError={() => setMiniGameFailed(true)}
+                    />
+                  </div>
+                  <span className="ap-modal-mini-label">{t('apThemesMiniPreviewGame')}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {item.inCatalog && !item.compatible && (
           <p className="ap-warn-text">{t('apThemesNeedsApp', { version: item.minApp ?? '' })}</p>

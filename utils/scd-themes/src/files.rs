@@ -9,10 +9,11 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use ts_rs::TS;
 
+use crate::mini_player::limits::MINI_PLAYER_MAX_BYTES;
 use crate::rules::{ASSET_MAX_BYTES, CSS_MAX_BYTES, ThemeScheme, is_sha256};
 
-const EXTENSIONS: [&str; 9] = [
-    "css", "webp", "png", "jpg", "jpeg", "avif", "gif", "svg", "woff2",
+const EXTENSIONS: [&str; 10] = [
+    "css", "json", "webp", "png", "jpg", "jpeg", "avif", "gif", "svg", "woff2",
 ];
 const TMP_MAX_AGE: Duration = Duration::from_secs(60 * 60);
 
@@ -20,6 +21,8 @@ const TMP_MAX_AGE: Duration = Duration::from_secs(60 * 60);
 #[serde(rename_all = "camelCase")]
 pub struct ThemeFiles {
     pub css: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mini_player: Option<String>,
     pub assets: BTreeMap<String, String>,
 }
 
@@ -43,8 +46,12 @@ pub struct InstalledVersion {
 
 impl InstalledVersion {
     pub fn file_names(&self) -> Vec<String> {
-        let mut names = Vec::with_capacity(1 + self.files.assets.len());
+        let extra = usize::from(self.files.mini_player.is_some());
+        let mut names = Vec::with_capacity(1 + extra + self.files.assets.len());
         names.push(self.files.css.clone());
+        if let Some(mp) = &self.files.mini_player {
+            names.push(mp.clone());
+        }
         names.extend(self.files.assets.values().cloned());
         names
     }
@@ -85,7 +92,7 @@ pub fn is_file_name(name: &str) -> bool {
 }
 
 pub fn is_served_name(name: &str) -> bool {
-    is_file_name(name) && !name.ends_with(".css")
+    is_file_name(name) && !name.ends_with(".css") && !name.ends_with(".json")
 }
 
 fn is_tmp_name(name: &str) -> bool {
@@ -124,10 +131,10 @@ impl ThemeFileStore {
         if !is_sha256(sha) || !EXTENSIONS.contains(&ext) {
             return Err(FileStoreError::Check("bad theme file name".to_owned()));
         }
-        let cap = if ext == "css" {
-            CSS_MAX_BYTES
-        } else {
-            ASSET_MAX_BYTES
+        let cap = match ext {
+            "css" => CSS_MAX_BYTES,
+            "json" => MINI_PLAYER_MAX_BYTES,
+            _ => ASSET_MAX_BYTES,
         };
         if body.len() > cap {
             return Err(FileStoreError::Check("theme file too large".to_owned()));
@@ -217,6 +224,22 @@ impl ThemeFileStore {
             .unwrap_or_else(PoisonError::into_inner)
             .insert(name.to_owned(), css.clone());
         Ok(css)
+    }
+
+    pub fn read_mini_player_json(&self, name: &str) -> Result<Vec<u8>, FileStoreError> {
+        if !is_file_name(name) || !name.ends_with(".json") {
+            return Err(FileStoreError::Check(
+                "bad mini-player theme name".to_owned(),
+            ));
+        }
+        std::fs::read(self.dir.join(name)).map_err(|e| FileStoreError::Io(e.to_string()))
+    }
+
+    pub fn read_asset_bytes(&self, name: &str) -> Option<Vec<u8>> {
+        if !is_served_name(name) {
+            return None;
+        }
+        std::fs::read(self.dir.join(name)).ok()
     }
 
     pub fn missing_files(&self, installed: &InstalledVersion) -> bool {

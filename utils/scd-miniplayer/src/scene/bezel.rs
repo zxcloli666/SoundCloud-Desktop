@@ -3,7 +3,7 @@ use std::time::Duration;
 use scd_native_ui::{UiIcon, WidgetCtx};
 use scd_paint::{
     AnimProperty, Animation, CubicBezier, Easing, Keyframe, Layer, LayerKind, LayerStyle, Paint,
-    Rect, Repeat, Shadow,
+    Palette, Rect, Repeat, Shadow,
 };
 
 use crate::i18n::text;
@@ -12,13 +12,15 @@ use crate::scene::bezel_clickthrough::draw_clickthrough_bar;
 use crate::scene::bezel_game::{draw_game_compact_bezel, draw_game_full_bezel};
 use crate::scene::bezel_parts::{WinBtnTone, chip_width, push_chip, push_grip, push_win_btn};
 use crate::scene::colors::DeckColors;
-use crate::slots::{LayoutVariant, MiniPlayerLayout, SlotId};
+use crate::slot_style::resolve_color_ref_or;
+use crate::slots::{LayoutVariant, MiniPlayerLayout, SlotId, SlotStyleOverride};
 
 pub(crate) fn draw_bezel(
     ctx: &mut WidgetCtx<'_>,
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
     is_macos: bool,
 ) {
     if model.click_through {
@@ -27,9 +29,9 @@ pub(crate) fn draw_bezel(
     }
 
     match layout.variant {
-        LayoutVariant::Normal => draw_normal_bezel(ctx, layout, model, dc),
-        LayoutVariant::GameFull => draw_game_full_bezel(ctx, layout, model, dc),
-        LayoutVariant::GameCompact => draw_game_compact_bezel(ctx, layout, model, dc),
+        LayoutVariant::Normal => draw_normal_bezel(ctx, layout, model, dc, pal),
+        LayoutVariant::GameFull => draw_game_full_bezel(ctx, layout, model, dc, pal),
+        LayoutVariant::GameCompact => draw_game_compact_bezel(ctx, layout, model, dc, pal),
     }
 }
 
@@ -38,19 +40,22 @@ fn draw_normal_bezel(
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
 ) {
     if let Some(led_slot) = layout.slot(SlotId::StatusLed) {
-        push_status_led(ctx, led_slot.rect, model);
+        push_status_led(ctx, led_slot.rect, &led_slot.style, model, pal);
     }
 
+    let cx = layout.chrome.chassis_rect.x;
+    let cy = layout.chrome.chassis_rect.y;
     let mut chip_x = layout
         .rect(SlotId::QualityBadge)
         .map(|r| r.x)
-        .unwrap_or(24.0);
+        .unwrap_or(cx + 24.0);
     let chip_y = layout
         .rect(SlotId::QualityBadge)
         .map(|r| r.y)
-        .unwrap_or(12.0);
+        .unwrap_or(cy + 12.0);
     let chip_h = 16.0;
 
     if model.offline {
@@ -64,10 +69,12 @@ fn draw_normal_bezel(
             dc.danger_fg,
             dc.danger_bg,
             dc.danger_border,
+            None,
+            pal,
         );
     } else if let Some(track) = &model.track {
         if let Some(q) = &track.quality
-            && layout.slot(SlotId::QualityBadge).is_some()
+            && let Some(q_slot) = layout.slot(SlotId::QualityBadge)
         {
             let (lbl, fg, bg, border) = match q {
                 QualityBadge::Accent(s) => {
@@ -92,10 +99,14 @@ fn draw_normal_bezel(
                 fg,
                 bg,
                 border,
+                Some(&q_slot.style),
+                pal,
             );
             chip_x += w + 5.0;
         }
-        if (track.rate - 1.0).abs() > 0.01 && layout.slot(SlotId::RateBadge).is_some() {
+        if (track.rate - 1.0).abs() > 0.01
+            && let Some(r_slot) = layout.slot(SlotId::RateBadge)
+        {
             let lbl = format_rate(track.rate);
             let w = chip_width(&lbl);
             push_chip(
@@ -106,10 +117,14 @@ fn draw_normal_bezel(
                 ctx.tokens.muted,
                 dc.key_top,
                 dc.key_border,
+                Some(&r_slot.style),
+                pal,
             );
             chip_x += w + 5.0;
         }
-        if track.ab_loop.is_some() && layout.slot(SlotId::AbBadge).is_some() {
+        if track.ab_loop.is_some()
+            && let Some(ab_slot) = layout.slot(SlotId::AbBadge)
+        {
             let w = chip_width("A-B");
             push_chip(
                 ctx,
@@ -119,12 +134,14 @@ fn draw_normal_bezel(
                 dc.active_fg,
                 dc.active_bg,
                 dc.active_border,
+                Some(&ab_slot.style),
+                pal,
             );
         }
     }
 
     if let Some(grip) = layout.slot(SlotId::Grip) {
-        push_grip(ctx, grip.rect, dc);
+        push_grip(ctx, grip.rect, &grip.style, dc, pal);
     }
 
     if let Some(slot) = layout.slot(SlotId::GameToggle) {
@@ -132,6 +149,7 @@ fn draw_normal_bezel(
         push_win_btn(
             ctx,
             dc,
+            pal,
             SlotId::GameToggle,
             slot.rect,
             6.0,
@@ -139,6 +157,7 @@ fn draw_normal_bezel(
             13.0,
             &lbl,
             WinBtnTone::Highlighted,
+            &slot.style,
         );
     }
     if let Some(slot) = layout.slot(SlotId::OpenMain) {
@@ -146,6 +165,7 @@ fn draw_normal_bezel(
         push_win_btn(
             ctx,
             dc,
+            pal,
             SlotId::OpenMain,
             slot.rect,
             6.0,
@@ -153,6 +173,7 @@ fn draw_normal_bezel(
             12.0,
             &lbl,
             WinBtnTone::Ghost,
+            &slot.style,
         );
     }
     if let Some(slot) = layout.slot(SlotId::Close) {
@@ -160,6 +181,7 @@ fn draw_normal_bezel(
         push_win_btn(
             ctx,
             dc,
+            pal,
             SlotId::Close,
             slot.rect,
             6.0,
@@ -167,13 +189,20 @@ fn draw_normal_bezel(
             11.0,
             &lbl,
             WinBtnTone::Ghost,
+            &slot.style,
         );
     }
 }
 
-fn push_status_led(ctx: &mut WidgetCtx<'_>, rect: Rect, model: &MiniPlayerModel) {
+fn push_status_led(
+    ctx: &mut WidgetCtx<'_>,
+    rect: Rect,
+    ov: &SlotStyleOverride,
+    model: &MiniPlayerModel,
+    pal: &Palette,
+) {
     let tokens = ctx.tokens;
-    let (color, glow_color, pulse_ms) = match model.status_led() {
+    let (def_color, glow_color, pulse_ms) = match model.status_led() {
         StatusLed::Live => (tokens.ok, Some(tokens.ok.with_alpha(0.80)), Some(2200u64)),
         StatusLed::Loading => (
             tokens.warn,
@@ -183,11 +212,22 @@ fn push_status_led(ctx: &mut WidgetCtx<'_>, rect: Rect, model: &MiniPlayerModel)
         StatusLed::Offline => (tokens.bad, Some(tokens.bad.with_alpha(0.80)), None),
         StatusLed::Idle => (tokens.ink.with_alpha(0.26), None, None),
     };
+    let color = if matches!(model.status_led(), StatusLed::Live) {
+        resolve_color_ref_or(ov.accent.as_ref().or(ov.fg.as_ref()), pal, def_color)
+    } else {
+        def_color
+    };
     let mut style = LayerStyle::default();
     if let Some(gc) = glow_color
         && model.perf_mode != scd_settings::PerfMode::Light
     {
-        style.shadows.push(Shadow::new(0.0, 0.0, 8.0, 0.0, gc));
+        style.shadows.push(Shadow::new(
+            0.0,
+            0.0,
+            8.0,
+            0.0,
+            color.with_alpha(gc.a as f32 / 255.0),
+        ));
     }
     let mut layer = Layer::new(
         SlotId::StatusLed.as_str(),

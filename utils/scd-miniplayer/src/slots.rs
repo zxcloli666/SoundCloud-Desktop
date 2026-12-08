@@ -1,7 +1,9 @@
 use std::collections::BTreeMap;
 
-use scd_paint::{Border, ColorRef, CornerRadii, Glow, Layer, Paint, Rect, Shadow, Size};
+use scd_paint::{Layer, Rect, Size};
 use serde::{Deserialize, Serialize};
+
+pub use crate::slot_style::{SlotStyleOverride, ThemeWindowMetrics, WindowChrome};
 
 pub const NORMAL_WIDTH: f32 = 368.0;
 pub const NORMAL_HEIGHT: f32 = 250.0;
@@ -36,6 +38,13 @@ macro_rules! define_slots {
             pub const fn as_str(self) -> &'static str {
                 match self {
                     $( Self::$variant => $name, )+
+                }
+            }
+
+            pub fn from_name(name: &str) -> Option<Self> {
+                match name {
+                    $( $name => Some(Self::$variant), )+
+                    _ => None,
                 }
             }
         }
@@ -81,42 +90,21 @@ define_slots! {
 }
 
 impl SlotId {
-    pub const fn is_required(self, variant: LayoutVariant) -> bool {
-        match self {
+    pub const fn is_required(self, _variant: LayoutVariant) -> bool {
+        matches!(
+            self,
             Self::Cover
-            | Self::Title
-            | Self::Artist
-            | Self::Play
-            | Self::Prev
-            | Self::Next
-            | Self::Seek
-            | Self::Close
-            | Self::GameToggle
-            | Self::Like => true,
-            Self::GameBadge | Self::ClickThroughBadge | Self::UnlockHint => {
-                matches!(
-                    variant,
-                    LayoutVariant::GameCompact | LayoutVariant::GameFull
-                )
-            }
-            Self::Volume | Self::UpNext => {
-                matches!(variant, LayoutVariant::Normal | LayoutVariant::GameFull)
-            }
-            _ => false,
-        }
+                | Self::Title
+                | Self::Artist
+                | Self::Play
+                | Self::Prev
+                | Self::Next
+                | Self::Seek
+                | Self::Close
+                | Self::GameToggle
+                | Self::ClickThroughBadge
+        )
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
-pub struct SlotStyleOverride {
-    pub radii: Option<CornerRadii>,
-    pub fill: Option<Paint>,
-    pub border: Option<Border>,
-    pub fg: Option<ColorRef>,
-    pub opacity: Option<f32>,
-    pub font_size: Option<f32>,
-    pub shadows: Vec<Shadow>,
-    pub glows: Vec<Glow>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -139,6 +127,7 @@ pub struct MiniPlayerLayout {
     pub variant: LayoutVariant,
     pub size: Size,
     pub corner_radius: f32,
+    pub chrome: WindowChrome,
     pub slots: BTreeMap<SlotId, SlotSpec>,
     pub decor_under: Vec<DecorLayerSpec>,
     pub decor_over: Vec<DecorLayerSpec>,
@@ -175,6 +164,7 @@ impl MiniPlayerLayout {
             variant,
             size,
             corner_radius: radius,
+            chrome: WindowChrome::default_for(size.width, size.height, radius),
             slots,
             decor_under: Vec::new(),
             decor_over: Vec::new(),

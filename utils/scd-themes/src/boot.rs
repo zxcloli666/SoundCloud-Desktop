@@ -106,6 +106,42 @@ impl ThemesManager {
         self.slices.notice.emit(&notice);
     }
 
+    pub(crate) fn emit_mini_player_fallback(
+        &self,
+        theme_id: String,
+        theme_name: String,
+        reason: String,
+    ) {
+        let notice = ThemeNotice {
+            kind: ThemeNoticeKind::MiniPlayerFallback,
+            theme_id: Some(theme_id),
+            theme_name: Some(theme_name),
+            i18n_key: ThemeNoticeKind::MiniPlayerFallback.i18n_key().to_owned(),
+            message: reason,
+            action: None,
+        };
+        {
+            let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            state.last_error = Some(notice.clone());
+            self.slices.error.set(ThemeErrorSlice {
+                last: Some(notice.clone()),
+            });
+        }
+        self.slices.notice.emit(&notice);
+    }
+
+    pub(crate) fn clear_mini_player_error_if_active(&self) {
+        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        if state
+            .last_error
+            .as_ref()
+            .is_some_and(|n| n.kind == ThemeNoticeKind::MiniPlayerFallback)
+        {
+            state.last_error = None;
+            self.slices.error.set(ThemeErrorSlice { last: None });
+        }
+    }
+
     pub(crate) fn clear_error(&self) {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         state.last_error = None;

@@ -10,11 +10,12 @@ use scd_hotkeys::HotkeysConfig;
 use scd_shell_native::{RunOptions, run};
 use scd_tray::TrayConfig;
 
-const USAGE: &str = "usage: scd-native-dev [--data-dir <path>] [--silent] [--no-tray] [--no-hotkeys] [extra args...]\nenv: SCD_DEV_UI, SC_DEV_API, SC_DEV_PAY, SC_DEV_CHAT, SC_DEV_HEALTH, SC_DEV_FFMPEG, SC_CHAT_DEV_OCK";
+const USAGE: &str = "usage: scd-native-dev [--data-dir <path>] [--theme-dir <path>] [--silent] [--no-tray] [--no-hotkeys] [extra args...]\nenv: SCD_DEV_UI, SCD_DEV_THEME_DIR, SC_DEV_API, SC_DEV_PAY, SC_DEV_CHAT, SC_DEV_HEALTH, SC_DEV_FFMPEG, SC_CHAT_DEV_OCK";
 
 fn main() {
     let raw_args: Vec<String> = std::env::args().collect();
     let mut data_dir = None;
+    let mut theme_dir = None;
     let mut silent = false;
     let mut no_tray = false;
     let mut no_hotkeys = false;
@@ -28,6 +29,10 @@ fn main() {
             "--data-dir" => {
                 let value = it.next().unwrap_or_else(|| fail(USAGE));
                 data_dir = Some(PathBuf::from(value));
+            }
+            "--theme-dir" => {
+                let value = it.next().unwrap_or_else(|| fail(USAGE));
+                theme_dir = Some(PathBuf::from(value));
             }
             "--silent" => silent = true,
             "--no-tray" => no_tray = true,
@@ -56,6 +61,9 @@ fn main() {
         setup.hotkeys = HotkeysConfig::system();
     }
     setup.apply_dev_env();
+    if let Some(dir) = theme_dir {
+        setup.themes.dev_theme_dir = Some(dir);
+    }
 
     boot.apply_render_mode(&setup.data_dir);
     let mut diag = BootConfig::new(

@@ -187,6 +187,16 @@ fn load_theme(dir: &Path, files: &mut HashMap<String, Vec<u8>>) -> Option<Value>
     let preview_len = preview.len();
     files.insert(format!("/{REV}/themes/{id}/{preview_name}"), preview);
 
+    let mini_player = fs::read(dir.join("mini-player.json")).ok().map(|bytes| {
+        let digest = sha(&bytes);
+        let len = bytes.len();
+        total_size += len;
+        files.insert(format!("/{REV}/themes/{id}/mini-player.json"), bytes);
+        json!({ "path": "mini-player.json", "sha256": digest, "size": len })
+    });
+    let mini_preview = load_mini_preview(dir, &id, "mini-preview.png", files);
+    let mini_preview_game = load_mini_preview(dir, &id, "mini-preview-game.png", files);
+
     let hash = sha(format!("{id}:{css_sha}:{total_size}").as_bytes());
     let mut obj = meta;
     let map = obj.as_object_mut()?;
@@ -215,5 +225,34 @@ fn load_theme(dir: &Path, files: &mut HashMap<String, Vec<u8>>) -> Option<Value>
         }),
     );
     map.insert("assets".to_owned(), Value::Array(assets));
+    if let Some(entry) = mini_player {
+        map.insert("miniPlayer".to_owned(), entry);
+    }
+    if let Some(entry) = mini_preview {
+        map.insert("miniPreview".to_owned(), entry);
+    }
+    if let Some(entry) = mini_preview_game {
+        map.insert("miniPreviewGame".to_owned(), entry);
+    }
     Some(obj)
+}
+
+fn load_mini_preview(
+    dir: &Path,
+    id: &str,
+    name: &str,
+    files: &mut HashMap<String, Vec<u8>>,
+) -> Option<Value> {
+    let bytes = fs::read(dir.join(name)).ok()?;
+    let dims = scd_themes::rules::image_size(&bytes)?;
+    let digest = sha(&bytes);
+    let len = bytes.len();
+    files.insert(format!("/{REV}/themes/{id}/{name}"), bytes);
+    Some(json!({
+        "path": name,
+        "sha256": digest,
+        "size": len,
+        "width": dims.width,
+        "height": dims.height,
+    }))
 }

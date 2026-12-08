@@ -36,6 +36,8 @@ const fingerprint = (entry) =>
     entry.license,
     entry.minApp ?? null,
     entry.preview?.sha256,
+    entry.miniPreview?.sha256 ?? null,
+    entry.miniPreviewGame?.sha256 ?? null,
   ]);
 
 const rows = [];

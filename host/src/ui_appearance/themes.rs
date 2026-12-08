@@ -4,12 +4,12 @@ use sc_app::Store;
 use sc_settings::Language;
 use scd_themes::catalog::{Catalog, pick_description};
 use scd_themes::fonts::{font_stack, interface_font_from_theme};
-use scd_themes::preview_url;
 use scd_themes::records::{has_update, is_broken, rollback_target};
 use scd_themes::slices::{
     ACTIVE_KEY, ActiveThemeSlice, CATALOG_KEY, CatalogSlice, ERROR_KEY, INSTALLED_KEY,
     InstalledSlice, TRIAL_KEY, ThemeErrorSlice, TrialSlice,
 };
+use scd_themes::{MINI_PLAYER_KEY, mini_preview_game_url, mini_preview_url, preview_url};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
@@ -130,6 +130,16 @@ pub(crate) fn build_themes_view(
                 font_family,
                 scheme: entry.scheme.or_else(|| inst.and_then(|i| i.current.scheme)),
                 preview_url: Some(preview_url(&entry.id, &entry.preview.sha256)),
+                mini_preview_url: entry
+                    .mini_preview
+                    .as_ref()
+                    .map(|p| mini_preview_url(&entry.id, &p.sha256)),
+                mini_preview_game_url: entry
+                    .mini_preview_game
+                    .as_ref()
+                    .map(|p| mini_preview_game_url(&entry.id, &p.sha256)),
+                has_mini_player: entry.mini_player.is_some()
+                    || inst.is_some_and(|i| i.current.files.mini_player.is_some()),
                 installed: inst.is_some(),
                 active: is_active,
                 trying: is_trying,
@@ -175,6 +185,9 @@ pub(crate) fn build_themes_view(
                 font_family,
                 scheme: inst.current.scheme,
                 preview_url: None,
+                mini_preview_url: None,
+                mini_preview_game_url: None,
+                has_mini_player: inst.current.files.mini_player.is_some(),
                 installed: true,
                 active: is_active,
                 trying: is_trying,
@@ -226,7 +239,13 @@ pub(crate) fn build_themes_view(
 pub(crate) fn is_theme_key(key: &str) -> bool {
     matches!(
         key,
-        CATALOG_KEY | INSTALLED_KEY | ACTIVE_KEY | TRIAL_KEY | ERROR_KEY | sc_settings::SLICE_KEY
+        CATALOG_KEY
+            | INSTALLED_KEY
+            | ACTIVE_KEY
+            | MINI_PLAYER_KEY
+            | TRIAL_KEY
+            | ERROR_KEY
+            | sc_settings::SLICE_KEY
     )
 }
 

@@ -84,6 +84,7 @@ pub struct MiniPlayerModel {
     pub track: Option<MiniTrack>,
     pub up_next: Option<UpNextTrack>,
     pub aura_color: Option<Color>,
+    pub aura_secondary: Option<Color>,
     pub opacity: Option<f64>,
     pub stock_opacity: f64,
     pub solid: bool,

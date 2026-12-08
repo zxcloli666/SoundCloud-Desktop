@@ -187,6 +187,7 @@ fn convert_version(
         scheme: scheme.as_deref().and_then(ThemeScheme::parse),
         files: ThemeFiles {
             css: files.css,
+            mini_player: None,
             assets: clean_assets,
         },
     })

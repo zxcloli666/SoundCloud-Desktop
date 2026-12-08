@@ -134,6 +134,36 @@ impl TestEnv {
         launch_args: Vec<String>,
         pre_fill: impl FnOnce(&Path),
     ) -> Self {
+        Self::build_full(
+            raw_base,
+            images_upstream,
+            picker,
+            launch_args,
+            None,
+            pre_fill,
+        )
+    }
+
+    pub fn build_with_dev_dir(raw_base: &str, dev_dir: PathBuf) -> Self {
+        let dead_mirror = closed_base();
+        Self::build_full(
+            raw_base,
+            &dead_mirror,
+            None,
+            Vec::new(),
+            Some(dev_dir),
+            |_| {},
+        )
+    }
+
+    fn build_full(
+        raw_base: &str,
+        images_upstream: &str,
+        picker: Option<Arc<dyn FilePicker>>,
+        launch_args: Vec<String>,
+        dev_dir: Option<PathBuf>,
+        pre_fill: impl FnOnce(&Path),
+    ) -> Self {
         let dir = tempfile::tempdir().unwrap();
         pre_fill(dir.path());
         let data_dir = dir.path().to_path_buf();
@@ -181,10 +211,13 @@ impl TestEnv {
         let net = Net::new(net_cfg).unwrap();
 
         let clock = SharedFakeClock::new(1_730_000_000_000);
-        let cfg = ThemesConfig::system()
+        let mut cfg = ThemesConfig::system()
             .with_raw_base(raw_base)
             .with_clock(clock.as_clock())
             .with_background_sync(false);
+        if let Some(dir) = dev_dir {
+            cfg = cfg.with_dev_theme_dir(dir);
+        }
         let themes = crate::register(
             &mut builder,
             cfg,

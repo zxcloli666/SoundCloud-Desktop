@@ -12,6 +12,7 @@ export const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'themes.breaks_ui': 'apThemesBreaksUi',
   'themes.crash_off': 'apThemesCrashOff',
   'themes.font_upload_failed': 'apFontUploadFailed',
+  'themes.mini_player_fallback': 'apThemesMiniPlayerFallbackToast',
   'wallpaper.added': 'apWpAdded',
   'wallpaper.load_error': 'apWpLoadError',
   'wallpaper.pick_error': 'apWpPickError',
