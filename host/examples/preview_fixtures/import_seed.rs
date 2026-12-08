@@ -120,6 +120,16 @@ pub fn seed_import_profile(root: &Path) {
         let file = liked_dir.join(format!("soundcloud_tracks_{id}.audio"));
         let _ = fs::write(&file, track_wav.as_bytes());
     }
+    if let Ok(raw) = std::env::var("SCD_PREVIEW_RELOCATE_FILES")
+        && let Ok(count) = raw.trim().parse::<u64>()
+    {
+        let payload = vec![b's'; 16 * 1024];
+        for i in 0..count {
+            let id = 80_000 + i;
+            let file = audio_dir.join(format!("soundcloud_tracks_{id}.audio"));
+            let _ = fs::write(&file, &payload);
+        }
+    }
 }
 
 const TINY_PNG: &[u8] = &[

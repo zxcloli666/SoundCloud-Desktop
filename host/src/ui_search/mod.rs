@@ -6,12 +6,15 @@ mod display;
 mod entities;
 mod link;
 mod moments;
+mod moments_build;
 mod play;
 mod sections;
 mod types;
 mod watch;
 
 use sc_app::{App, Builder};
+use sc_player::{PREVIEW_ENDED_EVENT, PlayerPreviewEnded, PlayerPreviewKind};
+use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
 
 use crate::ui_gate::{Batch, run_projection};
@@ -94,20 +97,40 @@ pub fn bind(app: &App, slices: SearchSlices) -> AbortHandle {
     rt.spawn(async move {
         let _cleanup = Cleanup(controller.clone());
         let store = app.store().clone();
-        run_projection(store, drawing, move |batch| {
+        let proj_app = app.clone();
+        let proj_ctrl = controller.clone();
+        let projection = run_projection(store.clone(), drawing, move |batch| {
             let hit = match &batch {
                 Batch::All => true,
                 Batch::Keys(keys) => {
                     keys.iter().any(|k| is_search_key(k))
-                        && (controller.is_mounted()
+                        && (proj_ctrl.is_mounted()
                             || keys.iter().any(|k| k == sc_library::SEARCH_KEY))
                 }
             };
             if hit {
-                controller.sync(&app);
+                proj_ctrl.sync(&proj_app);
             }
-        })
-        .await;
+        });
+        let mut events = store.bus().subscribe_events();
+        let preview_end = async move {
+            loop {
+                match events.recv().await {
+                    Ok(ev) if ev.name.as_ref() == PREVIEW_ENDED_EVENT => {
+                        if let Ok(ended) =
+                            serde_json::from_value::<PlayerPreviewEnded>((*ev.payload).clone())
+                            && ended.kind == PlayerPreviewKind::Moment
+                            && controller.is_mounted()
+                        {
+                            moments::on_preview_ended(&app, &controller, &ended.urn);
+                        }
+                    }
+                    Ok(_) | Err(RecvError::Lagged(_)) => {}
+                    Err(RecvError::Closed) => return,
+                }
+            }
+        };
+        tokio::join!(projection, preview_end);
     })
     .abort_handle()
 }

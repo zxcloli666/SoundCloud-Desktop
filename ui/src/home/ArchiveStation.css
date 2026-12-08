@@ -71,6 +71,11 @@
   gap: 28px;
 }
 
+.hx-subshelf {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
+
 .hx-subshelf__head {
   margin-bottom: 12px;
   padding-left: 4px;

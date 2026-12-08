@@ -1455,7 +1455,12 @@ export type StorageLocationInfo = { path: string, defaultPath: string, isDefault
 export type StoragePickResult = { picked: string, targetPath: string, };
 export type StorageQuality = "sq" | "hq" | "uq" | "unknown";
 export type StorageRelocateArgs = { target: string | null, moveFiles: boolean, };
+export type StorageRelocateConfirmArgs = { moveFiles: boolean, };
+export type StorageRelocateErrorKind = "busy" | "missing" | "same" | "nested" | "notWritable" | "noSpace" | "sandboxed" | "failed";
+export type StorageRelocatePhase = "idle" | "confirm" | "moving" | "restarting";
 export type StorageRelocateProgress = { files: number, totalFiles: number, bytes: number, totalBytes: number, };
+export type StorageRelocateProgressView = { files: number, totalFiles: number, bytes: number, totalBytes: number, ratio: number, };
+export type StorageRelocateView = { open: boolean, phase: StorageRelocatePhase, fromPath: string, target: string | null, displayTarget: string, busy: boolean, progress: StorageRelocateProgressView | null, error: StorageRelocateErrorKind | null, };
 export type StorageState = "pending" | "ok" | "failed" | "missing" | "too_long" | "unknown";
 export type StreamQuality = "auto" | "sq" | "hq" | "uq";
 export type StreamsMsg = { "type": "streams", ids: { [key in string]: number }, };
@@ -2795,7 +2800,11 @@ export type Methods = {
   "ui.settings_set_hotkey": { args: SettingsSetHotkeyArgs, out: null };
   "ui.settings_set_output": { args: SettingsOutputArgs, out: null };
   "ui.settings_start_cache_likes": { args: null, out: number };
+  "ui.settings_storage_cancel": { args: null, out: null };
+  "ui.settings_storage_confirm": { args: StorageRelocateConfirmArgs, out: boolean };
+  "ui.settings_storage_pick": { args: null, out: boolean };
   "ui.settings_storage_refresh": { args: null, out: SettingsStorageView };
+  "ui.settings_storage_reset": { args: null, out: boolean };
   "ui.star_mount": { args: StarMountArgs, out: null };
   "ui.superlike_limit_close": { args: null, out: null };
   "ui.superlike_limit_pick": { args: SuperlikeLimitPickArgs, out: boolean };
@@ -3150,6 +3159,7 @@ export type Slices = {
   "ui.search_tracks": SearchTracksView;
   "ui.selection": SelectionBarView;
   "ui.settings_actions": SettingsActionsView;
+  "ui.settings_relocate": StorageRelocateView;
   "ui.settings_search": SettingsSearchView;
   "ui.settings_storage": SettingsStorageView;
   "ui.shell": ShellState;

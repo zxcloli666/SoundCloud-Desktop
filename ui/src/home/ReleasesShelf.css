@@ -24,6 +24,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 296px;
 }
 
 .hx-rel__head {

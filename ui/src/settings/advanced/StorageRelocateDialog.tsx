@@ -1,173 +1,154 @@
-import { memo, useEffect, useState } from 'react';
-import { onEvent, rpc, useSlice } from '../../core';
-import type { StorageRelocateProgress } from '../../core/gen/rpc';
+import { memo } from 'react';
+import { rpc, useSlice } from '../../core';
+import type { StorageRelocateErrorKind, StorageRelocateProgressView } from '../../core/gen/rpc';
+import { ProfileScope } from '../../core/profile';
 import { type MessageKey, useT } from '../../i18n';
 import { AlertCircleIcon, Button, Meter, Modal, useFormatBytes } from '../../ui';
 
-type Phase = 'confirm' | 'moving' | 'restarting';
-
-const ERROR_KEYS: Record<string, MessageKey> = {
+const ERROR_KEYS: Record<StorageRelocateErrorKind, MessageKey> = {
   busy: 'stStorageErrBusy',
   missing: 'stStorageErrMissing',
   same: 'stStorageErrSame',
   nested: 'stStorageErrNested',
-  not_writable: 'stStorageErrNotWritable',
-  no_space: 'stStorageErrNoSpace',
+  notWritable: 'stStorageErrNotWritable',
+  noSpace: 'stStorageErrNoSpace',
   sandboxed: 'stStorageErrSandboxed',
+  failed: 'stStorageErrFailed',
 };
 
-function mapRelocateError(err: unknown): MessageKey {
-  const raw = err instanceof Error ? err.message : String(err ?? '');
-  for (const [code, key] of Object.entries(ERROR_KEYS)) {
-    if (raw.includes(code)) return key;
-  }
-  return 'stStorageErrFailed';
+function sameProgress(
+  a: StorageRelocateProgressView | null,
+  b: StorageRelocateProgressView | null,
+): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.files === b.files &&
+    a.totalFiles === b.totalFiles &&
+    a.bytes === b.bytes &&
+    a.totalBytes === b.totalBytes
+  );
 }
 
-export const StorageRelocateDialog = memo(function StorageRelocateDialog({
-  open,
-  fromPath,
-  target,
-  displayTarget,
-  cacheBytes,
-  onClose,
+const ConfirmDetails = memo(function ConfirmDetails({
+  error,
 }: {
-  open: boolean;
-  fromPath: string;
-  target: string | null;
-  displayTarget: string;
-  cacheBytes: number;
-  onClose: () => void;
+  error: StorageRelocateErrorKind | null;
 }) {
   const t = useT();
   const formatBytes = useFormatBytes();
-  const sliceProgress = useSlice('storage.location', (s) => s?.progress ?? null);
-  const [phase, setPhase] = useState<Phase>('confirm');
-  const [liveProgress, setLiveProgress] = useState<StorageRelocateProgress | null>(null);
-  const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
+  const cacheBytes = useSlice(
+    'ui.settings_storage',
+    (s) => (s?.audioBytes ?? 0) + (s?.likedBytes ?? 0),
+  );
 
-  useEffect(() => {
-    if (!open) return;
-    setPhase('confirm');
-    setLiveProgress(null);
-    setErrorKey(null);
-  }, [open]);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="set-muted">{t('stStorageMoveSize', { size: formatBytes(cacheBytes) })}</div>
+      <div className="set-muted">{t('stStorageOldRemoved')}</div>
+      {error && (
+        <div className="set-notice" data-tone="bad" style={{ margin: 0 }}>
+          <span className="set-notice__icon">
+            <AlertCircleIcon size={14} />
+          </span>
+          <span>{t(ERROR_KEYS[error])}</span>
+        </div>
+      )}
+    </div>
+  );
+});
 
-  useEffect(() => {
-    if (!open) return;
-    return onEvent('storage.relocate_progress', (payload) => {
-      if (payload) setLiveProgress(payload as StorageRelocateProgress);
-    });
-  }, [open]);
+const RelocateProgressLeaf = memo(function RelocateProgressLeaf() {
+  const t = useT();
+  const formatBytes = useFormatBytes();
+  const progress = useSlice('ui.settings_relocate', (r) => r?.progress ?? null, sameProgress);
 
-  const busy = phase !== 'confirm';
-  const progress = liveProgress ?? sliceProgress;
-  const ratio =
-    progress && progress.totalBytes > 0
-      ? Math.min(1, progress.bytes / progress.totalBytes)
-      : progress && progress.totalFiles > 0
-        ? Math.min(1, progress.files / progress.totalFiles)
-        : 0;
+  return (
+    <ProfileScope id="storage-relocate-progress">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>
+          <span style={{ fontSize: 12.5 }}>
+            {progress && progress.totalFiles > 0
+              ? t('stStorageMoveFiles', {
+                  files: progress.files,
+                  total: progress.totalFiles,
+                })
+              : t('stStorageMovePreparing')}
+          </span>
+          {progress && progress.totalBytes > 0 && (
+            <span className="set-muted">
+              {formatBytes(progress.bytes)} / {formatBytes(progress.totalBytes)}
+            </span>
+          )}
+        </div>
+        <Meter value={progress?.ratio ?? 0} tone="accent" />
+        <span className="set-muted">{t('stStorageMoveKeepOpen')}</span>
+      </div>
+    </ProfileScope>
+  );
+});
 
-  const run = (moveFiles: boolean) => {
+export const StorageRelocateDialog = memo(function StorageRelocateDialog() {
+  const t = useT();
+  const open = useSlice('ui.settings_relocate', (r) => r?.open ?? false);
+  const phase = useSlice('ui.settings_relocate', (r) => r?.phase ?? 'idle');
+  const fromPath = useSlice('ui.settings_relocate', (r) => r?.fromPath ?? '');
+  const displayTarget = useSlice('ui.settings_relocate', (r) => r?.displayTarget ?? '');
+  const busy = useSlice('ui.settings_relocate', (r) => r?.busy ?? false);
+  const error = useSlice('ui.settings_relocate', (r) => r?.error ?? null);
+
+  const close = () => {
+    if (!busy) void rpc('ui.settings_storage_cancel').catch(() => {});
+  };
+
+  const confirm = (moveFiles: boolean) => {
     if (busy) return;
-    setErrorKey(null);
-    setLiveProgress(null);
-    setPhase('moving');
-    void rpc('storage.relocate', { target, moveFiles })
-      .then(() => {
-        setPhase('restarting');
-        return rpc('app.restart');
-      })
-      .catch((err: unknown) => {
-        setErrorKey(mapRelocateError(err));
-        setPhase('confirm');
-      });
+    void rpc('ui.settings_storage_confirm', { moveFiles }).catch(() => {});
   };
 
   return (
-    <Modal
-      open={open}
-      title={t('stStorageMoveTitle')}
-      subtitle={t('stStorageMoveDesc')}
-      closeLabel={t('close')}
-      onClose={() => {
-        if (!busy) onClose();
-      }}
-      footer={
-        phase === 'confirm' ? (
-          <div className="set-inline-row" style={{ width: '100%', justifyContent: 'flex-end' }}>
-            <Button variant="ghost" size="md" onClick={onClose}>
-              {t('cancel')}
-            </Button>
-            <Button variant="default" size="md" onClick={() => run(false)}>
-              {t('stStorageStartEmpty')}
-            </Button>
-            <Button variant="primary" size="md" onClick={() => run(true)}>
-              {t('stStorageMoveAndRestart')}
-            </Button>
-          </div>
-        ) : undefined
-      }
-    >
-      <div className="set-reloc-route">
-        <div className="set-reloc-box">
-          <div className="set-reloc-box__lbl">{t('stStorageFrom')}</div>
-          <div className="set-reloc-box__path" title={fromPath}>
-            <bdi>{fromPath}</bdi>
-          </div>
-        </div>
-        <span className="set-muted">→</span>
-        <div className="set-reloc-box" data-accent="true">
-          <div className="set-reloc-box__lbl">{t('stStorageTo')}</div>
-          <div className="set-reloc-box__path" title={displayTarget}>
-            <bdi>{displayTarget}</bdi>
-          </div>
-        </div>
-      </div>
-
-      {phase === 'confirm' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div className="set-muted">
-            {t('stStorageMoveSize', { size: formatBytes(cacheBytes) })}
-          </div>
-          <div className="set-muted">{t('stStorageOldRemoved')}</div>
-          {errorKey && (
-            <div className="set-notice" data-tone="bad" style={{ margin: 0 }}>
-              <span className="set-notice__icon">
-                <AlertCircleIcon size={14} />
-              </span>
-              <span>{t(errorKey)}</span>
+    <ProfileScope id="storage-relocate-dialog">
+      <Modal
+        open={open}
+        title={t('stStorageMoveTitle')}
+        subtitle={t('stStorageMoveDesc')}
+        closeLabel={t('close')}
+        onClose={close}
+        footer={
+          phase === 'confirm' ? (
+            <div className="set-reloc-actions">
+              <Button variant="primary" size="md" onClick={() => confirm(true)}>
+                {t('stStorageMoveAndRestart')}
+              </Button>
+              <Button variant="default" size="md" onClick={() => confirm(false)}>
+                {t('stStorageStartEmpty')}
+              </Button>
             </div>
-          )}
-        </div>
-      )}
-
-      {phase === 'moving' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 12.5 }}>
-              {progress && progress.totalFiles > 0
-                ? t('stStorageMoveFiles', {
-                    files: progress.files,
-                    total: progress.totalFiles,
-                  })
-                : t('stStorageMovePreparing')}
-            </span>
-            {progress && progress.totalBytes > 0 && (
-              <span className="set-muted">
-                {formatBytes(progress.bytes)} / {formatBytes(progress.totalBytes)}
-              </span>
-            )}
+          ) : undefined
+        }
+      >
+        <div className="set-reloc-route">
+          <div className="set-reloc-box">
+            <div className="set-reloc-box__lbl">{t('stStorageFrom')}</div>
+            <div className="set-reloc-box__path" title={fromPath}>
+              <bdi>{fromPath}</bdi>
+            </div>
           </div>
-          <Meter value={ratio} tone="accent" />
-          <span className="set-muted">{t('stStorageMoveKeepOpen')}</span>
+          <span className="set-muted">→</span>
+          <div className="set-reloc-box" data-accent="true">
+            <div className="set-reloc-box__lbl">{t('stStorageTo')}</div>
+            <div className="set-reloc-box__path" title={displayTarget}>
+              <bdi>{displayTarget}</bdi>
+            </div>
+          </div>
         </div>
-      )}
 
-      {phase === 'restarting' && (
-        <div style={{ fontSize: 13, fontWeight: 500 }}>{t('stStorageRestarting')}</div>
-      )}
-    </Modal>
+        {phase === 'confirm' && <ConfirmDetails error={error} />}
+        {phase === 'moving' && <RelocateProgressLeaf />}
+        {phase === 'restarting' && (
+          <div style={{ fontSize: 13, fontWeight: 500 }}>{t('stStorageRestarting')}</div>
+        )}
+      </Modal>
+    </ProfileScope>
   );
 });

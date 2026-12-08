@@ -110,6 +110,11 @@ impl SearchController {
         self.lock_state().played_moment = urn;
     }
 
+    pub(crate) fn still_on_moment(&self, urn: &str) -> bool {
+        let guard = self.lock_state();
+        guard.mounted && guard.played_moment.as_deref() == Some(urn)
+    }
+
     pub(crate) fn moments_position(&self) -> (usize, bool) {
         let guard = self.lock_state();
         (guard.moments_index, guard.wave_continued)

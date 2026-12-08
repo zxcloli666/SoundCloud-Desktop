@@ -48,6 +48,11 @@
   gap: 16px;
 }
 
+.set-stack > .set-panel:nth-child(n + 3) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
+}
+
 .set-rail {
   position: sticky;
   top: 28px;

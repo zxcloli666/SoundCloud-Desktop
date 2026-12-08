@@ -81,6 +81,12 @@
   grid-template-columns: 168px minmax(0, 1fr);
   gap: 28px;
   align-items: start;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 540px;
+}
+
+.art-year-row:has(.art-albums-grid) {
+  contain-intrinsic-size: auto 224px;
 }
 
 .art-year-mark {

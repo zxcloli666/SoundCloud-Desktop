@@ -8,7 +8,6 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   Empty,
-  formatTime,
   HeadphonesIcon,
   imageProxyUrl,
   LayoutGridIcon,
@@ -23,6 +22,7 @@ import {
   VideoSlot,
   WaveIcon,
 } from '../ui';
+import { SearchMomentBar } from './SearchMomentBar';
 import './SearchMoments.css';
 import './SearchMomentsChrome.css';
 
@@ -163,11 +163,7 @@ export const SearchMoments = memo(function SearchMoments() {
                   >
                     {active.artist}
                   </button>
-                  <div className="sr-mo-window">
-                    <span>{formatTime(active.startMs / 1000)}</span>
-                    <span className="sr-mo-window__bar" />
-                    <span>{formatTime(active.endMs / 1000)}</span>
-                  </div>
+                  <SearchMomentBar urn={active.urn} startMs={active.startMs} endMs={active.endMs} />
                   <div className="sr-mo-acts">
                     <MomentLikeLeaf urn={active.urn} />
                     <button

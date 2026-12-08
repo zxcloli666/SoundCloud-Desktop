@@ -130,6 +130,9 @@ pub(crate) fn close_child_overlay(app: &App) -> bool {
         || app
             .state::<crate::ui_appearance::AppearanceController>()
             .close_theme_if_open(app)
+        || app
+            .state::<crate::ui_settings::RelocateController>()
+            .close_if_open()
 }
 
 pub(crate) fn close_dock_if_open(app: &App) -> bool {

@@ -90,6 +90,12 @@
   margin-bottom: 12px;
 }
 
+.set-reloc-actions {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
 .set-reloc-box {
   padding: 8px 10px;
   border: 1px solid var(--set-line);

@@ -1,12 +1,14 @@
 use std::sync::Arc;
 
-use sc_app::{Builder, Change};
+use sc_app::{App, Builder, Change, WINDOW_KEY};
 use sc_chat_app::{BADGE_KEY, Chat, ChatBadge, ChatState, STATUS_KEY};
 use sc_notify::BadgeState;
+use scd_badge::BadgeHandle;
 use scd_chat::DockHandle;
 use scd_settings::DesktopSettingsHandle;
 use scd_tray::TrayHandle;
 use serde::de::DeserializeOwned;
+use serde_json::Value;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::watch;
 use tokio::task::AbortHandle;
@@ -62,6 +64,33 @@ pub fn follow(app: &Builder, follow: Follow) -> AbortHandle {
                         Err(RecvError::Closed) => return,
                     }
                 }
+            }
+        })
+        .abort_handle()
+}
+
+pub fn reassert_on_focus(app: &App, badge: BadgeHandle) -> AbortHandle {
+    let mut bus = app.store().bus().subscribe();
+    let mut focused = app.window().get().focused;
+    let runtime = app.runtime().clone();
+    let app = app.clone();
+    runtime
+        .spawn(async move {
+            loop {
+                let now = match bus.recv().await {
+                    Ok(Change::Slice(slice)) if &*slice.key == WINDOW_KEY => slice
+                        .value
+                        .get("focused")
+                        .and_then(Value::as_bool)
+                        .unwrap_or_else(|| app.window().get().focused),
+                    Ok(_) => continue,
+                    Err(RecvError::Lagged(_)) => app.window().get().focused,
+                    Err(RecvError::Closed) => return,
+                };
+                if now && !focused {
+                    badge.reassert();
+                }
+                focused = now;
             }
         })
         .abort_handle()

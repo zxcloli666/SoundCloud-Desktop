@@ -1,7 +1,9 @@
 mod common;
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
+use sc_app::WindowState;
 use sc_notify::{Alert, Badge, BadgeState, Notifier, SoundKind};
 use scd_badge::{BadgeConfig, BadgeDriver, BadgeHandle};
 use scd_notify::{NotifyConfig, NotifyDriver, NotifyHandle, NotifyStatus, PreparedAlert};
@@ -104,4 +106,77 @@ async fn host_exposes_notify_and_badge_handles_and_forwards_window_attach() {
         &[unread, BadgeState::EMPTY]
     );
     assert_eq!(badge_driver.windows.lock().unwrap().as_slice(), &[0x55AA]);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn main_window_focus_reasserts_badge_once() {
+    let badge_driver = RecordingBadgeDriver::default();
+    let badge_for_host = badge_driver.clone();
+    let fixture = common::start_custom(
+        |_| {},
+        move |setup| {
+            setup.badge = BadgeConfig::custom(Box::new(badge_for_host));
+        },
+    )
+    .await;
+
+    let unread = BadgeState::from_counts(4, 1);
+    fixture.host.badge().set(unread);
+    assert_eq!(badge_driver.states.lock().unwrap().as_slice(), &[unread]);
+
+    fixture.host.set_window(WindowState {
+        visible: true,
+        focused: true,
+        fullscreen: false,
+    });
+    tokio::time::timeout(Duration::from_secs(3), async {
+        loop {
+            if badge_driver.states.lock().unwrap().len() >= 2 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("focus true should reassert badge");
+    assert_eq!(
+        badge_driver.states.lock().unwrap().as_slice(),
+        &[unread, unread]
+    );
+
+    fixture.host.set_window(WindowState {
+        visible: true,
+        focused: true,
+        fullscreen: true,
+    });
+    fixture.host.set_window(WindowState {
+        visible: true,
+        focused: false,
+        fullscreen: false,
+    });
+    tokio::time::sleep(Duration::from_millis(80)).await;
+    assert_eq!(
+        badge_driver.states.lock().unwrap().as_slice(),
+        &[unread, unread]
+    );
+
+    fixture.host.set_window(WindowState {
+        visible: true,
+        focused: true,
+        fullscreen: false,
+    });
+    tokio::time::timeout(Duration::from_secs(3), async {
+        loop {
+            if badge_driver.states.lock().unwrap().len() >= 3 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("second focus gain should reassert badge");
+    assert_eq!(
+        badge_driver.states.lock().unwrap().as_slice(),
+        &[unread, unread, unread]
+    );
 }

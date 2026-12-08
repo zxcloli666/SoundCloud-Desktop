@@ -104,7 +104,7 @@ impl Host {
         let server = Server::start(app.clone(), ui)
             .await
             .map_err(StartError::Server)?;
-        let host = Self {
+        let mut host = Self {
             app,
             server,
             dev_ui: dev_ui.map(str::to_owned),
@@ -141,6 +141,10 @@ impl Host {
                 fullscreen: false,
             });
         }
+        host.tasks.push(crate::chat_follow::reassert_on_focus(
+            &host.app,
+            host.badge.clone(),
+        ));
         Ok(host)
     }
 

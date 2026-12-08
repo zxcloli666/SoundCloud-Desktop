@@ -1,4 +1,4 @@
-use sc_app::App;
+use sc_app::{App, FileFilter, SaveSpec};
 use sc_diag_app::DiagReportResult;
 use sc_rpc::RpcError;
 use serde_json::{Value, json};
@@ -214,4 +214,22 @@ pub(crate) async fn check_updates(app: App, _: ()) -> Result<(), RpcError> {
             Err(err)
         }
     }
+}
+
+pub(crate) async fn pick_obs_txt(app: App, _: ()) -> Result<Option<String>, RpcError> {
+    let spec = SaveSpec {
+        title: None,
+        name: "now-playing.txt".to_owned(),
+        filter: Some(FileFilter::new(Some("Text".to_owned()), &["txt"])),
+        directory: None,
+    };
+    let picked = app.ports().picker.save(spec).await?;
+    let Some(path) = picked else {
+        return Ok(None);
+    };
+    let text = path.to_string_lossy().into_owned();
+    let _ = app
+        .dispatch("settings.desktop_patch", json!({ "obsTxtPath": text }))
+        .await;
+    Ok(Some(text))
 }

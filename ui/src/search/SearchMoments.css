@@ -165,10 +165,22 @@
 }
 
 .sr-mo-window__bar {
+  position: relative;
   flex: 1;
   height: 4px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-accent), rgb(var(--ink) / 0.14));
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.14);
+}
+
+.sr-mo-window__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
 }
 
 .sr-mo-acts {
