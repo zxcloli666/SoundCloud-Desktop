@@ -3987,6 +3987,7 @@ checksum = "d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c"
 dependencies = [
  "bitflags 2.13.2",
  "block2 0.6.2",
+ "libc",
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-core-graphics",
@@ -6247,6 +6248,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "scd-first-run"
+version = "9.1.0"
+dependencies = [
+ "dirs 6.0.0",
+ "image",
+ "libc",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "sc-i18n",
+ "scd-native-ui",
+ "scd-paint",
+ "scd-surface",
+ "serde",
+ "serde_json",
+ "sys-locale",
+ "tao",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "scd-host"
 version = "9.1.0"
 dependencies = [
@@ -6370,6 +6392,30 @@ dependencies = [
  "tokio",
  "tokio-tungstenite 0.28.0",
  "ts-rs",
+]
+
+[[package]]
+name = "scd-installer-windows"
+version = "9.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "dirs 6.0.0",
+ "image",
+ "sc-i18n",
+ "scd-autostart",
+ "scd-native-ui",
+ "scd-paint",
+ "scd-surface",
+ "serde",
+ "serde_json",
+ "tao",
+ "tar",
+ "tempfile",
+ "ureq 3.5.2",
+ "windows",
+ "windows-core",
+ "windows-registry",
+ "zstd 0.14.5",
 ]
 
 [[package]]
@@ -6579,6 +6625,7 @@ dependencies = [
  "sc-pay",
  "scd-boot",
  "scd-dialogs",
+ "scd-first-run",
  "scd-host",
  "scd-http",
  "scd-native-ui",

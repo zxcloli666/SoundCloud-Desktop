@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.soundcloud.desktop</id>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>SoundCloud Desktop</name>
+  <summary>Fast native desktop client for SoundCloud</summary>
+  <summary xml:lang="ru">Быстрый нативный клиент SoundCloud для компьютера</summary>
+
+  <developer id="app.getsoundcloud">
+    <name>SoundCloud Desktop</name>
+  </developer>
+
+  <description>
+    <p>SoundCloud Desktop is a native music player for SoundCloud with synchronized library browsing, custom themes, audio controls, and desktop integrations.</p>
+    <p xml:lang="ru">SoundCloud Desktop — нативный музыкальный плеер для SoundCloud с библиотекой, темами оформления, гибким управлением звуком и системными интеграциями.</p>
+    <ul>
+      <li>Full playback queue, equalizer, speed, pitch, crossfade, and sleep timer</li>
+      <li xml:lang="ru">Очередь воспроизведения, эквалайзер, скорость, высота тона, кроссфейд и таймер сна</li>
+      <li>Global media keys, system tray controls, Discord Rich Presence, and OBS overlay</li>
+      <li xml:lang="ru">Глобальные клавиши, трей, Discord Rich Presence и оверлей для OBS</li>
+      <li>Custom themes, wallpapers, CSS styling, and sc:// deep links</li>
+      <li xml:lang="ru">Темы, обои, пользовательский CSS и поддержка ссылок sc://</li>
+      <li>Built-in chat, voice assistant, and collaborative listening rooms</li>
+      <li xml:lang="ru">Встроенный чат, голосовой ассистент и совместное прослушивание</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">soundcloud-desktop.desktop</launchable>
+
+  <provides>
+    <binary>soundcloud-desktop</binary>
+    <mediatype>x-scheme-handler/sc</mediatype>
+  </provides>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>Music</category>
+    <category>Player</category>
+  </categories>
+
+  <keywords>
+    <keyword>soundcloud</keyword>
+    <keyword>music</keyword>
+    <keyword>audio</keyword>
+    <keyword>player</keyword>
+    <keyword>streaming</keyword>
+  </keywords>
+
+  <url type="homepage">https://getsoundcloud.app</url>
+  <url type="help">https://docs.getsoundcloud.app</url>
+  <url type="bugtracker">https://github.com/zxcloli666/SoundCloud-Desktop/issues</url>
+  <url type="vcs-browser">https://github.com/zxcloli666/SoundCloud-Desktop</url>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#ffb88c</color>
+    <color type="primary" scheme_preference="dark">#4a1d08</color>
+  </branding>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Home deck with playback waveform, queue, and wave controls</caption>
+      <image type="source" width="1280" height="800">https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/9.1.0/screenshot-home.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Search across tracks, lyrics, playlists, and artists</caption>
+      <image type="source" width="1280" height="800">https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/9.1.0/screenshot-search.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Personal library with SoundPrint taste breakdown and new releases</caption>
+      <image type="source" width="1280" height="800">https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/9.1.0/screenshot-library.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Appearance settings with themes, wallpapers, and custom CSS</caption>
+      <image type="source" width="1280" height="800">https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/9.1.0/screenshot-settings.png</image>
+    </screenshot>
+  </screenshots>
+
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">moderate</content_attribute>
+    <content_attribute id="social-info">mild</content_attribute>
+    <content_attribute id="social-audio">intense</content_attribute>
+    <content_attribute id="money-purchasing">mild</content_attribute>
+  </content_rating>
+
+  <releases>
+    <release version="9.1.0" date="2026-11-24">
+      <description>
+        <ul>
+          <li>Redesigned add-to-playlist window with search, multi-playlist selection, and start/end placement</li>
+          <li>Added Superlikes tab on the Home shelf</li>
+          <li>Added selectable app icons with the orange icon as the default</li>
+          <li>Fixed voice assistant crash on Windows with non-Latin user folder names</li>
+        </ul>
+      </description>
+    </release>
+    <release version="9.0.1" date="2026-11-24">
+      <description>
+        <ul>
+          <li>Unified Sound panel for effects, equalizer, speed, pitch, sleep timer, and loop controls</li>
+          <li>Added queue dock, crossfade curves, unlimited pins, and numbered downloads</li>
+          <li>Unified track rating component across all track lists and sidebar quick-access improvements</li>
+        </ul>
+      </description>
+    </release>
+    <release version="9.0.0" date="2026-11-23">
+      <description>
+        <ul>
+          <li>Redesigned Home deck, queue, settings, and quick-access pages with cover glow and wallpaper readability</li>
+          <li>Expanded voice assistant talk mode and improved speech recognition</li>
+          <li>Signed macOS builds with a permanent developer certificate</li>
+        </ul>
+      </description>
+    </release>
+    <release version="8.8.1" date="2026-11-15">
+      <description>
+        <ul>
+          <li>Improved subscription renewal handling and card re-linking flow</li>
+          <li>Fixed Windows credential migration and chat upload retry handling</li>
+        </ul>
+      </description>
+    </release>
+    <release version="8.8.0" date="2026-11-06">
+      <description>
+        <ul>
+          <li>Added direct media playback stability and network diagnostics improvements</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>

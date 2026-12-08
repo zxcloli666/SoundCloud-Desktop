@@ -22,11 +22,21 @@ fn main() {
     boot.log_deferred();
     let _ = rustls::crypto::ring::default_provider().install_default();
 
+    #[cfg(target_os = "macos")]
+    if scd_first_run::maybe_run_macos_move(&setup.data_dir, &args)
+        == scd_first_run::FirstRunOutcome::ExitForRelaunch
+    {
+        return;
+    }
+
     match setup.acquire_instance(&args) {
         Ok(true) => {}
         Ok(false) => return,
         Err(error) => panic!("single instance failed: {error}"),
     }
+    #[cfg(target_os = "linux")]
+    scd_first_run::maybe_run_appimage_integration(&setup.data_dir);
+
     let _ = scd_boot::webview_data::wipe_before_launch(
         &setup.cache_dir,
         &setup.local_data_dir,

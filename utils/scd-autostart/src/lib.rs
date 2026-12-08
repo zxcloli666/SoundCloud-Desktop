@@ -22,6 +22,10 @@ use ts_rs::TS;
 use crate::flag::Flag;
 
 pub use crate::rpc::{AutostartSetEnabledArgs, AutostartSetMinimizedArgs};
+#[cfg(target_os = "windows")]
+pub use crate::windows::{
+    remove_run_entry as remove_windows_run_entry, set_run_entry_for_exe as set_windows_run_entry,
+};
 
 pub const SLICE_KEY: &str = "autostart.state";
 pub const LOGIN_ARG: &str = "--autostart";
@@ -105,6 +109,10 @@ pub struct AutostartState {
 
 pub fn is_login_launch<S: AsRef<str>>(args: &[S]) -> bool {
     args.iter().any(|arg| arg.as_ref() == LOGIN_ARG)
+}
+
+pub fn windows_run_command(exe: &std::path::Path) -> String {
+    format!("\"{}\" {LOGIN_ARG}", exe.display())
 }
 
 #[derive(Clone)]
@@ -269,5 +277,18 @@ mod tests {
         assert!(is_login_launch(&["soundcloud-desktop", LOGIN_ARG]));
         assert!(!is_login_launch(&["soundcloud-desktop"]));
         assert!(!is_login_launch(&["soundcloud-desktop", "--autostart=1"]));
+    }
+
+    #[test]
+    fn windows_run_command_quotes_exe_with_login_arg() {
+        let cmd = windows_run_command(std::path::Path::new(
+            r"C:\Users\Alex\AppData\Local\soundcloud-desktop\soundcloud-desktop.exe",
+        ));
+        assert_eq!(
+            cmd,
+            format!(
+                r#""C:\Users\Alex\AppData\Local\soundcloud-desktop\soundcloud-desktop.exe" {LOGIN_ARG}"#
+            )
+        );
     }
 }
