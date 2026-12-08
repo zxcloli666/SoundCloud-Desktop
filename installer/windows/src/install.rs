@@ -175,9 +175,11 @@ pub fn run_install(
     };
 
     on_event(InstallProgressEvent::Shortcuts);
+    crate::log_line("[install] app and protocol keys");
     sys::write_app_reg_key(&config.install_dir).map_err(generic_err)?;
     sys::write_protocol_keys(&main_exe).map_err(generic_err)?;
 
+    crate::log_line("[install] uninstall entry");
     let installed_kb = (crate::dir_size_bytes(&config.install_dir) / 1024).max(1) as u32;
     sys::write_uninstall_key(&config.install_dir, &config.version, installed_kb)
         .map_err(generic_err)?;
@@ -185,6 +187,7 @@ pub fn run_install(
     apply_shortcuts(config, &main_exe, old_binary.as_deref())?;
 
     if !config.update_mode {
+        crate::log_line("[install] autostart");
         sys::set_autostart_enabled(&main_exe, config.start_with_windows).map_err(generic_err)?;
     }
 

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use windows::Win32::Foundation::PROPERTYKEY;
 use windows::Win32::System::Com::StructuredStorage::{
-    PROPVARIANT, PROPVARIANT_0, PROPVARIANT_0_0, PROPVARIANT_0_0_0,
+    PROPVARIANT, PROPVARIANT_0, PROPVARIANT_0_0, PROPVARIANT_0_0_0, PropVariantClear,
 };
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
@@ -18,9 +18,9 @@ use windows::Win32::UI::Shell::{
     FOLDERID_Programs, FOLDERID_RoamingAppData, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS,
     FileOpenDialog, IApplicationDestinations, ICustomDestinationList, IFileOpenDialog, IShellItem,
     IShellLinkW, IStartMenuPinnedList, KF_FLAG_DEFAULT, SHCreateItemFromParsingName,
-    SHGetKnownFolderPath, SIGDN_FILESYSPATH, ShellLink, StartMenuPin,
+    SHGetKnownFolderPath, SHStrDupW, SIGDN_FILESYSPATH, ShellLink, StartMenuPin,
 };
-use windows::core::{GUID, HSTRING, Interface, PWSTR};
+use windows::core::{GUID, HSTRING, Interface};
 
 use crate::{BUNDLE_ID, PRODUCT_NAME};
 
@@ -161,6 +161,7 @@ fn create_shortcut(link: &Path, exe_path: &Path) -> Result<(), String> {
     if let Some(parent) = link.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
+    crate::log_line(format!("[shortcut] {}", link.display()));
     in_com(|| create_shortcut_inner(link, exe_path)).map_err(|e| e.to_string())
 }
 
@@ -174,24 +175,25 @@ fn create_shortcut_inner(link: &Path, exe_path: &Path) -> windows::core::Result<
         shell.SetIconLocation(&HSTRING::from(exe_path), 0)?;
     }
     let props: IPropertyStore = shell.cast()?;
-    let mut wide_id = crate::win::to_wide(std::ffi::OsStr::new(BUNDLE_ID));
-    let propvar = PROPVARIANT {
+    let app_id = unsafe { SHStrDupW(&HSTRING::from(BUNDLE_ID)) }?;
+    let mut propvar = PROPVARIANT {
         Anonymous: PROPVARIANT_0 {
             Anonymous: ManuallyDrop::new(PROPVARIANT_0_0 {
                 vt: VT_LPWSTR,
                 wReserved1: 0,
                 wReserved2: 0,
                 wReserved3: 0,
-                Anonymous: PROPVARIANT_0_0_0 {
-                    pwszVal: PWSTR(wide_id.as_mut_ptr()),
-                },
+                Anonymous: PROPVARIANT_0_0_0 { pwszVal: app_id },
             }),
         },
     };
-    unsafe {
-        props.SetValue(&PKEY_APP_USER_MODEL_ID, &propvar)?;
-        props.Commit()?;
-    }
+    let stored = unsafe {
+        props
+            .SetValue(&PKEY_APP_USER_MODEL_ID, &propvar)
+            .and_then(|()| props.Commit())
+    };
+    let _ = unsafe { PropVariantClear(&mut propvar) };
+    stored?;
     let file: IPersistFile = shell.cast()?;
     unsafe { file.Save(&HSTRING::from(link), true) }
 }
