@@ -1,6 +1,6 @@
 # scd-hotkeys
 
-Desktop global keyboard shortcut manager: parses, validates, and canonicalizes accelerators (`Control|Alt|Shift|Super` + Web `KeyboardEvent.code`), registers/unregisters the 9 playback `HotkeyAction`s plus an optional voice push-to-talk key (`VoiceKeyEvent::{Pressed, Released}`), supports temporary suspension while recording bindings, and publishes `hotkeys.status` and `hotkeys.*` RPCs. Does not persist bindings (`scd-settings` owns them; caller calls `handle.apply(enabled, &bindings)`), run playback actions directly, or support Wayland global shortcuts (reports `HotkeyBackend::Wayland`).
+Desktop global keyboard shortcut manager: parses, validates, and canonicalizes accelerators (`Control|Alt|Shift|Super` + Web `KeyboardEvent.code`), registers/unregisters 12 `HotkeyAction`s (9 playback + 3 mini-player) plus an optional voice push-to-talk key (`VoiceKeyEvent::{Pressed, Released}`), supports forced registration (`set_forced_actions`) and temporary suspension while recording bindings, and publishes `hotkeys.status` and `hotkeys.*` RPCs. Does not persist bindings (`scd-settings` owns them; caller calls `handle.apply(enabled, &bindings)`), run playback actions directly, or support Wayland global shortcuts (reports `HotkeyBackend::Wayland`).
 
 ## Wire it
 
@@ -18,7 +18,7 @@ let hotkeys = scd_hotkeys::register(
 
 ## Owns
 
-- Slice: `hotkeys.status` (`HotkeysStatus { backend, suspended, statuses }` for `playPause`, `next`, `prev`, `volumeUp`, `volumeDown`, `mute`, `like`, `seekForward`, `seekBack`).
+- Slice: `hotkeys.status` (`HotkeysStatus { backend, suspended, statuses }` for `playPause`, `next`, `prev`, `volumeUp`, `volumeDown`, `mute`, `like`, `seekForward`, `seekBack`, `miniPlayerToggle`, `miniPlayerMode`, `miniPlayerClickThrough`).
 - RPC methods (3): `hotkeys.status`, `hotkeys.set_suspended`, `hotkeys.validate`.
 - Broadcast channel (`HotkeysHandle::voice_events()`): `VoiceKeyEvent::{Pressed, Released}` (capacity 32).
 - No families, `sc-app` events, streams, routes, or `sc-store` docs.

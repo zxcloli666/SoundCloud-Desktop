@@ -183,6 +183,33 @@ impl PlatformSurface {
 
     pub(crate) fn set_visible(&mut self, _visible: bool) {}
 
+    pub(crate) fn sync_gtk_mode(&self, window: &Window, mode: WindowMode) {
+        if matches!(self.backend, Backend::X11(_)) {
+            let overlay = mode == WindowMode::OverlayNoFocus;
+            window.set_always_on_top(overlay);
+            window.set_visible_on_all_workspaces(overlay);
+            window.set_focusable(!overlay);
+        }
+    }
+
+    pub(crate) fn sync_gtk_window(&self, window: &Window, mode: WindowMode, visible: bool) {
+        if matches!(self.backend, Backend::X11(_)) {
+            let overlay = mode == WindowMode::OverlayNoFocus;
+            window.set_focusable(!overlay);
+            if visible {
+                window.set_always_on_top(overlay);
+                window.set_visible_on_all_workspaces(overlay);
+            }
+            window.set_visible(visible);
+            if visible {
+                window.set_always_on_top(overlay);
+                window.set_visible_on_all_workspaces(overlay);
+            }
+        } else {
+            window.set_visible(visible);
+        }
+    }
+
     pub(crate) fn capabilities(&self) -> SurfaceCapabilities {
         match &self.backend {
             Backend::X11(x) => x.capabilities(),

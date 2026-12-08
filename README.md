@@ -344,7 +344,7 @@ cargo test --workspace --locked
 Desktop-only Rust crates of the rewrite (no workspace crate depends on Tauri). Shared cross-platform crates live in [SoundCloud-Core](https://github.com/zxcloli666/SoundCloud-Core). See [docs/rewrite-dev.md](docs/rewrite-dev.md) for running the local dev bridge.
 
 - [`host/`](host) (`scd-host`): composes `sc-app` with all Core and `scd-*` modules, runs desktop UI view-model slices, manages lifecycle and drag-and-drop fanout, starts `scd-http`, and ships the `scd-host-dev` browser binary.
-- [`shell/native/`](shell/native) (`scd-shell-native`): native `tao` + `wry` shell (`soundcloud-desktop` and `scd-native-dev`) that opens the main window (dropping the main webview when hidden to tray), tray popover, custom tray menu, and payment webview against `scd-http`, implements `sc_app::Window` and `sc_pay::PayWindow`, and forwards OS window/drop/open events to `host/`.
+- [`shell/native/`](shell/native) (`scd-shell-native`): native `tao` + `wry` shell (`soundcloud-desktop` and `scd-native-dev`) that opens the main window (dropping the main webview when hidden to tray), native mini-player, custom tray menu, and payment webview against `scd-http`, implements `sc_app::Window` and `sc_pay::PayWindow`, and forwards OS window/drop/open events to `host/`.
 - [`installer/windows/`](installer/windows) (`scd-installer-windows`): native Windows installer (`soundcloud-setup`) and uninstaller (`soundcloud-uninstall`) on `scd-paint`/`scd-surface`/`scd-native-ui`, embedding a zstd-compressed payload from `SCD_SETUP_PAYLOAD_DIR`, keeping NSIS/updater flag and registry compatibility, and bootstrapping WebView2 with Microsoft Authenticode verification.
 - [`installer/linux/`](installer/linux): AppStream metadata (`com.soundcloud.desktop.metainfo.xml`) and 1280x800 PNG store screenshots (`screenshots/`).
 - [`ui/`](ui): React 19 + Vite + TypeScript renderer subscribing to slices over `/ws` and calling `/rpc/<method>`.
@@ -366,6 +366,7 @@ Desktop-only Rust crates of the rewrite (no workspace crate depends on Tauri). S
 | [`scd-instance`](utils/scd-instance/README.md) | Single-instance lock, authenticated loopback arg handoff, `sc://` URL scheme registration, and safe-mode flag |
 | [`scd-keychain`](utils/scd-keychain/README.md) | OS keychain plus `0600` file-vault fallback implementing `sc_chat::KeyStore` and `sc_chat_runtime::Vault` |
 | [`scd-media-keys`](utils/scd-media-keys/README.md) | OS Now Playing and media keys over `souvlaki` (macOS, Windows SMTC, Linux MPRIS) with `HeadsetHook` |
+| [`scd-miniplayer`](utils/scd-miniplayer/README.md) | Native mini-player scene, named layout slots, normal/game modes, click-through indicator, and per-monitor placement |
 | [`scd-native-ui`](utils/scd-native-ui/README.md) | Reusable `scd-paint` widget and dialog kit: theme tokens, font/cover loaders, Lucide icons, focus traversal, widgets, and shared dialog primitives |
 | [`scd-netprobe`](utils/scd-netprobe/README.md) | Desktop `sc_net::SystemProxy` and `sc_netcheck::NetProbe` (OS proxy, TCP info, VPN, DPI/process probes) |
 | [`scd-notify`](utils/scd-notify/README.md) | Desktop `sc_notify::Notifier` for macOS `UNUserNotificationCenter`, Windows WinRT toasts, and Linux D-Bus |
@@ -377,7 +378,7 @@ Desktop-only Rust crates of the rewrite (no workspace crate depends on Tauri). S
 | [`scd-surface`](utils/scd-surface/README.md) | Transparent `tao` OS window and per-pixel alpha presentation layer for `scd-paint` with native backdrop materials, click-through, and AccessKit |
 | [`scd-themes`](utils/scd-themes/README.md) | Community theme catalog, CSS/SVG sanitization, 20 s trial, crash sentinel, custom assets/fonts, and look vars |
 | [`scd-transcode`](utils/scd-transcode/README.md) | Desktop `sc_cache::Transcoder` over `ffmpeg` (auto-acquire, `.m4a` remux/encode, duration probe, tagged export) |
-| [`scd-tray`](utils/scd-tray/README.md) | System tray icon/menu, close-to-tray policy, mini-player popover placement, custom menu panel, and taskbar buttons |
+| [`scd-tray`](utils/scd-tray/README.md) | System tray icon/menu, close-to-tray policy, shared tray anchor placement, custom menu panel, and taskbar buttons |
 | [`scd-updater`](utils/scd-updater/README.md) | Signed manifest update checker, minisign verification, stall-checked download, and per-install-kind installer |
 | [`scd-wallpaper`](utils/scd-wallpaper/README.md) | Local/online wallpaper manager, OS desktop-wallpaper following, slideshow rotation, and `/m/wallpapers` route |
 | [`scd-voice-agent`](utils/voice/scd-voice-agent/README.md) | Host voice assistant: persistence, `voice-engine` lifecycle, models, hotkeys, headset hook, executor, and LLM chat |

@@ -120,4 +120,13 @@ impl MiniPlayerState {
             .paint
             .paint(surface, &mut self.controller, model, is_clock_tick);
     }
+
+    pub(crate) fn handle_redraw(&mut self) {
+        if !self.visible {
+            return;
+        }
+        if let Some(surface) = self.surface.as_mut() {
+            self.paint.present_full(surface);
+        }
+    }
 }

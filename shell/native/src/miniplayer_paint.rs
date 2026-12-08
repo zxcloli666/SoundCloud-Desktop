@@ -240,6 +240,12 @@ impl MiniPlayerPaintState {
         Some(scene)
     }
 
+    pub(crate) fn present_full(&self, surface: &mut SurfaceWindow) {
+        if let Err(error) = surface.present_renderer(&self.renderer, None) {
+            tracing::warn!(%error, "native mini-player expose present failed");
+        }
+    }
+
     fn request_cover(&mut self, url: &str, px: u32, proxy: &EventLoopProxy<UserEvent>) {
         let src = cover_source(url);
         let ready_proxy = proxy.clone();

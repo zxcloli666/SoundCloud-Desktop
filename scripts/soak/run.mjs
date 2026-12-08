@@ -1,20 +1,25 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { formatSummary, runActive } from './active_mode.mjs';
 import { renderActiveCharts, renderShellCharts } from './chart.mjs';
 import { diffHeapSnapshots } from './heap.mjs';
+import { runMiniPlayerMode } from './miniplayer_mode.mjs';
 import { runShellMode } from './shell_mode.mjs';
 
-const DEFAULT_OUT = '/Users/loli/Developer/SoundCloud/.desktop-rewrite/soak';
+const DEFAULT_OUT = fileURLToPath(new URL('../../target/soak', import.meta.url));
 const STRING_COLS = new Set(['timestamp', 'route', 'phase', 'metric_kind']);
 
 function parseArgs(argv) {
   const mode = argv[0];
   const opts = {
     mode,
-    durationSec: 900,
-    intervalSec: 60,
+    durationSec: mode === 'miniplayer' ? 600 : 900,
+    pauseSec: 60,
+    intervalSec: mode === 'miniplayer' ? 5 : 60,
     warmupMin: 15,
+    miniMode: 'game',
+    miniLook: 'compact',
     outDir: DEFAULT_OUT,
     name: '',
     previewBin: '',
@@ -29,8 +34,11 @@ function parseArgs(argv) {
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--duration') opts.durationSec = Number(argv[++i]);
+    else if (a === '--pause') opts.pauseSec = Number(argv[++i]);
     else if (a === '--interval') opts.intervalSec = Number(argv[++i]);
     else if (a === '--warmup') opts.warmupMin = Number(argv[++i]);
+    else if (a === '--mini-mode') opts.miniMode = argv[++i];
+    else if (a === '--mini-look') opts.miniLook = argv[++i];
     else if (a === '--out-dir') opts.outDir = resolve(argv[++i]);
     else if (a === '--name') opts.name = argv[++i];
     else if (a === '--preview-bin') opts.previewBin = resolve(argv[++i]);
@@ -83,6 +91,7 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.mode === 'active') await runActive(opts);
   else if (opts.mode === 'tray' || opts.mode === 'idle') await runShellMode(opts);
+  else if (opts.mode === 'miniplayer') await runMiniPlayerMode(opts);
   else if (opts.mode === 'analyze') runAnalyze(opts);
   else if (opts.mode === 'diff-heaps') {
     const [a, b] = opts.positional;
@@ -90,7 +99,7 @@ async function main() {
     console.log(diffHeapSnapshots(a, b).text);
   } else {
     console.error(
-      'Usage: node scripts/soak/run.mjs <active|tray|idle|analyze|diff-heaps> [--duration <sec>] [--interval <sec>] [--warmup <min>] [--out-dir <dir>] [--name <prefix>] [--preview-bin <path>] [--shell-bin <path>] [--brave <path>]',
+      'Usage: node scripts/soak/run.mjs <active|tray|idle|miniplayer|analyze|diff-heaps> [--duration <sec>] [--pause <sec>] [--interval <sec>] [--warmup <min>] [--mini-mode <game|normal>] [--mini-look <compact|full>] [--out-dir <dir>] [--name <prefix>] [--preview-bin <path>] [--shell-bin <path>] [--brave <path>]',
     );
     process.exit(1);
   }

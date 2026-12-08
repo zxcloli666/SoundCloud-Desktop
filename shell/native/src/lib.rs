@@ -256,6 +256,9 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                     main_win.show(&mut web_context, &host, &proxy, &rt_handle);
                 }
             }
+            Event::RedrawRequested(window_id) if windows.miniplayer.owns(window_id) => {
+                windows.miniplayer.handle_redraw();
+            }
             Event::LoopDestroyed => windows.shutdown(&host),
             _ => {}
         }
