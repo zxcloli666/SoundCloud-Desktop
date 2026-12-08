@@ -9,6 +9,7 @@ use objc2_app_kit::NSView;
 use objc2_foundation::{MainThreadMarker, NSObjectProtocol, NSRunLoop, NSRunLoopCommonModes};
 use objc2_quartz_core::{CADisplayLink, CAFrameRateRange};
 
+use crate::pacer::TimerPacer;
 use crate::types::{SurfaceEvent, SurfaceEventSink};
 
 const TICK_TOLERANCE: Duration = Duration::from_millis(2);
@@ -116,6 +117,7 @@ enum PacerBackend {
         raw_state: *const Mutex<CvState>,
         running: bool,
     },
+    Timer(TimerPacer),
 }
 
 pub(crate) struct MacFramePacer {
@@ -124,6 +126,11 @@ pub(crate) struct MacFramePacer {
 
 impl MacFramePacer {
     pub(crate) fn new(view: &NSView, sink: SurfaceEventSink, mtm: MainThreadMarker) -> Self {
+        if std::env::var("SCD_SURFACE_PACER").as_deref() == Ok("timer") {
+            return Self {
+                backend: PacerBackend::Timer(TimerPacer::new(sink)),
+            };
+        }
         let sel_dl = sel!(displayLinkWithTarget:selector:);
         if view.respondsToSelector(sel_dl) {
             let target = DisplayLinkTarget::new(sink, mtm);
@@ -167,6 +174,36 @@ impl MacFramePacer {
         match &self.backend {
             PacerBackend::Ca { .. } => "macos-cadisplaylink",
             PacerBackend::Cv { .. } => "macos-cvdisplaylink",
+            PacerBackend::Timer(_) => "timer",
+        }
+    }
+
+    pub(crate) fn rebind(&mut self, view: &NSView) {
+        if let PacerBackend::Ca {
+            link,
+            target,
+            last_fps,
+        } = &mut self.backend
+        {
+            let pending = target.ivars().deadline.get();
+            let fps = *last_fps;
+            link.setPaused(true);
+            link.invalidate();
+            let next_link =
+                unsafe { view.displayLinkWithTarget_selector(target, sel!(onDisplayLinkTick:)) };
+            let run_loop = NSRunLoop::mainRunLoop();
+            unsafe {
+                next_link.addToRunLoop_forMode(&run_loop, NSRunLoopCommonModes);
+            }
+            if fps > 0.5 {
+                next_link.setPreferredFrameRateRange(CAFrameRateRange::new(
+                    fps.min(30.0),
+                    fps,
+                    fps,
+                ));
+            }
+            next_link.setPaused(pending.is_none());
+            *link = next_link;
         }
     }
 
@@ -218,6 +255,7 @@ impl MacFramePacer {
                     }
                 }
             }
+            PacerBackend::Timer(pacer) => pacer.set_deadline(next_deadline),
         }
     }
 }
@@ -250,6 +288,7 @@ impl Drop for MacFramePacer {
                     drop(Arc::from_raw(*raw_state));
                 }
             }
+            PacerBackend::Timer(_) => {}
         }
     }
 }

@@ -11,6 +11,7 @@ mod css_token_types;
 pub mod css_tokens;
 mod css_tokens_scan;
 pub mod custom_assets;
+mod dev_watch;
 pub mod files;
 mod files_download;
 mod follow;
@@ -21,6 +22,8 @@ pub mod legacy;
 pub mod look;
 mod manager;
 pub mod media;
+pub mod mini_player;
+mod mini_player_sync;
 mod ops;
 mod pickers;
 pub mod probe;
@@ -28,6 +31,7 @@ mod publish;
 pub mod records;
 mod rpc;
 pub mod rules;
+mod rules_json;
 mod safe_mode;
 pub mod seams;
 pub mod sentinel;
@@ -40,6 +44,7 @@ mod verify;
 #[cfg(test)]
 mod tests;
 
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -57,8 +62,12 @@ pub use crate::custom_assets::{CSS_ASSETS_ROUTE, CSS_ASSETS_URL_PREFIX};
 pub use crate::fonts::{FONTS_ROUTE, FONTS_URL_PREFIX};
 pub use crate::handle::ThemesHandle;
 pub use crate::media::{
-    THEME_FILES_ROUTE, THEME_FILES_URL_PREFIX, THEME_PREVIEWS_ROUTE, THEME_PREVIEWS_URL_PREFIX,
+    THEME_DEV_ROUTE, THEME_DEV_URL_PREFIX, THEME_FILES_ROUTE, THEME_FILES_URL_PREFIX,
+    THEME_PREVIEWS_ROUTE, THEME_PREVIEWS_URL_PREFIX, mini_preview_game_url, mini_preview_url,
     preview_url,
+};
+pub use crate::mini_player::{
+    ActiveMiniPlayerSlice, LoadedMiniPlayerTheme, MINI_PLAYER_KEY, MiniPlayerTheme,
 };
 pub use crate::safe_mode::PanicResult;
 pub use crate::slices::{
@@ -82,6 +91,7 @@ pub struct ThemesConfig {
     pub trial_secs: u32,
     pub sentinel_settle: Duration,
     pub background_sync: bool,
+    pub dev_theme_dir: Option<PathBuf>,
 }
 
 impl ThemesConfig {
@@ -95,6 +105,7 @@ impl ThemesConfig {
             trial_secs: DEFAULT_TRIAL_SECS,
             sentinel_settle: DEFAULT_SENTINEL_SETTLE,
             background_sync: true,
+            dev_theme_dir: None,
         }
     }
 
@@ -122,6 +133,11 @@ impl ThemesConfig {
         self.sentinel_settle = settle;
         self
     }
+
+    pub fn with_dev_theme_dir(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.dev_theme_dir = Some(dir.into());
+        self
+    }
 }
 
 impl Default for ThemesConfig {
@@ -147,7 +163,11 @@ pub fn register(
     let picker = app.ports().picker.clone();
 
     media::register_routes(app, &data_dir);
+    if let Some(dev_dir) = config.dev_theme_dir.as_deref() {
+        media::register_dev_route(app, dev_dir);
+    }
 
+    let dev_theme_dir = config.dev_theme_dir.clone();
     let (manager, stop_rx) = ThemesManager::init(
         app,
         store,
@@ -155,6 +175,7 @@ pub fn register(
             data_dir,
             app_version,
             raw_base: config.raw_base,
+            dev_theme_dir: dev_theme_dir.clone(),
             fetcher,
             clock: Arc::clone(&clock),
             picker,
@@ -169,6 +190,9 @@ pub fn register(
     media::register_preview_route(app, Arc::clone(&manager));
 
     follow::spawn_watcher(app, Arc::downgrade(&manager), instance, stop_rx.clone());
+    if let Some(dir) = dev_theme_dir {
+        dev_watch::spawn_dev_watcher(app, Arc::downgrade(&manager), dir, stop_rx.clone());
+    }
     if config.background_sync {
         follow::spawn_scheduler(
             app,

@@ -1,13 +1,14 @@
 use scd_native_ui::{UiIcon, WidgetCtx, icon_layer};
 use scd_paint::{
     AccessibilityInfo, AccessibilityRole, Border, CornerRadii, FontWeight, Layer, LayerKind,
-    LayerStyle, Paint, Rect, StateOverride, TextAlign,
+    LayerStyle, Paint, Palette, Rect, StateOverride, TextAlign,
 };
 
 use crate::i18n::text;
 use crate::model::MiniPlayerModel;
 use crate::scene::colors::DeckColors;
 use crate::scene::style::mono_text;
+use crate::slot_style::{resolve_color_ref_or, sample_paint_at};
 use crate::slots::{MiniPlayerLayout, SlotId, VOLUME_SEGMENTS};
 
 pub(crate) fn draw_full_volume(
@@ -15,66 +16,106 @@ pub(crate) fn draw_full_volume(
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
     hovered: bool,
     opacity: f32,
 ) -> (Option<Rect>, Option<Rect>) {
-    let Some(bay) = layout.rect(SlotId::Volume) else {
+    let Some(bay_slot) = layout.slot(SlotId::Volume) else {
         return (None, None);
     };
+    let bay = bay_slot.rect;
+    let bay_ov = &bay_slot.style;
+    let light_perf = model.perf_mode == scd_settings::PerfMode::Light;
     let muted = model.volume == 0;
     let hi = hovered && !model.click_through;
-    let bg = if hi {
-        ctx.tokens.accent.with_alpha(0.08)
+    let fill = if hi {
+        bay_ov
+            .hover
+            .as_ref()
+            .and_then(|h| h.fill.clone())
+            .unwrap_or_else(|| Paint::Solid(ctx.tokens.accent.with_alpha(0.08).into()))
     } else {
-        dc.bay_bg
+        bay_ov
+            .fill
+            .clone()
+            .unwrap_or_else(|| Paint::Solid(dc.bay_bg.into()))
     };
     let border = if hi {
-        ctx.tokens.accent.with_alpha(0.44)
+        bay_ov
+            .hover
+            .as_ref()
+            .and_then(|h| h.border.clone())
+            .or_else(|| Some(Border::solid(1.0, ctx.tokens.accent.with_alpha(0.44))))
     } else {
-        dc.bay_border
+        bay_ov
+            .border
+            .clone()
+            .or_else(|| Some(Border::solid(1.0, dc.bay_border)))
     };
     ctx.scene.layers.push(
         Layer::new(
             SlotId::Volume.as_str(),
             LayerKind::RoundedRect {
                 rect: bay,
-                radii: CornerRadii::uniform(8.0),
-                fill: Paint::Solid(bg.into()),
-                border: Some(Border::solid(1.0, border)),
+                radii: bay_ov.radii.unwrap_or(CornerRadii::uniform(8.0)),
+                fill,
+                border,
             },
         )
         .with_style(LayerStyle {
-            opacity,
+            opacity: opacity * bay_ov.opacity.unwrap_or(1.0),
+            shadows: if light_perf {
+                Vec::new()
+            } else {
+                bay_ov.shadows.clone()
+            },
+            glows: if light_perf {
+                Vec::new()
+            } else {
+                bay_ov.glows.clone()
+            },
             ..LayerStyle::default()
         }),
     );
 
-    if let Some(mute_rect) = layout.rect(SlotId::VolumeMute) {
+    if let Some(mute_slot) = layout.slot(SlotId::VolumeMute) {
+        let mute_rect = mute_slot.rect;
         let lbl = text(model.lang, if muted { "unmute" } else { "mute" });
         let mut btn = Layer::new(
             SlotId::VolumeMute.as_str(),
             LayerKind::RoundedRect {
                 rect: mute_rect,
-                radii: CornerRadii::uniform(5.0),
-                fill: Paint::None,
-                border: None,
+                radii: mute_slot.style.radii.unwrap_or(CornerRadii::uniform(5.0)),
+                fill: mute_slot.style.fill.clone().unwrap_or(Paint::None),
+                border: mute_slot.style.border.clone(),
             },
         );
         if !model.click_through {
             btn = btn.with_interactive(AccessibilityInfo::new(AccessibilityRole::Button, &lbl));
-            btn.hover_style = Some(StateOverride {
-                fill: Some(Paint::Solid(dc.key_hover.into())),
-                ..StateOverride::default()
-            });
+            btn.hover_style =
+                Some(
+                    mute_slot
+                        .style
+                        .hover
+                        .clone()
+                        .unwrap_or_else(|| StateOverride {
+                            fill: Some(Paint::Solid(dc.key_hover.into())),
+                            ..StateOverride::default()
+                        }),
+                );
         }
         ctx.scene.layers.push(btn);
 
-        let tint = if muted {
+        let base_tint = if muted {
             ctx.tokens.bad
         } else if hi {
             ctx.tokens.text
         } else {
-            ctx.tokens.ink.with_alpha(0.72)
+            resolve_color_ref_or(
+                mute_slot.style.fg.as_ref(),
+                pal,
+                ctx.tokens.ink.with_alpha(0.72),
+            )
         };
         ctx.scene.layers.push(icon_layer(
             "vol-mute-ic",
@@ -85,12 +126,14 @@ pub(crate) fn draw_full_volume(
                 13.0,
             ),
             volume_icon(model.volume),
-            tint.with_alpha(opacity),
+            base_tint.with_alpha(opacity),
         ));
     }
 
-    let meter_rect = layout.rect(SlotId::VolumeMeter);
-    if let Some(meter) = meter_rect {
+    let meter_slot = layout.slot(SlotId::VolumeMeter);
+    let meter_rect = meter_slot.map(|s| s.rect);
+    if let Some(slot) = meter_slot {
+        let meter = slot.rect;
         let mut a11y =
             AccessibilityInfo::new(AccessibilityRole::Slider, text(model.lang, "volume"));
         a11y.value = Some(format!("{}%", model.volume));
@@ -121,8 +164,17 @@ pub(crate) fn draw_full_volume(
             let sx = meter.x + idx as f32 * (seg_w + gap);
             let sy = meter.y + (meter.height - sh) * 0.5;
             let on = idx < lit;
+            let t = idx as f32 / (VOLUME_SEGMENTS.saturating_sub(1).max(1) as f32);
             let color = if on {
-                if hi { ctx.tokens.accent } else { dc.vol_seg_on }
+                if hi {
+                    ctx.tokens.accent
+                } else if let Some(p) = &slot.style.bar_fill {
+                    sample_paint_at(p, pal, t, dc.vol_seg_on)
+                } else {
+                    dc.vol_seg_on
+                }
+            } else if let Some(p) = &slot.style.track_fill {
+                sample_paint_at(p, pal, t, dc.vol_seg_idle)
             } else {
                 dc.vol_seg_idle
             };
@@ -138,7 +190,7 @@ pub(crate) fn draw_full_volume(
         }
     }
 
-    if let Some(val_rect) = layout.rect(SlotId::VolumeValue) {
+    if let Some(val_slot) = layout.slot(SlotId::VolumeValue) {
         let disp = if model.volume < 10 {
             format!("0{}", model.volume)
         } else {
@@ -149,17 +201,21 @@ pub(crate) fn draw_full_volume(
         } else if hi {
             ctx.tokens.accent
         } else {
-            ctx.tokens.ink.with_alpha(0.72)
+            resolve_color_ref_or(
+                val_slot.style.fg.as_ref(),
+                pal,
+                ctx.tokens.ink.with_alpha(0.72),
+            )
         };
         ctx.scene.layers.push(mono_text(
             SlotId::VolumeValue.as_str(),
             &disp,
-            val_rect,
-            10.0,
-            FontWeight(650),
+            val_slot.rect,
+            val_slot.style.font_size.unwrap_or(10.0),
+            FontWeight(val_slot.style.font_weight.unwrap_or(650)),
             fg.with_alpha(opacity),
             TextAlign::Right,
-            0.0,
+            val_slot.style.letter_spacing.unwrap_or(0.0),
         ));
     }
 
@@ -171,8 +227,10 @@ pub(crate) fn draw_compact_volume(
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
 ) -> Option<Rect> {
-    let vol = layout.rect(SlotId::Volume)?;
+    let slot = layout.slot(SlotId::Volume)?;
+    let vol = slot.rect;
     let opacity = if model.click_through { 0.78 } else { 1.0 };
     ctx.scene.layers.push(Layer::new(
         "gm-vol-div",
@@ -204,7 +262,7 @@ pub(crate) fn draw_compact_volume(
     let fg = if model.volume == 0 {
         ctx.tokens.bad
     } else {
-        ctx.tokens.ink.with_alpha(0.54)
+        resolve_color_ref_or(slot.style.fg.as_ref(), pal, ctx.tokens.ink.with_alpha(0.54))
     }
     .with_alpha(opacity);
     let text_str = model.volume.to_string();

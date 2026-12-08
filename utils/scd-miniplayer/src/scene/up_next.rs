@@ -1,40 +1,63 @@
 use scd_native_ui::{UiIcon, WidgetCtx, icon_layer, text_layer};
 use scd_paint::{
     AccessibilityInfo, AccessibilityRole, Border, ClipShape, CornerRadii, FontWeight, ImageFit,
-    Layer, LayerKind, LayerStyle, Paint, Rect, StateOverride, TextAlign,
+    Layer, LayerKind, LayerStyle, Paint, Palette, Rect, StateOverride, TextAlign,
 };
 
 use crate::i18n::text;
 use crate::model::MiniPlayerModel;
 use crate::scene::colors::DeckColors;
 use crate::scene::style::mono_text;
+use crate::slot_style::resolve_color_ref_or;
 use crate::slots::{MiniPlayerLayout, SlotId};
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn draw_up_next(
     ctx: &mut WidgetCtx<'_>,
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
     cover_key: Option<&str>,
     cover_is_svg: bool,
     opacity: f32,
 ) {
-    let Some(rect) = layout.rect(SlotId::UpNext) else {
+    let Some(slot) = layout.slot(SlotId::UpNext) else {
         return;
     };
+    let rect = slot.rect;
+    let ov = &slot.style;
+    let light_perf = model.perf_mode == scd_settings::PerfMode::Light;
+    let radii = ov.radii.unwrap_or(CornerRadii::uniform(8.0));
+    let bg_fill = ov
+        .fill
+        .clone()
+        .unwrap_or_else(|| Paint::Solid(dc.upnext_bg.into()));
+    let bg_border = ov
+        .border
+        .clone()
+        .or_else(|| Some(Border::solid(1.0, dc.upnext_border)));
+    let kicker_color = resolve_color_ref_or(
+        ov.secondary_fg.as_ref(),
+        pal,
+        ctx.tokens.ink.with_alpha(0.42),
+    );
+    let title_color = resolve_color_ref_or(ov.fg.as_ref(), pal, ctx.tokens.ink.with_alpha(0.86));
+    let eff_op = opacity * ov.opacity.unwrap_or(1.0);
+
     let Some(up) = &model.up_next else {
         ctx.scene.layers.push(
             Layer::new(
                 SlotId::UpNext.as_str(),
                 LayerKind::RoundedRect {
                     rect,
-                    radii: CornerRadii::uniform(8.0),
-                    fill: Paint::Solid(dc.upnext_bg.into()),
-                    border: Some(Border::solid(1.0, dc.upnext_border)),
+                    radii,
+                    fill: bg_fill,
+                    border: bg_border,
                 },
             )
             .with_style(LayerStyle {
-                opacity: 0.60 * opacity,
+                opacity: 0.60 * eff_op,
                 ..LayerStyle::default()
             }),
         );
@@ -46,7 +69,7 @@ pub(crate) fn draw_up_next(
             Rect::new(rect.x + 9.0, rect.y + 4.0, rect.width - 18.0, 10.0),
             8.5,
             FontWeight::BOLD,
-            ctx.tokens.ink.with_alpha(0.42 * 0.60 * opacity),
+            kicker_color.with_alpha(0.60 * eff_op),
             TextAlign::Left,
             0.68,
         ));
@@ -56,7 +79,7 @@ pub(crate) fn draw_up_next(
             Rect::new(rect.x + 9.0, rect.y + 15.0, rect.width - 18.0, 13.0),
             11.0,
             FontWeight(550),
-            ctx.tokens.ink.with_alpha(0.70 * 0.60 * opacity),
+            title_color.with_alpha(0.70 * 0.60 * eff_op),
             TextAlign::Left,
             ctx.tokens,
         ));
@@ -81,13 +104,23 @@ pub(crate) fn draw_up_next(
         SlotId::UpNext.as_str(),
         LayerKind::RoundedRect {
             rect,
-            radii: CornerRadii::uniform(8.0),
-            fill: Paint::Solid(dc.upnext_bg.into()),
-            border: Some(Border::solid(1.0, dc.upnext_border)),
+            radii,
+            fill: bg_fill,
+            border: bg_border,
         },
     )
     .with_style(LayerStyle {
-        opacity,
+        opacity: eff_op,
+        shadows: if light_perf {
+            Vec::new()
+        } else {
+            ov.shadows.clone()
+        },
+        glows: if light_perf {
+            Vec::new()
+        } else {
+            ov.glows.clone()
+        },
         ..LayerStyle::default()
     });
     if !model.click_through {
@@ -95,14 +128,14 @@ pub(crate) fn draw_up_next(
             AccessibilityRole::Button,
             format!("{kicker}: {line}"),
         ));
-        bg.hover_style = Some(StateOverride {
+        bg.hover_style = Some(ov.hover.clone().unwrap_or_else(|| StateOverride {
             fill: Some(Paint::Solid(dc.upnext_hover.into())),
             ..StateOverride::default()
-        });
-        bg.pressed_style = Some(StateOverride {
+        }));
+        bg.pressed_style = Some(ov.pressed.clone().unwrap_or_else(|| StateOverride {
             scale: Some(0.99),
             ..StateOverride::default()
-        });
+        }));
     }
     ctx.scene.layers.push(bg);
 
@@ -121,7 +154,7 @@ pub(crate) fn draw_up_next(
                     },
                 )
                 .with_style(LayerStyle {
-                    opacity,
+                    opacity: eff_op,
                     clip: Some(ClipShape::RoundedRect {
                         rect: thumb,
                         radii: thumb_radii,
@@ -141,7 +174,7 @@ pub(crate) fn draw_up_next(
                     },
                 )
                 .with_style(LayerStyle {
-                    opacity,
+                    opacity: eff_op,
                     ..LayerStyle::default()
                 }),
             );
@@ -152,7 +185,7 @@ pub(crate) fn draw_up_next(
             LayerKind::RoundedRect {
                 rect: thumb,
                 radii: thumb_radii,
-                fill: Paint::Solid(ctx.tokens.pill_bg.with_alpha(opacity).into()),
+                fill: Paint::Solid(ctx.tokens.pill_bg.with_alpha(eff_op).into()),
                 border: None,
             },
         ));
@@ -160,7 +193,7 @@ pub(crate) fn draw_up_next(
             "upnext-thumb-ic",
             Rect::new(thumb.x + 5.5, thumb.y + 5.5, 11.0, 11.0),
             UiIcon::Wave,
-            ctx.tokens.muted.with_alpha(opacity),
+            ctx.tokens.muted.with_alpha(eff_op),
         ));
     }
     ctx.scene.layers.push(Layer::new(
@@ -174,10 +207,7 @@ pub(crate) fn draw_up_next(
             ),
             radii: CornerRadii::uniform(4.5),
             fill: Paint::None,
-            border: Some(Border::solid(
-                1.0,
-                ctx.tokens.ink.with_alpha(0.16 * opacity),
-            )),
+            border: Some(Border::solid(1.0, ctx.tokens.ink.with_alpha(0.16 * eff_op))),
         },
     ));
 
@@ -190,7 +220,7 @@ pub(crate) fn draw_up_next(
         Rect::new(text_x, rect.y + 4.0, text_w, 10.0),
         8.5,
         FontWeight::BOLD,
-        ctx.tokens.ink.with_alpha(0.42 * opacity),
+        kicker_color.with_alpha(eff_op),
         TextAlign::Left,
         0.68,
     ));
@@ -198,9 +228,9 @@ pub(crate) fn draw_up_next(
         "upnext-name",
         &line,
         Rect::new(text_x, rect.y + 15.0, text_w, 13.0),
-        11.0,
-        FontWeight(550),
-        ctx.tokens.ink.with_alpha(0.86 * opacity),
+        ov.font_size.unwrap_or(11.0),
+        FontWeight(ov.font_weight.unwrap_or(550)),
+        title_color.with_alpha(eff_op),
         TextAlign::Left,
         ctx.tokens,
     ));
@@ -208,9 +238,9 @@ pub(crate) fn draw_up_next(
         "upnext-chev",
         Rect::new(chev_x, rect.y + (rect.height - 13.0) * 0.5, 13.0, 13.0),
         UiIcon::ChevronRight,
-        ctx.tokens.ink.with_alpha(0.38 * opacity),
+        kicker_color.with_alpha(eff_op),
     ));
     if !model.click_through {
-        ctx.maybe_focus_ring(SlotId::UpNext.as_str(), rect, 8.0);
+        ctx.maybe_focus_ring(SlotId::UpNext.as_str(), rect, radii.top_left);
     }
 }

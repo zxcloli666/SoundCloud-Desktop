@@ -102,3 +102,9 @@ opt-level = 3
 
 [profile.dev.package.thumbhash]
 opt-level = 3
+
+[profile.dev.package.tiny-skia]
+opt-level = 3
+
+[profile.dev.package.scd-paint]
+opt-level = 2

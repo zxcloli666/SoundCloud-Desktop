@@ -89,6 +89,8 @@ fn main() {
             volume_hovered: false,
             is_macos: shot.is_macos,
             layout_override: None,
+            theme: None,
+            asset_prefix: None,
         };
         let (scene, geom) = build_miniplayer_scene(&shot.model, tokens, &opts);
         renderer.invalidate();

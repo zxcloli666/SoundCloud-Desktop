@@ -40,14 +40,22 @@ export async function runMiniPlayerMode(opts) {
       SC_DEV_API: stub.base,
       RUST_LOG: 'info,scd_shell_native::miniplayer_paint=debug',
     };
-    shell = await spawnHostProcess(opts.shellBin, ['--data-dir', dataDir, '--silent'], env, 60000);
+    if (process.env.SCD_SURFACE_PACER) env.SCD_SURFACE_PACER = process.env.SCD_SURFACE_PACER;
+    if (process.env.SCD_DEV_DUMP_MINI_PNG) {
+      env.SCD_DEV_DUMP_MINI_PNG = process.env.SCD_DEV_DUMP_MINI_PNG;
+    }
+    const shellArgs = ['--data-dir', dataDir, '--silent'];
+    if (opts.themeDir) shellArgs.push('--theme-dir', opts.themeDir);
+    shell = await spawnHostProcess(opts.shellBin, shellArgs, env, 60000);
 
+    let deckLoaded = false;
     let stderrBuf = '';
     shell.child.stderr?.on('data', (chunk) => {
       stderrBuf += chunk.toString('utf8');
       const lines = stderrBuf.split('\n');
       stderrBuf = lines.pop() ?? '';
       for (const line of lines) {
+        if (line.includes('[Deck] loaded ')) deckLoaded = true;
         const parsed = parsePaintLine(line);
         if (parsed) paints.push(parsed);
       }
@@ -63,7 +71,8 @@ export async function runMiniPlayerMode(opts) {
     await rpc.call('player.set_volume', { volume: 0 });
     await rpc.call('player.set_repeat', { mode: 'all' });
     await rpc.call('player.play', { track: tracks[0], queue: tracks });
-    await sleep(3000);
+    for (let i = 0; i < 60 && !deckLoaded; i++) await sleep(150);
+    await sleep(1000);
 
     await rpc.call('settings.desktop_patch', { miniPlayerGameLook: opts.miniLook });
     await rpc.call('miniplayer.set_mode', { mode: opts.miniMode });

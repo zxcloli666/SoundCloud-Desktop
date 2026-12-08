@@ -3,6 +3,7 @@ use std::sync::PoisonError;
 use crate::catalog::{CatalogTheme, ThemeFile, file_url, local_name};
 use crate::css_guard::inspect_theme_css;
 use crate::files::{FileStoreError, InstalledVersion, ThemeFileStore, ThemeFiles};
+use crate::mini_player::limits::{MINI_PLAYER_FILE_NAME, MINI_PLAYER_MAX_BYTES};
 use crate::rules::{ASSET_MAX_BYTES, AssetType, CSS_MAX_BYTES, sniff_asset_type};
 use crate::seams::{FetchError, NetFetcher};
 use crate::svg_guard::inspect_svg;
@@ -17,8 +18,12 @@ impl ThemeFileStore {
         raw_base: &str,
         entry: &CatalogTheme,
     ) -> Result<InstalledVersion, FileStoreError> {
-        let mut files = Vec::with_capacity(1 + entry.assets.len());
+        let mut files =
+            Vec::with_capacity(1 + usize::from(entry.mini_player.is_some()) + entry.assets.len());
         files.push(entry.css.clone());
+        if let Some(mp) = &entry.mini_player {
+            files.push(mp.clone());
+        }
         files.extend(entry.assets.iter().cloned());
         self.store_files(fetcher, raw_base, &entry.id, &entry.rev, &files)
             .await?;
@@ -47,6 +52,7 @@ impl ThemeFileStore {
             scheme: entry.scheme,
             files: ThemeFiles {
                 css: local_name(&entry.css),
+                mini_player: entry.mini_player.as_ref().map(local_name),
                 assets,
             },
         })
@@ -64,6 +70,13 @@ impl ThemeFileStore {
             sha256: installed.files.css.chars().take(64).collect(),
             size: CSS_MAX_BYTES as u32,
         }];
+        if let Some(mp) = &installed.files.mini_player {
+            files.push(ThemeFile {
+                path: MINI_PLAYER_FILE_NAME.to_owned(),
+                sha256: mp.chars().take(64).collect(),
+                size: MINI_PLAYER_MAX_BYTES as u32,
+            });
+        }
         for (name, local) in &installed.files.assets {
             files.push(ThemeFile {
                 path: format!("{ASSET_PREFIX}{name}"),
@@ -142,6 +155,17 @@ impl ThemeFileStore {
                 let report = inspect_theme_css(text, asset_names);
                 if let Some(first) = report.errors.first() {
                     return Err(FileStoreError::Check(first.message.clone()));
+                }
+            } else if file.path == MINI_PLAYER_FILE_NAME {
+                if bytes.len() > MINI_PLAYER_MAX_BYTES {
+                    return Err(FileStoreError::Check(
+                        "mini-player.json too large".to_owned(),
+                    ));
+                }
+                if std::str::from_utf8(&bytes).is_err() {
+                    return Err(FileStoreError::Check(
+                        "mini-player.json is not utf-8".to_owned(),
+                    ));
                 }
             } else {
                 let expected = AssetType::from_ext(ext);

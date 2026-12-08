@@ -1,16 +1,15 @@
-use std::time::Duration;
-
 use scd_native_ui::{UiIcon, WidgetCtx, icon_layer, text_layer};
 use scd_paint::{
-    AccessibilityInfo, AccessibilityRole, AnimProperty, Animation, Border, ClipShape, Color,
-    CornerRadii, CubicBezier, Easing, FontWeight, ImageFit, Keyframe, Layer, LayerKind, LayerStyle,
-    Paint, Rect, Repeat, Shadow, TextAlign,
+    AccessibilityInfo, AccessibilityRole, Border, ClipShape, Color, CornerRadii, FontWeight,
+    ImageFit, Layer, LayerKind, LayerStyle, Paint, Palette, Rect, Shadow, TextAlign,
 };
 
 use crate::i18n::text;
 use crate::model::{MiniPlayerModel, MiniTrack};
 use crate::scene::colors::DeckColors;
 use crate::scene::empty::draw_empty_header;
+use crate::scene::vu::draw_vu_badge;
+use crate::slot_style::resolve_color_ref_or;
 use crate::slots::{LayoutVariant, MiniPlayerLayout, SlotId};
 
 pub(crate) struct HeaderAssets<'a> {
@@ -23,6 +22,7 @@ pub(crate) fn draw_header(
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
     assets: HeaderAssets<'_>,
 ) {
     let row_opacity = if model.click_through { 0.66 } else { 1.0 };
@@ -33,19 +33,22 @@ pub(crate) fn draw_header(
     let Some(track) = &model.track else {
         return;
     };
-    draw_track_header(ctx, layout, model, track, dc, assets, row_opacity);
+    draw_track_header(ctx, layout, model, track, dc, pal, assets, row_opacity);
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_track_header(
     ctx: &mut WidgetCtx<'_>,
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     track: &MiniTrack,
     dc: &DeckColors,
+    pal: &Palette,
     assets: HeaderAssets<'_>,
     row_opacity: f32,
 ) {
     let is_compact = layout.variant == LayoutVariant::GameCompact;
+    let light_perf = model.perf_mode == scd_settings::PerfMode::Light;
     if let Some(cover_slot) = layout.slot(SlotId::Cover) {
         let radius = if is_compact { 8.0 } else { 9.0 };
         let radii = cover_slot
@@ -53,18 +56,26 @@ fn draw_track_header(
             .radii
             .unwrap_or(CornerRadii::uniform(radius));
         let cover_rect = cover_slot.rect;
+        let shadows = if light_perf || is_compact || model.click_through {
+            Vec::new()
+        } else if !cover_slot.style.shadows.is_empty() {
+            cover_slot.style.shadows.clone()
+        } else {
+            vec![Shadow::new(
+                0.0,
+                5.0,
+                12.0,
+                -2.0,
+                Color::BLACK.with_alpha(0.55),
+            )]
+        };
         let cover_style = LayerStyle {
             opacity: row_opacity * cover_slot.style.opacity.unwrap_or(1.0),
-            shadows: if is_compact || model.click_through {
+            shadows,
+            glows: if light_perf {
                 Vec::new()
             } else {
-                vec![Shadow::new(
-                    0.0,
-                    5.0,
-                    12.0,
-                    -2.0,
-                    Color::BLACK.with_alpha(0.55),
-                )]
+                cover_slot.style.glows.clone()
             },
             ..LayerStyle::default()
         };
@@ -159,29 +170,39 @@ fn draw_track_header(
         }
 
         let border_alpha = if model.click_through { 0.14 } else { 0.18 };
+        let rim_border = cover_slot.style.border.clone().unwrap_or_else(|| {
+            Border::solid(1.0, ctx.tokens.ink.with_alpha(border_alpha * row_opacity))
+        });
+        let half = rim_border.width * 0.5;
         ctx.scene.layers.push(Layer::new(
             "cover-rim",
             LayerKind::RoundedRect {
                 rect: Rect::new(
-                    cover_rect.x + 0.5,
-                    cover_rect.y + 0.5,
-                    cover_rect.width - 1.0,
-                    cover_rect.height - 1.0,
+                    cover_rect.x + half,
+                    cover_rect.y + half,
+                    (cover_rect.width - rim_border.width).max(0.0),
+                    (cover_rect.height - rim_border.width).max(0.0),
                 ),
-                radii: CornerRadii::uniform((radius - 0.5).max(0.0)),
+                radii: CornerRadii::uniform((radii.top_left - half).max(0.0)),
                 fill: Paint::None,
-                border: Some(Border::solid(
-                    1.0,
-                    ctx.tokens.ink.with_alpha(border_alpha * row_opacity),
-                )),
+                border: Some(rim_border),
             },
         ));
 
         if !is_compact && let Some(vu_slot) = layout.slot(SlotId::VuMeter) {
-            draw_vu_badge(ctx, vu_slot.rect, model, track.playing, dc, row_opacity);
+            draw_vu_badge(
+                ctx,
+                vu_slot.rect,
+                &vu_slot.style,
+                model,
+                track.playing,
+                dc,
+                pal,
+                row_opacity,
+            );
         }
         if !model.click_through && !is_compact {
-            ctx.maybe_focus_ring(SlotId::Cover.as_str(), cover_rect, radius);
+            ctx.maybe_focus_ring(SlotId::Cover.as_str(), cover_rect, radii.top_left);
         }
     }
 
@@ -190,18 +211,23 @@ fn draw_track_header(
             .style
             .font_size
             .unwrap_or(if is_compact { 13.5 } else { 14.5 });
+        let fg = resolve_color_ref_or(
+            title_slot.style.fg.as_ref(),
+            pal,
+            ctx.tokens.ink.with_alpha(0.96),
+        );
         let mut layer = text_layer(
             SlotId::Title.as_str(),
             &track.title,
             title_slot.rect,
             size,
-            FontWeight(650),
-            ctx.tokens.ink.with_alpha(0.96 * row_opacity),
+            FontWeight(title_slot.style.font_weight.unwrap_or(650)),
+            fg.with_alpha(row_opacity * title_slot.style.opacity.unwrap_or(1.0)),
             TextAlign::Left,
             ctx.tokens,
         );
         if let LayerKind::Text(ref mut t) = layer.kind {
-            t.letter_spacing = -0.22;
+            t.letter_spacing = title_slot.style.letter_spacing.unwrap_or(-0.22);
         }
         ctx.scene.layers.push(layer);
     }
@@ -216,76 +242,26 @@ fn draw_track_header(
             .style
             .font_size
             .unwrap_or(if is_compact { 11.0 } else { 11.5 });
-        ctx.scene.layers.push(text_layer(
+        let fg = resolve_color_ref_or(
+            artist_slot.style.fg.as_ref(),
+            pal,
+            ctx.tokens.ink.with_alpha(0.56),
+        );
+        let mut layer = text_layer(
             SlotId::Artist.as_str(),
             &artist,
             artist_slot.rect,
             size,
-            FontWeight::MEDIUM,
-            ctx.tokens.ink.with_alpha(0.56 * row_opacity),
+            FontWeight(artist_slot.style.font_weight.unwrap_or(500)),
+            fg.with_alpha(row_opacity * artist_slot.style.opacity.unwrap_or(1.0)),
             TextAlign::Left,
             ctx.tokens,
-        ));
-    }
-}
-
-fn draw_vu_badge(
-    ctx: &mut WidgetCtx<'_>,
-    rect: Rect,
-    model: &MiniPlayerModel,
-    playing: bool,
-    dc: &DeckColors,
-    row_opacity: f32,
-) {
-    ctx.scene.layers.push(
-        Layer::new(
-            SlotId::VuMeter.as_str(),
-            LayerKind::RoundedRect {
-                rect,
-                radii: CornerRadii::uniform(4.0),
-                fill: Paint::Solid(dc.vu_bg.into()),
-                border: Some(Border::solid(1.0, dc.vu_border)),
-            },
-        )
-        .with_style(LayerStyle {
-            opacity: row_opacity,
-            ..LayerStyle::default()
-        }),
-    );
-
-    let animate = playing && model.animations_allowed() && !model.click_through;
-    let bar_alpha = if playing { 1.0 } else { 0.65 } * row_opacity;
-    let bars = [
-        (3.5f32, 5.0f32, 680u64, 0.42f32),
-        (7.5, 8.0, 540, 0.38),
-        (11.5, 4.0, 760, 0.48),
-    ];
-    for (idx, (dx, bh, dur_ms, lo)) in bars.into_iter().enumerate() {
-        let bar_rect = Rect::new(rect.x + dx, rect.bottom() - 2.0 - bh, 2.0, bh);
-        let mut bar = Layer::new(
-            format!("vu-bar-{idx}"),
-            LayerKind::RoundedRect {
-                rect: bar_rect,
-                radii: CornerRadii::uniform(1.0),
-                fill: Paint::Solid(ctx.tokens.accent.with_alpha(bar_alpha).into()),
-                border: None,
-            },
         );
-        if animate {
-            let ease = Easing::CubicBezier(CubicBezier::EASE_IN_OUT);
-            bar.animations.push(Animation {
-                property: AnimProperty::ScaleY,
-                duration: Duration::from_millis(dur_ms),
-                delay: Duration::ZERO,
-                repeat: Repeat::Infinite,
-                alternate: true,
-                paused: false,
-                keyframes: vec![
-                    Keyframe::float(0.0, 1.0, ease),
-                    Keyframe::float(1.0, lo, ease),
-                ],
-            });
+        if let LayerKind::Text(ref mut t) = layer.kind
+            && let Some(ls) = artist_slot.style.letter_spacing
+        {
+            t.letter_spacing = ls;
         }
-        ctx.scene.layers.push(bar);
+        ctx.scene.layers.push(layer);
     }
 }

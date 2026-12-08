@@ -1,10 +1,34 @@
-use scd_miniplayer::{MiniPlayerGameLook, MiniPlayerMode, MonitorRect, PositionStore};
-use scd_surface::{PointerButton, SurfaceEvent, SurfaceInput, SurfaceWindow, WindowMode};
+use scd_miniplayer::{
+    MiniPlayerGameLook, MiniPlayerMode, MonitorRect, PositionStore, ThemeWindowMetrics,
+};
+use scd_surface::{
+    PointerButton, SurfaceEvent, SurfaceInput, SurfaceWindow, WindowMaterial, WindowMode,
+};
 use scd_tray::TrayAnchor;
 
 use crate::miniplayer_watch::{
-    layout_metrics, logical_to_physical, monitor_scale_at, surface_material_for, surface_mode_for,
+    default_metrics, logical_to_physical, monitor_scale_at, surface_material_for, surface_mode_for,
 };
+
+pub(crate) struct SurfaceTrack {
+    pub mode: MiniPlayerMode,
+    pub look: MiniPlayerGameLook,
+    pub material: WindowMaterial,
+    pub click_through: bool,
+    pub metrics: ThemeWindowMetrics,
+}
+
+impl Default for SurfaceTrack {
+    fn default() -> Self {
+        Self {
+            mode: MiniPlayerMode::Normal,
+            look: MiniPlayerGameLook::Compact,
+            material: surface_material_for(false, None),
+            click_through: false,
+            metrics: default_metrics(MiniPlayerMode::Normal, MiniPlayerGameLook::Compact),
+        }
+    }
+}
 
 pub(crate) struct OverlayDrag {
     offset_x: f64,
@@ -105,12 +129,13 @@ pub(crate) fn place_window(
     surface: &mut SurfaceWindow,
     positions: &mut PositionStore,
     mode: MiniPlayerMode,
-    look: MiniPlayerGameLook,
+    metrics: ThemeWindowMetrics,
     anchor: &TrayAnchor,
 ) {
-    let (w, h, _) = layout_metrics(mode, look);
     let monitors = MonitorRect::from_surface(&surface.monitors());
-    if let Some(pt) = positions.place_for_show(mode, (w, h), anchor, &monitors) {
+    if let Some(pt) =
+        positions.place_for_show(mode, (metrics.width, metrics.height), anchor, &monitors)
+    {
         let sc = monitor_scale_at(pt, &monitors, surface.scale_factor());
         surface.set_position(f64::from(pt.x) / sc, f64::from(pt.y) / sc);
     }
@@ -121,25 +146,31 @@ pub(crate) fn sync_surface_props(
     surface: &mut SurfaceWindow,
     positions: &mut PositionStore,
     anchor: &TrayAnchor,
-    last_mode: &mut MiniPlayerMode,
-    last_look: &mut MiniPlayerGameLook,
-    last_solid: &mut bool,
-    last_click_through: &mut bool,
+    track: &mut SurfaceTrack,
     mode: MiniPlayerMode,
     look: MiniPlayerGameLook,
+    metrics: ThemeWindowMetrics,
     solid: bool,
     click_through: bool,
     force_place: bool,
 ) {
-    let mode_changed = mode != *last_mode;
-    let size_changed = mode_changed || look != *last_look;
+    let mode_changed = mode != track.mode;
+    let size_changed = mode_changed
+        || look != track.look
+        || (metrics.width - track.metrics.width).abs() > 0.25
+        || (metrics.height - track.metrics.height).abs() > 0.25;
+    let chrome_changed = size_changed
+        || (metrics.corner_radius - track.metrics.corner_radius).abs() > 0.25
+        || metrics.bleed != track.metrics.bleed;
+
     if mode_changed && !force_place {
-        record_position(surface, positions, *last_mode);
+        record_position(surface, positions, track.mode);
         positions.persist();
     }
-    if solid != *last_solid {
-        let _ = surface.set_material(surface_material_for(solid));
-        *last_solid = solid;
+    let next_mat = surface_material_for(solid, metrics.material);
+    if next_mat != track.material {
+        let _ = surface.set_material(next_mat);
+        track.material = next_mat;
     }
     if mode_changed {
         let target_mode = if mode == MiniPlayerMode::Game && !surface.capabilities().on_top_no_focus
@@ -149,17 +180,27 @@ pub(crate) fn sync_surface_props(
             surface_mode_for(mode)
         };
         let _ = surface.set_mode(target_mode);
-        *last_mode = mode;
+        track.mode = mode;
     }
-    if size_changed || force_place {
-        let (w, h, r) = layout_metrics(mode, look);
-        surface.set_size(w, h);
-        surface.set_corner_radius(r);
-        *last_look = look;
-        place_window(surface, positions, mode, look, anchor);
+    if chrome_changed || force_place {
+        if size_changed || force_place {
+            surface.set_size(metrics.width, metrics.height);
+        }
+        surface.set_effect_insets(
+            metrics.bleed[0],
+            metrics.bleed[1],
+            metrics.bleed[2],
+            metrics.bleed[3],
+        );
+        surface.set_corner_radius(metrics.corner_radius);
+        track.look = look;
+        track.metrics = metrics;
+        if size_changed || force_place {
+            place_window(surface, positions, mode, metrics, anchor);
+        }
     }
-    if click_through != *last_click_through || force_place {
+    if click_through != track.click_through || force_place {
         let _ = surface.set_click_through(click_through);
-        *last_click_through = click_through;
+        track.click_through = click_through;
     }
 }

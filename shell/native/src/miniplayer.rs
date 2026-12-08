@@ -3,8 +3,8 @@ use std::sync::Arc;
 
 use scd_host::{Host, MiniPlayerCommand};
 use scd_miniplayer::{
-    MiniPlayerController, MiniPlayerGameLook, MiniPlayerMode, MiniPlayerModel, PositionStore,
-    now_epoch_ms,
+    MiniPlayerController, MiniPlayerModel, PositionStore, RuntimeOverrides, now_epoch_ms,
+    resolve_window_metrics,
 };
 use scd_paint::Scene;
 use scd_surface::{SurfaceEvent, SurfaceWindow};
@@ -17,9 +17,11 @@ use tokio::task::AbortHandle;
 
 use crate::UserEvent;
 use crate::events::MiniPlayerEvent;
-use crate::miniplayer_drag::{OverlayDrag, record_position, sync_surface_props};
+use crate::miniplayer_drag::{OverlayDrag, SurfaceTrack, record_position, sync_surface_props};
 use crate::miniplayer_paint::MiniPlayerPaintState;
-use crate::miniplayer_watch::{create_miniplayer_surface, spawn_miniplayer_watcher};
+use crate::miniplayer_watch::{
+    create_miniplayer_surface, spawn_miniplayer_watcher, surface_material_for,
+};
 
 pub struct MiniPlayerState {
     pub(crate) surface: Option<SurfaceWindow>,
@@ -29,10 +31,7 @@ pub struct MiniPlayerState {
     pub(crate) model: Option<MiniPlayerModel>,
     pub(crate) scene: Option<Scene>,
     pub(crate) visible: bool,
-    pub(crate) last_mode: MiniPlayerMode,
-    pub(crate) last_look: MiniPlayerGameLook,
-    pub(crate) last_solid: bool,
-    pub(crate) last_click_through: bool,
+    pub(crate) track: SurfaceTrack,
     pub(crate) last_anchor: TrayAnchor,
     pub(crate) overlay_drag: Option<OverlayDrag>,
     watcher: Option<AbortHandle>,
@@ -48,10 +47,7 @@ impl MiniPlayerState {
             model: None,
             scene: None,
             visible: false,
-            last_mode: MiniPlayerMode::Normal,
-            last_look: MiniPlayerGameLook::Compact,
-            last_solid: false,
-            last_click_through: false,
+            track: SurfaceTrack::default(),
             last_anchor: TrayAnchor {
                 cursor_x: None,
                 cursor_y: None,
@@ -142,7 +138,7 @@ impl MiniPlayerState {
             WindowEvent::Destroyed => self.close(host),
             WindowEvent::Moved(_) if self.visible && self.overlay_drag.is_none() => {
                 if let Some(surface) = self.surface.as_ref() {
-                    record_position(surface, &mut self.positions, self.last_mode);
+                    record_position(surface, &mut self.positions, self.track.mode);
                 }
             }
             _ => {
@@ -166,7 +162,7 @@ impl MiniPlayerState {
         if self.visible
             && let Some(surface) = self.surface.as_ref()
         {
-            record_position(surface, &mut self.positions, self.last_mode);
+            record_position(surface, &mut self.positions, self.track.mode);
             self.positions.persist();
         }
         self.visible = false;
@@ -186,28 +182,29 @@ impl MiniPlayerState {
             return;
         }
         let status = host.miniplayer().status();
-        let solid = host
-            .app()
-            .store()
-            .get(scd_settings::SLICE_KEY)
-            .and_then(|s| s.value.get("miniPlayerSolid")?.as_bool())
-            .unwrap_or(false);
+        let initial_model = MiniPlayerModel::from_store(
+            host.app().store(),
+            now_epoch_ms(),
+            &RuntimeOverrides::desktop_default(),
+        );
+        let active_theme = host.themes().active_mini_player();
+        let metrics =
+            resolve_window_metrics(&initial_model, active_theme.as_ref().map(|t| &t.theme));
+        let solid = initial_model.solid;
         if self.surface.is_none() {
             self.paint.ensure_covers(host, runtime);
-            let Some(surface) = create_miniplayer_surface(
-                target,
-                proxy,
-                host,
-                status.mode,
-                status.game_look,
-                solid,
-            ) else {
+            let Some(surface) =
+                create_miniplayer_surface(target, proxy, host, status.mode, metrics, solid)
+            else {
                 return;
             };
-            self.last_mode = status.mode;
-            self.last_look = status.game_look;
-            self.last_solid = solid;
-            self.last_click_through = false;
+            self.track = SurfaceTrack {
+                mode: status.mode,
+                look: status.game_look,
+                material: surface_material_for(solid, metrics.material),
+                click_through: false,
+                metrics,
+            };
             self.surface = Some(surface);
         }
         self.visible = true;
@@ -225,12 +222,10 @@ impl MiniPlayerState {
                 surface,
                 &mut self.positions,
                 &self.last_anchor,
-                &mut self.last_mode,
-                &mut self.last_look,
-                &mut self.last_solid,
-                &mut self.last_click_through,
+                &mut self.track,
                 status.mode,
                 status.game_look,
+                metrics,
                 solid,
                 status.click_through,
                 true,
@@ -269,7 +264,7 @@ impl MiniPlayerState {
         }
         self.overlay_drag = None;
         if let Some(surface) = self.surface.as_ref() {
-            record_position(surface, &mut self.positions, self.last_mode);
+            record_position(surface, &mut self.positions, self.track.mode);
             self.positions.persist();
         }
         if let Some(handle) = self.watcher.take() {
@@ -282,7 +277,7 @@ impl MiniPlayerState {
         }
         self.controller.reset_on_hide();
         self.visible = false;
-        self.last_click_through = false;
+        self.track.click_through = false;
         host.set_surface("miniplayer", false);
         host.miniplayer().set_open_state(false);
     }

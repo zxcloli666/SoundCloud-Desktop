@@ -15,6 +15,7 @@ const NOTICE_KEYS: Record<string, MessageKey> = {
   'themes.breaks_ui': 'apThemesBreaksUi',
   'themes.crash_off': 'apThemesCrashOff',
   'themes.font_upload_failed': 'apFontUploadFailed',
+  'themes.mini_player_fallback': 'apThemesMiniPlayerFallback',
 };
 
 function formatNotice(
@@ -23,7 +24,7 @@ function formatNotice(
 ): string {
   const key = NOTICE_KEYS[notice.i18nKey];
   if (key) {
-    return t(key, { name: notice.themeName ?? '' });
+    return t(key, { name: notice.themeName ?? '', reason: notice.message ?? '' });
   }
   return notice.message || t('apThemesOffline');
 }

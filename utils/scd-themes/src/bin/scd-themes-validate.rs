@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read};
+use std::path::Path;
 use std::process::exit;
 
 use base64::Engine;
@@ -11,6 +12,10 @@ use scd_themes::css_guard::{GuardIssue, inspect_theme_css, normalize_url_value};
 use scd_themes::css_rewrite::{resolve_custom_assets, rewrite_theme_asset_urls, strip_remote_css};
 use scd_themes::css_tokens::{ascii_lower, tokenize};
 use scd_themes::custom_assets::{is_safe_asset_file, safe_asset_name};
+use scd_themes::mini_player::{
+    mini_player_schema_json, mini_player_schema_string, validate_mini_player_bundle_dir,
+    validate_mini_player_bytes,
+};
 use scd_themes::rules;
 use scd_themes::svg_guard::inspect_svg;
 use serde::Deserialize;
@@ -20,6 +25,13 @@ use serde_json::{Value, json};
 #[serde(tag = "op", rename_all = "snake_case")]
 enum Request {
     Rules,
+    MiniPlayerSchema,
+    ValidateMiniPlayer {
+        dir: Option<String>,
+        json: Option<String>,
+        #[serde(default)]
+        assets: BTreeMap<String, String>,
+    },
     CheckRule {
         kind: String,
         value: String,
@@ -95,6 +107,10 @@ enum Request {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("mini-player-schema") {
+        print!("{}", mini_player_schema_string());
+        return;
+    }
     let request = match read_request() {
         Ok(req) => req,
         Err(error) => {
@@ -125,7 +141,11 @@ fn read_request() -> Result<Request, String> {
 
 fn dispatch(req: Request) -> Result<Value, String> {
     match req {
-        Request::Rules => Ok(rules_json()),
+        Request::Rules => Ok(rules::rules_json()),
+        Request::MiniPlayerSchema => Ok(mini_player_schema_json()),
+        Request::ValidateMiniPlayer { dir, json, assets } => {
+            validate_mini_player_req(dir, json, assets)
+        }
         Request::CheckRule { kind, value, max } => check_rule(&kind, &value, max),
         Request::CompareVersions { a, b } => Ok(json!(rules::compare_versions(&a, &b) as i8)),
         Request::SniffAssetType { bytes } => {
@@ -151,10 +171,7 @@ fn dispatch(req: Request) -> Result<Value, String> {
         }
         Request::InspectSvg { svg } => {
             let report = inspect_svg(&svg);
-            Ok(json!({
-                "errors": report.errors,
-                "warnings": report.warnings,
-            }))
+            Ok(json!({ "errors": report.errors, "warnings": report.warnings }))
         }
         Request::StripRemoteCss { css } => {
             let out = strip_remote_css(&css);
@@ -228,6 +245,27 @@ fn dispatch(req: Request) -> Result<Value, String> {
     }
 }
 
+fn validate_mini_player_req(
+    dir: Option<String>,
+    json_str: Option<String>,
+    assets: BTreeMap<String, String>,
+) -> Result<Value, String> {
+    if let Some(dir_path) = dir {
+        let report = validate_mini_player_bundle_dir(Path::new(&dir_path));
+        return serde_json::to_value(report).map_err(|err| err.to_string());
+    }
+    let Some(text) = json_str else {
+        return Err("validate_mini_player requires 'dir' or 'json'".to_owned());
+    };
+    let mut decoded = BTreeMap::new();
+    for (k, v) in assets {
+        decoded.insert(k, decode_b64(&v)?);
+    }
+    let (_, report) =
+        validate_mini_player_bytes(text.as_bytes(), |name| decoded.get(name).cloned());
+    serde_json::to_value(report).map_err(|err| err.to_string())
+}
+
 fn check_rule(kind: &str, value: &str, max: Option<usize>) -> Result<Value, String> {
     let ok = match kind {
         "theme_id" => rules::is_theme_id(value),
@@ -254,44 +292,5 @@ fn issue_json(issue: &GuardIssue) -> Value {
         "line": issue.line,
         "column": issue.column,
         "message": issue.message,
-    })
-}
-
-fn rules_json() -> Value {
-    json!({
-        "limits": {
-            "cssBytes": rules::CSS_MAX_BYTES,
-            "dataUriChars": rules::DATA_URI_MAX_CHARS,
-            "assetBytes": rules::ASSET_MAX_BYTES,
-            "assetsTotalBytes": rules::ASSETS_TOTAL_MAX_BYTES,
-            "assetsCount": rules::ASSETS_MAX_COUNT,
-            "assetMaxSide": rules::ASSET_MAX_SIDE,
-            "previewBytes": rules::PREVIEW_MAX_BYTES,
-            "previewMinWidth": rules::PREVIEW_MIN_WIDTH,
-            "previewMaxWidth": rules::PREVIEW_MAX_WIDTH,
-            "previewMinAspect": rules::PREVIEW_MIN_ASPECT,
-            "previewMaxAspect": rules::PREVIEW_MAX_ASPECT,
-            "indexBytes": rules::INDEX_MAX_BYTES,
-        },
-        "textLimits": {
-            "name": rules::NAME_MAX_CHARS,
-            "description": rules::DESCRIPTION_MAX_CHARS,
-            "authorName": rules::AUTHOR_NAME_MAX_CHARS,
-        },
-        "reservedIds": rules::THEME_RESERVED_IDS,
-        "previewPaths": rules::THEME_PREVIEW_PATHS,
-        "licenses": rules::THEME_LICENSES,
-        "langs": rules::THEME_LANGS,
-        "fonts": rules::THEME_FONTS,
-        "schemes": rules::THEME_SCHEMES,
-        "patterns": {
-            "themeId": rules::THEME_ID_PATTERN,
-            "themeAssetName": rules::THEME_ASSET_NAME_PATTERN,
-            "sha256": rules::SHA256_PATTERN,
-            "gitRev": rules::GIT_REV_PATTERN,
-            "semver": rules::SEMVER_PATTERN,
-            "hexColor": rules::HEX_COLOR_PATTERN,
-            "githubLogin": rules::GITHUB_LOGIN_PATTERN,
-        },
     })
 }

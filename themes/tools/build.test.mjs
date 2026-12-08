@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { GIT_REV, SHA256 } from './validator.mjs';
+import { GIT_REV, parseIndex, SHA256 } from './validator.mjs';
 
 const tools = import.meta.dirname;
 const goodTheme = join(tools, 'fixtures', 'good-theme');
@@ -245,4 +245,50 @@ test('a missing previous ref is fine, a broken previous index stops the build', 
   const result = build(repo, rev, 'themes-dist');
   assert.equal(result.status, 1, result.log);
   assert.match(result.log, /has no v1\/index\.json/);
+});
+
+test('build publishes mini-player.json and mini previews, and 9.1.0 parses the index', () => {
+  const repo = createRepo();
+  repo.addTheme('alpha');
+  const dir = join(repo.dir, 'themes', 'alpha');
+  const preview = readFileSync(join(dir, 'preview.png'));
+  writeFileSync(join(dir, 'mini-player.json'), JSON.stringify({ version: 1 }));
+  writeFileSync(join(dir, 'mini-preview.png'), preview);
+  writeFileSync(join(dir, 'mini-preview-game.png'), preview);
+  writeFileSync(join(repo.dir, 'themes', 'revoked.json'), '[]\n');
+  const rev = repo.commit('add mini player theme');
+
+  const built = build(repo, rev);
+  assert.equal(built.status, 0, built.log);
+  const { alpha } = byId(built.index);
+  assert.equal(alpha.miniPlayer.path, 'mini-player.json');
+  assert.match(alpha.miniPlayer.sha256, SHA256);
+  assert.equal(alpha.miniPreview.path, 'mini-preview.png');
+  assert.equal(alpha.miniPreviewGame.path, 'mini-preview-game.png');
+  assert.equal(
+    alpha.size,
+    alpha.css.size + alpha.assets.reduce((sum, asset) => sum + asset.size, 0),
+  );
+
+  const parsedNew = parseIndex(built.index, '9.2.0');
+  assert.equal(parsedNew.themes.length, 1);
+  assert.equal(parsedNew.themes[0].miniPlayer.path, 'mini-player.json');
+  assert.equal(parsedNew.themes[0].miniPreview.path, 'mini-preview.png');
+  assert.equal(parsedNew.themes[0].miniPreviewGame.path, 'mini-preview-game.png');
+
+  const legacyView = {
+    ...built.index,
+    themes: built.index.themes.map((t) => {
+      const { miniPlayer, miniPreview, miniPreviewGame, ...rest } = t;
+      assert.ok(miniPlayer && miniPreview && miniPreviewGame);
+      assert.equal(
+        rest.size,
+        rest.css.size + rest.assets.reduce((sum, asset) => sum + asset.size, 0),
+      );
+      return rest;
+    }),
+  };
+  const parsed910 = parseIndex(legacyView, '9.1.0');
+  assert.equal(parsed910.themes.length, 1);
+  assert.equal(parsed910.themes[0].id, 'alpha');
 });

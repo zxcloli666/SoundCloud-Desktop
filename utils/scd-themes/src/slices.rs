@@ -114,6 +114,7 @@ pub enum ThemeNoticeKind {
     CssAssetSize,
     CssAssetFailed,
     FontUploadFailed,
+    MiniPlayerFallback,
 }
 
 impl ThemeNoticeKind {
@@ -132,6 +133,7 @@ impl ThemeNoticeKind {
             Self::CssAssetSize => "themes.css_asset_size",
             Self::CssAssetFailed => "themes.css_asset_failed",
             Self::FontUploadFailed => "themes.font_upload_failed",
+            Self::MiniPlayerFallback => "themes.mini_player_fallback",
         }
     }
 
@@ -146,6 +148,7 @@ impl ThemeNoticeKind {
                 | Self::CssAssetSize
                 | Self::CssAssetFailed
                 | Self::FontUploadFailed
+                | Self::MiniPlayerFallback
         )
     }
 }

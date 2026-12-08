@@ -55,6 +55,7 @@ fn sample_model() -> MiniPlayerModel {
             is_loop: false,
         }),
         aura_color: None,
+        aura_secondary: None,
         opacity: None,
         stock_opacity: 0.80,
         solid: false,

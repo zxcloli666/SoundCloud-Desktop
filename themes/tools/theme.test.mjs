@@ -150,3 +150,66 @@ test('a white theme needs a new enough app', () => {
   assert.deepEqual(result.errors, []);
   assert.equal(result.entry.scheme, 'white');
 });
+
+test('mini-player.schema.json matches Rust generator', () => {
+  const onDisk = JSON.parse(
+    readFileSync(join(import.meta.dirname, '..', 'mini-player.schema.json'), 'utf8'),
+  );
+  assert.deepEqual(onDisk, rules.miniPlayerSchema());
+});
+
+test('mini-player.json and mini previews validate through Rust', () => {
+  const dir = copyTheme('mini-ok');
+  writeFileSync(
+    join(dir, 'mini-player.json'),
+    JSON.stringify({
+      version: 1,
+      window: {
+        shape: { type: 'rounded-rect', radius: 20 },
+        material: 'vibrancy',
+      },
+      decorUnder: [
+        {
+          id: 'dots-bg',
+          type: 'svg',
+          asset: 'dots.svg',
+          rect: { x: 8, y: 8, width: 32, height: 32 },
+        },
+      ],
+      slots: {
+        play: { radius: 14, fill: 'accent' },
+      },
+    }),
+  );
+  const preview = readFileSync(join(dir, 'preview.png'));
+  writeFileSync(join(dir, 'mini-preview.png'), preview);
+  writeFileSync(join(dir, 'mini-preview-game.png'), preview);
+
+  const ok = loadTheme(dir, null);
+  assert.deepEqual(ok.errors, []);
+  assert.equal(ok.entry.miniPlayer.path, 'mini-player.json');
+  assert.ok(ok.entry.miniPlayer.size > 0);
+  assert.equal(ok.entry.miniPreview.path, 'mini-preview.png');
+  assert.equal(ok.entry.miniPreviewGame.path, 'mini-preview-game.png');
+  assert.equal(
+    ok.entry.size,
+    ok.entry.css.size + ok.entry.assets[0].size + ok.entry.assets[1].size,
+  );
+
+  writeFileSync(join(dir, 'mini-preview.png'), 'not a png');
+  const badPreview = loadTheme(dir, null);
+  assert.equal(badPreview.entry, null);
+  assert.match(badPreview.errors.join('\n'), /mini-preview\.png: content is not png/);
+  writeFileSync(join(dir, 'mini-preview.png'), preview);
+
+  writeFileSync(
+    join(dir, 'mini-player.json'),
+    JSON.stringify({
+      version: 1,
+      slots: { play: { visible: false } },
+    }),
+  );
+  const bad = loadTheme(dir, null);
+  assert.equal(bad.entry, null);
+  assert.match(bad.errors.join('\n'), /required slot 'play' cannot be hidden/);
+});

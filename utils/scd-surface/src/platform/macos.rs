@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use accesskit_macos::SubclassingAdapter;
 use objc2::rc::Retained;
-use objc2_app_kit::{NSView, NSVisualEffectView, NSWindow, NSWindowCollectionBehavior};
+use objc2_app_kit::{NSView, NSVisualEffectView, NSWindow};
 use objc2_core_foundation::{CGPoint, CGRect, CGSize};
 use objc2_foundation::MainThreadMarker;
 use scd_paint::Rect;
@@ -12,9 +12,10 @@ use tao::window::Window;
 use crate::a11y::{A11yShared, CallbackActionHandler, SharedActivation};
 use crate::platform::macos_pacer::MacFramePacer;
 use crate::platform::macos_panel::{
-    OverlayPanel, appkit_frame_to_top_left, apply_window_appearance, attach_container,
-    build_macos_capabilities, build_overlay_panel, configure_tao_window, mouse_location_top_left,
-    resolve_tao_window, top_left_to_appkit_frame, update_effect_corner_radius,
+    OverlayPanel, appkit_frame_to_top_left, apply_window_appearance, apply_window_visibility,
+    attach_container, build_macos_capabilities, build_overlay_panel, configure_tao_window,
+    mouse_location_top_left, resolve_tao_window, switch_window_mode, top_left_to_appkit_frame,
+    update_effect_geometry,
 };
 use crate::platform::macos_view::{
     CanvasView, InputCallback, build_host_container, update_layer_scale,
@@ -37,6 +38,7 @@ pub(crate) struct PlatformSurface {
     material: WindowMaterial,
     click_through: bool,
     corner_radius: f64,
+    effect_insets: [f64; 4],
     visible: bool,
     width: f64,
     height: f64,
@@ -60,10 +62,7 @@ impl PlatformSurface {
         let on_overlay_input: InputCallback = Arc::new(move |ev| {
             let _ = input_sink(SurfaceEvent::Input(ev));
         });
-        let bounds = CGRect::new(
-            CGPoint::new(0.0, 0.0),
-            CGSize::new(config.width, config.height),
-        );
+        let bounds = CGRect::new(CGPoint::ZERO, CGSize::new(config.width, config.height));
         let canvas = CanvasView::new(bounds, Some(on_overlay_input), mtm);
         let pacer = MacFramePacer::new(&canvas, sink, mtm);
         let (container, effect) =
@@ -102,6 +101,7 @@ impl PlatformSurface {
             material: config.material,
             click_through: config.click_through,
             corner_radius: config.corner_radius,
+            effect_insets: [0.0; 4],
             visible: config.visible,
             width: config.width,
             height: config.height,
@@ -134,7 +134,8 @@ impl PlatformSurface {
         next_deadline: Option<Instant>,
         max_fps: Option<f32>,
     ) {
-        self.pacer.set_pacing(next_deadline, max_fps);
+        self.pacer
+            .set_pacing(self.visible.then_some(next_deadline).flatten(), max_fps);
     }
 
     pub(crate) fn update_accessibility(&mut self, update: accesskit::TreeUpdate) {
@@ -147,34 +148,17 @@ impl PlatformSurface {
         if self.mode == mode {
             return Ok(());
         }
-        let tao_win = self.tao_window();
-        match mode {
-            WindowMode::OverlayNoFocus => {
-                let frame = tao_win.frame();
-                self.container.removeFromSuperview();
-                self.panel.setFrame_display(frame, false);
-                self.panel.setContentView(Some(&self.container));
-                self.canvas.set_emit_pointer(!self.click_through);
-                self.panel.setIgnoresMouseEvents(self.click_through);
-                tao_win.orderOut(None);
-                if self.visible {
-                    self.panel.orderFrontRegardless();
-                }
-            }
-            WindowMode::Normal => {
-                let frame = self.panel.frame();
-                self.container.removeFromSuperview();
-                self.panel.orderOut(None);
-                self.canvas.set_emit_pointer(false);
-                tao_win.setFrame_display(frame, false);
-                attach_container(tao_win, &self.container);
-                tao_win.setIgnoresMouseEvents(self.click_through);
-                if self.visible {
-                    tao_win.makeKeyAndOrderFront(None);
-                }
-            }
-        }
+        switch_window_mode(
+            self.tao_window(),
+            &self.panel,
+            &self.container,
+            &self.canvas,
+            mode,
+            self.click_through,
+            self.visible,
+        );
         self.mode = mode;
+        self.pacer.rebind(&self.canvas);
         Ok(())
     }
 
@@ -201,13 +185,14 @@ impl PlatformSurface {
             return Ok(());
         }
         self.material = material;
-        let bounds = CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(self.width, self.height));
+        let bounds = CGRect::new(CGPoint::ZERO, CGSize::new(self.width, self.height));
         self.canvas.removeFromSuperview();
         self.container.removeFromSuperview();
         let (container, effect) =
             build_host_container(bounds, &self.canvas, material, self.corner_radius, self.mtm);
         self.container = container;
         self._effect = effect;
+        self.sync_effect();
         match self.mode {
             WindowMode::Normal => attach_container(self.tao_window(), &self.container),
             WindowMode::OverlayNoFocus => self.panel.setContentView(Some(&self.container)),
@@ -216,57 +201,52 @@ impl PlatformSurface {
     }
 
     pub(crate) fn set_skip_taskbar(&mut self, skip: bool) {
-        let behavior = if skip {
-            NSWindowCollectionBehavior::IgnoresCycle | NSWindowCollectionBehavior::Transient
-        } else {
-            NSWindowCollectionBehavior::Default
-        };
-        self.tao_window().setCollectionBehavior(behavior);
+        crate::platform::macos_panel::apply_skip_taskbar(self.tao_window(), skip);
     }
 
-    pub(crate) fn set_position(&mut self, x: f64, y: f64) {
-        let frame = top_left_to_appkit_frame(x, y, self.width, self.height, self.mtm);
+    fn active_frame(&self) -> CGRect {
+        match self.mode {
+            WindowMode::Normal => self.tao_window().frame(),
+            WindowMode::OverlayNoFocus => self.panel.frame(),
+        }
+    }
+
+    fn apply_frame(&self, frame: CGRect) {
         self.tao_window()
             .setFrame_display(frame, self.mode == WindowMode::Normal);
         self.panel
             .setFrame_display(frame, self.mode == WindowMode::OverlayNoFocus);
+    }
+
+    pub(crate) fn set_position(&mut self, x: f64, y: f64) {
+        let frame = top_left_to_appkit_frame(x, y, self.width, self.height, self.mtm);
+        self.apply_frame(frame);
     }
 
     pub(crate) fn set_size(&mut self, width: f64, height: f64) {
         self.width = width;
         self.height = height;
-        let mut frame = match self.mode {
-            WindowMode::Normal => self.tao_window().frame(),
-            WindowMode::OverlayNoFocus => self.panel.frame(),
-        };
+        let mut frame = self.active_frame();
         frame.origin.y += frame.size.height - height;
         frame.size = CGSize::new(width, height);
-        self.tao_window()
-            .setFrame_display(frame, self.mode == WindowMode::Normal);
-        self.panel
-            .setFrame_display(frame, self.mode == WindowMode::OverlayNoFocus);
-        self.container.setFrame(CGRect::new(
-            CGPoint::new(0.0, 0.0),
-            CGSize::new(width, height),
-        ));
+        self.apply_frame(frame);
+        self.container
+            .setFrame(CGRect::new(CGPoint::ZERO, CGSize::new(width, height)));
+        self.sync_effect();
     }
 
     pub(crate) fn set_visible(&mut self, visible: bool) {
         self.visible = visible;
-        match (self.mode, visible) {
-            (WindowMode::Normal, true) => self.tao_window().makeKeyAndOrderFront(None),
-            (WindowMode::Normal, false) => self.tao_window().orderOut(None),
-            (WindowMode::OverlayNoFocus, true) => self.panel.orderFrontRegardless(),
-            (WindowMode::OverlayNoFocus, false) => self.panel.orderOut(None),
+        apply_window_visibility(self.tao_window(), &self.panel, self.mode, visible);
+        if visible {
+            self.pacer.rebind(&self.canvas);
+        } else {
+            self.pacer.set_pacing(None, None);
         }
     }
 
     pub(crate) fn outer_position(&self) -> (f64, f64) {
-        let frame = match self.mode {
-            WindowMode::Normal => self.tao_window().frame(),
-            WindowMode::OverlayNoFocus => self.panel.frame(),
-        };
-        appkit_frame_to_top_left(frame, self.mtm)
+        appkit_frame_to_top_left(self.active_frame(), self.mtm)
     }
 
     pub(crate) fn cursor_position(&self) -> (f64, f64) {
@@ -275,7 +255,22 @@ impl PlatformSurface {
 
     pub(crate) fn set_corner_radius(&mut self, radius: f64) {
         self.corner_radius = radius;
-        update_effect_corner_radius(self._effect.as_deref(), radius);
+        self.sync_effect();
+    }
+
+    pub(crate) fn set_effect_insets(&mut self, top: f64, right: f64, bottom: f64, left: f64) {
+        self.effect_insets = [top, right, bottom, left];
+        self.sync_effect();
+    }
+
+    fn sync_effect(&self) {
+        update_effect_geometry(
+            self._effect.as_deref(),
+            self.width,
+            self.height,
+            self.effect_insets,
+            self.corner_radius,
+        );
     }
 
     pub(crate) fn capabilities(&self) -> SurfaceCapabilities {

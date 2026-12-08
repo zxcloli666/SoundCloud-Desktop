@@ -4,9 +4,11 @@ use std::time::Duration;
 use sc_app::Change;
 use scd_host::{Host, MINIPLAYER_SLICE_KEY};
 use scd_miniplayer::{
-    MiniPlayerGameLook, MiniPlayerMode, MonitorRect, is_clock_only_key, is_miniplayer_slice_key,
+    MiniPlayerGameLook, MiniPlayerMode, MonitorRect, ThemeWindowMetrics, is_clock_only_key,
+    is_miniplayer_slice_key,
 };
 use scd_surface::{SurfaceConfig, SurfaceEventSink, SurfaceWindow, WindowMaterial, WindowMode};
+use scd_themes::mini_player::WindowMaterialSpec;
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
 use tokio::runtime::Handle;
 use tokio::sync::broadcast::error::RecvError;
@@ -102,7 +104,7 @@ pub(crate) fn create_miniplayer_surface(
     proxy: &EventLoopProxy<UserEvent>,
     host: &Host,
     mode: MiniPlayerMode,
-    game_look: MiniPlayerGameLook,
+    metrics: ThemeWindowMetrics,
     solid: bool,
 ) -> Option<SurfaceWindow> {
     let sink_proxy = proxy.clone();
@@ -111,20 +113,19 @@ pub(crate) fn create_miniplayer_surface(
             .send_event(UserEvent::MiniPlayer(MiniPlayerEvent::Surface(ev)))
             .is_ok()
     });
-    let (width, height, corner_radius) = layout_metrics(mode, game_look);
     let dark = host.themes().look().scheme != scd_themes::look::ResolvedScheme::White;
     let cfg = SurfaceConfig {
         title: "SoundCloud Mini Player".to_owned(),
-        width,
-        height,
+        width: metrics.width,
+        height: metrics.height,
         mode: WindowMode::Normal,
-        material: surface_material_for(solid),
+        material: surface_material_for(solid, metrics.material),
         click_through: false,
         skip_taskbar: true,
         resizable: false,
         visible: false,
         dark,
-        corner_radius,
+        corner_radius: metrics.corner_radius,
         ..SurfaceConfig::default()
     };
     let mut surface = match SurfaceWindow::new_with_sink(target, sink, cfg) {
@@ -134,6 +135,12 @@ pub(crate) fn create_miniplayer_surface(
             return None;
         }
     };
+    surface.set_effect_insets(
+        metrics.bleed[0],
+        metrics.bleed[1],
+        metrics.bleed[2],
+        metrics.bleed[3],
+    );
     let caps = surface.capabilities();
     host.miniplayer()
         .set_on_top_capability(caps.on_top_no_focus, caps.on_top_unavailable_reason);
@@ -143,19 +150,26 @@ pub(crate) fn create_miniplayer_surface(
     Some(surface)
 }
 
-pub(crate) fn layout_metrics(mode: MiniPlayerMode, look: MiniPlayerGameLook) -> (f64, f64, f64) {
+pub(crate) fn default_metrics(
+    mode: MiniPlayerMode,
+    look: MiniPlayerGameLook,
+) -> ThemeWindowMetrics {
     if mode == MiniPlayerMode::Game && look == MiniPlayerGameLook::Compact {
-        (
-            f64::from(scd_miniplayer::GAME_COMPACT_WIDTH),
-            f64::from(scd_miniplayer::GAME_COMPACT_HEIGHT),
-            f64::from(scd_miniplayer::GAME_COMPACT_RADIUS),
-        )
+        ThemeWindowMetrics {
+            width: f64::from(scd_miniplayer::GAME_COMPACT_WIDTH),
+            height: f64::from(scd_miniplayer::GAME_COMPACT_HEIGHT),
+            corner_radius: f64::from(scd_miniplayer::GAME_COMPACT_RADIUS),
+            bleed: [0.0; 4],
+            material: None,
+        }
     } else {
-        (
-            f64::from(scd_miniplayer::NORMAL_WIDTH),
-            f64::from(scd_miniplayer::NORMAL_HEIGHT),
-            f64::from(scd_miniplayer::NORMAL_RADIUS),
-        )
+        ThemeWindowMetrics {
+            width: f64::from(scd_miniplayer::NORMAL_WIDTH),
+            height: f64::from(scd_miniplayer::NORMAL_HEIGHT),
+            corner_radius: f64::from(scd_miniplayer::NORMAL_RADIUS),
+            bleed: [0.0; 4],
+            material: None,
+        }
     }
 }
 
@@ -166,15 +180,26 @@ pub(crate) fn surface_mode_for(mode: MiniPlayerMode) -> WindowMode {
     }
 }
 
-pub(crate) fn surface_material_for(solid: bool) -> WindowMaterial {
+pub(crate) fn surface_material_for(
+    solid: bool,
+    override_mat: Option<WindowMaterialSpec>,
+) -> WindowMaterial {
     if solid {
-        WindowMaterial::None
-    } else if cfg!(target_os = "macos") {
-        WindowMaterial::Vibrancy
-    } else if cfg!(target_os = "windows") {
-        WindowMaterial::Acrylic
-    } else {
-        WindowMaterial::KdeBlur
+        return WindowMaterial::None;
+    }
+    match override_mat {
+        Some(WindowMaterialSpec::None) => WindowMaterial::None,
+        Some(WindowMaterialSpec::Acrylic) => WindowMaterial::Acrylic,
+        Some(WindowMaterialSpec::Vibrancy) => WindowMaterial::Vibrancy,
+        Some(WindowMaterialSpec::Auto) | None => {
+            if cfg!(target_os = "macos") {
+                WindowMaterial::Vibrancy
+            } else if cfg!(target_os = "windows") {
+                WindowMaterial::Acrylic
+            } else {
+                WindowMaterial::KdeBlur
+            }
+        }
     }
 }
 

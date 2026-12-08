@@ -212,3 +212,65 @@ fn description_falls_back_en_then_ru_then_any() {
     let only_tr = BTreeMap::from([("tr".to_owned(), "Mavi".to_owned())]);
     assert_eq!(pick_description(&only_tr, "en"), "Mavi");
 }
+
+#[test]
+fn parses_mini_player_fields_and_preserves_9_1_0_size_contract() {
+    let mp = json!({ "path": "mini-player.json", "sha256": sha('1'), "size": 2400 });
+    let prev = json!({
+        "path": "mini-preview.png",
+        "sha256": sha('2'),
+        "size": 12000,
+        "width": 736,
+        "height": 500
+    });
+    let prev_game = json!({
+        "path": "mini-preview-game.png",
+        "sha256": sha('3'),
+        "size": 9000,
+        "width": 664,
+        "height": 232
+    });
+    let raw = index(
+        vec![entry(json!({
+            "miniPlayer": mp,
+            "miniPreview": prev,
+            "miniPreviewGame": prev_game,
+            "size": 9120 + 9222
+        }))],
+        json!({}),
+    );
+    let catalog = parse_index(&raw, "9.2.0").unwrap();
+    assert_eq!(catalog.themes.len(), 1);
+    let theme = &catalog.themes[0];
+    assert_eq!(theme.size, 9120 + 9222);
+    assert_eq!(
+        theme
+            .mini_player
+            .as_ref()
+            .map(|f| (f.path.as_str(), f.size)),
+        Some(("mini-player.json", 2400))
+    );
+    assert_eq!(
+        theme
+            .mini_preview
+            .as_ref()
+            .map(|p| (p.path.as_str(), p.width, p.height)),
+        Some(("mini-preview.png", 736, 500))
+    );
+    assert_eq!(
+        theme
+            .mini_preview_game
+            .as_ref()
+            .map(|p| (p.path.as_str(), p.width, p.height)),
+        Some(("mini-preview-game.png", 664, 232))
+    );
+
+    let wrong_size = index(
+        vec![entry(json!({
+            "miniPlayer": mp,
+            "size": 9120 + 9222 + 2400
+        }))],
+        json!({}),
+    );
+    assert!(parse_index(&wrong_size, "9.1.0").unwrap().themes.is_empty());
+}

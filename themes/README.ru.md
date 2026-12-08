@@ -11,10 +11,13 @@
 
    ```
    themes/<id>/
-     theme.json      описание
-     theme.css       стили
-     preview.webp    скриншот
-     assets/         картинки и шрифты, если нужны
+     theme.json             описание
+     theme.css              стили
+     mini-player.json       необязательная сцена мини-плеера
+     preview.webp           скриншот приложения
+     mini-preview.png       необязательное превью мини-плеера (обычный)
+     mini-preview-game.png  необязательное превью мини-плеера (игровой)
+     assets/                картинки и шрифты, если нужны
    ```
 
 3. Проверьте тему (Node 22.6 или новее, ставить ничего не нужно):
@@ -77,8 +80,59 @@
 - `assets/` без подпапок: до 24 файлов, каждый до 1 МБ, все вместе до 3 МБ.
 - Картинка до 4096 px по каждой стороне, в `data:` тоже.
 - Имя файла: `a-z`, `0-9`, `-`, `_`. Расширения: `webp`, `png`, `jpg`, `jpeg`, `avif`, `gif`, `svg`, `woff2`.
-- Каждый файл должен использоваться в `theme.css`.
+- Каждый файл должен использоваться в `theme.css` или `mini-player.json`.
 - SVG: без скриптов, ссылок наружу, `&...;` и обратного слеша, только пространства имен svg и xlink.
+
+## mini-player.json
+
+Необязательная сцена нативного мини-плеера (`$schema: "../mini-player.schema.json"`). Без этого файла мини-плеер строится из `accent`, `background`, `scheme` и `font` в `theme.json`. Если файл не проходит проверку, приложение возвращается к виду из `theme.json` и показывает причину в **Настройки -> Оформление -> Темы**.
+
+- **Окно**: `material` (`none`, `acrylic`, `vibrancy`, `auto`), `width` (260-480), `height` (88-360), `bleed` (до 28 px), `shape`, `fill`, `border`, `shadows` (до 3), `glows` (до 2).
+- **Слоты**: положение, размер и стили (`hover`, `pressed`, `active`, `playing`, `paused`) для любого слота. Обязательные слоты (`cover`, `title`, `artist`, `play`, `prev`, `next`, `seek`, `close`, `game-toggle`, `click-through-badge`) нельзя скрыть, увести за окно или перекрыть другим кликабельным слоем. Необязательные слоты скрываются через `"visible": false`.
+- **Декор и состояния**: слои `decorUnder` / `decorOver` (`rect`, `rounded-rect`, `ellipse`, `path`, `svg`, `image`, `text`, `group`) и `states` (`playing`, `paused`, `game`, `gameCompact`, `gameFull`, `clickThrough`).
+- **Цвета**: `#rrggbb`, `#rrggbbaa`, ключи палитры (`palette.<key>`), `cover`, `cover-muted` и роли `theme.json` (`accent`, `background`, `surface`, `text`, `border` и т.д.).
+- **Анимации**: ключевые кадры автоматически ставятся на паузу в игровом режиме, если пользователь не разрешил их в настройках.
+- **Лимиты**: JSON до 128 КБ; до 64 активных слоев (128 всего), глубина групп до 4, до 128 команд в `path`, blur до 32 px (blur тени до 40 px); до 16 файлов в `assets/`, по 512 КБ, всего до 2 МБ, сторона картинки до 1024 px; до 12 анимаций, по 8 кадров, длительность 200-30000 мс.
+
+```json
+{
+  "$schema": "../mini-player.schema.json",
+  "version": 1,
+  "window": {
+    "material": "vibrancy",
+    "shape": { "type": "rounded-rect", "radius": 18 },
+    "fill": "#0d1220cc",
+    "border": { "width": 1, "paint": "#7aa2ff44" }
+  },
+  "slots": {
+    "play": {
+      "fill": "accent",
+      "fg": "accent-contrast",
+      "glows": [{ "radius": 12, "color": "accent" }]
+    },
+    "dislike": { "visible": false }
+  },
+  "decorUnder": [
+    {
+      "id": "cover-aura",
+      "type": "ellipse",
+      "rect": [-40, -40, 220, 180],
+      "fill": "cover",
+      "opacity": 0.25,
+      "blur": 24,
+      "clip": { "type": "chassis" }
+    }
+  ]
+}
+```
+
+Собрать превью каталога (`mini-preview.png` и `mini-preview-game.png`):
+
+```
+node --experimental-strip-types themes/tools/preview/mini-player.mjs <id>
+```
+
+Для live-перезагрузки при локальной правке запустите dev-оболочку с `--theme-dir themes/<id>` (или с `SCD_DEV_THEME_DIR=themes/<id>`).
 
 ## Превью
 

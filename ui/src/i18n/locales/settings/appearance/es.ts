@@ -28,6 +28,12 @@ export const settingsAppearanceEs = {
   apThemesCheckFailed: '{name} no superó la comprobación de seguridad',
   apThemesBreaksUi: '{name} rompe el diseño, así que se revirtió',
   apThemesCrashOff: '{name} se desactivó tras un fallo',
+  apThemesMiniPreviewTitle: 'Minirreproductor',
+  apThemesMiniPreviewNormal: 'Normal',
+  apThemesMiniPreviewGame: 'Modo juego',
+  apThemesMiniPlayerFallback:
+    '{name}: el tema del minirreproductor volvió al predeterminado ({reason})',
+  apThemesMiniPlayerFallbackToast: 'El tema del minirreproductor volvió al predeterminado',
   apPerfLightDesc: 'Plano y rápido: sin desenfoque, partículas ni animaciones en reposo.',
   apPerfMediumDesc: 'Menos desenfoque y partículas.',
   apPerfBeautyDesc: 'Diseño liquid-glass completo.',

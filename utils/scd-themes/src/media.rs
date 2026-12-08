@@ -8,10 +8,15 @@ use crate::custom_assets::{CSS_ASSETS_ROUTE, assets_dir, is_safe_asset_file};
 use crate::files::{files_dir, is_served_name};
 use crate::fonts::{FONTS_ROUTE, fonts_dir, is_safe_font_file};
 use crate::manager::ThemesManager;
-use crate::rules::{AssetType, PREVIEW_MAX_BYTES, is_theme_id, sniff_asset_type};
+use crate::mini_player::limits::MINI_PREVIEW_MAX_BYTES;
+use crate::rules::{
+    AssetType, PREVIEW_MAX_BYTES, is_theme_asset_name, is_theme_id, sniff_asset_type,
+};
 
 pub const THEME_FILES_ROUTE: &str = "theme_files";
 pub const THEME_FILES_URL_PREFIX: &str = "/m/theme_files/";
+pub const THEME_DEV_ROUTE: &str = "theme_dev";
+pub const THEME_DEV_URL_PREFIX: &str = "/m/theme_dev/";
 pub const THEME_PREVIEWS_ROUTE: &str = "theme_previews";
 pub const THEME_PREVIEWS_URL_PREFIX: &str = "/m/theme_previews/";
 const IMMUTABLE: &str = "public, max-age=31536000, immutable";
@@ -20,6 +25,16 @@ const NO_STORE: &str = "no-store";
 pub fn preview_url(id: &str, sha256: &str) -> String {
     let ver = &sha256[..sha256.len().min(12)];
     format!("{THEME_PREVIEWS_URL_PREFIX}{id}?v={ver}")
+}
+
+pub fn mini_preview_url(id: &str, sha256: &str) -> String {
+    let ver = &sha256[..sha256.len().min(12)];
+    format!("{THEME_PREVIEWS_URL_PREFIX}{id}/mini?v={ver}")
+}
+
+pub fn mini_preview_game_url(id: &str, sha256: &str) -> String {
+    let ver = &sha256[..sha256.len().min(12)];
+    format!("{THEME_PREVIEWS_URL_PREFIX}{id}/mini-game?v={ver}")
 }
 
 fn previews_dir(data_dir: &Path) -> PathBuf {
@@ -48,6 +63,15 @@ pub fn register_routes(app: &mut Builder, data_dir: &Path) {
         .share(FONTS_ROUTE);
 }
 
+pub(crate) fn register_dev_route(app: &mut Builder, dev_dir: &Path) {
+    let assets_dir = dev_dir.join("assets");
+    app.route(THEME_DEV_ROUTE, move |_, request| {
+        let dir = assets_dir.clone();
+        async move { serve_dir(&dir, &request, is_theme_asset_name, NO_STORE).await }
+    });
+    app.share(THEME_DEV_ROUTE);
+}
+
 pub(crate) fn register_preview_route(app: &mut Builder, manager: Arc<ThemesManager>) {
     app.route(THEME_PREVIEWS_ROUTE, move |_, request| {
         let manager = Arc::clone(&manager);
@@ -55,21 +79,44 @@ pub(crate) fn register_preview_route(app: &mut Builder, manager: Arc<ThemesManag
     });
 }
 
-async fn serve_preview(manager: &ThemesManager, request: &Request) -> Response {
-    let id = percent_encoding::percent_decode_str(&request.path)
+enum PreviewSlot {
+    Main,
+    Mini,
+    MiniGame,
+}
+
+fn parse_preview_path(raw: &str) -> Option<(String, PreviewSlot)> {
+    let decoded = percent_encoding::percent_decode_str(raw)
         .decode_utf8()
-        .map(|s| s.into_owned())
-        .unwrap_or_default();
-    if !is_theme_id(&id) {
+        .ok()?
+        .into_owned();
+    let (id, slot) = match decoded.split_once('/') {
+        None => (decoded, PreviewSlot::Main),
+        Some((id, "mini")) => (id.to_owned(), PreviewSlot::Mini),
+        Some((id, "mini-game")) => (id.to_owned(), PreviewSlot::MiniGame),
+        Some(_) => return None,
+    };
+    is_theme_id(&id).then_some((id, slot))
+}
+
+async fn serve_preview(manager: &ThemesManager, request: &Request) -> Response {
+    let Some((id, slot)) = parse_preview_path(&request.path) else {
         return Response::new(400);
-    }
+    };
+    let max_bytes = match slot {
+        PreviewSlot::Main => PREVIEW_MAX_BYTES,
+        PreviewSlot::Mini | PreviewSlot::MiniGame => MINI_PREVIEW_MAX_BYTES,
+    };
     let found: Option<(String, ThemePreview)> = {
         let state = manager.state.lock().unwrap_or_else(PoisonError::into_inner);
         state.catalog.as_ref().and_then(|cat| {
-            cat.themes
-                .iter()
-                .find(|t| t.id == id)
-                .map(|t| (t.rev.clone(), t.preview.clone()))
+            let theme = cat.themes.iter().find(|t| t.id == id)?;
+            let preview = match slot {
+                PreviewSlot::Main => Some(theme.preview.clone()),
+                PreviewSlot::Mini => theme.mini_preview.clone(),
+                PreviewSlot::MiniGame => theme.mini_preview_game.clone(),
+            }?;
+            Some((theme.rev.clone(), preview))
         })
     };
     let Some((rev, preview)) = found else {
@@ -92,7 +139,7 @@ async fn serve_preview(manager: &ThemesManager, request: &Request) -> Response {
     let url = file_url(&manager.raw_base, &rev, &id, &preview.path);
     let Ok(bytes) = manager
         .fetcher
-        .fetch(&url, PREVIEW_MAX_BYTES, Some(&preview.sha256))
+        .fetch(&url, max_bytes, Some(&preview.sha256))
         .await
     else {
         return Response::new(502);

@@ -128,7 +128,10 @@ fn theme_toast(notice: ThemeNotice) -> Option<ToastSpec> {
         | ThemeNoticeKind::FontUploadFailed => None,
         ThemeNoticeKind::CssAssetType
         | ThemeNoticeKind::CssAssetSize
-        | ThemeNoticeKind::CssAssetFailed => (!notice.message.is_empty()).then_some(notice.message),
+        | ThemeNoticeKind::CssAssetFailed
+        | ThemeNoticeKind::MiniPlayerFallback => {
+            (!notice.message.is_empty()).then_some(notice.message)
+        }
     };
     Some(ToastSpec::simple(tone, notice.i18n_key, text))
 }

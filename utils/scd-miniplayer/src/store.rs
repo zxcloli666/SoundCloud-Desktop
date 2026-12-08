@@ -68,6 +68,7 @@ pub fn is_miniplayer_slice_key(key: &str) -> bool {
             | "themes.look"
             | "themes.font"
             | "themes.active"
+            | "themes.mini_player"
     ) || key.starts_with("track:")
         || key.starts_with("local_track:")
         || key.starts_with("reaction:")
@@ -139,7 +140,7 @@ impl MiniPlayerModel {
         } else {
             None
         };
-        let aura_color = read_aura_color(store);
+        let (aura_color, aura_secondary) = read_aura_colors(store);
         let look = store
             .get("themes.look")
             .and_then(|s| serde_json::from_value::<LookSlice>((*s.value).clone()).ok())
@@ -170,6 +171,7 @@ impl MiniPlayerModel {
             track,
             up_next,
             aura_color,
+            aura_secondary,
             opacity,
             stock_opacity,
             solid,
@@ -191,15 +193,24 @@ impl MiniPlayerModel {
     }
 }
 
-fn read_aura_color(store: &Store) -> Option<Color> {
-    let pal = store.get("palette.current")?;
-    let cover = pal.value.get("cover")?;
-    if let Some(hex) = cover.get("accent").and_then(Value::as_str)
-        && let Ok(c) = Color::from_hex(hex)
-    {
-        return Some(c);
-    }
-    let arr = cover.get("primary")?.as_array()?;
+fn read_aura_colors(store: &Store) -> (Option<Color>, Option<Color>) {
+    let Some(pal) = store.get("palette.current") else {
+        return (None, None);
+    };
+    let Some(cover) = pal.value.get("cover") else {
+        return (None, None);
+    };
+    let primary = cover
+        .get("accent")
+        .and_then(Value::as_str)
+        .and_then(|hex| Color::from_hex(hex).ok())
+        .or_else(|| read_rgb_array(cover.get("primary")));
+    let secondary = read_rgb_array(cover.get("secondary"));
+    (primary, secondary)
+}
+
+fn read_rgb_array(raw: Option<&Value>) -> Option<Color> {
+    let arr = raw?.as_array()?;
     let r = arr.first()?.as_u64()?.min(255) as u8;
     let g = arr.get(1)?.as_u64()?.min(255) as u8;
     let b = arr.get(2)?.as_u64()?.min(255) as u8;

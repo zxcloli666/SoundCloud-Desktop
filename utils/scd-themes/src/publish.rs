@@ -3,11 +3,12 @@ use std::sync::PoisonError;
 use crate::css_guard::inspect_theme_css;
 use crate::css_rewrite::{resolve_custom_assets, rewrite_theme_asset_urls, strip_remote_css};
 use crate::custom_assets::{CSS_ASSETS_URL_PREFIX, assets_dir, list_assets};
+use crate::dev_watch::DevThemeSnapshot;
 use crate::files::InstalledVersion;
 use crate::fonts::build_font_slice;
 use crate::look::{LookInput, compute_look};
 use crate::manager::ThemesManager;
-use crate::media::THEME_FILES_URL_PREFIX;
+use crate::media::{THEME_DEV_URL_PREFIX, THEME_FILES_URL_PREFIX};
 use crate::records::active_theme;
 use crate::slices::{
     ActiveThemeSlice, CatalogSlice, CssAssetsSlice, CustomCssSlice, InstalledSlice, TrialSlice,
@@ -81,10 +82,15 @@ impl ThemesManager {
             .unwrap_or_else(PoisonError::into_inner);
         let persisted = self.doc.get();
         let desktop = self.desktop.get();
-        let (effective, trying, verifying, system_scheme, cover_accent) = {
+        let (effective, dev_snap, trying, verifying, system_scheme, cover_accent) = {
             let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            let dev = (!state.suppressed)
+                .then(|| state.dev_theme.clone())
+                .flatten();
             let chosen = if state.suppressed {
                 None
+            } else if let Some(d) = &dev {
+                Some((d.id.clone(), d.version.clone(), false))
             } else if let Some(trial) = &state.trial {
                 Some((trial.id.clone(), trial.version.clone(), true))
             } else {
@@ -95,6 +101,7 @@ impl ThemesManager {
                 chosen
                     .as_ref()
                     .map(|(id, ver, _)| (id.clone(), ver.clone())),
+                dev,
                 chosen.as_ref().is_some_and(|(_, _, is_trial)| *is_trial),
                 state.verifying,
                 state.system_scheme,
@@ -104,16 +111,24 @@ impl ThemesManager {
 
         let active_slice = match &effective {
             Some((id, version)) => {
-                let css = self.guarded_theme_css(version).unwrap_or_default();
+                let css = match &dev_snap {
+                    Some(dev) => self.guarded_dev_css(dev).unwrap_or_default(),
+                    None => self.guarded_theme_css(version).unwrap_or_default(),
+                };
+                let asset_base = if dev_snap.is_some() {
+                    THEME_DEV_URL_PREFIX.to_owned()
+                } else {
+                    THEME_FILES_URL_PREFIX.to_owned()
+                };
                 ActiveThemeSlice {
                     id: Some(id.clone()),
                     name: Some(version.name.clone()),
                     version: Some(version.version.clone()),
                     hash: Some(version.hash.clone()),
                     css,
-                    asset_base: THEME_FILES_URL_PREFIX.to_owned(),
+                    asset_base,
                     trying,
-                    verifying: !trying && verifying,
+                    verifying: !trying && verifying && dev_snap.is_none(),
                 }
             }
             None => ActiveThemeSlice {
@@ -144,6 +159,7 @@ impl ThemesManager {
         self.slices.active.set_if_changed(active_slice);
         self.slices.font.set_if_changed(font);
         self.slices.look.set_if_changed(look);
+        self.sync_mini_player_theme(effective.as_ref(), dev_snap.as_ref());
     }
 
     pub(crate) fn publish_custom_css(&self) {
@@ -177,6 +193,31 @@ impl ThemesManager {
         self.slices
             .css_assets
             .set_if_changed(CssAssetsSlice { items });
+    }
+
+    pub(crate) fn guarded_dev_css(&self, dev: &DevThemeSnapshot) -> Option<String> {
+        let asset_keys: Vec<&str> = dev
+            .version
+            .files
+            .assets
+            .keys()
+            .map(String::as_str)
+            .collect();
+        if !inspect_theme_css(&dev.css_raw, &asset_keys)
+            .errors
+            .is_empty()
+        {
+            return None;
+        }
+        let rev = dev.revision;
+        Some(rewrite_theme_asset_urls(&dev.css_raw, |name| {
+            dev.version
+                .files
+                .assets
+                .get(name)
+                .map(|file| format!("{THEME_DEV_URL_PREFIX}{file}?v={rev}"))
+                .unwrap_or_default()
+        }))
     }
 
     pub(crate) fn guarded_theme_css(&self, version: &InstalledVersion) -> Option<String> {

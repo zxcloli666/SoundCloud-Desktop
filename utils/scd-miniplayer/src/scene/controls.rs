@@ -1,5 +1,5 @@
 use scd_native_ui::{UiIcon, WidgetCtx};
-use scd_paint::{Layer, LayerKind, Paint, Rect};
+use scd_paint::{Layer, LayerKind, Paint, Palette, Rect};
 
 use crate::i18n::text;
 use crate::model::{MiniPlayerModel, RepeatMode};
@@ -16,11 +16,13 @@ pub(crate) struct ControlsOutput {
     pub volume_meter: Option<Rect>,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn draw_controls(
     ctx: &mut WidgetCtx<'_>,
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
     upnext_cover_key: Option<&str>,
     upnext_cover_is_svg: bool,
     volume_hovered: bool,
@@ -31,19 +33,22 @@ pub(crate) fn draw_controls(
             layout,
             model,
             dc,
+            pal,
             upnext_cover_key,
             upnext_cover_is_svg,
             volume_hovered,
         ),
-        LayoutVariant::GameCompact => draw_compact_controls(ctx, layout, model, dc),
+        LayoutVariant::GameCompact => draw_compact_controls(ctx, layout, model, dc, pal),
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_full_controls(
     ctx: &mut WidgetCtx<'_>,
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
     upnext_cover_key: Option<&str>,
     upnext_cover_is_svg: bool,
     volume_hovered: bool,
@@ -52,6 +57,7 @@ fn draw_full_controls(
     let playing = model.track.as_ref().is_some_and(|t| t.playing);
     let loading = model.track.as_ref().is_some_and(|t| t.loading);
     let disabled = !has_track || model.click_through;
+    let light_perf = model.perf_mode == scd_settings::PerfMode::Light;
     let opacity = if model.click_through { 0.60 } else { 1.0 };
 
     if let Some(slot) = layout.slot(SlotId::Shuffle) {
@@ -59,6 +65,8 @@ fn draw_full_controls(
         push_key_button(
             ctx,
             dc,
+            pal,
+            light_perf,
             KeyBtnSpec {
                 id: SlotId::Shuffle,
                 rect: slot.rect,
@@ -81,6 +89,8 @@ fn draw_full_controls(
         push_key_button(
             ctx,
             dc,
+            pal,
+            light_perf,
             KeyBtnSpec {
                 id: SlotId::Prev,
                 rect: slot.rect,
@@ -102,6 +112,7 @@ fn draw_full_controls(
         let lbl = text(model.lang, if playing { "pause" } else { "play" });
         push_hero_play_button(
             ctx,
+            pal,
             HeroPlaySpec {
                 rect: slot.rect,
                 radius: 10.0,
@@ -110,6 +121,7 @@ fn draw_full_controls(
                 disabled,
                 dimmed_ct: model.click_through,
                 compact: false,
+                light_perf,
                 a11y_name: &lbl,
                 style_override: &slot.style,
             },
@@ -121,6 +133,8 @@ fn draw_full_controls(
         push_key_button(
             ctx,
             dc,
+            pal,
+            light_perf,
             KeyBtnSpec {
                 id: SlotId::Next,
                 rect: slot.rect,
@@ -156,6 +170,8 @@ fn draw_full_controls(
         push_key_button(
             ctx,
             dc,
+            pal,
+            light_perf,
             KeyBtnSpec {
                 id: SlotId::Repeat,
                 rect: slot.rect,
@@ -173,27 +189,32 @@ fn draw_full_controls(
         );
     }
 
-    ctx.scene.layers.push(Layer::new(
-        "decor-rail-div",
-        LayerKind::Rect {
-            rect: Rect::new(200.0, 166.0, 1.0, 22.0),
-            fill: Paint::Solid(dc.divider.with_alpha(opacity).into()),
-            border: None,
-        },
-    ));
+    if layout.chrome.show_divider {
+        let cx = layout.chrome.chassis_rect.x;
+        let cy = layout.chrome.chassis_rect.y;
+        ctx.scene.layers.push(Layer::new(
+            "decor-rail-div",
+            LayerKind::Rect {
+                rect: Rect::new(cx + 200.0, cy + 166.0, 1.0, 22.0),
+                fill: Paint::Solid(dc.divider.with_alpha(opacity).into()),
+                border: None,
+            },
+        ));
+    }
 
     let (volume_bay, volume_meter) =
-        draw_full_volume(ctx, layout, model, dc, volume_hovered, opacity);
+        draw_full_volume(ctx, layout, model, dc, pal, volume_hovered, opacity);
     draw_up_next(
         ctx,
         layout,
         model,
         dc,
+        pal,
         upnext_cover_key,
         upnext_cover_is_svg,
         opacity,
     );
-    draw_reactions(ctx, layout, model, dc, opacity);
+    draw_reactions(ctx, layout, model, dc, pal, opacity);
 
     ControlsOutput {
         volume_bay,

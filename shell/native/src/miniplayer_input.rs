@@ -1,5 +1,7 @@
 use scd_host::Host;
-use scd_miniplayer::{MiniPlayerAction, MiniPlayerModel, RuntimeOverrides, now_epoch_ms};
+use scd_miniplayer::{
+    MiniPlayerAction, MiniPlayerModel, RuntimeOverrides, now_epoch_ms, resolve_window_metrics,
+};
 use scd_surface::{SurfaceEvent, SurfaceInput};
 use tao::event_loop::EventLoopProxy;
 
@@ -35,8 +37,8 @@ impl MiniPlayerState {
                 place_window(
                     surface,
                     &mut self.positions,
-                    self.last_mode,
-                    self.last_look,
+                    self.track.mode,
+                    self.track.metrics,
                     &self.last_anchor,
                 );
             }
@@ -49,7 +51,7 @@ impl MiniPlayerState {
                 surface,
                 &event,
                 &mut self.positions,
-                self.last_mode,
+                self.track.mode,
             )
         {
             return;
@@ -98,21 +100,21 @@ impl MiniPlayerState {
         };
         let model = MiniPlayerModel::from_store(host.app().store(), now_epoch_ms(), &rt);
         if let Some(surface) = self.surface.as_mut() {
+            self.paint.sync_theme(surface, host, &model);
+            let metrics =
+                resolve_window_metrics(&model, self.paint.active_theme().map(|t| &t.theme));
             sync_surface_props(
                 surface,
                 &mut self.positions,
                 &self.last_anchor,
-                &mut self.last_mode,
-                &mut self.last_look,
-                &mut self.last_solid,
-                &mut self.last_click_through,
+                &mut self.track,
                 model.mode,
                 model.game_look,
+                metrics,
                 model.solid,
                 model.click_through,
                 false,
             );
-            self.paint.sync_theme(surface, host, &model);
             self.paint.request_assets(surface, proxy, host, &model);
             self.scene = self
                 .paint

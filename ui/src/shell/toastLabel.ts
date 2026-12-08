@@ -132,6 +132,10 @@ export function toastLabel(
     const mapped = TOAST_KEY_MAP[toast.key];
     return mapped ? t(mapped) : t('saveExportFailed');
   }
+  if (toast.key === 'themes.mini_player_fallback') {
+    const label = t('apThemesMiniPlayerFallbackToast');
+    return toast.text ? `${label}: ${toast.text}` : label;
+  }
   if (
     toast.key === 'themes.updated' ||
     toast.key === 'themes.revoked' ||

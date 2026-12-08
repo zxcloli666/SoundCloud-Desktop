@@ -20,6 +20,7 @@ function parseArgs(argv) {
     warmupMin: 15,
     miniMode: 'game',
     miniLook: 'compact',
+    themeDir: '',
     outDir: DEFAULT_OUT,
     name: '',
     previewBin: '',
@@ -39,6 +40,7 @@ function parseArgs(argv) {
     else if (a === '--warmup') opts.warmupMin = Number(argv[++i]);
     else if (a === '--mini-mode') opts.miniMode = argv[++i];
     else if (a === '--mini-look') opts.miniLook = argv[++i];
+    else if (a === '--theme-dir') opts.themeDir = resolve(argv[++i]);
     else if (a === '--out-dir') opts.outDir = resolve(argv[++i]);
     else if (a === '--name') opts.name = argv[++i];
     else if (a === '--preview-bin') opts.previewBin = resolve(argv[++i]);

@@ -66,6 +66,11 @@ impl Setup {
         if let Some(enabled) = env_flag("SC_DEV_FFMPEG") {
             self.ffmpeg = enabled;
         }
+        if let Ok(theme_dir) = std::env::var("SCD_DEV_THEME_DIR")
+            && !theme_dir.trim().is_empty()
+        {
+            self.themes.dev_theme_dir = Some(std::path::PathBuf::from(theme_dir.trim()));
+        }
     }
 }
 

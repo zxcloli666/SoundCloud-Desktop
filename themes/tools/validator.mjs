@@ -47,6 +47,7 @@ const RULES = JSON.parse(
 );
 
 export const THEME_LIMITS = Object.freeze(RULES.limits);
+export const MINI_PLAYER_LIMITS = Object.freeze(RULES.miniPlayer);
 export const TEXT_LIMITS = Object.freeze(RULES.textLimits);
 export const THEME_RESERVED_IDS = Object.freeze(RULES.reservedIds);
 export const THEME_PREVIEW_PATHS = Object.freeze(RULES.previewPaths);
@@ -136,4 +137,19 @@ export function localName(file) {
 
 export function pickDescription(description, lang) {
   return call({ op: 'pick_description', description, lang });
+}
+
+export function miniPlayerSchema() {
+  return call({ op: 'mini_player_schema' });
+}
+
+export function validateMiniPlayerDir(dir) {
+  return call({ op: 'validate_mini_player', dir });
+}
+
+export function validateMiniPlayerJson(json, assets = {}) {
+  const encoded = Object.fromEntries(
+    Object.entries(assets).map(([k, v]) => [k, Buffer.from(v).toString('base64')]),
+  );
+  return call({ op: 'validate_mini_player', json, assets: encoded });
 }

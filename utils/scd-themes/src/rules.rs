@@ -4,6 +4,10 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 pub use crate::image_sniff::{ImageSize, image_size, sniff_asset_type};
+use crate::mini_player::limits::{
+    MINI_PLAYER_FILE_NAME, MINI_PREVIEW_GAME_NAME, MINI_PREVIEW_NORMAL_NAME,
+};
+pub use crate::rules_json::rules_json;
 
 pub const CSS_MAX_BYTES: usize = 262_144;
 pub const DATA_URI_MAX_CHARS: usize = 65_536;
@@ -137,7 +141,12 @@ pub fn is_theme_asset_name(name: &str) -> bool {
 }
 
 pub fn is_theme_path(path: &str) -> bool {
-    if path == "theme.css" || THEME_PREVIEW_PATHS.contains(&path) {
+    if path == "theme.css"
+        || path == MINI_PLAYER_FILE_NAME
+        || path == MINI_PREVIEW_NORMAL_NAME
+        || path == MINI_PREVIEW_GAME_NAME
+        || THEME_PREVIEW_PATHS.contains(&path)
+    {
         return true;
     }
     path.strip_prefix("assets/")

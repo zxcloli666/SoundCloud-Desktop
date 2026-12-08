@@ -1,0 +1,118 @@
+{
+  "$schema": "../mini-player.schema.json",
+  "version": 1,
+  "palette": {
+    "graphite": "#121212",
+    "base": "#0c0c0c",
+    "rim": "#1f1f1f",
+    "rim-hover": "#2e2e2e",
+    "ink": "#f2f2f2"
+  },
+  "window": {
+    "material": "acrylic",
+    "shape": {
+      "type": "rounded-rect",
+      "radius": 12
+    },
+    "fill": {
+      "type": "linear",
+      "start": [0, 0],
+      "end": [0, 1],
+      "stops": [
+        { "offset": 0, "color": "#141414f2" },
+        { "offset": 1, "color": "#0c0c0cf7" }
+      ]
+    },
+    "border": {
+      "width": 1,
+      "paint": "palette.rim"
+    },
+    "showAura": false,
+    "showDefaultRim": false,
+    "showTopSheen": true,
+    "showDivider": true
+  },
+  "colors": {
+    "rim": "#1f1f1f",
+    "sheen": "#ffffff1c",
+    "bayBg": "#090909cc",
+    "bayBorder": "#1f1f1f",
+    "keyTop": "#171717",
+    "keyBot": "#111111",
+    "keyBorder": "#222222",
+    "keyHover": "#242424",
+    "keyPressed": "#2e2e2e",
+    "keyFg": "#f2f2f2cc",
+    "keyShadow": "#00000055",
+    "activeBg": "#ffffff1f",
+    "activeBorder": "#ffffff44",
+    "activeFg": "#ffffff",
+    "divider": "#262626",
+    "barIdle": "#ffffff26",
+    "volSegIdle": "#ffffff1c",
+    "volSegOn": "#f2f2f2",
+    "upnextBg": "#141414",
+    "upnextHover": "#1d1d1d",
+    "upnextBorder": "#222222",
+    "gripDot": "#ffffff38",
+    "vuBg": "#0c0c0ce0",
+    "vuBorder": "#2a2a2a"
+  },
+  "slots": {
+    "cover": {
+      "radius": 6,
+      "border": { "width": 1, "paint": "#2a2a2a" }
+    },
+    "seek": {
+      "radius": 8,
+      "barFill": "palette.ink",
+      "trackFill": "#ffffff24",
+      "accent": "palette.ink",
+      "fg": "#ffffff"
+    },
+    "play": {
+      "radius": 8,
+      "fill": {
+        "type": "linear",
+        "start": [0, 0],
+        "end": [0, 1],
+        "stops": [
+          { "offset": 0, "color": "#ffffff" },
+          { "offset": 1, "color": "#e2e2e2" }
+        ]
+      },
+      "border": { "width": 1, "paint": "#ffffff55" },
+      "fg": "palette.base",
+      "shadows": [
+        { "offsetX": 0, "offsetY": 3, "blur": 10, "spread": -2, "color": "#00000088" }
+      ],
+      "hover": {
+        "scale": 1.03,
+        "fill": "#ffffff"
+      },
+      "pressed": {
+        "scale": 0.95,
+        "fill": "#d4d4d4"
+      }
+    },
+    "volume": {
+      "radius": 7
+    },
+    "up-next": {
+      "radius": 7
+    }
+  },
+  "states": {
+    "gameCompact": {
+      "window": {
+        "shape": { "type": "rounded-rect", "radius": 10 }
+      },
+      "slots": {
+        "play": {
+          "radius": 6,
+          "shadows": []
+        }
+      }
+    }
+  }
+}

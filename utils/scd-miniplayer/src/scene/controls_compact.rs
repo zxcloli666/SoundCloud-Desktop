@@ -1,4 +1,5 @@
 use scd_native_ui::{UiIcon, WidgetCtx};
+use scd_paint::Palette;
 
 use crate::i18n::text;
 use crate::model::MiniPlayerModel;
@@ -14,8 +15,10 @@ pub(crate) fn draw_reactions(
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
     opacity: f32,
 ) {
+    let light_perf = model.perf_mode == scd_settings::PerfMode::Light;
     let (blocked, liked, superliked, disliked) = match &model.track {
         Some(t) if model.logged_in => (
             t.is_local || model.click_through,
@@ -41,6 +44,8 @@ pub(crate) fn draw_reactions(
         push_key_button(
             ctx,
             dc,
+            pal,
+            light_perf,
             KeyBtnSpec {
                 id: SlotId::Like,
                 rect: slot.rect,
@@ -67,6 +72,8 @@ pub(crate) fn draw_reactions(
         push_key_button(
             ctx,
             dc,
+            pal,
+            light_perf,
             KeyBtnSpec {
                 id: SlotId::Dislike,
                 rect: slot.rect,
@@ -93,6 +100,8 @@ pub(crate) fn draw_reactions(
         push_key_button(
             ctx,
             dc,
+            pal,
+            light_perf,
             KeyBtnSpec {
                 id: SlotId::AddPlaylist,
                 rect: slot.rect,
@@ -116,7 +125,9 @@ pub(crate) fn draw_compact_controls(
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
 ) -> ControlsOutput {
+    let light_perf = model.perf_mode == scd_settings::PerfMode::Light;
     if model.logged_in
         && let Some(track) = &model.track
     {
@@ -128,6 +139,8 @@ pub(crate) fn draw_compact_controls(
             push_key_button(
                 ctx,
                 dc,
+                pal,
+                light_perf,
                 KeyBtnSpec {
                     id: SlotId::Prev,
                     rect: slot.rect,
@@ -148,6 +161,7 @@ pub(crate) fn draw_compact_controls(
             let lbl = text(model.lang, if track.playing { "pause" } else { "play" });
             push_hero_play_button(
                 ctx,
+                pal,
                 HeroPlaySpec {
                     rect: slot.rect,
                     radius: 8.0,
@@ -156,6 +170,7 @@ pub(crate) fn draw_compact_controls(
                     disabled,
                     dimmed_ct: model.click_through,
                     compact: true,
+                    light_perf,
                     a11y_name: &lbl,
                     style_override: &slot.style,
                 },
@@ -166,6 +181,8 @@ pub(crate) fn draw_compact_controls(
             push_key_button(
                 ctx,
                 dc,
+                pal,
+                light_perf,
                 KeyBtnSpec {
                     id: SlotId::Next,
                     rect: slot.rect,
@@ -188,6 +205,8 @@ pub(crate) fn draw_compact_controls(
             push_key_button(
                 ctx,
                 dc,
+                pal,
+                light_perf,
                 KeyBtnSpec {
                     id: SlotId::Like,
                     rect: slot.rect,
@@ -211,7 +230,7 @@ pub(crate) fn draw_compact_controls(
     }
 
     ControlsOutput {
-        volume_bay: draw_compact_volume(ctx, layout, model, dc),
+        volume_bay: draw_compact_volume(ctx, layout, model, dc, pal),
         volume_meter: None,
     }
 }

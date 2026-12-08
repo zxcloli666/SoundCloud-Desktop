@@ -1,14 +1,14 @@
 use scd_native_ui::{WidgetCtx, format_duration};
 use scd_paint::{
-    AccessibilityInfo, AccessibilityRole, Border, Color, CornerRadii, FontWeight, Layer, LayerKind,
-    LayerStyle, Paint, Rect, Shadow, TextAlign,
+    AccessibilityInfo, AccessibilityRole, Border, Color, CornerRadii, Layer, LayerKind, LayerStyle,
+    Paint, Palette, Rect, Shadow,
 };
 
 use crate::i18n::text;
 use crate::model::MiniPlayerModel;
 use crate::scene::colors::DeckColors;
-use crate::scene::seek_compact::draw_compact_seek;
-use crate::scene::style::mono_text;
+use crate::scene::seek_compact::{draw_compact_seek, draw_waveform_times};
+use crate::slot_style::{resolve_color_ref_or, sample_paint_at};
 use crate::slots::{LayoutVariant, MiniPlayerLayout, SlotId, WAVEFORM_BAR_COUNT};
 
 pub(crate) fn draw_seek(
@@ -16,13 +16,14 @@ pub(crate) fn draw_seek(
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
     scale: f32,
 ) -> Option<Rect> {
     match layout.variant {
         LayoutVariant::Normal | LayoutVariant::GameFull => {
-            draw_waveform_seek(ctx, layout, model, dc, scale)
+            draw_waveform_seek(ctx, layout, model, dc, pal, scale)
         }
-        LayoutVariant::GameCompact => draw_compact_seek(ctx, layout, model, dc, scale),
+        LayoutVariant::GameCompact => draw_compact_seek(ctx, layout, model, dc, pal, scale),
     }
 }
 
@@ -39,23 +40,47 @@ fn draw_waveform_seek(
     layout: &MiniPlayerLayout,
     model: &MiniPlayerModel,
     dc: &DeckColors,
+    pal: &Palette,
     scale: f32,
 ) -> Option<Rect> {
-    let bay = layout.rect(SlotId::Seek)?;
-    let opacity = if model.click_through { 0.72 } else { 1.0 };
+    let slot = layout.slot(SlotId::Seek)?;
+    let bay = slot.rect;
+    let ov = &slot.style;
+    let light_perf = model.perf_mode == scd_settings::PerfMode::Light;
+    let opacity = (if model.click_through { 0.72 } else { 1.0 }) * ov.opacity.unwrap_or(1.0);
+
+    let bay_radii = ov.radii.unwrap_or(CornerRadii::uniform(10.0));
+    let bay_fill = ov
+        .fill
+        .clone()
+        .unwrap_or_else(|| Paint::Solid(dc.bay_bg.into()));
+    let bay_border = ov
+        .border
+        .clone()
+        .or_else(|| Some(Border::solid(1.0, dc.bay_border)));
 
     ctx.scene.layers.push(
         Layer::new(
             "seek-bay",
             LayerKind::RoundedRect {
                 rect: bay,
-                radii: CornerRadii::uniform(10.0),
-                fill: Paint::Solid(dc.bay_bg.into()),
-                border: Some(Border::solid(1.0, dc.bay_border)),
+                radii: bay_radii,
+                fill: bay_fill,
+                border: bay_border,
             },
         )
         .with_style(LayerStyle {
             opacity,
+            shadows: if light_perf {
+                Vec::new()
+            } else {
+                ov.shadows.clone()
+            },
+            glows: if light_perf {
+                Vec::new()
+            } else {
+                ov.glows.clone()
+            },
             ..LayerStyle::default()
         }),
     );
@@ -104,6 +129,7 @@ fn draw_waveform_seek(
     let gap = 2.0f32;
     let count = WAVEFORM_BAR_COUNT;
     let bar_w = ((bars_rect.width - gap * (count as f32 - 1.0)) / count as f32).max(1.5);
+    let played_fallback = resolve_color_ref_or(ov.accent.as_ref(), pal, ctx.tokens.accent);
 
     for idx in 0..count {
         let amp = bars
@@ -116,17 +142,24 @@ fn draw_waveform_seek(
         let bx = bars_rect.x + idx as f32 * (bar_w + gap);
         let by = bars_rect.bottom() - bh;
         let is_played = dur > 0.0 && (bx + bar_w * 0.5) <= head_x;
-        let color = if is_played {
-            ctx.tokens.accent.with_alpha(opacity)
+        let t = idx as f32 / (count.saturating_sub(1).max(1) as f32);
+        let base_color = if is_played {
+            match &ov.bar_fill {
+                Some(p) => sample_paint_at(p, pal, t, played_fallback),
+                None => played_fallback,
+            }
         } else {
-            dc.bar_idle.with_alpha(opacity)
+            match &ov.track_fill {
+                Some(p) => sample_paint_at(p, pal, t, dc.bar_idle),
+                None => dc.bar_idle,
+            }
         };
         ctx.scene.layers.push(Layer::new(
             format!("seek-bar-{idx}"),
             LayerKind::RoundedRect {
                 rect: Rect::new(bx, by, bar_w, bh),
                 radii: CornerRadii::uniform(1.5),
-                fill: Paint::Solid(color.into()),
+                fill: Paint::Solid(base_color.with_alpha(opacity).into()),
                 border: None,
             },
         ));
@@ -154,7 +187,7 @@ fn draw_waveform_seek(
             LayerKind::RoundedRect {
                 rect: ab_range_rect.unwrap_or(Rect::new(bars_rect.x, bars_rect.y, 1.0, 1.0)),
                 radii: CornerRadii::uniform(3.0),
-                fill: Paint::Solid(ctx.tokens.accent.with_alpha(0.16).into()),
+                fill: Paint::Solid(played_fallback.with_alpha(0.16).into()),
                 border: None,
             },
         )
@@ -175,77 +208,48 @@ fn draw_waveform_seek(
         opacity,
         ..LayerStyle::default()
     };
-    if !model.click_through && model.perf_mode != scd_settings::PerfMode::Light {
+    if !model.click_through && !light_perf {
         head_style.shadows.push(Shadow::new(
             0.0,
             0.0,
             6.0,
             0.0,
-            ctx.tokens.accent.with_alpha(0.72),
+            played_fallback.with_alpha(0.72),
         ));
     }
+    let head_color = resolve_color_ref_or(
+        ov.fg.as_ref(),
+        pal,
+        if ctx.tokens.is_dark {
+            Color::WHITE.with_alpha(0.95)
+        } else {
+            played_fallback
+        },
+    );
     ctx.scene.layers.push(
         Layer::new(
             "seek-playhead",
             LayerKind::RoundedRect {
                 rect: head_rect,
                 radii: CornerRadii::uniform(1.0),
-                fill: Paint::Solid(
-                    if ctx.tokens.is_dark {
-                        Color::WHITE.with_alpha(0.95)
-                    } else {
-                        ctx.tokens.accent
-                    }
-                    .into(),
-                ),
+                fill: Paint::Solid(head_color.into()),
                 border: None,
             },
         )
         .with_style(head_style),
     );
 
-    let elapsed_rect = layout.rect(SlotId::TimeElapsed).unwrap_or(Rect::new(
-        bars_rect.x,
-        bay.bottom() - 17.0,
-        64.0,
-        12.0,
-    ));
-    let total_rect = layout.rect(SlotId::TimeTotal).unwrap_or(Rect::new(
-        bars_rect.right() - 64.0,
-        bay.bottom() - 17.0,
-        64.0,
-        12.0,
-    ));
-
-    ctx.scene.layers.push(mono_text(
-        SlotId::TimeElapsed.as_str(),
+    draw_waveform_times(
+        ctx,
+        layout,
+        pal,
+        bay,
+        bars_rect,
         &elapsed_txt,
-        elapsed_rect,
-        10.0,
-        FontWeight::SEMIBOLD,
-        ctx.tokens.ink.with_alpha(0.88 * opacity),
-        TextAlign::Left,
-        0.0,
-    ));
-
-    let mut total_layer = mono_text(
-        SlotId::TimeTotal.as_str(),
         &total_txt,
-        total_rect,
-        10.0,
-        FontWeight::SEMIBOLD,
-        ctx.tokens.ink.with_alpha(0.48 * opacity),
-        TextAlign::Right,
-        0.0,
+        opacity,
+        disabled,
     );
-    if !disabled {
-        total_layer = total_layer.with_interactive(AccessibilityInfo::new(
-            AccessibilityRole::Button,
-            &total_txt,
-        ));
-    }
-    ctx.scene.layers.push(total_layer);
-
     if !disabled {
         ctx.maybe_focus_ring(SlotId::Seek.as_str(), bars_rect.inflate(2.0, 2.0), 4.0);
     }

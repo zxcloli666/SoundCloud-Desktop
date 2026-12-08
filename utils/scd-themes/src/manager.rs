@@ -14,10 +14,12 @@ use tokio::task::AbortHandle;
 use crate::boot::open_doc;
 use crate::catalog::{Catalog, read_cached_catalog};
 use crate::custom_assets::{CSS_ASSETS_URL_PREFIX, assets_dir, list_assets};
+use crate::dev_watch::{DevThemeSnapshot, load_dev_theme_snapshot};
 use crate::files::{InstalledVersion, ThemeFileStore};
 use crate::fonts::{FontSlice, build_font_slice};
 use crate::look::{LookInput, LookSlice, ResolvedScheme, compute_look};
 use crate::media::THEME_FILES_URL_PREFIX;
+use crate::mini_player::{ActiveMiniPlayerSlice, LoadedMiniPlayerTheme, MINI_PLAYER_KEY};
 use crate::records::PersistedThemes;
 use crate::safe_mode::SafeOffSnapshot;
 use crate::seams::{Clock, NetFetcher};
@@ -52,6 +54,10 @@ pub(crate) struct RuntimeState {
     pub system_scheme: ResolvedScheme,
     pub cover_accent: Option<String>,
     pub last_error: Option<ThemeNotice>,
+    pub dev_theme: Option<DevThemeSnapshot>,
+    pub mini_player: Option<LoadedMiniPlayerTheme>,
+    pub mini_player_source: Option<(String, String, Option<String>, u64)>,
+    pub mini_player_rev: u64,
 }
 
 pub(crate) struct ThemeSlices {
@@ -63,6 +69,7 @@ pub(crate) struct ThemeSlices {
     pub css_assets: Slice<CssAssetsSlice>,
     pub font: Slice<FontSlice>,
     pub look: Slice<LookSlice>,
+    pub mini_player: Slice<ActiveMiniPlayerSlice>,
     pub error: Slice<ThemeErrorSlice>,
     pub notice: Event<ThemeNotice>,
 }
@@ -71,6 +78,7 @@ pub(crate) struct ThemesManager {
     pub data_dir: PathBuf,
     pub app_version: String,
     pub raw_base: String,
+    pub dev_theme_dir: Option<PathBuf>,
     pub doc: Doc<PersistedThemes>,
     pub files: ThemeFileStore,
     pub sentinel: Sentinel,
@@ -92,6 +100,7 @@ pub(crate) struct ManagerParams {
     pub data_dir: PathBuf,
     pub app_version: String,
     pub raw_base: String,
+    pub dev_theme_dir: Option<PathBuf>,
     pub fetcher: NetFetcher,
     pub clock: Arc<dyn Clock>,
     pub picker: Arc<dyn FilePicker>,
@@ -164,19 +173,27 @@ impl ThemesManager {
             ),
             font: app.slice(FONT_KEY, initial_font),
             look: app.slice(LOOK_KEY, initial_look),
+            mini_player: app.slice(MINI_PLAYER_KEY, ActiveMiniPlayerSlice::default()),
             error: app.slice(ERROR_KEY, ThemeErrorSlice::default()),
             notice: app.event(NOTICE_EVENT),
         };
         app.share(ACTIVE_KEY)
             .share(CUSTOM_CSS_KEY)
             .share(FONT_KEY)
-            .share(LOOK_KEY);
+            .share(LOOK_KEY)
+            .share(MINI_PLAYER_KEY);
+
+        let initial_dev = params
+            .dev_theme_dir
+            .as_deref()
+            .and_then(|dir| load_dev_theme_snapshot(dir, 1));
 
         let (stop_tx, stop_rx) = watch::channel(false);
         let manager = Arc::new(Self {
             data_dir: params.data_dir,
             app_version: params.app_version,
             raw_base: params.raw_base,
+            dev_theme_dir: params.dev_theme_dir,
             doc,
             files,
             sentinel,
@@ -202,6 +219,10 @@ impl ThemesManager {
                 system_scheme: ResolvedScheme::Dark,
                 cover_accent: None,
                 last_error: None,
+                dev_theme: initial_dev,
+                mini_player: None,
+                mini_player_source: None,
+                mini_player_rev: 0,
             }),
             trial_secs: params.trial_secs,
             sentinel_settle: params.sentinel_settle,

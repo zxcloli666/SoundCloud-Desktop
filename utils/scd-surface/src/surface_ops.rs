@@ -60,6 +60,13 @@ impl SurfaceWindow {
         let _ = radius;
     }
 
+    pub fn set_effect_insets(&mut self, top: f64, right: f64, bottom: f64, left: f64) {
+        #[cfg(target_os = "macos")]
+        self.platform.set_effect_insets(top, right, bottom, left);
+        #[cfg(not(target_os = "macos"))]
+        let _ = (top, right, bottom, left);
+    }
+
     pub fn set_size(&mut self, width: f64, height: f64) {
         self.logical_size = Size::new(width as f32, height as f32);
         #[cfg(target_os = "linux")]
