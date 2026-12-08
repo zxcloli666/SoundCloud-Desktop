@@ -174,7 +174,7 @@ pub(crate) fn surface_material_for(solid: bool) -> WindowMaterial {
     } else if cfg!(target_os = "windows") {
         WindowMaterial::Acrylic
     } else {
-        WindowMaterial::None
+        WindowMaterial::KdeBlur
     }
 }
 
