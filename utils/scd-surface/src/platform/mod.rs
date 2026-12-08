@@ -7,7 +7,7 @@ mod macos_keys;
 #[cfg(target_os = "macos")]
 mod macos_pacer;
 #[cfg(target_os = "macos")]
-mod macos_panel;
+pub(crate) mod macos_panel;
 #[cfg(target_os = "macos")]
 pub(crate) mod macos_view;
 

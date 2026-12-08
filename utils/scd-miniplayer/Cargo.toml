@@ -1,0 +1,25 @@
+[package]
+name = "scd-miniplayer"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Native mini-player scene, named slots, controller, and placement"
+
+[dependencies]
+sc-app = { workspace = true }
+sc-i18n = { workspace = true }
+scd-native-ui = { path = "../scd-native-ui" }
+scd-paint = { path = "../scd-paint" }
+scd-settings = { path = "../scd-settings" }
+scd-surface = { path = "../scd-surface" }
+scd-themes = { path = "../scd-themes" }
+scd-tray = { path = "../scd-tray" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tracing = "0.1.44"
+
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros"] }

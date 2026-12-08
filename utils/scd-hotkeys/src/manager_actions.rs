@@ -9,7 +9,8 @@ impl Manager {
     pub(crate) fn reconcile_actions(&self, state: &mut State) {
         let mut targets: BTreeMap<HotkeyAction, Option<Accelerator>> = BTreeMap::new();
         for action in HotkeyAction::ALL {
-            let parsed = if state.enabled {
+            let active = state.enabled || state.forced.contains(&action);
+            let parsed = if active {
                 let raw = state.desired.get(action).trim();
                 if raw.is_empty() {
                     None
@@ -47,7 +48,7 @@ impl Manager {
             state.statuses.remove(&action);
         }
 
-        if !state.enabled {
+        if !state.enabled && state.forced.is_empty() {
             state.statuses.clear();
             return;
         }

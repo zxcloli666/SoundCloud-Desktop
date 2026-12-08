@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::Slice;
@@ -43,6 +43,7 @@ pub(crate) struct State {
     pub(crate) enabled: bool,
     pub(crate) suspended: bool,
     pub(crate) desired: GlobalHotkeys,
+    pub(crate) forced: BTreeSet<HotkeyAction>,
     pub(crate) active: BTreeMap<HotkeyAction, ActiveBinding>,
     pub(crate) statuses: BTreeMap<HotkeyAction, HotkeyStatus>,
     pub(crate) owner_by_id: HashMap<u32, BindingOwner>,
@@ -58,6 +59,7 @@ impl State {
             enabled: false,
             suspended: false,
             desired: GlobalHotkeys::default(),
+            forced: BTreeSet::new(),
             active: BTreeMap::new(),
             statuses: BTreeMap::new(),
             owner_by_id: HashMap::new(),
@@ -117,10 +119,26 @@ impl Manager {
             state.enabled = enabled;
             state.desired = bindings.clone();
             if state.suspended {
-                if !enabled {
+                if !enabled && state.forced.is_empty() {
                     state.statuses.clear();
                 }
             } else {
+                self.reconcile_actions(&mut state);
+            }
+            self.snapshot(&state)
+        };
+        self.publish(next_slice);
+    }
+
+    pub(crate) fn set_forced_actions(&self, actions: &[HotkeyAction]) {
+        let next_slice = {
+            let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            let next_forced: BTreeSet<HotkeyAction> = actions.iter().copied().collect();
+            if state.forced == next_forced {
+                return;
+            }
+            state.forced = next_forced;
+            if !state.suspended {
                 self.reconcile_actions(&mut state);
             }
             self.snapshot(&state)

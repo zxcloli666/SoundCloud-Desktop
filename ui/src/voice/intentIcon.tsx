@@ -17,9 +17,11 @@ import {
   ListPlusIcon,
   LyricsIcon,
   MessageCircleIcon,
+  MiniPlayerIcon,
   MusicNoteIcon,
   NextIcon,
   PauseIcon,
+  PinIcon,
   PlayIcon,
   PrevIcon,
   QueueIcon,
@@ -27,6 +29,7 @@ import {
   RepeatIcon,
   SearchIcon,
   SettingsIcon,
+  ShieldIcon,
   ShuffleIcon,
   SlidersIcon,
   SparklesIcon,
@@ -206,6 +209,12 @@ function toolIcon(tool: VoiceToolName, size: number): ReactNode {
     case 'open_news':
     case 'latest_news':
       return <BellIcon size={size} />;
+    case 'mini_player':
+      return <MiniPlayerIcon size={size} />;
+    case 'mini_player_game_mode':
+      return <PinIcon size={size} />;
+    case 'mini_player_click_through':
+      return <ShieldIcon size={size} />;
   }
 }
 

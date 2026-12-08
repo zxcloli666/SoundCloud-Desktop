@@ -4,6 +4,7 @@ mod input;
 mod pacer;
 mod platform;
 mod surface;
+mod surface_ops;
 mod types;
 mod window;
 

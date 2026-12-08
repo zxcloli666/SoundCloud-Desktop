@@ -101,6 +101,9 @@ const TOOL_KEYS: Record<VoiceToolName, MessageKey> = {
   forget: 'vxToolForget',
   open_news: 'vxToolOpenNews',
   latest_news: 'vxToolLatestNews',
+  mini_player: 'vxToolMiniPlayer',
+  mini_player_game_mode: 'vxToolMiniPlayerGameMode',
+  mini_player_click_through: 'vxToolMiniPlayerClickThrough',
 };
 
 export function toolLabelKey(tool: VoiceToolName): MessageKey {

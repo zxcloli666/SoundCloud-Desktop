@@ -35,6 +35,7 @@ use tokio::task::AbortHandle;
 use ts_rs::TS;
 
 use crate::error::StartError;
+use crate::miniplayer::MiniPlayerHandle;
 use crate::modules;
 use crate::outputs;
 use crate::setup::Setup;
@@ -56,6 +57,7 @@ pub struct Host {
     pub(crate) title: watch::Receiver<String>,
     hotkeys: HotkeysHandle,
     pub(crate) media_keys: MediaKeysHandle,
+    pub(crate) miniplayer: MiniPlayerHandle,
     notify: NotifyHandle,
     obs: ObsHandle,
     pub(crate) themes: ThemesHandle,
@@ -121,6 +123,7 @@ impl Host {
             title: handles.title,
             hotkeys: handles.hotkeys,
             media_keys: handles.media_keys,
+            miniplayer: handles.miniplayer,
             notify: handles.notify,
             obs: handles.obs,
             themes: handles.themes,
@@ -198,6 +201,10 @@ impl Host {
 
     pub fn media_keys(&self) -> &MediaKeysHandle {
         &self.media_keys
+    }
+
+    pub fn miniplayer(&self) -> &MiniPlayerHandle {
+        &self.miniplayer
     }
 
     pub fn tray(&self) -> &TrayHandle {

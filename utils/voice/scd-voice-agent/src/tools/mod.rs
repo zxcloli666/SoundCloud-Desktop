@@ -7,6 +7,7 @@ mod intent;
 mod list_read;
 pub mod lists;
 mod memory;
+mod miniplayer;
 mod news;
 mod numeric;
 pub mod open_rooms;
@@ -176,6 +177,7 @@ fn all_tools() -> Vec<Arc<dyn Tool>> {
     all.extend(talk::tools());
     all.extend(memory::tools());
     all.extend(news::tools());
+    all.extend(miniplayer::tools());
     all
 }
 

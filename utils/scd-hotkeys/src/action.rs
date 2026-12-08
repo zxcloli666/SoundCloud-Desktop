@@ -13,10 +13,13 @@ pub enum HotkeyAction {
     Like,
     SeekForward,
     SeekBack,
+    MiniPlayerToggle,
+    MiniPlayerMode,
+    MiniPlayerClickThrough,
 }
 
 impl HotkeyAction {
-    pub const ALL: [HotkeyAction; 9] = [
+    pub const ALL: [HotkeyAction; 12] = [
         HotkeyAction::PlayPause,
         HotkeyAction::Next,
         HotkeyAction::Prev,
@@ -26,6 +29,9 @@ impl HotkeyAction {
         HotkeyAction::Like,
         HotkeyAction::SeekForward,
         HotkeyAction::SeekBack,
+        HotkeyAction::MiniPlayerToggle,
+        HotkeyAction::MiniPlayerMode,
+        HotkeyAction::MiniPlayerClickThrough,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -39,6 +45,9 @@ impl HotkeyAction {
             Self::Like => "like",
             Self::SeekForward => "seekForward",
             Self::SeekBack => "seekBack",
+            Self::MiniPlayerToggle => "miniPlayerToggle",
+            Self::MiniPlayerMode => "miniPlayerMode",
+            Self::MiniPlayerClickThrough => "miniPlayerClickThrough",
         }
     }
 }
@@ -55,6 +64,9 @@ pub struct GlobalHotkeys {
     pub like: String,
     pub seek_forward: String,
     pub seek_back: String,
+    pub mini_player_toggle: String,
+    pub mini_player_mode: String,
+    pub mini_player_click_through: String,
 }
 
 impl Default for GlobalHotkeys {
@@ -69,6 +81,9 @@ impl Default for GlobalHotkeys {
             like: String::new(),
             seek_forward: String::new(),
             seek_back: String::new(),
+            mini_player_toggle: "Control+Alt+Shift+KeyM".to_owned(),
+            mini_player_mode: "Control+Alt+Shift+KeyG".to_owned(),
+            mini_player_click_through: "Control+Alt+Shift+KeyK".to_owned(),
         }
     }
 }
@@ -85,6 +100,9 @@ impl GlobalHotkeys {
             HotkeyAction::Like => &self.like,
             HotkeyAction::SeekForward => &self.seek_forward,
             HotkeyAction::SeekBack => &self.seek_back,
+            HotkeyAction::MiniPlayerToggle => &self.mini_player_toggle,
+            HotkeyAction::MiniPlayerMode => &self.mini_player_mode,
+            HotkeyAction::MiniPlayerClickThrough => &self.mini_player_click_through,
         }
     }
 
@@ -99,6 +117,9 @@ impl GlobalHotkeys {
             HotkeyAction::Like => &mut self.like,
             HotkeyAction::SeekForward => &mut self.seek_forward,
             HotkeyAction::SeekBack => &mut self.seek_back,
+            HotkeyAction::MiniPlayerToggle => &mut self.mini_player_toggle,
+            HotkeyAction::MiniPlayerMode => &mut self.mini_player_mode,
+            HotkeyAction::MiniPlayerClickThrough => &mut self.mini_player_click_through,
         }
     }
 

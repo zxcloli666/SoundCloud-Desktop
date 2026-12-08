@@ -11,21 +11,21 @@ use crate::a11y::A11yShared;
 use crate::input::InputTracker;
 use crate::platform::PlatformSurface;
 use crate::types::{
-    A11yAction, MonitorInfo, PresentStats, SurfaceCapabilities, SurfaceConfig, SurfaceError,
-    SurfaceEvent, SurfaceEventSink, SurfaceInput, WindowMaterial, WindowMode,
+    A11yAction, PresentStats, SurfaceCapabilities, SurfaceConfig, SurfaceError, SurfaceEvent,
+    SurfaceEventSink, SurfaceInput, WindowMaterial, WindowMode,
 };
 use crate::window::build_surface_window;
 
 pub struct SurfaceWindow {
-    window: Window,
-    platform: PlatformSurface,
+    pub(crate) window: Window,
+    pub(crate) platform: PlatformSurface,
     shared_a11y: Arc<Mutex<A11yShared>>,
     input: InputTracker,
     mode: WindowMode,
     material: WindowMaterial,
     click_through: bool,
     skip_taskbar: bool,
-    scale_factor: f64,
+    pub(crate) scale_factor: f64,
     logical_size: Size,
     present_stats: PresentStats,
 }
@@ -284,10 +284,6 @@ impl SurfaceWindow {
 
     pub fn capabilities(&self) -> SurfaceCapabilities {
         self.platform.capabilities()
-    }
-
-    pub fn monitors(&self) -> Vec<MonitorInfo> {
-        MonitorInfo::from_window(&self.window)
     }
 
     pub fn request_redraw(&self) {

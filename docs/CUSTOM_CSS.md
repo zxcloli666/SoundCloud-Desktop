@@ -2,7 +2,7 @@
 
 [Русская версия](CUSTOM_CSS.ru.md)
 
-Settings > Advanced > Custom CSS lets you restyle the app with your own CSS. Changes apply as you type, in the main window and in the tray mini player. The switch in the card header turns the styles off without deleting them.
+Settings > Advanced > Custom CSS lets you restyle the app with your own CSS. Changes apply as you type in the main window. The switch in the card header turns the styles off without deleting them.
 
 Custom CSS sits on top of a theme from the catalog, so your rules win.
 
@@ -47,7 +47,6 @@ Tailwind class names change from release to release. These attributes do not.
 | `[data-ui="context-menu"]` | Right-click menu |
 | `[data-ui="menu-item"]` | An item in that menu |
 | `[data-ui="toast"]` | News popup |
-| `[data-ui="tray"]` | Tray mini player |
 
 ### Player
 

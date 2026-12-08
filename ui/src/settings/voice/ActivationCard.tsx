@@ -27,6 +27,9 @@ const ACTION_LABEL_MAP: Record<HotkeyAction, MessageKey> = {
   like: 'stHkLike',
   seekForward: 'stHkSeekFwd',
   seekBack: 'stHkSeekBack',
+  miniPlayerToggle: 'stHkMiniToggle',
+  miniPlayerMode: 'stHkMiniMode',
+  miniPlayerClickThrough: 'stHkMiniClickThrough',
 };
 
 export const ActivationCard = memo(function ActivationCard() {

@@ -25,7 +25,8 @@ pub use args::ScaleNotice;
 pub use columns::{TRACK_COLUMN_MAX, TRACK_COLUMN_MIN, TrackColumnId, TrackColumns};
 pub use enums::{
     CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,
-    ObsTheme, PerfMode, Scheme, StartupPage, ThemePreset, WallpaperRotationOrder,
+    MiniPlayerGameLook, MiniPlayerMode, ObsTheme, PerfMode, Scheme, StartupPage, ThemePreset,
+    WallpaperRotationOrder,
 };
 pub use hotkeys::{GlobalHotkeys, HotkeyAction};
 pub use layouts::{

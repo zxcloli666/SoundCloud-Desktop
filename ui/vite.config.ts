@@ -17,7 +17,6 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: 'index.html',
-        tray: 'tray.html',
       },
       output: {
         codeSplitting: {

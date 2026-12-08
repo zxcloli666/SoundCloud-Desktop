@@ -8,7 +8,6 @@ pub const UI_SCALE_DEFAULT: u16 = 100;
 pub const WHEEL_NOTCH: f64 = 40.0;
 pub const WHEEL_IDLE_MS: u64 = 220;
 pub const BASE_ZOOM_DPR_THRESHOLD: f64 = 0.8;
-pub const POPOVER_ZOOM_EPSILON: f64 = 0.02;
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
@@ -36,16 +35,4 @@ pub fn main_base_zoom(monitor_scale: f64, webview_dpr: f64) -> f64 {
 
 pub fn main_zoom(ui_scale: u16, monitor_scale: f64, webview_dpr: f64) -> f64 {
     main_base_zoom(monitor_scale, webview_dpr) * (f64::from(clamp_ui_scale(ui_scale)) / 100.0)
-}
-
-pub fn popover_zoom(monitor_scale: f64, webview_dpr: f64) -> Option<f64> {
-    if !monitor_scale.is_finite()
-        || !webview_dpr.is_finite()
-        || monitor_scale <= 0.0
-        || webview_dpr <= 0.0
-    {
-        return None;
-    }
-    let ratio = monitor_scale / webview_dpr;
-    ((ratio - 1.0).abs() > POPOVER_ZOOM_EPSILON).then_some(ratio)
 }

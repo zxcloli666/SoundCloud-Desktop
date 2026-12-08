@@ -172,10 +172,10 @@ pub fn register(
     (handle, task)
 }
 
-async fn open_playlist_picker(app: App, args: OpenPlaylistPickerArgs) -> Result<(), RpcError> {
-    let urn = args.urn.trim();
+pub(crate) fn trigger_playlist_picker(app: &App, urn: &str) {
+    let urn = urn.trim();
     if urn.is_empty() {
-        return Err(RpcError::new(RpcError::BAD_ARGS, "urn must not be empty"));
+        return;
     }
     app.state::<PlaylistPickerEvent>()
         .0
@@ -183,6 +183,14 @@ async fn open_playlist_picker(app: App, args: OpenPlaylistPickerArgs) -> Result<
             urn: urn.to_owned(),
         });
     app.state::<TrayHandle>().show_window();
+}
+
+async fn open_playlist_picker(app: App, args: OpenPlaylistPickerArgs) -> Result<(), RpcError> {
+    let urn = args.urn.trim();
+    if urn.is_empty() {
+        return Err(RpcError::new(RpcError::BAD_ARGS, "urn must not be empty"));
+    }
+    trigger_playlist_picker(&app, urn);
     Ok(())
 }
 

@@ -137,7 +137,7 @@ impl Host {
                 });
             }
             NativeMenuAction::ToggleMiniPlayer => {
-                self.tray.toggle_popover();
+                self.miniplayer.toggle();
                 self.tray.hide_menu();
             }
             NativeMenuAction::Quit => self.tray.quit(),

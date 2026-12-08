@@ -28,34 +28,13 @@ pub const CORE_SHELL_KEYS: &[&str] = &[
     "player.deck",
     "player.clock",
     "tray.status",
+    "miniplayer.status",
     "hotkeys.status",
     "rooms.state",
     "ui.voice_mic",
 ];
 
-pub const TRAY_KEYS: &[&str] = &[
-    "settings.core",
-    "settings.desktop",
-    "themes.look",
-    "themes.active",
-    "themes.custom_css",
-    "themes.font",
-    "ui.perf",
-    "palette.current",
-    "player.now",
-    "player.deck",
-    "player.clock",
-    "player.queue",
-    "ui.player_track",
-    "ui.player_reactions",
-    "ui.activity",
-    "tray.status",
-];
-
-pub fn collect_keys(is_main: bool, route: &str) -> Vec<String> {
-    if !is_main {
-        return TRAY_KEYS.iter().map(|&k| k.to_owned()).collect();
-    }
+pub fn collect_keys(route: &str) -> Vec<String> {
     let mut keys: Vec<String> = CORE_SHELL_KEYS.iter().map(|&k| k.to_owned()).collect();
     for key in route_slice_keys(route) {
         if !keys.iter().any(|existing| existing == key) {

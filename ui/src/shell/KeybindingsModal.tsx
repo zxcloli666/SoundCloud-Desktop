@@ -64,6 +64,9 @@ const GLOBAL_ACTIONS: ReadonlyArray<{ id: HotkeyAction; labelKey: MessageKey }> 
   { id: 'like', labelKey: 'stHkLike' },
   { id: 'seekForward', labelKey: 'stHkSeekFwd' },
   { id: 'seekBack', labelKey: 'stHkSeekBack' },
+  { id: 'miniPlayerToggle', labelKey: 'stHkMiniToggle' },
+  { id: 'miniPlayerMode', labelKey: 'stHkMiniMode' },
+  { id: 'miniPlayerClickThrough', labelKey: 'stHkMiniClickThrough' },
 ];
 
 const GlobalBindingsGroup = memo(function GlobalBindingsGroup() {

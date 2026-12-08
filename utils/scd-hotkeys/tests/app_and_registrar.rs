@@ -19,7 +19,7 @@ async fn only_the_changed_binding_is_reregistered() {
     let harness = test_harness(registrar.clone());
     let mut bindings = GlobalHotkeys::default();
     harness.handle.apply(true, &bindings);
-    assert_eq!(registrar.take_ops().len(), 5);
+    assert_eq!(registrar.take_ops().len(), 8);
 
     bindings.like = "Control+Alt+KeyL".to_owned();
     harness.handle.apply(true, &bindings);
@@ -171,7 +171,7 @@ async fn suspend_rpc_pauses_bindings_and_validate_rpc_checks_chords() {
         .unwrap();
     let resumed: HotkeysStatus = serde_json::from_value(out).unwrap();
     assert!(!resumed.suspended);
-    assert_eq!(registrar.registered_ids().len(), 5);
+    assert_eq!(registrar.registered_ids().len(), 8);
 
     harness.release("Control+Alt+Space");
     harness.press("Control+Alt+Space");

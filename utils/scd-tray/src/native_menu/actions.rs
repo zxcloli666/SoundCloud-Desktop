@@ -130,7 +130,7 @@ pub struct NativeMenuModel {
     pub star: MenuStar,
     pub quality: MenuQuality,
     pub uq_allowed: bool,
-    pub popover_open: bool,
+    pub mini_player_open: bool,
     pub look: LookSlice,
     pub font: FontSlice,
     pub active_theme_id: Option<String>,

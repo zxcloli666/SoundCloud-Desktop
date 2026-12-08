@@ -1,30 +1,13 @@
 use std::sync::PoisonError;
 
-use crate::action::{LeftClickAction, PopoverTrigger, TrayAction, TrayAnchor, TrayShellEvent};
+use crate::action::{LeftClickAction, TrayAction, TrayAnchor, TrayRect, TrayShellEvent};
 use crate::driver::RawTrayEvent;
 use crate::manager::Manager;
 use crate::menu_panel::MenuPanelHandle;
-use crate::popover::{Point, Screen, ToggleDecision};
 
 impl Manager {
-    pub(crate) fn toggle_popover(&self) {
-        self.flip_popover_open();
-        let anchor = TrayAnchor {
-            cursor_x: None,
-            cursor_y: None,
-            rect: self.driver.icon_rect(),
-        };
-        self.popover_event.emit(&anchor);
-        let _ = self.shell_tx.send(TrayShellEvent::TogglePopover {
-            anchor,
-            trigger: PopoverTrigger::Menu,
-        });
-        (self.on_action)(TrayAction::ToggleMiniPlayer);
-    }
-
-    pub(crate) fn hide_popover(&self) {
-        self.set_popover_open(false);
-        let _ = self.shell_tx.send(TrayShellEvent::HidePopover);
+    pub(crate) fn icon_rect(&self) -> Option<TrayRect> {
+        self.driver.icon_rect()
     }
 
     pub(crate) fn hide_menu(&self) {
@@ -119,53 +102,11 @@ impl Manager {
         let _ = self.shell_tx.send(TrayShellEvent::ShowWindow);
     }
 
-    pub(crate) fn start_popover_drag(&self) {
-        let _ = self.shell_tx.send(TrayShellEvent::StartPopoverDrag);
-    }
-
-    pub(crate) fn report_popover_dpr(&self, dpr: f64) {
-        let _ = self.shell_tx.send(TrayShellEvent::PopoverDpr { dpr });
-    }
-
-    pub(crate) fn decide_popover_toggle(
-        &self,
-        visible: bool,
-        anchor: &TrayAnchor,
-        trigger: PopoverTrigger,
-        screens: &[Screen],
-        primary_index: Option<usize>,
-    ) -> ToggleDecision {
-        self.popover
-            .decide_toggle(visible, anchor, trigger, screens, primary_index)
-    }
-
-    pub(crate) fn place_popover(
-        &self,
-        anchor: &TrayAnchor,
-        screens: &[Screen],
-        primary_index: Option<usize>,
-    ) -> Option<Point> {
-        self.popover.place_for_show(anchor, screens, primary_index)
-    }
-
-    pub(crate) fn mark_popover_hidden(&self) {
-        self.set_popover_open(false);
-        self.popover.mark_hidden();
-    }
-
-    pub(crate) fn record_popover_move(&self, point: Point) {
-        self.popover.record_move(point);
-    }
-
-    pub(crate) fn persist_popover_position(&self) {
-        self.popover.persist();
-    }
-
     pub(crate) fn handle_raw(&self, event: RawTrayEvent) {
         match event {
             RawTrayEvent::Menu(item) => {
                 if let Some(action) = item.action() {
-                    self.trigger_action_with(action, None, PopoverTrigger::Menu);
+                    self.trigger_action(action, None);
                 }
             }
             RawTrayEvent::LeftClick { cursor, rect } => {
@@ -175,22 +116,16 @@ impl Manager {
                     .unwrap_or_else(PoisonError::into_inner)
                     .left_click;
                 match action {
-                    LeftClickAction::ShowWindow => self.trigger_action_with(
-                        TrayAction::ShowWindow,
-                        None,
-                        PopoverTrigger::Click,
-                    ),
+                    LeftClickAction::ShowWindow => {
+                        self.trigger_action(TrayAction::ShowWindow, None)
+                    }
                     LeftClickAction::MiniPlayer => {
                         let anchor = TrayAnchor {
                             cursor_x: cursor.map(|point| point.0),
                             cursor_y: cursor.map(|point| point.1),
                             rect: rect.or_else(|| self.driver.icon_rect()),
                         };
-                        self.trigger_action_with(
-                            TrayAction::ToggleMiniPlayer,
-                            Some(anchor),
-                            PopoverTrigger::Click,
-                        );
+                        self.trigger_action(TrayAction::ToggleMiniPlayer, Some(anchor));
                     }
                 }
             }
@@ -210,15 +145,6 @@ impl Manager {
     }
 
     pub(crate) fn trigger_action(&self, action: TrayAction, anchor: Option<TrayAnchor>) {
-        self.trigger_action_with(action, anchor, PopoverTrigger::Menu);
-    }
-
-    fn trigger_action_with(
-        &self,
-        action: TrayAction,
-        anchor: Option<TrayAnchor>,
-        trigger: PopoverTrigger,
-    ) {
         match action {
             TrayAction::ShowWindow => {
                 let _ = self.shell_tx.send(TrayShellEvent::ShowWindow);
@@ -229,10 +155,9 @@ impl Manager {
                     cursor_y: None,
                     rect: self.driver.icon_rect(),
                 });
-                self.popover_event.emit(&anchor);
                 let _ = self
                     .shell_tx
-                    .send(TrayShellEvent::TogglePopover { anchor, trigger });
+                    .send(TrayShellEvent::ToggleMiniPlayer { anchor });
             }
             TrayAction::OpenSettings | TrayAction::OpenUpdate => {
                 self.open_route("settings");
@@ -252,7 +177,6 @@ impl Manager {
             }
             TrayAction::Quit => {
                 self.hide_menu_panel();
-                self.popover.persist();
                 let _ = self.shell_tx.send(TrayShellEvent::Quit);
             }
             TrayAction::PlayPause

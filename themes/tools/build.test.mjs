@@ -193,7 +193,7 @@ test('the entry rev follows the commit that touched the theme across a merge', (
   repo.git(['checkout', '-q', 'main']);
   appendFileSync(
     join(repo.dir, 'themes', 'beta', 'theme.css'),
-    '\n[data-ui="tray"] { opacity: 1; }\n',
+    '\n[data-ui="sidebar"] { opacity: 1; }\n',
   );
   const onMain = repo.commit('beta on main');
   repo.git(['merge', '-q', '--no-ff', '-m', 'merge side', 'side']);

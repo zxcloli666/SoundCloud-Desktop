@@ -1,5 +1,16 @@
+use serde::{Deserialize, Serialize};
+
 use crate::action::TrayAnchor;
-use crate::popover::{POPOVER_GAP, POPOVER_H, POPOVER_MARGIN, POPOVER_W, Point};
+
+pub const POPOVER_GAP: f64 = 10.0;
+pub const POPOVER_MARGIN: f64 = 8.0;
+pub const MINI_PLAYER_FILE: &str = "mini_player.json";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Point {
+    pub x: i32,
+    pub y: i32,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Screen {
@@ -15,14 +26,6 @@ pub struct PopoverSpec {
     pub size: (f64, f64),
     pub gap: f64,
     pub margin: f64,
-}
-
-impl PopoverSpec {
-    pub const MINI_PLAYER: Self = Self {
-        size: (POPOVER_W, POPOVER_H),
-        gap: POPOVER_GAP,
-        margin: POPOVER_MARGIN,
-    };
 }
 
 pub fn fit(point: Point, size: (f64, f64), screens: &[Screen]) -> Option<Point> {

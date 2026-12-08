@@ -30,7 +30,6 @@ pub fn follow(app: &Builder, deps: UpdateFollow) -> AbortHandle {
             let _ = deps.settings.flush().await;
             let _ = deps.desktop.flush().await;
             let _ = deps.autostart.flush().await;
-            deps.tray.persist_popover_position();
             deps.themes.shutdown();
             deps.instance.shutdown();
             if let Err(error) = deps

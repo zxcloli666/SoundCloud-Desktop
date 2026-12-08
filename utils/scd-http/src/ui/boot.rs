@@ -21,7 +21,6 @@ pub fn enhance_html(
     shared: &Shared,
     headers: &HeaderMap,
     request_path: &str,
-    html_file: &str,
     raw_html: &str,
     manifest_bytes: Option<&[u8]>,
 ) -> (String, Option<String>, bool) {
@@ -29,9 +28,8 @@ pub fn enhance_html(
         return (raw_html.to_owned(), None, false);
     };
 
-    let is_main = html_file == "index.html";
     let route = resolve_route(shared, request_path);
-    let keys = collect_keys(is_main, &route);
+    let keys = collect_keys(&route);
     let snapshot = shared.app.feed(scope).subscribe(keys);
     let boot_json = serde_json::to_string(&snapshot)
         .map(|s| escape_script_json(&s))
@@ -41,7 +39,7 @@ pub fn enhance_html(
     if let Some(bytes) = manifest_bytes {
         let lang = current_lang(shared);
         let logged_out = is_logged_out(shared);
-        append_preloads(&mut head_inject, bytes, is_main, &route, &lang, logged_out);
+        append_preloads(&mut head_inject, bytes, &route, &lang, logged_out);
     }
     if !boot_json.is_empty() {
         head_inject.push_str("<script id=\"scd-boot\" type=\"application/json\">");
@@ -49,12 +47,8 @@ pub fn enhance_html(
         head_inject.push_str("</script>");
     }
 
-    let mut html = if is_main {
-        if let Some(bg) = current_bg_hex(shared) {
-            raw_html.replacen("<html ", &format!("<html style=\"background:{bg}\" "), 1)
-        } else {
-            raw_html.to_owned()
-        }
+    let mut html = if let Some(bg) = current_bg_hex(shared) {
+        raw_html.replacen("<html ", &format!("<html style=\"background:{bg}\" "), 1)
     } else {
         raw_html.to_owned()
     };
@@ -151,7 +145,6 @@ fn parse_manifest(bytes: &[u8]) -> &'static HashMap<String, ManifestChunk> {
 fn append_preloads(
     out: &mut String,
     manifest_bytes: &[u8],
-    is_main: bool,
     route: &str,
     lang: &str,
     logged_out: bool,
@@ -159,8 +152,7 @@ fn append_preloads(
     let manifest = parse_manifest(manifest_bytes);
     let mut seen_keys = HashSet::new();
     seen_keys.insert("index.html".to_owned());
-    seen_keys.insert("tray.html".to_owned());
-    if let Some(entry) = manifest.get(if is_main { "index.html" } else { "tray.html" }) {
+    if let Some(entry) = manifest.get("index.html") {
         for imp in &entry.imports {
             seen_keys.insert(imp.clone());
         }
@@ -182,23 +174,21 @@ fn append_preloads(
         &mut css_files,
     );
 
-    if is_main {
-        let route_key = if logged_out {
-            find_key_prefix(manifest, "_LoginPage-")
-        } else {
-            route_manifest_key(manifest, route)
-        };
-        if let Some(key) = route_key {
-            collect_chunk(
-                manifest,
-                &key,
-                &mut seen_keys,
-                &mut seen_js,
-                &mut seen_css,
-                &mut js_files,
-                &mut css_files,
-            );
-        }
+    let route_key = if logged_out {
+        find_key_prefix(manifest, "_LoginPage-")
+    } else {
+        route_manifest_key(manifest, route)
+    };
+    if let Some(key) = route_key {
+        collect_chunk(
+            manifest,
+            &key,
+            &mut seen_keys,
+            &mut seen_js,
+            &mut seen_css,
+            &mut js_files,
+            &mut css_files,
+        );
     }
 
     for js in js_files {

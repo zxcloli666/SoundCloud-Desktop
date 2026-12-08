@@ -97,4 +97,7 @@ export const voiceEn = {
   vxToolTalkMode: 'Conversation',
   vxToolOpenNews: 'Opened news',
   vxToolLatestNews: 'Checked news',
+  vxToolMiniPlayer: 'Mini player',
+  vxToolMiniPlayerGameMode: 'Game mode',
+  vxToolMiniPlayerClickThrough: 'Click-through',
 } as const;

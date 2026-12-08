@@ -1,11 +1,20 @@
 use scd_dialogs::RawParent;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+use scd_host::MiniPlayerCommand;
 use scd_surface::SurfaceEvent;
-use scd_tray::{PopoverTrigger, TrayAnchor};
+use scd_tray::TrayAnchor;
 
 use crate::minimize::MinimizeEvent;
 use crate::pay_visit::OpenPayRequest;
 use crate::window_port::WindowCmd;
+
+pub(crate) enum MiniPlayerEvent {
+    Command(MiniPlayerCommand),
+    Surface(SurfaceEvent),
+    SliceChanged,
+    ClockTick,
+    CoverReady,
+    WaveformReady { urn: String, bars: Vec<f32> },
+}
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 pub(crate) enum TrayMenuEvent {
@@ -30,19 +39,16 @@ pub(crate) enum UserEvent {
     MainPageLoaded,
     MainFirstPaint,
     BlurSettle(u64),
-    TogglePopover {
+    ToggleMiniPlayer {
         anchor: TrayAnchor,
-        trigger: PopoverTrigger,
     },
-    HidePopover,
-    StartPopoverDrag,
-    PopoverDpr(f64),
     ToggleMenu {
         anchor: TrayAnchor,
     },
     HideMenu,
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     TrayMenu(TrayMenuEvent),
+    MiniPlayer(MiniPlayerEvent),
     OpenPayPage(OpenPayRequest),
     ClosePayPage(Option<u64>),
     #[cfg(target_os = "linux")]

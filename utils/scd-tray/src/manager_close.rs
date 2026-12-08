@@ -104,7 +104,6 @@ impl Manager {
     pub(crate) fn quit(&self) {
         self.dismiss_close_prompt();
         self.hide_menu_panel();
-        self.popover.persist();
         let _ = self.shell_tx.send(TrayShellEvent::Quit);
         (self.on_action)(TrayAction::Quit);
     }

@@ -1,6 +1,5 @@
 pub mod config;
 mod events;
-mod flyout;
 mod follow;
 pub mod icons;
 mod main_events;
@@ -10,10 +9,15 @@ mod main_window;
 #[cfg(target_os = "macos")]
 mod menu;
 pub mod minimize;
+mod miniplayer;
+mod miniplayer_drag;
+mod miniplayer_input;
+mod miniplayer_paint;
+mod miniplayer_watch;
 mod paint_timer;
 mod pay_page;
 mod pay_visit;
-mod popover;
+mod shell_state;
 mod snapshot;
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 mod tray_menu;
@@ -42,9 +46,8 @@ use tao::platform::unix::EventLoopBuilderExtUnix;
 
 pub(crate) use crate::events::UserEvent;
 use crate::main_window::MainWindowHost;
-use crate::pay_page::{PayPage, PayPageState};
-use crate::popover::PopoverState;
-use crate::tray_menu::TrayMenuState;
+use crate::pay_page::PayPage;
+use crate::shell_state::ShellWindows;
 use crate::window_port::MainWindowPort;
 
 #[derive(Default)]
@@ -88,11 +91,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
     );
 
     let mut web_context = webview::web_context_for_dirs(&cache_dir, &local_data_dir);
-    let mut main: Option<MainWindowHost> = None;
-    let mut popover = PopoverState::default();
-    let mut tray_menu = TrayMenuState::default();
-    let mut pay_page = PayPageState::default();
-    let mut shut_down = false;
+    let mut windows = ShellWindows::new(&data_dir);
     let rt_handle = runtime.handle().clone();
     let print_url = options.print_url;
 
@@ -103,11 +102,11 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
 
         match event {
             Event::NewEvents(StartCause::Init) => {
-                if main.is_none() {
+                if windows.main.is_none() {
                     match MainWindowHost::create(target, &mut web_context, &host, &proxy, &data_dir)
                     {
                         Ok(window) => {
-                            main = Some(window);
+                            windows.main = Some(window);
                             follow::spawn_listeners(&proxy, &host, &rt_handle);
                             if print_url {
                                 println!("{}", host.issue_url());
@@ -128,7 +127,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
             Event::WindowEvent {
                 window_id, event, ..
             } => {
-                if let Some(main_win) = &mut main
+                if let Some(main_win) = &mut windows.main
                     && window_id == main_win.id()
                 {
                     main_win.handle_window_event(
@@ -139,26 +138,28 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                         &rt_handle,
                         control_flow,
                     );
-                } else if popover.owns(window_id) {
-                    popover.handle_window_event(&host, &event);
-                } else if tray_menu.owns(window_id) {
-                    tray_menu.handle_window_event(&host, &event);
-                } else if pay_page.owns(window_id) {
-                    pay_page.handle_window_event(&event);
+                } else if windows.miniplayer.owns(window_id) {
+                    windows
+                        .miniplayer
+                        .handle_window_event(&proxy, &host, &event);
+                } else if windows.tray_menu.owns(window_id) {
+                    windows.tray_menu.handle_window_event(&host, &event);
+                } else if windows.pay_page.owns(window_id) {
+                    windows.pay_page.handle_window_event(&event);
                 }
             }
             Event::UserEvent(user) => match user {
                 UserEvent::MainThread(job) => job(),
                 UserEvent::DialogParent(op) => {
-                    op(main.as_ref().and_then(MainWindowHost::raw_parent));
+                    op(windows.main.as_ref().and_then(MainWindowHost::raw_parent));
                 }
                 UserEvent::WindowCmd(cmd) => {
-                    if let Some(main_win) = &mut main {
+                    if let Some(main_win) = &mut windows.main {
                         main_win.handle_cmd(cmd, &host, &proxy, &rt_handle, control_flow);
                     }
                 }
                 UserEvent::Minimize(ev) => {
-                    if let Some(main_win) = &mut main {
+                    if let Some(main_win) = &mut windows.main {
                         main_win.handle_minimize_event(
                             ev,
                             &mut web_context,
@@ -169,71 +170,73 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                     }
                 }
                 UserEvent::ShowMain => {
-                    if let Some(main_win) = &mut main {
+                    if let Some(main_win) = &mut windows.main {
                         main_win.show(&mut web_context, &host, &proxy, &rt_handle);
                     }
                 }
                 UserEvent::HideMain => {
-                    if let Some(main_win) = &mut main {
+                    if let Some(main_win) = &mut windows.main {
                         main_win.hide_to_tray(&host);
                     }
                 }
                 UserEvent::SetTitle(title) => {
-                    if let Some(main_win) = &main {
+                    if let Some(main_win) = &windows.main {
                         main_win.set_title(&title);
                     }
                 }
                 UserEvent::SetBackground(bg) => {
-                    if let Some(main_win) = &mut main {
+                    if let Some(main_win) = &mut windows.main {
                         main_win.apply_background(&bg);
                     }
                 }
                 UserEvent::ApplyZoom => {
-                    if let Some(main_win) = &main {
+                    if let Some(main_win) = &windows.main {
                         main_win.apply_zoom(&host);
                     }
                 }
                 UserEvent::MainPageLoaded => {
-                    if let Some(main_win) = &main {
+                    if let Some(main_win) = &windows.main {
                         main_win.on_page_loaded();
                     }
                 }
                 UserEvent::MainFirstPaint => {
-                    if let Some(main_win) = &mut main {
+                    if let Some(main_win) = &mut windows.main {
                         main_win.on_first_paint(&host);
                     }
                 }
                 UserEvent::BlurSettle(seq) => {
-                    if let Some(main_win) = &main {
+                    if let Some(main_win) = &windows.main {
                         main_win.on_blur_settle(seq, &host);
                     }
                 }
-                UserEvent::TogglePopover { anchor, trigger } => {
-                    if let Some(main_win) = &main {
-                        popover.toggle(
-                            target,
-                            &mut web_context,
-                            &host,
-                            &main_win.window,
-                            anchor,
-                            trigger,
-                        );
-                    }
+                UserEvent::ToggleMiniPlayer { anchor } => {
+                    windows
+                        .miniplayer
+                        .toggle_with_anchor(target, &proxy, &host, &rt_handle, anchor);
                 }
-                UserEvent::HidePopover => popover.hide(&host),
-                UserEvent::StartPopoverDrag => popover.start_drag(),
-                UserEvent::PopoverDpr(dpr) => popover.report_dpr(dpr),
                 UserEvent::ToggleMenu { anchor } => {
-                    tray_menu.toggle(target, &proxy, &host, &rt_handle, anchor);
+                    windows.miniplayer.remember_anchor(anchor);
+                    windows
+                        .tray_menu
+                        .toggle(target, &proxy, &host, &rt_handle, anchor);
                 }
-                UserEvent::HideMenu => tray_menu.hide(&host),
+                UserEvent::HideMenu => windows.tray_menu.hide(&host),
                 #[cfg(any(target_os = "macos", target_os = "windows"))]
-                UserEvent::TrayMenu(ev) => tray_menu.handle_event(ev, &proxy, &host, &rt_handle),
-                UserEvent::OpenPayPage(req) => pay_page.open(target, req, &rt_handle),
-                UserEvent::ClosePayPage(id) => pay_page.close(id),
+                UserEvent::TrayMenu(ev) => {
+                    windows
+                        .tray_menu
+                        .handle_event(ev, &proxy, &host, &rt_handle);
+                }
+                UserEvent::MiniPlayer(ev) => {
+                    windows
+                        .miniplayer
+                        .handle_event(ev, target, &proxy, &host, &rt_handle);
+                }
+                UserEvent::OpenPayPage(req) => windows.pay_page.open(target, req, &rt_handle),
+                UserEvent::ClosePayPage(id) => windows.pay_page.close(id),
                 #[cfg(target_os = "linux")]
                 UserEvent::SetIcon(icon) => {
-                    if let Some(main_win) = &main {
+                    if let Some(main_win) = &windows.main {
                         main_win.set_icon(icon);
                     }
                 }
@@ -249,55 +252,16 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 has_visible_windows: false,
                 ..
             } => {
-                if let Some(main_win) = &mut main {
+                if let Some(main_win) = &mut windows.main {
                     main_win.show(&mut web_context, &host, &proxy, &rt_handle);
                 }
             }
-            Event::LoopDestroyed => shutdown_all(
-                &mut shut_down,
-                &mut main,
-                &mut popover,
-                &mut tray_menu,
-                &mut pay_page,
-                &host,
-            ),
+            Event::LoopDestroyed => windows.shutdown(&host),
             _ => {}
         }
 
         if *control_flow == ControlFlow::Exit {
-            shutdown_all(
-                &mut shut_down,
-                &mut main,
-                &mut popover,
-                &mut tray_menu,
-                &mut pay_page,
-                &host,
-            );
+            windows.shutdown(&host);
         }
     });
-}
-
-fn shutdown_all(
-    shut_down: &mut bool,
-    main: &mut Option<MainWindowHost>,
-    popover: &mut PopoverState,
-    tray_menu: &mut TrayMenuState,
-    pay_page: &mut PayPageState,
-    host: &Host,
-) {
-    if *shut_down {
-        return;
-    }
-    *shut_down = true;
-    if let Some(main_win) = main.as_mut() {
-        main_win.save_bounds();
-    }
-    let hidden = visibility::pages_hidden(host);
-    pay_page.close(None);
-    popover.close();
-    tray_menu.close();
-    if let Some(main_win) = main.as_mut() {
-        main_win.drop_webview();
-    }
-    host.shutdown_for_exit(hidden);
 }

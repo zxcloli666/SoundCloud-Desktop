@@ -97,4 +97,7 @@ export const voiceTr = {
   vxToolTalkMode: 'Sohbet',
   vxToolOpenNews: 'Haberleri açtı',
   vxToolLatestNews: 'Haberlere baktı',
+  vxToolMiniPlayer: 'Mini oynatıcı',
+  vxToolMiniPlayerGameMode: 'Oyun modu',
+  vxToolMiniPlayerClickThrough: 'Tıklama geçirgenliği',
 } as const;

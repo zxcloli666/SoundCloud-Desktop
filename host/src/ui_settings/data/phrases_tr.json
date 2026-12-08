@@ -49,7 +49,10 @@
     "medya tuşları",
     "sonraki parça tuşu",
     "hotkey",
-    "ses aç kapat tuşu"
+    "ses aç kapat tuşu",
+    "oyun modu kısayolu",
+    "tıklama geçirgenliği kısayolu",
+    "mini oynatıcı kısayolu"
   ],
   "settings.updates": [
     "yeni sürüm",
@@ -592,7 +595,13 @@
     "soundcloud açılmıyor",
     "dns sorunu"
   ],
-  "call.title": ["p2p", "eşler arası", "peer ağı", "relay", "ağ yardımı"],
+  "call.title": [
+    "p2p",
+    "eşler arası",
+    "peer ağı",
+    "relay",
+    "ağ yardımı"
+  ],
   "settings.discordRpc": [
     "discord'da dinlediğim görünsün",
     "discord durumu",
@@ -1278,7 +1287,13 @@
     "kapagi soldur",
     "kapak videoyu kapatiyor"
   ],
-  "settings.videoClip": ["müzik klibi", "resmi klip", "youtube klibi", "videoklip", "music video"],
+  "settings.videoClip": [
+    "müzik klibi",
+    "resmi klip",
+    "youtube klibi",
+    "videoklip",
+    "music video"
+  ],
   "settings.videoLoop": [
     "döngülü video",
     "kısa döngü",
@@ -1345,8 +1360,41 @@
     "tema güncellemeleri",
     "temalar kendiliğinden güncellensin"
   ],
-  "settings.sound": ["ses ayarları", "kalite ve seviye", "nasıl duyuluyor", "ses işleme"],
-  "settings.lyricsAndComments": ["şarkı sözü ayarları", "sözler ve yorumlar", "parça yorumları"],
-  "settings.cacheLikes": ["tüm beğenileri indir", "çevrimdışı beğeniler", "favorileri kaydet"],
-  "settings.cacheLimits": ["önbellek sınırı", "en fazla önbellek", "ne kadar yer kullansın"]
+  "settings.sound": [
+    "ses ayarları",
+    "kalite ve seviye",
+    "nasıl duyuluyor",
+    "ses işleme"
+  ],
+  "settings.lyricsAndComments": [
+    "şarkı sözü ayarları",
+    "sözler ve yorumlar",
+    "parça yorumları"
+  ],
+  "settings.cacheLikes": [
+    "tüm beğenileri indir",
+    "çevrimdışı beğeniler",
+    "favorileri kaydet"
+  ],
+  "settings.cacheLimits": [
+    "önbellek sınırı",
+    "en fazla önbellek",
+    "ne kadar yer kullansın"
+  ],
+  "settings.miniPlayerMode": [
+    "oyun modu",
+    "her zaman üstte",
+    "odak almadan üstte",
+    "tıklama geçirgenliği",
+    "oyun katmanı"
+  ],
+  "settings.miniPlayerGameLook": [
+    "kompakt mini oynatıcı",
+    "oyunda tam mini oynatıcı",
+    "oyun modu boyutu"
+  ],
+  "settings.miniPlayerGameAnimations": [
+    "oyun modunda animasyonları kapat",
+    "oyun modu cpu"
+  ]
 }

@@ -6,18 +6,16 @@ use std::time::Duration;
 use common::{ScriptedDriver, test_harness};
 use sc_app::Change;
 use scd_tray::{
-    LeftClickAction, POPOVER_EVENT, PopoverTrigger, RawTrayEvent, TrayAction, TrayAnchor, TrayRect,
-    TrayShellEvent, TrayStatus,
+    LeftClickAction, RawTrayEvent, TrayAction, TrayAnchor, TrayRect, TrayShellEvent, TrayStatus,
 };
 
 const DEADLINE: Duration = Duration::from_secs(30);
 
 #[tokio::test]
-async fn click_routing_left_opens_popover_and_right_opens_menu() {
+async fn click_routing_left_opens_miniplayer_and_right_opens_menu() {
     let driver = ScriptedDriver::native();
     let mut harness = test_harness(driver);
     let mut shell = harness.handle.shell_events();
-    let mut bus = harness.app.store().bus().subscribe();
 
     let rect = TrayRect {
         x: 1100.0,
@@ -44,9 +42,8 @@ async fn click_routing_left_opens_popover_and_right_opens_menu() {
         .unwrap();
     assert_eq!(
         shell_event,
-        TrayShellEvent::TogglePopover {
+        TrayShellEvent::ToggleMiniPlayer {
             anchor: expected_anchor,
-            trigger: PopoverTrigger::Click,
         }
     );
     let action = tokio::time::timeout(DEADLINE, harness.actions.recv())
@@ -54,20 +51,6 @@ async fn click_routing_left_opens_popover_and_right_opens_menu() {
         .unwrap()
         .unwrap();
     assert_eq!(action, TrayAction::ToggleMiniPlayer);
-
-    let bus_event = tokio::time::timeout(DEADLINE, bus.recv())
-        .await
-        .unwrap()
-        .unwrap();
-    match bus_event {
-        Change::Event(event) => {
-            assert_eq!(&*event.name, POPOVER_EVENT);
-            let parsed: TrayAnchor =
-                serde_json::from_value(event.payload.as_ref().clone()).unwrap();
-            assert_eq!(parsed, expected_anchor);
-        }
-        other => panic!("expected popover event, got {other:?}"),
-    }
 
     harness
         .events
@@ -103,7 +86,7 @@ async fn click_routing_left_opens_popover_and_right_opens_menu() {
 }
 
 #[tokio::test]
-async fn rpc_methods_cover_popover_menu_navigate_and_quit() {
+async fn rpc_methods_cover_menu_navigate_and_quit_without_webview_popover_rpcs() {
     let driver = ScriptedDriver::unavailable("no dbus session");
     let harness = test_harness(driver.clone());
     assert_eq!(*harness.availability.lock().unwrap(), vec![false]);
@@ -120,25 +103,6 @@ async fn rpc_methods_cover_popover_menu_navigate_and_quit() {
     )
     .unwrap();
     assert!(!status.available);
-    assert!(!status.popover_open);
-
-    harness.handle.toggle_popover();
-    assert!(harness.handle.status().popover_open);
-    assert!(matches!(
-        shell.try_recv().unwrap(),
-        TrayShellEvent::TogglePopover {
-            trigger: PopoverTrigger::Menu,
-            ..
-        }
-    ));
-
-    harness
-        .app
-        .dispatch("tray.hide_popover", serde_json::Value::Null)
-        .await
-        .unwrap();
-    assert!(!harness.handle.status().popover_open);
-    assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::HidePopover);
 
     harness.handle.hide_menu();
     assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::HideMenu);
@@ -160,15 +124,11 @@ async fn rpc_methods_cover_popover_menu_navigate_and_quit() {
     harness.handle.quit();
     assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::Quit);
 
-    let bad = harness
-        .app
-        .dispatch("tray.report_dpr", serde_json::json!({ "dpr": -1.0 }))
-        .await
-        .unwrap_err();
-    assert_eq!(bad.code, "bad_args");
-
     for removed in [
         "tray.toggle_popover",
+        "tray.hide_popover",
+        "tray.start_drag",
+        "tray.report_dpr",
         "tray.hide_menu",
         "tray.open_route",
         "tray.resize_menu",

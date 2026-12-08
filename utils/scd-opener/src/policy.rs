@@ -98,7 +98,7 @@ mod tests {
         for kept in [
             app_url("/"),
             app_url("/home"),
-            app_url("/tray.html"),
+            app_url("/settings"),
             app_url("/#t=secret"),
             url("about:blank"),
             url("about:srcdoc"),

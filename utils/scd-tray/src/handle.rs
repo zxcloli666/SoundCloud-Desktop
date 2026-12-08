@@ -5,15 +5,14 @@ use tokio::sync::broadcast;
 use tokio::task::AbortHandle;
 
 use crate::action::{
-    CloseDecision, ClosePreference, ClosePromptAction, LeftClickAction, PopoverTrigger, TrayAction,
-    TrayAnchor, TrayShellEvent,
+    CloseDecision, ClosePreference, ClosePromptAction, LeftClickAction, TrayAction, TrayAnchor,
+    TrayRect, TrayShellEvent,
 };
 use crate::icon::TrayIconImage;
 use crate::manager::{Manager, TrayStatus};
 use crate::menu::MenuState;
 use crate::menu_panel::{MenuPanelHandle, VisibilityCallback};
 use crate::platform::{EventPump, MainThread};
-use crate::popover::{Point, Screen, ToggleDecision};
 use crate::taskbar::TaskbarHandle;
 
 pub(crate) struct Running {
@@ -75,8 +74,8 @@ impl TrayHandle {
         self.manager.set_left_click(action);
     }
 
-    pub fn set_popover_open(&self, open: bool) {
-        self.manager.set_popover_open(open);
+    pub fn icon_rect(&self) -> Option<TrayRect> {
+        self.manager.icon_rect()
     }
 
     pub fn set_unread(&self, unread: bool) {
@@ -103,14 +102,6 @@ impl TrayHandle {
         self.manager.hide_window();
     }
 
-    pub fn toggle_popover(&self) {
-        self.manager.toggle_popover();
-    }
-
-    pub fn hide_popover(&self) {
-        self.manager.hide_popover();
-    }
-
     pub fn hide_menu(&self) {
         self.manager.hide_menu();
     }
@@ -125,14 +116,6 @@ impl TrayHandle {
 
     pub fn quit(&self) {
         self.manager.quit();
-    }
-
-    pub fn start_popover_drag(&self) {
-        self.manager.start_popover_drag();
-    }
-
-    pub fn report_popover_dpr(&self, dpr: f64) {
-        self.manager.report_popover_dpr(dpr);
     }
 
     pub fn attach_menu_window(&self, raw_handle: isize, on_visibility: Option<VisibilityCallback>) {
@@ -159,39 +142,6 @@ impl TrayHandle {
 
     pub fn set_menu_dark(&self, dark: bool) {
         self.manager.set_menu_dark(dark);
-    }
-
-    pub fn decide_popover_toggle(
-        &self,
-        visible: bool,
-        anchor: &TrayAnchor,
-        trigger: PopoverTrigger,
-        screens: &[Screen],
-        primary_index: Option<usize>,
-    ) -> ToggleDecision {
-        self.manager
-            .decide_popover_toggle(visible, anchor, trigger, screens, primary_index)
-    }
-
-    pub fn place_popover(
-        &self,
-        anchor: &TrayAnchor,
-        screens: &[Screen],
-        primary_index: Option<usize>,
-    ) -> Option<Point> {
-        self.manager.place_popover(anchor, screens, primary_index)
-    }
-
-    pub fn mark_popover_hidden(&self) {
-        self.manager.mark_popover_hidden();
-    }
-
-    pub fn record_popover_move(&self, x: i32, y: i32) {
-        self.manager.record_popover_move(Point { x, y });
-    }
-
-    pub fn persist_popover_position(&self) {
-        self.manager.persist_popover_position();
     }
 
     pub fn trigger_action(&self, action: TrayAction) {

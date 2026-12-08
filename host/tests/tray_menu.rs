@@ -8,11 +8,11 @@ use reqwest::StatusCode;
 use sc_auth::Auth;
 use sc_player::Player;
 use sc_settings::{SettingsHandle, StreamQuality};
-use scd_host::{OPEN_PLAYLIST_PICKER_EVENT, UI_ROUTE_KEY};
+use scd_host::{MINIPLAYER_SLICE_KEY, MiniPlayerCommand, OPEN_PLAYLIST_PICKER_EVENT, UI_ROUTE_KEY};
 use scd_tray::{
-    MenuChange, MenuItemId, MenuQuality, NativeMenuAction, NativeMenuModel, PopoverTrigger,
-    RawTrayEvent, SLICE_KEY, TrayBackend, TrayConfig, TrayDriver, TrayIconImage, TrayRect,
-    TrayShellEvent, now_epoch_ms,
+    MenuChange, MenuItemId, MenuQuality, NativeMenuAction, NativeMenuModel, RawTrayEvent,
+    SLICE_KEY, TrayBackend, TrayConfig, TrayDriver, TrayIconImage, TrayRect, TrayShellEvent,
+    now_epoch_ms,
 };
 use serde_json::{Value, json};
 use tokio::sync::{broadcast, mpsc};
@@ -91,41 +91,43 @@ async fn native_tray_menu_actions_slices_and_driver_work_end_to_end() {
     .await;
 
     let mut shell = fixture.host.tray_events();
+    let mut mp_cmds = fixture.host.miniplayer().subscribe();
     let cookie = fixture.login().await;
     let mut socket = fixture.socket(&cookie).await;
     let snapshot = subscribe(
         &mut socket,
         &[
             SLICE_KEY,
+            MINIPLAYER_SLICE_KEY,
             sc_settings::SLICE_KEY,
             UI_ROUTE_KEY,
             OPEN_PLAYLIST_PICKER_EVENT,
         ],
     )
     .await;
-    assert_eq!(slice(&snapshot, SLICE_KEY)["popoverOpen"], false);
+    assert_eq!(slice(&snapshot, MINIPLAYER_SLICE_KEY)["open"], false);
 
     let act = |a| fixture.host.execute_tray_menu_action(a);
     act(NativeMenuAction::ToggleMiniPlayer);
-    assert_eq!(
-        next_slice(&mut socket, SLICE_KEY).await["popoverOpen"],
-        true
-    );
-    let _ = next_shell(&mut shell, |e| {
-        matches!(
-            e,
-            TrayShellEvent::TogglePopover {
-                trigger: PopoverTrigger::Menu,
-                ..
-            }
-        )
-    })
-    .await;
+    let cmd = tokio::time::timeout(DEADLINE, mp_cmds.recv())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(cmd, MiniPlayerCommand::Toggle);
     let _ = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::HideMenu)).await;
 
-    act(NativeMenuAction::ToggleMiniPlayer);
+    fixture.host.miniplayer().set_open_state(true);
     assert_eq!(
-        next_slice(&mut socket, SLICE_KEY).await["popoverOpen"],
+        next_slice(&mut socket, MINIPLAYER_SLICE_KEY).await["open"],
+        true
+    );
+    assert!(
+        NativeMenuModel::from_store(fixture.host.app().store(), "9.1.0", now_epoch_ms())
+            .mini_player_open
+    );
+    fixture.host.miniplayer().set_open_state(false);
+    assert_eq!(
+        next_slice(&mut socket, MINIPLAYER_SLICE_KEY).await["open"],
         false
     );
 

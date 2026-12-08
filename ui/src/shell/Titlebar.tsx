@@ -18,6 +18,7 @@ import {
   HomeIcon,
   MaximizeIcon,
   MinimizeIcon,
+  MiniPlayerIcon,
   MoonIcon,
   RefreshIcon,
   SunIcon,
@@ -106,6 +107,26 @@ const NavButtons = memo(function NavButtons() {
         <RefreshIcon size={14} />
       </button>
     </div>
+  );
+});
+
+const MiniPlayerToggle = memo(function MiniPlayerToggle() {
+  const t = useT();
+  const open = useSlice('miniplayer.status', (s) => s?.open ?? false);
+  const label = t('miniPlayer');
+
+  return (
+    <button
+      type="button"
+      data-ui="mini-player-toggle"
+      className="shell-btn"
+      aria-label={label}
+      aria-pressed={open}
+      title={label}
+      onClick={() => void rpc('miniplayer.toggle').catch(() => {})}
+    >
+      <MiniPlayerIcon size={15} />
+    </button>
   );
 });
 
@@ -211,6 +232,7 @@ export const Titlebar = memo(function Titlebar() {
         <ProfileScope id="activity-indicator">
           <ActivityIndicator />
         </ProfileScope>
+        <MiniPlayerToggle />
         <SchemeToggle />
         <WindowControls />
       </div>

@@ -63,12 +63,8 @@ async fn serve_dev(shared: &Shared, server: &DevServer, request: Request) -> Res
     let Ok(raw_html) = std::str::from_utf8(&bytes) else {
         return Response::from_parts(parts, Body::from(bytes));
     };
-    let html_file = match req_path.trim_start_matches('/') {
-        "tray.html" => "tray.html",
-        _ => "index.html",
-    };
     let (html, set_cookie, personalized) =
-        boot::enhance_html(shared, &req_headers, &req_path, html_file, raw_html, None);
+        boot::enhance_html(shared, &req_headers, &req_path, raw_html, None);
     if !personalized {
         return Response::from_parts(parts, Body::from(bytes));
     }
