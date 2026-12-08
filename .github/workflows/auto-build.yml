@@ -259,7 +259,7 @@ jobs:
 
       - name: Build packaging tool
         shell: bash
-        run: cargo build --release --locked -p scd-package --bin scd-package
+        run: cargo build --release -p scd-package --bin scd-package
 
       - name: Build native app
         id: build
@@ -285,12 +285,12 @@ jobs:
             export MACOSX_DEPLOYMENT_TARGET="10.15"
           fi
           if [ -n "$TARGET" ]; then
-            cargo build --release --locked --target "$TARGET" -p scd-shell-native --bin soundcloud-desktop
+            cargo build --release --target "$TARGET" -p scd-shell-native --bin soundcloud-desktop
           else
-            cargo build --release --locked -p scd-shell-native --bin soundcloud-desktop
+            cargo build --release -p scd-shell-native --bin soundcloud-desktop
           fi
           if [ "${RUNNER_OS}" = "Windows" ]; then
-            cargo build --release --locked -p scd-installer-windows --bin soundcloud-uninstall
+            cargo build --release -p scd-installer-windows --bin soundcloud-uninstall
           fi
 
       - name: Stamp
