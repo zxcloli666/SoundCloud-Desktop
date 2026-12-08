@@ -297,6 +297,9 @@ jobs:
               export "CC_${triple_env}=clang"
               export "CXX_${triple_env}=clang++"
               export "CARGO_TARGET_${triple_upper}_LINKER=clang"
+              build_alias="$(uname -m | sed 's/arm64/aarch64/')-apple-darwin"
+              export build_alias
+              export host_alias="$TARGET"
             fi
             if [ "$target_arch" = "x86_64" ]; then export MACOSX_DEPLOYMENT_TARGET="10.15"; fi
           fi
