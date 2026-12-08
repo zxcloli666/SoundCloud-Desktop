@@ -10,7 +10,7 @@ use tokio::runtime::Handle;
 use crate::UserEvent;
 
 #[derive(Default)]
-pub struct TrayMenuState;
+pub struct TrayMenuState {}
 
 impl TrayMenuState {
     pub fn owns(&self, _id: WindowId) -> bool {
