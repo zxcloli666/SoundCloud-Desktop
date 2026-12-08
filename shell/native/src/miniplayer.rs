@@ -239,6 +239,8 @@ impl MiniPlayerState {
         self.sync_and_paint(proxy, host);
         if let Some(surface) = self.surface.as_mut() {
             surface.set_visible(true);
+            #[cfg(target_os = "linux")]
+            self.paint.present_full(surface);
         }
         if self.watcher.is_none() {
             let playing = self

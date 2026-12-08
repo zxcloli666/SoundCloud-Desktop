@@ -1,5 +1,10 @@
-use wayland_client::QueueHandle;
-use wayland_client::protocol::{wl_buffer, wl_compositor, wl_surface};
+use std::ffi::c_void;
+
+use wayland_backend::sys::client::ObjectId;
+use wayland_client::protocol::{
+    wl_buffer, wl_compositor, wl_subcompositor, wl_subsurface, wl_surface,
+};
+use wayland_client::{Connection, Proxy, QueueHandle};
 use wayland_protocols_plasma::blur::client::{org_kde_kwin_blur, org_kde_kwin_blur_manager};
 use wayland_protocols_wlr::layer_shell::v1::client::{
     zwlr_layer_shell_v1::{Layer, ZwlrLayerShellV1},
@@ -9,6 +14,9 @@ use wayland_protocols_wlr::layer_shell::v1::client::{
 use crate::dirty::{PixelRect, copy_rgba_to_bgra_rect, distinct_rects};
 use crate::platform::linux_wayland_shm::{RegistryState, ShmSlot};
 use crate::types::{SurfaceCapabilities, WindowMaterial};
+
+pub(crate) type SubsurfacePair = (wl_surface::WlSurface, wl_subsurface::WlSubsurface);
+pub(crate) type OverlayPair = (wl_surface::WlSurface, ZwlrLayerSurfaceV1);
 
 pub(crate) fn copy_slot_damage(
     slot: &mut ShmSlot,
@@ -43,7 +51,7 @@ pub(crate) fn create_overlay_layer_surface(
     height: u32,
     pos_x: i32,
     pos_y: i32,
-) -> (wl_surface::WlSurface, ZwlrLayerSurfaceV1) {
+) -> OverlayPair {
     let surf = comp.create_surface(qh, ());
     let ls = layer_shell.get_layer_surface(
         &surf,
@@ -56,10 +64,68 @@ pub(crate) fn create_overlay_layer_surface(
     ls.set_keyboard_interactivity(KeyboardInteractivity::None);
     ls.set_anchor(Anchor::Top | Anchor::Left);
     ls.set_size(width, height);
-    ls.set_margin(pos_y, 0, 0, pos_x);
+    ls.set_margin(pos_y.max(0), 0, 0, pos_x.max(0));
     ls.set_exclusive_zone(-1);
     surf.commit();
     (surf, ls)
+}
+
+pub(crate) fn attach_parent_subsurface(
+    conn: &Connection,
+    ptr: *mut c_void,
+    comp: Option<&wl_compositor::WlCompositor>,
+    subcomp: Option<&wl_subcompositor::WlSubcompositor>,
+    qh: &QueueHandle<RegistryState>,
+) -> Option<(wl_surface::WlSurface, Option<SubsurfacePair>)> {
+    if ptr.is_null() {
+        return None;
+    }
+    let id = unsafe { ObjectId::from_ptr(wl_surface::WlSurface::interface(), ptr.cast()) }.ok()?;
+    let parent = wl_surface::WlSurface::from_id(conn, id).ok()?;
+    let sub = match (comp, subcomp) {
+        (Some(c), Some(sc)) => {
+            let surf = c.create_surface(qh, ());
+            let role = sc.get_subsurface(&surf, &parent, qh, ());
+            role.set_desync();
+            role.set_position(0, 0);
+            let empty = c.create_region(qh, ());
+            surf.set_input_region(Some(&empty));
+            empty.destroy();
+            surf.commit();
+            parent.commit();
+            Some((surf, role))
+        }
+        _ => None,
+    };
+    Some((parent, sub))
+}
+
+pub(crate) fn destroy_subsurface(
+    blur: &mut Option<org_kde_kwin_blur::OrgKdeKwinBlur>,
+    normal_sub: &mut Option<SubsurfacePair>,
+) {
+    if let Some(b) = blur.take() {
+        b.release();
+    }
+    if let Some((surf, role)) = normal_sub.take() {
+        role.destroy();
+        surf.destroy();
+    }
+}
+
+pub(crate) fn destroy_overlay(
+    blur: &mut Option<org_kde_kwin_blur::OrgKdeKwinBlur>,
+    overlay: &mut Option<OverlayPair>,
+    layer_configured: &mut bool,
+) {
+    if let Some(b) = blur.take() {
+        b.release();
+    }
+    if let Some((surf, ls)) = overlay.take() {
+        ls.destroy();
+        surf.destroy();
+    }
+    *layer_configured = false;
 }
 
 pub(crate) fn apply_wayland_input_region(

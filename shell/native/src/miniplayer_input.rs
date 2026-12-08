@@ -18,6 +18,11 @@ impl MiniPlayerState {
             return;
         }
         if let SurfaceEvent::FrameTick = event {
+            if let Some(surface) = self.surface.as_mut()
+                && !surface.poll_frame_tick()
+            {
+                return;
+            }
             self.paint_current(false);
             return;
         }
@@ -130,6 +135,7 @@ impl MiniPlayerState {
             return;
         }
         if let Some(surface) = self.surface.as_mut() {
+            surface.on_redraw_requested();
             self.paint.present_full(surface);
         }
     }

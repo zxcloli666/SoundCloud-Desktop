@@ -6696,6 +6696,7 @@ dependencies = [
  "accesskit_macos",
  "accesskit_unix",
  "accesskit_windows",
+ "gtk",
  "image",
  "libc",
  "memmap2",

@@ -25,8 +25,10 @@ pub struct SurfaceWindow {
     material: WindowMaterial,
     click_through: bool,
     skip_taskbar: bool,
+    #[cfg(target_os = "linux")]
+    pub(crate) resizable: bool,
     pub(crate) scale_factor: f64,
-    logical_size: Size,
+    pub(crate) logical_size: Size,
     present_stats: PresentStats,
 }
 
@@ -92,6 +94,8 @@ impl SurfaceWindow {
             material: config.material,
             click_through: config.click_through,
             skip_taskbar: config.skip_taskbar,
+            #[cfg(target_os = "linux")]
+            resizable: config.resizable,
             scale_factor,
             logical_size: Size::new(config.width as f32, config.height as f32),
             present_stats: PresentStats::default(),
@@ -255,14 +259,6 @@ impl SurfaceWindow {
         self.window.set_outer_position(LogicalPosition::new(x, y));
         #[cfg(any(target_os = "macos", target_os = "linux"))]
         self.platform.set_position(x, y);
-    }
-
-    pub fn set_size(&mut self, width: f64, height: f64) {
-        self.logical_size = Size::new(width as f32, height as f32);
-        self.window
-            .set_inner_size(tao::dpi::LogicalSize::new(width, height));
-        #[cfg(any(target_os = "macos", target_os = "linux"))]
-        self.platform.set_size(width, height);
     }
 
     pub fn set_visible(&mut self, visible: bool) {

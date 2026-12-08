@@ -31,6 +31,7 @@ windows-registry = "0.6"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 accesskit_unix = { version = "0.24.2", default-features = false, features = ["async-io"] }
+gtk = "0.19"
 libc = "0.2"
 memmap2 = "0.9"
 wayland-backend = { version = "0.3", features = ["client_system", "dlopen"] }

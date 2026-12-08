@@ -38,7 +38,6 @@ impl PlatformSurface {
         let disp_handle = window
             .display_handle()
             .map_err(|e| SurfaceError::WindowCreate(e.to_string()))?;
-        let size = window.inner_size();
 
         let mut backend = match (disp_handle.as_raw(), win_handle.as_raw()) {
             (RawDisplayHandle::Xlib(d), RawWindowHandle::Xlib(h)) => Backend::X11(Box::new(
@@ -54,8 +53,9 @@ impl PlatformSurface {
                 Backend::Wayland(Box::new(WaylandSurface::new(
                     d.display.as_ptr(),
                     w.surface.as_ptr(),
-                    size.width,
-                    size.height,
+                    config.width.round().max(1.0) as u32,
+                    config.height.round().max(1.0) as u32,
+                    config.visible,
                     sink,
                 )?))
             }
@@ -184,42 +184,67 @@ impl PlatformSurface {
         }
     }
 
-    pub(crate) fn set_size(&mut self, _width: f64, _height: f64) {
-        if let Backend::X11(x) = &mut self.backend {
-            x.mark_needs_full_present();
+    pub(crate) fn set_size(&mut self, width: f64, height: f64) {
+        match &mut self.backend {
+            Backend::X11(x) => x.mark_needs_full_present(),
+            Backend::Wayland(w) => {
+                w.set_size(
+                    width.round().max(1.0) as u32,
+                    height.round().max(1.0) as u32,
+                );
+            }
         }
     }
 
-    pub(crate) fn set_visible(&mut self, _visible: bool) {
-        if let Backend::X11(x) = &mut self.backend {
-            x.mark_needs_full_present();
+    pub(crate) fn set_visible(&mut self, visible: bool) {
+        match &mut self.backend {
+            Backend::X11(x) => x.mark_needs_full_present(),
+            Backend::Wayland(w) => w.set_visible(visible),
+        }
+    }
+
+    pub(crate) fn on_redraw_requested(&mut self, window: &Window) {
+        if let Backend::Wayland(w) = &mut self.backend {
+            w.sync_gtk_surface(window);
         }
     }
 
     pub(crate) fn sync_gtk_mode(&self, window: &Window, mode: WindowMode) {
-        if matches!(self.backend, Backend::X11(_)) {
-            let overlay = mode == WindowMode::OverlayNoFocus;
-            window.set_always_on_top(overlay);
-            window.set_visible_on_all_workspaces(overlay);
-            window.set_focusable(!overlay);
+        match &self.backend {
+            Backend::X11(_) => {
+                let overlay = mode == WindowMode::OverlayNoFocus;
+                window.set_always_on_top(overlay);
+                window.set_visible_on_all_workspaces(overlay);
+                window.set_focusable(!overlay);
+            }
+            Backend::Wayland(w) => {
+                if w.uses_overlay(mode) {
+                    window.set_visible(false);
+                } else if w.is_visible() {
+                    window.set_visible(true);
+                }
+            }
         }
     }
 
     pub(crate) fn sync_gtk_window(&self, window: &Window, mode: WindowMode, visible: bool) {
-        if matches!(self.backend, Backend::X11(_)) {
-            let overlay = mode == WindowMode::OverlayNoFocus;
-            window.set_focusable(!overlay);
-            if visible {
-                window.set_always_on_top(overlay);
-                window.set_visible_on_all_workspaces(overlay);
+        match &self.backend {
+            Backend::X11(_) => {
+                let overlay = mode == WindowMode::OverlayNoFocus;
+                window.set_focusable(!overlay);
+                if visible {
+                    window.set_always_on_top(overlay);
+                    window.set_visible_on_all_workspaces(overlay);
+                }
+                window.set_visible(visible);
+                if visible {
+                    window.set_always_on_top(overlay);
+                    window.set_visible_on_all_workspaces(overlay);
+                }
             }
-            window.set_visible(visible);
-            if visible {
-                window.set_always_on_top(overlay);
-                window.set_visible_on_all_workspaces(overlay);
+            Backend::Wayland(w) => {
+                window.set_visible(visible && !w.uses_overlay(mode));
             }
-        } else {
-            window.set_visible(visible);
         }
     }
 

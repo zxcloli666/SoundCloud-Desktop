@@ -1,3 +1,5 @@
+use scd_paint::Size;
+
 use crate::surface::SurfaceWindow;
 use crate::types::MonitorInfo;
 
@@ -56,5 +58,22 @@ impl SurfaceWindow {
         self.platform.set_corner_radius(radius);
         #[cfg(not(target_os = "macos"))]
         let _ = radius;
+    }
+
+    pub fn set_size(&mut self, width: f64, height: f64) {
+        self.logical_size = Size::new(width as f32, height as f32);
+        #[cfg(target_os = "linux")]
+        if !self.resizable {
+            crate::window::pin_size(&self.window, width, height);
+        }
+        self.window
+            .set_inner_size(tao::dpi::LogicalSize::new(width, height));
+        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        self.platform.set_size(width, height);
+    }
+
+    pub fn on_redraw_requested(&mut self) {
+        #[cfg(target_os = "linux")]
+        self.platform.on_redraw_requested(&self.window);
     }
 }

@@ -29,6 +29,8 @@ pub(crate) mod linux_wayland;
 #[cfg(target_os = "linux")]
 mod linux_wayland_helpers;
 #[cfg(target_os = "linux")]
+mod linux_wayland_present;
+#[cfg(target_os = "linux")]
 pub(crate) mod linux_wayland_shm;
 #[cfg(target_os = "linux")]
 mod linux_x11;

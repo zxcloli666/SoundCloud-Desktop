@@ -1,5 +1,9 @@
+#[cfg(target_os = "linux")]
+use tao::dpi::PixelUnit;
 use tao::dpi::{LogicalPosition, LogicalSize};
 use tao::event_loop::EventLoopWindowTarget;
+#[cfg(target_os = "linux")]
+use tao::window::WindowSizeConstraints;
 use tao::window::{Window, WindowBuilder};
 
 use crate::types::{SurfaceConfig, SurfaceError, WindowMode};
@@ -41,6 +45,10 @@ pub(crate) fn build_surface_window<E: 'static>(
     #[cfg(target_os = "linux")]
     {
         use tao::platform::unix::WindowBuilderExtUnix;
+        if !config.resizable {
+            builder = builder
+                .with_inner_size_constraints(fixed_size_constraints(config.width, config.height));
+        }
         builder = builder
             .with_skip_taskbar(config.skip_taskbar || config.mode == WindowMode::OverlayNoFocus)
             .with_transparent_draw(false)
@@ -58,4 +66,21 @@ pub(crate) fn build_surface_window<E: 'static>(
     {
         Ok(window)
     }
+}
+
+#[cfg(target_os = "linux")]
+fn fixed_size_constraints(width: f64, height: f64) -> WindowSizeConstraints {
+    let w = PixelUnit::Logical(width.into());
+    let h = PixelUnit::Logical(height.into());
+    WindowSizeConstraints::new(Some(w), Some(h), Some(w), Some(h))
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn pin_size(window: &Window, width: f64, height: f64) {
+    use gtk::prelude::GtkWindowExt;
+    use tao::platform::unix::WindowExtUnix;
+    window
+        .gtk_window()
+        .set_default_size(width.round() as i32, height.round() as i32);
+    window.set_inner_size_constraints(fixed_size_constraints(width, height));
 }
