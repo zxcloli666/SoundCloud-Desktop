@@ -217,7 +217,7 @@ export const TrackColumn = memo(function TrackColumn({ focus = false }: { focus?
         )}
       </div>
 
-      <div className={`ly-seek ${widthClass}`}>
+      <div data-ui="progress" className={`ly-seek ${widthClass}`}>
         <PlayerSeek />
       </div>
 

@@ -233,6 +233,7 @@ pub fn register(
             rooms,
             instance: instance.clone(),
             updater: net.updater.clone(),
+            boot: booted.boot.clone(),
             tray: tray.clone(),
             themes: setup.themes,
             hotkeys: setup.hotkeys,

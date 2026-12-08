@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { stripRemoteCss } from '../../desktop/src/lib/themes/css-guard.ts';
-import { asciiLower, tokenize } from '../../desktop/src/lib/themes/css-tokens.ts';
-import { resolveCustomAssets } from '../../desktop/src/lib/themes/custom-assets.ts';
+import { asciiLower, resolveCustomAssets, stripRemoteCss, tokenize } from './validator.mjs';
 
 const BASE = 'http://127.0.0.1:4321/css-assets/';
 

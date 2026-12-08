@@ -1,5 +1,3 @@
 /themes/ @zxcloli666
-/desktop/src/lib/themes/rules.ts @zxcloli666
-/desktop/src/lib/themes/css-guard.ts @zxcloli666
-/desktop/src/lib/themes/css-tokens.ts @zxcloli666
+/utils/scd-themes/ @zxcloli666
 /.github/workflows/themes.yml @zxcloli666

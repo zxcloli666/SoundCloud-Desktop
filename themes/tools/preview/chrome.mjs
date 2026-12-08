@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 const FLAGS = [
   '--headless=new',
+  '--use-mock-keychain',
   '--no-sandbox',
   '--use-angle=swiftshader',
   '--enable-unsafe-swiftshader',

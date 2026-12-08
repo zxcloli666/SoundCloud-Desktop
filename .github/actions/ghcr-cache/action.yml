@@ -10,10 +10,10 @@ inputs:
     required: true
   target:
     description: Cargo target directory
-    default: desktop/src-tauri/target
+    default: target
   lock:
     description: Cargo.lock that picks the exact tag
-    default: desktop/src-tauri/Cargo.lock
+    default: Cargo.lock
   token:
     description: Token that may push packages
     default: ${{ github.token }}
@@ -73,7 +73,11 @@ runs:
           [ -d "$dir" ] || continue
           rm -rf "$dir/bundle" "$dir"/soundcloud-desktop* "$dir"/soundcloud_desktop* \
             "$dir"/.fingerprint/soundcloud-desktop-* "$dir"/build/soundcloud-desktop-* \
-            "$dir"/deps/soundcloud_desktop* "$dir"/deps/libsoundcloud_desktop*
+            "$dir"/deps/soundcloud_desktop* "$dir"/deps/libsoundcloud_desktop* \
+            "$dir"/scd-native-dev* "$dir"/.fingerprint/scd-shell-native-* "$dir"/build/scd-shell-native-* \
+            "$dir"/deps/scd_shell_native* "$dir"/deps/libscd_shell_native* \
+            "$dir"/.fingerprint/scd-host-* "$dir"/build/scd-host-* \
+            "$dir"/deps/scd_host* "$dir"/deps/libscd_host*
           paths+=("$dir")
         done
         pack=$RUNNER_TEMP/ghcr-cache

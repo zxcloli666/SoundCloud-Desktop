@@ -207,7 +207,8 @@ fn relaunch_targets_the_new_bundle_or_appimage() {
         plan(InstallKind::MacApp, &bundle, &exe, &args),
         Some(Launch {
             program: bundle.join("Contents/MacOS/soundcloud-desktop"),
-            args: args.to_vec()
+            args: args.to_vec(),
+            env: Vec::new(),
         })
     );
     let appimage = dir.path().join("SoundCloud.AppImage");

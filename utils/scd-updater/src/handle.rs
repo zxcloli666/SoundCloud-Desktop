@@ -1,3 +1,4 @@
+use std::ffi::OsString;
 use std::io;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -112,11 +113,18 @@ impl UpdaterHandle {
     }
 
     pub fn relaunch(&self) -> io::Result<()> {
-        let launch = self.state().launch.clone();
-        match launch {
-            Some(launch) => self.inner.runner.relaunch(&launch),
-            None => Ok(()),
-        }
+        self.relaunch_with_env(&[])
+    }
+
+    pub fn relaunch_with_env(&self, env: &[(&str, Option<OsString>)]) -> io::Result<()> {
+        let Some(mut launch) = self.state().launch.clone() else {
+            return Ok(());
+        };
+        launch.env = env
+            .iter()
+            .map(|(key, value)| ((*key).to_owned(), value.clone()))
+            .collect();
+        self.inner.runner.relaunch(&launch)
     }
 
     pub fn shutdown(&self) {

@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { GIT_REV, SHA256 } from '../../desktop/src/lib/themes/rules.ts';
+import { GIT_REV, SHA256 } from './validator.mjs';
 
 const tools = import.meta.dirname;
 const goodTheme = join(tools, 'fixtures', 'good-theme');
@@ -80,7 +80,7 @@ function createRepo() {
 
 function build(repo, rev, previous) {
   const out = mkdtempSync(join(tmpdir(), 'themes-out-'));
-  const args = ['--experimental-strip-types', join(tools, 'build.mjs'), '--rev', rev, '--out', out];
+  const args = [join(tools, 'build.mjs'), '--rev', rev, '--out', out];
   if (previous) args.push('--previous', previous);
   const result = spawnSync(process.execPath, args, {
     cwd: repo.dir,

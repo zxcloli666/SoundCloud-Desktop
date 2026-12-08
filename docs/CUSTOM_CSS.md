@@ -61,7 +61,6 @@ Tailwind class names change from release to release. These attributes do not.
 | `[data-ui="play-button"]` | Play and pause |
 | `[data-ui="player-transport"]` | Previous, play, next and the before and after play zones around them |
 | `[data-ui="player-zone"]` | A group of player buttons. `data-zone` is `left`, `before`, `after`, `right` or `title` (Home deck only); `data-drop` is `open` on every zone while a button is dragged and `over` on the one under it |
-| `[data-ui="player-zone-chip"]` | The button that follows the pointer while it is dragged |
 | `[data-ui="player-seek"]` | Waveform seek bar in the player |
 | `[data-ui="player-like"]` | Like button in the player |
 | `[data-ui="player-dislike"]` | Dislike button in the player |
@@ -74,7 +73,6 @@ Tailwind class names change from release to release. These attributes do not.
 | `[data-ui="player-together"]` | Listen together button in the player |
 | `[data-ui="player-lyrics"]` | Lyrics button in the player |
 | `[data-ui="player-queue"]` | Queue button in the player |
-| `[data-ui="player-ghosts"]` | Invisible slot that keeps hidden player buttons working for search, hotkeys and the assistant |
 | `[data-ui="player-more"]` | Track actions button in the player |
 | `[data-ui="player-sound"]` | Sound button in the player, the only one for effects, equalizer, speed, pitch, sleep timer and A-B loop; `data-live` is set while one of them is on |
 | `[data-ui="sound-console"]` | Sound window that opens from that button |
@@ -90,7 +88,6 @@ Tailwind class names change from release to release. These attributes do not.
 | `[data-ui="sound-remember"]`, `[data-ui="sound-reset"]` | Remember for this track and reset buttons in the sound window |
 | `[data-ui="progress"]` | Progress bar in the full screen player |
 | `[data-ui="volume"]` | Volume |
-| `[data-ui="namecard"]` | Card that opens from the track title |
 | `[data-ui="queue"]` | Queue panel, `[data-state]` is `open` or `closed` |
 | `[data-ui="queue-hero"]` | Now playing at the top of the queue: cover, title, progress |
 | `[data-ui="queue-clear"]` | Clear button in the queue header |

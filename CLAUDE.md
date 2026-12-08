@@ -1,15 +1,18 @@
-# Desktop — десктопные приложения (win/mac/linux)
+# Desktop - десктопные приложения (win/mac/linux)
 
-`desktop/` — старое Tauri-приложение, его переписывают заново; правила — в
-`desktop/CLAUDE.md`.
+Рабочее дерево приложения: `ui/`, `host/`, `shell/native/`, `utils/`, `assets/`, `themes/`.
+Старый Tauri-код в `desktop/` оставлен до финального удаления; в новом дереве на него ничего не ссылается.
 
 ```
 Desktop/
-  desktop/   Tauri-приложение, которое переписывается
-  utils/     вспомогательные утилиты
-  themes/    темы
-  docs/      документация
-  scripts/   скрипты
+  ui/            React 19 + Vite + TypeScript UI (HTTP + WebSocket к host/)
+  host/          сборка sc-app + desktop-крейты + scd-http + scd-host-dev
+  shell/native/  нативная оболочка tao + wry (бинарник soundcloud-desktop)
+  utils/         десктопные Rust-крейты scd-* и voice/
+  assets/        общие иконки и ресурсы (assets/icons/)
+  themes/        каталог тем и валидатор (через scd-themes-validate)
+  docs/          документация
+  scripts/       скрипты CI и разработки
 ```
 
 ## Видео к трекам

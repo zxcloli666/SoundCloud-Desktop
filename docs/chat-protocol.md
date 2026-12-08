@@ -17,11 +17,11 @@ All crypto is pure Rust. BoringSSL from wreq (`btls-sys` 0.5.6) stays the only l
 
 ### Linux link flag
 
-The desktop exe on Linux links with `-Wl,--exclude-libs,ALL`. In `desktop/src-tauri/build.rs`:
+The desktop exe on Linux links with `-Wl,--exclude-libs,ALL`. In `shell/native/build.rs`:
 
 ```rust
-if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
-    println!("cargo:rustc-link-arg-bins=-Wl,--exclude-libs,ALL");
+if target_os == "linux" {
+    println!("cargo::rustc-link-arg-bins=-Wl,--exclude-libs,ALL");
 }
 ```
 

@@ -296,25 +296,29 @@ Pull requests приветствуются. Для крупных изменен
 
 ```bash
 git clone https://github.com/zxcloli666/SoundCloud-Desktop.git
-cd SoundCloud-Desktop/desktop
-pnpm install
-pnpm tauri dev
+cd SoundCloud-Desktop
+(cd ui && pnpm install --frozen-lockfile && pnpm build)
+cargo run -p scd-shell-native --bin scd-native-dev
 ```
+
+Подробности про HMR (`SCD_DEV_UI`) и браузерный мост (`scd-host-dev`): [docs/rewrite-dev.md](docs/rewrite-dev.md).
 
 ### Production-сборка
 
 ```bash
-pnpm tauri build
+(cd ui && pnpm install --frozen-lockfile && pnpm build)
+cargo build --release -p scd-shell-native --locked
 ```
 
-Артефакты появятся в `src-tauri/target/release/bundle/`.
+Бинарник появится в `target/release/soundcloud-desktop` (на Windows — `soundcloud-desktop.exe`), sourcemaps — в `ui/dist-maps/`.
 
 ### Проверки
 
 ```bash
-npx tsc --noEmit        # типы TypeScript
-cargo check              # компиляция Rust
-npx biome check src/     # линтинг
+(cd ui && pnpm build && pnpm check)
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
 ```
 
 </details>
@@ -325,14 +329,13 @@ npx biome check src/     # линтинг
 
 | Компонент | Технология |
 |-----------|-----------|
-| Оболочка | Tauri 2 (Rust) |
-| Фронтенд | React 19, Vite 8, Tailwind CSS 4 |
-| Стейт | Zustand, TanStack Query |
+| Оболочка | Rust (`tao`, `wry`), `shell/native` |
+| Фронтенд | React 19, Vite 8, TypeScript (`ui/`) |
+| Стейт | Rust-слайсы (`SoundCloud-Core`, `host/`) по локальному HTTP + WebSocket |
 | Аудио | rodio, symphonia, cpal (Rust) |
-| UI-компоненты | Radix UI |
 | Бэкенд | Rust (axum, sqlx), PostgreSQL, NATS |
 | CI/CD | GitHub Actions, сборка под все платформы |
-| Линтер | Biome |
+| Линтер | Biome, Clippy |
 
 ---
 

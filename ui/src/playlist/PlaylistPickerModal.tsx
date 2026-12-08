@@ -86,6 +86,7 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
           <Button
             variant={creatingMode ? 'primary' : 'ghost'}
             size="sm"
+            data-ui="playlist-picker-create"
             icon={<PlusIcon size={13} />}
             onClick={() => setCreatingMode((v) => !v)}
           >
@@ -94,7 +95,7 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
         </div>
 
         {creatingMode && (
-          <div className="pl-picker__create" data-ui="playlist-picker-create">
+          <div className="pl-picker__create" data-ui="playlist-picker-new">
             <input
               type="text"
               value={newTitle}
@@ -109,6 +110,7 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
             <div className="pl-picker__create-foot">
               <button
                 type="button"
+                data-ui="playlist-picker-sharing"
                 className="pl-picker__vis"
                 onClick={() => setIsPublic((v) => !v)}
               >
@@ -189,7 +191,7 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
           )}
         </div>
 
-        <div className="pl-picker__place">
+        <div className="pl-picker__place" data-ui="playlist-picker-place" data-value={view.place}>
           <span className="pl-picker__place-lbl">{t('plPlace')}</span>
           <div className="pl-picker__seg">
             <button

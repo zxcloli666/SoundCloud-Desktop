@@ -7,7 +7,7 @@ import {
   isThemePath,
   sniffAssetType,
   THEME_ID,
-} from '../../desktop/src/lib/themes/rules.ts';
+} from './validator.mjs';
 
 const bytes = (...parts) =>
   new Uint8Array(

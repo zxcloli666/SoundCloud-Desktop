@@ -32,7 +32,7 @@ export const SharePickerHost = memo(function SharePickerHost() {
 
   return (
     <Modal open onClose={close} title={t('chShareTitle')} closeLabel={t('chCancel')} width={440}>
-      <div data-ui="chat-share-picker" className="ch-share">
+      <div data-ui="chat-share" className="ch-share">
         <div className="ch-share__preview">
           <EmbedCard embed={share.embed} compact />
         </div>

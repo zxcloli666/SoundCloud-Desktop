@@ -6,7 +6,7 @@ import {
   localName,
   parseIndex,
   pickDescription,
-} from '../../desktop/src/lib/themes/index-parse.ts';
+} from './validator.mjs';
 
 const sha = (char) => char.repeat(64);
 const rev = (char) => char.repeat(40);

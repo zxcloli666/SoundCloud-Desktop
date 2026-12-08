@@ -6,7 +6,7 @@ import {
   normalizeUrlValue,
   rewriteThemeAssetUrls,
   stripRemoteCss,
-} from '../../desktop/src/lib/themes/css-guard.ts';
+} from './validator.mjs';
 
 const ASSETS = ['a.webp', 'f.woff2'];
 const KEPT = true;

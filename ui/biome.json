@@ -49,6 +49,6 @@
     }
   },
   "files": {
-    "includes": ["**", "!dist", "!src/core/gen"]
+    "includes": ["**", "!dist", "!dist-maps", "!src/core/gen"]
   }
 }

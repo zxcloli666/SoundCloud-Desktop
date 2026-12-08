@@ -1,17 +1,10 @@
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, delimiter, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import {
-  inspectThemeCss,
-  rewriteThemeAssetUrls,
-} from '../../../desktop/src/lib/themes/css-guard.ts';
-import { THEME_LIMITS } from '../../../desktop/src/lib/themes/rules.ts';
 import { git } from '../git.mjs';
 import { print } from '../summary.mjs';
-import { listThemes } from '../theme.mjs';
 import { launchChrome } from './chrome.mjs';
-import { api, player } from './fixtures.mjs';
-import { startServer } from './server.mjs';
 
 const WIDTH = 1280;
 const HEIGHT = 800;
@@ -20,16 +13,6 @@ const READY_TIMEOUT_MS = 60_000;
 const SETTLE_MS = 2500;
 const USER_AGENT =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
-const MIME = {
-  webp: 'image/webp',
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  avif: 'image/avif',
-  gif: 'image/gif',
-  svg: 'image/svg+xml',
-  woff2: 'font/woff2',
-};
 
 const READY = `(() => {
   const images = [...document.querySelectorAll('[data-ui="main"] img, [data-ui="player"] img')].filter((img) => {
@@ -38,10 +21,9 @@ const READY = `(() => {
   });
   return document.fonts.status === 'loaded' && images.length > 1 && images.every((img) => img.complete);
 })()`;
-const SCROLL = `document.querySelector('[data-ui="main"]').scrollTo({ top: 240, behavior: 'instant' })`;
+const SCROLL = `document.querySelector('[data-ui="main"]')?.scrollTo({ top: 240, behavior: 'instant' })`;
 const STATE = `({ fonts: document.fonts.status, images: document.querySelectorAll('[data-ui="main"] img').length, text: document.body.innerText.slice(0, 120) })`;
 const FINISH = `(async () => {
-  document.head.appendChild(window.__SC_PREVIEW_STYLE__);
   for (const animation of document.getAnimations()) {
     if (animation.playState !== 'finished') continue;
     try {
@@ -50,7 +32,6 @@ const FINISH = `(async () => {
     } catch {}
   }
   await document.fonts.ready;
-  return [...window.__SC_PREVIEW_UNKNOWN__, ...window.__SC_PREVIEW_REQUESTS__];
 })()`;
 
 const { values, positionals } = parseArgs({
@@ -59,6 +40,7 @@ const { values, positionals } = parseArgs({
     chrome: { type: 'string' },
     out: { type: 'string' },
     since: { type: 'string' },
+    'preview-bin': { type: 'string' },
     count: { type: 'boolean', default: false },
     verbose: { type: 'boolean', default: false },
   },
@@ -66,26 +48,13 @@ const { values, positionals } = parseArgs({
 });
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-
 const root = resolve(import.meta.dirname, '..', '..', '..');
-const desktop = join(root, 'desktop');
-const appVersion = JSON.parse(
-  readFileSync(join(desktop, 'src-tauri', 'tauri.conf.json'), 'utf8'),
-).version;
-const constants = readFileSync(join(desktop, 'src', 'lib', 'constants.ts'), 'utf8');
-const news = constants.slice(constants.indexOf('export const NEWS'));
-const newsIds = [...news.slice(0, news.indexOf('];')).matchAll(/\bid: '([^']+)'/g)].map(
-  (match) => match[1],
-);
 
-async function evaluate(browser, sessionId, expression) {
-  const result = await browser.send(
-    'Runtime.evaluate',
-    { expression, awaitPromise: true, returnByValue: true },
-    sessionId,
-  );
-  if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
-  return result.result.value;
+function listThemeIds() {
+  return readdirSync(join(root, 'themes'), { withFileTypes: true })
+    .filter((item) => item.isDirectory() && item.name !== 'tools')
+    .map((item) => item.name)
+    .sort();
 }
 
 const changed = values.since
@@ -98,7 +67,7 @@ const changed = values.since
 const dirs =
   positionals.length > 0
     ? positionals.map((dir) => resolve(dir))
-    : listThemes(root)
+    : listThemeIds()
         .filter((id) => !changed || changed.has(id))
         .map((id) => join(root, 'themes', id));
 
@@ -106,19 +75,20 @@ if (values.count) {
   console.log(dirs.length);
   process.exit(0);
 }
-if (!values.dist) {
-  console.error(
-    'usage: render.mjs --dist <vite build> [--chrome <bin>] [--out <dir>] [--since <git-ref>] [theme dir...]',
-  );
+
+const distDir = resolve(values.dist ?? join(root, 'ui', 'dist'));
+if (!existsSync(join(distDir, 'index.html'))) {
+  console.error(`missing UI bundle at ${distDir}; build ui/ first (pnpm --dir ui build)`);
   process.exit(1);
 }
 
-const payloads = new Map();
+const { inspectThemeCss, THEME_LIMITS } = await import('../validator.mjs');
+
+const validDirs = [];
 let failed = 0;
 for (const dir of dirs) {
   const id = basename(dir);
   try {
-    const meta = JSON.parse(readFileSync(join(dir, 'theme.json'), 'utf8'));
     const assetsDir = join(dir, 'assets');
     const assets = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
     const source = readFileSync(join(dir, 'theme.css'), 'utf8');
@@ -127,47 +97,94 @@ for (const dir of dirs) {
       const first = report.errors[0];
       throw new Error(`theme.css:${first.line}:${first.column} ${first.code} ${first.message}`);
     }
-    const css = rewriteThemeAssetUrls(source, (name) => {
-      const type = MIME[name.slice(name.lastIndexOf('.') + 1)];
-      return `data:${type};base64,${readFileSync(join(assetsDir, name)).toString('base64')}`;
-    });
-    const scheme = meta.scheme ?? 'dark';
-    const settings = {
-      scheme,
-      accentColor: meta.accent ?? '#ff5500',
-      bgPrimary: meta.background ?? '#08080a',
-      interfaceFont: meta.font ?? 'inter',
-      themePreset: 'custom',
-      startupPage: 'home',
-      language: 'en',
-      perfMode: 'beauty',
-      perfModeUserSet: true,
-      perfProbed: true,
-    };
-    const background =
-      scheme === 'white' && meta.background
-        ? `:root { --bg-primary: ${meta.background} !important; }\n`
-        : '';
-    payloads.set(id, {
-      css: background + css,
-      api,
-      appVersion,
-      files: {
-        'sc-settings.json': JSON.stringify({ state: settings, version: 0 }),
-        'sc-player.json': JSON.stringify(player),
-        'news.json': JSON.stringify({ state: { dismissed: newsIds }, version: 1 }),
-      },
-    });
+    validDirs.push(dir);
   } catch (error) {
     failed++;
     print(`${id}: ${error.message}`);
   }
 }
 
-const server = await startServer(resolve(values.dist), payloads);
-const port = server.address().port;
-const origin = `http://127.0.0.1:${port}`;
-for (const payload of payloads.values()) payload.port = port;
+if (validDirs.length === 0) {
+  process.exit(failed > 0 ? 1 : 0);
+}
+
+function resolvePreviewBin() {
+  const explicit = values['preview-bin'] ?? process.env.SCD_PREVIEW_BIN;
+  if (explicit && existsSync(explicit)) return resolve(explicit);
+  const name = process.platform === 'win32' ? 'preview.exe' : 'preview';
+  const targetDir = process.env.CARGO_TARGET_DIR
+    ? resolve(process.env.CARGO_TARGET_DIR)
+    : join(root, 'target');
+  for (const profile of ['debug', 'release']) {
+    const candidate = join(targetDir, profile, 'examples', name);
+    if (existsSync(candidate)) return candidate;
+  }
+  execFileSync('cargo', ['build', '-p', 'scd-host', '--example', 'preview', '--locked'], {
+    cwd: root,
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+  return join(targetDir, 'debug', 'examples', name);
+}
+
+async function startPreviewHost(extraDirs) {
+  const bin = resolvePreviewBin();
+  const env = { ...process.env, SCD_PREVIEW_LANG: 'en' };
+  if (extraDirs.length > 0) {
+    env.SCD_PREVIEW_THEME_DIRS = extraDirs.join(delimiter);
+  }
+  const child = spawn(bin, [], {
+    cwd: root,
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let stderr = '';
+  child.stderr.on('data', (chunk) => {
+    stderr += chunk;
+    if (values.verbose) process.stderr.write(chunk);
+  });
+  const mainUrl = await new Promise((resolveUrl, reject) => {
+    let stdout = '';
+    const timer = setTimeout(() => {
+      reject(new Error(`preview host timed out\n${stderr}`));
+    }, READY_TIMEOUT_MS);
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk;
+      const match = /^MAIN:\s+(http:\/\/127\.0\.0\.1:\d+\/#t=\S+)$/m.exec(stdout);
+      if (match) {
+        clearTimeout(timer);
+        resolveUrl(match[1]);
+      }
+    });
+    child.on('exit', (code) => {
+      clearTimeout(timer);
+      reject(new Error(`preview host exited with ${code}\n${stderr}`));
+    });
+  });
+  const stop = async () => {
+    const exited = new Promise((done) => child.once('exit', done));
+    child.kill('SIGTERM');
+    await Promise.race([exited, sleep(3000)]);
+    if (child.exitCode === null) child.kill('SIGKILL');
+  };
+  return { mainUrl, stop };
+}
+
+async function evaluate(browser, sessionId, expression) {
+  const result = await browser.send(
+    'Runtime.evaluate',
+    { expression, awaitPromise: true, returnByValue: true },
+    sessionId,
+  );
+  if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
+  return result.result.value;
+}
+
+const themesDir = join(root, 'themes');
+const extraDirs = validDirs.filter((dir) => resolve(dir, '..') !== themesDir);
+const host = await startPreviewHost(extraDirs);
+const hostOrigin = new URL(host.mainUrl).origin;
+const hostPort = new URL(host.mainUrl).port;
+
 const playwright = existsSync('/ms-playwright')
   ? readdirSync('/ms-playwright').find((name) => /^chromium-\d+$/.test(name))
   : undefined;
@@ -178,62 +195,77 @@ const browser = await launchChrome(
 );
 
 try {
-  for (const dir of dirs) {
-    const id = basename(dir);
-    if (!payloads.has(id)) continue;
-    let targetId;
-    try {
-      ({ targetId } = await browser.send('Target.createTarget', { url: 'about:blank' }));
-      const { sessionId } = await browser.send('Target.attachToTarget', {
-        targetId,
-        flatten: true,
-      });
-      browser.listeners.add((message) => {
-        if (message.sessionId !== sessionId || message.method !== 'Fetch.requestPaused') return;
-        const { requestId, request } = message.params;
-        const url = new URL(request.url);
-        const local =
-          url.protocol === 'data:' ||
-          url.protocol === 'blob:' ||
-          (url.protocol === 'http:' &&
-            url.port === String(port) &&
-            (url.hostname === '127.0.0.1' || /^scproxy-\d+\.localhost$/.test(url.hostname)));
-        const method = local ? 'Fetch.continueRequest' : 'Fetch.failRequest';
-        const params = local ? { requestId } : { requestId, errorReason: 'BlockedByClient' };
-        browser.send(method, params, sessionId).catch(() => {});
-      });
-      await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, sessionId);
-      await browser.send(
-        'Emulation.setDeviceMetricsOverride',
-        { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false },
-        sessionId,
-      );
-      await browser.send(
-        'Emulation.setUserAgentOverride',
-        { userAgent: USER_AGENT, platform: 'Linux x86_64' },
-        sessionId,
-      );
-      await browser.send('Page.enable', {}, sessionId);
-      await browser.send('Page.navigate', { url: `${origin}/home?theme=${id}` }, sessionId);
+  const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
+  browser.listeners.add((message) => {
+    if (message.sessionId !== sessionId || message.method !== 'Fetch.requestPaused') return;
+    const { requestId, request } = message.params;
+    const url = new URL(request.url);
+    const local =
+      url.protocol === 'data:' ||
+      url.protocol === 'blob:' ||
+      (url.protocol === 'http:' && url.hostname === '127.0.0.1' && url.port === hostPort);
+    const method = local ? 'Fetch.continueRequest' : 'Fetch.failRequest';
+    const params = local ? { requestId } : { requestId, errorReason: 'BlockedByClient' };
+    browser.send(method, params, sessionId).catch(() => {});
+  });
+  await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, sessionId);
+  await browser.send(
+    'Emulation.setDeviceMetricsOverride',
+    { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false },
+    sessionId,
+  );
+  await browser.send(
+    'Emulation.setUserAgentOverride',
+    { userAgent: USER_AGENT, platform: 'Linux x86_64' },
+    sessionId,
+  );
+  await browser.send('Page.enable', {}, sessionId);
+  await browser.send('Page.navigate', { url: host.mainUrl }, sessionId);
 
-      const deadline = Date.now() + READY_TIMEOUT_MS;
-      const waitReady = async () => {
-        while (!(await evaluate(browser, sessionId, READY).catch(() => false))) {
-          if (Date.now() > deadline) {
-            const state = await evaluate(browser, sessionId, STATE);
-            throw new Error(`the app did not render the home page: ${JSON.stringify(state)}`);
-          }
-          await sleep(250);
-        }
-      };
+  const waitReady = async () => {
+    const deadline = Date.now() + READY_TIMEOUT_MS;
+    while (!(await evaluate(browser, sessionId, READY).catch(() => false))) {
+      if (Date.now() > deadline) {
+        const state = await evaluate(browser, sessionId, STATE);
+        throw new Error(`the app did not render the home page: ${JSON.stringify(state)}`);
+      }
+      await sleep(250);
+    }
+  };
+
+  await waitReady();
+  await evaluate(
+    browser,
+    sessionId,
+    `(() => {
+      const style = document.createElement('style');
+      style.textContent = '[data-sonner-toaster] { display: none !important; }';
+      document.head.appendChild(style);
+    })()`,
+  );
+
+  for (const dir of validDirs) {
+    const id = basename(dir);
+    try {
+      const applyExpr = `(async () => {
+        const post = async (method, body) => {
+          const res = await fetch(${JSON.stringify(hostOrigin)} + '/rpc/' + method, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          if (!res.ok) throw new Error(method + ': HTTP ' + res.status);
+        };
+        await post('themes.install', { id: ${JSON.stringify(id)} });
+        await post('themes.activate', { id: ${JSON.stringify(id)} });
+      })()`;
+      await evaluate(browser, sessionId, applyExpr);
       await waitReady();
       await evaluate(browser, sessionId, SCROLL);
       await waitReady();
       await sleep(SETTLE_MS);
-      const calls = await evaluate(browser, sessionId, FINISH);
-      if (values.verbose) {
-        console.log(`${id}: unanswered commands and api calls\n${calls.join('\n')}`);
-      }
+      await evaluate(browser, sessionId, FINISH);
 
       let bytes = null;
       for (const quality of QUALITIES) {
@@ -255,12 +287,11 @@ try {
     } catch (error) {
       failed++;
       print(`${id}: ${error.message}`);
-    } finally {
-      if (targetId) await browser.send('Target.closeTarget', { targetId }).catch(() => {});
     }
   }
+  await browser.send('Target.closeTarget', { targetId }).catch(() => {});
 } finally {
   await browser.close();
-  server.close();
+  await host.stop();
 }
 process.exit(failed > 0 ? 1 : 0);

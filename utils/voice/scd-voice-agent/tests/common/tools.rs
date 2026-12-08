@@ -79,3 +79,31 @@ pub fn run_one(
     let ran = registry.run(name, &args, &mut env).unwrap();
     (ran, env.undo, env.ask, env.talk)
 }
+
+#[allow(dead_code)]
+pub fn voice_tool_label(raw: &str, tool: &str) -> Option<String> {
+    let mut key = String::from("vxTool");
+    for part in tool.split('_') {
+        let mut chars = part.chars();
+        if let Some(first) = chars.next() {
+            key.push(first.to_ascii_uppercase());
+            key.push_str(chars.as_str());
+        }
+    }
+    let prefix = format!("{key}:");
+    for line in raw.lines() {
+        let Some(rest) = line.trim().strip_prefix(&prefix) else {
+            continue;
+        };
+        let rest = rest.trim().trim_end_matches(',');
+        let quote = rest.chars().next()?;
+        if quote != '\'' && quote != '"' {
+            return None;
+        }
+        return rest
+            .strip_prefix(quote)?
+            .strip_suffix(quote)
+            .map(str::to_owned);
+    }
+    None
+}

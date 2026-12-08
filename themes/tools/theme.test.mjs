@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import * as rules from '../../desktop/src/lib/themes/rules.ts';
+import * as rules from './validator.mjs';
 import { md, table } from './summary.mjs';
 import { loadTheme } from './theme.mjs';
 
@@ -83,7 +83,7 @@ test('a missing preview is an error', () => {
   assert.match(result.errors.join('\n'), /needs exactly one preview/);
 });
 
-test('theme.schema.json matches rules.ts', () => {
+test('theme.schema.json matches scd-themes rules', () => {
   const schema = JSON.parse(
     readFileSync(join(import.meta.dirname, '..', 'theme.schema.json'), 'utf8'),
   );

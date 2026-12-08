@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use common::app_rig::AppRig;
 use common::port::fake;
-use common::tools::{FakeNotes, run_one};
+use common::tools::{FakeNotes, run_one, voice_tool_label};
 use scd_voice_agent::tools::{Args, Attempt, EmptyArgs, Tool, ToolEnv, clean_args};
 use scd_voice_agent::{ARG_TEXT_MAX, Registry, Stack, all_tool_targets};
 use serde_json::{Map, Value, json};
@@ -190,14 +190,11 @@ fn body_caps_hold_with_full_tool_list_and_locales_cover_all_tools() {
     });
     assert_eq!(capped_body.tools.len(), TOOLS_MAX);
 
-    let root =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../desktop/src/i18n/locales/voice");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../ui/src/i18n/locales/voice");
     for lang in ["en", "ru", "tr", "ko", "pt", "es", "fr"] {
-        let raw = std::fs::read_to_string(root.join(format!("{lang}.json"))).unwrap();
-        let json: Value = serde_json::from_str(&raw).unwrap();
-        let labels = json["voice"]["chat"]["tools"].as_object().unwrap();
+        let raw = std::fs::read_to_string(root.join(format!("{lang}.ts"))).unwrap();
         for tool in EXPECTED_TOOLS {
-            let label = labels.get(tool).and_then(Value::as_str).unwrap_or_default();
+            let label = voice_tool_label(&raw, tool).unwrap_or_default();
             assert!(!label.trim().is_empty(), "{lang}: missing {tool}");
         }
     }

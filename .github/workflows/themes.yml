@@ -1,16 +1,16 @@
 name: Themes
 on:
   pull_request:
-    paths: ['themes/**', 'desktop/src/**', 'docs/CUSTOM_CSS*.md', '.github/workflows/themes.yml']
+    paths: ['themes/**', 'ui/src/**', 'utils/scd-themes/**', 'docs/CUSTOM_CSS*.md', '.github/workflows/themes.yml']
   push:
     branches: [main]
-    paths: ['themes/**', 'desktop/src/**', 'docs/CUSTOM_CSS*.md', '.github/workflows/themes.yml']
+    paths: ['themes/**', 'ui/src/**', 'utils/scd-themes/**', 'docs/CUSTOM_CSS*.md', '.github/workflows/themes.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -19,6 +19,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Toolchain
+        run: bash scripts/ci-toolchain.sh
+      - name: Restore targets
+        uses: ./.github/actions/target-cache
+        with:
+          mode: restore
+          name: ci-linux
+      - name: Build theme validator
+        run: cargo build -p scd-themes --bin scd-themes-validate --locked
       - name: Fetch themes-dist
         run: |
           code=0
@@ -29,13 +38,13 @@ jobs:
           fi
           if [ "$code" != 0 ]; then exit 1; fi
           git fetch origin +refs/heads/themes-dist:refs/remotes/origin/themes-dist
-      - run: node --experimental-strip-types --test 'themes/tools/*.test.mjs'
-      - run: node --experimental-strip-types themes/tools/check.mjs --previous origin/themes-dist --pr-author "$PR_AUTHOR"
+      - run: node --test 'themes/tools/*.test.mjs'
+      - run: node themes/tools/check.mjs --previous origin/themes-dist --pr-author "$PR_AUTHOR"
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
   preview:
     if: github.event_name != 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,21 +56,45 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Render previews
+      - name: Count changed themes
+        id: changed
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           since=()
           if [ -n "$BASE" ]; then since=(--since "$BASE"); fi
-          if [ "$(node --experimental-strip-types themes/tools/preview/render.mjs --count "${since[@]}")" = 0 ]; then
-            echo "no theme changed"
+          count=$(node themes/tools/preview/render.mjs --count "${since[@]}")
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - name: System packages
+        if: steps.changed.outputs.count != '0'
+        uses: ./.github/actions/apt-packages
+        with:
+          packages: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libasound2-dev libopus-dev pkg-config
+      - name: Toolchain
+        if: steps.changed.outputs.count != '0'
+        run: bash scripts/ci-toolchain.sh
+      - name: Restore targets
+        if: steps.changed.outputs.count != '0'
+        uses: ./.github/actions/target-cache
+        with:
+          mode: restore
+          name: ci-linux
+      - name: Render previews
+        if: steps.changed.outputs.count != '0'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          since=()
+          if [ -n "$BASE" ]; then since=(--since "$BASE"); fi
+          if ! (cd ui && pnpm install --frozen-lockfile && pnpm build); then
+            echo "::warning::the ui did not build, no previews"
             exit 0
           fi
-          if ! (cd desktop && pnpm install --frozen-lockfile && pnpm exec vite build --outDir "$RUNNER_TEMP/app" --emptyOutDir); then
-            echo "::warning::the app did not build, no previews"
+          if ! cargo build -p scd-themes --bin scd-themes-validate -p scd-host --example preview --locked; then
+            echo "::warning::the preview host did not build, no previews"
             exit 0
           fi
-          node --experimental-strip-types themes/tools/preview/render.mjs --dist "$RUNNER_TEMP/app" --out "$RUNNER_TEMP/previews" "${since[@]}" ||
+          node themes/tools/preview/render.mjs --out "$RUNNER_TEMP/previews" "${since[@]}" ||
             echo "::warning::some previews did not render, see the log"
       - uses: actions/upload-artifact@v7
         with:
@@ -70,7 +103,7 @@ jobs:
           if-no-files-found: ignore
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     permissions:
       contents: write
     concurrency:
@@ -84,6 +117,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Toolchain
+        run: bash scripts/ci-toolchain.sh
+      - name: Restore targets
+        uses: ./.github/actions/target-cache
+        with:
+          mode: restore
+          name: ci-linux
+      - name: Build theme validator
+        run: cargo build -p scd-themes --bin scd-themes-validate --locked
       - name: Fetch themes-dist
         run: |
           code=0
@@ -97,7 +139,7 @@ jobs:
       - id: build
         run: |
           set +e
-          node --experimental-strip-types themes/tools/build.mjs --rev "$GITHUB_SHA" --previous origin/themes-dist --out "$RUNNER_TEMP/dist"
+          node themes/tools/build.mjs --rev "$GITHUB_SHA" --previous origin/themes-dist --out "$RUNNER_TEMP/dist"
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - if: steps.build.outputs.code == '0' || steps.build.outputs.code == '3'
         working-directory: ${{ runner.temp }}/dist
