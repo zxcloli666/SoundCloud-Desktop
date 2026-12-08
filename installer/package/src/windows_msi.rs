@@ -98,16 +98,9 @@ pub fn build_windows_msi(
     webview2_bootstrapper: Option<&Path>,
 ) -> Result<PathBuf, String> {
     fs::create_dir_all(out_dir).map_err(|e| format!("mkdir {}: {e}", out_dir.display()))?;
-    let app_abs = fs::canonicalize(app_exe)
-        .map_err(|e| format!("canonicalize {}: {e}", app_exe.display()))?;
-    let icon_abs = fs::canonicalize(icons_dir().join("icon.ico"))
-        .map_err(|e| format!("canonicalize icon.ico: {e}"))?;
-    let wv2_abs = match webview2_bootstrapper {
-        Some(p) => {
-            Some(fs::canonicalize(p).map_err(|e| format!("canonicalize {}: {e}", p.display()))?)
-        }
-        None => None,
-    };
+    let app_abs = wix_path(app_exe)?;
+    let icon_abs = wix_path(&icons_dir().join("icon.ico"))?;
+    let wv2_abs = webview2_bootstrapper.map(wix_path).transpose()?;
 
     let work = tempfile::tempdir().map_err(|e| format!("tempdir: {e}"))?;
     let main_wxs = work.path().join("main.wxs");
@@ -250,6 +243,13 @@ fn xml_escape(input: &str) -> String {
         .replace('<', "&lt;")
         .replace('>', "&gt;")
         .replace('"', "&quot;")
+}
+
+fn wix_path(path: &Path) -> Result<PathBuf, String> {
+    if !path.is_file() {
+        return Err(format!("missing {}", path.display()));
+    }
+    std::path::absolute(path).map_err(|e| format!("absolute {}: {e}", path.display()))
 }
 
 #[cfg(test)]

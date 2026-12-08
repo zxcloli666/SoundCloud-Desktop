@@ -171,6 +171,15 @@ jobs:
         with:
           ref: ${{ needs.version.outputs.sha }}
 
+      - name: Swap (linux only)
+        if: runner.os == 'Linux'
+        run: |
+          sudo fallocate -l 12G /swap-build
+          sudo chmod 600 /swap-build
+          sudo mkswap /swap-build
+          sudo swapon /swap-build
+          free -h
+
       - name: Restore target
         uses: ./.github/actions/ghcr-cache
         with:
