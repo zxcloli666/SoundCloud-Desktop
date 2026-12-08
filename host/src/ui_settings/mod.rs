@@ -2,6 +2,7 @@ mod actions;
 mod actions_extra;
 mod actions_hotkeys;
 mod actions_types;
+mod relocate;
 mod search_cache;
 mod search_data;
 mod search_hits;
@@ -13,10 +14,10 @@ mod types;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use sc_app::{App, Builder, Change, FileFilter, SaveSpec, Slice};
+use sc_app::{App, Builder, Change, Slice};
 use sc_rpc::RpcError;
 use sc_settings::SettingsHandle;
-use serde_json::json;
+use scd_storage::StorageRelocateProgress;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
 
@@ -27,6 +28,11 @@ pub use self::actions_types::{
     SettingsAutostartArgs, SettingsAutostartMinArgs, SettingsClearCacheArgs, SettingsLbConnectArgs,
     SettingsOutputArgs, SettingsRecordHotkeyArgs, SettingsScrobbleActionArgs,
     SettingsSetHotkeyArgs, UI_SETTINGS_ACTIONS_KEY,
+};
+pub(crate) use self::relocate::RelocateController;
+pub use self::relocate::{
+    StorageRelocateConfirmArgs, StorageRelocateErrorKind, StorageRelocatePhase,
+    StorageRelocateProgressView, StorageRelocateView, UI_SETTINGS_RELOCATE_KEY,
 };
 pub use self::search_data::{catalog, phrases_for};
 pub use self::types::{
@@ -134,11 +140,12 @@ pub fn register(app: &mut Builder) -> SettingsSlices {
     };
     let actions_slice = app.slice(UI_SETTINGS_ACTIONS_KEY, SettingsActionsView::default());
     actions::register(app, actions_slice);
+    relocate::register(app);
     app.provide(SettingsController::new());
     app.method("ui.settings_mount", mount);
     app.method("ui.settings_search", search);
     app.method("ui.settings_storage_refresh", storage_refresh);
-    app.method("ui.settings_pick_obs_txt", pick_obs_txt);
+    app.method("ui.settings_pick_obs_txt", actions_extra::pick_obs_txt);
     slices
 }
 
@@ -146,6 +153,7 @@ pub fn bind(app: &App, slices: SettingsSlices) -> AbortHandle {
     let app = app.clone();
     let rt = app.runtime().clone();
     let controller = app.state::<SettingsController>().clone();
+    let relocate = app.state::<RelocateController>().clone();
     controller.attach(slices);
     let mut bus = app.store().bus().subscribe();
     let mut drawing = app.watch_drawing();
@@ -181,6 +189,7 @@ pub fn bind(app: &App, slices: SettingsSlices) -> AbortHandle {
                         if controller.is_appearance_mounted() {
                             crate::ui_appearance::on_appearance_open(&app);
                         }
+                        relocate.on_show(&app);
                         dirty_search = false;
                         dirty_storage = false;
                     }
@@ -205,6 +214,17 @@ pub fn bind(app: &App, slices: SettingsSlices) -> AbortHandle {
                             } else if controller.is_storage_mounted() {
                                 controller.publish_storage(read_storage(&app).await);
                             }
+                        } else if key == scd_storage::SLICE_KEY && visible {
+                            relocate.on_location_change(&app);
+                        }
+                    }
+                    Ok(Change::Event(ev)) if ev.name.as_ref() == scd_storage::PROGRESS_EVENT => {
+                        if visible
+                            && let Ok(progress) = serde_json::from_value::<StorageRelocateProgress>(
+                                (*ev.payload).clone(),
+                            )
+                        {
+                            relocate.on_progress(progress);
                         }
                     }
                     Ok(Change::Event(_)) => {}
@@ -271,22 +291,4 @@ async fn storage_refresh(app: App, _: ()) -> Result<SettingsStorageView, RpcErro
     let view = read_storage(&app).await;
     controller.publish_storage(view.clone());
     Ok(view)
-}
-
-async fn pick_obs_txt(app: App, _: ()) -> Result<Option<String>, RpcError> {
-    let spec = SaveSpec {
-        title: None,
-        name: "now-playing.txt".to_owned(),
-        filter: Some(FileFilter::new(Some("Text".to_owned()), &["txt"])),
-        directory: None,
-    };
-    let picked = app.ports().picker.save(spec).await?;
-    let Some(path) = picked else {
-        return Ok(None);
-    };
-    let text = path.to_string_lossy().into_owned();
-    let _ = app
-        .dispatch("settings.desktop_patch", json!({ "obsTxtPath": text }))
-        .await;
-    Ok(Some(text))
 }

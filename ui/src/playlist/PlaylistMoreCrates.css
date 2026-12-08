@@ -3,6 +3,8 @@
   flex-direction: column;
   gap: 12px;
   padding-top: 8px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
 }
 
 .pl-more__head {

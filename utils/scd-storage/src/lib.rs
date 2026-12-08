@@ -199,8 +199,13 @@ impl StorageLocation {
         true
     }
 
-    pub(crate) fn set_progress(&self, progress: Option<StorageRelocateProgress>) {
-        self.live_lock().progress = progress;
+    pub(crate) fn set_progress(&self, progress: Option<StorageRelocateProgress>) -> bool {
+        let mut live = self.live_lock();
+        if live.progress == progress {
+            return false;
+        }
+        live.progress = progress;
+        true
     }
 
     pub(crate) fn finish_relocate(&self) {
@@ -245,7 +250,8 @@ pub fn register(
 ) -> StorageHandle {
     let slice = app.slice(SLICE_KEY, location.info());
     let progress = app.event(PROGRESS_EVENT);
-    let handle = StorageHandle::new(location, opener, slice, progress);
+    let handle = StorageHandle::new(location, opener, slice, progress, app.watch_drawing());
+    handle.watch_show(app.runtime());
     app.provide(handle.clone());
     rpc::register_methods(app);
     handle

@@ -164,9 +164,10 @@ pub use crate::ui_settings::{
     SettingsAutostartArgs, SettingsAutostartMinArgs, SettingsClearCacheArgs, SettingsLbConnectArgs,
     SettingsMountArgs, SettingsOutputArgs, SettingsRecordHotkeyArgs, SettingsScrobbleActionArgs,
     SettingsSearchArgs, SettingsSearchHit, SettingsSearchKind, SettingsSearchView,
-    SettingsSetHotkeyArgs, SettingsStorageView, SoundSection, UI_SETTINGS_ACTIONS_KEY,
-    UI_SETTINGS_SEARCH_KEY, UI_SETTINGS_STORAGE_KEY, catalog as settings_catalog,
-    phrases_for as settings_phrases_for,
+    SettingsSetHotkeyArgs, SettingsStorageView, SoundSection, StorageRelocateConfirmArgs,
+    StorageRelocateErrorKind, StorageRelocatePhase, StorageRelocateProgressView,
+    StorageRelocateView, UI_SETTINGS_ACTIONS_KEY, UI_SETTINGS_RELOCATE_KEY, UI_SETTINGS_SEARCH_KEY,
+    UI_SETTINGS_STORAGE_KEY, catalog as settings_catalog, phrases_for as settings_phrases_for,
 };
 pub use crate::ui_shell::{
     ShellOpenArgs, ShellState, ShellToast, SoundSectionArgs, ToastCounts, ToastIdArgs, ToastTone,

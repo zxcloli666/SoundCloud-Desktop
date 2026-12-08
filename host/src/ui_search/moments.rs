@@ -1,6 +1,4 @@
-use std::collections::HashSet;
-
-use sc_app::{App, Store};
+use sc_app::App;
 use sc_library::{Library, ListKey, SearchState, SearchView};
 use sc_player::{PREVIEW_KEY, Player};
 use sc_rpc::RpcError;
@@ -9,102 +7,12 @@ use serde_json::{Value, json};
 use super::args::{SearchMomentsStepArgs, SearchUrnArgs};
 use super::build::active_query;
 use super::controller::SearchController;
-use super::display::{
-    first_video_url, read_list_snap, read_moment_item, read_search_state, read_track_raw,
-};
-use super::types::{SearchMomentItem, SearchMomentsStatus, SearchMomentsView};
+use super::display::{first_video_url, read_moment_item, read_search_state, read_track_raw};
+pub use super::moments_build::build_moments_view;
+pub(crate) use super::moments_build::start_index_for;
+use super::types::{SearchMomentItem, SearchMomentsView};
 
-const TAIL_COVERS: usize = 5;
 const REFILL_AT: usize = 3;
-
-pub fn build_moments_view(
-    store: &Store,
-    state: &SearchState,
-    index: usize,
-    wave_continued: bool,
-) -> SearchMomentsView {
-    let (query, searching) = active_query(state);
-    let mode = state.prefs.mode;
-    if !searching || state.prefs.view != SearchView::Moments {
-        return SearchMomentsView {
-            query,
-            mode,
-            ..Default::default()
-        };
-    }
-    let tracks_key = ListKey::SearchTracks {
-        mode,
-        q: query.clone(),
-        user: None,
-    };
-    let tracks_list = read_list_snap(store, &tracks_key);
-    let loaded = tracks_list.loaded;
-    let mut seen = HashSet::new();
-    let mut found: Vec<SearchMomentItem> = Vec::new();
-    for urn in &tracks_list.items {
-        if seen.insert(urn.clone())
-            && let Some(item) = read_moment_item(store, urn)
-        {
-            found.push(item);
-        }
-    }
-    let tail_covers: Vec<Option<String>> = found
-        .iter()
-        .take(TAIL_COVERS)
-        .map(|t| t.cover_raw.clone())
-        .collect();
-
-    let mut tracks = found;
-    let mut wave_busy = false;
-    let mut wave_count = 0usize;
-    if wave_continued {
-        let wave_key = ListKey::SearchWave {
-            mode,
-            q: query.clone(),
-        };
-        let wave_list = read_list_snap(store, &wave_key);
-        wave_busy = wave_list.loading || wave_list.loading_more;
-        for urn in &wave_list.items {
-            if seen.insert(urn.clone())
-                && let Some(item) = read_moment_item(store, urn)
-            {
-                tracks.push(item);
-                wave_count += 1;
-            }
-        }
-    }
-
-    let status = if !tracks.is_empty() {
-        SearchMomentsStatus::Ready
-    } else if tracks_list.loading || !loaded {
-        SearchMomentsStatus::Loading
-    } else {
-        SearchMomentsStatus::Empty
-    };
-    let tail = status == SearchMomentsStatus::Ready && !tracks_list.more && wave_count == 0;
-    let max_idx = if tail {
-        tracks.len()
-    } else {
-        tracks.len().saturating_sub(1)
-    };
-    let clamped = index.min(max_idx);
-    let active_cover = tracks
-        .get(clamped)
-        .or_else(|| tracks.first())
-        .and_then(|t| t.cover_raw.clone());
-
-    SearchMomentsView {
-        query,
-        mode,
-        status,
-        tracks,
-        index: clamped,
-        tail,
-        wave_busy,
-        tail_covers,
-        active_cover,
-    }
-}
 
 pub async fn moments_step(app: App, args: SearchMomentsStepArgs) -> Result<(), RpcError> {
     let controller = app.state::<SearchController>().clone();
@@ -112,32 +20,20 @@ pub async fn moments_step(app: App, args: SearchMomentsStepArgs) -> Result<(), R
         return Ok(());
     };
     let search = read_search_state(app.store());
-    controller.push_all(app.store(), &search);
-
-    if view.tracks.len().saturating_sub(next_idx + 1) < REFILL_AT {
-        let library = app.state::<Library>();
-        let (q, searching) = active_query(&search);
-        if searching {
-            library.more(&ListKey::SearchWave {
-                mode: search.prefs.mode,
-                q: q.clone(),
-            });
-            library.more(&ListKey::SearchTracks {
-                mode: search.prefs.mode,
-                q,
-                user: None,
-            });
-        }
+    if app.drawing() {
+        controller.push_all(app.store(), &search);
     }
+    maybe_refill(&app, &search, &view, next_idx);
 
     if let Some(item) = view.tracks.get(next_idx) {
         controller.set_moment_task(None);
         controller.set_played_moment(Some(item.urn.clone()));
         play_moment_item(&app, item).await;
-        if let Some(url) = view
-            .tracks
-            .get(next_idx + 1)
-            .and_then(|next| first_video_url(app.store(), &next.urn))
+        if app.drawing()
+            && let Some(url) = view
+                .tracks
+                .get(next_idx + 1)
+                .and_then(|next| first_video_url(app.store(), &next.urn))
         {
             let _ = app.dispatch("video.ahead", json!({ "url": url })).await;
         }
@@ -147,6 +43,69 @@ pub async fn moments_step(app: App, args: SearchMomentsStepArgs) -> Result<(), R
         stop_moment_preview(&app, 280).await;
     }
     Ok(())
+}
+
+pub(crate) fn on_preview_ended(app: &App, controller: &SearchController, urn: &str) {
+    let search = read_search_state(app.store());
+    if search.prefs.view != SearchView::Moments || !controller.still_on_moment(urn) {
+        return;
+    }
+    let Some((next_idx, view)) = controller.step_moments(app.store(), 1) else {
+        let rt = app.runtime().clone();
+        let app = app.clone();
+        let task = rt.spawn(async move {
+            let _ = app
+                .dispatch("preview.pause", json!({ "paused": true }))
+                .await;
+        });
+        controller.set_moment_task(Some(task.abort_handle()));
+        return;
+    };
+    if app.drawing() {
+        controller.push_all(app.store(), &search);
+    }
+    maybe_refill(app, &search, &view, next_idx);
+    let next_item = view.tracks.get(next_idx).cloned();
+    let next_video = next_item.as_ref().and_then(|_| {
+        view.tracks
+            .get(next_idx + 1)
+            .and_then(|next| first_video_url(app.store(), &next.urn))
+    });
+    controller.set_played_moment(next_item.as_ref().map(|item| item.urn.clone()));
+    let rt = app.runtime().clone();
+    let app = app.clone();
+    let task = rt.spawn(async move {
+        if let Some(item) = next_item {
+            play_moment_item(&app, &item).await;
+            if app.drawing()
+                && let Some(url) = next_video
+            {
+                let _ = app.dispatch("video.ahead", json!({ "url": url })).await;
+            }
+        } else {
+            stop_moment_preview(&app, 280).await;
+        }
+    });
+    controller.set_moment_task(Some(task.abort_handle()));
+}
+
+fn maybe_refill(app: &App, search: &SearchState, view: &SearchMomentsView, next_idx: usize) {
+    if view.tracks.len().saturating_sub(next_idx + 1) >= REFILL_AT {
+        return;
+    }
+    let library = app.state::<Library>();
+    let (q, searching) = active_query(search);
+    if searching {
+        library.more(&ListKey::SearchWave {
+            mode: search.prefs.mode,
+            q: q.clone(),
+        });
+        library.more(&ListKey::SearchTracks {
+            mode: search.prefs.mode,
+            q,
+            user: None,
+        });
+    }
 }
 
 pub async fn moments_toggle(app: App, _: ()) -> Result<(), RpcError> {
@@ -168,6 +127,7 @@ pub async fn moments_toggle(app: App, _: ()) -> Result<(), RpcError> {
     let (idx, wave) = controller.moments_position();
     let view = build_moments_view(app.store(), &search, idx, wave);
     if let Some(item) = view.tracks.get(view.index) {
+        controller.set_played_moment(Some(item.urn.clone()));
         play_moment_item(&app, item).await;
     }
     Ok(())
@@ -228,7 +188,9 @@ pub(crate) fn spawn_moment_sync(
             && let Some((item, next_video)) = active
         {
             play_moment_item(&app, &item).await;
-            if let Some(url) = next_video {
+            if app.drawing()
+                && let Some(url) = next_video
+            {
                 let _ = app.dispatch("video.ahead", json!({ "url": url })).await;
             }
         } else {
@@ -236,14 +198,6 @@ pub(crate) fn spawn_moment_sync(
         }
     });
     controller.set_moment_task(Some(task.abort_handle()));
-}
-
-pub(crate) fn start_index_for(store: &Store, search: &SearchState) -> usize {
-    let Some(from) = search.from.as_deref() else {
-        return 0;
-    };
-    let view = build_moments_view(store, search, 0, false);
-    view.tracks.iter().position(|t| t.urn == from).unwrap_or(0)
 }
 
 pub(crate) async fn play_moment_item(app: &App, item: &SearchMomentItem) {

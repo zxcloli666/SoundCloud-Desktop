@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use sc_app::{Event, Slice};
 use scd_opener::OpenerHandle;
+use tokio::sync::watch;
 
 use crate::StorageLocation;
 use crate::types::{StorageLocationInfo, StorageRelocateProgress};
@@ -13,6 +14,7 @@ pub struct StorageHandle {
     opener: OpenerHandle,
     slice: Slice<StorageLocationInfo>,
     progress: Event<StorageRelocateProgress>,
+    drawing: watch::Receiver<bool>,
 }
 
 impl StorageHandle {
@@ -21,12 +23,14 @@ impl StorageHandle {
         opener: OpenerHandle,
         slice: Slice<StorageLocationInfo>,
         progress: Event<StorageRelocateProgress>,
+        drawing: watch::Receiver<bool>,
     ) -> Self {
         Self {
             location,
             opener,
             slice,
             progress,
+            drawing,
         }
     }
 
@@ -61,13 +65,38 @@ impl StorageHandle {
     }
 
     pub(crate) fn report_progress(&self, progress: StorageRelocateProgress) {
-        self.location.set_progress(Some(progress));
-        self.publish();
-        self.progress.emit(&progress);
+        if !self.location.set_progress(Some(progress)) {
+            return;
+        }
+        if *self.drawing.borrow() {
+            self.publish();
+            self.progress.emit(&progress);
+        }
+    }
+
+    pub(crate) fn sync_on_show(&self) {
+        self.slice.set_if_changed(self.location.info());
+    }
+
+    pub(crate) fn watch_show(&self, runtime: &tokio::runtime::Handle) {
+        let mut drawing = self.drawing.clone();
+        let watcher = self.clone();
+        runtime.spawn(async move {
+            let mut was_drawing = *drawing.borrow();
+            while drawing.changed().await.is_ok() {
+                let now = *drawing.borrow_and_update();
+                if now && !was_drawing {
+                    watcher.sync_on_show();
+                }
+                was_drawing = now;
+            }
+        });
     }
 
     fn publish(&self) {
-        self.slice.set(self.location.info());
+        if *self.drawing.borrow() {
+            self.slice.set_if_changed(self.location.info());
+        }
     }
 }
 
