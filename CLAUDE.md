@@ -1,6 +1,6 @@
 # Desktop - десктопные приложения (win/mac/linux)
 
-Рабочее дерево приложения: `ui/`, `host/`, `shell/native/`, `utils/`, `assets/`, `themes/`.
+Рабочее дерево приложения: `ui/`, `host/`, `shell/native/`, `installer/`, `utils/`, `assets/`, `themes/`.
 Старый Tauri-код в `desktop/` оставлен до финального удаления; в новом дереве на него ничего не ссылается.
 
 ```
@@ -8,6 +8,9 @@ Desktop/
   ui/            React 19 + Vite + TypeScript UI (HTTP + WebSocket к host/)
   host/          сборка sc-app + desktop-крейты + scd-http + scd-host-dev
   shell/native/  нативная оболочка tao + wry (бинарник soundcloud-desktop)
+  installer/
+    windows/     scd-installer-windows (soundcloud-setup, soundcloud-uninstall; payload из SCD_SETUP_PAYLOAD_DIR)
+    linux/       AppStream metainfo (com.soundcloud.desktop.metainfo.xml) и PNG-скриншоты
   utils/         десктопные Rust-крейты scd-* и voice/
   assets/        общие иконки и ресурсы (assets/icons/)
   themes/        каталог тем и валидатор (через scd-themes-validate)

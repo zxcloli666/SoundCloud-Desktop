@@ -1,14 +1,13 @@
 mod button;
+mod metric;
 mod progress;
 mod row;
 mod seek;
 mod segmented;
 
-use scd_paint::{
-    Color, FontWeight, ImageFit, Layer, LayerId, LayerKind, Rect, Scene, TextAlign, TextLayer,
-    TextOverflow,
-};
+use scd_paint::{Color, FontWeight, Layer, LayerId, Rect, Scene, TextAlign};
 
+use crate::dialog::text::{svg_icon, text_line};
 use crate::focus::push_focus_ring;
 use crate::icons::UiIcon;
 use crate::theme::ThemeTokens;
@@ -17,7 +16,8 @@ pub use button::{
     IconButtonSpec, PillButtonSpec, RoundPlaySpec, XsButtonSpec, badge, icon_button, pill_button,
     round_play_button, xs_icon_button,
 };
-pub use progress::{MetricAction, MetricRowSpec, ProgressTone, metric_row, progress_bar};
+pub use metric::{MetricAction, MetricRowSpec, metric_row};
+pub use progress::{ProgressBarStyle, ProgressTone, progress_bar, push_progress_bar_styled};
 pub use row::{ChipAction, ChipRowSpec, MenuRowSpec, chip_row, menu_row, separator};
 pub use seek::{SeekBarSpec, seek_bar, seek_ratio_from_x};
 pub use segmented::{SegmentItem, segmented_control, segmented_total_width};
@@ -56,15 +56,7 @@ impl<'a> WidgetCtx<'a> {
 }
 
 pub fn icon_layer(id: impl Into<LayerId>, rect: Rect, icon: UiIcon, tint: Color) -> Layer {
-    Layer::new(
-        id,
-        LayerKind::Svg {
-            rect,
-            key: icon.key().to_owned(),
-            tint: Some(tint.into()),
-            fit: ImageFit::Contain,
-        },
-    )
+    svg_icon(id, rect, icon.key(), tint)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -78,12 +70,14 @@ pub fn text_layer(
     align: TextAlign,
     tokens: &ThemeTokens,
 ) -> Layer {
-    let mut t = TextLayer::new(text, rect, size, color);
-    t.font = tokens.font.clone();
-    t.weight = weight;
-    t.align = align;
-    t.line_height = Some(rect.height.max(size));
-    t.max_lines = Some(1);
-    t.overflow = TextOverflow::Ellipsis;
-    Layer::new(id, LayerKind::Text(t))
+    text_line(
+        id,
+        text,
+        rect,
+        size,
+        weight,
+        color,
+        tokens.font.clone(),
+        align,
+    )
 }

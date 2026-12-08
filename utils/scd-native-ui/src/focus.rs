@@ -177,19 +177,37 @@ pub fn push_focus_ring(
     radius: f32,
     tokens: &ThemeTokens,
 ) {
+    push_focus_ring_color(
+        scene,
+        format!("{}-focus-ring", id.into()),
+        rect,
+        radius,
+        1.0,
+        tokens.focus_ring,
+    );
+}
+
+pub fn push_focus_ring_color(
+    scene: &mut Scene,
+    layer_id: impl Into<LayerId>,
+    rect: Rect,
+    radius: f32,
+    pad: f32,
+    color: scd_paint::Color,
+) {
     let ring = Rect::new(
-        rect.x - 1.0,
-        rect.y - 1.0,
-        rect.width + 2.0,
-        rect.height + 2.0,
+        rect.x - pad,
+        rect.y - pad,
+        rect.width + pad * 2.0,
+        rect.height + pad * 2.0,
     );
     scene.layers.push(Layer::new(
-        format!("{}-focus-ring", id.into()),
+        layer_id,
         LayerKind::RoundedRect {
             rect: ring,
-            radii: CornerRadii::uniform(radius + 1.0),
+            radii: CornerRadii::uniform(radius + pad),
             fill: Paint::None,
-            border: Some(Border::solid(2.0, tokens.focus_ring)),
+            border: Some(Border::solid(2.0, color)),
         },
     ));
 }

@@ -1,4 +1,5 @@
 mod color_math;
+pub mod dialog;
 pub mod focus;
 pub mod fonts;
 pub mod i18n;
@@ -8,7 +9,7 @@ pub mod theme;
 mod theme_schemes;
 pub mod widgets;
 
-pub use focus::{FocusGroup, FocusOutcome, FocusState, push_focus_ring};
+pub use focus::{FocusGroup, FocusOutcome, FocusState, push_focus_ring, push_focus_ring_color};
 pub use fonts::{BundledFontSource, FontLoader, decode_font_bytes};
 pub use i18n::{format_countdown, format_duration, format_short_date, resolve_lang, t, t_args};
 pub use icons::{UiIcon, register_icons};

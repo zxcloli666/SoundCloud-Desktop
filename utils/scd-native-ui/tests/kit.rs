@@ -58,19 +58,16 @@ fn theme_tokens_derive_dark_and_light_schemes() {
 
 #[test]
 fn woff2_font_decodes_and_loads_into_registry() {
-    let path = "/Users/loli/Developer/SoundCloud/.desktop-rewrite/mockups/native/assets/fonts/nunito-latin.woff2";
-    let Ok(raw) = std::fs::read(path) else {
-        return;
-    };
-    let sfnt = decode_font_bytes(&raw).expect("woff2 should decode to sfnt");
+    let raw: &[u8] = include_bytes!("fixtures/nunito-latin-wght-normal.woff2");
+    let sfnt = decode_font_bytes(raw).expect("woff2 should decode to sfnt");
     assert!(sfnt.len() > 1024);
     let mut fonts = FontRegistry::empty();
     let mut loader = FontLoader::default();
     let fam = loader
-        .load_raw_bytes(&mut fonts, &raw)
+        .load_raw_bytes(&mut fonts, raw)
         .expect("font family should register");
     assert!(fam.to_ascii_lowercase().contains("nunito"));
-    let second = loader.load_raw_bytes(&mut fonts, &raw);
+    let second = loader.load_raw_bytes(&mut fonts, raw);
     assert_eq!(second.as_deref(), Some(fam.as_str()));
 }
 

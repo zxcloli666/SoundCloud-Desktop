@@ -25,6 +25,7 @@ sc-diag-app.workspace = true
 sc-pay.workspace = true
 scd-boot = { path = "../../utils/scd-boot" }
 scd-dialogs = { path = "../../utils/scd-dialogs" }
+scd-first-run = { path = "../../utils/scd-first-run" }
 scd-host = { path = "../../host" }
 scd-http = { path = "../../utils/scd-http" }
 scd-native-ui = { path = "../../utils/scd-native-ui" }
