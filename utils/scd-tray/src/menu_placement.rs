@@ -3,7 +3,6 @@ use std::time::{Duration, Instant};
 use crate::action::TrayAnchor;
 use crate::popover::Point;
 
-pub const TRAY_MENU_LABEL: &str = "tray-menu";
 pub const TRAY_MENU_WIDTH_MACOS: f64 = 300.0;
 pub const TRAY_MENU_WIDTH_WINDOWS: f64 = 320.0;
 pub const TRAY_MENU_INITIAL_HEIGHT: f64 = 400.0;

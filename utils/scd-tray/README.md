@@ -1,6 +1,6 @@
 # scd-tray
 
-Desktop system tray icon, tooltip, unread dot, localized menu diffing (`MenuState` -> `TrayAction`), close-to-tray policy (`CloseDecision`), mini-player popover placement and saved coordinates (`mini_player.json`), native macOS/Windows custom tray-menu webview panels, and Windows taskbar thumbnail toolbar buttons. Does not own the main window or webviews (emits `TrayShellEvent` and `TrayAction` for the shell) and does not subscribe to player/settings slices itself (the host pushes `sync_menu`, `set_unread`, and `set_close_preference`).
+Desktop system tray icon, tooltip, unread dot, localized menu diffing (`MenuState` -> `TrayAction`), close-to-tray policy (`CloseDecision`), mini-player popover placement and saved coordinates (`mini_player.json`), native macOS/Windows custom tray menu panels rendered with `scd-paint`/`scd-surface`, and Windows taskbar thumbnail toolbar buttons. Does not own the main window (emits `TrayShellEvent` and `TrayAction` for the shell) and builds the native menu model in-process from `sc_app::Store`.
 
 ## Wire it
 
@@ -20,7 +20,7 @@ let tray = scd_tray::register(
 
 - Slice: `tray.status` (`TrayStatus`).
 - Events (3): `tray.popover` (`TrayAnchor`), `tray.close_prompt` (`()`), `tray.close_save_failed` (`CloseSaveFailedNotice`).
-- RPC methods (10): `tray.status`, `tray.show_window`, `tray.toggle_popover`, `tray.hide_popover`, `tray.hide_menu`, `tray.open_route`, `tray.resize_menu`, `tray.quit`, `tray.start_drag`, `tray.report_dpr`.
+- RPC methods (8): `tray.status`, `tray.show_window`, `tray.hide_window`, `tray.dismiss_close_prompt`, `tray.close_prompt_choose`, `tray.hide_popover`, `tray.start_drag`, `tray.report_dpr`.
 - Broadcast channel (`TrayHandle::shell_events()`): `TrayShellEvent`.
 - Direct JSON file (not `sc-store`): `<data_dir>/mini_player.json`.
 - No families, streams, routes, or `sc-store` docs.
@@ -35,8 +35,8 @@ let tray = scd_tray::register(
 ## Platforms
 
 Desktop only (Windows, macOS, Linux); does not target Android or iOS.
-- macOS: `tray-icon` on main thread (`NSStatusItem`), custom `NSPanel` webview menu, supports `set_bar_title`.
-- Windows: `tray-icon` on `scd-tray-win`, Win32 flyout webview menu, `ITaskbarList3` thumbnail buttons (`build.rs` embeds ComCtl v6 manifest on MSVC).
+- macOS: `tray-icon` on main thread (`NSStatusItem`), custom `NSPanel` native menu, supports `set_bar_title`.
+- Windows: `tray-icon` on `scd-tray-win`, Win32 flyout native menu, `ITaskbarList3` thumbnail buttons (`build.rs` embeds ComCtl v6 manifest on MSVC).
 - Linux: `ksni` StatusNotifierItem (`disable_dbus_name` inside sandbox) with native D-Bus menu; no custom menu panel or taskbar toolbar.
 
 ## Test

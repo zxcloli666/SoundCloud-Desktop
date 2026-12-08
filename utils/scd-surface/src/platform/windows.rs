@@ -6,7 +6,6 @@ use std::time::Instant;
 use accesskit_windows::SubclassingAdapter;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use scd_paint::Rect;
-use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
 use windows::Win32::Foundation::{COLORREF, HWND};
 use windows::Win32::UI::Shell::{RemoveWindowSubclass, SetWindowSubclass};
@@ -25,7 +24,7 @@ use crate::platform::windows_dwm::{WIN11_22H2_BUILD, apply_dwm_material, windows
 use crate::platform::windows_layered::LayeredPresenter;
 use crate::platform::windows_pacer::{SUBCLASS_ID, SubclassFlags, WindowsPacer, subclass_proc};
 use crate::types::{
-    A11yAction, SurfaceCapabilities, SurfaceConfig, SurfaceError, SurfaceEvent, WindowMaterial,
+    A11yAction, SurfaceCapabilities, SurfaceConfig, SurfaceError, SurfaceEventSink, WindowMaterial,
     WindowMode,
 };
 
@@ -53,7 +52,7 @@ impl PlatformSurface {
     pub(crate) fn new(
         window: &Window,
         config: &SurfaceConfig,
-        proxy: EventLoopProxy<SurfaceEvent>,
+        sink: SurfaceEventSink,
         shared_a11y: Arc<Mutex<A11yShared>>,
         on_a11y: Arc<dyn Fn(A11yAction) + Send + Sync>,
         dcomp_seed: Option<DCompSeed>,
@@ -105,7 +104,7 @@ impl PlatformSurface {
                 on_action: on_a11y,
             },
         );
-        let pacer = WindowsPacer::new(proxy);
+        let pacer = WindowsPacer::new(sink);
 
         let mut this = Self {
             hwnd,
@@ -180,6 +179,11 @@ impl PlatformSurface {
     pub(crate) fn set_skip_taskbar(&mut self, skip: bool) {
         self.skip_taskbar = skip;
         self.apply_window_styles();
+    }
+
+    pub(crate) fn set_dark(&mut self, dark: bool) {
+        self.dark = dark;
+        self.apply_material();
     }
 
     pub(crate) fn set_visible(&mut self, visible: bool) {

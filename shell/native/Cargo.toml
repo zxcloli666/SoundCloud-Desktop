@@ -26,8 +26,12 @@ sc-pay.workspace = true
 scd-boot = { path = "../../utils/scd-boot" }
 scd-dialogs = { path = "../../utils/scd-dialogs" }
 scd-host = { path = "../../host" }
+scd-http = { path = "../../utils/scd-http" }
+scd-native-ui = { path = "../../utils/scd-native-ui" }
 scd-opener = { path = "../../utils/scd-opener" }
+scd-paint = { path = "../../utils/scd-paint" }
 scd-settings = { path = "../../utils/scd-settings" }
+scd-surface = { path = "../../utils/scd-surface" }
 scd-themes = { path = "../../utils/scd-themes" }
 scd-tray = { path = "../../utils/scd-tray" }
 serde = { version = "1", features = ["derive"] }

@@ -1,9 +1,10 @@
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use sc_app::PickText;
 
 use crate::custom_assets::CssAssetItem;
-use crate::fonts::FontSlice;
+use crate::fonts::{FontSlice, fonts_dir, is_safe_font_file};
 use crate::look::{LookSlice, ResolvedScheme};
 use crate::manager::ThemesManager;
 use crate::probe::{ProbeReport, ProbeVerdict};
@@ -149,6 +150,42 @@ impl ThemesHandle {
 
     pub fn look(&self) -> LookSlice {
         self.manager.slices.look.get()
+    }
+
+    pub fn active_theme_font_files(&self) -> Vec<PathBuf> {
+        let Some(version) = self.manager.current_installed_version() else {
+            return Vec::new();
+        };
+        let dir = self.manager.files.dir();
+        version
+            .files
+            .assets
+            .values()
+            .filter(|name| {
+                name.ends_with(".woff2")
+                    || name.ends_with(".woff")
+                    || name.ends_with(".ttf")
+                    || name.ends_with(".otf")
+            })
+            .map(|name| dir.join(name))
+            .filter(|path| path.is_file())
+            .collect()
+    }
+
+    pub fn active_theme_asset(&self, name: &str) -> Option<Vec<u8>> {
+        let version = self.manager.current_installed_version()?;
+        let local = version.files.assets.get(name)?;
+        std::fs::read(self.manager.files.dir().join(local)).ok()
+    }
+
+    pub fn custom_font_path(&self) -> Option<PathBuf> {
+        let font = self.font();
+        if font.font != scd_settings::InterfaceFont::Custom || !is_safe_font_file(&font.custom_file)
+        {
+            return None;
+        }
+        let path = fonts_dir(&self.manager.data_dir).join(&font.custom_file);
+        path.is_file().then_some(path)
     }
 
     pub fn app_version(&self) -> &str {

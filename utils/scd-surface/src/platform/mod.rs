@@ -3,6 +3,8 @@ mod macos;
 #[cfg(target_os = "macos")]
 mod macos_iosurface;
 #[cfg(target_os = "macos")]
+mod macos_keys;
+#[cfg(target_os = "macos")]
 mod macos_pacer;
 #[cfg(target_os = "macos")]
 mod macos_panel;

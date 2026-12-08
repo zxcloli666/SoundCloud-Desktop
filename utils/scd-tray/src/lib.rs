@@ -25,6 +25,7 @@ mod menu_diff;
 mod menu_panel;
 pub mod menu_placement;
 mod muda_menu;
+pub mod native_menu;
 mod platform;
 pub mod popover;
 mod popover_position;
@@ -64,17 +65,22 @@ pub use crate::menu::{
 pub use crate::menu_panel::VisibilityCallback;
 pub use crate::menu_placement::{
     MACOS_REOPEN_GUARD, MenuGuard, MonitorBounds, TRAY_MENU_GAP_MACOS, TRAY_MENU_GAP_WINDOWS,
-    TRAY_MENU_INITIAL_HEIGHT, TRAY_MENU_LABEL, TRAY_MENU_MARGIN, TRAY_MENU_WIDTH_MACOS,
-    TRAY_MENU_WIDTH_WINDOWS, TaskbarEdge, WINDOWS_REOPEN_GUARD, WINDOWS_SETTLE, WorkArea,
-    clamp_menu_height, detect_taskbar_edge, pick_monitor, place_flyout, place_under_status_item,
-    tray_menu_width,
+    TRAY_MENU_INITIAL_HEIGHT, TRAY_MENU_MARGIN, TRAY_MENU_WIDTH_MACOS, TRAY_MENU_WIDTH_WINDOWS,
+    TaskbarEdge, WINDOWS_REOPEN_GUARD, WINDOWS_SETTLE, WorkArea, clamp_menu_height,
+    detect_taskbar_edge, pick_monitor, place_flyout, place_under_status_item, tray_menu_width,
+};
+pub use crate::native_menu::{
+    MenuActivityItem, MenuActivityKind, MenuBadge, MenuBuildOptions, MenuGeometry, MenuNowPlaying,
+    MenuRoom, MenuSleep, MenuStar, MenuUpdate, NativeMenuAction, NativeMenuController,
+    NativeMenuModel, build_menu_scene, is_clock_only_key, is_menu_slice_key, measure_menu_height,
+    menu_focus_groups, now_epoch_ms,
 };
 pub use crate::popover::{
     MINI_PLAYER_FILE, PLACEMENT_TOLERANCE, POPOVER_GAP, POPOVER_H, POPOVER_LABEL, POPOVER_MARGIN,
     POPOVER_W, Point, PopoverSpec, PopoverState, PositionMemory, REOPEN_DEBOUNCE, Screen,
     ToggleDecision, anchor_point, anchored, fit,
 };
-pub use crate::rpc::{ClosePromptChooseArgs, OpenRouteArgs, ReportDprArgs, ResizeMenuArgs};
+pub use crate::rpc::{ClosePromptChooseArgs, ReportDprArgs};
 
 pub const SLICE_KEY: &str = "tray.status";
 pub const POPOVER_EVENT: &str = "tray.popover";

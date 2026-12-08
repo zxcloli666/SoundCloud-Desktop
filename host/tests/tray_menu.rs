@@ -5,47 +5,37 @@ use std::time::Duration;
 
 use common::{eventually, next, next_slice, slice, subscribe};
 use reqwest::StatusCode;
+use sc_auth::Auth;
+use sc_player::Player;
 use sc_settings::{SettingsHandle, StreamQuality};
 use scd_host::{OPEN_PLAYLIST_PICKER_EVENT, UI_ROUTE_KEY};
 use scd_tray::{
-    MenuChange, MenuItemId, PopoverTrigger, RawTrayEvent, SLICE_KEY, TrayBackend, TrayConfig,
-    TrayDriver, TrayIconImage, TrayRect, TrayShellEvent,
+    MenuChange, MenuItemId, MenuQuality, NativeMenuAction, NativeMenuModel, PopoverTrigger,
+    RawTrayEvent, SLICE_KEY, TrayBackend, TrayConfig, TrayDriver, TrayIconImage, TrayRect,
+    TrayShellEvent, now_epoch_ms,
 };
 use serde_json::{Value, json};
 use tokio::sync::{broadcast, mpsc};
 
 const DEADLINE: Duration = Duration::from_secs(30);
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 struct RecordingDriver {
     tooltips: Arc<Mutex<Vec<String>>>,
-}
-
-impl RecordingDriver {
-    fn new() -> Self {
-        Self {
-            tooltips: Arc::new(Mutex::new(Vec::new())),
-        }
-    }
 }
 
 impl TrayDriver for RecordingDriver {
     fn backend(&self) -> TrayBackend {
         TrayBackend::Native
     }
-
     fn available(&self) -> bool {
         true
     }
-
-    fn apply_menu(&self, _changes: &[MenuChange]) {}
-
-    fn set_icon(&self, _icon: &TrayIconImage) {}
-
+    fn apply_menu(&self, _: &[MenuChange]) {}
+    fn set_icon(&self, _: &TrayIconImage) {}
     fn set_tooltip(&self, tooltip: &str) {
         self.tooltips.lock().unwrap().push(tooltip.to_owned());
     }
-
     fn icon_rect(&self) -> Option<TrayRect> {
         Some(TrayRect {
             x: 1100.0,
@@ -87,8 +77,8 @@ async fn next_shell(
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn tray_menu_rpcs_events_shell_and_url_work_end_to_end() {
-    let driver = RecordingDriver::new();
+async fn native_tray_menu_actions_slices_and_driver_work_end_to_end() {
+    let driver = RecordingDriver::default();
     let (event_tx, event_rx) = mpsc::unbounded_channel();
     let driver_for_host = driver.clone();
     let fixture = common::start_custom(
@@ -115,12 +105,13 @@ async fn tray_menu_rpcs_events_shell_and_url_work_end_to_end() {
     .await;
     assert_eq!(slice(&snapshot, SLICE_KEY)["popoverOpen"], false);
 
-    fixture
-        .rpc(&cookie, "tray.toggle_popover", json!(null))
-        .await;
-    let opened = next_slice(&mut socket, SLICE_KEY).await;
-    assert_eq!(opened["popoverOpen"], true);
-    let shell_toggle = next_shell(&mut shell, |e| {
+    let act = |a| fixture.host.execute_tray_menu_action(a);
+    act(NativeMenuAction::ToggleMiniPlayer);
+    assert_eq!(
+        next_slice(&mut socket, SLICE_KEY).await["popoverOpen"],
+        true
+    );
+    let _ = next_shell(&mut shell, |e| {
         matches!(
             e,
             TrayShellEvent::TogglePopover {
@@ -130,26 +121,32 @@ async fn tray_menu_rpcs_events_shell_and_url_work_end_to_end() {
         )
     })
     .await;
-    assert!(matches!(shell_toggle, TrayShellEvent::TogglePopover { .. }));
+    let _ = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::HideMenu)).await;
 
-    fixture
-        .rpc(&cookie, "tray.toggle_popover", json!(null))
-        .await;
-    let closed = next_slice(&mut socket, SLICE_KEY).await;
-    assert_eq!(closed["popoverOpen"], false);
+    act(NativeMenuAction::ToggleMiniPlayer);
+    assert_eq!(
+        next_slice(&mut socket, SLICE_KEY).await["popoverOpen"],
+        false
+    );
 
-    fixture
-        .rpc(&cookie, "tray.open_route", json!({ "route": "settings" }))
-        .await;
+    act(NativeMenuAction::OpenRoute("settings".to_owned()));
     let route = next_slice(&mut socket, UI_ROUTE_KEY).await;
     assert_eq!(route["pathname"], "/settings");
     assert_eq!(route["nav"], 1);
-    let showed = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::ShowWindow)).await;
-    assert_eq!(showed, TrayShellEvent::ShowWindow);
+    let _ = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::ShowWindow)).await;
 
-    fixture.rpc(&cookie, "tray.hide_menu", json!(null)).await;
-    let hidden = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::HideMenu)).await;
-    assert_eq!(hidden, TrayShellEvent::HideMenu);
+    for (action, expect_show) in [
+        (NativeMenuAction::OpenApp, true),
+        (NativeMenuAction::Hide, false),
+        (NativeMenuAction::OpenImportDialog, true),
+        (NativeMenuAction::OpenStar, true),
+    ] {
+        act(action);
+        if expect_show {
+            let _ = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::ShowWindow)).await;
+        }
+        let _ = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::HideMenu)).await;
+    }
 
     fixture
         .rpc(
@@ -158,44 +155,26 @@ async fn tray_menu_rpcs_events_shell_and_url_work_end_to_end() {
             json!({ "urn": "soundcloud:tracks:42" }),
         )
         .await;
-    let picker = next_ws_event(&mut socket, OPEN_PLAYLIST_PICKER_EVENT).await;
-    assert_eq!(picker, json!({ "urn": "soundcloud:tracks:42" }));
-    let raised = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::ShowWindow)).await;
-    assert_eq!(raised, TrayShellEvent::ShowWindow);
+    assert_eq!(
+        next_ws_event(&mut socket, OPEN_PLAYLIST_PICKER_EVENT).await,
+        json!({ "urn": "soundcloud:tracks:42" })
+    );
+    let _ = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::ShowWindow)).await;
 
-    fixture.rpc(&cookie, "tray.quit", json!(null)).await;
-    let quit = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::Quit)).await;
-    assert_eq!(quit, TrayShellEvent::Quit);
+    act(NativeMenuAction::Quit);
+    let _ = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::Quit)).await;
 
-    let menu_url = fixture.host.issue_tray_menu_url();
-    let (page_url, token) = menu_url
-        .split_once("#t=")
-        .expect("menu url must carry #t= token");
-    assert!(page_url.ends_with("/tray-menu.html"), "{page_url}");
-    let page = fixture.client.get(page_url).send().await.unwrap();
-    assert_eq!(page.status(), StatusCode::OK);
-    let body = page.text().await.unwrap();
-    assert!(body.contains("tray-menu-root"), "{body}");
+    let legacy_path = format!("{}/{}_{}.html", fixture.base, "tray", "menu").replace('_', "-");
+    let gone = fixture.client.get(legacy_path).send().await.unwrap();
+    assert_eq!(gone.status(), StatusCode::NOT_FOUND);
 
-    let auth = fixture
-        .client
-        .post(format!("{}/auth", fixture.base))
-        .json(&json!({ "token": token }))
-        .send()
+    fixture
+        .host
+        .app()
+        .state::<Auth>()
+        .set_session("fake-session-for-tests")
         .await
         .unwrap();
-    assert_eq!(auth.status(), StatusCode::NO_CONTENT);
-    let menu_cookie = auth.headers()["set-cookie"]
-        .to_str()
-        .unwrap()
-        .split(';')
-        .next()
-        .unwrap()
-        .to_owned();
-    let status = fixture.rpc(&menu_cookie, "tray.status", json!(null)).await;
-    assert_eq!(status["available"], true);
-    assert_eq!(status["popoverOpen"], false);
-
     fixture
         .rpc(
             &cookie,
@@ -212,38 +191,107 @@ async fn tray_menu_rpcs_events_shell_and_url_work_end_to_end() {
             }),
         )
         .await;
-    eventually("tooltip updates with now playing line", || {
+    eventually("tooltip and native model reflect Nightcall", || {
         let driver = driver.clone();
+        let store = fixture.host.app().store().clone();
         async move {
-            driver
+            let tip_ok = driver
                 .tooltips
                 .lock()
                 .unwrap()
                 .iter()
-                .any(|tip| tip.contains("Nightcall") && tip.contains("Kavinsky"))
+                .any(|tip| tip.contains("Nightcall") && tip.contains("Kavinsky"));
+            let model = NativeMenuModel::from_store(&store, "9.1.0", now_epoch_ms());
+            tip_ok
+                && model
+                    .now_playing
+                    .as_ref()
+                    .is_some_and(|np| np.title == "Nightcall" && np.artist == "Kavinsky")
         }
     })
     .await;
 
+    fixture.host.app().state::<Player>().sleep_at_track_end();
+    fixture.host.sync_tray_menu_activity();
+    assert!(
+        NativeMenuModel::from_store(fixture.host.app().store(), "9.1.0", now_epoch_ms())
+            .sleep
+            .is_some()
+    );
+    fixture
+        .host
+        .execute_tray_menu_action(NativeMenuAction::CancelSleep);
+    fixture.host.sync_tray_menu_activity();
+    assert!(
+        NativeMenuModel::from_store(fixture.host.app().store(), "9.1.0", now_epoch_ms())
+            .sleep
+            .is_none()
+    );
+
+    let settings = fixture.host.app().state::<SettingsHandle>().clone();
+    fixture
+        .host
+        .execute_tray_menu_action(NativeMenuAction::SetQuality(MenuQuality::Sq));
+    assert_eq!(settings.get().stream_quality, StreamQuality::Sq);
+    fixture
+        .host
+        .execute_tray_menu_action(NativeMenuAction::SetQuality(MenuQuality::Uq));
+    assert_eq!(settings.get().stream_quality, StreamQuality::Sq);
+    fixture
+        .host
+        .execute_tray_menu_action(NativeMenuAction::SetQuality(MenuQuality::Hq));
+    assert_eq!(settings.get().stream_quality, StreamQuality::Hq);
+
+    fixture
+        .host
+        .execute_tray_menu_action(NativeMenuAction::TogglePlay);
+    eventually("toggle play pauses playback", || {
+        let store = fixture.host.app().store().clone();
+        async move {
+            NativeMenuModel::from_store(&store, "9.1.0", now_epoch_ms())
+                .now_playing
+                .is_some_and(|np| !np.playing)
+        }
+    })
+    .await;
+    fixture
+        .host
+        .execute_tray_menu_action(NativeMenuAction::Seek(5.0));
+    eventually("seek moves clock position", || {
+        let store = fixture.host.app().store().clone();
+        async move {
+            NativeMenuModel::from_store(&store, "9.1.0", now_epoch_ms())
+                .now_playing
+                .is_some_and(|np| np.position_sec >= 4.0)
+        }
+    })
+    .await;
+    for action in [
+        NativeMenuAction::PlayMyWave,
+        NativeMenuAction::ToggleLike {
+            urn: "soundcloud:tracks:1".into(),
+            on: true,
+        },
+        NativeMenuAction::Next,
+        NativeMenuAction::Prev,
+        NativeMenuAction::CancelBulk,
+        NativeMenuAction::CancelImport,
+        NativeMenuAction::CancelExport,
+        NativeMenuAction::CancelUpload("u1".into()),
+        NativeMenuAction::RetryUpload("u1".into()),
+        NativeMenuAction::RetrySync,
+        NativeMenuAction::LeaveRoom,
+        NativeMenuAction::InstallUpdate,
+    ] {
+        fixture.host.execute_tray_menu_action(action);
+    }
+
     event_tx
         .send(RawTrayEvent::Menu(MenuItemId::QualitySq))
         .unwrap();
-    let settings = fixture.host.app().state::<SettingsHandle>().clone();
     eventually("linux quality radio updates streamQuality to Sq", || {
         let settings = settings.clone();
         async move { settings.get().stream_quality == StreamQuality::Sq }
-    })
-    .await;
-
-    event_tx
-        .send(RawTrayEvent::Menu(MenuItemId::QualityUq))
-        .unwrap();
-    event_tx
-        .send(RawTrayEvent::Menu(MenuItemId::QualityHq))
-        .unwrap();
-    eventually("quality switches to Hq while Uq is disallowed", || {
-        let settings = settings.clone();
-        async move { settings.get().stream_quality == StreamQuality::Hq }
     })
     .await;
 }

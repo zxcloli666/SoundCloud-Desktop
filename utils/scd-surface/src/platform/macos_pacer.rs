@@ -8,15 +8,14 @@ use objc2::{DeclaredClass, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::NSView;
 use objc2_foundation::{MainThreadMarker, NSObjectProtocol, NSRunLoop, NSRunLoopCommonModes};
 use objc2_quartz_core::{CADisplayLink, CAFrameRateRange};
-use tao::event_loop::EventLoopProxy;
 
-use crate::types::SurfaceEvent;
+use crate::types::{SurfaceEvent, SurfaceEventSink};
 
 const TICK_TOLERANCE: Duration = Duration::from_millis(2);
 
 struct LinkIvars {
     deadline: Cell<Option<Instant>>,
-    proxy: EventLoopProxy<SurfaceEvent>,
+    sink: SurfaceEventSink,
 }
 
 define_class!(
@@ -34,17 +33,17 @@ define_class!(
             };
             if Instant::now() + TICK_TOLERANCE >= at {
                 self.ivars().deadline.set(None);
-                let _ = self.ivars().proxy.send_event(SurfaceEvent::FrameTick);
+                let _ = (self.ivars().sink)(SurfaceEvent::FrameTick);
             }
         }
     }
 );
 
 impl DisplayLinkTarget {
-    fn new(proxy: EventLoopProxy<SurfaceEvent>, mtm: MainThreadMarker) -> Retained<Self> {
+    fn new(sink: SurfaceEventSink, mtm: MainThreadMarker) -> Retained<Self> {
         let this = mtm.alloc::<Self>().set_ivars(LinkIvars {
             deadline: Cell::new(None),
-            proxy,
+            sink,
         });
         unsafe { msg_send![super(this), init] }
     }
@@ -52,7 +51,7 @@ impl DisplayLinkTarget {
 
 struct CvState {
     deadline: Option<Instant>,
-    proxy: EventLoopProxy<SurfaceEvent>,
+    sink: SurfaceEventSink,
 }
 
 #[link(name = "CoreVideo", kind = "framework")]
@@ -92,15 +91,15 @@ unsafe extern "C" fn cv_callback(
             && Instant::now() + TICK_TOLERANCE >= at
         {
             guard.deadline = None;
-            Some(guard.proxy.clone())
+            Some(Arc::clone(&guard.sink))
         } else {
             None
         }
     } else {
         None
     };
-    if let Some(proxy) = fire {
-        let _ = proxy.send_event(SurfaceEvent::FrameTick);
+    if let Some(sink) = fire {
+        let _ = sink(SurfaceEvent::FrameTick);
     }
     0
 }
@@ -124,14 +123,10 @@ pub(crate) struct MacFramePacer {
 }
 
 impl MacFramePacer {
-    pub(crate) fn new(
-        view: &NSView,
-        proxy: EventLoopProxy<SurfaceEvent>,
-        mtm: MainThreadMarker,
-    ) -> Self {
+    pub(crate) fn new(view: &NSView, sink: SurfaceEventSink, mtm: MainThreadMarker) -> Self {
         let sel_dl = sel!(displayLinkWithTarget:selector:);
         if view.respondsToSelector(sel_dl) {
-            let target = DisplayLinkTarget::new(proxy, mtm);
+            let target = DisplayLinkTarget::new(sink, mtm);
             let link =
                 unsafe { view.displayLinkWithTarget_selector(&target, sel!(onDisplayLinkTick:)) };
             link.setPaused(true);
@@ -150,7 +145,7 @@ impl MacFramePacer {
         let mut raw_link: *mut c_void = std::ptr::null_mut();
         let state = Arc::new(Mutex::new(CvState {
             deadline: None,
-            proxy,
+            sink,
         }));
         let raw_state = Arc::into_raw(Arc::clone(&state));
         unsafe {

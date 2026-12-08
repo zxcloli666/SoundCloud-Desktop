@@ -6,23 +6,21 @@ use objc2::rc::Retained;
 use objc2_app_kit::{NSView, NSVisualEffectView, NSWindow, NSWindowCollectionBehavior};
 use objc2_core_foundation::{CGPoint, CGRect, CGSize};
 use objc2_foundation::MainThreadMarker;
-use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use scd_paint::Rect;
-use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
 
 use crate::a11y::{A11yShared, CallbackActionHandler, SharedActivation};
 use crate::platform::macos_pacer::MacFramePacer;
 use crate::platform::macos_panel::{
-    OverlayPanel, attach_container, build_overlay_panel, configure_tao_window,
-    top_left_to_appkit_frame,
+    OverlayPanel, apply_window_appearance, attach_container, build_overlay_panel,
+    configure_tao_window, resolve_tao_window, top_left_to_appkit_frame,
 };
 use crate::platform::macos_view::{
     CanvasView, InputCallback, build_host_container, update_layer_scale,
 };
 use crate::types::{
-    A11yAction, SurfaceCapabilities, SurfaceConfig, SurfaceError, SurfaceEvent, WindowMaterial,
-    WindowMode,
+    A11yAction, SurfaceCapabilities, SurfaceConfig, SurfaceError, SurfaceEvent, SurfaceEventSink,
+    WindowMaterial, WindowMode,
 };
 
 pub(crate) struct PlatformSurface {
@@ -47,48 +45,37 @@ impl PlatformSurface {
     pub(crate) fn new(
         window: &Window,
         config: &SurfaceConfig,
-        proxy: EventLoopProxy<SurfaceEvent>,
+        sink: SurfaceEventSink,
         shared_a11y: Arc<Mutex<A11yShared>>,
         on_a11y: Arc<dyn Fn(A11yAction) + Send + Sync>,
     ) -> Result<Self, SurfaceError> {
         let mtm = MainThreadMarker::new().ok_or_else(|| {
             SurfaceError::Platform("macOS surface must run on main thread".into())
         })?;
-        let handle = window
-            .window_handle()
-            .map_err(|e| SurfaceError::WindowCreate(e.to_string()))?;
-        let ns_view_ptr = match handle.as_raw() {
-            RawWindowHandle::AppKit(h) => h.ns_view.as_ptr(),
-            _ => return Err(SurfaceError::WindowCreate("expected AppKit handle".into())),
-        };
-        let tao_view: &NSView = unsafe { &*(ns_view_ptr.cast::<NSView>()) };
-        let tao_win = tao_view
-            .window()
-            .ok_or_else(|| SurfaceError::WindowCreate("tao NSView has no NSWindow".into()))?;
+        let tao_win = resolve_tao_window(window)?;
         configure_tao_window(&tao_win, config.dark, config.skip_taskbar);
 
-        let input_proxy = proxy.clone();
+        let input_sink = Arc::clone(&sink);
         let on_overlay_input: InputCallback = Arc::new(move |ev| {
-            let _ = input_proxy.send_event(SurfaceEvent::Input(ev));
+            let _ = input_sink(SurfaceEvent::Input(ev));
         });
         let bounds = CGRect::new(
             CGPoint::new(0.0, 0.0),
             CGSize::new(config.width, config.height),
         );
         let canvas = CanvasView::new(bounds, Some(on_overlay_input), mtm);
-        let pacer = MacFramePacer::new(&canvas, proxy, mtm);
+        let pacer = MacFramePacer::new(&canvas, sink, mtm);
         let (container, effect) =
             build_host_container(bounds, &canvas, config.material, config.corner_radius, mtm);
-
-        let initial_frame = if let Some((x, y)) = config.position {
-            let f = top_left_to_appkit_frame(x, y, config.width, config.height, mtm);
-            tao_win.setFrame_display(f, false);
-            f
-        } else {
-            tao_win.frame()
+        let initial_frame = match config.position {
+            Some((x, y)) => {
+                let f = top_left_to_appkit_frame(x, y, config.width, config.height, mtm);
+                tao_win.setFrame_display(f, false);
+                f
+            }
+            None => tao_win.frame(),
         };
         let panel = build_overlay_panel(initial_frame, config.dark, config.click_through, mtm);
-
         let a11y = unsafe {
             SubclassingAdapter::new(
                 canvas.raw_ns_view(),
@@ -101,7 +88,6 @@ impl PlatformSurface {
                 },
             )
         };
-
         let mut this = Self {
             mtm,
             tao_window_ptr: (&*tao_win as *const NSWindow) as usize,
@@ -198,6 +184,15 @@ impl PlatformSurface {
         self.tao_window().setIgnoresMouseEvents(enabled);
         self.panel.setIgnoresMouseEvents(enabled);
         Ok(())
+    }
+
+    pub(crate) fn enable_canvas_input(&mut self, enabled: bool) {
+        self.canvas.set_emit_pointer(enabled);
+    }
+
+    pub(crate) fn set_dark(&mut self, dark: bool) {
+        apply_window_appearance(self.tao_window(), dark);
+        apply_window_appearance(&self.panel, dark);
     }
 
     pub(crate) fn set_material(&mut self, material: WindowMaterial) -> Result<(), SurfaceError> {

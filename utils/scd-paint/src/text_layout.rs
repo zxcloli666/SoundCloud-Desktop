@@ -163,3 +163,25 @@ pub(crate) fn to_cosmic_align(align: TextAlign) -> Align {
         TextAlign::Right => Align::Right,
     }
 }
+
+pub(crate) fn measure_single_line(font_system: &mut FontSystem, layer: &TextLayer) -> f32 {
+    if layer.text.is_empty() || layer.size <= 0.0 {
+        return 0.0;
+    }
+    let font_size = layer.size.max(1.0);
+    let line_height = layer.line_height.unwrap_or(font_size * 1.25).max(font_size);
+    let attrs = build_attrs(layer);
+    let metrics = Metrics::new(font_size, line_height);
+    let buf = layout_text(
+        font_system,
+        &layer.text,
+        metrics,
+        10_000.0,
+        line_height * 2.0,
+        &attrs,
+        None,
+        Some(1),
+        TextOverflow::Clip,
+    );
+    buf.layout_runs().next().map(|r| r.line_w).unwrap_or(0.0)
+}

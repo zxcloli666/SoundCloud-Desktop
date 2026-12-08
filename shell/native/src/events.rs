@@ -1,9 +1,19 @@
 use scd_dialogs::RawParent;
+use scd_surface::SurfaceEvent;
 use scd_tray::{PopoverTrigger, TrayAnchor};
 
 use crate::minimize::MinimizeEvent;
 use crate::pay_visit::OpenPayRequest;
 use crate::window_port::WindowCmd;
+
+pub(crate) enum TrayMenuEvent {
+    Surface(SurfaceEvent),
+    Visibility(bool),
+    SliceChanged,
+    ClockTick,
+    SleepTick,
+    CoverReady,
+}
 
 pub(crate) enum UserEvent {
     MainThread(Box<dyn FnOnce() + Send>),
@@ -29,6 +39,7 @@ pub(crate) enum UserEvent {
         anchor: TrayAnchor,
     },
     HideMenu,
+    TrayMenu(TrayMenuEvent),
     OpenPayPage(OpenPayRequest),
     ClosePayPage(Option<u64>),
     #[cfg(target_os = "linux")]

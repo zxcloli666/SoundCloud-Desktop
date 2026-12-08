@@ -16,6 +16,7 @@ use sc_chat::testkit::{ME, PEER};
 use sc_chat_app::{Chat, STATUS_KEY};
 use scd_host::{UI_ROUTE_KEY, UI_TOGETHER_SHELL_KEY};
 use scd_themes::ThemesConfig;
+use scd_tray::NativeMenuAction;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use support::feed::{entry_of, post_from};
@@ -142,12 +143,8 @@ async fn tray_open_route_without_ws_sets_snapshot_and_page_set_route_keeps_nav()
     assert_eq!(initial["nav"], 0);
 
     fixture
-        .rpc(
-            &cookie,
-            "tray.open_route",
-            json!({ "route": "library/likes" }),
-        )
-        .await;
+        .host
+        .execute_tray_menu_action(NativeMenuAction::OpenRoute("library/likes".to_owned()));
 
     let mut socket = fixture.socket(&cookie).await;
     let snapshot = subscribe(&mut socket, &[UI_ROUTE_KEY]).await;
@@ -157,12 +154,8 @@ async fn tray_open_route_without_ws_sets_snapshot_and_page_set_route_keeps_nav()
     assert_eq!(route["nav"], 1);
 
     fixture
-        .rpc(
-            &cookie,
-            "tray.open_route",
-            json!({ "route": "library/likes" }),
-        )
-        .await;
+        .host
+        .execute_tray_menu_action(NativeMenuAction::OpenRoute("library/likes".to_owned()));
     let same = next_slice(&mut socket, UI_ROUTE_KEY).await;
     assert_eq!(same["pathname"], "/library/likes");
     assert_eq!(same["nav"], 2);

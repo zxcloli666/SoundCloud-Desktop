@@ -122,11 +122,7 @@ async fn rpc_methods_cover_popover_menu_navigate_and_quit() {
     assert!(!status.available);
     assert!(!status.popover_open);
 
-    harness
-        .app
-        .dispatch("tray.toggle_popover", serde_json::Value::Null)
-        .await
-        .unwrap();
+    harness.handle.toggle_popover();
     assert!(harness.handle.status().popover_open);
     assert!(matches!(
         shell.try_recv().unwrap(),
@@ -144,11 +140,7 @@ async fn rpc_methods_cover_popover_menu_navigate_and_quit() {
     assert!(!harness.handle.status().popover_open);
     assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::HidePopover);
 
-    harness
-        .app
-        .dispatch("tray.hide_menu", serde_json::Value::Null)
-        .await
-        .unwrap();
+    harness.handle.hide_menu();
     assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::HideMenu);
 
     let routed = Arc::new(Mutex::new(Vec::<String>::new()));
@@ -156,14 +148,7 @@ async fn rpc_methods_cover_popover_menu_navigate_and_quit() {
     harness.handle.set_on_open_route(move |route| {
         routed_cb.lock().unwrap().push(route.to_owned());
     });
-    harness
-        .app
-        .dispatch(
-            "tray.open_route",
-            serde_json::json!({ "route": "settings" }),
-        )
-        .await
-        .unwrap();
+    harness.handle.open_route("settings".to_owned());
     assert_eq!(*routed.lock().unwrap(), vec!["settings".to_owned()]);
     assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::ShowWindow);
     while let Ok(change) = bus.try_recv() {
@@ -172,11 +157,7 @@ async fn rpc_methods_cover_popover_menu_navigate_and_quit() {
         }
     }
 
-    harness
-        .app
-        .dispatch("tray.quit", serde_json::Value::Null)
-        .await
-        .unwrap();
+    harness.handle.quit();
     assert_eq!(shell.try_recv().unwrap(), TrayShellEvent::Quit);
 
     let bad = harness
@@ -186,12 +167,22 @@ async fn rpc_methods_cover_popover_menu_navigate_and_quit() {
         .unwrap_err();
     assert_eq!(bad.code, "bad_args");
 
-    let bad_route = harness
-        .app
-        .dispatch("tray.open_route", serde_json::json!({ "route": "  " }))
-        .await
-        .unwrap_err();
-    assert_eq!(bad_route.code, "bad_args");
+    for removed in [
+        "tray.toggle_popover",
+        "tray.hide_menu",
+        "tray.open_route",
+        "tray.resize_menu",
+        "tray.quit",
+    ] {
+        assert!(
+            harness
+                .app
+                .dispatch(removed, serde_json::Value::Null)
+                .await
+                .is_err(),
+            "{removed} must not be registered"
+        );
+    }
 
     harness.handle.shutdown();
     assert_eq!(driver.shutdown_count(), 1);

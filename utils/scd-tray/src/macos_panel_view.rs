@@ -9,9 +9,7 @@ use objc2_app_kit::{
 };
 use objc2_core_foundation::{CGPoint, CGRect, CGSize};
 use objc2_core_graphics::{CGDisplayPixelsHigh, CGMainDisplayID};
-use objc2_foundation::{
-    MainThreadMarker, NSNumber, NSObjectNSKeyValueCoding, NSObjectProtocol, NSString,
-};
+use objc2_foundation::{MainThreadMarker, NSObjectProtocol};
 
 use crate::action::{TrayAnchor, TrayRect};
 use crate::macos_panel::{MacPanel, TrayMenuPanel};
@@ -23,7 +21,7 @@ use crate::menu_placement::{
 };
 
 const GLASS_RADIUS: f64 = 16.0;
-const VIBRANCY_RADIUS: f64 = 12.0;
+const VIBRANCY_RADIUS: f64 = 16.0;
 
 pub(crate) fn build_panel(
     raw_ns_window: isize,
@@ -33,7 +31,7 @@ pub(crate) fn build_panel(
 ) -> Option<MacPanel> {
     let source = unsafe { (raw_ns_window as *const NSWindow).as_ref()? };
     let source_content = source.contentView()?;
-    let webview = find_wk_webview(&source_content).unwrap_or(source_content);
+    let canvas = find_canvas_view(&source_content).unwrap_or(source_content);
 
     let frame = CGRect::new(
         CGPoint::new(0.0, 0.0),
@@ -49,34 +47,34 @@ pub(crate) fn build_panel(
             defer: false
         ]
     };
-    panel.setLevel(NSPopUpMenuWindowLevel);
-    panel.setCollectionBehavior(
-        NSWindowCollectionBehavior::CanJoinAllSpaces
-            | NSWindowCollectionBehavior::FullScreenAuxiliary
-            | NSWindowCollectionBehavior::Transient,
-    );
     panel.setOpaque(false);
     panel.setBackgroundColor(Some(&NSColor::clearColor()));
     panel.setHasShadow(true);
     panel.setHidesOnDeactivate(false);
     panel.setFloatingPanel(true);
     panel.setBecomesKeyOnlyIfNeeded(false);
+    panel.setLevel(NSPopUpMenuWindowLevel);
+    panel.setCollectionBehavior(
+        NSWindowCollectionBehavior::CanJoinAllSpaces
+            | NSWindowCollectionBehavior::FullScreenAuxiliary
+            | NSWindowCollectionBehavior::Transient,
+    );
     apply_appearance(&panel, dark);
 
     let bounds = CGRect::new(CGPoint::new(0.0, 0.0), frame.size);
-    webview.removeFromSuperview();
-    make_webview_transparent(&webview);
-    webview.setFrame(bounds);
-    webview.setAutoresizingMask(
+    canvas.removeFromSuperview();
+    canvas.setFrame(bounds);
+    canvas.setAutoresizingMask(
         NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,
     );
 
-    let backdrop = create_backdrop(bounds, &webview, mtm);
+    let backdrop = create_backdrop(bounds, &canvas, mtm);
     panel.setContentView(Some(&backdrop));
     source.orderOut(None);
 
     Some(MacPanel {
         panel,
+        canvas,
         guard: MenuGuard::macos(),
         height: TRAY_MENU_INITIAL_HEIGHT,
         last_anchor: None,
@@ -171,27 +169,21 @@ pub(crate) fn position_panel(panel: &TrayMenuPanel, anchor: &TrayAnchor, height:
     panel.setFrame_display(rect, true);
 }
 
-fn find_wk_webview(view: &NSView) -> Option<Retained<NSView>> {
-    if let Some(wk_cls) = AnyClass::get(c"WKWebView")
-        && view.isKindOfClass(wk_cls)
+fn find_canvas_view(view: &NSView) -> Option<Retained<NSView>> {
+    if let Some(cls) = AnyClass::get(c"ScdSurfaceCanvasView")
+        && view.isKindOfClass(cls)
     {
         return Some(view.retain());
     }
     for sub in view.subviews() {
-        if let Some(found) = find_wk_webview(&sub) {
+        if let Some(found) = find_canvas_view(&sub) {
             return Some(found);
         }
     }
     None
 }
 
-fn make_webview_transparent(webview: &NSView) {
-    let key = NSString::from_str("drawsBackground");
-    let value = NSNumber::new_bool(false);
-    unsafe { webview.setValue_forKey(Some(&value), &key) };
-}
-
-fn create_backdrop(bounds: CGRect, webview: &NSView, mtm: MainThreadMarker) -> Retained<NSView> {
+fn create_backdrop(bounds: CGRect, content: &NSView, mtm: MainThreadMarker) -> Retained<NSView> {
     if let Some(glass_cls) = AnyClass::get(c"NSGlassEffectView") {
         let glass: Option<Retained<NSView>> = unsafe {
             let alloc: *mut AnyObject = msg_send![glass_cls, alloc];
@@ -204,9 +196,9 @@ fn create_backdrop(bounds: CGRect, webview: &NSView, mtm: MainThreadMarker) -> R
                 let has_content: bool =
                     msg_send![&*glass, respondsToSelector: sel!(setContentView:)];
                 if has_content {
-                    let _: () = msg_send![&*glass, setContentView: webview];
+                    let _: () = msg_send![&*glass, setContentView: content];
                 } else {
-                    glass.addSubview(webview);
+                    glass.addSubview(content);
                 }
             }
             glass.setAutoresizingMask(
@@ -229,7 +221,7 @@ fn create_backdrop(bounds: CGRect, webview: &NSView, mtm: MainThreadMarker) -> R
     effect.setAutoresizingMask(
         NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,
     );
-    effect.addSubview(webview);
+    effect.addSubview(content);
     effect.into_super()
 }
 

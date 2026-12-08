@@ -2,7 +2,6 @@ use std::ffi::c_void;
 use std::time::{Duration, Instant};
 
 use scd_paint::Rect;
-use tao::event_loop::EventLoopProxy;
 use wayland_backend::sys::client::{Backend, ObjectId};
 use wayland_client::protocol::wl_surface;
 use wayland_client::{Connection, EventQueue, Proxy};
@@ -18,7 +17,9 @@ use crate::platform::linux_wayland_helpers::{
 use crate::platform::linux_wayland_shm::{
     RegistryState, ShmSlot, drain_wayland_queue, ensure_double_shm,
 };
-use crate::types::{SurfaceCapabilities, SurfaceError, SurfaceEvent, WindowMaterial, WindowMode};
+use crate::types::{
+    SurfaceCapabilities, SurfaceError, SurfaceEventSink, WindowMaterial, WindowMode,
+};
 
 pub(crate) struct WaylandSurface {
     conn: Connection,
@@ -51,7 +52,7 @@ impl WaylandSurface {
         surface_ptr: *mut c_void,
         width: u32,
         height: u32,
-        proxy: EventLoopProxy<SurfaceEvent>,
+        sink: SurfaceEventSink,
     ) -> Result<Self, SurfaceError> {
         let backend = unsafe { Backend::from_foreign_display(display_ptr.cast()) };
         let conn = Connection::from_backend(backend);
@@ -80,7 +81,7 @@ impl WaylandSurface {
             slots: [None, None],
             last_slot: 1,
             prev_damage: None,
-            pacer: TimerPacer::new(proxy),
+            pacer: TimerPacer::new(sink),
             pacing_deadline: None,
             frame_sent_at: Instant::now(),
             mode: WindowMode::Normal,

@@ -88,7 +88,6 @@ async fn main() {
 
     println!("MAIN: {}", host.issue_url());
     println!("TRAY: {}", host.issue_tray_url());
-    println!("TRAY_MENU: {}", host.issue_tray_menu_url());
     println!("PREVIEW_API: {}", api.base);
 
     let _ = tokio::signal::ctrl_c().await;

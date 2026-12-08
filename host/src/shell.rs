@@ -1,5 +1,4 @@
 use std::io;
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use sc_app::{Scope, WindowState};
@@ -14,7 +13,6 @@ use tokio::sync::{broadcast, watch};
 use crate::host::Host;
 
 const TRAY_PATH: &str = "/tray.html";
-const TRAY_MENU_PATH: &str = "/tray-menu.html";
 
 impl Host {
     pub fn set_window(&self, state: WindowState) {
@@ -77,20 +75,6 @@ impl Host {
 
     pub fn issue_tray_url(&self) -> String {
         self.server.issue_url_for(TRAY_PATH, Scope::Main)
-    }
-
-    pub fn issue_tray_menu_url(&self) -> String {
-        self.server.issue_url_for(TRAY_MENU_PATH, Scope::Main)
-    }
-
-    pub fn attach_tray_menu(&self, raw_handle: isize) {
-        let app = self.app.clone();
-        self.tray.attach_menu_window(
-            raw_handle,
-            Some(Arc::new(move |visible| {
-                app.set_surface("tray-menu", visible);
-            })),
-        );
     }
 
     pub fn boot(&self) -> &BootHandle {

@@ -28,6 +28,7 @@ mod rooms;
 mod setup;
 mod shell;
 mod tray;
+mod tray_menu;
 mod tray_state;
 mod ui_activity;
 mod ui_album;

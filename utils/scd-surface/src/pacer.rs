@@ -1,9 +1,7 @@
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Instant;
 
-use tao::event_loop::EventLoopProxy;
-
-use crate::types::SurfaceEvent;
+use crate::types::{SurfaceEvent, SurfaceEventSink};
 
 #[derive(Default)]
 struct State {
@@ -18,12 +16,12 @@ pub(crate) struct TimerPacer {
 
 #[allow(dead_code)]
 impl TimerPacer {
-    pub(crate) fn new(proxy: EventLoopProxy<SurfaceEvent>) -> Self {
+    pub(crate) fn new(sink: SurfaceEventSink) -> Self {
         let shared = Arc::new((Mutex::new(State::default()), Condvar::new()));
         let bg = Arc::clone(&shared);
         let _ = std::thread::Builder::new()
             .name("scd-surface-pacer".into())
-            .spawn(move || run_pacer_loop(&bg, proxy));
+            .spawn(move || run_pacer_loop(&bg, sink));
         Self { shared }
     }
 
@@ -50,7 +48,7 @@ impl Drop for TimerPacer {
 }
 
 #[allow(dead_code)]
-fn run_pacer_loop(shared: &(Mutex<State>, Condvar), proxy: EventLoopProxy<SurfaceEvent>) {
+fn run_pacer_loop(shared: &(Mutex<State>, Condvar), sink: SurfaceEventSink) {
     let (lock, cv) = shared;
     let mut guard = match lock.lock() {
         Ok(g) => g,
@@ -71,7 +69,7 @@ fn run_pacer_loop(shared: &(Mutex<State>, Condvar), proxy: EventLoopProxy<Surfac
         if now >= target {
             guard.deadline = None;
             drop(guard);
-            if proxy.send_event(SurfaceEvent::FrameTick).is_err() {
+            if !sink(SurfaceEvent::FrameTick) {
                 break;
             }
             guard = match lock.lock() {

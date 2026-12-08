@@ -194,4 +194,16 @@ impl ThemesManager {
                 .unwrap_or_default()
         }))
     }
+
+    pub(crate) fn current_installed_version(&self) -> Option<InstalledVersion> {
+        let persisted = self.doc.get();
+        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        if state.suppressed {
+            return None;
+        }
+        if let Some(trial) = &state.trial {
+            return Some(trial.version.clone());
+        }
+        active_theme(&persisted, &self.app_version).map(|(_, theme)| theme.current.clone())
+    }
 }
