@@ -58,6 +58,11 @@ pub(crate) fn build_surface_window<E: 'static>(
     let window = builder
         .build(event_loop)
         .map_err(|e| SurfaceError::WindowCreate(e.to_string()))?;
+    #[cfg(target_os = "linux")]
+    if !config.resizable {
+        add_size_child(&window);
+        pin_size(&window, config.width, config.height);
+    }
     #[cfg(target_os = "windows")]
     {
         Ok((window, dcomp_seed))
@@ -76,11 +81,23 @@ fn fixed_size_constraints(width: f64, height: f64) -> WindowSizeConstraints {
 }
 
 #[cfg(target_os = "linux")]
-pub(crate) fn pin_size(window: &Window, width: f64, height: f64) {
-    use gtk::prelude::GtkWindowExt;
+fn add_size_child(window: &Window) {
+    use gtk::prelude::*;
     use tao::platform::unix::WindowExtUnix;
-    window
-        .gtk_window()
-        .set_default_size(width.round() as i32, height.round() as i32);
+    let child = gtk::Fixed::new();
+    child.show();
+    window.gtk_window().add(&child);
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn pin_size(window: &Window, width: f64, height: f64) {
+    use gtk::prelude::*;
+    use tao::platform::unix::WindowExtUnix;
+    let (w, h) = (width.round() as i32, height.round() as i32);
+    let gtk_window = window.gtk_window();
+    if let Some(child) = gtk_window.child() {
+        child.set_size_request(w, h);
+    }
+    gtk_window.set_default_size(w, h);
     window.set_inner_size_constraints(fixed_size_constraints(width, height));
 }
