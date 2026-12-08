@@ -16,15 +16,13 @@ use scd_native_ui::dialog::modal_dialog_palette;
 use scd_paint::{InteractionState, Renderer};
 
 fn main() {
-    let mut args = std::env::args().skip(1);
-    let out_dir = args
-        .next()
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(".desktop-rewrite/shots/setup-ui"));
-    let mockups_dir = args
-        .next()
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(".desktop-rewrite/mockups/native"));
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 3 {
+        eprintln!("usage: render_first_run_goldens <out_dir> <mockups_dir>");
+        std::process::exit(2);
+    }
+    let out_dir = PathBuf::from(&args[1]);
+    let mockups_dir = PathBuf::from(&args[2]);
     fs::create_dir_all(&out_dir).expect("create shots dir");
 
     let mut renderer = Renderer::new();

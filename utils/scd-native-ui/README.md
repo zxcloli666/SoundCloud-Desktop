@@ -10,3 +10,4 @@ Small reusable widget kit on top of `scd-paint`, shared across native desktop su
 - `icons` — crisp 24x24 Lucide SVG icons registered once into `scd-paint::ImageCache`.
 - `focus` — keyboard focus navigation (`ArrowUp`/`Down`/`Left`/`Right`, `Tab`/`Shift+Tab`, `Enter`/`Space`, `Escape`) and visible focus rings.
 - `widgets` — rows, chip rows, icon buttons, pill buttons, round play buttons, small action buttons, badges, progress bars, metric rows, seek bars with physical-pixel quantization, segmented controls, and separators with AccessKit roles and names.
+- `dialog` — shared dialog palette, window backdrop/rim/chrome, tone buttons, checkbox rows, inline checkboxes, text helpers, and styled progress bars used by `scd-installer-windows` and `scd-first-run`.
