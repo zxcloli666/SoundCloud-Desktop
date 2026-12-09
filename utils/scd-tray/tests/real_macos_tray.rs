@@ -15,15 +15,19 @@ fn main() {}
 mod macos {
     use std::path::Path;
     use std::sync::Arc;
+    use std::time::{Duration, Instant};
 
     use objc2::MainThreadMarker;
-    use objc2_app_kit::NSApplication;
+    use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
+    use objc2_foundation::{NSDate, NSRunLoop};
     use sc_app::{App, Config, NoPicker, Opener, PortError, Ports, Window};
-    use scd_tray::{TrayBackend, TrayConfig, TrayHandle};
+    use scd_tray::{TrayBackend, TrayConfig, TrayHandle, TrayRect};
 
     pub fn macos_tray_creates_ns_status_item_updates_icon_and_removes_on_shutdown() {
         let mtm = MainThreadMarker::new().expect("the real macOS session runs on the main thread");
-        let _app_kit = NSApplication::sharedApplication(mtm);
+        let app_kit = NSApplication::sharedApplication(mtm);
+        app_kit.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
+        app_kit.finishLaunching();
 
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
@@ -37,9 +41,7 @@ mod macos {
             assert!(status.available, "status={status:?}");
             assert_eq!(status.backend, TrayBackend::Native);
 
-            let rect = handle
-                .icon_rect()
-                .expect("NSStatusItem must have a non-empty button window rect");
+            let rect = laid_out_rect(&handle);
             assert!(rect.width > 0 && rect.height > 0, "rect={rect:?}");
 
             handle.set_unread(true);
@@ -51,6 +53,24 @@ mod macos {
             handle.shutdown();
             assert!(handle.icon_rect().is_none());
         });
+    }
+
+    fn laid_out_rect(handle: &TrayHandle) -> TrayRect {
+        let run_loop = NSRunLoop::currentRunLoop();
+        let end = Instant::now() + Duration::from_secs(10);
+        loop {
+            let rect = handle
+                .icon_rect()
+                .expect("NSStatusItem must have a button window");
+            if rect.width > 0 && rect.height > 0 {
+                return rect;
+            }
+            assert!(
+                Instant::now() < end,
+                "the menu bar never placed the status item: rect={rect:?}"
+            );
+            run_loop.runUntilDate(&NSDate::dateWithTimeIntervalSinceNow(0.05));
+        }
     }
 
     fn boot_system_tray() -> (tempfile::TempDir, App, TrayHandle) {
