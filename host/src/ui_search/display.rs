@@ -4,6 +4,7 @@ use serde_json::Value;
 
 use super::types::{SearchGenreChip, SearchMomentItem, SearchTrackItem};
 pub use super::watch::read_list_snap;
+use crate::track_ask::value_ask;
 use crate::ui_home::display::read_rating;
 
 const MOMENT_FALLBACK_START_MS: u64 = 30_000;
@@ -186,6 +187,7 @@ pub fn read_moment_item(store: &Store, urn: &str) -> Option<SearchMomentItem> {
         start_ms,
         end_ms,
         has_video: item.has_video,
+        ask: value_ask(v),
     })
 }
 
