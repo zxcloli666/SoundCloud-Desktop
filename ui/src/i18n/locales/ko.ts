@@ -30,6 +30,7 @@ export const ko: Messages = {
   reconnect: '다시 연결',
   play: '재생',
   pause: '일시정지',
+  cancelLoad: '로딩 중지',
   prev: '이전',
   next: '다음',
   shuffle: '셔플',

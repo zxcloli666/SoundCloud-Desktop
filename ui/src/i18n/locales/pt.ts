@@ -30,6 +30,7 @@ export const pt: Messages = {
   reconnect: 'Reconectar',
   play: 'Reproduzir',
   pause: 'Pausar',
+  cancelLoad: 'Parar carregamento',
   prev: 'Anterior',
   next: 'Próxima',
   shuffle: 'Aleatório',

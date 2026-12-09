@@ -55,27 +55,29 @@ export const PlayerTrack = memo(function PlayerTrack() {
       className="npb-meta"
       onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'player', above: true })}
     >
-      <button
-        type="button"
-        className="npb-art"
-        data-ui="player-art"
-        aria-label={t('lyrics')}
-        onClick={() => void rpc('ui.toggle_lyrics').catch(() => {})}
-      >
-        {cover ? (
-          <img src={cover} alt="" decoding="async" draggable={false} />
-        ) : (
-          <div className="npb-artfb" />
-        )}
-        <span className="npb-ring" aria-hidden="true" />
-        <span className="npb-eq" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
+      <div className="npb-art-box">
+        <button
+          type="button"
+          className="npb-art"
+          data-ui="player-art"
+          aria-label={t('lyrics')}
+          onClick={() => void rpc('ui.toggle_lyrics').catch(() => {})}
+        >
+          {cover ? (
+            <img src={cover} alt="" decoding="async" draggable={false} />
+          ) : (
+            <div className="npb-artfb" />
+          )}
+          <span className="npb-ring" aria-hidden="true" />
+          <span className="npb-eq" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        </button>
         <PlayerArtLoad />
-      </button>
+      </div>
 
       <div className="npb-txt">
         <Link to={trackTo} className="npb-ttl" data-ui="player-title">

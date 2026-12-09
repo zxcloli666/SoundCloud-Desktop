@@ -36,14 +36,22 @@
   transition: stroke-dashoffset 300ms var(--ease-apple);
 }
 
+.npb-art-box {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+}
+
 .npb-art-load {
   position: absolute;
   inset: 0;
   z-index: 4;
   display: grid;
   place-items: center;
-  border-radius: inherit;
-  pointer-events: none;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  cursor: pointer;
   background: linear-gradient(180deg, rgb(var(--paper) / 0.34), rgb(var(--paper) / 0.62));
   font-size: 11px;
   font-weight: 750;
@@ -53,10 +61,30 @@
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
 }
 
+.npb-art-load > span {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+
+.npb-art-load-cancel {
+  visibility: hidden;
+}
+
+.npb-art-load:hover .npb-art-load-value,
+.npb-art-load:focus-visible .npb-art-load-value {
+  visibility: hidden;
+}
+
+.npb-art-load:hover .npb-art-load-cancel,
+.npb-art-load:focus-visible .npb-art-load-cancel {
+  visibility: visible;
+}
+
 .npb-art-load-spin {
   animation: npb-spin 900ms linear infinite;
 }
 
-.npb-art:has(> .npb-art-load) .npb-eq {
+.npb-art-box:has(> .npb-art-load) .npb-eq {
   visibility: hidden;
 }

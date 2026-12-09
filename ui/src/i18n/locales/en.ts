@@ -28,6 +28,7 @@ export const en = {
   reconnect: 'Reconnect',
   play: 'Play',
   pause: 'Pause',
+  cancelLoad: 'Stop loading',
   prev: 'Previous',
   next: 'Next',
   shuffle: 'Shuffle',

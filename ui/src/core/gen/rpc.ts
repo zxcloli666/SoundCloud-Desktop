@@ -2247,6 +2247,7 @@ export type Methods = {
   "player.ab_clear": { args: null, out: null };
   "player.ab_cycle": { args: PlayerAbCycle, out: null };
   "player.ab_nudge": { args: PlayerAbNudge, out: null };
+  "player.cancel_load": { args: null, out: null };
   "player.next": { args: null, out: null };
   "player.pause": { args: null, out: null };
   "player.play": { args: PlayerPlay, out: null };

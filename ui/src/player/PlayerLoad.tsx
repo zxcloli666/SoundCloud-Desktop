@@ -1,24 +1,32 @@
 import { memo } from 'react';
-import { useSlice } from '../core';
+import { rpc, useSlice } from '../core';
 import type { PlayerLoadView } from '../core/gen/rpc';
-import { LoaderIcon } from '../ui';
+import { useT } from '../i18n';
+import { CloseIcon, LoaderIcon } from '../ui';
 import './PlayerLoad.css';
 
 const percentOf = (view: PlayerLoadView | undefined) => view?.percent ?? null;
 
 export const PlayerArtLoad = memo(function PlayerArtLoad() {
+  const t = useT();
   const percent = useSlice('ui.player_load', percentOf);
   if (percent === null) return null;
   return (
-    <span
+    <button
+      type="button"
       className="npb-art-load"
-      role="progressbar"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
+      data-ui="player-load-cancel"
+      title={t('cancelLoad')}
+      aria-label={t('cancelLoad')}
+      onClick={() => void rpc('player.cancel_load').catch(() => {})}
     >
-      {percent > 0 ? `${percent}%` : <LoaderIcon size={16} className="npb-art-load-spin" />}
-    </span>
+      <span className="npb-art-load-value">
+        {percent > 0 ? `${percent}%` : <LoaderIcon size={16} className="npb-art-load-spin" />}
+      </span>
+      <span className="npb-art-load-cancel">
+        <CloseIcon size={14} />
+      </span>
+    </button>
   );
 });
 
