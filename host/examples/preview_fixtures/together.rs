@@ -25,7 +25,7 @@ pub fn apply_room_settings(patch: &Value) {
         room.title = t.to_owned();
     }
     if let Some(bg) = patch.get("backdrop") {
-        room.backdrop_preset = bg.get("id").and_then(Value::as_str).map(str::to_owned);
+        room.backdrop = (!bg.is_null()).then(|| bg.clone());
     }
     bump_and_wake(&mut room);
 }

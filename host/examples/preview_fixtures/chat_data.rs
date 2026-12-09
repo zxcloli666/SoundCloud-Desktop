@@ -4,6 +4,7 @@ use super::chat_thread_data::{
     PUBLIC_LAST_SEQ, THREAD_CONV_1_LAST, THREAD_CONV_2_LAST, THREAD_CONV_3_COUNT,
     build_rich_threads,
 };
+use super::chat_thread_lounge::{PUBLIC_UNREAD, SAVED_LAST_SEQ, SAVED_LAST_TEXT};
 use sc_chat::sc_chat_wire::prost::Message as _;
 use sc_chat::store::{StoredContent, StoredMessage};
 use sc_chat::testkit::fixtures::{summary, text};
@@ -156,7 +157,8 @@ pub fn build_seed(now: Millis) -> SeedBundle {
     pub_conv.member_count = 148;
     pub_conv.slow_mode_s = 15;
     pub_conv.last_at = now - 45_000;
-    pub_conv.last_read_seq = PUBLIC_LAST_SEQ;
+    pub_conv.last_read_seq = PUBLIC_LAST_SEQ - i64::from(PUBLIC_UNREAD);
+    pub_conv.unread = PUBLIC_UNREAD;
     pub_conv.preview = Some(preview(
         PUBLIC_LAST_SEQ,
         &user_id(4),
@@ -166,17 +168,15 @@ pub fn build_seed(now: Millis) -> SeedBundle {
     convs.push(pub_conv);
 
     let saved_id = conv_id(0);
-    let saved_text = "Master bus notes: -14 LUFS, gentle glue compression.";
-    let mut saved = summary(saved_id, 5);
+    let mut saved = summary(saved_id, SAVED_LAST_SEQ);
     saved.kind = ConversationKind::Saved;
     saved.role = MemberRole::Owner;
     saved.member_count = 1;
     saved.last_at = now - 120_000;
-    saved.last_read_seq = 5;
+    saved.last_read_seq = SAVED_LAST_SEQ;
     saved.pinned_at = Some(now - 900_000);
-    saved.preview = Some(preview(5, ME, saved_text, now - 120_000));
+    saved.preview = Some(preview(SAVED_LAST_SEQ, ME, SAVED_LAST_TEXT, now - 120_000));
     convs.push(saved);
-    messages.push(stored_text(saved_id, 5, ME, saved_text, now - 120_000));
 
     for i in 1..=205usize {
         let base_name = NAMES[(i - 1) % NAMES.len()];

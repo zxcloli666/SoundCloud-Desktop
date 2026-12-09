@@ -262,7 +262,9 @@ impl OriginState {
                     super::chat_room_data::handle_backdrop_and_room_route(m, p, &inner.body)
                 {
                     if let Some((cid, r)) = rev {
-                        self.emit_conv(cid, 10, Some(r), Vec::new(), Vec::new());
+                        let view = super::chat_room_data::conv_view_with_backdrop(cid);
+                        let seq = view["last_seq"].as_i64().unwrap_or(10);
+                        self.emit_conv(cid, seq, Some(r), Vec::new(), Vec::new());
                     }
                     return Some((st, bytes));
                 }
