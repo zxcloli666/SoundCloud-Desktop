@@ -100,4 +100,3 @@ mod tests {
         assert!(error.contains(abc));
     }
 }
-
