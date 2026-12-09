@@ -59,6 +59,7 @@ mod ui_perf;
 mod ui_picker;
 mod ui_player;
 mod ui_player_block;
+mod ui_player_load;
 mod ui_playlist;
 mod ui_queue;
 mod ui_recap;

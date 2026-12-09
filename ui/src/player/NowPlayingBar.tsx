@@ -1,36 +1,17 @@
 import { memo, useEffect, useRef } from 'react';
-import { isPageVisible, subscribeVisibility, useSlice } from '../core';
-import type { PlayerNow } from '../core/gen/rpc';
+import { isPageVisible, subscribeVisibility } from '../core';
+import type { PlayerLoadView, PlayerNow } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import * as socket from '../core/socket';
 import * as store from '../core/store';
 import { sidebarWidth, useSidebarCollapsed } from '../shell/SidebarChrome';
 import { useLayoutContextMenu } from './LayoutContextMenu';
+import { DockLoadRing } from './PlayerLoad';
 import { PlayerSeek } from './PlayerSeek';
 import { PlayerTrack } from './PlayerTrack';
 import { PlayerTransportRow, PlayerZone, PlayerZoneBoard } from './PlayerZones';
 import './NowPlayingBar.css';
 import './PlayerParts.css';
-
-const DockLoadRingForTrack = memo(function DockLoadRingForTrack({ urn }: { urn: string }) {
-  const progress = useSlice(`download:${urn}`, (d) =>
-    d && d.progress > 0 && d.progress < 1 ? d.progress : null,
-  );
-  if (progress === null) return null;
-  const offset = 100 - Math.max(2, Math.min(100, progress * 100));
-  return (
-    <svg className="npb-loadring" aria-hidden="true">
-      <rect className="npb-loadring-track" pathLength={100} />
-      <rect className="npb-loadring-fill" pathLength={100} style={{ strokeDashoffset: offset }} />
-    </svg>
-  );
-});
-
-const DockLoadRing = memo(function DockLoadRing() {
-  const urn = useSlice('ui.player_track', (v) => v?.urn ?? null);
-  if (!urn) return null;
-  return <DockLoadRingForTrack urn={urn} />;
-});
 
 export const NowPlayingBar = memo(function NowPlayingBar() {
   const collapsed = useSidebarCollapsed();
@@ -45,13 +26,22 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
       const active = Boolean(now?.playing) && isPageVisible();
       dock.dataset.playing = active ? 'true' : 'false';
     };
+    const syncLoading = () => {
+      const load = store.get('ui.player_load') as PlayerLoadView | undefined;
+      dock.classList.toggle('is-loading', load?.percent != null);
+    };
     syncPlaying();
+    syncLoading();
     const stop = store.listen('player.now', syncPlaying);
     const release = socket.hold('player.now');
+    const stopLoad = store.listen('ui.player_load', syncLoading);
+    const releaseLoad = socket.hold('ui.player_load');
     const stopVisibility = subscribeVisibility(syncPlaying);
     return () => {
       stop();
       release();
+      stopLoad();
+      releaseLoad();
       stopVisibility();
     };
   }, []);

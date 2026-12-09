@@ -5,6 +5,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     tasks.push(crate::ui_shell::register(&mut builder));
     crate::ui_scroll::register(&mut builder);
     tasks.push(crate::ui_player::register(&mut builder));
+    tasks.push(crate::ui_player_load::register(&mut builder));
     let player_block = crate::ui_player_block::register(&mut builder);
     let perf = crate::ui_perf::register(&mut builder);
     let scene = crate::ui_scene::register(&mut builder);

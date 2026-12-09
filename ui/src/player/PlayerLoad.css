@@ -1,0 +1,62 @@
+.npb-dock.is-loading {
+  box-shadow:
+    0 10px 30px -14px rgb(var(--shade) / calc(0.5 * var(--shade-alpha))),
+    0 0 40px -12px var(--color-accent-glow);
+}
+
+.npb-loadring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.npb-loadring rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: 17px;
+  ry: 17px;
+  fill: none;
+  stroke-width: 2;
+}
+
+.npb-loadring-track {
+  stroke: rgb(var(--ink) / 0.07);
+}
+
+.npb-loadring-fill {
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  filter: drop-shadow(0 0 5px var(--color-accent-glow));
+  transition: stroke-dashoffset 300ms var(--ease-apple);
+}
+
+.npb-art-load {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(var(--paper) / 0.34), rgb(var(--paper) / 0.62));
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: rgb(var(--ink));
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.npb-art-load-spin {
+  animation: npb-spin 900ms linear infinite;
+}
+
+.npb-art:has(> .npb-art-load) .npb-eq {
+  visibility: hidden;
+}
