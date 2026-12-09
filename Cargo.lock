@@ -6939,6 +6939,7 @@ dependencies = [
  "ffmpeg-sidecar",
  "futures-util",
  "sc-cache",
+ "sha2 0.10.9",
  "tempfile",
  "tokio",
  "tracing",
