@@ -1,7 +1,7 @@
 mod build;
 mod types;
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use sc_app::{App, Builder, Slice, Store};
 use tokio::task::AbortHandle;
@@ -18,27 +18,27 @@ use crate::ui_gate::{Batch, run_projection};
 struct MomentsInput {
     cover_raw: Option<String>,
     tint: Option<[String; 2]>,
+    slice: Option<Slice<MomentsSceneView>>,
 }
 
 #[derive(Clone)]
 pub(crate) struct SceneController {
-    moments_input: Arc<Mutex<MomentsInput>>,
-    moments_slice: Arc<Mutex<Option<Slice<MomentsSceneView>>>>,
+    moments: Arc<Mutex<MomentsInput>>,
 }
 
 impl SceneController {
     fn new() -> Self {
         Self {
-            moments_input: Arc::new(Mutex::new(MomentsInput::default())),
-            moments_slice: Arc::new(Mutex::new(None)),
+            moments: Arc::new(Mutex::new(MomentsInput::default())),
         }
     }
 
+    fn lock(&self) -> MutexGuard<'_, MomentsInput> {
+        self.moments.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     fn attach_moments(&self, slice: Slice<MomentsSceneView>) {
-        *self
-            .moments_slice
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner) = Some(slice);
+        self.lock().slice = Some(slice);
     }
 
     pub(crate) fn set_moments(
@@ -47,39 +47,33 @@ impl SceneController {
         cover_raw: Option<String>,
         tint: Option<[String; 2]>,
     ) {
-        {
-            let mut g = self
-                .moments_input
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner);
-            if g.cover_raw == cover_raw && g.tint == tint {
-                return;
-            }
-            g.cover_raw = cover_raw;
-            g.tint = tint;
+        let mut g = self.lock();
+        if g.cover_raw == cover_raw && g.tint == tint {
+            return;
         }
+        g.cover_raw = cover_raw;
+        g.tint = tint;
         if app.drawing() {
-            self.push_moments(app.store());
+            push(&g, app.store());
         }
     }
 
     fn push_moments(&self, store: &Store) {
-        let view = self.snapshot_moments(store);
-        let guard = self
-            .moments_slice
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        if let Some(slice) = guard.as_ref() {
-            set_if_changed(slice, view);
-        }
+        push(&self.lock(), store);
     }
 
     fn snapshot_moments(&self, store: &Store) -> MomentsSceneView {
-        let g = self
-            .moments_input
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let g = self.lock();
         build_moments(store, g.cover_raw.clone(), g.tint.as_ref())
+    }
+}
+
+fn push(g: &MomentsInput, store: &Store) {
+    if let Some(slice) = g.slice.as_ref() {
+        set_if_changed(
+            slice,
+            build_moments(store, g.cover_raw.clone(), g.tint.as_ref()),
+        );
     }
 }
 
