@@ -140,5 +140,7 @@ export const libraryRu: LibraryMessages = {
   libSuperRemoveFailed: 'Не удалось убрать суперлайк',
   plReordered: 'Порядок треков сохранён',
   plReorderFailed: 'Не удалось вернуть порядок треков',
+  plRemoveFailed: 'Не удалось удалить трек из плейлиста',
+  libMoveFailed: 'Не удалось переместить трек',
   releasesOpen: 'Открыть',
 };

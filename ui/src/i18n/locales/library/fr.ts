@@ -141,5 +141,7 @@ export const libraryFr: LibraryMessages = {
   libSuperRemoveFailed: 'Impossible de retirer le superlike',
   plReordered: 'Ordre des titres enregistré',
   plReorderFailed: "Impossible de rétablir l'ordre des titres",
+  plRemoveFailed: 'Impossible de retirer le titre de la playlist',
+  libMoveFailed: 'Impossible de déplacer le titre',
   releasesOpen: 'Ouvrir',
 };

@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{App, Slice};
 use sc_library::{Library, ListKey};
-use serde_json::json;
+use sc_player::{PlayerPreviewKind, PlayerPreviewPause, PlayerPreviewStop};
 use tokio::task::AbortHandle;
 
 use super::build::{BuildInput, RawMoment, build_view};
@@ -67,7 +67,10 @@ impl MomentsController {
             self.sync(app, AUTO_FADE_MS);
         } else {
             crate::ui_scene::set_moments_scene(app, None, None);
-            let stop = json!({ "fadeMs": 400, "kind": "moment" });
+            let stop = PlayerPreviewStop {
+                fade_ms: 400,
+                kind: Some(PlayerPreviewKind::Moment),
+            };
             dispatch_bg(app, "preview.stop", stop);
         }
     }
@@ -210,7 +213,7 @@ impl MomentsController {
         if !self.still_on(urn) || self.step(app, 1, true) {
             return;
         }
-        dispatch_bg(app, "preview.pause", json!({ "paused": true }));
+        dispatch_bg(app, "preview.pause", PlayerPreviewPause { paused: true });
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, MomentsState> {
@@ -268,8 +271,7 @@ impl MomentsController {
             };
             let (_, _, _, items) = super::build::collect_moments(app.store(), &key);
             let plan = g.plan_sync(&items, app.drawing());
-            let (view, _) = Self::build_from(app, &g);
-            (view, plan)
+            (Self::build_from(app, &g).0, plan)
         };
 
         self.push_slice(app, view);

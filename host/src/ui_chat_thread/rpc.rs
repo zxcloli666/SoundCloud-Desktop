@@ -1,10 +1,12 @@
 use std::sync::PoisonError;
 
-use sc_app::{App, Builder};
-use sc_chat::{ConversationPatch, Mute, MyPatch};
-use sc_chat_app::{CONV_FAMILY, Chat, ChatConv, ChatConvArg};
+use sc_app::{App, Builder, OpenUrl};
+use sc_chat::{ConversationPatch, InviteOptions, Mute, MyPatch};
+use sc_chat_app::{
+    CONV_FAMILY, Chat, ChatConv, ChatConvArg, ChatDeleteArg, ChatInviteArg, ChatInviteTokenArg,
+    ChatJoinArg, ChatMemberArg, ChatMessageArg, ChatPinArg, ChatReactArg, ChatRoleArg, ChatTtlArg,
+};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_chat::ChatUiController;
 use crate::ui_chat::build::read_slice;
@@ -17,26 +19,9 @@ use super::args::{
     ChatMemberRemoveUiArg, ChatMemberRoleUiArg, ChatMsgPinUiArg, ChatMsgReactUiArg,
     ChatMsgTargetArg, ChatThreadTtlArg,
 };
+use super::state::dispatch_chat;
+pub(crate) use super::state::push_chat_err;
 use super::types::ChatLinkConfirmView;
-
-pub(crate) fn push_chat_err(app: &App, raw: &str) {
-    let code = classify_chat_error(raw);
-    let key = match code {
-        crate::ui_chat::ChatErrorCode::Unavailable => "chat.error.unavailable",
-        crate::ui_chat::ChatErrorCode::RequestLimit => "chat.error.request_limit",
-        crate::ui_chat::ChatErrorCode::TooYoung => "chat.error.too_young",
-        crate::ui_chat::ChatErrorCode::SendLimited => "chat.error.send_limited",
-        crate::ui_chat::ChatErrorCode::SlowMode => "chat.error.slow_mode",
-        crate::ui_chat::ChatErrorCode::Busy => "chat.error.busy",
-        crate::ui_chat::ChatErrorCode::Offline => "chat.error.offline",
-        crate::ui_chat::ChatErrorCode::Disabled => "chat.error.disabled",
-        crate::ui_chat::ChatErrorCode::SendPaused => "chat.error.send_paused",
-        crate::ui_chat::ChatErrorCode::Muted => "chat.error.muted",
-        crate::ui_chat::ChatErrorCode::NotMember => "chat.error.not_member",
-        crate::ui_chat::ChatErrorCode::Generic => "chat.error.generic",
-    };
-    push_toast(app, ToastTone::Bad, key, None);
-}
 
 pub(crate) fn register_methods(app: &mut Builder) {
     app.method("ui.chat_invite_create", invite_create)
@@ -72,9 +57,15 @@ async fn invite_create(app: App, arg: ChatConvArg) -> Result<(), RpcError> {
         ctrl.sync_modals(&app);
     }
     let res = app
-        .dispatch(
+        .dispatch_args(
             "chat.invite_create",
-            json!({ "conv": arg.conv, "options": { "expiresInS": null, "uses": null } }),
+            ChatInviteArg {
+                conv: arg.conv,
+                options: InviteOptions {
+                    expires_in_s: None,
+                    uses: None,
+                },
+            },
         )
         .await;
     {
@@ -96,13 +87,11 @@ async fn invite_create(app: App, arg: ChatConvArg) -> Result<(), RpcError> {
 }
 
 async fn invite_revoke(app: App, arg: ChatInviteRevokeUiArg) -> Result<(), RpcError> {
-    let res = app
-        .dispatch(
-            "chat.invite_revoke",
-            json!({ "conv": arg.conv, "token": arg.token }),
-        )
-        .await;
-    if let Err(err) = res {
+    let args = ChatInviteTokenArg {
+        conv: arg.conv,
+        token: arg.token,
+    };
+    if let Err(err) = app.dispatch_args("chat.invite_revoke", args).await {
         push_chat_err(&app, &err.message);
     }
     Ok(())
@@ -113,7 +102,7 @@ async fn invite_join_link(
     arg: ChatInviteJoinLinkArg,
 ) -> Result<Option<String>, RpcError> {
     let res = app
-        .dispatch("chat.invite_join", json!({ "token": arg.token }))
+        .dispatch_args("chat.invite_join", ChatJoinArg { token: arg.token })
         .await;
     match res {
         Ok(val) => {
@@ -140,10 +129,11 @@ async fn invite_copy_done(app: App, arg: ChatInviteCopyDoneArg) -> Result<(), Rp
 }
 
 async fn thread_set_ttl(app: App, arg: ChatThreadTtlArg) -> Result<(), RpcError> {
-    if let Err(err) = app
-        .dispatch("chat.set_ttl", json!({ "conv": arg.conv, "ttl": arg.ttl }))
-        .await
-    {
+    let args = ChatTtlArg {
+        conv: arg.conv,
+        ttl: arg.ttl,
+    };
+    if let Err(err) = app.dispatch_args("chat.set_ttl", args).await {
         push_chat_err(&app, &err.message);
     }
     Ok(())
@@ -171,81 +161,79 @@ async fn thread_toggle_mute(app: App, arg: ChatConvArg) -> Result<(), RpcError> 
 }
 
 async fn member_role(app: App, arg: ChatMemberRoleUiArg) -> Result<(), RpcError> {
-    if let Err(err) = app
-        .dispatch(
-            "chat.member_role",
-            json!({ "conv": arg.conv, "userId": arg.user_id, "role": arg.role }),
-        )
-        .await
-    {
-        push_chat_err(&app, &err.message);
-    }
-    Ok(())
+    dispatch_chat(
+        &app,
+        "chat.member_role",
+        ChatRoleArg {
+            conv: arg.conv,
+            user_id: arg.user_id,
+            role: arg.role,
+        },
+    )
+    .await
 }
 
 async fn member_remove(app: App, arg: ChatMemberRemoveUiArg) -> Result<(), RpcError> {
-    if let Err(err) = app
-        .dispatch(
-            "chat.member_remove",
-            json!({ "conv": arg.conv, "userId": arg.user_id }),
-        )
-        .await
-    {
-        push_chat_err(&app, &err.message);
-    }
-    Ok(())
+    dispatch_chat(
+        &app,
+        "chat.member_remove",
+        ChatMemberArg {
+            conv: arg.conv,
+            user_id: arg.user_id,
+        },
+    )
+    .await
 }
 
 async fn msg_react(app: App, arg: ChatMsgReactUiArg) -> Result<(), RpcError> {
-    if let Err(err) = app
-        .dispatch(
-            "chat.react",
-            json!({ "conv": arg.conv, "clientId": arg.client_id, "emoji": arg.emoji }),
-        )
-        .await
-    {
-        push_chat_err(&app, &err.message);
-    }
-    Ok(())
+    dispatch_chat(
+        &app,
+        "chat.react",
+        ChatReactArg {
+            conv: arg.conv,
+            client_id: arg.client_id,
+            emoji: arg.emoji,
+        },
+    )
+    .await
 }
 
 async fn msg_pin(app: App, arg: ChatMsgPinUiArg) -> Result<(), RpcError> {
-    if let Err(err) = app
-        .dispatch(
-            "chat.pin",
-            json!({ "conv": arg.conv, "clientId": arg.client_id, "pinned": arg.pinned }),
-        )
-        .await
-    {
-        push_chat_err(&app, &err.message);
-    }
-    Ok(())
+    dispatch_chat(
+        &app,
+        "chat.pin",
+        ChatPinArg {
+            conv: arg.conv,
+            client_id: arg.client_id,
+            pinned: arg.pinned,
+        },
+    )
+    .await
 }
 
 async fn msg_retry(app: App, arg: ChatMsgTargetArg) -> Result<(), RpcError> {
-    if let Err(err) = app
-        .dispatch(
-            "chat.retry",
-            json!({ "conv": arg.conv, "clientId": arg.client_id }),
-        )
-        .await
-    {
-        push_chat_err(&app, &err.message);
-    }
-    Ok(())
+    dispatch_chat(
+        &app,
+        "chat.retry",
+        ChatMessageArg {
+            conv: arg.conv,
+            client_id: arg.client_id,
+        },
+    )
+    .await
 }
 
 async fn msg_discard(app: App, arg: ChatMsgTargetArg) -> Result<(), RpcError> {
-    if let Err(err) = app
-        .dispatch(
-            "chat.delete",
-            json!({ "conv": arg.conv, "clientIds": [arg.client_id], "forAll": false }),
-        )
-        .await
-    {
-        push_chat_err(&app, &err.message);
-    }
-    Ok(())
+    dispatch_chat(
+        &app,
+        "chat.delete",
+        ChatDeleteArg {
+            conv: arg.conv,
+            client_ids: vec![arg.client_id],
+            for_all: false,
+        },
+    )
+    .await
 }
 
 async fn link_open(app: App, arg: ChatLinkOpenArg) -> Result<(), RpcError> {
@@ -271,10 +259,10 @@ async fn link_open(app: App, arg: ChatLinkOpenArg) -> Result<(), RpcError> {
 
 async fn link_close(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatThreadUiController>();
-    {
-        let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
-        local.link_confirm = None;
-    }
+    ctrl.local
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .link_confirm = None;
     if app.drawing() {
         ctrl.sync_modals(&app);
     }
@@ -283,15 +271,23 @@ async fn link_close(app: App, _: ()) -> Result<(), RpcError> {
 
 async fn link_confirm(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatThreadUiController>();
-    let url = {
-        let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
-        local.link_confirm.take().map(|c| c.url)
-    };
+    let url = ctrl
+        .local
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .link_confirm
+        .take()
+        .map(|c| c.url);
     if app.drawing() {
         ctrl.sync_modals(&app);
     }
-    if let Some(url) = url {
-        let _ = app.dispatch("opener.open_url", json!({ "url": url })).await;
+    if let Some(url) = url
+        && app
+            .dispatch_args("opener.open_url", OpenUrl { url })
+            .await
+            .is_err()
+    {
+        push_toast(&app, ToastTone::Bad, "opener.open_failed", None);
     }
     Ok(())
 }

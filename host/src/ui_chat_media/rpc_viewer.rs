@@ -1,11 +1,11 @@
 use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
-use sc_chat_app::{ChatMsg, MSG_FAMILY};
+use sc_chat_app::{ChatConvArg, ChatMsg, MSG_FAMILY};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_chat::build::read_slice;
+use crate::ui_shell::{ToastTone, push_toast};
 
 use super::ChatMediaUiController;
 use super::args::{
@@ -150,9 +150,15 @@ async fn step(app: App, arg: ChatViewerStepArg) -> Result<(), RpcError> {
         let method = if from_gallery {
             "chat.gallery_more"
         } else {
-            "chat.older"
+            "chat.load_before"
         };
-        let _ = app.dispatch(method, json!({ "conv": conv })).await;
+        if app
+            .dispatch_args(method, ChatConvArg { conv })
+            .await
+            .is_err()
+        {
+            push_toast(&app, ToastTone::Bad, "chat.error.generic", None);
+        }
         {
             let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
             if let Some(v) = local.viewer.as_mut()
@@ -192,9 +198,15 @@ async fn select(app: App, arg: ChatViewerSelectArg) -> Result<(), RpcError> {
         let method = if from_gallery {
             "chat.gallery_more"
         } else {
-            "chat.older"
+            "chat.load_before"
         };
-        let _ = app.dispatch(method, json!({ "conv": conv })).await;
+        if app
+            .dispatch_args(method, ChatConvArg { conv })
+            .await
+            .is_err()
+        {
+            push_toast(&app, ToastTone::Bad, "chat.error.generic", None);
+        }
         {
             let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
             if let Some(v) = local.viewer.as_mut()

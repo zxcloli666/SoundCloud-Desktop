@@ -1,9 +1,11 @@
-use sc_app::Store;
-use sc_library::{BLOCKED_KEY, BlockKind, BlockedArtist, OWNED_KEY};
+use sc_app::{App, Store};
+use sc_library::{BLOCKED_KEY, BlockKind, BlockedArtist, Library, ListKey};
 use sc_model::Track;
 use sc_model::display::track_display;
 use sc_player::QUEUE_KEY;
 use serde_json::Value;
+
+use crate::ui_shell::{ToastTone, push_toast};
 
 use super::types::{
     ContextMenuGroup, ContextMenuItem, MenuIcon, OpenTrackMenuArgs, TrackMenuSurface,
@@ -177,10 +179,29 @@ pub(crate) fn read_blocked(store: &Store) -> Vec<BlockedArtist> {
 }
 
 pub(crate) fn is_owned_playlist(store: &Store, urn: &str) -> bool {
+    let me = store.get(sc_auth::SLICE_KEY).and_then(|s| {
+        s.value
+            .pointer("/user/urn")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+    });
+    if let Some(me) = me
+        && store
+            .get(&format!("playlist:{urn}"))
+            .and_then(|s| {
+                s.value
+                    .pointer("/user/urn")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+            })
+            .is_some_and(|owner| owner == me)
+    {
+        return true;
+    }
     store
-        .get(OWNED_KEY)
-        .and_then(|s| s.value.as_array().cloned())
-        .is_some_and(|arr| arr.iter().any(|v| v.as_str() == Some(urn)))
+        .get(&ListKey::MyPlaylists.family_key())
+        .and_then(|s| s.value.get("items").and_then(Value::as_array).cloned())
+        .is_some_and(|items| items.iter().any(|v| v.as_str() == Some(urn)))
 }
 
 fn user_numeric_id(urn: &str) -> Option<String> {
@@ -210,5 +231,54 @@ pub(crate) fn push_group(
             id: id.to_owned(),
             items,
         });
+    }
+}
+
+pub(crate) async fn run_block_toggle(app: &App, track: &Track, action_id: &str) {
+    let mut parts = action_id.splitn(3, ':');
+    let _ = parts.next();
+    let (Some(kind_str), Some(target_id)) = (parts.next(), parts.next()) else {
+        return;
+    };
+    let kind = match kind_str {
+        "artist" => BlockKind::Artist,
+        "user" => BlockKind::User,
+        _ => return,
+    };
+    let Some(target) = track_block_targets(track)
+        .into_iter()
+        .find(|t| t.kind == kind && t.id == target_id)
+    else {
+        return;
+    };
+    let blocked: Vec<BlockedArtist> = app
+        .store()
+        .get(BLOCKED_KEY)
+        .and_then(|s| serde_json::from_value((*s.value).clone()).ok())
+        .unwrap_or_default();
+    let is_blocked = blocked
+        .iter()
+        .any(|b| b.kind == target.kind && b.id == target.id);
+    let library = app.state::<Library>();
+    if is_blocked {
+        if library.unblock(target.kind, &target.id).await {
+            push_toast(app, ToastTone::Ok, "people.unblocked", Some(target.name));
+        } else {
+            push_toast(app, ToastTone::Bad, "people.block_failed", None);
+        }
+    } else {
+        let entry = BlockedArtist {
+            kind: target.kind,
+            id: target.id,
+            name: target.name.clone(),
+            avatar_url: target.avatar_url,
+            sc_user_ids: target.sc_user_ids,
+            created_at: None,
+        };
+        if library.block(entry).await {
+            push_toast(app, ToastTone::Ok, "people.blocked", Some(target.name));
+        } else {
+            push_toast(app, ToastTone::Bad, "people.block_failed", None);
+        }
     }
 }

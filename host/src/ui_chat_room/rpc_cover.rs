@@ -5,8 +5,8 @@ use sc_app::{App, Builder};
 use sc_auth::Auth;
 use sc_chat::Millis;
 use sc_library::{Library, ListKey, SearchMode};
+use sc_rooms::{RoomCoverArgs, RoomQueueArgs, RoomSuggestArgs};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_chat::build_devices::now_ms;
 use crate::ui_shell::{ToastTone, push_toast};
@@ -103,7 +103,7 @@ async fn cover_apply(app: App, args: RoomCoverApplyArgs) -> Result<(), RpcError>
     }
     ctrl.sync_cover(&app);
     let res = app
-        .dispatch("rooms.set_cover", json!({ "cover": args.cover }))
+        .dispatch_args("rooms.set_cover", RoomCoverArgs { cover: args.cover })
         .await;
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
@@ -204,7 +204,7 @@ async fn suggest_pick(app: App, args: RoomSuggestUrnArgs) -> Result<(), RpcError
         return Ok(());
     };
     let res = app
-        .dispatch("rooms.suggest", json!({ "track": track }))
+        .dispatch_args("rooms.suggest", RoomSuggestArgs { track })
         .await;
     match res {
         Ok(_) => {
@@ -228,7 +228,12 @@ async fn suggest_queue(app: App, args: RoomSuggestUrnArgs) -> Result<(), RpcErro
     }
     ctrl.sync_suggest(&app);
     let res = app
-        .dispatch("rooms.queue_suggestion", json!({ "urn": args.urn }))
+        .dispatch_args(
+            "rooms.queue_suggestion",
+            RoomQueueArgs {
+                urn: args.urn.clone(),
+            },
+        )
         .await;
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);

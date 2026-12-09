@@ -2,9 +2,11 @@ use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
 use sc_chat::ConversationPatch;
-use sc_chat_app::{Chat, ChatAttachError, ChatUpload, UPLOAD_FAMILY};
+use sc_chat_app::{
+    Chat, ChatAttachError, ChatIdsArg, ChatMediaArg, ChatUpdateArg, ChatUpload, ChatUploadArg,
+    UPLOAD_FAMILY,
+};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_chat::build::read_slice;
 use crate::ui_shell::{ToastTone, push_toast};
@@ -26,16 +28,24 @@ pub(crate) fn register_methods(app: &mut Builder) {
 }
 
 async fn upload_retry(app: App, arg: ChatUploadIdArg) -> Result<(), RpcError> {
-    let _ = app
-        .dispatch("chat.upload_retry", json!({ "id": arg.id }))
-        .await;
+    if app
+        .dispatch_args("chat.upload_retry", ChatUploadArg { id: arg.id })
+        .await
+        .is_err()
+    {
+        push_toast(&app, ToastTone::Bad, "chat.media.error.generic", None);
+    }
     Ok(())
 }
 
 async fn upload_retry_many(app: App, arg: ChatUploadIdsArg) -> Result<(), RpcError> {
-    let _ = app
-        .dispatch("chat.upload_retry_many", json!({ "ids": arg.ids }))
-        .await;
+    if app
+        .dispatch_args("chat.upload_retry_many", ChatIdsArg { ids: arg.ids })
+        .await
+        .is_err()
+    {
+        push_toast(&app, ToastTone::Bad, "chat.media.error.generic", None);
+    }
     Ok(())
 }
 
@@ -44,17 +54,28 @@ async fn upload_cancel(app: App, arg: ChatUploadIdArg) -> Result<(), RpcError> {
     if let Some(u) = upload
         && u.staged
     {
-        let _ = app
-            .dispatch(
+        if app
+            .dispatch_args(
                 "chat.attach_remove",
-                json!({ "conv": u.conv, "id": arg.id }),
+                ChatMediaArg {
+                    conv: u.conv,
+                    id: arg.id,
+                },
             )
-            .await;
+            .await
+            .is_err()
+        {
+            push_toast(&app, ToastTone::Bad, "chat.media.error.generic", None);
+        }
         return Ok(());
     }
-    let _ = app
-        .dispatch("chat.upload_cancel", json!({ "id": arg.id }))
-        .await;
+    if app
+        .dispatch_args("chat.upload_cancel", ChatUploadArg { id: arg.id })
+        .await
+        .is_err()
+    {
+        push_toast(&app, ToastTone::Bad, "chat.media.error.generic", None);
+    }
     Ok(())
 }
 
@@ -142,7 +163,13 @@ async fn avatar_clear(app: App, arg: ChatMediaConvArg) -> Result<(), RpcError> {
         avatar: Some(sc_chat::AvatarChange::Clear),
     };
     if app
-        .dispatch("chat.update", json!({ "conv": arg.conv, "patch": patch }))
+        .dispatch_args(
+            "chat.update",
+            ChatUpdateArg {
+                conv: arg.conv,
+                patch,
+            },
+        )
         .await
         .is_err()
     {

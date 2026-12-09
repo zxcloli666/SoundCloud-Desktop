@@ -21,7 +21,7 @@ use sc_app::{Builder, Event, Slice};
 use sc_store::{Doc, Error as StoreError, Store};
 use scd_keychain::{ChatError, KeychainHandle, Zeroizing};
 
-pub use args::ScaleNotice;
+pub use args::{HotkeyArgs, ScaleNotice};
 pub use columns::{TRACK_COLUMN_MAX, TRACK_COLUMN_MIN, TrackColumnId, TrackColumns};
 pub use enums::{
     CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,
@@ -206,7 +206,7 @@ impl DesktopSettingsHandle {
         .unwrap_or_else(|_| self.get())
     }
 
-    pub(crate) fn edit(
+    pub fn edit(
         &self,
         change: impl FnOnce(&mut DesktopSettings) -> Result<(), String>,
     ) -> Result<DesktopSettings, String> {

@@ -1,7 +1,9 @@
 use sc_app::{App, FileFilter, SaveSpec};
-use sc_diag_app::DiagReportResult;
+use sc_diag_app::{DiagReportResult, DiagSendArgs, DiagTrigger};
 use sc_rpc::RpcError;
-use serde_json::{Value, json};
+use sc_scrobble::{ListenbrainzTokenArgs, ScrobbleServiceArgs, Service};
+use scd_settings::DesktopSettingsHandle;
+use serde_json::Value;
 
 use crate::ui_shell::{ToastTone, push_toast};
 
@@ -50,7 +52,12 @@ pub(crate) async fn scrobble_lb_connect(
         return Ok(false);
     }
     let res = app
-        .dispatch("scrobble.listenbrainz_connect", json!({ "token": token }))
+        .dispatch_args(
+            "scrobble.listenbrainz_connect",
+            ListenbrainzTokenArgs {
+                token: token.to_owned(),
+            },
+        )
         .await;
     match res {
         Ok(_) => {
@@ -105,7 +112,12 @@ pub(crate) async fn scrobble_action(
                 return Ok(());
             }
             let res = app
-                .dispatch("scrobble.disconnect", json!({ "service": "listenbrainz" }))
+                .dispatch_args(
+                    "scrobble.disconnect",
+                    ScrobbleServiceArgs {
+                        service: Service::Listenbrainz,
+                    },
+                )
                 .await;
             ctl.edit(|s| s.scrobble_lb_connecting = false);
             res.map(|_| ())
@@ -130,8 +142,13 @@ pub(crate) async fn scrobble_action(
                         .await
                 }
                 ScrobbleUiAction::DisconnectLastfm => {
-                    app.dispatch("scrobble.disconnect", json!({ "service": "lastfm" }))
-                        .await
+                    app.dispatch_args(
+                        "scrobble.disconnect",
+                        ScrobbleServiceArgs {
+                            service: Service::Lastfm,
+                        },
+                    )
+                    .await
                 }
                 _ => Ok(Value::Null),
             };
@@ -154,7 +171,12 @@ pub(crate) async fn send_report(app: App, _: ()) -> Result<(), RpcError> {
         return Ok(());
     }
     let res = app
-        .dispatch("diag.send_report", json!({ "trigger": "manual" }))
+        .dispatch_args(
+            "diag.send_report",
+            DiagSendArgs {
+                trigger: DiagTrigger::Manual,
+            },
+        )
         .await;
     match res {
         Ok(val) => {
@@ -228,8 +250,12 @@ pub(crate) async fn pick_obs_txt(app: App, _: ()) -> Result<Option<String>, RpcE
         return Ok(None);
     };
     let text = path.to_string_lossy().into_owned();
-    let _ = app
-        .dispatch("settings.desktop_patch", json!({ "obsTxtPath": text }))
-        .await;
+    if let Err(err) = app.state::<DesktopSettingsHandle>().edit(|s| {
+        s.obs_txt_path = text.clone();
+        Ok(())
+    }) {
+        push_toast(&app, ToastTone::Bad, "obs.save_failed", None);
+        return Err(RpcError::new(RpcError::BAD_ARGS, err));
+    }
     Ok(Some(text))
 }

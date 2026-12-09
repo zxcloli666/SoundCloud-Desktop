@@ -4,10 +4,9 @@ use sc_app::{App, Builder};
 use sc_cache::Cache;
 use sc_chat::embeds::validate;
 use sc_chat::{ConvId, Embed};
-use sc_chat_app::{ChatConvArg, ChatShareResult};
+use sc_chat_app::{ChatAttachEmbedArg, ChatConvArg, ChatShareEmbedArg, ChatShareResult};
 use sc_player::Player;
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_chat::time::classify_chat_error;
 use crate::ui_selection::read_track_entity;
@@ -165,9 +164,13 @@ async fn share_send(app: App, arg: ChatShareSendArg) -> Result<bool, RpcError> {
         .map(|c| c.trim().to_owned())
         .filter(|c| !c.is_empty());
     let res = app
-        .dispatch(
+        .dispatch_args(
             "chat.share_embed",
-            json!({ "convs": convs, "embed": embed, "comment": comment }),
+            ChatShareEmbedArg {
+                convs,
+                embed,
+                comment,
+            },
         )
         .await;
     match res {
@@ -233,9 +236,12 @@ async fn compose_now_playing(app: App, arg: ChatConvArg) -> Result<bool, RpcErro
         return Ok(false);
     };
     if let Err(err) = app
-        .dispatch(
+        .dispatch_args(
             "chat.compose_attach_embed",
-            json!({ "conv": arg.conv, "embed": embed }),
+            ChatAttachEmbedArg {
+                conv: arg.conv,
+                embed,
+            },
         )
         .await
     {

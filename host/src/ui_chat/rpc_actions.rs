@@ -3,9 +3,8 @@ use std::time::Duration;
 
 use sc_app::{App, Builder};
 use sc_chat::ReportInput;
-use sc_chat_app::Chat;
+use sc_chat_app::{Chat, ChatConvArg, ChatRemoveArg};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use super::ChatUiController;
 use super::args::{ChatDeleteConfirmArg, ChatReportSubmitArg};
@@ -39,15 +38,18 @@ async fn delete_confirm(app: App, arg: ChatDeleteConfirmArg) -> Result<bool, Rpc
         ctrl.sync_modals(&app);
     }
     let res = app
-        .dispatch(
+        .dispatch_args(
             "chat.remove",
-            json!({ "conv": arg.conv, "scope": arg.scope }),
+            ChatRemoveArg {
+                conv: arg.conv,
+                scope: arg.scope,
+            },
         )
         .await;
     match res {
         Ok(_) => {
             let _ = app
-                .dispatch("chat.dock_close_tab", json!({ "conv": arg.conv }))
+                .dispatch_args("chat.dock_close_tab", ChatConvArg { conv: arg.conv })
                 .await;
             {
                 let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);

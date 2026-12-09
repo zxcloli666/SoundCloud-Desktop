@@ -1,11 +1,11 @@
 use sc_app::{App, Builder};
 use sc_rpc::RpcError;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::{AutostartHandle, AutostartState};
 
-#[derive(Debug, Clone, Deserialize, TS)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AutostartSetEnabledArgs {
     pub enabled: bool,
@@ -13,7 +13,7 @@ pub struct AutostartSetEnabledArgs {
     pub reason: String,
 }
 
-#[derive(Debug, Clone, Deserialize, TS)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AutostartSetMinimizedArgs {
     pub start_minimized: bool,

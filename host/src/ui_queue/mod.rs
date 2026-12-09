@@ -6,13 +6,13 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use sc_app::{App, Builder, Slice, Store};
+use sc_library::{ClusterId, LibraryStation};
 use sc_player::{NOW_KEY, Player, QUEUE_KEY};
 use sc_rpc::RpcError;
-use serde_json::json;
 use tokio::task::AbortHandle;
 
 use crate::ui_gate::{Batch, run_projection};
-use crate::ui_shell::{ShellState, ToastTone, UI_SHELL_KEY, push_toast_spec};
+use crate::ui_shell::{ShellState, ToastTone, UI_SHELL_KEY, push_toast, push_toast_spec};
 use crate::ui_toasts::ToastSpec;
 
 pub use self::types::{
@@ -261,8 +261,17 @@ async fn play_wave(app: App, _: ()) -> Result<(), RpcError> {
         controller,
         app: app.clone(),
     };
-    let _ = app
-        .dispatch("library.play_station", json!({ "station": "wave" }))
-        .await;
+    let ok = app
+        .dispatch_args(
+            "library.play_station",
+            LibraryStation {
+                station: ClusterId::Wave,
+            },
+        )
+        .await
+        .is_ok_and(|v| v.as_bool() != Some(false));
+    if !ok {
+        push_toast(&app, ToastTone::Bad, "queue.wave_failed", None);
+    }
     Ok(())
 }

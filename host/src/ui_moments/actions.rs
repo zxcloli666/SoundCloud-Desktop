@@ -1,8 +1,13 @@
 use sc_app::App;
+use sc_cache::Ask;
 use sc_library::Library;
-use sc_player::PREVIEW_KEY;
+use sc_player::{
+    PREVIEW_KEY, PlayerPreviewKind, PlayerPreviewPause, PlayerPreviewPlay, PlayerPreviewStop,
+};
 use sc_rpc::RpcError;
-use serde_json::{Value, json};
+use serde_json::Value;
+
+use crate::ui_shell::{ToastTone, push_toast};
 
 use super::args::{MomentsMountArgs, MomentsSeekArgs, MomentsStepArgs, MomentsUrnArgs};
 use super::controller::MomentsController;
@@ -29,27 +34,27 @@ pub(crate) async fn toggle(app: App, _: ()) -> Result<(), RpcError> {
     if matches!(phase.as_deref(), Some("playing" | "paused")) {
         let paused = phase.as_deref() == Some("playing");
         let _ = app
-            .dispatch("preview.pause", json!({ "paused": paused }))
+            .dispatch_args("preview.pause", PlayerPreviewPause { paused })
             .await;
         return Ok(());
     }
     if let Some(item) = app.state::<MomentsController>().current_moment(&app) {
-        let _ = app
-            .dispatch(
-                "preview.play",
-                json!({
-                    "urn": item.urn,
-                    "kind": "moment",
-                    "startMs": item.start_ms,
-                    "endMs": item.start_ms + item.length_ms,
-                    "fadeInMs": 200,
-                    "crossfadeMs": 0,
-                    "durationMs": item.duration_ms,
-                    "storageQuality": null,
-                    "quality": null,
-                }),
-            )
-            .await;
+        let play = PlayerPreviewPlay {
+            urn: item.urn,
+            kind: PlayerPreviewKind::Moment,
+            start_ms: item.start_ms,
+            end_ms: Some(item.start_ms + item.length_ms),
+            fade_in_ms: Some(200),
+            crossfade_ms: 0,
+            ask: Ask {
+                duration_ms: Some(item.duration_ms),
+                storage_quality: None,
+                quality: None,
+            },
+        };
+        if app.dispatch_args("preview.play", play).await.is_err() {
+            push_toast(&app, ToastTone::Bad, "moments.play_failed", None);
+        }
     }
     Ok(())
 }
@@ -64,22 +69,22 @@ pub(crate) async fn seek(app: App, args: MomentsSeekArgs) -> Result<(), RpcError
         0.0
     };
     let target_ms = item.start_ms + ((item.length_ms as f64) * share).round() as u64;
-    let _ = app
-        .dispatch(
-            "preview.play",
-            json!({
-                "urn": item.urn,
-                "kind": "moment",
-                "startMs": target_ms,
-                "endMs": item.start_ms + item.length_ms,
-                "fadeInMs": 60,
-                "crossfadeMs": 60,
-                "durationMs": item.duration_ms,
-                "storageQuality": null,
-                "quality": null,
-            }),
-        )
-        .await;
+    let play = PlayerPreviewPlay {
+        urn: item.urn,
+        kind: PlayerPreviewKind::Moment,
+        start_ms: target_ms,
+        end_ms: Some(item.start_ms + item.length_ms),
+        fade_in_ms: Some(60),
+        crossfade_ms: 60,
+        ask: Ask {
+            duration_ms: Some(item.duration_ms),
+            storage_quality: None,
+            quality: None,
+        },
+    };
+    if app.dispatch_args("preview.play", play).await.is_err() {
+        push_toast(&app, ToastTone::Bad, "moments.play_failed", None);
+    }
     Ok(())
 }
 
@@ -91,7 +96,13 @@ pub(crate) async fn listen_full(app: App, args: MomentsUrnArgs) -> Result<bool, 
         .map(|m| m.start_ms)
         .unwrap_or(0);
     let _ = app
-        .dispatch("preview.stop", json!({ "fadeMs": 300, "kind": "moment" }))
+        .dispatch_args(
+            "preview.stop",
+            PlayerPreviewStop {
+                fade_ms: 300,
+                kind: Some(PlayerPreviewKind::Moment),
+            },
+        )
         .await;
     let started = app
         .state::<Library>()

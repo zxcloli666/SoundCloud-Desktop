@@ -2,10 +2,10 @@ use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
 use sc_chat::{RichText, SendInput};
-use sc_chat_app::{Chat, ChatConvArg, ChatState, STATUS_KEY};
+use sc_chat_app::{Chat, ChatConvArg, ChatHoldArg, ChatResetArg, ChatState, STATUS_KEY};
 use sc_chat_runtime::ResetPlan;
 use sc_rpc::RpcError;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use super::ChatUiController;
 use super::args::ChatQuickReplyArg;
@@ -97,7 +97,7 @@ async fn reset_confirm(app: App, _: ()) -> Result<(), RpcError> {
         .map(|s| s.reset_plan)
         .unwrap_or(ResetPlan::InPlace);
     let res = app
-        .dispatch("chat.reset_keys", json!({ "plan": plan }))
+        .dispatch_args("chat.reset_keys", ChatResetArg { plan })
         .await;
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
@@ -126,7 +126,13 @@ async fn toast_reply_open(app: App, arg: ChatConvArg) -> Result<(), RpcError> {
         local.toast_reply_error = None;
     }
     let _ = app
-        .dispatch("chat.toast_hold", json!({ "conv": arg.conv, "held": true }))
+        .dispatch_args(
+            "chat.toast_hold",
+            ChatHoldArg {
+                conv: arg.conv,
+                held: true,
+            },
+        )
         .await;
     if app.drawing() {
         ctrl.sync_toasts(&app);
@@ -145,9 +151,12 @@ async fn toast_reply_cancel(app: App, arg: ChatConvArg) -> Result<(), RpcError> 
         }
     }
     let _ = app
-        .dispatch(
+        .dispatch_args(
             "chat.toast_hold",
-            json!({ "conv": arg.conv, "held": false }),
+            ChatHoldArg {
+                conv: arg.conv,
+                held: false,
+            },
         )
         .await;
     if app.drawing() {
@@ -198,7 +207,7 @@ async fn quick_reply(app: App, arg: ChatQuickReplyArg) -> Result<(), RpcError> {
                 local.toast_reply_error = None;
             }
             let _ = app
-                .dispatch("chat.toast_dismiss", json!({ "conv": arg.conv }))
+                .dispatch_args("chat.toast_dismiss", ChatConvArg { conv: arg.conv })
                 .await;
         }
         Err(err) => {

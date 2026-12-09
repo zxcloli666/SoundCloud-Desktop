@@ -2,9 +2,10 @@ use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
 use sc_chat::ConvId;
+use sc_chat_app::{ChatConvArg, ChatMembersArg, ChatModerateArg, PublicAction};
 use sc_library::Library;
 use sc_rpc::RpcError;
-use serde_json::json;
+use serde_json::Value;
 
 use crate::ui_chat::build_devices::people_list_key;
 use crate::ui_chat::time::classify_chat_error;
@@ -58,12 +59,12 @@ async fn info_close(app: App, _: ()) -> Result<(), RpcError> {
         ctrl.sync_modals(&app);
         ctrl.sync_public_log(&app);
     }
-    if let Some(conv) = prev {
+    if let Some(conv) = prev.and_then(|s| s.parse::<ConvId>().ok()) {
         let _ = app
-            .dispatch("chat.embeds_close", json!({ "conv": conv }))
+            .dispatch_args("chat.embeds_close", ChatConvArg { conv })
             .await;
         let _ = app
-            .dispatch("chat.gallery_close", json!({ "conv": conv }))
+            .dispatch_args("chat.gallery_close", ChatConvArg { conv })
             .await;
     }
     Ok(())
@@ -86,7 +87,7 @@ async fn info_set_tab(app: App, arg: ChatInfoTabArg) -> Result<(), RpcError> {
     if let Ok(conv) = conv_id.parse() {
         if prev_tab == ChatInfoTab::Gallery && arg.tab != ChatInfoTab::Gallery {
             let _ = app
-                .dispatch("chat.gallery_close", json!({ "conv": conv }))
+                .dispatch_args("chat.gallery_close", ChatConvArg { conv })
                 .await;
         }
         activate_info_tab(&app, conv, arg.tab).await;
@@ -98,22 +99,20 @@ async fn activate_info_tab(app: &App, conv: ConvId, tab: ChatInfoTab) {
     match tab {
         ChatInfoTab::Tracks => {
             let _ = app
-                .dispatch("chat.embeds_open", json!({ "conv": conv }))
+                .dispatch_args("chat.embeds_open", ChatConvArg { conv })
                 .await;
         }
         ChatInfoTab::Members | ChatInfoTab::Staff => {
             let _ = app
-                .dispatch("chat.public_people", json!({ "conv": conv }))
+                .dispatch_args("chat.public_people", ChatConvArg { conv })
                 .await;
         }
         ChatInfoTab::Log => {
-            let _ = app
-                .dispatch("ui.chat_public_log_open", serde_json::Value::Null)
-                .await;
+            let _ = app.dispatch("ui.chat_public_log_open", Value::Null).await;
         }
         ChatInfoTab::Gallery => {
             let _ = app
-                .dispatch("chat.gallery_open", json!({ "conv": conv }))
+                .dispatch_args("chat.gallery_open", ChatConvArg { conv })
                 .await;
         }
     }
@@ -210,20 +209,23 @@ async fn add_members_submit(app: App, _: ()) -> Result<bool, RpcError> {
         ctrl.sync_modals(&app);
     }
     let res = match mode {
-        ChatAddMembersMode::Members => {
-            let users: Vec<String> = picked.iter().map(|u| u.id.clone()).collect();
-            app.dispatch(
-                "chat.member_add",
-                json!({ "conv": conv_id, "users": users }),
-            )
-            .await
-        }
+        ChatAddMembersMode::Members => match conv_id.parse::<ConvId>() {
+            Ok(conv) => {
+                let users: Vec<String> = picked.iter().map(|u| u.id.clone()).collect();
+                app.dispatch_args("chat.member_add", ChatMembersArg { conv, users })
+                    .await
+            }
+            Err(err) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+        },
         ChatAddMembersMode::Moderator => {
             let user = &picked[0];
             let r = app
-                .dispatch(
+                .dispatch_args(
                     "chat.public_moderate",
-                    json!({ "userId": user.id, "action": { "kind": "moderator", "on": true } }),
+                    ChatModerateArg {
+                        user_id: user.id.clone(),
+                        action: PublicAction::Moderator { on: true },
+                    },
                 )
                 .await;
             if r.is_ok() {

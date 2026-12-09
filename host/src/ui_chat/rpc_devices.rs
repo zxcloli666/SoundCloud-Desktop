@@ -2,9 +2,10 @@ use std::sync::PoisonError;
 use std::time::Duration;
 
 use sc_app::{App, Builder};
-use sc_chat_app::{ChatDevices, DEVICES_KEY};
+use sc_chat::DeviceId;
+use sc_chat_app::{ChatAlertArg, ChatDeviceArg, ChatDevices, DEVICES_KEY};
 use sc_rpc::RpcError;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use super::ChatUiController;
 use super::args::{ChatAlertActArg, ChatDeviceActArg, ChatMountArg};
@@ -81,14 +82,16 @@ async fn device_act(app: App, arg: ChatDeviceActArg) -> Result<(), RpcError> {
             ChatDeviceActionKind::NotMe => "chat.device_not_me",
             ChatDeviceActionKind::Remove => "chat.device_remove",
         };
-        app.dispatch(method, json!({ "id": arg.id })).await
+        match arg.id.parse::<DeviceId>() {
+            Ok(id) => app.dispatch_args(method, ChatDeviceArg { id }).await,
+            Err(err) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+        }
     };
-    if res.is_ok() {
+    if res.is_ok()
+        && let Ok(id) = arg.id.parse::<DeviceId>()
+    {
         let _ = app
-            .dispatch(
-                "chat.device_alerts_seen",
-                json!({ "id": arg.id, "later": false }),
-            )
+            .dispatch_args("chat.device_alerts_seen", ChatAlertArg { id, later: false })
             .await;
     }
     {
@@ -122,12 +125,11 @@ fn schedule_alert_close(app: &App, ctrl: &ChatUiController, id: String) {
             same
         };
         if still_same {
-            let _ = close_app
-                .dispatch(
-                    "chat.device_alerts_seen",
-                    json!({ "id": id_for_task, "later": false }),
-                )
-                .await;
+            if let Ok(id) = id_for_task.parse::<DeviceId>() {
+                let _ = close_app
+                    .dispatch_args("chat.device_alerts_seen", ChatAlertArg { id, later: false })
+                    .await;
+            }
             if close_app.drawing() {
                 close_ctrl.sync_devices(&close_app);
             }
@@ -150,12 +152,11 @@ async fn alert_act(app: App, arg: ChatAlertActArg) -> Result<(), RpcError> {
                 let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
                 local.alert.clear();
             }
-            let _ = app
-                .dispatch(
-                    "chat.device_alerts_seen",
-                    json!({ "id": arg.id, "later": later }),
-                )
-                .await;
+            if let Ok(id) = arg.id.parse::<DeviceId>() {
+                let _ = app
+                    .dispatch_args("chat.device_alerts_seen", ChatAlertArg { id, later })
+                    .await;
+            }
             if app.drawing() {
                 ctrl.sync_devices(&app);
             }
@@ -204,7 +205,11 @@ async fn alert_act(app: App, arg: ChatAlertActArg) -> Result<(), RpcError> {
     } else {
         "chat.device_not_me"
     };
-    match app.dispatch(method, json!({ "id": arg.id })).await {
+    let res = match arg.id.parse::<DeviceId>() {
+        Ok(id) => app.dispatch_args(method, ChatDeviceArg { id }).await,
+        Err(err) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+    };
+    match res {
         Ok(_) => {
             let outcome = if action == ChatDeviceActionKind::Confirm {
                 ChatAlertOutcome::Confirmed
@@ -228,12 +233,11 @@ async fn alert_act(app: App, arg: ChatAlertActArg) -> Result<(), RpcError> {
                     let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
                     local.alert.clear();
                 }
-                let _ = app
-                    .dispatch(
-                        "chat.device_alerts_seen",
-                        json!({ "id": arg.id, "later": false }),
-                    )
-                    .await;
+                if let Ok(id) = arg.id.parse::<DeviceId>() {
+                    let _ = app
+                        .dispatch_args("chat.device_alerts_seen", ChatAlertArg { id, later: false })
+                        .await;
+                }
             } else {
                 let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
                 local.alert.busy = None;

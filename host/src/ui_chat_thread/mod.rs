@@ -16,6 +16,8 @@ mod types;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{App, Builder, Family, Slice};
+use sc_chat::ConvId;
+use sc_chat_app::ChatConvArg;
 use tokio::sync::Notify;
 use tokio::task::AbortHandle;
 
@@ -113,14 +115,14 @@ impl ChatThreadUiController {
                 false
             }
         };
-        if let Some(conv) = closed_info_conv {
+        if let Some(conv) = closed_info_conv.and_then(|s| s.parse::<ConvId>().ok()) {
             let task_app = app.clone();
             app.runtime().spawn(async move {
                 let _ = task_app
-                    .dispatch("chat.embeds_close", serde_json::json!({ "conv": conv }))
+                    .dispatch_args("chat.embeds_close", ChatConvArg { conv })
                     .await;
                 let _ = task_app
-                    .dispatch("chat.gallery_close", serde_json::json!({ "conv": conv }))
+                    .dispatch_args("chat.gallery_close", ChatConvArg { conv })
                     .await;
             });
         }

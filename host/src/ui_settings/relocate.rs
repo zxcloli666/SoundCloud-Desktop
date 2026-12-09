@@ -2,9 +2,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{App, Builder, Slice};
 use sc_rpc::RpcError;
-use scd_storage::{StorageHandle, StoragePickResult, StorageRelocateProgress};
+use scd_storage::{StorageHandle, StoragePickResult, StorageRelocateArgs, StorageRelocateProgress};
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::Value;
 use tokio::sync::watch;
 use ts_rs::TS;
 
@@ -235,13 +235,11 @@ async fn confirm(app: App, args: StorageRelocateConfirmArgs) -> Result<bool, Rpc
             .clone()
     };
 
-    let res = app
-        .dispatch(
-            "storage.relocate",
-            json!({ "target": target, "moveFiles": args.move_files }),
-        )
-        .await;
-    match res {
+    let req = StorageRelocateArgs {
+        target,
+        move_files: args.move_files,
+    };
+    match app.dispatch_args("storage.relocate", req).await {
         Ok(_) => {
             ctl.edit(|s| {
                 s.phase = StorageRelocatePhase::Restarting;

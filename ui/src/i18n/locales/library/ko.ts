@@ -140,5 +140,7 @@ export const libraryKo: LibraryMessages = {
   libSuperRemoveFailed: '슈퍼 좋아요를 취소하지 못했어요',
   plReordered: '트랙 순서를 저장했어요',
   plReorderFailed: '트랙 순서를 되돌리지 못했어요',
+  plRemoveFailed: '재생 목록에서 트랙을 제거하지 못했어요',
+  libMoveFailed: '트랙을 옮기지 못했어요',
   releasesOpen: '열기',
 };

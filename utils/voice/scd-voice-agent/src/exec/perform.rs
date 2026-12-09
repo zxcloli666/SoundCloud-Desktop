@@ -1,5 +1,7 @@
-use sc_player::VOLUME_MAX;
-use serde_json::{Value, json};
+use sc_library::{LibraryPlay, LibraryToggle, ListKey};
+use sc_player::{PlayerRepeat, PlayerSeek, PlayerShuffle, PlayerVolume, RepeatMode, VOLUME_MAX};
+use serde::Serialize;
+use serde_json::Value;
 use voice_engine::{CommandEvent, EntityEvent};
 
 use super::execute::{SEEK_SECONDS, UNMUTE_FALLBACK, VOLUME_STEP, intent_of};
@@ -24,26 +26,57 @@ fn sent(port: &dyn Port, method: &str, args: Value) -> bool {
     }
 }
 
+fn sent_args<A: Serialize>(port: &dyn Port, method: &str, args: A) -> bool {
+    match serde_json::to_value(args) {
+        Ok(value) => sent(port, method, value),
+        Err(error) => {
+            tracing::warn!(method, %error, "voice args serialize failed");
+            false
+        }
+    }
+}
+
 fn played(port: &dyn Port, key: Value) -> bool {
-    matches!(
-        invoke(port, "library.play", json!({"key": key})),
-        Ok(Value::Bool(true))
-    )
+    let Ok(key) = serde_json::from_value::<ListKey>(key) else {
+        return false;
+    };
+    let Ok(body) = serde_json::to_value(LibraryPlay {
+        key,
+        start: None,
+        shuffle: None,
+    }) else {
+        return false;
+    };
+    matches!(invoke(port, "library.play", body), Ok(Value::Bool(true)))
 }
 
 fn volume_to(port: &dyn Port, volume: u32) -> bool {
-    sent(port, "player.set_volume", json!({"volume": volume}))
+    sent_args(
+        port,
+        "player.set_volume",
+        PlayerVolume {
+            volume: f64::from(volume),
+        },
+    )
 }
 
 fn seek_to(port: &dyn Port, seconds: f64) -> bool {
-    sent(port, "player.seek", json!({"pos": seconds}))
+    sent_args(port, "player.seek", PlayerSeek { pos: seconds })
 }
 
 fn liked(port: &dyn Port, before: &View, on: bool) -> bool {
     let Some(urn) = before.urn() else {
         return false;
     };
-    before.liked == on || sent(port, "library.like", json!({"urn": urn, "on": on}))
+    before.liked == on
+        || sent_args(
+            port,
+            "library.like",
+            LibraryToggle {
+                urn: urn.to_owned(),
+                on,
+            },
+        )
 }
 
 pub struct Run<'a> {
@@ -88,8 +121,8 @@ impl Run<'_> {
         volume_to(self.port, volume).then(|| self.number(said, volume))
     }
 
-    fn flag(&self, method: &str, args: Value, said: ReplyKey) -> Option<Reply> {
-        sent(self.port, method, args).then(|| self.say(said, &Vars::default()))
+    fn flag<A: Serialize>(&self, method: &str, args: A, said: ReplyKey) -> Option<Reply> {
+        sent_args(self.port, method, args).then(|| self.say(said, &Vars::default()))
     }
 
     fn seek(&self, to: f64, said: ReplyKey, n: u32) -> Option<Reply> {
@@ -105,8 +138,8 @@ impl Run<'_> {
         match intent_of(self.cmd.intent) {
             I::Play => self.start(self.entity?),
             I::QueueAdd => self.queue(self.entity?),
-            I::PlayLikes => self.list(Some(json!({"list": "likes"})), K::PlayLikes),
-            I::PlayWave => self.list(Some(json!({"list": "homeWave"})), K::PlayWave),
+            I::PlayLikes => self.list(serde_json::to_value(ListKey::Likes).ok(), K::PlayLikes),
+            I::PlayWave => self.list(serde_json::to_value(ListKey::HomeWave).ok(), K::PlayWave),
             I::PlaySimilar => self.list(similar_key(before), K::PlaySimilar),
             I::Pause => self.plain("player.pause", K::Pause),
             I::Stop => self.plain("player.pause", K::Stop),
@@ -144,11 +177,37 @@ impl Run<'_> {
             I::Unlike => {
                 liked(self.port, before, false).then(|| self.say(K::Unlike, &Vars::default()))
             }
-            I::ShuffleOn => self.flag("player.set_shuffle", json!({"on": true}), K::ShuffleOn),
-            I::ShuffleOff => self.flag("player.set_shuffle", json!({"on": false}), K::ShuffleOff),
-            I::RepeatOne => self.flag("player.set_repeat", json!({"mode": "one"}), K::RepeatOne),
-            I::RepeatAll => self.flag("player.set_repeat", json!({"mode": "all"}), K::RepeatAll),
-            I::RepeatOff => self.flag("player.set_repeat", json!({"mode": "off"}), K::RepeatOff),
+            I::ShuffleOn => self.flag(
+                "player.set_shuffle",
+                PlayerShuffle { on: true },
+                K::ShuffleOn,
+            ),
+            I::ShuffleOff => self.flag(
+                "player.set_shuffle",
+                PlayerShuffle { on: false },
+                K::ShuffleOff,
+            ),
+            I::RepeatOne => self.flag(
+                "player.set_repeat",
+                PlayerRepeat {
+                    mode: RepeatMode::One,
+                },
+                K::RepeatOne,
+            ),
+            I::RepeatAll => self.flag(
+                "player.set_repeat",
+                PlayerRepeat {
+                    mode: RepeatMode::All,
+                },
+                K::RepeatAll,
+            ),
+            I::RepeatOff => self.flag(
+                "player.set_repeat",
+                PlayerRepeat {
+                    mode: RepeatMode::Off,
+                },
+                K::RepeatOff,
+            ),
             I::NowPlaying | I::Undo | I::Help | I::None => None,
         }
     }

@@ -73,7 +73,7 @@ impl Port for Fake {
             "player.resume" => self.change(|v| v.playing = true),
             "player.next" => self.change(|v| v.track = Some(track(2))),
             "player.set_volume" => {
-                self.change(|v| v.volume = args["volume"].as_u64().unwrap_or(0) as u32)
+                self.change(|v| v.volume = args["volume"].as_f64().unwrap_or(0.0).round() as u32)
             }
             "player.set_rate" => {
                 self.change(|v| {

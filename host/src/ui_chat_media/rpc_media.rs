@@ -2,9 +2,8 @@ use std::sync::PoisonError;
 use std::time::Duration;
 
 use sc_app::{App, Builder};
-use sc_chat_app::{COMPOSE_FAMILY, Chat, ChatAttachError, ChatCompose};
+use sc_chat_app::{COMPOSE_FAMILY, Chat, ChatAttachError, ChatCompose, ChatConvArg};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_chat::build::read_slice;
 use crate::ui_chat::build_devices::now_ms;
@@ -51,7 +50,7 @@ async fn attach_pick(app: App, arg: ChatMediaConvArg) -> Result<(), RpcError> {
 
 async fn skipped_clear(app: App, arg: ChatMediaConvArg) -> Result<(), RpcError> {
     let _ = app
-        .dispatch("chat.attach_skipped_clear", json!({ "conv": arg.conv }))
+        .dispatch_args("chat.attach_skipped_clear", ChatConvArg { conv: arg.conv })
         .await;
     Ok(())
 }
@@ -74,9 +73,13 @@ async fn album_cancel_start(app: App, arg: ChatMediaConvArg) -> Result<(), RpcEr
         if let Some(handle) = old.timer.take() {
             handle.abort();
         }
-        let _ = app
-            .dispatch("chat.album_cancel", json!({ "conv": old.conv_id }))
-            .await;
+        if app
+            .dispatch_args("chat.album_cancel", ChatConvArg { conv: old.conv_id })
+            .await
+            .is_err()
+        {
+            push_toast(&app, ToastTone::Bad, "chat.media.error.generic", None);
+        }
     }
     let turn = {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
@@ -103,9 +106,13 @@ async fn album_cancel_start(app: App, arg: ChatMediaConvArg) -> Result<(), RpcEr
                 }
             };
             if commit {
-                let _ = task_app
-                    .dispatch("chat.album_cancel", json!({ "conv": conv }))
-                    .await;
+                if task_app
+                    .dispatch_args("chat.album_cancel", ChatConvArg { conv })
+                    .await
+                    .is_err()
+                {
+                    push_toast(&task_app, ToastTone::Bad, "chat.media.error.generic", None);
+                }
                 if task_app.drawing() {
                     task_ctrl.sync_uploads(&task_app);
                     task_ctrl.sync_overlays(&task_app);

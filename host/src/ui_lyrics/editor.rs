@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{App, Slice, Store};
-use sc_lyrics::Lyrics;
-use serde_json::{Value, json};
+use sc_lyrics::{Lyrics, LyricsPaste};
+use serde_json::Value;
 
 use super::editor_types::{
     LyricsEditorBusy, LyricsEditorFailure, LyricsEditorTab, LyricsEditorView,
@@ -155,7 +155,7 @@ impl LyricsEditorController {
         self.push_view(app, started);
 
         let result = app
-            .dispatch("lyrics.paste", json!({ "urn": urn, "text": text }))
+            .dispatch_args("lyrics.paste", LyricsPaste { urn, text })
             .await;
         let ok = result.is_ok();
         let next = {

@@ -49,39 +49,39 @@ fn every_intent_reaches_its_method() {
             "volume_set",
             Some(30),
             "player.set_volume",
-            json!({"volume": 30}),
+            json!({"volume": 30.0}),
         ),
         (
             "volume_set",
             Some(500),
             "player.set_volume",
-            json!({"volume": 200}),
+            json!({"volume": 200.0}),
         ),
         (
             "volume_up",
             None,
             "player.set_volume",
-            json!({"volume": 60}),
+            json!({"volume": 60.0}),
         ),
         (
             "volume_up",
             Some(200),
             "player.set_volume",
-            json!({"volume": 200}),
+            json!({"volume": 200.0}),
         ),
         (
             "volume_down",
             None,
             "player.set_volume",
-            json!({"volume": 40}),
+            json!({"volume": 40.0}),
         ),
         (
             "volume_down",
             Some(80),
             "player.set_volume",
-            json!({"volume": 0}),
+            json!({"volume": 0.0}),
         ),
-        ("mute", None, "player.set_volume", json!({"volume": 0})),
+        ("mute", None, "player.set_volume", json!({"volume": 0.0})),
         (
             "like",
             None,
@@ -177,9 +177,9 @@ fn unlike_and_unmute_only_act_when_needed() {
     view.volume = 0;
     let fake = Fake::new(view.clone());
     run(&fake, &mut Stack::default(), "unmute", None);
-    assert_eq!(fake.calls()[0].1, json!({"volume": 60}));
+    assert_eq!(fake.calls()[0].1, json!({"volume": 60.0}));
     view.muted_volume = 35;
     let fake = Fake::new(view);
     run(&fake, &mut Stack::default(), "unmute", None);
-    assert_eq!(fake.calls()[0].1, json!({"volume": 35}));
+    assert_eq!(fake.calls()[0].1, json!({"volume": 35.0}));
 }

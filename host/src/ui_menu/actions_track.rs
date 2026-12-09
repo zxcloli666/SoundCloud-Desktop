@@ -1,17 +1,20 @@
 use sc_app::{App, PickText};
 use sc_cache::{Ask, Cache, PlaybackQuality, Priority};
-use sc_library::{BLOCKED_KEY, BlockKind, BlockedArtist, Library};
+use sc_library::{Library, LibraryPlaylistTrack, LibrarySearchFrom, OrderTarget};
 use sc_model::display::track_display;
-use sc_player::Player;
+use sc_player::{Player, PlayerIndex, PlayerTracks};
 use sc_rpc::RpcError;
-use serde_json::{Value, json};
+use serde_json::Value;
 
+use crate::tray::OpenPlaylistPickerArgs;
+use crate::ui_chat_thread::ChatShareOpenUrnArg;
+use crate::ui_library::{LibraryOrderSection, LibraryReorderArgs};
 use crate::ui_search::encode_uri;
 use crate::ui_selection::{SelectionController, read_track_entity};
 use crate::ui_shell::{ToastTone, push_toast};
 
 use super::track_meta::{
-    album_route, artist_route, clean_permalink, track_block_targets, track_copy_label,
+    album_route, artist_route, clean_permalink, run_block_toggle, track_copy_label,
 };
 use super::types::{MenuCopyKind, MenuRunOutcome, OpenTrackMenuArgs, TrackMenuSurface};
 
@@ -48,10 +51,16 @@ pub(crate) async fn run_track_action(
                 let player = app.state::<Player>();
                 if player.now().track.is_none() {
                     player.play(track.clone(), Some(vec![track]), None);
-                } else {
-                    let _ = app
-                        .dispatch("player.queue_add_end", json!({ "tracks": [track] }))
-                        .await;
+                } else if app
+                    .dispatch_args(
+                        "player.queue_add_end",
+                        PlayerTracks {
+                            tracks: vec![track],
+                        },
+                    )
+                    .await
+                    .is_ok()
+                {
                     push_toast(app, ToastTone::Info, "menu.play_last_done", Some(title));
                 }
             }
@@ -59,7 +68,7 @@ pub(crate) async fn run_track_action(
         "remove_from_queue" => {
             if let Some(index) = args.queue_index {
                 let _ = app
-                    .dispatch("player.queue_remove", json!({ "index": index }))
+                    .dispatch_args("player.queue_remove", PlayerIndex { index })
                     .await;
             }
         }
@@ -83,13 +92,23 @@ pub(crate) async fn run_track_action(
         }
         "add_to_playlist" => {
             let _ = app
-                .dispatch("ui.open_playlist_picker", json!({ "urn": urn }))
+                .dispatch_args(
+                    "ui.open_playlist_picker",
+                    OpenPlaylistPickerArgs { urn: urn.clone() },
+                )
                 .await;
         }
         "send_to_chat" => {
-            let _ = app
-                .dispatch("ui.chat_share_open_track", json!({ "urn": urn }))
-                .await;
+            if app
+                .dispatch_args(
+                    "ui.chat_share_open_track",
+                    ChatShareOpenUrnArg { urn: urn.clone() },
+                )
+                .await
+                .is_err()
+            {
+                push_toast(app, ToastTone::Bad, "chat.error.generic", None);
+            }
         }
         "save_offline" => {
             let cache = app.state::<Cache>().clone();
@@ -140,30 +159,56 @@ pub(crate) async fn run_track_action(
         }
         "move_top" | "move_bottom" => {
             if let Some(section) = args.order_section {
-                let to = if id == "move_top" { "top" } else { "bottom" };
-                let _ = app
-                    .dispatch(
+                let target = if id == "move_top" {
+                    OrderTarget::Top
+                } else {
+                    OrderTarget::Bottom
+                };
+                let ok = app
+                    .dispatch_args(
                         "ui.library_reorder",
-                        json!({ "section": section, "urn": urn, "target": { "to": to } }),
+                        LibraryReorderArgs {
+                            section,
+                            urn: urn.clone(),
+                            target,
+                        },
                     )
-                    .await;
+                    .await
+                    .is_ok_and(|v| v.as_bool() != Some(false));
+                if !ok {
+                    let key = match section {
+                        LibraryOrderSection::Superlikes => "superlike.move_failed",
+                        LibraryOrderSection::Likes => "library.move_failed",
+                    };
+                    push_toast(app, ToastTone::Bad, key, None);
+                }
             }
         }
         "remove_from_playlist" => {
-            if let Some(pl_urn) = args.playlist_urn.as_deref() {
-                let _ = app
-                    .dispatch(
+            if let Some(pl_urn) = args.playlist_urn.as_deref()
+                && app
+                    .dispatch_args(
                         "library.playlist_remove",
-                        json!({ "playlistUrn": pl_urn, "trackUrn": urn }),
+                        LibraryPlaylistTrack {
+                            playlist: pl_urn.to_owned(),
+                            track: urn.clone(),
+                            place: None,
+                        },
                     )
-                    .await;
+                    .await
+                    .is_err()
+            {
+                push_toast(app, ToastTone::Bad, "playlist.remove_failed", None);
             }
         }
         "moments_from_here" => {
             let _ = app
-                .dispatch(
+                .dispatch_args(
                     "library.search_from",
-                    json!({ "urn": urn, "moments": true }),
+                    LibrarySearchFrom {
+                        urn: urn.clone(),
+                        moments: Some(true),
+                    },
                 )
                 .await;
         }
@@ -220,60 +265,4 @@ pub(crate) async fn run_track_action(
     }
 
     Ok(MenuRunOutcome::default())
-}
-
-async fn run_block_toggle(app: &App, track: &sc_model::Track, action_id: &str) {
-    let mut parts = action_id.splitn(3, ':');
-    let _ = parts.next();
-    let Some(kind_str) = parts.next() else {
-        return;
-    };
-    let Some(target_id) = parts.next() else {
-        return;
-    };
-    let kind = match kind_str {
-        "artist" => BlockKind::Artist,
-        "user" => BlockKind::User,
-        _ => return,
-    };
-    let targets = track_block_targets(track);
-    let Some(target) = targets
-        .into_iter()
-        .find(|t| t.kind == kind && t.id == target_id)
-    else {
-        return;
-    };
-    let blocked: Vec<BlockedArtist> = app
-        .store()
-        .get(BLOCKED_KEY)
-        .and_then(|s| serde_json::from_value((*s.value).clone()).ok())
-        .unwrap_or_default();
-    let is_blocked = blocked
-        .iter()
-        .any(|b| b.kind == target.kind && b.id == target.id);
-    let library = app.state::<Library>();
-    if is_blocked {
-        let ok = library.unblock(target.kind, &target.id).await;
-        if ok {
-            push_toast(app, ToastTone::Ok, "people.unblocked", Some(target.name));
-        } else {
-            push_toast(app, ToastTone::Bad, "people.block_failed", None);
-        }
-    } else {
-        let ok = library
-            .block(BlockedArtist {
-                kind: target.kind,
-                id: target.id,
-                name: target.name.clone(),
-                avatar_url: target.avatar_url,
-                sc_user_ids: target.sc_user_ids,
-                created_at: None,
-            })
-            .await;
-        if ok {
-            push_toast(app, ToastTone::Ok, "people.blocked", Some(target.name));
-        } else {
-            push_toast(app, ToastTone::Bad, "people.block_failed", None);
-        }
-    }
 }

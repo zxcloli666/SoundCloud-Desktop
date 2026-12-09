@@ -141,5 +141,7 @@ export const libraryPt: LibraryMessages = {
   libSuperRemoveFailed: 'Não foi possível remover o superlike',
   plReordered: 'Ordem das faixas salva',
   plReorderFailed: 'Não foi possível restaurar a ordem das faixas',
+  plRemoveFailed: 'Não foi possível remover a faixa da playlist',
+  libMoveFailed: 'Não foi possível mover a faixa',
   releasesOpen: 'Abrir',
 };

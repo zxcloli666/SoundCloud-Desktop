@@ -140,5 +140,7 @@ export const libraryTr: LibraryMessages = {
   libSuperRemoveFailed: 'Süper beğeni kaldırılamadı',
   plReordered: 'Parça sırası kaydedildi',
   plReorderFailed: 'Parça sırası geri alınamadı',
+  plRemoveFailed: 'Parça çalma listesinden çıkarılamadı',
+  libMoveFailed: 'Parça taşınamadı',
   releasesOpen: 'Aç',
 };

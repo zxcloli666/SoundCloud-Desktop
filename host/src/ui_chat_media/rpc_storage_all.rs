@@ -3,10 +3,11 @@ use std::sync::PoisonError;
 use sc_app::{App, Builder};
 use sc_chat_app::{CONFIG_KEY, Chat, ChatCaps, ChatStorage, STORAGE_KEY};
 use sc_rpc::RpcError;
-use serde_json::json;
+use serde_json::Value;
 
 use crate::ui_chat::build::read_slice;
 use crate::ui_chat::build_devices::now_ms;
+use crate::ui_shell::{ToastTone, push_toast};
 
 use super::ChatMediaUiController;
 use super::rpc_storage_delete::RATE_LIMIT_COOLDOWN_MS;
@@ -128,7 +129,13 @@ async fn delete_all_confirm(app: App, _: ()) -> Result<bool, RpcError> {
 
 async fn undo_restore(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatMediaUiController>().clone();
-    let _ = app.dispatch("chat.media_restore", json!(null)).await;
+    if app
+        .dispatch("chat.media_restore", Value::Null)
+        .await
+        .is_err()
+    {
+        push_toast(&app, ToastTone::Bad, "chat.error.generic", None);
+    }
     if app.drawing() {
         ctrl.sync_storage_meter(&app);
         ctrl.sync_storage_items(&app);
@@ -141,7 +148,7 @@ async fn undo_restore(app: App, _: ()) -> Result<(), RpcError> {
 async fn undo_dismiss(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatMediaUiController>().clone();
     let _ = app
-        .dispatch("chat.storage_dismiss_outcome", json!(null))
+        .dispatch("chat.storage_dismiss_outcome", Value::Null)
         .await;
     if app.drawing() {
         ctrl.sync_storage_summary(&app);

@@ -1,12 +1,15 @@
 use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
-use sc_chat_app::ChatBackdrop;
+use sc_chat::ConvId;
+use sc_chat_app::{ChatBackdrop, ChatBackdropArg, ChatConvArg};
+use sc_rooms::RoomBackdropArgs;
 use sc_rpc::RpcError;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use crate::ui_chat::build::read_slice;
 use crate::ui_chat::build_devices::now_ms;
+use crate::ui_shell::{ToastTone, push_toast};
 
 use super::ChatBackdropUiController;
 use super::args::{BackdropOpenArgs, BackdropSetArgs, BackdropStoredPickArgs};
@@ -159,14 +162,27 @@ async fn set_preset(app: App, args: BackdropSetArgs) -> Result<(), RpcError> {
     ctrl.wake_clock();
 
     let res = if let Some(cid) = scope {
-        app.dispatch(
-            "chat.backdrop_set",
-            json!({ "conv": cid, "key": args.preset }),
+        match cid.parse::<ConvId>() {
+            Ok(conv) => {
+                app.dispatch_args(
+                    "chat.backdrop_set",
+                    ChatBackdropArg {
+                        conv,
+                        key: args.preset,
+                    },
+                )
+                .await
+            }
+            Err(err) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+        }
+    } else {
+        app.dispatch_args(
+            "rooms.set_backdrop",
+            RoomBackdropArgs {
+                preset: args.preset,
+            },
         )
         .await
-    } else {
-        app.dispatch("rooms.set_backdrop", json!({ "preset": args.preset }))
-            .await
     };
     if let Err(err) = res {
         {
@@ -191,8 +207,13 @@ async fn pick_photo(app: App, _: ()) -> Result<(), RpcError> {
     }
     ctrl.sync_dialog(&app);
     let res = if let Some(cid) = scope {
-        app.dispatch("chat.backdrop_pick", json!({ "conv": cid }))
-            .await
+        match cid.parse::<ConvId>() {
+            Ok(conv) => {
+                app.dispatch_args("chat.backdrop_pick", ChatConvArg { conv })
+                    .await
+            }
+            Err(err) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+        }
     } else {
         app.dispatch("rooms.backdrop_pick", Value::Null).await
     };
@@ -214,12 +235,26 @@ async fn stop_upload(app: App, _: ()) -> Result<(), RpcError> {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
         local.problem = None;
     }
-    let _ = if let Some(cid) = scope {
-        app.dispatch("chat.backdrop_stop", json!({ "conv": cid }))
-            .await
+    let is_chat = scope.is_some();
+    let res = if let Some(cid) = scope {
+        match cid.parse::<ConvId>() {
+            Ok(conv) => {
+                app.dispatch_args("chat.backdrop_stop", ChatConvArg { conv })
+                    .await
+            }
+            Err(err) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+        }
     } else {
         app.dispatch("rooms.backdrop_stop", Value::Null).await
     };
+    if res.is_err() {
+        let key = if is_chat {
+            "chat.backdrop.errors.generic"
+        } else {
+            "chat.room.errors.generic"
+        };
+        push_toast(&app, ToastTone::Bad, key, None);
+    }
     ctrl.sync_dialog(&app);
     if let Some(conv) = conv_id {
         ctrl.sync_layer(&app, &conv);

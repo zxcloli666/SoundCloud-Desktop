@@ -1,7 +1,7 @@
 use sc_app::App;
 use sc_library::{Library, ListKey, SearchBox, SearchMode, SearchSource, StripKind};
+use sc_player::PlayerPreviewStop;
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use super::args::{
     SearchGenreArgs, SearchKindArgs, SearchMoreArgs, SearchMoreScope, SearchMountArgs,
@@ -15,7 +15,15 @@ pub async fn mount(app: App, args: SearchMountArgs) -> Result<(), RpcError> {
     let controller = app.state::<SearchController>().clone();
     controller.set_mounted(args.mounted);
     if !args.mounted {
-        let _ = app.dispatch("preview.stop", json!({ "fadeMs": 200 })).await;
+        let _ = app
+            .dispatch_args(
+                "preview.stop",
+                PlayerPreviewStop {
+                    fade_ms: 200,
+                    kind: None,
+                },
+            )
+            .await;
     }
     controller.sync(&app);
     Ok(())

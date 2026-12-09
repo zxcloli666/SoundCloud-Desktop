@@ -5,10 +5,9 @@ use sc_chat::embeds::validate;
 use sc_chat::{Embed, EmbedKind, RoomInvite};
 use sc_library::{Library, ListKey};
 use sc_model::{Playlist, Track};
-use sc_player::Player;
+use sc_player::{Player, PlayerTracks};
 use sc_rooms::{RoomPhase, Rooms};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_shell::{ToastTone, push_toast};
 
@@ -78,10 +77,16 @@ async fn queue_track(app: App, arg: ChatEmbedQueueTrackArg) -> Result<(), RpcErr
     if arg.next {
         player.add_next(vec![track]);
         push_toast(&app, ToastTone::Info, "menu.play_next_done", Some(title));
-    } else {
-        let _ = app
-            .dispatch("player.queue_add_end", json!({ "tracks": [track] }))
-            .await;
+    } else if app
+        .dispatch_args(
+            "player.queue_add_end",
+            PlayerTracks {
+                tracks: vec![track],
+            },
+        )
+        .await
+        .is_ok()
+    {
         push_toast(&app, ToastTone::Info, "menu.play_last_done", Some(title));
     }
     Ok(())

@@ -2,12 +2,13 @@ use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
 use sc_chat::Millis;
-use sc_chat_app::{ChatStorage, STORAGE_KEY};
+use sc_chat_app::{ChatStorage, ChatStorageArg, STORAGE_KEY};
 use sc_rpc::RpcError;
-use serde_json::json;
+use serde_json::Value;
 
 use crate::ui_chat::build::read_slice;
 use crate::ui_chat::build_devices::now_ms;
+use crate::ui_shell::{ToastTone, push_toast};
 
 use super::ChatMediaUiController;
 use super::args::{ChatStorageOrderArg, ChatStorageOriginArg};
@@ -59,11 +60,11 @@ async fn storage_mount(app: App, _: ()) -> Result<(), RpcError> {
         local.storage_mounted = true;
         (local.storage_order, local.storage_origin)
     };
-    let _ = app.dispatch("chat.storage_usage", json!(null)).await;
+    let _ = app.dispatch("chat.storage_usage", Value::Null).await;
     let _ = app
-        .dispatch("chat.storage_open", json!({ "order": order, "conv": conv }))
+        .dispatch_args("chat.storage_open", ChatStorageArg { order, conv })
         .await;
-    let _ = app.dispatch("chat.cache_size", json!(null)).await;
+    let _ = app.dispatch("chat.cache_size", Value::Null).await;
     note_storage_cooldowns(&ctrl, &app);
     if app.drawing() {
         ctrl.sync_storage_meter(&app);
@@ -85,7 +86,7 @@ async fn storage_unmount(app: App, _: ()) -> Result<(), RpcError> {
         std::mem::take(&mut local.picked)
     };
     ctrl.clear_pick_keys(&cleared);
-    let _ = app.dispatch("chat.storage_close", json!(null)).await;
+    let _ = app.dispatch("chat.storage_close", Value::Null).await;
     if app.drawing() {
         ctrl.sync_overlays(&app);
         ctrl.sync_storage_summary(&app);
@@ -103,9 +104,12 @@ async fn storage_order(app: App, arg: ChatStorageOrderArg) -> Result<(), RpcErro
     };
     ctrl.clear_pick_keys(&cleared);
     let _ = app
-        .dispatch(
+        .dispatch_args(
             "chat.storage_open",
-            json!({ "order": arg.order, "conv": conv }),
+            ChatStorageArg {
+                order: arg.order,
+                conv,
+            },
         )
         .await;
     note_storage_cooldowns(&ctrl, &app);
@@ -126,9 +130,12 @@ async fn storage_origin(app: App, arg: ChatStorageOriginArg) -> Result<(), RpcEr
     };
     ctrl.clear_pick_keys(&cleared);
     let _ = app
-        .dispatch(
+        .dispatch_args(
             "chat.storage_open",
-            json!({ "order": order, "conv": arg.conv }),
+            ChatStorageArg {
+                order,
+                conv: arg.conv,
+            },
         )
         .await;
     note_storage_cooldowns(&ctrl, &app);
@@ -150,7 +157,7 @@ async fn storage_more(app: App, _: ()) -> Result<(), RpcError> {
     if blocked {
         return Ok(());
     }
-    let _ = app.dispatch("chat.storage_more", json!(null)).await;
+    let _ = app.dispatch("chat.storage_more", Value::Null).await;
     note_storage_cooldowns(&ctrl, &app);
     if app.drawing() {
         ctrl.sync_storage_items(&app);
@@ -172,11 +179,11 @@ async fn storage_reload(app: App, _: ()) -> Result<(), RpcError> {
         )
     };
     if run_usage {
-        let _ = app.dispatch("chat.storage_usage", json!(null)).await;
+        let _ = app.dispatch("chat.storage_usage", Value::Null).await;
     }
     if run_items {
         let _ = app
-            .dispatch("chat.storage_open", json!({ "order": order, "conv": conv }))
+            .dispatch_args("chat.storage_open", ChatStorageArg { order, conv })
             .await;
     }
     note_storage_cooldowns(&ctrl, &app);
@@ -190,7 +197,7 @@ async fn storage_reload(app: App, _: ()) -> Result<(), RpcError> {
 
 async fn meter_refresh(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatMediaUiController>().clone();
-    let _ = app.dispatch("chat.storage_usage", json!(null)).await;
+    let _ = app.dispatch("chat.storage_usage", Value::Null).await;
     if app.drawing() {
         ctrl.sync_storage_meter(&app);
     }
@@ -199,7 +206,9 @@ async fn meter_refresh(app: App, _: ()) -> Result<(), RpcError> {
 
 async fn cache_clear(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatMediaUiController>().clone();
-    let _ = app.dispatch("chat.cache_clear", json!(null)).await;
+    if app.dispatch("chat.cache_clear", Value::Null).await.is_err() {
+        push_toast(&app, ToastTone::Bad, "cache.clear_failed", None);
+    }
     if app.drawing() {
         ctrl.sync_storage_summary(&app);
     }
@@ -208,7 +217,7 @@ async fn cache_clear(app: App, _: ()) -> Result<(), RpcError> {
 
 async fn cache_refresh(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatMediaUiController>().clone();
-    let _ = app.dispatch("chat.cache_size", json!(null)).await;
+    let _ = app.dispatch("chat.cache_size", Value::Null).await;
     if app.drawing() {
         ctrl.sync_storage_summary(&app);
     }
