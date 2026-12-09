@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, rewrite]
+    branches: [main]
     paths:
       - 'ui/**'
       - 'host/**'
@@ -25,7 +25,7 @@ on:
       - '.github/actions/apt-packages/**'
       - '.github/workflows/ci.yml'
   pull_request:
-    branches: [main, rewrite]
+    branches: [main]
     paths:
       - 'ui/**'
       - 'host/**'

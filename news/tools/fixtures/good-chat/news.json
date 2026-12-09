@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../news.schema.json",
+  "id": "good-chat",
+  "kind": "chat",
+  "publishedAt": "2026-12-01T10:00:00Z",
+  "style": { "accent": "sky", "tone": "feature" },
+  "text": {
+    "en": {
+      "title": "Chat update",
+      "summary": "Short summary",
+      "badge": "New",
+      "body": "## Details\n\n- **Bold** and *italic* and `code`.\n- See [docs](https://getsoundcloud.app).\n\n> Quoted line\n\n---"
+    },
+    "ru": { "title": "Обновление", "body": "Текст новости." },
+    "tr": { "title": "Guncelleme", "body": "Haber metni." },
+    "ko": { "title": "업데이트", "body": "뉴스 내용." },
+    "pt": { "title": "Atualizacao", "body": "Texto da noticia." },
+    "es": { "title": "Actualizacion", "body": "Texto de la noticia." },
+    "fr": { "title": "Mise a jour", "body": "Texte de la nouvelle." }
+  },
+  "media": [
+    {
+      "path": "media/cover.png",
+      "role": "cover",
+      "alt": { "en": "Cover preview", "ru": "Обложка" }
+    }
+  ],
+  "actions": [
+    {
+      "id": "open-home",
+      "type": "route",
+      "target": "page",
+      "page": "home",
+      "style": "primary",
+      "label": { "en": "Open Home", "ru": "На главную" }
+    }
+  ]
+}

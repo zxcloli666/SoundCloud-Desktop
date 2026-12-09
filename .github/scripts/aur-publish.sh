@@ -109,7 +109,8 @@ if [ "$MODE" = auto ] && [ "$OLD_VER" = "$NEW_VER" ]; then
 fi
 if [ "$OLD_VER" = "$NEW_VER" ]; then REL=$((OLD_REL + 1)); else REL=1; fi
 
-# 5. PKGBUILD: только эти четыре поля, якорь ^ — см. комментарий в шапке PKGBUILD.
+# 5. PKGBUILD: эти четыре поля (якорь ^ — см. комментарий в шапке PKGBUILD)
+#    и имена .deb в source: в релизе они без версии.
 sed -e "s/^pkgver=.*/pkgver=${NEW_VER}/" \
   -e "s/^pkgrel=.*/pkgrel=${REL}/" \
   -e "s/^sha256sums_x86_64=.*/sha256sums_x86_64=('${SHA_AMD}')/" \

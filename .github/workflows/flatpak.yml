@@ -2,7 +2,7 @@ name: Flatpak
 
 on:
   pull_request:
-    branches: [main, rewrite]
+    branches: [main]
     paths:
       - '.github/flatpak/**'
       - '.github/workflows/flatpak.yml'
@@ -14,7 +14,7 @@ on:
       - 'host/Cargo.toml'
       - 'shell/native/Cargo.toml'
   push:
-    branches: [main, rewrite]
+    branches: [main]
     paths:
       - '.github/flatpak/**'
       - '.github/workflows/flatpak.yml'

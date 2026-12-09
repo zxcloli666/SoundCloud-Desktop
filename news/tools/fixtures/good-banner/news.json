@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../news.schema.json",
+  "id": "good-banner",
+  "kind": "banner",
+  "publishedAt": "2026-12-02T12:00:00Z",
+  "priority": 80,
+  "window": { "from": "2026-12-02T12:00:00Z", "until": "2026-12-03T12:00:00Z" },
+  "target": { "strictLang": true },
+  "style": { "accent": "amber", "tone": "outage", "dismissible": false },
+  "text": {
+    "en": {
+      "title": "Scheduled maintenance",
+      "body": "Streams may pause briefly."
+    }
+  },
+  "actions": [
+    {
+      "id": "status-link",
+      "type": "link",
+      "url": "https://getsoundcloud.app/status",
+      "style": "ghost",
+      "label": { "en": "Status" }
+    }
+  ]
+}
