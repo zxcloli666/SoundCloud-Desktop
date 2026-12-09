@@ -11,18 +11,6 @@ use sc_diag::diag::Bundle;
 use scd_host::Setup;
 use serde_json::{Value, json};
 
-const FAKE_FFMPEG: &str = r#"#!/bin/sh
-if [ "$1" = "-version" ]; then
-  touch "$(dirname "$0")/ffmpeg-invoked"
-  exit 0
-fi
-if [ "$1" = "-hide_banner" ] && [ "$2" = "-encoders" ]; then
-  echo " A....D libmp3lame"
-  exit 0
-fi
-exit 0
-"#;
-
 fn diag_answer(hit: &Hit) -> Reply {
     match hit.path.split('?').next() {
         Some("/me/subscription") => Reply::json(200, r#"{"premium":true}"#),
@@ -154,6 +142,18 @@ fn installed_setup_uses_platform_log_dir_and_chat_keychain_service() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn host_acquires_ffmpeg_from_cache_ffmpeg_dir() {
     use std::os::unix::fs::PermissionsExt;
+
+    const FAKE_FFMPEG: &str = r#"#!/bin/sh
+if [ "$1" = "-version" ]; then
+  touch "$(dirname "$0")/ffmpeg-invoked"
+  exit 0
+fi
+if [ "$1" = "-hide_banner" ] && [ "$2" = "-encoders" ]; then
+  echo " A....D libmp3lame"
+  exit 0
+fi
+exit 0
+"#;
 
     let fixture = common::start_custom(
         |dir| {
