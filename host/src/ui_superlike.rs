@@ -69,14 +69,13 @@ impl SuperlikeLimitController {
     }
 
     pub(crate) fn open(&self, app: &App, urn: String) {
-        let should_open = {
+        {
             let mut st = self.lock_state();
             st.wanted_urn = Some(urn);
             st.busy_urn = None;
-            !std::mem::replace(&mut st.list_open, true)
-        };
-        if should_open {
-            app.state::<Library>().open(ListKey::Superlikes);
+            if !std::mem::replace(&mut st.list_open, true) {
+                app.state::<Library>().open(ListKey::Superlikes);
+            }
         }
         if *app.watch_drawing().borrow() {
             self.publish(app);
@@ -84,17 +83,15 @@ impl SuperlikeLimitController {
     }
 
     pub(crate) fn close_if_open(&self, app: &App) -> bool {
-        let (was_open, should_close) = {
+        let was_open = {
             let mut st = self.lock_state();
             st.busy_urn = None;
-            (
-                st.wanted_urn.take().is_some(),
-                std::mem::take(&mut st.list_open),
-            )
+            let was_open = st.wanted_urn.take().is_some();
+            if std::mem::take(&mut st.list_open) {
+                app.state::<Library>().close(&ListKey::Superlikes);
+            }
+            was_open
         };
-        if should_close {
-            app.state::<Library>().close(&ListKey::Superlikes);
-        }
         if was_open && *app.watch_drawing().borrow() {
             self.publish(app);
         }

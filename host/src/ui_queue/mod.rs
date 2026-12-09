@@ -121,7 +121,6 @@ impl QueueController {
         } else {
             None
         };
-        drop(guard);
         let Some(slices) = slices else {
             return;
         };

@@ -85,28 +85,17 @@ impl BadgeController {
     }
 
     fn sync_open(&self, app: &App, enabled: bool) {
-        let action = {
-            let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            match (enabled, guard.list_open) {
-                (true, false) => {
-                    guard.list_open = true;
-                    Some(true)
-                }
-                (false, true) => {
-                    guard.list_open = false;
-                    Some(false)
-                }
-                _ => None,
-            }
-        };
-        match action {
-            Some(true) => {
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        match (enabled, guard.list_open) {
+            (true, false) => {
+                guard.list_open = true;
                 app.state::<Library>().open(ListKey::Releases);
             }
-            Some(false) => {
+            (false, true) => {
+                guard.list_open = false;
                 app.state::<Library>().close(&ListKey::Releases);
             }
-            None => {}
+            _ => {}
         }
     }
 

@@ -61,33 +61,25 @@ impl PickerController {
     pub(crate) fn sync(&self, app: &App) {
         let library = app.state::<Library>();
         let store = app.store();
-        let (track_urn, query, busy, creating) = {
-            let g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            (
-                g.track_urn.clone(),
-                g.query.clone(),
-                g.busy.clone(),
-                g.creating,
-            )
-        };
+        let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let (track_urn, query, busy, creating) = (
+            g.track_urn.clone(),
+            g.query.clone(),
+            g.busy.clone(),
+            g.creating,
+        );
         let mut desired = HashSet::new();
         if let Some(urn) = &track_urn {
             desired.insert(ListKey::MyPlaylists);
             desired.insert(ListKey::PlaylistsWith { urn: urn.clone() });
         }
-        let (to_open, to_close) = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let open: Vec<ListKey> = desired.difference(&g.opened).cloned().collect();
-            let close: Vec<ListKey> = g.opened.difference(&desired).cloned().collect();
-            g.opened = desired;
-            (open, close)
-        };
-        for key in to_open {
-            library.open(key);
+        for key in desired.difference(&g.opened) {
+            library.open(key.clone());
         }
-        for key in to_close {
-            library.close(&key);
+        for key in g.opened.difference(&desired) {
+            library.close(key);
         }
+        g.opened = desired;
 
         let Some(urn) = track_urn else {
             set_if_changed(&self.slice, PlaylistPickerView::default());
