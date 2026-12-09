@@ -111,6 +111,20 @@ async fn catalog_search_paging_kinds_and_play_rules() {
     .await;
     assert_eq!(tracks["more"], true);
     assert_eq!(tracks["tracks"][1]["locked"], true);
+    let chip = |kind: &str| {
+        strips["chips"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["kind"] == kind)
+            .cloned()
+            .unwrap()
+    };
+    assert_eq!(
+        chip("artist")["imageRaw"],
+        "https://i1.sndcdn.com/avatars-kavinsky-large.jpg"
+    );
+    assert_eq!(chip("user")["imageRaw"], Value::Null);
     assert_eq!(
         lyrics["hits"][0]["matchedLine"],
         "synthetic rain across the neon road"

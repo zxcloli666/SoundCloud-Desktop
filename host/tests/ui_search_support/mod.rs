@@ -56,13 +56,17 @@ pub fn search_answer(hit: &Hit) -> Reply {
         "/search/db/artists" => json!({
             "collection": [{
                 "id": "art-1", "name": "Kavinsky", "confidence": 0.99,
+                "avatar_url": "https://i1.sndcdn.com/avatars-kavinsky-large.jpg",
                 "track_count_primary": 12, "track_count_featured": 1, "album_count": 2,
                 "monthly_listeners": 50000, "trending": 1.0, "popularity": 9.0, "tags": [], "star": false
             }],
             "has_more": false
         }),
         "/search/db/users" | "/users" => json!({
-            "collection": [{ "id": 110, "urn": "soundcloud:users:110", "username": "KavinskySC" }],
+            "collection": [{
+                "id": 110, "urn": "soundcloud:users:110", "username": "KavinskySC",
+                "avatar_url": "https://a1.sndcdn.com/images/default_avatar_large.png"
+            }],
             "has_more": false
         }),
         "/search/db/playlists" | "/playlists" => json!({

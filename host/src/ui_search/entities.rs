@@ -7,11 +7,17 @@ use super::types::{
     SearchCollectionItem, SearchCollectionKind, SearchEntityChip, SearchEntityKind,
 };
 
+const DEFAULT_AVATAR: &str = "default_avatar";
+
+fn real_avatar(raw: Option<&str>) -> Option<String> {
+    non_empty(raw).filter(|url| !url.contains(DEFAULT_AVATAR))
+}
+
 pub fn read_artist_chip(store: &Store, id: &str) -> Option<SearchEntityChip> {
     let slice = store.get(&format!("{CATALOG_ARTIST_FAMILY}{id}"))?;
     let v = &slice.value;
     let name = non_empty(v.get("name").and_then(Value::as_str))?;
-    let image_raw = non_empty(v.get("avatarUrl").and_then(Value::as_str));
+    let image_raw = real_avatar(v.get("avatarUrl").and_then(Value::as_str));
     Some(SearchEntityChip {
         key: format!("a-{id}"),
         id: id.to_owned(),
@@ -28,7 +34,7 @@ pub fn read_user_chip(store: &Store, urn: &str) -> Option<SearchEntityChip> {
     let slice = store.get(&format!("{USER_FAMILY}{urn}"))?;
     let v = &slice.value;
     let username = non_empty(v.get("username").and_then(Value::as_str))?;
-    let image_raw = non_empty(v.get("avatar_url").and_then(Value::as_str));
+    let image_raw = real_avatar(v.get("avatar_url").and_then(Value::as_str));
     Some(SearchEntityChip {
         key: format!("u-{urn}"),
         id: urn.to_owned(),
@@ -48,7 +54,7 @@ pub fn read_playlist_chip(store: &Store, urn: &str) -> Option<SearchEntityChip> 
     let sub = non_empty(v.pointer("/user/username").and_then(Value::as_str));
     let image_raw = non_empty(v.get("artwork_url").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/tracks/0/artwork_url").and_then(Value::as_str)))
-        .or_else(|| non_empty(v.pointer("/user/avatar_url").and_then(Value::as_str)));
+        .or_else(|| real_avatar(v.pointer("/user/avatar_url").and_then(Value::as_str)));
     Some(SearchEntityChip {
         key: format!("p-{urn}"),
         id: urn.to_owned(),
