@@ -48,6 +48,14 @@ struct MenuState {
     slice: Option<Slice<Option<ContextMenuView>>>,
 }
 
+impl MenuState {
+    fn publish(&self, view: Option<ContextMenuView>) {
+        if let Some(slice) = &self.slice {
+            slice.set(view);
+        }
+    }
+}
+
 impl MenuController {
     fn new() -> Self {
         Self {
@@ -72,16 +80,14 @@ impl MenuController {
             self.close_if_open();
             return false;
         };
-        let slice = {
-            let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            guard.id = id;
-            guard.target = Some(OpenTarget::Track(args));
-            guard.last_view = Some(view.clone());
-            guard.slice.clone()
-        };
-        if let Some(slice) = slice {
-            slice.set(Some(view));
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        if guard.id > id {
+            return false;
         }
+        guard.id = id;
+        guard.target = Some(OpenTarget::Track(args));
+        guard.last_view = Some(view.clone());
+        guard.publish(Some(view));
         true
     }
 
@@ -91,45 +97,33 @@ impl MenuController {
             self.close_if_open();
             return false;
         };
-        let slice = {
-            let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            guard.id = id;
-            guard.target = Some(OpenTarget::Playlist(args));
-            guard.last_view = Some(view.clone());
-            guard.slice.clone()
-        };
-        if let Some(slice) = slice {
-            slice.set(Some(view));
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        if guard.id > id {
+            return false;
         }
+        guard.id = id;
+        guard.target = Some(OpenTarget::Playlist(args));
+        guard.last_view = Some(view.clone());
+        guard.publish(Some(view));
         true
     }
 
     pub(crate) fn close_if_open(&self) -> bool {
-        let slice = {
-            let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            if guard.target.is_none() && guard.last_view.is_none() {
-                return false;
-            }
-            guard.target = None;
-            guard.last_view = None;
-            guard.slice.clone()
-        };
-        if let Some(slice) = slice {
-            slice.set(None);
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        if guard.target.is_none() && guard.last_view.is_none() {
+            return false;
         }
+        guard.target = None;
+        guard.last_view = None;
+        guard.publish(None);
         true
     }
 
     fn take_target(&self) -> Option<OpenTarget> {
-        let (target, slice) = {
-            let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            let target = guard.target.take();
-            guard.last_view = None;
-            (target, guard.slice.clone())
-        };
-        if let Some(slice) = slice {
-            slice.set(None);
-        }
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        let target = guard.target.take();
+        guard.last_view = None;
+        guard.publish(None);
         target
     }
 
@@ -153,20 +147,15 @@ impl MenuController {
                 build_playlist::build_playlist_menu(app.store(), id, args)
             }
         };
-        let slice = {
-            let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            if guard.id != id || guard.last_view == next {
-                return;
-            }
-            if next.is_none() {
-                guard.target = None;
-            }
-            guard.last_view = next.clone();
-            guard.slice.clone()
-        };
-        if let Some(slice) = slice {
-            slice.set(next);
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        if guard.id != id || guard.last_view == next {
+            return;
         }
+        if next.is_none() {
+            guard.target = None;
+        }
+        guard.last_view = next.clone();
+        guard.publish(next);
     }
 
     fn on_route(&self, store: &Store) {
