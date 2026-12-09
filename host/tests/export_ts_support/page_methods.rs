@@ -2,6 +2,8 @@ pub const SETTINGS_METHODS: &[&str] = &[
     "ui.set_sound_open",
     "ui.toggle_sound",
     "ui.open_sound_section",
+    "ui.toggle_sound_section",
+    "ui.sound_mark_loop",
     "ui.settings_mount",
     "ui.settings_search",
     "ui.settings_storage_refresh",

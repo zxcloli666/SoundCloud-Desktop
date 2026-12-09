@@ -1431,6 +1431,10 @@ export type SoundEqFormat = { format: EqFileFormat, };
 export type SoundEqPick = { dialog?: PickText, };
 export type SoundEqSave = { format: EqFileFormat, dialog?: PickText, };
 export type SoundEqText = { text: string, };
+export type SoundFxTexts = { reverb: string, room: string, eightDHz: string, bassDb: string, };
+export type SoundKnob = { value: number, text: string, changed: boolean, rest: number, min: number, max: number, step: number, };
+export type SoundMarkArgs = { bound: AbBound, };
+export type SoundPanelView = { gains: Array<string>, gainTop: string, gainBottom: string, preamp: string, fx: SoundFxTexts, rate: SoundKnob, pitch: SoundKnob, pitchAuto: boolean, sleepMinutes: Array<number>, };
 export type SoundPointer = { x: number, y: number, band?: number, };
 export type SoundPreamp = { preamp: number | null, };
 export type SoundPresetId = { id: string, };
@@ -2808,6 +2812,7 @@ export type Methods = {
   "ui.settings_storage_pick": { args: null, out: boolean };
   "ui.settings_storage_refresh": { args: null, out: SettingsStorageView };
   "ui.settings_storage_reset": { args: null, out: boolean };
+  "ui.sound_mark_loop": { args: SoundMarkArgs, out: null };
   "ui.star_mount": { args: StarMountArgs, out: null };
   "ui.superlike_limit_close": { args: null, out: null };
   "ui.superlike_limit_pick": { args: SuperlikeLimitPickArgs, out: boolean };
@@ -2823,6 +2828,7 @@ export type Methods = {
   "ui.toggle_queue": { args: null, out: ShellState };
   "ui.toggle_shortcuts": { args: null, out: ShellState };
   "ui.toggle_sound": { args: null, out: ShellState };
+  "ui.toggle_sound_section": { args: SoundSectionArgs, out: ShellState };
   "ui.track_comments_more": { args: null, out: null };
   "ui.track_delete": { args: null, out: null };
   "ui.track_delete_comment": { args: TrackCommentUrnArgs, out: boolean };
@@ -3169,6 +3175,7 @@ export type Slices = {
   "ui.settings_search": SettingsSearchView;
   "ui.settings_storage": SettingsStorageView;
   "ui.shell": ShellState;
+  "ui.sound": SoundPanelView;
   "ui.star_users": StarUsersView;
   "ui.superlike_limit": SuperlikeLimitView;
   "ui.toasts": Array<ShellToast>;

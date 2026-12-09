@@ -174,6 +174,7 @@ pub use crate::ui_shell::{
     ShellOpenArgs, ShellState, ShellToast, SoundSectionArgs, ToastCounts, ToastIdArgs, ToastTone,
     UI_SHELL_KEY, UI_TOASTS_KEY,
 };
+pub use crate::ui_sound::{SoundFxTexts, SoundKnob, SoundMarkArgs, SoundPanelView, UI_SOUND_KEY};
 pub use crate::ui_star::{StarMountArgs, StarUserBrief, StarUsersView, UI_STAR_USERS_KEY};
 pub use crate::ui_superlike::{
     SuperlikeLimitPickArgs, SuperlikeLimitView, SuperlikeSlotItem, UI_SUPERLIKE_LIMIT_KEY,
