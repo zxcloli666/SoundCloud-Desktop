@@ -74,9 +74,6 @@ pub fn bind(app: &App, slice: Slice<RecapView>) -> AbortHandle {
     rt.spawn(async move {
         let store = app.store().clone();
         run_projection(store, drawing, move |batch| {
-            if !controller.is_mounted() {
-                return;
-            }
             let hit = match &batch {
                 Batch::All => true,
                 Batch::Keys(keys) => keys

@@ -1,4 +1,4 @@
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use sc_app::{App, Slice};
@@ -13,6 +13,7 @@ use crate::ui_library::layout::read_list;
 
 #[derive(Default)]
 struct State {
+    slice: Option<Slice<RecapView>>,
     mounted: bool,
     index: usize,
     held: bool,
@@ -22,50 +23,37 @@ struct State {
 #[derive(Clone)]
 pub(crate) struct RecapController {
     state: Arc<Mutex<State>>,
-    slice: Arc<Mutex<Option<Slice<RecapView>>>>,
 }
 
 impl RecapController {
     pub(crate) fn new() -> Self {
         Self {
             state: Arc::new(Mutex::new(State::default())),
-            slice: Arc::new(Mutex::new(None)),
         }
     }
 
     pub(crate) fn attach(&self, slice: Slice<RecapView>) {
-        *self.slice.lock().unwrap_or_else(PoisonError::into_inner) = Some(slice);
+        self.lock().slice = Some(slice);
     }
 
-    pub(crate) fn is_mounted(&self) -> bool {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .mounted
+    fn lock(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     pub(crate) fn set_mounted(&self, app: &App, mounted: bool) {
-        let changed = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            if g.mounted == mounted {
-                return;
-            }
-            g.mounted = mounted;
-            if mounted {
-                g.index = 0;
-                g.held = false;
-                g.share_copied = false;
-            }
-            true
-        };
-        if !changed {
+        let mut g = self.lock();
+        if g.mounted == mounted {
             return;
         }
+        g.mounted = mounted;
         let key = stats_key();
         let library = app.state::<Library>();
         if mounted {
+            g.index = 0;
+            g.held = false;
+            g.share_copied = false;
             library.open(key);
-            self.sync(app);
+            sync_locked(&g, app);
         } else {
             library.close(&key);
         }
@@ -76,19 +64,17 @@ impl RecapController {
         if count == 0 {
             return;
         }
-        {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let next = if delta > 0 {
-                g.index.saturating_add(delta as usize).min(count - 1)
-            } else {
-                g.index.saturating_sub(delta.unsigned_abs() as usize)
-            };
-            if g.index == next {
-                return;
-            }
-            g.index = next;
+        let mut g = self.lock();
+        let next = if delta > 0 {
+            g.index.saturating_add(delta as usize).min(count - 1)
+        } else {
+            g.index.saturating_sub(delta.unsigned_abs() as usize)
+        };
+        if g.index == next {
+            return;
         }
-        self.sync(app);
+        g.index = next;
+        sync_locked(&g, app);
     }
 
     pub(crate) fn goto(&self, app: &App, index: usize) {
@@ -97,46 +83,38 @@ impl RecapController {
             return;
         }
         let clamped = index.min(count - 1);
-        {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            if g.index == clamped {
-                return;
-            }
-            g.index = clamped;
+        let mut g = self.lock();
+        if g.index == clamped {
+            return;
         }
-        self.sync(app);
+        g.index = clamped;
+        sync_locked(&g, app);
     }
 
     pub(crate) fn restart(&self, app: &App) {
-        {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            g.index = 0;
-            g.held = false;
-            g.share_copied = false;
-        }
-        self.sync(app);
+        let mut g = self.lock();
+        g.index = 0;
+        g.held = false;
+        g.share_copied = false;
+        sync_locked(&g, app);
     }
 
     pub(crate) fn set_held(&self, app: &App, held: bool) {
-        {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            if g.held == held {
-                return;
-            }
-            g.held = held;
+        let mut g = self.lock();
+        if g.held == held {
+            return;
         }
-        self.sync(app);
+        g.held = held;
+        sync_locked(&g, app);
     }
 
     pub(crate) fn set_share_copied(&self, app: &App, copied: bool) {
-        {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            if g.share_copied == copied {
-                return;
-            }
-            g.share_copied = copied;
+        let mut g = self.lock();
+        if g.share_copied == copied {
+            return;
         }
-        self.sync(app);
+        g.share_copied = copied;
+        sync_locked(&g, app);
     }
 
     pub(crate) fn retry(&self, app: &App) {
@@ -151,51 +129,53 @@ impl RecapController {
     }
 
     pub(crate) fn sync(&self, app: &App) {
-        let slice = self.slice.lock().unwrap_or_else(PoisonError::into_inner);
-        let Some(slice) = slice.as_ref() else {
-            return;
-        };
-        let g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        if !g.mounted {
-            return;
-        }
-        let logged_in = app
-            .store()
-            .get(sc_auth::SLICE_KEY)
-            .and_then(|s| s.value.get("loggedIn").and_then(Value::as_bool))
-            .unwrap_or(true);
-        let year = current_recap_year();
-        let key = stats_key();
-        let present = app.store().get(&key.family_key()).is_some();
-        let list = read_list(app.store(), &key);
-        let summary = read_summary(app, year);
-        let ready = summary.as_ref().is_some_and(|s| s.ready);
-        let slides = summary
-            .as_ref()
-            .map(|s| s.slides.clone())
-            .unwrap_or_default();
-        let clamped = if slides.is_empty() {
-            0
-        } else {
-            g.index.min(slides.len() - 1)
-        };
-        let share_text = summary.as_ref().map(format_share_text).unwrap_or_default();
-        let view = RecapView {
-            loading: (list.loading || !present) && summary.is_none() && list.error.is_none(),
-            error: list.error.is_some() && summary.is_none(),
-            logged_in,
-            ready,
-            year,
-            next_year: year + 1,
-            index: clamped,
-            held: g.held,
-            slides,
-            summary,
-            share_copied: g.share_copied,
-            share_text,
-        };
-        set_if_changed(slice, view);
+        sync_locked(&self.lock(), app);
     }
+}
+
+fn sync_locked(g: &State, app: &App) {
+    let Some(slice) = g.slice.as_ref() else {
+        return;
+    };
+    if !g.mounted {
+        return;
+    }
+    let logged_in = app
+        .store()
+        .get(sc_auth::SLICE_KEY)
+        .and_then(|s| s.value.get("loggedIn").and_then(Value::as_bool))
+        .unwrap_or(true);
+    let year = current_recap_year();
+    let key = stats_key();
+    let present = app.store().get(&key.family_key()).is_some();
+    let list = read_list(app.store(), &key);
+    let summary = read_summary(app, year);
+    let ready = summary.as_ref().is_some_and(|s| s.ready);
+    let slides = summary
+        .as_ref()
+        .map(|s| s.slides.clone())
+        .unwrap_or_default();
+    let clamped = if slides.is_empty() {
+        0
+    } else {
+        g.index.min(slides.len() - 1)
+    };
+    let share_text = summary.as_ref().map(format_share_text).unwrap_or_default();
+    let view = RecapView {
+        loading: (list.loading || !present) && summary.is_none() && list.error.is_none(),
+        error: list.error.is_some() && summary.is_none(),
+        logged_in,
+        ready,
+        year,
+        next_year: year + 1,
+        index: clamped,
+        held: g.held,
+        slides,
+        summary,
+        share_copied: g.share_copied,
+        share_text,
+    };
+    set_if_changed(slice, view);
 }
 
 fn stats_key() -> ListKey {
