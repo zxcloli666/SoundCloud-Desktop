@@ -2,9 +2,11 @@ use std::sync::PoisonError;
 
 use sc_app::App;
 use sc_cache::Cache;
-use sc_local::{Local, LocalFilter, LocalSort};
+use sc_local::{
+    Local, LocalFilter, LocalFilterArg, LocalOpenPlaylistArg, LocalQueryArg, LocalSort,
+    LocalSortArg,
+};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use super::args::{
     OfflineFilterArgs, OfflineMountArgs, OfflineQueryArgs, OfflineScopeArgs, OfflineSectionArgs,
@@ -70,7 +72,7 @@ pub(crate) async fn set_section(app: App, args: OfflineSectionArgs) -> Result<()
         d.open_scope = None;
     }
     let _ = app
-        .dispatch("local.open_playlist", json!({ "id": null }))
+        .dispatch_args("local.open_playlist", LocalOpenPlaylistArg { id: None })
         .await;
     controller.publish_all(&app, true);
     if args.section == OfflineSection::Local {
@@ -139,7 +141,7 @@ pub(crate) async fn set_query(app: App, args: OfflineQueryArgs) -> Result<(), Rp
         d.query = args.query.clone();
     }
     let _ = app
-        .dispatch("local.set_query", json!({ "query": args.query }))
+        .dispatch_args("local.set_query", LocalQueryArg { query: args.query })
         .await;
     controller.publish_view_only(&app);
     Ok(())
@@ -163,7 +165,7 @@ pub(crate) async fn set_sort(app: App, args: OfflineSortArgs) -> Result<(), RpcE
         OfflineSortMode::Size => LocalSort::Size,
     };
     let _ = app
-        .dispatch("local.set_sort", json!({ "sort": local_sort }))
+        .dispatch_args("local.set_sort", LocalSortArg { sort: local_sort })
         .await;
     controller.publish_view_only(&app);
     Ok(())
@@ -184,7 +186,12 @@ pub(crate) async fn set_filter(app: App, args: OfflineFilterArgs) -> Result<(), 
         OfflineFilterMode::Missing => LocalFilter::Missing,
     };
     let _ = app
-        .dispatch("local.set_filter", json!({ "filter": local_filter }))
+        .dispatch_args(
+            "local.set_filter",
+            LocalFilterArg {
+                filter: local_filter,
+            },
+        )
         .await;
     controller.publish_view_only(&app);
     Ok(())

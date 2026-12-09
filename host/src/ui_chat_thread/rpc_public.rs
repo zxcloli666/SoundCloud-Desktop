@@ -1,9 +1,8 @@
 use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
-use sc_chat_app::PublicAction;
+use sc_chat_app::{ChatModerateArg, PublicAction};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_chat::build_devices::now_ms;
 use crate::ui_chat::time::classify_chat_error;
@@ -86,9 +85,12 @@ async fn sanction_submit(app: App, arg: ChatSanctionSubmitArg) -> Result<bool, R
         ChatSanctionKind::Ban => PublicAction::Ban { reason },
     };
     let res = app
-        .dispatch(
+        .dispatch_args(
             "chat.public_moderate",
-            json!({ "userId": target.user_id, "action": action }),
+            ChatModerateArg {
+                user_id: target.user_id.clone(),
+                action,
+            },
         )
         .await;
     match res {
@@ -140,9 +142,12 @@ async fn sanction_submit(app: App, arg: ChatSanctionSubmitArg) -> Result<bool, R
 
 async fn quick_moderate(app: App, arg: ChatPublicQuickModArg) -> Result<bool, RpcError> {
     let res = app
-        .dispatch(
+        .dispatch_args(
             "chat.public_moderate",
-            json!({ "userId": arg.user_id, "action": arg.action }),
+            ChatModerateArg {
+                user_id: arg.user_id,
+                action: arg.action.clone(),
+            },
         )
         .await;
     match res {

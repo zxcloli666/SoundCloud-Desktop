@@ -75,9 +75,9 @@ pub(crate) struct IdArgs {
     pub id: String,
 }
 
-#[derive(Debug, Clone, Deserialize, TS)]
+#[derive(Debug, Clone, serde::Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct HotkeyArgs {
+pub struct HotkeyArgs {
     pub action: HotkeyAction,
     pub accelerator: String,
 }

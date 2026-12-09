@@ -1,8 +1,9 @@
-use sc_player::SavedQueue;
-use serde_json::{Value, json};
+use sc_library::LibraryToggle;
+use sc_player::{PlayerRepeat, PlayerSeek, PlayerShuffle, PlayerVolume, RepeatMode, SavedQueue};
+use serde_json::Value;
 
 use super::port::{Port, invoke};
-use super::view::View;
+use super::view::{Repeat, View};
 use crate::history::VoiceIntent;
 
 pub const TTL_MS: i64 = 30 * 60 * 1000;
@@ -172,28 +173,54 @@ fn restore(step: Step, port: &dyn Port) {
                 };
                 invoke(port, method, Value::Null).map(drop)
             }
-            Scope::Position => {
-                invoke(port, "player.seek", json!({"pos": before.position})).map(drop)
-            }
-            Scope::Volume => {
-                invoke(port, "player.set_volume", json!({"volume": before.volume})).map(drop)
-            }
+            Scope::Position => invoke(
+                port,
+                "player.seek",
+                serde_json::to_value(PlayerSeek {
+                    pos: before.position,
+                })
+                .unwrap_or(Value::Null),
+            )
+            .map(drop),
+            Scope::Volume => invoke(
+                port,
+                "player.set_volume",
+                serde_json::to_value(PlayerVolume {
+                    volume: f64::from(before.volume),
+                })
+                .unwrap_or(Value::Null),
+            )
+            .map(drop),
             Scope::Like => match before.urn() {
                 Some(urn) => invoke(
                     port,
                     "library.like",
-                    json!({"urn": urn, "on": before.liked}),
+                    serde_json::to_value(LibraryToggle {
+                        urn: urn.to_owned(),
+                        on: before.liked,
+                    })
+                    .unwrap_or(Value::Null),
                 )
                 .map(drop),
                 None => Ok(()),
             },
-            Scope::Shuffle => {
-                invoke(port, "player.set_shuffle", json!({"on": before.shuffle})).map(drop)
-            }
+            Scope::Shuffle => invoke(
+                port,
+                "player.set_shuffle",
+                serde_json::to_value(PlayerShuffle { on: before.shuffle }).unwrap_or(Value::Null),
+            )
+            .map(drop),
             Scope::Repeat => invoke(
                 port,
                 "player.set_repeat",
-                json!({"mode": before.repeat.name()}),
+                serde_json::to_value(PlayerRepeat {
+                    mode: match before.repeat {
+                        Repeat::Off => RepeatMode::Off,
+                        Repeat::One => RepeatMode::One,
+                        Repeat::All => RepeatMode::All,
+                    },
+                })
+                .unwrap_or(Value::Null),
             )
             .map(drop),
         };

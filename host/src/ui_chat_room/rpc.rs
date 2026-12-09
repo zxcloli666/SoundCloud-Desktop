@@ -3,8 +3,11 @@ use std::sync::PoisonError;
 use sc_app::{App, Builder};
 use sc_chat::Millis;
 use sc_rooms::rules::clean_title;
+use sc_rooms::{
+    RoomBoolArgs, RoomImagesArgs, RoomMemberArgs, RoomModeratorArgs, RoomMuteArgs,
+    RoomSlowModeArgs, RoomTitleArgs, RoomVisibilityArgs,
+};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_chat::build_devices::now_ms;
 use crate::ui_shell::{ToastTone, push_toast};
@@ -64,7 +67,7 @@ async fn rename(app: App, args: RoomRenameArgs) -> Result<(), RpcError> {
     ctrl.sync_header(&app);
     ctrl.wake_clock();
     if let Err(err) = app
-        .dispatch("rooms.rename", json!({ "title": cleaned }))
+        .dispatch_args("rooms.rename", RoomTitleArgs { title: cleaned })
         .await
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
@@ -84,7 +87,12 @@ async fn set_public(app: App, args: RoomPublicArgs) -> Result<(), RpcError> {
     }
     ctrl.sync_header(&app);
     let res = app
-        .dispatch("rooms.set_public", json!({ "public": args.public }))
+        .dispatch_args(
+            "rooms.set_public",
+            RoomVisibilityArgs {
+                public: args.public,
+            },
+        )
         .await;
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
@@ -110,7 +118,7 @@ async fn set_chat(app: App, args: RoomRuleBoolArgs) -> Result<(), RpcError> {
     ctrl.sync_rules(&app);
     ctrl.wake_clock();
     if let Err(err) = app
-        .dispatch("rooms.set_chat_enabled", json!({ "on": args.on }))
+        .dispatch_args("rooms.set_chat_enabled", RoomBoolArgs { on: args.on })
         .await
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
@@ -134,7 +142,7 @@ async fn set_links(app: App, args: RoomRuleBoolArgs) -> Result<(), RpcError> {
     ctrl.sync_rules(&app);
     ctrl.wake_clock();
     if let Err(err) = app
-        .dispatch("rooms.set_links", json!({ "on": args.on }))
+        .dispatch_args("rooms.set_links", RoomBoolArgs { on: args.on })
         .await
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
@@ -158,7 +166,12 @@ async fn set_slow(app: App, args: RoomSlowArgs) -> Result<(), RpcError> {
     ctrl.sync_rules(&app);
     ctrl.wake_clock();
     if let Err(err) = app
-        .dispatch("rooms.set_slow_mode", json!({ "seconds": args.seconds }))
+        .dispatch_args(
+            "rooms.set_slow_mode",
+            RoomSlowModeArgs {
+                seconds: args.seconds,
+            },
+        )
         .await
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
@@ -183,7 +196,12 @@ async fn set_images(app: App, args: RoomImagesPolicyArgs) -> Result<(), RpcError
     ctrl.sync_rules(&app);
     ctrl.wake_clock();
     let res = app
-        .dispatch("rooms.set_images", json!({ "policy": args.policy }))
+        .dispatch_args(
+            "rooms.set_images",
+            RoomImagesArgs {
+                policy: args.policy,
+            },
+        )
         .await;
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
@@ -201,9 +219,12 @@ async fn set_images(app: App, args: RoomImagesPolicyArgs) -> Result<(), RpcError
 
 async fn member_mute(app: App, args: RoomMemberMuteArgs) -> Result<(), RpcError> {
     if let Err(err) = app
-        .dispatch(
+        .dispatch_args(
             "rooms.mute",
-            json!({ "userId": args.user_id, "seconds": args.seconds }),
+            RoomMuteArgs {
+                user_id: args.user_id,
+                seconds: args.seconds,
+            },
         )
         .await
     {
@@ -214,9 +235,12 @@ async fn member_mute(app: App, args: RoomMemberMuteArgs) -> Result<(), RpcError>
 
 async fn member_mod(app: App, args: RoomMemberModArgs) -> Result<(), RpcError> {
     if let Err(err) = app
-        .dispatch(
+        .dispatch_args(
             "rooms.set_moderator",
-            json!({ "userId": args.user_id, "on": args.on }),
+            RoomModeratorArgs {
+                user_id: args.user_id,
+                on: args.on,
+            },
         )
         .await
     {
@@ -227,7 +251,12 @@ async fn member_mod(app: App, args: RoomMemberModArgs) -> Result<(), RpcError> {
 
 async fn member_kick(app: App, args: RoomMemberIdArgs) -> Result<(), RpcError> {
     if let Err(err) = app
-        .dispatch("rooms.kick", json!({ "userId": args.user_id }))
+        .dispatch_args(
+            "rooms.kick",
+            RoomMemberArgs {
+                user_id: args.user_id,
+            },
+        )
         .await
     {
         toast_room_err(&app, &err);
@@ -237,7 +266,12 @@ async fn member_kick(app: App, args: RoomMemberIdArgs) -> Result<(), RpcError> {
 
 async fn member_ban(app: App, args: RoomMemberIdArgs) -> Result<(), RpcError> {
     if let Err(err) = app
-        .dispatch("rooms.ban", json!({ "userId": args.user_id }))
+        .dispatch_args(
+            "rooms.ban",
+            RoomMemberArgs {
+                user_id: args.user_id,
+            },
+        )
         .await
     {
         toast_room_err(&app, &err);

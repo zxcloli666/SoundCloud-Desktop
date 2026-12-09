@@ -2,9 +2,9 @@ use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
 use sc_chat::ConversationKind;
-use sc_chat_app::{CONV_FAMILY, ChatConv};
+use sc_chat_app::{CONV_FAMILY, ChatConv, ChatConvArg, ChatUserArg};
+use sc_news::NewsActArgs;
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_shell::{ToastTone, push_toast};
 
@@ -55,9 +55,12 @@ async fn news_act(app: App, arg: ChatNewsActArg) -> Result<(), RpcError> {
         ctrl.sync_shell(&app);
     }
     let res = app
-        .dispatch(
+        .dispatch_args(
             "news.act",
-            json!({ "itemId": arg.item_id, "actionId": arg.action_id }),
+            NewsActArgs {
+                item_id: arg.item_id,
+                action_id: arg.action_id,
+            },
         )
         .await;
     let failed = match res {
@@ -123,7 +126,7 @@ async fn request_act(app: App, arg: ChatRequestActArg) -> Result<bool, RpcError>
     let closed = match arg.action {
         ChatRequestAction::Accept => {
             if let Err(err) = app
-                .dispatch("chat.accept", json!({ "conv": arg.conv }))
+                .dispatch_args("chat.accept", ChatConvArg { conv: arg.conv })
                 .await
             {
                 push_chat_error(&app, &err.message);
@@ -131,12 +134,12 @@ async fn request_act(app: App, arg: ChatRequestActArg) -> Result<bool, RpcError>
             false
         }
         ChatRequestAction::Decline => match app
-            .dispatch("chat.decline", json!({ "conv": arg.conv }))
+            .dispatch_args("chat.decline", ChatConvArg { conv: arg.conv })
             .await
         {
             Ok(_) => {
                 let _ = app
-                    .dispatch("chat.dock_close_tab", json!({ "conv": arg.conv }))
+                    .dispatch_args("chat.dock_close_tab", ChatConvArg { conv: arg.conv })
                     .await;
                 true
             }
@@ -156,14 +159,17 @@ async fn request_act(app: App, arg: ChatRequestActArg) -> Result<bool, RpcError>
                 }
                 return Ok(false);
             };
-            match app.dispatch("chat.block", json!({ "userId": peer })).await {
+            match app
+                .dispatch_args("chat.block", ChatUserArg { user_id: peer })
+                .await
+            {
                 Ok(_) => match app
-                    .dispatch("chat.decline", json!({ "conv": arg.conv }))
+                    .dispatch_args("chat.decline", ChatConvArg { conv: arg.conv })
                     .await
                 {
                     Ok(_) => {
                         let _ = app
-                            .dispatch("chat.dock_close_tab", json!({ "conv": arg.conv }))
+                            .dispatch_args("chat.dock_close_tab", ChatConvArg { conv: arg.conv })
                             .await;
                         true
                     }

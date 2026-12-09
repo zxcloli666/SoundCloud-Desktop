@@ -4,12 +4,14 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use sc_api::Api;
 use sc_app::App;
-use sc_cache::{Ask, Cache, Entry, PlaybackQuality, Priority};
+use sc_cache::{Ask, Cache, Entry, LimitArgs, PlaybackQuality, Priority, PurgeArgs};
 use sc_local::{Local, LocalPlayScope};
 use sc_model::Track;
 use sc_player::Player;
 use sc_rpc::RpcError;
-use serde_json::json;
+use sc_settings::SettingsHandle;
+
+use crate::ui_shell::{ToastTone, push_toast};
 
 use super::args::{
     OfflineClearArgs, OfflineLimitArgs, OfflinePlayArgs, OfflineReorderArgs, OfflineUrnArgs,
@@ -188,21 +190,32 @@ pub(crate) async fn clear_cache(app: App, args: OfflineClearArgs) -> Result<(), 
 }
 
 pub(crate) async fn set_limit(app: App, args: OfflineLimitArgs) -> Result<(), RpcError> {
-    let _ = app
-        .dispatch(
-            "settings.patch",
-            json!({ "audioCacheLimitMB": args.limit_mb }),
-        )
-        .await?;
+    app.state::<SettingsHandle>()
+        .update(|s| {
+            s.audio_cache_limit_mb = args.limit_mb;
+            Ok(())
+        })
+        .map_err(|msg| RpcError::new(RpcError::BAD_ARGS, msg))?;
     if args.limit_mb > 0 {
-        let _ = app
-            .dispatch(
+        if app
+            .dispatch_args(
                 "cache.enforce_limit",
-                json!({ "limitMb": args.limit_mb as u64 }),
+                LimitArgs {
+                    limit_mb: args.limit_mb as u64,
+                },
             )
-            .await;
-    } else if args.limit_mb < 0 {
-        let _ = app.dispatch("cache.purge_played", json!(null)).await;
+            .await
+            .is_err()
+        {
+            push_toast(&app, ToastTone::Bad, "cache.clear_failed", None);
+        }
+    } else if args.limit_mb < 0
+        && app
+            .dispatch_args("cache.purge_played", PurgeArgs { keep_urn: None })
+            .await
+            .is_err()
+    {
+        push_toast(&app, ToastTone::Bad, "cache.clear_failed", None);
     }
     app.state::<OfflineController>()
         .refresh_inventory(&app)

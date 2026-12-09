@@ -26,7 +26,7 @@ pub struct StorageLocationInfo {
     pub progress: Option<StorageRelocateProgress>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename_all = "camelCase")]
 pub struct StorageRelocateArgs {

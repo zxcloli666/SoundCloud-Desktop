@@ -1,10 +1,9 @@
 use sc_app::Store;
-use sc_library::OWNED_KEY;
 use sc_model::Playlist;
 use scd_settings::DesktopSettings;
 use serde_json::Value;
 
-use super::track_meta::{is_online, item, push_group};
+use super::track_meta::{is_online, is_owned_playlist, item, push_group};
 use super::types::{
     ContextMenuGroup, ContextMenuHeader, ContextMenuView, MenuIcon, OpenPlaylistMenuArgs,
 };
@@ -137,13 +136,6 @@ pub(crate) fn build_playlist_menu(
         },
         groups,
     })
-}
-
-fn is_owned_playlist(store: &Store, urn: &str) -> bool {
-    store
-        .get(OWNED_KEY)
-        .and_then(|s| s.value.as_array().cloned())
-        .is_some_and(|arr| arr.iter().any(|v| v.as_str() == Some(urn)))
 }
 
 fn find_in_list_slice(

@@ -12,7 +12,7 @@ pub struct HotkeysSuspendArgs {
     pub suspended: bool,
 }
 
-#[derive(Debug, Clone, Deserialize, TS)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct HotkeysValidateArgs {
     #[serde(default)]

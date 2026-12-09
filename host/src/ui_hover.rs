@@ -2,13 +2,13 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use sc_app::{App, Builder, Store};
-use sc_cache::Cache;
+use sc_cache::{Ask, Cache, PlaybackQuality};
 use sc_model::Track;
-use sc_player::NOW_KEY;
+use sc_player::{NOW_KEY, PlayerPreviewKind, PlayerPreviewPlay, PlayerPreviewStop};
 use sc_rpc::RpcError;
 use sc_settings::SettingsHandle;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::Value;
 use tokio::task::AbortHandle;
 use ts_rs::TS;
 
@@ -109,21 +109,26 @@ pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, 
                 .scd_meta
                 .as_ref()
                 .and_then(|m| m.storage_quality)
-                .and_then(|q| serde_json::to_value(q).ok());
+                .and_then(|q| serde_json::to_value(q).ok())
+                .and_then(|v| v.as_str().and_then(PlaybackQuality::parse));
             let _ = app_bg
-                .dispatch(
+                .dispatch_args(
                     "preview.play",
-                    json!({
-                        "urn": urn_bg,
-                        "kind": "hover",
-                        "startMs": start_ms,
-                        "endMs": end_ms,
-                        "fadeInMs": 200,
-                        "crossfadeMs": 0,
-                        "durationMs": track.full_duration.unwrap_or(track.duration),
-                        "storageQuality": storage_quality,
-                        "quality": null,
-                    }),
+                    PlayerPreviewPlay {
+                        urn: urn_bg,
+                        kind: PlayerPreviewKind::Hover,
+                        start_ms,
+                        end_ms: Some(end_ms),
+                        fade_in_ms: Some(200),
+                        crossfade_ms: 0,
+                        ask: Ask {
+                            duration_ms: Some(u64::from(
+                                track.full_duration.unwrap_or(track.duration),
+                            )),
+                            storage_quality,
+                            quality: None,
+                        },
+                    },
                 )
                 .await;
         })
@@ -135,9 +140,12 @@ pub(crate) async fn stop_hover(app: &App, hard: bool) {
     app.state::<HoverController>().set_task(None);
     let fade_ms = if hard { 0 } else { 500 };
     let _ = app
-        .dispatch(
+        .dispatch_args(
             "preview.stop",
-            json!({ "fadeMs": fade_ms, "kind": "hover" }),
+            PlayerPreviewStop {
+                fade_ms,
+                kind: Some(PlayerPreviewKind::Hover),
+            },
         )
         .await;
 }

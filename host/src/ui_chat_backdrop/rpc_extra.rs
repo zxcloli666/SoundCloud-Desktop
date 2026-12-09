@@ -1,9 +1,14 @@
 use std::sync::PoisonError;
 
 use sc_app::App;
-use sc_chat::Millis;
+use sc_chat::{ConvId, Millis, MineOrder};
+use sc_chat_app::{
+    ChatBackdropArg, ChatBackdropReportArg, ChatBackdropStoredArg, ChatHideArg, ChatStorageArg,
+};
+use sc_rooms::{RoomBackdropReportArg, RoomBackdropStoredArg};
 use sc_rpc::RpcError;
-use serde_json::{Value, json};
+use serde_json::Value;
+use uuid::Uuid;
 
 use crate::ui_chat::build_devices::now_ms;
 use crate::ui_shell::{ToastTone, push_toast};
@@ -25,7 +30,13 @@ pub(crate) async fn stored_open(app: App, _: ()) -> Result<(), RpcError> {
         local.stored_open = true;
     }
     let _ = app
-        .dispatch("chat.storage_open", json!({ "order": "new", "conv": null }))
+        .dispatch_args(
+            "chat.storage_open",
+            ChatStorageArg {
+                order: MineOrder::New,
+                conv: None,
+            },
+        )
         .await;
     ctrl.sync_dialog(&app);
     ctrl.sync_stored(&app);
@@ -65,18 +76,33 @@ pub(crate) async fn stored_pick(app: App, args: BackdropStoredPickArgs) -> Resul
     ctrl.sync_dialog(&app);
     ctrl.sync_stored(&app);
 
-    let res = if let Some(cid) = scope {
-        app.dispatch(
-            "chat.backdrop_stored",
-            json!({ "conv": cid, "source": args.source, "mediaId": args.media_id }),
-        )
-        .await
-    } else {
-        app.dispatch(
-            "rooms.backdrop_stored",
-            json!({ "source": args.source, "mediaId": args.media_id }),
-        )
-        .await
+    let res = match (args.source.parse::<ConvId>(), args.media_id.parse::<Uuid>()) {
+        (Ok(source), Ok(media_id)) => {
+            if let Some(cid) = scope {
+                match cid.parse::<ConvId>() {
+                    Ok(conv) => {
+                        app.dispatch_args(
+                            "chat.backdrop_stored",
+                            ChatBackdropStoredArg {
+                                conv,
+                                source,
+                                media_id,
+                            },
+                        )
+                        .await
+                    }
+                    Err(err) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+                }
+            } else {
+                app.dispatch_args(
+                    "rooms.backdrop_stored",
+                    RoomBackdropStoredArg { source, media_id },
+                )
+                .await
+            }
+        }
+        (Err(err), _) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+        (_, Err(err)) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
     };
     if let Err(err) = res {
         record_rpc_error(&ctrl, conv_id.as_deref(), &err, true);
@@ -91,12 +117,17 @@ pub(crate) async fn stored_pick(app: App, args: BackdropStoredPickArgs) -> Resul
 
 pub(crate) async fn toggle_hide(app: App, args: BackdropHideArgs) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatBackdropUiController>().clone();
-    let _ = app
-        .dispatch(
-            "chat.backdrop_hide",
-            json!({ "conv": args.conv, "hidden": args.hidden }),
-        )
-        .await;
+    if let Ok(conv) = args.conv.parse::<ConvId>() {
+        let _ = app
+            .dispatch_args(
+                "chat.backdrop_hide",
+                ChatHideArg {
+                    conv,
+                    hidden: args.hidden,
+                },
+            )
+            .await;
+    }
     ctrl.sync_layer(&app, &args.conv);
     ctrl.sync_dialog(&app);
     Ok(())
@@ -104,14 +135,14 @@ pub(crate) async fn toggle_hide(app: App, args: BackdropHideArgs) -> Result<(), 
 
 pub(crate) async fn clear_public(app: App, args: BackdropConvArgs) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatBackdropUiController>().clone();
-    if app
-        .dispatch(
-            "chat.backdrop_set",
-            json!({ "conv": args.conv, "key": null }),
-        )
-        .await
-        .is_err()
-    {
+    let res = match args.conv.parse::<ConvId>() {
+        Ok(conv) => {
+            app.dispatch_args("chat.backdrop_set", ChatBackdropArg { conv, key: None })
+                .await
+        }
+        Err(err) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+    };
+    if res.is_err() {
         push_toast(&app, ToastTone::Bad, "chat.backdrop.errors.generic", None);
     }
     ctrl.sync_layer(&app, &args.conv);
@@ -135,18 +166,37 @@ pub(crate) async fn report_send(app: App, args: BackdropReportSendArgs) -> Resul
         .comment
         .map(|s| s.trim().to_owned())
         .filter(|s| !s.is_empty());
-    let res = if let Some(cid) = scope {
-        app.dispatch(
-            "chat.backdrop_report",
-            json!({ "conv": cid, "mediaId": media_id, "reason": args.reason, "comment": comment }),
-        )
-        .await
-    } else {
-        app.dispatch(
-            "rooms.backdrop_report",
-            json!({ "mediaId": media_id, "reason": args.reason, "comment": comment }),
-        )
-        .await
+    let res = match media_id.parse::<Uuid>() {
+        Ok(media_id) => {
+            if let Some(cid) = scope {
+                match cid.parse::<ConvId>() {
+                    Ok(conv) => {
+                        app.dispatch_args(
+                            "chat.backdrop_report",
+                            ChatBackdropReportArg {
+                                conv,
+                                media_id,
+                                reason: args.reason,
+                                comment,
+                            },
+                        )
+                        .await
+                    }
+                    Err(err) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+                }
+            } else {
+                app.dispatch_args(
+                    "rooms.backdrop_report",
+                    RoomBackdropReportArg {
+                        media_id,
+                        reason: args.reason,
+                        comment,
+                    },
+                )
+                .await
+            }
+        }
+        Err(err) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
     };
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);

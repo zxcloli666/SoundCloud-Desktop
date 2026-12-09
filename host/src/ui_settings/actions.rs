@@ -1,8 +1,10 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{App, Builder, Slice};
+use sc_player::PlayerOutputSet;
 use sc_rpc::RpcError;
-use serde_json::{Value, json};
+use scd_autostart::{AutostartSetEnabledArgs, AutostartSetMinimizedArgs};
+use serde_json::Value;
 
 use crate::ui_shell::{ToastTone, push_toast};
 
@@ -87,7 +89,12 @@ async fn set_output(app: App, args: SettingsOutputArgs) -> Result<(), RpcError> 
         return Ok(());
     }
     let result = app
-        .dispatch("output.set", json!({ "device": args.device }))
+        .dispatch_args(
+            "output.set",
+            PlayerOutputSet {
+                device: args.device,
+            },
+        )
         .await;
     ctl.edit(|s| s.output_switching = false);
     match result {
@@ -115,9 +122,12 @@ async fn set_autostart(app: App, args: SettingsAutostartArgs) -> Result<(), RpcE
         return Ok(());
     }
     let result = app
-        .dispatch(
+        .dispatch_args(
             "autostart.set_enabled",
-            json!({ "enabled": args.enabled, "reason": args.reason }),
+            AutostartSetEnabledArgs {
+                enabled: args.enabled,
+                reason: args.reason.unwrap_or_default(),
+            },
         )
         .await;
     ctl.edit(|s| s.autostart_saving = false);
@@ -147,9 +157,11 @@ async fn set_autostart_min(app: App, args: SettingsAutostartMinArgs) -> Result<(
         return Ok(());
     }
     let result = app
-        .dispatch(
+        .dispatch_args(
             "autostart.set_minimized",
-            json!({ "startMinimized": args.start_minimized }),
+            AutostartSetMinimizedArgs {
+                start_minimized: args.start_minimized,
+            },
         )
         .await;
     ctl.edit(|s| s.autostart_saving = false);

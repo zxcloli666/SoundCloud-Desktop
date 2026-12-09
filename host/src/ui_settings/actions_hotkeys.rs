@@ -1,7 +1,9 @@
 use sc_app::App;
 use sc_rpc::RpcError;
-use scd_hotkeys::{ChordProblem, HotkeyAction, HotkeysValidation};
-use serde_json::{Value, json};
+use scd_hotkeys::{ChordProblem, HotkeyAction, HotkeysValidateArgs, HotkeysValidation};
+use scd_settings::HotkeyArgs;
+use scd_storage::StorageRelocateArgs;
+use serde_json::Value;
 
 use crate::ui_shell::{ToastTone, push_toast};
 
@@ -20,9 +22,12 @@ pub(crate) async fn forget_storage(app: App, _: ()) -> Result<(), RpcError> {
         return Ok(());
     }
     let res = app
-        .dispatch(
+        .dispatch_args(
             "storage.relocate",
-            json!({ "target": null, "moveFiles": false }),
+            StorageRelocateArgs {
+                target: None,
+                move_files: false,
+            },
         )
         .await;
     match res {
@@ -45,16 +50,17 @@ pub(crate) async fn record_hotkey(
 ) -> Result<bool, RpcError> {
     let ctl = app.state::<ActionsController>().clone();
     let val = app
-        .dispatch(
+        .dispatch_args(
             "hotkeys.validate",
-            json!({
-                "code": args.code,
-                "ctrl": args.ctrl,
-                "alt": args.alt,
-                "shift": args.shift,
-                "meta": args.meta,
-                "excludeAction": args.action,
-            }),
+            HotkeysValidateArgs {
+                accelerator: None,
+                code: Some(args.code),
+                ctrl: Some(args.ctrl),
+                alt: Some(args.alt),
+                shift: Some(args.shift),
+                meta: Some(args.meta),
+                exclude_action: Some(args.action),
+            },
         )
         .await?;
     let parsed: HotkeysValidation =
@@ -96,9 +102,12 @@ async fn save_hotkey_inner(
         }
     });
     let res = app
-        .dispatch(
+        .dispatch_args(
             "settings.desktop_set_global_hotkey",
-            json!({ "action": action, "accelerator": accelerator }),
+            HotkeyArgs {
+                action,
+                accelerator,
+            },
         )
         .await;
     match res {

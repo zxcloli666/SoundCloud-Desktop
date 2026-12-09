@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use sc_app::{App, Change, Event};
-use sc_library::Library;
+use sc_library::{Library, LibraryList};
 use sc_player::{Player, RepeatMode, SavedQueue};
 use sc_settings::{Language, SettingsHandle};
 use serde_json::Value;
@@ -41,10 +41,8 @@ pub struct AppBridge {
 impl AppBridge {
     pub fn from_app(app: App, catalog: Option<CatalogLink>, open_news: Option<Event<()>>) -> Self {
         let rt = app.runtime().clone();
-        let (player, library) = (
-            Some(app.state::<Player>().clone()),
-            Some(app.state::<Library>().clone()),
-        );
+        let player = Some(app.state::<Player>().clone());
+        let library = Some(app.state::<Library>().clone());
         Self {
             app,
             rt,
@@ -130,14 +128,7 @@ impl Port for AppBridge {
             .as_ref()
             .is_some_and(|track| track.user_favorite == Some(true))
             || reaction.liked;
-        let tracks = player.tracks();
-        let start = queue.index.map_or(0, |index| index + 1);
-        let up_next = tracks
-            .iter()
-            .skip(start)
-            .take(UP_NEXT_LIMIT)
-            .map(|track| brief(track))
-            .collect();
+        let up_next = self.up_next(UP_NEXT_LIMIT);
         let app_language = lang_code(self.app.state::<SettingsHandle>().read(|s| s.language));
         View {
             track: current.as_deref().map(brief),
@@ -182,15 +173,19 @@ impl Port for AppBridge {
     }
 
     fn enqueue(&self, key: Value) -> bool {
-        self.call("library.queue", serde_json::json!({"key": key}))
-            .is_ok_and(|queued| queued == Value::Bool(true))
+        serde_json::from_value(key).is_ok_and(|key| {
+            self.rt
+                .block_on(self.app.dispatch_args("library.queue", LibraryList { key }))
+                .is_ok_and(|queued| queued == Value::Bool(true))
+        })
     }
 
     fn open_news(&self) -> bool {
-        if !self.app.has_method("news.refresh") {
-            return false;
-        }
-        let Some(event) = &self.open_news else {
+        let Some(event) = self
+            .open_news
+            .as_ref()
+            .filter(|_| self.app.has_method("news.refresh"))
+        else {
             return false;
         };
         event.emit(&());
@@ -269,14 +264,13 @@ impl Port for AppBridge {
         let Some(player) = &self.player else {
             return up_next_from_slices(|key| self.slice(key), limit);
         };
-        let queue = player.queue();
-        let tracks = player.tracks();
-        let start = queue.index.map_or(0, |index| index + 1);
-        tracks
+        let start = player.queue().index.map_or(0, |index| index + 1);
+        player
+            .tracks()
             .iter()
             .skip(start)
             .take(limit)
-            .map(|track| brief(track))
+            .map(|t| brief(t))
             .collect()
     }
 
@@ -287,12 +281,12 @@ impl Port for AppBridge {
                 .rt
                 .block_on(library.all_liked())
                 .ok()
-                .map(|liked| listed(&liked.tracks)),
+                .map(|l| listed(&l.tracks)),
             "superlikes" => self
                 .rt
                 .block_on(library.all_superlikes())
                 .ok()
-                .map(|tracks| listed(&tracks)),
+                .map(|t| listed(&t)),
             _ => None,
         }
     }

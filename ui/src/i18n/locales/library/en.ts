@@ -138,6 +138,8 @@ export const libraryEn = {
   libSuperRemoveFailed: 'Could not remove superlike',
   plReordered: 'Track order saved',
   plReorderFailed: 'Could not restore track order',
+  plRemoveFailed: 'Could not remove track from playlist',
+  libMoveFailed: 'Could not move track',
   releasesOpen: 'Open',
 } as const;
 

@@ -1,10 +1,13 @@
 use std::time::Duration;
 
 use sc_app::App;
+use sc_cache::Ask;
 use sc_palette::Palette;
-use sc_player::PREVIEW_KEY;
+use sc_player::{PREVIEW_KEY, PlayerPreviewKind, PlayerPreviewPlay};
+use sc_video::VideoUrlArgs;
 use sc_waveform::Waveform;
-use serde_json::{Value, json};
+use serde::Serialize;
+use serde_json::Value;
 use tokio::task::AbortHandle;
 
 use super::build::RawMoment;
@@ -68,25 +71,29 @@ pub(crate) fn spawn_play(
     app.runtime()
         .spawn(async move {
             let res = app_bg
-                .dispatch(
+                .dispatch_args(
                     "preview.play",
-                    json!({
-                        "urn": item.urn,
-                        "kind": "moment",
-                        "startMs": item.start_ms,
-                        "endMs": item.start_ms + item.length_ms,
-                        "fadeInMs": 300,
-                        "crossfadeMs": crossfade_ms,
-                        "durationMs": item.duration_ms,
-                        "storageQuality": null,
-                        "quality": null,
-                    }),
+                    PlayerPreviewPlay {
+                        urn: item.urn.clone(),
+                        kind: PlayerPreviewKind::Moment,
+                        start_ms: item.start_ms,
+                        end_ms: Some(item.start_ms + item.length_ms),
+                        fade_in_ms: Some(300),
+                        crossfade_ms,
+                        ask: Ask {
+                            duration_ms: Some(item.duration_ms),
+                            storage_quality: None,
+                            quality: None,
+                        },
+                    },
                 )
                 .await;
             if res.is_ok() {
                 this.finish_loading(&app_bg, &item.urn);
                 for url in next_videos {
-                    let _ = app_bg.dispatch("video.ahead", json!({ "url": url })).await;
+                    let _ = app_bg
+                        .dispatch_args("video.ahead", VideoUrlArgs { url })
+                        .await;
                 }
             } else {
                 this.mark_failed(&app_bg, item.urn.clone());
@@ -127,9 +134,9 @@ pub(crate) fn current_share(app: &App, item: &RawMoment) -> f64 {
     (pos as f64 / item.length_ms as f64).clamp(0.0, 1.0)
 }
 
-pub(crate) fn dispatch_bg(app: &App, rpc: &'static str, args: Value) {
+pub(crate) fn dispatch_bg<A: Serialize + Send + 'static>(app: &App, rpc: &'static str, args: A) {
     let app_bg = app.clone();
     app.runtime().spawn(async move {
-        let _ = app_bg.dispatch(rpc, args).await;
+        let _ = app_bg.dispatch_args(rpc, args).await;
     });
 }

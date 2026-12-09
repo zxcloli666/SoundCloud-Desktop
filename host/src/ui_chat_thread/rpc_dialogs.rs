@@ -1,9 +1,9 @@
 use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
-use sc_chat_app::MessageActions;
+use sc_chat::{ClientId, ConvId};
+use sc_chat_app::{ChatDeleteArg, ChatForwardArg, ChatMessageArg, MessageActions};
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_chat::time::classify_chat_error;
 use crate::ui_shell::{ToastTone, push_toast};
@@ -26,9 +26,12 @@ pub(crate) fn register_methods(app: &mut Builder) {
 
 async fn msg_delete_open(app: App, arg: ChatMsgTargetArg) -> Result<(), RpcError> {
     let acts = app
-        .dispatch(
+        .dispatch_args(
             "chat.actions",
-            json!({ "conv": arg.conv, "clientId": arg.client_id }),
+            ChatMessageArg {
+                conv: arg.conv,
+                client_id: arg.client_id,
+            },
         )
         .await
         .ok()
@@ -83,12 +86,21 @@ async fn msg_delete_confirm(app: App, arg: ChatMsgDeleteConfirmArg) -> Result<bo
     if app.drawing() {
         ctrl.sync_modals(&app);
     }
-    let res = app
-        .dispatch(
-            "chat.delete",
-            json!({ "conv": conv_id, "clientIds": [client_id], "forAll": arg.for_all }),
-        )
-        .await;
+    let res = match (conv_id.parse::<ConvId>(), client_id.parse::<ClientId>()) {
+        (Ok(conv), Ok(cid)) => {
+            app.dispatch_args(
+                "chat.delete",
+                ChatDeleteArg {
+                    conv,
+                    client_ids: vec![cid],
+                    for_all: arg.for_all,
+                },
+            )
+            .await
+        }
+        (Err(err), _) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+        (_, Err(err)) => Err(RpcError::new(RpcError::BAD_ARGS, err.to_string())),
+    };
     match res {
         Ok(_) => {
             {
@@ -208,13 +220,23 @@ async fn msg_forward_send(app: App, _: ()) -> Result<bool, RpcError> {
     }
     let mut sent = 0usize;
     let mut failed = Vec::new();
+    let parsed_from = from_conv.parse::<ConvId>();
+    let parsed_cid = client_id.parse::<ClientId>();
     for to in targets {
-        let res = app
-            .dispatch(
-                "chat.forward",
-                json!({ "from": from_conv, "clientIds": [client_id], "to": to }),
-            )
-            .await;
+        let res = match (&parsed_from, &parsed_cid, to.parse::<ConvId>()) {
+            (Ok(from), Ok(cid), Ok(to_id)) => {
+                app.dispatch_args(
+                    "chat.forward",
+                    ChatForwardArg {
+                        from: *from,
+                        client_ids: vec![*cid],
+                        to: to_id,
+                    },
+                )
+                .await
+            }
+            _ => Err(RpcError::new(RpcError::BAD_ARGS, "invalid id")),
+        };
         if res.is_ok() {
             sent += 1;
         } else {

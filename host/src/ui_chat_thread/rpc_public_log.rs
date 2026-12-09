@@ -1,10 +1,9 @@
 use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
-use sc_chat_app::PublicAction;
+use sc_chat_app::{ChatLogArg, ChatModerateArg, PublicAction};
 use sc_chat_runtime::PublicLog;
 use sc_rpc::RpcError;
-use serde_json::json;
 
 use crate::ui_shell::{ToastTone, push_toast};
 
@@ -60,7 +59,7 @@ async fn fetch_log_page(
     reset: bool,
 ) {
     let res = app
-        .dispatch("chat.public_log", json!({ "before": before }))
+        .dispatch_args("chat.public_log", ChatLogArg { before })
         .await
         .ok()
         .and_then(|v| serde_json::from_value::<PublicLog>(v).ok());
@@ -104,9 +103,12 @@ async fn log_lift(app: App, arg: ChatPublicLogLiftArg) -> Result<bool, RpcError>
         PublicAction::Unmute
     };
     let res = app
-        .dispatch(
+        .dispatch_args(
             "chat.public_moderate",
-            json!({ "userId": arg.user_id, "action": action }),
+            ChatModerateArg {
+                user_id: arg.user_id,
+                action,
+            },
         )
         .await;
     {

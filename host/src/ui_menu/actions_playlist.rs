@@ -5,6 +5,7 @@ use sc_rpc::RpcError;
 use scd_settings::{DesktopSettings, DesktopSettingsHandle, PinnedPlaylist};
 use serde_json::Value;
 
+use crate::ui_chat_thread::ChatShareOpenUrnArg;
 use crate::ui_collection::save::start_bulk_cache;
 use crate::ui_search::encode_uri;
 use crate::ui_shell::{ToastTone, push_toast};
@@ -111,12 +112,15 @@ pub(crate) async fn run_playlist_action(
             });
         }
         "pl_send_to_chat" => {
-            let _ = app
-                .dispatch(
+            let res = app
+                .dispatch_args(
                     "ui.chat_share_open_playlist",
-                    serde_json::json!({ "urn": info.urn }),
+                    ChatShareOpenUrnArg { urn: info.urn },
                 )
                 .await;
+            if res.is_err() {
+                push_toast(app, ToastTone::Bad, "chat.error.generic", None);
+            }
         }
         _ => {}
     }

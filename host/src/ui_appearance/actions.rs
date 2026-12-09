@@ -1,11 +1,12 @@
 use sc_app::{App, Builder};
 use sc_rpc::RpcError;
+use scd_boot::RenderModeSetArgs;
 use scd_settings::{
     DesktopSettingsHandle, LayoutScope, move_entry, place_button, resolve_scope, toggle_entry,
 };
 use scd_themes::ThemesHandle;
 use scd_wallpaper::WallpaperHandle;
-use serde_json::json;
+use serde_json::Value;
 
 use crate::ui_shell::{ToastTone, push_toast};
 
@@ -245,7 +246,12 @@ async fn render_mode_set(app: App, args: AppearanceRenderModeArgs) -> Result<boo
     let controller = app.state::<AppearanceController>().clone();
     controller.update_actions(|a| a.render_mode_saving = true);
     let res = app
-        .dispatch("render_mode.set", json!({ "software": args.software }))
+        .dispatch_args(
+            "render_mode.set",
+            RenderModeSetArgs {
+                software_rendering: args.software,
+            },
+        )
         .await;
     controller.update_actions(|a| a.render_mode_saving = false);
     if res.is_err() {
@@ -258,7 +264,7 @@ async fn render_mode_set(app: App, args: AppearanceRenderModeArgs) -> Result<boo
 async fn render_mode_restart(app: App, _: ()) -> Result<bool, RpcError> {
     let controller = app.state::<AppearanceController>().clone();
     controller.update_actions(|a| a.render_mode_restarting = true);
-    let res = app.dispatch("render_mode.restart", json!(null)).await;
+    let res = app.dispatch("render_mode.restart", Value::Null).await;
     controller.update_actions(|a| a.render_mode_restarting = false);
     if res.is_err() {
         push_toast(&app, ToastTone::Bad, "render_mode.failed", None);
