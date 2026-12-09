@@ -62,6 +62,27 @@ fn preview_phase(store: &sc_app::Store) -> String {
         .unwrap_or_default()
 }
 
+async fn stays_idle(store: &sc_app::Store) -> bool {
+    let mut idle = false;
+    for _ in 0..500 {
+        if preview_phase(store) == "idle" {
+            idle = true;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(2)).await;
+    }
+    if !idle {
+        return false;
+    }
+    for _ in 0..50 {
+        tokio::time::sleep(Duration::from_millis(2)).await;
+        if preview_phase(store) != "idle" {
+            return false;
+        }
+    }
+    true
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn moment_never_plays_after_the_page_was_left() {
     let api = Server::start(moments_answer).await;
@@ -105,8 +126,7 @@ async fn moment_never_plays_after_the_page_was_left() {
         let down = tokio::spawn(mount(app.clone(), false));
         let _ = tokio::join!(up, down);
         mount(app.clone(), false).await;
-        tokio::time::sleep(Duration::from_millis(40)).await;
-        if preview_phase(&store) != "idle" {
+        if !stays_idle(&store).await {
             leaked += 1;
             mount(app.clone(), true).await;
             mount(app.clone(), false).await;
