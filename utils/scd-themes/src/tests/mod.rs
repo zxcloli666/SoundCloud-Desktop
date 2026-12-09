@@ -12,6 +12,8 @@ mod mini_player_assets;
 mod mini_player_limits;
 mod mini_player_rules;
 mod mirror;
+mod parity_rpc_and_persistence;
+mod parity_sentinel_rpc;
 mod rules;
 mod sentinel;
 mod server;

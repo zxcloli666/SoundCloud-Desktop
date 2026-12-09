@@ -25,6 +25,9 @@ pub fn models_ready() -> bool {
         .iter()
         .all(|id| matches!(store.status(id), Ok(voice_models::Status::Ready)));
     if !ok {
+        if std::env::var_os("CI").is_some_and(|v| !v.is_empty()) {
+            panic!("models are not in {}", models_root().display());
+        }
         eprintln!("models are not in {}, skipped", models_root().display());
     }
     ok

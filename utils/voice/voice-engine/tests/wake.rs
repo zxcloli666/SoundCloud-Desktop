@@ -5,8 +5,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use common::{
-    CATALOG, Clips, Rig, devices, in_real_time, models_ready, models_root, refusing, rig_with,
-    silent, timing,
+    CATALOG, Clips, Rig, devices, in_real_time, models_ready, models_root, refusing,
+    rig_configured, silent, store, timing,
 };
 use voice_audio::source::OpenFn;
 use voice_audio::{CaptureError, ErrorCode};
@@ -16,6 +16,7 @@ use voice_resolve::FixtureCatalog;
 const RATE: usize = 16_000;
 const HEARD_WITHIN: Duration = Duration::from_secs(3);
 const ARMED_WITHIN: Duration = Duration::from_secs(5);
+const LOADED_WITHIN: Duration = Duration::from_secs(30);
 
 struct Row {
     file: String,
@@ -31,7 +32,6 @@ struct Woke {
 
 fn listening_for_the_name(open: OpenFn, language: Language, voice: &str) -> Rig {
     let catalog = Arc::new(FixtureCatalog::from_tsv(CATALOG, true));
-    let rig = rig_with(open, catalog, models_root(), timing());
     let mut config = Config {
         enabled: true,
         language,
@@ -40,8 +40,7 @@ fn listening_for_the_name(open: OpenFn, language: Language, voice: &str) -> Rig 
     config.speak.replies = false;
     config.speak.voice = voice.into();
     config.activation.wake.on = true;
-    rig.engine.send(Command::Apply(Box::new(config)));
-    rig
+    rig_configured(open, catalog, store(models_root()), timing(), config)
 }
 
 fn microphone_taken(rig: &Rig) -> usize {
@@ -53,7 +52,7 @@ fn microphone_taken(rig: &Rig) -> usize {
 }
 
 fn wait_for_microphone(rig: &Rig, times: usize) {
-    let until = Instant::now() + ARMED_WITHIN;
+    let until = Instant::now() + LOADED_WITHIN;
     while microphone_taken(rig) < times {
         assert!(Instant::now() < until, "{:?}", rig.calls.list());
         std::thread::sleep(Duration::from_millis(20));

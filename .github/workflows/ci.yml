@@ -192,6 +192,20 @@ jobs:
           BUILD: ${{ steps.build.outcome }}
         run: bash scripts/ci-mtime.sh stamp "$BUILD"
 
+      - name: Voice test models
+        working-directory: utils/voice
+        run: |
+          set -euo pipefail
+          models=(silero-vad sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16)
+          sh voice-models/fetch.sh .cache/fetched "${models[@]}"
+          for id in "${models[@]}"; do
+            ver=$(jq -r --arg id "$id" '.models[] | select(.id == $id) | .version' voice-models/manifest.json | tr -d '\r')
+            rm -rf ".cache/store/$id/$ver"
+            mkdir -p ".cache/store/$id"
+            mv ".cache/fetched/$id" ".cache/store/$id/$ver"
+          done
+          rm -rf .cache/fetched
+
       - name: Tests
         timeout-minutes: 30
         run: cargo test --workspace --locked --no-fail-fast
@@ -312,6 +326,19 @@ jobs:
         env:
           BUILD: ${{ steps.build.outcome }}
         run: bash scripts/ci-mtime.sh stamp "$BUILD"
+
+      - name: Voice test models
+        run: |
+          set -euo pipefail
+          models=(silero-vad sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16)
+          sh voice-models/fetch.sh .cache/fetched "${models[@]}"
+          for id in "${models[@]}"; do
+            ver=$(jq -r --arg id "$id" '.models[] | select(.id == $id) | .version' voice-models/manifest.json | tr -d '\r')
+            rm -rf ".cache/store/$id/$ver"
+            mkdir -p ".cache/store/$id"
+            mv ".cache/fetched/$id" ".cache/store/$id/$ver"
+          done
+          rm -rf .cache/fetched
 
       - name: Tests
         timeout-minutes: 30

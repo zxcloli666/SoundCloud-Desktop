@@ -1,5 +1,5 @@
 use std::collections::{BTreeMap, HashSet};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use sc_app::{App, Builder, Slice, Store};
 use sc_library::{Library, ListKey, USER_FAMILY};
@@ -38,97 +38,81 @@ pub struct StarUsersView {
 struct State {
     mounted: bool,
     opened: HashSet<ListKey>,
+    slice: Option<Slice<StarUsersView>>,
 }
 
 #[derive(Clone)]
 struct StarController {
     state: Arc<Mutex<State>>,
-    slice: Arc<Mutex<Option<Slice<StarUsersView>>>>,
 }
 
 impl StarController {
     fn new() -> Self {
         Self {
             state: Arc::new(Mutex::new(State::default())),
-            slice: Arc::new(Mutex::new(None)),
         }
     }
 
     fn attach(&self, slice: Slice<StarUsersView>) {
-        *self.slice.lock().unwrap_or_else(PoisonError::into_inner) = Some(slice);
+        self.lock().slice = Some(slice);
     }
 
-    fn is_mounted(&self) -> bool {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .mounted
+    fn lock(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn set_mounted(&self, app: &App, mounted: bool) {
-        let changed = {
-            let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let prev = guard.mounted;
-            guard.mounted = mounted;
-            prev != mounted
-        };
+        let mut state = self.lock();
+        let changed = state.mounted != mounted;
+        state.mounted = mounted;
         if !mounted {
-            self.sync_opened(app.state::<Library>(), HashSet::new());
-            if let Some(slice) = self
-                .slice
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .as_ref()
-            {
+            sync_opened(&mut state, app.state::<Library>(), HashSet::new());
+            if let Some(slice) = state.slice.as_ref() {
                 set_if_changed(slice, StarUsersView::default());
             }
             return;
         }
         if changed && app.drawing() {
-            self.sync(app);
+            sync(&mut state, app);
         }
     }
 
     fn sync(&self, app: &App) {
-        let store = app.store();
-        let ids = shared_user_ids(store);
-        let desired: HashSet<ListKey> = ids
-            .iter()
-            .map(|id| ListKey::User { urn: user_urn(id) })
-            .collect();
-        self.sync_opened(app.state::<Library>(), desired);
-
-        let mut users = BTreeMap::new();
-        for id in ids {
-            if let Some(brief) = read_brief(store, &user_urn(&id)) {
-                users.insert(id, brief);
-            }
-        }
-        if let Some(slice) = self
-            .slice
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .as_ref()
-        {
-            set_if_changed(slice, StarUsersView { users });
+        let mut state = self.lock();
+        if state.mounted {
+            sync(&mut state, app);
         }
     }
+}
 
-    fn sync_opened(&self, library: &Library, desired: HashSet<ListKey>) {
-        let (to_open, to_close) = {
-            let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let open: Vec<ListKey> = desired.difference(&guard.opened).cloned().collect();
-            let close: Vec<ListKey> = guard.opened.difference(&desired).cloned().collect();
-            guard.opened = desired;
-            (open, close)
-        };
-        for key in to_open {
-            library.open(key);
-        }
-        for key in to_close {
-            library.close(&key);
+fn sync(state: &mut State, app: &App) {
+    let store = app.store();
+    let ids = shared_user_ids(store);
+    let desired: HashSet<ListKey> = ids
+        .iter()
+        .map(|id| ListKey::User { urn: user_urn(id) })
+        .collect();
+    sync_opened(state, app.state::<Library>(), desired);
+
+    let mut users = BTreeMap::new();
+    for id in ids {
+        if let Some(brief) = read_brief(store, &user_urn(&id)) {
+            users.insert(id, brief);
         }
     }
+    if let Some(slice) = state.slice.as_ref() {
+        set_if_changed(slice, StarUsersView { users });
+    }
+}
+
+fn sync_opened(state: &mut State, library: &Library, desired: HashSet<ListKey>) {
+    for key in desired.difference(&state.opened) {
+        library.open(key.clone());
+    }
+    for key in state.opened.difference(&desired) {
+        library.close(key);
+    }
+    state.opened = desired;
 }
 
 fn user_urn(id: &str) -> String {
@@ -197,9 +181,6 @@ pub fn bind(app: &App, slice: Slice<StarUsersView>) -> AbortHandle {
     rt.spawn(async move {
         let store = app.store().clone();
         run_projection(store, drawing, move |batch| {
-            if !controller.is_mounted() {
-                return;
-            }
             let hit = match &batch {
                 Batch::All => true,
                 Batch::Keys(keys) => keys
