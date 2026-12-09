@@ -52,3 +52,23 @@ impl TaskbarHandle {
 
     pub(crate) fn shutdown(&self) {}
 }
+
+#[cfg(all(test, not(target_os = "windows")))]
+mod tests {
+    use std::sync::Arc;
+
+    use sc_i18n::Lang;
+
+    use super::{TaskbarHandle, TaskbarState};
+
+    #[test]
+    fn non_windows_taskbar_attach_returns_none() {
+        let initial = TaskbarState {
+            lang: Lang::En,
+            has_track: true,
+            playing: false,
+        };
+        let handle = TaskbarHandle::attach(0x1234, None, Arc::new(|_| {}), initial);
+        assert!(handle.is_none());
+    }
+}

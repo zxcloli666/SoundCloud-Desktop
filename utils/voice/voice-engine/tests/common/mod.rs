@@ -70,12 +70,22 @@ pub fn rig_with(open: OpenFn, catalog: Arc<dyn Catalog>, root: PathBuf, timing: 
 }
 
 pub fn rig_on(open: OpenFn, catalog: Arc<dyn Catalog>, store: Arc<Store>, timing: Timing) -> Rig {
-    let rig = rig_of(open, catalog, store, timing, None, None);
     let mut config = Config {
         enabled: true,
         ..Config::default()
     };
     config.speak.replies = false;
+    rig_configured(open, catalog, store, timing, config)
+}
+
+pub fn rig_configured(
+    open: OpenFn,
+    catalog: Arc<dyn Catalog>,
+    store: Arc<Store>,
+    timing: Timing,
+    config: Config,
+) -> Rig {
+    let rig = rig_of(open, catalog, store, timing, None, None);
     rig.engine.send(Command::Apply(Box::new(config)));
     rig
 }
@@ -181,18 +191,8 @@ pub fn rig() -> Rig {
 
 impl Rig {
     pub fn next(&self) -> Event {
-        let until = Instant::now() + Duration::from_secs(20);
-        loop {
-            let left = until.saturating_duration_since(Instant::now());
-            match self.events.recv_timeout(left) {
-                Ok(Event::Level(_) | Event::Partial(_) | Event::Timed(_) | Event::Heard(_)) => {
-                    continue;
-                }
-                Ok(Event::Spoke(spoke)) => self.spoke.lock().unwrap().push(spoke),
-                Ok(event) => return event,
-                Err(_) => panic!("no event in 20 s"),
-            }
-        }
+        self.quiet_for(Duration::from_secs(20))
+            .expect("no event in 20 s")
     }
 
     pub fn quiet_for(&self, time: Duration) -> Option<Event> {

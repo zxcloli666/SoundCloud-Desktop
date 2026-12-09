@@ -224,3 +224,7 @@ impl Pump {
         slices.level.emit(&VoiceLevel { input, rms });
     }
 }
+
+#[cfg(test)]
+#[path = "pump_tests.rs"]
+mod tests;
