@@ -20,7 +20,8 @@ pub fn render_metainfo(
 ) -> Result<String, String> {
     let clean_ver = strip_v_prefix(version);
     let release_tag = tag.unwrap_or(clean_ver);
-    let mut xml = rewrite_screenshot_tag(template, release_tag);
+    let template = template.replace("\r\n", "\n");
+    let mut xml = rewrite_screenshot_tag(&template, release_tag);
     if let Some(id) = app_id
         && id != BUNDLE_ID
     {
@@ -39,8 +40,7 @@ pub fn render_metainfo(
         }
         xml = xml.replacen(from, &to, 1);
     }
-    xml = ensure_release_entry(&xml, clean_ver);
-    Ok(xml)
+    ensure_release_entry(&xml, clean_ver)
 }
 
 pub fn write_metainfo(
@@ -90,10 +90,10 @@ fn rewrite_screenshot_tag(template: &str, tag: &str) -> String {
     out
 }
 
-fn ensure_release_entry(xml: &str, version: &str) -> String {
+fn ensure_release_entry(xml: &str, version: &str) -> Result<String, String> {
     let needle = format!("version=\"{version}\"");
     if xml.contains(&needle) {
-        return xml.to_owned();
+        return Ok(xml.to_owned());
     }
     let anchor = "<releases>\n";
     if let Some(pos) = xml.find(anchor) {
@@ -104,9 +104,9 @@ fn ensure_release_entry(xml: &str, version: &str) -> String {
         out.push_str(&xml[..insert_at]);
         out.push_str(&entry);
         out.push_str(&xml[insert_at..]);
-        return out;
+        return Ok(out);
     }
-    xml.to_owned()
+    Err("metainfo template missing <releases>".to_owned())
 }
 
 #[cfg(test)]
@@ -136,5 +136,22 @@ mod tests {
             assert!(rendered.contains(&expected), "missing {expected}");
         }
         assert!(rendered.contains("version=\"9.2.0\""));
+    }
+
+    #[test]
+    fn a_crlf_template_gets_the_release_entry_and_lf_endings() {
+        let template = fs::read_to_string(repo_root().join(SOURCE_METAINFO_REL))
+            .unwrap()
+            .replace("\r\n", "\n")
+            .replace('\n', "\r\n");
+        let rendered = render_metainfo(&template, "9.2.1", None, None, None).unwrap();
+        assert!(rendered.contains("<release version=\"9.2.1\""));
+        assert!(!rendered.contains('\r'));
+    }
+
+    #[test]
+    fn a_template_without_releases_is_refused() {
+        let err = render_metainfo("<component></component>", "9.2.1", None, None, None);
+        assert_eq!(err.unwrap_err(), "metainfo template missing <releases>");
     }
 }
