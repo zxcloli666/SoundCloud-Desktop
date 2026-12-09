@@ -28,3 +28,7 @@ windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com"
 hex = "0.4"
 sha2 = "0.11"
 tempfile = "3.27.0"
+
+[[test]]
+name = "real_macos"
+harness = false

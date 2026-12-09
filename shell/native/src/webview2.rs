@@ -33,7 +33,7 @@ unsafe extern "system" {
 }
 
 pub fn exit_if_runtime_missing() {
-    if wry::webview_version().is_ok_and(|version| version != "0.0.0") {
+    if runtime_is_usable(wry::webview_version().ok().as_deref()) {
         return;
     }
     exit_with_runtime_error();
@@ -57,8 +57,15 @@ pub fn exit_with_runtime_error() -> ! {
     std::process::exit(1);
 }
 
+fn runtime_is_usable(version: Option<&str>) -> bool {
+    version.is_some_and(|version| !version.is_empty() && version != "0.0.0")
+}
+
 fn guide() -> &'static str {
-    let language = unsafe { GetUserDefaultUILanguage() };
+    guide_for_language(unsafe { GetUserDefaultUILanguage() })
+}
+
+fn guide_for_language(language: u16) -> &'static str {
     if language & 0x3ff == LANG_RUSSIAN {
         GUIDE_RU
     } else {
@@ -68,4 +75,30 @@ fn guide() -> &'static str {
 
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn runtime_check_accepts_installed_version_and_rejects_missing_or_zero() {
+        assert!(runtime_is_usable(Some("128.0.2739.67")));
+        assert!(!runtime_is_usable(None));
+        assert!(!runtime_is_usable(Some("")));
+        assert!(!runtime_is_usable(Some("0.0.0")));
+    }
+
+    #[test]
+    fn missing_runtime_prompt_is_bilingual_and_picks_ru_or_en_guide_url() {
+        assert_eq!(CAPTION, "SoundCloud Desktop");
+        assert!(MESSAGE.contains("Microsoft Edge WebView2 Runtime не найден"));
+        assert!(MESSAGE.contains("Microsoft Edge WebView2 Runtime is missing or broken"));
+        assert!(MESSAGE.contains("{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"));
+        assert!(MESSAGE.contains("Открыть инструкцию? / Open the guide?"));
+        assert_eq!(guide_for_language(0x0419), GUIDE_RU);
+        assert_eq!(guide_for_language(LANG_RUSSIAN), GUIDE_RU);
+        assert_eq!(guide_for_language(0x0409), GUIDE_EN);
+        assert_eq!(guide_for_language(0x0407), GUIDE_EN);
+    }
 }

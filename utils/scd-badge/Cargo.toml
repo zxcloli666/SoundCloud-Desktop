@@ -25,3 +25,7 @@ windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com"
 
 [dev-dependencies]
 tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros"] }
+
+[[test]]
+name = "real_macos"
+harness = false

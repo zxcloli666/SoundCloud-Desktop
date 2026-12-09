@@ -43,6 +43,39 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Check manifest and desktop entry
+        run: |
+          desktop=".github/flatpak/io.github.zxcloli666.SoundcloudDesktop.desktop"
+          manifest=".github/flatpak/io.github.zxcloli666.SoundcloudDesktop.yml"
+          desktop-file-validate "$desktop"
+          grep -qxF 'MimeType=x-scheme-handler/sc;' "$desktop"
+          grep -qxF 'Actions=safe-render;' "$desktop"
+          grep -qxF '[Desktop Action safe-render]' "$desktop"
+          grep -qxF 'Exec=soundcloud-desktop --safe-render' "$desktop"
+          for arg in \
+            --share=ipc \
+            --share=network \
+            --socket=x11 \
+            --socket=wayland \
+            --socket=pulseaudio \
+            --device=dri \
+            --talk-name=org.freedesktop.Notifications \
+            --talk-name=org.kde.StatusNotifierWatcher \
+            --own-name=org.mpris.MediaPlayer2.soundcloud_desktop \
+            --talk-name=org.mpris.MediaPlayer2.Player \
+            --filesystem=xdg-run/discord-ipc-0 \
+            --filesystem=xdg-run/app/com.discordapp.Discord \
+            --filesystem=/media \
+            --filesystem=/run/media \
+            --filesystem=/mnt \
+            --filesystem=xdg-music \
+            --filesystem=xdg-download; do
+            grep -qxE "[[:space:]]*-[[:space:]]+$arg" "$manifest" || {
+              echo "missing finish-arg: $arg" >&2
+              exit 1
+            }
+          done
+
       - uses: actions/setup-node@v7
         with:
           node-version: 22

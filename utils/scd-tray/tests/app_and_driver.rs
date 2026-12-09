@@ -184,3 +184,20 @@ async fn close_policy_availability_and_status_slice_stay_in_sync() {
         vec![true, false, true]
     );
 }
+
+#[tokio::test]
+async fn set_unread_pushes_dotted_icon_and_clears_back_to_base_icon() {
+    let driver = ScriptedDriver::native();
+    let harness = test_harness(driver.clone());
+    let base = scd_tray::default_icon();
+    let dotted = base.with_unread_dot();
+    assert_ne!(base, dotted);
+
+    harness.handle.set_unread(true);
+    harness.handle.set_unread(true);
+    assert_eq!(driver.take_icons(), vec![dotted]);
+
+    harness.handle.set_unread(false);
+    harness.handle.set_unread(false);
+    assert_eq!(driver.take_icons(), vec![base]);
+}
