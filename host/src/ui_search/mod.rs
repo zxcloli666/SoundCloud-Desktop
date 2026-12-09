@@ -9,6 +9,7 @@ mod moments;
 mod moments_build;
 mod play;
 mod sections;
+mod state;
 mod types;
 mod watch;
 
