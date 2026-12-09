@@ -199,7 +199,6 @@ async fn listen_together(app: App, arg: ChatEmbedPlayTrackArg) -> Result<(), Rpc
         artist: (!host.is_empty()).then_some(host.clone()),
         artwork_url: None,
         duration_ms: None,
-        access: None,
         at_ms: None,
         tracks: Vec::new(),
         room: Some(RoomInvite {
