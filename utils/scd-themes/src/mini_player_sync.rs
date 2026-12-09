@@ -29,6 +29,7 @@ impl ThemesManager {
         }
         let Some((id, ver)) = effective else {
             let rev = self.store_mini_player(source_key, None);
+            self.clear_mini_player_error_if_active();
             self.slices
                 .mini_player
                 .set_if_changed(ActiveMiniPlayerSlice {
@@ -38,7 +39,6 @@ impl ThemesManager {
                     active: false,
                     error: None,
                 });
-            self.clear_mini_player_error_if_active();
             return;
         };
         let raw_bytes = if let Some(d) = dev {
@@ -49,6 +49,7 @@ impl ThemesManager {
                 Err(err) => {
                     let reason = format!("cannot read mini-player.json: {err}");
                     let rev = self.store_mini_player(source_key, None);
+                    self.emit_mini_player_fallback(id.clone(), ver.name.clone(), reason.clone());
                     self.slices
                         .mini_player
                         .set_if_changed(ActiveMiniPlayerSlice {
@@ -56,9 +57,8 @@ impl ThemesManager {
                             hash: Some(ver.hash.clone()),
                             revision: rev,
                             active: false,
-                            error: Some(reason.clone()),
+                            error: Some(reason),
                         });
-                    self.emit_mini_player_fallback(id.clone(), ver.name.clone(), reason);
                     return;
                 }
             }
@@ -67,6 +67,7 @@ impl ThemesManager {
         };
         let Some(bytes) = raw_bytes else {
             let rev = self.store_mini_player(source_key, None);
+            self.clear_mini_player_error_if_active();
             self.slices
                 .mini_player
                 .set_if_changed(ActiveMiniPlayerSlice {
@@ -76,7 +77,6 @@ impl ThemesManager {
                     active: false,
                     error: None,
                 });
-            self.clear_mini_player_error_if_active();
             return;
         };
         let next_rev = {
@@ -100,6 +100,7 @@ impl ThemesManager {
         match result {
             Ok(loaded) => {
                 let rev = self.store_mini_player(source_key, Some(loaded));
+                self.clear_mini_player_error_if_active();
                 self.slices
                     .mini_player
                     .set_if_changed(ActiveMiniPlayerSlice {
@@ -109,10 +110,10 @@ impl ThemesManager {
                         active: true,
                         error: None,
                     });
-                self.clear_mini_player_error_if_active();
             }
             Err(reason) => {
                 let rev = self.store_mini_player(source_key, None);
+                self.emit_mini_player_fallback(id.clone(), ver.name.clone(), reason.clone());
                 self.slices
                     .mini_player
                     .set_if_changed(ActiveMiniPlayerSlice {
@@ -120,9 +121,8 @@ impl ThemesManager {
                         hash: Some(ver.hash.clone()),
                         revision: rev,
                         active: false,
-                        error: Some(reason.clone()),
+                        error: Some(reason),
                     });
-                self.emit_mini_player_fallback(id.clone(), ver.name.clone(), reason);
             }
         }
     }
