@@ -230,21 +230,21 @@ jobs:
             -p scd-keychain -p scd-autostart -p scd-instance -p scd-badge \
             -p scd-tray -p scd-media-keys -p scd-app-icon -p scd-wallpaper \
             -p scd-notify -p scd-hotkeys \
-            --locked -- --ignored --test-threads=1
+            --locked --no-fail-fast -- --ignored --test-threads=1
           EOF
               ;;
             macos)
               cargo test \
                 -p scd-keychain -p scd-badge -p scd-tray -p scd-media-keys \
                 -p scd-app-icon -p scd-wallpaper -p scd-voice-agent \
-                --locked -- --ignored --test-threads=1
+                --locked --no-fail-fast -- --ignored --test-threads=1
               ;;
             windows)
               cargo test \
                 -p scd-keychain -p scd-autostart -p scd-instance -p scd-badge \
                 -p scd-tray -p scd-media-keys -p scd-app-icon -p scd-wallpaper \
                 -p scd-netprobe -p scd-shell-native -p scd-installer-windows \
-                --locked -- --ignored --test-threads=1
+                --locked --no-fail-fast -- --ignored --test-threads=1
               ;;
           esac
 

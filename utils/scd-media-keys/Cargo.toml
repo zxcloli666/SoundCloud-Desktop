@@ -33,3 +33,7 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 sc-audio.workspace = true
 zbus = { version = "5", default-features = false, features = ["tokio"] }
+
+[[test]]
+name = "real_macos"
+harness = false

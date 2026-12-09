@@ -39,3 +39,7 @@ sc-app = { workspace = true, features = ["testing"] }
 sc-store.workspace = true
 tempfile = "3.27.0"
 tokio = { version = "1.54.1", features = ["macros", "net", "rt", "rt-multi-thread", "sync", "time", "test-util"] }
+
+[[test]]
+name = "real_macos"
+harness = false
