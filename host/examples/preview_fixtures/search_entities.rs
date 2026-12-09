@@ -1,19 +1,29 @@
 use serde_json::{Value, json};
 
+const DEFAULT_AVATAR: &str = "https://a1.sndcdn.com/images/default_avatar_large.png";
+const GONE_AVATAR: &str = "https://i1.sndcdn.com/avatars-000000000000-gone00-large.jpg";
+
 pub fn artists_json(all: &[Value]) -> String {
     let rows = [
         ("11", "Kavinsky", 0usize, 18u32, 3u32, 1_850_000u64, true),
         ("17", "The Midnight", 6, 44, 6, 1_420_000, true),
+        ("21", "Neon Tide", 1, 9, 1, 120_000, false),
         ("16", "Timecop1983", 5, 31, 4, 890_000, false),
+        ("22", "Glass Harbor", 2, 7, 1, 64_000, false),
     ];
     let items: Vec<Value> = rows
         .iter()
         .map(|&(id, name, idx, tracks, albums, listeners, star)| {
             let tr = &all[idx % all.len().max(1)];
+            let avatar = match id {
+                "21" => json!(DEFAULT_AVATAR),
+                "22" => json!(GONE_AVATAR),
+                _ => tr["artwork_url"].clone(),
+            };
             json!({
                 "id": id,
                 "name": name,
-                "avatar_url": tr["artwork_url"],
+                "avatar_url": avatar,
                 "confidence": 0.98,
                 "track_count_primary": tracks,
                 "track_count_featured": 4,

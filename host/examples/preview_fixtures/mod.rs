@@ -36,6 +36,7 @@ pub mod queue;
 pub mod rpc;
 pub mod search;
 mod search_entities;
+mod search_tracks;
 mod seeds;
 pub mod settings;
 pub mod sound;
