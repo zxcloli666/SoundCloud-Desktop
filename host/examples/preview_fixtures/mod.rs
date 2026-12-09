@@ -20,6 +20,7 @@ pub mod import;
 mod import_seed;
 mod library;
 pub mod library_bits;
+pub mod loading;
 pub mod login;
 mod media;
 pub mod news;
@@ -75,6 +76,7 @@ pub fn seed_profile(root: &Path) {
     import::seed_import_profile(root);
     appearance::seed_profile(root);
     library_bits::seed_profile(root);
+    loading::seed_profile(root);
 }
 
 pub fn answer(hit: &Hit) -> Reply {
@@ -138,7 +140,8 @@ pub fn answer(hit: &Hit) -> Reply {
         "/me/sync" => import::answer_sync(),
         p if p.starts_with("/tracks/") && p.ends_with("/stream") => {
             let id = p.trim_start_matches("/tracks/").trim_end_matches("/stream");
-            Reply::json(307, "").header("location", &format!("/audio/{id}"))
+            let location = loading::stream_location(id).unwrap_or_else(|| format!("/audio/{id}"));
+            Reply::json(307, "").header("location", &location)
         }
         p if p.starts_with("/audio/") => seeds::audio_reply(p.trim_start_matches("/audio/")),
         _ => {

@@ -5,6 +5,7 @@ import { useT } from '../i18n';
 import { openTrackMenu } from '../menu/openMenu';
 import { Link } from '../router';
 import { imageProxyUrl, Marquee } from '../ui';
+import { PlayerArtLoad } from './PlayerLoad';
 
 function sameTrackView(a: PlayerTrackView | undefined, b: PlayerTrackView | undefined): boolean {
   if (a === b) return true;
@@ -73,6 +74,7 @@ export const PlayerTrack = memo(function PlayerTrack() {
           <i />
           <i />
         </span>
+        <PlayerArtLoad />
       </button>
 
       <div className="npb-txt">

@@ -67,22 +67,30 @@ define_class!(
 
         #[unsafe(method(mouseDown:))]
         fn mouse_down(&self, event: &NSEvent) {
-            self.emit_mouse(event, MouseKind::Down(PointerButton::Left));
+            if !self.emit_mouse(event, MouseKind::Down(PointerButton::Left)) {
+                unsafe { msg_send![super(self), mouseDown: event] }
+            }
         }
 
         #[unsafe(method(mouseUp:))]
         fn mouse_up(&self, event: &NSEvent) {
-            self.emit_mouse(event, MouseKind::Up(PointerButton::Left));
+            if !self.emit_mouse(event, MouseKind::Up(PointerButton::Left)) {
+                unsafe { msg_send![super(self), mouseUp: event] }
+            }
         }
 
         #[unsafe(method(rightMouseDown:))]
         fn right_mouse_down(&self, event: &NSEvent) {
-            self.emit_mouse(event, MouseKind::Down(PointerButton::Right));
+            if !self.emit_mouse(event, MouseKind::Down(PointerButton::Right)) {
+                unsafe { msg_send![super(self), rightMouseDown: event] }
+            }
         }
 
         #[unsafe(method(rightMouseUp:))]
         fn right_mouse_up(&self, event: &NSEvent) {
-            self.emit_mouse(event, MouseKind::Up(PointerButton::Right));
+            if !self.emit_mouse(event, MouseKind::Up(PointerButton::Right)) {
+                unsafe { msg_send![super(self), rightMouseUp: event] }
+            }
         }
 
         #[unsafe(method(mouseMoved:))]
@@ -92,7 +100,9 @@ define_class!(
 
         #[unsafe(method(mouseDragged:))]
         fn mouse_dragged(&self, event: &NSEvent) {
-            self.emit_mouse(event, MouseKind::Move);
+            if !self.emit_mouse(event, MouseKind::Move) {
+                unsafe { msg_send![super(self), mouseDragged: event] }
+            }
         }
 
         #[unsafe(method(mouseExited:))]
@@ -108,6 +118,7 @@ define_class!(
         #[unsafe(method(scrollWheel:))]
         fn scroll_wheel(&self, event: &NSEvent) {
             if !*self.ivars().emit_pointer.borrow() {
+                let () = unsafe { msg_send![super(self), scrollWheel: event] };
                 return;
             }
             let (x, y) = self.event_point(event);
@@ -204,9 +215,9 @@ impl CanvasView {
         (local.x as f32, (bounds.size.height - local.y) as f32)
     }
 
-    fn emit_mouse(&self, event: &NSEvent, kind: MouseKind) {
+    fn emit_mouse(&self, event: &NSEvent, kind: MouseKind) -> bool {
         if !*self.ivars().emit_pointer.borrow() {
-            return;
+            return false;
         }
         let (x, y) = self.event_point(event);
         let input = match kind {
@@ -217,6 +228,7 @@ impl CanvasView {
         if let Some(cb) = self.ivars().callback.borrow().as_ref() {
             cb(input);
         }
+        true
     }
 }
 

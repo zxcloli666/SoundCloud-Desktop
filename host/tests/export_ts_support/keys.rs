@@ -139,6 +139,7 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_PLAYER_TRACK_KEY,
     scd_host::UI_PLAYER_REACTIONS_KEY,
     scd_host::UI_PLAYER_BLOCK_KEY,
+    scd_host::UI_PLAYER_LOAD_KEY,
     scd_host::UI_HOME_LAYOUT_KEY,
     scd_host::UI_HOME_WAVE_KEY,
     scd_host::UI_HOME_UP_NEXT_KEY,

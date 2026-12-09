@@ -120,6 +120,7 @@ pub use crate::ui_player_block::{
     PlayerBlockOpenArgs, PlayerBlockTargetView, PlayerBlockView, PlayerToggleBlockArgs,
     UI_PLAYER_BLOCK_KEY,
 };
+pub use crate::ui_player_load::{PlayerLoadView, UI_PLAYER_LOAD_KEY};
 pub use crate::ui_playlist::{
     PlaylistArrangeArgs, PlaylistCuratorView, PlaylistDropDupesArgs, PlaylistDuplicateGroup,
     PlaylistDuplicateItem, PlaylistEditArgs, PlaylistExportArgs, PlaylistHeroView,

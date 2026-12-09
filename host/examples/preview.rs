@@ -26,6 +26,7 @@ async fn main() {
     let news_server = fixtures::news::start_news_server().await;
     let chat_origin = fixtures::chat::start_origin().await;
     let updater = fixtures::login::start_updater().await;
+    fixtures::loading::start().await;
     fixtures::search::set_video_base(theme_catalog.base.clone());
     fixtures::track::set_video_base(theme_catalog.base.clone());
     fixtures::discover::set_video_base(theme_catalog.base.clone());

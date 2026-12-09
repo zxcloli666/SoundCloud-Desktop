@@ -1096,6 +1096,7 @@ export type PlayerClock = { pos: number, at: number, rate: number, playing: bool
 export type PlayerContext = { context: QueueContext | null, };
 export type PlayerDeck = { file: string | null, copy: boolean, loading: boolean, duration: number | null, };
 export type PlayerIndex = { index: number, };
+export type PlayerLoadView = { percent: number | null, };
 export type PlayerMove = { from: number, to: number, };
 export type PlayerNotice = { kind: NoticeKind, urn: string, title: string, detail: string | null, };
 export type PlayerNow = { track: string | null, playing: boolean, volume: number, mutedVolume: number, rate: number, pitch: number, pitchMode: PitchMode, pitchEffective: number, abLoop: AbLoop | null, quality: PlaybackQuality | null, source: PlaybackSource | null, playSeq: number, };
@@ -3133,6 +3134,7 @@ export type Slices = {
   "ui.offline_toolbar": OfflineToolbarView;
   "ui.perf": PerfView;
   "ui.player_block": PlayerBlockView;
+  "ui.player_load": PlayerLoadView;
   "ui.player_reactions": PlayerReactionsView;
   "ui.player_track": PlayerTrackView;
   "ui.playlist_curator": PlaylistCuratorView;
