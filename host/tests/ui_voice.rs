@@ -11,7 +11,7 @@ use scd_voice_agent::{
     VoiceReply, VoiceSetup, VoiceSource, VoiceState,
 };
 use serde_json::{Value, json};
-use support::{collect_voice_slices, island, run_screen_tool, settle};
+use support::{collect_voice_slices, island, run_screen_tool, settle, wait_voice_slices};
 
 #[tokio::test]
 async fn ui_voice_hidden_publishes_zero_slices_and_rebuilds_once_on_show() {
@@ -54,8 +54,11 @@ async fn ui_voice_hidden_publishes_zero_slices_and_rebuilds_once_on_show() {
     assert!(collect_voice_slices(&mut bus).is_empty());
 
     fixture.host.set_surface("main", true);
-    settle().await;
-    let shown = collect_voice_slices(&mut bus);
+    let shown = wait_voice_slices(
+        &mut bus,
+        &[UI_VOICE_ISLAND_KEY, UI_VOICE_HEARD_KEY, UI_VOICE_REPLY_KEY],
+    )
+    .await;
     assert!(shown.contains(&UI_VOICE_ISLAND_KEY.to_owned()));
     assert!(shown.contains(&UI_VOICE_HEARD_KEY.to_owned()));
     assert!(shown.contains(&UI_VOICE_REPLY_KEY.to_owned()));

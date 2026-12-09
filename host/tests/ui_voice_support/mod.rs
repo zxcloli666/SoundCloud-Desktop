@@ -21,12 +21,33 @@ pub fn island(view: VoiceIslandView) -> VoiceIsland {
 }
 
 pub fn collect_voice_slices(bus: &mut tokio::sync::broadcast::Receiver<Change>) -> Vec<String> {
+    use tokio::sync::broadcast::error::TryRecvError;
     let mut out = Vec::new();
-    while let Ok(Change::Slice(changed)) = bus.try_recv() {
-        if changed.key.starts_with("ui.voice_") {
-            out.push(changed.key.to_string());
+    loop {
+        match bus.try_recv() {
+            Ok(Change::Slice(changed)) if changed.key.starts_with("ui.voice_") => {
+                out.push(changed.key.to_string());
+            }
+            Ok(_) | Err(TryRecvError::Lagged(_)) => {}
+            Err(_) => return out,
         }
     }
+}
+
+pub async fn wait_voice_slices(
+    bus: &mut tokio::sync::broadcast::Receiver<Change>,
+    wanted: &[&str],
+) -> Vec<String> {
+    let mut out = Vec::new();
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    while tokio::time::Instant::now() < deadline
+        && !wanted.iter().all(|key| out.iter().any(|seen| seen == key))
+    {
+        settle().await;
+        out.extend(collect_voice_slices(bus));
+    }
+    settle().await;
+    out.extend(collect_voice_slices(bus));
     out
 }
 
