@@ -131,13 +131,6 @@
   transform: scale(0.97);
 }
 
-.ch-thread {
-  display: flex;
-  height: 100%;
-  min-height: 0;
-  flex-direction: column;
-}
-
 .ch-thread__head {
   display: flex;
   height: 60px;
