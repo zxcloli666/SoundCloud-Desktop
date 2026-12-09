@@ -18,42 +18,34 @@ const QUERY_DEBOUNCE: Duration = Duration::from_millis(220);
 #[derive(Clone)]
 pub(crate) struct DiscoverController {
     state: Arc<Mutex<State>>,
-    slices: Arc<Mutex<Option<DiscoverSlices>>>,
 }
 
 impl DiscoverController {
     pub(crate) fn new() -> Self {
         Self {
             state: Arc::new(Mutex::new(State::default())),
-            slices: Arc::new(Mutex::new(None)),
         }
     }
 
     pub(crate) fn attach(&self, slices: DiscoverSlices) {
-        *self.slices.lock().unwrap_or_else(PoisonError::into_inner) = Some(slices);
-    }
-
-    pub(crate) fn is_mounted(&self) -> bool {
-        self.lock().mounted
+        self.lock().slices = Some(slices);
     }
 
     pub(crate) fn set_mounted(&self, app: &App, mounted: bool) {
-        {
-            let mut g = self.lock();
-            if g.mounted == mounted {
-                return;
-            }
-            g.mounted = mounted;
-            if !mounted {
-                if let Some(t) = g.query_task.take() {
-                    t.abort();
-                }
-                g.vibe_query = None;
-            }
+        let mut g = self.lock();
+        if g.mounted == mounted {
+            return;
         }
-        self.reconcile_lists(app);
+        g.mounted = mounted;
+        if !mounted {
+            if let Some(t) = g.query_task.take() {
+                t.abort();
+            }
+            g.vibe_query = None;
+        }
+        reconcile_lists(&mut g, app);
         if mounted {
-            self.sync(app, Dirty::all());
+            sync_locked(&mut g, app, Dirty::all());
         }
     }
 
@@ -99,43 +91,40 @@ impl DiscoverController {
 
     pub(crate) fn set_query(&self, app: &App, query: String) {
         let immediate = query.trim().is_empty();
-        {
-            let mut g = self.lock();
-            if g.query == query {
-                return;
-            }
-            g.query = query.clone();
-            if let Some(prev) = g.query_task.take() {
-                prev.abort();
-            }
-            if immediate {
-                g.applied_query = None;
-            } else {
-                let this = self.clone();
-                let app_bg = app.clone();
-                let target = query;
-                let task = app.runtime().spawn(async move {
-                    tokio::time::sleep(QUERY_DEBOUNCE).await;
-                    this.apply_query(&app_bg, target);
-                });
-                g.query_task = Some(task.abort_handle());
-            }
+        let mut g = self.lock();
+        if g.query == query {
+            return;
+        }
+        g.query = query.clone();
+        if let Some(prev) = g.query_task.take() {
+            prev.abort();
         }
         if immediate {
-            self.reconcile_lists(app);
+            g.applied_query = None;
+        } else {
+            let this = self.clone();
+            let app_bg = app.clone();
+            let target = query;
+            let task = app.runtime().spawn(async move {
+                tokio::time::sleep(QUERY_DEBOUNCE).await;
+                this.apply_query(&app_bg, target);
+            });
+            g.query_task = Some(task.abort_handle());
         }
-        self.sync(app, Dirty::catalog_only());
+        if immediate {
+            reconcile_lists(&mut g, app);
+        }
+        sync_locked(&mut g, app, Dirty::catalog_only());
     }
 
     fn apply_query(&self, app: &App, query: String) {
-        let changed = self.mutate(|g| {
-            if !g.mounted || g.query != query {
-                return false;
-            }
-            set_eq(&mut g.applied_query, sanitize_query(&query))
-        });
-        if changed {
-            self.refresh_catalog(app);
+        let mut g = self.lock();
+        if !g.mounted || g.query != query {
+            return;
+        }
+        if set_eq(&mut g.applied_query, sanitize_query(&query)) {
+            reconcile_lists(&mut g, app);
+            sync_locked(&mut g, app, Dirty::catalog_only());
         }
     }
 
@@ -213,8 +202,9 @@ impl DiscoverController {
     }
 
     fn refresh_catalog(&self, app: &App) {
-        self.reconcile_lists(app);
-        self.sync(app, Dirty::catalog_only());
+        let mut g = self.lock();
+        reconcile_lists(&mut g, app);
+        sync_locked(&mut g, app, Dirty::catalog_only());
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, State> {
@@ -226,53 +216,45 @@ impl DiscoverController {
         f(&mut g)
     }
 
-    fn reconcile_lists(&self, app: &App) {
-        let (to_open, to_close) = {
-            let mut g = self.lock();
-            let mut desired = HashSet::new();
-            if g.mounted {
-                desired.insert(ListKey::DiscoverSummary);
-                desired.insert(ListKey::Featured);
-                desired.insert(ListKey::DiscoverSpotlight { limit: None });
-                desired.insert(ListKey::HomeWave);
-                desired.insert(ListKey::DiscoverFeed);
-                desired.insert(ListKey::DiscoverTags { limit: TAGS_LIMIT });
-                desired.insert(catalog_list_key(&params_of(&g)));
-                if let Some(q) = &g.vibe_query {
-                    desired.insert(vibe_key(q));
-                }
-            }
-            diff_lists(&mut g.opened, desired)
-        };
-        apply_lists(app, to_open, to_close);
-    }
-
     pub(crate) fn sync(&self, app: &App, dirty: Dirty) {
-        if !dirty.any() {
-            return;
+        sync_locked(&mut self.lock(), app, dirty);
+    }
+}
+
+fn reconcile_lists(g: &mut State, app: &App) {
+    let mut desired = HashSet::new();
+    if g.mounted {
+        desired.insert(ListKey::DiscoverSummary);
+        desired.insert(ListKey::Featured);
+        desired.insert(ListKey::DiscoverSpotlight { limit: None });
+        desired.insert(ListKey::HomeWave);
+        desired.insert(ListKey::DiscoverFeed);
+        desired.insert(ListKey::DiscoverTags { limit: TAGS_LIMIT });
+        desired.insert(catalog_list_key(&params_of(g)));
+        if let Some(q) = &g.vibe_query {
+            desired.insert(vibe_key(q));
         }
-        let vibe_needed = {
-            let slices = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
-            let Some(s) = slices.as_ref() else {
-                return;
-            };
-            let g = self.lock();
-            if !g.mounted {
-                return;
-            }
-            let snap = SyncSnap {
-                surprising: g.surprising,
-                active_genre: g.active_genre.as_deref(),
-                atlas_box: g.atlas_box,
-                active_station_tab: g.active_station_tab,
-                catalog: params_of(&g),
-            };
-            push_slices(s, app, dirty, &snap)
-        };
-        if (dirty.atlas || dirty.territory)
-            && self.mutate(|g| set_eq(&mut g.vibe_query, vibe_needed))
-        {
-            self.reconcile_lists(app);
-        }
+    }
+    let (to_open, to_close) = diff_lists(&mut g.opened, desired);
+    apply_lists(app, to_open, to_close);
+}
+
+fn sync_locked(g: &mut State, app: &App, dirty: Dirty) {
+    if !dirty.any() || !g.mounted {
+        return;
+    }
+    let Some(slices) = g.slices.as_ref() else {
+        return;
+    };
+    let snap = SyncSnap {
+        surprising: g.surprising,
+        active_genre: g.active_genre.as_deref(),
+        atlas_box: g.atlas_box,
+        active_station_tab: g.active_station_tab,
+        catalog: params_of(g),
+    };
+    let vibe_needed = push_slices(slices, app, dirty, &snap);
+    if (dirty.atlas || dirty.territory) && set_eq(&mut g.vibe_query, vibe_needed) {
+        reconcile_lists(g, app);
     }
 }

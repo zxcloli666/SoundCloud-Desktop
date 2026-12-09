@@ -5,6 +5,7 @@ use tokio::task::AbortHandle;
 
 use super::atlas_layout::{DEFAULT_BOX_H, DEFAULT_BOX_W};
 use super::build_catalog::CatalogParams;
+use super::effects::DiscoverSlices;
 use super::types::{DiscoverAlbumKindFilter, DiscoverStationTab, DiscoverTab};
 
 pub(crate) struct State {
@@ -23,6 +24,7 @@ pub(crate) struct State {
     pub surprising: bool,
     pub opened: HashSet<ListKey>,
     pub query_task: Option<AbortHandle>,
+    pub slices: Option<DiscoverSlices>,
 }
 
 impl Default for State {
@@ -43,6 +45,7 @@ impl Default for State {
             surprising: false,
             opened: HashSet::new(),
             query_task: None,
+            slices: None,
         }
     }
 }
