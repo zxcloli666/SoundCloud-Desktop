@@ -131,10 +131,13 @@ jobs:
         include:
           - os: linux
             runner: ubuntu-22.04
+            cache: ci-linux
           - os: macos
-            runner: macos-latest
+            runner: macos-26-intel
+            cache: ci-macos-x64
           - os: windows
             runner: windows-latest
+            cache: ci-windows
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
@@ -170,7 +173,7 @@ jobs:
         uses: ./.github/actions/target-cache
         with:
           mode: restore
-          name: ci-${{ matrix.os }}
+          name: ${{ matrix.cache }}
 
       - name: Fresh sherpa-onnx native libraries
         run: rm -rf target/sherpa-onnx-prebuilt target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-*
@@ -273,7 +276,7 @@ jobs:
         uses: ./.github/actions/target-cache
         with:
           mode: save
-          name: ci-${{ matrix.os }}
+          name: ${{ matrix.cache }}
 
   voice:
     name: Voice crates
