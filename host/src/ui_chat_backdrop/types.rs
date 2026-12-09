@@ -156,10 +156,13 @@ pub enum BackdropPhotoStateView {
     Idle,
     Current {
         src: String,
+        #[serde(rename = "mediaId")]
+        media_id: String,
     },
     Uploading {
         percent: u8,
     },
+    Waiting,
     Failed,
     Cooldown {
         #[serde(rename = "leftS")]

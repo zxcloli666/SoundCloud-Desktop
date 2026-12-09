@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { BackdropPhotoStateView } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { ImageIcon, RotateCcwIcon, UploadIcon } from '../../ui';
+import { ImageIcon, LoaderIcon, RotateCcwIcon, UploadIcon } from '../../ui';
 import { formatClockSeconds } from './format';
 import { Tile } from './Tile';
 
@@ -40,6 +40,7 @@ export const PhotoTile = memo(function PhotoTile({
   starred,
   onPick,
   onFocus,
+  onImgFail,
 }: {
   state: BackdropPhotoStateView;
   current: boolean;
@@ -47,6 +48,7 @@ export const PhotoTile = memo(function PhotoTile({
   starred: boolean;
   onPick: () => void;
   onFocus: () => void;
+  onImgFail: () => void;
 }) {
   const t = useT();
   const label =
@@ -68,7 +70,13 @@ export const PhotoTile = memo(function PhotoTile({
       <span className="ch-bg-tile__dashed" />
       {state.kind === 'current' && (
         <>
-          <img src={state.src} alt="" draggable={false} className="ch-bg-tile__photo-img" />
+          <img
+            src={state.src}
+            alt=""
+            draggable={false}
+            onError={onImgFail}
+            className="ch-bg-tile__photo-img"
+          />
           <span className="ch-bg-tile__shade" />
         </>
       )}
@@ -79,6 +87,11 @@ export const PhotoTile = memo(function PhotoTile({
             <span className="ch-bg-tile__text is-num">
               {t('chBgPercent', { percent: state.percent })}
             </span>
+          </>
+        ) : state.kind === 'waiting' ? (
+          <>
+            <LoaderIcon size={16} className="ch-spin" />
+            <span className="ch-bg-tile__text">{t('chBgPhoto')}</span>
           </>
         ) : state.kind === 'failed' ? (
           <>

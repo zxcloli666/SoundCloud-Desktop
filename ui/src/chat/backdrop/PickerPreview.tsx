@@ -1,10 +1,11 @@
 import { memo } from 'react';
 import { backdropPresetOf } from '../../assets/backdrops';
-import type { BackdropPresetView } from '../../core/gen/rpc';
+import type { BackdropPhotoStateView, BackdropPresetView } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import {
   ImageIcon,
   imageProxyUrl,
+  LoaderIcon,
   MusicNoteIcon,
   UploadIcon,
   UsersIcon,
@@ -16,7 +17,7 @@ import { presetLabelKey } from './format';
 export type PickerFocus =
   | { kind: 'preset'; preset: BackdropPresetView }
   | { kind: 'none' }
-  | { kind: 'photo'; src: string | null }
+  | { kind: 'photo' }
   | { kind: 'stored'; src: string | null };
 
 function CoverGround({ coverRaw }: { coverRaw: string | null }) {
@@ -40,12 +41,16 @@ function CoverGround({ coverRaw }: { coverRaw: string | null }) {
 
 function PreviewGround({
   focus,
+  photo,
   coverRaw,
   motionFps,
+  onImgFail,
 }: {
   focus: PickerFocus;
+  photo: BackdropPhotoStateView;
   coverRaw: string | null;
   motionFps: number;
+  onImgFail: () => void;
 }) {
   if (focus.kind === 'preset') {
     const asset = backdropPresetOf(focus.preset.id);
@@ -61,26 +66,41 @@ function PreviewGround({
     );
   }
   if (focus.kind === 'none') return <CoverGround coverRaw={coverRaw} />;
-  if (focus.src) return <BackdropStage key={focus.src} src={focus.src} motion={null} />;
+  if (focus.kind === 'stored' && focus.src) {
+    return <BackdropStage key={focus.src} src={focus.src} motion={null} />;
+  }
+  if (focus.kind === 'photo' && photo.kind === 'current') {
+    return <BackdropStage key={photo.src} src={photo.src} motion={null} onFail={onImgFail} />;
+  }
   return (
     <div aria-hidden="true" className="ch-bg-prev__placeholder">
-      {focus.kind === 'stored' ? <ImageIcon size={26} /> : <UploadIcon size={26} />}
+      {focus.kind === 'stored' ? (
+        <ImageIcon size={26} />
+      ) : photo.kind === 'waiting' || photo.kind === 'uploading' ? (
+        <LoaderIcon size={26} className="ch-spin" />
+      ) : (
+        <UploadIcon size={26} />
+      )}
     </div>
   );
 }
 
 export const PickerPreview = memo(function PickerPreview({
   focus,
+  photo,
   coverRaw,
   title,
   count,
   motionFps,
+  onImgFail,
 }: {
   focus: PickerFocus;
+  photo: BackdropPhotoStateView;
   coverRaw: string | null;
   title: string;
   count: number | null;
   motionFps: number;
+  onImgFail: () => void;
 }) {
   const t = useT();
   const name =
@@ -94,7 +114,13 @@ export const PickerPreview = memo(function PickerPreview({
 
   return (
     <div className="ch-bg-prev">
-      <PreviewGround focus={focus} coverRaw={coverRaw} motionFps={motionFps} />
+      <PreviewGround
+        focus={focus}
+        photo={photo}
+        coverRaw={coverRaw}
+        motionFps={motionFps}
+        onImgFail={onImgFail}
+      />
       <div className="ch-bg-prev__body">
         <div className="ch-bg-prev__head">
           <span className="ch-bg-prev__title">{title || t('chBgTitle')}</span>

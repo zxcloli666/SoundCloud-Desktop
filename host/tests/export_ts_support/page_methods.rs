@@ -65,7 +65,6 @@ pub const PEOPLE_METHODS: &[&str] = &[
     "ui.together_parse_code",
     "ui.together_join_code",
     "ui.together_set_open_filter",
-    "ui.together_set_backdrop_open",
     "ui.together_set_report_open",
 ];
 

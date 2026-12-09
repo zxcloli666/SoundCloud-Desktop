@@ -19,7 +19,7 @@ import { NoneTile, PresetTile } from './Tile';
 function defaultFocus(view: ChatBackdropDialogView): PickerFocus {
   const preset = view.presets.find((p) => p.id === view.currentKey);
   if (preset) return { kind: 'preset', preset };
-  if (view.currentKey === 'photo') return { kind: 'photo', src: view.imageSrc };
+  if (view.currentKey === 'photo') return { kind: 'photo' };
   return { kind: 'none' };
 }
 
@@ -43,14 +43,21 @@ export const BackdropPicker = memo(function BackdropPicker({
   }, []);
 
   const pickPhoto = useCallback(() => {
-    setHovered({ kind: 'photo', src: view.imageSrc });
+    setHovered({ kind: 'photo' });
     if (!view.imageActs) return;
     if (view.photo.kind === 'failed') {
       void rpc('ui.chat_backdrop_retry').catch(() => {});
     } else {
       void rpc('ui.chat_backdrop_pick').catch(() => {});
     }
-  }, [view.imageSrc, view.imageActs, view.photo.kind]);
+  }, [view.imageActs, view.photo.kind]);
+
+  const conv = view.conversationId;
+  const shownMedia = view.photo.kind === 'current' ? view.photo.mediaId : null;
+  const onImgFail = useCallback(() => {
+    if (!conv || !shownMedia) return;
+    void rpc('ui.chat_backdrop_img_failed', { conv, mediaId: shownMedia }).catch(() => {});
+  }, [conv, shownMedia]);
 
   const openStored = useCallback(() => {
     if (!view.imageActs) return;
@@ -113,6 +120,8 @@ export const BackdropPicker = memo(function BackdropPicker({
 
         <PickerPreview
           focus={focus}
+          photo={view.photo}
+          onImgFail={onImgFail}
           coverRaw={view.coverRaw}
           title={view.title}
           count={view.count}
@@ -147,7 +156,8 @@ export const BackdropPicker = memo(function BackdropPicker({
                 disabled={view.imageDisabled}
                 starred={view.lock === 'star'}
                 onPick={pickPhoto}
-                onFocus={() => setHovered({ kind: 'photo', src: view.imageSrc })}
+                onFocus={() => setHovered({ kind: 'photo' })}
+                onImgFail={onImgFail}
               />
               <StoredTile
                 state={view.photo}

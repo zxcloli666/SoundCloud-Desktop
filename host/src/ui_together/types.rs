@@ -264,7 +264,6 @@ pub enum TogetherBackdropLock {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct TogetherBackdropView {
-    pub open: bool,
     pub report_open: bool,
     pub active_kind: TogetherBackdropKind,
     pub preset_id: Option<String>,

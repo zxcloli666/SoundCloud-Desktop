@@ -21,7 +21,6 @@ pub(crate) fn register_methods(app: &mut Builder) {
     app.method("ui.together_parse_code", parse_code);
     app.method("ui.together_join_code", join_code);
     app.method("ui.together_set_open_filter", set_open_filter);
-    app.method("ui.together_set_backdrop_open", set_backdrop_open);
     app.method("ui.together_set_report_open", set_report_open);
 }
 
@@ -108,22 +107,6 @@ async fn set_open_filter(
     Ok(ctrl.open_slice.get())
 }
 
-async fn set_backdrop_open(
-    app: App,
-    args: TogetherBackdropOpenArgs,
-) -> Result<TogetherBackdropView, RpcError> {
-    let ctrl = app.state::<TogetherUiController>().clone();
-    {
-        let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
-        local.backdrop_open = args.open;
-        if args.open {
-            local.report_open = false;
-        }
-    }
-    ctrl.sync_backdrop(&app);
-    Ok(ctrl.backdrop_slice.get())
-}
-
 async fn set_report_open(
     app: App,
     args: TogetherBackdropOpenArgs,
@@ -132,9 +115,6 @@ async fn set_report_open(
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
         local.report_open = args.open;
-        if args.open {
-            local.backdrop_open = false;
-        }
     }
     ctrl.sync_backdrop(&app);
     Ok(ctrl.backdrop_slice.get())
