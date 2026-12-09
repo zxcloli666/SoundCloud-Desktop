@@ -9,6 +9,7 @@ Desktop/
   host/          сборка sc-app + desktop-крейты + scd-http + scd-host-dev
   shell/native/  нативная оболочка tao + wry (бинарник soundcloud-desktop)
   installer/
+    package/     scd-package (упаковка macOS .app/DMG, Linux deb/rpm/AppImage, Windows setup/MSI, minisign, latest.json)
     windows/     scd-installer-windows (soundcloud-setup, soundcloud-uninstall; payload из SCD_SETUP_PAYLOAD_DIR)
     linux/       AppStream metainfo (com.soundcloud.desktop.metainfo.xml) и PNG-скриншоты
   utils/         десктопные Rust-крейты scd-* и voice/

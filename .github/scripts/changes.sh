@@ -27,10 +27,10 @@ while IFS= read -r file; do
       rust=true
       real=true
       voice=true ;;
-    Cargo.toml | Cargo.lock | host/Cargo.toml | shell/*/Cargo.toml | utils/*/Cargo.toml | utils/call/* | utils/decrypt-client/* | utils/scd-call/*)
+    Cargo.toml | Cargo.lock | host/Cargo.toml | shell/*/Cargo.toml | installer/*/Cargo.toml | utils/*/Cargo.toml | utils/call/* | utils/decrypt-client/* | utils/scd-call/*)
       rust=true
       real=true ;;
-    host/* | shell/* | utils/* | themes/* | assets/*)
+    host/* | shell/* | installer/* | utils/* | themes/* | assets/*)
       rust=true
       if grep -qxF "$file" <<< "$callers"; then real=true; fi ;;
     ui/src/i18n/locales/voice/*)

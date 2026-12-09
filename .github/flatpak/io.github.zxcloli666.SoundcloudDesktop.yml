@@ -18,10 +18,8 @@ finish-args:
   - --device=dri
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
-  # MPRIS media controls
   - --own-name=org.mpris.MediaPlayer2.soundcloud_desktop
   - --talk-name=org.mpris.MediaPlayer2.Player
-  # Discord RPC
   - --filesystem=xdg-run/discord-ipc-0
   - --filesystem=xdg-run/app/com.discordapp.Discord
   - --filesystem=xdg-run/app/dev.vencord.Vesktop
@@ -41,7 +39,6 @@ build-options:
     LIBCLANG_PATH: /usr/lib/sdk/llvm20/lib
 
 modules:
-  - shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json
   - name: protoc
     buildsystem: simple
     cleanup:
@@ -64,24 +61,43 @@ modules:
         SHERPA_ONNX_ARCHIVE_DIR: /run/build/soundcloud-desktop/sherpa-onnx
         NODE_OPTIONS: --max_old_space_size=4096
     build-commands:
-      # Install node deps offline (npm, not pnpm — flatpak-node-generator doesn't support pnpm)
-      - cd desktop && npm ci --offline --legacy-peer-deps
-      # Patch beforeBuildCommand (pnpm not available in flatpak)
-      - python3 -c "import json,pathlib;p=pathlib.Path('desktop/src-tauri/tauri.conf.json');c=json.loads(p.read_text());c['build']['beforeBuildCommand']='true';p.write_text(json.dumps(c,indent=2))"
-      # Build frontend
-      - cd desktop && npx tsc && npx vite build
-      # Fetch cargo crates from vendored sources
-      - cargo --offline fetch --manifest-path desktop/src-tauri/Cargo.toml
-      # Build Tauri binary (appimage bundling may fail in sandbox, but binary is already built)
-      - cd desktop && npx tauri build -b appimage || true
-      # Install binary
-      - install -Dm755 desktop/src-tauri/target/release/soundcloud-desktop /app/bin/soundcloud-desktop
-      # Install icons
-      - install -Dm644 desktop/src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.zxcloli666.SoundcloudDesktop.png
-      - install -Dm644 desktop/src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.zxcloli666.SoundcloudDesktop.png
-      - install -Dm644 desktop/src-tauri/icons/32x32.png /app/share/icons/hicolor/32x32/apps/io.github.zxcloli666.SoundcloudDesktop.png
-      # Install .desktop file
+      - cd ui && npm ci --offline && npx tsc && npx vite build && node scripts/move-sourcemaps.mjs
+      - cargo --offline fetch --manifest-path Cargo.toml
+      - cargo --offline build --release --manifest-path Cargo.toml -p scd-shell-native --bin soundcloud-desktop
+      - install -Dm755 target/release/soundcloud-desktop /app/bin/soundcloud-desktop
+      - install -Dm644 assets/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.zxcloli666.SoundcloudDesktop.png
+      - install -Dm644 assets/icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.zxcloli666.SoundcloudDesktop.png
+      - install -Dm644 assets/icons/64x64.png /app/share/icons/hicolor/64x64/apps/io.github.zxcloli666.SoundcloudDesktop.png
+      - install -Dm644 assets/icons/32x32.png /app/share/icons/hicolor/32x32/apps/io.github.zxcloli666.SoundcloudDesktop.png
       - install -Dm644 .github/flatpak/io.github.zxcloli666.SoundcloudDesktop.desktop /app/share/applications/io.github.zxcloli666.SoundcloudDesktop.desktop
+      - |
+        python3 - <<'PY'
+        import datetime, pathlib, re, tomllib
+
+        ver = tomllib.loads(pathlib.Path("Cargo.toml").read_text())["workspace"]["package"]["version"]
+        src = pathlib.Path("installer/linux/com.soundcloud.desktop.metainfo.xml").read_text()
+        xml = src.replace(
+            "<id>com.soundcloud.desktop</id>",
+            "<id>io.github.zxcloli666.SoundcloudDesktop</id>",
+            1,
+        ).replace(
+            '<launchable type="desktop-id">soundcloud-desktop.desktop</launchable>',
+            '<launchable type="desktop-id">io.github.zxcloli666.SoundcloudDesktop.desktop</launchable>',
+            1,
+        )
+        xml = re.sub(
+            r"(https://github\.com/zxcloli666/SoundCloud-Desktop/releases/download/)[^/]+/(screenshot-(?:home|search|library|settings)\.png)",
+            rf"\g<1>{ver}/\2",
+            xml,
+        )
+        if f'version="{ver}"' not in xml:
+            today = datetime.date.today().isoformat()
+            xml = xml.replace("<releases>\n", f'<releases>\n    <release version="{ver}" date="{today}"/>\n', 1)
+        dst = pathlib.Path("/app/share/metainfo/io.github.zxcloli666.SoundcloudDesktop.metainfo.xml")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(xml)
+        PY
+      - appstreamcli validate --no-net /app/share/metainfo/io.github.zxcloli666.SoundcloudDesktop.metainfo.xml
     sources:
       - type: dir
         path: ../../

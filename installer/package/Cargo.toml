@@ -1,0 +1,32 @@
+[package]
+name = "scd-package"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Release packaging, signing, and manifest tool for SoundCloud Desktop"
+
+[[bin]]
+name = "scd-package"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22"
+flate2 = "1"
+md-5 = "0.10"
+minisign = "0.10.0"
+minisign-verify = "0.3.0"
+rpm = { version = "0.30.2", default-features = false, features = ["payload", "gzip-compression"] }
+scd-native-ui = { path = "../../utils/scd-native-ui" }
+scd-paint = { path = "../../utils/scd-paint" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tar = "0.4"
+tempfile = "3"
+ureq = "3"
+uuid = { version = "1", features = ["v5"] }
+zip = { version = "8", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+image = { version = "0.25.10", default-features = false, features = ["png"] }

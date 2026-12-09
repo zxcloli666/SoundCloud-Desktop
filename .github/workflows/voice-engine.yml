@@ -98,7 +98,8 @@ jobs:
       - name: Runtime libraries
         if: steps.restore.outputs.hit != 'true' && runner.os == 'Windows'
         run: |
-          redist=$(ls -d "/c/Program Files/Microsoft Visual Studio/"*/*/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT | tail -1)
+          crt_dirs=("/c/Program Files/Microsoft Visual Studio/"*/*/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT)
+          redist="${crt_dirs[-1]}"
           cp "$redist/msvcp140.dll" "$redist/vcruntime140.dll" "$redist/vcruntime140_1.dll" engine/
 
       - name: Check that it starts
