@@ -14,6 +14,7 @@ import { StorageHero } from './StorageHero';
 import { StorageStarPreview } from './StorageStarPreview';
 import { StorageLoadingSkeleton, StoragePageError } from './StorageStates';
 import './chat-storage.css';
+import './chat-storage-bar.css';
 import './chat-storage-cards.css';
 import './chat-storage-extra.css';
 import './chat-storage-overlays.css';
@@ -58,18 +59,24 @@ export const ChatStoragePage = memo(function ChatStoragePage() {
         ) : mode === 'locked' ? (
           <div className="ch-sto__stack">
             <StorageStarPreview />
-            <CacheCard />
+            <div className="ch-sto__pair">
+              <CacheCard />
+            </div>
           </div>
         ) : (
-          <div className="ch-sto__stack">
-            <StorageHero />
-            <ChatUsageList />
-            <div className="ch-sto__grid-sec">
+          <div className="ch-sto__layout">
+            <aside className="ch-sto__side">
+              <StorageHero />
+              <ChatUsageList />
+            </aside>
+            <div className="ch-sto__main">
               <GridToolbar />
               <MediaGrid />
             </div>
-            <CacheCard />
-            <DeleteAllCard />
+            <div className="ch-sto__tools">
+              <CacheCard />
+              <DeleteAllCard />
+            </div>
           </div>
         )}
 

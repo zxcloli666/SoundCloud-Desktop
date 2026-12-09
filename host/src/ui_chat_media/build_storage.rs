@@ -1,11 +1,10 @@
 use sc_app::Store;
 use sc_chat::{ConversationKind, Millis};
-use sc_chat_app::{
-    CONFIG_KEY, CONV_FAMILY, ChatCaps, ChatConv, ChatStorage, ChatStorageOutcome, STORAGE_KEY,
-};
+use sc_chat_app::{CONFIG_KEY, ChatCaps, ChatStorage, ChatStorageOutcome, STORAGE_KEY};
 
 use crate::ui_chat::build::read_slice;
 
+use super::conv_look::look_of;
 use super::state::MediaLocalState;
 use super::types::{
     ChatRingTone, ChatStorageConvRowView, ChatStorageItemsView, ChatStorageMeterView,
@@ -111,8 +110,7 @@ pub(crate) fn build_storage_summary(
         .conversations
         .iter()
         .map(|row| {
-            let id = row.id.to_string();
-            let conv = read_slice::<ChatConv>(store, &format!("{CONV_FAMILY}{id}"));
+            let look = look_of(store, local, row.id);
             let share_milli = if bytes_base > 0 {
                 let raw = (row.bytes as f64 / bytes_base as f64).clamp(0.02, 1.0);
                 (raw * 1000.0).round() as u16
@@ -120,10 +118,10 @@ pub(crate) fn build_storage_summary(
                 0
             };
             ChatStorageConvRowView {
-                id,
-                title: conv.as_ref().and_then(|c| c.title.clone()),
-                kind: conv.as_ref().map_or(ConversationKind::Group, |c| c.kind),
-                avatar: conv.and_then(|c| c.avatar),
+                id: row.id.to_string(),
+                title: look.as_ref().and_then(|l| l.title.clone()),
+                kind: look.as_ref().map_or(ConversationKind::Group, |l| l.kind),
+                avatar: look.and_then(|l| l.avatar),
                 bytes: row.bytes,
                 files: row.files,
                 gone: row.gone,
@@ -144,18 +142,17 @@ pub(crate) fn build_storage_summary(
     };
 
     let origin = storage.conv.map(|cid| {
-        let id = cid.to_string();
-        let conv = read_slice::<ChatConv>(store, &format!("{CONV_FAMILY}{id}"));
+        let look = look_of(store, local, cid);
         let gone = storage
             .conversations
             .iter()
             .find(|c| c.id == cid)
             .is_some_and(|c| c.gone);
         ChatStorageOriginView {
-            id,
-            title: conv.as_ref().and_then(|c| c.title.clone()),
-            kind: conv.as_ref().map_or(ConversationKind::Group, |c| c.kind),
-            avatar: conv.and_then(|c| c.avatar),
+            id: cid.to_string(),
+            title: look.as_ref().and_then(|l| l.title.clone()),
+            kind: look.as_ref().map_or(ConversationKind::Group, |l| l.kind),
+            avatar: look.and_then(|l| l.avatar),
             gone,
         }
     });

@@ -4,6 +4,7 @@ mod build_storage;
 mod build_uploads;
 mod clock;
 mod controller;
+mod conv_look;
 mod rpc_media;
 mod rpc_storage;
 mod rpc_storage_all;
@@ -135,6 +136,7 @@ impl ChatMediaUiController {
         let view = build_storage_summary(app.store(), &mut local, now_ms());
         drop(local);
         set_if_changed(&self.summary_slice, view);
+        self.ask_looks(app);
     }
 
     pub(crate) fn sync_storage_items(&self, app: &App) {
