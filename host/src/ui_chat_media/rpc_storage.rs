@@ -55,6 +55,8 @@ fn note_storage_cooldowns(ctrl: &ChatMediaUiController, app: &App) {
 
 async fn storage_mount(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatMediaUiController>().clone();
+    let gate = ctrl.storage_gate.clone();
+    let _turn = gate.lock().await;
     let (order, conv) = {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
         local.storage_mounted = true;
@@ -76,6 +78,8 @@ async fn storage_mount(app: App, _: ()) -> Result<(), RpcError> {
 
 async fn storage_unmount(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatMediaUiController>();
+    let gate = ctrl.storage_gate.clone();
+    let _turn = gate.lock().await;
     let cleared = {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
         local.storage_mounted = false;

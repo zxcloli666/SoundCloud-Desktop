@@ -15,28 +15,20 @@ use super::time::classify_chat_error;
 impl ChatUiController {
     pub(crate) fn open_people_list(&self, app: &App, key: ListKey) {
         let key = key.normal();
-        let prev = {
-            let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
-            if local.people_list.as_ref() == Some(&key) {
-                return;
-            }
-            local.people_list.replace(key.clone())
-        };
+        let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
+        if local.people_list.as_ref() == Some(&key) {
+            return;
+        }
         let library = app.state::<Library>();
-        library.open(key);
-        if let Some(old) = prev {
+        library.open(key.clone());
+        if let Some(old) = local.people_list.replace(key) {
             library.close(&old);
         }
     }
 
     pub(crate) fn close_people_list(&self, app: &App) {
-        let prev = self
-            .local
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .people_list
-            .take();
-        if let Some(old) = prev {
+        let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(old) = local.people_list.take() {
             app.state::<Library>().close(&old);
         }
     }

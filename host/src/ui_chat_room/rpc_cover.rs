@@ -38,17 +38,16 @@ async fn cover_open(app: App, _: ()) -> Result<(), RpcError> {
     if let Some(user) = app.state::<Auth>().session().user {
         keys.insert(ListKey::UserTracks { urn: user.user.urn });
     }
-    let to_open: Vec<ListKey> = {
+    {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
         local.cover_open = true;
         local.cover_error = None;
+        let library = app.state::<Library>();
         let open: Vec<ListKey> = keys.difference(&local.cover_keys).cloned().collect();
-        local.cover_keys.extend(open.iter().cloned());
-        open
-    };
-    let library = app.state::<Library>();
-    for key in to_open {
-        library.open(key);
+        for key in &open {
+            library.open(key.clone());
+        }
+        local.cover_keys.extend(open);
     }
     ctrl.sync_cover(&app);
     Ok(())
@@ -56,16 +55,15 @@ async fn cover_open(app: App, _: ()) -> Result<(), RpcError> {
 
 async fn cover_close(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatRoomUiController>().clone();
-    let to_close: Vec<ListKey> = {
+    {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
         local.cover_open = false;
         local.cover_error = None;
         local.cover_wait_until = None;
-        local.cover_keys.drain().collect()
-    };
-    let library = app.state::<Library>();
-    for key in to_close {
-        library.close(&key);
+        let library = app.state::<Library>();
+        for key in local.cover_keys.drain() {
+            library.close(&key);
+        }
     }
     ctrl.sync_cover(&app);
     Ok(())
@@ -141,14 +139,13 @@ async fn suggest_open(app: App, _: ()) -> Result<(), RpcError> {
 
 async fn suggest_close(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatRoomUiController>().clone();
-    let old = {
+    {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
         local.suggest_open = false;
         local.suggest_query.clear();
-        local.suggest_list.take()
-    };
-    if let Some(key) = old {
-        app.state::<Library>().close(&key);
+        if let Some(key) = local.suggest_list.take() {
+            app.state::<Library>().close(&key);
+        }
     }
     ctrl.sync_suggest(&app);
     Ok(())
@@ -163,23 +160,19 @@ async fn suggest_query(app: App, args: RoomSuggestQueryArgs) -> Result<(), RpcEr
             q: trimmed,
             user: None,
         });
-    let (to_close, to_open) = {
+    {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
         local.suggest_query = args.query;
-        if local.suggest_list == next_key {
-            (None, None)
-        } else {
-            let old = local.suggest_list.take();
+        if local.suggest_list != next_key {
+            let library = app.state::<Library>();
+            if let Some(old) = local.suggest_list.take() {
+                library.close(&old);
+            }
             local.suggest_list = next_key.clone();
-            (old, next_key)
+            if let Some(open) = next_key {
+                library.open(open);
+            }
         }
-    };
-    let library = app.state::<Library>();
-    if let Some(old) = to_close {
-        library.close(&old);
-    }
-    if let Some(open) = to_open {
-        library.open(open);
     }
     ctrl.sync_suggest(&app);
     Ok(())
@@ -187,18 +180,15 @@ async fn suggest_query(app: App, args: RoomSuggestQueryArgs) -> Result<(), RpcEr
 
 async fn suggest_pick(app: App, args: RoomSuggestUrnArgs) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatRoomUiController>().clone();
-    let (track, old_key) = {
+    let track = {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
         local.suggest_open = false;
         local.suggest_query.clear();
-        (
-            local.suggest_cache.get(&args.urn).cloned(),
-            local.suggest_list.take(),
-        )
+        if let Some(key) = local.suggest_list.take() {
+            app.state::<Library>().close(&key);
+        }
+        local.suggest_cache.get(&args.urn).cloned()
     };
-    if let Some(key) = old_key {
-        app.state::<Library>().close(&key);
-    }
     let Some(track) = track else {
         ctrl.sync_suggest(&app);
         return Ok(());
