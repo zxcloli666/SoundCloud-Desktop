@@ -71,18 +71,15 @@ impl ImportUiController {
         let need = snap.dialog_open
             && snap.phase == ImportPhase::Review
             && snap.destination.mode == DestinationMode::Existing;
-        let (open_now, close_now) = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let open_now = need && !g.playlists_open;
-            let close_now = !need && g.playlists_open;
-            g.playlists_open = need;
-            (open_now, close_now)
-        };
         let library = app.state::<Library>();
-        if open_now {
-            library.open(ListKey::MyPlaylists);
-        } else if close_now {
-            library.close(&ListKey::MyPlaylists);
+        {
+            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            if need && !g.playlists_open {
+                library.open(ListKey::MyPlaylists);
+            } else if !need && g.playlists_open {
+                library.close(&ListKey::MyPlaylists);
+            }
+            g.playlists_open = need;
         }
         if !need {
             set_if_changed(&self.playlists_slice, ImportPlaylistsView::default());

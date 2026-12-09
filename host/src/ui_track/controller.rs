@@ -53,24 +53,23 @@ struct State {
     reaction_values: Vec<ReactionValue>,
     reaction_values_loaded: bool,
     hover_task: Option<AbortHandle>,
+    slices: Option<TrackSlices>,
 }
 
 #[derive(Clone)]
 pub(crate) struct TrackController {
     state: Arc<Mutex<State>>,
-    slices: Arc<Mutex<Option<TrackSlices>>>,
 }
 
 impl TrackController {
     pub(crate) fn new() -> Self {
         Self {
             state: Arc::new(Mutex::new(State::default())),
-            slices: Arc::new(Mutex::new(None)),
         }
     }
 
     pub(crate) fn attach(&self, slices: TrackSlices) {
-        *self.slices.lock().unwrap_or_else(PoisonError::into_inner) = Some(slices);
+        self.lock().slices = Some(slices);
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, State> {
@@ -114,8 +113,8 @@ impl TrackController {
     }
 
     pub(crate) fn set_mount(&self, app: &App, urn: Option<String>) {
-        let prev_lyrics = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let released = {
+            let mut g = self.lock();
             if g.urn == urn {
                 return;
             }
@@ -136,39 +135,31 @@ impl TrackController {
             if let Some(t) = g.hover_task.take() {
                 t.abort();
             }
-            g.lyrics_watched.take()
+            g.lyrics_watched.take().inspect(|old_urn| {
+                crate::ui_lyrics::release_track_lyrics(app, old_urn);
+            })
         };
-        if let Some(old_urn) = prev_lyrics {
-            crate::ui_lyrics::on_track_lyrics_closed(app, &old_urn);
+        if released.is_some() {
+            crate::ui_lyrics::sync_follow_comments(app);
         }
     }
 
     pub(crate) fn set_lyrics_open(&self, app: &App, open: bool, tab: Option<TrackLyricsTab>) {
-        let (urn, prev_watch) = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        {
+            let mut g = self.lock();
             g.lyrics_open = open;
             if let Some(t) = tab {
                 g.lyrics_tab = t;
             }
-            let prev = if !open { g.lyrics_watched.take() } else { None };
-            (g.urn.clone(), prev)
-        };
-        let lyrics = app.state::<Lyrics>();
-        if let Some(old) = prev_watch {
-            crate::ui_lyrics::on_track_lyrics_closed(app, &old);
-        }
-        if open && let Some(u) = urn {
-            let should_open = {
-                let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-                if g.lyrics_watched.as_deref() != Some(u.as_str()) {
-                    g.lyrics_watched = Some(u.clone());
-                    true
-                } else {
-                    false
-                }
-            };
-            if should_open {
-                lyrics.open(&u);
+            if !open && let Some(old) = g.lyrics_watched.take() {
+                crate::ui_lyrics::release_track_lyrics(app, &old);
+            }
+            if open
+                && let Some(u) = g.urn.clone()
+                && g.lyrics_watched.as_deref() != Some(u.as_str())
+            {
+                g.lyrics_watched = Some(u.clone());
+                app.state::<Lyrics>().open(&u);
             }
         }
         crate::ui_lyrics::sync_follow_comments(app);
@@ -190,9 +181,12 @@ impl TrackController {
     }
 
     pub(crate) fn sync(&self, app: &App, dirty: Dirty) {
-        let Some(urn) = self.current_urn() else {
-            self.sync_opened(app.state::<Library>(), HashSet::new());
-            self.clear_slices();
+        let mut g = self.lock();
+        let Some(urn) = g.urn.clone() else {
+            sync_opened(&mut g, app.state::<Library>(), HashSet::new());
+            if let Some(s) = g.slices.as_ref() {
+                clear_all(s);
+            }
             return;
         };
         let store = app.store();
@@ -206,88 +200,69 @@ impl TrackController {
         let desired = desired_lists(&urn, uploader_urn.as_deref());
         let comments_items = read_list(store, &ListKey::Comments { urn: urn.clone() }).items;
 
-        let effects = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            g.uploader_urn = uploader_urn;
-            let refresh_comments =
-                std::mem::take(&mut g.fresh_mount) && comments_items.len() > COMMENTS_PAGE_SIZE;
-            let check = g.checked.insert(urn.clone());
-            let waveform = track_val.is_some() && g.waveform_for.as_deref() != Some(urn.as_str());
-            if waveform {
-                g.waveform_for = Some(urn.clone());
-                g.waveform_loading = true;
-            }
-            let reaction_values = !g.reaction_values_loaded && mobile_available(store);
-            if reaction_values {
-                g.reaction_values_loaded = true;
-            }
-            let dur = track_full_duration_ms(store, &urn);
-            let moments_dur =
-                (dur > 0 && mobile_available(store) && g.moments_asked.insert(urn.clone()))
-                    .then_some(dur);
-            let mut comment_likes = Vec::new();
-            if !refresh_comments && mobile_available(store) {
-                for c_urn in comments_items {
-                    if !c_urn.starts_with("pending:comment:")
-                        && g.comment_likes_asked.insert(c_urn.clone())
-                    {
-                        comment_likes.push(c_urn);
-                    }
+        g.uploader_urn = uploader_urn;
+        let refresh_comments =
+            std::mem::take(&mut g.fresh_mount) && comments_items.len() > COMMENTS_PAGE_SIZE;
+        let check = g.checked.insert(urn.clone());
+        let waveform = track_val.is_some() && g.waveform_for.as_deref() != Some(urn.as_str());
+        if waveform {
+            g.waveform_for = Some(urn.clone());
+            g.waveform_loading = true;
+        }
+        let reaction_values = !g.reaction_values_loaded && mobile_available(store);
+        if reaction_values {
+            g.reaction_values_loaded = true;
+        }
+        let dur = track_full_duration_ms(store, &urn);
+        let moments_dur =
+            (dur > 0 && mobile_available(store) && g.moments_asked.insert(urn.clone()))
+                .then_some(dur);
+        let mut comment_likes = Vec::new();
+        if !refresh_comments && mobile_available(store) {
+            for c_urn in comments_items {
+                if !c_urn.starts_with("pending:comment:")
+                    && g.comment_likes_asked.insert(c_urn.clone())
+                {
+                    comment_likes.push(c_urn);
                 }
             }
-            PendingEffects {
-                check,
-                waveform,
-                reaction_values,
-                moments_dur,
-                refresh_comments,
-                comment_likes,
-            }
+        }
+        let effects = PendingEffects {
+            check,
+            waveform,
+            reaction_values,
+            moments_dur,
+            refresh_comments,
+            comment_likes,
         };
 
-        self.sync_opened(library, desired);
+        sync_opened(&mut g, library, desired);
+        push_dirty(&g, app, &urn, dirty);
+        drop(g);
         spawn_effects(self, app, &urn, effects);
-        self.push_dirty(app, &urn, dirty);
     }
+}
 
-    fn sync_opened(&self, library: &Library, desired: HashSet<ListKey>) {
-        let (to_open, to_close) = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let open: Vec<ListKey> = desired.difference(&g.opened).cloned().collect();
-            let close: Vec<ListKey> = g.opened.difference(&desired).cloned().collect();
-            g.opened = desired;
-            (open, close)
-        };
-        for key in to_open {
-            library.open(key);
-        }
-        for key in to_close {
-            library.close(&key);
-        }
+fn sync_opened(g: &mut State, library: &Library, desired: HashSet<ListKey>) {
+    for key in desired.difference(&g.opened) {
+        library.open(key.clone());
     }
+    for key in g.opened.difference(&desired) {
+        library.close(key);
+    }
+    g.opened = desired;
+}
 
-    fn clear_slices(&self) {
-        let slices = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(s) = slices.as_ref() {
-            clear_all(s);
-        }
-    }
-
-    fn push_dirty(&self, app: &App, urn: &str, dirty: Dirty) {
-        let slices = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
-        let Some(s) = slices.as_ref() else {
-            return;
-        };
-        let input = {
-            let g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            PushInput {
-                bars: g.waveform_bars.clone(),
-                bars_loading: g.waveform_loading,
-                reaction_values: g.reaction_values.clone(),
-                lyrics_open: g.lyrics_open,
-                lyrics_tab: g.lyrics_tab,
-            }
-        };
-        push_slices(s, app.store(), urn, dirty, &input);
-    }
+fn push_dirty(g: &State, app: &App, urn: &str, dirty: Dirty) {
+    let Some(s) = g.slices.as_ref() else {
+        return;
+    };
+    let input = PushInput {
+        bars: g.waveform_bars.clone(),
+        bars_loading: g.waveform_loading,
+        reaction_values: g.reaction_values.clone(),
+        lyrics_open: g.lyrics_open,
+        lyrics_tab: g.lyrics_tab,
+    };
+    push_slices(s, app.store(), urn, dirty, &input);
 }

@@ -62,9 +62,6 @@ pub(crate) fn bind(app: &App, slices: DiscoverSlices) -> AbortHandle {
     rt.spawn(async move {
         let store = app.store().clone();
         run_projection(store, drawing, move |batch| {
-            if !ctrl.is_mounted() {
-                return;
-            }
             let dirty = match &batch {
                 Batch::All => watch::Dirty::all(),
                 Batch::Keys(keys) => {

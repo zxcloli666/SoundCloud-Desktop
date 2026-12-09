@@ -6,7 +6,7 @@ use sc_cache::{Cache, CacheInventoryEntry, OfflineView, TranscodeStatus};
 use sc_model::Track;
 use tokio::sync::Notify;
 
-use super::publish::publish_state;
+use super::publish::{publish_if_mounted, publish_state, update_and_publish};
 use super::sync::{TrackSyncStamp, prune_track_cache};
 use super::types::{
     OfflineCollectionsView, OfflineErrorCode, OfflineFilterMode, OfflineForgeView, OfflineHeadView,
@@ -215,18 +215,20 @@ impl OfflineController {
         .await;
 
         let Ok((inventory, offline, liked, kept, resolved, forge)) = loaded else {
-            let mut d = self.data.lock().unwrap_or_else(PoisonError::into_inner);
-            d.loading = false;
-            d.error = Some(OfflineErrorCode::InventoryReadFailed);
-            drop(d);
-            self.publish_all(app, true);
+            update_and_publish(self, app, true, |d| {
+                if !d.mounted {
+                    return false;
+                }
+                d.loading = false;
+                d.error = Some(OfflineErrorCode::InventoryReadFailed);
+                true
+            });
             return;
         };
 
-        {
-            let mut d = self.data.lock().unwrap_or_else(PoisonError::into_inner);
+        update_and_publish(self, app, true, move |d| {
             if !d.mounted {
-                return;
+                return false;
             }
             for track in resolved {
                 d.track_by_urn.insert(track.urn.clone(), Arc::new(track));
@@ -260,10 +262,10 @@ impl OfflineController {
                 liked_tracks,
                 offline,
                 ..
-            } = &mut *d;
+            } = d;
             prune_track_cache(track_by_urn, inventory, liked_tracks, offline);
-        }
-        self.publish_all(app, true);
+            true
+        });
     }
 
     pub(crate) fn unmount(&self) {
@@ -289,5 +291,9 @@ impl OfflineController {
 
     pub(crate) fn publish_view_only(&self, app: &App) {
         publish_state(self, app, false);
+    }
+
+    pub(crate) fn publish_view_if_mounted(&self, app: &App) {
+        publish_if_mounted(self, app, false);
     }
 }

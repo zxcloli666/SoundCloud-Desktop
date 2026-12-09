@@ -25,6 +25,7 @@ struct MountState {
     stats_period: StatsPeriod,
     prev_stats: Option<Stats>,
     opened: HashSet<ListKey>,
+    slices: Option<LibrarySlices>,
 }
 
 impl Default for MountState {
@@ -37,6 +38,7 @@ impl Default for MountState {
             stats_period: StatsPeriod::Month,
             prev_stats: None,
             opened: HashSet::new(),
+            slices: None,
         }
     }
 }
@@ -44,19 +46,20 @@ impl Default for MountState {
 #[derive(Clone)]
 pub(crate) struct LibraryController {
     state: Arc<Mutex<MountState>>,
-    slices: Arc<Mutex<Option<LibrarySlices>>>,
 }
 
 impl LibraryController {
     pub(crate) fn new() -> Self {
         Self {
             state: Arc::new(Mutex::new(MountState::default())),
-            slices: Arc::new(Mutex::new(None)),
         }
     }
 
     pub(crate) fn attach(&self, slices: LibrarySlices) {
-        *self.slices.lock().unwrap_or_else(PoisonError::into_inner) = Some(slices);
+        self.state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .slices = Some(slices);
     }
 
     pub(crate) fn hub_genre(&self) -> Option<String> {
@@ -125,24 +128,16 @@ impl LibraryController {
     }
 
     pub(crate) fn sync_opened(&self, store: &Store, library: &Library) {
+        let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         let layout = build_layout_view(store);
-        let desired = {
-            let guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            desired_lists(&layout, guard.mode, guard.section, guard.stats_period)
-        };
-        let (to_open, to_close) = {
-            let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let open: Vec<ListKey> = desired.difference(&guard.opened).cloned().collect();
-            let close: Vec<ListKey> = guard.opened.difference(&desired).cloned().collect();
-            guard.opened = desired;
-            (open, close)
-        };
-        for key in to_open {
-            library.open(key);
+        let desired = desired_lists(&layout, guard.mode, guard.section, guard.stats_period);
+        for key in desired.difference(&guard.opened) {
+            library.open(key.clone());
         }
-        for key in to_close {
-            library.close(&key);
+        for key in guard.opened.difference(&desired) {
+            library.close(key);
         }
+        guard.opened = desired;
     }
 
     pub(crate) fn pump_filter_pages(&self, store: &Store, library: &Library) {
@@ -170,11 +165,10 @@ impl LibraryController {
     }
 
     pub(crate) fn push_hub(&self, store: &Store, library: &Library) {
+        let guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         let layout = build_layout_view(store);
-        let genre = self.hub_genre();
-        let next = build_hub_view(store, library, &layout, genre.as_deref());
-        let slices = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(s) = slices.as_ref()
+        let next = build_hub_view(store, library, &layout, guard.genre.as_deref());
+        if let Some(s) = guard.slices.as_ref()
             && s.hub.read(|cur| *cur != next)
         {
             s.hub.set(next);
@@ -182,33 +176,23 @@ impl LibraryController {
     }
 
     pub(crate) fn push_collection(&self, store: &Store, library: &Library) {
+        let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         let layout = build_layout_view(store);
-        let (section, filter, period, prev_stats) = {
-            let guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            (
-                guard.section,
-                guard.filter.clone(),
-                guard.stats_period,
-                guard.prev_stats.clone(),
-            )
-        };
         let next = build_collection_view(
             store,
             library,
             &layout,
-            section,
-            &filter,
-            period,
-            prev_stats.as_ref(),
+            guard.section,
+            &guard.filter,
+            guard.stats_period,
+            guard.prev_stats.as_ref(),
         );
         if !next.stats_placeholder
             && let Some(stats) = &next.stats
         {
-            let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             guard.prev_stats = Some(stats.clone());
         }
-        let slices = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(s) = slices.as_ref()
+        if let Some(s) = guard.slices.as_ref()
             && s.collection.read(|cur| *cur != next)
         {
             s.collection.set(next);

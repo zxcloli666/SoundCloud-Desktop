@@ -1,7 +1,9 @@
+use sc_app::Slice;
 use sc_library::ListKey;
 use tokio::task::AbortHandle;
 
 use super::build::RawMoment;
+use super::types::MomentsView;
 
 const PREFETCH_AHEAD: usize = 2;
 
@@ -33,6 +35,7 @@ pub(crate) struct MomentsState {
     pub wave_task: Option<AbortHandle>,
     pub tint_task: Option<AbortHandle>,
     pub fail_task: Option<AbortHandle>,
+    pub slice: Option<Slice<MomentsView>>,
 }
 
 impl MomentsState {

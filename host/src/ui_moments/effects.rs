@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use sc_app::App;
 use sc_cache::Ask;
 use sc_palette::Palette;
@@ -13,7 +11,6 @@ use tokio::task::AbortHandle;
 use super::build::RawMoment;
 use super::controller::MomentsController;
 
-const FAILED_SKIP_DELAY: Duration = Duration::from_millis(1200);
 const FULL_WAVEFORM_BARS: usize = 240;
 
 pub(crate) fn spawn_waveform(
@@ -96,20 +93,7 @@ pub(crate) fn spawn_play(
                         .await;
                 }
             } else {
-                this.mark_failed(&app_bg, item.urn.clone());
-                let skip_this = this.clone();
-                let skip_app = app_bg.clone();
-                let failed_urn = item.urn.clone();
-                let skip_task = app_bg
-                    .runtime()
-                    .spawn(async move {
-                        tokio::time::sleep(FAILED_SKIP_DELAY).await;
-                        if skip_this.still_on(&failed_urn) {
-                            skip_this.step(&skip_app, 1, false);
-                        }
-                    })
-                    .abort_handle();
-                this.set_fail_task(Some(skip_task));
+                this.play_failed(&app_bg, item.urn.clone());
             }
         })
         .abort_handle()

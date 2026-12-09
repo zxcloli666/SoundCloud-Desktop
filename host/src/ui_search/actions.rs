@@ -32,8 +32,7 @@ pub async fn mount(app: App, args: SearchMountArgs) -> Result<(), RpcError> {
 pub async fn set_kind(app: App, args: SearchKindArgs) -> Result<(), RpcError> {
     let controller = app.state::<SearchController>().clone();
     controller.set_kind(args.kind);
-    let search = read_search_state(app.store());
-    controller.push_all(app.store(), &search);
+    controller.push_all(app.store());
     Ok(())
 }
 

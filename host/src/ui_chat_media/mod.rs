@@ -89,6 +89,7 @@ pub struct ChatMediaUiController {
     items_slice: Slice<ChatStorageItemsView>,
     pub(crate) pick_family: Family<bool>,
     pub(crate) clock_wake: Arc<Notify>,
+    pub(crate) storage_gate: Arc<tokio::sync::Mutex<()>>,
 }
 
 pub struct ChatMediaUiSlices {
@@ -170,6 +171,7 @@ pub(crate) fn register(app: &mut Builder) -> ChatMediaUiSlices {
         items_slice: app.slice(UI_CHAT_STORAGE_ITEMS_KEY, ChatStorageItemsView::default()),
         pick_family: app.family(UI_CHAT_STORAGE_PICK_FAMILY),
         clock_wake: Arc::new(Notify::new()),
+        storage_gate: Arc::new(tokio::sync::Mutex::new(())),
     };
     app.provide(controller.clone());
     rpc_viewer::register_methods(app);

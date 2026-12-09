@@ -4,6 +4,7 @@ mod build;
 mod controller;
 mod effects;
 mod state;
+mod sync;
 mod types;
 
 use sc_app::{App, Builder, Slice};
@@ -45,9 +46,6 @@ pub fn bind(app: &App, slice: Slice<MomentsView>) -> AbortHandle {
         let proj_app = app.clone();
         let proj_ctrl = controller.clone();
         let projection = run_projection(store.clone(), drawing, move |batch| {
-            if !proj_ctrl.is_mounted() {
-                return;
-            }
             let hit = match &batch {
                 Batch::All => true,
                 Batch::Keys(keys) => keys.iter().any(|k| {
@@ -68,7 +66,6 @@ pub fn bind(app: &App, slice: Slice<MomentsView>) -> AbortHandle {
                         if let Ok(ended) =
                             serde_json::from_value::<PlayerPreviewEnded>((*ev.payload).clone())
                             && ended.kind == PlayerPreviewKind::Moment
-                            && controller.is_mounted()
                         {
                             controller.on_preview_ended(&app, &ended.urn);
                         }

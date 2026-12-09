@@ -90,7 +90,7 @@ pub fn bind(app: &App, slices: OfflineSlices) -> AbortHandle {
                             || k == sc_local::LIBRARY_KEY
                             || k == sc_local::VIEW_KEY
                     }) {
-                        controller.publish_view_only(&app);
+                        controller.publish_view_if_mounted(&app);
                     }
                 }
             }

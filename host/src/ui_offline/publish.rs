@@ -11,7 +11,7 @@ use super::build::{
     build_cached_entries, build_collection_entries, build_collection_views, build_forge_view,
     build_likes_entries,
 };
-use super::controller::OfflineController;
+use super::controller::{OfflineController, OfflineData, OfflineSlices};
 use super::sort::{filter_collections, filter_entries, sort_entries};
 use super::sync::sync_track_family;
 use super::types::{
@@ -20,22 +20,51 @@ use super::types::{
 };
 
 pub(crate) fn publish_state(controller: &OfflineController, app: &App, sync_tracks_family: bool) {
+    update_and_publish(controller, app, sync_tracks_family, |_| true);
+}
+
+pub(crate) fn publish_if_mounted(
+    controller: &OfflineController,
+    app: &App,
+    sync_tracks_family: bool,
+) {
+    update_and_publish(controller, app, sync_tracks_family, |d| d.mounted);
+}
+
+pub(crate) fn update_and_publish(
+    controller: &OfflineController,
+    app: &App,
+    sync_tracks_family: bool,
+    update: impl FnOnce(&mut OfflineData) -> bool,
+) {
     let slices_guard = controller
         .slices
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
+    let mut d = controller
+        .data
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    if !update(&mut d) {
+        return;
+    }
     let Some(slices) = slices_guard.as_ref() else {
         return;
     };
+    publish_locked(app, slices, &mut d, sync_tracks_family);
+}
+
+fn publish_locked(
+    app: &App,
+    slices: &OfflineSlices,
+    d: &mut OfflineData,
+    sync_tracks_family: bool,
+) {
     let limit_mb = app
         .state::<SettingsHandle>()
         .read(|s| s.audio_cache_limit_mb);
     let (local_count, local_playable) = read_local_counts(app);
 
-    let mut d = controller
-        .data
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner);
     let mut stamps = std::mem::take(&mut d.sync_stamps);
     let inv_by_urn: HashMap<&str, &CacheInventoryEntry> =
         d.inventory.iter().map(|e| (e.urn.as_str(), e)).collect();
@@ -151,7 +180,7 @@ pub(crate) fn publish_state(controller: &OfflineController, app: &App, sync_trac
         items: filter_collections(&all_collections, &d.query),
     });
     if sync_tracks_family {
-        sync_track_family(&slices.tracks, &d, &mut stamps, base_entries);
+        sync_track_family(&slices.tracks, d, &mut stamps, base_entries);
     }
 
     let sel_tag = match d.section {

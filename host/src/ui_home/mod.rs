@@ -53,42 +53,31 @@ struct HomeController {
 
 impl HomeController {
     fn sync_opened(&self, store: &Store, library: &Library, lyrics: &Lyrics) {
-        let desired = {
-            let guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
-            if !guard.mounted {
-                HashSet::new()
-            } else {
-                desired_lists(store)
-            }
-        };
-        let (to_open, to_close) = {
-            let mut guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
-            let open: Vec<ListKey> = desired.difference(&guard.opened).cloned().collect();
-            let close: Vec<ListKey> = guard.opened.difference(&desired).cloned().collect();
-            guard.opened = desired;
-            (open, close)
-        };
-        for key in to_open {
-            library.open(key);
-        }
-        for key in to_close {
-            library.close(&key);
-        }
-        let mounted = self
-            .mount
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .mounted;
-        lyrics.follow(mounted);
+        let mut guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
+        sync_locked(&mut guard, store, library, lyrics);
     }
 
     fn set_mounted(&self, mounted: bool, store: &Store, library: &Library, lyrics: &Lyrics) {
-        {
-            let mut guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
-            guard.mounted = mounted;
-        }
-        self.sync_opened(store, library, lyrics);
+        let mut guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
+        guard.mounted = mounted;
+        sync_locked(&mut guard, store, library, lyrics);
     }
+}
+
+fn sync_locked(guard: &mut MountState, store: &Store, library: &Library, lyrics: &Lyrics) {
+    let desired = if guard.mounted {
+        desired_lists(store)
+    } else {
+        HashSet::new()
+    };
+    for key in desired.difference(&guard.opened) {
+        library.open(key.clone());
+    }
+    for key in guard.opened.difference(&desired) {
+        library.close(key);
+    }
+    guard.opened = desired;
+    lyrics.follow(guard.mounted);
 }
 
 pub fn register(app: &mut Builder) -> HomeSlices {

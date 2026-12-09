@@ -1,5 +1,5 @@
 use std::collections::HashSet;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use sc_app::{App, Slice};
 use sc_library::{Library, ListKey};
@@ -39,24 +39,23 @@ struct State {
     opened: HashSet<ListKey>,
     checked: HashSet<String>,
     hover_task: Option<AbortHandle>,
+    slices: Option<UserSlices>,
 }
 
 #[derive(Clone)]
 pub(crate) struct UserController {
     state: Arc<Mutex<State>>,
-    slices: Arc<Mutex<Option<UserSlices>>>,
 }
 
 impl UserController {
     pub(crate) fn new() -> Self {
         Self {
             state: Arc::new(Mutex::new(State::default())),
-            slices: Arc::new(Mutex::new(None)),
         }
     }
 
     pub(crate) fn attach(&self, slices: UserSlices) {
-        *self.slices.lock().unwrap_or_else(PoisonError::into_inner) = Some(slices);
+        self.lock().slices = Some(slices);
     }
 
     pub(crate) fn current_urn(&self) -> Option<String> {
@@ -67,15 +66,8 @@ impl UserController {
             .clone()
     }
 
-    pub(crate) fn active_state(&self) -> (Option<String>, UserTabId, String, Option<String>, bool) {
-        let g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        (
-            g.urn.clone(),
-            g.tab,
-            g.query.clone(),
-            g.soundprint_genre.clone(),
-            g.follow_busy,
-        )
+    pub(crate) fn active_state(&self) -> ActiveState {
+        active_of(&self.lock())
     }
 
     pub(crate) fn set_mount(&self, urn: Option<String>) {
@@ -141,13 +133,14 @@ impl UserController {
     }
 
     pub(crate) fn sync(&self, app: &App, dirty: Dirty) {
-        let (urn, tab, query, genre, _) = self.active_state();
+        let mut g = self.lock();
+        let (urn, tab, query, genre, _) = active_of(&g);
         let library = app.state::<Library>();
         let store = app.store();
 
         let Some(urn) = urn else {
-            self.sync_opened(library, HashSet::new());
-            self.clear_slices();
+            sync_opened(&mut g, library, HashSet::new());
+            clear_slices(&g);
             return;
         };
 
@@ -179,15 +172,8 @@ impl UserController {
             desired.insert(ListKey::Likes);
         }
 
-        let should_check = !is_own
-            && auth.logged_in
-            && self
-                .state
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .checked
-                .insert(urn.clone());
-        self.sync_opened(library, desired);
+        let should_check = !is_own && auth.logged_in && g.checked.insert(urn.clone());
+        sync_opened(&mut g, library, desired);
         if should_check {
             let lib = library.clone();
             let target = urn.clone();
@@ -196,8 +182,7 @@ impl UserController {
             });
         }
 
-        let slices = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
-        let Some(s) = slices.as_ref() else {
+        let Some(s) = g.slices.as_ref() else {
             return;
         };
 
@@ -249,34 +234,43 @@ impl UserController {
         }
     }
 
-    fn sync_opened(&self, library: &Library, desired: HashSet<ListKey>) {
-        let (to_open, to_close) = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let open: Vec<ListKey> = desired.difference(&g.opened).cloned().collect();
-            let close: Vec<ListKey> = g.opened.difference(&desired).cloned().collect();
-            g.opened = desired;
-            (open, close)
-        };
-        for key in to_open {
-            library.open(key);
-        }
-        for key in to_close {
-            library.close(&key);
-        }
+    fn lock(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
 
-    fn clear_slices(&self) {
-        let slices = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
-        let Some(s) = slices.as_ref() else {
-            return;
-        };
-        set_if_changed(&s.hero, UserHeroView::default());
-        set_if_changed(&s.follow, UserFollowView::default());
-        set_if_changed(&s.play, CollectionPlayView::default());
-        set_if_changed(&s.my_music, UserMyMusicView::default());
-        set_if_changed(&s.tabs, UserTabsView::default());
-        set_if_changed(&s.tracks, UserTracksView::default());
-        set_if_changed(&s.playlists, UserPlaylistsView::default());
-        set_if_changed(&s.connections, UserConnectionsView::default());
+type ActiveState = (Option<String>, UserTabId, String, Option<String>, bool);
+
+fn active_of(g: &State) -> ActiveState {
+    (
+        g.urn.clone(),
+        g.tab,
+        g.query.clone(),
+        g.soundprint_genre.clone(),
+        g.follow_busy,
+    )
+}
+
+fn sync_opened(g: &mut State, library: &Library, desired: HashSet<ListKey>) {
+    for key in desired.difference(&g.opened) {
+        library.open(key.clone());
     }
+    for key in g.opened.difference(&desired) {
+        library.close(key);
+    }
+    g.opened = desired;
+}
+
+fn clear_slices(g: &State) {
+    let Some(s) = g.slices.as_ref() else {
+        return;
+    };
+    set_if_changed(&s.hero, UserHeroView::default());
+    set_if_changed(&s.follow, UserFollowView::default());
+    set_if_changed(&s.play, CollectionPlayView::default());
+    set_if_changed(&s.my_music, UserMyMusicView::default());
+    set_if_changed(&s.tabs, UserTabsView::default());
+    set_if_changed(&s.tracks, UserTracksView::default());
+    set_if_changed(&s.playlists, UserPlaylistsView::default());
+    set_if_changed(&s.connections, UserConnectionsView::default());
 }

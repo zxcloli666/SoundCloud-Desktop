@@ -1,5 +1,5 @@
 use std::collections::HashSet;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use sc_app::{App, Slice};
 use sc_library::{ArtistRole, Library, ListKey, TracksSort};
@@ -37,6 +37,7 @@ struct State {
     featured_view: ArtistTracksViewMode,
     opened: HashSet<ListKey>,
     hover_task: Option<AbortHandle>,
+    slices: Option<ArtistSlices>,
 }
 
 impl Default for State {
@@ -50,6 +51,7 @@ impl Default for State {
             featured_view: ArtistTracksViewMode::List,
             opened: HashSet::new(),
             hover_task: None,
+            slices: None,
         }
     }
 }
@@ -57,19 +59,17 @@ impl Default for State {
 #[derive(Clone)]
 pub(crate) struct ArtistController {
     state: Arc<Mutex<State>>,
-    slices: Arc<Mutex<Option<ArtistSlices>>>,
 }
 
 impl ArtistController {
     pub(crate) fn new() -> Self {
         Self {
             state: Arc::new(Mutex::new(State::default())),
-            slices: Arc::new(Mutex::new(None)),
         }
     }
 
     pub(crate) fn attach(&self, slices: ArtistSlices) {
-        *self.slices.lock().unwrap_or_else(PoisonError::into_inner) = Some(slices);
+        self.lock().slices = Some(slices);
     }
 
     pub(crate) fn current_id(&self) -> Option<String> {
@@ -80,26 +80,8 @@ impl ArtistController {
             .clone()
     }
 
-    pub(crate) fn active_state(
-        &self,
-    ) -> (
-        Option<String>,
-        ArtistTabId,
-        ArtistRole,
-        TracksSort,
-        ArtistTracksViewMode,
-    ) {
-        let g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        let role = if g.tab == ArtistTabId::Appears {
-            ArtistRole::Featured
-        } else {
-            ArtistRole::Primary
-        };
-        let (sort, view) = match role {
-            ArtistRole::Primary => (g.primary_sort, g.primary_view),
-            ArtistRole::Featured => (g.featured_sort, g.featured_view),
-        };
-        (g.id.clone(), g.tab, role, sort, view)
+    pub(crate) fn active_state(&self) -> ActiveState {
+        active_of(&self.lock())
     }
 
     pub(crate) fn set_mount(&self, id: Option<String>) {
@@ -152,13 +134,14 @@ impl ArtistController {
     }
 
     pub(crate) fn sync(&self, app: &App, dirty: Dirty) {
-        let (id, tab, role, sort, view) = self.active_state();
+        let mut g = self.lock();
+        let (id, tab, role, sort, view) = active_of(&g);
         let library = app.state::<Library>();
         let store = app.store();
 
         let Some(id) = id else {
-            self.sync_opened(library, HashSet::new());
-            self.clear_slices();
+            sync_opened(&mut g, library, HashSet::new());
+            clear_slices(&g);
             return;
         };
 
@@ -191,10 +174,9 @@ impl ArtistController {
         if tab == ArtistTabId::Albums {
             desired.insert(ListKey::ArtistAlbums { id: id.clone() });
         }
-        self.sync_opened(library, desired);
+        sync_opened(&mut g, library, desired);
 
-        let slices = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
-        let Some(s) = slices.as_ref() else {
+        let Some(s) = g.slices.as_ref() else {
             return;
         };
 
@@ -253,34 +235,52 @@ impl ArtistController {
         }
     }
 
-    fn sync_opened(&self, library: &Library, desired: HashSet<ListKey>) {
-        let (to_open, to_close) = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let open: Vec<ListKey> = desired.difference(&g.opened).cloned().collect();
-            let close: Vec<ListKey> = g.opened.difference(&desired).cloned().collect();
-            g.opened = desired;
-            (open, close)
-        };
-        for key in to_open {
-            library.open(key);
-        }
-        for key in to_close {
-            library.close(&key);
-        }
+    fn lock(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
 
-    fn clear_slices(&self) {
-        let slices = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
-        let Some(s) = slices.as_ref() else {
-            return;
-        };
-        set_if_changed(&s.hero, ArtistHeroView::default());
-        set_if_changed(&s.play, ArtistPlayView::default());
-        set_if_changed(&s.wave, ArtistWaveView::default());
-        set_if_changed(&s.tabs, ArtistTabsView::default());
-        set_if_changed(&s.tracks, ArtistTracksView::default());
-        set_if_changed(&s.covers, ArtistCoversView::default());
-        set_if_changed(&s.albums, ArtistAlbumsView::default());
-        set_if_changed(&s.related, ArtistRelatedView::default());
+type ActiveState = (
+    Option<String>,
+    ArtistTabId,
+    ArtistRole,
+    TracksSort,
+    ArtistTracksViewMode,
+);
+
+fn active_of(g: &State) -> ActiveState {
+    let role = if g.tab == ArtistTabId::Appears {
+        ArtistRole::Featured
+    } else {
+        ArtistRole::Primary
+    };
+    let (sort, view) = match role {
+        ArtistRole::Primary => (g.primary_sort, g.primary_view),
+        ArtistRole::Featured => (g.featured_sort, g.featured_view),
+    };
+    (g.id.clone(), g.tab, role, sort, view)
+}
+
+fn sync_opened(g: &mut State, library: &Library, desired: HashSet<ListKey>) {
+    for key in desired.difference(&g.opened) {
+        library.open(key.clone());
     }
+    for key in g.opened.difference(&desired) {
+        library.close(key);
+    }
+    g.opened = desired;
+}
+
+fn clear_slices(g: &State) {
+    let Some(s) = g.slices.as_ref() else {
+        return;
+    };
+    set_if_changed(&s.hero, ArtistHeroView::default());
+    set_if_changed(&s.play, ArtistPlayView::default());
+    set_if_changed(&s.wave, ArtistWaveView::default());
+    set_if_changed(&s.tabs, ArtistTabsView::default());
+    set_if_changed(&s.tracks, ArtistTracksView::default());
+    set_if_changed(&s.covers, ArtistCoversView::default());
+    set_if_changed(&s.albums, ArtistAlbumsView::default());
+    set_if_changed(&s.related, ArtistRelatedView::default());
 }

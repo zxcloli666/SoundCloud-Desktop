@@ -46,26 +46,27 @@ impl ChatRoomUiController {
     }
 
     pub(crate) fn close_overlay_if_open(&self, app: &App) -> bool {
-        let (closed_cover, closed_suggest, to_close) = {
+        let (closed_cover, closed_suggest) = {
             let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
+            let library = app.state::<Library>();
             if local.cover_open {
                 local.cover_open = false;
                 local.cover_error = None;
-                let keys: Vec<_> = local.cover_keys.drain().collect();
-                (true, false, keys)
+                for key in local.cover_keys.drain() {
+                    library.close(&key);
+                }
+                (true, false)
             } else if local.suggest_open {
                 local.suggest_open = false;
                 local.suggest_query.clear();
-                let keys: Vec<_> = local.suggest_list.take().into_iter().collect();
-                (false, true, keys)
+                if let Some(key) = local.suggest_list.take() {
+                    library.close(&key);
+                }
+                (false, true)
             } else {
-                (false, false, Vec::new())
+                (false, false)
             }
         };
-        let library = app.state::<Library>();
-        for key in to_close {
-            library.close(&key);
-        }
         if app.drawing() {
             if closed_cover {
                 self.sync_cover(app);
@@ -79,34 +80,30 @@ impl ChatRoomUiController {
 
     pub(crate) fn check_room_change(&self, app: &App) {
         let code = read_slice::<RoomState>(app.store(), STATE_KEY).and_then(|s| s.code);
-        let to_close = {
-            let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
-            if local.last_room_code == code {
-                return;
-            }
-            local.last_room_code = code;
-            let mut keys: Vec<_> = local.cover_keys.drain().collect();
-            if let Some(sk) = local.suggest_list.take() {
-                keys.push(sk);
-            }
-            local.pending_title = None;
-            local.pending_chat = None;
-            local.pending_links = None;
-            local.pending_slow = None;
-            local.pending_images = None;
-            local.mute_started = None;
-            local.cover_open = false;
-            local.cover_error = None;
-            local.suggest_open = false;
-            local.suggest_query.clear();
-            local.suggest_cache.clear();
-            local.queuing_urns.clear();
-            keys
-        };
+        let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
+        if local.last_room_code == code {
+            return;
+        }
+        local.last_room_code = code;
         let library = app.state::<Library>();
-        for key in to_close {
+        for key in local.cover_keys.drain() {
             library.close(&key);
         }
+        if let Some(sk) = local.suggest_list.take() {
+            library.close(&sk);
+        }
+        local.pending_title = None;
+        local.pending_chat = None;
+        local.pending_links = None;
+        local.pending_slow = None;
+        local.pending_images = None;
+        local.mute_started = None;
+        local.cover_open = false;
+        local.cover_error = None;
+        local.suggest_open = false;
+        local.suggest_query.clear();
+        local.suggest_cache.clear();
+        local.queuing_urns.clear();
     }
 
     pub(crate) fn clear_settled_pending(&self, app: &App) {
@@ -228,19 +225,16 @@ impl ChatRoomUiController {
     }
 
     pub(crate) fn sync_cover(&self, app: &App) {
-        let view = {
-            let local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
-            build_cover(app, &local, now_ms())
-        };
-        set_if_changed(&self.cover_slice, view);
+        let local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
+        set_if_changed(&self.cover_slice, build_cover(app, &local, now_ms()));
     }
 
     pub(crate) fn sync_suggest(&self, app: &App) {
-        let view = {
-            let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
-            build_suggest(app.store(), &mut local, now_ms())
-        };
-        set_if_changed(&self.suggest_slice, view);
+        let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
+        set_if_changed(
+            &self.suggest_slice,
+            build_suggest(app.store(), &mut local, now_ms()),
+        );
     }
 
     pub(crate) fn sync_all(&self, app: &App) {

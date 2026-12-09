@@ -1,5 +1,5 @@
 use std::collections::HashSet;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use sc_app::{App, Slice};
 use sc_library::{Library, ListKey};
@@ -57,24 +57,23 @@ struct State {
     checked: HashSet<String>,
     mp3_supported: bool,
     hover_task: Option<AbortHandle>,
+    slices: Option<AlbumSlices>,
 }
 
 #[derive(Clone)]
 pub(crate) struct AlbumController {
     state: Arc<Mutex<State>>,
-    slices: Arc<Mutex<Option<AlbumSlices>>>,
 }
 
 impl AlbumController {
     pub(crate) fn new() -> Self {
         Self {
             state: Arc::new(Mutex::new(State::default())),
-            slices: Arc::new(Mutex::new(None)),
         }
     }
 
     pub(crate) fn attach(&self, slices: AlbumSlices) {
-        *self.slices.lock().unwrap_or_else(PoisonError::into_inner) = Some(slices);
+        self.lock().slices = Some(slices);
     }
 
     pub(crate) fn current_id(&self) -> Option<String> {
@@ -130,12 +129,12 @@ impl AlbumController {
     }
 
     pub(crate) fn sync(&self, app: &App, dirty: AlbumDirty) {
-        let id = self.current_id();
+        let mut g = self.lock();
         let library = app.state::<Library>();
         let store = app.store();
 
-        let Some(id) = id else {
-            self.sync_opened(library, HashSet::new());
+        let Some(id) = g.id.clone() else {
+            sync_opened(&mut g, library, HashSet::new());
             return;
         };
 
@@ -155,15 +154,12 @@ impl AlbumController {
             desired.insert(ListKey::ArtistStar { id: aid.clone() });
         }
 
-        let check_urn = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            g.primary_artist_id = artist_id;
-            g.sc_playlist_urn = pl_urn.clone();
-            pl_urn
-                .as_ref()
-                .and_then(|u| g.checked.insert(u.clone()).then(|| u.clone()))
-        };
-        self.sync_opened(library, desired);
+        g.primary_artist_id = artist_id;
+        g.sc_playlist_urn = pl_urn.clone();
+        let check_urn = pl_urn
+            .as_ref()
+            .and_then(|u| g.checked.insert(u.clone()).then(|| u.clone()));
+        sync_opened(&mut g, library, desired);
         if let Some(u) = check_urn {
             let lib = library.clone();
             app.runtime().spawn(async move {
@@ -171,15 +167,10 @@ impl AlbumController {
             });
         }
 
-        let slices = self.slices.lock().unwrap_or_else(PoisonError::into_inner);
-        let Some(s) = slices.as_ref() else {
+        let Some(s) = g.slices.as_ref() else {
             return;
         };
-        let mp3 = self
-            .state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .mp3_supported;
+        let mp3 = g.mp3_supported;
 
         let (available, wanted, duration) = partition_tracks(store, &list.items);
         let playable_urns: Vec<String> = available.iter().map(|t| t.urn.clone()).collect();
@@ -230,19 +221,17 @@ impl AlbumController {
         }
     }
 
-    fn sync_opened(&self, library: &Library, desired: HashSet<ListKey>) {
-        let (to_open, to_close) = {
-            let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            let open: Vec<ListKey> = desired.difference(&g.opened).cloned().collect();
-            let close: Vec<ListKey> = g.opened.difference(&desired).cloned().collect();
-            g.opened = desired;
-            (open, close)
-        };
-        for key in to_open {
-            library.open(key);
-        }
-        for key in to_close {
-            library.close(&key);
-        }
+    fn lock(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+fn sync_opened(g: &mut State, library: &Library, desired: HashSet<ListKey>) {
+    for key in desired.difference(&g.opened) {
+        library.open(key.clone());
+    }
+    for key in g.opened.difference(&desired) {
+        library.close(key);
+    }
+    g.opened = desired;
 }
