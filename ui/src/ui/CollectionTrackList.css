@@ -161,6 +161,11 @@
   min-width: 0;
 }
 
+.ui-clist__col-rate {
+  width: 58px;
+  flex-shrink: 0;
+}
+
 .ui-clist__col-plays {
   width: var(--col-plays, 64px);
 }
@@ -170,12 +175,12 @@
 }
 
 .ui-clist__col-acts {
-  width: 66px;
+  width: 94px;
   flex-shrink: 0;
 }
 
 .ui-clist__col-acts.is-wide {
-  width: 98px;
+  width: 126px;
 }
 
 .ui-clist__col-dur {

@@ -6,6 +6,7 @@ export {
   CollectionTrackList,
   type CollectionTrackListProps,
 } from './CollectionTrackList';
+export { TrackRowColumns, type TrackRowItem } from './CollectionTrackParts';
 export { CollectionTrackRow, type CollectionTrackRowProps } from './CollectionTrackRow';
 export { CoverFade, type CoverFadeProps } from './CoverFade';
 export { markChipEdges, revealChip, useChipScroller } from './chipStrip';

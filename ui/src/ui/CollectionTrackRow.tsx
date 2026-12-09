@@ -21,6 +21,7 @@ import {
   TrashIcon,
 } from './Icons';
 import { imageProxyUrl } from './media';
+import { PreviewRing } from './PreviewRing';
 import { TrackRating } from './TrackRating';
 import './CollectionTrackRow.css';
 
@@ -31,6 +32,7 @@ function sameRowProps(a: CollectionTrackRowProps, b: CollectionTrackRowProps): b
     a.index === b.index &&
     a.selectionKey === b.selectionKey &&
     a.playlistUrn === b.playlistUrn &&
+    a.menuSurface === b.menuSurface &&
     a.reorderable === b.reorderable &&
     a.showGenreBar === b.showGenreBar &&
     a.showAddToPlaylist === b.showAddToPlaylist &&
@@ -48,6 +50,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   index,
   selectionKey,
   playlistUrn,
+  menuSurface = 'collection',
   reorderable = false,
   showGenreBar = false,
   showAddToPlaylist = false,
@@ -104,12 +107,12 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
     (e: MouseEvent) => {
       openTrackMenu(e, {
         urn: item.urn,
-        surface: 'collection',
+        surface: menuSurface,
         selectionKey,
         playlistUrn,
       });
     },
-    [item.urn, playlistUrn, selectionKey],
+    [item.urn, menuSurface, playlistUrn, selectionKey],
   );
 
   const handleDragStart = useCallback(
@@ -213,6 +216,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
               <MusicNoteIcon size={14} />
             </span>
           )}
+          <PreviewRing urn={item.urn} radius={9} />
         </button>
 
         <div className="ui-crow__info">
@@ -236,7 +240,9 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           </button>
         </div>
 
-        <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+        <span className="ui-crow__rate">
+          <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+        </span>
 
         <span className="ui-crow__stat ui-crow__stat--plays">
           {item.plays != null && (

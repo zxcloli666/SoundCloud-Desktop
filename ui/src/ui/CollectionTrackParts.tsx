@@ -1,16 +1,41 @@
 import { type MouseEvent, memo } from 'react';
-import type { CollectionTrackItem } from '../core/gen/rpc';
+import type { CollectionTrackItem, TrackMenuSurface } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { RowLikeLeaf } from '../library/RowLikeLeaf';
 import type { SelectionKey } from '../selection';
-import { DiscIcon, ListPlusIcon, PlaylistAddIcon } from './Icons';
+import {
+  ClockIcon,
+  DiscIcon,
+  HeadphonesIcon,
+  HeartIcon,
+  ListPlusIcon,
+  PlaylistAddIcon,
+} from './Icons';
+import { ColumnHandle } from './TrackColumns';
+import './CollectionTrackList.css';
+
+export type TrackRowItem = Pick<
+  CollectionTrackItem,
+  | 'urn'
+  | 'title'
+  | 'artist'
+  | 'artistUrn'
+  | 'albumId'
+  | 'coverRaw'
+  | 'durationMs'
+  | 'plays'
+  | 'likes'
+  | 'rating'
+  | 'hasVideo'
+> & { genreColor?: string | null };
 
 export type CollectionTrackRowProps = {
-  item: CollectionTrackItem;
+  item: TrackRowItem;
   index: number;
   selectionKey?: SelectionKey | null;
   playlistUrn?: string | null;
+  menuSurface?: TrackMenuSurface;
   reorderable?: boolean;
   showGenreBar?: boolean;
   showAddToPlaylist?: boolean;
@@ -21,21 +46,52 @@ export type CollectionTrackRowProps = {
   onDropAtIndex?: (targetIndex: number) => void;
 };
 
-export function sameCollectionTrack(a: CollectionTrackItem, b: CollectionTrackItem): boolean {
+export function sameCollectionTrack(a: TrackRowItem, b: TrackRowItem): boolean {
   return (
     a === b ||
-    (a.key === b.key &&
-      a.urn === b.urn &&
+    (a.urn === b.urn &&
       a.title === b.title &&
       a.artist === b.artist &&
+      a.artistUrn === b.artistUrn &&
+      a.albumId === b.albumId &&
       a.coverRaw === b.coverRaw &&
       a.durationMs === b.durationMs &&
       a.plays === b.plays &&
       a.likes === b.likes &&
       a.genreColor === b.genreColor &&
+      a.rating?.tier === b.rating?.tier &&
+      a.rating?.quality === b.rating?.quality &&
       a.hasVideo === b.hasVideo)
   );
 }
+
+export const TrackRowColumns = memo(function TrackRowColumns({
+  wideActs,
+  removable,
+}: {
+  wideActs: boolean;
+  removable: boolean;
+}) {
+  return (
+    <div data-ui="track-columns" className="ui-clist__cols">
+      <span className="ui-clist__cols-grow" />
+      <span className="ui-clist__col-rate" />
+      <span className="ui-col-cell ui-clist__col-plays">
+        <ColumnHandle id="plays" />
+        <HeadphonesIcon size={12} />
+      </span>
+      <span className="ui-col-cell ui-clist__col-likes">
+        <ColumnHandle id="likes" />
+        <HeartIcon size={12} />
+      </span>
+      <span className={wideActs ? 'ui-clist__col-acts is-wide' : 'ui-clist__col-acts'} />
+      <span className="ui-clist__col-dur">
+        <ClockIcon size={12} />
+      </span>
+      {removable && <span className="ui-clist__col-rm" />}
+    </div>
+  );
+});
 
 export const CollectionTrackActions = memo(function CollectionTrackActions({
   urn,
@@ -54,7 +110,7 @@ export const CollectionTrackActions = memo(function CollectionTrackActions({
 }) {
   const t = useT();
   return (
-    <div className="ui-crow__acts">
+    <div className={showAddToPlaylist ? 'ui-crow__acts is-wide' : 'ui-crow__acts'}>
       <ProfileScope id="row-like">
         <RowLikeLeaf urn={urn} />
       </ProfileScope>

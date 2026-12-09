@@ -155,12 +155,24 @@
   width: var(--col-likes, 56px);
 }
 
+.ui-crow__rate {
+  display: flex;
+  align-items: center;
+  width: 58px;
+  flex-shrink: 0;
+}
+
 .ui-crow__acts {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 2px;
+  width: 94px;
   flex-shrink: 0;
+}
+
+.ui-crow__acts.is-wide {
+  width: 126px;
 }
 
 .ui-crow__act,
