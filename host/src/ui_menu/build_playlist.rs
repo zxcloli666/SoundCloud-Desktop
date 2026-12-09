@@ -22,11 +22,7 @@ pub(crate) fn resolve_playlist(store: &Store, urn: &str) -> Option<PlaylistInfo>
     if let Some(slice) = store.get(&format!("playlist:{urn}"))
         && let Ok(pl) = serde_json::from_value::<Playlist>((*slice.value).clone())
     {
-        let cover_raw = non_empty(pl.artwork_url.as_deref()).or_else(|| {
-            pl.tracks
-                .iter()
-                .find_map(|t| non_empty(t.artwork_url.as_deref()))
-        });
+        let cover_raw = non_empty(pl.artwork_url.as_deref());
         return Some(PlaylistInfo {
             urn: pl.urn,
             title: pl.title,

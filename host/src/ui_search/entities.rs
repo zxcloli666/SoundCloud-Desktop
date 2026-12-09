@@ -53,7 +53,6 @@ pub fn read_playlist_chip(store: &Store, urn: &str) -> Option<SearchEntityChip> 
     let title = non_empty(v.get("title").and_then(Value::as_str))?;
     let sub = non_empty(v.pointer("/user/username").and_then(Value::as_str));
     let image_raw = non_empty(v.get("artwork_url").and_then(Value::as_str))
-        .or_else(|| non_empty(v.pointer("/tracks/0/artwork_url").and_then(Value::as_str)))
         .or_else(|| real_avatar(v.pointer("/user/avatar_url").and_then(Value::as_str)));
     Some(SearchEntityChip {
         key: format!("p-{urn}"),
@@ -116,8 +115,7 @@ pub fn read_playlist_collection(store: &Store, urn: &str) -> Option<SearchCollec
     let title = non_empty(v.get("title").and_then(Value::as_str))?;
     let author = non_empty(v.pointer("/user/username").and_then(Value::as_str)).unwrap_or_default();
     let cover_raw = non_empty(v.get("artwork_url").and_then(Value::as_str))
-        .or_else(|| non_empty(v.pointer("/tracks/0/artwork_url").and_then(Value::as_str)))
-        .or_else(|| non_empty(v.pointer("/user/avatar_url").and_then(Value::as_str)));
+        .or_else(|| real_avatar(v.pointer("/user/avatar_url").and_then(Value::as_str)));
     let track_count = v.get("track_count").and_then(Value::as_u64);
     Some(SearchCollectionItem {
         key: format!("playlist-{urn}"),
