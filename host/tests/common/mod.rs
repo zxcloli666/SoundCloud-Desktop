@@ -169,8 +169,10 @@ impl Fixture {
             .send()
             .await
             .unwrap();
-        assert_eq!(response.status(), StatusCode::OK, "{method}");
-        response.json().await.unwrap()
+        let status = response.status();
+        let body = response.text().await.unwrap();
+        assert_eq!(status, StatusCode::OK, "{method}: {body}");
+        serde_json::from_str(&body).unwrap()
     }
 
     pub async fn socket(&self, cookie: &str) -> Socket {

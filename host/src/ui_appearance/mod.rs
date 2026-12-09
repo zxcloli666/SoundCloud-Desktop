@@ -175,59 +175,37 @@ impl AppearanceController {
     }
 
     pub(crate) fn update_actions(&self, f: impl FnOnce(&mut AppearanceActionsView)) {
-        let (next, slice) = {
-            let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            f(&mut guard.actions);
-            let next = guard.actions.clone();
-            let slice = guard.slices.as_ref().map(|s| s.actions.clone());
-            (next, slice)
-        };
-        if let Some(slice) = slice {
-            set_if_changed(&slice, next);
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        f(&mut guard.actions);
+        if let Some(slices) = guard.slices.as_ref() {
+            set_if_changed(&slices.actions, guard.actions.clone());
         }
     }
 
     fn publish_themes(&self, app: &App) {
-        let (open_id, slice) = {
-            let guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            (
-                guard.open_theme_id.clone(),
-                guard.slices.as_ref().map(|s| s.themes.clone()),
-            )
-        };
-        let Some(slice) = slice else {
-            return;
-        };
         let version = app.state::<ThemesHandle>().app_version();
-        let next = build_themes_view(app.store(), version, open_id);
-        set_if_changed(&slice, next);
+        let guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(slices) = guard.slices.as_ref() {
+            let open_id = guard.open_theme_id.clone();
+            set_if_changed(
+                &slices.themes,
+                build_themes_view(app.store(), version, open_id),
+            );
+        }
     }
 
     fn publish_layouts(&self, app: &App) {
-        let slice = self
-            .inner
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .slices
-            .as_ref()
-            .map(|s| s.layouts.clone());
-        if let Some(slice) = slice {
-            let next = build_layouts_view(app.store());
-            set_if_changed(&slice, next);
+        let guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(slices) = guard.slices.as_ref() {
+            set_if_changed(&slices.layouts, build_layouts_view(app.store()));
         }
     }
 
     fn publish_layout_menu(&self, app: &App) {
-        let (scope, slice) = {
-            let guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            (
-                guard.open_menu_scope,
-                guard.slices.as_ref().map(|s| s.layout_menu.clone()),
-            )
-        };
-        if let Some(slice) = slice {
-            let next = build_layout_menu_view(app.store(), scope);
-            set_if_changed(&slice, next);
+        let guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(slices) = guard.slices.as_ref() {
+            let next = build_layout_menu_view(app.store(), guard.open_menu_scope);
+            set_if_changed(&slices.layout_menu, next);
         }
     }
 }

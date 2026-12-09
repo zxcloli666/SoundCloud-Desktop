@@ -167,38 +167,35 @@ impl WallpaperSearchController {
     }
 
     pub(crate) fn publish(&self, app: &App) {
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
         let key_set = read_key_set(app.store());
         let search = read_search(app.store());
-        let (view, slice) = {
-            let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            guard.last_key_set = key_set;
-            let caps = guard.source.caps();
-            let adult_needs_key = caps.adult_needs_key && guard.adult && !key_set;
-            let adult_live = caps.adult && guard.adult && (!caps.adult_needs_key || key_set);
-            let (status, items, cursor, error) = match search {
-                Some(s) => (Some(s.status), s.items, s.cursor, s.error),
-                None => (None, Vec::new(), None, None),
-            };
-            let view = AppearanceWallpaperSearchView {
-                open: guard.open,
-                source: guard.source,
-                query: guard.query.clone(),
-                category: guard.category,
-                color: guard.color.clone(),
-                adult: guard.adult,
-                caps,
-                key_set,
-                adult_needs_key,
-                adult_live,
-                status,
-                items,
-                cursor,
-                error,
-            };
-            (view, guard.slice.clone())
+        guard.last_key_set = key_set;
+        let caps = guard.source.caps();
+        let adult_needs_key = caps.adult_needs_key && guard.adult && !key_set;
+        let adult_live = caps.adult && guard.adult && (!caps.adult_needs_key || key_set);
+        let (status, items, cursor, error) = match search {
+            Some(s) => (Some(s.status), s.items, s.cursor, s.error),
+            None => (None, Vec::new(), None, None),
         };
-        if let Some(slice) = slice {
-            set_if_changed(&slice, view);
+        let view = AppearanceWallpaperSearchView {
+            open: guard.open,
+            source: guard.source,
+            query: guard.query.clone(),
+            category: guard.category,
+            color: guard.color.clone(),
+            adult: guard.adult,
+            caps,
+            key_set,
+            adult_needs_key,
+            adult_live,
+            status,
+            items,
+            cursor,
+            error,
+        };
+        if let Some(slice) = guard.slice.as_ref() {
+            set_if_changed(slice, view);
         }
     }
 
