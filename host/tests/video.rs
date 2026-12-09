@@ -135,3 +135,101 @@ async fn a_played_track_with_a_clip_gets_a_ready_video_and_an_audio_led_anchor()
         }
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn video_user_set_overrides_reduced_motion_freeze() {
+    let videos = video_server().await;
+    let origin = videos.base.clone();
+    let fixture = common::start_custom(
+        |_| {},
+        move |setup| setup.video_source = SourceRule::Origin(origin),
+    )
+    .await;
+    let cookie = fixture.login().await;
+    fixture
+        .rpc(
+            &cookie,
+            "video.set_env",
+            json!({ "h264": true, "reducedMotion": true }),
+        )
+        .await;
+    let url = format!("{}/video/1-1.mp4", videos.base);
+    fixture
+        .rpc(&cookie, "player.play", json!({ "track": track(&url) }))
+        .await;
+
+    common::eventually("video ready but frozen under reducedMotion", || {
+        let store = fixture.host.app().store().clone();
+        async move {
+            let ready = store
+                .get("video.now")
+                .is_some_and(|v| v.value["status"] == "ready");
+            let frozen = store
+                .get("video.sync")
+                .is_some_and(|v| v.value["playing"] == false && v.value["positionS"] == 0.0);
+            ready && frozen
+        }
+    })
+    .await;
+
+    fixture
+        .rpc(
+            &cookie,
+            "settings.patch",
+            json!({ "videoEnabled": true, "videoUserSet": true }),
+        )
+        .await;
+
+    common::eventually(
+        "video resumes active playback when videoUserSet is true",
+        || {
+            let store = fixture.host.app().store().clone();
+            async move {
+                store
+                    .get("video.sync")
+                    .is_some_and(|v| v.value["phase"] == "active" && v.value["playing"] == true)
+            }
+        },
+    )
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn video_cache_limit_setting_automatically_trims_cached_files() {
+    let old_name = "0000000000000000000000000000000000000000000000000000000000000001.mp4";
+    let new_name = "0000000000000000000000000000000000000000000000000000000000000002.mp4";
+    let fixture = common::start_with(move |dir| {
+        let cache = dir.join("cache").join("video");
+        std::fs::create_dir_all(&cache).unwrap();
+        let old_file = std::fs::File::create(cache.join(old_name)).unwrap();
+        old_file.set_len(180 * 1024 * 1024).unwrap();
+        let older = std::time::SystemTime::now() - std::time::Duration::from_secs(600);
+        old_file.set_modified(older).unwrap();
+
+        let new_file = std::fs::File::create(cache.join(new_name)).unwrap();
+        new_file.set_len(180 * 1024 * 1024).unwrap();
+    })
+    .await;
+    let cookie = fixture.login().await;
+    let cache = fixture.dir.path().join("cache").join("video");
+    assert!(cache.join(old_name).is_file());
+    assert!(cache.join(new_name).is_file());
+
+    fixture
+        .rpc(
+            &cookie,
+            "settings.patch",
+            json!({ "videoCacheLimitMB": 256 }),
+        )
+        .await;
+
+    common::eventually(
+        "oldest video file trimmed on videoCacheLimitMB patch",
+        || {
+            let old_path = cache.join(old_name);
+            let new_path = cache.join(new_name);
+            async move { !old_path.exists() && new_path.is_file() }
+        },
+    )
+    .await;
+}

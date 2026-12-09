@@ -63,6 +63,13 @@ pub fn enhance_html(
 
 fn resolve_route(shared: &Shared, request_path: &str) -> String {
     let clean = request_path.trim().trim_end_matches('/');
+    if matches!(auth_bypass(shared), (Some(false), true)) {
+        return if clean == "/settings" || clean == "/offline" || clean.starts_with("/offline/") {
+            clean.to_owned()
+        } else {
+            "/offline".to_owned()
+        };
+    }
     if !clean.is_empty() && clean != "/" && clean != "/index.html" {
         return clean.to_owned();
     }
@@ -105,19 +112,20 @@ fn current_lang(shared: &Shared) -> String {
         .unwrap_or_else(|| "en".to_owned())
 }
 
-fn is_logged_out(shared: &Shared) -> bool {
-    let logged_in = shared
-        .app
-        .store()
+fn auth_bypass(shared: &Shared) -> (Option<bool>, bool) {
+    let store = shared.app.store();
+    let logged_in = store
         .get("auth.session")
         .and_then(|s| s.value.get("loggedIn")?.as_bool());
-    let bypass = shared
-        .app
-        .store()
+    let bypass = store
         .get("api.hosts")
         .and_then(|s| s.value.get("offlineBypass")?.as_bool())
         .unwrap_or(false);
-    matches!(logged_in, Some(false)) && !bypass
+    (logged_in, bypass)
+}
+
+fn is_logged_out(shared: &Shared) -> bool {
+    matches!(auth_bypass(shared), (Some(false), false))
 }
 
 fn current_bg_hex(shared: &Shared) -> Option<String> {
