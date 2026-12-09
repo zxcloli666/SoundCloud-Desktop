@@ -35,6 +35,7 @@ pub mod search;
 mod search_entities;
 mod seeds;
 pub mod settings;
+pub mod sound;
 pub mod star;
 mod star_data;
 mod stats;

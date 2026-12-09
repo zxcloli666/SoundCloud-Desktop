@@ -247,6 +247,9 @@ async fn seed_live_state(host: &Host, obs_port: u16) {
         }
     }
     fixtures::queue::apply_env(host.app(), &tracks).await;
+    for (method, args) in fixtures::sound::seed_rpcs() {
+        rpc.call(method, args).await;
+    }
     if std::env::var("SCD_PREVIEW_CLOSE_ASK").ok().as_deref() == Some("1") {
         host.app()
             .state::<scd_tray::TrayHandle>()
