@@ -6,7 +6,6 @@ export const chatEmbedsRu = {
   chEmbTrackPause: 'Пауза',
   chEmbTrackSeek: 'Перемотать',
   chEmbTrackFrom: 'Играть с {time}',
-  chEmbTrackUnavailable: 'Недоступен',
   chEmbTrackPlayNext: 'Следующим',
   chEmbTrackQueue: 'В очередь',
   chEmbTrackTogether: 'Слушать вместе',

@@ -6,7 +6,6 @@ export const chatEmbedsFr = {
   chEmbTrackPause: 'Pause',
   chEmbTrackSeek: 'Aller à',
   chEmbTrackFrom: 'Lire à partir de {time}',
-  chEmbTrackUnavailable: 'Indisponible',
   chEmbTrackPlayNext: 'Lire ensuite',
   chEmbTrackQueue: "Ajouter à la file d'attente",
   chEmbTrackTogether: 'Écouter ensemble',

@@ -6,7 +6,6 @@ export const chatEmbedsKo = {
   chEmbTrackPause: '일시정지',
   chEmbTrackSeek: '탐색',
   chEmbTrackFrom: '{time}부터 재생',
-  chEmbTrackUnavailable: '재생 불가',
   chEmbTrackPlayNext: '다음에 재생',
   chEmbTrackQueue: '대기열에 추가',
   chEmbTrackTogether: '함께 듣기',

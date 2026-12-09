@@ -3,7 +3,7 @@ use sc_cache::Cache;
 use sc_chat::embeds::validate;
 use sc_chat::{Embed, EmbedKind, EmbedTrack};
 use sc_model::display::track_display;
-use sc_model::{Access, Playlist, Track, User, UserProfile};
+use sc_model::{Playlist, Track, User, UserProfile};
 
 use crate::ui_selection::read_track_entity;
 
@@ -16,24 +16,6 @@ fn parse_numeric_id(urn: &str) -> i64 {
         .unwrap_or(0)
 }
 
-fn parse_access(raw: Option<&str>) -> Option<Access> {
-    match raw? {
-        "playable" => Some(Access::Playable),
-        "preview" => Some(Access::Preview),
-        "blocked" => Some(Access::Blocked),
-        _ => None,
-    }
-}
-
-fn access_to_str(access: Option<Access>) -> Option<String> {
-    match access? {
-        Access::Playable => Some("playable".to_owned()),
-        Access::Preview => Some("preview".to_owned()),
-        Access::Blocked => Some("blocked".to_owned()),
-        Access::Unknown => None,
-    }
-}
-
 pub(crate) fn stub_track(
     urn: String,
     title: String,
@@ -41,7 +23,6 @@ pub(crate) fn stub_track(
     duration_ms: u64,
     artwork_url: Option<String>,
     permalink_url: Option<String>,
-    access: Option<&str>,
 ) -> Track {
     let dur = duration_ms.min(u64::from(u32::MAX)) as u32;
     let id = parse_numeric_id(&urn);
@@ -70,7 +51,7 @@ pub(crate) fn stub_track(
         reposts_count: None,
         user_favorite: None,
         user_superlike: None,
-        access: parse_access(access),
+        access: None,
         policy: None,
         publisher_metadata: None,
         user: User {
@@ -106,7 +87,6 @@ pub(crate) fn snapshot_track(embed: &Embed) -> Track {
         embed.duration_ms.unwrap_or(0),
         embed.artwork_url.clone(),
         (!embed.permalink.is_empty()).then(|| embed.permalink.clone()),
-        embed.access.as_deref(),
     )
 }
 
@@ -141,7 +121,7 @@ pub(crate) fn track_to_embed(track: &Track, at_ms: Option<u64>) -> Option<Embed>
             .filter(|s| !s.is_empty())
             .or_else(|| track.user.avatar_url.clone().filter(|s| !s.is_empty())),
         duration_ms: (dur > 0).then_some(dur),
-        access: access_to_str(track.access),
+        access: None,
         at_ms: at_ms.filter(|&ms| ms > 0 && (dur == 0 || ms < dur)),
         tracks: Vec::new(),
         room: None,

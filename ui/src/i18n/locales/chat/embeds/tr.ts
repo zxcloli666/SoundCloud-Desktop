@@ -6,7 +6,6 @@ export const chatEmbedsTr = {
   chEmbTrackPause: 'Duraklat',
   chEmbTrackSeek: 'Sar',
   chEmbTrackFrom: '{time} itibarıyla çal',
-  chEmbTrackUnavailable: 'Kullanılamıyor',
   chEmbTrackPlayNext: 'Sıradaki',
   chEmbTrackQueue: 'Sıraya ekle',
   chEmbTrackTogether: 'Birlikte dinle',

@@ -33,9 +33,6 @@ pub(crate) fn register_methods(app: &mut Builder) {
 
 async fn play_track(app: App, arg: ChatEmbedPlayTrackArg) -> Result<(), RpcError> {
     let track = resolve_track(&app, &arg.embed);
-    if track.is_locked() {
-        return Ok(());
-    }
     let player = app.state::<Player>();
     let same = player
         .now()
@@ -65,9 +62,6 @@ async fn play_track(app: App, arg: ChatEmbedPlayTrackArg) -> Result<(), RpcError
 
 async fn queue_track(app: App, arg: ChatEmbedQueueTrackArg) -> Result<(), RpcError> {
     let track = resolve_track(&app, &arg.embed);
-    if track.is_locked() {
-        return Ok(());
-    }
     let title = track.title.clone();
     let player = app.state::<Player>();
     if player.now().track.is_none() {
@@ -120,7 +114,6 @@ async fn play_playlist(app: App, arg: ChatEmbedPlayPlaylistArg) -> Result<(), Rp
                         t.artist.clone(),
                         t.duration_ms,
                         t.artwork_url.clone(),
-                        None,
                         None,
                     )
                 })
@@ -188,10 +181,8 @@ async fn listen_together(app: App, arg: ChatEmbedPlayTrackArg) -> Result<(), Rpc
         return Ok(());
     }
     let track = resolve_track(&app, &arg.embed);
-    if !track.is_locked() {
-        app.state::<Player>()
-            .play(track.clone(), Some(vec![track]), None);
-    }
+    app.state::<Player>()
+        .play(track.clone(), Some(vec![track]), None);
     let state = rooms.state();
     let host = state
         .host_id
