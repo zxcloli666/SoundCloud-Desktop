@@ -59,14 +59,14 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
 }: CollectionTrackRowProps) {
   const t = useT();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
-  const select = useRowSelect(selectionKey, item.urn, item.locked);
+  const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
   const playing = playState === 2;
   const cover = imageProxyUrl(item.coverRaw, 't200x200');
 
   const handlePlay = useCallback(() => {
-    if (!item.locked) onPlay(index);
-  }, [index, item.locked, onPlay]);
+    onPlay(index);
+  }, [index, onPlay]);
 
   const handlePlayNext = useCallback(
     (e?: MouseEvent) => {
@@ -141,21 +141,14 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   );
 
   const handleEnter = useCallback(() => {
-    if (!item.locked) onHover?.(item.urn);
-  }, [item.locked, item.urn, onHover]);
+    onHover?.(item.urn);
+  }, [item.urn, onHover]);
 
   const handleLeave = useCallback(() => {
     onHover?.(null);
   }, [onHover]);
 
-  const cls = [
-    'ui-crow',
-    active && 'is-active',
-    playing && 'is-playing',
-    item.locked && 'is-locked',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const cls = ['ui-crow', active && 'is-active', playing && 'is-playing'].filter(Boolean).join(' ');
 
   return (
     <ProfileScope id="track-row">
@@ -190,7 +183,6 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         <button
           type="button"
           onClick={handlePlay}
-          disabled={item.locked}
           aria-label={playing ? t('pause') : t('play')}
           className="ui-crow__idx"
         >
@@ -203,7 +195,6 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         <button
           type="button"
           onClick={handlePlay}
-          disabled={item.locked}
           data-ui="artwork"
           aria-label={item.title}
           className="ui-crow__art"

@@ -36,33 +36,29 @@ pub(crate) async fn run_track_action(
 
     match id {
         "play_next" => {
-            if !track.is_locked() {
-                let player = app.state::<Player>();
-                if player.now().track.is_none() {
-                    player.play(track.clone(), Some(vec![track]), None);
-                } else {
-                    player.add_next(vec![track]);
-                    push_toast(app, ToastTone::Info, "menu.play_next_done", Some(title));
-                }
+            let player = app.state::<Player>();
+            if player.now().track.is_none() {
+                player.play(track.clone(), Some(vec![track]), None);
+            } else {
+                player.add_next(vec![track]);
+                push_toast(app, ToastTone::Info, "menu.play_next_done", Some(title));
             }
         }
         "play_last" => {
-            if !track.is_locked() {
-                let player = app.state::<Player>();
-                if player.now().track.is_none() {
-                    player.play(track.clone(), Some(vec![track]), None);
-                } else if app
-                    .dispatch_args(
-                        "player.queue_add_end",
-                        PlayerTracks {
-                            tracks: vec![track],
-                        },
-                    )
-                    .await
-                    .is_ok()
-                {
-                    push_toast(app, ToastTone::Info, "menu.play_last_done", Some(title));
-                }
+            let player = app.state::<Player>();
+            if player.now().track.is_none() {
+                player.play(track.clone(), Some(vec![track]), None);
+            } else if app
+                .dispatch_args(
+                    "player.queue_add_end",
+                    PlayerTracks {
+                        tracks: vec![track],
+                    },
+                )
+                .await
+                .is_ok()
+            {
+                push_toast(app, ToastTone::Info, "menu.play_last_done", Some(title));
             }
         }
         "remove_from_queue" => {
@@ -114,7 +110,7 @@ pub(crate) async fn run_track_action(
             let cache = app.state::<Cache>().clone();
             if cache.is_pinned(urn) {
                 cache.remove_cached(urn);
-            } else if !track.is_locked() {
+            } else {
                 let storage_quality = track
                     .scd_meta
                     .as_ref()

@@ -188,9 +188,6 @@ pub async fn moments_listen_full(app: App, args: SearchUrnArgs) -> Result<bool, 
     let Some(track) = read_track_raw(app.store(), &args.urn) else {
         return Ok(false);
     };
-    if track.is_locked() {
-        return Ok(false);
-    }
     let start_ms = read_moment_item(app.store(), &args.urn)
         .map(|m| m.start_ms)
         .unwrap_or(0);

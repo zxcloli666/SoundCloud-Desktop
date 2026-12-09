@@ -265,12 +265,15 @@ async fn track_page_slices_actions_comments_lyrics_similar_and_stale_edit() {
             json!({ "urn": "soundcloud:tracks:702" }),
         )
         .await;
-    let locked = wait_slice(&fixture, "locked track loaded", UI_TRACK_HERO_KEY, |v| {
-        v["urn"] == "soundcloud:tracks:702" && v["loaded"] == true
-    })
+    let snip = wait_slice(
+        &fixture,
+        "snip-policy track loaded",
+        UI_TRACK_HERO_KEY,
+        |v| v["urn"] == "soundcloud:tracks:702" && v["loaded"] == true,
+    )
     .await;
-    assert_eq!(locked["locked"], true);
-    assert_eq!(locked["playable"], false);
+    assert!(snip.get("locked").is_none());
+    assert_eq!(snip["playable"], true);
     let played = fixture.rpc(&cookie, "ui.track_play", json!(null)).await;
-    assert_eq!(played, json!(false));
+    assert_eq!(played, json!(true));
 }

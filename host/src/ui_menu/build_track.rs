@@ -31,7 +31,6 @@ pub(crate) fn build_track_menu(
         .get(sc_chat_app::STATUS_KEY)
         .and_then(|s| s.value.get("shown").and_then(|v| v.as_bool()))
         .unwrap_or(false);
-    let playable = !track.is_locked();
     let disp = track_display(&track);
     let title = if disp.title.is_empty() {
         track.title.clone()
@@ -57,11 +56,10 @@ pub(crate) fn build_track_menu(
 
     let mut groups: Vec<ContextMenuGroup> = Vec::new();
 
-    let mut queue_items = Vec::new();
-    if playable {
-        queue_items.push(item("play_next", MenuIcon::ListStart, "menuPlayNext"));
-        queue_items.push(item("play_last", MenuIcon::ListEnd, "menuPlayLast"));
-    }
+    let mut queue_items = vec![
+        item("play_next", MenuIcon::ListStart, "menuPlayNext"),
+        item("play_last", MenuIcon::ListEnd, "menuPlayLast"),
+    ];
     if can_remove_from_queue(store, args) {
         let mut rm = item("remove_from_queue", MenuIcon::ListX, "menuRemoveFromQueue");
         rm.danger = true;
@@ -69,18 +67,16 @@ pub(crate) fn build_track_menu(
     }
     push_group(&mut groups, "queue", queue_items);
 
-    if playable {
-        let mut sel = item(
-            "toggle_select",
-            MenuIcon::ListChecks,
-            if picked { "selDeselect" } else { "selSelect" },
-        );
-        sel.active = picked;
-        push_group(&mut groups, "select", vec![sel]);
-    }
+    let mut sel = item(
+        "toggle_select",
+        MenuIcon::ListChecks,
+        if picked { "selDeselect" } else { "selSelect" },
+    );
+    sel.active = picked;
+    push_group(&mut groups, "select", vec![sel]);
 
     let mut lib_items = Vec::new();
-    if online && remote && playable {
+    if online && remote {
         let mut lk = item(
             "toggle_like",
             MenuIcon::Heart,
@@ -110,7 +106,7 @@ pub(crate) fn build_track_menu(
     if online && remote && chat_shown {
         lib_items.push(item("send_to_chat", MenuIcon::Send, "chShareAction"));
     }
-    if remote && playable {
+    if remote {
         let mut off = item(
             "save_offline",
             MenuIcon::HardDrive,
@@ -159,14 +155,14 @@ pub(crate) fn build_track_menu(
     }
 
     let mut nav_items = Vec::new();
-    if args.surface == TrackMenuSurface::Search && playable {
+    if args.surface == TrackMenuSurface::Search {
         nav_items.push(item(
             "moments_from_here",
             MenuIcon::Moments,
             "searchViewFromHere",
         ));
     }
-    if online && remote && playable {
+    if online && remote {
         nav_items.push(item("open_track", MenuIcon::Disc, "menuGoToTrack"));
     }
     if online && remote && album_route(&track).is_some() {

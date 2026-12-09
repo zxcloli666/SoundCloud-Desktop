@@ -79,10 +79,7 @@ pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, 
     if !app.drawing() || urn.starts_with(LOCAL_PREFIX) {
         return;
     }
-    let Some(track) = read_track(app.store(), &urn) else {
-        return;
-    };
-    if track.is_locked() {
+    if read_track(app.store(), &urn).is_none() {
         return;
     }
     preload_hover_track(app.state::<Cache>(), app.store(), &urn);
@@ -102,9 +99,6 @@ pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, 
             let Some(track) = read_track(app_bg.store(), &urn_bg) else {
                 return;
             };
-            if track.is_locked() {
-                return;
-            }
             let (start_ms, end_ms) = hover_window(&track);
             let _ = app_bg
                 .dispatch_args(

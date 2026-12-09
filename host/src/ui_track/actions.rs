@@ -81,9 +81,6 @@ pub async fn play_next(app: App, _: ()) -> Result<bool, RpcError> {
     let Some(track) = read_track(app.store(), &urn) else {
         return Ok(false);
     };
-    if track.is_locked() {
-        return Ok(false);
-    }
     app.state::<Player>().add_next(vec![track]);
     Ok(true)
 }
@@ -100,9 +97,6 @@ pub async fn save_offline(app: App, _: ()) -> Result<bool, RpcError> {
     let Some(track) = read_track(app.store(), &urn) else {
         return Ok(false);
     };
-    if track.is_locked() {
-        return Ok(false);
-    }
     let storage_quality = track
         .scd_meta
         .as_ref()

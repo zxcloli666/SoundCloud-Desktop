@@ -171,9 +171,6 @@ pub async fn queue_next(app: App, args: LibraryPlayPlaylistArgs) -> Result<bool,
     let Ok(track) = serde_json::from_value::<sc_model::Track>((*slice.value).clone()) else {
         return Ok(false);
     };
-    if track.is_locked() {
-        return Ok(false);
-    }
     app.state::<Player>().add_next(vec![track]);
     Ok(true)
 }

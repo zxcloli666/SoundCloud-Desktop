@@ -126,10 +126,6 @@
   background: rgb(var(--accent-rgb) / 0.1);
 }
 
-.tr-rel-row.is-locked {
-  opacity: 0.5;
-}
-
 .tr-rel-row__art {
   position: relative;
   display: flex;

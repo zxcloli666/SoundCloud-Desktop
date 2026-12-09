@@ -31,11 +31,6 @@
   transform: scale(0.98);
 }
 
-.tr-play-pill.is-locked {
-  opacity: 0.48;
-  cursor: not-allowed;
-}
-
 .tr-play-pill__well {
   display: inline-flex;
   align-items: center;

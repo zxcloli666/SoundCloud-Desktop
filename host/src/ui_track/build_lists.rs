@@ -3,7 +3,7 @@ use sc_library::{ClusterId, ListKey};
 use sc_player::QueueContextKind;
 use serde_json::Value;
 
-use super::build_hero::{is_locked_value, read_track_value};
+use super::build_hero::read_track_value;
 use super::types_lists::{
     TrackFavoriterItem, TrackNeighborCardItem, TrackRelatedItem, TrackSimilarCardItem,
     TrackSimilarClusterView, TrackSimilarView, TrackSleeveView, TrackUploaderView,
@@ -97,7 +97,7 @@ pub(crate) fn read_clusters(
 
     let can_play_wave = wave_urns
         .iter()
-        .any(|u| read_track_value(store, u).is_some_and(|v| !is_locked_value(&v)));
+        .any(|u| read_track_value(store, u).is_some());
     let loading = list.loading && clusters.is_empty();
     (loading, clusters, wave_urns, can_play_wave)
 }
@@ -244,7 +244,6 @@ fn read_similar_card(store: &Store, urn: &str) -> Option<TrackSimilarCardItem> {
     let artwork_url = non_empty(v.get("artwork_url").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/avatar_url").and_then(Value::as_str)));
     let duration_ms = v.get("duration").and_then(Value::as_u64).unwrap_or(0);
-    let locked = is_locked_value(&v);
     let has_video = v
         .get("videos")
         .and_then(Value::as_array)
@@ -265,7 +264,6 @@ fn read_similar_card(store: &Store, urn: &str) -> Option<TrackSimilarCardItem> {
         artist_target,
         artwork_url,
         duration_ms,
-        locked,
         has_video,
         rating: read_rating(store, urn),
         liked,
@@ -285,7 +283,6 @@ fn read_related_item(store: &Store, urn: &str) -> Option<TrackRelatedItem> {
         artwork_url: card.artwork_url,
         duration_ms: card.duration_ms,
         plays,
-        locked: card.locked,
         has_video: card.has_video,
         rating: card.rating,
     })

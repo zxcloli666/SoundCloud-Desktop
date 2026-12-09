@@ -21,8 +21,6 @@ export const trackTr: Record<keyof typeof trackEn, string> = {
   trDeleteConfirm: '"{title}" silinsin mi? Bu işlem geri alınamaz.',
   trDeleted: 'Parça silindi',
   trDetailsSaved: 'Parça güncellendi',
-  trLocked: 'Yalnızca önizleme',
-  trLockedHint: 'Tam sürüm bu bölgede yok veya Go+ gerektirir',
   trVerifiedArtist: 'Doğrulanmış sanatçı ({confidence})',
   trUnverifiedArtist: 'Doğrulanmamış sanatçı ({confidence})',
   trOpenAlbum: '"{title}" albümünü aç',

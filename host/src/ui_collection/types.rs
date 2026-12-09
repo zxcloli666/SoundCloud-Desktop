@@ -22,7 +22,6 @@ pub struct CollectionTrackItem {
     pub genre_color: Option<String>,
     pub rating: Option<TrackRating>,
     pub has_video: bool,
-    pub locked: bool,
     pub wanted: bool,
 }
 

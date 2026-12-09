@@ -8,7 +8,6 @@ use super::types::{
 };
 use crate::track_ask::value_ask;
 use crate::ui_collection::helpers::non_empty;
-use crate::ui_discover::build::is_track_locked;
 use crate::ui_library::layout::read_list;
 
 const RAIL_SPAN: usize = 3;
@@ -45,9 +44,6 @@ pub(crate) fn collect_moments(store: &Store, key: &ListKey) -> (bool, bool, bool
 
 pub(crate) fn read_raw_moment(store: &Store, urn: &str) -> Option<RawMoment> {
     let v = store.get(&format!("{TRACK_FAMILY}{urn}"))?.value;
-    if is_track_locked(&v) {
-        return None;
-    }
     let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
         .or_else(|| non_empty(v.get("title").and_then(Value::as_str)))
         .unwrap_or_default();

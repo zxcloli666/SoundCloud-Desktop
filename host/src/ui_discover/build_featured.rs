@@ -2,7 +2,6 @@ use sc_app::Store;
 use sc_library::{ListKey, PLAYLIST_FAMILY, TRACK_FAMILY, USER_FAMILY};
 use serde_json::Value;
 
-use super::build::is_track_locked;
 use super::types::{DiscoverFeaturedItem, DiscoverFeaturedView};
 use crate::ui_collection::helpers::non_empty;
 use crate::ui_home::display::read_rating;
@@ -53,7 +52,6 @@ fn read_featured_track(store: &Store, urn: &str) -> Option<DiscoverFeaturedItem>
         plays,
         rating: read_rating(store, urn),
         has_video,
-        locked: is_track_locked(&v),
     })
 }
 

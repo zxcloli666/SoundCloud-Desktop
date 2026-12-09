@@ -27,25 +27,22 @@ const RelatedTrackRow = memo(function RelatedTrackRow({
 }) {
   const isCurrent = useSlice('player.now', (n) => n?.track === item.urn);
   const isPlaying = useSlice('player.now', (n) => n?.track === item.urn && n.playing);
-  const select = useRowSelect(selectionKey, item.urn, item.locked);
+  const select = useRowSelect(selectionKey, item.urn);
 
   const onPlay = useCallback(() => {
-    if (item.locked) return;
     void rpc('ui.track_play_related', { urn: item.urn }).catch(() => {});
-  }, [item.urn, item.locked]);
+  }, [item.urn]);
 
   const onEnter = useCallback(() => {
-    if (!item.locked) void rpc('ui.track_hover', { urn: item.urn }).catch(() => {});
-  }, [item.urn, item.locked]);
+    void rpc('ui.track_hover', { urn: item.urn }).catch(() => {});
+  }, [item.urn]);
 
   const onLeave = useCallback(() => {
     void rpc('ui.track_hover', { urn: null }).catch(() => {});
   }, []);
 
   const cover = imageProxyUrl(item.artworkUrl, 't200x200');
-  const rowCls = ['tr-rel-row', isCurrent && 'is-active', item.locked && 'is-locked']
-    .filter(Boolean)
-    .join(' ');
+  const rowCls = isCurrent ? 'tr-rel-row is-active' : 'tr-rel-row';
 
   return (
     <div
@@ -61,7 +58,6 @@ const RelatedTrackRow = memo(function RelatedTrackRow({
       <button
         type="button"
         data-ui="artwork"
-        disabled={item.locked}
         aria-label={item.title}
         onClick={onPlay}
         className="tr-rel-row__art"
@@ -94,7 +90,7 @@ const RelatedTrackRow = memo(function RelatedTrackRow({
       </div>
 
       <div className="tr-rel-row__right">
-        {!item.locked && <RowLikeLeaf urn={item.urn} />}
+        <RowLikeLeaf urn={item.urn} />
         <div className="tr-rel-row__meta">
           <span>{formatTime(item.durationMs / 1000)}</span>
           {item.plays != null && (

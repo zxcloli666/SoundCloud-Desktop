@@ -41,7 +41,6 @@ pub(crate) fn estimate_track_bytes(track: &Track) -> usize {
         + opt(&track.release_date)
         + opt(&track.created_at)
         + opt(&track.last_modified)
-        + opt(&track.policy)
         + track.user.urn.len()
         + track.user.username.len()
         + opt(&track.user.avatar_url)

@@ -21,8 +21,6 @@ export const trackPt: Record<keyof typeof trackEn, string> = {
   trDeleteConfirm: 'Excluir "{title}"? Esta ação não pode ser desfeita.',
   trDeleted: 'Faixa excluída',
   trDetailsSaved: 'Faixa atualizada',
-  trLocked: 'Apenas prévia',
-  trLockedHint: 'Faixa completa indisponível nesta região ou exige Go+',
   trVerifiedArtist: 'Artista verificado ({confidence})',
   trUnverifiedArtist: 'Artista não verificado ({confidence})',
   trOpenAlbum: 'Abrir álbum "{title}"',

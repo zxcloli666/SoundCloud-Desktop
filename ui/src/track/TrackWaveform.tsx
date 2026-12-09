@@ -194,11 +194,7 @@ const WaveVoices = memo(function WaveVoices({
   );
 });
 
-export const TrackWaveformSection = memo(function TrackWaveformSection({
-  locked,
-}: {
-  locked: boolean;
-}) {
+export const TrackWaveformSection = memo(function TrackWaveformSection() {
   const t = useT();
   const wave = useSlice('ui.track_waveform', (w) => w);
   const isCurrent = useSlice('ui.track_play', (p) => p?.isCurrent ?? false);
@@ -227,7 +223,6 @@ export const TrackWaveformSection = memo(function TrackWaveformSection({
           playing={isCurrent ? isPlaying : false}
           durationSec={durationSec}
           loading={wave.loading}
-          disabled={locked}
           showTimes
           timesLayout="below"
           dataUi="waveform"

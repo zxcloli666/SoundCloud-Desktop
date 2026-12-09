@@ -134,7 +134,7 @@ pub(crate) async fn start_cache_likes(app: App, _: ()) -> Result<usize, RpcError
         let cached: HashSet<&str> = d.inventory.iter().map(|i| i.urn.as_str()).collect();
         d.liked_tracks
             .iter()
-            .filter(|t| !t.is_locked() && !cached.contains(t.urn.as_str()))
+            .filter(|t| !cached.contains(t.urn.as_str()))
             .map(|t| Entry {
                 urn: t.urn.clone(),
                 ask: ask_of(Some(t.as_ref())),

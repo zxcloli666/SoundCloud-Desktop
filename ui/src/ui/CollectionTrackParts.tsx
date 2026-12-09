@@ -33,7 +33,6 @@ export function sameCollectionTrack(a: CollectionTrackItem, b: CollectionTrackIt
       a.plays === b.plays &&
       a.likes === b.likes &&
       a.genreColor === b.genreColor &&
-      a.locked === b.locked &&
       a.hasVideo === b.hasVideo)
   );
 }

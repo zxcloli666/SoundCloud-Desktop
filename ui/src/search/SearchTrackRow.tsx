@@ -38,19 +38,18 @@ export const SearchTrackRow = memo(function SearchTrackRow({
 }) {
   const t = useT();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
-  const select = useRowSelect(selectionKey, item.urn, item.locked);
+  const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
   const playing = playState === 2;
   const cover = imageProxyUrl(item.coverRaw, 't200x200');
 
   const onPlay = useCallback(() => {
-    if (item.locked) return;
     void rpc('ui.search_play_track', { source: 'tracks', urn: item.urn }).catch(() => {});
-  }, [item.locked, item.urn]);
+  }, [item.urn]);
 
   const onEnter = useCallback(() => {
-    if (!item.locked) void rpc('ui.search_hover', { urn: item.urn }).catch(() => {});
-  }, [item.locked, item.urn]);
+    void rpc('ui.search_hover', { urn: item.urn }).catch(() => {});
+  }, [item.urn]);
 
   const onLeave = useCallback(() => {
     void rpc('ui.search_hover', { urn: null }).catch(() => {});
@@ -83,12 +82,7 @@ export const SearchTrackRow = memo(function SearchTrackRow({
     [item.urn, selectionKey],
   );
 
-  const rowCls = [
-    'sr-trow',
-    active && 'is-active',
-    playing && 'is-playing',
-    item.locked && 'is-locked',
-  ]
+  const rowCls = ['sr-trow', active && 'is-active', playing && 'is-playing']
     .filter(Boolean)
     .join(' ');
 

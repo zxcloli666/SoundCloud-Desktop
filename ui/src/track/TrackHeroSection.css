@@ -87,12 +87,6 @@
   backdrop-filter: blur(12px);
 }
 
-.tr-chip--locked {
-  border-color: rgb(var(--warn) / 0.35);
-  background: rgb(var(--warn) / 0.14);
-  color: rgb(var(--warn));
-}
-
 .tr-num {
   font-variant-numeric: tabular-nums;
 }

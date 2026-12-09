@@ -107,15 +107,6 @@ pub(crate) fn tab_cluster(tab: DiscoverStationTab) -> Option<ClusterId> {
     }
 }
 
-pub(crate) fn is_track_locked(v: &Value) -> bool {
-    v.get("policy")
-        .and_then(Value::as_str)
-        .is_some_and(|p| p == "BLOCK" || p == "SNIP")
-        || v.get("access")
-            .and_then(Value::as_str)
-            .is_some_and(|a| a == "blocked" || a == "preview")
-}
-
 pub(crate) fn cluster_id_matches(cluster: &Value, wanted: ClusterId) -> bool {
     let Some(raw) = cluster.get("id") else {
         return false;
@@ -164,7 +155,6 @@ fn read_station_tracks(
                     .as_ref()
                     .and_then(|v| v.get("videos").and_then(Value::as_array))
                     .is_some_and(|a| !a.is_empty());
-                let locked = track.as_ref().is_some_and(|v| is_track_locked(v));
                 Some(DiscoverStationTrack {
                     rating: read_rating(store, &urn),
                     urn,
@@ -174,7 +164,6 @@ fn read_station_tracks(
                     cover_raw,
                     duration_ms,
                     has_video,
-                    locked,
                 })
             })
             .collect();
@@ -214,7 +203,6 @@ fn read_station_tracks(
                         duration_ms,
                         rating: read_rating(store, urn),
                         has_video,
-                        locked: is_track_locked(&v),
                     })
                 })
                 .collect()

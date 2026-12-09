@@ -7,7 +7,6 @@ import {
   Empty,
   formatTime,
   imageProxyUrl,
-  LockIcon,
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
@@ -54,20 +53,19 @@ const StationTrackTile = memo(function StationTrackTile({
   const cover = imageProxyUrl(track.coverRaw, 't300x300');
 
   const onPlay = useCallback(() => {
-    if (track.locked) return;
     void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
     if (playState > 0) {
       void rpc('player.toggle').catch(() => {});
       return;
     }
     void rpc('ui.discover_play_station_item', { tab, id: track.urn }).catch(() => {});
-  }, [playState, tab, track.locked, track.urn]);
+  }, [playState, tab, track.urn]);
 
   const onEnter = useCallback(() => {
-    if (!track.locked && !(tab === 'closeWorlds' && track.artistId)) {
+    if (!(tab === 'closeWorlds' && track.artistId)) {
       void rpc('ui.hover_track', { urn: track.urn, preview: true, hard: false }).catch(() => {});
     }
-  }, [tab, track.artistId, track.locked, track.urn]);
+  }, [tab, track.artistId, track.urn]);
 
   const onLeave = useCallback(() => {
     void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
@@ -100,12 +98,7 @@ const StationTrackTile = memo(function StationTrackTile({
     );
   }
 
-  const cls = [
-    'st-cov-tile',
-    playState > 0 && 'is-playing',
-    playState === 2 && 'is-animating',
-    track.locked && 'is-locked',
-  ]
+  const cls = ['st-cov-tile', playState > 0 && 'is-playing', playState === 2 && 'is-animating']
     .filter(Boolean)
     .join(' ');
 
@@ -114,7 +107,7 @@ const StationTrackTile = memo(function StationTrackTile({
       data-ui="track-card"
       data-scheme="dark"
       role="button"
-      tabIndex={track.locked ? -1 : 0}
+      tabIndex={0}
       className={cls}
       onClick={onPlay}
       onMouseEnter={onEnter}
@@ -148,15 +141,13 @@ const StationTrackTile = memo(function StationTrackTile({
       <div className="st-cov-top">
         <TrackRating rating={track.rating} hasVideo={track.hasVideo} onArt />
         <div className="st-cov-acts">
-          {!track.locked && <TileLikeButton urn={track.urn} />}
+          <TileLikeButton urn={track.urn} />
           <span
             data-ui="play-button"
             className={playState > 0 ? 'st-act-btn is-accent' : 'st-act-btn'}
             aria-hidden="true"
           >
-            {track.locked ? (
-              <LockIcon size={11} />
-            ) : playState === 2 ? (
+            {playState === 2 ? (
               <span className="at-eq">
                 <span />
                 <span />

@@ -100,7 +100,6 @@ pub struct SearchTrackItem {
     pub likes: Option<u64>,
     pub rating: Option<TrackRating>,
     pub has_video: bool,
-    pub locked: bool,
     pub matched_line: Option<String>,
 }
 

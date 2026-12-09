@@ -5,17 +5,13 @@ import * as store from '../core/store';
 
 export type SelectionKey = `ui_selection:${string}`;
 
-export function useRowSelect(
-  selectionKey: SelectionKey | null | undefined,
-  urn: string,
-  disabled = false,
-) {
+export function useRowSelect(selectionKey: SelectionKey | null | undefined, urn: string) {
   const picked = useSlice(selectionKey ?? 'ui_selection:global', (s) =>
-    Boolean(selectionKey && !disabled && s?.picked[urn]),
+    Boolean(selectionKey && s?.picked[urn]),
   );
 
   const onClickCapture = (event: MouseEvent) => {
-    if (!selectionKey || disabled) return;
+    if (!selectionKey) return;
     let mode: SelectionMode | null = null;
     if (event.shiftKey) mode = 'range';
     else if (event.metaKey || event.ctrlKey) mode = 'toggle';
@@ -31,6 +27,6 @@ export function useRowSelect(
   return {
     picked,
     'data-picked': picked ? 'true' : undefined,
-    onClickCapture: selectionKey && !disabled ? onClickCapture : undefined,
+    onClickCapture: selectionKey ? onClickCapture : undefined,
   };
 }

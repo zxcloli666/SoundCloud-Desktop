@@ -30,7 +30,6 @@ export const FeaturedPin = memo(function FeaturedPin() {
       navigate(`/user/${encodeURIComponent(item.urn)}`);
       return;
     }
-    if (item.kind === 'track' && item.locked) return;
     void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
     if (playState > 0) {
       void rpc('player.toggle').catch(() => {});
@@ -77,7 +76,7 @@ export const FeaturedPin = memo(function FeaturedPin() {
       className="at-feat-pin"
       onClick={onAction}
       onMouseEnter={
-        item.kind === 'track' && !item.locked
+        item.kind === 'track'
           ? () =>
               void rpc('ui.hover_track', { urn: item.urn, preview: true, hard: false }).catch(
                 () => {},

@@ -58,9 +58,6 @@ pub fn start_bulk_cache(
         let Ok(track) = serde_json::from_value::<Track>((*slice.value).clone()) else {
             continue;
         };
-        if track.is_locked() {
-            continue;
-        }
         let storage_quality = track
             .scd_meta
             .as_ref()
