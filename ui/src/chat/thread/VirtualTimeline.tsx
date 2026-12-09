@@ -6,22 +6,24 @@ import {
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
+import { pinBottom, useRowMeasure } from './useRowMeasure';
 import { VirtualRow } from './VirtualRow';
 import {
-  applyMeasuredEntries,
   BOTTOM_SLACK,
   computeOffsets,
+  EMPTY_LAYOUT,
   estimateHeight,
   firstMessageKey,
   LOAD_EDGE_PX,
   lowerBound,
+  type OffsetLayout,
   OVERSCAN,
   pickAnchorIndex,
-  syncDomOffsets,
+  UNREAD_KEY,
+  UNREAD_TOP_GAP,
   type VirtualTimelineHandle,
   type VisibleRange,
 } from './virtualMath';
@@ -56,11 +58,8 @@ export const VirtualTimeline = memo(
     const scrollerRef = useRef<HTMLDivElement | null>(null);
     const canvasRef = useRef<HTMLDivElement | null>(null);
     const heightsRef = useRef<Map<string, number>>(new Map());
-    const nodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
-    const observerRef = useRef<ResizeObserver | null>(null);
-    const viewportHRef = useRef(600);
     const atBottomRef = useRef(true);
-    const pinnedInitialRef = useRef(false);
+    const placedRef = useRef(false);
     const prevFirstMsgRef = useRef<string | null>(null);
     const prevLastKeyRef = useRef<string | null>(null);
     const prevCountRef = useRef(0);
@@ -72,23 +71,28 @@ export const VirtualTimeline = memo(
     const rafRef = useRef<number | null>(null);
 
     const [win, setWin] = useState({ start: 0, end: 0 });
+    const [, setMeasured] = useState(0);
     const rowsRef = useRef(rows);
     rowsRef.current = rows;
 
-    const layout = useMemo(() => computeOffsets(rows, heightsRef.current), [rows]);
-    const layoutRef = useRef(layout);
-    layoutRef.current = layout;
+    const layoutRef = useRef<OffsetLayout>(EMPTY_LAYOUT);
+    const layoutRowsRef = useRef<readonly string[] | null>(null);
+    if (layoutRowsRef.current !== rows) {
+      layoutRowsRef.current = rows;
+      layoutRef.current = computeOffsets(rows, heightsRef.current);
+    }
 
     const computeWindow = useCallback(() => {
       const el = scrollerRef.current;
       const curRows = rowsRef.current;
-      const { offsets, total } = layoutRef.current;
+      const { offsets } = layoutRef.current;
       if (!el || curRows.length === 0) {
         setWin((prev) => (prev.start === 0 && prev.end === 0 ? prev : { start: 0, end: 0 }));
         return;
       }
-      const st = el.scrollTop;
-      const vh = el.clientHeight || viewportHRef.current;
+      const base = canvasRef.current?.offsetTop ?? 0;
+      const st = el.scrollTop - base;
+      const vh = el.clientHeight;
       const firstVis = lowerBound(offsets, Math.max(0, st));
       const lastVis = Math.min(curRows.length - 1, lowerBound(offsets, Math.max(0, st + vh)));
       const start = Math.max(0, firstVis - OVERSCAN);
@@ -98,71 +102,64 @@ export const VirtualTimeline = memo(
       topAnchorKeyRef.current = curRows[anchorIdx] ?? null;
       topAnchorDeltaRef.current = st - (offsets[anchorIdx] ?? 0);
 
-      const distBottom = Math.max(0, total - (st + vh));
+      const distBottom = Math.max(0, el.scrollHeight - el.clientHeight - el.scrollTop);
       const nextAtBottom = distBottom <= BOTTOM_SLACK;
       if (nextAtBottom !== atBottomRef.current) {
         atBottomRef.current = nextAtBottom;
         onAtBottomChange?.(nextAtBottom);
       }
-      if (st <= LOAD_EDGE_PX) onNearTop?.();
+      if (el.scrollTop <= LOAD_EDGE_PX) onNearTop?.();
       if (distBottom <= LOAD_EDGE_PX) onNearBottom?.();
 
       onRangeChange?.({ start, end, firstVisible: firstVis, lastVisible: lastVis });
       setWin((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
     }, [onAtBottomChange, onNearTop, onNearBottom, onRangeChange]);
 
+    const scheduleWindow = useCallback(() => {
+      if (rafRef.current !== null) return;
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        computeWindow();
+      });
+    }, [computeWindow]);
+
+    const onMeasured = useCallback(() => {
+      setMeasured((n) => n + 1);
+      scheduleWindow();
+    }, [scheduleWindow]);
+
+    const bindNode = useRowMeasure(
+      {
+        rowsRef,
+        heightsRef,
+        layoutRef,
+        scrollerRef,
+        canvasRef,
+        atBottomRef,
+        topAnchorKeyRef,
+        programmaticRef,
+      },
+      onMeasured,
+    );
+
     useEffect(() => {
       const el = scrollerRef.current;
       if (!el) return;
-      viewportHRef.current = el.clientHeight || 600;
+      let height = el.clientHeight;
       const ro = new ResizeObserver(() => {
-        const next = el.clientHeight;
-        if (next > 0 && Math.abs(next - viewportHRef.current) > 1) {
-          viewportHRef.current = next;
-          computeWindow();
-        }
+        if (Math.abs(el.clientHeight - height) <= 1) return;
+        height = el.clientHeight;
+        if (atBottomRef.current) pinBottom(el, programmaticRef);
+        scheduleWindow();
       });
       ro.observe(el);
-      return () => ro.disconnect();
-    }, [computeWindow]);
-
-    useEffect(() => {
-      const ro = new ResizeObserver((entries) => {
-        const { changed, scrollDelta } = applyMeasuredEntries(
-          entries,
-          rowsRef.current,
-          heightsRef.current,
-          atBottomRef.current,
-          topAnchorKeyRef.current,
-        );
-        if (!changed) return;
-        const next = syncDomOffsets(
-          rowsRef.current,
-          heightsRef.current,
-          canvasRef.current,
-          nodesRef.current,
-        );
-        layoutRef.current = next;
-        const el = scrollerRef.current;
-        if (el) {
-          if (atBottomRef.current) {
-            programmaticRef.current = true;
-            el.scrollTop = Math.max(0, next.total - el.clientHeight);
-          } else if (scrollDelta !== 0) {
-            programmaticRef.current = true;
-            el.scrollTop += scrollDelta;
-          }
-        }
-      });
-      observerRef.current = ro;
-      for (const node of nodesRef.current.values()) ro.observe(node);
       return () => {
         ro.disconnect();
-        observerRef.current = null;
         if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
         if (scrollIdleRef.current !== null) window.clearTimeout(scrollIdleRef.current);
+        rafRef.current = null;
       };
-    }, []);
+    }, [scheduleWindow]);
 
     useLayoutEffect(() => {
       const el = scrollerRef.current;
@@ -173,26 +170,30 @@ export const VirtualTimeline = memo(
         el.scrollTop = next;
       };
       const cur = layoutRef.current;
+      const base = canvasRef.current?.offsetTop ?? 0;
       const firstMsg = firstMessageKey(rows);
       const lastKey = rows[rows.length - 1] ?? null;
-      if (!pinnedInitialRef.current) {
-        pinnedInitialRef.current = true;
-        setTop(Math.max(0, cur.total - el.clientHeight));
-        atBottomRef.current = true;
-        onAtBottomChange?.(true);
+      if (!placedRef.current) {
+        placedRef.current = true;
+        const unreadIdx = rows.indexOf(UNREAD_KEY);
+        if (unreadIdx > 0) {
+          setTop(Math.max(0, base + (cur.offsets[unreadIdx] ?? 0) - UNREAD_TOP_GAP));
+        } else {
+          pinBottom(el, programmaticRef);
+        }
+        atBottomRef.current = el.scrollTop + el.clientHeight >= el.scrollHeight - BOTTOM_SLACK;
+        onAtBottomChange?.(atBottomRef.current);
       } else if (prevFirstMsgRef.current && firstMsg !== prevFirstMsgRef.current) {
         const anchorKey = topAnchorKeyRef.current ?? prevFirstMsgRef.current;
         const nextIdx = rows.indexOf(anchorKey);
         if (nextIdx > 0) {
-          setTop(Math.max(0, (cur.offsets[nextIdx] ?? 0) + topAnchorDeltaRef.current));
+          setTop(Math.max(0, base + (cur.offsets[nextIdx] ?? 0) + topAnchorDeltaRef.current));
         }
       } else if (
         atBottomRef.current &&
-        (lastKey !== prevLastKeyRef.current ||
-          rows.length > prevCountRef.current ||
-          el.scrollTop + el.clientHeight < cur.total)
+        (lastKey !== prevLastKeyRef.current || rows.length > prevCountRef.current)
       ) {
-        setTop(Math.max(0, cur.total - el.clientHeight));
+        pinBottom(el, programmaticRef);
       }
 
       prevFirstMsgRef.current = firstMsg;
@@ -215,13 +216,16 @@ export const VirtualTimeline = memo(
           onScrollingChange?.(false);
         }, 900);
       }
+      scheduleWindow();
+    }, [scheduleWindow, onScrollingChange]);
 
-      if (rafRef.current !== null) return;
-      rafRef.current = window.requestAnimationFrame(() => {
-        rafRef.current = null;
-        computeWindow();
-      });
-    }, [computeWindow, onScrollingChange]);
+    const onWheel = useCallback(
+      (event: { deltaY: number }) => {
+        const el = scrollerRef.current;
+        if (el && event.deltaY < 0 && el.scrollTop <= LOAD_EDGE_PX) onNearTop?.();
+      },
+      [onNearTop],
+    );
 
     useImperativeHandle(
       ref,
@@ -233,7 +237,7 @@ export const VirtualTimeline = memo(
           onAtBottomChange?.(true);
           programmaticRef.current = true;
           el.scrollTo({
-            top: Math.max(0, layoutRef.current.total - el.clientHeight),
+            top: Math.max(0, el.scrollHeight - el.clientHeight),
             behavior: smooth ? 'smooth' : 'instant',
           });
         },
@@ -241,7 +245,8 @@ export const VirtualTimeline = memo(
           const el = scrollerRef.current;
           const idx = rowsRef.current.indexOf(key);
           if (!el || idx < 0) return false;
-          const off = layoutRef.current.offsets[idx] ?? 0;
+          const base = canvasRef.current?.offsetTop ?? 0;
+          const off = base + (layoutRef.current.offsets[idx] ?? 0);
           const h = heightsRef.current.get(key) ?? estimateHeight(key);
           programmaticRef.current = true;
           el.scrollTo({ top: Math.max(0, off - (el.clientHeight - h) / 2), behavior: 'smooth' });
@@ -251,18 +256,6 @@ export const VirtualTimeline = memo(
       }),
       [onAtBottomChange],
     );
-
-    const bindNode = useCallback((key: string, node: HTMLDivElement | null) => {
-      const prev = nodesRef.current.get(key);
-      if (prev && prev !== node) {
-        observerRef.current?.unobserve(prev);
-        nodesRef.current.delete(key);
-      }
-      if (node && prev !== node) {
-        nodesRef.current.set(key, node);
-        observerRef.current?.observe(node);
-      }
-    }, []);
 
     const start = Math.min(win.start, rows.length);
     const end = Math.min(Math.max(win.end, start), rows.length);
@@ -284,7 +277,13 @@ export const VirtualTimeline = memo(
     }
 
     return (
-      <div ref={scrollerRef} onScroll={onScroll} data-ui="chat-timeline" className="ch-tl__scroll">
+      <div
+        ref={scrollerRef}
+        onScroll={onScroll}
+        onWheel={onWheel}
+        data-ui="chat-timeline"
+        className="ch-tl__scroll"
+      >
         {headerSlot}
         <div ref={canvasRef} className="ch-tl__canvas" style={{ height: curLayout.total }}>
           {visibleItems}

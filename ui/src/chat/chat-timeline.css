@@ -206,10 +206,12 @@
 }
 
 .ch-tl__scroll {
+  position: relative;
   min-height: 0;
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-gutter: stable;
   padding: 12px 16px 16px;
 }
 

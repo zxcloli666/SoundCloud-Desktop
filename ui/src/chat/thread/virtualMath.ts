@@ -3,6 +3,8 @@ export const BOTTOM_SLACK = 72;
 export const LOAD_EDGE_PX = 240;
 export const TOP_PAD = 10;
 export const BOTTOM_PAD = 14;
+export const UNREAD_KEY = 'unread';
+export const UNREAD_TOP_GAP = 8;
 
 export interface VirtualTimelineHandle {
   scrollToBottom: (smooth?: boolean) => void;
@@ -22,8 +24,10 @@ export interface OffsetLayout {
   total: number;
 }
 
+export const EMPTY_LAYOUT: OffsetLayout = { offsets: [0], total: 0 };
+
 export function estimateHeight(key: string): number {
-  if (key.startsWith('day:') || key.startsWith('unread:') || key.startsWith('sys:')) {
+  if (key.startsWith('day:') || key === UNREAD_KEY || key.startsWith('sys:')) {
     return 34;
   }
   return 64;
