@@ -1,14 +1,13 @@
-import { type KeyboardEvent, memo, useCallback, useId, useState } from 'react';
+import { type KeyboardEvent, memo, useCallback, useId } from 'react';
 import { rpc, useSlice } from '../core';
-import type { ClusterId, HomeStationEntry, HomeWaveRow } from '../core/gen/rpc';
+import type { ClusterId, HomeWaveRow } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
-import { CheckIcon, Menu, MenuItem, MenuSeparator } from '../ui';
+import { openLayoutContextMenu } from '../player/LayoutContextMenu';
 import { DEFAULT_STATIONS, StationTrackRow, stationLabelKey } from './StationRow';
 import './WavePane.css';
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
 const EMPTY_ROWS: HomeWaveRow[] = [];
-const EMPTY_ALL_STATIONS: HomeStationEntry[] = [];
 
 export type WaveTabSpec = {
   id: string;
@@ -35,6 +34,10 @@ function walkTabs(event: KeyboardEvent<HTMLElement>) {
   next.click();
 }
 
+function openStationsMenu(event: React.MouseEvent) {
+  openLayoutContextMenu('stations', event);
+}
+
 export const WaveTabs = memo(function WaveTabs({
   heads,
   stations,
@@ -47,34 +50,52 @@ export const WaveTabs = memo(function WaveTabs({
   panelId: string;
 }) {
   const t = useT();
-  const allStations = useSlice('ui.home_layout', (l) => l?.allStations ?? EMPTY_ALL_STATIONS);
-  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const onStation = stations.some((tab) => tab.id === value);
 
-  const onContextMenu = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setMenuAt({ x: e.clientX, y: e.clientY });
-  }, []);
-
-  const closeMenu = useCallback(() => setMenuAt(null), []);
+  if (heads.length + stations.length === 1) {
+    return (
+      <h2 onContextMenu={openStationsMenu} className="wv-head">
+        {heads[0]?.label}
+      </h2>
+    );
+  }
 
   return (
-    <>
-      {heads.length + stations.length === 1 ? (
-        <h2 onContextMenu={onContextMenu} className="wv-head">
-          {heads[0]?.label}
-        </h2>
-      ) : (
-        <div
-          role="tablist"
-          data-ui="wave-tabs"
-          aria-label={t('homeWaveTitle')}
-          onKeyDown={walkTabs}
-          onContextMenu={onContextMenu}
-          className="wv-tabs"
-        >
-          {heads.map((tab) => {
+    <div
+      role="tablist"
+      data-ui="wave-tabs"
+      aria-label={t('homeWaveTitle')}
+      onKeyDown={walkTabs}
+      onContextMenu={openStationsMenu}
+      className="wv-tabs"
+    >
+      {heads.map((tab) => {
+        const selected = tab.id === value;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            data-ui="wave-tab"
+            aria-selected={selected}
+            aria-controls={panelId}
+            tabIndex={selected ? 0 : -1}
+            onClick={tab.pick}
+            className={
+              selected
+                ? 'wv-tab wv-tab--head is-selected'
+                : onStation && tab.id === 'wave'
+                  ? 'wv-tab wv-tab--head is-parent'
+                  : 'wv-tab wv-tab--head'
+            }
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+      {stations.length > 0 && (
+        <div role="presentation" className="station-strip wv-strip">
+          {stations.map((tab) => {
             const selected = tab.id === value;
             return (
               <button
@@ -86,68 +107,15 @@ export const WaveTabs = memo(function WaveTabs({
                 aria-controls={panelId}
                 tabIndex={selected ? 0 : -1}
                 onClick={tab.pick}
-                className={
-                  selected
-                    ? 'wv-tab wv-tab--head is-selected'
-                    : onStation && tab.id === 'wave'
-                      ? 'wv-tab wv-tab--head is-parent'
-                      : 'wv-tab wv-tab--head'
-                }
+                className={selected ? 'wv-tab wv-tab--sub is-selected' : 'wv-tab wv-tab--sub'}
               >
                 {tab.label}
               </button>
             );
           })}
-          {stations.length > 0 && (
-            <div role="presentation" className="station-strip wv-strip">
-              {stations.map((tab) => {
-                const selected = tab.id === value;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    data-ui="wave-tab"
-                    aria-selected={selected}
-                    aria-controls={panelId}
-                    tabIndex={selected ? 0 : -1}
-                    onClick={tab.pick}
-                    className={selected ? 'wv-tab wv-tab--sub is-selected' : 'wv-tab wv-tab--sub'}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
       )}
-      <Menu
-        open={menuAt !== null}
-        point={menuAt}
-        ariaLabel={t('homeLayoutStations')}
-        onClose={closeMenu}
-      >
-        {allStations.map((entry) => (
-          <MenuItem
-            key={entry.id}
-            label={t(stationLabelKey(entry.id))}
-            disabled={entry.locked}
-            active={!entry.hidden}
-            right={!entry.hidden ? <CheckIcon size={13} /> : undefined}
-            onClick={() => void rpc('ui.home_toggle_station', { id: entry.id }).catch(() => {})}
-          />
-        ))}
-        <MenuSeparator />
-        <MenuItem
-          label={t('homeLayoutReset')}
-          onClick={() => {
-            void rpc('ui.home_reset_stations').catch(() => {});
-            closeMenu();
-          }}
-        />
-      </Menu>
-    </>
+    </div>
   );
 });
 

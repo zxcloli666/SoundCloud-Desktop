@@ -254,7 +254,11 @@ async fn seed_live_state(host: &Host, obs_port: u16) {
     }
     if std::env::var("SCD_PREVIEW_HOME_ALL_BLOCKS").ok().as_deref() == Some("1") {
         for id in ["moments", "releases", "superlikes", "likes", "recommended"] {
-            rpc.call("ui.home_toggle_block", json!({ "id": id })).await;
+            rpc.call(
+                "ui.appearance_layout_toggle",
+                json!({ "scope": "home", "id": id }),
+            )
+            .await;
         }
     }
     tokio::time::sleep(Duration::from_millis(150)).await;

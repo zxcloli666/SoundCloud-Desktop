@@ -21,17 +21,16 @@ pub use self::args::{
     LibraryFilterArgs, LibraryGenreArgs, LibraryMountArgs, LibraryMountMode, LibraryOrderSection,
     LibraryPlayAllArgs, LibraryPlayAllSource, LibraryPlayPlaylistArgs, LibraryPlaySource,
     LibraryPlayTrackArgs, LibraryRefreshArgs, LibraryRefreshScope, LibraryReorderArgs,
-    LibraryResetOrderArgs, LibrarySectionArgs, LibraryStatsPeriodArgs, LibraryToggleBlockArgs,
+    LibraryResetOrderArgs, LibrarySectionArgs, LibraryStatsPeriodArgs,
 };
 use self::controller::LibraryController;
 pub use self::controller::LibrarySlices;
 use self::layout::build_layout_view;
 pub use self::types::{
-    LibraryCollectionView, LibraryFreshView, LibraryHistoryItem, LibraryHubBlock,
-    LibraryHubBlockEntry, LibraryHubView, LibraryLayoutView, LibraryLocalItem, LibraryNoticeKind,
-    LibraryPlaylistItem, LibrarySection, LibrarySoundprint, LibraryStatsTeaser, LibrarySyncNotice,
-    LibraryTrackItem, LibraryUserItem, LibraryWaitRail, UI_LIBRARY_COLLECTION_KEY,
-    UI_LIBRARY_HUB_KEY, UI_LIBRARY_LAYOUT_KEY,
+    LibraryCollectionView, LibraryFreshView, LibraryHistoryItem, LibraryHubBlock, LibraryHubView,
+    LibraryLayoutView, LibraryLocalItem, LibraryNoticeKind, LibraryPlaylistItem, LibrarySection,
+    LibrarySoundprint, LibraryStatsTeaser, LibrarySyncNotice, LibraryTrackItem, LibraryUserItem,
+    LibraryWaitRail, UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY, UI_LIBRARY_LAYOUT_KEY,
 };
 use self::watch::{is_collection_key, is_hub_key, is_layout_key};
 
@@ -56,8 +55,6 @@ pub fn register(app: &mut Builder) -> LibrarySlices {
     app.method("ui.library_play_playlist", play::play_playlist);
     app.method("ui.library_more", actions::more_section);
     app.method("ui.library_refresh", actions::refresh);
-    app.method("ui.library_toggle_block", actions::toggle_block);
-    app.method("ui.library_reset_blocks", actions::reset_blocks);
     app.method("ui.library_toggle_quick_pin", actions::toggle_quick_pin);
     app.method("ui.library_reorder", actions::reorder);
     app.method("ui.library_reset_order", actions::reset_order);

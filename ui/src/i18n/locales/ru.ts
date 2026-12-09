@@ -213,9 +213,4 @@ export const ru: Messages = {
   homeScrollNext: 'Листать вправо',
   homeLoadFailed: 'Не удалось загрузить',
   homePlaysCount: '{count} просл.',
-  homeBlockRiver: 'Волна',
-  homeBlockShelf: 'Быстрая полка',
-  homeLayoutBlocks: 'Разделы главной',
-  homeLayoutStations: 'Станции волны',
-  homeLayoutReset: 'Сбросить раскладку',
 };

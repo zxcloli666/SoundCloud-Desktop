@@ -37,7 +37,6 @@ export const libraryPt: LibraryMessages = {
   libOfflineGate: 'A biblioteca nao esta disponivel offline',
   libOpenOffline: 'Abrir Offline',
   libProfileFailed: 'Nao foi possivel carregar seu perfil',
-  libBlocksMenu: 'Secoes da biblioteca',
   libEmptyAll: 'Nada por aqui ainda',
   libPrivate: 'Privada',
   libTracksCount: '{count} faixas',

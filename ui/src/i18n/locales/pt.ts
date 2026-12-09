@@ -213,9 +213,4 @@ export const pt: Messages = {
   homeScrollNext: 'Rolar para a direita',
   homeLoadFailed: 'Não foi possível carregar',
   homePlaysCount: '{count} reproduções',
-  homeBlockRiver: 'Deck da onda',
-  homeBlockShelf: 'Estante rápida',
-  homeLayoutBlocks: 'Seções do Início',
-  homeLayoutStations: 'Estações da onda',
-  homeLayoutReset: 'Redefinir layout',
 };

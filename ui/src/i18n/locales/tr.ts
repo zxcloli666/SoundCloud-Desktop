@@ -213,9 +213,4 @@ export const tr: Messages = {
   homeScrollNext: 'Sağa kaydır',
   homeLoadFailed: 'Yüklenemedi',
   homePlaysCount: '{count} dinlenme',
-  homeBlockRiver: 'Dalga',
-  homeBlockShelf: 'Hızlı raf',
-  homeLayoutBlocks: 'Ana sayfa bölümleri',
-  homeLayoutStations: 'Dalga istasyonları',
-  homeLayoutReset: 'Düzeni sıfırla',
 };

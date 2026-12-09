@@ -146,7 +146,11 @@ async fn library_hub_soundprint_genre_filter_and_blocks() {
     .await;
 
     fixture
-        .rpc(&cookie, "ui.library_toggle_block", json!({ "id": "local" }))
+        .rpc(
+            &cookie,
+            "ui.appearance_layout_toggle",
+            json!({ "scope": "library", "id": "local" }),
+        )
         .await;
     wait_slice(&fixture, "local hidden", UI_LIBRARY_LAYOUT_KEY, |v| {
         v["blocks"]
@@ -156,7 +160,11 @@ async fn library_hub_soundprint_genre_filter_and_blocks() {
     .await;
 
     fixture
-        .rpc(&cookie, "ui.library_reset_blocks", json!(null))
+        .rpc(
+            &cookie,
+            "ui.appearance_layout_reset_group",
+            json!({ "group": "library" }),
+        )
         .await;
     wait_slice(&fixture, "blocks reset", UI_LIBRARY_LAYOUT_KEY, |v| {
         v["blocks"]

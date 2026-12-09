@@ -27,7 +27,7 @@ import { DislikesBanner, RecapTeaserCard, StatsTeaserCard } from './LibraryTease
 
 const EMPTY_BLOCKS: LibraryHubBlock[] = [];
 
-export const BLOCK_LABELS: Record<LibraryHubBlock, MessageKey> = {
+const BLOCK_LABELS: Record<LibraryHubBlock, MessageKey> = {
   fresh: 'libFreshTitle',
   continue: 'libContinue',
   stats: 'libStatsTitle',

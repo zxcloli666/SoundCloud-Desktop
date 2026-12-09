@@ -37,7 +37,6 @@ export const libraryFr: LibraryMessages = {
   libOfflineGate: 'Bibliotheque indisponible hors ligne',
   libOpenOffline: 'Ouvrir Hors ligne',
   libProfileFailed: 'Impossible de charger le profil',
-  libBlocksMenu: 'Sections de la bibliotheque',
   libEmptyAll: 'Rien ici pour le moment',
   libPrivate: 'Privee',
   libTracksCount: '{count} titres',

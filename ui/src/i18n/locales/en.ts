@@ -211,11 +211,6 @@ export const en = {
   homeScrollNext: 'Scroll right',
   homeLoadFailed: 'Could not load this',
   homePlaysCount: '{count} plays',
-  homeBlockRiver: 'Wave deck',
-  homeBlockShelf: 'Quick shelf',
-  homeLayoutBlocks: 'Home sections',
-  homeLayoutStations: 'Wave stations',
-  homeLayoutReset: 'Reset layout',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -37,7 +37,6 @@ export const libraryRu: LibraryMessages = {
   libOfflineGate: 'Библиотека недоступна офлайн',
   libOpenOffline: 'Открыть Оффлайн',
   libProfileFailed: 'Не удалось загрузить профиль',
-  libBlocksMenu: 'Разделы библиотеки',
   libEmptyAll: 'Здесь пока пусто',
   libPrivate: 'Приватный',
   libTracksCount: '{count} треков',

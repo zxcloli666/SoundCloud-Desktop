@@ -37,7 +37,6 @@ export const libraryEs: LibraryMessages = {
   libOfflineGate: 'La biblioteca no esta disponible sin conexion',
   libOpenOffline: 'Abrir Offline',
   libProfileFailed: 'No se pudo cargar tu perfil',
-  libBlocksMenu: 'Secciones de biblioteca',
   libEmptyAll: 'Nada por aqui aun',
   libPrivate: 'Privada',
   libTracksCount: '{count} pistas',

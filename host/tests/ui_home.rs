@@ -133,7 +133,11 @@ async fn home_layout_toggle_and_reset_keeps_wave_locked() {
     assert_eq!(initial["blocks"], json!(["river", "shelf"]));
 
     fixture
-        .rpc(&cookie, "ui.home_toggle_block", json!({ "id": "moments" }))
+        .rpc(
+            &cookie,
+            "ui.appearance_layout_toggle",
+            json!({ "scope": "home", "id": "moments" }),
+        )
         .await;
     wait_slice(&fixture, "moments block visible", UI_HOME_LAYOUT_KEY, |v| {
         v["blocks"] == json!(["river", "moments", "shelf"])
@@ -141,7 +145,11 @@ async fn home_layout_toggle_and_reset_keeps_wave_locked() {
     .await;
 
     fixture
-        .rpc(&cookie, "ui.home_toggle_station", json!({ "id": "wave" }))
+        .rpc(
+            &cookie,
+            "ui.appearance_layout_toggle",
+            json!({ "scope": "stations", "id": "wave" }),
+        )
         .await;
     let after_wave = fixture
         .host
@@ -153,7 +161,11 @@ async fn home_layout_toggle_and_reset_keeps_wave_locked() {
     assert_eq!(after_wave["allStations"][0]["hidden"], false);
 
     fixture
-        .rpc(&cookie, "ui.home_reset_blocks", json!(null))
+        .rpc(
+            &cookie,
+            "ui.appearance_layout_reset_group",
+            json!({ "group": "home" }),
+        )
         .await;
     wait_slice(&fixture, "blocks reset", UI_HOME_LAYOUT_KEY, |v| {
         v["blocks"] == json!(["river", "shelf"])

@@ -37,7 +37,6 @@ export const libraryKo: LibraryMessages = {
   libOfflineGate: '오프라인에서는 라이브러리를 사용할 수 없습니다',
   libOpenOffline: '오프라인 열기',
   libProfileFailed: '프로필을 불러올 수 없습니다',
-  libBlocksMenu: '라이브러리 섹션',
   libEmptyAll: '아직 항목이 없습니다',
   libPrivate: '비공개',
   libTracksCount: '{count}곡',

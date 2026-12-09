@@ -35,7 +35,6 @@ export const libraryEn = {
   libOfflineGate: 'Library is unavailable offline',
   libOpenOffline: 'Open Offline',
   libProfileFailed: 'Could not load your profile',
-  libBlocksMenu: 'Library sections',
   libEmptyAll: 'Nothing here yet',
   libPrivate: 'Private',
   libTracksCount: '{count} tracks',

@@ -37,7 +37,6 @@ export const libraryTr: LibraryMessages = {
   libOfflineGate: 'Kitaplık çevrimdışı kullanılamıyor',
   libOpenOffline: 'Çevrimdışını aç',
   libProfileFailed: 'Profil yüklenemedi',
-  libBlocksMenu: 'Kitaplık bölümleri',
   libEmptyAll: 'Henüz burada bir şey yok',
   libPrivate: 'Özel',
   libTracksCount: '{count} parça',
