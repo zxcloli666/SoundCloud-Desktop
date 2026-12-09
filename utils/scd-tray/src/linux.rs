@@ -169,15 +169,11 @@ pub(crate) fn create(
         tooltip,
         events_tx: events_tx.clone(),
     };
-    let handle = match tray
-        .assume_sni_available(true)
-        .disable_dbus_name(is_sandboxed())
-        .spawn()
-    {
+    let handle = match spawn_ksni(tray) {
         Ok(handle) => handle,
         Err(error) => {
             tracing::warn!(%error, "linux ksni tray failed to start");
-            return Box::new(UnavailableDriver::new(error.to_string()));
+            return Box::new(UnavailableDriver::new(error));
         }
     };
 
@@ -192,6 +188,20 @@ pub(crate) fn create(
         available,
         handle: Mutex::new(Some(handle)),
         watcher: Mutex::new(Some(watcher)),
+    })
+}
+
+fn spawn_ksni(tray: ScdKsniTray) -> Result<KsniHandle<ScdKsniTray>, String> {
+    std::thread::scope(|scope| {
+        scope
+            .spawn(move || {
+                tray.assume_sni_available(true)
+                    .disable_dbus_name(is_sandboxed())
+                    .spawn()
+                    .map_err(|error| error.to_string())
+            })
+            .join()
+            .unwrap_or_else(|_| Err("ksni tray spawn thread panicked".to_owned()))
     })
 }
 

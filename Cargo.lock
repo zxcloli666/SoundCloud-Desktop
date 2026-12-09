@@ -6616,8 +6616,11 @@ dependencies = [
 name = "scd-media-keys"
 version = "0.1.0"
 dependencies = [
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
  "sc-api",
  "sc-app",
+ "sc-audio",
  "sc-model",
  "sc-net",
  "sc-player",
@@ -6628,6 +6631,8 @@ dependencies = [
  "tokio",
  "tracing",
  "url",
+ "windows",
+ "zbus",
 ]
 
 [[package]]

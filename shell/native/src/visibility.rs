@@ -88,8 +88,13 @@ impl VisibilityState {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .is_some_and(|at| at.elapsed() < MINIMIZE_GRACE);
-        let minimized = zero_size || window.is_minimized() || in_grace;
-        let visible = window.is_visible() && !minimized && webview.is_some();
+        let (minimized, visible) = resolve_main_visibility(
+            window.is_visible(),
+            window.is_minimized(),
+            zero_size,
+            in_grace,
+            webview.is_some(),
+        );
         let prev_min = self.main_minimized.swap(minimized, Ordering::Relaxed);
         let was_hidden = self.main_page_hidden.load(Ordering::Relaxed);
         if minimized || !visible {
@@ -135,8 +140,13 @@ impl VisibilityState {
         if self.blur_gen.load(Ordering::Relaxed) != seq {
             return false;
         }
-        let minimized = window.is_minimized();
-        let visible = window.is_visible() && !minimized && webview.is_some();
+        let (minimized, visible) = resolve_main_visibility(
+            window.is_visible(),
+            window.is_minimized(),
+            false,
+            false,
+            webview.is_some(),
+        );
         if minimized || !visible {
             self.main_minimized.store(minimized, Ordering::Relaxed);
             self.set_main_visible(webview, host, false);
@@ -146,6 +156,22 @@ impl VisibilityState {
     }
 }
 
+fn resolve_main_visibility(
+    window_visible: bool,
+    window_minimized: bool,
+    zero_size: bool,
+    in_grace: bool,
+    has_webview: bool,
+) -> (bool, bool) {
+    let minimized = zero_size || window_minimized || in_grace;
+    let visible = window_visible && !minimized && has_webview;
+    (minimized, visible)
+}
+
 pub fn pages_hidden(host: &Host) -> bool {
     !host.app().drawing()
 }
+
+#[cfg(test)]
+#[path = "visibility_tests.rs"]
+mod tests;

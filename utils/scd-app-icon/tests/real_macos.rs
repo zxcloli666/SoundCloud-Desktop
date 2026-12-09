@@ -1,0 +1,55 @@
+#![cfg(target_os = "macos")]
+
+use std::sync::Arc;
+
+use image::{Rgba, RgbaImage};
+use objc2::MainThreadMarker;
+use objc2_app_kit::NSApplication;
+use sc_app_icon::{DEFAULT, Icon};
+use scd_app_icon::AppIconConfig;
+
+#[test]
+#[ignore = "real OS session, CI step Real OS session"]
+fn macos_app_icon_sets_512px_application_icon_image_and_resets() {
+    let mtm = MainThreadMarker::new().expect("run macOS real-OS tests with --test-threads=1");
+    let app = NSApplication::sharedApplication(mtm);
+    let _cleanup = AppIconCleanup { mtm };
+
+    let dir = tempfile::tempdir().unwrap();
+    let drivers = AppIconConfig::system().build(dir.path().to_path_buf());
+    let custom = Arc::new(RgbaImage::from_pixel(64, 64, Rgba([255, 85, 0, 255])));
+
+    drivers
+        .driver
+        .apply(&Icon::Custom {
+            image: Arc::clone(&custom),
+        })
+        .unwrap();
+
+    let image = app
+        .applicationIconImage()
+        .expect("applicationIconImage must be set");
+    let size = image.size();
+    assert!((size.width - 512.0).abs() < 1.0, "width={}", size.width);
+    assert!((size.height - 512.0).abs() < 1.0, "height={}", size.height);
+
+    drivers
+        .driver
+        .apply(&Icon::Preset {
+            id: DEFAULT,
+            image: custom,
+        })
+        .unwrap();
+}
+
+struct AppIconCleanup {
+    mtm: MainThreadMarker,
+}
+
+impl Drop for AppIconCleanup {
+    fn drop(&mut self) {
+        unsafe {
+            NSApplication::sharedApplication(self.mtm).setApplicationIconImage(None);
+        }
+    }
+}

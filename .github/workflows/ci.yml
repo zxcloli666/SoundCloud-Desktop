@@ -11,6 +11,7 @@ on:
       - 'utils/**'
       - 'themes/**'
       - 'assets/**'
+      - '.github/flatpak/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
@@ -33,6 +34,7 @@ on:
       - 'utils/**'
       - 'themes/**'
       - 'assets/**'
+      - '.github/flatpak/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
@@ -154,7 +156,7 @@ jobs:
         if: runner.os == 'Linux'
         uses: ./.github/actions/apt-packages
         with:
-          packages: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev ffmpeg libasound2-dev libopus-dev cmake clang libclang-dev pkg-config
+          packages: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev ffmpeg libasound2-dev libopus-dev cmake clang libclang-dev pkg-config xvfb xauth dbus dbus-x11 gnome-keyring xdg-utils desktop-file-utils pulseaudio pulseaudio-utils
           save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
       - name: System packages
@@ -212,6 +214,39 @@ jobs:
         env:
           CHAT_OTHER_VOLUME: ${{ runner.temp }}
         run: cargo test -p scd-chat --lib --locked -- --ignored --exact relocate::tests::a_folder_on_a_real_other_volume_is_copied_verified_and_then_removed
+
+      - name: Real OS session
+        run: |
+          case "${{ matrix.os }}" in
+            linux)
+              rt_dir="$RUNNER_TEMP/xdg-rt"
+              mkdir -p "$rt_dir" "$HOME/.local/share/keyrings"
+              chmod 700 "$rt_dir"
+              XDG_RUNTIME_DIR="$rt_dir" xvfb-run -a dbus-run-session -- bash -euo pipefail <<'EOF'
+          printf 'ci-keyring\n' | gnome-keyring-daemon --login --components=secrets
+          eval "$(gnome-keyring-daemon --start --components=secrets)"
+          export GNOME_KEYRING_CONTROL
+          cargo test \
+            -p scd-keychain -p scd-autostart -p scd-instance -p scd-badge \
+            -p scd-tray -p scd-media-keys -p scd-app-icon -p scd-wallpaper \
+            -p scd-notify -p scd-hotkeys \
+            --locked -- --ignored --test-threads=1
+          EOF
+              ;;
+            macos)
+              cargo test \
+                -p scd-keychain -p scd-badge -p scd-tray -p scd-media-keys \
+                -p scd-app-icon -p scd-wallpaper -p scd-voice-agent \
+                --locked -- --ignored --test-threads=1
+              ;;
+            windows)
+              cargo test \
+                -p scd-keychain -p scd-autostart -p scd-instance -p scd-badge \
+                -p scd-tray -p scd-media-keys -p scd-app-icon -p scd-wallpaper \
+                -p scd-netprobe -p scd-shell-native -p scd-installer-windows \
+                --locked -- --ignored --test-threads=1
+              ;;
+          esac
 
       - name: Generated types are current
         if: runner.os == 'Linux'

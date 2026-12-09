@@ -22,3 +22,14 @@ sc-net.workspace = true
 sc-store.workspace = true
 tempfile = "3.27.0"
 tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "time", "test-util"] }
+
+[target.'cfg(target_os = "windows")'.dev-dependencies]
+windows = { version = "0.62", features = ["Media", "Win32_Foundation", "Win32_System_WinRT", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSDictionary", "NSString"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+sc-audio.workspace = true
+zbus = { version = "5", default-features = false, features = ["tokio"] }

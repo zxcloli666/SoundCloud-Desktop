@@ -244,15 +244,12 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 UserEvent::Quit => *control_flow = ControlFlow::Exit,
             },
             #[cfg(target_os = "macos")]
-            Event::Opened { urls } => {
-                let raw: Vec<String> = urls.into_iter().map(String::from).collect();
-                host.open_urls(&raw);
-            }
+            Event::Opened { urls } => handle_opened_urls(&host, urls),
             #[cfg(target_os = "macos")]
             Event::Reopen {
-                has_visible_windows: false,
+                has_visible_windows,
                 ..
-            } => {
+            } if reopen_should_show(has_visible_windows) => {
                 if let Some(main_win) = &mut windows.main {
                     main_win.show(&mut web_context, &host, &proxy, &rt_handle);
                 }
@@ -269,3 +266,18 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
         }
     });
 }
+
+#[cfg(target_os = "macos")]
+fn handle_opened_urls(host: &Host, urls: Vec<url::Url>) {
+    let raw: Vec<String> = urls.into_iter().map(String::from).collect();
+    host.open_urls(&raw);
+}
+
+#[cfg(target_os = "macos")]
+fn reopen_should_show(has_visible_windows: bool) -> bool {
+    !has_visible_windows
+}
+
+#[cfg(all(test, target_os = "macos"))]
+#[path = "macos_events_tests.rs"]
+mod macos_events_tests;
