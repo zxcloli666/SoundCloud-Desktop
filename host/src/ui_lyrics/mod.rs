@@ -86,11 +86,10 @@ pub fn bind(app: &App, slices: LyricsSlices) -> AbortHandle {
     .abort_handle()
 }
 
-pub(crate) fn on_track_lyrics_closed(app: &App, urn: &str) {
+pub(crate) fn release_track_lyrics(app: &App, urn: &str) {
     app.state::<sc_lyrics::Lyrics>().close(urn);
     app.state::<LyricsEditorController>()
         .close_for_urn(app, urn);
-    sync_follow_comments(app);
 }
 
 async fn open_panel(app: App, args: LyricsPanelOpenArgs) -> Result<LyricsPanelView, RpcError> {

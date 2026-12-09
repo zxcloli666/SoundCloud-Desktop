@@ -14,6 +14,7 @@ const PLAYER_NOW_KEY: &str = "player.now";
 const LOCAL_PREFIX: &str = "local:track:";
 
 struct State {
+    slice: Option<Slice<LyricsPanelView>>,
     tab: LyricsPanelTab,
     right_panel_open: bool,
     split_ratio: f64,
@@ -24,6 +25,7 @@ struct State {
 impl Default for State {
     fn default() -> Self {
         Self {
+            slice: None,
             tab: LyricsPanelTab::Lyrics,
             right_panel_open: true,
             split_ratio: LYRICS_SPLIT_DEFAULT,
@@ -36,23 +38,23 @@ impl Default for State {
 #[derive(Clone)]
 pub(crate) struct LyricsPanelController {
     state: Arc<Mutex<State>>,
-    slice: Arc<Mutex<Option<Slice<LyricsPanelView>>>>,
 }
 
 impl LyricsPanelController {
     pub(crate) fn new() -> Self {
         Self {
             state: Arc::new(Mutex::new(State::default())),
-            slice: Arc::new(Mutex::new(None)),
         }
     }
 
     pub(crate) fn attach(&self, slice: Slice<LyricsPanelView>) {
-        *self.slice.lock().unwrap_or_else(PoisonError::into_inner) = Some(slice);
+        self.lock().slice = Some(slice);
     }
 
-    pub(crate) fn wants_comments(&self) -> bool {
-        self.lock().wants_comments
+    pub(crate) fn follow_comments(&self, app: &App) {
+        let g = self.lock();
+        let want = g.wants_comments || app.state::<TrackController>().wants_comments();
+        app.state::<Lyrics>().follow_comments(want);
     }
 
     pub(crate) fn open_panel(
@@ -107,39 +109,37 @@ impl LyricsPanelController {
 
     pub(crate) fn sync(&self, app: &App) -> LyricsPanelView {
         let store = app.store();
+        let mut g = self.lock();
         let shell_open = read_shell_lyrics_open(store);
         let urn = read_now_urn(store);
         let is_local = urn.as_deref().is_some_and(|u| u.starts_with(LOCAL_PREFIX));
         let open = shell_open && urn.is_some();
-
         let cover_box_opacity = read_cover_box_opacity(store);
 
-        let (view, to_close, to_open) = {
-            let mut g = self.lock();
-            let desired_watch = (open && !is_local).then(|| urn.clone()).flatten();
-            let (close, open_next) = if g.watched_urn != desired_watch {
+        let desired_watch = (open && !is_local).then(|| urn.clone()).flatten();
+        let (to_close, to_open) = if g.watched_urn != desired_watch {
+            {
                 let prev = g.watched_urn.take();
                 g.watched_urn = desired_watch.clone();
                 (prev, desired_watch)
-            } else {
-                (None, None)
-            };
-            g.wants_comments =
-                open && !is_local && g.right_panel_open && g.tab == LyricsPanelTab::Comments;
-            let lyrics_key = (!is_local)
-                .then(|| urn.as_deref().map(|u| format!("{}{u}", sc_lyrics::FAMILY)))
-                .flatten();
-            let view = LyricsPanelView {
-                open,
-                tab: g.tab,
-                right_panel_open: g.right_panel_open,
-                split_ratio: g.split_ratio,
-                cover_box_opacity,
-                urn,
-                lyrics_key,
-                is_local,
-            };
-            (view, close, open_next)
+            }
+        } else {
+            (None, None)
+        };
+        g.wants_comments =
+            open && !is_local && g.right_panel_open && g.tab == LyricsPanelTab::Comments;
+        let lyrics_key = (!is_local)
+            .then(|| urn.as_deref().map(|u| format!("{}{u}", sc_lyrics::FAMILY)))
+            .flatten();
+        let view = LyricsPanelView {
+            open,
+            tab: g.tab,
+            right_panel_open: g.right_panel_open,
+            split_ratio: g.split_ratio,
+            cover_box_opacity,
+            urn,
+            lyrics_key,
+            is_local,
         };
 
         let lyrics = app.state::<Lyrics>();
@@ -151,14 +151,11 @@ impl LyricsPanelController {
         if let Some(new_urn) = to_open {
             lyrics.open(&new_urn);
         }
-        sync_follow_comments(app);
+        let want = g.wants_comments || app.state::<TrackController>().wants_comments();
+        lyrics.follow_comments(want);
 
         if app.drawing()
-            && let Some(slice) = self
-                .slice
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .as_ref()
+            && let Some(slice) = g.slice.as_ref()
         {
             set_if_changed(slice, view.clone());
         }
@@ -171,9 +168,7 @@ impl LyricsPanelController {
 }
 
 pub(crate) fn sync_follow_comments(app: &App) {
-    let want = app.state::<LyricsPanelController>().wants_comments()
-        || app.state::<TrackController>().wants_comments();
-    app.state::<Lyrics>().follow_comments(want);
+    app.state::<LyricsPanelController>().follow_comments(app);
 }
 
 fn read_shell_lyrics_open(store: &Store) -> bool {
