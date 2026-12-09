@@ -1,29 +1,25 @@
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-use sc_chat::envelope::Post;
-use sc_chat::store::StoredMessage;
-use sc_chat::testkit::ME;
 use sc_chat::{ConvId, Millis};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::chat_data::conv_id;
-use super::chat_media::{MediaBucket, STORAGE_ITEM_COUNT, attachment_for, media_uuid, thumb_uuid};
-use super::chat_thread_data::{make_post, plain};
+use super::chat_media::MediaBucket;
+use super::chat_storage_rows::{GONE_CONV_ID, reserved, rows};
 
 pub const STORAGE_QUOTA: u64 = 1_073_741_824;
-const GONE_CONV_ID: u128 = 0x9999;
 
 #[derive(Clone)]
-struct StoredRow {
-    id: Uuid,
-    thumb_id: Uuid,
-    conv: ConvId,
-    bytes: u64,
-    chats: u32,
-    at: Millis,
-    deleted: bool,
+pub struct StoredRow {
+    pub id: Uuid,
+    pub thumb_id: Option<Uuid>,
+    pub kind: &'static str,
+    pub conv: ConvId,
+    pub bytes: u64,
+    pub chats: u32,
+    pub at: Millis,
+    pub deleted: bool,
 }
 
 pub struct StorageFixture {
@@ -32,41 +28,8 @@ pub struct StorageFixture {
 
 impl StorageFixture {
     pub fn new(now: Millis) -> Self {
-        let convs = [
-            conv_id(2),
-            conv_id(4),
-            conv_id(5),
-            conv_id(6),
-            conv_id(8),
-            ConvId::from_u128(GONE_CONV_ID),
-        ];
-        let mut rows = Vec::with_capacity(STORAGE_ITEM_COUNT);
-        for i in 1..=STORAGE_ITEM_COUNT {
-            let conv = if i <= 8 {
-                conv_id(1)
-            } else {
-                convs[(i - 9) % convs.len()]
-            };
-            let bytes = 48_000 + ((i as u64 * 7_919) % 420_000);
-            let chats = if i % 7 == 0 {
-                3
-            } else if i % 4 == 0 {
-                2
-            } else {
-                1
-            };
-            rows.push(StoredRow {
-                id: media_uuid(i),
-                thumb_id: thumb_uuid(i),
-                conv,
-                bytes,
-                chats,
-                at: now - (i as i64) * 35_000,
-                deleted: false,
-            });
-        }
         Self {
-            rows: Mutex::new(rows),
+            rows: Mutex::new(rows(now)),
         }
     }
 
@@ -132,7 +95,7 @@ impl StorageFixture {
             })
             .collect();
         conversations.sort_by_key(|a| std::cmp::Reverse(a["bytes"].as_u64()));
-        json!({ "bytes": bytes, "reserved": 2_400_000u64, "quota": STORAGE_QUOTA, "files": files, "conversations": conversations })
+        json!({ "bytes": bytes, "reserved": reserved(), "quota": STORAGE_QUOTA, "files": files, "conversations": conversations })
     }
 
     fn mine_json(&self, qs: &str) -> Value {
@@ -159,7 +122,7 @@ impl StorageFixture {
             .into_iter()
             .map(|r| {
                 json!({
-                    "id": r.id, "kind": "image", "conversation_id": r.conv,
+                    "id": r.id, "kind": r.kind, "conversation_id": r.conv,
                     "thumb_id": r.thumb_id, "bytes": r.bytes, "status": "attached",
                     "chats": r.chats, "created_at": r.at,
                 })
@@ -236,41 +199,6 @@ impl StorageFixture {
             res["thumb"] = json!({ "id": tid, "put": { "url": bucket.url(tid), "headers": {} } });
         }
         res
-    }
-}
-
-pub fn seed_storage_key_messages(now: Millis, out: &mut Vec<StoredMessage>) {
-    let convs = [
-        conv_id(2),
-        conv_id(4),
-        conv_id(5),
-        conv_id(6),
-        conv_id(8),
-        ConvId::from_u128(GONE_CONV_ID),
-    ];
-    let mut by_conv: BTreeMap<ConvId, Vec<usize>> = BTreeMap::new();
-    for i in 9..=STORAGE_ITEM_COUNT {
-        by_conv
-            .entry(convs[(i - 9) % convs.len()])
-            .or_default()
-            .push(i);
-    }
-    for (conv, indices) in by_conv {
-        for (seq, chunk) in (50_000i64..).zip(indices.chunks(10)) {
-            let attachments = chunk.iter().map(|&n| attachment_for(n)).collect();
-            let first = chunk[0];
-            out.push(make_post(
-                conv,
-                seq,
-                ME,
-                now - (first as i64) * 35_000,
-                None,
-                Post {
-                    attachments,
-                    ..plain("")
-                },
-            ));
-        }
     }
 }
 
