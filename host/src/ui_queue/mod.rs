@@ -94,37 +94,28 @@ impl QueueController {
 
     fn sync(&self, store: &Store, player: &Player, force_list: bool) {
         let open = is_queue_open(store);
-        let starting_wave = self
-            .inner
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .starting_wave;
-        let head = build::build_head(store, player, starting_wave);
         let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
         if !open && !force_list && guard.played_open {
             guard.played_open = false;
         }
-        let played_open = guard.played_open;
-        let slices = guard.slices.clone();
-        let head_changed = head != guard.last_head;
-        if head_changed {
+        let head = build::build_head(store, player, guard.starting_wave);
+        let head_next = (head != guard.last_head).then(|| {
             guard.last_head = head.clone();
-        }
+            head
+        });
         let list_next = if force_list || open {
-            let built = build::build_list(store, player, played_open);
-            if built != guard.last_list {
+            let built = build::build_list(store, player, guard.played_open);
+            (built != guard.last_list).then(|| {
                 guard.last_list = built.clone();
-                Some(built)
-            } else {
-                None
-            }
+                built
+            })
         } else {
             None
         };
-        let Some(slices) = slices else {
+        let Some(slices) = guard.slices.clone() else {
             return;
         };
-        if head_changed {
+        if let Some(head) = head_next {
             slices.head.set(head);
         }
         if let Some(list) = list_next {
