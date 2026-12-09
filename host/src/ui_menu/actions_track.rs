@@ -1,11 +1,12 @@
 use sc_app::{App, PickText};
-use sc_cache::{Ask, Cache, PlaybackQuality, Priority};
+use sc_cache::{Cache, Priority};
 use sc_library::{Library, LibraryPlaylistTrack, LibrarySearchFrom, OrderTarget};
 use sc_model::display::track_display;
 use sc_player::{Player, PlayerIndex, PlayerTracks};
 use sc_rpc::RpcError;
 use serde_json::Value;
 
+use crate::track_ask::track_ask;
 use crate::tray::OpenPlaylistPickerArgs;
 use crate::ui_chat_thread::ChatShareOpenUrnArg;
 use crate::ui_library::{LibraryOrderSection, LibraryReorderArgs};
@@ -111,17 +112,7 @@ pub(crate) async fn run_track_action(
             if cache.is_pinned(urn) {
                 cache.remove_cached(urn);
             } else {
-                let storage_quality = track
-                    .scd_meta
-                    .as_ref()
-                    .and_then(|m| m.storage_quality)
-                    .and_then(|q| serde_json::to_value(q).ok())
-                    .and_then(|v| v.as_str().and_then(PlaybackQuality::parse));
-                let ask = Ask {
-                    duration_ms: Some(u64::from(track.full_duration.unwrap_or(track.duration))),
-                    storage_quality,
-                    quality: None,
-                };
+                let ask = track_ask(&track);
                 let req = cache.request_for(urn, &ask, Priority::Playback, true);
                 cache.offline_remember_tracks(vec![track]);
                 let _ = cache.save_offline(req, false).await;

@@ -4,13 +4,14 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use sc_api::Api;
 use sc_app::App;
-use sc_cache::{Ask, Cache, Entry, LimitArgs, PlaybackQuality, Priority, PurgeArgs};
+use sc_cache::{Ask, Cache, Entry, LimitArgs, Priority, PurgeArgs};
 use sc_local::{Local, LocalPlayScope};
 use sc_model::Track;
 use sc_player::Player;
 use sc_rpc::RpcError;
 use sc_settings::SettingsHandle;
 
+use crate::track_ask::track_ask;
 use crate::ui_shell::{ToastTone, push_toast};
 
 use super::args::{
@@ -235,20 +236,7 @@ pub(crate) async fn try_online(app: App, _: ()) -> Result<bool, RpcError> {
 }
 
 fn ask_of(track: Option<&Track>) -> Ask {
-    let Some(track) = track else {
-        return Ask::default();
-    };
-    let storage_quality = track
-        .scd_meta
-        .as_ref()
-        .and_then(|m| m.storage_quality)
-        .and_then(|q| serde_json::to_value(q).ok())
-        .and_then(|v| v.as_str().and_then(PlaybackQuality::parse));
-    Ask {
-        duration_ms: Some(u64::from(track.full_duration.unwrap_or(track.duration))),
-        storage_quality,
-        quality: None,
-    }
+    track.map_or_else(Ask::default, track_ask)
 }
 
 fn shuffle_slice<T>(items: &mut [T]) {
