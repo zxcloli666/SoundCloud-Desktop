@@ -120,6 +120,10 @@ export const PageOutlet = memo(function PageOutlet() {
 
   if (!loggedIn && !offlineBypass) return null;
 
+  if (!loggedIn && offlineBypass && route.kind !== 'offline' && route.kind !== 'settings') {
+    return null;
+  }
+
   if (route.kind === 'index') return null;
 
   return <Suspense fallback={null}>{renderPage(route)}</Suspense>;

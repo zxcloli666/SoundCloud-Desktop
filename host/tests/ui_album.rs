@@ -2,8 +2,10 @@ mod common;
 
 use common::eventually;
 use sc_api::testing::{Hit, Reply, Server, endpoints};
+use sc_cache::Cache;
 use scd_host::{
-    UI_ALBUM_CAST_KEY, UI_ALBUM_HERO_KEY, UI_ALBUM_LIKE_KEY, UI_ALBUM_PLAY_KEY, UI_ALBUM_TRACKS_KEY,
+    UI_ALBUM_CAST_KEY, UI_ALBUM_HERO_KEY, UI_ALBUM_LIKE_KEY, UI_ALBUM_PLAY_KEY, UI_ALBUM_SAVE_KEY,
+    UI_ALBUM_TRACKS_KEY,
 };
 use serde_json::{Value, json};
 
@@ -160,4 +162,63 @@ async fn album_page_slices_star_cast_wanted_and_play() {
             .len(),
         2
     );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn album_offline_save_updates_save_slice_and_offline_copy_flag() {
+    let api = Server::start(album_answer).await;
+    let closed = Server::closed().await;
+    let api_base = api.base.clone();
+    let fixture = common::start_custom(common::legacy_files, move |setup| {
+        setup.api = endpoints(&api_base, &api_base, &closed);
+        setup.bases = common::bases(&api_base);
+    })
+    .await;
+    let cookie = fixture.login().await;
+    wait_slice(&fixture, "auth validated", sc_auth::SLICE_KEY, |v| {
+        v["validated"] == true
+    })
+    .await;
+
+    fixture
+        .rpc(&cookie, "ui.album_mount", json!({ "id": "alb-outrun" }))
+        .await;
+    let initial_hero = wait_slice(&fixture, "album hero loaded", UI_ALBUM_HERO_KEY, |v| {
+        v["loaded"] == true
+    })
+    .await;
+    assert_eq!(initial_hero["offlineCopy"], false);
+
+    let initial_save = wait_slice(&fixture, "album save ready", UI_ALBUM_SAVE_KEY, |v| {
+        v["total"] == 2 && v["saved"] == 0
+    })
+    .await;
+    assert_eq!(initial_save["caching"], false);
+
+    let queued = fixture
+        .rpc(&cookie, "ui.album_save_cache", json!(null))
+        .await;
+    assert_eq!(queued, json!(2));
+
+    let done_save = wait_slice(
+        &fixture,
+        "album offline save done",
+        UI_ALBUM_SAVE_KEY,
+        |v| v["total"] == 2 && v["saved"] == 2 && v["caching"] == false,
+    )
+    .await;
+    assert_eq!(done_save["saved"], 2);
+
+    wait_slice(
+        &fixture,
+        "album hero offlineCopy flag set",
+        UI_ALBUM_HERO_KEY,
+        |v| v["offlineCopy"] == true,
+    )
+    .await;
+
+    let cache = fixture.host.app().state::<Cache>();
+    assert!(cache.is_cached("soundcloud:tracks:201"));
+    assert!(cache.is_cached("soundcloud:tracks:202"));
+    assert!(!cache.is_cached("soundcloud:tracks:203"));
 }

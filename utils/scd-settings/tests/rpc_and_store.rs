@@ -195,3 +195,65 @@ async fn doc_survives_restart() {
             .exists()
     );
 }
+
+#[tokio::test]
+async fn startup_page_accepts_all_valid_routes_and_persists() {
+    let dir = tempfile::tempdir().unwrap();
+    {
+        let (app, handle) = app_in(dir.path());
+        assert_eq!(
+            serde_json::to_value(handle.get().startup_page).unwrap(),
+            "home"
+        );
+        for expected in ["search", "library", "settings", "home", "library"] {
+            let next = call(
+                &app,
+                "settings.desktop_patch",
+                json!({ "startupPage": expected }),
+            )
+            .await
+            .unwrap();
+            assert_eq!(serde_json::to_value(next.startup_page).unwrap(), expected);
+            assert_eq!(
+                serde_json::to_value(handle.slice().get().startup_page).unwrap(),
+                expected
+            );
+        }
+        handle.flush().await.unwrap();
+    }
+    let (_app, handle) = app_in(dir.path());
+    assert_eq!(
+        serde_json::to_value(handle.get().startup_page).unwrap(),
+        "library"
+    );
+}
+
+#[tokio::test]
+async fn home_aside_switches_to_wave_and_persists() {
+    let dir = tempfile::tempdir().unwrap();
+    {
+        let (app, handle) = app_in(dir.path());
+        assert_eq!(
+            serde_json::to_value(handle.get().home_aside).unwrap(),
+            "next"
+        );
+        let next = call(
+            &app,
+            "settings.desktop_patch",
+            json!({ "homeAside": "wave" }),
+        )
+        .await
+        .unwrap();
+        assert_eq!(serde_json::to_value(next.home_aside).unwrap(), "wave");
+        assert_eq!(
+            serde_json::to_value(handle.slice().get().home_aside).unwrap(),
+            "wave"
+        );
+        handle.flush().await.unwrap();
+    }
+    let (_app, handle) = app_in(dir.path());
+    assert_eq!(
+        serde_json::to_value(handle.get().home_aside).unwrap(),
+        "wave"
+    );
+}

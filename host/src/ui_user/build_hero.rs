@@ -17,7 +17,7 @@ use crate::ui_track::rich_text::{now_unix_secs, parse_rich_text};
 const DEFAULT_CUSTOM_HEX: &str = "#a855f7";
 
 #[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(default)]
 struct PaySubSnap {
     premium: bool,
     star_since: Option<i64>,
