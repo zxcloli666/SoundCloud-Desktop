@@ -1,68 +1,66 @@
-.sound-fx-tile {
+.sound-tiles {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.sound-tiles[data-full] {
+  flex: none;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 76px;
+}
+
+.sound-tile {
   position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-end;
   min-height: 76px;
-  padding: 0;
+  cursor: pointer;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid rgb(var(--ink) / 0.08);
   border-radius: 14px;
+  padding: 0;
   background: rgb(var(--ink) / 0.025);
-  color: rgb(var(--ink) / 0.72);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  overflow: hidden;
+  color: rgb(var(--ink) / 0.6);
+  font: inherit;
+  outline: none;
   transition:
-    border-color 180ms var(--ease-apple),
-    background-color 180ms var(--ease-apple),
-    color 180ms var(--ease-apple),
-    transform 180ms var(--ease-apple);
+    background-color 200ms var(--ease-apple),
+    border-color 200ms var(--ease-apple),
+    transform 200ms var(--ease-apple);
 }
 
-.sound-fx-tile:hover {
+.sound-tile:hover {
   border-color: rgb(var(--ink) / 0.18);
   background: rgb(var(--ink) / 0.06);
+}
+
+.sound-tile:active {
+  transform: scale(0.97);
+}
+
+.sound-tile:focus-visible {
+  box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / 0.6);
+}
+
+.sound-tile[aria-checked="true"] {
+  border-color: rgb(var(--accent-rgb) / 0.55);
+  background: rgb(var(--accent-rgb) / 0.12);
   color: rgb(var(--ink));
 }
 
-.sound-fx-tile[data-active="true"] {
-  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  color: rgb(var(--ink));
-}
-
-.sound-fx-tile[data-active="true"][data-value="off"] {
+.sound-tile[data-value="off"][aria-checked="true"] {
   border-color: rgb(var(--ink) / 0.22);
   background: rgb(var(--ink) / 0.07);
 }
 
-.sound-fx-tile__art {
+.sound-tile__art {
   position: relative;
+  min-height: 0;
   flex: 1;
-  min-height: 50px;
-  width: 100%;
-}
-
-.sound-fx-tile__lock {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  color: rgb(var(--ink) / 0.42);
-  pointer-events: none;
-}
-
-.sound-fx-tile__label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 26px;
-  width: 100%;
-  padding: 0 6px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .sound-fx-canvas {
@@ -70,14 +68,87 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
-  pointer-events: none;
 }
 
-.sound-fx-canvas.is-idle {
+.sound-tile .sound-fx-canvas {
   opacity: 0.8;
 }
 
-.sound-fx-canvas.is-dim {
+.sound-tile[aria-checked="true"] .sound-fx-canvas {
+  opacity: 1;
+}
+
+.sound-tile .sound-fx-canvas.is-dim {
   opacity: 0.5;
+}
+
+.sound-tile__lock {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  color: rgb(var(--ink) / 0.4);
+}
+
+.sound-tile__label {
+  display: flex;
+  height: 26px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sound-live {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  border-radius: 14px;
+  background: rgb(var(--ink) / 0.025);
+}
+
+.sound-locked {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto;
+  border: 1px solid rgb(var(--accent-rgb) / 0.3);
+  border-radius: 999px;
+  padding: 6px 6px 6px 14px;
+  background: rgb(var(--surface-hi) / 0.9);
+  color: var(--color-accent);
+  transform: translateY(-50%);
+}
+
+.sound-locked p {
+  min-width: 0;
+  margin: 0;
+  color: rgb(var(--ink) / 0.85);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sound-manual {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 0.9fr);
+  gap: 8px 24px;
+}
+
+@container sound (width < 660px) {
+  .sound-manual {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }

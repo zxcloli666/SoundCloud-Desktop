@@ -179,14 +179,6 @@ pub fn register(app: &mut Builder) -> AbortHandle {
     app.method("ui.toggle_shortcuts", |app: App, _: ()| async move {
         update_rpc(&app, |s| s.shortcuts_open = !s.shortcuts_open)
     });
-    app.method(
-        "ui.set_sound_open",
-        |app: App, a: ShellOpenArgs| async move { update_rpc(&app, |s| s.sound_open = a.open) },
-    );
-    app.method("ui.toggle_sound", |app: App, _: ()| async move {
-        update_rpc(&app, |s| s.sound_open = !s.sound_open)
-    });
-    app.method("ui.open_sound_section", open_sound_section);
     app.method("ui.close_overlay", close_overlay);
     app.method("ui.dismiss_toast", dismiss_toast);
 
@@ -218,7 +210,10 @@ pub fn register(app: &mut Builder) -> AbortHandle {
         .abort_handle()
 }
 
-fn update_rpc(app: &App, f: impl FnOnce(&mut ShellState)) -> Result<ShellState, RpcError> {
+pub(crate) fn update_rpc(
+    app: &App,
+    f: impl FnOnce(&mut ShellState),
+) -> Result<ShellState, RpcError> {
     Ok(app.state::<ShellController>().update_shell(f))
 }
 
@@ -239,11 +234,8 @@ async fn toggle_queue(app: App, _: ()) -> Result<ShellState, RpcError> {
     update_rpc(&app, |s| s.queue_open = !s.queue_open)
 }
 
-async fn open_sound_section(app: App, args: SoundSectionArgs) -> Result<ShellState, RpcError> {
-    update_rpc(&app, |s| {
-        s.sound_open = true;
-        s.sound_section = args.section;
-    })
+pub(crate) fn sound_open(app: &App) -> bool {
+    app.state::<ShellController>().shell_slice.get().sound_open
 }
 
 async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {

@@ -6,6 +6,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     crate::ui_scroll::register(&mut builder);
     tasks.push(crate::ui_player::register(&mut builder));
     tasks.push(crate::ui_player_load::register(&mut builder));
+    let sound = crate::ui_sound::register(&mut builder);
     let player_block = crate::ui_player_block::register(&mut builder);
     let perf = crate::ui_perf::register(&mut builder);
     let scene = crate::ui_scene::register(&mut builder);
@@ -47,6 +48,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     let app = builder.build();
     tasks.extend([
         crate::ui_player_block::bind(&app, player_block),
+        crate::ui_sound::bind(&app, sound),
         crate::ui_perf::bind(&app, perf),
         crate::ui_scene::bind(&app, scene),
         crate::ui_activity::bind(&app, activity),

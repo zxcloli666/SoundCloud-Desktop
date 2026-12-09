@@ -71,6 +71,7 @@ mod ui_selection;
 mod ui_settings;
 mod ui_shell;
 mod ui_shell_types;
+mod ui_sound;
 mod ui_star;
 mod ui_superlike;
 mod ui_toasts;

@@ -9,6 +9,7 @@ export * from './PlayerIcons';
 export * from './SearchIcons';
 export * from './SettingsIcons';
 export * from './ShellIcons';
+export * from './SoundIcons';
 export * from './SystemIcons';
 export * from './TogetherIcons';
 export * from './TrackIcons';

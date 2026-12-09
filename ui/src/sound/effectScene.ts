@@ -4,6 +4,8 @@ export interface EffectFrame {
   bass: number;
   accent: string;
   ink: string;
+  bins: Float32Array;
+  size: number;
 }
 
 export interface EffectVisualScene {

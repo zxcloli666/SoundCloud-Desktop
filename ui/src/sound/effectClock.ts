@@ -19,6 +19,8 @@ const frame: EffectFrame = {
   bass: 0,
   accent: '255,85,0',
   ink: '255,255,255',
+  bins,
+  size: 0,
 };
 
 let stopRaf: (() => void) | null = null;
@@ -83,6 +85,7 @@ function start() {
       ticks += 1;
       frame.t += dt;
       if (now - lastPacket > STALE_MS) binCount = 0;
+      frame.size = binCount;
       frame.level += (mean(0, binCount) * 2.2 - frame.level) * 0.35;
       frame.bass += (mean(0, BASS_BINS) * 2.2 - frame.bass) * 0.35;
       for (const paint of painters) paint(frame);
@@ -108,11 +111,12 @@ function stop() {
   detachStream();
   frame.level = 0;
   frame.bass = 0;
+  frame.size = 0;
 }
 
 export function paintEffectStill(paint: Painter) {
   readColors();
-  paint({ ...frame, t: 1.3, level: 0.35, bass: 0.35 });
+  paint({ ...frame, t: 1.3, level: 0.35, bass: 0.35, size: 0 });
 }
 
 export function watchEffectFrames(paint: Painter): () => void {
