@@ -8,6 +8,7 @@ export {
 } from './CollectionTrackList';
 export { CollectionTrackRow, type CollectionTrackRowProps } from './CollectionTrackRow';
 export { CoverFade, type CoverFadeProps } from './CoverFade';
+export { markChipEdges, revealChip, useChipScroller } from './chipStrip';
 export {
   extrapolatePosition,
   formatCount,

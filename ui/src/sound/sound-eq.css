@@ -1,0 +1,258 @@
+.sound-eq-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  gap: 12px;
+}
+
+.sound-curve {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sound-plot {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  cursor: ns-resize;
+  overflow: hidden;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  border-radius: 14px;
+  background: rgb(var(--ink) / 0.025);
+  touch-action: none;
+  user-select: none;
+}
+
+.sound-plot__spectrum,
+.sound-plot__svg,
+.sound-plot__hits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sound-plot__svg {
+  opacity: 0.35;
+  pointer-events: none;
+  transition: opacity 300ms;
+}
+
+.sound-plot[data-on] .sound-plot__svg {
+  opacity: 1;
+}
+
+.sound-plot__zero {
+  stroke: rgb(var(--ink) / 0.14);
+  stroke-dasharray: 3 5;
+}
+
+.sound-plot__line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.sound-plot__hits {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.sound-plot__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-accent);
+  border-radius: 999px;
+  background: rgb(var(--surface-hi));
+  opacity: 0.5;
+  outline: none;
+  transform: translate(-50%, -50%);
+  transition:
+    background-color 150ms,
+    scale 150ms,
+    opacity 150ms;
+}
+
+.sound-plot[data-on] .sound-plot__dot {
+  opacity: 1;
+}
+
+.sound-plot .sound-plot__dot[data-lit] {
+  background: var(--color-accent);
+  scale: 1.35;
+}
+
+.sound-plot .sound-plot__dot:focus-visible {
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.5);
+}
+
+.sound-plot__scale {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: rgb(var(--ink) / 0.25);
+  font-size: 9.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.sound-plot__tip {
+  position: absolute;
+  top: 6px;
+  border-radius: 999px;
+  padding: 0 6px;
+  background: rgb(var(--surface-hi));
+  color: rgb(var(--ink));
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.sound-bands {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.sound-bands > span {
+  display: flex;
+  flex-direction: column;
+  color: rgb(var(--ink) / 0.35);
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  text-align: center;
+  transition: color 150ms;
+}
+
+.sound-bands__gain {
+  color: rgb(var(--ink) / 0.7);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sound-bands__gain[data-zero] {
+  color: rgb(var(--ink) / 0.35);
+}
+
+.sound-bands > span[data-lit],
+.sound-bands > span[data-lit] .sound-bands__gain {
+  color: rgb(var(--ink));
+}
+
+.sound-preamp {
+  display: flex;
+  width: 52px;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.5;
+  transition: opacity 300ms;
+}
+
+.sound-preamp[data-on] {
+  opacity: 1;
+}
+
+.sound-preamp__read {
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  text-align: center;
+}
+
+.sound-preamp__gain {
+  color: rgb(var(--ink) / 0.7);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sound-preamp[data-clipping] .sound-preamp__gain {
+  color: rgb(var(--bad));
+}
+
+.sound-preamp__name {
+  color: rgb(var(--ink) / 0.35);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.sound-presets {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-shrink: 0;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sound-presets:not([data-full])[data-before] {
+  mask-image: linear-gradient(90deg, transparent, #000 32px);
+}
+
+.sound-presets:not([data-full])[data-after] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+}
+
+.sound-presets:not([data-full])[data-before][data-after] {
+  mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+}
+
+.sound-presets[data-full] {
+  max-height: 96px;
+  flex-wrap: wrap;
+  overflow: hidden auto;
+}
+
+.snd-chip--own {
+  padding-right: 4px;
+}
+
+.snd-chip__name,
+.snd-chip__drop {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.snd-chip__name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.snd-chip__drop {
+  display: flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: rgb(var(--ink) / 0.35);
+}
+
+.snd-chip__drop:hover {
+  background: rgb(var(--bad) / 0.15);
+  color: rgb(var(--bad));
+}
