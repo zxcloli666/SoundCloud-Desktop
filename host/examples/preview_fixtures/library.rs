@@ -3,6 +3,8 @@ use serde_json::{Value, json};
 
 use super::stats::stats_json;
 
+pub const NO_ARTWORK_PLAYLIST: u64 = 503;
+
 const GENRES: [&str; 7] = [
     "Synthwave",
     "Electronic",
@@ -137,7 +139,7 @@ fn my_playlists_json(all: &[Value]) -> String {
                 "urn": format!("soundcloud:playlists:{id}"),
                 "title": title,
                 "genre": genre,
-                "artwork_url": tr["artwork_url"],
+                "artwork_url": (id != NO_ARTWORK_PLAYLIST).then(|| tr["artwork_url"].clone()),
                 "track_count": count,
                 "likes_count": 48 + idx * 17,
                 "sharing": sharing,

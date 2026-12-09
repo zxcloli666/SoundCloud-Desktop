@@ -97,13 +97,11 @@ pub fn read_playlist_item(store: &Store, urn: &str) -> Option<LibraryPlaylistIte
     let slice = store.get(&format!("playlist:{urn}"))?;
     let pl: Playlist = serde_json::from_value((*slice.value).clone()).ok()?;
     let release_kind = pl.release_kind();
-    let cover_raw = non_empty(pl.artwork_url.as_deref())
-        .or_else(|| {
-            pl.tracks
-                .iter()
-                .find_map(|tr| non_empty(tr.artwork_url.as_deref()))
-        })
-        .or_else(|| non_empty(pl.user.avatar_url.as_deref()));
+    let cover_raw = non_empty(pl.artwork_url.as_deref()).or_else(|| {
+        pl.tracks
+            .iter()
+            .find_map(|tr| non_empty(tr.artwork_url.as_deref()))
+    });
     Some(LibraryPlaylistItem {
         urn: pl.urn,
         title: pl.title,

@@ -1,6 +1,8 @@
 use sc_api::testing::Reply;
 use serde_json::{Value, json};
 
+use super::library::NO_ARTWORK_PLAYLIST;
+
 pub fn answer_user(all: &[Value]) -> Reply {
     let cover = all.first().and_then(|t| t["artwork_url"].as_str());
     Reply::json(
@@ -32,7 +34,7 @@ pub fn answer_user_playlists(all: &[Value], title: &str, count: u32, sharing: &s
                 "id": id,
                 "urn": format!("soundcloud:playlists:{id}"),
                 "title": title,
-                "artwork_url": tr["artwork_url"],
+                "artwork_url": (id != NO_ARTWORK_PLAYLIST).then(|| tr["artwork_url"].clone()),
                 "track_count": count,
                 "sharing": sharing,
                 "user": { "id": 7, "urn": "soundcloud:users:7", "username": "loli" }
