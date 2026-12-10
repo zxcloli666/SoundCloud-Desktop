@@ -79,12 +79,12 @@ export const MomentsPage = memo(function MomentsPage() {
         <div className="mo-body">
           {!data || data.status === 'loading' ? (
             <div className="mo-loading">
-              <Skeleton width={400} height={400} radius={28} />
+              <Skeleton className="mo-loading__art" radius={28} />
               <div className="mo-loading__copy">
-                <Skeleton width={320} height={38} radius={12} />
-                <Skeleton width={160} height={18} radius={8} />
-                <Skeleton width={380} height={64} radius={12} />
-                <Skeleton width={210} height={44} radius={999} />
+                <Skeleton width="84%" height={36} radius={12} />
+                <Skeleton width="44%" height={18} radius={8} />
+                <Skeleton width="100%" height={64} radius={12} />
+                <Skeleton width={196} height={44} radius={999} />
               </div>
             </div>
           ) : data.status === 'loggedOut' ? (

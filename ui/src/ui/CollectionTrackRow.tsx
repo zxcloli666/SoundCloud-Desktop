@@ -22,6 +22,7 @@ import {
 } from './Icons';
 import { imageProxyUrl } from './media';
 import { PreviewRing } from './PreviewRing';
+import { SafeImg } from './SafeImg';
 import { TrackRating } from './TrackRating';
 import './CollectionTrackRow.css';
 
@@ -202,20 +203,19 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           aria-label={item.title}
           className="ui-crow__art"
         >
-          {cover ? (
-            <img
-              src={cover}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="ui-crow__img"
-            />
-          ) : (
-            <span className="ui-crow__fallback" aria-hidden="true">
-              <MusicNoteIcon size={14} />
-            </span>
-          )}
+          <SafeImg
+            src={cover}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="ui-crow__img"
+            fallback={
+              <span className="ui-crow__fallback" aria-hidden="true">
+                <MusicNoteIcon size={14} />
+              </span>
+            }
+          />
           <PreviewRing urn={item.urn} radius={9} />
         </button>
 

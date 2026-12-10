@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useMemo } from 'react';
 import { rpc } from '../core';
-import { AlertCircleIcon, imageProxyUrl } from '../ui';
+import { AlertCircleIcon, imageProxyUrl, SafeImg } from '../ui';
 
 function renderInline(text: string, prefix: string): ReactNode[] {
   const parts: ReactNode[] = [];
@@ -15,7 +15,7 @@ function renderInline(text: string, prefix: string): ReactNode[] {
     const [, imageAlt, imageUrl, linkLabel, linkUrl] = match;
     if (imageUrl) {
       parts.push(
-        <img
+        <SafeImg
           key={`${prefix}-img-${idx}`}
           src={imageProxyUrl(imageUrl) ?? imageUrl}
           alt={imageAlt || ''}

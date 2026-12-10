@@ -13,6 +13,7 @@ import {
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
+  SafeImg,
   TrackRating,
 } from '../ui';
 
@@ -172,13 +173,18 @@ export const QueueRow = memo(function QueueRow({
         </span>
 
         <span className="q-row__art" data-ui="artwork">
-          {cover ? (
-            <img src={cover} alt="" loading="lazy" decoding="async" draggable={false} />
-          ) : (
-            <span className="q-row__fb" aria-hidden="true">
-              <MusicNoteIcon size={14} />
-            </span>
-          )}
+          <SafeImg
+            src={cover}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            fallback={
+              <span className="q-row__fb" aria-hidden="true">
+                <MusicNoteIcon size={14} />
+              </span>
+            }
+          />
           {isNow ? (
             <QueueRowNowState active />
           ) : (
@@ -243,13 +249,16 @@ export const QueueRowLifted = memo(function QueueRowLifted({
         <GripIcon size={14} />
       </span>
       <span className="q-row__art">
-        {cover ? (
-          <img src={cover} alt="" decoding="async" />
-        ) : (
-          <span className="q-row__fb" aria-hidden="true">
-            <MusicNoteIcon size={14} />
-          </span>
-        )}
+        <SafeImg
+          src={cover}
+          alt=""
+          decoding="async"
+          fallback={
+            <span className="q-row__fb" aria-hidden="true">
+              <MusicNoteIcon size={14} />
+            </span>
+          }
+        />
       </span>
       <span className="q-row__copy">
         <span className="q-row__title">{title}</span>

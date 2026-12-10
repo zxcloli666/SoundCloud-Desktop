@@ -1,7 +1,7 @@
 import { memo, type RefObject, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { type MessageKey, useT } from '../i18n';
-import { CloseIcon, imageProxyUrl, ListXIcon, MusicNoteIcon } from '../ui';
+import { CloseIcon, imageProxyUrl, ListXIcon, MusicNoteIcon, SafeImg } from '../ui';
 import { HeroProgress } from './HeroProgress';
 
 const MINUTE = 60_000;
@@ -45,7 +45,7 @@ const HeaderNow = memo(function HeaderNow({ onTop }: { onTop: () => void }) {
   return (
     <button type="button" aria-label={t('qNowPlaying')} onClick={onTop} className="q-head__now">
       <span className="q-head__now-art">
-        {cover ? <img src={cover} alt="" decoding="async" /> : <MusicNoteIcon size={14} />}
+        <SafeImg src={cover} alt="" decoding="async" fallback={<MusicNoteIcon size={14} />} />
         <span data-scheme="dark" className="q-head__now-eq">
           <span className="q-bars" data-live={playing ? 'true' : undefined}>
             <i />

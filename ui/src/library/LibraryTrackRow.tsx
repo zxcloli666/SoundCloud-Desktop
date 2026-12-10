@@ -19,6 +19,7 @@ import {
   PauseIcon,
   PlayIcon,
   PlaylistAddIcon,
+  SafeImg,
   TrackRating,
 } from '../ui';
 import { RowLikeLeaf } from './RowLikeLeaf';
@@ -173,20 +174,19 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
           aria-label={item.title}
           className="lib-trow__art"
         >
-          {cover ? (
-            <img
-              src={cover}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="lib-trow__img"
-            />
-          ) : (
-            <span className="lib-trow__fallback" aria-hidden="true">
-              <MusicNoteIcon size={14} />
-            </span>
-          )}
+          <SafeImg
+            src={cover}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="lib-trow__img"
+            fallback={
+              <span className="lib-trow__fallback" aria-hidden="true">
+                <MusicNoteIcon size={14} />
+              </span>
+            }
+          />
         </button>
 
         <div className="lib-trow__info">

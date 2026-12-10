@@ -10,6 +10,7 @@ import {
   Modal,
   MusicNoteIcon,
   PlusIcon,
+  SafeImg,
   SearchIcon,
 } from '../ui';
 import './PlaylistPickerModal.css';
@@ -55,11 +56,13 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
       <div className="pl-picker" data-ui="playlist-picker">
         <div className="pl-picker__track">
           <span className="pl-picker__track-art">
-            {trackCover ? (
-              <img src={trackCover} alt="" decoding="async" className="pl-picker__img" />
-            ) : (
-              <MusicNoteIcon size={16} />
-            )}
+            <SafeImg
+              src={trackCover}
+              alt=""
+              decoding="async"
+              className="pl-picker__img"
+              fallback={<MusicNoteIcon size={16} />}
+            />
           </span>
           <div className="pl-picker__track-meta">
             <span className="pl-picker__track-title">{view.trackTitle}</span>
@@ -154,11 +157,13 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
                   onClick={() => void rpc('ui.picker_toggle', { playlist: pl.urn }).catch(() => {})}
                 >
                   <span className="pl-picker__row-art">
-                    {cover ? (
-                      <img src={cover} alt="" decoding="async" className="pl-picker__img" />
-                    ) : (
-                      <MusicNoteIcon size={13} />
-                    )}
+                    <SafeImg
+                      src={cover}
+                      alt=""
+                      decoding="async"
+                      className="pl-picker__img"
+                      fallback={<MusicNoteIcon size={13} />}
+                    />
                   </span>
                   <span className="pl-picker__row-meta">
                     <span className="pl-picker__row-title">{pl.title}</span>

@@ -12,6 +12,7 @@ import {
   imageProxyUrl,
   MusicNoteIcon,
   PlayIcon,
+  SafeImg,
   StarIcon,
   UserIcon,
 } from '../ui';
@@ -60,20 +61,19 @@ export const AlbumGridCard = memo(function AlbumGridCard({ album }: { album: Dis
       }}
     >
       <div className="ds-al-card__art">
-        {cover ? (
-          <img
-            data-ui="artwork"
-            src={cover}
-            alt=""
-            decoding="async"
-            loading="lazy"
-            draggable={false}
-          />
-        ) : (
-          <span className="ds-al-card__fb">
-            <DiscIcon size={30} />
-          </span>
-        )}
+        <SafeImg
+          data-ui="artwork"
+          src={cover}
+          alt=""
+          decoding="async"
+          loading="lazy"
+          draggable={false}
+          fallback={
+            <span className="ds-al-card__fb">
+              <DiscIcon size={30} />
+            </span>
+          }
+        />
         <span data-scheme="dark" className="ds-al-card__kind">
           {t(KIND_KEY[album.kind])}
         </span>
@@ -140,35 +140,31 @@ export const ArtistGridCard = memo(function ArtistGridCard({
       <div className="ds-ar-card__avatar-wrap">
         {ring ? (
           <div className="ds-ar-card__aura" style={ringStyle}>
-            {avatar ? (
-              <img
-                data-ui="artwork"
-                src={avatar}
-                alt=""
-                decoding="async"
-                loading="lazy"
-                draggable={false}
-              />
-            ) : (
-              <span className="ds-ar-card__fb">
-                <UserIcon size={26} />
-              </span>
-            )}
+            <SafeImg
+              data-ui="artwork"
+              src={avatar}
+              alt=""
+              decoding="async"
+              loading="lazy"
+              draggable={false}
+              fallback={
+                <span className="ds-ar-card__fb">
+                  <UserIcon size={26} />
+                </span>
+              }
+            />
           </div>
         ) : (
           <span className="ds-ar-card__avatar">
-            {avatar ? (
-              <img
-                data-ui="artwork"
-                src={avatar}
-                alt=""
-                decoding="async"
-                loading="lazy"
-                draggable={false}
-              />
-            ) : (
-              <UserIcon size={26} />
-            )}
+            <SafeImg
+              data-ui="artwork"
+              src={avatar}
+              alt=""
+              decoding="async"
+              loading="lazy"
+              draggable={false}
+              fallback={<UserIcon size={26} />}
+            />
           </span>
         )}
         {artist.star && (

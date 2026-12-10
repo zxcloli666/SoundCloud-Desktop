@@ -2,7 +2,7 @@ import { memo, useCallback, useState } from 'react';
 import { rpc } from '../core';
 import type { RecapSummary } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
-import { CheckIcon, CopyIcon, DownloadIcon, imageProxyUrl, MusicNoteIcon } from '../ui';
+import { CheckIcon, CopyIcon, DownloadIcon, imageProxyUrl, MusicNoteIcon, SafeImg } from '../ui';
 import './RecapShareCard.css';
 
 function renderShareCanvas(
@@ -140,7 +140,7 @@ export const RecapShareCard = memo(function RecapShareCard({
             <div className="rc-share-card__year">{summary.year}</div>
           </div>
           <div className="rc-share-card__art">
-            {cover ? <img src={cover} alt="" draggable={false} /> : <MusicNoteIcon size={28} />}
+            <SafeImg src={cover} alt="" draggable={false} fallback={<MusicNoteIcon size={28} />} />
           </div>
         </div>
 

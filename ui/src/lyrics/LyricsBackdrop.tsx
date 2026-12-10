@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { useSlice } from '../core';
-import { imageProxyUrl, usePerfGates } from '../ui';
+import { imageProxyUrl, SafeImg, usePerfGates } from '../ui';
 import './LyricsBackdrop.css';
 
 const FALLBACK_RGB: [number, number, number] = [255, 85, 0];
@@ -26,18 +26,28 @@ export const LyricsBackdrop = memo(function LyricsBackdrop({
   const blur = gates.blur(wallpaperUrl ? 52 : 72);
   const [r, g, b] = color;
 
+  const fallbackLayer = (
+    <div
+      className="ly-backdrop__layer"
+      style={{
+        background: `radial-gradient(ellipse at 25% 50%, rgba(${r},${g},${b},0.2) 0%, transparent 60%), radial-gradient(ellipse at 75% 70%, rgba(${r},${g},${b},0.12) 0%, transparent 50%)`,
+      }}
+    />
+  );
+
   return (
     <div data-ui="lyrics-backdrop" className="ly-backdrop" aria-hidden="true">
       {wallpaperUrl ? (
-        <img
+        <SafeImg
           src={wallpaperUrl}
           alt=""
           draggable={false}
           className="ly-backdrop__wall"
           style={{ filter: blur > 0 ? `blur(${blur}px) saturate(1.12)` : undefined }}
+          fallback={fallbackLayer}
         />
       ) : artwork500 && blur > 0 ? (
-        <img
+        <SafeImg
           src={artwork500}
           alt=""
           loading="eager"
@@ -45,14 +55,10 @@ export const LyricsBackdrop = memo(function LyricsBackdrop({
           draggable={false}
           className="ly-backdrop__art"
           style={{ filter: `blur(${blur}px) saturate(1.2)` }}
+          fallback={fallbackLayer}
         />
       ) : (
-        <div
-          className="ly-backdrop__layer"
-          style={{
-            background: `radial-gradient(ellipse at 25% 50%, rgba(${r},${g},${b},0.2) 0%, transparent 60%), radial-gradient(ellipse at 75% 70%, rgba(${r},${g},${b},0.12) 0%, transparent 50%)`,
-          }}
-        />
+        fallbackLayer
       )}
 
       <div

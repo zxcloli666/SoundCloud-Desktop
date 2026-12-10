@@ -2,7 +2,7 @@ import { memo, type RefObject, useCallback, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { CoverChange } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { ImagePlusIcon, imageProxyUrl, ListMusicIcon, PauseIcon, PlayIcon } from '../ui';
+import { ImagePlusIcon, imageProxyUrl, ListMusicIcon, PauseIcon, PlayIcon, SafeImg } from '../ui';
 import {
   COVER_MIN,
   COVER_TYPES,
@@ -139,12 +139,19 @@ export const CrateStack = memo(function CrateStack({
                   transform: `rotate(${f.rot}deg) translate(${f.x}px, ${f.y}px) scale(${f.s})`,
                 }}
               >
-                <img
+                <SafeImg
                   src={url}
                   alt=""
                   decoding="async"
                   loading="lazy"
                   className={isFront ? 'pl-crate__img is-front' : 'pl-crate__img'}
+                  fallback={
+                    isFront ? (
+                      <div className="pl-crate__empty">
+                        <ListMusicIcon size={52} />
+                      </div>
+                    ) : null
+                  }
                 />
                 {isFront && <CratePlayOverlay />}
               </div>

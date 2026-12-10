@@ -50,6 +50,7 @@ export { type PerfGates, usePerfGates, useReducedMotion } from './motion';
 export { PreviewRing } from './PreviewRing';
 export { RichText, type RichTextProps } from './RichText';
 export { Row, type RowProps } from './Row';
+export { SafeImg, type SafeImgProps } from './SafeImg';
 export { SaveCollectionMenu } from './SaveCollectionMenu';
 export { formatExportSkipped } from './SaveCollectionProgress';
 export { Seek, type SeekProps, type SeekVariant } from './Seek';

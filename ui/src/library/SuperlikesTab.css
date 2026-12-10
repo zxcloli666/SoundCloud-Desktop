@@ -20,16 +20,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
-  background: linear-gradient(
-    135deg,
-    var(--color-superlike-from),
-    var(--color-superlike-via),
-    var(--color-superlike-to)
-  );
-  color: #ffffff;
   flex-shrink: 0;
 }
 

@@ -4,7 +4,7 @@ import { useT } from '../i18n';
 import { RowLikeLeaf } from '../library/RowLikeLeaf';
 import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
-import { imageProxyUrl, Marquee, MusicNoteIcon, PauseIcon, PlayIcon } from '../ui';
+import { imageProxyUrl, Marquee, MusicNoteIcon, PauseIcon, PlayIcon, SafeImg } from '../ui';
 import { HeroProgress } from './HeroProgress';
 
 const HeroLikeLeaf = memo(function HeroLikeLeaf({ urn }: { urn: string }) {
@@ -54,7 +54,7 @@ export const QueueHero = memo(function QueueHero({
             data-paused={!playing ? 'true' : undefined}
             className="q-hero__shine"
           >
-            <img src={cover} alt="" decoding="async" />
+            <SafeImg src={cover} alt="" decoding="async" />
           </div>
         ) : (
           <div
@@ -72,13 +72,17 @@ export const QueueHero = memo(function QueueHero({
           onClick={() => void rpc('player.toggle').catch(() => {})}
           className="q-hero__cover"
         >
-          {cover ? (
-            <img src={cover} alt="" decoding="async" draggable={false} />
-          ) : (
-            <span className="q-hero__fb">
-              <MusicNoteIcon size={48} />
-            </span>
-          )}
+          <SafeImg
+            src={cover}
+            alt=""
+            decoding="async"
+            draggable={false}
+            fallback={
+              <span className="q-hero__fb">
+                <MusicNoteIcon size={48} />
+              </span>
+            }
+          />
           <span data-scheme="dark" className="q-hero__ov">
             <span className="q-hero__disc">
               {playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}

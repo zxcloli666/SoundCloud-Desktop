@@ -1,7 +1,7 @@
 import { type CSSProperties, memo } from 'react';
 import { usePageVisible, useSlice } from '../core';
 import type { MomentsSceneView } from '../core/gen/rpc';
-import { imageProxyUrl, usePerfGates } from '../ui';
+import { imageProxyUrl, SafeImg, usePerfGates } from '../ui';
 import './MomentsBackdrop.css';
 
 function sameMomentsScene(
@@ -45,7 +45,7 @@ export const MomentsBackdrop = memo(function MomentsBackdrop() {
       aria-hidden="true"
     >
       {art && blurPx > 0 && (
-        <img
+        <SafeImg
           key={art}
           src={art}
           alt=""

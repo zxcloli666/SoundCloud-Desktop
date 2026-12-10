@@ -4,20 +4,21 @@
   height: 100%;
   align-items: center;
   justify-content: center;
-  padding: 16px 64px 56px;
+  padding: 16px clamp(72px, 7cqi, 88px) 60px clamp(32px, 5cqi, 64px);
 }
 
 .mo-card__layout {
   display: flex;
   width: 100%;
   max-width: 1060px;
+  min-width: 0;
   align-items: center;
-  gap: 52px;
+  gap: clamp(24px, 4.5cqi, 52px);
 }
 
 .mo-cover {
   position: relative;
-  width: min(56vh, 42vw, 480px);
+  width: min(54vh, 40cqi, 460px);
   aspect-ratio: 1;
   flex-shrink: 0;
   overflow: hidden;
@@ -179,14 +180,19 @@ html[data-perf="light"] .mo-eq i {
   gap: 20px;
 }
 
+.mo-copy {
+  min-width: 0;
+}
+
 .mo-title {
   margin: 0;
-  font-size: clamp(24px, 3vw, 38px);
+  font-size: clamp(22px, 3.2cqi, 38px);
   font-weight: 900;
   line-height: 1.08;
   letter-spacing: -0.02em;
   color: rgb(var(--ink));
   cursor: pointer;
+  overflow-wrap: break-word;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -194,6 +200,8 @@ html[data-perf="light"] .mo-eq i {
 }
 
 .mo-artist {
+  display: block;
+  max-width: 100%;
   margin-top: 8px;
   border: 0;
   padding: 0;
@@ -203,6 +211,9 @@ html[data-perf="light"] .mo-eq i {
   color: rgb(var(--ink) / 0.55);
   cursor: pointer;
   text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mo-artist:hover {
@@ -240,6 +251,7 @@ html[data-perf="light"] .mo-eq i {
 
 .mo-full-btn {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: 9px;
   height: 44px;
@@ -250,6 +262,7 @@ html[data-perf="light"] .mo-eq i {
   color: var(--color-accent-contrast);
   font-size: 13.5px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow:
     0 6px 24px var(--color-accent-glow),
@@ -258,4 +271,105 @@ html[data-perf="light"] .mo-eq i {
 
 .mo-full-btn:hover {
   background: var(--color-accent-hover);
+}
+
+@container (max-width: 920px) {
+  .mo-card {
+    padding: 14px 60px 58px 24px;
+  }
+
+  .mo-card__layout {
+    gap: clamp(20px, 3.5cqi, 32px);
+  }
+
+  .mo-cover {
+    width: min(44vh, 36cqi, 320px);
+    border-radius: 22px;
+  }
+
+  .mo-cover__btn {
+    width: 60px;
+    height: 60px;
+  }
+
+  .mo-info {
+    gap: 16px;
+  }
+
+  .mo-title {
+    font-size: clamp(20px, 3.2cqi, 30px);
+  }
+
+  .mo-full-btn {
+    padding: 0 18px;
+  }
+}
+
+@container (max-width: 680px) {
+  .mo-card {
+    padding: 10px 52px 56px clamp(16px, 5cqi, 48px);
+    overflow-y: auto;
+  }
+
+  .mo-card__layout {
+    flex-direction: column;
+    align-items: center;
+    max-width: 440px;
+    gap: clamp(14px, 2.2vh, 20px);
+  }
+
+  .mo-cover {
+    width: min(32vh, 54cqi, 240px);
+    border-radius: 20px;
+  }
+
+  .mo-cover__btn {
+    width: 54px;
+    height: 54px;
+  }
+
+  .mo-info {
+    width: 100%;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .mo-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .mo-title {
+    font-size: clamp(19px, 4.6cqi, 26px);
+    text-align: center;
+  }
+
+  .mo-artist {
+    margin-top: 4px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .mo-info .mo-wave-wrap {
+    width: 100%;
+  }
+
+  .mo-actions {
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .mo-circle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .mo-full-btn {
+    height: 40px;
+    padding: 0 18px;
+    font-size: 13px;
+  }
 }

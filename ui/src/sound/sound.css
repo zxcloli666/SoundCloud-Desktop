@@ -128,12 +128,6 @@
   letter-spacing: 0.12em;
 }
 
-.sound-q.is-hi {
-  border-color: rgb(var(--ink) / 0.16);
-  background: rgb(var(--ink) / 0.09);
-  color: rgb(var(--ink) / 0.92);
-}
-
 .sound-main {
   display: grid;
   height: clamp(220px, calc(var(--sound-room) - 168px), 284px);

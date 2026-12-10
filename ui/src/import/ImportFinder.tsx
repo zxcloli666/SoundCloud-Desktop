@@ -3,7 +3,7 @@ import { rpc } from '../core';
 import type { ImportRow, Track } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
-import { CloseIcon, imageProxyUrl, SearchIcon, Skeleton, TrashIcon } from '../ui';
+import { CloseIcon, imageProxyUrl, SafeImg, SearchIcon, Skeleton, TrashIcon } from '../ui';
 import './ImportFinder.css';
 
 export const TrackCover = memo(function TrackCover({
@@ -14,7 +14,7 @@ export const TrackCover = memo(function TrackCover({
   const src = artworkUrl ? imageProxyUrl(artworkUrl, 't120x120') : null;
   return (
     <span className="imp-cover">
-      {src && <img src={src} alt="" loading="lazy" className="imp-cover__img" />}
+      <SafeImg src={src} alt="" loading="lazy" className="imp-cover__img" />
     </span>
   );
 });

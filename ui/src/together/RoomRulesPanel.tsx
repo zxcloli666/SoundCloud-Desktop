@@ -10,6 +10,7 @@ import {
   ImageIcon,
   LinkIcon,
   MessageCircleIcon,
+  SafeImg,
   Segmented,
   type SegmentedOption,
   SettingsIcon,
@@ -164,7 +165,7 @@ export const RoomRulesPanel = memo(function RoomRulesPanel({
         <span className="tg-rule-row__label">{t('tgBgTitle')}</span>
         {starHost ? (
           <span className="tg-bg-swatch">
-            {preset && <img src={preset.tile} alt="" draggable={false} />}
+            {preset && <SafeImg src={preset.tile} alt="" draggable={false} />}
             {backdropHasImage && !preset && <ImageIcon size={11} />}
           </span>
         ) : (

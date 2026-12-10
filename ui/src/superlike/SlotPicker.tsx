@@ -1,7 +1,15 @@
 import { memo } from 'react';
 import type { Language, SuperlikeSlotItem } from '../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../i18n';
-import { CloseIcon, imageProxyUrl, LoaderIcon, MusicNoteIcon, RepeatIcon, Skeleton } from '../ui';
+import {
+  CloseIcon,
+  imageProxyUrl,
+  LoaderIcon,
+  MusicNoteIcon,
+  RepeatIcon,
+  SafeImg,
+  Skeleton,
+} from '../ui';
 
 const pluralCache = new Map<string, Intl.PluralRules>();
 
@@ -50,13 +58,18 @@ const SlotCover = memo(function SlotCover({
       onClick={() => onPick(slot.urn)}
       className={busy ? 'sl-slot is-busy' : 'sl-slot'}
     >
-      {cover ? (
-        <img src={cover} alt="" className="sl-slot__img" decoding="async" draggable={false} />
-      ) : (
-        <span className="sl-slot__fb" aria-hidden="true">
-          <MusicNoteIcon size={16} />
-        </span>
-      )}
+      <SafeImg
+        src={cover}
+        alt=""
+        className="sl-slot__img"
+        decoding="async"
+        draggable={false}
+        fallback={
+          <span className="sl-slot__fb" aria-hidden="true">
+            <MusicNoteIcon size={16} />
+          </span>
+        }
+      />
       <span className="sl-slot__ov" aria-hidden="true">
         {busy ? (
           <LoaderIcon size={16} className="sl-slot__spin" />
