@@ -26,6 +26,7 @@ async fn context_menu_surfaces_and_playlist_menu() {
             json!({ "track": list[0], "queue": list }),
         )
         .await;
+    fixture.rpc(&cookie, "player.pause", json!(null)).await;
 
     fixture
         .rpc(
@@ -47,6 +48,7 @@ async fn context_menu_surfaces_and_playlist_menu() {
         .get(UI_CONTEXT_MENU_KEY)
         .unwrap()
         .value;
+    assert!(now_menu.is_object(), "now_menu should be open: {now_menu}");
     assert!(
         !menu_item_ids(&now_menu)
             .iter()

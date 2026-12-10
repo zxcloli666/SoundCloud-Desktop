@@ -233,19 +233,21 @@ async fn miniplayer_actions_drive_player_library_picker_and_opacity_solid_settin
     assert!(solid.solid);
     assert_eq!(solid.effective_alpha(), 1.0);
 
-    let seen = requests.lock().unwrap().clone();
-    assert!(
-        seen.iter()
-            .any(|(m, p)| m == "POST" && p.starts_with("/likes/tracks/"))
-    );
-    assert!(
-        seen.iter()
-            .any(|(m, p)| m == "POST" && p.starts_with("/superlikes/"))
-    );
-    assert!(
-        seen.iter()
-            .any(|(m, p)| m == "POST" && p.starts_with("/dislikes/"))
-    );
+    eventually("reaction HTTP requests", || {
+        let requests = Arc::clone(&requests);
+        async move {
+            let seen = requests.lock().unwrap();
+            seen.iter()
+                .any(|(m, p)| m == "POST" && p.starts_with("/likes/tracks/"))
+                && seen
+                    .iter()
+                    .any(|(m, p)| m == "POST" && p.starts_with("/superlikes/"))
+                && seen
+                    .iter()
+                    .any(|(m, p)| m == "POST" && p.starts_with("/dislikes/"))
+        }
+    })
+    .await;
     drop(fixture);
     drop(api);
 }
