@@ -21,7 +21,7 @@ callers=$(git grep -l -E 'call_client|decrypt_client' -- host/src utils/scd-call
 
 while IFS= read -r file; do
   case $file in
-    .github/workflows/ci.yml | .github/scripts/changes.sh | .github/actions/target-cache/* | .github/actions/apt-packages/* | scripts/ci-mtime.sh | scripts/ci-prune.sh | scripts/ci-toolchain.sh | scripts/gen-rpc-types.sh | rust-toolchain.toml | .cargo/*)
+    .github/workflows/ci.yml | .github/scripts/changes.sh | .github/actions/target-cache/* | .github/actions/apt-packages/* | .config/nextest.toml | scripts/ci-mtime.sh | scripts/ci-prune.sh | scripts/ci-run-built-test.sh | scripts/ci-toolchain.sh | scripts/gen-rpc-types.sh | rust-toolchain.toml | .cargo/*)
       all=true ;;
     utils/voice/*)
       rust=true

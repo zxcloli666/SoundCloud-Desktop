@@ -13,6 +13,15 @@ use crate::live::{VoiceDevice, VoiceDevices};
 const POLL: Duration = Duration::from_secs(2);
 const CHECK_STOP: Duration = Duration::from_millis(50);
 
+fn poll_interval() -> Duration {
+    std::env::var("SCD_VOICE_DEVICE_POLL_MS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+        .filter(|&ms| ms > 0)
+        .map(Duration::from_millis)
+        .unwrap_or(POLL)
+}
+
 #[derive(Default)]
 pub struct WatchState {
     closed: bool,
@@ -102,7 +111,7 @@ pub fn watch(link: &Arc<Link>, on: bool) {
                     if flag.load(Ordering::Relaxed) {
                         return;
                     }
-                    let watcher = devices::Watcher::start(POLL, listing);
+                    let watcher = devices::Watcher::start(poll_interval(), listing);
                     while !flag.load(Ordering::Relaxed) {
                         match watcher.changes.recv_timeout(CHECK_STOP) {
                             Ok(list) => {

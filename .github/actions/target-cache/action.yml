@@ -21,7 +21,18 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Check oras
+      id: oras
+      shell: bash
+      run: |
+        if command -v oras > /dev/null 2>&1; then
+          echo "present=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "present=false" >> "$GITHUB_OUTPUT"
+        fi
+
     - uses: oras-project/setup-oras@v2
+      if: steps.oras.outputs.present != 'true'
       with:
         version: 1.3.4
 
@@ -38,26 +49,27 @@ runs:
         repo=ghcr.io/$owner/cache/desktop-ci
         toolchain=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
         exact=$NAME-$toolchain-$(git rev-parse "HEAD:$LOCK" | cut -c1-12)
-        pack=$RUNNER_TEMP/target-cache
-        mkdir -p "$pack"
         for tag in "$exact" "$NAME-latest"; do
-          if ! out=$(oras pull "$repo:$tag" --output "$pack" 2>&1); then
-            echo "no $repo:$tag: $(printf '%s' "$out" | tail -1), $(df -h "$pack" | tail -1 | awk '{print $4}') free"
-            rm -rf "$pack" && mkdir -p "$pack"
+          if ! manifest=$(oras manifest fetch "$repo:$tag" 2>&1); then
+            echo "no $repo:$tag: $(printf '%s' "$manifest" | tail -1)"
             continue
           fi
-          if zstd -dc "$pack/target.tar.zst" | tar -xf -; then
-            echo "restored $repo:$tag ($(du -sh "$pack/target.tar.zst" | cut -f1))"
+          digest=$(printf '%s' "$manifest" | jq -r '.layers[0].digest // empty' | tr -d '\r')
+          size=$(printf '%s' "$manifest" | jq -r '.layers[0].size // 0' | tr -d '\r')
+          if [ -z "$digest" ]; then
+            echo "no layer in $repo:$tag"
+            continue
+          fi
+          if oras blob fetch "$repo@$digest" --output - | zstd -dc | tar -xf -; then
+            echo "restored $repo:$tag ($((size / 1048576)) MB)"
             bash scripts/ci-mtime.sh restore
           else
             rm -rf "$TARGET" .ci
             echo "::warning::$repo:$tag did not unpack, building cold"
           fi
-          rm -rf "$pack"
           mkdir -p .ci && touch .ci/restored
           exit 0
         done
-        rm -rf "$pack"
         mkdir -p .ci && touch .ci/restored
         echo "no snapshot for $NAME in $repo, building cold"
 
@@ -79,8 +91,8 @@ runs:
         repo=ghcr.io/$owner/cache/desktop-ci
         toolchain=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
         exact=$NAME-$toolchain-$(git rev-parse "HEAD:$LOCK" | cut -c1-12)
+        find "$TARGET" -type f ! -path '*/build/*' \( -name '*.pdb' -o \( -size +20M \( -name '*.exe' -o \( -perm -u+x ! -name '*.*' \) \) \) \) -delete
         bash scripts/ci-prune.sh "$TARGET" "$RUNNER_TEMP/build.json" "$(git rev-parse "HEAD:$LOCK")"
-        find "$TARGET" -type f -size +20M ! -path '*/build/*' \( -name '*.exe' -o -name '*.pdb' -o \( -perm -u+x ! -name '*.*' \) \) -delete
         pack=$RUNNER_TEMP/target-cache
         rm -rf "$pack" && mkdir -p "$pack"
         tar -cf - .ci "$TARGET" | zstd -q -T0 -3 -o "$pack/target.tar.zst"

@@ -16,8 +16,10 @@ on:
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - '.cargo/**'
+      - '.config/nextest.toml'
       - 'scripts/ci-mtime.sh'
       - 'scripts/ci-prune.sh'
+      - 'scripts/ci-run-built-test.sh'
       - 'scripts/ci-toolchain.sh'
       - 'scripts/gen-rpc-types.sh'
       - '.github/scripts/changes.sh'
@@ -39,8 +41,10 @@ on:
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - '.cargo/**'
+      - '.config/nextest.toml'
       - 'scripts/ci-mtime.sh'
       - 'scripts/ci-prune.sh'
+      - 'scripts/ci-run-built-test.sh'
       - 'scripts/ci-toolchain.sh'
       - 'scripts/gen-rpc-types.sh'
       - '.github/scripts/changes.sh'
@@ -169,31 +173,34 @@ jobs:
       - name: Toolchain
         run: bash scripts/ci-toolchain.sh
 
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest
+
       - name: Restore targets
         uses: ./.github/actions/target-cache
         with:
           mode: restore
           name: ${{ matrix.cache }}
 
-      - name: Fresh sherpa-onnx native libraries
-        run: rm -rf target/sherpa-onnx-prebuilt target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-*
+      - name: Check sherpa-onnx native libraries
+        run: |
+          if [ ! -d target/sherpa-onnx-prebuilt ]; then
+            rm -rf target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-*
+          fi
+          : > "$RUNNER_TEMP/build.json"
 
       - name: Format
         if: runner.os == 'Linux'
         run: cargo fmt --all --check
 
       - name: Clippy
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        id: clippy
+        run: cargo clippy --workspace --all-targets --locked --message-format=json-render-diagnostics -- -D warnings >> "$RUNNER_TEMP/build.json"
 
       - name: Build tests
         id: build
-        run: cargo test --workspace --locked --no-run --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.json"
-
-      - name: Stamp
-        if: always()
-        env:
-          BUILD: ${{ steps.build.outcome }}
-        run: bash scripts/ci-mtime.sh stamp "$BUILD"
+        run: cargo test --workspace --locked --no-run --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
 
       - name: Voice test models
         working-directory: utils/voice
@@ -211,12 +218,26 @@ jobs:
 
       - name: Tests
         timeout-minutes: 30
-        run: cargo test --workspace --locked --no-fail-fast
         env:
           SCD_REQUIRE_FFMPEG: ${{ runner.os == 'Linux' && '1' || '' }}
+          SCD_VOICE_DEVICE_POLL_MS: 80
+          SCD_VOICE_FETCH_STALL_MS: 800
+          SCD_MOMENTS_UNMOUNT_ROUNDS: ${{ github.event_name == 'pull_request' && '40' || '150' }}
+        run: |
+          cargo nextest run --workspace --locked --profile ci --no-fail-fast -E 'not (binary(macos_canvas_input) | binary(real_macos_tray) | binary(real_macos))'
+          if [ "${{ matrix.os }}" = macos ]; then
+            bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-surface macos_canvas_input
+          fi
 
       - name: Native shell binary
-        run: cargo build --locked -p scd-shell-native --bin soundcloud-desktop
+        id: native
+        run: cargo build --locked -p scd-shell-native --bin soundcloud-desktop --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
+
+      - name: Stamp
+        if: always()
+        env:
+          BUILD: ${{ (steps.clippy.outcome == 'success' && steps.build.outcome == 'success' && steps.native.outcome == 'success') && 'success' || 'failure' }}
+        run: bash scripts/ci-mtime.sh stamp "$BUILD"
 
       - name: Pay card
         working-directory: utils/pay-card
@@ -230,7 +251,7 @@ jobs:
         if: runner.os == 'Windows'
         env:
           CHAT_OTHER_VOLUME: ${{ runner.temp }}
-        run: cargo test -p scd-chat --lib --locked -- --ignored --exact relocate::tests::a_folder_on_a_real_other_volume_is_copied_verified_and_then_removed
+        run: cargo nextest run --workspace --locked --profile ci --run-ignored only -E 'package(scd-chat) & test(=relocate::tests::a_folder_on_a_real_other_volume_is_copied_verified_and_then_removed)'
 
       - name: Real OS session
         run: |
@@ -243,32 +264,29 @@ jobs:
           printf 'ci-keyring\n' | gnome-keyring-daemon --login --components=secrets
           eval "$(gnome-keyring-daemon --start --components=secrets)"
           export GNOME_KEYRING_CONTROL
-          cargo test \
-            -p scd-keychain -p scd-autostart -p scd-instance -p scd-badge \
-            -p scd-tray -p scd-media-keys -p scd-app-icon -p scd-wallpaper \
-            -p scd-notify -p scd-hotkeys \
-            --locked --no-fail-fast -- --ignored --test-threads=1
+          cargo nextest run --workspace --locked --profile ci --no-fail-fast --run-ignored only -j 1 \
+            -E 'package(scd-keychain) | package(scd-autostart) | package(scd-instance) | package(scd-badge) | package(scd-tray) | package(scd-media-keys) | package(scd-app-icon) | package(scd-wallpaper) | package(scd-notify) | package(scd-hotkeys)'
           EOF
               ;;
             macos)
-              cargo test \
-                -p scd-keychain -p scd-badge -p scd-tray -p scd-media-keys \
-                -p scd-app-icon -p scd-wallpaper -p scd-voice-agent \
-                --locked --no-fail-fast -- --ignored --test-threads=1
+              cargo nextest run --workspace --locked --profile ci --no-fail-fast --run-ignored only -j 1 \
+                -E 'package(scd-keychain) | package(scd-voice-agent)'
+              bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-tray real_macos_tray --ignored
+              bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-badge real_macos --ignored
+              bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-media-keys real_macos --ignored
+              bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-app-icon real_macos --ignored
+              bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-wallpaper real_macos --ignored
               ;;
             windows)
-              cargo test \
-                -p scd-keychain -p scd-autostart -p scd-instance -p scd-badge \
-                -p scd-tray -p scd-media-keys -p scd-app-icon -p scd-wallpaper \
-                -p scd-netprobe -p scd-shell-native -p scd-installer-windows \
-                --locked --no-fail-fast -- --ignored --test-threads=1
+              cargo nextest run --workspace --locked --profile ci --no-fail-fast --run-ignored only -j 1 \
+                -E 'package(scd-keychain) | package(scd-autostart) | package(scd-instance) | package(scd-badge) | package(scd-tray) | package(scd-media-keys) | package(scd-app-icon) | package(scd-wallpaper) | package(scd-netprobe) | package(scd-shell-native) | package(scd-installer-windows)'
               ;;
           esac
 
       - name: Generated types are current
         if: runner.os == 'Linux'
         run: |
-          scripts/gen-rpc-types.sh
+          SC_TS_OUT="$PWD/ui/src/core/gen" bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-host export_ts --quiet
           git diff --exit-code ui/src/core/gen
 
       - name: Save targets
@@ -302,6 +320,10 @@ jobs:
         working-directory: .
         run: bash scripts/ci-toolchain.sh
 
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest
+
       - name: Restore targets
         uses: ./.github/actions/target-cache
         with:
@@ -310,24 +332,29 @@ jobs:
           target: utils/voice/target
           lock: utils/voice/Cargo.lock
 
-      - name: Fresh sherpa-onnx native libraries
-        run: rm -rf target/sherpa-onnx-prebuilt target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-* target/release/build/sherpa-onnx-sys-* target/release/.fingerprint/sherpa-onnx-sys-*
+      - name: Check sherpa-onnx native libraries
+        run: |
+          if [ ! -d target/sherpa-onnx-prebuilt ]; then
+            rm -rf target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-* target/release/build/sherpa-onnx-sys-* target/release/.fingerprint/sherpa-onnx-sys-*
+          fi
+          : > "$RUNNER_TEMP/build.json"
 
       - name: Format
         run: cargo fmt --all --check
 
       - name: Clippy
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        id: clippy
+        run: cargo clippy --workspace --all-targets --locked --message-format=json-render-diagnostics -- -D warnings >> "$RUNNER_TEMP/build.json"
 
       - name: Build tests
         id: build
-        run: cargo test --workspace --release --locked --no-run --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.json"
+        run: cargo test --workspace --release --locked --no-run --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
 
       - name: Stamp
         if: always()
         working-directory: .
         env:
-          BUILD: ${{ steps.build.outcome }}
+          BUILD: ${{ (steps.clippy.outcome == 'success' && steps.build.outcome == 'success') && 'success' || 'failure' }}
         run: bash scripts/ci-mtime.sh stamp "$BUILD"
 
       - name: Voice test models
@@ -345,7 +372,7 @@ jobs:
 
       - name: Tests
         timeout-minutes: 30
-        run: cargo test --workspace --release --locked --no-fail-fast
+        run: cargo nextest run --workspace --release --locked --profile ci --no-fail-fast
 
       - name: Save targets
         if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
@@ -396,8 +423,11 @@ jobs:
           rm -rf utils/call utils/decrypt-client
           mv _internal/call _internal/decrypt-client utils/
 
-      - name: Fresh sherpa-onnx native libraries
-        run: rm -rf target/sherpa-onnx-prebuilt target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-*
+      - name: Check sherpa-onnx native libraries
+        run: |
+          if [ ! -d target/sherpa-onnx-prebuilt ]; then
+            rm -rf target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-*
+          fi
 
       - name: Check
         id: build
