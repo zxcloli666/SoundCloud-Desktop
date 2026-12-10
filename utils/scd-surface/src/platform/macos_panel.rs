@@ -1,23 +1,33 @@
+use std::cell::Cell;
+
 use objc2::rc::Retained;
-use objc2::{MainThreadOnly, define_class, msg_send};
+use objc2::{DeclaredClass, MainThreadOnly, define_class, msg_send};
 use objc2_app_kit::{
     NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua,
-    NSBackingStoreType, NSColor, NSEvent, NSFloatingWindowLevel, NSPanel, NSScreen,
-    NSVisualEffectView, NSWindow, NSWindowCollectionBehavior, NSWindowStyleMask,
+    NSBackingStoreType, NSColor, NSEvent, NSPanel, NSScreen, NSView, NSVisualEffectView, NSWindow,
+    NSWindowCollectionBehavior, NSWindowStyleMask,
 };
 use objc2_core_foundation::{CGPoint, CGRect, CGSize};
 use objc2_foundation::MainThreadMarker;
 
+use crate::platform::macos_pin::pin_overlay_panel;
+use crate::platform::macos_view::CanvasView;
+
+pub(crate) struct OverlayPanelIvars {
+    allow_key: Cell<bool>,
+}
+
 define_class!(
     #[unsafe(super(NSPanel, NSWindow, objc2_app_kit::NSResponder, objc2::runtime::NSObject))]
     #[thread_kind = MainThreadOnly]
+    #[ivars = OverlayPanelIvars]
     #[name = "ScdSurfaceOverlayPanel"]
     pub(crate) struct OverlayPanel;
 
     impl OverlayPanel {
         #[unsafe(method(canBecomeKeyWindow))]
         fn can_become_key_window(&self) -> bool {
-            false
+            self.ivars().allow_key.get()
         }
 
         #[unsafe(method(canBecomeMainWindow))]
@@ -27,37 +37,37 @@ define_class!(
     }
 );
 
+impl OverlayPanel {
+    pub(crate) fn set_allow_key(&self, allow: bool) {
+        self.ivars().allow_key.set(allow);
+    }
+}
+
 pub(crate) fn build_overlay_panel(
     frame: CGRect,
     dark: bool,
+    allow_key: bool,
     click_through: bool,
     mtm: MainThreadMarker,
 ) -> Retained<OverlayPanel> {
     let mask = NSWindowStyleMask::NonactivatingPanel | NSWindowStyleMask::Borderless;
+    let this = mtm.alloc::<OverlayPanel>().set_ivars(OverlayPanelIvars {
+        allow_key: Cell::new(allow_key),
+    });
     let panel: Retained<OverlayPanel> = unsafe {
         msg_send![
-            mtm.alloc::<OverlayPanel>(),
+            super(this),
             initWithContentRect: frame,
             styleMask: mask,
             backing: NSBackingStoreType::Buffered,
             defer: false
         ]
     };
-    panel.setLevel(NSFloatingWindowLevel);
-    panel.setCollectionBehavior(
-        NSWindowCollectionBehavior::CanJoinAllSpaces
-            | NSWindowCollectionBehavior::FullScreenAuxiliary
-            | NSWindowCollectionBehavior::Stationary
-            | NSWindowCollectionBehavior::IgnoresCycle,
-    );
     panel.setOpaque(false);
     panel.setBackgroundColor(Some(&NSColor::clearColor()));
     panel.setHasShadow(false);
-    panel.setHidesOnDeactivate(false);
-    panel.setFloatingPanel(true);
-    panel.setBecomesKeyOnlyIfNeeded(true);
-    panel.setIgnoresMouseEvents(click_through);
     apply_window_appearance(&panel, dark);
+    pin_overlay_panel(&panel, allow_key, click_through, false);
     panel
 }
 
@@ -92,10 +102,35 @@ pub(crate) fn apply_skip_taskbar(tao_win: &NSWindow, skip: bool) {
     tao_win.setCollectionBehavior(behavior);
 }
 
-pub(crate) fn attach_container(tao_win: &NSWindow, container: &objc2_app_kit::NSView) {
+pub(crate) fn attach_container(tao_win: &NSWindow, container: &NSView, canvas: &CanvasView) {
     if let Some(content) = tao_win.contentView() {
-        container.setFrame(content.bounds());
+        let bounds = content.bounds();
+        container.setFrame(bounds);
+        canvas.setFrame(bounds);
         content.addSubview(container);
+    }
+}
+
+pub(crate) fn attach_panel_container(
+    panel: &OverlayPanel,
+    container: &NSView,
+    canvas: &CanvasView,
+    frame: CGRect,
+) {
+    container.removeFromSuperview();
+    panel.setFrame_display(frame, false);
+    panel.setContentView(Some(container));
+    let bounds = CGRect::new(CGPoint::ZERO, frame.size);
+    container.setFrame(bounds);
+    canvas.setFrame(bounds);
+}
+
+pub(crate) fn apply_tao_visibility(tao_window: &NSWindow, visible: bool) {
+    if visible {
+        tao_window.orderFrontRegardless();
+        tao_window.makeKeyAndOrderFront(None);
+    } else {
+        tao_window.orderOut(None);
     }
 }
 
@@ -159,43 +194,6 @@ pub(crate) fn mouse_location_top_left(mtm: MainThreadMarker) -> (f64, f64) {
     (pt.x, primary_h - pt.y)
 }
 
-pub(crate) fn switch_window_mode(
-    tao_win: &NSWindow,
-    panel: &OverlayPanel,
-    container: &objc2_app_kit::NSView,
-    canvas: &crate::platform::macos_view::CanvasView,
-    mode: crate::types::WindowMode,
-    click_through: bool,
-    visible: bool,
-) {
-    match mode {
-        crate::types::WindowMode::OverlayNoFocus => {
-            let frame = tao_win.frame();
-            container.removeFromSuperview();
-            panel.setFrame_display(frame, false);
-            panel.setContentView(Some(container));
-            canvas.set_emit_pointer(!click_through);
-            panel.setIgnoresMouseEvents(click_through);
-            tao_win.orderOut(None);
-            if visible {
-                panel.orderFrontRegardless();
-            }
-        }
-        crate::types::WindowMode::Normal => {
-            let frame = panel.frame();
-            container.removeFromSuperview();
-            panel.orderOut(None);
-            canvas.set_emit_pointer(false);
-            tao_win.setFrame_display(frame, false);
-            attach_container(tao_win, container);
-            tao_win.setIgnoresMouseEvents(click_through);
-            if visible {
-                tao_win.makeKeyAndOrderFront(None);
-            }
-        }
-    }
-}
-
 pub(crate) fn update_effect_geometry(
     effect: Option<&NSVisualEffectView>,
     width: f64,
@@ -240,7 +238,7 @@ pub(crate) fn build_macos_capabilities(
 
 pub(crate) fn resolve_tao_window(
     window: &tao::window::Window,
-) -> Result<objc2::rc::Retained<NSWindow>, crate::types::SurfaceError> {
+) -> Result<Retained<NSWindow>, crate::types::SurfaceError> {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     let handle = window
         .window_handle()
@@ -253,25 +251,8 @@ pub(crate) fn resolve_tao_window(
             ));
         }
     };
-    let tao_view: &objc2_app_kit::NSView = unsafe { &*(ns_view_ptr.cast()) };
+    let tao_view: &NSView = unsafe { &*(ns_view_ptr.cast()) };
     tao_view.window().ok_or_else(|| {
         crate::types::SurfaceError::WindowCreate("tao NSView has no NSWindow".into())
     })
-}
-
-pub(crate) fn apply_window_visibility(
-    tao_window: &NSWindow,
-    panel: &OverlayPanel,
-    mode: crate::types::WindowMode,
-    visible: bool,
-) {
-    match (mode, visible) {
-        (crate::types::WindowMode::Normal, true) => {
-            tao_window.orderFrontRegardless();
-            tao_window.makeKeyAndOrderFront(None);
-        }
-        (crate::types::WindowMode::Normal, false) => tao_window.orderOut(None),
-        (crate::types::WindowMode::OverlayNoFocus, true) => panel.orderFrontRegardless(),
-        (crate::types::WindowMode::OverlayNoFocus, false) => panel.orderOut(None),
-    }
 }

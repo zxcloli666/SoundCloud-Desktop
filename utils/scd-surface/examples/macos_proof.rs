@@ -9,7 +9,7 @@ fn main() {
     use std::time::{Duration, Instant};
 
     use objc2_app_kit::{
-        NSApplication, NSEvent, NSEventModifierFlags, NSEventType, NSFloatingWindowLevel, NSWindow,
+        NSApplication, NSEvent, NSEventModifierFlags, NSEventType, NSStatusWindowLevel, NSWindow,
         NSWorkspace,
     };
     use objc2_core_foundation::CGPoint;
@@ -94,14 +94,14 @@ fn main() {
     let overlay_win = ns_app
         .windows()
         .into_iter()
-        .find(|w| w.level() == NSFloatingWindowLevel && w.isVisible())
-        .expect("overlay NSPanel at NSFloatingWindowLevel");
+        .find(|w| w.level() == NSStatusWindowLevel && w.isVisible())
+        .expect("overlay NSPanel at NSStatusWindowLevel");
 
     assert!(!overlay_win.canBecomeKeyWindow());
     assert!(!overlay_win.canBecomeMainWindow());
     assert!(!overlay_win.isKeyWindow());
     assert!(!overlay_win.ignoresMouseEvents());
-    assert_eq!(overlay_win.level(), NSFloatingWindowLevel);
+    assert_eq!(overlay_win.level(), NSStatusWindowLevel);
 
     let frame = overlay_win.frame();
     let screen_mid = CGPoint::new(

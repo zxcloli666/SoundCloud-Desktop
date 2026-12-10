@@ -121,6 +121,7 @@ pub(crate) fn create_miniplayer_surface(
         mode: WindowMode::Normal,
         material: surface_material_for(solid, metrics.material),
         click_through: false,
+        always_on_top: true,
         skip_taskbar: true,
         resizable: false,
         visible: false,

@@ -22,6 +22,7 @@ pub(crate) type InputCallback = Arc<dyn Fn(SurfaceInput) + Send + Sync>;
 pub(crate) struct CanvasIvars {
     callback: RefCell<Option<InputCallback>>,
     emit_pointer: RefCell<bool>,
+    emit_key: RefCell<bool>,
     presenter: RefCell<IoSurfacePresenter>,
 }
 
@@ -35,7 +36,7 @@ define_class!(
     impl CanvasView {
         #[unsafe(method(acceptsFirstResponder))]
         fn accepts_first_responder(&self) -> bool {
-            *self.ivars().emit_pointer.borrow()
+            *self.ivars().emit_key.borrow()
         }
 
         #[unsafe(method(acceptsFirstMouse:))]
@@ -45,7 +46,8 @@ define_class!(
 
         #[unsafe(method(keyDown:))]
         fn key_down(&self, event: &NSEvent) {
-            if !*self.ivars().emit_pointer.borrow() {
+            if !*self.ivars().emit_key.borrow() {
+                let () = unsafe { msg_send![super(self), keyDown: event] };
                 return;
             }
             let input = translate_key_event(event, true);
@@ -56,7 +58,8 @@ define_class!(
 
         #[unsafe(method(keyUp:))]
         fn key_up(&self, event: &NSEvent) {
-            if !*self.ivars().emit_pointer.borrow() {
+            if !*self.ivars().emit_key.borrow() {
+                let () = unsafe { msg_send![super(self), keyUp: event] };
                 return;
             }
             let input = translate_key_event(event, false);
@@ -67,6 +70,13 @@ define_class!(
 
         #[unsafe(method(mouseDown:))]
         fn mouse_down(&self, event: &NSEvent) {
+            if *self.ivars().emit_key.borrow()
+                && let Some(win) = self.window()
+                && win.canBecomeKeyWindow()
+            {
+                win.makeKeyWindow();
+                let _ = win.makeFirstResponder(Some(self));
+            }
             if !self.emit_mouse(event, MouseKind::Down(PointerButton::Left)) {
                 unsafe { msg_send![super(self), mouseDown: event] }
             }
@@ -95,7 +105,9 @@ define_class!(
 
         #[unsafe(method(mouseMoved:))]
         fn mouse_moved(&self, event: &NSEvent) {
-            self.emit_mouse(event, MouseKind::Move);
+            if !self.emit_mouse(event, MouseKind::Move) {
+                unsafe { msg_send![super(self), mouseMoved: event] }
+            }
         }
 
         #[unsafe(method(mouseDragged:))]
@@ -106,8 +118,9 @@ define_class!(
         }
 
         #[unsafe(method(mouseExited:))]
-        fn mouse_exited(&self, _event: &NSEvent) {
+        fn mouse_exited(&self, event: &NSEvent) {
             if !*self.ivars().emit_pointer.borrow() {
+                let () = unsafe { msg_send![super(self), mouseExited: event] };
                 return;
             }
             if let Some(cb) = self.ivars().callback.borrow().as_ref() {
@@ -151,6 +164,7 @@ impl CanvasView {
         let this = mtm.alloc::<Self>().set_ivars(CanvasIvars {
             callback: RefCell::new(callback),
             emit_pointer: RefCell::new(false),
+            emit_key: RefCell::new(false),
             presenter: RefCell::new(IoSurfacePresenter::default()),
         });
         let view: Retained<Self> = unsafe { msg_send![super(this), initWithFrame: bounds] };
@@ -181,6 +195,10 @@ impl CanvasView {
 
     pub(crate) fn set_emit_pointer(&self, enabled: bool) {
         *self.ivars().emit_pointer.borrow_mut() = enabled;
+    }
+
+    pub(crate) fn set_emit_key(&self, enabled: bool) {
+        *self.ivars().emit_key.borrow_mut() = enabled;
     }
 
     pub(crate) fn raw_ns_view(&self) -> *mut c_void {

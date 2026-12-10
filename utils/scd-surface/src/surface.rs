@@ -22,6 +22,7 @@ pub struct SurfaceWindow {
     shared_a11y: Arc<Mutex<A11yShared>>,
     input: InputTracker,
     mode: WindowMode,
+    always_on_top: bool,
     material: WindowMaterial,
     click_through: bool,
     skip_taskbar: bool,
@@ -91,6 +92,7 @@ impl SurfaceWindow {
             shared_a11y,
             input: InputTracker::default(),
             mode: config.mode,
+            always_on_top: config.always_on_top,
             material: config.material,
             click_through: config.click_through,
             skip_taskbar: config.skip_taskbar,
@@ -109,9 +111,10 @@ impl SurfaceWindow {
         height: u32,
         damage: Option<Rect>,
     ) -> Result<(), SurfaceError> {
+        let scale = self.scale_factor();
         let bytes = self
             .platform
-            .present(rgba_premul, width, height, self.scale_factor, damage)?;
+            .present(rgba_premul, width, height, scale, damage)?;
         self.present_stats.last_bytes = bytes;
         self.present_stats.total_bytes =
             self.present_stats.total_bytes.saturating_add(bytes as u64);
@@ -226,6 +229,36 @@ impl SurfaceWindow {
         self.mode
     }
 
+    pub fn set_always_on_top(&mut self, enabled: bool) -> Result<(), SurfaceError> {
+        self.platform.set_always_on_top(enabled)?;
+        #[cfg(target_os = "linux")]
+        self.platform.sync_gtk_mode(&self.window, self.mode);
+        self.always_on_top = enabled;
+        Ok(())
+    }
+
+    pub fn always_on_top(&self) -> bool {
+        self.always_on_top
+    }
+
+    pub fn reassert_topmost(&self) {
+        #[cfg(target_os = "linux")]
+        self.platform.reassert_topmost(&self.window, self.mode);
+        #[cfg(not(target_os = "linux"))]
+        self.platform.reassert_topmost();
+    }
+
+    pub fn uses_manual_drag(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            self.platform.uses_panel()
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            self.mode == WindowMode::OverlayNoFocus
+        }
+    }
+
     pub fn set_click_through(&mut self, enabled: bool) -> Result<(), SurfaceError> {
         self.platform.set_click_through(enabled)?;
         self.click_through = enabled;
@@ -269,6 +302,10 @@ impl SurfaceWindow {
     }
 
     pub fn scale_factor(&self) -> f64 {
+        #[cfg(target_os = "macos")]
+        if let Some(scale) = self.platform.backing_scale_factor() {
+            return scale;
+        }
         self.scale_factor
     }
 

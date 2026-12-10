@@ -197,6 +197,7 @@ fn main() {
             PresentMode::Auto
         },
         click_through: cli.click_through,
+        always_on_top: false,
         skip_taskbar: cli.mode == WindowMode::OverlayNoFocus,
         resizable: false,
         visible: true,

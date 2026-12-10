@@ -17,10 +17,10 @@ tracing = "0.1.44"
 [target.'cfg(target_os = "macos")'.dependencies]
 accesskit_macos = "0.27.3"
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "objc2-quartz-core", "NSAppearance", "NSApplication", "NSColor", "NSEvent", "NSGraphics", "NSPanel", "NSResponder", "NSScreen", "NSTrackingArea", "NSView", "NSVisualEffectView", "NSWindow"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "objc2-quartz-core", "NSAppearance", "NSApplication", "NSColor", "NSEvent", "NSGraphics", "NSPanel", "NSResponder", "NSScreen", "NSTrackingArea", "NSView", "NSVisualEffectView", "NSWindow", "NSWorkspace"] }
 objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFCGTypes", "CFData", "CFDictionary", "CFNumber", "CFString"] }
 objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["std", "CGColorSpace", "CGDataProvider", "CGDirectDisplay", "CGImage"] }
-objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "NSArray", "NSGeometry", "NSObject", "NSRunLoop", "NSString", "NSThread"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "NSArray", "NSGeometry", "NSNotification", "NSObject", "NSRunLoop", "NSString", "NSThread"] }
 objc2-io-surface = { version = "0.3.2", default-features = false, features = ["std", "IOSurfaceBase", "IOSurfaceRef", "IOSurfaceTypes", "libc", "objc2-core-foundation"] }
 objc2-quartz-core = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "CADisplayLink", "CAFrameRateRange", "CALayer", "CATransaction"] }
 
@@ -50,4 +50,8 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std"
 
 [[test]]
 name = "macos_canvas_input"
+harness = false
+
+[[test]]
+name = "macos_pinning_and_input"
 harness = false

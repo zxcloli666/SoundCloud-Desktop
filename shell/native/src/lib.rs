@@ -131,6 +131,11 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 if let Some(main_win) = &mut windows.main
                     && window_id == main_win.id()
                 {
+                    let reassert = matches!(
+                        event,
+                        tao::event::WindowEvent::CloseRequested
+                            | tao::event::WindowEvent::Focused(_)
+                    );
                     main_win.handle_window_event(
                         &event,
                         &mut web_context,
@@ -139,6 +144,9 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                         &rt_handle,
                         control_flow,
                     );
+                    if reassert {
+                        windows.miniplayer.reassert_topmost();
+                    }
                 } else if windows.miniplayer.owns(window_id) {
                     windows
                         .miniplayer
@@ -157,6 +165,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 UserEvent::WindowCmd(cmd) => {
                     if let Some(main_win) = &mut windows.main {
                         main_win.handle_cmd(cmd, &host, &proxy, &rt_handle, control_flow);
+                        windows.miniplayer.reassert_topmost();
                     }
                 }
                 UserEvent::Minimize(ev) => {
@@ -168,16 +177,19 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                             &proxy,
                             &rt_handle,
                         );
+                        windows.miniplayer.reassert_topmost();
                     }
                 }
                 UserEvent::ShowMain => {
                     if let Some(main_win) = &mut windows.main {
                         main_win.show(&mut web_context, &host, &proxy, &rt_handle);
+                        windows.miniplayer.reassert_topmost();
                     }
                 }
                 UserEvent::HideMain => {
                     if let Some(main_win) = &mut windows.main {
                         main_win.hide_to_tray(&host);
+                        windows.miniplayer.reassert_topmost();
                     }
                 }
                 UserEvent::SetTitle(title) => {
@@ -224,9 +236,13 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 UserEvent::HideMenu => windows.tray_menu.hide(&host),
                 #[cfg(any(target_os = "macos", target_os = "windows"))]
                 UserEvent::TrayMenu(ev) => {
+                    let closed = matches!(ev, crate::events::TrayMenuEvent::Visibility(false));
                     windows
                         .tray_menu
                         .handle_event(ev, &proxy, &host, &rt_handle);
+                    if closed {
+                        windows.miniplayer.reassert_topmost();
+                    }
                 }
                 UserEvent::MiniPlayer(ev) => {
                     windows
@@ -252,6 +268,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
             } if reopen_should_show(has_visible_windows) => {
                 if let Some(main_win) = &mut windows.main {
                     main_win.show(&mut web_context, &host, &proxy, &rt_handle);
+                    windows.miniplayer.reassert_topmost();
                 }
             }
             Event::RedrawRequested(window_id) if windows.miniplayer.owns(window_id) => {
