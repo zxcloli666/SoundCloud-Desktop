@@ -180,7 +180,7 @@ pub async fn rooms_server() -> (Server, Arc<Mutex<RoomApiState>>, Gate) {
 }
 
 pub fn silent_wav() -> String {
-    let samples: u32 = 8_000;
+    let samples: u32 = 8_000 * 60;
     let mut bytes = b"RIFF".to_vec();
     bytes.extend((36 + samples).to_le_bytes());
     bytes.extend(b"WAVEfmt ");
