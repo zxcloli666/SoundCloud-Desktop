@@ -15,6 +15,7 @@ import {
   PauseIcon,
   PlayIcon,
   PlaylistAddIcon,
+  SafeImg,
   SearchIcon,
   Skeleton,
   TrackHeartButton,
@@ -134,19 +135,18 @@ export const SearchMoments = memo(function SearchMoments() {
                   aria-label={t('play')}
                   onClick={() => void rpc('ui.search_moments_toggle').catch(() => {})}
                 >
-                  {active.coverRaw ? (
-                    <img
-                      src={imageProxyUrl(active.coverRaw, 't500x500') ?? undefined}
-                      alt=""
-                      decoding="async"
-                      draggable={false}
-                      className="sr-mo-cover__img"
-                    />
-                  ) : (
-                    <span className="sr-mo-cover__fb">
-                      <MusicNoteIcon size={40} />
-                    </span>
-                  )}
+                  <SafeImg
+                    src={imageProxyUrl(active.coverRaw, 't500x500')}
+                    alt=""
+                    decoding="async"
+                    draggable={false}
+                    className="sr-mo-cover__img"
+                    fallback={
+                      <span className="sr-mo-cover__fb">
+                        <MusicNoteIcon size={40} />
+                      </span>
+                    }
+                  />
                   <VideoSlot host="moments" active={active.hasVideo} />
                   <MomentPlayBadge urn={active.urn} />
                   <VideoLoadMark host="moments" className="sr-mo-vload" />
@@ -208,7 +208,7 @@ export const SearchMoments = memo(function SearchMoments() {
                         className="sr-mo-tail__cover"
                         style={{ transform: `rotate(${TILT[i] ?? 0}deg)` }}
                       >
-                        {src ? <img src={src} alt="" draggable={false} /> : <span />}
+                        <SafeImg src={src} alt="" draggable={false} fallback={<span />} />
                       </span>
                     );
                   })}
@@ -255,15 +255,12 @@ export const SearchMoments = memo(function SearchMoments() {
 
             {next && (
               <button type="button" className="sr-mo-peek" onClick={() => step(1)}>
-                {next.coverRaw ? (
-                  <img
-                    src={imageProxyUrl(next.coverRaw, 't67x67') ?? undefined}
-                    alt=""
-                    className="sr-mo-peek__img"
-                  />
-                ) : (
-                  <span className="sr-mo-peek__fb" />
-                )}
+                <SafeImg
+                  src={imageProxyUrl(next.coverRaw, 't67x67')}
+                  alt=""
+                  className="sr-mo-peek__img"
+                  fallback={<span className="sr-mo-peek__fb" />}
+                />
                 <span className="sr-mo-peek__title">{next.title}</span>
                 <ChevronDownIcon size={14} />
               </button>

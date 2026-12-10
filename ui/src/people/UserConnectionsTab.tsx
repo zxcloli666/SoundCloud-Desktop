@@ -13,6 +13,7 @@ import {
   imageProxyUrl,
   LockIcon,
   RefreshIcon,
+  SafeImg,
   Skeleton,
   UsersIcon,
   VirtualGrid,
@@ -33,22 +34,21 @@ const ConnectionCard = memo(function ConnectionCard({
       className="usr-conn-card"
     >
       <span className="usr-conn-card__av">
-        {src ? (
-          <img
-            src={src}
-            alt=""
-            width={76}
-            height={76}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="usr-conn-card__img"
-          />
-        ) : (
-          <span className="usr-conn-card__init" aria-hidden="true">
-            {user.username.slice(0, 2).toUpperCase()}
-          </span>
-        )}
+        <SafeImg
+          src={src}
+          alt=""
+          width={76}
+          height={76}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="usr-conn-card__img"
+          fallback={
+            <span className="usr-conn-card__init" aria-hidden="true">
+              {user.username.slice(0, 2).toUpperCase()}
+            </span>
+          }
+        />
       </span>
       <p className="usr-conn-card__name">{user.username}</p>
       {user.followers != null && (

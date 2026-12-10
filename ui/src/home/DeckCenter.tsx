@@ -1,9 +1,9 @@
-import { type MouseEventHandler, memo, type ReactNode, useState } from 'react';
+import { type MouseEventHandler, memo, type ReactNode } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { PlayerZone } from '../player/PlayerZones';
 import { navigate } from '../router';
-import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon } from '../ui';
+import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, SafeImg } from '../ui';
 import { DeckScene } from './scene/DeckScene';
 import './DeckCenter.css';
 
@@ -108,8 +108,6 @@ export const DeckCover = memo(function DeckCover() {
     sameCover,
   );
   const src = imageProxyUrl(info.coverRaw, 't500x500');
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const failed = failedSrc === src;
 
   return (
     <DeckFrame>
@@ -122,20 +120,17 @@ export const DeckCover = memo(function DeckCover() {
         }
         className="dk-cover"
       >
-        {src && !failed ? (
-          <img
-            key={src}
-            src={src}
-            alt=""
-            draggable={false}
-            onError={() => setFailedSrc(src)}
-            className="dk-cover__img"
-          />
-        ) : (
-          <span className="dk-cover__fb" aria-hidden="true">
-            <MusicNoteIcon size={52} />
-          </span>
-        )}
+        <SafeImg
+          src={src}
+          alt=""
+          draggable={false}
+          className="dk-cover__img"
+          fallback={
+            <span className="dk-cover__fb" aria-hidden="true">
+              <MusicNoteIcon size={52} />
+            </span>
+          }
+        />
       </button>
     </DeckFrame>
   );
@@ -191,7 +186,7 @@ const MosaicTile = memo(function MosaicTile({ urn }: { urn: string | null }) {
   const src = imageProxyUrl(raw, 't300x300');
   return (
     <span className="dk-mosaic__cell">
-      {src && <img src={src} alt="" draggable={false} className="dk-mosaic__img" />}
+      <SafeImg src={src} alt="" draggable={false} className="dk-mosaic__img" />
     </span>
   );
 });

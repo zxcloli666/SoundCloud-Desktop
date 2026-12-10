@@ -1,0 +1,213 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { after, before, test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createUiVite, uiPath } from './harness.mjs';
+
+let vite;
+
+before(async () => {
+  vite = await createUiVite();
+});
+
+after(async () => {
+  await vite.close();
+});
+
+function collectSourceFiles(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...collectSourceFiles(full));
+    } else if (entry.name.endsWith('.tsx') || entry.name.endsWith('.ts')) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+test('SafeImg renders img with forwarded props and renders fallback when src is empty', async () => {
+  const { SafeImg } = await vite.ssrLoadModule('/src/ui/SafeImg.tsx');
+
+  const withSrc = renderToStaticMarkup(
+    createElement(SafeImg, {
+      src: '/m/img/test',
+      alt: 'Cover',
+      className: 'demo-img',
+      loading: 'lazy',
+      decoding: 'async',
+      draggable: false,
+      width: 64,
+      height: 64,
+      fallback: createElement('span', { className: 'demo-fb' }, 'FB'),
+    }),
+  );
+  assert.match(withSrc, /<img\b/);
+  assert.match(withSrc, /src="\/m\/img\/test"/);
+  assert.match(withSrc, /alt="Cover"/);
+  assert.match(withSrc, /class="demo-img"/);
+  assert.match(withSrc, /loading="lazy"/);
+  assert.match(withSrc, /decoding="async"/);
+  assert.match(withSrc, /draggable="false"/);
+  assert.match(withSrc, /width="64"/);
+  assert.match(withSrc, /height="64"/);
+  assert.doesNotMatch(withSrc, /demo-fb/);
+
+  const withNull = renderToStaticMarkup(
+    createElement(SafeImg, {
+      src: null,
+      alt: '',
+      fallback: createElement('span', { className: 'demo-fb' }, 'FB'),
+    }),
+  );
+  assert.doesNotMatch(withNull, /<img\b/);
+  assert.match(withNull, /demo-fb/);
+
+  const withEmptyAndNoFallback = renderToStaticMarkup(createElement(SafeImg, { src: '', alt: '' }));
+  assert.equal(withEmptyAndNoFallback, '');
+});
+
+test('SafeImg switches to fallback on error, recovers on src change, and resets on load', async () => {
+  const statefulVite = await createUiVite([
+    {
+      name: 'hook-safe-img-state',
+      enforce: 'pre',
+      transform(code, id) {
+        if (!id.endsWith('/src/ui/SafeImg.tsx')) return null;
+        return code.replace("from 'react'", "from 'virtual:safe-img-react'");
+      },
+      resolveId(source) {
+        if (source === 'virtual:safe-img-react') return '\0virtual:safe-img-react';
+        return null;
+      },
+      load(id) {
+        if (id === '\0virtual:safe-img-react') {
+          return `export function useState(initial) {
+            const box = globalThis.__safeImgStateBox;
+            if (!box.ready) {
+              box.value = initial;
+              box.ready = true;
+            }
+            return [box.value, (next) => { box.value = typeof next === 'function' ? next(box.value) : next; }];
+          }`;
+        }
+        return null;
+      },
+    },
+  ]);
+
+  try {
+    globalThis.__safeImgStateBox = { ready: false, value: null };
+    const { SafeImg } = await statefulVite.ssrLoadModule('/src/ui/SafeImg.tsx');
+    const fallback = createElement('span', { className: 'fb' }, 'fallback');
+    let errorCalls = 0;
+    let loadCalls = 0;
+
+    const first = SafeImg({
+      src: 'https://bad.example/cover1.jpg',
+      alt: '',
+      fallback,
+      onError: () => {
+        errorCalls += 1;
+      },
+      onLoad: () => {
+        loadCalls += 1;
+      },
+    });
+    assert.equal(first.type, 'img');
+    assert.equal(first.props.src, 'https://bad.example/cover1.jpg');
+
+    first.props.onError({ type: 'error' });
+    assert.equal(errorCalls, 1);
+
+    const afterError = SafeImg({
+      src: 'https://bad.example/cover1.jpg',
+      alt: '',
+      fallback,
+    });
+    assert.equal(afterError.props.children, fallback);
+
+    const recovered = SafeImg({
+      src: 'https://good.example/cover2.jpg',
+      alt: '',
+      fallback,
+      onLoad: () => {
+        loadCalls += 1;
+      },
+    });
+    assert.equal(recovered.type, 'img');
+    assert.equal(recovered.props.src, 'https://good.example/cover2.jpg');
+
+    recovered.props.onLoad({ type: 'load' });
+    assert.equal(loadCalls, 1);
+
+    const retriedOld = SafeImg({
+      src: 'https://bad.example/cover1.jpg',
+      alt: '',
+      fallback,
+    });
+    assert.equal(retriedOld.type, 'img');
+    assert.equal(retriedOld.props.src, 'https://bad.example/cover1.jpg');
+  } finally {
+    delete globalThis.__safeImgStateBox;
+    await statefulVite.close();
+  }
+});
+
+test('Card, TrackRow, and Avatar render SafeImg and fallback artwork cleanly', async () => {
+  const { Card } = await vite.ssrLoadModule('/src/ui/Card.tsx');
+  const { TrackRow } = await vite.ssrLoadModule('/src/ui/TrackRow.tsx');
+  const { Avatar } = await vite.ssrLoadModule('/src/ui/Avatar.tsx');
+
+  const cardWithCover = renderToStaticMarkup(
+    createElement(Card, { cover: '/m/img/card', title: 'Track A' }),
+  );
+  assert.match(cardWithCover, /<img[^>]+class="ui-card__img"/);
+
+  const cardWithoutCover = renderToStaticMarkup(
+    createElement(Card, { cover: null, title: 'Track B' }),
+  );
+  assert.doesNotMatch(cardWithoutCover, /<img\b/);
+  assert.match(cardWithoutCover, /ui-card__fallback/);
+
+  const rowWithoutCover = renderToStaticMarkup(
+    createElement(TrackRow, { cover: null, title: 'Row A', onPlay: () => {} }),
+  );
+  assert.doesNotMatch(rowWithoutCover, /<img\b/);
+  assert.match(rowWithoutCover, /ui-trow__fallback/);
+
+  const avatarWithoutSrc = renderToStaticMarkup(
+    createElement(Avatar, { src: null, alt: 'Daft Punk' }),
+  );
+  assert.doesNotMatch(avatarWithoutSrc, /<img\b/);
+  assert.match(avatarWithoutSrc, /ui-avatar__fallback[^>]*>DP</);
+});
+
+test('DiscordCard proxies external Discord avatar URLs through /m/img/', async () => {
+  const { imageProxyUrl } = await vite.ssrLoadModule('/src/ui/media.ts');
+  const raw = 'https://cdn.discordapp.com/avatars/123456/abcdef.webp?size=128';
+  const proxied = imageProxyUrl(raw);
+  assert.ok(proxied?.startsWith('/m/img/'));
+  const decoded = JSON.parse(atob(decodeURIComponent(proxied.slice('/m/img/'.length))));
+  assert.equal(decoded[0], raw);
+  assert.equal(decoded[1], 'https://images.scnative.dev');
+
+  const source = readFileSync(uiPath('src/star/ManageCards.tsx'), 'utf8');
+  assert.match(source, /src=\{imageProxyUrl\(discord\?\.avatar_url\)\}/);
+});
+
+test('no raw img tags remain outside ui/src/chat and SafeImg', () => {
+  const srcRoot = uiPath('src');
+  const files = collectSourceFiles(srcRoot);
+  const offenders = [];
+  for (const file of files) {
+    const rel = relative(srcRoot, file);
+    if (rel.startsWith('chat/') || rel === 'ui/SafeImg.tsx') continue;
+    const text = readFileSync(file, 'utf8');
+    if (/<img\b/.test(text)) offenders.push(rel);
+  }
+  assert.deepEqual(offenders, []);
+});

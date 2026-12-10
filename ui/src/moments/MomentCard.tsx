@@ -12,6 +12,7 @@ import {
   PauseIcon,
   PlayIcon,
   PlaylistAddIcon,
+  SafeImg,
   TrackHeartButton,
   VideoLoadMark,
   VideoSlot,
@@ -102,13 +103,18 @@ export const MomentCard = memo(function MomentCard({
     <article data-ui="moment-card" className="mo-card">
       <div className="mo-card__layout">
         <button type="button" className="mo-cover" aria-label={t('moPlay')} onClick={onToggle}>
-          {cover ? (
-            <img src={cover} alt="" decoding="async" draggable={false} className="mo-cover__img" />
-          ) : (
-            <span className="mo-cover__fb">
-              <MusicNoteIcon size={44} />
-            </span>
-          )}
+          <SafeImg
+            src={cover}
+            alt=""
+            decoding="async"
+            draggable={false}
+            className="mo-cover__img"
+            fallback={
+              <span className="mo-cover__fb">
+                <MusicNoteIcon size={44} />
+              </span>
+            }
+          />
           <VideoSlot host="moments" active={card.hasVideo} />
           <CoverOverlay urn={card.urn} loading={card.loading} failed={card.failed} />
           <VideoLoadMark host="moments" className="mo-cover__vload" />

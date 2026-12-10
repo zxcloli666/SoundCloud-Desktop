@@ -14,6 +14,7 @@ import {
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
+  SafeImg,
   TrackRating,
 } from '../ui';
 import './TrackSleeve.css';
@@ -62,11 +63,13 @@ const RelatedTrackRow = memo(function RelatedTrackRow({
         onClick={onPlay}
         className="tr-rel-row__art"
       >
-        {cover ? (
-          <img src={cover} alt="" loading="lazy" decoding="async" />
-        ) : (
-          <MusicNoteIcon size={16} />
-        )}
+        <SafeImg
+          src={cover}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          fallback={<MusicNoteIcon size={16} />}
+        />
         <span data-scheme="dark" className="tr-rel-row__ov">
           {isPlaying ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
         </span>

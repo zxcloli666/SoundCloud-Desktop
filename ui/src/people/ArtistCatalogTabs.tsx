@@ -10,6 +10,7 @@ import {
   GlobeIcon,
   imageProxyUrl,
   RefreshIcon,
+  SafeImg,
   Skeleton,
   UsersIcon,
 } from '../ui';
@@ -39,11 +40,14 @@ const AlbumTile = memo(function AlbumTile({ album }: { album: ArtistAlbumCardIte
       className="art-album-card"
     >
       <div className="art-album-card__art">
-        {cover ? (
-          <img src={cover} alt={album.title} loading="lazy" decoding="async" draggable={false} />
-        ) : (
-          <DiscIcon size={34} />
-        )}
+        <SafeImg
+          src={cover}
+          alt={album.title}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          fallback={<DiscIcon size={34} />}
+        />
         <span data-scheme="dark" className="art-album-card__kind">
           {kindLabel}
         </span>

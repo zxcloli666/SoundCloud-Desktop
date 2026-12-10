@@ -40,7 +40,10 @@ const ComposerInner = memo(function ComposerInner({
   const gated = isHardGate(compose?.hint ?? null);
 
   useLayoutEffect(() => {
-    if (gated) return;
+    if (gated) {
+      lastRevRef.current = -1;
+      return;
+    }
     const el = areaRef.current;
     if (!el || rev === undefined || composeText === undefined || composeCaret === undefined) return;
     if (rev === lastRevRef.current) return;

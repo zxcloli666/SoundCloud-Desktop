@@ -2,7 +2,7 @@ import { type CSSProperties, memo } from 'react';
 import { useSlice } from '../core';
 import type { AmbientSceneView, GlowSceneView } from '../core/gen/rpc';
 import { usePathname } from '../router';
-import { imageProxyUrl, useReducedMotion } from '../ui';
+import { imageProxyUrl, SafeImg, useReducedMotion } from '../ui';
 import './BackgroundLayers.css';
 
 type WallView = {
@@ -51,7 +51,7 @@ export const WallpaperLayer = memo(function WallpaperLayer() {
   const vignetteAlpha = (0.4 + wall.opacity * 0.45).toFixed(3);
   return (
     <div className="sh-wall" aria-hidden="true">
-      <img
+      <SafeImg
         src={wall.url}
         alt=""
         className="sh-wall__img"

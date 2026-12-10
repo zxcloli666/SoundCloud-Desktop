@@ -11,9 +11,12 @@ export const MotionImage = memo(function MotionImage({
 }) {
   const visible = usePageVisible();
   const calm = useCalmMotion();
-  const [ready, setReady] = useState(false);
+  const [readySrc, setReadySrc] = useState<string | null>(null);
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
 
-  if (!visible || calm) return null;
+  if (!visible || calm || brokenSrc === src) return null;
+
+  const ready = readySrc === src;
 
   return (
     <img
@@ -23,7 +26,8 @@ export const MotionImage = memo(function MotionImage({
       aria-hidden="true"
       draggable={false}
       decoding="async"
-      onLoad={() => setReady(true)}
+      onLoad={() => setReadySrc(src)}
+      onError={() => setBrokenSrc(src)}
       className={cover ? 'ch-motion-img is-cover' : 'ch-motion-img is-contain'}
       style={{ opacity: ready ? 1 : 0 }}
     />

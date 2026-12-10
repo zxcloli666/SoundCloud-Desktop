@@ -1,10 +1,18 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { RoomSuggestTrackView } from '../../core/gen/rpc';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
-import { imageProxyUrl, ListPlusIcon, LoaderIcon, SearchIcon } from '../../ui';
+import { imageProxyUrl, ListPlusIcon, LoaderIcon, MusicNoteIcon, SearchIcon } from '../../ui';
 import { RoomPopover } from './RoomPopover';
+
+const SuggestThumb = memo(function SuggestThumb({ src }: { src: string | null }) {
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  if (!src || brokenSrc === src) {
+    return <MusicNoteIcon size={14} />;
+  }
+  return <img src={src} alt="" decoding="async" onError={() => setBrokenSrc(src)} />;
+});
 
 const SuggestSearch = memo(function SuggestSearch() {
   const t = useT();
@@ -54,7 +62,7 @@ const SuggestSearch = memo(function SuggestSearch() {
               className="ch-rm-sug-row"
             >
               <span className="ch-rm-sug-row__art">
-                {cover && <img src={cover} alt="" decoding="async" />}
+                <SuggestThumb src={cover} />
               </span>
               <span className="ch-rm-sug-row__meta">
                 <span className="ch-rm-sug-row__title">{track.title}</span>

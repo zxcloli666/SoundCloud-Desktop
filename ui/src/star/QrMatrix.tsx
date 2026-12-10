@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 import type { PayQrMatrix } from '../core/gen/rpc';
+import { SafeImg } from '../ui';
 
 const PNG_PREFIX = 'data:image/png;base64,';
 
@@ -41,23 +42,28 @@ export const QrBox = memo(function QrBox({
     );
   }
 
+  const svgFallback = matrix ? (
+    <svg
+      width={size}
+      height={size}
+      viewBox={`-2 -2 ${matrix.size + 4} ${matrix.size + 4}`}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <path d={path} fill="#111114" />
+    </svg>
+  ) : null;
+
   return (
     <div className="sp-qr" style={{ width: size + 24, height: size + 24 }}>
-      {safePng ? (
-        <img src={safePng} alt="" width={size} height={size} draggable={false} />
-      ) : (
-        matrix && (
-          <svg
-            width={size}
-            height={size}
-            viewBox={`-2 -2 ${matrix.size + 4} ${matrix.size + 4}`}
-            shapeRendering="crispEdges"
-            aria-hidden="true"
-          >
-            <path d={path} fill="#111114" />
-          </svg>
-        )
-      )}
+      <SafeImg
+        src={safePng}
+        alt=""
+        width={size}
+        height={size}
+        draggable={false}
+        fallback={svgFallback}
+      />
     </div>
   );
 });

@@ -15,6 +15,7 @@ import {
   LibraryIcon,
   PauseIcon,
   PlayIcon,
+  SafeImg,
   SaveCollectionMenu,
   ShuffleIcon,
   SparklesIcon,
@@ -153,13 +154,17 @@ export const AlbumHeroSection = memo(function AlbumHeroSection() {
           <div className={hero.hasStar ? 'alb-cover is-star' : 'alb-cover'}>
             {hero.hasStar && <div className="alb-cover__ring" aria-hidden="true" />}
             <div className="alb-cover__frame" data-ui="artwork">
-              {cover ? (
-                <img src={cover} alt={hero.title} decoding="async" className="alb-cover__img" />
-              ) : (
-                <div className="alb-cover__fallback">
-                  <DiscIcon size={44} />
-                </div>
-              )}
+              <SafeImg
+                src={cover}
+                alt={hero.title}
+                decoding="async"
+                className="alb-cover__img"
+                fallback={
+                  <div className="alb-cover__fallback">
+                    <DiscIcon size={44} />
+                  </div>
+                }
+              />
             </div>
           </div>
         }

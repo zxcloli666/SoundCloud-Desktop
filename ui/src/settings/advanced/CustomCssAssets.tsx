@@ -2,7 +2,7 @@ import { memo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { CssAssetItem } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { CheckIcon, CloseIcon } from '../../ui';
+import { CheckIcon, CloseIcon, ImageIcon, SafeImg } from '../../ui';
 import { SettingsButton, SettingsRow } from '../primitives';
 
 const EMPTY_ASSETS: CssAssetItem[] = [];
@@ -50,10 +50,25 @@ export const CustomCssAssets = memo(function CustomCssAssets() {
                   background: 'var(--set-well)',
                 }}
               >
-                <img
+                <SafeImg
                   src={asset.url}
                   alt={asset.name}
                   style={{ width: 32, height: 32, borderRadius: 6, objectFit: 'cover' }}
+                  fallback={
+                    <span
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 6,
+                        display: 'inline-grid',
+                        placeItems: 'center',
+                        background: 'rgb(var(--ink) / 0.06)',
+                      }}
+                      aria-hidden="true"
+                    >
+                      <ImageIcon size={14} />
+                    </span>
+                  }
                 />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div className="set-truncate" style={{ fontSize: 12.5 }}>

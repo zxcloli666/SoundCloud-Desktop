@@ -21,6 +21,7 @@ import {
   MiniPlayerIcon,
   MoonIcon,
   RefreshIcon,
+  SafeImg,
   SunIcon,
 } from '../ui';
 import { ActivityIndicator } from './ActivityIndicator';
@@ -39,12 +40,13 @@ const Brand = memo(function Brand() {
 
   return (
     <div className="sh-brand">
-      <img
+      <SafeImg
         src={`/m/app_icon/current?v=${iconVersion}`}
         alt="SoundCloud"
         draggable={false}
         data-ui="brand"
         className="sh-brand__img"
+        fallback={<span data-ui="brand" className="sh-brand__img" aria-hidden="true" />}
       />
       <span className={collapsed ? 'sh-brand__name is-collapsed' : 'sh-brand__name'}>
         SoundCloud

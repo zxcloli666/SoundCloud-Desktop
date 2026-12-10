@@ -13,6 +13,7 @@ import {
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
+  SafeImg,
   Skeleton,
   TrackRating,
   VirtualList,
@@ -61,20 +62,19 @@ const DislikedTrackRow = memo(function DislikedTrackRow({
         aria-label={playing ? t('pause') : t('play')}
         className="lib-hrow__art"
       >
-        {cover ? (
-          <img
-            src={cover}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="lib-hrow__img"
-          />
-        ) : (
-          <span className="lib-hrow__fallback" aria-hidden="true">
-            <MusicNoteIcon size={14} />
-          </span>
-        )}
+        <SafeImg
+          src={cover}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="lib-hrow__img"
+          fallback={
+            <span className="lib-hrow__fallback" aria-hidden="true">
+              <MusicNoteIcon size={14} />
+            </span>
+          }
+        />
         <span data-scheme="dark" className={playing ? 'lib-hrow__ov is-playing' : 'lib-hrow__ov'}>
           {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
         </span>

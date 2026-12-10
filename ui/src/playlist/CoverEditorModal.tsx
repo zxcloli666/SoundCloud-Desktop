@@ -4,6 +4,7 @@ import {
   Button,
   ImagePlusIcon,
   Modal,
+  SafeImg,
   Slider,
   TriangleAlertIcon,
   ZoomInIcon,
@@ -136,7 +137,7 @@ function CoverStage({
         }
       }}
     >
-      <img
+      <SafeImg
         ref={imgRef}
         src={source.url}
         alt=""

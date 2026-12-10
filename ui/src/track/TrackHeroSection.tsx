@@ -12,6 +12,7 @@ import {
   imageProxyUrl,
   PauseIcon,
   PlayIcon,
+  SafeImg,
   TrackRating,
   VideoLoadMark,
   VideoSlot,
@@ -64,13 +65,17 @@ const TrackCover = memo(function TrackCover({
       onContextMenu={urn ? (e) => openTrackMenu(e, { urn, surface: 'track' }) : undefined}
       className={videoOpaque && isCurrent ? 'tr-cover is-video-live' : 'tr-cover'}
     >
-      {src ? (
-        <img src={src} alt={title} draggable={false} className="tr-cover__img" />
-      ) : (
-        <span className="tr-cover__fallback" aria-hidden="true">
-          <DiscIcon size={64} />
-        </span>
-      )}
+      <SafeImg
+        src={src}
+        alt={title}
+        draggable={false}
+        className="tr-cover__img"
+        fallback={
+          <span className="tr-cover__fallback" aria-hidden="true">
+            <DiscIcon size={64} />
+          </span>
+        }
+      />
       {hasVideo && (
         <div
           data-ui="track-cover-video"

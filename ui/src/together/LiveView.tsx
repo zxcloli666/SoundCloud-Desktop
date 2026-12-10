@@ -12,6 +12,7 @@ import {
   FlagIcon,
   GlobeIcon,
   PowerIcon,
+  SafeImg,
   Segmented,
   type SegmentedOption,
   Switch,
@@ -163,7 +164,7 @@ const LiveBackdrop = memo(function LiveBackdrop() {
   if (!bgImage) return null;
   return (
     <div className="tg-live__bg" aria-hidden="true">
-      <img src={bgImage} alt="" draggable={false} decoding="async" />
+      <SafeImg src={bgImage} alt="" draggable={false} decoding="async" />
       <span className="tg-live__scrim" />
     </div>
   );

@@ -45,6 +45,9 @@ impl MiniPlayerState {
             self.sync_and_paint(proxy, host);
             return;
         }
+        if matches!(event, SurfaceEvent::Input(SurfaceInput::Focused(false))) {
+            self.overlay_drag = None;
+        }
         if let Some(surface) = self.surface.as_mut()
             && step_overlay_drag(
                 &mut self.overlay_drag,
@@ -99,6 +102,9 @@ impl MiniPlayerState {
             waveform_bars: wf_bars,
         };
         let model = MiniPlayerModel::from_store(host.app().store(), now_epoch_ms(), &rt);
+        if model.mode != self.track.mode || model.click_through != self.track.click_through {
+            self.overlay_drag = None;
+        }
         if let Some(surface) = self.surface.as_mut() {
             self.paint.sync_theme(surface, host, &model);
             let metrics =

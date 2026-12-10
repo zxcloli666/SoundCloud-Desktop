@@ -54,8 +54,9 @@
 
 .ch-page {
   position: relative;
-  height: calc(100vh - 38px - var(--dock-height));
-  min-height: 400px;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
   width: 100%;
   overflow: hidden;
 }

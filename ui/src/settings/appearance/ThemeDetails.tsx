@@ -11,6 +11,7 @@ import {
   Modal,
   PinIcon,
   RotateCcwIcon,
+  SafeImg,
   Switch,
   TrashIcon,
 } from '../../ui';
@@ -27,18 +28,20 @@ export const ThemeDetails = memo(function ThemeDetails({
   onClose: () => void;
 }) {
   const t = useT();
-  const [failed, setFailed] = useState(false);
-  const [miniFailed, setMiniFailed] = useState(false);
-  const [miniGameFailed, setMiniGameFailed] = useState(false);
+  const [miniFailedUrl, setMiniFailedUrl] = useState<string | null>(null);
+  const [miniGameFailedUrl, setMiniGameFailedUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (item?.font) void loadBundledFont(item.font);
   }, [item?.font]);
 
   if (!item) return null;
-  const preview = !failed ? item.previewUrl : null;
-  const miniNormal = !miniFailed ? item.miniPreviewUrl : null;
-  const miniGame = !miniGameFailed ? item.miniPreviewGameUrl : null;
+  const miniNormal =
+    item.miniPreviewUrl && miniFailedUrl !== item.miniPreviewUrl ? item.miniPreviewUrl : null;
+  const miniGame =
+    item.miniPreviewGameUrl && miniGameFailedUrl !== item.miniPreviewGameUrl
+      ? item.miniPreviewGameUrl
+      : null;
   const canApply = !busy && item.canApply;
   const shownVersion = item.installedVersion ?? item.version;
 
@@ -57,14 +60,17 @@ export const ThemeDetails = memo(function ThemeDetails({
       onClose={onClose}
     >
       <div className="ap-modal-hero">
-        {preview ? (
-          <img src={preview} alt="" decoding="async" onError={() => setFailed(true)} />
-        ) : (
-          <ThemeSwatch
-            accent={item.accent ?? '#ffffff'}
-            background={item.background ?? '#0b0b0e'}
-          />
-        )}
+        <SafeImg
+          src={item.previewUrl}
+          alt=""
+          decoding="async"
+          fallback={
+            <ThemeSwatch
+              accent={item.accent ?? '#ffffff'}
+              background={item.background ?? '#0b0b0e'}
+            />
+          }
+        />
         <button
           type="button"
           className="ap-modal-close"
@@ -129,12 +135,12 @@ export const ThemeDetails = memo(function ThemeDetails({
               {miniNormal && (
                 <div className="ap-modal-mini-card">
                   <div className="ap-modal-mini-frame">
-                    <img
+                    <SafeImg
                       src={miniNormal}
                       alt={t('apThemesMiniPreviewNormal')}
                       decoding="async"
                       draggable={false}
-                      onError={() => setMiniFailed(true)}
+                      onError={() => setMiniFailedUrl(miniNormal)}
                     />
                   </div>
                   <span className="ap-modal-mini-label">{t('apThemesMiniPreviewNormal')}</span>
@@ -143,12 +149,12 @@ export const ThemeDetails = memo(function ThemeDetails({
               {miniGame && (
                 <div className="ap-modal-mini-card">
                   <div className="ap-modal-mini-frame">
-                    <img
+                    <SafeImg
                       src={miniGame}
                       alt={t('apThemesMiniPreviewGame')}
                       decoding="async"
                       draggable={false}
-                      onError={() => setMiniGameFailed(true)}
+                      onError={() => setMiniGameFailedUrl(miniGame)}
                     />
                   </div>
                   <span className="ap-modal-mini-label">{t('apThemesMiniPreviewGame')}</span>

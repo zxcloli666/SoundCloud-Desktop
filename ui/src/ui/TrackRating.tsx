@@ -5,6 +5,7 @@ import './TrackRating.css';
 
 export type TrackRatingProps = {
   rating?: RatingData | null;
+  quality?: string | null;
   hasVideo?: boolean;
   onArt?: boolean;
   dataUi?: 'track-rating' | 'player-rating';
@@ -25,19 +26,20 @@ function tierCode(tier: RatingData['tier']): string | null {
 
 export const TrackRating = memo(function TrackRating({
   rating,
+  quality,
   hasVideo = false,
   onArt = false,
   dataUi = 'track-rating',
 }: TrackRatingProps) {
   const code = rating ? tierCode(rating.tier) : null;
-  const quality = rating?.quality ?? null;
-  if (!code && !hasVideo && !quality) return null;
+  const resolvedQuality = rating?.quality ?? quality ?? null;
+  if (!code && !hasVideo && !resolvedQuality) return null;
 
   return (
     <span
       data-ui={dataUi}
       data-tier={rating?.tier}
-      data-hq={quality ?? undefined}
+      data-hq={resolvedQuality ?? undefined}
       data-video={hasVideo ? 'true' : undefined}
       data-scheme={onArt ? 'dark' : undefined}
       className={onArt ? 'ui-rating is-art' : 'ui-rating'}
@@ -47,7 +49,7 @@ export const TrackRating = memo(function TrackRating({
           <FilmIcon size={10} />
         </span>
       )}
-      {quality && <span className="ui-rating__q">{quality.toUpperCase()}</span>}
+      {resolvedQuality && <span className="ui-rating__q">{resolvedQuality.toUpperCase()}</span>}
       {code && <span className="ui-rating__tier">{code}</span>}
     </span>
   );

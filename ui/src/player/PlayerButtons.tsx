@@ -76,15 +76,19 @@ const QualityBadgeBtn = memo(function QualityBadgeBtn() {
       </div>
     );
   }
-  if (!info.quality && !info.rating && !info.hasVideo) return null;
+  const hasTier =
+    info.rating?.tier === 'analyzed' ||
+    info.rating?.tier === 'cached' ||
+    info.rating?.tier === 'failed';
+  if (!info.quality && !info.rating?.quality && !hasTier && !info.hasVideo) return null;
   return (
     <div data-ui="player-quality" className="npb-qual-wrap">
-      {info.quality && (
-        <span className={info.quality === 'sq' ? 'npb-qual' : 'npb-qual is-hi'}>
-          {info.quality.toUpperCase()}
-        </span>
-      )}
-      <TrackRating rating={info.rating} hasVideo={info.hasVideo} dataUi="player-rating" />
+      <TrackRating
+        rating={info.rating}
+        quality={info.quality}
+        hasVideo={info.hasVideo}
+        dataUi="player-rating"
+      />
     </div>
   );
 });

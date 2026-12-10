@@ -1,5 +1,6 @@
 import { memo, useId, useRef } from 'react';
 import { useSlice } from '../core';
+import { SafeImg } from '../ui';
 import { MARKS } from './avatars';
 import { SPEECH, useLevelDrive } from './level';
 import type { VoiceInfo } from './voices';
@@ -58,7 +59,13 @@ export const VoiceAvatar = memo(function VoiceAvatar({
         >
           {voice.image ? (
             <>
-              <img src={voice.image} alt="" draggable={false} className="vx-avatar__img" />
+              <SafeImg
+                src={voice.image}
+                alt=""
+                draggable={false}
+                className="vx-avatar__img"
+                fallback={<Mark uid={uid} idle={perf === 'beauty'} />}
+              />
               <span aria-hidden="true" className="vx-avatar__inset" />
             </>
           ) : (

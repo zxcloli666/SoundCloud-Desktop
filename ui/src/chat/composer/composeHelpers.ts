@@ -2,11 +2,15 @@ import type { ChatCompose, ChatMsg, ChatThread } from '../../core/gen/rpc';
 import * as store from '../../core/store';
 
 const MAX_HEIGHT = 156;
+const MIN_HEIGHT = 28;
 
 export function syncHeight(el: HTMLTextAreaElement) {
-  el.style.height = '0px';
-  const next = el.value.length > 0 ? Math.min(MAX_HEIGHT, Math.max(24, el.scrollHeight)) : 24;
+  el.style.overflowY = 'hidden';
+  el.style.height = 'auto';
+  const rawHeight = el.scrollHeight;
+  const next = Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, rawHeight));
   el.style.height = `${next}px`;
+  el.style.overflowY = rawHeight > MAX_HEIGHT ? 'auto' : 'hidden';
 }
 
 function sameMention(a: ChatCompose['mention'], b: ChatCompose['mention']): boolean {

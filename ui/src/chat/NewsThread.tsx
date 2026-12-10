@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { NewsAction, NewsMessage } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
@@ -9,6 +9,20 @@ import { ConversationAvatar } from './ConversationAvatar';
 import { formatRowTime } from './format';
 
 const EMPTY_ITEMS: ReadonlyArray<NewsMessage> = [];
+
+const NewsMediaImg = memo(function NewsMediaImg({ src, alt }: { src: string; alt: string }) {
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  if (!src || brokenSrc === src) return null;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="ch-news-card__img"
+      decoding="async"
+      onError={() => setBrokenSrc(src)}
+    />
+  );
+});
 
 const NewsFeedItem = memo(function NewsFeedItem({ item }: { item: NewsMessage }) {
   const lang = useLang();
@@ -34,13 +48,7 @@ const NewsFeedItem = memo(function NewsFeedItem({ item }: { item: NewsMessage })
       </div>
       {heroMedia.length > 0 &&
         heroMedia.map((media) => (
-          <img
-            key={media.sha256}
-            src={media.url ?? ''}
-            alt={media.alt ?? ''}
-            className="ch-news-card__img"
-            decoding="async"
-          />
+          <NewsMediaImg key={media.sha256} src={media.url ?? ''} alt={media.alt ?? ''} />
         ))}
       {item.body.length > 0 ? (
         <NewsBody blocks={item.body} />

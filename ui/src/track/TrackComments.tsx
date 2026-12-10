@@ -3,7 +3,15 @@ import { rpc, useSlice } from '../core';
 import type { TrackCommentItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { navigate } from '../router';
-import { formatCount, HeartIcon, MessageCircleIcon, PlayIcon, TrashIcon, VirtualList } from '../ui';
+import {
+  formatCount,
+  HeartIcon,
+  MessageCircleIcon,
+  PlayIcon,
+  SafeImg,
+  TrashIcon,
+  VirtualList,
+} from '../ui';
 import { RichText } from './RichText';
 import { CommentComposer } from './TrackComposer';
 import './TrackComments.css';
@@ -65,22 +73,21 @@ const CommentRow = memo(function CommentRow({
           className="tr-cmt__av"
           aria-label={item.authorName}
         >
-          {item.authorAvatarProxy ? (
-            <img
-              src={item.authorAvatarProxy}
-              alt=""
-              width={34}
-              height={34}
-              decoding="async"
-              loading="lazy"
-              draggable={false}
-              className="tr-cmt__img"
-            />
-          ) : (
-            <span className="tr-cmt__init" aria-hidden="true">
-              {item.authorInitials}
-            </span>
-          )}
+          <SafeImg
+            src={item.authorAvatarProxy}
+            alt=""
+            width={34}
+            height={34}
+            decoding="async"
+            loading="lazy"
+            draggable={false}
+            className="tr-cmt__img"
+            fallback={
+              <span className="tr-cmt__init" aria-hidden="true">
+                {item.authorInitials}
+              </span>
+            }
+          />
         </button>
         <div className="tr-cmt__main">
           <div className="tr-cmt__head">

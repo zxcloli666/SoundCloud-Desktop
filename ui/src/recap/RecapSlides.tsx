@@ -3,7 +3,7 @@ import { useSlice } from '../core';
 import type { ListenerKind, RecapSlideKind, RecapSummary } from '../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../i18n';
 import { StarCta } from '../star-moments';
-import { imageProxyUrl } from '../ui';
+import { imageProxyUrl, SafeImg } from '../ui';
 import { RecapShareCard } from './RecapShareCard';
 import './RecapSlides.css';
 
@@ -89,7 +89,9 @@ export const RecapSlide = memo(function RecapSlide({
     return (
       <div className="rc-frame">
         <div className="rc-eyebrow">{t('recapTopArtist')}</div>
-        <div className="rc-artist-art">{cover && <img src={cover} alt="" draggable={false} />}</div>
+        <div className="rc-artist-art">
+          <SafeImg src={cover} alt="" draggable={false} />
+        </div>
         <div className="rc-giant rc-giant--artist">{summary.topArtist.artistName}</div>
         <div className="rc-sub">
           {t('recapPlaysCount', {
@@ -116,7 +118,7 @@ export const RecapSlide = memo(function RecapSlide({
               >
                 <span className="rc-track__num">{i + 1}</span>
                 <span className="rc-track__art">
-                  {cover && <img src={cover} alt="" draggable={false} />}
+                  <SafeImg src={cover} alt="" draggable={false} />
                 </span>
                 <span className="rc-track__meta">
                   <span className="rc-track__title">{track.title}</span>
