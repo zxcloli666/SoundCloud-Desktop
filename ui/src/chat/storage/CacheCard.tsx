@@ -1,7 +1,8 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import { useLang, useT } from '../../i18n';
-import { Button, formatBytes, HardDriveIcon, TrashIcon } from '../../ui';
+import { Button, CircleCheckIcon, formatBytes, HardDriveIcon, LoaderIcon } from '../../ui';
+import { StoragePanelTitle } from './StoragePanelTitle';
 import { shallowEq } from './storageUtils';
 
 export const CacheCard = memo(function CacheCard() {
@@ -23,40 +24,36 @@ export const CacheCard = memo(function CacheCard() {
   );
   if (!cache) return null;
 
-  const val = cache.cacheLoading
-    ? '…'
-    : cache.cacheFailed
-      ? t('chStoCacheFailed')
-      : formatBytes(cache.cacheBytes, lang);
-
   return (
     <section data-ui="chat-storage-cache" className="ch-sto-card">
+      <StoragePanelTitle icon={<HardDriveIcon size={13} />} title={t('chStoCacheTitle')} />
       <div className="ch-sto-cache">
-        <span className="ch-sto-cache__ico">
-          <HardDriveIcon size={18} />
-        </span>
         <div className="ch-sto-cache__copy">
-          <h2 className="ch-sto-card__title">{t('chStoCacheTitle')}</h2>
-          <p className="ch-sto-card__desc">{t('chStoCacheDesc')}</p>
-        </div>
-        <div className="ch-sto-cache__right">
-          <span className="ch-sto-cache__val">{val}</span>
-          {cache.cacheFreed !== null && (
-            <span className="ch-sto-cache__freed">
-              {t('chStoCacheFreed', { size: formatBytes(cache.cacheFreed, lang) })}
-            </span>
+          {cache.cacheFailed ? (
+            <span className="ch-sto-cache__failed">{t('chStoCacheFailed')}</span>
+          ) : cache.cacheLoading ? (
+            <span className="ch-sto-cache__skel" />
+          ) : (
+            <span className="ch-sto-cache__val">{formatBytes(cache.cacheBytes, lang)}</span>
           )}
-          <Button
-            variant="default"
-            size="xs"
-            disabled={cache.cacheClearing || cache.cacheLoading || cache.cacheBytes === 0}
-            icon={<TrashIcon size={12} />}
-            onClick={() => void rpc('ui.chat_storage_cache_clear').catch(() => {})}
-          >
-            {t('chStoCacheClear')}
-          </Button>
+          <span className="ch-sto-cache__desc">{t('chStoCacheDesc')}</span>
         </div>
+        <Button
+          variant="default"
+          size="sm"
+          disabled={cache.cacheClearing || cache.cacheLoading || cache.cacheBytes === 0}
+          icon={cache.cacheClearing ? <LoaderIcon size={12} className="ch-spin" /> : undefined}
+          onClick={() => void rpc('ui.chat_storage_cache_clear').catch(() => {})}
+        >
+          {t('chStoCacheClear')}
+        </Button>
       </div>
+      {cache.cacheFreed !== null && (
+        <div className="ch-sto-cache__freed">
+          <CircleCheckIcon size={13} />
+          <span>{t('chStoCacheFreed', { size: formatBytes(cache.cacheFreed, lang) })}</span>
+        </div>
+      )}
     </section>
   );
 });

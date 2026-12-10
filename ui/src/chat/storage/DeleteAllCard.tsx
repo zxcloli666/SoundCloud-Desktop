@@ -10,15 +10,16 @@ export const DeleteAllCard = memo(function DeleteAllCard() {
   const t = useT();
   const disabled = useSlice('ui.chat_storage_summary', (s) => !(s?.anything ?? false));
   return (
-    <section data-ui="chat-storage-delete-all" className="ch-sto-card is-danger">
+    <section data-ui="chat-storage-danger" className="ch-sto-card is-danger">
       <div className="ch-sto-danger-row">
         <div className="ch-sto-danger-row__copy">
-          <h2 className="ch-sto-card__title">{t('chStoDelAllTitle')}</h2>
-          <p className="ch-sto-card__desc">{t('chStoDelAllHint')}</p>
+          <h2 className="ch-sto-danger-row__title">{t('chStoDelAllTitle')}</h2>
+          <p className="ch-sto-danger-row__hint">{t('chStoDelAllHint')}</p>
         </div>
         <Button
           variant="danger"
           size="sm"
+          data-ui="chat-storage-delete-all-open"
           disabled={disabled}
           icon={<TrashIcon size={13} />}
           onClick={() => void rpc('ui.chat_storage_delete_all_open').catch(() => {})}

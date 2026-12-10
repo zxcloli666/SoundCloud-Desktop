@@ -7,6 +7,7 @@ mod chat_origin_routes;
 mod chat_payloads;
 mod chat_room_data;
 mod chat_storage;
+mod chat_storage_rows;
 mod chat_thread_conv1;
 mod chat_thread_data;
 mod chat_thread_embeds;

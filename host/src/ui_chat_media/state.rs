@@ -4,6 +4,7 @@ use sc_chat::{ChatError, ConvId, Millis, MineOrder};
 use tokio::task::AbortHandle;
 use uuid::Uuid;
 
+use super::conv_look::ConvLook;
 use super::types::{ChatGateNoteView, ChatStorageErrorCode, ChatStorageThumbView, ChatViewerItem};
 
 #[derive(Debug, Clone)]
@@ -77,4 +78,5 @@ pub(crate) struct MediaLocalState {
     pub(crate) last_undo_until: Option<Millis>,
     pub(crate) album_undo_turn: u64,
     pub(crate) last_account: Option<String>,
+    pub(crate) conv_looks: BTreeMap<ConvId, Option<ConvLook>>,
 }

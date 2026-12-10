@@ -15,7 +15,7 @@ use tokio::net::TcpStream;
 use uuid::Uuid;
 
 use super::chat_data::{build_seed, now_ms};
-use super::chat_storage::seed_storage_key_messages;
+use super::chat_storage_rows::seed_messages as seed_storage_messages;
 
 pub const CK: [u8; 32] = [7; 32];
 pub const INC: Uuid = Uuid::from_u128(0x1c);
@@ -242,7 +242,7 @@ pub fn seed_chat_store(chat: &Chat) -> bool {
         return false;
     };
     let mut bundle = build_seed(now_ms());
-    seed_storage_key_messages(now_ms(), &mut bundle.messages);
+    seed_storage_messages(now_ms(), &mut bundle.messages);
     let _ = core.store.set_sync_state(SyncState {
         pos: 0,
         inc: Some(INC),
