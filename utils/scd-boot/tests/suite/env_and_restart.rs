@@ -24,7 +24,7 @@ fn run_helper(name: &str, envs: &[(&str, Option<&str>)]) {
     let exe = std::env::current_exe().unwrap();
     let mut cmd = Command::new(exe);
     cmd.arg("--exact")
-        .arg(name)
+        .arg(format!("env_and_restart::{name}"))
         .arg("--ignored")
         .arg("--nocapture");
     for (key, value) in envs {
@@ -38,10 +38,10 @@ fn run_helper(name: &str, envs: &[(&str, Option<&str>)]) {
         }
     }
     let output = cmd.output().unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        output.status.success(),
-        "helper {name} failed:\nstdout: {}\nstderr: {}",
-        String::from_utf8_lossy(&output.stdout),
+        output.status.success() && stdout.contains("1 passed"),
+        "helper {name} failed:\nstdout: {stdout}\nstderr: {}",
         String::from_utf8_lossy(&output.stderr)
     );
 }
@@ -207,7 +207,7 @@ fn helper_relaunch_parent() {
         SAFE_RENDER_ARG,
         "sc://track/1",
         "--exact",
-        "helper_relaunch_child",
+        "env_and_restart::helper_relaunch_child",
         "--ignored",
     ];
     let plan = RestartPlan {

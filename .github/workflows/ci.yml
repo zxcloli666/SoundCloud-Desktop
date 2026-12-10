@@ -372,7 +372,7 @@ jobs:
 
       - name: Tests
         timeout-minutes: 30
-        run: cargo nextest run --workspace --release --locked --config-file ../../.config/nextest.toml --profile ci --no-fail-fast
+        run: cargo nextest run --workspace --release --locked --profile ci --no-fail-fast
 
       - name: Save targets
         if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}

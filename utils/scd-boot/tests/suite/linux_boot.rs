@@ -82,7 +82,7 @@ fn run_case(case: &str, envs: &[(&str, Option<&str>)]) {
     let mut cmd = Command::new(exe);
     cmd.args([
         "--exact",
-        "boot_state_init_early_and_apply_render_mode_cover_safe_render_wayland_and_software",
+        "linux_boot::boot_state_init_early_and_apply_render_mode_cover_safe_render_wayland_and_software",
         "--nocapture",
     ]);
     cmd.env(CASE_ENV, case);
@@ -97,10 +97,10 @@ fn run_case(case: &str, envs: &[(&str, Option<&str>)]) {
         }
     }
     let output = cmd.output().unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        output.status.success(),
-        "case {case} failed:\nstdout: {}\nstderr: {}",
-        String::from_utf8_lossy(&output.stdout),
+        output.status.success() && stdout.contains("1 passed"),
+        "case {case} failed:\nstdout: {stdout}\nstderr: {}",
         String::from_utf8_lossy(&output.stderr)
     );
 }

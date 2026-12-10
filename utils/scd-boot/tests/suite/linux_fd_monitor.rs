@@ -21,16 +21,16 @@ fn fd_monitor_logs_startup_warn_70pct_and_critical_85pct_pressure_buckets() {
     let output = Command::new(exe)
         .args([
             "--exact",
-            "fd_monitor_logs_startup_warn_70pct_and_critical_85pct_pressure_buckets",
+            "linux_fd_monitor::fd_monitor_logs_startup_warn_70pct_and_critical_85pct_pressure_buckets",
             "--nocapture",
         ])
         .env(CHILD_ENV, "1")
         .output()
         .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        output.status.success(),
-        "fd monitor child failed:\nstdout: {}\nstderr: {}",
-        String::from_utf8_lossy(&output.stdout),
+        output.status.success() && stdout.contains("1 passed"),
+        "fd monitor child failed:\nstdout: {stdout}\nstderr: {}",
         String::from_utf8_lossy(&output.stderr)
     );
 }

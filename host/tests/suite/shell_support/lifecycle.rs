@@ -84,7 +84,7 @@ async fn prepare_restart_persists_state_releases_local_lock_and_relaunches() {
         program: exe,
         args: vec![
             "--exact".to_owned(),
-            "lifecycle::helper_host_relaunch_child".to_owned(),
+            "shell::lifecycle::helper_host_relaunch_child".to_owned(),
             "--ignored".to_owned(),
         ],
     };
