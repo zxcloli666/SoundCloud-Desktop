@@ -1,0 +1,47 @@
+mod common;
+
+mod behavior;
+mod chat_ahead;
+mod chat_app_sound;
+mod chat_args;
+mod chat_away;
+mod chat_catalog;
+mod chat_flow;
+mod chat_lists;
+mod chat_memory;
+mod chat_miniplayer;
+mod chat_news;
+mod chat_patience;
+mod chat_player;
+mod chat_rest;
+mod chat_rounds;
+mod chat_runner;
+mod chat_session;
+mod chat_settings;
+mod chat_social;
+mod chat_stream;
+mod chat_talk;
+mod chat_tools;
+mod chat_turn;
+mod commands;
+mod devices;
+mod engine;
+mod executor;
+mod headset;
+mod heard_and_cancelled;
+mod import;
+mod island;
+mod library;
+mod meter_and_level;
+mod models;
+mod network;
+mod notes_arm;
+mod patch_all_fields;
+#[cfg(unix)]
+mod real;
+#[cfg(target_os = "macos")]
+mod real_macos_permission;
+mod start_and_stop;
+mod ui_port;
+mod ui_port_tools;
+mod voice_settings;

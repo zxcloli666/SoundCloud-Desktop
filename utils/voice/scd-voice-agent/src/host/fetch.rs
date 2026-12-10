@@ -10,6 +10,15 @@ use voice_models::{Fetch, FetchError, Response};
 
 pub const STALL: Duration = Duration::from_secs(20);
 
+fn stall_timeout() -> Duration {
+    std::env::var("SCD_VOICE_FETCH_STALL_MS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+        .filter(|&ms| ms > 0)
+        .map(Duration::from_millis)
+        .unwrap_or(STALL)
+}
+
 pub struct ModelFetch {
     pub net: Net,
     pub rt: Handle,
@@ -34,7 +43,7 @@ impl Fetch for ModelFetch {
         };
         let opened = self
             .rt
-            .block_on(self.net.open(request, STALL))
+            .block_on(self.net.open(request, stall_timeout()))
             .map_err(|failure| FetchError::Network(failure.message))?;
         if opened.status != 200 && opened.status != 206 {
             return Err(FetchError::Status(opened.status));

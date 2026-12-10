@@ -1,0 +1,6 @@
+[profile.ci]
+test-threads = "num-cpus"
+fail-fast = false
+slow-timeout = { period = "15s", terminate-after = 12 }
+status-level = "pass"
+final-status-level = "flaky"
