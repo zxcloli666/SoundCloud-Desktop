@@ -213,9 +213,4 @@ export const fr: Messages = {
   homeScrollNext: 'Défiler vers la droite',
   homeLoadFailed: 'Impossible de charger',
   homePlaysCount: '{count} écoutes',
-  homeBlockRiver: 'Deck de vague',
-  homeBlockShelf: 'Étagère rapide',
-  homeLayoutBlocks: 'Sections de l’accueil',
-  homeLayoutStations: 'Stations de la vague',
-  homeLayoutReset: 'Réinitialiser la mise en page',
 };

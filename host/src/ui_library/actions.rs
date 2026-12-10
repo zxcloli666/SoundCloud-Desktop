@@ -3,17 +3,15 @@ use sc_library::{Library, ListKey, OrderList};
 use sc_rpc::RpcError;
 use sc_settings::{SettingsHandle, TrackSort};
 use scd_settings::{
-    DesktopSettings, DesktopSettingsHandle, LayoutEntry, LayoutScope, resolve_scope, toggle_entry,
+    DesktopSettings, DesktopSettingsHandle, LayoutScope, resolve_scope, toggle_entry,
 };
 
 use super::args::{
     LibraryOrderSection, LibraryRefreshArgs, LibraryRefreshScope, LibraryReorderArgs,
-    LibraryResetOrderArgs, LibrarySectionArgs, LibraryToggleBlockArgs,
+    LibraryResetOrderArgs, LibrarySectionArgs,
 };
 use super::controller::LibraryController;
-use super::layout::{
-    block_wire_id, build_layout_view, read_list, read_slice, section_wire_id, utc_offset_minutes,
-};
+use super::layout::{read_list, read_slice, section_wire_id, utc_offset_minutes};
 use super::types::LibrarySection;
 
 pub async fn more_section(app: App, args: LibrarySectionArgs) -> Result<(), RpcError> {
@@ -72,32 +70,6 @@ pub async fn refresh(app: App, args: LibraryRefreshArgs) -> Result<(), RpcError>
             }
         },
     }
-    Ok(())
-}
-
-pub async fn toggle_block(app: App, args: LibraryToggleBlockArgs) -> Result<(), RpcError> {
-    let layout = build_layout_view(app.store());
-    let entries: Vec<LayoutEntry> = layout
-        .all_blocks
-        .into_iter()
-        .map(|entry| LayoutEntry {
-            id: block_wire_id(entry.id).to_owned(),
-            hidden: if entry.id == args.id {
-                !entry.hidden
-            } else {
-                entry.hidden
-            },
-            zone: None,
-        })
-        .collect();
-    app.state::<DesktopSettingsHandle>()
-        .set_layout(LayoutScope::Library, entries);
-    Ok(())
-}
-
-pub async fn reset_blocks(app: App, _: ()) -> Result<(), RpcError> {
-    app.state::<DesktopSettingsHandle>()
-        .reset_layout(LayoutScope::Library);
     Ok(())
 }
 

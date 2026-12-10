@@ -7,7 +7,7 @@ use scd_settings::{DesktopSettings, LayoutEntry, LayoutScope, resolve_scope};
 pub use super::snap::{
     AuthSnap, CountsSnap, HostsSnap, ListSnap, LocalLibSnap, SyncSnap, read_list, read_slice,
 };
-use super::types::{LibraryHubBlock, LibraryHubBlockEntry, LibraryLayoutView, LibrarySection};
+use super::types::{LibraryHubBlock, LibraryLayoutView, LibrarySection};
 
 pub const BLOCK_ORDER: [LibraryHubBlock; 11] = [
     LibraryHubBlock::Fresh,
@@ -22,22 +22,6 @@ pub const BLOCK_ORDER: [LibraryHubBlock; 11] = [
     LibraryHubBlock::Likes,
     LibraryHubBlock::Dislikes,
 ];
-
-pub fn block_wire_id(id: LibraryHubBlock) -> &'static str {
-    match id {
-        LibraryHubBlock::Fresh => "fresh",
-        LibraryHubBlock::Continue => "continue",
-        LibraryHubBlock::Stats => "stats",
-        LibraryHubBlock::Playlists => "playlists",
-        LibraryHubBlock::LikedPlaylists => "likedPlaylists",
-        LibraryHubBlock::LikedAlbums => "likedAlbums",
-        LibraryHubBlock::Local => "local",
-        LibraryHubBlock::Artists => "artists",
-        LibraryHubBlock::Superlikes => "superlikes",
-        LibraryHubBlock::Likes => "likes",
-        LibraryHubBlock::Dislikes => "dislikes",
-    }
-}
 
 pub fn block_from_wire(raw: &str) -> Option<LibraryHubBlock> {
     match raw {
@@ -85,12 +69,7 @@ pub fn build_layout_view(store: &Store) -> LibraryLayoutView {
     let settings = read_slice::<DesktopSettings>(store, scd_settings::SLICE_KEY);
     let auth = read_slice::<AuthSnap>(store, sc_auth::SLICE_KEY);
     let hosts = read_slice::<HostsSnap>(store, sc_api::HOSTS_KEY);
-    let all_blocks = resolve_blocks(&settings.layouts.library);
-    let blocks = all_blocks
-        .iter()
-        .filter(|e| !e.hidden)
-        .map(|e| e.id)
-        .collect();
+    let blocks = visible_blocks(&settings.layouts.library);
     let quick_pinned = resolve_quick_pinned(&settings.layouts.quick);
     let (username, avatar_raw) = match auth.user {
         Some(u) => (Some(u.username), u.avatar_url),
@@ -104,27 +83,24 @@ pub fn build_layout_view(store: &Store) -> LibraryLayoutView {
         username,
         avatar_raw,
         blocks,
-        all_blocks,
         quick_pinned,
     }
 }
 
-fn resolve_blocks(saved: &[LayoutEntry]) -> Vec<LibraryHubBlockEntry> {
+fn visible_blocks(saved: &[LayoutEntry]) -> Vec<LibraryHubBlock> {
     let mut seen = HashSet::new();
     let mut out = Vec::new();
     for entry in saved {
         if let Some(id) = block_from_wire(&entry.id)
             && seen.insert(id)
+            && !entry.hidden
         {
-            out.push(LibraryHubBlockEntry {
-                id,
-                hidden: entry.hidden,
-            });
+            out.push(id);
         }
     }
     for &id in &BLOCK_ORDER {
         if seen.insert(id) {
-            out.push(LibraryHubBlockEntry { id, hidden: false });
+            out.push(id);
         }
     }
     out

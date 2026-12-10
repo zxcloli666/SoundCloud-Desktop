@@ -213,9 +213,4 @@ export const ko: Messages = {
   homeScrollNext: '오른쪽으로 스크롤',
   homeLoadFailed: '불러올 수 없습니다',
   homePlaysCount: '재생 {count}회',
-  homeBlockRiver: '웨이브 덱',
-  homeBlockShelf: '빠른 선반',
-  homeLayoutBlocks: '홈 섹션',
-  homeLayoutStations: '웨이브 스테이션',
-  homeLayoutReset: '레이아웃 초기화',
 };

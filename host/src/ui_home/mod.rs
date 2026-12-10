@@ -22,12 +22,12 @@ use self::build::{
 };
 use self::layout::{build_layout_view, read_slice, tab_list_key};
 pub use self::types::{
-    HomeArchiveShelf, HomeArchiveView, HomeBlock, HomeBlockEntry, HomeLayoutView, HomeMomentsView,
-    HomeMountArgs, HomePlayShelfArgs, HomePlayStationRowArgs, HomeReleasesView, HomeShelfArgs,
-    HomeShelfItem, HomeShelfItemKind, HomeShelfKind, HomeShelfView, HomeStationEntry,
-    HomeToggleBlockArgs, HomeToggleStationArgs, HomeUpNextItem, HomeUpNextView, HomeWaveRow,
-    HomeWaveView, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY, UI_HOME_MOMENTS_KEY,
-    UI_HOME_RELEASES_KEY, UI_HOME_SHELF_KEY, UI_HOME_UP_NEXT_KEY, UI_HOME_WAVE_KEY,
+    HomeArchiveShelf, HomeArchiveView, HomeBlock, HomeLayoutView, HomeMomentsView, HomeMountArgs,
+    HomePlayShelfArgs, HomePlayStationRowArgs, HomeReleasesView, HomeShelfArgs, HomeShelfItem,
+    HomeShelfItemKind, HomeShelfKind, HomeShelfView, HomeStationEntry, HomeUpNextItem,
+    HomeUpNextView, HomeWaveRow, HomeWaveView, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY,
+    UI_HOME_MOMENTS_KEY, UI_HOME_RELEASES_KEY, UI_HOME_SHELF_KEY, UI_HOME_UP_NEXT_KEY,
+    UI_HOME_WAVE_KEY,
 };
 
 pub struct HomeSlices {
@@ -106,10 +106,6 @@ pub fn register(app: &mut Builder) -> HomeSlices {
     app.method("ui.home_refresh_wave", play::refresh_wave);
     app.method("ui.home_refresh_shelf", play::refresh_shelf);
     app.method("ui.home_more_shelf", play::more_shelf);
-    app.method("ui.home_toggle_block", play::toggle_block);
-    app.method("ui.home_reset_blocks", play::reset_blocks);
-    app.method("ui.home_toggle_station", play::toggle_station);
-    app.method("ui.home_reset_stations", play::reset_stations);
     slices
 }
 

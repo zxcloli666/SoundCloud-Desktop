@@ -2,13 +2,9 @@ use sc_app::{App, Store};
 use sc_library::{ClusterId, Library, ListKey};
 use sc_player::Player;
 use sc_rpc::RpcError;
-use scd_settings::{DesktopSettingsHandle, LayoutEntry, LayoutScope};
 
-use super::layout::{block_wire_id, build_layout_view, shelf_list_key, station_wire_id};
-use super::types::{
-    HomePlayShelfArgs, HomePlayStationRowArgs, HomeShelfArgs, HomeShelfKind, HomeToggleBlockArgs,
-    HomeToggleStationArgs,
-};
+use super::layout::shelf_list_key;
+use super::types::{HomePlayShelfArgs, HomePlayStationRowArgs, HomeShelfArgs, HomeShelfKind};
 
 pub async fn play_wave(app: App, _: ()) -> Result<bool, RpcError> {
     Ok(app.state::<Library>().play_station(ClusterId::Wave).await)
@@ -68,61 +64,6 @@ pub async fn refresh_shelf(app: App, args: HomeShelfArgs) -> Result<(), RpcError
 
 pub async fn more_shelf(app: App, args: HomeShelfArgs) -> Result<(), RpcError> {
     app.state::<Library>().more(&shelf_list_key(args.shelf));
-    Ok(())
-}
-
-pub async fn toggle_block(app: App, args: HomeToggleBlockArgs) -> Result<(), RpcError> {
-    let layout = build_layout_view(app.store());
-    let entries: Vec<LayoutEntry> = layout
-        .all_blocks
-        .into_iter()
-        .map(|entry| LayoutEntry {
-            id: block_wire_id(entry.id).to_owned(),
-            hidden: if entry.id == args.id {
-                !entry.hidden
-            } else {
-                entry.hidden
-            },
-            zone: None,
-        })
-        .collect();
-    app.state::<DesktopSettingsHandle>()
-        .set_layout(LayoutScope::Home, entries);
-    Ok(())
-}
-
-pub async fn reset_blocks(app: App, _: ()) -> Result<(), RpcError> {
-    app.state::<DesktopSettingsHandle>()
-        .reset_layout(LayoutScope::Home);
-    Ok(())
-}
-
-pub async fn toggle_station(app: App, args: HomeToggleStationArgs) -> Result<(), RpcError> {
-    if args.id == ClusterId::Wave {
-        return Ok(());
-    }
-    let layout = build_layout_view(app.store());
-    let entries: Vec<LayoutEntry> = layout
-        .all_stations
-        .into_iter()
-        .map(|entry| LayoutEntry {
-            id: station_wire_id(entry.id).to_owned(),
-            hidden: if entry.id == args.id {
-                !entry.hidden
-            } else {
-                entry.hidden
-            },
-            zone: None,
-        })
-        .collect();
-    app.state::<DesktopSettingsHandle>()
-        .set_layout(LayoutScope::Stations, entries);
-    Ok(())
-}
-
-pub async fn reset_stations(app: App, _: ()) -> Result<(), RpcError> {
-    app.state::<DesktopSettingsHandle>()
-        .reset_layout(LayoutScope::Stations);
     Ok(())
 }
 

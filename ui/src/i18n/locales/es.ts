@@ -213,9 +213,4 @@ export const es: Messages = {
   homeScrollNext: 'Desplazar a la derecha',
   homeLoadFailed: 'No se pudo cargar',
   homePlaysCount: '{count} reproducciones',
-  homeBlockRiver: 'Deck de ola',
-  homeBlockShelf: 'Estante rápido',
-  homeLayoutBlocks: 'Secciones de Inicio',
-  homeLayoutStations: 'Estaciones de la ola',
-  homeLayoutReset: 'Restablecer diseño',
 };

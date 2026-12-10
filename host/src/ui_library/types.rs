@@ -24,13 +24,6 @@ pub enum LibraryHubBlock {
     Dislikes,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub struct LibraryHubBlockEntry {
-    pub id: LibraryHubBlock,
-    pub hidden: bool,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub enum LibrarySection {
@@ -53,7 +46,6 @@ pub struct LibraryLayoutView {
     pub username: Option<String>,
     pub avatar_raw: Option<String>,
     pub blocks: Vec<LibraryHubBlock>,
-    pub all_blocks: Vec<LibraryHubBlockEntry>,
     pub quick_pinned: Vec<LibrarySection>,
 }
 

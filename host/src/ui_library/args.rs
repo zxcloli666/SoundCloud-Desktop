@@ -2,7 +2,7 @@ use sc_library::{OrderTarget, StatsPeriod};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::types::{LibraryHubBlock, LibrarySection};
+use super::types::LibrarySection;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -105,12 +105,6 @@ pub enum LibraryRefreshScope {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LibraryRefreshArgs {
     pub scope: LibraryRefreshScope,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct LibraryToggleBlockArgs {
-    pub id: LibraryHubBlock,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

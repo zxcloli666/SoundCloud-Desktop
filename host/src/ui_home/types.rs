@@ -25,13 +25,6 @@ pub enum HomeBlock {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-pub struct HomeBlockEntry {
-    pub id: HomeBlock,
-    pub hidden: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
 pub struct HomeStationEntry {
     pub id: ClusterId,
     pub hidden: bool,
@@ -42,7 +35,6 @@ pub struct HomeStationEntry {
 #[serde(rename_all = "camelCase")]
 pub struct HomeLayoutView {
     pub blocks: Vec<HomeBlock>,
-    pub all_blocks: Vec<HomeBlockEntry>,
     pub all_stations: Vec<HomeStationEntry>,
     pub authenticated: bool,
     pub premium: bool,
@@ -248,16 +240,4 @@ pub struct HomePlayShelfArgs {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct HomeShelfArgs {
     pub shelf: HomeShelfKind,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct HomeToggleBlockArgs {
-    pub id: HomeBlock,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct HomeToggleStationArgs {
-    pub id: ClusterId,
 }

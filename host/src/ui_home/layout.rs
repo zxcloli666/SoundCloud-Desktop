@@ -7,7 +7,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use super::types::{HomeBlock, HomeBlockEntry, HomeLayoutView, HomeShelfKind, HomeStationEntry};
+use super::types::{HomeBlock, HomeLayoutView, HomeShelfKind, HomeStationEntry};
 
 pub const BLOCK_ORDER: [HomeBlock; 7] = [
     HomeBlock::River,
@@ -129,18 +129,6 @@ impl ListSnap {
     }
 }
 
-pub fn block_wire_id(id: HomeBlock) -> &'static str {
-    match id {
-        HomeBlock::River => "river",
-        HomeBlock::Moments => "moments",
-        HomeBlock::Shelf => "shelf",
-        HomeBlock::Releases => "releases",
-        HomeBlock::Superlikes => "superlikes",
-        HomeBlock::Likes => "likes",
-        HomeBlock::Recommended => "recommended",
-    }
-}
-
 pub fn block_from_wire(raw: &str) -> Option<HomeBlock> {
     match raw {
         "river" => Some(HomeBlock::River),
@@ -151,19 +139,6 @@ pub fn block_from_wire(raw: &str) -> Option<HomeBlock> {
         "likes" => Some(HomeBlock::Likes),
         "recommended" => Some(HomeBlock::Recommended),
         _ => None,
-    }
-}
-
-pub fn station_wire_id(id: ClusterId) -> &'static str {
-    match id {
-        ClusterId::Wave => "wave",
-        ClusterId::SameVibe => "same_vibe",
-        ClusterId::DeepCuts => "deep_cuts",
-        ClusterId::Adjacent => "adjacent",
-        ClusterId::TopArtists => "top_artists",
-        ClusterId::FreshDrops => "fresh_drops",
-        ClusterId::Discover => "discover",
-        _ => "wave",
     }
 }
 
@@ -206,43 +181,37 @@ pub fn tab_list_key(tab: HomeShelfTab) -> ListKey {
 pub fn build_layout_view(store: &Store) -> HomeLayoutView {
     let settings = read_slice::<DesktopSettings>(store, scd_settings::SLICE_KEY);
     let auth = read_slice::<AuthSnap>(store, sc_auth::SLICE_KEY);
-    let all_blocks = resolve_blocks(&settings.layouts.home);
-    let blocks = all_blocks
-        .iter()
-        .filter(|e| !e.hidden)
-        .map(|e| e.id)
-        .collect();
+    let blocks = visible_blocks(&settings.layouts.home);
     let all_stations = resolve_stations(&settings.layouts.stations);
     HomeLayoutView {
         blocks,
-        all_blocks,
         all_stations,
         authenticated: auth.logged_in,
         premium: auth.premium,
     }
 }
 
-fn resolve_blocks(saved: &[LayoutEntry]) -> Vec<HomeBlockEntry> {
+fn visible_blocks(saved: &[LayoutEntry]) -> Vec<HomeBlock> {
     let mut seen = HashSet::new();
     let mut out = Vec::new();
     for entry in saved {
         if let Some(id) = block_from_wire(&entry.id)
             && seen.insert(id)
         {
-            out.push(HomeBlockEntry {
-                id,
-                hidden: entry.hidden,
-            });
+            out.push((id, entry.hidden));
         }
     }
     for (index, &id) in BLOCK_ORDER.iter().enumerate() {
         if seen.insert(id) {
-            let at = insert_after(&out, index, |e| e.id, &BLOCK_ORDER);
+            let at = insert_after(&out, index, |e| e.0, &BLOCK_ORDER);
             let hidden = !matches!(id, HomeBlock::River | HomeBlock::Shelf);
-            out.insert(at, HomeBlockEntry { id, hidden });
+            out.insert(at, (id, hidden));
         }
     }
-    out
+    out.into_iter()
+        .filter(|&(_, hidden)| !hidden)
+        .map(|(id, _)| id)
+        .collect()
 }
 
 fn resolve_stations(saved: &[LayoutEntry]) -> Vec<HomeStationEntry> {
