@@ -54,7 +54,6 @@ pub struct TrackHeroView {
     pub duration_ms: u64,
     #[ts(type = "number | null")]
     pub full_duration_ms: Option<u64>,
-    pub locked: bool,
     pub playable: bool,
     pub is_owner: bool,
     pub sharing: String,

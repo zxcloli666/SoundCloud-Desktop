@@ -55,7 +55,6 @@ fn track_embed(id: u64, title: &str, artist: &str, slug: &str, duration_ms: u64)
         artist: Some(artist.to_owned()),
         artwork_url: Some(cover(slug)),
         duration_ms: Some(duration_ms),
-        access: None,
         at_ms: None,
         room: None,
         tracks: Vec::new(),

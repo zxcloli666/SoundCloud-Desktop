@@ -30,6 +30,7 @@ export const tr: Messages = {
   reconnect: 'Yeniden bağlan',
   play: 'Çal',
   pause: 'Duraklat',
+  cancelLoad: 'Yüklemeyi durdur',
   prev: 'Önceki',
   next: 'Sonraki',
   shuffle: 'Karıştır',

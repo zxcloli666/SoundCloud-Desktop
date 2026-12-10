@@ -1,12 +1,13 @@
 use sc_app::Store;
+use sc_cache::Ask;
 use sc_library::{ListKey, TRACK_FAMILY, moment_window};
 use serde_json::Value;
 
 use super::types::{
     MomentCardView, MomentPeekView, MomentRailDot, MomentRailState, MomentsStatus, MomentsView,
 };
+use crate::track_ask::value_ask;
 use crate::ui_collection::helpers::non_empty;
-use crate::ui_discover::build::is_track_locked;
 use crate::ui_library::layout::read_list;
 
 const RAIL_SPAN: usize = 3;
@@ -25,6 +26,7 @@ pub(crate) struct RawMoment {
     pub length_ms: u64,
     pub has_video: bool,
     pub first_video_url: Option<String>,
+    pub ask: Ask,
 }
 
 pub(crate) fn collect_moments(store: &Store, key: &ListKey) -> (bool, bool, bool, Vec<RawMoment>) {
@@ -42,9 +44,6 @@ pub(crate) fn collect_moments(store: &Store, key: &ListKey) -> (bool, bool, bool
 
 pub(crate) fn read_raw_moment(store: &Store, urn: &str) -> Option<RawMoment> {
     let v = store.get(&format!("{TRACK_FAMILY}{urn}"))?.value;
-    if is_track_locked(&v) {
-        return None;
-    }
     let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
         .or_else(|| non_empty(v.get("title").and_then(Value::as_str)))
         .unwrap_or_default();
@@ -79,6 +78,7 @@ pub(crate) fn read_raw_moment(store: &Store, urn: &str) -> Option<RawMoment> {
         length_ms: win.length_ms,
         has_video,
         first_video_url,
+        ask: value_ask(&v),
     })
 }
 

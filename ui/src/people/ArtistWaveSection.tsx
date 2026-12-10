@@ -92,13 +92,12 @@ const WaveTrackCard = memo(function WaveTrackCard({
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
 
   const onPlay = useCallback(() => {
-    if (item.locked) return;
     void rpc('ui.artist_play_wave_item', { cluster: clusterId, urn: item.urn }).catch(() => {});
-  }, [clusterId, item.urn, item.locked]);
+  }, [clusterId, item.urn]);
 
   const onEnter = useCallback(() => {
-    if (!item.locked) void rpc('ui.artist_hover', { urn: item.urn }).catch(() => {});
-  }, [item.urn, item.locked]);
+    void rpc('ui.artist_hover', { urn: item.urn }).catch(() => {});
+  }, [item.urn]);
 
   const onLeave = useCallback(() => {
     void rpc('ui.artist_hover', { urn: null }).catch(() => {});
@@ -113,8 +112,6 @@ const WaveTrackCard = memo(function WaveTrackCard({
       subtitle={item.artist}
       active={playState > 0}
       playing={playState === 2}
-      dimmed={item.locked}
-      showPlayOverlay={!item.locked}
       onOpen={onPlay}
       onTitleClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'collection' })}
@@ -122,13 +119,7 @@ const WaveTrackCard = memo(function WaveTrackCard({
       onMouseLeave={onLeave}
       topRight={<TrackRating rating={item.rating} hasVideo={item.hasVideo} />}
       action={
-        !item.locked ? (
-          <RowLikeLeaf
-            urn={item.urn}
-            initialLiked={item.liked}
-            initialSuperliked={item.superliked}
-          />
-        ) : undefined
+        <RowLikeLeaf urn={item.urn} initialLiked={item.liked} initialSuperliked={item.superliked} />
       }
     />
   );

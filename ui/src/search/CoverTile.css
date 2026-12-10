@@ -14,10 +14,6 @@
   z-index: 5;
 }
 
-.sr-tile.is-locked {
-  opacity: 0.45;
-}
-
 .sr-wall:has(.sr-tile:hover) .sr-tile:not(:hover) {
   opacity: 0.56;
 }

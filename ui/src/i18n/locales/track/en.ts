@@ -19,8 +19,6 @@ export const trackEn = {
   trDeleteConfirm: 'Delete "{title}"? This cannot be undone.',
   trDeleted: 'Track deleted',
   trDetailsSaved: 'Track updated',
-  trLocked: 'Preview only',
-  trLockedHint: 'Full track is unavailable in this region or requires Go+',
   trVerifiedArtist: 'Verified artist ({confidence})',
   trUnverifiedArtist: 'Unverified artist ({confidence})',
   trOpenAlbum: 'Open album "{title}"',

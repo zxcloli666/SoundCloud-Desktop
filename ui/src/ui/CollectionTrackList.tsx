@@ -1,10 +1,10 @@
 import { memo, type ReactNode, useCallback, useRef } from 'react';
 import type { CollectionTrackItem } from '../core/gen/rpc';
 import type { SelectionKey } from '../selection';
+import { TrackRowColumns } from './CollectionTrackParts';
 import { CollectionTrackRow } from './CollectionTrackRow';
 import { formatTime } from './clock';
-import { ClockIcon, HeadphonesIcon, HeartIcon, ListMusicIcon, MusicNoteIcon } from './Icons';
-import { ColumnHandle } from './TrackColumns';
+import { ClockIcon, ListMusicIcon, MusicNoteIcon } from './Icons';
 import { VirtualList } from './VirtualList';
 import './CollectionTrackList.css';
 
@@ -150,26 +150,7 @@ export const CollectionTrackList = memo(function CollectionTrackList({
         <>
           {tracks.length > 0 && (
             <>
-              <div data-ui="track-columns" className="ui-clist__cols">
-                <span className="ui-clist__cols-grow" />
-                <span className="ui-col-cell ui-clist__col-plays">
-                  <ColumnHandle id="plays" />
-                  <HeadphonesIcon size={12} />
-                </span>
-                <span className="ui-col-cell ui-clist__col-likes">
-                  <ColumnHandle id="likes" />
-                  <HeartIcon size={12} />
-                </span>
-                <span
-                  className={
-                    showAddToPlaylist ? 'ui-clist__col-acts is-wide' : 'ui-clist__col-acts'
-                  }
-                />
-                <span className="ui-clist__col-dur">
-                  <ClockIcon size={12} />
-                </span>
-                {onRemove && <span className="ui-clist__col-rm" />}
-              </div>
+              <TrackRowColumns wideActs={showAddToPlaylist} removable={Boolean(onRemove)} />
               <VirtualList
                 items={tracks}
                 rowHeight={64}

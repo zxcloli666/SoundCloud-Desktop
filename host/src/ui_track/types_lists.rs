@@ -14,7 +14,6 @@ pub struct TrackSimilarCardItem {
     pub artwork_url: Option<String>,
     #[ts(type = "number")]
     pub duration_ms: u64,
-    pub locked: bool,
     pub has_video: bool,
     pub rating: Option<TrackRating>,
     pub liked: bool,
@@ -120,7 +119,6 @@ pub struct TrackRelatedItem {
     pub duration_ms: u64,
     #[ts(type = "number | null")]
     pub plays: Option<u64>,
-    pub locked: bool,
     pub has_video: bool,
     pub rating: Option<TrackRating>,
 }

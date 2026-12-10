@@ -1,11 +1,12 @@
 use sc_app::{App, PickText};
-use sc_cache::{Ask, Cache, PlaybackQuality, Priority};
+use sc_cache::{Cache, Priority};
 use sc_library::{Library, LibraryPlaylistTrack, LibrarySearchFrom, OrderTarget};
 use sc_model::display::track_display;
 use sc_player::{Player, PlayerIndex, PlayerTracks};
 use sc_rpc::RpcError;
 use serde_json::Value;
 
+use crate::track_ask::track_ask;
 use crate::tray::OpenPlaylistPickerArgs;
 use crate::ui_chat_thread::ChatShareOpenUrnArg;
 use crate::ui_library::{LibraryOrderSection, LibraryReorderArgs};
@@ -36,33 +37,29 @@ pub(crate) async fn run_track_action(
 
     match id {
         "play_next" => {
-            if !track.is_locked() {
-                let player = app.state::<Player>();
-                if player.now().track.is_none() {
-                    player.play(track.clone(), Some(vec![track]), None);
-                } else {
-                    player.add_next(vec![track]);
-                    push_toast(app, ToastTone::Info, "menu.play_next_done", Some(title));
-                }
+            let player = app.state::<Player>();
+            if player.now().track.is_none() {
+                player.play(track.clone(), Some(vec![track]), None);
+            } else {
+                player.add_next(vec![track]);
+                push_toast(app, ToastTone::Info, "menu.play_next_done", Some(title));
             }
         }
         "play_last" => {
-            if !track.is_locked() {
-                let player = app.state::<Player>();
-                if player.now().track.is_none() {
-                    player.play(track.clone(), Some(vec![track]), None);
-                } else if app
-                    .dispatch_args(
-                        "player.queue_add_end",
-                        PlayerTracks {
-                            tracks: vec![track],
-                        },
-                    )
-                    .await
-                    .is_ok()
-                {
-                    push_toast(app, ToastTone::Info, "menu.play_last_done", Some(title));
-                }
+            let player = app.state::<Player>();
+            if player.now().track.is_none() {
+                player.play(track.clone(), Some(vec![track]), None);
+            } else if app
+                .dispatch_args(
+                    "player.queue_add_end",
+                    PlayerTracks {
+                        tracks: vec![track],
+                    },
+                )
+                .await
+                .is_ok()
+            {
+                push_toast(app, ToastTone::Info, "menu.play_last_done", Some(title));
             }
         }
         "remove_from_queue" => {
@@ -114,18 +111,8 @@ pub(crate) async fn run_track_action(
             let cache = app.state::<Cache>().clone();
             if cache.is_pinned(urn) {
                 cache.remove_cached(urn);
-            } else if !track.is_locked() {
-                let storage_quality = track
-                    .scd_meta
-                    .as_ref()
-                    .and_then(|m| m.storage_quality)
-                    .and_then(|q| serde_json::to_value(q).ok())
-                    .and_then(|v| v.as_str().and_then(PlaybackQuality::parse));
-                let ask = Ask {
-                    duration_ms: Some(u64::from(track.full_duration.unwrap_or(track.duration))),
-                    storage_quality,
-                    quality: None,
-                };
+            } else {
+                let ask = track_ask(&track);
                 let req = cache.request_for(urn, &ask, Priority::Playback, true);
                 cache.offline_remember_tracks(vec![track]);
                 let _ = cache.save_offline(req, false).await;

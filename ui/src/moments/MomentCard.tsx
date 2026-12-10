@@ -95,11 +95,7 @@ export const MomentCard = memo(function MomentCard({
   const cover = imageProxyUrl(card.coverRaw, 't500x500');
 
   const onListenFull = useCallback(() => {
-    void rpc('ui.moments_listen_full', { urn: card.urn })
-      .then((ok) => {
-        if (ok) navigate('/home');
-      })
-      .catch(() => {});
+    void rpc('ui.moments_listen_full', { urn: card.urn }).catch(() => {});
   }, [card.urn]);
 
   return (

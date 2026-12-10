@@ -77,13 +77,12 @@ const SimilarTrackCard = memo(function SimilarTrackCard({
   const isPlaying = useSlice('player.now', (n) => n?.track === item.urn && n.playing);
 
   const onPlay = useCallback(() => {
-    if (item.locked) return;
     void rpc('ui.track_play_similar_item', { cluster: clusterId, urn: item.urn }).catch(() => {});
-  }, [clusterId, item.urn, item.locked]);
+  }, [clusterId, item.urn]);
 
   const onEnter = useCallback(() => {
-    if (!item.locked) void rpc('ui.track_hover', { urn: item.urn }).catch(() => {});
-  }, [item.urn, item.locked]);
+    void rpc('ui.track_hover', { urn: item.urn }).catch(() => {});
+  }, [item.urn]);
 
   const onLeave = useCallback(() => {
     void rpc('ui.track_hover', { urn: null }).catch(() => {});
@@ -98,15 +97,13 @@ const SimilarTrackCard = memo(function SimilarTrackCard({
       subtitle={item.artist}
       active={isCurrent}
       playing={isPlaying}
-      dimmed={item.locked}
-      showPlayOverlay={!item.locked}
       onOpen={onPlay}
       onTitleClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'track' })}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       topLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} />}
-      action={!item.locked ? <RowLikeLeaf urn={item.urn} /> : undefined}
+      action={<RowLikeLeaf urn={item.urn} />}
     />
   );
 });

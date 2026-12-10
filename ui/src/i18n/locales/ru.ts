@@ -30,6 +30,7 @@ export const ru: Messages = {
   reconnect: 'Повторить',
   play: 'Слушать',
   pause: 'Пауза',
+  cancelLoad: 'Остановить загрузку',
   prev: 'Предыдущий',
   next: 'Следующий',
   shuffle: 'Перемешать',

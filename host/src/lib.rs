@@ -30,6 +30,7 @@ mod raise;
 mod rooms;
 mod setup;
 mod shell;
+mod track_ask;
 mod tray;
 mod tray_menu;
 mod tray_state;

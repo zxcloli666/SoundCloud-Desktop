@@ -21,8 +21,6 @@ export const trackEs: Record<keyof typeof trackEn, string> = {
   trDeleteConfirm: '¿Eliminar "{title}"? Esta acción no se puede deshacer.',
   trDeleted: 'Pista eliminada',
   trDetailsSaved: 'Pista actualizada',
-  trLocked: 'Solo vista previa',
-  trLockedHint: 'La pista completa no está disponible en esta región o requiere Go+',
   trVerifiedArtist: 'Artista verificado ({confidence})',
   trUnverifiedArtist: 'Artista sin verificar ({confidence})',
   trOpenAlbum: 'Abrir álbum "{title}"',

@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use sc_app::{App, Builder, Store};
-use sc_cache::{Ask, Cache, PlaybackQuality};
+use sc_cache::Cache;
 use sc_model::Track;
 use sc_player::{NOW_KEY, PlayerPreviewKind, PlayerPreviewPlay, PlayerPreviewStop};
 use sc_rpc::RpcError;
@@ -12,6 +12,7 @@ use serde_json::Value;
 use tokio::task::AbortHandle;
 use ts_rs::TS;
 
+use crate::track_ask::track_ask;
 use crate::ui_collection::save::preload_hover_track;
 
 const HOVER_DEBOUNCE: Duration = Duration::from_millis(1000);
@@ -78,10 +79,7 @@ pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, 
     if !app.drawing() || urn.starts_with(LOCAL_PREFIX) {
         return;
     }
-    let Some(track) = read_track(app.store(), &urn) else {
-        return;
-    };
-    if track.is_locked() {
+    if read_track(app.store(), &urn).is_none() {
         return;
     }
     preload_hover_track(app.state::<Cache>(), app.store(), &urn);
@@ -101,16 +99,7 @@ pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, 
             let Some(track) = read_track(app_bg.store(), &urn_bg) else {
                 return;
             };
-            if track.is_locked() {
-                return;
-            }
             let (start_ms, end_ms) = hover_window(&track);
-            let storage_quality = track
-                .scd_meta
-                .as_ref()
-                .and_then(|m| m.storage_quality)
-                .and_then(|q| serde_json::to_value(q).ok())
-                .and_then(|v| v.as_str().and_then(PlaybackQuality::parse));
             let _ = app_bg
                 .dispatch_args(
                     "preview.play",
@@ -121,13 +110,7 @@ pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, 
                         end_ms: Some(end_ms),
                         fade_in_ms: Some(200),
                         crossfade_ms: 0,
-                        ask: Ask {
-                            duration_ms: Some(u64::from(
-                                track.full_duration.unwrap_or(track.duration),
-                            )),
-                            storage_quality,
-                            quality: None,
-                        },
+                        ask: track_ask(&track),
                     },
                 )
                 .await;

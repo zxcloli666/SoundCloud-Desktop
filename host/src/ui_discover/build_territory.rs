@@ -2,7 +2,6 @@ use sc_app::Store;
 use sc_library::{ListKey, SearchMode, TRACK_FAMILY};
 use serde_json::Value;
 
-use super::build::is_track_locked;
 use super::build_atlas::canonical_key;
 use super::types::{DiscoverAtlasView, DiscoverTerritoryTrack, DiscoverTerritoryView};
 use crate::ui_collection::helpers::non_empty;
@@ -43,9 +42,7 @@ pub(crate) fn build_territory(store: &Store, atlas: &DiscoverAtlasView) -> Disco
     let mut can_play = false;
     for urn in &urns {
         if let Some(tr) = read_territory_track(store, urn) {
-            if !tr.locked {
-                can_play = true;
-            }
+            can_play = true;
             if items.len() < TERRITORY_DISPLAY {
                 items.push(tr);
             }
@@ -117,6 +114,5 @@ fn read_territory_track(store: &Store, urn: &str) -> Option<DiscoverTerritoryTra
         duration_ms,
         rating: read_rating(store, urn),
         has_video,
-        locked: is_track_locked(&v),
     })
 }

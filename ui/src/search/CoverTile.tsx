@@ -48,7 +48,7 @@ export const CoverTile = memo(function CoverTile({
 }) {
   const t = useT();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
-  const select = useRowSelect(selectionKey, item.urn, item.locked);
+  const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
   const playing = playState === 2;
   const cover = imageProxyUrl(item.coverRaw, hero ? 't500x500' : 't300x300');
@@ -60,17 +60,16 @@ export const CoverTile = memo(function CoverTile({
   };
 
   const onEnter = useCallback(() => {
-    if (!item.locked) void rpc('ui.search_hover', { urn: item.urn }).catch(() => {});
-  }, [item.locked, item.urn]);
+    void rpc('ui.search_hover', { urn: item.urn }).catch(() => {});
+  }, [item.urn]);
 
   const onLeave = useCallback(() => {
     void rpc('ui.search_hover', { urn: null }).catch(() => {});
   }, []);
 
   const onPlay = useCallback(() => {
-    if (item.locked) return;
     void rpc('ui.search_play_track', { source, urn: item.urn }).catch(() => {});
-  }, [item.locked, item.urn, source]);
+  }, [item.urn, source]);
 
   const onMoments = useCallback(
     (e: MouseEvent) => {
@@ -98,7 +97,6 @@ export const CoverTile = memo(function CoverTile({
     hero && 'is-hero',
     active && 'is-active',
     playing && 'is-playing',
-    item.locked && 'is-locked',
   ]
     .filter(Boolean)
     .join(' ');
@@ -168,7 +166,7 @@ export const CoverTile = memo(function CoverTile({
 
           <TileLikeLeaf urn={item.urn} />
 
-          {moments && !item.locked && (
+          {moments && (
             <button
               type="button"
               data-ui="moments-from-here"

@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use crate::common;
 pub use hidden::assert_discover_hidden_gating;
 
-pub fn track(id: u64, title: &str, genre: &str, locked: bool) -> Value {
+pub fn track(id: u64, title: &str, genre: &str, snip: bool) -> Value {
     let mut obj = json!({
         "id": id,
         "urn": format!("soundcloud:tracks:{id}"),
@@ -23,7 +23,7 @@ pub fn track(id: u64, title: &str, genre: &str, locked: bool) -> Value {
             "avatar_url": "https://i1.sndcdn.com/avatars-11-large.jpg",
         }
     });
-    if locked && let Some(m) = obj.as_object_mut() {
+    if snip && let Some(m) = obj.as_object_mut() {
         m.insert("access".into(), json!("preview"));
         m.insert("policy".into(), json!("SNIP"));
     }

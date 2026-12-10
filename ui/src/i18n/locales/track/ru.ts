@@ -21,8 +21,6 @@ export const trackRu: Record<keyof typeof trackEn, string> = {
   trDeleteConfirm: 'Удалить «{title}»? Это действие нельзя отменить.',
   trDeleted: 'Трек удалён',
   trDetailsSaved: 'Трек обновлён',
-  trLocked: 'Только превью',
-  trLockedHint: 'Полная версия недоступна в регионе или требует Go+',
   trVerifiedArtist: 'Проверенный артист ({confidence})',
   trUnverifiedArtist: 'Непроверенный артист ({confidence})',
   trOpenAlbum: 'Открыть альбом «{title}»',

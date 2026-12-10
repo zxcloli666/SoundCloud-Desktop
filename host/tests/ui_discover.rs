@@ -120,6 +120,7 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         json!([
             "soundcloud:tracks:301",
             "soundcloud:tracks:302",
+            "soundcloud:tracks:303",
             "soundcloud:tracks:304",
             "soundcloud:tracks:305"
         ])
@@ -166,7 +167,11 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         .clone();
     assert_eq!(
         q_vibe["tracks"],
-        json!(["soundcloud:tracks:601", "soundcloud:tracks:603"])
+        json!([
+            "soundcloud:tracks:601",
+            "soundcloud:tracks:602",
+            "soundcloud:tracks:603"
+        ])
     );
 
     let featured = wait_slice(&fixture, "featured", UI_DISCOVER_FEATURED_KEY, |v| {
@@ -215,7 +220,11 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         .clone();
     assert_eq!(
         q_alb["tracks"],
-        json!(["soundcloud:tracks:701", "soundcloud:tracks:703"])
+        json!([
+            "soundcloud:tracks:701",
+            "soundcloud:tracks:702",
+            "soundcloud:tracks:703"
+        ])
     );
 
     assert_eq!(

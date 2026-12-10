@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { rpc } from '../core';
 import type { SearchEntityChip } from '../core/gen/rpc';
 import { useT } from '../i18n';
@@ -15,7 +15,8 @@ const ChipItem = memo(function ChipItem({
   query: string;
 }) {
   const t = useT();
-  const img = imageProxyUrl(item.imageRaw, 't120x120');
+  const [failed, setFailed] = useState(false);
+  const img = failed ? null : imageProxyUrl(item.imageRaw, 't120x120');
   const playable = item.kind === 'artist' || item.kind === 'playlist' || item.kind === 'album';
 
   const onOpen = () => {
@@ -52,6 +53,7 @@ const ChipItem = memo(function ChipItem({
             decoding="async"
             draggable={false}
             className="sr-echip__img"
+            onError={() => setFailed(true)}
           />
         ) : (
           <span className="sr-echip__fb">{item.label.slice(0, 1).toUpperCase()}</span>

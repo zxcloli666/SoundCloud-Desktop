@@ -7,7 +7,6 @@ import {
   Empty,
   formatTime,
   imageProxyUrl,
-  LockIcon,
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
@@ -29,31 +28,23 @@ const TerritoryRow = memo(function TerritoryRow({ item }: { item: DiscoverTerrit
   const cover = imageProxyUrl(item.coverRaw, 't200x200');
 
   const onPlay = useCallback(() => {
-    if (item.locked) return;
     void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
     if (playState > 0) {
       void rpc('player.toggle').catch(() => {});
       return;
     }
     void rpc('ui.discover_play_territory', { urn: item.urn }).catch(() => {});
-  }, [item.locked, item.urn, playState]);
+  }, [item.urn, playState]);
 
   const onEnter = useCallback(() => {
-    if (!item.locked) {
-      void rpc('ui.hover_track', { urn: item.urn, preview: true, hard: false }).catch(() => {});
-    }
-  }, [item.locked, item.urn]);
+    void rpc('ui.hover_track', { urn: item.urn, preview: true, hard: false }).catch(() => {});
+  }, [item.urn]);
 
   const onLeave = useCallback(() => {
     void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
   }, []);
 
-  const cls = [
-    'at-trow',
-    playState > 0 && 'is-playing',
-    playState === 2 && 'is-animating',
-    item.locked && 'is-locked',
-  ]
+  const cls = ['at-trow', playState > 0 && 'is-playing', playState === 2 && 'is-animating']
     .filter(Boolean)
     .join(' ');
 
@@ -62,7 +53,6 @@ const TerritoryRow = memo(function TerritoryRow({ item }: { item: DiscoverTerrit
       type="button"
       data-ui="track-row"
       className={cls}
-      disabled={item.locked}
       onClick={onPlay}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
@@ -78,9 +68,7 @@ const TerritoryRow = memo(function TerritoryRow({ item }: { item: DiscoverTerrit
         )}
         <PreviewRing urn={item.urn} radius={10} />
         <span data-scheme="dark" className="at-trow-ov" aria-hidden="true">
-          {item.locked ? (
-            <LockIcon size={12} />
-          ) : playState === 2 ? (
+          {playState === 2 ? (
             <span className="at-eq">
               <span />
               <span />

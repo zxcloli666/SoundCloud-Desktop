@@ -1,11 +1,12 @@
 use std::collections::HashSet;
 
 use sc_app::{App, Store};
-use sc_cache::{Ask, Cache, CollectionKind, CollectionMeta, Entry, PlaybackQuality};
+use sc_cache::{Cache, CollectionKind, CollectionMeta, Entry};
 use sc_model::Track;
 use sc_rpc::RpcError;
 use serde_json::Value;
 
+use crate::track_ask::{track_ask, value_ask};
 use crate::ui_shell::{ToastTone, push_toast};
 
 pub fn has_offline_copy(store: &Store, scope: &str) -> bool {
@@ -58,22 +59,9 @@ pub fn start_bulk_cache(
         let Ok(track) = serde_json::from_value::<Track>((*slice.value).clone()) else {
             continue;
         };
-        if track.is_locked() {
-            continue;
-        }
-        let storage_quality = track
-            .scd_meta
-            .as_ref()
-            .and_then(|m| m.storage_quality)
-            .and_then(|q| serde_json::to_value(q).ok())
-            .and_then(|v| v.as_str().and_then(PlaybackQuality::parse));
         entries.push(Entry {
             urn: track.urn.clone(),
-            ask: Ask {
-                duration_ms: Some(u64::from(track.full_duration.unwrap_or(track.duration))),
-                storage_quality,
-                quality: None,
-            },
+            ask: track_ask(&track),
         });
         tracks.push(track);
     }
@@ -107,17 +95,8 @@ pub fn preload_hover_track(cache: &Cache, store: &Store, urn: &str) {
     let Some(slice) = store.get(&format!("track:{urn}")) else {
         return;
     };
-    let duration_ms = slice
-        .value
-        .get("full_duration")
-        .or_else(|| slice.value.get("duration"))
-        .and_then(Value::as_u64);
     cache.preload(vec![Entry {
         urn: urn.to_owned(),
-        ask: Ask {
-            duration_ms,
-            storage_quality: None,
-            quality: None,
-        },
+        ask: value_ask(&slice.value),
     }]);
 }

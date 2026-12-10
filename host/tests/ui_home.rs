@@ -241,10 +241,15 @@ async fn home_play_rules_isolate_wave_clusters_artists_and_shelves() {
         .await;
     wait_slice(
         &fixture,
-        "artist skips previews",
+        "artist plays every track",
         sc_player::QUEUE_KEY,
         |q| {
-            q["tracks"] == json!(["soundcloud:tracks:301", "soundcloud:tracks:311"])
+            q["tracks"]
+                == json!([
+                    "soundcloud:tracks:301",
+                    "soundcloud:tracks:310",
+                    "soundcloud:tracks:311"
+                ])
                 && q["context"].is_null()
         },
     )

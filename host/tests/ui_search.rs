@@ -110,7 +110,22 @@ async fn catalog_search_paging_kinds_and_play_rules() {
     })
     .await;
     assert_eq!(tracks["more"], true);
-    assert_eq!(tracks["tracks"][1]["locked"], true);
+    assert_eq!(tracks["tracks"][1]["title"], "Snip Preview");
+    assert!(tracks["tracks"][1].get("locked").is_none());
+    let chip = |kind: &str| {
+        strips["chips"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["kind"] == kind)
+            .cloned()
+            .unwrap()
+    };
+    assert_eq!(
+        chip("artist")["imageRaw"],
+        "https://i1.sndcdn.com/avatars-kavinsky-large.jpg"
+    );
+    assert_eq!(chip("user")["imageRaw"], Value::Null);
     assert_eq!(
         lyrics["hits"][0]["matchedLine"],
         "synthetic rain across the neon road"
@@ -134,14 +149,18 @@ async fn catalog_search_paging_kinds_and_play_rules() {
         .await,
         json!(true)
     );
-    let queue = wait_slice(&f, "queue skips preview", "player.queue", |v| {
-        v["tracks"].as_array().is_some_and(|a| a.len() == 3)
-    })
+    let queue = wait_slice(
+        &f,
+        "queue keeps preview-policy tracks",
+        "player.queue",
+        |v| v["tracks"].as_array().is_some_and(|a| a.len() == 4),
+    )
     .await;
     assert_eq!(
         queue["tracks"],
         json!([
             "soundcloud:tracks:10",
+            "soundcloud:tracks:11",
             "soundcloud:tracks:12",
             "soundcloud:tracks:13"
         ])

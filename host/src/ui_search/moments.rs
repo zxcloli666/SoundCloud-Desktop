@@ -1,7 +1,6 @@
 use std::future::Future;
 
 use sc_app::{App, Store};
-use sc_cache::Ask;
 use sc_library::{Library, ListKey, SearchState, SearchView};
 use sc_player::{
     PREVIEW_KEY, Player, PlayerPreviewKind, PlayerPreviewPause, PlayerPreviewPlay,
@@ -189,9 +188,6 @@ pub async fn moments_listen_full(app: App, args: SearchUrnArgs) -> Result<bool, 
     let Some(track) = read_track_raw(app.store(), &args.urn) else {
         return Ok(false);
     };
-    if track.is_locked() {
-        return Ok(false);
-    }
     let start_ms = read_moment_item(app.store(), &args.urn)
         .map(|m| m.start_ms)
         .unwrap_or(0);
@@ -258,11 +254,7 @@ pub(crate) async fn play_moment_item(app: &App, item: &SearchMomentItem) {
         end_ms: Some(item.end_ms),
         fade_in_ms: Some(220),
         crossfade_ms: 180,
-        ask: Ask {
-            duration_ms: Some(item.duration_ms),
-            storage_quality: None,
-            quality: None,
-        },
+        ask: item.ask.clone(),
     };
     if app.dispatch_args("preview.play", args).await.is_err() {
         push_toast(app, ToastTone::Bad, "moments.play_failed", None);

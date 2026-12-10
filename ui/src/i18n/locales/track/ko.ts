@@ -21,8 +21,6 @@ export const trackKo: Record<keyof typeof trackEn, string> = {
   trDeleteConfirm: '"{title}" 트랙을 삭제할까요? 되돌릴 수 없습니다.',
   trDeleted: '트랙이 삭제되었습니다',
   trDetailsSaved: '트랙이 업데이트되었습니다',
-  trLocked: '미리듣기 전용',
-  trLockedHint: '이 지역에서 전체 재생이 불가하거나 Go+가 필요합니다',
   trVerifiedArtist: '인증된 아티스트 ({confidence})',
   trUnverifiedArtist: '미인증 아티스트 ({confidence})',
   trOpenAlbum: '앨범 "{title}" 열기',

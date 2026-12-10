@@ -94,12 +94,11 @@ pub fn build_hero(store: &Store, urn: &str) -> TrackHeroView {
         .and_then(Value::as_u64)
         .filter(|&d| d > 0 && d != duration_ms);
 
-    let locked = is_locked_value(&v);
     let wanted = v
         .pointer("/enrichment/availability")
         .and_then(Value::as_str)
         .is_some_and(|a| a == "wanted");
-    let playable = !locked && !wanted;
+    let playable = !wanted;
 
     let user_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
     let is_owner = my_urn(store)
@@ -140,7 +139,6 @@ pub fn build_hero(store: &Store, urn: &str) -> TrackHeroView {
         glow,
         duration_ms,
         full_duration_ms,
-        locked,
         playable,
         is_owner,
         sharing,
@@ -154,12 +152,6 @@ pub fn build_hero(store: &Store, urn: &str) -> TrackHeroView {
         description,
         tags,
     }
-}
-
-pub fn is_locked_value(v: &Value) -> bool {
-    let policy = v.get("policy").and_then(Value::as_str);
-    let access = v.get("access").and_then(Value::as_str);
-    matches!(policy, Some("BLOCK" | "SNIP")) || matches!(access, Some("blocked" | "preview"))
 }
 
 fn build_artists(

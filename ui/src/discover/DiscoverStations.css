@@ -100,11 +100,6 @@
     0 14px 32px -14px var(--color-accent-glow);
 }
 
-.st-cov-tile.is-locked {
-  opacity: 0.55;
-  cursor: default;
-}
-
 .st-cov-img {
   position: absolute;
   inset: 0;

@@ -10,7 +10,6 @@ import {
   DiscIcon,
   EntityHero,
   imageProxyUrl,
-  LockIcon,
   PauseIcon,
   PlayIcon,
   TrackRating,
@@ -41,13 +40,11 @@ const TrackCover = memo(function TrackCover({
   urn,
   title,
   coverUrl,
-  locked,
   hasVideo,
 }: {
   urn: string | null;
   title: string;
   coverUrl: string | null;
-  locked: boolean;
   hasVideo: boolean;
 }) {
   const isCurrent = useSlice('ui.track_play', (p) => p?.isCurrent ?? false);
@@ -62,7 +59,6 @@ const TrackCover = memo(function TrackCover({
     <button
       type="button"
       data-ui="artwork"
-      disabled={locked}
       aria-label={title}
       onClick={() => void rpc('ui.track_play').catch(() => {})}
       onContextMenu={urn ? (e) => openTrackMenu(e, { urn, surface: 'track' }) : undefined}
@@ -90,13 +86,7 @@ const TrackCover = memo(function TrackCover({
         className={isPlaying && !videoOpaque ? 'tr-cover__overlay is-visible' : 'tr-cover__overlay'}
       >
         <span className="tr-cover__disc">
-          {locked ? (
-            <LockIcon size={22} />
-          ) : isPlaying ? (
-            <PauseIcon size={24} />
-          ) : (
-            <PlayIcon size={24} />
-          )}
+          {isPlaying ? <PauseIcon size={24} /> : <PlayIcon size={24} />}
         </span>
       </span>
     </button>
@@ -154,19 +144,12 @@ export const TrackHeroSection = memo(function TrackHeroSection({
           urn={hero.urn}
           title={hero.title}
           coverUrl={hero.coverUrl}
-          locked={hero.locked}
           hasVideo={hero.hasVideo}
         />
       }
       badges={
         <>
           <TrackRating rating={hero.rating} hasVideo={hero.hasVideo} />
-          {hero.locked && (
-            <span className="ui-hero__chip tr-chip--locked" title={t('trLockedHint')}>
-              <LockIcon size={10} />
-              {t('trLocked')}
-            </span>
-          )}
           {hero.genre && <span className="ui-hero__chip">{hero.genre}</span>}
           {hero.year != null && <span className="ui-hero__chip tr-num">{hero.year}</span>}
           {hero.albumTitle && hero.albumTarget && (
@@ -279,7 +262,7 @@ export const TrackHeroSection = memo(function TrackHeroSection({
       actions={<TrackActionRail hero={hero} onEdit={onEdit} onDelete={onDelete} />}
       footer={
         <ProfileScope id="track-waveform">
-          <TrackWaveformSection locked={hero.locked} />
+          <TrackWaveformSection />
         </ProfileScope>
       }
     />

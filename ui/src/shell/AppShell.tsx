@@ -104,7 +104,8 @@ export const AppShell = memo(function AppShell() {
   const showLogin = authLoaded && !authenticated && !offlineBypass;
   const loggedInShell = authLoaded && !showLogin;
   const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
-  const hideNowPlaying = onHome || /^\/moments\/?$/.test(pathname);
+  const hasTrack = useSlice('player.now', (n) => Boolean(n?.track));
+  const hideNowPlaying = onHome || (/^\/moments\/?$/.test(pathname) && !hasTrack);
   const mainRef = useRef<HTMLElement | null>(null);
 
   return (

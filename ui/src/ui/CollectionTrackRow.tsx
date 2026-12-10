@@ -21,6 +21,7 @@ import {
   TrashIcon,
 } from './Icons';
 import { imageProxyUrl } from './media';
+import { PreviewRing } from './PreviewRing';
 import { TrackRating } from './TrackRating';
 import './CollectionTrackRow.css';
 
@@ -31,6 +32,7 @@ function sameRowProps(a: CollectionTrackRowProps, b: CollectionTrackRowProps): b
     a.index === b.index &&
     a.selectionKey === b.selectionKey &&
     a.playlistUrn === b.playlistUrn &&
+    a.menuSurface === b.menuSurface &&
     a.reorderable === b.reorderable &&
     a.showGenreBar === b.showGenreBar &&
     a.showAddToPlaylist === b.showAddToPlaylist &&
@@ -48,6 +50,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   index,
   selectionKey,
   playlistUrn,
+  menuSurface = 'collection',
   reorderable = false,
   showGenreBar = false,
   showAddToPlaylist = false,
@@ -59,14 +62,14 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
 }: CollectionTrackRowProps) {
   const t = useT();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
-  const select = useRowSelect(selectionKey, item.urn, item.locked);
+  const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
   const playing = playState === 2;
   const cover = imageProxyUrl(item.coverRaw, 't200x200');
 
   const handlePlay = useCallback(() => {
-    if (!item.locked) onPlay(index);
-  }, [index, item.locked, onPlay]);
+    onPlay(index);
+  }, [index, onPlay]);
 
   const handlePlayNext = useCallback(
     (e?: MouseEvent) => {
@@ -104,12 +107,12 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
     (e: MouseEvent) => {
       openTrackMenu(e, {
         urn: item.urn,
-        surface: 'collection',
+        surface: menuSurface,
         selectionKey,
         playlistUrn,
       });
     },
-    [item.urn, playlistUrn, selectionKey],
+    [item.urn, menuSurface, playlistUrn, selectionKey],
   );
 
   const handleDragStart = useCallback(
@@ -141,21 +144,14 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   );
 
   const handleEnter = useCallback(() => {
-    if (!item.locked) onHover?.(item.urn);
-  }, [item.locked, item.urn, onHover]);
+    onHover?.(item.urn);
+  }, [item.urn, onHover]);
 
   const handleLeave = useCallback(() => {
     onHover?.(null);
   }, [onHover]);
 
-  const cls = [
-    'ui-crow',
-    active && 'is-active',
-    playing && 'is-playing',
-    item.locked && 'is-locked',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const cls = ['ui-crow', active && 'is-active', playing && 'is-playing'].filter(Boolean).join(' ');
 
   return (
     <ProfileScope id="track-row">
@@ -190,7 +186,6 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         <button
           type="button"
           onClick={handlePlay}
-          disabled={item.locked}
           aria-label={playing ? t('pause') : t('play')}
           className="ui-crow__idx"
         >
@@ -203,7 +198,6 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         <button
           type="button"
           onClick={handlePlay}
-          disabled={item.locked}
           data-ui="artwork"
           aria-label={item.title}
           className="ui-crow__art"
@@ -222,6 +216,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
               <MusicNoteIcon size={14} />
             </span>
           )}
+          <PreviewRing urn={item.urn} radius={9} />
         </button>
 
         <div className="ui-crow__info">
@@ -245,7 +240,9 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           </button>
         </div>
 
-        <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+        <span className="ui-crow__rate">
+          <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+        </span>
 
         <span className="ui-crow__stat ui-crow__stat--plays">
           {item.plays != null && (

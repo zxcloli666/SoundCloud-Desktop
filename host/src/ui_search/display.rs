@@ -4,6 +4,7 @@ use serde_json::Value;
 
 use super::types::{SearchGenreChip, SearchMomentItem, SearchTrackItem};
 pub use super::watch::read_list_snap;
+use crate::track_ask::value_ask;
 use crate::ui_home::display::read_rating;
 
 const MOMENT_FALLBACK_START_MS: u64 = 30_000;
@@ -111,7 +112,6 @@ pub fn read_track_item(store: &Store, urn: &str, matched_line: Option<String>) -
             likes: None,
             rating,
             has_video: false,
-            locked: false,
             matched_line,
         };
     };
@@ -143,10 +143,6 @@ pub fn read_track_item(store: &Store, urn: &str, matched_line: Option<String>) -
         .get("videos")
         .and_then(Value::as_array)
         .is_some_and(|arr| !arr.is_empty());
-    let access = v.get("access").and_then(Value::as_str);
-    let policy = v.get("policy").and_then(Value::as_str);
-    let locked =
-        matches!(access, Some("preview" | "blocked")) || matches!(policy, Some("SNIP" | "BLOCK"));
     SearchTrackItem {
         urn: urn.to_owned(),
         title,
@@ -159,7 +155,6 @@ pub fn read_track_item(store: &Store, urn: &str, matched_line: Option<String>) -
         likes,
         rating,
         has_video,
-        locked,
         matched_line,
     }
 }
@@ -167,11 +162,6 @@ pub fn read_track_item(store: &Store, urn: &str, matched_line: Option<String>) -
 pub fn read_moment_item(store: &Store, urn: &str) -> Option<SearchMomentItem> {
     let slice = store.get(&format!("{TRACK_FAMILY}{urn}"))?;
     let v = &slice.value;
-    let access = v.get("access").and_then(Value::as_str);
-    let policy = v.get("policy").and_then(Value::as_str);
-    if matches!(access, Some("preview" | "blocked")) || matches!(policy, Some("SNIP" | "BLOCK")) {
-        return None;
-    }
     let item = read_track_item(store, urn, None);
     let hl_start = v.pointer("/highlight/startMs").and_then(Value::as_u64);
     let hl_len = v.pointer("/highlight/lengthMs").and_then(Value::as_u64);
@@ -186,6 +176,7 @@ pub fn read_moment_item(store: &Store, urn: &str) -> Option<SearchMomentItem> {
         start_ms,
         end_ms,
         has_video: item.has_video,
+        ask: value_ask(v),
     })
 }
 

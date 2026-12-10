@@ -96,7 +96,6 @@ pub struct DiscoverTerritoryTrack {
     pub duration_ms: u64,
     pub rating: Option<TrackRating>,
     pub has_video: bool,
-    pub locked: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -145,7 +144,6 @@ pub enum DiscoverFeaturedItem {
         plays: u64,
         rating: Option<TrackRating>,
         has_video: bool,
-        locked: bool,
     },
     Playlist {
         urn: String,
@@ -198,7 +196,6 @@ pub struct DiscoverStationTrack {
     pub duration_ms: u64,
     pub rating: Option<TrackRating>,
     pub has_video: bool,
-    pub locked: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]

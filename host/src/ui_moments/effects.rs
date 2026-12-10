@@ -1,5 +1,4 @@
 use sc_app::App;
-use sc_cache::Ask;
 use sc_palette::Palette;
 use sc_player::{PREVIEW_KEY, PlayerPreviewKind, PlayerPreviewPlay};
 use sc_video::VideoUrlArgs;
@@ -77,11 +76,7 @@ pub(crate) fn spawn_play(
                         end_ms: Some(item.start_ms + item.length_ms),
                         fade_in_ms: Some(300),
                         crossfade_ms,
-                        ask: Ask {
-                            duration_ms: Some(item.duration_ms),
-                            storage_quality: None,
-                            quality: None,
-                        },
+                        ask: item.ask.clone(),
                     },
                 )
                 .await;

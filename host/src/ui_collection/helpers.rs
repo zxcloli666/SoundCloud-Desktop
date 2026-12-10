@@ -59,7 +59,6 @@ pub fn read_collection_track(
             genre_color: None,
             rating,
             has_video: false,
-            locked: false,
             wanted: false,
         };
     };
@@ -96,13 +95,6 @@ pub fn read_collection_track(
         .get("videos")
         .and_then(Value::as_array)
         .is_some_and(|arr| !arr.is_empty());
-    let locked = v
-        .get("policy")
-        .and_then(Value::as_str)
-        .is_some_and(|p| p == "BLOCK")
-        || v.get("access")
-            .and_then(Value::as_str)
-            .is_some_and(|a| a == "blocked");
     let wanted = v
         .pointer("/enrichment/availability")
         .and_then(Value::as_str)
@@ -121,7 +113,6 @@ pub fn read_collection_track(
         genre_color: g_color,
         rating,
         has_video,
-        locked,
         wanted,
     }
 }

@@ -1,3 +1,4 @@
+use sc_cache::Ask;
 use sc_library::{LinkFailure, SearchLayout, SearchMode, SearchView, TrackRating, Trouble};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -99,7 +100,6 @@ pub struct SearchTrackItem {
     pub likes: Option<u64>,
     pub rating: Option<TrackRating>,
     pub has_video: bool,
-    pub locked: bool,
     pub matched_line: Option<String>,
 }
 
@@ -213,6 +213,8 @@ pub struct SearchMomentItem {
     #[ts(type = "number")]
     pub end_ms: u64,
     pub has_video: bool,
+    #[serde(skip)]
+    pub ask: Ask,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]

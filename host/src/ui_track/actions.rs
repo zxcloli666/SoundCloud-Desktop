@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use sc_app::{App, PickText};
-use sc_cache::{Ask, Cache, PlaybackQuality, Priority};
+use sc_cache::{Cache, Priority};
 use sc_library::{Library, ListKey, TrackDetails};
 use sc_lyrics::Lyrics;
 use sc_player::Player;
@@ -15,6 +15,7 @@ use super::args::{
 use super::build_hero::read_track;
 use super::controller::TrackController;
 use super::watch::Dirty;
+use crate::track_ask::track_ask;
 use crate::ui_collection::save::preload_hover_track;
 
 const HOVER_DELAY: Duration = Duration::from_millis(120);
@@ -81,9 +82,6 @@ pub async fn play_next(app: App, _: ()) -> Result<bool, RpcError> {
     let Some(track) = read_track(app.store(), &urn) else {
         return Ok(false);
     };
-    if track.is_locked() {
-        return Ok(false);
-    }
     app.state::<Player>().add_next(vec![track]);
     Ok(true)
 }
@@ -100,20 +98,7 @@ pub async fn save_offline(app: App, _: ()) -> Result<bool, RpcError> {
     let Some(track) = read_track(app.store(), &urn) else {
         return Ok(false);
     };
-    if track.is_locked() {
-        return Ok(false);
-    }
-    let storage_quality = track
-        .scd_meta
-        .as_ref()
-        .and_then(|m| m.storage_quality)
-        .and_then(|q| serde_json::to_value(q).ok())
-        .and_then(|v| v.as_str().and_then(PlaybackQuality::parse));
-    let ask = Ask {
-        duration_ms: Some(u64::from(track.full_duration.unwrap_or(track.duration))),
-        storage_quality,
-        quality: None,
-    };
+    let ask = track_ask(&track);
     let req = cache.request_for(&urn, &ask, Priority::Playback, true);
     cache.offline_remember_tracks(vec![track]);
     Ok(cache.save_offline(req, false).await.is_ok())

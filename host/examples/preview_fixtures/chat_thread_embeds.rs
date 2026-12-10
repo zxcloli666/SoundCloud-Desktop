@@ -20,7 +20,6 @@ pub fn sample_track_embed() -> Embed {
         artist: Some("Kavinsky".to_owned()),
         artwork_url: Some(cover("nightcall")),
         duration_ms: Some(258_000),
-        access: None,
         at_ms: Some(83_000),
         tracks: Vec::new(),
         room: None,
@@ -37,7 +36,6 @@ pub fn sample_playlist_embed() -> Embed {
         artist: Some("Mila Novak".to_owned()),
         artwork_url: Some(cover("resonance")),
         duration_ms: Some(913_000),
-        access: None,
         at_ms: None,
         tracks: vec![
             EmbedTrack {
@@ -83,7 +81,6 @@ pub fn sample_user_embed() -> Embed {
         artist: Some("Synth Producer · Berlin".to_owned()),
         artwork_url: Some(cover("acid-rain")),
         duration_ms: None,
-        access: None,
         at_ms: None,
         tracks: Vec::new(),
         room: None,
@@ -100,7 +97,6 @@ pub fn sample_room_embed() -> Embed {
         artist: Some("Mila Novak".to_owned()),
         artwork_url: Some(cover("im-god")),
         duration_ms: None,
-        access: None,
         at_ms: None,
         tracks: Vec::new(),
         room: Some(RoomInvite {

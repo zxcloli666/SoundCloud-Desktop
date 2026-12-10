@@ -1,5 +1,4 @@
 use sc_app::App;
-use sc_cache::Ask;
 use sc_library::Library;
 use sc_player::{
     PREVIEW_KEY, PlayerPreviewKind, PlayerPreviewPause, PlayerPreviewPlay, PlayerPreviewStop,
@@ -46,11 +45,7 @@ pub(crate) async fn toggle(app: App, _: ()) -> Result<(), RpcError> {
             end_ms: Some(item.start_ms + item.length_ms),
             fade_in_ms: Some(200),
             crossfade_ms: 0,
-            ask: Ask {
-                duration_ms: Some(item.duration_ms),
-                storage_quality: None,
-                quality: None,
-            },
+            ask: item.ask,
         };
         if app.dispatch_args("preview.play", play).await.is_err() {
             push_toast(&app, ToastTone::Bad, "moments.play_failed", None);
@@ -76,11 +71,7 @@ pub(crate) async fn seek(app: App, args: MomentsSeekArgs) -> Result<(), RpcError
         end_ms: Some(item.start_ms + item.length_ms),
         fade_in_ms: Some(60),
         crossfade_ms: 60,
-        ask: Ask {
-            duration_ms: Some(item.duration_ms),
-            storage_quality: None,
-            quality: None,
-        },
+        ask: item.ask,
     };
     if app.dispatch_args("preview.play", play).await.is_err() {
         push_toast(&app, ToastTone::Bad, "moments.play_failed", None);

@@ -21,8 +21,6 @@ export const trackFr: Record<keyof typeof trackEn, string> = {
   trDeleteConfirm: 'Supprimer « {title} » ? Cette action est irréversible.',
   trDeleted: 'Titre supprimé',
   trDetailsSaved: 'Titre mis à jour',
-  trLocked: 'Extrait uniquement',
-  trLockedHint: 'Titre complet indisponible dans cette région ou réservé Go+',
   trVerifiedArtist: 'Artiste vérifié ({confidence})',
   trUnverifiedArtist: 'Artiste non vérifié ({confidence})',
   trOpenAlbum: "Ouvrir l'album « {title} »",

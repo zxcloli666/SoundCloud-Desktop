@@ -24,7 +24,7 @@ import {
 import { MomentReactionButton } from './MomentReactionButton';
 import './TrackActionRail.css';
 
-const TrackPlayPill = memo(function TrackPlayPill({ locked }: { locked: boolean }) {
+const TrackPlayPill = memo(function TrackPlayPill() {
   const t = useT();
   const isPlaying = useSlice('ui.track_play', (p) => p?.isPlaying ?? false);
 
@@ -32,25 +32,18 @@ const TrackPlayPill = memo(function TrackPlayPill({ locked }: { locked: boolean 
     <button
       type="button"
       data-ui="play-button"
-      disabled={locked}
       onClick={() => void rpc('ui.track_play').catch(() => {})}
-      className={locked ? 'tr-play-pill is-locked' : 'tr-play-pill'}
+      className="tr-play-pill"
     >
       <span className="tr-play-pill__well">
-        {locked ? (
-          <LockIcon size={13} />
-        ) : isPlaying ? (
-          <PauseIcon size={13} />
-        ) : (
-          <PlayIcon size={13} />
-        )}
+        {isPlaying ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
       </span>
-      <span>{locked ? t('trLocked') : isPlaying ? t('trPause') : t('trPlay')}</span>
+      <span>{isPlaying ? t('trPause') : t('trPlay')}</span>
     </button>
   );
 });
 
-const TrackLikeChips = memo(function TrackLikeChips({ locked }: { locked: boolean }) {
+const TrackLikeChips = memo(function TrackLikeChips() {
   const t = useT();
   const like = useSlice('ui.track_like', (v) => v);
   const liked = like?.liked ?? false;
@@ -63,7 +56,6 @@ const TrackLikeChips = memo(function TrackLikeChips({ locked }: { locked: boolea
         type="button"
         data-ui="like-button"
         data-active={liked ? 'true' : undefined}
-        disabled={locked}
         aria-label={liked ? t('trUnlike') : t('trLike')}
         onClick={() => void rpc('ui.track_toggle_like').catch(() => {})}
         className={liked ? 'tr-chip-btn is-liked' : 'tr-chip-btn'}
@@ -75,7 +67,6 @@ const TrackLikeChips = memo(function TrackLikeChips({ locked }: { locked: boolea
       <button
         type="button"
         data-active={superliked ? 'true' : undefined}
-        disabled={locked}
         aria-label={superliked ? t('trRemoveSuperlike') : t('trSuperlike')}
         onClick={() => void rpc('ui.track_toggle_superlike').catch(() => {})}
         className={superliked ? 'tr-chip-btn tr-chip-btn--super is-super' : 'tr-chip-btn'}
@@ -106,13 +97,7 @@ const TrackLyricsToggle = memo(function TrackLyricsToggle() {
   );
 });
 
-const TrackSaveButtons = memo(function TrackSaveButtons({
-  urn,
-  locked,
-}: {
-  urn: string;
-  locked: boolean;
-}) {
+const TrackSaveButtons = memo(function TrackSaveButtons({ urn }: { urn: string }) {
   const t = useT();
   const inPlaylist = useSlice('ui.track_like', (v) => v?.inPlaylist ?? false);
   const savedOffline = useSlice('ui.track_like', (v) => v?.savedOffline ?? false);
@@ -121,7 +106,6 @@ const TrackSaveButtons = memo(function TrackSaveButtons({
     <>
       <button
         type="button"
-        disabled={locked}
         title={t('trAddToPlaylist')}
         aria-label={t('trAddToPlaylist')}
         onClick={() => void rpc('ui.open_playlist_picker', { urn }).catch(() => {})}
@@ -129,10 +113,9 @@ const TrackSaveButtons = memo(function TrackSaveButtons({
       >
         <ListPlusIcon size={15} />
       </button>
-      {!locked && <ShareButton kind="track" urn={urn} compact className="tr-rail-btn" />}
+      <ShareButton kind="track" urn={urn} compact className="tr-rail-btn" />
       <button
         type="button"
-        disabled={locked}
         title={t('trPlayNext')}
         aria-label={t('trPlayNext')}
         onClick={() => void rpc('ui.track_play_next').catch(() => {})}
@@ -142,7 +125,6 @@ const TrackSaveButtons = memo(function TrackSaveButtons({
       </button>
       <button
         type="button"
-        disabled={locked}
         title={savedOffline ? t('trRemoveOffline') : t('trSaveOffline')}
         aria-label={savedOffline ? t('trRemoveOffline') : t('trSaveOffline')}
         onClick={() => void rpc('ui.track_save_offline').catch(() => {})}
@@ -152,7 +134,6 @@ const TrackSaveButtons = memo(function TrackSaveButtons({
       </button>
       <button
         type="button"
-        disabled={locked}
         title={t('trDownload')}
         aria-label={t('trDownload')}
         onClick={() => void rpc('ui.track_download').catch(() => {})}
@@ -201,14 +182,14 @@ export const TrackActionRail = memo(function TrackActionRail({
 
   return (
     <div className="tr-actions">
-      <TrackPlayPill locked={hero.locked} />
-      <TrackLikeChips locked={hero.locked} />
+      <TrackPlayPill />
+      <TrackLikeChips />
 
       <div className="tr-rail">
         <TrackLyricsToggle />
         <MomentReactionButton />
         <span className="tr-rail__sep" aria-hidden="true" />
-        <TrackSaveButtons urn={urn} locked={hero.locked} />
+        <TrackSaveButtons urn={urn} />
         {hero.permalinkUrl && (
           <button
             type="button"

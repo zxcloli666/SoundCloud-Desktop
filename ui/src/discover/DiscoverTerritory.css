@@ -119,11 +119,6 @@
   border-color: rgb(var(--accent-rgb) / 0.36);
 }
 
-.at-trow.is-locked {
-  opacity: 0.5;
-  cursor: default;
-}
-
 .at-trow.is-skel,
 .at-feat-pin.is-loading {
   cursor: default;
