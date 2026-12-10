@@ -24,12 +24,21 @@ function coverIssueKey(code: string): MessageKey {
   return 'chRmPerksCoverFailed';
 }
 
+const CoverChoiceThumb = memo(function CoverChoiceThumb({ src }: { src: string | null }) {
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  if (!src || brokenSrc === src) {
+    return <ImageIcon size={14} />;
+  }
+  return <img src={src} alt="" decoding="async" loading="lazy" onError={() => setBrokenSrc(src)} />;
+});
+
 export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onClose: () => void }) {
   const t = useT();
   const closeParent = useRoomPopoverClose();
   const view = useSlice('ui.chat_room_cover', (c) => c);
   const [draftUrl, setDraftUrl] = useState<string | null>(view?.currentUrl ?? null);
   const [draftAccent, setDraftAccent] = useState<number>(view?.currentAccent ?? 0);
+  const [brokenPreview, setBrokenPreview] = useState<string | null>(null);
 
   if (!view?.open) return null;
 
@@ -64,7 +73,11 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
             className={chosen?.kind === 'avatar' ? 'ch-rm-cp__art is-round' : 'ch-rm-cp__art'}
             style={{ boxShadow: `0 6px 18px -6px ${accentHex ?? 'var(--color-accent)'}` }}
           >
-            {previewSrc && <img src={previewSrc} alt="" />}
+            {previewSrc && brokenPreview !== previewSrc ? (
+              <img src={previewSrc} alt="" onError={() => setBrokenPreview(previewSrc)} />
+            ) : (
+              <ImageIcon size={16} />
+            )}
           </div>
           <div className="ch-rm-cp__prev-meta">
             <p className="ch-rm-cp__prev-title">
@@ -124,7 +137,7 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
                     selected ? { boxShadow: `0 0 0 2px ${accentColor(draftAccent)}` } : undefined
                   }
                 >
-                  {thumb && <img src={thumb} alt="" decoding="async" loading="lazy" />}
+                  <CoverChoiceThumb src={thumb} />
                   {selected && (
                     <span
                       className="ch-rm-cp__tile-chk"

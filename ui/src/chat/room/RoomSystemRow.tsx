@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { Embed, SystemEvent } from '../../core/gen/rpc';
 import { ProfileScope } from '../../core/profile';
@@ -7,12 +7,17 @@ import { CheckIcon, DiscIcon, imageProxyUrl, ListPlusIcon, LoaderIcon, ShieldIco
 
 export const TrackChangeRow = memo(function TrackChangeRow({ track }: { track: Embed }) {
   const cover = imageProxyUrl(track.artworkUrl, 't200x200');
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   return (
     <ProfileScope id="chat-room-track-row">
       <div className="ch-rm-track-row">
         <span className="ch-rm-track-pill">
           <span className="ch-rm-track-pill__art">
-            {cover ? <img src={cover} alt="" /> : <DiscIcon size={12} />}
+            {cover && brokenSrc !== cover ? (
+              <img src={cover} alt="" onError={() => setBrokenSrc(cover)} />
+            ) : (
+              <DiscIcon size={12} />
+            )}
           </span>
           <span className="ch-rm-track-pill__txt">
             <span className="ch-rm-track-pill__title">{track.title}</span>
@@ -44,12 +49,19 @@ export const SuggestCard = memo(function SuggestCard({
   );
   const added = event.role === 'admin' || event.role === 'owner' || queued;
   const cover = imageProxyUrl(track.artworkUrl, 't200x200');
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
 
   return (
     <div className="ch-rm-sug-card-wrap">
       <div className="ch-rm-sug-card">
         <div className="ch-rm-sug-card__top">
-          <span className="ch-rm-sug-card__art">{cover && <img src={cover} alt="" />}</span>
+          <span className="ch-rm-sug-card__art">
+            {cover && brokenSrc !== cover ? (
+              <img src={cover} alt="" onError={() => setBrokenSrc(cover)} />
+            ) : (
+              <DiscIcon size={14} />
+            )}
+          </span>
           <span className="ch-rm-sug-card__meta">
             <span className="ch-rm-sug-card__title">{track.title}</span>
             {track.artist && <span className="ch-rm-sug-card__artist">{track.artist}</span>}

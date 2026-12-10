@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
 import { ChevronRightIcon, ImageIcon, imageProxyUrl, StarIcon } from '../../ui';
@@ -13,6 +13,7 @@ export const RoomCover = memo(function RoomCover({ starHost }: { starHost: boole
   const accentIndex = useSlice('ui.chat_room_sleeve', (s) => s?.accentIndex ?? null);
   const thumb = imageProxyUrl(coverRaw, 't67x67');
   const accent = accentIndex !== null ? accentColor(accentIndex) : null;
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
 
   const setOpen = (next: boolean) => {
     void rpc(next ? 'ui.chat_room_cover_open' : 'ui.chat_room_cover_close').catch(() => {});
@@ -35,7 +36,11 @@ export const RoomCover = memo(function RoomCover({ starHost }: { starHost: boole
             className="ch-rm-cover-ico"
             style={accent ? { boxShadow: `0 0 0 1.5px ${accent}` } : undefined}
           >
-            {thumb ? <img src={thumb} alt="" /> : <ImageIcon size={11} />}
+            {thumb && brokenSrc !== thumb ? (
+              <img src={thumb} alt="" onError={() => setBrokenSrc(thumb)} />
+            ) : (
+              <ImageIcon size={11} />
+            )}
           </span>
           <span className="ch-rm-rule-label">{t('chRmPerksCoverTitle')}</span>
           {!starHost && (

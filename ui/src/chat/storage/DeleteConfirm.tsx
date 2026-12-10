@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { rpc, useSlice } from '../../core';
 import type { ChatStorageThumbView } from '../../core/gen/rpc';
@@ -6,6 +6,18 @@ import { useLang, useT } from '../../i18n';
 import { Button, CloseIcon, CloudOffIcon, formatBytes, TrashIcon } from '../../ui';
 import { tPlural } from '../threadFormat';
 import { storageErrorKey } from './storageUtils';
+
+const ThumbFanImage = memo(function ThumbFanImage({ src }: { src: string }) {
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  if (!src || brokenSrc === src) {
+    return (
+      <span className="ch-sto-fan__lost">
+        <CloudOffIcon size={16} />
+      </span>
+    );
+  }
+  return <img src={src} alt="" draggable={false} onError={() => setBrokenSrc(src)} />;
+});
 
 function ThumbFan({ thumbs }: { thumbs: readonly ChatStorageThumbView[] }) {
   if (thumbs.length === 0) return null;
@@ -26,7 +38,7 @@ function ThumbFan({ thumbs }: { thumbs: readonly ChatStorageThumbView[] }) {
               <CloudOffIcon size={16} />
             </span>
           ) : (
-            <img src={th.thumb} alt="" draggable={false} />
+            <ThumbFanImage src={th.thumb} />
           )}
         </div>
       ))}

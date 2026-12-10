@@ -106,6 +106,10 @@ export const AppShell = memo(function AppShell() {
   const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
   const hasTrack = useSlice('player.now', (n) => Boolean(n?.track));
   const hideNowPlaying = onHome || (/^\/moments\/?$/.test(pathname) && !hasTrack);
+  const isChats = /^\/chats(?:\/(?!storage(?:\/|$)).*)?$/.test(pathname);
+  const mainClass = ['sh-main', hideNowPlaying && 'is-deck', isChats && 'is-fixed']
+    .filter(Boolean)
+    .join(' ');
   const mainRef = useRef<HTMLElement | null>(null);
 
   return (
@@ -138,11 +142,7 @@ export const AppShell = memo(function AppShell() {
               <ProfileScope id="sidebar">
                 <Sidebar />
               </ProfileScope>
-              <main
-                ref={mainRef}
-                data-ui="main"
-                className={hideNowPlaying ? 'sh-main is-deck' : 'sh-main'}
-              >
+              <main ref={mainRef} data-ui="main" className={mainClass}>
                 <ScrollGuard mainRef={mainRef} />
                 <ProfileScope id="page-outlet">
                   <PageOutlet />

@@ -270,3 +270,52 @@
   color: rgb(255 255 255 / 0.85);
   font-variant-numeric: tabular-nums;
 }
+
+.ch-dock .ch-tl__scroll {
+  padding: 10px 10px 14px;
+}
+
+.ch-dock .ch-mrow__body {
+  max-width: calc(100% - 36px);
+}
+
+.ch-dock .ch-mrow.is-mine .ch-mrow__body {
+  max-width: 92%;
+}
+
+.ch-dock .ch-bub {
+  padding: 7px 9px 6px;
+}
+
+.ch-dock .ch-emb {
+  --ch-emb-art: 48px;
+  width: 100%;
+  padding: 8px;
+  gap: 6px;
+}
+
+.ch-dock .ch-emb__row {
+  gap: 8px;
+}
+
+.ch-dock .ch-emb__wave-layer {
+  gap: 1px;
+}
+
+.ch-dock .ch-emb__pill {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+.ch-dock .ch-emb__ticket {
+  gap: 8px;
+}
+
+.ch-dock .ch-emb__ticket-stub {
+  padding-left: 8px;
+}
+
+.ch-dock .ch-emb__ticket-art {
+  width: 38px;
+  height: 38px;
+}

@@ -39,9 +39,14 @@ export const MediaFace = memo(function MediaFace({
   const motionSrc = pic?.motion ?? null;
   const imgKey = `${srcBase}:${rev}`;
   const [decodedKey, setDecodedKey] = useState<string | null>(null);
+  const [brokenKey, setBrokenKey] = useState<string | null>(null);
 
   const onLoad = useCallback(() => {
     setDecodedKey(imgKey);
+  }, [imgKey]);
+
+  const onError = useCallback(() => {
+    setBrokenKey(imgKey);
   }, [imgKey]);
 
   const retry = useCallback(() => {
@@ -77,13 +82,14 @@ export const MediaFace = memo(function MediaFace({
     );
   }
 
-  const ready = decodedKey === imgKey && !failed;
+  const imgFailed = failed || brokenKey === imgKey;
+  const ready = decodedKey === imgKey && !imgFailed;
 
   return (
     <div className="ch-media-face">
       <BlurImage src={placeholder} covered={ready} holdMs={calm ? 0 : 220} />
-      {!ready && !failed && <Shimmer />}
-      {visible && !failed && (
+      {!ready && !imgFailed && <Shimmer />}
+      {visible && !imgFailed && (
         <img
           key={imgKey}
           src={srcBase}
@@ -92,6 +98,7 @@ export const MediaFace = memo(function MediaFace({
           decoding="async"
           loading="lazy"
           onLoad={onLoad}
+          onError={onError}
           className={ready ? 'ch-media-face__img is-ready' : 'ch-media-face__img'}
         />
       )}
@@ -101,7 +108,7 @@ export const MediaFace = memo(function MediaFace({
           {t('chGalTileGif')}
         </span>
       )}
-      {failed && (
+      {imgFailed && (
         <button
           type="button"
           title={t('chGalTileFailed')}
