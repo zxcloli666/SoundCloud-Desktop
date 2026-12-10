@@ -155,7 +155,10 @@ export const RoomRulesPanel = memo(function RoomRulesPanel({
       <button
         type="button"
         className="tg-rule-entry"
-        onClick={() => void rpc('ui.together_set_backdrop_open', { open: true }).catch(() => {})}
+        onClick={() => {
+          void rpc('ui.together_set_open', { open: false, view: null }).catch(() => {});
+          void rpc('ui.chat_backdrop_open', { kind: 'picker', scope: null }).catch(() => {});
+        }}
       >
         <ImageIcon size={14} className="tg-muted-ico" />
         <span className="tg-rule-row__label">{t('tgBgTitle')}</span>

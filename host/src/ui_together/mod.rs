@@ -57,9 +57,6 @@ impl TogetherUiController {
             if local.report_open {
                 local.report_open = false;
                 true
-            } else if local.backdrop_open {
-                local.backdrop_open = false;
-                true
             } else if local.open {
                 local.open = false;
                 true
@@ -111,7 +108,6 @@ impl TogetherUiController {
         let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
         let live = in_room(app.state::<Rooms>().state().phase);
         if !live {
-            local.backdrop_open = false;
             local.report_open = false;
         }
         let view = build_backdrop(app.store(), &local);

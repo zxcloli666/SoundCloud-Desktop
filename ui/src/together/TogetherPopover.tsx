@@ -5,7 +5,6 @@ import { ProfileScope } from '../core/profile';
 import { LiveView } from './LiveView';
 import { OpenRooms } from './OpenRooms';
 import { ReportBackdropModal } from './ReportBackdropModal';
-import { RoomBackdropPicker } from './RoomBackdropPicker';
 import { StartView } from './StartView';
 import './together.css';
 import './together-start.css';
@@ -52,7 +51,6 @@ export const TogetherHost = memo(function TogetherHost() {
           </div>,
           portalRoot(),
         )}
-      <RoomBackdropPicker />
       <ReportBackdropModal />
     </>
   );

@@ -7,11 +7,12 @@ use uuid::Uuid;
 
 use super::chat_thread_conv1::build_conv1;
 use super::chat_thread_embeds::{build_conv2_embeds, build_conv3_thousand, build_public_thread};
+use super::chat_thread_lounge::{build_public_history, build_saved};
 
 pub const THREAD_CONV_1_LAST: i64 = 24;
 pub const THREAD_CONV_2_LAST: i64 = 16;
 pub const THREAD_CONV_3_COUNT: i64 = 1000;
-pub const PUBLIC_LAST_SEQ: i64 = 48;
+pub const PUBLIC_LAST_SEQ: i64 = 360;
 
 pub(super) fn msg_id(conv: ConvId, seq: i64) -> Uuid {
     Uuid::from_u128(conv.as_u128() ^ ((seq as u128) << 16) ^ 0x55AA)
@@ -139,6 +140,8 @@ pub fn build_rich_threads(now: Millis) -> Vec<StoredMessage> {
     build_conv1(now, &mut out);
     build_conv2_embeds(now, &mut out);
     build_conv3_thousand(now, &mut out);
+    build_public_history(now, &mut out);
     build_public_thread(now, &mut out);
+    build_saved(now, &mut out);
     out
 }

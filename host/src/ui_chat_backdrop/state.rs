@@ -43,6 +43,7 @@ pub(crate) struct BackdropLocalState {
     pub problem: Option<RawProblem>,
     pub last_action: Option<RetryAction>,
     pub failed_imgs: HashMap<String, FailedImage>,
+    pub img_attempts: HashMap<String, u32>,
     pub luminance: HashMap<Uuid, BackdropLuminance>,
     pub luminance_inflight: HashSet<Uuid>,
     pub peer_ready: HashMap<String, bool>,

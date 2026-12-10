@@ -19,7 +19,6 @@ use super::types::{
 pub(crate) struct LocalState {
     pub open: bool,
     pub browse_view: TogetherView,
-    pub backdrop_open: bool,
     pub report_open: bool,
     pub open_query: String,
     pub hide_full: bool,
@@ -227,7 +226,6 @@ pub(crate) fn build_backdrop(store: &Store, local: &LocalState) -> TogetherBackd
             .unwrap_or_default()
     });
     TogetherBackdropView {
-        open: local.backdrop_open,
         report_open: local.report_open && !is_host && media_id.is_some(),
         active_kind,
         preset_id,

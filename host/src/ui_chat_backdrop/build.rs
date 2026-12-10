@@ -19,6 +19,13 @@ use super::types::{BackdropAccess, BackdropScene};
 
 pub(crate) const PENDING_MS: Millis = 8_000;
 pub(crate) const RETRY_IMG_MS: Millis = 30_000;
+pub(crate) const RETRY_IMG_FIRST_MS: Millis = 2_000;
+
+pub(crate) fn img_retry_delay(attempts: u32) -> Millis {
+    RETRY_IMG_FIRST_MS
+        .saturating_mul(1 << attempts.min(8))
+        .min(RETRY_IMG_MS)
+}
 
 pub(crate) fn look_slice(store: &Store) -> Option<LookSlice> {
     read_slice::<LookSlice>(store, LOOK_KEY)

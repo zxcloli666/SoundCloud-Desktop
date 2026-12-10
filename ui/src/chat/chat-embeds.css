@@ -197,11 +197,6 @@
   color: var(--color-accent);
 }
 
-.ch-emb__blocked {
-  font-size: 11.5px;
-  color: rgb(var(--ink) / 0.48);
-}
-
 .ch-emb__wave-row {
   display: flex;
   align-items: center;

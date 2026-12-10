@@ -20,7 +20,7 @@ pub fn sample_track_embed() -> Embed {
         artist: Some("Kavinsky".to_owned()),
         artwork_url: Some(cover("nightcall")),
         duration_ms: Some(258_000),
-        access: Some("playable".to_owned()),
+        access: None,
         at_ms: Some(83_000),
         tracks: Vec::new(),
         room: None,
@@ -194,38 +194,43 @@ pub fn build_conv3_thousand(now: Millis, out: &mut Vec<StoredMessage>) {
 
 pub fn build_public_thread(now: Millis, out: &mut Vec<StoredMessage>) {
     let c = ConvId::from_u128(PUBLIC_CONV_ID);
+    let base = PUBLIC_LAST_SEQ - 8;
     let lines = [
         (
-            40,
+            base,
             user_id(1),
             "Welcome to the Friday synth lounge! Drop your favorite late-night tracks.",
         ),
         (
-            41,
+            base + 1,
             user_id(2),
             "Spinning classic analog electro and deep ambient all evening.",
         ),
         (
-            42,
+            base + 2,
             user_id(3),
             "Anyone tried layering a sub sine under a distorted 808?",
         ),
         (
-            43,
+            base + 3,
             ME.to_owned(),
             "Sidechain the sub lightly to the kick at 2:1 and high-pass the top layer at 90Hz.",
         ),
         (
-            44,
+            base + 4,
             user_id(5),
             "Great tip! That cleaned up my low end instantly.",
         ),
         (
-            46,
+            base + 6,
             user_id(1),
             "Reminder: slow mode is set to 15s during live sets so everyone can read.",
         ),
-        (48, user_id(4), "Anyone spinning analog synths tonight?"),
+        (
+            base + 8,
+            user_id(4),
+            "Anyone spinning analog synths tonight?",
+        ),
     ];
     for (seq, sender, body) in lines {
         let ts = now - (PUBLIC_LAST_SEQ - seq) * 90_000;
@@ -233,7 +238,7 @@ pub fn build_public_thread(now: Millis, out: &mut Vec<StoredMessage>) {
     }
     out.push(make_post(
         c,
-        45,
+        base + 5,
         &user_id(2),
         now - 270_000,
         None,
@@ -242,5 +247,12 @@ pub fn build_public_thread(now: Millis, out: &mut Vec<StoredMessage>) {
             ..plain("Playing this classic while patching:")
         },
     ));
-    out.push(react(c, 47, &user_id(1), 45, "🔥", now - 110_000));
+    out.push(react(
+        c,
+        base + 7,
+        &user_id(1),
+        base + 5,
+        "🔥",
+        now - 110_000,
+    ));
 }

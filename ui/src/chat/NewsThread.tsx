@@ -83,32 +83,34 @@ export const NewsThread = memo(function NewsThread({ onBack }: { onBack?: () => 
 
   return (
     <div data-ui="chat-thread" data-kind="news" className="ch-thread">
-      <header data-ui="chat-thread-header" className="ch-thread__head">
-        {onBack && (
-          <button
-            type="button"
-            className="ch-icon-round"
-            aria-label={t('chThreadBack')}
-            onClick={onBack}
-          >
-            <ArrowLeftIcon size={16} />
-          </button>
-        )}
-        <ConversationAvatar kind="news" src={null} name={heading} size={36} />
-        <div className="ch-thread__head-info">
-          <h2 className="ch-thread__name">{heading}</h2>
-          <p className="ch-thread__sub">{t('chNewsSubtitle')}</p>
-        </div>
-      </header>
-      <div className="ch-news-feed">
-        {items.length === 0 ? (
-          <div className="ch-thread__stub">
-            <MegaphoneIcon size={24} />
-            <span>{t('chNewsEmpty')}</span>
+      <div className="ch-thread__col">
+        <header data-ui="chat-thread-header" className="ch-thread__head">
+          {onBack && (
+            <button
+              type="button"
+              className="ch-icon-round"
+              aria-label={t('chThreadBack')}
+              onClick={onBack}
+            >
+              <ArrowLeftIcon size={16} />
+            </button>
+          )}
+          <ConversationAvatar kind="news" src={null} name={heading} size={36} />
+          <div className="ch-thread__head-info">
+            <h2 className="ch-thread__name">{heading}</h2>
+            <p className="ch-thread__sub">{t('chNewsSubtitle')}</p>
           </div>
-        ) : (
-          items.map((item) => <NewsFeedItem key={item.id} item={item} />)
-        )}
+        </header>
+        <div className="ch-news-feed">
+          {items.length === 0 ? (
+            <div className="ch-thread__stub">
+              <MegaphoneIcon size={24} />
+              <span>{t('chNewsEmpty')}</span>
+            </div>
+          ) : (
+            items.map((item) => <NewsFeedItem key={item.id} item={item} />)
+          )}
+        </div>
       </div>
     </div>
   );

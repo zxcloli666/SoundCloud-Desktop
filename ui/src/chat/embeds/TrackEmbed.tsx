@@ -21,20 +21,17 @@ export const TrackEmbed = memo(function TrackEmbed({
   const t = useT();
   const isCurrent = useSlice('player.now', (n) => n?.track === embed.urn);
   const isPlaying = useSlice('player.now', (n) => n?.track === embed.urn && Boolean(n?.playing));
-  const blocked = embed.access === 'blocked';
   const durationMs = embed.durationMs ?? 0;
 
   const togglePlay = useCallback(() => {
-    if (blocked) return;
     void rpc('ui.chat_embed_play_track', { embed, atMs: null }).catch(() => {});
-  }, [embed, blocked]);
+  }, [embed]);
 
   const seekTo = useCallback(
     (ms: number) => {
-      if (blocked) return;
       void rpc('ui.chat_embed_play_track', { embed, atMs: ms }).catch(() => {});
     },
-    [embed, blocked],
+    [embed],
   );
 
   const openTrack = useCallback(() => {
@@ -65,16 +62,14 @@ export const TrackEmbed = memo(function TrackEmbed({
           size={compact ? 48 : 64}
           playing={isPlaying}
           action={
-            !blocked ? (
-              <button
-                type="button"
-                aria-label={isPlaying ? t('chEmbTrackPause') : t('chEmbTrackPlay')}
-                onClick={togglePlay}
-                className={isPlaying ? 'ch-emb__play is-playing' : 'ch-emb__play'}
-              >
-                {isPlaying ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
-              </button>
-            ) : null
+            <button
+              type="button"
+              aria-label={isPlaying ? t('chEmbTrackPause') : t('chEmbTrackPlay')}
+              onClick={togglePlay}
+              className={isPlaying ? 'ch-emb__play is-playing' : 'ch-emb__play'}
+            >
+              {isPlaying ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
+            </button>
           }
         />
         <div className="ch-emb__body">
@@ -87,9 +82,7 @@ export const TrackEmbed = memo(function TrackEmbed({
             ) : null}
           </div>
           {embed.artist && <div className="ch-emb__sub">{embed.artist}</div>}
-          {blocked ? (
-            <div className="ch-emb__blocked">{t('chEmbTrackUnavailable')}</div>
-          ) : !compact ? (
+          {!compact && (
             <div className="ch-emb__wave-row">
               <EmbedWave
                 urn={embed.urn}
@@ -100,10 +93,10 @@ export const TrackEmbed = memo(function TrackEmbed({
               />
               {durationMs > 0 && <span className="ch-emb__dur">{formatMsClock(durationMs)}</span>}
             </div>
-          ) : null}
+          )}
         </div>
       </div>
-      {!compact && !blocked && (
+      {!compact && (
         <div className="ch-emb__acts">
           <button
             type="button"

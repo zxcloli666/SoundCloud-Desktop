@@ -61,8 +61,8 @@ export function replace(snapshot: SnapshotMsg) {
   for (const key of changed) notify(key);
 }
 
-export function forget(wanted: string) {
+export function forget(gone: string, held: (key: string) => boolean) {
   for (const key of [...entries.keys()]) {
-    if (covers(wanted, key)) entries.delete(key);
+    if (covers(gone, key) && !held(key)) entries.delete(key);
   }
 }

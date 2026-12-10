@@ -218,6 +218,7 @@ pub fn conv_view_with_backdrop(id: ConvId) -> Value {
         v["room_ref"] = json!("N7K4MX");
         v["me"]["role"] = json!("owner");
     }
+    super::chat_saved::dress_saved(id, &mut v);
     if let Some(bg) = BACKDROPS
         .lock()
         .unwrap_or_else(PoisonError::into_inner)

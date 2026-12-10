@@ -9,6 +9,7 @@ const RETRY_MIN_MS = 250;
 const RETRY_MAX_MS = 5000;
 
 const wanted = new Map<string, number>();
+const wantedFamilies = new Set<string>();
 const pendingSub = new Set<string>();
 const pendingUnsub = new Set<string>();
 let flushScheduled = false;
@@ -17,12 +18,20 @@ const streamWanted = new Map<string, Set<(buf: ArrayBuffer) => void>>();
 const streamIds = new Map<number, string>();
 const statusListeners = new Set<() => void>();
 
+function held(key: string): boolean {
+  if (wanted.has(key)) return true;
+  for (const family of wantedFamilies) {
+    if (key.startsWith(family)) return true;
+  }
+  return false;
+}
+
 function flushSubs() {
   flushScheduled = false;
   if (pendingUnsub.size > 0) {
     const keys = [...pendingUnsub];
     pendingUnsub.clear();
-    for (const key of keys) store.forget(key);
+    for (const key of keys) store.forget(key, held);
     send({ type: 'unsubscribe', keys });
   }
   if (pendingSub.size > 0) {
@@ -163,6 +172,7 @@ export function hold(key: string): () => void {
   const count = wanted.get(key) ?? 0;
   wanted.set(key, count + 1);
   if (count === 0) {
+    if (key.endsWith(':')) wantedFamilies.add(key);
     if (!pendingUnsub.delete(key)) {
       pendingSub.add(key);
       scheduleFlush();
@@ -175,8 +185,9 @@ export function hold(key: string): () => void {
       return;
     }
     wanted.delete(key);
+    wantedFamilies.delete(key);
     if (pendingSub.delete(key)) {
-      store.forget(key);
+      store.forget(key, held);
     } else {
       pendingUnsub.add(key);
       scheduleFlush();

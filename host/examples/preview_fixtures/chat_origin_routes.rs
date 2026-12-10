@@ -12,6 +12,7 @@ use uuid::Uuid;
 use super::chat_data::{PUBLIC_CONV_ID, conv_id, now_ms, user_id};
 use super::chat_payloads::{INC, ok_json, peer_closed};
 use super::chat_thread_data::PUBLIC_LAST_SEQ;
+use super::chat_thread_lounge::PUBLIC_UNREAD;
 
 const SYNC_HOLD_MAX: Duration = Duration::from_millis(20_000);
 
@@ -30,6 +31,7 @@ pub fn handle_thread_route(
             conv["peer"] = Value::Null;
             conv["member_count"] = json!(148);
             conv["me"]["role"] = json!("owner");
+            conv["me"]["last_read_seq"] = json!(PUBLIC_LAST_SEQ - i64::from(PUBLIC_UNREAD));
             conv["settings"] = json!({ "slow_mode_s": 15 });
             Some(ok(json!({
                 "conversation": conv,

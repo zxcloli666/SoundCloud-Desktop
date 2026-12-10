@@ -96,6 +96,18 @@ fn current_key_of(bg: Option<&ChatBackdrop>) -> String {
     }
 }
 
+fn image_waiting(
+    local: &BackdropLocalState,
+    conv_id: Option<&str>,
+    bg: Option<&ChatBackdrop>,
+    now: Millis,
+) -> bool {
+    let media = bg.and_then(|b| b.media_id).map(|id| id.to_string());
+    conv_id
+        .and_then(|id| local.failed_imgs.get(id))
+        .is_some_and(|f| Some(&f.media_id) == media.as_ref() && f.retry_at > now)
+}
+
 fn lock_of(access: BackdropAccess, problem: Option<&BackdropProblemView>) -> Option<BackdropLock> {
     if access == BackdropAccess::Role || problem.is_some_and(|p| p.fix == BackdropFix::Role) {
         return Some(BackdropLock::Role);
@@ -123,7 +135,11 @@ pub(crate) fn build_dialog(
     let conv_id = target.conv_id.clone();
     let bg = conv_id.as_deref().and_then(|id| backdrop_of(store, id));
     let current_key = current_key_of(bg.as_ref());
-    let image_src = bg.as_ref().and_then(|b| b.src.clone());
+    let image_waiting = image_waiting(local, conv_id.as_deref(), bg.as_ref(), now);
+    let image_src = bg
+        .as_ref()
+        .and_then(|b| b.src.clone())
+        .filter(|_| !image_waiting);
     let upload = bg.as_ref().and_then(|b| upload_of(store, b.upload));
 
     let pending_key = conv_id
@@ -213,8 +229,15 @@ pub(crate) fn build_dialog(
         }
     } else if upload_problem.is_some() || stored_problem.is_some() {
         BackdropPhotoStateView::Failed
-    } else if let Some(src) = image_src.clone() {
-        BackdropPhotoStateView::Current { src }
+    } else if image_waiting {
+        BackdropPhotoStateView::Waiting
+    } else if let (Some(src), Some(media_id)) =
+        (image_src.clone(), bg.as_ref().and_then(|b| b.media_id))
+    {
+        BackdropPhotoStateView::Current {
+            src,
+            media_id: media_id.to_string(),
+        }
     } else {
         BackdropPhotoStateView::Idle
     };

@@ -9,8 +9,9 @@ use sc_app::Change;
 use sc_auth::Auth;
 use sc_player::Player;
 use scd_host::{
-    UI_TOGETHER_BACKDROP_KEY, UI_TOGETHER_LIVE_KEY, UI_TOGETHER_MEMBERS_KEY, UI_TOGETHER_OPEN_KEY,
-    UI_TOGETHER_SHELL_KEY, UI_TOGETHER_SYNC_KEY, UI_TOGETHER_TRACK_KEY,
+    UI_CHAT_BACKDROP_DIALOG_KEY, UI_TOGETHER_BACKDROP_KEY, UI_TOGETHER_LIVE_KEY,
+    UI_TOGETHER_MEMBERS_KEY, UI_TOGETHER_OPEN_KEY, UI_TOGETHER_SHELL_KEY, UI_TOGETHER_SYNC_KEY,
+    UI_TOGETHER_TRACK_KEY,
 };
 use serde_json::{Value, json};
 use support::{HOST_CODE, INVITE_CODE, point_api, rooms_server, store_slice, track};
@@ -114,20 +115,21 @@ async fn together_ui_open_filter_live_invite_link_and_close_overlay() {
     })
     .await;
 
-    let bg = fixture
+    fixture
         .rpc(
             &cookie,
-            "ui.together_set_backdrop_open",
-            json!({ "open": true }),
+            "ui.chat_backdrop_open",
+            json!({ "kind": "picker", "scope": null }),
         )
         .await;
-    assert_eq!(bg["open"], true);
-    assert_eq!(bg["lock"], "star");
+    let picker = store_slice(&fixture.host, UI_CHAT_BACKDROP_DIALOG_KEY);
+    assert_eq!(picker["kind"], "picker");
+    assert_eq!(picker["scene"], "room");
 
     fixture.rpc(&cookie, "ui.close_overlay", json!(null)).await;
     assert_eq!(
-        store_slice(&fixture.host, UI_TOGETHER_BACKDROP_KEY)["open"],
-        false
+        store_slice(&fixture.host, UI_CHAT_BACKDROP_DIALOG_KEY)["kind"],
+        Value::Null
     );
     assert_eq!(
         store_slice(&fixture.host, UI_TOGETHER_SHELL_KEY)["open"],

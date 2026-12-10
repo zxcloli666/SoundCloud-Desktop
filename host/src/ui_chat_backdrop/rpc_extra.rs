@@ -1,7 +1,7 @@
 use std::sync::PoisonError;
 
 use sc_app::App;
-use sc_chat::{ConvId, Millis, MineOrder};
+use sc_chat::{ConvId, MineOrder};
 use sc_chat_app::{
     ChatBackdropArg, ChatBackdropReportArg, ChatBackdropStoredArg, ChatHideArg, ChatStorageArg,
 };
@@ -18,7 +18,7 @@ use super::args::{
     BackdropConvArgs, BackdropHideArgs, BackdropImgFailedArgs, BackdropReportSendArgs,
     BackdropStoredPickArgs,
 };
-use super::build::RETRY_IMG_MS;
+use super::build::img_retry_delay;
 use super::rpc::{active_scope_and_conv, record_rpc_error};
 use super::state::{FailedImage, RetryAction};
 use super::types::BackdropReportPhase;
@@ -225,9 +225,11 @@ pub(crate) async fn report_send(app: App, args: BackdropReportSendArgs) -> Resul
 
 pub(crate) async fn img_failed(app: App, args: BackdropImgFailedArgs) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatBackdropUiController>().clone();
-    let retry_at: Millis = now_ms() + RETRY_IMG_MS;
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
+        let attempts = local.img_attempts.entry(args.media_id.clone()).or_insert(0);
+        let retry_at = now_ms() + img_retry_delay(*attempts);
+        *attempts += 1;
         local.failed_imgs.insert(
             args.conv.clone(),
             FailedImage {
@@ -237,6 +239,7 @@ pub(crate) async fn img_failed(app: App, args: BackdropImgFailedArgs) -> Result<
         );
     }
     ctrl.sync_layer(&app, &args.conv);
+    ctrl.sync_dialog(&app);
     ctrl.wake_clock();
     Ok(())
 }

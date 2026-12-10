@@ -39,7 +39,7 @@ pub struct RoomMock {
     pub public: bool,
     pub title: String,
     pub version: u64,
-    pub backdrop_preset: Option<String>,
+    pub backdrop: Option<Value>,
     pub members: Vec<Value>,
     pub online: Vec<String>,
     pub track_idx: usize,
@@ -74,7 +74,7 @@ pub fn default_host_room() -> RoomMock {
         public: true,
         title: "Midnight Synth Session".to_owned(),
         version: 1,
-        backdrop_preset: Some("aurora".to_owned()),
+        backdrop: Some(json!({ "kind": "preset", "id": "aurora" })),
         members: vec![
             json!({ "userId": "7", "name": "loli", "avatarUrl": cover("nightcall"), "joinedAt": now - 120_000, "readyUrn": urn }),
             json!({ "userId": "41", "name": "Mika", "avatarUrl": cover("acid-rain"), "joinedAt": now - 90_000, "readyUrn": urn }),
@@ -99,7 +99,7 @@ pub fn guest_room(code: &str, host_id: &str, host_name: &str) -> RoomMock {
         public: true,
         title: format!("{host_name}'s Session"),
         version: 2,
-        backdrop_preset: Some("sunset-clouds".to_owned()),
+        backdrop: Some(json!({ "kind": "preset", "id": "sunset-clouds" })),
         members: vec![
             json!({ "userId": host_id, "name": host_name, "avatarUrl": cover("acid-rain"), "joinedAt": now - 120_000, "readyUrn": urn }),
             json!({ "userId": "7", "name": "loli", "avatarUrl": cover("nightcall"), "joinedAt": now - 5_000, "readyUrn": urn }),
@@ -117,10 +117,7 @@ pub fn guest_room(code: &str, host_id: &str, host_name: &str) -> RoomMock {
 pub fn render_room(room: &RoomMock) -> String {
     let track = room_track(room.track_idx);
     let track_urn = track["urn"].as_str().unwrap_or("");
-    let backdrop = room
-        .backdrop_preset
-        .as_ref()
-        .map(|id| json!({ "kind": "preset", "id": id }));
+    let backdrop = room.backdrop.clone();
     json!({
         "code": room.code,
         "hostId": room.host_id,

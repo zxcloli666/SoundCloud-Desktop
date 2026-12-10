@@ -63,11 +63,13 @@ const ChatTab = memo(function ChatTab({ id, active }: { id: string; active: bool
         onAuxClick={(event) => event.button === 1 && close()}
         className={active ? 'ch-puck is-active' : 'ch-puck'}
       >
-        {conv ? (
-          <ConversationAvatar kind={conv.kind} src={conv.avatar} name={title} size={34} />
-        ) : (
-          <MessageCircleIcon size={15} />
-        )}
+        <span className="ch-puck__face">
+          {conv ? (
+            <ConversationAvatar kind={conv.kind} src={conv.avatar} name={title} size={36} />
+          ) : (
+            <MessageCircleIcon size={15} />
+          )}
+        </span>
         {conv && conv.unread > 0 && !active && <span className="ch-puck__dot" />}
       </button>
       <button
