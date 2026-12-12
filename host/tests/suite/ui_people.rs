@@ -153,7 +153,7 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         .rpc(&cookie, "ui.user_toggle_follow", json!(null))
         .await;
     let rolled = wait_slice(&fixture, "follow 429 rollback", UI_USER_FOLLOW_KEY, |v| {
-        v["busy"] == false && v["following"] == true
+        v["busy"] == false && v["following"] == true && v["followersCount"] == 1001
     })
     .await;
     assert_eq!(rolled["followersCount"], 1001);
