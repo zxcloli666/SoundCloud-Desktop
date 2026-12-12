@@ -224,9 +224,10 @@ jobs:
           SCD_VOICE_FETCH_STALL_MS: 800
           SCD_MOMENTS_UNMOUNT_ROUNDS: ${{ github.event_name == 'pull_request' && '40' || '150' }}
         run: |
-          cargo nextest run --workspace --locked --profile ci --no-fail-fast -E 'not (binary(macos_canvas_input) | binary(real_macos_tray) | binary(real_macos))'
+          cargo nextest run --workspace --locked --profile ci --no-fail-fast -E 'not (binary(macos_canvas_input) | binary(macos_pinning_and_input) | binary(real_macos_tray) | binary(real_macos))'
           if [ "${{ matrix.os }}" = macos ]; then
             bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-surface macos_canvas_input
+            bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-surface macos_pinning_and_input
           fi
 
       - name: Native shell binary
