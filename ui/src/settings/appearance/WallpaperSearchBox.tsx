@@ -8,7 +8,7 @@ import type {
   WallpaperSourceMetaView,
 } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { CheckIcon, LoaderIcon, LockIcon } from '../../ui';
+import { CheckIcon, LoaderIcon, LockIcon, SafeImg } from '../../ui';
 import { SettingsButton, SettingsSegmented } from '../primitives';
 
 const EMPTY_SOURCES: WallpaperSourceMetaView[] = [];
@@ -213,7 +213,7 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
                 onClick={() => onPick(hit)}
                 className="ap-wp-hit"
               >
-                <img src={hit.thumbUrl} alt="" loading="lazy" decoding="async" />
+                <SafeImg src={hit.thumbUrl} alt="" loading="lazy" decoding="async" />
                 {hit.resolution && <span className="ap-wp-hit__res">{hit.resolution}</span>}
                 <span className={busy ? 'ap-wp-hit__hover is-busy' : 'ap-wp-hit__hover'}>
                   {busy ? (

@@ -14,6 +14,7 @@ import {
   PauseIcon,
   PlayIcon,
   RefreshIcon,
+  SafeImg,
   Skeleton,
   SparklesIcon,
   TrackRating,
@@ -39,13 +40,17 @@ const FreshLead = memo(function FreshLead({ item }: { item: LibraryTrackItem }) 
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library' })}
     >
       <button type="button" onClick={onPlay} className="lib-fresh-lead__art" data-ui="artwork">
-        {cover ? (
-          <img src={cover} alt="" decoding="async" className="lib-fresh-lead__img" />
-        ) : (
-          <span className="lib-fresh-lead__fallback" aria-hidden="true">
-            <MusicNoteIcon size={26} />
-          </span>
-        )}
+        <SafeImg
+          src={cover}
+          alt=""
+          decoding="async"
+          className="lib-fresh-lead__img"
+          fallback={
+            <span className="lib-fresh-lead__fallback" aria-hidden="true">
+              <MusicNoteIcon size={26} />
+            </span>
+          }
+        />
         <span
           data-scheme="dark"
           className={playing ? 'lib-fresh-lead__ov is-playing' : 'lib-fresh-lead__ov'}

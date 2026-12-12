@@ -137,8 +137,10 @@ export const LightboxStage = memo(function LightboxStage({
   }, []);
   const zoom = useZoomPan(stageRef, targetRef, fit, stage, calm, gone === null, onZoomedChange);
   const [thumbShown, setThumbShown] = useState(false);
+  const [thumbBrokenSrc, setThumbBrokenSrc] = useState<string | null>(null);
   const fullKey = `${item.mediaId}:${rev}`;
   const [decodedKey, setDecodedKey] = useState<string | null>(null);
+  const [fullBrokenKey, setFullBrokenKey] = useState<string | null>(null);
   const [wanted, setWanted] = useState(false);
 
   useEffect(() => {
@@ -170,8 +172,9 @@ export const LightboxStage = memo(function LightboxStage({
     void rpc('chat.media_retry', { id: item.mediaId }).catch(() => {});
   }, [item.mediaId]);
 
-  const failed = fullState === 'failed';
+  const failed = fullState === 'failed' || fullBrokenKey === fullKey;
   const ready = decodedKey === fullKey && !failed;
+  const thumbBroken = thumbBrokenSrc === item.thumb;
 
   return (
     <div
@@ -189,18 +192,21 @@ export const LightboxStage = memo(function LightboxStage({
           <div className="ch-lb__box" style={{ width: fit.w, height: fit.h }}>
             <div ref={targetRef} role="img" aria-label={alt} className="ch-lb__frame">
               <BlurImage src={item.placeholder} covered={thumbShown || ready} zoom="is-zoom-md" />
-              <img
-                src={item.thumb}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                onLoad={(event) => {
-                  learn(event, false);
-                  setThumbShown(true);
-                }}
-                className="ch-lb__img"
-                style={{ visibility: ready ? 'hidden' : undefined }}
-              />
+              {!thumbBroken && (
+                <img
+                  src={item.thumb}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  onLoad={(event) => {
+                    learn(event, false);
+                    setThumbShown(true);
+                  }}
+                  onError={() => setThumbBrokenSrc(item.thumb)}
+                  className="ch-lb__img"
+                  style={{ visibility: ready ? 'hidden' : undefined }}
+                />
+              )}
               {wanted && !failed && (
                 <img
                   key={fullKey}
@@ -213,6 +219,7 @@ export const LightboxStage = memo(function LightboxStage({
                     learn(event, true);
                     setDecodedKey(fullKey);
                   }}
+                  onError={() => setFullBrokenKey(fullKey)}
                   className={ready ? 'ch-lb__img is-full is-ready' : 'ch-lb__img is-full'}
                 />
               )}

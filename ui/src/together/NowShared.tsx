@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { useSlice } from '../core';
 import { useT } from '../i18n';
-import { imageProxyUrl } from '../ui';
+import { imageProxyUrl, SafeImg } from '../ui';
 
 export const NowShared = memo(function NowShared() {
   const t = useT();
@@ -19,7 +19,7 @@ export const NowShared = memo(function NowShared() {
   return (
     <div className="tg-now">
       <div className="tg-now__art">
-        {cover && <img src={cover} alt="" decoding="async" />}
+        <SafeImg src={cover} alt="" decoding="async" />
         {playing && (
           <div data-scheme="dark" className="tg-now__eq" aria-hidden="true">
             <i />

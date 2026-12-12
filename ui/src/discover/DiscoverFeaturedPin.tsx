@@ -11,6 +11,7 @@ import {
   PauseIcon,
   PlayIcon,
   PreviewRing,
+  SafeImg,
   Skeleton,
   UserIcon,
 } from '../ui';
@@ -104,13 +105,13 @@ export const FeaturedPin = memo(function FeaturedPin() {
       }}
     >
       <span className="at-feat-art">
-        {cover ? (
-          <img data-ui="artwork" src={cover} alt="" decoding="async" />
-        ) : item.kind === 'user' ? (
-          <UserIcon size={20} />
-        ) : (
-          <MusicNoteIcon size={20} />
-        )}
+        <SafeImg
+          data-ui="artwork"
+          src={cover}
+          alt=""
+          decoding="async"
+          fallback={item.kind === 'user' ? <UserIcon size={20} /> : <MusicNoteIcon size={20} />}
+        />
         {item.kind === 'track' && <PreviewRing urn={item.urn} radius={10} />}
       </span>
       <span className="at-feat-copy">

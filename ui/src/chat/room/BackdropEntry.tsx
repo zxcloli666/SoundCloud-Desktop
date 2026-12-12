@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { backdropPresetOf } from '../../assets/backdrops';
 import { rpc } from '../../core';
 import type { BackdropLuminance } from '../../core/gen/rpc';
@@ -31,12 +31,13 @@ export const BackdropThumb = memo(function BackdropThumb({
 }) {
   const tokens = useSchemeTokens();
   const asset = backdropPresetOf(presetId);
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const light = presetId ? PRESET_LIGHT[presetId] : undefined;
   const alpha = useMemo(
     () => (light ? scrimAlpha(light, tokens, CARD_TEXT_TONE) : 0),
     [light, tokens],
   );
-  if (!asset) return null;
+  if (!asset || brokenSrc === asset.tile) return null;
   return (
     <>
       <img
@@ -46,6 +47,7 @@ export const BackdropThumb = memo(function BackdropThumb({
         draggable={false}
         decoding="async"
         loading="lazy"
+        onError={() => setBrokenSrc(asset.tile)}
         className="ch-rm-thumb__img"
       />
       <span
@@ -78,6 +80,8 @@ export const BackdropEntry = memo(function BackdropEntry({
   const closePop = useRoomPopoverClose();
   const openRoom = useOpenRoomChat();
   const preset = backdropPresetOf(presetId);
+  const [brokenTile, setBrokenTile] = useState<string | null>(null);
+  const showPreset = Boolean(preset && brokenTile !== preset.tile);
 
   if (isHost) {
     return (
@@ -96,8 +100,15 @@ export const BackdropEntry = memo(function BackdropEntry({
         <span className="ch-rm-rule-label">{t('chBgTitle')}</span>
         {starHost ? (
           <span className="ch-rm-bg-swatch">
-            {preset && <img src={preset.tile} alt="" draggable={false} />}
-            {hasImage && !preset && <ImageIcon size={11} />}
+            {showPreset && preset && (
+              <img
+                src={preset.tile}
+                alt=""
+                draggable={false}
+                onError={() => setBrokenTile(preset.tile)}
+              />
+            )}
+            {(hasImage || preset) && !showPreset && <ImageIcon size={11} />}
           </span>
         ) : (
           <span className="ch-bg-accent">

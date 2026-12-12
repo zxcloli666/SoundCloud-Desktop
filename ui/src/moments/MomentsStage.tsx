@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import type { MomentCardView, MomentPeekView, MomentRailDot } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { ChevronDownIcon, ChevronUpIcon, imageProxyUrl } from '../ui';
+import { ChevronDownIcon, ChevronUpIcon, imageProxyUrl, SafeImg } from '../ui';
 import { MomentCard } from './MomentCard';
 import { driveMomentProgress } from './momentClock';
 import './MomentsStage.css';
@@ -112,11 +112,12 @@ const NextPeek = memo(function NextPeek({
   const cover = imageProxyUrl(peek.coverRaw, 't67x67');
   return (
     <button type="button" className="mo-peek" title={t('moNext')} onClick={onNext}>
-      {cover ? (
-        <img src={cover} alt="" className="mo-peek__img" />
-      ) : (
-        <span className="mo-peek__fb" />
-      )}
+      <SafeImg
+        src={cover}
+        alt=""
+        className="mo-peek__img"
+        fallback={<span className="mo-peek__fb" />}
+      />
       <span className="mo-peek__title">{peek.title}</span>
       <ChevronDownIcon size={14} />
     </button>

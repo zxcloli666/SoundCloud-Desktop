@@ -11,6 +11,7 @@ import {
   PauseIcon,
   PlayIcon,
   PreviewRing,
+  SafeImg,
   Skeleton,
   TrackHeartButton,
   TrackRating,
@@ -80,17 +81,14 @@ const StationTrackTile = memo(function StationTrackTile({
         onClick={onPlay}
       >
         <span className="st-ar-ava">
-          {cover ? (
-            <img
-              data-ui="artwork"
-              src={cover}
-              alt=""
-              decoding="async"
-              loading={lazy ? 'lazy' : undefined}
-            />
-          ) : (
-            <UserIcon size={24} />
-          )}
+          <SafeImg
+            data-ui="artwork"
+            src={cover}
+            alt=""
+            decoding="async"
+            loading={lazy ? 'lazy' : undefined}
+            fallback={<UserIcon size={24} />}
+          />
         </span>
         <span className="st-ar-name">{track.title}</span>
         <span className="st-ar-sub">{track.subtitle}</span>
@@ -120,21 +118,20 @@ const StationTrackTile = memo(function StationTrackTile({
         }
       }}
     >
-      {cover ? (
-        <img
-          data-ui="artwork"
-          src={cover}
-          alt=""
-          decoding="async"
-          loading={lazy ? 'lazy' : undefined}
-          draggable={false}
-          className="st-cov-img"
-        />
-      ) : (
-        <span className="st-cov-fb">
-          <MusicNoteIcon size={28} />
-        </span>
-      )}
+      <SafeImg
+        data-ui="artwork"
+        src={cover}
+        alt=""
+        decoding="async"
+        loading={lazy ? 'lazy' : undefined}
+        draggable={false}
+        className="st-cov-img"
+        fallback={
+          <span className="st-cov-fb">
+            <MusicNoteIcon size={28} />
+          </span>
+        }
+      />
       <div className="st-cov-scrim" aria-hidden="true" />
       <PreviewRing urn={track.urn} radius={10} />
 

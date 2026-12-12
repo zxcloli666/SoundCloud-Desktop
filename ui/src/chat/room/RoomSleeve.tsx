@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { useSlice } from '../../core';
 import { ProfileScope } from '../../core/profile';
 import { imageProxyUrl } from '../../ui';
@@ -9,10 +9,11 @@ const RoomSleeveInner = memo(function RoomSleeveInner() {
   const accentIndex = useSlice('ui.chat_room_sleeve', (s) => s?.accentIndex ?? null);
   const blur = useSlice('ui.chat_room_sleeve', (s) => s?.blur ?? 34);
   const bloom = useSlice('ui.chat_room_sleeve', (s) => s?.bloom ?? true);
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
 
   const cover = imageProxyUrl(coverRaw, 't200x200');
   const accent = accentIndex !== null ? accentColor(accentIndex) : null;
-  const washed = bloom && blur > 0 && cover;
+  const washed = bloom && blur > 0 && cover && brokenSrc !== cover;
 
   return (
     <div aria-hidden="true" className="ch-rm-sleeve">
@@ -21,6 +22,7 @@ const RoomSleeveInner = memo(function RoomSleeveInner() {
           key={cover}
           src={cover}
           alt=""
+          onError={() => setBrokenSrc(cover)}
           className="ch-rm-sleeve__img"
           style={{ filter: `blur(${blur}px) saturate(1.5)` }}
         />

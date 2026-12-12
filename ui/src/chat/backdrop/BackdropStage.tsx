@@ -105,28 +105,38 @@ export const BackdropStage = memo(function BackdropStage({
   onFail,
 }: StageProps) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
-  const [ready, setReady] = useState(false);
+  const [readySrc, setReadySrc] = useState<string | null>(null);
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  const ready = readySrc === src && brokenSrc !== src;
 
-  const onImgRef = useCallback((el: HTMLImageElement | null) => {
-    setImage(el);
-    if (el?.complete && el.naturalWidth > 0) setReady(true);
-  }, []);
+  const onImgRef = useCallback(
+    (el: HTMLImageElement | null) => {
+      setImage(el);
+      if (el?.complete && el.naturalWidth > 0) setReadySrc(src);
+    },
+    [src],
+  );
 
   return (
     <ProfileScope id="chat-backdrop-stage">
       <div aria-hidden="true" className="ch-bg-stage">
         {placeholder && <BlurImage src={placeholder} covered={ready} holdMs={FADE_MS} />}
-        <img
-          ref={onImgRef}
-          src={src}
-          alt=""
-          decoding="async"
-          draggable={false}
-          onLoad={() => setReady(true)}
-          onError={onFail}
-          className={ready ? 'ch-bg-stage__img is-ready' : 'ch-bg-stage__img'}
-          style={{ transform: motion ? 'scale(1.07)' : undefined }}
-        />
+        {brokenSrc !== src && (
+          <img
+            ref={onImgRef}
+            src={src}
+            alt=""
+            decoding="async"
+            draggable={false}
+            onLoad={() => setReadySrc(src)}
+            onError={() => {
+              setBrokenSrc(src);
+              onFail?.();
+            }}
+            className={ready ? 'ch-bg-stage__img is-ready' : 'ch-bg-stage__img'}
+            style={{ transform: motion ? 'scale(1.07)' : undefined }}
+          />
+        )}
         {motion && ready && image && (
           <MotionCanvas image={image} tone={motion} motionFps={motionFps} held={held} />
         )}

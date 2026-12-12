@@ -66,6 +66,14 @@ impl MiniPlayerState {
         self.last_anchor = anchor;
     }
 
+    pub fn reassert_topmost(&self) {
+        if self.visible
+            && let Some(surface) = self.surface.as_ref()
+        {
+            surface.reassert_topmost();
+        }
+    }
+
     pub fn toggle_with_anchor(
         &mut self,
         target: &EventLoopWindowTarget<UserEvent>,
@@ -179,6 +187,7 @@ impl MiniPlayerState {
         runtime: &Handle,
     ) {
         if self.visible {
+            self.reassert_topmost();
             return;
         }
         let status = host.miniplayer().status();

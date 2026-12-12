@@ -160,6 +160,12 @@ impl Setup {
             },
             autostart,
             instance,
+            pay: PaySetup {
+                keys: option_env!("BOOSTY_BUNDLE_KEYS")
+                    .unwrap_or_default()
+                    .to_owned(),
+                ..PaySetup::default()
+            },
             ..Self::with_dirs(
                 root.clone(),
                 root.clone(),

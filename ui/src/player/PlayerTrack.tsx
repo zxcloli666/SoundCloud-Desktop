@@ -4,7 +4,7 @@ import type { PlayerTrackView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openTrackMenu } from '../menu/openMenu';
 import { Link } from '../router';
-import { imageProxyUrl, Marquee } from '../ui';
+import { imageProxyUrl, Marquee, SafeImg } from '../ui';
 import { PlayerArtLoad } from './PlayerLoad';
 
 function sameTrackView(a: PlayerTrackView | undefined, b: PlayerTrackView | undefined): boolean {
@@ -63,11 +63,13 @@ export const PlayerTrack = memo(function PlayerTrack() {
           aria-label={t('lyrics')}
           onClick={() => void rpc('ui.toggle_lyrics').catch(() => {})}
         >
-          {cover ? (
-            <img src={cover} alt="" decoding="async" draggable={false} />
-          ) : (
-            <div className="npb-artfb" />
-          )}
+          <SafeImg
+            src={cover}
+            alt=""
+            decoding="async"
+            draggable={false}
+            fallback={<div className="npb-artfb" />}
+          />
           <span className="npb-ring" aria-hidden="true" />
           <span className="npb-eq" aria-hidden="true">
             <i />

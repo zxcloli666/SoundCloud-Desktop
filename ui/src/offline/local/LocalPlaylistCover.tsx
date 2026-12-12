@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { ListMusicIcon } from '../../ui';
+import { ListMusicIcon, SafeImg } from '../../ui';
 
 export const LocalPlaylistCover = memo(function LocalPlaylistCover({
   covers,
@@ -23,13 +23,18 @@ export const LocalPlaylistCover = memo(function LocalPlaylistCover({
   if (covers.length < 4) {
     return (
       <div className={cls}>
-        <img
+        <SafeImg
           data-ui="artwork"
           src={covers[0]}
           alt=""
           loading="lazy"
           decoding="async"
           className="loc-cov__img"
+          fallback={
+            <div className="loc-cov__empty">
+              <ListMusicIcon size={variant === 'head' ? 24 : 28} />
+            </div>
+          }
         />
       </div>
     );
@@ -39,7 +44,7 @@ export const LocalPlaylistCover = memo(function LocalPlaylistCover({
     <div className={cls}>
       <div className="loc-cov__grid">
         {covers.slice(0, 4).map((url) => (
-          <img
+          <SafeImg
             key={url}
             data-ui="artwork"
             src={url}
@@ -47,6 +52,11 @@ export const LocalPlaylistCover = memo(function LocalPlaylistCover({
             loading="lazy"
             decoding="async"
             className="loc-cov__img"
+            fallback={
+              <div className="loc-cov__empty">
+                <ListMusicIcon size={14} />
+              </div>
+            }
           />
         ))}
       </div>

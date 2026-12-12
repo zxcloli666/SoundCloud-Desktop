@@ -18,6 +18,7 @@ import {
   MusicNoteIcon,
   PlayIcon,
   RefreshIcon,
+  SafeImg,
   Skeleton,
   VirtualGrid,
 } from '../ui';
@@ -137,11 +138,14 @@ const UserPlaylistCard = memo(function UserPlaylistCard({ item }: { item: Librar
       className="usr-pl-card"
     >
       <div className="usr-pl-card__art">
-        {cover ? (
-          <img src={cover} alt={item.title} loading="lazy" decoding="async" draggable={false} />
-        ) : (
-          <DiscIcon size={34} />
-        )}
+        <SafeImg
+          src={cover}
+          alt={item.title}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          fallback={<DiscIcon size={34} />}
+        />
         <button
           type="button"
           aria-label={t('play')}

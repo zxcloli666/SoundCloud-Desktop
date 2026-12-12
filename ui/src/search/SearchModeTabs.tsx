@@ -9,6 +9,7 @@ import {
   LayoutGridIcon,
   ListIcon,
   MomentsIcon,
+  SafeImg,
   SparklesIcon,
 } from '../ui';
 import './SearchModeTabs.css';
@@ -104,7 +105,7 @@ export const SearchModeTabs = memo(function SearchModeTabs() {
                     className="sr-view-btn__chip"
                     style={{ transform: `rotate(${tilt}deg)` }}
                   >
-                    {src ? <img src={src} alt="" draggable={false} /> : <span />}
+                    <SafeImg src={src} alt="" draggable={false} fallback={<span />} />
                   </span>
                 );
               })}

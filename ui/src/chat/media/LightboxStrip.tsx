@@ -45,6 +45,7 @@ export const LightboxStrip = memo(function LightboxStrip({
             className={active ? 'ch-lb__thumb is-active' : 'ch-lb__thumb'}
           >
             <img
+              key={item.thumb}
               src={item.thumb}
               alt=""
               draggable={false}

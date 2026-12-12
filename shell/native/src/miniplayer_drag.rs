@@ -42,7 +42,7 @@ pub(crate) fn begin_drag(surface: &SurfaceWindow, event: &SurfaceEvent) -> Optio
     if surface.click_through() {
         return None;
     }
-    if surface.mode() == WindowMode::Normal {
+    if !surface.uses_manual_drag() {
         let _ = surface.window().drag_window();
         return None;
     }
@@ -96,13 +96,17 @@ pub(crate) fn step_overlay_drag(
             surface.set_position(nx, ny);
             true
         }
-        SurfaceEvent::Input(
-            SurfaceInput::PointerUp {
-                button: PointerButton::Left,
-                ..
-            }
-            | SurfaceInput::PointerLeave,
-        ) => {
+        SurfaceEvent::Input(SurfaceInput::PointerUp {
+            button: PointerButton::Left,
+            ..
+        }) => {
+            *drag_slot = None;
+            record_position(surface, positions, mode);
+            positions.persist();
+            true
+        }
+        #[cfg(not(target_os = "macos"))]
+        SurfaceEvent::Input(SurfaceInput::PointerLeave) => {
             *drag_slot = None;
             record_position(surface, positions, mode);
             positions.persist();

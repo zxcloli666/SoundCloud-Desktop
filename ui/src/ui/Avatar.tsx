@@ -1,5 +1,6 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import { imageProxyUrl } from './media';
+import { SafeImg } from './SafeImg';
 import './Avatar.css';
 
 export type AvatarProps = {
@@ -20,8 +21,7 @@ function initialsOf(name: string): string {
 }
 
 export const Avatar = memo(function Avatar({ src, alt, size = 28, className }: AvatarProps) {
-  const [failed, setFailed] = useState(false);
-  const url = failed ? null : imageProxyUrl(src, 't200x200');
+  const url = imageProxyUrl(src, 't200x200');
   const style = { width: size, height: size, fontSize: Math.max(9, Math.round(size * 0.38)) };
 
   return (
@@ -30,20 +30,18 @@ export const Avatar = memo(function Avatar({ src, alt, size = 28, className }: A
       style={style}
       data-ui="avatar"
     >
-      {url ? (
-        <img
-          src={url}
-          alt={alt}
-          decoding="async"
-          loading="lazy"
-          draggable={false}
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <span className="ui-avatar__fallback" aria-hidden="true">
-          {initialsOf(alt)}
-        </span>
-      )}
+      <SafeImg
+        src={url}
+        alt={alt}
+        decoding="async"
+        loading="lazy"
+        draggable={false}
+        fallback={
+          <span className="ui-avatar__fallback" aria-hidden="true">
+            {initialsOf(alt)}
+          </span>
+        }
+      />
     </span>
   );
 });

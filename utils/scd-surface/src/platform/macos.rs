@@ -12,11 +12,12 @@ use tao::window::Window;
 use crate::a11y::{A11yShared, CallbackActionHandler, SharedActivation};
 use crate::platform::macos_pacer::MacFramePacer;
 use crate::platform::macos_panel::{
-    OverlayPanel, appkit_frame_to_top_left, apply_window_appearance, apply_window_visibility,
-    attach_container, build_macos_capabilities, build_overlay_panel, configure_tao_window,
-    mouse_location_top_left, resolve_tao_window, switch_window_mode, top_left_to_appkit_frame,
+    OverlayPanel, appkit_frame_to_top_left, apply_tao_visibility, apply_window_appearance,
+    attach_container, attach_panel_container, build_macos_capabilities, build_overlay_panel,
+    configure_tao_window, mouse_location_top_left, resolve_tao_window, top_left_to_appkit_frame,
     update_effect_geometry,
 };
+use crate::platform::macos_pin::{PinObserver, pin_overlay_panel};
 use crate::platform::macos_view::{
     CanvasView, InputCallback, build_host_container, update_layer_scale,
 };
@@ -32,9 +33,11 @@ pub(crate) struct PlatformSurface {
     container: Retained<NSView>,
     _effect: Option<Retained<NSVisualEffectView>>,
     panel: Retained<OverlayPanel>,
+    pin_observer: Retained<PinObserver>,
     pacer: MacFramePacer,
     a11y: SubclassingAdapter,
     mode: WindowMode,
+    always_on_top: bool,
     material: WindowMaterial,
     click_through: bool,
     corner_radius: f64,
@@ -75,7 +78,15 @@ impl PlatformSurface {
             }
             None => tao_win.frame(),
         };
-        let panel = build_overlay_panel(initial_frame, config.dark, config.click_through, mtm);
+        let allow_key = config.mode == WindowMode::Normal;
+        let panel = build_overlay_panel(
+            initial_frame,
+            config.dark,
+            allow_key,
+            config.click_through,
+            mtm,
+        );
+        let pin_observer = PinObserver::install(panel.clone(), mtm);
         let a11y = unsafe {
             SubclassingAdapter::new(
                 canvas.raw_ns_view(),
@@ -95,9 +106,11 @@ impl PlatformSurface {
             container,
             _effect: effect,
             panel,
+            pin_observer,
             pacer,
             a11y,
-            mode: WindowMode::Normal,
+            mode: config.mode,
+            always_on_top: config.always_on_top,
             material: config.material,
             click_through: config.click_through,
             corner_radius: config.corner_radius,
@@ -106,14 +119,40 @@ impl PlatformSurface {
             width: config.width,
             height: config.height,
         };
-        attach_container(&tao_win, &this.container);
-        this.set_click_through(config.click_through)?;
-        if config.mode == WindowMode::OverlayNoFocus {
-            this.set_mode(WindowMode::OverlayNoFocus)?;
+        if this.uses_panel() {
+            attach_panel_container(&this.panel, &this.container, &this.canvas, initial_frame);
+            tao_win.orderOut(None);
+            this.sync_canvas_input();
+            pin_overlay_panel(
+                &this.panel,
+                this.allow_panel_key(),
+                this.click_through,
+                this.visible,
+            );
+            this.sync_pin_observer();
+            if this.visible {
+                this.pacer.rebind(&this.canvas);
+            }
         } else {
+            attach_container(&tao_win, &this.container, &this.canvas);
+            this.sync_canvas_input();
+            tao_win.setIgnoresMouseEvents(config.click_through);
             this.set_visible(config.visible);
         }
         Ok(this)
+    }
+
+    pub(crate) fn uses_panel(&self) -> bool {
+        self.mode == WindowMode::OverlayNoFocus || self.always_on_top
+    }
+
+    pub(crate) fn backing_scale_factor(&self) -> Option<f64> {
+        if self.uses_panel() {
+            let scale = self.panel.backingScaleFactor();
+            (scale > 0.0).then_some(scale)
+        } else {
+            None
+        }
     }
 
     pub(crate) fn present(
@@ -146,33 +185,55 @@ impl PlatformSurface {
 
     pub(crate) fn set_mode(&mut self, mode: WindowMode) -> Result<(), SurfaceError> {
         if self.mode == mode {
+            self.reassert_topmost();
             return Ok(());
         }
-        switch_window_mode(
-            self.tao_window(),
-            &self.panel,
-            &self.container,
-            &self.canvas,
-            mode,
-            self.click_through,
-            self.visible,
-        );
+        let was_panel = self.uses_panel();
         self.mode = mode;
-        self.pacer.rebind(&self.canvas);
+        let now_panel = self.uses_panel();
+        self.transition_host(was_panel, now_panel);
         Ok(())
+    }
+
+    pub(crate) fn set_always_on_top(&mut self, enabled: bool) -> Result<(), SurfaceError> {
+        if self.always_on_top == enabled {
+            self.reassert_topmost();
+            return Ok(());
+        }
+        let was_panel = self.uses_panel();
+        self.always_on_top = enabled;
+        let now_panel = self.uses_panel();
+        self.transition_host(was_panel, now_panel);
+        Ok(())
+    }
+
+    pub(crate) fn reassert_topmost(&self) {
+        if self.visible && self.uses_panel() {
+            pin_overlay_panel(
+                &self.panel,
+                self.allow_panel_key(),
+                self.click_through,
+                true,
+            );
+        }
     }
 
     pub(crate) fn set_click_through(&mut self, enabled: bool) -> Result<(), SurfaceError> {
         self.click_through = enabled;
-        self.canvas
-            .set_emit_pointer(self.mode == WindowMode::OverlayNoFocus && !enabled);
+        self.sync_canvas_input();
         self.tao_window().setIgnoresMouseEvents(enabled);
-        self.panel.setIgnoresMouseEvents(enabled);
+        if self.uses_panel() {
+            pin_overlay_panel(&self.panel, self.allow_panel_key(), enabled, self.visible);
+        } else {
+            self.panel.setIgnoresMouseEvents(enabled);
+        }
+        self.sync_pin_observer();
         Ok(())
     }
 
     pub(crate) fn enable_canvas_input(&mut self, enabled: bool) {
         self.canvas.set_emit_pointer(enabled);
+        self.canvas.set_emit_key(enabled);
     }
 
     pub(crate) fn set_dark(&mut self, dark: bool) {
@@ -193,29 +254,26 @@ impl PlatformSurface {
         self.container = container;
         self._effect = effect;
         self.sync_effect();
-        match self.mode {
-            WindowMode::Normal => attach_container(self.tao_window(), &self.container),
-            WindowMode::OverlayNoFocus => self.panel.setContentView(Some(&self.container)),
+        if self.uses_panel() {
+            self.panel.setContentView(Some(&self.container));
+            self.container.setFrame(bounds);
+            self.canvas.setFrame(bounds);
+            self.sync_canvas_input();
+            pin_overlay_panel(
+                &self.panel,
+                self.allow_panel_key(),
+                self.click_through,
+                self.visible,
+            );
+        } else {
+            attach_container(self.tao_window(), &self.container, &self.canvas);
         }
+        self.pacer.rebind(&self.canvas);
         Ok(())
     }
 
     pub(crate) fn set_skip_taskbar(&mut self, skip: bool) {
         crate::platform::macos_panel::apply_skip_taskbar(self.tao_window(), skip);
-    }
-
-    fn active_frame(&self) -> CGRect {
-        match self.mode {
-            WindowMode::Normal => self.tao_window().frame(),
-            WindowMode::OverlayNoFocus => self.panel.frame(),
-        }
-    }
-
-    fn apply_frame(&self, frame: CGRect) {
-        self.tao_window()
-            .setFrame_display(frame, self.mode == WindowMode::Normal);
-        self.panel
-            .setFrame_display(frame, self.mode == WindowMode::OverlayNoFocus);
     }
 
     pub(crate) fn set_position(&mut self, x: f64, y: f64) {
@@ -230,14 +288,30 @@ impl PlatformSurface {
         frame.origin.y += frame.size.height - height;
         frame.size = CGSize::new(width, height);
         self.apply_frame(frame);
-        self.container
-            .setFrame(CGRect::new(CGPoint::ZERO, CGSize::new(width, height)));
+        let bounds = CGRect::new(CGPoint::ZERO, CGSize::new(width, height));
+        self.container.setFrame(bounds);
+        self.canvas.setFrame(bounds);
         self.sync_effect();
     }
 
     pub(crate) fn set_visible(&mut self, visible: bool) {
         self.visible = visible;
-        apply_window_visibility(self.tao_window(), &self.panel, self.mode, visible);
+        if self.uses_panel() {
+            self.sync_canvas_input();
+            if visible {
+                pin_overlay_panel(
+                    &self.panel,
+                    self.allow_panel_key(),
+                    self.click_through,
+                    true,
+                );
+            } else {
+                self.panel.orderOut(None);
+            }
+        } else {
+            apply_tao_visibility(self.tao_window(), visible);
+        }
+        self.sync_pin_observer();
         if visible {
             self.pacer.rebind(&self.canvas);
         } else {
@@ -263,6 +337,94 @@ impl PlatformSurface {
         self.sync_effect();
     }
 
+    pub(crate) fn capabilities(&self) -> SurfaceCapabilities {
+        build_macos_capabilities(self.material, self.pacer.pacer_name())
+    }
+
+    fn allow_panel_key(&self) -> bool {
+        self.mode == WindowMode::Normal
+    }
+
+    fn sync_canvas_input(&self) {
+        if self.uses_panel() {
+            self.canvas.set_emit_pointer(!self.click_through);
+            self.canvas
+                .set_emit_key(self.allow_panel_key() && !self.click_through);
+        } else {
+            self.canvas.set_emit_pointer(false);
+            self.canvas.set_emit_key(false);
+        }
+    }
+
+    fn sync_pin_observer(&self) {
+        self.pin_observer.sync(
+            self.visible && self.uses_panel(),
+            self.allow_panel_key(),
+            self.click_through,
+        );
+    }
+
+    fn transition_host(&mut self, was_panel: bool, now_panel: bool) {
+        match (was_panel, now_panel) {
+            (false, true) => {
+                let frame = self.tao_window().frame();
+                attach_panel_container(&self.panel, &self.container, &self.canvas, frame);
+                self.tao_window().orderOut(None);
+                self.sync_canvas_input();
+                pin_overlay_panel(
+                    &self.panel,
+                    self.allow_panel_key(),
+                    self.click_through,
+                    self.visible,
+                );
+                self.pacer.rebind(&self.canvas);
+            }
+            (true, false) => {
+                let frame = self.panel.frame();
+                self.container.removeFromSuperview();
+                self.panel.orderOut(None);
+                self.sync_canvas_input();
+                self.tao_window().setFrame_display(frame, false);
+                attach_container(self.tao_window(), &self.container, &self.canvas);
+                self.tao_window().setIgnoresMouseEvents(self.click_through);
+                if self.visible {
+                    self.tao_window().makeKeyAndOrderFront(None);
+                }
+                self.pacer.rebind(&self.canvas);
+            }
+            (true, true) => {
+                if !self.allow_panel_key() && self.panel.isKeyWindow() {
+                    self.panel.orderOut(None);
+                }
+                self.sync_canvas_input();
+                pin_overlay_panel(
+                    &self.panel,
+                    self.allow_panel_key(),
+                    self.click_through,
+                    self.visible,
+                );
+            }
+            (false, false) => {
+                self.sync_canvas_input();
+            }
+        }
+        self.sync_pin_observer();
+    }
+
+    fn active_frame(&self) -> CGRect {
+        if self.uses_panel() {
+            self.panel.frame()
+        } else {
+            self.tao_window().frame()
+        }
+    }
+
+    fn apply_frame(&self, frame: CGRect) {
+        self.tao_window()
+            .setFrame_display(frame, !self.uses_panel());
+        self.panel.setFrame_display(frame, self.uses_panel());
+    }
+
     fn sync_effect(&self) {
         update_effect_geometry(
             self._effect.as_deref(),
@@ -273,10 +435,6 @@ impl PlatformSurface {
         );
     }
 
-    pub(crate) fn capabilities(&self) -> SurfaceCapabilities {
-        build_macos_capabilities(self.material, self.pacer.pacer_name())
-    }
-
     fn tao_window(&self) -> &NSWindow {
         unsafe { &*(self.tao_window_ptr as *const NSWindow) }
     }
@@ -284,6 +442,7 @@ impl PlatformSurface {
 
 impl Drop for PlatformSurface {
     fn drop(&mut self) {
+        self.pin_observer.unregister();
         self.pacer.set_pacing(None, None);
         self.panel.orderOut(None);
     }

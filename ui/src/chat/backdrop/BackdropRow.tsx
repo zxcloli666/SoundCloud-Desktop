@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { backdropPresetOf } from '../../assets/backdrops';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
@@ -14,9 +14,11 @@ import {
 export const BackdropRow = memo(function BackdropRow({ convId }: { convId: string }) {
   const t = useT();
   const row = useSlice(`ui_chat_backdrop:${convId}`, (b) => b?.infoRow);
+  const [brokenTile, setBrokenTile] = useState<string | null>(null);
   if (!row?.visible) return null;
 
   const preset = backdropPresetOf(row.presetId);
+  const showPreset = Boolean(preset && brokenTile !== preset.tile);
   const closed = row.access === 'role' || row.access === 'pending';
 
   return (
@@ -38,15 +40,16 @@ export const BackdropRow = memo(function BackdropRow({ convId }: { convId: strin
       </span>
       {row.hasBackdrop && (
         <span className="ch-bg-info-row__swatch">
-          {preset && (
+          {showPreset && preset && (
             <img
               src={preset.tile}
               alt=""
               draggable={false}
+              onError={() => setBrokenTile(preset.tile)}
               className={row.hidden ? 'ch-bg-info-row__img is-hidden' : 'ch-bg-info-row__img'}
             />
           )}
-          {(row.hidden || !preset) && (
+          {(row.hidden || !showPreset) && (
             <span className="ch-bg-info-row__swatch-ico">
               {row.hidden ? <EyeOffIcon size={11} /> : <ImageIcon size={11} />}
             </span>

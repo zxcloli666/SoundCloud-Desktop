@@ -1,5 +1,6 @@
 import { type MouseEventHandler, memo, type ReactNode } from 'react';
 import { MusicNoteIcon, PauseIcon, PlayIcon } from './Icons';
+import { SafeImg } from './SafeImg';
 import './TrackRow.css';
 
 export type TrackRowProps = {
@@ -56,20 +57,19 @@ export const TrackRow = memo(function TrackRow({
       className={cls}
     >
       <span className="ui-trow__art" data-ui="artwork">
-        {cover ? (
-          <img
-            src={cover}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="ui-trow__img"
-          />
-        ) : (
-          <span className="ui-trow__fallback" aria-hidden="true">
-            <MusicNoteIcon size={16} />
-          </span>
-        )}
+        <SafeImg
+          src={cover}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="ui-trow__img"
+          fallback={
+            <span className="ui-trow__fallback" aria-hidden="true">
+              <MusicNoteIcon size={16} />
+            </span>
+          }
+        />
         <span data-scheme="dark" className="ui-trow__overlay">
           {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
         </span>

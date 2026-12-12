@@ -1,7 +1,7 @@
 import { memo, type ReactNode, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { type MessageKey, useT } from '../i18n';
-import { Avatar, TriangleAlertIcon } from '../ui';
+import { Avatar, imageProxyUrl, SafeImg, TriangleAlertIcon } from '../ui';
 import { methodTitleKey, passDate, tierLabelKey } from './format';
 import { StarBadge } from './StarBadge';
 import { DiscordMarkIcon } from './StarIcons';
@@ -234,15 +234,13 @@ export const DiscordCard = memo(function DiscordCard() {
         {linked ? (
           <>
             <span className="sp-discord__initials">{discord?.initials || '?'}</span>
-            {discord?.avatar_url && (
-              <img
-                src={discord.avatar_url}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="sp-discord__img"
-              />
-            )}
+            <SafeImg
+              src={imageProxyUrl(discord?.avatar_url)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="sp-discord__img"
+            />
           </>
         ) : (
           <DiscordMarkIcon size={18} />

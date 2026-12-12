@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { backdropPresetOf } from '../../assets/backdrops';
 import type { BackdropPhotoStateView, BackdropPresetView } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
@@ -24,12 +24,14 @@ function CoverGround({ coverRaw }: { coverRaw: string | null }) {
   const perf = usePerfGates();
   const blur = Math.round(30 * perf.blurScale);
   const cover = imageProxyUrl(coverRaw, 't200x200');
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   return (
     <div aria-hidden="true" className="ch-bg-prev__cover">
-      {cover && blur > 0 && (
+      {cover && blur > 0 && brokenSrc !== cover && (
         <img
           src={cover}
           alt=""
+          onError={() => setBrokenSrc(cover)}
           className="ch-bg-prev__cover-img"
           style={{ filter: `blur(${blur}px) saturate(1.5)` }}
         />

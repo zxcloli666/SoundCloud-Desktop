@@ -160,12 +160,6 @@
   align-items: center;
 }
 
-.npb-qual.is-hi {
-  border-color: rgb(var(--ink) / 0.16);
-  background: rgb(var(--ink) / 0.09);
-  color: rgb(var(--ink) / 0.92);
-}
-
 .npb-vol-group {
   display: inline-flex;
   align-items: center;

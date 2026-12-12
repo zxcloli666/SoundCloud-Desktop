@@ -22,6 +22,7 @@ enum Backend {
 pub(crate) struct PlatformSurface {
     backend: Backend,
     a11y: Adapter,
+    always_on_top: bool,
 }
 
 impl PlatformSurface {
@@ -86,6 +87,9 @@ impl PlatformSurface {
                 if config.click_through {
                     x.set_click_through(true)?;
                 }
+                if config.always_on_top {
+                    x.set_always_on_top(true)?;
+                }
                 if config.mode == WindowMode::OverlayNoFocus {
                     x.set_mode(WindowMode::OverlayNoFocus)?;
                 }
@@ -105,7 +109,11 @@ impl PlatformSurface {
             }
         }
 
-        Ok(Self { backend, a11y })
+        Ok(Self {
+            backend,
+            a11y,
+            always_on_top: config.always_on_top,
+        })
     }
 
     pub(crate) fn present(
@@ -155,6 +163,28 @@ impl PlatformSurface {
         match &mut self.backend {
             Backend::X11(x) => x.set_mode(mode),
             Backend::Wayland(w) => w.set_mode(mode),
+        }
+    }
+
+    pub(crate) fn set_always_on_top(&mut self, enabled: bool) -> Result<(), SurfaceError> {
+        self.always_on_top = enabled;
+        match &mut self.backend {
+            Backend::X11(x) => x.set_always_on_top(enabled),
+            Backend::Wayland(_) => Ok(()),
+        }
+    }
+
+    pub(crate) fn reassert_topmost(&self, window: &Window, mode: WindowMode) {
+        match &self.backend {
+            Backend::X11(x) => {
+                let topmost = self.always_on_top || mode == WindowMode::OverlayNoFocus;
+                if topmost && window.is_visible() {
+                    window.set_always_on_top(true);
+                    window.set_visible_on_all_workspaces(true);
+                    let _ = x.reassert_topmost();
+                }
+            }
+            Backend::Wayland(_) => {}
         }
     }
 
@@ -213,8 +243,9 @@ impl PlatformSurface {
         match &self.backend {
             Backend::X11(_) => {
                 let overlay = mode == WindowMode::OverlayNoFocus;
-                window.set_always_on_top(overlay);
-                window.set_visible_on_all_workspaces(overlay);
+                let topmost = overlay || self.always_on_top;
+                window.set_always_on_top(topmost);
+                window.set_visible_on_all_workspaces(topmost);
                 window.set_focusable(!overlay);
             }
             Backend::Wayland(w) => {
@@ -231,15 +262,16 @@ impl PlatformSurface {
         match &self.backend {
             Backend::X11(_) => {
                 let overlay = mode == WindowMode::OverlayNoFocus;
+                let topmost = overlay || self.always_on_top;
                 window.set_focusable(!overlay);
                 if visible {
-                    window.set_always_on_top(overlay);
-                    window.set_visible_on_all_workspaces(overlay);
+                    window.set_always_on_top(topmost);
+                    window.set_visible_on_all_workspaces(topmost);
                 }
                 window.set_visible(visible);
                 if visible {
-                    window.set_always_on_top(overlay);
-                    window.set_visible_on_all_workspaces(overlay);
+                    window.set_always_on_top(topmost);
+                    window.set_visible_on_all_workspaces(topmost);
                 }
             }
             Backend::Wayland(w) => {

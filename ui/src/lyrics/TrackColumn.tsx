@@ -9,6 +9,7 @@ import {
   EyeIcon,
   imageProxyUrl,
   MicVocalIcon,
+  SafeImg,
   useVideoOpaque,
   VideoLoadMark,
   VideoSlot,
@@ -50,12 +51,14 @@ const TrackArtwork = memo(function TrackArtwork({
   const opaque = useVideoOpaque();
 
   const [view, setView] = useState<'art' | 'video' | null>(null);
+  const [failedArt, setFailedArt] = useState<string | null>(null);
   const thumbRef = useRef<HTMLImageElement | null>(null);
   const fullRef = useRef<HTMLImageElement | null>(null);
   const prevRawRef = useRef<string | null>(null);
 
   const artwork500 = imageProxyUrl(coverRaw, 't500x500');
   const artwork200 = imageProxyUrl(coverRaw, 't200x200');
+  const showArt = Boolean(artwork500 && failedArt !== artwork500);
 
   useEffect(() => {
     if (prevRawRef.current === coverRaw) return;
@@ -93,9 +96,9 @@ const TrackArtwork = memo(function TrackArtwork({
     <>
       <div className={`ly-art-wrap ${widthClass}`}>
         <div className="ly-art-box" style={{ opacity: boxOpacity }}>
-          {artwork500 ? (
+          {showArt ? (
             <>
-              <img
+              <SafeImg
                 ref={thumbRef}
                 src={artwork200 || artwork500}
                 alt=""
@@ -103,13 +106,14 @@ const TrackArtwork = memo(function TrackArtwork({
                 draggable={false}
                 className="ly-art__thumb"
               />
-              <img
+              <SafeImg
                 ref={fullRef}
                 src={artwork500}
                 alt=""
                 decoding="async"
                 draggable={false}
                 onLoad={onFullLoad}
+                onError={() => setFailedArt(artwork500)}
                 className="ly-art__full"
               />
               <VideoSlot host="player-cover" active={inCover} />
@@ -163,14 +167,19 @@ const TrackArtwork = memo(function TrackArtwork({
         )}
       </div>
 
-      {view === 'art' && artwork500 && (
+      {view === 'art' && showArt && (
         <MediaView title={title} subtitle={artist} onClose={() => setView(null)}>
-          <img
+          <SafeImg
             src={artwork500}
             alt={title}
             loading="eager"
             decoding="async"
             className="ly-media__img"
+            fallback={
+              <div className="ly-art__fb" aria-hidden="true">
+                <MicVocalIcon size={48} />
+              </div>
+            }
           />
         </MediaView>
       )}

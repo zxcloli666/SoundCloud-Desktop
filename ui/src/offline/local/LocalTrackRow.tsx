@@ -12,6 +12,7 @@ import {
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
+  SafeImg,
   TrashIcon,
   TriangleAlertIcon,
   useFormatBytes,
@@ -144,20 +145,19 @@ export const LocalTrackRow = memo(function LocalTrackRow({
             aria-label={t('offActPlay')}
             className="off-row__art"
           >
-            {cover ? (
-              <img
-                data-ui="artwork"
-                src={cover}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="off-row__art-img"
-              />
-            ) : (
-              <span className="off-row__art-fallback">
-                {item.missing ? <TriangleAlertIcon size={15} /> : <MusicNoteIcon size={15} />}
-              </span>
-            )}
+            <SafeImg
+              data-ui="artwork"
+              src={cover}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="off-row__art-img"
+              fallback={
+                <span className="off-row__art-fallback">
+                  {item.missing ? <TriangleAlertIcon size={15} /> : <MusicNoteIcon size={15} />}
+                </span>
+              }
+            />
             {!item.missing && (
               <span className="off-row__art-ov">
                 {playing ? <PauseIcon size={14} /> : <PlayIcon size={14} />}

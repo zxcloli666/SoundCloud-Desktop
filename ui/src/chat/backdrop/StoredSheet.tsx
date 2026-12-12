@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { ChatBackdropStoredItemView } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
@@ -45,6 +45,7 @@ const StoredTileCard = memo(function StoredTileCard({
   onPick: (item: ChatBackdropStoredItemView) => void;
   onPreview: (item: ChatBackdropStoredItemView) => void;
 }) {
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   return (
     <button
       type="button"
@@ -55,14 +56,17 @@ const StoredTileCard = memo(function StoredTileCard({
       className="ch-bg-stored-tile"
     >
       {item.placeholder && <BlurImage src={item.placeholder} covered={false} zoom="is-zoom-md" />}
-      <img
-        src={item.thumb}
-        alt=""
-        draggable={false}
-        decoding="async"
-        loading="lazy"
-        className="ch-bg-stored-tile__img"
-      />
+      {brokenSrc !== item.thumb && (
+        <img
+          src={item.thumb}
+          alt=""
+          draggable={false}
+          decoding="async"
+          loading="lazy"
+          onError={() => setBrokenSrc(item.thumb)}
+          className="ch-bg-stored-tile__img"
+        />
+      )}
     </button>
   );
 });

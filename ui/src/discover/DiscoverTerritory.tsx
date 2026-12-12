@@ -11,6 +11,7 @@ import {
   PauseIcon,
   PlayIcon,
   PreviewRing,
+  SafeImg,
   Skeleton,
   TrackRating,
 } from '../ui';
@@ -59,13 +60,17 @@ const TerritoryRow = memo(function TerritoryRow({ item }: { item: DiscoverTerrit
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'discover' })}
     >
       <span className="at-trow-art">
-        {cover ? (
-          <img data-ui="artwork" src={cover} alt="" decoding="async" />
-        ) : (
-          <span className="at-trow-fb">
-            <MusicNoteIcon size={14} />
-          </span>
-        )}
+        <SafeImg
+          data-ui="artwork"
+          src={cover}
+          alt=""
+          decoding="async"
+          fallback={
+            <span className="at-trow-fb">
+              <MusicNoteIcon size={14} />
+            </span>
+          }
+        />
         <PreviewRing urn={item.urn} radius={10} />
         <span data-scheme="dark" className="at-trow-ov" aria-hidden="true">
           {playState === 2 ? (

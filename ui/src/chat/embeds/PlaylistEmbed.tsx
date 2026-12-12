@@ -1,4 +1,4 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { Embed } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
@@ -8,12 +8,23 @@ import { formatMsClock } from '../threadFormat';
 import { BookmarkIcon, ShuffleSmallIcon } from '../threadIcons';
 import { EmbedShell } from './EmbedShell';
 
-const PlaylistCover = memo(function PlaylistCover({ embed, size }: { embed: Embed; size: number }) {
+const MosaicTile = memo(function MosaicTile({ src }: { src: string }) {
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+
+  if (brokenSrc === src) {
+    return <div className="ch-emb__mosaic-fallback" />;
+  }
+  return <img src={src} alt="" decoding="async" onError={() => setBrokenSrc(src)} />;
+});
+
+const PlaylistCover = memo(function PlaylistCover({ embed }: { embed: Embed }) {
   const single = imageProxyUrl(embed.artworkUrl, 't200x200');
-  if (single) {
+  const [brokenSingle, setBrokenSingle] = useState<string | null>(null);
+
+  if (single && brokenSingle !== single) {
     return (
-      <div className="ch-emb__art ch-emb__art--sq" style={{ width: size, height: size }}>
-        <img src={single} alt="" decoding="async" />
+      <div className="ch-emb__art ch-emb__art--sq">
+        <img src={single} alt="" decoding="async" onError={() => setBrokenSingle(single)} />
       </div>
     );
   }
@@ -23,15 +34,15 @@ const PlaylistCover = memo(function PlaylistCover({ embed, size }: { embed: Embe
     .slice(0, 4);
   if (thumbs.length >= 2) {
     return (
-      <div className="ch-emb__mosaic" style={{ width: size, height: size }}>
+      <div className="ch-emb__mosaic">
         {thumbs.map((src, i) => (
-          <img key={i} src={src} alt="" decoding="async" />
+          <MosaicTile key={i} src={src} />
         ))}
       </div>
     );
   }
   return (
-    <div className="ch-emb__art ch-emb__art--sq" style={{ width: size, height: size }}>
+    <div className="ch-emb__art ch-emb__art--sq">
       <MusicNoteIcon size={20} />
     </div>
   );
@@ -72,50 +83,45 @@ export const PlaylistEmbed = memo(function PlaylistEmbed({
   return (
     <EmbedShell kind="playlist" compact={compact} onRemove={onRemove}>
       <div className="ch-emb__row">
-        <PlaylistCover embed={embed} size={compact ? 48 : 64} />
+        <PlaylistCover embed={embed} />
         <div className="ch-emb__body">
           <button type="button" onClick={openPlaylist} className="ch-emb__title">
             {embed.title}
           </button>
           {embed.artist && <div className="ch-emb__sub">{embed.artist}</div>}
-          {!compact && (
-            <div className="ch-emb__pills">
-              <button
-                type="button"
-                onClick={() => play(null, false)}
-                className="ch-emb__pill ch-emb__pill--accent"
-              >
-                <PlayIcon size={11} />
-                <span>{t('chEmbPlaylistPlayAll')}</span>
-              </button>
-              <button
-                type="button"
-                title={t('chEmbPlaylistShuffle')}
-                onClick={() => play(null, true)}
-                className="ch-emb__pill"
-              >
-                <ShuffleSmallIcon size={12} />
-              </button>
-              <button
-                type="button"
-                title={saved ? t('chEmbPlaylistSaved') : t('chEmbPlaylistSave')}
-                onClick={toggleSave}
-                className={saved ? 'ch-emb__pill is-active' : 'ch-emb__pill'}
-              >
-                <BookmarkIcon size={12} filled={saved} />
-              </button>
-              <button
-                type="button"
-                title={t('chShareAction')}
-                onClick={share}
-                className="ch-emb__pill"
-              >
-                <SendIcon size={12} />
-              </button>
-            </div>
-          )}
         </div>
       </div>
+      {!compact && (
+        <div className="ch-emb__pills">
+          <button
+            type="button"
+            onClick={() => play(null, false)}
+            className="ch-emb__pill ch-emb__pill--accent"
+          >
+            <PlayIcon size={11} />
+            <span>{t('chEmbPlaylistPlayAll')}</span>
+          </button>
+          <button
+            type="button"
+            title={t('chEmbPlaylistShuffle')}
+            onClick={() => play(null, true)}
+            className="ch-emb__pill"
+          >
+            <ShuffleSmallIcon size={12} />
+          </button>
+          <button
+            type="button"
+            title={saved ? t('chEmbPlaylistSaved') : t('chEmbPlaylistSave')}
+            onClick={toggleSave}
+            className={saved ? 'ch-emb__pill is-active' : 'ch-emb__pill'}
+          >
+            <BookmarkIcon size={12} filled={saved} />
+          </button>
+          <button type="button" title={t('chShareAction')} onClick={share} className="ch-emb__pill">
+            <SendIcon size={12} />
+          </button>
+        </div>
+      )}
       {!compact && embed.tracks.length > 0 && (
         <div className="ch-emb__tracks">
           {embed.tracks.slice(0, 5).map((tr, idx) => (

@@ -28,6 +28,7 @@ import {
   PinIcon,
   PlayIcon,
   PlaylistAddIcon,
+  SafeImg,
   SendIcon,
   StarIcon,
   TrashIcon,
@@ -237,7 +238,7 @@ const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: Co
     >
       <div className="tcm-head">
         <span className="tcm-head__art">
-          {cover ? <img src={cover} alt="" decoding="async" /> : <MusicNoteIcon size={15} />}
+          <SafeImg src={cover} alt="" decoding="async" fallback={<MusicNoteIcon size={15} />} />
         </span>
         <span className="tcm-head__copy">
           <span className="tcm-head__title">{menu.header.title}</span>

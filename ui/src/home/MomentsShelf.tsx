@@ -4,7 +4,7 @@ import { useT } from '../i18n';
 import { openTrackMenu } from '../menu';
 import { setPendingMomentStart } from '../moments';
 import { navigate } from '../router';
-import { Button, formatTime, imageProxyUrl, MomentsIcon } from '../ui';
+import { Button, formatTime, imageProxyUrl, MomentsIcon, SafeImg } from '../ui';
 import './MomentsShelf.css';
 
 const FAN_TILTS = [-7, -3.5, 0, 3.5, 7];
@@ -46,11 +46,13 @@ const FanTile = memo(function FanTile({ urn, tilt }: { urn: string; tilt: number
       className={previewing ? 'hx-fan__tile is-preview' : 'hx-fan__tile'}
     >
       <span className="hx-fan__frame">
-        {cover ? (
-          <img src={cover} alt="" decoding="async" className="hx-fan__img" />
-        ) : (
-          <span className="hx-fan__fb" />
-        )}
+        <SafeImg
+          src={cover}
+          alt=""
+          decoding="async"
+          className="hx-fan__img"
+          fallback={<span className="hx-fan__fb" />}
+        />
       </span>
       {track?.highlight && (
         <span data-scheme="dark" className="hx-fan__time">

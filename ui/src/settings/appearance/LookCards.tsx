@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
-import { ExpandIcon, imageProxyUrl, PaletteIcon, RotateCcwIcon, Switch } from '../../ui';
+import { ExpandIcon, imageProxyUrl, PaletteIcon, RotateCcwIcon, SafeImg, Switch } from '../../ui';
 import { SettingsButton, SettingsCard, SettingsRow } from '../primitives';
 
 export { AppIconCard } from './AppIconCard';
@@ -114,7 +114,7 @@ const CoverPreview = memo(function CoverPreview() {
         background: `radial-gradient(80% 120% at 0% 0%, ${rgbCss(a, 0.55)}, transparent 70%), radial-gradient(70% 110% at 100% 100%, ${rgbCss(b, 0.4)}, transparent 70%), rgb(var(--ink) / 0.02)`,
       }}
     >
-      <img src={artwork} alt="" className="ap-cover-art" decoding="async" />
+      <SafeImg src={artwork} alt="" className="ap-cover-art" decoding="async" />
       <div className="ap-cover-swatches">
         <span className="ap-cover-swatch" style={{ backgroundColor: rgbCss(a) }} />
         <span className="ap-cover-swatch" style={{ backgroundColor: rgbCss(b) }} />

@@ -14,6 +14,7 @@ import {
   PauseIcon,
   PlayIcon,
   RefreshIcon,
+  SafeImg,
   TrackRating,
   TrashIcon,
   useFormatBytes,
@@ -146,20 +147,19 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
             aria-label={item.cached ? t('offActPlay') : t('offActDownload')}
             className="off-row__art"
           >
-            {artwork ? (
-              <img
-                data-ui="artwork"
-                src={artwork}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="off-row__art-img"
-              />
-            ) : (
-              <span className="off-row__art-fallback">
-                <MusicNoteIcon size={15} />
-              </span>
-            )}
+            <SafeImg
+              data-ui="artwork"
+              src={artwork}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="off-row__art-img"
+              fallback={
+                <span className="off-row__art-fallback">
+                  <MusicNoteIcon size={15} />
+                </span>
+              }
+            />
             <span className="off-row__art-ov">
               {item.cached ? (
                 playing ? (

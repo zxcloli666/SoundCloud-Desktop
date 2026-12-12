@@ -4,7 +4,7 @@ import type { SearchCollectionItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openPlaylistMenu } from '../menu';
 import { navigate } from '../router';
-import { imageProxyUrl, PlayIcon } from '../ui';
+import { imageProxyUrl, PlayIcon, SafeImg } from '../ui';
 import './CollectionList.css';
 
 const CollectionRow = memo(function CollectionRow({
@@ -47,18 +47,15 @@ const CollectionRow = memo(function CollectionRow({
         aria-label={`${t('play')} ${item.title}`}
         onClick={onPlay}
       >
-        {cover ? (
-          <img
-            src={cover}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="sr-col-row__img"
-          />
-        ) : (
-          <span className="sr-col-row__fb">{item.title.slice(0, 1).toUpperCase()}</span>
-        )}
+        <SafeImg
+          src={cover}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="sr-col-row__img"
+          fallback={<span className="sr-col-row__fb">{item.title.slice(0, 1).toUpperCase()}</span>}
+        />
         <span data-scheme="dark" className={busy ? 'sr-col-row__play is-busy' : 'sr-col-row__play'}>
           {busy ? <span className="sr-col-row__spin" /> : <PlayIcon size={15} />}
         </span>

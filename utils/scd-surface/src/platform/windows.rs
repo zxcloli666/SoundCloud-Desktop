@@ -42,9 +42,11 @@ pub(crate) struct PlatformSurface {
     subclass_ptr: *const SubclassFlags,
     a11y: SubclassingAdapter,
     mode: WindowMode,
+    always_on_top: bool,
     material: WindowMaterial,
     click_through: bool,
     skip_taskbar: bool,
+    visible: bool,
     dark: bool,
 }
 
@@ -115,9 +117,11 @@ impl PlatformSurface {
             subclass_ptr,
             a11y,
             mode: config.mode,
+            always_on_top: config.always_on_top,
             material: config.material,
             click_through: config.click_through,
             skip_taskbar: config.skip_taskbar,
+            visible: config.visible,
             dark: config.dark,
         };
         this.apply_window_styles();
@@ -163,6 +167,21 @@ impl PlatformSurface {
         Ok(())
     }
 
+    pub(crate) fn set_always_on_top(&mut self, enabled: bool) -> Result<(), SurfaceError> {
+        self.always_on_top = enabled;
+        self.apply_window_styles();
+        Ok(())
+    }
+
+    pub(crate) fn reassert_topmost(&self) {
+        if self.visible && self.is_topmost() {
+            unsafe {
+                let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
+                let _ = SetWindowPos(self.hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, flags);
+            }
+        }
+    }
+
     pub(crate) fn set_click_through(&mut self, enabled: bool) -> Result<(), SurfaceError> {
         self.click_through = enabled;
         self.flags.click_through.store(enabled, Ordering::Relaxed);
@@ -187,6 +206,7 @@ impl PlatformSurface {
     }
 
     pub(crate) fn set_visible(&mut self, visible: bool) {
+        self.visible = visible;
         let cmd = if !visible {
             SW_HIDE
         } else if self.mode == WindowMode::OverlayNoFocus {
@@ -196,6 +216,9 @@ impl PlatformSurface {
         };
         unsafe {
             let _ = ShowWindow(self.hwnd, cmd);
+        }
+        if visible && self.is_topmost() {
+            self.reassert_topmost();
         }
     }
 
@@ -224,6 +247,10 @@ impl PlatformSurface {
         }
     }
 
+    fn is_topmost(&self) -> bool {
+        self.always_on_top || self.mode == WindowMode::OverlayNoFocus
+    }
+
     fn apply_window_styles(&self) {
         unsafe {
             let mut style = GetWindowLongPtrW(self.hwnd, GWL_STYLE);
@@ -234,6 +261,7 @@ impl PlatformSurface {
             let _ = SetWindowLongPtrW(self.hwnd, GWL_STYLE, style);
 
             let is_dcomp = matches!(self.presenter, Presenter::DComp(_));
+            let topmost = self.is_topmost();
             let mut ex = GetWindowLongPtrW(self.hwnd, GWL_EXSTYLE);
             let mut managed = (WS_EX_NOACTIVATE.0
                 | WS_EX_TOPMOST.0
@@ -254,6 +282,9 @@ impl PlatformSurface {
             } else {
                 WS_EX_APPWINDOW.0 as isize
             };
+            if topmost {
+                ex |= WS_EX_TOPMOST.0 as isize;
+            }
             if self.click_through {
                 ex |= WS_EX_TRANSPARENT.0 as isize;
                 if is_dcomp {
@@ -264,7 +295,7 @@ impl PlatformSurface {
             if is_dcomp && self.click_through {
                 let _ = SetLayeredWindowAttributes(self.hwnd, COLORREF(0), 255, LWA_ALPHA);
             }
-            let z = if self.mode == WindowMode::OverlayNoFocus {
+            let z = if topmost {
                 HWND_TOPMOST
             } else {
                 HWND_NOTOPMOST

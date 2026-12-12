@@ -33,6 +33,14 @@
   padding-bottom: 0;
 }
 
+.sh-main.is-fixed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: var(--dock-height);
+}
+
 .sh-main[data-scrolling="1"] * {
   pointer-events: none;
 }

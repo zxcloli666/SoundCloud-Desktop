@@ -1,9 +1,11 @@
 .mo-stage {
   position: relative;
   min-height: 0;
+  min-width: 0;
   flex: 1;
   touch-action: none;
   overflow: hidden;
+  container-type: inline-size;
 }
 
 .mo-slide {
@@ -89,6 +91,8 @@
 .mo-wave__times {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -182,7 +186,7 @@
   z-index: 10;
   transform: translateX(-50%);
   display: inline-flex;
-  max-width: min(360px, 70%);
+  max-width: min(360px, calc(100cqi - 32px));
   align-items: center;
   gap: 10px;
   padding: 6px 14px 6px 6px;
@@ -227,4 +231,60 @@
 html[data-app-hidden] .mo-eq i,
 html[data-app-hidden] .mo-top__dot.is-live {
   animation-play-state: paused;
+}
+
+@container (max-width: 920px) {
+  .mo-rail {
+    right: 14px;
+    gap: 6px;
+  }
+
+  .mo-rail__btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mo-rail__live {
+    height: 32px;
+  }
+
+  .mo-wave {
+    height: 56px;
+  }
+}
+
+@container (max-width: 680px) {
+  .mo-rail {
+    right: 10px;
+    gap: 5px;
+  }
+
+  .mo-rail__dots {
+    gap: 5px;
+    padding: 2px 0;
+  }
+
+  .mo-rail__dot {
+    height: 10px;
+  }
+
+  .mo-rail__live {
+    height: 28px;
+  }
+
+  .mo-wave {
+    height: 46px;
+  }
+
+  .mo-wave__times {
+    gap: 8px;
+    font-size: 10.5px;
+  }
+
+  .mo-peek {
+    bottom: 10px;
+    max-width: min(300px, calc(100cqi - 24px));
+    padding: 5px 12px 5px 5px;
+    gap: 8px;
+  }
 }

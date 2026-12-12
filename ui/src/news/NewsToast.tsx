@@ -4,7 +4,7 @@ import { isPageVisible, onEvent, rpc, useSlice } from '../core';
 import type { NewsAction, NewsAnnouncement } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
-import { Button, CloseIcon, LoaderIcon, Modal } from '../ui';
+import { Button, CloseIcon, LoaderIcon, Modal, SafeImg } from '../ui';
 import { NewsBannerCard, newsAccentKey, newsActionVariant } from './NewsBannerCard';
 import { NewsBody, newsSnippet } from './NewsBody';
 import './news.css';
@@ -79,7 +79,7 @@ const NewsAnnouncementCard = memo(function NewsAnnouncementCard({
             </div>
             {preview && <p className="news-toast__desc">{preview}</p>}
           </div>
-          {thumb && <img src={thumb} alt="" className="news-toast__thumb" decoding="async" />}
+          <SafeImg src={thumb} alt="" className="news-toast__thumb" decoding="async" />
         </button>
         <button
           type="button"
@@ -115,9 +115,9 @@ const NewsAnnouncementCard = memo(function NewsAnnouncementCard({
           {heroMedia.length > 0 && (
             <div className="news-modal__media">
               {heroMedia.map((media) => (
-                <img
+                <SafeImg
                   key={media.sha256}
-                  src={media.url ?? ''}
+                  src={media.url}
                   alt={media.alt ?? ''}
                   className="news-modal__img"
                   decoding="async"

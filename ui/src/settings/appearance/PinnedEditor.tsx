@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
-import { Avatar, CloseIcon, imageProxyUrl, ListMusicIcon } from '../../ui';
+import { Avatar, CloseIcon, imageProxyUrl, ListMusicIcon, SafeImg } from '../../ui';
 import { LayoutList, RowIconButton } from './LayoutList';
 
 function moveId(list: readonly string[], from: string, to: string): string[] {
@@ -39,10 +39,13 @@ export const PinnedEditor = memo(function PinnedEditor() {
               const cover = imageProxyUrl(pl.artworkUrl, 't200x200');
               return {
                 id: pl.urn,
-                icon: cover ? (
-                  <img src={cover} alt="" decoding="async" />
-                ) : (
-                  <ListMusicIcon size={15} />
+                icon: (
+                  <SafeImg
+                    src={cover}
+                    alt=""
+                    decoding="async"
+                    fallback={<ListMusicIcon size={15} />}
+                  />
                 ),
                 label: pl.title,
                 trailing: (

@@ -40,14 +40,12 @@ const TrackBadges = memo(function TrackBadges() {
     return <span className="sound-q">{t('localTrack')}</span>;
   }
   return (
-    <>
-      {badge.quality && (
-        <span className={badge.quality === 'sq' ? 'sound-q' : 'sound-q is-hi'}>
-          {badge.quality.toUpperCase()}
-        </span>
-      )}
-      <TrackRating rating={badge.rating} hasVideo={badge.hasVideo} dataUi="player-rating" />
-    </>
+    <TrackRating
+      rating={badge.rating}
+      quality={badge.quality}
+      hasVideo={badge.hasVideo}
+      dataUi="player-rating"
+    />
   );
 });
 

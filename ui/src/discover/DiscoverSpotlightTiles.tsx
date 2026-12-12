@@ -3,7 +3,7 @@ import { rpc } from '../core';
 import type { AlbumKind, DiscoverAlbumCard, DiscoverArtistCard } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { navigate } from '../router';
-import { DiscIcon, formatCount, imageProxyUrl, PlayIcon, UserIcon } from '../ui';
+import { DiscIcon, formatCount, imageProxyUrl, PlayIcon, SafeImg, UserIcon } from '../ui';
 import './DiscoverSpotlightTiles.css';
 
 const KIND_KEY: Record<AlbumKind, MessageKey> = {
@@ -47,21 +47,20 @@ export const SpotlightAlbumTile = memo(function SpotlightAlbumTile({
         }
       }}
     >
-      {cover ? (
-        <img
-          data-ui="artwork"
-          src={cover}
-          alt=""
-          decoding="async"
-          loading={lazy ? 'lazy' : undefined}
-          draggable={false}
-          className="st-cov-img"
-        />
-      ) : (
-        <span className="st-cov-fb">
-          <DiscIcon size={34} />
-        </span>
-      )}
+      <SafeImg
+        data-ui="artwork"
+        src={cover}
+        alt=""
+        decoding="async"
+        loading={lazy ? 'lazy' : undefined}
+        draggable={false}
+        className="st-cov-img"
+        fallback={
+          <span className="st-cov-fb">
+            <DiscIcon size={34} />
+          </span>
+        }
+      />
       <div className="st-cov-scrim" aria-hidden="true" />
       <div className="st-cov-top">
         <span className="st-spot-badge">{badge}</span>
@@ -130,20 +129,19 @@ export const SpotlightArtistTile = memo(function SpotlightArtistTile({
       }}
     >
       <div className={ring ? 'st-aura-ring' : 'st-ar-plain'} style={ringStyle}>
-        {avatar ? (
-          <img
-            data-ui="artwork"
-            src={avatar}
-            alt=""
-            decoding="async"
-            loading={lazy ? 'lazy' : undefined}
-            draggable={false}
-          />
-        ) : (
-          <span className="st-ar-fb">
-            <UserIcon size={28} />
-          </span>
-        )}
+        <SafeImg
+          data-ui="artwork"
+          src={avatar}
+          alt=""
+          decoding="async"
+          loading={lazy ? 'lazy' : undefined}
+          draggable={false}
+          fallback={
+            <span className="st-ar-fb">
+              <UserIcon size={28} />
+            </span>
+          }
+        />
       </div>
       <div className="st-spot-ar-name">{artist.name}</div>
       <div className="st-spot-ar-meta">

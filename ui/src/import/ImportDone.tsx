@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { navigate } from '../router';
-import { Button, CheckIcon, imageProxyUrl } from '../ui';
+import { Button, CheckIcon, imageProxyUrl, SafeImg } from '../ui';
 import { ImportPending } from './ImportPending';
 import { ImportSyncSwitch } from './ImportSyncSwitch';
 import './ImportDone.css';
@@ -36,7 +36,12 @@ export const ImportDone = memo(function ImportDone() {
       <div className="imp-done__glow" aria-hidden="true" />
       <div className="imp-done__main">
         <div className="imp-done__cover">
-          {cover ? <img src={cover} alt="" className="imp-done__img" /> : <CheckIcon size={26} />}
+          <SafeImg
+            src={cover}
+            alt=""
+            className="imp-done__img"
+            fallback={<CheckIcon size={26} />}
+          />
         </div>
         <div className="imp-done__info">
           <p className="imp-done__title">{playlist?.title ?? modeLabel}</p>

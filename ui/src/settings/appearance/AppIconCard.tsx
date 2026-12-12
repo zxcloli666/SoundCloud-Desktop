@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import { type MessageKey, useT } from '../../i18n';
-import { ImageIcon, RotateCcwIcon } from '../../ui';
+import { ImageIcon, RotateCcwIcon, SafeImg } from '../../ui';
 import { SettingsBlock, SettingsButton, SettingsCard } from '../primitives';
 
 const ICON_LABELS: Record<string, MessageKey> = {
@@ -73,11 +73,12 @@ export const AppIconCard = memo(function AppIconCard() {
                 className="ap-icon-tile"
                 onClick={() => void rpc('app_icon.set', { id: preset.id }).catch(() => {})}
               >
-                <img
+                <SafeImg
                   src={`/m/app_icon/${preset.id}.webp`}
                   alt=""
                   draggable={false}
                   decoding="async"
+                  fallback={<ImageIcon size={18} />}
                 />
               </button>
             );
@@ -93,11 +94,12 @@ export const AppIconCard = memo(function AppIconCard() {
               className="ap-icon-tile"
               onClick={() => void rpc('app_icon.pick').catch(() => {})}
             >
-              <img
+              <SafeImg
                 src={`/m/app_icon/current?v=${version}`}
                 alt=""
                 draggable={false}
                 decoding="async"
+                fallback={<ImageIcon size={18} />}
               />
             </button>
           )}

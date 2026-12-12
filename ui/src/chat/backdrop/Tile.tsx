@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo, type ReactNode, useState } from 'react';
 import { backdropPresetOf } from '../../assets/backdrops';
 import type { BackdropPresetView, BackdropTone } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
@@ -91,6 +91,7 @@ export const NoneTile = memo(function NoneTile({
   const label = t('chBgNone');
   const cover = imageProxyUrl(coverRaw, 't200x200');
   const blur = Math.round(14 * perf.blurScale);
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
 
   return (
     <Tile
@@ -102,11 +103,12 @@ export const NoneTile = memo(function NoneTile({
       onFocus={onFocus}
     >
       <span className="ch-bg-tile__none-bg" />
-      {cover && blur > 0 && (
+      {cover && blur > 0 && brokenSrc !== cover && (
         <img
           src={cover}
           alt=""
           draggable={false}
+          onError={() => setBrokenSrc(cover)}
           className="ch-bg-tile__none-cover"
           style={{ filter: `blur(${blur}px) saturate(1.4)` }}
         />
@@ -139,6 +141,7 @@ export const PresetTile = memo(function PresetTile({
   const t = useT();
   const asset = backdropPresetOf(preset.id);
   const label = t(presetLabelKey(preset.id));
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   if (!asset) return null;
 
   return (
@@ -150,13 +153,16 @@ export const PresetTile = memo(function PresetTile({
       onPick={onPick}
       onFocus={onFocus}
     >
-      <img
-        src={asset.tile}
-        alt=""
-        draggable={false}
-        decoding="async"
-        className={live ? 'ch-bg-tile__preset is-live' : 'ch-bg-tile__preset'}
-      />
+      {brokenSrc !== asset.tile && (
+        <img
+          src={asset.tile}
+          alt=""
+          draggable={false}
+          decoding="async"
+          onError={() => setBrokenSrc(asset.tile)}
+          className={live ? 'ch-bg-tile__preset is-live' : 'ch-bg-tile__preset'}
+        />
+      )}
       {live && (
         <span
           aria-hidden="true"

@@ -52,6 +52,7 @@ fn main() {
         health: true,
         ffmpeg: true,
         silent,
+        news: Default::default(),
         ..Setup::in_dir(data_dir.clone())
     };
     if !no_tray {

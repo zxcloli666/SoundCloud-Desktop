@@ -11,8 +11,10 @@ const MediaTileInner = memo(function MediaTileInner({ item }: { item: ChatStored
   const t = useT();
   const lang = useLang();
   const picked = useSlice(`ui_chat_storage_pick:${item.id}`, (v) => Boolean(v));
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const loaded = loadedSrc === item.thumb;
+  const failed = failedSrc === item.thumb;
 
   const lost = item.state === 'lost';
   const sizeStr = formatBytes(item.bytes, lang);
@@ -72,8 +74,8 @@ const MediaTileInner = memo(function MediaTileInner({ item }: { item: ChatStored
                 draggable={false}
                 decoding="async"
                 loading="lazy"
-                onLoad={() => setLoaded(true)}
-                onError={() => setFailed(true)}
+                onLoad={() => setLoadedSrc(item.thumb)}
+                onError={() => setFailedSrc(item.thumb)}
                 className={loaded ? 'ch-sto-tile__img is-ready' : 'ch-sto-tile__img'}
               />
             ) : (

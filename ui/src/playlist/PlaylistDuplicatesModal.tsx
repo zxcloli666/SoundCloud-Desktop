@@ -10,6 +10,7 @@ import {
   imageProxyUrl,
   Modal,
   MusicNoteIcon,
+  SafeImg,
   TrackRating,
 } from '../ui';
 
@@ -18,11 +19,13 @@ function DupeLine({ item }: { item: PlaylistDuplicateItem }) {
   return (
     <>
       <span className="pl-dupe__art">
-        {cover ? (
-          <img src={cover} alt="" decoding="async" className="pl-dupe__img" />
-        ) : (
-          <MusicNoteIcon size={12} />
-        )}
+        <SafeImg
+          src={cover}
+          alt=""
+          decoding="async"
+          className="pl-dupe__img"
+          fallback={<MusicNoteIcon size={12} />}
+        />
       </span>
       <span className="pl-dupe__info">
         <span className="pl-dupe__title">{item.title}</span>

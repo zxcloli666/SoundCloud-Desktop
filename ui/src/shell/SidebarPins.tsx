@@ -14,6 +14,7 @@ import {
   HeartIcon,
   imageProxyUrl,
   MusicNoteIcon,
+  SafeImg,
   StarIcon,
   UsersIcon,
 } from '../ui';
@@ -192,17 +193,14 @@ export const SidebarPins = memo(function SidebarPins({
                 void rpc('settings.desktop_unpin_playlist', { urn: pl.urn }).catch(() => {})
               }
               icon={
-                cover ? (
-                  <img
-                    src={cover}
-                    alt=""
-                    className="sh-pin-cover"
-                    decoding="async"
-                    loading="lazy"
-                  />
-                ) : (
-                  <MusicNoteIcon size={16} />
-                )
+                <SafeImg
+                  src={cover}
+                  alt=""
+                  className="sh-pin-cover"
+                  decoding="async"
+                  loading="lazy"
+                  fallback={<MusicNoteIcon size={16} />}
+                />
               }
             />
           );

@@ -12,6 +12,7 @@ import {
   MusicNoteIcon,
   PauseIcon,
   PlayIcon,
+  SafeImg,
   SunIcon,
   SunriseIcon,
   SunsetIcon,
@@ -126,13 +127,17 @@ const TopTrackItem = memo(function TopTrackItem({
         aria-label={playing ? t('pause') : t('play')}
         className="lib-strack__art"
       >
-        {cover ? (
-          <img src={cover} alt="" decoding="async" className="lib-strack__img" />
-        ) : (
-          <span className="lib-strack__fb" aria-hidden="true">
-            <MusicNoteIcon size={13} />
-          </span>
-        )}
+        <SafeImg
+          src={cover}
+          alt=""
+          decoding="async"
+          className="lib-strack__img"
+          fallback={
+            <span className="lib-strack__fb" aria-hidden="true">
+              <MusicNoteIcon size={13} />
+            </span>
+          }
+        />
         <span data-scheme="dark" className={playing ? 'lib-hrow__ov is-playing' : 'lib-hrow__ov'}>
           {playing ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
         </span>

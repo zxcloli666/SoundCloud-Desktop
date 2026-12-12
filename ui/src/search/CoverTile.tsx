@@ -11,6 +11,7 @@ import {
   PauseIcon,
   PlayIcon,
   PreviewRing,
+  SafeImg,
   SparklesIcon,
   TrackHeartButton,
 } from '../ui';
@@ -123,20 +124,19 @@ export const CoverTile = memo(function CoverTile({
             aria-label={item.title}
             onClick={onPlay}
           >
-            {cover ? (
-              <img
-                src={cover}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                className="sr-tile__img"
-              />
-            ) : (
-              <span className="sr-tile__fb" aria-hidden="true">
-                <MusicNoteIcon size={hero ? 30 : 22} />
-              </span>
-            )}
+            <SafeImg
+              src={cover}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="sr-tile__img"
+              fallback={
+                <span className="sr-tile__fb" aria-hidden="true">
+                  <MusicNoteIcon size={hero ? 30 : 22} />
+                </span>
+              }
+            />
 
             {item.matchedLine ? (
               <span className="sr-tile__quote">

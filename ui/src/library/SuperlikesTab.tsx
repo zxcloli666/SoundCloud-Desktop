@@ -11,7 +11,7 @@ import './SuperlikesTab.css';
 
 const EMPTY_TRACKS: LibraryTrackItem[] = [];
 
-const SuperlikesHero = memo(function SuperlikesHero({
+export const SuperlikesHero = memo(function SuperlikesHero({
   quota,
   canPlay,
 }: {
@@ -31,7 +31,7 @@ const SuperlikesHero = memo(function SuperlikesHero({
   return (
     <section className="lib-super-hero">
       <div className="lib-super-hero__heart" aria-hidden="true">
-        <SuperHeart size={28} />
+        <SuperHeart size={56} />
       </div>
       <div className="lib-super-hero__copy">
         <p className="lib-super-hero__kicker">{t('libSuperKicker')}</p>

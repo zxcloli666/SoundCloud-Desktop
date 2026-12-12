@@ -33,6 +33,8 @@ pub(crate) struct X11Surface {
     shm_supported: bool,
     shm_buf: Option<X11ShmBuffer>,
     pacer: TimerPacer,
+    mode: WindowMode,
+    always_on_top: bool,
     material: WindowMaterial,
     bgra: Vec<u8>,
     last_size: (u32, u32),
@@ -76,6 +78,8 @@ impl X11Surface {
             shm_supported,
             shm_buf: None,
             pacer: TimerPacer::new(sink),
+            mode: WindowMode::Normal,
+            always_on_top: false,
             material: WindowMaterial::None,
             bgra: Vec::new(),
             last_size: (0, 0),
@@ -160,8 +164,34 @@ impl X11Surface {
     }
 
     pub(crate) fn set_mode(&mut self, mode: WindowMode) -> Result<(), SurfaceError> {
-        let overlay = mode == WindowMode::OverlayNoFocus;
-        let action = if overlay {
+        self.mode = mode;
+        self.apply_mode_and_topmost()
+    }
+
+    pub(crate) fn set_always_on_top(&mut self, enabled: bool) -> Result<(), SurfaceError> {
+        self.always_on_top = enabled;
+        self.apply_mode_and_topmost()
+    }
+
+    pub(crate) fn reassert_topmost(&self) -> Result<(), SurfaceError> {
+        if self.always_on_top || self.mode == WindowMode::OverlayNoFocus {
+            send_wm_state(
+                &self.conn,
+                self.root,
+                self.window,
+                self.atoms.net_wm_state,
+                NET_WM_STATE_ADD,
+                self.atoms.state_above,
+                self.atoms.state_sticky,
+            )?;
+        }
+        Ok(())
+    }
+
+    fn apply_mode_and_topmost(&self) -> Result<(), SurfaceError> {
+        let overlay = self.mode == WindowMode::OverlayNoFocus;
+        let topmost = overlay || self.always_on_top;
+        let action = if topmost {
             NET_WM_STATE_ADD
         } else {
             NET_WM_STATE_REMOVE

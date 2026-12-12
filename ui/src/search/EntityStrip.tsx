@@ -1,10 +1,10 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import { rpc } from '../core';
 import type { SearchEntityChip } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openPlaylistMenu } from '../menu';
 import { navigate } from '../router';
-import { imageProxyUrl, PlayIcon, Shelf } from '../ui';
+import { imageProxyUrl, PlayIcon, SafeImg, Shelf } from '../ui';
 import './EntityStrip.css';
 
 const ChipItem = memo(function ChipItem({
@@ -15,8 +15,7 @@ const ChipItem = memo(function ChipItem({
   query: string;
 }) {
   const t = useT();
-  const [failed, setFailed] = useState(false);
-  const img = failed ? null : imageProxyUrl(item.imageRaw, 't120x120');
+  const img = imageProxyUrl(item.imageRaw, 't120x120');
   const playable = item.kind === 'artist' || item.kind === 'playlist' || item.kind === 'album';
 
   const onOpen = () => {
@@ -45,19 +44,15 @@ const ChipItem = memo(function ChipItem({
         onClick={playable ? onPlay : onOpen}
         aria-label={playable ? `${t('play')} ${item.label}` : item.label}
       >
-        {img ? (
-          <img
-            src={img}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="sr-echip__img"
-            onError={() => setFailed(true)}
-          />
-        ) : (
-          <span className="sr-echip__fb">{item.label.slice(0, 1).toUpperCase()}</span>
-        )}
+        <SafeImg
+          src={img}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="sr-echip__img"
+          fallback={<span className="sr-echip__fb">{item.label.slice(0, 1).toUpperCase()}</span>}
+        />
         {playable && (
           <span data-scheme="dark" className="sr-echip__play" aria-hidden="true">
             <PlayIcon size={12} />

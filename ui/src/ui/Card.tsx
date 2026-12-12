@@ -1,5 +1,6 @@
 import { type CSSProperties, type MouseEventHandler, memo, type ReactNode } from 'react';
 import { MusicNoteIcon, PauseIcon, PlayIcon } from './Icons';
+import { SafeImg } from './SafeImg';
 import './Card.css';
 
 export type CardSize = 'sm' | 'md' | 'lg';
@@ -98,20 +99,19 @@ export const Card = memo(function Card({
           onClick={onOpen}
           className="ui-card__cover"
         >
-          {cover ? (
-            <img
-              src={cover}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="ui-card__img"
-            />
-          ) : (
-            <span className="ui-card__fallback" aria-hidden="true">
-              <MusicNoteIcon size={size === 'sm' ? 20 : 28} />
-            </span>
-          )}
+          <SafeImg
+            src={cover}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="ui-card__img"
+            fallback={
+              <span className="ui-card__fallback" aria-hidden="true">
+                <MusicNoteIcon size={size === 'sm' ? 20 : 28} />
+              </span>
+            }
+          />
           {showPlayOverlay && (
             <span data-scheme="dark" className="ui-card__overlay">
               <span className="ui-card__play">

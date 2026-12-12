@@ -3,7 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { OfflineCollectionItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openPlaylistMenu } from '../menu';
-import { DiscIcon, imageProxyUrl, ListMusicIcon, useFormatBytes } from '../ui';
+import { DiscIcon, imageProxyUrl, ListMusicIcon, SafeImg, useFormatBytes } from '../ui';
 import './CollectionGrid.css';
 
 const EMPTY_ITEMS: OfflineCollectionItem[] = [];
@@ -20,13 +20,18 @@ export const CollectionCover = memo(function CollectionCover({
   const src = imageProxyUrl(artworkUrl ?? null, 't500x500');
   return (
     <div className={`off-cover ${className}`} data-ui="artwork">
-      {src ? (
-        <img src={src} alt="" loading="lazy" decoding="async" className="off-cover__img" />
-      ) : (
-        <div className="off-cover__fallback">
-          {kind === 'album' ? <DiscIcon size={28} /> : <ListMusicIcon size={28} />}
-        </div>
-      )}
+      <SafeImg
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="off-cover__img"
+        fallback={
+          <div className="off-cover__fallback">
+            {kind === 'album' ? <DiscIcon size={28} /> : <ListMusicIcon size={28} />}
+          </div>
+        }
+      />
     </div>
   );
 });

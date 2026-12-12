@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { backdropPresetOf } from '../assets/backdrops';
 import type { TogetherOpenRoomItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { Avatar, imageProxyUrl, LoaderIcon, StarIcon, UsersIcon } from '../ui';
+import { Avatar, imageProxyUrl, LoaderIcon, SafeImg, StarIcon, UsersIcon } from '../ui';
 
 export const OpenRoomRow = memo(function OpenRoomRow({
   room,
@@ -30,7 +30,7 @@ export const OpenRoomRow = memo(function OpenRoomRow({
       <div className="tg-open-row__bg" aria-hidden="true">
         {preset && (
           <>
-            <img
+            <SafeImg
               src={preset.tile}
               alt=""
               draggable={false}
@@ -47,7 +47,7 @@ export const OpenRoomRow = memo(function OpenRoomRow({
       <div className="tg-open-row__inner">
         <div className="tg-open-row__art-wrap">
           <div className="tg-open-row__art">
-            {cover && <img src={cover} alt="" decoding="async" loading="lazy" />}
+            <SafeImg src={cover} alt="" decoding="async" loading="lazy" />
           </div>
           <Avatar
             src={room.hostAvatarUrl}

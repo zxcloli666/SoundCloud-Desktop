@@ -8,6 +8,7 @@
     "build": "tsc && vite build && node scripts/move-sourcemaps.mjs",
     "check": "biome check . && node scripts/css-prefixes.mjs",
     "fix": "biome check --write .",
+    "test": "node --test 'tests/*.test.mjs'",
     "gen": "sh ../scripts/gen-rpc-types.sh"
   },
   "dependencies": {

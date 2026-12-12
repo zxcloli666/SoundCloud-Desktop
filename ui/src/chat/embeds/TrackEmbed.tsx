@@ -59,7 +59,6 @@ export const TrackEmbed = memo(function TrackEmbed({
       <div className="ch-emb__row">
         <EmbedSleeve
           artworkUrl={embed.artworkUrl}
-          size={compact ? 48 : 64}
           playing={isPlaying}
           action={
             <button

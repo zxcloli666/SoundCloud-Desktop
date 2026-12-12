@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo, type ReactNode, useState } from 'react';
 import { usePageVisible, useSlice } from '../../core';
 import type { EmbedKind } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
@@ -51,28 +51,28 @@ export const EmbedShell = memo(function EmbedShell({
 
 export const EmbedSleeve = memo(function EmbedSleeve({
   artworkUrl,
-  size = 64,
   playing = false,
   action,
 }: {
   artworkUrl: string | null;
-  size?: number;
   playing?: boolean;
   action?: ReactNode;
 }) {
   const visible = usePageVisible();
   const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
   const src = imageProxyUrl(artworkUrl, 't200x200');
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const spin = playing && visible && perf !== 'light';
 
   return (
-    <div
-      className={playing ? 'ch-emb__sleeve is-playing' : 'ch-emb__sleeve'}
-      style={{ width: size, height: size }}
-    >
+    <div className={playing ? 'ch-emb__sleeve is-playing' : 'ch-emb__sleeve'}>
       <span aria-hidden="true" className={spin ? 'ch-emb__vinyl is-spinning' : 'ch-emb__vinyl'} />
       <div className="ch-emb__art">
-        {src ? <img src={src} alt="" decoding="async" /> : <MusicNoteIcon size={20} />}
+        {src && brokenSrc !== src ? (
+          <img src={src} alt="" decoding="async" onError={() => setBrokenSrc(src)} />
+        ) : (
+          <MusicNoteIcon size={20} />
+        )}
         {action}
       </div>
     </div>

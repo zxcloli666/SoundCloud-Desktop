@@ -1,7 +1,7 @@
 import { memo, type ReactNode, useState } from 'react';
 import type { SliderRange } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { CloseIcon, LoaderIcon, MonitorIcon, MonitorOffIcon } from '../../ui';
+import { CloseIcon, ImageIcon, LoaderIcon, MonitorIcon, MonitorOffIcon, SafeImg } from '../../ui';
 import { SettingsChip, SettingsRange, SettingsRow } from '../primitives';
 
 export const WallThumb = memo(function WallThumb({
@@ -23,7 +23,13 @@ export const WallThumb = memo(function WallThumb({
   return (
     <div className={dim ? 'ap-wp-tile-wrap is-dim' : 'ap-wp-tile-wrap'}>
       <button type="button" aria-pressed={pressed} onClick={onClick} className="set-thumb">
-        <img src={url} alt="" decoding="async" loading="lazy" />
+        <SafeImg
+          src={url}
+          alt=""
+          decoding="async"
+          loading="lazy"
+          fallback={<ImageIcon size={15} />}
+        />
       </button>
       {badge && <span className="ap-wp-badge">{badge}</span>}
       <button
@@ -98,7 +104,7 @@ export const DesktopThumb = memo(function DesktopThumb({
     >
       {preview ? (
         <>
-          <img src={preview} alt="" decoding="async" onError={() => setBrokenUrl(preview)} />
+          <SafeImg src={preview} alt="" decoding="async" onError={() => setBrokenUrl(preview)} />
           <span className="ap-wp-desk-tag">
             <MonitorIcon size={11} />
             <span>{t('stWallpaperDesktop')}</span>

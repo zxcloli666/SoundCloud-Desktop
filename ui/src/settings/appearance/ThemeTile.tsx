@@ -1,7 +1,14 @@
-import { memo, type ReactNode, useState } from 'react';
+import { memo, type ReactNode } from 'react';
 import type { ThemeCatalogItemView } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { ArrowDownToLineIcon, ArrowUpIcon, CheckIcon, LoaderIcon, LockIcon } from '../../ui';
+import {
+  ArrowDownToLineIcon,
+  ArrowUpIcon,
+  CheckIcon,
+  LoaderIcon,
+  LockIcon,
+  SafeImg,
+} from '../../ui';
 
 export function ThemeSwatch({
   accent,
@@ -56,8 +63,6 @@ export const ThemeTile = memo(function ThemeTile({
   onOpen: (id: string) => void;
 }) {
   const t = useT();
-  const [failed, setFailed] = useState(false);
-  const preview = !failed ? item.previewUrl : null;
 
   return (
     <button
@@ -67,21 +72,19 @@ export const ThemeTile = memo(function ThemeTile({
       className={item.locked ? 'set-tile ap-theme-tile is-locked' : 'set-tile ap-theme-tile'}
     >
       <div className="set-tile-art ap-theme-art">
-        {preview ? (
-          <img
-            src={preview}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            onError={() => setFailed(true)}
-          />
-        ) : (
-          <ThemeSwatch
-            accent={item.accent ?? '#ffffff'}
-            background={item.background ?? '#0b0b0e'}
-          />
-        )}
+        <SafeImg
+          src={item.previewUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          fallback={
+            <ThemeSwatch
+              accent={item.accent ?? '#ffffff'}
+              background={item.background ?? '#0b0b0e'}
+            />
+          }
+        />
 
         <div className="ap-theme-badges">
           {item.isBroken && (

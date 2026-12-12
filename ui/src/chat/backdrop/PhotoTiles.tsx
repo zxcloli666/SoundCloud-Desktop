@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import type { BackdropPhotoStateView } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { ImageIcon, LoaderIcon, RotateCcwIcon, UploadIcon } from '../../ui';
@@ -51,6 +51,7 @@ export const PhotoTile = memo(function PhotoTile({
   onImgFail: () => void;
 }) {
   const t = useT();
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const label =
     state.kind === 'cooldown'
       ? t('chBgPhotoIn', { time: formatClockSeconds(state.leftS) })
@@ -68,13 +69,16 @@ export const PhotoTile = memo(function PhotoTile({
       onFocus={onFocus}
     >
       <span className="ch-bg-tile__dashed" />
-      {state.kind === 'current' && (
+      {state.kind === 'current' && brokenSrc !== state.src && (
         <>
           <img
             src={state.src}
             alt=""
             draggable={false}
-            onError={onImgFail}
+            onError={() => {
+              setBrokenSrc(state.src);
+              onImgFail();
+            }}
             className="ch-bg-tile__photo-img"
           />
           <span className="ch-bg-tile__shade" />

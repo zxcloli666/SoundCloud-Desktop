@@ -42,6 +42,26 @@ function findTopDayKey(rows: readonly string[], firstVisible: number): string | 
   return null;
 }
 
+function maxPostedSeq(
+  convId: string,
+  rows: readonly string[],
+  firstIndex: number,
+  lastIndex: number,
+): number {
+  const start = Math.max(0, firstIndex);
+  const end = Math.min(rows.length - 1, lastIndex);
+  let maxSeq = 0;
+  for (let i = end; i >= start; i -= 1) {
+    const r = rows[i];
+    if (!r?.startsWith('msg:')) continue;
+    const msg = store.get(`chat_msg:${convId}:${r.slice(4)}`) as ChatMsg | undefined;
+    if (msg?.seq && msg.seq > maxSeq) {
+      maxSeq = msg.seq;
+    }
+  }
+  return maxSeq;
+}
+
 const TimelineInner = memo(
   forwardRef<
     TimelineHandle,
@@ -53,6 +73,7 @@ const TimelineInner = memo(
     const thread = useSlice(`chat_thread:${convId}`, (t) => t);
     const vlistRef = useRef<VirtualTimelineHandle | null>(null);
     const seenSeqRef = useRef(0);
+    const inFlightSeenRef = useRef(0);
     const highlightTimerRef = useRef<number | null>(null);
     const pendingJumpSeqRef = useRef<number | null>(null);
 
@@ -126,6 +147,27 @@ const TimelineInner = memo(
 
     useImperativeHandle(ref, () => ({ jumpToSeq, scrollToBottom }), [jumpToSeq, scrollToBottom]);
 
+    const sendSeen = useCallback(
+      (seq: number) => {
+        if (seq <= 0 || seq <= seenSeqRef.current || seq <= inFlightSeenRef.current) return;
+        inFlightSeenRef.current = seq;
+        void rpc('chat.seen', { conv: convId, seq })
+          .then(() => {
+            if (seq > seenSeqRef.current) seenSeqRef.current = seq;
+          })
+          .catch(() => {})
+          .finally(() => {
+            if (inFlightSeenRef.current === seq) inFlightSeenRef.current = 0;
+          });
+      },
+      [convId],
+    );
+
+    useEffect(() => {
+      if (!tailActive || rows.length === 0) return;
+      sendSeen(maxPostedSeq(convId, rows, 0, rows.length - 1));
+    }, [tailActive, convId, rows, sendSeen]);
+
     const onRangeChange = useCallback(
       (range: VisibleRange) => {
         const curRows = rowsRef.current;
@@ -133,23 +175,9 @@ const TimelineInner = memo(
         setFloatDay((prev) => (prev === day ? prev : day));
 
         if (!isPageVisible()) return;
-        let maxSeq = 0;
-        for (let i = range.lastVisible; i >= range.firstVisible; i -= 1) {
-          const r = curRows[i];
-          if (!r?.startsWith('msg:')) continue;
-          const cid = r.slice(4);
-          const msg = store.get(`chat_msg:${convId}:${cid}`) as ChatMsg | undefined;
-          if (msg?.seq && msg.seq > maxSeq) {
-            maxSeq = msg.seq;
-            break;
-          }
-        }
-        if (maxSeq > seenSeqRef.current) {
-          seenSeqRef.current = maxSeq;
-          void rpc('chat.seen', { conv: convId, seq: maxSeq }).catch(() => {});
-        }
+        sendSeen(maxPostedSeq(convId, curRows, range.firstVisible, range.lastVisible));
       },
-      [convId],
+      [convId, sendSeen],
     );
 
     const onNearTop = useCallback(() => {

@@ -1,7 +1,15 @@
 import { type CSSProperties, memo, useCallback, useState } from 'react';
 import type { AuraPalette } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { CheckIcon, CopyIcon, formatCount, imageProxyUrl, StarIcon, UsersIcon } from '../ui';
+import {
+  CheckIcon,
+  CopyIcon,
+  formatCount,
+  imageProxyUrl,
+  SafeImg,
+  StarIcon,
+  UsersIcon,
+} from '../ui';
 import './PeopleActions.css';
 import './PeopleHeroParts.css';
 
@@ -42,13 +50,17 @@ export const AvatarArtifact = memo(function AvatarArtifact({
         </div>
       )}
       <div className="pp-avatar-box">
-        {src ? (
-          <img src={src} alt={name} decoding="async" draggable={false} />
-        ) : (
-          <span className="pp-avatar-fallback" aria-hidden="true">
-            <UsersIcon size={54} />
-          </span>
-        )}
+        <SafeImg
+          src={src}
+          alt={name}
+          decoding="async"
+          draggable={false}
+          fallback={
+            <span className="pp-avatar-fallback" aria-hidden="true">
+              <UsersIcon size={54} />
+            </span>
+          }
+        />
         {hasStar && (
           <span className="pp-star-badge" data-tier={tier}>
             <StarIcon size={10} filled />

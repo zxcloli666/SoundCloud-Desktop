@@ -38,40 +38,33 @@ export const UserEmbed = memo(function UserEmbed({
     <EmbedShell kind="user" compact={compact} onRemove={onRemove}>
       <div className="ch-emb__row">
         <button type="button" onClick={openProfile} className="ch-emb__avatar-btn">
-          <Avatar src={embed.artworkUrl} alt={embed.title} size={compact ? 44 : 52} />
+          <Avatar src={embed.artworkUrl} alt={embed.title} size={compact ? 44 : 48} />
         </button>
         <div className="ch-emb__body">
           <button type="button" onClick={openProfile} className="ch-emb__title">
             {embed.title}
           </button>
           {embed.artist && <div className="ch-emb__sub">{embed.artist}</div>}
-          {!compact && (
-            <div className="ch-emb__pills">
-              <button
-                type="button"
-                onClick={toggleFollow}
-                className={
-                  following ? 'ch-emb__pill is-active' : 'ch-emb__pill ch-emb__pill--accent'
-                }
-              >
-                {following ? t('chEmbUserFollowing') : t('chEmbUserFollow')}
-              </button>
-              <button type="button" onClick={playTop} className="ch-emb__pill">
-                <PlayIcon size={11} />
-                <span>{t('chEmbUserTop')}</span>
-              </button>
-              <button
-                type="button"
-                title={t('chShareAction')}
-                onClick={share}
-                className="ch-emb__pill"
-              >
-                <SendIcon size={12} />
-              </button>
-            </div>
-          )}
         </div>
       </div>
+      {!compact && (
+        <div className="ch-emb__pills">
+          <button
+            type="button"
+            onClick={toggleFollow}
+            className={following ? 'ch-emb__pill is-active' : 'ch-emb__pill ch-emb__pill--accent'}
+          >
+            {following ? t('chEmbUserFollowing') : t('chEmbUserFollow')}
+          </button>
+          <button type="button" onClick={playTop} className="ch-emb__pill">
+            <PlayIcon size={11} />
+            <span>{t('chEmbUserTop')}</span>
+          </button>
+          <button type="button" title={t('chShareAction')} onClick={share} className="ch-emb__pill">
+            <SendIcon size={12} />
+          </button>
+        </div>
+      )}
     </EmbedShell>
   );
 });

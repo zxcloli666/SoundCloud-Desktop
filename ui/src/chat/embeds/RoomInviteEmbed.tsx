@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { rpc, usePageVisible, useSlice } from '../../core';
 import type { Embed } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
@@ -47,6 +47,8 @@ export const RoomInviteEmbed = memo(function RoomInviteEmbed({
     't200x200',
   );
   const trackArt = imageProxyUrl(preview?.trackArt ?? null, 't120x120');
+  const [brokenCover, setBrokenCover] = useState<string | null>(null);
+  const [brokenTrackArt, setBrokenTrackArt] = useState<string | null>(null);
 
   return (
     <EmbedShell kind="room_invite" compact={compact} closed={closed} onRemove={onRemove}>
@@ -72,7 +74,7 @@ export const RoomInviteEmbed = memo(function RoomInviteEmbed({
           <div className="ch-emb__title ch-emb__title--static">{title}</div>
           {host && (
             <div className="ch-emb__sub ch-emb__host">
-              <span>{t('chEmbRoomHost', { name: host })}</span>
+              <span className="ch-emb__host-name">{t('chEmbRoomHost', { name: host })}</span>
               {preview?.hostStar && (
                 <span className="ch-emb__star">
                   <StarIcon size={11} filled />
@@ -82,8 +84,14 @@ export const RoomInviteEmbed = memo(function RoomInviteEmbed({
           )}
           {!compact && preview?.live && preview.trackTitle && (
             <div className="ch-emb__now">
-              {trackArt ? (
-                <img src={trackArt} alt="" className="ch-emb__now-art" decoding="async" />
+              {trackArt && brokenTrackArt !== trackArt ? (
+                <img
+                  src={trackArt}
+                  alt=""
+                  className="ch-emb__now-art"
+                  decoding="async"
+                  onError={() => setBrokenTrackArt(trackArt)}
+                />
               ) : (
                 <MusicNoteIcon size={12} />
               )}
@@ -96,7 +104,15 @@ export const RoomInviteEmbed = memo(function RoomInviteEmbed({
         </div>
         {!compact && (
           <div className="ch-emb__ticket-stub">
-            {cover && <img src={cover} alt="" className="ch-emb__ticket-art" decoding="async" />}
+            {cover && brokenCover !== cover && (
+              <img
+                src={cover}
+                alt=""
+                className="ch-emb__ticket-art"
+                decoding="async"
+                onError={() => setBrokenCover(cover)}
+              />
+            )}
             <button
               type="button"
               disabled={closed || full || here || joining || !code}

@@ -2,6 +2,8 @@
   display: flex;
   align-items: flex-end;
   gap: 8px;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 1.5px 0;
   border-radius: 12px;
   transition: background 320ms var(--ease-apple);
@@ -39,6 +41,7 @@
 .ch-mrow__body {
   position: relative;
   display: flex;
+  min-width: 0;
   max-width: min(76%, 560px);
   align-items: flex-end;
   gap: 6px;
@@ -65,7 +68,9 @@
 .ch-bub {
   position: relative;
   display: flex;
-  min-width: 72px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   flex-direction: column;
   gap: 5px;
   padding: 8px 11px 7px;
@@ -181,6 +186,8 @@
 
 .ch-bub__embeds {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   flex-direction: column;
   gap: 6px;
 }

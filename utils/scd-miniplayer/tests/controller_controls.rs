@@ -236,3 +236,71 @@ async fn miniplayer_controller_emits_every_track_control_action_from_pointer_inp
         })
     );
 }
+
+#[tokio::test]
+async fn miniplayer_game_modes_and_click_through_unlock_emit_expected_actions() {
+    let (app, _dir) = build_app();
+    let tokens = ThemeTokens::default_dark(ThemeMode::Translucent);
+    let mut ctl = MiniPlayerController::default();
+
+    let mut game_compact =
+        MiniPlayerModel::from_store(app.store(), 1_000_000, &RuntimeOverrides::desktop_default());
+    game_compact.mode = scd_miniplayer::MiniPlayerMode::Game;
+    game_compact.game_look = scd_miniplayer::MiniPlayerGameLook::Compact;
+    let (compact_scene, compact_geom) =
+        build_miniplayer_scene(&game_compact, &tokens, &MiniPlayerBuildOptions::default());
+    ctl.sync_geometry(&compact_geom);
+
+    assert_eq!(
+        click_layer(&mut ctl, &compact_scene, &game_compact, SlotId::Play),
+        Some(MiniPlayerAction::TogglePlay)
+    );
+    assert_eq!(
+        click_layer(&mut ctl, &compact_scene, &game_compact, SlotId::Prev),
+        Some(MiniPlayerAction::Prev)
+    );
+    assert_eq!(
+        click_layer(&mut ctl, &compact_scene, &game_compact, SlotId::Next),
+        Some(MiniPlayerAction::Next)
+    );
+    assert_eq!(
+        click_layer(&mut ctl, &compact_scene, &game_compact, SlotId::Like),
+        Some(MiniPlayerAction::ToggleLike {
+            urn: "soundcloud:tracks:42".into(),
+            on: true,
+        })
+    );
+    assert_eq!(
+        click_layer(
+            &mut ctl,
+            &compact_scene,
+            &game_compact,
+            SlotId::ClickThroughToggle
+        ),
+        Some(MiniPlayerAction::EnableClickThrough)
+    );
+    assert_eq!(
+        click_layer(&mut ctl, &compact_scene, &game_compact, SlotId::GameToggle),
+        Some(MiniPlayerAction::ToggleGameMode)
+    );
+    assert_eq!(
+        click_layer(&mut ctl, &compact_scene, &game_compact, SlotId::Close),
+        Some(MiniPlayerAction::Close)
+    );
+
+    let mut locked = game_compact.clone();
+    locked.click_through = true;
+    let (locked_scene, locked_geom) =
+        build_miniplayer_scene(&locked, &tokens, &MiniPlayerBuildOptions::default());
+    ctl.sync_geometry(&locked_geom);
+    assert_eq!(
+        click_layer(&mut ctl, &locked_scene, &locked, SlotId::Play),
+        None
+    );
+
+    ctl.sync_geometry(&compact_geom);
+    assert_eq!(
+        click_layer(&mut ctl, &compact_scene, &game_compact, SlotId::Play),
+        Some(MiniPlayerAction::TogglePlay)
+    );
+}

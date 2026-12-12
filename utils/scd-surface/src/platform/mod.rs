@@ -9,6 +9,8 @@ mod macos_pacer;
 #[cfg(target_os = "macos")]
 pub(crate) mod macos_panel;
 #[cfg(target_os = "macos")]
+pub(crate) mod macos_pin;
+#[cfg(target_os = "macos")]
 pub(crate) mod macos_view;
 
 #[cfg(target_os = "windows")]

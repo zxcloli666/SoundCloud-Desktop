@@ -40,6 +40,10 @@ impl Setup {
         self.pay.base = base.trim_end_matches('/').to_owned();
     }
 
+    pub fn dev_pay_keys(&mut self, keys: &str) {
+        self.pay.keys = keys.trim().to_owned();
+    }
+
     pub fn dev_chat(&mut self, origin: &str) {
         self.chat.origin = Some(origin.trim_end_matches('/').to_owned());
     }
@@ -54,6 +58,11 @@ impl Setup {
             && !pay.trim().is_empty()
         {
             self.dev_pay(pay.trim());
+        }
+        if let Ok(keys) = std::env::var("BOOSTY_BUNDLE_KEYS")
+            && !keys.trim().is_empty()
+        {
+            self.dev_pay_keys(&keys);
         }
         if let Ok(chat) = std::env::var("SC_DEV_CHAT")
             && !chat.trim().is_empty()
@@ -116,8 +125,10 @@ mod tests {
         assert!(!setup.ffmpeg);
 
         setup.dev_pay("http://127.0.0.1:43211/");
+        setup.dev_pay_keys(" k1:AAAA ");
         setup.dev_chat("http://127.0.0.1:43212/");
         assert_eq!(setup.pay.base, "http://127.0.0.1:43211");
+        assert_eq!(setup.pay.keys, "k1:AAAA");
         assert_eq!(setup.chat.origin.as_deref(), Some("http://127.0.0.1:43212"));
     }
 }
