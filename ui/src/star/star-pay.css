@@ -280,3 +280,18 @@
   width: 24px;
   height: 24px;
 }
+
+@container star (max-width: 560px) {
+  .sp-pay-panel {
+    padding: 20px;
+  }
+
+  .sp-stage {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .sp-stage__acts {
+    justify-content: center;
+  }
+}

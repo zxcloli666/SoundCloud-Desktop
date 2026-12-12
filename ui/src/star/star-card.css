@@ -153,3 +153,26 @@
 .sp-card-input.is-bad {
   border-color: rgb(var(--bad) / 0.6);
 }
+
+@container star (max-width: 620px) {
+  .sp-card-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sp-card-form__visual {
+    align-self: center;
+  }
+}
+
+@container star (max-width: 420px) {
+  .sp-card-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sp-card-form__full,
+  .sp-card-form__acts,
+  .sp-card-form__secure {
+    grid-column: span 1;
+  }
+}

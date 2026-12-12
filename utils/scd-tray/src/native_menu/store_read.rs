@@ -29,7 +29,6 @@ pub fn is_menu_slice_key(key: &str) -> bool {
             | "miniplayer.status"
             | "settings.core"
             | "palette.current"
-            | "link.mobile"
             | "app_icon.state"
             | "api.hosts"
             | "pay.subscription"
@@ -87,9 +86,13 @@ impl NativeMenuModel {
         let star = read_star(store, lang, now_ms);
         let quality = read_quality(store);
         let uq_allowed = store
-            .get("link.mobile")
-            .and_then(|s| s.value.get("uq")?.as_str().map(|u| u == "allowed"))
-            .unwrap_or(false);
+            .get("auth.session")
+            .and_then(|s| s.value.get("premium")?.as_bool())
+            .unwrap_or(false)
+            || store
+                .get("pay.subscription")
+                .and_then(|s| s.value.get("premium")?.as_bool())
+                .unwrap_or(false);
         let mini_player_open = store
             .get("miniplayer.status")
             .and_then(|s| s.value.get("open")?.as_bool())

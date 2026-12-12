@@ -48,12 +48,12 @@ impl Opener for NoopOpener {
 struct TestSlices {
     app: App,
     _dir: tempfile::TempDir,
+    auth: Slice<Value>,
     clock: Slice<Value>,
-    link: Slice<Value>,
     pay: Slice<Value>,
 }
 
-fn build_playing_app(uq: &str, star_kind: &str) -> TestSlices {
+fn build_playing_app(star_kind: &str) -> TestSlices {
     let dir = tempfile::tempdir().unwrap();
     let cfg = Config {
         version: "9.1.0".into(),
@@ -66,7 +66,10 @@ fn build_playing_app(uq: &str, star_kind: &str) -> TestSlices {
         picker: Arc::new(NoPicker),
     };
     let mut b = App::builder(cfg, tokio::runtime::Handle::current(), ports);
-    let _ = b.slice("auth.session", json!({ "loggedIn": true }));
+    let auth = b.slice(
+        "auth.session",
+        json!({ "loggedIn": true, "premium": star_kind == "active" }),
+    );
     let _ = b.slice(
         "player.deck",
         json!({ "duration": 258.0, "canPrev": true, "canNext": true }),
@@ -103,7 +106,6 @@ fn build_playing_app(uq: &str, star_kind: &str) -> TestSlices {
         "settings.core",
         json!({ "language": "en", "streamQuality": "hq" }),
     );
-    let link = b.slice("link.mobile", json!({ "uq": uq }));
     let _ = b.slice(
         "tray.status",
         json!({ "available": true, "closePromptOpen": false }),
@@ -127,8 +129,8 @@ fn build_playing_app(uq: &str, star_kind: &str) -> TestSlices {
     TestSlices {
         app: b.build(),
         _dir: dir,
+        auth,
         clock,
-        link,
         pay,
     }
 }
@@ -149,7 +151,7 @@ fn star_value(kind: &str) -> Value {
 
 #[tokio::test]
 async fn store_reader_covers_all_slices_and_states() {
-    let fx = build_playing_app("allowed", "active");
+    let fx = build_playing_app("active");
     let model = NativeMenuModel::from_store(fx.app.store(), "9.1.0", 1_700_000_000_000);
     assert!(model.logged_in);
     assert_eq!(model.lang, Lang::En);
@@ -165,11 +167,15 @@ async fn store_reader_covers_all_slices_and_states() {
     assert!(model.sleep.is_some());
     assert!(matches!(model.star, MenuStar::Active { .. }));
 
-    fx.link.set(json!({ "uq": "need_star" }));
+    fx.auth.set(json!({ "loggedIn": true, "premium": false }));
     fx.pay.set(star_value("expired"));
     let expired = NativeMenuModel::from_store(fx.app.store(), "9.1.0", 1_700_000_000_000);
     assert!(!expired.uq_allowed);
     assert!(matches!(expired.star, MenuStar::Expired));
+
+    fx.auth.set(json!({ "loggedIn": true, "premium": true }));
+    let auth_only = NativeMenuModel::from_store(fx.app.store(), "9.1.0", 1_700_000_000_000);
+    assert!(auth_only.uq_allowed);
 
     assert!(is_clock_only_key("player.clock"));
     assert!(is_menu_slice_key("player.now"));
@@ -180,7 +186,7 @@ async fn store_reader_covers_all_slices_and_states() {
 
 #[tokio::test]
 async fn idle_renders_zero_times_and_clock_damages_only_seek_strip() {
-    let fx = build_playing_app("allowed", "active");
+    let fx = build_playing_app("active");
     let now_ms = 1_700_000_000_000;
     let mut model = NativeMenuModel::from_store(fx.app.store(), "9.1.0", now_ms);
     let tokens = ThemeTokens::default_dark(ThemeMode::Translucent);
@@ -235,7 +241,7 @@ async fn idle_renders_zero_times_and_clock_damages_only_seek_strip() {
 
 #[tokio::test]
 async fn keyboard_pointer_seek_focus_loss_and_a11y_actions_work() {
-    let fx = build_playing_app("allowed", "active");
+    let fx = build_playing_app("active");
     let model = NativeMenuModel::from_store(fx.app.store(), "9.1.0", 1_700_000_000_000);
     let tokens = ThemeTokens::default_dark(ThemeMode::Translucent);
     let opts = MenuBuildOptions {

@@ -255,10 +255,12 @@ pub fn register(
 ) -> Result<CallHandle, StoreError> {
     let doc = flag::open(store, &app.config().data_dir)?;
     let enabled = doc.get().enabled;
-    let autostart = config.autostart && enabled;
+    let available = !config.autostart
+        || !matches!(call_client::IdentityStore::default_path(), Err(err) if err.is_disabled());
+    let autostart = config.autostart && enabled && available;
     let initial = CallState {
         enabled,
-        available: true,
+        available,
         device_id: device_id.clone(),
         status: if autostart {
             CallStatus::Connecting
@@ -279,7 +281,7 @@ pub fn register(
         op_lock: Arc::new(tokio::sync::Mutex::new(())),
         inner: Arc::new(Mutex::new(RuntimeState {
             generation: u64::from(autostart),
-            available: true,
+            available,
             task: None,
         })),
     };

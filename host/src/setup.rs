@@ -175,6 +175,28 @@ impl Setup {
         }
     }
 
+    pub fn dev_in_dir(root: impl Into<PathBuf>) -> Self {
+        let root = root.into();
+        let mut setup = Self::in_dir(root.clone());
+        setup.app_icon = AppIconConfig::system();
+        setup.badge = BadgeConfig::system();
+        setup.call = CallConfig::system();
+        setup.discord = DiscordConfig::system();
+        setup.hotkeys = HotkeysConfig::system();
+        setup.media_keys = MediaKeysConfig::system();
+        setup.news = NewsConfig::default();
+        setup.notify = NotifyConfig::system();
+        setup.obs = ObsConfig::system();
+        setup.themes = ThemesConfig::system();
+        setup.tray = TrayConfig::system().with_data_dir(root);
+        setup.wallpaper = WallpaperConfig::system();
+        setup.voice = VoiceSetup::system();
+        setup.health = true;
+        setup.ffmpeg = true;
+        setup.locale = sys_locale::get_locale();
+        setup
+    }
+
     pub fn acquire_instance(&mut self, args: &[String]) -> Result<bool, InstanceError> {
         self.instance.launch_args = args.to_vec();
         match scd_instance::acquire(&self.local_data_dir, args)? {

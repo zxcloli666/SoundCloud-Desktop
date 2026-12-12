@@ -1,9 +1,10 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useEffect } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { Embed } from '../../core/gen/rpc';
-import { useT } from '../../i18n';
-import { Avatar, PlayIcon, SendIcon } from '../../ui';
+import { useLang, useT } from '../../i18n';
+import { Avatar, formatCount, PlayIcon, SendIcon } from '../../ui';
 import { openUserProfile } from '../format';
+import { tPlural } from '../threadFormat';
 import { EmbedShell } from './EmbedShell';
 
 export const UserEmbed = memo(function UserEmbed({
@@ -16,35 +17,72 @@ export const UserEmbed = memo(function UserEmbed({
   onRemove?: () => void;
 }) {
   const t = useT();
-  const following = useSlice(`reaction:${embed.urn}`, (r) => Boolean(r?.followed));
+  const lang = useLang();
+  const urn = embed.urn;
+  const numericId = urn.startsWith('soundcloud:users:')
+    ? urn.slice('soundcloud:users:'.length)
+    : '';
+  const profile = useSlice(urn ? `user:${urn}` : 'user:', (u) => (urn ? u : undefined));
+  const chatUser = useSlice(numericId ? `chat_user:${numericId}` : 'chat_user:', (u) =>
+    numericId ? u : undefined,
+  );
+  const following = useSlice(urn ? `reaction:${urn}` : 'reaction:', (r) =>
+    Boolean(urn && r?.followed),
+  );
+
+  useEffect(() => {
+    if (compact || !urn) return;
+    const key = { list: 'user' as const, urn };
+    void rpc('library.open', { key }).catch(() => {});
+    void rpc('library.check', { urn }).catch(() => {});
+    return () => {
+      void rpc('library.close', { key }).catch(() => {});
+    };
+  }, [compact, urn]);
 
   const openProfile = useCallback(() => {
-    openUserProfile(embed.urn);
-  }, [embed.urn]);
+    openUserProfile(urn);
+  }, [urn]);
 
   const toggleFollow = useCallback(() => {
-    void rpc('ui.chat_embed_toggle_follow', { urn: embed.urn }).catch(() => {});
-  }, [embed.urn]);
+    void rpc('ui.chat_embed_toggle_follow', { urn }).catch(() => {});
+  }, [urn]);
 
   const playTop = useCallback(() => {
-    void rpc('ui.chat_embed_play_user_top', { urn: embed.urn }).catch(() => {});
-  }, [embed.urn]);
+    void rpc('ui.chat_embed_play_user_top', { urn }).catch(() => {});
+  }, [urn]);
 
   const share = useCallback(() => {
     void rpc('ui.chat_share_open_embed', { embed }).catch(() => {});
   }, [embed]);
 
+  const avatar = profile?.avatar_url || embed.artworkUrl || chatUser?.avatar || null;
+  const title = profile?.username || embed.title || chatUser?.name || '';
+  const followers = profile?.followers_count;
+  const subtitle =
+    followers != null
+      ? tPlural(
+          t,
+          lang,
+          followers,
+          'chEmbUserFollowersOne',
+          'chEmbUserFollowersFew',
+          'chEmbUserFollowersOther',
+          { value: formatCount(followers) },
+        )
+      : embed.artist;
+
   return (
     <EmbedShell kind="user" compact={compact} onRemove={onRemove}>
       <div className="ch-emb__row">
         <button type="button" onClick={openProfile} className="ch-emb__avatar-btn">
-          <Avatar src={embed.artworkUrl} alt={embed.title} size={compact ? 44 : 48} />
+          <Avatar src={avatar} alt={title} size={compact ? 44 : 48} />
         </button>
         <div className="ch-emb__body">
           <button type="button" onClick={openProfile} className="ch-emb__title">
-            {embed.title}
+            {title}
           </button>
-          {embed.artist && <div className="ch-emb__sub">{embed.artist}</div>}
+          {subtitle && <div className="ch-emb__sub">{subtitle}</div>}
         </div>
       </div>
       {!compact && (
