@@ -1,7 +1,7 @@
 .hs-root {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   content-visibility: auto;
   contain-intrinsic-size: auto 294px;
 }
@@ -9,15 +9,15 @@
 .hs-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 2px;
+  gap: 8px;
+  padding: 0 4px;
 }
 
 .hs-tabs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .hs-tab {

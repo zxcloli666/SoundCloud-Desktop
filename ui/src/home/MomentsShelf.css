@@ -34,11 +34,11 @@
 .hx-moments {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .hx-moments__panel {
-  padding: 20px 24px;
+  padding: 24px 28px;
   border-radius: 22px;
   border: 1px solid var(--shell-line);
   background: rgb(var(--ink) / 0.03);
@@ -46,7 +46,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
 }
 
 .hx-fan {

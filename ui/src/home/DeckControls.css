@@ -1,11 +1,11 @@
 .dk-controls {
-  margin-top: clamp(10px, 1.5vh, 16px);
+  margin-top: clamp(12px, 1.8vh, 18px);
   width: 100%;
   max-width: 520px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(10px, 1.4vh, 16px);
+  gap: clamp(14px, 2vh, 20px);
 }
 
 .dk-controls__seek {
@@ -73,7 +73,7 @@
 }
 
 .dk-controls__transport [data-ui="player-transport"] {
-  gap: 14px;
+  gap: clamp(14px, 1.6vw, 22px);
 }
 
 .dk-controls__transport .npb-play {
@@ -91,7 +91,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px 22px;
+  gap: 12px 24px;
 }
 
 .dk-controls__group {
@@ -99,7 +99,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .dk-title-zone {

@@ -48,7 +48,7 @@
 }
 
 .dk-head {
-  margin-bottom: 16px;
+  margin-bottom: 22px;
   width: 100%;
   max-width: 660px;
   min-width: 0;
@@ -76,7 +76,7 @@
 }
 
 .dk-artist {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   width: 100%;
   font-size: clamp(30px, 4.2vw, 54px);
   font-weight: 500;
@@ -159,7 +159,7 @@
 }
 
 .dk-title-row {
-  margin-top: clamp(14px, 2vh, 24px);
+  margin-top: clamp(16px, 2.4vh, 28px);
   width: 100%;
   max-width: 640px;
   display: flex;
@@ -240,7 +240,7 @@
 }
 
 .dk-start {
-  margin-top: clamp(22px, 3.6vh, 38px);
+  margin-top: clamp(24px, 4vh, 42px);
   height: 58px;
   padding: 0 26px 0 8px;
   border-radius: 999px;

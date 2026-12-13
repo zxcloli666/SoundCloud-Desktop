@@ -1,8 +1,8 @@
 .ws-box {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px;
+  gap: 11px;
+  padding: 12px 13px;
   border-radius: 14px;
   border: 1px solid rgb(var(--ink) / 0.09);
   background: rgb(var(--ink) / 0.025);

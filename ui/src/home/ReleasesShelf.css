@@ -23,7 +23,7 @@
 .hx-rel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   content-visibility: auto;
   contain-intrinsic-size: auto 296px;
 }
@@ -32,7 +32,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  padding-left: 4px;
 }
 
 .hx-rel__badge {

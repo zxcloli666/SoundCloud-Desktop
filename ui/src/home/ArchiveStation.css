@@ -58,17 +58,17 @@
 }
 
 .hx-archive {
-  padding-top: 24px;
+  padding-top: 40px;
 }
 
 .hx-archive__head {
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .hx-archive__list {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 34px;
 }
 
 .hx-subshelf {
@@ -77,7 +77,7 @@
 }
 
 .hx-subshelf__head {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   padding-left: 4px;
   display: flex;
   align-items: center;

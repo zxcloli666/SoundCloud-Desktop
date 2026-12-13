@@ -7,7 +7,7 @@
 .fl-deck__grid {
   display: grid;
   align-items: start;
-  gap: 28px 0;
+  gap: 36px 0;
 }
 
 .fl-deck__center {
@@ -24,13 +24,13 @@
   justify-self: center;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .dk-aside-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .dk-upnext {
@@ -38,7 +38,7 @@
   width: 100%;
   min-width: 0;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .dk-upnext.is-narrow-on {
@@ -86,7 +86,7 @@
 @container (min-width: 960px) {
   .fl-deck__grid {
     grid-template-columns: minmax(232px, 316px) minmax(0, 1fr) minmax(232px, 316px);
-    gap: 0 clamp(16px, 2vw, 32px);
+    gap: 0 clamp(20px, 2.4vw, 40px);
   }
 
   .fl-deck .wv-pane {
@@ -139,7 +139,7 @@
 [data-ui="app"][data-wall] [data-ui="soundwave"],
 [data-ui="app"][data-wall] [data-ui="home-shelf"] {
   overflow: hidden;
-  padding: 20px;
+  padding: 24px;
   border: 1px solid var(--shell-line);
   border-radius: 24px;
   background: var(--shell-veil);
