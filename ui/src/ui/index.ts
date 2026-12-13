@@ -1,6 +1,12 @@
 export { Avatar, type AvatarProps } from './Avatar';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
-export { Card, type CardProps, type CardSize } from './Card';
+export {
+  Card,
+  CardArtistBadge,
+  type CardArtistBadgeProps,
+  type CardProps,
+  type CardSize,
+} from './Card';
 export { Chip, type ChipProps } from './Chip';
 export {
   CollectionTrackList,
