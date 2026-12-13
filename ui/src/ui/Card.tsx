@@ -1,9 +1,39 @@
 import { type CSSProperties, type MouseEventHandler, memo, type ReactNode } from 'react';
+import { Avatar } from './Avatar';
 import { MusicNoteIcon, PauseIcon, PlayIcon } from './Icons';
 import { SafeImg } from './SafeImg';
 import './Card.css';
 
 export type CardSize = 'sm' | 'md' | 'lg';
+
+export type CardArtistBadgeProps = {
+  src?: string | null;
+  name: string;
+  size?: number;
+  onClick?: () => void;
+};
+
+export const CardArtistBadge = memo(function CardArtistBadge({
+  src,
+  name,
+  size = 44,
+  onClick,
+}: CardArtistBadgeProps) {
+  return (
+    <button
+      type="button"
+      className="ui-card__artist"
+      title={name}
+      aria-label={name}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick?.();
+      }}
+    >
+      <Avatar src={src} alt={name} size={size} className="ui-card__artist-img" />
+    </button>
+  );
+});
 
 export type CardProps = {
   scrollKey?: string;
@@ -22,6 +52,7 @@ export type CardProps = {
   dataUi?: 'shelf-card' | 'track-card' | 'playlist-card';
   onOpen?: () => void;
   onTitleClick?: () => void;
+  onSubtitleClick?: () => void;
   onContextMenu?: MouseEventHandler<HTMLDivElement>;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
@@ -29,6 +60,7 @@ export type CardProps = {
   topRight?: ReactNode;
   bottomLeft?: ReactNode;
   bottomRight?: ReactNode;
+  mediaBadge?: ReactNode;
   action?: ReactNode;
   footerLeft?: ReactNode;
   footerRight?: ReactNode;
@@ -53,6 +85,7 @@ export const Card = memo(function Card({
   dataUi = 'track-card',
   onOpen,
   onTitleClick,
+  onSubtitleClick,
   onContextMenu,
   onMouseEnter,
   onMouseLeave,
@@ -60,6 +93,7 @@ export const Card = memo(function Card({
   topRight,
   bottomLeft,
   bottomRight,
+  mediaBadge,
   action,
   footerLeft,
   footerRight,
@@ -129,6 +163,7 @@ export const Card = memo(function Card({
         </button>
         {action && <span className="ui-card__action">{action}</span>}
         {topRight && <span className="ui-card__slot ui-card__slot--tr">{topRight}</span>}
+        {mediaBadge && <span className="ui-card__badge">{mediaBadge}</span>}
       </div>
 
       <div className="ui-card__foot">
@@ -148,11 +183,21 @@ export const Card = memo(function Card({
               {title}
             </p>
           )}
-          {subtitle && (
-            <p data-ui="artist-name" className="ui-card__sub">
-              {subtitle}
-            </p>
-          )}
+          {subtitle &&
+            (onSubtitleClick ? (
+              <button
+                type="button"
+                data-ui="artist-name"
+                onClick={onSubtitleClick}
+                className="ui-card__sub ui-card__sub--link"
+              >
+                {subtitle}
+              </button>
+            ) : (
+              <p data-ui="artist-name" className="ui-card__sub">
+                {subtitle}
+              </p>
+            ))}
           {meta && <p className="ui-card__meta">{meta}</p>}
         </div>
         {footerRight && <div className="ui-card__foot-right">{footerRight}</div>}

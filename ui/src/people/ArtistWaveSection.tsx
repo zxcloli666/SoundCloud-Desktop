@@ -13,6 +13,7 @@ import { navigate } from '../router';
 import {
   AudioLinesIcon,
   Card,
+  CardArtistBadge,
   ChevronDownIcon,
   CompassIcon,
   DiscIcon,
@@ -150,21 +151,29 @@ const WaveNeighborCard = memo(function WaveNeighborCard({
     void rpc('ui.artist_hover', { urn: null }).catch(() => {});
   }, []);
 
+  const onOpenArtist = useCallback(() => {
+    navigate(`/artist/${encodeURIComponent(item.artistId)}`);
+  }, [item.artistId]);
+
   return (
     <Card
       size="md"
-      width={186}
-      round
-      cover={imageProxyUrl(item.avatarUrl ?? item.artworkUrl, 't200x200')}
-      title={item.artistName}
-      subtitle={item.trackTitle}
+      width={168}
+      cover={imageProxyUrl(item.artworkUrl ?? item.avatarUrl, 't300x300')}
+      title={item.trackTitle || item.artistName}
+      subtitle={item.artistName}
       active={playState > 0}
       playing={playState === 2}
       onOpen={onPlay}
-      onTitleClick={() => navigate(`/artist/${encodeURIComponent(item.artistId)}`)}
+      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.trackUrn)}`)}
+      onSubtitleClick={onOpenArtist}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.trackUrn, surface: 'collection' })}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
+      action={<RowLikeLeaf urn={item.trackUrn} />}
+      mediaBadge={
+        <CardArtistBadge src={item.avatarUrl} name={item.artistName} onClick={onOpenArtist} />
+      }
     />
   );
 });
@@ -187,12 +196,7 @@ const ArtistClusterRow = memo(function ArtistClusterRow({
           <p>{t(meta.desc)}</p>
         </div>
       </div>
-      <Shelf
-        itemWidth={isNeighbors ? 186 : 168}
-        gap={14}
-        prevLabel={t('back')}
-        nextLabel={t('open')}
-      >
+      <Shelf itemWidth={168} gap={14} prevLabel={t('back')} nextLabel={t('open')}>
         {isNeighbors
           ? cluster.neighbors.map((n) => (
               <WaveNeighborCard key={n.artistId} clusterId={cluster.id} item={n} />

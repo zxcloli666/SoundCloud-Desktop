@@ -121,6 +121,10 @@ html[data-perf="light"] .ui-card__img {
   opacity: 1;
 }
 
+.ui-card:not(.is-playing):has(.ui-card__badge:hover) .ui-card__overlay {
+  opacity: 0;
+}
+
 .ui-card__play {
   width: 44px;
   height: 44px;
@@ -196,6 +200,49 @@ html[data-perf="light"] .ui-card__img {
   z-index: 3;
 }
 
+.ui-card__badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  display: inline-flex;
+}
+
+.ui-card__artist {
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--surface));
+  display: inline-flex;
+  cursor: pointer;
+  outline: none;
+  box-shadow:
+    0 0 0 2.5px rgb(var(--paper) / 0.9),
+    0 0 0 3.5px rgb(var(--ink) / 0.14),
+    0 6px 16px rgb(var(--shade) / calc(0.5 * var(--shade-alpha)));
+  transition:
+    transform 200ms var(--ease-apple),
+    box-shadow 200ms var(--ease-apple);
+}
+
+.ui-card__artist:hover {
+  transform: scale(1.09);
+  box-shadow:
+    0 0 0 2.5px var(--color-accent),
+    0 8px 20px rgb(var(--shade) / calc(0.56 * var(--shade-alpha)));
+}
+
+.ui-card__artist:focus-visible {
+  box-shadow:
+    0 0 0 2.5px var(--ui-focus),
+    0 8px 20px rgb(var(--shade) / calc(0.56 * var(--shade-alpha)));
+}
+
+.ui-card__artist-img {
+  border: 0;
+  background: rgb(var(--surface-hi));
+}
+
 .ui-card__foot {
   margin-top: 8px;
   display: flex;
@@ -255,13 +302,29 @@ html[data-perf="light"] .ui-card__img {
 }
 
 .ui-card__sub {
+  display: block;
+  width: 100%;
   margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
   font-size: 11px;
   line-height: 1.3;
   color: var(--ui-muted);
+  text-align: inherit;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ui-card__sub--link {
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.ui-card__sub--link:hover {
+  color: rgb(var(--ink) / 0.88);
 }
 
 .ui-card__meta {
