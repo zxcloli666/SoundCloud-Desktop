@@ -11,7 +11,8 @@ use scd_tray::{MenuQuality, MenuState};
 const DEFAULT_TOOLTIP: &str = "SoundCloud Desktop";
 
 pub(crate) fn is_relevant(key: &str) -> bool {
-    key == sc_settings::SLICE_KEY
+    key == sc_auth::SLICE_KEY
+        || key == sc_settings::SLICE_KEY
         || key == scd_settings::SLICE_KEY
         || key == scd_tray::SLICE_KEY
         || key == sc_app_icon::STATE_KEY
@@ -23,7 +24,6 @@ pub(crate) fn is_relevant(key: &str) -> bool {
         || key == sc_import::SYNC_KEY
         || key == sc_rooms::STATE_KEY
         || key == sc_pay::SUBSCRIPTION_KEY
-        || key == sc_link::MOBILE_KEY
         || key == sc_api::HOSTS_KEY
         || key == scd_updater::SLICE_KEY
         || key == scd_themes::LOOK_KEY
@@ -93,9 +93,13 @@ pub(crate) fn look_is_dark(store: &Store) -> bool {
 
 pub(crate) fn uq_allowed_of(store: &Store) -> bool {
     store
-        .get(sc_link::MOBILE_KEY)
-        .and_then(|slice| slice.value.get("uq")?.as_str().map(|uq| uq == "allowed"))
+        .get(sc_auth::SLICE_KEY)
+        .and_then(|slice| slice.value.get("premium")?.as_bool())
         .unwrap_or(false)
+        || store
+            .get(sc_pay::SUBSCRIPTION_KEY)
+            .and_then(|slice| slice.value.get("premium")?.as_bool())
+            .unwrap_or(false)
 }
 
 pub(crate) fn map_stream_quality(quality: MenuQuality) -> StreamQuality {

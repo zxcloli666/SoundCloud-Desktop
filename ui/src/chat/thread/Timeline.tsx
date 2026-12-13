@@ -77,12 +77,16 @@ const TimelineInner = memo(
     const highlightTimerRef = useRef<number | null>(null);
     const pendingJumpSeqRef = useRef<number | null>(null);
 
-    const [atBottom, setAtBottom] = useState(true);
+    const [atBottom, setAtBottom] = useState(false);
+    const [settled, setSettled] = useState(false);
+    const settledRef = useRef(false);
+    settledRef.current = settled;
     const [scrolling, setScrolling] = useState(false);
     const [floatDay, setFloatDay] = useState<string | null>(null);
     const [highlightId, setHighlightId] = useState<string | null>(null);
     const pageVisible = usePageVisible();
-    const tailActive = atBottom && !thread?.moreAfter && pageVisible;
+    const ready = thread?.load === 'ready';
+    const tailActive = settled && atBottom && !thread?.moreAfter && pageVisible;
 
     useEffect(() => {
       void rpc('chat.tail', { conv: convId, atBottom: tailActive }).catch(() => {});
@@ -174,7 +178,7 @@ const TimelineInner = memo(
         const day = findTopDayKey(curRows, range.firstVisible);
         setFloatDay((prev) => (prev === day ? prev : day));
 
-        if (!isPageVisible()) return;
+        if (!settledRef.current || !isPageVisible()) return;
         sendSeen(maxPostedSeq(convId, curRows, range.firstVisible, range.lastVisible));
       },
       [convId, sendSeen],
@@ -245,10 +249,12 @@ const TimelineInner = memo(
         <VirtualTimeline
           ref={vlistRef}
           rows={rows}
+          ready={ready}
           renderRow={renderRow}
           headerSlot={headerSlot}
           onRangeChange={onRangeChange}
           onAtBottomChange={setAtBottom}
+          onSettledChange={setSettled}
           onNearTop={onNearTop}
           onNearBottom={onNearBottom}
           onScrollingChange={setScrolling}
@@ -259,7 +265,7 @@ const TimelineInner = memo(
           </div>
         )}
         <JumpButton
-          visible={!atBottom || Boolean(thread?.moreAfter)}
+          visible={settled && (!atBottom || Boolean(thread?.moreAfter))}
           unread={unreadCount}
           onClick={() => scrollToBottom(true)}
         />

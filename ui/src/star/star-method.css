@@ -17,7 +17,7 @@
   padding: 0;
 }
 
-@media (max-width: 639px) {
+@container star (max-width: 560px) {
   .sp-method-grid {
     grid-template-columns: minmax(0, 1fr);
   }

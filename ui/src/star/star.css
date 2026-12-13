@@ -1,6 +1,8 @@
 .sp-page {
   position: relative;
   width: 100%;
+  container-type: inline-size;
+  container-name: star;
 }
 
 .sp-wrap {
@@ -65,7 +67,7 @@
   top: 16px;
 }
 
-@media (max-width: 1079px) {
+@container star (max-width: 860px) {
   .sp-wrap {
     padding: 0 16px 24px;
   }

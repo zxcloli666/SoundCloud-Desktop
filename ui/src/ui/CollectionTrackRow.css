@@ -165,7 +165,7 @@
 .ui-crow__acts {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 2px;
   width: 94px;
   flex-shrink: 0;

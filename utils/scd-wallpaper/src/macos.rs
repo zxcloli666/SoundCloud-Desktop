@@ -49,7 +49,8 @@ pub(crate) fn create(dispatch: Option<MainThread>) -> Box<dyn DesktopReader> {
 }
 
 fn main_screen_image() -> Option<PathBuf> {
-    let screen = NSScreen::mainScreen(MainThreadMarker::new()?)?;
+    let mtm = MainThreadMarker::new()?;
+    let screen = NSScreen::mainScreen(mtm).or_else(|| NSScreen::screens(mtm).firstObject())?;
     NSWorkspace::sharedWorkspace()
         .desktopImageURLForScreen(&screen)?
         .to_file_path()

@@ -4,29 +4,52 @@
   gap: 4px;
 }
 
+.ap-list.is-sorting {
+  user-select: none;
+  cursor: grabbing;
+}
+
 .ap-list-row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-height: 44px;
   padding: 4px 6px 4px 4px;
   border: 1px solid transparent;
   border-radius: 10px;
   background: var(--set-well);
   transition:
-    background-color 120ms,
-    border-color 120ms,
-    opacity 120ms;
+    background-color 150ms,
+    border-color 150ms,
+    opacity 150ms;
 }
 
 .ap-list-row:hover {
   background: var(--set-well-hi);
 }
 
+.ap-list.is-sorting .ap-list-row:not(.is-lifted) {
+  transition:
+    transform 180ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms,
+    border-color 150ms,
+    opacity 150ms;
+}
+
+.ap-list-row.is-lifted {
+  z-index: 10;
+  border-color: var(--color-accent);
+  background: rgb(var(--surface));
+  box-shadow: 0 12px 30px rgb(var(--shade) / calc(0.4 * var(--shade-alpha)));
+  cursor: grabbing;
+}
+
 .ap-list-row.is-dragging {
   opacity: 0.45;
   border-style: dashed;
-  border-color: var(--color-accent);
+  border-color: rgb(var(--ink) / 0.2);
+  background: transparent;
 }
 
 .ap-list-row.is-over {
@@ -35,7 +58,7 @@
 
 .ap-list-grip {
   width: 24px;
-  height: 34px;
+  height: 36px;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -45,10 +68,16 @@
   background: transparent;
   color: rgb(var(--ink) / 0.35);
   cursor: grab;
+  touch-action: none;
 }
 
 .ap-list-grip:hover {
   color: rgb(var(--ink) / 0.75);
+}
+
+.ap-list-grip:active,
+.ap-list-row.is-lifted .ap-list-grip {
+  cursor: grabbing;
 }
 
 .ap-list-grip-gap {

@@ -187,3 +187,13 @@
   color: rgb(var(--ink) / 0.3);
   display: inline-flex;
 }
+
+@container star (max-width: 560px) {
+  .sp-discord {
+    flex-wrap: wrap;
+  }
+
+  .sp-discord__chips {
+    justify-content: flex-start;
+  }
+}

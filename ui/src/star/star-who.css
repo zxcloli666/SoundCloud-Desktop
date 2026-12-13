@@ -273,3 +273,10 @@
   color: rgb(var(--bad));
   cursor: pointer;
 }
+
+@container star (max-width: 560px) {
+  .sp-tier-grid,
+  .sp-plan-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

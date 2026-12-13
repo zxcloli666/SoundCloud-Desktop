@@ -48,18 +48,13 @@ fn main() {
     eprintln!("data dir {}", data_dir.display());
 
     let mut boot = BootState::init_early(forward_args.clone());
-    let mut setup = Setup {
-        health: true,
-        ffmpeg: true,
-        silent,
-        news: Default::default(),
-        ..Setup::in_dir(data_dir.clone())
-    };
-    if !no_tray {
-        setup.tray = TrayConfig::system().with_data_dir(data_dir);
+    let mut setup = Setup::dev_in_dir(data_dir);
+    setup.silent = silent;
+    if no_tray {
+        setup.tray = TrayConfig::disabled();
     }
-    if !no_hotkeys {
-        setup.hotkeys = HotkeysConfig::system();
+    if no_hotkeys {
+        setup.hotkeys = HotkeysConfig::disabled();
     }
     setup.apply_dev_env();
     if let Some(dir) = theme_dir {
