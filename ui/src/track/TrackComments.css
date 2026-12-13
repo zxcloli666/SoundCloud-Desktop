@@ -202,6 +202,7 @@
   line-height: 1.48;
   color: rgb(var(--ink) / 0.72);
   overflow: hidden;
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

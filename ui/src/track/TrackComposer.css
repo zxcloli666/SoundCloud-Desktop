@@ -1,4 +1,5 @@
 .tr-composer {
+  min-width: 0;
   padding: 12px 16px;
   border-radius: 18px;
   border: 1px solid var(--color-border-glass);
@@ -30,19 +31,31 @@
   display: flex;
   align-items: flex-end;
   gap: 10px;
+  min-width: 0;
 }
 
 .tr-composer__input {
+  display: block;
   flex: 1;
   min-width: 0;
+  width: 100%;
+  padding: 0;
   border: none;
   background: transparent;
   color: rgb(var(--ink) / 0.88);
   font-size: 13px;
   line-height: 1.5;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   resize: none;
   outline: none;
   user-select: text;
+}
+
+.tr-composer__input::-webkit-scrollbar:horizontal {
+  display: none;
+  height: 0;
 }
 
 .tr-composer__input::placeholder {
