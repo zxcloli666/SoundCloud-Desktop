@@ -105,8 +105,22 @@ pub async fn toggle_follow(app: App, _: ()) -> Result<bool, RpcError> {
     if !controller.try_begin_follow() {
         return Ok(false);
     }
+    controller.sync(
+        &app,
+        Dirty {
+            follow: true,
+            ..Default::default()
+        },
+    );
     let ok = library.follow(&urn, next).await;
     controller.end_follow();
+    controller.sync(
+        &app,
+        Dirty {
+            follow: true,
+            ..Default::default()
+        },
+    );
     if !ok {
         push_toast(&app, ToastTone::Bad, "people.follow_failed", None);
     }

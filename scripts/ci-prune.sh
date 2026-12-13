@@ -5,7 +5,7 @@ target=$1
 messages=$2
 lock=$3
 
-if [ ! -f .ci/restored ] || ! grep -oE -- '-[0-9a-f]{16}' "$messages" > .ci/used; then
+if [ ! -f .ci/restored ] || ! grep -oE -- '-[0-9a-f]{16}' "$messages" | sort -u > .ci/used; then
   echo "no build messages, nothing pruned"
   exit 0
 fi

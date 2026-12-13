@@ -158,16 +158,16 @@ impl MenuController {
         guard.publish(next);
     }
 
+    fn seed_route(&self, store: &Store) {
+        let route = read_route(store);
+        self.inner
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .last_route = route;
+    }
+
     fn on_route(&self, store: &Store) {
-        let route = store
-            .get(UI_ROUTE_KEY)
-            .and_then(|s| {
-                s.value
-                    .get("pathname")
-                    .and_then(Value::as_str)
-                    .map(ToOwned::to_owned)
-            })
-            .unwrap_or_default();
+        let route = read_route(store);
         let changed = {
             let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
             if guard.last_route == route {
@@ -181,6 +181,18 @@ impl MenuController {
             self.close_if_open();
         }
     }
+}
+
+fn read_route(store: &Store) -> String {
+    store
+        .get(UI_ROUTE_KEY)
+        .and_then(|s| {
+            s.value
+                .get("pathname")
+                .and_then(Value::as_str)
+                .map(ToOwned::to_owned)
+        })
+        .unwrap_or_default()
 }
 
 pub(crate) fn register(app: &mut Builder) -> Slice<Option<ContextMenuView>> {
@@ -198,6 +210,7 @@ pub(crate) fn bind(app: &App, slice: Slice<Option<ContextMenuView>>) -> AbortHan
     let app_bg = app.clone();
     let controller = app.state::<MenuController>().clone();
     controller.attach(slice);
+    controller.seed_route(app.store());
     let drawing = app.watch_drawing();
 
     app.runtime()
