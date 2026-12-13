@@ -35,6 +35,7 @@
   --shade: 0 0 0;
   --shade-alpha: 1;
   --ink-lift: 0;
+  --ink-lift-mix: 0%;
   --glow-alpha: 0.22;
   --ok: 48 209 88;
   --bad: 255 92 92;
@@ -98,6 +99,7 @@
   --shade: 30 26 46;
   --shade-alpha: 0.3;
   --ink-lift: 0.55;
+  --ink-lift-mix: 36%;
   --glow-alpha: 0.13;
   --ok: 21 128 61;
   --bad: 220 38 38;
@@ -161,9 +163,22 @@ html[data-perf="light"] {
 }
 
 [data-ui="app"][data-wall] {
-  --shell-side: color-mix(in srgb, var(--shell-side-solid) 58%, transparent);
-  --shell-top: color-mix(in srgb, var(--shell) 42%, transparent);
-  --shell-veil: color-mix(in srgb, var(--shell) 48%, transparent);
+  --wall-veil: var(--veil-dark, 50%);
+  --wall-pane: var(--pane-dark, 74%);
+  --ink-lift: var(--lift-dark, 0.5);
+  --ink-lift-mix: var(--lift-mix-dark, 30%);
+  --shell-side: color-mix(in srgb, var(--shell-side-solid) 56%, transparent);
+  --shell-top: color-mix(in srgb, var(--shell) 38%, transparent);
+  --shell-veil: color-mix(in srgb, var(--shell) var(--wall-veil), transparent);
+  --shell-pane: color-mix(in srgb, var(--shell) var(--wall-pane), transparent);
+  --shell-pane-hi: color-mix(in srgb, var(--shell-pane) 94%, rgb(var(--ink)));
+}
+
+[data-scheme="white"] [data-ui="app"][data-wall] {
+  --wall-veil: var(--veil-white, 50%);
+  --wall-pane: var(--pane-white, 74%);
+  --ink-lift: var(--lift-white, 0.85);
+  --ink-lift-mix: var(--lift-mix-white, 51%);
 }
 
 [data-ui="app"][data-wall] [data-ui="main"] {
@@ -171,6 +186,7 @@ html[data-perf="light"] {
 }
 
 [data-ui="app"][data-wall] [data-ui="sidebar"],
+[data-ui="app"][data-wall] [data-ui="chat-dock"],
 [data-ui="app"][data-wall] [data-ui="titlebar"] {
   backdrop-filter: blur(var(--glass-blur-soft));
 }

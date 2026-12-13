@@ -1,10 +1,11 @@
 import { memo, useEffect, useRef } from 'react';
-import { isPageVisible, subscribeVisibility } from '../core';
-import type { PlayerLoadView, PlayerNow } from '../core/gen/rpc';
+import { isPageVisible, subscribeVisibility, useSlice } from '../core';
+import type { AmbientSceneView, PlayerLoadView, PlayerNow } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import * as socket from '../core/socket';
 import * as store from '../core/store';
 import { sidebarWidth, useSidebarCollapsed } from '../shell/SidebarChrome';
+import { imageProxyUrl, useReducedMotion } from '../ui';
 import { useLayoutContextMenu } from './LayoutContextMenu';
 import { DockLoadRing } from './PlayerLoad';
 import { PlayerSeek } from './PlayerSeek';
@@ -12,6 +13,22 @@ import { PlayerTrack } from './PlayerTrack';
 import { PlayerTransportRow, PlayerZone, PlayerZoneBoard } from './PlayerZones';
 import './NowPlayingBar.css';
 import './PlayerParts.css';
+
+function sameAmbient(a: AmbientSceneView | undefined, b: AmbientSceneView | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.live === b.live && a.coverRaw === b.coverRaw;
+}
+
+const NowPlayingGlow = memo(function NowPlayingGlow() {
+  const reduced = useReducedMotion();
+  const scene = useSlice('ui.scene_ambient', (s) => s, sameAmbient);
+  const cover = scene?.live && !reduced ? imageProxyUrl(scene.coverRaw, 't200x200') : null;
+  if (!cover) return null;
+  return (
+    <div className="npb-bg-glow" style={{ backgroundImage: `url(${cover})` }} aria-hidden="true" />
+  );
+});
 
 export const NowPlayingBar = memo(function NowPlayingBar() {
   const collapsed = useSidebarCollapsed();
@@ -81,6 +98,8 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
       data-ui="player"
       style={{ left: sidebarWidth(collapsed), right: 'var(--right-dock)' }}
     >
+      <NowPlayingGlow />
+
       <div
         ref={dockRef}
         className="npb-dock"

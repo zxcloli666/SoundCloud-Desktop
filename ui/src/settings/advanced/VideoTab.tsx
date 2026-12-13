@@ -11,6 +11,7 @@ import {
   SettingsRow,
   SettingsSegmented,
 } from '../primitives';
+import './AdvancedCards.css';
 
 const DEFAULT_VIDEO_ORDER: VideoKind[] = ['clip', 'loop', 'generated'];
 const EMPTY_VIDEO_OFF: VideoKind[] = [];
@@ -105,28 +106,30 @@ export const VideoTab = memo(function VideoTab() {
           />
         </SettingsRow>
         <div
-          className={coverActive ? undefined : 'set-row-dim'}
+          className={coverActive ? 'set-row-wrap' : 'set-row-wrap set-row-dim'}
           data-inert={!coverActive ? 'true' : undefined}
         >
-          <SettingsRow
-            title={t('stVideoOpacity')}
-            value={<SettingsChip>{Math.round(opacity * 100)}%</SettingsChip>}
-            stacked
-          >
-            <SettingsRange
-              value={opacity}
-              min={0}
-              max={1}
-              step={0.05}
-              disabled={!coverActive}
-              ariaLabel={t('stVideoOpacity')}
-              onChange={(v) => void rpc('settings.patch', { videoCoverOpacity: v }).catch(() => {})}
-            />
+          <SettingsRow title={t('stVideoOpacity')}>
+            <div className="set-video-opacity">
+              <SettingsRange
+                value={opacity}
+                min={0}
+                max={1}
+                step={0.05}
+                disabled={!coverActive}
+                ariaLabel={t('stVideoOpacity')}
+                onChange={(v) =>
+                  void rpc('settings.patch', { videoCoverOpacity: v }).catch(() => {})
+                }
+              />
+              <span className="set-chip set-video-opacity__val">{Math.round(opacity * 100)}%</span>
+            </div>
           </SettingsRow>
         </div>
-        <SettingsRow title={t('stVideoOrder')} stacked>
+        <div data-ui="settings-row" className="set-row set-video-order">
+          <p className="set-video-order__title">{t('stVideoOrder')}</p>
           <LayoutList items={items} onMove={move} />
-        </SettingsRow>
+        </div>
       </div>
     </SettingsCard>
   );

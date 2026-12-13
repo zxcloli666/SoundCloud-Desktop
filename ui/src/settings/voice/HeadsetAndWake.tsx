@@ -98,7 +98,6 @@ export const HeadsetTester = memo(function HeadsetTester({
       <div className="vs-headset-pick">
         <SettingsSegmented<BoundGesture>
           value={shown ?? 'double'}
-          full
           options={[
             { id: 'double', label: t('vsActGestureDouble') },
             { id: 'triple', label: t('vsActGestureTriple') },

@@ -77,6 +77,10 @@
   isolation: isolate;
 }
 
+.sh-main.is-moments .mo-body {
+  padding-bottom: var(--dock-height);
+}
+
 .mo-loading,
 .mo-empty {
   display: flex;

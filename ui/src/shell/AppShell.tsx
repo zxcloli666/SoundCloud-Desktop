@@ -4,7 +4,7 @@ import { ProfileScope } from '../core/profile';
 import { NowPlayingBar } from '../player/NowPlayingBar';
 import { usePathname } from '../router';
 import { TrackColumnsSync } from '../ui';
-import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
+import { AmbientGlow, CoverTint, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { loginPage } from './lazyPages';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { ShellRuntime } from './ShellRuntime';
@@ -104,10 +104,16 @@ export const AppShell = memo(function AppShell() {
   const showLogin = authLoaded && !authenticated && !offlineBypass;
   const loggedInShell = authLoaded && !showLogin;
   const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
+  const onMoments = /^\/moments\/?$/.test(pathname);
   const hasTrack = useSlice('player.now', (n) => Boolean(n?.track));
-  const hideNowPlaying = onHome || (/^\/moments\/?$/.test(pathname) && !hasTrack);
+  const hideNowPlaying = onHome || (onMoments && !hasTrack);
   const isChats = /^\/chats(?:\/(?!storage(?:\/|$)).*)?$/.test(pathname);
-  const mainClass = ['sh-main', hideNowPlaying && 'is-deck', isChats && 'is-fixed']
+  const mainClass = [
+    'sh-main',
+    hideNowPlaying && 'is-deck',
+    onMoments && !hideNowPlaying && 'is-moments',
+    isChats && 'is-fixed',
+  ]
     .filter(Boolean)
     .join(' ');
   const mainRef = useRef<HTMLElement | null>(null);
@@ -131,6 +137,7 @@ export const AppShell = memo(function AppShell() {
         <>
           <div className="under-lyrics">
             <WallpaperLayer />
+            <CoverTint />
             <PageGlow />
             <AmbientGlow />
 

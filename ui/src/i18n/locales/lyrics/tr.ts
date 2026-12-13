@@ -29,4 +29,6 @@ export const lyricsTr: Record<keyof typeof lyricsEn, string> = {
   lyPlaybackSpeedReset: "1,00x'e sıfırla",
   kbLyricsEarlier: 'Sözler 0,5 sn erken',
   kbLyricsLater: 'Sözler 0,5 sn geç',
+  lyTabLyrics: 'Şarkı sözleri',
+  lyTabComments: 'Yorumlar',
 };

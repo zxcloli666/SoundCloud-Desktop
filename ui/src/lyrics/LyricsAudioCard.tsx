@@ -99,6 +99,7 @@ export const LyricsAudioCard = memo(function LyricsAudioCard({
             ariaLabel={t('volume')}
             title={t('volumeResetHint')}
             dataUi="volume"
+            formatTip={null}
             onChange={onVolumeChange}
             onDoubleClick={() => void rpc('player.reset_volume').catch(() => {})}
           />
@@ -132,6 +133,7 @@ export const LyricsAudioCard = memo(function LyricsAudioCard({
           snapPoints={RATE_SNAPS}
           ariaLabel={t('lyPlaybackSpeed')}
           title={t('lyPlaybackSpeedReset')}
+          formatTip={null}
           onChange={onRateChange}
           onDoubleClick={() => void rpc('player.reset_rate').catch(() => {})}
         />

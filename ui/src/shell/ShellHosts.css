@@ -38,66 +38,6 @@
   color: var(--ui-text);
 }
 
-.sh-kb-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.sh-kb-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.sh-kb-group__title {
-  margin: 0 0 4px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ui-subtle);
-}
-
-.sh-kb-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 8px;
-  border-radius: 10px;
-}
-
-.sh-kb-row:hover {
-  background: rgb(var(--ink) / 0.04);
-}
-
-.sh-kb-row__label {
-  font-size: 13px;
-  color: var(--ui-muted);
-}
-
-.sh-kb-row__keys {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.sh-kb-cap {
-  min-width: 24px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 6px;
-  border: 1px solid var(--shell-line-hi);
-  background: var(--shell-fill);
-  color: var(--ui-text);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  display: inline-grid;
-  place-items: center;
-}
-
 .sh-queue {
   position: fixed;
   top: 56px;

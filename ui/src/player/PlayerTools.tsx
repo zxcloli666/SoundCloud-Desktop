@@ -118,6 +118,7 @@ export const PlayerVolume = memo(function PlayerVolume() {
               title={t('volumeResetHint')}
               dataUi="volume"
               className="npb-vol-vert"
+              formatTip={null}
               onChange={onVolumeChange}
               onDoubleClick={onReset}
             />
@@ -138,6 +139,7 @@ export const PlayerVolume = memo(function PlayerVolume() {
           title={t('volumeResetHint')}
           dataUi="volume"
           className="npb-vol-horiz"
+          formatTip={null}
           onChange={onVolumeChange}
           onDoubleClick={onReset}
         />

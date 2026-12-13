@@ -78,6 +78,24 @@ export function formatShortDate(lang: Language, epochSec: number): string {
   }
 }
 
+export function selectPluralKey(
+  lang: Language,
+  count: number,
+  one: MessageKey,
+  few: MessageKey,
+  many: MessageKey,
+): MessageKey {
+  const abs = Math.abs(count);
+  if (lang === 'ru') {
+    const mod100 = abs % 100;
+    const mod10 = mod100 % 10;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+    return many;
+  }
+  return abs === 1 ? one : many;
+}
+
 export function useLang(): Language {
   return useSlice('settings.core', (s) => s?.language ?? 'en');
 }

@@ -97,7 +97,105 @@
   transform: scale(1.06);
 }
 
-.lib-user-card .ui-card__foot {
-  justify-content: center;
+.lib-user-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 20px;
+  border-radius: 24px;
+  border: 1px solid rgb(var(--ink) / 0.04);
+  background: rgb(var(--ink) / 0.02);
+  color: inherit;
   text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 240ms var(--ease-apple),
+    border-color 240ms var(--ease-apple);
+}
+
+.lib-user-panel:hover {
+  background: rgb(var(--ink) / 0.04);
+  border-color: rgb(var(--ink) / 0.08);
+}
+
+[data-ui="app"][data-wall] .lib-user-panel {
+  background: var(--shell-pane);
+  border-color: var(--shell-line);
+}
+
+[data-ui="app"][data-wall] .lib-user-panel:hover {
+  background: var(--shell-pane-hi);
+}
+
+.lib-user-panel__avatar {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow:
+    0 12px 24px rgb(var(--shade) / calc(0.32 * var(--shade-alpha))),
+    0 0 0 2px rgb(var(--ink) / 0.05);
+  transition:
+    transform 420ms var(--ease-apple),
+    box-shadow 300ms var(--ease-apple);
+}
+
+.lib-user-panel:hover .lib-user-panel__avatar {
+  transform: scale(1.05);
+  box-shadow:
+    0 14px 28px rgb(var(--shade) / calc(0.38 * var(--shade-alpha))),
+    0 0 0 2px rgb(var(--ink) / 0.15);
+}
+
+.lib-user-panel__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lib-user-panel__fb {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.22);
+}
+
+.lib-user-panel__meta {
+  width: 100%;
+  min-width: 0;
+}
+
+.lib-user-panel__name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.lib-user-panel:hover .lib-user-panel__name {
+  color: rgb(var(--ink));
+}
+
+.lib-user-panel__stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.34);
 }

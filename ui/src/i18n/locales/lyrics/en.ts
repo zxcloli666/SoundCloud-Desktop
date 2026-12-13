@@ -27,4 +27,6 @@ export const lyricsEn = {
   lyPlaybackSpeedReset: 'Reset to 1.00x',
   kbLyricsEarlier: 'Lyrics earlier 0.5 s',
   kbLyricsLater: 'Lyrics later 0.5 s',
+  lyTabLyrics: 'Lyrics',
+  lyTabComments: 'Comments',
 } as const;

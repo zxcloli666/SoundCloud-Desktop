@@ -87,6 +87,8 @@ export const discoverEs = {
   starOfferTake: 'Obtener por {price}',
   starTenureReached: 'Nuevo nivel de racha',
   starTenureMonths: '{count} meses seguidos',
+  starTenureMonthsOne: '{count} mes seguido',
+  starTenureMonthsFew: '{count} meses seguidos',
   starTenureTier0: 'Chispa',
   starTenureTier1: 'Brillo',
   starTenureTier2: 'Llama',

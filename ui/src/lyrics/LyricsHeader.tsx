@@ -36,7 +36,7 @@ export const LyricsHeader = memo(function LyricsHeader({
           className={rightPanelOpen && tab === 'lyrics' ? 'ly-head__tab is-active' : 'ly-head__tab'}
           onClick={() => onSelectTab('lyrics')}
         >
-          {t('trLyrics')}
+          {t('lyTabLyrics')}
         </button>
         <button
           type="button"
@@ -47,7 +47,7 @@ export const LyricsHeader = memo(function LyricsHeader({
           }
           onClick={() => onSelectTab('comments')}
         >
-          {t('trTimedComments')}
+          {t('lyTabComments')}
         </button>
       </div>
 

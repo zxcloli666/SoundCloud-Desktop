@@ -112,6 +112,17 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
     assert_eq!(perf_m["blurScale"], 0.5);
     assert_eq!(perf_m["authStarRatio"], 0.5);
 
+    let glow_default = wait_slice(&fixture, UI_SCENE_GLOW_KEY, "glow default calm", |v| {
+        v["live"] == true && v["animate"] == true && v["drift"] == true && v["coverTint"] == false
+    })
+    .await;
+    assert!(
+        glow_default["a"]
+            .as_str()
+            .is_some_and(|s| s.starts_with("rgb(")),
+        "calm accent glow should derive tinted rgb orb colors"
+    );
+
     fixture
         .rpc(
             &cookie,
@@ -119,11 +130,11 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
             json!({ "coverTint": true }),
         )
         .await;
-    let glow_m = wait_slice(&fixture, UI_SCENE_GLOW_KEY, "glow medium", |v| {
-        v["live"] == true && v["animate"] == true && v["drift"] == false
+    let glow_m = wait_slice(&fixture, UI_SCENE_GLOW_KEY, "glow cover tint on", |v| {
+        v["live"] == false && v["coverTint"] == true && v["animate"] == true && v["drift"] == true
     })
     .await;
-    assert_eq!(glow_m["live"], true);
+    assert_eq!(glow_m["coverTint"], true);
 
     fixture
         .rpc(
@@ -139,10 +150,6 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
             json!({ "liveBackground": false }),
         )
         .await;
-    wait_slice(&fixture, UI_SCENE_GLOW_KEY, "glow live off", |v| {
-        v["drift"] == false
-    })
-    .await;
     wait_slice(&fixture, UI_SCENE_MOMENTS_KEY, "moments live off", |v| {
         v["live"] == true && v["animate"] == false
     })

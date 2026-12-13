@@ -1,4 +1,4 @@
-import { memo, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
@@ -24,6 +24,33 @@ export const GlobalSearch = memo(function GlobalSearch() {
   const history = useSlice('library.search', (s) => s?.history ?? [], sameHistory);
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    if (document.activeElement === el) setFocused(true);
+    const onFocus = () => {
+      if (blurTimerRef.current) {
+        clearTimeout(blurTimerRef.current);
+        blurTimerRef.current = null;
+      }
+      setFocused(true);
+    };
+    const onBlur = () => {
+      blurTimerRef.current = setTimeout(() => {
+        blurTimerRef.current = null;
+        setFocused(false);
+      }, 150);
+    };
+    el.addEventListener('focus', onFocus);
+    el.addEventListener('blur', onBlur);
+    return () => {
+      el.removeEventListener('focus', onFocus);
+      el.removeEventListener('blur', onBlur);
+      if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+    };
+  }, []);
 
   const showHistory = focused && q.trim() === '' && history.length > 0;
 
@@ -46,7 +73,7 @@ export const GlobalSearch = memo(function GlobalSearch() {
     <ProfileScope id="global-search">
       <div data-ui="search" className="sh-search">
         <div className="sh-search__box" data-focused={focused || undefined}>
-          <SearchIcon size={16} />
+          <SearchIcon size={17} />
           <input
             ref={inputRef}
             id="global-search-input"
@@ -55,8 +82,6 @@ export const GlobalSearch = memo(function GlobalSearch() {
             spellCheck={false}
             aria-label={t('navSearch')}
             className="sh-search__input"
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
             onChange={(event) => {
               const next = event.target.value;
               setQuery(next);
@@ -85,7 +110,7 @@ export const GlobalSearch = memo(function GlobalSearch() {
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => setQuery('', true)}
             >
-              <CloseIcon size={12} />
+              <CloseIcon size={14} />
             </button>
           ) : (
             !focused && (
@@ -134,7 +159,7 @@ export const GlobalSearch = memo(function GlobalSearch() {
                     void rpc('library.search_forget', { q: item }).catch(() => {});
                   }}
                 >
-                  <CloseIcon size={10} />
+                  <CloseIcon size={12} />
                 </button>
               </div>
             ))}

@@ -33,6 +33,11 @@
   padding-bottom: 0;
 }
 
+.sh-main.is-moments {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
 .sh-main.is-fixed {
   display: flex;
   flex-direction: column;

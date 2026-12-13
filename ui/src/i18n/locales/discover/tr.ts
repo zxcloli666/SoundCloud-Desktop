@@ -87,6 +87,8 @@ export const discoverTr = {
   starOfferTake: '{price} karşılığında al',
   starTenureReached: 'Yeni seri seviyesi',
   starTenureMonths: '{count} ay üst üste',
+  starTenureMonthsOne: '{count} ay üst üste',
+  starTenureMonthsFew: '{count} ay üst üste',
   starTenureTier0: 'Kıvılcım',
   starTenureTier1: 'Işıltı',
   starTenureTier2: 'Alev',

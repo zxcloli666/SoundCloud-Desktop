@@ -135,8 +135,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgb(var(--paper) / 0.35) 0%,
-    rgb(var(--paper) / 0.52) 48%,
-    rgb(var(--paper) / 0.82) 100%
+    rgb(var(--paper) / 0.34) 0%,
+    rgb(var(--paper) / 0.5) 48%,
+    rgb(var(--paper) / 0.78) 82%,
+    rgb(var(--paper) / 0.96) 100%
   );
 }

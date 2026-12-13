@@ -131,9 +131,9 @@ export const FollowingTab = memo(function FollowingTab() {
     <div className="lib-list-wrap">
       <VirtualGrid
         items={users}
-        minColumnWidth={168}
-        rowHeight={234}
-        gap={20}
+        minColumnWidth={160}
+        rowHeight={220}
+        gap={16}
         overscan={3}
         getKey={getKey}
         renderItem={renderItem}

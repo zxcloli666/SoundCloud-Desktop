@@ -20,7 +20,10 @@ import {
   ListMusicIcon,
   LockIcon,
   PlayIcon,
+  SafeImg,
   TrackRating,
+  UserIcon,
+  UsersIcon,
 } from '../ui';
 import { RowLikeLeaf } from './RowLikeLeaf';
 import './LibraryCards.css';
@@ -186,20 +189,49 @@ export const LibraryArtistCard = memo(function LibraryArtistCard({
     navigate(`/user/${encodeURIComponent(item.urn)}`);
   }, [item.urn]);
 
+  if (rail) {
+    return (
+      <Card
+        size="md"
+        width={150}
+        dataUi="shelf-card"
+        scrollKey={item.urn}
+        cover={cover}
+        title={item.username}
+        subtitle={subtitle}
+        showPlayOverlay={false}
+        onOpen={openUser}
+      />
+    );
+  }
+
   return (
-    <Card
-      size="md"
-      width={rail ? 150 : undefined}
-      dataUi="shelf-card"
-      scrollKey={item.urn}
-      round={!rail}
-      cover={cover}
-      title={item.username}
-      subtitle={subtitle}
-      showPlayOverlay={false}
-      onOpen={openUser}
-      className={rail ? undefined : 'lib-user-card'}
-    />
+    <button type="button" data-ui="shelf-card" onClick={openUser} className="lib-user-panel">
+      <div className="lib-user-panel__avatar">
+        <SafeImg
+          src={cover}
+          alt={item.username}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="lib-user-panel__img"
+          fallback={
+            <span className="lib-user-panel__fb" aria-hidden="true">
+              <UserIcon size={32} />
+            </span>
+          }
+        />
+      </div>
+      <div className="lib-user-panel__meta">
+        <p className="lib-user-panel__name">{item.username}</p>
+        {item.followers != null && (
+          <div className="lib-user-panel__stats">
+            <UsersIcon size={10} />
+            <span>{formatCount(item.followers)}</span>
+          </div>
+        )}
+      </div>
+    </button>
   );
 });
 

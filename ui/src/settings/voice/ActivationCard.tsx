@@ -125,7 +125,6 @@ export const ActivationCard = memo(function ActivationCard() {
         <div style={{ maxWidth: 340, marginTop: problemText || statusErr ? 8 : 0 }}>
           <SettingsSegmented<'hold' | 'tap'>
             value={act.hold ? 'hold' : 'tap'}
-            full
             options={[
               { id: 'hold', label: t('vsActHold') },
               { id: 'tap', label: t('vsActTap') },
@@ -174,19 +173,16 @@ export const ActivationCard = memo(function ActivationCard() {
         icon={<VxEar size={14} />}
         title={t('vsActFollow')}
         control={
-          <div style={{ width: 196 }}>
-            <SettingsSegmented<string>
-              value={String(followAfterSelected)}
-              full
-              options={act.followAfterOptions.map((o) => ({
-                id: String(o.seconds),
-                label: secLabel(o.seconds),
-              }))}
-              onChange={(val) =>
-                void rpc('voice.patch', { follow: { after: Number(val) } }).catch(() => {})
-              }
-            />
-          </div>
+          <SettingsSegmented<string>
+            value={String(followAfterSelected)}
+            options={act.followAfterOptions.map((o) => ({
+              id: String(o.seconds),
+              label: secLabel(o.seconds),
+            }))}
+            onChange={(val) =>
+              void rpc('voice.patch', { follow: { after: Number(val) } }).catch(() => {})
+            }
+          />
         }
       />
 
@@ -196,19 +192,16 @@ export const ActivationCard = memo(function ActivationCard() {
         title={t('vsActTalk')}
         desc={t('vsActTalkHow')}
         control={
-          <div style={{ width: 196 }}>
-            <SettingsSegmented<string>
-              value={String(followTalkSelected)}
-              full
-              options={act.followTalkOptions.map((o) => ({
-                id: String(o.seconds),
-                label: secLabel(o.seconds),
-              }))}
-              onChange={(val) =>
-                void rpc('voice.patch', { follow: { talk: Number(val) } }).catch(() => {})
-              }
-            />
-          </div>
+          <SettingsSegmented<string>
+            value={String(followTalkSelected)}
+            options={act.followTalkOptions.map((o) => ({
+              id: String(o.seconds),
+              label: secLabel(o.seconds),
+            }))}
+            onChange={(val) =>
+              void rpc('voice.patch', { follow: { talk: Number(val) } }).catch(() => {})
+            }
+          />
         }
       />
     </SettingsCard>
