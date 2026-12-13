@@ -127,19 +127,91 @@
   color: rgb(var(--ok));
 }
 
-.lib-chart {
+.lib-chart-wrap {
   display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 96px;
+  flex-direction: column;
+  gap: 8px;
   padding-top: 8px;
 }
 
-.lib-chart__bar {
+.lib-chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 100px;
+}
+
+.lib-chart__col {
   flex: 1;
   min-width: 2px;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 5px 5px 2px 2px;
+  transition: background 140ms ease;
+}
+
+.lib-chart__col.is-active {
+  background: rgb(var(--ink) / 0.045);
+}
+
+.lib-chart__bar {
+  width: 100%;
   border-radius: 4px 4px 1px 1px;
   background: var(--color-accent);
+  transition:
+    opacity 150ms ease,
+    box-shadow 150ms ease,
+    filter 150ms ease;
+}
+
+.lib-chart__bar.is-zero {
+  background: rgb(var(--ink));
+}
+
+.lib-chart__col.is-active .lib-chart__bar {
+  box-shadow: 0 0 14px var(--color-accent-glow);
+}
+
+.lib-chart__col.is-active .lib-chart__bar.is-zero {
+  background: rgb(var(--ink) / 0.45);
+  box-shadow: none;
+}
+
+.lib-chart.has-hover .lib-chart__col:not(.is-active) .lib-chart__bar {
+  filter: saturate(0.65);
+}
+
+.lib-chart__axis {
+  display: flex;
+  gap: 4px;
+}
+
+.lib-chart__tick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+  transition: color 140ms ease;
+}
+
+.lib-chart__tick.is-start {
+  justify-content: flex-start;
+}
+
+.lib-chart__tick.is-end {
+  justify-content: flex-end;
+}
+
+.lib-chart__tick.is-active {
+  color: var(--ui-text);
+  font-weight: 600;
 }
 
 .lib-stats__two {
