@@ -9,7 +9,8 @@ use sc_netcheck::model::{
     Trigger, Verdict,
 };
 use sc_netcheck::{
-    DnsAnswer, DnsState, DpiTool, EnvInfo, NetCheck, Os, TargetCheck, Tone, VolumeProbe,
+    DnsAnswer, DnsState, DpiTool, EnvInfo, NetCheck, Os, ServiceInfo, ServiceState, TargetCheck,
+    Tone, VolumeProbe,
 };
 use scd_host::{NetCheckChipKind, UI_NETCHECK_KEY, ui_netcheck_build_view};
 use serde_json::json;
@@ -108,6 +109,53 @@ fn netcheck_view_builds_chips_manual_steps_and_localized_titles() {
     assert!(ru.fix_command.is_none());
     assert!(!ru.fix_admin);
     assert!(!ru.manual.as_ref().unwrap().os_windows);
+}
+
+#[test]
+fn netcheck_view_shows_dpi_chip_for_running_windivert_service_when_process_list_is_empty() {
+    let mut report = NetReport {
+        version: REPORT_VERSION,
+        at_ms: 1_700_000_000_000,
+        trigger: Trigger::Manual,
+        reason: None,
+        duration_ms: 420,
+        app: ReportAppInfo::default(),
+        verdict: Verdict::Timeout,
+        hint: Hint::Zapret,
+        remote: Remote::Up,
+        internet: Internet::Online,
+        targets: Vec::new(),
+        doh: Vec::new(),
+        env: Some(EnvInfo {
+            services: vec![ServiceInfo {
+                name: "WinDivert".into(),
+                start: Some(4),
+                state: Some(ServiceState::Running),
+                ..ServiceInfo::default()
+            }],
+            ..EnvInfo::default()
+        }),
+        probe_missing: false,
+        edge: EdgeSnapshot::default(),
+        recent: Vec::new(),
+        addrs: Vec::new(),
+        volume: None,
+        relay_volume: Vec::new(),
+        pro_volume: Vec::new(),
+        call: None,
+    };
+
+    let running = ui_netcheck_build_view(true, false, false, Some(&report), Lang::Ru, Os::Windows);
+    assert_eq!(running.chips.len(), 1);
+    assert_eq!(running.chips[0].kind, NetCheckChipKind::Dpi);
+    assert_eq!(running.chips[0].name.as_deref(), Some("WinDivert"));
+    assert!(running.dpi_advice.is_some());
+
+    report.hint = Hint::None;
+    report.env.as_mut().unwrap().services[0].state = Some(ServiceState::Stopped);
+    let stopped = ui_netcheck_build_view(true, false, false, Some(&report), Lang::Ru, Os::Windows);
+    assert!(stopped.chips.is_empty());
+    assert!(stopped.dpi_advice.is_none());
 }
 
 #[tokio::test]

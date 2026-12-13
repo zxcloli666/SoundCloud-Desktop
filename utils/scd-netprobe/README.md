@@ -30,7 +30,7 @@ No persistent tasks or timers. `OsSystemProxy` refreshes its cached proxy snapsh
 ## Platforms
 
 Desktop only (Windows, macOS, Linux); does not target Android or iOS.
-- Windows: HKCU `Internet Settings` proxy registry, `WSAIoctl(SIO_TCP_INFO)`, ToolHelp32 process scan, WinDivert/zapret/GoodbyeDPI service registry checks, `GetAdaptersAddresses` DNS, and `netsh.exe` TCP timestamps.
+- Windows: HKCU `Internet Settings` proxy registry, `WSAIoctl(SIO_TCP_INFO)`, ToolHelp32 process scan, WinDivert/zapret/GoodbyeDPI service registry and SCM `QueryServiceStatus` checks, `GetAdaptersAddresses` DNS, and `netsh.exe` TCP timestamps.
 - Linux: `hyper_util` system proxy, `getsockopt(TCP_INFO)`, `/proc` scan, zapret configs, systemd units, `/proc/sys/net/ipv4/tcp_timestamps`, `/etc/resolv.conf`, and Unix `gai_strerror`.
 - macOS: `hyper_util` system proxy, `proc_listallpids`/`proc_pidpath`, `/etc/resolv.conf`, and Unix `gai_strerror` (`tcp_stats` returns `None`).
 - All desktop OSes: `if_addrs` VPN interface detection.

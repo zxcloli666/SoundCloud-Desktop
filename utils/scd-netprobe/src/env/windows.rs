@@ -5,9 +5,9 @@ use std::time::Duration;
 use windows_registry::LOCAL_MACHINE;
 
 use sc_netcheck::probe::{netsh_timestamps, tool_for};
-use sc_netcheck::{DpiTool, EnvInfo, ServiceInfo};
+use sc_netcheck::{DpiTool, EnvInfo, ServiceInfo, ServiceState};
 
-use super::blocking;
+use super::{blocking, service_state_from_code};
 
 const ZAPRET_SERVICES: [&str; 5] = [
     "zapret",
@@ -58,25 +58,72 @@ async fn netsh() -> Option<String> {
     netsh_timestamps(&output.stdout)
 }
 
+struct ServiceHandle(windows_sys::Win32::System::Services::SC_HANDLE);
+
+impl Drop for ServiceHandle {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            unsafe {
+                windows_sys::Win32::System::Services::CloseServiceHandle(self.0);
+            }
+        }
+    }
+}
+
+fn open_scm() -> Option<ServiceHandle> {
+    use windows_sys::Win32::System::Services::{OpenSCManagerW, SC_MANAGER_CONNECT};
+
+    let handle = unsafe { OpenSCManagerW(std::ptr::null(), std::ptr::null(), SC_MANAGER_CONNECT) };
+    (!handle.is_null()).then_some(ServiceHandle(handle))
+}
+
+fn query_state(scm: Option<&ServiceHandle>, name: &str) -> Option<ServiceState> {
+    use windows_sys::Win32::System::Services::{
+        OpenServiceW, QueryServiceStatus, SERVICE_QUERY_STATUS, SERVICE_STATUS,
+    };
+
+    let scm = scm?;
+    let wide: Vec<u16> = name.encode_utf16().chain(std::iter::once(0)).collect();
+    let handle = unsafe { OpenServiceW(scm.0, wide.as_ptr(), SERVICE_QUERY_STATUS) };
+    if handle.is_null() {
+        return None;
+    }
+    let service = ServiceHandle(handle);
+    let mut status: SERVICE_STATUS = unsafe { std::mem::zeroed() };
+    let ok = unsafe { QueryServiceStatus(service.0, &mut status) };
+    if ok == 0 {
+        return None;
+    }
+    service_state_from_code(status.dwCurrentState)
+}
+
 fn services() -> Vec<ServiceInfo> {
+    let scm = open_scm();
     ZAPRET_SERVICES
         .iter()
         .chain(DRIVER_SERVICES.iter())
-        .filter_map(|name| service(name))
+        .filter_map(|name| service(scm.as_ref(), name))
         .collect()
 }
 
-fn service(name: &str) -> Option<ServiceInfo> {
+fn service(scm: Option<&ServiceHandle>, name: &str) -> Option<ServiceInfo> {
     let key = LOCAL_MACHINE
         .open(format!("SYSTEM\\CurrentControlSet\\Services\\{name}"))
-        .ok()?;
+        .ok();
+    let state = query_state(scm, name);
+    if key.is_none() && state.is_none() {
+        return None;
+    }
     Some(ServiceInfo {
         name: name.to_string(),
-        image: key.get_string("ImagePath").ok(),
-        strategy: STRATEGY_VALUES
-            .iter()
-            .find_map(|value| key.get_string(value).ok()),
-        start: key.get_u32("Start").ok(),
+        image: key.as_ref().and_then(|k| k.get_string("ImagePath").ok()),
+        strategy: key.as_ref().and_then(|k| {
+            STRATEGY_VALUES
+                .iter()
+                .find_map(|value| k.get_string(value).ok())
+        }),
+        start: key.as_ref().and_then(|k| k.get_u32("Start").ok()),
+        state,
     })
 }
 
@@ -183,4 +230,22 @@ fn dns_servers() -> Vec<IpAddr> {
     found.sort();
     found.dedup();
     found
+}
+
+#[cfg(test)]
+mod tests {
+    use sc_netcheck::ServiceState;
+
+    use super::{open_scm, query_state};
+
+    #[test]
+    #[ignore = "real OS session, CI step Real OS session"]
+    fn scm_query_state_reports_running_and_missing_services() {
+        let scm = open_scm().expect("open SCM");
+        assert_eq!(
+            query_state(Some(&scm), "RpcSs"),
+            Some(ServiceState::Running)
+        );
+        assert_eq!(query_state(Some(&scm), "scd-missing-service-test"), None);
+    }
 }

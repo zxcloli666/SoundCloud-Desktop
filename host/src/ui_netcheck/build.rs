@@ -238,6 +238,18 @@ fn env_chips(env: Option<&EnvInfo>, hint: Hint) -> Vec<NetCheckChip> {
             });
         }
     }
+    if env.dpi.is_empty() {
+        for service in &env.services {
+            if service.is_running() && seen.insert(service.name.as_str()) {
+                chips.push(NetCheckChip {
+                    key: format!("dpi-{}", service.name),
+                    tone: NetCheckChipTone::Amber,
+                    kind: NetCheckChipKind::Dpi,
+                    name: Some(service.name.clone()),
+                });
+            }
+        }
+    }
     if hint == Hint::ZapretTimestamps {
         chips.push(NetCheckChip {
             key: "ts".to_owned(),
