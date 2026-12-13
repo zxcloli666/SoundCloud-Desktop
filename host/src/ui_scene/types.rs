@@ -107,6 +107,9 @@ pub struct GlowSceneView {
     pub a: String,
     pub b: String,
     pub c: String,
+    pub cover_tint: bool,
+    pub cover_a: Option<String>,
+    pub cover_b: Option<String>,
 }
 
 impl Default for GlowSceneView {
@@ -118,6 +121,9 @@ impl Default for GlowSceneView {
             a: DEFAULT_A.to_owned(),
             b: DEFAULT_B.to_owned(),
             c: DEFAULT_C.to_owned(),
+            cover_tint: false,
+            cover_a: None,
+            cover_b: None,
         }
     }
 }

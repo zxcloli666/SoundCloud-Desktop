@@ -97,16 +97,19 @@ export const settingsParityEs: Record<keyof typeof settingsParityEn, string> = {
   stStorageErrNoSpace: 'No hay suficiente espacio libre en la carpeta seleccionada',
   stStorageErrSandboxed: 'El acceso a la carpeta está bloqueado por el sandbox',
   stStorageErrFailed: 'No se pudo mover la carpeta de caché',
+  stForgeEngine: 'Motor',
+  stForgeEmpty: 'vacío',
   stForgeStatusReady: 'Listo',
   stForgeStatusWorking: 'Procesando',
   stForgeStatusPreparing: 'Preparando',
   stForgeStatusUnavailable: 'No disponible',
   stForgeMsgReady:
-    'El motor está listo. Las nuevas pistas en caché se convierten automáticamente en segundo plano.',
-  stForgeMsgWorking: 'Convirtiendo pistas en caché en archivos de audio limpios...',
-  stForgeMsgPreparing: 'Preparando el motor de audio...',
+    'Motor listo. Las pistas nuevas se convierten automáticamente en m4a limpio en segundo plano.',
+  stForgeMsgWorking: 'Procesando {active} ahora · {queued} en cola.',
+  stForgeMsgPreparing:
+    'Preparando el motor: descarga única de ffmpeg. Mientras tanto, la reproducción usa la caché sin procesar.',
   stForgeMsgUnavailable:
-    'El motor de audio no está disponible en este sistema. Las pistas seguirán sonando con normalidad.',
+    'Motor no disponible: las pistas se reproducen directo desde la caché sin procesar y las descargas se copian tal cual.',
   stVideoNoCodec: 'Sin H.264',
   stVideoClip: 'Clip',
   stVideoLoop: 'Bucle',

@@ -277,6 +277,10 @@
     border-color 150ms;
 }
 
+.set-btn svg {
+  flex: none;
+}
+
 .set-btn:disabled {
   cursor: default;
   opacity: 0.4;

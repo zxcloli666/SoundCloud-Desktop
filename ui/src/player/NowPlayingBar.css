@@ -18,6 +18,18 @@ html[data-perf="light"] .npb {
   transition-duration: 0ms;
 }
 
+.npb-bg-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  filter: blur(64px);
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
+}
+
 .npb-dock {
   position: relative;
   z-index: 1;

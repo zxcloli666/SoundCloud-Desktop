@@ -97,15 +97,19 @@ export const settingsParityTr: Record<keyof typeof settingsParityEn, string> = {
   stStorageErrNoSpace: 'Seçilen klasörde yeterli boş disk alanı yok',
   stStorageErrSandboxed: 'Klasör erişimi korumalı alan tarafından engellendi',
   stStorageErrFailed: 'Önbellek klasörü taşınamadı',
+  stForgeEngine: 'Motor',
+  stForgeEmpty: 'boş',
   stForgeStatusReady: 'Hazır',
   stForgeStatusWorking: 'İşleniyor',
   stForgeStatusPreparing: 'Hazırlanıyor',
   stForgeStatusUnavailable: 'Kullanılamıyor',
-  stForgeMsgReady: 'Motor hazır. Yeni önbelleğe alınan parçalar arka planda otomatik dönüştürülür.',
-  stForgeMsgWorking: 'Önbellekteki parçalar temiz ses dosyalarına dönüştürülüyor...',
-  stForgeMsgPreparing: 'Ses motoru hazırlanıyor...',
+  stForgeMsgReady:
+    "Motor hazır. Yeni parçalar arka planda otomatik olarak temiz m4a'ya dönüştürülür.",
+  stForgeMsgWorking: '{active} işleniyor · {queued} sırada.',
+  stForgeMsgPreparing:
+    'Motor hazırlanıyor — tek seferlik ffmpeg indirmesi. Bu sırada ham önbellekten çalınır.',
   stForgeMsgUnavailable:
-    'Ses motoru bu sistemde kullanılamıyor. Parçalar normal şekilde çalmaya devam eder.',
+    'Motor kullanılamıyor — parçalar ham önbellekten çalınır, indirmeler olduğu gibi kopyalanır.',
   stVideoNoCodec: 'H.264 yok',
   stVideoClip: 'Klip',
   stVideoLoop: 'Döngü',

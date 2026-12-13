@@ -1,3 +1,33 @@
+@property --glow-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --glow-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --glow-c {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --cover-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --cover-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 .sh-wall {
   position: absolute;
   inset: 0;
@@ -9,7 +39,8 @@
 
 .sh-wall__img,
 .sh-wall__vignette,
-.sh-wall__dim {
+.sh-wall__dim,
+.sh-wall__grain {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -23,12 +54,76 @@
 
 .sh-wall__dim {
   background: rgb(var(--paper));
+  transition: opacity 300ms ease;
+}
+
+.sh-wall__leg-top {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 144px;
+}
+
+.sh-wall__leg-bot {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 208px;
+}
+
+.sh-wall__leg-left {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 160px;
+}
+
+.sh-wall__grain {
+  mix-blend-mode: overlay;
+  opacity: 0.06;
+  background-size: 140px 140px;
+}
+
+.sh-cover-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
+  background:
+    radial-gradient(
+      75% 65% at 0% 0%,
+      color-mix(in srgb, var(--cover-a) 26%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      60% 55% at 100% 6%,
+      color-mix(in srgb, var(--cover-b) 18%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      90% 60% at 50% 108%,
+      color-mix(in srgb, var(--cover-a) 16%, transparent) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--cover-a) 7%, transparent),
+      color-mix(in srgb, var(--cover-b) 4%, transparent)
+    );
+}
+
+.sh-cover-tint[data-animate] {
+  transition:
+    --cover-a 1.4s var(--ease-apple),
+    --cover-b 1.4s var(--ease-apple),
+    opacity 0.9s ease;
 }
 
 [data-ui="page-glow"] {
   --glow-k: 1;
-  --orb-a: 0.13;
-  --orb-b: 0.08;
+  --orb-a: 0.12;
+  --orb-b: 0.07;
   --orb-c: 0.09;
   position: absolute;
   inset: 0;
@@ -37,12 +132,39 @@
   contain: strict;
 }
 
+[data-ui="page-glow"][data-level="page"] {
+  --orb-a: 0.3;
+  --orb-b: 0.16;
+  --orb-c: 0.14;
+}
+
+[data-ui="page-glow"][data-level="star"] {
+  --orb-a: 0.42;
+  --orb-b: 0.32;
+  --orb-c: 0.26;
+}
+
 [data-ui="page-glow"][data-level="off"] {
   --glow-k: 0;
 }
 
 [data-scheme="white"] [data-ui="page-glow"]:not([data-level="off"]) {
+  --glow-k: 0.6;
+}
+
+[data-ui="app"][data-wall] [data-ui="page-glow"]:not([data-level="off"]) {
   --glow-k: 0.55;
+}
+
+[data-scheme="white"] [data-ui="app"][data-wall] [data-ui="page-glow"]:not([data-level="off"]) {
+  --glow-k: 0.35;
+}
+
+[data-ui="page-glow"][data-animate] {
+  transition:
+    --glow-a 1.4s var(--ease-apple),
+    --glow-b 1.4s var(--ease-apple),
+    --glow-c 1.4s var(--ease-apple);
 }
 
 .glow-orb {
@@ -51,11 +173,16 @@
   background: radial-gradient(
     closest-side,
     var(--orb) 0%,
-    color-mix(in srgb, var(--orb) 72%, transparent) 22%,
-    color-mix(in srgb, var(--orb) 36%, transparent) 48%,
-    color-mix(in srgb, var(--orb) 12%, transparent) 72%,
+    color-mix(in srgb, var(--orb) 78%, transparent) 18%,
+    color-mix(in srgb, var(--orb) 48%, transparent) 40%,
+    color-mix(in srgb, var(--orb) 22%, transparent) 62%,
+    color-mix(in srgb, var(--orb) 7%, transparent) 82%,
     transparent 100%
   );
+}
+
+[data-ui="page-glow"][data-animate] .glow-orb {
+  transition: opacity 0.9s ease;
 }
 
 .glow-orb-a {
@@ -87,21 +214,50 @@
 
 [data-ui="page-glow"][data-drift] .glow-orb {
   will-change: transform;
-  animation: sh-glow-drift 32s ease-in-out infinite;
+  animation: sh-glow-drift 30s ease-in-out infinite;
 }
 
 [data-ui="page-glow"][data-drift] .glow-orb-b {
-  animation-duration: 40s;
+  animation-duration: 38s;
   animation-delay: -12s;
 }
 
 [data-ui="page-glow"][data-drift] .glow-orb-c {
-  animation-duration: 48s;
+  animation-duration: 46s;
   animation-delay: -24s;
 }
 
-[data-ui="page-glow"][data-level="off"] .glow-orb {
-  display: none;
+[data-ui="page-glow"][data-level="off"] .glow-orb,
+[data-app-idle="1"] [data-ui="page-glow"] .glow-orb {
+  animation-play-state: paused;
+}
+
+.sh-stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.sh-star-dot {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.sh-star-glyph {
+  position: absolute;
+  display: inline-flex;
+  line-height: 0;
+}
+
+.sh-star-twinkle {
+  animation: sh-star-twinkle var(--st-dur, 4s) ease-in-out var(--st-del, 0s) infinite;
+}
+
+[data-app-idle="1"] .sh-star-twinkle {
+  animation-play-state: paused;
 }
 
 .sh-ambient {
@@ -109,14 +265,15 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 360px;
-  opacity: 0.055;
-  filter: blur(96px);
+  height: 400px;
+  opacity: 0.06;
+  filter: blur(100px);
   background-size: cover;
   background-position: center;
   pointer-events: none;
   contain: strict;
   transform: translateZ(0);
+  transition: opacity 2s ease-out;
 }
 
 @keyframes sh-glow-drift {
@@ -129,5 +286,24 @@
   }
   66% {
     transform: translate3d(-3%, 2%, 0);
+  }
+}
+
+@keyframes sh-star-twinkle {
+  0%,
+  100% {
+    opacity: var(--min, 0.2);
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: var(--max, 0.9);
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="page-glow"] .glow-orb,
+  .sh-star-twinkle {
+    animation: none;
   }
 }

@@ -55,8 +55,9 @@
   color: rgb(var(--ink) / 0.6);
 }
 
-.set-cache-row__btn {
+.set-btn.set-cache-row__btn {
   width: 32px;
+  height: 32px;
   padding: 0;
 }
 

@@ -204,9 +204,9 @@ const CacheCard = memo(function CacheCard() {
                 onClick={() => clear(row.kind)}
               >
                 {isClearing ? (
-                  <LoaderIcon size={14} className="ap-spin" />
+                  <LoaderIcon size={15} className="ap-spin" />
                 ) : (
-                  <TrashIcon size={14} />
+                  <TrashIcon size={15} />
                 )}
               </button>
             </div>

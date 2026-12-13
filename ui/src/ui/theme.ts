@@ -62,4 +62,18 @@ export function useThemeLook() {
     apply(isPageVisible());
     return subscribeVisibility(apply);
   }, []);
+
+  useEffect(() => {
+    const applyFocus = () => {
+      if (document.hasFocus()) delete document.documentElement.dataset.appIdle;
+      else document.documentElement.dataset.appIdle = '1';
+    };
+    applyFocus();
+    window.addEventListener('focus', applyFocus);
+    window.addEventListener('blur', applyFocus);
+    return () => {
+      window.removeEventListener('focus', applyFocus);
+      window.removeEventListener('blur', applyFocus);
+    };
+  }, []);
 }

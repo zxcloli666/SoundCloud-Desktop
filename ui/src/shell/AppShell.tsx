@@ -4,7 +4,7 @@ import { ProfileScope } from '../core/profile';
 import { NowPlayingBar } from '../player/NowPlayingBar';
 import { usePathname } from '../router';
 import { TrackColumnsSync } from '../ui';
-import { AmbientGlow, PageGlow, WallpaperLayer } from './BackgroundLayers';
+import { AmbientGlow, CoverTint, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { loginPage } from './lazyPages';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { ShellRuntime } from './ShellRuntime';
@@ -137,6 +137,7 @@ export const AppShell = memo(function AppShell() {
         <>
           <div className="under-lyrics">
             <WallpaperLayer />
+            <CoverTint />
             <PageGlow />
             <AmbientGlow />
 
