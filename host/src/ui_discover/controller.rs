@@ -10,7 +10,7 @@ use super::build_catalog::{TAGS_LIMIT, catalog_list_key, sanitize_query};
 use super::build_territory::vibe_key;
 use super::effects::{DiscoverSlices, SyncSnap, apply_lists, diff_lists, push_slices};
 use super::state::{State, params_of, set_eq};
-use super::types::{DiscoverAlbumKindFilter, DiscoverStationTab, DiscoverTab};
+use super::types::{DiscoverAlbumKindFilter, DiscoverAlbumMode, DiscoverStationTab, DiscoverTab};
 use super::watch::Dirty;
 
 const QUERY_DEBOUNCE: Duration = Duration::from_millis(220);
@@ -128,6 +128,26 @@ impl DiscoverController {
         }
     }
 
+    pub(crate) fn set_album_mode(&self, app: &App, mode: DiscoverAlbumMode) {
+        let changed = self.mutate(|g| {
+            let m = set_eq(&mut g.album_mode, mode);
+            let q = if mode == DiscoverAlbumMode::Feed && !g.query.is_empty() {
+                if let Some(prev) = g.query_task.take() {
+                    prev.abort();
+                }
+                g.query.clear();
+                g.applied_query = None;
+                true
+            } else {
+                false
+            };
+            m || q
+        });
+        if changed {
+            self.refresh_catalog(app);
+        }
+    }
+
     pub(crate) fn set_album_kind(&self, app: &App, kind: DiscoverAlbumKindFilter) {
         if self.mutate(|g| set_eq(&mut g.album_kind, kind)) {
             self.refresh_catalog(app);
@@ -135,7 +155,12 @@ impl DiscoverController {
     }
 
     pub(crate) fn set_album_sort(&self, app: &App, sort: AlbumSort) {
-        if self.mutate(|g| set_eq(&mut g.album_sort, sort)) {
+        let changed = self.mutate(|g| {
+            let m = set_eq(&mut g.album_mode, DiscoverAlbumMode::Catalog);
+            let s = set_eq(&mut g.album_sort, sort);
+            m || s
+        });
+        if changed {
             self.refresh_catalog(app);
         }
     }

@@ -140,4 +140,13 @@ export const discoverKo = {
   discStationCloseWorlds: '가까운 세계',
   discStationSpotlight: '스포트라이트',
   discPerMonth: '{count}/월',
+  discSortTaste: '맞춤 추천',
+  discFeedTodayTitle: '오늘의 앨범',
+  discFeedTodayDay: '최근 24시간',
+  discFeedWindowDays: '최근 {count}일',
+  discFeedWeekTitle: '이번 주 앨범',
+  discFeedForYouTitle: '취향 맞춤 앨범',
+  discFeedForYouSub: '좋아하는 아티스트와 청취 기록 기반',
+  discFeedCatalogSub: '카탈로그 인기 앨범',
+  discBrowseCatalog: '전체 카탈로그 보기',
 } as const;

@@ -3,10 +3,10 @@ use sc_library::{ClusterId, Library, ListKey, RandomKind, TERRITORY_CAP};
 use sc_rpc::RpcError;
 
 use super::args::{
-    DiscoverAlbumKindArgs, DiscoverAlbumSortArgs, DiscoverArtistSortArgs, DiscoverArtistTagArgs,
-    DiscoverAtlasBoxArgs, DiscoverGenreArgs, DiscoverIdArgs, DiscoverMountArgs,
-    DiscoverPlayStationItemArgs, DiscoverPlayTerritoryArgs, DiscoverQueryArgs, DiscoverRetryArgs,
-    DiscoverRetryScope, DiscoverStationTabArgs, DiscoverTabArgs,
+    DiscoverAlbumKindArgs, DiscoverAlbumModeArgs, DiscoverAlbumSortArgs, DiscoverArtistSortArgs,
+    DiscoverArtistTagArgs, DiscoverAtlasBoxArgs, DiscoverGenreArgs, DiscoverIdArgs,
+    DiscoverMountArgs, DiscoverPlayStationItemArgs, DiscoverPlayTerritoryArgs, DiscoverQueryArgs,
+    DiscoverRetryArgs, DiscoverRetryScope, DiscoverStationTabArgs, DiscoverTabArgs,
 };
 use super::build::{build_stations, tab_cluster};
 use super::build_territory::vibe_key;
@@ -181,6 +181,18 @@ fn register_catalog(app: &mut Builder, ctrl: DiscoverController) {
             let c = c.clone();
             async move {
                 c.set_query(&app, args.query);
+                Done::Ok(())
+            }
+        },
+    );
+
+    let c = ctrl.clone();
+    app.method(
+        "ui.discover_set_album_mode",
+        move |app: App, args: DiscoverAlbumModeArgs| {
+            let c = c.clone();
+            async move {
+                c.set_album_mode(&app, args.mode);
                 Done::Ok(())
             }
         },

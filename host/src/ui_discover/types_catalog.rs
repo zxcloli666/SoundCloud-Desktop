@@ -14,6 +14,14 @@ pub enum DiscoverTab {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+pub enum DiscoverAlbumMode {
+    #[default]
+    Feed,
+    Catalog,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
 pub enum DiscoverAlbumKindFilter {
     #[default]
     All,
@@ -42,6 +50,7 @@ pub struct DiscoverAlbumCard {
     pub title: String,
     pub kind: AlbumKind,
     pub release_year: Option<i32>,
+    pub release_date: Option<String>,
     pub cover_raw: Option<String>,
     pub artist_id: String,
     pub artist_name: String,
@@ -50,6 +59,7 @@ pub struct DiscoverAlbumCard {
     #[ts(type = "number")]
     pub total_duration_ms: u64,
     pub star: bool,
+    pub reason: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -76,6 +86,23 @@ pub struct DiscoverArtistCard {
     pub aura_orbs: Option<[String; 3]>,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct DiscoverAlbumShelf {
+    pub items: Vec<DiscoverAlbumCard>,
+    #[ts(type = "number | null")]
+    pub window_days: Option<u32>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct DiscoverAlbumFeedView {
+    pub personalized: bool,
+    pub today: DiscoverAlbumShelf,
+    pub week: DiscoverAlbumShelf,
+    pub for_you: DiscoverAlbumShelf,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct DiscoverYearBucket {
@@ -88,6 +115,7 @@ pub struct DiscoverYearBucket {
 pub struct DiscoverCatalogView {
     pub tab: DiscoverTab,
     pub query: String,
+    pub album_mode: DiscoverAlbumMode,
     pub album_kind: DiscoverAlbumKindFilter,
     pub album_sort: AlbumSort,
     pub artist_sort: ArtistSort,
@@ -99,6 +127,7 @@ pub struct DiscoverCatalogView {
     pub has_more: bool,
     pub capped: bool,
     pub use_year_buckets: bool,
+    pub feed: DiscoverAlbumFeedView,
     pub year_buckets: Vec<DiscoverYearBucket>,
     pub albums: Vec<DiscoverAlbumCard>,
     pub artists: Vec<DiscoverArtistCard>,
@@ -109,6 +138,7 @@ impl Default for DiscoverCatalogView {
         Self {
             tab: DiscoverTab::Albums,
             query: String::new(),
+            album_mode: DiscoverAlbumMode::Feed,
             album_kind: DiscoverAlbumKindFilter::All,
             album_sort: AlbumSort::Recent,
             artist_sort: ArtistSort::Popular,
@@ -119,7 +149,8 @@ impl Default for DiscoverCatalogView {
             error: false,
             has_more: false,
             capped: false,
-            use_year_buckets: true,
+            use_year_buckets: false,
+            feed: DiscoverAlbumFeedView::default(),
             year_buckets: Vec::new(),
             albums: Vec::new(),
             artists: Vec::new(),

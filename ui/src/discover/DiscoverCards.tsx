@@ -1,7 +1,7 @@
-import { type CSSProperties, memo, useCallback } from 'react';
+import { type CSSProperties, memo, useCallback, useMemo } from 'react';
 import { rpc } from '../core';
 import type { AlbumKind, DiscoverAlbumCard, DiscoverArtistCard } from '../core/gen/rpc';
-import { type MessageKey, useT } from '../i18n';
+import { type MessageKey, useLang, useT } from '../i18n';
 import { navigate } from '../router';
 import {
   CheckIcon,
@@ -29,13 +29,34 @@ const KIND_KEY: Record<AlbumKind, MessageKey> = {
   compilation: 'discAlbumKindCompilation',
 };
 
+const RECENT_DATE_WINDOW_MS = 180 * 86_400_000;
+
+function formatReleaseDate(raw: string | null | undefined, lang: string): string | null {
+  if (!raw) return null;
+  const parts = raw.split('-').map(Number);
+  const year = parts[0];
+  const month = parts[1];
+  const day = parts[2];
+  if (!year || !month || !day) return null;
+  const dt = new Date(year, month - 1, day);
+  if (Math.abs(Date.now() - dt.getTime()) < RECENT_DATE_WINDOW_MS) {
+    return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }).format(dt);
+  }
+  return String(year);
+}
+
 export const AlbumGridCard = memo(function AlbumGridCard({ album }: { album: DiscoverAlbumCard }) {
   const t = useT();
+  const lang = useLang();
   const cover = imageProxyUrl(album.coverRaw, 't300x300');
+  const dateLabel = useMemo(
+    () => formatReleaseDate(album.releaseDate, lang) ?? album.releaseYear ?? null,
+    [album.releaseDate, album.releaseYear, lang],
+  );
   const facts = [
     t('discTracksCount', { count: album.trackCount }),
     album.totalDurationMs > 0 ? formatTime(album.totalDurationMs / 1000) : null,
-    album.releaseYear ?? null,
+    dateLabel,
   ].filter(Boolean);
 
   const onPlay = useCallback(

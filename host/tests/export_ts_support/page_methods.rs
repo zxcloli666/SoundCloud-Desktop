@@ -193,6 +193,7 @@ pub const DISCOVER_METHODS: &[&str] = &[
     "ui.discover_play_artist",
     "ui.discover_set_tab",
     "ui.discover_set_query",
+    "ui.discover_set_album_mode",
     "ui.discover_set_album_kind",
     "ui.discover_set_album_sort",
     "ui.discover_set_artist_sort",

@@ -53,7 +53,7 @@ pub async fn assert_discover_hidden_gating() {
                 && s.get(UI_DISCOVER_STATIONS_KEY)
                     .is_some_and(|v| v.value["tracks"].as_array().is_some_and(|a| !a.is_empty()))
                 && s.get(UI_DISCOVER_CATALOG_KEY).is_some_and(|v| {
-                    v.value["yearBuckets"]
+                    v.value["feed"]["today"]["items"]
                         .as_array()
                         .is_some_and(|a| !a.is_empty())
                 })
@@ -89,16 +89,12 @@ pub async fn assert_discover_hidden_gating() {
 
     rev.store(2, Ordering::SeqCst);
     let lib = app.state::<Library>();
-    let years_key = ListKey::DiscoverYears {
-        years: 8,
-        albums: 20,
-        kind: None,
-    };
+    let feed_key = ListKey::DiscoverAlbumFeed { kind: None };
     lib.refresh(&ListKey::DiscoverSummary);
     lib.refresh(&ListKey::DiscoverFeed);
     lib.refresh(&ListKey::Featured);
     lib.refresh(&ListKey::HomeWave);
-    lib.refresh(&years_key);
+    lib.refresh(&feed_key);
     fixture
         .rpc(
             &cookie,
@@ -108,7 +104,7 @@ pub async fn assert_discover_hidden_gating() {
         .await;
     common::eventually("underlying updated while hidden", || {
         let s = store.clone();
-        let yfk = years_key.family_key();
+        let ffk = feed_key.family_key();
         async move {
             s.get(&ListKey::DiscoverSummary.family_key())
                 .is_some_and(|v| v.value["page"]["summary"]["artistsCount"] == 1202)
@@ -118,8 +114,8 @@ pub async fn assert_discover_hidden_gating() {
                     .is_some_and(|v| v.value["title"] == "Glass Meridian v2")
                 && s.get("track:soundcloud:tracks:211")
                     .is_some_and(|v| v.value["title"] == "Fresh 1 v2")
-                && s.get(&yfk).is_some_and(|v| {
-                    v.value["page"]["buckets"][0]["items"][0]["title"] == "Afterlight 04 v2"
+                && s.get(&ffk).is_some_and(|v| {
+                    v.value["page"]["feed"]["today"]["items"][0]["title"] == "Afterlight 04 v2"
                 })
                 && s.get(sc_player::NOW_KEY)
                     .is_some_and(|v| v.value["track"] == "soundcloud:tracks:301")
@@ -149,7 +145,7 @@ pub async fn assert_discover_hidden_gating() {
                 && s.get(UI_DISCOVER_STATIONS_KEY)
                     .is_some_and(|v| v.value["tracks"][0]["title"] == "Fresh 1 v2")
                 && s.get(UI_DISCOVER_CATALOG_KEY).is_some_and(|v| {
-                    v.value["yearBuckets"][0]["items"][0]["title"] == "Afterlight 04 v2"
+                    v.value["feed"]["today"]["items"][0]["title"] == "Afterlight 04 v2"
                 })
         }
     })

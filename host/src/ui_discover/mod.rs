@@ -21,17 +21,18 @@ use tokio::task::AbortHandle;
 use crate::ui_gate::{Batch, run_projection};
 
 pub use args::{
-    DiscoverAlbumKindArgs, DiscoverAlbumSortArgs, DiscoverArtistSortArgs, DiscoverArtistTagArgs,
-    DiscoverAtlasBoxArgs, DiscoverGenreArgs, DiscoverIdArgs, DiscoverMountArgs,
-    DiscoverPlayStationItemArgs, DiscoverPlayTerritoryArgs, DiscoverQueryArgs, DiscoverRetryArgs,
-    DiscoverRetryScope, DiscoverStationTabArgs, DiscoverTabArgs,
+    DiscoverAlbumKindArgs, DiscoverAlbumModeArgs, DiscoverAlbumSortArgs, DiscoverArtistSortArgs,
+    DiscoverArtistTagArgs, DiscoverAtlasBoxArgs, DiscoverGenreArgs, DiscoverIdArgs,
+    DiscoverMountArgs, DiscoverPlayStationItemArgs, DiscoverPlayTerritoryArgs, DiscoverQueryArgs,
+    DiscoverRetryArgs, DiscoverRetryScope, DiscoverStationTabArgs, DiscoverTabArgs,
 };
 pub use types::{
-    DiscoverAlbumCard, DiscoverAlbumKindFilter, DiscoverArtistCard, DiscoverAtlasNode,
-    DiscoverAtlasView, DiscoverCatalogView, DiscoverEnergyBand, DiscoverFeaturedItem,
-    DiscoverFeaturedView, DiscoverSpotlightItem, DiscoverStationTab, DiscoverStationTrack,
-    DiscoverStationsView, DiscoverTab, DiscoverTerritoryTrack, DiscoverTerritoryView,
-    DiscoverYearBucket, UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY, UI_DISCOVER_FEATURED_KEY,
+    DiscoverAlbumCard, DiscoverAlbumFeedView, DiscoverAlbumKindFilter, DiscoverAlbumMode,
+    DiscoverAlbumShelf, DiscoverArtistCard, DiscoverAtlasNode, DiscoverAtlasView,
+    DiscoverCatalogView, DiscoverEnergyBand, DiscoverFeaturedItem, DiscoverFeaturedView,
+    DiscoverSpotlightItem, DiscoverStationTab, DiscoverStationTrack, DiscoverStationsView,
+    DiscoverTab, DiscoverTerritoryTrack, DiscoverTerritoryView, DiscoverYearBucket,
+    UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY, UI_DISCOVER_FEATURED_KEY,
     UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
 };
 

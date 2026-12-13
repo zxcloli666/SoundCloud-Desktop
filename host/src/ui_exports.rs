@@ -43,7 +43,8 @@ pub use crate::ui_collection::{
     CollectionTrackItem,
 };
 pub use crate::ui_discover::{
-    DiscoverAlbumCard, DiscoverAlbumKindArgs, DiscoverAlbumKindFilter, DiscoverAlbumSortArgs,
+    DiscoverAlbumCard, DiscoverAlbumFeedView, DiscoverAlbumKindArgs, DiscoverAlbumKindFilter,
+    DiscoverAlbumMode, DiscoverAlbumModeArgs, DiscoverAlbumShelf, DiscoverAlbumSortArgs,
     DiscoverArtistCard, DiscoverArtistSortArgs, DiscoverArtistTagArgs, DiscoverAtlasBoxArgs,
     DiscoverAtlasNode, DiscoverAtlasView, DiscoverCatalogView, DiscoverEnergyBand,
     DiscoverFeaturedItem, DiscoverFeaturedView, DiscoverGenreArgs, DiscoverIdArgs,

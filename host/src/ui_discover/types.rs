@@ -3,8 +3,9 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 pub use super::types_catalog::{
-    DiscoverAlbumCard, DiscoverAlbumKindFilter, DiscoverArtistCard, DiscoverCatalogView,
-    DiscoverTab, DiscoverYearBucket, UI_DISCOVER_CATALOG_KEY,
+    DiscoverAlbumCard, DiscoverAlbumFeedView, DiscoverAlbumKindFilter, DiscoverAlbumMode,
+    DiscoverAlbumShelf, DiscoverArtistCard, DiscoverCatalogView, DiscoverTab, DiscoverYearBucket,
+    UI_DISCOVER_CATALOG_KEY,
 };
 
 pub const UI_DISCOVER_ATLAS_KEY: &str = "ui.discover_atlas";

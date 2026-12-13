@@ -162,6 +162,54 @@ pub fn discover_answer_rev(hit: &Hit, rev: usize) -> Reply {
                 { "id": "techno", "label": "Techno", "count": 700 }
             ]
         }),
+        "/discover/albums/feed" => json!({
+            "personalized": true,
+            "today": {
+                "window_days": 1,
+                "items": [{
+                    "id": "al-1",
+                    "title": format!("Afterlight 04{suffix}"),
+                    "type": "ep",
+                    "release_year": 2026,
+                    "release_date": "2026-12-14",
+                    "primary_artist": { "id": "ar-1", "name": "Nox & Teller" },
+                    "track_count": 6,
+                    "total_duration_ms": 1_200_000,
+                    "star": true,
+                    "reason": "artist"
+                }]
+            },
+            "week": {
+                "window_days": 7,
+                "items": [{
+                    "id": "al-2",
+                    "title": "Night Shift",
+                    "type": "album",
+                    "release_year": 2026,
+                    "release_date": "2026-12-10",
+                    "primary_artist": { "id": "ar-2", "name": "Vespera" },
+                    "track_count": 9,
+                    "total_duration_ms": 1_900_000,
+                    "star": false,
+                    "reason": "taste"
+                }]
+            },
+            "for_you": {
+                "window_days": Value::Null,
+                "items": [{
+                    "id": "al-3",
+                    "title": "Mirror Lake",
+                    "type": "album",
+                    "release_year": 2024,
+                    "release_date": "2024-06-15",
+                    "primary_artist": { "id": "ar-2", "name": "Vespera" },
+                    "track_count": 11,
+                    "total_duration_ms": 2_400_000,
+                    "star": false,
+                    "reason": "taste"
+                }]
+            }
+        }),
         "/discover/albums/by-year" => json!({
             "buckets": [{
                 "year": 2026,
