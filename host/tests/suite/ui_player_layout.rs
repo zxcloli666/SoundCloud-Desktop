@@ -52,7 +52,8 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         true
     );
 
-    assert_eq!(slice(&fixture, UI_SCENE_GLOW_KEY)["live"], false);
+    assert_eq!(slice(&fixture, UI_SCENE_GLOW_KEY)["live"], true);
+    assert_eq!(slice(&fixture, UI_SCENE_GLOW_KEY)["coverTint"], false);
 
     let toggle = json!({ "scope": "stations", "id": "wave" });
     fixture
