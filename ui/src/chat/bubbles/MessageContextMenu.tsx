@@ -40,7 +40,10 @@ export const MessageContextMenu = memo(function MessageContextMenu({
   const t = useT();
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [actions, setActions] = useState<MessageActions | null>(null);
-  const author = useSlice(`chat_user:${msg.author}`, (u) => u);
+  const authorId = msg.webhook ? null : msg.author;
+  const author = useSlice(authorId ? `chat_user:${authorId}` : 'chat_user:', (u) =>
+    authorId ? u : undefined,
+  );
 
   useEffect(() => {
     let alive = true;
@@ -93,7 +96,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
     .map((p) => p.text)
     .join('')
     .trim();
-  const authorName = author?.name || msg.author;
+  const authorName = msg.webhook ? msg.webhook.name : author?.name || msg.author;
   const run = (fn: () => void) => {
     onClose();
     fn();
@@ -205,7 +208,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
           <span className="ui-menu__label">{msg.pinned ? t('chThActUnpin') : t('chThActPin')}</span>
         </button>
       )}
-      {!msg.mine && (
+      {!msg.mine && !msg.webhook && (
         <button
           type="button"
           role="menuitem"
@@ -218,7 +221,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
           <span className="ui-menu__label">{t('chThActProfile')}</span>
         </button>
       )}
-      {actions?.canSanction && isPublic && (
+      {actions?.canSanction && isPublic && !msg.webhook && (
         <PublicUserMenuItems
           convId={convId}
           userId={msg.author}
@@ -227,10 +230,11 @@ export const MessageContextMenu = memo(function MessageContextMenu({
           onRun={run}
         />
       )}
-      {(actions?.report || actions?.delete || actions?.deleteForAll || actions?.discard) && (
-        <MenuSeparator />
-      )}
-      {actions?.report && (
+      {((actions?.report && !msg.webhook) ||
+        actions?.delete ||
+        actions?.deleteForAll ||
+        actions?.discard) && <MenuSeparator />}
+      {actions?.report && !msg.webhook && (
         <button
           type="button"
           role="menuitem"

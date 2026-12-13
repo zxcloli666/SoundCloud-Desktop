@@ -20,10 +20,12 @@ export const ReplyQuote = memo(function ReplyQuote({
   onJump: (seq: number) => void;
 }) {
   const t = useT();
-  const user = useSlice(reply.author ? `chat_user:${reply.author}` : 'chat_user:', (u) =>
-    reply.author ? u : undefined,
+  const lookupAuthor = reply.webhookName ? null : reply.author;
+  const user = useSlice(lookupAuthor ? `chat_user:${lookupAuthor}` : 'chat_user:', (u) =>
+    lookupAuthor ? u : undefined,
   );
-  const authorName = user?.name || t('chThReplyMissing');
+  const authorName = reply.webhookName || user?.name || t('chThReplyMissing');
+  const colorSeed = reply.webhookName || reply.author;
   const snippet =
     reply.kind === 'deleted'
       ? t('chThBubDeleted')
@@ -39,7 +41,7 @@ export const ReplyQuote = memo(function ReplyQuote({
         onJump(reply.seq);
       }}
       className="ch-reply-quote"
-      style={reply.author ? { borderLeftColor: senderColor(reply.author) } : undefined}
+      style={colorSeed ? { borderLeftColor: senderColor(colorSeed) } : undefined}
     >
       <span className="ch-reply-quote__author">{authorName}</span>
       <span className="ch-reply-quote__snippet">{snippet}</span>

@@ -75,6 +75,7 @@ pub fn photo_post(conv_id: ConvId, seq: i64, media_id: Uuid) -> Value {
         embeds: Vec::new(),
         attachments: vec![att],
         forwarded_from: None,
+        webhook: None,
     };
     let at = MessageAt {
         conversation_id: conv_id,

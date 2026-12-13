@@ -223,5 +223,6 @@ pub const NAMED: &[&str] = &[
     "ChatStorageItemsView",
     "ChatViewerView",
     "ChatViewerItem",
+    "ChatWebhookAuthor",
     "ChatRingTone",
 ];
