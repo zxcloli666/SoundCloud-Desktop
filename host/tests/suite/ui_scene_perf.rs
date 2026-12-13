@@ -117,7 +117,9 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
     })
     .await;
     assert!(
-        glow_default["a"].as_str().is_some_and(|s| s.starts_with("rgb(")),
+        glow_default["a"]
+            .as_str()
+            .is_some_and(|s| s.starts_with("rgb(")),
         "calm accent glow should derive tinted rgb orb colors"
     );
 
@@ -129,10 +131,7 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
         )
         .await;
     let glow_m = wait_slice(&fixture, UI_SCENE_GLOW_KEY, "glow cover tint on", |v| {
-        v["live"] == false
-            && v["coverTint"] == true
-            && v["animate"] == true
-            && v["drift"] == true
+        v["live"] == false && v["coverTint"] == true && v["animate"] == true && v["drift"] == true
     })
     .await;
     assert_eq!(glow_m["coverTint"], true);
