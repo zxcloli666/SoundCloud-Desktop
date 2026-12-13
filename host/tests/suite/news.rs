@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use crate::common;
 #[path = "news_support/mod.rs"]
 mod support;
@@ -22,6 +24,7 @@ async fn host_news_serves_slices_media_and_link_confirm_over_http_and_ws() {
         |_| {},
         |setup| {
             setup.news.raw_base = news_base.clone();
+            setup.news.startup_delay = Duration::from_secs(3600);
         },
     )
     .await;

@@ -15,15 +15,21 @@ pub struct Applied {
     key: Option<Option<String>>,
 }
 
+const PAY_SUBSCRIPTION_KEY: &str = "pay.subscription";
+
 pub fn premium(store: &Store) -> bool {
+    slice_premium(store, sc_auth::SLICE_KEY) || slice_premium(store, PAY_SUBSCRIPTION_KEY)
+}
+
+fn slice_premium(store: &Store, key: &str) -> bool {
     store
-        .get(sc_auth::SLICE_KEY)
+        .get(key)
         .and_then(|slice| slice.value.get("premium").and_then(|value| value.as_bool()))
         .unwrap_or(false)
 }
 
 fn watched(key: &str) -> bool {
-    key == CONFIG_KEY || key == sc_auth::SLICE_KEY
+    key == CONFIG_KEY || key == sc_auth::SLICE_KEY || key == PAY_SUBSCRIPTION_KEY
 }
 
 fn push(link: &Link, applied: &mut Applied) {
@@ -90,4 +96,81 @@ pub fn follow(app: &Builder, link: &Arc<Link>) -> tokio::task::AbortHandle {
             }
         })
         .abort_handle()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+    use std::sync::Arc;
+
+    use sc_app::{App, Config, NoPicker, Opener, PortError, Ports, Window};
+    use serde_json::json;
+
+    use super::{PAY_SUBSCRIPTION_KEY, premium, watched};
+    use crate::register::CONFIG_KEY;
+
+    struct Stub;
+
+    impl Window for Stub {
+        fn minimize(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn toggle_maximize(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn close(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn start_drag(&self) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn set_fullscreen(&self, _: bool) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn is_fullscreen(&self) -> Result<bool, PortError> {
+            Ok(false)
+        }
+    }
+
+    impl Opener for Stub {
+        fn open_url(&self, _: &str) -> Result<(), PortError> {
+            Ok(())
+        }
+        fn reveal_path(&self, _: &Path) -> Result<(), PortError> {
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn premium_accepts_auth_or_pay_subscription_slice() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = Config {
+            version: "0.1.0".into(),
+            data_dir: dir.path().to_path_buf(),
+            cache_dir: dir.path().join("cache"),
+        };
+        let ports = Ports {
+            window: Arc::new(Stub),
+            opener: Arc::new(Stub),
+            picker: Arc::new(NoPicker),
+        };
+        let mut builder = App::builder(config, tokio::runtime::Handle::current(), ports);
+        let auth = builder.slice(sc_auth::SLICE_KEY, json!({ "premium": false }));
+        let pay = builder.slice(PAY_SUBSCRIPTION_KEY, json!({ "premium": false }));
+        let app = builder.build();
+
+        assert!(!premium(app.store()));
+        assert!(watched(CONFIG_KEY));
+        assert!(watched(sc_auth::SLICE_KEY));
+        assert!(watched(PAY_SUBSCRIPTION_KEY));
+
+        pay.set(json!({ "premium": true }));
+        assert!(premium(app.store()));
+
+        pay.set(json!({ "premium": false }));
+        assert!(!premium(app.store()));
+
+        auth.set(json!({ "premium": true }));
+        assert!(premium(app.store()));
+    }
 }
