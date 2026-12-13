@@ -54,6 +54,7 @@ export const chatThreadFr = {
   chThBubBlocked: "Message d'un utilisateur bloqué",
   chThBubSpoiler: 'Afficher le texte masqué',
   chThBubExpiresIn: 'Disparaît dans {time}',
+  chThWebhookBadge: 'Webhook',
   chThTickPending: 'Envoi',
   chThTickSent: 'Envoyé',
   chThTickDelivered: 'Distribué',

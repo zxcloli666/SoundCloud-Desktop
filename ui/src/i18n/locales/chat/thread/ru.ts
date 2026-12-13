@@ -54,6 +54,7 @@ export const chatThreadRu = {
   chThBubBlocked: 'Сообщение от заблокированного пользователя',
   chThBubSpoiler: 'Показать скрытый текст',
   chThBubExpiresIn: 'Исчезнет через {time}',
+  chThWebhookBadge: 'Вебхук',
   chThTickPending: 'Отправляется',
   chThTickSent: 'Отправлено',
   chThTickDelivered: 'Доставлено',

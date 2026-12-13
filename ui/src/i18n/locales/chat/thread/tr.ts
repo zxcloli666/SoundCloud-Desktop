@@ -54,6 +54,7 @@ export const chatThreadTr = {
   chThBubBlocked: 'Engellediğin kullanıcıdan mesaj',
   chThBubSpoiler: 'Gizli metni göster',
   chThBubExpiresIn: 'Kaybolmasına {time} kaldı',
+  chThWebhookBadge: 'Webhook',
   chThTickPending: 'Gönderiliyor',
   chThTickSent: 'Gönderildi',
   chThTickDelivered: 'İletildi',

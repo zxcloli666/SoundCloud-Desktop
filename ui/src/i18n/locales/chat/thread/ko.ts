@@ -54,6 +54,7 @@ export const chatThreadKo = {
   chThBubBlocked: '차단한 사용자의 메시지',
   chThBubSpoiler: '숨긴 텍스트 보기',
   chThBubExpiresIn: '{time} 후 사라짐',
+  chThWebhookBadge: '웹훅',
   chThTickPending: '보내는 중',
   chThTickSent: '보냄',
   chThTickDelivered: '전달됨',

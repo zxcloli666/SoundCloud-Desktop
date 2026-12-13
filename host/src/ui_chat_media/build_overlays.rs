@@ -36,7 +36,10 @@ pub(crate) fn viewer_items_from_msg(
     if msg.kind != ChatMsgKind::Text || msg.media.is_empty() {
         return Vec::new();
     }
-    let name = author_name(store, &msg.author);
+    let name = msg
+        .webhook
+        .as_ref()
+        .map_or_else(|| author_name(store, &msg.author), |w| w.name.clone());
     let count = msg.media.len() as u32;
     let conv_str = conv_id.to_string();
     let client_str = msg.client_id.to_string();
@@ -115,7 +118,10 @@ pub(crate) fn viewer_items_from_gallery(
                 client_id: item.client_id.to_string(),
                 seq: Some(item.seq),
                 author: item.author.clone(),
-                author_name: author_name(store, &item.author),
+                author_name: item
+                    .webhook_name
+                    .clone()
+                    .unwrap_or_else(|| author_name(store, &item.author)),
                 at: item.at,
                 position: item.position,
                 count: item.count,

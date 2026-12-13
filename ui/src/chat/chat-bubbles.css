@@ -38,6 +38,10 @@
   padding: 0;
 }
 
+.ch-mrow__av-static {
+  display: block;
+}
+
 .ch-mrow__body {
   position: relative;
   display: flex;
@@ -162,13 +166,31 @@
   gap: 5px;
 }
 
+.ch-bub__sender-btn,
+.ch-bub__sender-name {
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .ch-bub__sender-btn {
   cursor: pointer;
   border: 0;
   background: transparent;
   padding: 0;
-  font-size: 12px;
-  font-weight: 700;
+}
+
+.ch-bub__webhook-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--ink) / 0.07);
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: rgb(var(--ink) / 0.68);
 }
 
 .ch-bub__fwd {

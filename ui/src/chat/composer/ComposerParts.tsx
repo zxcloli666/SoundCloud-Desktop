@@ -20,7 +20,7 @@ export const ComposerContext = memo(function ComposerContext({
   const msg = useSlice(targetId ? `chat_msg:${convId}:${targetId}` : 'chat_msg:', (m) =>
     targetId ? m : undefined,
   );
-  const authorId = msg?.author ?? null;
+  const authorId = msg && !msg.webhook ? msg.author : null;
   const author = useSlice(authorId ? `chat_user:${authorId}` : 'chat_user:', (u) =>
     authorId ? u : undefined,
   );
@@ -41,7 +41,9 @@ export const ComposerContext = memo(function ComposerContext({
       </span>
       <div className="ch-comp__ctx-copy">
         <span className="ch-comp__ctx-title">
-          {mode === 'edit' ? t('chThCompEditing') : author?.name || t('chThReplyMissing')}
+          {mode === 'edit'
+            ? t('chThCompEditing')
+            : msg?.webhook?.name || author?.name || t('chThReplyMissing')}
         </span>
         {snippet && <span className="ch-comp__ctx-sub">{snippet}</span>}
       </div>

@@ -31,7 +31,8 @@ const MessageRowInner = memo(function MessageRowInner({
 }) {
   const t = useT();
   const msg = useSlice(`chat_msg:${convId}:${clientId}`, (m) => m);
-  const authorId = msg && !msg.mine ? msg.author : null;
+  const webhook = msg?.webhook ?? null;
+  const authorId = msg && !msg.mine && !webhook ? msg.author : null;
   const author = useSlice(authorId ? `chat_user:${authorId}` : 'chat_user:', (u) =>
     authorId ? u : undefined,
   );
@@ -74,8 +75,9 @@ const MessageRowInner = memo(function MessageRowInner({
     return <SystemRow row={msg.system} />;
   }
 
-  const isBlocked = Boolean(!msg.mine && author?.blocked && !revealed);
-  const senderName = author?.name || msg.author;
+  const isBlocked = Boolean(!msg.mine && !webhook && author?.blocked && !revealed);
+  const senderName = webhook ? webhook.name : author?.name || msg.author;
+  const avatarSrc = webhook ? webhook.avatar : (author?.avatar ?? null);
   const showAvatarCol = groupLike && !msg.mine;
   const showAvatar = showAvatarCol && msg.last;
   const showSender = groupLike && !msg.mine && msg.first;
@@ -112,15 +114,20 @@ const MessageRowInner = memo(function MessageRowInner({
     >
       {showAvatarCol && (
         <div className="ch-mrow__av">
-          {showAvatar && (
-            <button
-              type="button"
-              onClick={() => openUserProfile(msg.author)}
-              className="ch-mrow__av-btn"
-            >
-              <Avatar src={author?.avatar ?? null} alt={senderName} size={28} />
-            </button>
-          )}
+          {showAvatar &&
+            (webhook ? (
+              <div className="ch-mrow__av-static">
+                <Avatar src={avatarSrc} alt={senderName} size={28} />
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openUserProfile(msg.author)}
+                className="ch-mrow__av-btn"
+              >
+                <Avatar src={avatarSrc} alt={senderName} size={28} />
+              </button>
+            ))}
         </div>
       )}
       <div className="ch-mrow__body">

@@ -67,18 +67,34 @@ export const Bubble = memo(function Bubble({
     <div data-ui="chat-bubble" data-kind="text" className={cls}>
       {showSender && (
         <div className="ch-bub__sender">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              openUserProfile(msg.author);
-            }}
-            className="ch-bub__sender-btn"
-            style={{ color: senderColor(msg.author) }}
-          >
-            {senderName}
-          </button>
-          {senderRole && <StaffMark role={senderRole} size={11} />}
+          {msg.webhook ? (
+            <>
+              <span
+                className="ch-bub__sender-name"
+                style={{ color: senderColor(msg.webhook.name) }}
+              >
+                {senderName}
+              </span>
+              <span className="ch-bub__webhook-badge">
+                {msg.webhook.source === 'discord' ? 'Discord' : t('chThWebhookBadge')}
+              </span>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openUserProfile(msg.author);
+                }}
+                className="ch-bub__sender-btn"
+                style={{ color: senderColor(msg.author) }}
+              >
+                {senderName}
+              </button>
+              {senderRole && <StaffMark role={senderRole} size={11} />}
+            </>
+          )}
         </div>
       )}
       {msg.forward && (
