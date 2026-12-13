@@ -1,7 +1,7 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { ListenerKind, Rhythm, TopArtist, TopTrack } from '../core/gen/rpc';
-import { type MessageKey, useT } from '../i18n';
+import { type MessageKey, useLang, useT } from '../i18n';
 import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import {
@@ -27,7 +27,28 @@ const ARCHETYPE_KEY: Record<ListenerKind, MessageKey> = {
   evening: 'libStatsArchetypeEvening',
 };
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const HOUR_TICKS = new Set([0, 6, 12, 18, 23]);
+
+function capitalize(text: string): string {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+
+function formatHour(hour: number): string {
+  return `${String(hour % 24).padStart(2, '0')}:00`;
+}
+
+function weekdayLabels(lang: string): { short: string[]; long: string[] } {
+  const shortFmt = new Intl.DateTimeFormat(lang, { weekday: 'short' });
+  const longFmt = new Intl.DateTimeFormat(lang, { weekday: 'long' });
+  const short: string[] = [];
+  const long: string[] = [];
+  for (let i = 0; i < 7; i++) {
+    const date = new Date(2024, 0, 1 + i);
+    short.push(capitalize(shortFmt.format(date)));
+    long.push(capitalize(longFmt.format(date)));
+  }
+  return { short, long };
+}
 
 export const DeltaChip = memo(function DeltaChip({ value }: { value?: number | null }) {
   if (value == null) return null;
@@ -202,6 +223,10 @@ export const TopTracksPanel = memo(function TopTracksPanel({
 
 export const RhythmPanel = memo(function RhythmPanel({ rhythm }: { rhythm: Rhythm }) {
   const t = useT();
+  const lang = useLang();
+  const [hover, setHover] = useState<{ wd: number; hr: number } | null>(null);
+  const days = useMemo(() => weekdayLabels(lang), [lang]);
+
   const icon =
     rhythm.kind === 'night' ? (
       <MoonIcon size={15} />
@@ -214,6 +239,10 @@ export const RhythmPanel = memo(function RhythmPanel({ rhythm }: { rhythm: Rhyth
     );
 
   const max = Math.max(1, rhythm.max);
+  const hoverVal = hover ? (rhythm.grid[hover.wd]?.[hover.hr] ?? 0) : 0;
+  const hoverShare =
+    hover && hoverVal > 0 && rhythm.total > 0 ? Math.round((hoverVal / rhythm.total) * 100) : 0;
+  const hoverPct = hover ? ((hover.hr + 0.5) / 24) * 100 : 0;
 
   return (
     <section className="lib-spanel">
@@ -227,36 +256,101 @@ export const RhythmPanel = memo(function RhythmPanel({ rhythm }: { rhythm: Rhyth
             </span>
           </span>
           <span className="lib-rhythm__pill">
-            {t('libStatsPeakHour')}: {String(rhythm.peakHour).padStart(2, '0')}:00
+            {t('libStatsPeakHour')}: {formatHour(rhythm.peakHour)}
           </span>
           <span className="lib-rhythm__pill">
-            {t('libStatsPeakDay')}: {WEEKDAYS[rhythm.peakWeekday] ?? ''}
+            {t('libStatsPeakDay')}: {days.short[rhythm.peakWeekday] ?? ''}
           </span>
         </div>
       </div>
 
       <div className="lib-rhythm__grid">
-        {rhythm.grid.map((row, wd) => (
-          <div key={wd} className="lib-rhythm__row">
-            <span className="lib-rhythm__day">{WEEKDAYS[wd] ?? ''}</span>
-            <div className="lib-rhythm__cells">
-              {row.map((val, hr) => {
-                const ratio = val / max;
-                return (
-                  <span
-                    key={hr}
-                    title={`${WEEKDAYS[wd] ?? ''} ${String(hr).padStart(2, '0')}:00 · ${val}`}
-                    className="lib-rhythm__cell"
-                    style={{
-                      opacity: val > 0 ? 0.16 + ratio * 0.84 : 0.06,
-                      background: val > 0 ? 'var(--color-accent)' : 'rgb(var(--ink))',
-                    }}
-                  />
-                );
-              })}
-            </div>
+        <div className="lib-rhythm__body">
+          <div className="lib-rhythm__days" aria-hidden="true">
+            {rhythm.grid.map((_, wd) => (
+              <span
+                key={wd}
+                className={hover?.wd === wd ? 'lib-rhythm__day is-active' : 'lib-rhythm__day'}
+              >
+                {days.short[wd] ?? ''}
+              </span>
+            ))}
           </div>
-        ))}
+
+          <div
+            className={hover ? 'lib-rhythm__matrix has-hover' : 'lib-rhythm__matrix'}
+            onMouseLeave={() => setHover(null)}
+          >
+            {rhythm.grid.map((row, wd) => (
+              <div key={wd} className="lib-rhythm__cells">
+                {row.map((val, hr) => {
+                  const ratio = val / max;
+                  const active = hover?.wd === wd && hover?.hr === hr;
+                  const axis = hover != null && (hover.wd === wd || hover.hr === hr);
+                  const cls = [
+                    'lib-rhythm__cell',
+                    val === 0 ? 'is-zero' : '',
+                    active ? 'is-active' : axis ? 'is-axis' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
+                  const pct = active ? 100 : Math.round((0.18 + ratio * 0.82) * 100);
+                  return (
+                    <span
+                      key={hr}
+                      className={cls}
+                      onMouseEnter={() => setHover({ wd, hr })}
+                      style={{
+                        background:
+                          val > 0
+                            ? `color-mix(in srgb, var(--color-accent) ${pct}%, transparent)`
+                            : `rgb(var(--ink) / ${active ? 0.24 : 0.06})`,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+
+            {hover && (
+              <div
+                role="tooltip"
+                className="lib-tip"
+                style={{
+                  left: `${hoverPct}%`,
+                  bottom: `calc(100% - ${hover.wd} * (var(--rhythm-cell-h) + var(--rhythm-gap)) + 10px)`,
+                  transform: `translateX(${-hoverPct}%)`,
+                }}
+              >
+                <span className="lib-tip__head">
+                  {days.long[hover.wd] ?? ''}, {formatHour(hover.hr)}–{formatHour(hover.hr + 1)}
+                </span>
+                <span className="lib-tip__row">
+                  <span
+                    className={hoverVal > 0 ? 'lib-tip__dot' : 'lib-tip__dot is-zero'}
+                    aria-hidden="true"
+                  />
+                  <strong className="lib-tip__val">
+                    {t('libStatsPlaysCount', { count: hoverVal.toLocaleString(lang) })}
+                  </strong>
+                  {hoverShare >= 1 && <span className="lib-tip__sub">· {hoverShare}%</span>}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="lib-rhythm__hours" aria-hidden="true">
+          {Array.from({ length: 24 }, (_, hr) => {
+            const edge = hr === 0 ? ' is-start' : hr === 23 ? ' is-end' : '';
+            const active = hover?.hr === hr ? ' is-active' : '';
+            return (
+              <span key={hr} className={`lib-rhythm__hour${edge}${active}`}>
+                {HOUR_TICKS.has(hr) ? formatHour(hr) : ''}
+              </span>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

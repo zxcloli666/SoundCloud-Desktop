@@ -188,32 +188,184 @@
 }
 
 .lib-rhythm__grid {
+  --rhythm-cell-h: 16px;
+  --rhythm-gap: 4px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
 }
 
-.lib-rhythm__row {
+.lib-rhythm__body {
   display: flex;
-  align-items: center;
   gap: 10px;
 }
 
-.lib-rhythm__day {
+.lib-rhythm__days {
   width: 32px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rhythm-gap);
+}
+
+.lib-rhythm__day {
+  height: var(--rhythm-cell-h);
+  display: flex;
+  align-items: center;
   font-size: 11px;
   font-weight: 600;
   color: var(--ui-subtle);
+  transition: color 120ms ease;
+}
+
+.lib-rhythm__day.is-active {
+  color: var(--ui-text);
+}
+
+.lib-rhythm__matrix {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rhythm-gap);
 }
 
 .lib-rhythm__cells {
-  flex: 1;
   display: grid;
   grid-template-columns: repeat(24, minmax(0, 1fr));
   gap: 3px;
 }
 
 .lib-rhythm__cell {
-  height: 14px;
-  border-radius: 3px;
+  position: relative;
+  height: var(--rhythm-cell-h);
+  border-radius: 4px;
+  transition:
+    transform 120ms var(--ease-apple),
+    background 120ms ease,
+    box-shadow 120ms ease,
+    filter 120ms ease;
+}
+
+.lib-rhythm__matrix.has-hover .lib-rhythm__cell:not(.is-active):not(.is-axis) {
+  filter: saturate(0.7);
+}
+
+.lib-rhythm__cell.is-active {
+  z-index: 2;
+  transform: scale(1.24);
+  box-shadow:
+    0 0 0 1.5px var(--ui-text),
+    0 0 12px var(--color-accent-glow);
+}
+
+.lib-rhythm__cell.is-zero.is-active {
+  box-shadow: 0 0 0 1.5px rgb(var(--ink) / 0.55);
+}
+
+.lib-rhythm__hours {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 3px;
+  padding-left: 42px;
+}
+
+.lib-rhythm__hour {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-subtle);
+  transition: color 120ms ease;
+}
+
+.lib-rhythm__hour.is-start {
+  justify-content: flex-start;
+}
+
+.lib-rhythm__hour.is-end {
+  justify-content: flex-end;
+}
+
+.lib-rhythm__hour.is-active {
+  color: var(--ui-text);
+  font-weight: 600;
+}
+
+.lib-tip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--ui-menu-border);
+  background: color-mix(in srgb, var(--ui-menu-solid) 94%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    var(--ui-menu-shadow),
+    inset 0 1px 0 var(--ui-menu-inset-top);
+  white-space: nowrap;
+  animation: lib-tip-in 120ms var(--ease-apple) both;
+  transition:
+    left 110ms var(--ease-apple),
+    bottom 110ms var(--ease-apple),
+    transform 110ms var(--ease-apple);
+}
+
+.lib-tip__head {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ui-muted);
+  line-height: 1.25;
+}
+
+.lib-tip__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lib-tip__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent-glow);
+  flex-shrink: 0;
+}
+
+.lib-tip__dot.is-zero {
+  background: rgb(var(--ink) / 0.3);
+  box-shadow: none;
+}
+
+.lib-tip__val {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ui-text);
+  line-height: 1.2;
+}
+
+.lib-tip__sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ui-muted);
+}
+
+@keyframes lib-tip-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
