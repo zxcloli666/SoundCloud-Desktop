@@ -104,10 +104,16 @@ export const AppShell = memo(function AppShell() {
   const showLogin = authLoaded && !authenticated && !offlineBypass;
   const loggedInShell = authLoaded && !showLogin;
   const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
+  const onMoments = /^\/moments\/?$/.test(pathname);
   const hasTrack = useSlice('player.now', (n) => Boolean(n?.track));
-  const hideNowPlaying = onHome || (/^\/moments\/?$/.test(pathname) && !hasTrack);
+  const hideNowPlaying = onHome || (onMoments && !hasTrack);
   const isChats = /^\/chats(?:\/(?!storage(?:\/|$)).*)?$/.test(pathname);
-  const mainClass = ['sh-main', hideNowPlaying && 'is-deck', isChats && 'is-fixed']
+  const mainClass = [
+    'sh-main',
+    hideNowPlaying && 'is-deck',
+    onMoments && !hideNowPlaying && 'is-moments',
+    isChats && 'is-fixed',
+  ]
     .filter(Boolean)
     .join(' ');
   const mainRef = useRef<HTMLElement | null>(null);

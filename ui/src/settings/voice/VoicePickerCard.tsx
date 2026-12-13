@@ -125,7 +125,6 @@ export const VoicePickerCard = memo(function VoicePickerCard() {
         >
           <SettingsSegmented<VoiceSpeakMode>
             value={data.speakMode}
-            full
             options={[
               { id: 'with_music', label: t('vsVoiceSpeakWithMusic') },
               { id: 'device', label: t('vsVoiceSpeakDevice') },

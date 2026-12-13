@@ -29,4 +29,6 @@ export const lyricsRu: Record<keyof typeof lyricsEn, string> = {
   lyPlaybackSpeedReset: 'Сбросить до 1.00x',
   kbLyricsEarlier: 'Текст раньше на 0,5 с',
   kbLyricsLater: 'Текст позже на 0,5 с',
+  lyTabLyrics: 'Текст песни',
+  lyTabComments: 'Комментарии',
 };

@@ -87,6 +87,8 @@ export const discoverEn = {
   starOfferTake: 'Get it for {price}',
   starTenureReached: 'New streak level',
   starTenureMonths: '{count} months in a row',
+  starTenureMonthsOne: '{count} month in a row',
+  starTenureMonthsFew: '{count} months in a row',
   starTenureTier0: 'Spark',
   starTenureTier1: 'Glow',
   starTenureTier2: 'Flame',

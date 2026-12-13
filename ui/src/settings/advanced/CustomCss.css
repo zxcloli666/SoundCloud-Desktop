@@ -1,0 +1,339 @@
+.set-css-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.set-css-editor {
+  overflow: hidden;
+  border: 1px solid var(--set-line);
+  border-radius: 12px;
+  background: rgb(var(--shade) / calc(0.28 * var(--shade-alpha)));
+  transition: border-color 150ms;
+}
+
+.set-css-editor:focus-within {
+  border-color: var(--shell-line-hi);
+}
+
+.set-css-editor__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--set-rule);
+  background: rgb(var(--ink) / 0.02);
+}
+
+.set-css-editor__file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 4px;
+}
+
+.set-css-editor__name {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.55);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-css-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.35);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.set-css-pill.is-live {
+  background: var(--color-accent-glow);
+  color: var(--color-accent);
+}
+
+.set-css-pill__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.3);
+}
+
+.set-css-pill.is-live .set-css-pill__dot {
+  background: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent);
+}
+
+.set-css-editor__acts {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.set-css-head-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.45);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 150ms,
+    background-color 150ms;
+}
+
+.set-css-head-btn:hover {
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.85);
+}
+
+.set-css-editor__area {
+  display: block;
+  width: 100%;
+  min-height: 240px;
+  max-height: 520px;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--ink) / 0.85);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  tab-size: 2;
+  caret-color: var(--color-accent);
+  resize: vertical;
+  outline: none;
+  user-select: text;
+}
+
+.set-css-editor__area::placeholder {
+  color: rgb(var(--ink) / 0.2);
+}
+
+.set-css-editor__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--set-rule);
+  font-size: 11.5px;
+}
+
+.set-css-editor__lines {
+  color: rgb(var(--ink) / 0.34);
+  font-variant-numeric: tabular-nums;
+}
+
+.set-css-editor__warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #fbbf24;
+}
+
+.set-css-ref {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.set-css-ref__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.set-css-ref__label {
+  width: 92px;
+  flex: none;
+  padding-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.set-css-ref__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.set-css-chip {
+  padding: 4px 8px;
+  border: 1px solid var(--set-line);
+  border-radius: 7px;
+  background: var(--set-well);
+  color: rgb(var(--ink) / 0.62);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    color 150ms,
+    background-color 150ms;
+}
+
+.set-css-chip:hover {
+  border-color: var(--color-accent);
+  color: rgb(var(--ink));
+}
+
+.set-css-assets {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.set-css-assets__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.set-css-assets__titles {
+  min-width: 0;
+}
+
+.set-css-assets__title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.9);
+}
+
+.set-css-assets__hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.set-css-assets__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.set-css-asset {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 8px;
+  border-radius: 10px;
+  background: var(--set-well);
+}
+
+.set-css-asset__thumb {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 7px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.05);
+}
+
+.set-css-asset__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.set-css-asset__fb {
+  width: 100%;
+  height: 100%;
+  display: inline-grid;
+  place-items: center;
+  color: rgb(var(--ink) / 0.4);
+}
+
+.set-css-asset__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.set-css-asset__name {
+  font-size: 13px;
+  color: rgb(var(--ink) / 0.85);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-css-asset__snip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-css-asset__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.45);
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.set-css-asset__btn:hover {
+  background: rgb(var(--ink) / 0.07);
+  color: rgb(var(--ink));
+}
+
+.set-css-rescue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.set-css-rescue__text {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.set-css-rescue__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

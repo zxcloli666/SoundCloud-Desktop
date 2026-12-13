@@ -87,6 +87,8 @@ export const discoverPt = {
   starOfferTake: 'Levar por {price}',
   starTenureReached: 'Novo nível da sequência',
   starTenureMonths: '{count} meses seguidos',
+  starTenureMonthsOne: '{count} mês seguido',
+  starTenureMonthsFew: '{count} meses seguidos',
   starTenureTier0: 'Faísca',
   starTenureTier1: 'Brilho',
   starTenureTier2: 'Chama',

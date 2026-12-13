@@ -387,25 +387,26 @@
 }
 
 .set-call-stage {
+  --call-tone: rgb(var(--ink) / 0.4);
   position: relative;
   height: 104px;
   overflow: hidden;
   border-radius: 12px;
   background: var(--set-well);
-  color: rgb(var(--ink) / 0.4);
+  color: var(--call-tone);
   transition: color 500ms;
 }
 
 .set-call-stage[data-tone="ok"] {
-  color: rgb(var(--ok));
+  --call-tone: rgb(var(--ok));
 }
 
 .set-call-stage[data-tone="warn"] {
-  color: #fbbf24;
+  --call-tone: #fbbf24;
 }
 
 .set-call-stage[data-tone="bad"] {
-  color: rgb(var(--bad));
+  --call-tone: rgb(var(--bad));
 }
 
 .set-call-glow {
@@ -453,7 +454,7 @@
   height: 6px;
   flex: none;
   border-radius: 999px;
-  background: currentColor;
+  background: var(--call-tone);
 }
 
 .set-call-dot.is-pulse {

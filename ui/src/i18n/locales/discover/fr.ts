@@ -87,6 +87,8 @@ export const discoverFr = {
   starOfferTake: 'Profiter pour {price}',
   starTenureReached: 'Nouveau niveau de série',
   starTenureMonths: "{count} mois d'affilée",
+  starTenureMonthsOne: "{count} mois d'affilée",
+  starTenureMonthsFew: "{count} mois d'affilée",
   starTenureTier0: 'Étincelle',
   starTenureTier1: 'Lueur',
   starTenureTier2: 'Flamme',

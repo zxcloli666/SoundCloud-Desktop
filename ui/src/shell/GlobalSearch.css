@@ -1,7 +1,7 @@
 .sh-search {
   position: relative;
   width: 100%;
-  max-width: 580px;
+  max-width: 600px;
   isolation: isolate;
 }
 
@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 38px;
+  height: 40px;
   padding: 0 8px 0 14px;
   border-radius: 12px;
   border: 1px solid var(--shell-line-hi);
@@ -25,7 +25,8 @@
   background: var(--shell-fill-hi);
 }
 
-.sh-search__box[data-focused] {
+.sh-search__box[data-focused],
+.sh-search__box:focus-within {
   border-color: var(--color-accent);
   background: var(--shell-fill);
   color: var(--color-accent);
@@ -42,55 +43,55 @@
   border: 0;
   background: transparent;
   outline: none;
-  color: var(--ui-text);
+  color: rgb(var(--ink) / 0.9);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   user-select: text;
 }
 
 .sh-search__input::placeholder {
-  color: rgb(var(--ink) / 0.36);
+  color: rgb(var(--ink) / 0.35);
 }
 
 .sh-search__url {
   flex-shrink: 0;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-accent);
-  background: rgb(var(--accent-rgb) / 0.12);
-  border: 1px solid rgb(var(--accent-rgb) / 0.25);
+  background: rgb(var(--accent-rgb) / 0.1);
+  border: 1px solid rgb(var(--accent-rgb) / 0.22);
 }
 
 .sh-search__clear {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--ui-muted);
+  color: rgb(var(--ink) / 0.4);
   display: inline-grid;
   place-items: center;
   cursor: pointer;
 }
 
 .sh-search__clear:hover {
-  background: rgb(var(--ink) / 0.08);
-  color: var(--ui-text);
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.85);
 }
 
 .sh-search__kbd {
   flex-shrink: 0;
-  height: 22px;
-  padding: 0 7px;
-  margin-right: 2px;
+  height: 24px;
+  padding: 0 8px;
+  margin-right: 4px;
   border-radius: 6px;
   border: 1px solid rgb(var(--ink) / 0.1);
   background: rgb(var(--ink) / 0.05);
-  color: rgb(var(--ink) / 0.36);
+  color: rgb(var(--ink) / 0.3);
   font-family: var(--font-sans);
   font-size: 10px;
   font-weight: 600;
@@ -105,10 +106,11 @@
   right: 0;
   top: calc(100% + 8px);
   padding: 6px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--shell-line-hi);
-  background: rgb(var(--surface-hi) / 0.96);
-  box-shadow: var(--ui-menu-shadow);
+  background: rgb(var(--surface-hi));
+  box-shadow: 0 14px 36px rgb(var(--shade) / calc(0.4 * var(--shade-alpha)));
+  overflow: hidden;
   z-index: 80;
 }
 
@@ -116,39 +118,40 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 10px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--ui-subtle);
+  color: rgb(var(--ink) / 0.3);
 }
 
 .sh-search__drop-clear {
   border: 0;
   background: transparent;
-  color: var(--ui-muted);
+  color: rgb(var(--ink) / 0.35);
   font-size: 11px;
   cursor: pointer;
+  transition: color 140ms ease;
 }
 
 .sh-search__drop-clear:hover {
-  color: var(--ui-text);
+  color: rgb(var(--ink) / 0.72);
 }
 
 .sh-search__hist-row {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 10px;
-  border-radius: 10px;
-  color: var(--ui-muted);
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: rgb(var(--ink) / 0.25);
   cursor: pointer;
+  transition: background-color 140ms ease;
 }
 
 .sh-search__hist-row:hover {
-  background: var(--ui-row-hover);
-  color: var(--ui-text);
+  background: rgb(var(--ink) / 0.06);
 }
 
 .sh-search__hist-text {
@@ -158,21 +161,30 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
+  color: rgb(var(--ink) / 0.72);
 }
 
 .sh-search__hist-del {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--ui-subtle);
+  color: rgb(var(--ink) / 0.4);
+  opacity: 0;
   display: inline-grid;
   place-items: center;
   cursor: pointer;
+  transition:
+    opacity 140ms ease,
+    color 140ms ease;
 }
 
 .sh-search__hist-del:hover {
-  color: var(--ui-text);
-  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.85);
+}
+
+.sh-search__hist-del:focus-visible,
+.sh-search__hist-row:hover .sh-search__hist-del {
+  opacity: 1;
 }

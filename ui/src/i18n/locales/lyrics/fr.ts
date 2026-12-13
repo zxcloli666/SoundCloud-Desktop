@@ -29,4 +29,6 @@ export const lyricsFr: Record<keyof typeof lyricsEn, string> = {
   lyPlaybackSpeedReset: 'Réinitialiser à 1.00x',
   kbLyricsEarlier: 'Paroles 0,5 s plus tôt',
   kbLyricsLater: 'Paroles 0,5 s plus tard',
+  lyTabLyrics: 'Paroles',
+  lyTabComments: 'Commentaires',
 };

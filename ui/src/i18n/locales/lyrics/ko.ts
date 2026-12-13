@@ -29,4 +29,6 @@ export const lyricsKo: Record<keyof typeof lyricsEn, string> = {
   lyPlaybackSpeedReset: '1.00x로 초기화',
   kbLyricsEarlier: '가사 0.5초 앞당기기',
   kbLyricsLater: '가사 0.5초 늦추기',
+  lyTabLyrics: '가사',
+  lyTabComments: '댓글',
 };

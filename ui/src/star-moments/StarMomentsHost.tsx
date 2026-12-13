@@ -2,7 +2,7 @@ import { memo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { rpc, useSlice } from '../core';
 import type { PayMoment } from '../core/gen/rpc';
-import { useT } from '../i18n';
+import { selectPluralKey, useLang, useT } from '../i18n';
 import { navigate, usePathname } from '../router';
 import { OfferBar, OfferHeadline, OfferRenews, OfferTimer, openStar } from '../star';
 import {
@@ -30,6 +30,7 @@ function portalRoot(): HTMLElement {
 
 const MomentBody = memo(function MomentBody({ moment }: { moment: PayMoment }) {
   const t = useT();
+  const lang = useLang();
   const dismiss = (key: string) => void rpc('pay.moment_dismiss', { key }).catch(() => {});
 
   if (moment.kind === 'expiry') {
@@ -148,6 +149,13 @@ const MomentBody = memo(function MomentBody({ moment }: { moment: PayMoment }) {
   }
 
   if (moment.kind === 'tenure') {
+    const monthsKey = selectPluralKey(
+      lang,
+      moment.tenure.months,
+      'starTenureMonthsOne',
+      'starTenureMonthsFew',
+      'starTenureMonths',
+    );
     return (
       <StarMomentCard onClose={() => dismiss(moment.key)}>
         <div className="sm-head">
@@ -157,7 +165,7 @@ const MomentBody = memo(function MomentBody({ moment }: { moment: PayMoment }) {
           <div className="sm-meta">
             <div className="sm-eyebrow">{t('starTenureReached')}</div>
             <div className="sm-title">{t(tierLabelKey(moment.tenure.tier))}</div>
-            <div className="sm-sub">{t('starTenureMonths', { count: moment.tenure.months })}</div>
+            <div className="sm-sub">{t(monthsKey, { count: moment.tenure.months })}</div>
           </div>
         </div>
       </StarMomentCard>

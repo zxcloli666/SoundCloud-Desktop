@@ -151,9 +151,12 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   box-shadow: 0 6px 18px rgb(var(--shade) / calc(0.42 * var(--shade-alpha)));
-  transition: opacity 120ms var(--ease-apple);
+  transition:
+    opacity 120ms var(--ease-apple),
+    visibility 120ms var(--ease-apple);
 }
 
 .ui-slider--horizontal .ui-slider__tip {
@@ -170,4 +173,5 @@
 
 .ui-slider[data-dragging="true"] .ui-slider__tip {
   opacity: 1;
+  visibility: visible;
 }

@@ -2,24 +2,32 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { CloseAction, Language, StartupPage } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { AlertCircleIcon, BellIcon, GlobeIcon, PowerIcon, Switch } from '../../ui';
+import {
+  AlertCircleIcon,
+  BellIcon,
+  CloseIcon,
+  GlobeIcon,
+  HomeIcon,
+  OpenExternalIcon,
+  Switch,
+} from '../../ui';
 import {
   LockedToggle,
   PremiumBadge,
-  SettingsButton,
+  SettingsBlock,
   SettingsCard,
   SettingsRow,
   SettingsSegmented,
 } from '../primitives';
 
 const LANGUAGES: ReadonlyArray<{ id: Language; label: string }> = [
-  { id: 'en', label: 'EN' },
-  { id: 'ru', label: 'RU' },
-  { id: 'tr', label: 'TR' },
-  { id: 'ko', label: 'KO' },
-  { id: 'pt', label: 'PT' },
-  { id: 'es', label: 'ES' },
-  { id: 'fr', label: 'FR' },
+  { id: 'en', label: 'English' },
+  { id: 'ru', label: 'Русский' },
+  { id: 'tr', label: 'Türkçe' },
+  { id: 'ko', label: '한국어' },
+  { id: 'pt', label: 'Português' },
+  { id: 'es', label: 'Español' },
+  { id: 'fr', label: 'Français' },
 ];
 
 const REQUEST_LANG_URL = 'https://github.com/zxcloli666/SoundCloud-Desktop/issues/new';
@@ -28,48 +36,24 @@ export const LanguageCard = memo(function LanguageCard() {
   const t = useT();
   const language = useSlice('settings.core', (s) => s?.language ?? 'en');
   return (
-    <SettingsCard
-      title={t('stLanguage')}
-      icon={<GlobeIcon size={17} />}
-      action={
-        <SettingsButton
-          tone="quiet"
-          label="GitHub"
-          onClick={() => void rpc('opener.open_url', { url: REQUEST_LANG_URL }).catch(() => {})}
-        />
-      }
-    >
-      <SettingsRow title={t('stLanguage')} stacked>
+    <SettingsCard title={t('stLanguage')} icon={<GlobeIcon size={17} />}>
+      <SettingsBlock className="set-lang-block">
         <SettingsSegmented
           value={language}
           options={LANGUAGES}
           className="set-lang"
           onChange={(next) => void rpc('settings.patch', { language: next }).catch(() => {})}
         />
-      </SettingsRow>
+        <button
+          type="button"
+          className="set-lang-req"
+          onClick={() => void rpc('opener.open_url', { url: REQUEST_LANG_URL }).catch(() => {})}
+        >
+          <OpenExternalIcon size={12} />
+          <span className="set-truncate">{t('stLanguageRequest')}</span>
+        </button>
+      </SettingsBlock>
     </SettingsCard>
-  );
-});
-
-const StartupPageRow = memo(function StartupPageRow() {
-  const t = useT();
-  const page = useSlice('settings.desktop', (s) => s?.startupPage ?? 'home');
-  const options: ReadonlyArray<{ id: StartupPage; label: string }> = [
-    { id: 'home', label: t('stStartupHome') },
-    { id: 'search', label: t('stStartupSearch') },
-    { id: 'library', label: t('stStartupLibrary') },
-    { id: 'settings', label: t('stStartupSettings') },
-  ];
-  return (
-    <SettingsRow title={t('stStartup')}>
-      <SettingsSegmented
-        value={page}
-        options={options}
-        onChange={(next) =>
-          void rpc('settings.desktop_patch', { startupPage: next }).catch(() => {})
-        }
-      />
-    </SettingsRow>
   );
 });
 
@@ -125,9 +109,28 @@ const AutostartRows = memo(function AutostartRows() {
 
 export const StartupCard = memo(function StartupCard() {
   const t = useT();
+  const page = useSlice('settings.desktop', (s) => s?.startupPage ?? 'home');
+  const options: ReadonlyArray<{ id: StartupPage; label: string }> = [
+    { id: 'home', label: t('stStartupHome') },
+    { id: 'search', label: t('stStartupSearch') },
+    { id: 'library', label: t('stStartupLibrary') },
+    { id: 'settings', label: t('stStartupSettings') },
+  ];
   return (
-    <SettingsCard title={t('stStartup')} icon={<PowerIcon size={17} />}>
-      <StartupPageRow />
+    <SettingsCard
+      title={t('stStartup')}
+      desc={t('stStartupPageDesc')}
+      icon={<HomeIcon size={17} />}
+      action={
+        <SettingsSegmented
+          value={page}
+          options={options}
+          onChange={(next) =>
+            void rpc('settings.desktop_patch', { startupPage: next }).catch(() => {})
+          }
+        />
+      }
+    >
       <AutostartRows />
     </SettingsCard>
   );
@@ -145,6 +148,7 @@ export const CloseButtonCard = memo(function CloseButtonCard() {
   return (
     <SettingsCard
       title={t('stCloseButton')}
+      desc={t('stCloseButtonDesc')}
       info={
         trayAvailable
           ? active === 'tray'
@@ -152,9 +156,8 @@ export const CloseButtonCard = memo(function CloseButtonCard() {
             : t('stCloseQuitHint')
           : undefined
       }
-      icon={<PowerIcon size={17} />}
-    >
-      <SettingsRow title={t('stCloseButton')}>
+      icon={<CloseIcon size={17} />}
+      action={
         <SettingsSegmented
           value={active}
           options={options}
@@ -162,7 +165,8 @@ export const CloseButtonCard = memo(function CloseButtonCard() {
             void rpc('settings.desktop_patch', { closeAction: next }).catch(() => {})
           }
         />
-      </SettingsRow>
+      }
+    >
       {!trayAvailable && (
         <div className="set-notice">
           <span className="set-notice__icon">

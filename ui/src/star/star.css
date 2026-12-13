@@ -69,6 +69,17 @@
 
 @container star (max-width: 860px) {
   .sp-wrap {
+    padding: 0 20px 24px;
+  }
+
+  .sp-layout {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+}
+
+@container star (max-width: 680px) {
+  .sp-wrap {
     padding: 0 16px 24px;
   }
 

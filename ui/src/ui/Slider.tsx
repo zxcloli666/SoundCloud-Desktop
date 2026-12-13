@@ -24,9 +24,14 @@ export type SliderProps = {
   title?: string;
   dataUi?: string;
   className?: string;
+  formatTip?: ((value: number) => string) | null;
   onChange: (value: number) => void;
   onDoubleClick?: () => void;
 };
+
+function defaultFormatTip(value: number): string {
+  return `${Math.round(value)}%`;
+}
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -65,6 +70,7 @@ export const Slider = memo(function Slider({
   title,
   dataUi = 'slider',
   className,
+  formatTip = defaultFormatTip,
   onChange,
   onDoubleClick,
 }: SliderProps) {
@@ -97,11 +103,11 @@ export const Slider = memo(function Slider({
         if (vertical) thumbRef.current.style.bottom = pct;
         else thumbRef.current.style.left = pct;
       }
-      if (tipRef.current) {
-        tipRef.current.textContent = `${Math.round(next)}%`;
+      if (tipRef.current && formatTip) {
+        tipRef.current.textContent = formatTip(next);
       }
     },
-    [min, span, vertical, warnAbove],
+    [formatTip, min, span, vertical, warnAbove],
   );
 
   useEffect(() => {
@@ -220,7 +226,7 @@ export const Slider = memo(function Slider({
         })}
       </div>
       <div ref={thumbRef} className="ui-slider__thumb">
-        <span ref={tipRef} className="ui-slider__tip" />
+        {formatTip && <span ref={tipRef} className="ui-slider__tip" aria-hidden="true" />}
       </div>
     </div>
   );

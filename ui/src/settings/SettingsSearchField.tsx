@@ -3,13 +3,17 @@ import {
   memo,
   type RefObject,
   useCallback,
+  useEffect,
   useImperativeHandle,
+  useRef,
   useState,
 } from 'react';
 import { rpc } from '../core';
 import { useT } from '../i18n';
 import { CloseIcon, SearchIcon } from '../ui';
 import { RESULTS_ID, type SearchPaneHandle } from './SettingsSearch';
+
+const IS_MAC = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform);
 
 export type SearchFieldHandle = {
   clear: () => void;
@@ -24,6 +28,7 @@ export const SearchField = memo(function SearchField({
 }) {
   const t = useT();
   const [value, setValue] = useState('');
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const sendQuery = (next: string) => {
     const voiceBtn = document.querySelector('[data-ui="voice-mic"]');
@@ -37,6 +42,19 @@ export const SearchField = memo(function SearchField({
   }, []);
 
   useImperativeHandle(fieldRef, () => ({ clear }), [clear]);
+
+  useEffect(() => {
+    const handler = (event: globalThis.KeyboardEvent) => {
+      if (event.code !== 'KeyF' || !(event.ctrlKey || event.metaKey)) return;
+      if (event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    };
+    window.addEventListener('keydown', handler, true);
+    return () => window.removeEventListener('keydown', handler, true);
+  }, []);
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
@@ -56,62 +74,47 @@ export const SearchField = memo(function SearchField({
   };
 
   return (
-    <div
-      data-ui="settings-search"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
-        height: 36,
-        padding: '0 10px',
-        border: '1px solid var(--set-line)',
-        borderRadius: 10,
-        background: 'var(--set-well)',
-      }}
-    >
-      <span style={{ color: 'rgb(var(--ink) / 0.45)', display: 'flex', flex: 'none' }}>
+    <div data-ui="settings-search" className="set-search">
+      <span className="set-search__icon" aria-hidden="true">
         <SearchIcon size={14} />
       </span>
       <input
+        ref={inputRef}
         type="text"
         role="combobox"
         aria-expanded={value.trim().length > 0}
         aria-controls={RESULTS_ID}
+        aria-label={t('stSearchPlaceholder')}
         value={value}
         placeholder={t('stSearchPlaceholder')}
+        spellCheck={false}
+        autoComplete="off"
+        className="set-search__input"
         onChange={(e) => {
           const next = e.target.value;
           setValue(next);
           sendQuery(next);
         }}
         onKeyDown={onKeyDown}
-        style={{
-          minWidth: 0,
-          flex: 1,
-          border: 0,
-          background: 'transparent',
-          color: 'rgb(var(--ink) / 0.92)',
-          fontSize: 13,
-          outline: 'none',
-        }}
       />
-      {value && (
+      {value ? (
         <button
           type="button"
           data-ui="settings-search-clear"
           aria-label={t('stSearchClear')}
-          onClick={clear}
-          style={{
-            border: 0,
-            background: 'transparent',
-            color: 'rgb(var(--ink) / 0.5)',
-            cursor: 'pointer',
-            padding: 2,
-            display: 'flex',
+          className="set-search__clear"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            clear();
+            inputRef.current?.focus();
           }}
         >
           <CloseIcon size={12} />
         </button>
+      ) : (
+        <kbd className="set-search__kbd" data-ui="kbd">
+          {IS_MAC ? '⌘ F' : 'Ctrl F'}
+        </kbd>
       )}
     </div>
   );

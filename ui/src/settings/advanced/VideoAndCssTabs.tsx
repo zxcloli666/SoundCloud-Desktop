@@ -1,15 +1,17 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import { useLang, useT } from '../../i18n';
-import { AlertCircleIcon, BracesIcon, Switch } from '../../ui';
 import {
-  SettingsBlock,
-  SettingsButton,
-  SettingsCard,
-  SettingsChip,
-  SettingsRow,
-} from '../primitives';
+  AlertCircleIcon,
+  BracesIcon,
+  FileTextIcon,
+  SparklesIcon,
+  Switch,
+  TrashIcon,
+} from '../../ui';
+import { SettingsButton, SettingsCard, SettingsChip } from '../primitives';
 import { CustomCssAssets } from './CustomCssAssets';
+import './CustomCss.css';
 
 const DEBOUNCE_MS = 300;
 
@@ -36,6 +38,7 @@ const HOOKS = [
   'tab',
   'chip',
   'hero',
+  'tray',
 ] as const;
 
 const VARS = [
@@ -51,6 +54,10 @@ const VARS = [
 const EXAMPLE_CSS = `:root {
   --color-accent: #8b5cf6 !important;
   --bg-primary: #0b0614 !important;
+}
+
+[data-ui="sidebar"] {
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.08), transparent);
 }
 
 [data-ui="card"] {
@@ -133,6 +140,7 @@ export const CustomCssTab = memo(function CustomCssTab() {
   const rescueKeys = IS_MAC ? ['⌘', '⌥', '⇧', 'C'] : ['Ctrl', 'Alt', 'Shift', 'C'];
   const lineCount = draft ? draft.split('\n').length : 0;
   const guideUrl = lang === 'ru' ? CSS_GUIDE_RU : CSS_GUIDE_EN;
+  const live = enabled && !suppressed;
 
   return (
     <SettingsCard
@@ -142,20 +150,6 @@ export const CustomCssTab = memo(function CustomCssTab() {
       action={
         <div className="set-inline-row">
           {suppressed && <SettingsChip tone="warn">{t('stCssSafeMode')}</SettingsChip>}
-          {draft.trim() && (
-            <SettingsChip tone={enabled && !suppressed ? 'ok' : undefined}>
-              {enabled && !suppressed ? t('stCssLive') : t('stCssOff')}
-            </SettingsChip>
-          )}
-          {draft ? (
-            <SettingsButton tone="quiet" label={t('clear')} onClick={() => commitNow('')} />
-          ) : (
-            <SettingsButton
-              tone="quiet"
-              label={t('stCssExample')}
-              onClick={() => commitNow(EXAMPLE_CSS)}
-            />
-          )}
           <Switch
             checked={enabled}
             label={t('stCssTitle')}
@@ -166,85 +160,118 @@ export const CustomCssTab = memo(function CustomCssTab() {
         </div>
       }
     >
-      <SettingsBlock>
-        <textarea
-          ref={editorRef}
-          value={draft}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          autoComplete="off"
-          placeholder={'[data-ui="sidebar"] {\n  background: rgba(255, 85, 0, 0.06);\n}'}
-          className="set-textarea"
-          onChange={(e) => scheduleSave(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Tab' && !e.shiftKey) {
-              e.preventDefault();
-              insert('  ');
-            }
-          }}
-        />
-        <div className="set-inline-row" style={{ justifyContent: 'space-between', marginTop: 6 }}>
-          <span className="set-muted">{t('stCssLines', { count: lineCount })}</span>
-          {blockedCount > 0 && (
-            <span
-              className="set-inline-row"
-              style={{ gap: 5, color: 'rgb(var(--warn))', fontSize: 12 }}
-            >
-              <AlertCircleIcon size={13} />
-              <span>{t('stCssBlocked', { count: blockedCount })}</span>
-            </span>
-          )}
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
-          <div className="set-inline-row">
-            <span className="set-muted" style={{ minWidth: 80 }}>
-              {t('stCssHooks')}
-            </span>
-            {HOOKS.map((hook) => (
-              <button
-                key={hook}
-                type="button"
-                className="sound-mini-btn set-mono"
-                onClick={() => insert(`[data-ui="${hook}"] `)}
-              >
-                {hook}
-              </button>
-            ))}
+      <div className="set-css-main">
+        <div className="set-css-editor">
+          <div className="set-css-editor__head">
+            <div className="set-css-editor__file">
+              <span className="set-css-editor__name">custom.css</span>
+              {draft.trim() && (
+                <span className={live ? 'set-css-pill is-live' : 'set-css-pill'}>
+                  <span className="set-css-pill__dot" aria-hidden="true" />
+                  {live ? t('stCssLive') : t('stCssOff')}
+                </span>
+              )}
+            </div>
+            <div className="set-css-editor__acts">
+              {!draft.trim() && (
+                <button
+                  type="button"
+                  className="set-css-head-btn"
+                  onClick={() => commitNow(EXAMPLE_CSS)}
+                >
+                  <SparklesIcon size={12} />
+                  <span>{t('stCssExample')}</span>
+                </button>
+              )}
+              {draft && (
+                <button type="button" className="set-css-head-btn" onClick={() => commitNow('')}>
+                  <TrashIcon size={12} />
+                  <span>{t('clear')}</span>
+                </button>
+              )}
+            </div>
           </div>
-          <div className="set-inline-row">
-            <span className="set-muted" style={{ minWidth: 80 }}>
-              {t('stCssVars')}
-            </span>
-            {VARS.map((v) => (
-              <button
-                key={v}
-                type="button"
-                className="sound-mini-btn set-mono"
-                onClick={() => insert(`var(${v})`)}
-              >
-                {v}
-              </button>
-            ))}
+          <textarea
+            ref={editorRef}
+            value={draft}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            autoComplete="off"
+            placeholder={'[data-ui="sidebar"] {\n  background: rgba(255, 85, 0, 0.06);\n}'}
+            className="set-css-editor__area"
+            onChange={(e) => scheduleSave(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Tab' && !e.shiftKey) {
+                e.preventDefault();
+                insert('  ');
+              }
+            }}
+          />
+          <div className="set-css-editor__foot">
+            <span className="set-css-editor__lines">{t('stCssLines', { count: lineCount })}</span>
+            {blockedCount > 0 && (
+              <span className="set-css-editor__warn">
+                <AlertCircleIcon size={12} />
+                <span className="set-truncate">{t('stCssBlocked', { count: blockedCount })}</span>
+              </span>
+            )}
           </div>
         </div>
-      </SettingsBlock>
+
+        <div className="set-css-ref">
+          <div className="set-css-ref__row">
+            <span className="set-css-ref__label">{t('stCssHooks')}</span>
+            <div className="set-css-ref__chips">
+              {HOOKS.map((hook) => (
+                <button
+                  key={hook}
+                  type="button"
+                  className="set-css-chip"
+                  onClick={() => insert(`[data-ui="${hook}"] `)}
+                >
+                  {hook}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="set-css-ref__row">
+            <span className="set-css-ref__label">{t('stCssVars')}</span>
+            <div className="set-css-ref__chips">
+              {VARS.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className="set-css-chip"
+                  onClick={() => insert(`var(${v})`)}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
 
       <CustomCssAssets />
 
-      <SettingsRow title={t('stCssRescue')}>
-        <div className="set-inline-row">
-          {rescueKeys.map((k) => (
-            <kbd key={k} data-ui="kbd" className="set-kbd">
-              {k}
-            </kbd>
-          ))}
-          <SettingsButton
-            label={t('stCssGuide')}
-            onClick={() => void rpc('opener.open_url', { url: guideUrl }).catch(() => {})}
-          />
-        </div>
-      </SettingsRow>
+      <div className="set-row set-css-rescue">
+        <p className="set-css-rescue__text">
+          <span>{t('stCssRescue')}</span>
+          <span className="set-css-rescue__keys">
+            {rescueKeys.map((k) => (
+              <kbd key={k} data-ui="kbd" className="set-kbd">
+                {k}
+              </kbd>
+            ))}
+          </span>
+        </p>
+        <SettingsButton
+          icon={<FileTextIcon size={13} />}
+          label={t('stCssGuide')}
+          onClick={() => void rpc('opener.open_url', { url: guideUrl }).catch(() => {})}
+        />
+      </div>
     </SettingsCard>
   );
 });

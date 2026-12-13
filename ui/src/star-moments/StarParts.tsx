@@ -1,7 +1,7 @@
 import { memo, type ReactNode, useEffect, useRef } from 'react';
 import { useSlice } from '../core';
 import type { PayIntent, PayTenure, PayYearOffer } from '../core/gen/rpc';
-import { type MessageKey, useT } from '../i18n';
+import { type MessageKey, selectPluralKey, useLang, useT } from '../i18n';
 import { openStar } from '../star';
 import { CloseIcon, StarIcon } from '../ui';
 import { formatPayText } from './payText';
@@ -84,10 +84,18 @@ export const StarTierBadge = memo(function StarTierBadge({ tier }: { tier: numbe
 
 export const LostStreak = memo(function LostStreak({ tenure }: { tenure: PayTenure }) {
   const t = useT();
+  const lang = useLang();
+  const monthsKey = selectPluralKey(
+    lang,
+    tenure.months,
+    'starTenureMonthsOne',
+    'starTenureMonthsFew',
+    'starTenureMonths',
+  );
   return (
     <div className="sm-streak">
       <div className="sm-streak__row">
-        <span className="sm-streak__months">{t('starTenureMonths', { count: tenure.months })}</span>
+        <span className="sm-streak__months">{t(monthsKey, { count: tenure.months })}</span>
         <span className="sm-streak__lost">{t('starMomentStreakLost')}</span>
       </div>
       <div className="sm-streak__track">

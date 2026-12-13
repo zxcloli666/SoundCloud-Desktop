@@ -87,6 +87,8 @@ export const discoverKo = {
   starOfferTake: '{price}에 시작',
   starTenureReached: '새 연속 레벨',
   starTenureMonths: '{count}개월 연속',
+  starTenureMonthsOne: '{count}개월 연속',
+  starTenureMonthsFew: '{count}개월 연속',
   starTenureTier0: '불씨',
   starTenureTier1: '빛',
   starTenureTier2: '불꽃',

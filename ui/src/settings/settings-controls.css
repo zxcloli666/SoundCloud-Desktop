@@ -150,12 +150,44 @@
 
 .set-row--stacked .set-row__ctrl {
   margin-left: 0;
-  justify-content: stretch;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   width: 100%;
 }
 
 .set-block {
   padding: 14px 0;
+}
+
+.set-lang-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.set-lang-req {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--ink) / 0.45);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+.set-lang-req:hover {
+  color: rgb(var(--ink));
+}
+
+.set-lang-req svg {
+  flex: none;
 }
 
 .set-seg {
@@ -193,7 +225,7 @@
   justify-content: center;
   gap: 6px;
   height: 28px;
-  padding: 0 11px;
+  padding: 0 12px;
   border: 0;
   border-radius: 8px;
   background: transparent;

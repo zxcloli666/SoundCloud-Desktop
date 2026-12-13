@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import { type MessageKey, useT } from '../i18n';
+import { type MessageKey, selectPluralKey, useLang, useT } from '../i18n';
 import { Avatar, imageProxyUrl, SafeImg, TriangleAlertIcon } from '../ui';
 import { methodTitleKey, passDate, tierLabelKey } from './format';
 import { StarBadge } from './StarBadge';
@@ -162,11 +162,19 @@ export const MemberCard = memo(function MemberCard() {
 
 export const TenureCard = memo(function TenureCard() {
   const t = useT();
+  const lang = useLang();
   const tenure = useSlice('pay.subscription', (s) => s?.tenure ?? null);
   if (!tenure) return null;
 
   const maxed = tenure.next_tier === null;
   const stroke = maxed ? '#fcd34d' : 'var(--color-accent)';
+  const monthsKey = selectPluralKey(
+    lang,
+    tenure.months,
+    'starTenureMonthsOne',
+    'starTenureMonthsFew',
+    'starTenureMonths',
+  );
 
   return (
     <StarPanel data-ui="star-tenure" className="sp-tenure">
@@ -199,7 +207,7 @@ export const TenureCard = memo(function TenureCard() {
       </div>
       <div className="sp-tenure__body">
         <div className="sp-label sp-label--inline">{t('spTenureTitle')}</div>
-        <div className="sp-tenure__months">{t('starTenureMonths', { count: tenure.months })}</div>
+        <div className="sp-tenure__months">{t(monthsKey, { count: tenure.months })}</div>
         <div className="sp-tenure__next">
           {maxed
             ? t(tenureTierKey(tenure.tier))

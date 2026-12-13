@@ -133,7 +133,6 @@ export const MicrophonesCard = memo(function MicrophonesCard() {
         <div>
           <SettingsSegmented<VoiceListenMode>
             value={mics.mode}
-            full
             options={[
               { id: 'chosen', label: t('vsMicsModeChosen') },
               { id: 'where_i_speak', label: t('vsMicsModeWhereISpeak') },
@@ -161,18 +160,15 @@ export const MicrophonesCard = memo(function MicrophonesCard() {
           <span className="vs-block__text">
             <span className="vs-block__title">{t('vsMicsEcho')}</span>
           </span>
-          <div style={{ width: 216 }}>
-            <SettingsSegmented<VoiceEchoMode>
-              value={mics.echo}
-              full
-              options={[
-                { id: 'auto', label: t('vsMicsEchoAuto') },
-                { id: 'on', label: t('vsMicsEchoOn') },
-                { id: 'off', label: t('vsMicsEchoOff') },
-              ]}
-              onChange={(echo) => void rpc('voice.patch', { echo }).catch(() => {})}
-            />
-          </div>
+          <SettingsSegmented<VoiceEchoMode>
+            value={mics.echo}
+            options={[
+              { id: 'auto', label: t('vsMicsEchoAuto') },
+              { id: 'on', label: t('vsMicsEchoOn') },
+              { id: 'off', label: t('vsMicsEchoOff') },
+            ]}
+            onChange={(echo) => void rpc('voice.patch', { echo }).catch(() => {})}
+          />
         </div>
       </div>
     </SettingsCard>

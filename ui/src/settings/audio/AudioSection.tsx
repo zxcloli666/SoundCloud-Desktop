@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type {
   LyricsHighlight,
@@ -7,9 +7,24 @@ import type {
   SkipStuckAfterSec,
 } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { AudioLinesIcon, HeadphonesIcon, Switch, VolumeIcon } from '../../ui';
-import { SettingsBlock, SettingsCard, SettingsRow, SettingsSegmented } from '../primitives';
+import {
+  AudioLinesIcon,
+  HeadphonesIcon,
+  RefreshIcon,
+  SpeakerIcon,
+  Switch,
+  VolumeIcon,
+} from '../../ui';
+import {
+  SettingsBlock,
+  SettingsButton,
+  SettingsCard,
+  SettingsChip,
+  SettingsRow,
+  SettingsSegmented,
+} from '../primitives';
 import { SoundCard } from './AudioSoundCard';
+import './AudioDeviceCard.css';
 
 const EMPTY_SINKS: PlayerSink[] = [];
 
@@ -49,10 +64,10 @@ const PlaybackCard = memo(function PlaybackCard() {
           value={String(skipStuck)}
           options={[
             { id: '0', label: t('stCrossfadeOff') },
-            { id: '10', label: '10 s' },
-            { id: '20', label: '20 s' },
-            { id: '30', label: '30 s' },
-            { id: '60', label: '60 s' },
+            { id: '10', label: t('stSkipStuckSeconds', { count: 10 }) },
+            { id: '20', label: t('stSkipStuckSeconds', { count: 20 }) },
+            { id: '30', label: t('stSkipStuckSeconds', { count: 30 }) },
+            { id: '60', label: t('stSkipStuckSeconds', { count: 60 }) },
           ]}
           onChange={(v) =>
             void rpc('settings.patch', {
@@ -127,11 +142,17 @@ const LyricsCard = memo(function LyricsCard() {
 
 const DeviceOption = memo(function DeviceOption({
   label,
+  sub,
+  tag,
+  isDefaultRow,
   active,
   disabled,
   onSelect,
 }: {
   label: string;
+  sub?: string;
+  tag?: string;
+  isDefaultRow?: boolean;
   active: boolean;
   disabled: boolean;
   onSelect: () => void;
@@ -142,13 +163,20 @@ const DeviceOption = memo(function DeviceOption({
       role="radio"
       aria-checked={active}
       disabled={disabled}
-      className="set-radio-row"
+      className="set-device-row"
       onClick={onSelect}
     >
       <span className="set-radio-ring" aria-hidden="true">
         {active && <span className="set-radio-dot" />}
       </span>
-      <span className="set-radio-label">{label}</span>
+      <span className="set-device-icon" aria-hidden="true">
+        {isDefaultRow ? <VolumeIcon size={14} level={100} /> : <SpeakerIcon size={14} />}
+      </span>
+      <span className="set-device-text">
+        <span className="set-device-name">{label}</span>
+        {sub && <span className="set-device-sub">{sub}</span>}
+      </span>
+      {tag && <SettingsChip tone={active ? 'accent' : undefined}>{tag}</SettingsChip>}
     </button>
   );
 });
@@ -158,9 +186,13 @@ const AudioDeviceCard = memo(function AudioDeviceCard() {
   const devices = useSlice('player.output', (o) => o?.devices ?? EMPTY_SINKS);
   const selected = useSlice('player.output', (o) => o?.selected ?? null);
   const switching = useSlice('ui.settings_actions', (a) => a?.outputSwitching ?? false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const refresh = useCallback(() => {
-    void rpc('output.list').catch(() => {});
+    setRefreshing(true);
+    void rpc('output.list')
+      .catch(() => {})
+      .finally(() => setRefreshing(false));
   }, []);
 
   useEffect(() => {
@@ -169,20 +201,36 @@ const AudioDeviceCard = memo(function AudioDeviceCard() {
     return () => window.removeEventListener('focus', refresh);
   }, [refresh]);
 
-  if (devices.length === 0) return null;
+  const activeName = selected ?? devices.find((d) => d.isActive)?.name ?? null;
+  const defaultSink = devices.find((d) => d.isDefault);
 
   const choose = (device: string | null) => {
-    if (switching || selected === device) return;
+    if (switching || activeName === device) return;
     void rpc('ui.settings_set_output', { device }).catch(() => {});
   };
 
   return (
-    <SettingsCard title={t('stAudioDevice')} icon={<VolumeIcon size={17} level={100} />}>
+    <SettingsCard
+      title={t('stAudioDevice')}
+      desc={t('stAudioDeviceDesc')}
+      icon={<VolumeIcon size={17} level={100} />}
+      action={
+        <SettingsButton
+          tone="quiet"
+          icon={<RefreshIcon size={13} />}
+          label={t('stAudioDeviceRefresh')}
+          disabled={refreshing || switching}
+          onClick={refresh}
+        />
+      }
+    >
       <SettingsBlock>
-        <div role="radiogroup" aria-label={t('stAudioDevice')} className="set-radio-list">
+        <div role="radiogroup" aria-label={t('stAudioDevice')} className="set-device-list">
           <DeviceOption
             label={t('stAudioDeviceDefault')}
-            active={selected === null}
+            sub={defaultSink ? defaultSink.description || defaultSink.name : undefined}
+            isDefaultRow
+            active={activeName === null}
             disabled={switching}
             onSelect={() => choose(null)}
           />
@@ -190,7 +238,8 @@ const AudioDeviceCard = memo(function AudioDeviceCard() {
             <DeviceOption
               key={dev.name}
               label={dev.description || dev.name}
-              active={selected === dev.name}
+              tag={dev.isDefault ? t('stAudioDeviceSystemTag') : undefined}
+              active={activeName === dev.name}
               disabled={switching}
               onSelect={() => choose(dev.name)}
             />

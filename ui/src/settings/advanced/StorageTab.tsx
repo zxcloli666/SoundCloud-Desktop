@@ -2,17 +2,28 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { CacheClearKind } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { DatabaseIcon, DownloadIcon, Meter, Switch, useFormatBytes } from '../../ui';
+import {
+  DatabaseIcon,
+  DownloadIcon,
+  GaugeIcon,
+  LoaderIcon,
+  Meter,
+  Switch,
+  TrashIcon,
+  useFormatBytes,
+} from '../../ui';
 import {
   SettingsBlock,
   SettingsButton,
   SettingsCard,
   SettingsChip,
+  SettingsInfo,
   SettingsRow,
 } from '../primitives';
 import { AudioLimitSlider, ImageLimitSlider, VideoLimitSlider } from './CacheLimitSliders';
 import { SoundForgeCard } from './SoundForgeCard';
 import { StorageLocationCard } from './StorageLocationCard';
+import './AdvancedCards.css';
 
 const CACHE_SHADES = [1, 0.62, 0.38, 0.2] as const;
 
@@ -162,41 +173,54 @@ const CacheCard = memo(function CacheCard() {
   ];
 
   return (
-    <SettingsCard
-      title={t('stCacheTitle')}
-      icon={<DatabaseIcon size={17} />}
-      action={<SettingsChip>{t('stCacheTotal', { size: formatBytes(totalBytes) })}</SettingsChip>}
-    >
-      <CacheUsageBar />
-      {rows.map((row) => (
-        <SettingsRow
-          key={row.kind}
-          title={
-            <span className="set-inline-row" style={{ gap: 8 }}>
+    <>
+      <SettingsCard
+        title={t('stCacheTitle')}
+        icon={<DatabaseIcon size={17} />}
+        action={<SettingsChip>{t('stCacheTotal', { size: formatBytes(totalBytes) })}</SettingsChip>}
+      >
+        <CacheUsageBar />
+        {rows.map((row) => {
+          const isClearing = clearing === row.kind;
+          return (
+            <div key={row.kind} data-ui="settings-row" className="set-row set-cache-row">
               <span
-                className="set-dot"
-                style={{ background: 'var(--color-accent)', opacity: row.shade }}
+                className="set-cache-row__dot"
+                style={{ opacity: row.shade }}
+                aria-hidden="true"
               />
-              <span>{row.title}</span>
-            </span>
-          }
-          info={row.info}
-          value={formatBytes(row.bytes)}
-        >
-          <SettingsButton
-            tone="erase"
-            label={t('stCacheClear')}
-            disabled={clearing !== null || row.bytes === 0}
-            onClick={() => clear(row.kind)}
-          />
-        </SettingsRow>
-      ))}
-      <CacheLikesRow />
-      <HoverPreloadRow />
-      <AudioLimitSlider />
-      <ImageLimitSlider />
-      <VideoLimitSlider />
-    </SettingsCard>
+              <span className="set-cache-row__name">
+                <span className="set-truncate">{row.title}</span>
+                {row.info && <SettingsInfo text={row.info} />}
+              </span>
+              <span className="set-cache-row__size">{formatBytes(row.bytes)}</span>
+              <button
+                type="button"
+                className="set-btn set-cache-row__btn"
+                data-tone="erase"
+                disabled={clearing !== null || row.bytes === 0}
+                title={t('stCacheClear')}
+                aria-label={`${t('stCacheClear')}: ${row.title}`}
+                onClick={() => clear(row.kind)}
+              >
+                {isClearing ? (
+                  <LoaderIcon size={14} className="ap-spin" />
+                ) : (
+                  <TrashIcon size={14} />
+                )}
+              </button>
+            </div>
+          );
+        })}
+        <CacheLikesRow />
+        <HoverPreloadRow />
+      </SettingsCard>
+      <SettingsCard title={t('stCacheLimits')} icon={<GaugeIcon size={17} />}>
+        <AudioLimitSlider />
+        <ImageLimitSlider />
+        <VideoLimitSlider />
+      </SettingsCard>
+    </>
   );
 });
 

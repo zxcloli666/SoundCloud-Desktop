@@ -50,23 +50,28 @@ const StreamQualityRow = memo(function StreamQualityRow() {
 
   return (
     <SettingsRow
-      title={t('stStreamQuality')}
-      desc={!isPremium ? `${tierDesc} · ${t('stQualityLocked')}` : tierDesc}
+      title={
+        <>
+          <span>{t('stStreamQuality')}</span>
+          {playingQuality && (
+            <span
+              className="set-inline-row"
+              style={{ gap: 5, marginLeft: 4 }}
+              title={t('stQualityNow')}
+            >
+              <SettingsChip>{playingQuality.toUpperCase()}</SettingsChip>
+              {playingSource === 'storage' && (
+                <SettingsChip tone="ok">{t('stQualityCdn')}</SettingsChip>
+              )}
+            </span>
+          )}
+        </>
+      }
       info={
         <div>
           <div>{tierDesc}</div>
           {!isPremium && <div style={{ marginTop: 6 }}>{t('stQualityLocked')}</div>}
         </div>
-      }
-      value={
-        playingQuality ? (
-          <span className="set-inline-row" style={{ gap: 5 }} title={t('stQualityNow')}>
-            <SettingsChip>{playingQuality.toUpperCase()}</SettingsChip>
-            {playingSource === 'storage' && (
-              <SettingsChip tone="ok">{t('stQualityCdn')}</SettingsChip>
-            )}
-          </span>
-        ) : undefined
       }
     >
       <SettingsSegmented
@@ -104,7 +109,7 @@ const CrossfadeRows = memo(function CrossfadeRows() {
         desc={sec > 0 ? t('stCrossfadeDesc', { count: sec }) : undefined}
         value={
           <SettingsChip tone={sec > 0 ? 'accent' : undefined}>
-            {sec > 0 ? `${sec} s` : t('stCrossfadeOff')}
+            {sec > 0 ? t('stSkipStuckSeconds', { count: sec }) : t('stCrossfadeOff')}
           </SettingsChip>
         }
         stacked

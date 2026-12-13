@@ -5,14 +5,9 @@ import { type MessageKey, useLang, useT } from '../../i18n';
 import { VerdictIcon } from '../../net-check/VerdictIcon';
 import { openStar } from '../../star';
 import { ActivityIcon, LoaderIcon, LockIcon, PowerIcon, UsersIcon, usePerfGates } from '../../ui';
-import {
-  SettingsBlock,
-  SettingsButton,
-  SettingsCard,
-  SettingsChip,
-  SettingsRow,
-} from '../primitives';
+import { SettingsBlock, SettingsButton, SettingsCard } from '../primitives';
 import { CallMesh } from './CallMesh';
+import './AdvancedCards.css';
 
 const CALL_STATUS_KEYS: Record<CallStatus['kind'], MessageKey> = {
   disabled: 'stCallStatusDisabled',
@@ -24,9 +19,12 @@ const CALL_STATUS_KEYS: Record<CallStatus['kind'], MessageKey> = {
 
 function formatCheckedTime(ms: number, lang: string): string {
   try {
-    return new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(
-      new Date(ms),
-    );
+    return new Intl.DateTimeFormat(lang, {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(ms));
   } catch {
     return new Date(ms).toLocaleTimeString();
   }
@@ -43,19 +41,6 @@ const NetCheckCard = memo(function NetCheckCard() {
   const checkedAtMs = useSlice('ui.netcheck', (s) => s?.checkedAtMs ?? null);
 
   const showResult = running || hasReport;
-  const tone =
-    verdict === 'ok' || verdict === 'backupDown' || verdict === 'relayOnly'
-      ? 'ok'
-      : verdict === 'checking' ||
-          verdict === 'partial' ||
-          verdict === 'cut' ||
-          verdict === 'dns' ||
-          verdict === 'timeout'
-        ? 'warn'
-        : showResult
-          ? 'bad'
-          : undefined;
-
   const displayTitle = running
     ? t('stNetCheckChecking')
     : hasReport && title
@@ -89,21 +74,15 @@ const NetCheckCard = memo(function NetCheckCard() {
         </div>
       }
     >
-      <SettingsRow
-        title={
-          <span className="set-inline-row" style={{ gap: 8 }}>
-            {showResult && <VerdictIcon verdict={verdict} size={15} />}
-            <span>{displayTitle}</span>
+      <div className="set-row set-net-row">
+        {showResult && <VerdictIcon verdict={verdict} size={14} />}
+        <span className="set-net-row__title">{displayTitle}</span>
+        {!running && settled && checkedAtMs !== null && (
+          <span className="set-net-row__time">
+            {t('ncCheckedAt', { time: formatCheckedTime(checkedAtMs, lang) })}
           </span>
-        }
-        desc={
-          !running && settled && checkedAtMs !== null
-            ? t('ncCheckedAt', { time: formatCheckedTime(checkedAtMs, lang) })
-            : undefined
-        }
-      >
-        {showResult && <SettingsChip tone={tone}>{displayTitle}</SettingsChip>}
-      </SettingsRow>
+        )}
+      </div>
     </SettingsCard>
   );
 });
@@ -111,14 +90,13 @@ const NetCheckCard = memo(function NetCheckCard() {
 const CallProxyCard = memo(function CallProxyCard() {
   const t = useT();
   const perf = usePerfGates();
-  const available = useSlice('call.state', (c) => c?.available ?? false);
-  const enabled = useSlice('call.state', (c) => c?.enabled ?? false);
-  const status = useSlice('call.state', (c) => c?.status ?? { kind: 'disabled' as const });
+  const state = useSlice('call.state', (c) => c);
   const isPremium = useSlice('auth.session', (s) => s?.premium ?? false);
   const [busy, setBusy] = useState(false);
 
-  if (!available) return null;
+  if (!state) return null;
 
+  const { enabled, status } = state;
   const live = status.kind === 'active';
   const working = status.kind === 'connecting' || status.kind === 'provisioning';
   const locked = enabled && !isPremium;
