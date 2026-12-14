@@ -1236,24 +1236,6 @@
     "respuestas solo en texto",
     "que no hable"
   ],
-  "voice.speak.server": [
-    "voz en la nube",
-    "síntesis de voz en el servidor",
-    "no descargar el modelo de voz",
-    "voz sin descarga",
-    "tts en línea",
-    "generar la voz en remoto"
-  ],
-  "voice.chat.title": [
-    "hablar con loli",
-    "charlar con loli",
-    "chat con ia",
-    "pregúntale lo que sea",
-    "chatbot",
-    "llm",
-    "red neuronal",
-    "charla casual"
-  ],
   "voice.chat.toggle": [
     "apagar la charla",
     "desactivar la ia",
@@ -1543,5 +1525,29 @@
   "settings.miniPlayerGameAnimations": [
     "pausar animaciones en modo juego",
     "cpu modo juego"
+  ],
+  "voice.mode.title": [
+    "modo de voz",
+    "todo en el servidor",
+    "voz en el pc",
+    "sin descargas",
+    "modo local",
+    "modelo propio"
+  ],
+  "voice.mode.qwen": [
+    "qwen local",
+    "descargar modelo qwen",
+    "llm sin conexion",
+    "gpu vram",
+    "llama server",
+    "ia en mi pc"
+  ],
+  "voice.mode.endpoint": [
+    "endpoint propio",
+    "clave api openai",
+    "claude anthropic",
+    "ollama lm studio",
+    "openrouter",
+    "url base propia"
   ]
 }

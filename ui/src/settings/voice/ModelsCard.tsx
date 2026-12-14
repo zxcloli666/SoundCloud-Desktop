@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo, type ReactNode, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { VoiceModelId, VoiceModelInfo } from '../../core/gen/rpc';
 import { type MessageKey, useT } from '../../i18n';
@@ -14,7 +14,7 @@ import { VxBrain, VxDrive, VxEar } from '../../voice/icons';
 import { VOICES } from '../../voice/voices';
 import { SettingsButton, SettingsCard } from '../primitives';
 import { VoiceEmpty, VoicePill } from './Block';
-import { CpuIcon, LanguagesIcon, RotateCcwIcon, SpeakerIcon } from './voiceIcons';
+import { ChevronDownIcon, CpuIcon, LanguagesIcon, RotateCcwIcon, SpeakerIcon } from './voiceIcons';
 
 const EMPTY_MODELS: VoiceModelInfo[] = [];
 
@@ -48,6 +48,10 @@ function modelLabel(
     return t('vsModelsVoice', { name: t(VOICES.moriarty.nameKey) });
   }
   if (model.id === 'qwen-codec') return t('vsModelsNameQwenCodec');
+  if (model.id === 'qwen-llm-2b') return t('vsModeQwenName2b');
+  if (model.id === 'qwen-llm-4b') return t('vsModeQwenName4b');
+  if (model.id === 'qwen-llm-9b') return t('vsModeQwenName9b');
+  if (model.id === 'qwen-llm-27b') return t('vsModeQwenName27b');
   if (
     model.id === 'sherpa-onnx-nemo-transducer-giga-am-v3-russian-2025-12-16' ||
     model.id === 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8'
@@ -58,16 +62,23 @@ function modelLabel(
   return kindKey ? t(kindKey) : model.id;
 }
 
-const ModelsHeaderAction = memo(function ModelsHeaderAction() {
+const ModelsHeaderAction = memo(function ModelsHeaderAction({
+  open,
+  onToggle,
+}: {
+  open: boolean;
+  onToggle: () => void;
+}) {
   const t = useT();
   const bytes = useFormatBytes();
   const summary = useSlice('ui.voice_models_summary', (s) => s);
-  if (!summary) return null;
 
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-      <span className="vs-prog-num">{t('vsModelsOnDisk', { size: bytes(summary.onDisk) })}</span>
-      {summary.missing > 0 && !summary.downloading && (
+      {summary && (
+        <span className="vs-prog-num">{t('vsModelsOnDisk', { size: bytes(summary.onDisk) })}</span>
+      )}
+      {summary && summary.missing > 0 && !summary.downloading && (
         <SettingsButton
           tone="accent"
           icon={<DownloadIcon size={13} />}
@@ -75,6 +86,21 @@ const ModelsHeaderAction = memo(function ModelsHeaderAction() {
           onClick={() => void rpc('ui.voice_download_missing').catch(() => {})}
         />
       )}
+      <SettingsButton
+        icon={
+          <span
+            className="vs-models-toggle"
+            style={{
+              transform: open ? 'rotate(180deg)' : undefined,
+              transition: 'transform 160ms',
+            }}
+          >
+            <ChevronDownIcon size={13} />
+          </span>
+        }
+        label={t(open ? 'vsModelsHide' : 'vsModelsShow')}
+        onClick={onToggle}
+      />
     </span>
   );
 });
@@ -191,22 +217,27 @@ const ModelRow = memo(function ModelRow({ model }: { model: VoiceModelInfo }) {
 export const ModelsCard = memo(function ModelsCard() {
   const t = useT();
   const models = useSlice('voice.models', (m) => m?.models ?? EMPTY_MODELS);
+  const active = useSlice('ui.voice_models_summary', (s) => Boolean(s?.downloading || s?.broken));
+  const [userOpen, setUserOpen] = useState<boolean | null>(null);
+  const open = userOpen ?? active;
 
   return (
     <SettingsCard
       title={t('vsModelsTitle')}
       icon={<VxDrive size={17} />}
-      action={<ModelsHeaderAction />}
+      action={<ModelsHeaderAction open={open} onToggle={() => setUserOpen(!open)} />}
     >
-      {models.length === 0 ? (
-        <VoiceEmpty icon={<VxDrive size={22} />} text={t('vsModelsNone')} />
-      ) : (
-        <div>
-          {models.map((model) => (
-            <ModelRow key={model.id} model={model} />
-          ))}
-        </div>
-      )}
+      {open ? (
+        models.length === 0 ? (
+          <VoiceEmpty icon={<VxDrive size={22} />} text={t('vsModelsNone')} />
+        ) : (
+          <div>
+            {models.map((model) => (
+              <ModelRow key={model.id} model={model} />
+            ))}
+          </div>
+        )
+      ) : null}
     </SettingsCard>
   );
 });

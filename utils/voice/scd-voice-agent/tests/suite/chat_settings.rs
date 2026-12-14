@@ -5,13 +5,13 @@ use scd_voice_agent::tools::settings::{SETTING_KEYS, SettingValue, parse_setting
 use serde_json::json;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn get_settings_reads_all_18_keys_from_real_slices() {
+async fn get_settings_reads_all_19_keys_from_real_slices() {
     let rig = AppRig::start(None);
     let read = rig.run("get_settings", json!({}));
     assert_eq!(read.result["ok"], true);
     assert!(read.returns);
     let settings = read.result["settings"].as_object().unwrap();
-    assert_eq!(settings.len(), 18);
+    assert_eq!(settings.len(), 19);
     for key in SETTING_KEYS {
         assert!(settings.contains_key(key), "missing {key}");
     }
@@ -34,10 +34,11 @@ async fn get_settings_reads_all_18_keys_from_real_slices() {
     assert_eq!(settings["floating_comments"], "on");
     assert_eq!(settings["spoken_replies"], "on");
     assert_eq!(settings["voice_speed"], 1);
+    assert_eq!(settings["voice_mode"], "pc");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn set_setting_dispatches_exact_rpc_and_args_for_all_18_rules() {
+async fn set_setting_dispatches_exact_rpc_and_args_for_all_19_rules() {
     let rig = AppRig::start(None);
     let cases = [
         (
@@ -165,6 +166,13 @@ async fn set_setting_dispatches_exact_rpc_and_args_for_all_18_rules() {
             json!(1.15),
             "voice.patch",
             json!({ "speak": { "speed": 1.15 } }),
+        ),
+        (
+            "voice_mode",
+            "Hybrid",
+            json!("hybrid"),
+            "voice.patch",
+            json!({ "mode": "hybrid" }),
         ),
     ];
 

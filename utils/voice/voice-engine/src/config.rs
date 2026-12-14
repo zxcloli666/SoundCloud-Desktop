@@ -4,6 +4,16 @@ use crate::gesture::Signal;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
+pub enum Mode {
+    Server,
+    Hybrid,
+    #[default]
+    Pc,
+    Custom,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Language {
     #[default]
     Ru,
@@ -101,6 +111,7 @@ pub struct Follow {
 #[serde(default)]
 pub struct Config {
     pub enabled: bool,
+    pub mode: Mode,
     pub language: Language,
     pub activation: Activation,
     pub listen: Listen,
@@ -142,6 +153,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             enabled: false,
+            mode: Mode::default(),
             language: Language::Ru,
             activation: Activation::default(),
             listen: Listen::default(),
@@ -153,6 +165,12 @@ impl Default for Config {
             boosts: Boosts::default(),
             follow: Follow::default(),
         }
+    }
+}
+
+impl Config {
+    pub fn chat_enabled(&self) -> bool {
+        self.mode != Mode::Pc || self.llm
     }
 }
 

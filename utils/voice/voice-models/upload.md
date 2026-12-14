@@ -189,3 +189,38 @@ Total 51458352 bytes, 16 files. CPU variants picked at run time, Vulkan when the
 | voice-models/qwen-engine-windows-x86_64/2/msvcp140.dll | 643512 | 7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca |
 | voice-models/qwen-engine-windows-x86_64/2/vcruntime140.dll | 178616 | d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7 |
 | voice-models/qwen-engine-windows-x86_64/2/vcruntime140_1.dll | 50112 | a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e |
+
+# Local LLM
+
+## qwen-llm-2b (version 1, llm, any, Apache-2.0)
+
+Total 1280835840 bytes. Source: HuggingFace `unsloth/Qwen3.5-2B-GGUF`.
+
+| target path | size | sha256 |
+|---|---|---|
+| voice-models/qwen-llm-2b/1/Qwen3.5-2B-Q4_K_M.gguf | 1280835840 | aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223 |
+
+## qwen-llm-4b (version 1, llm, any, Apache-2.0)
+
+Total 2740937888 bytes. Source: HuggingFace `unsloth/Qwen3.5-4B-GGUF`.
+
+| target path | size | sha256 |
+|---|---|---|
+| voice-models/qwen-llm-4b/1/Qwen3.5-4B-Q4_K_M.gguf | 2740937888 | 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4 |
+
+## qwen-llm-9b (version 1, llm, any, Apache-2.0)
+
+Total 5680522464 bytes. Source: HuggingFace `unsloth/Qwen3.5-9B-GGUF`.
+
+| target path | size | sha256 |
+|---|---|---|
+| voice-models/qwen-llm-9b/1/Qwen3.5-9B-Q4_K_M.gguf | 5680522464 | 03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8 |
+
+## qwen-llm-27b (version 1, llm, any, Apache-2.0)
+
+Total 16740812704 bytes. Source: HuggingFace `unsloth/Qwen3.5-27B-GGUF`.
+
+| target path | size | sha256 |
+|---|---|---|
+| voice-models/qwen-llm-27b/1/Qwen3.5-27B-Q4_K_M.gguf | 16740812704 | 84b57f7112156d63836a01a69dc3f11a6ba63b10a23b8ca7a7efaf52d5a2d806 |
+

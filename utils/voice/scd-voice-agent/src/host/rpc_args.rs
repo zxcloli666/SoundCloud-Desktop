@@ -4,6 +4,7 @@ use voice_engine::Source;
 
 use crate::history::VoiceSource;
 use crate::ids::VoiceModelId;
+use crate::types::VoiceEndpointCompat;
 
 pub(crate) fn engine_source(source: VoiceSource) -> Source {
     match source {
@@ -62,4 +63,29 @@ pub struct VoiceModelArgs {
 #[serde(deny_unknown_fields)]
 pub struct VoicePreviewArgs {
     pub voice: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct VoiceApiKeyArgs {
+    pub key: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct VoiceEndpointTestArgs {
+    pub compat: VoiceEndpointCompat,
+    pub base_url: String,
+    pub model: String,
+    #[serde(default)]
+    pub api_key: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct VoiceEndpointModelsArgs {
+    pub compat: VoiceEndpointCompat,
+    pub base_url: String,
+    #[serde(default)]
+    pub api_key: Option<String>,
 }

@@ -1,8 +1,8 @@
 use scd_voice_agent::chat::Failure;
 use scd_voice_agent::{
     NAME_MAX, NOTE_MAX, NOTES_CAP, OWN_MAX, VoiceAddress, VoiceEchoMode, VoiceGender,
-    VoiceHeadsetGesture, VoiceId, VoiceIntent, VoiceLanguage, VoiceListenMode, VoiceModelId,
-    VoiceRelationRole, VoiceRowResult, VoiceSource, VoiceSpeakMode,
+    VoiceHeadsetGesture, VoiceId, VoiceIntent, VoiceLanguage, VoiceListenMode, VoiceMode,
+    VoiceModelId, VoiceRelationRole, VoiceRowResult, VoiceSource, VoiceSpeakMode,
 };
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -70,6 +70,8 @@ pub struct VoiceOutputItemUi {
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct VoiceVoicesSettingsUiView {
+    pub mode: VoiceMode,
+    pub server_locked: bool,
     pub selected: VoiceId,
     pub has_server: bool,
     pub server: bool,
@@ -86,6 +88,8 @@ pub struct VoiceVoicesSettingsUiView {
 impl Default for VoiceVoicesSettingsUiView {
     fn default() -> Self {
         Self {
+            mode: VoiceMode::Pc,
+            server_locked: false,
             selected: VoiceId::Loli,
             has_server: true,
             server: false,
@@ -104,6 +108,7 @@ impl Default for VoiceVoicesSettingsUiView {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct VoiceYouSettingsUiView {
+    pub mode: VoiceMode,
     pub llm: bool,
     pub can_talk: bool,
     pub say_hi_busy: bool,
@@ -123,6 +128,7 @@ pub struct VoiceYouSettingsUiView {
 impl Default for VoiceYouSettingsUiView {
     fn default() -> Self {
         Self {
+            mode: VoiceMode::Pc,
             llm: true,
             can_talk: false,
             say_hi_busy: false,

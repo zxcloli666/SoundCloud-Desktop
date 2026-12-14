@@ -32,14 +32,16 @@ pub use bind::{OWNED_SETTLE, bind, bind_with};
 pub use catalog::ApiCatalog;
 pub use link::Link;
 pub use rpc::{
-    close_island, download_missing_models, download_model, open_mic_access, play_preview,
-    refresh_devices, set_headset_learn, start_listening, stop_listening, stop_preview,
+    clear_llm_api_key, close_island, download_missing_models, download_model, list_llm_models,
+    open_mic_access, play_preview, refresh_devices, set_headset_learn, set_llm_api_key,
+    start_listening, stop_listening, stop_preview, test_llm_endpoint,
 };
 pub use rpc_args::{
-    VoiceAnswerArgs, VoiceHoldArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs,
-    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs,
+    VoiceAnswerArgs, VoiceApiKeyArgs, VoiceEndpointModelsArgs, VoiceEndpointTestArgs,
+    VoiceHoldArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs, VoiceSourceArgs,
+    VoiceTextArgs, VoiceUndoArgs,
 };
-pub use server::ApiServer;
+pub use server::{ApiListenServer, ApiServer};
 pub use setup::{
     CaptureFactory, Commands, HeadsetPort, MainThread, OutputFactory, Permission, SystemPermission,
     VoiceHost, VoiceSetup,
@@ -114,6 +116,12 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
     };
     let server = setup.server.unwrap_or_else(|| {
         Arc::new(ApiServer {
+            api: api.clone(),
+            rt: rt.clone(),
+        })
+    });
+    let stt = setup.stt.unwrap_or_else(|| {
+        Arc::new(ApiListenServer {
             api,
             rt: rt.clone(),
         })
@@ -128,8 +136,31 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         phrases: app.config().cache_dir.join(PHRASES_DIR),
         voice: setup.voice,
         server: Some(server),
+        stt: Some(stt),
     };
     let (engine, events) = Engine::start(deps);
+    let keys: Arc<dyn crate::chat::ApiKeyVault> = match setup.keychain {
+        Some(keychain) => Arc::new(crate::chat::KeychainApiKeyVault(keychain)),
+        None => Arc::new(crate::chat::MemoryApiKeyVault::default()),
+    };
+    let llm_http = crate::chat::DirectLlm::client();
+    let llm_slice = slices.llm_status.clone();
+    let llm_keys = keys.clone();
+    let llama = crate::chat::LlamaRunner::new(
+        store.clone(),
+        llm_http.clone(),
+        &rt,
+        Arc::new(move |state| {
+            let has_api_key = llm_keys.load().ok().flatten().is_some();
+            llm_slice.change(|st| {
+                st.has_api_key = has_api_key;
+                st.llama_running = state.running;
+                st.llama_model = state.model.clone();
+                st.llama_engine_available = state.engine_available;
+            });
+        }),
+    );
+    let direct = Arc::new(crate::chat::DirectLlm::new(llm_http, llama, keys));
     let permission = setup
         .permission
         .unwrap_or_else(|| Arc::new(SystemPermission { main: setup.main }));
@@ -166,6 +197,7 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         island,
         exec: Default::default(),
         chat: chat_slot,
+        direct,
         app_store: app.store().clone(),
         applied: Default::default(),
         star: Arc::new(star.into()),
@@ -179,6 +211,7 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         wake_confirm: WakeConfirm::new(handle.clone(), rt.clone()),
     });
     link.send(Command::Star(star));
+    link.publish_llm_status();
     let pump = pump::spawn(link.clone(), events);
     let hotkeys_task = hotkeys::listen(&link, &rt);
     let gestures = Gestures::new(link.clone(), rt);
@@ -206,6 +239,7 @@ fn start(app: &Builder, handle: &VoiceHandle, slices: Slices, host: VoiceHost) -
         {
             chat.shutdown();
         }
+        quitting.direct.llama().shutdown();
         quitting
             .exec
             .lock()

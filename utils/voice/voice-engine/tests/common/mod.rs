@@ -14,8 +14,8 @@ use std::time::{Duration, Instant};
 use voice_audio::source::OpenFn;
 use voice_audio::{Capture, RefTap};
 use voice_engine::{
-    Catalog, Chat, Command, Config, Deps, Engine, Event, Server, Source, Spoke, State, Timing,
-    Voice,
+    Catalog, Chat, Command, Config, Deps, Engine, Event, ListenServer, Server, Source, Spoke,
+    State, Timing, Voice,
 };
 use voice_models::Store;
 use voice_resolve::FixtureCatalog;
@@ -139,6 +139,14 @@ pub fn no_models() -> PathBuf {
     std::env::temp_dir().join("voice-engine-no-models")
 }
 
+pub fn rig_server_stt(open: OpenFn, stt: Arc<dyn ListenServer>, config: Config) -> Rig {
+    let catalog = Arc::new(FixtureCatalog::from_tsv(CATALOG, true));
+    let store = store(no_models());
+    let rig = rig_of_all(open, catalog, store, timing(), None, None, Some(stt));
+    rig.engine.send(Command::Apply(Box::new(config)));
+    rig
+}
+
 fn rig_of(
     open: OpenFn,
     catalog: Arc<dyn Catalog>,
@@ -146,6 +154,18 @@ fn rig_of(
     timing: Timing,
     voice: Option<Arc<Mutex<dyn Voice>>>,
     server: Option<Arc<dyn Server>>,
+) -> Rig {
+    rig_of_all(open, catalog, store, timing, voice, server, None)
+}
+
+fn rig_of_all(
+    open: OpenFn,
+    catalog: Arc<dyn Catalog>,
+    store: Arc<Store>,
+    timing: Timing,
+    voice: Option<Arc<Mutex<dyn Voice>>>,
+    server: Option<Arc<dyn Server>>,
+    stt: Option<Arc<dyn ListenServer>>,
 ) -> Rig {
     let calls = Calls::default();
     let heard = Heard::default();
@@ -167,6 +187,7 @@ fn rig_of(
         phrases: phrases.clone(),
         voice,
         server,
+        stt,
     };
     let (engine, events) = Engine::start(deps);
     engine.send(Command::Star(true));

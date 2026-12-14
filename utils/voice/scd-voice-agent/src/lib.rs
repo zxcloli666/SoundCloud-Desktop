@@ -6,6 +6,7 @@ mod held;
 mod history;
 mod host;
 mod hotkey;
+pub mod hw;
 mod ids;
 mod island;
 mod legacy;
@@ -27,6 +28,7 @@ mod ui_port;
 mod voices;
 mod wake;
 
+pub use chat::{VoiceEndpointModelsResult, VoiceEndpointTestResult};
 pub use credits::{CREDIT_GROUPS, VoiceCredit, VoiceCreditGroup, VoiceCreditUse, credits};
 pub use exec::{
     AppBridge, CatalogLink, ChatRunner, Context, Deps, LatestNews, Listed, Playing, Port, Repeat,
@@ -38,14 +40,20 @@ pub use history::{
     VoiceSource, VoiceToolMark,
 };
 pub use host::{
-    ApiCatalog, ApiServer, CaptureFactory, Commands, HeadsetPort, Link, MainThread, OWNED_SETTLE,
-    OutputFactory, Permission, Running, Slices, SystemPermission, Voice, VoiceAnswerArgs,
+    ApiCatalog, ApiListenServer, ApiServer, CaptureFactory, Commands, HeadsetPort, Link,
+    MainThread, OWNED_SETTLE, OutputFactory, Permission, Running, Slices, SystemPermission, Voice,
+    VoiceAnswerArgs, VoiceApiKeyArgs, VoiceEndpointModelsArgs, VoiceEndpointTestArgs,
     VoiceHoldArgs, VoiceHost, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs, VoiceSetup,
     VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs, WAKE_CONFIRM_MS, WakeConfirm, bind, bind_with,
-    close_island, download_missing_models, download_model, open_mic_access, play_preview,
-    refresh_devices, set_headset_learn, start_listening, stop_listening, stop_preview,
+    clear_llm_api_key, close_island, download_missing_models, download_model, list_llm_models,
+    open_mic_access, play_preview, refresh_devices, set_headset_learn, set_llm_api_key,
+    start_listening, stop_listening, stop_preview, test_llm_endpoint,
 };
 pub use hotkey::{DUPLICATE as HOTKEY_DUPLICATE, INVALID as HOTKEY_INVALID};
+pub use hw::{
+    QWEN_CATALOG, VoiceGpuBackend, VoiceHardwareInfo, VoiceModelFit, VoiceQwenSpec,
+    cached_hardware, detect_hardware, fit_for, qwen_spec, recommend_qwen,
+};
 pub use ids::VoiceModelId;
 pub use island::{
     AFTER_SPEECH_MS, ASKING_MS, Cancel, FAILED_MS, Island, NOT_FOUND_MS, READ_BASE_MS, READ_MAX_MS,
@@ -59,8 +67,9 @@ pub use normalize::{NAME_MAX, OWN_MAX};
 pub use notes::{Forgot, Kept, NOTE_MAX, NOTES_CAP, add_note, drop_note};
 pub use notice::{NOTICE_EVENT, VoiceNotice, VoiceNoticeKind, emit_notice};
 pub use patch::{
-    VoiceActivationPatch, VoiceBoostsPatch, VoiceFollowPatch, VoiceListenPatch, VoiceListenerPatch,
-    VoicePatch, VoiceRelationPatch, VoiceSpeakPatch, VoiceWakePatch,
+    VoiceActivationPatch, VoiceBoostsPatch, VoiceEndpointPatch, VoiceFollowPatch, VoiceListenPatch,
+    VoiceListenerPatch, VoiceLlmPatch, VoicePatch, VoiceRelationPatch, VoiceSpeakPatch,
+    VoiceWakePatch,
 };
 pub use readings::{learned, marked, spoken};
 pub use register::{

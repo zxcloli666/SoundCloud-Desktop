@@ -114,6 +114,10 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
             "voice_speed",
             SettingValue::Number(num_field(&speak, "speed", 1.0)),
         ),
+        (
+            "voice_mode",
+            SettingValue::Choice(str_field(&voice, "mode", "pc")),
+        ),
     ];
     let mut out = Map::new();
     for (key, value) in entries {
@@ -173,6 +177,7 @@ pub fn apply_setting(port: &dyn Port, key: &str, value: &SettingValue) -> Result
         ("voice_speed", SettingValue::Number(v)) => {
             ("voice.patch", json!({ "speak": { "speed": v } }))
         }
+        ("voice_mode", SettingValue::Choice(v)) => ("voice.patch", json!({ "mode": v })),
         _ => return Err("bad_setting".to_owned()),
     };
     invoke(port, method, args).map(drop)

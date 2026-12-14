@@ -3,6 +3,60 @@ use ts_rs::TS;
 
 use crate::voices::{DEFAULT_VOICE, VoiceGender, voice_gender};
 
+pub const DEFAULT_QWEN_LLM: &str = "qwen-llm-4b";
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum VoiceMode {
+    Server,
+    Hybrid,
+    #[default]
+    Pc,
+    Custom,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum VoiceLlmSource {
+    #[default]
+    LocalQwen,
+    Endpoint,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum VoiceEndpointCompat {
+    #[default]
+    Openai,
+    Claude,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(default)]
+pub struct VoiceEndpointConfig {
+    pub compat: VoiceEndpointCompat,
+    pub base_url: String,
+    pub model: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(default)]
+pub struct VoiceLlmConfig {
+    pub source: VoiceLlmSource,
+    pub qwen_model: String,
+    pub endpoint: VoiceEndpointConfig,
+}
+
+impl Default for VoiceLlmConfig {
+    fn default() -> Self {
+        Self {
+            source: VoiceLlmSource::default(),
+            qwen_model: DEFAULT_QWEN_LLM.to_owned(),
+            endpoint: VoiceEndpointConfig::default(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum VoiceLanguage {
@@ -120,6 +174,10 @@ pub struct VoiceFollowConfig {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct VoiceConfig {
     pub enabled: bool,
+    #[serde(default)]
+    pub mode: VoiceMode,
+    #[serde(default)]
+    pub custom_llm: VoiceLlmConfig,
     pub language: VoiceLanguage,
     pub activation: VoiceActivationConfig,
     pub listen: VoiceListenConfig,
@@ -153,6 +211,8 @@ impl VoiceConfig {
     pub fn defaults(language: VoiceLanguage) -> Self {
         Self {
             enabled: false,
+            mode: VoiceMode::default(),
+            custom_llm: VoiceLlmConfig::default(),
             language,
             activation: VoiceActivationConfig {
                 hotkey: Some(default_hotkey().to_owned()),

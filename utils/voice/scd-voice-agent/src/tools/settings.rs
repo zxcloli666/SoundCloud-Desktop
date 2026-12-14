@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 
 pub use super::settings_io::{apply_setting, read_settings};
 
-pub const SETTING_KEYS: [&str; 18] = [
+pub const SETTING_KEYS: [&str; 19] = [
     "theme",
     "performance",
     "equalizer",
@@ -22,6 +22,7 @@ pub const SETTING_KEYS: [&str; 18] = [
     "floating_comments",
     "spoken_replies",
     "voice_speed",
+    "voice_mode",
 ];
 
 const ON: [&str; 4] = ["on", "true", "yes", "1"];
@@ -31,6 +32,7 @@ const PERF_MODES: [&str; 3] = ["light", "medium", "beauty"];
 const CROSSFADE_CURVES: [&str; 3] = ["equal_power", "linear", "smooth"];
 const STREAM_QUALITIES: [&str; 4] = ["auto", "sq", "hq", "uq"];
 const LYRICS_HIGHLIGHTS: [&str; 2] = ["word", "line"];
+const VOICE_MODES: [&str; 4] = ["server", "hybrid", "pc", "custom"];
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum SettingValue {
@@ -81,6 +83,7 @@ fn rule_of(key: &str) -> Option<Rule> {
             max: 1.3,
             step: 0.05,
         },
+        "voice_mode" => Rule::Choice(VOICE_MODES.to_vec()),
         _ => return None,
     })
 }

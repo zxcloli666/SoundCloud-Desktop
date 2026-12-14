@@ -7,10 +7,12 @@ use voice_engine::{Command, Source};
 
 use super::link::Link;
 use super::rpc_args::{
-    VoiceAnswerArgs, VoiceHoldArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs,
-    VoiceSourceArgs, VoiceTextArgs, VoiceUndoArgs, engine_source,
+    VoiceAnswerArgs, VoiceApiKeyArgs, VoiceEndpointModelsArgs, VoiceEndpointTestArgs,
+    VoiceHoldArgs, VoiceMeterArgs, VoiceModelArgs, VoicePreviewArgs, VoiceSourceArgs,
+    VoiceTextArgs, VoiceUndoArgs, engine_source,
 };
 use super::{Running, Voice, access, devices, follow, models, previews};
+use crate::chat::{VoiceEndpointModelsResult, VoiceEndpointTestResult};
 use crate::history::VoiceSource;
 use crate::ids::VoiceModelId;
 use crate::live::{VoiceDevices, VoicePreview};
@@ -149,7 +151,11 @@ pub fn register_methods(app: &mut Builder) {
         .method("voice.undo", undo)
         .method("voice.island_hold", island_hold)
         .method("voice.island_close", island_close)
-        .method("voice.chat_cancel", chat_cancel);
+        .method("voice.chat_cancel", chat_cancel)
+        .method("voice.llm_set_api_key", llm_set_api_key)
+        .method("voice.llm_clear_api_key", llm_clear_api_key)
+        .method("voice.llm_test_endpoint", llm_test_endpoint)
+        .method("voice.llm_list_models", llm_list_models);
 }
 
 async fn start(app: App, args: VoiceSourceArgs) -> Result<(), RpcError> {
@@ -294,4 +300,67 @@ async fn island_close(app: App, _: ()) -> Result<(), RpcError> {
 async fn chat_cancel(app: App, _: ()) -> Result<(), RpcError> {
     link(&app)?.cancel_chat();
     Ok(())
+}
+
+pub fn set_llm_api_key(app: &App, key: &str) -> Result<(), RpcError> {
+    let link = link(app)?;
+    link.direct.set_api_key(key).map_err(RpcError::internal)?;
+    link.publish_llm_status();
+    Ok(())
+}
+
+pub fn clear_llm_api_key(app: &App) -> Result<(), RpcError> {
+    let link = link(app)?;
+    link.direct.clear_api_key().map_err(RpcError::internal)?;
+    link.publish_llm_status();
+    Ok(())
+}
+
+pub async fn test_llm_endpoint(
+    app: &App,
+    args: VoiceEndpointTestArgs,
+) -> Result<VoiceEndpointTestResult, RpcError> {
+    let direct = link(app)?.direct.clone();
+    Ok(direct
+        .test_endpoint(
+            args.compat,
+            &args.base_url,
+            &args.model,
+            args.api_key.as_deref(),
+        )
+        .await)
+}
+
+pub async fn list_llm_models(
+    app: &App,
+    args: VoiceEndpointModelsArgs,
+) -> Result<VoiceEndpointModelsResult, RpcError> {
+    let direct = link(app)?.direct.clone();
+    let models = direct
+        .list_models(args.compat, &args.base_url, args.api_key.as_deref())
+        .await
+        .map_err(|err| RpcError::new("endpoint_error", err))?;
+    Ok(VoiceEndpointModelsResult { models })
+}
+
+async fn llm_set_api_key(app: App, args: VoiceApiKeyArgs) -> Result<(), RpcError> {
+    set_llm_api_key(&app, &args.key)
+}
+
+async fn llm_clear_api_key(app: App, _: ()) -> Result<(), RpcError> {
+    clear_llm_api_key(&app)
+}
+
+async fn llm_test_endpoint(
+    app: App,
+    args: VoiceEndpointTestArgs,
+) -> Result<VoiceEndpointTestResult, RpcError> {
+    test_llm_endpoint(&app, args).await
+}
+
+async fn llm_list_models(
+    app: App,
+    args: VoiceEndpointModelsArgs,
+) -> Result<VoiceEndpointModelsResult, RpcError> {
+    list_llm_models(&app, args).await
 }

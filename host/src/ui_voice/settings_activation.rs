@@ -1,6 +1,7 @@
 use sc_app::Store;
 use scd_voice_agent::{
-    ACTIVATION_KEY, HEADSET_LEARN_FOR, VoiceEchoMode, VoiceHeadsetGesture, VoiceHotkey, WAKE_KEY,
+    ACTIVATION_KEY, HEADSET_LEARN_FOR, VoiceEchoMode, VoiceHeadsetGesture, VoiceHotkey, VoiceMode,
+    WAKE_KEY,
 };
 use serde_json::Value;
 
@@ -91,6 +92,7 @@ pub(crate) fn build_activation(
         headset_phase,
         headset_learn_ms: HEADSET_LEARN_FOR.as_millis() as u32,
         headset_dots,
+        wake_supported: cfg.mode != VoiceMode::Server,
         wake_on: cfg.activation.wake.on,
         wake_sensitivity: cfg.activation.wake.sensitivity,
         echo_off: cfg.echo == VoiceEchoMode::Off,

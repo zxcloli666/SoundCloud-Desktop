@@ -1125,23 +1125,6 @@
     "yalnızca yazı",
     "sesli cevap verme"
   ],
-  "voice.speak.server": [
-    "bulut ses",
-    "sunucuda ses sentezi",
-    "ses modelini indirme",
-    "indirmeden ses",
-    "çevrimiçi seslendirme",
-    "internetten seslendirme"
-  ],
-  "voice.chat.title": [
-    "loli ile konuş",
-    "asistanla muhabbet",
-    "yapay zeka sohbeti",
-    "her şeyi sor",
-    "sohbet botu",
-    "llm",
-    "lolya ile konuş"
-  ],
   "voice.chat.toggle": [
     "muhabbeti kapat",
     "yapay zekayı kapat",
@@ -1396,5 +1379,29 @@
   "settings.miniPlayerGameAnimations": [
     "oyun modunda animasyonları kapat",
     "oyun modu cpu"
+  ],
+  "voice.mode.title": [
+    "ses çalışma modu",
+    "hepsi sunucuda",
+    "ses pcde",
+    "indirmeden kullan",
+    "yerel mod",
+    "kendi modelin"
+  ],
+  "voice.mode.qwen": [
+    "yerel qwen",
+    "qwen indir",
+    "çevrimdışı llm",
+    "gpu vram",
+    "llama server",
+    "yerel yapay zeka"
+  ],
+  "voice.mode.endpoint": [
+    "özel uç nokta",
+    "openai api anahtarı",
+    "claude anthropic",
+    "ollama lm studio",
+    "openrouter",
+    "özel api adresi"
   ]
 }

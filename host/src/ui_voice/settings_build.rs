@@ -1,11 +1,11 @@
 use sc_app::Store;
 use scd_voice_agent::{
     ACCESS_KEY, CONFIG_KEY, MODEL_FAMILY, MODELS_KEY, STATE_KEY, VoiceConfig, VoiceErrorCode,
-    VoicePhase, voice_gender,
+    VoiceMode, VoicePhase, voice_gender,
 };
 use serde_json::Value;
 
-use super::build_parts::read_value;
+use super::build_parts::{is_model_ready, read_value};
 use super::settings_types::{
     VoiceHeroState, VoiceHeroUiView, VoiceModelsSummaryUiView, VoiceOrbMode,
 };
@@ -39,6 +39,9 @@ pub(crate) fn parse_error_code(value: Option<&Value>) -> Option<VoiceErrorCode> 
 }
 
 pub(crate) fn models_listen_ready(store: &Store) -> bool {
+    if read_config(store).mode == VoiceMode::Server {
+        return true;
+    }
     let Some(models) = read_value(store, MODELS_KEY) else {
         return true;
     };
@@ -155,7 +158,8 @@ pub(crate) fn build_hero(store: &Store) -> VoiceHeroUiView {
     let phase = parse_phase(state.as_ref());
     let err = parse_error_code(state.as_ref());
     let engine_missing = err == Some(VoiceErrorCode::EngineMissing);
-    let models_ready = models_listen_ready(store);
+    let models_ready =
+        cfg.mode == VoiceMode::Server || (models_listen_ready(store) && is_model_ready(store));
     let summary = build_models_summary(store);
     let can_talk = cfg.enabled && models_ready && !engine_missing;
     let orb_mode = if engine_missing {
@@ -196,9 +200,18 @@ pub(crate) fn build_hero(store: &Store) -> VoiceHeroUiView {
     let input = state
         .as_ref()
         .and_then(|v| v.get("input").and_then(Value::as_str).map(str::to_owned));
+    let ep = &cfg.custom_llm.endpoint;
+    let endpoint_configured = !ep.base_url.trim().is_empty() && !ep.model.trim().is_empty();
+    let wake_supported = cfg.mode != VoiceMode::Server;
+    let chat_enabled = cfg.mode != VoiceMode::Pc || cfg.llm;
     VoiceHeroUiView {
         star,
         enabled: cfg.enabled,
+        mode: cfg.mode,
+        custom_source: cfg.custom_llm.source,
+        endpoint_configured,
+        wake_supported,
+        chat_enabled,
         language: cfg.language,
         engine_missing,
         models_ready,

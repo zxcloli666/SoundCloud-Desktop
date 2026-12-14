@@ -8,22 +8,24 @@ use voice_audio::{
 use voice_speech::{Event as Heard, ExactKind, Listener, Options};
 
 use crate::Timing;
-use crate::config::{Echo, Language, ListenMode as Mode};
+use crate::config::{Echo, Language, ListenMode as Mode, Mode as EngineMode};
 use crate::cut_short::cut_short;
 use crate::event::{Event, PartialEvent, Source, State};
 use crate::fell_quiet::Loudness;
 use crate::hotwords;
 use crate::machine::{Core, Msg, Phase};
 use crate::models;
+use crate::server::{ListenAsk, ListenEvent, ListenStream};
 
 pub const CHUNK: usize = 1600;
+const REMOTE_CHUNK: usize = 4000;
 const HEARD_OUT: usize = CHUNK * 4;
 const THREADS: i32 = 2;
 const EXACT_THREADS: i32 = 4;
 
 pub struct Listen {
     pub r#gen: u64,
-    pub session: Session,
+    pub session: Option<Session>,
     pub for_ask: bool,
     pub window: Option<Duration>,
     pub woken: bool,
@@ -35,10 +37,15 @@ pub struct Listen {
     pub said: Vec<f32>,
     pub loudness: Loudness,
     pub lost: Option<CaptureError>,
+    pub remote: Option<Box<dyn ListenStream>>,
+    pub remote_ending: Option<Instant>,
 }
 
 impl Listen {
     pub fn deadline(&self, timing: &Timing) -> Instant {
+        if let Some(at) = self.remote_ending {
+            return at;
+        }
         let limit = if self.for_ask {
             self.started + timing.ask
         } else if let Some(window) = self.window.filter(|_| !self.speech_seen) {
@@ -102,27 +109,25 @@ impl Core {
     }
 
     fn listen_with(&mut self, for_ask: bool, window: Option<Duration>) {
-        let refuse = |core: &mut Self, code, detail| match window {
-            Some(_) => {
-                core.talking = false;
-                core.go_idle();
-            }
-            None => core.refuse(code, detail, for_ask),
-        };
+        if self.config.mode == EngineMode::Server {
+            return self.listen_remote(for_ask, window);
+        }
         if !self.star {
-            return refuse(self, "not_star", None);
+            return self.refuse_with(for_ask, window, "not_star", None);
         }
         if self.listener_models().is_none() {
-            return refuse(self, "no_models", None);
+            return self.refuse_with(for_ask, window, "no_models", None);
         }
         self.unwatch();
         let request = self.request(Purpose::Utterance);
         let mut session = match self.deps.capture.start(&request, &self.deps.devices) {
             Ok(session) => session,
-            Err(error) => return refuse(self, capture_code(&error), Some(error.detail)),
+            Err(error) => {
+                return self.refuse_with(for_ask, window, capture_code(&error), Some(error.detail));
+            }
         };
         if let Err(code) = self.ensure_listener() {
-            return refuse(self, code, None);
+            return self.refuse_with(for_ask, window, code, None);
         }
         let r#gen = self.next_gen();
         forward(take_events(&mut session), self.inbox.clone(), r#gen, false);
@@ -139,7 +144,7 @@ impl Core {
         self.release_at = None;
         self.phase = Phase::Listening(Box::new(Listen {
             r#gen,
-            session,
+            session: Some(session),
             for_ask,
             window,
             woken: false,
@@ -151,6 +156,8 @@ impl Core {
             said: Vec::new(),
             loudness: Loudness::default(),
             lost: None,
+            remote: None,
+            remote_ending: None,
         }));
         let state = if for_ask {
             State::Asking
@@ -158,6 +165,97 @@ impl Core {
             State::Listening
         };
         self.emit_state(state, input);
+    }
+
+    fn listen_remote(&mut self, for_ask: bool, window: Option<Duration>) {
+        if !self.star {
+            return self.refuse_with(for_ask, window, "not_star", None);
+        }
+        let Some(stt) = self.deps.stt.clone() else {
+            return self.refuse_with(for_ask, window, "server_stt_unavailable", None);
+        };
+        self.unwatch();
+        let request = self.request(Purpose::Utterance);
+        let mut session = match self.deps.capture.start(&request, &self.deps.devices) {
+            Ok(session) => session,
+            Err(error) => {
+                return self.refuse_with(for_ask, window, capture_code(&error), Some(error.detail));
+            }
+        };
+        let r#gen = self.next_gen();
+        let hints = self
+            .config
+            .boosts
+            .spoken
+            .iter()
+            .chain(&self.config.boosts.artists)
+            .cloned()
+            .collect();
+        let ask = ListenAsk {
+            language: self.config.language,
+            hints,
+            sample_rate: voice_speech::SAMPLE_RATE as u32,
+        };
+        let inbox = self.inbox.clone();
+        let stream = match stt.open(
+            ask,
+            Box::new(move |event| {
+                let _ = inbox.send(Msg::RemoteListen(r#gen, event));
+            }),
+        ) {
+            Ok(stream) => stream,
+            Err(detail) => {
+                return self.refuse_with(for_ask, window, "server_stt_unavailable", Some(detail));
+            }
+        };
+        forward(take_events(&mut session), self.inbox.clone(), r#gen, false);
+        let input = session.inputs.first().map(|d| d.id.clone());
+        self.last_input = input.clone();
+        if session.echo_cancel.iter().any(|on| *on) {
+            self.deps.output.reference(true);
+        }
+        self.deps.output.duck(self.config.duck);
+        self.warm_voice();
+        self.release_at = None;
+        self.phase = Phase::Listening(Box::new(Listen {
+            r#gen,
+            session: Some(session),
+            for_ask,
+            window,
+            woken: false,
+            started: Instant::now(),
+            speech_seen: false,
+            quiet_since: None,
+            finals: Vec::new(),
+            buffer: Vec::with_capacity(REMOTE_CHUNK * 2),
+            said: Vec::new(),
+            loudness: Loudness::default(),
+            lost: None,
+            remote: Some(stream),
+            remote_ending: None,
+        }));
+        let state = if for_ask {
+            State::Asking
+        } else {
+            State::Listening
+        };
+        self.emit_state(state, input);
+    }
+
+    fn refuse_with(
+        &mut self,
+        for_ask: bool,
+        window: Option<Duration>,
+        code: &'static str,
+        detail: Option<String>,
+    ) {
+        match window {
+            Some(_) => {
+                self.talking = false;
+                self.go_idle();
+            }
+            None => self.refuse(code, detail, for_ask),
+        }
     }
 
     fn refuse(&mut self, code: &'static str, detail: Option<String>, for_ask: bool) {
@@ -291,9 +389,79 @@ impl Core {
             CaptureEvent::Error(error) => listen.lost = Some(error),
             CaptureEvent::Frame { samples, .. } => {
                 listen.buffer.extend_from_slice(&samples);
-                if listen.buffer.len() >= CHUNK {
+                if listen.remote.is_some() {
+                    if listen.buffer.len() >= REMOTE_CHUNK {
+                        self.hear_remote();
+                    }
+                } else if listen.buffer.len() >= CHUNK {
                     self.hear();
                 }
+            }
+        }
+    }
+
+    fn hear_remote(&mut self) {
+        let Phase::Listening(listen) = &mut self.phase else {
+            return;
+        };
+        if listen.remote_ending.is_some() || listen.buffer.len() < REMOTE_CHUNK {
+            return;
+        }
+        let chunk = std::mem::take(&mut listen.buffer);
+        let Some(remote) = listen.remote.as_mut() else {
+            return;
+        };
+        if let Err(detail) = remote.push(&chunk, false) {
+            self.fail("server_stt_error", Some(detail));
+            self.go_idle();
+        }
+    }
+
+    pub fn remote_listen(&mut self, r#gen: u64, event: ListenEvent) {
+        let Phase::Listening(listen) = &mut self.phase else {
+            return;
+        };
+        if listen.r#gen != r#gen || listen.remote.is_none() {
+            return;
+        }
+        match event {
+            ListenEvent::Ready => {}
+            ListenEvent::Partial(text) => {
+                listen.speech_seen = true;
+                self.emit(Event::Partial(PartialEvent { text }));
+            }
+            ListenEvent::SpeechEnd => {
+                listen.speech_seen = true;
+                let hold = self.config.activation.hold && self.source == crate::Source::Hotkey;
+                let ends_itself = listen.for_ask || listen.window.is_some() || !hold;
+                if ends_itself {
+                    self.finish_listen();
+                }
+            }
+            ListenEvent::Final(text) => {
+                let phase = std::mem::replace(&mut self.phase, Phase::Thinking(Instant::now()));
+                let Phase::Listening(mut listen) = phase else {
+                    self.phase = phase;
+                    return;
+                };
+                self.release_at = None;
+                let for_ask = listen.for_ask;
+                listen.remote = None;
+                self.close(*listen);
+                let text = text.trim().to_string();
+                if text.is_empty() {
+                    self.go_idle();
+                    return;
+                }
+                if for_ask {
+                    self.spoken_answer(text);
+                } else {
+                    self.think(text);
+                }
+            }
+            ListenEvent::Error(detail) => {
+                self.fail("server_stt_error", Some(detail));
+                self.go_idle();
             }
         }
     }
@@ -375,8 +543,11 @@ impl Core {
         self.finish_listen();
     }
 
-    pub fn close(&mut self, listen: Listen) {
-        drop(listen.session);
+    pub fn close(&mut self, mut listen: Listen) {
+        if let Some(mut remote) = listen.remote.take() {
+            remote.cancel();
+        }
+        drop(listen.session.take());
         if let Some(listener) = self.listener.as_mut() {
             listener.2.reset();
         }
@@ -384,6 +555,29 @@ impl Core {
     }
 
     pub fn finish_listen(&mut self) {
+        if let Phase::Listening(listen) = &mut self.phase
+            && listen.remote.is_some()
+        {
+            if listen.remote_ending.is_some() {
+                return;
+            }
+            let remaining = std::mem::take(&mut listen.buffer);
+            let ended = listen
+                .remote
+                .as_mut()
+                .map(|remote| remote.push(&remaining, true));
+            if let Some(Err(detail)) = ended {
+                self.fail("server_stt_error", Some(detail));
+                self.go_idle();
+                return;
+            }
+            listen.session = None;
+            listen.remote_ending =
+                Some(Instant::now() + self.deps.timing.done.min(Duration::from_secs(5)));
+            self.release_at = None;
+            self.deps.output.reference(false);
+            return;
+        }
         let phase = std::mem::replace(&mut self.phase, Phase::Thinking(Instant::now()));
         let Phase::Listening(listen) = phase else {
             self.phase = phase;
@@ -438,10 +632,19 @@ impl Core {
     }
 
     pub fn listen_timeout(&mut self) {
-        let (heard, followed) = match &self.phase {
-            Phase::Listening(listen) => (listen.speech_seen, listen.window.is_some()),
-            _ => (false, false),
+        let (heard, followed, remote_ending) = match &self.phase {
+            Phase::Listening(listen) => (
+                listen.speech_seen,
+                listen.window.is_some(),
+                listen.remote_ending.is_some(),
+            ),
+            _ => (false, false, false),
         };
+        if remote_ending {
+            self.fail("server_stt_timeout", None);
+            self.go_idle();
+            return;
+        }
         if heard {
             return self.finish_listen();
         }
@@ -481,7 +684,12 @@ impl Core {
             return self.watch_lost();
         }
         let lost = match &mut self.phase {
-            Phase::Listening(listen) if listen.r#gen == r#gen => listen.lost.take(),
+            Phase::Listening(listen) if listen.r#gen == r#gen => {
+                if listen.remote_ending.is_some() {
+                    return;
+                }
+                listen.lost.take()
+            }
             _ => return,
         };
         let detail = lost.as_ref().map(|e| e.detail.clone());

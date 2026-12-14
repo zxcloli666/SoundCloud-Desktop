@@ -51,7 +51,7 @@ use voice_resolve::Entity;
 pub use catalog::{Candidates, Catalog};
 pub use clip::Clip;
 pub use config::{
-    Activation, Boosts, Config, Echo, Follow, Headset, Language, Listen, ListenMode, Speak,
+    Activation, Boosts, Config, Echo, Follow, Headset, Language, Listen, ListenMode, Mode, Speak,
     SpeakMode, Wake,
 };
 pub use event::{
@@ -59,9 +59,9 @@ pub use event::{
     PartialEvent, SaidEvent, ScoredEvent, Source, State, StateEvent, TurnEvent, WakeEvent,
 };
 pub use gesture::{LEARN_FOR, Learned, Learner, Press, Presses, Signal, WINDOW};
-pub use models::{ASR_EN, ASR_RU, EXACT_EN, EXACT_RU, VAD, hearing, required};
+pub use models::{ASR_EN, ASR_RU, EXACT_EN, EXACT_RU, VAD, hearing, llm_engine, required};
 pub use output::Output;
-pub use server::{Ask, Said, Server};
+pub use server::{Ask, ListenAsk, ListenEvent, ListenServer, ListenStream, Said, Server};
 pub use stream::{Resampled, Stream};
 pub use timing::{Ahead, Looked, Spoke, Timed};
 pub use tts::Voice;
@@ -134,6 +134,7 @@ pub struct Deps {
     pub phrases: PathBuf,
     pub voice: Option<Arc<Mutex<dyn Voice>>>,
     pub server: Option<Arc<dyn Server>>,
+    pub stt: Option<Arc<dyn ListenServer>>,
 }
 
 #[derive(Clone)]

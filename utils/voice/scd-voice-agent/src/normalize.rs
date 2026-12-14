@@ -1,13 +1,15 @@
 use serde_json::Value;
 
-use crate::types::{VoiceConfig, default_hotkey};
-use crate::voices::known_voice;
+use crate::ids::VoiceModelId;
+use crate::types::{DEFAULT_QWEN_LLM, VoiceConfig, VoiceMode, default_hotkey};
+use crate::voices::{DEFAULT_VOICE, has_server_voice, known_voice};
 
 const SPEED: (f64, f64) = (0.5, 2.0);
 const PITCH: (f64, f64) = (-12.0, 12.0);
 const FOLLOW_MAX: f64 = 120.0;
 pub const NAME_MAX: usize = 40;
 pub const OWN_MAX: usize = 300;
+const ENDPOINT_MAX: usize = 256;
 
 fn one_line(text: &str, max: usize) -> String {
     let replaced: String = text
@@ -37,6 +39,16 @@ pub fn normalize(config: &mut VoiceConfig) {
     config.follow.after = config.follow.after.clamp(0.0, FOLLOW_MAX);
     config.follow.talk = config.follow.talk.clamp(0.0, FOLLOW_MAX);
     config.speak.voice = known_voice(&config.speak.voice).to_owned();
+    config.speak.server = matches!(config.mode, VoiceMode::Server | VoiceMode::Hybrid);
+    if config.speak.server && !has_server_voice(&config.speak.voice) {
+        config.speak.voice = DEFAULT_VOICE.to_owned();
+    }
+    if !VoiceModelId::of(&config.custom_llm.qwen_model).is_some_and(|id| id.is_qwen_llm()) {
+        config.custom_llm.qwen_model = DEFAULT_QWEN_LLM.to_owned();
+    }
+    config.custom_llm.endpoint.base_url =
+        one_line(&config.custom_llm.endpoint.base_url, ENDPOINT_MAX);
+    config.custom_llm.endpoint.model = one_line(&config.custom_llm.endpoint.model, ENDPOINT_MAX);
     config.listener.name = one_line(&config.listener.name, NAME_MAX);
     config.relation.own = one_line(&config.relation.own, OWN_MAX);
     config.activation.hotkey = clean_hotkey(config.activation.hotkey.take());
@@ -70,6 +82,13 @@ pub fn merge_saved(defaults: &VoiceConfig, saved: &Value) -> VoiceConfig {
         }
     }
     let mut config = serde_json::from_value(merged).unwrap_or_else(|_| defaults.clone());
+    if saved.get("mode").is_none() {
+        config.mode = if config.speak.server {
+            VoiceMode::Hybrid
+        } else {
+            VoiceMode::Pc
+        };
+    }
     normalize(&mut config);
     config
 }

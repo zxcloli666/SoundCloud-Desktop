@@ -6,8 +6,8 @@ use ts_rs::TS;
 use crate::hotkey;
 use crate::normalize::normalize;
 use crate::types::{
-    VoiceAddress, VoiceConfig, VoiceEchoMode, VoiceHeadsetGesture, VoiceLanguage, VoiceListenMode,
-    VoiceRelationRole, VoiceSpeakMode,
+    VoiceAddress, VoiceConfig, VoiceEchoMode, VoiceEndpointCompat, VoiceHeadsetGesture,
+    VoiceLanguage, VoiceListenMode, VoiceLlmSource, VoiceMode, VoiceRelationRole, VoiceSpeakMode,
 };
 use crate::voices::VoiceGender;
 
@@ -114,9 +114,35 @@ pub struct VoiceFollowPatch {
 
 #[derive(Debug, Default, Clone, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
+pub struct VoiceEndpointPatch {
+    #[ts(optional)]
+    pub compat: Option<VoiceEndpointCompat>,
+    #[ts(optional)]
+    pub base_url: Option<String>,
+    #[ts(optional)]
+    pub model: Option<String>,
+}
+
+#[derive(Debug, Default, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct VoiceLlmPatch {
+    #[ts(optional)]
+    pub source: Option<VoiceLlmSource>,
+    #[ts(optional)]
+    pub qwen_model: Option<String>,
+    #[ts(optional)]
+    pub endpoint: Option<VoiceEndpointPatch>,
+}
+
+#[derive(Debug, Default, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct VoicePatch {
     #[ts(optional)]
     pub enabled: Option<bool>,
+    #[ts(optional)]
+    pub mode: Option<VoiceMode>,
+    #[ts(optional)]
+    pub custom_llm: Option<VoiceLlmPatch>,
     #[ts(optional)]
     pub language: Option<VoiceLanguage>,
     #[ts(optional)]
@@ -153,7 +179,18 @@ pub fn apply(
     desktop: &DesktopSettings,
 ) -> Result<(), RpcError> {
     let mut next = config.clone();
+    let mode_patched = patch.mode.is_some();
     set(&mut next.enabled, patch.enabled);
+    set(&mut next.mode, patch.mode);
+    if let Some(llm) = patch.custom_llm {
+        set(&mut next.custom_llm.source, llm.source);
+        set(&mut next.custom_llm.qwen_model, llm.qwen_model);
+        if let Some(ep) = llm.endpoint {
+            set(&mut next.custom_llm.endpoint.compat, ep.compat);
+            set(&mut next.custom_llm.endpoint.base_url, ep.base_url);
+            set(&mut next.custom_llm.endpoint.model, ep.model);
+        }
+    }
     set(&mut next.language, patch.language);
     set(&mut next.duck, patch.duck);
     set(&mut next.echo, patch.echo);
@@ -179,13 +216,23 @@ pub fn apply(
     }
     if let Some(part) = patch.speak {
         let slot = &mut next.speak;
+        let legacy_server = part.server;
         set(&mut slot.mode, part.mode);
         set(&mut slot.device, part.device);
         set(&mut slot.voice, part.voice);
         set(&mut slot.speed, part.speed);
         set(&mut slot.pitch, part.pitch);
         set(&mut slot.replies, part.replies);
-        set(&mut slot.server, part.server);
+        set(&mut slot.server, legacy_server);
+        if !mode_patched && let Some(server) = legacy_server {
+            if server {
+                if !matches!(next.mode, VoiceMode::Server | VoiceMode::Hybrid) {
+                    next.mode = VoiceMode::Hybrid;
+                }
+            } else if next.mode == VoiceMode::Hybrid {
+                next.mode = VoiceMode::Pc;
+            }
+        }
     }
     if let Some(part) = patch.boosts {
         set(&mut next.boosts.artists, part.artists);

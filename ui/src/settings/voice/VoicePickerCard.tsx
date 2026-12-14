@@ -4,7 +4,7 @@ import type { VoiceSpeakMode } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { MessageCircleIcon, MusicNoteIcon, SlidersIcon, Switch, VolumeIcon } from '../../ui';
 import { SettingsCard, SettingsRange, SettingsSegmented } from '../primitives';
-import { VoiceBlock } from './Block';
+import { VoiceBlock, VoicePill } from './Block';
 import { VoiceTile } from './VoiceTile';
 import { CloudIcon, SpeakerIcon } from './voiceIcons';
 
@@ -62,37 +62,38 @@ export const VoicePickerCard = memo(function VoicePickerCard() {
   if (!data) return null;
 
   return (
-    <SettingsCard title={t('vsVoiceTitle')} icon={<MessageCircleIcon size={17} />}>
+    <SettingsCard
+      title={t('vsVoiceTitle')}
+      icon={<MessageCircleIcon size={17} />}
+      action={
+        data.serverLocked ? (
+          <VoicePill tone="accent">
+            <CloudIcon size={11} />
+            {t('vsVoiceServerHint')}
+          </VoicePill>
+        ) : undefined
+      }
+    >
       <div role="radiogroup" aria-label={t('vsVoiceTitle')} className="vs-voices-grid">
-        {data.voices.map((tile) => (
-          <VoiceTile
-            key={tile.id}
-            tile={tile}
-            selected={data.selected === tile.id}
-            onSelect={() => void rpc('voice.patch', { speak: { voice: tile.id } }).catch(() => {})}
-          />
-        ))}
+        {data.voices.map((tile) => {
+          const locked = data.serverLocked && !tile.hasServer;
+          return (
+            <VoiceTile
+              key={tile.id}
+              tile={tile}
+              selected={data.selected === tile.id}
+              locked={locked}
+              onSelect={
+                locked
+                  ? undefined
+                  : () => void rpc('voice.patch', { speak: { voice: tile.id } }).catch(() => {})
+              }
+            />
+          );
+        })}
       </div>
 
       <div style={{ marginTop: 14, borderTop: '1px solid var(--set-rule)' }}>
-        {data.hasServer && (
-          <VoiceBlock
-            mark="settings-row"
-            icon={<CloudIcon size={14} />}
-            title={t('vsSpeakServer')}
-            desc={t('vsSpeakServerDesc')}
-            control={
-              <Switch
-                checked={data.server}
-                label={t('vsSpeakServer')}
-                onChange={(server) =>
-                  void rpc('voice.patch', { speak: { server } }).catch(() => {})
-                }
-              />
-            }
-          />
-        )}
-
         <VoiceBlock mark="settings-row" icon={<SlidersIcon size={14} />} title={t('vsVoiceSound')}>
           <div className="vs-sliders-row">
             <SliderBox label={t('vsVoiceSpeed')} value={`${data.speed.toFixed(2)}×`}>

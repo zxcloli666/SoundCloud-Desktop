@@ -240,6 +240,7 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_CHAT_TOASTS_KEY,
     scd_host::UI_CHAT_TIME_FAMILY,
     scd_host::UI_VOICE_HERO_KEY,
+    scd_host::UI_VOICE_MODE_KEY,
     scd_host::UI_VOICE_MODELS_SUMMARY_KEY,
     scd_host::UI_VOICE_ACTIVATION_KEY,
     scd_host::UI_VOICE_MICS_KEY,

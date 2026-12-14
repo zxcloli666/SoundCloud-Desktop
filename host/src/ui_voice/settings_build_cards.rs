@@ -3,8 +3,8 @@ use scd_voice_agent::chat::failure_of;
 use scd_voice_agent::{
     ACCESS_KEY, CHAT_KEY, CREDIT_GROUPS, DEFAULT_VOICE, DEVICES_KEY, HISTORY_KEY, ISLAND_KEY,
     NAME_MAX, NOTE_MAX, NOTES_CAP, NOTES_KEY, OWN_MAX, STATE_KEY, UNDO_KEY, VOICE_CATALOG,
-    VoiceDevices, VoiceErrorCode, VoiceHistoryRow, VoiceIslandView, VoiceListenMode, VoicePhase,
-    credits, has_server_voice, role_address, voice_gender, voice_id_of,
+    VoiceDevices, VoiceErrorCode, VoiceHistoryRow, VoiceIslandView, VoiceListenMode, VoiceMode,
+    VoicePhase, credits, has_server_voice, role_address, voice_gender, voice_id_of,
 };
 use serde_json::Value;
 
@@ -113,6 +113,8 @@ pub(crate) fn build_voices(store: &Store) -> VoiceVoicesSettingsUiView {
         })
         .collect();
     VoiceVoicesSettingsUiView {
+        mode: cfg.mode,
+        server_locked: matches!(cfg.mode, VoiceMode::Server | VoiceMode::Hybrid),
         selected,
         has_server,
         server: cfg.speak.server,
@@ -139,7 +141,8 @@ pub(crate) fn build_you(store: &Store) -> VoiceYouSettingsUiView {
         &cfg.speak.voice
     };
     VoiceYouSettingsUiView {
-        llm: cfg.llm,
+        mode: cfg.mode,
+        llm: cfg.mode != VoiceMode::Pc || cfg.llm,
         can_talk,
         say_hi_busy: matches!(phase, VoicePhase::Listening | VoicePhase::Thinking),
         voice_gender: voice_gender(raw_voice),

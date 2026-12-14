@@ -1,9 +1,14 @@
+pub mod anthropic;
 mod body;
 #[cfg(test)]
 mod body_tests;
 #[cfg(test)]
 mod caps_tests;
+#[cfg(test)]
+mod direct_tests;
 mod event;
+pub mod openai;
+pub mod prompt;
 mod sse;
 
 pub use body::{
@@ -13,4 +18,5 @@ pub use body::{
     one_line,
 };
 pub use event::{ChatEvent, refusal};
+pub use prompt::{DirectMessage, PronunciationStream, build_prompt, split_pronunciation};
 pub use sse::{Frame, Parser};

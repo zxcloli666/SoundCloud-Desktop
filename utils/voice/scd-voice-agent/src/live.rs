@@ -16,6 +16,7 @@ pub const ISLAND_KEY: &str = "voice.island";
 pub const UNDO_KEY: &str = "voice.undo";
 pub const REPLY_KEY: &str = "voice.reply";
 pub const CHAT_KEY: &str = "voice.chat";
+pub const LLM_STATUS_KEY: &str = "voice.llm_status";
 pub const MODEL_FAMILY: &str = "voice_model:";
 pub const LEVEL_EVENT: &str = "voice.level";
 pub const OPEN_NEWS_EVENT: &str = "voice.open_news";
@@ -54,8 +55,12 @@ impl VoiceErrorCode {
             "no_models" => Self::NoModels,
             "model_corrupt" => Self::ModelCorrupt,
             "not_star" => Self::NotStar,
-            "network" => Self::Network,
-            "asr_failed" => Self::AsrFailed,
+            "network"
+            | "server_stt_unavailable"
+            | "server_stt_timeout"
+            | "server_stt_closed"
+            | "listen_ready_timeout" => Self::Network,
+            "asr_failed" | "server_stt_error" => Self::AsrFailed,
             "tts_failed" => Self::TtsFailed,
             _ => Self::EngineMissing,
         }
@@ -248,4 +253,26 @@ pub struct VoiceChat {
     pub resting_until: Option<i64>,
     #[ts(type = "number | null")]
     pub disarm_until: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct VoiceLlmStatus {
+    pub has_api_key: bool,
+    pub llama_running: bool,
+    pub llama_model: Option<String>,
+    pub llama_engine_available: bool,
+    pub hardware: crate::hw::VoiceHardwareInfo,
+}
+
+impl Default for VoiceLlmStatus {
+    fn default() -> Self {
+        Self {
+            has_api_key: false,
+            llama_running: false,
+            llama_model: None,
+            llama_engine_available: false,
+            hardware: crate::hw::cached_hardware().cloned().unwrap_or_default(),
+        }
+    }
 }
