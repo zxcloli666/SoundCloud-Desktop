@@ -17,6 +17,7 @@ cmake -S "$src" -B "$build" \
     -DLLAMA_BUILD_TESTS=OFF \
     -DLLAMA_BUILD_EXAMPLES=OFF \
     -DLLAMA_BUILD_COMMON=ON \
+    -DLLAMA_OPENSSL=OFF \
     "$@"
 cmake --build "$build" --config Release --target llama-server --parallel "$(getconf _NPROCESSORS_ONLN)"
 
