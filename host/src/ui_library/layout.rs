@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{Datelike, Local};
+use chrono::Local;
 use sc_app::Store;
 use scd_settings::{DesktopSettings, LayoutEntry, LayoutScope, resolve_scope};
 
@@ -112,19 +112,6 @@ fn resolve_quick_pinned(saved: &[LayoutEntry]) -> Vec<LibrarySection> {
         .filter(|entry| !entry.hidden)
         .filter_map(|entry| section_from_wire(&entry.id))
         .collect()
-}
-
-pub fn recap_year() -> Option<i32> {
-    let now = Local::now().date_naive();
-    let month = now.month();
-    let day = now.day();
-    if month == 12 {
-        Some(now.year())
-    } else if month == 1 && day <= 10 {
-        Some(now.year() - 1)
-    } else {
-        None
-    }
 }
 
 pub fn utc_offset_minutes() -> i32 {

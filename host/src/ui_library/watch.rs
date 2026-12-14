@@ -89,6 +89,7 @@ pub fn is_layout_key(k: &str) -> bool {
 pub fn is_hub_key(k: &str) -> bool {
     k == sc_library::COUNTS_KEY
         || k == sc_pay::VIEWER_AURA_KEY
+        || k == sc_recap::SLICE_KEY
         || k == sc_local::LIBRARY_KEY
         || k.starts_with("local_track:")
         || k.starts_with("list:")

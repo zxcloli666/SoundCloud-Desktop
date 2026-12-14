@@ -1,0 +1,112 @@
+.rc-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 20px;
+  align-items: start;
+  flex: 1;
+}
+
+.rc-studio__stage {
+  min-height: 540px;
+  border-radius: 22px;
+  border: 1px solid var(--rc-line-2);
+  background: color-mix(in srgb, var(--rc-surface-1) 84%, transparent);
+  backdrop-filter: blur(18px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+
+.rc-studio__pedestal {
+  position: relative;
+  max-height: 560px;
+  max-width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.rc-studio__pedestal--story9x16 {
+  height: 540px;
+}
+
+.rc-studio__pedestal--portrait4x5 {
+  height: 520px;
+}
+
+.rc-studio__pedestal--wide16x9 {
+  width: min(100%, 720px);
+}
+
+.rc-studio__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rc-studio__busy {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 14, 0.62);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #fff;
+}
+
+.rc-studio__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rc-studio__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rc-studio__tpl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--rc-line-1);
+  background: color-mix(in srgb, var(--rc-surface-2) 86%, transparent);
+  color: var(--rc-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rc-studio__tpl:hover {
+  border-color: var(--rc-line-3);
+}
+
+.rc-studio__tpl.is-active {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+}
+
+.rc-studio__aspects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rc-studio__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .rc-studio {
+    grid-template-columns: 1fr;
+  }
+}

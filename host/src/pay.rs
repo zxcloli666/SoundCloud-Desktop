@@ -49,6 +49,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> AbortHandle {
         ..PayConfig::default()
     };
     let pay = sc_pay::register(app, &wiring.net, &wiring.auth, &wiring.api, config);
+    pay.set_recap_window(None);
     follow_tz(app, pay)
 }
 

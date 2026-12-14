@@ -138,8 +138,10 @@ pub use crate::ui_queue::{
     UI_QUEUE_HEAD_KEY, UI_QUEUE_LIST_KEY,
 };
 pub use crate::ui_recap::{
-    RecapGotoArgs, RecapHeldArgs, RecapMountArgs, RecapShareArgs, RecapStepArgs, RecapView,
-    UI_RECAP_KEY,
+    RecapCardAspect, RecapCardTemplate, RecapExplorerTab, RecapExplorerTabArgs, RecapGotoArgs,
+    RecapHeldArgs, RecapMode, RecapModeArgs, RecapMountArgs, RecapMutedArgs, RecapPlayTrackArgs,
+    RecapQuizKind, RecapQuizPickArgs, RecapQuizState, RecapSavePngArgs, RecapShareArgs,
+    RecapStepArgs, RecapStudioArgs, RecapView, RecapYearArgs, UI_RECAP_KEY,
 };
 pub use crate::ui_scene::{
     AmbientSceneView, DeckSceneMotion, DeckSceneView, GlowSceneView, MomentsSceneView,

@@ -1,4 +1,6 @@
 mod controller;
+mod play;
+mod save;
 mod types;
 
 use sc_app::{App, Builder, Slice};
@@ -9,8 +11,10 @@ use crate::ui_gate::{Batch, run_projection};
 
 use self::controller::RecapController;
 pub use self::types::{
-    RecapGotoArgs, RecapHeldArgs, RecapMountArgs, RecapShareArgs, RecapStepArgs, RecapView,
-    UI_RECAP_KEY,
+    RecapCardAspect, RecapCardTemplate, RecapExplorerTab, RecapExplorerTabArgs, RecapGotoArgs,
+    RecapHeldArgs, RecapMode, RecapModeArgs, RecapMountArgs, RecapMutedArgs, RecapPlayTrackArgs,
+    RecapQuizKind, RecapQuizPickArgs, RecapQuizState, RecapSavePngArgs, RecapShareArgs,
+    RecapStepArgs, RecapStudioArgs, RecapView, RecapYearArgs, UI_RECAP_KEY,
 };
 
 pub fn register(app: &mut Builder) -> Slice<RecapView> {
@@ -20,7 +24,29 @@ pub fn register(app: &mut Builder) -> Slice<RecapView> {
         "ui.recap_mount",
         |app: App, args: RecapMountArgs| async move {
             app.state::<RecapController>()
-                .set_mounted(&app, args.mounted);
+                .set_mounted(&app, args.mounted, args.year);
+            Ok::<_, RpcError>(())
+        },
+    );
+    app.method(
+        "ui.recap_set_mode",
+        |app: App, args: RecapModeArgs| async move {
+            app.state::<RecapController>().set_mode(&app, args.mode);
+            Ok::<_, RpcError>(())
+        },
+    );
+    app.method(
+        "ui.recap_set_explorer_tab",
+        |app: App, args: RecapExplorerTabArgs| async move {
+            app.state::<RecapController>()
+                .set_explorer_tab(&app, args.tab);
+            Ok::<_, RpcError>(())
+        },
+    );
+    app.method(
+        "ui.recap_select_year",
+        |app: App, args: RecapYearArgs| async move {
+            app.state::<RecapController>().select_year(&app, args.year);
             Ok::<_, RpcError>(())
         },
     );
@@ -49,6 +75,29 @@ pub fn register(app: &mut Builder) -> Slice<RecapView> {
             Ok::<_, RpcError>(())
         },
     );
+    app.method(
+        "ui.recap_set_muted",
+        |app: App, args: RecapMutedArgs| async move {
+            app.state::<RecapController>().set_muted(&app, args.muted);
+            Ok::<_, RpcError>(())
+        },
+    );
+    app.method(
+        "ui.recap_quiz_pick",
+        |app: App, args: RecapQuizPickArgs| async move {
+            app.state::<RecapController>()
+                .quiz_pick(&app, args.kind, args.choice);
+            Ok::<_, RpcError>(())
+        },
+    );
+    app.method(
+        "ui.recap_set_studio",
+        |app: App, args: RecapStudioArgs| async move {
+            app.state::<RecapController>()
+                .set_studio(&app, args.template, args.aspect);
+            Ok::<_, RpcError>(())
+        },
+    );
     app.method("ui.recap_retry", |app: App, _: ()| async move {
         app.state::<RecapController>().retry(&app);
         Ok::<_, RpcError>(())
@@ -61,6 +110,8 @@ pub fn register(app: &mut Builder) -> Slice<RecapView> {
             Ok::<_, RpcError>(())
         },
     );
+    app.method("ui.recap_save_png", save::save_png);
+    app.method("ui.recap_play_track", play::play_track);
     slice
 }
 
@@ -78,7 +129,7 @@ pub fn bind(app: &App, slice: Slice<RecapView>) -> AbortHandle {
                 Batch::All => true,
                 Batch::Keys(keys) => keys
                     .iter()
-                    .any(|k| k == sc_auth::SLICE_KEY || k.starts_with("list:stats:year:")),
+                    .any(|k| k == sc_auth::SLICE_KEY || k == sc_recap::SLICE_KEY),
             };
             if hit {
                 controller.sync(&app);

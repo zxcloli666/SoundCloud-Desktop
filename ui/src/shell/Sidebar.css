@@ -227,6 +227,16 @@ html[data-perf="light"] .sh-sidebar {
   color: var(--ui-text);
 }
 
+.sh-row--recap {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.sh-row--recap:hover,
+.sh-row--recap.is-active {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
 .sh-pin-wrap:hover .sh-pin-unpin {
   opacity: 1;
 }
