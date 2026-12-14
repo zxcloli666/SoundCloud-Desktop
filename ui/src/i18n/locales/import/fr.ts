@@ -145,7 +145,7 @@ export const importFr = {
   syncStateRetrying: 'nouvel essai',
   syncStateDead: 'non envoyé',
   syncHintSynced: 'Toutes vos modifications sont déjà sur soundcloud.com.',
-  syncHintSyncing: "Enregistré dans l'application — envoi vers soundcloud.com sous peu.",
+  syncHintSyncing: "Enregistré dans l'application, envoi vers soundcloud.com sous peu.",
   syncHintDelayed:
     "Votre compte est bien connecté. SoundCloud a mis en pause l'envoi ({count}) : tout est enregistré et partira automatiquement dans {time}.",
   syncHintDelayedKind:
@@ -153,8 +153,8 @@ export const importFr = {
   syncHintDelayedMulti:
     'Votre compte est bien connecté. SoundCloud a mis en pause certaines actions : tout est enregistré et partira automatiquement.',
   syncHintFailed:
-    "Impossible d'envoyer certaines modifications vers SoundCloud — nouvel essai automatique.",
-  syncHintFailedKind: "Impossible d'envoyer {what} vers SoundCloud — nouvel essai automatique.",
+    "Impossible d'envoyer certaines modifications vers SoundCloud. Nouvel essai automatique.",
+  syncHintFailedKind: "Impossible d'envoyer {what} vers SoundCloud. Nouvel essai automatique.",
   syncHintDead: 'SoundCloud a rejeté certaines modifications. Cliquez sur Réessayer pour renvoyer.',
   syncHintDeadKind: 'SoundCloud a rejeté {what}. Cliquez sur Réessayer pour renvoyer.',
   syncHintRelogin: 'Reconnectez-vous pour que vos modifications soient envoyées à SoundCloud.',

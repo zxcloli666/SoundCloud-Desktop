@@ -40,7 +40,7 @@ export const importTr = {
   impCopied: 'Kopyalandı',
   impPartialSource: 'Spotify, giriş yapmadan bir çalma listesinin yalnızca ilk 100 parçasını verir',
   impPending: 'Çalma listesi sunucuda sırada, birazdan kitaplığınızda görünecek',
-  impDelayed: 'Geçici SoundCloud sınırı — çalma listesi daha sonra otomatik olarak oluşturulacak',
+  impDelayed: 'Geçici SoundCloud sınırı. Çalma listesi daha sonra otomatik olarak oluşturulacak',
   impCreateFailed: '"{title}" çalma listesi oluşturulamadı',
   impRelogin: 'Yeniden giriş yapın, yoksa çalma listesi oluşturulmaz',
   impLimitHint:
@@ -145,16 +145,16 @@ export const importTr = {
   syncStateRetrying: 'tekrar deneniyor',
   syncStateDead: 'gönderilmedi',
   syncHintSynced: "Tüm değişiklikleriniz zaten soundcloud.com'da.",
-  syncHintSyncing: "Uygulamaya kaydedildi — yakında soundcloud.com'a gönderilecek.",
+  syncHintSyncing: "Uygulamaya kaydedildi, yakında soundcloud.com'a gönderilecek.",
   syncHintDelayed:
-    'Hesabınız bağlı. SoundCloud gönderimi ({count}) geçici olarak duraklattı — kaydedildi ve {time} içinde kendiliğinden gönderilecek.',
+    'Hesabınız bağlı. SoundCloud gönderimi ({count}) geçici olarak duraklattı. Kaydedildi ve {time} içinde kendiliğinden gönderilecek.',
   syncHintDelayedKind:
-    'Hesabınız bağlı. SoundCloud {what} geçici olarak duraklattı — kaydedildi ve {time} içinde kendiliğinden gönderilecek.',
+    'Hesabınız bağlı. SoundCloud {what} geçici olarak duraklattı. Kaydedildi ve {time} içinde kendiliğinden gönderilecek.',
   syncHintDelayedMulti:
-    'Hesabınız bağlı. SoundCloud bazı işlemleri geçici olarak duraklattı — kaydedildi ve kendiliğinden gönderilecek.',
+    'Hesabınız bağlı. SoundCloud bazı işlemleri geçici olarak duraklattı. Kaydedildi ve kendiliğinden gönderilecek.',
   syncHintFailed:
-    "Bazı değişiklikler SoundCloud'a gönderilemedi — otomatik olarak tekrar deneniyor.",
-  syncHintFailedKind: "{what} SoundCloud'a gönderilemedi — otomatik olarak tekrar deneniyor.",
+    "Bazı değişiklikler SoundCloud'a gönderilemedi. Otomatik olarak tekrar deneniyor.",
+  syncHintFailedKind: "{what} SoundCloud'a gönderilemedi. Otomatik olarak tekrar deneniyor.",
   syncHintDead: 'SoundCloud bazı değişiklikleri reddetti. Tekrar göndermek için Yeniden dene.',
   syncHintDeadKind: 'SoundCloud {what} reddetti. Tekrar göndermek için Yeniden dene.',
   syncHintRelogin: "Değişikliklerin SoundCloud'a gönderilmesi için yeniden giriş yapın.",

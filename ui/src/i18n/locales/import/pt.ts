@@ -40,7 +40,7 @@ export const importPt = {
   impCopied: 'Copiado',
   impPartialSource: 'O Spotify entrega apenas as primeiras 100 faixas de uma playlist sem login',
   impPending: 'A playlist está na fila do servidor e logo aparecerá na sua biblioteca',
-  impDelayed: 'Limite temporário do SoundCloud — a playlist será criada automaticamente mais tarde',
+  impDelayed: 'Limite temporário do SoundCloud. A playlist será criada automaticamente mais tarde',
   impCreateFailed: 'Não foi possível criar a playlist "{title}"',
   impRelogin: 'Entre novamente ou a playlist não será criada',
   impLimitHint:
@@ -144,16 +144,16 @@ export const importPt = {
   syncStateRetrying: 'tentando',
   syncStateDead: 'não enviado',
   syncHintSynced: 'Todas as suas alterações já estão no soundcloud.com.',
-  syncHintSyncing: 'Salvo no app — enviando para o soundcloud.com em breve.',
+  syncHintSyncing: 'Salvo no app, enviando para o soundcloud.com em breve.',
   syncHintDelayed:
-    'Sua conta está conectada. O SoundCloud pausou temporariamente o envio ({count}) — está tudo salvo e será enviado sozinho em {time}.',
+    'Sua conta está conectada. O SoundCloud pausou temporariamente o envio ({count}). Está tudo salvo e será enviado sozinho em {time}.',
   syncHintDelayedKind:
-    'Sua conta está conectada. O SoundCloud pausou temporariamente {what} — está tudo salvo e será enviado sozinho em {time}.',
+    'Sua conta está conectada. O SoundCloud pausou temporariamente {what}. Está tudo salvo e será enviado sozinho em {time}.',
   syncHintDelayedMulti:
-    'Sua conta está conectada. O SoundCloud pausou temporariamente algumas ações — está tudo salvo e será enviado sozinho.',
+    'Sua conta está conectada. O SoundCloud pausou temporariamente algumas ações. Está tudo salvo e será enviado sozinho.',
   syncHintFailed:
-    'Não foi possível enviar algumas alterações ao SoundCloud — tentando novamente sozinho.',
-  syncHintFailedKind: 'Não foi possível enviar {what} ao SoundCloud — tentando novamente sozinho.',
+    'Não foi possível enviar algumas alterações ao SoundCloud. Tentando novamente sozinho.',
+  syncHintFailedKind: 'Não foi possível enviar {what} ao SoundCloud. Tentando novamente sozinho.',
   syncHintDead: 'O SoundCloud rejeitou algumas alterações. Clique em Tentar de novo para reenviar.',
   syncHintDeadKind: 'O SoundCloud rejeitou {what}. Clique em Tentar de novo para reenviar.',
   syncHintRelogin: 'Entre de novo para que suas alterações voltem a sincronizar com o SoundCloud.',

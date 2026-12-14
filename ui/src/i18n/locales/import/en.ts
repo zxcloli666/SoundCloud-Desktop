@@ -40,7 +40,7 @@ export const importEn = {
   impCopied: 'Copied',
   impPartialSource: 'Spotify gives only the first 100 tracks of a playlist without login',
   impPending: 'The playlist is queued on the server and will appear in your library soon',
-  impDelayed: 'Temporary SoundCloud limit — the playlist will be created automatically later',
+  impDelayed: 'Temporary SoundCloud limit. The playlist will be created automatically later',
   impCreateFailed: 'Could not create playlist "{title}"',
   impRelogin: 'Sign in again or the playlist will not be created',
   impLimitHint:
@@ -144,15 +144,15 @@ export const importEn = {
   syncStateRetrying: 'retrying',
   syncStateDead: 'not sent',
   syncHintSynced: 'All your changes are already on soundcloud.com.',
-  syncHintSyncing: 'Saved in the app — sending to soundcloud.com shortly.',
+  syncHintSyncing: 'Saved in the app, sending to soundcloud.com shortly.',
   syncHintDelayed:
-    'Your account is connected. SoundCloud temporarily paused sending ({count}) — changes are saved and will go out on their own in {time}.',
+    'Your account is connected. SoundCloud temporarily paused sending ({count}). Changes are saved and will go out on their own in {time}.',
   syncHintDelayedKind:
-    'Your account is connected. SoundCloud temporarily paused {what} — they are saved and will send on their own in {time}.',
+    'Your account is connected. SoundCloud temporarily paused {what}. They are saved and will send on their own in {time}.',
   syncHintDelayedMulti:
-    'Your account is connected. SoundCloud temporarily paused some actions — they are saved and will send on their own.',
-  syncHintFailed: 'Could not send some changes to SoundCloud — retrying automatically.',
-  syncHintFailedKind: 'Could not send {what} to SoundCloud — retrying automatically.',
+    'Your account is connected. SoundCloud temporarily paused some actions. They are saved and will send on their own.',
+  syncHintFailed: 'Could not send some changes to SoundCloud. Retrying automatically.',
+  syncHintFailedKind: 'Could not send {what} to SoundCloud. Retrying automatically.',
   syncHintDead: 'SoundCloud rejected some changes. Click Retry to send again.',
   syncHintDeadKind: 'SoundCloud rejected {what}. Click Retry to send again.',
   syncHintRelogin: 'Sign in again so your changes can sync to SoundCloud.',
