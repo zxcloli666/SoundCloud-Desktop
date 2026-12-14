@@ -29,9 +29,23 @@ elif [ ! -f "$bin/llama-server" ] && [ -f "$build/llama-server" ]; then
     bin=$build
 fi
 mkdir -p "$out"
-for file in "$bin"/llama-server "$bin"/llama-server.exe "$bin"/*.dll "$bin"/libggml*.so.0 "$bin"/libggml*.so "$bin"/libllama*.so.0 "$bin"/libllama*.so; do
-    if [ -f "$file" ] && { [ ! -L "$file" ] || [ "${file%.so.0}" != "$file" ]; }; then
+for file in "$bin"/llama-server "$bin"/llama-server.exe "$bin"/*.dll; do
+    if [ -f "$file" ]; then
         cp -L "$file" "$out/"
+    fi
+done
+for file in "$bin"/lib*.so; do
+    if [ -L "$file" ]; then
+        target=$(readlink "$file")
+        case "$target" in
+            /*) src_lib=$target ;;
+            *) src_lib=$bin/$target ;;
+        esac
+        if [ -f "$src_lib" ]; then
+            cp -L "$src_lib" "$out/$(basename "$target")"
+        fi
+    elif [ -f "$file" ]; then
+        cp "$file" "$out/"
     fi
 done
 ls -l "$out"

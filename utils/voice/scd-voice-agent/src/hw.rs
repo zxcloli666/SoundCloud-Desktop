@@ -291,7 +291,6 @@ fn linux_drm_vram() -> Option<u64> {
 
 #[cfg(target_os = "windows")]
 fn probe_platform() -> VoiceHardwareInfo {
-    use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
     let ram_bytes = windows_ram_bytes(CREATE_NO_WINDOW).unwrap_or(0);
