@@ -320,7 +320,10 @@ fn format_share_text(data: &RecapData) -> String {
         ),
     ];
     if let Some(pct) = data.totals.top_listener_pct {
-        lines.push(format!("Top {}% of SoundCloud Desktop listeners", format_pct(pct)));
+        lines.push(format!(
+            "Top {}% of SoundCloud Desktop listeners",
+            format_pct(pct)
+        ));
     }
     if let Some(artist) = data.top_artists.first() {
         let mut line = format!("Top artist: {}", artist.name);
