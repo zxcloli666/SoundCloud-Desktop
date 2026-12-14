@@ -6,7 +6,8 @@ use flate2::Compression;
 use flate2::write::GzEncoder;
 
 use crate::{
-    APP_NAME, BUNDLE_ID, copy_file_mode, icons_dir, repo_root, run_command, strip_v_prefix,
+    APP_NAME, BUNDLE_ID, DISPLAY_NAME, copy_file_mode, icons_dir, repo_root, run_command,
+    strip_v_prefix,
 };
 
 const MIC_USAGE: &str = "Микрофон нужен для голосовых команд, пока вы держите или нажимаете кнопку. The microphone is used for voice commands while you hold or press the voice key.";
@@ -44,7 +45,7 @@ pub fn render_info_plist(version: &str) -> String {
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleDisplayName</key>
-	<string>{APP_NAME}</string>
+	<string>{DISPLAY_NAME}</string>
 	<key>CFBundleExecutable</key>
 	<string>{APP_NAME}</string>
 	<key>CFBundleIdentifier</key>
@@ -52,7 +53,7 @@ pub fn render_info_plist(version: &str) -> String {
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>{APP_NAME}</string>
+	<string>{DISPLAY_NAME}</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -289,7 +290,13 @@ mod tests {
     fn info_plist_contains_bundle_id_and_sc_scheme() {
         let plist = render_info_plist("v9.2.0");
         assert!(plist.contains("<string>com.soundcloud.desktop</string>"));
-        assert!(plist.contains("<string>soundcloud-desktop</string>"));
+        assert!(
+            plist.contains("<key>CFBundleDisplayName</key>\n\t<string>SoundCloud Desktop</string>")
+        );
+        assert!(plist.contains("<key>CFBundleName</key>\n\t<string>SoundCloud Desktop</string>"));
+        assert!(
+            plist.contains("<key>CFBundleExecutable</key>\n\t<string>soundcloud-desktop</string>")
+        );
         assert!(plist.contains("<string>9.2.0</string>"));
         assert!(plist.contains("<string>sc</string>"));
         assert!(plist.contains("NSMicrophoneUsageDescription"));
