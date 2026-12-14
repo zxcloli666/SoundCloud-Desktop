@@ -1,23 +1,29 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use sc_app::{App, Slice};
-use sc_library::{
-    Library, ListKey, RecapSummary, Stats, StatsPeriod, build_recap, recap_window_year,
-};
+use sc_recap::{RecapData, RecapHandle, RecapState};
 use serde_json::Value;
 
-use super::types::RecapView;
+use super::types::{
+    RecapCardAspect, RecapCardTemplate, RecapExplorerTab, RecapMode, RecapQuizKind, RecapQuizState,
+    RecapView,
+};
 use crate::ui_collection::helpers::set_if_changed;
-use crate::ui_library::layout::read_list;
 
 #[derive(Default)]
 struct State {
     slice: Option<Slice<RecapView>>,
     mounted: bool,
+    mode: RecapMode,
+    explorer_tab: RecapExplorerTab,
     index: usize,
     held: bool,
+    muted: bool,
+    quiz: RecapQuizState,
+    card_template: RecapCardTemplate,
+    card_aspect: RecapCardAspect,
     share_copied: bool,
+    share_saved: bool,
 }
 
 #[derive(Clone)]
@@ -40,27 +46,75 @@ impl RecapController {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    pub(crate) fn set_mounted(&self, app: &App, mounted: bool) {
-        let mut g = self.lock();
-        if g.mounted == mounted {
-            return;
-        }
-        g.mounted = mounted;
-        let key = stats_key();
-        let library = app.state::<Library>();
-        if mounted {
-            g.index = 0;
-            g.held = false;
-            g.share_copied = false;
-            library.open(key);
-            sync_locked(&g, app);
-        } else {
-            library.close(&key);
+    pub(crate) fn set_mounted(&self, app: &App, mounted: bool, year: Option<i32>) {
+        let should_load = {
+            let mut g = self.lock();
+            if g.mounted == mounted && (!mounted || year.is_none()) {
+                return;
+            }
+            g.mounted = mounted;
+            if mounted {
+                g.index = 0;
+                g.held = false;
+                g.share_copied = false;
+                g.share_saved = false;
+                sync_locked(&g, app);
+                true
+            } else {
+                g.held = false;
+                false
+            }
+        };
+
+        if should_load {
+            let app_clone = app.clone();
+            let handle = app.state::<RecapHandle>().clone();
+            app.runtime().spawn(async move {
+                let _ = handle.load(&app_clone, year, false).await;
+            });
         }
     }
 
+    pub(crate) fn set_mode(&self, app: &App, mode: RecapMode) {
+        let mut g = self.lock();
+        if g.mode == mode {
+            return;
+        }
+        g.mode = mode;
+        if mode != RecapMode::Story {
+            g.held = false;
+        }
+        sync_locked(&g, app);
+    }
+
+    pub(crate) fn set_explorer_tab(&self, app: &App, tab: RecapExplorerTab) {
+        let mut g = self.lock();
+        if g.explorer_tab == tab {
+            return;
+        }
+        g.explorer_tab = tab;
+        sync_locked(&g, app);
+    }
+
+    pub(crate) fn select_year(&self, app: &App, year: i32) {
+        {
+            let mut g = self.lock();
+            g.index = 0;
+            g.held = false;
+            g.quiz = RecapQuizState::default();
+            g.share_copied = false;
+            g.share_saved = false;
+            sync_locked(&g, app);
+        }
+        let app_clone = app.clone();
+        let handle = app.state::<RecapHandle>().clone();
+        app.runtime().spawn(async move {
+            let _ = handle.load(&app_clone, Some(year), false).await;
+        });
+    }
+
     pub(crate) fn step(&self, app: &App, delta: i32) {
-        let count = self.slide_count(app);
+        let count = read_recap_state(app).acts.len();
         if count == 0 {
             return;
         }
@@ -78,7 +132,7 @@ impl RecapController {
     }
 
     pub(crate) fn goto(&self, app: &App, index: usize) {
-        let count = self.slide_count(app);
+        let count = read_recap_state(app).acts.len();
         if count == 0 {
             return;
         }
@@ -93,9 +147,12 @@ impl RecapController {
 
     pub(crate) fn restart(&self, app: &App) {
         let mut g = self.lock();
+        g.mode = RecapMode::Story;
         g.index = 0;
         g.held = false;
+        g.quiz = RecapQuizState::default();
         g.share_copied = false;
+        g.share_saved = false;
         sync_locked(&g, app);
     }
 
@@ -108,6 +165,61 @@ impl RecapController {
         sync_locked(&g, app);
     }
 
+    pub(crate) fn set_muted(&self, app: &App, muted: bool) {
+        let mut g = self.lock();
+        if g.muted == muted {
+            return;
+        }
+        g.muted = muted;
+        sync_locked(&g, app);
+    }
+
+    pub(crate) fn quiz_pick(&self, app: &App, kind: RecapQuizKind, choice: String) {
+        let mut g = self.lock();
+        match kind {
+            RecapQuizKind::Track => {
+                if g.quiz.track_pick.is_some() {
+                    return;
+                }
+                g.quiz.track_pick = Some(choice);
+            }
+            RecapQuizKind::Artist => {
+                if g.quiz.artist_pick.is_some() {
+                    return;
+                }
+                g.quiz.artist_pick = Some(choice);
+            }
+        }
+        sync_locked(&g, app);
+    }
+
+    pub(crate) fn set_studio(
+        &self,
+        app: &App,
+        template: Option<RecapCardTemplate>,
+        aspect: Option<RecapCardAspect>,
+    ) {
+        let mut g = self.lock();
+        let mut changed = false;
+        if let Some(t) = template
+            && g.card_template != t
+        {
+            g.card_template = t;
+            changed = true;
+        }
+        if let Some(a) = aspect
+            && g.card_aspect != a
+        {
+            g.card_aspect = a;
+            changed = true;
+        }
+        if changed {
+            g.share_copied = false;
+            g.share_saved = false;
+            sync_locked(&g, app);
+        }
+    }
+
     pub(crate) fn set_share_copied(&self, app: &App, copied: bool) {
         let mut g = self.lock();
         if g.share_copied == copied {
@@ -117,15 +229,22 @@ impl RecapController {
         sync_locked(&g, app);
     }
 
-    pub(crate) fn retry(&self, app: &App) {
-        app.state::<Library>().refresh(&stats_key());
-        self.sync(app);
+    pub(crate) fn set_share_saved(&self, app: &App, saved: bool) {
+        let mut g = self.lock();
+        if g.share_saved == saved {
+            return;
+        }
+        g.share_saved = saved;
+        sync_locked(&g, app);
     }
 
-    fn slide_count(&self, app: &App) -> usize {
-        read_summary(app, current_recap_year())
-            .map(|s| s.slides.len())
-            .unwrap_or(0)
+    pub(crate) fn retry(&self, app: &App) {
+        let selected = read_recap_state(app).selected_year;
+        let app_clone = app.clone();
+        let handle = app.state::<RecapHandle>().clone();
+        app.runtime().spawn(async move {
+            let _ = handle.load(&app_clone, selected, true).await;
+        });
     }
 
     pub(crate) fn sync(&self, app: &App) {
@@ -145,88 +264,69 @@ fn sync_locked(g: &State, app: &App) {
         .get(sc_auth::SLICE_KEY)
         .and_then(|s| s.value.get("loggedIn").and_then(Value::as_bool))
         .unwrap_or(true);
-    let year = current_recap_year();
-    let key = stats_key();
-    let present = app.store().get(&key.family_key()).is_some();
-    let list = read_list(app.store(), &key);
-    let summary = read_summary(app, year);
-    let ready = summary.as_ref().is_some_and(|s| s.ready);
-    let slides = summary
-        .as_ref()
-        .map(|s| s.slides.clone())
-        .unwrap_or_default();
-    let clamped = if slides.is_empty() {
+    let state = read_recap_state(app);
+    let clamped = if state.acts.is_empty() {
         0
     } else {
-        g.index.min(slides.len() - 1)
+        g.index.min(state.acts.len() - 1)
     };
-    let share_text = summary.as_ref().map(format_share_text).unwrap_or_default();
+    let share_text = state
+        .data
+        .as_ref()
+        .map(format_share_text)
+        .unwrap_or_default();
+
     let view = RecapView {
-        loading: (list.loading || !present) && summary.is_none() && list.error.is_none(),
-        error: list.error.is_some() && summary.is_none(),
+        status: state.status,
         logged_in,
-        ready,
-        year,
-        next_year: year + 1,
+        window: state.window,
+        window_year: state.window_year,
+        selected_year: state.selected_year,
+        available_years: state.available_years,
+        mode: g.mode,
+        explorer_tab: g.explorer_tab,
+        acts: state.acts,
         index: clamped,
         held: g.held,
-        slides,
-        summary,
+        muted: g.muted,
+        quiz: g.quiz.clone(),
+        card_template: g.card_template,
+        card_aspect: g.card_aspect,
         share_copied: g.share_copied,
+        share_saved: g.share_saved,
         share_text,
+        data: state.data,
+        error: state.error,
     };
     set_if_changed(slice, view);
 }
 
-fn stats_key() -> ListKey {
-    ListKey::Stats {
-        period: StatsPeriod::Year,
-        offset: 0,
-    }
+fn read_recap_state(app: &App) -> RecapState {
+    app.store()
+        .get(sc_recap::SLICE_KEY)
+        .and_then(|s| serde_json::from_value::<RecapState>((*s.value).clone()).ok())
+        .unwrap_or_default()
 }
 
-fn read_summary(app: &App, year: i32) -> Option<RecapSummary> {
-    let list = read_list(app.store(), &stats_key());
-    let raw = list.page.as_ref()?.get("stats")?.clone();
-    let stats: Stats = serde_json::from_value(raw).ok()?;
-    Some(build_recap(&stats, year))
-}
-
-fn format_share_text(summary: &RecapSummary) -> String {
+fn format_share_text(data: &RecapData) -> String {
     let mut lines = vec![
-        format!("SoundCloud Desktop {} Recap", summary.year),
-        format!("{} min · {} plays", summary.minutes, summary.plays),
+        format!(
+            "SoundCloud Desktop {} Recap [{}]",
+            data.year, data.archetype.dna_code
+        ),
+        format!(
+            "{} min · {} plays · {} artists",
+            data.totals.minutes, data.totals.plays, data.totals.unique_artists
+        ),
     ];
-    if let Some(artist) = &summary.top_artist {
-        lines.push(format!("Top artist: {}", artist.artist_name));
+    if let Some(artist) = data.top_artists.first() {
+        lines.push(format!("Top artist: {}", artist.name));
     }
-    if let Some(track) = summary.top_tracks.first() {
+    if let Some(track) = data.top_tracks.first() {
         lines.push(format!(
             "Top track: {} - {}",
             track.artist_name, track.title
         ));
     }
     lines.join("\n")
-}
-
-fn current_recap_year() -> i32 {
-    let secs = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(1_796_000_000);
-    let (year, month, day) = civil_from_days(secs.div_euclid(86_400));
-    recap_window_year(year, month, day).unwrap_or(year)
-}
-
-fn civil_from_days(days: i64) -> (i32, u32, u32) {
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z.rem_euclid(146_097) as u64;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let y = yoe as i64 + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    ((y + i64::from(m <= 2)) as i32, m as u32, d as u32)
 }

@@ -9,8 +9,7 @@ use super::display::{
     read_track_item, read_user_item, split_playlist_items,
 };
 use super::layout::{
-    AuthSnap, CountsSnap, ListSnap, LocalLibSnap, read_list, read_slice, recap_year,
-    utc_offset_minutes,
+    AuthSnap, CountsSnap, ListSnap, LocalLibSnap, read_list, read_slice, utc_offset_minutes,
 };
 use super::types::{
     LibraryFreshView, LibraryHubBlock, LibraryHubView, LibraryLayoutView, LibrarySoundprint,
@@ -182,13 +181,15 @@ pub fn build_hub_view(
         .map(|q| u64::from(q.used))
         .unwrap_or(superlikes_list.items.len() as u64);
 
+    let recap_window = read_slice::<sc_recap::RecapState>(store, sc_recap::SLICE_KEY).window_year;
+
     LibraryHubView {
         genre: genre_val.map(str::to_owned),
         soundprint,
         fresh,
         continue_tracks,
         stats_teaser,
-        recap_year: genre_val.is_none().then(recap_year).flatten(),
+        recap_year: genre_val.is_none().then_some(recap_window).flatten(),
         playlists,
         playlists_count,
         liked_playlists,

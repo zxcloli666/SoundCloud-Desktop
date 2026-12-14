@@ -17,6 +17,7 @@ import { lyricsEn } from '../locales/lyrics/en';
 import { offlineEn } from '../locales/offline/en';
 import { peopleEn } from '../locales/people/en';
 import { queueEn } from '../locales/queue/en';
+import { recapEn } from '../locales/recap/en';
 import { searchEn } from '../locales/search/en';
 import { settingsAppearanceEn } from '../locales/settings/appearance/en';
 import { settingsCoreEn } from '../locales/settings/core/en';
@@ -64,6 +65,7 @@ export const en = {
   ...chatPublicEn,
   ...chatBackdropEn,
   ...chatRoomEn,
+  ...recapEn,
 };
 
 export type MessageKey = keyof typeof en;

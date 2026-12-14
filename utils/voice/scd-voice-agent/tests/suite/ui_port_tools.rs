@@ -144,6 +144,16 @@ fn screen_open_page_sound_window_and_button_tools_work() {
         &notes,
         &mut stack,
         "open_page",
+        json!({ "page": "recap" }),
+    );
+    assert_eq!(res.result["ok"], true);
+
+    let (res, _, _, _) = run_one(
+        &registry,
+        &port,
+        &notes,
+        &mut stack,
+        "open_page",
         json!({ "page": "current_artist" }),
     );
     assert_eq!(res.result["ok"], true);
@@ -184,6 +194,11 @@ fn screen_open_page_sound_window_and_button_tools_work() {
 
     let recorded = asks.lock().unwrap();
     assert!(recorded.iter().any(|a| matches!(a, VoiceUiAsk::Navigate { to, section, .. } if to == "/settings" && section.as_deref() == Some("voice"))));
+    assert!(
+        recorded
+            .iter()
+            .any(|a| matches!(a, VoiceUiAsk::Navigate { to, .. } if to == "/recap"))
+    );
     assert!(
         recorded
             .iter()

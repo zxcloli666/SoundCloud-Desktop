@@ -19,6 +19,7 @@ import {
   SearchIcon,
   SettingsIcon,
   SidebarToggleIcon,
+  SparklesIcon,
   StarIcon,
 } from '../ui';
 import { LibraryNavBadge } from './LibraryNavBadge';
@@ -52,6 +53,26 @@ const NAV_MAP: Record<string, NavSpec> = {
   chats: { id: 'chats', to: '/chats', label: 'navChats', icon: <ChatsIcon size={17} /> },
   offline: { id: 'offline', to: '/offline', label: 'navOffline', icon: <DownloadIcon size={17} /> },
 };
+
+const SidebarRecapItem = memo(function SidebarRecapItem({ collapsed }: { collapsed: boolean }) {
+  const t = useT();
+  const windowYear = useSlice('recap.state', (s) => s?.windowYear ?? null);
+  if (!windowYear) return null;
+  const label = `${t('navRecap')} ${windowYear}`;
+  return (
+    <NavLink
+      to="/recap"
+      data-ui="nav-item"
+      title={collapsed ? label : undefined}
+      className="sh-row nav-row sh-row--recap"
+    >
+      <span className="sh-row__icon">
+        <SparklesIcon size={17} />
+      </span>
+      <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>{label}</span>
+    </NavLink>
+  );
+});
 
 const SidebarProfile = memo(function SidebarProfile({ collapsed }: { collapsed: boolean }) {
   const profile = useSlice(
@@ -222,6 +243,7 @@ export const Sidebar = memo(function Sidebar() {
             </div>
           );
         })}
+        <SidebarRecapItem collapsed={collapsed} />
       </nav>
 
       <div
