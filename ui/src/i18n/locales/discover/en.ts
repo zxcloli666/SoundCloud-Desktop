@@ -140,4 +140,13 @@ export const discoverEn = {
   discStationCloseWorlds: 'Close Worlds',
   discStationSpotlight: 'Spotlight',
   discPerMonth: '{count}/mo',
+  discSortTaste: 'For you',
+  discFeedTodayTitle: 'Albums today',
+  discFeedTodayDay: 'Last 24 hours',
+  discFeedWindowDays: 'Last {count} days',
+  discFeedWeekTitle: 'This week',
+  discFeedForYouTitle: 'Picked for your taste',
+  discFeedForYouSub: 'Based on your artists and listening',
+  discFeedCatalogSub: 'Top albums from the catalog',
+  discBrowseCatalog: 'Browse full catalog',
 } as const;

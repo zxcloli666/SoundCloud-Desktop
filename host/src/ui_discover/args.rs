@@ -2,7 +2,7 @@ use sc_library::{AlbumSort, ArtistSort};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::types::{DiscoverAlbumKindFilter, DiscoverStationTab, DiscoverTab};
+use super::types::{DiscoverAlbumKindFilter, DiscoverAlbumMode, DiscoverStationTab, DiscoverTab};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
@@ -60,6 +60,12 @@ pub struct DiscoverTabArgs {
 #[serde(deny_unknown_fields)]
 pub struct DiscoverQueryArgs {
     pub query: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct DiscoverAlbumModeArgs {
+    pub mode: DiscoverAlbumMode,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

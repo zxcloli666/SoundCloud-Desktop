@@ -140,4 +140,13 @@ export const discoverFr = {
   discStationCloseWorlds: 'Mondes proches',
   discStationSpotlight: 'Projecteur',
   discPerMonth: '{count}/mois',
+  discSortTaste: 'Pour toi',
+  discFeedTodayTitle: 'Albums du jour',
+  discFeedTodayDay: 'Dernières 24 h',
+  discFeedWindowDays: '{count} derniers jours',
+  discFeedWeekTitle: 'Cette semaine',
+  discFeedForYouTitle: 'Selon tes goûts',
+  discFeedForYouSub: 'Basé sur tes artistes et écoutes',
+  discFeedCatalogSub: 'Meilleurs albums du catalogue',
+  discBrowseCatalog: 'Voir tout le catalogue',
 } as const;

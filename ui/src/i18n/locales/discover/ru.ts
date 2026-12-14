@@ -140,4 +140,13 @@ export const discoverRu = {
   discStationCloseWorlds: 'Близкие миры',
   discStationSpotlight: 'В центре внимания',
   discPerMonth: '{count}/мес',
+  discSortTaste: 'Для тебя',
+  discFeedTodayTitle: 'Альбомы сегодня',
+  discFeedTodayDay: 'За 24 часа',
+  discFeedWindowDays: 'За {count} дн.',
+  discFeedWeekTitle: 'На этой неделе',
+  discFeedForYouTitle: 'По твоему вкусу',
+  discFeedForYouSub: 'По твоим артистам и прослушиваниям',
+  discFeedCatalogSub: 'Лучшие альбомы каталога',
+  discBrowseCatalog: 'Открыть весь каталог',
 } as const;

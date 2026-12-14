@@ -140,4 +140,13 @@ export const discoverTr = {
   discStationCloseWorlds: 'Yakın dünyalar',
   discStationSpotlight: 'Gündemde',
   discPerMonth: '{count}/ay',
+  discSortTaste: 'Sana özel',
+  discFeedTodayTitle: 'Bugünün albümleri',
+  discFeedTodayDay: 'Son 24 saat',
+  discFeedWindowDays: 'Son {count} gün',
+  discFeedWeekTitle: 'Bu hafta',
+  discFeedForYouTitle: 'Zevkine göre',
+  discFeedForYouSub: 'Sanatçıların ve dinlemelerine göre',
+  discFeedCatalogSub: 'Katalogdan en iyi albümler',
+  discBrowseCatalog: 'Tüm kataloğa göz at',
 } as const;

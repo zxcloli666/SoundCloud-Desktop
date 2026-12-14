@@ -8,7 +8,7 @@ import type {
   DiscoverArtistCard,
 } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { DiscIcon, Empty, Skeleton, UserIcon, VirtualGrid } from '../ui';
+import { DiscIcon, Empty, Shelf, Skeleton, UserIcon, VirtualGrid } from '../ui';
 import {
   ALBUM_CARD_TEXT,
   AlbumGridCard,
@@ -24,9 +24,43 @@ import {
 } from './DiscoverCatalogControls';
 import './DiscoverCatalog.css';
 
+type AlbumViewOption = 'feed' | AlbumSort;
+
 const albumRowHeight = (width: number) => width + ALBUM_CARD_TEXT;
 const albumKey = (a: DiscoverAlbumCard) => a.id;
 const artistKey = (a: DiscoverArtistCard) => a.id;
+
+const AlbumFeedShelfRow = memo(function AlbumFeedShelfRow({
+  title,
+  subtitle,
+  items,
+}: {
+  title: string;
+  subtitle: string;
+  items: ReadonlyArray<DiscoverAlbumCard>;
+}) {
+  const t = useT();
+  if (items.length === 0) return null;
+
+  return (
+    <section className="ds-feed-shelf">
+      <div className="ds-feed-shelf__head">
+        <div className="ds-feed-shelf__titles">
+          <h3 className="ds-feed-shelf__title">{title}</h3>
+          <span className="ds-feed-shelf__sub">{subtitle}</span>
+        </div>
+        <span className="ds-feed-shelf__cnt">{items.length}</span>
+      </div>
+      <Shelf itemWidth={180} gap={18} prevLabel={t('back')} nextLabel={t('open')}>
+        {items.map((album) => (
+          <div key={album.id} className="ds-feed-item">
+            <AlbumGridCard album={album} />
+          </div>
+        ))}
+      </Shelf>
+    </section>
+  );
+});
 
 export const DiscoverCatalog = memo(function DiscoverCatalog() {
   const t = useT();
@@ -48,8 +82,9 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
     [t],
   );
 
-  const albumSortOptions = useMemo<ReadonlyArray<ChipOption<AlbumSort>>>(
+  const albumViewOptions = useMemo<ReadonlyArray<ChipOption<AlbumViewOption>>>(
     () => [
+      { id: 'feed', label: t('discSortTaste') },
       { id: 'recent', label: t('discSortRecent') },
       { id: 'popular', label: t('discSortPopular') },
       { id: 'tracks', label: t('discSortTracks') },
@@ -60,6 +95,7 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
 
   const artistSortOptions = useMemo<ReadonlyArray<ChipOption<ArtistSort>>>(
     () => [
+      { id: 'taste', label: t('discSortTaste') },
       { id: 'popular', label: t('discSortPopular') },
       { id: 'trending', label: t('discSortTrending') },
       { id: 'listeners', label: t('discSortListeners') },
@@ -69,6 +105,18 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
     ],
     [t],
   );
+
+  const onAlbumViewChange = useCallback((next: AlbumViewOption) => {
+    if (next === 'feed') {
+      void rpc('ui.discover_set_album_mode', { mode: 'feed' }).catch(() => {});
+      return;
+    }
+    void rpc('ui.discover_set_album_sort', { sort: next }).catch(() => {});
+  }, []);
+
+  const onBrowseCatalog = useCallback(() => {
+    void rpc('ui.discover_set_album_mode', { mode: 'catalog' }).catch(() => {});
+  }, []);
 
   const tags = data?.tags;
   const tagOptions = useMemo<ReadonlyArray<ChipOption<string>>>(
@@ -82,11 +130,29 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
   if (!data) return null;
 
   const isAlbums = data.tab === 'albums';
+  const hasQuery = data.query.trim().length > 0;
+  const feed = data.feed;
+  const useFeed = isAlbums && data.albumMode === 'feed' && !hasQuery && Boolean(feed);
+  const feedEmpty =
+    !feed ||
+    (feed.today.items.length === 0 &&
+      feed.week.items.length === 0 &&
+      feed.forYou.items.length === 0);
   const listEmpty = isAlbums
-    ? data.useYearBuckets
-      ? data.yearBuckets.length === 0
-      : data.albums.length === 0
+    ? useFeed
+      ? feedEmpty
+      : data.useYearBuckets
+        ? data.yearBuckets.length === 0
+        : data.albums.length === 0
     : data.artists.length === 0;
+
+  const activeAlbumView: AlbumViewOption = useFeed ? 'feed' : data.albumSort;
+  const todayDays = feed?.today.windowDays ?? 1;
+  const todaySub =
+    todayDays <= 1 ? t('discFeedTodayDay') : t('discFeedWindowDays', { count: todayDays });
+  const weekDays = feed?.week.windowDays ?? 7;
+  const weekSub = t('discFeedWindowDays', { count: weekDays });
+  const forYouSub = feed?.personalized ? t('discFeedForYouSub') : t('discFeedCatalogSub');
 
   return (
     <section data-ui="discover-catalog" className="ds-cat">
@@ -100,9 +166,9 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
             onChange={(kind) => void rpc('ui.discover_set_album_kind', { kind }).catch(() => {})}
           />
           <FilterRow
-            options={albumSortOptions}
-            active={data.albumSort}
-            onChange={(sort) => void rpc('ui.discover_set_album_sort', { sort }).catch(() => {})}
+            options={albumViewOptions}
+            active={activeAlbumView}
+            onChange={onAlbumViewChange}
           />
         </div>
       ) : (
@@ -147,6 +213,29 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
                 : t('discNoArtists')
           }
         />
+      ) : useFeed && feed ? (
+        <div className="ds-feed-shelves">
+          <AlbumFeedShelfRow
+            title={t('discFeedTodayTitle')}
+            subtitle={todaySub}
+            items={feed.today.items}
+          />
+          <AlbumFeedShelfRow
+            title={t('discFeedWeekTitle')}
+            subtitle={weekSub}
+            items={feed.week.items}
+          />
+          <AlbumFeedShelfRow
+            title={t('discFeedForYouTitle')}
+            subtitle={forYouSub}
+            items={feed.forYou.items}
+          />
+          <div className="ds-feed-foot">
+            <button type="button" onClick={onBrowseCatalog} className="ds-feed-browse">
+              {t('discBrowseCatalog')}
+            </button>
+          </div>
+        </div>
       ) : isAlbums && data.useYearBuckets ? (
         <div className="ds-cat-years">
           {data.yearBuckets.map((bucket) => (

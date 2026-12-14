@@ -68,7 +68,8 @@ pub(crate) fn classify(key: &str) -> Dirty {
     } else if key.starts_with("list:discover_tags") {
         d.atlas = true;
         d.catalog = true;
-    } else if key.starts_with("list:discover_years")
+    } else if key.starts_with("list:discover_album_feed")
+        || key.starts_with("list:discover_years")
         || key.starts_with("list:discover_albums")
         || key.starts_with("list:discover_artists")
     {

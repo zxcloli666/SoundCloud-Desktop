@@ -266,11 +266,67 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         .clone();
     assert_eq!(q_wave["context"]["kind"], "wave");
 
+    let album_feed = wait_slice(&fixture, "album feed", UI_DISCOVER_CATALOG_KEY, |v| {
+        v["albumMode"] == "feed"
+            && v["feed"]["today"]["items"]
+                .as_array()
+                .is_some_and(|a| !a.is_empty())
+    })
+    .await;
+    assert_eq!(album_feed["feed"]["personalized"], true);
+    assert_eq!(album_feed["feed"]["today"]["items"][0]["id"], "al-1");
+    assert_eq!(
+        album_feed["feed"]["today"]["items"][0]["releaseDate"],
+        "2026-12-14"
+    );
+    assert_eq!(album_feed["feed"]["week"]["items"][0]["id"], "al-2");
+    assert_eq!(album_feed["feed"]["forYou"]["items"][0]["id"], "al-3");
+
+    fixture
+        .rpc(
+            &cookie,
+            "ui.discover_set_album_mode",
+            json!({ "mode": "catalog" }),
+        )
+        .await;
+    let album_cat = wait_slice(&fixture, "album catalog", UI_DISCOVER_CATALOG_KEY, |v| {
+        v["albumMode"] == "catalog" && v["yearBuckets"].as_array().is_some_and(|a| !a.is_empty())
+    })
+    .await;
+    assert_eq!(album_cat["yearBuckets"][0]["year"], 2026);
+
+    fixture
+        .rpc(
+            &cookie,
+            "ui.discover_set_query",
+            json!({ "query": "afterlight" }),
+        )
+        .await;
+    fixture
+        .rpc(
+            &cookie,
+            "ui.discover_set_album_mode",
+            json!({ "mode": "feed" }),
+        )
+        .await;
+    let back_to_feed = wait_slice(&fixture, "back to feed", UI_DISCOVER_CATALOG_KEY, |v| {
+        v["albumMode"] == "feed" && v["query"] == ""
+    })
+    .await;
+    assert_eq!(back_to_feed["feed"]["today"]["items"][0]["id"], "al-1");
+
     fixture
         .rpc(&cookie, "ui.discover_set_tab", json!({ "tab": "artists" }))
         .await;
+    fixture
+        .rpc(
+            &cookie,
+            "ui.discover_set_artist_sort",
+            json!({ "sort": "taste" }),
+        )
+        .await;
     let catalog = wait_slice(&fixture, "artists", UI_DISCOVER_CATALOG_KEY, |v| {
-        v["artists"].as_array().is_some_and(|a| !a.is_empty())
+        v["artistSort"] == "taste" && v["artists"].as_array().is_some_and(|a| !a.is_empty())
     })
     .await;
     assert_eq!(catalog["artists"][0]["name"], "Vespera");
