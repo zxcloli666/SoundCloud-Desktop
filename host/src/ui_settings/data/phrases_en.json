@@ -1288,24 +1288,6 @@
     "text only replies",
     "do not speak"
   ],
-  "voice.speak.server": [
-    "cloud voice",
-    "speech synthesis on the server",
-    "do not download the voice model",
-    "voice without a download",
-    "online tts",
-    "remote voice generation"
-  ],
-  "voice.chat.title": [
-    "talk with loli",
-    "talk to lolya",
-    "ai chat",
-    "ask anything",
-    "chatbot",
-    "llm",
-    "neural network",
-    "small talk"
-  ],
   "voice.chat.toggle": [
     "turn off small talk",
     "disable ai",
@@ -1618,5 +1600,33 @@
     "disable mini player animations",
     "mini player animations in game mode",
     "stop animations while gaming"
+  ],
+  "voice.mode.title": [
+    "voice mode",
+    "all on server",
+    "voice on pc",
+    "run locally",
+    "weak pc no downloads",
+    "server vs local voice",
+    "custom llm mode",
+    "hybrid mode"
+  ],
+  "voice.mode.qwen": [
+    "local qwen",
+    "download qwen model",
+    "offline llm",
+    "gpu vram model",
+    "llama server",
+    "qwen 4b 9b 27b",
+    "run ai on gpu"
+  ],
+  "voice.mode.endpoint": [
+    "custom endpoint",
+    "openai api key",
+    "claude anthropic api",
+    "ollama lm studio",
+    "openrouter voice",
+    "bring your own llm",
+    "custom base url"
   ]
 }

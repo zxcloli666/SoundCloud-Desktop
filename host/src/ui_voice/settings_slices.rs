@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use sc_app::{App, Builder, Slice};
 use scd_voice_agent::{
     ACCESS_KEY, ACTIVATION_KEY, CHAT_KEY, CONFIG_KEY, DEVICES_KEY, HISTORY_KEY, ISLAND_KEY,
-    MODEL_FAMILY, MODELS_KEY, NOTES_KEY, STATE_KEY, UNDO_KEY, WAKE_KEY,
+    LLM_STATUS_KEY, MODEL_FAMILY, MODELS_KEY, NOTES_KEY, STATE_KEY, UNDO_KEY, WAKE_KEY,
 };
 
 use crate::ui_collection::helpers::set_if_changed;
@@ -17,6 +17,7 @@ use super::settings_card_types::{
     VoiceHistorySettingsUiView, VoiceMicsSettingsUiView, VoiceVoicesSettingsUiView,
     VoiceYouSettingsUiView,
 };
+use super::settings_mode::{UI_VOICE_MODE_KEY, VoiceModeSettingsUiView, build_mode};
 use super::settings_types::{
     UI_VOICE_ACTIVATION_KEY, UI_VOICE_CREDITS_KEY, UI_VOICE_HERO_KEY, UI_VOICE_HISTORY_KEY,
     UI_VOICE_MEMORY_KEY, UI_VOICE_MICS_KEY, UI_VOICE_MODELS_SUMMARY_KEY, UI_VOICE_VOICES_KEY,
@@ -34,6 +35,7 @@ struct ActionState {
 #[derive(Clone)]
 pub(crate) struct VoiceSettingsSlices {
     hero: Slice<VoiceHeroUiView>,
+    mode: Slice<VoiceModeSettingsUiView>,
     models_summary: Slice<VoiceModelsSummaryUiView>,
     activation: Slice<VoiceActivationSettingsUiView>,
     mics: Slice<VoiceMicsSettingsUiView>,
@@ -49,6 +51,7 @@ impl VoiceSettingsSlices {
     pub(crate) fn register(app: &mut Builder) -> Self {
         Self {
             hero: app.slice(UI_VOICE_HERO_KEY, VoiceHeroUiView::default()),
+            mode: app.slice(UI_VOICE_MODE_KEY, VoiceModeSettingsUiView::default()),
             models_summary: app.slice(
                 UI_VOICE_MODELS_SUMMARY_KEY,
                 VoiceModelsSummaryUiView::default(),
@@ -138,6 +141,7 @@ impl VoiceSettingsSlices {
 
     pub(crate) fn sync_all(&self, app: &App) {
         set_if_changed(&self.hero, build_hero(app.store()));
+        set_if_changed(&self.mode, build_mode(app.store()));
         set_if_changed(&self.models_summary, build_models_summary(app.store()));
         self.sync_activation(app);
         self.sync_mics(app);
@@ -152,9 +156,17 @@ impl VoiceSettingsSlices {
         let has = |target: &str| keys.iter().any(|k| k == target);
         let has_model_progress = keys.iter().any(|k| k.starts_with(MODEL_FAMILY));
 
-        if has(ACCESS_KEY) || has(CONFIG_KEY) || has(STATE_KEY) || has(MODELS_KEY) {
+        if has(ACCESS_KEY)
+            || has(CONFIG_KEY)
+            || has(STATE_KEY)
+            || has(MODELS_KEY)
+            || has(LLM_STATUS_KEY)
+        {
             set_if_changed(&self.hero, build_hero(app.store()));
             set_if_changed(&self.you, build_you(app.store()));
+        }
+        if has(CONFIG_KEY) || has(MODELS_KEY) || has(LLM_STATUS_KEY) || has_model_progress {
+            set_if_changed(&self.mode, build_mode(app.store()));
         }
         if has(MODELS_KEY) || has_model_progress {
             set_if_changed(&self.models_summary, build_models_summary(app.store()));

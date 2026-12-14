@@ -11,8 +11,9 @@ use crate::handle::{Clock, VoiceHandle};
 use crate::held::Held;
 use crate::host::{self, Slices, VoiceHost};
 use crate::legacy::{self, Reading};
+use crate::normalize::normalize;
 use crate::rpc;
-use crate::types::{VoiceConfig, VoiceLanguage};
+use crate::types::{VoiceConfig, VoiceLanguage, VoiceMode};
 use crate::ui_port::{UI_EVENT, UiPort};
 use crate::wake::{display_names, view_with_names};
 
@@ -54,7 +55,14 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
         clock,
         host,
     } = deps;
-    let fresh = !store.root().join(format!("{CONFIG_DOC}.json")).exists();
+    let config_path = store.root().join(format!("{CONFIG_DOC}.json"));
+    let fresh = !config_path.exists();
+    let missing_mode = !fresh
+        && std::fs::read(&config_path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+            .and_then(|value| value.as_object().map(|obj| !obj.contains_key("mode")))
+            .unwrap_or(false);
     let config_doc = store.doc::<VoiceConfig>(CONFIG_DOC)?;
     let history_doc = store.doc(HISTORY_DOC)?;
     let notes_doc = store.doc(NOTES_DOC)?;
@@ -77,6 +85,20 @@ pub fn register(app: &mut Builder, deps: VoiceDeps) -> Result<VoiceHandle, Store
                 readings_doc.set(imported.readings);
             }
             None => config_doc.set(defaults),
+        }
+    } else {
+        let current = config_doc.get();
+        let mut migrated = current.clone();
+        if missing_mode {
+            migrated.mode = if migrated.speak.server {
+                VoiceMode::Hybrid
+            } else {
+                VoiceMode::Pc
+            };
+        }
+        normalize(&mut migrated);
+        if migrated != current {
+            config_doc.set(migrated);
         }
     }
     let slices = Slices::register(app);

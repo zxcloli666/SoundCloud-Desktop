@@ -2,7 +2,9 @@ pub mod ahead;
 mod arm;
 pub mod context;
 pub mod dialog;
+pub mod direct;
 pub mod failure;
+pub mod llama;
 pub mod reply;
 pub mod rest;
 mod round;
@@ -20,7 +22,12 @@ pub use context::{Brief, CANDIDATES_MAX, ContextInput, QUEUE_TAIL, build_context
 pub use dialog::{
     DIALOG_TTL_MS, DIALOG_TURNS, Exchange, dialog_messages, live_dialog, with_exchange,
 };
+pub use direct::{
+    API_KEY_SECRET, ApiKeyVault, DirectLlm, KeychainApiKeyVault, MemoryApiKeyVault,
+    VoiceEndpointModelsResult, VoiceEndpointTestResult,
+};
 pub use failure::{Failure, away_key, failure_of};
+pub use llama::{LlamaEndpoint, LlamaRunner, LlamaState};
 pub use reply::{LiveReply, REPLY_THROTTLE};
 pub use rest::{CHAT_REST_MS, Rest};
 pub use session::{ChatSession, ChatSink, REPLY_KEPT, SessionDeps};

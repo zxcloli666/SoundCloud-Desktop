@@ -5,7 +5,7 @@ use voice_models::{Kind, Status, Store};
 use voice_qwen::Paths;
 use voice_speech::{ExactKind, Model};
 
-use crate::config::{Config, Language};
+use crate::config::{Config, Language, Mode};
 use crate::server::Server;
 use crate::tts::Source;
 use crate::voices::{self, Voice};
@@ -36,16 +36,26 @@ pub fn exact(language: Language) -> (&'static str, ExactKind) {
     }
 }
 
-fn engine(store: &Store) -> Option<&str> {
+fn qwen_engine(store: &Store) -> Option<&str> {
     let models = &store.manifest().models;
-    let engine = models.iter().find(|model| model.kind == Kind::Engine)?;
+    let engine = models
+        .iter()
+        .find(|model| model.kind == Kind::Engine && model.id.starts_with("qwen-engine-"))?;
+    Some(&engine.id)
+}
+
+pub fn llm_engine(store: &Store) -> Option<&str> {
+    let models = &store.manifest().models;
+    let engine = models
+        .iter()
+        .find(|model| model.kind == Kind::Engine && model.id.starts_with("llm-engine-"))?;
     Some(&engine.id)
 }
 
 fn parts<'a>(voice: &'a Voice, store: &'a Store) -> Option<Vec<&'a str>> {
     let ids = match voice.kind {
         voices::Kind::Kokoro { .. } => vec![voice.model],
-        voices::Kind::Qwen { .. } => vec![engine(store)?, voices::QWEN_CODEC, voice.model],
+        voices::Kind::Qwen { .. } => vec![qwen_engine(store)?, voices::QWEN_CODEC, voice.model],
     };
     ids.iter()
         .all(|id| store.manifest().get(id).is_ok())
@@ -53,13 +63,22 @@ fn parts<'a>(voice: &'a Voice, store: &'a Store) -> Option<Vec<&'a str>> {
 }
 
 pub fn hearing(config: &Config) -> Vec<&'static str> {
+    if config.mode == Mode::Server {
+        return Vec::new();
+    }
     let mut ids = vec![VAD, asr(config.language).0];
     ids.push(exact(config.language).0);
     ids
 }
 
 pub fn required(config: &Config, store: &Store) -> Vec<String> {
+    if config.mode == Mode::Server {
+        return Vec::new();
+    }
     let mut ids: Vec<String> = hearing(config).iter().map(|id| id.to_string()).collect();
+    if config.mode == Mode::Hybrid {
+        return ids;
+    }
     let voice = voices::find(&config.speak.voice);
     if config.speak.replies
         && !on_server(config, voice)
@@ -71,7 +90,8 @@ pub fn required(config: &Config, store: &Store) -> Vec<String> {
 }
 
 pub fn on_server(config: &Config, voice: &Voice) -> bool {
-    config.speak.server && matches!(voice.kind, voices::Kind::Qwen { .. })
+    let served = matches!(config.mode, Mode::Server | Mode::Hybrid) || config.speak.server;
+    served && matches!(voice.kind, voices::Kind::Qwen { .. })
 }
 
 pub fn ready(store: &Store, id: &str) -> bool {
@@ -91,7 +111,7 @@ pub fn qwen(store: &Store, voice: &Voice) -> Option<Paths> {
         return None;
     };
     Some(Paths {
-        program: dir(store, engine(store)?)?.join(PROGRAM),
+        program: dir(store, qwen_engine(store)?)?.join(PROGRAM),
         talker: dir(store, voice.model)?.join(file),
         codec: dir(store, voices::QWEN_CODEC)?.join(voices::QWEN_CODEC_FILE),
     })
@@ -139,7 +159,7 @@ fn cached_as(store: &Store, voice: &Voice) -> Option<String> {
     };
     let manifest = store.manifest();
     let model = &manifest.get(voice.model).ok()?.version;
-    let engine = &manifest.get(engine(store)?).ok()?.version;
+    let engine = &manifest.get(qwen_engine(store)?).ok()?.version;
     Some(format!(
         "{}/{model}/{speaker}/{engine}/{}",
         voice.model,

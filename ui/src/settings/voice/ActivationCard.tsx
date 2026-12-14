@@ -12,7 +12,7 @@ import {
   superKeyName,
 } from '../../ui';
 import { VxEar, VxWand } from '../../voice/icons';
-import { SettingsCard, SettingsSegmented } from '../primitives';
+import { SettingsButton, SettingsCard, SettingsSegmented } from '../primitives';
 import { VoiceBlock } from './Block';
 import { HeadsetTester, WakeBlock } from './HeadsetAndWake';
 import { HandIcon, HeadsetIcon } from './voiceIcons';
@@ -157,7 +157,8 @@ export const ActivationCard = memo(function ActivationCard() {
         title={t('vsActWake')}
         control={
           <Switch
-            checked={act.wakeOn}
+            checked={act.wakeSupported && act.wakeOn}
+            disabled={!act.wakeSupported}
             label={t('vsActWake')}
             onChange={(on) =>
               void rpc('voice.patch', { activation: { wake: { on } } }).catch(() => {})
@@ -165,7 +166,17 @@ export const ActivationCard = memo(function ActivationCard() {
           />
         }
       >
-        {act.wakeOn && <WakeBlock act={act} />}
+        {!act.wakeSupported ? (
+          <div className="vs-wake-unavail">
+            <span>{t('vsActWakeServerNote')}</span>
+            <SettingsButton
+              label={t('vsActSwitchHybrid')}
+              onClick={() => void rpc('ui.voice_set_mode', { mode: 'hybrid' }).catch(() => {})}
+            />
+          </div>
+        ) : (
+          act.wakeOn && <WakeBlock act={act} />
+        )}
       </VoiceBlock>
 
       <VoiceBlock

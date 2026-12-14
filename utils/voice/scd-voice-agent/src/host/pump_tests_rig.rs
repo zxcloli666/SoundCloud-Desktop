@@ -207,7 +207,14 @@ pub(super) fn build_pump_rig(wake_timeout: Duration) -> PumpRig {
         phrases: dir.path().join("phrases"),
         voice: None,
         server: None,
+        stt: None,
     });
+    let llm_http = crate::chat::DirectLlm::client();
+    let direct = Arc::new(crate::chat::DirectLlm::new(
+        llm_http.clone(),
+        crate::chat::LlamaRunner::new(models.clone(), llm_http, &rt, Arc::new(|_| {})),
+        Arc::new(crate::chat::MemoryApiKeyVault::default()),
+    ));
     let island = Island::new(
         slices.island.clone(),
         rt.clone(),
@@ -228,6 +235,7 @@ pub(super) fn build_pump_rig(wake_timeout: Duration) -> PumpRig {
         island,
         exec: Mutex::default(),
         chat: Arc::default(),
+        direct,
         app_store: app.store().clone(),
         applied: Mutex::default(),
         star: Arc::new(true.into()),

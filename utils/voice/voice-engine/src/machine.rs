@@ -5,12 +5,13 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use voice_audio::{Event as CaptureEvent, Session};
 use voice_speech::Listener;
 
-use crate::config::Config;
+use crate::config::{Config, Mode};
 use crate::event::{Event, LevelEvent, Source, State, StateEvent};
 use crate::listen::Listen;
 use crate::memory::Memory;
 use crate::plan::Plan;
 use crate::read::{Read, Reading};
+use crate::server::ListenEvent;
 use crate::speak::Reply;
 use crate::speaker::Playing;
 use crate::tts::{Piece, Tts};
@@ -23,6 +24,7 @@ const IDLE_WAIT: Duration = Duration::from_secs(3600);
 pub enum Msg {
     Command(Command),
     Capture(u64, CaptureEvent),
+    RemoteListen(u64, ListenEvent),
     Closed(u64),
     Meter(u64, CaptureEvent),
     Synth(u64, Piece),
@@ -218,6 +220,7 @@ impl Core {
         match msg {
             Msg::Command(command) => self.command(command),
             Msg::Capture(r#gen, event) => self.capture(r#gen, event),
+            Msg::RemoteListen(r#gen, event) => self.remote_listen(r#gen, event),
             Msg::Closed(r#gen) => self.closed(r#gen),
             Msg::Meter(r#gen, event) => self.meter_event(r#gen, event),
             Msg::Synth(r#gen, piece) => self.synthesized(r#gen, piece),
@@ -299,7 +302,11 @@ impl Core {
                 self.cancel();
             }
         }
-        if enabled && self.star && matches!(self.phase, Phase::Idle) {
+        if enabled
+            && self.star
+            && matches!(self.phase, Phase::Idle)
+            && self.config.mode != Mode::Server
+        {
             let _ = self.ensure_listener();
         }
         if alike {

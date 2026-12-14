@@ -8,6 +8,7 @@ use voice_engine::{Chat, Command, Engine, HeardEvent, Source};
 
 use super::ahead::{Ahead, starts_ahead};
 use super::dialog::Exchange;
+use super::direct::DirectLlm;
 use super::reply::LiveReply;
 use super::rest::Rest;
 use super::stream::{CancelledRing, Patience};
@@ -20,6 +21,7 @@ use crate::island::Island;
 use crate::live::{VoiceChat, VoiceReply};
 use crate::shown::Shown;
 use crate::tools::{Registry, ToolEnv};
+use crate::types::VoiceMode;
 
 mod hud;
 mod memory;
@@ -74,6 +76,7 @@ impl TurnEffects {
 
 pub struct ChatSession {
     api: Api,
+    direct: Option<Arc<DirectLlm>>,
     voice: VoiceHandle,
     port: Arc<dyn Port>,
     sink: Arc<dyn ChatSink>,
@@ -103,6 +106,7 @@ impl ChatSession {
         let reply = LiveReply::new(deps.reply, deps.rt.clone());
         Self {
             api: deps.api,
+            direct: None,
             voice: deps.voice,
             port: deps.port,
             sink: deps.sink,
@@ -123,8 +127,20 @@ impl ChatSession {
         }
     }
 
+    pub fn with_direct(mut self, direct: Arc<DirectLlm>) -> Self {
+        self.direct = Some(direct);
+        self
+    }
+
     pub fn chat_on(&self) -> bool {
-        self.voice.config().llm && self.star.load(Ordering::Relaxed)
+        if !self.star.load(Ordering::Relaxed) {
+            return false;
+        }
+        let cfg = self.voice.config();
+        match cfg.mode {
+            VoiceMode::Server | VoiceMode::Hybrid | VoiceMode::Custom => true,
+            VoiceMode::Pc => cfg.llm,
+        }
     }
 
     pub fn resting(&self) -> bool {
@@ -142,6 +158,9 @@ impl ChatSession {
     }
 
     pub fn start_ahead(&self, heard: &HeardEvent) {
+        if self.voice.config().mode == VoiceMode::Custom {
+            return;
+        }
         if !starts_ahead(&heard.heard, self.chat_on(), self.resting()) {
             return;
         }
@@ -229,6 +248,9 @@ impl ChatSession {
     pub fn shutdown(&self) {
         self.cancel_all();
         self.reply.shutdown();
+        if let Some(direct) = &self.direct {
+            direct.llama().shutdown();
+        }
     }
 
     fn resting_until(&self) -> Option<i64> {

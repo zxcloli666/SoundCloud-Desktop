@@ -7,6 +7,7 @@ use sc_net::Net;
 use sc_settings::SettingsHandle;
 use sc_store::Store;
 use scd_hotkeys::HotkeysHandle;
+use scd_keychain::KeychainHandle;
 use scd_media_keys::MediaKeysHandle;
 use scd_settings::DesktopSettingsHandle;
 use scd_voice_agent::{VoiceDeps, VoiceHandle, VoiceHost, VoiceSetup};
@@ -20,6 +21,7 @@ pub struct Wiring {
     pub audio: Engine,
     pub hotkeys: HotkeysHandle,
     pub media_keys: MediaKeysHandle,
+    pub keychain: KeychainHandle,
     pub storage: String,
     pub store: Store,
     pub settings: SettingsHandle,
@@ -28,6 +30,10 @@ pub struct Wiring {
 
 pub fn register(app: &mut Builder, wiring: Wiring) -> Result<VoiceHandle, StartError> {
     let keys = wiring.media_keys;
+    let mut setup = wiring.setup;
+    if setup.keychain.is_none() {
+        setup.keychain = Some(wiring.keychain);
+    }
     let voice = scd_voice_agent::register(
         app,
         VoiceDeps {
@@ -42,7 +48,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<VoiceHandle, StartE
                 hotkeys: wiring.hotkeys,
                 headset: Arc::new(move |hook| keys.set_headset(hook)),
                 storage: wiring.storage,
-                setup: wiring.setup,
+                setup,
             }),
         },
     )?;

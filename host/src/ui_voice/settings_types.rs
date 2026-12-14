@@ -1,7 +1,7 @@
 use scd_hotkeys::{ChordProblem, HotkeyAction};
 use scd_voice_agent::{
     HEADSET_LEARN_FOR, NOTE_MAX, NOTES_CAP, VoiceCredit, VoiceCreditGroup, VoiceGender,
-    VoiceHeadsetGesture, VoiceHotkey, VoiceLanguage,
+    VoiceHeadsetGesture, VoiceHotkey, VoiceLanguage, VoiceLlmSource, VoiceMode,
 };
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -50,6 +50,11 @@ pub enum VoiceHeroState {
 pub struct VoiceHeroUiView {
     pub star: bool,
     pub enabled: bool,
+    pub mode: VoiceMode,
+    pub custom_source: VoiceLlmSource,
+    pub endpoint_configured: bool,
+    pub wake_supported: bool,
+    pub chat_enabled: bool,
     pub language: VoiceLanguage,
     pub engine_missing: bool,
     pub models_ready: bool,
@@ -70,6 +75,11 @@ impl Default for VoiceHeroUiView {
         Self {
             star: false,
             enabled: false,
+            mode: VoiceMode::Pc,
+            custom_source: VoiceLlmSource::LocalQwen,
+            endpoint_configured: false,
+            wake_supported: true,
+            chat_enabled: true,
             language: VoiceLanguage::Ru,
             engine_missing: false,
             models_ready: true,
@@ -150,6 +160,7 @@ pub struct VoiceActivationSettingsUiView {
     pub headset_phase: VoiceHeadsetPhase,
     pub headset_learn_ms: u32,
     pub headset_dots: u8,
+    pub wake_supported: bool,
     pub wake_on: bool,
     pub wake_sensitivity: f64,
     pub echo_off: bool,
@@ -175,6 +186,7 @@ impl Default for VoiceActivationSettingsUiView {
             headset_phase: VoiceHeadsetPhase::Off,
             headset_learn_ms: HEADSET_LEARN_FOR.as_millis() as u32,
             headset_dots: 0,
+            wake_supported: true,
             wake_on: false,
             wake_sensitivity: 0.5,
             echo_off: false,

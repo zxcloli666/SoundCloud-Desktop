@@ -7,6 +7,7 @@ mod settings_activation;
 mod settings_build;
 mod settings_build_cards;
 mod settings_card_types;
+mod settings_mode;
 mod settings_rpc;
 mod settings_slices;
 mod settings_types;
@@ -34,6 +35,10 @@ pub use self::settings_card_types::{
     VoiceRecordHotkeyArgs, VoiceRescanArgs, VoiceSpeakModeArgs, VoiceTileUi,
     VoiceToggleMicDeviceArgs, VoiceTogglePreviewArgs, VoiceVoicesSettingsUiView,
     VoiceYouSettingsUiView,
+};
+pub use self::settings_mode::{
+    UI_VOICE_MODE_KEY, VoiceEndpointSaveArgs, VoiceLlmSourceArgs, VoiceModeArgs, VoiceModeOptionUi,
+    VoiceModeSettingsUiView, VoiceQwenOptionUi, VoiceSelectQwenArgs,
 };
 pub use self::settings_types::{
     UI_VOICE_ACTIVATION_KEY, UI_VOICE_CREDITS_KEY, UI_VOICE_HERO_KEY, UI_VOICE_HISTORY_KEY,

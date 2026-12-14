@@ -13,6 +13,7 @@ use crate::live::{
     VoiceError, VoiceErrorCode, VoiceModelInfo, VoiceModelProgress, VoiceModelState, VoiceModels,
 };
 use crate::notice::{VoiceNotice, VoiceNoticeKind};
+use crate::types::{VoiceLlmSource, VoiceMode};
 
 const PROGRESS_EVERY: Duration = Duration::from_millis(150);
 const BUSY_WAIT: Duration = Duration::from_millis(100);
@@ -58,7 +59,25 @@ fn state_of(link: &Link, id: &str, size: u64) -> (VoiceModelState, u64) {
 }
 
 pub fn required(link: &Link) -> Vec<String> {
-    voice_engine::required(&link.engine_config(), &link.store)
+    let cfg = link.config();
+    let mut ids = voice_engine::required(&link.engine_config(), &link.store);
+    if cfg.mode == VoiceMode::Custom && cfg.custom_llm.source == VoiceLlmSource::LocalQwen {
+        if let Some(engine) = voice_engine::llm_engine(&link.store)
+            && !ids.iter().any(|id| id == engine)
+        {
+            ids.push(engine.to_owned());
+        }
+        if link
+            .store
+            .manifest()
+            .get(&cfg.custom_llm.qwen_model)
+            .is_ok()
+            && !ids.iter().any(|id| id == &cfg.custom_llm.qwen_model)
+        {
+            ids.push(cfg.custom_llm.qwen_model);
+        }
+    }
+    ids
 }
 
 pub fn list(link: &Link) -> VoiceModels {
@@ -173,6 +192,7 @@ fn install(link: &Arc<Link>, id: &str, ids: &[String], cancel: &Cancel) {
         link.slices.progress.remove(model);
     }
     publish(link);
+    link.publish_llm_status();
     match result {
         Ok(()) => link.send(Command::Models),
         Err(Error::Cancelled) => {}
@@ -221,6 +241,11 @@ pub fn delete(link: &Link, id: &str) -> Result<(), RpcError> {
         .get(id)
         .map_err(|error| RpcError::new(RpcError::BAD_ARGS, error.to_string()))?;
     cancel(link, id);
+    if id.starts_with("llm-engine-") {
+        link.direct.llama().stop();
+    } else if id.starts_with("qwen-llm-") {
+        link.direct.llama().stop_if_model(id);
+    }
     let mut tries = 0;
     let result = loop {
         match link.store.delete(id) {
@@ -233,5 +258,6 @@ pub fn delete(link: &Link, id: &str) -> Result<(), RpcError> {
     };
     link.send(Command::Models);
     publish(link);
+    link.publish_llm_status();
     result.map_err(|error| RpcError::internal(error.to_string()))
 }

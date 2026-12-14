@@ -2,11 +2,10 @@ import { type FormEvent, memo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { VoiceMemorySettingsUiView } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { AlertCircleIcon, CloseIcon, MessageCircleIcon, PlusIcon, Switch } from '../../ui';
+import { AlertCircleIcon, CloseIcon, PlusIcon } from '../../ui';
 import { VxBrain } from '../../voice/icons';
-import { SettingsButton, SettingsCard } from '../primitives';
+import { SettingsButton } from '../primitives';
 import { VoiceBlock, VoicePill } from './Block';
-import { ShieldCheckIcon } from './voiceIcons';
 
 const MemoryHeader = memo(function MemoryHeader({ mem }: { mem: VoiceMemorySettingsUiView }) {
   const t = useT();
@@ -96,7 +95,7 @@ const MemoryList = memo(function MemoryList({ mem }: { mem: VoiceMemorySettingsU
   );
 });
 
-const MemoryBlock = memo(function MemoryBlock() {
+export const MemoryBlock = memo(function MemoryBlock() {
   const t = useT();
   const mem = useSlice('ui.voice_settings_memory', (m) => m);
   if (!mem) return null;
@@ -110,29 +109,5 @@ const MemoryBlock = memo(function MemoryBlock() {
     >
       <MemoryList mem={mem} />
     </VoiceBlock>
-  );
-});
-
-export const ChatCard = memo(function ChatCard() {
-  const t = useT();
-  const llm = useSlice('ui.voice_settings_you', (y) => y?.llm ?? true);
-
-  return (
-    <SettingsCard title={t('vsChatTitle')} icon={<MessageCircleIcon size={17} />}>
-      <VoiceBlock
-        mark="settings-row"
-        icon={<ShieldCheckIcon size={14} />}
-        title={t('vsChatToggle')}
-        desc={t('vsChatToggleDesc')}
-        control={
-          <Switch
-            checked={llm}
-            label={t('vsChatToggle')}
-            onChange={(next) => void rpc('voice.patch', { llm: next }).catch(() => {})}
-          />
-        }
-      />
-      <MemoryBlock />
-    </SettingsCard>
   );
 });

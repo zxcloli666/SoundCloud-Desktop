@@ -1114,23 +1114,6 @@
     "음성 안내 끄기",
     "글자로만 답하기"
   ],
-  "voice.speak.server": [
-    "클라우드 음성",
-    "서버 음성 합성",
-    "음성 모델 다운로드 안 함",
-    "다운로드 없이 음성",
-    "온라인 음성 합성",
-    "인터넷으로 음성 생성"
-  ],
-  "voice.chat.title": [
-    "롤리와 대화",
-    "비서와 채팅",
-    "ai 채팅",
-    "아무거나 물어보기",
-    "챗봇",
-    "llm",
-    "수다"
-  ],
   "voice.chat.toggle": [
     "대화 끄기",
     "ai 끄기",
@@ -1385,5 +1368,29 @@
   "settings.miniPlayerGameAnimations": [
     "게임 모드 애니메이션 끄기",
     "게임 모드 cpu"
+  ],
+  "voice.mode.title": [
+    "음성 작동 모드",
+    "모두 서버에서",
+    "pc에서 듣기",
+    "다운로드 없이",
+    "로컬 모드",
+    "내 모델 사용"
+  ],
+  "voice.mode.qwen": [
+    "로컬 qwen",
+    "qwen 다운로드",
+    "오프라인 llm",
+    "gpu vram 모델",
+    "llama server",
+    "로컬 ai"
+  ],
+  "voice.mode.endpoint": [
+    "직접 엔드포인트",
+    "openai api 키",
+    "claude anthropic",
+    "ollama lm studio",
+    "openrouter",
+    "커스텀 api"
   ]
 }

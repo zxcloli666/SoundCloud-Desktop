@@ -69,9 +69,17 @@ fn apply(link: &Arc<Link>) {
             applied.key = Some(key);
         }
     }
+    let cfg = link.config();
+    if cfg.mode != crate::types::VoiceMode::Custom
+        || cfg.custom_llm.source != crate::types::VoiceLlmSource::LocalQwen
+        || !link.active()
+    {
+        link.direct.llama().stop();
+    }
     devices::watch(link, link.active());
     models::publish(link);
     access::publish(link);
+    link.publish_llm_status();
 }
 
 pub fn follow(app: &Builder, link: &Arc<Link>) -> tokio::task::AbortHandle {

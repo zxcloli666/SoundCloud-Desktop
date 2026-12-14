@@ -5,7 +5,7 @@ use voice_nlu::Names;
 use voice_resolve::Phrase;
 use voice_speech::{Event as Heard, SAMPLE_RATE};
 
-use crate::config::Config;
+use crate::config::{Config, Mode};
 use crate::event::{Event, Source, State, WakeEvent};
 use crate::fell_quiet::Loudness;
 use crate::listen::{CHUNK, Listen, capture_code, forward, take_events};
@@ -25,6 +25,7 @@ pub struct Watch {
 
 pub fn alike(old: &Config, new: &Config) -> bool {
     old.enabled == new.enabled
+        && old.mode == new.mode
         && old.language == new.language
         && old.activation.wake == new.activation.wake
         && old.listen == new.listen
@@ -40,7 +41,10 @@ impl Core {
     }
 
     pub fn keep_watch(&mut self) {
-        let wanted = self.config.enabled && self.star && self.config.activation.wake.on;
+        let wanted = self.config.enabled
+            && self.star
+            && self.config.activation.wake.on
+            && self.config.mode != Mode::Server;
         let free = self.watch.is_none() && matches!(self.phase, Phase::Idle);
         if !wanted || !free || self.watch_refused || self.ensure_listener().is_err() {
             return;
@@ -187,7 +191,7 @@ impl Core {
         self.release_at = None;
         self.phase = Phase::Listening(Box::new(Listen {
             r#gen: watch.r#gen,
-            session: watch.session,
+            session: Some(watch.session),
             for_ask: false,
             window: None,
             woken: true,
@@ -199,6 +203,8 @@ impl Core {
             said: watch.said,
             loudness: Loudness::default(),
             lost: None,
+            remote: None,
+            remote_ending: None,
         }));
         self.emit_state(State::Listening, input);
         if complete {

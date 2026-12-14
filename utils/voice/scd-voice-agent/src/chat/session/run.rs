@@ -14,7 +14,7 @@ use crate::chat::unanswered::ActiveTurn;
 use crate::chat::wire::send_wire;
 use crate::exec::undo::Stack;
 use crate::tools::{Ran, ToolEnv, TurnCache};
-use crate::types::VoiceLanguage;
+use crate::types::{VoiceLanguage, VoiceMode};
 
 #[derive(Clone)]
 struct Turn {
@@ -122,12 +122,31 @@ impl ChatSession {
         if let Some(refused) = resting {
             return Err(refused);
         }
-        let result = match self.ahead.take(&request.id) {
-            Some(adopted) => adopted.run(tx).await,
-            None => {
-                let (api, sink, rounds) =
-                    (self.api.clone(), self.sink.clone(), self.rounds.clone());
-                send_wire(api, sink, rounds, self.patience, request, tx).await
+        let cfg = self.voice.config();
+        let result = if cfg.mode == VoiceMode::Custom {
+            match &self.direct {
+                Some(direct) => {
+                    direct
+                        .send(
+                            &cfg.custom_llm,
+                            self.sink.clone(),
+                            self.rounds.clone(),
+                            self.patience,
+                            request,
+                            tx,
+                        )
+                        .await
+                }
+                None => Err(Refused::new("unavailable")),
+            }
+        } else {
+            match self.ahead.take(&request.id) {
+                Some(adopted) => adopted.run(tx).await,
+                None => {
+                    let (api, sink, rounds) =
+                        (self.api.clone(), self.sink.clone(), self.rounds.clone());
+                    send_wire(api, sink, rounds, self.patience, request, tx).await
+                }
             }
         };
         if let Err(refused) = &result {

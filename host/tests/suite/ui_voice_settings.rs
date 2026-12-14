@@ -9,19 +9,20 @@ use samples::{mark, row, sample_devices, sample_model};
 use sc_app::{Change, Store};
 use scd_host::{
     UI_VOICE_ACTIVATION_KEY, UI_VOICE_CREDITS_KEY, UI_VOICE_HERO_KEY, UI_VOICE_HISTORY_KEY,
-    UI_VOICE_MEMORY_KEY, UI_VOICE_MICS_KEY, UI_VOICE_MODELS_SUMMARY_KEY, UI_VOICE_VOICES_KEY,
-    UI_VOICE_YOU_KEY,
+    UI_VOICE_MEMORY_KEY, UI_VOICE_MICS_KEY, UI_VOICE_MODE_KEY, UI_VOICE_MODELS_SUMMARY_KEY,
+    UI_VOICE_VOICES_KEY, UI_VOICE_YOU_KEY,
 };
 use scd_voice_agent::{
     NOTES_CAP, Slices, VoiceAccess, VoiceActivation, VoiceActivationPatch, VoiceHandle,
-    VoiceHeadsetGesture, VoiceListenerPatch, VoiceMic, VoiceModelId, VoiceModelProgress,
+    VoiceHeadsetGesture, VoiceListenerPatch, VoiceMic, VoiceMode, VoiceModelId, VoiceModelProgress,
     VoiceModelState, VoiceModels, VoicePatch, VoiceSpeakPatch, VoiceUndo,
 };
 use serde_json::{Value, json};
 use tokio::sync::broadcast;
 
-const SETTINGS_KEYS: [&str; 8] = [
+const SETTINGS_KEYS: [&str; 9] = [
     UI_VOICE_HERO_KEY,
+    UI_VOICE_MODE_KEY,
     UI_VOICE_MODELS_SUMMARY_KEY,
     UI_VOICE_ACTIVATION_KEY,
     UI_VOICE_MICS_KEY,
@@ -68,6 +69,7 @@ async fn ui_voice_settings_hidden_publishes_zero_and_rebuilds_once_on_show() {
     });
     let handle = app.state::<VoiceHandle>();
     let _ = handle.patch(VoicePatch {
+        mode: Some(VoiceMode::Hybrid),
         activation: Some(VoiceActivationPatch {
             hotkey: Some(Some("Alt+Space".into())),
             ..VoiceActivationPatch::default()
@@ -250,6 +252,7 @@ async fn ui_voice_settings_controls_and_progress_isolation_work() {
     assert!(published.contains(&UI_VOICE_MODELS_SUMMARY_KEY.to_owned()));
     for key in [
         UI_VOICE_HERO_KEY,
+        UI_VOICE_MODE_KEY,
         UI_VOICE_MICS_KEY,
         UI_VOICE_VOICES_KEY,
         UI_VOICE_YOU_KEY,
@@ -257,4 +260,85 @@ async fn ui_voice_settings_controls_and_progress_isolation_work() {
     ] {
         assert!(!published.contains(&key.to_owned()));
     }
+}
+
+#[tokio::test]
+async fn ui_voice_settings_mode_switching_qwen_and_endpoint() {
+    let fixture = common::start().await;
+    let app = fixture.host.app();
+    let store = app.store();
+    fixture.host.set_surface("main", true);
+
+    let mode = wait_slice(store, UI_VOICE_MODE_KEY, |v| {
+        v["options"].as_array().is_some_and(|a| a.len() == 4)
+    })
+    .await;
+    assert_eq!(mode["mode"], "pc");
+    assert_eq!(mode["qwenModels"].as_array().unwrap().len(), 4);
+
+    app.dispatch("ui.voice_set_mode", json!({"mode": "server"}))
+        .await
+        .unwrap();
+    wait_slice(store, UI_VOICE_MODE_KEY, |v| v["mode"] == "server").await;
+    wait_slice(store, UI_VOICE_ACTIVATION_KEY, |v| {
+        v["wakeSupported"] == false
+    })
+    .await;
+    wait_slice(store, UI_VOICE_VOICES_KEY, |v| v["serverLocked"] == true).await;
+
+    app.dispatch("ui.voice_set_mode", json!({"mode": "hybrid"}))
+        .await
+        .unwrap();
+    wait_slice(store, UI_VOICE_MODE_KEY, |v| v["mode"] == "hybrid").await;
+    wait_slice(store, UI_VOICE_ACTIVATION_KEY, |v| {
+        v["wakeSupported"] == true
+    })
+    .await;
+    wait_slice(store, UI_VOICE_VOICES_KEY, |v| v["serverLocked"] == true).await;
+
+    app.dispatch("ui.voice_set_mode", json!({"mode": "pc"}))
+        .await
+        .unwrap();
+    wait_slice(store, UI_VOICE_VOICES_KEY, |v| v["serverLocked"] == false).await;
+
+    app.dispatch("ui.voice_set_mode", json!({"mode": "custom"}))
+        .await
+        .unwrap();
+    let custom = wait_slice(store, UI_VOICE_MODE_KEY, |v| v["mode"] == "custom").await;
+    assert_eq!(custom["customSource"], "local_qwen");
+
+    app.dispatch("ui.voice_select_qwen", json!({"id": "qwen-llm-4b"}))
+        .await
+        .unwrap();
+    wait_slice(store, UI_VOICE_MODE_KEY, |v| {
+        v["selectedQwen"] == "qwen-llm-4b"
+    })
+    .await;
+
+    app.dispatch("ui.voice_set_llm_source", json!({"source": "endpoint"}))
+        .await
+        .unwrap();
+    wait_slice(store, UI_VOICE_MODE_KEY, |v| {
+        v["customSource"] == "endpoint"
+    })
+    .await;
+
+    app.dispatch(
+        "ui.voice_save_endpoint",
+        json!({
+            "compat": "claude",
+            "baseUrl": "https://api.anthropic.com",
+            "model": "claude-sonnet-5-5"
+        }),
+    )
+    .await
+    .unwrap();
+    let saved = wait_slice(store, UI_VOICE_MODE_KEY, |v| {
+        v["endpointCompat"] == "claude"
+            && v["endpointBaseUrl"] == "https://api.anthropic.com"
+            && v["endpointModel"] == "claude-sonnet-5-5"
+    })
+    .await;
+    assert_eq!(saved["hasApiKey"], false);
+    assert_eq!(saved["endpointConfigured"], true);
 }

@@ -10,6 +10,7 @@ import { type MessageKey, useT } from '../../i18n';
 import { CloseIcon, MessageCircleIcon, UserIcon, UsersIcon } from '../../ui';
 import { SettingsButton, SettingsCard } from '../primitives';
 import { VoiceBlock, VoicePill } from './Block';
+import { MemoryBlock } from './MemoryBlock';
 import {
   AtSignIcon,
   ConciergeBellIcon,
@@ -280,6 +281,7 @@ export const YouCard = memo(function YouCard() {
         <VoiceBlock mark="settings-row" icon={<DramaIcon size={14} />} title={t('vsYouRole')}>
           <RolePicker you={you} />
         </VoiceBlock>
+        <MemoryBlock />
       </fieldset>
     </SettingsCard>
   );

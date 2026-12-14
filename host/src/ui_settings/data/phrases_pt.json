@@ -1113,23 +1113,6 @@
     "desligar a narração",
     "só texto"
   ],
-  "voice.speak.server": [
-    "voz na nuvem",
-    "síntese de voz no servidor",
-    "não baixar o modelo de voz",
-    "voz sem download",
-    "narração online",
-    "gerar voz pela internet"
-  ],
-  "voice.chat.title": [
-    "conversar com a loli",
-    "bater papo com a assistente",
-    "chat com ia",
-    "perguntar qualquer coisa",
-    "chatbot",
-    "llm",
-    "papo com a lolya"
-  ],
   "voice.chat.toggle": [
     "desligar a conversa",
     "desativar a ia",
@@ -1384,5 +1367,29 @@
   "settings.miniPlayerGameAnimations": [
     "pausar animações no modo jogo",
     "cpu modo jogo"
+  ],
+  "voice.mode.title": [
+    "modo de voz",
+    "tudo no servidor",
+    "voz no pc",
+    "sem downloads",
+    "modo local",
+    "modelo proprio"
+  ],
+  "voice.mode.qwen": [
+    "qwen local",
+    "baixar qwen",
+    "llm offline",
+    "gpu vram",
+    "llama server",
+    "ia no pc"
+  ],
+  "voice.mode.endpoint": [
+    "endpoint proprio",
+    "chave api openai",
+    "claude anthropic",
+    "ollama lm studio",
+    "openrouter",
+    "url personalizada"
   ]
 }

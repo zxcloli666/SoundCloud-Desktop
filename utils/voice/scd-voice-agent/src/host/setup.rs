@@ -5,9 +5,10 @@ use sc_api::Api;
 use sc_audio::Engine as Audio;
 use sc_net::Net;
 use scd_hotkeys::HotkeysHandle;
+use scd_keychain::KeychainHandle;
 use scd_media_keys::HeadsetHook;
 use voice_audio::{Capture, DeviceList, RefTap};
-use voice_engine::{CommandEvent, Output, Server, Timing, Voice};
+use voice_engine::{CommandEvent, ListenServer, Output, Server, Timing, Voice};
 use voice_models::{Manifest, Options};
 
 use super::link::Link;
@@ -57,6 +58,8 @@ pub struct VoiceSetup {
     pub permission: Option<Arc<dyn Permission>>,
     pub voice: Option<Arc<Mutex<dyn Voice>>>,
     pub server: Option<Arc<dyn Server>>,
+    pub stt: Option<Arc<dyn ListenServer>>,
+    pub keychain: Option<KeychainHandle>,
     pub models_root: Option<PathBuf>,
     pub manifest: Option<(Manifest, Options)>,
     pub timing: Timing,
@@ -81,6 +84,8 @@ impl VoiceSetup {
             permission: None,
             voice: None,
             server: None,
+            stt: None,
+            keychain: None,
             models_root: None,
             manifest: None,
             timing: Timing::default(),

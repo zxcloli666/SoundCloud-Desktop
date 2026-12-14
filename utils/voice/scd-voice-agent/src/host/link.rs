@@ -14,10 +14,12 @@ use super::follow::Applied;
 use super::setup::{Commands, Permission};
 use super::slices::Slices;
 use super::wake_confirm::WakeConfirm;
-use crate::chat::ChatSession;
+use crate::chat::{ChatSession, DirectLlm};
 use crate::exec::Executor;
 use crate::handle::VoiceHandle;
+use crate::hw::cached_hardware;
 use crate::island::Island;
+use crate::live::VoiceLlmStatus;
 use crate::types::VoiceConfig;
 
 pub struct Link {
@@ -34,6 +36,7 @@ pub struct Link {
     pub island: Island,
     pub exec: Mutex<Option<Executor>>,
     pub chat: Arc<Mutex<Option<Arc<ChatSession>>>>,
+    pub direct: Arc<DirectLlm>,
     pub app_store: sc_app::Store,
     pub applied: Mutex<Applied>,
     pub star: Arc<AtomicBool>,
@@ -86,5 +89,16 @@ impl Link {
         if let Some(chat) = self.chat_session() {
             chat.cancel_all();
         }
+    }
+
+    pub fn publish_llm_status(&self) {
+        let llama = self.direct.llama().snapshot();
+        self.slices.llm_status.put(VoiceLlmStatus {
+            has_api_key: self.direct.has_api_key(),
+            llama_running: llama.running,
+            llama_model: llama.model,
+            llama_engine_available: llama.engine_available,
+            hardware: cached_hardware().cloned().unwrap_or_default(),
+        });
     }
 }

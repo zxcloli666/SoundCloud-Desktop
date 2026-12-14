@@ -3,9 +3,10 @@ use sc_rpc::RpcError;
 use scd_hotkeys::{ChordProblem, DomChord, HotkeyAction, build_accelerator};
 use scd_settings::DesktopSettingsHandle;
 use scd_voice_agent::{
-    DEVICES_KEY, Slices, Voice, VoiceActivationPatch, VoiceDevices, VoiceHandle,
-    VoiceHeadsetGesture, VoiceListenPatch, VoiceNoticeKind, VoicePatch, VoiceSpeakMode,
-    VoiceSpeakPatch, emit_notice, voice_str,
+    DEVICES_KEY, Slices, Voice, VoiceActivationPatch, VoiceDevices, VoiceEndpointModelsArgs,
+    VoiceEndpointModelsResult, VoiceEndpointPatch, VoiceEndpointTestArgs, VoiceEndpointTestResult,
+    VoiceHandle, VoiceHeadsetGesture, VoiceListenPatch, VoiceLlmPatch, VoiceNoticeKind, VoicePatch,
+    VoiceSpeakMode, VoiceSpeakPatch, emit_notice, voice_str,
 };
 
 use crate::ui_shell::{ToastTone, push_toast};
@@ -17,11 +18,21 @@ use super::settings_card_types::{
     VoiceHeadsetEnabledArgs, VoiceHeadsetGestureArgs, VoiceRecordHotkeyArgs, VoiceRescanArgs,
     VoiceSpeakModeArgs, VoiceToggleMicDeviceArgs, VoiceTogglePreviewArgs,
 };
+use super::settings_mode::{
+    VoiceEndpointSaveArgs, VoiceLlmSourceArgs, VoiceModeArgs, VoiceSelectQwenArgs,
+};
 use super::settings_types::VoiceHotkeyProblemView;
 
 pub(crate) fn register_settings_methods(app: &mut Builder) {
     app.method("ui.voice_turn_on", turn_on)
         .method("ui.voice_download_missing", download_missing)
+        .method("ui.voice_set_mode", set_mode)
+        .method("ui.voice_set_llm_source", set_llm_source)
+        .method("ui.voice_select_qwen", select_qwen)
+        .method("ui.voice_save_endpoint", save_endpoint)
+        .method("ui.voice_clear_api_key", clear_api_key)
+        .method("ui.voice_test_endpoint", test_endpoint)
+        .method("ui.voice_list_models", list_models)
         .method("ui.voice_record_hotkey", record_hotkey)
         .method("ui.voice_clear_hotkey", clear_hotkey)
         .method("ui.voice_clear_hotkey_problem", clear_hotkey_problem)
@@ -251,4 +262,79 @@ async fn toggle_preview(app: App, args: VoiceTogglePreviewArgs) -> Result<(), Rp
     } else {
         scd_voice_agent::play_preview(&app, id)
     }
+}
+
+async fn set_mode(app: App, args: VoiceModeArgs) -> Result<(), RpcError> {
+    app.state::<VoiceHandle>().patch(VoicePatch {
+        mode: Some(args.mode),
+        ..VoicePatch::default()
+    })?;
+    Ok(())
+}
+
+async fn set_llm_source(app: App, args: VoiceLlmSourceArgs) -> Result<(), RpcError> {
+    app.state::<VoiceHandle>().patch(VoicePatch {
+        custom_llm: Some(VoiceLlmPatch {
+            source: Some(args.source),
+            ..VoiceLlmPatch::default()
+        }),
+        ..VoicePatch::default()
+    })?;
+    Ok(())
+}
+
+async fn select_qwen(app: App, args: VoiceSelectQwenArgs) -> Result<(), RpcError> {
+    if !args.id.is_qwen_llm() {
+        return Err(RpcError::new(RpcError::BAD_ARGS, "not a qwen llm model"));
+    }
+    app.state::<VoiceHandle>().patch(VoicePatch {
+        custom_llm: Some(VoiceLlmPatch {
+            qwen_model: Some(args.id.as_str().to_owned()),
+            ..VoiceLlmPatch::default()
+        }),
+        ..VoicePatch::default()
+    })?;
+    Ok(())
+}
+
+async fn save_endpoint(app: App, args: VoiceEndpointSaveArgs) -> Result<(), RpcError> {
+    app.state::<VoiceHandle>().patch(VoicePatch {
+        custom_llm: Some(VoiceLlmPatch {
+            endpoint: Some(VoiceEndpointPatch {
+                compat: Some(args.compat),
+                base_url: Some(args.base_url),
+                model: Some(args.model),
+            }),
+            ..VoiceLlmPatch::default()
+        }),
+        ..VoicePatch::default()
+    })?;
+    if let Some(key) = args.api_key {
+        if app.state::<Voice>().0.is_none() {
+            return Err(RpcError::internal("voice host unavailable"));
+        }
+        scd_voice_agent::set_llm_api_key(&app, &key)?;
+    }
+    Ok(())
+}
+
+async fn clear_api_key(app: App, _: ()) -> Result<(), RpcError> {
+    if app.state::<Voice>().0.is_some() {
+        scd_voice_agent::clear_llm_api_key(&app)?;
+    }
+    Ok(())
+}
+
+async fn test_endpoint(
+    app: App,
+    args: VoiceEndpointTestArgs,
+) -> Result<VoiceEndpointTestResult, RpcError> {
+    scd_voice_agent::test_llm_endpoint(&app, args).await
+}
+
+async fn list_models(
+    app: App,
+    args: VoiceEndpointModelsArgs,
+) -> Result<VoiceEndpointModelsResult, RpcError> {
+    scd_voice_agent::list_llm_models(&app, args).await
 }

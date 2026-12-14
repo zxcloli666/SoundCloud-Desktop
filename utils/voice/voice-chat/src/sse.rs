@@ -31,6 +31,15 @@ impl Parser {
         frames
     }
 
+    pub fn finish(&mut self) -> Vec<Frame> {
+        let mut frames = Vec::new();
+        if !self.line.is_empty() {
+            frames.extend(self.end_line());
+        }
+        frames.extend(self.dispatch());
+        frames
+    }
+
     fn end_line(&mut self) -> Option<Frame> {
         let line = std::mem::take(&mut self.line);
         if std::mem::take(&mut self.overlong) {

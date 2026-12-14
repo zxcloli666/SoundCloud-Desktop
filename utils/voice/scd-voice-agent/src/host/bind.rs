@@ -71,18 +71,21 @@ pub fn bind_with(app: &App, port: Arc<dyn Port>, source: Arc<dyn Source>, settle
         return;
     };
     let link = &running.link;
-    let chat = Arc::new(ChatSession::new(SessionDeps {
-        api: link.catalog.api.clone(),
-        voice: link.voice.clone(),
-        port: port.clone(),
-        sink: Arc::new(link.engine.clone()),
-        island: link.island.clone(),
-        reply: Shown::clone(&link.slices.reply),
-        chat: Shown::clone(&link.slices.chat),
-        star: link.star.clone(),
-        patience: Patience::default(),
-        rt: app.runtime().clone(),
-    }));
+    let chat = Arc::new(
+        ChatSession::new(SessionDeps {
+            api: link.catalog.api.clone(),
+            voice: link.voice.clone(),
+            port: port.clone(),
+            sink: Arc::new(link.engine.clone()),
+            island: link.island.clone(),
+            reply: Shown::clone(&link.slices.reply),
+            chat: Shown::clone(&link.slices.chat),
+            star: link.star.clone(),
+            patience: Patience::default(),
+            rt: app.runtime().clone(),
+        })
+        .with_direct(link.direct.clone()),
+    );
     *link
         .chat
         .lock()
@@ -135,4 +138,9 @@ pub fn bind_with(app: &App, port: Arc<dyn Port>, source: Arc<dyn Source>, settle
         source,
         settle,
     );
+    let hw_link = link.clone();
+    app.runtime().spawn(async move {
+        let _ = tokio::task::spawn_blocking(crate::hw::detect_hardware).await;
+        hw_link.publish_llm_status();
+    });
 }

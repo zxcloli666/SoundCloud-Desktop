@@ -1,6 +1,6 @@
 import { type FormEvent, memo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
-import type { VoiceGender, VoiceHeroState, VoiceLanguage } from '../../core/gen/rpc';
+import type { VoiceGender, VoiceHeroState, VoiceLanguage, VoiceMode } from '../../core/gen/rpc';
 import { type MessageKey, useT } from '../../i18n';
 import {
   ArrowRightIcon,
@@ -101,10 +101,25 @@ const SpeechBar = memo(function SpeechBar({
   );
 });
 
-const ModelsLine = memo(function ModelsLine({ quiet }: { quiet: boolean }) {
+const MODE_LABEL_KEYS: Record<VoiceMode, MessageKey> = {
+  server: 'vsModeServer',
+  hybrid: 'vsModeHybrid',
+  pc: 'vsModePc',
+  custom: 'vsModeCustom',
+};
+
+const ModelsLine = memo(function ModelsLine({ quiet, mode }: { quiet: boolean; mode: VoiceMode }) {
   const t = useT();
   const bytes = useFormatBytes();
   const summary = useSlice('ui.voice_models_summary', (s) => s);
+  if (mode === 'server') {
+    return (
+      <VoicePill tone="ok">
+        <CheckIcon size={11} />
+        {t('vsHeroNoDownloads')}
+      </VoicePill>
+    );
+  }
   if (!summary || summary.required === 0) return null;
 
   if (summary.downloading) {
@@ -147,12 +162,23 @@ const ModelsLine = memo(function ModelsLine({ quiet }: { quiet: boolean }) {
   );
 });
 
-const TurnOnButton = memo(function TurnOnButton() {
+const TurnOnButton = memo(function TurnOnButton({ needsEndpoint }: { needsEndpoint: boolean }) {
   const t = useT();
   const bytes = useFormatBytes();
   const missingBytes = useSlice('ui.voice_models_summary', (s) =>
     s && s.required > 0 && !s.downloading && s.ready < s.required ? s.missingBytes : null,
   );
+  if (needsEndpoint) {
+    return (
+      <SettingsButton
+        tone="accent"
+        label={t('vsHeroSetupAi')}
+        onClick={() => {
+          document.getElementById('voice-mode-card')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
+    );
+  }
   return (
     <SettingsButton
       tone="accent"
@@ -198,6 +224,11 @@ export const HeroCard = memo(function HeroCard() {
             <div className="vs-hero__titles">
               <p className="vs-hero__state">{t(heroStateKey(hero.heroState, hero.voiceGender))}</p>
               <h3 className="vs-hero__name">{t('vxAssistant')}</h3>
+              <div className="vs-hero__mode-pill">
+                <VoicePill tone={hero.mode === 'server' ? 'ok' : 'accent'}>
+                  {t(MODE_LABEL_KEYS[hero.mode])}
+                </VoicePill>
+              </div>
             </div>
             <div data-ui="settings-row" className="vs-hero__lang">
               <span className="vs-sr">{t('vsHeroLanguage')}</span>
@@ -230,7 +261,13 @@ export const HeroCard = memo(function HeroCard() {
                 />
               </>
             ) : !hero.enabled ? (
-              <TurnOnButton />
+              <TurnOnButton
+                needsEndpoint={
+                  hero.mode === 'custom' &&
+                  hero.customSource === 'endpoint' &&
+                  !hero.endpointConfigured
+                }
+              />
             ) : hero.modelsReady ? (
               <>
                 <SettingsButton
@@ -248,7 +285,7 @@ export const HeroCard = memo(function HeroCard() {
               </>
             ) : null}
             <span className="vs-hero__right">
-              <ModelsLine quiet={!hero.enabled} />
+              <ModelsLine quiet={!hero.enabled} mode={hero.mode} />
             </span>
           </div>
         </div>
