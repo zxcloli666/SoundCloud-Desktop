@@ -2,111 +2,106 @@ import { memo, useCallback, useEffect, useRef } from 'react';
 import { rpc, usePageVisible } from '../../core';
 import type { RecapActKind, RecapData, RecapQuizState } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { ChevronLeftIcon, ChevronRightIcon } from '../../ui';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  imageProxyUrl,
+  MusicNoteIcon,
+  SafeImg,
+  VolumeIcon,
+} from '../../ui';
 import type { PreviewTarget } from '../useRecapAudio';
-import { ActOpening, ActQuiz, ActScale, ActTopArtist, ActTopTrack } from './StoryActsCore';
 import {
-  ActDesktopCrown,
-  ActDropTrap,
-  ActObsessions,
-  ActSonicDna,
-  ActSonicGalaxy,
-} from './StoryActsDeep';
-import {
-  ActArchetypeFinale,
-  ActRhythmRecords,
-  ActSoundTwin,
-  ActTasteCoords,
-  ActTwelveEras,
-} from './StoryActsFinal';
+  ActOpening,
+  ActQuiz,
+  ActScale,
+  ActTopArtist,
+  ActTopArtists,
+  ActTopTrack,
+  ActTopTracks,
+} from './StoryActsCore';
+import { ActSignatureMoment, signatureMomentPreview } from './StoryActsDeep';
+import { ActArchetypeFinale, ActNightVsDay, ActSoundTwin, ActTasteCoords } from './StoryActsFinal';
 import './RecapStory.css';
 
 const HOLD_MS = 240;
 
+function trackTarget(
+  tr:
+    | {
+        urn: string;
+        title: string;
+        artistName: string;
+        artworkUrl?: string | null;
+        durationMs?: number;
+        highlight?: { startMs: number; lengthMs: number } | null;
+      }
+    | undefined,
+): PreviewTarget | null {
+  if (!tr) return null;
+  return {
+    urn: tr.urn,
+    title: tr.title,
+    artistName: tr.artistName,
+    artworkUrl: tr.artworkUrl ?? null,
+    startMs: tr.highlight?.startMs ?? 0,
+    lengthMs: tr.highlight?.lengthMs ?? 20_000,
+    durationMs: tr.durationMs ?? null,
+  };
+}
+
+function topArtistTarget(data: RecapData): PreviewTarget | null {
+  const ar = data.topArtists[0];
+  if (!ar?.topTrackUrn) return null;
+  return {
+    urn: ar.topTrackUrn,
+    title: ar.topTrackTitle ?? ar.name,
+    artistName: ar.name,
+    artworkUrl: ar.topTrackArtworkUrl ?? ar.avatarUrl ?? null,
+    startMs: ar.topTrackHighlight?.startMs ?? 0,
+    lengthMs: ar.topTrackHighlight?.lengthMs ?? 20_000,
+  };
+}
+
 export function autoPreviewForAct(
   act: RecapActKind | undefined,
   data: RecapData,
+  quizState?: RecapQuizState,
 ): PreviewTarget | null {
   if (!act) return null;
   switch (act) {
     case 'opening':
     case 'timeAndScale':
-    case 'topTracks': {
-      const tr = data.topTracks[0];
-      return tr
-        ? {
-            urn: tr.urn,
-            startMs: tr.highlight?.startMs ?? 0,
-            lengthMs: tr.highlight?.lengthMs ?? 20_000,
-            durationMs: tr.durationMs,
-          }
-        : null;
-    }
-    case 'topArtist': {
-      const ar = data.topArtists[0];
-      return ar?.topTrackUrn
-        ? {
-            urn: ar.topTrackUrn,
-            startMs: ar.topTrackHighlight?.startMs ?? 0,
-            lengthMs: ar.topTrackHighlight?.lengthMs ?? 20_000,
-          }
-        : null;
-    }
-    case 'dropTrap': {
-      const trap = data.insights.dropTrap;
-      return trap
-        ? {
-            urn: trap.track.urn,
-            startMs: trap.momentMs,
-            lengthMs: 20_000,
-            durationMs: trap.track.durationMs,
-          }
-        : null;
-    }
-    case 'crownAndSecrets': {
-      const ref =
-        data.insights.desktopCrown?.track ??
-        data.insights.secretObsession?.track ??
-        data.insights.untouchableTrack?.track;
-      return ref
-        ? {
-            urn: ref.urn,
-            startMs: ref.highlight?.startMs ?? 0,
-            lengthMs: ref.highlight?.lengthMs ?? 20_000,
-            durationMs: ref.durationMs,
-          }
-        : null;
-    }
-    case 'soundTwin': {
-      const tr = data.soundTwin?.giftTracks[0] ?? data.soundTwin?.sharedTracks[0];
-      return tr
-        ? {
-            urn: tr.urn,
-            startMs: tr.highlight?.startMs ?? 0,
-            lengthMs: tr.highlight?.lengthMs ?? 20_000,
-            durationMs: tr.durationMs,
-          }
-        : null;
-    }
+      return trackTarget(
+        data.topTracks[3] ?? data.topTracks[2] ?? data.topTracks[1] ?? data.topTracks[0],
+      );
     case 'quizArtist':
+      return quizState?.artistPick ? topArtistTarget(data) : null;
+    case 'topArtist':
+    case 'topArtists':
+      return topArtistTarget(data) ?? trackTarget(data.topTracks[0]);
     case 'quizTrack':
+      return quizState?.trackPick ? trackTarget(data.topTracks[0]) : null;
+    case 'topTrack':
+    case 'topTracks':
     case 'archetypeFinale':
-      return null;
+      return trackTarget(data.topTracks[0]);
+    case 'signatureMoment':
+      return signatureMomentPreview(data);
     case 'nightVsDay':
-    case 'obsessions':
-    case 'erasAndPivot':
-    case 'sonicGalaxy':
-    case 'undergroundAndTime': {
-      const tr = data.topTracks[1] ?? data.topTracks[0];
-      return tr
-        ? {
-            urn: tr.urn,
-            startMs: tr.highlight?.startMs ?? 0,
-            lengthMs: tr.highlight?.lengthMs ?? 20_000,
-            durationMs: tr.durationMs,
-          }
-        : null;
-    }
+      return trackTarget(
+        data.insights.contrast3amVsDay?.nightTrack ??
+          data.insights.contrast3amVsDay?.dayTrack ??
+          undefined,
+      );
+    case 'soundTwin':
+      return trackTarget(data.soundTwin?.sharedTracks[0] ?? data.soundTwin?.giftTracks[0]);
+    case 'tasteCoords':
+      return trackTarget(
+        data.insights.underground?.rarestGem?.track ??
+          data.insights.timeMachine?.oldestTrack?.track ??
+          undefined,
+      );
     default: {
       const exhaustive: never = act;
       return exhaustive;
@@ -119,14 +114,20 @@ export const RecapStory = memo(function RecapStory({
   acts,
   index,
   held,
+  muted,
   quizState,
+  activeTrack,
+  isAudioPlaying,
   onPreview,
 }: {
   data: RecapData;
   acts: RecapActKind[];
   index: number;
   held: boolean;
+  muted: boolean;
   quizState: RecapQuizState;
+  activeTrack: PreviewTarget | null;
+  isAudioPlaying: boolean;
   onPreview: (target: PreviewTarget) => void;
 }) {
   const t = useT();
@@ -157,6 +158,14 @@ export const RecapStory = memo(function RecapStory({
     void rpc('ui.recap_set_held', { held: next }).catch(() => {});
   }, []);
 
+  const toggleMute = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      void rpc('ui.recap_set_muted', { muted: !muted }).catch(() => {});
+    },
+    [muted],
+  );
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -167,6 +176,9 @@ export const RecapStory = memo(function RecapStory({
         e.preventDefault();
         step(-1);
       } else if (e.key === ' ') {
+        if (e.target instanceof HTMLElement && e.target.closest('button, a, [role="button"]')) {
+          return;
+        }
         e.preventDefault();
         setHeld(!held);
       }
@@ -175,8 +187,8 @@ export const RecapStory = memo(function RecapStory({
     return () => window.removeEventListener('keydown', onKey);
   }, [held, setHeld, step]);
 
-  const tapZone = (delta: number) => () => {
-    if (Date.now() - pressedAt.current < HOLD_MS) {
+  const tapZone = (delta: number) => (e: React.MouseEvent) => {
+    if (e.detail === 0 || Date.now() - pressedAt.current < HOLD_MS) {
       step(delta);
     }
   };
@@ -188,38 +200,26 @@ export const RecapStory = memo(function RecapStory({
         return <ActOpening data={data} />;
       case 'timeAndScale':
         return <ActScale data={data} />;
-      case 'dropTrap':
-        return <ActDropTrap data={data} onPreview={onPreview} />;
       case 'quizArtist':
         return <ActQuiz data={data} quizState={quizState} kind="artist" />;
       case 'topArtist':
         return <ActTopArtist data={data} onPreview={onPreview} />;
+      case 'topArtists':
+        return <ActTopArtists data={data} onPreview={onPreview} />;
       case 'quizTrack':
         return <ActQuiz data={data} quizState={quizState} kind="track" />;
-      case 'topTracks':
+      case 'topTrack':
         return <ActTopTrack data={data} onPreview={onPreview} />;
-      case 'crownAndSecrets':
-        return data.insights.desktopCrown ? (
-          <ActDesktopCrown data={data} onPreview={onPreview} />
-        ) : (
-          <ActObsessions data={data} onPreview={onPreview} />
-        );
+      case 'topTracks':
+        return <ActTopTracks data={data} onPreview={onPreview} />;
+      case 'signatureMoment':
+        return <ActSignatureMoment data={data} onPreview={onPreview} />;
       case 'nightVsDay':
-        return <ActRhythmRecords data={data} onPreview={onPreview} />;
-      case 'obsessions':
-        return <ActObsessions data={data} onPreview={onPreview} />;
-      case 'erasAndPivot':
-        return <ActTwelveEras data={data} onPreview={onPreview} />;
-      case 'sonicGalaxy':
-        return data.sonic.galaxy.length > 0 ? (
-          <ActSonicGalaxy data={data} onPreview={onPreview} />
-        ) : (
-          <ActSonicDna data={data} onPreview={onPreview} />
-        );
-      case 'undergroundAndTime':
-        return <ActTasteCoords data={data} onPreview={onPreview} />;
+        return <ActNightVsDay data={data} onPreview={onPreview} />;
       case 'soundTwin':
         return <ActSoundTwin data={data} onPreview={onPreview} />;
+      case 'tasteCoords':
+        return <ActTasteCoords data={data} onPreview={onPreview} />;
       case 'archetypeFinale':
         return <ActArchetypeFinale data={data} onRestart={restart} />;
       default: {
@@ -228,6 +228,8 @@ export const RecapStory = memo(function RecapStory({
       }
     }
   };
+
+  const cover = activeTrack ? imageProxyUrl(activeTrack.artworkUrl ?? null, 't200x200') : null;
 
   return (
     <div className="rc-story" data-ui="recap-story">
@@ -265,6 +267,7 @@ export const RecapStory = memo(function RecapStory({
         }}
         onPointerUp={() => setHeld(false)}
         onPointerLeave={() => setHeld(false)}
+        onPointerCancel={() => setHeld(false)}
       >
         {!isFirst && (
           <button
@@ -293,6 +296,39 @@ export const RecapStory = memo(function RecapStory({
         <div key={activeAct} className="rc-act-wrap">
           {renderAct()}
         </div>
+
+        {activeTrack?.title && (
+          <button
+            type="button"
+            data-ui="recap-soundtrack"
+            className={isAudioPlaying ? 'rc-soundtrack is-live' : 'rc-soundtrack'}
+            title={muted ? t('recapSoundOff') : t('recapSoundOn')}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={toggleMute}
+          >
+            <span className="rc-soundtrack__art">
+              {cover ? (
+                <SafeImg src={cover} alt="" decoding="async" />
+              ) : (
+                <MusicNoteIcon size={12} />
+              )}
+            </span>
+            <span className="rc-soundtrack__eq" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+            <span className="rc-soundtrack__text">
+              <span className="rc-soundtrack__title">{activeTrack.title}</span>
+              {activeTrack.artistName && (
+                <span className="rc-soundtrack__artist"> · {activeTrack.artistName}</span>
+              )}
+            </span>
+            <span className="rc-soundtrack__icon">
+              <VolumeIcon size={13} level={muted ? 0 : 70} />
+            </span>
+          </button>
+        )}
       </div>
 
       <div className="rc-story-foot">

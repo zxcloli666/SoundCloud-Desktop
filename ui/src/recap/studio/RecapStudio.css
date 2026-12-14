@@ -24,16 +24,16 @@
   max-width: 100%;
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--rc-line-2);
 }
 
 .rc-studio__pedestal--story9x16 {
-  height: 540px;
+  height: min(540px, 68vh);
 }
 
 .rc-studio__pedestal--portrait4x5 {
-  height: 520px;
+  height: min(520px, 66vh);
 }
 
 .rc-studio__pedestal--wide16x9 {
@@ -105,7 +105,7 @@
   gap: 8px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   .rc-studio {
     grid-template-columns: 1fr;
   }

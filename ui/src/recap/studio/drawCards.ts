@@ -16,7 +16,10 @@ export type CardLabels = {
   dna: string;
   diversity: string;
   soundTwin: string;
+  twinAnonName: string;
+  twinClues: string[];
   matchPct: string;
+  topPctLabel: (pct: number) => string;
   erasTitle: string;
   galaxyTitle: string;
   topFiveTitle: string;
@@ -188,6 +191,7 @@ export async function renderRecapCard(
   template: RecapCardTemplate,
   aspect: RecapCardAspect,
   labels: CardLabels,
+  isCancelled?: () => boolean,
 ): Promise<void> {
   const [w, h] = cardDimensions(aspect);
   canvas.width = w;
@@ -210,6 +214,7 @@ export async function renderRecapCard(
       loadImage(data.topTracks[0]?.artworkUrl),
       loadImage(data.topArtists[0]?.avatarUrl),
     ]);
+    if (isCancelled?.()) return;
 
     ctx.fillStyle = '#ffffff';
     ctx.font = `800 ${isWide ? 82 : 92}px system-ui, -apple-system, sans-serif`;
@@ -267,8 +272,17 @@ export async function renderRecapCard(
       ctx.fillText(
         fitText(ctx, data.topArtists[0].name, halfW - 188),
         pad + 162,
-        cardY + cardH / 2 + 28,
+        cardY + cardH / 2 + 20,
       );
+      if (data.topArtists[0].topListenerPct != null) {
+        ctx.fillStyle = '#ff6a1f';
+        ctx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText(
+          labels.topPctLabel(data.topArtists[0].topListenerPct),
+          pad + 162,
+          cardY + cardH / 2 + 56,
+        );
+      }
     }
 
     if (data.topTracks[0] && cardH > 120) {
@@ -285,8 +299,17 @@ export async function renderRecapCard(
       ctx.fillText(
         fitText(ctx, data.topTracks[0].title, halfW - 188),
         rx + 162,
-        cardY + cardH / 2 + 24,
+        cardY + cardH / 2 + 20,
       );
+      if (data.topTracks[0].topListenerPct != null) {
+        ctx.fillStyle = '#ff6a1f';
+        ctx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText(
+          labels.topPctLabel(data.topTracks[0].topListenerPct),
+          rx + 162,
+          cardY + cardH / 2 + 56,
+        );
+      }
     }
     return;
   }
@@ -294,6 +317,7 @@ export async function renderRecapCard(
   if (template === 'topFive') {
     const items = data.topTracks.slice(0, 5);
     const covers = await Promise.all(items.map((tr) => loadImage(tr.artworkUrl)));
+    if (isCancelled?.()) return;
 
     ctx.fillStyle = '#ffffff';
     ctx.font = `800 ${isWide ? 68 : 78}px system-ui, -apple-system, sans-serif`;
@@ -332,7 +356,16 @@ export async function renderRecapCard(
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffffff';
       ctx.font = '700 32px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillText(`${tr.plays}x`, pad + contentW - 28, y + rowH / 2 + 12);
+      ctx.fillText(
+        `${tr.plays}x`,
+        pad + contentW - 28,
+        y + rowH / 2 + (tr.topListenerPct != null ? -2 : 12),
+      );
+      if (tr.topListenerPct != null) {
+        ctx.fillStyle = '#ff6a1f';
+        ctx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText(labels.topPctLabel(tr.topListenerPct), pad + contentW - 28, y + rowH / 2 + 28);
+      }
       ctx.textAlign = 'left';
     });
     return;
@@ -359,11 +392,19 @@ export async function renderRecapCard(
       ctx.stroke();
     }
 
+    const clusterColors = new Map<number, string>();
+    for (const c of data.sonic.clusters) {
+      clusterColors.set(c.id, c.colorHex || CLUSTER_HEX[c.id % CLUSTER_HEX.length] || '#ff5500');
+    }
+
     const maxPlays = Math.max(1, ...data.sonic.galaxy.map((p) => p.plays));
     for (const pt of data.sonic.galaxy) {
       const px = cx + pt.x * radius;
       const py = cy - pt.y * radius;
-      const color = CLUSTER_HEX[pt.clusterId % CLUSTER_HEX.length] ?? '#ff5500';
+      const color =
+        clusterColors.get(pt.clusterId) ??
+        CLUSTER_HEX[pt.clusterId % CLUSTER_HEX.length] ??
+        '#ff5500';
       const r = 8 + Math.sqrt(pt.plays / maxPlays) * 20;
       const g = ctx.createRadialGradient(px, py, 2, px, py, r * 2.4);
       g.addColorStop(0, `${color}70`);
@@ -383,15 +424,17 @@ export async function renderRecapCard(
     let lx = pad;
     ctx.font = '600 24px system-ui, -apple-system, sans-serif';
     for (const c of data.sonic.clusters.slice(0, 4)) {
-      const col = c.colorHex || CLUSTER_HEX[c.id % CLUSTER_HEX.length] || '#ff5500';
+      const col = clusterColors.get(c.id) || CLUSTER_HEX[c.id % CLUSTER_HEX.length] || '#ff5500';
+      const label = `${c.topGenre || `C${c.id + 1}`} ${c.sharePct}%`;
+      const itemW = 28 + ctx.measureText(label).width;
+      if (lx + itemW > w - pad) break;
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.arc(lx + 10, legendY - 8, 10, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      const label = `${c.topGenre || `C${c.id + 1}`} ${c.sharePct}%`;
       ctx.fillText(label, lx + 28, legendY);
-      lx += ctx.measureText(label).width + 58;
+      lx += itemW + 30;
     }
     return;
   }
@@ -445,14 +488,41 @@ export async function renderRecapCard(
   }
 
   const twin = data.soundTwin;
-  const twinImg = await loadImage(twin?.avatarUrl ?? data.topArtists[0]?.avatarUrl);
+  const twinRevealed = Boolean(twin?.isRevealed && twin.name);
+  const twinImg = twinRevealed ? await loadImage(twin?.avatarUrl) : null;
+  if (isCancelled?.()) return;
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 ${isWide ? 68 : 78}px system-ui, -apple-system, sans-serif`;
   ctx.fillText(labels.soundTwin, pad, topY + 72);
 
   const boxY = topY + 130;
   const avatarSize = isWide ? 240 : 280;
-  drawCover(ctx, twinImg, pad, boxY, avatarSize, avatarSize / 2);
+  if (twinRevealed && twinImg) {
+    drawCover(ctx, twinImg, pad, boxY, avatarSize, avatarSize / 2);
+  } else {
+    const cx = pad + avatarSize / 2;
+    const cy = boxY + avatarSize / 2;
+    const orb = ctx.createRadialGradient(
+      cx - avatarSize * 0.18,
+      cy - avatarSize * 0.18,
+      avatarSize * 0.08,
+      cx,
+      cy,
+      avatarSize * 0.54,
+    );
+    orb.addColorStop(0, '#ff8533');
+    orb.addColorStop(0.55, '#8b5cf6');
+    orb.addColorStop(1, '#151522');
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, avatarSize / 2, 0, Math.PI * 2);
+    ctx.fillStyle = orb;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+  }
 
   const infoX = pad + avatarSize + 44;
   ctx.fillStyle = '#ff6a1f';
@@ -463,21 +533,31 @@ export async function renderRecapCard(
     boxY + 86,
   );
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 56px system-ui, -apple-system, sans-serif';
+  ctx.font = '800 52px system-ui, -apple-system, sans-serif';
   ctx.fillText(
     fitText(
       ctx,
-      twin?.name ?? data.topArtists[0]?.name ?? data.archetype.dnaCode,
+      twinRevealed && twin ? twin.name : labels.twinAnonName,
       contentW - avatarSize - 44,
     ),
     infoX,
-    boxY + 162,
+    boxY + 158,
   );
   ctx.fillStyle = 'rgba(255,255,255,0.68)';
-  ctx.font = '500 28px system-ui, -apple-system, sans-serif';
-  ctx.fillText(labels.matchPct, infoX, boxY + 212);
+  ctx.font = '500 26px system-ui, -apple-system, sans-serif';
+  ctx.fillText(fitText(ctx, labels.matchPct, contentW - avatarSize - 44), infoX, boxY + 206);
 
-  const giftTracks = (twin?.giftTracks.length ? twin.giftTracks : twin?.sharedTracks) ?? [];
+  if (labels.twinClues.length > 0) {
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.font = '600 24px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText(
+      fitText(ctx, labels.twinClues.join(' · '), contentW - avatarSize - 44),
+      infoX,
+      boxY + 252,
+    );
+  }
+
+  const giftTracks = (twin?.sharedTracks.length ? twin.sharedTracks : twin?.giftTracks) ?? [];
   let ty = boxY + avatarSize + 64;
   for (const tr of giftTracks.slice(0, 3)) {
     if (ty + 96 > h - pad - 60) break;

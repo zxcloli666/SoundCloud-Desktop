@@ -40,6 +40,9 @@ export const RecapTrackChip = memo(function RecapTrackChip({
     e.stopPropagation();
     onPreview?.({
       urn,
+      title,
+      artistName,
+      artworkUrl: artworkUrl ?? null,
       startMs: highlight?.startMs ?? 0,
       lengthMs: highlight?.lengthMs ?? 20_000,
       durationMs: durationMs ?? null,
@@ -57,6 +60,7 @@ export const RecapTrackChip = memo(function RecapTrackChip({
             ? 'rc-tchip is-playing'
             : 'rc-tchip'
       }
+      onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
         navigate(`/track/${encodeURIComponent(urn)}`);

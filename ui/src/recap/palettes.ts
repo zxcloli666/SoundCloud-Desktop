@@ -40,18 +40,16 @@ function makePalette(hue: number, secondaryHue: number): RecapPalette {
 export const ACT_PALETTES: Record<RecapActKind, RecapPalette> = {
   opening: makePalette(20, 345),
   timeAndScale: makePalette(26, 200),
-  dropTrap: makePalette(12, 348),
   quizArtist: makePalette(272, 20),
   topArtist: makePalette(340, 22),
+  topArtists: makePalette(324, 18),
   quizTrack: makePalette(258, 36),
-  topTracks: makePalette(18, 36),
-  crownAndSecrets: makePalette(42, 22),
+  topTrack: makePalette(18, 36),
+  topTracks: makePalette(12, 348),
+  signatureMoment: makePalette(42, 18),
   nightVsDay: makePalette(242, 20),
-  obsessions: makePalette(312, 252),
-  erasAndPivot: makePalette(162, 28),
-  sonicGalaxy: makePalette(224, 286),
-  undergroundAndTime: makePalette(148, 212),
   soundTwin: makePalette(292, 198),
+  tasteCoords: makePalette(148, 212),
   archetypeFinale: makePalette(20, 268),
 };
 

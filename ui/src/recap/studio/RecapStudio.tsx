@@ -3,7 +3,7 @@ import { rpc } from '../../core';
 import type { RecapCardAspect, RecapCardTemplate, RecapData } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
 import { Button, CheckIcon, Chip, CopyIcon, DownloadIcon } from '../../ui';
-import { archetypeMeta, formatMonthShort } from '../types';
+import { archetypeMeta, formatMonthShort, formatTopPct } from '../types';
 import { type CardLabels, cardDimensions, renderRecapCard } from './drawCards';
 import './RecapStudio.css';
 
@@ -30,6 +30,16 @@ export const RecapStudio = memo(function RecapStudio({
 
   const labels = useMemo<CardLabels>(() => {
     const meta = archetypeMeta(data.archetype.id);
+    const twin = data.soundTwin;
+    const twinClues: string[] = [];
+    if (twin?.clueCity) twinClues.push(t('recapTwinClueCity', { city: twin.clueCity }));
+    else if (twin?.clueCountry) {
+      twinClues.push(t('recapTwinClueCountry', { country: twin.clueCountry }));
+    }
+    if (twin && twin.sharedTracksCount > 0) {
+      twinClues.push(t('recapTwinClueSharedCount', { count: twin.sharedTracksCount }));
+    }
+    if (twin?.sharedGenre) twinClues.push(t('recapTwinClueGenre', { genre: twin.sharedGenre }));
     return {
       yearLabel: t('recapYearLabel', { year: data.year }),
       monograph: t('recapActOpeningEyebrow'),
@@ -44,9 +54,12 @@ export const RecapStudio = memo(function RecapStudio({
       dna: t('recapFinaleDna'),
       diversity: t('recapSonicDiversity', { score: data.sonic.diversityScore }),
       soundTwin: t('recapTwinEyebrow'),
-      matchPct: data.soundTwin
-        ? t('recapTwinMatch', { pct: data.soundTwin.similarityPct })
+      twinAnonName: twin?.kind === 'club' ? t('recapTwinClubName') : t('recapTwinAnonName'),
+      twinClues: twinClues.slice(0, 3),
+      matchPct: twin
+        ? t('recapTwinMatch', { pct: twin.similarityPct })
         : t('recapActOpeningEyebrow'),
+      topPctLabel: (pct) => t('recapTopPctShort', { pct: formatTopPct(pct) }),
       erasTitle: t('recapErasEyebrow'),
       galaxyTitle: t('recapGalaxyEyebrow'),
       topFiveTitle: t('recapTopTracks'),
@@ -59,7 +72,7 @@ export const RecapStudio = memo(function RecapStudio({
     const canvas = canvasRef.current;
     if (!canvas) return;
     setRendering(true);
-    void renderRecapCard(canvas, data, template, aspect, labels).finally(() => {
+    void renderRecapCard(canvas, data, template, aspect, labels, () => !alive).finally(() => {
       if (alive) setRendering(false);
     });
     return () => {
@@ -173,6 +186,7 @@ export const RecapStudio = memo(function RecapStudio({
         <div className="rc-studio__actions">
           <Button
             variant="primary"
+            disabled={rendering}
             icon={shareSaved ? <CheckIcon size={14} /> : <DownloadIcon size={14} />}
             onClick={() => void savePng()}
           >
@@ -180,6 +194,7 @@ export const RecapStudio = memo(function RecapStudio({
           </Button>
           <Button
             variant="default"
+            disabled={rendering}
             icon={shareCopied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
             onClick={() => void copyPng()}
           >

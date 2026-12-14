@@ -112,6 +112,18 @@ pub fn register(app: &mut Builder) -> Slice<RecapView> {
     );
     app.method("ui.recap_save_png", save::save_png);
     app.method("ui.recap_play_track", play::play_track);
+    app.method(
+        "ui.recap_set_twin_visibility",
+        |app: App, args: sc_recap::RecapTwinVisibilityArgs| async move {
+            let visible = app
+                .state::<sc_recap::RecapHandle>()
+                .set_twin_visibility(args.visible)
+                .await
+                .map_err(|e| RpcError::internal(e.to_string()))?;
+            app.state::<RecapController>().sync(&app);
+            Ok::<_, RpcError>(sc_recap::RecapTwinVisibilityResponse { visible })
+        },
+    );
     slice
 }
 

@@ -319,14 +319,30 @@ fn format_share_text(data: &RecapData) -> String {
             data.totals.minutes, data.totals.plays, data.totals.unique_artists
         ),
     ];
+    if let Some(pct) = data.totals.top_listener_pct {
+        lines.push(format!("Top {}% of SoundCloud Desktop listeners", format_pct(pct)));
+    }
     if let Some(artist) = data.top_artists.first() {
-        lines.push(format!("Top artist: {}", artist.name));
+        let mut line = format!("Top artist: {}", artist.name);
+        if let Some(pct) = artist.top_listener_pct {
+            line.push_str(&format!(" (Top {}%)", format_pct(pct)));
+        }
+        lines.push(line);
     }
     if let Some(track) = data.top_tracks.first() {
-        lines.push(format!(
-            "Top track: {} - {}",
-            track.artist_name, track.title
-        ));
+        let mut line = format!("Top track: {} - {}", track.artist_name, track.title);
+        if let Some(pct) = track.top_listener_pct {
+            line.push_str(&format!(" (Top {}%)", format_pct(pct)));
+        }
+        lines.push(line);
     }
     lines.join("\n")
+}
+
+fn format_pct(pct: f32) -> String {
+    if pct < 1.0 {
+        format!("{pct:.1}")
+    } else {
+        format!("{}", pct.round() as u32)
+    }
 }
