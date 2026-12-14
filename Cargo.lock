@@ -6674,6 +6674,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "scd-mobile-sync"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "ed25519-dalek",
+ "mlua",
+ "sc-api",
+ "sc-app",
+ "sc-rpc",
+ "serde",
+ "serde_json",
+ "tao",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "ts-rs",
+ "url",
+ "wry",
+]
+
+[[package]]
 name = "scd-native-ui"
 version = "0.1.0"
 dependencies = [

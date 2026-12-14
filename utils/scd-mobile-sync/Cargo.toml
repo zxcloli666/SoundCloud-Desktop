@@ -1,0 +1,28 @@
+[package]
+name = "scd-mobile-sync"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Versioned signed-Lua client sync constructor with user-consented visible WebView"
+
+[dependencies]
+async-trait = "0.1"
+base64 = "0.22.1"
+ed25519-dalek = "2.2.0"
+mlua = { version = "=0.10.5", features = ["lua54", "vendored", "serialize"] }
+sc-api = { workspace = true }
+sc-app = { workspace = true }
+sc-rpc = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tao = "0.38"
+thiserror = "2.0.21"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+tracing = "0.1.44"
+ts-rs = "12"
+url = "2"
+wry = "0.58"
+
+[dev-dependencies]
+tempfile = "3"
