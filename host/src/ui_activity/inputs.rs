@@ -11,12 +11,18 @@ use crate::ui_import::UI_UPLOAD_DIALOG_KEY;
 pub(crate) struct SyncStatusIn {
     #[serde(default)]
     pub(crate) pending_count: u64,
+    #[serde(default)]
+    pub(crate) delayed_count: u64,
+    #[serde(default)]
+    pub(crate) dead_count: u64,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SyncViewIn {
     pub(crate) phase: String,
+    #[serde(default)]
+    pub(crate) failed_only: u64,
     pub(crate) status: Option<SyncStatusIn>,
 }
 

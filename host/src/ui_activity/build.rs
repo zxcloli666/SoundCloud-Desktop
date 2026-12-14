@@ -7,7 +7,57 @@ use super::inputs::{
     SyncViewIn, UpdatePhaseIn, UpdaterStatusIn, base_item, build_upload, non_empty, progress_ratio,
     read_slice,
 };
-use super::types::{ActivityKind, ActivityStatus, ActivityTone, ActivityView};
+use super::types::{ActivityItem, ActivityKind, ActivityStatus, ActivityTone, ActivityView};
+
+pub(super) fn build_sync_item(sync: SyncViewIn) -> Option<(ActivityItem, bool)> {
+    if sync.phase == "synced" {
+        return None;
+    }
+    let mut item = base_item(ActivityKind::Sync);
+    let mut is_error = false;
+    match sync.phase.as_str() {
+        "syncing" => {
+            item.status = ActivityStatus::Active;
+            item.tone = ActivityTone::Info;
+            item.pending = sync.status.map_or(0, |s| s.pending_count);
+            item.ratio = Some(0.0);
+            item.indeterminate = true;
+        }
+        "delayed" => {
+            item.status = ActivityStatus::Waiting;
+            item.tone = ActivityTone::Warn;
+            item.pending = sync.status.map_or(0, |s| {
+                if s.delayed_count > 0 {
+                    s.delayed_count
+                } else {
+                    s.pending_count
+                }
+            });
+        }
+        "failed" => {
+            item.status = ActivityStatus::Waiting;
+            item.tone = ActivityTone::Warn;
+            item.pending = sync.failed_only;
+            item.ratio = Some(0.0);
+            item.indeterminate = true;
+        }
+        "relogin" => {
+            is_error = true;
+            item.status = ActivityStatus::Error;
+            item.tone = ActivityTone::Warn;
+            item.ratio = Some(1.0);
+        }
+        _ => {
+            is_error = true;
+            item.status = ActivityStatus::Error;
+            item.tone = ActivityTone::Danger;
+            item.pending = sync.status.map_or(0, |s| s.dead_count);
+            item.ratio = Some(1.0);
+            item.can_retry = true;
+        }
+    }
+    Some((item, is_error))
+}
 
 pub fn build_activity(store: &Store) -> ActivityView {
     let mut items = Vec::new();
@@ -35,28 +85,10 @@ pub fn build_activity(store: &Store) -> ActivityView {
         items.push(item);
     }
 
-    if let Some(sync) = read_slice::<SyncViewIn>(store, sc_library::SYNC_KEY)
-        && sync.phase != "synced"
+    if let Some((item, is_error)) =
+        read_slice::<SyncViewIn>(store, sc_library::SYNC_KEY).and_then(build_sync_item)
     {
-        let is_err = sync.phase != "syncing";
-        if is_err {
-            has_error = true;
-        }
-        let mut item = base_item(ActivityKind::Sync);
-        item.status = if is_err {
-            ActivityStatus::Error
-        } else {
-            ActivityStatus::Active
-        };
-        item.tone = if is_err {
-            ActivityTone::Danger
-        } else {
-            ActivityTone::Info
-        };
-        item.pending = sync.status.map_or(0, |s| s.pending_count);
-        item.ratio = Some(if is_err { 1.0 } else { 0.0 });
-        item.indeterminate = !is_err;
-        item.can_retry = is_err;
+        has_error |= is_error;
         items.push(item);
     }
 

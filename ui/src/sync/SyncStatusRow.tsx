@@ -1,23 +1,43 @@
 import { memo } from 'react';
 import { useT } from '../i18n';
 import { SettingsButton, SettingsRow } from '../settings/primitives';
-import { SyncStatusBadge } from './SyncStatusChip';
+import { SyncBreakdownPills, SyncStatusBadge } from './SyncStatusChip';
 import { useSyncCopy, useSyncSnap } from './syncCopy';
 
 export const SyncStatusRow = memo(function SyncStatusRow() {
   const t = useT();
   const snap = useSyncSnap();
-  const { hint, action } = useSyncCopy(snap);
+  const { state, hint, items, action } = useSyncCopy(snap);
   if (!snap.hasStatus) return null;
 
+  if (state === 'synced') {
+    return (
+      <SettingsRow title={t('syncTitle')} desc={hint}>
+        <div className="set-inline-row">
+          <SyncStatusBadge snap={snap} withAction={false} />
+        </div>
+      </SettingsRow>
+    );
+  }
+
+  const first = items[0];
+  const showBreakdown = items.length > 1 || (first !== undefined && first.tone !== state);
+
   return (
-    <SettingsRow title={t('syncTitle')} desc={hint}>
-      <div className="set-inline-row">
-        <SyncStatusBadge snap={snap} withAction={false} />
-        {action && (
-          <SettingsButton label={action.label} disabled={action.disabled} onClick={action.run} />
-        )}
+    <div data-ui="settings-row" data-state={state} className="set-row sync-row">
+      <div className="sync-row__top">
+        <div className="set-row__title">
+          <span>{t('syncTitle')}</span>
+        </div>
+        <div className="set-inline-row sync-row__ctrl">
+          <SyncStatusBadge snap={snap} withAction={false} />
+          {action && (
+            <SettingsButton label={action.label} disabled={action.disabled} onClick={action.run} />
+          )}
+        </div>
       </div>
-    </SettingsRow>
+      <p className="sync-row__desc">{hint}</p>
+      {showBreakdown && <SyncBreakdownPills items={items} />}
+    </div>
   );
 });

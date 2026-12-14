@@ -3,13 +3,18 @@ import { rpc } from '../core';
 import type { ActivityItem } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
 import { navigate } from '../router';
+import { openSettings } from '../settings/openSettings';
+import { useSyncCopy, useSyncSnap } from '../sync';
 import {
+  AlertCircleIcon,
   Button,
+  ClockIcon,
   CloseIcon,
   DownloadIcon,
   FolderInputIcon,
   formatExportSkipped,
   IconButton,
+  LockIcon,
   Meter,
   type MeterTone,
   MoonIcon,
@@ -48,6 +53,7 @@ export function itemTitle(item: ActivityItem, t: ReturnType<typeof useT>): strin
     case 'bulk':
       return t('activityDownloads');
     case 'sync':
+      if (item.status === 'waiting') return t('activitySyncWaiting');
       return item.status === 'error' ? t('activitySyncError') : t('activitySync');
     case 'import':
       return t('activityImport');
@@ -85,6 +91,81 @@ function itemIcon(item: ActivityItem): ReactNode {
     default:
       return <SyncIcon size={13} />;
   }
+}
+
+function SyncJobCard({ item, onClose }: { item: ActivityItem; onClose: () => void }) {
+  const t = useT();
+  const snap = useSyncSnap();
+  const copy = useSyncCopy(snap);
+  const title =
+    copy.state === 'delayed'
+      ? t('activitySyncWaiting')
+      : copy.state === 'relogin'
+        ? t('syncChipRelogin')
+        : copy.state === 'dead'
+          ? t('activitySyncError')
+          : t('activitySync');
+  const icon =
+    copy.state === 'delayed' ? (
+      <ClockIcon size={13} />
+    ) : copy.state === 'relogin' ? (
+      <LockIcon size={13} />
+    ) : copy.state === 'dead' ? (
+      <AlertCircleIcon size={13} />
+    ) : (
+      <SyncIcon size={13} />
+    );
+  const showMeter = item.indeterminate || item.ratio !== null;
+
+  return (
+    <div
+      className="sh-act-job is-clickable"
+      onClick={() => {
+        onClose();
+        openSettings('account');
+      }}
+    >
+      <div className="sh-act-job__head is-wrap">
+        <span className="sh-act-job__name">
+          {icon}
+          <span className="sh-act-job__title">{title}</span>
+        </span>
+        <span className="sh-act-job__meta">
+          {copy.action ? (
+            <Button
+              variant="warn"
+              size="xs"
+              pill
+              disabled={copy.action.disabled}
+              onClick={(e) => {
+                e.stopPropagation();
+                copy.action?.run();
+              }}
+            >
+              {copy.action.label}
+            </Button>
+          ) : (
+            <span className="sh-act-job__val">{copy.label}</span>
+          )}
+        </span>
+      </div>
+      <div className="sh-act-job__sub is-wrap">{copy.hint}</div>
+      {copy.items.length > 1 && (
+        <div className="sh-act-job__sub is-wrap">
+          {copy.items.map((entry) => `${entry.label} (${entry.meta})`).join(' · ')}
+        </div>
+      )}
+      {showMeter && (
+        <Meter
+          value={item.ratio ?? undefined}
+          indeterminate={item.indeterminate}
+          tone={item.tone}
+          size="sm"
+          label={title}
+        />
+      )}
+    </div>
+  );
 }
 
 function JobCard({ item, onClose }: { item: ActivityItem; onClose: () => void }) {
@@ -257,6 +338,9 @@ export function ActivityPopoverBody({
               </span>
             </div>
           );
+        }
+        if (item.kind === 'sync') {
+          return <SyncJobCard key="sync" item={item} onClose={onClose} />;
         }
         return <JobCard key={`${item.kind}:${item.id ?? ''}`} item={item} onClose={onClose} />;
       })}

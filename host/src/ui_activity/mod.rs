@@ -217,4 +217,72 @@ mod tests {
             &view_of(vec![mk(20), sleep()]),
         ));
     }
+
+    #[test]
+    fn sync_phases_map_to_calm_waiting_or_error_items() {
+        let parse = |val: serde_json::Value| {
+            let view: inputs::SyncViewIn = serde_json::from_value(val).unwrap();
+            build::build_sync_item(view)
+        };
+
+        let (delayed, delayed_err) = parse(serde_json::json!({
+            "phase": "delayed",
+            "cooling": false,
+            "failedOnly": 0,
+            "status": { "pendingCount": 27, "delayedCount": 27, "deadCount": 0 }
+        }))
+        .unwrap();
+        assert!(!delayed_err);
+        assert_eq!(delayed.status, ActivityStatus::Waiting);
+        assert_eq!(delayed.tone, ActivityTone::Warn);
+        assert_eq!(delayed.pending, 27);
+        assert!(!delayed.can_retry);
+        assert_eq!(delayed.ratio, None);
+
+        let (failed, failed_err) = parse(serde_json::json!({
+            "phase": "failed",
+            "cooling": false,
+            "failedOnly": 3,
+            "status": { "pendingCount": 0, "delayedCount": 0, "deadCount": 0 }
+        }))
+        .unwrap();
+        assert!(!failed_err);
+        assert_eq!(failed.status, ActivityStatus::Waiting);
+        assert_eq!(failed.pending, 3);
+        assert!(!failed.can_retry);
+        assert!(failed.indeterminate);
+
+        let (dead, dead_err) = parse(serde_json::json!({
+            "phase": "dead",
+            "cooling": false,
+            "failedOnly": 0,
+            "status": { "pendingCount": 0, "delayedCount": 0, "deadCount": 2 }
+        }))
+        .unwrap();
+        assert!(dead_err);
+        assert_eq!(dead.status, ActivityStatus::Error);
+        assert_eq!(dead.tone, ActivityTone::Danger);
+        assert_eq!(dead.pending, 2);
+        assert!(dead.can_retry);
+
+        let (relogin, relogin_err) = parse(serde_json::json!({
+            "phase": "relogin",
+            "cooling": false,
+            "failedOnly": 0,
+            "status": { "pendingCount": 0, "delayedCount": 0, "deadCount": 0 }
+        }))
+        .unwrap();
+        assert!(relogin_err);
+        assert_eq!(relogin.status, ActivityStatus::Error);
+        assert_eq!(relogin.tone, ActivityTone::Warn);
+        assert!(!relogin.can_retry);
+
+        let synced = parse(serde_json::json!({
+            "phase": "synced",
+            "cooling": false,
+            "failedOnly": 0,
+            "status": { "pendingCount": 0, "delayedCount": 0, "deadCount": 0 }
+        }));
+        assert!(synced.is_none());
+    }
 }
