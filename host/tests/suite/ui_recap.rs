@@ -199,6 +199,7 @@ fn recap_answer(hit: &Hit, minutes: u32) -> Reply {
         ("GET", "/me/subscription") => json!({ "premium": true }),
         ("GET", "/history/recap/status") => open_window(),
         ("GET", "/history/recap") => recap_payload(minutes),
+        ("POST", "/history/recap/twin-visibility") => json!({ "visible": true }),
         _ => json!({}),
     };
     Reply::json(200, &body.to_string())
@@ -286,6 +287,18 @@ async fn recap_loads_server_data_and_controls_modes_and_acts() {
         .rpc(&cookie, "ui.recap_mark_shared", json!({ "copied": true }))
         .await;
     wait_slice(&fixture, "copied", |v| v["shareCopied"] == true).await;
+
+    fixture
+        .rpc(
+            &cookie,
+            "ui.recap_set_twin_visibility",
+            json!({ "visible": true }),
+        )
+        .await;
+    wait_slice(&fixture, "twin visible", |v| {
+        v["data"]["twinVisible"] == true
+    })
+    .await;
 
     fixture.rpc(&cookie, "ui.recap_restart", json!(null)).await;
     let reset = wait_slice(&fixture, "reset", |v| {

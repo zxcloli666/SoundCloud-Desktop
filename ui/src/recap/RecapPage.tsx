@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useCallback, useEffect, useMemo } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { RecapExplorer } from './explorer/RecapExplorer';
@@ -14,7 +14,7 @@ import {
 } from './RecapStates';
 import { autoPreviewForAct, RecapStory } from './story/RecapStory';
 import { RecapStudio } from './studio/RecapStudio';
-import { useRecapAudio } from './useRecapAudio';
+import { type PreviewTarget, useRecapAudio } from './useRecapAudio';
 import './Recap.css';
 
 export const RecapPage = memo(function RecapPage() {
@@ -43,10 +43,27 @@ export const RecapPage = memo(function RecapPage() {
 
   const autoTarget = useMemo(() => {
     if (!data || view?.status !== 'ready' || mode !== 'story') return null;
-    return autoPreviewForAct(activeAct, data);
-  }, [activeAct, data, mode, view?.status]);
+    return autoPreviewForAct(activeAct, data, view.quiz);
+  }, [activeAct, data, mode, view?.quiz, view?.status]);
 
-  const { playTarget } = useRecapAudio(Boolean(view?.muted), autoTarget);
+  const audioContextKey = mode === 'story' ? `story:${activeAct ?? ''}` : mode;
+
+  const { activeTrack, isPlaying, playTarget } = useRecapAudio(
+    Boolean(view?.muted),
+    Boolean(view?.held),
+    autoTarget,
+    audioContextKey,
+  );
+
+  const handlePreview = useCallback(
+    (target: PreviewTarget) => {
+      if (view?.muted) {
+        void rpc('ui.recap_set_muted', { muted: false }).catch(() => {});
+      }
+      playTarget(target, true);
+    },
+    [playTarget, view?.muted],
+  );
 
   const hasReadyData = Boolean(data && view?.status === 'ready');
   const displayYear = view?.selectedYear ?? view?.windowYear ?? data?.year ?? null;
@@ -84,15 +101,14 @@ export const RecapPage = memo(function RecapPage() {
               acts={acts}
               index={index}
               held={view.held}
+              muted={view.muted}
               quizState={view.quiz}
-              onPreview={(target) => playTarget(target, true)}
+              activeTrack={activeTrack}
+              isAudioPlaying={isPlaying}
+              onPreview={handlePreview}
             />
           ) : mode === 'explorer' ? (
-            <RecapExplorer
-              data={data}
-              tab={view.explorerTab}
-              onPreview={(target) => playTarget(target, true)}
-            />
+            <RecapExplorer data={data} tab={view.explorerTab} onPreview={handlePreview} />
           ) : (
             <RecapStudio
               data={data}

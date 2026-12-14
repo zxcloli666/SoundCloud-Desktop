@@ -146,14 +146,25 @@ export function clusterLabelKey(clusterId: number): MessageKey {
 
 export function twinSubtitleKey(key: string): MessageKey {
   switch (key) {
-    case 'following_twin':
-    case 'followed_twin':
-      return 'recapTwinSubFollow';
+    case 'twinListenerRevealed':
+      return 'recapTwinSubRevealed';
+    case 'twinListener':
+      return 'recapTwinSubListener';
+    case 'twinArtist':
     case 'sonic_explorer':
       return 'recapTwinSubExplorer';
+    case 'following_twin':
+    case 'followed_twin':
+    case 'twinFollowing':
+      return 'recapTwinSubFollow';
     default:
-      return 'recapTwinSubMirror';
+      return 'recapTwinSubListener';
   }
+}
+
+export function formatTopPct(pct: number): string {
+  if (pct < 1) return pct.toFixed(1);
+  return String(Math.round(pct));
 }
 
 export function formatMonthShort(lang: string, month: number): string {

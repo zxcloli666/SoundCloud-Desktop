@@ -141,7 +141,7 @@
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 16px 24px calc(var(--dock-height, 110px) + 20px);
+  padding: 12px 24px 16px;
 }
 
 .rc-center {
@@ -501,13 +501,13 @@
 }
 
 .rc-pill.is-pos {
-  color: #4ade80;
-  border-color: rgba(74, 222, 128, 0.32);
+  color: var(--ok, #4ade80);
+  border-color: color-mix(in srgb, var(--ok, #4ade80) 36%, transparent);
 }
 
 .rc-pill.is-neg {
-  color: #f87171;
-  border-color: rgba(248, 113, 113, 0.32);
+  color: var(--bad, #f87171);
+  border-color: color-mix(in srgb, var(--bad, #f87171) 36%, transparent);
 }
 
 .rc-badges-strip {

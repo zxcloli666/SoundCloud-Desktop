@@ -1,36 +1,25 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { rpc } from '../../core';
 import type { RecapData } from '../../core/gen/rpc';
-import { useLang, useT } from '../../i18n';
+import { useT } from '../../i18n';
 import { navigate } from '../../router';
 import {
   Avatar,
   Button,
-  CompassIcon,
+  ClockIcon,
   formatCount,
-  GlobeIcon,
-  IdCardIcon,
   imageProxyUrl,
   MoonIcon,
-  RotateCcwIcon,
+  RefreshIcon,
+  SparklesIcon,
   SunIcon,
+  UserIcon,
 } from '../../ui';
 import { RecapTrackChip } from '../RecapTrackChip';
-import {
-  archetypeMeta,
-  badgeLabelKey,
-  formatDurationMinutes,
-  formatIsoDateShort,
-  formatMonthLong,
-  formatMonthShort,
-  formatWeekdayShort,
-  moodLabelKey,
-  traitLabelKey,
-  twinSubtitleKey,
-} from '../types';
+import { archetypeMeta, badgeLabelKey, traitLabelKey, twinSubtitleKey } from '../types';
 import type { PreviewTarget } from '../useRecapAudio';
 
-export const ActTwelveEras = memo(function ActTwelveEras({
+export const ActNightVsDay = memo(function ActNightVsDay({
   data,
   onPreview,
 }: {
@@ -38,53 +27,124 @@ export const ActTwelveEras = memo(function ActTwelveEras({
   onPreview: (target: PreviewTarget) => void;
 }) {
   const t = useT();
-  const lang = useLang();
-  const pivot = data.sonic.pivotMonth;
+  const contrast = data.insights.contrast3amVsDay;
+  if (!contrast) return null;
 
   return (
-    <div className="rc-act rc-act--eras" onClick={(e) => e.stopPropagation()}>
-      <div className="rc-eyebrow">{t('recapErasEyebrow')}</div>
-      {pivot && (
-        <div className="rc-pill-row">
-          <span className="rc-pill is-accent">
-            {t('recapEraPivot', {
-              from: formatMonthLong(lang, pivot.fromMonth),
-              to: formatMonthLong(lang, pivot.month),
-              pct: pivot.shiftPct,
-            })}
-          </span>
-        </div>
-      )}
-      <div className="rc-eras-grid">
-        {data.eras.map((era) => {
-          const isPivot = pivot?.month === era.month;
-          return (
-            <button
-              key={era.month}
-              type="button"
-              className={isPivot ? 'rc-era-tile is-pivot' : 'rc-era-tile'}
-              onClick={() => {
-                if (!era.topTrack) return;
-                onPreview({
-                  urn: era.topTrack.urn,
-                  startMs: era.topTrack.highlight?.startMs ?? 0,
-                  lengthMs: era.topTrack.highlight?.lengthMs ?? 20_000,
-                  durationMs: era.topTrack.durationMs,
-                });
-              }}
-            >
-              <div className="rc-era-tile__head">
-                <span className="rc-era-tile__month">{formatMonthShort(lang, era.month)}</span>
-                <span className="rc-era-tile__mood">{t(moodLabelKey(era.moodTag))}</span>
-              </div>
-              <div className="rc-era-tile__artist">{era.topArtistName || era.topGenre || '-'}</div>
-              {era.topTrack && <div className="rc-era-tile__track">{era.topTrack.title}</div>}
-              <div className="rc-era-tile__meta">
-                {t('recapEraMinutes', { minutes: era.minutes, plays: era.plays })}
-              </div>
-            </button>
-          );
-        })}
+    <div className="rc-act rc-act--contrast">
+      <div className="rc-eyebrow">{t('recapRhythmEyebrow')}</div>
+      <div className="rc-contrast rc-contrast--hero">
+        {contrast.nightTrack && (
+          <div className="rc-contrast__side rc-contrast__side--night">
+            <div className="rc-contrast__head">
+              <MoonIcon size={16} />
+              <span>{t('recapNightLabel', { pct: contrast.nightSharePct })}</span>
+            </div>
+            {contrast.nightGenre && <div className="rc-contrast__genre">{contrast.nightGenre}</div>}
+            <RecapTrackChip
+              urn={contrast.nightTrack.urn}
+              title={contrast.nightTrack.title}
+              artistName={contrast.nightTrack.artistName}
+              artworkUrl={contrast.nightTrack.artworkUrl}
+              durationMs={contrast.nightTrack.durationMs}
+              highlight={contrast.nightTrack.highlight}
+              onPreview={onPreview}
+            />
+          </div>
+        )}
+        {contrast.dayTrack && (
+          <div className="rc-contrast__side rc-contrast__side--day">
+            <div className="rc-contrast__head">
+              <SunIcon size={16} />
+              <span>{t('recapDayLabel', { pct: contrast.daySharePct })}</span>
+            </div>
+            {contrast.dayGenre && <div className="rc-contrast__genre">{contrast.dayGenre}</div>}
+            <RecapTrackChip
+              urn={contrast.dayTrack.urn}
+              title={contrast.dayTrack.title}
+              artistName={contrast.dayTrack.artistName}
+              artworkUrl={contrast.dayTrack.artworkUrl}
+              durationMs={contrast.dayTrack.durationMs}
+              highlight={contrast.dayTrack.highlight}
+              onPreview={onPreview}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
+
+export const ActTasteCoords = memo(function ActTasteCoords({
+  data,
+  onPreview,
+}: {
+  data: RecapData;
+  onPreview: (target: PreviewTarget) => void;
+}) {
+  const t = useT();
+  const { timeMachine, underground } = data.insights;
+  const gem = underground?.rarestGem ?? null;
+
+  return (
+    <div className="rc-act rc-act--coords">
+      <div className="rc-eyebrow">{t('recapCoordsEyebrow')}</div>
+      <div className="rc-duo-grid">
+        {timeMachine && (
+          <div className="rc-glass-card rc-glass-card--spacious">
+            <div className="rc-glass-card__head">
+              <ClockIcon size={16} />
+              <span>{t('recapMedianYear', { year: timeMachine.medianReleaseYear })}</span>
+            </div>
+            <div className="rc-big-stat">
+              {t('recapMusicAge', { years: timeMachine.musicAgeYears })}
+            </div>
+            {timeMachine.oldestTrack && (
+              <RecapTrackChip
+                urn={timeMachine.oldestTrack.track.urn}
+                title={timeMachine.oldestTrack.track.title}
+                artistName={timeMachine.oldestTrack.track.artistName}
+                artworkUrl={timeMachine.oldestTrack.track.artworkUrl}
+                durationMs={timeMachine.oldestTrack.track.durationMs}
+                highlight={timeMachine.oldestTrack.track.highlight}
+                meta={t('recapOldestTrack', { year: timeMachine.oldestTrack.releaseYear })}
+                onPreview={onPreview}
+                compact
+              />
+            )}
+          </div>
+        )}
+        {underground && (
+          <div className="rc-glass-card rc-glass-card--spacious">
+            <div className="rc-glass-card__head">
+              <SparklesIcon size={16} />
+              <span>{t('recapRareGem')}</span>
+            </div>
+            <div className="rc-big-stat">
+              {t('recapUndergroundScore', { pct: underground.undergroundScorePct })}
+            </div>
+            {gem && (
+              <>
+                <p className="rc-glass-card__sub">
+                  {t('recapRareGemSub', {
+                    plays: gem.plays,
+                    scPlays: formatCount(gem.scPlayCount),
+                  })}
+                </p>
+                <RecapTrackChip
+                  urn={gem.track.urn}
+                  title={gem.track.title}
+                  artistName={gem.track.artistName}
+                  artworkUrl={gem.track.artworkUrl}
+                  durationMs={gem.track.durationMs}
+                  highlight={gem.track.highlight}
+                  onPreview={onPreview}
+                  compact
+                />
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -98,297 +158,152 @@ export const ActSoundTwin = memo(function ActSoundTwin({
   onPreview: (target: PreviewTarget) => void;
 }) {
   const t = useT();
+  const [saving, setSaving] = useState(false);
   const twin = data.soundTwin;
   if (!twin) return null;
-  const avatar = imageProxyUrl(twin.avatarUrl ?? null, 't300x300');
-  const isUser = twin.kind === 'user';
+
+  const isRevealed = twin.isRevealed && Boolean(twin.name);
+  const isClub = twin.kind === 'club';
+  const selfVisible = twin.selfVisible || data.twinVisible;
+
+  const displayName = isClub
+    ? t('recapTwinClubName')
+    : isRevealed
+      ? twin.name
+      : t('recapTwinAnonName');
+
+  const subtitle = isClub
+    ? t('recapTwinSubClub', { count: Math.max(2, twin.clusterSize) })
+    : t(twinSubtitleKey(twin.subtitleKey));
+
+  const clues: string[] = [];
+  if (twin.clueCity) clues.push(t('recapTwinClueCity', { city: twin.clueCity }));
+  else if (twin.clueCountry) clues.push(t('recapTwinClueCountry', { country: twin.clueCountry }));
+  if (twin.sharedTracksCount > 0) {
+    clues.push(t('recapTwinClueSharedCount', { count: twin.sharedTracksCount }));
+  }
+  if (twin.sharedGenre) clues.push(t('recapTwinClueGenre', { genre: twin.sharedGenre }));
+  if (twin.sharedArtistName) {
+    clues.push(t('recapTwinClueArtist', { artist: twin.sharedArtistName }));
+  }
+  if (twin.clusterSize >= 2 && clues.length < 4) {
+    clues.push(t('recapTwinClueCluster', { count: twin.clusterSize }));
+  }
+
+  const toggleVisibility = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (saving) return;
+    setSaving(true);
+    void rpc('ui.recap_set_twin_visibility', { visible: !selfVisible })
+      .catch(() => {})
+      .finally(() => setSaving(false));
+  };
 
   return (
-    <div className="rc-act rc-act--twin" onClick={(e) => e.stopPropagation()}>
+    <div className="rc-act rc-act--twin" onPointerDown={(e) => e.stopPropagation()}>
       <div className="rc-eyebrow">{t('recapTwinEyebrow')}</div>
       <div className="rc-twin-hero">
-        <Avatar src={avatar} alt={twin.name} size={112} />
+        {isRevealed ? (
+          <Avatar
+            src={imageProxyUrl(twin.avatarUrl ?? null, 't500x500')}
+            alt={displayName}
+            size={88}
+          />
+        ) : (
+          <div className="rc-twin-orb" aria-hidden="true">
+            <UserIcon size={32} />
+          </div>
+        )}
         <div className="rc-twin-hero__copy">
-          <div className="rc-pill is-accent">
-            {isUser ? t('recapTwinUserKind') : t('recapTwinArtistKind')} ·{' '}
-            {t('recapTwinMatch', { pct: twin.similarityPct })}
+          <div className="rc-pill-row rc-pill-row--left">
+            <span className="rc-pill is-accent">
+              {t('recapTwinMatch', { pct: twin.similarityPct })}
+            </span>
           </div>
-          <h2
-            className="rc-twin-hero__name"
-            onClick={() => {
-              if (!twin.urn) return;
-              navigate(`/user/${encodeURIComponent(twin.urn)}`);
-            }}
-          >
-            {twin.name}
-          </h2>
-          <p className="rc-twin-hero__sub">{t(twinSubtitleKey(twin.subtitleKey))}</p>
+          {isRevealed && twin.urn ? (
+            <button
+              type="button"
+              className="rc-title-btn rc-title-btn--left"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/user/${encodeURIComponent(twin.urn!)}`);
+              }}
+            >
+              {displayName}
+            </button>
+          ) : (
+            <div className="rc-twin-anon-title">{displayName}</div>
+          )}
+          <div className="rc-glass-card__sub">{subtitle}</div>
         </div>
       </div>
 
-      {twin.sharedTracks.length > 0 && (
-        <div className="rc-twin-section">
-          <div className="rc-twin-section__title">{t('recapTwinShared')}</div>
-          <div className="rc-twin-list">
-            {twin.sharedTracks.slice(0, 2).map((tr) => (
-              <RecapTrackChip
-                key={tr.urn}
-                urn={tr.urn}
-                title={tr.title}
-                artistName={tr.artistName}
-                artworkUrl={tr.artworkUrl}
-                durationMs={tr.durationMs}
-                highlight={tr.highlight}
-                onPreview={onPreview}
-                compact
-              />
-            ))}
-          </div>
+      {clues.length > 0 && (
+        <div className="rc-pill-row">
+          {clues.slice(0, 4).map((clue) => (
+            <span key={clue} className="rc-pill">
+              {clue}
+            </span>
+          ))}
         </div>
       )}
 
-      {twin.giftTracks.length > 0 && (
-        <div className="rc-twin-section">
-          <div className="rc-twin-section__title">{t('recapTwinGifts')}</div>
-          <div className="rc-twin-list">
-            {twin.giftTracks.slice(0, 2).map((tr) => (
-              <RecapTrackChip
-                key={tr.urn}
-                urn={tr.urn}
-                title={tr.title}
-                artistName={tr.artistName}
-                artworkUrl={tr.artworkUrl}
-                durationMs={tr.durationMs}
-                highlight={tr.highlight}
-                onPreview={onPreview}
-                compact
-              />
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-});
-
-export const ActRhythmRecords = memo(function ActRhythmRecords({
-  data,
-  onPreview,
-}: {
-  data: RecapData;
-  onPreview: (target: PreviewTarget) => void;
-}) {
-  const t = useT();
-  const lang = useLang();
-  const { rhythm, insights } = data;
-  const peakHourLabel = `${rhythm.peakHour.toString().padStart(2, '0')}:00`;
-  const peakDayLabel = formatWeekdayShort(lang, rhythm.peakWeekday);
-
-  return (
-    <div className="rc-act rc-act--rhythm">
-      <div className="rc-eyebrow">{t('recapRhythmEyebrow')}</div>
-      <div className="rc-pill-row">
-        <span className="rc-pill is-accent">
-          {t('recapPeakDay')}: {peakDayLabel}
-        </span>
-        <span className="rc-pill">
-          {t('recapPeakHour')}: {peakHourLabel}
-        </span>
-      </div>
-      <div className="rc-cards-2x2">
-        {insights.recordDay && (
+      <div className="rc-twin-cols">
+        {twin.sharedTracks.length > 0 && (
           <div className="rc-glass-card">
-            <div className="rc-glass-card__head">{t('recapRecordDay')}</div>
-            <div className="rc-glass-card__val">{insights.recordDay.minutes} min</div>
-            <p className="rc-glass-card__sub">
-              {t('recapRecordDaySub', {
-                date: formatIsoDateShort(lang, insights.recordDay.date),
-                minutes: insights.recordDay.minutes,
-                plays: insights.recordDay.plays,
-              })}
-            </p>
-          </div>
-        )}
-        {insights.longestMarathon && (
-          <div className="rc-glass-card">
-            <div className="rc-glass-card__head">{t('recapMarathon')}</div>
-            <div className="rc-glass-card__val">
-              {formatDurationMinutes(insights.longestMarathon.durationMinutes)}
-            </div>
-            <p className="rc-glass-card__sub">
-              {t('recapMarathonSub', {
-                date: formatIsoDateShort(lang, insights.longestMarathon.date),
-                duration: formatDurationMinutes(insights.longestMarathon.durationMinutes),
-                tracks: insights.longestMarathon.tracksCount,
-              })}
-            </p>
-          </div>
-        )}
-        {insights.longestStreak && (
-          <div className="rc-glass-card">
-            <div className="rc-glass-card__head">{t('recapStreak')}</div>
-            <div className="rc-glass-card__val">{insights.longestStreak.days}d</div>
-            <p className="rc-glass-card__sub">
-              {t('recapStreakSub', {
-                days: insights.longestStreak.days,
-                start: formatIsoDateShort(lang, insights.longestStreak.startDate),
-                end: formatIsoDateShort(lang, insights.longestStreak.endDate),
-              })}
-            </p>
-          </div>
-        )}
-        {insights.bingeDay && (
-          <div className="rc-glass-card">
-            <div className="rc-glass-card__head">{t('recapBinge')}</div>
-            <p className="rc-glass-card__sub">
-              {t('recapBingeSub', {
-                plays: insights.bingeDay.playsInDay,
-                date: formatIsoDateShort(lang, insights.bingeDay.date),
-              })}
-            </p>
-            <RecapTrackChip
-              urn={insights.bingeDay.track.urn}
-              title={insights.bingeDay.track.title}
-              artistName={insights.bingeDay.track.artistName}
-              artworkUrl={insights.bingeDay.track.artworkUrl}
-              durationMs={insights.bingeDay.track.durationMs}
-              highlight={insights.bingeDay.track.highlight}
-              onPreview={onPreview}
-              compact
-            />
-          </div>
-        )}
-      </div>
-
-      {insights.contrast3amVsDay && (
-        <div className="rc-contrast">
-          <div className="rc-contrast__side">
-            <div className="rc-contrast__label">
-              <MoonIcon size={14} />
-              <span>{t('recapNightLabel', { pct: insights.contrast3amVsDay.nightSharePct })}</span>
-            </div>
-            {insights.contrast3amVsDay.nightTrack && (
-              <RecapTrackChip
-                urn={insights.contrast3amVsDay.nightTrack.urn}
-                title={insights.contrast3amVsDay.nightTrack.title}
-                artistName={insights.contrast3amVsDay.nightTrack.artistName}
-                artworkUrl={insights.contrast3amVsDay.nightTrack.artworkUrl}
-                durationMs={insights.contrast3amVsDay.nightTrack.durationMs}
-                highlight={insights.contrast3amVsDay.nightTrack.highlight}
-                onPreview={onPreview}
-                compact
-              />
-            )}
-          </div>
-          <div className="rc-contrast__side">
-            <div className="rc-contrast__label">
-              <SunIcon size={14} />
-              <span>{t('recapDayLabel', { pct: insights.contrast3amVsDay.daySharePct })}</span>
-            </div>
-            {insights.contrast3amVsDay.dayTrack && (
-              <RecapTrackChip
-                urn={insights.contrast3amVsDay.dayTrack.urn}
-                title={insights.contrast3amVsDay.dayTrack.title}
-                artistName={insights.contrast3amVsDay.dayTrack.artistName}
-                artworkUrl={insights.contrast3amVsDay.dayTrack.artworkUrl}
-                durationMs={insights.contrast3amVsDay.dayTrack.durationMs}
-                highlight={insights.contrast3amVsDay.dayTrack.highlight}
-                onPreview={onPreview}
-                compact
-              />
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-});
-
-export const ActTasteCoords = memo(function ActTasteCoords({
-  data,
-  onPreview,
-}: {
-  data: RecapData;
-  onPreview: (target: PreviewTarget) => void;
-}) {
-  const t = useT();
-  const { underground, timeMachine, geography } = data.insights;
-
-  return (
-    <div className="rc-act rc-act--coords">
-      <div className="rc-eyebrow">{t('recapCoordsEyebrow')}</div>
-      <div className="rc-cards-2x2">
-        {underground && (
-          <div className="rc-glass-card">
-            <div className="rc-glass-card__head">{t('recapRareGem')}</div>
-            <div className="rc-glass-card__val">
-              {t('recapUndergroundScore', { pct: underground.undergroundScorePct })}
-            </div>
-            {underground.rarestGem && (
-              <>
-                <p className="rc-glass-card__sub">
-                  {t('recapRareGemSub', {
-                    plays: underground.rarestGem.plays,
-                    scPlays: formatCount(underground.rarestGem.scPlayCount),
-                  })}
-                </p>
+            <div className="rc-glass-card__head">{t('recapTwinShared')}</div>
+            <div className="rc-stack-sm">
+              {twin.sharedTracks.slice(0, 2).map((tr) => (
                 <RecapTrackChip
-                  urn={underground.rarestGem.track.urn}
-                  title={underground.rarestGem.track.title}
-                  artistName={underground.rarestGem.track.artistName}
-                  artworkUrl={underground.rarestGem.track.artworkUrl}
-                  durationMs={underground.rarestGem.track.durationMs}
-                  highlight={underground.rarestGem.track.highlight}
+                  key={tr.urn}
+                  urn={tr.urn}
+                  title={tr.title}
+                  artistName={tr.artistName}
+                  artworkUrl={tr.artworkUrl}
+                  durationMs={tr.durationMs}
+                  highlight={tr.highlight}
                   onPreview={onPreview}
                   compact
                 />
-              </>
-            )}
+              ))}
+            </div>
           </div>
         )}
-        {timeMachine && (
+        {twin.giftTracks.length > 0 && (
           <div className="rc-glass-card">
-            <div className="rc-glass-card__head">
-              {t('recapMedianYear', { year: timeMachine.medianReleaseYear })}
-            </div>
-            <div className="rc-glass-card__val">
-              {t('recapMusicAge', { years: timeMachine.musicAgeYears })}
-            </div>
-            <div className="rc-decades">
-              {timeMachine.decades.slice(0, 5).map((d) => (
-                <div key={d.decade} className="rc-decade-row">
-                  <span className="rc-mono-num">{d.decade}s</span>
-                  <div className="rc-decade-row__bar">
-                    <div
-                      className="rc-decade-row__fill"
-                      style={{ width: `${Math.max(4, d.sharePct)}%` }}
-                    />
-                  </div>
-                  <span className="rc-mono-num">{d.sharePct}%</span>
-                </div>
+            <div className="rc-glass-card__head">{t('recapTwinGifts')}</div>
+            <div className="rc-stack-sm">
+              {twin.giftTracks.slice(0, 2).map((tr) => (
+                <RecapTrackChip
+                  key={tr.urn}
+                  urn={tr.urn}
+                  title={tr.title}
+                  artistName={tr.artistName}
+                  artworkUrl={tr.artworkUrl}
+                  durationMs={tr.durationMs}
+                  highlight={tr.highlight}
+                  onPreview={onPreview}
+                  compact
+                />
               ))}
             </div>
           </div>
         )}
-        {geography && (
-          <div className="rc-glass-card rc-glass-card--wide">
-            <div className="rc-glass-card__head">
-              <GlobeIcon size={15} />
-              <span>
-                {t('recapCountries', { count: geography.countriesCount })} ·{' '}
-                {t('recapLanguages', { count: geography.languagesCount })}
-              </span>
-            </div>
-            <div className="rc-pill-row">
-              {geography.topCountries.slice(0, 6).map((c) => (
-                <span key={c.code} className="rc-pill">
-                  <strong>{c.code}</strong> · {c.sharePct}%
-                  {c.topArtistName ? ` (${c.topArtistName})` : ''}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
+      </div>
+
+      <div className="rc-twin-optin">
+        <button
+          type="button"
+          data-ui="recap-twin-toggle"
+          className={selfVisible ? 'rc-twin-toggle is-on' : 'rc-twin-toggle'}
+          disabled={saving}
+          aria-pressed={selfVisible}
+          onClick={toggleVisibility}
+        >
+          <span className="rc-twin-toggle__dot" />
+          <span>{selfVisible ? t('recapTwinToggleOn') : t('recapTwinToggleOff')}</span>
+        </button>
+        <div className="rc-twin-optin__hint">{t('recapTwinToggleHint')}</div>
       </div>
     </div>
   );
@@ -404,24 +319,35 @@ export const ActArchetypeFinale = memo(function ActArchetypeFinale({
   const t = useT();
   const meta = archetypeMeta(data.archetype.id);
 
+  const openStudio = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    void rpc('ui.recap_set_mode', { mode: 'studio' }).catch(() => {});
+  };
+  const openExplorer = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    void rpc('ui.recap_set_mode', { mode: 'explorer' }).catch(() => {});
+  };
+
   return (
-    <div className="rc-act rc-act--finale" onClick={(e) => e.stopPropagation()}>
+    <div className="rc-act rc-act--finale" onPointerDown={(e) => e.stopPropagation()}>
       <div className="rc-eyebrow">{t('recapFinaleEyebrow')}</div>
-      <div className="rc-finale__dna">{data.archetype.dnaCode}</div>
-      <h2 className="rc-finale__title">{t(meta.title)}</h2>
+      <div className="rc-dna-chip">{data.archetype.dnaCode}</div>
+      <h1 className="rc-finale__title">{t(meta.title)}</h1>
       <p className="rc-lead">{t(meta.desc)}</p>
 
-      <div className="rc-pill-row">
-        {data.archetype.traits.map((trait) => (
-          <span key={trait} className="rc-pill is-accent">
-            {t(traitLabelKey(trait))}
-          </span>
-        ))}
-      </div>
+      {data.archetype.traits.length > 0 && (
+        <div className="rc-pill-row">
+          {data.archetype.traits.slice(0, 4).map((tr) => (
+            <span key={tr} className="rc-pill is-accent">
+              {t(traitLabelKey(tr))}
+            </span>
+          ))}
+        </div>
+      )}
 
       {data.badges.length > 0 && (
         <div className="rc-badges-strip">
-          {data.badges.slice(0, 6).map((b) => (
+          {data.badges.slice(0, 4).map((b) => (
             <div key={b.id} className={`rc-badge rc-badge--${b.tier}`}>
               <span className="rc-badge__name">{t(badgeLabelKey(b.id))}</span>
               <span className="rc-badge__val">{b.value}</span>
@@ -431,21 +357,21 @@ export const ActArchetypeFinale = memo(function ActArchetypeFinale({
       )}
 
       <div className="rc-finale__actions">
-        <Button
-          variant="primary"
-          icon={<IdCardIcon size={15} />}
-          onClick={() => void rpc('ui.recap_set_mode', { mode: 'studio' }).catch(() => {})}
-        >
+        <Button variant="primary" size="md" onClick={openStudio}>
           {t('recapFinaleStudio')}
         </Button>
-        <Button
-          variant="default"
-          icon={<CompassIcon size={15} />}
-          onClick={() => void rpc('ui.recap_set_mode', { mode: 'explorer' }).catch(() => {})}
-        >
+        <Button variant="ghost" size="md" onClick={openExplorer}>
           {t('recapFinaleExplore')}
         </Button>
-        <Button variant="ghost" icon={<RotateCcwIcon size={14} />} onClick={onRestart}>
+        <Button
+          variant="ghost"
+          size="md"
+          icon={<RefreshIcon size={14} />}
+          onClick={(e) => {
+            e.stopPropagation();
+            onRestart();
+          }}
+        >
           {t('recapFinaleReplay')}
         </Button>
       </div>

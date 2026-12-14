@@ -15,7 +15,8 @@ import {
   SafeImg,
   StarIcon,
 } from '../../ui';
-import { badgeLabelKey, formatIsoDateShort } from '../types';
+import { RecapTrackChip } from '../RecapTrackChip';
+import { badgeLabelKey, formatIsoDateShort, formatMsClock, formatTopPct } from '../types';
 import type { PreviewTarget } from '../useRecapAudio';
 
 export const RecapChartsTab = memo(function RecapChartsTab({
@@ -51,6 +52,9 @@ export const RecapChartsTab = memo(function RecapChartsTab({
                     onClick={() =>
                       onPreview({
                         urn: tr.urn,
+                        title: tr.title,
+                        artistName: tr.artistName,
+                        artworkUrl: tr.artworkUrl ?? null,
                         startMs: tr.highlight?.startMs ?? 0,
                         lengthMs: tr.highlight?.lengthMs ?? 20_000,
                         durationMs: tr.durationMs,
@@ -72,7 +76,10 @@ export const RecapChartsTab = memo(function RecapChartsTab({
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') navigate(`/track/${encodeURIComponent(tr.urn)}`);
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        navigate(`/track/${encodeURIComponent(tr.urn)}`);
+                      }
                     }}
                   >
                     <div className="rc-chart-row__title">
@@ -93,6 +100,11 @@ export const RecapChartsTab = memo(function RecapChartsTab({
                     )}
                   </div>
                   <div className="rc-chart-row__right">
+                    {tr.topListenerPct != null && (
+                      <span className="rc-pct-chip">
+                        {t('recapTopPctShort', { pct: formatTopPct(tr.topListenerPct) })}
+                      </span>
+                    )}
                     <span className="rc-mono-num">{formatCount(tr.plays)}</span>
                     <button
                       type="button"
@@ -140,6 +152,11 @@ export const RecapChartsTab = memo(function RecapChartsTab({
                     >
                       <div className="rc-artist-row__name">
                         <span>{ar.name}</span>
+                        {ar.topListenerPct != null && (
+                          <span className="rc-pct-chip">
+                            {t('recapTopPctShort', { pct: formatTopPct(ar.topListenerPct) })}
+                          </span>
+                        )}
                         {ar.country && <span className="rc-country-tag">{ar.country}</span>}
                       </div>
                       <div className="rc-artist-row__bar">
@@ -164,6 +181,9 @@ export const RecapChartsTab = memo(function RecapChartsTab({
                         onClick={() =>
                           onPreview({
                             urn: ar.topTrackUrn!,
+                            title: ar.topTrackTitle ?? ar.name,
+                            artistName: ar.name,
+                            artworkUrl: ar.topTrackArtworkUrl ?? ar.avatarUrl ?? null,
                             startMs: ar.topTrackHighlight?.startMs ?? 0,
                             lengthMs: ar.topTrackHighlight?.lengthMs ?? 20_000,
                           })
@@ -177,6 +197,114 @@ export const RecapChartsTab = memo(function RecapChartsTab({
               })}
             </div>
           </section>
+
+          {(data.insights.repeatStreak ||
+            data.insights.dropTrap ||
+            data.insights.superlikeAnthem ||
+            data.insights.secretObsession ||
+            data.insights.untouchableTrack ||
+            data.insights.loveAtFirstPlay) && (
+            <section className="rc-panel">
+              <div className="rc-panel__head">
+                <span>{t('recapArtifactsTitle')}</span>
+              </div>
+              <div className="rc-stack-sm">
+                {data.insights.repeatStreak && (
+                  <RecapTrackChip
+                    urn={data.insights.repeatStreak.track.urn}
+                    title={data.insights.repeatStreak.track.title}
+                    artistName={data.insights.repeatStreak.track.artistName}
+                    artworkUrl={data.insights.repeatStreak.track.artworkUrl}
+                    durationMs={data.insights.repeatStreak.track.durationMs}
+                    highlight={data.insights.repeatStreak.track.highlight}
+                    meta={t('recapRepeatStreakSub', {
+                      count: data.insights.repeatStreak.count,
+                      date: formatIsoDateShort(lang, data.insights.repeatStreak.date),
+                    })}
+                    onPreview={onPreview}
+                    compact
+                  />
+                )}
+                {data.insights.dropTrap && (
+                  <RecapTrackChip
+                    urn={data.insights.dropTrap.track.urn}
+                    title={data.insights.dropTrap.track.title}
+                    artistName={data.insights.dropTrap.track.artistName}
+                    artworkUrl={data.insights.dropTrap.track.artworkUrl}
+                    durationMs={data.insights.dropTrap.track.durationMs}
+                    highlight={{ startMs: data.insights.dropTrap.momentMs, lengthMs: 20_000 }}
+                    meta={t('recapDropTrapSub', {
+                      time: formatMsClock(data.insights.dropTrap.momentMs),
+                      count: data.insights.dropTrap.rewindsCount,
+                    })}
+                    onPreview={onPreview}
+                    compact
+                  />
+                )}
+                {data.insights.superlikeAnthem && (
+                  <RecapTrackChip
+                    urn={data.insights.superlikeAnthem.track.urn}
+                    title={data.insights.superlikeAnthem.track.title}
+                    artistName={data.insights.superlikeAnthem.track.artistName}
+                    artworkUrl={data.insights.superlikeAnthem.track.artworkUrl}
+                    durationMs={data.insights.superlikeAnthem.track.durationMs}
+                    highlight={data.insights.superlikeAnthem.track.highlight}
+                    meta={t('recapSuperlikeAnthemSub', {
+                      plays: data.insights.superlikeAnthem.plays,
+                    })}
+                    onPreview={onPreview}
+                    compact
+                  />
+                )}
+                {data.insights.secretObsession && (
+                  <RecapTrackChip
+                    urn={data.insights.secretObsession.track.urn}
+                    title={data.insights.secretObsession.track.title}
+                    artistName={data.insights.secretObsession.track.artistName}
+                    artworkUrl={data.insights.secretObsession.track.artworkUrl}
+                    durationMs={data.insights.secretObsession.track.durationMs}
+                    highlight={data.insights.secretObsession.track.highlight}
+                    meta={t('recapObsessionSecretSub', {
+                      plays: data.insights.secretObsession.plays,
+                    })}
+                    onPreview={onPreview}
+                    compact
+                  />
+                )}
+                {data.insights.untouchableTrack && (
+                  <RecapTrackChip
+                    urn={data.insights.untouchableTrack.track.urn}
+                    title={data.insights.untouchableTrack.track.title}
+                    artistName={data.insights.untouchableTrack.track.artistName}
+                    artworkUrl={data.insights.untouchableTrack.track.artworkUrl}
+                    durationMs={data.insights.untouchableTrack.track.durationMs}
+                    highlight={data.insights.untouchableTrack.track.highlight}
+                    meta={t('recapObsessionUntouchableSub', {
+                      plays: data.insights.untouchableTrack.plays,
+                      pct: data.insights.untouchableTrack.avgCompletionPct,
+                    })}
+                    onPreview={onPreview}
+                    compact
+                  />
+                )}
+                {data.insights.loveAtFirstPlay && (
+                  <RecapTrackChip
+                    urn={data.insights.loveAtFirstPlay.track.urn}
+                    title={data.insights.loveAtFirstPlay.track.title}
+                    artistName={data.insights.loveAtFirstPlay.track.artistName}
+                    artworkUrl={data.insights.loveAtFirstPlay.track.artworkUrl}
+                    durationMs={data.insights.loveAtFirstPlay.track.durationMs}
+                    highlight={data.insights.loveAtFirstPlay.track.highlight}
+                    meta={t('recapObsessionLoveSec', {
+                      sec: data.insights.loveAtFirstPlay.secondsToLike,
+                    })}
+                    onPreview={onPreview}
+                    compact
+                  />
+                )}
+              </div>
+            </section>
+          )}
 
           {data.insights.geography && (
             <section className="rc-panel">

@@ -30,7 +30,9 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
 }) {
   const t = useT();
   const lang = useLang();
-  const [selectedDay, setSelectedDay] = useState<RecapCalendarDay | null>(null);
+  const [selected, setSelected] = useState<{ year: number; day: RecapCalendarDay } | null>(null);
+  const selectedDay = selected?.year === data.year ? selected.day : null;
+  const setSelectedDay = (day: RecapCalendarDay) => setSelected({ year: data.year, day });
 
   const calMap = useMemo(() => {
     const m = new Map<string, RecapCalendarDay>();
@@ -65,6 +67,9 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
                 if (!era.topTrack) return;
                 onPreview({
                   urn: era.topTrack.urn,
+                  title: era.topTrack.title,
+                  artistName: era.topTrack.artistName,
+                  artworkUrl: era.topTrack.artworkUrl ?? null,
                   startMs: era.topTrack.highlight?.startMs ?? 0,
                   lengthMs: era.topTrack.highlight?.lengthMs ?? 20_000,
                   durationMs: era.topTrack.durationMs,
@@ -122,7 +127,13 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
                   if (!entry) return;
                   setSelectedDay(entry);
                   if (entry.topTrackUrn) {
-                    onPreview({ urn: entry.topTrackUrn, startMs: 0, lengthMs: 20_000 });
+                    onPreview({
+                      urn: entry.topTrackUrn,
+                      title: entry.topTrackTitle ?? null,
+                      artistName: entry.topTrackArtist ?? null,
+                      startMs: 0,
+                      lengthMs: 20_000,
+                    });
                   }
                 }}
               />
@@ -140,7 +151,13 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
                 type="button"
                 className="rc-mini-play"
                 onClick={() =>
-                  onPreview({ urn: activeDay.topTrackUrn!, startMs: 0, lengthMs: 20_000 })
+                  onPreview({
+                    urn: activeDay.topTrackUrn!,
+                    title: activeDay.topTrackTitle ?? null,
+                    artistName: activeDay.topTrackArtist ?? null,
+                    startMs: 0,
+                    lengthMs: 20_000,
+                  })
                 }
               >
                 <PlayIcon size={12} />

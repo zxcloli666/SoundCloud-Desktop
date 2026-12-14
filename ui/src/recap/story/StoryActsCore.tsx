@@ -6,36 +6,52 @@ import { navigate } from '../../router';
 import {
   Avatar,
   CheckIcon,
+  CrownIcon,
   formatCount,
   imageProxyUrl,
   MusicNoteIcon,
   PlayIcon,
-  QuoteIcon,
   SafeImg,
+  SparklesIcon,
 } from '../../ui';
-import { formatIsoDateShort } from '../types';
+import { formatIsoDateShort, formatTopPct } from '../types';
 import type { PreviewTarget } from '../useRecapAudio';
 
 export const ActOpening = memo(function ActOpening({ data }: { data: RecapData }) {
   const t = useT();
-  const topCovers = data.topTracks
-    .slice(0, 3)
-    .map((tr) => imageProxyUrl(tr.artworkUrl ?? null, 't300x300'))
-    .filter((u): u is string => Boolean(u));
+  const covers = data.topTracks.slice(0, 3);
+  const firstTrack = data.insights.firstTrackOfYear?.track ?? null;
 
   return (
     <div className="rc-act rc-act--opening">
       <div className="rc-eyebrow">{t('recapActOpeningEyebrow')}</div>
       <div className="rc-opening__year">{data.year}</div>
-      <div className="rc-opening__dna">{data.archetype.dnaCode}</div>
+      <div className="rc-dna-chip">{data.archetype.dnaCode}</div>
       <p className="rc-lead">{t('recapActOpeningSub', { year: data.year })}</p>
-      {topCovers.length > 0 && (
-        <div className="rc-opening__triptych" aria-hidden="true">
-          {topCovers.map((src, i) => (
-            <div key={src} className={`rc-opening__tile rc-opening__tile--${i}`}>
-              <SafeImg src={src} alt="" decoding="async" />
-            </div>
-          ))}
+      {firstTrack && (
+        <div className="rc-pill-row">
+          <span className="rc-pill">
+            {t('recapFirstTrackHook', {
+              artist: firstTrack.artistName,
+              title: firstTrack.title,
+            })}
+          </span>
+        </div>
+      )}
+      {covers.length > 0 && (
+        <div className="rc-triptych">
+          {covers.map((tr, i) => {
+            const img = imageProxyUrl(tr.artworkUrl ?? null, 't500x500');
+            return (
+              <div key={tr.urn} className={`rc-triptych__card rc-triptych__card--${i}`}>
+                {img ? (
+                  <SafeImg src={img} alt={tr.title} decoding="async" />
+                ) : (
+                  <MusicNoteIcon size={28} />
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
@@ -45,53 +61,42 @@ export const ActOpening = memo(function ActOpening({ data }: { data: RecapData }
 export const ActScale = memo(function ActScale({ data }: { data: RecapData }) {
   const t = useT();
   const { totals } = data;
-  const delta = totals.prevYear?.minutesDeltaPct ?? null;
+  const delta = totals.prevYear?.minutesDeltaPct;
+  const topPct = totals.topListenerPct;
+  const beatPct = topPct != null ? Math.max(1, Math.min(99, Math.round(100 - topPct))) : null;
 
   return (
     <div className="rc-act rc-act--scale">
       <div className="rc-eyebrow">{t('recapActScaleEyebrow')}</div>
       <div className="rc-hero-num">{formatCount(totals.minutes)}</div>
       <div className="rc-hero-unit">{t('recapMinutes')}</div>
+      {topPct != null && (
+        <div className="rc-rank-banner">
+          <SparklesIcon size={15} />
+          <span>
+            {topPct <= 5
+              ? t('recapTopListenerBadge', { pct: formatTopPct(topPct) })
+              : t('recapMoreThanListeners', { pct: beatPct ?? 80 })}
+          </span>
+        </div>
+      )}
       <div className="rc-pill-row">
         <span className="rc-pill">
           {t('recapScaleHours', { hours: formatCount(totals.hours) })}
         </span>
-        {totals.days > 0 && (
-          <span className="rc-pill">{t('recapDays', { count: totals.days })}</span>
-        )}
-        {totals.prevYear && delta !== null && (
-          <span className={delta >= 0 ? 'rc-pill is-pos' : 'rc-pill is-neg'}>
-            {delta >= 0
+        <span className="rc-pill">
+          {t('recapScaleActiveDays')}: {formatCount(totals.activeDays)}
+        </span>
+        <span className="rc-pill">
+          {t('recapScaleTracks')}: {formatCount(totals.uniqueTracks)}
+        </span>
+        {typeof delta === 'number' && delta !== 0 && totals.prevYear && (
+          <span className="rc-pill is-accent">
+            {delta > 0
               ? t('recapScalePrevUp', { pct: delta, year: totals.prevYear.year })
               : t('recapScalePrevDown', { pct: delta, year: totals.prevYear.year })}
           </span>
         )}
-      </div>
-      <div className="rc-stat-grid">
-        <div className="rc-stat-cell">
-          <div className="rc-stat-cell__val">{formatCount(totals.plays)}</div>
-          <div className="rc-stat-cell__lbl">{t('recapSharePlays')}</div>
-        </div>
-        <div className="rc-stat-cell">
-          <div className="rc-stat-cell__val">{formatCount(totals.uniqueTracks)}</div>
-          <div className="rc-stat-cell__lbl">{t('recapScaleTracks')}</div>
-        </div>
-        <div className="rc-stat-cell">
-          <div className="rc-stat-cell__val">{formatCount(totals.uniqueArtists)}</div>
-          <div className="rc-stat-cell__lbl">{t('recapScaleArtists')}</div>
-        </div>
-        <div className="rc-stat-cell">
-          <div className="rc-stat-cell__val">{totals.activeDays}</div>
-          <div className="rc-stat-cell__lbl">{t('recapScaleActiveDays')}</div>
-        </div>
-        <div className="rc-stat-cell">
-          <div className="rc-stat-cell__val">{totals.avgCompletionPct}%</div>
-          <div className="rc-stat-cell__lbl">{t('recapScaleCompletion')}</div>
-        </div>
-        <div className="rc-stat-cell">
-          <div className="rc-stat-cell__val">{formatCount(totals.likesAdded)}</div>
-          <div className="rc-stat-cell__lbl">{t('recapScaleLikes')}</div>
-        </div>
       </div>
     </div>
   );
@@ -110,33 +115,32 @@ export const ActQuiz = memo(function ActQuiz({
   const quiz = data.quiz;
   if (!quiz) return null;
 
-  const pickTrack = (urn: string) => {
-    void rpc('ui.recap_quiz_pick', { kind: 'track', choice: urn }).catch(() => {});
+  const pickTrack = (choice: string) => {
+    void rpc('ui.recap_quiz_pick', { kind: 'track', choice }).catch(() => {});
   };
-  const pickArtist = (key: string) => {
-    void rpc('ui.recap_quiz_pick', { kind: 'artist', choice: key }).catch(() => {});
+  const pickArtist = (choice: string) => {
+    void rpc('ui.recap_quiz_pick', { kind: 'artist', choice }).catch(() => {});
   };
 
-  if (kind === 'track' && quiz.topTrackChoices.length >= 2) {
+  if (kind === 'track') {
     const picked = quizState.trackPick;
-    const correct = quiz.correctTrackUrn;
-    const winner = quiz.topTrackChoices.find((c) => c.urn === correct);
+    const isRight = picked === quiz.correctTrackUrn;
+    const winner = quiz.topTrackChoices.find((c) => c.urn === quiz.correctTrackUrn);
     return (
-      <div className="rc-act rc-act--quiz" onClick={(e) => e.stopPropagation()}>
+      <div className="rc-act rc-act--quiz" onPointerDown={(e) => e.stopPropagation()}>
         <div className="rc-eyebrow">{t('recapQuizEyebrow')}</div>
-        <h2 className="rc-act-title">{t('recapQuizTrackPrompt', { year: data.year })}</h2>
+        <h2 className="rc-title">{t('recapQuizTrackPrompt', { year: data.year })}</h2>
         <div className="rc-quiz-grid">
           {quiz.topTrackChoices.map((opt) => {
-            const isCorrect = opt.urn === correct;
-            const isPicked = opt.urn === picked;
-            const cls = picked
-              ? isCorrect
-                ? 'rc-quiz-opt is-correct'
-                : isPicked
-                  ? 'rc-quiz-opt is-wrong'
-                  : 'rc-quiz-opt is-dim'
-              : 'rc-quiz-opt';
             const art = imageProxyUrl(opt.artworkUrl ?? null, 't200x200');
+            const isCorrectOpt = opt.urn === quiz.correctTrackUrn;
+            const isPickedOpt = picked === opt.urn;
+            let cls = 'rc-quiz-opt';
+            if (picked) {
+              if (isCorrectOpt) cls += ' is-correct';
+              else if (isPickedOpt) cls += ' is-wrong';
+              else cls += ' is-dim';
+            }
             return (
               <button
                 key={opt.urn}
@@ -156,22 +160,15 @@ export const ActQuiz = memo(function ActQuiz({
                   <span className="rc-quiz-opt__name">{opt.title}</span>
                   <span className="rc-quiz-opt__sub">{opt.artistName}</span>
                 </span>
-                {picked && isCorrect && (
-                  <span className="rc-quiz-opt__mark">
-                    <CheckIcon size={14} />
-                  </span>
-                )}
+                {picked && isCorrectOpt && <CheckIcon size={16} />}
               </button>
             );
           })}
         </div>
         {picked && winner && (
-          <div className="rc-quiz-result">
-            <strong>{picked === correct ? t('recapQuizRight') : t('recapQuizWrong')}</strong>
-            <span>
-              {' '}
-              · {t('recapQuizReveal', { name: `${winner.artistName} - ${winner.title}` })}
-            </span>
+          <div className={isRight ? 'rc-quiz-result is-win' : 'rc-quiz-result'}>
+            <strong>{isRight ? t('recapQuizRight') : t('recapQuizWrong')}</strong> ·{' '}
+            {t('recapQuizReveal', { name: `${winner.artistName} - ${winner.title}` })}
           </div>
         )}
       </div>
@@ -179,24 +176,22 @@ export const ActQuiz = memo(function ActQuiz({
   }
 
   const picked = quizState.artistPick;
-  const correct = quiz.correctArtistKey;
-  const winner = quiz.topArtistChoices.find((c) => c.artistKey === correct);
-
+  const isRight = picked === quiz.correctArtistKey;
+  const winner = quiz.topArtistChoices.find((c) => c.artistKey === quiz.correctArtistKey);
   return (
-    <div className="rc-act rc-act--quiz" onClick={(e) => e.stopPropagation()}>
+    <div className="rc-act rc-act--quiz" onPointerDown={(e) => e.stopPropagation()}>
       <div className="rc-eyebrow">{t('recapQuizEyebrow')}</div>
-      <h2 className="rc-act-title">{t('recapQuizArtistPrompt')}</h2>
+      <h2 className="rc-title">{t('recapQuizArtistPrompt')}</h2>
       <div className="rc-quiz-grid">
         {quiz.topArtistChoices.map((opt) => {
-          const isCorrect = opt.artistKey === correct;
-          const isPicked = opt.artistKey === picked;
-          const cls = picked
-            ? isCorrect
-              ? 'rc-quiz-opt is-correct'
-              : isPicked
-                ? 'rc-quiz-opt is-wrong'
-                : 'rc-quiz-opt is-dim'
-            : 'rc-quiz-opt';
+          const isCorrectOpt = opt.artistKey === quiz.correctArtistKey;
+          const isPickedOpt = picked === opt.artistKey;
+          let cls = 'rc-quiz-opt';
+          if (picked) {
+            if (isCorrectOpt) cls += ' is-correct';
+            else if (isPickedOpt) cls += ' is-wrong';
+            else cls += ' is-dim';
+          }
           return (
             <button
               key={opt.artistKey}
@@ -213,21 +208,178 @@ export const ActQuiz = memo(function ActQuiz({
               <span className="rc-quiz-opt__copy">
                 <span className="rc-quiz-opt__name">{opt.name}</span>
               </span>
-              {picked && isCorrect && (
-                <span className="rc-quiz-opt__mark">
-                  <CheckIcon size={14} />
-                </span>
-              )}
+              {picked && isCorrectOpt && <CheckIcon size={16} />}
             </button>
           );
         })}
       </div>
       {picked && winner && (
-        <div className="rc-quiz-result">
-          <strong>{picked === correct ? t('recapQuizRight') : t('recapQuizWrong')}</strong>
-          <span> · {t('recapQuizReveal', { name: winner.name })}</span>
+        <div className={isRight ? 'rc-quiz-result is-win' : 'rc-quiz-result'}>
+          <strong>{isRight ? t('recapQuizRight') : t('recapQuizWrong')}</strong> ·{' '}
+          {t('recapQuizReveal', { name: winner.name })}
         </div>
       )}
+    </div>
+  );
+});
+
+export const ActTopArtist = memo(function ActTopArtist({
+  data,
+  onPreview,
+}: {
+  data: RecapData;
+  onPreview: (target: PreviewTarget) => void;
+}) {
+  const t = useT();
+  const lang = useLang();
+  const artist = data.topArtists[0];
+  if (!artist) return null;
+
+  const openArtist = () => {
+    if (artist.canonicalId) navigate(`/artist/${encodeURIComponent(artist.canonicalId)}`);
+    else if (artist.artistUrn) navigate(`/user/${encodeURIComponent(artist.artistUrn)}`);
+  };
+
+  return (
+    <div className="rc-act rc-act--top-artist">
+      <div className="rc-eyebrow">{t('recapTopArtistEyebrow')}</div>
+      <div className="rc-artist-spot">
+        <Avatar
+          src={imageProxyUrl(artist.avatarUrl ?? null, 't500x500')}
+          alt={artist.name}
+          size={146}
+        />
+      </div>
+      <button
+        type="button"
+        className="rc-title-btn"
+        onClick={(e) => {
+          e.stopPropagation();
+          openArtist();
+        }}
+      >
+        {artist.name}
+      </button>
+      {artist.topListenerPct != null && (
+        <div className="rc-rank-banner">
+          <CrownIcon size={15} />
+          <span>{t('recapTopListenerBadge', { pct: formatTopPct(artist.topListenerPct) })}</span>
+        </div>
+      )}
+      <div className="rc-pill-row">
+        <span className="rc-pill is-accent">
+          {t('recapPlaysCount', { formatted: formatCount(artist.plays) })}
+        </span>
+        <span className="rc-pill">
+          {t('recapTopArtistShare', { pct: Math.round(artist.shareOfPlaysPct) })}
+        </span>
+        <span className="rc-pill">{t('recapTopArtistTracks', { count: artist.uniqueTracks })}</span>
+      </div>
+      <div className="rc-mono-foot">
+        {t('recapTopArtistFirstMet', { date: formatIsoDateShort(lang, artist.firstPlayedAt) })}
+      </div>
+      {artist.topTrackUrn && artist.topTrackTitle && (
+        <button
+          type="button"
+          className="rc-jump-btn"
+          onClick={(e) => {
+            e.stopPropagation();
+            onPreview({
+              urn: artist.topTrackUrn!,
+              title: artist.topTrackTitle,
+              artistName: artist.name,
+              artworkUrl: artist.topTrackArtworkUrl ?? artist.avatarUrl ?? null,
+              startMs: artist.topTrackHighlight?.startMs ?? 0,
+              lengthMs: artist.topTrackHighlight?.lengthMs ?? 20_000,
+            });
+          }}
+        >
+          <PlayIcon size={14} />
+          <span>{artist.topTrackTitle}</span>
+        </button>
+      )}
+    </div>
+  );
+});
+
+export const ActTopArtists = memo(function ActTopArtists({
+  data,
+  onPreview,
+}: {
+  data: RecapData;
+  onPreview: (target: PreviewTarget) => void;
+}) {
+  const t = useT();
+  const artists = data.topArtists.slice(0, 5);
+  if (artists.length < 2) return null;
+
+  return (
+    <div className="rc-act rc-act--top-list" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="rc-eyebrow">{t('recapTopArtistsTitle')}</div>
+      <div className="rc-top-list">
+        {artists.map((ar, idx) => {
+          const route = ar.canonicalId
+            ? `/artist/${encodeURIComponent(ar.canonicalId)}`
+            : ar.artistUrn
+              ? `/user/${encodeURIComponent(ar.artistUrn)}`
+              : null;
+          return (
+            <div
+              key={ar.artistKey}
+              className={idx === 0 ? 'rc-top-row is-first' : 'rc-top-row'}
+              role={route ? 'button' : undefined}
+              tabIndex={route ? 0 : undefined}
+              onClick={() => route && navigate(route)}
+              onPointerDown={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                if (route && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  navigate(route);
+                }
+              }}
+            >
+              <span className="rc-top-row__rank">0{idx + 1}</span>
+              <Avatar
+                src={imageProxyUrl(ar.avatarUrl ?? null, 't200x200')}
+                alt={ar.name}
+                size={42}
+              />
+              <div className="rc-top-row__copy">
+                <div className="rc-top-row__name">{ar.name}</div>
+                <div className="rc-top-row__sub">
+                  {t('recapPlaysCount', { formatted: formatCount(ar.plays) })} ·{' '}
+                  {t('recapTopArtistTracks', { count: ar.uniqueTracks })}
+                </div>
+              </div>
+              {ar.topListenerPct != null && (
+                <span className="rc-pct-chip">
+                  {t('recapTopPctShort', { pct: formatTopPct(ar.topListenerPct) })}
+                </span>
+              )}
+              {ar.topTrackUrn && (
+                <button
+                  type="button"
+                  className="rc-top-row__play"
+                  aria-label={t('recapPreview')}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onPreview({
+                      urn: ar.topTrackUrn!,
+                      title: ar.topTrackTitle ?? ar.name,
+                      artistName: ar.name,
+                      artworkUrl: ar.topTrackArtworkUrl ?? ar.avatarUrl ?? null,
+                      startMs: ar.topTrackHighlight?.startMs ?? 0,
+                      lengthMs: ar.topTrackHighlight?.lengthMs ?? 20_000,
+                    });
+                  }}
+                >
+                  <PlayIcon size={12} />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 });
@@ -244,41 +396,69 @@ export const ActTopTrack = memo(function ActTopTrack({
   const track = data.topTracks[0];
   if (!track) return null;
   const art = imageProxyUrl(track.artworkUrl ?? null, 't500x500');
+  const soleListener =
+    data.insights.desktopCrown?.track.urn === track.urn &&
+    data.insights.desktopCrown.isSoleListener;
 
   return (
     <div className="rc-act rc-act--top-track">
       <div className="rc-eyebrow">{t('recapTopTrackEyebrow')}</div>
-      <div className="rc-spotlight">
-        <button
-          type="button"
-          className="rc-spotlight__cover"
-          onClick={(e) => {
-            e.stopPropagation();
-            onPreview({
-              urn: track.urn,
-              startMs: track.highlight?.startMs ?? 0,
-              lengthMs: track.highlight?.lengthMs ?? 20_000,
-              durationMs: track.durationMs,
-            });
-          }}
-        >
-          {art ? <SafeImg src={art} alt="" decoding="async" /> : <MusicNoteIcon size={36} />}
-          <span className="rc-spotlight__play">
-            <PlayIcon size={18} />
-          </span>
-        </button>
-        <div className="rc-spotlight__info">
-          <div className="rc-spotlight__rank">#01</div>
-          <h2 className="rc-spotlight__title">{track.title}</h2>
-          <div className="rc-spotlight__artist">{track.artistName}</div>
-          <div className="rc-pill-row">
+      <div className="rc-track-spot">
+        <div className="rc-track-spot__cover">
+          {art ? (
+            <SafeImg src={art} alt={track.title} decoding="async" />
+          ) : (
+            <MusicNoteIcon size={36} />
+          )}
+          <button
+            type="button"
+            className="rc-track-spot__play"
+            aria-label={t('recapPreview')}
+            onClick={(e) => {
+              e.stopPropagation();
+              onPreview({
+                urn: track.urn,
+                title: track.title,
+                artistName: track.artistName,
+                artworkUrl: track.artworkUrl ?? null,
+                startMs: track.highlight?.startMs ?? 0,
+                lengthMs: track.highlight?.lengthMs ?? 20_000,
+                durationMs: track.durationMs,
+              });
+            }}
+          >
+            <PlayIcon size={20} />
+          </button>
+        </div>
+        <div className="rc-track-spot__info">
+          <div className="rc-track-spot__rank">#01</div>
+          <button
+            type="button"
+            className="rc-title-btn rc-title-btn--left"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/track/${encodeURIComponent(track.urn)}`);
+            }}
+          >
+            {track.title}
+          </button>
+          <div className="rc-track-spot__artist">{track.artistName}</div>
+          {track.topListenerPct != null ? (
+            <div className="rc-rank-banner rc-rank-banner--left">
+              <CrownIcon size={14} />
+              <span>{t('recapTopListenerBadge', { pct: formatTopPct(track.topListenerPct) })}</span>
+            </div>
+          ) : soleListener ? (
+            <div className="rc-rank-banner rc-rank-banner--left">
+              <CrownIcon size={14} />
+              <span>{t('recapCrownSole')}</span>
+            </div>
+          ) : null}
+          <div className="rc-pill-row rc-pill-row--left">
             <span className="rc-pill is-accent">
               {t('recapPlaysCount', { formatted: formatCount(track.plays) })}
             </span>
-            <span className="rc-pill">
-              {t('recapTopTrackCompletion', { pct: track.avgCompletionPct })}
-            </span>
-            {track.peakDay && (
+            {track.peakDay && track.peakDayPlays >= 3 && (
               <span className="rc-pill">
                 {t('recapTopTrackPeakDay', {
                   date: formatIsoDateShort(lang, track.peakDay),
@@ -286,28 +466,20 @@ export const ActTopTrack = memo(function ActTopTrack({
                 })}
               </span>
             )}
-            {track.desktopSharePct && track.desktopSharePct >= 1 ? (
-              <span className="rc-pill">
-                {t('recapTopTrackDesktopShare', { pct: Math.round(track.desktopSharePct) })}
-              </span>
-            ) : null}
           </div>
           <div className="rc-mono-foot">
-            {t('recapTopTrackFirstMet', { date: formatIsoDateShort(lang, track.firstPlayedAt) })}
+            {t('recapTopTrackFirstMet', {
+              date: formatIsoDateShort(lang, track.firstPlayedAt),
+            })}
           </div>
-          {track.lyricLine && (
-            <blockquote className="rc-quote">
-              <QuoteIcon size={14} />
-              <span>{track.lyricLine.text}</span>
-            </blockquote>
-          )}
         </div>
       </div>
+      {track.lyricLine && <blockquote className="rc-lyric">"{track.lyricLine.text}"</blockquote>}
     </div>
   );
 });
 
-export const ActTopArtist = memo(function ActTopArtist({
+export const ActTopTracks = memo(function ActTopTracks({
   data,
   onPreview,
 }: {
@@ -315,69 +487,66 @@ export const ActTopArtist = memo(function ActTopArtist({
   onPreview: (target: PreviewTarget) => void;
 }) {
   const t = useT();
-  const lang = useLang();
-  const artist = data.topArtists[0];
-  if (!artist) return null;
-  const avatar = imageProxyUrl(artist.avatarUrl ?? null, 't500x500');
-  const route = artist.canonicalId
-    ? `/artist/${encodeURIComponent(artist.canonicalId)}`
-    : artist.artistUrn
-      ? `/user/${encodeURIComponent(artist.artistUrn)}`
-      : null;
+  const tracks = data.topTracks.slice(0, 5);
+  if (tracks.length < 2) return null;
 
   return (
-    <div className="rc-act rc-act--top-artist">
-      <div className="rc-eyebrow">{t('recapTopArtistEyebrow')}</div>
-      <div className="rc-artist-stage">
-        <div className="rc-artist-stage__avatar">
-          <Avatar src={avatar} alt={artist.name} size={156} />
-        </div>
-        <h2
-          className="rc-artist-stage__name"
-          onClick={(e) => {
-            if (!route) return;
-            e.stopPropagation();
-            navigate(route);
-          }}
-        >
-          {artist.name}
-        </h2>
-        <div className="rc-pill-row">
-          <span className="rc-pill is-accent">
-            {t('recapPlaysCount', { formatted: formatCount(artist.plays) })}
-          </span>
-          <span className="rc-pill">
-            {t('recapTopArtistShare', { pct: Math.round(artist.shareOfPlaysPct) })}
-          </span>
-          <span className="rc-pill">
-            {t('recapTopArtistTracks', { count: artist.uniqueTracks })}
-          </span>
-          {artist.longestStreakDays > 1 && (
-            <span className="rc-pill">
-              {t('recapTopArtistStreak', { days: artist.longestStreakDays })}
-            </span>
-          )}
-        </div>
-        <div className="rc-mono-foot">
-          {t('recapTopArtistFirstMet', { date: formatIsoDateShort(lang, artist.firstPlayedAt) })}
-        </div>
-        {artist.topTrackUrn && artist.topTrackTitle && (
-          <button
-            type="button"
-            className="rc-artist-anthem"
-            onClick={(e) => {
-              e.stopPropagation();
-              onPreview({
-                urn: artist.topTrackUrn!,
-                startMs: artist.topTrackHighlight?.startMs ?? 0,
-                lengthMs: artist.topTrackHighlight?.lengthMs ?? 20_000,
-              });
-            }}
-          >
-            <PlayIcon size={13} />
-            <span>{artist.topTrackTitle}</span>
-          </button>
-        )}
+    <div className="rc-act rc-act--top-list" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="rc-eyebrow">{t('recapTopTracksTitle')}</div>
+      <div className="rc-top-list">
+        {tracks.map((tr, idx) => {
+          const art = imageProxyUrl(tr.artworkUrl ?? null, 't200x200');
+          return (
+            <div
+              key={tr.urn}
+              className={idx === 0 ? 'rc-top-row is-first' : 'rc-top-row'}
+              role="button"
+              tabIndex={0}
+              onClick={() => navigate(`/track/${encodeURIComponent(tr.urn)}`)}
+              onPointerDown={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  navigate(`/track/${encodeURIComponent(tr.urn)}`);
+                }
+              }}
+            >
+              <span className="rc-top-row__rank">0{idx + 1}</span>
+              <div className="rc-top-row__art">
+                {art ? <SafeImg src={art} alt="" decoding="async" /> : <MusicNoteIcon size={16} />}
+              </div>
+              <div className="rc-top-row__copy">
+                <div className="rc-top-row__name">{tr.title}</div>
+                <div className="rc-top-row__sub">{tr.artistName}</div>
+              </div>
+              {tr.topListenerPct != null && (
+                <span className="rc-pct-chip">
+                  {t('recapTopPctShort', { pct: formatTopPct(tr.topListenerPct) })}
+                </span>
+              )}
+              <span className="rc-top-row__count">{formatCount(tr.plays)}x</span>
+              <button
+                type="button"
+                className="rc-top-row__play"
+                aria-label={t('recapPreview')}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPreview({
+                    urn: tr.urn,
+                    title: tr.title,
+                    artistName: tr.artistName,
+                    artworkUrl: tr.artworkUrl ?? null,
+                    startMs: tr.highlight?.startMs ?? 0,
+                    lengthMs: tr.highlight?.lengthMs ?? 20_000,
+                    durationMs: tr.durationMs,
+                  });
+                }}
+              >
+                <PlayIcon size={12} />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

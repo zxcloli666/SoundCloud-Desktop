@@ -181,7 +181,8 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
     }
 
     const placed: Array<{ x: number; y: number; w: number; h: number }> = [];
-    ctx.font = '500 11px var(--font-sans, system-ui)';
+    const fontFamily = getComputedStyle(canvas).fontFamily || 'system-ui, sans-serif';
+    ctx.font = `500 11px ${fontFamily}`;
     for (const item of projected) {
       const { pt, p, weight, baseR, isHover, isPlay } = item;
       if (p.sx < -24 || p.sx > w + 24 || p.sy < -24 || p.sy > h + 24) continue;
@@ -222,6 +223,15 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
 
   useEffect(() => {
     draw();
+  }, [draw]);
+
+  useEffect(() => {
+    const mo = new MutationObserver(() => draw());
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-scheme'],
+    });
+    return () => mo.disconnect();
   }, [draw]);
 
   const hitTest = useCallback(
@@ -328,6 +338,9 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
               if (hit?.pt) {
                 onPreview({
                   urn: hit.pt.urn,
+                  title: hit.pt.title,
+                  artistName: hit.pt.artistName,
+                  artworkUrl: hit.pt.artworkUrl ?? null,
                   startMs: hit.pt.highlight?.startMs ?? 0,
                   lengthMs: hit.pt.highlight?.lengthMs ?? 20_000,
                 });
@@ -366,11 +379,10 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
             }}
           >
             <div className="rc-galaxy-tip__art">
-              {hovered.artworkUrl ? (
-                <SafeImg src={imageProxyUrl(hovered.artworkUrl, 't200x200')!} alt="" />
-              ) : (
-                <MusicNoteIcon size={14} />
-              )}
+              {(() => {
+                const art = imageProxyUrl(hovered.artworkUrl ?? null, 't200x200');
+                return art ? <SafeImg src={art} alt="" /> : <MusicNoteIcon size={14} />;
+              })()}
             </div>
             <div className="rc-galaxy-tip__copy">
               <div className="rc-galaxy-tip__title">{hovered.title}</div>
