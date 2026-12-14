@@ -24,6 +24,7 @@ pub enum ActivityKind {
 #[serde(rename_all = "camelCase")]
 pub enum ActivityTone {
     Info,
+    Warn,
     Danger,
     Accent,
 }
@@ -32,6 +33,7 @@ pub enum ActivityTone {
 #[serde(rename_all = "camelCase")]
 pub enum ActivityStatus {
     Active,
+    Waiting,
     Preparing,
     Stopping,
     Error,

@@ -2,55 +2,16 @@ import { memo, useCallback, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { navigate } from '../router';
+import { SyncStatusChip } from '../sync';
 import {
   ActivityIcon,
   CheckIcon,
-  RefreshIcon,
   RotateCcwIcon,
   useFormatBytes,
   WifiIcon,
   WifiOffIcon,
 } from '../ui';
 import './OfflineHead.css';
-
-const OfflineSyncChip = memo(function OfflineSyncChip({ enabled }: { enabled: boolean }) {
-  const t = useT();
-  const phase = useSlice('library.sync', (s) => s?.phase ?? 'synced');
-  const pending = useSlice('library.sync', (s) => s?.status?.pendingCount ?? 0);
-  const cooling = useSlice('library.sync', (s) => s?.cooling ?? false);
-
-  if (!enabled || phase === 'synced') return null;
-
-  const isErr = phase === 'failed' || phase === 'dead' || phase === 'relogin';
-  const tone = isErr ? 'off-chip--bad' : phase === 'delayed' ? 'off-chip--warn' : '';
-  const text =
-    phase === 'syncing' && pending > 0
-      ? t('activitySyncLeft', { count: pending })
-      : phase === 'syncing'
-        ? t('activitySync')
-        : t('activitySyncError');
-
-  if (isErr || phase === 'delayed') {
-    return (
-      <button
-        type="button"
-        disabled={cooling}
-        onClick={() => void rpc('library.sync_retry', {}).catch(() => {})}
-        className={`off-chip off-chip--btn ${tone}`}
-      >
-        <RefreshIcon size={11} />
-        <span>{text}</span>
-      </button>
-    );
-  }
-
-  return (
-    <span className={`off-chip ${tone}`}>
-      <RefreshIcon size={11} />
-      <span>{text}</span>
-    </span>
-  );
-});
 
 const OfflineNetChips = memo(function OfflineNetChips() {
   const t = useT();
@@ -93,7 +54,7 @@ const OfflineNetChips = memo(function OfflineNetChips() {
 
   return (
     <div className="off-head__chips">
-      <OfflineSyncChip enabled={online} />
+      <SyncStatusChip enabled={online} quietWhenSynced />
       <span className="off-chip" data-ui="chip">
         <span className={online ? 'off-chip__dot off-anim is-online' : 'off-chip__dot'} />
         {online ? <WifiIcon size={11} /> : <WifiOffIcon size={11} />}
