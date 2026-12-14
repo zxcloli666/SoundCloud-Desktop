@@ -1,7 +1,6 @@
 # Desktop - десктопные приложения (win/mac/linux)
 
 Рабочее дерево приложения: `ui/`, `host/`, `shell/native/`, `installer/`, `utils/`, `assets/`, `themes/`.
-Старый Tauri-код в `desktop/` оставлен до финального удаления; в новом дереве на него ничего не ссылается.
 
 ```
 Desktop/
