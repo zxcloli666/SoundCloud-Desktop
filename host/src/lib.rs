@@ -27,6 +27,7 @@ mod pins;
 mod playback;
 mod prefs;
 mod raise;
+mod recap;
 mod rooms;
 mod setup;
 mod shell;

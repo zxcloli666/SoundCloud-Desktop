@@ -97,6 +97,7 @@ impl Host {
         let app = crate::ui_register::build_app(builder, &mut handles.tasks);
         scd_voice_agent::bind(&app);
         crate::news::bind(&app);
+        handles.tasks.push(crate::recap::bind(&app));
         handles.tasks.push(outputs::refresh_on_focus(&app));
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),

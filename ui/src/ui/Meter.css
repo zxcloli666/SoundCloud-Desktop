@@ -24,6 +24,10 @@
   background: linear-gradient(90deg, rgb(var(--info)) 0%, rgb(var(--info-hi)) 100%);
 }
 
+.ui-meter__fill--warn {
+  background: rgb(var(--warn));
+}
+
 .ui-meter__fill--star {
   background: linear-gradient(90deg, rgb(var(--star-from)) 0%, rgb(var(--star-to)) 100%);
 }
@@ -50,6 +54,16 @@
     transparent
   );
   animation: ui-meter-sweep 1.6s ease-in-out infinite;
+}
+
+.ui-meter__fill--warn.is-indeterminate {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--warn) / 0.85),
+    rgb(var(--warn)),
+    transparent
+  );
 }
 
 .ui-meter__fill--danger.is-indeterminate {

@@ -123,6 +123,7 @@ pub const SLICES: &[&str] = &[
     sc_news::FEED_KEY,
     sc_news::ANNOUNCEMENT_KEY,
     sc_news::BANNER_KEY,
+    sc_recap::SLICE_KEY,
     sc_chat_app::EMBEDS_FAMILY,
     sc_chat_app::DROP_KEY,
     scd_host::UI_SHELL_KEY,
