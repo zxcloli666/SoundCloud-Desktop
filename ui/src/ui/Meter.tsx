@@ -1,6 +1,6 @@
 import './Meter.css';
 
-export type MeterTone = 'info' | 'star' | 'danger' | 'accent' | 'ok';
+export type MeterTone = 'info' | 'warn' | 'star' | 'danger' | 'accent' | 'ok';
 export type MeterSize = 'sm' | 'md';
 
 export type MeterProps = {

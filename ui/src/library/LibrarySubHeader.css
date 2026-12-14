@@ -72,8 +72,9 @@
 
 .lib-sub__titles {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
   min-width: 0;
 }
 
