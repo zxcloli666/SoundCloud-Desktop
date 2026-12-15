@@ -1,3 +1,4 @@
+import type { RecapSoundTwin } from '../core/gen/rpc';
 import type { MessageKey } from '../i18n';
 
 export type RecapLocaleKey = MessageKey;
@@ -160,6 +161,45 @@ export function twinSubtitleKey(key: string): MessageKey {
     default:
       return 'recapTwinSubListener';
   }
+}
+
+export function buildTwinClues(
+  twin: RecapSoundTwin,
+  year: number,
+  t: (key: MessageKey, vars?: Record<string, string | number>) => string,
+  limit = 5,
+): string[] {
+  const clues: string[] = [];
+  if (twin.clueCity) clues.push(t('recapTwinClueCity', { city: twin.clueCity }));
+  else if (twin.clueCountry) clues.push(t('recapTwinClueCountry', { country: twin.clueCountry }));
+  if (twin.twinHours && twin.twinHours > 0) {
+    clues.push(t('recapTwinClueHours', { hours: twin.twinHours, year }));
+  }
+  if (twin.twinPeakHour != null) {
+    const hour = String(twin.twinPeakHour).padStart(2, '0');
+    if (twin.twinRhythmKey === 'nightOwl') clues.push(t('recapTwinClueNightOwl', { hour }));
+    else if (twin.twinRhythmKey === 'earlyBird') clues.push(t('recapTwinClueEarlyBird', { hour }));
+    else clues.push(t('recapTwinCluePeakHour', { hour }));
+  }
+  if (twin.sharedTracksCount > 0) {
+    clues.push(t('recapTwinClueSharedCount', { count: twin.sharedTracksCount }));
+  }
+  if (twin.twinDesktopSinceYear != null) {
+    clues.push(t('recapTwinClueSince', { year: twin.twinDesktopSinceYear }));
+  }
+  if (twin.twinPlatform) {
+    clues.push(t('recapTwinCluePlatform', { platform: twin.twinPlatform }));
+  }
+  if (twin.sharedGenre && clues.length < limit) {
+    clues.push(t('recapTwinClueGenre', { genre: twin.sharedGenre }));
+  }
+  if (twin.sharedArtistName && clues.length < limit) {
+    clues.push(t('recapTwinClueArtist', { artist: twin.sharedArtistName }));
+  }
+  if (twin.clusterSize >= 2 && clues.length < limit) {
+    clues.push(t('recapTwinClueCluster', { count: twin.clusterSize }));
+  }
+  return clues.slice(0, limit);
 }
 
 export function formatTopPct(pct: number): string {

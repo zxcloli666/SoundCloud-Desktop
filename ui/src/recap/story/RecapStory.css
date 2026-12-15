@@ -888,10 +888,55 @@
 }
 
 /* Act 11: Sound Twin */
+.rc-act--twin {
+  gap: 10px;
+}
+
+.rc-act--twin .rc-pill-row {
+  gap: 6px;
+}
+
+.rc-act--twin .rc-pill {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+.rc-act--twin .rc-glass-card {
+  padding: 10px 12px;
+  gap: 6px;
+}
+
+.rc-act--twin .rc-tchip.is-compact {
+  padding: 5px 8px;
+  gap: 8px;
+}
+
+.rc-act--twin .rc-tchip.is-compact .rc-tchip__art {
+  width: 32px;
+  height: 32px;
+}
+
+.rc-act--twin .rc-tchip.is-compact .rc-tchip__title {
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.rc-act--twin .rc-tchip.is-compact .rc-tchip__artist {
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+.rc-act--twin .rc-tchip.is-compact .rc-tchip__meta {
+  font-size: 10.5px;
+  line-height: 1.15;
+  margin-top: 1px;
+  color: color-mix(in srgb, var(--rc-twin-aura, var(--color-accent)) 76%, var(--rc-ink));
+}
+
 .rc-twin-hero {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   text-align: left;
   max-width: 640px;
 }
@@ -900,13 +945,32 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  gap: 3px;
   min-width: 0;
 }
 
+.rc-twin-avatar {
+  border-radius: 50%;
+  flex-shrink: 0;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rc-twin-avatar.is-aura {
+  background: linear-gradient(
+    135deg,
+    var(--rc-twin-aura, var(--color-accent)),
+    color-mix(in srgb, var(--rc-twin-aura, var(--color-accent)) 45%, #fff)
+  );
+  box-shadow: 0 10px 28px
+    color-mix(in srgb, var(--rc-twin-aura, var(--color-accent)) 42%, transparent);
+}
+
 .rc-twin-orb {
-  width: 78px;
-  height: 78px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   flex-shrink: 0;
   display: grid;
@@ -914,12 +978,12 @@
   color: #fff;
   background: radial-gradient(
     circle at 30% 26%,
-    color-mix(in srgb, var(--color-accent) 96%, #fff) 0%,
-    color-mix(in srgb, var(--rc-secondary, #a855f7) 86%, #181026) 62%,
+    color-mix(in srgb, var(--rc-twin-aura, var(--color-accent)) 96%, #fff) 0%,
+    color-mix(in srgb, var(--rc-twin-aura, var(--rc-secondary, #a855f7)) 78%, #181026) 62%,
     rgba(12, 12, 20, 0.92) 100%
   );
   box-shadow:
-    0 12px 32px color-mix(in srgb, var(--color-accent) 32%, transparent),
+    0 12px 32px color-mix(in srgb, var(--rc-twin-aura, var(--color-accent)) 36%, transparent),
     inset 0 1px 2px rgba(255, 255, 255, 0.35);
 }
 
@@ -934,8 +998,8 @@
   width: 100%;
   max-width: 680px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
   text-align: left;
 }
 
@@ -943,20 +1007,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  margin-top: 2px;
+  gap: 3px;
+  margin-top: 0;
 }
 
 .rc-twin-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 16px;
+  gap: 8px;
+  padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid var(--rc-line-2);
   background: color-mix(in srgb, var(--rc-surface-2) 88%, transparent);
   color: var(--rc-ink);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 650;
   cursor: pointer;
   transition:
@@ -975,8 +1039,8 @@
 }
 
 .rc-twin-toggle__dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--rc-muted);
   transition: background 140ms ease;
@@ -990,8 +1054,8 @@
 .rc-twin-optin__hint {
   font-size: 11px;
   color: var(--rc-muted);
-  max-width: 460px;
-  line-height: 1.35;
+  max-width: 560px;
+  line-height: 1.25;
 }
 
 /* Act 12: Taste Coordinates & Shared Glass Cards */
@@ -1240,12 +1304,45 @@
     width: 164px;
     height: 164px;
   }
+  .rc-act--twin {
+    gap: 6px;
+  }
+  .rc-act--twin .rc-pill {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .rc-act--twin .rc-glass-card {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  .rc-act--twin .rc-tchip.is-compact {
+    padding: 4px 7px;
+  }
+  .rc-act--twin .rc-tchip.is-compact .rc-tchip__art {
+    width: 28px;
+    height: 28px;
+  }
   .rc-twin-orb {
-    width: 60px;
-    height: 60px;
+    width: 52px;
+    height: 52px;
+  }
+  .rc-twin-avatar > * {
+    max-width: 50px;
+    max-height: 50px;
   }
   .rc-twin-hero {
-    gap: 14px;
+    gap: 12px;
+  }
+  .rc-twin-optin {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+  }
+  .rc-twin-optin__hint {
+    font-size: 10.5px;
+    max-width: 360px;
+    text-align: left;
   }
   .rc-glass-card {
     padding: 10px 12px;
@@ -1259,6 +1356,29 @@
   }
   .rc-finale__title {
     font-size: clamp(26px, 4.2vw, 40px);
+  }
+}
+
+@media (max-height: 780px) {
+  .rc-act--twin {
+    gap: 4px;
+  }
+  .rc-act--twin .rc-stack-sm {
+    gap: 4px;
+  }
+  .rc-act--twin .rc-title-btn,
+  .rc-act--twin .rc-twin-anon-title {
+    font-size: 19px;
+  }
+  .rc-act--twin .rc-tchip.is-compact {
+    padding: 3px 7px;
+  }
+  .rc-act--twin .rc-tchip.is-compact .rc-tchip__title {
+    font-size: 12px;
+  }
+  .rc-twin-toggle {
+    padding: 4px 12px;
+    font-size: 11.5px;
   }
 }
 
