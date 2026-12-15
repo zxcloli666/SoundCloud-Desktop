@@ -169,7 +169,7 @@ impl ChatSession {
         let body = self.build_body(&text, &[], &[], now, voiced(heard.source));
         let request = ChatRequest {
             id: heard.id.clone(),
-            speak: self.speaks(heard.source),
+            speak: self.speaks(),
             body,
         };
         let (api, sink, rounds, patience) = (
@@ -261,8 +261,8 @@ impl ChatSession {
             .until(now)
     }
 
-    fn speaks(&self, source: Source) -> bool {
-        voiced(source) && self.voice.config().speak.replies
+    fn speaks(&self) -> bool {
+        self.voice.config().speak.replies
     }
 
     fn mark_answered(&self, id: &str) {

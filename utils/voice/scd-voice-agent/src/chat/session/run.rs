@@ -51,7 +51,7 @@ impl ChatSession {
         let acting = turn.clone();
         let end = run_turn(TurnHooks {
             id: cmd.id.clone(),
-            speak: self.speaks(cmd.source),
+            speak: self.speaks(),
             rounds: MAX_ROUNDS,
             token,
             body: |results: &[voice_chat::CallResult]| {

@@ -21,7 +21,7 @@ pub struct Plan {
     pub asked: bool,
 }
 
-pub fn voiced(source: Source) -> bool {
+fn voiced(source: Source) -> bool {
     source != Source::Typed
 }
 
@@ -239,7 +239,7 @@ impl Core {
             return self.go_idle();
         };
         let text = plan.speech.join(". ");
-        if !text.is_empty() && self.config.speak.replies && voiced(plan.origin.source) {
+        if !text.is_empty() && self.config.speak.replies {
             self.say(text);
         }
         self.follow = self.follow_window(&plan);
