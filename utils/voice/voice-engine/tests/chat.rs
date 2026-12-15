@@ -440,7 +440,10 @@ fn a_typed_turn_is_voiced() {
     rig.expect_state(State::Speaking);
     rig.done(&id, "");
     rig.expect_state(State::Idle);
-    assert_eq!(said.list(), vec!["Привет!", "Это ответ на набранный текст."]);
+    assert_eq!(
+        said.list(),
+        vec!["Привет!", "Это ответ на набранный текст."]
+    );
     assert_eq!(streams(&rig), 1);
     assert_eq!(
         rig.heard.voiced(),
