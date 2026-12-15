@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use super::{
-    CaptureOutcome, MINIMIZE_UNLOAD_DELAY, MinimizeDecision, MinimizeMachine, MinimizePhase,
-    RestoreDecision,
+    CaptureOutcome, CapturePurpose, MINIMIZE_UNLOAD_DELAY, MinimizeDecision, MinimizeMachine,
+    MinimizePhase, RestoreDecision, UnloadDecision, WaitReason,
 };
 use crate::snapshot::fit_rect;
 
@@ -24,20 +24,29 @@ fn quick_minimize_restore_cancels_timer_without_unloading() {
         m.phase(),
         MinimizePhase::Capturing {
             seq,
-            minimize_after: true
+            purpose: CapturePurpose::BeforeMinimize,
         }
     );
     assert_eq!(
-        m.on_capture_finished(seq),
+        m.on_capture_finished(seq, true),
         CaptureOutcome::Accept {
             seq,
-            minimize_after: true
+            minimize_after: true,
         }
     );
-    assert_eq!(m.phase(), MinimizePhase::MinimizedWaiting { seq });
+    assert_eq!(
+        m.phase(),
+        MinimizePhase::Waiting {
+            seq,
+            reason: WaitReason::Minimized,
+        }
+    );
     assert_eq!(m.on_restore(true), RestoreDecision::CancelQuick);
     assert_eq!(m.phase(), MinimizePhase::Active);
-    assert!(!m.on_unload_timer(seq, true, true));
+    assert_eq!(
+        m.on_unload_timer(seq, true, true, false),
+        UnloadDecision::Ignore
+    );
 }
 
 #[test]
@@ -49,13 +58,16 @@ fn unload_after_delay_then_restore_swaps_on_first_paint() {
         panic!("expected CaptureThenMinimize");
     };
     assert_eq!(
-        m.on_capture_finished(seq),
+        m.on_capture_finished(seq, true),
         CaptureOutcome::Accept {
             seq,
-            minimize_after: true
+            minimize_after: true,
         }
     );
-    assert!(m.on_unload_timer(seq, true, true));
+    assert_eq!(
+        m.on_unload_timer(seq, true, true, false),
+        UnloadDecision::UnloadNow
+    );
     assert_eq!(m.phase(), MinimizePhase::Unloaded);
     assert!(m.is_snapshot_displayed());
 
@@ -80,10 +92,10 @@ fn os_will_minimize_supports_both_deferred_and_immediate_paths() {
         panic!("expected CaptureThenMinimize");
     };
     assert_eq!(
-        deferred.on_capture_finished(seq1),
+        deferred.on_capture_finished(seq1, true),
         CaptureOutcome::Accept {
             seq: seq1,
-            minimize_after: true
+            minimize_after: true,
         }
     );
 
@@ -95,14 +107,17 @@ fn os_will_minimize_supports_both_deferred_and_immediate_paths() {
     };
     assert_eq!(
         immediate.phase(),
-        MinimizePhase::MinimizedWaiting { seq: seq2 }
+        MinimizePhase::Waiting {
+            seq: seq2,
+            reason: WaitReason::Minimized,
+        }
     );
     assert_eq!(
-        immediate.on_capture_finished(seq2),
+        immediate.on_capture_finished(seq2, true),
         CaptureOutcome::StoreLate
     );
     assert_eq!(
-        immediate.on_capture_finished(seq2 + 1),
+        immediate.on_capture_finished(seq2 + 1, true),
         CaptureOutcome::Discard
     );
 }
@@ -114,8 +129,11 @@ fn minimize_during_restore_preserves_existing_snapshot() {
     let MinimizeDecision::CaptureThenMinimize(seq1) = m.on_minimize_cmd(true) else {
         panic!("expected CaptureThenMinimize");
     };
-    m.on_capture_finished(seq1);
-    assert!(m.on_unload_timer(seq1, true, true));
+    m.on_capture_finished(seq1, true);
+    assert_eq!(
+        m.on_unload_timer(seq1, true, true, false),
+        UnloadDecision::UnloadNow
+    );
     assert!(matches!(
         m.on_restore(false),
         RestoreDecision::RecreateUnderSnapshot(_)
@@ -129,7 +147,10 @@ fn minimize_during_restore_preserves_existing_snapshot() {
     assert_eq!(m.on_restore(true), RestoreDecision::SwapAlreadyPainted);
     assert_eq!(m.phase(), MinimizePhase::Active);
     assert!(!m.is_snapshot_displayed());
-    assert!(!m.on_unload_timer(seq2, true, true));
+    assert_eq!(
+        m.on_unload_timer(seq2, true, true, false),
+        UnloadDecision::Ignore
+    );
 }
 
 #[test]
@@ -139,11 +160,14 @@ fn hide_to_tray_cancels_minimize_timer_and_clears_snapshot_state() {
     let MinimizeDecision::CaptureThenMinimize(seq) = m.on_minimize_cmd(true) else {
         panic!("expected CaptureThenMinimize");
     };
-    m.on_capture_finished(seq);
+    m.on_capture_finished(seq, true);
     m.on_hide_to_tray();
     assert_eq!(m.phase(), MinimizePhase::Active);
     assert!(!m.is_snapshot_displayed());
-    assert!(!m.on_unload_timer(seq, true, true));
+    assert_eq!(
+        m.on_unload_timer(seq, true, true, false),
+        UnloadDecision::Ignore
+    );
     assert_eq!(m.on_restore(false), RestoreDecision::NormalShow);
 }
 
@@ -155,7 +179,7 @@ fn stale_capture_after_restore_is_discarded() {
         panic!("expected CaptureThenMinimize");
     };
     assert_eq!(m.on_restore(true), RestoreDecision::CancelPending);
-    assert_eq!(m.on_capture_finished(seq), CaptureOutcome::Discard);
+    assert_eq!(m.on_capture_finished(seq, true), CaptureOutcome::Discard);
 }
 
 #[test]
@@ -165,10 +189,22 @@ fn unload_timer_refuses_when_window_not_visible_or_not_minimized() {
     let MinimizeDecision::CaptureThenMinimize(seq) = m.on_minimize_cmd(true) else {
         panic!("expected CaptureThenMinimize");
     };
-    m.on_capture_finished(seq);
-    assert!(!m.on_unload_timer(seq, false, true));
-    assert!(!m.on_unload_timer(seq, true, false));
-    assert_eq!(m.phase(), MinimizePhase::MinimizedWaiting { seq });
+    m.on_capture_finished(seq, true);
+    assert_eq!(
+        m.on_unload_timer(seq, false, true, false),
+        UnloadDecision::Ignore
+    );
+    assert_eq!(
+        m.on_unload_timer(seq, true, false, false),
+        UnloadDecision::Ignore
+    );
+    assert_eq!(
+        m.phase(),
+        MinimizePhase::Waiting {
+            seq,
+            reason: WaitReason::Minimized,
+        }
+    );
 }
 
 #[test]
@@ -179,28 +215,34 @@ fn second_minimize_after_quick_restore_rearms_and_unloads() {
         panic!("expected CaptureThenMinimize on first minimize");
     };
     assert_eq!(
-        cmd.on_capture_finished(seq1),
+        cmd.on_capture_finished(seq1, true),
         CaptureOutcome::Accept {
             seq: seq1,
-            minimize_after: true
+            minimize_after: true,
         }
     );
     assert_eq!(cmd.on_restore(true), RestoreDecision::CancelQuick);
     assert_eq!(cmd.phase(), MinimizePhase::Active);
-    assert!(!cmd.on_unload_timer(seq1, true, true));
+    assert_eq!(
+        cmd.on_unload_timer(seq1, true, true, false),
+        UnloadDecision::Ignore
+    );
 
     let MinimizeDecision::CaptureThenMinimize(seq2) = cmd.on_minimize_cmd(true) else {
         panic!("expected CaptureThenMinimize on second minimize");
     };
     assert_ne!(seq1, seq2);
     assert_eq!(
-        cmd.on_capture_finished(seq2),
+        cmd.on_capture_finished(seq2, true),
         CaptureOutcome::Accept {
             seq: seq2,
-            minimize_after: true
+            minimize_after: true,
         }
     );
-    assert!(cmd.on_unload_timer(seq2, true, true));
+    assert_eq!(
+        cmd.on_unload_timer(seq2, true, true, false),
+        UnloadDecision::UnloadNow
+    );
     assert_eq!(cmd.phase(), MinimizePhase::Unloaded);
     assert!(cmd.is_snapshot_displayed());
 
@@ -211,12 +253,15 @@ fn second_minimize_after_quick_restore_rearms_and_unloads() {
         panic!("expected CaptureAndArmUnload on first OS minimize");
     };
     assert_eq!(
-        os_path.on_capture_finished(os_seq1),
+        os_path.on_capture_finished(os_seq1, true),
         CaptureOutcome::StoreLate
     );
     assert_eq!(os_path.on_restore(true), RestoreDecision::CancelQuick);
     assert_eq!(os_path.phase(), MinimizePhase::Active);
-    assert!(!os_path.on_unload_timer(os_seq1, true, true));
+    assert_eq!(
+        os_path.on_unload_timer(os_seq1, true, true, false),
+        UnloadDecision::Ignore
+    );
 
     let MinimizeDecision::CaptureAndArmUnload(os_seq2) = os_path.on_os_will_minimize(true, false)
     else {
@@ -224,10 +269,13 @@ fn second_minimize_after_quick_restore_rearms_and_unloads() {
     };
     assert_ne!(os_seq1, os_seq2);
     assert_eq!(
-        os_path.on_capture_finished(os_seq2),
+        os_path.on_capture_finished(os_seq2, true),
         CaptureOutcome::StoreLate
     );
-    assert!(os_path.on_unload_timer(os_seq2, true, true));
+    assert_eq!(
+        os_path.on_unload_timer(os_seq2, true, true, false),
+        UnloadDecision::UnloadNow
+    );
     assert_eq!(os_path.phase(), MinimizePhase::Unloaded);
     assert!(os_path.is_snapshot_displayed());
 }

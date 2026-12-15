@@ -3,7 +3,7 @@ use std::ptr::null_mut;
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, ProtocolObject};
-use objc2_app_kit::{NSImage, NSWindow, NSWindowOrderingMode};
+use objc2_app_kit::{NSImage, NSWindow, NSWindowOcclusionState, NSWindowOrderingMode};
 use objc2_core_foundation::{CFRetained, CGPoint, CGRect, CGSize};
 use objc2_core_graphics::{CGColor, CGImage};
 use objc2_foundation::{MainThreadMarker, NSError, NSNotificationCenter, NSObjectProtocol};
@@ -195,6 +195,18 @@ impl PlatformSnapshotLayer {
 
     pub fn finish_minimize(&mut self, window: &Window) {
         window.set_minimized(true);
+    }
+
+    pub fn is_occluded(&self, window: &Window) -> bool {
+        !ns_window_ref(window)
+            .occlusionState()
+            .contains(NSWindowOcclusionState::Visible)
+    }
+
+    pub fn clear_occlusion_recheck(&self) {}
+
+    pub fn needs_unfocused_occlusion_poll(&self) -> bool {
+        false
     }
 
     fn mount_overlay(&self, ns_window: &NSWindow) {

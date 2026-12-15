@@ -6,7 +6,8 @@ use objc2::runtime::{AnyObject, ProtocolObject};
 use objc2::{MainThreadOnly, define_class, msg_send};
 use objc2_app_kit::{
     NSAutoresizingMaskOptions, NSCursor, NSEvent, NSResponder, NSView, NSWindow,
-    NSWindowDidDeminiaturizeNotification, NSWindowDidMiniaturizeNotification,
+    NSWindowDidChangeOcclusionStateNotification, NSWindowDidDeminiaturizeNotification,
+    NSWindowDidMiniaturizeNotification, NSWindowOcclusionState,
     NSWindowWillMiniaturizeNotification,
 };
 use objc2_core_foundation::CGRect;
@@ -112,7 +113,7 @@ pub(super) fn register_observers(
             ),
         ]
     };
-    specs
+    let mut tokens: Vec<Retained<ProtocolObject<dyn NSObjectProtocol>>> = specs
         .into_iter()
         .map(|(name, ev)| {
             let p = proxy.clone();
@@ -128,5 +129,33 @@ pub(super) fn register_observers(
                 )
             }
         })
-        .collect()
+        .collect();
+
+    let occlusion_proxy = proxy.clone();
+    let occlusion_block = RcBlock::new(move |note: NonNull<NSNotification>| {
+        let visible = unsafe { note.as_ref() }
+            .object()
+            .map(|obj| {
+                let win = unsafe { &*(Retained::as_ptr(&obj).cast::<NSWindow>()) };
+                win.occlusionState()
+                    .contains(NSWindowOcclusionState::Visible)
+            })
+            .unwrap_or(true);
+        let ev = if visible {
+            MinimizeEvent::OsVisible
+        } else {
+            MinimizeEvent::OsOccluded
+        };
+        let _ = occlusion_proxy.send_event(UserEvent::Minimize(ev));
+    });
+    let occlusion_token = unsafe {
+        center.addObserverForName_object_queue_usingBlock(
+            Some(NSWindowDidChangeOcclusionStateNotification),
+            Some(target),
+            None,
+            &occlusion_block,
+        )
+    };
+    tokens.push(occlusion_token);
+    tokens
 }

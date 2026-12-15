@@ -17,6 +17,7 @@ use crate::minimize::MinimizeEvent;
 use crate::snapshot::linux_draw::{
     DrawState, build_snapshot_area, inspect_surface, raise_overlay_window,
 };
+use crate::snapshot::linux_occlusion::LinuxOcclusionWatcher;
 use crate::snapshot::store_pending_snapshot;
 
 pub struct SnapshotImage {
@@ -36,6 +37,7 @@ pub struct PlatformSnapshotLayer {
     web_host: gtk::Box,
     snapshot_area: gtk::DrawingArea,
     draw_state: Rc<RefCell<DrawState>>,
+    occlusion: LinuxOcclusionWatcher,
 }
 
 impl PlatformSnapshotLayer {
@@ -110,11 +112,14 @@ impl PlatformSnapshotLayer {
                 Propagation::Proceed
             });
 
+        let occlusion = LinuxOcclusionWatcher::attach(window);
+
         Self {
             overlay,
             web_host,
             snapshot_area,
             draw_state,
+            occlusion,
         }
     }
 
@@ -243,5 +248,15 @@ impl PlatformSnapshotLayer {
 
     pub fn finish_minimize(&mut self, window: &Window) {
         window.set_minimized(true);
+    }
+
+    pub fn is_occluded(&self, window: &Window) -> bool {
+        self.occlusion.is_occluded(window)
+    }
+
+    pub fn clear_occlusion_recheck(&self) {}
+
+    pub fn needs_unfocused_occlusion_poll(&self) -> bool {
+        self.occlusion.needs_unfocused_poll()
     }
 }

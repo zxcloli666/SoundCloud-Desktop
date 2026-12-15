@@ -38,9 +38,11 @@ pub struct MainWindowHost {
     pub(crate) paint: PaintTimer,
     pub(crate) minimize: MinimizeMachine,
     pub(crate) snapshot: PlatformSnapshotLayer,
+    pub(crate) hidden_to_tray: bool,
     pub(crate) unload_timer: Option<AbortHandle>,
     pub(crate) capture_timer: Option<AbortHandle>,
     pub(crate) swap_timer: Option<AbortHandle>,
+    pub(crate) occlusion_poll_timer: Option<AbortHandle>,
 }
 
 impl MainWindowHost {
@@ -86,9 +88,11 @@ impl MainWindowHost {
             paint: PaintTimer::new(!starts_hidden),
             minimize: MinimizeMachine::new(),
             snapshot,
+            hidden_to_tray: starts_hidden,
             unload_timer: None,
             capture_timer: None,
             swap_timer: None,
+            occlusion_poll_timer: None,
         };
 
         if starts_hidden {
@@ -119,6 +123,8 @@ impl MainWindowHost {
     pub fn hide_to_tray(&mut self, host: &Host) {
         self.bounds.record(&self.window);
         self.bounds.save();
+        self.hidden_to_tray = true;
+        self.stop_occlusion_poll();
         self.cancel_all_minimize_timers();
         self.minimize.on_hide_to_tray();
         snapshot::drop_pending_snapshot();
@@ -134,6 +140,7 @@ impl MainWindowHost {
     }
 
     pub fn drop_webview(&mut self) {
+        self.stop_occlusion_poll();
         self.cancel_all_minimize_timers();
         snapshot::drop_pending_snapshot();
         self.snapshot.clear_and_hide(&self.window);

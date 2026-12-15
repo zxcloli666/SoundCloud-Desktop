@@ -75,10 +75,15 @@ impl MainWindowHost {
                 {
                     let _ = view.focus();
                 }
-                if *focused && self.minimize.is_minimized_phase() && !self.window.is_minimized() {
+                if *focused
+                    && self.minimize.needs_restore_on_visible()
+                    && !self.window.is_minimized()
+                {
+                    self.stop_occlusion_poll();
                     self.restore_if_minimized(web_context, host, proxy, runtime, false);
                     return;
                 }
+                self.on_main_focus_occlusion(*focused, proxy, runtime);
                 if !self.is_snapshot_capture_pending() && !self.minimize.is_restoring() {
                     self.visibility.on_main_focus(
                         &self.window,
