@@ -78,11 +78,11 @@
 | `[data-ui="sound-view"]` | Его середина; `data-view`: `main`, `eq` (всё место у эквалайзера) или `effects` |
 | `[data-ui="sound-expand"]` | Стрелка: развернуть эквалайзер или эффекты и вернуть обратно |
 | `[data-ui="sound-effects"]`, `[data-ui="sound-effect"]` | Плитки эффектов и одна плитка в окне звука |
-| `[data-ui="sound-live"]`, `[data-ui="sound-locked"]`, `[data-ui="sound-effects-manual"]` | Картинка работающего эффекта, плашка STAR поверх неё и ползунки реверба, комнаты, 8D и баса в развёрнутом виде |
+| `[data-ui="sound-live"]`, `[data-ui="sound-locked"]`, `[data-ui="sound-effects-manual"]`, `[data-ui="sound-reverb-presets"]` | Картинка работающего эффекта, плашка STAR поверх неё, пресеты пространства реверба и ползунки реверба, комнаты, теплоты, 8D и баса в развёрнутом виде |
 | `[data-ui="sound-eq"]`, `[data-ui="sound-eq-presets"]`, `[data-ui="sound-eq-curve"]` | Эквалайзер, его пресеты и кривая в окне звука |
 | `[data-ui="sound-preamp"]` | Преамп рядом с кривой; `data-clipping` стоит, пока звук может перегружаться |
 | `[data-ui="sound-eq-actions"]`, `[data-ui="sound-eq-save"]`, `[data-ui="sound-eq-transfer"]` | Кнопки сброса, импорта, экспорта и сохранения, форма названия пресета, форма импорта и экспорта |
-| `[data-ui="sound-rate"]`, `[data-ui="sound-pitch"]` | Скорость и тон в окне звука |
+| `[data-ui="sound-rate"]`, `[data-ui="sound-rate-presets"]`, `[data-ui="sound-pitch"]` | Ползунок скорости, быстрые пресеты скорости и тон в окне звука |
 | `[data-ui="sound-sleep"]`, `[data-ui="sound-loop"]` | Таймер сна и A-B петля в окне звука |
 | `[data-ui="sound-remember"]`, `[data-ui="sound-reset"]` | Кнопки «Запомнить для этого трека» и сброса в окне звука |
 | `[data-ui="progress"]` | Полоса прогресса в полноэкранном плеере |
