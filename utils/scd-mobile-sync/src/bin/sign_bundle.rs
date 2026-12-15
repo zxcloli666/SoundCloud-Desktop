@@ -1,6 +1,5 @@
 use std::env;
 use std::fs;
-use std::io::Read;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
@@ -22,9 +21,10 @@ fn split_csv(raw: &str) -> Vec<String> {
 }
 
 fn random_seed() -> Result<[u8; 32], String> {
-    let mut seed = [0u8; 32];
     #[cfg(unix)]
     {
+        use std::io::Read;
+        let mut seed = [0u8; 32];
         let mut file =
             fs::File::open("/dev/urandom").map_err(|e| format!("open /dev/urandom: {e}"))?;
         file.read_exact(&mut seed)
