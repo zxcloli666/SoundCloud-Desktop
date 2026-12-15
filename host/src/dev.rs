@@ -44,6 +44,10 @@ impl Setup {
         self.pay.keys = keys.trim().to_owned();
     }
 
+    pub fn dev_mobile_sync_keys(&mut self, keys: &str) {
+        self.mobile_sync.keys = keys.trim().to_owned();
+    }
+
     pub fn dev_chat(&mut self, origin: &str) {
         self.chat.origin = Some(origin.trim_end_matches('/').to_owned());
     }
@@ -63,6 +67,11 @@ impl Setup {
             && !keys.trim().is_empty()
         {
             self.dev_pay_keys(&keys);
+        }
+        if let Ok(keys) = std::env::var("MOBILE_SYNC_BUNDLE_KEYS")
+            && !keys.trim().is_empty()
+        {
+            self.dev_mobile_sync_keys(&keys);
         }
         if let Ok(chat) = std::env::var("SC_DEV_CHAT")
             && !chat.trim().is_empty()

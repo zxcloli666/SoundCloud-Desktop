@@ -84,6 +84,10 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
     let window_port = Arc::new(MainWindowPort::new(proxy.clone()));
     setup.dialogs.window = Some(window_port.dialog_runner());
     setup.pay.window = Some(Arc::new(PayPage::new(proxy.clone())));
+    setup.mobile_sync.window = Some(Arc::new(scd_mobile_sync::TaoWindowPort::new(
+        proxy.clone(),
+        UserEvent::MobileSync,
+    )));
 
     let host = Arc::new(
         runtime
@@ -155,6 +159,8 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                     windows.tray_menu.handle_window_event(&host, &event);
                 } else if windows.pay_page.owns(window_id) {
                     windows.pay_page.handle_window_event(&event);
+                } else if windows.mobile_sync.owns(window_id) {
+                    windows.mobile_sync.on_window_event(window_id, &event);
                 }
             }
             Event::UserEvent(user) => match user {
@@ -251,6 +257,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 }
                 UserEvent::OpenPayPage(req) => windows.pay_page.open(target, req, &rt_handle),
                 UserEvent::ClosePayPage(id) => windows.pay_page.close(id),
+                UserEvent::MobileSync(cmd) => windows.mobile_sync.handle(target, cmd),
                 #[cfg(target_os = "linux")]
                 UserEvent::SetIcon(icon) => {
                     if let Some(main_win) = &windows.main {

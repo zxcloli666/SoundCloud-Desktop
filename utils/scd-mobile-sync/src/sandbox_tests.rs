@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
-use std::sync::{Arc, Mutex};
 use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use serde_json::json;
@@ -29,12 +29,17 @@ impl BackendPort for FakeBackend {
     }
 
     async fn claim(&self, _req: ClaimRequest) -> Result<ClaimResponse, BackendError> {
-        Ok(self.claims.lock().unwrap().pop_front().unwrap_or(ClaimResponse {
-            lease_id: None,
-            items: Vec::new(),
-            auth: None,
-            retry_after_sec: None,
-        }))
+        Ok(self
+            .claims
+            .lock()
+            .unwrap()
+            .pop_front()
+            .unwrap_or(ClaimResponse {
+                lease_id: None,
+                items: Vec::new(),
+                auth: None,
+                retry_after_sec: None,
+            }))
     }
 
     async fn ack(&self, req: AckRequest) -> Result<AckResponse, BackendError> {
@@ -206,9 +211,18 @@ async fn like_sync_lua_handles_challenge_then_sends_and_acks() {
             },
         ])),
         events: Mutex::new(VecDeque::from([
-            WindowEvent::new("page_loaded", Some("https://api-mobile.soundcloud.com/me".to_owned())),
-            WindowEvent::new("left_host", Some("https://api-mobile.soundcloud.com/me".to_owned())),
-            WindowEvent::new("page_loaded", Some("https://api-mobile.soundcloud.com/me".to_owned())),
+            WindowEvent::new(
+                "page_loaded",
+                Some("https://api-mobile.soundcloud.com/me".to_owned()),
+            ),
+            WindowEvent::new(
+                "left_host",
+                Some("https://api-mobile.soundcloud.com/me".to_owned()),
+            ),
+            WindowEvent::new(
+                "page_loaded",
+                Some("https://api-mobile.soundcloud.com/me".to_owned()),
+            ),
         ])),
         closed: Mutex::new(0),
     });

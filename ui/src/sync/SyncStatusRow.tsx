@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { SettingsButton, SettingsRow } from '../settings/primitives';
 import { SyncBreakdownPills, SyncStatusBadge } from './SyncStatusChip';
@@ -7,8 +8,11 @@ import { useSyncCopy, useSyncSnap } from './syncCopy';
 export const SyncStatusRow = memo(function SyncStatusRow() {
   const t = useT();
   const snap = useSyncSnap();
+  const mobileSyncPhase = useSlice('desktop.mobile_sync', (s) => s?.phase ?? 'idle');
   const { state, hint, items, action } = useSyncCopy(snap);
   if (!snap.hasStatus) return null;
+
+  const canStartMobileSync = mobileSyncPhase === 'needs_consent' && state !== 'relogin';
 
   if (state === 'synced') {
     return (
@@ -31,6 +35,12 @@ export const SyncStatusRow = memo(function SyncStatusRow() {
         </div>
         <div className="set-inline-row sync-row__ctrl">
           <SyncStatusBadge snap={snap} withAction={false} />
+          {canStartMobileSync && (
+            <SettingsButton
+              label={t('syncMobileStart')}
+              onClick={() => void rpc('mobile_sync.start').catch(() => {})}
+            />
+          )}
           {action && (
             <SettingsButton label={action.label} disabled={action.disabled} onClick={action.run} />
           )}

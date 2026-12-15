@@ -4,10 +4,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use sc_app::{App, Builder, Slice};
 use sc_rpc::RpcError;
-use serde::Deserialize;
 use tokio::runtime::Handle;
 use tokio::sync::Mutex;
-use ts_rs::TS;
 
 use crate::backend::BackendPort;
 use crate::bundle::{self, Bundle, CONTRACT, Keys, Reject};
@@ -17,16 +15,22 @@ use crate::serial::SerialStore;
 use crate::state::{MOBILE_SYNC_KEY, MobileSyncState, Phase, ProgressUpdate, SyncSnapshot};
 use crate::window::WebViewPort;
 
+const BUNDLE_REFRESH_SEC: i64 = 300;
+
+pub type FinishHook = Arc<dyn Fn() + Send + Sync>;
+
 pub struct Config {
     pub app_version: String,
     pub locale: String,
     pub keys: Keys,
     pub serial_store: SerialStore,
     pub limits: Limits,
+    pub on_finish: Option<FinishHook>,
 }
 
 struct Inner {
     bundle: Option<Bundle>,
+    bundle_fetched_at: i64,
     trigger: Option<OpenTrigger>,
     running: bool,
     dismissed_until: i64,
@@ -60,6 +64,7 @@ impl Controller {
             slice,
             inner: Arc::new(Mutex::new(Inner {
                 bundle: cached,
+                bundle_fetched_at: 0,
                 trigger: None,
                 running: false,
                 dismissed_until: 0,
@@ -78,10 +83,15 @@ impl Controller {
             .fetch_bundle(CONTRACT, &self.config.app_version)
             .await
             .map_err(|error| error.to_string())?;
+        let now = unix_now();
         let Some(candidate) = fetched else {
-            return Ok(self.inner.lock().await.bundle.clone());
+            let mut inner = self.inner.lock().await;
+            inner.bundle_fetched_at = now;
+            return Ok(inner.bundle.clone());
         };
-        self.accept_bundle(candidate).await
+        let accepted = self.accept_bundle(candidate).await?;
+        self.inner.lock().await.bundle_fetched_at = now;
+        Ok(accepted)
     }
 
     pub async fn accept_bundle(&self, candidate: Bundle) -> Result<Option<Bundle>, String> {
@@ -105,26 +115,43 @@ impl Controller {
     }
 
     pub async fn evaluate_snapshot(&self, snapshot: SyncSnapshot) -> MobileSyncState {
+        if self.config.keys.is_empty() {
+            return self.slice.get();
+        }
         let now = unix_now();
-        let (running, dismissed_until, cached) = {
+        let (running, dismissed_until, cached, should_fetch) = {
             let inner = self.inner.lock().await;
-            (inner.running, inner.dismissed_until, inner.bundle.clone())
+            let stale = inner.bundle.is_none()
+                || now.saturating_sub(inner.bundle_fetched_at) >= BUNDLE_REFRESH_SEC;
+            (
+                inner.running,
+                inner.dismissed_until,
+                inner.bundle.clone(),
+                stale,
+            )
         };
         if running {
             return self.slice.get();
         }
-        let bundle = match self.sync_bundle().await {
-            Ok(Some(b)) => b,
-            Ok(None) => match cached {
-                Some(b) => b,
-                None => return self.slice.get(),
-            },
-            Err(error) => {
-                tracing::warn!(%error, "mobile sync bundle fetch failed");
-                match cached {
+        let bundle = if should_fetch {
+            match self.sync_bundle().await {
+                Ok(Some(b)) => b,
+                Ok(None) => match cached {
                     Some(b) => b,
                     None => return self.slice.get(),
+                },
+                Err(error) => {
+                    tracing::warn!(%error, "mobile sync bundle fetch failed");
+                    match cached {
+                        Some(b) => b,
+                        None => return self.slice.get(),
+                    }
                 }
+            }
+        } else {
+            match cached {
+                Some(b) => b,
+                None => return self.slice.get(),
             }
         };
         let highest = self.config.serial_store.highest_serial();
@@ -179,6 +206,10 @@ impl Controller {
     }
 
     pub async fn start(&self) -> Result<MobileSyncState, RpcError> {
+        let has_bundle = self.inner.lock().await.bundle.is_some();
+        if !has_bundle && !self.config.keys.is_empty() {
+            let _ = self.sync_bundle().await;
+        }
         let now = unix_now();
         let bundle = {
             let mut inner = self.inner.lock().await;
@@ -302,8 +333,12 @@ impl Controller {
                 next.error = Some("worker_panicked".to_owned());
             }
         }
+        let finished_done = next.phase == Phase::Done;
         self.slice.set(next);
         self.inner.lock().await.running = false;
+        if finished_done && let Some(hook) = &self.config.on_finish {
+            hook();
+        }
     }
 
     pub async fn manual_done(&self) -> MobileSyncState {
@@ -347,23 +382,19 @@ pub fn register(
     controller
 }
 
-#[derive(Clone, Debug, Default, Deserialize, TS)]
-#[serde(default)]
-pub struct EmptyArgs {}
-
-async fn rpc_start(app: App, _: EmptyArgs) -> Result<MobileSyncState, RpcError> {
+async fn rpc_start(app: App, _: ()) -> Result<MobileSyncState, RpcError> {
     app.state::<Controller>().start().await
 }
 
-async fn rpc_done(app: App, _: EmptyArgs) -> Result<MobileSyncState, RpcError> {
+async fn rpc_done(app: App, _: ()) -> Result<MobileSyncState, RpcError> {
     Ok(app.state::<Controller>().manual_done().await)
 }
 
-async fn rpc_cancel(app: App, _: EmptyArgs) -> Result<MobileSyncState, RpcError> {
+async fn rpc_cancel(app: App, _: ()) -> Result<MobileSyncState, RpcError> {
     Ok(app.state::<Controller>().cancel().await)
 }
 
-async fn rpc_dismiss(app: App, _: EmptyArgs) -> Result<MobileSyncState, RpcError> {
+async fn rpc_dismiss(app: App, _: ()) -> Result<MobileSyncState, RpcError> {
     Ok(app.state::<Controller>().dismiss().await)
 }
 

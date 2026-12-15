@@ -39,7 +39,10 @@ impl BackendPort for SpikeBackend {
     }
 
     async fn claim(&self, req: ClaimRequest) -> Result<ClaimResponse, BackendError> {
-        println!("[spike] backend.claim actions={:?} limit={}", req.actions, req.limit);
+        println!(
+            "[spike] backend.claim actions={:?} limit={}",
+            req.actions, req.limit
+        );
         Ok(self
             .claims
             .lock()
@@ -54,7 +57,10 @@ impl BackendPort for SpikeBackend {
     }
 
     async fn ack(&self, req: AckRequest) -> Result<AckResponse, BackendError> {
-        println!("[spike] backend.ack lease={} results={:?}", req.lease_id, req.results);
+        println!(
+            "[spike] backend.ack lease={} results={:?}",
+            req.lease_id, req.results
+        );
         Ok(AckResponse {
             accepted: req.results.len() as u32,
         })
@@ -143,13 +149,24 @@ fn main() {
         .or_else(|| env::var("SC_MOBILE_TOKEN").ok())
         .unwrap_or_else(|| "probe-token".to_owned());
     let client_id = arg("--client-id").unwrap_or_else(|| "probe-client-id".to_owned());
-    let device_id = arg("--device-id").unwrap_or_else(|| "00000000000000000000000000000001".to_owned());
+    let device_id =
+        arg("--device-id").unwrap_or_else(|| "00000000000000000000000000000001".to_owned());
     let app_version = arg("--app-version").unwrap_or_else(|| "380040".to_owned());
     let allowed_hosts: Vec<String> = arg("--allowed-hosts")
-        .map(|s| s.split(',').map(|x| x.trim().to_owned()).filter(|x| !x.is_empty()).collect())
+        .map(|s| {
+            s.split(',')
+                .map(|x| x.trim().to_owned())
+                .filter(|x| !x.is_empty())
+                .collect()
+        })
         .unwrap_or_else(|| vec!["api-mobile.soundcloud.com".to_owned()]);
     let page_hosts: Vec<String> = arg("--page-hosts")
-        .map(|s| s.split(',').map(|x| x.trim().to_owned()).filter(|x| !x.is_empty()).collect())
+        .map(|s| {
+            s.split(',')
+                .map(|x| x.trim().to_owned())
+                .filter(|x| !x.is_empty())
+                .collect()
+        })
         .unwrap_or_else(|| {
             vec![
                 "api-mobile.soundcloud.com".to_owned(),
@@ -237,8 +254,8 @@ fn main() {
         let _ = done_proxy.send_event(SpikeEvent::Finished(format!("{outcome:?}")));
     });
 
-    let mut host = WindowHost::new(None)
-        .with_trace(Arc::new(|msg| println!("[spike] host: {msg}")));
+    let mut host =
+        WindowHost::new(None).with_trace(Arc::new(|msg| println!("[spike] host: {msg}")));
     event_loop.run(move |event, target, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {

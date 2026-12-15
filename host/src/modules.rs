@@ -126,6 +126,15 @@ pub fn register(
             notifier: notifier.clone(),
         },
     ));
+    let mobile_sync = crate::mobile_sync::register(
+        app,
+        crate::mobile_sync::Wiring {
+            setup: setup.mobile_sync,
+            api: net.api.clone(),
+            data_dir: app.config().data_dir.clone(),
+            locale: setup.locale.clone().unwrap_or_else(|| "en".to_owned()),
+        },
+    );
     let started_hidden = Arc::new(AtomicBool::new(false));
     let (tray, tray_task) = tray::register(
         app,
@@ -246,6 +255,7 @@ pub fn register(
         hotkeys: integrated.hotkeys,
         media_keys: integrated.media_keys,
         miniplayer,
+        mobile_sync,
         notify,
         obs: integrated.obs,
         themes: integrated.themes,

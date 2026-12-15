@@ -13,6 +13,7 @@ pub(crate) struct ShellWindows {
     pub miniplayer: MiniPlayerState,
     pub tray_menu: TrayMenuState,
     pub pay_page: PayPageState,
+    pub mobile_sync: scd_mobile_sync::WindowHost,
     shut_down: bool,
 }
 
@@ -23,6 +24,9 @@ impl ShellWindows {
             miniplayer: MiniPlayerState::new(data_dir),
             tray_menu: TrayMenuState::default(),
             pay_page: PayPageState::default(),
+            mobile_sync: scd_mobile_sync::WindowHost::new(Some(
+                data_dir.join("mobile-sync-webview"),
+            )),
             shut_down: false,
         }
     }
@@ -37,6 +41,7 @@ impl ShellWindows {
         }
         let hidden = visibility::pages_hidden(host);
         self.pay_page.close(None);
+        self.mobile_sync.close();
         self.miniplayer.close(host);
         self.tray_menu.close();
         if let Some(main_win) = self.main.as_mut() {

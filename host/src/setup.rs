@@ -25,6 +25,7 @@ use scd_wallpaper::WallpaperConfig;
 
 use crate::chat::ChatSetup;
 use crate::error::StartError;
+use crate::mobile_sync::MobileSyncSetup;
 use crate::pay::PaySetup;
 
 const IDENTIFIER: &str = "com.soundcloud.desktop";
@@ -64,6 +65,7 @@ pub struct Setup {
     pub obs: ObsConfig,
     pub opener: OpenerConfig,
     pub pay: PaySetup,
+    pub mobile_sync: MobileSyncSetup,
     pub themes: ThemesConfig,
     pub tray: TrayConfig,
     pub updater: UpdaterConfig,
@@ -131,6 +133,12 @@ impl Setup {
                     .to_owned(),
                 ..PaySetup::default()
             },
+            mobile_sync: MobileSyncSetup {
+                keys: option_env!("MOBILE_SYNC_BUNDLE_KEYS")
+                    .unwrap_or_default()
+                    .to_owned(),
+                ..MobileSyncSetup::default()
+            },
             themes: ThemesConfig::system(),
             tray: TrayConfig::system().with_data_dir(app_data.clone()),
             updater: UpdaterConfig::system(option_env!("TAURI_UPDATER_PUBKEY")),
@@ -165,6 +173,12 @@ impl Setup {
                     .unwrap_or_default()
                     .to_owned(),
                 ..PaySetup::default()
+            },
+            mobile_sync: MobileSyncSetup {
+                keys: option_env!("MOBILE_SYNC_BUNDLE_KEYS")
+                    .unwrap_or_default()
+                    .to_owned(),
+                ..MobileSyncSetup::default()
             },
             ..Self::with_dirs(
                 root.clone(),
@@ -269,6 +283,7 @@ impl Setup {
             obs: ObsConfig::disabled(),
             opener,
             pay: PaySetup::default(),
+            mobile_sync: MobileSyncSetup::default(),
             themes: ThemesConfig::system().with_background_sync(false),
             tray,
             updater: UpdaterConfig::disabled(),

@@ -208,6 +208,10 @@ impl WindowHost {
         self.active.as_ref().is_some_and(|a| a.window.id() == id)
     }
 
+    pub fn close(&mut self) {
+        self.close_internal("closed");
+    }
+
     pub fn on_window_event(&mut self, id: WindowId, event: &TaoWindowEvent<'_>) -> bool {
         if !self.owns(id) {
             return false;
@@ -373,11 +377,7 @@ impl WindowHost {
             .map_err(|error| WindowError::Platform(error.to_string()))
     }
 
-    fn wait_internal(
-        &mut self,
-        close_on: Option<CloseRules>,
-        reply: oneshot::Sender<WindowEvent>,
-    ) {
+    fn wait_internal(&mut self, close_on: Option<CloseRules>, reply: oneshot::Sender<WindowEvent>) {
         let Some(active) = &self.active else {
             let _ = reply.send(WindowEvent::new("user_closed", None));
             return;
@@ -671,7 +671,10 @@ fn cookie_domain_applies_to_host(existing_domain: Option<&str>, target_host: &st
         return false;
     };
     let domain = existing.trim().trim_start_matches('.').to_ascii_lowercase();
-    let target = target_host.trim().trim_start_matches('.').to_ascii_lowercase();
+    let target = target_host
+        .trim()
+        .trim_start_matches('.')
+        .to_ascii_lowercase();
     if domain.is_empty() || target.is_empty() {
         return false;
     }
@@ -705,7 +708,10 @@ fn attach_webview(builder: WebViewBuilder<'_>, window: &Window) -> wry::Result<W
 }
 
 fn center_window(window: &Window) {
-    let Some(monitor) = window.current_monitor().or_else(|| window.primary_monitor()) else {
+    let Some(monitor) = window
+        .current_monitor()
+        .or_else(|| window.primary_monitor())
+    else {
         return;
     };
     let mpos = monitor.position();
@@ -717,14 +723,15 @@ fn center_window(window: &Window) {
 }
 
 pub struct TaoWindowPort<E: 'static> {
-    proxy: EventLoopProxy<E>,
+    proxy: Mutex<EventLoopProxy<E>>,
     wrap: fn(WindowCommand) -> E,
 }
 
 impl<E: 'static> Clone for TaoWindowPort<E> {
     fn clone(&self) -> Self {
+        let proxy = self.proxy.lock().unwrap_or_else(|e| e.into_inner()).clone();
         Self {
-            proxy: self.proxy.clone(),
+            proxy: Mutex::new(proxy),
             wrap: self.wrap,
         }
     }
@@ -732,18 +739,22 @@ impl<E: 'static> Clone for TaoWindowPort<E> {
 
 impl<E: 'static> TaoWindowPort<E> {
     pub fn new(proxy: EventLoopProxy<E>, wrap: fn(WindowCommand) -> E) -> Self {
-        Self { proxy, wrap }
+        Self {
+            proxy: Mutex::new(proxy),
+            wrap,
+        }
     }
 
     fn send(&self, cmd: WindowCommand) -> Result<(), WindowError> {
-        self.proxy
+        let proxy = self.proxy.lock().map_err(|_| WindowError::Closed)?;
+        proxy
             .send_event((self.wrap)(cmd))
             .map_err(|_| WindowError::Closed)
     }
 }
 
 #[async_trait]
-impl<E: Send + Sync + 'static> WebViewPort for TaoWindowPort<E> {
+impl<E: Send + 'static> WebViewPort for TaoWindowPort<E> {
     async fn open(
         &self,
         opts: WindowOpenOptions,
@@ -790,7 +801,8 @@ impl<E: Send + Sync + 'static> WebViewPort for TaoWindowPort<E> {
 
     async fn fetch(&self, req: FetchRequest) -> Result<FetchResponse, WindowError> {
         let (tx, rx) = oneshot::channel();
-        let budget = Duration::from_millis(req.timeout_ms.unwrap_or(20_000).clamp(1_000, 60_000) + 2_000);
+        let budget =
+            Duration::from_millis(req.timeout_ms.unwrap_or(20_000).clamp(1_000, 60_000) + 2_000);
         self.send(WindowCommand::Fetch { req, reply: tx })?;
         match tokio::time::timeout(budget, rx).await {
             Ok(Ok(response)) => Ok(response),
@@ -820,6 +832,48 @@ impl<E: Send + Sync + 'static> WebViewPort for TaoWindowPort<E> {
         let (tx, rx) = oneshot::channel();
         self.send(WindowCommand::Close { reply: tx })?;
         let _ = rx.await;
+        Ok(())
+    }
+}
+
+pub struct NoopWebView;
+
+#[async_trait]
+impl WebViewPort for NoopWebView {
+    async fn open(
+        &self,
+        _opts: WindowOpenOptions,
+        _allowed_hosts: Vec<String>,
+        _page_hosts: Vec<String>,
+    ) -> Result<(), WindowError> {
+        Err(WindowError::Denied("no_window".to_owned()))
+    }
+
+    async fn navigate(
+        &self,
+        _url: String,
+        _close_on: Option<CloseRules>,
+    ) -> Result<(), WindowError> {
+        Err(WindowError::Denied("no_window".to_owned()))
+    }
+
+    async fn wait_event(
+        &self,
+        _close_on: Option<CloseRules>,
+        _timeout_ms: u64,
+    ) -> Result<WindowEvent, WindowError> {
+        Ok(WindowEvent::new("user_closed", None))
+    }
+
+    async fn fetch(&self, _req: FetchRequest) -> Result<FetchResponse, WindowError> {
+        Err(WindowError::Denied("no_window".to_owned()))
+    }
+
+    async fn manual_done(&self) -> Result<(), WindowError> {
+        Ok(())
+    }
+
+    async fn close(&self) -> Result<(), WindowError> {
         Ok(())
     }
 }

@@ -6,6 +6,7 @@ pub const MOBILE_SYNC_KEY: &str = "desktop.mobile_sync";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(rename = "MobileSyncPhase")]
 pub enum Phase {
     #[default]
     Idle,

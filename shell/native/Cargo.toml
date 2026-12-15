@@ -30,6 +30,7 @@ scd-host = { path = "../../host" }
 scd-hotkeys = { path = "../../utils/scd-hotkeys" }
 scd-http = { path = "../../utils/scd-http" }
 scd-miniplayer = { path = "../../utils/scd-miniplayer" }
+scd-mobile-sync = { path = "../../utils/scd-mobile-sync" }
 scd-native-ui = { path = "../../utils/scd-native-ui" }
 scd-opener = { path = "../../utils/scd-opener" }
 scd-paint = { path = "../../utils/scd-paint" }

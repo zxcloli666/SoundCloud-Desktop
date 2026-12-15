@@ -1,0 +1,96 @@
+.msync-wrap {
+  position: fixed;
+  bottom: calc(var(--dock-height) + 45px);
+  left: calc(50% - var(--right-float) / 2);
+  transform: translateX(-50%);
+  z-index: 69;
+  max-width: min(560px, 92vw);
+}
+
+.msync-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink) / 0.14);
+  background: rgb(var(--surface) / 0.94);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 36px rgb(var(--shade) / calc(0.32 * var(--shade-alpha)));
+}
+
+.msync-bar__lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.msync-bar__ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+}
+
+.msync-bar.is-done .msync-bar__ico {
+  background: rgb(var(--ok) / 0.14);
+  color: rgb(var(--ok));
+}
+
+.msync-bar.is-error .msync-bar__ico {
+  background: rgb(var(--bad) / 0.14);
+  color: rgb(var(--bad));
+}
+
+.msync-bar__spin {
+  animation: sync-spin 1.1s linear infinite;
+}
+
+[data-app-idle="1"] .msync-bar__spin {
+  animation-play-state: paused;
+}
+
+.msync-bar__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.msync-bar__title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgb(var(--ink) / 0.92);
+}
+
+.msync-bar__sub {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgb(var(--ink) / 0.6);
+  overflow-wrap: break-word;
+}
+
+.msync-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msync-bar__spin {
+    animation: none;
+  }
+}

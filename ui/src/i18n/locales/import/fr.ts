@@ -203,6 +203,18 @@ export const importFr = {
   syncWaitWaiting: 'Synchronisation avec SoundCloud · attente {time}',
   syncWaitQueueNote:
     "File d'attente du serveur, cela peut prendre quelques heures. Vous pouvez continuer à écouter.",
+  syncMobileTitle: 'Confirmer la synchronisation',
+  syncMobilePrompt:
+    'SoundCloud demande une vérification rapide pour envoyer {count} modifications.',
+  syncMobileStart: 'Synchroniser',
+  syncMobileLater: 'Plus tard',
+  syncMobileWaiting: 'Terminez la vérification dans la fenêtre ouverte.',
+  syncMobileSyncing: 'Envoi des modifications ({synced}/{total})',
+  syncMobileDone: 'Envoyé vers SoundCloud : {count}',
+  syncMobileError: 'La synchronisation a échoué. Réessayez.',
+  syncMobileManualDone: 'Terminé',
+  syncMobileCancel: 'Annuler',
+  syncMobileClose: 'Fermer',
   starCtaGet: 'Get STAR',
   starCtaExtend: 'Prolonger',
   starCtaTrial: '{count} jours gratuits',

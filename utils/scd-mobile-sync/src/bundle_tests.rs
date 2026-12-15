@@ -79,7 +79,10 @@ fn enforces_min_app_version() {
         Err(Reject::MinAppVersion)
     );
     assert_eq!(check(&bundle, &keys, "9.1.0", 1_900_000_000, 0), Ok(()));
-    assert_eq!(check(&bundle, &keys, "9.2.0-beta.1", 1_900_000_000, 0), Ok(()));
+    assert_eq!(
+        check(&bundle, &keys, "9.2.0-beta.1", 1_900_000_000, 0),
+        Ok(())
+    );
 }
 
 #[test]

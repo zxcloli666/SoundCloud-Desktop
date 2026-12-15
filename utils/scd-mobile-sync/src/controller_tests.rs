@@ -207,6 +207,7 @@ async fn controller_prompts_respects_dismiss_and_completes_on_start() {
             keys,
             serial_store: SerialStore::new(dir.path().join("mobile-sync-serial.json")),
             limits: Limits::default(),
+            on_finish: None,
         },
         backend.clone(),
         Arc::new(MockWebView),

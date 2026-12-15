@@ -22,4 +22,4 @@ pub use rules::{
 pub use sandbox::{DescribeInput, Limits, RunEnv, RunError, RunResult, eval_describe, eval_run};
 pub use serial::SerialStore;
 pub use state::{MOBILE_SYNC_KEY, MobileSyncState, Phase, ProgressUpdate, SyncSnapshot};
-pub use window::{TaoWindowPort, WebViewPort, WindowCommand, WindowError, WindowHost};
+pub use window::{NoopWebView, TaoWindowPort, WebViewPort, WindowCommand, WindowError, WindowHost};

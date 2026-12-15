@@ -1,3 +1,4 @@
+export { MobileSyncBanner } from './MobileSyncBanner';
 export { SyncStatusBadge, SyncStatusChip } from './SyncStatusChip';
 export { SyncStatusRow } from './SyncStatusRow';
 export {

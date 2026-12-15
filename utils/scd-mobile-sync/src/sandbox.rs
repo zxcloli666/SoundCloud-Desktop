@@ -112,8 +112,11 @@ pub fn eval_describe(script: &str, input: DescribeInput<'_>) -> Result<OpenTrigg
     let ctx = lua.create_table().map_err(sandbox_err)?;
     ctx.set("app_version", input.app_version)
         .map_err(sandbox_err)?;
-    ctx.set("capabilities", lua.to_value(&capabilities()).map_err(sandbox_err)?)
-        .map_err(sandbox_err)?;
+    ctx.set(
+        "capabilities",
+        lua.to_value(&capabilities()).map_err(sandbox_err)?,
+    )
+    .map_err(sandbox_err)?;
     ctx.set("sync", lua.to_value(input.snapshot).map_err(sandbox_err)?)
         .map_err(sandbox_err)?;
     let out: Value = describe
@@ -151,8 +154,8 @@ pub fn eval_run(env: RunEnv<'_>) -> Result<RunResult, RunError> {
     let secrets: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
     let tracked: Rc<RefCell<HashMap<String, TrackedLease>>> = Rc::new(RefCell::new(HashMap::new()));
 
-    let lua = make_vm(env.limits.max_memory, deadline, Arc::clone(&env.cancel))
-        .map_err(sandbox_err)?;
+    let lua =
+        make_vm(env.limits.max_memory, deadline, Arc::clone(&env.cancel)).map_err(sandbox_err)?;
     register_pure_helpers(&lua, Rc::clone(&secrets)).map_err(sandbox_err)?;
     register_run_api(&lua, &env, deadline, &denied, &secrets, &tracked).map_err(sandbox_err)?;
 
@@ -396,11 +399,7 @@ fn register_wv_open(
                 return Err(mlua::Error::RuntimeError(reason.code().into()));
             }
             let reply = lua.create_table()?;
-            match runtime.block_on(webview.open(
-                opts,
-                allowed_hosts.clone(),
-                page_hosts.clone(),
-            )) {
+            match runtime.block_on(webview.open(opts, allowed_hosts.clone(), page_hosts.clone())) {
                 Ok(()) => reply.set("ok", true)?,
                 Err(error) => {
                     reply.set("ok", false)?;
