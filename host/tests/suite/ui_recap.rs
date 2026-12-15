@@ -199,7 +199,13 @@ fn recap_answer(hit: &Hit, minutes: u32) -> Reply {
         ("GET", "/me/subscription") => json!({ "premium": true }),
         ("GET", "/history/recap/status") => open_window(),
         ("GET", "/history/recap") => recap_payload(minutes),
-        ("POST", "/history/recap/twin-visibility") => json!({ "visible": true }),
+        ("POST", "/history/recap/twin-visibility") => {
+            let visible = serde_json::from_str::<Value>(&hit.body)
+                .ok()
+                .and_then(|v| v["visible"].as_bool())
+                .unwrap_or(true);
+            json!({ "visible": visible })
+        }
         _ => json!({}),
     };
     Reply::json(200, &body.to_string())
@@ -287,6 +293,18 @@ async fn recap_loads_server_data_and_controls_modes_and_acts() {
         .rpc(&cookie, "ui.recap_mark_shared", json!({ "copied": true }))
         .await;
     wait_slice(&fixture, "copied", |v| v["shareCopied"] == true).await;
+
+    fixture
+        .rpc(
+            &cookie,
+            "ui.recap_set_twin_visibility",
+            json!({ "visible": false }),
+        )
+        .await;
+    wait_slice(&fixture, "twin hidden", |v| {
+        v["data"]["twinVisible"] == false
+    })
+    .await;
 
     fixture
         .rpc(

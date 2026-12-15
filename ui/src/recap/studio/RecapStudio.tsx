@@ -3,7 +3,7 @@ import { rpc } from '../../core';
 import type { RecapCardAspect, RecapCardTemplate, RecapData } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
 import { Button, CheckIcon, Chip, CopyIcon, DownloadIcon } from '../../ui';
-import { archetypeMeta, formatMonthShort, formatTopPct } from '../types';
+import { archetypeMeta, buildTwinClues, formatMonthShort, formatTopPct } from '../types';
 import { type CardLabels, cardDimensions, renderRecapCard } from './drawCards';
 import './RecapStudio.css';
 
@@ -31,15 +31,7 @@ export const RecapStudio = memo(function RecapStudio({
   const labels = useMemo<CardLabels>(() => {
     const meta = archetypeMeta(data.archetype.id);
     const twin = data.soundTwin;
-    const twinClues: string[] = [];
-    if (twin?.clueCity) twinClues.push(t('recapTwinClueCity', { city: twin.clueCity }));
-    else if (twin?.clueCountry) {
-      twinClues.push(t('recapTwinClueCountry', { country: twin.clueCountry }));
-    }
-    if (twin && twin.sharedTracksCount > 0) {
-      twinClues.push(t('recapTwinClueSharedCount', { count: twin.sharedTracksCount }));
-    }
-    if (twin?.sharedGenre) twinClues.push(t('recapTwinClueGenre', { genre: twin.sharedGenre }));
+    const twinClues = twin ? buildTwinClues(twin, data.year, t, 3) : [];
     return {
       yearLabel: t('recapYearLabel', { year: data.year }),
       monograph: t('recapActOpeningEyebrow'),

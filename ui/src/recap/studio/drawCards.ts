@@ -1237,13 +1237,14 @@ export async function renderRecapCard(
   drawBackdrop(ctx, w, h, (hue + 26) % 360, twinImg ?? sharedImgs[0] ?? giftImgs[0]);
   drawChrome(ctx, w, h, data, labels, pad);
 
+  const auraHex = twin?.twinAuraHex || '#ff6526';
   const drawOrb = (cx: number, cy: number, size: number) => {
     // Acoustic sonar wave rings
     ctx.save();
     for (const mult of [0.78, 1.02, 1.28]) {
       ctx.beginPath();
       ctx.arc(cx, cy, size * mult, 0, Math.PI * 2);
-      ctx.strokeStyle = mult === 0.78 ? 'rgba(255, 118, 60, 0.3)' : 'rgba(255, 255, 255, 0.1)';
+      ctx.strokeStyle = mult === 0.78 ? `${auraHex}5c` : 'rgba(255, 255, 255, 0.1)';
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -1251,16 +1252,25 @@ export async function renderRecapCard(
 
     if (twinRevealed && twinImg) {
       drawCover(ctx, twinImg, cx - size / 2, cy - size / 2, size, size / 2, {
-        color: 'rgba(255, 85, 0, 0.5)',
+        color: `${auraHex}88`,
         blur: 50,
         offsetY: 16,
       });
+      if (twin?.twinAuraHex) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, size / 2 + 3, 0, Math.PI * 2);
+        ctx.strokeStyle = auraHex;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+      }
       return;
     }
 
     ctx.save();
     const glow = ctx.createRadialGradient(cx, cy, size * 0.1, cx, cy, size * 0.9);
-    glow.addColorStop(0, 'rgba(255, 110, 48, 0.55)');
+    glow.addColorStop(0, `${auraHex}8c`);
     glow.addColorStop(0.55, 'rgba(154, 72, 245, 0.25)');
     glow.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = glow;
@@ -1277,7 +1287,7 @@ export async function renderRecapCard(
       size * 0.52,
     );
     orb.addColorStop(0, '#ffd4b8');
-    orb.addColorStop(0.35, '#ff6526');
+    orb.addColorStop(0.35, auraHex);
     orb.addColorStop(0.75, '#7c3aed');
     orb.addColorStop(1, '#18102c');
     ctx.fillStyle = orb;
@@ -1324,7 +1334,18 @@ export async function renderRecapCard(
       const thumb = Math.min(rowH - 18, 72);
       drawCover(ctx, imgs[i] ?? null, x + 22, ry + (rowH - thumb) / 2, thumb, 12);
       const tx = x + 38 + thumb;
-      const tw = boxW - thumb - 60;
+      const playBadge = tr.plays && tr.plays > 0 ? `${tr.plays}×` : '';
+      let badgeReserve = 0;
+      if (playBadge) {
+        ctx.save();
+        ctx.font = `700 18px ${MONO}`;
+        badgeReserve = Math.ceil(ctx.measureText(playBadge).width) + 28;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ff9c66';
+        ctx.fillText(playBadge, x + boxW - 22, ry + (rowH - thumb) / 2 + 12);
+        ctx.restore();
+      }
+      const tw = boxW - thumb - 60 - badgeReserve;
       ctx.fillStyle = '#ffffff';
       ctx.font = `700 24px ${SANS}`;
       ctx.fillText(fitText(ctx, tr.title, tw), tx, ry + (rowH - thumb) / 2 + 8);

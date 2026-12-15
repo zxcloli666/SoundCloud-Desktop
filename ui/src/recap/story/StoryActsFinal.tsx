@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { type CSSProperties, memo, useState } from 'react';
 import { rpc } from '../../core';
 import type { RecapData } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
@@ -16,7 +16,13 @@ import {
   UserIcon,
 } from '../../ui';
 import { RecapTrackChip } from '../RecapTrackChip';
-import { archetypeMeta, badgeLabelKey, traitLabelKey, twinSubtitleKey } from '../types';
+import {
+  archetypeMeta,
+  badgeLabelKey,
+  buildTwinClues,
+  traitLabelKey,
+  twinSubtitleKey,
+} from '../types';
 import type { PreviewTarget } from '../useRecapAudio';
 
 export const ActNightVsDay = memo(function ActNightVsDay({
@@ -164,7 +170,7 @@ export const ActSoundTwin = memo(function ActSoundTwin({
 
   const isRevealed = twin.isRevealed && Boolean(twin.name);
   const isClub = twin.kind === 'club';
-  const selfVisible = twin.selfVisible || data.twinVisible;
+  const selfVisible = data.twinVisible;
 
   const displayName = isClub
     ? t('recapTwinClubName')
@@ -176,19 +182,10 @@ export const ActSoundTwin = memo(function ActSoundTwin({
     ? t('recapTwinSubClub', { count: Math.max(2, twin.clusterSize) })
     : t(twinSubtitleKey(twin.subtitleKey));
 
-  const clues: string[] = [];
-  if (twin.clueCity) clues.push(t('recapTwinClueCity', { city: twin.clueCity }));
-  else if (twin.clueCountry) clues.push(t('recapTwinClueCountry', { country: twin.clueCountry }));
-  if (twin.sharedTracksCount > 0) {
-    clues.push(t('recapTwinClueSharedCount', { count: twin.sharedTracksCount }));
-  }
-  if (twin.sharedGenre) clues.push(t('recapTwinClueGenre', { genre: twin.sharedGenre }));
-  if (twin.sharedArtistName) {
-    clues.push(t('recapTwinClueArtist', { artist: twin.sharedArtistName }));
-  }
-  if (twin.clusterSize >= 2 && clues.length < 4) {
-    clues.push(t('recapTwinClueCluster', { count: twin.clusterSize }));
-  }
+  const clues = buildTwinClues(twin, data.year, t, 4);
+  const auraStyle = twin.twinAuraHex
+    ? ({ '--rc-twin-aura': twin.twinAuraHex } as CSSProperties)
+    : undefined;
 
   const toggleVisibility = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -204,13 +201,18 @@ export const ActSoundTwin = memo(function ActSoundTwin({
       <div className="rc-eyebrow">{t('recapTwinEyebrow')}</div>
       <div className="rc-twin-hero">
         {isRevealed ? (
-          <Avatar
-            src={imageProxyUrl(twin.avatarUrl ?? null, 't500x500')}
-            alt={displayName}
-            size={88}
-          />
+          <div
+            className={twin.twinAuraHex ? 'rc-twin-avatar is-aura' : 'rc-twin-avatar'}
+            style={auraStyle}
+          >
+            <Avatar
+              src={imageProxyUrl(twin.avatarUrl ?? null, 't500x500')}
+              alt={displayName}
+              size={64}
+            />
+          </div>
         ) : (
-          <div className="rc-twin-orb" aria-hidden="true">
+          <div className="rc-twin-orb" style={auraStyle} aria-hidden="true">
             <UserIcon size={32} />
           </div>
         )}
@@ -240,7 +242,7 @@ export const ActSoundTwin = memo(function ActSoundTwin({
 
       {clues.length > 0 && (
         <div className="rc-pill-row">
-          {clues.slice(0, 4).map((clue) => (
+          {clues.map((clue) => (
             <span key={clue} className="rc-pill">
               {clue}
             </span>
@@ -262,6 +264,7 @@ export const ActSoundTwin = memo(function ActSoundTwin({
                   artworkUrl={tr.artworkUrl}
                   durationMs={tr.durationMs}
                   highlight={tr.highlight}
+                  meta={tr.plays ? t('recapTwinTrackPlays', { count: tr.plays }) : undefined}
                   onPreview={onPreview}
                   compact
                 />
@@ -282,6 +285,7 @@ export const ActSoundTwin = memo(function ActSoundTwin({
                   artworkUrl={tr.artworkUrl}
                   durationMs={tr.durationMs}
                   highlight={tr.highlight}
+                  meta={tr.plays ? t('recapTwinTrackPlays', { count: tr.plays }) : undefined}
                   onPreview={onPreview}
                   compact
                 />

@@ -31,7 +31,7 @@ const SAMPLE_DATA = {
   },
   minPlaysRequired: 20,
   ready: true,
-  twinVisible: false,
+  twinVisible: true,
   totals: {
     plays: 320,
     listenedMs: 240000000,
@@ -368,18 +368,25 @@ const SAMPLE_DATA = {
   soundTwin: {
     kind: 'listener',
     similarityPct: 91,
-    isRevealed: false,
-    selfVisible: false,
-    name: '',
-    urn: null,
+    isRevealed: true,
+    selfVisible: true,
+    name: 'NightTwin',
+    urn: 'soundcloud:users:999',
     avatarUrl: null,
-    subtitleKey: 'twinListener',
+    subtitleKey: 'twinListenerRevealed',
     clueCity: 'Berlin',
     clueCountry: 'DE',
     sharedGenre: 'Synthwave',
     sharedArtistName: 'Kavinsky',
     sharedTracksCount: 14,
     clusterSize: 9,
+    twinHours: 142,
+    twinPlays: 1840,
+    twinPeakHour: 2,
+    twinRhythmKey: 'nightOwl',
+    twinDesktopSinceYear: 2024,
+    twinPlatform: 'macOS',
+    twinAuraHex: '#7c3aed',
     sharedTracks: [
       {
         urn: 'soundcloud:tracks:1',
@@ -390,6 +397,7 @@ const SAMPLE_DATA = {
         artworkUrl: null,
         durationMs: 258000,
         highlight: { startMs: 45000, lengthMs: 20000 },
+        plays: 19,
       },
     ],
     giftTracks: [
@@ -402,6 +410,7 @@ const SAMPLE_DATA = {
         artworkUrl: null,
         durationMs: 220000,
         highlight: { startMs: 30000, lengthMs: 20000 },
+        plays: 47,
       },
     ],
   },
@@ -519,6 +528,42 @@ test('Recap states, Story, Explorer, and Studio render cleanly without errors', 
     assert.match(storyHtml, /class="rc-act /, `act ${allActs[i]} rendered empty`);
     if (allActs[i] === 'soundTwin') {
       assert.match(storyHtml, /data-ui="recap-twin-toggle"/);
+      assert.match(storyHtml, /NightTwin/);
+      assert.match(storyHtml, /142h in 2026/);
+      assert.match(storyHtml, /47× by twin/);
+      assert.match(storyHtml, /aria-pressed="true"/);
+      assert.match(storyHtml, /--rc-twin-aura:#7c3aed/);
+
+      const anonData = {
+        ...SAMPLE_DATA,
+        twinVisible: false,
+        soundTwin: {
+          ...SAMPLE_DATA.soundTwin,
+          isRevealed: false,
+          selfVisible: false,
+          name: '',
+          urn: null,
+          avatarUrl: null,
+          subtitleKey: 'twinListener',
+        },
+      };
+      const anonHtml = renderToStaticMarkup(
+        createElement(RecapStory, {
+          data: anonData,
+          acts: allActs,
+          index: i,
+          held: false,
+          muted: false,
+          quizState: { trackPick: null, artistPick: null },
+          activeTrack: null,
+          isAudioPlaying: false,
+          onPreview: () => {},
+        }),
+      );
+      assert.match(anonHtml, /rc-twin-orb/);
+      assert.match(anonHtml, /Anonymous sound twin/);
+      assert.match(anonHtml, /aria-pressed="false"/);
+      assert.doesNotMatch(anonHtml, /NightTwin/);
     }
   }
 
