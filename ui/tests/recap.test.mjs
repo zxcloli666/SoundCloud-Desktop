@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -551,4 +552,35 @@ test('Recap CSS respects reduced motion', () => {
   assert.match(baseCss, /prefers-reduced-motion/);
   assert.match(storyCss, /prefers-reduced-motion/);
   assert.match(storyCss, /\[data-reduce-motion\]/);
+});
+
+test('every rc-* class used in Recap TSX is defined in Recap CSS', () => {
+  const walk = (dir, ext, out = []) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full, ext, out);
+      else if (entry.name.endsWith(ext)) out.push(full);
+    }
+    return out;
+  };
+  const root = uiPath('src/recap');
+  const defined = new Set();
+  for (const file of walk(root, '.css')) {
+    const css = readFileSync(file, 'utf8');
+    for (const m of css.matchAll(/\.(rc-[a-zA-Z0-9_-]+)/g)) {
+      defined.add(m[1]);
+    }
+  }
+  const missing = [];
+  for (const file of walk(root, '.tsx')) {
+    const src = readFileSync(file, 'utf8');
+    for (const m of src.matchAll(/(?<![a-zA-Z0-9_-])(rc-[a-zA-Z0-9_-]+)(?![a-zA-Z0-9_-])/g)) {
+      const cls = m[1];
+      if (cls.endsWith('--') || cls === 'rc-accent' || cls === 'rc-secondary') continue;
+      if (!defined.has(cls)) {
+        missing.push(`${cls} (${file.replace(root, 'src/recap')})`);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], `undefined Recap CSS classes: ${missing.join(', ')}`);
 });

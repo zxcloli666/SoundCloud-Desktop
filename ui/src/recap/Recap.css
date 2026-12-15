@@ -144,6 +144,46 @@
   padding: 12px 24px 16px;
 }
 
+.rc-page--story {
+  height: 100%;
+  min-height: 460px;
+  overflow: hidden;
+}
+
+.rc-page--story .rc-body {
+  min-height: 0;
+  overflow: hidden;
+  padding: 10px 24px 12px;
+}
+
+.rc-stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rc-pct-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rc-pill--clamp {
+  max-width: min(460px, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .rc-center {
   flex: 1;
   display: flex;

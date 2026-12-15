@@ -19,7 +19,22 @@ import type { PreviewTarget } from '../useRecapAudio';
 
 export const ActOpening = memo(function ActOpening({ data }: { data: RecapData }) {
   const t = useT();
-  const covers = data.topTracks.slice(0, 3);
+  const covers: typeof data.topTracks = [];
+  const seenArt = new Set<string>();
+  for (const tr of data.topTracks.slice(0, 12)) {
+    const key = tr.artworkUrl || tr.urn;
+    if (seenArt.has(key)) continue;
+    seenArt.add(key);
+    covers.push(tr);
+    if (covers.length === 3) break;
+  }
+  if (covers.length < 3) {
+    for (const tr of data.topTracks) {
+      if (covers.some((c) => c.urn === tr.urn)) continue;
+      covers.push(tr);
+      if (covers.length === 3) break;
+    }
+  }
   const firstTrack = data.insights.firstTrackOfYear?.track ?? null;
 
   return (
@@ -30,7 +45,7 @@ export const ActOpening = memo(function ActOpening({ data }: { data: RecapData }
       <p className="rc-lead">{t('recapActOpeningSub', { year: data.year })}</p>
       {firstTrack && (
         <div className="rc-pill-row">
-          <span className="rc-pill">
+          <span className="rc-pill rc-pill--clamp">
             {t('recapFirstTrackHook', {
               artist: firstTrack.artistName,
               title: firstTrack.title,
@@ -80,24 +95,34 @@ export const ActScale = memo(function ActScale({ data }: { data: RecapData }) {
           </span>
         </div>
       )}
-      <div className="rc-pill-row">
-        <span className="rc-pill">
-          {t('recapScaleHours', { hours: formatCount(totals.hours) })}
-        </span>
-        <span className="rc-pill">
-          {t('recapScaleActiveDays')}: {formatCount(totals.activeDays)}
-        </span>
-        <span className="rc-pill">
-          {t('recapScaleTracks')}: {formatCount(totals.uniqueTracks)}
-        </span>
-        {typeof delta === 'number' && delta !== 0 && totals.prevYear && (
-          <span className="rc-pill is-accent">
+      <div className="rc-scale-strip">
+        <div className="rc-scale-stat">
+          <span className="rc-scale-stat__val">{formatCount(totals.hours)}</span>
+          <span className="rc-scale-stat__lbl">
+            {t('recapScaleHours', { hours: formatCount(totals.hours) }).replace(
+              /^[0-9.,\s]+/,
+              '',
+            ) || t('recapScaleHours', { hours: formatCount(totals.hours) })}
+          </span>
+        </div>
+        <div className="rc-scale-stat">
+          <span className="rc-scale-stat__val">{formatCount(totals.activeDays)}</span>
+          <span className="rc-scale-stat__lbl">{t('recapScaleActiveDays')}</span>
+        </div>
+        <div className="rc-scale-stat">
+          <span className="rc-scale-stat__val">{formatCount(totals.uniqueTracks)}</span>
+          <span className="rc-scale-stat__lbl">{t('recapScaleTracks')}</span>
+        </div>
+      </div>
+      {typeof delta === 'number' && delta !== 0 && totals.prevYear && (
+        <div className="rc-pill-row">
+          <span className={delta > 0 ? 'rc-pill is-pos' : 'rc-pill is-neg'}>
             {delta > 0
               ? t('recapScalePrevUp', { pct: delta, year: totals.prevYear.year })
               : t('recapScalePrevDown', { pct: delta, year: totals.prevYear.year })}
           </span>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 });
