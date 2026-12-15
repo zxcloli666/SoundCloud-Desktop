@@ -29,7 +29,10 @@ pub use crate::accelerator::{
     Accelerator, ChordProblem, DomChord, build_accelerator, is_media_code, is_modifier_code,
     is_supported_code, parse_accelerator, validate_accelerator,
 };
-pub use crate::action::{GlobalHotkeys, HotkeyAction};
+pub use crate::action::{
+    DEFAULT_MINI_PLAYER_CLICK_THROUGH, GlobalHotkeys, HotkeyAction,
+    LEGACY_MINI_PLAYER_CLICK_THROUGH,
+};
 pub use crate::linux::runs_on_wayland;
 pub use crate::manager::{HotkeysStatus, VoiceKeyEvent};
 pub use crate::registrar::{
@@ -176,11 +179,7 @@ pub fn register(
     on_action: impl Fn(HotkeyAction) + Send + Sync + 'static,
 ) -> HotkeysHandle {
     let (registrar, pump, events) = match config.backend {
-        Backend::System { main_thread } => {
-            let registrar = platform::create_registrar(main_thread);
-            let (pump, events) = platform::start_pump(registrar.backend());
-            (registrar, pump, events)
-        }
+        Backend::System { main_thread } => platform::start_system(main_thread),
         Backend::Disabled => (
             Box::new(UnsupportedRegistrar(HotkeyBackend::Unavailable)) as Box<dyn Registrar>,
             None,

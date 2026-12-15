@@ -7,6 +7,8 @@ use scd_themes::look::LookSlice;
 
 use crate::slots::LayoutVariant;
 
+pub const BACKDROP_BLUR_MIN_ALPHA: f32 = 0.35;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RepeatMode {
     #[default]
@@ -137,9 +139,20 @@ impl MiniPlayerModel {
         if self.solid {
             return 1.0;
         }
-        let stock = self.stock_opacity.clamp(0.35, 1.0);
-        let raw = self.opacity.unwrap_or(stock).clamp(0.35, 1.0);
+        let stock = self.stock_opacity.clamp(0.0, 1.0);
+        let raw = self.opacity.unwrap_or(stock).clamp(0.0, 1.0);
         raw as f32
+    }
+
+    pub fn wants_backdrop_blur(&self) -> bool {
+        !self.solid && self.effective_alpha() >= BACKDROP_BLUR_MIN_ALPHA
+    }
+
+    pub fn chrome_fade(&self) -> f32 {
+        if self.solid {
+            return 1.0;
+        }
+        (self.effective_alpha() / BACKDROP_BLUR_MIN_ALPHA).clamp(0.0, 1.0)
     }
 }
 
@@ -224,9 +237,34 @@ fn format_key_code(code: &str) -> String {
         "Space" => "Space".to_owned(),
         "BracketLeft" => "[".to_owned(),
         "BracketRight" => "]".to_owned(),
+        "Backslash" => "\\".to_owned(),
+        "Semicolon" => ";".to_owned(),
+        "Quote" => "'".to_owned(),
+        "Comma" => ",".to_owned(),
+        "Period" => ".".to_owned(),
+        "Slash" => "/".to_owned(),
         "Backquote" => "`".to_owned(),
         "Minus" => "-".to_owned(),
         "Equal" => "=".to_owned(),
         other => other.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_hotkey_caps;
+
+    #[test]
+    fn formats_right_hand_and_punctuation_hotkeys() {
+        assert_eq!(format_hotkey_caps("Alt+Super+KeyK", true), ["⌥", "⌘", "K"]);
+        assert_eq!(
+            format_hotkey_caps("Control+Alt+KeyK", false),
+            ["Ctrl", "Alt", "K"]
+        );
+        assert_eq!(format_hotkey_caps("Alt+Super+Quote", true), ["⌥", "⌘", "'"]);
+        assert_eq!(
+            format_hotkey_caps("Control+Alt+Semicolon", false),
+            ["Ctrl", "Alt", ";"]
+        );
     }
 }

@@ -90,7 +90,12 @@ impl Manager {
         match self.registrar.register(acc.to_hotkey()) {
             Ok(()) => {
                 state.owner_by_id.insert(id, BindingOwner::Action(action));
-                tracing::debug!(action = action.as_str(), accelerator = %acc, "registered hotkey");
+                tracing::info!(
+                    action = action.as_str(),
+                    accelerator = %acc,
+                    id,
+                    "registered hotkey"
+                );
                 HotkeyStatus::Registered
             }
             Err(RegisterError::Taken) => {

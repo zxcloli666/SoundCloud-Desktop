@@ -4,8 +4,8 @@ use std::time::Duration;
 use sc_app::Change;
 use scd_host::{Host, MINIPLAYER_SLICE_KEY};
 use scd_miniplayer::{
-    MiniPlayerGameLook, MiniPlayerMode, MonitorRect, ThemeWindowMetrics, is_clock_only_key,
-    is_miniplayer_slice_key,
+    BACKDROP_BLUR_MIN_ALPHA, MiniPlayerGameLook, MiniPlayerMode, MonitorRect, ThemeWindowMetrics,
+    is_clock_only_key, is_miniplayer_slice_key,
 };
 use scd_surface::{SurfaceConfig, SurfaceEventSink, SurfaceWindow, WindowMaterial, WindowMode};
 use scd_themes::mini_player::WindowMaterialSpec;
@@ -106,6 +106,7 @@ pub(crate) fn create_miniplayer_surface(
     mode: MiniPlayerMode,
     metrics: ThemeWindowMetrics,
     solid: bool,
+    alpha: f32,
 ) -> Option<SurfaceWindow> {
     let sink_proxy = proxy.clone();
     let sink: SurfaceEventSink = Arc::new(move |ev| {
@@ -119,7 +120,7 @@ pub(crate) fn create_miniplayer_surface(
         width: metrics.width,
         height: metrics.height,
         mode: WindowMode::Normal,
-        material: surface_material_for(solid, metrics.material),
+        material: surface_material_for(solid, alpha, metrics.material),
         click_through: false,
         always_on_top: true,
         skip_taskbar: true,
@@ -183,9 +184,10 @@ pub(crate) fn surface_mode_for(mode: MiniPlayerMode) -> WindowMode {
 
 pub(crate) fn surface_material_for(
     solid: bool,
+    alpha: f32,
     override_mat: Option<WindowMaterialSpec>,
 ) -> WindowMaterial {
-    if solid {
+    if solid || alpha < BACKDROP_BLUR_MIN_ALPHA {
         return WindowMaterial::None;
     }
     match override_mat {
@@ -279,5 +281,32 @@ fn sync_clock_timer(store: &sc_app::Store, clock_iv: &mut Option<Interval>) {
         *clock_iv = Some(make_interval(CLOCK_TICK_MS));
     } else if !playing {
         *clock_iv = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn surface_material_disables_blur_when_solid_or_below_threshold() {
+        assert_eq!(surface_material_for(true, 0.8, None), WindowMaterial::None);
+        assert_eq!(surface_material_for(false, 0.0, None), WindowMaterial::None);
+        assert_eq!(
+            surface_material_for(false, 0.15, Some(WindowMaterialSpec::Vibrancy)),
+            WindowMaterial::None
+        );
+        assert_eq!(
+            surface_material_for(false, BACKDROP_BLUR_MIN_ALPHA - 0.01, None),
+            WindowMaterial::None
+        );
+        assert_ne!(
+            surface_material_for(false, BACKDROP_BLUR_MIN_ALPHA, None),
+            WindowMaterial::None
+        );
+        assert_eq!(
+            surface_material_for(false, 0.55, Some(WindowMaterialSpec::None)),
+            WindowMaterial::None
+        );
     }
 }

@@ -18,12 +18,21 @@ pub(crate) fn push_chrome_under(
     let bounds = chrome.chassis_rect;
     let radii = chrome.chassis_radii;
 
+    let alpha = model.effective_alpha();
+    let fade = model.chrome_fade();
+    let theme_scale = theme_backdrop_scale(model, alpha);
+
     let (top, bot) = if model.click_through {
         (dc.ct_top, dc.ct_bot)
     } else if model.mode == MiniPlayerMode::Game {
         (dc.game_top, dc.game_bot)
     } else {
         (dc.chassis_top, dc.chassis_bot)
+    };
+    let (top, bot) = if !model.click_through && !model.solid {
+        (with_hit_alpha(top), with_hit_alpha(bot))
+    } else {
+        (top, bot)
     };
 
     let fill = chrome.chassis_fill.clone().unwrap_or_else(|| {
@@ -34,14 +43,30 @@ pub(crate) fn push_chrome_under(
         })
     });
 
-    let chassis_style = LayerStyle {
-        opacity: if model.click_through && chrome.chassis_fill.is_some() {
-            0.78
+    let chassis_opacity = if chrome.chassis_fill.is_some() {
+        let base = if model.click_through { 0.78 } else { 1.0 };
+        let scaled = base * theme_scale;
+        if !model.click_through && !model.solid && scaled < (1.0 / 255.0) {
+            1.0 / 255.0
         } else {
-            1.0
+            scaled
+        }
+    } else {
+        1.0
+    };
+    let keep_effects = chrome.chassis_fill.is_none() || theme_scale >= 0.05;
+    let chassis_style = LayerStyle {
+        opacity: chassis_opacity,
+        shadows: if keep_effects {
+            chrome.chassis_shadows.clone()
+        } else {
+            Vec::new()
         },
-        shadows: chrome.chassis_shadows.clone(),
-        glows: chrome.chassis_glows.clone(),
+        glows: if keep_effects {
+            chrome.chassis_glows.clone()
+        } else {
+            Vec::new()
+        },
         ..LayerStyle::default()
     };
 
@@ -69,6 +94,7 @@ pub(crate) fn push_chrome_under(
     under.push(Layer::new("decor-chassis", chassis_kind).with_style(chassis_style));
 
     if chrome.show_aura
+        && fade > 0.001
         && matches!(
             layout.variant,
             LayoutVariant::Normal | LayoutVariant::GameFull
@@ -105,7 +131,7 @@ pub(crate) fn push_chrome_under(
             },
         );
         aura.style = LayerStyle {
-            opacity: 0.48,
+            opacity: 0.48 * fade,
             blur: 22.0,
             clip: Some(clip),
             ..LayerStyle::default()
@@ -156,24 +182,33 @@ pub(crate) fn push_chrome_over(
             },
         ));
     } else if chrome.chassis_path.is_none() {
+        let theme_scale = theme_backdrop_scale(model, model.effective_alpha());
         if let Some(custom_border) = &chrome.chassis_border {
-            let half = custom_border.width * 0.5;
-            let rim_rect = Rect::new(
-                bounds.x + half,
-                bounds.y + half,
-                (bounds.width - custom_border.width).max(0.0),
-                (bounds.height - custom_border.width).max(0.0),
-            );
-            scene.layers.push(Layer::new(
-                "decor-rim",
-                LayerKind::RoundedRect {
-                    rect: rim_rect,
-                    radii: inset_radii(chrome.chassis_radii, half),
-                    fill: Paint::None,
-                    border: Some(custom_border.clone()),
-                },
-            ));
-        } else if chrome.show_default_rim {
+            if theme_scale >= 0.005 {
+                let half = custom_border.width * 0.5;
+                let rim_rect = Rect::new(
+                    bounds.x + half,
+                    bounds.y + half,
+                    (bounds.width - custom_border.width).max(0.0),
+                    (bounds.height - custom_border.width).max(0.0),
+                );
+                scene.layers.push(
+                    Layer::new(
+                        "decor-rim",
+                        LayerKind::RoundedRect {
+                            rect: rim_rect,
+                            radii: inset_radii(chrome.chassis_radii, half),
+                            fill: Paint::None,
+                            border: Some(custom_border.clone()),
+                        },
+                    )
+                    .with_style(LayerStyle {
+                        opacity: theme_scale,
+                        ..LayerStyle::default()
+                    }),
+                );
+            }
+        } else if chrome.show_default_rim && dc.rim.a > 0 {
             let rim_rect = Rect::new(
                 bounds.x + 0.5,
                 bounds.y + 0.5,
@@ -190,7 +225,7 @@ pub(crate) fn push_chrome_over(
                 },
             ));
         }
-        if chrome.show_top_sheen {
+        if chrome.show_top_sheen && dc.sheen.a > 0 {
             let inset = (r * 0.75).max(14.0);
             scene.layers.push(Layer::new(
                 "decor-top-sheen",
@@ -218,6 +253,22 @@ pub(crate) fn push_chrome_over(
 
     for extra in &layout.decor_over {
         scene.layers.push(extra.layer.clone());
+    }
+}
+
+fn theme_backdrop_scale(model: &MiniPlayerModel, alpha: f32) -> f32 {
+    if model.solid || model.opacity.is_none() {
+        return 1.0;
+    }
+    let stock = (model.stock_opacity as f32).clamp(0.01, 1.0);
+    (alpha / stock).clamp(0.0, 1.0)
+}
+
+fn with_hit_alpha(c: Color) -> Color {
+    if c.a == 0 {
+        Color::rgba(c.r, c.g, c.b, 1)
+    } else {
+        c
     }
 }
 

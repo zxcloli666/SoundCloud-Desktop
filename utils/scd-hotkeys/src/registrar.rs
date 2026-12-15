@@ -58,6 +58,7 @@ impl Registrar for UnsupportedRegistrar {
     }
 }
 
+#[cfg(any(target_os = "windows", target_os = "linux"))]
 pub(crate) fn map_error(error: &global_hotkey::Error) -> RegisterError {
     match error {
         global_hotkey::Error::AlreadyRegistered(_) => RegisterError::Taken,

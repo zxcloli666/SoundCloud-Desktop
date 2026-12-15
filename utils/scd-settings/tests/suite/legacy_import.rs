@@ -241,3 +241,82 @@ async fn import_does_not_run_when_the_doc_exists() {
     let (_app, handle) = app_in(dir.path());
     assert_eq!(handle.get().ui_scale, 100);
 }
+
+#[tokio::test]
+async fn v2_legacy_click_through_hotkey_migrates_without_overwriting_custom_or_conflicting() {
+    let dir = tempfile::tempdir().unwrap();
+    let state_dir = dir.path().join("state");
+    fs::create_dir_all(&state_dir).unwrap();
+    let doc_path = state_dir.join("desktop-settings.json");
+
+    let v2_legacy = json!({
+        "version": 2,
+        "value": {
+            "globalHotkeys": {
+                "miniPlayerClickThrough": scd_hotkeys::LEGACY_MINI_PLAYER_CLICK_THROUGH
+            }
+        }
+    });
+    fs::write(&doc_path, serde_json::to_vec(&v2_legacy).unwrap()).unwrap();
+    let keychain = keychain_in(dir.path());
+    let doc = open(&store_in(dir.path()), &keychain, None).unwrap();
+    assert_eq!(
+        doc.get().global_hotkeys.mini_player_click_through,
+        scd_hotkeys::DEFAULT_MINI_PLAYER_CLICK_THROUGH
+    );
+
+    let custom_dir = tempfile::tempdir().unwrap();
+    let custom_state = custom_dir.path().join("state");
+    fs::create_dir_all(&custom_state).unwrap();
+    let v2_custom = json!({
+        "version": 2,
+        "value": {
+            "globalHotkeys": {
+                "miniPlayerClickThrough": "Control+Shift+KeyJ"
+            }
+        }
+    });
+    fs::write(
+        custom_state.join("desktop-settings.json"),
+        serde_json::to_vec(&v2_custom).unwrap(),
+    )
+    .unwrap();
+    let custom_doc = open(
+        &store_in(custom_dir.path()),
+        &keychain_in(custom_dir.path()),
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        custom_doc.get().global_hotkeys.mini_player_click_through,
+        "Control+Shift+KeyJ"
+    );
+
+    let conflict_dir = tempfile::tempdir().unwrap();
+    let conflict_state = conflict_dir.path().join("state");
+    fs::create_dir_all(&conflict_state).unwrap();
+    let v2_conflict = json!({
+        "version": 2,
+        "value": {
+            "globalHotkeys": {
+                "like": scd_hotkeys::DEFAULT_MINI_PLAYER_CLICK_THROUGH,
+                "miniPlayerClickThrough": scd_hotkeys::LEGACY_MINI_PLAYER_CLICK_THROUGH
+            }
+        }
+    });
+    fs::write(
+        conflict_state.join("desktop-settings.json"),
+        serde_json::to_vec(&v2_conflict).unwrap(),
+    )
+    .unwrap();
+    let conflict_doc = open(
+        &store_in(conflict_dir.path()),
+        &keychain_in(conflict_dir.path()),
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        conflict_doc.get().global_hotkeys.mini_player_click_through,
+        scd_hotkeys::LEGACY_MINI_PLAYER_CLICK_THROUGH
+    );
+}

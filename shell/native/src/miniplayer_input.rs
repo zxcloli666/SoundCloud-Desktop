@@ -109,7 +109,7 @@ impl MiniPlayerState {
             self.paint.sync_theme(surface, host, &model);
             let metrics =
                 resolve_window_metrics(&model, self.paint.active_theme().map(|t| &t.theme));
-            sync_surface_props(
+            let material_changed = sync_surface_props(
                 surface,
                 &mut self.positions,
                 &self.last_anchor,
@@ -118,9 +118,13 @@ impl MiniPlayerState {
                 model.game_look,
                 metrics,
                 model.solid,
+                model.effective_alpha(),
                 model.click_through,
                 false,
             );
+            if material_changed {
+                self.paint.invalidate();
+            }
             self.paint.request_assets(surface, proxy, host, &model);
             self.scene = self
                 .paint

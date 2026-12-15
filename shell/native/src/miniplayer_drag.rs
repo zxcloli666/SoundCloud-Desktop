@@ -23,7 +23,7 @@ impl Default for SurfaceTrack {
         Self {
             mode: MiniPlayerMode::Normal,
             look: MiniPlayerGameLook::Compact,
-            material: surface_material_for(false, None),
+            material: surface_material_for(false, 1.0, None),
             click_through: false,
             metrics: default_metrics(MiniPlayerMode::Normal, MiniPlayerGameLook::Compact),
         }
@@ -155,9 +155,10 @@ pub(crate) fn sync_surface_props(
     look: MiniPlayerGameLook,
     metrics: ThemeWindowMetrics,
     solid: bool,
+    alpha: f32,
     click_through: bool,
     force_place: bool,
-) {
+) -> bool {
     let mode_changed = mode != track.mode;
     let size_changed = mode_changed
         || look != track.look
@@ -171,8 +172,9 @@ pub(crate) fn sync_surface_props(
         record_position(surface, positions, track.mode);
         positions.persist();
     }
-    let next_mat = surface_material_for(solid, metrics.material);
-    if next_mat != track.material {
+    let next_mat = surface_material_for(solid, alpha, metrics.material);
+    let material_changed = next_mat != track.material;
+    if material_changed {
         let _ = surface.set_material(next_mat);
         track.material = next_mat;
     }
@@ -205,6 +207,10 @@ pub(crate) fn sync_surface_props(
     }
     if click_through != track.click_through || force_place {
         let _ = surface.set_click_through(click_through);
+        if click_through != track.click_through {
+            tracing::info!(click_through, "mini-player surface click-through applied");
+        }
         track.click_through = click_through;
     }
+    material_changed
 }

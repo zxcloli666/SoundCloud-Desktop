@@ -7,8 +7,8 @@ use reqwest::StatusCode;
 use sc_library::Library;
 use sc_player::Player;
 use scd_hotkeys::{
-    HotKey, HotkeyBackend, HotkeysConfig, KeyEvent, KeyState, RegisterError, Registrar, SLICE_KEY,
-    parse_accelerator,
+    DEFAULT_MINI_PLAYER_CLICK_THROUGH, HotKey, HotkeyBackend, HotkeysConfig, KeyEvent, KeyState,
+    RegisterError, Registrar, SLICE_KEY, parse_accelerator,
 };
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
@@ -257,6 +257,53 @@ async fn hotkeys_drive_player_and_library_and_follow_settings_diffs() {
     eventually("like toggles current track unliked", || {
         let library = library.clone();
         async move { !library.reaction(TRACK_1).liked }
+    })
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn click_through_hotkey_unlocks_while_global_hotkeys_disabled() {
+    let registrar = ScriptedRegistrar::default();
+    let (event_tx, event_rx) = mpsc::unbounded_channel();
+    let reg_for_host = registrar.clone();
+    let fixture = common::start_custom(
+        |_| {},
+        move |setup| {
+            setup.hotkeys = HotkeysConfig::custom(Box::new(reg_for_host), Some(event_rx));
+        },
+    )
+    .await;
+
+    let mp = fixture.host.miniplayer().clone();
+    let mut cmds = mp.subscribe();
+    mp.set_open_state(true);
+    mp.set_mode(scd_settings::MiniPlayerMode::Game);
+    mp.set_click_through(true).unwrap();
+    assert!(mp.status().click_through);
+    while cmds.try_recv().is_ok() {}
+
+    press(&event_tx, DEFAULT_MINI_PLAYER_CLICK_THROUGH);
+    eventually("click-through unlocks on hotkey press", || {
+        let mp = mp.clone();
+        async move { !mp.status().click_through }
+    })
+    .await;
+    assert_eq!(cmds.try_recv(), Ok(scd_host::MiniPlayerCommand::Sync));
+
+    mp.set_click_through(true).unwrap();
+    assert!(mp.status().click_through);
+    fixture
+        .host
+        .app()
+        .dispatch(
+            "settings.desktop_set_global_hotkey",
+            json!({ "action": "miniPlayerClickThrough", "accelerator": "" }),
+        )
+        .await
+        .unwrap();
+    eventually("clearing click-through hotkey exits click-through", || {
+        let mp = mp.clone();
+        async move { !mp.status().click_through }
     })
     .await;
 }

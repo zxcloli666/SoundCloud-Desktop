@@ -147,7 +147,12 @@ fn chassis_stop_alphas(scene: &Scene) -> (u8, u8) {
     )
 }
 
-fn render_backdrop_alpha(model: &MiniPlayerModel, tokens: &ThemeTokens) -> u8 {
+fn render_backdrop_alpha_at(
+    model: &MiniPlayerModel,
+    tokens: &ThemeTokens,
+    px_x: usize,
+    px_y: usize,
+) -> u8 {
     let opts = MiniPlayerBuildOptions::default();
     let (scene, _) = build_miniplayer_scene(model, tokens, &opts);
     let mut renderer = Renderer::new();
@@ -162,8 +167,12 @@ fn render_backdrop_alpha(model: &MiniPlayerModel, tokens: &ThemeTokens) -> u8 {
         .unwrap();
     let (w, _h) = renderer.dimensions().unwrap();
     let rgba = renderer.premul_rgba().unwrap();
-    let idx = (20 * w as usize + 184) * 4;
+    let idx = (px_y * w as usize + px_x) * 4;
     rgba[idx + 3]
+}
+
+fn render_backdrop_alpha(model: &MiniPlayerModel, tokens: &ThemeTokens) -> u8 {
+    render_backdrop_alpha_at(model, tokens, 184, 20)
 }
 
 #[tokio::test]
@@ -229,4 +238,69 @@ async fn miniplayer_opacity_and_solid_control_effective_alpha_and_rendered_backd
         assert_eq!((top_a, bot_a), (255, 255));
         assert_eq!(render_backdrop_alpha(&solid, tokens), 255);
     }
+}
+
+#[tokio::test]
+async fn miniplayer_supports_full_transparency_in_game_and_normal_modes() {
+    let env = build_env();
+    let rt = RuntimeOverrides::desktop_default();
+    let dark = ThemeTokens::default_dark(ThemeMode::Translucent);
+    let opts = MiniPlayerBuildOptions::default();
+
+    env.desktop.set(json!({
+        "miniPlayerMode": "game",
+        "miniPlayerGameLook": "compact",
+        "miniPlayerOpacity": 0.0,
+        "miniPlayerSolid": false,
+        "perfMode": "beauty"
+    }));
+    let clear_game = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &rt);
+    assert_eq!(clear_game.effective_alpha(), 0.0);
+    assert!(!clear_game.wants_backdrop_blur());
+    assert_eq!(clear_game.chrome_fade(), 0.0);
+    let (clear_scene, _) = build_miniplayer_scene(&clear_game, &dark, &opts);
+    let (top_a, bot_a) = chassis_stop_alphas(&clear_scene);
+    assert!(
+        top_a <= 1 && bot_a <= 1,
+        "got chassis alphas ({top_a}, {bot_a})"
+    );
+    assert!(find_layer(&clear_scene.layers, "decor-rim").is_none());
+    assert!(find_layer(&clear_scene.layers, "decor-top-sheen").is_none());
+    assert!(find_layer(&clear_scene.layers, "decor-aura").is_none());
+    assert!(render_backdrop_alpha(&clear_game, &dark) <= 1);
+
+    let mut ct_rt = RuntimeOverrides::desktop_default();
+    ct_rt.click_through = true;
+    let clear_ct = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &ct_rt);
+    let (ct_scene, _) = build_miniplayer_scene(&clear_ct, &dark, &opts);
+    assert_eq!(chassis_stop_alphas(&ct_scene), (0, 0));
+    assert_eq!(render_backdrop_alpha_at(&clear_ct, &dark, 200, 64), 0);
+
+    env.desktop.set(json!({
+        "miniPlayerMode": "game",
+        "miniPlayerGameLook": "full",
+        "miniPlayerOpacity": 0.0,
+        "miniPlayerSolid": false,
+        "perfMode": "beauty"
+    }));
+    let clear_full = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &rt);
+    let (full_scene, _) = build_miniplayer_scene(&clear_full, &dark, &opts);
+    assert!(find_layer(&full_scene.layers, "decor-aura").is_none());
+    assert!(render_backdrop_alpha(&clear_full, &dark) <= 1);
+
+    env.desktop.set(json!({
+        "miniPlayerMode": "game",
+        "miniPlayerGameLook": "compact",
+        "miniPlayerOpacity": 0.12,
+        "miniPlayerSolid": false,
+        "perfMode": "beauty"
+    }));
+    let faint = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &rt);
+    assert!((faint.effective_alpha() - 0.12).abs() < 1e-4);
+    assert!(!faint.wants_backdrop_blur());
+    let faint_px = render_backdrop_alpha(&faint, &dark);
+    assert!(
+        (10..=60).contains(&faint_px),
+        "expected subtle translucent alpha at 0.12, got {faint_px}"
+    );
 }

@@ -1,14 +1,17 @@
 use std::path::Path;
 
 use sc_store::{Doc, Error as StoreError, Migrations, Store};
+use scd_hotkeys::{DEFAULT_MINI_PLAYER_CLICK_THROUGH, LEGACY_MINI_PLAYER_CLICK_THROUGH};
 use scd_keychain::KeychainHandle;
+use serde_json::Value;
 
 use crate::import;
 use crate::secret::{self, WALLHAVEN_API_KEY};
 use crate::types::DesktopSettings;
 
 const DOC_NAME: &str = "desktop-settings";
-const DOC_VERSION: u32 = 2;
+const WALLHAVEN_VERSION: u32 = 2;
+const DOC_VERSION: u32 = 3;
 
 pub fn open(
     store: &Store,
@@ -20,9 +23,11 @@ pub fn open(
     if existed {
         return open_existing(store, keychain, &doc_path);
     }
-    let migrations = Migrations::new(DOC_VERSION).step(DOC_VERSION, |value| {
-        secret::strip_wallhaven_field(value, false)
-    });
+    let migrations = Migrations::new(DOC_VERSION)
+        .step(WALLHAVEN_VERSION, |value| {
+            secret::strip_wallhaven_field(value, false)
+        })
+        .step(DOC_VERSION, migrate_click_through_hotkey);
     let doc = store.doc_with::<DesktopSettings>(DOC_NAME, migrations)?;
     if let Some(path) = legacy_path
         && let Some((mut imported, plain_key)) = import::import_legacy(path)
@@ -48,23 +53,23 @@ fn open_existing(
     let inspection = secret::inspect_doc(doc_path);
     let mut moved = false;
     let mut keep_v1 = false;
-    let mut rewrite_v2 = false;
+    let mut rewrite_secret = false;
     if let Some(info) = inspection {
         match info.plain {
             Some(secret::PlainKey::Value(key)) => {
                 match keychain.set_secret(WALLHAVEN_API_KEY, key.as_bytes()) {
                     Ok(()) => {
                         moved = true;
-                        rewrite_v2 = info.version >= DOC_VERSION;
+                        rewrite_secret = info.version >= WALLHAVEN_VERSION;
                     }
                     Err(error) => {
                         tracing::warn!(%error, "failed to move wallhaven api key to keychain");
-                        keep_v1 = info.version < DOC_VERSION;
+                        keep_v1 = info.version < WALLHAVEN_VERSION;
                     }
                 }
             }
             Some(secret::PlainKey::Empty) => {
-                rewrite_v2 = info.version >= DOC_VERSION;
+                rewrite_secret = info.version >= WALLHAVEN_VERSION;
             }
             None => {}
         }
@@ -72,12 +77,14 @@ fn open_existing(
     let migrations = if keep_v1 {
         Migrations::new(1)
     } else {
-        Migrations::new(DOC_VERSION).step(DOC_VERSION, move |value| {
-            secret::strip_wallhaven_field(value, moved)
-        })
+        Migrations::new(DOC_VERSION)
+            .step(WALLHAVEN_VERSION, move |value| {
+                secret::strip_wallhaven_field(value, moved)
+            })
+            .step(DOC_VERSION, migrate_click_through_hotkey)
     };
     let doc = store.doc_with::<DesktopSettings>(DOC_NAME, migrations)?;
-    if rewrite_v2 {
+    if rewrite_secret {
         let mut current = doc.get();
         if moved {
             current.wallhaven_api_key_set = true;
@@ -85,4 +92,33 @@ fn open_existing(
         doc.set(current);
     }
     Ok(doc)
+}
+
+fn migrate_click_through_hotkey(mut value: Value) -> Result<Value, String> {
+    let Some(hotkeys) = value
+        .get_mut("globalHotkeys")
+        .and_then(Value::as_object_mut)
+    else {
+        return Ok(value);
+    };
+    let is_legacy = hotkeys
+        .get("miniPlayerClickThrough")
+        .and_then(Value::as_str)
+        .is_some_and(|raw| raw.trim() == LEGACY_MINI_PLAYER_CLICK_THROUGH);
+    if !is_legacy {
+        return Ok(value);
+    }
+    let taken = hotkeys.iter().any(|(key, val)| {
+        key != "miniPlayerClickThrough"
+            && val
+                .as_str()
+                .is_some_and(|raw| raw.trim() == DEFAULT_MINI_PLAYER_CLICK_THROUGH)
+    });
+    if !taken {
+        hotkeys.insert(
+            "miniPlayerClickThrough".to_owned(),
+            Value::String(DEFAULT_MINI_PLAYER_CLICK_THROUGH.to_owned()),
+        );
+    }
+    Ok(value)
 }
