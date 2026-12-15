@@ -167,6 +167,27 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number):
   return `${out}...`;
 }
 
+function fitFontSize(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  weight: number,
+  maxSize: number,
+  minSize: number,
+  family = SANS,
+): number {
+  ctx.font = `${weight} ${maxSize}px ${family}`;
+  const measured = ctx.measureText(text).width;
+  if (measured <= maxWidth || measured <= 0) return maxSize;
+  let size = Math.max(minSize, Math.min(maxSize, Math.floor(maxSize * (maxWidth / measured))));
+  ctx.font = `${weight} ${size}px ${family}`;
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size -= 1;
+    ctx.font = `${weight} ${size}px ${family}`;
+  }
+  return size;
+}
+
 function wrapLines(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -500,14 +521,15 @@ export async function renderRecapCard(
       }
 
       let cy = topY + 26;
-      const titleGrad = ctx.createLinearGradient(rightX, cy, rightX, cy + 90);
+      const wideTitleSize = fitFontSize(ctx, labels.archetypeTitle, rightW, 900, 76, 38);
+      const titleGrad = ctx.createLinearGradient(rightX, cy, rightX, cy + wideTitleSize + 10);
       titleGrad.addColorStop(0, '#ffffff');
       titleGrad.addColorStop(1, 'rgba(255,214,194,0.86)');
       ctx.fillStyle = titleGrad;
-      ctx.font = `900 76px ${SANS}`;
+      ctx.font = `900 ${wideTitleSize}px ${SANS}`;
       ctx.textBaseline = 'top';
       ctx.fillText(fitText(ctx, labels.archetypeTitle, rightW), rightX, cy);
-      cy += 90;
+      cy += wideTitleSize + 14;
 
       ctx.fillStyle = 'rgba(255,255,255,0.72)';
       ctx.font = `400 28px ${SANS}`;
@@ -570,12 +592,17 @@ export async function renderRecapCard(
         ctx.font = `700 17px ${MONO}`;
         ctx.fillText(labels.topArtist.toUpperCase(), rightX + 122, cy + 22);
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 28px ${SANS}`;
+        const arNameSize = fitFontSize(ctx, ar.name, halfW - 140, 800, 28, 19);
+        ctx.font = `800 ${arNameSize}px ${SANS}`;
         ctx.fillText(fitText(ctx, ar.name, halfW - 140), rightX + 122, cy + 50);
         if (ar.topListenerPct != null) {
           ctx.fillStyle = '#ff9d66';
           ctx.font = `700 19px ${MONO}`;
-          ctx.fillText(labels.topPctLabel(ar.topListenerPct), rightX + 122, cy + 92);
+          ctx.fillText(
+            fitText(ctx, labels.topPctLabel(ar.topListenerPct), halfW - 140),
+            rightX + 122,
+            cy + 92,
+          );
         }
       }
       if (data.topTracks[0]) {
@@ -587,12 +614,17 @@ export async function renderRecapCard(
         ctx.font = `700 17px ${MONO}`;
         ctx.fillText(labels.topTrack.toUpperCase(), rx + 122, cy + 22);
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 28px ${SANS}`;
+        const trNameSize = fitFontSize(ctx, tr.title, halfW - 140, 800, 28, 19);
+        ctx.font = `800 ${trNameSize}px ${SANS}`;
         ctx.fillText(fitText(ctx, tr.title, halfW - 140), rx + 122, cy + 50);
         if (tr.topListenerPct != null) {
           ctx.fillStyle = '#ff9d66';
           ctx.font = `700 19px ${MONO}`;
-          ctx.fillText(labels.topPctLabel(tr.topListenerPct), rx + 122, cy + 92);
+          ctx.fillText(
+            fitText(ctx, labels.topPctLabel(tr.topListenerPct), halfW - 140),
+            rx + 122,
+            cy + 92,
+          );
         }
       }
       return;
@@ -631,7 +663,14 @@ export async function renderRecapCard(
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    const titleSize = isPortrait4x5 ? 64 : 82;
+    const titleSize = fitFontSize(
+      ctx,
+      labels.archetypeTitle,
+      contentW,
+      900,
+      isPortrait4x5 ? 64 : 82,
+      isPortrait4x5 ? 34 : 40,
+    );
     const titleGrad = ctx.createLinearGradient(0, cy, 0, cy + titleSize);
     titleGrad.addColorStop(0, '#ffffff');
     titleGrad.addColorStop(1, 'rgba(255,212,190,0.88)');
@@ -722,7 +761,8 @@ export async function renderRecapCard(
         ctx.font = `700 17px ${MONO}`;
         ctx.fillText(fitText(ctx, labels.topArtist.toUpperCase(), tw), tx, cy + 24);
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${isPortrait4x5 ? 26 : 31}px ${SANS}`;
+        const arNameSize = fitFontSize(ctx, ar.name, tw, 800, isPortrait4x5 ? 26 : 31, 19);
+        ctx.font = `800 ${arNameSize}px ${SANS}`;
         ctx.fillText(fitText(ctx, ar.name, tw), tx, cy + 52);
         if (ar.topListenerPct != null) {
           ctx.fillStyle = '#ff9c66';
@@ -746,7 +786,8 @@ export async function renderRecapCard(
         ctx.font = `700 17px ${MONO}`;
         ctx.fillText(fitText(ctx, labels.topTrack.toUpperCase(), tw), tx, cy + 24);
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${isPortrait4x5 ? 26 : 31}px ${SANS}`;
+        const trNameSize = fitFontSize(ctx, tr.title, tw, 800, isPortrait4x5 ? 26 : 31, 19);
+        ctx.font = `800 ${trNameSize}px ${SANS}`;
         ctx.fillText(fitText(ctx, tr.title, tw), tx, cy + 52);
         if (tr.topListenerPct != null) {
           ctx.fillStyle = '#ff9c66';
@@ -773,7 +814,8 @@ export async function renderRecapCard(
 
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 ${isWide ? 66 : 74}px ${SANS}`;
+    const topFiveSize = fitFontSize(ctx, labels.topFiveTitle, contentW, 900, isWide ? 66 : 74, 36);
+    ctx.font = `900 ${topFiveSize}px ${SANS}`;
     ctx.fillText(fitText(ctx, labels.topFiveTitle, contentW), pad, topY + 12);
 
     const maxPlays = Math.max(1, items[0]?.plays ?? 1);
@@ -803,9 +845,10 @@ export async function renderRecapCard(
       ctx.fillText('#01', pad + leftW / 2, hy);
       hy += 36;
       ctx.fillStyle = '#ffffff';
-      ctx.font = `900 42px ${SANS}`;
+      const heroTitleSize = fitFontSize(ctx, hero.title, leftW - 60, 900, 42, 24);
+      ctx.font = `900 ${heroTitleSize}px ${SANS}`;
       ctx.fillText(fitText(ctx, hero.title, leftW - 60), pad + leftW / 2, hy);
-      hy += 54;
+      hy += heroTitleSize + 12;
       ctx.fillStyle = 'rgba(255,255,255,0.68)';
       ctx.font = `500 26px ${SANS}`;
       ctx.fillText(fitText(ctx, hero.artistName, leftW - 60), pad + leftW / 2, hy);
@@ -836,7 +879,15 @@ export async function renderRecapCard(
         ctx.fillText(`0${idx + 2}`, rightX + 26, y + rowH / 2);
         drawCover(ctx, covers[idx + 1] ?? null, rightX + 88, y + (rowH - thumb) / 2, thumb, 14);
         const tx = rightX + 108 + thumb;
-        const maxTw = rightW - thumb - 310;
+        ctx.font = `700 28px ${MONO}`;
+        const playsW = Math.ceil(ctx.measureText(`${tr.plays}x`).width);
+        let pctW = 0;
+        if (tr.topListenerPct != null) {
+          ctx.font = `700 21px ${MONO}`;
+          pctW = Math.ceil(ctx.measureText(labels.topPctLabel(tr.topListenerPct)).width) + 22;
+        }
+        const rightReserve = 46 + playsW + pctW;
+        const maxTw = Math.max(120, rightW - (108 + thumb) - rightReserve);
         ctx.fillStyle = '#ffffff';
         ctx.font = `700 30px ${SANS}`;
         ctx.fillText(fitText(ctx, tr.title, maxTw), tx, y + rowH / 2 - 16);
@@ -854,7 +905,11 @@ export async function renderRecapCard(
         if (tr.topListenerPct != null) {
           ctx.fillStyle = '#ff9860';
           ctx.font = `700 21px ${MONO}`;
-          ctx.fillText(labels.topPctLabel(tr.topListenerPct), rightX + rightW - 118, y + rowH / 2);
+          ctx.fillText(
+            labels.topPctLabel(tr.topListenerPct),
+            rightX + rightW - 44 - playsW,
+            y + rowH / 2,
+          );
         }
         ctx.fillStyle = 'rgba(255,255,255,0.86)';
         ctx.font = `700 28px ${MONO}`;
@@ -925,7 +980,16 @@ export async function renderRecapCard(
 
       drawCover(ctx, covers[idx + 1] ?? null, pad + 92, y + (rowH - thumb) / 2, thumb, 16);
       const tx = pad + 114 + thumb;
-      const maxTw = contentW - thumb - 310;
+      ctx.font = `700 ${isPortrait4x5 ? 26 : 30}px ${MONO}`;
+      let rightColW = Math.ceil(ctx.measureText(`${tr.plays}x`).width);
+      if (tr.topListenerPct != null) {
+        ctx.font = `700 ${isPortrait4x5 ? 20 : 23}px ${MONO}`;
+        rightColW = Math.max(
+          rightColW,
+          Math.ceil(ctx.measureText(labels.topPctLabel(tr.topListenerPct)).width),
+        );
+      }
+      const maxTw = Math.max(120, contentW - (114 + thumb) - rightColW - 48);
       ctx.fillStyle = '#ffffff';
       ctx.font = `700 ${isPortrait4x5 ? 30 : 36}px ${SANS}`;
       ctx.fillText(fitText(ctx, tr.title, maxTw), tx, y + rowH / 2 - 18);
@@ -965,7 +1029,15 @@ export async function renderRecapCard(
 
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 ${isWide ? 64 : 74}px ${SANS}`;
+    const galaxyTitleSize = fitFontSize(
+      ctx,
+      labels.galaxyTitle,
+      contentW,
+      900,
+      isWide ? 64 : 74,
+      36,
+    );
+    ctx.font = `900 ${galaxyTitleSize}px ${SANS}`;
     ctx.fillText(fitText(ctx, labels.galaxyTitle, contentW), pad, topY + 10);
 
     drawPill(ctx, labels.diversity, pad, topY + (isWide ? 90 : 100), {
@@ -1145,7 +1217,8 @@ export async function renderRecapCard(
 
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 ${isWide ? 62 : 72}px ${SANS}`;
+    const erasTitleSize = fitFontSize(ctx, labels.erasTitle, contentW, 900, isWide ? 62 : 72, 36);
+    ctx.font = `900 ${erasTitleSize}px ${SANS}`;
     ctx.fillText(fitText(ctx, labels.erasTitle, contentW), pad, topY + 8);
 
     const cols = isWide ? 4 : 3;
@@ -1380,9 +1453,10 @@ export async function renderRecapCard(
     cy += 64;
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 62px ${SANS}`;
+    const wideTwinSize = fitFontSize(ctx, twinTitle, rightW, 900, 62, 32);
+    ctx.font = `900 ${wideTwinSize}px ${SANS}`;
     ctx.fillText(fitText(ctx, twinTitle, rightW), rightX, cy);
-    cy += 82;
+    cy += wideTwinSize + 20;
 
     if (labels.twinClues.length > 0) {
       let cxp = rightX;
@@ -1450,9 +1524,17 @@ export async function renderRecapCard(
   cy += isPortrait4x5 ? 62 : 74;
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = `900 ${isPortrait4x5 ? 46 : 58}px ${SANS}`;
+  const portraitTwinSize = fitFontSize(
+    ctx,
+    twinTitle,
+    contentW,
+    900,
+    isPortrait4x5 ? 46 : 58,
+    isPortrait4x5 ? 28 : 32,
+  );
+  ctx.font = `900 ${portraitTwinSize}px ${SANS}`;
   ctx.fillText(fitText(ctx, twinTitle, contentW), w / 2, cy);
-  cy += isPortrait4x5 ? 62 : 78;
+  cy += portraitTwinSize + (isPortrait4x5 ? 16 : 20);
   ctx.restore();
 
   if (labels.twinClues.length > 0) {

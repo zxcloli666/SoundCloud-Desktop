@@ -629,3 +629,17 @@ test('every rc-* class used in Recap TSX is defined in Recap CSS', () => {
   }
   assert.deepEqual(missing, [], `undefined Recap CSS classes: ${missing.join(', ')}`);
 });
+
+test('formatTopPct preserves thousandths, hundredths, tenths, and whole percents', async () => {
+  const { formatTopPct } = await vite.ssrLoadModule('/src/recap/types.ts');
+  assert.equal(formatTopPct(0.001), '0.001');
+  assert.equal(formatTopPct(0.002), '0.002');
+  assert.equal(formatTopPct(0.005), '0.005');
+  assert.equal(formatTopPct(0.01), '0.01');
+  assert.equal(formatTopPct(0.02), '0.02');
+  assert.equal(formatTopPct(0.05), '0.05');
+  assert.equal(formatTopPct(0.1), '0.1');
+  assert.equal(formatTopPct(0.5), '0.5');
+  assert.equal(formatTopPct(2), '2');
+  assert.equal(formatTopPct(15), '15');
+});

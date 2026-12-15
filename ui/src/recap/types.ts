@@ -203,7 +203,10 @@ export function buildTwinClues(
 }
 
 export function formatTopPct(pct: number): string {
-  if (pct < 1) return pct.toFixed(1);
+  if (!Number.isFinite(pct) || pct <= 0) return '0.001';
+  if (pct < 0.01) return String(Number(pct.toFixed(3)));
+  if (pct < 0.1) return String(Number(pct.toFixed(2)));
+  if (pct < 1) return String(Number(pct.toFixed(1)));
   return String(Math.round(pct));
 }
 

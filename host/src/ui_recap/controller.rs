@@ -343,9 +343,35 @@ fn format_share_text(data: &RecapData) -> String {
 }
 
 fn format_pct(pct: f32) -> String {
-    if pct < 1.0 {
+    if !pct.is_finite() || pct <= 0.0 {
+        return "0.001".to_owned();
+    }
+    let raw = if pct < 0.01 {
+        format!("{pct:.3}")
+    } else if pct < 0.1 {
+        format!("{pct:.2}")
+    } else if pct < 1.0 {
         format!("{pct:.1}")
     } else {
-        format!("{}", pct.round() as u32)
+        return format!("{}", pct.round() as u32);
+    };
+    raw.trim_end_matches('0').trim_end_matches('.').to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_pct;
+
+    #[test]
+    fn format_pct_preserves_thousandths_and_hundredths() {
+        assert_eq!(format_pct(0.001), "0.001");
+        assert_eq!(format_pct(0.002), "0.002");
+        assert_eq!(format_pct(0.005), "0.005");
+        assert_eq!(format_pct(0.01), "0.01");
+        assert_eq!(format_pct(0.05), "0.05");
+        assert_eq!(format_pct(0.1), "0.1");
+        assert_eq!(format_pct(0.5), "0.5");
+        assert_eq!(format_pct(2.0), "2");
+        assert_eq!(format_pct(15.0), "15");
     }
 }
