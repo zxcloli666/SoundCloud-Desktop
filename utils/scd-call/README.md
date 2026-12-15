@@ -1,6 +1,6 @@
 # scd-call
 
-Desktop call-proxy agent supervisor over `call-client`: persists the opt-in flag in `sc-store`, ranks and probes call edge nodes (HRW SHA-256 order plus `/probe?bytes=65536` integrity/stall check), provisions/loads `call_client::IdentityStore`, runs `call_client::run_agent_session` with exponential backoff and `NetEvent` wake-up, exposes `call.state` and `call.*` RPCs, and supplies `state_label()` to `sc-netcheck`. Does not generate `device_id` (owned by `host/src/device.rs` in `call_device.json`), implement the underlying proxy protocol (`call-client`, overlaid in CI), or depend on Tauri.
+Desktop call-proxy agent supervisor over `call-client`: persists the opt-in flag in `sc-store`, ranks and probes call edge nodes (HRW SHA-256 order plus `/probe?bytes=65536` integrity/stall check), provisions/loads `call_client::IdentityStore`, runs `call_client::run_agent_session` with exponential backoff and `NetEvent` wake-up, exposes `call.state` and `call.*` RPCs, and supplies `state_label()` to `sc-netcheck`. Does not generate `device_id` (owned by `host/src/device.rs` in `call_device.json`) or implement the underlying proxy protocol (`call-client`, overlaid in CI).
 
 ## Wire it
 

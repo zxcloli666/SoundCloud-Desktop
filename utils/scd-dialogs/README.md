@@ -1,6 +1,6 @@
 # scd-dialogs
 
-Desktop native file and folder picker implementing `sc_app::FilePicker` over `rfd` (`xdg-portal`, `wayland`): supports open-file, open-files, open-folder, open-folders, and save-file dialogs, enforces single-dialog concurrency (`PickError::Busy`), sanitizes filter extensions, drops filters on folder pickers, and appends the first filter extension on save if missing. Does not register slices/RPCs, read or write user files, or depend on Tauri.
+Desktop native file and folder picker implementing `sc_app::FilePicker` over `rfd` (`xdg-portal`, `wayland`): supports open-file, open-files, open-folder, open-folders, and save-file dialogs, enforces single-dialog concurrency (`PickError::Busy`), sanitizes filter extensions, drops filters on folder pickers, and appends the first filter extension on save if missing. Does not register slices/RPCs or read/write user files.
 
 ## Wire it
 

@@ -2,7 +2,7 @@
 
 ## Storage
 
-Local chat data is a plain SQLite file. User-written fields are sealed per row, search runs over keyed token hashes. Picked by spike 0.D on 2026-10-20 (fallback B, SQLCipher failed, see below).
+Local chat data is a plain SQLite file. User-written fields are sealed per row, search runs over keyed token hashes. SQLite with per-row sealing is used instead of SQLCipher to avoid BoringSSL/OpenSSL symbol clashes (see below).
 
 ### Crates
 
@@ -60,21 +60,16 @@ wreq `prefix-symbols` renames BoringSSL only on Linux and Android, so it does no
 
 ### Checked targets
 
-Every desktop row is the real Tauri binary started with `--store-probe`: write, FTS search, delete, reopen, then a wreq request in the same process (TLS 1.3, HTTP/2), then reopen and check again.
+Verified across desktop and mobile targets with SQLite writes, FTS5 search, delete, reopen, and wreq requests (TLS 1.3, HTTP/2) in the same process:
 
-| Target | Build | Result |
+| Target | Notes | Result |
 |---|---|---|
-| Windows x64 | `pnpm tauri build` | ok, no VC++ runtime imports |
-| macOS arm64 | `pnpm tauri build --target aarch64-apple-darwin` | ok |
-| macOS x86_64 | cross from arm64, run under Rosetta | ok |
-| Linux amd64, arm64 | `pnpm tauri build` (.deb) | ok |
+| Windows x64 | Release build | ok, no VC++ runtime imports |
+| macOS arm64 | Release build | ok |
+| macOS x86_64 | Cross from arm64, run under Rosetta | ok |
+| Linux amd64, arm64 | Release build (`.deb`) | ok |
 | Flatpak | GNOME 49 manifest | ok |
-| AUR `soundcloud-bin` | .deb unpacked like the PKGBUILD on Arch | ok |
+| AUR `soundcloud-bin` | `.deb` unpacked like the PKGBUILD on Arch | ok |
 | Arch source build | `cargo build --release` with makepkg.conf flags | ok |
 | Android | cargo-ndk 4.1.2, API 24, arm64-v8a, armeabi-v7a, x86_64, x86 | cdylib links, needs only libc, libm, libdl, exports no sqlite3 or crypto symbol |
 | iOS | xcframework, ios-arm64 and arm64 + x86_64 simulator | store test passes in the simulator |
-
-CI runs (spike branch deleted after):
-- SQLCipher and the unflagged Linux exports: https://github.com/zxcloli666/SoundCloud-Desktop/actions/runs/39439666287
-- final config on every target: https://github.com/zxcloli666/SoundCloud-Desktop/actions/runs/39442572938
-- AUR bin on the final deb: https://github.com/zxcloli666/SoundCloud-Desktop/actions/runs/39443995204

@@ -1,6 +1,6 @@
 # scd-boot
 
-Desktop early-boot and shell support (no Tauri dependency): original environment snapshot/restore (`SavedEnv`), software-rendering flag persistence and pre-launch WebView2/WebKitGTK env setup, Linux GPU/Wayland/NVIDIA workarounds and `RLIMIT_NOFILE` raise, `/proc/self/fd` monitor, crash-safe WebView cache trash-rename and wipe, detached relaunch planner, UI scale/DPR zoom math, `render_mode.state` slice, and restart/DPR RPCs. Does not acquire `instance.lock` (`scd-instance`) or exit the process directly (`render_mode.restart` and `app.restart` emit `ShellCommand::Restart` for the shell).
+Desktop early-boot and shell support: original environment snapshot/restore (`SavedEnv`), software-rendering flag persistence and pre-launch WebView2/WebKitGTK env setup, Linux GPU/Wayland/NVIDIA workarounds and `RLIMIT_NOFILE` raise, `/proc/self/fd` monitor, crash-safe WebView cache trash-rename and wipe, detached relaunch planner, UI scale/DPR zoom math, `render_mode.state` slice, and restart/DPR RPCs. Does not acquire `instance.lock` (`scd-instance`) or exit the process directly (`render_mode.restart` and `app.restart` emit `ShellCommand::Restart` for the shell).
 
 ## Wire it
 

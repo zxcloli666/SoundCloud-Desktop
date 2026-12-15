@@ -1,0 +1,93 @@
+# Technical guide
+
+Developer reference for SoundCloud Desktop: stack, local setup, build, checks, packaging, and soak profiling. See [crates.md](crates.md) for the full workspace crate list.
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Native shell | Rust (`tao`, `wry`), `shell/native/` |
+| Frontend UI | React 19, Vite 8, TypeScript (`ui/`) |
+| State and host | Rust slices (`SoundCloud-Core`, `host/`) over loopback HTTP + WebSocket |
+| Audio | `rodio`, `symphonia`, `cpal` (Rust) |
+| Backend | Rust (`axum`, `sqlx`), PostgreSQL, NATS |
+| CI/CD | GitHub Actions (Windows, macOS, Linux, Flatpak, AUR) |
+| Linting | Biome, Clippy |
+
+## Requirements
+
+- **Node.js** 22+
+- **pnpm** 10+
+- **Rust** pinned in [rust-toolchain.toml](../rust-toolchain.toml) (installed automatically by `rustup`)
+
+## Local development
+
+### Quick start
+
+```bash
+git clone https://github.com/zxcloli666/SoundCloud-Desktop.git
+cd SoundCloud-Desktop
+(cd ui && pnpm install --frozen-lockfile && pnpm build)
+cargo run -p scd-shell-native --bin scd-native-dev
+```
+
+### Dev binaries and data directories
+
+- `cargo run -p scd-shell-native --bin scd-native-dev` starts the native `tao` + `wry` shell on a fresh temporary data directory and prints its path.
+- `cargo run -p scd-host --bin scd-host-dev` starts the host without a native window, prints `http://127.0.0.1:<port>/#t=<token>`, and serves until Ctrl-C. Open the URL in a browser; native window buttons return a `port` error there.
+- `cargo run -p scd-shell-native --bin soundcloud-desktop` runs the production shell against the real `com.soundcloud.desktop` app directories.
+- Pass `-- --data-dir <path>` to dev binaries to use a specific data directory instead of a temp dir (audio cache goes to `<path>/cache`).
+
+### HTTP/WS bridge and HMR
+
+- Each `#t=<token>` URL is one-time and expires after 2 minutes; after `/auth` succeeds, the session lives in an `HttpOnly; SameSite=Strict` cookie.
+- Both dev binaries serve `ui/dist` by default (`pnpm build` in `ui/`).
+- Set `SCD_DEV_UI=http://127.0.0.1:1420` with `pnpm dev` running in `ui/` to proxy UI requests (including Vite HMR) while keeping `/auth`, `/rpc`, `/ws`, and `/m/` on the Rust host. In dev proxy mode the CSP permits inline scripts for the React Refresh preamble.
+- Media and file routes live under `GET /m/<prefix>/<path>` (session cookie required, HTTP `Range` supported). Covers use `/m/img/<payload>`.
+- `/ws` also multiplexes binary streams. Send `{"type":"listen","streams":[..]}` to receive `{"type":"streams","ids":{name:id}}`; `unlisten` or closing the socket stops them. Each binary frame starts with a 1-byte stream id (`1..255`, per socket) followed by the payload. `player.spectrum` sends 64 little-endian `f32` values (256 bytes) at ~30 Hz and runs the analyser only while a socket listens. Unknown or out-of-scope stream names are omitted from `ids`.
+- Gaining main window focus refreshes the audio output device list in the host (`output.list`).
+
+### TypeScript RPC schema and SoundCloud-Core
+
+- Run `pnpm gen` inside `ui/` (or `sh scripts/gen-rpc-types.sh`) to regenerate `ui/src/core/gen/rpc.ts` from the Rust schema. CI fails when `rpc.ts` is stale.
+- Workspace dependencies pull shared crates from the `main` branch of [SoundCloud-Core](https://github.com/zxcloli666/SoundCloud-Core). For local co-development across both repos, add an untracked `[patch."https://github.com/zxcloli666/SoundCloud-Core"]` block pointing at `../Core`.
+
+## Production build
+
+```bash
+(cd ui && pnpm install --frozen-lockfile && pnpm build)
+cargo build --release -p scd-shell-native --locked
+```
+
+Output binary: `target/release/soundcloud-desktop` (Windows: `soundcloud-desktop.exe`). UI sourcemaps go to `ui/dist-maps/`.
+
+## Checks
+
+```bash
+(cd ui && pnpm build && pnpm check && pnpm test)
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+```
+
+## Packaging and Linux metadata
+
+- **Packaging CLI** (`installer/package/`, crate `scd-package`): builds `.app`/`.app.tar.gz`/styled DMG on macOS, `.deb`/`.rpm`/AppImage on Linux, `setup.exe`/WiX MSI on Windows, fetches Microsoft Evergreen `MicrosoftEdgeWebview2Setup.exe`, renders AppStream metainfo (native and Flatpak IDs), signs updater artifacts with `minisign`, and generates verified tag-pinned `latest.json`.
+- **Windows installer** (`installer/windows/`, crate `scd-installer-windows`): build `soundcloud-desktop.exe` (`-p scd-shell-native --bin soundcloud-desktop`) and `soundcloud-uninstall.exe` (`-p scd-installer-windows --bin soundcloud-uninstall`), place them into a staging directory as `soundcloud-desktop.exe` and `uninstall.exe`, and build `soundcloud-setup.exe` with `SCD_SETUP_PAYLOAD_DIR=<staging_dir>` (optional `SCD_SETUP_VERSION=<ver>`): `cargo build --release --locked -p scd-installer-windows --bin soundcloud-setup`. `build.rs` embeds the staging directory as a zstd tar archive.
+- **Linux AppStream metadata** (`installer/linux/com.soundcloud.desktop.metainfo.xml`): references the 4 PNG screenshots in `installer/linux/screenshots/` (`screenshot-home.png`, `screenshot-search.png`, `screenshot-library.png`, `screenshot-settings.png`) at `https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/<version>/screenshot-<name>.png`. Release builds upload those 4 PNGs alongside release assets.
+
+## Soak runs
+
+`node scripts/soak/run.mjs <mode> [options]` runs a real build against a stub API with a temporary data directory and samples CPU, memory, and WebView processes. Results go to `target/soak` unless `--out-dir` is set.
+
+- Modes:
+  - `active`: preview binary in headless Brave (`--preview-bin`)
+  - `tray` and `idle`: native shell (`--shell-bin`) hidden to tray or left idle
+  - `miniplayer`: native shell with the main window hidden and mini-player open (renders/sec, damage area, renders while paused; `--mini-mode game|normal`, `--mini-look compact|full`, `--pause <sec>`)
+  - `analyze`: charts from a CSV
+  - `diff-heaps`: heap diffing
+- Example:
+
+```bash
+node scripts/soak/run.mjs miniplayer --shell-bin target/debug/scd-native-dev --duration 600 --pause 60
+```
