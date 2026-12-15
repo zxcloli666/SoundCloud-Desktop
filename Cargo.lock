@@ -6500,6 +6500,7 @@ dependencies = [
  "scd-keychain",
  "scd-media-keys",
  "scd-miniplayer",
+ "scd-mobile-sync",
  "scd-native-ui",
  "scd-netprobe",
  "scd-notify",
@@ -6671,6 +6672,29 @@ dependencies = [
  "tempfile",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "scd-mobile-sync"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "ed25519-dalek",
+ "mlua",
+ "sc-api",
+ "sc-app",
+ "sc-rpc",
+ "serde",
+ "serde_json",
+ "tao",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "ts-rs",
+ "url",
+ "wry",
 ]
 
 [[package]]
@@ -6849,6 +6873,7 @@ dependencies = [
  "scd-hotkeys",
  "scd-http",
  "scd-miniplayer",
+ "scd-mobile-sync",
  "scd-native-ui",
  "scd-opener",
  "scd-paint",

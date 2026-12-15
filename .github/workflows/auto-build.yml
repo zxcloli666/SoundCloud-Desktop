@@ -280,6 +280,7 @@ jobs:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
           BOOSTY_BUNDLE_KEYS: ${{ secrets.BOOSTY_BUNDLE_KEYS }}
+          MOBILE_SYNC_BUNDLE_KEYS: ${{ secrets.MOBILE_SYNC_BUNDLE_KEYS }}
           LIBOPUS_STATIC: ${{ runner.os == 'Linux' && '1' || '' }}
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then

@@ -51,6 +51,7 @@ pub(crate) enum UserEvent {
     MiniPlayer(MiniPlayerEvent),
     OpenPayPage(OpenPayRequest),
     ClosePayPage(Option<u64>),
+    MobileSync(scd_mobile_sync::WindowCommand),
     #[cfg(target_os = "linux")]
     SetIcon(sc_app_icon::IconRgba),
     Quit,

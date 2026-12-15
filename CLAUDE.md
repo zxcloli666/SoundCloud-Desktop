@@ -33,3 +33,11 @@ Desktop/
 ## CSS
 
 - Пиши только `backdrop-filter`, без пары `-webkit-backdrop-filter`: префикс добавляет сборка. Если пара стоит в исходнике, LightningCSS выкидывает стандартное свойство, и в Chromium (WebView2, Brave) пропадает размытие. `pnpm check` падает на такой паре.
+
+## Mobile sync
+
+- Клиентский синк заблокированных мобильных действий (начиная с `like_track`) реализован в `utils/scd-mobile-sync`, подключен в `host/src/mobile_sync.rs` и `shell/native/src/lib.rs`, UI в `ui/src/sync/MobileSyncBanner.tsx` и `ui/src/sync/SyncStatusRow.tsx`.
+- В релизные сборки вшивается публичный ключ из GitHub secret `MOBILE_SYNC_BUNDLE_KEYS` (`kid:base64_pubkey,...`), в dev его можно переопределить через переменную окружения `MOBILE_SYNC_BUNDLE_KEYS`.
+- Исходник Lua-скрипта, списки хостов и автоматическая подпись при сборке Docker-образа живут в `Backend/api/mobile-sync/` (детали в `utils/scd-mobile-sync/README.md` и `Backend/api/mobile-sync/README.md`).
+- Домены, URL и имена cookies в Rust не хардкодятся, значения cookies в Lua и логи никогда не попадают.
+

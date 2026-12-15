@@ -98,6 +98,9 @@ impl Host {
         scd_voice_agent::bind(&app);
         crate::news::bind(&app);
         handles.tasks.push(crate::recap::bind(&app));
+        handles
+            .tasks
+            .push(crate::mobile_sync::bind(&app, handles.mobile_sync));
         handles.tasks.push(outputs::refresh_on_focus(&app));
         let ui = match dev_ui {
             Some(url) => Ui::dev(url),

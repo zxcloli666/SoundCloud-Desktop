@@ -844,6 +844,8 @@ export type MiniPlayerGameLook = "compact" | "full";
 export type MiniPlayerMode = "normal" | "game";
 export type MiniPlayerModeArgs = { mode: MiniPlayerMode, };
 export type MiniPlayerStatus = { open: boolean, mode: MiniPlayerMode, gameLook: MiniPlayerGameLook, gameAnimations: boolean, clickThrough: boolean, onTopAvailable: boolean, onTopUnavailableReason: string | null, };
+export type MobileSyncPhase = "idle" | "needs_consent" | "waiting_user" | "syncing" | "done" | "error";
+export type MobileSyncState = { phase: MobileSyncPhase, pending: number, synced: number, failed: number, allowManualDone: boolean, titleKey: string | null, promptKey: string | null, messageKey: string | null, error: string | null, };
 export type MobileView = { loaded: boolean, available: boolean, linked: boolean, relinkRequired: boolean, plan: string | null, planSeenAt: string | null, uqOptIn: boolean, uq: UqAccess, busy: boolean, };
 export type Moment = { second: number, total: number, counts: Array<ValueCount>, own?: string | null, };
 export type MomentCardView = { urn: string, title: string, artist: string, artistUrn: string | null, coverRaw: string | null, durationMs: number, startMs: number, lengthMs: number, hasVideo: boolean, waveformBars: Array<number>, loading: boolean, handed: boolean, failed: boolean, };
@@ -2266,6 +2268,10 @@ export type Methods = {
   "miniplayer.toggle": { args: null, out: MiniPlayerStatus };
   "miniplayer.toggle_click_through": { args: null, out: MiniPlayerStatus };
   "miniplayer.toggle_mode": { args: null, out: MiniPlayerStatus };
+  "mobile_sync.cancel": { args: null, out: MobileSyncState };
+  "mobile_sync.dismiss": { args: null, out: MobileSyncState };
+  "mobile_sync.done": { args: null, out: MobileSyncState };
+  "mobile_sync.start": { args: null, out: MobileSyncState };
   "netcheck.auto": { args: AutoCheckArgs, out: null };
   "netcheck.last": { args: null, out: NetReport | null };
   "netcheck.report_text": { args: ReportTextArgs | null, out: string };
@@ -3081,6 +3087,7 @@ export type Slices = {
   "chat.status": ChatState;
   "chat.storage": ChatStorage;
   "chat.toasts": Array<ChatToast>;
+  "desktop.mobile_sync": MobileSyncState;
   "diag.info": DiagInfo;
   "discord.status": DiscordStatus;
   "hotkeys.status": HotkeysStatus;

@@ -40,6 +40,7 @@ pub struct Handles {
     pub hotkeys: HotkeysHandle,
     pub media_keys: MediaKeysHandle,
     pub miniplayer: MiniPlayerHandle,
+    pub(crate) mobile_sync: crate::mobile_sync::Registered,
     pub notify: NotifyHandle,
     pub obs: ObsHandle,
     pub themes: ThemesHandle,

@@ -15,6 +15,7 @@ import { SelectionBar } from '../selection';
 import { SoundConsole } from '../sound/SoundConsole';
 import { StarMomentsHost } from '../star-moments';
 import { SuperlikeLimitHost } from '../superlike';
+import { MobileSyncBanner } from '../sync';
 import { TogetherHost } from '../together/TogetherPopover';
 import { UpdateChecker } from '../update';
 import { UploadTrackDialog } from '../upload';
@@ -53,6 +54,7 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
           <TogetherHost />
           <VoiceHost />
           <MobileLinkHost />
+          <MobileSyncBanner />
           <DropImportOverlay />
           <ProfileScope id="star-moments">
             <StarMomentsHost />
