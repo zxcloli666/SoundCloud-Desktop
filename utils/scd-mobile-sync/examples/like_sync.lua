@@ -1,14 +1,20 @@
 local BOOTSTRAP_URL = "https://api-mobile.soundcloud.com/robots.txt"
 local LIKE_CREATE_URL = "https://api-mobile.soundcloud.com/likes/tracks/create"
-local SUPPORTED_ACTIONS = { "like_track" }
+local LIKE_DELETE_URL = "https://api-mobile.soundcloud.com/likes/tracks/delete"
+local SUPPORTED_ACTIONS = { "like_track", "unlike_track" }
 local BATCH_SIZE = 20
 
 function describe(ctx)
   local sync = ctx.sync
   local by_action = sync and sync.pending_by_action
   local pending_likes = 0
-  if type(by_action) == "table" and type(by_action.like_track) == "number" then
-    pending_likes = by_action.like_track
+  if type(by_action) == "table" then
+    if type(by_action.like_track) == "number" then
+      pending_likes = pending_likes + by_action.like_track
+    end
+    if type(by_action.unlike_track) == "number" then
+      pending_likes = pending_likes + by_action.unlike_track
+    end
   end
   local linked = sync and sync.mobile_linked == true
   return {
@@ -37,8 +43,22 @@ local function extract_challenge_url(body)
   return nil
 end
 
-local function send_like(auth, track_urn)
-  local url = LIKE_CREATE_URL .. "?client_id=" .. urlencode(auth.client_id)
+local function endpoint_for_action(action_type)
+  if action_type == "unlike_track" then
+    return LIKE_DELETE_URL
+  end
+  if action_type == "like_track" then
+    return LIKE_CREATE_URL
+  end
+  return nil
+end
+
+local function send_like_action(auth, action_type, track_urn)
+  local base = endpoint_for_action(action_type)
+  if not base then
+    return { status = 0, headers = {}, body = "", error = "unsupported_action" }
+  end
+  local url = base .. "?client_id=" .. urlencode(auth.client_id)
   local body = json_encode({
     likes = { { target_urn = track_urn } },
   })
@@ -171,7 +191,7 @@ function run(ctx)
 
     for i = 1, #items do
       local item = items[i]
-      local res = send_like(auth, item.target_urn)
+      local res = send_like_action(auth, item.action_type, item.target_urn)
       if res.status == 403 then
         local challenge_url = extract_challenge_url(res.body)
         if challenge_url then
@@ -193,7 +213,7 @@ function run(ctx)
               detail = err,
             }
           end
-          res = send_like(auth, item.target_urn)
+          res = send_like_action(auth, item.action_type, item.target_urn)
         end
       end
 
