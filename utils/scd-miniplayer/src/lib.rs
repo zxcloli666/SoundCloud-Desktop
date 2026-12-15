@@ -12,8 +12,9 @@ mod theme;
 
 pub use controller::MiniPlayerController;
 pub use model::{
-    AbLoop, MiniPlayerAction, MiniPlayerGameLook, MiniPlayerMode, MiniPlayerModel, MiniTrack,
-    QualityBadge, RepeatMode, StatusLed, UpNextTrack, format_hotkey_caps,
+    AbLoop, BACKDROP_BLUR_MIN_ALPHA, MiniPlayerAction, MiniPlayerGameLook, MiniPlayerMode,
+    MiniPlayerModel, MiniTrack, QualityBadge, RepeatMode, StatusLed, UpNextTrack,
+    format_hotkey_caps,
 };
 pub use placement::{MonitorRect, PositionStore, fit_or_pull_back};
 pub use scene::{

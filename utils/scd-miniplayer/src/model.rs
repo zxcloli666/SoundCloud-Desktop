@@ -7,6 +7,8 @@ use scd_themes::look::LookSlice;
 
 use crate::slots::LayoutVariant;
 
+pub const BACKDROP_BLUR_MIN_ALPHA: f32 = 0.35;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RepeatMode {
     #[default]
@@ -137,9 +139,20 @@ impl MiniPlayerModel {
         if self.solid {
             return 1.0;
         }
-        let stock = self.stock_opacity.clamp(0.35, 1.0);
-        let raw = self.opacity.unwrap_or(stock).clamp(0.35, 1.0);
+        let stock = self.stock_opacity.clamp(0.0, 1.0);
+        let raw = self.opacity.unwrap_or(stock).clamp(0.0, 1.0);
         raw as f32
+    }
+
+    pub fn wants_backdrop_blur(&self) -> bool {
+        !self.solid && self.effective_alpha() >= BACKDROP_BLUR_MIN_ALPHA
+    }
+
+    pub fn chrome_fade(&self) -> f32 {
+        if self.solid {
+            return 1.0;
+        }
+        (self.effective_alpha() / BACKDROP_BLUR_MIN_ALPHA).clamp(0.0, 1.0)
     }
 }
 

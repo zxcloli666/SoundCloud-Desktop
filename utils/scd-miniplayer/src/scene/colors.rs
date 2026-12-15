@@ -1,6 +1,8 @@
 use scd_native_ui::ThemeTokens;
 use scd_paint::Color;
 
+use crate::model::BACKDROP_BLUR_MIN_ALPHA;
+
 pub(crate) struct DeckColors {
     pub chassis_top: Color,
     pub chassis_bot: Color,
@@ -46,16 +48,21 @@ pub(crate) struct DeckColors {
 
 impl DeckColors {
     pub(crate) fn from_tokens(tokens: &ThemeTokens, alpha: f32, solid: bool) -> Self {
-        let a = if solid { 1.0 } else { alpha.clamp(0.35, 1.0) };
-        if tokens.is_dark {
-            dark_colors(tokens, a, solid)
+        let a = if solid { 1.0 } else { alpha.clamp(0.0, 1.0) };
+        let fade = if solid {
+            1.0
         } else {
-            light_colors(tokens, a, solid)
+            (a / BACKDROP_BLUR_MIN_ALPHA).clamp(0.0, 1.0)
+        };
+        if tokens.is_dark {
+            dark_colors(tokens, a, fade, solid)
+        } else {
+            light_colors(tokens, a, fade, solid)
         }
     }
 }
 
-fn dark_colors(tokens: &ThemeTokens, a: f32, solid: bool) -> DeckColors {
+fn dark_colors(tokens: &ThemeTokens, a: f32, fade: f32, solid: bool) -> DeckColors {
     let p = tokens.paper;
     let top = Color::rgb(
         p.r.saturating_add(20),
@@ -77,11 +84,7 @@ fn dark_colors(tokens: &ThemeTokens, a: f32, solid: bool) -> DeckColors {
         p.g.saturating_add(5),
         p.b.saturating_add(8),
     );
-    let ct_alpha = if solid {
-        0.90
-    } else {
-        (a * 0.80).clamp(0.42, 0.72)
-    };
+    let ct_alpha = if solid { 0.90 } else { (a * 0.80).min(0.72) };
     DeckColors {
         chassis_top: top.with_alpha(if solid { 1.0 } else { (a * 0.975).min(0.98) }),
         chassis_bot: bot.with_alpha(if solid { 1.0 } else { (a * 1.075).min(0.99) }),
@@ -89,14 +92,14 @@ fn dark_colors(tokens: &ThemeTokens, a: f32, solid: bool) -> DeckColors {
         game_bot: g_bot.with_alpha(if solid { 1.0 } else { (a * 1.12).min(0.97) }),
         ct_top: g_top.with_alpha(ct_alpha * 0.92),
         ct_bot: g_bot.with_alpha(ct_alpha),
-        rim: Color::WHITE.with_alpha(0.14),
-        sheen: Color::WHITE.with_alpha(0.24),
+        rim: Color::WHITE.with_alpha(0.14 * fade),
+        sheen: Color::WHITE.with_alpha(0.24 * fade),
         ct_amber: Color::rgba(251, 191, 36, 158),
         ct_amber_fg: Color::rgb(252, 211, 77),
         ct_amber_bg: Color::rgba(251, 191, 36, 46),
         ct_amber_border: Color::rgba(251, 191, 36, 140),
-        bay_bg: Color::BLACK.with_alpha(0.34),
-        bay_border: Color::WHITE.with_alpha(0.08),
+        bay_bg: Color::BLACK.with_alpha(0.34 * fade),
+        bay_border: Color::WHITE.with_alpha(0.08 * fade),
         key_top: Color::WHITE.with_alpha(0.075),
         key_bot: Color::WHITE.with_alpha(0.03),
         key_border: Color::WHITE.with_alpha(0.10),
@@ -110,13 +113,13 @@ fn dark_colors(tokens: &ThemeTokens, a: f32, solid: bool) -> DeckColors {
         danger_bg: tokens.bad.with_alpha(0.16),
         danger_border: tokens.bad.with_alpha(0.38),
         danger_fg: tokens.bad,
-        divider: Color::WHITE.with_alpha(0.10),
+        divider: Color::WHITE.with_alpha(0.10 * fade),
         bar_idle: Color::WHITE.with_alpha(0.18),
         vol_seg_idle: Color::WHITE.with_alpha(0.14),
         vol_seg_on: Color::WHITE.with_alpha(0.82),
-        upnext_bg: Color::WHITE.with_alpha(0.045),
+        upnext_bg: Color::WHITE.with_alpha(0.045 * fade),
         upnext_hover: Color::WHITE.with_alpha(0.10),
-        upnext_border: Color::WHITE.with_alpha(0.08),
+        upnext_border: Color::WHITE.with_alpha(0.08 * fade),
         kbd_bg: Color::WHITE.with_alpha(0.12),
         kbd_border: Color::WHITE.with_alpha(0.24),
         kbd_fg: Color::WHITE.with_alpha(0.94),
@@ -126,13 +129,9 @@ fn dark_colors(tokens: &ThemeTokens, a: f32, solid: bool) -> DeckColors {
     }
 }
 
-fn light_colors(tokens: &ThemeTokens, a: f32, solid: bool) -> DeckColors {
+fn light_colors(tokens: &ThemeTokens, a: f32, fade: f32, solid: bool) -> DeckColors {
     let p = tokens.paper;
-    let ct_alpha = if solid {
-        0.90
-    } else {
-        (a * 0.80).clamp(0.55, 0.82)
-    };
+    let ct_alpha = if solid { 0.90 } else { (a * 0.80).min(0.82) };
     DeckColors {
         chassis_top: Color::WHITE.with_alpha(if solid { 1.0 } else { (a * 1.05).min(0.96) }),
         chassis_bot: p.with_alpha(if solid { 1.0 } else { (a * 1.10).min(0.98) }),
@@ -140,14 +139,14 @@ fn light_colors(tokens: &ThemeTokens, a: f32, solid: bool) -> DeckColors {
         game_bot: p.with_alpha(if solid { 1.0 } else { (a * 1.12).min(0.98) }),
         ct_top: Color::WHITE.with_alpha(ct_alpha),
         ct_bot: p.with_alpha(ct_alpha),
-        rim: tokens.accent.with_alpha(0.20),
-        sheen: Color::WHITE.with_alpha(0.90),
+        rim: tokens.accent.with_alpha(0.20 * fade),
+        sheen: Color::WHITE.with_alpha(0.90 * fade),
         ct_amber: Color::rgba(217, 119, 6, 178),
         ct_amber_fg: Color::rgb(180, 83, 9),
         ct_amber_bg: Color::rgba(245, 158, 11, 40),
         ct_amber_border: Color::rgba(217, 119, 6, 130),
-        bay_bg: tokens.ink.with_alpha(0.055),
-        bay_border: tokens.accent.with_alpha(0.16),
+        bay_bg: tokens.ink.with_alpha(0.055 * fade),
+        bay_border: tokens.accent.with_alpha(0.16 * fade),
         key_top: Color::WHITE.with_alpha(0.92),
         key_bot: p.with_alpha(0.84),
         key_border: tokens.accent.with_alpha(0.18),
@@ -161,13 +160,13 @@ fn light_colors(tokens: &ThemeTokens, a: f32, solid: bool) -> DeckColors {
         danger_bg: tokens.bad.with_alpha(0.14),
         danger_border: tokens.bad.with_alpha(0.36),
         danger_fg: tokens.bad,
-        divider: tokens.accent.with_alpha(0.15),
+        divider: tokens.accent.with_alpha(0.15 * fade),
         bar_idle: tokens.ink.with_alpha(0.16),
         vol_seg_idle: tokens.ink.with_alpha(0.14),
         vol_seg_on: tokens.ink.with_alpha(0.78),
-        upnext_bg: Color::WHITE.with_alpha(0.76),
+        upnext_bg: Color::WHITE.with_alpha(0.76 * fade),
         upnext_hover: tokens.accent.with_alpha(0.10),
-        upnext_border: tokens.accent.with_alpha(0.18),
+        upnext_border: tokens.accent.with_alpha(0.18 * fade),
         kbd_bg: tokens.ink.with_alpha(0.08),
         kbd_border: tokens.ink.with_alpha(0.22),
         kbd_fg: tokens.ink.with_alpha(0.90),

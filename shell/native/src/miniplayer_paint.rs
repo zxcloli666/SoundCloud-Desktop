@@ -52,6 +52,10 @@ impl MiniPlayerPaintState {
         self.render_count
     }
 
+    pub(crate) fn invalidate(&mut self) {
+        self.renderer.invalidate();
+    }
+
     pub(crate) fn active_theme(&self) -> Option<&LoadedMiniPlayerTheme> {
         self.active_theme.as_ref()
     }

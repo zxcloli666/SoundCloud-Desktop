@@ -200,17 +200,18 @@ impl MiniPlayerState {
         let metrics =
             resolve_window_metrics(&initial_model, active_theme.as_ref().map(|t| &t.theme));
         let solid = initial_model.solid;
+        let alpha = initial_model.effective_alpha();
         if self.surface.is_none() {
             self.paint.ensure_covers(host, runtime);
             let Some(surface) =
-                create_miniplayer_surface(target, proxy, host, status.mode, metrics, solid)
+                create_miniplayer_surface(target, proxy, host, status.mode, metrics, solid, alpha)
             else {
                 return;
             };
             self.track = SurfaceTrack {
                 mode: status.mode,
                 look: status.game_look,
-                material: surface_material_for(solid, metrics.material),
+                material: surface_material_for(solid, alpha, metrics.material),
                 click_through: false,
                 metrics,
             };
@@ -227,7 +228,7 @@ impl MiniPlayerState {
             self.last_anchor.rect = host.tray().icon_rect();
         }
         if let Some(surface) = self.surface.as_mut() {
-            sync_surface_props(
+            let _ = sync_surface_props(
                 surface,
                 &mut self.positions,
                 &self.last_anchor,
@@ -236,6 +237,7 @@ impl MiniPlayerState {
                 status.game_look,
                 metrics,
                 solid,
+                alpha,
                 status.click_through,
                 true,
             );

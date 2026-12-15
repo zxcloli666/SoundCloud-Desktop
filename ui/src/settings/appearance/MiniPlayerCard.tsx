@@ -92,7 +92,12 @@ export const MiniPlayerCard = memo(function MiniPlayerCard() {
           <div className="ap-mini-checker" aria-hidden="true">
             <div
               className={solid ? 'ap-mini-box is-solid' : 'ap-mini-box'}
-              style={{ background: `rgb(var(--surface) / ${solid ? 1 : alpha})` }}
+              style={{
+                background: `rgb(var(--surface) / ${solid ? 1 : alpha})`,
+                borderColor: solid
+                  ? undefined
+                  : `rgb(var(--ink) / ${(0.14 * Math.min(1, alpha / 0.35)).toFixed(3)})`,
+              }}
             >
               <span className="ap-mini-art" />
               <span className="ap-mini-lines">

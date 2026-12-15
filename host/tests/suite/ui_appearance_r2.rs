@@ -64,7 +64,7 @@ async fn wallpaper_search_debounce_flags_custom_font_and_meta() {
     for font in meta["fonts"].as_array().unwrap() {
         assert!(font["family"].as_str().unwrap().contains("sans-serif"));
     }
-    assert_eq!(meta["miniPlayerOpacity"]["min"], json!(0.35));
+    assert_eq!(meta["miniPlayerOpacity"]["min"], json!(0.0));
     assert_eq!(meta["miniPlayerOpacity"]["step"], json!(0.01));
     assert_eq!(meta["miniPlayerOpacity"]["default"], json!(0.55));
     assert_eq!(meta["deckCoverOpacity"]["default"], json!(1.0));

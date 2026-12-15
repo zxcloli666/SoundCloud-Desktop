@@ -65,7 +65,7 @@ async fn patch_validates_clamps_and_updates_slice() {
             "wallpaperRotationNames": [" a.jpg ", "a.jpg", "", "b.jpg"],
             "wallpaperRotationMinutes": 7,
             "uiScale": 94,
-            "miniPlayerOpacity": 0.01,
+            "miniPlayerOpacity": -0.2,
             "deckCoverOpacity": -1,
             "wallhavenApiKey": "  key ",
             "customFontName": "  My \"Font\"  (x) ",
@@ -83,7 +83,7 @@ async fn patch_validates_clamps_and_updates_slice() {
     assert_eq!(next.wallpaper_rotation_names, ["a.jpg", "b.jpg"]);
     assert_eq!(next.wallpaper_rotation_minutes, 15);
     assert_eq!(next.ui_scale, 90);
-    assert_eq!(next.mini_player_opacity, Some(0.1));
+    assert_eq!(next.mini_player_opacity, Some(0.0));
     assert_eq!(next.deck_cover_opacity, 0.0);
     assert!(next.wallhaven_api_key_set);
     assert_eq!(handle.wallhaven_api_key().unwrap().unwrap().as_str(), "key");
