@@ -32,6 +32,7 @@ function sceneOf(item: EffectScene): EffectVisualScene {
   return {
     reverb: item.reverb,
     room: item.room,
+    warmth: item.warmth,
     eightD: item.eightD,
     eightDHz: item.eightDHz,
     bassDb: item.bassDb,
@@ -50,6 +51,7 @@ export const EffectTiles = memo(function EffectTiles({
   const active = useSlice('sound.effects', (s) => s?.active ?? 'off');
   const reverb = useSlice('sound.effects', (s) => s?.reverb ?? 0);
   const room = useSlice('sound.effects', (s) => s?.room ?? 0.5);
+  const warmth = useSlice('sound.effects', (s) => s?.warmth ?? 0.55);
   const eightD = useSlice('sound.effects', (s) => s?.eightD ?? false);
   const eightDHz = useSlice('sound.effects', (s) => s?.eightDHz ?? 0.15);
   const bassDb = useSlice('sound.effects', (s) => s?.bassDb ?? 0);
@@ -58,9 +60,9 @@ export const EffectTiles = memo(function EffectTiles({
   const scenes = useMemo(() => {
     const map = new Map<EffectPreset, EffectVisualScene>();
     for (const item of catalog) map.set(item.preset, sceneOf(item));
-    map.set('custom', { reverb, room, eightD, eightDHz, bassDb, rate: 1 });
+    map.set('custom', { reverb, room, warmth, eightD, eightDHz, bassDb, rate: 1 });
     return map;
-  }, [catalog, reverb, room, eightD, eightDHz, bassDb]);
+  }, [catalog, reverb, room, warmth, eightD, eightDHz, bassDb]);
 
   const pick = (id: EffectPreset) => {
     const allowed = !locked || id === 'off';

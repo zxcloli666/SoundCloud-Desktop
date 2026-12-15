@@ -94,9 +94,21 @@ async fn the_sound_panel_shows_readouts_ranges_and_sleep_choices() {
     assert_eq!(panel["rate"]["changed"], false);
     assert_eq!(panel["rate"]["min"], 0.5);
     assert_eq!(panel["rate"]["max"], 2.0);
-    assert_eq!(panel["rate"]["step"], 0.05);
+    assert_eq!(panel["rate"]["step"], 0.01);
+    assert_eq!(
+        panel["speedPresets"],
+        json!([
+            { "rate": 0.75, "text": "0.75x" },
+            { "rate": 0.9, "text": "0.9x" },
+            { "rate": 1.0, "text": "1x" },
+            { "rate": 1.1, "text": "1.1x" },
+            { "rate": 1.25, "text": "1.25x" },
+            { "rate": 1.5, "text": "1.5x" },
+        ])
+    );
     assert_eq!(panel["sleepMinutes"], json!([15, 30, 45, 60]));
     assert_eq!(panel["fx"]["room"], "50%");
+    assert_eq!(panel["fx"]["warmth"], "55%");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

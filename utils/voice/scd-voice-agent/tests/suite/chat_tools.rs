@@ -142,7 +142,7 @@ fn registry_has_stable_unique_4b_tools_with_valid_schemas_and_64_cap() {
             assert!(spec.args.properties.contains_key(req), "{}", spec.name);
         }
     }
-    assert_eq!(all_tool_targets().len(), 54);
+    assert_eq!(all_tool_targets().len(), 55);
 
     let names: Vec<&'static str> = (0..70)
         .map(|n| -> &'static str { Box::leak(format!("t_{n}").into_boxed_str()) })

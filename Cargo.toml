@@ -58,6 +58,12 @@ panic = "unwind"
 [profile.dev.package.signalsmith-stretch]
 opt-level = 3
 
+[profile.dev.package.rustfft]
+opt-level = 3
+
+[profile.dev.package.num-complex]
+opt-level = 3
+
 [profile.dev.package.sonora]
 opt-level = 2
 

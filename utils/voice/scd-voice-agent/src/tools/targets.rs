@@ -37,7 +37,7 @@ pub const TOOL_TARGETS: [&str; 36] = [
     "rooms.set_public",
 ];
 
-pub const EXTRA_TOOL_TARGETS: [&str; 16] = [
+pub const EXTRA_TOOL_TARGETS: [&str; 17] = [
     "miniplayer.close",
     "miniplayer.open",
     "miniplayer.set_click_through",
@@ -54,6 +54,7 @@ pub const EXTRA_TOOL_TARGETS: [&str; 16] = [
     "sound.apply_eq_preset",
     "sound.select_effect",
     "sound.set_eq_enabled",
+    "sound.set_fx",
 ];
 
 pub const VOICE_TOOL_TARGETS: [&str; 2] = ["voice.patch", "voice.ui_answer"];

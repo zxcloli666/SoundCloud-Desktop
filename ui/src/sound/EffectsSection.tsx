@@ -35,6 +35,7 @@ const LiveEffect = memo(function LiveEffect({ locked }: { locked: boolean }) {
   const enabled = useSlice('sound.effects', (s) => s?.enabled ?? false);
   const reverb = useSlice('sound.effects', (s) => s?.reverb ?? 0);
   const room = useSlice('sound.effects', (s) => s?.room ?? 0.5);
+  const warmth = useSlice('sound.effects', (s) => s?.warmth ?? 0.55);
   const eightD = useSlice('sound.effects', (s) => s?.eightD ?? false);
   const eightDHz = useSlice('sound.effects', (s) => s?.eightDHz ?? 0.15);
   const bassDb = useSlice('sound.effects', (s) => s?.bassDb ?? 0);
@@ -42,8 +43,8 @@ const LiveEffect = memo(function LiveEffect({ locked }: { locked: boolean }) {
 
   const scene = useMemo<EffectVisualScene>(() => {
     if (locked) return TEASER_EFFECT_SCENE;
-    return enabled ? { reverb, room, eightD, eightDHz, bassDb, rate } : QUIET_EFFECT_SCENE;
-  }, [locked, enabled, reverb, room, eightD, eightDHz, bassDb, rate]);
+    return enabled ? { reverb, room, warmth, eightD, eightDHz, bassDb, rate } : QUIET_EFFECT_SCENE;
+  }, [locked, enabled, reverb, room, warmth, eightD, eightDHz, bassDb, rate]);
 
   return (
     <div data-ui="sound-live" className="sound-live">
