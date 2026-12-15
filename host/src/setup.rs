@@ -134,9 +134,7 @@ impl Setup {
                 ..PaySetup::default()
             },
             mobile_sync: MobileSyncSetup {
-                keys: option_env!("MOBILE_SYNC_BUNDLE_KEYS")
-                    .unwrap_or_default()
-                    .to_owned(),
+                keys: mobile_sync_bundle_keys(),
                 ..MobileSyncSetup::default()
             },
             themes: ThemesConfig::system(),
@@ -175,9 +173,7 @@ impl Setup {
                 ..PaySetup::default()
             },
             mobile_sync: MobileSyncSetup {
-                keys: option_env!("MOBILE_SYNC_BUNDLE_KEYS")
-                    .unwrap_or_default()
-                    .to_owned(),
+                keys: mobile_sync_bundle_keys(),
                 ..MobileSyncSetup::default()
             },
             ..Self::with_dirs(
@@ -302,6 +298,24 @@ impl Setup {
             lock: None,
         }
     }
+}
+
+const DEFAULT_MOBILE_SYNC_BUNDLE_KEYS: &str = "k1:N14IMVSynD3jKbEqgauNbSLOPU3eGcUMB0yfog2CNuc=";
+
+fn mobile_sync_bundle_keys() -> String {
+    if let Ok(keys) = std::env::var("MOBILE_SYNC_BUNDLE_KEYS") {
+        let trimmed = keys.trim();
+        if !trimmed.is_empty() {
+            return trimmed.to_owned();
+        }
+    }
+    if let Some(keys) = option_env!("MOBILE_SYNC_BUNDLE_KEYS") {
+        let trimmed = keys.trim();
+        if !trimmed.is_empty() {
+            return trimmed.to_owned();
+        }
+    }
+    DEFAULT_MOBILE_SYNC_BUNDLE_KEYS.to_owned()
 }
 
 fn chat_reset_dirs(dir: &std::path::Path) -> Vec<PathBuf> {

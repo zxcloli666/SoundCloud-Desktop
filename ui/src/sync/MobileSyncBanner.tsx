@@ -10,6 +10,7 @@ function sameMobileSync(a: MobileSyncState | null, b: MobileSyncState | null): b
   if (!a || !b) return false;
   return (
     a.phase === b.phase &&
+    a.canStart === b.canStart &&
     a.pending === b.pending &&
     a.synced === b.synced &&
     a.failed === b.failed &&

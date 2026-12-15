@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { rpc } from '../core';
+import { rpc, useSlice } from '../core';
 import type { ActivityItem } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
 import { navigate } from '../router';
@@ -97,6 +97,10 @@ function SyncJobCard({ item, onClose }: { item: ActivityItem; onClose: () => voi
   const t = useT();
   const snap = useSyncSnap();
   const copy = useSyncCopy(snap);
+  const mobileCanStart = useSlice('desktop.mobile_sync', (s) =>
+    Boolean(s?.canStart || s?.phase === 'needs_consent'),
+  );
+  const canStartMobileSync = mobileCanStart && copy.state !== 'relogin';
   const title =
     copy.state === 'delayed'
       ? t('activitySyncWaiting')
@@ -131,7 +135,20 @@ function SyncJobCard({ item, onClose }: { item: ActivityItem; onClose: () => voi
           <span className="sh-act-job__title">{title}</span>
         </span>
         <span className="sh-act-job__meta">
-          {copy.action ? (
+          {canStartMobileSync ? (
+            <Button
+              variant="primary"
+              size="xs"
+              pill
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+                void rpc('mobile_sync.start').catch(() => {});
+              }}
+            >
+              {t('syncMobileStart')}
+            </Button>
+          ) : copy.action ? (
             <Button
               variant="warn"
               size="xs"
