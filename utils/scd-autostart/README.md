@@ -1,6 +1,6 @@
 # scd-autostart
 
-Desktop login autostart manager across macOS LaunchAgent, Windows HKCU Run registry, Linux XDG autostart `.desktop`, and Flatpak Background Portal: persists `start_minimized` and `portal_enabled` in `sc-store`, tracks `tray_available`, computes `starts_hidden()`, and exposes `autostart.state` and `autostart.*` RPCs. Does not hide windows, manage the tray (`scd-tray`), or depend on Tauri.
+Desktop login autostart manager across macOS LaunchAgent, Windows HKCU Run registry, Linux XDG autostart `.desktop`, and Flatpak Background Portal: persists `start_minimized` and `portal_enabled` in `sc-store`, tracks `tray_available`, computes `starts_hidden()`, and exposes `autostart.state` and `autostart.*` RPCs. Does not hide windows or manage the tray (`scd-tray`).
 
 ## Wire it
 

@@ -1,6 +1,6 @@
 # scd-app-icon
 
-Desktop OS drivers implementing `sc_app_icon::AppIconDriver` to change or reset the app icon across the macOS Dock, Windows taskbar/window/shortcuts, and Linux hicolor icon theme. Does not own presets, icon persistence, slices, or RPCs (`sc-app-icon` owns those) and does not depend on Tauri.
+Desktop OS drivers implementing `sc_app_icon::AppIconDriver` to change or reset the app icon across the macOS Dock, Windows taskbar/window/shortcuts, and Linux hicolor icon theme. Does not own presets, icon persistence, slices, or RPCs (`sc-app-icon` owns those).
 
 ## Wire it
 

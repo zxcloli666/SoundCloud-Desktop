@@ -1,6 +1,6 @@
 # scd-badge
 
-Desktop unread/mention badge driver implementing `sc_notify::Badge` for the macOS Dock tile, Windows taskbar overlay icon (`ITaskbarList3`), and Linux Unity `LauncherEntry` D-Bus signal, with duplicate-state filtering. Does not compute unread counts (`sc-chat-app`, `sc-notify`), register slices/RPCs, or depend on Tauri.
+Desktop unread/mention badge driver implementing `sc_notify::Badge` for the macOS Dock tile, Windows taskbar overlay icon (`ITaskbarList3`), and Linux Unity `LauncherEntry` D-Bus signal, with duplicate-state filtering. Does not compute unread counts (`sc-chat-app`, `sc-notify`) or register slices/RPCs.
 
 ## Wire it
 

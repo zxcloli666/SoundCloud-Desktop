@@ -1,6 +1,6 @@
 # scd-diag
 
-Desktop diagnostics helpers paired with `sc-diag-app` (no Tauri dependency): detects the OS version string (`os_version()`), maps `scd_updater::InstallKind` to its label (`install_label()`), constructs `sc_diag_app::AppMeta` (`app_meta()`), and registers desktop log/report reveal RPCs routed through `scd-opener`. Does not write logs, queue errors, build diagnostic bundles, or own slices/docs (`sc-diag-app` owns those).
+Desktop diagnostics helpers paired with `sc-diag-app`: detects the OS version string (`os_version()`), maps `scd_updater::InstallKind` to its label (`install_label()`), constructs `sc_diag_app::AppMeta` (`app_meta()`), and registers desktop log/report reveal RPCs routed through `scd-opener`. Does not write logs, queue errors, build diagnostic bundles, or own slices/docs (`sc-diag-app` owns those).
 
 ## Wire it
 

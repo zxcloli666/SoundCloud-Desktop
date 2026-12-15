@@ -1,6 +1,6 @@
 # scd-first-run
 
-Native first-run setup dialogs rendered with `scd-paint`, `scd-surface`, and `scd-native-ui::dialog` across all 7 locales: macOS "Move to Applications" (DMG, `~/Downloads`, and App Translocation detection, copy, quarantine removal, admin fallback, relaunch, and DMG eject), Linux AppImage desktop integration (`soundcloud-desktop.desktop` and icon install plus automatic `Exec=` refresh when the AppImage moves), and `first-run.json` opt-out preferences. Does not touch `sc-store` or depend on Tauri.
+Native first-run setup dialogs rendered with `scd-paint`, `scd-surface`, and `scd-native-ui::dialog` across all 7 locales: macOS "Move to Applications" (DMG, `~/Downloads`, and App Translocation detection, copy, quarantine removal, admin fallback, relaunch, and DMG eject), Linux AppImage desktop integration (`soundcloud-desktop.desktop` and icon install plus automatic `Exec=` refresh when the AppImage moves), and `first-run.json` opt-out preferences. Does not touch `sc-store`.
 
 ## Wire it
 

@@ -1,6 +1,6 @@
 # scd-notify
 
-Desktop OS notification delivery implementing `sc_notify::Notifier` across macOS `UNUserNotificationCenter`, Windows WinRT toast notifications, and Linux `org.freedesktop.Notifications` D-Bus, with sound presets, replacement/grouping, and click callbacks. Does not decide when alerts fire (`sc-notify`, `sc-library`, `sc-chat-app`), register slices/RPCs, or depend on Tauri.
+Desktop OS notification delivery implementing `sc_notify::Notifier` across macOS `UNUserNotificationCenter`, Windows WinRT toast notifications, and Linux `org.freedesktop.Notifications` D-Bus, with sound presets, replacement/grouping, and click callbacks. Does not decide when alerts fire (`sc-notify`, `sc-library`, `sc-chat-app`) or register slices/RPCs.
 
 ## Wire it
 
