@@ -2,7 +2,7 @@ use std::time::Instant;
 
 use crate::event::{Event, State, TurnEvent};
 use crate::machine::{Core, Phase};
-use crate::plan::{Plan, voiced};
+use crate::plan::Plan;
 use crate::sentences::{LONGEST, LONGEST_SERVED, Splitter};
 use crate::{models, voices};
 
@@ -39,17 +39,17 @@ impl Core {
     }
 
     fn open_turn(&mut self, id: String, speak: bool) {
-        let step = self
+        let waiting = self
             .plan
             .as_ref()
-            .filter(|plan| plan.waiting.as_deref() == Some(id.as_str()) && !plan.hushed);
-        let Some(source) = step.map(|plan| plan.origin.source) else {
+            .is_some_and(|plan| plan.waiting.as_deref() == Some(id.as_str()) && !plan.hushed);
+        if !waiting {
             return self.emit(Event::Cancelled(TurnEvent { id }));
-        };
+        }
         if let Some(plan) = self.plan.as_mut() {
             plan.chatted = true;
         }
-        let speak = speak && self.config.speak.replies && voiced(source);
+        let speak = speak && self.config.speak.replies;
         let least = self.opening();
         let longest = self.longest();
         self.turn = Some(Turn {

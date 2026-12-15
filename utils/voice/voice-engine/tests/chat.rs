@@ -433,14 +433,34 @@ fn a_turn_for_a_step_that_is_gone_is_refused() {
 }
 
 #[test]
-fn a_typed_turn_is_not_voiced() {
+fn a_typed_turn_is_voiced() {
     let (rig, said) = speaking(timing());
     let id = asked(&rig, Source::Typed);
     stream(&rig, &id, &["Привет! Это ответ на набранный текст."]);
+    rig.expect_state(State::Speaking);
     rig.done(&id, "");
     rig.expect_state(State::Idle);
-    assert!(said.list().is_empty());
-    assert_eq!(streams(&rig), 0);
+    assert_eq!(
+        said.list(),
+        vec!["Привет!", "Это ответ на набранный текст."]
+    );
+    assert_eq!(streams(&rig), 1);
+    assert_eq!(
+        rig.heard.voiced(),
+        length("Привет!") + length("Это ответ на набранный текст.")
+    );
+}
+
+#[test]
+fn a_typed_plain_command_is_voiced() {
+    let (rig, said) = speaking(timing());
+    let id = asked(&rig, Source::Typed);
+    rig.done(&id, "Готово.");
+    rig.expect_state(State::Speaking);
+    rig.expect_state(State::Idle);
+    assert_eq!(said.list(), vec!["Готово."]);
+    assert_eq!(streams(&rig), 1);
+    assert_eq!(rig.heard.voiced(), length("Готово."));
 }
 
 #[test]
