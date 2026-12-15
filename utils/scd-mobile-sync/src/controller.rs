@@ -184,14 +184,32 @@ impl Controller {
         };
         let mut inner = self.inner.lock().await;
         inner.trigger = Some(trigger.clone());
-        if !trigger.should_prompt || now < dismissed_until {
-            if self.slice.get().phase == Phase::NeedsConsent {
+        if !trigger.should_prompt {
+            let cur = self.slice.get();
+            if cur.phase == Phase::NeedsConsent || cur.can_start {
                 self.slice.set(MobileSyncState::default());
             }
             return self.slice.get();
         }
+        if now < dismissed_until {
+            let next = MobileSyncState {
+                phase: Phase::Idle,
+                can_start: true,
+                pending: snapshot.pending_total,
+                synced: 0,
+                failed: 0,
+                allow_manual_done: false,
+                title_key: trigger.title_key,
+                prompt_key: trigger.prompt_key,
+                message_key: None,
+                error: None,
+            };
+            self.slice.set(next.clone());
+            return next;
+        }
         let next = MobileSyncState {
             phase: Phase::NeedsConsent,
+            can_start: true,
             pending: snapshot.pending_total,
             synced: 0,
             failed: 0,
@@ -237,6 +255,7 @@ impl Controller {
         self.cancel.store(false, Ordering::Relaxed);
         let starting = MobileSyncState {
             phase: Phase::Syncing,
+            can_start: false,
             pending: self.slice.get().pending,
             synced: 0,
             failed: 0,
@@ -309,27 +328,39 @@ impl Controller {
 
         let mut next = self.slice.get();
         next.allow_manual_done = false;
+        let can_retry = self
+            .inner
+            .lock()
+            .await
+            .trigger
+            .as_ref()
+            .is_some_and(|t| t.should_prompt);
         match outcome {
             Ok(Ok(summary)) => {
                 next.synced = summary.synced;
                 next.failed = summary.failed;
-                next.phase = if summary.status == "cancelled" {
-                    Phase::Idle
+                if summary.status == "cancelled" {
+                    next.phase = Phase::Idle;
+                    next.can_start = can_retry;
                 } else {
-                    Phase::Done
-                };
+                    next.phase = Phase::Done;
+                    next.can_start = false;
+                }
                 next.error = None;
             }
             Ok(Err(RunError::Cancelled)) => {
                 next.phase = Phase::Idle;
+                next.can_start = can_retry;
                 next.error = None;
             }
             Ok(Err(error)) => {
                 next.phase = Phase::Error;
+                next.can_start = true;
                 next.error = Some(error.code().to_owned());
             }
             Err(_) => {
                 next.phase = Phase::Error;
+                next.can_start = true;
                 next.error = Some("worker_panicked".to_owned());
             }
         }
@@ -360,7 +391,21 @@ impl Controller {
             .map(|t| t.cooldown_sec as i64)
             .unwrap_or(900);
         inner.dismissed_until = unix_now() + cooldown;
-        let next = MobileSyncState::default();
+        let prev = self.slice.get();
+        let keep_manual = matches!(prev.phase, Phase::NeedsConsent | Phase::Error)
+            || (prev.can_start && prev.phase != Phase::Done);
+        let next = if keep_manual {
+            MobileSyncState {
+                phase: Phase::Idle,
+                can_start: true,
+                pending: prev.pending,
+                title_key: prev.title_key,
+                prompt_key: prev.prompt_key,
+                ..MobileSyncState::default()
+            }
+        } else {
+            MobileSyncState::default()
+        };
         self.slice.set(next.clone());
         next
     }

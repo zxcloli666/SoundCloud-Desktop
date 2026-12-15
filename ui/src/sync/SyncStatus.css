@@ -281,6 +281,13 @@
   color: rgb(var(--ink) / 0.56);
 }
 
+.sync-pop__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid rgb(var(--ink) / 0.08);
+}
+
 html[data-scheme="white"] .sync-badge.is-delayed,
 html[data-scheme="white"] .sync-badge.is-failed {
   border-color: rgb(180 115 10 / 0.26);

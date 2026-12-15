@@ -222,16 +222,21 @@ async fn controller_prompts_respects_dismiss_and_completes_on_start() {
     };
     let prompted = controller.evaluate_snapshot(snap.clone()).await;
     assert_eq!(prompted.phase, Phase::NeedsConsent);
+    assert!(prompted.can_start);
     assert_eq!(prompted.pending, 1);
 
     let dismissed = controller.dismiss().await;
     assert_eq!(dismissed.phase, Phase::Idle);
+    assert!(dismissed.can_start);
+    assert_eq!(dismissed.pending, 1);
 
     let suppressed = controller.evaluate_snapshot(snap).await;
     assert_eq!(suppressed.phase, Phase::Idle);
+    assert!(suppressed.can_start);
 
     let started = controller.start().await.unwrap();
     assert_eq!(started.phase, Phase::Syncing);
+    assert!(!started.can_start);
 
     for _ in 0..40 {
         if controller.current().phase == Phase::Done {

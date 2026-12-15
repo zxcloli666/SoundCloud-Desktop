@@ -8,11 +8,13 @@ import { useSyncCopy, useSyncSnap } from './syncCopy';
 export const SyncStatusRow = memo(function SyncStatusRow() {
   const t = useT();
   const snap = useSyncSnap();
-  const mobileSyncPhase = useSlice('desktop.mobile_sync', (s) => s?.phase ?? 'idle');
+  const mobileCanStart = useSlice('desktop.mobile_sync', (s) =>
+    Boolean(s?.canStart || s?.phase === 'needs_consent'),
+  );
   const { state, hint, items, action } = useSyncCopy(snap);
   if (!snap.hasStatus) return null;
 
-  const canStartMobileSync = mobileSyncPhase === 'needs_consent' && state !== 'relogin';
+  const canStartMobileSync = mobileCanStart && state !== 'relogin';
 
   if (state === 'synced') {
     return (

@@ -1,10 +1,11 @@
 import { memo, useRef, useState } from 'react';
-import { useSlice } from '../core';
+import { rpc, useSlice } from '../core';
 import type { SyncActionKind, SyncPhase } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import {
   AlertCircleIcon,
+  Button,
   CheckIcon,
   ClockIcon,
   HeartIcon,
@@ -79,7 +80,13 @@ export const SyncBreakdownPills = memo(function SyncBreakdownPills({
   );
 });
 
-function SyncDetailsPopover({ copy }: { copy: SyncCopy }) {
+function SyncDetailsPopover({ copy, onClose }: { copy: SyncCopy; onClose: () => void }) {
+  const t = useT();
+  const mobileCanStart = useSlice('desktop.mobile_sync', (s) =>
+    Boolean(s?.canStart || s?.phase === 'needs_consent'),
+  );
+  const canStartMobileSync = mobileCanStart && copy.state !== 'relogin';
+
   return (
     <div className="sync-pop">
       {copy.connectedNote && (
@@ -101,6 +108,21 @@ function SyncDetailsPopover({ copy }: { copy: SyncCopy }) {
             </li>
           ))}
         </ul>
+      )}
+      {canStartMobileSync && (
+        <div className="sync-pop__foot">
+          <Button
+            variant="primary"
+            size="xs"
+            pill
+            onClick={() => {
+              onClose();
+              void rpc('mobile_sync.start').catch(() => {});
+            }}
+          >
+            {t('syncMobileStart')}
+          </Button>
+        </div>
       )}
     </div>
   );
@@ -164,7 +186,7 @@ export const SyncStatusBadge = memo(function SyncStatusBadge({
           ariaLabel={t('syncTitle')}
           onClose={() => setOpen(false)}
         >
-          <SyncDetailsPopover copy={copy} />
+          <SyncDetailsPopover copy={copy} onClose={() => setOpen(false)} />
         </Menu>
       </>
     );

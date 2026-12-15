@@ -21,6 +21,7 @@ pub enum Phase {
 #[serde(rename_all = "camelCase")]
 pub struct MobileSyncState {
     pub phase: Phase,
+    pub can_start: bool,
     pub pending: u32,
     pub synced: u32,
     pub failed: u32,
