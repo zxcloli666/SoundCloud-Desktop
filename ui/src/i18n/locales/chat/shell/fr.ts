@@ -29,6 +29,7 @@ export const chatShellFr = {
   chPrevImage: 'Photo',
   chPrevDeleted: 'Message supprimé',
   chPrevLocked: "S'ouvre après confirmation de cet appareil",
+  chPrevKeyUnavailable: 'En attente de la clé de chiffrement',
   chPrevUnknown: "Mettez l'app à jour pour voir ceci",
   chEmptyAll: "Aucun chat pour l'instant",
   chEmptyDirect: 'Aucun chat privé',

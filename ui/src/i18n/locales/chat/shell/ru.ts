@@ -29,6 +29,7 @@ export const chatShellRu = {
   chPrevImage: 'Фото',
   chPrevDeleted: 'Сообщение удалено',
   chPrevLocked: 'Откроется после подтверждения',
+  chPrevKeyUnavailable: 'Ожидание ключа шифрования',
   chPrevUnknown: 'Обновите приложение, чтобы увидеть',
   chEmptyAll: 'Пока нет чатов',
   chEmptyDirect: 'Нет личных чатов',

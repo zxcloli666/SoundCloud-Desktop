@@ -47,6 +47,7 @@ export const chatThreadFr = {
   chThSysOther: 'Chat mis à jour',
   chThBubDeleted: 'Message supprimé',
   chThBubLocked: "S'ouvre après confirmation de cet appareil",
+  chThBubKeyUnavailable: "La clé de chiffrement n'est pas encore disponible",
   chThBubUnknown: "Mettez l'app à jour pour voir ce message",
   chThBubSystem: 'Événement',
   chThBubEdited: 'Modifié',

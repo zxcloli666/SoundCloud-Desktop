@@ -47,6 +47,7 @@ export const chatThreadPt = {
   chThSysOther: 'Chat atualizado',
   chThBubDeleted: 'Mensagem apagada',
   chThBubLocked: 'Abre depois que você confirmar este dispositivo',
+  chThBubKeyUnavailable: 'A chave de criptografia ainda não está disponível',
   chThBubUnknown: 'Atualize o app para ver esta mensagem',
   chThBubSystem: 'Evento',
   chThBubEdited: 'Editada',

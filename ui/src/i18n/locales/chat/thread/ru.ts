@@ -47,6 +47,7 @@ export const chatThreadRu = {
   chThSysOther: 'Изменения в чате',
   chThBubDeleted: 'Сообщение удалено',
   chThBubLocked: 'Откроется после подтверждения входа',
+  chThBubKeyUnavailable: 'Ключ шифрования ещё не получен',
   chThBubUnknown: 'Обновите приложение, чтобы увидеть',
   chThBubSystem: 'Событие',
   chThBubEdited: 'Изменено',
