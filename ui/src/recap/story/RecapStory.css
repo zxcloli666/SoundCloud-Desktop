@@ -901,11 +901,6 @@
   font-size: 11.5px;
 }
 
-.rc-act--twin .rc-glass-card {
-  padding: 10px 12px;
-  gap: 6px;
-}
-
 .rc-act--twin .rc-tchip.is-compact {
   padding: 5px 8px;
   gap: 8px;
@@ -1076,6 +1071,11 @@
   border-radius: 18px;
   border: 1px solid var(--rc-line-1);
   background: color-mix(in srgb, var(--rc-surface-2) 86%, transparent);
+}
+
+.rc-act--twin .rc-glass-card {
+  padding: 10px 12px;
+  gap: 6px;
 }
 
 .rc-glass-card--spacious {
@@ -1311,10 +1311,6 @@
     padding: 3px 8px;
     font-size: 11px;
   }
-  .rc-act--twin .rc-glass-card {
-    padding: 8px 10px;
-    gap: 4px;
-  }
   .rc-act--twin .rc-tchip.is-compact {
     padding: 4px 7px;
   }
@@ -1347,6 +1343,10 @@
   .rc-glass-card {
     padding: 10px 12px;
     gap: 6px;
+  }
+  .rc-act--twin .rc-glass-card {
+    padding: 8px 10px;
+    gap: 4px;
   }
   .rc-top-list {
     gap: 6px;
