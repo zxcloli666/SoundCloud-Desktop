@@ -18,7 +18,7 @@ use crate::window::WebViewPort;
 
 const BUNDLE_REFRESH_SEC: i64 = 300;
 const SILENT_ERROR_BACKOFF_SEC: i64 = 60;
-const SILENT_EMPTY_BACKOFF_SEC: i64 = 30;
+const SILENT_EMPTY_BACKOFF_SEC: i64 = 5;
 
 pub type FinishHook = Arc<dyn Fn() + Send + Sync>;
 
@@ -116,6 +116,7 @@ impl Controller {
             .serial_store
             .record(&candidate)
             .map_err(|_| Reject::SerialNotSaved.code().to_owned())?;
+        tracing::info!(serial = candidate.serial, "[MobileSync] bundle accepted");
         let mut inner = self.inner.lock().await;
         inner.bundle = Some(candidate.clone());
         Ok(Some(candidate))
@@ -323,6 +324,7 @@ impl Controller {
         let cancel = Arc::clone(&self.cancel);
         let runtime = self.runtime.clone();
 
+        tracing::info!(interactive, pending, "[MobileSync] starting run");
         let outcome = tokio::task::spawn_blocking(move || {
             sandbox::eval_run(RunEnv {
                 script: &bundle.script,
@@ -351,6 +353,10 @@ impl Controller {
                 .unwrap_or_default();
             match outcome {
                 Ok(Ok(summary)) if summary.status == "challenge_required" => {
+                    tracing::info!(
+                        synced = summary.synced,
+                        "[MobileSync] challenge required, prompting user"
+                    );
                     inner.challenge_required = true;
                     let remaining = pending.saturating_sub(summary.synced).max(1);
                     let next = prompt_state(remaining, &trig, now < inner.dismissed_until);
@@ -358,11 +364,17 @@ impl Controller {
                     notify_finish = summary.synced > 0;
                 }
                 Ok(Err(RunError::Denied(Denied::NoConsent))) => {
+                    tracing::info!("[MobileSync] legacy bundle requires consent, prompting user");
                     inner.challenge_required = true;
                     let next = prompt_state(pending.max(1), &trig, now < inner.dismissed_until);
                     self.slice.set(next);
                 }
                 Ok(Ok(summary)) if summary.status == "done" => {
+                    tracing::info!(
+                        synced = summary.synced,
+                        failed = summary.failed,
+                        "[MobileSync] silent run done"
+                    );
                     inner.challenge_required = false;
                     if summary.synced == 0 && summary.failed == 0 {
                         inner.silent_backoff_until = now + SILENT_EMPTY_BACKOFF_SEC;
@@ -372,7 +384,8 @@ impl Controller {
                     self.slice.set(MobileSyncState::default());
                     notify_finish = summary.synced > 0;
                 }
-                _ => {
+                other => {
+                    tracing::warn!(outcome = ?other, "[MobileSync] silent run failed, backing off");
                     inner.silent_backoff_until = now + SILENT_ERROR_BACKOFF_SEC;
                     let next = prompt_state(pending.max(1), &trig, true);
                     self.slice.set(next);
@@ -444,6 +457,13 @@ impl Controller {
                 next.error = Some("worker_panicked".to_owned());
             }
         }
+        tracing::info!(
+            phase = ?next.phase,
+            synced = next.synced,
+            failed = next.failed,
+            error = ?next.error,
+            "[MobileSync] interactive run finished"
+        );
         self.slice.set(next);
         inner.running = false;
         drop(inner);
