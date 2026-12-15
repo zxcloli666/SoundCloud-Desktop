@@ -25,6 +25,8 @@ impl MainWindowHost {
         proxy: &EventLoopProxy<UserEvent>,
         runtime: &Handle,
     ) {
+        self.hidden_to_tray = false;
+        self.stop_occlusion_poll();
         self.restore_if_minimized(web_context, host, proxy, runtime, true);
     }
 
@@ -70,7 +72,7 @@ impl MainWindowHost {
                 }
                 self.report(host);
                 self.sync_intercept_flag();
-                tracing::info!("[MainWindow] restored before minimize delay, kept live webview");
+                tracing::info!("[MainWindow] restored before unload delay, kept live webview");
             }
             RestoreDecision::SwapAlreadyPainted => {
                 self.cancel_all_minimize_timers();

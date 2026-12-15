@@ -19,8 +19,10 @@ use wry::{Rect, WebView, WebViewExtWindows};
 use crate::UserEvent;
 use crate::minimize::MinimizeEvent;
 use crate::snapshot::store_pending_snapshot;
+use crate::snapshot::windows_hooks::WinOcclusionWatcher;
 use crate::snapshot::windows_paint::{read_stream_bytes, set_dwm_iconic_attrs};
 use crate::snapshot::windows_subclass::{SharedState, subclass_proc};
+use crate::snapshot::windows_zorder::is_window_occluded;
 
 pub use crate::snapshot::windows_paint::SnapshotImage;
 
@@ -31,6 +33,7 @@ pub struct PlatformSnapshotLayer {
     hwnd: HWND,
     state: Rc<RefCell<SharedState>>,
     subclass_installed: bool,
+    occlusion: WinOcclusionWatcher,
 }
 
 impl PlatformSnapshotLayer {
@@ -52,10 +55,12 @@ impl PlatformSnapshotLayer {
         let installed =
             unsafe { SetWindowSubclass(hwnd, Some(subclass_proc), SUBCLASS_ID, ref_data) }
                 .as_bool();
+        let occlusion = WinOcclusionWatcher::attach(proxy);
         Self {
             hwnd,
             state,
             subclass_installed: installed,
+            occlusion,
         }
     }
 
@@ -224,6 +229,18 @@ impl PlatformSnapshotLayer {
     pub fn finish_minimize(&mut self, window: &Window) {
         self.state.borrow_mut().intercept_syscommand = false;
         window.set_minimized(true);
+    }
+
+    pub fn is_occluded(&self, _window: &Window) -> bool {
+        is_window_occluded(self.hwnd)
+    }
+
+    pub fn clear_occlusion_recheck(&self) {
+        self.occlusion.clear_recheck();
+    }
+
+    pub fn needs_unfocused_occlusion_poll(&self) -> bool {
+        false
     }
 }
 

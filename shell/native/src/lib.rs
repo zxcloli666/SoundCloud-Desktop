@@ -4,7 +4,9 @@ mod follow;
 pub mod icons;
 mod main_events;
 mod main_minimize;
+mod main_occlusion;
 mod main_restore;
+mod main_timers;
 mod main_window;
 #[cfg(target_os = "macos")]
 mod menu;

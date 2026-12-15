@@ -4,16 +4,23 @@ use std::cell::RefCell;
 mod linux;
 #[cfg(target_os = "linux")]
 mod linux_draw;
+#[cfg(target_os = "linux")]
+mod linux_occlusion;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
 mod macos_view;
+pub(crate) mod occlusion;
 #[cfg(windows)]
 mod windows;
+#[cfg(windows)]
+mod windows_hooks;
 #[cfg(windows)]
 mod windows_paint;
 #[cfg(windows)]
 mod windows_subclass;
+#[cfg(windows)]
+mod windows_zorder;
 
 #[cfg(target_os = "linux")]
 pub use self::linux::{PlatformSnapshotLayer, SnapshotImage};
