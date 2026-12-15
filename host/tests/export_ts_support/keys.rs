@@ -197,6 +197,7 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_ARTIST_WAVE_KEY,
     scd_host::UI_ARTIST_TABS_KEY,
     scd_host::UI_ARTIST_TRACKS_KEY,
+    scd_host::UI_ARTIST_SNIPPETS_KEY,
     scd_host::UI_ARTIST_COVERS_KEY,
     scd_host::UI_ARTIST_ALBUMS_KEY,
     scd_host::UI_ARTIST_RELATED_KEY,

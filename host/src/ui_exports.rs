@@ -13,11 +13,11 @@ pub use crate::ui_artist::{
     ArtistAlbumCardItem, ArtistAlbumsView, ArtistCoversView, ArtistHeroView, ArtistHoverArgs,
     ArtistMountArgs, ArtistPlayTrackArgs, ArtistPlayView, ArtistPlayWaveItemArgs,
     ArtistRelatedItem, ArtistRelatedView, ArtistRetryArgs, ArtistRetryScope, ArtistScAccountItem,
-    ArtistSocialItem, ArtistSortArgs, ArtistTabArgs, ArtistTabId, ArtistTabItem, ArtistTabsView,
-    ArtistTracksView, ArtistTracksViewMode, ArtistViewArgs, ArtistWaveView, ArtistYearAlbumsGroup,
-    ArtistYearTracksGroup, UI_ARTIST_ALBUMS_KEY, UI_ARTIST_COVERS_KEY, UI_ARTIST_HERO_KEY,
-    UI_ARTIST_PLAY_KEY, UI_ARTIST_RELATED_KEY, UI_ARTIST_TABS_KEY, UI_ARTIST_TRACKS_KEY,
-    UI_ARTIST_WAVE_KEY,
+    ArtistSnippetsView, ArtistSocialItem, ArtistSortArgs, ArtistTabArgs, ArtistTabId,
+    ArtistTabItem, ArtistTabsView, ArtistTracksView, ArtistTracksViewMode, ArtistViewArgs,
+    ArtistWaveView, ArtistYearAlbumsGroup, ArtistYearTracksGroup, UI_ARTIST_ALBUMS_KEY,
+    UI_ARTIST_COVERS_KEY, UI_ARTIST_HERO_KEY, UI_ARTIST_PLAY_KEY, UI_ARTIST_RELATED_KEY,
+    UI_ARTIST_SNIPPETS_KEY, UI_ARTIST_TABS_KEY, UI_ARTIST_TRACKS_KEY, UI_ARTIST_WAVE_KEY,
 };
 pub use crate::ui_chat::{
     ChatAlertActArg, ChatAlertActionKind, ChatAlertOutcome, ChatBadgeUiView, ChatConfirmerView,

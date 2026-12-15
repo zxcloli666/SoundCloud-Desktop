@@ -47,6 +47,9 @@ pub async fn retry(app: App, args: ArtistRetryArgs) -> Result<(), RpcError> {
                 sort: fetch_sort,
             });
         }
+        ArtistRetryScope::Snippets => {
+            library.refresh(&ListKey::ArtistSnippets { id, sort });
+        }
         ArtistRetryScope::Covers => library.refresh(&ListKey::ArtistCovers { id }),
         ArtistRetryScope::Albums => library.refresh(&ListKey::ArtistAlbums { id }),
         ArtistRetryScope::Wave => library.refresh(&ListKey::ArtistWave { id }),
@@ -62,6 +65,7 @@ pub async fn set_tab(app: App, args: ArtistTabArgs) -> Result<(), RpcError> {
         Dirty {
             tabs: true,
             tracks: matches!(args.tab, ArtistTabId::Tracks | ArtistTabId::Appears),
+            snippets: args.tab == ArtistTabId::Snippets,
             covers: args.tab == ArtistTabId::Covers,
             albums: args.tab == ArtistTabId::Albums,
             related: args.tab == ArtistTabId::Related,
@@ -75,15 +79,26 @@ pub async fn set_tab(app: App, args: ArtistTabArgs) -> Result<(), RpcError> {
 pub async fn set_tracks_sort(app: App, args: ArtistSortArgs) -> Result<(), RpcError> {
     let controller = app.state::<ArtistController>().clone();
     controller.set_sort(args.sort);
+    let (_, tab, _, _, _) = controller.active_state();
     controller.sync(
         &app,
         Dirty {
             tabs: true,
-            tracks: true,
+            tracks: tab != ArtistTabId::Snippets,
+            snippets: tab == ArtistTabId::Snippets,
             play: true,
             ..Default::default()
         },
     );
+    Ok(())
+}
+
+pub async fn load_more_snippets(app: App, _: ()) -> Result<(), RpcError> {
+    let (Some(id), _, _, sort, _) = app.state::<ArtistController>().active_state() else {
+        return Ok(());
+    };
+    app.state::<Library>()
+        .more(&ListKey::ArtistSnippets { id, sort });
     Ok(())
 }
 
@@ -135,6 +150,10 @@ pub async fn play_all(app: App, _: ()) -> Result<bool, RpcError> {
         return Ok(false);
     };
     let library = app.state::<Library>();
+    if tab == ArtistTabId::Snippets {
+        let key = ListKey::ArtistSnippets { id, sort };
+        return Ok(library.toggle_collection_play(&key, None, false).await);
+    }
     if tab == ArtistTabId::Covers {
         let key = ListKey::ArtistCovers { id };
         return Ok(library.toggle_collection_play(&key, None, false).await);
@@ -151,6 +170,10 @@ pub async fn play_track(app: App, args: ArtistPlayTrackArgs) -> Result<bool, Rpc
         return Ok(false);
     };
     let library = app.state::<Library>();
+    if tab == ArtistTabId::Snippets {
+        let key = ListKey::ArtistSnippets { id, sort };
+        return Ok(library.play_at(&key, None, args.index).await);
+    }
     if tab == ArtistTabId::Covers {
         let key = ListKey::ArtistCovers { id };
         return Ok(library.play_at(&key, None, args.index).await);

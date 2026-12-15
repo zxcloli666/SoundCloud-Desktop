@@ -15,6 +15,7 @@ pub struct ArtistMountArgs {
 pub enum ArtistRetryScope {
     Artist,
     Tracks,
+    Snippets,
     Covers,
     Albums,
     Wave,

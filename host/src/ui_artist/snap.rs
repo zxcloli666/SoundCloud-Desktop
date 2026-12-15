@@ -47,6 +47,7 @@ pub struct ArtistSnap {
     track_count: u32,
     track_count_primary: u32,
     track_count_featured: u32,
+    snippet_count: u32,
     album_count: u32,
     related_artists: Vec<RelatedArtistSnap>,
 }
@@ -74,6 +75,7 @@ impl From<ArtistSnap> for Artist {
             track_count: s.track_count,
             track_count_primary: s.track_count_primary,
             track_count_featured: s.track_count_featured,
+            snippet_count: s.snippet_count,
             album_count: s.album_count,
             related_artists: s
                 .related_artists

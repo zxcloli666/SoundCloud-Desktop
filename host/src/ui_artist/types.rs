@@ -11,6 +11,7 @@ pub const UI_ARTIST_PLAY_KEY: &str = "ui.artist_play";
 pub const UI_ARTIST_WAVE_KEY: &str = "ui.artist_wave";
 pub const UI_ARTIST_TABS_KEY: &str = "ui.artist_tabs";
 pub const UI_ARTIST_TRACKS_KEY: &str = "ui.artist_tracks";
+pub const UI_ARTIST_SNIPPETS_KEY: &str = "ui.artist_snippets";
 pub const UI_ARTIST_COVERS_KEY: &str = "ui.artist_covers";
 pub const UI_ARTIST_ALBUMS_KEY: &str = "ui.artist_albums";
 pub const UI_ARTIST_RELATED_KEY: &str = "ui.artist_related";
@@ -21,6 +22,7 @@ pub enum ArtistTabId {
     #[default]
     Tracks,
     Appears,
+    Snippets,
     Covers,
     Albums,
     Related,
@@ -77,6 +79,7 @@ pub struct ArtistHeroView {
     pub is_blocked: bool,
     pub track_count_primary: u32,
     pub track_count_featured: u32,
+    pub snippet_count: u32,
     pub album_count: u32,
     pub related_count: usize,
     pub covers_count: usize,
@@ -175,6 +178,40 @@ impl Default for ArtistTracksView {
             total_count: 0,
             total_duration_ms: 0,
             tagged_years: 0,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ArtistSnippetsView {
+    pub id: String,
+    #[ts(type = "`ui_selection:${string}` | null")]
+    pub selection_key: Option<String>,
+    pub sort: TracksSort,
+    pub loading: bool,
+    pub fetching_more: bool,
+    pub more: bool,
+    pub error: Option<String>,
+    pub tracks: Vec<CollectionTrackItem>,
+    pub total_count: usize,
+    #[ts(type = "number")]
+    pub total_duration_ms: u64,
+}
+
+impl Default for ArtistSnippetsView {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            selection_key: None,
+            sort: TracksSort::Popular,
+            loading: false,
+            fetching_more: false,
+            more: false,
+            error: None,
+            tracks: Vec::new(),
+            total_count: 0,
+            total_duration_ms: 0,
         }
     }
 }

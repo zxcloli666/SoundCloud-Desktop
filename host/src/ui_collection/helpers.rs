@@ -60,6 +60,8 @@ pub fn read_collection_track(
             rating,
             has_video: false,
             wanted: false,
+            release_year: None,
+            release_date: None,
         };
     };
     let v = &slice.value;
@@ -99,6 +101,17 @@ pub fn read_collection_track(
         .pointer("/enrichment/availability")
         .and_then(Value::as_str)
         .is_some_and(|a| a == "wanted");
+    let release_year = v
+        .pointer("/enrichment/release_year")
+        .and_then(Value::as_u64)
+        .or_else(|| v.get("release_year").and_then(Value::as_u64))
+        .and_then(|y| u32::try_from(y).ok())
+        .filter(|&y| y > 1900);
+    let release_date = non_empty(
+        v.pointer("/enrichment/release_date")
+            .and_then(Value::as_str),
+    )
+    .or_else(|| non_empty(v.get("release_date").and_then(Value::as_str)));
     CollectionTrackItem {
         key,
         urn: urn.to_owned(),
@@ -114,6 +127,8 @@ pub fn read_collection_track(
         rating,
         has_video,
         wanted,
+        release_year,
+        release_date,
     }
 }
 

@@ -6,8 +6,8 @@ use std::sync::{Arc, Mutex};
 use sc_api::testing::{Server, endpoints};
 use scd_host::{
     UI_ARTIST_ALBUMS_KEY, UI_ARTIST_HERO_KEY, UI_ARTIST_PLAY_KEY, UI_ARTIST_RELATED_KEY,
-    UI_ARTIST_TRACKS_KEY, UI_ARTIST_WAVE_KEY, UI_USER_CONNECTIONS_KEY, UI_USER_FOLLOW_KEY,
-    UI_USER_HERO_KEY, UI_USER_TRACKS_KEY,
+    UI_ARTIST_SNIPPETS_KEY, UI_ARTIST_TABS_KEY, UI_ARTIST_TRACKS_KEY, UI_ARTIST_WAVE_KEY,
+    UI_USER_CONNECTIONS_KEY, UI_USER_FOLLOW_KEY, UI_USER_HERO_KEY, UI_USER_TRACKS_KEY,
 };
 use serde_json::json;
 use ui_people_support::{PeopleServer, handler, wait_slice};
@@ -45,7 +45,15 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
     .await;
     assert_eq!(hero["name"], "Kavinsky");
     assert_eq!(hero["verified"], true);
+    assert_eq!(hero["snippetCount"], 32);
     assert!(hero["bioParts"].as_array().is_some_and(|a| a.len() >= 3));
+    let tabs = wait_slice(&fixture, "artist tabs", UI_ARTIST_TABS_KEY, |v| {
+        v["tabs"]
+            .as_array()
+            .is_some_and(|a| a.iter().any(|t| t["id"] == "snippets" && t["count"] == 32))
+    })
+    .await;
+    assert!(tabs["tabs"].as_array().is_some());
 
     wait_slice(&fixture, "artist wave", UI_ARTIST_WAVE_KEY, |v| {
         v["clusters"].as_array().is_some_and(|a| a.len() == 2)
@@ -72,6 +80,59 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
     .await;
     assert_eq!(tracks["yearBuckets"][0]["year"], 2024);
     assert_eq!(tracks["wanted"].as_array().unwrap().len(), 1);
+
+    fixture
+        .rpc(&cookie, "ui.artist_set_tab", json!({ "tab": "snippets" }))
+        .await;
+    let snippets_p0 = wait_slice(
+        &fixture,
+        "artist snippets page 0",
+        UI_ARTIST_SNIPPETS_KEY,
+        |v| {
+            v["sort"] == "popular"
+                && v["more"] == true
+                && v["tracks"].as_array().is_some_and(|a| a.len() == 30)
+        },
+    )
+    .await;
+    assert_eq!(snippets_p0["tracks"][0]["urn"], "soundcloud:tracks:500");
+    assert_eq!(snippets_p0["tracks"][0]["releaseYear"], 2025);
+    assert_eq!(snippets_p0["tracks"][0]["releaseDate"], "2025-04-12");
+
+    fixture
+        .rpc(&cookie, "ui.artist_load_more_snippets", json!(null))
+        .await;
+    let snippets_p1 = wait_slice(
+        &fixture,
+        "artist snippets page 1",
+        UI_ARTIST_SNIPPETS_KEY,
+        |v| v["more"] == false && v["tracks"].as_array().is_some_and(|a| a.len() == 32),
+    )
+    .await;
+    assert_eq!(snippets_p1["tracks"][30]["urn"], "soundcloud:tracks:530");
+    assert_eq!(snippets_p1["tracks"][31]["releaseYear"], 2024);
+
+    fixture
+        .rpc(
+            &cookie,
+            "ui.artist_set_tracks_sort",
+            json!({ "sort": "recent" }),
+        )
+        .await;
+    let snippets_recent = wait_slice(
+        &fixture,
+        "artist snippets recent",
+        UI_ARTIST_SNIPPETS_KEY,
+        |v| {
+            v["sort"] == "recent"
+                && v["tracks"].as_array().is_some_and(|a| {
+                    a.first()
+                        .is_some_and(|t| t["urn"] == "soundcloud:tracks:599")
+                })
+        },
+    )
+    .await;
+    assert_eq!(snippets_recent["tracks"][0]["releaseDate"], "2026-03-10");
 
     fixture
         .rpc(&cookie, "ui.artist_set_tab", json!({ "tab": "albums" }))

@@ -5,7 +5,7 @@ use sc_player::QUEUE_KEY;
 use serde_json::Value;
 
 use crate::ui_album::UI_ALBUM_TRACKS_KEY;
-use crate::ui_artist::{UI_ARTIST_COVERS_KEY, UI_ARTIST_TRACKS_KEY};
+use crate::ui_artist::{UI_ARTIST_COVERS_KEY, UI_ARTIST_SNIPPETS_KEY, UI_ARTIST_TRACKS_KEY};
 use crate::ui_library::UI_LIBRARY_COLLECTION_KEY;
 use crate::ui_offline::UI_OFFLINE_LIST_KEY;
 use crate::ui_playlist::UI_PLAYLIST_TRACKS_KEY;
@@ -34,6 +34,9 @@ pub(crate) fn ordered_urns_for_list(store: &Store, list_id: &str) -> Vec<String>
     }
     if list_id.starts_with("album:") {
         return read_urns(store, UI_ALBUM_TRACKS_KEY, "available", "urn");
+    }
+    if list_id.starts_with("artist:") && list_id.ends_with(":snippets") {
+        return read_urns(store, UI_ARTIST_SNIPPETS_KEY, "tracks", "urn");
     }
     if list_id.starts_with("artist:") && list_id.ends_with(":covers") {
         return read_urns(store, UI_ARTIST_COVERS_KEY, "tracks", "urn");

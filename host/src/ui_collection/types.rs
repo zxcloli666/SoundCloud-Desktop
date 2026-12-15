@@ -23,6 +23,8 @@ pub struct CollectionTrackItem {
     pub rating: Option<TrackRating>,
     pub has_video: bool,
     pub wanted: bool,
+    pub release_year: Option<u32>,
+    pub release_date: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]

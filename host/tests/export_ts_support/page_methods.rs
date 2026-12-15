@@ -36,6 +36,7 @@ pub const PEOPLE_METHODS: &[&str] = &[
     "ui.artist_set_tab",
     "ui.artist_set_tracks_sort",
     "ui.artist_set_tracks_view",
+    "ui.artist_load_more_snippets",
     "ui.artist_toggle_wave_collapsed",
     "ui.artist_play_wave",
     "ui.artist_play_wave_item",

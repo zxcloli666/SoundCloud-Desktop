@@ -10,8 +10,9 @@ use serde_json::Value;
 use super::snap::read_artist_albums;
 use super::types::{
     ArtistAlbumCardItem, ArtistAlbumsView, ArtistCoversView, ArtistPlayView, ArtistRelatedItem,
-    ArtistRelatedView, ArtistTabId, ArtistTabItem, ArtistTabsView, ArtistTracksView,
-    ArtistTracksViewMode, ArtistWaveView, ArtistYearAlbumsGroup, ArtistYearTracksGroup,
+    ArtistRelatedView, ArtistSnippetsView, ArtistTabId, ArtistTabItem, ArtistTabsView,
+    ArtistTracksView, ArtistTracksViewMode, ArtistWaveView, ArtistYearAlbumsGroup,
+    ArtistYearTracksGroup,
 };
 use crate::ui_collection::CollectionTrackItem;
 use crate::ui_collection::helpers::{non_empty, read_collection_track, unique_keys};
@@ -41,6 +42,12 @@ pub fn build_tabs(
         tabs.push(ArtistTabItem {
             id: ArtistTabId::Appears,
             count: Some(artist.track_count_featured),
+        });
+    }
+    if artist.snippet_count > 0 {
+        tabs.push(ArtistTabItem {
+            id: ArtistTabId::Snippets,
+            count: Some(artist.snippet_count),
         });
     }
     if covers_count > 0 {
@@ -150,6 +157,39 @@ pub fn build_tracks(
         total_count,
         total_duration_ms,
         tagged_years,
+    }
+}
+
+pub fn build_snippets(store: &Store, id: &str, sort: TracksSort) -> ArtistSnippetsView {
+    let key = ListKey::ArtistSnippets {
+        id: id.to_owned(),
+        sort,
+    };
+    let list = read_list(store, &key);
+    let keys = unique_keys(&list.items);
+    let mut tracks = Vec::with_capacity(list.items.len());
+    let mut total_duration_ms = 0u64;
+    for (urn, row_key) in list.items.iter().zip(keys) {
+        let item = read_collection_track(store, urn, row_key, false);
+        if !item.wanted {
+            total_duration_ms += item.duration_ms;
+            tracks.push(item);
+        }
+    }
+    let total_count = tracks.len();
+    ArtistSnippetsView {
+        id: id.to_owned(),
+        selection_key: Some(crate::ui_selection::selection_slice_key(&format!(
+            "artist:{id}:snippets"
+        ))),
+        sort,
+        loading: list.loading && list.items.is_empty(),
+        fetching_more: list.loading_more,
+        more: list.more,
+        error: list.error_message(),
+        tracks,
+        total_count,
+        total_duration_ms,
     }
 }
 
