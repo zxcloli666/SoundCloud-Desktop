@@ -1,11 +1,14 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::pin::Pin;
 use std::sync::Arc;
+use std::time::Duration;
 
 use sc_api::{Api, Call};
 use sc_app::{App, Builder};
-use sc_library::SYNC_KEY;
-use sc_link::MOBILE_KEY;
+use sc_library::{Library, SYNC_KEY};
+use sc_link::{Link, MOBILE_KEY};
+use sc_player::{Player, TasteKind};
 use scd_mobile_sync::{
     ApiBackend, Config, Controller, Keys, Limits, NoopWebView, SerialStore, SyncSnapshot,
     WebViewPort,
@@ -13,11 +16,15 @@ use scd_mobile_sync::{
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use tokio::sync::Notify;
+use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
+use tokio::time::Sleep;
 
 use crate::ui_gate::{Batch, run_projection};
 
 const SERIAL_FILE: &str = "mobile-sync.json";
+const LIKE_DEBOUNCE: Duration = Duration::from_millis(1_000);
+const FINISH_SETTLE: Duration = Duration::from_millis(250);
 
 #[derive(Clone, Default)]
 pub struct MobileSyncSetup {
@@ -61,10 +68,19 @@ pub(crate) fn register(app: &mut Builder, wiring: Wiring) -> Registered {
     }
 }
 
+enum Trigger {
+    Slice,
+    Refresh,
+    Like,
+}
+
 pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
     let store = app.store().clone();
     let drawing = app.watch_drawing();
     let controller = app.state::<Controller>().clone();
+    let link = app.state::<Link>().clone();
+    let library = app.state::<Library>().clone();
+    let mut taste = app.state::<Player>().taste_notes();
     let api = reg.api;
     let has_keys = reg.has_keys;
     let refresh = reg.refresh;
@@ -92,20 +108,44 @@ pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
                 return;
             }
             let mut last_key: Option<(bool, u32, Value)> = None;
+            let mut like_timer: Option<Pin<Box<Sleep>>> = None;
+            let mut taste_open = true;
             loop {
-                let force_fetch = tokio::select! {
+                let trigger = tokio::select! {
                     msg = rx.recv() => {
                         if msg.is_none() {
                             return;
                         }
-                        false
+                        Trigger::Slice
                     }
                     _ = refresh.notified() => {
+                        tokio::time::sleep(FINISH_SETTLE).await;
+                        library.refresh_sync();
                         last_key = None;
-                        true
+                        Trigger::Refresh
+                    }
+                    note = taste.recv(), if taste_open => {
+                        match note {
+                            Ok(n) if n.kind == TasteKind::Like => {
+                                like_timer = Some(Box::pin(tokio::time::sleep(LIKE_DEBOUNCE)));
+                            }
+                            Ok(_) => {}
+                            Err(RecvError::Lagged(_)) => {
+                                like_timer = Some(Box::pin(tokio::time::sleep(LIKE_DEBOUNCE)));
+                            }
+                            Err(RecvError::Closed) => {
+                                taste_open = false;
+                            }
+                        }
+                        continue;
+                    }
+                    () = sleep_opt(&mut like_timer), if like_timer.is_some() => {
+                        like_timer = None;
+                        last_key = None;
+                        Trigger::Like
                     }
                 };
-                let Some(snapshot) = build_snapshot(&store, &api, force_fetch).await else {
+                let Some(snapshot) = build_snapshot(&store, &api, &link, trigger).await else {
                     continue;
                 };
                 let key = (
@@ -123,21 +163,18 @@ pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
         .abort_handle()
 }
 
+async fn sleep_opt(timer: &mut Option<Pin<Box<Sleep>>>) {
+    if let Some(sleep) = timer.as_mut() {
+        sleep.as_mut().await;
+    }
+}
+
 struct AbortOnDrop(AbortHandle);
 
 impl Drop for AbortOnDrop {
     fn drop(&mut self) {
         self.0.abort();
     }
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct MobileViewIn {
-    #[serde(default)]
-    linked: bool,
-    #[serde(default)]
-    relink_required: bool,
 }
 
 #[derive(Deserialize)]
@@ -171,17 +208,23 @@ struct SyncViewIn {
     status: Option<SyncStatusIn>,
 }
 
+async fn ensure_mobile_linked(link: &Link, api: &Api) -> bool {
+    let view = link.mobile().view();
+    if !view.loaded && api.session().is_some() {
+        link.mobile().refresh(false).await;
+    }
+    let view = link.mobile().view();
+    view.linked && !view.relink_required
+}
+
 async fn build_snapshot(
     store: &sc_app::Store,
     api: &Api,
-    force_fetch: bool,
+    link: &Link,
+    trigger: Trigger,
 ) -> Option<SyncSnapshot> {
-    let mobile = store
-        .get(MOBILE_KEY)
-        .and_then(|msg| serde_json::from_value::<MobileViewIn>(msg.value.as_ref().clone()).ok());
-    let mobile_linked = mobile
-        .as_ref()
-        .is_some_and(|m| m.linked && !m.relink_required);
+    let force_fetch = !matches!(trigger, Trigger::Slice);
+    let is_like = matches!(trigger, Trigger::Like);
 
     let sync = store
         .get(SYNC_KEY)
@@ -193,6 +236,13 @@ async fn build_snapshot(
             (total, s.pending_by_action.clone(), fallback_actions(s))
         }
         None => (0, BTreeMap::new(), Value::Object(Map::new())),
+    };
+
+    let mobile_linked = if force_fetch || pending_total > 0 {
+        ensure_mobile_linked(link, api).await
+    } else {
+        let view = link.mobile().view();
+        view.linked && !view.relink_required
     };
 
     if !mobile_linked || (!force_fetch && pending_total == 0) {
@@ -217,7 +267,7 @@ async fn build_snapshot(
         });
     }
 
-    let (total, by_action) = match api
+    let (mut total, mut by_action) = match api
         .call::<SyncStatusIn>(Call::get("/me/sync").quiet())
         .await
     {
@@ -238,6 +288,19 @@ async fn build_snapshot(
         ),
         Err(_) => (pending_total, fallback_by_action),
     };
+
+    if is_like
+        && by_action
+            .get("like_track")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
+            == 0
+    {
+        total = total.max(1);
+        let mut map = by_action.as_object().cloned().unwrap_or_default();
+        map.insert("like_track".to_owned(), Value::from(1));
+        by_action = Value::Object(map);
+    }
 
     Some(SyncSnapshot {
         mobile_linked,
