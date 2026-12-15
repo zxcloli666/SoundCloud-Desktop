@@ -55,11 +55,14 @@ export const RecapStudio = memo(function RecapStudio({
       diversity: t('recapSonicDiversity', { score: data.sonic.diversityScore }),
       soundTwin: t('recapTwinEyebrow'),
       twinAnonName: twin?.kind === 'club' ? t('recapTwinClubName') : t('recapTwinAnonName'),
+      twinSharedTitle: t('recapTwinShared'),
+      twinGiftsTitle: t('recapTwinGifts'),
       twinClues: twinClues.slice(0, 3),
       matchPct: twin
         ? t('recapTwinMatch', { pct: twin.similarityPct })
         : t('recapActOpeningEyebrow'),
       topPctLabel: (pct) => t('recapTopPctShort', { pct: formatTopPct(pct) }),
+      topListenerBadge: (pct) => t('recapTopListenerBadge', { pct: formatTopPct(pct) }),
       erasTitle: t('recapErasEyebrow'),
       galaxyTitle: t('recapGalaxyEyebrow'),
       topFiveTitle: t('recapTopTracks'),
