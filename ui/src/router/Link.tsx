@@ -6,7 +6,7 @@ export type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & 
   children: ReactNode;
 };
 
-export function Link({ to, onClick, children, ...rest }: LinkProps) {
+export function Link({ to, draggable = false, onClick, children, ...rest }: LinkProps) {
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);
     if (
@@ -24,7 +24,7 @@ export function Link({ to, onClick, children, ...rest }: LinkProps) {
   };
 
   return (
-    <a href={to} onClick={handleClick} {...rest}>
+    <a href={to} draggable={draggable} onClick={handleClick} {...rest}>
       {children}
     </a>
   );

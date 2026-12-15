@@ -74,8 +74,10 @@ export const HeroProgress = memo(function HeroProgress({ thin = false }: { thin?
       aria-valuemin={0}
       aria-valuemax={100}
       className={thin ? 'q-seek q-seek--thin' : 'q-seek'}
+      data-no-drag=""
       onPointerDown={(event) => {
         if (event.button !== 0 || durationRef.current <= 0) return;
+        event.preventDefault();
         event.stopPropagation();
         event.currentTarget.setPointerCapture(event.pointerId);
         preview(timeAt(event));

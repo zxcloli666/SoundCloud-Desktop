@@ -5,7 +5,14 @@ export type SafeImgProps = Omit<ComponentPropsWithRef<'img'>, 'src'> & {
   fallback?: ReactNode;
 };
 
-export function SafeImg({ src, fallback = null, onError, onLoad, ...rest }: SafeImgProps) {
+export function SafeImg({
+  src,
+  fallback = null,
+  draggable = false,
+  onError,
+  onLoad,
+  ...rest
+}: SafeImgProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
   if (!src || failedSrc === src) {
@@ -15,6 +22,7 @@ export function SafeImg({ src, fallback = null, onError, onLoad, ...rest }: Safe
   return (
     <img
       {...rest}
+      draggable={draggable}
       src={src}
       onLoad={(event) => {
         if (failedSrc !== null) setFailedSrc(null);

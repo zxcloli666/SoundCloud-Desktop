@@ -161,6 +161,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         data-active={active ? 'true' : undefined}
         data-picked={select['data-picked']}
         draggable={reorderable}
+        data-drag-ignore-controls=""
         onClickCapture={select.onClickCapture}
         onDragStart={handleDragStart}
         onDragOver={handleDragOver}

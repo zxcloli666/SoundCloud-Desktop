@@ -139,6 +139,8 @@ export const Slider = memo(function Slider({
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     draggingRef.current = true;
     rootRef.current?.setAttribute('data-dragging', 'true');
@@ -195,6 +197,8 @@ export const Slider = memo(function Slider({
       ref={rootRef}
       className={classes}
       data-ui={dataUi}
+      data-no-drag=""
+      draggable={false}
       role="slider"
       tabIndex={0}
       aria-label={ariaLabel}

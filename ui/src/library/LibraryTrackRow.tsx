@@ -141,6 +141,7 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
             : undefined
         }
         draggable={orderable}
+        data-drag-ignore-controls=""
         onClickCapture={select.onClickCapture}
         onDragStart={onDragStart}
         onDragOver={onDragOver}

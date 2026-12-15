@@ -115,6 +115,7 @@ export const PlacementEditor = memo(function PlacementEditor({
               <div
                 key={id}
                 draggable
+                data-drag-ignore-controls=""
                 className={cls}
                 onDragStart={(e) => {
                   e.dataTransfer.effectAllowed = 'move';

@@ -201,9 +201,13 @@ export const Sidebar = memo(function Sidebar() {
           if (!item) return null;
           const alert = id === 'offline' && offline;
           return (
-            <div
+            <NavLink
               key={id}
+              to={item.to}
               draggable
+              data-ui="nav-item"
+              title={collapsed ? t(item.label) : undefined}
+              className={alert ? 'sh-row nav-row is-alert' : 'sh-row nav-row'}
               onDragStart={(e) => {
                 e.dataTransfer.effectAllowed = 'move';
                 e.dataTransfer.setData('text/plain', id);
@@ -227,20 +231,13 @@ export const Sidebar = memo(function Sidebar() {
               }}
               onDragEnd={() => setDragging(null)}
             >
-              <NavLink
-                to={item.to}
-                data-ui="nav-item"
-                title={collapsed ? t(item.label) : undefined}
-                className={alert ? 'sh-row nav-row is-alert' : 'sh-row nav-row'}
-              >
-                <span className="sh-row__icon">{item.icon}</span>
-                <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>
-                  {t(item.label)}
-                </span>
-                {id === 'chats' && <ChatNavBadge collapsed={collapsed} />}
-                {id === 'library' && <LibraryNavBadge collapsed={collapsed} />}
-              </NavLink>
-            </div>
+              <span className="sh-row__icon">{item.icon}</span>
+              <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>
+                {t(item.label)}
+              </span>
+              {id === 'chats' && <ChatNavBadge collapsed={collapsed} />}
+              {id === 'library' && <LibraryNavBadge collapsed={collapsed} />}
+            </NavLink>
           );
         })}
         <SidebarRecapItem collapsed={collapsed} />

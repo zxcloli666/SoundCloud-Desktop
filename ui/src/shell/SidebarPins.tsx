@@ -83,17 +83,12 @@ function QuickRow({
   dragGroup?: string;
   onMove?: (from: string, to: string) => void;
 }) {
+  const canDrag = Boolean(dragId && onMove);
   return (
     <div
       className="sh-pin-wrap"
-      draggable={Boolean(dragId && onMove)}
-      onDragStart={(e) => {
-        if (!dragId || !dragGroup) return;
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', `${dragGroup}:${dragId}`);
-      }}
       onDragOver={(e) => {
-        if (!dragId || !onMove) return;
+        if (!canDrag) return;
         e.preventDefault();
       }}
       onDrop={(e) => {
@@ -106,13 +101,29 @@ function QuickRow({
         if (from && from !== dragId) onMove(from, dragId);
       }}
     >
-      <NavLink to={to} exact title={collapsed ? title : undefined} className="sh-row sh-row--sub">
+      <NavLink
+        to={to}
+        exact
+        draggable={canDrag}
+        onDragStart={
+          canDrag
+            ? (e) => {
+                if (!dragId || !dragGroup) return;
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', `${dragGroup}:${dragId}`);
+              }
+            : undefined
+        }
+        title={collapsed ? title : undefined}
+        className="sh-row sh-row--sub"
+      >
         <span className="sh-row__icon">{icon}</span>
         <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>{title}</span>
       </NavLink>
       {!collapsed && onUnpin && unpinLabel && (
         <button
           type="button"
+          data-no-drag=""
           className="sh-pin-unpin"
           aria-label={unpinLabel}
           title={unpinLabel}

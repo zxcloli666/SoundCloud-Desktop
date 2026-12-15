@@ -8,6 +8,7 @@ export {
   reportUiError,
   setupUiDiag,
 } from './diag';
+export { installDragGuard, shouldBlockDragFromTarget } from './dragGuard';
 export { RPC_WARN_MS, RpcFailure, rpc, rpcBytes } from './rpc';
 export { bindScrollSync, type ScrollField } from './scrollSync';
 export { hydrateBoot, login } from './session';

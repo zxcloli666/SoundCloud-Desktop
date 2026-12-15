@@ -52,6 +52,7 @@ export const MomentWave = memo(function MomentWave({
         aria-valuemax={Math.round(lengthMs / 1000)}
         aria-valuenow={0}
         onPointerDown={(event) => {
+          event.preventDefault();
           event.currentTarget.setPointerCapture(event.pointerId);
           seekAt(event);
         }}

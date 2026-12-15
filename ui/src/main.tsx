@@ -2,7 +2,7 @@ import './ui/tokens.css';
 import './styles.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { connect, hydrateBoot, login } from './core';
+import { connect, hydrateBoot, installDragGuard, login } from './core';
 import type {
   AuthSession,
   DesktopSettings,
@@ -17,6 +17,8 @@ import { ensureLocale } from './i18n';
 import { navigate, normalizePathname, startupPath } from './router';
 import { preloadLogin, preloadRoute } from './shell/lazyPages';
 import { applyThemeLook } from './ui/theme';
+
+installDragGuard();
 
 const root = createRoot(document.getElementById('root')!);
 

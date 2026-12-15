@@ -67,9 +67,11 @@ export const EqCurve = memo(function EqCurve({ full }: { full: boolean }) {
         ref={plot}
         className="sound-plot"
         data-on={on ? 'true' : undefined}
+        data-no-drag=""
         onPointerDown={(event) => {
           const band = bandOf(event.target);
           if (event.button !== 0 || band === null) return;
+          event.preventDefault();
           event.currentTarget.setPointerCapture(event.pointerId);
           setHeld(band);
           drag(event, band);
