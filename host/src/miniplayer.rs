@@ -142,6 +142,12 @@ impl MiniPlayerHandle {
             st.click_through = enabled;
         }
         let status = self.publish();
+        tracing::info!(
+            enabled = status.click_through,
+            mode = ?status.mode,
+            open = status.open,
+            "mini-player click-through updated"
+        );
         let _ = self.cmd_tx.send(MiniPlayerCommand::Sync);
         Ok(status)
     }
@@ -155,7 +161,13 @@ impl MiniPlayerHandle {
         let cfg = self.desktop.get();
         let status = {
             let mut st = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            if cfg.mini_player_mode != MiniPlayerMode::Game {
+            if cfg.mini_player_mode != MiniPlayerMode::Game
+                || cfg
+                    .global_hotkeys
+                    .mini_player_click_through
+                    .trim()
+                    .is_empty()
+            {
                 st.click_through = false;
             }
             MiniPlayerStatus {

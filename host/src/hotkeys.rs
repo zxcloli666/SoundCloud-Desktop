@@ -24,7 +24,9 @@ pub fn register(
             let _ = mp.toggle_mode();
         }
         HotkeyAction::MiniPlayerClickThrough => {
-            let _ = mp.toggle_click_through();
+            if let Err(error) = mp.toggle_click_through() {
+                tracing::warn!(%error, "mini-player click-through hotkey failed");
+            }
         }
         other => {
             if let Some(media) = map_action(other) {

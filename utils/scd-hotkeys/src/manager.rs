@@ -197,7 +197,14 @@ impl Manager {
             }
         };
         match dispatch {
-            Some(Dispatch::Action(action)) => (self.on_action)(action),
+            Some(Dispatch::Action(action)) => {
+                tracing::info!(
+                    action = action.as_str(),
+                    id = event.id,
+                    "global hotkey triggered"
+                );
+                (self.on_action)(action);
+            }
             Some(Dispatch::Voice(event)) => {
                 let _ = self.voice_tx.send(event);
             }

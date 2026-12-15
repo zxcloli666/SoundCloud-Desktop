@@ -1,22 +1,34 @@
 use std::sync::Arc;
+#[cfg(not(target_os = "macos"))]
 use std::sync::atomic::{AtomicBool, Ordering};
+#[cfg(not(target_os = "macos"))]
 use std::thread::{self, JoinHandle};
+#[cfg(not(target_os = "macos"))]
 use std::time::Duration;
 
+#[cfg(not(target_os = "macos"))]
 use global_hotkey::{GlobalHotKeyEvent, HotKeyState};
 use tokio::sync::mpsc;
 
-use crate::registrar::{HotkeyBackend, KeyEvent, KeyState, Registrar};
+#[cfg(not(target_os = "macos"))]
+use crate::registrar::{HotkeyBackend, KeyState};
+use crate::registrar::{KeyEvent, Registrar};
 
 pub type MainThread = Arc<dyn Fn(Box<dyn FnOnce() + Send>) + Send + Sync>;
 
+#[cfg(not(target_os = "macos"))]
 const POLL_TIMEOUT: Duration = Duration::from_millis(100);
 
+#[cfg(target_os = "macos")]
+pub(crate) struct EventPump;
+
+#[cfg(not(target_os = "macos"))]
 pub(crate) struct EventPump {
     stop: Arc<AtomicBool>,
     thread: Option<JoinHandle<()>>,
 }
 
+#[cfg(not(target_os = "macos"))]
 impl EventPump {
     pub(crate) fn start(tx: mpsc::UnboundedSender<KeyEvent>) -> Self {
         let stop = Arc::new(AtomicBool::new(false));
@@ -52,6 +64,7 @@ impl EventPump {
     }
 }
 
+#[cfg(not(target_os = "macos"))]
 impl Drop for EventPump {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Relaxed);
@@ -61,31 +74,47 @@ impl Drop for EventPump {
     }
 }
 
-pub(crate) fn create_registrar(main_thread: Option<MainThread>) -> Box<dyn Registrar> {
+pub(crate) fn start_system(
+    main_thread: Option<MainThread>,
+) -> (
+    Box<dyn Registrar>,
+    Option<EventPump>,
+    Option<mpsc::UnboundedReceiver<KeyEvent>>,
+) {
     #[cfg(target_os = "macos")]
     {
-        crate::macos::create(main_thread)
+        let (registrar, events) = crate::macos::create(main_thread);
+        (registrar, None, events)
     }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let registrar = create_registrar(main_thread);
+        let (pump, events) = start_pump(registrar.backend());
+        (registrar, pump, events)
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn create_registrar(main_thread: Option<MainThread>) -> Box<dyn Registrar> {
+    let _ = main_thread;
     #[cfg(target_os = "windows")]
     {
-        let _ = main_thread;
         crate::windows::create()
     }
     #[cfg(target_os = "linux")]
     {
-        let _ = main_thread;
         crate::linux::create()
     }
-    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
     {
-        let _ = main_thread;
         Box::new(crate::registrar::UnsupportedRegistrar(
             HotkeyBackend::Unavailable,
         ))
     }
 }
 
-pub(crate) fn start_pump(
+#[cfg(not(target_os = "macos"))]
+fn start_pump(
     backend: HotkeyBackend,
 ) -> (Option<EventPump>, Option<mpsc::UnboundedReceiver<KeyEvent>>) {
     if backend != HotkeyBackend::Native {

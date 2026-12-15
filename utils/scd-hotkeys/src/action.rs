@@ -69,6 +69,14 @@ pub struct GlobalHotkeys {
     pub mini_player_click_through: String,
 }
 
+pub const LEGACY_MINI_PLAYER_CLICK_THROUGH: &str = "Control+Alt+Shift+KeyK";
+
+#[cfg(target_os = "macos")]
+pub const DEFAULT_MINI_PLAYER_CLICK_THROUGH: &str = "Alt+Super+KeyK";
+
+#[cfg(not(target_os = "macos"))]
+pub const DEFAULT_MINI_PLAYER_CLICK_THROUGH: &str = "Control+Alt+KeyK";
+
 impl Default for GlobalHotkeys {
     fn default() -> Self {
         Self {
@@ -83,7 +91,7 @@ impl Default for GlobalHotkeys {
             seek_back: String::new(),
             mini_player_toggle: "Control+Alt+Shift+KeyM".to_owned(),
             mini_player_mode: "Control+Alt+Shift+KeyG".to_owned(),
-            mini_player_click_through: "Control+Alt+Shift+KeyK".to_owned(),
+            mini_player_click_through: DEFAULT_MINI_PLAYER_CLICK_THROUGH.to_owned(),
         }
     }
 }

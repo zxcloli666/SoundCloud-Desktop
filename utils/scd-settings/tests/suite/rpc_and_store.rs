@@ -43,7 +43,7 @@ async fn defaults_match_the_old_store() {
     );
     assert_eq!(
         value["globalHotkeys"]["miniPlayerClickThrough"],
-        "Control+Alt+Shift+KeyK"
+        scd_hotkeys::DEFAULT_MINI_PLAYER_CLICK_THROUGH
     );
     assert_eq!(value["globalHotkeys"]["mute"], "");
     assert_eq!(value["layouts"]["deck"], json!([]));

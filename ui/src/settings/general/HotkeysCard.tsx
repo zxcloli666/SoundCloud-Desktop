@@ -129,22 +129,23 @@ const HotkeyRow = memo(function HotkeyRow({
               : t('hkProblemInvalid')
     : null;
 
+  const active = enabled || status !== undefined;
   const statusFailure =
-    enabled && value && status === 'taken'
+    active && value && status === 'taken'
       ? t('hkStatusTaken')
-      : enabled && value && status === 'unsupported'
+      : active && value && status === 'unsupported'
         ? t('hkStatusUnsupported')
         : null;
 
   return (
     <ProfileScope id={`hotkey-row-${action}`}>
-      <div className={enabled ? 'set-hk-row' : 'set-hk-row set-row-dim'}>
+      <div className={active ? 'set-hk-row' : 'set-hk-row set-row-dim'}>
         <div className="set-hk-row__lead">
           <span className="set-hk-row__icon">{icon}</span>
           <div className="set-hk-row__text">
             <span className="set-inline-row" style={{ gap: 6 }}>
               <span style={{ fontSize: 13.5, fontWeight: 500 }}>{label}</span>
-              {enabled && value && status === 'registered' && (
+              {active && value && status === 'registered' && (
                 <span className="set-dot" data-tone="ok" title={t('hkStatusActive')} />
               )}
             </span>

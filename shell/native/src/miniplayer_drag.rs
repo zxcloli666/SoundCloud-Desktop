@@ -207,6 +207,9 @@ pub(crate) fn sync_surface_props(
     }
     if click_through != track.click_through || force_place {
         let _ = surface.set_click_through(click_through);
+        if click_through != track.click_through {
+            tracing::info!(click_through, "mini-player surface click-through applied");
+        }
         track.click_through = click_through;
     }
     material_changed
