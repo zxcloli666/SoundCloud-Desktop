@@ -93,17 +93,19 @@ pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
             }
             let mut last_key: Option<(bool, u32, Value)> = None;
             loop {
-                tokio::select! {
+                let force_fetch = tokio::select! {
                     msg = rx.recv() => {
                         if msg.is_none() {
                             return;
                         }
+                        false
                     }
                     _ = refresh.notified() => {
                         last_key = None;
+                        true
                     }
-                }
-                let Some(snapshot) = build_snapshot(&store, &api).await else {
+                };
+                let Some(snapshot) = build_snapshot(&store, &api, force_fetch).await else {
                     continue;
                 };
                 let key = (
@@ -169,7 +171,11 @@ struct SyncViewIn {
     status: Option<SyncStatusIn>,
 }
 
-async fn build_snapshot(store: &sc_app::Store, api: &Api) -> Option<SyncSnapshot> {
+async fn build_snapshot(
+    store: &sc_app::Store,
+    api: &Api,
+    force_fetch: bool,
+) -> Option<SyncSnapshot> {
     let mobile = store
         .get(MOBILE_KEY)
         .and_then(|msg| serde_json::from_value::<MobileViewIn>(msg.value.as_ref().clone()).ok());
@@ -189,7 +195,7 @@ async fn build_snapshot(store: &sc_app::Store, api: &Api) -> Option<SyncSnapshot
         None => (0, BTreeMap::new(), Value::Object(Map::new())),
     };
 
-    if !mobile_linked || pending_total == 0 {
+    if !mobile_linked || (!force_fetch && pending_total == 0) {
         return Some(SyncSnapshot {
             mobile_linked,
             pending_total: 0,
@@ -198,7 +204,7 @@ async fn build_snapshot(store: &sc_app::Store, api: &Api) -> Option<SyncSnapshot
         });
     }
 
-    if !inline_by_action.is_empty() {
+    if !force_fetch && !inline_by_action.is_empty() {
         let map = inline_by_action
             .into_iter()
             .map(|(k, v)| (k, Value::from(v)))
@@ -228,7 +234,7 @@ async fn build_snapshot(store: &sc_app::Store, api: &Api) -> Option<SyncSnapshot
         }
         Ok(raw) => (
             raw.pending_count.saturating_add(raw.failed_count),
-            fallback_by_action,
+            fallback_actions(&raw),
         ),
         Err(_) => (pending_total, fallback_by_action),
     };

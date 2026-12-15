@@ -288,8 +288,10 @@ impl WindowHost {
             if let Some(title) = opts.title.as_deref() {
                 active.window.set_title(title);
             }
-            active.window.set_visible(true);
-            active.window.set_focus();
+            active.window.set_visible(opts.visible);
+            if opts.visible {
+                active.window.set_focus();
+            }
             active
                 .webview
                 .load_url(&opts.url)
@@ -300,15 +302,23 @@ impl WindowHost {
         let width = opts.width.clamp(MIN_WIDTH, 1400.0);
         let height = opts.height.clamp(MIN_HEIGHT, 1100.0);
         let title = opts.title.as_deref().unwrap_or(DEFAULT_TITLE);
-        let window = WindowBuilder::new()
+        let window_builder = WindowBuilder::new()
             .with_title(title)
             .with_inner_size(LogicalSize::new(width, height))
             .with_min_inner_size(LogicalSize::new(MIN_WIDTH, MIN_HEIGHT))
-            .with_visible(true)
-            .with_focused(true)
+            .with_visible(opts.visible)
+            .with_focused(opts.visible);
+        #[cfg(target_os = "windows")]
+        let window_builder = {
+            use tao::platform::windows::WindowBuilderExtWindows;
+            window_builder.with_skip_taskbar(!opts.visible)
+        };
+        let window = window_builder
             .build(target)
             .map_err(|error| WindowError::Platform(error.to_string()))?;
-        center_window(&window);
+        if opts.visible {
+            center_window(&window);
+        }
 
         let shared = Arc::new(Mutex::new(WindowShared::new(
             allowed_hosts,
@@ -325,7 +335,7 @@ impl WindowHost {
         let builder = WebViewBuilder::new_with_web_context(&mut self.web_context)
             .with_url(opts.url.as_str())
             .with_visible(true)
-            .with_focused(true)
+            .with_focused(opts.visible)
             .with_devtools(cfg!(debug_assertions))
             .with_initialization_script(BRIDGE_JS)
             .with_ipc_handler(move |request| {

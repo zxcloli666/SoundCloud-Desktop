@@ -9,6 +9,7 @@ use tokio::sync::Mutex;
 
 use crate::backend::BackendPort;
 use crate::bundle::{self, Bundle, CONTRACT, Keys, Reject};
+use crate::guard::Denied;
 use crate::rules::OpenTrigger;
 use crate::sandbox::{self, DescribeInput, Limits, RunEnv, RunError};
 use crate::serial::SerialStore;
@@ -16,6 +17,8 @@ use crate::state::{MOBILE_SYNC_KEY, MobileSyncState, Phase, ProgressUpdate, Sync
 use crate::window::WebViewPort;
 
 const BUNDLE_REFRESH_SEC: i64 = 300;
+const SILENT_ERROR_BACKOFF_SEC: i64 = 60;
+const SILENT_EMPTY_BACKOFF_SEC: i64 = 30;
 
 pub type FinishHook = Arc<dyn Fn() + Send + Sync>;
 
@@ -33,7 +36,9 @@ struct Inner {
     bundle_fetched_at: i64,
     trigger: Option<OpenTrigger>,
     running: bool,
+    challenge_required: bool,
     dismissed_until: i64,
+    silent_backoff_until: i64,
 }
 
 #[derive(Clone)]
@@ -67,7 +72,9 @@ impl Controller {
                 bundle_fetched_at: 0,
                 trigger: None,
                 running: false,
+                challenge_required: false,
                 dismissed_until: 0,
+                silent_backoff_until: 0,
             })),
             cancel: Arc::new(AtomicBool::new(false)),
         }
@@ -119,16 +126,11 @@ impl Controller {
             return self.slice.get();
         }
         let now = unix_now();
-        let (running, dismissed_until, cached, should_fetch) = {
+        let (running, cached, should_fetch) = {
             let inner = self.inner.lock().await;
             let stale = inner.bundle.is_none()
                 || now.saturating_sub(inner.bundle_fetched_at) >= BUNDLE_REFRESH_SEC;
-            (
-                inner.running,
-                inner.dismissed_until,
-                inner.bundle.clone(),
-                stale,
-            )
+            (inner.running, inner.bundle.clone(), stale)
         };
         if running {
             return self.slice.get();
@@ -182,7 +184,11 @@ impl Controller {
         let Ok(Ok(trigger)) = described else {
             return self.slice.get();
         };
+
         let mut inner = self.inner.lock().await;
+        if inner.running {
+            return self.slice.get();
+        }
         inner.trigger = Some(trigger.clone());
         if !trigger.should_prompt {
             let cur = self.slice.get();
@@ -191,36 +197,32 @@ impl Controller {
             }
             return self.slice.get();
         }
-        if now < dismissed_until {
-            let next = MobileSyncState {
-                phase: Phase::Idle,
-                can_start: true,
-                pending: snapshot.pending_total,
-                synced: 0,
-                failed: 0,
-                allow_manual_done: false,
-                title_key: trigger.title_key,
-                prompt_key: trigger.prompt_key,
-                message_key: None,
-                error: None,
-            };
+
+        if inner.challenge_required {
+            let next = prompt_state(
+                snapshot.pending_total,
+                &trigger,
+                now < inner.dismissed_until,
+            );
             self.slice.set(next.clone());
             return next;
         }
-        let next = MobileSyncState {
-            phase: Phase::NeedsConsent,
-            can_start: true,
-            pending: snapshot.pending_total,
-            synced: 0,
-            failed: 0,
-            allow_manual_done: false,
-            title_key: trigger.title_key,
-            prompt_key: trigger.prompt_key,
-            message_key: None,
-            error: None,
-        };
-        self.slice.set(next.clone());
-        next
+
+        if now < inner.silent_backoff_until {
+            let next = prompt_state(snapshot.pending_total, &trigger, true);
+            self.slice.set(next.clone());
+            return next;
+        }
+
+        inner.running = true;
+        drop(inner);
+        self.cancel.store(false, Ordering::Relaxed);
+        let this = self.clone();
+        let pending = snapshot.pending_total;
+        self.runtime.spawn(async move {
+            this.run_bundle(bundle, false, pending, Some(trigger)).await;
+        });
+        self.slice.get()
     }
 
     pub async fn start(&self) -> Result<MobileSyncState, RpcError> {
@@ -229,7 +231,7 @@ impl Controller {
             let _ = self.sync_bundle().await;
         }
         let now = unix_now();
-        let bundle = {
+        let (bundle, trigger) = {
             let mut inner = self.inner.lock().await;
             if inner.running {
                 return Ok(self.slice.get());
@@ -250,57 +252,70 @@ impl Controller {
             )
             .map_err(|reject| RpcError::new(reject.code(), reject.code()))?;
             inner.running = true;
-            bundle
+            inner.silent_backoff_until = 0;
+            (bundle, inner.trigger.clone())
         };
         self.cancel.store(false, Ordering::Relaxed);
+        let prev = self.slice.get();
         let starting = MobileSyncState {
             phase: Phase::Syncing,
             can_start: false,
-            pending: self.slice.get().pending,
+            pending: prev.pending,
             synced: 0,
             failed: 0,
             allow_manual_done: false,
-            title_key: self.slice.get().title_key,
-            prompt_key: self.slice.get().prompt_key,
+            title_key: prev.title_key,
+            prompt_key: prev.prompt_key,
             message_key: None,
             error: None,
         };
         self.slice.set(starting.clone());
 
         let this = self.clone();
+        let pending = prev.pending;
         self.runtime.spawn(async move {
-            this.run_bundle(bundle).await;
+            this.run_bundle(bundle, true, pending, trigger).await;
         });
         Ok(starting)
     }
 
-    async fn run_bundle(&self, bundle: Bundle) {
-        let slice = self.slice.clone();
-        let on_progress: Arc<dyn Fn(ProgressUpdate) + Send + Sync> = Arc::new(move |update| {
-            let mut state = slice.get();
-            if let Some(phase) = update.phase {
-                state.phase = phase;
-            }
-            if let Some(pending) = update.pending {
-                state.pending = pending;
-            }
-            if let Some(synced) = update.synced {
-                state.synced = synced;
-            }
-            if let Some(failed) = update.failed {
-                state.failed = failed;
-            }
-            if let Some(allow_manual_done) = update.allow_manual_done {
-                state.allow_manual_done = allow_manual_done;
-            }
-            if update.message_key.is_some() {
-                state.message_key = update.message_key;
-            }
-            if update.error.is_some() {
-                state.error = update.error;
-            }
-            slice.set(state);
-        });
+    async fn run_bundle(
+        &self,
+        bundle: Bundle,
+        interactive: bool,
+        pending: u32,
+        trigger: Option<OpenTrigger>,
+    ) {
+        let on_progress: Arc<dyn Fn(ProgressUpdate) + Send + Sync> = if interactive {
+            let slice = self.slice.clone();
+            Arc::new(move |update| {
+                let mut state = slice.get();
+                if let Some(phase) = update.phase {
+                    state.phase = phase;
+                }
+                if let Some(pending) = update.pending {
+                    state.pending = pending;
+                }
+                if let Some(synced) = update.synced {
+                    state.synced = synced;
+                }
+                if let Some(failed) = update.failed {
+                    state.failed = failed;
+                }
+                if let Some(allow_manual_done) = update.allow_manual_done {
+                    state.allow_manual_done = allow_manual_done;
+                }
+                if update.message_key.is_some() {
+                    state.message_key = update.message_key;
+                }
+                if update.error.is_some() {
+                    state.error = update.error;
+                }
+                slice.set(state);
+            })
+        } else {
+            Arc::new(|_| {})
+        };
 
         let config = Arc::clone(&self.config);
         let backend = Arc::clone(&self.backend);
@@ -315,7 +330,7 @@ impl Controller {
                 locale: &config.locale,
                 allowed_hosts: &bundle.allowed_hosts,
                 page_hosts: &bundle.page_hosts,
-                consent_granted: true,
+                consent_granted: interactive,
                 limits: config.limits,
                 runtime,
                 cancel,
@@ -326,48 +341,113 @@ impl Controller {
         })
         .await;
 
+        let now = unix_now();
+        let mut notify_finish = false;
+
+        if !interactive {
+            let mut inner = self.inner.lock().await;
+            let trig = trigger
+                .or_else(|| inner.trigger.clone())
+                .unwrap_or_default();
+            match outcome {
+                Ok(Ok(summary)) if summary.status == "challenge_required" => {
+                    inner.challenge_required = true;
+                    let remaining = pending.saturating_sub(summary.synced).max(1);
+                    let next = prompt_state(remaining, &trig, now < inner.dismissed_until);
+                    self.slice.set(next);
+                    notify_finish = summary.synced > 0;
+                }
+                Ok(Err(RunError::Denied(Denied::NoConsent))) => {
+                    inner.challenge_required = true;
+                    let next = prompt_state(pending.max(1), &trig, now < inner.dismissed_until);
+                    self.slice.set(next);
+                }
+                Ok(Ok(summary)) if summary.status == "done" => {
+                    inner.challenge_required = false;
+                    if summary.synced == 0 && summary.failed == 0 {
+                        inner.silent_backoff_until = now + SILENT_EMPTY_BACKOFF_SEC;
+                    } else if summary.failed > 0 {
+                        inner.silent_backoff_until = now + SILENT_ERROR_BACKOFF_SEC;
+                    }
+                    self.slice.set(MobileSyncState::default());
+                    notify_finish = summary.synced > 0;
+                }
+                _ => {
+                    inner.silent_backoff_until = now + SILENT_ERROR_BACKOFF_SEC;
+                    let next = prompt_state(pending.max(1), &trig, true);
+                    self.slice.set(next);
+                }
+            }
+            inner.running = false;
+            drop(inner);
+            if notify_finish && let Some(hook) = &self.config.on_finish {
+                hook();
+            }
+            return;
+        }
+
+        let mut inner = self.inner.lock().await;
+        let can_retry = inner.trigger.as_ref().is_some_and(|t| t.should_prompt);
+        let trig = trigger
+            .or_else(|| inner.trigger.clone())
+            .unwrap_or_default();
         let mut next = self.slice.get();
         next.allow_manual_done = false;
-        let can_retry = self
-            .inner
-            .lock()
-            .await
-            .trigger
-            .as_ref()
-            .is_some_and(|t| t.should_prompt);
         match outcome {
+            Ok(Ok(summary)) if summary.status == "challenge_required" => {
+                inner.challenge_required = true;
+                next = prompt_state(pending.saturating_sub(summary.synced).max(1), &trig, false);
+                notify_finish = summary.synced > 0;
+            }
             Ok(Ok(summary)) => {
                 next.synced = summary.synced;
                 next.failed = summary.failed;
                 if summary.status == "cancelled" {
+                    inner.challenge_required = true;
                     next.phase = Phase::Idle;
                     next.can_start = can_retry;
+                    next.error = None;
+                } else if summary.status == "error" {
+                    inner.challenge_required = true;
+                    next.phase = Phase::Error;
+                    next.can_start = true;
+                    next.error = summary.detail.or_else(|| Some("run_error".to_owned()));
+                    notify_finish = summary.synced > 0;
                 } else {
+                    if summary.failed == 0 || summary.synced > 0 {
+                        inner.challenge_required = false;
+                        inner.dismissed_until = 0;
+                        inner.silent_backoff_until = 0;
+                    }
                     next.phase = Phase::Done;
                     next.can_start = false;
+                    next.error = None;
+                    notify_finish = true;
                 }
-                next.error = None;
             }
             Ok(Err(RunError::Cancelled)) => {
+                inner.challenge_required = true;
                 next.phase = Phase::Idle;
                 next.can_start = can_retry;
                 next.error = None;
             }
             Ok(Err(error)) => {
+                inner.challenge_required = true;
                 next.phase = Phase::Error;
                 next.can_start = true;
                 next.error = Some(error.code().to_owned());
             }
             Err(_) => {
+                inner.challenge_required = true;
                 next.phase = Phase::Error;
                 next.can_start = true;
                 next.error = Some("worker_panicked".to_owned());
             }
         }
-        let finished_done = next.phase == Phase::Done;
         self.slice.set(next);
-        self.inner.lock().await.running = false;
-        if finished_done && let Some(hook) = &self.config.on_finish {
+        inner.running = false;
+        drop(inner);
+        if notify_finish && let Some(hook) = &self.config.on_finish {
             hook();
         }
     }
@@ -408,6 +488,25 @@ impl Controller {
         };
         self.slice.set(next.clone());
         next
+    }
+}
+
+fn prompt_state(pending: u32, trigger: &OpenTrigger, muted: bool) -> MobileSyncState {
+    MobileSyncState {
+        phase: if muted {
+            Phase::Idle
+        } else {
+            Phase::NeedsConsent
+        },
+        can_start: true,
+        pending,
+        synced: 0,
+        failed: 0,
+        allow_manual_done: false,
+        title_key: trigger.title_key.clone(),
+        prompt_key: trigger.prompt_key.clone(),
+        message_key: None,
+        error: None,
     }
 }
 

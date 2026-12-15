@@ -242,6 +242,10 @@ fn default_height() -> f64 {
     680.0
 }
 
+fn default_visible() -> bool {
+    true
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WindowOpenOptions {
     pub url: String,
@@ -251,6 +255,8 @@ pub struct WindowOpenOptions {
     pub width: f64,
     #[serde(default = "default_height")]
     pub height: f64,
+    #[serde(default = "default_visible")]
+    pub visible: bool,
     #[serde(default)]
     pub close_on: CloseRules,
 }

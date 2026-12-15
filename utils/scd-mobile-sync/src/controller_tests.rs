@@ -91,16 +91,31 @@ impl BackendPort for MockBackend {
     }
 }
 
-struct MockWebView;
+struct MockWebView {
+    opened: Mutex<Vec<WindowOpenOptions>>,
+    responses: Mutex<VecDeque<FetchResponse>>,
+    events: Mutex<VecDeque<WindowEvent>>,
+}
+
+impl MockWebView {
+    fn new(responses: Vec<FetchResponse>, events: Vec<WindowEvent>) -> Self {
+        Self {
+            opened: Mutex::new(Vec::new()),
+            responses: Mutex::new(VecDeque::from(responses)),
+            events: Mutex::new(VecDeque::from(events)),
+        }
+    }
+}
 
 #[async_trait]
 impl WebViewPort for MockWebView {
     async fn open(
         &self,
-        _opts: WindowOpenOptions,
+        opts: WindowOpenOptions,
         _allowed_hosts: Vec<String>,
         _page_hosts: Vec<String>,
     ) -> Result<(), WindowError> {
+        self.opened.lock().unwrap().push(opts);
         Ok(())
     }
 
@@ -117,16 +132,26 @@ impl WebViewPort for MockWebView {
         _close_on: Option<CloseRules>,
         _timeout_ms: u64,
     ) -> Result<WindowEvent, WindowError> {
-        Ok(WindowEvent::new("page_loaded", None))
+        Ok(self
+            .events
+            .lock()
+            .unwrap()
+            .pop_front()
+            .unwrap_or_else(|| WindowEvent::new("page_loaded", None)))
     }
 
     async fn fetch(&self, _req: FetchRequest) -> Result<FetchResponse, WindowError> {
-        Ok(FetchResponse {
-            status: 201,
-            headers: Vec::new(),
-            body: "{}".to_owned(),
-            error: None,
-        })
+        Ok(self
+            .responses
+            .lock()
+            .unwrap()
+            .pop_front()
+            .unwrap_or_else(|| FetchResponse {
+                status: 201,
+                headers: Vec::new(),
+                body: "{}".to_owned(),
+                error: None,
+            }))
     }
 
     async fn manual_done(&self) -> Result<(), WindowError> {
@@ -138,7 +163,7 @@ impl WebViewPort for MockWebView {
     }
 }
 
-fn signed_bundle(key: &SigningKey, serial: i64) -> Bundle {
+fn signed_bundle_with_script(key: &SigningKey, serial: i64, script: &str) -> Bundle {
     let mut b = Bundle {
         contract: CONTRACT,
         serial,
@@ -150,47 +175,48 @@ fn signed_bundle(key: &SigningKey, serial: i64) -> Bundle {
             "api-mobile.soundcloud.com".to_owned(),
             "captcha-delivery.com".to_owned(),
         ],
-        script: LIKE_LUA.to_owned(),
+        script: script.to_owned(),
         sig: String::new(),
     };
     b.sign(key);
     b
 }
 
-#[tokio::test]
-async fn controller_prompts_respects_dismiss_and_completes_on_start() {
-    let dir = tempdir().unwrap();
-    let key = SigningKey::from_bytes(&[9u8; 32]);
-    let keys = Keys::from_pair("k1", key.verifying_key());
-    let bundle = signed_bundle(&key, SERIAL_FLOOR + 5);
+fn signed_bundle(key: &SigningKey, serial: i64) -> Bundle {
+    signed_bundle_with_script(key, serial, LIKE_LUA)
+}
 
-    let backend = Arc::new(MockBackend {
-        bundle: Mutex::new(Some(bundle)),
-        claims: Mutex::new(VecDeque::from([ClaimResponse {
-            lease_id: Some("l-1".to_owned()),
-            items: vec![ClaimItem {
-                id: "i-1".to_owned(),
-                generation: 2,
-                action_type: "like_track".to_owned(),
-                target_urn: "soundcloud:tracks:77".to_owned(),
-                payload: json!({}),
-            }],
-            auth: Some(ClientAuth {
-                access_token: "tok".to_owned(),
-                device_id: "dev".to_owned(),
-                client_id: "cid".to_owned(),
-                app_version: "380040".to_owned(),
-            }),
-            retry_after_sec: None,
-        }])),
-        acks: Mutex::new(Vec::new()),
-    });
+fn like_claim(lease_id: &str, item_id: &str, track_id: u64) -> ClaimResponse {
+    ClaimResponse {
+        lease_id: Some(lease_id.to_owned()),
+        items: vec![ClaimItem {
+            id: item_id.to_owned(),
+            generation: 2,
+            action_type: "like_track".to_owned(),
+            target_urn: format!("soundcloud:tracks:{track_id}"),
+            payload: json!({}),
+        }],
+        auth: Some(ClientAuth {
+            access_token: "tok".to_owned(),
+            device_id: "dev".to_owned(),
+            client_id: "cid".to_owned(),
+            app_version: "380040".to_owned(),
+        }),
+        retry_after_sec: None,
+    }
+}
 
+fn make_controller(
+    dir: &Path,
+    keys: Keys,
+    backend: Arc<MockBackend>,
+    webview: Arc<MockWebView>,
+) -> (App, Controller) {
     let mut builder = App::builder(
         AppConfig {
             version: "9.1.0".to_owned(),
-            data_dir: dir.path().to_path_buf(),
-            cache_dir: dir.path().to_path_buf(),
+            data_dir: dir.to_path_buf(),
+            cache_dir: dir.to_path_buf(),
         },
         tokio::runtime::Handle::current(),
         Ports {
@@ -205,14 +231,51 @@ async fn controller_prompts_respects_dismiss_and_completes_on_start() {
             app_version: "9.1.0".to_owned(),
             locale: "ru".to_owned(),
             keys,
-            serial_store: SerialStore::new(dir.path().join("mobile-sync-serial.json")),
+            serial_store: SerialStore::new(dir.join("mobile-sync-serial.json")),
             limits: Limits::default(),
             on_finish: None,
         },
-        backend.clone(),
-        Arc::new(MockWebView),
+        backend,
+        webview,
     );
-    let _app = builder.build();
+    let app = builder.build();
+    (app, controller)
+}
+
+async fn wait_for<F>(mut predicate: F)
+where
+    F: FnMut() -> bool,
+{
+    for _ in 0..80 {
+        if predicate() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
+
+#[tokio::test]
+async fn controller_auto_syncs_silently_without_prompt_when_no_challenge() {
+    let dir = tempdir().unwrap();
+    let key = SigningKey::from_bytes(&[9u8; 32]);
+    let keys = Keys::from_pair("k1", key.verifying_key());
+    let bundle = signed_bundle(&key, SERIAL_FLOOR + 5);
+
+    let backend = Arc::new(MockBackend {
+        bundle: Mutex::new(Some(bundle)),
+        claims: Mutex::new(VecDeque::from([like_claim("l-1", "i-1", 77)])),
+        acks: Mutex::new(Vec::new()),
+    });
+    let webview = Arc::new(MockWebView::new(
+        vec![FetchResponse {
+            status: 201,
+            headers: Vec::new(),
+            body: "{}".to_owned(),
+            error: None,
+        }],
+        Vec::new(),
+    ));
+    let (_app, controller) = make_controller(dir.path(), keys, backend.clone(), webview.clone());
 
     let snap = SyncSnapshot {
         mobile_linked: true,
@@ -220,10 +283,104 @@ async fn controller_prompts_respects_dismiss_and_completes_on_start() {
         pending_by_action: json!({ "like_track": 1 }),
         last_run_at: None,
     };
-    let prompted = controller.evaluate_snapshot(snap.clone()).await;
+    controller.evaluate_snapshot(snap).await;
+
+    wait_for(|| !backend.acks.lock().unwrap().is_empty()).await;
+    tokio::time::sleep(Duration::from_millis(40)).await;
+
+    let opened = webview.opened.lock().unwrap();
+    assert_eq!(opened.len(), 1);
+    assert!(!opened[0].visible);
+    let acks = backend.acks.lock().unwrap();
+    assert_eq!(acks.len(), 1);
+    assert_eq!(acks[0].results[0].status, "written");
+    let state = controller.current();
+    assert_eq!(state.phase, Phase::Idle);
+    assert!(!state.can_start);
+    assert_eq!(
+        SerialStore::new(dir.path().join("mobile-sync-serial.json")).highest_serial(),
+        SERIAL_FLOOR + 5
+    );
+}
+
+#[tokio::test]
+async fn controller_prompts_on_challenge_respects_dismiss_and_resumes_silent_after_solve() {
+    let dir = tempdir().unwrap();
+    let key = SigningKey::from_bytes(&[9u8; 32]);
+    let keys = Keys::from_pair("k1", key.verifying_key());
+    let bundle = signed_bundle(&key, SERIAL_FLOOR + 6);
+
+    let backend = Arc::new(MockBackend {
+        bundle: Mutex::new(Some(bundle)),
+        claims: Mutex::new(VecDeque::from([
+            like_claim("l-1", "i-1", 77),
+            like_claim("l-2", "i-1", 77),
+            ClaimResponse {
+                lease_id: None,
+                items: Vec::new(),
+                auth: None,
+                retry_after_sec: None,
+            },
+            like_claim("l-3", "i-2", 88),
+        ])),
+        acks: Mutex::new(Vec::new()),
+    });
+    let webview = Arc::new(MockWebView::new(
+        vec![
+            FetchResponse {
+                status: 403,
+                headers: Vec::new(),
+                body: r#"{"url":"https://geo.captcha-delivery.com/captcha/?t=fe"}"#.to_owned(),
+                error: None,
+            },
+            FetchResponse {
+                status: 403,
+                headers: Vec::new(),
+                body: r#"{"url":"https://geo.captcha-delivery.com/captcha/?t=fe"}"#.to_owned(),
+                error: None,
+            },
+            FetchResponse {
+                status: 201,
+                headers: Vec::new(),
+                body: "{}".to_owned(),
+                error: None,
+            },
+            FetchResponse {
+                status: 201,
+                headers: Vec::new(),
+                body: "{}".to_owned(),
+                error: None,
+            },
+        ],
+        vec![
+            WindowEvent::new("page_loaded", None),
+            WindowEvent::new("page_loaded", None),
+            WindowEvent::new("left_host", None),
+            WindowEvent::new("page_loaded", None),
+            WindowEvent::new("page_loaded", None),
+        ],
+    ));
+    let (_app, controller) = make_controller(dir.path(), keys, backend.clone(), webview.clone());
+
+    let snap = SyncSnapshot {
+        mobile_linked: true,
+        pending_total: 1,
+        pending_by_action: json!({ "like_track": 1 }),
+        last_run_at: None,
+    };
+    controller.evaluate_snapshot(snap.clone()).await;
+
+    wait_for(|| controller.current().phase == Phase::NeedsConsent).await;
+    let prompted = controller.current();
     assert_eq!(prompted.phase, Phase::NeedsConsent);
     assert!(prompted.can_start);
     assert_eq!(prompted.pending, 1);
+    assert_eq!(webview.opened.lock().unwrap().len(), 1);
+    assert!(!webview.opened.lock().unwrap()[0].visible);
+    assert_eq!(
+        backend.acks.lock().unwrap()[0].results[0].status,
+        "deferred"
+    );
 
     let dismissed = controller.dismiss().await;
     assert_eq!(dismissed.phase, Phase::Idle);
@@ -233,24 +390,75 @@ async fn controller_prompts_respects_dismiss_and_completes_on_start() {
     let suppressed = controller.evaluate_snapshot(snap).await;
     assert_eq!(suppressed.phase, Phase::Idle);
     assert!(suppressed.can_start);
+    assert_eq!(webview.opened.lock().unwrap().len(), 1);
 
     let started = controller.start().await.unwrap();
     assert_eq!(started.phase, Phase::Syncing);
     assert!(!started.can_start);
 
-    for _ in 0..40 {
-        if controller.current().phase == Phase::Done {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(25)).await;
-    }
+    wait_for(|| controller.current().phase == Phase::Done).await;
     let done = controller.current();
     assert_eq!(done.phase, Phase::Done);
     assert_eq!(done.synced, 1);
     assert_eq!(done.failed, 0);
-    assert_eq!(backend.acks.lock().unwrap().len(), 1);
-    assert_eq!(
-        SerialStore::new(dir.path().join("mobile-sync-serial.json")).highest_serial(),
-        SERIAL_FLOOR + 5
-    );
+    assert!(webview.opened.lock().unwrap()[1].visible);
+
+    let next_snap = SyncSnapshot {
+        mobile_linked: true,
+        pending_total: 1,
+        pending_by_action: json!({ "like_track": 1 }),
+        last_run_at: None,
+    };
+    controller.evaluate_snapshot(next_snap).await;
+
+    wait_for(|| backend.acks.lock().unwrap().len() >= 3).await;
+    tokio::time::sleep(Duration::from_millis(40)).await;
+
+    let opened = webview.opened.lock().unwrap();
+    assert_eq!(opened.len(), 3);
+    assert!(!opened[2].visible);
+    let acks = backend.acks.lock().unwrap();
+    assert_eq!(acks[2].results[0].id, "i-2");
+    assert_eq!(acks[2].results[0].status, "written");
+    assert_eq!(controller.current().phase, Phase::Idle);
+}
+
+#[tokio::test]
+async fn controller_prompts_when_legacy_script_requests_visible_window_in_silent_mode() {
+    let dir = tempdir().unwrap();
+    let key = SigningKey::from_bytes(&[7u8; 32]);
+    let keys = Keys::from_pair("k1", key.verifying_key());
+    let legacy_script = r#"
+        function describe(ctx)
+            return { should_prompt = true, supported_actions = { "like_track" }, batch_size = 10, cooldown_sec = 900 }
+        end
+        function run(ctx)
+            wv.open({ url = "https://api-mobile.soundcloud.com/robots.txt" })
+            return { status = "done", synced = 0, failed = 0 }
+        end
+    "#;
+    let bundle = signed_bundle_with_script(&key, SERIAL_FLOOR + 7, legacy_script);
+
+    let backend = Arc::new(MockBackend {
+        bundle: Mutex::new(Some(bundle)),
+        claims: Mutex::new(VecDeque::new()),
+        acks: Mutex::new(Vec::new()),
+    });
+    let webview = Arc::new(MockWebView::new(Vec::new(), Vec::new()));
+    let (_app, controller) = make_controller(dir.path(), keys, backend, webview.clone());
+
+    controller
+        .evaluate_snapshot(SyncSnapshot {
+            mobile_linked: true,
+            pending_total: 1,
+            pending_by_action: json!({ "like_track": 1 }),
+            last_run_at: None,
+        })
+        .await;
+
+    wait_for(|| controller.current().phase == Phase::NeedsConsent).await;
+    let state = controller.current();
+    assert_eq!(state.phase, Phase::NeedsConsent);
+    assert!(state.can_start);
+    assert!(webview.opened.lock().unwrap().is_empty());
 }

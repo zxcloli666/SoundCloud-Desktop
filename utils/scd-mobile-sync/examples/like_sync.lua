@@ -57,7 +57,7 @@ local function send_like(auth, track_urn)
   })
 end
 
-local function open_bootstrap(is_open)
+local function open_bootstrap(is_open, visible)
   local load_rule = { on_load = "finished" }
   if not is_open then
     local res = wv.open({
@@ -65,6 +65,7 @@ local function open_bootstrap(is_open)
       title = "SoundCloud",
       width = 520,
       height = 680,
+      visible = visible,
       close_on = load_rule,
     })
     if not res.ok then
@@ -119,10 +120,11 @@ local function handle_challenge(challenge_url)
   if ev.reason == "user_closed" or ev.reason == "timeout" then
     return false, ev.reason
   end
-  return open_bootstrap(true)
+  return open_bootstrap(true, true)
 end
 
 function run(ctx)
+  local interactive = ctx.interactive ~= false
   local total_synced = 0
   local total_failed = 0
   local window_open = false
@@ -148,7 +150,7 @@ function run(ctx)
     end
 
     if not window_open then
-      local ok, err = open_bootstrap(false)
+      local ok, err = open_bootstrap(false, interactive)
       if not ok then
         return {
           status = err == "user_closed" and "cancelled" or "error",
@@ -173,6 +175,15 @@ function run(ctx)
       if res.status == 403 then
         local challenge_url = extract_challenge_url(res.body)
         if challenge_url then
+          if not interactive then
+            wv.close()
+            return {
+              status = "challenge_required",
+              synced = total_synced,
+              failed = total_failed,
+              detail = "challenge_required",
+            }
+          end
           local ok, err = handle_challenge(challenge_url)
           if not ok then
             return {

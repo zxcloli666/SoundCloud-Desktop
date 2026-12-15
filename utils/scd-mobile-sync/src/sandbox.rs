@@ -168,6 +168,7 @@ pub fn eval_run(env: RunEnv<'_>) -> Result<RunResult, RunError> {
             let ctx = lua.create_table()?;
             ctx.set("app_version", env.app_version)?;
             ctx.set("locale", env.locale)?;
+            ctx.set("interactive", env.consent_granted)?;
             ctx.set("capabilities", lua.to_value(&capabilities())?)?;
             let val: Value = run_fn.call(ctx)?;
             lua.from_value::<RunResult>(val)
@@ -190,6 +191,7 @@ pub fn eval_run(env: RunEnv<'_>) -> Result<RunResult, RunError> {
 fn capabilities() -> Vec<&'static str> {
     vec![
         "wv.open",
+        "wv.hidden",
         "wv.navigate",
         "wv.wait_event",
         "wv.fetch",
@@ -389,11 +391,11 @@ fn register_wv_open(
             if Instant::now() >= deadline {
                 return Err(mlua::Error::RuntimeError("deadline".into()));
             }
-            if !consent_granted {
+            let opts: WindowOpenOptions = lua.from_value(value)?;
+            if !consent_granted && opts.visible {
                 denied.set(Some(Denied::NoConsent));
                 return Err(mlua::Error::RuntimeError(Denied::NoConsent.code().into()));
             }
-            let opts: WindowOpenOptions = lua.from_value(value)?;
             if let Err(reason) = guard.check_page(&opts.url) {
                 denied.set(Some(reason));
                 return Err(mlua::Error::RuntimeError(reason.code().into()));
