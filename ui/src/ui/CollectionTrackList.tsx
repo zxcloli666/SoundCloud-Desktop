@@ -20,6 +20,7 @@ export type CollectionTrackListProps = {
   reorderable?: boolean;
   showGenreBar?: boolean;
   showAddToPlaylist?: boolean;
+  showReleaseDate?: boolean;
   onPlay: (index: number) => void;
   onHover?: (urn: string | null) => void;
   onMove?: (from: number, to: number) => void;
@@ -70,6 +71,7 @@ export const CollectionTrackList = memo(function CollectionTrackList({
   reorderable = false,
   showGenreBar = false,
   showAddToPlaylist = false,
+  showReleaseDate = false,
   onPlay,
   onHover,
   onMove,
@@ -107,6 +109,7 @@ export const CollectionTrackList = memo(function CollectionTrackList({
         reorderable={reorderable}
         showGenreBar={showGenreBar}
         showAddToPlaylist={showAddToPlaylist}
+        showReleaseDate={showReleaseDate}
         onPlay={onPlay}
         onHover={onHover}
         onRemove={onRemove}
@@ -125,6 +128,7 @@ export const CollectionTrackList = memo(function CollectionTrackList({
       selectionKey,
       showAddToPlaylist,
       showGenreBar,
+      showReleaseDate,
     ],
   );
 

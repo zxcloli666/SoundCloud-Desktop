@@ -210,6 +210,103 @@ const YearTracksRow = memo(function YearTracksRow({
   );
 });
 
+const ArtistSnippetsPanel = memo(function ArtistSnippetsPanel() {
+  const t = useT();
+  const data = useSlice('ui.artist_snippets', (v) => v);
+
+  const onPlay = useCallback((index: number) => {
+    void rpc('ui.artist_play_track', { index, urn: null }).catch(() => {});
+  }, []);
+
+  const onHover = useCallback((urn: string | null) => {
+    void rpc('ui.artist_hover', { urn }).catch(() => {});
+  }, []);
+
+  const onNearEnd = useCallback(() => {
+    if (!data?.more || data.fetchingMore) return;
+    void rpc('ui.artist_load_more_snippets').catch(() => {});
+  }, [data?.fetchingMore, data?.more]);
+
+  if (!data) return null;
+
+  if (data.loading) {
+    return (
+      <div className="art-year-tracks">
+        <Skeleton height={56} radius={14} />
+        <Skeleton height={56} radius={14} />
+        <Skeleton height={56} radius={14} />
+        <Skeleton height={56} radius={14} />
+      </div>
+    );
+  }
+
+  if (data.error && data.totalCount === 0) {
+    return (
+      <Empty
+        icon={<MusicNoteIcon size={22} />}
+        title={t('libSyncFailed')}
+        hint={data.error}
+        actionLabel={t('retry')}
+        actionIcon={<RefreshIcon size={14} />}
+        onAction={() => void rpc('ui.artist_retry', { scope: 'snippets' }).catch(() => {})}
+      />
+    );
+  }
+
+  if (data.totalCount === 0) {
+    return <Empty icon={<MusicNoteIcon size={22} />} title={t('artNoSnippets')} />;
+  }
+
+  return (
+    <div>
+      <div className="art-toolbar">
+        <div className="art-toolbar__left">
+          <div role="radiogroup" className="art-seg">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={data.sort === 'popular'}
+              onClick={() =>
+                void rpc('ui.artist_set_tracks_sort', { sort: 'popular' }).catch(() => {})
+              }
+              className="art-seg__btn"
+            >
+              {t('artSortPopular')}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={data.sort === 'recent'}
+              onClick={() =>
+                void rpc('ui.artist_set_tracks_sort', { sort: 'recent' }).catch(() => {})
+              }
+              className="art-seg__btn"
+            >
+              {t('artSortRecent')}
+            </button>
+          </div>
+        </div>
+        <span className="art-toolbar__meta">
+          {formatCount(data.totalCount)} · {formatDurationLong(data.totalDurationMs)}
+        </span>
+      </div>
+
+      <CollectionTrackList
+        title={t('artSnippets')}
+        countLabel={formatCount(data.totalCount)}
+        tracks={data.tracks}
+        selectionKey={data.selectionKey}
+        showAddToPlaylist
+        showReleaseDate
+        onPlay={onPlay}
+        onHover={onHover}
+        onNearEnd={data.more ? onNearEnd : undefined}
+        fetchingMore={data.fetchingMore}
+      />
+    </div>
+  );
+});
+
 const ArtistCoversPanel = memo(function ArtistCoversPanel() {
   const t = useT();
   const covers = useSlice('ui.artist_covers', (v) => v);
@@ -250,6 +347,7 @@ export const ArtistTabsPanel = memo(function ArtistTabsPanel() {
   return (
     <div className="art-panel">
       {(active === 'tracks' || active === 'appears') && <ArtistTracksPanel />}
+      {active === 'snippets' && <ArtistSnippetsPanel />}
       {active === 'covers' && <ArtistCoversPanel />}
       {active === 'albums' && <ArtistAlbumsPanel />}
       {active === 'related' && <ArtistRelatedPanel />}

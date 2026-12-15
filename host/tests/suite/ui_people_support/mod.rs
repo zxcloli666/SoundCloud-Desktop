@@ -61,6 +61,7 @@ pub fn handler(state: Arc<Mutex<PeopleServer>>) -> impl Fn(&Hit) -> Reply + Send
                     "track_count": 4,
                     "track_count_primary": 3,
                     "track_count_featured": 1,
+                    "snippet_count": 32,
                     "album_count": 2,
                     "popular_tracks": [],
                     "related_artists": [{ "id": "12", "name": "Lorn", "country": "US", "weight": 0.9 }]
@@ -81,6 +82,52 @@ pub fn handler(state: Arc<Mutex<PeopleServer>>) -> impl Fn(&Hit) -> Reply + Send
                 })
                 .to_string(),
             ),
+            ("GET", "/artists/11/snippets") => {
+                let recent = qs.contains("sort=recent");
+                let page = qs
+                    .split('&')
+                    .find_map(|p| p.strip_prefix("page="))
+                    .and_then(|v| v.parse::<usize>().ok())
+                    .unwrap_or(0);
+                let collection: Vec<Value> = if recent {
+                    if page == 0 {
+                        vec![
+                            track(599, Some(2026), Some("2026-03-10"), 120, false),
+                            track(598, Some(2025), Some("2025-11-20"), 450, false),
+                        ]
+                    } else {
+                        Vec::new()
+                    }
+                } else if page == 0 {
+                    (0..30)
+                        .map(|i| {
+                            track(
+                                500 + i as u64,
+                                Some(2025),
+                                Some("2025-04-12"),
+                                1000 - i as u64,
+                                false,
+                            )
+                        })
+                        .collect()
+                } else if page == 1 {
+                    vec![
+                        track(530, Some(2024), Some("2024-08-01"), 50, false),
+                        track(531, Some(2024), None, 40, false),
+                    ]
+                } else {
+                    Vec::new()
+                };
+                Reply::json(
+                    200,
+                    &json!({
+                        "collection": collection,
+                        "page": page,
+                        "page_size": 30,
+                    })
+                    .to_string(),
+                )
+            }
             ("GET", "/artists/11/covers") => {
                 Reply::json(200, &json!({ "collection": [track(201, Some(2021), None, 400, false)] }).to_string())
             }

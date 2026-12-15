@@ -29,6 +29,7 @@ export const chatShellPt = {
   chPrevImage: 'Foto',
   chPrevDeleted: 'Mensagem apagada',
   chPrevLocked: 'Abre depois que você confirmar este dispositivo',
+  chPrevKeyUnavailable: 'Aguardando a chave de criptografia',
   chPrevUnknown: 'Atualize o app para ver isto',
   chEmptyAll: 'Ainda sem chats',
   chEmptyDirect: 'Sem chats diretos',

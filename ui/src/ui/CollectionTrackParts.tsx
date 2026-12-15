@@ -28,7 +28,11 @@ export type TrackRowItem = Pick<
   | 'likes'
   | 'rating'
   | 'hasVideo'
-> & { genreColor?: string | null };
+> & {
+  genreColor?: string | null;
+  releaseYear?: number | null;
+  releaseDate?: string | null;
+};
 
 export type CollectionTrackRowProps = {
   item: TrackRowItem;
@@ -39,6 +43,7 @@ export type CollectionTrackRowProps = {
   reorderable?: boolean;
   showGenreBar?: boolean;
   showAddToPlaylist?: boolean;
+  showReleaseDate?: boolean;
   onPlay: (index: number) => void;
   onHover?: (urn: string | null) => void;
   onRemove?: (urn: string) => void;
@@ -59,6 +64,8 @@ export function sameCollectionTrack(a: TrackRowItem, b: TrackRowItem): boolean {
       a.plays === b.plays &&
       a.likes === b.likes &&
       a.genreColor === b.genreColor &&
+      a.releaseYear === b.releaseYear &&
+      a.releaseDate === b.releaseDate &&
       a.rating?.tier === b.rating?.tier &&
       a.rating?.quality === b.rating?.quality &&
       a.hasVideo === b.hasVideo)

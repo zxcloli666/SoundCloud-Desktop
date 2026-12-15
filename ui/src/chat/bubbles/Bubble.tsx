@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useSlice } from '../../core';
 import type { ChatMsg, MemberRole } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { StaffMark } from '../ConversationAvatar';
@@ -10,6 +11,12 @@ import { ForwardIcon } from '../threadIcons';
 import { BubbleMeta, ReplyQuote } from './BubbleParts';
 import { MessageText } from './MessageText';
 import { Reactions } from './Reactions';
+
+const LockedBubbleLabel = memo(function LockedBubbleLabel() {
+  const t = useT();
+  const historyLocked = useSlice('ui.chat_devices', (d) => Boolean(d?.historyLocked));
+  return <>{historyLocked ? t('chThBubLocked') : t('chThBubKeyUnavailable')}</>;
+});
 
 export const Bubble = memo(function Bubble({
   convId,
@@ -49,15 +56,17 @@ export const Bubble = memo(function Bubble({
     .join(' ');
 
   if (isTombstone) {
-    const label =
-      msg.kind === 'deleted'
-        ? t('chThBubDeleted')
-        : msg.kind === 'locked'
-          ? t('chThBubLocked')
-          : t('chThBubUnknown');
     return (
       <div data-ui="chat-bubble" data-kind={msg.kind} className={cls}>
-        <span className="ch-bub__tomb">{label}</span>
+        <span className="ch-bub__tomb">
+          {msg.kind === 'deleted' ? (
+            t('chThBubDeleted')
+          ) : msg.kind === 'locked' ? (
+            <LockedBubbleLabel />
+          ) : (
+            t('chThBubUnknown')
+          )}
+        </span>
         <BubbleMeta at={msg.at} editedAt={null} expiresAt={null} pinned={false} tick={msg.tick} />
       </div>
     );

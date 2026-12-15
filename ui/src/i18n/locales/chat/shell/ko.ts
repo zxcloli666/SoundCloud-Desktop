@@ -29,6 +29,7 @@ export const chatShellKo = {
   chPrevImage: '사진',
   chPrevDeleted: '삭제된 메시지',
   chPrevLocked: '이 기기를 확인하면 열려요',
+  chPrevKeyUnavailable: '암호화 키를 기다리는 중',
   chPrevUnknown: '앱을 업데이트하면 볼 수 있어요',
   chEmptyAll: '아직 채팅이 없어요',
   chEmptyDirect: '개인 채팅이 없어요',

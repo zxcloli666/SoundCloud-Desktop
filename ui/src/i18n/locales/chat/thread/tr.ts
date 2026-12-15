@@ -47,6 +47,7 @@ export const chatThreadTr = {
   chThSysOther: 'Sohbet güncellendi',
   chThBubDeleted: 'Mesaj silindi',
   chThBubLocked: 'Bu cihazı onayladıktan sonra açılır',
+  chThBubKeyUnavailable: 'Şifreleme anahtarı henüz alınmadı',
   chThBubUnknown: 'Görmek için uygulamayı güncelleyin',
   chThBubSystem: 'Etkinlik',
   chThBubEdited: 'Düzenlendi',

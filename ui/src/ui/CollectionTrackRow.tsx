@@ -1,7 +1,7 @@
 import { type DragEvent, type MouseEvent, memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
-import { useT } from '../i18n';
+import { useLang, useT } from '../i18n';
 import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import { useRowSelect } from '../selection';
@@ -10,7 +10,7 @@ import {
   type CollectionTrackRowProps,
   sameCollectionTrack,
 } from './CollectionTrackParts';
-import { formatCount, formatTime } from './clock';
+import { formatCount, formatDateShort, formatTime } from './clock';
 import {
   GripIcon,
   HeadphonesIcon,
@@ -37,6 +37,7 @@ function sameRowProps(a: CollectionTrackRowProps, b: CollectionTrackRowProps): b
     a.reorderable === b.reorderable &&
     a.showGenreBar === b.showGenreBar &&
     a.showAddToPlaylist === b.showAddToPlaylist &&
+    a.showReleaseDate === b.showReleaseDate &&
     a.onPlay === b.onPlay &&
     a.onHover === b.onHover &&
     a.onRemove === b.onRemove &&
@@ -55,6 +56,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   reorderable = false,
   showGenreBar = false,
   showAddToPlaylist = false,
+  showReleaseDate = false,
   onPlay,
   onHover,
   onRemove,
@@ -62,6 +64,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   onDropAtIndex,
 }: CollectionTrackRowProps) {
   const t = useT();
+  const lang = useLang();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
   const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
@@ -152,6 +155,9 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
     onHover?.(null);
   }, [onHover]);
 
+  const releaseLabel = showReleaseDate
+    ? formatDateShort(item.releaseDate, lang) || (item.releaseYear ? String(item.releaseYear) : '')
+    : '';
   const cls = ['ui-crow', active && 'is-active', playing && 'is-playing'].filter(Boolean).join(' ');
 
   return (
@@ -229,16 +235,24 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           >
             {item.title}
           </button>
-          <button
-            type="button"
-            data-ui="artist-name"
-            onClick={() =>
-              item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)
-            }
-            className="ui-crow__artist"
-          >
-            {item.artist}
-          </button>
+          <div className="ui-crow__sub">
+            <button
+              type="button"
+              data-ui="artist-name"
+              onClick={() =>
+                item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)
+              }
+              className="ui-crow__artist"
+            >
+              {item.artist}
+            </button>
+            {releaseLabel && (
+              <span className="ui-crow__date">
+                <span aria-hidden="true">·</span>
+                <span>{releaseLabel}</span>
+              </span>
+            )}
+          </div>
         </div>
 
         <span className="ui-crow__rate">

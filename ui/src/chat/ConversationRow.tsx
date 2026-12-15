@@ -23,6 +23,19 @@ export type RowMenuTrigger = (
   conv: ChatConv,
 ) => void;
 
+const LockedPreview = memo(function LockedPreview() {
+  const t = useT();
+  const historyLocked = useSlice('ui.chat_devices', (d) => Boolean(d?.historyLocked));
+  return (
+    <>
+      <LockIcon size={11} />
+      <span className="ch-row__trunc">
+        {historyLocked ? t('chPrevLocked') : t('chPrevKeyUnavailable')}
+      </span>
+    </>
+  );
+});
+
 const PreviewBody = memo(function PreviewBody({ last }: { last: ChatConvLast }) {
   const t = useT();
   const you = last.mine ? <span className="ch-row__you">{t('chYou')}:</span> : null;
@@ -63,12 +76,7 @@ const PreviewBody = memo(function PreviewBody({ last }: { last: ChatConvLast }) 
         </span>
       );
     case 'locked':
-      return (
-        <>
-          <LockIcon size={11} />
-          <span className="ch-row__trunc">{t('chPrevLocked')}</span>
-        </>
-      );
+      return <LockedPreview />;
     default:
       return <span className="ch-row__trunc">{t('chPrevUnknown')}</span>;
   }

@@ -7,11 +7,13 @@ use tokio::task::AbortHandle;
 
 use super::build_hero::{build_hero, read_artist};
 use super::build_tabs::{
-    build_albums, build_covers, build_related, build_tabs, build_tracks, build_wave_and_play,
+    build_albums, build_covers, build_related, build_snippets, build_tabs, build_tracks,
+    build_wave_and_play,
 };
 use super::types::{
     ArtistAlbumsView, ArtistCoversView, ArtistHeroView, ArtistPlayView, ArtistRelatedView,
-    ArtistTabId, ArtistTabsView, ArtistTracksView, ArtistTracksViewMode, ArtistWaveView,
+    ArtistSnippetsView, ArtistTabId, ArtistTabsView, ArtistTracksView, ArtistTracksViewMode,
+    ArtistWaveView,
 };
 use super::watch::Dirty;
 use crate::ui_collection::helpers::set_if_changed;
@@ -23,6 +25,7 @@ pub struct ArtistSlices {
     pub(crate) wave: Slice<ArtistWaveView>,
     pub(crate) tabs: Slice<ArtistTabsView>,
     pub(crate) tracks: Slice<ArtistTracksView>,
+    pub(crate) snippets: Slice<ArtistSnippetsView>,
     pub(crate) covers: Slice<ArtistCoversView>,
     pub(crate) albums: Slice<ArtistAlbumsView>,
     pub(crate) related: Slice<ArtistRelatedView>,
@@ -33,6 +36,7 @@ struct State {
     tab: ArtistTabId,
     primary_sort: TracksSort,
     featured_sort: TracksSort,
+    snippets_sort: TracksSort,
     primary_view: ArtistTracksViewMode,
     featured_view: ArtistTracksViewMode,
     opened: HashSet<ListKey>,
@@ -47,6 +51,7 @@ impl Default for State {
             tab: ArtistTabId::Tracks,
             primary_sort: TracksSort::Popular,
             featured_sort: TracksSort::Popular,
+            snippets_sort: TracksSort::Popular,
             primary_view: ArtistTracksViewMode::List,
             featured_view: ArtistTracksViewMode::List,
             opened: HashSet::new(),
@@ -93,6 +98,7 @@ impl ArtistController {
         g.tab = ArtistTabId::Tracks;
         g.primary_sort = TracksSort::Popular;
         g.featured_sort = TracksSort::Popular;
+        g.snippets_sort = TracksSort::Popular;
         g.primary_view = ArtistTracksViewMode::List;
         g.featured_view = ArtistTracksViewMode::List;
         if let Some(t) = g.hover_task.take() {
@@ -109,10 +115,10 @@ impl ArtistController {
 
     pub(crate) fn set_sort(&self, sort: TracksSort) {
         let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        if g.tab == ArtistTabId::Appears {
-            g.featured_sort = sort;
-        } else {
-            g.primary_sort = sort;
+        match g.tab {
+            ArtistTabId::Appears => g.featured_sort = sort,
+            ArtistTabId::Snippets => g.snippets_sort = sort,
+            _ => g.primary_sort = sort,
         }
     }
 
@@ -171,6 +177,12 @@ impl ArtistController {
                 sort: fetch_sort,
             });
         }
+        if tab == ArtistTabId::Snippets {
+            desired.insert(ListKey::ArtistSnippets {
+                id: id.clone(),
+                sort,
+            });
+        }
         if tab == ArtistTabId::Albums {
             desired.insert(ListKey::ArtistAlbums { id: id.clone() });
         }
@@ -205,6 +217,9 @@ impl ArtistController {
         {
             set_if_changed(&s.tracks, tv.clone());
         }
+        if dirty.snippets {
+            set_if_changed(&s.snippets, build_snippets(store, &id, sort));
+        }
         if dirty.covers {
             set_if_changed(&s.covers, build_covers(store, &id));
         }
@@ -216,6 +231,16 @@ impl ArtistController {
         }
         if dirty.wave || dirty.play {
             let playable: Vec<String> = match tab {
+                ArtistTabId::Snippets => {
+                    read_list(
+                        store,
+                        &ListKey::ArtistSnippets {
+                            id: id.clone(),
+                            sort,
+                        },
+                    )
+                    .items
+                }
                 ArtistTabId::Covers => {
                     read_list(store, &ListKey::ArtistCovers { id: id.clone() }).items
                 }
@@ -254,9 +279,10 @@ fn active_of(g: &State) -> ActiveState {
     } else {
         ArtistRole::Primary
     };
-    let (sort, view) = match role {
-        ArtistRole::Primary => (g.primary_sort, g.primary_view),
-        ArtistRole::Featured => (g.featured_sort, g.featured_view),
+    let (sort, view) = match g.tab {
+        ArtistTabId::Appears => (g.featured_sort, g.featured_view),
+        ArtistTabId::Snippets => (g.snippets_sort, ArtistTracksViewMode::List),
+        _ => (g.primary_sort, g.primary_view),
     };
     (g.id.clone(), g.tab, role, sort, view)
 }
@@ -280,6 +306,7 @@ fn clear_slices(g: &State) {
     set_if_changed(&s.wave, ArtistWaveView::default());
     set_if_changed(&s.tabs, ArtistTabsView::default());
     set_if_changed(&s.tracks, ArtistTracksView::default());
+    set_if_changed(&s.snippets, ArtistSnippetsView::default());
     set_if_changed(&s.covers, ArtistCoversView::default());
     set_if_changed(&s.albums, ArtistAlbumsView::default());
     set_if_changed(&s.related, ArtistRelatedView::default());

@@ -29,6 +29,7 @@ export const chatShellTr = {
   chPrevImage: 'Fotoğraf',
   chPrevDeleted: 'Mesaj silindi',
   chPrevLocked: 'Bu cihazı onayladıktan sonra açılır',
+  chPrevKeyUnavailable: 'Şifreleme anahtarı bekleniyor',
   chPrevUnknown: 'Görmek için uygulamayı güncelle',
   chEmptyAll: 'Henüz sohbet yok',
   chEmptyDirect: 'Kişisel sohbet yok',

@@ -47,6 +47,7 @@ export const chatThreadEn = {
   chThSysOther: 'Chat updated',
   chThBubDeleted: 'Message deleted',
   chThBubLocked: 'Opens after you confirm this device',
+  chThBubKeyUnavailable: 'Encryption key is not available yet',
   chThBubUnknown: 'Update the app to see this message',
   chThBubSystem: 'Event',
   chThBubEdited: 'Edited',

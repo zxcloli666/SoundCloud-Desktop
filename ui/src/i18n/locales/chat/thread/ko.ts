@@ -47,6 +47,7 @@ export const chatThreadKo = {
   chThSysOther: '채팅이 변경되었습니다',
   chThBubDeleted: '삭제된 메시지',
   chThBubLocked: '이 기기를 확인하면 열립니다',
+  chThBubKeyUnavailable: '암호화 키를 아직 받지 못했습니다',
   chThBubUnknown: '앱을 업데이트하면 볼 수 있습니다',
   chThBubSystem: '이벤트',
   chThBubEdited: '수정됨',

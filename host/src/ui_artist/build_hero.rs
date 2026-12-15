@@ -173,6 +173,7 @@ pub fn build_hero(store: &Store, id: &str, artist_list: &ListSnap) -> ArtistHero
         is_blocked,
         track_count_primary: artist.track_count_primary,
         track_count_featured: artist.track_count_featured,
+        snippet_count: artist.snippet_count,
         album_count: artist.album_count,
         related_count: artist.related_artists.len(),
         covers_count,

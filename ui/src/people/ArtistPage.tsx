@@ -17,6 +17,8 @@ function tabLabelKey(id: ArtistTabId): MessageKey {
       return 'artTracks';
     case 'appears':
       return 'artAppearsOn';
+    case 'snippets':
+      return 'artSnippets';
     case 'covers':
       return 'artCovers';
     case 'albums':

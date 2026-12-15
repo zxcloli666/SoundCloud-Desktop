@@ -7,6 +7,7 @@ pub struct Dirty {
     pub wave: bool,
     pub tabs: bool,
     pub tracks: bool,
+    pub snippets: bool,
     pub covers: bool,
     pub albums: bool,
     pub related: bool,
@@ -20,6 +21,7 @@ impl Dirty {
             wave: true,
             tabs: true,
             tracks: true,
+            snippets: true,
             covers: true,
             albums: true,
             related: true,
@@ -32,6 +34,7 @@ impl Dirty {
             || self.wave
             || self.tabs
             || self.tracks
+            || self.snippets
             || self.covers
             || self.albums
             || self.related
@@ -46,6 +49,7 @@ pub fn classify(keys: &[String], id: &str) -> Dirty {
     let covers_key = ListKey::ArtistCovers { id: id.to_owned() }.family_key();
     let albums_key = ListKey::ArtistAlbums { id: id.to_owned() }.family_key();
     let tracks_prefix = format!("list:artist_tracks:{id}:");
+    let snippets_prefix = format!("list:artist_snippets:{id}:");
 
     for key in keys {
         if *key == artist_key {
@@ -70,10 +74,14 @@ pub fn classify(keys: &[String], id: &str) -> Dirty {
         } else if key.starts_with(&tracks_prefix) {
             dirty.tracks = true;
             dirty.play = true;
+        } else if key.starts_with(&snippets_prefix) {
+            dirty.snippets = true;
+            dirty.play = true;
         } else if *key == sc_player::NOW_KEY || *key == sc_player::QUEUE_KEY {
             dirty.play = true;
         } else if key.starts_with(TRACK_FAMILY) || key.starts_with(RATING_FAMILY) {
             dirty.tracks = true;
+            dirty.snippets = true;
             dirty.covers = true;
         }
     }

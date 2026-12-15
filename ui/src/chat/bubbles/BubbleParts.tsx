@@ -24,13 +24,18 @@ export const ReplyQuote = memo(function ReplyQuote({
   const user = useSlice(lookupAuthor ? `chat_user:${lookupAuthor}` : 'chat_user:', (u) =>
     lookupAuthor ? u : undefined,
   );
+  const historyLocked = useSlice('ui.chat_devices', (d) =>
+    reply.kind === 'locked' ? Boolean(d?.historyLocked) : false,
+  );
   const authorName = reply.webhookName || user?.name || t('chThReplyMissing');
   const colorSeed = reply.webhookName || reply.author;
   const snippet =
     reply.kind === 'deleted'
       ? t('chThBubDeleted')
       : reply.kind === 'locked'
-        ? t('chThBubLocked')
+        ? historyLocked
+          ? t('chThBubLocked')
+          : t('chThBubKeyUnavailable')
         : reply.snippet.trim() || (reply.hasMedia ? t('chPrevImage') : t('chThReplyGone'));
 
   return (
