@@ -1,43 +1,18 @@
-use std::cell::Cell;
-use std::rc::Rc;
-
-use gdk::{EventMask, VisibilityState, WindowState, WindowTypeHint};
-use gtk::glib::Propagation;
+use gdk::{WindowState, WindowTypeHint};
 use gtk::prelude::*;
-use tao::event_loop::EventLoopProxy;
 use tao::platform::unix::WindowExtUnix;
 use tao::window::Window;
 
-use crate::UserEvent;
-use crate::minimize::MinimizeEvent;
 use crate::snapshot::occlusion::{ScreenRect, is_rect_covered};
 
 pub(super) struct LinuxOcclusionWatcher {
     is_x11: bool,
-    fully_obscured: Rc<Cell<bool>>,
 }
 
 impl LinuxOcclusionWatcher {
-    pub(super) fn attach(window: &Window, proxy: &EventLoopProxy<UserEvent>) -> Self {
-        let gtk_win = window.gtk_window();
-        let is_x11 = gtk_win.display().type_().name().contains("X11");
-        let fully_obscured = Rc::new(Cell::new(false));
-        if is_x11 {
-            gtk_win.add_events(EventMask::VISIBILITY_NOTIFY_MASK);
-            let flag = Rc::clone(&fully_obscured);
-            let p = proxy.clone();
-            gtk_win.connect_visibility_notify_event(move |_, ev| {
-                let obscured = ev.state() == VisibilityState::FullyObscured;
-                if flag.replace(obscured) != obscured {
-                    let _ = p.send_event(UserEvent::Minimize(MinimizeEvent::OcclusionRecheck));
-                }
-                Propagation::Proceed
-            });
-        }
-        Self {
-            is_x11,
-            fully_obscured,
-        }
+    pub(super) fn attach(window: &Window) -> Self {
+        let is_x11 = window.gtk_window().display().type_().name().contains("X11");
+        Self { is_x11 }
     }
 
     pub(super) fn needs_unfocused_poll(&self) -> bool {
@@ -48,9 +23,6 @@ impl LinuxOcclusionWatcher {
         if !self.is_x11 {
             return false;
         }
-        if self.fully_obscured.get() {
-            return true;
-        }
         let gtk_win = window.gtk_window();
         let Some(our_gdk) = gtk_win.window() else {
             return false;
@@ -58,7 +30,7 @@ impl LinuxOcclusionWatcher {
         if !our_gdk.is_viewable() {
             return true;
         }
-        let Some(screen) = gtk_win.screen() else {
+        let Some(screen) = GtkWindowExt::screen(gtk_win) else {
             return false;
         };
         let our_rect = rect_from_gdk(our_gdk.frame_extents());

@@ -112,7 +112,7 @@ impl PlatformSnapshotLayer {
                 Propagation::Proceed
             });
 
-        let occlusion = LinuxOcclusionWatcher::attach(window, proxy);
+        let occlusion = LinuxOcclusionWatcher::attach(window);
 
         Self {
             overlay,
