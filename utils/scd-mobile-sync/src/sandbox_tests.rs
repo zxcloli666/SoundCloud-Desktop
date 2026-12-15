@@ -150,7 +150,26 @@ fn describe_triggers_only_when_mobile_linked_and_pending() {
     )
     .unwrap();
     assert!(out_on.should_prompt);
-    assert_eq!(out_on.supported_actions, vec!["like_track".to_owned()]);
+    assert_eq!(
+        out_on.supported_actions,
+        vec!["like_track".to_owned(), "unlike_track".to_owned()]
+    );
+
+    let snap_unlike = SyncSnapshot {
+        mobile_linked: true,
+        pending_total: 2,
+        pending_by_action: json!({ "unlike_track": 2 }),
+        last_run_at: None,
+    };
+    let out_unlike = eval_describe(
+        LIKE_LUA,
+        DescribeInput {
+            app_version: "9.1.0",
+            snapshot: &snap_unlike,
+        },
+    )
+    .unwrap();
+    assert!(out_unlike.should_prompt);
 }
 
 #[tokio::test]
@@ -441,4 +460,139 @@ fn sandbox_blocks_unsafe_globals() {
     )
     .unwrap();
     assert!(!out.should_prompt);
+}
+
+#[tokio::test]
+async fn like_sync_lua_sends_unlike_track_to_delete_endpoint_and_retries_after_challenge() {
+    let backend = Arc::new(FakeBackend {
+        claims: Mutex::new(VecDeque::from([ClaimResponse {
+            lease_id: Some("lease-unlike".to_owned()),
+            items: vec![
+                ClaimItem {
+                    id: "item-u1".to_owned(),
+                    generation: 20,
+                    action_type: "unlike_track".to_owned(),
+                    target_urn: "soundcloud:tracks:555".to_owned(),
+                    payload: json!({}),
+                },
+                ClaimItem {
+                    id: "item-l1".to_owned(),
+                    generation: 21,
+                    action_type: "like_track".to_owned(),
+                    target_urn: "soundcloud:tracks:666".to_owned(),
+                    payload: json!({}),
+                },
+            ],
+            auth: Some(ClientAuth {
+                access_token: "tok-secret-456".to_owned(),
+                device_id: "dev-2".to_owned(),
+                client_id: "cid-2".to_owned(),
+                app_version: "380040".to_owned(),
+            }),
+            retry_after_sec: None,
+        }])),
+        acks: Mutex::new(Vec::new()),
+    });
+
+    let webview = Arc::new(FakeWebView {
+        opened: Mutex::new(Vec::new()),
+        navigated: Mutex::new(Vec::new()),
+        fetches: Mutex::new(Vec::new()),
+        responses: Mutex::new(VecDeque::from([
+            FetchResponse {
+                status: 403,
+                headers: Vec::new(),
+                body: r#"{"url":"https://geo.captcha-delivery.com/captcha/?t=fe"}"#.to_owned(),
+                error: None,
+            },
+            FetchResponse {
+                status: 204,
+                headers: Vec::new(),
+                body: String::new(),
+                error: None,
+            },
+            FetchResponse {
+                status: 201,
+                headers: Vec::new(),
+                body: "{}".to_owned(),
+                error: None,
+            },
+        ])),
+        events: Mutex::new(VecDeque::from([
+            WindowEvent::new(
+                "page_loaded",
+                Some("https://api-mobile.soundcloud.com/robots.txt".to_owned()),
+            ),
+            WindowEvent::new(
+                "left_host",
+                Some("https://api-mobile.soundcloud.com/robots.txt".to_owned()),
+            ),
+            WindowEvent::new(
+                "page_loaded",
+                Some("https://api-mobile.soundcloud.com/robots.txt".to_owned()),
+            ),
+        ])),
+        closed: Mutex::new(0),
+    });
+
+    let rt = Handle::current();
+    let backend_dyn: Arc<dyn BackendPort> = backend.clone();
+    let webview_dyn: Arc<dyn WebViewPort> = webview.clone();
+
+    let result = tokio::task::spawn_blocking(move || {
+        eval_run(RunEnv {
+            script: LIKE_LUA,
+            app_version: "9.1.0",
+            locale: "ru",
+            allowed_hosts: &["api-mobile.soundcloud.com".to_owned()],
+            page_hosts: &[
+                "api-mobile.soundcloud.com".to_owned(),
+                "captcha-delivery.com".to_owned(),
+            ],
+            consent_granted: true,
+            limits: Limits::default(),
+            runtime: rt,
+            cancel: Arc::new(AtomicBool::new(false)),
+            backend: backend_dyn,
+            webview: webview_dyn,
+            on_progress: Arc::new(|_| {}),
+        })
+    })
+    .await
+    .unwrap()
+    .unwrap();
+
+    assert_eq!(result.status, "done");
+    assert_eq!(result.synced, 2);
+    assert_eq!(result.failed, 0);
+
+    let fetches = webview.fetches.lock().unwrap();
+    assert_eq!(fetches.len(), 3);
+    assert_eq!(
+        fetches[0].url,
+        "https://api-mobile.soundcloud.com/likes/tracks/delete?client_id=cid-2"
+    );
+    assert_eq!(
+        fetches[1].url,
+        "https://api-mobile.soundcloud.com/likes/tracks/delete?client_id=cid-2"
+    );
+    assert_eq!(
+        fetches[2].url,
+        "https://api-mobile.soundcloud.com/likes/tracks/create?client_id=cid-2"
+    );
+    let unlike_body: serde_json::Value =
+        serde_json::from_str(fetches[1].body.as_deref().unwrap()).unwrap();
+    assert_eq!(
+        unlike_body,
+        json!({ "likes": [{ "target_urn": "soundcloud:tracks:555" }] })
+    );
+
+    let acks = backend.acks.lock().unwrap();
+    let written: Vec<String> = acks
+        .iter()
+        .flat_map(|a| a.results.iter())
+        .filter(|r| r.status == "written")
+        .map(|r| r.id.clone())
+        .collect();
+    assert_eq!(written, vec!["item-u1".to_owned(), "item-l1".to_owned()]);
 }

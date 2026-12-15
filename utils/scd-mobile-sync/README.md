@@ -4,7 +4,7 @@ Sandboxed Lua 5.4 runner for client-side mobile sync with Ed25519 signed bundle 
 
 ## Wire it
 
-- Registered in `host/src/mobile_sync.rs`, watching `library.sync` and `link.mobile` through `ui_gate::run_projection`.
+- Registered in `host/src/mobile_sync.rs`, watching `library.sync`, `library.owned`, and `link.mobile` through `ui_gate::run_projection`.
 - Native window host lives in `shell/native/src/shell_state.rs` (`WindowHost` with profile under `data_dir/mobile-sync-webview`) bridged through `TaoWindowPort` and `UserEvent::MobileSync`.
 - Public verifying keys come from build-time `option_env!("MOBILE_SYNC_BUNDLE_KEYS")` (GitHub secret `MOBILE_SYNC_BUNDLE_KEYS`, format `kid:base64_pubkey,...`), overridable in dev via env `MOBILE_SYNC_BUNDLE_KEYS`.
 

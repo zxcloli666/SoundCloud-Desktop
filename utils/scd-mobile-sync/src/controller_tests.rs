@@ -93,6 +93,7 @@ impl BackendPort for MockBackend {
 
 struct MockWebView {
     opened: Mutex<Vec<WindowOpenOptions>>,
+    fetches: Mutex<Vec<FetchRequest>>,
     responses: Mutex<VecDeque<FetchResponse>>,
     events: Mutex<VecDeque<WindowEvent>>,
 }
@@ -101,6 +102,7 @@ impl MockWebView {
     fn new(responses: Vec<FetchResponse>, events: Vec<WindowEvent>) -> Self {
         Self {
             opened: Mutex::new(Vec::new()),
+            fetches: Mutex::new(Vec::new()),
             responses: Mutex::new(VecDeque::from(responses)),
             events: Mutex::new(VecDeque::from(events)),
         }
@@ -140,7 +142,8 @@ impl WebViewPort for MockWebView {
             .unwrap_or_else(|| WindowEvent::new("page_loaded", None)))
     }
 
-    async fn fetch(&self, _req: FetchRequest) -> Result<FetchResponse, WindowError> {
+    async fn fetch(&self, req: FetchRequest) -> Result<FetchResponse, WindowError> {
+        self.fetches.lock().unwrap().push(req);
         Ok(self
             .responses
             .lock()
@@ -461,4 +464,72 @@ async fn controller_prompts_when_legacy_script_requests_visible_window_in_silent
     assert_eq!(state.phase, Phase::NeedsConsent);
     assert!(state.can_start);
     assert!(webview.opened.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn controller_auto_syncs_unlike_track_silently() {
+    let dir = tempdir().unwrap();
+    let key = SigningKey::from_bytes(&[9u8; 32]);
+    let keys = Keys::from_pair("k1", key.verifying_key());
+    let bundle = signed_bundle(&key, SERIAL_FLOOR + 8);
+
+    let unlike_claim = ClaimResponse {
+        lease_id: Some("l-u1".to_owned()),
+        items: vec![ClaimItem {
+            id: "i-u1".to_owned(),
+            generation: 5,
+            action_type: "unlike_track".to_owned(),
+            target_urn: "soundcloud:tracks:909".to_owned(),
+            payload: json!({}),
+        }],
+        auth: Some(ClientAuth {
+            access_token: "tok".to_owned(),
+            device_id: "dev".to_owned(),
+            client_id: "cid".to_owned(),
+            app_version: "380040".to_owned(),
+        }),
+        retry_after_sec: None,
+    };
+
+    let backend = Arc::new(MockBackend {
+        bundle: Mutex::new(Some(bundle)),
+        claims: Mutex::new(VecDeque::from([unlike_claim])),
+        acks: Mutex::new(Vec::new()),
+    });
+    let webview = Arc::new(MockWebView::new(
+        vec![FetchResponse {
+            status: 204,
+            headers: Vec::new(),
+            body: String::new(),
+            error: None,
+        }],
+        Vec::new(),
+    ));
+    let (_app, controller) = make_controller(dir.path(), keys, backend.clone(), webview.clone());
+
+    controller
+        .evaluate_snapshot(SyncSnapshot {
+            mobile_linked: true,
+            pending_total: 1,
+            pending_by_action: json!({ "unlike_track": 1 }),
+            last_run_at: None,
+        })
+        .await;
+
+    wait_for(|| !backend.acks.lock().unwrap().is_empty()).await;
+    tokio::time::sleep(Duration::from_millis(40)).await;
+
+    let opened = webview.opened.lock().unwrap();
+    assert_eq!(opened.len(), 1);
+    assert!(!opened[0].visible);
+    let fetches = webview.fetches.lock().unwrap();
+    assert_eq!(fetches.len(), 1);
+    assert!(fetches[0].url.contains("/likes/tracks/delete?"));
+    let acks = backend.acks.lock().unwrap();
+    assert_eq!(acks.len(), 1);
+    assert_eq!(acks[0].results[0].id, "i-u1");
+    assert_eq!(acks[0].results[0].status, "written");
+    let state = controller.current();
+    assert_eq!(state.phase, Phase::Idle);
+    assert!(!state.can_start);
 }

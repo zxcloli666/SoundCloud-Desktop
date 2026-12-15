@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use sc_api::{Api, Call};
 use sc_app::{App, Builder};
-use sc_library::{Library, SYNC_KEY};
+use sc_library::{Library, OWNED_KEY, SYNC_KEY};
 use sc_link::{Link, MOBILE_KEY};
 use sc_player::{Player, TasteKind};
 use scd_mobile_sync::{
@@ -23,7 +23,7 @@ use tokio::time::Sleep;
 use crate::ui_gate::{Batch, run_projection};
 
 const SERIAL_FILE: &str = "mobile-sync.json";
-const LIKE_DEBOUNCE: Duration = Duration::from_millis(1_000);
+const WRITE_DEBOUNCE: Duration = Duration::from_millis(1_000);
 const FINISH_SETTLE: Duration = Duration::from_millis(250);
 
 #[derive(Clone, Default)]
@@ -72,6 +72,7 @@ enum Trigger {
     Slice,
     Refresh,
     Like,
+    OwnedWrite,
 }
 
 pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
@@ -85,16 +86,30 @@ pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
     let has_keys = reg.has_keys;
     let refresh = reg.refresh;
     let (tx, mut rx) = tokio::sync::mpsc::channel::<()>(2);
+    let owned_write = Arc::new(Notify::new());
 
     let trigger_tx = tx.clone();
+    let owned_tx = Arc::clone(&owned_write);
     let proj_store = store.clone();
+    let mut seen_owned_epoch = read_owned_epoch(&proj_store);
     let proj_handle = app.runtime().spawn(async move {
-        run_projection(proj_store, drawing, move |batch| {
-            let relevant = match batch {
-                Batch::All => true,
-                Batch::Keys(keys) => keys.iter().any(|key| key == SYNC_KEY || key == MOBILE_KEY),
+        run_projection(proj_store.clone(), drawing, move |batch| {
+            let (sync_or_mobile, owned_changed) = match batch {
+                Batch::All => (true, true),
+                Batch::Keys(keys) => (
+                    keys.iter().any(|key| key == SYNC_KEY || key == MOBILE_KEY),
+                    keys.iter().any(|key| key == OWNED_KEY),
+                ),
             };
-            if relevant {
+            if owned_changed {
+                let now_epoch = read_owned_epoch(&proj_store);
+                let bumped = owned_epoch_bumped(seen_owned_epoch, now_epoch);
+                seen_owned_epoch = now_epoch;
+                if bumped {
+                    owned_tx.notify_one();
+                }
+            }
+            if sync_or_mobile {
                 let _ = trigger_tx.try_send(());
             }
         })
@@ -108,7 +123,8 @@ pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
                 return;
             }
             let mut last_key: Option<(bool, u32, Value)> = None;
-            let mut like_timer: Option<Pin<Box<Sleep>>> = None;
+            let mut write_timer: Option<Pin<Box<Sleep>>> = None;
+            let mut pending_like = false;
             let mut taste_open = true;
             loop {
                 let trigger = tokio::select! {
@@ -124,14 +140,20 @@ pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
                         last_key = None;
                         Trigger::Refresh
                     }
+                    _ = owned_write.notified() => {
+                        write_timer = Some(Box::pin(tokio::time::sleep(WRITE_DEBOUNCE)));
+                        continue;
+                    }
                     note = taste.recv(), if taste_open => {
                         match note {
                             Ok(n) if n.kind == TasteKind::Like => {
-                                like_timer = Some(Box::pin(tokio::time::sleep(LIKE_DEBOUNCE)));
+                                pending_like = true;
+                                write_timer = Some(Box::pin(tokio::time::sleep(WRITE_DEBOUNCE)));
                             }
                             Ok(_) => {}
                             Err(RecvError::Lagged(_)) => {
-                                like_timer = Some(Box::pin(tokio::time::sleep(LIKE_DEBOUNCE)));
+                                pending_like = true;
+                                write_timer = Some(Box::pin(tokio::time::sleep(WRITE_DEBOUNCE)));
                             }
                             Err(RecvError::Closed) => {
                                 taste_open = false;
@@ -139,10 +161,14 @@ pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
                         }
                         continue;
                     }
-                    () = sleep_opt(&mut like_timer), if like_timer.is_some() => {
-                        like_timer = None;
+                    () = sleep_opt(&mut write_timer), if write_timer.is_some() => {
+                        write_timer = None;
                         last_key = None;
-                        Trigger::Like
+                        if std::mem::take(&mut pending_like) {
+                            Trigger::Like
+                        } else {
+                            Trigger::OwnedWrite
+                        }
                     }
                 };
                 let Some(snapshot) = build_snapshot(&store, &api, &link, trigger).await else {
@@ -295,6 +321,11 @@ async fn build_snapshot(
             .and_then(Value::as_u64)
             .unwrap_or(0)
             == 0
+        && by_action
+            .get("unlike_track")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
+            == 0
     {
         total = total.max(1);
         let mut map = by_action.as_object().cloned().unwrap_or_default();
@@ -310,6 +341,20 @@ async fn build_snapshot(
     })
 }
 
+fn read_owned_epoch(store: &sc_app::Store) -> Option<u64> {
+    store
+        .get(OWNED_KEY)
+        .and_then(|msg| msg.value.get("epoch").and_then(Value::as_u64))
+}
+
+fn owned_epoch_bumped(prev: Option<u64>, next: Option<u64>) -> bool {
+    match (prev, next) {
+        (Some(prev), Some(next)) => next > prev,
+        (None, Some(next)) => next > 0,
+        _ => false,
+    }
+}
+
 fn fallback_actions(status: &SyncStatusIn) -> Value {
     let mut map = Map::new();
     for bucket in &status.actions {
@@ -319,4 +364,22 @@ fn fallback_actions(status: &SyncStatusIn) -> Value {
         }
     }
     Value::Object(map)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::owned_epoch_bumped;
+
+    #[test]
+    fn owned_epoch_only_triggers_on_positive_increase() {
+        assert!(!owned_epoch_bumped(None, None));
+        assert!(!owned_epoch_bumped(None, Some(0)));
+        assert!(owned_epoch_bumped(None, Some(1)));
+        assert!(!owned_epoch_bumped(Some(0), Some(0)));
+        assert!(owned_epoch_bumped(Some(0), Some(1)));
+        assert!(owned_epoch_bumped(Some(2), Some(3)));
+        assert!(!owned_epoch_bumped(Some(3), Some(3)));
+        assert!(!owned_epoch_bumped(Some(3), Some(0)));
+        assert!(!owned_epoch_bumped(Some(3), None));
+    }
 }
