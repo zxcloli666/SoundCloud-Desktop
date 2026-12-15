@@ -116,6 +116,7 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
         data-active={active ? 'true' : undefined}
         data-picked={select['data-picked']}
         draggable={sortable}
+        data-drag-ignore-controls=""
         onClickCapture={select.onClickCapture}
         onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'offline', selectionKey })}
         onDragStart={onDragStart}

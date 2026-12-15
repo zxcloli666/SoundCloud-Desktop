@@ -101,7 +101,7 @@ export const PlayerVolume = memo(function PlayerVolume() {
         >
           <DynamicVolumeSvg />
         </button>
-        <div className="npb-vol-pop">
+        <div className="npb-vol-pop" data-no-drag="">
           <div className="npb-vol-pop__card">
             <span ref={labelPopRef} className="npb-vol-num">
               {Math.round(readVolume())}%
@@ -126,7 +126,7 @@ export const PlayerVolume = memo(function PlayerVolume() {
         </div>
       </div>
 
-      <div className="npb-vol-slider">
+      <div className="npb-vol-slider" data-no-drag="">
         <Slider
           orientation="horizontal"
           readValue={readVolume}

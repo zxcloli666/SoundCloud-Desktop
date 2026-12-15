@@ -23,6 +23,22 @@ body {
   user-select: none;
 }
 
+a,
+img {
+  -webkit-user-drag: none;
+}
+
+[draggable="true"] {
+  -webkit-user-drag: element;
+}
+
+[draggable="false"],
+[role="slider"],
+input[type="range"],
+[data-no-drag] {
+  -webkit-user-drag: none;
+}
+
 button,
 input,
 optgroup,

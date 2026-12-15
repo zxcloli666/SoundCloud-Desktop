@@ -122,6 +122,7 @@ export const LocalTrackRow = memo(function LocalTrackRow({
         data-ui="track-row"
         data-active={active ? 'true' : undefined}
         draggable={sortable}
+        data-drag-ignore-controls=""
         onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'offline' })}
         onDragStart={onDragStart}
         onDragOver={onDragOver}

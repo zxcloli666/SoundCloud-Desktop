@@ -170,6 +170,7 @@ export function useSeekController({
     const track = refs.current.track;
     const dur = effectiveDur();
     if (disabled || dur <= 0 || event.button !== 0 || !track) return;
+    event.preventDefault();
     track.setPointerCapture(event.pointerId);
     const ratio = ratioFromClientX(track, event.clientX);
     stateRef.current.dragPos = ratio * dur;

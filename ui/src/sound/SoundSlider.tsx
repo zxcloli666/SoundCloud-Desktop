@@ -93,9 +93,13 @@ export const SoundSlider = memo(function SoundSlider({
       data-lit={lit ? 'true' : undefined}
       data-warn={warn ? 'true' : undefined}
       data-hollow={hollow ? 'true' : undefined}
+      data-no-drag=""
+      draggable={false}
       className={vertical ? 'snd-slider is-vertical' : 'snd-slider'}
       onPointerDown={(event) => {
         if (event.button !== 0 || disabled) return;
+        event.preventDefault();
+        event.currentTarget.focus({ preventScroll: true });
         event.currentTarget.setPointerCapture(event.pointerId);
         pick(event);
       }}
