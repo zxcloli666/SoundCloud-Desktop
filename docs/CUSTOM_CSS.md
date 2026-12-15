@@ -78,11 +78,11 @@ Tailwind class names change from release to release. These attributes do not.
 | `[data-ui="sound-view"]` | Its middle; `data-view` is `main`, `eq` (the equalizer takes it all) or `effects` |
 | `[data-ui="sound-expand"]` | Arrow that opens the equalizer or the effects at full size and back |
 | `[data-ui="sound-effects"]`, `[data-ui="sound-effect"]` | Effect tiles and one tile in the sound window |
-| `[data-ui="sound-live"]`, `[data-ui="sound-locked"]`, `[data-ui="sound-effects-manual"]` | Picture of the effect at work, the STAR plate over it and the reverb, room, 8D and bass sliders, at full size |
+| `[data-ui="sound-live"]`, `[data-ui="sound-locked"]`, `[data-ui="sound-effects-manual"]`, `[data-ui="sound-reverb-presets"]` | Picture of the effect at work, the STAR plate over it, the reverb space presets and the reverb, room, warmth, 8D and bass sliders, at full size |
 | `[data-ui="sound-eq"]`, `[data-ui="sound-eq-presets"]`, `[data-ui="sound-eq-curve"]` | Equalizer, its presets and its curve in the sound window |
 | `[data-ui="sound-preamp"]` | Preamp next to the curve; `data-clipping` is set while the sound can clip |
 | `[data-ui="sound-eq-actions"]`, `[data-ui="sound-eq-save"]`, `[data-ui="sound-eq-transfer"]` | Equalizer reset, import, export and save buttons, the preset name form, the import and export form |
-| `[data-ui="sound-rate"]`, `[data-ui="sound-pitch"]` | Speed and pitch in the sound window |
+| `[data-ui="sound-rate"]`, `[data-ui="sound-rate-presets"]`, `[data-ui="sound-pitch"]` | Speed slider, quick speed presets and pitch in the sound window |
 | `[data-ui="sound-sleep"]`, `[data-ui="sound-loop"]` | Sleep timer and A-B loop in the sound window |
 | `[data-ui="sound-remember"]`, `[data-ui="sound-reset"]` | Remember for this track and reset buttons in the sound window |
 | `[data-ui="progress"]` | Progress bar in the full screen player |

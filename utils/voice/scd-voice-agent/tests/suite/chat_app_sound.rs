@@ -203,6 +203,15 @@ async fn sleep_timer_effect_and_play_station_dispatch_exact_rpcs() {
         rig.run("effect", json!({ "name": "vaporwave" })).result["reason"],
         "bad_args:name"
     );
+    let hall = rig.run("effect", json!({ "name": "reverb_hall", "warmth": 70 }));
+    assert_eq!(hall.result, json!({ "ok": true }));
+    assert_eq!(
+        rig.calls().last().unwrap(),
+        &(
+            "sound.set_fx".into(),
+            json!({ "reverb": 0.28, "room": 0.43, "warmth": 0.7 })
+        )
+    );
 
     rig.on("library.open", |_, args, sl| {
         if args["key"]["list"] == "homeWave" {

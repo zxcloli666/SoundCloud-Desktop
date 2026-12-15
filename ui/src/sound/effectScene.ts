@@ -11,6 +11,7 @@ export interface EffectFrame {
 export interface EffectVisualScene {
   reverb: number;
   room: number;
+  warmth: number;
   eightD: boolean;
   eightDHz: number;
   bassDb: number;
@@ -20,6 +21,7 @@ export interface EffectVisualScene {
 export const QUIET_EFFECT_SCENE: EffectVisualScene = {
   reverb: 0,
   room: 0.5,
+  warmth: 0.55,
   eightD: false,
   eightDHz: 0.15,
   bassDb: 0,
@@ -30,6 +32,7 @@ export const TEASER_EFFECT_SCENE: EffectVisualScene = {
   ...QUIET_EFFECT_SCENE,
   reverb: 0.5,
   room: 0.7,
+  warmth: 0.65,
   eightD: true,
   bassDb: 7,
 };
@@ -49,10 +52,11 @@ function ripples(
 ) {
   const period = 1.6 + 2.4 * s.room;
   const reach = Math.hypot(w, h) * (0.35 + 0.35 * s.room);
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.2 + 1.4 * s.warmth;
   for (let i = 0; i < RINGS; i += 1) {
     const phase = (f.t / period + i / RINGS) % 1;
-    const alpha = (1 - phase) ** 1.6 * (0.2 + 0.6 * s.reverb) * (0.65 + 0.35 * f.level);
+    const alpha =
+      (1 - phase) ** (1.4 + 0.4 * s.warmth) * (0.2 + 0.6 * s.reverb) * (0.65 + 0.35 * f.level);
     ctx.strokeStyle = rgba(f.accent, alpha);
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, 6 + phase * reach, 0, TAU);

@@ -91,6 +91,7 @@
 
 .sound-head {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 10px;
 }
@@ -131,6 +132,7 @@
 .sound-main {
   display: grid;
   height: clamp(220px, calc(var(--sound-room) - 168px), 284px);
+  flex-shrink: 0;
   grid-template-columns: 246px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 16px;
@@ -138,6 +140,12 @@
 
 .sound-main:not([data-view="main"]) {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.sound-main[data-view="effects"] {
+  height: auto;
+  min-height: clamp(220px, calc(var(--sound-room) - 168px), 284px);
+  grid-template-rows: auto;
 }
 
 .sound-main > * {

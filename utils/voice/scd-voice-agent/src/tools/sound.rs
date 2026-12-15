@@ -11,7 +11,16 @@ use crate::ui_port::{VoiceSoundView, VoiceUiAnswer, VoiceUiAsk, VoiceUiPanel};
 
 pub const SLEEP_MOST: u32 = sc_player::SLEEP_MOST;
 pub const SLEEP_WHEN: [&str; 3] = ["minutes", "track_end", "off"];
-pub const EFFECTS: [&str; 5] = ["off", "slowed_reverb", "sped_up", "eight_d", "bass"];
+pub const EFFECTS: [&str; 8] = [
+    "off",
+    "slowed_reverb",
+    "sped_up",
+    "eight_d",
+    "bass",
+    "reverb_room",
+    "reverb_hall",
+    "reverb_air",
+];
 pub const SOUND_VIEWS: [&str; 3] = ["all", "equalizer", "effects"];
 
 #[derive(Deserialize)]
@@ -101,21 +110,38 @@ impl Tool for SleepTimerTool {
 #[serde(deny_unknown_fields)]
 struct EffectArgs {
     name: String,
+    warmth: Option<i64>,
 }
 
 impl Args for EffectArgs {
     fn schema() -> ArgsSchema {
-        ArgsSchema::object([("name", ArgSpec::choices(&EFFECTS))], &["name"])
+        ArgsSchema::object(
+            [
+                ("name", ArgSpec::choices(&EFFECTS)),
+                ("warmth", ArgSpec::of(ArgType::Integer)),
+            ],
+            &["name"],
+        )
     }
 }
 
-fn preset_of(name: &str) -> &'static str {
+fn preset_of(name: &str) -> Option<&'static str> {
     match name {
-        "slowed_reverb" => "slowedReverb",
-        "sped_up" => "spedUp",
-        "eight_d" => "eightD",
-        "bass" => "bass",
-        _ => "off",
+        "slowed_reverb" => Some("slowedReverb"),
+        "sped_up" => Some("spedUp"),
+        "eight_d" => Some("eightD"),
+        "bass" => Some("bass"),
+        "off" => Some("off"),
+        _ => None,
+    }
+}
+
+fn reverb_space_of(name: &str) -> Option<(f64, f64, f64)> {
+    match name {
+        "reverb_room" => Some((0.18, 0.11, 0.45)),
+        "reverb_hall" => Some((0.28, 0.43, 0.55)),
+        "reverb_air" => Some((0.42, 0.86, 0.68)),
+        _ => None,
     }
 }
 
@@ -127,7 +153,7 @@ impl Tool for EffectTool {
     }
 
     fn description(&self) -> &'static str {
-        "Turn on a sound effect or turn effects off: slowed_reverb is slower with reverb, sped_up is faster, eight_d circles the sound around the head, bass boosts the bass. The current one is in the context as effect."
+        "Turn on a sound effect, pick a reverb space, or turn effects off: slowed_reverb is slower with reverb, sped_up is faster, eight_d circles the sound around the head, bass boosts the bass, reverb_room/reverb_hall/reverb_air apply a room, hall, or airy reverb. Optional warmth (0-100) sets reverb warmth. The current one is in the context as effect."
     }
 
     fn args(&self) -> ArgsSchema {
@@ -135,13 +161,33 @@ impl Tool for EffectTool {
     }
 
     fn targets(&self) -> &'static [&'static str] {
-        &["sound.select_effect"]
+        &["sound.select_effect", "sound.set_fx"]
     }
 
     fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
         let (parsed, args) = parse_args::<EffectArgs>(raw)?;
-        let preset = preset_of(&parsed.name);
+        let warmth = parsed
+            .warmth
+            .map(|value| (value.clamp(0, 100) as f64) / 100.0);
+        if let Some((reverb, room, default_warmth)) = reverb_space_of(&parsed.name) {
+            let patch = json!({
+                "reverb": reverb,
+                "room": room,
+                "warmth": warmth.unwrap_or(default_warmth),
+            });
+            if invoke(env.port, "sound.set_fx", patch).is_err() {
+                return Ok(Some((fail("failed"), args)));
+            }
+            return Ok(Some((tool_ok(ok()), args)));
+        }
+        let preset = preset_of(&parsed.name).unwrap_or("off");
         if invoke(env.port, "sound.select_effect", json!({ "preset": preset })).is_err() {
+            return Ok(Some((fail("failed"), args)));
+        }
+        if let Some(warmth) = warmth
+            && preset != "off"
+            && invoke(env.port, "sound.set_fx", json!({ "warmth": warmth })).is_err()
+        {
             return Ok(Some((fail("failed"), args)));
         }
         Ok(Some((tool_ok(ok()), args)))

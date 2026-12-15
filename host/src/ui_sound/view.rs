@@ -6,8 +6,9 @@ use ts_rs::TS;
 
 pub const UI_SOUND_KEY: &str = "ui.sound";
 
-const RATE_STEP: f64 = 0.05;
+const RATE_STEP: f64 = 0.01;
 const PITCH_STEP: f64 = 0.5;
+const SPEED_PRESETS: [f64; 6] = [0.75, 0.9, 1.0, 1.1, 1.25, 1.5];
 const SLEEP_MINUTES: [u32; 4] = [15, 30, 45, 60];
 const NEAR: f64 = 0.001;
 
@@ -20,6 +21,7 @@ pub struct SoundPanelView {
     pub preamp: String,
     pub fx: SoundFxTexts,
     pub rate: SoundKnob,
+    pub speed_presets: Vec<SpeedPreset>,
     pub pitch: SoundKnob,
     pub pitch_auto: bool,
     pub sleep_minutes: Vec<u32>,
@@ -27,9 +29,17 @@ pub struct SoundPanelView {
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+pub struct SpeedPreset {
+    pub rate: f64,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
 pub struct SoundFxTexts {
     pub reverb: String,
     pub room: String,
+    pub warmth: String,
     pub eight_d_hz: String,
     pub bass_db: String,
 }
@@ -57,6 +67,7 @@ pub(crate) fn build(eq: &Equalizer, fx: &Fx, now: &PlayerNow) -> SoundPanelView 
         fx: SoundFxTexts {
             reverb: percent(fx.reverb),
             room: percent(fx.room),
+            warmth: percent(fx.warmth),
             eight_d_hz: format!("{:.2}", fx.eight_d_hz),
             bass_db: format_gain(fx.bass_db),
         },
@@ -69,6 +80,13 @@ pub(crate) fn build(eq: &Equalizer, fx: &Fx, now: &PlayerNow) -> SoundPanelView 
             max: RATE_MAX,
             step: RATE_STEP,
         },
+        speed_presets: SPEED_PRESETS
+            .into_iter()
+            .map(|rate| SpeedPreset {
+                rate,
+                text: format_rate(rate),
+            })
+            .collect(),
         pitch: SoundKnob {
             value: now.pitch_effective,
             text: format_pitch(now.pitch_effective),

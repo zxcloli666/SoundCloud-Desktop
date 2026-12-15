@@ -1,10 +1,12 @@
 import { memo, type ReactNode } from 'react';
 import { rpc, useSlice } from '../core';
-import type { SoundKnob } from '../core/gen/rpc';
+import type { SoundKnob, SpeedPreset } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { GaugeIcon, MusicNoteIcon } from '../ui';
 import { SoundSlider } from './SoundSlider';
-import { sameFields } from './same';
+import { sameFields, sameObjects } from './same';
+
+const EMPTY_PRESETS: ReadonlyArray<SpeedPreset> = [];
 
 const PaceRow = memo(function PaceRow({
   dataUi,
@@ -15,6 +17,7 @@ const PaceRow = memo(function PaceRow({
   onChange,
   onReset,
   children,
+  footer,
 }: {
   dataUi: string;
   icon: ReactNode;
@@ -24,6 +27,7 @@ const PaceRow = memo(function PaceRow({
   onChange: (value: number) => void;
   onReset: () => void;
   children?: ReactNode;
+  footer?: ReactNode;
 }) {
   return (
     <div data-ui={dataUi} className="sound-knob">
@@ -55,6 +59,7 @@ const PaceRow = memo(function PaceRow({
         onChange={onChange}
         onDoubleClick={onReset}
       />
+      {footer}
     </div>
   );
 });
@@ -62,6 +67,7 @@ const PaceRow = memo(function PaceRow({
 export const RateControl = memo(function RateControl() {
   const t = useT();
   const knob = useSlice('ui.sound', (s) => s?.rate, sameFields);
+  const presets = useSlice('ui.sound', (s) => s?.speedPresets ?? EMPTY_PRESETS, sameObjects);
   if (!knob) return null;
   return (
     <PaceRow
@@ -72,6 +78,33 @@ export const RateControl = memo(function RateControl() {
       knob={knob}
       onChange={(rate) => void rpc('player.set_rate', { rate }).catch(() => {})}
       onReset={() => void rpc('player.reset_rate').catch(() => {})}
+      footer={
+        presets.length > 0 ? (
+          <div data-ui="sound-rate-presets" className="sound-rate-presets">
+            {presets.map((preset) => {
+              const active = Math.abs(knob.value - preset.rate) < 0.005;
+              const isRest = Math.abs(preset.rate - knob.rest) < 0.001;
+              return (
+                <button
+                  key={preset.rate}
+                  type="button"
+                  aria-pressed={active}
+                  className="sound-rate-chip"
+                  onClick={() =>
+                    void (
+                      isRest
+                        ? rpc('player.reset_rate')
+                        : rpc('player.set_rate', { rate: preset.rate })
+                    ).catch(() => {})
+                  }
+                >
+                  {preset.text}
+                </button>
+              );
+            })}
+          </div>
+        ) : undefined
+      }
     />
   );
 });

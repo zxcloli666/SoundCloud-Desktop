@@ -10,7 +10,7 @@
 .sound-tiles[data-full] {
   flex: none;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: 76px;
+  grid-auto-rows: 68px;
 }
 
 .sound-tile {
@@ -106,7 +106,7 @@
 
 .sound-live {
   position: relative;
-  min-height: 0;
+  min-height: 82px;
   flex: 1;
   overflow: hidden;
   border: 1px solid rgb(var(--ink) / 0.08);
@@ -141,14 +141,54 @@
 }
 
 .sound-manual {
-  display: grid;
+  display: flex;
   flex-shrink: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 0.9fr);
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sound-manual .sound-knob {
+  gap: 2px;
+}
+
+.sound-manual .sound-knob__head {
+  height: 22px;
+}
+
+.sound-manual .snd-slider {
+  height: 24px;
+}
+
+.sound-reverb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sound-reverb-bar[data-locked] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.sound-manual__reverb {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+
+.sound-manual__extra {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 8px 24px;
 }
 
 @container sound (width < 660px) {
-  .sound-manual {
+  .sound-manual__reverb {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .sound-manual__extra {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }

@@ -8,3 +8,7 @@ export function sameFields<T extends object>(a: T | undefined, b: T | undefined)
 export function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
   return a === b || (a.length === b.length && a.every((item, index) => Object.is(item, b[index])));
 }
+
+export function sameObjects<T extends object>(a: readonly T[], b: readonly T[]): boolean {
+  return a === b || (a.length === b.length && a.every((item, index) => sameFields(item, b[index])));
+}
