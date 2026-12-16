@@ -6375,7 +6375,7 @@ dependencies = [
 
 [[package]]
 name = "scd-diag"
-version = "9.1.0"
+version = "9.2.0"
 dependencies = [
  "sc-app",
  "sc-diag-app",
@@ -6418,7 +6418,7 @@ dependencies = [
 
 [[package]]
 name = "scd-first-run"
-version = "9.1.0"
+version = "9.2.0"
 dependencies = [
  "dirs 6.0.0",
  "image",
@@ -6439,7 +6439,7 @@ dependencies = [
 
 [[package]]
 name = "scd-host"
-version = "9.1.0"
+version = "9.2.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -6568,7 +6568,7 @@ dependencies = [
 
 [[package]]
 name = "scd-installer-windows"
-version = "9.1.0"
+version = "9.2.0"
 dependencies = [
  "base64 0.22.1",
  "dirs 6.0.0",
@@ -6788,7 +6788,7 @@ dependencies = [
 
 [[package]]
 name = "scd-package"
-version = "9.1.0"
+version = "9.2.0"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -6844,7 +6844,7 @@ dependencies = [
 
 [[package]]
 name = "scd-shell-native"
-version = "9.1.0"
+version = "9.2.0"
 dependencies = [
  "async-trait",
  "block2 0.6.2",
