@@ -259,7 +259,7 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'utils/voice/Cargo.lock', 'utils/pay-card/Cargo.lock') }}
 
       - name: Save targets
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'ci/fast-no-flakes' && github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: ./.github/actions/target-cache
         with:
           mode: save
@@ -488,7 +488,7 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'utils/voice/Cargo.lock', 'utils/pay-card/Cargo.lock') }}
 
       - name: Save targets
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'ci/fast-no-flakes' && github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: ./.github/actions/target-cache
         with:
           mode: save
@@ -613,7 +613,7 @@ jobs:
           key: ${{ runner.os }}-voice-cargo-${{ hashFiles('utils/voice/Cargo.lock') }}
 
       - name: Save targets
-        if: ${{ !cancelled() && (github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'ci/fast-no-flakes' && github.event.pull_request.head.repo.full_name == github.repository)) }}
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         uses: ./.github/actions/target-cache
         with:
           mode: save
@@ -706,7 +706,7 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'utils/voice/Cargo.lock', 'utils/pay-card/Cargo.lock') }}
 
       - name: Save targets
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'ci/fast-no-flakes' && github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: ./.github/actions/target-cache
         with:
           mode: save

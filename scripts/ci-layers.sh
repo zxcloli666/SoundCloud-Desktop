@@ -262,11 +262,11 @@ verify_restored_layers() {
   local l sample h ok
   for l in $(layer_list); do
     [ -s ".ci/layers/$l.hashes" ] || continue
-    sample=$(head -n 5 ".ci/layers/$l.hashes" | tr -d '\r')
-    ok=false
+    sample=$({ head -n 3 ".ci/layers/$l.hashes"; tail -n 3 ".ci/layers/$l.hashes"; } | tr -d '\r' | LC_ALL=C sort -u)
+    ok=true
     for h in $sample; do
-      if has_hash_on_disk "$h"; then
-        ok=true
+      if ! has_hash_on_disk "$h"; then
+        ok=false
         break
       fi
     done
