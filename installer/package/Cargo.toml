@@ -26,7 +26,7 @@ tar = "0.4"
 tempfile = "3"
 ureq = "3"
 uuid = { version = "1", features = ["v5"] }
-zip = { version = "8", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 image = { version = "0.25.10", default-features = false, features = ["png"] }
