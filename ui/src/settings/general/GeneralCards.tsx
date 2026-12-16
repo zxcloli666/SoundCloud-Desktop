@@ -28,6 +28,9 @@ const LANGUAGES: ReadonlyArray<{ id: Language; label: string }> = [
   { id: 'pt', label: 'Português' },
   { id: 'es', label: 'Español' },
   { id: 'fr', label: 'Français' },
+  { id: 'uk', label: 'Українська' },
+  { id: 'de', label: 'Deutsch' },
+  { id: 'ar', label: 'العربية' },
 ];
 
 const REQUEST_LANG_URL = 'https://github.com/zxcloli666/SoundCloud-Desktop/issues/new';

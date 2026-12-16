@@ -165,6 +165,9 @@ fn to_lang(language: Language) -> Lang {
         Language::Pt => Lang::Pt,
         Language::Es => Lang::Es,
         Language::Fr => Lang::Fr,
+        Language::Uk => Lang::Uk,
+        Language::De => Lang::De,
+        Language::Ar => Lang::Ar,
     }
 }
 

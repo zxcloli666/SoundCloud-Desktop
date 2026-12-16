@@ -10,6 +10,9 @@ export const LANGUAGES: ReadonlyArray<{ code: Language; label: string }> = [
   { code: 'pt', label: 'Português' },
   { code: 'es', label: 'Español' },
   { code: 'fr', label: 'Français' },
+  { code: 'uk', label: 'Українська' },
+  { code: 'de', label: 'Deutsch' },
+  { code: 'ar', label: 'العربية' },
 ];
 
 export type ProfileView = {

@@ -136,6 +136,9 @@ fn settings_catalog_and_phrases_are_complete() {
         Language::Pt,
         Language::Es,
         Language::Fr,
+        Language::Uk,
+        Language::De,
+        Language::Ar,
     ] {
         let map = settings_phrases_for(lang);
         assert!(map.len() >= 160, "too few phrases for {:?}", lang);

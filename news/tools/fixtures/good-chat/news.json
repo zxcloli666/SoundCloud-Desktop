@@ -16,7 +16,10 @@
     "ko": { "title": "업데이트", "body": "뉴스 내용." },
     "pt": { "title": "Atualizacao", "body": "Texto da noticia." },
     "es": { "title": "Actualizacion", "body": "Texto de la noticia." },
-    "fr": { "title": "Mise a jour", "body": "Texte de la nouvelle." }
+    "fr": { "title": "Mise a jour", "body": "Texte de la nouvelle." },
+    "uk": { "title": "Оновлення", "body": "Текст новини." },
+    "de": { "title": "Update", "body": "Nachrichtentext." },
+    "ar": { "title": "تحديث", "body": "نص الخبر." }
   },
   "media": [
     {

@@ -59,7 +59,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 7,
+      "maxProperties": 10,
       "properties": {
         "en": { "$ref": "#/$defs/localeText" },
         "ru": { "$ref": "#/$defs/localeText" },
@@ -67,7 +67,10 @@
         "ko": { "$ref": "#/$defs/localeText" },
         "pt": { "$ref": "#/$defs/localeText" },
         "es": { "$ref": "#/$defs/localeText" },
-        "fr": { "$ref": "#/$defs/localeText" }
+        "fr": { "$ref": "#/$defs/localeText" },
+        "uk": { "$ref": "#/$defs/localeText" },
+        "de": { "$ref": "#/$defs/localeText" },
+        "ar": { "$ref": "#/$defs/localeText" }
       }
     },
     "media": {
@@ -158,7 +161,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 7,
+      "maxProperties": 10,
       "properties": {
         "en": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
         "ru": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
@@ -166,14 +169,17 @@
         "ko": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
         "pt": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
         "es": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
-        "fr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] }
+        "fr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "uk": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "de": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] }
       }
     },
     "labelMap": {
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 7,
+      "maxProperties": 10,
       "properties": {
         "en": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "ru": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
@@ -181,7 +187,10 @@
         "ko": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "pt": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "es": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
-        "fr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] }
+        "fr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "uk": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "de": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] }
       }
     },
     "actionBase": {

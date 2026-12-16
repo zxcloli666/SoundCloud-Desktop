@@ -24,6 +24,9 @@ function formatRemaining(ms: number, lang: string): string {
     const h = hours.toString().padStart(2, '0');
     const m = mins.toString().padStart(2, '0');
     if (lang === 'ru') return `${days} д ${h} ч ${m} м`;
+    if (lang === 'uk') return `${days} д ${h} год ${m} хв`;
+    if (lang === 'de') return `${days} T. ${h} Std. ${m} Min.`;
+    if (lang === 'ar') return `${days} ي ${h} س ${m} د`;
     if (lang === 'fr') return `${days} j ${h} h ${m} min`;
     if (lang === 'tr') return `${days} g ${h} sa ${m} dk`;
     if (lang === 'ko') return `${days}일 ${h}시간 ${m}분`;

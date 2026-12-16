@@ -1,0 +1,1205 @@
+{
+  "settings.language": [
+    "sprache der oberfläche",
+    "sprache ändern",
+    "deutsch englisch",
+    "übersetzung",
+    "lokalisierung",
+    "auf deutsch stellen",
+    "app sprache",
+    "falsche sprache"
+  ],
+  "settings.startup": [
+    "startseite",
+    "was beim start öffnet",
+    "standard tab",
+    "erster bildschirm",
+    "bibliothek beim start öffnen",
+    "startbildschirm",
+    "einstiegsseite"
+  ],
+  "settings.autostart": [
+    "autostart",
+    "beim systemstart öffnen",
+    "mit windows starten",
+    "mit dem system starten",
+    "startprogramme",
+    "beim booten starten",
+    "anmeldeobjekt"
+  ],
+  "settings.autostartMinimized": [
+    "minimiert starten",
+    "leiser start",
+    "kein fenster beim start",
+    "im hintergrund starten",
+    "versteckt starten",
+    "in den tray starten",
+    "infobereich beim start"
+  ],
+  "settings.closeButton": [
+    "x button",
+    "fenster schließen",
+    "musik stoppt beim schließen",
+    "minimieren statt beenden",
+    "im hintergrund weiterlaufen",
+    "app komplett beenden",
+    "in den tray schließen"
+  ],
+  "hotkeys.title": [
+    "tastenkürzel",
+    "shortcuts",
+    "hotkeys",
+    "tastatursteuerung",
+    "medientasten",
+    "per taste pausieren",
+    "track per taste überspringen",
+    "musik im spiel steuern",
+    "globale tastenkürzel",
+    "miniplayer shortcut"
+  ],
+  "settings.updates": [
+    "app aktualisieren",
+    "neue version",
+    "nach updates suchen",
+    "app version",
+    "aktuelle version",
+    "auto update",
+    "aktualisierung installieren"
+  ],
+  "settings.diagnostics": [
+    "app stürzt ab",
+    "logs",
+    "log ordner",
+    "fehlerprotokoll",
+    "wiedergabefehler",
+    "fehlersuche",
+    "debugging"
+  ],
+  "diag.sendReports": [
+    "telemetrie",
+    "fehler an entwickler senden",
+    "anonyme berichte",
+    "absturzberichte",
+    "nutzungsstatistiken"
+  ],
+  "blocklist.cardTitle": [
+    "künstler blockieren",
+    "blacklist",
+    "künstler sperren",
+    "künstler ausblenden",
+    "diesen artist nicht mehr zeigen"
+  ],
+  "keywordFilter.cardTitle": [
+    "wortfilter",
+    "wörter stummschalten",
+    "tracks nach wort ausblenden",
+    "stoppwörter",
+    "begriffe filtern"
+  ],
+  "settings.notifications": [
+    "benachrichtigungen",
+    "popups",
+    "hinweise",
+    "meldungen",
+    "toasts"
+  ],
+  "settings.showErrorToasts": [
+    "fehler popups",
+    "rote meldungen",
+    "nervige fehler ausblenden",
+    "netzwerkfehler verstecken",
+    "fehlermeldungen"
+  ],
+  "settings.releaseNotifications": [
+    "neue releases",
+    "benachrichtigung bei neuen tracks",
+    "gefolgte künstler",
+    "neues album meldung",
+    "release hinweise"
+  ],
+  "settings.help": [
+    "hilfe",
+    "support",
+    "faq",
+    "entwickler kontaktieren",
+    "unterstützung"
+  ],
+  "settings.helpErrors": [
+    "fehler 404",
+    "fehler 500",
+    "fehler 503",
+    "was bedeutet der fehler",
+    "fehlercodes"
+  ],
+  "settings.helpNetCheck": [
+    "keine verbindung",
+    "netzwerkdiagnose",
+    "verbindung blockiert",
+    "verbindung testen",
+    "netzwerk prüfen"
+  ],
+  "diag.report": [
+    "support bericht",
+    "bericht senden",
+    "diagnosebericht",
+    "bug melden",
+    "fehler melden"
+  ],
+  "settings.helpLog": [
+    "desktop.log",
+    "log öffnen",
+    "app logs",
+    "protokoll anhängen",
+    "logdatei"
+  ],
+  "settings.helpDiscord": [
+    "community",
+    "nutzer chat",
+    "entwickler fragen",
+    "störungsmeldungen",
+    "discord server"
+  ],
+  "settings.helpTelegram": [
+    "telegram",
+    "telegram kanal",
+    "app neuigkeiten",
+    "ankündigungen",
+    "news kanal"
+  ],
+  "settings.android": [
+    "android",
+    "iphone",
+    "ios",
+    "mobile app",
+    "handy app"
+  ],
+  "settings.support": [
+    "spenden",
+    "entwickler unterstützen",
+    "trinkgeld",
+    "sponsor",
+    "projekt fördern"
+  ],
+  "settings.colors": [
+    "aussehen",
+    "design",
+    "anpassung",
+    "oberfläche",
+    "farben"
+  ],
+  "settings.themePreset": [
+    "farbschema",
+    "preset",
+    "neon",
+    "forest",
+    "design vorlage"
+  ],
+  "settings.accentColor": [
+    "button farbe",
+    "hauptfarbe",
+    "akzentfarbe",
+    "orange ändern",
+    "hervorhebungsfarbe"
+  ],
+  "settings.scheme": [
+    "dunkelmodus",
+    "heller modus",
+    "dark mode",
+    "light mode",
+    "nachtmodus"
+  ],
+  "settings.themesTitle": [
+    "theme herunterladen",
+    "theme katalog",
+    "community themes",
+    "theme store",
+    "designs entdecken"
+  ],
+  "settings.uiScale": [
+    "text zu klein",
+    "text zu groß",
+    "oberfläche vergrößern",
+    "zoom",
+    "skalierung"
+  ],
+  "settings.coverTitle": [
+    "dynamische farben",
+    "farben vom cover",
+    "passend zum track",
+    "albumfarben",
+    "cover farbanpassung"
+  ],
+  "settings.coverTint": [
+    "farbverlauf hintergrund",
+    "fenster in coverfarbe",
+    "ambient glow",
+    "getöntes fenster",
+    "hintergrundtönung"
+  ],
+  "settings.coverAccent": [
+    "buttons passend zum cover",
+    "dynamischer akzent",
+    "regler in coverfarbe",
+    "playerfarbe vom artwork",
+    "akzent vom cover"
+  ],
+  "settings.appIcon": [
+    "app icon ändern",
+    "app logo",
+    "dock icon",
+    "taskleisten symbol",
+    "programmsymbol"
+  ],
+  "settings.fontTitle": [
+    "schriftart",
+    "schrift ändern",
+    "eigene schrift",
+    "font",
+    "typografie"
+  ],
+  "settings.backgroundImage": [
+    "hintergrundbild",
+    "wallpaper",
+    "eigenes bild",
+    "desktop hintergrund",
+    "foto im hintergrund"
+  ],
+  "settings.bgDim": [
+    "hintergrund zu hell",
+    "wallpaper abdunkeln",
+    "bildhelligkeit",
+    "text schlecht lesbar",
+    "hintergrund dimmen"
+  ],
+  "settings.bgOpacity": [
+    "vignette",
+    "dunkle ränder",
+    "randschatten",
+    "dunklere ecken",
+    "transparenz"
+  ],
+  "settings.bgBlur": [
+    "hintergrund weichzeichnen",
+    "unscharfes wallpaper",
+    "bild weicher machen",
+    "unschärfe",
+    "blur"
+  ],
+  "settings.wpSlideshow": [
+    "hintergründe wechseln",
+    "automatischer bildwechsel",
+    "wallpaper timer",
+    "diashow hintergrund",
+    "bilder rotieren"
+  ],
+  "settings.wpSlideshowInterval": [
+    "wie oft hintergrund wechseln",
+    "wechsel intervall",
+    "hintergrund timer",
+    "minuten stunden",
+    "zeitabstand"
+  ],
+  "settings.wpSlideshowOrder": [
+    "zufällige hintergründe",
+    "reihenfolge",
+    "hintergründe mischen",
+    "bildreihenfolge",
+    "nacheinander"
+  ],
+  "settings.layoutTitle": [
+    "block reihenfolge",
+    "bereich ausblenden",
+    "block von startseite entfernen",
+    "drag and drop",
+    "layout anpassen"
+  ],
+  "sidebar.quickAccess": [
+    "verlauf in seitenleiste",
+    "likes anpinnen",
+    "verlauf lösen",
+    "bibliothek schnellzugriff",
+    "seitenleiste anpassen"
+  ],
+  "settings.layoutPinned": [
+    "playlist anpinnen",
+    "playlists in seitenleiste",
+    "anheften lösen",
+    "schnellzugriff playlist",
+    "angeheftete playlists"
+  ],
+  "settings.layoutPlacement": [
+    "player buttons verschieben",
+    "steuerelemente anordnen",
+    "wo die buttons sitzen",
+    "shuffle neben play",
+    "player layout"
+  ],
+  "settings.layoutStations": [
+    "endlos mix",
+    "startseiten bereiche",
+    "meine welle auf startseite",
+    "empfehlungen feed",
+    "stationen"
+  ],
+  "settings.miniPlayerSolid": [
+    "miniplayer rahmen",
+    "miniplayer rand entfernen",
+    "solider miniplayer",
+    "undurchsichtiger miniplayer",
+    "miniplayer hintergrund"
+  ],
+  "trayMenu.mini": [
+    "miniplayer",
+    "kleines fenster",
+    "kompakter player",
+    "schwebender player",
+    "mini ansicht"
+  ],
+  "settings.performance": [
+    "app ist langsam",
+    "ruckeln",
+    "einfrieren",
+    "schwacher pc",
+    "leistung"
+  ],
+  "settings.softwareRendering": [
+    "schwarzer bildschirm",
+    "flackerndes fenster",
+    "grafikfehler",
+    "gpu treiber",
+    "software rendering"
+  ],
+  "settings.customCssTitle": [
+    "css",
+    "styles",
+    "eigener code",
+    "mods",
+    "eigenes stylesheet"
+  ],
+  "settings.customCssAssets": [
+    "bilder für css",
+    "bild für styles hochladen",
+    "bild url in css",
+    "assets für theme",
+    "ressourcen für styles"
+  ],
+  "settings.playback": [
+    "wiedergabe",
+    "player",
+    "ton",
+    "wie musik abgespielt wird",
+    "abspielverhalten"
+  ],
+  "settings.floatingComments": [
+    "kommentare auf wellenform",
+    "kommentare über track",
+    "einblendende kommentare",
+    "hörerkommentare",
+    "zeitkommentare"
+  ],
+  "settings.lyricsVisualizer": [
+    "equalizer hinter songtext",
+    "musikanimation",
+    "audiovisualisierung",
+    "welle hinter text",
+    "visualizer"
+  ],
+  "settings.lyricsHighlight": [
+    "karaoke",
+    "worthervorhebung",
+    "zeile hervorheben",
+    "songtext markierung",
+    "text synchronisierung"
+  ],
+  "settings.normalizeVolume": [
+    "lautstärkesprünge",
+    "tracks unterschiedlich laut",
+    "lautstärke angleichen",
+    "mal leise mal laut",
+    "normalisierung"
+  ],
+  "settings.skipSilence": [
+    "stille am trackanfang",
+    "pausen entfernen",
+    "leere sekunden",
+    "stille am ende",
+    "stille überspringen"
+  ],
+  "settings.autoplay": [
+    "nach warteschlange weiterspielen",
+    "endlose wiedergabe",
+    "ähnliche tracks danach",
+    "warteschlange zu ende",
+    "autoplay"
+  ],
+  "settings.hoverPreviewDuringPlayback": [
+    "vorschau über musik",
+    "reinhören beim abspielen",
+    "hover pausiert meinen song",
+    "track startet bei mauszeiger",
+    "hover vorschau"
+  ],
+  "settings.altUploads": [
+    "track nicht verfügbar",
+    "in meinem land gesperrt",
+    "ausgegrauter track",
+    "track ersetzen",
+    "alternative uploads"
+  ],
+  "settings.streamQuality": [
+    "klangqualität",
+    "bitrate",
+    "hq",
+    "sq",
+    "uq"
+  ],
+  "settings.searchPlayback": [
+    "suche startet welle",
+    "aus suche abspielen",
+    "was nach suchtrack läuft",
+    "ergebnisse der reihe nach",
+    "suchwiedergabe"
+  ],
+  "settings.crossfade": [
+    "crossfade",
+    "sanfter übergang",
+    "tracks überblenden",
+    "keine pause zwischen songs",
+    "überblendung"
+  ],
+  "settings.crossfadeCurve": [
+    "überblendkurve",
+    "fade verlauf",
+    "lautstärkesenke zwischen tracks",
+    "linearer übergang",
+    "kurvenform"
+  ],
+  "settings.skipStuck": [
+    "track hängt",
+    "track lädt nicht",
+    "musik gestoppt",
+    "hängt beim laden",
+    "hängende tracks überspringen"
+  ],
+  "settings.audioDevice": [
+    "kopfhörer",
+    "lautsprecher",
+    "audioausgabe",
+    "wo der ton rauskommt",
+    "ausgabegerät"
+  ],
+  "netCheck.title": [
+    "kein internet",
+    "keine verbindung",
+    "server blockiert",
+    "netzwerk prüfen",
+    "verbindungstest"
+  ],
+  "call.title": [
+    "p2p",
+    "peer to peer",
+    "nutzernetzwerk",
+    "star abo netzwerk",
+    "direktverbindung"
+  ],
+  "settings.discordRpc": [
+    "discord",
+    "rpc",
+    "discord status",
+    "mein track in discord",
+    "rich presence"
+  ],
+  "settings.discordRpcMode": [
+    "was in discord anzeigen",
+    "track oder künstler",
+    "nur aktivität",
+    "status modus",
+    "anzeigemodus"
+  ],
+  "settings.discordRpcStatus": [
+    "hört gerade",
+    "zeile unter dem namen",
+    "statustext",
+    "was beim namen steht",
+    "benutzerdefinierter status"
+  ],
+  "settings.discordRpcLyrics": [
+    "songtext in discord",
+    "songzeile im status",
+    "lyrics im status",
+    "text in discord",
+    "liedtext anzeigen"
+  ],
+  "settings.discordRpcHidePaused": [
+    "discord bei pause ausblenden",
+    "status bei pause entfernen",
+    "rpc bei pause leeren",
+    "pausierter track im profil",
+    "bei pause verstecken"
+  ],
+  "settings.discordRpcButton": [
+    "button unter status",
+    "track link in discord",
+    "track öffnen button",
+    "anhören button",
+    "schaltfläche im profil"
+  ],
+  "settings.scrobble": [
+    "scrobbling",
+    "scrobble",
+    "last.fm",
+    "lastfm",
+    "hörverlauf übertragen"
+  ],
+  "settings.scrobbleNowPlaying": [
+    "läuft gerade im profil",
+    "now playing",
+    "aktueller track auf last.fm",
+    "aktuellen song zeigen",
+    "live anzeige"
+  ],
+  "settings.obs": [
+    "obs",
+    "stream",
+    "übertragung",
+    "twitch",
+    "livestream"
+  ],
+  "settings.obsOverlay": [
+    "browser quelle",
+    "obs widget",
+    "stream overlay",
+    "track animation",
+    "einblendung im stream"
+  ],
+  "settings.obsTheme": [
+    "widget aussehen",
+    "vinyl",
+    "karte",
+    "minimal",
+    "overlay design"
+  ],
+  "settings.obsProgress": [
+    "fortschrittsbalken im stream",
+    "trackzeit im widget",
+    "verstrichene zeit",
+    "track timer",
+    "laufzeit anzeigen"
+  ],
+  "settings.obsHidePaused": [
+    "bei pause ausblenden",
+    "widget verschwindet",
+    "overlay verstecken",
+    "nicht zeigen wenn stumm",
+    "bei pause unsichtbar"
+  ],
+  "settings.obsLink": [
+    "obs link",
+    "widget url",
+    "link kopieren",
+    "overlay adresse",
+    "browser url"
+  ],
+  "settings.obsApi": [
+    "json",
+    "api",
+    "aktueller track api",
+    "chat bot",
+    "lokale schnittstelle"
+  ],
+  "settings.obsPort": [
+    "port belegt",
+    "port ändern",
+    "portnummer",
+    "port",
+    "netzwerkport"
+  ],
+  "settings.obsText": [
+    "txt",
+    "textdatei",
+    "track in datei",
+    "titel in datei schreiben",
+    "ausgabedatei"
+  ],
+  "settings.obsTemplate": [
+    "textvorlage",
+    "formatierung",
+    "künstler und titel",
+    "wie zeile formatiert wird",
+    "platzhalter vorlage"
+  ],
+  "settings.import": [
+    "playlists übertragen",
+    "aus spotify importieren",
+    "yandex music",
+    "meine musik umziehen",
+    "import"
+  ],
+  "importer.sync.title": [
+    "import automatisch aktualisieren",
+    "spotify sync",
+    "playlist aktualisiert sich selbst",
+    "synchron halten",
+    "auto sync"
+  ],
+  "importer.sync.ymConnected": [
+    "yandex trennen",
+    "bei yandex music abmelden",
+    "konto verknüpfung lösen",
+    "yandex token",
+    "yandex verbindung"
+  ],
+  "chat.settings.whoCanWrite.title": [
+    "wer darf mir schreiben",
+    "nachrichten blockieren",
+    "direktnachrichten",
+    "chat spam",
+    "dm berechtigung"
+  ],
+  "chat.settings.visibility.title": [
+    "chat privatsphäre",
+    "aktivität verbergen",
+    "unsichtbar",
+    "was andere sehen",
+    "sichtbarkeit"
+  ],
+  "chat.settings.visibility.presence": [
+    "verbergen was ich höre",
+    "meinen track nicht zeigen",
+    "musik im chat sichtbar",
+    "hörstatus",
+    "aktuellen track verstecken"
+  ],
+  "chat.settings.visibility.receipts": [
+    "gelesen",
+    "doppelter haken",
+    "lesebestätigung verbergen",
+    "zwei häkchen",
+    "gelesen status"
+  ],
+  "chat.settings.visibility.typing": [
+    "tippt",
+    "tippanzeige",
+    "verbergen dass ich tippe",
+    "schreibt gerade",
+    "tippstatus"
+  ],
+  "chat.settings.blocked.title": [
+    "chat nutzer blockieren",
+    "chat blacklist",
+    "entblocken",
+    "nutzer sperren",
+    "blockierte kontakte"
+  ],
+  "chat.settings.notify.title": [
+    "nachrichtenton",
+    "chat push",
+    "nachrichten benachrichtigungen",
+    "nachrichtenvorschau",
+    "chat hinweise"
+  ],
+  "chat.settings.notify.streamMode": [
+    "streamer modus",
+    "nachrichten im stream ausblenden",
+    "kein text in übertragung",
+    "stream sicher",
+    "privatmodus im stream"
+  ],
+  "chat.settings.notify.sound": [
+    "benachrichtigungston",
+    "nachrichten piepton",
+    "chat ton stummschalten",
+    "leiser chat",
+    "hinweiston"
+  ],
+  "chat.settings.dock.title": [
+    "chat tastenkürzel",
+    "chat per taste öffnen",
+    "chat hotkey",
+    "schwebender chat",
+    "chat fenster"
+  ],
+  "chat.devices.list.title": [
+    "meine geräte",
+    "wo bin ich angemeldet",
+    "sitzungen",
+    "auf anderem pc abmelden",
+    "aktive geräte"
+  ],
+  "chat.settings.keys.title": [
+    "verschlüsselung",
+    "verschlüsselungsschlüssel",
+    "verlorene nachrichten",
+    "schlüssel zurücksetzen",
+    "sicherheitsschlüssel"
+  ],
+  "chat.storage.entry.title": [
+    "chat bilder",
+    "wie viel platz fotos brauchen",
+    "dateien aus dem chat",
+    "speicherplatz chat",
+    "chat medien"
+  ],
+  "chat.settings.policy.title": [
+    "chat regeln",
+    "melden",
+    "spam verboten",
+    "ist der chat verschlüsselt",
+    "richtlinien"
+  ],
+  "forge.title": [
+    "konvertierung",
+    "m4a",
+    "ffmpeg",
+    "transkodierung",
+    "umwandeln"
+  ],
+  "settings.cache": [
+    "cache",
+    "speicherplatz freigeben",
+    "speicher leeren",
+    "braucht zu viel platz",
+    "zwischenspeicher"
+  ],
+  "settings.audioCacheSize": [
+    "wie viel platz musik braucht",
+    "audio leeren",
+    "tracks von festplatte löschen",
+    "audio größe",
+    "musik cache"
+  ],
+  "settings.assetsCacheSize": [
+    "bilder leeren",
+    "cover cache",
+    "platz für cover",
+    "avatare löschen",
+    "bild cache größe"
+  ],
+  "settings.likedCacheSize": [
+    "likes auf festplatte",
+    "offline playlists größe",
+    "gespeicherte tracks",
+    "geschützter cache",
+    "offline musik größe"
+  ],
+  "settings.audioCacheLimit": [
+    "cache limit",
+    "speicher begrenzen",
+    "max gigabyte",
+    "tracks nicht speichern",
+    "audio speicherlimit"
+  ],
+  "settings.imageCacheLimit": [
+    "bilder limit",
+    "cover cache begrenzen",
+    "max für bilder",
+    "bilder automatisch bereinigen",
+    "bild speicherlimit"
+  ],
+  "settings.hoverPreload": [
+    "tracks laden schneller",
+    "sofortiger start",
+    "vorladen",
+    "im voraus laden",
+    "preload"
+  ],
+  "settings.storageLocation": [
+    "anderes laufwerk",
+    "cache verschieben",
+    "musik ordner",
+    "auf d verschieben",
+    "speicherort"
+  ],
+  "settings.account": [
+    "abmelden",
+    "anmelden",
+    "konto wechseln",
+    "login",
+    "konto"
+  ],
+  "sync.title": [
+    "likes sync",
+    "likes werden nicht gespeichert",
+    "soundcloud limits",
+    "änderungen nicht gesendet",
+    "synchronisierung"
+  ],
+  "voice.assistant": [
+    "sprachassistent",
+    "loli",
+    "assistent",
+    "sprachsteuerung",
+    "ki assistent"
+  ],
+  "voice.hero.language": [
+    "spracherkennung sprache",
+    "erkennungssprache",
+    "welche sprache sprechen",
+    "sie versteht kein deutsch",
+    "eingabesprache"
+  ],
+  "voice.hero.toggle": [
+    "sprachbefehle",
+    "sprache ausschalten",
+    "sprachsteuerung aktivieren",
+    "musik per stimme steuern",
+    "assistent ein aus"
+  ],
+  "voice.activation.title": [
+    "wie man loli ruft",
+    "sprechen starten",
+    "assistenten aktivieren",
+    "aufrufarten",
+    "aktivierung"
+  ],
+  "voice.activation.hotkey": [
+    "walkie talkie",
+    "ptt",
+    "sprechtaste",
+    "gedrückt halten zum sprechen",
+    "push to talk"
+  ],
+  "voice.activation.headset": [
+    "kopfhörer doppeltippen",
+    "airpods taste",
+    "vom headset rufen",
+    "dreifach drücken",
+    "headset steuerung"
+  ],
+  "voice.activation.wake": [
+    "aktivierungswort",
+    "hey loli",
+    "wake word",
+    "immer zuhören",
+    "rufphrase"
+  ],
+  "voice.activation.follow": [
+    "ohne aktivierungswort antworten",
+    "nach antwort weiter zuhören",
+    "anschlussfrage",
+    "weitersprechen",
+    "folgefrage"
+  ],
+  "voice.activation.talk": [
+    "gesprächsmodus",
+    "mit assistent chatten",
+    "durchgehender dialog",
+    "sprechen ohne taste",
+    "freies gespräch"
+  ],
+  "voice.mics.title": [
+    "mikrofon",
+    "mic",
+    "mikrofon wählen",
+    "welches mikro zuhört",
+    "eingabegerät"
+  ],
+  "voice.mics.echo": [
+    "echounterdrückung",
+    "aec",
+    "sie hört die musik",
+    "hört sich selbst",
+    "echo filter"
+  ],
+  "voice.voice.title": [
+    "stimme ändern",
+    "andere stimme",
+    "stimme wählen",
+    "männliche stimme",
+    "stimmprofil"
+  ],
+  "voice.voice.sound": [
+    "sprechgeschwindigkeit",
+    "spricht zu schnell",
+    "stimmhöhe",
+    "langsamer sprechen",
+    "stimmklang"
+  ],
+  "voice.voice.speakOn": [
+    "sprachausgabe gerät",
+    "wo die stimme läuft",
+    "antworten auf kopfhörern",
+    "eigenes gerät für stimme",
+    "ausgabe für assistent"
+  ],
+  "voice.voice.duck": [
+    "musik leiser wenn sie spricht",
+    "ducking",
+    "musiklautstärke beim sprechen",
+    "musik übertönt antwort",
+    "absenkung"
+  ],
+  "voice.voice.replies": [
+    "gesprochene antworten",
+    "nicht mehr sprechen",
+    "stummer assistent",
+    "keine sprachantworten",
+    "sprachausgabe"
+  ],
+  "voice.chat.toggle": [
+    "smalltalk ausschalten",
+    "ki deaktivieren",
+    "was an den server gesendet wird",
+    "sprach privatsphäre",
+    "konversation"
+  ],
+  "voice.chat.memory": [
+    "was sie sich merkt",
+    "merk dir das",
+    "alles vergessen",
+    "assistent gedächtnis",
+    "erinnerungen"
+  ],
+  "voice.you.title": [
+    "assistenten personalisieren",
+    "wie sie mit mir redet",
+    "umgangston",
+    "ansprache",
+    "persönlichkeit"
+  ],
+  "voice.you.address": [
+    "wie sie mich nennt",
+    "mein name",
+    "spitzname",
+    "pronomen",
+    "anrede"
+  ],
+  "voice.you.role": [
+    "rolle des assistenten",
+    "butler",
+    "freund",
+    "mentor",
+    "charakter"
+  ],
+  "voice.models.title": [
+    "sprachmodelle",
+    "stimme herunterladen",
+    "speech modelle",
+    "wie groß die modelle sind",
+    "offline modelle"
+  ],
+  "voice.credits.title": [
+    "lizenzen",
+    "modell lizenzen",
+    "credits",
+    "nennungen",
+    "urheberrecht"
+  ],
+  "voice.history.title": [
+    "sprachverlauf",
+    "befehlsverlauf",
+    "was sie verstanden hat",
+    "was habe ich gesagt",
+    "verlauf"
+  ],
+  "elsewhere.equalizer": [
+    "equalizer",
+    "eq",
+    "klangregler",
+    "frequenzbänder",
+    "sound eq"
+  ],
+  "elsewhere.effects": [
+    "bass boost",
+    "mehr bass",
+    "bass verstärken",
+    "hall",
+    "audioeffekte"
+  ],
+  "elsewhere.speed": [
+    "wiedergabegeschwindigkeit",
+    "track schneller machen",
+    "track verlangsamen",
+    "tonhöhe",
+    "tempo"
+  ],
+  "elsewhere.sleep": [
+    "sleep timer",
+    "musik ausschalten nach",
+    "in 30 minuten stoppen",
+    "mit musik einschlafen",
+    "schlummer timer"
+  ],
+  "elsewhere.shortcuts": [
+    "tastenkürzel",
+    "shortcut liste",
+    "liste der hotkeys",
+    "tastenkürzel fenster",
+    "tastenbelegung"
+  ],
+  "settings.video": [
+    "musikvideo statt cover",
+    "animiertes cover",
+    "live artwork",
+    "video ausschalten",
+    "videoclips"
+  ],
+  "settings.videoOrder": [
+    "was zuerst zeigen",
+    "video priorität",
+    "clip oder loop zuerst",
+    "videos sortieren",
+    "reihenfolge video"
+  ],
+  "settings.videoPlace": [
+    "video als hintergrund",
+    "video hinter songtext",
+    "vollbild video hintergrund",
+    "video im cover",
+    "video position"
+  ],
+  "settings.videoCoverOpacity": [
+    "cover deckkraft",
+    "cover über video ausblenden",
+    "transparentes cover",
+    "video hinter cover sehen",
+    "cover transparenz"
+  ],
+  "settings.videoClip": [
+    "musikvideo",
+    "offizielles video",
+    "youtube clip",
+    "videoclip",
+    "clip"
+  ],
+  "settings.videoLoop": [
+    "loop video",
+    "kurze schleife",
+    "spotify canvas",
+    "endlos animation",
+    "video loop"
+  ],
+  "settings.videoGenerated": [
+    "ki video",
+    "neuronales netz video",
+    "ki generiert",
+    "von ki erstellt",
+    "ai video"
+  ],
+  "settings.videoCacheSize": [
+    "platz für clips",
+    "video cache",
+    "videos leeren",
+    "geladene clips löschen",
+    "clip speicher"
+  ],
+  "settings.videoCacheLimit": [
+    "platz für clips begrenzen",
+    "videos brauchen zu viel platz",
+    "clip cache größe",
+    "video limit",
+    "video speicherlimit"
+  ],
+  "elsewhere.voice": [
+    "mikrofon button",
+    "mikrofon im player",
+    "wo ist der sprach button",
+    "mikrofon symbol",
+    "sprachtaste"
+  ],
+  "mobileLink.title": [
+    "erweiterter zugang",
+    "mobilen zugang verknüpfen",
+    "android app verbinden",
+    "handy app konto",
+    "mobilgerät koppeln"
+  ],
+  "mobileLink.uq.title": [
+    "go plus",
+    "mein go+ abo nutzen",
+    "mein go+ teilen",
+    "go+ nicht mehr nutzen",
+    "high quality abo"
+  ],
+  "settings.liveBackground": [
+    "animierter hintergrund",
+    "bewegliches leuchten",
+    "cover glow auf startseite",
+    "webgl szene",
+    "live hintergrund"
+  ],
+  "settings.deckCoverOpacity": [
+    "startseiten cover deckkraft",
+    "transparentes artwork auf startseite",
+    "leuchten durch cover sehen",
+    "großes cover abschwächen",
+    "deckkraft startseite"
+  ],
+  "settings.themesAutoUpdate": [
+    "themes automatisch aktualisieren",
+    "theme auto update",
+    "themes aktuell halten",
+    "theme updates installieren",
+    "automatische theme updates"
+  ],
+  "settings.sound": [
+    "audioqualität",
+    "klangeinstellungen",
+    "wie es klingt",
+    "lautstärkeausgleich",
+    "sound"
+  ],
+  "settings.lyricsAndComments": [
+    "songtext einstellungen",
+    "liedtext",
+    "zeitkommentare",
+    "kommentare über dem track",
+    "lyrics"
+  ],
+  "settings.cacheLikes": [
+    "alle likes herunterladen",
+    "likes offline speichern",
+    "likes ohne internet",
+    "favoriten herunterladen",
+    "offline likes"
+  ],
+  "settings.cacheLimits": [
+    "cache größenlimit",
+    "maximale cache größe",
+    "wie viel festplatte nutzen",
+    "speicher begrenzen",
+    "cache obergrenze"
+  ],
+  "settings.miniPlayerMode": [
+    "spielmodus",
+    "miniplayer overlay",
+    "immer im vordergrund",
+    "overlay ohne fokus",
+    "game mode"
+  ],
+  "settings.miniPlayerGameLook": [
+    "kompakter miniplayer",
+    "voller miniplayer im spiel",
+    "spiel overlay layout",
+    "spiel overlay größe",
+    "game look"
+  ],
+  "settings.miniPlayerGameAnimations": [
+    "animationen im spiel pausieren",
+    "spielmodus fps",
+    "spielmodus cpu",
+    "miniplayer animationen aus",
+    "animationen im game mode"
+  ],
+  "voice.mode.title": [
+    "sprachmodus",
+    "alles auf server",
+    "sprache auf pc",
+    "lokal ausführen",
+    "verarbeitungsmodus"
+  ],
+  "voice.mode.qwen": [
+    "lokales qwen",
+    "qwen modell laden",
+    "offline llm",
+    "gpu vram modell",
+    "lokales sprachmodell"
+  ],
+  "voice.mode.endpoint": [
+    "eigener endpoint",
+    "openai api key",
+    "claude anthropic api",
+    "ollama lm studio",
+    "benutzerdefinierter server"
+  ]
+}

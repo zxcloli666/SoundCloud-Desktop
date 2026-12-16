@@ -13,7 +13,12 @@ const LOADERS: Record<Language, () => Promise<{ default: Messages }>> = {
   pt: () => import('./lang/pt'),
   es: () => import('./lang/es'),
   fr: () => import('./lang/fr'),
+  uk: () => import('./lang/uk'),
+  de: () => import('./lang/de'),
+  ar: () => import('./lang/ar'),
 };
+
+const AR_PLURAL_RULES = new Intl.PluralRules('ar');
 
 const loaded = new Map<Language, Messages>();
 const inflight = new Map<Language, Promise<Messages>>();
@@ -86,11 +91,17 @@ export function selectPluralKey(
   many: MessageKey,
 ): MessageKey {
   const abs = Math.abs(count);
-  if (lang === 'ru') {
+  if (lang === 'ru' || lang === 'uk') {
     const mod100 = abs % 100;
     const mod10 = mod100 % 10;
     if (mod10 === 1 && mod100 !== 11) return one;
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+    return many;
+  }
+  if (lang === 'ar') {
+    const rule = AR_PLURAL_RULES.select(abs);
+    if (rule === 'one') return one;
+    if (rule === 'few') return few;
     return many;
   }
   return abs === 1 ? one : many;
