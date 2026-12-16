@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export MSYS_NO_PATHCONV=1
+export MSYS2_ARG_CONV_EXCL='*'
+RUNNER_TEMP=${RUNNER_TEMP:-/tmp}
+RUNNER_TEMP=${RUNNER_TEMP//\\//}
+
 cd "$(git rev-parse --show-toplevel)"
 
 LAYOUT=${LAYOUT:-workspace}
@@ -52,7 +57,7 @@ manifest_files() {
 }
 
 compute_keys() {
-  TOOLCHAIN=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+  TOOLCHAIN=$(git show HEAD:rust-toolchain.toml | sed -n 's/^channel *= *"\(.*\)"/\1/p' | tr -d '\r')
   FLAGS=$(printf '%s %s %s' "${CARGO_INCREMENTAL:-}" "${CARGO_PROFILE_DEV_DEBUG:-}" "${CARGO_PROFILE_TEST_DEBUG:-}" | hash6)
 
   KEY_DEPS=$({
@@ -126,6 +131,9 @@ fetch_meta() {
     digest=$(printf '%s' "$manifest" | jq -r '.layers[0].digest // empty' | tr -d '\r')
     size=$(printf '%s' "$manifest" | jq -r '.layers[0].size // 0' | tr -d '\r')
     if [ -n "$digest" ]; then
+      if [ "$layer" = deps ] && [ "$size" -lt 1048576 ]; then
+        continue
+      fi
       printf '%s\t%s\t%s\t%s\n' "$tag" "$digest" "$size" "$([ "$tag" = "$exact" ] && echo exact || echo latest)" > "$out"
       return 0
     fi
@@ -266,14 +274,17 @@ collect_layer_files() {
     for dir in .fingerprint build deps; do
       [ -d "$profile/$dir" ] || continue
       find "$profile/$dir" -mindepth 1 -maxdepth 1
-    done | awk -v hf="$hashes" '
-      BEGIN { while ((getline h < hf) > 0) want[h] = 1; close(hf) }
+    done | HF="$hashes" awk '
+      BEGIN { hf = ENVIRON["HF"]; while ((getline h < hf) > 0) { sub(/\r$/, "", h); want[h] = 1 } close(hf) }
       {
+        sub(/\r$/, "")
         n = $0
         sub(/^.*\//, "", n)
-        if (match(n, /-[0-9a-f]{16}(\.|$)/)) {
-          h = substr(n, RSTART + 1, 16)
-          if (h in want) print $0
+        while (match(n, /-[0-9a-f]+(\.|$)/)) {
+          h = substr(n, RSTART + 1, RLENGTH - 1)
+          sub(/\.$/, "", h)
+          if (length(h) == 16 && (h in want)) { print $0; break }
+          n = substr(n, RSTART + RLENGTH)
         }
       }
     ' >> "$out"
@@ -303,13 +314,13 @@ do_save() {
   jq -Rr --arg layout "$LAYOUT" '
     fromjson? | select(type == "object")
     | select(.reason == "compiler-artifact" or .reason == "build-script-executed")
-    | .package_id as $pid
+    | (.package_id | gsub("\\\\"; "/")) as $pid
     | (
         if $layout == "voice" then
           if ($pid | startswith("path+")) then "ws" else "deps" end
         else
           if ($pid | startswith("path+")) then
-            if ($pid | test("/utils/")) then "libs" else "app" end
+            if ($pid | test("(/|^)utils/")) then "libs" else "app" end
           elif ($pid | test("zxcloli666/SoundCloud-")) then
             "core"
           else
@@ -320,10 +331,10 @@ do_save() {
     | (if .reason == "compiler-artifact" then (.filenames[]? // empty) else (.out_dir // empty) end)
     | (try capture("-(?<h>[0-9a-f]{16})(?:\\.|/|\\\\|$)") catch empty).h as $h
     | "\($layer)\t\($h)"
-  ' "$RUNNER_TEMP/build.json" | LC_ALL=C sort -u > "$pack/hash_layer.tsv"
+  ' "$RUNNER_TEMP/build.json" | tr -d '\r' | LC_ALL=C sort -u > "$pack/hash_layer.tsv"
 
   local head_sha layers top_layer l exact latest up_to_date
-  head_sha=$(git rev-parse HEAD)
+  head_sha=$(git rev-parse HEAD | tr -d '\r')
   layers=$(layer_list)
   top_layer=$([ "$LAYOUT" = voice ] && echo ws || echo app)
 
