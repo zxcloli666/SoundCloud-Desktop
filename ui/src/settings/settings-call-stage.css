@@ -1,0 +1,118 @@
+@keyframes set-call-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@keyframes set-call-node {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes set-call-halo {
+  0%,
+  100% {
+    opacity: 0.14;
+  }
+  50% {
+    opacity: 0.34;
+  }
+}
+
+@keyframes set-call-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.set-call-stage {
+  --call-tone: rgb(var(--ink) / 0.4);
+  position: relative;
+  height: 104px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--set-well);
+  color: var(--call-tone);
+  transition: color 500ms;
+}
+
+.set-call-stage[data-tone="ok"] {
+  --call-tone: rgb(var(--ok));
+}
+
+.set-call-stage[data-tone="warn"] {
+  --call-tone: #fbbf24;
+}
+
+.set-call-stage[data-tone="bad"] {
+  --call-tone: rgb(var(--bad));
+}
+
+.set-call-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    50% 80% at 50% 45%,
+    color-mix(in srgb, currentColor 10%, transparent),
+    transparent 75%
+  );
+}
+
+.set-call-stage[data-live="true"] .set-call-glow {
+  background: radial-gradient(
+    50% 80% at 50% 45%,
+    color-mix(in srgb, currentColor 22%, transparent),
+    transparent 75%
+  );
+}
+
+.set-call-mesh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.set-call-pill {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(var(--surface) / 0.88);
+  color: rgb(var(--ink) / 0.8);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.set-call-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--call-tone);
+}
+
+.set-call-dot.is-pulse {
+  animation: set-call-pulse 1.5s ease-in-out infinite;
+}
+
+.set-call-error {
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgb(var(--bad));
+  word-break: break-all;
+}

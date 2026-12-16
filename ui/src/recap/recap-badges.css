@@ -1,0 +1,96 @@
+.rc-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.rc-mono-foot {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--rc-muted);
+}
+
+.rc-dot-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.rc-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rc-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--rc-line-2);
+  background: color-mix(in srgb, var(--rc-surface-2) 85%, transparent);
+}
+
+.rc-pill.is-accent {
+  border-color: color-mix(in srgb, var(--color-accent) 44%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+}
+
+.rc-pill.is-pos {
+  color: var(--ok, #4ade80);
+  border-color: color-mix(in srgb, var(--ok, #4ade80) 36%, transparent);
+}
+
+.rc-pill.is-neg {
+  color: var(--bad, #f87171);
+  border-color: color-mix(in srgb, var(--bad, #f87171) 36%, transparent);
+}
+
+.rc-badges-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--rc-line-2);
+  background: color-mix(in srgb, var(--rc-surface-2) 90%, transparent);
+  font-size: 12px;
+}
+
+.rc-badge--epic,
+.rc-badge--gold {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.rc-badge__name {
+  font-weight: 650;
+}
+
+.rc-badge__val {
+  font-family: var(--font-mono);
+  color: var(--rc-muted);
+}
+
+@keyframes rc-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}

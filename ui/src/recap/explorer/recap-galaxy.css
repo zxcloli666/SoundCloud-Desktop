@@ -1,0 +1,164 @@
+.rc-explorer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rc-explorer__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rc-explorer__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rc-galaxy-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.rc-galaxy-stage {
+  position: relative;
+  height: 540px;
+  border-radius: 20px;
+  border: 1px solid var(--rc-line-2);
+  background: color-mix(in srgb, var(--rc-surface-1) 86%, transparent);
+  backdrop-filter: blur(18px);
+  overflow: hidden;
+}
+
+.rc-galaxy-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.rc-galaxy-canvas:active {
+  cursor: grabbing;
+}
+
+.rc-galaxy-bar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.rc-galaxy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.rc-galaxy-reset {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rc-line-2);
+  background: color-mix(in srgb, var(--rc-paper) 74%, transparent);
+  color: var(--rc-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rc-galaxy-reset:hover {
+  color: var(--rc-ink);
+  border-color: var(--color-accent);
+}
+
+.rc-galaxy-empty {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--rc-muted);
+  font-size: 14px;
+}
+
+.rc-galaxy-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--rc-muted);
+  pointer-events: none;
+}
+
+.rc-galaxy-tip {
+  position: absolute;
+  z-index: 6;
+  width: 224px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--rc-line-2);
+  background: color-mix(in srgb, var(--rc-paper) 92%, transparent);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  pointer-events: none;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+}
+
+.rc-galaxy-tip__art {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--rc-ink) 8%, transparent);
+}
+
+.rc-galaxy-tip__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rc-galaxy-tip__copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.rc-galaxy-tip__title {
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-galaxy-tip__sub {
+  font-size: 11px;
+  color: var(--rc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-galaxy-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

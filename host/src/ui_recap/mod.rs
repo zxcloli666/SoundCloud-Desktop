@@ -2,6 +2,7 @@ mod controller;
 mod play;
 mod save;
 mod types;
+mod view;
 
 use sc_app::{App, Builder, Slice};
 use sc_rpc::RpcError;

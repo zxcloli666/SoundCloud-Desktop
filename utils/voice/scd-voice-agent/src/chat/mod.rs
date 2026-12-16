@@ -3,6 +3,8 @@ mod arm;
 pub mod context;
 pub mod dialog;
 pub mod direct;
+mod direct_probe;
+mod direct_stream;
 pub mod failure;
 pub mod llama;
 pub mod reply;
@@ -13,6 +15,8 @@ pub mod step;
 pub mod stream;
 pub mod turn;
 pub mod unanswered;
+pub mod urls;
+pub mod vault;
 pub mod wire;
 
 pub use ahead::{Ahead, starts_ahead};

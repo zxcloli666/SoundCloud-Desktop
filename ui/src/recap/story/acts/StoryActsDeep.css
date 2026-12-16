@@ -1,0 +1,97 @@
+.rc-act__narrow {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.rc-drop-bar {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+}
+
+.rc-drop-bar__track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--rc-track);
+}
+
+.rc-drop-bar__pin {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 26%, transparent);
+}
+
+.rc-crown-badge {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ui-star-fg, #fbbf24);
+  background: color-mix(in srgb, var(--ui-star-fg, #fbbf24) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ui-star-fg, #fbbf24) 38%, transparent);
+}
+
+.rc-contrast {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  text-align: left;
+}
+
+.rc-contrast--hero {
+  max-width: 660px;
+}
+
+.rc-contrast__side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--rc-line-2);
+  background: color-mix(in srgb, var(--rc-surface-2) 86%, transparent);
+}
+
+.rc-contrast__side--night {
+  background:
+    radial-gradient(90% 80% at 10% 0%, rgba(99, 102, 241, 0.18), transparent 72%),
+    color-mix(in srgb, var(--rc-surface-2) 88%, transparent);
+  border-color: rgba(129, 140, 248, 0.28);
+}
+
+.rc-contrast__side--day {
+  background:
+    radial-gradient(90% 80% at 90% 0%, rgba(251, 146, 60, 0.18), transparent 72%),
+    color-mix(in srgb, var(--rc-surface-2) 88%, transparent);
+  border-color: rgba(251, 146, 60, 0.28);
+}
+
+.rc-contrast__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--rc-ink);
+}
+
+.rc-contrast__genre {
+  font-size: 12px;
+  color: var(--rc-muted);
+  margin-top: -4px;
+}

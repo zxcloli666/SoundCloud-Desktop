@@ -6,7 +6,7 @@ use scd_surface::{
 };
 use scd_tray::TrayAnchor;
 
-use crate::miniplayer_watch::{
+use crate::miniplayer_metrics::{
     default_metrics, logical_to_physical, monitor_scale_at, surface_material_for, surface_mode_for,
 };
 

@@ -1,0 +1,147 @@
+.rc-story {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.rc-bars {
+  display: flex;
+  gap: 5px;
+  padding: 2px 0;
+  flex-shrink: 0;
+}
+
+.rc-bar {
+  flex: 1;
+  height: 14px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.rc-bar__fill {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--rc-track);
+  overflow: hidden;
+}
+
+.rc-bar__fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.rc-bar__fill.is-done::after {
+  transform: scaleX(1);
+}
+
+.rc-bar__fill.is-running::after {
+  animation: rc-bar-fill 8s linear forwards;
+}
+
+.rc-bar__fill.is-paused::after {
+  animation-play-state: paused;
+}
+
+.rc-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 28px;
+  border: 1px solid var(--rc-line-2);
+  background:
+    radial-gradient(
+      68% 58% at 50% 0%,
+      color-mix(in srgb, var(--rc-accent, var(--color-accent)) 14%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      52% 46% at 88% 100%,
+      color-mix(in srgb, var(--rc-secondary, #a855f7) 10%, transparent),
+      transparent 72%
+    ),
+    color-mix(in srgb, var(--rc-surface-1) 86%, transparent);
+  backdrop-filter: blur(24px);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--ink) / 0.08),
+    0 24px 70px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  padding: 24px 68px 64px;
+  user-select: none;
+  overflow: hidden;
+}
+
+[data-scheme="white"] .rc-stage {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 18px 50px rgba(15, 20, 35, 0.09);
+}
+
+.rc-tap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 58px;
+  border: 0;
+  background: transparent;
+  color: var(--rc-muted);
+  cursor: pointer;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.5;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease;
+}
+
+.rc-tap:hover {
+  opacity: 1;
+  color: var(--rc-ink);
+}
+
+.rc-tap--prev {
+  left: 0;
+}
+
+.rc-tap--next {
+  right: 0;
+}
+
+.rc-tap__arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--rc-paper) 72%, transparent);
+  border: 1px solid var(--rc-line-2);
+  backdrop-filter: blur(10px);
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease;
+}
+
+.rc-tap:hover .rc-tap__arrow {
+  border-color: var(--rc-line-3);
+  transform: scale(1.06);
+}

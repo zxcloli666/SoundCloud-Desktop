@@ -1,0 +1,155 @@
+.rc-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 440px;
+  text-align: center;
+}
+
+.rc-loading__orb {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 36%, transparent);
+  animation: rc-pulse 2.2s ease-in-out infinite;
+}
+
+.rc-loading__title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.rc-loading__sub {
+  font-size: 13px;
+  color: var(--rc-muted);
+}
+
+.rc-loading__bars {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rc-state-card {
+  margin: auto;
+  width: 100%;
+  max-width: 520px;
+  padding: 40px 32px;
+  border-radius: 24px;
+  border: 1px solid var(--rc-line-2);
+  background: color-mix(in srgb, var(--rc-surface-1) 84%, transparent);
+  backdrop-filter: blur(20px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.rc-state-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 32%, transparent);
+}
+
+.rc-state-card__title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.rc-state-card__sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--rc-muted);
+  max-width: 380px;
+  line-height: 1.45;
+}
+
+.rc-countdown {
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--rc-ink) 6%, transparent);
+  border: 1px solid var(--rc-line-1);
+}
+
+.rc-countdown__value {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.rc-state-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.rc-ring-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+}
+
+.rc-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.rc-ring__track {
+  fill: none;
+  stroke: var(--rc-line-2);
+  stroke-width: 7;
+}
+
+.rc-ring__fill {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.rc-ring__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+}
+
+.rc-ring__num {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.rc-ring__den {
+  font-size: 11px;
+  color: var(--rc-muted);
+}

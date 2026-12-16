@@ -15,6 +15,7 @@ mod miniplayer;
 mod miniplayer_assets;
 mod miniplayer_drag;
 mod miniplayer_input;
+mod miniplayer_metrics;
 mod miniplayer_paint;
 mod miniplayer_watch;
 mod paint_timer;
