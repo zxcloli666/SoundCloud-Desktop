@@ -13,7 +13,7 @@ pub use types::{DescribeInput, Limits, RunEnv, RunError, RunResult};
 use tokio::runtime::Handle;
 
 #[cfg(test)]
-use crate::backend::BackendPort;
+use crate::backend::{BackendPort, ClaimRequest};
 
 #[cfg(test)]
 use crate::guard::{Denied, FetchRequest};

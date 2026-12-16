@@ -114,11 +114,8 @@ impl WindowHost {
         if !guard::page_on(&opts.url, &page_hosts) {
             return Err(WindowError::Denied("page_host".to_owned()));
         }
-        if self.active.is_some() {
-            if let Some(active) = &self.active {
-                flush_pending_cookies(&active.webview, &active.shared);
-            }
-            let active = self.active.as_ref().expect("active window checked above");
+        if let Some(active) = &self.active {
+            flush_pending_cookies(&active.webview, &active.shared);
             if let Ok(mut shared) = active.shared.lock() {
                 shared.allowed_hosts = allowed_hosts;
                 shared.page_hosts = page_hosts;
