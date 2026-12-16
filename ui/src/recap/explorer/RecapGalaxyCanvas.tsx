@@ -13,12 +13,21 @@ import {
   RotateCcwIcon,
   SafeImg,
 } from '../../ui';
-import { CLUSTER_HEX } from '../palettes';
 import { RecapTrackChip } from '../RecapTrackChip';
 import { axisLabelKey, clusterLabelKey, formatMonthLong } from '../types';
 import type { PreviewTarget } from '../useRecapAudio';
-
-type ViewTransform = { scale: number; ox: number; oy: number };
+import {
+  buildClusterColorLookup,
+  type CanvasSize,
+  clampTooltipPos,
+  clampZoomScale,
+  DEFAULT_TRANSFORM,
+  type DragState,
+  hitTestPoint,
+  toPreviewTarget,
+  type ViewTransform,
+} from './galaxyMath';
+import { drawGalaxyCanvas } from './galaxyRenderer';
 
 export const RecapGalaxyTab = memo(function RecapGalaxyTab({
   data,
@@ -39,33 +48,12 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
-  const transformRef = useRef<ViewTransform>({ scale: 1, ox: 0, oy: 0 });
-  const dragRef = useRef<{
-    active: boolean;
-    sx: number;
-    sy: number;
-    ox: number;
-    oy: number;
-    moved: boolean;
-  }>({
-    active: false,
-    sx: 0,
-    sy: 0,
-    ox: 0,
-    oy: 0,
-    moved: false,
-  });
+  const transformRef = useRef<ViewTransform>({ ...DEFAULT_TRANSFORM });
+  const dragRef = useRef<DragState>({ active: false, sx: 0, sy: 0, ox: 0, oy: 0, moved: false });
   const hoveredUrnRef = useRef<string | null>(null);
-  const sizeRef = useRef<{ w: number; h: number }>({ w: 640, h: 480 });
+  const sizeRef = useRef<CanvasSize>({ w: 640, h: 480 });
 
-  const clusterColor = useMemo(() => {
-    const map = new Map<number, string>();
-    for (const c of sonic.clusters) {
-      map.set(c.id, c.colorHex || CLUSTER_HEX[c.id % CLUSTER_HEX.length] || '#ff5500');
-    }
-    return (id: number): string => map.get(id) ?? CLUSTER_HEX[id % CLUSTER_HEX.length] ?? '#ff5500';
-  }, [sonic.clusters]);
-
+  const clusterColor = useMemo(() => buildClusterColorLookup(sonic.clusters), [sonic.clusters]);
   const points = useMemo(
     () =>
       clusterFilter === null
@@ -74,137 +62,19 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
     [clusterFilter, sonic.galaxy],
   );
 
-  const worldToScreen = useCallback((x: number, y: number) => {
-    const { w, h } = sizeRef.current;
-    const { scale, ox, oy } = transformRef.current;
-    const pad = Math.min(w, h) * 0.41;
-    return {
-      sx: w * 0.5 + ox + x * pad * scale,
-      sy: h * 0.5 + oy - y * pad * scale,
-    };
-  }, []);
-
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const { w, h } = sizeRef.current;
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.max(1, Math.round(w * dpr));
-      canvas.height = Math.max(1, Math.round(h * dpr));
-    }
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    const isLight = document.documentElement.dataset.scheme === 'white';
-    const gridStroke = isLight ? 'rgba(18, 18, 22, 0.08)' : 'rgba(255, 255, 255, 0.08)';
-    const textMuted = isLight ? 'rgba(18, 18, 22, 0.42)' : 'rgba(255, 255, 255, 0.42)';
-
-    const center = worldToScreen(0, 0);
-    const unitR = Math.min(w, h) * 0.41 * transformRef.current.scale;
-
-    ctx.strokeStyle = gridStroke;
-    ctx.lineWidth = 1;
-    for (const rMul of [0.35, 0.68, 1.0]) {
-      ctx.beginPath();
-      ctx.arc(center.sx, center.sy, unitR * rMul, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    ctx.moveTo(center.sx - unitR * 1.08, center.sy);
-    ctx.lineTo(center.sx + unitR * 1.08, center.sy);
-    ctx.moveTo(center.sx, center.sy - unitR * 1.08);
-    ctx.lineTo(center.sx, center.sy + unitR * 1.08);
-    ctx.stroke();
-
-    const groups = new Map<number, { sx: number; sy: number; count: number }>();
-    for (const pt of points) {
-      const p = worldToScreen(pt.x, pt.y);
-      const acc = groups.get(pt.clusterId) ?? { sx: 0, sy: 0, count: 0 };
-      acc.sx += p.sx;
-      acc.sy += p.sy;
-      acc.count += 1;
-      groups.set(pt.clusterId, acc);
-    }
-
-    for (const [cid, acc] of groups) {
-      const cx = acc.sx / acc.count;
-      const cy = acc.sy / acc.count;
-      const color = clusterColor(cid);
-      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(70, unitR * 0.48));
-      grad.addColorStop(0, `${color}30`);
-      grad.addColorStop(1, `${color}00`);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, Math.max(70, unitR * 0.48), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const maxPlays = Math.max(1, ...points.map((p) => p.plays));
-    const ordered = [...points].sort((a, b) => {
-      const aPri = hoveredUrnRef.current === a.urn || playingUrn === a.urn ? 1 : 0;
-      const bPri = hoveredUrnRef.current === b.urn || playingUrn === b.urn ? 1 : 0;
-      if (aPri !== bPri) return bPri - aPri;
-      return b.plays - a.plays;
+    drawGalaxyCanvas({
+      canvas,
+      size: sizeRef.current,
+      transform: transformRef.current,
+      points,
+      hoveredUrn: hoveredUrnRef.current,
+      playingUrn,
+      clusterColor,
     });
-
-    const projected = ordered.map((pt) => {
-      const p = worldToScreen(pt.x, pt.y);
-      const weight = Math.sqrt(pt.plays / maxPlays);
-      const baseR = 4.2 + weight * 8.5;
-      const isHover = hoveredUrnRef.current === pt.urn;
-      const isPlay = playingUrn === pt.urn;
-      const color = clusterColor(pt.clusterId);
-      return { pt, p, weight, baseR, isHover, isPlay, color };
-    });
-
-    for (const item of projected) {
-      const { p, baseR, isHover, isPlay, color } = item;
-      if (p.sx < -24 || p.sx > w + 24 || p.sy < -24 || p.sy > h + 24) continue;
-      if (isHover || isPlay) {
-        ctx.beginPath();
-        ctx.arc(p.sx, p.sy, baseR + 7, 0, Math.PI * 2);
-        ctx.strokeStyle = isPlay ? (isLight ? '#111111' : '#ffffff') : color;
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-      }
-
-      ctx.beginPath();
-      ctx.arc(p.sx, p.sy, isHover ? baseR + 2 : baseR, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.globalAlpha = isHover || isPlay ? 1 : 0.84;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-
-    const placed: Array<{ x: number; y: number; w: number; h: number }> = [];
-    const fontFamily = getComputedStyle(canvas).fontFamily || 'system-ui, sans-serif';
-    ctx.font = `500 11px ${fontFamily}`;
-    for (const item of projected) {
-      const { pt, p, weight, baseR, isHover, isPlay } = item;
-      if (p.sx < -24 || p.sx > w + 24 || p.sy < -24 || p.sy > h + 24) continue;
-      if (!(weight > 0.62 || isHover || isPlay)) continue;
-      const label = pt.title.slice(0, 22);
-      const lw = ctx.measureText(label).width;
-      const lx = p.sx + baseR + 6;
-      const ly = p.sy - 8;
-      const lh = 15;
-      if (lx + lw > w - 8) continue;
-      const collides =
-        !isHover &&
-        !isPlay &&
-        placed.some(
-          (b) => lx < b.x + b.w + 6 && lx + lw + 6 > b.x && ly < b.y + b.h + 3 && ly + lh + 3 > b.y,
-        );
-      if (collides) continue;
-      placed.push({ x: lx, y: ly, w: lw, h: lh });
-      ctx.fillStyle = isHover || isPlay ? (isLight ? '#111' : '#fff') : textMuted;
-      ctx.fillText(label, lx, p.sy + 4);
-    }
-  }, [clusterColor, playingUrn, points, worldToScreen]);
+  }, [clusterColor, playingUrn, points]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -227,10 +97,7 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
 
   useEffect(() => {
     const mo = new MutationObserver(() => draw());
-    mo.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-scheme'],
-    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
     return () => mo.disconnect();
   }, [draw]);
 
@@ -241,23 +108,20 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
       const rect = canvas.getBoundingClientRect();
       const mx = clientX - rect.left;
       const my = clientY - rect.top;
-      let best: { pt: RecapGalaxyPoint; dist: number } | null = null;
-      for (const pt of points) {
-        const p = worldToScreen(pt.x, pt.y);
-        const dist = Math.hypot(p.sx - mx, p.sy - my);
-        if (dist <= 18 && (!best || dist < best.dist)) {
-          best = { pt, dist };
-        }
-      }
-      return { pt: best?.pt ?? null, mx, my };
+      return { pt: hitTestPoint(points, mx, my, sizeRef.current, transformRef.current), mx, my };
     },
-    [points, worldToScreen],
+    [points],
   );
 
   const resetView = useCallback(() => {
-    transformRef.current = { scale: 1, ox: 0, oy: 0 };
+    transformRef.current = { ...DEFAULT_TRANSFORM };
     draw();
   }, [draw]);
+
+  const hoveredArt = hovered ? imageProxyUrl(hovered.artworkUrl ?? null, 't200x200') : null;
+  const pivotTracks = [sonic.pivotMonth?.beforeTrack, sonic.pivotMonth?.afterTrack].filter(
+    (tr): tr is NonNullable<typeof tr> => Boolean(tr),
+  );
 
   return (
     <div className="rc-galaxy-layout" data-ui="recap-galaxy-tab">
@@ -273,14 +137,7 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
               <Chip
                 key={c.id}
                 active={clusterFilter === c.id}
-                icon={
-                  <span
-                    className="rc-dot-swatch"
-                    style={{
-                      background: c.colorHex || CLUSTER_HEX[c.id % CLUSTER_HEX.length] || '#ff5500',
-                    }}
-                  />
-                }
+                icon={<span className="rc-dot-swatch" style={{ background: clusterColor(c.id) }} />}
                 label={`${c.topGenre || t(clusterLabelKey(c.id))} · ${c.sharePct}%`}
                 onClick={() => setClusterFilter(clusterFilter === c.id ? null : c.id)}
               />
@@ -326,25 +183,14 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
                 setHovered(hit.pt);
                 draw();
               }
-              if (hit.pt) {
-                setTipPos({ x: hit.mx, y: hit.my });
-              }
+              if (hit.pt) setTipPos({ x: hit.mx, y: hit.my });
             }}
             onPointerUp={(e) => {
               const wasMoved = dragRef.current.moved;
               dragRef.current.active = false;
               if (wasMoved) return;
               const hit = hitTest(e.clientX, e.clientY);
-              if (hit?.pt) {
-                onPreview({
-                  urn: hit.pt.urn,
-                  title: hit.pt.title,
-                  artistName: hit.pt.artistName,
-                  artworkUrl: hit.pt.artworkUrl ?? null,
-                  startMs: hit.pt.highlight?.startMs ?? 0,
-                  lengthMs: hit.pt.highlight?.lengthMs ?? 20_000,
-                });
-              }
+              if (hit?.pt) onPreview(toPreviewTarget(hit.pt));
             }}
             onDoubleClick={(e) => {
               const hit = hitTest(e.clientX, e.clientY);
@@ -360,29 +206,16 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
             }}
             onWheel={(e) => {
               e.preventDefault();
-              const factor = e.deltaY < 0 ? 1.14 : 0.88;
-              transformRef.current.scale = Math.max(
-                0.65,
-                Math.min(3.4, transformRef.current.scale * factor),
-              );
+              transformRef.current.scale = clampZoomScale(transformRef.current.scale, e.deltaY);
               draw();
             }}
           />
         )}
 
         {hovered && (
-          <div
-            className="rc-galaxy-tip"
-            style={{
-              left: Math.min(sizeRef.current.w - 230, Math.max(12, tipPos.x + 16)),
-              top: Math.min(sizeRef.current.h - 86, Math.max(54, tipPos.y - 20)),
-            }}
-          >
+          <div className="rc-galaxy-tip" style={clampTooltipPos(tipPos, sizeRef.current)}>
             <div className="rc-galaxy-tip__art">
-              {(() => {
-                const art = imageProxyUrl(hovered.artworkUrl ?? null, 't200x200');
-                return art ? <SafeImg src={art} alt="" /> : <MusicNoteIcon size={14} />;
-              })()}
+              {hoveredArt ? <SafeImg src={hoveredArt} alt="" /> : <MusicNoteIcon size={14} />}
             </div>
             <div className="rc-galaxy-tip__copy">
               <div className="rc-galaxy-tip__title">{hovered.title}</div>
@@ -433,30 +266,19 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
               })}
             </p>
             <div className="rc-stack-sm">
-              {sonic.pivotMonth.beforeTrack && (
+              {pivotTracks.map((tr) => (
                 <RecapTrackChip
-                  urn={sonic.pivotMonth.beforeTrack.urn}
-                  title={sonic.pivotMonth.beforeTrack.title}
-                  artistName={sonic.pivotMonth.beforeTrack.artistName}
-                  artworkUrl={sonic.pivotMonth.beforeTrack.artworkUrl}
-                  durationMs={sonic.pivotMonth.beforeTrack.durationMs}
-                  highlight={sonic.pivotMonth.beforeTrack.highlight}
+                  key={tr.urn}
+                  urn={tr.urn}
+                  title={tr.title}
+                  artistName={tr.artistName}
+                  artworkUrl={tr.artworkUrl}
+                  durationMs={tr.durationMs}
+                  highlight={tr.highlight}
                   onPreview={onPreview}
                   compact
                 />
-              )}
-              {sonic.pivotMonth.afterTrack && (
-                <RecapTrackChip
-                  urn={sonic.pivotMonth.afterTrack.urn}
-                  title={sonic.pivotMonth.afterTrack.title}
-                  artistName={sonic.pivotMonth.afterTrack.artistName}
-                  artworkUrl={sonic.pivotMonth.afterTrack.artworkUrl}
-                  durationMs={sonic.pivotMonth.afterTrack.durationMs}
-                  highlight={sonic.pivotMonth.afterTrack.highlight}
-                  onPreview={onPreview}
-                  compact
-                />
-              )}
+              ))}
             </div>
           </div>
         )}
@@ -470,26 +292,19 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
               </span>
             </div>
             <div className="rc-stack-sm">
-              <RecapTrackChip
-                urn={sonic.opposites.trackA.urn}
-                title={sonic.opposites.trackA.title}
-                artistName={sonic.opposites.trackA.artistName}
-                artworkUrl={sonic.opposites.trackA.artworkUrl}
-                durationMs={sonic.opposites.trackA.durationMs}
-                highlight={sonic.opposites.trackA.highlight}
-                onPreview={onPreview}
-                compact
-              />
-              <RecapTrackChip
-                urn={sonic.opposites.trackB.urn}
-                title={sonic.opposites.trackB.title}
-                artistName={sonic.opposites.trackB.artistName}
-                artworkUrl={sonic.opposites.trackB.artworkUrl}
-                durationMs={sonic.opposites.trackB.durationMs}
-                highlight={sonic.opposites.trackB.highlight}
-                onPreview={onPreview}
-                compact
-              />
+              {[sonic.opposites.trackA, sonic.opposites.trackB].map((tr) => (
+                <RecapTrackChip
+                  key={tr.urn}
+                  urn={tr.urn}
+                  title={tr.title}
+                  artistName={tr.artistName}
+                  artworkUrl={tr.artworkUrl}
+                  durationMs={tr.durationMs}
+                  highlight={tr.highlight}
+                  onPreview={onPreview}
+                  compact
+                />
+              ))}
             </div>
           </div>
         )}

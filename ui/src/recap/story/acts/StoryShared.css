@@ -1,0 +1,113 @@
+.rc-act-wrap {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  animation: rc-act-in 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rc-act-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.rc-act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 2px 0;
+}
+
+.rc-act--opening,
+.rc-act--scale,
+.rc-act--quiz,
+.rc-act--top-artist,
+.rc-act--top-list,
+.rc-act--top-track,
+.rc-act--drop-trap,
+.rc-act--moment,
+.rc-act--crown,
+.rc-act--contrast,
+.rc-act--coords,
+.rc-act--twin,
+.rc-act--finale {
+  width: 100%;
+}
+
+.rc-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.rc-title {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.rc-title-btn {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rc-ink);
+  font-family: inherit;
+  font-size: clamp(26px, 3.8vw, 40px);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  transition: color 150ms ease;
+}
+
+.rc-title-btn:hover {
+  color: var(--color-accent);
+}
+
+.rc-title-btn--left {
+  text-align: left;
+  align-self: flex-start;
+}
+
+.rc-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.48;
+  color: var(--rc-muted);
+  max-width: 520px;
+}
+
+.rc-dna-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  color: var(--rc-ink);
+  background: color-mix(in srgb, var(--rc-ink) 7%, transparent);
+  border: 1px solid var(--rc-line-2);
+}
+
+.rc-pill-row--left {
+  justify-content: flex-start;
+}

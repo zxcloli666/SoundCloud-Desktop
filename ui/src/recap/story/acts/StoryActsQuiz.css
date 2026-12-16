@@ -1,0 +1,143 @@
+.rc-quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 580px;
+}
+
+.rc-quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--rc-line-2);
+  background: color-mix(in srgb, var(--rc-surface-2) 88%, transparent);
+  color: var(--rc-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.rc-quiz-opt:not(:disabled):hover {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--rc-surface-2));
+  transform: translateY(-1px);
+}
+
+.rc-quiz-opt.is-correct {
+  border-color: var(--ok, #4ade80);
+  background: color-mix(in srgb, var(--ok, #4ade80) 16%, transparent);
+}
+
+.rc-quiz-opt.is-wrong {
+  border-color: var(--bad, #f87171);
+  background: color-mix(in srgb, var(--bad, #f87171) 14%, transparent);
+}
+
+.rc-quiz-opt.is-dim {
+  opacity: 0.42;
+}
+
+.rc-quiz-opt__art {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--rc-ink) 8%, transparent);
+}
+
+.rc-quiz-opt__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rc-quiz-opt__copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rc-quiz-opt__name {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-quiz-opt__sub {
+  font-size: 12px;
+  color: var(--rc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-quiz-result {
+  font-size: 13.5px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--rc-line-2);
+  background: color-mix(in srgb, var(--rc-surface-2) 92%, transparent);
+}
+
+.rc-quiz-result.is-win {
+  border-color: color-mix(in srgb, var(--ok, #4ade80) 45%, transparent);
+  background: color-mix(in srgb, var(--ok, #4ade80) 12%, var(--rc-surface-2));
+}
+
+.rc-artist-spot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-accent) 70%, transparent),
+    color-mix(in srgb, var(--rc-secondary, #a855f7) 55%, transparent)
+  );
+  box-shadow:
+    0 20px 56px rgba(0, 0, 0, 0.45),
+    0 0 44px color-mix(in srgb, var(--color-accent) 26%, transparent);
+}
+
+.rc-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 380px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 44%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--rc-ink);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.rc-jump-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rc-jump-btn:hover {
+  background: color-mix(in srgb, var(--color-accent) 24%, transparent);
+  transform: translateY(-1px);
+}

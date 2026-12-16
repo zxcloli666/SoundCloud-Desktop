@@ -1,0 +1,150 @@
+.set-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.3);
+  flex: none;
+}
+
+.set-dot[data-tone="ok"] {
+  background: rgb(var(--ok));
+}
+
+.set-dot[data-tone="warn"] {
+  background: rgb(var(--warn));
+}
+
+.set-dot[data-tone="bad"] {
+  background: rgb(var(--bad));
+}
+
+.set-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--set-line);
+  border-radius: 10px;
+  background: var(--set-well);
+  color: rgb(var(--ink) / 0.9);
+  font-size: 13px;
+  outline: none;
+}
+
+.set-input:focus {
+  border-color: var(--color-accent);
+}
+
+.set-textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 12px;
+  border: 1px solid var(--set-line);
+  border-radius: 12px;
+  background: rgb(var(--surface) / 0.85);
+  color: rgb(var(--ink) / 0.9);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.set-textarea:focus {
+  border-color: var(--color-accent);
+}
+
+.set-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.set-muted {
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.set-mono {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.set-flash {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.set-radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -6px;
+}
+
+.set-radio-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.7);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.set-radio-row:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.set-radio-row:hover:not(:disabled) {
+  background: var(--set-well);
+  color: rgb(var(--ink));
+}
+
+.set-radio-row[aria-checked="true"] {
+  background: var(--set-well-hi);
+  color: rgb(var(--ink));
+}
+
+.set-radio-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 999px;
+  border: 1.5px solid rgb(var(--ink) / 0.25);
+  transition: border-color 150ms;
+}
+
+.set-radio-row[aria-checked="true"] .set-radio-ring {
+  border-color: var(--color-accent);
+}
+
+.set-radio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+.set-radio-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

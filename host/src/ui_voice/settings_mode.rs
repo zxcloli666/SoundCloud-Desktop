@@ -1,144 +1,23 @@
 use sc_app::Store;
 use scd_voice_agent::{
-    LLM_STATUS_KEY, MODEL_FAMILY, MODELS_KEY, QWEN_CATALOG, VOICE_CATALOG, VoiceEndpointCompat,
-    VoiceHardwareInfo, VoiceLanguage, VoiceLlmSource, VoiceLlmStatus, VoiceMode, VoiceModelFit,
-    VoiceModelId, VoiceModelState, cached_hardware, fit_for, voice_id_of,
+    LLM_STATUS_KEY, MODEL_FAMILY, MODELS_KEY, QWEN_CATALOG, VOICE_CATALOG, VoiceHardwareInfo,
+    VoiceLanguage, VoiceLlmSource, VoiceLlmStatus, VoiceMode, VoiceModelId, VoiceModelState,
+    cached_hardware, fit_for, voice_id_of,
 };
-use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use ts_rs::TS;
 
 use super::build_parts::read_value;
 use super::settings_build::read_config;
-
-pub const UI_VOICE_MODE_KEY: &str = "ui.voice_mode";
+pub use super::settings_mode_types::{
+    UI_VOICE_MODE_KEY, VoiceEndpointSaveArgs, VoiceLlmSourceArgs, VoiceModeArgs, VoiceModeOptionUi,
+    VoiceModeSettingsUiView, VoiceQwenOptionUi, VoiceSelectQwenArgs,
+};
 
 const FALLBACK_VAD: u64 = 643_854;
 const FALLBACK_ASR_RU: u64 = 28_833_045 + 229_343_109;
 const FALLBACK_ASR_EN: u64 = 75_220_808 + 661_296_952;
 const FALLBACK_KOKORO: u64 = 353_762_203;
 const FALLBACK_QWEN_TTS: u64 = 291_150_624 + 1_182_631_008 + 7_503_864;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub struct VoiceQwenOptionUi {
-    pub id: VoiceModelId,
-    pub tier: String,
-    pub params: String,
-    #[ts(type = "number")]
-    pub size_bytes: u64,
-    #[ts(type = "number")]
-    pub done_bytes: u64,
-    #[ts(type = "number")]
-    pub min_vram_bytes: u64,
-    pub quality: u8,
-    pub fit: VoiceModelFit,
-    pub recommended: bool,
-    pub selected: bool,
-    pub state: VoiceModelState,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub struct VoiceModeOptionUi {
-    pub mode: VoiceMode,
-    pub selected: bool,
-    #[ts(type = "number")]
-    pub disk_bytes: u64,
-    pub stt_local: bool,
-    pub llm_source: String,
-    pub tts_local: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub struct VoiceModeSettingsUiView {
-    pub mode: VoiceMode,
-    pub options: Vec<VoiceModeOptionUi>,
-    pub pc_llm_enabled: bool,
-    pub custom_source: VoiceLlmSource,
-    pub selected_qwen: VoiceModelId,
-    pub qwen_models: Vec<VoiceQwenOptionUi>,
-    pub hardware: VoiceHardwareInfo,
-    pub llama_running: bool,
-    pub llama_model: Option<String>,
-    pub llama_engine_available: bool,
-    pub endpoint_compat: VoiceEndpointCompat,
-    pub endpoint_base_url: String,
-    pub endpoint_model: String,
-    pub has_api_key: bool,
-    pub endpoint_configured: bool,
-    pub language: VoiceLanguage,
-}
-
-impl Default for VoiceModeSettingsUiView {
-    fn default() -> Self {
-        let hw = cached_hardware().cloned().unwrap_or_default();
-        let selected_qwen = hw.recommended_qwen;
-        let qwen_models = QWEN_CATALOG
-            .iter()
-            .map(|spec| VoiceQwenOptionUi {
-                id: spec.id,
-                tier: spec.tier.to_owned(),
-                params: spec.params.to_owned(),
-                size_bytes: spec.size_bytes,
-                done_bytes: 0,
-                min_vram_bytes: spec.min_vram_bytes,
-                quality: spec.quality,
-                fit: fit_for(spec, &hw),
-                recommended: spec.id == hw.recommended_qwen,
-                selected: spec.id == selected_qwen,
-                state: VoiceModelState::Missing,
-            })
-            .collect();
-        Self {
-            mode: VoiceMode::Pc,
-            options: Vec::new(),
-            pc_llm_enabled: true,
-            custom_source: VoiceLlmSource::LocalQwen,
-            selected_qwen,
-            qwen_models,
-            hardware: hw,
-            llama_running: false,
-            llama_model: None,
-            llama_engine_available: false,
-            endpoint_compat: VoiceEndpointCompat::Openai,
-            endpoint_base_url: String::new(),
-            endpoint_model: String::new(),
-            has_api_key: false,
-            endpoint_configured: false,
-            language: VoiceLanguage::Ru,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct VoiceModeArgs {
-    pub mode: VoiceMode,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct VoiceLlmSourceArgs {
-    pub source: VoiceLlmSource,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct VoiceSelectQwenArgs {
-    pub id: VoiceModelId,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct VoiceEndpointSaveArgs {
-    pub compat: VoiceEndpointCompat,
-    pub base_url: String,
-    pub model: String,
-    #[serde(default)]
-    pub api_key: Option<String>,
-}
 
 fn parse_state(raw: &str) -> VoiceModelState {
     match raw {
@@ -204,22 +83,7 @@ fn read_llm_status(store: &Store) -> VoiceLlmStatus {
     let Some(val) = read_value(store, LLM_STATUS_KEY) else {
         return VoiceLlmStatus::default();
     };
-    let has_api_key = val
-        .get("hasApiKey")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    let llama_running = val
-        .get("llamaRunning")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    let llama_model = val
-        .get("llamaModel")
-        .and_then(Value::as_str)
-        .map(str::to_owned);
-    let llama_engine_available = val
-        .get("llamaEngineAvailable")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
+    let get_bool = |key| val.get(key).and_then(Value::as_bool).unwrap_or(false);
     let hardware = val
         .get("hardware")
         .cloned()
@@ -227,10 +91,13 @@ fn read_llm_status(store: &Store) -> VoiceLlmStatus {
         .or_else(|| cached_hardware().cloned())
         .unwrap_or_default();
     VoiceLlmStatus {
-        has_api_key,
-        llama_running,
-        llama_model,
-        llama_engine_available,
+        has_api_key: get_bool("hasApiKey"),
+        llama_running: get_bool("llamaRunning"),
+        llama_model: val
+            .get("llamaModel")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
+        llama_engine_available: get_bool("llamaEngineAvailable"),
         hardware,
     }
 }
@@ -249,7 +116,7 @@ fn local_asr_bytes(models: &[Value], language: VoiceLanguage) -> u64 {
                 "sherpa-onnx-nemo-transducer-giga-am-v3-russian-2025-12-16",
                 229_343_109,
             );
-            vad + streaming + accurate
+            (vad + streaming + accurate).max(FALLBACK_VAD + FALLBACK_ASR_RU)
         }
         VoiceLanguage::En => {
             let streaming = model_size(
@@ -262,19 +129,14 @@ fn local_asr_bytes(models: &[Value], language: VoiceLanguage) -> u64 {
                 "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8",
                 661_296_952,
             );
-            vad + streaming + accurate
+            (vad + streaming + accurate).max(FALLBACK_VAD + FALLBACK_ASR_EN)
         }
     }
-    .max(match language {
-        VoiceLanguage::Ru => FALLBACK_VAD + FALLBACK_ASR_RU,
-        VoiceLanguage::En => FALLBACK_VAD + FALLBACK_ASR_EN,
-    })
 }
 
 fn local_tts_bytes(models: &[Value], voice: &str) -> u64 {
     let id = voice_id_of(voice);
-    let meta = VOICE_CATALOG.iter().find(|v| v.kind == id);
-    let Some(meta) = meta else {
+    let Some(meta) = VOICE_CATALOG.iter().find(|v| v.kind == id) else {
         return FALLBACK_QWEN_TTS;
     };
     if meta.model == VoiceModelId::Kokoro {
@@ -292,6 +154,24 @@ fn local_tts_bytes(models: &[Value], voice: &str) -> u64 {
         .and_then(|item| item.get("size").and_then(Value::as_u64))
         .unwrap_or(7_503_864);
     codec + talker + engine
+}
+
+fn mode_option(
+    mode: VoiceMode,
+    current: VoiceMode,
+    disk_bytes: u64,
+    stt_local: bool,
+    llm_source: &str,
+    tts_local: bool,
+) -> VoiceModeOptionUi {
+    VoiceModeOptionUi {
+        mode,
+        selected: current == mode,
+        disk_bytes,
+        stt_local,
+        llm_source: llm_source.to_owned(),
+        tts_local,
+    }
 }
 
 pub(crate) fn build_mode(store: &Store) -> VoiceModeSettingsUiView {
@@ -338,47 +218,23 @@ pub(crate) fn build_mode(store: &Store) -> VoiceModeSettingsUiView {
             VoiceLlmSource::LocalQwen => selected_qwen_bytes,
             VoiceLlmSource::Endpoint => 0,
         };
-
+    let pc_llm = if cfg.llm { "server" } else { "offline" };
+    let custom_llm = match cfg.custom_llm.source {
+        VoiceLlmSource::LocalQwen => "local_qwen",
+        VoiceLlmSource::Endpoint => "endpoint",
+    };
     let options = vec![
-        VoiceModeOptionUi {
-            mode: VoiceMode::Server,
-            selected: cfg.mode == VoiceMode::Server,
-            disk_bytes: 0,
-            stt_local: false,
-            llm_source: "server".to_owned(),
-            tts_local: false,
-        },
-        VoiceModeOptionUi {
-            mode: VoiceMode::Hybrid,
-            selected: cfg.mode == VoiceMode::Hybrid,
-            disk_bytes: asr,
-            stt_local: true,
-            llm_source: "server".to_owned(),
-            tts_local: false,
-        },
-        VoiceModeOptionUi {
-            mode: VoiceMode::Pc,
-            selected: cfg.mode == VoiceMode::Pc,
-            disk_bytes: asr + tts,
-            stt_local: true,
-            llm_source: if cfg.llm {
-                "server".to_owned()
-            } else {
-                "offline".to_owned()
-            },
-            tts_local: true,
-        },
-        VoiceModeOptionUi {
-            mode: VoiceMode::Custom,
-            selected: cfg.mode == VoiceMode::Custom,
-            disk_bytes: custom_bytes,
-            stt_local: true,
-            llm_source: match cfg.custom_llm.source {
-                VoiceLlmSource::LocalQwen => "local_qwen".to_owned(),
-                VoiceLlmSource::Endpoint => "endpoint".to_owned(),
-            },
-            tts_local: true,
-        },
+        mode_option(VoiceMode::Server, cfg.mode, 0, false, "server", false),
+        mode_option(VoiceMode::Hybrid, cfg.mode, asr, true, "server", false),
+        mode_option(VoiceMode::Pc, cfg.mode, asr + tts, true, pc_llm, true),
+        mode_option(
+            VoiceMode::Custom,
+            cfg.mode,
+            custom_bytes,
+            true,
+            custom_llm,
+            true,
+        ),
     ];
 
     let ep = &cfg.custom_llm.endpoint;

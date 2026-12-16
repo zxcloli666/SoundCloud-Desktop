@@ -18,10 +18,9 @@ use tokio::task::AbortHandle;
 use crate::UserEvent;
 use crate::events::MiniPlayerEvent;
 use crate::miniplayer_drag::{OverlayDrag, SurfaceTrack, record_position, sync_surface_props};
+use crate::miniplayer_metrics::surface_material_for;
 use crate::miniplayer_paint::MiniPlayerPaintState;
-use crate::miniplayer_watch::{
-    create_miniplayer_surface, spawn_miniplayer_watcher, surface_material_for,
-};
+use crate::miniplayer_watch::{create_miniplayer_surface, spawn_miniplayer_watcher};
 
 pub struct MiniPlayerState {
     pub(crate) surface: Option<SurfaceWindow>,

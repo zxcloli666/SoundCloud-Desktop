@@ -1,0 +1,170 @@
+@keyframes rc-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rc-eq {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 11px;
+  }
+}
+
+@keyframes rc-act-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-height: 820px) {
+  .rc-story {
+    gap: 7px;
+  }
+  .rc-stage {
+    padding: 16px 60px 54px;
+  }
+  .rc-soundtrack {
+    bottom: 10px;
+  }
+  .rc-act {
+    gap: 10px;
+  }
+  .rc-opening__year {
+    font-size: clamp(58px, 9vw, 96px);
+  }
+  .rc-triptych__card {
+    width: 96px;
+    height: 96px;
+  }
+  .rc-triptych__card--1 {
+    width: 108px;
+    height: 108px;
+  }
+  .rc-track-spot {
+    grid-template-columns: 164px minmax(0, 1fr);
+    gap: 20px;
+  }
+  .rc-track-spot__cover {
+    width: 164px;
+    height: 164px;
+  }
+  .rc-act--twin {
+    gap: 6px;
+  }
+  .rc-act--twin .rc-pill {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .rc-act--twin .rc-tchip.is-compact {
+    padding: 4px 7px;
+  }
+  .rc-act--twin .rc-tchip.is-compact .rc-tchip__art {
+    width: 28px;
+    height: 28px;
+  }
+  .rc-twin-orb {
+    width: 52px;
+    height: 52px;
+  }
+  .rc-twin-avatar > * {
+    max-width: 50px;
+    max-height: 50px;
+  }
+  .rc-twin-hero {
+    gap: 12px;
+  }
+  .rc-twin-optin {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+  }
+  .rc-twin-optin__hint {
+    font-size: 10.5px;
+    max-width: 360px;
+    text-align: left;
+  }
+  .rc-glass-card {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .rc-act--twin .rc-glass-card {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  .rc-top-list {
+    gap: 6px;
+  }
+  .rc-top-row {
+    padding: 7px 11px;
+  }
+  .rc-finale__title {
+    font-size: clamp(26px, 4.2vw, 40px);
+  }
+}
+
+@media (max-height: 780px) {
+  .rc-act--twin {
+    gap: 4px;
+  }
+  .rc-act--twin .rc-stack-sm {
+    gap: 4px;
+  }
+  .rc-act--twin .rc-title-btn,
+  .rc-act--twin .rc-twin-anon-title {
+    font-size: 19px;
+  }
+  .rc-act--twin .rc-tchip.is-compact {
+    padding: 3px 7px;
+  }
+  .rc-act--twin .rc-tchip.is-compact .rc-tchip__title {
+    font-size: 12px;
+  }
+  .rc-twin-toggle {
+    padding: 4px 12px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 780px) {
+  .rc-stage {
+    padding: 16px 24px 56px;
+  }
+  .rc-tap {
+    width: 40px;
+  }
+  .rc-track-spot,
+  .rc-quiz-grid,
+  .rc-contrast,
+  .rc-twin-cols,
+  .rc-duo-grid {
+    grid-template-columns: 1fr;
+  }
+  .rc-track-spot__cover {
+    margin: 0 auto;
+  }
+  .rc-track-spot__info {
+    align-items: center;
+    text-align: center;
+  }
+  .rc-title-btn--left,
+  .rc-rank-banner--left {
+    align-self: center;
+    text-align: center;
+  }
+  .rc-pill-row--left {
+    justify-content: center;
+  }
+}

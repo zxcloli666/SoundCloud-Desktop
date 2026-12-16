@@ -8,6 +8,7 @@ mod settings_build;
 mod settings_build_cards;
 mod settings_card_types;
 mod settings_mode;
+mod settings_mode_types;
 mod settings_rpc;
 mod settings_slices;
 mod settings_types;

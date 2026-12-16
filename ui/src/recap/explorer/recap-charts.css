@@ -1,0 +1,168 @@
+.rc-chart-list,
+.rc-artist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rc-chart-row,
+.rc-artist-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  transition: background-color 0.14s ease;
+}
+
+.rc-chart-row:hover,
+.rc-artist-row:hover {
+  background: color-mix(in srgb, var(--rc-ink) 5%, transparent);
+}
+
+.rc-chart-row__rank {
+  width: 24px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rc-muted);
+  text-align: center;
+}
+
+.rc-chart-row__art {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: color-mix(in srgb, var(--rc-ink) 8%, transparent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rc-chart-row__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rc-chart-row__art-hover {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.rc-chart-row__art:hover .rc-chart-row__art-hover {
+  opacity: 1;
+}
+
+.rc-chart-row__copy,
+.rc-artist-row__copy {
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+
+.rc-chart-row__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.rc-chart-row__title span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-chart-row__sub {
+  font-size: 12px;
+  color: var(--rc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-chart-row__lyric {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--rc-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-chart-row__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--rc-muted);
+}
+
+.rc-chart-row__open {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--rc-line-2);
+  background: transparent;
+  color: var(--rc-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.rc-chart-row__open:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.rc-artist-row__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rc-country-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rc-ink) 8%, transparent);
+  color: var(--rc-muted);
+}
+
+.rc-artist-row__bar {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rc-ink) 10%, transparent);
+  margin: 4px 0;
+  overflow: hidden;
+}
+
+.rc-artist-row__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+}
+
+.rc-artist-row__meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--rc-muted);
+}
