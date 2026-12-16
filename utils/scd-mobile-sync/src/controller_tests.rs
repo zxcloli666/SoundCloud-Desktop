@@ -1,5 +1,6 @@
 use std::collections::VecDeque;
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -214,7 +215,9 @@ fn make_controller(
     keys: Keys,
     backend: Arc<MockBackend>,
     webview: Arc<MockWebView>,
-) -> (App, Controller) {
+) -> (App, Controller, Arc<AtomicUsize>) {
+    let finished = Arc::new(AtomicUsize::new(0));
+    let on_finish_count = Arc::clone(&finished);
     let mut builder = App::builder(
         AppConfig {
             version: "9.1.0".to_owned(),
@@ -236,24 +239,28 @@ fn make_controller(
             keys,
             serial_store: SerialStore::new(dir.join("mobile-sync-serial.json")),
             limits: Limits::default(),
-            on_finish: None,
+            on_finish: Some(Arc::new(move || {
+                on_finish_count.fetch_add(1, Ordering::SeqCst);
+            })),
         },
         backend,
         webview,
     );
     let app = builder.build();
-    (app, controller)
+    (app, controller, finished)
 }
 
-async fn wait_for<F>(mut predicate: F)
+async fn wait_for<F>(what: &str, mut predicate: F)
 where
     F: FnMut() -> bool,
 {
-    for _ in 0..80 {
-        if predicate() {
-            return;
-        }
-        tokio::time::sleep(Duration::from_millis(20)).await;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(10);
+    while !predicate() {
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "timed out waiting for {what}"
+        );
+        tokio::time::sleep(Duration::from_millis(10)).await;
     }
 }
 
@@ -278,7 +285,8 @@ async fn controller_auto_syncs_silently_without_prompt_when_no_challenge() {
         }],
         Vec::new(),
     ));
-    let (_app, controller) = make_controller(dir.path(), keys, backend.clone(), webview.clone());
+    let (_app, controller, finished) =
+        make_controller(dir.path(), keys, backend.clone(), webview.clone());
 
     let snap = SyncSnapshot {
         mobile_linked: true,
@@ -288,8 +296,10 @@ async fn controller_auto_syncs_silently_without_prompt_when_no_challenge() {
     };
     controller.evaluate_snapshot(snap).await;
 
-    wait_for(|| !backend.acks.lock().unwrap().is_empty()).await;
-    tokio::time::sleep(Duration::from_millis(40)).await;
+    wait_for("silent sync completes", || {
+        finished.load(Ordering::SeqCst) >= 1
+    })
+    .await;
 
     let opened = webview.opened.lock().unwrap();
     assert_eq!(opened.len(), 1);
@@ -363,7 +373,8 @@ async fn controller_prompts_on_challenge_respects_dismiss_and_resumes_silent_aft
             WindowEvent::new("page_loaded", None),
         ],
     ));
-    let (_app, controller) = make_controller(dir.path(), keys, backend.clone(), webview.clone());
+    let (_app, controller, finished) =
+        make_controller(dir.path(), keys, backend.clone(), webview.clone());
 
     let snap = SyncSnapshot {
         mobile_linked: true,
@@ -373,7 +384,10 @@ async fn controller_prompts_on_challenge_respects_dismiss_and_resumes_silent_aft
     };
     controller.evaluate_snapshot(snap.clone()).await;
 
-    wait_for(|| controller.current().phase == Phase::NeedsConsent).await;
+    wait_for("challenge prompt", || {
+        controller.current().phase == Phase::NeedsConsent
+    })
+    .await;
     let prompted = controller.current();
     assert_eq!(prompted.phase, Phase::NeedsConsent);
     assert!(prompted.can_start);
@@ -399,7 +413,10 @@ async fn controller_prompts_on_challenge_respects_dismiss_and_resumes_silent_aft
     assert_eq!(started.phase, Phase::Syncing);
     assert!(!started.can_start);
 
-    wait_for(|| controller.current().phase == Phase::Done).await;
+    wait_for("interactive sync finishes", || {
+        controller.current().phase == Phase::Done && finished.load(Ordering::SeqCst) >= 1
+    })
+    .await;
     let done = controller.current();
     assert_eq!(done.phase, Phase::Done);
     assert_eq!(done.synced, 1);
@@ -414,8 +431,10 @@ async fn controller_prompts_on_challenge_respects_dismiss_and_resumes_silent_aft
     };
     controller.evaluate_snapshot(next_snap).await;
 
-    wait_for(|| backend.acks.lock().unwrap().len() >= 3).await;
-    tokio::time::sleep(Duration::from_millis(40)).await;
+    wait_for("resumed silent sync completes", || {
+        finished.load(Ordering::SeqCst) >= 2 && backend.acks.lock().unwrap().len() >= 3
+    })
+    .await;
 
     let opened = webview.opened.lock().unwrap();
     assert_eq!(opened.len(), 3);
@@ -448,7 +467,7 @@ async fn controller_prompts_when_legacy_script_requests_visible_window_in_silent
         acks: Mutex::new(Vec::new()),
     });
     let webview = Arc::new(MockWebView::new(Vec::new(), Vec::new()));
-    let (_app, controller) = make_controller(dir.path(), keys, backend, webview.clone());
+    let (_app, controller, _finished) = make_controller(dir.path(), keys, backend, webview.clone());
 
     controller
         .evaluate_snapshot(SyncSnapshot {
@@ -459,7 +478,10 @@ async fn controller_prompts_when_legacy_script_requests_visible_window_in_silent
         })
         .await;
 
-    wait_for(|| controller.current().phase == Phase::NeedsConsent).await;
+    wait_for("legacy script needs consent", || {
+        controller.current().phase == Phase::NeedsConsent
+    })
+    .await;
     let state = controller.current();
     assert_eq!(state.phase, Phase::NeedsConsent);
     assert!(state.can_start);
@@ -505,7 +527,8 @@ async fn controller_auto_syncs_unlike_track_silently() {
         }],
         Vec::new(),
     ));
-    let (_app, controller) = make_controller(dir.path(), keys, backend.clone(), webview.clone());
+    let (_app, controller, finished) =
+        make_controller(dir.path(), keys, backend.clone(), webview.clone());
 
     controller
         .evaluate_snapshot(SyncSnapshot {
@@ -516,8 +539,10 @@ async fn controller_auto_syncs_unlike_track_silently() {
         })
         .await;
 
-    wait_for(|| !backend.acks.lock().unwrap().is_empty()).await;
-    tokio::time::sleep(Duration::from_millis(40)).await;
+    wait_for("unlike silent sync completes", || {
+        finished.load(Ordering::SeqCst) >= 1
+    })
+    .await;
 
     let opened = webview.opened.lock().unwrap();
     assert_eq!(opened.len(), 1);

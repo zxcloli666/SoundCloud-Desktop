@@ -114,3 +114,15 @@ opt-level = 3
 
 [profile.dev.package.scd-paint]
 opt-level = 2
+
+[profile.dev.package.scrypt]
+opt-level = 3
+
+[profile.dev.package.minisign]
+opt-level = 3
+
+[profile.dev.package.salsa20]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3

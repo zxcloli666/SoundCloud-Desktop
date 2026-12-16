@@ -21,6 +21,7 @@ async fn ahead_holds_adopts_and_drops_cleanly_over_fake_chat() {
 
     let dir = tempfile::tempdir().unwrap();
     let gate = Arc::new(Notify::new());
+    let dropped_ready = Arc::new(Notify::new());
     let dropped_closed = Arc::new(Notify::new());
     let server = FakeChat::start(vec![
         vec![
@@ -33,6 +34,7 @@ async fn ahead_holds_adopts_and_drops_cleanly_over_fake_chat() {
         vec![
             Step::send(SSE_HEAD),
             Step::sse("say", &json!({ "text": "Не надо" })),
+            Step::Sent(dropped_ready.clone()),
             Step::Hold(dropped_closed.clone()),
         ],
         http_reply(
@@ -119,6 +121,9 @@ async fn ahead_holds_adopts_and_drops_cleanly_over_fake_chat() {
         },
     );
     server.wait_hit(2).await;
+    tokio::time::timeout(Duration::from_secs(30), dropped_ready.notified())
+        .await
+        .unwrap();
     ahead.keep_only("a2");
     assert!(!cancelled.load(Ordering::SeqCst));
     ahead.drop_id("a2");

@@ -1,9 +1,7 @@
 use crate::common;
 use crate::ui_import_support;
 
-use std::time::Duration;
-
-use common::{eventually, slice, subscribe};
+use common::{eventually, flush_host, set_surface_and_settle, slice, subscribe};
 use sc_api::testing::Gate;
 use sc_app::Change;
 use sc_import::{Import, ImportPhase};
@@ -21,8 +19,7 @@ async fn run_hidden_parity(hide: bool) -> (Value, Value) {
     let mut rx = fixture.host.app().store().bus().subscribe();
 
     if hide {
-        fixture.host.set_surface("main", false);
-        tokio::time::sleep(Duration::from_millis(60)).await;
+        set_surface_and_settle(&fixture, false).await;
         while rx.try_recv().is_ok() {}
     }
 
@@ -53,7 +50,7 @@ async fn run_hidden_parity(hide: bool) -> (Value, Value) {
     wait_upload_phase(&fixture, &upload_id, UploadPhase::Done).await;
 
     if hide {
-        tokio::time::sleep(Duration::from_millis(120)).await;
+        flush_host(&fixture).await;
         let mut hidden_publishes = 0usize;
         while let Ok(change) = rx.try_recv() {
             if let Change::Slice(changed) = change
@@ -84,7 +81,7 @@ async fn run_hidden_parity(hide: bool) -> (Value, Value) {
     .await;
 
     if hide {
-        tokio::time::sleep(Duration::from_millis(80)).await;
+        flush_host(&fixture).await;
         let mut pl_values = Vec::new();
         let mut up_values = Vec::new();
         while let Ok(change) = rx.try_recv() {
@@ -202,8 +199,7 @@ async fn upload_finished_while_hidden_toasts_once_on_show_and_cancel_cleans_up_w
     let id1 = start_picked_upload(&fixture, &cookie, "First").await;
     wait_upload_phase(&fixture, &id1, UploadPhase::Processing).await;
 
-    fixture.host.set_surface("main", false);
-    tokio::time::sleep(Duration::from_millis(50)).await;
+    set_surface_and_settle(&fixture, false).await;
     fixture
         .rpc(&cookie, "library.upload_cancel", json!({ "id": id1 }))
         .await;
@@ -214,8 +210,7 @@ async fn upload_finished_while_hidden_toasts_once_on_show_and_cancel_cleans_up_w
     })
     .await;
 
-    fixture.host.set_surface("main", true);
-    tokio::time::sleep(Duration::from_millis(50)).await;
+    set_surface_and_settle(&fixture, true).await;
     let id2 = start_picked_upload(&fixture, &cookie, "Second").await;
     wait_upload_phase(&fixture, &id2, UploadPhase::Processing).await;
     fixture
@@ -241,11 +236,10 @@ async fn upload_finished_while_hidden_toasts_once_on_show_and_cancel_cleans_up_w
     })
     .await;
 
-    fixture.host.set_surface("main", false);
-    tokio::time::sleep(Duration::from_millis(50)).await;
+    set_surface_and_settle(&fixture, false).await;
     gate.open();
     wait_upload_phase(&fixture, &id3, UploadPhase::Done).await;
-    tokio::time::sleep(Duration::from_millis(100)).await;
+    flush_host(&fixture).await;
     assert_eq!(toast_count(&fixture, "upload.done"), 0);
 
     fixture.host.set_surface("main", true);
@@ -253,6 +247,6 @@ async fn upload_finished_while_hidden_toasts_once_on_show_and_cancel_cleans_up_w
         toast_count(&fixture, "upload.done") == 1
     })
     .await;
-    tokio::time::sleep(Duration::from_millis(100)).await;
+    flush_host(&fixture).await;
     assert_eq!(toast_count(&fixture, "upload.done"), 1);
 }

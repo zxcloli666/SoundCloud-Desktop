@@ -32,23 +32,21 @@ impl SerialStore {
 mod tests {
     use super::*;
 
-    fn store(name: &str) -> SerialStore {
-        let dir =
-            std::env::temp_dir().join(format!("boosty-card-serial-{name}-{}", std::process::id()));
-        fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("serial");
-        let _ = fs::remove_file(&path);
-        SerialStore::at(path)
+    fn store() -> (SerialStore, tempfile::TempDir) {
+        let dir = tempfile::tempdir().unwrap();
+        let store = SerialStore::at(dir.path().join("serial"));
+        (store, dir)
     }
 
     #[test]
     fn nothing_seen_yet_is_zero() {
-        assert_eq!(store("empty").highest(), 0);
+        let (s, _dir) = store();
+        assert_eq!(s.highest(), 0);
     }
 
     #[test]
     fn the_highest_serial_is_kept_across_restarts() {
-        let first = store("keep");
+        let (first, _dir) = store();
         first.record(10).unwrap();
         first.record(7).unwrap();
         let again = SerialStore::at(first.path.clone());
@@ -59,7 +57,7 @@ mod tests {
 
     #[test]
     fn a_damaged_file_reads_as_zero() {
-        let damaged = store("damaged");
+        let (damaged, _dir) = store();
         fs::write(&damaged.path, "garbage").unwrap();
         assert_eq!(damaged.highest(), 0);
     }

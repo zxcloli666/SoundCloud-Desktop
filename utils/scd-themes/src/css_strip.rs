@@ -5,12 +5,26 @@ use crate::css_guard::{
     normalize_url_value, open_frame,
 };
 use crate::css_rewrite::{Cut, StripResult, apply_cuts};
+#[cfg(test)]
+use crate::css_tokens::tokenize_work;
 use crate::css_tokens::{Token, TokenType, tokenize};
 
 const STRIPPED_FUNCTIONS: [&str; 5] = ["image", "src", "element", "-moz-element", "paint"];
 
 pub fn strip_remote_css(css: &str) -> StripResult {
     let scan = tokenize(css);
+    let mut steps = 0usize;
+    strip_scan(css, &scan.tokens, &mut steps)
+}
+
+#[cfg(test)]
+pub(crate) fn strip_remote_css_work(css: &str) -> (StripResult, usize) {
+    let (scan, mut steps) = tokenize_work(css);
+    let result = strip_scan(css, &scan.tokens, &mut steps);
+    (result, steps)
+}
+
+fn strip_scan(css: &str, tokens: &[Token], steps: &mut usize) -> StripResult {
     let mut cuts = Vec::new();
     let mut bad_image_sets = BTreeSet::new();
     let mut import_end = 0usize;
@@ -18,7 +32,8 @@ pub fn strip_remote_css(css: &str) -> StripResult {
     let mut stack: Vec<Frame> = Vec::new();
     let mut next_id = 0usize;
 
-    for (index, token) in scan.tokens.iter().enumerate() {
+    for (index, token) in tokens.iter().enumerate() {
+        *steps += 1;
         if let Some(close) = closer_for(token.kind) {
             let parent_image_set = stack.last().and_then(|top| top.image_set_id);
             let frame = open_frame(token, close, stack.last(), &mut next_id);
@@ -47,7 +62,7 @@ pub fn strip_remote_css(css: &str) -> StripResult {
                 if has_import_end && token.start < import_end {
                     continue;
                 }
-                import_end = find_import_end(&scan.tokens, index, css.len());
+                import_end = find_import_end(tokens, index, css.len(), steps);
                 has_import_end = true;
                 cuts.push(Cut {
                     start: token.start,
@@ -76,15 +91,17 @@ pub fn strip_remote_css(css: &str) -> StripResult {
     }
 
     while let Some(frame) = stack.pop() {
+        *steps += 1;
         maybe_strip_frame(&frame, css.len(), &bad_image_sets, &mut cuts);
     }
 
     apply_cuts(css, cuts)
 }
 
-fn find_import_end(tokens: &[Token], index: usize, css_len: usize) -> usize {
+fn find_import_end(tokens: &[Token], index: usize, css_len: usize, steps: &mut usize) -> usize {
     let mut expected = Vec::new();
     for next in &tokens[index + 1..] {
+        *steps += 1;
         if let Some(close) = closer_for(next.kind) {
             expected.push(close);
         } else if expected.is_empty()

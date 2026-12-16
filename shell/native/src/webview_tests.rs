@@ -79,6 +79,7 @@ async fn forwards_audio_drag_drop_into_host_local_library() {
     let left = host.app().store().get("local.import").unwrap().value;
     assert!(left["dragging"].is_null());
 
+    let mut bus = host.app().store().bus().subscribe();
     forward_drag_drop(
         &host,
         DragDropEvent::Drop {
@@ -87,16 +88,18 @@ async fn forwards_audio_drag_drop_into_host_local_library() {
         },
     );
 
-    let mut imported = false;
-    for _ in 0..50 {
-        if let Some(slice) = host.app().store().get("local.library")
-            && slice.value["count"] == 1
-        {
-            imported = true;
-            break;
+    let imported = tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            if let Some(slice) = host.app().store().get("local.library")
+                && slice.value["count"] == 1
+            {
+                return true;
+            }
+            let _ = bus.recv().await;
         }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
+    })
+    .await
+    .unwrap_or(false);
     assert!(
         imported,
         "dropped wav should be imported into local.library"

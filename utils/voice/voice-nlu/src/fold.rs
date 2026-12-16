@@ -463,38 +463,107 @@ fn indel_cost(c: char) -> f32 {
     }
 }
 
-pub fn distance(a: &str, b: &str) -> f32 {
-    let a: Vec<char> = a.chars().collect();
-    let b: Vec<char> = b.chars().collect();
+const STACK_CAP: usize = 64;
+
+fn distance_slice(a: &[char], b: &[char]) -> f32 {
+    if a == b {
+        return 0.0;
+    }
     let shortest = a.len().min(b.len()).min(5);
     let vowel_scale = 1.0 + (5 - shortest) as f32 * 0.2;
-    let mut prev: Vec<f32> = Vec::with_capacity(b.len() + 1);
-    prev.push(0.0);
+    let mut stack = [0.0f32; STACK_CAP + 1];
+    let mut heap = Vec::new();
+    let row: &mut [f32] = if b.len() <= STACK_CAP {
+        &mut stack[..=b.len()]
+    } else {
+        heap.resize(b.len() + 1, 0.0);
+        &mut heap
+    };
+    row[0] = 0.0;
     for j in 0..b.len() {
-        prev.push(prev[j] + indel_cost(b[j]));
+        row[j + 1] = row[j] + indel_cost(b[j]);
     }
-    for &ai in &a {
-        let mut cur = Vec::with_capacity(b.len() + 1);
-        cur.push(prev[0] + indel_cost(ai));
+    for &ai in a {
+        let ai_cost = indel_cost(ai);
+        let ai_vowel = is_vowel(ai);
+        let mut diag = row[0];
+        row[0] += ai_cost;
         for j in 0..b.len() {
-            let sub = prev[j]
-                + sub_cost(ai, b[j])
-                    * if is_vowel(ai) && is_vowel(b[j]) {
-                        vowel_scale
-                    } else {
-                        1.0
-                    };
-            let del = prev[j + 1] + indel_cost(ai);
-            let ins = cur[j] + indel_cost(b[j]);
-            cur.push(sub.min(del).min(ins));
+            let bj = b[j];
+            let prev_up = row[j + 1];
+            let mut sub = sub_cost(ai, bj);
+            if ai_vowel && is_vowel(bj) {
+                sub *= vowel_scale;
+            }
+            let best = (diag + sub)
+                .min(prev_up + ai_cost)
+                .min(row[j] + indel_cost(bj));
+            diag = prev_up;
+            row[j + 1] = best;
         }
-        prev = cur;
     }
-    prev[b.len()]
+    row[b.len()]
+}
+
+fn distance_ascii(a: &[u8], b: &[u8]) -> f32 {
+    if a == b {
+        return 0.0;
+    }
+    let shortest = a.len().min(b.len()).min(5);
+    let vowel_scale = 1.0 + (5 - shortest) as f32 * 0.2;
+    let mut stack = [0.0f32; STACK_CAP + 1];
+    let mut heap = Vec::new();
+    let row: &mut [f32] = if b.len() <= STACK_CAP {
+        &mut stack[..=b.len()]
+    } else {
+        heap.resize(b.len() + 1, 0.0);
+        &mut heap
+    };
+    row[0] = 0.0;
+    for j in 0..b.len() {
+        row[j + 1] = row[j] + indel_cost(b[j] as char);
+    }
+    for &ai_b in a {
+        let ai = ai_b as char;
+        let ai_cost = indel_cost(ai);
+        let ai_vowel = is_vowel(ai);
+        let mut diag = row[0];
+        row[0] += ai_cost;
+        for j in 0..b.len() {
+            let bj = b[j] as char;
+            let prev_up = row[j + 1];
+            let mut sub = sub_cost(ai, bj);
+            if ai_vowel && is_vowel(bj) {
+                sub *= vowel_scale;
+            }
+            let best = (diag + sub)
+                .min(prev_up + ai_cost)
+                .min(row[j] + indel_cost(bj));
+            diag = prev_up;
+            row[j + 1] = best;
+        }
+    }
+    row[b.len()]
+}
+
+pub fn distance(a: &str, b: &str) -> f32 {
+    if a == b {
+        return 0.0;
+    }
+    if a.is_ascii() && b.is_ascii() {
+        return distance_ascii(a.as_bytes(), b.as_bytes());
+    }
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    distance_slice(&a, &b)
 }
 
 pub fn similarity(a: &str, b: &str) -> f32 {
-    let longest = a.chars().count().max(b.chars().count());
+    let longest = if a.is_ascii() && b.is_ascii() {
+        a.len().max(b.len())
+    } else {
+        a.chars().count().max(b.chars().count())
+    };
     if longest == 0 {
         return 0.0;
     }
@@ -502,9 +571,31 @@ pub fn similarity(a: &str, b: &str) -> f32 {
 }
 
 pub fn strict_similarity(a: &str, b: &str) -> f32 {
-    let longest = a.chars().count().max(b.chars().count());
+    let longest = if a.is_ascii() && b.is_ascii() {
+        a.len().max(b.len())
+    } else {
+        a.chars().count().max(b.chars().count())
+    };
     if longest == 0 {
         return 0.0;
     }
     1.0 - crate::intent::edit_distance(a, b) as f32 / longest as f32
+}
+
+pub fn strict_similarity_at_least(a: &str, b: &str, min_sim: f32) -> Option<f32> {
+    let longest = if a.is_ascii() && b.is_ascii() {
+        a.len().max(b.len())
+    } else {
+        a.chars().count().max(b.chars().count())
+    };
+    if longest == 0 {
+        return (0.0 >= min_sim).then_some(0.0);
+    }
+    if min_sim <= 0.0 {
+        return Some(1.0 - crate::intent::edit_distance(a, b) as f32 / longest as f32);
+    }
+    let max_d = (((1.0 - min_sim).max(0.0) * longest as f32).ceil() as usize).min(longest);
+    let d = crate::intent::edit_distance_bounded(a, b, max_d)?;
+    let sim = 1.0 - d as f32 / longest as f32;
+    (sim >= min_sim).then_some(sim)
 }

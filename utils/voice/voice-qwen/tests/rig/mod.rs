@@ -43,7 +43,7 @@ impl Sink for Heard {
 
 pub struct TempPaths {
     paths: Paths,
-    dir: PathBuf,
+    _dir: tempfile::TempDir,
 }
 
 impl std::ops::Deref for TempPaths {
@@ -54,26 +54,18 @@ impl std::ops::Deref for TempPaths {
     }
 }
 
-impl Drop for TempPaths {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.dir);
-    }
-}
-
-pub fn machine(name: &str, plan: &str) -> TempPaths {
-    let dir = std::env::temp_dir().join(format!("voice-qwen-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(&dir).unwrap();
+pub fn machine(_name: &str, plan: &str) -> TempPaths {
+    let dir = tempfile::tempdir().unwrap();
     let built = PathBuf::from(env!("CARGO_BIN_EXE_fake-qwen"));
-    let program = dir.join(built.file_name().unwrap());
+    let program = dir.path().join(built.file_name().unwrap());
     place(&built, &program);
-    fs::write(dir.join("plan"), plan).unwrap();
+    fs::write(dir.path().join("plan"), plan).unwrap();
     let paths = Paths {
         program,
-        talker: dir.join("plan"),
-        codec: dir.join("plan"),
+        talker: dir.path().join("plan"),
+        codec: dir.path().join("plan"),
     };
-    TempPaths { paths, dir }
+    TempPaths { paths, _dir: dir }
 }
 
 #[cfg(unix)]

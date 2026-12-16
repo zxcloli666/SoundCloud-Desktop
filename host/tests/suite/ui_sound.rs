@@ -1,6 +1,6 @@
 use crate::common;
 
-use common::{Fixture, eventually};
+use common::{Fixture, wait_slice};
 use scd_host::{UI_SHELL_KEY, UI_SOUND_KEY};
 use serde_json::{Value, json};
 
@@ -71,11 +71,13 @@ async fn the_sound_panel_shows_readouts_ranges_and_sleep_choices() {
         .rpc(&cookie, "player.set_pitch", json!({ "semitones": -1.5 }))
         .await;
 
-    eventually("the panel follows the eq and the pitch", async || {
-        read(&fixture, UI_SOUND_KEY)["pitch"]["text"] == "-1.5"
-    })
+    let panel = wait_slice(
+        &fixture,
+        "the panel follows the eq and the pitch",
+        UI_SOUND_KEY,
+        |v| v["pitch"]["text"] == "-1.5",
+    )
     .await;
-    let panel = read(&fixture, UI_SOUND_KEY);
     assert_eq!(
         panel["gains"],
         json!(["+6", "+5", "+4", "+2", "0", "0", "0", "0", "0", "0"])
@@ -118,8 +120,8 @@ async fn the_loop_buttons_set_a_then_b_at_the_playing_position() {
     fixture
         .rpc(&cookie, "player.play", json!({ "track": track() }))
         .await;
-    eventually("the track plays", async || {
-        read(&fixture, "player.clock")["playing"] == true
+    wait_slice(&fixture, "the track plays", "player.clock", |v| {
+        v["playing"] == true
     })
     .await;
 
@@ -134,10 +136,12 @@ async fn the_loop_buttons_set_a_then_b_at_the_playing_position() {
     let a = read(&fixture, "player.now")["abLoop"]["a"]
         .as_f64()
         .unwrap();
-    eventually("the clock moves past A", async || {
-        let clock = read(&fixture, "player.clock");
-        clock["pos"].as_f64().unwrap_or(0.0) > a + 0.4
-    })
+    wait_slice(
+        &fixture,
+        "the clock moves past A",
+        "player.clock",
+        |clock| clock["pos"].as_f64().unwrap_or(0.0) > a + 0.4,
+    )
     .await;
     fixture
         .rpc(&cookie, "ui.sound_mark_loop", json!({ "bound": "b" }))

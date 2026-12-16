@@ -172,20 +172,35 @@ impl Keys {
         }
     }
 
-    fn fallback_sim(&self, v: &QueryKeys) -> f32 {
+    fn fallback_sim(&self, v: &QueryKeys, floor: f32) -> f32 {
         if !self.own_artist_name {
             return 0.0;
         }
         let weight = |w: f32| if w < CALLED { ONE_WORD } else { w };
-        let best = self
-            .names
-            .iter()
-            .map(|(name, w)| near(&v.text, name) * weight(*w))
-            .fold(0.0f32, f32::max);
-        best * FALLBACK_FACTOR
+        let mut best = if floor > 0.0 {
+            (floor / FALLBACK_FACTOR - 1e-5).max(0.0)
+        } else {
+            0.0
+        };
+        let mut found = false;
+        for (name, w) in &self.names {
+            let wt = weight(*w);
+            if wt >= best {
+                let s = near_above(&v.text, name, best / wt) * wt;
+                if s > best || (!found && s >= best && floor == 0.0) {
+                    best = s;
+                    found = true;
+                }
+            }
+        }
+        if found { best * FALLBACK_FACTOR } else { 0.0 }
     }
 
     pub fn sim(&self, v: &QueryKeys) -> f32 {
+        self.sim_above(v, 0.0)
+    }
+
+    pub fn sim_above(&self, v: &QueryKeys, floor: f32) -> f32 {
         if !self.plausible(v) {
             return 0.0;
         }
@@ -195,33 +210,73 @@ impl Keys {
             return 0.0;
         }
         if v.fallback {
-            return self.fallback_sim(v);
+            return self.fallback_sim(v, floor);
         }
-        let mut best = 0.0f32;
+        let mut scale = 1.0f32;
+        if v.alias_kind.is_some() {
+            scale *= ALIAS_FACTOR;
+        }
+        if v.kept {
+            scale *= 1.06;
+        }
+        if v.lemmatized {
+            scale *= 0.96;
+        }
+        let raw_floor = if floor > 0.0 {
+            (floor / scale - 1e-5).max(0.0)
+        } else {
+            0.0
+        };
+        let mut best = raw_floor;
+        let mut found = false;
+        let mut scratch = String::new();
         for (name, w) in &self.names {
-            best = best.max(near(&v.text, name) * w);
+            if *w >= best {
+                let s = near_above(&v.text, name, best / *w) * w;
+                if s > best || (!found && s >= raw_floor) {
+                    best = s;
+                    found = true;
+                }
+            }
             if let Some(artist) = &self.artist {
-                best = best.max(combo(v, artist, name) * w);
-                for part in &self.artist_parts {
-                    best = best.max(combo(v, part, name) * w * 0.95);
+                if *w >= best {
+                    let s = combo(v, artist, name, best / *w, &mut scratch) * w;
+                    if s > best || (!found && s >= raw_floor) {
+                        best = s;
+                        found = true;
+                    }
+                }
+                let pw = w * 0.95;
+                if pw >= best {
+                    for part in &self.artist_parts {
+                        if pw < best {
+                            break;
+                        }
+                        let s = combo(v, part, name, best / pw, &mut scratch) * pw;
+                        if s > best || (!found && s >= raw_floor) {
+                            best = s;
+                            found = true;
+                        }
+                    }
                 }
             }
         }
         if let (Some(qa), Some(qt)) = (&v.artist, &v.title) {
-            let lone = if self.own_artist_name { 0.0 } else { 0.2 };
-            let sa = self.by(qa).unwrap_or(lone);
-            best = best.max(self.titled(qt) * (0.35 + 0.65 * sa));
+            let st = self.titled_above(qt, best);
+            if st >= best {
+                let lone = if self.own_artist_name { 0.0 } else { 0.2 };
+                let sa = self.by(qa).unwrap_or(lone);
+                let s = st * (0.35 + 0.65 * sa);
+                if s > best || (!found && s >= raw_floor) {
+                    best = s;
+                    found = true;
+                }
+            }
         }
-        if v.alias_kind.is_some() {
-            best *= ALIAS_FACTOR;
+        if !found {
+            return 0.0;
         }
-        if v.kept {
-            best *= 1.06;
-        }
-        if v.lemmatized {
-            best *= 0.96;
-        }
-        best
+        best * scale
     }
 
     pub fn credited(&self, v: &QueryKeys) -> bool {
@@ -258,8 +313,22 @@ impl Keys {
     }
 
     fn titled(&self, title: &str) -> f32 {
-        let sims = self.names.iter().map(|(name, w)| near(title, name) * w);
-        sims.fold(0.0f32, f32::max)
+        self.titled_above(title, 0.0)
+    }
+
+    fn titled_above(&self, title: &str, floor: f32) -> f32 {
+        let mut best = floor;
+        let mut found = false;
+        for (name, w) in &self.names {
+            if *w >= best {
+                let s = near_above(title, name, best / *w) * w;
+                if s > best || (!found && s >= floor) {
+                    best = s;
+                    found = true;
+                }
+            }
+        }
+        if found { best } else { 0.0 }
     }
 
     fn by(&self, artist: &str) -> Option<f32> {
@@ -285,34 +354,100 @@ pub fn near(a: &str, b: &str) -> f32 {
     voice_nlu::similarity(a, b).min(voice_nlu::strict_similarity(a, b) + STRICT_SLACK)
 }
 
-fn combo(query: &QueryKeys, artist: &str, name: &str) -> f32 {
+fn char_len(s: &str) -> usize {
+    if s.is_ascii() {
+        s.len()
+    } else {
+        s.chars().count()
+    }
+}
+
+fn near_above(a: &str, b: &str, floor: f32) -> f32 {
+    if floor <= 0.0 {
+        return near(a, b);
+    }
+    let la = char_len(a);
+    let lb = char_len(b);
+    let longest = la.max(lb);
+    if longest == 0 {
+        return 0.0;
+    }
+    if (la.min(lb) as f32) / (longest as f32) + STRICT_SLACK < floor {
+        return 0.0;
+    }
+    let Some(strict) = voice_nlu::strict_similarity_at_least(a, b, floor - STRICT_SLACK) else {
+        return 0.0;
+    };
+    let strict_cap = strict + STRICT_SLACK;
+    if strict_cap < floor {
+        return 0.0;
+    }
+    voice_nlu::similarity(a, b).min(strict_cap)
+}
+
+fn concat_into<'a>(buf: &'a mut String, first: &str, second: &str) -> &'a str {
+    buf.clear();
+    buf.push_str(first);
+    buf.push_str(second);
+    buf.as_str()
+}
+
+fn combo(query: &QueryKeys, artist: &str, name: &str, floor: f32, scratch: &mut String) -> f32 {
     let q = query.text.as_str();
-    let qc: Vec<char> = q.chars().collect();
-    let total = qc.len();
+    let total = query.chars.len();
     if total < 3 {
         return 0.0;
     }
-    let close = near(q, &format!("{artist}{name}")).max(near(q, &format!("{name}{artist}")));
-    if close < 0.5 {
+    let min_close = 0.5f32;
+    let ab_len = char_len(artist) + char_len(name);
+    let longest = total.max(ab_len);
+    if (total.min(ab_len) as f32) / (longest as f32) + STRICT_SLACK < min_close {
+        return 0.0;
+    }
+    let c1 = near_above(q, concat_into(scratch, artist, name), min_close);
+    let c2 = near_above(q, concat_into(scratch, name, artist), c1.max(min_close));
+    let close = c1.max(c2);
+    if close < min_close {
         return 0.0;
     }
     let mut best = 0.0f32;
+    let ascii = q.is_ascii();
     for (first, second) in [(artist, name), (name, artist)] {
-        let l1 = first.chars().count();
+        let l1 = char_len(first);
+        let l2 = char_len(second);
         let lo = l1.saturating_sub(3).max(1);
         let hi = (l1 + 3).min(total - 1);
         for p in (lo..=hi).filter(|p| query.meets_at(*p)) {
-            let left: String = qc[..p].iter().collect();
-            let right: String = qc[p..].iter().collect();
-            let s1 = near(&left, first);
-            let s2 = near(&right, second);
+            let (s1, s2) = if ascii {
+                let s1 = near_above(&q[..p], first, WEAK_HALF);
+                if s1 < WEAK_HALF {
+                    continue;
+                }
+                let s2 = near_above(&q[p..], second, WEAK_HALF);
+                if s2 < WEAK_HALF {
+                    continue;
+                }
+                (s1, s2)
+            } else {
+                let left: String = query.chars[..p].iter().collect();
+                let s1 = near_above(&left, first, WEAK_HALF);
+                if s1 < WEAK_HALF {
+                    continue;
+                }
+                let right: String = query.chars[p..].iter().collect();
+                let s2 = near_above(&right, second, WEAK_HALF);
+                if s2 < WEAK_HALF {
+                    continue;
+                }
+                (s1, s2)
+            };
             let (exact, other) = (s1.max(s2), s1.min(s2));
-            let long = l1.min(second.chars().count()) >= WEAK_MIN_CHARS;
+            let long = l1.min(l2) >= WEAK_MIN_CHARS;
             let said = exact >= SAID_EXACT && long;
             if other < WEAK_HALF || (other < 0.6 && !said) {
                 continue;
             }
-            let (w1, w2) = (l1 as f32, second.chars().count() as f32);
+            let (w1, w2) = (l1 as f32, l2 as f32);
             let split = (s1 * w1 + s2 * w2) / (w1 + w2);
             best = best.max(if said {
                 split.max((close * CREDIT_LIFT).min(1.0))
@@ -321,7 +456,7 @@ fn combo(query: &QueryKeys, artist: &str, name: &str) -> f32 {
             });
         }
     }
-    best
+    if best > floor { best } else { 0.0 }
 }
 
 pub struct QueryKeys {
@@ -333,6 +468,7 @@ pub struct QueryKeys {
     pub lemmatized: bool,
     pub fallback: bool,
     pub alias_kind: Option<Kind>,
+    chars: Vec<char>,
     grams: Grams,
     title_grams: Option<Grams>,
     word_ends: Vec<usize>,
@@ -342,10 +478,12 @@ impl QueryKeys {
     pub fn new(v: &Variant) -> QueryKeys {
         let text = fold(&v.text);
         let title = v.title.as_deref().map(fold);
+        let chars: Vec<char> = text.chars().collect();
         QueryKeys {
             grams: grams(&text),
             title_grams: title.as_deref().map(grams),
             word_ends: word_ends(&v.text),
+            chars,
             text,
             artist: v.artist.as_deref().map(fold),
             title,
@@ -404,14 +542,24 @@ impl QueryKeys {
     }
 }
 
-pub fn best_sim(keys: &Keys, queries: &[QueryKeys]) -> f32 {
-    best_match(keys, queries).0
+pub fn best_sim(keys: &Keys, queries: &[QueryKeys], min_sim: f32) -> f32 {
+    let mut best = min_sim;
+    let mut found = false;
+    for q in queries {
+        let floor = if found { best } else { min_sim };
+        let sim = keys.sim_above(q, floor);
+        if sim > best || (!found && sim >= min_sim) {
+            best = sim;
+            found = true;
+        }
+    }
+    if found { best } else { 0.0 }
 }
 
 pub fn best_match<'a>(keys: &Keys, queries: &'a [QueryKeys]) -> (f32, Option<&'a QueryKeys>) {
     let mut best = (0.0f32, None);
     for q in queries {
-        let sim = keys.sim(q);
+        let sim = keys.sim_above(q, best.0);
         if sim > best.0 {
             best = (sim, Some(q));
         }

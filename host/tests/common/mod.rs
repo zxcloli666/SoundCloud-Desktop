@@ -236,3 +236,51 @@ pub async fn eventually(what: &str, mut check: impl AsyncFnMut() -> bool) {
     }
     panic!("{what} never happened");
 }
+
+pub async fn wait_slice(
+    fixture: &Fixture,
+    what: &str,
+    key: &str,
+    mut pred: impl FnMut(&Value) -> bool,
+) -> Value {
+    let store = fixture.host.app().store().clone();
+    let mut bus = store.bus().subscribe();
+    tokio::time::timeout(Duration::from_secs(30), async {
+        loop {
+            if let Some(slice) = store.get(key)
+                && pred(&slice.value)
+            {
+                return (*slice.value).clone();
+            }
+            match bus.recv().await {
+                Ok(_) | Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
+                Err(tokio::sync::broadcast::error::RecvError::Closed) => {
+                    panic!("store bus closed while waiting for {what}");
+                }
+            }
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("{what} never happened"))
+}
+
+pub async fn flush_host(fixture: &Fixture) {
+    let rt = fixture.host.app().runtime().clone();
+    for _ in 0..8 {
+        rt.spawn(tokio::task::yield_now()).await.unwrap();
+    }
+}
+
+pub async fn set_surface_and_settle(fixture: &Fixture, visible: bool) {
+    fixture.host.set_surface("main", visible);
+    let app = fixture.host.app().clone();
+    let mut drawing = app.watch_drawing();
+    tokio::time::timeout(Duration::from_secs(15), async {
+        while *drawing.borrow_and_update() != visible {
+            drawing.changed().await.unwrap();
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("drawing never became {visible}"));
+    flush_host(fixture).await;
+}

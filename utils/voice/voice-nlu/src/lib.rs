@@ -19,7 +19,10 @@ mod types;
 mod unfinished;
 mod variants;
 
-pub use fold::{distance, fold, fold_words, similarity, skeleton, strict_similarity, word_ends};
+pub use fold::{
+    distance, fold, fold_words, similarity, skeleton, strict_similarity,
+    strict_similarity_at_least, word_ends,
+};
 pub use names::Names;
 pub use normalize::{Normalized, Tok, normalize};
 pub use types::{Intent, Kind, Parsed, Reading, Variant};

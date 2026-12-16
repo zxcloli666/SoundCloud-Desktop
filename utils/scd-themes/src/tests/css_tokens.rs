@@ -1,6 +1,4 @@
-use std::time::{Duration, Instant};
-
-use crate::css_rewrite::strip_remote_css;
+use crate::css_strip::strip_remote_css_work;
 use crate::css_tokens::{Position, TokenType, tokenize};
 
 #[test]
@@ -133,34 +131,18 @@ fn positions_count_chars_not_bytes_on_every_line() {
     assert_eq!(scan.locate(css.len() + 10), Position { line: 4, column: 2 });
 }
 
-fn fastest_pair(short: impl Fn(), long: impl Fn()) -> (Duration, Duration) {
-    let mut best = (Duration::MAX, Duration::MAX);
-    for _ in 0..7 {
-        let started = Instant::now();
-        short();
-        best.0 = best.0.min(started.elapsed());
-        let started = Instant::now();
-        long();
-        best.1 = best.1.min(started.elapsed());
-    }
-    best
-}
-
 #[test]
 fn tokenizer_and_strip_stay_linear_on_one_long_line() {
     let small = "@import (".repeat(5_000);
     let large = small.repeat(64);
-    let (short, long) = fastest_pair(
-        || {
-            strip_remote_css(&small);
-        },
-        || {
-            strip_remote_css(&large);
-        },
-    );
-    let ratio = long.as_secs_f64() / short.as_secs_f64().max(1e-6);
+    let (short_res, short_steps) = strip_remote_css_work(&small);
+    let (long_res, long_steps) = strip_remote_css_work(&large);
+    assert_eq!(short_res.css, "/**/");
+    assert_eq!(long_res.css, "/**/");
+    assert_eq!(short_res.blocked, 1);
+    assert_eq!(long_res.blocked, 1);
     assert!(
-        ratio < 1024.0,
-        "64x input took {ratio:.1}x the time, quadratic would be 4096x"
+        long_steps <= short_steps * 128,
+        "64x input took {long_steps} steps vs {short_steps} for 1x, quadratic would be >4096x"
     );
 }

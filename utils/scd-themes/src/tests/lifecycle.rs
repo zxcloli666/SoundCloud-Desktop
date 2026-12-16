@@ -236,7 +236,8 @@ async fn sentinel_boot_cases_and_probe_verdict_and_settle() {
         "version": 1
     });
 
-    let crashed = TestEnv::build("http://127.0.0.1:1", None, Vec::new(), |dir| {
+    let rt = tokio::runtime::Handle::current();
+    let crashed = TestEnv::build_on(rt.clone(), "http://127.0.0.1:1", None, Vec::new(), |dir| {
         std::fs::write(dir.join("sc-themes.json"), legacy.to_string()).unwrap();
         std::fs::create_dir_all(files_dir(dir)).unwrap();
         std::fs::write(files_dir(dir).join(&css_name), CSS_V1).unwrap();
@@ -250,8 +251,9 @@ async fn sentinel_boot_cases_and_probe_verdict_and_settle() {
         crashed.themes.error().last.unwrap().kind,
         ThemeNoticeKind::CrashOff
     );
+    drop(crashed);
 
-    let reloaded = TestEnv::build("http://127.0.0.1:1", None, Vec::new(), |dir| {
+    let reloaded = TestEnv::build_on(rt.clone(), "http://127.0.0.1:1", None, Vec::new(), |dir| {
         std::fs::write(dir.join("sc-themes.json"), legacy.to_string()).unwrap();
         std::fs::create_dir_all(files_dir(dir)).unwrap();
         std::fs::write(files_dir(dir).join(&css_name), CSS_V1).unwrap();
@@ -276,8 +278,9 @@ async fn sentinel_boot_cases_and_probe_verdict_and_settle() {
         .wait_for(|| !reloaded.themes.active().verifying)
         .await;
     assert!(!sentinel_path(reloaded.dir.path()).exists());
+    drop(reloaded);
 
-    let fail_env = TestEnv::build("http://127.0.0.1:1", None, Vec::new(), |dir| {
+    let fail_env = TestEnv::build_on(rt, "http://127.0.0.1:1", None, Vec::new(), |dir| {
         std::fs::write(dir.join("sc-themes.json"), legacy.to_string()).unwrap();
         std::fs::create_dir_all(files_dir(dir)).unwrap();
         std::fs::write(files_dir(dir).join(&css_name), CSS_V1).unwrap();

@@ -58,10 +58,10 @@ fn a_device_that_does_not_start_gives_way_to_the_cpu() {
 #[test]
 fn a_device_that_hangs_is_stopped_and_gives_way_to_the_cpu() {
     let paths = machine("stalls", "FAKE0 stalls\nCPU speaks");
-    let mut qwen = Qwen::default();
+    let mut qwen = Qwen::default().with_stall(Duration::from_millis(200));
     let started = Instant::now();
     let heard = heard(&mut qwen, &paths).unwrap();
-    assert!(started.elapsed() < Duration::from_secs(60));
+    assert!(started.elapsed() < Duration::from_secs(10));
     assert_eq!(heard.samples, vec![PROCESSOR; PHRASE]);
     assert_eq!(heard.again, 1);
     assert!(stopped(&paths, 1));

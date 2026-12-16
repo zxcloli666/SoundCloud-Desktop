@@ -1,5 +1,5 @@
 use std::path::PathBuf;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::choice::{self, Choice};
 use crate::engine::{Engine, Error, Launch, Request, Sink};
@@ -22,6 +22,7 @@ pub struct Qwen {
     running: Option<(Paths, Engine)>,
     retried: bool,
     troubles: Vec<String>,
+    stall: Option<Duration>,
 }
 
 struct Once<'a> {
@@ -103,6 +104,18 @@ impl Paths {
 }
 
 impl Qwen {
+    pub fn with_stall(mut self, stall: Duration) -> Self {
+        self.stall = Some(stall);
+        self
+    }
+
+    fn apply_stall(&self, engine: Engine) -> Engine {
+        match self.stall {
+            Some(stall) => engine.with_stall(stall),
+            None => engine,
+        }
+    }
+
     pub fn warm(&mut self, paths: &Paths, trial: &Request, busy: &dyn Fn() -> bool) {
         let Ok(device) = self.device(paths) else {
             return;
@@ -123,7 +136,7 @@ impl Qwen {
         let Ok(engine) = Engine::start(&paths.launch(Some(CPU))) else {
             return paths.choose(Choice::Best);
         };
-        self.running = Some((paths.clone(), engine));
+        self.running = Some((paths.clone(), self.apply_stall(engine)));
         match self.pace(paths, trial, busy) {
             Some(cpu) if cpu > best => paths.choose(Choice::Cpu),
             Some(_) => {
@@ -222,11 +235,11 @@ impl Qwen {
         let chosen = paths.chosen();
         if chosen.on_cpu(choice::now()) {
             self.retried = false;
-            return on_cpu(paths);
+            return on_cpu(paths).map(|engine| self.apply_stall(engine));
         }
         self.retried = matches!(chosen, Choice::Stopped { .. });
         match Engine::start(&paths.launch(None)).and_then(at_rate) {
-            Ok(engine) => Ok(engine),
+            Ok(engine) => Ok(self.apply_stall(engine)),
             Err(why) => self.cpu_instead(paths, "the default device", &why),
         }
     }
@@ -241,7 +254,7 @@ impl Qwen {
         self.troubles.push(format!(
             "speech engine left {device} for the CPU {lasts}: {why}"
         ));
-        Ok(engine)
+        Ok(self.apply_stall(engine))
     }
 
     fn trusted(&mut self, paths: &Paths) {

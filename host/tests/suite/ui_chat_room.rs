@@ -2,9 +2,8 @@ use crate::common;
 use crate::rooms_support as support;
 
 use std::collections::HashMap;
-use std::time::Duration;
 
-use common::{FAKE_TOKEN, eventually};
+use common::{FAKE_TOKEN, eventually, flush_host, set_surface_and_settle};
 use sc_app::Change;
 use sc_auth::Auth;
 use sc_player::Player;
@@ -174,7 +173,7 @@ async fn chat_room_track_change_publishes_only_sleeve() {
     })
     .await;
 
-    tokio::time::sleep(Duration::from_millis(60)).await;
+    flush_host(&fixture).await;
     let mut rx = fixture.host.app().store().bus().subscribe();
     while rx.try_recv().is_ok() {}
 
@@ -185,7 +184,7 @@ async fn chat_room_track_change_publishes_only_sleeve() {
         store_slice(&fixture.host, UI_CHAT_ROOM_SLEEVE_KEY)["coverRaw"] == art2
     })
     .await;
-    tokio::time::sleep(Duration::from_millis(80)).await;
+    flush_host(&fixture).await;
 
     let mut published = Vec::new();
     while let Ok(change) = rx.try_recv() {
@@ -239,19 +238,13 @@ async fn chat_room_hidden_window_publishes_zero_and_keeps_playback_running() {
     .await;
 
     let mut rx = fixture.host.app().store().bus().subscribe();
-    fixture.host.set_surface("main", false);
-    eventually("drawing off", || {
-        let app = fixture.host.app().clone();
-        async move { !app.drawing() }
-    })
-    .await;
-    tokio::time::sleep(Duration::from_millis(60)).await;
+    set_surface_and_settle(&fixture, false).await;
     while rx.try_recv().is_ok() {}
 
     fixture
         .rpc(&cookie, "rooms.set_public", json!({ "public": true }))
         .await;
-    tokio::time::sleep(Duration::from_millis(120)).await;
+    flush_host(&fixture).await;
 
     let mut hidden_publishes = 0usize;
     while let Ok(change) = rx.try_recv() {
@@ -269,7 +262,7 @@ async fn chat_room_hidden_window_publishes_zero_and_keeps_playback_running() {
         store_slice(&fixture.host, UI_CHAT_ROOM_HEADER_KEY)["public"] == true
     })
     .await;
-    tokio::time::sleep(Duration::from_millis(80)).await;
+    flush_host(&fixture).await;
 
     let mut by_key: HashMap<String, Vec<Value>> = HashMap::new();
     while let Ok(change) = rx.try_recv() {

@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use common::eventually;
+use common::{flush_host, set_surface_and_settle, wait_slice};
 use sc_api::testing::{Reply, Server, endpoints};
 use sc_app::Change;
 use scd_host::{UI_LIBRARY_BADGE_KEY, UI_SUPERLIKE_LIMIT_KEY};
@@ -35,20 +35,6 @@ fn recent_iso() -> String {
         (rem % 3600) / 60,
         rem % 60
     )
-}
-
-async fn wait_slice(
-    fixture: &common::Fixture,
-    label: &str,
-    key: &'static str,
-    pred: impl Fn(&Value) -> bool + Copy,
-) -> Value {
-    eventually(label, || {
-        let store = fixture.host.app().store().clone();
-        async move { store.get(key).is_some_and(|v| pred(&v.value)) }
-    })
-    .await;
-    (*fixture.host.app().store().get(key).unwrap().value).clone()
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -105,14 +91,8 @@ async fn hidden_window_gates_library_badge_until_show() {
     })
     .await;
 
-    fixture.host.set_surface("main", false);
+    set_surface_and_settle(&fixture, false).await;
     let app = fixture.host.app().clone();
-    eventually("drawing off", || {
-        let app = app.clone();
-        async move { !app.drawing() }
-    })
-    .await;
-    tokio::time::sleep(Duration::from_millis(60)).await;
 
     let badge_pub = Arc::new(AtomicUsize::new(0));
     let bc = Arc::clone(&badge_pub);
@@ -138,7 +118,14 @@ async fn hidden_window_gates_library_badge_until_show() {
             "user": { "id": 12, "urn": "soundcloud:users:12", "username": "Lorn" }
         }),
     );
-    tokio::time::sleep(Duration::from_millis(240)).await;
+    wait_slice(
+        &fixture,
+        "hidden release polled into store",
+        "track:soundcloud:tracks:402",
+        |v| v["id"] == 402,
+    )
+    .await;
+    flush_host(&fixture).await;
     assert_eq!(badge_pub.load(Ordering::SeqCst), 0);
 
     fixture.host.set_surface("main", true);
@@ -149,7 +136,7 @@ async fn hidden_window_gates_library_badge_until_show() {
         |v| v["count"] == 2 && v["label"] == "2",
     )
     .await;
-    tokio::time::sleep(Duration::from_millis(120)).await;
+    flush_host(&fixture).await;
     assert_eq!(badge_pub.load(Ordering::SeqCst), 1);
     watch.abort();
 }
@@ -185,14 +172,8 @@ async fn hidden_window_gates_superlike_limit_until_show() {
     .await;
     fixture.rpc(&cookie, "library.quota", json!(null)).await;
 
-    fixture.host.set_surface("main", false);
+    set_surface_and_settle(&fixture, false).await;
     let app = fixture.host.app().clone();
-    eventually("drawing off", || {
-        let app = app.clone();
-        async move { !app.drawing() }
-    })
-    .await;
-    tokio::time::sleep(Duration::from_millis(60)).await;
 
     let limit_pub = Arc::new(AtomicUsize::new(0));
     let lc = Arc::clone(&limit_pub);
@@ -214,7 +195,7 @@ async fn hidden_window_gates_superlike_limit_until_show() {
             json!({ "urn": "soundcloud:tracks:409", "on": true }),
         )
         .await;
-    tokio::time::sleep(Duration::from_millis(160)).await;
+    flush_host(&fixture).await;
     assert_eq!(limit_pub.load(Ordering::SeqCst), 0);
 
     fixture.host.set_surface("main", true);
@@ -225,7 +206,7 @@ async fn hidden_window_gates_superlike_limit_until_show() {
         |v| v["open"] == true && v["wantedUrn"] == "soundcloud:tracks:409",
     )
     .await;
-    tokio::time::sleep(Duration::from_millis(120)).await;
+    flush_host(&fixture).await;
     assert_eq!(limit_pub.load(Ordering::SeqCst), 1);
     watch.abort();
 }

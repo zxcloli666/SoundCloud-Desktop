@@ -48,7 +48,7 @@ pub(crate) fn nearest(
     let mut hits: Vec<(f32, &Entity)> = rows
         .iter()
         .filter(|(e, _)| kinds.contains(&e.kind))
-        .map(|(e, k)| (best_sim(k, &queries), e))
+        .map(|(e, k)| (best_sim(k, &queries, NEAR), e))
         .filter(|(sim, _)| *sim >= NEAR)
         .collect();
     hits.sort_by(|a, b| b.0.total_cmp(&a.0));
