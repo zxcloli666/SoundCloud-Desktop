@@ -25,7 +25,7 @@ export const TEXT_LIMITS = {
 };
 
 export const NEWS_KINDS = ['chat', 'announce', 'banner'];
-export const NEWS_LANGS = ['en', 'ru', 'tr', 'ko', 'pt', 'es', 'fr'];
+export const NEWS_LANGS = ['en', 'ru', 'tr', 'ko', 'pt', 'es', 'fr', 'uk', 'de', 'ar'];
 export const NEWS_OS = ['windows', 'macos', 'linux', 'android', 'ios'];
 export const NEWS_ACCENTS = ['violet', 'amber', 'sky', 'emerald', 'rose', 'neutral'];
 export const NEWS_TONES = ['info', 'feature', 'promo', 'warning', 'outage'];

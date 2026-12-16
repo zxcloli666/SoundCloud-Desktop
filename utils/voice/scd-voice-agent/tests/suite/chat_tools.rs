@@ -193,7 +193,7 @@ fn body_caps_hold_with_full_tool_list_and_locales_cover_all_tools() {
     assert_eq!(capped_body.tools.len(), TOOLS_MAX);
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../ui/src/i18n/locales/voice");
-    for lang in ["en", "ru", "tr", "ko", "pt", "es", "fr"] {
+    for lang in ["en", "ru", "tr", "ko", "pt", "es", "fr", "uk", "de", "ar"] {
         let raw = std::fs::read_to_string(root.join(format!("{lang}.ts"))).unwrap();
         for tool in EXPECTED_TOOLS {
             let label = voice_tool_label(&raw, tool).unwrap_or_default();

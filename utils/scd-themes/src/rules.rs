@@ -38,7 +38,7 @@ pub const GITHUB_LOGIN_PATTERN: &str = r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-
 pub const THEME_RESERVED_IDS: &[&str] = &["tools"];
 pub const THEME_PREVIEW_PATHS: &[&str] = &["preview.webp", "preview.png"];
 pub const THEME_LICENSES: &[&str] = &["MIT", "Apache-2.0", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0"];
-pub const THEME_LANGS: &[&str] = &["en", "ru", "tr", "ko", "pt", "es", "fr"];
+pub const THEME_LANGS: &[&str] = &["en", "ru", "tr", "ko", "pt", "es", "fr", "uk", "de", "ar"];
 pub const THEME_FONTS: &[&str] = &[
     "inter",
     "manrope",

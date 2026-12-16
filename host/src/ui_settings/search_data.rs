@@ -69,6 +69,9 @@ static PHRASES_KO: LazyLock<PhraseMap> = load_json!("data/phrases_ko.json");
 static PHRASES_PT: LazyLock<PhraseMap> = load_json!("data/phrases_pt.json");
 static PHRASES_ES: LazyLock<PhraseMap> = load_json!("data/phrases_es.json");
 static PHRASES_FR: LazyLock<PhraseMap> = load_json!("data/phrases_fr.json");
+static PHRASES_UK: LazyLock<PhraseMap> = load_json!("data/phrases_uk.json");
+static PHRASES_DE: LazyLock<PhraseMap> = load_json!("data/phrases_de.json");
+static PHRASES_AR: LazyLock<PhraseMap> = load_json!("data/phrases_ar.json");
 
 pub fn catalog() -> &'static Catalog {
     &CATALOG
@@ -83,6 +86,9 @@ pub fn lang_code(lang: Language) -> &'static str {
         Language::Pt => "pt",
         Language::Es => "es",
         Language::Fr => "fr",
+        Language::Uk => "uk",
+        Language::De => "de",
+        Language::Ar => "ar",
     }
 }
 
@@ -95,6 +101,9 @@ pub fn phrases_for(lang: Language) -> &'static PhraseMap {
         Language::Pt => &PHRASES_PT,
         Language::Es => &PHRASES_ES,
         Language::Fr => &PHRASES_FR,
+        Language::Uk => &PHRASES_UK,
+        Language::De => &PHRASES_DE,
+        Language::Ar => &PHRASES_AR,
     }
 }
 

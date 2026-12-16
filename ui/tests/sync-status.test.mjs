@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createUiVite, uiPath } from './harness.mjs';
 
-const ALL_LANGS = ['en', 'ru', 'es', 'fr', 'ko', 'pt', 'tr'];
+const ALL_LANGS = ['en', 'ru', 'es', 'fr', 'ko', 'pt', 'tr', 'uk', 'de', 'ar'];
 
 let vite;
 
@@ -164,7 +164,7 @@ test('buildSyncCopy falls back cleanly when actions breakdown is empty', async (
   assert.equal(dead.action?.label, 'Retry');
 });
 
-test('all 7 locales contain calm sync copy without old limiting panic phrases', async () => {
+test('all 10 locales contain calm sync copy without old limiting panic phrases', async () => {
   const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
   const en = await ensureLocale('en');
   const syncKeys = Object.keys(en).filter(

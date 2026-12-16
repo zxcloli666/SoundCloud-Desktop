@@ -175,6 +175,36 @@ fn labels_translate_in_all_seven_languages() {
             "Qualité",
             "Paramètres...",
         ),
+        (
+            Lang::Uk,
+            "Відкрити",
+            "Слухати",
+            "Пауза",
+            "Лайкнути",
+            "Вихід",
+            "Якість",
+            "Налаштування...",
+        ),
+        (
+            Lang::De,
+            "Anzeigen",
+            "Abspielen",
+            "Pause",
+            "Liken",
+            "Beenden",
+            "Qualität",
+            "Einstellungen...",
+        ),
+        (
+            Lang::Ar,
+            "إظهار",
+            "تشغيل",
+            "إيقاف مؤقت",
+            "إعجاب",
+            "إنهاء",
+            "الجودة",
+            "الإعدادات...",
+        ),
     ];
     for (lang, show, play, pause, like, quit, quality, settings) in expected {
         let labels = TrayLabels::for_lang(lang);

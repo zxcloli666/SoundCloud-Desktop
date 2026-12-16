@@ -429,8 +429,8 @@ const SAMPLE_DATA = {
   badges: [{ id: 'night_owl', tier: 'gold', value: '44%' }],
 };
 
-test('all 7 Recap locale modules share identical keys and placeholders', async () => {
-  const langs = ['en', 'ru', 'es', 'fr', 'pt', 'tr', 'ko'];
+test('all 10 Recap locale modules share identical keys and placeholders', async () => {
+  const langs = ['en', 'ru', 'es', 'fr', 'pt', 'tr', 'ko', 'uk', 'de', 'ar'];
   const exportsByLang = {};
   for (const lang of langs) {
     const mod = await vite.ssrLoadModule(`/src/i18n/locales/recap/${lang}.ts`);
