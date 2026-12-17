@@ -83,6 +83,7 @@ fn avatar_error_toast_key(error: &ChatError) -> &'static str {
 #[derive(Clone)]
 pub struct ChatMediaUiController {
     pub(crate) local: Arc<Mutex<MediaLocalState>>,
+    sync_lock: Arc<Mutex<()>>,
     upload_index_slice: Slice<ChatUploadIndexView>,
     overlays_slice: Slice<ChatMediaOverlaysView>,
     meter_slice: Slice<ChatStorageMeterView>,
@@ -110,36 +111,63 @@ impl ChatMediaUiController {
     }
 
     pub(crate) fn sync_uploads(&self, app: &App) {
-        let (view, failed_avatars) = {
-            let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
-            build_upload_index(app.store(), &mut local, now_ms())
+        let failed_avatars = {
+            let _sync = self
+                .sync_lock
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            let (view, failed_avatars) = {
+                let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
+                build_upload_index(app.store(), &mut local, now_ms())
+            };
+            set_if_changed(&self.upload_index_slice, view);
+            failed_avatars
         };
-        set_if_changed(&self.upload_index_slice, view);
         for (_, error) in failed_avatars {
             push_toast(app, ToastTone::Bad, avatar_error_toast_key(&error), None);
         }
     }
 
     pub(crate) fn sync_overlays(&self, _app: &App) {
-        let local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
-        let view = build_overlays(&local, now_ms());
-        drop(local);
+        let _sync = self
+            .sync_lock
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let view = {
+            let local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
+            build_overlays(&local, now_ms())
+        };
         set_if_changed(&self.overlays_slice, view);
     }
 
     pub(crate) fn sync_storage_meter(&self, app: &App) {
+        let _sync = self
+            .sync_lock
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         set_if_changed(&self.meter_slice, build_storage_meter(app.store()));
     }
 
     pub(crate) fn sync_storage_summary(&self, app: &App) {
-        let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
-        let view = build_storage_summary(app.store(), &mut local, now_ms());
-        drop(local);
-        set_if_changed(&self.summary_slice, view);
+        {
+            let _sync = self
+                .sync_lock
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            let view = {
+                let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
+                build_storage_summary(app.store(), &mut local, now_ms())
+            };
+            set_if_changed(&self.summary_slice, view);
+        }
         self.ask_looks(app);
     }
 
     pub(crate) fn sync_storage_items(&self, app: &App) {
+        let _sync = self
+            .sync_lock
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         set_if_changed(&self.items_slice, build_storage_items(app.store()));
     }
 
@@ -163,6 +191,7 @@ impl ChatMediaUiController {
 pub(crate) fn register(app: &mut Builder) -> ChatMediaUiSlices {
     let controller = ChatMediaUiController {
         local: Arc::new(Mutex::new(MediaLocalState::default())),
+        sync_lock: Arc::new(Mutex::new(())),
         upload_index_slice: app.slice(UI_CHAT_UPLOAD_INDEX_KEY, ChatUploadIndexView::default()),
         overlays_slice: app.slice(UI_CHAT_MEDIA_OVERLAYS_KEY, ChatMediaOverlaysView::default()),
         meter_slice: app.slice(UI_CHAT_STORAGE_METER_KEY, ChatStorageMeterView::default()),
