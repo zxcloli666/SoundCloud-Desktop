@@ -132,9 +132,15 @@ export const starCoreDe = {
   spOfferShortTwo: 'Zwei Monate {price}',
   spOfferReadoutOne: 'erster Monat, danach {price}/Monat',
   spOfferReadoutTwo: 'erste 2 Monate, danach {price}/Monat',
+  spOfferReadoutLadder: '2. Monat {second}, danach {price}/Monat',
   spOfferReadoutPlainOne: 'erster Monat',
   spOfferReadoutPlainTwo: 'erste 2 Monate',
   spStarActive: 'Aktiv',
   spStarUntilDate: 'bis {date}',
   spStarInDays: 'in {count} Tagen',
+  spQrRefresh: 'Neuer QR',
+  spQrRenewNote: 'Verlängert sich monatlich. Jederzeit kündbar.',
+  spTrialPaidCta: '{count} Tage für {price}',
+  spTrialPaidTerms:
+    '{count} Tage für {price}, danach {amount} pro Monat. Jederzeit vor Abbuchung kündbar.',
 };

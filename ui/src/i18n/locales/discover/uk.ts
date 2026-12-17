@@ -84,6 +84,7 @@ export const discoverUk = {
   starOfferFirstOne: 'Перший місяць STAR: {price}',
   starOfferFirstTwo: 'Перші два місяці STAR: {price}',
   starOfferRenews: 'Далі {price} на місяць з {date}',
+  starOfferRenewsLadder: '2-й місяць {second} з {date}, далі {price}/міс',
   starOfferUntil: 'Діє до {date}',
   starOfferLeft: 'Залишилось {time}',
   starOfferTake: 'Взяти за {price}',

@@ -127,9 +127,15 @@ export const starCoreRu = {
   spOfferShortTwo: 'Два месяца {price}',
   spOfferReadoutOne: 'первый месяц, дальше {price}/мес',
   spOfferReadoutTwo: 'первые 2 месяца, дальше {price}/мес',
+  spOfferReadoutLadder: '2-й месяц {second}, дальше {price}/мес',
   spOfferReadoutPlainOne: 'первый месяц',
   spOfferReadoutPlainTwo: 'первые 2 месяца',
   spStarActive: 'Активна',
   spStarUntilDate: 'до {date}',
   spStarInDays: 'через {count} дня',
+  spQrRefresh: 'Обновить QR',
+  spQrRenewNote: 'С автопродлением раз в месяц. Отключить можно в любой момент.',
+  spTrialPaidCta: '{count} дн. за {price}',
+  spTrialPaidTerms:
+    '{count} дн. за {price}, потом {amount} в месяц. Отменить можно в любой момент до списания.',
 };

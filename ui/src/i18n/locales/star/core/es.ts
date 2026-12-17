@@ -130,9 +130,15 @@ export const starCoreEs = {
   spOfferShortTwo: 'Dos meses {price}',
   spOfferReadoutOne: 'primer mes, luego {price}/mes',
   spOfferReadoutTwo: 'primeros 2 meses, luego {price}/mes',
+  spOfferReadoutLadder: '2.º mes {second}, luego {price}/mes',
   spOfferReadoutPlainOne: 'primer mes',
   spOfferReadoutPlainTwo: 'primeros 2 meses',
   spStarActive: 'Activa',
   spStarUntilDate: 'hasta {date}',
   spStarInDays: 'en {count} días',
+  spQrRefresh: 'Nuevo QR',
+  spQrRenewNote: 'Renovación mensual automática. Cancela cuando quieras.',
+  spTrialPaidCta: '{count} días por {price}',
+  spTrialPaidTerms:
+    '{count} días por {price}, luego {amount} al mes. Cancela antes del cobro cuando quieras.',
 };

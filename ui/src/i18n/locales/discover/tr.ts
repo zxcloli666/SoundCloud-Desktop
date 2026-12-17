@@ -82,6 +82,7 @@ export const discoverTr = {
   starOfferFirstOne: "STAR'ın ilk ayı – {price}",
   starOfferFirstTwo: "STAR'ın ilk iki ayı – {price}",
   starOfferRenews: 'Sonra ayda {price}, {date} tarihinden itibaren',
+  starOfferRenewsLadder: '{date} itibarıyla 2. ay {second}, sonra ayda {price}',
   starOfferUntil: '{date} tarihine kadar',
   starOfferLeft: '{time} kaldı',
   starOfferTake: '{price} karşılığında al',

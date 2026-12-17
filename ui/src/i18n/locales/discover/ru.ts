@@ -82,6 +82,7 @@ export const discoverRu = {
   starOfferFirstOne: 'Твой первый месяц STAR — {price}',
   starOfferFirstTwo: 'Твои первые два месяца STAR — {price}',
   starOfferRenews: 'Дальше {price} в месяц, с {date}',
+  starOfferRenewsLadder: '2-й месяц {second} с {date}, дальше {price}/мес',
   starOfferUntil: 'Действует до {date}',
   starOfferLeft: 'Осталось {time}',
   starOfferTake: 'Взять за {price}',

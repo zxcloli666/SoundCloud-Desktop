@@ -11,6 +11,10 @@ export const TrialPane = memo(function TrialPane() {
   const loading = useSlice('pay.subscription', (s) => Boolean(s?.loading && !s.loaded));
   const trial = useSlice('pay.subscription', (s) => s?.trial ?? null);
   const method = useSlice('pay.chooser', (c) => c?.trial_method ?? null);
+  const chooserDays = useSlice('pay.chooser', (c) => c?.trial_days ?? 0);
+  const initialMinor = useSlice('pay.chooser', (c) => c?.trial_initial_minor ?? 0);
+  const initialText = useSlice('pay.chooser', (c) => c?.trial_zero_text ?? '');
+  const trialMode = useSlice('pay.chooser', (c) => c?.trial_mode ?? null);
   const amount = useSlice('pay.chooser', (c) => c?.trial_amount_text ?? '');
   const blocked = useSlice('pay.chooser', (c) => c?.trial_blocked ?? null);
   const methods = useSlice('pay.plans', (p) => p?.methods ?? []);
@@ -37,7 +41,14 @@ export const TrialPane = memo(function TrialPane() {
     );
   }
 
-  const startLink = () => {
+  const days = chooserDays || trial.days;
+  const paidTrial = initialMinor > 0;
+
+  const startTrial = () => {
+    if (trialMode === 'checkout') {
+      void rpc('pay.trial_checkout', { method_id: method }).catch(() => {});
+      return;
+    }
     const flow: PayBindFlow = methods.find((m) => m.id === method)?.bind?.flow ?? 'card_form';
     if (flow === 'qr') {
       void rpc('pay.sbp_link_start', { method, trial: true, for_checkout: false }).catch(() => {});
@@ -48,8 +59,16 @@ export const TrialPane = memo(function TrialPane() {
 
   return (
     <div data-ui="star-trial">
-      <StarTitle sub={t('spTrialTerms', { count: trial.days, amount })}>
-        {t('spTrialCta', { count: trial.days })}
+      <StarTitle
+        sub={
+          paidTrial
+            ? t('spTrialPaidTerms', { count: days, price: initialText, amount })
+            : t('spTrialTerms', { count: days, amount })
+        }
+      >
+        {paidTrial
+          ? t('spTrialPaidCta', { count: days, price: initialText })
+          : t('spTrialCta', { count: days })}
       </StarTitle>
       <div className="sp-method-grid sp-method-grid--tight">
         {trial.methods.map((id) => (
@@ -57,8 +76,8 @@ export const TrialPane = memo(function TrialPane() {
         ))}
       </div>
       <div className="sp-trial-act">
-        <StarBtn tone="primary" size="lg" act="trial-link" onClick={startLink}>
-          {t('spBindLink')}
+        <StarBtn tone="primary" size="lg" act="trial-link" onClick={startTrial}>
+          {t(trialMode === 'checkout' ? 'spContinue' : 'spBindLink')}
         </StarBtn>
       </div>
     </div>

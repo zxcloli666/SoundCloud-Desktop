@@ -126,9 +126,15 @@ export const starCoreAr = {
   spOfferShortTwo: 'شهران {price}',
   spOfferReadoutOne: 'الشهر الأول، ثم {price}/شهر',
   spOfferReadoutTwo: 'أول شهرين، ثم {price}/شهر',
+  spOfferReadoutLadder: 'الشهر الثاني {second}، ثم {price}/شهر',
   spOfferReadoutPlainOne: 'الشهر الأول',
   spOfferReadoutPlainTwo: 'أول شهرين',
   spStarActive: 'نشط',
   spStarUntilDate: 'حتى {date}',
   spStarInDays: 'خلال {count} يوم',
+  spQrRefresh: 'تحديث QR',
+  spQrRenewNote: 'يتجدد تلقائياً كل شهر. يمكنك الإيقاف في أي وقت.',
+  spTrialPaidCta: '{count} أيام مقابل {price}',
+  spTrialPaidTerms:
+    '{count} أيام مقابل {price}، ثم {amount} شهرياً. يمكنك الإلغاء قبل الخصم في أي وقت.',
 };

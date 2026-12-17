@@ -82,6 +82,7 @@ export const discoverFr = {
   starOfferFirstOne: 'Votre premier mois de STAR — {price}',
   starOfferFirstTwo: 'Vos deux premiers mois de STAR — {price}',
   starOfferRenews: 'Puis {price} par mois à partir du {date}',
+  starOfferRenewsLadder: '2e mois {second} dès le {date}, puis {price}/mois',
   starOfferUntil: "Valable jusqu'au {date}",
   starOfferLeft: '{time} restant',
   starOfferTake: 'Profiter pour {price}',

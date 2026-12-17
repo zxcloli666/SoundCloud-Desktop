@@ -10,8 +10,8 @@ use scd_host::PaySetup;
 use serde_json::{Value, json};
 
 const TEST_KEYS: &str = "test:WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmY=";
-const RUNNER_CAPS: &str = "runner=2; flows=open,qr,card_form,confirm";
-const PLAIN_CAPS: &str = "runner=0; flows=open,qr";
+const RUNNER_CAPS: &str = "runner=3; flows=open,qr,card_form,confirm,script";
+const PLAIN_CAPS: &str = "runner=3; flows=open,qr,script";
 const OLD_DEVICE: &str = "old-device-1";
 
 const SLICES: [&str; 16] = [

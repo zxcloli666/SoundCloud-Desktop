@@ -129,9 +129,15 @@ export const starCoreTr = {
   spOfferShortTwo: 'İki ay {price}',
   spOfferReadoutOne: 'ilk ay, sonra ayda {price}',
   spOfferReadoutTwo: 'ilk 2 ay, sonra ayda {price}',
+  spOfferReadoutLadder: '2. ay {second}, sonra ayda {price}',
   spOfferReadoutPlainOne: 'ilk ay',
   spOfferReadoutPlainTwo: 'ilk 2 ay',
   spStarActive: 'Aktif',
   spStarUntilDate: '{date} tarihine kadar',
   spStarInDays: '{count} gün sonra',
+  spQrRefresh: 'QR yenile',
+  spQrRenewNote: 'Aylık otomatik yenilenir. İstediğin zaman kapatabilirsin.',
+  spTrialPaidCta: '{price} karşılığında {count} gün',
+  spTrialPaidTerms:
+    '{count} gün {price}, sonra ayda {amount}. Ödemeden önce istediğin zaman iptal edebilirsin.',
 };
