@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 
 use common::{eventually, wait_slice};
 use sc_api::testing::{Reply, Server, endpoints};
-use sc_cache::Cache;
+use sc_cache::{Cache, PlaybackQuality};
 use scd_host::{UI_HOME_SHELF_KEY, UI_HOME_WAVE_KEY};
 use serde_json::{Value, json};
 
@@ -79,9 +79,15 @@ async fn stream_quality_controls_requested_tier_and_upgrades_cached_track() {
     })
     .await;
 
+    let cache = fixture.host.app().state::<Cache>().clone();
     fixture
         .rpc(&cookie, "settings.patch", json!({ "streamQuality": "sq" }))
         .await;
+    eventually("cache pref follows sq", || {
+        let cache = cache.clone();
+        async move { cache.requested_quality() == PlaybackQuality::Sq }
+    })
+    .await;
     let t1 = track(601, "Tier Track", "Kavinsky");
     fixture
         .rpc(&cookie, "player.play", json!({ "track": t1 }))
@@ -103,6 +109,11 @@ async fn stream_quality_controls_requested_tier_and_upgrades_cached_track() {
     fixture
         .rpc(&cookie, "settings.patch", json!({ "streamQuality": "hq" }))
         .await;
+    eventually("cache pref follows hq", || {
+        let cache = cache.clone();
+        async move { cache.requested_quality() == PlaybackQuality::Hq }
+    })
+    .await;
     let t2 = track(602, "Second Track", "Kavinsky");
     fixture
         .rpc(&cookie, "player.play", json!({ "track": t2 }))
@@ -115,7 +126,6 @@ async fn stream_quality_controls_requested_tier_and_upgrades_cached_track() {
     fixture
         .rpc(&cookie, "player.play", json!({ "track": t1 }))
         .await;
-    let cache = fixture.host.app().state::<Cache>().clone();
     eventually("cached track upgraded to hq", || {
         let cache = cache.clone();
         let hits = Arc::clone(&seen_streams);

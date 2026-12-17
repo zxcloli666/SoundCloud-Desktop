@@ -9,8 +9,8 @@ use sc_library::{Library, UploadPhase};
 use scd_host::{UI_IMPORT_PLAYLISTS_KEY, UI_TOASTS_KEY, UI_UPLOAD_DIALOG_KEY};
 use serde_json::{Value, json};
 use ui_import_support::{
-    normalized_upload_dialog, start_import_fixture, start_picked_upload, toast_count,
-    wait_upload_phase,
+    latest_toast_id, normalized_upload_dialog, start_import_fixture, start_picked_upload,
+    toast_count, wait_upload_phase,
 };
 
 async fn run_hidden_parity(hide: bool) -> (Value, Value) {
@@ -211,13 +211,19 @@ async fn upload_finished_while_hidden_toasts_once_on_show_and_cancel_cleans_up_w
     .await;
 
     set_surface_and_settle(&fixture, true).await;
+    eventually("hidden cancel toast flushed on show", || async {
+        toast_count(&fixture, "upload.cancelled") >= 1
+    })
+    .await;
+    let prev_cancel_id = latest_toast_id(&fixture, "upload.cancelled").unwrap_or(0);
+
     let id2 = start_picked_upload(&fixture, &cookie, "Second").await;
     wait_upload_phase(&fixture, &id2, UploadPhase::Processing).await;
     fixture
         .rpc(&cookie, "library.upload_cancel", json!({ "id": id2 }))
         .await;
     eventually("cancel toast shown", || async {
-        toast_count(&fixture, "upload.cancelled") == 1
+        latest_toast_id(&fixture, "upload.cancelled").is_some_and(|id| id > prev_cancel_id)
     })
     .await;
 

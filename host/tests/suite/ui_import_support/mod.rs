@@ -146,3 +146,19 @@ pub fn toast_count(fixture: &Fixture, key: &str) -> usize {
             items.iter().filter(|item| item["key"] == key).count()
         })
 }
+
+pub fn latest_toast_id(fixture: &Fixture, key: &str) -> Option<u64> {
+    fixture
+        .host
+        .app()
+        .store()
+        .get(UI_TOASTS_KEY)
+        .and_then(|s| s.value.as_array().cloned())
+        .and_then(|items| {
+            items
+                .iter()
+                .filter(|item| item["key"] == key)
+                .filter_map(|item| item["id"].as_u64())
+                .max()
+        })
+}
