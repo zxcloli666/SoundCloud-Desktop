@@ -201,18 +201,14 @@ async fn storage_relocate_hidden_publishes_zero_and_restores_same_state_on_show(
     })
     .await
     .expect("restarting synced on show");
-    let loc = (*fixture
-        .host
-        .app()
-        .store()
-        .get(scd_storage::SLICE_KEY)
-        .unwrap()
-        .value)
-        .clone();
-    assert_eq!(
-        loc["pendingPath"],
-        picked.join(scd_storage::ROOT_FOLDER).display().to_string()
-    );
+    let expected = picked.join(scd_storage::ROOT_FOLDER).display().to_string();
+    common::wait_slice(
+        &fixture,
+        "storage location synced on show",
+        scd_storage::SLICE_KEY,
+        |v| v["pendingPath"] == expected,
+    )
+    .await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
