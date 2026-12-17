@@ -221,6 +221,8 @@ async fn set_queue_open(app: App, args: ShellOpenArgs) -> Result<ShellState, Rpc
     if args.open {
         app.state::<crate::ui_queue::QueueController>()
             .prepare_open(&app);
+    } else {
+        app.state::<crate::ui_queue::QueueController>().on_close();
     }
     update_rpc(&app, |s| s.queue_open = args.open)
 }
@@ -230,6 +232,8 @@ async fn toggle_queue(app: App, _: ()) -> Result<ShellState, RpcError> {
     if opening {
         app.state::<crate::ui_queue::QueueController>()
             .prepare_open(&app);
+    } else {
+        app.state::<crate::ui_queue::QueueController>().on_close();
     }
     update_rpc(&app, |s| s.queue_open = !s.queue_open)
 }
@@ -243,6 +247,7 @@ async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
         return Ok(app.state::<ShellController>().shell_slice.get());
     }
     let mut closed_shell = false;
+    let mut closed_queue = false;
     let state = app.state::<ShellController>().update_shell(|s| {
         if s.sound_open {
             s.sound_open = false;
@@ -256,8 +261,12 @@ async fn close_overlay(app: App, _: ()) -> Result<ShellState, RpcError> {
         } else if s.queue_open {
             s.queue_open = false;
             closed_shell = true;
+            closed_queue = true;
         }
     });
+    if closed_queue {
+        app.state::<crate::ui_queue::QueueController>().on_close();
+    }
     if !closed_shell {
         crate::ui_register::close_dock_if_open(&app);
     }

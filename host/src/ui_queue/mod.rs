@@ -69,6 +69,11 @@ impl QueueController {
         self.sync(app.store(), app.state::<Player>(), true);
     }
 
+    pub(crate) fn on_close(&self) {
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        guard.played_open = false;
+    }
+
     fn try_begin_wave(&self, store: &Store, player: &Player) -> bool {
         {
             let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
