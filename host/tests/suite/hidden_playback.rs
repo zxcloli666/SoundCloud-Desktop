@@ -24,7 +24,7 @@ use tokio::time::Instant;
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn composed_hidden_playback_keeps_audio_features_alive_with_zero_drawing() {
     let (fixture, server) =
-        start_media_host(&[(1, 31.0), (2, 3.0), (3, 3.0), (4, 20.0)], &[3, 4]).await;
+        start_media_host(&[(1, 31.0), (2, 2.0), (3, 2.0), (4, 20.0)], &[3, 4]).await;
     let cookie = fixture.login().await;
     let app = fixture.host.app().clone();
     let (player, engine) = (app.state::<Player>().clone(), app.state::<Engine>().clone());
@@ -56,8 +56,9 @@ async fn composed_hidden_playback_keeps_audio_features_alive_with_zero_drawing()
 
     let (visual_changes, counter_task) = spawn_visual_counter(&app);
     engine.set_eq(true, &[0.0; 10], None);
+    player.set_rate(2.0);
     let t1 = track_json(&server.base, 1, 31.0);
-    let t2 = track_json(&server.base, 2, 3.0);
+    let t2 = track_json(&server.base, 2, 2.0);
     fixture
         .rpc(
             &cookie,
@@ -65,9 +66,9 @@ async fn composed_hidden_playback_keeps_audio_features_alive_with_zero_drawing()
             json!({ "track": t1, "queue": [track_json(&server.base, 1, 31.0), t2] }),
         )
         .await;
-    eventually("track 1 audio cached", || {
-        let cache = cache.clone();
-        async move { cache.is_cached(&urn(1)) }
+    eventually("track 1 audio cached and playing", || {
+        let (cache, engine) = (cache.clone(), engine.clone());
+        async move { cache.is_cached(&urn(1)) && engine.is_playing() }
     })
     .await;
     fixture
@@ -90,7 +91,7 @@ async fn composed_hidden_playback_keeps_audio_features_alive_with_zero_drawing()
     assert!(cache.is_pinned(&urn(1)));
     assert!(!engine.spectrum_running());
 
-    player.seek(28.0);
+    player.seek(29.2);
     eventually("crossfade to track 2", || {
         let player = player.clone();
         async move { player.current().is_some_and(|t| t.id == 2) }
@@ -112,7 +113,7 @@ async fn composed_hidden_playback_keeps_audio_features_alive_with_zero_drawing()
         async move { video.cache().cached_name(&url).is_some() }
     })
     .await;
-    player.sleep_for(Duration::from_millis(800));
+    player.sleep_for(Duration::from_millis(250));
     eventually("sleep timer pauses playback", || {
         let (player, engine) = (player.clone(), engine.clone());
         async move { !player.now().playing && !engine.is_playing() }
@@ -132,10 +133,11 @@ async fn composed_hidden_playback_keeps_audio_features_alive_with_zero_drawing()
     assert_eq!(server.count_prefix("/lyrics/"), 0);
     assert!(server.count_prefix("/video/") >= 1);
     assert!(!engine.spectrum_running());
-    assert_silent(&mut main, Duration::from_millis(150)).await;
+    assert_silent(&mut main, Duration::from_millis(100)).await;
     counter_task.abort();
 
     let video_hits_before_show = server.count_prefix("/video/");
+    player.reset_rate();
     player.resume();
     show_main(&fixture, &mut main).await;
     assert_eq!(next(&mut main).await["type"], "snapshot");

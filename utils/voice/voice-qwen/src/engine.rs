@@ -72,6 +72,7 @@ pub struct Engine {
     rate: u32,
     device: String,
     last: u32,
+    stall: Duration,
 }
 
 impl Engine {
@@ -110,6 +111,7 @@ impl Engine {
             rate: 0,
             device: String::new(),
             last: 0,
+            stall: STALL,
         };
         match engine.frames.recv_timeout(READY) {
             Ok(frame) if frame.kind == wire::READY => {
@@ -136,6 +138,11 @@ impl Engine {
         &self.device
     }
 
+    pub fn with_stall(mut self, stall: Duration) -> Self {
+        self.stall = stall;
+        self
+    }
+
     pub fn say(&mut self, request: &Request, sink: &mut dyn Sink) -> Result<(), Error> {
         self.last += 1;
         let id = self.last;
@@ -159,7 +166,7 @@ impl Engine {
             }
             let frame = match self.frames.recv_timeout(POLL) {
                 Ok(frame) => frame,
-                Err(RecvTimeoutError::Timeout) if heard.elapsed() < STALL => continue,
+                Err(RecvTimeoutError::Timeout) if heard.elapsed() < self.stall => continue,
                 Err(_) => return Err(self.stopped()),
             };
             heard = Instant::now();

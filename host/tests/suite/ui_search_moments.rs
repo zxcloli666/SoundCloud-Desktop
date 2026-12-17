@@ -2,10 +2,13 @@ use crate::common;
 
 use std::time::Duration;
 
+use common::{flush_host, set_surface_and_settle, wait_slice};
 use sc_api::testing::{Hit, Reply, Server, endpoints};
 use sc_app::Change;
+use sc_player::{PREVIEW_ENDED_EVENT, PlayerPreviewEnded, PlayerPreviewKind};
 use scd_host::UI_SEARCH_MOMENTS_KEY;
 use serde_json::{Value, json};
+use tokio::sync::broadcast::error::RecvError;
 
 const WAIT: Duration = Duration::from_secs(15);
 
@@ -43,25 +46,26 @@ fn moments_search_answer(hit: &Hit) -> Reply {
     Reply::json(200, &body.to_string())
 }
 
-async fn wait_slice(
-    fixture: &common::Fixture,
-    label: &str,
-    key: &'static str,
-    pred: impl Fn(&Value) -> bool + Copy,
-) -> Value {
-    let store = fixture.host.app().store().clone();
+async fn wait_preview_ended(events: &mut tokio::sync::broadcast::Receiver<Change>, urn: &str) {
     tokio::time::timeout(WAIT, async {
         loop {
-            if let Some(slice) = store.get(key)
-                && pred(&slice.value)
-            {
-                return (*slice.value).clone();
+            match events.recv().await {
+                Ok(Change::Event(ev)) if ev.name.as_ref() == PREVIEW_ENDED_EVENT => {
+                    if let Ok(ended) =
+                        serde_json::from_value::<PlayerPreviewEnded>((*ev.payload).clone())
+                        && ended.kind == PlayerPreviewKind::Moment
+                        && ended.urn == urn
+                    {
+                        return;
+                    }
+                }
+                Ok(_) | Err(RecvError::Lagged(_)) => {}
+                Err(RecvError::Closed) => panic!("event bus closed waiting for {urn}"),
             }
-            tokio::time::sleep(Duration::from_millis(20)).await;
         }
     })
     .await
-    .unwrap_or_else(|_| panic!("timed out waiting for {label}"))
+    .unwrap_or_else(|_| panic!("timed out waiting for preview end of {urn}"));
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -122,18 +126,12 @@ async fn search_moments_auto_advances_on_preview_end_and_skips_hidden_publishes(
     assert!(step_publishes.windows(2).all(|pair| pair[0] != pair[1]));
     assert!(step_publishes.contains(&Some(1)));
 
-    fixture.host.set_surface("main", false);
-    tokio::time::timeout(WAIT, async {
-        while fixture.host.app().drawing() {
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
-    })
-    .await
-    .expect("surface hidden");
-    tokio::time::sleep(Duration::from_millis(40)).await;
+    let mut events = fixture.host.app().store().bus().subscribe();
+    set_surface_and_settle(&fixture, false).await;
     let mut hidden_rx = fixture.host.app().store().bus().subscribe();
 
-    tokio::time::sleep(Duration::from_millis(900)).await;
+    wait_preview_ended(&mut events, "soundcloud:tracks:11").await;
+    flush_host(&fixture).await;
     let mut hidden_publishes = 0usize;
     while let Ok(msg) = hidden_rx.try_recv() {
         if let Change::Slice(slice) = msg

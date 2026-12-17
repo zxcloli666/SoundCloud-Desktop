@@ -4,22 +4,38 @@ use crate::css_token_types::{
 };
 
 pub fn tokenize(css: &str) -> Scan<'_> {
+    tokenize_inner(css).0
+}
+
+#[cfg(test)]
+pub(crate) fn tokenize_work(css: &str) -> (Scan<'_>, usize) {
+    tokenize_inner(css)
+}
+
+fn tokenize_inner(css: &str) -> (Scan<'_>, usize) {
     let map = TextMap::new(css);
     let mut lexer = Lexer {
         css,
         bytes: css.as_bytes(),
         map: &map,
         pos: 0,
+        steps: 0,
         tokens: Vec::new(),
         problems: Vec::new(),
     };
     lexer.run();
-    Scan {
-        tokens: lexer.tokens,
-        problems: lexer.problems,
-        source: css,
-        map,
-    }
+    let tokens = lexer.tokens;
+    let problems = lexer.problems;
+    let steps = lexer.steps;
+    (
+        Scan {
+            tokens,
+            problems,
+            source: css,
+            map,
+        },
+        steps,
+    )
 }
 
 pub(crate) struct Lexer<'a> {
@@ -27,6 +43,7 @@ pub(crate) struct Lexer<'a> {
     pub(crate) bytes: &'a [u8],
     pub(crate) map: &'a TextMap,
     pub(crate) pos: usize,
+    pub(crate) steps: usize,
     pub(crate) tokens: Vec<Token>,
     pub(crate) problems: Vec<Problem>,
 }
@@ -34,6 +51,7 @@ pub(crate) struct Lexer<'a> {
 impl Lexer<'_> {
     fn run(&mut self) {
         loop {
+            self.steps += 1;
             self.skip_comments();
             if self.pos >= self.bytes.len() {
                 break;
@@ -105,6 +123,7 @@ impl Lexer<'_> {
     pub(crate) fn advance_char(&mut self) -> Option<char> {
         let ch = self.css.get(self.pos..)?.chars().next()?;
         self.pos += ch.len_utf8();
+        self.steps += 1;
         Some(if ch == '\0' { '\u{fffd}' } else { ch })
     }
 

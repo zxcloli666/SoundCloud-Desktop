@@ -17,6 +17,7 @@ on:
       - 'rust-toolchain.toml'
       - '.cargo/**'
       - '.config/nextest.toml'
+      - 'scripts/ci-layers.sh'
       - 'scripts/ci-mtime.sh'
       - 'scripts/ci-prune.sh'
       - 'scripts/ci-run-built-test.sh'
@@ -42,6 +43,7 @@ on:
       - 'rust-toolchain.toml'
       - '.cargo/**'
       - '.config/nextest.toml'
+      - 'scripts/ci-layers.sh'
       - 'scripts/ci-mtime.sh'
       - 'scripts/ci-prune.sh'
       - 'scripts/ci-run-built-test.sh'
@@ -125,6 +127,144 @@ jobs:
       - name: Lint and CSS prefixes
         run: pnpm check
 
+  lint-shell:
+    name: Lint and shell ${{ matrix.os }}
+    needs: [changes, frontend]
+    if: always() && needs.changes.result == 'success' && needs.changes.outputs.rust == 'true' && (needs.frontend.result == 'success' || needs.frontend.result == 'skipped')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            runner: ubuntu-22.04
+            cache: lint-shell-linux
+          - os: macos
+            runner: macos-26-intel
+            cache: lint-shell-macos
+          - os: windows
+            runner: windows-latest
+            cache: lint-shell-windows
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download UI dist
+        if: needs.frontend.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: ui-dist
+          path: ui/dist
+
+      - name: System packages
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/apt-packages
+        with:
+          packages: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev ffmpeg libasound2-dev libopus-dev cmake clang libclang-dev pkg-config xvfb xauth dbus dbus-x11 gnome-keyring xdg-utils desktop-file-utils pulseaudio pulseaudio-utils
+          save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+      - name: Restore Homebrew opus cache
+        if: runner.os == 'macOS'
+        id: brew-opus
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/Library/Caches/Homebrew
+            /usr/local/Cellar/opus
+            /usr/local/opt/opus
+            /usr/local/lib/pkgconfig/opus.pc
+            /usr/local/include/opus
+            /usr/local/lib/libopus*
+          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v1
+
+      - name: System packages
+        if: runner.os == 'macOS'
+        run: |
+          if ! pkg-config --exists opus 2>/dev/null; then
+            brew install opus
+          fi
+
+      - name: Save Homebrew opus cache
+        if: runner.os == 'macOS' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.brew-opus.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/Library/Caches/Homebrew
+            /usr/local/Cellar/opus
+            /usr/local/opt/opus
+            /usr/local/lib/pkgconfig/opus.pc
+            /usr/local/include/opus
+            /usr/local/lib/libopus*
+          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v1
+
+      - name: Toolchain
+        run: bash scripts/ci-toolchain.sh
+
+      - name: Restore cargo cache
+        id: cargo-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'utils/voice/Cargo.lock', 'utils/pay-card/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Restore targets
+        uses: ./.github/actions/target-cache
+        with:
+          mode: restore
+          name: ${{ matrix.cache }}
+
+      - name: Check sherpa-onnx native libraries
+        run: |
+          if [ ! -d target/sherpa-onnx-prebuilt ]; then
+            rm -rf target/debug/build/sherpa-onnx-sys-* target/debug/.fingerprint/sherpa-onnx-sys-*
+          fi
+          : > "$RUNNER_TEMP/build.json"
+
+      - name: Format
+        if: runner.os == 'Linux'
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        id: clippy
+        run: cargo clippy --workspace --all-targets --locked --message-format=json-render-diagnostics -- -D warnings >> "$RUNNER_TEMP/build.json"
+
+      - name: Native shell binary
+        id: native
+        run: cargo build --locked -p scd-shell-native --bin soundcloud-desktop --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
+
+      - name: Stamp
+        if: always()
+        env:
+          BUILD: ${{ (steps.clippy.outcome == 'success' && steps.native.outcome == 'success') && 'success' || 'failure' }}
+        run: bash scripts/ci-mtime.sh stamp "$BUILD"
+
+      - name: Save cargo cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'utils/voice/Cargo.lock', 'utils/pay-card/Cargo.lock') }}
+
+      - name: Save targets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: ./.github/actions/target-cache
+        with:
+          mode: save
+          name: ${{ matrix.cache }}
+
   rust:
     name: Rust ${{ matrix.os }}
     needs: [changes, frontend]
@@ -166,9 +306,40 @@ jobs:
           packages: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev ffmpeg libasound2-dev libopus-dev cmake clang libclang-dev pkg-config xvfb xauth dbus dbus-x11 gnome-keyring xdg-utils desktop-file-utils pulseaudio pulseaudio-utils
           save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
+      - name: Restore Homebrew opus cache
+        if: runner.os == 'macOS'
+        id: brew-opus
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/Library/Caches/Homebrew
+            /usr/local/Cellar/opus
+            /usr/local/opt/opus
+            /usr/local/lib/pkgconfig/opus.pc
+            /usr/local/include/opus
+            /usr/local/lib/libopus*
+          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v1
+
       - name: System packages
         if: runner.os == 'macOS'
-        run: brew install opus
+        run: |
+          if ! pkg-config --exists opus 2>/dev/null; then
+            brew install opus
+          fi
+
+      - name: Save Homebrew opus cache
+        if: runner.os == 'macOS' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.brew-opus.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/Library/Caches/Homebrew
+            /usr/local/Cellar/opus
+            /usr/local/opt/opus
+            /usr/local/lib/pkgconfig/opus.pc
+            /usr/local/include/opus
+            /usr/local/lib/libopus*
+          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v1
 
       - name: Toolchain
         run: bash scripts/ci-toolchain.sh
@@ -177,11 +348,23 @@ jobs:
         with:
           tool: nextest
 
+      - name: Restore cargo cache
+        id: cargo-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'utils/voice/Cargo.lock', 'utils/pay-card/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
       - name: Restore targets
         uses: ./.github/actions/target-cache
         with:
           mode: restore
           name: ${{ matrix.cache }}
+          lock: Cargo.lock utils/pay-card/Cargo.lock
 
       - name: Check sherpa-onnx native libraries
         run: |
@@ -190,19 +373,25 @@ jobs:
           fi
           : > "$RUNNER_TEMP/build.json"
 
-      - name: Format
-        if: runner.os == 'Linux'
-        run: cargo fmt --all --check
-
-      - name: Clippy
-        id: clippy
-        run: cargo clippy --workspace --all-targets --locked --message-format=json-render-diagnostics -- -D warnings >> "$RUNNER_TEMP/build.json"
-
       - name: Build tests
         id: build
         run: cargo test --workspace --locked --no-run --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
 
+      - name: Stamp
+        if: always()
+        env:
+          BUILD: ${{ steps.build.outcome }}
+        run: bash scripts/ci-mtime.sh stamp "$BUILD"
+
+      - name: Restore voice test models
+        id: voice-models
+        uses: actions/cache/restore@v4
+        with:
+          path: utils/voice/.cache/store
+          key: voice-models-${{ hashFiles('utils/voice/voice-models/manifest.json') }}
+
       - name: Voice test models
+        if: steps.voice-models.outputs.cache-hit != 'true'
         working-directory: utils/voice
         run: |
           set -euo pipefail
@@ -215,6 +404,14 @@ jobs:
             mv ".cache/fetched/$id" ".cache/store/$id/$ver"
           done
           rm -rf .cache/fetched
+
+      - name: Save voice test models
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.voice-models.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: utils/voice/.cache/store
+          key: voice-models-${{ hashFiles('utils/voice/voice-models/manifest.json') }}
 
       - name: Tests
         timeout-minutes: 30
@@ -229,16 +426,6 @@ jobs:
             bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-surface macos_canvas_input
             bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-surface macos_pinning_and_input
           fi
-
-      - name: Native shell binary
-        id: native
-        run: cargo build --locked -p scd-shell-native --bin soundcloud-desktop --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
-
-      - name: Stamp
-        if: always()
-        env:
-          BUILD: ${{ (steps.clippy.outcome == 'success' && steps.build.outcome == 'success' && steps.native.outcome == 'success') && 'success' || 'failure' }}
-        run: bash scripts/ci-mtime.sh stamp "$BUILD"
 
       - name: Pay card
         working-directory: utils/pay-card
@@ -290,12 +477,23 @@ jobs:
           SC_TS_OUT="$PWD/ui/src/core/gen" bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-host export_ts --quiet
           git diff --exit-code ui/src/core/gen
 
+      - name: Save cargo cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'utils/voice/Cargo.lock', 'utils/pay-card/Cargo.lock') }}
+
       - name: Save targets
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: ./.github/actions/target-cache
         with:
           mode: save
           name: ${{ matrix.cache }}
+          lock: Cargo.lock utils/pay-card/Cargo.lock
 
   voice:
     name: Voice crates
@@ -325,6 +523,18 @@ jobs:
         with:
           tool: nextest
 
+      - name: Restore cargo cache
+        id: cargo-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-voice-cargo-${{ hashFiles('utils/voice/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-voice-cargo-
+            ${{ runner.os }}-cargo-
+
       - name: Restore targets
         uses: ./.github/actions/target-cache
         with:
@@ -332,6 +542,7 @@ jobs:
           name: voice
           target: utils/voice/target
           lock: utils/voice/Cargo.lock
+          layout: voice
 
       - name: Check sherpa-onnx native libraries
         run: |
@@ -358,7 +569,15 @@ jobs:
           BUILD: ${{ (steps.clippy.outcome == 'success' && steps.build.outcome == 'success') && 'success' || 'failure' }}
         run: bash scripts/ci-mtime.sh stamp "$BUILD"
 
+      - name: Restore voice test models
+        id: voice-models
+        uses: actions/cache/restore@v4
+        with:
+          path: utils/voice/.cache/store
+          key: voice-models-${{ hashFiles('utils/voice/voice-models/manifest.json') }}
+
       - name: Voice test models
+        if: steps.voice-models.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           models=(silero-vad sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16)
@@ -371,9 +590,27 @@ jobs:
           done
           rm -rf .cache/fetched
 
+      - name: Save voice test models
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.voice-models.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: utils/voice/.cache/store
+          key: voice-models-${{ hashFiles('utils/voice/voice-models/manifest.json') }}
+
       - name: Tests
         timeout-minutes: 30
         run: cargo nextest run --workspace --release --locked --profile ci --no-fail-fast
+
+      - name: Save cargo cache
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-voice-cargo-${{ hashFiles('utils/voice/Cargo.lock') }}
 
       - name: Save targets
         if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
@@ -383,6 +620,7 @@ jobs:
           name: voice
           target: utils/voice/target
           lock: utils/voice/Cargo.lock
+          layout: voice
 
   real-crates:
     name: Real call and decrypt-client crates
@@ -404,6 +642,17 @@ jobs:
       - name: Toolchain
         run: bash scripts/ci-toolchain.sh
 
+      - name: Restore cargo cache
+        id: cargo-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'utils/voice/Cargo.lock', 'utils/pay-card/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
       - name: Restore targets
         uses: ./.github/actions/target-cache
         with:
@@ -421,8 +670,14 @@ jobs:
 
       - name: Real crates
         run: |
+          internal=$(git -C _internal rev-parse HEAD)
           rm -rf utils/call utils/decrypt-client
           mv _internal/call _internal/decrypt-client utils/
+          if [ "$(cat .ci/internal-sha 2>/dev/null || true)" = "$internal" ]; then
+            find utils/call utils/decrypt-client -type f -exec touch -t 200001010000 {} +
+          fi
+          mkdir -p .ci
+          printf '%s' "$internal" > .ci/internal-sha
 
       - name: Check sherpa-onnx native libraries
         run: |
@@ -439,6 +694,16 @@ jobs:
         env:
           BUILD: ${{ steps.build.outcome }}
         run: bash scripts/ci-mtime.sh stamp "$BUILD"
+
+      - name: Save cargo cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'utils/voice/Cargo.lock', 'utils/pay-card/Cargo.lock') }}
 
       - name: Save targets
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

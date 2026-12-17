@@ -1,10 +1,71 @@
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{OnceLock, RwLock};
 use voice_nlu::{Intent, Kind, Names, Variant, fold};
 use voice_resolve::{
     Bare, Boosts, Catalog, Decision, Entity, FixtureCatalog, Lookup, Outcome, Phrase, interpret,
     understand,
 };
+
+const CACHE_SHARDS: usize = 16;
+const PAR_CHUNK: usize = 16;
+
+type CacheKey = (Vec<Variant>, Vec<Kind>);
+
+struct CachedCatalog {
+    inner: FixtureCatalog,
+    shards: Vec<RwLock<HashMap<CacheKey, Vec<Entity>>>>,
+}
+
+impl CachedCatalog {
+    fn new(with_aliases: bool) -> Self {
+        let shards = (0..CACHE_SHARDS)
+            .map(|_| RwLock::new(HashMap::new()))
+            .collect();
+        Self {
+            inner: FixtureCatalog::from_tsv(include_str!("data/catalog.tsv"), with_aliases),
+            shards,
+        }
+    }
+
+    fn shard_for(key: &CacheKey) -> usize {
+        let mut hasher = DefaultHasher::new();
+        key.hash(&mut hasher);
+        (hasher.finish() as usize) % CACHE_SHARDS
+    }
+}
+
+impl Catalog for CachedCatalog {
+    fn candidates(&self, variants: &[Variant], kinds: &[Kind]) -> Vec<Entity> {
+        let key = (variants.to_vec(), kinds.to_vec());
+        let shard = &self.shards[Self::shard_for(&key)];
+        if let Some(hit) = shard.read().unwrap().get(&key) {
+            return hit.clone();
+        }
+        let found = self.inner.candidates(variants, kinds);
+        shard.write().unwrap().insert(key, found.clone());
+        found
+    }
+}
+
+fn catalog_with_aliases() -> &'static CachedCatalog {
+    static CATALOG: OnceLock<CachedCatalog> = OnceLock::new();
+    CATALOG.get_or_init(|| CachedCatalog::new(true))
+}
+
+fn catalog_without_aliases() -> &'static CachedCatalog {
+    static CATALOG: OnceLock<CachedCatalog> = OnceLock::new();
+    CATALOG.get_or_init(|| CachedCatalog::new(false))
+}
+
+fn worker_count(len: usize) -> usize {
+    std::thread::available_parallelism()
+        .map(usize::from)
+        .unwrap_or(1)
+        .min(len.max(1))
+}
 
 struct Row {
     phrase: String,
@@ -53,68 +114,68 @@ struct Set {
     rows: Vec<Row>,
 }
 
-fn sets() -> Vec<Set> {
-    vec![
-        Set {
-            name: "blind",
-            rows: rows(include_str!("data/phrases.tsv")),
-        },
-        Set {
-            name: "dev",
-            rows: [
-                include_str!("data/phrases_dev.tsv"),
-                include_str!("data/phrases_dev2.tsv"),
-                include_str!("data/phrases_dev3.tsv"),
-            ]
-            .iter()
-            .flat_map(|t| rows(t))
-            .collect(),
-        },
-        Set {
-            name: "fresh_r1",
-            rows: rows(include_str!("data/phrases_fresh_r1.tsv")),
-        },
-        Set {
-            name: "fresh_r1b",
-            rows: rows(include_str!("data/phrases_fresh_r1b.tsv")),
-        },
-        Set {
-            name: "skeptic_r1",
-            rows: rows(include_str!("data/phrases_skeptic_r1.tsv")),
-        },
-        Set {
-            name: "skeptic_r1_pass",
-            rows: rows(include_str!("data/phrases_skeptic_r1_pass.tsv")),
-        },
-        Set {
-            name: "fresh_r2",
-            rows: rows(include_str!("data/phrases_fresh_r2.tsv")),
-        },
-        Set {
-            name: "skeptic_r2",
-            rows: rows(include_str!("data/phrases_skeptic_r2.tsv")),
-        },
-        Set {
-            name: "skeptic_r2_pass",
-            rows: rows(include_str!("data/phrases_skeptic_r2_pass.tsv")),
-        },
-    ]
-    .into_iter()
-    .chain(sets_for_both_modes())
-    .collect()
+fn sets() -> &'static [Set] {
+    static SETS: OnceLock<Vec<Set>> = OnceLock::new();
+    SETS.get_or_init(|| {
+        vec![
+            Set {
+                name: "blind",
+                rows: rows(include_str!("data/phrases.tsv")),
+            },
+            Set {
+                name: "dev",
+                rows: [
+                    include_str!("data/phrases_dev.tsv"),
+                    include_str!("data/phrases_dev2.tsv"),
+                    include_str!("data/phrases_dev3.tsv"),
+                ]
+                .iter()
+                .flat_map(|t| rows(t))
+                .collect(),
+            },
+            Set {
+                name: "fresh_r1",
+                rows: rows(include_str!("data/phrases_fresh_r1.tsv")),
+            },
+            Set {
+                name: "fresh_r1b",
+                rows: rows(include_str!("data/phrases_fresh_r1b.tsv")),
+            },
+            Set {
+                name: "skeptic_r1",
+                rows: rows(include_str!("data/phrases_skeptic_r1.tsv")),
+            },
+            Set {
+                name: "skeptic_r1_pass",
+                rows: rows(include_str!("data/phrases_skeptic_r1_pass.tsv")),
+            },
+            Set {
+                name: "fresh_r2",
+                rows: rows(include_str!("data/phrases_fresh_r2.tsv")),
+            },
+            Set {
+                name: "skeptic_r2",
+                rows: rows(include_str!("data/phrases_skeptic_r2.tsv")),
+            },
+            Set {
+                name: "skeptic_r2_pass",
+                rows: rows(include_str!("data/phrases_skeptic_r2_pass.tsv")),
+            },
+            Set {
+                name: "skeptic_r3_pass",
+                rows: rows(include_str!("data/phrases_skeptic_r3_pass.tsv")),
+            },
+            Set {
+                name: "skeptic_r3b_pass",
+                rows: rows(include_str!("data/phrases_skeptic_r3b_pass.tsv")),
+            },
+        ]
+    })
 }
 
-fn sets_for_both_modes() -> Vec<Set> {
-    vec![
-        Set {
-            name: "skeptic_r3_pass",
-            rows: rows(include_str!("data/phrases_skeptic_r3_pass.tsv")),
-        },
-        Set {
-            name: "skeptic_r3b_pass",
-            rows: rows(include_str!("data/phrases_skeptic_r3b_pass.tsv")),
-        },
-    ]
+fn sets_for_both_modes() -> &'static [Set] {
+    let all = sets();
+    &all[all.len() - 2..]
 }
 
 const VOICE: [&str; 3] = ["Loli", "Лоля", "롤리"];
@@ -231,70 +292,109 @@ fn entity_ok(r: &Row, os: &[Outcome]) -> bool {
     })
 }
 
+fn record_outcome(
+    name: &str,
+    r: &Row,
+    os: &[Outcome],
+    stats: &mut BTreeMap<String, Stat>,
+    failures: &mut Vec<String>,
+) {
+    let s = stats.entry(r.category.clone()).or_default();
+    s.rows += 1;
+    let i_ok = intent_ok(r, os);
+    if i_ok {
+        s.intent_ok += 1;
+    }
+    let mut e_ok = true;
+    if !r.entity.is_empty() {
+        s.entity_rows += 1;
+        e_ok = i_ok && entity_ok(r, os);
+        if e_ok {
+            s.entity_ok += 1;
+        }
+        if os
+            .iter()
+            .any(|o| matches!(o.decision, Some(Decision::Ask { .. })))
+        {
+            s.asks += 1;
+        }
+    }
+    let mut false_act = false;
+    if r.intent == "none"
+        && os.iter().any(|o| o.acts())
+        && !alt_intents(r).contains(&joined(os).as_str())
+    {
+        s.false_acts += 1;
+        false_act = true;
+    }
+    if !i_ok || !e_ok || false_act {
+        let got: Vec<String> = os
+            .iter()
+            .map(|o| {
+                format!(
+                    "{}/{:?}/{}",
+                    o.intent.name(),
+                    o.parsed.number,
+                    top_entity(o).map(|e| e.label()).unwrap_or_default()
+                )
+            })
+            .collect();
+        failures.push(format!(
+            "{} [{}] {:?} want {}/{}/{}/{} got {} norm={:?}",
+            name,
+            r.category,
+            r.phrase,
+            r.intent,
+            r.kind,
+            r.entity,
+            r.number,
+            got.join(" + "),
+            os.first().map(|o| o.parsed.normalized.clone())
+        ));
+    }
+}
+
 fn run(
     name: &str,
     data: &[Row],
-    catalog: &dyn Catalog,
+    catalog: &(dyn Catalog + Sync),
     bare: Bare,
 ) -> (BTreeMap<String, Stat>, Vec<String>) {
-    let mut stats: BTreeMap<String, Stat> = BTreeMap::new();
-    let mut failures = Vec::new();
-    let names = Names::new(&VOICE);
-    for r in data.iter().filter(|r| r.runs_with(bare)) {
-        let os = interpret(&r.phrase, catalog, &Boosts::none(), bare, &names);
-        let s = stats.entry(r.category.clone()).or_default();
-        s.rows += 1;
-        let i_ok = intent_ok(r, &os);
-        if i_ok {
-            s.intent_ok += 1;
-        }
-        let mut e_ok = true;
-        if !r.entity.is_empty() {
-            s.entity_rows += 1;
-            e_ok = i_ok && entity_ok(r, &os);
-            if e_ok {
-                s.entity_ok += 1;
-            }
-            if os
-                .iter()
-                .any(|o| matches!(o.decision, Some(Decision::Ask { .. })))
-            {
-                s.asks += 1;
-            }
-        }
-        let mut false_act = false;
-        if r.intent == "none"
-            && os.iter().any(|o| o.acts())
-            && !alt_intents(r).contains(&joined(&os).as_str())
-        {
-            s.false_acts += 1;
-            false_act = true;
-        }
-        if !i_ok || !e_ok || false_act {
-            let got: Vec<String> = os
-                .iter()
-                .map(|o| {
-                    format!(
-                        "{}/{:?}/{}",
-                        o.intent.name(),
-                        o.parsed.number,
-                        top_entity(o).map(|e| e.label()).unwrap_or_default()
-                    )
+    let active: Vec<&Row> = data.iter().filter(|r| r.runs_with(bare)).collect();
+    let workers = worker_count(active.len());
+    let next = AtomicUsize::new(0);
+    let partials: Vec<(BTreeMap<String, Stat>, Vec<String>)> = std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..workers)
+            .map(|_| {
+                let active = &active;
+                let next = &next;
+                scope.spawn(move || {
+                    let mut stats = BTreeMap::new();
+                    let mut failures = Vec::new();
+                    let names = Names::new(&VOICE);
+                    let boosts = Boosts::none();
+                    loop {
+                        let start = next.fetch_add(PAR_CHUNK, Ordering::Relaxed);
+                        if start >= active.len() {
+                            break;
+                        }
+                        let end = (start + PAR_CHUNK).min(active.len());
+                        for r in &active[start..end] {
+                            let os = interpret(&r.phrase, catalog, &boosts, bare, &names);
+                            record_outcome(name, r, &os, &mut stats, &mut failures);
+                        }
+                    }
+                    (stats, failures)
                 })
-                .collect();
-            failures.push(format!(
-                "{} [{}] {:?} want {}/{}/{}/{} got {} norm={:?}",
-                name,
-                r.category,
-                r.phrase,
-                r.intent,
-                r.kind,
-                r.entity,
-                r.number,
-                got.join(" + "),
-                os.first().map(|o| o.parsed.normalized.clone())
-            ));
-        }
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().unwrap()).collect()
+    });
+    let mut stats = BTreeMap::new();
+    let mut failures = Vec::new();
+    for (part_stats, part_failures) in partials {
+        merge(&mut stats, &part_stats);
+        failures.extend(part_failures);
     }
     (stats, failures)
 }
@@ -377,12 +477,12 @@ fn merge(into: &mut BTreeMap<String, Stat>, from: &BTreeMap<String, Stat>) {
 
 #[test]
 fn targets_with_aliases() {
-    let catalog = FixtureCatalog::from_tsv(include_str!("data/catalog.tsv"), true);
+    let catalog = catalog_with_aliases();
     let mut union = BTreeMap::new();
     let mut bad = Vec::new();
     let mut failures = Vec::new();
     for set in sets() {
-        let (stats, f) = run(set.name, &set.rows, &catalog, Bare::Popular);
+        let (stats, f) = run(set.name, &set.rows, catalog, Bare::Popular);
         println!("set {}\n{}", set.name, report(&stats));
         bad.extend(check(set.name, &stats));
         merge(&mut union, &stats);
@@ -398,12 +498,12 @@ fn targets_with_aliases() {
 
 #[test]
 fn targets_with_the_chat_on() {
-    let catalog = FixtureCatalog::from_tsv(include_str!("data/catalog.tsv"), true);
+    let catalog = catalog_with_aliases();
     let mut union = BTreeMap::new();
     let mut bad = Vec::new();
     let mut failures = Vec::new();
     for set in sets_for_both_modes() {
-        let (stats, f) = run(set.name, &set.rows, &catalog, Bare::Certain);
+        let (stats, f) = run(set.name, &set.rows, catalog, Bare::Certain);
         println!("chat on, set {}\n{}", set.name, report(&stats));
         bad.extend(check(set.name, &stats));
         merge(&mut union, &stats);
@@ -419,7 +519,7 @@ fn targets_with_the_chat_on() {
 const WELL_KNOWN: u64 = 1_800_000;
 
 struct EndsEarly<'a> {
-    rows: &'a FixtureCatalog,
+    rows: &'a (dyn Catalog + Sync),
 }
 
 impl Catalog for EndsEarly<'_> {
@@ -467,8 +567,9 @@ impl Catalog for EndsEarly<'_> {
 
 #[test]
 fn targets_when_a_lookup_ends_at_a_name_found_exactly() {
-    let rows = FixtureCatalog::from_tsv(include_str!("data/catalog.tsv"), true);
-    let catalog = EndsEarly { rows: &rows };
+    let catalog = EndsEarly {
+        rows: catalog_with_aliases(),
+    };
     let mut union = BTreeMap::new();
     let mut failures = Vec::new();
     for set in sets() {
@@ -486,11 +587,11 @@ fn targets_when_a_lookup_ends_at_a_name_found_exactly() {
 
 #[test]
 fn targets_without_catalog_aliases() {
-    let catalog = FixtureCatalog::from_tsv(include_str!("data/catalog.tsv"), false);
+    let catalog = catalog_without_aliases();
     let mut union = BTreeMap::new();
     let mut failures = Vec::new();
     for set in sets() {
-        let (stats, f) = run(set.name, &set.rows, &catalog, Bare::Popular);
+        let (stats, f) = run(set.name, &set.rows, catalog, Bare::Popular);
         merge(&mut union, &stats);
         failures.extend(f);
     }
@@ -531,46 +632,84 @@ fn understood(os: &[Outcome]) -> Vec<String> {
 
 #[test]
 fn leaving_names_alone_unsure_names_and_partial_names_to_the_listener_changes_nothing_else() {
-    let catalog = FixtureCatalog::from_tsv(include_str!("data/catalog.tsv"), true);
+    let catalog = catalog_with_aliases();
+    let work: Vec<(&'static str, &Row)> = sets()
+        .iter()
+        .flat_map(|set| set.rows.iter().map(move |row| (set.name, row)))
+        .collect();
+    let workers = worker_count(work.len());
+    let next = AtomicUsize::new(0);
+    let partials: Vec<(BTreeMap<String, Stat>, Vec<String>)> = std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..workers)
+            .map(|_| {
+                let work = &work;
+                let next = &next;
+                scope.spawn(move || {
+                    let mut stats = BTreeMap::new();
+                    let mut ignored = Vec::new();
+                    let mut left = Vec::new();
+                    let names = Names::new(&VOICE);
+                    let boosts = Boosts::none();
+                    loop {
+                        let start = next.fetch_add(PAR_CHUNK, Ordering::Relaxed);
+                        if start >= work.len() {
+                            break;
+                        }
+                        let end = (start + PAR_CHUNK).min(work.len());
+                        for &(set_name, row) in &work[start..end] {
+                            let phrase = Phrase::read(&row.phrase, &names);
+                            let popular = understand(&phrase, catalog, &boosts, Bare::Popular);
+                            let certain = understand(&phrase, catalog, &boosts, Bare::Certain);
+                            if row.runs_with(Bare::Certain) {
+                                record_outcome(set_name, row, &certain, &mut stats, &mut ignored);
+                            }
+                            for o in certain.iter().filter(|o| named_alone(o)) {
+                                assert!(o.acts(), "{} plays {:?}", row.phrase, o.decision);
+                            }
+                            for o in &popular {
+                                assert!(o.candidates.is_empty(), "{}", row.phrase);
+                            }
+                            if let [only] = certain.as_slice() {
+                                assert!(!unsure(only), "{} has {:?}", row.phrase, only.decision);
+                            }
+                            let unsure_alone = matches!(popular.as_slice(), [only] if unsure(only));
+                            if let ([was], [now]) = (popular.as_slice(), certain.as_slice())
+                                && (unsure(was) || partly_named(was))
+                            {
+                                assert_eq!(now.intent, Intent::None, "{}", row.phrase);
+                                assert!(
+                                    !asked(was) || !now.candidates.is_empty(),
+                                    "{}",
+                                    row.phrase
+                                );
+                                assert!(
+                                    !partly_named(was) || top_entity(now) == top_entity(was),
+                                    "{}",
+                                    row.phrase
+                                );
+                            }
+                            if understood(&popular) == understood(&certain) {
+                                continue;
+                            }
+                            let partly_alone =
+                                matches!(popular.as_slice(), [only] if partly_named(only));
+                            let differs =
+                                unsure_alone || partly_alone || popular.iter().any(named_alone);
+                            assert!(differs, "{}", row.phrase);
+                            left.push(format!("{set_name} [{}] {:?}", row.category, row.phrase));
+                        }
+                    }
+                    (stats, left)
+                })
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().unwrap()).collect()
+    });
     let mut union = BTreeMap::new();
     let mut left = Vec::new();
-    let names = Names::new(&VOICE);
-    for set in sets() {
-        let (stats, _) = run(set.name, &set.rows, &catalog, Bare::Certain);
-        merge(&mut union, &stats);
-        for row in &set.rows {
-            let read = |bare| interpret(&row.phrase, &catalog, &Boosts::none(), bare, &names);
-            let popular = read(Bare::Popular);
-            let certain = read(Bare::Certain);
-            for o in certain.iter().filter(|o| named_alone(o)) {
-                assert!(o.acts(), "{} plays {:?}", row.phrase, o.decision);
-            }
-            for o in &popular {
-                assert!(o.candidates.is_empty(), "{}", row.phrase);
-            }
-            if let [only] = certain.as_slice() {
-                assert!(!unsure(only), "{} has {:?}", row.phrase, only.decision);
-            }
-            let unsure_alone = matches!(popular.as_slice(), [only] if unsure(only));
-            if let ([was], [now]) = (popular.as_slice(), certain.as_slice())
-                && (unsure(was) || partly_named(was))
-            {
-                assert_eq!(now.intent, Intent::None, "{}", row.phrase);
-                assert!(!asked(was) || !now.candidates.is_empty(), "{}", row.phrase);
-                assert!(
-                    !partly_named(was) || top_entity(now) == top_entity(was),
-                    "{}",
-                    row.phrase
-                );
-            }
-            if understood(&popular) == understood(&certain) {
-                continue;
-            }
-            let partly_alone = matches!(popular.as_slice(), [only] if partly_named(only));
-            let differs = unsure_alone || partly_alone || popular.iter().any(named_alone);
-            assert!(differs, "{}", row.phrase);
-            left.push(format!("{} [{}] {:?}", set.name, row.category, row.phrase));
-        }
+    for (part_stats, part_left) in partials {
+        merge(&mut union, &part_stats);
+        left.extend(part_left);
     }
     println!(
         "names said alone, unsure names and partial names are left to the listener, all sets\n{}",
@@ -583,7 +722,7 @@ fn leaving_names_alone_unsure_names_and_partial_names_to_the_listener_changes_no
 }
 
 struct Watched<'a> {
-    rows: &'a FixtureCatalog,
+    rows: &'a dyn Catalog,
     made: RefCell<Vec<Lookup>>,
 }
 
@@ -599,27 +738,55 @@ impl Catalog for Watched<'_> {
 
 #[test]
 fn every_lookup_of_a_phrase_is_known_before_any_is_made() {
-    let catalog = FixtureCatalog::from_tsv(include_str!("data/catalog.tsv"), true);
-    let names = Names::new(&VOICE);
+    let catalog = catalog_with_aliases();
+    let work: Vec<&Row> = sets().iter().flat_map(|set| set.rows.iter()).collect();
+    let workers = worker_count(work.len());
+    let next = AtomicUsize::new(0);
+    let partials: Vec<(usize, usize, usize, usize)> = std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..workers)
+            .map(|_| {
+                let work = &work;
+                let next = &next;
+                scope.spawn(move || {
+                    let names = Names::new(&VOICE);
+                    let boosts = Boosts::none();
+                    let (mut phrases, mut known, mut made, mut most) = (0, 0, 0, 0);
+                    loop {
+                        let start = next.fetch_add(PAR_CHUNK, Ordering::Relaxed);
+                        if start >= work.len() {
+                            break;
+                        }
+                        let end = (start + PAR_CHUNK).min(work.len());
+                        for row in &work[start..end] {
+                            let phrase = Phrase::read(&row.phrase, &names);
+                            let ahead = phrase.lookups();
+                            let watched = Watched {
+                                rows: catalog,
+                                made: RefCell::default(),
+                            };
+                            understand(&phrase, &watched, &boosts, Bare::Certain);
+                            let asked = watched.made.into_inner();
+                            for lookup in &asked {
+                                assert!(ahead.contains(lookup), "{} looks up more", row.phrase);
+                            }
+                            phrases += 1;
+                            known += ahead.len();
+                            made += asked.len();
+                            most = most.max(ahead.len());
+                        }
+                    }
+                    (phrases, known, made, most)
+                })
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().unwrap()).collect()
+    });
     let (mut phrases, mut known, mut made, mut most) = (0, 0, 0, 0);
-    for set in sets() {
-        for row in &set.rows {
-            let phrase = Phrase::read(&row.phrase, &names);
-            let ahead = phrase.lookups();
-            let watched = Watched {
-                rows: &catalog,
-                made: RefCell::default(),
-            };
-            understand(&phrase, &watched, &Boosts::none(), Bare::Certain);
-            let asked = watched.made.into_inner();
-            for lookup in &asked {
-                assert!(ahead.contains(lookup), "{} looks up more", row.phrase);
-            }
-            phrases += 1;
-            known += ahead.len();
-            made += asked.len();
-            most = most.max(ahead.len());
-        }
+    for (p, k, m, mx) in partials {
+        phrases += p;
+        known += k;
+        made += m;
+        most = most.max(mx);
     }
     println!("{phrases} phrases: {made} lookups made, {known} known ahead, at most {most}");
 }

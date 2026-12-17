@@ -89,7 +89,7 @@ pub struct TestEnv {
     pub themes: ThemesHandle,
     pub desktop: DesktopSettingsHandle,
     pub clock: SharedFakeClock,
-    _runtime: OwnedRuntime,
+    _runtime: Option<OwnedRuntime>,
     pub dir: TempDir,
 }
 
@@ -117,6 +117,25 @@ impl TestEnv {
         .expect("expected slice update never arrived");
     }
 
+    pub fn build_on(
+        runtime: Handle,
+        raw_base: &str,
+        picker: Option<Arc<dyn FilePicker>>,
+        launch_args: Vec<String>,
+        pre_fill: impl FnOnce(&Path),
+    ) -> Self {
+        let dead_mirror = closed_base();
+        Self::build_inner(
+            Some(runtime),
+            raw_base,
+            &dead_mirror,
+            picker,
+            launch_args,
+            None,
+            pre_fill,
+        )
+    }
+
     pub fn build(
         raw_base: &str,
         picker: Option<Arc<dyn FilePicker>>,
@@ -134,7 +153,8 @@ impl TestEnv {
         launch_args: Vec<String>,
         pre_fill: impl FnOnce(&Path),
     ) -> Self {
-        Self::build_full(
+        Self::build_inner(
+            None,
             raw_base,
             images_upstream,
             picker,
@@ -146,7 +166,8 @@ impl TestEnv {
 
     pub fn build_with_dev_dir(raw_base: &str, dev_dir: PathBuf) -> Self {
         let dead_mirror = closed_base();
-        Self::build_full(
+        Self::build_inner(
+            None,
             raw_base,
             &dead_mirror,
             None,
@@ -156,7 +177,8 @@ impl TestEnv {
         )
     }
 
-    fn build_full(
+    fn build_inner(
+        shared_runtime: Option<Handle>,
         raw_base: &str,
         images_upstream: &str,
         picker: Option<Arc<dyn FilePicker>>,
@@ -168,13 +190,16 @@ impl TestEnv {
         pre_fill(dir.path());
         let data_dir = dir.path().to_path_buf();
         let cache_dir = data_dir.join("cache");
-        let own_runtime = tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(2)
-            .enable_all()
-            .build()
-            .unwrap();
-        let _entered = own_runtime.enter();
-        let runtime = Handle::current();
+        let own_runtime = shared_runtime.is_none().then(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(2)
+                .enable_all()
+                .build()
+                .unwrap()
+        });
+        let runtime =
+            shared_runtime.unwrap_or_else(|| own_runtime.as_ref().unwrap().handle().clone());
+        let _entered = runtime.enter();
         let ports = Ports {
             window: Arc::new(NoWindow),
             opener: Arc::new(NoOpener),
@@ -189,7 +214,7 @@ impl TestEnv {
             runtime.clone(),
             ports,
         );
-        let store = Store::new(data_dir.join("state"), runtime);
+        let store = Store::new(data_dir.join("state"), runtime.clone());
         let keychain = scd_keychain::register(
             &mut builder,
             KeychainConfig::in_memory(data_dir.join("chat"), data_dir.join("chat/chat.db")),
@@ -235,7 +260,7 @@ impl TestEnv {
             themes,
             desktop,
             clock,
-            _runtime: OwnedRuntime(Some(own_runtime)),
+            _runtime: own_runtime.map(|rt| OwnedRuntime(Some(rt))),
             dir,
         }
     }

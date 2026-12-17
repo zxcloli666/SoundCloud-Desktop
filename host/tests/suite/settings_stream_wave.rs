@@ -2,14 +2,14 @@ use crate::common;
 
 use std::sync::{Arc, Mutex};
 
-use common::eventually;
+use common::{eventually, wait_slice};
 use sc_api::testing::{Reply, Server, endpoints};
 use sc_cache::Cache;
 use scd_host::{UI_HOME_SHELF_KEY, UI_HOME_WAVE_KEY};
 use serde_json::{Value, json};
 
 fn ascii_wav() -> String {
-    let samples: u32 = 98_048;
+    let samples: u32 = 16_400;
     let mut bytes = b"RIFF".to_vec();
     bytes.extend((36 + samples).to_le_bytes());
     bytes.extend(b"WAVEfmt ");
@@ -35,19 +35,6 @@ fn track(id: u64, title: &str, artist: &str) -> Value {
         "user": { "id": 11, "urn": "soundcloud:users:11", "username": artist },
         "scd_meta": { "storage_quality": "hq" }
     })
-}
-
-async fn wait_slice(
-    fixture: &common::Fixture,
-    label: &str,
-    key: &'static str,
-    pred: impl Fn(&Value) -> bool + Copy,
-) {
-    eventually(label, || {
-        let store = fixture.host.app().store().clone();
-        async move { store.get(key).is_some_and(|v| pred(&v.value)) }
-    })
-    .await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

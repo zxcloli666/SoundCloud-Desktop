@@ -4,7 +4,9 @@ use std::time::Duration;
 
 use common::eventually;
 use sc_api::testing::{Hit, Reply, Server, endpoints};
+use sc_app::Change;
 use serde_json::{Value, json};
+use tokio::sync::broadcast::error::RecvError;
 
 fn moment_track(id: u64) -> Value {
     let urn = format!("soundcloud:tracks:{id}");
@@ -63,24 +65,45 @@ fn preview_phase(store: &sc_app::Store) -> String {
 }
 
 async fn stays_idle(store: &sc_app::Store) -> bool {
-    let mut idle = false;
-    for _ in 0..500 {
-        if preview_phase(store) == "idle" {
-            idle = true;
-            break;
+    let mut bus = store.bus().subscribe();
+    let became_idle = tokio::time::timeout(Duration::from_secs(2), async {
+        loop {
+            if preview_phase(store) == "idle" {
+                return true;
+            }
+            match bus.recv().await {
+                Ok(_) | Err(RecvError::Lagged(_)) => {}
+                Err(RecvError::Closed) => return preview_phase(store) == "idle",
+            }
         }
-        tokio::time::sleep(Duration::from_millis(2)).await;
-    }
-    if !idle {
+    })
+    .await
+    .unwrap_or(false);
+    if !became_idle {
         return false;
     }
-    for _ in 0..50 {
-        tokio::time::sleep(Duration::from_millis(2)).await;
-        if preview_phase(store) != "idle" {
-            return false;
+    let stayed = tokio::time::timeout(Duration::from_millis(30), async {
+        loop {
+            match bus.recv().await {
+                Ok(Change::Slice(slice)) if slice.key.as_ref() == sc_player::PREVIEW_KEY => {
+                    if slice.value["phase"].as_str().unwrap_or_default() != "idle" {
+                        return false;
+                    }
+                }
+                Ok(_) | Err(RecvError::Lagged(_)) => {
+                    if preview_phase(store) != "idle" {
+                        return false;
+                    }
+                }
+                Err(RecvError::Closed) => return preview_phase(store) == "idle",
+            }
         }
+    })
+    .await;
+    match stayed {
+        Ok(ok) => ok,
+        Err(_) => preview_phase(store) == "idle",
     }
-    true
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

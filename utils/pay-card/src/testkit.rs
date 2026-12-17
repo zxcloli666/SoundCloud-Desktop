@@ -155,12 +155,29 @@ pub fn sealing_key() -> Value {
     jwe_tests::jwk()
 }
 
-pub fn serials(name: &str) -> SerialStore {
-    let dir: PathBuf = std::env::temp_dir().join(format!("pay-card-{name}-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("serial");
-    let _ = std::fs::remove_file(&path);
-    SerialStore::at(path)
+pub struct TempSerials {
+    store: SerialStore,
+    dir: tempfile::TempDir,
+}
+
+impl TempSerials {
+    pub fn path(&self) -> PathBuf {
+        self.dir.path().join("serial")
+    }
+}
+
+impl std::ops::Deref for TempSerials {
+    type Target = SerialStore;
+
+    fn deref(&self) -> &Self::Target {
+        &self.store
+    }
+}
+
+pub fn serials(_name: &str) -> TempSerials {
+    let dir = tempfile::tempdir().unwrap();
+    let store = SerialStore::at(dir.path().join("serial"));
+    TempSerials { store, dir }
 }
 
 pub fn real(entry: &str) -> Bundle {

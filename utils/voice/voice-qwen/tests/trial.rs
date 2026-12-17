@@ -16,7 +16,7 @@ const BEST: &str = "best";
 
 struct TempPaths {
     paths: Paths,
-    dir: PathBuf,
+    _dir: tempfile::TempDir,
 }
 
 impl std::ops::Deref for TempPaths {
@@ -27,12 +27,6 @@ impl std::ops::Deref for TempPaths {
     }
 }
 
-impl Drop for TempPaths {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.dir);
-    }
-}
-
 fn real() -> Option<TempPaths> {
     let path = |name: &str| std::env::var_os(name).map(PathBuf::from);
     let (program, talker, codec) = (
@@ -40,16 +34,14 @@ fn real() -> Option<TempPaths> {
         path("SCD_QWEN_TALKER")?,
         path("SCD_QWEN_CODEC")?,
     );
-    let dir = std::env::temp_dir().join(format!("voice-qwen-trial-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(&dir).unwrap();
-    std::os::unix::fs::symlink(program, dir.join("scd-qwen")).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    std::os::unix::fs::symlink(program, dir.path().join("scd-qwen")).unwrap();
     let paths = Paths {
-        program: dir.join("scd-qwen"),
+        program: dir.path().join("scd-qwen"),
         talker,
         codec,
     };
-    Some(TempPaths { paths, dir })
+    Some(TempPaths { paths, _dir: dir })
 }
 
 fn trial(speaker: &str) -> Request<'_> {

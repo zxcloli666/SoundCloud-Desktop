@@ -134,17 +134,96 @@ fn first_person(w: &str) -> bool {
     w.ends_with('у') || w.ends_with('ю')
 }
 
+const EDIT_STACK: usize = 64;
+
+fn edit_slice<T: PartialEq>(a: &[T], b: &[T]) -> usize {
+    if a == b {
+        return 0;
+    }
+    let mut stack = [0usize; EDIT_STACK + 1];
+    let mut heap = Vec::new();
+    let row: &mut [usize] = if b.len() <= EDIT_STACK {
+        &mut stack[..=b.len()]
+    } else {
+        heap.resize(b.len() + 1, 0);
+        &mut heap
+    };
+    for (j, slot) in row.iter_mut().enumerate() {
+        *slot = j;
+    }
+    for (i, ai) in a.iter().enumerate() {
+        let mut diag = row[0];
+        row[0] = i + 1;
+        for (j, bj) in b.iter().enumerate() {
+            let prev_up = row[j + 1];
+            let cost = usize::from(ai != bj);
+            let best = (prev_up + 1).min(row[j] + 1).min(diag + cost);
+            diag = prev_up;
+            row[j + 1] = best;
+        }
+    }
+    row[b.len()]
+}
+
+fn edit_slice_bounded<T: PartialEq>(a: &[T], b: &[T], max_d: usize) -> Option<usize> {
+    if a == b {
+        return Some(0);
+    }
+    if a.len().abs_diff(b.len()) > max_d {
+        return None;
+    }
+    let mut stack = [0usize; EDIT_STACK + 1];
+    let mut heap = Vec::new();
+    let row: &mut [usize] = if b.len() <= EDIT_STACK {
+        &mut stack[..=b.len()]
+    } else {
+        heap.resize(b.len() + 1, 0);
+        &mut heap
+    };
+    for (j, slot) in row.iter_mut().enumerate() {
+        *slot = j;
+    }
+    for (i, ai) in a.iter().enumerate() {
+        let mut diag = row[0];
+        row[0] = i + 1;
+        let mut row_min = row[0];
+        for (j, bj) in b.iter().enumerate() {
+            let prev_up = row[j + 1];
+            let cost = usize::from(ai != bj);
+            let best = (prev_up + 1).min(row[j] + 1).min(diag + cost);
+            diag = prev_up;
+            row[j + 1] = best;
+            if best < row_min {
+                row_min = best;
+            }
+        }
+        if row_min > max_d {
+            return None;
+        }
+    }
+    (row[b.len()] <= max_d).then_some(row[b.len()])
+}
+
 pub fn edit_distance(a: &str, b: &str) -> usize {
+    if a == b {
+        return 0;
+    }
+    if a.is_ascii() && b.is_ascii() {
+        return edit_slice(a.as_bytes(), b.as_bytes());
+    }
     let a: Vec<char> = a.chars().collect();
     let b: Vec<char> = b.chars().collect();
-    let mut prev: Vec<usize> = (0..=b.len()).collect();
-    for i in 1..=a.len() {
-        let mut cur = vec![i];
-        for j in 1..=b.len() {
-            let cost = if a[i - 1] == b[j - 1] { 0 } else { 1 };
-            cur.push((prev[j] + 1).min(cur[j - 1] + 1).min(prev[j - 1] + cost));
-        }
-        prev = cur;
+    edit_slice(&a, &b)
+}
+
+pub fn edit_distance_bounded(a: &str, b: &str, max_d: usize) -> Option<usize> {
+    if a == b {
+        return Some(0);
     }
-    prev[b.len()]
+    if a.is_ascii() && b.is_ascii() {
+        return edit_slice_bounded(a.as_bytes(), b.as_bytes(), max_d);
+    }
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    edit_slice_bounded(&a, &b, max_d)
 }

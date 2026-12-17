@@ -68,11 +68,17 @@ fn kind_factor(kind: Kind, hint: Option<Kind>) -> f32 {
 
 pub fn rank(parsed: &Parsed, cands: Vec<Entity>, boosts: &Boosts) -> Vec<Scored> {
     let queries: Vec<QueryKeys> = QueryKeys::list(&parsed.queries);
-    let named_is_missing = names_a_missing_artist(&queries, &cands);
-    let mut out: Vec<Scored> = cands
+    let keyed: Vec<(Entity, Keys)> = cands
         .into_iter()
         .map(|entity| {
             let keys = Keys::new(&entity);
+            (entity, keys)
+        })
+        .collect();
+    let named_is_missing = names_a_missing_artist(&queries, &keyed);
+    let mut out: Vec<Scored> = keyed
+        .into_iter()
+        .map(|(entity, keys)| {
             let (sim, query) = best_match(&keys, &queries);
             let qlen = query.map_or(0, |q| q.text.chars().count());
             let fallback = query.is_some_and(|q| q.fallback);
@@ -188,13 +194,12 @@ fn beside<'a>(whole: &'a str, part: &str) -> Option<&'a str> {
     rest.filter(|rest| !rest.is_empty())
 }
 
-fn names_a_missing_artist(queries: &[QueryKeys], cands: &[Entity]) -> bool {
+fn names_a_missing_artist(queries: &[QueryKeys], keyed: &[(Entity, Keys)]) -> bool {
     let named: Vec<&QueryKeys> = queries.iter().filter(|q| q.names_an_artist()).collect();
     !named.is_empty()
-        && !cands.iter().any(|entity| {
-            let keys = Keys::new(entity);
-            named.iter().any(|q| keys.sim(q) >= NAMED_MIN)
-        })
+        && !keyed
+            .iter()
+            .any(|(_, keys)| named.iter().any(|q| keys.sim(q) >= NAMED_MIN))
 }
 
 pub fn fitting(ranked: Vec<Scored>) -> Vec<Scored> {

@@ -6,10 +6,11 @@ mod server;
 mod sources;
 
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+
+use tempfile::TempDir;
 
 use voice_audio::source::OpenFn;
 use voice_audio::{Capture, RefTap};
@@ -44,9 +45,8 @@ pub struct Rig {
     pub heard: Heard,
     pub phrases: PathBuf,
     pub spoke: Mutex<Vec<Spoke>>,
+    _dirs: Vec<TempDir>,
 }
-
-static RIGS: AtomicUsize = AtomicUsize::new(0);
 
 pub fn timing() -> Timing {
     Timing {
@@ -95,19 +95,26 @@ pub fn rig_speaking(voice: impl Voice + 'static, timing: Timing) -> Rig {
     rig_speaking_on(voice, catalog, timing)
 }
 
+pub fn rig_empty(open: OpenFn, catalog: Arc<dyn Catalog>, timing: Timing) -> Rig {
+    let dir = no_models();
+    rig_with(open, catalog, dir.path().to_path_buf(), timing).keep_dir(dir)
+}
+
 pub fn rig_speaking_on(
     voice: impl Voice + 'static,
     catalog: Arc<dyn Catalog>,
     timing: Timing,
 ) -> Rig {
+    let dir = no_models();
     let rig = rig_of(
         silent(),
         catalog,
-        store(no_models()),
+        store(dir.path().to_path_buf()),
         timing,
         Some(Arc::new(Mutex::new(voice))),
         None,
-    );
+    )
+    .keep_dir(dir);
     let config = Config {
         enabled: true,
         ..Config::default()
@@ -123,8 +130,9 @@ pub fn rig_served(
     timing: Timing,
 ) -> Rig {
     let catalog = Arc::new(FixtureCatalog::from_tsv(CATALOG, true));
-    let store = store(no_models());
-    let rig = rig_of(silent(), catalog, store, timing, local, Some(server));
+    let dir = no_models();
+    let store = store(dir.path().to_path_buf());
+    let rig = rig_of(silent(), catalog, store, timing, local, Some(server)).keep_dir(dir);
     let mut config = Config {
         enabled: true,
         ..Config::default()
@@ -135,14 +143,15 @@ pub fn rig_served(
     rig
 }
 
-pub fn no_models() -> PathBuf {
-    std::env::temp_dir().join("voice-engine-no-models")
+pub fn no_models() -> TempDir {
+    tempfile::tempdir().unwrap()
 }
 
 pub fn rig_server_stt(open: OpenFn, stt: Arc<dyn ListenServer>, config: Config) -> Rig {
     let catalog = Arc::new(FixtureCatalog::from_tsv(CATALOG, true));
-    let store = store(no_models());
-    let rig = rig_of_all(open, catalog, store, timing(), None, None, Some(stt));
+    let dir = no_models();
+    let store = store(dir.path().to_path_buf());
+    let rig = rig_of_all(open, catalog, store, timing(), None, None, Some(stt)).keep_dir(dir);
     rig.engine.send(Command::Apply(Box::new(config)));
     rig
 }
@@ -169,10 +178,8 @@ fn rig_of_all(
 ) -> Rig {
     let calls = Calls::default();
     let heard = Heard::default();
-    let rig = RIGS.fetch_add(1, Ordering::Relaxed);
-    let name = format!("voice-engine-phrases-{}-{rig}", std::process::id());
-    let phrases = std::env::temp_dir().join(name);
-    let _ = std::fs::remove_dir_all(&phrases);
+    let phrases_dir = tempfile::tempdir().unwrap();
+    let phrases = phrases_dir.path().to_path_buf();
     let deps = Deps {
         capture: Capture::with_source(RefTap::new(), open),
         store,
@@ -198,19 +205,23 @@ fn rig_of_all(
         heard,
         phrases,
         spoke: Mutex::default(),
+        _dirs: vec![phrases_dir],
     }
 }
 
 pub fn rig() -> Rig {
-    rig_with(
+    rig_empty(
         silent(),
         Arc::new(FixtureCatalog::from_tsv(CATALOG, true)),
-        no_models(),
         timing(),
     )
 }
 
 impl Rig {
+    pub fn keep_dir(mut self, dir: TempDir) -> Self {
+        self._dirs.push(dir);
+        self
+    }
     pub fn next(&self) -> Event {
         self.quiet_for(Duration::from_secs(20))
             .expect("no event in 20 s")
@@ -307,6 +318,5 @@ impl Rig {
 impl Drop for Rig {
     fn drop(&mut self) {
         self.engine.quit(Duration::from_secs(5));
-        let _ = std::fs::remove_dir_all(&self.phrases);
     }
 }

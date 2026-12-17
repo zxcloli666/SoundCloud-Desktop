@@ -259,7 +259,8 @@ async fn ui_chat_media_hidden_upload_zero_publishes_and_drop_toast() {
     })
     .await;
 
-    let drop_file = std::env::temp_dir().join("ui-chat-media-drop-test.png");
+    let drop_dir = tempfile::tempdir().unwrap();
+    let drop_file = drop_dir.path().join("ui-chat-media-drop-test.png");
     std::fs::write(&drop_file, test_png()).unwrap();
     f.host.drop_paths(vec![drop_file.clone()]);
     until(&f, UI_CHAT_UPLOAD_INDEX_KEY, |u| {

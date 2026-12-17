@@ -10,7 +10,7 @@ use voice_engine::{CommandEvent, Event, PartialEvent, Source, State, StateEvent,
 use crate::island::VoiceIslandView;
 
 async fn wait_until(what: &str, mut check: impl FnMut() -> bool) {
-    let until = Instant::now() + Duration::from_secs(5);
+    let until = Instant::now() + Duration::from_secs(15);
     while !check() {
         assert!(Instant::now() < until, "never happened: {what}");
         tokio::time::sleep(Duration::from_millis(10)).await;

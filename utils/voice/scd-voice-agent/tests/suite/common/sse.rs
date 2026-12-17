@@ -13,6 +13,7 @@ pub const SSE_HEAD: &str =
 #[derive(Clone)]
 pub enum Step {
     Send(String),
+    Sent(Arc<Notify>),
     Wait(Duration),
     Gate(Arc<Notify>),
     Hold(Arc<Notify>),
@@ -127,14 +128,17 @@ async fn serve_conn(
     };
     hits.lock().unwrap().push(req);
     notify.notify_waiters();
-    for step in steps {
+    let mut iter = steps.into_iter();
+    while let Some(step) = iter.next() {
         match step {
             Step::Send(text) => {
                 if socket.write_all(text.as_bytes()).await.is_err() {
+                    notify_pending_holds(iter);
                     return;
                 }
                 let _ = socket.flush().await;
             }
+            Step::Sent(ready) => ready.notify_one(),
             Step::Wait(duration) => tokio::time::sleep(duration).await,
             Step::Gate(gate) => gate.notified().await,
             Step::Hold(closed) => {
@@ -146,6 +150,16 @@ async fn serve_conn(
         }
     }
     let _ = socket.shutdown().await;
+}
+
+fn notify_pending_holds(steps: impl IntoIterator<Item = Step>) {
+    for step in steps {
+        match step {
+            Step::Sent(ready) => ready.notify_one(),
+            Step::Hold(closed) => closed.notify_one(),
+            _ => {}
+        }
+    }
 }
 
 async fn read_request(socket: &mut TcpStream) -> Option<SeenRequest> {

@@ -191,7 +191,7 @@ mod tests {
     fn an_older_bundle_is_refused_after_a_newer_one_was_seen_even_after_a_restart() {
         let serials = testkit::serials("rollback");
         assert!(try_open(bundle(SERIAL + 10), &serials, 1_000).is_ok());
-        let after_restart = SerialStore::at(serials_path("rollback"));
+        let after_restart = SerialStore::at(serials.path());
         assert_eq!(
             try_open(bundle(SERIAL + 9), &after_restart, 1_000).err(),
             Some(Reject::OldSerial)
@@ -201,16 +201,10 @@ mod tests {
         assert_eq!(after_restart.highest(), SERIAL + 11);
     }
 
-    fn serials_path(name: &str) -> std::path::PathBuf {
-        std::env::temp_dir()
-            .join(format!("pay-card-{name}-{}", std::process::id()))
-            .join("serial")
-    }
-
     #[test]
     fn a_contract_2_bundle_opens_over_a_kept_v1_serial() {
         let serials = testkit::serials("over-v1");
-        std::fs::write(serials_path("over-v1"), "1763200000").unwrap();
+        std::fs::write(serials.path(), "1763200000").unwrap();
         assert!(try_open(bundle(SERIAL), &serials, 1_000).is_ok());
         assert_eq!(serials.highest(), SERIAL);
     }
