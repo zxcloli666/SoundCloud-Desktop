@@ -87,20 +87,29 @@ const TrialLines = memo(function TrialLines() {
   const t = useT();
   const available = useSlice('pay.subscription', (s) => s?.trial?.available ?? false);
   const rawDays = useSlice('pay.subscription', (s) => s?.trial?.days ?? 0);
+  const chooserDays = useSlice('pay.chooser', (c) => c?.trial_days ?? 0);
+  const initialMinor = useSlice('pay.chooser', (c) => c?.trial_initial_minor ?? 0);
+  const zeroText = useSlice('pay.chooser', (c) => c?.trial_zero_text ?? '');
   const blocked = useSlice('pay.chooser', (c) => c?.trial_blocked != null);
   const method = useSlice('pay.chooser', (c) => c?.trial_method ?? null);
   const nextAt = useSlice('pay.chooser', (c) => c?.trial_next_at ?? null);
-  const days = !blocked && available ? rawDays : 0;
+  const days = !blocked && available ? chooserDays || rawDays : 0;
+  const termValue =
+    days > 0
+      ? initialMinor > 0
+        ? t('spTrialPaidCta', { count: days, price: zeroText })
+        : t('spTrialCta', { count: days })
+      : '-';
 
   return (
     <div data-ui="star-receipt-lines" className="sp-lines">
       <Line label={t('spForWhom')} value={t('spTierSolo')} />
-      <Line label={t('spTerm')} value={days > 0 ? t('spTrialCta', { count: days }) : '—'} />
+      <Line label={t('spTerm')} value={termValue} />
       <Line
         label={t('spProviderTitle')}
-        value={days > 0 && method ? t(methodTitleKey(method)) : '—'}
+        value={days > 0 && method ? t(methodTitleKey(method)) : '-'}
       />
-      <Line label={t('spRenewTitle')} value={days > 0 ? passDate(nextAt) : '—'} />
+      <Line label={t('spRenewTitle')} value={days > 0 ? passDate(nextAt) : '-'} />
     </div>
   );
 });
@@ -110,6 +119,7 @@ const ReceiptTotal = memo(function ReceiptTotal() {
   const amount = useSlice('pay.chooser', (c) => c?.receipt.amount_text ?? '');
   const paid = useSlice('pay.chooser', (c) => c?.step === 'success');
   const offerId = useSlice('pay.chooser', (c) => c?.offer_id ?? null);
+  const secondText = useSlice('pay.chooser', (c) => c?.offer_second_text ?? null);
   const renewsText = useSlice('pay.chooser', (c) => c?.offer_renews_text ?? null);
   const grantDays = useSlice('pay.chooser', (c) => c?.offer_grant_days ?? 0);
   const perMonth = useSlice('pay.chooser', (c) => {
@@ -120,9 +130,12 @@ const ReceiptTotal = memo(function ReceiptTotal() {
   let subText: string | null = null;
   if (offerId) {
     const twoMonths = grantDays >= 60;
-    subText = renewsText
-      ? t(twoMonths ? 'spOfferReadoutTwo' : 'spOfferReadoutOne', { price: renewsText })
-      : t(twoMonths ? 'spOfferReadoutPlainTwo' : 'spOfferReadoutPlainOne');
+    subText =
+      secondText && renewsText
+        ? t('spOfferReadoutLadder', { second: secondText, price: renewsText })
+        : renewsText
+          ? t(twoMonths ? 'spOfferReadoutTwo' : 'spOfferReadoutOne', { price: renewsText })
+          : t(twoMonths ? 'spOfferReadoutPlainTwo' : 'spOfferReadoutPlainOne');
   } else if (perMonth) {
     subText = `${perMonth}${t('spPerMonth')}`;
   }

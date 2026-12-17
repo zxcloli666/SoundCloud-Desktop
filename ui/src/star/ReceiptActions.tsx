@@ -72,8 +72,12 @@ const TrialButton = memo(function TrialButton() {
   const t = useT();
   const premium = useSlice('pay.subscription', (s) => s?.premium ?? false);
   const available = useSlice('pay.subscription', (s) => s?.trial?.available ?? false);
-  const days = useSlice('pay.subscription', (s) => s?.trial?.days ?? 0);
+  const subDays = useSlice('pay.subscription', (s) => s?.trial?.days ?? 0);
+  const chooserDays = useSlice('pay.chooser', (c) => c?.trial_days ?? 0);
+  const initialMinor = useSlice('pay.chooser', (c) => c?.trial_initial_minor ?? 0);
+  const initialText = useSlice('pay.chooser', (c) => c?.trial_zero_text ?? '');
   const isMember = useSlice('pay.shared', (s) => s?.role === 'member');
+  const days = chooserDays || subDays;
   if (premium || isMember || !available || days <= 0) return null;
 
   return (
@@ -82,7 +86,9 @@ const TrialButton = memo(function TrialButton() {
       act="trial"
       onClick={() => void rpc('pay.set_step', { step: 'trial' }).catch(() => {})}
     >
-      {t('spTrialCta', { count: days })}
+      {initialMinor > 0
+        ? t('spTrialPaidCta', { count: days, price: initialText })
+        : t('spTrialCta', { count: days })}
     </StarBtn>
   );
 });

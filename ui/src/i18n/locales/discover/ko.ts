@@ -82,6 +82,7 @@ export const discoverKo = {
   starOfferFirstOne: '첫 달 STAR: {price}',
   starOfferFirstTwo: '첫 두 달 STAR: {price}',
   starOfferRenews: '이후 월 {price}, {date}부터',
+  starOfferRenewsLadder: '{date}부터 2개월차 {second}, 이후 월 {price}',
   starOfferUntil: '{date}까지',
   starOfferLeft: '{time} 남음',
   starOfferTake: '{price}에 시작',

@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo, type ReactNode, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { PayAltKind, PayConfirmState } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
@@ -115,8 +115,16 @@ const ConfirmStage = memo(function ConfirmStage({
 const PayStageBody = memo(function PayStageBody() {
   const t = useT();
   const view = useSlice('pay.order', (o) => o);
+  const [qrRefreshing, setQrRefreshing] = useState(false);
   const cancelOrder = () => void rpc('pay.checkout_cancel').catch(() => {});
   const openUrl = (url: string) => void rpc('pay.open_checkout_url', { url }).catch(() => {});
+  const refreshQr = () => {
+    if (qrRefreshing) return;
+    setQrRefreshing(true);
+    void rpc('pay.order_refresh_qr')
+      .catch(() => {})
+      .finally(() => setQrRefreshing(false));
+  };
 
   if (!view || view.phase === 'idle') return null;
 
@@ -192,24 +200,34 @@ const PayStageBody = memo(function PayStageBody() {
   const title = order ? t(methodTitleKey(order.method)) : t('spHowToPay');
 
   if (action.kind === 'qr') {
+    const until = action.expires_at ?? order?.expires_at;
     return (
       <StageLayout
         data-ui="star-pay-qr"
         onChangeMethod={cancelOrder}
         visual={<QrBox matrix={action.matrix} size={184} />}
         title={title}
-        aside={order?.expires_at ? <TimeRing until={order.expires_at} /> : undefined}
+        aside={until ? <TimeRing until={until} /> : undefined}
         hint={
-          <ol className="sp-sbp-steps">
-            {(['spSbpStep1', 'spSbpStep2', 'spSbpStep3'] as const).map((key, idx) => (
-              <li key={key} className="sp-sbp-steps__item">
-                <span className="sp-step-num">{idx + 1}</span>
-                {t(key)}
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol className="sp-sbp-steps">
+              {(['spSbpStep1', 'spSbpStep2', 'spSbpStep3'] as const).map((key, idx) => (
+                <li key={key} className="sp-sbp-steps__item">
+                  <span className="sp-step-num">{idx + 1}</span>
+                  {t(key)}
+                </li>
+              ))}
+            </ol>
+            {order?.recurring && <p className="sp-sbp__note">{t('spQrRenewNote')}</p>}
+          </>
         }
       >
+        {action.can_refresh && (
+          <StarBtn disabled={qrRefreshing} onClick={refreshQr}>
+            <RefreshIcon size={13} />
+            {t(qrRefreshing ? 'spQrRefreshing' : 'spQrRefresh')}
+          </StarBtn>
+        )}
         {action.url && (
           <StarBtn onClick={() => action.url && openUrl(action.url)}>
             {t('spOpenInBrowser')}

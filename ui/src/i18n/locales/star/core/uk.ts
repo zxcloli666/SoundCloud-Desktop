@@ -129,9 +129,15 @@ export const starCoreUk: Record<keyof typeof starCoreEn, string> = {
   spOfferShortTwo: 'Два місяці {price}',
   spOfferReadoutOne: 'перший місяць, далі {price}/міс',
   spOfferReadoutTwo: 'перші 2 місяці, далі {price}/міс',
+  spOfferReadoutLadder: '2-й місяць {second}, далі {price}/міс',
   spOfferReadoutPlainOne: 'перший місяць',
   spOfferReadoutPlainTwo: 'перші 2 місяці',
   spStarActive: 'Активна',
   spStarUntilDate: 'до {date}',
   spStarInDays: 'через {count} днів',
+  spQrRefresh: 'Оновити QR',
+  spQrRenewNote: 'З автопродовженням щомісяця. Вимкнути можна будь-коли.',
+  spTrialPaidCta: '{count} дн. за {price}',
+  spTrialPaidTerms:
+    '{count} дн. за {price}, далі {amount} на місяць. Скасувати можна будь-коли до списання.',
 };

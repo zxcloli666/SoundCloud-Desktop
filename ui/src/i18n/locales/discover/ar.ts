@@ -82,6 +82,7 @@ export const discoverAr = {
   starOfferFirstOne: 'شهرك الأول من STAR بـ {price}',
   starOfferFirstTwo: 'شهراك الأولان من STAR بـ {price}',
   starOfferRenews: 'ثم {price} شهرياً من {date}',
+  starOfferRenewsLadder: 'الشهر الثاني {second} من {date}، ثم {price}/شهر',
   starOfferUntil: 'صالح حتى {date}',
   starOfferLeft: 'المتبقي {time}',
   starOfferTake: 'احصل عليه بـ {price}',
