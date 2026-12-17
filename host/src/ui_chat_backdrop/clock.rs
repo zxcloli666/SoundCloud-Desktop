@@ -191,14 +191,20 @@ pub(crate) fn maybe_load_peer_ready(app: &App, ctrl: &ChatBackdropUiController, 
     let conv_uuid = conv.id;
     app.runtime().spawn(async move {
         let chat = app_run.state::<Chat>().clone();
-        let ready = chat.runtime().members(conv_uuid).await.ok().map(|list| {
-            let me = self_user_id(app_run.store());
-            list.iter().any(|m| {
-                me.as_deref().is_none_or(|id| m.user.id != id)
-                    && m.state == MemberState::Active
-                    && m.accepted
-            })
-        });
+        let ready = chat
+            .runtime()
+            .members(conv_uuid)
+            .await
+            .ok()
+            .filter(|list| !list.is_empty())
+            .map(|list| {
+                let me = self_user_id(app_run.store());
+                list.iter().any(|m| {
+                    me.as_deref().is_none_or(|id| m.user.id != id)
+                        && m.state == MemberState::Active
+                        && m.accepted
+                })
+            });
         {
             let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
             local.peer_inflight.remove(&cid);
