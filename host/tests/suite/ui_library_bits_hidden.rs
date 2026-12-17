@@ -1,7 +1,6 @@
 use crate::common;
 
 use std::fs;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -10,6 +9,20 @@ use sc_api::testing::{Reply, Server, endpoints};
 use sc_app::Change;
 use scd_host::{UI_LIBRARY_BADGE_KEY, UI_SUPERLIKE_LIMIT_KEY};
 use serde_json::{Value, json};
+use tokio::sync::broadcast::error::TryRecvError;
+
+fn count_key(rx: &mut tokio::sync::broadcast::Receiver<Change>, key: &str) -> usize {
+    let mut count = 0;
+    loop {
+        match rx.try_recv() {
+            Ok(Change::Slice(slice)) if slice.key.as_ref() == key => count += 1,
+            Ok(_) => {}
+            Err(TryRecvError::Lagged(_)) => {}
+            Err(TryRecvError::Empty | TryRecvError::Closed) => break,
+        }
+    }
+    count
+}
 
 fn recent_iso() -> String {
     let secs = SystemTime::now()
@@ -93,19 +106,7 @@ async fn hidden_window_gates_library_badge_until_show() {
 
     set_surface_and_settle(&fixture, false).await;
     let app = fixture.host.app().clone();
-
-    let badge_pub = Arc::new(AtomicUsize::new(0));
-    let bc = Arc::clone(&badge_pub);
     let mut rx = app.store().bus().subscribe();
-    let watch = tokio::spawn(async move {
-        while let Ok(change) = rx.recv().await {
-            if let Change::Slice(slice) = change
-                && slice.key.as_ref() == UI_LIBRARY_BADGE_KEY
-            {
-                bc.fetch_add(1, Ordering::SeqCst);
-            }
-        }
-    });
 
     releases.lock().unwrap().insert(
         0,
@@ -126,7 +127,7 @@ async fn hidden_window_gates_library_badge_until_show() {
     )
     .await;
     flush_host(&fixture).await;
-    assert_eq!(badge_pub.load(Ordering::SeqCst), 0);
+    assert_eq!(count_key(&mut rx, UI_LIBRARY_BADGE_KEY), 0);
 
     fixture.host.set_surface("main", true);
     wait_slice(
@@ -137,8 +138,7 @@ async fn hidden_window_gates_library_badge_until_show() {
     )
     .await;
     flush_host(&fixture).await;
-    assert_eq!(badge_pub.load(Ordering::SeqCst), 1);
-    watch.abort();
+    assert_eq!(count_key(&mut rx, UI_LIBRARY_BADGE_KEY), 1);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -174,19 +174,7 @@ async fn hidden_window_gates_superlike_limit_until_show() {
 
     set_surface_and_settle(&fixture, false).await;
     let app = fixture.host.app().clone();
-
-    let limit_pub = Arc::new(AtomicUsize::new(0));
-    let lc = Arc::clone(&limit_pub);
     let mut rx = app.store().bus().subscribe();
-    let watch = tokio::spawn(async move {
-        while let Ok(change) = rx.recv().await {
-            if let Change::Slice(slice) = change
-                && slice.key.as_ref() == UI_SUPERLIKE_LIMIT_KEY
-            {
-                lc.fetch_add(1, Ordering::SeqCst);
-            }
-        }
-    });
 
     fixture
         .rpc(
@@ -196,7 +184,7 @@ async fn hidden_window_gates_superlike_limit_until_show() {
         )
         .await;
     flush_host(&fixture).await;
-    assert_eq!(limit_pub.load(Ordering::SeqCst), 0);
+    assert_eq!(count_key(&mut rx, UI_SUPERLIKE_LIMIT_KEY), 0);
 
     fixture.host.set_surface("main", true);
     wait_slice(
@@ -207,6 +195,5 @@ async fn hidden_window_gates_superlike_limit_until_show() {
     )
     .await;
     flush_host(&fixture).await;
-    assert_eq!(limit_pub.load(Ordering::SeqCst), 1);
-    watch.abort();
+    assert_eq!(count_key(&mut rx, UI_SUPERLIKE_LIMIT_KEY), 1);
 }

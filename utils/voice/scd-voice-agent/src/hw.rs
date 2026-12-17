@@ -293,7 +293,7 @@ fn linux_drm_vram() -> Option<u64> {
 fn probe_platform() -> VoiceHardwareInfo {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-    let ram_bytes = windows_ram_bytes(CREATE_NO_WINDOW).unwrap_or(0);
+    let ram_bytes = windows_ram_bytes().unwrap_or(0);
     let gpu = windows_gpu_info(CREATE_NO_WINDOW);
     match gpu {
         Some((name, vram)) if vram > 0 => {
@@ -323,47 +323,41 @@ fn probe_platform() -> VoiceHardwareInfo {
 }
 
 #[cfg(target_os = "windows")]
-fn windows_ram_bytes(flags: u32) -> Option<u64> {
-    use std::os::windows::process::CommandExt;
-    let out = std::process::Command::new("powershell")
-        .args([
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory",
-        ])
-        .creation_flags(flags)
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
+fn windows_ram_bytes() -> Option<u64> {
+    #[repr(C)]
+    struct MemoryStatusEx {
+        _dw_length: u32,
+        _dw_memory_load: u32,
+        ull_total_phys: u64,
+        _ull_avail_phys: u64,
+        _ull_total_page_file: u64,
+        _ull_avail_page_file: u64,
+        _ull_total_virtual: u64,
+        _ull_avail_virtual: u64,
+        _ull_avail_extended_virtual: u64,
     }
-    String::from_utf8_lossy(&out.stdout).trim().parse().ok()
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GlobalMemoryStatusEx(lp_buffer: *mut MemoryStatusEx) -> i32;
+    }
+    let mut status = MemoryStatusEx {
+        _dw_length: u32::try_from(std::mem::size_of::<MemoryStatusEx>()).ok()?,
+        _dw_memory_load: 0,
+        ull_total_phys: 0,
+        _ull_avail_phys: 0,
+        _ull_total_page_file: 0,
+        _ull_avail_page_file: 0,
+        _ull_total_virtual: 0,
+        _ull_avail_virtual: 0,
+        _ull_avail_extended_virtual: 0,
+    };
+    let ok = unsafe { GlobalMemoryStatusEx(std::ptr::from_mut(&mut status)) };
+    (ok != 0 && status.ull_total_phys > 0).then_some(status.ull_total_phys)
 }
 
 #[cfg(target_os = "windows")]
 fn windows_gpu_info(flags: u32) -> Option<(String, u64)> {
-    if let Some(found) = windows_nvidia(flags) {
-        return Some(found);
-    }
-    if let Some(found) = windows_registry_gpu(flags) {
-        return Some(found);
-    }
-    use std::os::windows::process::CommandExt;
-    let out = std::process::Command::new("powershell")
-        .args([
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            "Get-CimInstance Win32_VideoController | ForEach-Object { \"$($_.Name)|$($_.AdapterRAM)\" }",
-        ])
-        .creation_flags(flags)
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    parse_gpu_lines(&String::from_utf8_lossy(&out.stdout))
+    windows_nvidia(flags).or_else(|| windows_registry_gpu(flags))
 }
 
 #[cfg(target_os = "windows")]
@@ -374,6 +368,7 @@ fn windows_nvidia(flags: u32) -> Option<(String, u64)> {
             "--query-gpu=name,memory.total",
             "--format=csv,noheader,nounits",
         ])
+        .stdin(std::process::Stdio::null())
         .creation_flags(flags)
         .output()
         .ok()?;
@@ -400,33 +395,112 @@ fn windows_nvidia(flags: u32) -> Option<(String, u64)> {
 #[cfg(target_os = "windows")]
 fn windows_registry_gpu(flags: u32) -> Option<(String, u64)> {
     use std::os::windows::process::CommandExt;
-    let script = "Get-ItemProperty -Path 'HKLM:\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0*' -ErrorAction SilentlyContinue | Where-Object { $_.'HardwareInformation.qwMemorySize' } | ForEach-Object { $v = $_.'HardwareInformation.qwMemorySize'; $n = if ($v -is [byte[]] -and $v.Length -ge 8) { [BitConverter]::ToUInt64($v, 0) } else { [uint64]$v }; \"$($_.DriverDesc)|$n\" }";
-    let out = std::process::Command::new("powershell")
-        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+    let out = std::process::Command::new("reg")
+        .args([
+            "query",
+            r"HKLM\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}",
+            "/s",
+        ])
+        .stdin(std::process::Stdio::null())
         .creation_flags(flags)
         .output()
         .ok()?;
     if !out.status.success() {
         return None;
     }
-    parse_gpu_lines(&String::from_utf8_lossy(&out.stdout))
+    parse_reg_gpu(&String::from_utf8_lossy(&out.stdout))
 }
 
-#[cfg(target_os = "windows")]
-fn parse_gpu_lines(text: &str) -> Option<(String, u64)> {
+#[cfg(any(target_os = "windows", test))]
+fn parse_reg_gpu(text: &str) -> Option<(String, u64)> {
+    const CLASS_MARKER: &str = r"\{4d36e968-e325-11ce-bfc1-08002be10318}\";
+
     let mut best: Option<(String, u64)> = None;
+    let mut in_adapter = false;
+    let mut driver_desc: Option<String> = None;
+    let mut qw_mem: Option<u64> = None;
+    let mut dw_mem: Option<u64> = None;
+
+    let flush = |best: &mut Option<(String, u64)>,
+                 desc: &mut Option<String>,
+                 qw: &mut Option<u64>,
+                 dw: &mut Option<u64>| {
+        let name = desc.take().filter(|n| !n.is_empty());
+        let qw = qw.take().filter(|&v| v > 0);
+        let dw = dw.take().filter(|&v| v > 0);
+        if let (Some(name), Some(vram)) = (name, qw.or(dw))
+            && best.as_ref().is_none_or(|(_, prev)| vram > *prev)
+        {
+            *best = Some((name, vram));
+        }
+    };
+
     for line in text.lines() {
-        let Some((name, ram_str)) = line.split_once('|') else {
+        let trimmed = line.trim_end();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if !trimmed.starts_with(char::is_whitespace) {
+            flush(&mut best, &mut driver_desc, &mut qw_mem, &mut dw_mem);
+            let lower = trimmed.to_ascii_lowercase();
+            in_adapter = lower
+                .split_once(CLASS_MARKER)
+                .is_some_and(|(_, suffix)| suffix.starts_with('0') && !suffix.contains('\\'));
+            continue;
+        }
+        if !in_adapter {
+            continue;
+        }
+        let body = trimmed.trim_start();
+        let Some((name, rest)) = body.split_once("    ") else {
             continue;
         };
-        let Ok(vram) = ram_str.trim().parse::<u64>() else {
+        let Some((kind, raw)) = rest.trim_start().split_once("    ") else {
             continue;
         };
-        if vram > 0 && best.as_ref().is_none_or(|(_, prev)| vram > *prev) {
-            best = Some((name.trim().to_owned(), vram));
+        let raw = raw.trim();
+        if name.eq_ignore_ascii_case("DriverDesc") && kind.eq_ignore_ascii_case("REG_SZ") {
+            driver_desc = Some(raw.to_owned());
+        } else if name.eq_ignore_ascii_case("HardwareInformation.qwMemorySize") {
+            qw_mem = parse_reg_u64(kind, raw);
+        } else if name.eq_ignore_ascii_case("HardwareInformation.MemorySize") {
+            dw_mem = parse_reg_u64(kind, raw);
         }
     }
+    flush(&mut best, &mut driver_desc, &mut qw_mem, &mut dw_mem);
     best
+}
+
+#[cfg(any(target_os = "windows", test))]
+fn parse_reg_u64(kind: &str, raw: &str) -> Option<u64> {
+    if kind.eq_ignore_ascii_case("REG_QWORD") || kind.eq_ignore_ascii_case("REG_DWORD") {
+        if let Some(hex) = raw.strip_prefix("0x").or_else(|| raw.strip_prefix("0X")) {
+            u64::from_str_radix(hex, 16).ok()
+        } else {
+            raw.parse().ok()
+        }
+    } else if kind.eq_ignore_ascii_case("REG_BINARY") {
+        parse_reg_binary_le(raw)
+    } else {
+        None
+    }
+}
+
+#[cfg(any(target_os = "windows", test))]
+fn parse_reg_binary_le(hex: &str) -> Option<u64> {
+    let bytes_len = if hex.len() >= 16 {
+        8
+    } else if hex.len() == 8 {
+        4
+    } else {
+        return None;
+    };
+    let mut buf = [0u8; 8];
+    for (i, slot) in buf.iter_mut().take(bytes_len).enumerate() {
+        let pair = hex.get(i * 2..i * 2 + 2)?;
+        *slot = u8::from_str_radix(pair, 16).ok()?;
+    }
+    Some(u64::from_le_bytes(buf))
 }
 
 #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
@@ -506,5 +580,49 @@ mod tests {
             fit_for(spec_4b, &hw(VoiceGpuBackend::Cuda, 8)),
             VoiceModelFit::Ideal
         );
+    }
+
+    #[test]
+    fn parses_windows_display_registry_output() {
+        let sample = "\
+HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}
+    Class    REG_SZ    Display
+
+HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000
+    DriverDesc    REG_SZ    Intel(R) UHD Graphics
+    HardwareInformation.MemorySize    REG_BINARY    00000040
+
+HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0001
+    DriverDesc    REG_SZ    AMD Radeon RX 7900 XTX
+    HardwareInformation.MemorySize    REG_DWORD    0x80000000
+    HardwareInformation.qwMemorySize    REG_QWORD    0x600000000
+
+HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0001\\Settings
+    DriverDesc    REG_SZ    Nested Should Ignore
+    HardwareInformation.qwMemorySize    REG_QWORD    0x1000000000
+
+HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0002
+    DriverDesc    REG_SZ    Microsoft Basic Display Adapter
+";
+        assert_eq!(
+            parse_reg_gpu(sample),
+            Some(("AMD Radeon RX 7900 XTX".to_owned(), 24 * GIB))
+        );
+
+        let binary_qw = "\
+HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000
+    DriverDesc    REG_SZ    NVIDIA GeForce RTX 4080
+    HardwareInformation.qwMemorySize    REG_BINARY    0000000004000000
+";
+        assert_eq!(
+            parse_reg_gpu(binary_qw),
+            Some(("NVIDIA GeForce RTX 4080".to_owned(), 16 * GIB))
+        );
+
+        let basic_only = "\
+HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000
+    DriverDesc    REG_SZ    Microsoft Basic Display Adapter
+";
+        assert_eq!(parse_reg_gpu(basic_only), None);
     }
 }
