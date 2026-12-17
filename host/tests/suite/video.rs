@@ -204,7 +204,10 @@ async fn video_cache_limit_setting_automatically_trims_cached_files() {
         let old_file = std::fs::File::create(cache.join(old_name)).unwrap();
         old_file.set_len(180 * 1024 * 1024).unwrap();
         let older = std::time::SystemTime::now() - std::time::Duration::from_secs(600);
-        old_file.set_modified(older).unwrap();
+        let times = std::fs::FileTimes::new()
+            .set_accessed(older)
+            .set_modified(older);
+        old_file.set_times(times).unwrap();
 
         let new_file = std::fs::File::create(cache.join(new_name)).unwrap();
         new_file.set_len(180 * 1024 * 1024).unwrap();
