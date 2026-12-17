@@ -86,6 +86,7 @@ pub fn build_dmg(opts: &MacDmgOptions<'_>) -> Result<PathBuf, String> {
         staging.join(".background").join("background.tiff"),
     )
     .map_err(|e| format!("copy background.tiff: {e}"))?;
+    let _ = fs::write(staging.join(".metadata_never_index"), b"");
 
     let rw_dmg = tmp.path().join("rw.dmg");
     run_command(
@@ -114,24 +115,17 @@ pub fn build_dmg(opts: &MacDmgOptions<'_>) -> Result<PathBuf, String> {
         "hdiutil attach",
     )?;
     let (device, mount_dir) = parse_hdiutil_attach(&attach_out)?;
+    let _ = Command::new("mdutil")
+        .args(["-i", "off"])
+        .arg(&mount_dir)
+        .status();
 
     let style_result = style_mounted_dmg(&mount_dir);
-
-    let _ = Command::new("sync").status();
-    let _ = run_command(
-        Command::new("hdiutil").args(["detach", "-force", &device]),
-        "hdiutil detach",
-    );
+    let detach_result = detach_dmg(&device, &mount_dir);
     style_result?;
+    detach_result?;
 
-    run_command(
-        Command::new("hdiutil")
-            .args(["convert"])
-            .arg(&rw_dmg)
-            .args(["-format", "UDZO", "-imagekey", "zlib-level=9", "-ov", "-o"])
-            .arg(&final_dmg),
-        "hdiutil convert",
-    )?;
+    convert_dmg(&rw_dmg, &final_dmg)?;
 
     let auth = if opts.notarize {
         detect_notarize_auth()
@@ -166,6 +160,85 @@ fn parse_hdiutil_attach(stdout: &str) -> Result<(String, PathBuf), String> {
         (Some(dev), Some(mnt)) => Ok((dev, mnt)),
         _ => Err(format!("failed to parse hdiutil attach output:\n{stdout}")),
     }
+}
+
+fn is_device_attached(device: &str) -> bool {
+    let part_prefix = format!("{device}s");
+    Command::new("hdiutil")
+        .arg("info")
+        .output()
+        .map(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .split_whitespace()
+                .any(|tok| tok == device || tok.starts_with(&part_prefix))
+        })
+        .unwrap_or(false)
+}
+
+fn detach_dmg(device: &str, mount_dir: &Path) -> Result<(), String> {
+    let _ = Command::new("sync").status();
+    let mut last_err = String::new();
+    for attempt in 0..8 {
+        if !mount_dir.exists() && !is_device_attached(device) {
+            return Ok(());
+        }
+        let mut cmd = Command::new("hdiutil");
+        cmd.arg("detach");
+        if attempt >= 3 {
+            cmd.arg("-force");
+        }
+        cmd.arg(device);
+        match run_command_output(&mut cmd, "hdiutil detach") {
+            Ok(_) => {
+                for _ in 0..20 {
+                    if !mount_dir.exists() && !is_device_attached(device) {
+                        return Ok(());
+                    }
+                    std::thread::sleep(Duration::from_millis(250));
+                }
+            }
+            Err(e) => {
+                if !mount_dir.exists() && !is_device_attached(device) {
+                    return Ok(());
+                }
+                last_err = e;
+            }
+        }
+        let wait_ms = 500_u64 * (1_u64 << attempt.min(4));
+        std::thread::sleep(Duration::from_millis(wait_ms));
+    }
+    Err(if last_err.is_empty() {
+        format!(
+            "hdiutil detach {device}: mount point {} still present",
+            mount_dir.display()
+        )
+    } else {
+        last_err
+    })
+}
+
+fn convert_dmg(rw_dmg: &Path, final_dmg: &Path) -> Result<(), String> {
+    let mut last_err = String::new();
+    for attempt in 0..5 {
+        let mut cmd = Command::new("hdiutil");
+        cmd.args(["convert"])
+            .arg(rw_dmg)
+            .args(["-format", "UDZO", "-imagekey", "zlib-level=9", "-ov", "-o"])
+            .arg(final_dmg);
+        match run_command_output(&mut cmd, "hdiutil convert") {
+            Ok(_) => return Ok(()),
+            Err(e) => {
+                let transient =
+                    e.contains("Resource temporarily unavailable") || e.contains("Resource busy");
+                last_err = e;
+                if !transient || attempt == 4 {
+                    break;
+                }
+                std::thread::sleep(Duration::from_secs(1_u64 << attempt));
+            }
+        }
+    }
+    Err(last_err)
 }
 
 fn style_mounted_dmg(mount_dir: &Path) -> Result<(), String> {

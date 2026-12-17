@@ -197,12 +197,61 @@ jobs:
           packages: libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils libasound2-dev protobuf-compiler cmake clang libclang-dev pkg-config
           save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
+      - name: Restore Homebrew autotools cache (macos only)
+        if: runner.os == 'macOS'
+        id: brew-autotools
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            /usr/local/Cellar/autoconf
+            /usr/local/Cellar/automake
+            /usr/local/Cellar/libtool
+            /usr/local/Cellar/m4
+            /usr/local/opt/m4
+            /opt/homebrew/Cellar/autoconf
+            /opt/homebrew/Cellar/automake
+            /opt/homebrew/Cellar/libtool
+            /opt/homebrew/Cellar/m4
+            /opt/homebrew/opt/m4
+          key: ${{ runner.os }}-${{ runner.arch }}-brew-autotools-v1
+
       - name: Install dependencies (macos only)
         if: runner.os == 'macOS'
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALL_CLEANUP: 1
-        run: brew install autoconf automake libtool protobuf
+        run: |
+          if ! command -v autoconf >/dev/null 2>&1 || ! command -v automake >/dev/null 2>&1 || ! command -v glibtoolize >/dev/null 2>&1; then
+            cellar=$(brew --cellar)
+            if [ -d "$cellar/autoconf" ] && [ -d "$cellar/automake" ] && [ -d "$cellar/libtool" ]; then
+              brew link --overwrite autoconf automake libtool || brew install autoconf automake libtool
+            else
+              brew install autoconf automake libtool
+            fi
+          fi
+          protoc_dir="$RUNNER_TEMP/protoc"
+          curl -fsSL "https://github.com/protocolbuffers/protobuf/releases/download/v33.1/protoc-33.1-osx-universal_binary.zip" -o "$protoc_dir.zip"
+          unzip -q "$protoc_dir.zip" -d "$protoc_dir"
+          rm -f "$protoc_dir.zip"
+          echo "$protoc_dir/bin" >> "$GITHUB_PATH"
+
+      - name: Save Homebrew autotools cache (macos only)
+        if: runner.os == 'macOS' && github.ref == 'refs/heads/main' && steps.brew-autotools.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /usr/local/Cellar/autoconf
+            /usr/local/Cellar/automake
+            /usr/local/Cellar/libtool
+            /usr/local/Cellar/m4
+            /usr/local/opt/m4
+            /opt/homebrew/Cellar/autoconf
+            /opt/homebrew/Cellar/automake
+            /opt/homebrew/Cellar/libtool
+            /opt/homebrew/Cellar/m4
+            /opt/homebrew/opt/m4
+          key: ${{ runner.os }}-${{ runner.arch }}-brew-autotools-v1
 
       - name: Install protoc and nasm (windows only)
         if: runner.os == 'Windows'
@@ -537,7 +586,7 @@ jobs:
           retention-days: 2
 
       - name: Save target
-        if: success() && github.ref == 'refs/heads/main'
+        if: ${{ !cancelled() && (success() || steps.build.outcome == 'success') && github.ref == 'refs/heads/main' }}
         uses: ./.github/actions/ghcr-cache
         with:
           mode: save
