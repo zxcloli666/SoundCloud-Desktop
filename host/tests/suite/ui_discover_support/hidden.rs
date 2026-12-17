@@ -45,7 +45,7 @@ pub async fn assert_discover_hidden_gating() {
         let s = store.clone();
         async move {
             s.get(UI_DISCOVER_ATLAS_KEY)
-                .is_some_and(|v| v.value["artistsCount"] == 1200)
+                .is_some_and(|v| v.value["artistsCount"] == 1200 && v.value["canPlayWave"] == true)
                 && s.get(UI_DISCOVER_TERRITORY_KEY)
                     .is_some_and(|v| v.value["items"].as_array().is_some_and(|a| !a.is_empty()))
                 && s.get(UI_DISCOVER_FEATURED_KEY)
@@ -53,9 +53,10 @@ pub async fn assert_discover_hidden_gating() {
                 && s.get(UI_DISCOVER_STATIONS_KEY)
                     .is_some_and(|v| v.value["tracks"].as_array().is_some_and(|a| !a.is_empty()))
                 && s.get(UI_DISCOVER_CATALOG_KEY).is_some_and(|v| {
-                    v.value["feed"]["today"]["items"]
-                        .as_array()
-                        .is_some_and(|a| !a.is_empty())
+                    v.value["tags"].as_array().is_some_and(|a| !a.is_empty())
+                        && v.value["feed"]["today"]["items"]
+                            .as_array()
+                            .is_some_and(|a| !a.is_empty())
                 })
         }
     })

@@ -50,6 +50,11 @@ pub(crate) async fn run_projection(
                     if keys.len() > 256 {
                         all = true;
                     }
+                    if !*drawing.borrow_and_update() {
+                        bus = None;
+                        dirty = true;
+                        continue;
+                    }
                     if all {
                         on_batch(Batch::All);
                     } else if !keys.is_empty() {

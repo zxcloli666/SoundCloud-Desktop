@@ -54,6 +54,9 @@ pub(crate) fn push_slices(
         None
     };
 
+    if !app.drawing() {
+        return None;
+    }
     if dirty.atlas
         && let Some(view) = &atlas_view
     {
