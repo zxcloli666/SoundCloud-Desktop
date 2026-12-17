@@ -56,10 +56,11 @@ pub use crate::ui_discover::{
     UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
 };
 pub use crate::ui_home::{
-    HomeArchiveShelf, HomeArchiveView, HomeBlock, HomeLayoutView, HomeMomentsView, HomeMountArgs,
-    HomePlayShelfArgs, HomePlayStationRowArgs, HomeReleasesView, HomeShelfArgs, HomeShelfItem,
-    HomeShelfItemKind, HomeShelfKind, HomeShelfView, HomeStationEntry, HomeUpNextItem,
-    HomeUpNextView, HomeWaveRow, HomeWaveView, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY,
+    HomeActivityItem, HomeActivityView, HomeArchiveShelf, HomeArchiveView, HomeBlock,
+    HomeLayoutView, HomeMomentsView, HomeMountArgs, HomePlayActivityArgs, HomePlayShelfArgs,
+    HomePlayStationRowArgs, HomeReleasesView, HomeShelfArgs, HomeShelfItem, HomeShelfItemKind,
+    HomeShelfKind, HomeShelfView, HomeStationEntry, HomeUpNextItem, HomeUpNextView, HomeWaveRow,
+    HomeWaveView, UI_HOME_ACTIVITY_KEY, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY,
     UI_HOME_MOMENTS_KEY, UI_HOME_RELEASES_KEY, UI_HOME_SHELF_KEY, UI_HOME_UP_NEXT_KEY,
     UI_HOME_WAVE_KEY,
 };
@@ -202,6 +203,10 @@ pub use crate::ui_track::{
     UI_TRACK_HERO_KEY, UI_TRACK_LIKE_KEY, UI_TRACK_LINER_KEY, UI_TRACK_LYRICS_KEY,
     UI_TRACK_PLAY_KEY, UI_TRACK_SIMILAR_KEY, UI_TRACK_SLEEVE_KEY, UI_TRACK_WAVEFORM_KEY,
     WaveVoiceDotView,
+};
+pub use crate::ui_tags::{
+    TagGradientPreset, TagRole, TagsFetchArgs, TagsSetMeArgs, UI_USER_TAGS_KEY, UserTagView,
+    UserTagsView,
 };
 pub use crate::ui_user::{
     UI_USER_CONNECTIONS_KEY, UI_USER_FOLLOW_KEY, UI_USER_HERO_KEY, UI_USER_MY_MUSIC_KEY,

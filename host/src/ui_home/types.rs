@@ -10,11 +10,13 @@ pub const UI_HOME_SHELF_KEY: &str = "ui.home_shelf";
 pub const UI_HOME_MOMENTS_KEY: &str = "ui.home_moments";
 pub const UI_HOME_RELEASES_KEY: &str = "ui.home_releases";
 pub const UI_HOME_ARCHIVE_KEY: &str = "ui.home_archive";
+pub const UI_HOME_ACTIVITY_KEY: &str = "ui.home_activity";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub enum HomeBlock {
     River,
+    Activity,
     Moments,
     Shelf,
     Releases,
@@ -225,6 +227,48 @@ pub enum HomeShelfKind {
     Playlists,
     History,
     Recommended,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct HomeActivityItem {
+    #[serde(alias = "user_urn")]
+    pub user_urn: String,
+    pub username: String,
+    #[serde(default, alias = "avatar_url")]
+    pub avatar_url: Option<String>,
+    #[serde(alias = "track_urn")]
+    pub track_urn: String,
+    pub title: String,
+    pub artist: String,
+    #[serde(default, alias = "artwork_url")]
+    pub artwork_url: Option<String>,
+    #[serde(default, alias = "room_host_id")]
+    pub room_host_id: Option<String>,
+    #[serde(default)]
+    pub room_listeners: Option<u32>,
+    #[serde(default)]
+    pub room_max_listeners: Option<u32>,
+    #[serde(default, alias = "has_star")]
+    pub has_star: bool,
+    #[serde(default)]
+    pub tag: Option<crate::ui_tags::UserTagView>,
+    #[serde(default, alias = "updated_secs_ago")]
+    #[ts(type = "number")]
+    pub updated_secs_ago: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct HomeActivityView {
+    pub items: Vec<HomeActivityItem>,
+    pub loading: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct HomePlayActivityArgs {
+    pub track_urn: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

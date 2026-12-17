@@ -1,0 +1,131 @@
+.sc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  color: #fff;
+  background: linear-gradient(120deg, var(--tag-c1, #38bdf8), var(--tag-c2, #a855f7));
+  background-size: 160% 160%;
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--tag-c1, #38bdf8) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  white-space: nowrap;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.sc-tag.is-compact {
+  padding: 1px 6px;
+  font-size: 9.5px;
+  gap: 3px;
+}
+
+.sc-tag--developer {
+  --tag-c1: #6366f1;
+  --tag-c2: #06b6d4;
+}
+
+.sc-tag--moderator {
+  --tag-c1: #10b981;
+  --tag-c2: #06b6d4;
+}
+
+.sc-tag--admin {
+  --tag-c1: #f43f5e;
+  --tag-c2: #f59e0b;
+}
+
+.sc-tag-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sc-tag-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  max-width: 380px;
+}
+
+.sc-tag-editor__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sc-tag-editor__input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.sc-tag-editor__input:focus {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.sc-tag-editor__presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sc-tag-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.sc-tag-swatch:hover {
+  transform: scale(1.1);
+}
+
+.sc-tag-swatch.is-active {
+  border-color: #fff;
+  transform: scale(1.1);
+}
+
+.sc-tag-editor__btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sc-tag-editor__btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sc-tag-editor__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

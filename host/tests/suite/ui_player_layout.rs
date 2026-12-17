@@ -34,9 +34,9 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
     let cookie = fixture.login().await;
 
     let initial = wait_slice(&fixture, UI_LAYOUTS_KEY, "initial layouts", |v| {
-        v["player"]["zones"]["left"] == json!(["like", "more"])
+        v["player"]["zones"]["left"] == json!(["like", "dislike", "more"])
             && v["deck"]["zones"]["title"] == json!(["more", "queue"])
-            && v["deck"]["zones"]["left"] == json!(["like", "sound"])
+            && v["deck"]["zones"]["left"] == json!(["like", "dislike", "sound"])
             && v["sidebarDefault"] == true
             && v["homeDefault"] == true
     })

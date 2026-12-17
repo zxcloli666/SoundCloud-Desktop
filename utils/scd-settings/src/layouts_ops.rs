@@ -180,21 +180,21 @@ mod tests {
         let player = resolve_scope(LayoutScope::Player, &[], true);
         let pzones = zone_ids(LayoutScope::Player, &player, false);
         assert!(pzones.title.is_empty());
-        assert_eq!(pzones.left, vec!["like", "more"]);
+        assert_eq!(pzones.left, vec!["like", "dislike", "more"]);
         assert_eq!(pzones.before, vec!["shuffle"]);
         assert_eq!(pzones.after, vec!["repeat"]);
         assert_eq!(
             pzones.right,
-            vec!["together", "sound", "lyrics", "queue", "volume"]
+            vec!["together", "mic", "sound", "lyrics", "queue", "volume"]
         );
 
         let deck = resolve_scope(LayoutScope::Deck, &[], true);
         let dzones = zone_ids(LayoutScope::Deck, &deck, false);
         assert_eq!(dzones.title, vec!["more", "queue"]);
-        assert_eq!(dzones.left, vec!["like", "sound"]);
+        assert_eq!(dzones.left, vec!["like", "dislike", "sound"]);
         assert_eq!(dzones.before, vec!["shuffle"]);
         assert_eq!(dzones.after, vec!["repeat"]);
-        assert_eq!(dzones.right, vec!["together", "lyrics", "volume"]);
+        assert_eq!(dzones.right, vec!["together", "mic", "lyrics", "volume"]);
     }
 
     #[test]
