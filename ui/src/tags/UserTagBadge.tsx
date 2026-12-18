@@ -1,4 +1,4 @@
-import { memo, useEffect } from 'react';
+import { type CSSProperties, memo, type ReactNode, useEffect } from 'react';
 import { rpc, useSlice } from '../core';
 import type { TagRole, UserTagView } from '../core/gen/rpc';
 import { CrownIcon, ShieldIcon, SparklesIcon } from '../ui';
@@ -45,6 +45,35 @@ const PRESET_COLORS: Record<string, [string, string]> = {
   void: ['#64748b', '#334155'],
 };
 
+function Xmas26Icon({ size }: { size: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" />
+    </svg>
+  );
+}
+
+interface SpecialTagDef {
+  className: string;
+  renderIcon: (size: number) => ReactNode;
+}
+
+export const SPECIAL_TAG_STYLES: Record<string, SpecialTagDef> = {
+  xmas26: {
+    className: 'sc-tag--xmas26',
+    renderIcon: (size) => <Xmas26Icon size={size} />,
+  },
+};
+
 function resolveGradientColors(gradient: string | null | undefined): [string, string] {
   if (!gradient) return DEFAULT_COLORS;
   if (gradient.startsWith('custom:')) {
@@ -68,6 +97,43 @@ export function useUserTag(userId: string | null | undefined): UserTagView | nul
   return tag;
 }
 
+export const CustomTagPill = memo(function CustomTagPill({
+  label,
+  gradient,
+  style,
+  compact = false,
+}: {
+  label: string;
+  gradient?: string | null;
+  style?: string | null;
+  compact?: boolean;
+}) {
+  const iconSize = compact ? 9 : 11;
+  const special = style ? SPECIAL_TAG_STYLES[style] : undefined;
+  if (special) {
+    return (
+      <span
+        className={`sc-tag ${special.className}${compact ? ' is-compact' : ''}`}
+        data-ui="user-tag"
+      >
+        {special.renderIcon(iconSize)}
+        <span>{label}</span>
+      </span>
+    );
+  }
+  const [c1, c2] = resolveGradientColors(gradient);
+  return (
+    <span
+      className={compact ? 'sc-tag is-compact' : 'sc-tag'}
+      data-ui="user-tag"
+      style={{ '--tag-c1': c1, '--tag-c2': c2 } as CSSProperties}
+    >
+      <SparklesIcon size={iconSize} />
+      <span>{label}</span>
+    </span>
+  );
+});
+
 export const UserTagBadge = memo(function UserTagBadge({
   userId,
   tag: directTag,
@@ -79,10 +145,8 @@ export const UserTagBadge = memo(function UserTagBadge({
 }) {
   const fetched = useUserTag(directTag ? null : userId);
   const tag = directTag ?? fetched;
-
   if (!tag || (!tag.role && !tag.customLabel)) return null;
 
-  const [c1, c2] = resolveGradientColors(tag.gradient);
   const iconSize = compact ? 9 : 11;
 
   return (
@@ -90,27 +154,19 @@ export const UserTagBadge = memo(function UserTagBadge({
       {tag.role && (
         <span
           className={`sc-tag sc-tag--${tag.role}${compact ? ' is-compact' : ''}`}
-          title={ROLE_LABELS[tag.role]}
+          data-ui="user-tag"
         >
-          {tag.role === 'admin' ? (
-            <CrownIcon size={iconSize} />
-          ) : tag.role === 'moderator' ? (
-            <ShieldIcon size={iconSize} />
-          ) : (
-            <SparklesIcon size={iconSize} />
-          )}
+          {tag.role === 'admin' ? <CrownIcon size={iconSize} /> : <ShieldIcon size={iconSize} />}
           <span>{ROLE_LABELS[tag.role]}</span>
         </span>
       )}
       {tag.customLabel && (
-        <span
-          className={`sc-tag${compact ? ' is-compact' : ''}`}
-          style={{ ['--tag-c1' as string]: c1, ['--tag-c2' as string]: c2 }}
-          title={tag.customLabel}
-        >
-          <SparklesIcon size={iconSize} />
-          <span>{tag.customLabel}</span>
-        </span>
+        <CustomTagPill
+          label={tag.customLabel}
+          gradient={tag.gradient}
+          style={tag.style}
+          compact={compact}
+        />
       )}
     </span>
   );
