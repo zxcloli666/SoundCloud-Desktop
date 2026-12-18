@@ -181,7 +181,7 @@ impl MinimizeMachine {
             } if cur == seq => self.finish_unload_capture(still_hidden_for_unload),
             MinimizePhase::Waiting {
                 seq: cur,
-                reason: WaitReason::Minimized,
+                reason: WaitReason::Minimized | WaitReason::Occluded,
             } if cur == seq => CaptureOutcome::StoreLate,
             _ => CaptureOutcome::Discard,
         }

@@ -68,6 +68,25 @@ impl SnapshotImage {
     pub fn hbitmap(&self) -> HBITMAP {
         self.bitmap
     }
+
+    pub fn is_uniform(&self) -> bool {
+        let bytes = self.bgra_bytes();
+        if bytes.len() < 4 {
+            return true;
+        }
+        let first = &bytes[0..3];
+        let total_px = (self.width as usize).saturating_mul(self.height as usize);
+        let step = (total_px / 64).max(1);
+        let mut idx = 0usize;
+        while idx < total_px {
+            let off = idx * 4;
+            if &bytes[off..off + 3] != first {
+                return false;
+            }
+            idx += step;
+        }
+        true
+    }
 }
 
 impl Drop for SnapshotImage {

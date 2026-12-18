@@ -3,11 +3,13 @@ use std::ffi::c_void;
 
 use tao::event_loop::EventLoopProxy;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
-use windows::Win32::Graphics::Gdi::{BeginPaint, EndPaint, HDC, InvalidateRect, PAINTSTRUCT};
+use windows::Win32::Graphics::Gdi::{
+    BeginPaint, EndPaint, HDC, InvalidateRect, PAINTSTRUCT, UpdateWindow,
+};
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
     GetClientRect, HTCLIENT, IDC_ARROW, LoadCursorW, SC_MINIMIZE, SC_RESTORE, SIZE_MAXIMIZED,
-    SIZE_MINIMIZED, SIZE_RESTORED, SetCursor, WM_DWMSENDICONICLIVEPREVIEWBITMAP,
+    SIZE_MINIMIZED, SIZE_RESTORED, SetCursor, WM_ACTIVATE, WM_DWMSENDICONICLIVEPREVIEWBITMAP,
     WM_DWMSENDICONICTHUMBNAIL, WM_ERASEBKGND, WM_NCDESTROY, WM_PAINT, WM_PRINTCLIENT, WM_SETCURSOR,
     WM_SIZE, WM_SYSCOMMAND,
 };
@@ -81,6 +83,14 @@ pub(super) unsafe extern "system" fn subclass_proc(
                     unsafe {
                         let _ = InvalidateRect(Some(hwnd), None, false);
                     }
+                }
+            }
+        }
+        WM_ACTIVATE => {
+            if (wparam.0 & 0xFFFF) != 0 && state_cell.borrow().showing {
+                unsafe {
+                    let _ = InvalidateRect(Some(hwnd), None, false);
+                    let _ = UpdateWindow(hwnd);
                 }
             }
         }
