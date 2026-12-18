@@ -77,7 +77,7 @@ impl MainWindowHost {
                 }
                 if *focused
                     && self.minimize.needs_restore_on_visible()
-                    && !self.window.is_minimized()
+                    && (!self.window.is_minimized() || cfg!(target_os = "linux"))
                 {
                     self.stop_occlusion_poll();
                     self.restore_if_minimized(web_context, host, proxy, runtime, false);

@@ -67,7 +67,7 @@ windows-core = "0.62"
 cairo-rs = "0.22"
 gdk = "0.19"
 gtk = "0.19"
-webkit2gtk = "3.0"
+webkit2gtk = { version = "3.0", features = ["v2_32"] }
 
 [dev-dependencies]
 tempfile = "3"

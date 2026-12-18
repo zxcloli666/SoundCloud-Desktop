@@ -72,7 +72,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
 
     let mut loop_builder = EventLoopBuilder::<UserEvent>::with_user_event();
     #[cfg(target_os = "linux")]
-    loop_builder.with_app_id(Setup::app_identifier());
+    loop_builder.with_app_id(linux_app_id());
     let event_loop = loop_builder.build();
     let proxy = event_loop.create_proxy();
 
@@ -294,6 +294,21 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
     });
 }
 
+#[cfg(target_os = "linux")]
+fn linux_app_id() -> String {
+    let flatpak_id = std::env::var("FLATPAK_ID").ok();
+    resolve_linux_app_id(flatpak_id.as_deref())
+}
+
+#[cfg_attr(not(any(target_os = "linux", test)), allow(dead_code))]
+fn resolve_linux_app_id(flatpak_id: Option<&str>) -> String {
+    flatpak_id
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+        .unwrap_or(Setup::app_identifier())
+        .to_owned()
+}
+
 #[cfg(target_os = "macos")]
 fn handle_opened_urls(host: &Host, urls: Vec<url::Url>) {
     let raw: Vec<String> = urls.into_iter().map(String::from).collect();
@@ -308,3 +323,27 @@ fn reopen_should_show(has_visible_windows: bool) -> bool {
 #[cfg(all(test, target_os = "macos"))]
 #[path = "macos_events_tests.rs"]
 mod macos_events_tests;
+
+#[cfg(test)]
+mod linux_app_id_tests {
+    use super::resolve_linux_app_id;
+
+    #[test]
+    fn flatpak_id_overrides_default_gtk_app_id() {
+        assert_eq!(
+            resolve_linux_app_id(Some("io.github.zxcloli666.SoundcloudDesktop")),
+            "io.github.zxcloli666.SoundcloudDesktop"
+        );
+        assert_eq!(
+            resolve_linux_app_id(Some("  io.github.zxcloli666.SoundcloudDesktop  ")),
+            "io.github.zxcloli666.SoundcloudDesktop"
+        );
+    }
+
+    #[test]
+    fn empty_or_missing_flatpak_id_uses_default_app_identifier() {
+        assert_eq!(resolve_linux_app_id(None), "com.soundcloud.desktop");
+        assert_eq!(resolve_linux_app_id(Some("")), "com.soundcloud.desktop");
+        assert_eq!(resolve_linux_app_id(Some("   ")), "com.soundcloud.desktop");
+    }
+}

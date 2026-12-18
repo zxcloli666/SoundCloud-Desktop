@@ -205,6 +205,9 @@ impl MainWindowHost {
         #[cfg(target_os = "linux")]
         {
             let gtk_win = self.window.gtk_window();
+            if let Some(vbox) = self.window.default_vbox() {
+                vbox.show();
+            }
             gtk_win.show();
             if self.window.is_minimized() {
                 gtk_win.deiconify();

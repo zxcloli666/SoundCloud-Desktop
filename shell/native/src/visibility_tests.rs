@@ -3,7 +3,9 @@ use std::sync::Arc;
 use sc_app::{PortError, Window as WindowPort};
 use scd_host::{Host, Setup};
 
-use super::{VisibilityState, pages_hidden, resolve_main_visibility};
+use super::{
+    VisibilityState, pages_hidden, resolve_main_visibility, should_toggle_webview_visibility,
+};
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn minimize_and_hide_clear_drawing_surface_and_show_restores_it() {
@@ -67,6 +69,14 @@ fn resolve_main_visibility_hides_on_zero_size_minimize_grace_or_missing_webview(
         resolve_main_visibility(true, false, false, false, false),
         (false, false)
     );
+}
+
+#[test]
+fn linux_skips_hiding_webview_widget_while_allowing_show() {
+    assert!(!should_toggle_webview_visibility(false, true));
+    assert!(should_toggle_webview_visibility(true, true));
+    assert!(should_toggle_webview_visibility(false, false));
+    assert!(should_toggle_webview_visibility(true, false));
 }
 
 struct DummyWindow;

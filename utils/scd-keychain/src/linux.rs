@@ -42,37 +42,59 @@ impl OsVault {
     }
 }
 
+impl Drop for OsVault {
+    fn drop(&mut self) {
+        let store = self
+            .store
+            .get_mut()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take();
+        if let Some(store) = store {
+            let _ = std::thread::spawn(move || drop(store)).join();
+        }
+    }
+}
+
 impl Vault for OsVault {
     fn load(&self, name: &str) -> ChatResult<Option<Zeroizing<Vec<u8>>>> {
-        match self.entry(name)?.get_secret() {
+        run_off_thread(|| match self.entry(name)?.get_secret() {
             Ok(secret) => Ok(Some(Zeroizing::new(secret))),
             Err(Error::NoEntry) => Ok(None),
             Err(error) => {
                 self.drop_store();
                 Err(failed(name, error))
             }
-        }
+        })
     }
 
     fn save(&self, name: &str, secret: &[u8]) -> ChatResult<()> {
-        match self.entry(name)?.set_secret(secret) {
+        run_off_thread(|| match self.entry(name)?.set_secret(secret) {
             Ok(()) => Ok(()),
             Err(error) => {
                 self.drop_store();
                 Err(failed(name, error))
             }
-        }
+        })
     }
 
     fn delete(&self, name: &str) -> ChatResult<()> {
-        match self.entry(name)?.delete_credential() {
+        run_off_thread(|| match self.entry(name)?.delete_credential() {
             Ok(()) | Err(Error::NoEntry) => Ok(()),
             Err(error) => {
                 self.drop_store();
                 Err(failed(name, error))
             }
-        }
+        })
     }
+}
+
+fn run_off_thread<T: Send>(op: impl FnOnce() -> T + Send) -> T {
+    std::thread::scope(|scope| {
+        scope
+            .spawn(op)
+            .join()
+            .unwrap_or_else(|payload| std::panic::resume_unwind(payload))
+    })
 }
 
 fn failed(name: &str, error: Error) -> ChatError {
@@ -98,7 +120,7 @@ mod tests {
     use secret_service::Error;
     use zbus_secret_service_keyring_store::errors::{decode_error, platform_failure};
 
-    use super::refused;
+    use super::{refused, run_off_thread};
 
     #[test]
     fn closed_unlock_prompt_is_refused_and_locked_store_is_not() {
@@ -106,5 +128,18 @@ mod tests {
         assert!(refused(&platform_failure(Error::Prompt)));
         assert!(!refused(&decode_error(Error::Locked)));
         assert!(!refused(&decode_error(Error::NoResult)));
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn run_off_thread_allows_nested_tokio_block_on() {
+        let out = run_off_thread(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_time()
+                .build()
+                .expect("nested tokio runtime builds on off-thread")
+                .block_on(async { 42 })
+        });
+        assert_eq!(out, 42);
     }
 }

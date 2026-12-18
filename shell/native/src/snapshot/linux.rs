@@ -91,6 +91,7 @@ impl PlatformSnapshotLayer {
         overlay.set_overlay_pass_through(&snapshot_area, false);
         if let Some(vbox) = window.default_vbox() {
             vbox.pack_start(&overlay, true, true, 0);
+            vbox.show();
         }
         web_host.show();
         overlay.show();
@@ -147,7 +148,7 @@ impl PlatformSnapshotLayer {
                                 distinct_colors,
                                 "[MainWindow] captured linux webview snapshot"
                             );
-                            if width > 0 && height > 0 {
+                            if width > 0 && height > 0 && distinct_colors > 1 {
                                 store_pending_snapshot(
                                     seq,
                                     SnapshotImage {
@@ -155,6 +156,14 @@ impl PlatformSnapshotLayer {
                                         width,
                                         height,
                                     },
+                                );
+                            } else {
+                                tracing::warn!(
+                                    seq,
+                                    width,
+                                    height,
+                                    distinct_colors,
+                                    "[MainWindow] ignoring blank linux webview snapshot"
                                 );
                             }
                         } else {

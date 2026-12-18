@@ -11,9 +11,13 @@ use wry::http::header::{HeaderName, HeaderValue};
 use wry::{DragDropEvent, NewWindowResponse, PageLoadEvent, WebContext, WebView, WebViewBuilder};
 
 #[cfg(target_os = "linux")]
+use gtk::prelude::WidgetExt;
+#[cfg(target_os = "linux")]
 use tao::platform::unix::WindowExtUnix;
 #[cfg(target_os = "linux")]
-use wry::WebViewBuilderExtUnix;
+use webkit2gtk::{NetworkProxyMode, WebViewExt as WebKitWebViewExt, WebsiteDataManagerExt};
+#[cfg(target_os = "linux")]
+use wry::{WebViewBuilderExtUnix, WebViewExtUnix};
 
 #[cfg(windows)]
 use tao::dpi::PhysicalPosition;
@@ -114,7 +118,6 @@ pub fn build_main_webview(
     }
 
     let builder = WebViewBuilder::new_with_web_context(web_context)
-        .with_url_and_headers(url, headers)
         .with_background_color(rgba)
         .with_visible(true)
         .with_focused(opts.focused)
@@ -160,7 +163,33 @@ pub fn build_main_webview(
             }
         });
 
-    attach_main(builder, window, snapshot, opts.offscreen_restore)
+    #[cfg(target_os = "linux")]
+    {
+        let view = attach_main(builder, window, snapshot, opts.offscreen_restore)?;
+        configure_linux_main_webview(&view);
+        view.load_url_with_headers(url, headers)?;
+        Ok(view)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let builder = builder.with_url_and_headers(url, headers);
+        attach_main(builder, window, snapshot, opts.offscreen_restore)
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn configure_linux_main_webview(view: &WebView) {
+    let wk = view.webview();
+    if let Some(wdm) = wk.website_data_manager() {
+        wdm.set_network_proxy_settings(NetworkProxyMode::NoProxy, None);
+    }
+    wk.connect_load_failed(|_, event, uri, error| {
+        tracing::error!(?event, uri, %error, "[MainWindow] linux webview load failed");
+        false
+    });
+    wk.connect_web_process_terminated(|_, reason| {
+        tracing::error!(?reason, "[MainWindow] linux webview process terminated");
+    });
 }
 
 #[cfg(windows)]
@@ -220,6 +249,7 @@ pub fn attach_standard(builder: WebViewBuilder<'_>, window: &Window) -> wry::Res
         let vbox = window
             .default_vbox()
             .ok_or(wry::Error::UnsupportedWindowHandle)?;
+        vbox.show();
         builder.build_gtk(vbox)
     }
     #[cfg(not(target_os = "linux"))]
