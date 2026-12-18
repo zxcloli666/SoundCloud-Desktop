@@ -140,4 +140,9 @@ export const starCoreEn = {
   spTrialPaidCta: '{count} days for {price}',
   spTrialPaidTerms:
     '{count} days for {price}, then {amount} a month. Cancel any time before the charge.',
+  spContinueSubscription: 'Continue subscription',
+  spContinueZeroSub: 'No charge today, next renewal on {date}. Paid days stay.',
+  spContinuePaidBindSub: '{price} to link, next renewal on {date}. Paid days stay.',
+  spContinuePrepaySub: 'Paid days until {date} stay, +1 month will be added on top.',
+  spContinueChooseSub: 'Pick a new payment method. Paid days until {date} stay.',
 };

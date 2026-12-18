@@ -138,4 +138,9 @@ export const starCoreRu = {
   spTrialPaidCta: '{count} дн. за {price}',
   spTrialPaidTerms:
     '{count} дн. за {price}, потом {amount} в месяц. Отменить можно в любой момент до списания.',
+  spContinueSubscription: 'Продолжить подписку',
+  spContinueZeroSub: 'Сейчас без списания, следующее продление {date}. Оплаченные дни сохранятся.',
+  spContinuePaidBindSub: 'Привязка {price}, следующее продление {date}. Оплаченные дни сохранятся.',
+  spContinuePrepaySub: 'Оплаченные дни до {date} сохранятся, новый месяц добавится поверх.',
+  spContinueChooseSub: 'Выберите новый способ оплаты. Оплаченные дни до {date} сохранятся.',
 };

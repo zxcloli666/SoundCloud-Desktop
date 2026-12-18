@@ -8,11 +8,14 @@ import { AccentSpinner, StarBtn } from './StarPrimitives';
 
 const PayButton = memo(function PayButton() {
   const t = useT();
-  const picked = useSlice('pay.chooser', (c) => c?.method_id != null);
+  const methodId = useSlice('pay.chooser', (c) => c?.method_id ?? null);
+  const picked = methodId != null;
   const isGift = useSlice('pay.chooser', (c) => c?.receipt.is_gift ?? false);
   const paying = useSlice('pay.chooser', (c) => c?.paying ?? false);
   const canPay = useSlice('pay.chooser', (c) => c?.can_pay ?? false);
   const needsLink = useSlice('pay.chooser', (c) => c?.needs_link ?? false);
+  const continueUntil = useSlice('pay.chooser', (c) => c?.continue_until ?? null);
+  const continuing = continueUntil != null && picked;
 
   return (
     <StarBtn
@@ -21,7 +24,12 @@ const PayButton = memo(function PayButton() {
       wide
       act="pay"
       disabled={!canPay}
-      onClick={() => void rpc('pay.checkout').catch(() => {})}
+      onClick={() =>
+        void (continuing
+          ? rpc('pay.continue_subscription', { method_id: methodId })
+          : rpc('pay.checkout')
+        ).catch(() => {})
+      }
     >
       {paying ? (
         t('spCreating')
@@ -30,11 +38,13 @@ const PayButton = memo(function PayButton() {
           {t(
             !picked
               ? 'spHowToPay'
-              : needsLink
-                ? 'spBindLinkPay'
-                : isGift
-                  ? 'spGiftIgnite'
-                  : 'spContinue',
+              : continuing
+                ? 'spContinueSubscription'
+                : needsLink
+                  ? 'spBindLinkPay'
+                  : isGift
+                    ? 'spGiftIgnite'
+                    : 'spContinue',
           )}
           <ArrowRightIcon size={16} />
         </>

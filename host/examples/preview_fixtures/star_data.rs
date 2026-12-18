@@ -96,15 +96,27 @@ pub fn subscription_json(now: i64, mode: &str, renew_active: bool) -> Value {
             { "category": "shared", "ends_at": until, "renews": false },
         ],
         "renewal": if renew_on {
+            let relink = mode == "relink";
             json!({
                 "at": until,
                 "amount_minor": 299,
                 "currency": "RUB",
                 "period_days": 30,
-                "method": "card_ru",
+                "method": if relink { "sbp" } else { "card_ru" },
                 "trial": false,
-                "relink": false,
+                "relink": relink,
                 "needs_confirm": false,
+                "continue": if relink {
+                    json!({
+                        "mode": "bind_zero",
+                        "method": "sbp",
+                        "preserve_until": until,
+                        "amount_minor": 0,
+                        "currency": "RUB",
+                    })
+                } else {
+                    Value::Null
+                },
             })
         } else {
             Value::Null

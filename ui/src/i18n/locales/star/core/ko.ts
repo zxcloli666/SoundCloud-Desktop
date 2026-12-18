@@ -138,4 +138,9 @@ export const starCoreKo = {
   spQrRenewNote: '매달 자동 갱신됩니다. 언제든 끌 수 있어요.',
   spTrialPaidCta: '{price}에 {count}일',
   spTrialPaidTerms: '{count}일 {price}, 이후 매달 {amount}. 결제 전 언제든 취소할 수 있어요.',
+  spContinueSubscription: '구독 계속하기',
+  spContinueZeroSub: '오늘 결제 없음, 다음 갱신일 {date}. 결제된 기간은 유지됩니다.',
+  spContinuePaidBindSub: '연결 {price}, 다음 갱신일 {date}. 결제된 기간은 유지됩니다.',
+  spContinuePrepaySub: '{date}까지 결제된 기간은 유지되고 1개월이 추가됩니다.',
+  spContinueChooseSub: '새 결제 수단을 선택하세요. {date}까지 결제된 기간은 유지됩니다.',
 };
