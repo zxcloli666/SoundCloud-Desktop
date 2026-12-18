@@ -3,9 +3,12 @@ import {
   type MouseEventHandler,
   memo,
   type ReactNode,
+  type PointerEvent as ReactPointerEvent,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { rpc, useSlice } from '../core';
@@ -21,15 +24,13 @@ type BoardState = {
   surface: PlayerSurface;
   dragging: string | null;
   overZone: Zone | null;
-  startDrag: (id: string) => void;
-  hoverZone: (zone: Zone) => void;
-  endDrag: () => void;
-  drop: (zone: Zone, before?: string) => void;
+  beginPointerDrag: (id: string, event: ReactPointerEvent<HTMLElement>) => void;
 };
 
 const BoardCtx = createContext<BoardState | null>(null);
 
 const EMPTY: readonly string[] = [];
+const DRAG_THRESHOLD_PX = 5;
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
   if (a === b) return true;
@@ -38,6 +39,41 @@ function sameIds(a: readonly string[], b: readonly string[]): boolean {
     if (a[i] !== b[i]) return false;
   }
   return true;
+}
+
+function readZone(el: Element | null): Zone | null {
+  const raw = el?.getAttribute('data-zone');
+  if (raw === 'left' || raw === 'before' || raw === 'after' || raw === 'right') {
+    return raw;
+  }
+  return null;
+}
+
+function hitTestZone(
+  x: number,
+  y: number,
+  draggingId: string,
+): { zone: Zone; before?: string } | null {
+  const els = document.elementsFromPoint(x, y);
+  let zone: Zone | null = null;
+  let before: string | undefined;
+  for (const el of els) {
+    if (!before) {
+      const itemEl = el.closest('[data-zone-item]');
+      const itemId = itemEl?.getAttribute('data-zone-item');
+      if (itemId && itemId !== draggingId) {
+        before = itemId;
+      }
+    }
+    if (!zone) {
+      const zoneEl = el.closest('[data-ui="player-zone"]');
+      if (zoneEl) {
+        zone = readZone(zoneEl);
+      }
+    }
+    if (zone && before) break;
+  }
+  return zone ? { zone, before } : null;
 }
 
 export const PlayerZoneBoard = memo(function PlayerZoneBoard({
@@ -49,34 +85,96 @@ export const PlayerZoneBoard = memo(function PlayerZoneBoard({
 }) {
   const [dragging, setDragging] = useState<string | null>(null);
   const [overZone, setOverZone] = useState<Zone | null>(null);
+  const sessionRef = useRef<{
+    id: string;
+    startX: number;
+    startY: number;
+    active: boolean;
+    target: { zone: Zone; before?: string } | null;
+  } | null>(null);
 
-  const startDrag = useCallback((id: string) => setDragging(id), []);
-  const hoverZone = useCallback((zone: Zone) => setOverZone(zone), []);
-  const endDrag = useCallback(() => {
-    setDragging(null);
-    setOverZone(null);
-  }, []);
-  const drop = useCallback(
-    (zone: Zone, before?: string) => {
-      setDragging((current) => {
-        if (current && current !== before) {
-          void rpc('ui.appearance_layout_place', {
-            scope: surface,
-            id: current,
-            zone,
-            before,
-          }).catch(() => {});
+  const cleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => cleanupRef.current?.(), []);
+
+  const beginPointerDrag = useCallback(
+    (id: string, event: ReactPointerEvent<HTMLElement>) => {
+      if (event.button !== 0) return;
+      cleanupRef.current?.();
+
+      const session = {
+        id,
+        startX: event.clientX,
+        startY: event.clientY,
+        active: false,
+        target: null as { zone: Zone; before?: string } | null,
+      };
+      sessionRef.current = session;
+
+      const onMove = (e: PointerEvent) => {
+        const cur = sessionRef.current;
+        if (!cur) return;
+        if (!cur.active) {
+          if (Math.hypot(e.clientX - cur.startX, e.clientY - cur.startY) < DRAG_THRESHOLD_PX) {
+            return;
+          }
+          cur.active = true;
+          setDragging(cur.id);
         }
-        return null;
-      });
-      setOverZone(null);
+        const hit = hitTestZone(e.clientX, e.clientY, cur.id);
+        cur.target = hit;
+        setOverZone(hit?.zone ?? null);
+      };
+
+      const finish = (applyDrop: boolean) => {
+        cleanupRef.current?.();
+        const cur = sessionRef.current;
+        sessionRef.current = null;
+        setDragging(null);
+        setOverZone(null);
+
+        if (cur?.active) {
+          const blockClick = (ev: MouseEvent) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+          };
+          window.addEventListener('click', blockClick, { capture: true, once: true });
+          window.setTimeout(
+            () => window.removeEventListener('click', blockClick, { capture: true }),
+            120,
+          );
+
+          if (applyDrop && cur.target && cur.id !== cur.target.before) {
+            void rpc('ui.appearance_layout_place', {
+              scope: surface,
+              id: cur.id,
+              zone: cur.target.zone,
+              before: cur.target.before,
+            }).catch(() => {});
+          }
+        }
+      };
+
+      const onUp = () => finish(true);
+      const onCancel = () => finish(false);
+
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onCancel);
+
+      cleanupRef.current = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        cleanupRef.current = null;
+      };
     },
     [surface],
   );
 
   const value = useMemo(
-    () => ({ surface, dragging, overZone, startDrag, hoverZone, endDrag, drop }),
-    [surface, dragging, overZone, startDrag, hoverZone, endDrag, drop],
+    () => ({ surface, dragging, overZone, beginPointerDrag }),
+    [surface, dragging, overZone, beginPointerDrag],
   );
 
   return <BoardCtx.Provider value={value}>{children}</BoardCtx.Provider>;
@@ -111,42 +209,14 @@ export const PlayerZone = memo(function PlayerZone({
       data-drop={dropState}
       onContextMenu={onContextMenu}
       className={className}
-      onDragOver={(e) => {
-        if (!dragging) return;
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-        board?.hoverZone(zone);
-      }}
-      onDrop={(e) => {
-        if (!dragging) return;
-        e.preventDefault();
-        board?.drop(zone);
-      }}
     >
       {ids.map((id) => (
         <div
           key={id}
-          draggable
+          data-zone-item={id}
           data-lifted={dragging === id ? 'true' : undefined}
           className="zone-item"
-          onDragStart={(e) => {
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', id);
-            board?.startDrag(id);
-          }}
-          onDragOver={(e) => {
-            if (!dragging || dragging === id) return;
-            e.preventDefault();
-            e.stopPropagation();
-            board?.hoverZone(zone);
-          }}
-          onDrop={(e) => {
-            if (!dragging) return;
-            e.preventDefault();
-            e.stopPropagation();
-            board?.drop(zone, id);
-          }}
-          onDragEnd={() => board?.endDrag()}
+          onPointerDownCapture={(e) => board?.beginPointerDrag(id, e)}
         >
           {renderPlayerButton(id)}
         </div>
