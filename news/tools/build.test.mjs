@@ -255,5 +255,5 @@ test('the real news/ folder passes check.mjs', () => {
     env: { ...process.env, GITHUB_STEP_SUMMARY: '' },
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /1 checked, 0 with errors/);
+  assert.match(result.stdout, /\d+ checked, 0 with errors/);
 });

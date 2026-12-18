@@ -1,0 +1,82 @@
+{
+  "$schema": "../news.schema.json",
+  "id": "telegram-channel-2026-12",
+  "kind": "chat",
+  "publishedAt": "2026-12-18T00:00:00Z",
+  "style": {
+    "accent": "sky",
+    "tone": "info"
+  },
+  "text": {
+    "en": {
+      "title": "We have a Telegram channel!",
+      "summary": "Releases, devlogs, and quick updates in one place",
+      "body": "Follow our official SoundCloud Desktop Telegram channel!\n\nWe post new releases, devlogs, feature previews, and important service updates there."
+    },
+    "ru": {
+      "title": "У нас есть Telegram-канал!",
+      "summary": "Релизы, новости разработки и важные апдейты",
+      "body": "Подписывайся на официальный Telegram-канал SoundCloud Desktop!\n\nТам выходят анонсы релизов, превью новых фич, новости разработки и важные сообщения о работе сервиса."
+    },
+    "tr": {
+      "title": "Telegram kanalımız var!",
+      "summary": "Sürümler, geliştirme notları ve önemli güncellemeler",
+      "body": "Resmi SoundCloud Desktop Telegram kanalımızı takip edin!\n\nYeni sürümler, özellik önizlemeleri, geliştirme notları ve önemli servis duyuruları burada paylaşılıyor."
+    },
+    "ko": {
+      "title": "Telegram 채널이 있어요!",
+      "summary": "릴리스 소식, 개발 로그, 주요 업데이트",
+      "body": "SoundCloud Desktop 공식 Telegram 채널을 구독하세요!\n\n새 릴리스 소식, 기능 미리보기, 개발 로그, 주요 서비스 안내를 받아볼 수 있어요."
+    },
+    "pt": {
+      "title": "Temos um canal no Telegram!",
+      "summary": "Lançamentos, novidades de desenvolvimento e avisos",
+      "body": "Siga o canal oficial do SoundCloud Desktop no Telegram!\n\nLá publicamos novos lançamentos, prévias de recursos, notas de desenvolvimento e avisos importantes."
+    },
+    "es": {
+      "title": "¡Tenemos un canal de Telegram!",
+      "summary": "Lanzamientos, novedades de desarrollo y avisos",
+      "body": "¡Sigue el canal oficial de SoundCloud Desktop en Telegram!\n\nAllí publicamos nuevos lanzamientos, adelantos de funciones, notas de desarrollo y avisos importantes."
+    },
+    "fr": {
+      "title": "Nous avons une chaîne Telegram !",
+      "summary": "Sorties, notes de développement et annonces",
+      "body": "Suivez la chaîne Telegram officielle de SoundCloud Desktop !\n\nNous y publions les nouvelles versions, les aperçus de fonctionnalités, les notes de développement et les annonces importantes."
+    },
+    "uk": {
+      "title": "У нас є Telegram-канал!",
+      "summary": "Релізи, новини розробки та важливі оновлення",
+      "body": "Підписуйся на офіційний Telegram-канал SoundCloud Desktop!\n\nТам виходять анонси релізів, прев'ю нових функцій, новини розробки та важливі повідомлення про роботу сервісу."
+    },
+    "de": {
+      "title": "Wir haben einen Telegram-Kanal!",
+      "summary": "Releases, Devlogs und wichtige Updates",
+      "body": "Folge dem offiziellen Telegram-Kanal von SoundCloud Desktop!\n\nDort teilen wir neue Releases, Funktionsvorschauen, Entwicklungsnotizen und wichtige Hinweise zum Dienst."
+    },
+    "ar": {
+      "title": "لدينا قناة على تيليجرام!",
+      "summary": "الإصدارات وأخبار التطوير والتحديثات المهمة",
+      "body": "اشترك في قناة تيليجرام الرسمية لتطبيق SoundCloud Desktop!\n\nننشر هناك الإصدارات الجديدة ومعاينات المزايا وأخبار التطوير والتنبيهات المهمة."
+    }
+  },
+  "actions": [
+    {
+      "id": "open-telegram",
+      "type": "link",
+      "url": "https://t.me/soundcloud_desktop",
+      "style": "primary",
+      "label": {
+        "en": "Open Telegram",
+        "ru": "Открыть Telegram",
+        "tr": "Telegram'ı aç",
+        "ko": "Telegram 열기",
+        "pt": "Abrir Telegram",
+        "es": "Abrir Telegram",
+        "fr": "Ouvrir Telegram",
+        "uk": "Відкрити Telegram",
+        "de": "Telegram öffnen",
+        "ar": "فتح تيليجرام"
+      }
+    }
+  ]
+}
