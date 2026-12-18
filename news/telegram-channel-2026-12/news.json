@@ -42,21 +42,6 @@
       "title": "Nous avons une chaîne Telegram !",
       "summary": "Sorties, notes de développement et annonces",
       "body": "Suivez la chaîne Telegram officielle de SoundCloud Desktop !\n\nNous y publions les nouvelles versions, les aperçus de fonctionnalités, les notes de développement et les annonces importantes."
-    },
-    "uk": {
-      "title": "У нас є Telegram-канал!",
-      "summary": "Релізи, новини розробки та важливі оновлення",
-      "body": "Підписуйся на офіційний Telegram-канал SoundCloud Desktop!\n\nТам виходять анонси релізів, прев'ю нових функцій, новини розробки та важливі повідомлення про роботу сервісу."
-    },
-    "de": {
-      "title": "Wir haben einen Telegram-Kanal!",
-      "summary": "Releases, Devlogs und wichtige Updates",
-      "body": "Folge dem offiziellen Telegram-Kanal von SoundCloud Desktop!\n\nDort teilen wir neue Releases, Funktionsvorschauen, Entwicklungsnotizen und wichtige Hinweise zum Dienst."
-    },
-    "ar": {
-      "title": "لدينا قناة على تيليجرام!",
-      "summary": "الإصدارات وأخبار التطوير والتحديثات المهمة",
-      "body": "اشترك في قناة تيليجرام الرسمية لتطبيق SoundCloud Desktop!\n\nننشر هناك الإصدارات الجديدة ومعاينات المزايا وأخبار التطوير والتنبيهات المهمة."
     }
   },
   "actions": [
@@ -72,10 +57,7 @@
         "ko": "Telegram 열기",
         "pt": "Abrir Telegram",
         "es": "Abrir Telegram",
-        "fr": "Ouvrir Telegram",
-        "uk": "Відкрити Telegram",
-        "de": "Telegram öffnen",
-        "ar": "فتح تيليجرام"
+        "fr": "Ouvrir Telegram"
       }
     }
   ]
