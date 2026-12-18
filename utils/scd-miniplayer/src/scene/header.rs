@@ -111,7 +111,7 @@ fn draw_track_header(
                     }),
                     ..LayerStyle::default()
                 });
-                if !model.click_through && !is_compact {
+                if !model.click_through {
                     svg = svg.with_interactive(AccessibilityInfo::new(
                         AccessibilityRole::Button,
                         text(model.lang, "open_app"),
@@ -129,7 +129,7 @@ fn draw_track_header(
                     },
                 )
                 .with_style(cover_style);
-                if !model.click_through && !is_compact {
+                if !model.click_through {
                     img = img.with_interactive(AccessibilityInfo::new(
                         AccessibilityRole::Button,
                         text(model.lang, "open_app"),
@@ -148,7 +148,7 @@ fn draw_track_header(
                 },
             )
             .with_style(cover_style);
-            if !model.click_through && !is_compact {
+            if !model.click_through {
                 ph = ph.with_interactive(AccessibilityInfo::new(
                     AccessibilityRole::Button,
                     text(model.lang, "open_app"),

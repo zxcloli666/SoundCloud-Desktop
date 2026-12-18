@@ -199,7 +199,7 @@ fn build_focus_groups(layout: &MiniPlayerLayout, model: &MiniPlayerModel) -> Vec
         return groups;
     }
 
-    if layout.variant != LayoutVariant::GameCompact && layout.slot(SlotId::Cover).is_some() {
+    if layout.slot(SlotId::Cover).is_some() {
         groups.push(FocusGroup::Single(LayerId::from(SlotId::Cover.as_str())));
     }
     if model.track.as_ref().is_some_and(|t| t.duration_sec > 0.0) {

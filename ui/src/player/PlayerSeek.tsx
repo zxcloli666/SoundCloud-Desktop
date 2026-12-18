@@ -70,6 +70,7 @@ export const PlayerSeek = memo(function PlayerSeek() {
     samePlayback,
   );
 
+  const seekStyle = useSlice('settings.desktop', (s) => s?.playerSeekStyle ?? 'waveform');
   const visible = usePageVisible();
   const [loaded, setLoaded] = useState<{ urn: string; bars: number[] } | null>(() =>
     track.urn && cachedBars?.urn === track.urn ? cachedBars : null,
@@ -80,7 +81,9 @@ export const PlayerSeek = memo(function PlayerSeek() {
 
   useEffect(() => {
     const urn = track.urn;
-    if (!visible || !urn || track.isLocal || loadedUrnRef.current === urn) return;
+    if (seekStyle === 'bar' || !visible || !urn || track.isLocal || loadedUrnRef.current === urn) {
+      return;
+    }
     if (cachedBars?.urn === urn) {
       loadedUrnRef.current = urn;
       setLoaded(cachedBars);
@@ -99,7 +102,7 @@ export const PlayerSeek = memo(function PlayerSeek() {
     return () => {
       alive = false;
     };
-  }, [track.urn, track.isLocal, visible]);
+  }, [track.urn, track.isLocal, visible, seekStyle]);
 
   const fallback = useMemo(() => (track.urn ? fallbackBars(track.urn) : undefined), [track.urn]);
   const bars = track.urn && loaded?.urn === track.urn ? loaded.bars : fallback;
@@ -113,7 +116,7 @@ export const PlayerSeek = memo(function PlayerSeek() {
   if (!track.urn) {
     return (
       <Seek
-        variant="waveform"
+        variant={seekStyle}
         durationSec={0}
         disabled
         disconnected={disconnected}
@@ -128,8 +131,8 @@ export const PlayerSeek = memo(function PlayerSeek() {
 
   return (
     <Seek
-      variant="waveform"
-      bars={bars}
+      variant={seekStyle}
+      bars={seekStyle === 'waveform' ? bars : undefined}
       liveClock
       playing={playback.playing}
       durationSec={track.durationSec}
