@@ -265,7 +265,7 @@ fn reconcile_lists(g: &mut State, app: &App) {
 }
 
 fn sync_locked(g: &mut State, app: &App, dirty: Dirty) {
-    if !dirty.any() || !g.mounted {
+    if !dirty.any() || !g.mounted || !app.drawing() {
         return;
     }
     let Some(slices) = g.slices.as_ref() else {

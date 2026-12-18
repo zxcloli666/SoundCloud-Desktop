@@ -207,19 +207,19 @@ async fn backdrop_hidden_window_publishes_zero_and_rebuilds_once_on_show() {
     let messages_path = format!("/chat/conversations/{cid}/messages");
     let members_path = format!("/chat/conversations/{cid}/members");
     let backdrop_path = format!("/chat/conversations/{cid}/backdrop");
+    let members_json = json!([
+        { "user_id": ME, "role": "owner", "state": "active", "accepted": true, "joined_seq": 0, "invited_by": null },
+        { "user_id": PEER, "role": "member", "state": "active", "accepted": true, "joined_seq": 0, "invited_by": null }
+    ]);
     stack.server.json(
         "GET",
         &messages_path,
         json!({ "messages": [], "more": false }),
     );
-    stack.server.json(
-        "GET",
-        &members_path,
-        json!([
-            { "user_id": ME, "role": "owner", "state": "active", "accepted": true, "joined_seq": 0, "invited_by": null },
-            { "user_id": PEER, "role": "member", "state": "active", "accepted": true, "joined_seq": 0, "invited_by": null }
-        ]),
-    );
+    stack
+        .server
+        .json("GET", &members_path, members_json.clone());
+    stack.server.json("GET", &members_path, members_json);
     call(&f, "chat.open", json!({ "conv": cid.to_string() })).await;
     until(&f, &layer_key, |l| l["infoRow"]["access"] == "ready").await;
 

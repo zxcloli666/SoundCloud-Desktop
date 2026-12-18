@@ -62,13 +62,18 @@ restore_layered() {
     case $p in
       utils/scd-*|utils/pay-card|utils/call|utils/decrypt-client) libs_list+=("$p") ;;
     esac
-  done < <(git ls-tree --name-only HEAD utils)
+  done < <(git ls-tree --name-only HEAD utils/)
   if git rev-parse --verify -q HEAD:utils/voice/scd-voice-agent >/dev/null 2>&1; then
     libs_list+=(utils/voice/scd-voice-agent)
   fi
+  for p in assets utils/voice/assets utils/voice/voice-models; do
+    if git rev-parse --verify -q "HEAD:$p" >/dev/null 2>&1; then
+      libs_list+=("$p")
+    fi
+  done
 
   restore_layer libs "${libs_list[@]}"
-  restore_layer app host shell installer
+  restore_layer app Cargo.toml host shell installer assets ui/src/assets
 }
 
 case ${1:-} in

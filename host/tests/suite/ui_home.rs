@@ -130,7 +130,7 @@ async fn home_layout_toggle_and_reset_keeps_wave_locked() {
         .get(UI_HOME_LAYOUT_KEY)
         .unwrap()
         .value;
-    assert_eq!(initial["blocks"], json!(["river", "shelf"]));
+    assert_eq!(initial["blocks"], json!(["river", "activity", "shelf"]));
 
     fixture
         .rpc(
@@ -140,7 +140,7 @@ async fn home_layout_toggle_and_reset_keeps_wave_locked() {
         )
         .await;
     wait_slice(&fixture, "moments block visible", UI_HOME_LAYOUT_KEY, |v| {
-        v["blocks"] == json!(["river", "moments", "shelf"])
+        v["blocks"] == json!(["river", "activity", "moments", "shelf"])
     })
     .await;
 
@@ -168,7 +168,7 @@ async fn home_layout_toggle_and_reset_keeps_wave_locked() {
         )
         .await;
     wait_slice(&fixture, "blocks reset", UI_HOME_LAYOUT_KEY, |v| {
-        v["blocks"] == json!(["river", "shelf"])
+        v["blocks"] == json!(["river", "activity", "shelf"])
     })
     .await;
 }

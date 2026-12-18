@@ -42,10 +42,12 @@ libs_paths() {
     case $p in
       utils/scd-*|utils/pay-card|utils/call|utils/decrypt-client) printf '%s\n' "$p" ;;
     esac
-  done < <(git ls-tree --name-only HEAD utils)
-  if git rev-parse --verify -q HEAD:utils/voice/scd-voice-agent >/dev/null 2>&1; then
-    printf 'utils/voice/scd-voice-agent\n'
-  fi
+  done < <(git ls-tree --name-only HEAD utils/)
+  for p in utils/voice/scd-voice-agent utils/voice/assets utils/voice/voice-models assets; do
+    if git rev-parse --verify -q "HEAD:$p" >/dev/null 2>&1; then
+      printf '%s\n' "$p"
+    fi
+  done
 }
 
 manifest_files() {
@@ -108,7 +110,7 @@ compute_keys() {
 
   KEY_APP=$({
     printf 'libs=%s\n' "$KEY_LIBS"
-    git ls-tree HEAD -- host shell installer
+    git ls-tree HEAD -- Cargo.toml host shell installer assets ui/src/assets
   } | hash12)
 }
 
