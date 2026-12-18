@@ -11,7 +11,9 @@ use scd_voice_agent::{
     VoiceReply, VoiceSetup, VoiceSource, VoiceState,
 };
 use serde_json::{Value, json};
-use support::{collect_voice_slices, island, run_screen_tool, settle, wait_voice_slices};
+use support::{
+    collect_voice_slices, island, run_screen_tool, settle, wait_slice_eq, wait_voice_slices,
+};
 
 #[tokio::test]
 async fn ui_voice_hidden_publishes_zero_slices_and_rebuilds_once_on_show() {
@@ -91,7 +93,7 @@ async fn ui_voice_hidden_publishes_zero_slices_and_rebuilds_once_on_show() {
     );
 
     slices.island.set(island(VoiceIslandView::Hidden));
-    settle().await;
+    wait_slice_eq(app, UI_VOICE_ISLAND_KEY, &["shown"], json!(false)).await;
     let _ = collect_voice_slices(&mut bus);
     slices.state.put(VoiceState::default());
     settle().await;
@@ -138,22 +140,20 @@ async fn ui_voice_route_section_drop_and_screen_page_from_route() {
             total: 1000,
         },
     );
-    settle().await;
-    assert_eq!(
-        store.get(UI_VOICE_ISLAND_KEY).unwrap().value["download"]["percent"],
-        40
-    );
+    wait_slice_eq(
+        &app,
+        UI_VOICE_ISLAND_KEY,
+        &["download", "percent"],
+        json!(40),
+    )
+    .await;
 
     let route = app
         .dispatch("ui.set_settings_section", json!({ "section": "voice" }))
         .await
         .unwrap();
     assert_eq!(route["settingsSection"], "voice");
-    settle().await;
-    assert_eq!(
-        store.get(UI_VOICE_ISLAND_KEY).unwrap().value["shown"],
-        false
-    );
+    wait_slice_eq(&app, UI_VOICE_ISLAND_KEY, &["shown"], json!(false)).await;
 
     let route = app
         .dispatch("ui.set_route", json!({ "pathname": "/library" }))
@@ -162,8 +162,7 @@ async fn ui_voice_route_section_drop_and_screen_page_from_route() {
     assert_eq!(route["page"], "library");
     assert!(route["settingsSection"].is_null());
     assert!(store.get(UI_ROUTE_KEY).unwrap().value["settingsSection"].is_null());
-    settle().await;
-    assert_eq!(store.get(UI_VOICE_ISLAND_KEY).unwrap().value["shown"], true);
+    wait_slice_eq(&app, UI_VOICE_ISLAND_KEY, &["shown"], json!(true)).await;
 
     let res = run_screen_tool(app.clone(), "Likes").await;
     assert_eq!(res["ok"], true);
@@ -175,7 +174,7 @@ async fn ui_voice_route_section_drop_and_screen_page_from_route() {
 async fn ui_voice_errors_propagate_without_engine_and_close_with_engine() {
     let disabled = common::start().await;
     let app = disabled.host.app();
-    let (store, slices) = (app.store(), app.state::<Slices>());
+    let slices = app.state::<Slices>();
     disabled.host.set_surface("main", true);
     settle().await;
 
@@ -194,24 +193,13 @@ async fn ui_voice_errors_propagate_without_engine_and_close_with_engine() {
         done: true,
         failed: Some("rate_limited".into()),
     });
-    settle().await;
-    assert_eq!(
-        store.get(UI_VOICE_ISLAND_KEY).unwrap().value["chatFailure"],
-        "busy"
-    );
-    assert_eq!(
-        store.get(UI_VOICE_REPLY_KEY).unwrap().value["failure"],
-        "busy"
-    );
+    wait_slice_eq(app, UI_VOICE_ISLAND_KEY, &["chatFailure"], json!("busy")).await;
+    wait_slice_eq(app, UI_VOICE_REPLY_KEY, &["failure"], json!("busy")).await;
 
     slices.island.set(island(VoiceIslandView::Error {
         code: VoiceErrorCode::NoModels,
     }));
-    settle().await;
-    assert_eq!(
-        store.get(UI_VOICE_ISLAND_KEY).unwrap().value["fix"],
-        "download"
-    );
+    wait_slice_eq(app, UI_VOICE_ISLAND_KEY, &["fix"], json!("download")).await;
 
     let fix_err = app
         .dispatch("ui.voice_fix_error", json!({ "code": "tts_failed" }))
@@ -239,8 +227,7 @@ async fn ui_voice_errors_propagate_without_engine_and_close_with_engine() {
     app.dispatch("voice.patch", json!({ "enabled": true }))
         .await
         .unwrap();
-    settle().await;
-    assert_eq!(store.get(UI_VOICE_MIC_KEY).unwrap().value["visible"], true);
+    wait_slice_eq(app, UI_VOICE_MIC_KEY, &["visible"], json!(true)).await;
     drop(disabled);
 
     let running = common::start_custom(common::legacy_files, |setup| {
