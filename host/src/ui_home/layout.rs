@@ -206,7 +206,10 @@ fn visible_blocks(saved: &[LayoutEntry]) -> Vec<HomeBlock> {
     for (index, &id) in BLOCK_ORDER.iter().enumerate() {
         if seen.insert(id) {
             let at = insert_after(&out, index, |e| e.0, &BLOCK_ORDER);
-            let hidden = !matches!(id, HomeBlock::River | HomeBlock::Activity | HomeBlock::Shelf);
+            let hidden = !matches!(
+                id,
+                HomeBlock::River | HomeBlock::Activity | HomeBlock::Shelf
+            );
             out.insert(at, (id, hidden));
         }
     }

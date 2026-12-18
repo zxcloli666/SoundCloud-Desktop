@@ -8,7 +8,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::types::{HomeActivityItem, HomeActivityView, HomePlayActivityArgs};
-use crate::ui_tags::{TagsSlices, UI_USER_TAGS_KEY, UserTagsView, default_presets, normalize_user_id};
+use crate::ui_tags::{
+    TagsSlices, UI_USER_TAGS_KEY, UserTagsView, default_presets, normalize_user_id,
+};
 
 #[derive(Deserialize)]
 struct LiveApiResponse {
@@ -89,8 +91,15 @@ fn read_presence(store: &Store, player: &Player) -> PresenceSnap {
     let room_host_id = room_state
         .as_ref()
         .filter(|msg| {
-            msg.value.get("inRoom").and_then(Value::as_bool).unwrap_or(false)
-                && msg.value.get("isPublic").and_then(Value::as_bool).unwrap_or(false)
+            msg.value
+                .get("inRoom")
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
+                && msg
+                    .value
+                    .get("isPublic")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false)
         })
         .and_then(|msg| msg.value.get("hostId"))
         .and_then(Value::as_str)
@@ -278,10 +287,7 @@ fn read_open_rooms(store: &Store) -> HashMap<String, OpenRoomMeta> {
             .and_then(|t| t.get("artwork"))
             .and_then(Value::as_str)
             .map(str::to_string);
-        let listeners = room
-            .get("listeners")
-            .and_then(Value::as_u64)
-            .unwrap_or(1) as u32;
+        let listeners = room.get("listeners").and_then(Value::as_u64).unwrap_or(1) as u32;
         let max_listeners = room
             .get("maxListeners")
             .and_then(Value::as_u64)
@@ -308,7 +314,7 @@ fn read_open_rooms(store: &Store) -> HashMap<String, OpenRoomMeta> {
 
 pub async fn refresh_activity(app: App, _: ()) -> Result<bool, RpcError> {
     let slice = app.state::<Slice<HomeActivityView>>();
-    refresh_live_activity(&app, &slice).await;
+    refresh_live_activity(&app, slice).await;
     Ok(true)
 }
 
