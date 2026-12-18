@@ -97,7 +97,7 @@ pub fn answer_star(hit: &Hit) -> Option<Reply> {
         ("POST", "/api/binds/cancel" | "/api/binds/remove") => {
             Some(Reply::json(200, &binds_json(is_premium_mode()).to_string()))
         }
-        ("POST", "/api/checkout") => {
+        ("POST", "/api/checkout") | ("POST", "/api/subscription/continue") => {
             Some(Reply::json(200, &checkout_json(now, &hit.body).to_string()))
         }
         ("GET", p) if p.starts_with("/api/orders/") => {

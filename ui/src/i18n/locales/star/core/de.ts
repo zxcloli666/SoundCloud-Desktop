@@ -143,4 +143,11 @@ export const starCoreDe = {
   spTrialPaidCta: '{count} Tage für {price}',
   spTrialPaidTerms:
     '{count} Tage für {price}, danach {amount} pro Monat. Jederzeit vor Abbuchung kündbar.',
+  spContinueSubscription: 'Abo fortsetzen',
+  spContinueZeroSub:
+    'Heute keine Abbuchung, nächste Verlängerung am {date}. Bezahlte Tage bleiben.',
+  spContinuePaidBindSub:
+    '{price} zum Verknüpfen, nächste Verlängerung am {date}. Bezahlte Tage bleiben.',
+  spContinuePrepaySub: 'Bezahlte Tage bis {date} bleiben, +1 Monat kommt oben drauf.',
+  spContinueChooseSub: 'Wähle eine neue Zahlungsmethode. Bezahlte Tage bis {date} bleiben.',
 };

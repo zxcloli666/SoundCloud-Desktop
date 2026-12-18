@@ -137,4 +137,9 @@ export const starCoreAr = {
   spTrialPaidCta: '{count} أيام مقابل {price}',
   spTrialPaidTerms:
     '{count} أيام مقابل {price}، ثم {amount} شهرياً. يمكنك الإلغاء قبل الخصم في أي وقت.',
+  spContinueSubscription: 'متابعة الاشتراك',
+  spContinueZeroSub: 'بدون خصم اليوم، التجديد التالي في {date}. تبقى أيامك المدفوعة.',
+  spContinuePaidBindSub: 'ربط بـ {price}، التجديد التالي في {date}. تبقى أيامك المدفوعة.',
+  spContinuePrepaySub: 'تبقى أيامك المدفوعة حتى {date}، ويُضاف شهر جديد فوقها.',
+  spContinueChooseSub: 'اختر وسيلة دفع جديدة. تبقى أيامك المدفوعة حتى {date}.',
 };

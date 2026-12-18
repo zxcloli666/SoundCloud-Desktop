@@ -59,21 +59,34 @@ const OfferSlot = memo(function OfferSlot() {
 
 const ReceiptLines = memo(function ReceiptLines() {
   const t = useT();
+  const step = useSlice('pay.chooser', (c) => c?.step ?? 'overview');
+  const continueUntil = useSlice('pay.chooser', (c) => c?.continue_until ?? null);
+  const activeOrder = useSlice('pay.order', (o) => o?.order ?? null);
   const tier = useSlice('pay.chooser', (c) => c?.receipt.tier ?? 'solo');
   const isGift = useSlice('pay.chooser', (c) => c?.receipt.is_gift ?? false);
-  const months = useSlice('pay.chooser', (c) => c?.receipt.months ?? 0);
-  const method = useSlice('pay.chooser', (c) => c?.receipt.method ?? null);
-  const recurring = useSlice('pay.chooser', (c) => c?.receipt.recurring ?? false);
-  const nextRenewAt = useSlice('pay.chooser', (c) => c?.receipt.next_renew_at ?? null);
+  const chooserMonths = useSlice('pay.chooser', (c) => c?.receipt.months ?? 0);
+  const chooserMethod = useSlice('pay.chooser', (c) => c?.receipt.method ?? null);
+  const chooserRecurring = useSlice('pay.chooser', (c) => c?.receipt.recurring ?? false);
+  const chooserRenewAt = useSlice('pay.chooser', (c) => c?.receipt.next_renew_at ?? null);
   const refDays = useSlice('pay.chooser', (c) => c?.receipt.ref_days ?? 0);
+
+  const payingContinue = continueUntil != null && step === 'pay' && activeOrder != null;
+  const shownTier = payingContinue ? activeOrder.tier : tier;
+  const months = payingContinue ? 1 : chooserMonths;
+  const method = payingContinue ? activeOrder.method : chooserMethod;
+  const recurring = payingContinue ? true : chooserRecurring;
+  const nextRenewAt = payingContinue ? continueUntil : chooserRenewAt;
 
   return (
     <div data-ui="star-receipt-lines" className="sp-lines">
-      <Line label={t('spForWhom')} value={t(isGift ? 'spRecipientGift' : tierLabelKey(tier))} />
+      <Line
+        label={t('spForWhom')}
+        value={t(!payingContinue && isGift ? 'spRecipientGift' : tierLabelKey(shownTier))}
+      />
       <Line label={t('spTerm')} value={months > 0 ? t(monthsPlanKey(months)) : '—'} />
       <Line label={t('spProviderTitle')} value={method ? t(methodTitleKey(method)) : '—'} />
       <Line label={t('spRenewTitle')} value={recurring ? passDate(nextRenewAt) : '—'} />
-      {refDays > 0 && (
+      {refDays > 0 && !payingContinue && (
         <Line
           label={t('spInviteCta')}
           value={<span className="sp-accent-text">{t('spRefApplied', { days: refDays })}</span>}
@@ -116,19 +129,45 @@ const TrialLines = memo(function TrialLines() {
 
 const ReceiptTotal = memo(function ReceiptTotal() {
   const t = useT();
+  const step = useSlice('pay.chooser', (c) => c?.step ?? 'overview');
   const amount = useSlice('pay.chooser', (c) => c?.receipt.amount_text ?? '');
-  const paid = useSlice('pay.chooser', (c) => c?.step === 'success');
+  const paid = step === 'success';
   const offerId = useSlice('pay.chooser', (c) => c?.offer_id ?? null);
   const secondText = useSlice('pay.chooser', (c) => c?.offer_second_text ?? null);
   const renewsText = useSlice('pay.chooser', (c) => c?.offer_renews_text ?? null);
   const grantDays = useSlice('pay.chooser', (c) => c?.offer_grant_days ?? 0);
+  const continueUntil = useSlice('pay.chooser', (c) => c?.continue_until ?? null);
+  const continuePlan = useSlice('pay.subscription', (s) =>
+    s?.status?.kind === 'relink' ? s.status.continue_plan : null,
+  );
+  const activeOrder = useSlice('pay.order', (o) => o?.order ?? null);
   const perMonth = useSlice('pay.chooser', (c) => {
     const picked = c?.plans.find((p) => p.selected);
     return picked?.per_month_text ?? null;
   });
 
+  let shownAmount = amount;
   let subText: string | null = null;
-  if (offerId) {
+  if (continueUntil != null) {
+    if (continuePlan?.mode === 'bind_zero') {
+      subText = continuePlan.amount_text
+        ? t('spContinuePaidBindSub', {
+            price: continuePlan.amount_text,
+            date: passDate(continueUntil),
+          })
+        : t('spContinueZeroSub', { date: passDate(continueUntil) });
+      if (step === 'pay') {
+        const cur = activeOrder?.currency ?? 'RUB';
+        shownAmount =
+          continuePlan.amount_text ?? (cur === 'USD' ? '$0' : cur === 'XTR' ? '0 ★' : '0 ₽');
+      }
+    } else {
+      subText = t('spContinuePrepaySub', { date: passDate(continueUntil) });
+      if (step === 'pay' && continuePlan?.amount_text) {
+        shownAmount = continuePlan.amount_text;
+      }
+    }
+  } else if (offerId) {
     const twoMonths = grantDays >= 60;
     subText =
       secondText && renewsText
@@ -144,8 +183,8 @@ const ReceiptTotal = memo(function ReceiptTotal() {
     <div data-ui="star-total" className="sp-total">
       <span className="sp-total__label">{t(paid ? 'spPaidTotal' : 'spToPay')}</span>
       <span className="sp-total__right">
-        <span key={amount} className="sp-total__amount sp-tabular star-in">
-          {amount || '—'}
+        <span key={shownAmount} className="sp-total__amount sp-tabular star-in">
+          {shownAmount || '—'}
         </span>
         {subText && <span className="sp-total__sub sp-tabular">{subText}</span>}
       </span>

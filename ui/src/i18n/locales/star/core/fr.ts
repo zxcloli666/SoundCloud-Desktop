@@ -143,4 +143,12 @@ export const starCoreFr = {
   spTrialPaidCta: '{count} jours pour {price}',
   spTrialPaidTerms:
     '{count} jours pour {price}, puis {amount} par mois. Annulable à tout moment avant le débit.',
+  spContinueSubscription: "Continuer l'abonnement",
+  spContinueZeroSub:
+    "Aucun débit aujourd'hui, prochain renouvellement le {date}. Vos jours payés sont conservés.",
+  spContinuePaidBindSub:
+    '{price} pour lier, prochain renouvellement le {date}. Vos jours payés sont conservés.',
+  spContinuePrepaySub: "Vos jours payés jusqu'au {date} sont conservés, 1 mois s'ajoute ensuite.",
+  spContinueChooseSub:
+    "Choisissez un autre moyen de paiement. Vos jours payés jusqu'au {date} sont conservés.",
 };

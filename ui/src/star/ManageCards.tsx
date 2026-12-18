@@ -61,6 +61,35 @@ export const ManageAlerts = memo(function ManageAlerts() {
   const status = useSlice('pay.subscription', (s) => s?.status ?? null);
   const paying = useSlice('pay.chooser', (c) => c?.paying ?? false);
 
+  if (status?.kind === 'relink') {
+    const plan = status.continue_plan;
+    const sub =
+      plan?.mode === 'bind_zero'
+        ? plan.amount_text
+          ? t('spContinuePaidBindSub', {
+              price: plan.amount_text,
+              date: passDate(plan.preserve_until),
+            })
+          : t('spContinueZeroSub', { date: passDate(plan.preserve_until) })
+        : plan?.mode === 'prepay_extend'
+          ? t('spContinuePrepaySub', { date: passDate(plan.preserve_until) })
+          : plan?.mode === 'choose_method'
+            ? t('spContinueChooseSub', { date: passDate(plan.preserve_until) })
+            : `${t(methodTitleKey(status.method))} · ${passDate(status.at)}`;
+    return (
+      <StarAlert data-ui="star-relink-continue" tone="bad" title={t('starRelink')} sub={sub}>
+        <StarBtn
+          tone="primary"
+          size="sm"
+          disabled={paying}
+          onClick={() => void rpc('pay.continue_subscription', { method_id: null }).catch(() => {})}
+        >
+          {t('spContinueSubscription')}
+        </StarBtn>
+      </StarAlert>
+    );
+  }
+
   if (status?.kind === 'confirm') {
     return (
       <StarAlert

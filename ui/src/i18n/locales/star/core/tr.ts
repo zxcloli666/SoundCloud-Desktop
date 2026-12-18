@@ -140,4 +140,9 @@ export const starCoreTr = {
   spTrialPaidCta: '{price} karşılığında {count} gün',
   spTrialPaidTerms:
     '{count} gün {price}, sonra ayda {amount}. Ödemeden önce istediğin zaman iptal edebilirsin.',
+  spContinueSubscription: 'Aboneliği sürdür',
+  spContinueZeroSub: 'Bugün ücret yok, sonraki yenileme {date}. Ödenen günler korunur.',
+  spContinuePaidBindSub: 'Bağlama {price}, sonraki yenileme {date}. Ödenen günler korunur.',
+  spContinuePrepaySub: '{date} tarihine kadar ödenen günler korunur, +1 ay eklenir.',
+  spContinueChooseSub: 'Yeni bir ödeme yöntemi seçin. {date} tarihine kadar ödenen günler korunur.',
 };
