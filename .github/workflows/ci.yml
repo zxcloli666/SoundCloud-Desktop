@@ -129,8 +129,8 @@ jobs:
 
   lint-shell:
     name: Lint and shell ${{ matrix.os }}
-    needs: [changes, frontend]
-    if: always() && needs.changes.result == 'success' && needs.changes.outputs.rust == 'true' && (needs.frontend.result == 'success' || needs.frontend.result == 'skipped')
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -154,13 +154,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Download UI dist
-        if: needs.frontend.result == 'success'
-        uses: actions/download-artifact@v8
-        with:
-          name: ui-dist
-          path: ui/dist
-
       - name: System packages
         if: runner.os == 'Linux'
         uses: ./.github/actions/apt-packages
@@ -174,13 +167,12 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            ~/Library/Caches/Homebrew
             /usr/local/Cellar/opus
             /usr/local/opt/opus
             /usr/local/lib/pkgconfig/opus.pc
             /usr/local/include/opus
             /usr/local/lib/libopus*
-          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v1
+          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v2
 
       - name: System packages
         if: runner.os == 'macOS'
@@ -195,13 +187,12 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: |
-            ~/Library/Caches/Homebrew
             /usr/local/Cellar/opus
             /usr/local/opt/opus
             /usr/local/lib/pkgconfig/opus.pc
             /usr/local/include/opus
             /usr/local/lib/libopus*
-          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v1
+          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v2
 
       - name: Toolchain
         run: bash scripts/ci-toolchain.sh
@@ -312,13 +303,12 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            ~/Library/Caches/Homebrew
             /usr/local/Cellar/opus
             /usr/local/opt/opus
             /usr/local/lib/pkgconfig/opus.pc
             /usr/local/include/opus
             /usr/local/lib/libopus*
-          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v1
+          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v2
 
       - name: System packages
         if: runner.os == 'macOS'
@@ -333,13 +323,12 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: |
-            ~/Library/Caches/Homebrew
             /usr/local/Cellar/opus
             /usr/local/opt/opus
             /usr/local/lib/pkgconfig/opus.pc
             /usr/local/include/opus
             /usr/local/lib/libopus*
-          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v1
+          key: ${{ runner.os }}-${{ runner.arch }}-brew-opus-v2
 
       - name: Toolchain
         run: bash scripts/ci-toolchain.sh

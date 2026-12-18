@@ -73,7 +73,7 @@ restore_layered() {
   done
 
   restore_layer libs "${libs_list[@]}"
-  restore_layer app Cargo.toml host shell installer assets ui/src/assets
+  restore_layer app host shell installer assets ui/src/assets
 }
 
 case ${1:-} in
