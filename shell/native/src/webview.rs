@@ -133,9 +133,26 @@ pub fn build_main_webview(
             popup_opener.handle_new_window(&popup_policy, &target);
             NewWindowResponse::Deny
         })
-        .with_drag_drop_handler(move |event| {
-            forward_drag_drop(&drop_host, event);
-            true
+        .with_drag_drop_handler({
+            use std::sync::atomic::{AtomicBool, Ordering};
+            let file_drag = AtomicBool::new(false);
+            move |event| {
+                let intercept = match &event {
+                    DragDropEvent::Enter { paths, .. } => {
+                        let has_files = !paths.is_empty();
+                        file_drag.store(has_files, Ordering::Relaxed);
+                        has_files
+                    }
+                    DragDropEvent::Drop { paths, .. } => {
+                        file_drag.swap(false, Ordering::Relaxed) || !paths.is_empty()
+                    }
+                    DragDropEvent::Leave => file_drag.swap(false, Ordering::Relaxed),
+                    DragDropEvent::Over { .. } => return file_drag.load(Ordering::Relaxed),
+                    _ => file_drag.load(Ordering::Relaxed),
+                };
+                forward_drag_drop(&drop_host, event);
+                intercept
+            }
         })
         .with_on_page_load_handler(move |event, _| {
             if matches!(event, PageLoadEvent::Finished) {
