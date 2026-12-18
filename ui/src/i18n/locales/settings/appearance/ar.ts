@@ -183,4 +183,6 @@ export const settingsAppearanceAr = {
   apIconSynthwave: 'سينثويف',
   apIconCassette: 'كاسيت',
   apIconClassic: 'كلاسيكي',
+  apIconFrost: 'صقيع',
+  apIconPolarNight: 'الليل القطبي',
 } as const;

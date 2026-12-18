@@ -91,6 +91,7 @@ export const TrackShelfCard = memo(function TrackShelfCard({
       active={active}
       playing={playing}
       onOpen={onOpen}
+      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'home' })}
       bottomLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
       action={removes ? <RemoveAction urn={item.urn} kind={removes} /> : undefined}
@@ -121,6 +122,7 @@ export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item:
       playing={playing}
       dimmed={item.heard && !active}
       onOpen={onOpen}
+      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'home' })}
       topLeft={
         item.heard ? (

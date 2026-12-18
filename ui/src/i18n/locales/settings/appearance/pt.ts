@@ -188,4 +188,6 @@ export const settingsAppearancePt = {
   apIconSynthwave: 'Synthwave',
   apIconCassette: 'Fita cassete',
   apIconClassic: 'Clássico',
+  apIconFrost: 'Geada',
+  apIconPolarNight: 'Noite polar',
 } as const;

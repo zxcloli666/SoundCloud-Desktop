@@ -26,6 +26,8 @@ const ICON_LABELS: Record<string, MessageKey> = {
   synthwave: 'apIconSynthwave',
   cassette: 'apIconCassette',
   classic: 'apIconClassic',
+  frost: 'apIconFrost',
+  polar_night: 'apIconPolarNight',
 };
 
 function iconLabel(id: string, t: (key: MessageKey) => string): string {

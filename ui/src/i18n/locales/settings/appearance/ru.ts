@@ -183,4 +183,6 @@ export const settingsAppearanceRu = {
   apIconSynthwave: 'Синтвейв',
   apIconCassette: 'Кассета',
   apIconClassic: 'Классика',
+  apIconFrost: 'Мороз',
+  apIconPolarNight: 'Полярная ночь',
 } as const;

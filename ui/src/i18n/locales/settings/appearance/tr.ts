@@ -184,4 +184,6 @@ export const settingsAppearanceTr = {
   apIconSynthwave: 'Synthwave',
   apIconCassette: 'Kaset',
   apIconClassic: 'Klasik',
+  apIconFrost: 'Ayaz',
+  apIconPolarNight: 'Kutup Gecesi',
 } as const;

@@ -186,4 +186,6 @@ export const settingsAppearanceUk: Record<keyof typeof settingsAppearanceEn, str
   apIconSynthwave: 'Синтвейв',
   apIconCassette: 'Касета',
   apIconClassic: 'Класика',
+  apIconFrost: 'Мороз',
+  apIconPolarNight: 'Полярна ніч',
 };

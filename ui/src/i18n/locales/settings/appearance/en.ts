@@ -183,4 +183,6 @@ export const settingsAppearanceEn = {
   apIconSynthwave: 'Synthwave',
   apIconCassette: 'Cassette',
   apIconClassic: 'Classic',
+  apIconFrost: 'Frost',
+  apIconPolarNight: 'Polar Night',
 } as const;
