@@ -96,8 +96,6 @@ pub const FIRST: &[&str] = &[
     "ui.home_refresh_activity",
     "ui.home_play_activity",
     "ui.tags_fetch",
-    "ui.tags_set_me",
-    "ui.tags_clear_me",
     "ui.library_mount",
     "ui.library_set_genre",
     "ui.library_set_filter",

@@ -8,9 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::types::{HomeActivityItem, HomeActivityView, HomePlayActivityArgs};
-use crate::ui_tags::{
-    TagsSlices, UI_USER_TAGS_KEY, UserTagsView, default_presets, normalize_user_id,
-};
+use crate::ui_tags::{TagsSlices, UI_USER_TAGS_KEY, UserTagsView, normalize_user_id};
 
 #[derive(Deserialize)]
 struct LiveApiResponse {
@@ -209,12 +207,7 @@ pub async fn refresh_live_activity(app: &App, slice: &Slice<HomeActivityView>) {
     let mut tags_view = store
         .get(UI_USER_TAGS_KEY)
         .and_then(|msg| serde_json::from_value::<UserTagsView>((*msg.value).clone()).ok())
-        .unwrap_or_else(|| UserTagsView {
-            tags: Default::default(),
-            presets: default_presets(),
-            saving: false,
-            error: None,
-        });
+        .unwrap_or_default();
     let mut changed = false;
     for item in &items {
         if let Some(tag) = &item.tag {
@@ -326,7 +319,7 @@ pub async fn play_activity(app: App, args: HomePlayActivityArgs) -> Result<bool,
     let api = app.state::<Api>();
     let player = app.state::<Player>();
     if let Ok(track) = api
-        .call::<sc_model::Track>(Call::get(&format!("/tracks/{urn}")).quiet())
+        .call::<sc_model::Track>(Call::get(format!("/tracks/{urn}")).quiet())
         .await
     {
         player.play(track.clone(), Some(vec![track]), None);

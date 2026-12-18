@@ -5,7 +5,6 @@ import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
 import { navigate } from '../router';
-import { TagEditor } from '../tags/TagEditor';
 import { UserTagBadge } from '../tags/UserTagBadge';
 import {
   BanIcon,
@@ -146,7 +145,6 @@ export const UserHeroSection = memo(function UserHeroSection() {
             <UserTagBadge userId={hero.urn} />
           </div>
           {hero.fullName && <p className="usr-hero__fullname">{hero.fullName}</p>}
-          {hero.isOwnProfile && <TagEditor userUrn={hero.urn} hasStar={hero.hasStar} />}
         </div>
       }
       subtitle={
