@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
 }
 
 .hm-act__head {
@@ -76,9 +78,13 @@
 .hm-act__rail {
   display: flex;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding: 4px 28px 8px 2px;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
 }
 
 .hm-act__rail::-webkit-scrollbar {

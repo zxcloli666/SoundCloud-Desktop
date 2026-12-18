@@ -1,10 +1,18 @@
-import { memo } from 'react';
+import { memo, useRef, type WheelEvent } from 'react';
 import { rpc, useSlice } from '../core';
 import type { HomeActivityItem } from '../core/gen/rpc';
 import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import { UserTagBadge } from '../tags/UserTagBadge';
-import { EyeIcon, EyeOffIcon, PlayIcon, RefreshIcon, SafeImg, UsersIcon } from '../ui';
+import {
+  EyeIcon,
+  EyeOffIcon,
+  imageProxyUrl,
+  PlayIcon,
+  RefreshIcon,
+  SafeImg,
+  UsersIcon,
+} from '../ui';
 import './activity.css';
 
 const EMPTY_ITEMS: ReadonlyArray<HomeActivityItem> = [];
@@ -25,6 +33,16 @@ export const ActivityShelf = memo(function ActivityShelf() {
     void rpc('settings.desktop_patch', { shareListeningActivity: !shareActivity })
       .then(() => rpc('ui.home_refresh_activity'))
       .catch(() => {});
+  };
+
+  const railRef = useRef<HTMLDivElement | null>(null);
+
+  const onRailWheel = (e: WheelEvent<HTMLDivElement>) => {
+    const el = railRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      el.scrollLeft += e.deltaY;
+    }
   };
 
   return (
@@ -71,9 +89,11 @@ export const ActivityShelf = memo(function ActivityShelf() {
           </button>
         </div>
       ) : (
-        <div className="hm-act__rail">
+        <div ref={railRef} className="hm-act__rail" onWheel={onRailWheel}>
           {items.map((item) => {
             const isRoom = Boolean(item.roomHostId);
+            const avatarSrc = imageProxyUrl(item.avatarUrl, 't120x120');
+            const coverSrc = imageProxyUrl(item.artworkUrl, 't200x200');
             return (
               <article
                 key={`${item.userUrn}:${item.trackUrn}`}
@@ -87,7 +107,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
                     }
                     onClick={() => navigate(`/user/${item.userUrn}`)}
                   >
-                    {item.avatarUrl && <SafeImg src={item.avatarUrl} alt="" />}
+                    {avatarSrc && <SafeImg src={avatarSrc} alt="" />}
                   </button>
                   <div className="hm-act-card__user-meta">
                     <button
@@ -103,7 +123,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
 
                 <div className="hm-act-card__track">
                   <SafeImg
-                    src={item.artworkUrl}
+                    src={coverSrc}
                     alt=""
                     className="hm-act-card__cover"
                     fallback={<div className="hm-act-card__cover" />}
