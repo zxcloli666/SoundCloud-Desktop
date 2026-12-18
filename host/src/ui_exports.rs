@@ -101,6 +101,10 @@ pub use crate::ui_netcheck::{
     NetCheckChip, NetCheckChipKind, NetCheckChipTone, NetCheckManual, NetCheckRow, NetCheckUi,
     UI_NETCHECK_KEY, build_view as ui_netcheck_build_view,
 };
+pub use crate::ui_nick_styles::{
+    CustomFontDeleteArgs, CustomFontMetaView, CustomFontUploadArgs, NickStyleSaveArgs,
+    NickStyleView, NickStylesFetchArgs, NickStylesView, UI_NICK_STYLES_KEY,
+};
 pub use crate::ui_offline::{
     OFFLINE_TRACK_FAMILY, OfflineClearArgs, OfflineCollectionItem, OfflineCollectionsView,
     OfflineFilterArgs, OfflineFilterMode, OfflineForgeView, OfflineHeadView, OfflineLimitArgs,

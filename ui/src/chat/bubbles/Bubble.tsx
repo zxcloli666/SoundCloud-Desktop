@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useSlice } from '../../core';
 import type { ChatMsg, MemberRole } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
 import { UserTagBadge } from '../../tags/UserTagBadge';
 import { StaffMark } from '../ConversationAvatar';
 import { EmbedCard } from '../embeds/EmbedCard';
@@ -100,7 +101,7 @@ export const Bubble = memo(function Bubble({
                 className="ch-bub__sender-btn"
                 style={{ color: senderColor(msg.author) }}
               >
-                {senderName}
+                <StyledNick userId={msg.author} name={senderName} compact />
               </button>
               {senderRole && <StaffMark role={senderRole} size={11} />}
               <UserTagBadge userId={msg.author} compact />

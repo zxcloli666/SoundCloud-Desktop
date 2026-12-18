@@ -57,6 +57,7 @@ mod ui_lyrics;
 mod ui_menu;
 mod ui_moments;
 mod ui_netcheck;
+mod ui_nick_styles;
 mod ui_offline;
 mod ui_perf;
 mod ui_picker;

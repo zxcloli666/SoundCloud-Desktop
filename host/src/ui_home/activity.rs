@@ -26,6 +26,7 @@ struct PutActivityBody<'a> {
     artwork_url: Option<&'a str>,
     room_host_id: Option<&'a str>,
     playing: bool,
+    visible: bool,
 }
 
 #[derive(Default, PartialEq, Eq)]
@@ -39,6 +40,7 @@ pub struct PresenceSnap {
     artwork_url: Option<String>,
     room_host_id: Option<String>,
     playing: bool,
+    visible: bool,
 }
 
 fn read_presence(store: &Store, player: &Player) -> PresenceSnap {
@@ -103,6 +105,15 @@ fn read_presence(store: &Store, player: &Player) -> PresenceSnap {
         .and_then(Value::as_str)
         .map(str::to_string);
 
+    let visible = store
+        .get(scd_settings::SLICE_KEY)
+        .and_then(|msg| {
+            msg.value
+                .get("shareListeningActivity")
+                .and_then(Value::as_bool)
+        })
+        .unwrap_or(true);
+
     PresenceSnap {
         logged_in,
         username,
@@ -113,6 +124,7 @@ fn read_presence(store: &Store, player: &Player) -> PresenceSnap {
         artwork_url,
         room_host_id,
         playing,
+        visible,
     }
 }
 
@@ -139,6 +151,7 @@ pub async fn push_presence_if_changed(
         artwork_url: snap.artwork_url.as_deref(),
         room_host_id: snap.room_host_id.as_deref(),
         playing: snap.playing,
+        visible: snap.visible,
     };
     if api
         .call::<Value>(Call::put("/me/activity").json(&body).quiet())
@@ -306,6 +319,14 @@ fn read_open_rooms(store: &Store) -> HashMap<String, OpenRoomMeta> {
 }
 
 pub async fn refresh_activity(app: App, _: ()) -> Result<bool, RpcError> {
+    let mut last = None;
+    push_presence_if_changed(
+        app.state::<Api>(),
+        app.store(),
+        app.state::<Player>(),
+        &mut last,
+    )
+    .await;
     let slice = app.state::<Slice<HomeActivityView>>();
     refresh_live_activity(&app, slice).await;
     Ok(true)
