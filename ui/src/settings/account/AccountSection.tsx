@@ -6,6 +6,7 @@ import { GoPlusUqRow, MobileAccessRow } from '../../mobile-link';
 import { NickStyleEditor } from '../../nick/NickStyleEditor';
 import { openStar } from '../../star';
 import { SyncStatusRow } from '../../sync';
+import { TagPicker } from '../../tags/TagPicker';
 import { Avatar, SmartphoneIcon, SparklesIcon, StarIcon, UserIcon } from '../../ui';
 import {
   SettingsBlock,
@@ -107,6 +108,9 @@ export const AccountSection = memo(function AccountSection() {
         <QrLinkSheet open={qrOpen} mode="push" onClose={closeQr} />
       </SettingsCard>
       <SettingsCard title="Стиль ника STAR" icon={<SparklesIcon size={17} />}>
+        <SettingsBlock>
+          <TagPicker />
+        </SettingsBlock>
         <SettingsBlock>
           <NickStyleEditor />
         </SettingsBlock>

@@ -41,9 +41,64 @@
   --tag-c2: #f59e0b;
 }
 
+/* Christmas 2026 event tag (ready for final divine CSS/SVG drop-in) */
+.sc-tag--xmas26 {
+  background: linear-gradient(120deg, #0ea5e9, #6366f1, #e0f2fe, #38bdf8);
+  background-size: 260% 260%;
+  border-color: rgba(224, 242, 254, 0.55);
+  box-shadow:
+    0 0 14px rgba(56, 189, 248, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+  animation: sc-tag-xmas26-shimmer 4.5s ease-in-out infinite;
+}
+
+@keyframes sc-tag-xmas26-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
 .sc-tag-group {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   flex-wrap: wrap;
+}
+
+.sc-tag-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sc-tag-picker__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sc-tag-picker__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.sc-tag-picker__btn[data-active="true"] {
+  border-color: var(--accent, #ff5500);
+  background: rgba(255, 85, 0, 0.12);
 }

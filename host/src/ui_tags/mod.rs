@@ -8,7 +8,10 @@ use sc_rpc::RpcError;
 use serde::Serialize;
 use tokio::task::AbortHandle;
 
-pub use types::{TagRole, TagsFetchArgs, UI_USER_TAGS_KEY, UserTagView, UserTagsView};
+pub use types::{
+    MyTagsView, TagRole, TagSetActiveArgs, TagsFetchArgs, UI_USER_TAGS_KEY, UnlockedTagView,
+    UserTagView, UserTagsView,
+};
 
 #[derive(Clone)]
 pub struct TagsSlices {
@@ -24,7 +27,10 @@ pub fn register(builder: &mut Builder) -> TagsSlices {
     );
     let slices = TagsSlices { tags };
     builder.provide(slices.clone());
-    builder.method("ui.tags_fetch", fetch_tags);
+    builder
+        .method("ui.tags_fetch", fetch_tags)
+        .method("ui.tags_my_list", my_tags_list)
+        .method("ui.tags_set_active", set_active_tag);
     slices
 }
 
@@ -70,6 +76,45 @@ async fn fetch_tags(app: App, args: TagsFetchArgs) -> Result<bool, RpcError> {
     }
     slices.tags.set(next);
     Ok(true)
+}
+
+async fn my_tags_list(app: App, _: ()) -> Result<MyTagsView, RpcError> {
+    let api = app.state::<Api>();
+    api.call::<MyTagsView>(Call::get("/me/tags").quiet())
+        .await
+        .map_err(|e| RpcError::internal(e.to_string()))
+}
+
+#[derive(Serialize)]
+struct SetActiveBody<'a> {
+    tag_id: Option<&'a str>,
+}
+
+async fn set_active_tag(app: App, args: TagSetActiveArgs) -> Result<Option<UserTagView>, RpcError> {
+    let api = app.state::<Api>();
+    let slices = app.state::<TagsSlices>();
+    let body = SetActiveBody {
+        tag_id: args.tag_id.as_deref(),
+    };
+    let updated = api
+        .call::<Option<UserTagView>>(Call::put("/me/tag/active").json(&body))
+        .await
+        .map_err(|e| RpcError::internal(e.to_string()))?;
+
+    let mut next = read_tags_view(app.store());
+    if let Some(tag) = &updated {
+        next.tags
+            .insert(normalize_user_id(&tag.user_urn), tag.clone());
+    } else if let Some(urn) = app.store().get(sc_auth::SLICE_KEY).and_then(|msg| {
+        msg.value
+            .get("urn")
+            .and_then(|v| v.as_str())
+            .map(str::to_owned)
+    }) {
+        next.tags.remove(&normalize_user_id(&urn));
+    }
+    slices.tags.set(next);
+    Ok(updated)
 }
 
 fn read_tags_view(store: &sc_app::Store) -> UserTagsView {
