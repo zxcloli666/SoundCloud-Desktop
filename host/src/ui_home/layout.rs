@@ -9,8 +9,9 @@ use serde_json::Value;
 
 use super::types::{HomeBlock, HomeLayoutView, HomeShelfKind, HomeStationEntry};
 
-pub const BLOCK_ORDER: [HomeBlock; 7] = [
+pub const BLOCK_ORDER: [HomeBlock; 8] = [
     HomeBlock::River,
+    HomeBlock::Activity,
     HomeBlock::Moments,
     HomeBlock::Shelf,
     HomeBlock::Releases,
@@ -132,6 +133,7 @@ impl ListSnap {
 pub fn block_from_wire(raw: &str) -> Option<HomeBlock> {
     match raw {
         "river" => Some(HomeBlock::River),
+        "activity" => Some(HomeBlock::Activity),
         "moments" => Some(HomeBlock::Moments),
         "shelf" => Some(HomeBlock::Shelf),
         "releases" => Some(HomeBlock::Releases),
@@ -204,7 +206,10 @@ fn visible_blocks(saved: &[LayoutEntry]) -> Vec<HomeBlock> {
     for (index, &id) in BLOCK_ORDER.iter().enumerate() {
         if seen.insert(id) {
             let at = insert_after(&out, index, |e| e.0, &BLOCK_ORDER);
-            let hidden = !matches!(id, HomeBlock::River | HomeBlock::Shelf);
+            let hidden = !matches!(
+                id,
+                HomeBlock::River | HomeBlock::Activity | HomeBlock::Shelf
+            );
             out.insert(at, (id, hidden));
         }
     }

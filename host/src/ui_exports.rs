@@ -56,10 +56,11 @@ pub use crate::ui_discover::{
     UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
 };
 pub use crate::ui_home::{
-    HomeArchiveShelf, HomeArchiveView, HomeBlock, HomeLayoutView, HomeMomentsView, HomeMountArgs,
-    HomePlayShelfArgs, HomePlayStationRowArgs, HomeReleasesView, HomeShelfArgs, HomeShelfItem,
-    HomeShelfItemKind, HomeShelfKind, HomeShelfView, HomeStationEntry, HomeUpNextItem,
-    HomeUpNextView, HomeWaveRow, HomeWaveView, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY,
+    HomeActivityItem, HomeActivityView, HomeArchiveShelf, HomeArchiveView, HomeBlock,
+    HomeLayoutView, HomeMomentsView, HomeMountArgs, HomePlayActivityArgs, HomePlayShelfArgs,
+    HomePlayStationRowArgs, HomeReleasesView, HomeShelfArgs, HomeShelfItem, HomeShelfItemKind,
+    HomeShelfKind, HomeShelfView, HomeStationEntry, HomeUpNextItem, HomeUpNextView, HomeWaveRow,
+    HomeWaveView, UI_HOME_ACTIVITY_KEY, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY,
     UI_HOME_MOMENTS_KEY, UI_HOME_RELEASES_KEY, UI_HOME_SHELF_KEY, UI_HOME_UP_NEXT_KEY,
     UI_HOME_WAVE_KEY,
 };
@@ -181,6 +182,10 @@ pub use crate::ui_sound::{SoundFxTexts, SoundKnob, SoundMarkArgs, SoundPanelView
 pub use crate::ui_star::{StarMountArgs, StarUserBrief, StarUsersView, UI_STAR_USERS_KEY};
 pub use crate::ui_superlike::{
     SuperlikeLimitPickArgs, SuperlikeLimitView, SuperlikeSlotItem, UI_SUPERLIKE_LIMIT_KEY,
+};
+pub use crate::ui_tags::{
+    TagGradientPreset, TagRole, TagsFetchArgs, TagsSetMeArgs, UI_USER_TAGS_KEY, UserTagView,
+    UserTagsView,
 };
 pub use crate::ui_together::{
     TogetherBackdropKind, TogetherBackdropLock, TogetherBackdropOpenArgs, TogetherBackdropView,

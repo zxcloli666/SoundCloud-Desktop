@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import { VirtualList } from '../ui';
 import { ConversationRow, ROW_HEIGHT, type RowMenuTrigger } from './ConversationRow';
 import { ListEmpty, ListSkeleton } from './ListEmpty';
+import { STAR_CHAT_ID } from './StarChatRow';
 
 const EMPTY_IDS: ReadonlyArray<string> = [];
 
@@ -23,7 +24,8 @@ export const ConversationRows = memo(function ConversationRows({
   onOpen: (convId: string) => void;
   onMenu: RowMenuTrigger;
 }) {
-  const ids = useSlice('ui.chat_list', (l) => l?.ids ?? EMPTY_IDS, sameIds);
+  const rawIds = useSlice('ui.chat_list', (l) => l?.ids ?? EMPTY_IDS, sameIds);
+  const ids = rawIds.filter((id) => id !== STAR_CHAT_ID);
   const loading = useSlice('ui.chat_list', (l) => l?.loading ?? false);
   const more = useSlice('ui.chat_list', (l) => l?.more ?? false);
   const filter = useSlice('ui.chat_list', (l) => l?.filter ?? 'all');

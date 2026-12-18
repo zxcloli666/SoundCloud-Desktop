@@ -12,6 +12,7 @@ import { RequestsList } from './RequestsList';
 import { RoomRow } from './RoomRow';
 import { RowContextMenu, type RowMenuState } from './RowContextMenu';
 import { SearchResults } from './SearchResults';
+import { StarChatRow } from './StarChatRow';
 
 export const ConversationList = memo(function ConversationList({
   variant,
@@ -57,6 +58,12 @@ export const ConversationList = memo(function ConversationList({
         <PublicRow
           publicId={publicId}
           selected={publicId !== null && selectedId === publicId}
+          onOpen={onOpen}
+        />
+      )}
+      {serverReady && !searching && filter === 'all' && (
+        <StarChatRow
+          selected={selectedId === '00000000-0000-7000-8000-737461726368'}
           onOpen={onOpen}
         />
       )}

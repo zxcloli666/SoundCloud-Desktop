@@ -16,6 +16,7 @@ sc-player.workspace = true
 sc-settings.workspace = true
 scd-settings = { path = "../scd-settings" }
 serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
 tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
 tracing = "0.1.44"
 ts-rs = { version = "12.0.1", features = ["serde-json-impl", "no-serde-warnings"] }

@@ -77,6 +77,7 @@ mod ui_shell_types;
 mod ui_sound;
 mod ui_star;
 mod ui_superlike;
+mod ui_tags;
 mod ui_toasts;
 mod ui_toasts_library;
 pub use ui_toasts::{ToastSpec, toast_from_event};

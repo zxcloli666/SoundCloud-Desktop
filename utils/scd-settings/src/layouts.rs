@@ -31,6 +31,7 @@ const LIBRARY: &[&str] = &[
 ];
 const HOME: &[&str] = &[
     "river",
+    "activity",
     "moments",
     "shelf",
     "releases",
@@ -191,10 +192,9 @@ pub fn default_hidden(scope: LayoutScope, id: &str) -> bool {
             "moments" | "releases" | "superlikes" | "likes" | "recommended"
         ),
         LayoutScope::Stations => matches!(id, "top_artists" | "fresh_drops"),
-        LayoutScope::Player | LayoutScope::Deck => matches!(
-            id,
-            "dislike" | "addToPlaylist" | "album" | "block" | "quality" | "mic"
-        ),
+        LayoutScope::Player | LayoutScope::Deck => {
+            matches!(id, "addToPlaylist" | "album" | "block" | "quality")
+        }
     }
 }
 

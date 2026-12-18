@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useSlice } from '../../core';
 import type { ChatMsg, MemberRole } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
+import { UserTagBadge } from '../../tags/UserTagBadge';
 import { StaffMark } from '../ConversationAvatar';
 import { EmbedCard } from '../embeds/EmbedCard';
 import { openUserProfile } from '../format';
@@ -102,6 +103,7 @@ export const Bubble = memo(function Bubble({
                 {senderName}
               </button>
               {senderRole && <StaffMark role={senderRole} size={11} />}
+              <UserTagBadge userId={msg.author} compact />
             </>
           )}
         </div>
