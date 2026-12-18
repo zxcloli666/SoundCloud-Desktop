@@ -18,23 +18,29 @@ export const StarChatRow = memo(function StarChatRow({
   const lang = useLang();
   const conv = useSlice(`chat_conv:${STAR_CHAT_ID}`, (c) => c);
   const rowTime = useSlice(`ui_chat_time:${STAR_CHAT_ID}`, (tm) => tm);
-  const hasStar = useSlice('auth.session', (a) => Boolean(a?.premium));
+  const authPremium = useSlice('auth.session', (a) => Boolean(a?.premium));
+  const subPremium = useSlice('pay.subscription', (s) => Boolean(s?.premium));
+  const hasStar = authPremium || subPremium;
 
-  const locked = !hasStar || !conv;
+  const locked = !hasStar;
   const preview = locked
     ? 'Чат для подписчиков STAR'
-    : !conv.last
-      ? 'Добро пожаловать в STAR Club'
-      : conv.last.kind === 'image'
-        ? t('chPrevImage')
-        : conv.last.snippet;
+    : !conv
+      ? 'Подключение к STAR Club...'
+      : !conv.last
+        ? 'Добро пожаловать в STAR Club'
+        : conv.last.kind === 'image'
+          ? t('chPrevImage')
+          : conv.last.snippet;
 
   const activate = () => {
     if (locked) {
       openStar();
       return;
     }
-    onOpen(STAR_CHAT_ID);
+    if (conv) {
+      onOpen(STAR_CHAT_ID);
+    }
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -85,13 +91,13 @@ export const StarChatRow = memo(function StarChatRow({
               </span>
             )}
           </span>
-          {!locked && conv.last && rowTime && (
+          {!locked && conv?.last && rowTime && (
             <span className="ch-row__time">{formatRowTime(rowTime, lang)}</span>
           )}
         </div>
         <div className="ch-row__bot">
           <span className="ch-row__prev">{preview}</span>
-          {!locked && conv.unread > 0 && (
+          {!locked && conv && conv.unread > 0 && (
             <span className="ch-row__badge">{conv.unread > 99 ? '99+' : conv.unread}</span>
           )}
         </div>
