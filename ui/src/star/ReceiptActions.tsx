@@ -25,9 +25,10 @@ const PayButton = memo(function PayButton() {
       act="pay"
       disabled={!canPay}
       onClick={() =>
-        void (continuing
-          ? rpc('pay.continue_subscription', { method_id: methodId })
-          : rpc('pay.checkout')
+        void (
+          continuing
+            ? rpc('pay.continue_subscription', { method_id: methodId })
+            : rpc('pay.checkout')
         ).catch(() => {})
       }
     >

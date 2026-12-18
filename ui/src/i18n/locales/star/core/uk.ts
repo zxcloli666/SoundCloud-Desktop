@@ -142,7 +142,8 @@ export const starCoreUk: Record<keyof typeof starCoreEn, string> = {
     '{count} дн. за {price}, далі {amount} на місяць. Скасувати можна будь-коли до списання.',
   spContinueSubscription: 'Продовжити підписку',
   spContinueZeroSub: 'Зараз без списання, наступне продовження {date}. Оплачені дні збережуться.',
-  spContinuePaidBindSub: "Прив'язка {price}, наступне продовження {date}. Оплачені дні збережуться.",
+  spContinuePaidBindSub:
+    "Прив'язка {price}, наступне продовження {date}. Оплачені дні збережуться.",
   spContinuePrepaySub: 'Оплачені дні до {date} збережуться, новий місяць додасться зверху.',
   spContinueChooseSub: 'Оберіть новий спосіб оплати. Оплачені дні до {date} збережуться.',
 };
