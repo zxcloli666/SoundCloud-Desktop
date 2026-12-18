@@ -1,3 +1,4 @@
+mod activity;
 mod build;
 pub(crate) mod display;
 mod layout;
@@ -22,10 +23,11 @@ use self::build::{
 };
 use self::layout::{build_layout_view, read_slice, tab_list_key};
 pub use self::types::{
-    HomeArchiveShelf, HomeArchiveView, HomeBlock, HomeLayoutView, HomeMomentsView, HomeMountArgs,
-    HomePlayShelfArgs, HomePlayStationRowArgs, HomeReleasesView, HomeShelfArgs, HomeShelfItem,
-    HomeShelfItemKind, HomeShelfKind, HomeShelfView, HomeStationEntry, HomeUpNextItem,
-    HomeUpNextView, HomeWaveRow, HomeWaveView, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY,
+    HomeActivityItem, HomeActivityView, HomeArchiveShelf, HomeArchiveView, HomeBlock,
+    HomeLayoutView, HomeMomentsView, HomeMountArgs, HomePlayActivityArgs, HomePlayShelfArgs,
+    HomePlayStationRowArgs, HomeReleasesView, HomeShelfArgs, HomeShelfItem, HomeShelfItemKind,
+    HomeShelfKind, HomeShelfView, HomeStationEntry, HomeUpNextItem, HomeUpNextView, HomeWaveRow,
+    HomeWaveView, UI_HOME_ACTIVITY_KEY, UI_HOME_ARCHIVE_KEY, UI_HOME_LAYOUT_KEY,
     UI_HOME_MOMENTS_KEY, UI_HOME_RELEASES_KEY, UI_HOME_SHELF_KEY, UI_HOME_UP_NEXT_KEY,
     UI_HOME_WAVE_KEY,
 };
@@ -38,6 +40,7 @@ pub struct HomeSlices {
     moments: Slice<HomeMomentsView>,
     releases: Slice<HomeReleasesView>,
     archive: Slice<HomeArchiveView>,
+    activity: Slice<HomeActivityView>,
 }
 
 #[derive(Default)]
@@ -94,7 +97,9 @@ pub fn register(app: &mut Builder) -> HomeSlices {
             build_releases_view(&store, &initial_layout),
         ),
         archive: app.slice(UI_HOME_ARCHIVE_KEY, build_archive_view(&store)),
+        activity: app.slice(UI_HOME_ACTIVITY_KEY, HomeActivityView::default()),
     };
+    app.provide(slices.activity.clone());
     app.provide(HomeController {
         mount: Arc::new(Mutex::new(MountState::default())),
     });
@@ -106,6 +111,8 @@ pub fn register(app: &mut Builder) -> HomeSlices {
     app.method("ui.home_refresh_wave", play::refresh_wave);
     app.method("ui.home_refresh_shelf", play::refresh_shelf);
     app.method("ui.home_more_shelf", play::more_shelf);
+    app.method("ui.home_refresh_activity", activity::refresh_activity);
+    app.method("ui.home_play_activity", activity::play_activity);
     slices
 }
 
@@ -119,6 +126,29 @@ pub fn bind(app: &App, slices: HomeSlices) -> AbortHandle {
     let mut last_up_next = build_up_next_view(&store);
     let mut last_shelf = build_shelf_view(&store, &last_layout);
     let drawing = app.watch_drawing();
+
+    let activity_app = app.clone();
+    let activity_slice = slices.activity.clone();
+    app.runtime().spawn(async move {
+        let api = activity_app.state::<sc_api::Api>().clone();
+        let player = activity_app.state::<sc_player::Player>().clone();
+        let store = activity_app.store().clone();
+        let mut last_presence = None;
+        let mut tick = tokio::time::interval(std::time::Duration::from_secs(15));
+        loop {
+            tick.tick().await;
+            activity::push_presence_if_changed(&api, &store, &player, &mut last_presence).await;
+            let mounted = activity_app
+                .state::<HomeController>()
+                .mount
+                .lock()
+                .map(|g| g.mounted)
+                .unwrap_or(false);
+            if mounted {
+                activity::refresh_live_activity(&activity_app, &activity_slice).await;
+            }
+        }
+    });
 
     app.runtime()
         .spawn(async move {
@@ -196,6 +226,13 @@ async fn home_mount(app: App, args: HomeMountArgs) -> Result<(), RpcError> {
     let library = app.state::<Library>().clone();
     let lyrics = app.state::<Lyrics>().clone();
     controller.set_mounted(args.mounted, app.store(), &library, &lyrics);
+    if args.mounted {
+        let activity_app = app.clone();
+        let activity_slice = app.state::<Slice<HomeActivityView>>().clone();
+        app.runtime().spawn(async move {
+            activity::refresh_live_activity(&activity_app, &activity_slice).await;
+        });
+    }
     Ok(())
 }
 
@@ -211,6 +248,7 @@ fn desired_lists(store: &Store) -> HashSet<ListKey> {
             HomeBlock::River => {
                 keys.insert(ListKey::HomeWave);
             }
+            HomeBlock::Activity => {}
             HomeBlock::Moments => {
                 keys.insert(ListKey::MomentsTeaser);
             }

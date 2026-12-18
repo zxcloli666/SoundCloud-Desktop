@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { HomeBlock } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { openLayoutContextMenu } from '../player/LayoutContextMenu';
+import { ActivityShelf } from './ActivityShelf';
 import { type ArchiveKind, ArchiveStation } from './ArchiveStation';
 import { FlowDeck } from './FlowDeck';
 import { HomeShelf } from './HomeShelf';
@@ -10,10 +11,11 @@ import { MomentsShelf } from './MomentsShelf';
 import { ReleasesShelf } from './ReleasesShelf';
 import './HomePage.css';
 
-const DEFAULT_BLOCKS: HomeBlock[] = ['river', 'shelf'];
+const DEFAULT_BLOCKS: HomeBlock[] = ['river', 'activity', 'shelf'];
 
 type HomeGroup =
   | { kind: 'river' }
+  | { kind: 'activity' }
   | { kind: 'moments' }
   | { kind: 'shelf' }
   | { kind: 'releases' }
@@ -22,7 +24,13 @@ type HomeGroup =
 function groupBlocks(blocks: ReadonlyArray<HomeBlock>): HomeGroup[] {
   const groups: HomeGroup[] = [];
   for (const id of blocks) {
-    if (id === 'river' || id === 'moments' || id === 'shelf' || id === 'releases') {
+    if (
+      id === 'river' ||
+      id === 'activity' ||
+      id === 'moments' ||
+      id === 'shelf' ||
+      id === 'releases'
+    ) {
       groups.push({ kind: id });
       continue;
     }
@@ -56,6 +64,13 @@ export const HomePage = memo(function HomePage() {
         <div className="hm-inner">
           {groups.map((group, idx) => {
             if (group.kind === 'river') return <FlowDeck key="river" />;
+            if (group.kind === 'activity') {
+              return (
+                <ProfileScope key="activity" id="home-activity">
+                  <ActivityShelf />
+                </ProfileScope>
+              );
+            }
             if (group.kind === 'moments') {
               return (
                 <ProfileScope key="moments" id="home-moments">

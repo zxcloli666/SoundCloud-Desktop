@@ -32,6 +32,7 @@ pub const CORE_SHELL_KEYS: &[&str] = &[
     "hotkeys.status",
     "rooms.state",
     "ui.voice_mic",
+    "ui.user_tags",
 ];
 
 pub fn collect_keys(route: &str) -> Vec<String> {
@@ -56,6 +57,7 @@ fn route_slice_keys(route: &str) -> &'static [&'static str] {
         "library" => &["ui.library_layout", "ui.library_hub"],
         "home" => &[
             "ui.home_wave",
+            "ui.home_activity",
             "ui.home_up_next",
             "ui.home_shelf",
             "ui.home_moments",
