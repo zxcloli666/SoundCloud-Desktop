@@ -48,8 +48,8 @@ pub fn linux_icon_mappings() -> Vec<(PathBuf, &'static str)> {
             "usr/share/icons/hicolor/256x256/apps/soundcloud-desktop.png",
         ),
         (
-            dir.join("128x128@2x.png"),
-            "usr/share/icons/hicolor/256x256@2/apps/soundcloud-desktop.png",
+            dir.join("icon.png"),
+            "usr/share/icons/hicolor/512x512/apps/soundcloud-desktop.png",
         ),
     ]
 }

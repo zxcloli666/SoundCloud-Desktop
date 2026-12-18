@@ -1,30 +1,23 @@
-use std::ffi::c_void;
-use std::path::{Path, PathBuf};
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::time::Duration;
 
 use image::RgbaImage;
-use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
-use windows::Win32::System::Threading::GetCurrentThreadId;
-use windows::Win32::UI::WindowsAndMessaging::{
-    DestroyIcon, GetSystemMetrics, GetWindowThreadProcessId, HICON, ICON_BIG, ICON_SMALL,
-    IMAGE_ICON, LR_LOADFROMFILE, LoadImageW, SM_CXICON, SM_CXSMICON, SM_CYICON, SM_CYSMICON,
-    SendMessageW, WM_SETICON,
-};
-use windows::core::HSTRING;
 
 use crate::ico;
 use crate::platform::{MainThread, Platform};
 use crate::shortcuts;
+use crate::win_icon::{self, OwnedIcons};
+use crate::win_reg;
 
 const DISPATCH_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Default)]
 struct WindowState {
-    hwnd: Option<isize>,
-    current_ico: Option<PathBuf>,
-    owned_big: Option<isize>,
-    owned_small: Option<isize>,
+    windows: HashMap<isize, OwnedIcons>,
+    current_image: Option<Arc<RgbaImage>>,
 }
 
 struct WindowsDriver {
@@ -32,39 +25,38 @@ struct WindowsDriver {
     exe: Option<PathBuf>,
     main_thread: Option<MainThread>,
     window: Arc<Mutex<WindowState>>,
+    applied_once: AtomicBool,
+    generation: AtomicU64,
 }
 
 impl WindowsDriver {
-    fn update_window_icon(&self, file: Option<&Path>) {
-        let hwnd = {
+    fn update_all_windows(&self, image: Arc<RgbaImage>) {
+        let hwnds: Vec<isize> = {
             let mut state = self.window.lock().unwrap_or_else(PoisonError::into_inner);
-            state.current_ico = file.map(Path::to_path_buf);
-            state.hwnd
+            state.current_image = Some(Arc::clone(&image));
+            state.windows.keys().copied().collect()
         };
-        let Some(hwnd) = hwnd else {
-            return;
-        };
-        let big = file.and_then(|path| load_icon(path, SM_CXICON, SM_CYICON));
-        let small = file.and_then(|path| load_icon(path, SM_CXSMICON, SM_CYSMICON));
+        for hwnd in hwnds {
+            self.apply_to_window(hwnd, &image);
+        }
+    }
+
+    fn apply_to_window(&self, hwnd: isize, image: &RgbaImage) {
+        let next = win_icon::build_for_window(hwnd, image);
         let window = Arc::clone(&self.window);
         let apply = move || {
-            let (old_big, old_small) = {
+            let prev = {
                 let mut state = window.lock().unwrap_or_else(PoisonError::into_inner);
-                if state.hwnd != Some(hwnd) {
-                    destroy(big);
-                    destroy(small);
+                let Some(slot) = state.windows.get_mut(&hwnd) else {
+                    next.destroy_all();
                     return;
-                }
-                send_icon(hwnd, ICON_BIG, big.unwrap_or(0));
-                send_icon(hwnd, ICON_SMALL, small.unwrap_or(0));
-                let prev_big = std::mem::replace(&mut state.owned_big, big);
-                let prev_small = std::mem::replace(&mut state.owned_small, small);
-                (prev_big, prev_small)
+                };
+                win_icon::send_to_window(hwnd, &next);
+                std::mem::replace(slot, next)
             };
-            destroy(old_big);
-            destroy(old_small);
+            prev.destroy_all();
         };
-        if is_window_thread(hwnd) {
+        if win_icon::is_window_thread(hwnd) {
             apply();
         } else if let Some(dispatch) = &self.main_thread {
             let (tx, rx) = mpsc::channel();
@@ -80,30 +72,52 @@ impl WindowsDriver {
 }
 
 impl Platform for WindowsDriver {
-    fn apply(&self, icon: Option<&RgbaImage>) -> Result<(), String> {
+    fn apply(&self, icon: &RgbaImage, is_default: bool) -> Result<(), String> {
         let exe = match &self.exe {
             Some(exe) => exe.clone(),
             None => std::env::current_exe().map_err(|error| error.to_string())?,
         };
-        let file = icon
-            .map(|chosen| ico::write(&self.data_dir, chosen))
-            .transpose()?;
-        self.update_window_icon(file.as_deref());
-        let pointed = shortcuts::repoint_all(&exe, file.as_deref());
+        let is_first = !self.applied_once.swap(true, Ordering::SeqCst);
+        let seq = self.generation.fetch_add(1, Ordering::Relaxed) + 1;
+
+        self.update_all_windows(Arc::new(icon.clone()));
+
+        let file = if is_default {
+            None
+        } else {
+            Some(ico::write(&self.data_dir, icon, is_first, seq)?)
+        };
+
+        win_reg::update_registry_icons(&exe, file.as_deref());
+        let force_assoc = is_default && !is_first;
+        let pointed = shortcuts::repoint_all(&exe, file.as_deref(), force_assoc);
         if pointed.is_ok() {
             ico::remove_others(&self.data_dir, file.as_deref());
         }
-        pointed
+        pointed.map(|_| ())
     }
 
     fn attach_window(&self, hwnd: isize) {
+        if hwnd == 0 {
+            return;
+        }
         let current = {
             let mut state = self.window.lock().unwrap_or_else(PoisonError::into_inner);
-            state.hwnd = Some(hwnd);
-            state.current_ico.clone()
+            state.windows.entry(hwnd).or_default();
+            state.current_image.clone()
         };
-        if let Some(path) = current {
-            self.update_window_icon(Some(&path));
+        if let Some(image) = current {
+            self.apply_to_window(hwnd, &image);
+        }
+    }
+
+    fn detach_window(&self, hwnd: isize) {
+        let removed = {
+            let mut state = self.window.lock().unwrap_or_else(PoisonError::into_inner);
+            state.windows.remove(&hwnd)
+        };
+        if let Some(owned) = removed {
+            owned.destroy_all();
         }
     }
 }
@@ -118,51 +132,7 @@ pub(crate) fn create(
         exe,
         main_thread,
         window: Arc::new(Mutex::new(WindowState::default())),
+        applied_once: AtomicBool::new(false),
+        generation: AtomicU64::new(0),
     })
-}
-
-fn is_window_thread(hwnd: isize) -> bool {
-    unsafe { GetWindowThreadProcessId(HWND(hwnd as *mut c_void), None) == GetCurrentThreadId() }
-}
-
-fn load_icon(
-    file: &Path,
-    cx: windows::Win32::UI::WindowsAndMessaging::SYSTEM_METRICS_INDEX,
-    cy: windows::Win32::UI::WindowsAndMessaging::SYSTEM_METRICS_INDEX,
-) -> Option<isize> {
-    let loaded = unsafe {
-        LoadImageW(
-            None,
-            &HSTRING::from(file),
-            IMAGE_ICON,
-            GetSystemMetrics(cx),
-            GetSystemMetrics(cy),
-            LR_LOADFROMFILE,
-        )
-    };
-    loaded
-        .ok()
-        .map(|handle| handle.0 as isize)
-        .filter(|&raw| raw != 0)
-}
-
-fn send_icon(hwnd: isize, kind: u32, hicon: isize) {
-    unsafe {
-        let _ = SendMessageW(
-            HWND(hwnd as *mut c_void),
-            WM_SETICON,
-            Some(WPARAM(kind as usize)),
-            Some(LPARAM(hicon)),
-        );
-    }
-}
-
-fn destroy(hicon: Option<isize>) {
-    if let Some(raw) = hicon
-        && raw != 0
-    {
-        unsafe {
-            let _ = DestroyIcon(HICON(raw as *mut c_void));
-        }
-    }
 }

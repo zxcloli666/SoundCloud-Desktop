@@ -4,18 +4,26 @@ mod hicolor;
 mod ico;
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(any(target_os = "linux", test))]
+mod linux_desktop;
 #[cfg(target_os = "macos")]
 mod macos;
 mod platform;
 #[cfg(target_os = "windows")]
 mod shortcuts;
 #[cfg(target_os = "windows")]
+mod win_icon;
+#[cfg(target_os = "windows")]
+mod win_link;
+#[cfg(target_os = "windows")]
+mod win_reg;
+#[cfg(target_os = "windows")]
 mod windows;
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use sc_app_icon::{AppIconDriver, DEFAULT, Icon, NoopDriver};
+use sc_app_icon::{AppIconDriver, AppIconPersistence, DEFAULT, Icon, NoopDriver};
 
 use crate::platform::{MainThread, Platform};
 
@@ -27,6 +35,10 @@ impl SystemDriver {
     pub fn attach_window(&self, hwnd: isize) {
         self.platform.attach_window(hwnd);
     }
+
+    pub fn detach_window(&self, hwnd: isize) {
+        self.platform.detach_window(hwnd);
+    }
 }
 
 impl AppIconDriver for SystemDriver {
@@ -34,11 +46,13 @@ impl AppIconDriver for SystemDriver {
         true
     }
 
+    fn persistence(&self) -> AppIconPersistence {
+        self.platform.persistence()
+    }
+
     fn apply(&self, icon: &Icon) -> Result<(), String> {
-        match icon {
-            Icon::Preset { id, .. } if *id == DEFAULT => self.platform.apply(None),
-            other => self.platform.apply(Some(other.image())),
-        }
+        let is_default = matches!(icon, Icon::Preset { id, .. } if *id == DEFAULT);
+        self.platform.apply(icon.image(), is_default)
     }
 }
 
@@ -116,15 +130,21 @@ mod tests {
 
     use super::*;
 
+    #[derive(Debug, PartialEq, Eq)]
+    struct Recorded {
+        is_default: bool,
+        pixel: [u8; 4],
+    }
+
     #[derive(Default)]
-    struct Recorder(Arc<Mutex<Vec<Option<[u8; 4]>>>>);
+    struct Recorder(Arc<Mutex<Vec<Recorded>>>);
 
     impl Platform for Recorder {
-        fn apply(&self, icon: Option<&RgbaImage>) -> Result<(), String> {
-            self.0
-                .lock()
-                .unwrap()
-                .push(icon.map(|image| image.get_pixel(0, 0).0));
+        fn apply(&self, icon: &RgbaImage, is_default: bool) -> Result<(), String> {
+            self.0.lock().unwrap().push(Recorded {
+                is_default,
+                pixel: icon.get_pixel(0, 0).0,
+            });
             Ok(())
         }
     }
@@ -134,19 +154,33 @@ mod tests {
     }
 
     #[test]
-    fn the_default_preset_returns_the_os_icon_and_the_rest_are_drawn() {
+    fn default_preset_passes_image_and_default_flag() {
         let seen = Arc::new(Mutex::new(Vec::new()));
         let driver = SystemDriver {
             platform: Box::new(Recorder(seen.clone())),
         };
         assert!(driver.allows_custom());
+        assert_eq!(driver.persistence(), AppIconPersistence::Persistent);
         let preset = |id| Icon::Preset { id, image: image() };
         driver.apply(&preset("ember")).unwrap();
         driver.apply(&preset("vinyl")).unwrap();
         driver.apply(&Icon::Custom { image: image() }).unwrap();
         assert_eq!(
             *seen.lock().unwrap(),
-            vec![None, Some([1, 2, 3, 255]), Some([1, 2, 3, 255])]
+            vec![
+                Recorded {
+                    is_default: true,
+                    pixel: [1, 2, 3, 255],
+                },
+                Recorded {
+                    is_default: false,
+                    pixel: [1, 2, 3, 255],
+                },
+                Recorded {
+                    is_default: false,
+                    pixel: [1, 2, 3, 255],
+                },
+            ]
         );
     }
 

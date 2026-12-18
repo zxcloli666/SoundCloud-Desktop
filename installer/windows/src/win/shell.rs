@@ -1,6 +1,6 @@
 use std::ffi::{OsString, c_void};
 use std::mem::ManuallyDrop;
-use std::os::windows::ffi::OsStringExt;
+use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 
 use windows::Win32::Foundation::PROPERTYKEY;
@@ -17,10 +17,11 @@ use windows::Win32::UI::Shell::{
     ApplicationDestinations, DestinationList, FOLDERID_Desktop, FOLDERID_LocalAppData,
     FOLDERID_Programs, FOLDERID_RoamingAppData, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS,
     FileOpenDialog, IApplicationDestinations, ICustomDestinationList, IFileOpenDialog, IShellItem,
-    IShellLinkW, IStartMenuPinnedList, KF_FLAG_DEFAULT, SHCreateItemFromParsingName,
+    IShellLinkW, IStartMenuPinnedList, KF_FLAG_DEFAULT, SHCNE_ASSOCCHANGED, SHCNE_UPDATEITEM,
+    SHCNF_FLUSH, SHCNF_IDLIST, SHCNF_PATHW, SHChangeNotify, SHCreateItemFromParsingName,
     SHGetKnownFolderPath, SHStrDupW, SIGDN_FILESYSPATH, ShellLink, StartMenuPin,
 };
-use windows::core::{GUID, HSTRING, Interface};
+use windows::core::{GUID, HSTRING, Interface, PCWSTR};
 
 use crate::{BUNDLE_ID, PRODUCT_NAME};
 
@@ -99,6 +100,27 @@ pub fn remove_start_menu_shortcut(exe_path: &Path) {
 pub fn remove_desktop_shortcut(exe_path: &Path) {
     if let Some(link) = desktop_shortcut_path() {
         remove_shortcut_if_matches(&link, exe_path);
+    }
+}
+
+pub fn notify_shell_icon_change(paths: &[PathBuf]) {
+    for path in paths {
+        if !path.exists() {
+            continue;
+        }
+        let wide: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+        let raw = PCWSTR(wide.as_ptr());
+        unsafe {
+            SHChangeNotify(
+                SHCNE_UPDATEITEM,
+                SHCNF_PATHW | SHCNF_FLUSH,
+                Some(raw.as_ptr().cast()),
+                None,
+            );
+        }
+    }
+    unsafe {
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSH, None, None);
     }
 }
 

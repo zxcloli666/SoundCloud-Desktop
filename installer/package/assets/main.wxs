@@ -81,7 +81,9 @@
             <Directory Id="PerMachineDesktopFolder" Name="Desktop">
                 <Component Id="ApplicationShortcutDesktop" Guid="*">
                     <Condition>NOT WIX_UPGRADE_DETECTED OR DESKTOPSHORTCUTEXISTS</Condition>
-                    <Shortcut Id="ApplicationDesktopShortcut" Name="{{PRODUCT_NAME}}" Description="Runs {{PRODUCT_NAME}}" Target="[!Path]" WorkingDirectory="INSTALLDIR" />
+                    <Shortcut Id="ApplicationDesktopShortcut" Name="{{PRODUCT_NAME}}" Description="Runs {{PRODUCT_NAME}}" Target="[!Path]" Icon="ProductIcon" WorkingDirectory="INSTALLDIR">
+                        <ShortcutProperty Key="System.AppUserModel.ID" Value="{{BUNDLE_ID}}"/>
+                    </Shortcut>
                     <RegistryValue Root="HKMU" Key="Software\{{MANUFACTURER}}\{{PRODUCT_NAME}}" Name="Desktop Shortcut" Type="integer" Value="1" KeyPath="yes" />
                 </Component>
             </Directory>

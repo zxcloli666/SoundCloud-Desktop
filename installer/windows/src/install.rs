@@ -238,14 +238,21 @@ fn apply_shortcuts(
         }
     }
 
-    if config.update_mode || config.no_shortcuts {
-        return Ok(());
+    if !config.update_mode && !config.no_shortcuts {
+        sys::create_start_menu_shortcut(main_exe).map_err(generic_err)?;
+        if config.create_desktop_shortcut {
+            sys::create_desktop_shortcut(main_exe).map_err(generic_err)?;
+        }
     }
 
-    sys::create_start_menu_shortcut(main_exe).map_err(generic_err)?;
-    if config.create_desktop_shortcut {
-        sys::create_desktop_shortcut(main_exe).map_err(generic_err)?;
+    let mut refresh = vec![main_exe.to_path_buf()];
+    if let Some(sm) = sys::start_menu_shortcut_path() {
+        refresh.push(sm);
     }
+    if let Some(desk) = sys::desktop_shortcut_path() {
+        refresh.push(desk);
+    }
+    sys::notify_shell_icon_change(&refresh);
     Ok(())
 }
 

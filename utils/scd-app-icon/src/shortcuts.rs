@@ -1,39 +1,77 @@
+use std::collections::HashSet;
 use std::ffi::{OsString, c_void};
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 
 use windows::Win32::System::Com::{
-    CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
-    CoUninitialize, IPersistFile, STGM_READ, STGM_READWRITE,
+    COINIT_APARTMENTTHREADED, CoInitializeEx, CoTaskMemFree, CoUninitialize,
 };
 use windows::Win32::UI::Shell::{
-    FOLDERID_Desktop, FOLDERID_Programs, FOLDERID_UserPinned, IShellLinkW, KF_FLAG_DEFAULT,
-    SHCNE_UPDATEITEM, SHCNF_PATHW, SHChangeNotify, SHGetKnownFolderPath, ShellLink,
+    FOLDERID_CommonPrograms, FOLDERID_Desktop, FOLDERID_Programs, FOLDERID_PublicDesktop,
+    FOLDERID_UserPinned, KF_FLAG_DEFAULT, SHCNE_ASSOCCHANGED, SHCNE_UPDATEDIR, SHCNF_FLUSH,
+    SHCNF_IDLIST, SHCNF_PATHW, SHChangeNotify, SHGetKnownFolderPath,
 };
-use windows::core::{GUID, HSTRING, Interface, PCWSTR};
+use windows::core::{GUID, PCWSTR};
 
-const PATH_LEN: usize = 1024;
+use crate::win_link::{normalize_path, repoint};
 
-pub(crate) fn repoint_all(exe: &Path, icon: Option<&Path>) -> Result<(), String> {
+struct FolderSpec {
+    path: PathBuf,
+    best_effort: bool,
+}
+
+pub(crate) fn repoint_all(
+    exe: &Path,
+    icon: Option<&Path>,
+    force_assoc: bool,
+) -> Result<bool, String> {
     in_com(|| {
-        let failed: Vec<String> = folders()
-            .iter()
-            .flat_map(|folder| links(folder))
-            .filter_map(|link| {
-                let error = repoint(&link, exe, icon).err()?;
-                Some(format!("{}: {error}", link.display()))
-            })
-            .collect();
+        let exe_norm = normalize_path(exe);
+        let mut changed_dirs = HashSet::new();
+        let mut any_changed = false;
+        let mut failed = Vec::new();
+
+        for spec in folders() {
+            for link in links(&spec.path) {
+                match repoint(&link, &exe_norm, exe, icon) {
+                    Ok(true) => {
+                        any_changed = true;
+                        if let Some(parent) = link.parent() {
+                            changed_dirs.insert(parent.to_path_buf());
+                        }
+                    }
+                    Ok(false) => {}
+                    Err(error) if spec.best_effort => {
+                        tracing::debug!(
+                            path = %link.display(),
+                            %error,
+                            "skipping non-writable shared shortcut"
+                        );
+                    }
+                    Err(error) => failed.push(format!("{}: {error}", link.display())),
+                }
+            }
+        }
+
+        for dir in &changed_dirs {
+            unsafe { notify_dir(dir) };
+        }
+        if any_changed || force_assoc {
+            unsafe {
+                SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSH, None, None);
+            }
+        }
+
         if failed.is_empty() {
-            Ok(())
+            Ok(any_changed)
         } else {
             Err(failed.join("; "))
         }
     })
 }
 
-fn in_com<T>(work: impl FnOnce() -> T) -> T {
-    let entered = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.is_ok();
+pub(crate) fn in_com<T>(work: impl FnOnce() -> T) -> T {
+    let entered = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.is_ok();
     let done = work();
     if entered {
         unsafe { CoUninitialize() };
@@ -41,15 +79,52 @@ fn in_com<T>(work: impl FnOnce() -> T) -> T {
     done
 }
 
-fn folders() -> Vec<PathBuf> {
-    let programs = known_folder(&FOLDERID_Programs);
-    let nested: Vec<PathBuf> = programs.iter().flat_map(|dir| subfolders(dir)).collect();
-    known_folder(&FOLDERID_Desktop)
-        .into_iter()
-        .chain(known_folder(&FOLDERID_UserPinned).map(|dir| dir.join("TaskBar")))
-        .chain(nested)
-        .chain(programs)
-        .collect()
+fn folders() -> Vec<FolderSpec> {
+    let mut out = Vec::new();
+    let mut push_dir = |path: PathBuf, best_effort: bool, recurse_depth: usize| {
+        if !path.is_dir() {
+            return;
+        }
+        out.push(FolderSpec {
+            path: path.clone(),
+            best_effort,
+        });
+        if recurse_depth > 0 {
+            collect_subdirs(&path, best_effort, recurse_depth, &mut out);
+        }
+    };
+
+    if let Some(dir) = known_folder(&FOLDERID_Desktop) {
+        push_dir(dir, false, 0);
+    }
+    if let Some(dir) = known_folder(&FOLDERID_Programs) {
+        push_dir(dir, false, 2);
+    }
+    if let Some(pinned) = known_folder(&FOLDERID_UserPinned) {
+        push_dir(pinned.join("TaskBar"), false, 1);
+        push_dir(pinned.join("StartMenu"), false, 1);
+        push_dir(pinned.join("ImplicitAppShortcuts"), false, 2);
+    }
+    if let Some(dir) = known_folder(&FOLDERID_PublicDesktop) {
+        push_dir(dir, true, 0);
+    }
+    if let Some(dir) = known_folder(&FOLDERID_CommonPrograms) {
+        push_dir(dir, true, 2);
+    }
+    out
+}
+
+fn collect_subdirs(dir: &Path, best_effort: bool, depth: usize, out: &mut Vec<FolderSpec>) {
+    if depth == 0 {
+        return;
+    }
+    for sub in entries(dir).into_iter().filter(|p| p.is_dir()) {
+        out.push(FolderSpec {
+            path: sub.clone(),
+            best_effort,
+        });
+        collect_subdirs(&sub, best_effort, depth - 1, out);
+    }
 }
 
 fn known_folder(id: &GUID) -> Option<PathBuf> {
@@ -67,126 +142,26 @@ fn entries(dir: &Path) -> Vec<PathBuf> {
         .unwrap_or_default()
 }
 
-fn subfolders(dir: &Path) -> Vec<PathBuf> {
-    let mut found = entries(dir);
-    found.retain(|path| path.is_dir());
-    found
-}
-
-fn links(dir: &Path) -> Vec<PathBuf> {
+pub(crate) fn links(dir: &Path) -> Vec<PathBuf> {
     let mut found = entries(dir);
     found.retain(|path| {
-        path.extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("lnk"))
+        path.is_file()
+            && path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("lnk"))
     });
     found
 }
 
-fn repoint(link: &Path, exe: &Path, icon: Option<&Path>) -> windows::core::Result<()> {
-    let shell: IShellLinkW = unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER) }?;
-    let file: IPersistFile = shell.cast()?;
-    let path = HSTRING::from(link);
-    if unsafe { file.Load(&path, STGM_READ) }.is_err() {
-        return Ok(());
-    }
-    if !same(&target(&shell)?, exe) {
-        return Ok(());
-    }
-    let (current_icon, current_index) = icon_of(&shell)?;
-    let desired = icon.unwrap_or(exe);
-    let already_matches = match icon {
-        Some(_) => same(&current_icon, desired) && current_index == 0,
-        None => {
-            (current_icon.as_os_str().is_empty() || same(&current_icon, exe)) && current_index == 0
-        }
-    };
-    if already_matches {
-        return Ok(());
-    }
-    unsafe {
-        file.Load(&path, STGM_READWRITE)?;
-        shell.SetIconLocation(&HSTRING::from(desired), 0)?;
-        file.Save(&path, true)?;
-        notify(link);
-    }
-    Ok(())
-}
-
-fn target(shell: &IShellLinkW) -> windows::core::Result<PathBuf> {
-    let mut path = [0u16; PATH_LEN];
-    unsafe { shell.GetPath(&mut path, std::ptr::null_mut(), 0) }?;
-    Ok(until_nul(&path))
-}
-
-fn icon_of(shell: &IShellLinkW) -> windows::core::Result<(PathBuf, i32)> {
-    let mut path = [0u16; PATH_LEN];
-    let mut index = 0;
-    unsafe { shell.GetIconLocation(&mut path, &mut index) }?;
-    Ok((until_nul(&path), index))
-}
-
-fn until_nul(text: &[u16]) -> PathBuf {
-    let end = text
-        .iter()
-        .position(|unit| *unit == 0)
-        .unwrap_or(text.len());
-    OsString::from_wide(&text[..end]).into()
-}
-
-fn same(left: &Path, right: &Path) -> bool {
-    left.to_string_lossy().to_lowercase() == right.to_string_lossy().to_lowercase()
-}
-
-unsafe fn notify(link: &Path) {
-    let path: Vec<u16> = link.as_os_str().encode_wide().chain([0]).collect();
+unsafe fn notify_dir(dir: &Path) {
+    let path: Vec<u16> = dir.as_os_str().encode_wide().chain([0]).collect();
     let path = PCWSTR(path.as_ptr());
     unsafe {
         SHChangeNotify(
-            SHCNE_UPDATEITEM,
-            SHCNF_PATHW,
+            SHCNE_UPDATEDIR,
+            SHCNF_PATHW | SHCNF_FLUSH,
             Some(path.as_ptr().cast()),
             None,
-        )
-    };
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn make(link: &Path, exe: &Path) {
-        let shell: IShellLinkW =
-            unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER) }.unwrap();
-        unsafe { shell.SetPath(&HSTRING::from(exe)) }.unwrap();
-        let file: IPersistFile = shell.cast().unwrap();
-        unsafe { file.Save(&HSTRING::from(link), true) }.unwrap();
-    }
-
-    fn icon_in(link: &Path) -> PathBuf {
-        let shell: IShellLinkW =
-            unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER) }.unwrap();
-        let file: IPersistFile = shell.cast().unwrap();
-        unsafe { file.Load(&HSTRING::from(link), STGM_READ) }.unwrap();
-        icon_of(&shell).unwrap().0
-    }
-
-    #[test]
-    fn only_our_shortcut_gets_the_icon() {
-        let dir = tempfile::tempdir().unwrap();
-        let exe = std::env::current_exe().unwrap();
-        let (ours, other) = (dir.path().join("ours.lnk"), dir.path().join("other.lnk"));
-        let icon = dir.path().join("app-icon-1.ico");
-        in_com(|| {
-            make(&ours, &exe);
-            make(&other, Path::new(r"C:\Windows\notepad.exe"));
-            for link in links(dir.path()) {
-                repoint(&link, &exe, Some(&icon)).unwrap();
-            }
-            assert!(same(&icon_in(&ours), &icon));
-            assert!(!same(&icon_in(&other), &icon));
-
-            repoint(&ours, &exe, None).unwrap();
-            assert!(same(&icon_in(&ours), &exe));
-        });
+        );
     }
 }

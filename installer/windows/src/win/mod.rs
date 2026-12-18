@@ -34,9 +34,9 @@ pub use reg::{
 };
 pub use shell::{
     create_desktop_shortcut, create_start_menu_shortcut, delete_app_user_model_id,
-    desktop_shortcut_path, local_app_data_dir, pick_folder, remove_desktop_shortcut,
-    remove_start_menu_shortcut, roaming_app_data_dir, start_menu_shortcut_path,
-    update_shortcut_target_if_matches,
+    desktop_shortcut_path, local_app_data_dir, notify_shell_icon_change, pick_folder,
+    remove_desktop_shortcut, remove_start_menu_shortcut, roaming_app_data_dir,
+    start_menu_shortcut_path, update_shortcut_target_if_matches,
 };
 pub use verify::{run_webview2_installer, verify_microsoft_signature};
 

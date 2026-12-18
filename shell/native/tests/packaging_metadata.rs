@@ -28,6 +28,9 @@ fn windows_manifest_build_script_and_subsystem_match_contract() {
     let build = read("shell/native/build.rs");
     assert!(build.contains("/MANIFEST:EMBED"));
     assert!(build.contains("/MANIFESTINPUT:"));
+    assert!(build.contains("1 ICON"));
+    assert!(build.contains("VERSIONINFO"));
+    assert!(build.contains("icon.ico"));
 
     let bin = read("shell/native/src/bin/soundcloud-desktop.rs");
     assert!(bin.contains("#![cfg_attr(not(debug_assertions), windows_subsystem = \"windows\")]"));
