@@ -242,6 +242,10 @@ impl PlatformSnapshotLayer {
     pub fn needs_unfocused_occlusion_poll(&self) -> bool {
         false
     }
+
+    pub fn is_minimize_state_reliable(&self) -> bool {
+        true
+    }
 }
 
 impl Drop for PlatformSnapshotLayer {

@@ -220,7 +220,12 @@ impl MainWindowHost {
     ) {
         self.unload_timer = None;
         let not_hidden = self.is_window_not_hidden();
-        let minimized = self.window.is_minimized();
+        let minimized = effective_minimized(
+            self.window.is_minimized(),
+            self.snapshot.is_minimize_state_reliable(),
+            self.window.is_focused(),
+            self.minimize.is_minimized_phase(),
+        );
         let occluded = not_hidden
             && !minimized
             && !self.window.is_focused()
@@ -274,5 +279,34 @@ impl MainWindowHost {
         self.report(host);
         self.sync_intercept_flag();
         tracing::info!(?dims, reason, "[MainWindow] unloaded webview after delay");
+    }
+}
+
+fn effective_minimized(
+    os_minimized: bool,
+    minimize_state_reliable: bool,
+    focused: bool,
+    in_minimized_phase: bool,
+) -> bool {
+    os_minimized || (!minimize_state_reliable && !focused && in_minimized_phase)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::effective_minimized;
+
+    #[test]
+    fn reliable_platform_trusts_os_minimized_state() {
+        assert!(effective_minimized(true, true, false, true));
+        assert!(!effective_minimized(false, true, false, true));
+        assert!(!effective_minimized(false, true, true, true));
+    }
+
+    #[test]
+    fn wayland_unloads_unfocused_minimized_window_even_when_os_flag_stays_false() {
+        assert!(effective_minimized(false, false, false, true));
+        assert!(!effective_minimized(false, false, true, true));
+        assert!(!effective_minimized(false, false, false, false));
+        assert!(effective_minimized(true, false, false, false));
     }
 }

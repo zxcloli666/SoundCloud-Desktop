@@ -209,6 +209,10 @@ impl PlatformSnapshotLayer {
         false
     }
 
+    pub fn is_minimize_state_reliable(&self) -> bool {
+        true
+    }
+
     fn mount_overlay(&self, ns_window: &NSWindow) {
         if let Some(content_view) = ns_window.contentView() {
             self.view.setFrame(content_view.bounds());

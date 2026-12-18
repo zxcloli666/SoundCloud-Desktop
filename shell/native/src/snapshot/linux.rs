@@ -268,4 +268,8 @@ impl PlatformSnapshotLayer {
     pub fn needs_unfocused_occlusion_poll(&self) -> bool {
         self.occlusion.needs_unfocused_poll()
     }
+
+    pub fn is_minimize_state_reliable(&self) -> bool {
+        self.occlusion.needs_unfocused_poll()
+    }
 }
