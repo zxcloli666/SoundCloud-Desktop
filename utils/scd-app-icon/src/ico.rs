@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use image::codecs::ico::{IcoEncoder, IcoFrame};
 use image::{ExtendedColorType, RgbaImage};
@@ -6,17 +7,27 @@ use sha2::{Digest, Sha256};
 
 use crate::platform::atomic_write;
 
-pub(crate) const SIZES: [u32; 7] = [16, 20, 24, 32, 48, 64, 256];
+pub(crate) const SIZES: [u32; 9] = [16, 20, 24, 32, 40, 48, 64, 128, 256];
 const PREFIX: &str = "app-icon-";
 const SUFFIX: &str = ".ico";
 
-pub(crate) fn write(data_dir: &Path, chosen: &RgbaImage) -> Result<PathBuf, String> {
+pub(crate) fn write(
+    data_dir: &Path,
+    chosen: &RgbaImage,
+    reuse_existing: bool,
+    seq: u64,
+) -> Result<PathBuf, String> {
     let ico = encode(chosen).map_err(|error| error.to_string())?;
     let sha = hex::encode(&Sha256::digest(&ico)[..6]);
-    let file = data_dir.join(format!("{PREFIX}{sha}{SUFFIX}"));
-    if !file.exists() {
-        atomic_write(&file, &ico)?;
+    if reuse_existing && let Some(existing) = find_by_hash(data_dir, &sha) {
+        return Ok(existing);
     }
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    let file = data_dir.join(format!("{PREFIX}{sha}-{stamp:x}-{seq}{SUFFIX}"));
+    atomic_write(&file, &ico)?;
     Ok(file)
 }
 
@@ -44,6 +55,27 @@ pub(crate) fn encode(chosen: &RgbaImage) -> image::ImageResult<Vec<u8>> {
     Ok(ico)
 }
 
+fn find_by_hash(data_dir: &Path, sha: &str) -> Option<PathBuf> {
+    let exact_prefix = format!("{PREFIX}{sha}");
+    let entries = std::fs::read_dir(data_dir).ok()?;
+    let mut matches: Vec<PathBuf> = entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| {
+                    name.starts_with(&exact_prefix)
+                        && name.ends_with(SUFFIX)
+                        && (name.len() == exact_prefix.len() + SUFFIX.len()
+                            || name.as_bytes().get(exact_prefix.len()) == Some(&b'-'))
+                })
+        })
+        .collect();
+    matches.sort();
+    matches.pop()
+}
+
 fn is_icon(path: &Path) -> bool {
     path.file_name()
         .and_then(|name| name.to_str())
@@ -56,21 +88,25 @@ mod tests {
     use image::{ImageFormat, Rgba};
 
     #[test]
-    fn a_new_icon_gets_a_new_file_and_the_old_one_goes() {
+    fn switching_mints_unique_paths_and_startup_reuses_same_hash() {
         let dir = tempfile::tempdir().unwrap();
         let icon = |shade| RgbaImage::from_pixel(512, 512, Rgba([shade, 0, 0, 255]));
-        let first = write(dir.path(), &icon(1)).unwrap();
-        let second = write(dir.path(), &icon(2)).unwrap();
-        assert_ne!(first, second);
-        assert_eq!(write(dir.path(), &icon(2)).unwrap(), second);
+        let first = write(dir.path(), &icon(1), true, 1).unwrap();
+        let reused = write(dir.path(), &icon(1), true, 2).unwrap();
+        assert_eq!(first, reused);
 
-        remove_others(dir.path(), Some(&second));
+        let second = write(dir.path(), &icon(2), false, 3).unwrap();
+        assert_ne!(first, second);
+        let back_to_first = write(dir.path(), &icon(1), false, 4).unwrap();
+        assert_ne!(first, back_to_first);
+
+        remove_others(dir.path(), Some(&back_to_first));
         assert!(!first.exists());
-        let ico = std::fs::read(&second).unwrap();
-        assert_eq!(ico[..6], [0, 0, 1, 0, SIZES.len() as u8, 0]);
+        assert!(!second.exists());
+        assert!(back_to_first.exists());
 
         remove_others(dir.path(), None);
-        assert!(!second.exists());
+        assert!(!back_to_first.exists());
     }
 
     #[test]

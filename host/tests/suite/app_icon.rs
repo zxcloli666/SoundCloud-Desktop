@@ -118,7 +118,11 @@ async fn the_whole_choice_flow_reaches_slice_route_driver_and_tray() {
     assert_eq!(initial["choice"], "ember");
     assert_eq!(initial["version"], 0);
     assert_eq!(initial["customAllowed"], true);
-    assert_eq!(initial["presets"].as_array().unwrap().len(), 21);
+    assert_eq!(initial["persistence"], "persistent");
+    assert_eq!(
+        initial["presets"].as_array().unwrap().len(),
+        sc_app_icon::preset_ids().count()
+    );
     eventually("the default icon is handed to the driver", || {
         let driver = driver.clone();
         async move { driver.applied() == ["ember"] }

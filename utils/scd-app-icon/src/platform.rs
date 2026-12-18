@@ -6,13 +6,20 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use image::RgbaImage;
+use sc_app_icon::AppIconPersistence;
 
 pub type MainThread = Arc<dyn Fn(Box<dyn FnOnce() + Send>) + Send + Sync>;
 
 pub(crate) trait Platform: Send + Sync {
-    fn apply(&self, icon: Option<&RgbaImage>) -> Result<(), String>;
+    fn apply(&self, icon: &RgbaImage, is_default: bool) -> Result<(), String>;
+
+    fn persistence(&self) -> AppIconPersistence {
+        AppIconPersistence::Persistent
+    }
 
     fn attach_window(&self, _hwnd: isize) {}
+
+    fn detach_window(&self, _hwnd: isize) {}
 }
 
 #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
@@ -20,7 +27,7 @@ struct Unsupported;
 
 #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 impl Platform for Unsupported {
-    fn apply(&self, _icon: Option<&RgbaImage>) -> Result<(), String> {
+    fn apply(&self, _icon: &RgbaImage, _is_default: bool) -> Result<(), String> {
         Ok(())
     }
 }
@@ -70,8 +77,8 @@ pub(crate) fn create(
     }
     #[cfg(target_os = "linux")]
     {
-        let _ = (data_dir, main_thread, exe);
-        crate::linux::create(xdg_data_dir)
+        let _ = (main_thread, exe);
+        crate::linux::create(data_dir, xdg_data_dir)
     }
     #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
     {

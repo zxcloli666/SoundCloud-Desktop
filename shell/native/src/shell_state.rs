@@ -40,7 +40,7 @@ impl ShellWindows {
             main_win.save_bounds();
         }
         let hidden = visibility::pages_hidden(host);
-        self.pay_page.close(None);
+        self.pay_page.close(None, host);
         self.mobile_sync.close();
         self.miniplayer.close(host);
         self.tray_menu.close();
