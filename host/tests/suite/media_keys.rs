@@ -3,7 +3,8 @@ use crate::common;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use common::{eventually, slice, subscribe};
+use common::{eventually, slice, subscribe, wait_slice};
+use sc_audio::Engine;
 use sc_player::Player;
 use scd_media_keys::{
     MediaKeyEvent, MediaKeysConfig, MediaKeysDriver, PlaybackState, TrackMetadata,
@@ -138,12 +139,21 @@ async fn host_boots_media_keys_drives_player_and_shuts_down_on_drop() {
     .await;
 
     let player = fixture.host.app().state::<Player>().clone();
+    let engine = fixture.host.app().state::<Engine>().clone();
+    wait_slice(
+        &fixture,
+        "track 1 finishes loading",
+        "player.deck",
+        |deck| deck["file"] == TRACK_1 && deck["loading"] == false,
+    )
+    .await;
     driver.take();
 
     event_tx.send(MediaKeyEvent::Pause).unwrap();
     eventually("pause key pauses player", || {
         let player = player.clone();
-        async move { !player.now().playing }
+        let engine = engine.clone();
+        async move { !player.now().playing && !engine.is_playing() }
     })
     .await;
 
@@ -152,21 +162,30 @@ async fn host_boots_media_keys_drives_player_and_shuts_down_on_drop() {
         .unwrap();
     eventually("absolute seek moves player position", || {
         let player = player.clone();
-        async move { (player.position() - 0.8).abs() < 0.1 }
+        let engine = engine.clone();
+        async move {
+            (player.position() - 0.8).abs() < 0.1 && (engine.position() - 0.8).abs() < 0.1
+        }
     })
     .await;
 
     event_tx.send(MediaKeyEvent::SeekRelative(0.5)).unwrap();
     eventually("relative seek forward advances position", || {
         let player = player.clone();
-        async move { (player.position() - 1.3).abs() < 0.1 }
+        let engine = engine.clone();
+        async move {
+            (player.position() - 1.3).abs() < 0.1 && (engine.position() - 1.3).abs() < 0.1
+        }
     })
     .await;
 
     event_tx.send(MediaKeyEvent::SeekRelative(-0.5)).unwrap();
     eventually("relative seek backward rewinds position", || {
         let player = player.clone();
-        async move { (player.position() - 0.8).abs() < 0.1 }
+        let engine = engine.clone();
+        async move {
+            (player.position() - 0.8).abs() < 0.1 && (engine.position() - 0.8).abs() < 0.1
+        }
     })
     .await;
 
@@ -200,6 +219,7 @@ async fn host_boots_media_keys_drives_player_and_shuts_down_on_drop() {
     assert_eq!(raised, TrayShellEvent::ShowWindow);
 
     driver.take();
+    drop(engine);
     drop(player);
     drop(fixture);
     assert!(driver.snapshot().contains(&Op::Shutdown));
