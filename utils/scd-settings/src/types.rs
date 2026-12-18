@@ -4,8 +4,8 @@ use ts_rs::TS;
 use crate::columns::TrackColumns;
 use crate::enums::{
     CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,
-    MiniPlayerGameLook, MiniPlayerMode, ObsTheme, PerfMode, Scheme, StartupPage, ThemePreset,
-    WallpaperRotationOrder,
+    MiniPlayerGameLook, MiniPlayerMode, ObsTheme, PerfMode, PlayerSeekStyle, Scheme, StartupPage,
+    ThemePreset, WallpaperRotationOrder,
 };
 use crate::hotkeys::GlobalHotkeys;
 use crate::layouts::Layouts;
@@ -62,6 +62,7 @@ pub struct DesktopSettings {
     pub custom_font_name: String,
     pub custom_font_file: String,
     pub layouts: Layouts,
+    pub player_seek_style: PlayerSeekStyle,
     pub deck_cover_opacity: f64,
     pub home_shelf_tab: HomeShelfTab,
     pub home_shelf_open: bool,
@@ -127,6 +128,7 @@ impl Default for DesktopSettings {
             custom_font_name: String::new(),
             custom_font_file: String::new(),
             layouts: Layouts::default(),
+            player_seek_style: PlayerSeekStyle::Waveform,
             deck_cover_opacity: DEFAULT_DECK_COVER_OPACITY,
             home_shelf_tab: HomeShelfTab::Liked,
             home_shelf_open: true,

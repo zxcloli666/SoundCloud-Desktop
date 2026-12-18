@@ -168,3 +168,11 @@ pub enum MiniPlayerGameLook {
     Compact,
     Full,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum PlayerSeekStyle {
+    #[default]
+    Waveform,
+    Bar,
+}

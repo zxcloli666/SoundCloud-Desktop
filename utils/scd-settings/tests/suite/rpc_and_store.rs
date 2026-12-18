@@ -16,7 +16,9 @@ async fn call(app: &sc_app::App, method: &str, args: Value) -> Result<DesktopSet
 async fn defaults_match_the_old_store() {
     let (_dir, _app, handle) = test_app();
     let value = serde_json::to_value(handle.get()).unwrap();
-    assert_eq!(value.as_object().unwrap().len(), 59);
+    assert_eq!(value.as_object().unwrap().len(), 61);
+    assert_eq!(value["shareListeningActivity"], true);
+    assert_eq!(value["playerSeekStyle"], "waveform");
     assert_eq!(value["accentColor"], "#ff5500");
     assert_eq!(value["bgPrimary"], "#08080a");
     assert_eq!(value["backgroundOpacity"], 0.15);
