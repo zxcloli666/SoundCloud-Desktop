@@ -146,6 +146,7 @@ impl PlatformSnapshotLayer {
         }
         unsafe {
             let _ = InvalidateRect(Some(self.hwnd), None, false);
+            let _ = UpdateWindow(self.hwnd);
         }
     }
 

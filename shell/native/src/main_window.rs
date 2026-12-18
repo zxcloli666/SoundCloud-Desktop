@@ -337,6 +337,7 @@ impl MainWindowHost {
     ) {
         self.stop_occlusion_poll();
         self.cancel_all_minimize_timers();
+        self.minimize.on_hide_to_tray();
         snapshot::drop_pending_snapshot();
         self.webview = None;
         self.paint.clear();
