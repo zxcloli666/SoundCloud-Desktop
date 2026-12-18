@@ -137,6 +137,8 @@ impl Controller {
             .unwrap_or_default();
         let mut next = self.slice.get();
         next.allow_manual_done = false;
+        let cooldown = trig.cooldown_sec.max(900) as i64;
+        let mut close_webview = false;
         match outcome {
             Ok(Ok(summary)) if summary.status == "challenge_required" => {
                 inner.challenge_required = true;
@@ -148,14 +150,24 @@ impl Controller {
                 next.failed = summary.failed;
                 if summary.status == "cancelled" {
                     inner.challenge_required = true;
+                    inner.dismissed_until = now + cooldown;
+                    close_webview = true;
                     next.phase = Phase::Idle;
                     next.can_start = can_retry;
                     next.error = None;
                 } else if summary.status == "error" {
+                    let detail = summary.detail.unwrap_or_else(|| "run_error".to_owned());
+                    let err_cooldown = if detail == "ip_restricted" {
+                        cooldown.max(3600)
+                    } else {
+                        cooldown
+                    };
                     inner.challenge_required = true;
+                    inner.dismissed_until = now + err_cooldown;
+                    close_webview = true;
                     next.phase = Phase::Error;
                     next.can_start = true;
-                    next.error = summary.detail.or_else(|| Some("run_error".to_owned()));
+                    next.error = Some(detail);
                     notify_finish = summary.synced > 0;
                 } else {
                     if summary.failed == 0 || summary.synced > 0 {
@@ -171,18 +183,24 @@ impl Controller {
             }
             Ok(Err(RunError::Cancelled)) => {
                 inner.challenge_required = true;
+                inner.dismissed_until = now + cooldown;
+                close_webview = true;
                 next.phase = Phase::Idle;
                 next.can_start = can_retry;
                 next.error = None;
             }
             Ok(Err(error)) => {
                 inner.challenge_required = true;
+                inner.dismissed_until = now + cooldown;
+                close_webview = true;
                 next.phase = Phase::Error;
                 next.can_start = true;
                 next.error = Some(error.code().to_owned());
             }
             Err(_) => {
                 inner.challenge_required = true;
+                inner.dismissed_until = now + cooldown;
+                close_webview = true;
                 next.phase = Phase::Error;
                 next.can_start = true;
                 next.error = Some("worker_panicked".to_owned());
@@ -198,6 +216,9 @@ impl Controller {
         self.slice.set(next);
         inner.running = false;
         drop(inner);
+        if close_webview {
+            let _ = self.webview.close().await;
+        }
         if notify_finish && let Some(hook) = &self.config.on_finish {
             hook();
         }

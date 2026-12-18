@@ -70,7 +70,17 @@ export const MobileSyncBanner = memo(function MobileSyncBanner() {
             {state.phase === 'done' && (
               <p className="msync-bar__title">{t('syncMobileDone', { count: state.synced })}</p>
             )}
-            {state.phase === 'error' && <p className="msync-bar__title">{t('syncMobileError')}</p>}
+            {state.phase === 'error' &&
+              (state.error === 'ip_restricted' ? (
+                <>
+                  <p className="msync-bar__title">SoundCloud временно ограничил синхронизацию</p>
+                  <p className="msync-bar__sub">
+                    Для вашей сети сработало ограничение. Попробуйте позже или смените сеть/VPN.
+                  </p>
+                </>
+              ) : (
+                <p className="msync-bar__title">{t('syncMobileError')}</p>
+              ))}
           </div>
         </div>
         <div className="msync-bar__actions">
@@ -108,9 +118,11 @@ export const MobileSyncBanner = memo(function MobileSyncBanner() {
           )}
           {state.phase === 'error' && (
             <>
-              <Button variant="primary" size="xs" pill onClick={start}>
-                {t('syncMobileStart')}
-              </Button>
+              {state.error !== 'ip_restricted' && (
+                <Button variant="primary" size="xs" pill onClick={start}>
+                  {t('syncMobileStart')}
+                </Button>
+              )}
               <Button variant="ghost" size="xs" pill onClick={dismiss}>
                 {t('syncMobileClose')}
               </Button>
