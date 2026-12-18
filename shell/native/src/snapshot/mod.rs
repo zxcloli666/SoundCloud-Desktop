@@ -29,6 +29,17 @@ pub use self::macos::{PlatformSnapshotLayer, SnapshotImage};
 #[cfg(windows)]
 pub use self::windows::{OFFSCREEN_GAP_PX, PlatformSnapshotLayer, SnapshotImage};
 
+#[derive(Debug, Clone, Copy)]
+pub enum OverlayInput {
+    Move(f32, f32),
+    Down(f32, f32),
+    Up(f32, f32),
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    Leave,
+    RetryKey,
+    CloseKey,
+}
+
 thread_local! {
     static PENDING_SNAPSHOT: RefCell<Option<(u64, SnapshotImage)>> = const { RefCell::new(None) };
 }

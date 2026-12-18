@@ -6,16 +6,23 @@ use cairo::{Filter, ImageSurface, Surface};
 use gdk::EventMask;
 use gtk::glib::Propagation;
 use gtk::prelude::*;
+use tao::event_loop::EventLoopProxy;
 
+use crate::UserEvent;
+use crate::snapshot::OverlayInput;
 use crate::snapshot::linux::SnapshotImage;
 
 pub(super) struct DrawState {
     pub(super) bg: (u8, u8, u8, u8),
     pub(super) stored: Option<SnapshotImage>,
     pub(super) log_next_draw: bool,
+    pub(super) interactive: bool,
 }
 
-pub(super) fn build_snapshot_area(draw_state: &Rc<RefCell<DrawState>>) -> gtk::DrawingArea {
+pub(super) fn build_snapshot_area(
+    draw_state: &Rc<RefCell<DrawState>>,
+    proxy: EventLoopProxy<UserEvent>,
+) -> gtk::DrawingArea {
     let area = gtk::DrawingArea::new();
     area.set_no_show_all(true);
     area.set_app_paintable(true);
@@ -29,14 +36,68 @@ pub(super) fn build_snapshot_area(draw_state: &Rc<RefCell<DrawState>>) -> gtk::D
             | EventMask::BUTTON_RELEASE_MASK
             | EventMask::SCROLL_MASK
             | EventMask::POINTER_MOTION_MASK
+            | EventMask::LEAVE_NOTIFY_MASK
             | EventMask::KEY_PRESS_MASK
             | EventMask::KEY_RELEASE_MASK,
     );
-    area.connect_button_press_event(|_, _| Propagation::Stop);
-    area.connect_button_release_event(|_, _| Propagation::Stop);
+    let press_state = Rc::clone(draw_state);
+    let press_proxy = proxy.clone();
+    area.connect_button_press_event(move |_, ev| {
+        if press_state.borrow().interactive && ev.button() == 1 {
+            let (x, y) = ev.position();
+            let _ = press_proxy.send_event(UserEvent::LoadErrorInput(OverlayInput::Down(
+                x as f32, y as f32,
+            )));
+        }
+        Propagation::Stop
+    });
+    let release_state = Rc::clone(draw_state);
+    let release_proxy = proxy.clone();
+    area.connect_button_release_event(move |_, ev| {
+        if release_state.borrow().interactive && ev.button() == 1 {
+            let (x, y) = ev.position();
+            let _ = release_proxy.send_event(UserEvent::LoadErrorInput(OverlayInput::Up(
+                x as f32, y as f32,
+            )));
+        }
+        Propagation::Stop
+    });
     area.connect_scroll_event(|_, _| Propagation::Stop);
-    area.connect_motion_notify_event(|_, _| Propagation::Stop);
-    area.connect_key_press_event(|_, _| Propagation::Stop);
+    let move_state = Rc::clone(draw_state);
+    let move_proxy = proxy.clone();
+    area.connect_motion_notify_event(move |_, ev| {
+        if move_state.borrow().interactive {
+            let (x, y) = ev.position();
+            let _ = move_proxy.send_event(UserEvent::LoadErrorInput(OverlayInput::Move(
+                x as f32, y as f32,
+            )));
+        }
+        Propagation::Stop
+    });
+    let leave_state = Rc::clone(draw_state);
+    let leave_proxy = proxy.clone();
+    area.connect_leave_notify_event(move |_, _| {
+        if leave_state.borrow().interactive {
+            let _ = leave_proxy.send_event(UserEvent::LoadErrorInput(OverlayInput::Leave));
+        }
+        Propagation::Stop
+    });
+    let key_state = Rc::clone(draw_state);
+    let key_proxy = proxy;
+    area.connect_key_press_event(move |_, ev| {
+        if key_state.borrow().interactive {
+            let key = ev.keyval();
+            if key == gdk::keys::constants::Return
+                || key == gdk::keys::constants::KP_Enter
+                || key == gdk::keys::constants::space
+            {
+                let _ = key_proxy.send_event(UserEvent::LoadErrorInput(OverlayInput::RetryKey));
+            } else if key == gdk::keys::constants::Escape {
+                let _ = key_proxy.send_event(UserEvent::LoadErrorInput(OverlayInput::CloseKey));
+            }
+        }
+        Propagation::Stop
+    });
     area.connect_key_release_event(|_, _| Propagation::Stop);
     area.connect_realize(|widget| {
         if let Some(gdk_win) = widget.window() {

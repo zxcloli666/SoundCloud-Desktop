@@ -48,7 +48,9 @@ impl VisibilityState {
             self.main_minimized.store(false, Ordering::Relaxed);
             *self.minimized_at.lock().unwrap_or_else(|e| e.into_inner()) = None;
         }
-        if let Some(webview) = webview {
+        if let Some(webview) = webview
+            && should_toggle_webview_visibility(visible, cfg!(target_os = "linux"))
+        {
             let _ = webview.set_visible(visible);
         }
         host.set_surface(MAIN_LABEL, visible);
@@ -68,6 +70,9 @@ impl VisibilityState {
     }
 
     pub fn hide_webview_if_minimized(&self, webview: Option<&WebView>) {
+        if !should_toggle_webview_visibility(false, cfg!(target_os = "linux")) {
+            return;
+        }
         if self.main_minimized.load(Ordering::Relaxed)
             && let Some(view) = webview
         {
@@ -154,6 +159,10 @@ impl VisibilityState {
         }
         false
     }
+}
+
+fn should_toggle_webview_visibility(visible: bool, is_linux: bool) -> bool {
+    visible || !is_linux
 }
 
 fn resolve_main_visibility(

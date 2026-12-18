@@ -3,8 +3,10 @@ use scd_host::MiniPlayerCommand;
 use scd_surface::SurfaceEvent;
 use scd_tray::TrayAnchor;
 
+use crate::load_error_scene::LoadDiagnosis;
 use crate::minimize::MinimizeEvent;
 use crate::pay_visit::OpenPayRequest;
+use crate::snapshot::OverlayInput;
 use crate::window_port::WindowCmd;
 
 pub(crate) enum MiniPlayerEvent {
@@ -38,6 +40,13 @@ pub(crate) enum UserEvent {
     ApplyZoom,
     MainPageLoaded,
     MainFirstPaint,
+    LoadWatchdog(u64),
+    LoadDiagnosisReady(u64, LoadDiagnosis),
+    #[cfg(target_os = "linux")]
+    MainLoadFailed(String),
+    #[cfg(target_os = "linux")]
+    MainProcessTerminated(String),
+    LoadErrorInput(OverlayInput),
     BlurSettle(u64),
     ToggleMiniPlayer {
         anchor: TrayAnchor,

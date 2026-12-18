@@ -27,10 +27,17 @@ impl MainWindowHost {
     ) {
         self.hidden_to_tray = false;
         self.stop_occlusion_poll();
+        if self.load_error.is_active() {
+            self.raise_window();
+            self.load_error
+                .on_resized(&self.window, &mut self.snapshot, host, &self.bg_hex);
+            return;
+        }
         self.restore_if_minimized(web_context, host, proxy, runtime, true);
     }
 
     pub fn on_first_paint(&mut self, host: &Host) {
+        self.load_error.disarm_watchdog();
         let first_paint_ms = self.paint.on_first_paint();
         if self.minimize.on_webview_painted() {
             self.cancel_swap_timer();
@@ -116,7 +123,7 @@ impl MainWindowHost {
             }
             RestoreDecision::NormalShow => {
                 if bring_to_front {
-                    self.show_normal(web_context, host, proxy);
+                    self.show_normal(web_context, host, proxy, runtime);
                 }
             }
         }
@@ -131,6 +138,7 @@ impl MainWindowHost {
         runtime: &Handle,
         bring_to_front: bool,
     ) {
+        self.load_error.disarm_watchdog();
         self.cancel_all_minimize_timers();
         let started = self.paint.begin();
         let latest_bg = host.themes().look().bg;
@@ -170,6 +178,7 @@ impl MainWindowHost {
         web_context: &mut WebContext,
         host: &Arc<Host>,
         proxy: &EventLoopProxy<UserEvent>,
+        runtime: &Handle,
     ) {
         let started = self.paint.begin();
         let latest_bg = host.themes().look().bg;
@@ -186,8 +195,19 @@ impl MainWindowHost {
                 tracing::error!(%error, "failed to recreate main webview");
                 #[cfg(windows)]
                 crate::webview2::exit_with_runtime_error();
+                #[cfg(not(windows))]
+                {
+                    self.show_load_error(
+                        host,
+                        proxy,
+                        runtime,
+                        crate::load_error_scene::LoadErrorKind::CreateFailed { detail: error },
+                    );
+                    return;
+                }
             }
             self.apply_initial_zoom(host);
+            self.load_error.arm_watchdog(proxy, runtime);
         }
         self.visibility
             .set_main_visible(self.webview.as_ref(), host, true);
@@ -205,6 +225,9 @@ impl MainWindowHost {
         #[cfg(target_os = "linux")]
         {
             let gtk_win = self.window.gtk_window();
+            if let Some(vbox) = self.window.default_vbox() {
+                vbox.show();
+            }
             gtk_win.show();
             if self.window.is_minimized() {
                 gtk_win.deiconify();
