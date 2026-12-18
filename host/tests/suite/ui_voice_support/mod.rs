@@ -12,6 +12,28 @@ pub async fn settle() {
     tokio::time::sleep(Duration::from_millis(40)).await;
 }
 
+pub async fn wait_slice_eq(app: &App, key: &str, path: &[&str], expected: Value) {
+    let store = app.store();
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    loop {
+        let actual = store.get(key).map(|entry| {
+            let mut v: &Value = &entry.value;
+            for seg in path {
+                v = &v[*seg];
+            }
+            v.clone()
+        });
+        if actual.as_ref() == Some(&expected) {
+            return;
+        }
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "slice {key} at {path:?} stayed {actual:?}, expected {expected:?}"
+        );
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+}
+
 pub fn island(view: VoiceIslandView) -> VoiceIsland {
     VoiceIsland {
         view,

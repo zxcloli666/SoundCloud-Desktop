@@ -171,8 +171,35 @@ jobs:
         with:
           ref: ${{ needs.version.outputs.sha }}
 
+      - name: Checkout internal repo (when PAT present)
+        if: ${{ env.HAS_INTERNAL_PAT == 'true' }}
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/SoundCloud-Internal
+          token: ${{ secrets.INTERNAL_PAT }}
+          path: _internal
+          sparse-checkout: |
+            call
+            decrypt-client
+
+      - name: Restore release cache
+        id: release_cache
+        uses: ./.github/actions/release-cache
+        env:
+          TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
+          BOOSTY_BUNDLE_KEYS: ${{ secrets.BOOSTY_BUNDLE_KEYS }}
+          MOBILE_SYNC_BUNDLE_KEYS: ${{ secrets.MOBILE_SYNC_BUNDLE_KEYS }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+        with:
+          mode: restore
+          job_name: ${{ matrix.job_name }}
+          version: ${{ needs.version.outputs.version }}
+
       - name: Swap (linux only)
-        if: runner.os == 'Linux'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'Linux'
         run: |
           sudo fallocate -l 12G /swap-build
           sudo chmod 600 /swap-build
@@ -181,24 +208,44 @@ jobs:
           free -h
 
       - name: Restore target
+        if: steps.release_cache.outputs.hit != 'true'
         uses: ./.github/actions/ghcr-cache
         with:
           mode: restore
           triple: ${{ matrix.triple }}
 
+      - name: Replace mock crates with real (unix)
+        if: ${{ steps.release_cache.outputs.hit != 'true' && env.HAS_INTERNAL_PAT == 'true' && runner.os != 'Windows' }}
+        run: |
+          rm -rf utils/call utils/decrypt-client
+          cp -r _internal/call ./utils/call
+          cp -r _internal/decrypt-client ./utils/decrypt-client
+
+      - name: Replace mock crates with real (windows)
+        if: ${{ steps.release_cache.outputs.hit != 'true' && env.HAS_INTERNAL_PAT == 'true' && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force utils/call
+          Remove-Item -Recurse -Force utils/decrypt-client
+          Copy-Item -Recurse _internal/call ./utils/call
+          Copy-Item -Recurse _internal/decrypt-client ./utils/decrypt-client
+
       - name: Mtimes
+        if: steps.release_cache.outputs.hit != 'true'
         shell: bash
+        env:
+          INTERNAL_KEY: ${{ steps.release_cache.outputs.internal_key }}
         run: bash scripts/ci-mtime.sh restore
 
       - name: Install dependencies (ubuntu only)
-        if: runner.os == 'Linux'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'Linux'
         uses: ./.github/actions/apt-packages
         with:
           packages: libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils libasound2-dev protobuf-compiler cmake clang libclang-dev pkg-config
           save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
       - name: Restore Homebrew autotools cache (macos only)
-        if: runner.os == 'macOS'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'macOS'
         id: brew-autotools
         uses: actions/cache/restore@v4
         with:
@@ -216,7 +263,7 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-brew-autotools-v1
 
       - name: Install dependencies (macos only)
-        if: runner.os == 'macOS'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'macOS'
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALL_CLEANUP: 1
@@ -236,7 +283,7 @@ jobs:
           echo "$protoc_dir/bin" >> "$GITHUB_PATH"
 
       - name: Save Homebrew autotools cache (macos only)
-        if: runner.os == 'macOS' && github.ref == 'refs/heads/main' && steps.brew-autotools.outputs.cache-hit != 'true'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'macOS' && github.ref == 'refs/heads/main' && steps.brew-autotools.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -254,7 +301,7 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-brew-autotools-v1
 
       - name: Install protoc and nasm (windows only)
-        if: runner.os == 'Windows'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'Windows'
         shell: pwsh
         run: |
           $protoc = "$env:RUNNER_TEMP\protoc"
@@ -263,44 +310,20 @@ jobs:
           Add-Content $env:GITHUB_PATH "$protoc\bin"
           choco install nasm -y --no-progress
 
-      - name: Checkout internal repo (when PAT present)
-        if: ${{ env.HAS_INTERNAL_PAT == 'true' }}
-        uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/SoundCloud-Internal
-          token: ${{ secrets.INTERNAL_PAT }}
-          path: _internal
-          sparse-checkout: |
-            call
-            decrypt-client
-
-      - name: Replace mock crates with real (unix)
-        if: ${{ env.HAS_INTERNAL_PAT == 'true' && runner.os != 'Windows' }}
-        run: |
-          rm -rf utils/call utils/decrypt-client
-          cp -r _internal/call ./utils/call
-          cp -r _internal/decrypt-client ./utils/decrypt-client
-
-      - name: Replace mock crates with real (windows)
-        if: ${{ env.HAS_INTERNAL_PAT == 'true' && runner.os == 'Windows' }}
-        shell: pwsh
-        run: |
-          Remove-Item -Recurse -Force utils/call
-          Remove-Item -Recurse -Force utils/decrypt-client
-          Copy-Item -Recurse _internal/call ./utils/call
-          Copy-Item -Recurse _internal/decrypt-client ./utils/decrypt-client
-
       - uses: pnpm/action-setup@v6
+        if: steps.release_cache.outputs.hit != 'true'
         with:
           version: 10
 
       - uses: actions/setup-node@v7
+        if: steps.release_cache.outputs.hit != 'true'
         with:
           node-version: 22
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
 
       - name: Install Rust
+        if: steps.release_cache.outputs.hit != 'true'
         shell: bash
         env:
           TARGET: ${{ matrix.target }}
@@ -309,6 +332,7 @@ jobs:
           if [ -n "$TARGET" ]; then rustup target add "$TARGET"; fi
 
       - name: Build UI
+        if: steps.release_cache.outputs.hit != 'true'
         working-directory: ui
         shell: bash
         run: |
@@ -316,10 +340,12 @@ jobs:
           pnpm build
 
       - name: Build packaging tool
+        if: steps.release_cache.outputs.hit != 'true'
         shell: bash
         run: cargo build --release -p scd-package --bin scd-package
 
       - name: Build native app
+        if: steps.release_cache.outputs.hit != 'true'
         id: build
         shell: bash
         env:
@@ -371,14 +397,15 @@ jobs:
           fi
 
       - name: Stamp
-        if: always()
+        if: ${{ always() && steps.release_cache.outputs.hit != 'true' }}
         shell: bash
         env:
           BUILD: ${{ steps.build.outcome }}
+          INTERNAL_KEY: ${{ steps.release_cache.outputs.internal_key }}
         run: bash scripts/ci-mtime.sh stamp "$BUILD"
 
       - name: Package Linux
-        if: runner.os == 'Linux'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'Linux'
         shell: bash
         env:
           V: ${{ needs.version.outputs.version }}
@@ -399,14 +426,14 @@ jobs:
           fi
 
       - name: Signing keychain (macos only)
-        if: runner.os == 'macOS' && env.HAS_MACOS_CERT == 'true'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'macOS' && env.HAS_MACOS_CERT == 'true'
         env:
           MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
         run: bash scripts/ci-macos-signing.sh
 
       - name: Package macOS
-        if: runner.os == 'macOS'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'macOS'
         shell: bash
         env:
           V: ${{ needs.version.outputs.version }}
@@ -441,14 +468,14 @@ jobs:
           fi
 
       - name: Check CRT imports (windows only)
-        if: runner.os == 'Windows'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'Windows'
         shell: bash
         run: |
           python -m pip install --quiet pefile
           python .github/scripts/crt-imports.py target/release/soundcloud-desktop.exe target/release/soundcloud-uninstall.exe
 
       - name: Stage Windows binaries and WebView2 (windows only)
-        if: runner.os == 'Windows'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'Windows'
         shell: bash
         run: |
           pkg=target/release/scd-package.exe
@@ -461,7 +488,7 @@ jobs:
 
       - name: Upload unsigned app binaries (windows only)
         id: unsigned-app
-        if: runner.os == 'Windows' && env.SIGNPATH_POLICY != ''
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'Windows' && env.SIGNPATH_POLICY != ''
         uses: actions/upload-artifact@v7
         with:
           name: unsigned-app
@@ -469,7 +496,7 @@ jobs:
           retention-days: 1
 
       - name: Sign app binaries (windows only)
-        if: steps.unsigned-app.outcome == 'success'
+        if: steps.release_cache.outputs.hit != 'true' && steps.unsigned-app.outcome == 'success'
         uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -484,7 +511,7 @@ jobs:
             version: ${{ toJSON(needs.version.outputs.version) }}
 
       - name: Package Windows installers (windows only)
-        if: runner.os == 'Windows'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'Windows'
         shell: bash
         env:
           V: ${{ needs.version.outputs.version }}
@@ -507,7 +534,7 @@ jobs:
 
       - name: Upload unsigned installers (windows only)
         id: unsigned-installers
-        if: steps.unsigned-app.outcome == 'success'
+        if: steps.release_cache.outputs.hit != 'true' && steps.unsigned-app.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: unsigned-installers
@@ -518,7 +545,7 @@ jobs:
 
       - name: Sign installers (windows only)
         id: signed-installers
-        if: steps.unsigned-installers.outcome == 'success'
+        if: steps.release_cache.outputs.hit != 'true' && steps.unsigned-installers.outcome == 'success'
         uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -533,7 +560,7 @@ jobs:
             version: ${{ toJSON(needs.version.outputs.version) }}
 
       - name: Sign Windows updater artifacts (windows only)
-        if: runner.os == 'Windows' && env.HAS_UPDATER_KEY == 'true'
+        if: steps.release_cache.outputs.hit != 'true' && runner.os == 'Windows' && env.HAS_UPDATER_KEY == 'true'
         shell: bash
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -546,7 +573,7 @@ jobs:
             "$RUNNER_TEMP/bundle/msi/soundcloud-desktop_x64_en-US.msi"
 
       - name: Pack source maps
-        if: matrix.job_name == 'linux-amd64'
+        if: steps.release_cache.outputs.hit != 'true' && matrix.job_name == 'linux-amd64'
         run: tar -czf web-sourcemaps.tar.gz -C ui dist-maps
 
       - name: Upload source maps
@@ -585,8 +612,17 @@ jobs:
             ${{ runner.temp }}/bundle/macos/*.tar.gz.sig
           retention-days: 2
 
+      - name: Save release cache
+        if: ${{ success() && steps.release_cache.outputs.hit != 'true' && github.ref == 'refs/heads/main' }}
+        uses: ./.github/actions/release-cache
+        with:
+          mode: save
+          job_name: ${{ matrix.job_name }}
+          version: ${{ needs.version.outputs.version }}
+          key: ${{ steps.release_cache.outputs.key }}
+
       - name: Save target
-        if: ${{ !cancelled() && (success() || steps.build.outcome == 'success') && github.ref == 'refs/heads/main' }}
+        if: ${{ !cancelled() && steps.release_cache.outputs.hit != 'true' && (success() || steps.build.outcome == 'success') && github.ref == 'refs/heads/main' }}
         uses: ./.github/actions/ghcr-cache
         with:
           mode: save
@@ -604,7 +640,7 @@ jobs:
       FLATPAK_APP_ID: io.github.zxcloli666.SoundcloudDesktop
       FLATPAK_SITE_URL: ${{ vars.FLATPAK_SITE_URL || format('https://{0}.github.io/{1}/flatpak', github.repository_owner, github.event.repository.name) }}
     outputs:
-      repo: ${{ steps.bundle.outputs.repo }}
+      repo: ${{ steps.release_cache.outputs.hit == 'true' && steps.release_cache.outputs.repo || steps.bundle.outputs.repo }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -621,8 +657,18 @@ jobs:
             call
             decrypt-client
 
+      - name: Restore release cache
+        id: release_cache
+        uses: ./.github/actions/release-cache
+        env:
+          FLATPAK_GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+        with:
+          mode: restore
+          job_name: flatpak
+          version: ${{ needs.version.outputs.version }}
+
       - name: Replace mock crates with real
-        if: ${{ env.HAS_INTERNAL_PAT == 'true' }}
+        if: ${{ steps.release_cache.outputs.hit != 'true' && env.HAS_INTERNAL_PAT == 'true' }}
         run: |
           rm -rf utils/call utils/decrypt-client
           cp -r _internal/call ./utils/call
@@ -632,10 +678,12 @@ jobs:
           RUSTUP_TOOLCHAIN=stable "$HOME/.cargo/bin/cargo" metadata --format-version 1 --manifest-path Cargo.toml > /dev/null
 
       - uses: actions/setup-node@v7
+        if: steps.release_cache.outputs.hit != 'true'
         with:
           node-version: 22
 
       - name: Install flatpak-builder-tools
+        if: steps.release_cache.outputs.hit != 'true'
         run: |
           git init -q /tmp/fbt
           git -C /tmp/fbt fetch -q --depth=1 https://github.com/flatpak/flatpak-builder-tools.git 9d86d336a39b9af38b86f114b6ce5820fe260f91
@@ -645,6 +693,7 @@ jobs:
           pip3 install --root-user-action=ignore --break-system-packages --prefix=/app /tmp/fbt/node
 
       - name: Generate offline sources
+        if: steps.release_cache.outputs.hit != 'true'
         run: |
           cd ui && npm install --package-lock-only && cd ..
           flatpak-node-generator npm ui/package-lock.json -o .github/flatpak/node-sources.json
@@ -652,13 +701,14 @@ jobs:
 
       - name: Import repository signing key
         id: gpg
-        if: ${{ env.HAS_FLATPAK_KEY == 'true' }}
+        if: ${{ steps.release_cache.outputs.hit != 'true' && env.HAS_FLATPAK_KEY == 'true' }}
         uses: crazy-max/ghaction-import-gpg@v6
         with:
           gpg_private_key: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.FLATPAK_GPG_PASSPHRASE }}
 
       - name: Build Flatpak
+        if: steps.release_cache.outputs.hit != 'true'
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           manifest-path: .github/flatpak/io.github.zxcloli666.SoundcloudDesktop.yml
@@ -668,6 +718,7 @@ jobs:
           gpg-sign: ${{ steps.gpg.outputs.fingerprint }}
 
       - name: Bundle and update repository
+        if: steps.release_cache.outputs.hit != 'true'
         id: bundle
         env:
           GPG_FPR: ${{ steps.gpg.outputs.fingerprint }}
@@ -680,12 +731,22 @@ jobs:
           path: soundcloud-desktop.flatpak
 
       - name: Upload Flatpak repository
-        if: ${{ steps.bundle.outputs.repo == 'true' }}
+        if: ${{ (steps.release_cache.outputs.hit == 'true' && steps.release_cache.outputs.repo == 'true') || steps.bundle.outputs.repo == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: flatpak-repo
           path: flatpak-site
           retention-days: 14
+
+      - name: Save release cache
+        if: ${{ success() && steps.release_cache.outputs.hit != 'true' && github.ref == 'refs/heads/main' }}
+        uses: ./.github/actions/release-cache
+        with:
+          mode: save
+          job_name: flatpak
+          version: ${{ needs.version.outputs.version }}
+          key: ${{ steps.release_cache.outputs.key }}
+          flatpak_repo: ${{ steps.bundle.outputs.repo }}
 
   release:
     needs: [version, build, flatpak]

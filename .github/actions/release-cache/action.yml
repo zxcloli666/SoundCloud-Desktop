@@ -1,0 +1,51 @@
+name: release-cache
+description: Restore or save packaged release artifacts by exact source and signing input hash in ghcr
+
+inputs:
+  mode:
+    description: restore or save
+    required: true
+  job_name:
+    description: Release job name (linux-amd64, linux-arm64, macos-amd64, macos-arm64, windows-amd64, flatpak)
+    required: true
+  version:
+    description: Release version string
+    required: true
+  key:
+    description: Precomputed release cache key (for save mode)
+    default: ""
+  flatpak_repo:
+    description: Whether flatpak-site repo directory was generated (true/false)
+    default: "false"
+  token:
+    description: Token with packages read/write access
+    default: ${{ github.token }}
+
+outputs:
+  hit:
+    description: Whether packaged release artifacts were restored
+    value: ${{ steps.run.outputs.hit }}
+  key:
+    description: Computed release cache key
+    value: ${{ steps.run.outputs.key }}
+  internal_key:
+    description: Tree hash of SoundCloud-Internal call and decrypt-client
+    value: ${{ steps.run.outputs.internal_key }}
+  repo:
+    description: Restored flatpak repo flag
+    value: ${{ steps.run.outputs.repo }}
+
+runs:
+  using: composite
+  steps:
+    - uses: oras-project/setup-oras@v2
+      with:
+        version: 1.3.4
+
+    - id: run
+      shell: bash
+      env:
+        RELEASE_VERSION: ${{ inputs.version }}
+        FLATPAK_REPO: ${{ inputs.flatpak_repo }}
+        TOKEN: ${{ inputs.token }}
+      run: bash scripts/ci-release-cache.sh "${{ inputs.mode }}" "${{ inputs.job_name }}" "${{ inputs.key }}"

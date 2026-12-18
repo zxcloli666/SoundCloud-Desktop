@@ -85,7 +85,7 @@ compute_keys() {
 
   if [ "$LAYOUT" = voice ]; then
     KEY_WS=$({
-      printf 'deps=%s\n' "$KEY_DEPS"
+      printf 'v=2\ndeps=%s\n' "$KEY_DEPS"
       git ls-tree HEAD -- utils/voice
     } | hash12)
     return 0
@@ -104,7 +104,7 @@ compute_keys() {
   } | hash12)
 
   KEY_LIBS=$({
-    printf 'core=%s\n' "$KEY_CORE"
+    printf 'v=2\ncore=%s\n' "$KEY_CORE"
     libs_paths | xargs git ls-tree HEAD --
   } | hash12)
 
@@ -333,7 +333,7 @@ do_save() {
   fi
 
   compute_keys
-  find "$TARGET" -type f ! -path '*/build/*' \( -name '*.pdb' -o \( -size +20M \( -name '*.exe' -o \( -perm -u+x ! -name '*.*' \) \) \) \) -delete
+  find "$TARGET" -type f ! -path '*/build/*' -name '*.pdb' -delete
 
   local pack=$RUNNER_TEMP/target-cache
   rm -rf "$pack" && mkdir -p "$pack/meta" .ci/layers
