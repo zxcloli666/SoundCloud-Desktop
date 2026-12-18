@@ -15,7 +15,10 @@ use gtk::prelude::WidgetExt;
 #[cfg(target_os = "linux")]
 use tao::platform::unix::WindowExtUnix;
 #[cfg(target_os = "linux")]
-use webkit2gtk::{NetworkProxyMode, WebViewExt as WebKitWebViewExt, WebsiteDataManagerExt};
+use webkit2gtk::{
+    NetworkError, NetworkProxyMode, PolicyError, WebProcessTerminationReason,
+    WebViewExt as WebKitWebViewExt, WebsiteDataManagerExt,
+};
 #[cfg(target_os = "linux")]
 use wry::{WebViewBuilderExtUnix, WebViewExtUnix};
 
@@ -166,7 +169,7 @@ pub fn build_main_webview(
     #[cfg(target_os = "linux")]
     {
         let view = attach_main(builder, window, snapshot, opts.offscreen_restore)?;
-        configure_linux_main_webview(&view);
+        configure_linux_main_webview(&view, proxy);
         view.load_url_with_headers(url, headers)?;
         Ok(view)
     }
@@ -178,17 +181,29 @@ pub fn build_main_webview(
 }
 
 #[cfg(target_os = "linux")]
-fn configure_linux_main_webview(view: &WebView) {
+fn configure_linux_main_webview(view: &WebView, proxy: &EventLoopProxy<UserEvent>) {
     let wk = view.webview();
     if let Some(wdm) = wk.website_data_manager() {
         wdm.set_network_proxy_settings(NetworkProxyMode::NoProxy, None);
     }
-    wk.connect_load_failed(|_, event, uri, error| {
+    let fail_proxy = proxy.clone();
+    wk.connect_load_failed(move |_, event, uri, error| {
+        if error.matches(NetworkError::Cancelled)
+            || error.matches(PolicyError::FrameLoadInterruptedByPolicyChange)
+        {
+            return false;
+        }
         tracing::error!(?event, uri, %error, "[MainWindow] linux webview load failed");
+        let _ = fail_proxy.send_event(UserEvent::MainLoadFailed(error.to_string()));
         false
     });
-    wk.connect_web_process_terminated(|_, reason| {
+    let term_proxy = proxy.clone();
+    wk.connect_web_process_terminated(move |_, reason| {
+        if matches!(reason, WebProcessTerminationReason::TerminatedByApi) {
+            return;
+        }
         tracing::error!(?reason, "[MainWindow] linux webview process terminated");
+        let _ = term_proxy.send_event(UserEvent::MainProcessTerminated(format!("{reason:?}")));
     });
 }
 

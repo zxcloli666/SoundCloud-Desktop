@@ -19,6 +19,9 @@ impl MainWindowHost {
         proxy: &EventLoopProxy<UserEvent>,
         runtime: &Handle,
     ) {
+        if self.load_error.is_active() {
+            return;
+        }
         if focused {
             self.stop_occlusion_poll();
             return;

@@ -1,9 +1,10 @@
+use std::cell::Cell;
 use std::ptr::{NonNull, null_mut};
 
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, ProtocolObject};
-use objc2::{MainThreadOnly, define_class, msg_send};
+use objc2::{DeclaredClass, MainThreadOnly, define_class, msg_send};
 use objc2_app_kit::{
     NSAutoresizingMaskOptions, NSCursor, NSEvent, NSResponder, NSView, NSWindow,
     NSWindowDidChangeOcclusionStateNotification, NSWindowDidDeminiaturizeNotification,
@@ -18,10 +19,17 @@ use tao::event_loop::EventLoopProxy;
 
 use crate::UserEvent;
 use crate::minimize::MinimizeEvent;
+use crate::snapshot::OverlayInput;
+
+pub(super) struct SnapshotViewIvars {
+    proxy: EventLoopProxy<UserEvent>,
+    interactive: Cell<bool>,
+}
 
 define_class!(
     #[unsafe(super(NSView, NSResponder, NSObject))]
     #[thread_kind = MainThreadOnly]
+    #[ivars = SnapshotViewIvars]
     #[name = "ScdMinimizeSnapshotView"]
     pub(super) struct SnapshotView;
 
@@ -46,10 +54,26 @@ define_class!(
         }
 
         #[unsafe(method(mouseDown:))]
-        fn mouse_down(&self, _event: &NSEvent) {}
+        fn mouse_down(&self, event: &NSEvent) {
+            if self.ivars().interactive.get() {
+                let (x, y) = self.event_point(event);
+                let _ = self
+                    .ivars()
+                    .proxy
+                    .send_event(UserEvent::LoadErrorInput(OverlayInput::Down(x, y)));
+            }
+        }
 
         #[unsafe(method(mouseUp:))]
-        fn mouse_up(&self, _event: &NSEvent) {}
+        fn mouse_up(&self, event: &NSEvent) {
+            if self.ivars().interactive.get() {
+                let (x, y) = self.event_point(event);
+                let _ = self
+                    .ivars()
+                    .proxy
+                    .send_event(UserEvent::LoadErrorInput(OverlayInput::Up(x, y)));
+            }
+        }
 
         #[unsafe(method(rightMouseDown:))]
         fn right_mouse_down(&self, _event: &NSEvent) {}
@@ -61,16 +85,50 @@ define_class!(
         fn other_mouse_down(&self, _event: &NSEvent) {}
 
         #[unsafe(method(mouseMoved:))]
-        fn mouse_moved(&self, _event: &NSEvent) {}
+        fn mouse_moved(&self, event: &NSEvent) {
+            if self.ivars().interactive.get() {
+                let (x, y) = self.event_point(event);
+                let _ = self
+                    .ivars()
+                    .proxy
+                    .send_event(UserEvent::LoadErrorInput(OverlayInput::Move(x, y)));
+            }
+        }
 
         #[unsafe(method(mouseDragged:))]
-        fn mouse_dragged(&self, _event: &NSEvent) {}
+        fn mouse_dragged(&self, event: &NSEvent) {
+            if self.ivars().interactive.get() {
+                let (x, y) = self.event_point(event);
+                let _ = self
+                    .ivars()
+                    .proxy
+                    .send_event(UserEvent::LoadErrorInput(OverlayInput::Move(x, y)));
+            }
+        }
 
         #[unsafe(method(scrollWheel:))]
         fn scroll_wheel(&self, _event: &NSEvent) {}
 
         #[unsafe(method(keyDown:))]
-        fn key_down(&self, _event: &NSEvent) {}
+        fn key_down(&self, event: &NSEvent) {
+            if self.ivars().interactive.get() {
+                match event.keyCode() {
+                    36 | 76 | 49 => {
+                        let _ = self
+                            .ivars()
+                            .proxy
+                            .send_event(UserEvent::LoadErrorInput(OverlayInput::RetryKey));
+                    }
+                    53 => {
+                        let _ = self
+                            .ivars()
+                            .proxy
+                            .send_event(UserEvent::LoadErrorInput(OverlayInput::CloseKey));
+                    }
+                    _ => {}
+                }
+            }
+        }
 
         #[unsafe(method(keyUp:))]
         fn key_up(&self, _event: &NSEvent) {}
@@ -78,8 +136,15 @@ define_class!(
 );
 
 impl SnapshotView {
-    pub(super) fn new(bounds: CGRect, mtm: MainThreadMarker) -> Retained<Self> {
-        let alloc = mtm.alloc::<Self>().set_ivars(());
+    pub(super) fn new(
+        bounds: CGRect,
+        proxy: EventLoopProxy<UserEvent>,
+        mtm: MainThreadMarker,
+    ) -> Retained<Self> {
+        let alloc = mtm.alloc::<Self>().set_ivars(SnapshotViewIvars {
+            proxy,
+            interactive: Cell::new(false),
+        });
         let view: Retained<Self> = unsafe { msg_send![super(alloc), initWithFrame: bounds] };
         view.setWantsLayer(true);
         view.setHidden(true);
@@ -88,6 +153,16 @@ impl SnapshotView {
                 | NSAutoresizingMaskOptions::ViewHeightSizable,
         );
         view
+    }
+
+    pub(super) fn set_interactive(&self, enabled: bool) {
+        self.ivars().interactive.set(enabled);
+    }
+
+    fn event_point(&self, event: &NSEvent) -> (f32, f32) {
+        let loc = self.convertPoint_fromView(event.locationInWindow(), None);
+        let h = self.bounds().size.height;
+        (loc.x as f32, (h - loc.y) as f32)
     }
 }
 

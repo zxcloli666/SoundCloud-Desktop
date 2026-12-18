@@ -1,6 +1,8 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+#[cfg(target_os = "linux")]
+use gtk::prelude::{GtkWindowExt, WidgetExt};
 use sc_app::WindowState;
 #[cfg(target_os = "linux")]
 use sc_app_icon::IconRgba;
@@ -8,8 +10,11 @@ use scd_dialogs::RawParent;
 use scd_host::Host;
 use scd_settings::DesktopSettingsHandle;
 use tao::dpi::LogicalSize;
-use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
+use tao::event_loop::{ControlFlow, EventLoopProxy, EventLoopWindowTarget};
+#[cfg(target_os = "linux")]
+use tao::platform::unix::WindowExtUnix;
 use tao::window::{Window, WindowBuilder, WindowId};
+use tokio::runtime::Handle;
 use tokio::task::AbortHandle;
 use url::Url;
 use wry::{WebContext, WebView};
@@ -21,9 +26,11 @@ use crate::config::{
     APP_TITLE, MAIN_DEFAULT_HEIGHT, MAIN_DEFAULT_WIDTH, MAIN_LABEL, MAIN_MIN_HEIGHT,
     MAIN_MIN_WIDTH, parse_rgba,
 };
+use crate::load_error::{LoadErrorAction, LoadErrorController};
+use crate::load_error_scene::{LoadDiagnosis, LoadErrorKind};
 use crate::minimize::MinimizeMachine;
 use crate::paint_timer::PaintTimer;
-use crate::snapshot::{self, PlatformSnapshotLayer};
+use crate::snapshot::{self, OverlayInput, PlatformSnapshotLayer};
 use crate::visibility::VisibilityState;
 use crate::webview::MainWebViewOpts;
 use crate::window_bounds::BoundsTracker;
@@ -38,6 +45,7 @@ pub struct MainWindowHost {
     pub(crate) paint: PaintTimer,
     pub(crate) minimize: MinimizeMachine,
     pub(crate) snapshot: PlatformSnapshotLayer,
+    pub(crate) load_error: LoadErrorController,
     pub(crate) hidden_to_tray: bool,
     pub(crate) unload_timer: Option<AbortHandle>,
     pub(crate) capture_timer: Option<AbortHandle>,
@@ -51,7 +59,9 @@ impl MainWindowHost {
         web_context: &mut WebContext,
         host: &Arc<Host>,
         proxy: &EventLoopProxy<UserEvent>,
+        runtime: &Handle,
         data_dir: &Path,
+        log_dir: PathBuf,
     ) -> Result<Self, String> {
         let bg_hex = host.themes().look().bg;
         let bg_rgba = parse_rgba(&bg_hex);
@@ -64,7 +74,10 @@ impl MainWindowHost {
             .with_min_inner_size(LogicalSize::new(MAIN_MIN_WIDTH, MAIN_MIN_HEIGHT))
             .with_decorations(false)
             .with_background_color(bg_rgba)
-            .with_visible(!starts_hidden);
+            .with_visible(initial_window_visible(
+                starts_hidden,
+                cfg!(target_os = "linux"),
+            ));
 
         if let Some(icon) = icons::from_rgba(host.app_icon().icon_rgba(icons::WINDOW_ICON_SIZE)) {
             builder = builder.with_window_icon(Some(icon));
@@ -88,6 +101,7 @@ impl MainWindowHost {
             paint: PaintTimer::new(!starts_hidden),
             minimize: MinimizeMachine::new(),
             snapshot,
+            load_error: LoadErrorController::new(log_dir),
             hidden_to_tray: starts_hidden,
             unload_timer: None,
             capture_timer: None,
@@ -102,10 +116,38 @@ impl MainWindowHost {
                 focused: true,
                 offscreen_restore: false,
             };
-            this.ensure_webview_with_opts(web_context, host, proxy, opts)?;
-            this.apply_initial_zoom(host);
-            this.visibility
-                .set_main_visible(this.webview.as_ref(), host, true);
+            let created = this.ensure_webview_with_opts(web_context, host, proxy, opts);
+            #[cfg(target_os = "linux")]
+            {
+                let gtk_win = this.window.gtk_window();
+                if let Some(vbox) = this.window.default_vbox() {
+                    vbox.show();
+                }
+                gtk_win.show_all();
+                gtk_win.present();
+            }
+            match created {
+                Ok(()) => {
+                    this.apply_initial_zoom(host);
+                    this.load_error.arm_watchdog(proxy, runtime);
+                    this.visibility
+                        .set_main_visible(this.webview.as_ref(), host, true);
+                }
+                Err(error) => {
+                    #[cfg(windows)]
+                    return Err(error);
+                    #[cfg(not(windows))]
+                    {
+                        tracing::error!(%error, "[MainWindow] initial webview build failed");
+                        this.show_load_error(
+                            host,
+                            proxy,
+                            runtime,
+                            LoadErrorKind::CreateFailed { detail: error },
+                        );
+                    }
+                }
+            }
         }
         this.report(host);
         this.sync_intercept_flag();
@@ -127,8 +169,8 @@ impl MainWindowHost {
         self.stop_occlusion_poll();
         self.cancel_all_minimize_timers();
         self.minimize.on_hide_to_tray();
+        self.load_error.dismiss(&self.window, &mut self.snapshot);
         snapshot::drop_pending_snapshot();
-        self.snapshot.clear_and_hide(&self.window);
         self.window.set_visible(false);
         self.webview = None;
         self.paint.clear();
@@ -142,13 +184,212 @@ impl MainWindowHost {
     pub fn drop_webview(&mut self) {
         self.stop_occlusion_poll();
         self.cancel_all_minimize_timers();
+        self.load_error.dismiss(&self.window, &mut self.snapshot);
         snapshot::drop_pending_snapshot();
-        self.snapshot.clear_and_hide(&self.window);
         self.webview = None;
     }
 
-    pub fn on_page_loaded(&self) {
+    pub fn on_page_loaded(&mut self) {
+        self.load_error.mark_page_loaded();
         self.paint.on_page_loaded();
+    }
+
+    pub fn on_load_watchdog(
+        &mut self,
+        seq: u64,
+        host: &Host,
+        proxy: &EventLoopProxy<UserEvent>,
+        runtime: &Handle,
+    ) {
+        if !self.load_error.matches_watchdog(seq) {
+            return;
+        }
+        if self.hidden_to_tray
+            || !self.window.is_visible()
+            || self.window.is_minimized()
+            || self.minimize.is_snapshot_displayed()
+            || self.minimize.is_unloaded()
+            || self.webview.is_none()
+        {
+            self.load_error.disarm_watchdog();
+            return;
+        }
+        let kind = if self.load_error.page_loaded() {
+            tracing::warn!("[MainWindow] first paint timed out, showing native load error screen");
+            LoadErrorKind::PaintTimedOut
+        } else {
+            tracing::warn!(
+                "[MainWindow] initial page load timed out, showing native load error screen"
+            );
+            LoadErrorKind::NetworkBlocked { detail: None }
+        };
+        self.show_load_error(host, proxy, runtime, kind);
+    }
+
+    #[cfg(target_os = "linux")]
+    pub fn on_linux_load_failed(
+        &mut self,
+        detail: String,
+        host: &Host,
+        proxy: &EventLoopProxy<UserEvent>,
+        runtime: &Handle,
+    ) {
+        if self.hidden_to_tray
+            || self.minimize.is_snapshot_displayed()
+            || self.load_error.is_active()
+        {
+            return;
+        }
+        self.show_load_error(
+            host,
+            proxy,
+            runtime,
+            LoadErrorKind::NetworkBlocked {
+                detail: Some(detail),
+            },
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    pub fn on_linux_process_terminated(
+        &mut self,
+        detail: String,
+        host: &Host,
+        proxy: &EventLoopProxy<UserEvent>,
+        runtime: &Handle,
+    ) {
+        if self.hidden_to_tray
+            || self.minimize.is_snapshot_displayed()
+            || self.load_error.is_active()
+        {
+            return;
+        }
+        self.show_load_error(
+            host,
+            proxy,
+            runtime,
+            LoadErrorKind::ProcessCrashed {
+                detail: Some(detail),
+            },
+        );
+    }
+
+    pub fn on_load_diagnosis(&mut self, seq: u64, diagnosis: LoadDiagnosis, host: &Host) {
+        self.load_error.apply_diagnosis(
+            &self.window,
+            &mut self.snapshot,
+            host,
+            &self.bg_hex,
+            seq,
+            diagnosis,
+        );
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn on_load_error_input(
+        &mut self,
+        input: OverlayInput,
+        web_context: &mut WebContext,
+        host: &Arc<Host>,
+        proxy: &EventLoopProxy<UserEvent>,
+        runtime: &Handle,
+        control_flow: &mut ControlFlow,
+    ) {
+        let action = self.load_error.handle_input(
+            &self.window,
+            &mut self.snapshot,
+            host,
+            &self.bg_hex,
+            input,
+        );
+        match action {
+            LoadErrorAction::None => {}
+            LoadErrorAction::DragWindow => {
+                let _ = self.window.drag_window();
+            }
+            LoadErrorAction::Retry => {
+                self.retry_load(web_context, host, proxy, runtime);
+            }
+            LoadErrorAction::EnableSafeRenderAndRestart => {
+                if let Err(error) = host.boot().set_software_rendering(true) {
+                    tracing::warn!(?error, "[MainWindow] failed to enable safe render mode");
+                } else {
+                    host.boot().request_restart();
+                }
+            }
+            LoadErrorAction::OpenLogs => {
+                if let Err(error) = host.opener().open_dir(self.load_error.log_dir()) {
+                    tracing::warn!(%error, "[MainWindow] failed to open logs directory");
+                }
+            }
+            LoadErrorAction::Close => {
+                self.handle_close_request(host, control_flow);
+            }
+        }
+    }
+
+    pub(crate) fn show_load_error(
+        &mut self,
+        host: &Host,
+        proxy: &EventLoopProxy<UserEvent>,
+        runtime: &Handle,
+        kind: LoadErrorKind,
+    ) {
+        self.stop_occlusion_poll();
+        self.cancel_all_minimize_timers();
+        snapshot::drop_pending_snapshot();
+        self.webview = None;
+        self.paint.clear();
+        self.visibility.set_main_visible(None, host, false);
+        self.load_error.show(
+            &self.window,
+            &mut self.snapshot,
+            host,
+            proxy,
+            runtime,
+            kind,
+            &self.bg_hex,
+        );
+        self.report(host);
+        self.sync_intercept_flag();
+    }
+
+    fn retry_load(
+        &mut self,
+        web_context: &mut WebContext,
+        host: &Arc<Host>,
+        proxy: &EventLoopProxy<UserEvent>,
+        runtime: &Handle,
+    ) {
+        self.load_error.dismiss(&self.window, &mut self.snapshot);
+        self.paint.begin();
+        let opts = MainWebViewOpts {
+            focused: true,
+            offscreen_restore: false,
+        };
+        match self.ensure_webview_with_opts(web_context, host, proxy, opts) {
+            Ok(()) => {
+                self.apply_initial_zoom(host);
+                self.load_error.arm_watchdog(proxy, runtime);
+                self.visibility
+                    .set_main_visible(self.webview.as_ref(), host, true);
+                if let Some(view) = &self.webview {
+                    let _ = view.focus();
+                }
+            }
+            Err(error) => {
+                tracing::error!(%error, "[MainWindow] retry webview build failed");
+                self.show_load_error(
+                    host,
+                    proxy,
+                    runtime,
+                    LoadErrorKind::CreateFailed { detail: error },
+                );
+                return;
+            }
+        }
+        self.report(host);
+        self.sync_intercept_flag();
     }
 
     pub fn apply_zoom(&self, host: &Host) {
@@ -261,6 +502,10 @@ impl MainWindowHost {
     }
 }
 
+fn initial_window_visible(starts_hidden: bool, is_linux: bool) -> bool {
+    !starts_hidden && !is_linux
+}
+
 #[cfg(windows)]
 fn attach_windows_integrations(window: &Window, host: &Host) {
     let hwnd = window.hwnd();
@@ -269,5 +514,22 @@ fn attach_windows_integrations(window: &Window, host: &Host) {
         host.attach_window_icon(hwnd);
         host.attach_badge(hwnd);
         host.attach_media_keys(hwnd);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::initial_window_visible;
+
+    #[test]
+    fn linux_creates_main_window_hidden_before_showing_so_csd_titlebar_applies_pre_realize() {
+        assert!(!initial_window_visible(false, true));
+        assert!(!initial_window_visible(true, true));
+    }
+
+    #[test]
+    fn non_linux_platforms_preserve_starts_hidden_builder_visibility() {
+        assert!(initial_window_visible(false, false));
+        assert!(!initial_window_visible(true, false));
     }
 }

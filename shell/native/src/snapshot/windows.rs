@@ -123,6 +123,24 @@ impl PlatformSnapshotLayer {
         }
     }
 
+    pub fn show_interactive_image(
+        &mut self,
+        _window: &Window,
+        image: SnapshotImage,
+        bg: (u8, u8, u8, u8),
+    ) {
+        {
+            let mut st = self.state.borrow_mut();
+            st.stored = Some(image);
+            st.bg = bg;
+            st.showing = true;
+            st.intercept_syscommand = false;
+        }
+        unsafe {
+            let _ = InvalidateRect(Some(self.hwnd), None, false);
+        }
+    }
+
     pub fn keep_on_top_after_webview_create(&mut self, _window: &Window) {
         unsafe {
             let _ = InvalidateRect(Some(self.hwnd), None, false);

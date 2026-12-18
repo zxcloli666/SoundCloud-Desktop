@@ -2,6 +2,8 @@ pub mod config;
 mod events;
 mod follow;
 pub mod icons;
+mod load_error;
+mod load_error_scene;
 mod main_events;
 mod main_minimize;
 mod main_occlusion;
@@ -64,6 +66,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
     let data_dir = setup.data_dir.clone();
     let local_data_dir = setup.local_data_dir.clone();
     let cache_dir = setup.cache_dir.clone();
+    let log_dir = setup.log_dir.clone();
 
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -111,8 +114,15 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
         match event {
             Event::NewEvents(StartCause::Init) => {
                 if windows.main.is_none() {
-                    match MainWindowHost::create(target, &mut web_context, &host, &proxy, &data_dir)
-                    {
+                    match MainWindowHost::create(
+                        target,
+                        &mut web_context,
+                        &host,
+                        &proxy,
+                        &rt_handle,
+                        &data_dir,
+                        log_dir.clone(),
+                    ) {
                         Ok(window) => {
                             windows.main = Some(window);
                             follow::spawn_listeners(&proxy, &host, &rt_handle);
@@ -217,13 +227,47 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                     }
                 }
                 UserEvent::MainPageLoaded => {
-                    if let Some(main_win) = &windows.main {
+                    if let Some(main_win) = &mut windows.main {
                         main_win.on_page_loaded();
                     }
                 }
                 UserEvent::MainFirstPaint => {
                     if let Some(main_win) = &mut windows.main {
                         main_win.on_first_paint(&host);
+                    }
+                }
+                UserEvent::LoadWatchdog(seq) => {
+                    if let Some(main_win) = &mut windows.main {
+                        main_win.on_load_watchdog(seq, &host, &proxy, &rt_handle);
+                    }
+                }
+                UserEvent::LoadDiagnosisReady(seq, diagnosis) => {
+                    if let Some(main_win) = &mut windows.main {
+                        main_win.on_load_diagnosis(seq, diagnosis, &host);
+                    }
+                }
+                #[cfg(target_os = "linux")]
+                UserEvent::MainLoadFailed(detail) => {
+                    if let Some(main_win) = &mut windows.main {
+                        main_win.on_linux_load_failed(detail, &host, &proxy, &rt_handle);
+                    }
+                }
+                #[cfg(target_os = "linux")]
+                UserEvent::MainProcessTerminated(detail) => {
+                    if let Some(main_win) = &mut windows.main {
+                        main_win.on_linux_process_terminated(detail, &host, &proxy, &rt_handle);
+                    }
+                }
+                UserEvent::LoadErrorInput(input) => {
+                    if let Some(main_win) = &mut windows.main {
+                        main_win.on_load_error_input(
+                            input,
+                            &mut web_context,
+                            &host,
+                            &proxy,
+                            &rt_handle,
+                            control_flow,
+                        );
                     }
                 }
                 UserEvent::BlurSettle(seq) => {

@@ -19,6 +19,11 @@ impl MainWindowHost {
         proxy: &EventLoopProxy<UserEvent>,
         runtime: &Handle,
     ) {
+        if self.load_error.is_active() {
+            self.snapshot.finish_minimize(&self.window);
+            return;
+        }
+        self.load_error.disarm_watchdog();
         match self.minimize.on_minimize_cmd(self.webview.is_some()) {
             MinimizeDecision::CaptureThenMinimize(seq) => {
                 self.sync_intercept_flag();
@@ -51,6 +56,9 @@ impl MainWindowHost {
         proxy: &EventLoopProxy<UserEvent>,
         runtime: &Handle,
     ) {
+        if self.load_error.is_active() {
+            return;
+        }
         match event {
             MinimizeEvent::OsWillMinimize => self.handle_os_will_minimize(host, proxy, runtime),
             MinimizeEvent::OsMinimized => self.handle_os_minimized(host, proxy, runtime),

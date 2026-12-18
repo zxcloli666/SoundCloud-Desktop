@@ -27,6 +27,45 @@ pub struct SnapshotImage {
 }
 
 impl SnapshotImage {
+    pub fn from_premul_rgba(rgba: &[u8], width: u32, height: u32, scale: f64) -> Option<Self> {
+        let expected = (width as usize)
+            .checked_mul(height as usize)?
+            .checked_mul(4)?;
+        if width == 0 || height == 0 || rgba.len() < expected {
+            return None;
+        }
+        let w = i32::try_from(width).ok()?;
+        let h = i32::try_from(height).ok()?;
+        let mut surface = ImageSurface::create(cairo::Format::ARgb32, w, h).ok()?;
+        let stride = usize::try_from(surface.stride()).ok()?;
+        {
+            let mut data = surface.data().ok()?;
+            let row_bytes = (width as usize) * 4;
+            for y in 0..height as usize {
+                let src_row = &rgba[y * row_bytes..(y + 1) * row_bytes];
+                let dst_row = &mut data[y * stride..y * stride + row_bytes];
+                for (src, dst) in src_row.chunks_exact(4).zip(dst_row.chunks_exact_mut(4)) {
+                    let px = (u32::from(src[3]) << 24)
+                        | (u32::from(src[0]) << 16)
+                        | (u32::from(src[1]) << 8)
+                        | u32::from(src[2]);
+                    dst.copy_from_slice(&px.to_ne_bytes());
+                }
+            }
+        }
+        let dev_scale = if scale.is_finite() && scale > 0.0 {
+            scale
+        } else {
+            1.0
+        };
+        surface.set_device_scale(dev_scale, dev_scale);
+        Some(Self {
+            surface,
+            width,
+            height,
+        })
+    }
+
     pub fn dimensions(&self) -> (u32, u32) {
         (self.width, self.height)
     }
@@ -56,8 +95,9 @@ impl PlatformSnapshotLayer {
             bg,
             stored: None,
             log_next_draw: false,
+            interactive: false,
         }));
-        let snapshot_area = build_snapshot_area(&draw_state);
+        let snapshot_area = build_snapshot_area(&draw_state, proxy.clone());
 
         let area_weak = snapshot_area.downgrade();
         let overlay_weak = overlay.downgrade();
@@ -194,11 +234,37 @@ impl PlatformSnapshotLayer {
     }
 
     pub fn show_snapshot(&mut self, _window: &Window, bg: (u8, u8, u8, u8)) {
-        self.draw_state.borrow_mut().bg = bg;
+        {
+            let mut st = self.draw_state.borrow_mut();
+            st.bg = bg;
+            st.interactive = false;
+        }
         self.snapshot_area.show();
         self.overlay.reorder_overlay(&self.snapshot_area, -1);
         raise_overlay_window(&self.snapshot_area);
         self.snapshot_area.grab_focus();
+        self.snapshot_area.queue_draw();
+    }
+
+    pub fn show_interactive_image(
+        &mut self,
+        _window: &Window,
+        image: SnapshotImage,
+        bg: (u8, u8, u8, u8),
+    ) {
+        {
+            let mut st = self.draw_state.borrow_mut();
+            st.bg = bg;
+            st.stored = Some(image);
+            st.interactive = true;
+            st.log_next_draw = false;
+        }
+        if !self.snapshot_area.is_visible() {
+            self.snapshot_area.show();
+            self.overlay.reorder_overlay(&self.snapshot_area, -1);
+            raise_overlay_window(&self.snapshot_area);
+            self.snapshot_area.grab_focus();
+        }
         self.snapshot_area.queue_draw();
     }
 
@@ -216,6 +282,7 @@ impl PlatformSnapshotLayer {
         let mut st = self.draw_state.borrow_mut();
         st.stored = None;
         st.log_next_draw = false;
+        st.interactive = false;
         drop(st);
         if window.is_focused() {
             let _ = webview.focus();
@@ -227,6 +294,7 @@ impl PlatformSnapshotLayer {
         let mut st = self.draw_state.borrow_mut();
         st.stored = None;
         st.log_next_draw = false;
+        st.interactive = false;
     }
 
     pub fn set_background(&mut self, _window: &Window, bg: (u8, u8, u8, u8)) {
