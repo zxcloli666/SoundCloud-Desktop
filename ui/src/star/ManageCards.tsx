@@ -82,7 +82,7 @@ export const ManageAlerts = memo(function ManageAlerts() {
           tone="primary"
           size="sm"
           disabled={paying}
-          onClick={() => void rpc('pay.continue_subscription', {}).catch(() => {})}
+          onClick={() => void rpc('pay.continue_subscription', { method_id: null }).catch(() => {})}
         >
           {t('spContinueSubscription')}
         </StarBtn>
