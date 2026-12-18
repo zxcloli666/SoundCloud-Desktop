@@ -9,6 +9,7 @@ use wry::WebContext;
 use crate::UserEvent;
 use crate::main_window::MainWindowHost;
 use crate::minimize::MinimizeEvent;
+use crate::snapshot::PlatformSnapshotLayer;
 
 const X11_OCCLUSION_POLL_INTERVAL: Duration = Duration::from_secs(1);
 
@@ -104,6 +105,11 @@ impl MainWindowHost {
     fn begin_occluded_wait(&mut self, proxy: &EventLoopProxy<UserEvent>, runtime: &Handle) {
         if let Some(seq) = self.minimize.on_occluded(self.webview.is_some()) {
             self.sync_intercept_flag();
+            if let Some(view) = &self.webview {
+                // Capture while the compositor surface is still live, before OS occlusion
+                // suspends/evicts the GPU frame during the unload delay.
+                PlatformSnapshotLayer::capture_webview(view, seq, proxy);
+            }
             self.arm_unload_timer(seq, proxy, runtime);
             tracing::debug!(seq, "[MainWindow] window occluded, armed unload timer");
         }
