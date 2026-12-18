@@ -94,13 +94,28 @@ case ${1:-} in
     git ls-files -z | xargs -0 touch -h -t "$old"
     git diff --name-only --diff-filter=d -z "$sha" HEAD | xargs -0 -r touch -h
     echo "cache built at ${sha:0:12}, $(git diff --name-only "$sha" HEAD | wc -l | tr -d ' ') files changed since"
+    if [ -n "${INTERNAL_KEY:-}" ] && [ "$INTERNAL_KEY" != mock ]; then
+      prev_internal=$(cat .ci/internal-key 2>/dev/null || true)
+      if [ "$prev_internal" = "$INTERNAL_KEY" ]; then
+        find utils/call utils/decrypt-client -type f -exec touch -h -t "$old" {} +
+        echo "internal crates unchanged ($INTERNAL_KEY), mtimes reset"
+      else
+        find utils/call utils/decrypt-client -type f -exec touch -h {} +
+        echo "internal crates changed (${prev_internal:-none} -> $INTERNAL_KEY), touched all"
+      fi
+    fi
     ;;
   stamp)
     if [ "${2:-}" = success ]; then
       mkdir -p .ci
       git rev-parse HEAD > "$stamp"
+      if [ -n "${INTERNAL_KEY:-}" ] && [ "$INTERNAL_KEY" != mock ]; then
+        printf '%s\n' "$INTERNAL_KEY" > .ci/internal-key
+      else
+        rm -f .ci/internal-key
+      fi
     else
-      rm -f "$stamp"
+      rm -f "$stamp" .ci/internal-key
     fi
     ;;
   *)
