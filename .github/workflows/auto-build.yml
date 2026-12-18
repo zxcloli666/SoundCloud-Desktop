@@ -701,6 +701,9 @@ jobs:
           ref: ${{ needs.version.outputs.sha }}
           fetch-depth: 0
 
+      - name: Attach HEAD to main branch
+        run: git checkout -B main
+
       - name: Download build artifacts
         uses: actions/download-artifact@v8
         with:
