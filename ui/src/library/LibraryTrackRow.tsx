@@ -194,7 +194,10 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
           <button
             type="button"
             data-ui="track-title"
-            onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/track/${encodeURIComponent(item.urn)}`);
+            }}
             className="lib-trow__title"
           >
             {item.title}
@@ -202,9 +205,10 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
           <button
             type="button"
             data-ui="artist-name"
-            onClick={() =>
-              item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)
-            }
+            onClick={(e) => {
+              e.stopPropagation();
+              if (item.artistUrn) navigate(`/user/${encodeURIComponent(item.artistUrn)}`);
+            }}
             className="lib-trow__artist"
           >
             {item.artist}

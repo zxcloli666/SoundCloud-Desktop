@@ -183,4 +183,6 @@ export const settingsAppearanceKo = {
   apIconSynthwave: '신스웨이브',
   apIconCassette: '카세트',
   apIconClassic: '클래식',
+  apIconFrost: '서리',
+  apIconPolarNight: '극야',
 } as const;

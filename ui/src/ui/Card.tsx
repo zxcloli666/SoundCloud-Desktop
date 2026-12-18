@@ -173,7 +173,10 @@ export const Card = memo(function Card({
             <button
               type="button"
               data-ui="track-title"
-              onClick={onTitleClick}
+              onClick={(e) => {
+                e.stopPropagation();
+                onTitleClick();
+              }}
               className="ui-card__title ui-card__title--link"
             >
               {title}
@@ -188,7 +191,10 @@ export const Card = memo(function Card({
               <button
                 type="button"
                 data-ui="artist-name"
-                onClick={onSubtitleClick}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSubtitleClick();
+                }}
                 className="ui-card__sub ui-card__sub--link"
               >
                 {subtitle}
