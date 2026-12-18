@@ -1,15 +1,17 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { HomeActivityItem } from '../core/gen/rpc';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import { UserTagBadge } from '../tags/UserTagBadge';
-import { PlayIcon, RefreshIcon, SafeImg, UsersIcon } from '../ui';
+import { EyeIcon, EyeOffIcon, PlayIcon, RefreshIcon, SafeImg, UsersIcon } from '../ui';
 import './activity.css';
 
 const EMPTY_ITEMS: ReadonlyArray<HomeActivityItem> = [];
 
 export const ActivityShelf = memo(function ActivityShelf() {
   const items = useSlice('ui.home_activity', (a) => a?.items ?? EMPTY_ITEMS);
+  const shareActivity = useSlice('settings.desktop', (s) => s?.shareListeningActivity ?? true);
 
   const openRooms = () => {
     void rpc('ui.together_set_open', { open: true, view: 'openRooms' }).catch(() => {});
@@ -17,6 +19,12 @@ export const ActivityShelf = memo(function ActivityShelf() {
 
   const refresh = () => {
     void rpc('ui.home_refresh_activity').catch(() => {});
+  };
+
+  const toggleShareActivity = () => {
+    void rpc('settings.desktop_patch', { shareListeningActivity: !shareActivity })
+      .then(() => rpc('ui.home_refresh_activity'))
+      .catch(() => {});
   };
 
   return (
@@ -27,6 +35,18 @@ export const ActivityShelf = memo(function ActivityShelf() {
           <h2 className="hm-act__title">Сейчас слушают</h2>
         </div>
         <div className="hm-act__actions">
+          <button
+            type="button"
+            className="hm-act__pill-btn"
+            aria-pressed={!shareActivity}
+            title={
+              shareActivity ? 'Скрыть мою активность из ленты' : 'Показывать мою активность в ленте'
+            }
+            onClick={toggleShareActivity}
+          >
+            {shareActivity ? <EyeIcon size={13} /> : <EyeOffIcon size={13} />}
+            <span>{shareActivity ? 'Видят все' : 'Скрыт'}</span>
+          </button>
           <button type="button" className="hm-act__pill-btn" onClick={openRooms}>
             <UsersIcon size={13} />
             <span>Комнаты</span>
@@ -75,7 +95,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
                       className="hm-act-card__username"
                       onClick={() => navigate(`/user/${item.userUrn}`)}
                     >
-                      {item.username}
+                      <StyledNick userId={item.userUrn} name={item.username} compact />
                     </button>
                     <UserTagBadge userId={item.userUrn} tag={item.tag} compact />
                   </div>

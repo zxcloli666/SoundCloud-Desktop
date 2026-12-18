@@ -1,0 +1,112 @@
+@font-face {
+  font-family: "sc-nick-unifraktur";
+  src: url("/fonts/nicknames/unifraktur-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "sc-nick-rubik-glitch";
+  src: url("/fonts/nicknames/rubik-glitch-cyr.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-display: swap;
+}
+@font-face {
+  font-family: "sc-nick-rubik-glitch";
+  src: url("/fonts/nicknames/rubik-glitch-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "sc-nick-rubik-wet";
+  src: url("/fonts/nicknames/rubik-wet-cyr.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-display: swap;
+}
+@font-face {
+  font-family: "sc-nick-rubik-wet";
+  src: url("/fonts/nicknames/rubik-wet-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "sc-nick-press-start";
+  src: url("/fonts/nicknames/press-start-cyr.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-display: swap;
+}
+@font-face {
+  font-family: "sc-nick-press-start";
+  src: url("/fonts/nicknames/press-start-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "sc-nick-ruslan";
+  src: url("/fonts/nicknames/ruslan-cyr.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-display: swap;
+}
+@font-face {
+  font-family: "sc-nick-ruslan";
+  src: url("/fonts/nicknames/ruslan-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "sc-nick-syne";
+  src: url("/fonts/nicknames/syne-latin.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "sc-nick-syncopate";
+  src: url("/fonts/nicknames/syncopate-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "sc-nick-space-grotesk";
+  src: url("/fonts/nicknames/space-grotesk-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "sc-nick-caveat";
+  src: url("/fonts/nicknames/caveat-cyr.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "sc-nick-caveat";
+  src: url("/fonts/nicknames/caveat-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "sc-nick-comforter";
+  src: url("/fonts/nicknames/comforter-cyr.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-display: swap;
+}
+@font-face {
+  font-family: "sc-nick-comforter";
+  src: url("/fonts/nicknames/comforter-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+@keyframes sc-nick-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}

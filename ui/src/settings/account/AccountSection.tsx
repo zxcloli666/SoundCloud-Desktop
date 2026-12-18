@@ -3,9 +3,10 @@ import { QrLinkSheet } from '../../auth';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
 import { GoPlusUqRow, MobileAccessRow } from '../../mobile-link';
+import { NickStyleEditor } from '../../nick/NickStyleEditor';
 import { openStar } from '../../star';
 import { SyncStatusRow } from '../../sync';
-import { Avatar, SmartphoneIcon, StarIcon, UserIcon } from '../../ui';
+import { Avatar, SmartphoneIcon, SparklesIcon, StarIcon, UserIcon } from '../../ui';
 import {
   SettingsBlock,
   SettingsButton,
@@ -82,27 +83,34 @@ export const AccountSection = memo(function AccountSection() {
   }
 
   return (
-    <SettingsCard title={t('stAccount')} icon={<UserIcon size={17} />}>
-      <ProfileBlock />
-      <SyncStatusRow />
-      <MobileAccessRow />
-      <GoPlusUqRow />
-      <StarStatusRow />
-      <SettingsBlock>
-        <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>
-          <SettingsButton
-            icon={<SmartphoneIcon size={14} />}
-            label={t('stQrTransfer')}
-            onClick={openQr}
-          />
-          <SettingsButton
-            tone="danger"
-            label={t('stSignOut')}
-            onClick={() => void rpc('auth.logout').catch(() => {})}
-          />
-        </div>
-      </SettingsBlock>
-      <QrLinkSheet open={qrOpen} mode="push" onClose={closeQr} />
-    </SettingsCard>
+    <>
+      <SettingsCard title={t('stAccount')} icon={<UserIcon size={17} />}>
+        <ProfileBlock />
+        <SyncStatusRow />
+        <MobileAccessRow />
+        <GoPlusUqRow />
+        <StarStatusRow />
+        <SettingsBlock>
+          <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>
+            <SettingsButton
+              icon={<SmartphoneIcon size={14} />}
+              label={t('stQrTransfer')}
+              onClick={openQr}
+            />
+            <SettingsButton
+              tone="danger"
+              label={t('stSignOut')}
+              onClick={() => void rpc('auth.logout').catch(() => {})}
+            />
+          </div>
+        </SettingsBlock>
+        <QrLinkSheet open={qrOpen} mode="push" onClose={closeQr} />
+      </SettingsCard>
+      <SettingsCard title="Стиль ника STAR" icon={<SparklesIcon size={17} />}>
+        <SettingsBlock>
+          <NickStyleEditor />
+        </SettingsBlock>
+      </SettingsCard>
+    </>
   );
 });

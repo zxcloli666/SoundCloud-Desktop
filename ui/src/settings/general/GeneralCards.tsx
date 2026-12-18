@@ -225,12 +225,33 @@ const ReleaseNotifsRow = memo(function ReleaseNotifsRow() {
   );
 });
 
+const ShareActivityRow = memo(function ShareActivityRow() {
+  const checked = useSlice('settings.desktop', (s) => s?.shareListeningActivity ?? true);
+  return (
+    <SettingsRow
+      title="Показывать мою активность"
+      desc="Другие пользователи видят, что вы сейчас слушаете, в блоке «Сейчас слушают»"
+    >
+      <Switch
+        checked={checked}
+        label="Показывать мою активность"
+        onChange={(next) =>
+          void rpc('settings.desktop_patch', { shareListeningActivity: next })
+            .then(() => rpc('ui.home_refresh_activity'))
+            .catch(() => {})
+        }
+      />
+    </SettingsRow>
+  );
+});
+
 export const NotificationsCard = memo(function NotificationsCard() {
   const t = useT();
   return (
     <SettingsCard title={t('stNotifications')} icon={<BellIcon size={17} />}>
       <ErrorToastsRow />
       <ReleaseNotifsRow />
+      <ShareActivityRow />
     </SettingsCard>
   );
 });

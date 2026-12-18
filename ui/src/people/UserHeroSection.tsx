@@ -4,6 +4,7 @@ import { ShareButton } from '../chat/share/ShareButton';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import { UserTagBadge } from '../tags/UserTagBadge';
 import {
@@ -141,7 +142,13 @@ export const UserHeroSection = memo(function UserHeroSection() {
       title={
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <h1 style={hero.hasStar ? starTitleStyle(hero.aura) : undefined}>{hero.username}</h1>
+            <h1>
+              <StyledNick
+                userId={hero.urn}
+                name={hero.username}
+                fallbackStyle={hero.hasStar ? starTitleStyle(hero.aura) : undefined}
+              />
+            </h1>
             <UserTagBadge userId={hero.urn} />
           </div>
           {hero.fullName && <p className="usr-hero__fullname">{hero.fullName}</p>}

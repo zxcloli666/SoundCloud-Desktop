@@ -26,6 +26,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     let artist = crate::ui_artist::register(&mut builder);
     let user = crate::ui_user::register(&mut builder);
     let tags = crate::ui_tags::register(&mut builder);
+    let nick_styles = crate::ui_nick_styles::register(&mut builder);
     let discover = crate::ui_discover::register(&mut builder);
     let moments = crate::ui_moments::register(&mut builder);
     let recap = crate::ui_recap::register(&mut builder);
@@ -65,6 +66,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
         crate::ui_artist::bind(&app, artist),
         crate::ui_user::bind(&app, user),
         crate::ui_tags::bind(&app, tags),
+        crate::ui_nick_styles::bind(&app, nick_styles),
         crate::ui_discover::bind(&app, discover),
         crate::ui_moments::bind(&app, moments),
         crate::ui_recap::bind(&app, recap),
