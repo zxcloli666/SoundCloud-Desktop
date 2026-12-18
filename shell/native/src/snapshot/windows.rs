@@ -9,7 +9,7 @@ use tao::window::Window;
 use webview2_com::CapturePreviewCompletedHandler;
 use webview2_com::Microsoft::Web::WebView2::Win32::COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG;
 use windows::Win32::Foundation::{HWND, RECT};
-use windows::Win32::Graphics::Gdi::InvalidateRect;
+use windows::Win32::Graphics::Gdi::{InvalidateRect, UpdateWindow};
 use windows::Win32::UI::Shell::{RemoveWindowSubclass, SHCreateMemStream, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
     SWP_NOACTIVATE, SWP_NOZORDER, SWP_SHOWWINDOW, SetWindowPos,
@@ -99,7 +99,11 @@ impl PlatformSnapshotLayer {
     }
 
     pub fn set_snapshot(&mut self, image: SnapshotImage) {
-        self.state.borrow_mut().stored = Some(image);
+        let mut st = self.state.borrow_mut();
+        if image.is_uniform() && st.stored.is_some() {
+            return;
+        }
+        st.stored = Some(image);
     }
 
     pub fn snapshot_dimensions(&self) -> Option<(u32, u32)> {
@@ -111,21 +115,26 @@ impl PlatformSnapshotLayer {
     }
 
     pub fn show_snapshot(&mut self, _window: &Window, bg: (u8, u8, u8, u8)) {
-        {
+        let has_stored = {
             let mut st = self.state.borrow_mut();
             st.bg = bg;
             st.showing = true;
             st.intercept_syscommand = false;
+            st.stored.is_some()
+        };
+        if has_stored {
+            set_dwm_iconic_attrs(self.hwnd, true);
         }
-        set_dwm_iconic_attrs(self.hwnd, true);
         unsafe {
             let _ = InvalidateRect(Some(self.hwnd), None, false);
+            let _ = UpdateWindow(self.hwnd);
         }
     }
 
     pub fn keep_on_top_after_webview_create(&mut self, _window: &Window) {
         unsafe {
             let _ = InvalidateRect(Some(self.hwnd), None, false);
+            let _ = UpdateWindow(self.hwnd);
         }
     }
 
