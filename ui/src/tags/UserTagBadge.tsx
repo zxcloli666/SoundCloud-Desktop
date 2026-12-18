@@ -1,6 +1,6 @@
 import { memo, useEffect } from 'react';
 import { rpc, useSlice } from '../core';
-import type { TagGradientPreset, TagRole, UserTagView } from '../core/gen/rpc';
+import type { TagRole, UserTagView } from '../core/gen/rpc';
 import { CrownIcon, ShieldIcon, SparklesIcon } from '../ui';
 import './tags.css';
 
@@ -32,17 +32,26 @@ const ROLE_LABELS: Record<TagRole, string> = {
   admin: 'Администратор',
 };
 
-function resolveGradientColors(
-  gradient: string | null | undefined,
-  presets: ReadonlyArray<TagGradientPreset>,
-): [string, string] {
-  if (!gradient) return ['#38bdf8', '#a855f7'];
+const DEFAULT_COLORS: [string, string] = ['#38bdf8', '#a855f7'];
+
+const PRESET_COLORS: Record<string, [string, string]> = {
+  aurora: DEFAULT_COLORS,
+  sunset: ['#ff6b4a', '#f59e0b'],
+  cyber: ['#06b6d4', '#ec4899'],
+  neon: ['#22c55e', '#14b8a6'],
+  flame: ['#ef4444', '#f97316'],
+  ocean: ['#3b82f6', '#06b6d4'],
+  royal: ['#8b5cf6', '#ec4899'],
+  void: ['#64748b', '#334155'],
+};
+
+function resolveGradientColors(gradient: string | null | undefined): [string, string] {
+  if (!gradient) return DEFAULT_COLORS;
   if (gradient.startsWith('custom:')) {
     const [c1, c2] = gradient.slice('custom:'.length).split(',');
     if (c1 && c2) return [c1, c2];
   }
-  const found = presets.find((p) => p.id === gradient);
-  return found ? found.colors : ['#38bdf8', '#a855f7'];
+  return PRESET_COLORS[gradient] ?? DEFAULT_COLORS;
 }
 
 export function useUserTag(userId: string | null | undefined): UserTagView | null {
@@ -69,12 +78,11 @@ export const UserTagBadge = memo(function UserTagBadge({
   compact?: boolean;
 }) {
   const fetched = useUserTag(directTag ? null : userId);
-  const presets = useSlice('ui.user_tags', (v) => v?.presets ?? []);
   const tag = directTag ?? fetched;
 
   if (!tag || (!tag.role && !tag.customLabel)) return null;
 
-  const [c1, c2] = resolveGradientColors(tag.gradient, presets);
+  const [c1, c2] = resolveGradientColors(tag.gradient);
   const iconSize = compact ? 9 : 11;
 
   return (

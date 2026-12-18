@@ -183,10 +183,7 @@ pub use crate::ui_star::{StarMountArgs, StarUserBrief, StarUsersView, UI_STAR_US
 pub use crate::ui_superlike::{
     SuperlikeLimitPickArgs, SuperlikeLimitView, SuperlikeSlotItem, UI_SUPERLIKE_LIMIT_KEY,
 };
-pub use crate::ui_tags::{
-    TagGradientPreset, TagRole, TagsFetchArgs, TagsSetMeArgs, UI_USER_TAGS_KEY, UserTagView,
-    UserTagsView,
-};
+pub use crate::ui_tags::{TagRole, TagsFetchArgs, UI_USER_TAGS_KEY, UserTagView, UserTagsView};
 pub use crate::ui_together::{
     TogetherBackdropKind, TogetherBackdropLock, TogetherBackdropOpenArgs, TogetherBackdropView,
     TogetherJoinInputArgs, TogetherLiveView, TogetherMemberItem, TogetherMembersView,
