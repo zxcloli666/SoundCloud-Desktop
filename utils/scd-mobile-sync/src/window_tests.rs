@@ -155,3 +155,25 @@ fn parse_allowed_cookie_rejects_foreign_domain_and_expired_cookies() {
         "api-mobile.soundcloud.com"
     ));
 }
+
+#[test]
+fn stealth_bridge_hides_webview_markers_and_avoids_window_globals() {
+    let e1 = stealth::generate_event_name();
+    let e2 = stealth::generate_event_name();
+    assert_ne!(e1, e2);
+    assert!(e1.starts_with("scd-ms-"));
+
+    let script = stealth::build_bridge_script(&e1);
+    assert!(script.contains(&e1));
+    assert!(!script.contains("__BRIDGE_EVENT__"));
+    assert!(!script.contains("__scdMobileSyncFetch"));
+    assert!(script.contains("hideProperty(window, \"chrome\", \"webview\")"));
+    assert!(script.contains("hideProperty(window, \"webkit\", \"messageHandlers\")"));
+
+    #[cfg(target_os = "macos")]
+    {
+        let ua = stealth::platform_user_agent().expect("macOS Safari UA");
+        assert!(ua.contains("Version/"));
+        assert!(ua.contains("Safari/605.1.15"));
+    }
+}

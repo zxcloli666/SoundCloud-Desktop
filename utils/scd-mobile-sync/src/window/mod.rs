@@ -2,6 +2,7 @@ mod cookies;
 mod host;
 mod ipc;
 mod port;
+mod stealth;
 mod tao_port;
 
 pub use host::WindowHost;
