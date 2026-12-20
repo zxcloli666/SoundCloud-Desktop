@@ -10,16 +10,16 @@ use wry::{WebContext, WebView};
 
 use super::cookies::flush_pending_cookies;
 use super::port::{TraceFn, WindowCommand, WindowError, WindowShared};
+use super::stealth;
 use super::tao_port::{create_tao_window, make_web_context};
 use crate::guard::{self, FetchRequest, FetchResponse};
 use crate::rules::{CloseRules, WindowEvent, WindowOpenOptions};
-
-const BRIDGE_JS: &str = include_str!("../bridge.js");
 
 struct ActiveWindow {
     window: Window,
     webview: WebView,
     shared: Arc<Mutex<WindowShared>>,
+    bridge_event: String,
 }
 
 pub struct WindowHost {
@@ -144,17 +144,20 @@ impl WindowHost {
             opts.url.clone(),
             self.trace.clone(),
         )));
+        let bridge_event = stealth::generate_event_name();
+        let bridge_js = stealth::build_bridge_script(&bridge_event);
         let (window, webview) = create_tao_window(
             target,
             &mut self.web_context,
             &opts,
-            BRIDGE_JS,
+            &bridge_js,
             Arc::clone(&shared),
         )?;
         self.active = Some(ActiveWindow {
             window,
             webview,
             shared,
+            bridge_event,
         });
         Ok(())
     }
@@ -248,8 +251,10 @@ impl WindowHost {
         if let Ok(mut shared) = active.shared.lock() {
             shared.fetches.insert(id, reply);
         }
+        let event_json =
+            serde_json::to_string(&active.bridge_event).unwrap_or_else(|_| "\"\"".to_owned());
         let script = format!(
-            "try{{{BRIDGE_JS}\nwindow.__scdMobileSyncFetch({id},{payload});}}catch(e){{if(window.ipc)window.ipc.postMessage(JSON.stringify({{kind:'fetch_result',id:{id},status:0,headers:[],body:'',error:String(e)}}));}}"
+            "try{{const ev=new CustomEvent({event_json},{{cancelable:true,detail:{{id:{id},req:{payload}}}}});if(window.dispatchEvent(ev)){{if(window.ipc)window.ipc.postMessage(JSON.stringify({{kind:'fetch_result',id:{id},status:0,headers:[],body:'',error:'bridge_not_ready'}}));}}}}catch(e){{if(window.ipc)window.ipc.postMessage(JSON.stringify({{kind:'fetch_result',id:{id},status:0,headers:[],body:'',error:String(e)}}));}}"
         );
         if let Err(error) = active.webview.evaluate_script(&script)
             && let Ok(mut shared) = active.shared.lock()

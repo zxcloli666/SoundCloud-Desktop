@@ -16,6 +16,7 @@ use wry::WebViewBuilderExtUnix;
 
 use super::ipc::{handle_ipc, handle_navigation, handle_page_load};
 use super::port::{WebViewPort, WindowCommand, WindowError, WindowShared};
+use super::stealth;
 use crate::guard::{FetchRequest, FetchResponse};
 use crate::rules::{CloseRules, WindowEvent, WindowOpenOptions};
 
@@ -68,7 +69,7 @@ pub(super) fn create_tao_window<E: 'static>(
     target: &EventLoopWindowTarget<E>,
     web_context: &mut WebContext,
     opts: &WindowOpenOptions,
-    bridge_js: &'static str,
+    bridge_js: &str,
     shared: Arc<Mutex<WindowShared>>,
 ) -> Result<(Window, WebView), WindowError> {
     let width = opts.width.clamp(MIN_WIDTH, 1400.0);
@@ -96,12 +97,13 @@ pub(super) fn create_tao_window<E: 'static>(
     let load_shared = Arc::clone(&shared);
     let ipc_shared = Arc::clone(&shared);
 
-    let builder = WebViewBuilder::new_with_web_context(web_context)
+    let mut builder = WebViewBuilder::new_with_web_context(web_context)
         .with_url(opts.url.as_str())
         .with_visible(true)
         .with_focused(opts.visible)
+        .with_autoplay(false)
         .with_devtools(cfg!(debug_assertions))
-        .with_initialization_script(bridge_js)
+        .with_initialization_script_for_main_only(bridge_js, false)
         .with_ipc_handler(move |request| {
             handle_ipc(&ipc_shared, request.body());
         })
@@ -110,6 +112,9 @@ pub(super) fn create_tao_window<E: 'static>(
         .with_on_page_load_handler(move |event, loaded_url| {
             handle_page_load(&load_shared, event, loaded_url);
         });
+    if let Some(ua) = stealth::platform_user_agent() {
+        builder = builder.with_user_agent(ua);
+    }
 
     let webview = attach_webview(builder, &window)
         .map_err(|error| WindowError::Platform(error.to_string()))?;
