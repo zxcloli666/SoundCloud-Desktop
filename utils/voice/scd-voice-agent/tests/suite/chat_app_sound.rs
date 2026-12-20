@@ -203,7 +203,10 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
     );
     assert_eq!(
         rig.calls(),
-        vec![("lyrics.align".into(), json!({ "urn": "soundcloud:tracks:1" }))]
+        vec![(
+            "lyrics.align".into(),
+            json!({ "urn": "soundcloud:tracks:1" })
+        )]
     );
 }
 
