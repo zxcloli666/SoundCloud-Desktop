@@ -69,6 +69,7 @@ export const voiceEn = {
   vxToolSetSetting: 'Change setting',
   vxToolAppIcon: 'Change app icon',
   vxToolLyrics: 'Lyrics',
+  vxToolLyricsAlign: 'Sync lyrics',
   vxToolQueueList: 'Queue',
   vxToolQueueClear: 'Clear queue',
   vxToolListTracks: 'Lists',

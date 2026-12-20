@@ -31,4 +31,8 @@ export const lyricsRu: Record<keyof typeof lyricsEn, string> = {
   kbLyricsLater: 'Текст позже на 0,5 с',
   lyTabLyrics: 'Текст песни',
   lyTabComments: 'Комментарии',
+  lySync: 'Синхронизировать',
+  lySyncQueued: 'В очереди...',
+  lySyncRateLimited: 'Слишком много запросов. Попробуйте позже.',
+  lySyncFailed: 'Не удалось синхронизировать текст',
 };

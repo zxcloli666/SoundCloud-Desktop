@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { LyricsEntry, Source } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { LoaderIcon, PencilIcon, RotateCcwIcon, UserIcon, WifiOffIcon } from '../ui';
+import { LyricsAlignButton } from './LyricsAlignButton';
 import './LyricsBar.css';
 
 const SOURCE_LABELS: Record<Source, string> = {
@@ -66,6 +67,7 @@ export const LyricsBar = memo(function LyricsBar({
       <SourceMark entry={entry} />
       {children}
       <div className="ly-bar__actions">
+        <LyricsAlignButton urn={urn} entry={entry} variant="bar" />
         {entry.own && (
           <button
             type="button"

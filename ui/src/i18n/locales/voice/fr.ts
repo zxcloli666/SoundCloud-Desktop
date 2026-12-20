@@ -69,6 +69,7 @@ export const voiceFr = {
   vxToolSetSetting: 'Modifier un paramètre',
   vxToolAppIcon: "Changer l'icône de l'application",
   vxToolLyrics: 'Paroles',
+  vxToolLyricsAlign: 'Synchroniser les paroles',
   vxToolQueueList: "File d'attente",
   vxToolQueueClear: "Vider la file d'attente",
   vxToolAddToPlaylist: 'Ajouter à une playlist',

@@ -14,7 +14,7 @@ use voice_chat::{
     bytes_of,
 };
 
-const EXPECTED_TOOLS: [&str; 54] = [
+const EXPECTED_TOOLS: [&str; 55] = [
     "pause",
     "resume",
     "next",
@@ -40,6 +40,7 @@ const EXPECTED_TOOLS: [&str; 54] = [
     "set_setting",
     "app_icon",
     "lyrics",
+    "lyrics_align",
     "queue_list",
     "queue_clear",
     "add_to_playlist",
@@ -112,7 +113,7 @@ fn registry_has_stable_unique_4b_tools_with_valid_schemas_and_64_cap() {
     let registry = Registry::standard();
     let specs = registry.specs();
     assert_eq!(registry.names(), EXPECTED_TOOLS);
-    assert_eq!(specs.len(), 54);
+    assert_eq!(specs.len(), 55);
     assert!(specs.len() <= TOOLS_MAX);
     let unique: HashSet<&str> = registry.names().into_iter().collect();
     assert_eq!(unique.len(), specs.len());
@@ -142,7 +143,7 @@ fn registry_has_stable_unique_4b_tools_with_valid_schemas_and_64_cap() {
             assert!(spec.args.properties.contains_key(req), "{}", spec.name);
         }
     }
-    assert_eq!(all_tool_targets().len(), 55);
+    assert_eq!(all_tool_targets().len(), 56);
 
     let names: Vec<&'static str> = (0..70)
         .map(|n| -> &'static str { Box::leak(format!("t_{n}").into_boxed_str()) })

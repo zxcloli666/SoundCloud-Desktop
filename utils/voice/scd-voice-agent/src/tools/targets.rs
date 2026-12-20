@@ -1,4 +1,4 @@
-pub const TOOL_TARGETS: [&str; 36] = [
+pub const TOOL_TARGETS: [&str; 37] = [
     "app_icon.set",
     "library.close",
     "library.dislike",
@@ -14,6 +14,7 @@ pub const TOOL_TARGETS: [&str; 36] = [
     "library.superlike",
     "link.mobile_refresh",
     "link.mobile_set_uq",
+    "lyrics.align",
     "lyrics.close",
     "lyrics.open",
     "player.next",

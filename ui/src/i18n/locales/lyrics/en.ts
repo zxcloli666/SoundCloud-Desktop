@@ -29,4 +29,8 @@ export const lyricsEn = {
   kbLyricsLater: 'Lyrics later 0.5 s',
   lyTabLyrics: 'Lyrics',
   lyTabComments: 'Comments',
+  lySync: 'Sync',
+  lySyncQueued: 'Queued...',
+  lySyncRateLimited: 'Too many sync requests. Try again later.',
+  lySyncFailed: 'Could not sync lyrics',
 } as const;

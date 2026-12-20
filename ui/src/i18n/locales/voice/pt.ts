@@ -69,6 +69,7 @@ export const voicePt = {
   vxToolSetSetting: 'Alterar configuração',
   vxToolAppIcon: 'Trocar ícone do aplicativo',
   vxToolLyrics: 'Letra',
+  vxToolLyricsAlign: 'Sincronizar letra',
   vxToolQueueList: 'Fila',
   vxToolQueueClear: 'Limpar fila',
   vxToolListTracks: 'Listas',

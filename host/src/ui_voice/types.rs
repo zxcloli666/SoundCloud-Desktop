@@ -103,6 +103,7 @@ pub enum VoiceToolName {
     SetSetting,
     AppIcon,
     Lyrics,
+    LyricsAlign,
     QueueList,
     QueueClear,
     AddToPlaylist,

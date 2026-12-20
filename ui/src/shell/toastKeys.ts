@@ -117,6 +117,8 @@ export const TOAST_KEY_MAP: Record<string, MessageKey> = {
   'tray.close_save_failed': 'closePromptSaveFailed',
   'lyrics.save_refused': 'lySaveRefused',
   'lyrics.reset_failed': 'lyResetFailed',
+  'lyrics.align_rate_limited': 'lySyncRateLimited',
+  'lyrics.align_failed': 'lySyncFailed',
   'chat.news_act_failed': 'chErrGeneric',
   'chat.error.unavailable': 'chErrUnavailable',
   'chat.error.request_limit': 'chErrRequestLimit',

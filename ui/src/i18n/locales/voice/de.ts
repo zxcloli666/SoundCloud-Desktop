@@ -69,6 +69,7 @@ export const voiceDe = {
   vxToolSetSetting: 'Einstellung ändern',
   vxToolAppIcon: 'App-Symbol ändern',
   vxToolLyrics: 'Songtext',
+  vxToolLyricsAlign: 'Songtext synchronisieren',
   vxToolQueueList: 'Warteschlange',
   vxToolQueueClear: 'Warteschlange leeren',
   vxToolListTracks: 'Listen',

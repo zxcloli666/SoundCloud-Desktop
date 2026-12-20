@@ -1,7 +1,8 @@
 import { memo, useEffect, useRef } from 'react';
-import { rpc, watchSlice } from '../core';
+import { onEvent, rpc, watchSlice } from '../core';
 import type {
   HotkeysStatus,
+  LyricsNotice,
   PlayerClock,
   PlayerDeck,
   PlayerNow,
@@ -13,6 +14,7 @@ import * as store from '../core/store';
 import { activeSyncedLyricsUrn } from '../lyrics/marks';
 import { navigate, usePathname } from '../router';
 import { openSettings } from '../settings';
+import { openStar } from '../star';
 import { extrapolatePosition } from '../ui';
 import { startPerfProbe } from './perfProbe';
 
@@ -172,6 +174,15 @@ export const ShellRuntime = memo(function ShellRuntime() {
       window.removeEventListener('blur', onBlur);
       armWheel(false);
     };
+  }, []);
+
+  useEffect(() => {
+    return onEvent('lyrics.notice', (payload) => {
+      const notice = payload as LyricsNotice | null;
+      if (notice?.kind === 'alignStarRequired') {
+        openStar({ intent: 'buy' });
+      }
+    });
   }, []);
 
   useEffect(() => {

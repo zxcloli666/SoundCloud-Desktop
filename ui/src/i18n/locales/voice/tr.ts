@@ -69,6 +69,7 @@ export const voiceTr = {
   vxToolSetSetting: 'Ayarı değiştir',
   vxToolAppIcon: 'Uygulama simgesini değiştir',
   vxToolLyrics: 'Şarkı sözleri',
+  vxToolLyricsAlign: 'Sözleri eşitle',
   vxToolQueueList: 'Sıra',
   vxToolQueueClear: 'Sırayı temizle',
   vxToolListTracks: 'Listeler',

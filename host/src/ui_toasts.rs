@@ -269,6 +269,9 @@ fn lyrics_toast(notice: LyricsNotice) -> Option<ToastSpec> {
     let key = match notice {
         LyricsNotice::SaveRefused { .. } => "lyrics.save_refused",
         LyricsNotice::ResetFailed { .. } => "lyrics.reset_failed",
+        LyricsNotice::AlignStarRequired { .. } => return None,
+        LyricsNotice::AlignRateLimited { .. } => "lyrics.align_rate_limited",
+        LyricsNotice::AlignFailed { .. } => "lyrics.align_failed",
     };
     Some(ToastSpec::simple(ToastTone::Bad, key.to_owned(), None))
 }

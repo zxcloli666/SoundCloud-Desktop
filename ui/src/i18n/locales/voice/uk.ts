@@ -71,6 +71,7 @@ export const voiceUk: Record<keyof typeof voiceEn, string> = {
   vxToolSetSetting: 'Змінити налаштування',
   vxToolAppIcon: 'Змінити іконку застосунку',
   vxToolLyrics: 'Текст пісні',
+  vxToolLyricsAlign: 'Синхронізація тексту',
   vxToolQueueList: 'Черга',
   vxToolQueueClear: 'Очистити чергу',
   vxToolListTracks: 'Списки',

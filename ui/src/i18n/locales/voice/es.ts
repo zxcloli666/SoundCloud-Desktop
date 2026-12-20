@@ -69,6 +69,7 @@ export const voiceEs = {
   vxToolSetSetting: 'Cambiar ajuste',
   vxToolAppIcon: 'Cambiar icono de la aplicación',
   vxToolLyrics: 'Letra',
+  vxToolLyricsAlign: 'Sincronizar letra',
   vxToolQueueList: 'Cola',
   vxToolQueueClear: 'Vaciar cola',
   vxToolAddToPlaylist: 'Añadir a la playlist',

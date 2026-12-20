@@ -182,6 +182,8 @@ function toolIcon(tool: VoiceToolName, size: number): ReactNode {
       return <VxWand size={size} />;
     case 'lyrics':
       return <LyricsIcon size={size} />;
+    case 'lyrics_align':
+      return <SparklesIcon size={size} />;
     case 'queue_list':
       return <QueueIcon size={size} />;
     case 'queue_clear':

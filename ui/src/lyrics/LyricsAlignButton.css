@@ -1,0 +1,61 @@
+.ly-align-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.56);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    filter 150ms ease;
+}
+
+.ly-align-btn--bar {
+  height: 32px;
+  padding: 0 10px;
+}
+
+.ly-align-btn--compact {
+  height: 26px;
+  padding: 0 9px;
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ly-align-btn:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.ly-align-btn:hover:not(:disabled) {
+  color: rgb(var(--ink) / 0.9);
+  background: rgb(var(--ink) / 0.1);
+}
+
+.ly-align-btn--star {
+  background: var(--ui-star-bg);
+  color: var(--ui-star-fg);
+}
+
+.ly-align-btn--star:hover:not(:disabled) {
+  background: var(--ui-star-bg);
+  color: var(--ui-star-fg);
+  filter: brightness(1.08);
+}
+
+.ly-align-btn__star {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.18);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}

@@ -31,4 +31,8 @@ export const lyricsFr: Record<keyof typeof lyricsEn, string> = {
   kbLyricsLater: 'Paroles 0,5 s plus tard',
   lyTabLyrics: 'Paroles',
   lyTabComments: 'Commentaires',
+  lySync: 'Synchroniser',
+  lySyncQueued: 'En file...',
+  lySyncRateLimited: 'Trop de demandes. Réessayez plus tard.',
+  lySyncFailed: 'Impossible de synchroniser les paroles',
 };
