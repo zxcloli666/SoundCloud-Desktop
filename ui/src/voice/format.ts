@@ -105,6 +105,8 @@ const TOOL_KEYS: Record<VoiceToolName, MessageKey> = {
   mini_player: 'vxToolMiniPlayer',
   mini_player_game_mode: 'vxToolMiniPlayerGameMode',
   mini_player_click_through: 'vxToolMiniPlayerClickThrough',
+  open_discover_charts: 'vxToolOpenDiscoverCharts',
+  open_tag_shop: 'vxToolOpenTagShop',
 };
 
 export function toolLabelKey(tool: VoiceToolName): MessageKey {

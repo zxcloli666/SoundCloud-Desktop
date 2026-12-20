@@ -101,4 +101,6 @@ export const voiceFr = {
   vxToolMiniPlayer: 'Mini lecteur',
   vxToolMiniPlayerGameMode: 'Mode jeu',
   vxToolMiniPlayerClickThrough: 'Clic traversant',
+  vxToolOpenDiscoverCharts: 'Top classements',
+  vxToolOpenTagShop: 'Boutique de tags',
 } as const;

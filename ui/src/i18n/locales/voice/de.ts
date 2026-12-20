@@ -101,4 +101,6 @@ export const voiceDe = {
   vxToolMiniPlayer: 'Mini-Player',
   vxToolMiniPlayerGameMode: 'Spiel-Modus',
   vxToolMiniPlayerClickThrough: 'Durchklickbar',
+  vxToolOpenDiscoverCharts: 'Top-Charts',
+  vxToolOpenTagShop: 'Tag-Shop',
 } as const;

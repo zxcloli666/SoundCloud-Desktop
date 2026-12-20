@@ -26,6 +26,7 @@ import { settingsParityRu } from '../locales/settings/parity/ru';
 import { soundRu } from '../locales/sound/ru';
 import { starCoreRu } from '../locales/star/core/ru';
 import { starManageRu } from '../locales/star/manage/ru';
+import { starShopRu } from '../locales/star/shop/ru';
 import { systemRu } from '../locales/system/ru';
 import { togetherRu } from '../locales/together/ru';
 import { trackRu } from '../locales/track/ru';
@@ -48,6 +49,7 @@ const ru: Messages = {
   ...soundRu,
   ...starCoreRu,
   ...starManageRu,
+  ...starShopRu,
   ...settingsCoreRu,
   ...settingsExtraRu,
   ...settingsParityRu,

@@ -3,6 +3,7 @@ import { matchRoute, normalizePathname, type RouteMatch } from './routes';
 
 type NavState = {
   pathname: string;
+  search: string;
   index: number;
   length: number;
 };
@@ -16,6 +17,7 @@ function readIndex(): number {
 
 let state: NavState = {
   pathname: normalizePathname(window.location.pathname),
+  search: window.location.search,
   index: readIndex(),
   length: readIndex() + 1,
 };
@@ -26,26 +28,50 @@ function notify() {
 
 function syncFromLocation() {
   const pathname = normalizePathname(window.location.pathname);
+  const search = window.location.search;
   const index = readIndex();
   const length = Math.max(state.length, index + 1);
-  if (pathname === state.pathname && index === state.index && length === state.length) return;
-  state = { pathname, index, length };
+  if (
+    pathname === state.pathname &&
+    search === state.search &&
+    index === state.index &&
+    length === state.length
+  ) {
+    return;
+  }
+  state = { pathname, search, index, length };
   notify();
 }
 
 window.addEventListener('popstate', syncFromLocation);
 
+function resolveNextSearch(rawQuery: string | undefined): string {
+  const params = new URLSearchParams(window.location.search);
+  params.delete('tab');
+  if (rawQuery !== undefined) {
+    const incoming = new URLSearchParams(rawQuery);
+    incoming.forEach((value, key) => {
+      params.set(key, value);
+    });
+  }
+  const encoded = params.toString();
+  return encoded ? `?${encoded}` : '';
+}
+
 export function navigate(to: string, replace = false) {
-  const next = normalizePathname(to);
-  const search = window.location.search;
-  if (next === state.pathname) return;
+  const qIndex = to.indexOf('?');
+  const rawPath = qIndex >= 0 ? to.slice(0, qIndex) : to;
+  const rawQuery = qIndex >= 0 ? to.slice(qIndex + 1).split('#')[0] : undefined;
+  const next = normalizePathname(rawPath);
+  const search = resolveNextSearch(rawQuery);
+  if (next === state.pathname && search === state.search) return;
   if (replace) {
     window.history.replaceState({ __scdIdx: state.index }, '', `${next}${search}`);
-    state = { ...state, pathname: next };
+    state = { ...state, pathname: next, search };
   } else {
     const nextIdx = state.index + 1;
     window.history.pushState({ __scdIdx: nextIdx }, '', `${next}${search}`);
-    state = { pathname: next, index: nextIdx, length: nextIdx + 1 };
+    state = { pathname: next, search, index: nextIdx, length: nextIdx + 1 };
   }
   notify();
 }
@@ -68,6 +94,14 @@ export function usePathname(): string {
     subscribe,
     () => state.pathname,
     () => state.pathname,
+  );
+}
+
+export function useSearch(): string {
+  return useSyncExternalStore(
+    subscribe,
+    () => state.search,
+    () => state.search,
   );
 }
 

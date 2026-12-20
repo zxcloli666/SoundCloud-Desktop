@@ -101,4 +101,6 @@ export const voiceTr = {
   vxToolMiniPlayer: 'Mini oynatıcı',
   vxToolMiniPlayerGameMode: 'Oyun modu',
   vxToolMiniPlayerClickThrough: 'Tıklama geçirgenliği',
+  vxToolOpenDiscoverCharts: 'Popüler listeler',
+  vxToolOpenTagShop: 'Etiket mağazası',
 } as const;

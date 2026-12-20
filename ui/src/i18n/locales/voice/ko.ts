@@ -101,4 +101,6 @@ export const voiceKo = {
   vxToolMiniPlayer: '미니 플레이어',
   vxToolMiniPlayerGameMode: '게임 모드',
   vxToolMiniPlayerClickThrough: '클릭 통과',
+  vxToolOpenDiscoverCharts: '인기 차트',
+  vxToolOpenTagShop: '태그 상점',
 } as const;

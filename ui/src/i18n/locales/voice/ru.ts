@@ -101,4 +101,6 @@ export const voiceRu = {
   vxToolMiniPlayer: 'Мини-плеер',
   vxToolMiniPlayerGameMode: 'Игровой режим',
   vxToolMiniPlayerClickThrough: 'Сквозь клики',
+  vxToolOpenDiscoverCharts: 'Топ-чарты',
+  vxToolOpenTagShop: 'Магазин тегов',
 } as const;

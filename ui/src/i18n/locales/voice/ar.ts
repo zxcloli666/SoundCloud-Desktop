@@ -101,4 +101,6 @@ export const voiceAr = {
   vxToolMiniPlayer: 'المشغل المصغر',
   vxToolMiniPlayerGameMode: 'وضع الألعاب',
   vxToolMiniPlayerClickThrough: 'النقر عبر النافذة',
+  vxToolOpenDiscoverCharts: 'أفضل القوائم',
+  vxToolOpenTagShop: 'متجر الوسوم',
 } as const;
