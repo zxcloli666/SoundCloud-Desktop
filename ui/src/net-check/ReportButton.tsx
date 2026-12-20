@@ -1,10 +1,8 @@
 import { memo, useState } from 'react';
-import { rpc } from '../core';
+import { APP_LINKS, rpc } from '../core';
 import type { DiagReportResult, DiagTrigger } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { CheckIcon, FolderIcon, LifeBuoyIcon, MessageCircleIcon, RefreshIcon } from '../ui';
-
-const DISCORD_URL = 'https://discord.gg/scnative';
 
 type Phase = { name: 'idle' } | { name: 'sending' } | { name: 'done'; result: DiagReportResult };
 
@@ -21,7 +19,7 @@ export const ReportButton = memo(function ReportButton({
   const [phase, setPhase] = useState<Phase>({ name: 'idle' });
   const btnClass = primary ? 'hs-btn-primary' : 'hs-btn-sec';
 
-  const openDiscord = () => void rpc('opener.open_url', { url: DISCORD_URL }).catch(() => {});
+  const openDiscord = () => void rpc('opener.open_url', { url: APP_LINKS.discord }).catch(() => {});
 
   const send = () => {
     setPhase({ name: 'sending' });

@@ -1,10 +1,9 @@
 import { memo, useEffect, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { APP_LINKS, rpc, useSlice } from '../core';
 import { useLang, useT } from '../i18n';
 import { CheckIcon, CopyIcon, RefreshIcon, SendIcon } from '../ui';
 import { ReportButton } from './ReportButton';
 
-const DISCORD_URL = 'https://discord.gg/scnative';
 const COPIED_RESET_MS = 1800;
 
 export const NetCheckActions = memo(function NetCheckActions() {
@@ -37,7 +36,7 @@ export const NetCheckActions = memo(function NetCheckActions() {
       ) : (
         <button
           type="button"
-          onClick={() => void rpc('opener.open_url', { url: DISCORD_URL }).catch(() => {})}
+          onClick={() => void rpc('opener.open_url', { url: APP_LINKS.discord }).catch(() => {})}
           disabled={running}
           className="hs-btn-sec"
         >

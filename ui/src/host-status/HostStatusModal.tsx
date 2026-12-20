@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { rpc, useSlice } from '../core';
+import { APP_LINKS, rpc, useSlice } from '../core';
 import type { HostVerdict } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
@@ -19,10 +19,6 @@ import { IconTile } from './IconTile';
 import { RemoteCheck } from './RemoteCheck';
 import './HostStatus.css';
 import './HostStatusRemote.css';
-
-const BOOSTY_URL = 'https://boosty.to/scnative';
-const DISCORD_URL = 'https://discord.gg/scnative';
-const STATUS_PAGE_URL = 'https://status.getsoundcloud.app';
 
 type OutageKind = 'starOffer' | 'allDown' | 'blocked' | 'reachable';
 
@@ -112,9 +108,9 @@ const HostStatusModalOpen = memo(function HostStatusModalOpen() {
           {!allDown && <p className="hs-how">{t('hsStarOfferHow')}</p>}
 
           <div className="hs-links">
-            {!allDown && <ExtLink href={BOOSTY_URL} label={t('hsGoBoosty')} />}
-            {allDown && <ExtLink href={STATUS_PAGE_URL} label={t('hsActStatusPage')} />}
-            <ExtLink href={DISCORD_URL} label={t('hsGoDiscord')} />
+            {!allDown && <ExtLink href={APP_LINKS.boosty} label={t('hsGoBoosty')} />}
+            {allDown && <ExtLink href={APP_LINKS.status} label={t('hsActStatusPage')} />}
+            <ExtLink href={APP_LINKS.discord} label={t('hsGoDiscord')} />
           </div>
         </div>
 

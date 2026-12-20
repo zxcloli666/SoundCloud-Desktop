@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { rpc, useSlice } from '../../core';
+import { APP_LINKS, rpc, useSlice } from '../../core';
 import { useLang, useT } from '../../i18n';
 import {
   ActivityIcon,
@@ -12,11 +12,9 @@ import {
 } from '../../ui';
 import { SettingsButton, SettingsCard, SettingsRow } from '../primitives';
 
-const LINKS = {
-  errorsEn: 'https://docs.scnative.dev/errors',
-  errorsRu: 'https://docs.scnative.dev/ru/errors',
-  discord: 'https://discord.gg/scnative',
-  telegram: 'https://t.me/scnative',
+const DOCS_ERRORS = {
+  en: 'https://docs.scnative.dev/errors',
+  ru: 'https://docs.scnative.dev/ru/errors',
 };
 
 export const HelpCard = memo(function HelpCard() {
@@ -38,7 +36,7 @@ export const HelpCard = memo(function HelpCard() {
     }
   }, [report]);
 
-  const errorsUrl = lang === 'ru' ? LINKS.errorsRu : LINKS.errorsEn;
+  const errorsUrl = lang === 'ru' ? DOCS_ERRORS.ru : DOCS_ERRORS.en;
 
   const sendReport = () => {
     if (sending) return;
@@ -94,7 +92,7 @@ export const HelpCard = memo(function HelpCard() {
                   icon={<MessageCircleIcon size={13} />}
                   label={t('dgOpenDiscord')}
                   onClick={() =>
-                    void rpc('opener.open_url', { url: LINKS.discord }).catch(() => {})
+                    void rpc('opener.open_url', { url: APP_LINKS.discord }).catch(() => {})
                   }
                 />
               </div>
@@ -140,7 +138,7 @@ export const HelpCard = memo(function HelpCard() {
           tone="quiet"
           icon={<OpenExternalIcon size={13} />}
           label="Discord"
-          onClick={() => void rpc('opener.open_url', { url: LINKS.discord }).catch(() => {})}
+          onClick={() => void rpc('opener.open_url', { url: APP_LINKS.discord }).catch(() => {})}
         />
       </SettingsRow>
       <SettingsRow title="Telegram" desc={t('stHelpTelegramDesc')}>
@@ -148,7 +146,7 @@ export const HelpCard = memo(function HelpCard() {
           tone="quiet"
           icon={<OpenExternalIcon size={13} />}
           label="Telegram"
-          onClick={() => void rpc('opener.open_url', { url: LINKS.telegram }).catch(() => {})}
+          onClick={() => void rpc('opener.open_url', { url: APP_LINKS.telegram }).catch(() => {})}
         />
       </SettingsRow>
     </SettingsCard>

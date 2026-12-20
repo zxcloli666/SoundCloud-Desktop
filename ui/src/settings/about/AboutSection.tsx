@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react';
-import { rpc, useSlice } from '../../core';
+import { APP_LINKS, rpc, useSlice } from '../../core';
 import type { InstallKind } from '../../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../../i18n';
 import { openStar } from '../../star';
@@ -21,12 +21,6 @@ import {
   SettingsRow,
 } from '../primitives';
 import { HelpCard } from './HelpCard';
-
-const LINKS = {
-  boosty: 'https://boosty.to/scnative',
-  android: 'https://scnative.dev/android',
-  ios: 'https://scnative.dev/ios',
-};
 
 const KIND_LABELS: Record<InstallKind, MessageKey> = {
   nsis: 'stUpdateKindNsis',
@@ -137,7 +131,7 @@ const SupportAndMobileCards = memo(function SupportAndMobileCards() {
           <SettingsButton
             icon={<OpenExternalIcon size={13} />}
             label="Boosty"
-            onClick={() => void rpc('opener.open_url', { url: LINKS.boosty }).catch(() => {})}
+            onClick={() => void rpc('opener.open_url', { url: APP_LINKS.boosty }).catch(() => {})}
           />
         </SettingsRow>
       </SettingsCard>
@@ -147,11 +141,13 @@ const SupportAndMobileCards = memo(function SupportAndMobileCards() {
           <div className="set-inline-row">
             <SettingsButton
               label="Android"
-              onClick={() => void rpc('opener.open_url', { url: LINKS.android }).catch(() => {})}
+              onClick={() =>
+                void rpc('opener.open_url', { url: APP_LINKS.android }).catch(() => {})
+              }
             />
             <SettingsButton
               label="iOS"
-              onClick={() => void rpc('opener.open_url', { url: LINKS.ios }).catch(() => {})}
+              onClick={() => void rpc('opener.open_url', { url: APP_LINKS.ios }).catch(() => {})}
             />
           </div>
         </SettingsBlock>

@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useState } from 'react';
-import { rpc, usePageVisible, useSlice, useVisibleInterval } from '../core';
+import { APP_LINKS, rpc, usePageVisible, useSlice, useVisibleInterval } from '../core';
 import type { QrError, QrMode } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useLang, useT } from '../i18n';
@@ -7,8 +7,6 @@ import { CheckIcon, CloseIcon, Modal, OpenExternalIcon, RefreshIcon, SmartphoneI
 import { KeychainCard } from './KeychainCard';
 import { QrCode } from './QrCode';
 import './QrLinkSheet.css';
-
-const ANDROID_URL = 'https://scnative.dev/android';
 
 function iosHelpUrl(lang: string): string {
   return lang === 'ru'
@@ -133,7 +131,7 @@ const QrSheetBody = memo(function QrSheetBody({
           <span>{t('qrNoPhoneApp')}</span>
           <button
             type="button"
-            onClick={() => void rpc('opener.open_url', { url: ANDROID_URL }).catch(() => {})}
+            onClick={() => void rpc('opener.open_url', { url: APP_LINKS.android }).catch(() => {})}
             className="qr-sheet__link"
           >
             {t('qrGetAndroid')}
