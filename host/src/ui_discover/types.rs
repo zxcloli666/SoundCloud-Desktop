@@ -92,6 +92,7 @@ pub struct DiscoverTerritoryTrack {
     pub title: String,
     pub artist: String,
     pub artist_urn: Option<String>,
+    pub artist_route: Option<String>,
     pub cover_raw: Option<String>,
     #[ts(type = "number")]
     pub duration_ms: u64,
@@ -139,6 +140,7 @@ pub enum DiscoverFeaturedItem {
         title: String,
         artist: String,
         artist_urn: Option<String>,
+        artist_route: Option<String>,
         cover_raw: Option<String>,
         genre: Option<String>,
         #[ts(type = "number")]
@@ -190,6 +192,7 @@ pub enum DiscoverStationTab {
 pub struct DiscoverStationTrack {
     pub urn: String,
     pub artist_id: Option<String>,
+    pub artist_route: Option<String>,
     pub title: String,
     pub subtitle: String,
     pub cover_raw: Option<String>,

@@ -7,7 +7,7 @@ use super::types::{
     MomentCardView, MomentPeekView, MomentRailDot, MomentRailState, MomentsStatus, MomentsView,
 };
 use crate::track_ask::value_ask;
-use crate::ui_collection::helpers::non_empty;
+use crate::ui_collection::helpers::{non_empty, track_artist_route};
 use crate::ui_library::layout::read_list;
 
 const RAIL_SPAN: usize = 3;
@@ -19,6 +19,7 @@ pub(crate) struct RawMoment {
     pub title: String,
     pub artist: String,
     pub artist_urn: Option<String>,
+    pub artist_route: Option<String>,
     pub cover_raw: Option<String>,
     pub waveform_url: Option<String>,
     pub duration_ms: u64,
@@ -51,6 +52,7 @@ pub(crate) fn read_raw_moment(store: &Store, urn: &str) -> Option<RawMoment> {
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
+    let artist_route = track_artist_route(&v);
     let cover_raw = non_empty(v.get("artwork_url").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/avatar_url").and_then(Value::as_str)));
     let waveform_url = non_empty(v.get("waveform_url").and_then(Value::as_str));
@@ -71,6 +73,7 @@ pub(crate) fn read_raw_moment(store: &Store, urn: &str) -> Option<RawMoment> {
         title,
         artist,
         artist_urn,
+        artist_route,
         cover_raw,
         waveform_url,
         duration_ms,
@@ -135,6 +138,7 @@ pub(crate) fn build_view(store: &Store, input: &BuildInput<'_>) -> (MomentsView,
             title: m.title.clone(),
             artist: m.artist.clone(),
             artist_urn: m.artist_urn.clone(),
+            artist_route: m.artist_route.clone(),
             cover_raw: m.cover_raw.clone(),
             duration_ms: m.duration_ms,
             start_ms: m.start_ms,

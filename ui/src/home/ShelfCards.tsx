@@ -80,6 +80,14 @@ export const TrackShelfCard = memo(function TrackShelfCard({
     void rpc('ui.home_play_shelf', { shelf, urn: item.urn }).catch(() => {});
   }, [shelf, item.urn]);
 
+  const onTitleClick = useCallback(() => {
+    navigate(`/track/${encodeURIComponent(item.urn)}`);
+  }, [item.urn]);
+
+  const onSubtitleClick = useCallback(() => {
+    if (item.artistRoute) navigate(item.artistRoute);
+  }, [item.artistRoute]);
+
   return (
     <Card
       size="sm"
@@ -91,7 +99,8 @@ export const TrackShelfCard = memo(function TrackShelfCard({
       active={active}
       playing={playing}
       onOpen={onOpen}
-      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+      onTitleClick={onTitleClick}
+      onSubtitleClick={item.artistRoute ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'home' })}
       bottomLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
       action={removes ? <RemoveAction urn={item.urn} kind={removes} /> : undefined}
@@ -110,6 +119,14 @@ export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item:
     void rpc('ui.home_play_shelf', { shelf: 'releases', urn: item.urn }).catch(() => {});
   }, [item.urn]);
 
+  const onTitleClick = useCallback(() => {
+    navigate(`/track/${encodeURIComponent(item.urn)}`);
+  }, [item.urn]);
+
+  const onSubtitleClick = useCallback(() => {
+    if (item.artistRoute) navigate(item.artistRoute);
+  }, [item.artistRoute]);
+
   return (
     <Card
       size="sm"
@@ -122,7 +139,8 @@ export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item:
       playing={playing}
       dimmed={item.heard && !active}
       onOpen={onOpen}
-      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+      onTitleClick={onTitleClick}
+      onSubtitleClick={item.artistRoute ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'home' })}
       topLeft={
         item.heard ? (

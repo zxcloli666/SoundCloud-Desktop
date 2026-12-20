@@ -98,6 +98,7 @@ fn read_territory_track(store: &Store, urn: &str) -> Option<DiscoverTerritoryTra
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
+    let artist_route = crate::ui_collection::helpers::track_artist_route(&v);
     let cover_raw = non_empty(v.get("artwork_url").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/avatar_url").and_then(Value::as_str)));
     let duration_ms = v.get("duration").and_then(Value::as_u64).unwrap_or(0);
@@ -110,6 +111,7 @@ fn read_territory_track(store: &Store, urn: &str) -> Option<DiscoverTerritoryTra
         title,
         artist,
         artist_urn,
+        artist_route,
         cover_raw,
         duration_ms,
         rating: read_rating(store, urn),

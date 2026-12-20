@@ -202,6 +202,7 @@ pub fn build_covers(store: &Store, id: &str) -> ArtistCoversView {
         .iter()
         .zip(keys)
         .map(|(urn, row_key)| read_collection_track(store, urn, row_key, false))
+        .filter(|item| !item.wanted)
         .collect();
     ArtistCoversView {
         id: id.to_owned(),
@@ -301,23 +302,7 @@ pub fn build_wave_and_play(
         .and_then(|s| s.value.get("playing").and_then(Value::as_bool))
         .unwrap_or(false);
 
-    let queue = store.get(sc_player::QUEUE_KEY);
-    let on_artist_wave = queue.as_ref().is_some_and(|s| {
-        let kind_match = s
-            .value
-            .pointer("/context/kind")
-            .and_then(Value::as_str)
-            .is_some_and(|k| {
-                k == "artistWave"
-                    || k.eq_ignore_ascii_case(&format!("{:?}", QueueContextKind::ArtistWave))
-            });
-        let id_match = s
-            .value
-            .pointer("/context/id")
-            .and_then(Value::as_str)
-            .is_some_and(|cid| cid == id);
-        kind_match && id_match
-    }) && current.is_some();
+    let on_artist_wave = current.is_some() && is_on_artist_wave(store, id);
 
     let in_tracks = current.is_some_and(|cur| playable_urns.iter().any(|u| u == cur));
     let wave_view = ArtistWaveView {
@@ -336,4 +321,40 @@ pub fn build_wave_and_play(
         can_play_wave: can_play_wave && !wave_urns.is_empty(),
     };
     (wave_view, play_view)
+}
+
+fn queue_is_artist_wave(value: &Value, id: &str) -> bool {
+    let kind_match = value
+        .pointer("/context/kind")
+        .and_then(Value::as_str)
+        .is_some_and(|k| {
+            k == "artistWave"
+                || k.eq_ignore_ascii_case(&format!("{:?}", QueueContextKind::ArtistWave))
+        });
+    let id_match = value
+        .pointer("/context/id")
+        .and_then(Value::as_str)
+        .is_some_and(|cid| cid == id);
+    kind_match && id_match
+}
+
+pub fn is_on_artist_wave(store: &Store, id: &str) -> bool {
+    store
+        .get(sc_player::QUEUE_KEY)
+        .is_some_and(|s| queue_is_artist_wave(&s.value, id))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::queue_is_artist_wave;
+    use serde_json::json;
+
+    #[test]
+    fn queue_is_artist_wave_matches_context_kind_and_artist_id() {
+        let wave = json!({ "context": { "kind": "artistWave", "id": "42" } });
+        assert!(queue_is_artist_wave(&wave, "42"));
+        assert!(!queue_is_artist_wave(&wave, "99"));
+        let tracks = json!({ "context": { "kind": "artistTracks", "id": "42" } });
+        assert!(!queue_is_artist_wave(&tracks, "42"));
+    }
 }

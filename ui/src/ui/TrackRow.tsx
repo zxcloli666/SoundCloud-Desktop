@@ -1,4 +1,4 @@
-import { type MouseEventHandler, memo, type ReactNode } from 'react';
+import { type KeyboardEvent, type MouseEventHandler, memo, type ReactNode } from 'react';
 import { MusicNoteIcon, PauseIcon, PlayIcon } from './Icons';
 import { SafeImg } from './SafeImg';
 import './TrackRow.css';
@@ -16,7 +16,9 @@ export type TrackRowProps = {
   trailing?: ReactNode;
   dataUi?: 'track-row' | 'wave-row' | 'up-next-row';
   onPlay: () => void;
-  onContextMenu?: MouseEventHandler<HTMLButtonElement>;
+  onTitleClick?: () => void;
+  onSubtitleClick?: () => void;
+  onContextMenu?: MouseEventHandler<HTMLElement>;
   className?: string;
 };
 
@@ -33,6 +35,8 @@ export const TrackRow = memo(function TrackRow({
   trailing,
   dataUi = 'track-row',
   onPlay,
+  onTitleClick,
+  onSubtitleClick,
   onContextMenu,
   className,
 }: TrackRowProps) {
@@ -47,12 +51,22 @@ export const TrackRow = memo(function TrackRow({
     .filter(Boolean)
     .join(' ');
 
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onPlay();
+    }
+  };
+
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       data-ui={dataUi}
       aria-current={active || undefined}
       onClick={onPlay}
+      onKeyDown={onKeyDown}
       onContextMenu={onContextMenu}
       className={cls}
     >
@@ -76,19 +90,46 @@ export const TrackRow = memo(function TrackRow({
       </span>
 
       <span className="ui-trow__info">
-        <span data-ui="track-title" className="ui-trow__title">
-          {title}
-        </span>
-        {subtitle && (
-          <span data-ui="artist-name" className="ui-trow__sub">
-            {subtitle}
+        {onTitleClick ? (
+          <button
+            type="button"
+            data-ui={round ? 'artist-name' : 'track-title'}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTitleClick();
+            }}
+            className="ui-trow__title ui-trow__title--link"
+          >
+            {title}
+          </button>
+        ) : (
+          <span data-ui="track-title" className="ui-trow__title">
+            {title}
           </span>
         )}
+        {subtitle &&
+          (onSubtitleClick ? (
+            <button
+              type="button"
+              data-ui="artist-name"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSubtitleClick();
+              }}
+              className="ui-trow__sub ui-trow__sub--link"
+            >
+              {subtitle}
+            </button>
+          ) : (
+            <span data-ui="artist-name" className="ui-trow__sub">
+              {subtitle}
+            </span>
+          ))}
       </span>
 
       {badge && <span className="ui-trow__badge">{badge}</span>}
       {trailing && <span className="ui-trow__trailing">{trailing}</span>}
       {duration && <span className="ui-trow__dur">{duration}</span>}
-    </button>
+    </div>
   );
 });

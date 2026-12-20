@@ -63,6 +63,7 @@ pub enum QueueListItem {
         urn: String,
         title: String,
         artist: String,
+        artist_route: Option<String>,
         cover_raw: Option<String>,
         #[ts(type = "number")]
         duration_ms: u64,

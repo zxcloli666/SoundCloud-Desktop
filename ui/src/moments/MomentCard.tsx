@@ -137,9 +137,12 @@ export const MomentCard = memo(function MomentCard({
             <button
               type="button"
               className="mo-artist"
-              onClick={() =>
-                card.artistUrn && navigate(`/user/${encodeURIComponent(card.artistUrn)}`)
-              }
+              onClick={() => {
+                const route =
+                  card.artistRoute ??
+                  (card.artistUrn ? `/user/${encodeURIComponent(card.artistUrn)}` : null);
+                if (route) navigate(route);
+              }}
             >
               {card.artist}
             </button>

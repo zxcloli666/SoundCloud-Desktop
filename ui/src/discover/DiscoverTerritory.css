@@ -192,6 +192,22 @@
   text-overflow: ellipsis;
 }
 
+.at-trow-s--link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.at-trow-s--link:hover {
+  color: var(--ui-text);
+  text-decoration: underline;
+}
+
 .at-trow-end {
   display: inline-flex;
   align-items: center;
@@ -276,9 +292,25 @@
   text-overflow: ellipsis;
 }
 
+.at-feat-by__link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.at-feat-by__link:hover {
+  color: var(--ui-text);
+  text-decoration: underline;
+}
+
 .at-feat-play {
   width: 34px;
   height: 34px;
+  padding: 0;
+  flex-shrink: 0;
   border-radius: 999px;
   border: 0;
   background: var(--color-accent);

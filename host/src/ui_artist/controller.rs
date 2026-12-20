@@ -231,19 +231,22 @@ impl ArtistController {
         }
         if dirty.wave || dirty.play {
             let playable: Vec<String> = match tab {
-                ArtistTabId::Snippets => {
-                    read_list(
-                        store,
-                        &ListKey::ArtistSnippets {
-                            id: id.clone(),
-                            sort,
-                        },
-                    )
+                ArtistTabId::Snippets => read_list(
+                    store,
+                    &ListKey::ArtistSnippets {
+                        id: id.clone(),
+                        sort,
+                    },
+                )
+                .items
+                .into_iter()
+                .filter(|u| !crate::ui_collection::helpers::track_is_wanted(store, u))
+                .collect(),
+                ArtistTabId::Covers => read_list(store, &ListKey::ArtistCovers { id: id.clone() })
                     .items
-                }
-                ArtistTabId::Covers => {
-                    read_list(store, &ListKey::ArtistCovers { id: id.clone() }).items
-                }
+                    .into_iter()
+                    .filter(|u| !crate::ui_collection::helpers::track_is_wanted(store, u))
+                    .collect(),
                 _ => tracks_view
                     .as_ref()
                     .map(|tv| tv.available.iter().map(|t| t.urn.clone()).collect())

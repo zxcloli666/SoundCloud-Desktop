@@ -71,6 +71,7 @@ pub fn build_up_next_view(store: &Store) -> HomeUpNextView {
                 queue_index,
                 title: tr.title,
                 artist: tr.artist,
+                artist_route: tr.artist_route,
                 cover_raw: tr.cover_raw,
                 duration_ms: tr.duration_ms,
                 rating: tr.rating,
@@ -218,6 +219,10 @@ fn station_rows(
                 HomeWaveRow {
                     urn: n.track_urn.clone(),
                     artist_id: Some(n.artist_id.clone()),
+                    artist_route: Some(format!(
+                        "/artist/{}",
+                        crate::ui_search::encode_uri(&n.artist_id)
+                    )),
                     title: if n.artist_name.is_empty() {
                         tr.artist
                     } else {
@@ -244,6 +249,7 @@ fn track_wave_row(store: &Store, urn: &str) -> HomeWaveRow {
     HomeWaveRow {
         urn: urn.to_owned(),
         artist_id: None,
+        artist_route: tr.artist_route,
         title: tr.title,
         subtitle: tr.artist,
         cover_raw: tr.cover_raw,

@@ -1,8 +1,9 @@
-import { type CSSProperties, memo, useCallback } from 'react';
+import { type CSSProperties, type KeyboardEvent, memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { DiscoverEnergyBand, DiscoverTerritoryTrack } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { openTrackMenu } from '../menu';
+import { navigate } from '../router';
 import {
   Empty,
   formatTime,
@@ -49,12 +50,28 @@ const TerritoryRow = memo(function TerritoryRow({ item }: { item: DiscoverTerrit
     .filter(Boolean)
     .join(' ');
 
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLDivElement>) => {
+      if (e.target !== e.currentTarget) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onPlay();
+      }
+    },
+    [onPlay],
+  );
+
+  const artistRoute =
+    item.artistRoute ?? (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       data-ui="track-row"
       className={cls}
       onClick={onPlay}
+      onKeyDown={onKeyDown}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'discover' })}
@@ -91,16 +108,30 @@ const TerritoryRow = memo(function TerritoryRow({ item }: { item: DiscoverTerrit
         <span data-ui="track-title" className="at-trow-t">
           {item.title}
         </span>
-        <span data-ui="artist-name" className="at-trow-s">
-          {item.artist}
-        </span>
+        {artistRoute ? (
+          <button
+            type="button"
+            data-ui="artist-name"
+            className="at-trow-s at-trow-s--link"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(artistRoute);
+            }}
+          >
+            {item.artist}
+          </button>
+        ) : (
+          <span data-ui="artist-name" className="at-trow-s">
+            {item.artist}
+          </span>
+        )}
       </span>
 
       <span className="at-trow-end">
         <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
         <span className="at-trow-d">{formatTime(item.durationMs / 1000)}</span>
       </span>
-    </button>
+    </div>
   );
 });
 

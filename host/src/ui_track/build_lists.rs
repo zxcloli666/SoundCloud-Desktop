@@ -233,14 +233,7 @@ fn read_similar_card(store: &Store, urn: &str) -> Option<TrackSimilarCardItem> {
     let artist = non_empty(v.pointer("/display/artistLine").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
-    let artist_target = non_empty(
-        v.pointer("/enrichment/primary_artist/id")
-            .and_then(Value::as_str),
-    )
-    .map(|id| format!("/artist/{id}"))
-    .or_else(|| {
-        non_empty(v.pointer("/user/urn").and_then(Value::as_str)).map(|u| format!("/user/{u}"))
-    });
+    let artist_target = crate::ui_collection::helpers::track_artist_route(&v);
     let artwork_url = non_empty(v.get("artwork_url").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/avatar_url").and_then(Value::as_str)));
     let duration_ms = v.get("duration").and_then(Value::as_u64).unwrap_or(0);

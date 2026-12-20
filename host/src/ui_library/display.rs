@@ -9,6 +9,7 @@ use super::layout::read_list;
 use super::types::{
     LibraryHistoryItem, LibraryLocalItem, LibraryPlaylistItem, LibraryTrackItem, LibraryUserItem,
 };
+use crate::ui_collection::helpers::{track_artist_route, user_route};
 use crate::ui_home::display::{read_history_track, read_rating};
 
 fn non_empty(value: Option<&str>) -> Option<String> {
@@ -29,6 +30,7 @@ pub fn read_track_item(store: &Store, urn: &str, heard: bool) -> LibraryTrackIte
             title: String::new(),
             artist: String::new(),
             artist_urn: None,
+            artist_route: None,
             album_id: None,
             cover_raw: None,
             duration_ms: 0,
@@ -50,6 +52,7 @@ pub fn read_track_item(store: &Store, urn: &str, heard: bool) -> LibraryTrackIte
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
+    let artist_route = track_artist_route(v);
     let album_id = v
         .pointer("/enrichment/album/id")
         .and_then(|raw| {
@@ -79,6 +82,7 @@ pub fn read_track_item(store: &Store, urn: &str, heard: bool) -> LibraryTrackIte
         title,
         artist,
         artist_urn,
+        artist_route,
         album_id,
         cover_raw,
         duration_ms,
@@ -177,6 +181,7 @@ pub fn read_history_items(store: &Store) -> Vec<LibraryHistoryItem> {
             title: tr.title,
             artist: tr.artist,
             artist_urn: entry.artist_urn,
+            artist_route: tr.artist_route,
             cover_raw: tr.cover_raw,
             duration_ms: tr.duration_ms,
             played_at: entry.played_at,
@@ -210,7 +215,10 @@ pub fn deduped_continue_tracks(store: &Store, limit: usize) -> Vec<LibraryTrackI
             item.artist = entry.artist_name;
         }
         if item.artist_urn.is_none() {
-            item.artist_urn = entry.artist_urn;
+            item.artist_urn = entry.artist_urn.clone();
+        }
+        if item.artist_route.is_none() {
+            item.artist_route = user_route(entry.artist_urn.as_deref());
         }
         if item.cover_raw.is_none() {
             item.cover_raw = entry.artwork_url;

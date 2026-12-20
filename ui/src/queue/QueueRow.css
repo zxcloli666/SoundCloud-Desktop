@@ -137,6 +137,22 @@
   white-space: nowrap;
 }
 
+.q-row__artist--link {
+  display: block;
+  max-width: 100%;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.q-row__artist--link:hover {
+  text-decoration: underline;
+  color: rgb(var(--ink) / 0.84);
+}
+
 .q-row__tail {
   position: relative;
   width: 64px;

@@ -69,6 +69,7 @@
 .art-wave__toggle {
   width: 36px;
   height: 36px;
+  padding: 0;
   border-radius: 999px;
   border: 1px solid rgb(var(--ink) / 0.09);
   background: rgb(var(--ink) / 0.04);

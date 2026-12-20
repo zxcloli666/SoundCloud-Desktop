@@ -58,6 +58,12 @@ const ArchiveTrackCard = memo(function ArchiveTrackCard({
   const cover = imageProxyUrl(track?.artwork_url ?? track?.user.avatar_url, 't300x300');
   const title = track?.display.title || track?.title || '';
   const subtitle = track?.display.artistLine || track?.user.username || '';
+  const primaryArtistId = track?.enrichment?.primary_artist?.id?.trim();
+  const artistRoute = primaryArtistId
+    ? `/artist/${encodeURIComponent(primaryArtistId)}`
+    : track?.user.urn
+      ? `/user/${encodeURIComponent(track.user.urn)}`
+      : null;
   const duration = track && track.duration > 0 ? formatTime(track.duration / 1000) : null;
   const plays =
     track?.playback_count != null
@@ -72,6 +78,10 @@ const ArchiveTrackCard = memo(function ArchiveTrackCard({
   const onTitleClick = useCallback(() => {
     navigate(`/track/${encodeURIComponent(urn)}`);
   }, [urn]);
+
+  const onSubtitleClick = useCallback(() => {
+    if (artistRoute) navigate(artistRoute);
+  }, [artistRoute]);
 
   const onAddPlaylist = useCallback(
     (e: React.MouseEvent) => {
@@ -94,6 +104,7 @@ const ArchiveTrackCard = memo(function ArchiveTrackCard({
       playing={playing}
       onOpen={onOpen}
       onTitleClick={onTitleClick}
+      onSubtitleClick={artistRoute ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'home' })}
       action={<CardLikeLeaf urn={urn} />}
       topRight={

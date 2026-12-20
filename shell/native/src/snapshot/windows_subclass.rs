@@ -8,10 +8,10 @@ use windows::Win32::Graphics::Gdi::{
 };
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetClientRect, HTCLIENT, IDC_ARROW, LoadCursorW, SC_MINIMIZE, SC_RESTORE, SIZE_MAXIMIZED,
-    SIZE_MINIMIZED, SIZE_RESTORED, SetCursor, WM_ACTIVATE, WM_DWMSENDICONICLIVEPREVIEWBITMAP,
-    WM_DWMSENDICONICTHUMBNAIL, WM_ERASEBKGND, WM_NCDESTROY, WM_PAINT, WM_PRINTCLIENT, WM_SETCURSOR,
-    WM_SIZE, WM_SYSCOMMAND,
+    GetClientRect, HTCLIENT, IDC_ARROW, LoadCursorW, SC_KEYMENU, SC_MINIMIZE, SC_RESTORE,
+    SIZE_MAXIMIZED, SIZE_MINIMIZED, SIZE_RESTORED, SetCursor, WM_ACTIVATE,
+    WM_DWMSENDICONICLIVEPREVIEWBITMAP, WM_DWMSENDICONICTHUMBNAIL, WM_ERASEBKGND, WM_NCDESTROY,
+    WM_PAINT, WM_PRINTCLIENT, WM_SETCURSOR, WM_SIZE, WM_SYSCOMMAND,
 };
 
 use crate::UserEvent;
@@ -60,6 +60,8 @@ pub(super) unsafe extern "system" fn subclass_proc(
                         .proxy
                         .send_event(UserEvent::Minimize(MinimizeEvent::OsRestored));
                 }
+            } else if cmd == SC_KEYMENU && lparam.0 == 0 {
+                return LRESULT(0);
             }
         }
         WM_SIZE => {

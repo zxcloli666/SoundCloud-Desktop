@@ -69,6 +69,12 @@ export const FeaturedPin = memo(function FeaturedPin() {
     subParts.push(`${formatCount(item.followers)} ${t('discFollowers')}`);
   }
 
+  const trackArtistRoute =
+    item.kind === 'track'
+      ? (item.artist_route ??
+        (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null))
+      : null;
+
   return (
     <div
       data-ui="discover-featured"
@@ -98,6 +104,7 @@ export const FeaturedPin = memo(function FeaturedPin() {
             : undefined
       }
       onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onAction();
@@ -117,7 +124,24 @@ export const FeaturedPin = memo(function FeaturedPin() {
       <span className="at-feat-copy">
         <span className="at-feat-kicker">{t('discFeaturedKicker')}</span>
         <span className="at-feat-name">{title}</span>
-        {subParts.length > 0 && <span className="at-feat-by">{subParts.join(' · ')}</span>}
+        {item.kind === 'track' && item.artist && trackArtistRoute ? (
+          <span className="at-feat-by">
+            <button
+              type="button"
+              data-ui="artist-name"
+              className="at-feat-by__link"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(trackArtistRoute);
+              }}
+            >
+              {item.artist}
+            </button>
+            {item.plays > 0 && ` · ${formatCount(item.plays)}`}
+          </span>
+        ) : (
+          subParts.length > 0 && <span className="at-feat-by">{subParts.join(' · ')}</span>
+        )}
       </span>
       <button
         type="button"

@@ -1,8 +1,9 @@
-import { memo, useCallback, useRef } from 'react';
+import { type KeyboardEvent, memo, useCallback, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import type { DiscoverStationTab, DiscoverStationTrack } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { openTrackMenu } from '../menu';
+import { navigate } from '../router';
 import {
   Empty,
   formatTime,
@@ -72,13 +73,29 @@ const StationTrackTile = memo(function StationTrackTile({
     void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
   }, []);
 
+  const artistRoute =
+    track.artistRoute ?? (track.artistId ? `/artist/${encodeURIComponent(track.artistId)}` : null);
+
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLDivElement>) => {
+      if (e.target !== e.currentTarget) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onPlay();
+      }
+    },
+    [onPlay],
+  );
+
   if (tab === 'closeWorlds' && track.artistId) {
     return (
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         data-ui="track-card"
         className={playState > 0 ? 'st-ar-tile is-playing' : 'st-ar-tile'}
         onClick={onPlay}
+        onKeyDown={onKeyDown}
       >
         <span className="st-ar-ava">
           <SafeImg
@@ -90,9 +107,23 @@ const StationTrackTile = memo(function StationTrackTile({
             fallback={<UserIcon size={24} />}
           />
         </span>
-        <span className="st-ar-name">{track.title}</span>
+        {artistRoute ? (
+          <button
+            type="button"
+            data-ui="artist-name"
+            className="st-ar-name st-ar-name--link"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(artistRoute);
+            }}
+          >
+            {track.title}
+          </button>
+        ) : (
+          <span className="st-ar-name">{track.title}</span>
+        )}
         <span className="st-ar-sub">{track.subtitle}</span>
-      </button>
+      </div>
     );
   }
 
@@ -111,12 +142,7 @@ const StationTrackTile = memo(function StationTrackTile({
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       onContextMenu={(e) => openTrackMenu(e, { urn: track.urn, surface: 'discover' })}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onPlay();
-        }
-      }}
+      onKeyDown={onKeyDown}
     >
       <SafeImg
         data-ui="artwork"
@@ -164,7 +190,21 @@ const StationTrackTile = memo(function StationTrackTile({
           {track.title}
         </div>
         <div className="st-cov-sub">
-          {track.subtitle}
+          {artistRoute && track.subtitle ? (
+            <button
+              type="button"
+              data-ui="artist-name"
+              className="st-cov-sub__link"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(artistRoute);
+              }}
+            >
+              {track.subtitle}
+            </button>
+          ) : (
+            track.subtitle
+          )}
           {track.durationMs > 0 ? ` · ${formatTime(track.durationMs / 1000)}` : ''}
         </div>
       </div>

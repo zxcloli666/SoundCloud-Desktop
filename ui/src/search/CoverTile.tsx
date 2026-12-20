@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { SearchPlaySource, SearchTrackItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openTrackMenu } from '../menu';
+import { navigate } from '../router';
 import { type SelectionKey, useRowSelect } from '../selection';
 import {
   imageProxyUrl,
@@ -102,6 +103,9 @@ export const CoverTile = memo(function CoverTile({
     .filter(Boolean)
     .join(' ');
 
+  const artistRoute =
+    item.artistRoute ?? (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+
   return (
     <div
       data-ui="track-card"
@@ -138,18 +142,9 @@ export const CoverTile = memo(function CoverTile({
               }
             />
 
-            {item.matchedLine ? (
+            {item.matchedLine && (
               <span className="sr-tile__quote">
                 <span>{item.matchedLine}</span>
-              </span>
-            ) : (
-              <span className="sr-tile__cap">
-                <span data-ui="track-title" className="sr-tile__title">
-                  {item.title}
-                </span>
-                <span data-ui="artist-name" className="sr-tile__artist">
-                  {item.artist}
-                </span>
               </span>
             )}
 
@@ -163,6 +158,31 @@ export const CoverTile = memo(function CoverTile({
               {playing ? <PauseIcon size={hero ? 17 : 13} /> : <PlayIcon size={hero ? 17 : 13} />}
             </span>
           </button>
+
+          {!item.matchedLine && (
+            <span className="sr-tile__cap">
+              <span data-ui="track-title" className="sr-tile__title">
+                {item.title}
+              </span>
+              {artistRoute ? (
+                <button
+                  type="button"
+                  data-ui="artist-name"
+                  className="sr-tile__artist sr-tile__artist--link"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(artistRoute);
+                  }}
+                >
+                  {item.artist}
+                </button>
+              ) : (
+                <span data-ui="artist-name" className="sr-tile__artist">
+                  {item.artist}
+                </span>
+              )}
+            </span>
+          )}
 
           <TileLikeLeaf urn={item.urn} />
 

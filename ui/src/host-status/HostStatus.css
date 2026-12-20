@@ -103,7 +103,7 @@
   background: rgb(var(--ink) / 0.06);
 }
 
-.hs-head {
+.hst-head {
   display: flex;
   flex-direction: column;
   align-items: center;

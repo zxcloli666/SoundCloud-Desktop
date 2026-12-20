@@ -23,6 +23,7 @@ pub(crate) struct RawQueue {
 pub(crate) struct RowMeta {
     pub title: String,
     pub artist: String,
+    pub artist_route: Option<String>,
     pub cover_raw: Option<String>,
     pub duration_ms: u64,
     pub rating: Option<TrackRating>,
@@ -162,6 +163,7 @@ pub(crate) fn row_meta(store: &Store, urn: &str, track: Option<&Track>) -> RowMe
         return RowMeta {
             title: urn.to_owned(),
             artist: String::new(),
+            artist_route: None,
             cover_raw: None,
             duration_ms: 0,
             rating,
@@ -182,6 +184,11 @@ pub(crate) fn row_meta(store: &Store, urn: &str, track: Option<&Track>) -> RowMe
     } else {
         disp.artist_line
     };
+    let artist_route = if local {
+        None
+    } else {
+        crate::ui_menu::track_meta::artist_route(track)
+    };
     let cover_raw = track
         .artwork_url
         .clone()
@@ -191,6 +198,7 @@ pub(crate) fn row_meta(store: &Store, urn: &str, track: Option<&Track>) -> RowMe
     RowMeta {
         title,
         artist,
+        artist_route,
         cover_raw,
         duration_ms: track_duration(track),
         rating,

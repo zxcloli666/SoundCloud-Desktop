@@ -105,6 +105,7 @@ pub fn read_track_item(store: &Store, urn: &str, matched_line: Option<String>) -
             title: String::new(),
             artist: String::new(),
             artist_urn: None,
+            artist_route: None,
             album_id: None,
             cover_raw: None,
             duration_ms: 0,
@@ -123,6 +124,7 @@ pub fn read_track_item(store: &Store, urn: &str, matched_line: Option<String>) -
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
+    let artist_route = crate::ui_collection::helpers::track_artist_route(v);
     let album_id = v
         .pointer("/enrichment/album/id")
         .and_then(|raw| {
@@ -148,6 +150,7 @@ pub fn read_track_item(store: &Store, urn: &str, matched_line: Option<String>) -
         title,
         artist,
         artist_urn,
+        artist_route,
         album_id,
         cover_raw,
         duration_ms,
@@ -171,6 +174,7 @@ pub fn read_moment_item(store: &Store, urn: &str) -> Option<SearchMomentItem> {
         title: item.title,
         artist: item.artist,
         artist_urn: item.artist_urn,
+        artist_route: item.artist_route,
         cover_raw: item.cover_raw,
         duration_ms: item.duration_ms,
         start_ms,

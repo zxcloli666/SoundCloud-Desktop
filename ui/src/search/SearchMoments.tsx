@@ -157,9 +157,12 @@ export const SearchMoments = memo(function SearchMoments() {
                   <button
                     type="button"
                     className="sr-mo-artist"
-                    onClick={() =>
-                      active.artistUrn && navigate(`/user/${encodeURIComponent(active.artistUrn)}`)
-                    }
+                    onClick={() => {
+                      const route =
+                        active.artistRoute ??
+                        (active.artistUrn ? `/user/${encodeURIComponent(active.artistUrn)}` : null);
+                      if (route) navigate(route);
+                    }}
                   >
                     {active.artist}
                   </button>

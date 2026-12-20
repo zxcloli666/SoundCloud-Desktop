@@ -19,26 +19,36 @@ export function revealChip(row: HTMLElement | null, smooth: boolean): void {
   row.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'instant' });
 }
 
-export function useChipScroller(ref: RefObject<HTMLElement | null>): void {
+export function useChipScroller(
+  ref: RefObject<HTMLElement | null>,
+  active = true,
+  wheelRef?: RefObject<HTMLElement | null>,
+): void {
   useEffect(() => {
+    if (!active) return;
     const row = ref.current;
     if (!row) return;
+    const wheelTarget = wheelRef?.current ?? row;
     const onWheel = (event: WheelEvent) => {
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
       if (row.scrollWidth <= row.clientWidth) return;
       event.preventDefault();
       row.scrollLeft += event.deltaY;
+      markChipEdges(row);
     };
     const onScroll = () => markChipEdges(row);
-    const observer = new ResizeObserver(onScroll);
-    observer.observe(row);
+    const resizeObserver = new ResizeObserver(onScroll);
+    resizeObserver.observe(row);
+    const mutationObserver = new MutationObserver(onScroll);
+    mutationObserver.observe(row, { childList: true, subtree: true });
     markChipEdges(row);
-    row.addEventListener('wheel', onWheel, { passive: false });
+    wheelTarget.addEventListener('wheel', onWheel, { passive: false });
     row.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      observer.disconnect();
-      row.removeEventListener('wheel', onWheel);
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+      wheelTarget.removeEventListener('wheel', onWheel);
       row.removeEventListener('scroll', onScroll);
     };
-  }, [ref]);
+  }, [ref, wheelRef, active]);
 }

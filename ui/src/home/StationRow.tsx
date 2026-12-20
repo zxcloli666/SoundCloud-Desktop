@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { ClusterId, HomeWaveRow } from '../core/gen/rpc';
 import type { MessageKey } from '../i18n';
 import { openTrackMenu } from '../menu';
+import { navigate } from '../router';
 import { formatTime, imageProxyUrl, TrackRating, TrackRow } from '../ui';
 
 export const DEFAULT_STATIONS: ClusterId[] = ['wave'];
@@ -50,6 +51,10 @@ export const StationTrackRow = memo(function StationTrackRow({
     }).catch(() => {});
   }, [station, row.urn, row.artistId]);
 
+  const onOpenArtist = useCallback(() => {
+    if (row.artistRoute) navigate(row.artistRoute);
+  }, [row.artistRoute]);
+
   return (
     <li className="wv-item">
       <TrackRow
@@ -64,6 +69,8 @@ export const StationTrackRow = memo(function StationTrackRow({
         framed={framed}
         badge={<TrackRating rating={row.rating} hasVideo={row.hasVideo} />}
         onPlay={onPlay}
+        onTitleClick={isArtist && row.artistRoute ? onOpenArtist : undefined}
+        onSubtitleClick={!isArtist && row.artistRoute ? onOpenArtist : undefined}
         onContextMenu={
           isArtist ? undefined : (e) => openTrackMenu(e, { urn: row.urn, surface: 'home' })
         }

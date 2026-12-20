@@ -80,7 +80,12 @@ const FreshLead = memo(function FreshLead({ item }: { item: LibraryTrackItem }) 
         <button
           type="button"
           data-ui="artist-name"
-          onClick={() => item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)}
+          onClick={() => {
+            const route =
+              item.artistRoute ??
+              (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+            if (route) navigate(route);
+          }}
           className="lib-fresh-lead__artist"
         >
           {item.artist}
@@ -102,6 +107,13 @@ const FreshDropRow = memo(function FreshDropRow({ item }: { item: LibraryTrackIt
     void rpc('ui.library_play_track', { source: 'fresh', urn: item.urn }).catch(() => {});
   }, [item.urn]);
 
+  const artistRoute =
+    item.artistRoute ?? (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+
+  const onOpenArtist = useCallback(() => {
+    if (artistRoute) navigate(artistRoute);
+  }, [artistRoute]);
+
   return (
     <div className={item.heard && !active ? 'lib-fresh-row is-heard' : 'lib-fresh-row'}>
       <TrackRow
@@ -111,6 +123,7 @@ const FreshDropRow = memo(function FreshDropRow({ item }: { item: LibraryTrackIt
         active={active}
         playing={playing}
         onPlay={onPlay}
+        onSubtitleClick={artistRoute ? onOpenArtist : undefined}
         onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library' })}
         badge={<TrackRating rating={item.rating} hasVideo={item.hasVideo} />}
         trailing={

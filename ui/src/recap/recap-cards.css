@@ -88,6 +88,7 @@
 .rc-tchip__play {
   width: 30px;
   height: 30px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid var(--rc-line-2);
   background: color-mix(in srgb, var(--rc-paper) 68%, transparent);

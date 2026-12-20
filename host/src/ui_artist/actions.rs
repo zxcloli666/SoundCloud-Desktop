@@ -3,6 +3,7 @@ use std::time::Duration;
 use sc_app::App;
 use sc_cache::Cache;
 use sc_library::{BLOCKED_KEY, BlockKind, BlockedArtist, Library, ListKey, TracksSort};
+use sc_player::Player;
 use sc_rpc::RpcError;
 use scd_settings::{DesktopSettings, DesktopSettingsHandle, PinnedArtist};
 
@@ -11,10 +12,11 @@ use super::args::{
     ArtistRetryScope, ArtistSortArgs, ArtistTabArgs, ArtistViewArgs,
 };
 use super::build_hero::read_artist;
+use super::build_tabs::is_on_artist_wave;
 use super::controller::ArtistController;
 use super::types::{ArtistTabId, ArtistTracksViewMode};
 use super::watch::Dirty;
-use crate::ui_collection::helpers::non_empty;
+use crate::ui_collection::helpers::{current_track_urn, non_empty, track_is_wanted};
 use crate::ui_collection::save::preload_hover_track;
 use crate::ui_library::layout::{read_list, read_slice};
 use crate::ui_shell::{ToastTone, push_toast};
@@ -138,6 +140,10 @@ pub async fn play_wave_item(app: App, args: ArtistPlayWaveItemArgs) -> Result<bo
     let Some(id) = app.state::<ArtistController>().current_id() else {
         return Ok(false);
     };
+    if current_track_urn(app.store()).as_deref() == Some(args.urn.as_str()) {
+        app.state::<Player>().toggle();
+        return Ok(true);
+    }
     let key = ListKey::ArtistWave { id };
     Ok(app
         .state::<Library>()
@@ -150,18 +156,47 @@ pub async fn play_all(app: App, _: ()) -> Result<bool, RpcError> {
         return Ok(false);
     };
     let library = app.state::<Library>();
-    if tab == ArtistTabId::Snippets {
-        let key = ListKey::ArtistSnippets { id, sort };
-        return Ok(library.toggle_collection_play(&key, None, false).await);
+    let key = if tab == ArtistTabId::Snippets {
+        ListKey::ArtistSnippets {
+            id: id.clone(),
+            sort,
+        }
+    } else if tab == ArtistTabId::Covers {
+        ListKey::ArtistCovers { id: id.clone() }
+    } else if view == ArtistTracksViewMode::Years {
+        ListKey::ArtistTracks {
+            id: id.clone(),
+            role,
+            sort: TracksSort::Recent,
+        }
+    } else {
+        ListKey::ArtistTracks {
+            id: id.clone(),
+            role,
+            sort,
+        }
+    };
+    let on_wave = is_on_artist_wave(app.store(), &id);
+    if !on_wave
+        && let Some(cur) = current_track_urn(app.store())
+        && read_list(app.store(), &key)
+            .items
+            .iter()
+            .filter(|u| !track_is_wanted(app.store(), u))
+            .any(|u| u == &cur)
+    {
+        app.state::<Player>().toggle();
+        return Ok(true);
     }
-    if tab == ArtistTabId::Covers {
-        let key = ListKey::ArtistCovers { id };
-        return Ok(library.toggle_collection_play(&key, None, false).await);
-    }
-    if view == ArtistTracksViewMode::Years {
+    if tab != ArtistTabId::Snippets
+        && tab != ArtistTabId::Covers
+        && view == ArtistTracksViewMode::Years
+    {
         return Ok(library.play_artist_years(&id, role, None).await);
     }
-    let key = ListKey::ArtistTracks { id, role, sort };
+    if on_wave {
+        return Ok(library.play(&key, None, false).await);
+    }
     Ok(library.toggle_collection_play(&key, None, false).await)
 }
 
@@ -172,18 +207,63 @@ pub async fn play_track(app: App, args: ArtistPlayTrackArgs) -> Result<bool, Rpc
     let library = app.state::<Library>();
     if tab == ArtistTabId::Snippets {
         let key = ListKey::ArtistSnippets { id, sort };
+        let list = read_list(app.store(), &key);
+        let Some(clicked_urn) = list
+            .items
+            .iter()
+            .filter(|u| !track_is_wanted(app.store(), u))
+            .nth(args.index)
+        else {
+            return Ok(false);
+        };
+        if current_track_urn(app.store()).as_deref() == Some(clicked_urn.as_str()) {
+            app.state::<Player>().toggle();
+            return Ok(true);
+        }
         return Ok(library.play_at(&key, None, args.index).await);
     }
     if tab == ArtistTabId::Covers {
         let key = ListKey::ArtistCovers { id };
+        let list = read_list(app.store(), &key);
+        let Some(clicked_urn) = list
+            .items
+            .iter()
+            .filter(|u| !track_is_wanted(app.store(), u))
+            .nth(args.index)
+        else {
+            return Ok(false);
+        };
+        if current_track_urn(app.store()).as_deref() == Some(clicked_urn.as_str()) {
+            app.state::<Player>().toggle();
+            return Ok(true);
+        }
         return Ok(library.play_at(&key, None, args.index).await);
     }
     if view == ArtistTracksViewMode::Years {
+        if let Some(urn) = args.urn.as_deref()
+            && current_track_urn(app.store()).as_deref() == Some(urn)
+        {
+            app.state::<Player>().toggle();
+            return Ok(true);
+        }
         return Ok(library
             .play_artist_years(&id, role, args.urn.as_deref())
             .await);
     }
     let key = ListKey::ArtistTracks { id, role, sort };
+    let list = read_list(app.store(), &key);
+    let Some(clicked_urn) = list
+        .items
+        .iter()
+        .filter(|u| !track_is_wanted(app.store(), u))
+        .nth(args.index)
+    else {
+        return Ok(false);
+    };
+    if current_track_urn(app.store()).as_deref() == Some(clicked_urn.as_str()) {
+        app.state::<Player>().toggle();
+        return Ok(true);
+    }
     Ok(library.play_at(&key, None, args.index).await)
 }
 

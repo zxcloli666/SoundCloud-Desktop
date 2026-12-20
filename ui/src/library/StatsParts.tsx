@@ -128,6 +128,15 @@ const TopTrackItem = memo(function TopTrackItem({
   const t = useT();
   const active = useSlice('player.now', (n) => n?.track === item.trackUrn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.trackUrn));
+  const primaryArtistId = useSlice(
+    `track:${item.trackUrn}`,
+    (tr) => tr?.enrichment?.primary_artist?.id?.trim() || null,
+  );
+  const artistRoute = primaryArtistId
+    ? `/artist/${encodeURIComponent(primaryArtistId)}`
+    : item.artistUrn
+      ? `/user/${encodeURIComponent(item.artistUrn)}`
+      : null;
   const cover = imageProxyUrl(item.artworkUrl, 't200x200');
 
   const onPlay = useCallback(() => {
@@ -175,7 +184,7 @@ const TopTrackItem = memo(function TopTrackItem({
         <button
           type="button"
           data-ui="artist-name"
-          onClick={() => item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)}
+          onClick={() => artistRoute && navigate(artistRoute)}
           className="lib-strack__artist"
         >
           {item.artistName}

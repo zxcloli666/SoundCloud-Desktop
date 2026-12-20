@@ -54,6 +54,9 @@ export const LibraryTrackCard = memo(function LibraryTrackCard({
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
   const cover = imageProxyUrl(item.coverRaw, 't300x300');
 
+  const artistRoute =
+    item.artistRoute ?? (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+
   const onOpen = useCallback(() => {
     void rpc('ui.library_play_track', { source, urn: item.urn }).catch(() => {});
   }, [source, item.urn]);
@@ -61,6 +64,10 @@ export const LibraryTrackCard = memo(function LibraryTrackCard({
   const onTitleClick = useCallback(() => {
     navigate(`/track/${encodeURIComponent(item.urn)}`);
   }, [item.urn]);
+
+  const onSubtitleClick = useCallback(() => {
+    if (artistRoute) navigate(artistRoute);
+  }, [artistRoute]);
 
   return (
     <Card
@@ -75,6 +82,7 @@ export const LibraryTrackCard = memo(function LibraryTrackCard({
       playing={playing}
       onOpen={onOpen}
       onTitleClick={onTitleClick}
+      onSubtitleClick={artistRoute ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library' })}
       bottomLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
       action={
