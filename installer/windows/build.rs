@@ -160,9 +160,11 @@ fn embed_windows_resources(out_dir: &Path, version: &str) {
              END\n"
         );
         fs::write(&rc_path, rc).expect("write rc");
-        if compile_rc(&rc_path, &res_path) {
-            println!("cargo:rustc-link-arg-bin={bin}={}", res_path.display());
-        }
+        assert!(
+            compile_rc(&rc_path, &res_path),
+            "failed to compile Windows resource file for {bin}"
+        );
+        println!("cargo:rustc-link-arg-bin={bin}={}", res_path.display());
     }
 }
 

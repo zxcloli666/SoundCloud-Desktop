@@ -68,6 +68,27 @@ export const ShellRuntime = memo(function ShellRuntime() {
   }, []);
 
   useEffect(() => {
+    const syncFavicon = (version: number) => {
+      let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        link.type = 'image/png';
+        document.head.appendChild(link);
+      }
+      const href = `/m/app_icon/current?v=${version}`;
+      if (link.getAttribute('href') !== href) {
+        link.href = href;
+      }
+    };
+    const initial = store.get('app_icon.state') as { version?: number } | undefined;
+    if (initial) syncFavicon(initial.version ?? 0);
+    return watchSlice('app_icon.state', (state) => {
+      if (state) syncFavicon(state.version ?? 0);
+    });
+  }, []);
+
+  useEffect(() => {
     let seenNav = (store.get('ui.route') as UiRoute | undefined)?.nav ?? 0;
     return watchSlice('ui.route', (route) => {
       if (!route || route.nav <= seenNav) return;

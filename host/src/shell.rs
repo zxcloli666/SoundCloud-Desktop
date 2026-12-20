@@ -105,6 +105,12 @@ impl Host {
         }
     }
 
+    pub fn detach_window_icon(&self, hwnd: isize) {
+        if let Some(driver) = &self.window_icon {
+            driver.detach_window(hwnd);
+        }
+    }
+
     pub fn attach_badge(&self, hwnd: isize) {
         self.badge.attach_window(hwnd);
     }

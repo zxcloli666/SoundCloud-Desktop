@@ -1,7 +1,16 @@
-import { memo } from 'react';
-import { rpc, useSlice } from '../../core';
+import { memo, useCallback, useState } from 'react';
+import { RpcFailure, rpc, useSlice } from '../../core';
 import { type MessageKey, useT } from '../../i18n';
-import { ImageIcon, RotateCcwIcon, SafeImg } from '../../ui';
+import {
+  AlertCircleIcon,
+  CheckIcon,
+  CloseIcon,
+  ImageIcon,
+  LoaderIcon,
+  RotateCcwIcon,
+  SafeImg,
+  UploadIcon,
+} from '../../ui';
 import { SettingsBlock, SettingsButton, SettingsCard } from '../primitives';
 
 const ICON_LABELS: Record<string, MessageKey> = {
@@ -36,21 +45,70 @@ function iconLabel(id: string, t: (key: MessageKey) => string): string {
   return key ? t(key) : id;
 }
 
+function formatError(err: unknown): string | null {
+  if (err instanceof RpcFailure) {
+    if (err.code === 'busy') return null;
+    return err.message || null;
+  }
+  return err instanceof Error && err.message ? err.message : null;
+}
+
 export const AppIconCard = memo(function AppIconCard() {
   const t = useT();
   const state = useSlice('app_icon.state', (v) => v);
-  const isMacos = useSlice('ui.appearance_meta', (m) => m?.isMacos ?? false);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
   const choice = state?.choice ?? 'ember';
   const version = state?.version ?? 0;
   const presets = state?.presets ?? [];
   const customAllowed = state?.customAllowed ?? false;
+  const persistence = state?.persistence ?? 'persistent';
   const isCustom = choice === 'custom';
+
+  const info =
+    persistence === 'runtimeOnly'
+      ? state?.texts.dock || t('apAppIconDock')
+      : persistence === 'sandboxManaged'
+        ? state?.texts.sandbox || undefined
+        : undefined;
+
+  const runAction = useCallback(async (id: string, task: () => Promise<unknown>) => {
+    setError(null);
+    setPendingId(id);
+    try {
+      await task();
+    } catch (err) {
+      const msg = formatError(err);
+      if (msg) setError(msg);
+    } finally {
+      setPendingId((cur) => (cur === id ? null : cur));
+    }
+  }, []);
+
+  const selectPreset = useCallback(
+    (id: string) => {
+      if (pendingId !== null) return;
+      void runAction(id, () => rpc('app_icon.set', { id }));
+    },
+    [pendingId, runAction],
+  );
+
+  const pickCustom = useCallback(() => {
+    if (pendingId !== null) return;
+    void runAction('custom', () => rpc('app_icon.pick'));
+  }, [pendingId, runAction]);
+
+  const resetIcon = useCallback(() => {
+    if (pendingId !== null) return;
+    void runAction('ember', () => rpc('app_icon.reset'));
+  }, [pendingId, runAction]);
 
   return (
     <SettingsCard
       title={t('stAppIcon')}
       desc={t('stAppIconDesc')}
-      info={isMacos ? t('apAppIconDock') : undefined}
+      info={info}
       icon={<ImageIcon size={17} />}
       action={<span className="set-muted">{iconLabel(choice, t)}</span>}
     >
@@ -58,22 +116,27 @@ export const AppIconCard = memo(function AppIconCard() {
         <div
           role="radiogroup"
           aria-label={t('stAppIcon')}
+          aria-busy={pendingId !== null}
           data-ui="app-icons"
           className="ap-icon-grid"
         >
           {presets.map((preset) => {
             const label = iconLabel(preset.id, t) || preset.name;
+            const active = choice === preset.id;
+            const busy = pendingId === preset.id;
             return (
               <button
                 key={preset.id}
                 type="button"
                 role="radio"
-                aria-checked={choice === preset.id}
+                aria-checked={active}
                 aria-label={label}
                 title={label}
+                disabled={pendingId !== null}
                 data-ui="app-icon"
+                data-busy={busy ? 'true' : undefined}
                 className="ap-icon-tile"
-                onClick={() => void rpc('app_icon.set', { id: preset.id }).catch(() => {})}
+                onClick={() => selectPreset(preset.id)}
               >
                 <SafeImg
                   src={`/m/app_icon/${preset.id}.webp`}
@@ -82,6 +145,15 @@ export const AppIconCard = memo(function AppIconCard() {
                   decoding="async"
                   fallback={<ImageIcon size={18} />}
                 />
+                {busy ? (
+                  <span className="ap-icon-tile__badge is-busy" aria-hidden="true">
+                    <LoaderIcon size={11} />
+                  </span>
+                ) : active ? (
+                  <span className="ap-icon-tile__badge" aria-hidden="true">
+                    <CheckIcon size={10} />
+                  </span>
+                ) : null}
               </button>
             );
           })}
@@ -92,9 +164,11 @@ export const AppIconCard = memo(function AppIconCard() {
               aria-checked
               aria-label={t('apAppIconCustom')}
               title={t('apAppIconCustom')}
+              disabled={pendingId !== null}
               data-ui="app-icon"
+              data-busy={pendingId === 'custom' ? 'true' : undefined}
               className="ap-icon-tile"
-              onClick={() => void rpc('app_icon.pick').catch(() => {})}
+              onClick={pickCustom}
             >
               <SafeImg
                 src={`/m/app_icon/current?v=${version}`}
@@ -103,21 +177,49 @@ export const AppIconCard = memo(function AppIconCard() {
                 decoding="async"
                 fallback={<ImageIcon size={18} />}
               />
+              {pendingId === 'custom' ? (
+                <span className="ap-icon-tile__badge is-busy" aria-hidden="true">
+                  <LoaderIcon size={11} />
+                </span>
+              ) : (
+                <span className="ap-icon-tile__badge" aria-hidden="true">
+                  <CheckIcon size={10} />
+                </span>
+              )}
             </button>
           )}
         </div>
+        {error && (
+          <div className="set-notice ap-icon-error" data-tone="bad" role="alert">
+            <span className="set-notice__icon">
+              <AlertCircleIcon size={15} />
+            </span>
+            <div className="set-notice__body">{error}</div>
+            <button
+              type="button"
+              className="ap-icon-error__close"
+              aria-label={t('apThemesDismissError')}
+              onClick={() => setError(null)}
+            >
+              <CloseIcon size={12} />
+            </button>
+          </div>
+        )}
         {customAllowed && (
           <div className="set-inline-row" style={{ marginTop: 12 }}>
             <SettingsButton
+              icon={<UploadIcon size={13} />}
               label={t('apAppIconChoose')}
-              onClick={() => void rpc('app_icon.pick').catch(() => {})}
+              disabled={pendingId !== null}
+              onClick={pickCustom}
             />
             {isCustom && (
               <SettingsButton
                 tone="quiet"
                 icon={<RotateCcwIcon size={13} />}
                 label={t('apAppIconReset')}
-                onClick={() => void rpc('app_icon.reset').catch(() => {})}
+                disabled={pendingId !== null}
+                onClick={resetIcon}
               />
             )}
           </div>

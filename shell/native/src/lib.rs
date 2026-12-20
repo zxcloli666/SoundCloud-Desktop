@@ -63,6 +63,9 @@ pub struct RunOptions {
 }
 
 pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
+    #[cfg(windows)]
+    set_windows_app_user_model_id(Setup::app_identifier());
+
     let data_dir = setup.data_dir.clone();
     let local_data_dir = setup.local_data_dir.clone();
     let cache_dir = setup.cache_dir.clone();
@@ -171,7 +174,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 } else if windows.tray_menu.owns(window_id) {
                     windows.tray_menu.handle_window_event(&host, &event);
                 } else if windows.pay_page.owns(window_id) {
-                    windows.pay_page.handle_window_event(&event);
+                    windows.pay_page.handle_window_event(&event, &host);
                 } else if windows.mobile_sync.owns(window_id) {
                     windows.mobile_sync.on_window_event(window_id, &event);
                 }
@@ -302,11 +305,14 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                         .miniplayer
                         .handle_event(ev, target, &proxy, &host, &rt_handle);
                 }
-                UserEvent::OpenPayPage(req) => windows.pay_page.open(target, req, &rt_handle),
-                UserEvent::ClosePayPage(id) => windows.pay_page.close(id),
+                UserEvent::OpenPayPage(req) => {
+                    windows.pay_page.open(target, &host, req, &rt_handle)
+                }
+                UserEvent::ClosePayPage(id) => windows.pay_page.close(id, &host),
                 UserEvent::MobileSync(cmd) => windows.mobile_sync.handle(target, cmd),
                 #[cfg(target_os = "linux")]
                 UserEvent::SetIcon(icon) => {
+                    windows.pay_page.set_icon(icon.clone());
                     if let Some(main_win) = &windows.main {
                         main_win.set_icon(icon);
                     }
@@ -362,6 +368,17 @@ fn handle_opened_urls(host: &Host, urls: Vec<url::Url>) {
 #[cfg(target_os = "macos")]
 fn reopen_should_show(has_visible_windows: bool) -> bool {
     !has_visible_windows
+}
+
+#[cfg(windows)]
+fn set_windows_app_user_model_id(app_id: &str) {
+    use windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
+    use windows::core::HSTRING;
+
+    let id = HSTRING::from(app_id);
+    if let Err(error) = unsafe { SetCurrentProcessExplicitAppUserModelID(&id) } {
+        tracing::warn!(%error, app_id, "failed to set Windows AppUserModelID");
+    }
 }
 
 #[cfg(all(test, target_os = "macos"))]

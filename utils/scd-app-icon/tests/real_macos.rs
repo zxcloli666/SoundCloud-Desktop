@@ -16,7 +16,7 @@ mod macos {
     use image::{Rgba, RgbaImage};
     use objc2::MainThreadMarker;
     use objc2_app_kit::NSApplication;
-    use sc_app_icon::{DEFAULT, Icon};
+    use sc_app_icon::{AppIconPersistence, DEFAULT, Icon};
     use scd_app_icon::AppIconConfig;
 
     pub fn macos_app_icon_sets_512px_application_icon_image_and_resets() {
@@ -26,6 +26,10 @@ mod macos {
 
         let dir = tempfile::tempdir().unwrap();
         let drivers = AppIconConfig::system().build(dir.path().to_path_buf());
+        assert_eq!(
+            drivers.driver.persistence(),
+            AppIconPersistence::RuntimeOnly
+        );
         let custom = Arc::new(RgbaImage::from_pixel(64, 64, Rgba([255, 85, 0, 255])));
 
         drivers

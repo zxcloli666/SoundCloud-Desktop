@@ -1,17 +1,22 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use async_trait::async_trait;
+#[cfg(target_os = "linux")]
+use sc_app_icon::IconRgba;
 use sc_pay::{PayPageJudge, PayWindow, PayWindowEnd};
+use scd_host::Host;
 use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::WindowEvent;
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
+#[cfg(windows)]
+use tao::platform::windows::WindowExtWindows;
 use tao::window::{Window, WindowBuilder, WindowId};
 use tokio::runtime::Handle;
 use url::Url;
 use wry::{NewWindowResponse, PageLoadEvent, WebView, WebViewBuilder};
 
 use crate::pay_visit::{OpenPayRequest, Visit};
-use crate::{UserEvent, webview};
+use crate::{UserEvent, icons, webview};
 
 const TITLE: &str = "SoundCloud Desktop";
 const SIZE: (f64, f64) = (480.0, 760.0);
@@ -22,6 +27,8 @@ struct ActivePay {
     window: Window,
     _webview: WebView,
     visit: Visit,
+    #[cfg(windows)]
+    hwnd: isize,
 }
 
 #[derive(Default)]
@@ -37,23 +44,34 @@ impl PayPageState {
     pub fn open(
         &mut self,
         target: &EventLoopWindowTarget<UserEvent>,
+        host: &Host,
         request: OpenPayRequest,
         runtime: &Handle,
     ) {
-        self.close(None);
-        let window = match WindowBuilder::new()
+        self.close(None, host);
+        let mut win_builder = WindowBuilder::new()
             .with_title(TITLE)
             .with_inner_size(LogicalSize::new(SIZE.0, SIZE.1))
             .with_min_inner_size(LogicalSize::new(MIN_SIZE.0, MIN_SIZE.1))
-            .with_focused(true)
-            .build(target)
-        {
+            .with_focused(true);
+        if let Some(icon) = icons::from_rgba(host.app_icon().icon_rgba(icons::WINDOW_ICON_SIZE)) {
+            win_builder = win_builder.with_window_icon(Some(icon));
+        }
+        let window = match win_builder.build(target) {
             Ok(window) => window,
             Err(error) => {
                 tracing::warn!(%error, "[PayPage] window failed");
                 request.visit.end(PayWindowEnd::Failed);
                 return;
             }
+        };
+        #[cfg(windows)]
+        let hwnd = {
+            let hwnd = window.hwnd();
+            if hwnd != 0 {
+                host.attach_window_icon(hwnd);
+            }
+            hwnd
         };
         center_window(&window);
 
@@ -79,6 +97,10 @@ impl PayPageState {
         let view = match webview::attach_standard(builder, &window) {
             Ok(view) => view,
             Err(error) => {
+                #[cfg(windows)]
+                if hwnd != 0 {
+                    host.detach_window_icon(hwnd);
+                }
                 tracing::warn!(%error, "[PayPage] webview failed");
                 request.visit.end(PayWindowEnd::Failed);
                 return;
@@ -89,23 +111,40 @@ impl PayPageState {
             window,
             _webview: view,
             visit: request.visit,
+            #[cfg(windows)]
+            hwnd,
         });
     }
 
-    pub fn close(&mut self, expected_id: Option<u64>) {
+    pub fn close(&mut self, expected_id: Option<u64>, host: &Host) {
         if let Some(expected) = expected_id
             && self.active.as_ref().is_some_and(|a| a.id != expected)
         {
             return;
         }
         if let Some(active) = self.active.take() {
+            #[cfg(windows)]
+            if active.hwnd != 0 {
+                host.detach_window_icon(active.hwnd);
+            }
+            #[cfg(not(windows))]
+            let _ = host;
             active.visit.end(PayWindowEnd::Closed);
         }
     }
 
-    pub fn handle_window_event(&mut self, event: &WindowEvent<'_>) {
+    pub fn handle_window_event(&mut self, event: &WindowEvent<'_>, host: &Host) {
         if matches!(event, WindowEvent::CloseRequested | WindowEvent::Destroyed) {
-            self.close(None);
+            self.close(None, host);
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    pub fn set_icon(&self, icon: IconRgba) {
+        if let Some(active) = &self.active
+            && let Some(native) = icons::from_rgba(icon)
+        {
+            active.window.set_window_icon(Some(native));
         }
     }
 }

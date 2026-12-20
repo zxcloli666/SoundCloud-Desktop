@@ -94,6 +94,7 @@
 }
 
 .ap-icon-tile {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -104,15 +105,42 @@
   cursor: pointer;
   transition:
     border-color 150ms,
-    transform 150ms;
+    background-color 150ms,
+    transform 150ms,
+    opacity 150ms;
 }
 
-.ap-icon-tile:hover {
-  border-color: rgb(var(--ink) / 0.14);
+.ap-icon-tile:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.ap-icon-tile:disabled {
+  cursor: wait;
 }
 
 .ap-icon-tile[aria-checked="true"] {
   border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.ap-icon-tile[data-busy="true"] {
+  border-color: var(--color-accent);
+}
+
+.ap-icon-tile:hover:not(:disabled) {
+  border-color: rgb(var(--ink) / 0.16);
+  background: rgb(var(--ink) / 0.04);
+  transform: translateY(-1px) scale(1.03);
+}
+
+.ap-icon-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+[data-perf="light"] .ap-icon-tile:hover:not(:disabled),
+[data-perf="light"] .ap-icon-tile:active:not(:disabled) {
+  transform: none;
 }
 
 .ap-icon-tile img {
@@ -121,6 +149,76 @@
   aspect-ratio: 1;
   border-radius: 14px;
   object-fit: cover;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.22));
+}
+
+[data-perf="light"] .ap-icon-tile img {
+  filter: none;
+}
+
+.ap-icon-tile__badge {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.ap-icon-tile__badge.is-busy svg {
+  animation: ap-icon-spin 700ms linear infinite;
+}
+
+@keyframes ap-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ap-icon-error {
+  margin: 12px 0 0;
+  align-items: center;
+}
+
+.ap-icon-error__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.72;
+  cursor: pointer;
+  transition:
+    opacity 140ms,
+    background-color 140ms;
+}
+
+.ap-icon-error__close:hover {
+  opacity: 1;
+  background: rgb(var(--bad) / 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-icon-tile {
+    transition: none;
+    transform: none;
+  }
+
+  .ap-icon-tile__badge.is-busy svg {
+    animation: none;
+  }
 }
 
 .ap-mini-wrap {

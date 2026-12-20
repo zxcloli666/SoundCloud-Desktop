@@ -7,26 +7,24 @@ repository.workspace = true
 description = "Desktop drivers for the app icon: Dock, taskbar and shortcuts, hicolor"
 
 [dependencies]
+hex = "0.4"
 image = { version = "0.25", default-features = false, features = ["ico", "png"] }
 sc-app-icon.workspace = true
+sha2 = "0.11"
 tracing = "0.1.44"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSImage", "NSResponder"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSDockTile", "NSImage", "NSResponder", "NSWorkspace"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSBundle", "NSData", "NSString"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 dirs = "6"
 
 [target.'cfg(target_os = "windows")'.dependencies]
-hex = "0.4"
-sha2 = "0.11"
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Registry", "Win32_System_Threading", "Win32_System_Variant", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging"] }
 
 [dev-dependencies]
-hex = "0.4"
-sha2 = "0.11"
 tempfile = "3.27.0"
 
 [[test]]
