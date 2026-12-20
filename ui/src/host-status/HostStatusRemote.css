@@ -97,7 +97,7 @@
   filter: brightness(1.1);
 }
 
-.hs-actions {
+.hst-actions {
   display: flex;
   flex-direction: column;
   gap: 10px;

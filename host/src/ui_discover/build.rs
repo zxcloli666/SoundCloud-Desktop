@@ -6,9 +6,10 @@ use super::build_catalog::{read_album_value, read_artist_value};
 use super::types::{
     DiscoverSpotlightItem, DiscoverStationTab, DiscoverStationTrack, DiscoverStationsView,
 };
-use crate::ui_collection::helpers::non_empty;
+use crate::ui_collection::helpers::{non_empty, track_artist_route};
 use crate::ui_home::display::read_rating;
 use crate::ui_library::layout::read_list;
+use crate::ui_search::encode_uri;
 
 const STATION_TRACK_CAP: usize = 12;
 
@@ -155,10 +156,15 @@ fn read_station_tracks(
                     .as_ref()
                     .and_then(|v| v.get("videos").and_then(Value::as_array))
                     .is_some_and(|a| !a.is_empty());
+                let artist_route = artist_id
+                    .as_deref()
+                    .map(|id| format!("/artist/{}", encode_uri(id)))
+                    .or_else(|| track.as_deref().and_then(track_artist_route));
                 Some(DiscoverStationTrack {
                     rating: read_rating(store, &urn),
                     urn,
                     artist_id,
+                    artist_route,
                     title,
                     subtitle,
                     cover_raw,
@@ -194,9 +200,11 @@ fn read_station_tracks(
                         .get("videos")
                         .and_then(Value::as_array)
                         .is_some_and(|a| !a.is_empty());
+                    let artist_route = track_artist_route(&v);
                     Some(DiscoverStationTrack {
                         urn: urn.to_owned(),
                         artist_id: None,
+                        artist_route,
                         title,
                         subtitle,
                         cover_raw,

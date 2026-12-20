@@ -1,8 +1,9 @@
-import { type KeyboardEvent, memo, useCallback, useId } from 'react';
+import { type KeyboardEvent, memo, useCallback, useId, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import type { ClusterId, HomeWaveRow } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { openLayoutContextMenu } from '../player/LayoutContextMenu';
+import { useChipScroller } from '../ui/chipStrip';
 import { DEFAULT_STATIONS, StationTrackRow, stationLabelKey } from './StationRow';
 import './WavePane.css';
 
@@ -50,6 +51,9 @@ export const WaveTabs = memo(function WaveTabs({
   panelId: string;
 }) {
   const t = useT();
+  const tabsRef = useRef<HTMLDivElement | null>(null);
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  useChipScroller(stripRef, stations.length > 0, tabsRef);
   const onStation = stations.some((tab) => tab.id === value);
 
   if (heads.length + stations.length === 1) {
@@ -62,6 +66,7 @@ export const WaveTabs = memo(function WaveTabs({
 
   return (
     <div
+      ref={tabsRef}
       role="tablist"
       data-ui="wave-tabs"
       aria-label={t('homeWaveTitle')}
@@ -94,7 +99,7 @@ export const WaveTabs = memo(function WaveTabs({
         );
       })}
       {stations.length > 0 && (
-        <div role="presentation" className="station-strip wv-strip">
+        <div ref={stripRef} role="presentation" className="station-strip wv-strip">
           {stations.map((tab) => {
             const selected = tab.id === value;
             return (

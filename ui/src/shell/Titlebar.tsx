@@ -34,6 +34,10 @@ function shouldDrag(target: EventTarget | null): boolean {
   return !target.closest('button, input, a, [data-ui="search"], [role="button"]');
 }
 
+function keepFocusOff(event: MouseEvent<HTMLButtonElement>) {
+  event.preventDefault();
+}
+
 const Brand = memo(function Brand() {
   const collapsed = useSidebarCollapsed();
   const iconVersion = useSlice('app_icon.state', (s) => s?.version ?? 0);
@@ -75,6 +79,7 @@ const NavButtons = memo(function NavButtons() {
         disabled={!canBack}
         aria-label={t('back')}
         title={t('back')}
+        onMouseDown={keepFocusOff}
         onClick={goBack}
       >
         <ChevronLeftIcon size={16} />
@@ -85,6 +90,7 @@ const NavButtons = memo(function NavButtons() {
         disabled={!canForward}
         aria-label={t('forward')}
         title={t('forward')}
+        onMouseDown={keepFocusOff}
         onClick={goForward}
       >
         <ChevronRightIcon size={16} />
@@ -95,6 +101,7 @@ const NavButtons = memo(function NavButtons() {
         aria-label={t('navHome')}
         title={t('navHome')}
         aria-current={onHome ? 'page' : undefined}
+        onMouseDown={keepFocusOff}
         onClick={() => navigate('/home')}
       >
         <HomeIcon size={15} />
@@ -104,6 +111,7 @@ const NavButtons = memo(function NavButtons() {
         className="shell-btn"
         aria-label={t('reload')}
         title={t('reload')}
+        onMouseDown={keepFocusOff}
         onClick={reload}
       >
         <RefreshIcon size={14} />
@@ -125,6 +133,7 @@ const MiniPlayerToggle = memo(function MiniPlayerToggle() {
       aria-label={label}
       aria-pressed={open}
       title={label}
+      onMouseDown={keepFocusOff}
       onClick={() => void rpc('miniplayer.toggle').catch(() => {})}
     >
       <MiniPlayerIcon size={15} />
@@ -144,6 +153,7 @@ const SchemeToggle = memo(function SchemeToggle() {
       className="shell-btn"
       aria-label={label}
       title={label}
+      onMouseDown={keepFocusOff}
       onClick={() =>
         void rpc('settings.desktop_patch', {
           scheme: scheme === 'dark' ? 'white' : 'dark',
@@ -163,39 +173,57 @@ const WindowControls = memo(function WindowControls() {
     <div data-ui="window-controls" className="sh-win-ctrls">
       <button
         type="button"
+        tabIndex={-1}
         className="sh-win-btn"
         aria-label={t('navFullscreen')}
         title={t('navFullscreen')}
-        onClick={() =>
-          void rpc('window.set_fullscreen', { fullscreen: !fullscreen }).catch(() => {})
-        }
+        onMouseDown={keepFocusOff}
+        onClick={(e) => {
+          e.currentTarget.blur();
+          void rpc('window.set_fullscreen', { fullscreen: !fullscreen }).catch(() => {});
+        }}
       >
         <FullscreenIcon size={13} />
       </button>
       <button
         type="button"
+        tabIndex={-1}
         className="sh-win-btn"
         aria-label={t('navMinimize')}
         title={t('navMinimize')}
-        onClick={() => void rpc('window.minimize').catch(() => {})}
+        onMouseDown={keepFocusOff}
+        onClick={(e) => {
+          e.currentTarget.blur();
+          void rpc('window.minimize').catch(() => {});
+        }}
       >
         <MinimizeIcon size={14} />
       </button>
       <button
         type="button"
+        tabIndex={-1}
         className="sh-win-btn"
         aria-label={t('navMaximize')}
         title={t('navMaximize')}
-        onClick={() => void rpc('window.toggle_maximize').catch(() => {})}
+        onMouseDown={keepFocusOff}
+        onClick={(e) => {
+          e.currentTarget.blur();
+          void rpc('window.toggle_maximize').catch(() => {});
+        }}
       >
         <MaximizeIcon size={12} />
       </button>
       <button
         type="button"
+        tabIndex={-1}
         className="sh-win-btn is-danger"
         aria-label={t('close')}
         title={t('close')}
-        onClick={() => void rpc('window.close').catch(() => {})}
+        onMouseDown={keepFocusOff}
+        onClick={(e) => {
+          e.currentTarget.blur();
+          void rpc('window.close').catch(() => {});
+        }}
       >
         <CloseIcon size={12} />
       </button>

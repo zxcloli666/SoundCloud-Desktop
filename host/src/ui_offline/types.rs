@@ -141,6 +141,7 @@ pub struct OfflineTrackItem {
     pub title: String,
     pub artist: String,
     pub artist_urn: Option<String>,
+    pub artist_route: Option<String>,
     pub artwork_raw: Option<String>,
     pub rating: Option<TrackRating>,
     pub has_video: bool,

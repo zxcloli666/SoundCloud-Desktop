@@ -34,6 +34,7 @@ fn read_featured_track(store: &Store, urn: &str) -> Option<DiscoverFeaturedItem>
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
+    let artist_route = crate::ui_collection::helpers::track_artist_route(&v);
     let cover_raw = non_empty(v.get("artwork_url").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/avatar_url").and_then(Value::as_str)));
     let genre = non_empty(v.get("genre").and_then(Value::as_str));
@@ -47,6 +48,7 @@ fn read_featured_track(store: &Store, urn: &str) -> Option<DiscoverFeaturedItem>
         title,
         artist,
         artist_urn,
+        artist_route,
         cover_raw,
         genre,
         plays,

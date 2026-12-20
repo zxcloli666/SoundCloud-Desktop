@@ -11,6 +11,7 @@ use super::types::{HomeShelfItem, HomeShelfItemKind};
 pub struct TrackDisplay {
     pub title: String,
     pub artist: String,
+    pub artist_route: Option<String>,
     pub cover_raw: Option<String>,
     pub duration_ms: u64,
     pub age: Option<String>,
@@ -62,6 +63,7 @@ pub fn read_track(store: &Store, urn: &str) -> TrackDisplay {
         return TrackDisplay {
             title: String::new(),
             artist: String::new(),
+            artist_route: None,
             cover_raw: None,
             duration_ms: 0,
             age: None,
@@ -76,6 +78,7 @@ pub fn read_track(store: &Store, urn: &str) -> TrackDisplay {
     let artist = non_empty(v.pointer("/display/artistLine").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
+    let artist_route = crate::ui_collection::helpers::track_artist_route(v);
     let cover_raw = non_empty(v.get("artwork_url").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/avatar_url").and_then(Value::as_str)));
     let duration_ms = v.get("duration").and_then(Value::as_u64).unwrap_or(0);
@@ -88,6 +91,7 @@ pub fn read_track(store: &Store, urn: &str) -> TrackDisplay {
     TrackDisplay {
         title,
         artist,
+        artist_route,
         cover_raw,
         duration_ms,
         age,
@@ -103,6 +107,9 @@ pub fn read_history_track(store: &Store, entry: &HistoryEntry) -> TrackDisplay {
     }
     if info.artist.is_empty() {
         info.artist = entry.artist_name.clone();
+    }
+    if info.artist_route.is_none() {
+        info.artist_route = crate::ui_collection::helpers::user_route(entry.artist_urn.as_deref());
     }
     if info.cover_raw.is_none() {
         info.cover_raw = entry.artwork_url.clone();
@@ -192,6 +199,7 @@ pub fn shelf_items(
                     heard: false,
                     title: u.title,
                     subtitle: String::new(),
+                    artist_route: None,
                     cover_raw: u.cover_raw,
                     age: None,
                     target_id: Some(u.id),
@@ -209,6 +217,7 @@ pub fn shelf_items(
                     heard: false,
                     title: p.title,
                     subtitle: p.owner,
+                    artist_route: None,
                     cover_raw: p.cover_raw,
                     age: None,
                     target_id: None,
@@ -252,6 +261,7 @@ fn track_shelf_item(
         heard,
         title: tr.title,
         subtitle: tr.artist,
+        artist_route: tr.artist_route,
         cover_raw: tr.cover_raw,
         age,
         target_id: None,

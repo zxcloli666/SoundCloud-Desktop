@@ -181,7 +181,10 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
             <OfflineRowSubtitle
               urn={urn}
               artist={item.artist}
-              artistUrn={item.artistUrn ?? null}
+              artistRoute={
+                item.artistRoute ??
+                (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null)
+              }
               forging={item.forging}
             />
           </div>

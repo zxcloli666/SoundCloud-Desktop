@@ -105,6 +105,23 @@
   color: rgb(var(--ink));
 }
 
+.ui-trow__title--link {
+  display: block;
+  max-width: 100%;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ui-trow__title--link:hover {
+  color: rgb(var(--ink));
+  text-decoration: underline;
+}
+
 .ui-trow__sub {
   font-size: 12.5px;
   line-height: 1.22;
@@ -112,6 +129,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ui-trow__sub--link {
+  display: block;
+  max-width: 100%;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ui-trow__sub--link:hover {
+  text-decoration: underline;
+  color: rgb(var(--ink) / 0.84);
 }
 
 .ui-trow__badge,

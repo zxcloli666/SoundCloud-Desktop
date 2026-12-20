@@ -6,9 +6,14 @@ use sc_recap::{RecapState, RecapTrack};
 use sc_rpc::RpcError;
 
 use super::types::RecapPlayTrackArgs;
+use crate::ui_collection::helpers::current_track_urn;
 use crate::ui_selection::read_track_entity;
 
 pub(crate) async fn play_track(app: App, args: RecapPlayTrackArgs) -> Result<bool, RpcError> {
+    if current_track_urn(app.store()).as_deref() == Some(args.urn.as_str()) {
+        app.state::<Player>().toggle();
+        return Ok(true);
+    }
     let state = app
         .store()
         .get(sc_recap::SLICE_KEY)

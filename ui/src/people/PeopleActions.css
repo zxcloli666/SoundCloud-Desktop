@@ -28,6 +28,7 @@
 .pp-act-primary__ic {
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
   border-radius: 999px;
   background: rgb(0 0 0 / 0.16);
   display: inline-flex;
@@ -96,6 +97,8 @@
   justify-content: center;
   width: 42px;
   height: 42px;
+  padding: 0;
+  flex-shrink: 0;
   border-radius: 999px;
   border: 1px solid rgb(var(--ink) / 0.1);
   background: rgb(var(--ink) / 0.045);

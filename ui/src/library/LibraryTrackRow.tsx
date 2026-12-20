@@ -207,7 +207,10 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
             data-ui="artist-name"
             onClick={(e) => {
               e.stopPropagation();
-              if (item.artistUrn) navigate(`/user/${encodeURIComponent(item.artistUrn)}`);
+              const route =
+                item.artistRoute ??
+                (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+              if (route) navigate(route);
             }}
             className="lib-trow__artist"
           >

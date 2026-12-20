@@ -164,6 +164,7 @@ const QueueVirtualWindow = memo(function QueueVirtualWindow({
                   urn={item.urn}
                   title={item.title}
                   artist={item.artist}
+                  artistRoute={item.artistRoute}
                   coverRaw={item.coverRaw}
                   durationMs={item.durationMs}
                   rating={item.rating}

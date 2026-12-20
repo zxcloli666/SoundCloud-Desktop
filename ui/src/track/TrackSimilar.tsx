@@ -81,6 +81,14 @@ const SimilarTrackCard = memo(function SimilarTrackCard({
     void rpc('ui.track_play_similar_item', { cluster: clusterId, urn: item.urn }).catch(() => {});
   }, [clusterId, item.urn]);
 
+  const onTitleClick = useCallback(() => {
+    navigate(`/track/${encodeURIComponent(item.urn)}`);
+  }, [item.urn]);
+
+  const onSubtitleClick = useCallback(() => {
+    if (item.artistTarget) navigate(item.artistTarget);
+  }, [item.artistTarget]);
+
   const onEnter = useCallback(() => {
     void rpc('ui.track_hover', { urn: item.urn }).catch(() => {});
   }, [item.urn]);
@@ -99,7 +107,8 @@ const SimilarTrackCard = memo(function SimilarTrackCard({
       active={isCurrent}
       playing={isPlaying}
       onOpen={onPlay}
-      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+      onTitleClick={onTitleClick}
+      onSubtitleClick={item.artistTarget ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'track' })}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}

@@ -85,9 +85,20 @@ const RelatedTrackRow = memo(function RelatedTrackRow({
           {item.title}
         </button>
         <div className="tr-rel-row__sub">
-          <span data-ui="artist-name" className="tr-rel-row__artist">
-            {item.artist}
-          </span>
+          {item.artistTarget ? (
+            <button
+              type="button"
+              data-ui="artist-name"
+              className="tr-rel-row__artist tr-rel-row__artist--link"
+              onClick={() => navigate(item.artistTarget!)}
+            >
+              {item.artist}
+            </button>
+          ) : (
+            <span data-ui="artist-name" className="tr-rel-row__artist">
+              {item.artist}
+            </span>
+          )}
           <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
         </div>
       </div>

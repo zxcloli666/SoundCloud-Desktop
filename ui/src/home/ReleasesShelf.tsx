@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { openTrackMenu } from '../menu';
-import { Link } from '../router';
+import { Link, navigate } from '../router';
 import { openStar } from '../star';
 import {
   Avatar,
@@ -40,11 +40,25 @@ const BigReleaseCard = memo(function BigReleaseCard({
   const cover = imageProxyUrl(track?.artwork_url ?? track?.user.avatar_url, 't300x300');
   const title = track?.display.title || track?.title || '';
   const subtitle = track?.display.artistLine || track?.user.username || '';
+  const primaryArtistId = track?.enrichment?.primary_artist?.id?.trim();
+  const artistRoute = primaryArtistId
+    ? `/artist/${encodeURIComponent(primaryArtistId)}`
+    : track?.user.urn
+      ? `/user/${encodeURIComponent(track.user.urn)}`
+      : null;
   const age = formatRelativeAge(track?.created_at ?? track?.release_date);
 
   const onOpen = useCallback(() => {
     void rpc('ui.home_play_shelf', { shelf: 'releases', urn }).catch(() => {});
   }, [urn]);
+
+  const onTitleClick = useCallback(() => {
+    navigate(`/track/${encodeURIComponent(urn)}`);
+  }, [urn]);
+
+  const onSubtitleClick = useCallback(() => {
+    if (artistRoute) navigate(artistRoute);
+  }, [artistRoute]);
 
   return (
     <Card
@@ -59,6 +73,8 @@ const BigReleaseCard = memo(function BigReleaseCard({
       dimmed={heard && !active}
       glow={!heard}
       onOpen={onOpen}
+      onTitleClick={onTitleClick}
+      onSubtitleClick={artistRoute ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'home' })}
       topLeft={
         heard ? (

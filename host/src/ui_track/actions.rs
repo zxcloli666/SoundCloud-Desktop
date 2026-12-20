@@ -206,6 +206,11 @@ pub async fn play_similar_item(app: App, args: TrackPlaySimilarArgs) -> Result<b
     let Some(urn) = app.state::<TrackController>().current_urn() else {
         return Ok(false);
     };
+    let player = app.state::<Player>();
+    if player.now().track.as_deref() == Some(args.urn.as_str()) {
+        player.toggle();
+        return Ok(true);
+    }
     let key = ListKey::SimilarWave { urn };
     Ok(app
         .state::<Library>()

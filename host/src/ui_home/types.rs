@@ -47,6 +47,7 @@ pub struct HomeLayoutView {
 pub struct HomeWaveRow {
     pub urn: String,
     pub artist_id: Option<String>,
+    pub artist_route: Option<String>,
     pub title: String,
     pub subtitle: String,
     pub cover_raw: Option<String>,
@@ -92,6 +93,7 @@ pub struct HomeUpNextItem {
     pub queue_index: usize,
     pub title: String,
     pub artist: String,
+    pub artist_route: Option<String>,
     pub cover_raw: Option<String>,
     #[ts(type = "number")]
     pub duration_ms: u64,
@@ -123,6 +125,7 @@ pub struct HomeShelfItem {
     pub heard: bool,
     pub title: String,
     pub subtitle: String,
+    pub artist_route: Option<String>,
     pub cover_raw: Option<String>,
     pub age: Option<String>,
     pub target_id: Option<String>,

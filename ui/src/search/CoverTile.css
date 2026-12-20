@@ -136,7 +136,8 @@ html[data-perf="light"] .sr-tile__breath,
 
 .sr-tile:hover .sr-tile__cap,
 .sr-tile.is-active .sr-tile__cap,
-.sr-tile__hit:focus-visible .sr-tile__cap {
+.sr-tile__hit:focus-visible ~ .sr-tile__cap,
+.sr-tile:focus-within .sr-tile__cap {
   opacity: 1;
 }
 
@@ -161,6 +162,23 @@ html[data-perf="light"] .sr-tile__breath,
 .sr-tile__artist {
   font-size: 11px;
   color: rgb(255 255 255 / 0.65);
+}
+
+.sr-tile__artist--link {
+  pointer-events: auto;
+  max-width: 100%;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sr-tile__artist--link:hover {
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 .sr-tile__quote {

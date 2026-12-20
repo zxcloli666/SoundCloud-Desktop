@@ -208,6 +208,20 @@
   white-space: nowrap;
 }
 
+.tr-rel-row__artist--link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tr-rel-row__artist--link:hover {
+  color: rgb(var(--ink) / 0.88);
+  text-decoration: underline;
+}
+
 .tr-rel-row__right {
   display: flex;
   align-items: center;

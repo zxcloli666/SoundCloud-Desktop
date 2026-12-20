@@ -6,12 +6,12 @@ import { navigate } from '../router';
 export const OfflineRowSubtitle = memo(function OfflineRowSubtitle({
   urn,
   artist,
-  artistUrn,
+  artistRoute,
   forging,
 }: {
   urn: string;
   artist: string;
-  artistUrn: string | null;
+  artistRoute: string | null;
   forging: boolean;
 }) {
   const t = useT();
@@ -27,12 +27,8 @@ export const OfflineRowSubtitle = memo(function OfflineRowSubtitle({
   if (forging) return <p className="off-row__sub is-forging">{t('offRowForging')}</p>;
   return (
     <p className="off-row__sub">
-      {artistUrn ? (
-        <button
-          type="button"
-          onClick={() => navigate(`/user/${encodeURIComponent(artistUrn)}`)}
-          className="off-row__artist-btn"
-        >
+      {artistRoute ? (
+        <button type="button" onClick={() => navigate(artistRoute)} className="off-row__artist-btn">
           {artist}
         </button>
       ) : (

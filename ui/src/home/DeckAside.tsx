@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { ClusterId, HomeUpNextItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openTrackMenu } from '../menu';
+import { navigate } from '../router';
 import { formatTime, imageProxyUrl, TrackRating, TrackRow, VirtualList } from '../ui';
 import { DEFAULT_STATIONS, stationLabelKey } from './StationRow';
 import { StationList, type WaveTabSpec, WaveTabs } from './WavePane';
@@ -23,6 +24,10 @@ const UpNextRow = memo(function UpNextRow({
     void rpc('player.play_index', { index: item.queueIndex }).catch(() => {});
   }, [item.queueIndex]);
 
+  const onOpenArtist = useCallback(() => {
+    if (item.artistRoute) navigate(item.artistRoute);
+  }, [item.artistRoute]);
+
   const row = (
     <TrackRow
       dataUi="up-next-row"
@@ -33,6 +38,7 @@ const UpNextRow = memo(function UpNextRow({
       framed
       badge={<TrackRating rating={item.rating} hasVideo={item.hasVideo} />}
       onPlay={onPlay}
+      onSubtitleClick={item.artistRoute ? onOpenArtist : undefined}
       onContextMenu={(e) =>
         openTrackMenu(e, { urn: item.urn, surface: 'queue', queueIndex: item.queueIndex })
       }

@@ -199,6 +199,7 @@ pub fn build_track_item(entry: &OfflineEntry, forging: bool) -> OfflineTrackItem
         entry.track.user.username.clone()
     };
     let artist_urn = (!entry.track.user.urn.is_empty()).then(|| entry.track.user.urn.clone());
+    let artist_route = crate::ui_menu::track_meta::artist_route(&entry.track);
     let artwork_raw = entry
         .track
         .artwork_url
@@ -224,6 +225,7 @@ pub fn build_track_item(entry: &OfflineEntry, forging: bool) -> OfflineTrackItem
         title,
         artist,
         artist_urn,
+        artist_route,
         artwork_raw,
         rating,
         has_video,

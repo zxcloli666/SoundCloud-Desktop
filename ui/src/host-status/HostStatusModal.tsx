@@ -85,7 +85,7 @@ const HostStatusModalOpen = memo(function HostStatusModalOpen() {
           <CloseIcon size={14} />
         </button>
 
-        <div className="hs-head">
+        <div className="hst-head">
           <IconTile>
             {kind === 'reachable' ? (
               <span className="hs-icon--ok">
@@ -114,7 +114,7 @@ const HostStatusModalOpen = memo(function HostStatusModalOpen() {
           </div>
         </div>
 
-        <div className="hs-actions">
+        <div className="hst-actions">
           {!allDown && loggedIn && (
             <button type="button" onClick={goBuyStar} className="hs-btn-primary">
               <StarIcon size={14} filled />

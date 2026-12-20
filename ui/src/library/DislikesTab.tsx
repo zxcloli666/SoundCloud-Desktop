@@ -92,7 +92,12 @@ const DislikedTrackRow = memo(function DislikedTrackRow({
         <button
           type="button"
           data-ui="artist-name"
-          onClick={() => item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)}
+          onClick={() => {
+            const route =
+              item.artistRoute ??
+              (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+            if (route) navigate(route);
+          }}
           className="lib-hrow__artist"
         >
           {item.artist}

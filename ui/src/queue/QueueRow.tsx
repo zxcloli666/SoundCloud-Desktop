@@ -5,6 +5,7 @@ import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { RowLikeLeaf } from '../library/RowLikeLeaf';
 import { openTrackMenu } from '../menu';
+import { navigate } from '../router';
 import {
   CloseIcon,
   formatTime,
@@ -56,6 +57,7 @@ type QueueRowProps = {
   urn: string;
   title: string;
   artist: string;
+  artistRoute: string | null;
   coverRaw: string | null;
   durationMs: number;
   rating: TrackRatingData | null;
@@ -76,6 +78,7 @@ function sameQueueRowProps(a: QueueRowProps, b: QueueRowProps): boolean {
     a.urn === b.urn &&
     a.title === b.title &&
     a.artist === b.artist &&
+    a.artistRoute === b.artistRoute &&
     a.coverRaw === b.coverRaw &&
     a.durationMs === b.durationMs &&
     a.liked === b.liked &&
@@ -97,6 +100,7 @@ export const QueueRow = memo(function QueueRow({
   urn,
   title,
   artist,
+  artistRoute,
   coverRaw,
   durationMs,
   rating,
@@ -198,11 +202,24 @@ export const QueueRow = memo(function QueueRow({
           <span data-ui="track-title" className={isNow ? 'q-row__title is-now' : 'q-row__title'}>
             {title}
           </span>
-          {artist && (
-            <span data-ui="artist-name" className="q-row__artist">
-              {artist}
-            </span>
-          )}
+          {artist &&
+            (artistRoute ? (
+              <button
+                type="button"
+                data-ui="artist-name"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(artistRoute);
+                }}
+                className="q-row__artist q-row__artist--link"
+              >
+                {artist}
+              </button>
+            ) : (
+              <span data-ui="artist-name" className="q-row__artist">
+                {artist}
+              </span>
+            ))}
         </span>
 
         <TrackRating rating={rating} hasVideo={hasVideo} />

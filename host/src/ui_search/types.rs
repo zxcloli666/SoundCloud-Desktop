@@ -90,6 +90,7 @@ pub struct SearchTrackItem {
     pub title: String,
     pub artist: String,
     pub artist_urn: Option<String>,
+    pub artist_route: Option<String>,
     pub album_id: Option<String>,
     pub cover_raw: Option<String>,
     #[ts(type = "number")]
@@ -205,6 +206,7 @@ pub struct SearchMomentItem {
     pub title: String,
     pub artist: String,
     pub artist_urn: Option<String>,
+    pub artist_route: Option<String>,
     pub cover_raw: Option<String>,
     #[ts(type = "number")]
     pub duration_ms: u64,

@@ -104,6 +104,14 @@ const WaveTrackCard = memo(function WaveTrackCard({
     void rpc('ui.artist_hover', { urn: null }).catch(() => {});
   }, []);
 
+  const onTitleClick = useCallback(() => {
+    navigate(`/track/${encodeURIComponent(item.urn)}`);
+  }, [item.urn]);
+
+  const onSubtitleClick = useCallback(() => {
+    if (item.artistTarget) navigate(item.artistTarget);
+  }, [item.artistTarget]);
+
   return (
     <Card
       size="md"
@@ -114,7 +122,8 @@ const WaveTrackCard = memo(function WaveTrackCard({
       active={playState > 0}
       playing={playState === 2}
       onOpen={onPlay}
-      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+      onTitleClick={onTitleClick}
+      onSubtitleClick={item.artistTarget ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'collection' })}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}

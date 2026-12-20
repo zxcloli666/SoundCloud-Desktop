@@ -13,6 +13,35 @@ pub fn non_empty(value: Option<&str>) -> Option<String> {
     (!trimmed.is_empty()).then(|| trimmed.to_owned())
 }
 
+pub fn user_route(urn: Option<&str>) -> Option<String> {
+    let urn = non_empty(urn)?;
+    Some(format!("/user/{}", crate::ui_search::encode_uri(&urn)))
+}
+
+pub fn track_artist_route(v: &Value) -> Option<String> {
+    let primary_id = v.pointer("/enrichment/primary_artist/id").and_then(|raw| {
+        raw.as_str()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+            .or_else(|| raw.as_u64().map(|n| n.to_string()))
+    });
+    if let Some(id) = primary_id {
+        return Some(format!("/artist/{}", crate::ui_search::encode_uri(&id)));
+    }
+    user_route(v.pointer("/user/urn").and_then(Value::as_str))
+}
+
+pub fn current_track_urn(store: &Store) -> Option<String> {
+    store
+        .get(sc_player::NOW_KEY)?
+        .value
+        .get("track")?
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+}
+
 pub fn set_if_changed<T: PartialEq + Clone + Serialize + Send + Sync + 'static>(
     slice: &Slice<T>,
     next: T,
@@ -37,6 +66,18 @@ pub fn unique_keys(urns: &[String]) -> Vec<String> {
         .collect()
 }
 
+pub fn value_is_wanted(v: &Value) -> bool {
+    v.pointer("/enrichment/availability")
+        .and_then(Value::as_str)
+        .is_some_and(|a| a == "wanted")
+}
+
+pub fn track_is_wanted(store: &Store, urn: &str) -> bool {
+    store
+        .get(&format!("track:{urn}"))
+        .is_some_and(|s| value_is_wanted(&s.value))
+}
+
 pub fn read_collection_track(
     store: &Store,
     urn: &str,
@@ -51,6 +92,7 @@ pub fn read_collection_track(
             title: String::new(),
             artist: String::new(),
             artist_urn: None,
+            artist_route: None,
             album_id: None,
             cover_raw: None,
             duration_ms: 0,
@@ -72,6 +114,7 @@ pub fn read_collection_track(
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
+    let artist_route = track_artist_route(v);
     let album_id = v
         .pointer("/enrichment/album/id")
         .and_then(|raw| {
@@ -118,6 +161,7 @@ pub fn read_collection_track(
         title,
         artist,
         artist_urn,
+        artist_route,
         album_id,
         cover_raw,
         duration_ms,
@@ -181,5 +225,43 @@ pub fn build_like_view(
         urn: Some(urn.to_owned()),
         liked,
         count,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{track_artist_route, user_route, value_is_wanted};
+    use serde_json::json;
+
+    #[test]
+    fn track_artist_route_prefers_enrichment_primary_artist() {
+        let track = json!({
+            "enrichment": { "primary_artist": { "id": "artist/42" } },
+            "user": { "urn": "soundcloud:users:99" }
+        });
+        assert_eq!(track_artist_route(&track).as_deref(), Some("/artist/artist%2F42"));
+
+        let numeric = json!({
+            "enrichment": { "primary_artist": { "id": 777 } },
+            "user": { "urn": "soundcloud:users:99" }
+        });
+        assert_eq!(track_artist_route(&numeric).as_deref(), Some("/artist/777"));
+    }
+
+    #[test]
+    fn track_artist_route_falls_back_to_uploader_urn() {
+        let track = json!({ "user": { "urn": "soundcloud:users:99" } });
+        assert_eq!(
+            track_artist_route(&track).as_deref(),
+            Some("/user/soundcloud%3Ausers%3A99")
+        );
+        assert_eq!(user_route(Some("  ")), None);
+    }
+
+    #[test]
+    fn value_is_wanted_matches_enrichment_availability() {
+        assert!(value_is_wanted(&json!({ "enrichment": { "availability": "wanted" } })));
+        assert!(!value_is_wanted(&json!({ "enrichment": { "availability": "playable" } })));
+        assert!(!value_is_wanted(&json!({})));
     }
 }

@@ -3,6 +3,7 @@ use std::time::Duration;
 use sc_app::App;
 use sc_cache::Cache;
 use sc_library::{BLOCKED_KEY, BlockKind, BlockedArtist, Library, ListKey};
+use sc_player::Player;
 use sc_rpc::RpcError;
 use scd_settings::{DesktopSettings, DesktopSettingsHandle, PinnedArtist};
 
@@ -15,9 +16,9 @@ use super::build_tabs::active_list_key;
 use super::controller::UserController;
 use super::types::UserTabId;
 use super::watch::Dirty;
-use crate::ui_collection::helpers::non_empty;
+use crate::ui_collection::helpers::{current_track_urn, non_empty};
 use crate::ui_collection::save::preload_hover_track;
-use crate::ui_library::layout::{AuthSnap, read_slice};
+use crate::ui_library::layout::{AuthSnap, read_list, read_slice};
 use crate::ui_shell::{ToastTone, push_toast};
 
 pub async fn mount(app: App, args: UserMountArgs) -> Result<(), RpcError> {
@@ -238,6 +239,12 @@ pub async fn play_all(app: App, _: ()) -> Result<bool, RpcError> {
     } else {
         ListKey::UserPopular { urn }
     };
+    if let Some(cur) = current_track_urn(app.store())
+        && read_list(app.store(), &key).items.iter().any(|u| u == &cur)
+    {
+        app.state::<Player>().toggle();
+        return Ok(true);
+    }
     Ok(app
         .state::<Library>()
         .toggle_collection_play(&key, None, false)
@@ -249,6 +256,14 @@ pub async fn play_track(app: App, args: UserPlayTrackArgs) -> Result<bool, RpcEr
         return Ok(false);
     };
     let key = active_list_key(&urn, tab, &query);
+    let list = read_list(app.store(), &key);
+    let Some(clicked_urn) = list.items.get(args.index) else {
+        return Ok(false);
+    };
+    if current_track_urn(app.store()).as_deref() == Some(clicked_urn.as_str()) {
+        app.state::<Player>().toggle();
+        return Ok(true);
+    }
     Ok(app.state::<Library>().play_at(&key, None, args.index).await)
 }
 

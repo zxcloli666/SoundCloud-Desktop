@@ -21,6 +21,7 @@ export type TrackRowItem = Pick<
   | 'title'
   | 'artist'
   | 'artistUrn'
+  | 'artistRoute'
   | 'albumId'
   | 'coverRaw'
   | 'durationMs'
@@ -58,6 +59,7 @@ export function sameCollectionTrack(a: TrackRowItem, b: TrackRowItem): boolean {
       a.title === b.title &&
       a.artist === b.artist &&
       a.artistUrn === b.artistUrn &&
+      a.artistRoute === b.artistRoute &&
       a.albumId === b.albumId &&
       a.coverRaw === b.coverRaw &&
       a.durationMs === b.durationMs &&

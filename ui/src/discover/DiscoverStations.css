@@ -211,6 +211,25 @@
   text-overflow: ellipsis;
 }
 
+.st-cov-sub__link,
+.st-ar-name--link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.st-cov-sub__link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.st-ar-name--link:hover {
+  text-decoration: underline;
+}
+
 .st-ar-ava {
   width: 78px;
   height: 78px;

@@ -69,6 +69,7 @@ impl<'a> ListBuilder<'a> {
             urn: urn.clone(),
             title: meta.title,
             artist: meta.artist,
+            artist_route: meta.artist_route,
             cover_raw: meta.cover_raw,
             duration_ms: meta.duration_ms,
             rating: meta.rating,

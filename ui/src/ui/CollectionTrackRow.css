@@ -5,6 +5,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -29,6 +30,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
   border-radius: 999px;
   background: rgb(var(--ink) / 0.11);
   color: var(--ui-text);
@@ -201,6 +203,7 @@
   justify-content: center;
   width: 30px;
   height: 30px;
+  padding: 0;
   border: 0;
   border-radius: 9px;
   background: transparent;

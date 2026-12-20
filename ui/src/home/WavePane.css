@@ -38,8 +38,33 @@
   padding-right: 16px;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+.wv-strip[data-after] {
   mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 22px), transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 22px), transparent 100%);
+}
+
+.wv-strip[data-before] {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22px, #000 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22px, #000 100%);
+}
+
+.wv-strip[data-before][data-after] {
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 22px,
+    #000 calc(100% - 22px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 22px,
+    #000 calc(100% - 22px),
+    transparent 100%
+  );
 }
 
 .wv-strip::-webkit-scrollbar {

@@ -215,11 +215,19 @@ export const ShellRuntime = memo(function ShellRuntime() {
       if (mod || event.altKey) return;
 
       switch (code) {
-        case 'Space':
-          if (event.target instanceof HTMLButtonElement) return;
+        case 'Space': {
+          if (
+            event.target instanceof HTMLElement &&
+            event.target.closest('[data-ui="window-controls"]')
+          ) {
+            event.target.blur();
+          } else if (event.target instanceof HTMLButtonElement) {
+            return;
+          }
           event.preventDefault();
           void rpc('player.toggle').catch(() => {});
           break;
+        }
         case 'KeyK':
           event.preventDefault();
           void rpc('player.toggle').catch(() => {});
@@ -306,9 +314,20 @@ export const ShellRuntime = memo(function ShellRuntime() {
       }
     };
 
+    const clearWinCtrlFocus = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active.closest('[data-ui="window-controls"]')) {
+        active.blur();
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('blur', clearWinCtrlFocus);
+    window.addEventListener('focus', clearWinCtrlFocus);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('blur', clearWinCtrlFocus);
+      window.removeEventListener('focus', clearWinCtrlFocus);
     };
   }, []);
 
