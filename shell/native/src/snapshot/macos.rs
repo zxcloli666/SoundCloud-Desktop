@@ -1,11 +1,14 @@
-use std::ptr::null_mut;
+use std::ptr::{null, null_mut};
 
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, ProtocolObject};
 use objc2_app_kit::{NSImage, NSWindow, NSWindowOcclusionState, NSWindowOrderingMode};
-use objc2_core_foundation::{CFRetained, CGPoint, CGRect, CGSize};
-use objc2_core_graphics::{CGColor, CGImage};
+use objc2_core_foundation::{CFData, CFRetained, CGPoint, CGRect, CGSize};
+use objc2_core_graphics::{
+    CGBitmapInfo, CGColor, CGColorRenderingIntent, CGColorSpace, CGDataProvider, CGImage,
+    CGImageAlphaInfo, CGImageByteOrderInfo,
+};
 use objc2_foundation::{MainThreadMarker, NSError, NSNotificationCenter, NSObjectProtocol};
 use objc2_quartz_core::{CATransaction, kCAGravityResizeAspect};
 use objc2_web_kit::WKSnapshotConfiguration;
@@ -27,6 +30,41 @@ pub struct SnapshotImage {
 }
 
 impl SnapshotImage {
+    pub fn from_premul_rgba(rgba: &[u8], width: u32, height: u32, _scale: f64) -> Option<Self> {
+        let len = (width as usize)
+            .checked_mul(height as usize)?
+            .checked_mul(4)?;
+        if width == 0 || height == 0 || rgba.len() < len {
+            return None;
+        }
+        let data = CFData::from_bytes(&rgba[..len]);
+        let provider = CGDataProvider::with_cf_data(Some(&data))?;
+        let space = CGColorSpace::new_device_rgb()?;
+        let bitmap_info = CGBitmapInfo(
+            CGImageAlphaInfo::PremultipliedLast.0 | CGImageByteOrderInfo::Order32Big.0,
+        );
+        let cg_image = unsafe {
+            CGImage::new(
+                width as usize,
+                height as usize,
+                8,
+                32,
+                (width as usize) * 4,
+                Some(&space),
+                bitmap_info,
+                Some(&provider),
+                null(),
+                false,
+                CGColorRenderingIntent::RenderingIntentDefault,
+            )
+        }?;
+        Some(Self {
+            cg_image,
+            width,
+            height,
+        })
+    }
+
     pub fn dimensions(&self) -> (u32, u32) {
         (self.width, self.height)
     }
@@ -51,7 +89,7 @@ impl PlatformSnapshotLayer {
             .contentView()
             .map(|cv| cv.bounds())
             .unwrap_or_else(|| CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(1.0, 1.0)));
-        let view = SnapshotView::new(bounds, mtm);
+        let view = SnapshotView::new(bounds, proxy.clone(), mtm);
         let observers = register_observers(ns_window, proxy);
         let layer = Self {
             view,
@@ -107,12 +145,36 @@ impl PlatformSnapshotLayer {
 
     pub fn show_snapshot(&mut self, window: &Window, bg: (u8, u8, u8, u8)) {
         self.bg = bg;
+        self.view.set_interactive(false);
         let ns_window = ns_window_ref(window);
         let scale = ns_window.backingScaleFactor().max(1.0);
         CATransaction::begin();
         CATransaction::setDisableActions(true);
         self.apply_layer_style(scale);
         self.mount_overlay(ns_window);
+        CATransaction::commit();
+        CATransaction::flush();
+        ns_window.displayIfNeeded();
+    }
+
+    pub fn show_interactive_image(
+        &mut self,
+        window: &Window,
+        image: SnapshotImage,
+        bg: (u8, u8, u8, u8),
+    ) {
+        self.stored = Some(image);
+        self.bg = bg;
+        self.view.set_interactive(true);
+        let ns_window = ns_window_ref(window);
+        ns_window.setAcceptsMouseMovedEvents(true);
+        let scale = ns_window.backingScaleFactor().max(1.0);
+        CATransaction::begin();
+        CATransaction::setDisableActions(true);
+        self.apply_layer_style(scale);
+        if self.view.isHidden() || unsafe { self.view.superview() }.is_none() {
+            self.mount_overlay(ns_window);
+        }
         CATransaction::commit();
         CATransaction::flush();
         ns_window.displayIfNeeded();
@@ -130,6 +192,7 @@ impl PlatformSnapshotLayer {
     }
 
     pub fn swap_to_live(&mut self, window: &Window, webview: &WebView) {
+        self.view.set_interactive(false);
         CATransaction::begin();
         CATransaction::setDisableActions(true);
         self.view.setHidden(true);
@@ -146,6 +209,7 @@ impl PlatformSnapshotLayer {
     }
 
     pub fn clear_and_hide(&mut self, _window: &Window) {
+        self.view.set_interactive(false);
         CATransaction::begin();
         CATransaction::setDisableActions(true);
         self.view.setHidden(true);
@@ -207,6 +271,10 @@ impl PlatformSnapshotLayer {
 
     pub fn needs_unfocused_occlusion_poll(&self) -> bool {
         false
+    }
+
+    pub fn is_minimize_state_reliable(&self) -> bool {
+        true
     }
 
     fn mount_overlay(&self, ns_window: &NSWindow) {

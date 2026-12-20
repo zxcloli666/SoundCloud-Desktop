@@ -11,9 +11,16 @@ use wry::http::header::{HeaderName, HeaderValue};
 use wry::{DragDropEvent, NewWindowResponse, PageLoadEvent, WebContext, WebView, WebViewBuilder};
 
 #[cfg(target_os = "linux")]
+use gtk::prelude::WidgetExt;
+#[cfg(target_os = "linux")]
 use tao::platform::unix::WindowExtUnix;
 #[cfg(target_os = "linux")]
-use wry::WebViewBuilderExtUnix;
+use webkit2gtk::{
+    NetworkError, NetworkProxyMode, PolicyError, WebProcessTerminationReason,
+    WebViewExt as WebKitWebViewExt, WebsiteDataManagerExt,
+};
+#[cfg(target_os = "linux")]
+use wry::{WebViewBuilderExtUnix, WebViewExtUnix};
 
 #[cfg(windows)]
 use tao::dpi::PhysicalPosition;
@@ -114,7 +121,6 @@ pub fn build_main_webview(
     }
 
     let builder = WebViewBuilder::new_with_web_context(web_context)
-        .with_url_and_headers(url, headers)
         .with_background_color(rgba)
         .with_visible(true)
         .with_focused(opts.focused)
@@ -160,7 +166,45 @@ pub fn build_main_webview(
             }
         });
 
-    attach_main(builder, window, snapshot, opts.offscreen_restore)
+    #[cfg(target_os = "linux")]
+    {
+        let view = attach_main(builder, window, snapshot, opts.offscreen_restore)?;
+        configure_linux_main_webview(&view, proxy);
+        view.load_url_with_headers(url, headers)?;
+        Ok(view)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let builder = builder.with_url_and_headers(url, headers);
+        attach_main(builder, window, snapshot, opts.offscreen_restore)
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn configure_linux_main_webview(view: &WebView, proxy: &EventLoopProxy<UserEvent>) {
+    let wk = view.webview();
+    if let Some(wdm) = wk.website_data_manager() {
+        wdm.set_network_proxy_settings(NetworkProxyMode::NoProxy, None);
+    }
+    let fail_proxy = proxy.clone();
+    wk.connect_load_failed(move |_, event, uri, error| {
+        if error.matches(NetworkError::Cancelled)
+            || error.matches(PolicyError::FrameLoadInterruptedByPolicyChange)
+        {
+            return false;
+        }
+        tracing::error!(?event, uri, %error, "[MainWindow] linux webview load failed");
+        let _ = fail_proxy.send_event(UserEvent::MainLoadFailed(error.to_string()));
+        false
+    });
+    let term_proxy = proxy.clone();
+    wk.connect_web_process_terminated(move |_, reason| {
+        if matches!(reason, WebProcessTerminationReason::TerminatedByApi) {
+            return;
+        }
+        tracing::error!(?reason, "[MainWindow] linux webview process terminated");
+        let _ = term_proxy.send_event(UserEvent::MainProcessTerminated(format!("{reason:?}")));
+    });
 }
 
 #[cfg(windows)]
@@ -220,6 +264,7 @@ pub fn attach_standard(builder: WebViewBuilder<'_>, window: &Window) -> wry::Res
         let vbox = window
             .default_vbox()
             .ok_or(wry::Error::UnsupportedWindowHandle)?;
+        vbox.show();
         builder.build_gtk(vbox)
     }
     #[cfg(not(target_os = "linux"))]

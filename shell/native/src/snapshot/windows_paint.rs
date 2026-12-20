@@ -56,6 +56,31 @@ impl SnapshotImage {
         })
     }
 
+    pub fn from_premul_rgba(rgba: &[u8], width: u32, height: u32, _scale: f64) -> Option<Self> {
+        let len = (width as usize)
+            .checked_mul(height as usize)?
+            .checked_mul(4)?;
+        if width == 0 || height == 0 || rgba.len() < len {
+            return None;
+        }
+        let (bitmap, ptr) = create_top_down_dib(width, height)?;
+        let dst = unsafe { std::slice::from_raw_parts_mut(ptr, len) };
+        for (src_px, dst_px) in rgba[..len]
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(dst.as_chunks_mut::<4>().0.iter_mut())
+        {
+            *dst_px = [src_px[2], src_px[1], src_px[0], 255];
+        }
+        Some(Self {
+            bitmap,
+            bits: ptr as *const u8,
+            width,
+            height,
+        })
+    }
+
     pub fn dimensions(&self) -> (u32, u32) {
         (self.width, self.height)
     }

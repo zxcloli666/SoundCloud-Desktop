@@ -20,6 +20,9 @@ impl MainWindowHost {
         proxy: &EventLoopProxy<UserEvent>,
         runtime: &Handle,
     ) {
+        if self.load_error.is_active() {
+            return;
+        }
         if focused {
             self.stop_occlusion_poll();
             return;
@@ -40,6 +43,9 @@ impl MainWindowHost {
         proxy: &EventLoopProxy<UserEvent>,
         runtime: &Handle,
     ) {
+        if self.load_error.is_active() {
+            return;
+        }
         if self.is_window_not_hidden() && !self.window.is_minimized() && !self.window.is_focused() {
             self.begin_occluded_wait(proxy, runtime);
         }
@@ -52,6 +58,9 @@ impl MainWindowHost {
         proxy: &EventLoopProxy<UserEvent>,
         runtime: &Handle,
     ) {
+        if self.load_error.is_active() {
+            return;
+        }
         if self.is_window_not_hidden()
             && !self.window.is_minimized()
             && self.minimize.needs_restore_on_visible()
@@ -68,7 +77,8 @@ impl MainWindowHost {
         runtime: &Handle,
     ) {
         self.snapshot.clear_occlusion_recheck();
-        if !self.is_window_not_hidden() || self.window.is_minimized() {
+        if self.load_error.is_active() || !self.is_window_not_hidden() || self.window.is_minimized()
+        {
             return;
         }
         let occluded = !self.window.is_focused() && self.snapshot.is_occluded(&self.window);
