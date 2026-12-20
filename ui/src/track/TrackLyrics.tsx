@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { TrackLyricsTab } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import {
+  LyricsAlignButton,
   LyricsAttach,
   LyricsOffsetControl,
   PlainLyricsView,
@@ -71,6 +72,9 @@ export const TrackLyricsSection = memo(function TrackLyricsSection() {
         />
 
         <div className="tr-lyrics__tools">
+          {tab === 'lyrics' && entry && (
+            <LyricsAlignButton urn={urn} entry={entry} variant="compact" />
+          )}
           {tab === 'lyrics' && entry?.own && (
             <span data-ui="lyrics-own" className="tr-lyrics__badge">
               {t('trLyricsOwn')}

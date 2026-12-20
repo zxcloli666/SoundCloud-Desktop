@@ -1,3 +1,4 @@
+export { LyricsAlignButton } from './LyricsAlignButton';
 export { LyricsAttach } from './LyricsAttach';
 export { LyricsBar } from './LyricsBar';
 export { LyricsOffsetControl } from './LyricsOffsetControl';

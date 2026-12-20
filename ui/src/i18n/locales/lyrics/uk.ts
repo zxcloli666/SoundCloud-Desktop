@@ -29,4 +29,8 @@ export const lyricsUk = {
   kbLyricsLater: 'Текст пізніше на 0.5 с',
   lyTabLyrics: 'Текст',
   lyTabComments: 'Коментарі',
+  lySync: 'Синхронізувати',
+  lySyncQueued: 'У черзі...',
+  lySyncRateLimited: 'Забагато запитів. Спробуйте пізніше.',
+  lySyncFailed: 'Не вдалося синхронізувати текст',
 };

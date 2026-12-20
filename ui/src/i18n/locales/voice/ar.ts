@@ -69,6 +69,7 @@ export const voiceAr = {
   vxToolSetSetting: 'تغيير إعداد',
   vxToolAppIcon: 'تغيير أيقونة التطبيق',
   vxToolLyrics: 'الكلمات',
+  vxToolLyricsAlign: 'مزامنة الكلمات',
   vxToolQueueList: 'قائمة الانتظار',
   vxToolQueueClear: 'مسح قائمة الانتظار',
   vxToolListTracks: 'القوائم',

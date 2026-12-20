@@ -69,6 +69,7 @@ export const voiceRu = {
   vxToolSetSetting: 'Изменить настройку',
   vxToolAppIcon: 'Сменить иконку приложения',
   vxToolLyrics: 'Текст песни',
+  vxToolLyricsAlign: 'Синхронизация текста',
   vxToolQueueList: 'Очередь',
   vxToolQueueClear: 'Очистить очередь',
   vxToolListTracks: 'Списки',

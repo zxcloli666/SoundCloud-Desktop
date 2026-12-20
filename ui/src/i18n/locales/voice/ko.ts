@@ -69,6 +69,7 @@ export const voiceKo = {
   vxToolSetSetting: '설정 변경',
   vxToolAppIcon: '앱 아이콘 변경',
   vxToolLyrics: '가사',
+  vxToolLyricsAlign: '가사 싱크',
   vxToolQueueList: '대기열',
   vxToolQueueClear: '대기열 비우기',
   vxToolListTracks: '목록',

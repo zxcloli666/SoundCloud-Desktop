@@ -141,6 +141,73 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
         rig.run("lyrics", json!({ "open": true })).result,
         json!({ "ok": false, "reason": "nothing_playing" })
     );
+    assert_eq!(
+        rig.run("lyrics_align", json!({})).result,
+        json!({ "ok": false, "reason": "nothing_playing" })
+    );
+
+    rig.slices.now.set(json!({
+        "track": "local:tracks:99",
+        "playing": true,
+        "volume": 50,
+        "mutedVolume": 0,
+        "rate": 1.0
+    }));
+    assert_eq!(
+        rig.run("lyrics_align", json!({})).result,
+        json!({ "ok": false, "reason": "local_track" })
+    );
+
+    rig.slices.now.set(json!({
+        "track": "soundcloud:tracks:1",
+        "playing": true,
+        "volume": 50,
+        "mutedVolume": 0,
+        "rate": 1.0
+    }));
+    rig.slices.lyrics.set(
+        "soundcloud:tracks:1",
+        json!({ "status": "synced", "alignStatus": "synced", "alignRequesting": false }),
+    );
+    assert_eq!(
+        rig.run("lyrics_align", json!({})).result,
+        json!({ "ok": false, "reason": "already_synced" })
+    );
+
+    rig.slices.lyrics.set(
+        "soundcloud:tracks:1",
+        json!({ "status": "plain", "alignStatus": "unavailable", "alignRequesting": false }),
+    );
+    assert_eq!(
+        rig.run("lyrics_align", json!({})).result,
+        json!({ "ok": false, "reason": "unavailable" })
+    );
+
+    rig.slices.lyrics.set(
+        "soundcloud:tracks:1",
+        json!({ "status": "plain", "alignStatus": "queued", "alignRequesting": false }),
+    );
+    assert_eq!(
+        rig.run("lyrics_align", json!({})).result,
+        json!({ "ok": true, "queued": true })
+    );
+
+    rig.slices.lyrics.set(
+        "soundcloud:tracks:1",
+        json!({ "status": "plain", "alignStatus": "available", "alignRequesting": false }),
+    );
+    rig.clear_calls();
+    assert_eq!(
+        rig.run("lyrics_align", json!({})).result,
+        json!({ "ok": true })
+    );
+    assert_eq!(
+        rig.calls(),
+        vec![(
+            "lyrics.align".into(),
+            json!({ "urn": "soundcloud:tracks:1" })
+        )]
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

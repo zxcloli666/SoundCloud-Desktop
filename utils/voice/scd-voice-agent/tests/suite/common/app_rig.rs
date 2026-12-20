@@ -35,6 +35,7 @@ pub struct RigSlices {
     pub playlists: Family<Value>,
     pub reactions: Family<Value>,
     pub lists: Family<Value>,
+    pub lyrics: Family<Value>,
 }
 
 pub struct AppRig {
@@ -141,6 +142,7 @@ impl AppRig {
             playlists: builder.family("playlist:"),
             reactions: builder.family("reaction:"),
             lists: builder.family("list:"),
+            lyrics: builder.family("lyrics:"),
         };
         for n in 1..=3 {
             slices.tracks.set(

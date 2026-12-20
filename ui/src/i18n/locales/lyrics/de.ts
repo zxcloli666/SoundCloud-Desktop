@@ -29,4 +29,8 @@ export const lyricsDe = {
   kbLyricsLater: 'Songtext 0.5 Sek. später',
   lyTabLyrics: 'Songtext',
   lyTabComments: 'Kommentare',
+  lySync: 'Synchronisieren',
+  lySyncQueued: 'In Warteschlange...',
+  lySyncRateLimited: 'Zu viele Anfragen. Bitte später erneut versuchen.',
+  lySyncFailed: 'Songtext konnte nicht synchronisiert werden',
 };

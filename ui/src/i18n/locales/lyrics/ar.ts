@@ -29,4 +29,8 @@ export const lyricsAr = {
   kbLyricsLater: 'تأخير الكلمات 0.5 ث',
   lyTabLyrics: 'الكلمات',
   lyTabComments: 'التعليقات',
+  lySync: 'مزامنة',
+  lySyncQueued: 'في الانتظار...',
+  lySyncRateLimited: 'طلبات كثيرة جدا. حاول مرة أخرى لاحقا.',
+  lySyncFailed: 'تعذرت مزامنة الكلمات',
 } as const;

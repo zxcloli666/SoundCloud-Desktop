@@ -75,6 +75,7 @@ const TOOL_KEYS: Record<VoiceToolName, MessageKey> = {
   set_setting: 'vxToolSetSetting',
   app_icon: 'vxToolAppIcon',
   lyrics: 'vxToolLyrics',
+  lyrics_align: 'vxToolLyricsAlign',
   queue_list: 'vxToolQueueList',
   queue_clear: 'vxToolQueueClear',
   add_to_playlist: 'vxToolAddToPlaylist',

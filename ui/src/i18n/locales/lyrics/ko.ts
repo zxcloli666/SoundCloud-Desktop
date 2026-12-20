@@ -31,4 +31,8 @@ export const lyricsKo: Record<keyof typeof lyricsEn, string> = {
   kbLyricsLater: '가사 0.5초 늦추기',
   lyTabLyrics: '가사',
   lyTabComments: '댓글',
+  lySync: '싱크 맞추기',
+  lySyncQueued: '대기 중...',
+  lySyncRateLimited: '요청이 너무 많아요. 잠시 후 다시 시도하세요.',
+  lySyncFailed: '가사 싱크를 맞추지 못했어요',
 };

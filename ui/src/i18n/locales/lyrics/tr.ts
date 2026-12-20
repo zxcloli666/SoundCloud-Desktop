@@ -31,4 +31,8 @@ export const lyricsTr: Record<keyof typeof lyricsEn, string> = {
   kbLyricsLater: 'Sözler 0,5 sn geç',
   lyTabLyrics: 'Şarkı sözleri',
   lyTabComments: 'Yorumlar',
+  lySync: 'Eşitle',
+  lySyncQueued: 'Sırada...',
+  lySyncRateLimited: 'Çok fazla istek. Daha sonra tekrar deneyin.',
+  lySyncFailed: 'Sözler eşitlenemedi',
 };
