@@ -239,7 +239,10 @@ mod tests {
             "enrichment": { "primary_artist": { "id": "artist/42" } },
             "user": { "urn": "soundcloud:users:99" }
         });
-        assert_eq!(track_artist_route(&track).as_deref(), Some("/artist/artist%2F42"));
+        assert_eq!(
+            track_artist_route(&track).as_deref(),
+            Some("/artist/artist%2F42")
+        );
 
         let numeric = json!({
             "enrichment": { "primary_artist": { "id": 777 } },
@@ -260,8 +263,12 @@ mod tests {
 
     #[test]
     fn value_is_wanted_matches_enrichment_availability() {
-        assert!(value_is_wanted(&json!({ "enrichment": { "availability": "wanted" } })));
-        assert!(!value_is_wanted(&json!({ "enrichment": { "availability": "playable" } })));
+        assert!(value_is_wanted(
+            &json!({ "enrichment": { "availability": "wanted" } })
+        ));
+        assert!(!value_is_wanted(
+            &json!({ "enrichment": { "availability": "playable" } })
+        ));
         assert!(!value_is_wanted(&json!({})));
     }
 }
