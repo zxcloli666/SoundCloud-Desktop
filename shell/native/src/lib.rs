@@ -261,6 +261,7 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                         main_win.on_linux_process_terminated(detail, &host, &proxy, &rt_handle);
                     }
                 }
+                #[cfg(not(windows))]
                 UserEvent::LoadErrorInput(input) => {
                     if let Some(main_win) = &mut windows.main {
                         main_win.on_load_error_input(

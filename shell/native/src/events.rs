@@ -6,6 +6,7 @@ use scd_tray::TrayAnchor;
 use crate::load_error_scene::LoadDiagnosis;
 use crate::minimize::MinimizeEvent;
 use crate::pay_visit::OpenPayRequest;
+#[cfg(not(windows))]
 use crate::snapshot::OverlayInput;
 use crate::window_port::WindowCmd;
 
@@ -46,6 +47,7 @@ pub(crate) enum UserEvent {
     MainLoadFailed(String),
     #[cfg(target_os = "linux")]
     MainProcessTerminated(String),
+    #[cfg(not(windows))]
     LoadErrorInput(OverlayInput),
     BlurSettle(u64),
     ToggleMiniPlayer {

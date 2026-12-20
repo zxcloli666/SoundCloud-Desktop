@@ -44,12 +44,17 @@ impl SnapshotImage {
             for y in 0..height as usize {
                 let src_row = &rgba[y * row_bytes..(y + 1) * row_bytes];
                 let dst_row = &mut data[y * stride..y * stride + row_bytes];
-                for (src, dst) in src_row.chunks_exact(4).zip(dst_row.chunks_exact_mut(4)) {
+                for (src, dst) in src_row
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .zip(dst_row.as_chunks_mut::<4>().0.iter_mut())
+                {
                     let px = (u32::from(src[3]) << 24)
                         | (u32::from(src[0]) << 16)
                         | (u32::from(src[1]) << 8)
                         | u32::from(src[2]);
-                    dst.copy_from_slice(&px.to_ne_bytes());
+                    *dst = px.to_ne_bytes();
                 }
             }
         }
