@@ -76,6 +76,7 @@ export const starShopPt = {
   shopCustomStatusExhausted: 'Sem tentativas',
   shopCustomAttempts: 'Tentativa {used} de {max}',
   shopCustomRejectReason: 'Motivo: {reason}',
+  shopCustomReservedRole: 'Nomes de cargos do sistema não podem ser usados como tag.',
   shopCustomPreview: 'Prévia',
   shopEmptyCatalog: 'Nenhuma tag disponível ainda.',
   styleTab: 'Estilo',

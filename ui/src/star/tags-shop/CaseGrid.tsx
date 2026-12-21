@@ -1,9 +1,27 @@
-import { memo } from 'react';
-import type { PayMethod, ShopTagCase } from '../../core/gen/rpc';
+import { memo, useMemo } from 'react';
+import type { PayMethod, ShopTagCase, ShopTagCaseItem, TagRarity } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
 import { CustomTagPill } from '../../tags/UserTagBadge';
 import { CrownIcon, SparklesIcon } from '../../ui';
-import { formatCatalogPrice, formatTimeLeft } from './format';
+import { formatCatalogPrice, formatTimeLeft, RARITY_ORDER } from './format';
+import { useShopNow } from './useShopNow';
+import './tags-shop-catalog.css';
+
+function previewRank(item: ShopTagCaseItem): number {
+  if (item.reward_kind === 'custom_tag_slot') return -1;
+  return RARITY_ORDER[(item.rarity ?? 'common') as TagRarity];
+}
+
+function selectPreviewItems(items: ReadonlyArray<ShopTagCaseItem>): ShopTagCaseItem[] {
+  return [...items]
+    .sort(
+      (a, b) =>
+        previewRank(a) - previewRank(b) ||
+        a.effective_chance_bps - b.effective_chance_bps ||
+        a.weight - b.weight,
+    )
+    .slice(0, 4);
+}
 
 export const CaseGrid = memo(function CaseGrid({
   cases,
@@ -16,6 +34,8 @@ export const CaseGrid = memo(function CaseGrid({
 }) {
   const t = useT();
   const lang = useLang();
+  const hasCountdown = useMemo(() => cases.some((c) => c.ends_at != null), [cases]);
+  const nowMs = useShopNow(hasCountdown);
   if (cases.length === 0) return null;
 
   return (
@@ -32,9 +52,9 @@ export const CaseGrid = memo(function CaseGrid({
 
       <div className="ts-crate-grid">
         {cases.map((tagCase) => {
-          const timeLeft = formatTimeLeft(tagCase.ends_at, lang);
+          const timeLeft = formatTimeLeft(tagCase.ends_at, lang, nowMs);
           const priceLabel = formatCatalogPrice(tagCase, methods);
-          const previewItems = tagCase.items.slice(0, 4);
+          const previewItems = selectPreviewItems(tagCase.items);
           const metaParts: string[] = [];
           if (timeLeft) metaParts.push(timeLeft);
           if (tagCase.stock_limit != null && tagCase.remaining_stock != null) {

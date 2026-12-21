@@ -4,6 +4,8 @@ import { useLang, useT } from '../../i18n';
 import { CustomTagPill } from '../../tags/UserTagBadge';
 import { CheckIcon } from '../../ui';
 import { formatCatalogPrice, formatTimeLeft, rarityLabelKey, saleModeLabelKey } from './format';
+import { useShopNow } from './useShopNow';
+import './tags-shop-catalog.css';
 
 type FilterMode = 'all' | TagSaleMode;
 
@@ -23,6 +25,8 @@ export const SkuCatalogGrid = memo(function SkuCatalogGrid({
   const t = useT();
   const lang = useLang();
   const [filter, setFilter] = useState<FilterMode>('all');
+  const hasCountdown = useMemo(() => skus.some((sku) => sku.ends_at != null), [skus]);
+  const nowMs = useShopNow(hasCountdown);
 
   const presentModes = useMemo(
     () => MODES.filter((mode) => skus.some((sku) => sku.sale_mode === mode)),
@@ -66,7 +70,7 @@ export const SkuCatalogGrid = memo(function SkuCatalogGrid({
       ) : (
         <div className="ts-sku-grid">
           {visible.map((sku) => {
-            const timeLeft = formatTimeLeft(sku.ends_at, lang);
+            const timeLeft = formatTimeLeft(sku.ends_at, lang, nowMs);
             const priceLabel = formatCatalogPrice(sku, methods);
             const soldOut =
               sku.stock_limit != null && sku.remaining_stock != null && sku.remaining_stock <= 0;

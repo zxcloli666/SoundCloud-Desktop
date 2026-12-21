@@ -183,7 +183,6 @@ export const CustomTagPill = memo(function CustomTagPill({
       data-ui="user-tag"
       style={{ '--tag-c1': c1, '--tag-c2': c2 } as CSSProperties}
     >
-      <SparklesIcon size={iconSize} />
       <span>{label}</span>
     </span>
   );

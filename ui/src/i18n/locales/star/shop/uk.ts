@@ -77,6 +77,7 @@ export const starShopUk = {
   shopCustomStatusExhausted: 'Спроби закінчились',
   shopCustomAttempts: 'Спроба {used} з {max}',
   shopCustomRejectReason: 'Причина: {reason}',
+  shopCustomReservedRole: 'Системні ролі не можна використовувати як текст тегу.',
   shopCustomPreview: 'Превʼю',
   shopEmptyCatalog: 'Поки немає доступних тегів.',
   styleTab: 'Стиль',

@@ -112,7 +112,7 @@ const ConfirmStage = memo(function ConfirmStage({
   );
 });
 
-const PayStageBody = memo(function PayStageBody() {
+export const PayStageBody = memo(function PayStageBody() {
   const t = useT();
   const view = useSlice('pay.order', (o) => o);
   const [qrRefreshing, setQrRefreshing] = useState(false);
@@ -132,6 +132,7 @@ const PayStageBody = memo(function PayStageBody() {
     return (
       <StageLayout
         data-ui="star-pay-wait"
+        onChangeMethod={view.phase === 'creating' ? cancelOrder : undefined}
         visual={
           <StarOrb tone="wait">
             <RefreshIcon size={22} />
@@ -186,13 +187,16 @@ const PayStageBody = memo(function PayStageBody() {
     return (
       <StageLayout
         data-ui="star-pay-wait"
+        onChangeMethod={!action.charging ? cancelOrder : undefined}
         visual={
           <StarOrb tone="wait">
             <AccentSpinner />
           </StarOrb>
         }
         title={t(action.charging ? 'spBindCharging' : 'spStatusWaiting')}
-        aside={order ? <MethodBadge kind={order.method} linked size={28} /> : undefined}
+        aside={
+          order ? <MethodBadge kind={order.method} linked={action.charging} size={28} /> : undefined
+        }
       />
     );
   }

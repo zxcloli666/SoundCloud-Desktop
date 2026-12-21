@@ -77,6 +77,7 @@ export const starShopTr = {
   shopCustomStatusExhausted: 'Hak bitti',
   shopCustomAttempts: 'Deneme {used} / {max}',
   shopCustomRejectReason: 'Sebep: {reason}',
+  shopCustomReservedRole: 'Sistem rolü adları etiket olarak kullanılamaz.',
   shopCustomPreview: 'Önizleme',
   shopEmptyCatalog: 'Henüz kullanılabilir etiket yok.',
   styleTab: 'Stil',

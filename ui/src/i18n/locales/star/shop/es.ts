@@ -76,6 +76,7 @@ export const starShopEs = {
   shopCustomStatusExhausted: 'Sin intentos',
   shopCustomAttempts: 'Intento {used} de {max}',
   shopCustomRejectReason: 'Motivo: {reason}',
+  shopCustomReservedRole: 'No puedes usar nombres de roles del sistema como etiqueta.',
   shopCustomPreview: 'Vista previa',
   shopEmptyCatalog: 'Aún no hay etiquetas disponibles.',
   styleTab: 'Estilo',

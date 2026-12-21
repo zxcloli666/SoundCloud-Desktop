@@ -4,7 +4,7 @@ import type {
   NickStyleView,
   PayAura,
   PayAuraId,
-  ShopOrderView,
+  PayOrderSummary,
   TagShopPayload,
   UnlockedTagView,
 } from '../../core/gen/rpc';
@@ -16,6 +16,7 @@ import { ArrowRightIcon, CloseIcon, SparklesIcon } from '../../ui';
 import { CustomTagPanel } from '../tags-shop/CustomTagPanel';
 import { ShopCheckoutModal } from '../tags-shop/ShopCheckoutModal';
 import '../tags-shop/tags-shop.css';
+import '../tags-shop/tags-shop-ui.css';
 import { StylePreviewStage } from './StylePreviewStage';
 import './profile-style.css';
 
@@ -98,7 +99,7 @@ export const ProfileStyleView = memo(function ProfileStyleView({
   }, []);
 
   const handleCustomSlotGranted = useCallback(
-    (order: ShopOrderView) => {
+    (order: PayOrderSummary) => {
       setBuyingCustom(false);
       setRefreshKey((k) => k + 1);
       if (order.shop_result?.submission) {
