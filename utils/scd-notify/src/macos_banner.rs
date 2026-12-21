@@ -181,7 +181,10 @@ fn build_panel(
     token: u64,
     on_click: ClickCallback,
 ) -> Retained<NSPanel> {
-    let bounds = CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(BANNER_WIDTH, BANNER_HEIGHT));
+    let bounds = CGRect::new(
+        CGPoint::new(0.0, 0.0),
+        CGSize::new(BANNER_WIDTH, BANNER_HEIGHT),
+    );
     let style = NSWindowStyleMask::Borderless | NSWindowStyleMask::NonactivatingPanel;
     let panel = NSPanel::initWithContentRect_styleMask_backing_defer(
         NSPanel::alloc(mtm),
