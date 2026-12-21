@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
 use sc_app::Store;
-use sc_library::{ListKey, resolve_aura};
-use serde::Deserialize;
+use sc_library::{Album, AlbumArtist, ArtistStar, ListKey, resolve_aura};
 use serde_json::Value;
 
 use super::types::{
@@ -15,42 +14,11 @@ use crate::ui_library::layout::{ListSnap, read_list};
 
 const ROLE_ORDER: [&str; 4] = ["primary", "featured", "remixer", "producer"];
 
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct AlbumArtistSnap {
-    pub id: String,
-    pub name: String,
-    pub role: String,
-    pub avatar_url: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct AlbumSnap {
-    pub id: String,
-    pub title: String,
-    pub kind: String,
-    pub release_year: Option<u32>,
-    pub cover_url: Option<String>,
-    pub confidence: f64,
-    pub sc_playlist_urn: Option<String>,
-    pub primary_artist: Option<AlbumArtistSnap>,
-    pub artists: Vec<AlbumArtistSnap>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct StarSnap {
-    pub premium: bool,
-    pub aura_id: Option<String>,
-    pub custom_hex: Option<String>,
-}
-
 pub fn album_scope(id: &str) -> String {
     format!("album:{id}")
 }
 
-pub fn read_album(list: &ListSnap) -> Option<AlbumSnap> {
+pub fn read_album(list: &ListSnap) -> Option<Album> {
     let page = list.page.as_ref()?;
     if page.get("page").and_then(Value::as_str) != Some("album") {
         return None;
@@ -58,7 +26,7 @@ pub fn read_album(list: &ListSnap) -> Option<AlbumSnap> {
     serde_json::from_value(page.get("album")?.clone()).ok()
 }
 
-pub fn read_artist_star(store: &Store, artist_id: &str) -> Option<StarSnap> {
+pub fn read_artist_star(store: &Store, artist_id: &str) -> Option<ArtistStar> {
     let list = read_list(
         store,
         &ListKey::ArtistStar {
@@ -72,7 +40,7 @@ pub fn read_artist_star(store: &Store, artist_id: &str) -> Option<StarSnap> {
     serde_json::from_value(page.get("star")?.clone()).ok()
 }
 
-fn artist_item(a: &AlbumArtistSnap, role_override: Option<&str>) -> AlbumArtistItem {
+fn artist_item(a: &AlbumArtist, role_override: Option<&str>) -> AlbumArtistItem {
     AlbumArtistItem {
         id: a.id.clone(),
         name: a.name.clone(),
@@ -105,7 +73,7 @@ pub fn build_hero(
     store: &Store,
     id: &str,
     list: &ListSnap,
-    album: Option<&AlbumSnap>,
+    album: Option<&Album>,
     available_count: usize,
     total_count: usize,
     total_duration_ms: u64,
@@ -172,7 +140,7 @@ pub fn build_hero(
     }
 }
 
-pub fn build_cast(album: Option<&AlbumSnap>) -> AlbumCastView {
+pub fn build_cast(album: Option<&Album>) -> AlbumCastView {
     let Some(album) = album else {
         return AlbumCastView::default();
     };

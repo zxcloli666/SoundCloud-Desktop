@@ -49,13 +49,6 @@ pub fn read_user_extra(store: &Store, urn: &str) -> UserExtraSnap {
         .unwrap_or_default()
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-struct AuraSnap {
-    aura_id: Option<String>,
-    custom_hex: Option<String>,
-}
-
 fn read_user_aura(store: &Store, urn: &str) -> Option<Aura> {
     let list = read_list(
         store,
@@ -67,11 +60,7 @@ fn read_user_aura(store: &Store, urn: &str) -> Option<Aura> {
     if page.get("page").and_then(Value::as_str) != Some("aura") {
         return None;
     }
-    let snap: AuraSnap = serde_json::from_value(page.get("aura")?.clone()).ok()?;
-    Some(Aura {
-        aura_id: snap.aura_id,
-        custom_hex: snap.custom_hex,
-    })
+    serde_json::from_value(page.get("aura")?.clone()).ok()
 }
 
 pub fn liked_tracks_count(user: &UserProfile) -> Option<u32> {

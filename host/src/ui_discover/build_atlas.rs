@@ -40,13 +40,13 @@ pub(crate) fn build_atlas(
     let sum_list = read_list(store, &sum_key);
     let summary = sum_list.page.as_ref().and_then(|p| p.get("summary"));
     let artists_count = summary
-        .and_then(|s| s.get("artistsCount"))
+        .and_then(|s| s.get("artists_count"))
         .and_then(Value::as_u64);
     let albums_count = summary
-        .and_then(|s| s.get("albumsCount"))
+        .and_then(|s| s.get("albums_count"))
         .and_then(Value::as_u64);
     let fresh_count = summary
-        .and_then(|s| s.get("freshCount"))
+        .and_then(|s| s.get("fresh_count"))
         .and_then(Value::as_u64);
 
     let feed_list = read_list(store, &ListKey::DiscoverFeed);
