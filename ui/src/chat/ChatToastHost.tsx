@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { rpc, useSlice } from '../core';
 import type { ChatToast as ChatToastItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import {
   BellOffIcon,
   CloseIcon,
@@ -156,7 +157,13 @@ const ChatToastCard = memo(function ChatToastCard({
             <span
               style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}
             >
-              <span className="ch-row__title ch-row__title--fresh">{title}</span>
+              <span className="ch-row__title ch-row__title--fresh">
+                {!anonymous && conv?.kind === 'direct' && conv.peer ? (
+                  <StyledNick userId={conv.peer} name={title} compact />
+                ) : (
+                  title
+                )}
+              </span>
               {!anonymous && (
                 <span
                   className="ch-row__trunc"

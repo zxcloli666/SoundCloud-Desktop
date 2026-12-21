@@ -1,9 +1,9 @@
 import { memo } from 'react';
 import type { PayMethod, ShopTagCase } from '../../core/gen/rpc';
-import { useT } from '../../i18n';
+import { useLang, useT } from '../../i18n';
 import { CustomTagPill } from '../../tags/UserTagBadge';
 import { CrownIcon, SparklesIcon } from '../../ui';
-import { caseKindLabelKey, formatCatalogPrice, formatTimeLeft } from './format';
+import { formatCatalogPrice, formatTimeLeft } from './format';
 
 export const CaseGrid = memo(function CaseGrid({
   cases,
@@ -15,32 +15,46 @@ export const CaseGrid = memo(function CaseGrid({
   onSelect: (tagCase: ShopTagCase) => void;
 }) {
   const t = useT();
+  const lang = useLang();
   if (cases.length === 0) return null;
 
   return (
-    <section className="ts-section" data-ui="tag-shop-cases">
-      <div className="ts-section__head">
-        <div>
-          <h2 className="ts-section__title">
-            <SparklesIcon size={16} />
+    <section className="ts-block" data-ui="tag-shop-cases">
+      <div className="ts-block__head">
+        <div className="ts-block__left">
+          <h2 className="ts-block__title">
+            <SparklesIcon size={15} />
             <span>{t('shopCasesTitle')}</span>
           </h2>
-          <p className="ts-section__hint">{t('shopCasesHint')}</p>
+          <span className="ts-block__badge">{t('shopCasesHint')}</span>
         </div>
       </div>
 
-      <div className="ts-case-grid">
+      <div className="ts-crate-grid">
         {cases.map((tagCase) => {
-          const timeLeft = formatTimeLeft(tagCase.ends_at);
+          const timeLeft = formatTimeLeft(tagCase.ends_at, lang);
           const priceLabel = formatCatalogPrice(tagCase, methods);
           const previewItems = tagCase.items.slice(0, 4);
+          const metaParts: string[] = [];
+          if (timeLeft) metaParts.push(timeLeft);
+          if (tagCase.stock_limit != null && tagCase.remaining_stock != null) {
+            metaParts.push(`${tagCase.remaining_stock}/${tagCase.stock_limit}`);
+          }
 
           return (
-            <article key={tagCase.id} className={`ts-case-card ts-case-card--${tagCase.kind}`}>
-              <div className="ts-case-card__top">
-                <span className={`ts-kind-badge ts-kind-badge--${tagCase.kind}`}>
-                  {t(caseKindLabelKey(tagCase.kind))}
-                </span>
+            <article
+              key={tagCase.id}
+              className={`ts-crate ts-crate--${tagCase.kind}`}
+              onClick={() => onSelect(tagCase)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelect(tagCase);
+                }
+              }}
+            >
+              <div className="ts-crate__top">
+                <h3 className="ts-crate__title">{tagCase.name}</h3>
                 {tagCase.unowned_count === 0 ? (
                   <span className="ts-chip ts-chip--ok">{t('shopCaseCompleted')}</span>
                 ) : (
@@ -50,13 +64,10 @@ export const CaseGrid = memo(function CaseGrid({
                 )}
               </div>
 
-              <h3 className="ts-case-card__title">{tagCase.name}</h3>
-              {tagCase.description && <p className="ts-case-card__desc">{tagCase.description}</p>}
-
-              <div className="ts-case-card__pills">
+              <div className="ts-crate__stage">
                 {previewItems.map((item) =>
                   item.reward_kind === 'custom_tag_slot' ? (
-                    <span key={item.id} className="ts-jackpot-pill is-small">
+                    <span key={item.id} className="ts-jackpot">
                       <CrownIcon size={10} />
                       <span>{t('shopCaseJackpotLabel')}</span>
                     </span>
@@ -72,25 +83,20 @@ export const CaseGrid = memo(function CaseGrid({
                 )}
               </div>
 
-              {(timeLeft || tagCase.stock_limit != null) && (
-                <div className="ts-sku-card__meta">
-                  {timeLeft && <span>{t('shopEndsIn').replace('{time}', timeLeft)}</span>}
-                  {tagCase.stock_limit != null && tagCase.remaining_stock != null && (
-                    <span>
-                      {t('shopStockLeft')
-                        .replace('{left}', String(tagCase.remaining_stock))
-                        .replace('{total}', String(tagCase.stock_limit))}
-                    </span>
+              <div className="ts-crate__foot">
+                <div className="ts-crate__price-col">
+                  <span className="ts-price">{priceLabel}</span>
+                  {metaParts.length > 0 && (
+                    <span className="ts-meta-line">{metaParts.join(' · ')}</span>
                   )}
                 </div>
-              )}
-
-              <div className="ts-case-card__foot">
-                <span className="ts-price">{priceLabel}</span>
                 <button
                   type="button"
                   className="ts-btn ts-btn--primary"
-                  onClick={() => onSelect(tagCase)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelect(tagCase);
+                  }}
                 >
                   {t('shopOpenCase')}
                 </button>

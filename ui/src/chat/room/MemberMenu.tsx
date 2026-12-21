@@ -2,7 +2,9 @@ import { memo, useState } from 'react';
 import { rpc } from '../../core';
 import type { ChatRoomMemberPuckView, RoomStarState } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
 import { navigate } from '../../router';
+import { UserTagBadge } from '../../tags/UserTagBadge';
 import { Avatar, BanIcon, MicOffIcon, StarIcon, UserIcon } from '../../ui';
 import { openUserProfile } from '../format';
 import { ShieldCheckIcon, ShieldOffIcon, UserMinusIcon } from '../threadIcons';
@@ -33,7 +35,10 @@ export const MemberMenu = memo(function MemberMenu({
     <div role="menu" className="ch-rm-mmenu">
       <div className="ch-rm-mmenu__head">
         <Avatar src={member.avatarUrl} alt="" size={28} />
-        <span className="ch-rm-mmenu__name">{member.name}</span>
+        <span className="ch-rm-mmenu__name">
+          <StyledNick userId={member.userId} name={member.name} compact />
+        </span>
+        <UserTagBadge userId={member.userId} compact />
       </div>
       <div className="ch-rm-mmenu__sep" />
 

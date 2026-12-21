@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 const SIDEBAR: &[&str] = &[
-    "home", "moments", "search", "discover", "library", "chats", "offline",
+    "home", "moments", "search", "discover", "library", "chats", "style", "offline",
 ];
 const QUICK: &[&str] = &[
     "history",

@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { backdropPresetOf } from '../assets/backdrops';
 import type { TogetherOpenRoomItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import { Avatar, imageProxyUrl, LoaderIcon, SafeImg, StarIcon, UsersIcon } from '../ui';
 
 export const OpenRoomRow = memo(function OpenRoomRow({
@@ -59,7 +60,9 @@ export const OpenRoomRow = memo(function OpenRoomRow({
 
         <div className="tg-open-row__meta">
           <p className="tg-open-row__host">
-            <span className="tg-open-row__name">{room.title ?? room.hostName}</span>
+            <span className="tg-open-row__name">
+              {room.title ?? <StyledNick userId={room.hostId} name={room.hostName} compact />}
+            </span>
             {room.starHost && (
               <span className="tg-star-mark" title={t('tgStarHost')} aria-label={t('tgStarHost')}>
                 <StarIcon size={8} filled />

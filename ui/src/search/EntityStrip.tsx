@@ -3,6 +3,7 @@ import { rpc } from '../core';
 import type { SearchEntityChip } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openPlaylistMenu } from '../menu';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import { imageProxyUrl, PlayIcon, SafeImg, Shelf } from '../ui';
 import './EntityStrip.css';
@@ -61,7 +62,13 @@ const ChipItem = memo(function ChipItem({
       </button>
 
       <button type="button" className="sr-echip__open" onClick={onOpen}>
-        <span className="sr-echip__label">{item.label}</span>
+        <span className="sr-echip__label">
+          {item.kind === 'user' ? (
+            <StyledNick userId={item.id} name={item.label} compact />
+          ) : (
+            item.label
+          )}
+        </span>
         {item.sub && <span className="sr-echip__sub">{item.sub}</span>}
       </button>
     </div>

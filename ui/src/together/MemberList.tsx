@@ -2,6 +2,8 @@ import { memo, useCallback, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { TogetherMemberItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
+import { UserTagBadge } from '../tags/UserTagBadge';
 import { Avatar, BanIcon, CheckIcon, CrownIcon, LoaderIcon, MicOffIcon, ShieldIcon } from '../ui';
 
 const MUTE_MINUTES = [5, 15, 60] as const;
@@ -35,8 +37,9 @@ const MemberRow = memo(function MemberRow({
 
       <div className="tg-member__info">
         <span className={member.online ? 'tg-member__name' : 'tg-member__name is-away'}>
-          {member.name}
+          <StyledNick userId={member.userId} name={member.name} compact />
         </span>
+        <UserTagBadge userId={member.userId} compact />
         {member.role === 'host' && (
           <span className="tg-chip tg-chip--host">
             <CrownIcon size={9} />

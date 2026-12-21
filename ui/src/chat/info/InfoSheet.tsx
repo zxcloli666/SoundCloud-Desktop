@@ -2,6 +2,8 @@ import { memo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { ChatInfoTab, Invite } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
+import { UserTagBadge } from '../../tags/UserTagBadge';
 import { BellOffIcon, CloseIcon, CopyIcon, LinkIcon, Switch, TimerIcon, TrashIcon } from '../../ui';
 import { BackdropRow } from '../backdrop/BackdropRow';
 import { ConversationAvatar } from '../ConversationAvatar';
@@ -98,7 +100,14 @@ export const InfoSheet = memo(function InfoSheet({
           ) : (
             <ConversationAvatar kind={conv.kind} src={conv.avatar} name={title} size={64} />
           )}
-          <h3 className="ch-info__name">{title}</h3>
+          <h3 className="ch-info__name">
+            {conv.kind === 'direct' && conv.peer ? (
+              <StyledNick userId={conv.peer} name={title} compact />
+            ) : (
+              title
+            )}
+          </h3>
+          {conv.kind === 'direct' && conv.peer && <UserTagBadge userId={conv.peer} compact />}
           <p className="ch-info__sub">{subtitle}</p>
         </div>
 

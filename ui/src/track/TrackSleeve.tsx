@@ -4,6 +4,7 @@ import type { TrackRelatedItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { RowLikeLeaf } from '../library/RowLikeLeaf';
 import { openTrackMenu } from '../menu';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import { type SelectionKey, useRowSelect } from '../selection';
 import {
@@ -136,7 +137,9 @@ export const TrackSleeveSection = memo(function TrackSleeveSection() {
             alt={uploader.username}
             size={76}
           />
-          <strong className="tr-uploader__name">{uploader.username}</strong>
+          <strong className="tr-uploader__name">
+            <StyledNick userId={uploader.urn} name={uploader.username} compact />
+          </strong>
           {(uploader.followersCount != null || uploader.trackCount != null) && (
             <span className="tr-uploader__stats">
               {uploader.followersCount != null &&

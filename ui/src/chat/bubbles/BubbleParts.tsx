@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useSlice } from '../../core';
 import type { ChatReply, ChatTick } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
 import {
   CheckCheckIcon,
   CheckIcon,
@@ -48,7 +49,9 @@ export const ReplyQuote = memo(function ReplyQuote({
       className="ch-reply-quote"
       style={colorSeed ? { borderLeftColor: senderColor(colorSeed) } : undefined}
     >
-      <span className="ch-reply-quote__author">{authorName}</span>
+      <span className="ch-reply-quote__author">
+        {lookupAuthor ? <StyledNick userId={lookupAuthor} name={authorName} compact /> : authorName}
+      </span>
       <span className="ch-reply-quote__snippet">{snippet}</span>
     </button>
   );

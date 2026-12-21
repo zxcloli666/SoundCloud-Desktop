@@ -127,13 +127,23 @@ export function useCanGoForward(): boolean {
 }
 
 export function useIsRouteActive(to: string, exact = false): boolean {
-  const target = normalizePathname(to);
+  const qIndex = to.indexOf('?');
+  const target = normalizePathname(qIndex >= 0 ? to.slice(0, qIndex) : to);
+  const expectedQuery = qIndex >= 0 ? to.slice(qIndex + 1).split('#')[0] : null;
   return useSyncExternalStore(
     subscribe,
-    () =>
-      exact
+    () => {
+      const pathMatch = exact
         ? state.pathname === target
-        : state.pathname === target || state.pathname.startsWith(`${target}/`),
+        : state.pathname === target || state.pathname.startsWith(`${target}/`);
+      if (!pathMatch || !expectedQuery) return pathMatch;
+      const cur = new URLSearchParams(state.search);
+      const req = new URLSearchParams(expectedQuery);
+      for (const [key, val] of req) {
+        if (cur.get(key) !== val) return false;
+      }
+      return true;
+    },
     () => false,
   );
 }

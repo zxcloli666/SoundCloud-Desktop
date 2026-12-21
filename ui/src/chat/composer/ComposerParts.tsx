@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { ChatLink, ChatMention, ComposeMode, Embed } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
 import { Avatar, CloseIcon, PencilIcon, ReplyIcon } from '../../ui';
 import { EmbedCard } from '../embeds/EmbedCard';
 
@@ -41,9 +42,13 @@ export const ComposerContext = memo(function ComposerContext({
       </span>
       <div className="ch-comp__ctx-copy">
         <span className="ch-comp__ctx-title">
-          {mode === 'edit'
-            ? t('chThCompEditing')
-            : msg?.webhook?.name || author?.name || t('chThReplyMissing')}
+          {mode === 'edit' ? (
+            t('chThCompEditing')
+          ) : authorId && author?.name ? (
+            <StyledNick userId={authorId} name={author.name} compact />
+          ) : (
+            msg?.webhook?.name || author?.name || t('chThReplyMissing')
+          )}
         </span>
         {snippet && <span className="ch-comp__ctx-sub">{snippet}</span>}
       </div>
@@ -142,7 +147,9 @@ export const MentionPopup = memo(function MentionPopup({
           className={idx === activeIdx ? 'ch-mention-pop__row is-active' : 'ch-mention-pop__row'}
         >
           <Avatar src={user.avatarUrl} alt={user.name} size={24} />
-          <span className="ch-mention-pop__name">{user.name}</span>
+          <span className="ch-mention-pop__name">
+            <StyledNick userId={user.id} name={user.name} compact />
+          </span>
         </button>
       ))}
     </div>

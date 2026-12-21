@@ -1,25 +1,34 @@
-import { type ChangeEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { CustomFontMetaView, NickStyleView } from '../core/gen/rpc';
+import { type MessageKey, useT } from '../i18n';
 import { openStar } from '../star';
-import { Button, LockIcon, SparklesIcon, TrashIcon, UploadIcon } from '../ui';
+import { LockIcon, PlusIcon, SparklesIcon, TypeIcon } from '../ui';
+import { NickCustomFonts } from './NickCustomFonts';
 import { PRESET_NICK_FONTS, useNickCss, useNickStyle } from './useNickStyle';
 import './NickStyleEditor.css';
 
 const GRADIENT_PRESETS: ReadonlyArray<{
-  label: string;
+  key: MessageKey;
   colors: string[];
   glow?: string;
 }> = [
-  { label: 'Без градиента', colors: [] },
-  { label: 'Неон', colors: ['#00f5d4', '#ff2a85', '#7b2cbf'], glow: '#ff2a85' },
-  { label: 'Кибер', colors: ['#38bdf8', '#a855f7', '#ec4899'], glow: '#a855f7' },
-  { label: 'Пламя', colors: ['#ff4d4d', '#f97316', '#facc15'], glow: '#f97316' },
-  { label: 'Токсик', colors: ['#22c55e', '#10b981', '#a3e635'], glow: '#22c55e' },
-  { label: 'Закат', colors: ['#f43f5e', '#fb923c', '#fde047'] },
+  { key: 'nickGradNone', colors: [] },
+  { key: 'nickGradNeon', colors: ['#00f5d4', '#ff2a85', '#7b2cbf'], glow: '#ff2a85' },
+  { key: 'nickGradCyber', colors: ['#38bdf8', '#a855f7', '#ec4899'], glow: '#a855f7' },
+  { key: 'nickGradFlame', colors: ['#ff4d4d', '#f97316', '#facc15'], glow: '#f97316' },
+  { key: 'nickGradToxic', colors: ['#22c55e', '#10b981', '#a3e635'], glow: '#22c55e' },
+  { key: 'nickGradSunset', colors: ['#f43f5e', '#fb923c', '#fde047'] },
 ];
 
-export const NickStyleEditor = memo(function NickStyleEditor() {
+export const NickStyleEditor = memo(function NickStyleEditor({
+  hidePreview = false,
+  onPreviewChange,
+}: {
+  hidePreview?: boolean;
+  onPreviewChange?: (draft: NickStyleView) => void;
+}) {
+  const t = useT();
   const user = useSlice('auth.session', (s) => s?.user ?? null);
   const isPremium = useSlice('auth.session', (s) => s?.premium ?? false);
   const subPremium = useSlice('pay.subscription', (s) => s?.premium ?? false);
@@ -39,7 +48,6 @@ export const NickStyleEditor = memo(function NickStyleEditor() {
   const [uploadName, setUploadName] = useState('');
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!current) return;
@@ -54,16 +62,12 @@ export const NickStyleEditor = memo(function NickStyleEditor() {
     setGlowIntensity(current.glowIntensity);
   }, [current]);
 
-  const loadFonts = useCallback(() => {
+  useEffect(() => {
     if (!hasStar) return;
     void rpc('ui.nick_fonts_list')
       .then((list) => setMyFonts(list))
       .catch(() => {});
   }, [hasStar]);
-
-  useEffect(() => {
-    loadFonts();
-  }, [loadFonts]);
 
   const previewModel = useMemo<NickStyleView>(
     () => ({
@@ -80,28 +84,13 @@ export const NickStyleEditor = memo(function NickStyleEditor() {
     [user?.urn, fontKind, fontId, current, colors, angle, speed, glowColor, glowIntensity],
   );
 
-  const previewStyle = useNickCss(previewModel);
+  useEffect(() => {
+    onPreviewChange?.(previewModel);
+  }, [onPreviewChange, previewModel]);
 
-  if (!hasStar) {
-    return (
-      <div className="nick-ed">
-        <div className="nick-ed__preview">
-          <span className="nick-ed__preview-name">{user?.username ?? 'STAR Nickname'}</span>
-        </div>
-        <div className="nick-ed__footer">
-          <span className="nick-ed__status">
-            <LockIcon size={13} /> Кастомизация шрифта, переливашки и неона доступна с подпиской
-            STAR.
-          </span>
-          <Button variant="primary" size="sm" onClick={() => openStar()}>
-            <SparklesIcon size={13} /> Открыть STAR
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const previewStyle = useNickCss(hidePreview ? null : previewModel);
 
-  const handleSave = () => {
+  const handleSave = useCallback(() => {
     setBusy(true);
     setStatusMsg(null);
     void rpc('ui.nick_style_save', {
@@ -113,12 +102,12 @@ export const NickStyleEditor = memo(function NickStyleEditor() {
       glowColor: glowIntensity > 0 ? glowColor : null,
       glowIntensity,
     })
-      .then(() => setStatusMsg('Стиль ника сохранён'))
-      .catch((err) => setStatusMsg(err instanceof Error ? err.message : 'Ошибка сохранения'))
+      .then(() => setStatusMsg(t('nickSaved')))
+      .catch((err) => setStatusMsg(err instanceof Error ? err.message : t('nickSaveError')))
       .finally(() => setBusy(false));
-  };
+  }, [fontKind, fontId, colors, angle, speed, glowColor, glowIntensity, t]);
 
-  const handleReset = () => {
+  const handleReset = useCallback(() => {
     setBusy(true);
     setStatusMsg(null);
     void rpc('ui.nick_style_reset')
@@ -129,282 +118,301 @@ export const NickStyleEditor = memo(function NickStyleEditor() {
         setAngle(120);
         setSpeed(4);
         setGlowIntensity(0);
-        setStatusMsg('Стиль сброшен');
+        setStatusMsg(t('nickResetDone'));
       })
-      .catch(() => setStatusMsg('Не удалось сбросить стиль'))
+      .catch(() => setStatusMsg(t('nickResetError')))
       .finally(() => setBusy(false));
-  };
+  }, [t]);
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    if (file.size > 350 * 1024) {
-      setStatusMsg('Файл шрифта больше 350 КБ');
-      return;
-    }
-    const name = uploadName.trim() || file.name.replace(/\.(woff2|ttf|otf)$/i, '').slice(0, 40);
-    setBusy(true);
-    setStatusMsg('Проверяем и загружаем шрифт...');
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      const b64 = result.includes(',') ? result.split(',')[1]! : result;
-      void rpc('ui.nick_font_upload', { name, dataBase64: b64 })
-        .then((meta) => {
-          setUploadName('');
-          setMyFonts((prev) => [meta, ...prev]);
-          setFontKind('custom');
-          setFontId(meta.id);
-          setStatusMsg('Шрифт отправлен на модерацию. После одобрения его увидят все.');
+  const handleFilePick = useCallback(
+    (file: File) => {
+      if (file.size > 350 * 1024) {
+        setStatusMsg(t('nickFontTooBig'));
+        return;
+      }
+      const name = uploadName.trim() || file.name.replace(/\.(woff2|ttf|otf)$/i, '').slice(0, 40);
+      setBusy(true);
+      setStatusMsg(t('nickFontUploading'));
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = typeof reader.result === 'string' ? reader.result : '';
+        const b64 = result.includes(',') ? result.split(',')[1]! : result;
+        void rpc('ui.nick_font_upload', { name, dataBase64: b64 })
+          .then((meta) => {
+            setUploadName('');
+            setMyFonts((prev) => [meta, ...prev]);
+            setFontKind('custom');
+            setFontId(meta.id);
+            setStatusMsg(t('nickFontSent'));
+          })
+          .catch((err) => setStatusMsg(err instanceof Error ? err.message : t('nickFontFailed')))
+          .finally(() => setBusy(false));
+      };
+      reader.readAsDataURL(file);
+    },
+    [uploadName, t],
+  );
+
+  const handleDeleteFont = useCallback(
+    (id: string) => {
+      void rpc('ui.nick_font_delete', { id })
+        .then(() => {
+          setMyFonts((prev) => prev.filter((f) => f.id !== id));
+          if (fontKind === 'custom' && fontId === id) {
+            setFontKind('default');
+            setFontId(null);
+          }
         })
-        .catch((err) =>
-          setStatusMsg(err instanceof Error ? err.message : 'Шрифт не прошёл проверку'),
-        )
-        .finally(() => setBusy(false));
-    };
-    reader.readAsDataURL(file);
-  };
+        .catch(() => {});
+    },
+    [fontKind, fontId],
+  );
 
-  const handleDeleteFont = (id: string) => {
-    void rpc('ui.nick_font_delete', { id })
-      .then(() => {
-        setMyFonts((prev) => prev.filter((f) => f.id !== id));
-        if (fontKind === 'custom' && fontId === id) {
-          setFontKind('default');
-          setFontId(null);
-        }
-      })
-      .catch(() => {});
-  };
-
-  return (
-    <div className="nick-ed">
-      <div className="nick-ed__preview">
-        <span className="nick-ed__preview-name" style={previewStyle}>
-          {user?.username ?? 'STAR Nickname'}
-        </span>
-      </div>
-
-      <div>
-        <div className="nick-ed__section-title">Шрифт ника</div>
-        <div className="nick-ed__font-grid">
+  if (!hasStar) {
+    return (
+      <section className="nick-ed nick-ed--locked" data-ui="nick-style-editor">
+        <div className="nick-ed__head">
+          <h2 className="nick-ed__title">
+            <TypeIcon size={15} />
+            <span>{t('nickTitle')}</span>
+          </h2>
           <button
             type="button"
-            className="nick-ed__font-btn"
-            data-active={fontKind === 'default'}
-            onClick={() => {
-              setFontKind('default');
-              setFontId(null);
-            }}
+            className="nick-ed__save-btn"
+            onClick={() => openStar({ intent: 'buy' })}
           >
-            <span className="nick-ed__font-sample">Обычный</span>
-            <span className="nick-ed__font-tag">Системный</span>
+            <SparklesIcon size={12} />
+            <span>{t('nickOpenStar')}</span>
           </button>
-          {PRESET_NICK_FONTS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className="nick-ed__font-btn"
-              data-active={fontKind === 'preset' && fontId === f.id}
-              onClick={() => {
-                setFontKind('preset');
-                setFontId(f.id);
-              }}
-            >
-              <span className="nick-ed__font-sample" style={{ fontFamily: f.family }}>
-                {f.label}
-              </span>
-              <span className="nick-ed__font-tag">{f.tag}</span>
-            </button>
-          ))}
+        </div>
+        <div className="nick-ed__lock-row">
+          <LockIcon size={13} />
+          <span>{t('nickStarLocked')}</span>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="nick-ed" data-ui="nick-style-editor">
+      <div className="nick-ed__head">
+        <h2 className="nick-ed__title">
+          <TypeIcon size={15} />
+          <span>{t('nickTitle')}</span>
+        </h2>
+        <div className="nick-ed__head-acts">
+          {statusMsg && <span className="nick-ed__status">{statusMsg}</span>}
+          <button type="button" className="nick-ed__act-btn" disabled={busy} onClick={handleReset}>
+            {t('nickReset')}
+          </button>
+          <button type="button" className="nick-ed__save-btn" disabled={busy} onClick={handleSave}>
+            {t('nickSave')}
+          </button>
         </div>
       </div>
 
-      <div>
-        <div className="nick-ed__section-title">
-          Свой шрифт (.woff2 / .ttf / .otf до 350 КБ, с модерацией)
+      {!hidePreview && (
+        <div className="nick-ed__preview">
+          <span className="nick-ed__preview-name" style={previewStyle}>
+            {user?.username ?? 'STAR Nickname'}
+          </span>
         </div>
-        <div className="nick-ed__custom-fonts">
-          <div className="nick-ed__upload-row">
-            <input
-              type="text"
-              className="nick-ed__name-input"
-              placeholder="Название шрифта"
-              maxLength={40}
-              value={uploadName}
-              onChange={(e) => setUploadName(e.target.value)}
-            />
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".woff2,.ttf,.otf"
-              style={{ display: 'none' }}
-              onChange={handleFileChange}
-            />
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={busy}
-              onClick={() => fileRef.current?.click()}
+      )}
+
+      <div className="nick-ed__grid">
+        <div className="nick-ed__col">
+          <div className="nick-ed__label">{t('nickFontTitle')}</div>
+          <div className="nick-ed__font-grid">
+            <button
+              type="button"
+              className="nick-ed__font-btn"
+              data-active={fontKind === 'default'}
+              onClick={() => {
+                setFontKind('default');
+                setFontId(null);
+              }}
             >
-              <UploadIcon size={13} /> Загрузить шрифт
-            </Button>
-          </div>
-          {myFonts.map((f) => (
-            <div key={f.id} className="nick-ed__custom-item">
+              <span className="nick-ed__font-sample">{t('nickFontDefault')}</span>
+              <span className="nick-ed__font-tag">{t('nickFontSystem')}</span>
+            </button>
+            {PRESET_NICK_FONTS.map((f) => (
               <button
+                key={f.id}
                 type="button"
-                className="nick-ed__preset-btn"
-                style={{
-                  borderColor:
-                    fontKind === 'custom' && fontId === f.id ? 'var(--accent, #ff5500)' : undefined,
-                }}
-                disabled={f.status === 'rejected'}
+                className="nick-ed__font-btn"
+                data-active={fontKind === 'preset' && fontId === f.id}
                 onClick={() => {
-                  setFontKind('custom');
+                  setFontKind('preset');
                   setFontId(f.id);
                 }}
               >
-                <span>{f.name}</span>
-                <span className="nick-ed__font-tag">
-                  {f.status === 'approved'
-                    ? 'Одобрен'
-                    : f.status === 'rejected'
-                      ? `Отклонён${f.rejectReason ? `: ${f.rejectReason}` : ''}`
-                      : 'На проверке'}
+                <span className="nick-ed__font-sample" style={{ fontFamily: f.family }}>
+                  {f.label}
                 </span>
+                <span className="nick-ed__font-tag">{f.tag}</span>
               </button>
-              <Button variant="ghost" size="xs" onClick={() => handleDeleteFont(f.id)}>
-                <TrashIcon size={13} />
-              </Button>
-            </div>
-          ))}
-        </div>
-      </div>
+            ))}
+          </div>
 
-      <div>
-        <div className="nick-ed__section-title">Переливающийся градиент и неон</div>
-        <div className="nick-ed__presets">
-          {GRADIENT_PRESETS.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              className="nick-ed__preset-btn"
-              onClick={() => {
-                setColors(p.colors);
-                if (p.glow) {
-                  setGlowColor(p.glow);
-                  setGlowIntensity(1);
-                } else if (p.colors.length === 0) {
-                  setGlowIntensity(0);
-                }
-              }}
-            >
-              {p.colors.length >= 2 && (
-                <span
-                  className="nick-ed__swatch"
-                  style={{ background: `linear-gradient(120deg, ${p.colors.join(', ')})` }}
+          <NickCustomFonts
+            fonts={myFonts}
+            activeFontId={fontKind === 'custom' ? fontId : null}
+            uploadName={uploadName}
+            busy={busy}
+            onUploadNameChange={setUploadName}
+            onFilePick={handleFilePick}
+            onSelectFont={(id) => {
+              setFontKind('custom');
+              setFontId(id);
+            }}
+            onDeleteFont={handleDeleteFont}
+          />
+        </div>
+
+        <div className="nick-ed__col">
+          <div className="nick-ed__label">{t('nickEffectsTitle')}</div>
+          <div className="nick-ed__presets">
+            {GRADIENT_PRESETS.map((p) => {
+              const isSelected =
+                p.colors.length === colors.length && p.colors.every((c, i) => c === colors[i]);
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  className={isSelected ? 'nick-ed__preset-btn is-active' : 'nick-ed__preset-btn'}
+                  onClick={() => {
+                    setColors(p.colors);
+                    if (p.glow) {
+                      setGlowColor(p.glow);
+                      setGlowIntensity(1);
+                    } else if (p.colors.length === 0) {
+                      setGlowIntensity(0);
+                    }
+                  }}
+                >
+                  {p.colors.length >= 2 && (
+                    <span
+                      className="nick-ed__swatch"
+                      style={{ background: `linear-gradient(120deg, ${p.colors.join(', ')})` }}
+                    />
+                  )}
+                  <span>{t(p.key)}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="nick-ed__colors">
+            {colors.map((c, idx) => (
+              <label key={idx} className="nick-ed__color-chip">
+                <input
+                  type="color"
+                  value={c}
+                  onChange={(e) => {
+                    const next = [...colors];
+                    next[idx] = e.target.value;
+                    setColors(next);
+                  }}
                 />
-              )}
-              <span>{p.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="nick-ed__colors">
-        {colors.map((c, idx) => (
-          <label key={idx} className="nick-ed__color-chip">
-            <input
-              type="color"
-              value={c}
-              onChange={(e) => {
-                const next = [...colors];
-                next[idx] = e.target.value;
-                setColors(next);
-              }}
-            />
-            {colors.length > 2 && (
+                {colors.length > 2 && (
+                  <button
+                    type="button"
+                    className="nick-ed__color-x"
+                    onClick={() => setColors(colors.filter((_, i) => i !== idx))}
+                  >
+                    ×
+                  </button>
+                )}
+              </label>
+            ))}
+            {colors.length === 0 ? (
               <button
                 type="button"
-                className="nick-ed__font-tag"
-                onClick={() => setColors(colors.filter((_, i) => i !== idx))}
+                className="nick-ed__add-btn"
+                onClick={() => setColors(['#00f5d4', '#ff2a85'])}
               >
-                ×
+                <PlusIcon size={11} />
+                <span>{t('nickCustomColors')}</span>
               </button>
-            )}
-          </label>
-        ))}
-        {colors.length === 0 ? (
-          <Button variant="ghost" size="xs" onClick={() => setColors(['#00f5d4', '#ff2a85'])}>
-            + Свои цвета
-          </Button>
-        ) : (
-          colors.length < 4 && (
-            <Button variant="ghost" size="xs" onClick={() => setColors([...colors, '#a855f7'])}>
-              + Цвет
-            </Button>
-          )
-        )}
-      </div>
-
-      <div className="nick-ed__sliders">
-        <label className="nick-ed__slider-row">
-          <span>Скорость перелива: {speed === 0 ? 'статичный' : speed}</span>
-          <input
-            type="range"
-            min={0}
-            max={10}
-            value={speed}
-            onChange={(e) => setSpeed(Number(e.target.value))}
-          />
-        </label>
-        <label className="nick-ed__slider-row">
-          <span>Угол градиента: {angle}°</span>
-          <input
-            type="range"
-            min={0}
-            max={360}
-            value={angle}
-            onChange={(e) => setAngle(Number(e.target.value))}
-          />
-        </label>
-        <label className="nick-ed__slider-row">
-          <span>
-            Неоновое свечение:{' '}
-            {glowIntensity === 0 ? 'выкл' : glowIntensity === 1 ? 'мягкое' : 'яркое'}
-          </span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <input
-              type="range"
-              min={0}
-              max={2}
-              value={glowIntensity}
-              onChange={(e) => setGlowIntensity(Number(e.target.value))}
-            />
-            {glowIntensity > 0 && (
-              <input
-                type="color"
-                value={glowColor}
-                onChange={(e) => setGlowColor(e.target.value)}
-              />
+            ) : (
+              colors.length < 4 && (
+                <button
+                  type="button"
+                  className="nick-ed__add-btn"
+                  onClick={() => setColors([...colors, '#a855f7'])}
+                >
+                  <PlusIcon size={11} />
+                  <span>{t('nickAddColor')}</span>
+                </button>
+              )
             )}
           </div>
-        </label>
-      </div>
 
-      <div className="nick-ed__footer">
-        <span className="nick-ed__status">{statusMsg ?? ''}</span>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <Button variant="ghost" size="sm" disabled={busy} onClick={handleReset}>
-            Сбросить
-          </Button>
-          <Button variant="primary" size="sm" disabled={busy} onClick={handleSave}>
-            Сохранить стиль
-          </Button>
+          <div className="nick-ed__sliders">
+            <label className="nick-ed__slider-row">
+              <div className="nick-ed__slider-head">
+                <span>{t('nickSpeed')}</span>
+                <span className="nick-ed__slider-val">
+                  {speed === 0 ? t('nickSpeedStatic') : speed}
+                </span>
+              </div>
+              <input
+                type="range"
+                className="nick-ed__range"
+                min={0}
+                max={10}
+                value={speed}
+                onChange={(e) => setSpeed(Number(e.target.value))}
+              />
+            </label>
+            <label className="nick-ed__slider-row">
+              <div className="nick-ed__slider-head">
+                <span>{t('nickAngle')}</span>
+                <span className="nick-ed__slider-val">{angle}°</span>
+              </div>
+              <input
+                type="range"
+                className="nick-ed__range"
+                min={0}
+                max={360}
+                value={angle}
+                onChange={(e) => setAngle(Number(e.target.value))}
+              />
+            </label>
+            <label className="nick-ed__slider-row">
+              <div className="nick-ed__slider-head">
+                <span>{t('nickGlow')}</span>
+                <span className="nick-ed__glow-head">
+                  <span className="nick-ed__slider-val">
+                    {glowIntensity === 0
+                      ? t('nickGlowOff')
+                      : glowIntensity === 1
+                        ? t('nickGlowSoft')
+                        : t('nickGlowBright')}
+                  </span>
+                  {glowIntensity > 0 && (
+                    <span className="nick-ed__glow-color">
+                      <input
+                        type="color"
+                        value={glowColor}
+                        onChange={(e) => setGlowColor(e.target.value)}
+                      />
+                    </span>
+                  )}
+                </span>
+              </div>
+              <input
+                type="range"
+                className="nick-ed__range"
+                min={0}
+                max={2}
+                value={glowIntensity}
+                onChange={(e) => setGlowIntensity(Number(e.target.value))}
+              />
+            </label>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 });

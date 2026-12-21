@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from 'react';
 import { useSlice, watchSlice } from '../core';
 import type { CommentsTimeline } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import {
   Avatar,
   formatRelativeAge,
@@ -34,7 +35,9 @@ const TimedCommentRow = memo(function TimedCommentRow({
       />
       <div className="ly-tc-card__body">
         <div className="ly-tc-card__head">
-          <strong className="ly-tc-card__name">{comment.user.username}</strong>
+          <strong className="ly-tc-card__name">
+            <StyledNick userId={comment.user.urn} name={comment.user.username} compact />
+          </strong>
           <span className="ly-tc-card__ts">{formatTime(ts)}</span>
           {comment.created_at && (
             <span className="ly-tc-card__age">{formatRelativeAge(comment.created_at)}</span>

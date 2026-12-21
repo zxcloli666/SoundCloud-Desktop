@@ -13,6 +13,7 @@ import { consumePendingOpen, type StarTab } from './openStar';
 import { PassSummary } from './PassSummary';
 import { PayStage } from './PayStage';
 import { PerkChips } from './PerkChips';
+import { ProfileStyleView } from './profile-style/ProfileStyleView';
 import { Receipt } from './Receipt';
 import { RedeemStep } from './RedeemStep';
 import { SbpPane } from './SbpPane';
@@ -104,10 +105,11 @@ const StarAside = memo(function StarAside() {
 
 export const StarPage = memo(function StarPage() {
   const search = useSearch();
-  const tab: StarTab = new URLSearchParams(search).get('tab') === 'tags' ? 'tags' : 'star';
+  const rawTab = new URLSearchParams(search).get('tab');
+  const tab: StarTab = rawTab === 'tags' ? 'tags' : rawTab === 'style' ? 'style' : 'star';
 
   const onTabChange = useCallback((next: StarTab) => {
-    navigate(next === 'tags' ? '/star?tab=tags' : '/star');
+    navigate(next === 'tags' ? '/star?tab=tags' : next === 'style' ? '/star?tab=style' : '/star');
   }, []);
 
   useEffect(() => {
@@ -129,8 +131,10 @@ export const StarPage = memo(function StarPage() {
           <ProfileScope id="star-header">
             <StarHeader tab={tab} onTabChange={onTabChange} />
           </ProfileScope>
-          {tab === 'tags' ? (
-            <TagShopView />
+          {tab === 'style' ? (
+            <ProfileStyleView onOpenShop={() => onTabChange('tags')} />
+          ) : tab === 'tags' ? (
+            <TagShopView onOpenStyle={() => onTabChange('style')} />
           ) : (
             <div className="sp-layout">
               <StarMain />

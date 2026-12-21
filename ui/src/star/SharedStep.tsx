@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { PaySharedMember } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import { Avatar, PlusIcon, RefreshIcon, TrashIcon, UsersIcon } from '../ui';
 import { passDate, tierLabelKey } from './format';
 import { StarBtn, StarRow, StarTitle } from './StarPrimitives';
@@ -39,7 +40,13 @@ const SeatRow = memo(function SeatRow({
     <StarRow
       data-ui="star-seat"
       icon={<Avatar src={user?.avatarUrl} alt={user?.username ?? member.sc_user_id} size={36} />}
-      title={user?.username ?? <span className="sp-user-skel" />}
+      title={
+        user?.username ? (
+          <StyledNick userId={member.sc_user_id} name={user.username} compact />
+        ) : (
+          <span className="sp-user-skel" />
+        )
+      }
       tone={asking ? 'bad' : 'plain'}
       sub={
         asking

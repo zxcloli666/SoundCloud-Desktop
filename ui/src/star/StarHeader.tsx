@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
-import { ChevronLeftIcon, SparklesIcon, StarIcon } from '../ui';
+import { ChevronLeftIcon, PaletteIcon, SparklesIcon, StarIcon } from '../ui';
 import type { StarTab } from './openStar';
 
 export const StarHeader = memo(function StarHeader({
@@ -13,6 +13,8 @@ export const StarHeader = memo(function StarHeader({
 }) {
   const t = useT();
   const backStep = useSlice('pay.chooser', (c) => c?.back_step ?? null);
+
+  const title = tab === 'style' ? t('styleTitle') : tab === 'tags' ? t('shopOpenStore') : 'STAR';
 
   return (
     <header data-ui="star-header" className="sp-header">
@@ -28,10 +30,16 @@ export const StarHeader = memo(function StarHeader({
           </button>
         ) : (
           <span className="sp-header__star">
-            {tab === 'tags' ? <SparklesIcon size={20} /> : <StarIcon size={20} filled />}
+            {tab === 'style' ? (
+              <PaletteIcon size={20} />
+            ) : tab === 'tags' ? (
+              <SparklesIcon size={20} />
+            ) : (
+              <StarIcon size={20} filled />
+            )}
           </span>
         )}
-        <h1 className="sp-header__title">{tab === 'tags' ? t('shopOpenStore') : 'STAR'}</h1>
+        <h1 className="sp-header__title">{title}</h1>
       </div>
 
       <nav className="sp-header__tabs" aria-label="STAR sections">
@@ -43,6 +51,16 @@ export const StarHeader = memo(function StarHeader({
         >
           <StarIcon size={13} filled={tab === 'star'} />
           <span>STAR</span>
+        </button>
+        <button
+          type="button"
+          data-ui="star-tab-style"
+          className={tab === 'style' ? 'sp-header__tab is-active' : 'sp-header__tab'}
+          aria-pressed={tab === 'style'}
+          onClick={() => onTabChange('style')}
+        >
+          <PaletteIcon size={13} />
+          <span>{t('styleTab')}</span>
         </button>
         <button
           type="button"

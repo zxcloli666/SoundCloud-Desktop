@@ -2,6 +2,8 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { ChatMember } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
+import { UserTagBadge } from '../../tags/UserTagBadge';
 import { Avatar, PlusIcon } from '../../ui';
 import { openUserProfile } from '../format';
 import { ShieldCheckIcon, ShieldOffIcon, UserMinusIcon } from '../threadIcons';
@@ -63,7 +65,10 @@ const MemberRow = memo(function MemberRow({
       >
         <Avatar src={user?.avatar ?? null} alt={name} size={34} />
         <div className="ch-mem-row__copy">
-          <span className="ch-mem-row__name">{name}</span>
+          <div className="ch-mem-row__name">
+            <StyledNick userId={member.userId} name={name} compact />
+            <UserTagBadge userId={member.userId} compact />
+          </div>
           {badge && <span className="ch-mem-row__role">{badge}</span>}
         </div>
       </button>

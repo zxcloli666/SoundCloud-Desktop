@@ -8,9 +8,11 @@ import './tags.css';
 export const TagPicker = memo(function TagPicker({
   refreshKey = 0,
   showEmptyHint = false,
+  onPick,
 }: {
   refreshKey?: number;
   showEmptyHint?: boolean;
+  onPick?: (tag: UnlockedTagView | null) => void;
 }) {
   const t = useT();
   const [unlocked, setUnlocked] = useState<UnlockedTagView[]>([]);
@@ -26,6 +28,7 @@ export const TagPicker = memo(function TagPicker({
         if (!alive) return;
         setUnlocked(res.unlocked);
         setActiveId(res.activeTagId);
+        onPick?.(res.unlocked.find((item) => item.id === res.activeTagId) ?? null);
         setLoaded(true);
       })
       .catch(() => {
@@ -34,7 +37,7 @@ export const TagPicker = memo(function TagPicker({
     return () => {
       alive = false;
     };
-  }, [refreshKey]);
+  }, [refreshKey, onPick]);
 
   if (!loaded) return null;
   if (unlocked.length === 0) {
@@ -47,7 +50,9 @@ export const TagPicker = memo(function TagPicker({
     setBusy(true);
     void rpc('ui.tags_set_active', { tagId })
       .then((updated) => {
-        setActiveId(updated?.activeTagId ?? null);
+        const nextId = updated?.activeTagId ?? null;
+        setActiveId(nextId);
+        onPick?.(unlocked.find((item) => item.id === nextId) ?? null);
       })
       .catch(() => {})
       .finally(() => setBusy(false));

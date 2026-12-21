@@ -4,6 +4,7 @@ import type { LibraryUserItem } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { SyncNoticeCard } from '../library/LibraryNotices';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import {
   Button,
@@ -50,7 +51,9 @@ const ConnectionCard = memo(function ConnectionCard({
           }
         />
       </span>
-      <p className="usr-conn-card__name">{user.username}</p>
+      <p className="usr-conn-card__name">
+        <StyledNick userId={user.urn} name={user.username} compact />
+      </p>
       {user.followers != null && (
         <p className="usr-conn-card__meta">
           {formatCount(user.followers)} {followersLabel}

@@ -1,7 +1,8 @@
 import { memo, useMemo, useState } from 'react';
 import type { PayMethod, ShopTagSku, TagSaleMode } from '../../core/gen/rpc';
-import { useT } from '../../i18n';
+import { useLang, useT } from '../../i18n';
 import { CustomTagPill } from '../../tags/UserTagBadge';
+import { CheckIcon } from '../../ui';
 import { formatCatalogPrice, formatTimeLeft, rarityLabelKey, saleModeLabelKey } from './format';
 
 type FilterMode = 'all' | TagSaleMode;
@@ -20,6 +21,7 @@ export const SkuCatalogGrid = memo(function SkuCatalogGrid({
   onFocusCases: () => void;
 }) {
   const t = useT();
+  const lang = useLang();
   const [filter, setFilter] = useState<FilterMode>('all');
 
   const presentModes = useMemo(
@@ -33,14 +35,14 @@ export const SkuCatalogGrid = memo(function SkuCatalogGrid({
   );
 
   return (
-    <section className="ts-section" data-ui="tag-shop-catalog">
-      <div className="ts-section__head">
-        <h2 className="ts-section__title">{t('shopCatalogTitle')}</h2>
+    <section className="ts-block" data-ui="tag-shop-catalog">
+      <div className="ts-block__head">
+        <h2 className="ts-block__title">{t('shopCatalogTitle')}</h2>
         {presentModes.length > 1 && (
-          <div className="ts-filter-row">
+          <div className="ts-seg">
             <button
               type="button"
-              className={filter === 'all' ? 'ts-chip-btn is-active' : 'ts-chip-btn'}
+              className={filter === 'all' ? 'ts-seg__btn is-active' : 'ts-seg__btn'}
               onClick={() => setFilter('all')}
             >
               {t('shopFilterAll')}
@@ -49,7 +51,7 @@ export const SkuCatalogGrid = memo(function SkuCatalogGrid({
               <button
                 key={mode}
                 type="button"
-                className={filter === mode ? 'ts-chip-btn is-active' : 'ts-chip-btn'}
+                className={filter === mode ? 'ts-seg__btn is-active' : 'ts-seg__btn'}
                 onClick={() => setFilter(mode)}
               >
                 {t(saleModeLabelKey(mode))}
@@ -64,47 +66,35 @@ export const SkuCatalogGrid = memo(function SkuCatalogGrid({
       ) : (
         <div className="ts-sku-grid">
           {visible.map((sku) => {
-            const timeLeft = formatTimeLeft(sku.ends_at);
+            const timeLeft = formatTimeLeft(sku.ends_at, lang);
             const priceLabel = formatCatalogPrice(sku, methods);
             const soldOut =
               sku.stock_limit != null && sku.remaining_stock != null && sku.remaining_stock <= 0;
+            const metaParts: string[] = [];
+            if (timeLeft) metaParts.push(timeLeft);
+            if (sku.stock_limit != null && sku.remaining_stock != null) {
+              metaParts.push(`${sku.remaining_stock}/${sku.stock_limit}`);
+            }
 
             return (
-              <article
-                key={sku.id}
-                className={`ts-sku-card ts-sku-card--${sku.rarity}${sku.owned ? ' is-owned' : ''}`}
-              >
-                <div className="ts-sku-card__top">
-                  <span className={`ts-rarity ts-rarity--${sku.rarity}`}>
-                    {t(rarityLabelKey(sku.rarity))}
-                  </span>
-                  {sku.sale_mode !== 'permanent' && (
-                    <span className="ts-mode-chip">{t(saleModeLabelKey(sku.sale_mode))}</span>
+              <article key={sku.id} className={`ts-tile ts-tile--${sku.rarity}`}>
+                <div className="ts-tile__top">
+                  <span className="ts-rarity-dot">{t(rarityLabelKey(sku.rarity))}</span>
+                  {metaParts.length > 0 && (
+                    <span className="ts-meta-line">{metaParts.join(' · ')}</span>
                   )}
                 </div>
 
-                <div className="ts-sku-card__stage">
+                <div className="ts-tile__stage">
                   <CustomTagPill label={sku.label} gradient={sku.gradient} style={sku.style} />
                 </div>
 
-                {sku.description && <p className="ts-sku-card__desc">{sku.description}</p>}
-
-                {(timeLeft || sku.stock_limit != null) && (
-                  <div className="ts-sku-card__meta">
-                    {timeLeft && <span>{t('shopEndsIn').replace('{time}', timeLeft)}</span>}
-                    {sku.stock_limit != null && sku.remaining_stock != null && (
-                      <span>
-                        {t('shopStockLeft')
-                          .replace('{left}', String(sku.remaining_stock))
-                          .replace('{total}', String(sku.stock_limit))}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                <div className="ts-sku-card__foot">
+                <div className="ts-tile__foot">
                   {sku.owned ? (
-                    <span className="ts-owned-pill">{t('shopOwned')}</span>
+                    <span className="ts-owned">
+                      <CheckIcon size={12} />
+                      <span>{t('shopOwned')}</span>
+                    </span>
                   ) : sku.sale_mode === 'case_only' ? (
                     <button
                       type="button"

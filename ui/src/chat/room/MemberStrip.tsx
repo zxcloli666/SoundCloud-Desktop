@@ -3,6 +3,7 @@ import { useSlice } from '../../core';
 import type { ChatRoomMemberPuckView, RoomStarState } from '../../core/gen/rpc';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
 import { Avatar, CrownIcon, MicOffIcon, ShieldIcon, StarIcon } from '../../ui';
 import { openUserProfile } from '../format';
 import { MemberMenu } from './MemberMenu';
@@ -49,7 +50,7 @@ const MemberPuck = memo(function MemberPuck({
         )}
       </span>
       <span className={member.online ? 'ch-rm-puck__name' : 'ch-rm-puck__name is-away'}>
-        {member.name}
+        <StyledNick userId={member.userId} name={member.name} compact />
       </span>
     </button>
   );

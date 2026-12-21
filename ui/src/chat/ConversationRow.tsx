@@ -3,6 +3,7 @@ import { useSlice } from '../core';
 import type { ChatConv, ChatConvLast } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import {
   BellOffIcon,
   EllipsisIcon,
@@ -159,7 +160,11 @@ export const ConversationRow = memo(function ConversationRow({
         <div className="ch-row__body">
           <div className="ch-row__top">
             <span className={fresh ? 'ch-row__title ch-row__title--fresh' : 'ch-row__title'}>
-              {title}
+              {conv.kind === 'direct' && conv.peer ? (
+                <StyledNick userId={conv.peer} name={title} compact />
+              ) : (
+                title
+              )}
             </span>
             {conv.locked && (
               <span className="ch-row__meta-ico">

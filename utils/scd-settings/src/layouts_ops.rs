@@ -242,4 +242,13 @@ mod tests {
         assert!(!hidden.iter().any(|e| e.id == "chats"));
         assert!(is_default_scope(LayoutScope::Sidebar, &hidden, false));
     }
+
+    #[test]
+    fn sidebar_style_item_visible_by_default_and_hideable() {
+        let sidebar = resolve_scope(LayoutScope::Sidebar, &[], true);
+        assert!(sidebar.iter().any(|e| e.id == "style" && !e.hidden));
+        let toggled = toggle_entry(LayoutScope::Sidebar, &sidebar, "style");
+        assert!(toggled.iter().any(|e| e.id == "style" && e.hidden));
+        assert!(!is_default_scope(LayoutScope::Sidebar, &toggled, true));
+    }
 }

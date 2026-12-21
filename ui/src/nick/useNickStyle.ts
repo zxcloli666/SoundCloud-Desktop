@@ -146,8 +146,8 @@ export function useNickCss(
   if (style.glowColor && style.glowIntensity > 0) {
     const blur = opts?.compact
       ? style.glowIntensity === 2
-        ? 8
-        : 4
+        ? 4
+        : 2
       : style.glowIntensity === 2
         ? 16
         : 8;

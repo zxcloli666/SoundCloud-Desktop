@@ -2,6 +2,8 @@ import { memo, type ReactNode } from 'react';
 import { rpc, useSlice } from '../../core';
 import { ProfileScope } from '../../core/profile';
 import { useLang, useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
+import { UserTagBadge } from '../../tags/UserTagBadge';
 import { ArrowLeftIcon, TimerIcon, UserIcon } from '../../ui';
 import { ConversationAvatar, PublicMark, StaffMark } from '../ConversationAvatar';
 import { convTitle, openUserProfile } from '../format';
@@ -99,7 +101,14 @@ const ThreadHeaderInner = memo(function ThreadHeaderInner({
         )}
         <div className="ch-thread__head-info">
           <div className="ch-thread__head-row">
-            <h2 className="ch-thread__name">{title}</h2>
+            <h2 className="ch-thread__name">
+              {kind === 'direct' && convPeer ? (
+                <StyledNick userId={convPeer} name={title} compact />
+              ) : (
+                title
+              )}
+            </h2>
+            {kind === 'direct' && convPeer && <UserTagBadge userId={convPeer} compact />}
             {kind === 'public' && hasConv && <StaffMark role={convRole} size={13} />}
             {ttlShort && (
               <span className="ch-thread__ttl" title={t('chThTimerTitle')}>

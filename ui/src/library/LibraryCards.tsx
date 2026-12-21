@@ -10,6 +10,7 @@ import type {
 } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { openPlaylistMenu, openTrackMenu } from '../menu';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import {
   Card,
@@ -231,7 +232,9 @@ export const LibraryArtistCard = memo(function LibraryArtistCard({
         />
       </div>
       <div className="lib-user-panel__meta">
-        <p className="lib-user-panel__name">{item.username}</p>
+        <p className="lib-user-panel__name">
+          <StyledNick userId={item.urn} name={item.username} compact />
+        </p>
         {item.followers != null && (
           <div className="lib-user-panel__stats">
             <UsersIcon size={10} />

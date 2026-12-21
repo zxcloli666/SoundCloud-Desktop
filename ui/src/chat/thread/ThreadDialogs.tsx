@@ -9,6 +9,7 @@ import type {
   ChatShareTargetView,
 } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
 import { Avatar, CheckIcon, Modal, OpenExternalIcon, SearchIcon } from '../../ui';
 import { ConversationAvatar } from '../ConversationAvatar';
 import { chatErrorKey } from '../format';
@@ -258,7 +259,9 @@ export const AddMembersDialog = memo(function AddMembersDialog({
                 className={picked ? 'ch-fwd-row is-picked' : 'ch-fwd-row'}
               >
                 <Avatar src={user.avatarUrl} alt={user.name} size={32} />
-                <span className="ch-fwd-row__name">{user.name}</span>
+                <span className="ch-fwd-row__name">
+                  <StyledNick userId={user.id} name={user.name} compact />
+                </span>
                 {picked && (
                   <span className="ch-fwd-row__check">
                     <CheckIcon size={13} />

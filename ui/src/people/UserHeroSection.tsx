@@ -16,6 +16,7 @@ import {
   formatDateShort,
   GlobeIcon,
   MessageCircleIcon,
+  PaletteIcon,
   PauseIcon,
   PinIcon,
   PlayIcon,
@@ -118,6 +119,7 @@ export const UserHeroSection = memo(function UserHeroSection() {
       }
       badges={
         <>
+          <UserTagBadge userId={hero.urn} />
           {hero.verified && <VerifiedBadge title={t('usrVerified')} />}
           {hero.plan && <ProChip plan={hero.plan} />}
           {joined && (
@@ -142,16 +144,13 @@ export const UserHeroSection = memo(function UserHeroSection() {
       }
       title={
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <h1>
-              <StyledNick
-                userId={hero.urn}
-                name={hero.username}
-                fallbackStyle={hero.hasStar ? starTitleStyle(hero.aura) : undefined}
-              />
-            </h1>
-            <UserTagBadge userId={hero.urn} />
-          </div>
+          <h1>
+            <StyledNick
+              userId={hero.urn}
+              name={hero.username}
+              fallbackStyle={hero.hasStar ? starTitleStyle(hero.aura) : undefined}
+            />
+          </h1>
           {hero.fullName && <p className="usr-hero__fullname">{hero.fullName}</p>}
         </div>
       }
@@ -235,11 +234,11 @@ export const UserHeroSection = memo(function UserHeroSection() {
             <button
               type="button"
               data-ui="profile-tags-btn"
-              onClick={() => openStar({ tab: 'tags' })}
+              onClick={() => openStar({ tab: 'style' })}
               className="pp-act-pill"
             >
-              <SparklesIcon size={14} />
-              <span>{t('shopTagsButton')}</span>
+              <PaletteIcon size={14} />
+              <span>{t('styleProfileButton')}</span>
             </button>
           )}
           {hero.isOwnProfile && hero.hasStar && (
