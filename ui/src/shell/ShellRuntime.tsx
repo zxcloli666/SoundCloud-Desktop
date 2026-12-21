@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
+import { routeKeyToDock } from '../chat/dockFocus';
 import { onEvent, rpc, watchSlice } from '../core';
 import type {
   HotkeysStatus,
@@ -325,6 +326,11 @@ export const ShellRuntime = memo(function ShellRuntime() {
       }
     };
 
+    const onDockTypeCapture = (event: KeyboardEvent) => {
+      if (hotkeysSuspended()) return;
+      routeKeyToDock(event);
+    };
+
     const clearWinCtrlFocus = () => {
       const active = document.activeElement;
       if (active instanceof HTMLElement && active.closest('[data-ui="window-controls"]')) {
@@ -332,10 +338,12 @@ export const ShellRuntime = memo(function ShellRuntime() {
       }
     };
 
+    window.addEventListener('keydown', onDockTypeCapture, true);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('blur', clearWinCtrlFocus);
     window.addEventListener('focus', clearWinCtrlFocus);
     return () => {
+      window.removeEventListener('keydown', onDockTypeCapture, true);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('blur', clearWinCtrlFocus);
       window.removeEventListener('focus', clearWinCtrlFocus);

@@ -1,8 +1,9 @@
 import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
-import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
+import { focusIfDockComposer } from '../dockFocus';
 import { AttachButton } from '../media/AttachButton';
 import { handleComposerImagePaste } from '../media/pasteImages';
 import { ComposerMediaTray } from '../media/StagedAlbum';
@@ -58,6 +59,11 @@ const ComposerInner = memo(function ComposerInner({
       el.setSelectionRange(pos, pos);
     }
   }, [rev, composeText, composeCaret, gated]);
+
+  useEffect(() => {
+    if (gated || !convId) return;
+    focusIfDockComposer(areaRef.current);
+  }, [convId, gated]);
 
   const onChange = useCallback(
     (e: ChangeEvent<HTMLTextAreaElement>) => {
