@@ -5,6 +5,7 @@ import { type MessageKey, useT } from '../i18n';
 import {
   ChevronDownIcon,
   ClockIcon,
+  DiscIcon,
   HeartIcon,
   InfinityIcon,
   ListMusicIcon,
@@ -14,7 +15,7 @@ import {
   WaveIcon,
 } from '../ui';
 
-const CONTEXT_LABEL: Record<Exclude<QueueContextKind, 'playlist'>, MessageKey> = {
+const CONTEXT_LABEL: Record<Exclude<QueueContextKind, 'playlist' | 'album'>, MessageKey> = {
   wave: 'qFromWave',
   artistWave: 'qFromArtistWave',
   similar: 'qFromSimilar',
@@ -33,6 +34,8 @@ function contextIcon(kind: QueueContextKind | null): ReactNode {
       return <HeartIcon size={13} />;
     case 'superlikes':
       return <StarIcon size={13} />;
+    case 'album':
+      return <DiscIcon size={13} />;
     default:
       return <ListMusicIcon size={13} />;
   }
@@ -95,6 +98,8 @@ const ContextLabel = memo(function ContextLabel() {
     label = t('homeUpNext');
   } else if (kind === 'playlist') {
     label = playlistTitle ? t('qFromPlaylist', { name: playlistTitle }) : t('qFromPlaylistAny');
+  } else if (kind === 'album') {
+    label = playlistTitle ? t('qFromPlaylist', { name: playlistTitle }) : t('qFromAlbumAny');
   } else {
     label = t(CONTEXT_LABEL[kind]);
   }

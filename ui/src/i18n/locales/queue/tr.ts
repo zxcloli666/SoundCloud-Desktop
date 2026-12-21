@@ -19,6 +19,7 @@ export const queueTr: QueueMessages = {
   qFromSuperlikes: 'Süper beğenilerden',
   qFromPlaylist: '“{name}” listesinden',
   qFromPlaylistAny: 'Çalma listesinden',
+  qFromAlbumAny: 'Albümden',
   qRemove: 'Sıradan çıkar',
   qReorderGrip: 'Sıralamak için sürükle',
   qSeek: 'Parçada sar',

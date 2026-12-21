@@ -19,6 +19,7 @@ export const queueRu: QueueMessages = {
   qFromSuperlikes: 'Из суперлайков',
   qFromPlaylist: 'Из «{name}»',
   qFromPlaylistAny: 'Из плейлиста',
+  qFromAlbumAny: 'Из альбома',
   qRemove: 'Убрать из очереди',
   qReorderGrip: 'Перетащить для изменения порядка',
   qSeek: 'Перемотать трек',

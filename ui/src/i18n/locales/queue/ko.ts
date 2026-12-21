@@ -19,6 +19,7 @@ export const queueKo: QueueMessages = {
   qFromSuperlikes: '슈퍼라이크에서',
   qFromPlaylist: '“{name}”에서',
   qFromPlaylistAny: '플레이리스트에서',
+  qFromAlbumAny: '앨범에서',
   qRemove: '대기열에서 제거',
   qReorderGrip: '드래그하여 순서 변경',
   qSeek: '트랙 탐색',

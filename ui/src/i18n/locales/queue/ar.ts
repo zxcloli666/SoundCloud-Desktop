@@ -17,6 +17,7 @@ export const queueAr = {
   qFromSuperlikes: 'من الإعجابات الفائقة',
   qFromPlaylist: 'من "{name}"',
   qFromPlaylistAny: 'من قائمة التشغيل',
+  qFromAlbumAny: 'من الألبوم',
   qRemove: 'إزالة من قائمة الانتظار',
   qReorderGrip: 'اسحب لإعادة الترتيب',
   qSeek: 'تقديم المقطع',
