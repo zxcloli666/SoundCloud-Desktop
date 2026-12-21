@@ -1,15 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+ROOT=$(git -c safe.directory='*' rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "$0")/.." && pwd))
+cd "$ROOT"
 
 LAYOUT=${LAYOUT:-workspace}
 stamp=.ci/sha
 old=200001010000
 
+touch_existing() {
+  local mode=$1 f batch=()
+  while IFS= read -r -d '' f; do
+    if [ -e "$f" ] || [ -L "$f" ]; then
+      batch+=("$f")
+      if [ "${#batch[@]}" -ge 200 ]; then
+        if [ "$mode" = old ]; then
+          touch -h -t "$old" "${batch[@]}"
+        else
+          touch -h "${batch[@]}"
+        fi
+        batch=()
+      fi
+    fi
+  done
+  if [ "${#batch[@]}" -gt 0 ]; then
+    if [ "$mode" = old ]; then
+      touch -h -t "$old" "${batch[@]}"
+    else
+      touch -h "${batch[@]}"
+    fi
+  fi
+}
+
 touch_paths() {
   if [ "$#" -eq 0 ]; then return 0; fi
-  git ls-files -z -- "$@" | xargs -0 -r touch -h
+  git ls-files -z -- "$@" | touch_existing now
 }
 
 diff_touch() {
@@ -24,7 +49,7 @@ diff_touch() {
   local count
   count=$(git diff --name-only --diff-filter=d "$sha" HEAD -- "$@" | wc -l | tr -d ' ')
   if [ "$count" -gt 0 ]; then
-    git diff --name-only --diff-filter=d -z "$sha" HEAD -- "$@" | xargs -0 -r touch -h
+    git diff --name-only --diff-filter=d -z "$sha" HEAD -- "$@" | touch_existing now
   fi
   echo "$count"
 }
@@ -49,7 +74,7 @@ restore_layer() {
 }
 
 restore_layered() {
-  git ls-files -z | xargs -0 touch -h -t "$old"
+  git ls-files -z | touch_existing old
 
   if [ "$LAYOUT" = voice ]; then
     restore_layer ws utils/voice
@@ -91,8 +116,8 @@ case ${1:-} in
       echo "cannot fetch $sha, every file stays new"
       exit 0
     fi
-    git ls-files -z | xargs -0 touch -h -t "$old"
-    git diff --name-only --diff-filter=d -z "$sha" HEAD | xargs -0 -r touch -h
+    git ls-files -z | touch_existing old
+    git diff --name-only --diff-filter=d -z "$sha" HEAD | touch_existing now
     echo "cache built at ${sha:0:12}, $(git diff --name-only "$sha" HEAD | wc -l | tr -d ' ') files changed since"
     if [ -n "${INTERNAL_KEY:-}" ] && [ "$INTERNAL_KEY" != mock ]; then
       prev_internal=$(cat .ci/internal-key 2>/dev/null || true)

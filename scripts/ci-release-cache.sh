@@ -6,7 +6,9 @@ export MSYS2_ARG_CONV_EXCL='*'
 RUNNER_TEMP=${RUNNER_TEMP:-/tmp}
 RUNNER_TEMP=${RUNNER_TEMP//\\//}
 
-cd "$(git rev-parse --show-toplevel)"
+ROOT=$(git -c safe.directory='*' rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "$0")/.." && pwd))
+cd "$ROOT"
+git config --global --add safe.directory "$ROOT" 2>/dev/null || true
 
 CACHE_VERSION=v1
 
@@ -35,7 +37,7 @@ tree_fp() {
 
 internal_key() {
   if [ -d _internal/.git ]; then
-    git -C _internal rev-parse HEAD:call HEAD:decrypt-client 2>/dev/null | hash256 | cut -c1-16
+    git -C _internal -c safe.directory='*' rev-parse HEAD:call HEAD:decrypt-client 2>/dev/null | hash256 | cut -c1-16
   else
     printf 'mock'
   fi
