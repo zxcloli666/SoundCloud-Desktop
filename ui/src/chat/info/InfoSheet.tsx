@@ -41,7 +41,7 @@ export const InfoSheet = memo(function InfoSheet({
   const isOwner = publicState?.role === 'owner';
   const isPublicStaff = Boolean(thread?.isPublicStaff);
   const subtitle = isPublic
-    ? t('chPubOnline', { count: publicState?.online ?? conv.members })
+    ? t('chPubOnline', { count: publicState?.online || conv.members })
     : isGroup
       ? tPlural(t, lang, conv.members, 'chThMembersOne', 'chThMembersFew', 'chThMembersOther')
       : conv.kind === 'self'

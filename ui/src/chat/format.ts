@@ -61,6 +61,19 @@ export function formatRowTime(time: ChatRowTimeView | undefined, lang: Language)
   return formatRowTimeAt(time?.at, time?.kind, lang);
 }
 
+export function formatNewsDate(at: number | undefined, lang: Language): string {
+  if (!at || at <= 0) return '';
+  const date = new Date(at);
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return dtf(
+    lang,
+    sameYear ? 'newsDay' : 'newsDate',
+    sameYear
+      ? { day: 'numeric', month: 'short' }
+      : { day: 'numeric', month: 'short', year: 'numeric' },
+  ).format(date);
+}
+
 export function formatSoonTime(soon: ChatSoonTimeView, lang: Language): string {
   const date = new Date(soon.at);
   const clock = dtf(lang, 'clock', { hour: '2-digit', minute: '2-digit' }).format(date);
