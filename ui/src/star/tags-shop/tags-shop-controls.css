@@ -1,0 +1,226 @@
+.ts-cat-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ts-cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ts-cat-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ts-icon-btn--active {
+  background: rgb(var(--accent-rgb) / 0.16);
+  border-color: rgb(var(--accent-rgb) / 0.35);
+  color: rgb(var(--ink));
+}
+
+.ts-cat-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ts-rarity-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ts-rarity-pill {
+  --rp-dot: rgb(var(--ink) / 0.4);
+  --rp-bg: rgb(var(--ink) / 0.05);
+  --rp-ring: rgb(var(--ink) / 0.09);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rp-ring);
+  background: var(--rp-bg);
+  color: rgb(var(--ink) / 0.72);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.16s var(--ease-apple),
+    border-color 0.16s var(--ease-apple),
+    color 0.16s var(--ease-apple),
+    opacity 0.16s var(--ease-apple);
+}
+
+.ts-rarity-pill:hover {
+  border-color: rgb(var(--ink) / 0.2);
+  color: rgb(var(--ink));
+}
+
+.ts-rarity-pill.is-empty {
+  opacity: 0.42;
+}
+
+.ts-rarity-pill__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rp-dot);
+  box-shadow: 0 0 7px var(--rp-dot);
+  flex-shrink: 0;
+}
+
+.ts-rarity-pill__num {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.ts-rarity-pill--legendary {
+  --rp-dot: #fbbf24;
+}
+
+.ts-rarity-pill--epic {
+  --rp-dot: #c084fc;
+}
+
+.ts-rarity-pill--rare {
+  --rp-dot: #38bdf8;
+}
+
+.ts-rarity-pill--legendary.is-active {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.42);
+  color: rgb(var(--ink));
+}
+
+.ts-rarity-pill--epic.is-active {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(168, 85, 247, 0.42);
+  color: rgb(var(--ink));
+}
+
+.ts-rarity-pill--rare.is-active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: rgb(var(--ink));
+}
+
+.ts-rarity-pill--common.is-active {
+  background: rgb(var(--ink) / 0.14);
+  border-color: rgb(var(--ink) / 0.3);
+  color: rgb(var(--ink));
+}
+
+.ts-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ts-ctrl-chip {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ts-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  background: rgb(var(--ink) / 0.045);
+  color: rgb(var(--ink) / 0.5);
+  transition:
+    border-color 0.16s var(--ease-apple),
+    background 0.16s var(--ease-apple);
+}
+
+.ts-search:focus-within {
+  border-color: rgb(var(--accent-rgb) / 0.45);
+  background: rgb(var(--surface));
+  color: rgb(var(--ink) / 0.8);
+}
+
+.ts-search input {
+  width: 112px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: rgb(var(--ink) / 0.92);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.ts-search input::placeholder {
+  color: rgb(var(--ink) / 0.4);
+}
+
+.ts-search__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--ink) / 0.5);
+  cursor: pointer;
+}
+
+.ts-search__clear:hover {
+  color: rgb(var(--ink));
+}
+
+.ts-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ts-reset-btn:hover {
+  background: rgb(var(--accent-rgb) / 0.12);
+}
+
+.ts-empty-filter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 16px;
+  border-radius: 16px;
+  border: 1px dashed rgb(var(--ink) / 0.12);
+  color: rgb(var(--ink) / 0.56);
+  font-size: 12.5px;
+}
+
+[data-scheme="white"] .ts-rarity-pill,
+[data-scheme="white"] .ts-search {
+  border-color: rgb(var(--ink) / 0.15);
+}
