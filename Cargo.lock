@@ -6569,7 +6569,7 @@ dependencies = [
 
 [[package]]
 name = "scd-installer-windows"
-version = "10.1.0"
+version = "10.1.1"
 dependencies = [
  "base64 0.22.1",
  "dirs 6.0.0",
@@ -6849,7 +6849,7 @@ dependencies = [
 
 [[package]]
 name = "scd-shell-native"
-version = "10.1.0"
+version = "10.1.1"
 dependencies = [
  "async-trait",
  "block2 0.6.2",
