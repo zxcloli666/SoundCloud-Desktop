@@ -149,7 +149,7 @@ jobs:
             rpm_arch: aarch64
             appimage_arch: aarch64
             job_name: linux-arm64
-          - platform: macos-26-intel
+          - platform: macos-26
             target: aarch64-apple-darwin
             triple: aarch64-apple-darwin
             app_arch: arm64
