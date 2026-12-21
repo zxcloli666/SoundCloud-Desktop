@@ -241,6 +241,26 @@ pub fn discover_answer_rev(hit: &Hit, rev: usize) -> Reply {
             }],
             "next_cursor": Value::Null
         }),
+        "/discover/charts" => json!({
+            "window": "7d",
+            "computed_at": "2026-12-21T00:00:00Z",
+            "items": [
+                {
+                    "rank": 1,
+                    "prev_rank": 3,
+                    "unique_listeners": 142,
+                    "capped_plays": 510,
+                    "track": track(901, "Top Track One", "Ambient", false)
+                },
+                {
+                    "rank": 2,
+                    "prev_rank": Value::Null,
+                    "unique_listeners": 87,
+                    "capped_plays": 220,
+                    "track": track(902, "Top Track New", "House", false)
+                }
+            ]
+        }),
         "/discover/random" => json!({ "id": "ar-2" }),
         _ => json!({}),
     };

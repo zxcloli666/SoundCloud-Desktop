@@ -1,22 +1,15 @@
 use sc_app::Store;
-use sc_library::{Artist, BLOCKED_KEY, BlockKind, BlockedArtist, ListKey, resolve_aura};
+use sc_library::{
+    Artist, ArtistStar, BLOCKED_KEY, BlockKind, BlockedArtist, ListKey, resolve_aura,
+};
 use scd_settings::DesktopSettings;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::snap::ArtistSnap;
 use super::types::{ArtistHeroView, ArtistScAccountItem, ArtistSocialItem};
 use crate::ui_collection::helpers::non_empty;
 use crate::ui_library::layout::{ListSnap, read_list, read_slice};
 use crate::ui_track::rich_text::parse_rich_text;
-
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-struct StarSnap {
-    premium: bool,
-    aura_id: Option<String>,
-    custom_hex: Option<String>,
-}
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -29,12 +22,10 @@ pub fn read_artist(list: &ListSnap) -> Option<Artist> {
     if page.get("page").and_then(Value::as_str) != Some("artist") {
         return None;
     }
-    serde_json::from_value::<ArtistSnap>(page.get("artist")?.clone())
-        .ok()
-        .map(Artist::from)
+    serde_json::from_value(page.get("artist")?.clone()).ok()
 }
 
-fn read_star(store: &Store, id: &str) -> Option<StarSnap> {
+fn read_star(store: &Store, id: &str) -> Option<ArtistStar> {
     let list = read_list(store, &ListKey::ArtistStar { id: id.to_owned() });
     let page = list.page.as_ref()?;
     if page.get("page").and_then(Value::as_str) != Some("star") {

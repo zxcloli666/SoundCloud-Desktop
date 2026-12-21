@@ -108,7 +108,7 @@ pub async fn assert_discover_hidden_gating() {
         let ffk = feed_key.family_key();
         async move {
             s.get(&ListKey::DiscoverSummary.family_key())
-                .is_some_and(|v| v.value["page"]["summary"]["artistsCount"] == 1202)
+                .is_some_and(|v| v.value["page"]["summary"]["artists_count"] == 1202)
                 && s.get("track:soundcloud:tracks:301")
                     .is_some_and(|v| v.value["title"] == "Amb 1 v2")
                 && s.get("track:soundcloud:tracks:101")

@@ -232,4 +232,44 @@ mod tests {
         assert!(!view.items[1].playing);
         assert!(view.items[1].liked);
     }
+
+    #[test]
+    fn roundtrips_page_data_charts_without_dropping_listeners_or_prev_rank() {
+        let store = Store::new(16);
+        let charts: DiscoverChartResponse = serde_json::from_value(json!({
+            "window": "7d",
+            "computed_at": "2026-12-21T00:00:00Z",
+            "items": [
+                {
+                    "rank": 1,
+                    "prev_rank": 4,
+                    "unique_listeners": 245,
+                    "capped_plays": 610,
+                    "track": {
+                        "id": 201,
+                        "urn": "soundcloud:tracks:201",
+                        "title": "Roundtrip Song",
+                        "duration": 195000,
+                        "user": { "id": 1, "urn": "soundcloud:users:1", "username": "Artist One" }
+                    }
+                }
+            ]
+        }))
+        .unwrap();
+        let page = serde_json::to_value(sc_library::PageData::Charts { charts }).unwrap();
+        let decoded: DiscoverChartResponse =
+            serde_json::from_value(page.get("charts").unwrap().clone()).unwrap();
+
+        let view =
+            build_charts_from_response(&store, DiscoverChartWindow::D7, decoded, None, false);
+        assert!(!view.loading);
+        assert_eq!(view.computed_at.as_deref(), Some("2026-12-21T00:00:00Z"));
+        assert_eq!(view.items.len(), 1);
+        assert_eq!(view.items[0].rank, 1);
+        assert_eq!(view.items[0].prev_rank, Some(4));
+        assert_eq!(view.items[0].rank_delta, Some(3));
+        assert!(!view.items[0].is_new);
+        assert_eq!(view.items[0].unique_listeners, 245);
+        assert_eq!(view.items[0].capped_plays, 610);
+    }
 }

@@ -4,8 +4,8 @@ use crate::ui_discover_support;
 use common::eventually;
 use sc_api::testing::{Server, endpoints};
 use scd_host::{
-    UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY, UI_DISCOVER_FEATURED_KEY,
-    UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
+    UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY, UI_DISCOVER_CHARTS_KEY,
+    UI_DISCOVER_FEATURED_KEY, UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
 };
 use serde_json::{Value, json};
 use ui_discover_support::discover_answer;
@@ -330,6 +330,22 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
     })
     .await;
     assert_eq!(catalog["artists"][0]["name"], "Vespera");
+
+    let charts = wait_slice(&fixture, "charts", UI_DISCOVER_CHARTS_KEY, |v| {
+        v["items"].as_array().is_some_and(|a| a.len() == 2)
+    })
+    .await;
+    assert_eq!(charts["computedAt"], "2026-12-21T00:00:00Z");
+    assert_eq!(charts["items"][0]["rank"], 1);
+    assert_eq!(charts["items"][0]["prevRank"], 3);
+    assert_eq!(charts["items"][0]["rankDelta"], 2);
+    assert_eq!(charts["items"][0]["isNew"], false);
+    assert_eq!(charts["items"][0]["uniqueListeners"], 142);
+    assert_eq!(charts["items"][0]["cappedPlays"], 510);
+    assert_eq!(charts["items"][1]["rank"], 2);
+    assert_eq!(charts["items"][1]["prevRank"], Value::Null);
+    assert_eq!(charts["items"][1]["isNew"], true);
+    assert_eq!(charts["items"][1]["uniqueListeners"], 87);
 
     let surprise = fixture
         .rpc(&cookie, "ui.discover_surprise", json!(null))

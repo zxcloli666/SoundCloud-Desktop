@@ -170,8 +170,7 @@ fn read_album_feed(raw: &Value) -> DiscoverAlbumFeedView {
             .map(|xs| xs.iter().filter_map(read_album_value).collect())
             .unwrap_or_default();
         let window_days = node
-            .get("windowDays")
-            .or_else(|| node.get("window_days"))
+            .get("window_days")
             .and_then(Value::as_u64)
             .map(|v| v as u32);
         DiscoverAlbumShelf { items, window_days }
@@ -183,7 +182,7 @@ fn read_album_feed(raw: &Value) -> DiscoverAlbumFeedView {
             .unwrap_or(false),
         today: read_shelf("today"),
         week: read_shelf("week"),
-        for_you: read_shelf("forYou"),
+        for_you: read_shelf("for_you"),
     }
 }
 
@@ -196,28 +195,24 @@ pub(crate) fn read_album_value(v: &Value) -> Option<DiscoverAlbumCard> {
         .and_then(|k| serde_json::from_value::<AlbumKind>(k.clone()).ok())
         .unwrap_or(AlbumKind::Album);
     let artist_id =
-        non_empty(v.pointer("/primaryArtist/id").and_then(Value::as_str)).unwrap_or_default();
+        non_empty(v.pointer("/primary_artist/id").and_then(Value::as_str)).unwrap_or_default();
     let artist_name =
-        non_empty(v.pointer("/primaryArtist/name").and_then(Value::as_str)).unwrap_or_default();
+        non_empty(v.pointer("/primary_artist/name").and_then(Value::as_str)).unwrap_or_default();
     Some(DiscoverAlbumCard {
         id,
         title,
         kind,
         release_year: v
-            .get("releaseYear")
+            .get("release_year")
             .and_then(Value::as_i64)
             .map(|y| y as i32),
-        release_date: non_empty(
-            v.get("releaseDate")
-                .or_else(|| v.get("release_date"))
-                .and_then(Value::as_str),
-        ),
-        cover_raw: non_empty(v.get("coverUrl").and_then(Value::as_str)),
+        release_date: non_empty(v.get("release_date").and_then(Value::as_str)),
+        cover_raw: non_empty(v.get("cover_url").and_then(Value::as_str)),
         artist_id,
         artist_name,
-        track_count: v.get("trackCount").and_then(Value::as_u64).unwrap_or(0) as u32,
+        track_count: v.get("track_count").and_then(Value::as_u64).unwrap_or(0) as u32,
         total_duration_ms: v
-            .get("totalDurationMs")
+            .get("total_duration_ms")
             .and_then(Value::as_u64)
             .unwrap_or(0),
         star: v.get("star").and_then(Value::as_bool).unwrap_or(false),
@@ -229,8 +224,8 @@ pub(crate) fn read_artist_value(v: &Value) -> Option<DiscoverArtistCard> {
     let id = non_empty(v.get("id").and_then(Value::as_str))?;
     let name = non_empty(v.get("name").and_then(Value::as_str))?;
     let star = v.get("star").and_then(Value::as_bool).unwrap_or(false);
-    let aura_id = non_empty(v.get("auraId").and_then(Value::as_str));
-    let custom_hex = non_empty(v.get("customHex").and_then(Value::as_str));
+    let aura_id = non_empty(v.get("aura_id").and_then(Value::as_str));
+    let custom_hex = non_empty(v.get("custom_hex").and_then(Value::as_str));
     let aura_orbs = if star {
         aura_id
             .as_deref()
@@ -254,20 +249,20 @@ pub(crate) fn read_artist_value(v: &Value) -> Option<DiscoverArtistCard> {
         id,
         name,
         country: non_empty(v.get("country").and_then(Value::as_str)),
-        avatar_raw: non_empty(v.get("avatarUrl").and_then(Value::as_str)),
+        avatar_raw: non_empty(v.get("avatar_url").and_then(Value::as_str)),
         verified: confidence >= 0.7,
         confidence,
         tracks_primary: v
-            .get("trackCountPrimary")
+            .get("track_count_primary")
             .and_then(Value::as_u64)
             .unwrap_or(0) as u32,
         tracks_featured: v
-            .get("trackCountFeatured")
+            .get("track_count_featured")
             .and_then(Value::as_u64)
             .unwrap_or(0) as u32,
-        albums_count: v.get("albumCount").and_then(Value::as_u64).unwrap_or(0) as u32,
+        albums_count: v.get("album_count").and_then(Value::as_u64).unwrap_or(0) as u32,
         monthly_listeners: v
-            .get("monthlyListeners")
+            .get("monthly_listeners")
             .and_then(Value::as_u64)
             .unwrap_or(0),
         trend_pct: (popularity * 100.0).round().clamp(0.0, 999.0) as u32,
