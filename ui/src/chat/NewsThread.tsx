@@ -6,7 +6,7 @@ import { newsActionVariant } from '../news/NewsBannerCard';
 import { NewsBody } from '../news/NewsBody';
 import { ArrowLeftIcon, Button, LoaderIcon, MegaphoneIcon } from '../ui';
 import { ConversationAvatar } from './ConversationAvatar';
-import { formatRowTime } from './format';
+import { formatExactTime, formatNewsDate } from './format';
 
 const EMPTY_ITEMS: ReadonlyArray<NewsMessage> = [];
 
@@ -26,7 +26,6 @@ const NewsMediaImg = memo(function NewsMediaImg({ src, alt }: { src: string; alt
 
 const NewsFeedItem = memo(function NewsFeedItem({ item }: { item: NewsMessage }) {
   const lang = useLang();
-  const rowTime = useSlice(`ui_chat_time:news:${item.id}`, (tm) => tm);
   const busyActionId = useSlice('ui.chat_shell', (s) =>
     s?.newsBusyItem === item.id ? s.newsBusyAction : null,
   );
@@ -44,7 +43,12 @@ const NewsFeedItem = memo(function NewsFeedItem({ item }: { item: NewsMessage })
       <div className="ch-news-card__head">
         {item.badge && <span className="ch-news-card__badge">{item.badge}</span>}
         <h3 className="ch-news-card__title">{item.title}</h3>
-        <span className="ch-news-card__date">{formatRowTime(rowTime, lang)}</span>
+        <span
+          className="ch-news-card__date"
+          title={item.publishedAt > 0 ? formatExactTime(lang, item.publishedAt) : undefined}
+        >
+          {formatNewsDate(item.publishedAt, lang)}
+        </span>
       </div>
       {heroMedia.length > 0 &&
         heroMedia.map((media) => (

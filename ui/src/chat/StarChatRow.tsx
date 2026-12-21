@@ -25,22 +25,18 @@ export const StarChatRow = memo(function StarChatRow({
   const locked = !hasStar;
   const preview = locked
     ? 'Чат для подписчиков STAR'
-    : !conv
-      ? 'Подключение к STAR Club...'
-      : !conv.last
-        ? 'Добро пожаловать в STAR Club'
-        : conv.last.kind === 'image'
-          ? t('chPrevImage')
-          : conv.last.snippet;
+    : !conv?.last
+      ? 'Добро пожаловать в STAR Club'
+      : conv.last.kind === 'image'
+        ? t('chPrevImage')
+        : conv.last.snippet;
 
   const activate = () => {
     if (locked) {
       openStar();
       return;
     }
-    if (conv) {
-      onOpen(STAR_CHAT_ID);
-    }
+    onOpen(STAR_CHAT_ID);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

@@ -45,7 +45,7 @@ export const ChatThread = memo(function ChatThread({
     : 'chat_thread:';
   const convKind = useSlice(convKey, (c) => (conversationId ? (c?.kind ?? null) : null));
   const convRequest = useSlice(convKey, (c) => Boolean(conversationId && c?.request));
-  const publicId = useSlice('chat.list', (l) => l?.publicId ?? null);
+  const publicId = useSlice('ui.chat_list', (l) => l?.publicId ?? null);
   const isPublic =
     !isRoom && (convKind === 'public' || (conversationId !== null && conversationId === publicId));
   const publicGate = useSlice('chat.public', (p) => (isPublic ? (p?.gate ?? null) : null));
