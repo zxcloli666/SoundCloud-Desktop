@@ -71,9 +71,18 @@ impl SearchController {
     }
 
     pub(crate) fn sync(&self, app: &App) {
+        self.sync_batch(app, false);
+    }
+
+    pub(crate) fn sync_batch(&self, app: &App, only_search_key: bool) {
         let store = app.store();
         let mut guard = self.lock_state();
         let search = read_search_state(store);
+        let sig = super::state::SearchSig::from_state(&search);
+        if only_search_key && guard.last_search_sig.as_ref() == Some(&sig) {
+            return;
+        }
+        guard.last_search_sig = Some(sig);
         sync_query_reset(&mut guard, &search, store);
         if guard.mounted {
             guard.link.sync(self, app, &search);

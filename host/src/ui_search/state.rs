@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use sc_app::Slice;
-use sc_library::{ListKey, SearchMode};
+use sc_library::{ListKey, SearchMode, SearchPrefs, SearchState, find_soundcloud_link};
 use tokio::task::AbortHandle;
 
 use super::link::LinkTask;
@@ -20,11 +20,35 @@ pub struct SearchSlices {
     pub(crate) moments: Slice<SearchMomentsView>,
 }
 
+#[derive(Clone, PartialEq, Eq)]
+pub(super) struct SearchSig {
+    settled: String,
+    prefs: SearchPrefs,
+    history: Vec<String>,
+    typed_is_link: bool,
+    settled_matches_typed: bool,
+}
+
+impl SearchSig {
+    pub(super) fn from_state(search: &SearchState) -> Self {
+        let typed = search.typed.text.trim();
+        let settled = search.typed.settled.trim();
+        Self {
+            settled: settled.to_owned(),
+            prefs: search.prefs.clone(),
+            history: search.history.clone(),
+            typed_is_link: find_soundcloud_link(typed).is_some(),
+            settled_matches_typed: settled == typed,
+        }
+    }
+}
+
 pub(super) struct State {
     pub(super) mounted: bool,
     pub(super) kind: SearchResultKind,
     pub(super) last_query: String,
     pub(super) last_mode: SearchMode,
+    pub(super) last_search_sig: Option<SearchSig>,
     pub(super) opened: HashSet<ListKey>,
     pub(super) link: LinkTask,
     pub(super) moments_key: String,
@@ -42,6 +66,7 @@ impl Default for State {
             kind: SearchResultKind::Tracks,
             last_query: String::new(),
             last_mode: SearchMode::Catalog,
+            last_search_sig: None,
             opened: HashSet::new(),
             link: LinkTask::default(),
             moments_key: String::new(),

@@ -1,5 +1,5 @@
 import { memo, useRef, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useSlice, useSyncedInput } from '../core';
 import type { OfflineFilterMode, OfflineSection, OfflineSortMode } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import {
@@ -59,7 +59,14 @@ export const OfflineToolbar = memo(function OfflineToolbar() {
   const section = bar?.section ?? 'likes';
   const sort = bar?.sort ?? 'custom';
   const filter = bar?.filter ?? 'all';
-  const query = bar?.query ?? '';
+  const remoteQuery = bar?.query ?? '';
+  const {
+    value: query,
+    setValue: setQuery,
+    commitNow: commitQuery,
+  } = useSyncedInput(remoteQuery, (next) => {
+    void rpc('ui.offline_set_query', { query: next }).catch(() => {});
+  });
   const likesCount = bar?.likesCount ?? 0;
   const cachedCount = bar?.cachedCount ?? 0;
   const playlistsCount = bar?.playlistsCount ?? 0;
@@ -133,9 +140,7 @@ export const OfflineToolbar = memo(function OfflineToolbar() {
         <SearchIcon size={13} />
         <input
           value={query}
-          onChange={(e) =>
-            void rpc('ui.offline_set_query', { query: e.target.value }).catch(() => {})
-          }
+          onChange={(e) => setQuery(e.target.value)}
           placeholder={t('offSearchPlaceholder')}
           aria-label={t('offSearchPlaceholder')}
           className="off-search__input"
@@ -143,7 +148,7 @@ export const OfflineToolbar = memo(function OfflineToolbar() {
         {query && (
           <button
             type="button"
-            onClick={() => void rpc('ui.offline_set_query', { query: '' }).catch(() => {})}
+            onClick={() => commitQuery('')}
             aria-label={t('clear')}
             className="off-search__clear"
           >
