@@ -55,14 +55,14 @@ const CatalogStripsSection = memo(function CatalogStripsSection({
   if (artistsOnly) {
     return (
       <div className="sr-chips-wrap">
-        {data.error && data.performerChips.length === 0 ? (
+        {data.error && data.performer_chips.length === 0 ? (
           <SectionError
             onRetry={() => void rpc('ui.search_retry', { scope: 'strips' }).catch(() => {})}
           />
-        ) : data.loading && data.performerChips.length === 0 ? (
+        ) : data.loading && data.performer_chips.length === 0 ? (
           <StripSkeleton />
-        ) : data.performerChips.length > 0 ? (
-          <EntityStrip items={data.performerChips} label={t('searchArtists')} query={data.query} />
+        ) : data.performer_chips.length > 0 ? (
+          <EntityStrip items={data.performer_chips} label={t('searchArtists')} query={data.query} />
         ) : (
           <div className="sr-state-wrap">
             <Empty
@@ -103,9 +103,9 @@ const CatalogLyricsSection = memo(function CatalogLyricsSection() {
           onRetry={() => void rpc('ui.search_retry', { scope: 'lyrics' }).catch(() => {})}
         />
       ) : (
-        <LyricsRow hits={data.hits} hasMore={data.more} fetchingMore={data.fetchingMore} />
+        <LyricsRow hits={data.hits} hasMore={data.more} fetchingMore={data.fetching_more} />
       )}
-      {data.moreError && (
+      {data.more_error && (
         <SectionError
           onRetry={() => void rpc('ui.search_more', { scope: 'lyrics' }).catch(() => {})}
         />
@@ -156,23 +156,23 @@ const CatalogTracksSection = memo(function CatalogTracksSection({
       {data.layout === 'list' ? (
         <SearchTrackList
           tracks={data.tracks}
-          selectionKey={data.selectionKey}
+          selectionKey={data.selection_key}
           loading={data.loading}
           hasMore={data.more}
-          fetchingMore={data.fetchingMore}
+          fetchingMore={data.fetching_more}
           onMore={onMore}
         />
       ) : (
         <SearchWall
           items={data.tracks}
-          selectionKey={data.selectionKey}
+          selectionKey={data.selection_key}
           loading={data.loading}
           hasMore={data.more}
-          fetchingMore={data.fetchingMore}
+          fetchingMore={data.fetching_more}
           onMore={onMore}
         />
       )}
-      {data.moreError && <SectionError onRetry={onMore} />}
+      {data.more_error && <SectionError onRetry={onMore} />}
     </>
   );
 });
@@ -187,8 +187,8 @@ const CatalogCollectionsSection = memo(function CatalogCollectionsSection({
   if (!data) return null;
 
   const items = kind === 'albums' ? data.albums : data.playlists;
-  const loading = kind === 'albums' ? data.albumsLoading : data.playlistsLoading;
-  const error = kind === 'albums' ? data.albumsError : data.playlistsError;
+  const loading = kind === 'albums' ? data.albums_loading : data.playlists_loading;
+  const error = kind === 'albums' ? data.albums_error : data.playlists_error;
 
   if (error) {
     return (

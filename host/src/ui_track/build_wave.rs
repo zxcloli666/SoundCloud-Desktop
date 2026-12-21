@@ -23,7 +23,7 @@ pub fn build_waveform(
     let mobile_buttons = mobile_available(store);
     let floating_comments = store
         .get(sc_settings::SLICE_KEY)
-        .and_then(|s| s.value.get("floatingComments").and_then(Value::as_bool))
+        .and_then(|s| s.value.get("floating_comments").and_then(Value::as_bool))
         .unwrap_or(true);
 
     let moment_marks = bucket_moments(store, urn, duration_sec);

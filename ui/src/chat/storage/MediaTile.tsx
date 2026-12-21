@@ -106,7 +106,7 @@ const MediaTileInner = memo(function MediaTileInner({ item }: { item: ChatStored
             aria-label={t('chGalViewLabel')}
             onClick={(e) => {
               e.stopPropagation();
-              void rpc('ui.chat_viewer_open_storage', { mediaId: item.id }).catch(() => {});
+              void rpc('ui.chat_viewer_open_storage', { media_id: item.id }).catch(() => {});
             }}
             className="ch-sto-tile__act"
           >

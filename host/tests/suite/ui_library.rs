@@ -124,9 +124,11 @@ async fn library_hub_soundprint_genre_filter_and_blocks() {
         .await;
     wait_slice(&fixture, "hub populated", UI_LIBRARY_HUB_KEY, |v| {
         v["likes"].as_array().is_some_and(|a| a.len() == 3)
-            && v["likedPlaylists"].as_array().is_some_and(|a| a.len() == 1)
-            && v["likedAlbums"].as_array().is_some_and(|a| a.len() == 1)
-            && v["soundprint"]["hasData"] == true
+            && v["liked_playlists"]
+                .as_array()
+                .is_some_and(|a| a.len() == 1)
+            && v["liked_albums"].as_array().is_some_and(|a| a.len() == 1)
+            && v["soundprint"]["has_data"] == true
     })
     .await;
 
@@ -140,8 +142,10 @@ async fn library_hub_soundprint_genre_filter_and_blocks() {
     wait_slice(&fixture, "hub genre filtered", UI_LIBRARY_HUB_KEY, |v| {
         v["genre"] == "Synthwave"
             && v["likes"].as_array().is_some_and(|a| a.len() == 2)
-            && v["likedPlaylists"].as_array().is_some_and(|a| a.is_empty())
-            && v["likedAlbums"].as_array().is_some_and(|a| a.len() == 1)
+            && v["liked_playlists"]
+                .as_array()
+                .is_some_and(|a| a.is_empty())
+            && v["liked_albums"].as_array().is_some_and(|a| a.len() == 1)
     })
     .await;
 
@@ -195,7 +199,7 @@ async fn library_collection_filter_sort_and_play_rules() {
     .await;
 
     fixture
-        .rpc(&cookie, "settings.patch", json!({ "likesSort": "plays" }))
+        .rpc(&cookie, "settings.patch", json!({ "likes_sort": "plays" }))
         .await;
     wait_slice(
         &fixture,

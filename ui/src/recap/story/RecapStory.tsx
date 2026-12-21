@@ -31,10 +31,10 @@ function trackTarget(
     | {
         urn: string;
         title: string;
-        artistName: string;
-        artworkUrl?: string | null;
-        durationMs?: number;
-        highlight?: { startMs: number; lengthMs: number } | null;
+        artist_name: string;
+        artwork_url?: string | null;
+        duration_ms?: number;
+        highlight?: { start_ms: number; length_ms: number } | null;
       }
     | undefined,
 ): PreviewTarget | null {
@@ -42,24 +42,24 @@ function trackTarget(
   return {
     urn: tr.urn,
     title: tr.title,
-    artistName: tr.artistName,
-    artworkUrl: tr.artworkUrl ?? null,
-    startMs: tr.highlight?.startMs ?? 0,
-    lengthMs: tr.highlight?.lengthMs ?? 20_000,
-    durationMs: tr.durationMs ?? null,
+    artistName: tr.artist_name,
+    artworkUrl: tr.artwork_url ?? null,
+    startMs: tr.highlight?.start_ms ?? 0,
+    lengthMs: tr.highlight?.length_ms ?? 20_000,
+    durationMs: tr.duration_ms ?? null,
   };
 }
 
 function topArtistTarget(data: RecapData): PreviewTarget | null {
-  const ar = data.topArtists[0];
-  if (!ar?.topTrackUrn) return null;
+  const ar = data.top_artists[0];
+  if (!ar?.top_track_urn) return null;
   return {
-    urn: ar.topTrackUrn,
-    title: ar.topTrackTitle ?? ar.name,
+    urn: ar.top_track_urn,
+    title: ar.top_track_title ?? ar.name,
     artistName: ar.name,
-    artworkUrl: ar.topTrackArtworkUrl ?? ar.avatarUrl ?? null,
-    startMs: ar.topTrackHighlight?.startMs ?? 0,
-    lengthMs: ar.topTrackHighlight?.lengthMs ?? 20_000,
+    artworkUrl: ar.top_track_artwork_url ?? ar.avatar_url ?? null,
+    startMs: ar.top_track_highlight?.start_ms ?? 0,
+    lengthMs: ar.top_track_highlight?.length_ms ?? 20_000,
   };
 }
 
@@ -71,35 +71,35 @@ export function autoPreviewForAct(
   if (!act) return null;
   switch (act) {
     case 'opening':
-    case 'timeAndScale':
+    case 'time_and_scale':
       return trackTarget(
-        data.topTracks[3] ?? data.topTracks[2] ?? data.topTracks[1] ?? data.topTracks[0],
+        data.top_tracks[3] ?? data.top_tracks[2] ?? data.top_tracks[1] ?? data.top_tracks[0],
       );
-    case 'quizArtist':
-      return quizState?.artistPick ? topArtistTarget(data) : null;
-    case 'topArtist':
-    case 'topArtists':
-      return topArtistTarget(data) ?? trackTarget(data.topTracks[0]);
-    case 'quizTrack':
-      return quizState?.trackPick ? trackTarget(data.topTracks[0]) : null;
-    case 'topTrack':
-    case 'topTracks':
-    case 'archetypeFinale':
-      return trackTarget(data.topTracks[0]);
-    case 'signatureMoment':
+    case 'quiz_artist':
+      return quizState?.artist_pick ? topArtistTarget(data) : null;
+    case 'top_artist':
+    case 'top_artists':
+      return topArtistTarget(data) ?? trackTarget(data.top_tracks[0]);
+    case 'quiz_track':
+      return quizState?.track_pick ? trackTarget(data.top_tracks[0]) : null;
+    case 'top_track':
+    case 'top_tracks':
+    case 'archetype_finale':
+      return trackTarget(data.top_tracks[0]);
+    case 'signature_moment':
       return signatureMomentPreview(data);
-    case 'nightVsDay':
+    case 'night_vs_day':
       return trackTarget(
-        data.insights.contrast3amVsDay?.nightTrack ??
-          data.insights.contrast3amVsDay?.dayTrack ??
+        data.insights.contrast_3am_vs_day?.night_track ??
+          data.insights.contrast_3am_vs_day?.day_track ??
           undefined,
       );
-    case 'soundTwin':
-      return trackTarget(data.soundTwin?.sharedTracks[0] ?? data.soundTwin?.giftTracks[0]);
-    case 'tasteCoords':
+    case 'sound_twin':
+      return trackTarget(data.sound_twin?.shared_tracks[0] ?? data.sound_twin?.gift_tracks[0]);
+    case 'taste_coords':
       return trackTarget(
-        data.insights.underground?.rarestGem?.track ??
-          data.insights.timeMachine?.oldestTrack?.track ??
+        data.insights.underground?.rarest_gem?.track ??
+          data.insights.time_machine?.oldest_track?.track ??
           undefined,
       );
     default: {
@@ -137,8 +137,8 @@ export const RecapStory = memo(function RecapStory({
   const isFirst = index <= 0;
   const isLast = acts.length > 0 && index === acts.length - 1;
   const isQuizUnanswered =
-    ((activeAct === 'quizTrack' && !quizState.trackPick) ||
-      (activeAct === 'quizArtist' && !quizState.artistPick)) &&
+    ((activeAct === 'quiz_track' && !quizState.track_pick) ||
+      (activeAct === 'quiz_artist' && !quizState.artist_pick)) &&
     Boolean(data.quiz);
   const paused = held || !visible || isLast || isQuizUnanswered;
 
@@ -198,29 +198,29 @@ export const RecapStory = memo(function RecapStory({
     switch (activeAct) {
       case 'opening':
         return <ActOpening data={data} />;
-      case 'timeAndScale':
+      case 'time_and_scale':
         return <ActScale data={data} />;
-      case 'quizArtist':
+      case 'quiz_artist':
         return <ActQuiz data={data} quizState={quizState} kind="artist" />;
-      case 'topArtist':
+      case 'top_artist':
         return <ActTopArtist data={data} onPreview={onPreview} />;
-      case 'topArtists':
+      case 'top_artists':
         return <ActTopArtists data={data} onPreview={onPreview} />;
-      case 'quizTrack':
+      case 'quiz_track':
         return <ActQuiz data={data} quizState={quizState} kind="track" />;
-      case 'topTrack':
+      case 'top_track':
         return <ActTopTrack data={data} onPreview={onPreview} />;
-      case 'topTracks':
+      case 'top_tracks':
         return <ActTopTracks data={data} onPreview={onPreview} />;
-      case 'signatureMoment':
+      case 'signature_moment':
         return <ActSignatureMoment data={data} onPreview={onPreview} />;
-      case 'nightVsDay':
+      case 'night_vs_day':
         return <ActNightVsDay data={data} onPreview={onPreview} />;
-      case 'soundTwin':
+      case 'sound_twin':
         return <ActSoundTwin data={data} onPreview={onPreview} />;
-      case 'tasteCoords':
+      case 'taste_coords':
         return <ActTasteCoords data={data} onPreview={onPreview} />;
-      case 'archetypeFinale':
+      case 'archetype_finale':
         return <ActArchetypeFinale data={data} onRestart={restart} />;
       default: {
         const exhaustive: never = activeAct;

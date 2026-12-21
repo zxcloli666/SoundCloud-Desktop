@@ -32,8 +32,8 @@ const BLOCK_LABELS: Record<LibraryHubBlock, MessageKey> = {
   continue: 'libContinue',
   stats: 'libStatsTitle',
   playlists: 'libYourPlaylists',
-  likedPlaylists: 'libLikedPlaylists',
-  likedAlbums: 'libLikedAlbums',
+  liked_playlists: 'libLikedPlaylists',
+  liked_albums: 'libLikedAlbums',
   local: 'libLocalFiles',
   artists: 'libArtists',
   superlikes: 'quickSuperlikes',
@@ -43,16 +43,16 @@ const BLOCK_LABELS: Record<LibraryHubBlock, MessageKey> = {
 
 const WAIT_SCOPES: Partial<Record<LibraryHubBlock, WaitScope>> = {
   playlists: 'playlists',
-  likedPlaylists: 'playlists',
-  likedAlbums: 'playlists',
+  liked_playlists: 'playlists',
+  liked_albums: 'playlists',
   artists: 'followings',
   likes: 'likes',
 };
 
 const WAIT_ICONS: Partial<Record<LibraryHubBlock, ReactNode>> = {
   playlists: <ListMusicIcon size={16} />,
-  likedPlaylists: <BookmarkIcon size={16} />,
-  likedAlbums: <DiscIcon size={16} />,
+  liked_playlists: <BookmarkIcon size={16} />,
+  liked_albums: <DiscIcon size={16} />,
   artists: <UsersIcon size={16} />,
   likes: <HeartIcon size={16} />,
 };
@@ -68,7 +68,7 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
   if (!hub) return null;
 
   const waitMap = new Map(
-    hub.waitingRails.map((w, i) => [w.id, { notice: w.notice, lead: i === 0 }]),
+    hub.waiting_rails.map((w, i) => [w.id, { notice: w.notice, lead: i === 0 }]),
   );
 
   const renderBlock = (id: LibraryHubBlock): ReactNode => {
@@ -92,7 +92,7 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
           </ProfileScope>
         );
       case 'continue':
-        if (hub.continueTracks.length === 0) return null;
+        if (hub.continue_tracks.length === 0) return null;
         return (
           <ProfileScope id="library-continue">
             <CollectionRail
@@ -100,18 +100,18 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
               title={t('libContinue')}
               to="/library/history"
             >
-              {hub.continueTracks.map((tr) => (
+              {hub.continue_tracks.map((tr) => (
                 <LibraryTrackCard key={tr.key} item={tr} source="continue" />
               ))}
             </CollectionRail>
           </ProfileScope>
         );
       case 'stats':
-        if (hub.recapYear) return <RecapTeaserCard year={hub.recapYear} />;
-        if (!hub.statsTeaser) return null;
+        if (hub.recap_year) return <RecapTeaserCard year={hub.recap_year} />;
+        if (!hub.stats_teaser) return null;
         return (
           <ProfileScope id="library-stats">
-            <StatsTeaserCard stats={hub.statsTeaser} />
+            <StatsTeaserCard stats={hub.stats_teaser} />
           </ProfileScope>
         );
       case 'playlists':
@@ -121,7 +121,7 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
             <CollectionRail
               icon={<ListMusicIcon size={16} />}
               title={t('libYourPlaylists')}
-              count={hub.playlistsCount}
+              count={hub.playlists_count}
               to="/library/playlists"
             >
               {hub.playlists.map((pl) => (
@@ -130,8 +130,8 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
             </CollectionRail>
           </ProfileScope>
         );
-      case 'likedPlaylists':
-        if (hub.likedPlaylists.length === 0) return null;
+      case 'liked_playlists':
+        if (hub.liked_playlists.length === 0) return null;
         return (
           <ProfileScope id="library-liked-playlists">
             <CollectionRail
@@ -139,14 +139,14 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
               title={t('libLikedPlaylists')}
               to="/library/playlists"
             >
-              {hub.likedPlaylists.map((pl) => (
+              {hub.liked_playlists.map((pl) => (
                 <LibraryPlaylistCard key={pl.urn} item={pl} rail />
               ))}
             </CollectionRail>
           </ProfileScope>
         );
-      case 'likedAlbums':
-        if (hub.likedAlbums.length === 0) return null;
+      case 'liked_albums':
+        if (hub.liked_albums.length === 0) return null;
         return (
           <ProfileScope id="library-liked-albums">
             <CollectionRail
@@ -154,23 +154,23 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
               title={t('libLikedAlbums')}
               to="/library/playlists"
             >
-              {hub.likedAlbums.map((pl) => (
+              {hub.liked_albums.map((pl) => (
                 <LibraryPlaylistCard key={pl.urn} item={pl} rail />
               ))}
             </CollectionRail>
           </ProfileScope>
         );
       case 'local':
-        if (hub.localTracks.length === 0) return null;
+        if (hub.local_tracks.length === 0) return null;
         return (
           <ProfileScope id="library-local">
             <CollectionRail
               icon={<HardDriveIcon size={16} />}
               title={t('libLocalFiles')}
-              count={hub.localCount}
+              count={hub.local_count}
               to="/offline/local"
             >
-              {hub.localTracks.map((tr) => (
+              {hub.local_tracks.map((tr) => (
                 <LibraryLocalCard key={tr.urn} item={tr} />
               ))}
             </CollectionRail>
@@ -183,7 +183,7 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
             <CollectionRail
               icon={<UsersIcon size={16} />}
               title={t('libArtists')}
-              count={hub.artistsCount}
+              count={hub.artists_count}
               to="/library/following"
             >
               {hub.artists.map((u) => (
@@ -199,11 +199,11 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
             <CollectionRail
               icon={<StarIcon size={16} filled />}
               title={t('quickSuperlikes')}
-              count={hub.superlikesCount}
+              count={hub.superlikes_count}
               to="/library/superlikes"
             >
               {hub.superlikes.map((tr) => (
-                <LibraryTrackCard key={tr.urn} item={tr} source="hubSuperlikes" fixedSuperliked />
+                <LibraryTrackCard key={tr.urn} item={tr} source="hub_superlikes" fixedSuperliked />
               ))}
             </CollectionRail>
           </ProfileScope>
@@ -215,14 +215,14 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
             <CollectionRail
               icon={<HeartIcon size={16} />}
               title={t('libLikedTracks')}
-              count={hub.likesCount}
+              count={hub.likes_count}
               to="/library/likes"
             >
               {hub.likes.map((tr) => (
                 <LibraryTrackCard
                   key={tr.urn}
                   item={tr}
-                  source="hubLikes"
+                  source="hub_likes"
                   fixedLiked
                   fixedSuperliked={tr.superliked}
                 />
@@ -232,13 +232,13 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
         );
       case 'dislikes':
         if (hub.genre) return null;
-        return <DislikesBanner count={hub.dislikedCount} />;
+        return <DislikesBanner count={hub.disliked_count} />;
     }
   };
 
   return (
     <>
-      {hub.libraryEmpty && (
+      {hub.library_empty && (
         <div className="lib-empty-wrap">
           {hub.notice ? (
             <SyncNoticeCard notice={hub.notice} ownedByMe scope="likes" onRetry={retryAll} />

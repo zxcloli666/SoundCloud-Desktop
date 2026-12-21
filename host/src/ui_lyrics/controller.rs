@@ -174,7 +174,7 @@ pub(crate) fn sync_follow_comments(app: &App) {
 fn read_shell_lyrics_open(store: &Store) -> bool {
     store
         .get(UI_SHELL_KEY)
-        .and_then(|s| s.value.get("lyricsOpen").and_then(Value::as_bool))
+        .and_then(|s| s.value.get("lyrics_open").and_then(Value::as_bool))
         .unwrap_or(false)
 }
 
@@ -191,7 +191,7 @@ fn read_now_urn(store: &Store) -> Option<String> {
 fn read_cover_box_opacity(store: &Store) -> f64 {
     let place_bg = store.get(sc_settings::SLICE_KEY).is_some_and(|s| {
         s.value
-            .get("videoPlace")
+            .get("video_place")
             .and_then(Value::as_str)
             .is_some_and(|p| p == "background")
     });
@@ -200,13 +200,13 @@ fn read_cover_box_opacity(store: &Store) -> f64 {
     }
     let setting = store
         .get(sc_settings::SLICE_KEY)
-        .and_then(|s| s.value.get("videoCoverOpacity").and_then(Value::as_f64))
+        .and_then(|s| s.value.get("video_cover_opacity").and_then(Value::as_f64))
         .unwrap_or(1.0);
     let curtain = store
         .get(sc_video::NOW_KEY)
         .and_then(|s| {
             s.value
-                .pointer("/curtain/coverOpacity")
+                .pointer("/curtain/cover_opacity")
                 .and_then(Value::as_f64)
         })
         .unwrap_or(1.0);

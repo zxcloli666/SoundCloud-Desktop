@@ -114,7 +114,7 @@ async fn playlist_arrange_dedupe_save_sort_emit_undo_toasts_and_restore() {
         v.as_array().is_some_and(|a| {
             a.iter().any(|t| {
                 t["key"] == "notice.library.playlistArranged"
-                    && t["undoPlaylist"] == "soundcloud:playlists:501"
+                    && t["undo_playlist"] == "soundcloud:playlists:501"
                     && t["tone"] == "ok"
             })
         })
@@ -158,7 +158,7 @@ async fn playlist_arrange_dedupe_save_sort_emit_undo_toasts_and_restore() {
         v.as_array().is_some_and(|a| {
             a.iter().any(|t| {
                 t["key"] == "notice.library.playlistDupesRemoved"
-                    && t["undoPlaylist"] == "soundcloud:playlists:501"
+                    && t["undo_playlist"] == "soundcloud:playlists:501"
             })
         })
     })
@@ -192,7 +192,7 @@ async fn playlist_arrange_dedupe_save_sort_emit_undo_toasts_and_restore() {
         v.as_array().is_some_and(|a| {
             a.iter().any(|t| {
                 t["key"] == "notice.library.playlistArranged"
-                    && t["undoPlaylist"] == "soundcloud:playlists:501"
+                    && t["undo_playlist"] == "soundcloud:playlists:501"
             })
         })
     })

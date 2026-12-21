@@ -46,7 +46,7 @@ const ArtistTracksPanel = memo(function ArtistTracksPanel() {
     );
   }
 
-  if (data.error && data.totalCount === 0) {
+  if (data.error && data.total_count === 0) {
     return (
       <Empty
         icon={<MusicNoteIcon size={22} />}
@@ -59,7 +59,7 @@ const ArtistTracksPanel = memo(function ArtistTracksPanel() {
     );
   }
 
-  if (data.totalCount === 0) {
+  if (data.total_count === 0) {
     return (
       <Empty
         icon={<MusicNoteIcon size={22} />}
@@ -126,32 +126,32 @@ const ArtistTracksPanel = memo(function ArtistTracksPanel() {
           </div>
         </div>
         <span className="art-toolbar__meta">
-          {formatCount(data.totalCount)} · {formatDurationLong(data.totalDurationMs)}
-          {isYears && data.taggedYears > 0 ? ` · ${data.taggedYears}y` : ''}
+          {formatCount(data.total_count)} · {formatDurationLong(data.total_duration_ms)}
+          {isYears && data.tagged_years > 0 ? ` · ${data.tagged_years}y` : ''}
         </span>
       </div>
 
       {!isYears ? (
         <CollectionTrackList
           title={data.role === 'primary' ? t('artTracks') : t('artAppearsOn')}
-          countLabel={formatCount(data.totalCount)}
+          countLabel={formatCount(data.total_count)}
           tracks={data.available}
           wanted={data.wanted}
           wantedLabel={t('artComingSoon')}
-          selectionKey={data.selectionKey}
+          selectionKey={data.selection_key}
           showAddToPlaylist
           onPlay={onPlayList}
           onHover={onHover}
         />
       ) : (
         <div className="art-timeline">
-          {data.yearBuckets.map((bucket) => (
+          {data.year_buckets.map((bucket) => (
             <YearTracksRow
               key={bucket.year ?? 'undated'}
               year={bucket.year}
-              durationMs={bucket.durationMs}
+              durationMs={bucket.duration_ms}
               items={bucket.items}
-              selectionKey={data.selectionKey}
+              selectionKey={data.selection_key}
               onHover={onHover}
             />
           ))}
@@ -223,9 +223,9 @@ const ArtistSnippetsPanel = memo(function ArtistSnippetsPanel() {
   }, []);
 
   const onNearEnd = useCallback(() => {
-    if (!data?.more || data.fetchingMore) return;
+    if (!data?.more || data.fetching_more) return;
     void rpc('ui.artist_load_more_snippets').catch(() => {});
-  }, [data?.fetchingMore, data?.more]);
+  }, [data?.fetching_more, data?.more]);
 
   if (!data) return null;
 
@@ -240,7 +240,7 @@ const ArtistSnippetsPanel = memo(function ArtistSnippetsPanel() {
     );
   }
 
-  if (data.error && data.totalCount === 0) {
+  if (data.error && data.total_count === 0) {
     return (
       <Empty
         icon={<MusicNoteIcon size={22} />}
@@ -253,7 +253,7 @@ const ArtistSnippetsPanel = memo(function ArtistSnippetsPanel() {
     );
   }
 
-  if (data.totalCount === 0) {
+  if (data.total_count === 0) {
     return <Empty icon={<MusicNoteIcon size={22} />} title={t('artNoSnippets')} />;
   }
 
@@ -287,21 +287,21 @@ const ArtistSnippetsPanel = memo(function ArtistSnippetsPanel() {
           </div>
         </div>
         <span className="art-toolbar__meta">
-          {formatCount(data.totalCount)} · {formatDurationLong(data.totalDurationMs)}
+          {formatCount(data.total_count)} · {formatDurationLong(data.total_duration_ms)}
         </span>
       </div>
 
       <CollectionTrackList
         title={t('artSnippets')}
-        countLabel={formatCount(data.totalCount)}
+        countLabel={formatCount(data.total_count)}
         tracks={data.tracks}
-        selectionKey={data.selectionKey}
+        selectionKey={data.selection_key}
         showAddToPlaylist
         showReleaseDate
         onPlay={onPlay}
         onHover={onHover}
         onNearEnd={data.more ? onNearEnd : undefined}
-        fetchingMore={data.fetchingMore}
+        fetchingMore={data.fetching_more}
       />
     </div>
   );
@@ -334,7 +334,7 @@ const ArtistCoversPanel = memo(function ArtistCoversPanel() {
       title={t('artCovers')}
       countLabel={formatCount(covers.tracks.length)}
       tracks={covers.tracks}
-      selectionKey={covers.selectionKey}
+      selectionKey={covers.selection_key}
       showAddToPlaylist
       onPlay={onPlay}
       onHover={onHover}

@@ -28,7 +28,7 @@ const PlaylistStateGate = memo(function PlaylistStateGate({
   const t = useT();
   const gate = useSlice('ui.playlist_hero', (h) => {
     if (h?.loaded) return 'ok';
-    if (h?.error) return `err:${h.offlineCopy ? '1' : '0'}:${h.error}`;
+    if (h?.error) return `err:${h.offline_copy ? '1' : '0'}:${h.error}`;
     return 'loading';
   });
 

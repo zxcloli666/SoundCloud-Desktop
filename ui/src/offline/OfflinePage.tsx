@@ -24,7 +24,7 @@ const OfflineErrorBanner = memo(function OfflineErrorBanner() {
   const error = useSlice('ui.offline_head', (h) => h?.error ?? null);
   if (!error) return null;
 
-  const text = error === 'clearCacheFailed' ? t('offErrorClearCache') : t('offErrorLoad');
+  const text = error === 'clear_cache_failed' ? t('offErrorClearCache') : t('offErrorLoad');
 
   return (
     <div className="off-empty-box">
@@ -43,7 +43,7 @@ const OfflineErrorBanner = memo(function OfflineErrorBanner() {
 
 const OfflineBody = memo(function OfflineBody() {
   const section = useSlice('ui.offline_toolbar', (t) => t?.section ?? 'likes');
-  const openScope = useSlice('ui.offline_collections', (c) => c?.openScope ?? null);
+  const openScope = useSlice('ui.offline_collections', (c) => c?.open_scope ?? null);
 
   if (section === 'local') return <LocalSection />;
   if (section === 'playlists' && !openScope) return <CollectionGrid />;

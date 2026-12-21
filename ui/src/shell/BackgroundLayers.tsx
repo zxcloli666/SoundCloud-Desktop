@@ -71,7 +71,7 @@ export const WallpaperLayer = memo(function WallpaperLayer() {
 export const AmbientGlow = memo(function AmbientGlow() {
   const reduced = useReducedMotion();
   const scene = useSlice('ui.scene_ambient', (s) => s, sameAmbient);
-  const cover = scene?.live && !reduced ? imageProxyUrl(scene.coverRaw, 't500x500') : null;
+  const cover = scene?.live && !reduced ? imageProxyUrl(scene.cover_raw, 't500x500') : null;
   if (!cover) return null;
   return (
     <div className="sh-ambient" style={{ backgroundImage: `url(${cover})` }} aria-hidden="true" />

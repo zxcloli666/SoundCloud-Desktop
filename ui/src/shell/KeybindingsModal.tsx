@@ -63,18 +63,18 @@ const WINDOW_ROWS: ReadonlyArray<ShortcutRow> = [
 ];
 
 const GLOBAL_ACTIONS: ReadonlyArray<{ id: HotkeyAction; labelKey: MessageKey }> = [
-  { id: 'playPause', labelKey: 'stHkPlayPause' },
+  { id: 'play_pause', labelKey: 'stHkPlayPause' },
   { id: 'next', labelKey: 'stHkNext' },
   { id: 'prev', labelKey: 'stHkPrev' },
-  { id: 'volumeUp', labelKey: 'stHkVolUp' },
-  { id: 'volumeDown', labelKey: 'stHkVolDown' },
+  { id: 'volume_up', labelKey: 'stHkVolUp' },
+  { id: 'volume_down', labelKey: 'stHkVolDown' },
   { id: 'mute', labelKey: 'stHkMute' },
   { id: 'like', labelKey: 'stHkLike' },
-  { id: 'seekForward', labelKey: 'stHkSeekFwd' },
-  { id: 'seekBack', labelKey: 'stHkSeekBack' },
-  { id: 'miniPlayerToggle', labelKey: 'stHkMiniToggle' },
-  { id: 'miniPlayerMode', labelKey: 'stHkMiniMode' },
-  { id: 'miniPlayerClickThrough', labelKey: 'stHkMiniClickThrough' },
+  { id: 'seek_forward', labelKey: 'stHkSeekFwd' },
+  { id: 'seek_back', labelKey: 'stHkSeekBack' },
+  { id: 'mini_player_toggle', labelKey: 'stHkMiniToggle' },
+  { id: 'mini_player_mode', labelKey: 'stHkMiniMode' },
+  { id: 'mini_player_click_through', labelKey: 'stHkMiniClickThrough' },
 ];
 
 function matchesRow(query: string, label: string, keysText: string): boolean {
@@ -150,9 +150,9 @@ const ShortcutRowView = memo(function ShortcutRowView({
 
 export const KeybindingsModal = memo(function KeybindingsModal() {
   const t = useT();
-  const open = useSlice('ui.shell', (s) => s?.shortcutsOpen ?? false);
-  const globalEnabled = useSlice('settings.desktop', (s) => s?.globalHotkeysEnabled ?? false);
-  const globalHotkeys = useSlice('settings.desktop', (s) => s?.globalHotkeys);
+  const open = useSlice('ui.shell', (s) => s?.shortcuts_open ?? false);
+  const globalEnabled = useSlice('settings.desktop', (s) => s?.global_hotkeys_enabled ?? false);
+  const globalHotkeys = useSlice('settings.desktop', (s) => s?.global_hotkeys);
   const [query, setQuery] = useState('');
 
   const close = () => {

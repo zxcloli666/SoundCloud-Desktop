@@ -53,7 +53,7 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
   const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
   const playing = playState === 2;
-  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+  const cover = imageProxyUrl(item.cover_raw, 't200x200');
 
   const onPlay = useCallback(() => {
     void rpc('ui.library_play_track', { source, urn: item.urn }).catch(() => {});
@@ -78,9 +78,9 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
   const onOpenAlbum = useCallback(
     (e?: MouseEvent) => {
       e?.stopPropagation();
-      if (item.albumId) navigate(`/album/${encodeURIComponent(item.albumId)}`);
+      if (item.album_id) navigate(`/album/${encodeURIComponent(item.album_id)}`);
     },
-    [item.albumId],
+    [item.album_id],
   );
 
   const onContextMenu = useCallback(
@@ -208,8 +208,8 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
             onClick={(e) => {
               e.stopPropagation();
               const route =
-                item.artistRoute ??
-                (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+                item.artist_route ??
+                (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
               if (route) navigate(route);
             }}
             className="lib-trow__artist"
@@ -218,7 +218,7 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
           </button>
         </div>
 
-        <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+        <TrackRating rating={item.rating} hasVideo={item.has_video} />
 
         <span className="lib-trow__stat lib-trow__stat--plays">
           {item.plays != null && (
@@ -249,7 +249,7 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
           >
             <PlaylistAddIcon size={14} />
           </button>
-          {item.albumId && (
+          {item.album_id && (
             <button
               type="button"
               onClick={onOpenAlbum}
@@ -271,7 +271,7 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
           </button>
         </div>
 
-        <span className="lib-trow__dur">{formatTime(item.durationMs / 1000)}</span>
+        <span className="lib-trow__dur">{formatTime(item.duration_ms / 1000)}</span>
       </div>
     </ProfileScope>
   );

@@ -185,13 +185,13 @@ async fn mixed_drop_attaches_png_to_open_chat_and_keeps_mp3_for_local_and_list_f
             }
             Some("slice") if message["key"] == LOCAL_IMPORT_KEY => {
                 let last = &message["value"]["last"];
-                if last["outcome"] == "added" && last["addedIds"].as_array().unwrap().len() == 1 {
+                if last["outcome"] == "added" && last["added_ids"].as_array().unwrap().len() == 1 {
                     local_added = true;
                 }
             }
             Some("slice")
                 if message["key"] == IMPORT_STATE_KEY
-                    && message["value"]["dialogOpen"] == true
+                    && message["value"]["dialog_open"] == true
                     && message["value"]["prefill"]
                         == json!({ "tab": "text", "value": LIST_TEXT }) =>
             {

@@ -68,7 +68,7 @@ export const StarBadge = memo(function StarBadge({
   size?: 'sm' | 'lg';
   tier?: number;
 }) {
-  const perf = useSlice('settings.desktop', (s) => s?.perfMode ?? 'beauty');
+  const perf = useSlice('settings.desktop', (s) => s?.perf_mode ?? 'beauty');
   const clamped = Math.min(3, Math.max(0, tier));
   const look = LOOKS[clamped] ?? LOOKS[0];
   if (!look) return null;

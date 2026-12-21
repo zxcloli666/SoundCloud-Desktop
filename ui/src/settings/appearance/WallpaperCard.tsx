@@ -26,30 +26,30 @@ export const WallpaperCard = memo(function WallpaperCard() {
   const list = useSlice('wallpaper.list', (v) => v ?? EMPTY_LIST);
   const meta = useSlice('ui.appearance_meta', (v) => v);
   const searchOpen = useSlice('ui.appearance_wallpaper_search', (s) => s?.open ?? false);
-  const liveBg = useSlice('settings.desktop', (s) => s?.liveBackground ?? true);
-  const deckCoverOpacity = useSlice('settings.desktop', (s) => s?.deckCoverOpacity);
+  const liveBg = useSlice('settings.desktop', (s) => s?.live_background ?? true);
+  const deckCoverOpacity = useSlice('settings.desktop', (s) => s?.deck_cover_opacity);
   const downloadingUrl = useSlice(
     'ui.appearance_actions',
-    (a) => a?.wallpaperDownloadingUrl ?? false,
+    (a) => a?.wallpaper_downloading_url ?? false,
   );
-  const pickingFile = useSlice('ui.appearance_actions', (a) => a?.wallpaperPickingFile ?? false);
+  const pickingFile = useSlice('ui.appearance_actions', (a) => a?.wallpaper_picking_file ?? false);
 
   const [showUrl, setShowUrl] = useState(false);
   const [urlDraft, setUrlDraft] = useState('');
 
   const activeName = state?.name ?? null;
   const activeUrl = state?.url ?? null;
-  const followingDesktop = state?.followingDesktop ?? false;
-  const desktopAvailable = state?.desktopAvailable ?? false;
-  const desktopProbing = state?.desktopProbing ?? false;
-  const desktopLost = state?.desktopLost ?? false;
+  const followingDesktop = state?.following_desktop ?? false;
+  const desktopAvailable = state?.desktop_available ?? false;
+  const desktopProbing = state?.desktop_probing ?? false;
+  const desktopLost = state?.desktop_lost ?? false;
   const rotation = state?.rotation ?? false;
-  const rotationNames = state?.rotationNames ?? EMPTY_NAMES;
-  const rotationOrder = state?.rotationOrder ?? 'sequence';
-  const dimRange = meta?.wallpaperDim;
-  const opacityRange = meta?.wallpaperOpacity;
-  const blurRange = meta?.wallpaperBlur;
-  const deckRange = meta?.deckCoverOpacity;
+  const rotationNames = state?.rotation_names ?? EMPTY_NAMES;
+  const rotationOrder = state?.rotation_order ?? 'sequence';
+  const dimRange = meta?.wallpaper_dim;
+  const opacityRange = meta?.wallpaper_opacity;
+  const blurRange = meta?.wallpaper_blur;
+  const deckRange = meta?.deck_cover_opacity;
   const dim = dimRange ? (state?.dim ?? dimRange.default) : null;
   const opacity = opacityRange ? (state?.opacity ?? opacityRange.default) : null;
   const blur = blurRange ? (state?.blur ?? blurRange.default) : null;
@@ -153,7 +153,7 @@ export const WallpaperCard = memo(function WallpaperCard() {
               setShowUrl((v) => !v);
               if (searchOpen) {
                 void rpc('ui.appearance_wallpaper_search_action', {
-                  kind: 'setOpen',
+                  kind: 'set_open',
                   open: false,
                 }).catch(() => {});
               }
@@ -166,7 +166,7 @@ export const WallpaperCard = memo(function WallpaperCard() {
             onClick={() => {
               setShowUrl(false);
               void rpc('ui.appearance_wallpaper_search_action', {
-                kind: 'setOpen',
+                kind: 'set_open',
                 open: !searchOpen,
               }).catch(() => {});
             }}
@@ -226,7 +226,7 @@ export const WallpaperCard = memo(function WallpaperCard() {
               label={`${Math.round(dim * 100)}%`}
               onChange={(v) =>
                 void rpc('settings.desktop_patch', {
-                  backgroundDim: Math.round(v * 100) / 100,
+                  background_dim: Math.round(v * 100) / 100,
                 }).catch(() => {})
               }
             />
@@ -237,7 +237,7 @@ export const WallpaperCard = memo(function WallpaperCard() {
               label={`${Math.round(opacity * 100)}%`}
               onChange={(v) =>
                 void rpc('settings.desktop_patch', {
-                  backgroundOpacity: Math.round(v * 100) / 100,
+                  background_opacity: Math.round(v * 100) / 100,
                 }).catch(() => {})
               }
             />
@@ -247,7 +247,7 @@ export const WallpaperCard = memo(function WallpaperCard() {
               range={blurRange}
               label={`${blur}px`}
               onChange={(v) =>
-                void rpc('settings.desktop_patch', { backgroundBlur: Math.round(v) }).catch(
+                void rpc('settings.desktop_patch', { background_blur: Math.round(v) }).catch(
                   () => {},
                 )
               }
@@ -260,7 +260,7 @@ export const WallpaperCard = memo(function WallpaperCard() {
           checked={liveBg}
           label={t('stWallpaperLive')}
           onChange={(v) =>
-            void rpc('settings.desktop_patch', { liveBackground: v }).catch(() => {})
+            void rpc('settings.desktop_patch', { live_background: v }).catch(() => {})
           }
         />
       </SettingsRow>
@@ -273,7 +273,7 @@ export const WallpaperCard = memo(function WallpaperCard() {
           label={`${Math.round(deckCover * 100)}%`}
           onChange={(v) =>
             void rpc('settings.desktop_patch', {
-              deckCoverOpacity: Math.round(v * 100) / 100,
+              deck_cover_opacity: Math.round(v * 100) / 100,
             }).catch(() => {})
           }
         />

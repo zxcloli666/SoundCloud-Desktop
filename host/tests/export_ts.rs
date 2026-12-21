@@ -43,15 +43,15 @@ async fn export_typescript() {
     {
         assert!(ts.contains(&format!("\"{key}\": ")), "{key} missing");
     }
-    for field in ["offlineBypass", "homeStation"] {
+    for field in ["offline_bypass", "home_station"] {
         assert_eq!(
             ts.contains(&format!("{field}:")),
-            field == "offlineBypass",
+            field == "offline_bypass",
             "{field}"
         );
     }
     assert!(
-        ts.contains("offlineBypass: boolean, offline: "),
+        ts.contains("offline_bypass: boolean, offline: "),
         "api.hosts offline missing"
     );
     for gone in GONE {

@@ -16,7 +16,7 @@ const NewPlaylistTile = memo(function NewPlaylistTile({
   const onSubmit = useCallback(
     (title: string) => {
       setEditing(false);
-      void rpc('local.playlist_create', { title, trackIds: [] })
+      void rpc('local.playlist_create', { title, track_ids: [] })
         .then((pl) => {
           if (pl?.id) onCreated(pl.id);
         })
@@ -59,7 +59,7 @@ const PlaylistTile = memo(function PlaylistTile({
       <LocalPlaylistCover covers={playlist.covers} variant="tile" />
       <div>
         <div className="loc-tile__name">{playlist.title}</div>
-        <div className="loc-tile__cnt">{t('locTracksCount', { count: playlist.trackCount })}</div>
+        <div className="loc-tile__cnt">{t('locTracksCount', { count: playlist.track_count })}</div>
       </div>
     </button>
   );

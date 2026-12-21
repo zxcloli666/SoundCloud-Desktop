@@ -17,7 +17,7 @@ function sameMarks(a: VoiceToolMarkView[], b: VoiceToolMarkView[]): boolean {
     const y = b[i]!;
     if (
       x.tool !== y.tool ||
-      x.rawTool !== y.rawTool ||
+      x.raw_tool !== y.raw_tool ||
       x.ok !== y.ok ||
       x.text !== y.text ||
       x.intent !== y.intent
@@ -44,10 +44,10 @@ export const ChatMarks = memo(function ChatMarks({
   return (
     <div data-ui="voice-marks" className="vx-marks">
       {marks.map((mark, i) => {
-        const label = mark.text || (mark.tool ? t(toolLabelKey(mark.tool)) : mark.rawTool);
+        const label = mark.text || (mark.tool ? t(toolLabelKey(mark.tool)) : mark.raw_tool);
         return (
           <span
-            key={`${mark.rawTool}-${i}`}
+            key={`${mark.raw_tool}-${i}`}
             role="img"
             aria-label={label}
             title={label}

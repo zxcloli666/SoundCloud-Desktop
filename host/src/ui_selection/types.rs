@@ -12,7 +12,7 @@ pub fn selection_slice_key(list_id: &str) -> String {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum SelectionMode {
     Click,
     Toggle,
@@ -20,7 +20,7 @@ pub enum SelectionMode {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SelectionClickArgs {
     #[ts(type = "`ui_selection:${string}`")]
     pub key: String,
@@ -29,7 +29,7 @@ pub struct SelectionClickArgs {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SelectionListView {
     pub picked: BTreeMap<String, bool>,
     pub count: usize,
@@ -37,7 +37,7 @@ pub struct SelectionListView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SelectionBarView {
     #[ts(type = "`ui_selection:${string}` | null")]
     pub active_key: Option<String>,

@@ -30,10 +30,10 @@ export function openTrackMenu(event: MouseEvent, opts: TrackMenuOpenOptions) {
     surface: opts.surface,
     x,
     y,
-    queueIndex: opts.queueIndex ?? null,
-    selectionKey: opts.selectionKey ?? null,
-    playlistUrn: opts.playlistUrn ?? null,
-    orderSection: opts.orderSection ?? null,
+    queue_index: opts.queueIndex ?? null,
+    selection_key: opts.selectionKey ?? null,
+    playlist_urn: opts.playlistUrn ?? null,
+    order_section: opts.orderSection ?? null,
     above: opts.above ?? null,
   }).catch(() => {});
 }

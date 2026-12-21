@@ -29,7 +29,7 @@ const HOST_LABEL: Record<TargetId, MessageKey> = {
   pro: 'ncHostPro',
   images: 'ncHostImages',
   call: 'ncHostCall',
-  soundCloud: 'ncHostSoundCloud',
+  sound_cloud: 'ncHostSoundCloud',
 };
 
 function CellIcon({ col, tone }: { col: Col; tone: Exclude<Tone, 'pending'> }) {
@@ -78,13 +78,13 @@ const TargetRow = memo(function TargetRow({ row }: { row: NetCheckRow }) {
               key={col}
               col={col}
               tone={row.cells[idx] ?? 'pending'}
-              title={row.cellTitles[idx] ?? ''}
+              title={row.cell_titles[idx] ?? ''}
             />
           ))}
-          <Cell col="vol" tone={row.volumeTone} title={row.volumeTitle} />
+          <Cell col="vol" tone={row.volume_tone} title={row.volume_title} />
         </div>
         <div className="nc-row__ms">
-          <div>{row.totalMs === null ? '—' : t('ncDetailMs', { ms: row.totalMs })}</div>
+          <div>{row.total_ms === null ? '—' : t('ncDetailMs', { ms: row.total_ms })}</div>
           {row.speed && <div className="nc-row__speed">{row.speed}</div>}
         </div>
       </div>

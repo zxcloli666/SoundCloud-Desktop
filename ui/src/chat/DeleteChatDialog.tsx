@@ -8,7 +8,7 @@ import { chatErrorKey } from './format';
 
 export const DeleteChatDialog = memo(function DeleteChatDialog() {
   const t = useT();
-  const target = useSlice('ui.chat_modals', (m) => m?.deleteTarget ?? null);
+  const target = useSlice('ui.chat_modals', (m) => m?.delete_target ?? null);
   const route = useRoute();
   const busy = target?.busy ?? false;
   const error = target?.error ? t(chatErrorKey(target.error)) : null;
@@ -51,7 +51,7 @@ export const DeleteChatDialog = memo(function DeleteChatDialog() {
           <h3 className="ch-card__title">{t('chDelTitle', { name })}</h3>
           {error && <p className="ch-card__err">{error}</p>}
           <div className="ch-del-acts">
-            {target.canDeleteForEveryone && (
+            {target.can_delete_for_everyone && (
               <Button
                 variant="danger"
                 size="md"

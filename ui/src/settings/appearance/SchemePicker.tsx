@@ -30,7 +30,7 @@ function MiniWindow({ scheme, className = '' }: { scheme: 'dark' | 'white'; clas
 export const SchemePicker = memo(function SchemePicker() {
   const t = useT();
   const scheme = useSlice('settings.desktop', (s) => s?.scheme ?? 'dark');
-  const locked = useSlice('themes.look', (l) => Boolean(l?.fromTheme));
+  const locked = useSlice('themes.look', (l) => Boolean(l?.from_theme));
 
   return (
     <SettingsRow title={t('stScheme')} stacked>

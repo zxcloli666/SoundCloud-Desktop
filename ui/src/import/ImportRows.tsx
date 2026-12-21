@@ -32,7 +32,7 @@ const ImportRowsHeader = memo(function ImportRowsHeader({
   const t = useT();
   const counts = useSlice(
     'import.state',
-    (s): CountsSnap => ({ rowCount: s?.rowCount ?? 0, missedCount: s?.missedCount ?? 0 }),
+    (s): CountsSnap => ({ rowCount: s?.row_count ?? 0, missedCount: s?.missed_count ?? 0 }),
     sameCounts,
   );
   const [copied, setCopied] = useState(false);
@@ -106,7 +106,7 @@ const ImportRowsList = memo(function ImportRowsList({
   const size = useSlice(
     'import.state',
     (s): ListSizeSnap => ({
-      rowCount: s?.rowCount ?? 0,
+      rowCount: s?.row_count ?? 0,
       total: s?.progress?.total ?? 0,
     }),
     sameSize,
@@ -176,7 +176,7 @@ export const ImportRows = memo(function ImportRows({ editable }: { editable: boo
       if (curr) {
         void rpc('import.set_match', {
           position: curr.position,
-          trackUrn: track.urn,
+          track_urn: track.urn,
           track,
         }).catch(() => {});
       }

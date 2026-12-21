@@ -9,7 +9,7 @@ type Drag = { startX: number; startWidth: number; width: number };
 
 export const DockResizeHandle = memo(function DockResizeHandle() {
   const t = useT();
-  const width = useSlice('ui.chat_dock', (d) => d?.dockWidth ?? DOCK_DEFAULT);
+  const width = useSlice('ui.chat_dock', (d) => d?.dock_width ?? DOCK_DEFAULT);
   const guideRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const drag = useRef<Drag | null>(null);

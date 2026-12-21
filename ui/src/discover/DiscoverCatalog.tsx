@@ -132,25 +132,25 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
   const isAlbums = data.tab === 'albums';
   const hasQuery = data.query.trim().length > 0;
   const feed = data.feed;
-  const useFeed = isAlbums && data.albumMode === 'feed' && !hasQuery && Boolean(feed);
+  const useFeed = isAlbums && data.album_mode === 'feed' && !hasQuery && Boolean(feed);
   const feedEmpty =
     !feed ||
     (feed.today.items.length === 0 &&
       feed.week.items.length === 0 &&
-      feed.forYou.items.length === 0);
+      feed.for_you.items.length === 0);
   const listEmpty = isAlbums
     ? useFeed
       ? feedEmpty
-      : data.useYearBuckets
-        ? data.yearBuckets.length === 0
+      : data.use_year_buckets
+        ? data.year_buckets.length === 0
         : data.albums.length === 0
     : data.artists.length === 0;
 
-  const activeAlbumView: AlbumViewOption = useFeed ? 'feed' : data.albumSort;
-  const todayDays = feed?.today.windowDays ?? 1;
+  const activeAlbumView: AlbumViewOption = useFeed ? 'feed' : data.album_sort;
+  const todayDays = feed?.today.window_days ?? 1;
   const todaySub =
     todayDays <= 1 ? t('discFeedTodayDay') : t('discFeedWindowDays', { count: todayDays });
-  const weekDays = feed?.week.windowDays ?? 7;
+  const weekDays = feed?.week.window_days ?? 7;
   const weekSub = t('discFeedWindowDays', { count: weekDays });
   const forYouSub = feed?.personalized ? t('discFeedForYouSub') : t('discFeedCatalogSub');
 
@@ -162,7 +162,7 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
         <div className="ds-cat-filters">
           <FilterRow
             options={kindOptions}
-            active={data.albumKind}
+            active={data.album_kind}
             onChange={(kind) => void rpc('ui.discover_set_album_kind', { kind }).catch(() => {})}
           />
           <FilterRow
@@ -175,13 +175,13 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
         <div className="ds-cat-filters is-stack">
           <FilterRow
             options={artistSortOptions}
-            active={data.artistSort}
+            active={data.artist_sort}
             onChange={(sort) => void rpc('ui.discover_set_artist_sort', { sort }).catch(() => {})}
           />
           {tagOptions.length > 1 && (
             <FilterRow
               options={tagOptions}
-              active={data.artistTag}
+              active={data.artist_tag}
               onChange={(tag) => void rpc('ui.discover_set_artist_tag', { tag }).catch(() => {})}
               wrap
             />
@@ -228,7 +228,7 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
           <AlbumFeedShelfRow
             title={t('discFeedForYouTitle')}
             subtitle={forYouSub}
-            items={feed.forYou.items}
+            items={feed.for_you.items}
           />
           <div className="ds-feed-foot">
             <button type="button" onClick={onBrowseCatalog} className="ds-feed-browse">
@@ -236,9 +236,9 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
             </button>
           </div>
         </div>
-      ) : isAlbums && data.useYearBuckets ? (
+      ) : isAlbums && data.use_year_buckets ? (
         <div className="ds-cat-years">
-          {data.yearBuckets.map((bucket) => (
+          {data.year_buckets.map((bucket) => (
             <section key={bucket.year} className="ds-cat-year">
               <h3 className="ds-cat-year__head">
                 <span className="ds-cat-year__num">{bucket.year}</span>
@@ -267,7 +267,7 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
           useMainScroll
           getKey={albumKey}
           renderItem={renderAlbum}
-          onNearEnd={data.hasMore ? onNearEnd : undefined}
+          onNearEnd={data.has_more ? onNearEnd : undefined}
         />
       ) : (
         <VirtualGrid
@@ -279,17 +279,17 @@ export const DiscoverCatalog = memo(function DiscoverCatalog() {
           useMainScroll
           getKey={artistKey}
           renderItem={renderArtist}
-          onNearEnd={data.hasMore ? onNearEnd : undefined}
+          onNearEnd={data.has_more ? onNearEnd : undefined}
         />
       )}
 
-      {data.fetchingMore && (
+      {data.fetching_more && (
         <div className="ds-cat-more">
           <Skeleton width={96} height={10} radius={999} />
         </div>
       )}
 
-      {data.capped && !data.fetchingMore && (
+      {data.capped && !data.fetching_more && (
         <p className="ds-cat-cap">{isAlbums ? t('discCapAlbums') : t('discCapArtists')}</p>
       )}
     </section>

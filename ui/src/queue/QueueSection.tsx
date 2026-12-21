@@ -17,7 +17,7 @@ import {
 
 const CONTEXT_LABEL: Record<Exclude<QueueContextKind, 'playlist' | 'album'>, MessageKey> = {
   wave: 'qFromWave',
-  artistWave: 'qFromArtistWave',
+  artist_wave: 'qFromArtistWave',
   similar: 'qFromSimilar',
   likes: 'qFromLikes',
   superlikes: 'qFromSuperlikes',
@@ -26,7 +26,7 @@ const CONTEXT_LABEL: Record<Exclude<QueueContextKind, 'playlist' | 'album'>, Mes
 function contextIcon(kind: QueueContextKind | null): ReactNode {
   switch (kind) {
     case 'wave':
-    case 'artistWave':
+    case 'artist_wave':
       return <WaveIcon size={13} />;
     case 'similar':
       return <RadioIcon size={13} />;
@@ -90,8 +90,8 @@ const AutoplaySwitch = memo(function AutoplaySwitch() {
 
 const ContextLabel = memo(function ContextLabel() {
   const t = useT();
-  const kind = useSlice('ui.queue_head', (h) => h?.contextKind ?? null);
-  const playlistTitle = useSlice('ui.queue_head', (h) => h?.playlistTitle ?? null);
+  const kind = useSlice('ui.queue_head', (h) => h?.context_kind ?? null);
+  const playlistTitle = useSlice('ui.queue_head', (h) => h?.playlist_title ?? null);
 
   let label: string;
   if (!kind) {

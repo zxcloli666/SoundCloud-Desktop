@@ -60,10 +60,10 @@ pub(crate) fn read_clusters(
         let neighbors: Vec<TrackNeighborCardItem> = raw_neighbors
             .into_iter()
             .filter_map(|n| {
-                let artist_id = non_empty(n.get("artistId").and_then(Value::as_str))?;
-                let artist_name = non_empty(n.get("artistName").and_then(Value::as_str))?;
-                let avatar_url = non_empty(n.get("avatarUrl").and_then(Value::as_str));
-                let track_urn = non_empty(n.get("trackUrn").and_then(Value::as_str))?;
+                let artist_id = non_empty(n.get("artist_id").and_then(Value::as_str))?;
+                let artist_name = non_empty(n.get("artist_name").and_then(Value::as_str))?;
+                let avatar_url = non_empty(n.get("avatar_url").and_then(Value::as_str));
+                let track_urn = non_empty(n.get("track_urn").and_then(Value::as_str))?;
                 let tv = read_track_value(store, &track_urn)?;
                 let track_title = non_empty(tv.pointer("/display/title").and_then(Value::as_str))
                     .or_else(|| non_empty(tv.get("title").and_then(Value::as_str)))
@@ -230,7 +230,7 @@ fn read_similar_card(store: &Store, urn: &str) -> Option<TrackSimilarCardItem> {
     let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
         .or_else(|| non_empty(v.get("title").and_then(Value::as_str)))
         .unwrap_or_default();
-    let artist = non_empty(v.pointer("/display/artistLine").and_then(Value::as_str))
+    let artist = non_empty(v.pointer("/display/artist_line").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_target = crate::ui_collection::helpers::track_artist_route(&v);

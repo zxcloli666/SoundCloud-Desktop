@@ -37,10 +37,10 @@ export const UserMyMusic = memo(function UserMyMusic() {
       </div>
 
       <div className="usr-mymusic__sp">
-        {data.soundprint.hasData ? (
+        {data.soundprint.has_data ? (
           <SoundprintBars
             spectrum={data.soundprint.spectrum}
-            selected={data.selectedGenre}
+            selected={data.selected_genre}
             onPick={onPick}
           />
         ) : (

@@ -36,7 +36,7 @@ export const LightboxStrip = memo(function LightboxStrip({
         const active = i === index;
         return (
           <button
-            key={`${item.clientId}:${item.mediaId}:${i}`}
+            key={`${item.client_id}:${item.media_id}:${i}`}
             ref={active ? activeRef : undefined}
             type="button"
             aria-current={active ? 'true' : undefined}

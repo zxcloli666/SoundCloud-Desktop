@@ -18,7 +18,7 @@ export const Reactions = memo(function Reactions({
   if (reactions.length === 0) return null;
 
   const toggle = (emoji: string) => {
-    void rpc('ui.chat_msg_react', { conv: convId, clientId, emoji }).catch(() => {});
+    void rpc('ui.chat_msg_react', { conv: convId, client_id: clientId, emoji }).catch(() => {});
   };
 
   return (
@@ -49,7 +49,7 @@ export const ReactionPicker = memo(function ReactionPicker({
   onClose: () => void;
 }) {
   const t = useT();
-  const quickEmojis = useSlice('ui.chat_thread_modals', (m) => m?.quickEmojis ?? EMPTY_EMOJIS);
+  const quickEmojis = useSlice('ui.chat_thread_modals', (m) => m?.quick_emojis ?? EMPTY_EMOJIS);
   const [custom, setCustom] = useState('');
 
   const submitCustom = (e: FormEvent) => {
@@ -118,11 +118,11 @@ export const HoverActions = memo(function HoverActions({
   const t = useT();
 
   const pickEmoji = (emoji: string) => {
-    void rpc('ui.chat_msg_react', { conv: convId, clientId, emoji }).catch(() => {});
+    void rpc('ui.chat_msg_react', { conv: convId, client_id: clientId, emoji }).catch(() => {});
   };
 
   const reply = () => {
-    void rpc('chat.compose_reply', { conv: convId, clientId }).catch(() => {});
+    void rpc('chat.compose_reply', { conv: convId, client_id: clientId }).catch(() => {});
   };
 
   return (

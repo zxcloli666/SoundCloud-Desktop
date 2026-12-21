@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CollectionTrackItem {
     pub key: String,
     pub urn: String,
@@ -29,7 +29,7 @@ pub struct CollectionTrackItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CollectionPlayView {
     pub playing_from: bool,
     pub paused_from: bool,
@@ -40,7 +40,7 @@ pub struct CollectionPlayView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CollectionLikeView {
     pub urn: Option<String>,
     pub liked: bool,
@@ -49,13 +49,13 @@ pub struct CollectionLikeView {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct CollectionExportFormatArgs {
     pub format: ExportFormat,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CollectionSaveView {
     pub scope: String,
     pub title: String,

@@ -14,7 +14,7 @@ export const CommentComposer = memo(function CommentComposer({
   posting: boolean;
 }) {
   const t = useT();
-  const isCurrent = useSlice('ui.track_play', (p) => p?.isCurrent ?? false);
+  const isCurrent = useSlice('ui.track_play', (p) => p?.is_current ?? false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const sendRef = useRef<HTMLButtonElement | null>(null);
   const momentRef = useRef<HTMLSpanElement | null>(null);
@@ -60,7 +60,7 @@ export const CommentComposer = memo(function CommentComposer({
     if (!text || postingRef.current || inFlightRef.current) return;
     inFlightRef.current = true;
     syncSendButton();
-    void rpc('ui.track_post_comment', { body: text, atPlayback: isCurrent })
+    void rpc('ui.track_post_comment', { body: text, at_playback: isCurrent })
       .then(() => {
         if (inputRef.current) inputRef.current.value = '';
       })

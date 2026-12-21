@@ -46,7 +46,7 @@ async fn miniplayer_modes_clickthrough_rules_and_settings_search_work() {
 
     let slice = app.store().get(MINIPLAYER_SLICE_KEY).unwrap();
     assert_eq!(slice.value["mode"], "game");
-    assert_eq!(slice.value["clickThrough"], true);
+    assert_eq!(slice.value["click_through"], true);
 
     let back: MiniPlayerStatus = serde_json::from_value(
         app.dispatch("miniplayer.set_mode", json!({ "mode": "normal" }))
@@ -61,14 +61,14 @@ async fn miniplayer_modes_clickthrough_rules_and_settings_search_work() {
         .dispatch(
             "settings.desktop_patch",
             json!({
-                "miniPlayerGameLook": "full",
-                "miniPlayerGameAnimations": true
+                "mini_player_game_look": "full",
+                "mini_player_game_animations": true
             }),
         )
         .await
         .unwrap();
-    assert_eq!(patched["miniPlayerGameLook"], "full");
-    assert_eq!(patched["miniPlayerGameAnimations"], true);
+    assert_eq!(patched["mini_player_game_look"], "full");
+    assert_eq!(patched["mini_player_game_animations"], true);
     assert!(patched.get("clickThrough").is_none());
 
     let en_search = app

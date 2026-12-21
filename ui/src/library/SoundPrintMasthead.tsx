@@ -86,7 +86,7 @@ export const SoundprintBars = memo(function SoundprintBars({
 export const SoundPrintMasthead = memo(function SoundPrintMasthead() {
   const t = useT();
   const username = useSlice('ui.library_layout', (l) => l?.username ?? '');
-  const avatarRaw = useSlice('ui.library_layout', (l) => l?.avatarRaw ?? null);
+  const avatarRaw = useSlice('ui.library_layout', (l) => l?.avatar_raw ?? null);
   const sound = useSlice('ui.library_hub', (h) => h?.soundprint);
   const genre = useSlice('ui.library_hub', (h) => h?.genre ?? null);
   const [busy, setBusy] = useState(false);
@@ -114,7 +114,7 @@ export const SoundPrintMasthead = memo(function SoundPrintMasthead() {
           <span>{t('libPlayYourSound')}</span>
         </button>
       </div>
-      {sound?.hasData && (
+      {sound?.has_data && (
         <div className="lib-masthead__sp">
           <SoundprintBars spectrum={sound.spectrum} selected={genre} />
         </div>

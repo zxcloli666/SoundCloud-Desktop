@@ -61,7 +61,7 @@ function sendEnv(v: HTMLVideoElement) {
   const h264 = v.canPlayType(H264) !== '';
   cachedH264 = h264;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  void rpc('video.set_env', { h264, reducedMotion }).catch(() => {});
+  void rpc('video.set_env', { h264, reduced_motion: reducedMotion }).catch(() => {});
 }
 
 function ensureStarted() {
@@ -91,8 +91,8 @@ function ensureStarted() {
 }
 
 function extrapolateTarget(sync: VideoSync, looped: boolean, duration: number): number {
-  const elapsed = sync.playing ? Math.max(0, Date.now() - sync.atMs) / 1000 : 0;
-  let pos = sync.positionS + elapsed * sync.rate;
+  const elapsed = sync.playing ? Math.max(0, Date.now() - sync.at_ms) / 1000 : 0;
+  let pos = sync.position_s + elapsed * sync.rate;
   if (looped && Number.isFinite(duration) && duration > 0) {
     pos = ((pos % duration) + duration) % duration;
   }
@@ -139,8 +139,8 @@ function detachVideo(v: HTMLVideoElement) {
 
 function applyOpaque(now: VideoNow | undefined) {
   if (now?.curtain.opaque && now.owner && slots.has(now.owner)) {
-    const coverOpacity = Number.isFinite(now.curtain.coverOpacity)
-      ? Math.max(0, Math.min(1, now.curtain.coverOpacity))
+    const coverOpacity = Number.isFinite(now.curtain.cover_opacity)
+      ? Math.max(0, Math.min(1, now.curtain.cover_opacity))
       : 1;
     setOpaqueState(now.host, coverOpacity);
   } else {
@@ -171,7 +171,7 @@ function applyNow() {
     entry.el.appendChild(v);
   }
 
-  const fade = now.curtain.fadeMs;
+  const fade = now.curtain.fade_ms;
   entry.el.style.transition = fade > 0 ? `opacity ${fade}ms ease` : 'none';
   entry.el.style.opacity = now.curtain.shown ? '1' : '0';
 
@@ -199,7 +199,7 @@ function applySync() {
   }
 
   if (v.readyState >= 1) {
-    if (sync.seekEpoch !== appliedEpoch) {
+    if (sync.seek_epoch !== appliedEpoch) {
       const dur = v.duration;
       let target = extrapolateTarget(sync, now.loop, dur);
       if (Number.isFinite(dur) && dur > 0) {
@@ -208,7 +208,7 @@ function applySync() {
       if (Math.abs(v.currentTime - target) > 0.015) {
         v.currentTime = target;
       }
-      appliedEpoch = sync.seekEpoch;
+      appliedEpoch = sync.seek_epoch;
     }
     const rate = Number.isFinite(sync.rate) && sync.rate > 0 ? sync.rate : 1;
     if (Math.abs(v.playbackRate - rate) > 0.005) {
@@ -235,8 +235,8 @@ function sendReport(v: HTMLVideoElement, buffering: boolean) {
   const ready = !buffering && v.readyState >= 2;
   void rpc('video.report', {
     track,
-    positionS: Number.isFinite(v.currentTime) ? v.currentTime : 0,
-    durationS,
+    position_s: Number.isFinite(v.currentTime) ? v.currentTime : 0,
+    duration_s: durationS,
     ready,
     buffering,
   }).catch(() => {});

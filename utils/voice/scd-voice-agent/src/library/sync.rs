@@ -53,7 +53,7 @@ fn signed_in(app: &App) -> bool {
     app.snapshot(&[AUTH_KEY.to_owned()])
         .slices
         .first()
-        .is_some_and(|slice| slice.value["loggedIn"] == true)
+        .is_some_and(|slice| slice.value["logged_in"] == true)
 }
 
 fn watched(key: &str) -> bool {

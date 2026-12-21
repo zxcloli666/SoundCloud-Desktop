@@ -18,7 +18,7 @@ export const DropOverlay = memo(function DropOverlay({
   hint?: string;
   chip: string;
 }) {
-  const perf = useSlice('themes.look', (v) => v?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (v) => v?.perf_mode ?? 'beauty');
 
   return createPortal(
     <div className={perf === 'light' ? 'imp-drop is-solid' : 'imp-drop'}>

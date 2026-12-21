@@ -14,9 +14,9 @@ function labelFor(kind: RoomSyncBadgeKind, count: number, t: ReturnType<typeof u
       return t(count === 1 ? 'tgSyncHostingOne' : 'tgSyncHostingOther', { count });
     case 'alone':
       return t('tgSyncAlone');
-    case 'hostAway':
+    case 'host_away':
       return t('tgSyncHostAway');
-    case 'catchingUp':
+    case 'catching_up':
       return t('tgSyncCatchingUp');
     case 'synced':
       return t('tgSyncSynced');
@@ -29,7 +29,7 @@ export const SyncBadge = memo(function SyncBadge() {
   const tone = useSlice('ui.together_sync', (s) => s?.tone ?? 'good');
   const kind = useSlice('ui.together_sync', (s) => s?.kind ?? 'synced');
   const count = useSlice('ui.together_sync', (s) => s?.count ?? 0);
-  const driftText = useSlice('ui.together_sync', (s) => s?.driftText ?? null);
+  const driftText = useSlice('ui.together_sync', (s) => s?.drift_text ?? null);
 
   if (!visible) return null;
 

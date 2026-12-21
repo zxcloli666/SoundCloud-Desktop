@@ -27,7 +27,7 @@ impl ProbeRoot {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ElementSample {
     pub name: String,
     pub display_none: bool,
@@ -45,7 +45,7 @@ pub struct ElementSample {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ProbeReport {
     pub root: ProbeRoot,
     pub themed: Vec<ElementSample>,
@@ -53,7 +53,7 @@ pub struct ProbeReport {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ProbeVerdict {
     pub ok: bool,
     pub failed: Vec<String>,

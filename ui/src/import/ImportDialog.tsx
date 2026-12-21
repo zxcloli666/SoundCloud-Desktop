@@ -41,7 +41,7 @@ const ImportDialogFooter = memo(function ImportDialogFooter({ onClose }: { onClo
     'import.state',
     (s): FooterSnap => ({
       phase: s?.phase ?? 'idle',
-      foundCount: s?.foundCount ?? 0,
+      foundCount: s?.found_count ?? 0,
     }),
     sameFooter,
   );
@@ -102,7 +102,7 @@ const ImportDialogError = memo(function ImportDialogError() {
 
 export const ImportDialog = memo(function ImportDialog() {
   const t = useT();
-  const open = useSlice('import.state', (s) => s?.dialogOpen ?? false);
+  const open = useSlice('import.state', (s) => s?.dialog_open ?? false);
   const head = useSlice(
     'import.state',
     (s): HeaderSnap => ({

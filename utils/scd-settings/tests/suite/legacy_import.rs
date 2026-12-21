@@ -137,8 +137,8 @@ async fn plain_wallhaven_key_in_v1_desktop_settings_moves_to_keychain_and_is_rem
     assert!(!migrated.contains("plain-v1-secret"));
     assert!(!migrated.contains("\"wallhavenApiKey\""));
     assert!(
-        migrated.contains("\"wallhavenApiKeySet\":true")
-            || migrated.contains("\"wallhavenApiKeySet\": true")
+        migrated.contains("\"wallhaven_api_key_set\":true")
+            || migrated.contains("\"wallhaven_api_key_set\": true")
     );
 }
 

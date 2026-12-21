@@ -62,14 +62,14 @@ export const AppIconCard = memo(function AppIconCard() {
   const choice = state?.choice ?? 'ember';
   const version = state?.version ?? 0;
   const presets = state?.presets ?? [];
-  const customAllowed = state?.customAllowed ?? false;
+  const customAllowed = state?.custom_allowed ?? false;
   const persistence = state?.persistence ?? 'persistent';
   const isCustom = choice === 'custom';
 
   const info =
-    persistence === 'runtimeOnly'
+    persistence === 'runtime_only'
       ? state?.texts.dock || t('apAppIconDock')
-      : persistence === 'sandboxManaged'
+      : persistence === 'sandbox_managed'
         ? state?.texts.sandbox || undefined
         : undefined;
 

@@ -139,13 +139,13 @@ const ReportBody = memo(function ReportBody({
   const send = () => {
     if (!reason || target.phase === 'sending') return;
     void rpc('ui.chat_report_submit', {
-      conv: target.convId,
+      conv: target.conv_id,
       reason,
       comment: comment.trim() || null,
-      alsoBlock,
-      userId: target.userId,
-      seqFrom: target.seqFrom,
-      seqTo: target.seqTo,
+      also_block: alsoBlock,
+      user_id: target.user_id,
+      seq_from: target.seq_from,
+      seq_to: target.seq_to,
     }).catch(() => {});
   };
 
@@ -184,7 +184,7 @@ const ReportBody = memo(function ReportBody({
         rows={2}
         className="ch-textarea"
       />
-      {target.userId && (
+      {target.user_id && (
         <div
           style={{
             display: 'flex',
@@ -236,7 +236,7 @@ const ReportBody = memo(function ReportBody({
 
 export const ReportSheet = memo(function ReportSheet() {
   const t = useT();
-  const target = useSlice('ui.chat_modals', (m) => m?.reportTarget ?? null);
+  const target = useSlice('ui.chat_modals', (m) => m?.report_target ?? null);
   const close = () => void rpc('ui.chat_close_report').catch(() => {});
 
   return (
@@ -250,7 +250,7 @@ export const ReportSheet = memo(function ReportSheet() {
       onClose={close}
     >
       {target && (
-        <ReportBody key={`${target.convId}:${target.seqTo}`} target={target} onClose={close} />
+        <ReportBody key={`${target.conv_id}:${target.seq_to}`} target={target} onClose={close} />
       )}
     </Modal>
   );

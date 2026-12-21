@@ -94,7 +94,7 @@ fn read_llm_status(store: &Store) -> VoiceLlmStatus {
         has_api_key: get_bool("hasApiKey"),
         llama_running: get_bool("llamaRunning"),
         llama_model: val
-            .get("llamaModel")
+            .get("llama_model")
             .and_then(Value::as_str)
             .map(str::to_owned),
         llama_engine_available: get_bool("llamaEngineAvailable"),

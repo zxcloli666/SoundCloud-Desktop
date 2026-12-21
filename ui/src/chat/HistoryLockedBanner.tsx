@@ -7,7 +7,7 @@ import { formatExactTime, formatSpanPart, formatSpanParts } from './format';
 export const HistoryLockedBanner = memo(function HistoryLockedBanner() {
   const t = useT();
   const lang = useLang();
-  const locked = useSlice('ui.chat_devices', (d) => d?.historyLocked ?? null);
+  const locked = useSlice('ui.chat_devices', (d) => d?.history_locked ?? null);
 
   if (!locked || locked.countdown.expired) return null;
   const { countdown } = locked;
@@ -19,8 +19,8 @@ export const HistoryLockedBanner = memo(function HistoryLockedBanner() {
         size={42}
         stroke={2.5}
         tone="wait"
-        progress={countdown.progressMilli / 1000}
-        title={formatExactTime(lang, locked.unlocksAt)}
+        progress={countdown.progress_milli / 1000}
+        title={formatExactTime(lang, locked.unlocks_at)}
       >
         <span style={{ fontSize: 10.5, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
           {formatSpanPart(t, countdown.short)}

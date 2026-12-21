@@ -155,7 +155,7 @@ const ModelsLine = memo(function ModelsLine({ quiet, mode }: { quiet: boolean; m
       tone="accent"
       icon={summary.broken ? <SyncIcon size={12} /> : <DownloadIcon size={13} />}
       label={t(summary.broken ? 'vsHeroRepair' : 'vsHeroDownload', {
-        size: bytes(summary.missingBytes),
+        size: bytes(summary.missing_bytes),
       })}
       onClick={() => void rpc('ui.voice_download_missing').catch(() => {})}
     />
@@ -166,7 +166,7 @@ const TurnOnButton = memo(function TurnOnButton({ needsEndpoint }: { needsEndpoi
   const t = useT();
   const bytes = useFormatBytes();
   const missingBytes = useSlice('ui.voice_models_summary', (s) =>
-    s && s.required > 0 && !s.downloading && s.ready < s.required ? s.missingBytes : null,
+    s && s.required > 0 && !s.downloading && s.ready < s.required ? s.missing_bytes : null,
   );
   if (needsEndpoint) {
     return (
@@ -196,7 +196,7 @@ const TurnOnButton = memo(function TurnOnButton({ needsEndpoint }: { needsEndpoi
 export const HeroCard = memo(function HeroCard() {
   const t = useT();
   const hero = useSlice('ui.voice_hero', (h) => h);
-  const perf = useSlice('settings.desktop', (s) => s?.perfMode ?? 'beauty');
+  const perf = useSlice('settings.desktop', (s) => s?.perf_mode ?? 'beauty');
   if (!hero) return null;
 
   const talk = () => void rpc('ui.voice_toggle_mic', { source: 'hud' }).catch(() => {});
@@ -207,22 +207,24 @@ export const HeroCard = memo(function HeroCard() {
         <span
           aria-hidden="true"
           className="vs-hero__bloom"
-          style={{ opacity: hero.canTalk ? 1 : 0.45 }}
+          style={{ opacity: hero.can_talk ? 1 : 0.45 }}
         />
       )}
       <span aria-hidden="true" className="vs-hero__sheen" />
       <div className="vs-hero__row">
         <Orb
           size={148}
-          mode={hero.orbMode}
+          mode={hero.orb_mode}
           input={hero.input}
           label={hero.listening ? t('vxHudStop') : t('vxMicTalk')}
-          onClick={hero.canTalk ? talk : undefined}
+          onClick={hero.can_talk ? talk : undefined}
         />
         <div className="vs-hero__main">
           <div className="vs-hero__top">
             <div className="vs-hero__titles">
-              <p className="vs-hero__state">{t(heroStateKey(hero.heroState, hero.voiceGender))}</p>
+              <p className="vs-hero__state">
+                {t(heroStateKey(hero.hero_state, hero.voice_gender))}
+              </p>
               <h3 className="vs-hero__name">{t('vxAssistant')}</h3>
               <div className="vs-hero__mode-pill">
                 <VoicePill tone={hero.mode === 'server' ? 'ok' : 'accent'}>
@@ -248,10 +250,10 @@ export const HeroCard = memo(function HeroCard() {
             </span>
           </div>
 
-          <SpeechBar live={hero.liveSpeech} thinking={hero.thinking} />
+          <SpeechBar live={hero.live_speech} thinking={hero.thinking} />
 
           <div className="vs-hero__foot">
-            {hero.engineMissing ? (
+            {hero.engine_missing ? (
               <>
                 <VoicePill tone="bad">{t('vsHeroEngineMissing')}</VoicePill>
                 <SettingsButton
@@ -264,11 +266,11 @@ export const HeroCard = memo(function HeroCard() {
               <TurnOnButton
                 needsEndpoint={
                   hero.mode === 'custom' &&
-                  hero.customSource === 'endpoint' &&
-                  !hero.endpointConfigured
+                  hero.custom_source === 'endpoint' &&
+                  !hero.endpoint_configured
                 }
               />
-            ) : hero.modelsReady ? (
+            ) : hero.models_ready ? (
               <>
                 <SettingsButton
                   tone="accent"

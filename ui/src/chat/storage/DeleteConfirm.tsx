@@ -49,7 +49,7 @@ function ThumbFan({ thumbs }: { thumbs: readonly ChatStorageThumbView[] }) {
 export const DeleteConfirmDialog = memo(function DeleteConfirmDialog() {
   const t = useT();
   const lang = useLang();
-  const confirm = useSlice('ui.chat_media_overlays', (o) => o?.deleteConfirm ?? null);
+  const confirm = useSlice('ui.chat_media_overlays', (o) => o?.delete_confirm ?? null);
   if (!confirm) return null;
 
   const title = tPlural(
@@ -71,7 +71,7 @@ export const DeleteConfirmDialog = memo(function DeleteConfirmDialog() {
   const chatsWord = tPlural(
     t,
     lang,
-    confirm.chatReach,
+    confirm.chat_reach,
     'chStoDelChatsOne',
     'chStoDelChatsFew',
     'chStoDelChatsOther',
@@ -89,11 +89,11 @@ export const DeleteConfirmDialog = memo(function DeleteConfirmDialog() {
   };
 
   const retryLabel =
-    confirm.cooldownLeftS > 0
+    confirm.cooldown_left_s > 0
       ? tPlural(
           t,
           lang,
-          confirm.cooldownLeftS,
+          confirm.cooldown_left_s,
           'chStoRetryInOne',
           'chStoRetryInFew',
           'chStoRetryInOther',
@@ -138,11 +138,11 @@ export const DeleteConfirmDialog = memo(function DeleteConfirmDialog() {
           </div>
           <div className="ch-sto-modal__stat">
             <strong>
-              {confirm.chatReach === 0
+              {confirm.chat_reach === 0
                 ? '—'
-                : `${confirm.chatReach}${confirm.chatReachPlus ? '+' : ''}`}
+                : `${confirm.chat_reach}${confirm.chat_reach_plus ? '+' : ''}`}
             </strong>
-            <span>{confirm.chatReach === 0 ? t('chStoTileUnsent') : chatsWord}</span>
+            <span>{confirm.chat_reach === 0 ? t('chStoTileUnsent') : chatsWord}</span>
           </div>
         </div>
 
@@ -161,7 +161,7 @@ export const DeleteConfirmDialog = memo(function DeleteConfirmDialog() {
           <Button
             variant="danger"
             size="sm"
-            disabled={confirm.busy || confirm.cooldownLeftS > 0}
+            disabled={confirm.busy || confirm.cooldown_left_s > 0}
             icon={<TrashIcon size={13} />}
             onClick={() => void rpc('ui.chat_storage_delete_confirm').catch(() => {})}
           >

@@ -23,10 +23,10 @@ import { SpotlightAlbumTile, SpotlightArtistTile } from './DiscoverSpotlightTile
 import './DiscoverStations.css';
 
 const TAB_LABEL: Record<DiscoverStationTab, MessageKey> = {
-  freshDrops: 'discStationFreshDrops',
-  sameVibe: 'discStationSameVibe',
-  deepCuts: 'discStationDeepCuts',
-  closeWorlds: 'discStationCloseWorlds',
+  fresh_drops: 'discStationFreshDrops',
+  same_vibe: 'discStationSameVibe',
+  deep_cuts: 'discStationDeepCuts',
+  close_worlds: 'discStationCloseWorlds',
   spotlight: 'discStationSpotlight',
 };
 
@@ -52,7 +52,7 @@ const StationTrackTile = memo(function StationTrackTile({
   lazy: boolean;
 }) {
   const playState = useSlice('player.now', (n) => (n?.track !== track.urn ? 0 : n.playing ? 2 : 1));
-  const cover = imageProxyUrl(track.coverRaw, 't300x300');
+  const cover = imageProxyUrl(track.cover_raw, 't300x300');
 
   const onPlay = useCallback(() => {
     void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
@@ -64,17 +64,18 @@ const StationTrackTile = memo(function StationTrackTile({
   }, [playState, tab, track.urn]);
 
   const onEnter = useCallback(() => {
-    if (!(tab === 'closeWorlds' && track.artistId)) {
+    if (!(tab === 'close_worlds' && track.artist_id)) {
       void rpc('ui.hover_track', { urn: track.urn, preview: true, hard: false }).catch(() => {});
     }
-  }, [tab, track.artistId, track.urn]);
+  }, [tab, track.artist_id, track.urn]);
 
   const onLeave = useCallback(() => {
     void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
   }, []);
 
   const artistRoute =
-    track.artistRoute ?? (track.artistId ? `/artist/${encodeURIComponent(track.artistId)}` : null);
+    track.artist_route ??
+    (track.artist_id ? `/artist/${encodeURIComponent(track.artist_id)}` : null);
 
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
@@ -87,7 +88,7 @@ const StationTrackTile = memo(function StationTrackTile({
     [onPlay],
   );
 
-  if (tab === 'closeWorlds' && track.artistId) {
+  if (tab === 'close_worlds' && track.artist_id) {
     return (
       <div
         role="button"
@@ -162,7 +163,7 @@ const StationTrackTile = memo(function StationTrackTile({
       <PreviewRing urn={track.urn} radius={10} />
 
       <div className="st-cov-top">
-        <TrackRating rating={track.rating} hasVideo={track.hasVideo} onArt />
+        <TrackRating rating={track.rating} hasVideo={track.has_video} onArt />
         <div className="st-cov-acts">
           <TileLikeButton urn={track.urn} />
           <span
@@ -205,7 +206,7 @@ const StationTrackTile = memo(function StationTrackTile({
           ) : (
             track.subtitle
           )}
-          {track.durationMs > 0 ? ` · ${formatTime(track.durationMs / 1000)}` : ''}
+          {track.duration_ms > 0 ? ` · ${formatTime(track.duration_ms / 1000)}` : ''}
         </div>
       </div>
     </div>
@@ -240,7 +241,7 @@ export const DiscoverStations = memo(function DiscoverStations() {
     }
   };
 
-  const isSpotlight = data.activeTab === 'spotlight';
+  const isSpotlight = data.active_tab === 'spotlight';
 
   return (
     <section data-ui="discover-stations" className="at-stations">
@@ -255,8 +256,8 @@ export const DiscoverStations = memo(function DiscoverStations() {
               type="button"
               data-ui="tab"
               role="tab"
-              aria-selected={data.activeTab === tab}
-              tabIndex={data.activeTab === tab ? 0 : -1}
+              aria-selected={data.active_tab === tab}
+              tabIndex={data.active_tab === tab ? 0 : -1}
               className="at-st-pill"
               onClick={() => onSelectTab(tab)}
               onKeyDown={(e) => onTabKey(e, i)}
@@ -303,7 +304,7 @@ export const DiscoverStations = memo(function DiscoverStations() {
       ) : (
         <div data-ui="shelf" className="st-grid">
           {data.tracks.slice(0, 6).map((tr, idx) => (
-            <StationTrackTile key={tr.urn} tab={data.activeTab} track={tr} lazy={idx >= 6} />
+            <StationTrackTile key={tr.urn} tab={data.active_tab} track={tr} lazy={idx >= 6} />
           ))}
         </div>
       )}

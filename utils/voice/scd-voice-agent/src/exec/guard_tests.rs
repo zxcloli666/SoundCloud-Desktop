@@ -29,7 +29,7 @@ fn an_entity_plays_by_its_kind() {
     let table = [
         (
             entity("artist", "77", "Кино", ""),
-            json!({"list": "artistTracks", "id": "77", "role": "primary", "sort": "popular"}),
+            json!({"list": "artist_tracks", "id": "77", "role": "primary", "sort": "popular"}),
         ),
         (
             entity("album", "5", "Альбом", "Кино"),
@@ -37,7 +37,7 @@ fn an_entity_plays_by_its_kind() {
         ),
         (
             entity("playlist", "8", "Микс", ""),
-            json!({"list": "playlistTracks", "urn": "soundcloud:playlists:8"}),
+            json!({"list": "playlist_tracks", "urn": "soundcloud:playlists:8"}),
         ),
         (
             entity("track", "123", "Песня", "Кино"),

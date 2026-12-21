@@ -26,7 +26,7 @@ export type RowMenuTrigger = (
 
 const LockedPreview = memo(function LockedPreview() {
   const t = useT();
-  const historyLocked = useSlice('ui.chat_devices', (d) => Boolean(d?.historyLocked));
+  const historyLocked = useSlice('ui.chat_devices', (d) => Boolean(d?.history_locked));
   return (
     <>
       <LockIcon size={11} />
@@ -126,7 +126,7 @@ export const ConversationRow = memo(function ConversationRow({
 }) {
   const t = useT();
   const lang = useLang();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const conv = useSlice(`chat_conv:${id}`, (c) => c);
   const timeKind = useSlice(`ui_chat_time:${id}`, (tm) => tm?.kind);
   if (!conv) return null;

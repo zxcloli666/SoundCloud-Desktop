@@ -9,8 +9,8 @@ import { RoomPopover } from './RoomPopover';
 export const RoomCover = memo(function RoomCover({ starHost }: { starHost: boolean }) {
   const t = useT();
   const open = useSlice('ui.chat_room_cover', (c) => c?.open ?? false);
-  const coverRaw = useSlice('ui.chat_room_sleeve', (s) => s?.coverRaw ?? null);
-  const accentIndex = useSlice('ui.chat_room_sleeve', (s) => s?.accentIndex ?? null);
+  const coverRaw = useSlice('ui.chat_room_sleeve', (s) => s?.cover_raw ?? null);
+  const accentIndex = useSlice('ui.chat_room_sleeve', (s) => s?.accent_index ?? null);
   const thumb = imageProxyUrl(coverRaw, 't67x67');
   const accent = accentIndex !== null ? accentColor(accentIndex) : null;
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);

@@ -40,7 +40,7 @@ const MessageRowInner = memo(function MessageRowInner({
     isPublic && authorId ? `chat_members:${convId}` : 'chat_members:',
     (m) => {
       if (!isPublic || !authorId || !m) return null;
-      const found = m.list.find((item) => item.userId === authorId);
+      const found = m.list.find((item) => item.user_id === authorId);
       return found && found.role !== 'member' ? found.role : null;
     },
   );
@@ -137,7 +137,7 @@ const MessageRowInner = memo(function MessageRowInner({
             title={t('chThActRetry')}
             aria-label={t('chThActRetry')}
             onClick={() =>
-              void rpc('ui.chat_msg_retry', { conv: convId, clientId: msg.clientId }).catch(
+              void rpc('ui.chat_msg_retry', { conv: convId, client_id: msg.client_id }).catch(
                 () => {},
               )
             }
@@ -156,7 +156,7 @@ const MessageRowInner = memo(function MessageRowInner({
         />
         <HoverActions
           convId={convId}
-          clientId={msg.clientId}
+          clientId={msg.client_id}
           canReact={canInteract}
           canReply={canInteract}
           mine={msg.mine}

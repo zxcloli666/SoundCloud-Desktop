@@ -15,14 +15,22 @@ const SoundCloudStripsSection = memo(function SoundCloudStripsSection() {
 
   return (
     <div className="sr-chips-wrap">
-      {data.loading && data.scUserChips.length === 0 && data.scPlaylistChips.length === 0 && (
+      {data.loading && data.sc_user_chips.length === 0 && data.sc_playlist_chips.length === 0 && (
         <StripSkeleton />
       )}
-      {data.scUserChips.length > 0 && (
-        <EntityStrip items={data.scUserChips} label={t('searchArtistsUsers')} query={data.query} />
+      {data.sc_user_chips.length > 0 && (
+        <EntityStrip
+          items={data.sc_user_chips}
+          label={t('searchArtistsUsers')}
+          query={data.query}
+        />
       )}
-      {data.scPlaylistChips.length > 0 && (
-        <EntityStrip items={data.scPlaylistChips} label={t('searchPlaylists')} query={data.query} />
+      {data.sc_playlist_chips.length > 0 && (
+        <EntityStrip
+          items={data.sc_playlist_chips}
+          label={t('searchPlaylists')}
+          query={data.query}
+        />
       )}
       {data.error && (
         <SectionError
@@ -72,23 +80,23 @@ const SoundCloudTracksSection = memo(function SoundCloudTracksSection({
       {data.layout === 'list' ? (
         <SearchTrackList
           tracks={data.tracks}
-          selectionKey={data.selectionKey}
+          selectionKey={data.selection_key}
           loading={data.loading}
           hasMore={data.more}
-          fetchingMore={data.fetchingMore}
+          fetchingMore={data.fetching_more}
           onMore={onMoreTracks}
         />
       ) : (
         <SearchWall
           items={data.tracks}
-          selectionKey={data.selectionKey}
+          selectionKey={data.selection_key}
           loading={data.loading}
           hasMore={data.more}
-          fetchingMore={data.fetchingMore}
+          fetchingMore={data.fetching_more}
           onMore={onMoreTracks}
         />
       )}
-      {data.moreError && <SectionError onRetry={onMoreTracks} />}
+      {data.more_error && <SectionError onRetry={onMoreTracks} />}
     </>
   );
 });
@@ -106,7 +114,7 @@ export const VibeResultsView = memo(function VibeResultsView({
   const data = useSlice('ui.search_tracks', (s) => s);
   if (!data) return null;
 
-  if (data.vibeSlow) {
+  if (data.vibe_slow) {
     return (
       <div className="sr-state-wrap">
         <Empty
@@ -144,7 +152,7 @@ export const VibeResultsView = memo(function VibeResultsView({
 
   return (
     <div className="sr-body">
-      {data.vibePreparing && (
+      {data.vibe_preparing && (
         <p className="sr-vibe-prep">
           <SparklesIcon size={14} />
           <span>{t('searchVibePreparingTitle')}</span>
@@ -154,20 +162,20 @@ export const VibeResultsView = memo(function VibeResultsView({
         {data.layout === 'list' ? (
           <SearchTrackList
             tracks={data.tracks}
-            selectionKey={data.selectionKey}
+            selectionKey={data.selection_key}
             loading={data.loading}
             hasMore={data.more}
-            fetchingMore={data.fetchingMore}
+            fetchingMore={data.fetching_more}
             onMore={onMoreTracks}
           />
         ) : (
           <SearchWall
             items={data.tracks}
-            selectionKey={data.selectionKey}
+            selectionKey={data.selection_key}
             vibe
             loading={data.loading}
             hasMore={data.more}
-            fetchingMore={data.fetchingMore}
+            fetchingMore={data.fetching_more}
             onMore={onMoreTracks}
           />
         )}

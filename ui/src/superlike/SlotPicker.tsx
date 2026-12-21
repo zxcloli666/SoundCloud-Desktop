@@ -45,7 +45,7 @@ const SlotCover = memo(function SlotCover({
   onPick: (urn: string) => void;
 }) {
   const t = useT();
-  const cover = imageProxyUrl(slot.coverRaw, 't200x200');
+  const cover = imageProxyUrl(slot.cover_raw, 't200x200');
   const label = t(moves ? 'libSuperMoveFrom' : 'libSuperRemoveFrom', { title: slot.title });
 
   return (

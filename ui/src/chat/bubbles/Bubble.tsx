@@ -16,7 +16,7 @@ import { Reactions } from './Reactions';
 
 const LockedBubbleLabel = memo(function LockedBubbleLabel() {
   const t = useT();
-  const historyLocked = useSlice('ui.chat_devices', (d) => Boolean(d?.historyLocked));
+  const historyLocked = useSlice('ui.chat_devices', (d) => Boolean(d?.history_locked));
   return <>{historyLocked ? t('chThBubLocked') : t('chThBubKeyUnavailable')}</>;
 });
 
@@ -52,7 +52,7 @@ export const Bubble = memo(function Bubble({
     groupCls,
     isTombstone && 'is-tombstone',
     mediaOnly && 'is-media-only',
-    msg.mentionsMe && 'is-ping',
+    msg.mentions_me && 'is-ping',
   ]
     .filter(Boolean)
     .join(' ');
@@ -126,13 +126,13 @@ export const Bubble = memo(function Bubble({
         </div>
       )}
       {msg.reactions.length > 0 && (
-        <Reactions convId={convId} clientId={msg.clientId} reactions={msg.reactions} />
+        <Reactions convId={convId} clientId={msg.client_id} reactions={msg.reactions} />
       )}
       {!mediaOnly && (
         <BubbleMeta
           at={msg.at}
-          editedAt={msg.editedAt}
-          expiresAt={msg.expiresAt}
+          editedAt={msg.edited_at}
+          expiresAt={msg.expires_at}
           pinned={msg.pinned}
           tick={msg.tick}
         />

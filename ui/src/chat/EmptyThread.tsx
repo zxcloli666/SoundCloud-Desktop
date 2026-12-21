@@ -6,7 +6,7 @@ import { ChatsIcon, MessageCircleIcon } from '../ui';
 export const EmptyThread = memo(function EmptyThread() {
   const t = useT();
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
 
   return (
     <div className="ch-empty-thread">

@@ -31,10 +31,10 @@ const EMPTY_SINKS: PlayerSink[] = [];
 const PlaybackCard = memo(function PlaybackCard() {
   const t = useT();
   const autoplay = useSlice('settings.core', (s) => s?.autoplay ?? true);
-  const searchPb = useSlice('settings.core', (s) => s?.searchPlayback ?? 'results');
-  const skipStuck = useSlice('settings.core', (s) => s?.skipStuckAfterSec ?? 0);
-  const playAlt = useSlice('settings.core', (s) => s?.playAltUploads ?? true);
-  const hoverPrev = useSlice('settings.core', (s) => s?.hoverPreviewDuringPlayback ?? false);
+  const searchPb = useSlice('settings.core', (s) => s?.search_playback ?? 'results');
+  const skipStuck = useSlice('settings.core', (s) => s?.skip_stuck_after_sec ?? 0);
+  const playAlt = useSlice('settings.core', (s) => s?.play_alt_uploads ?? true);
+  const hoverPrev = useSlice('settings.core', (s) => s?.hover_preview_during_playback ?? false);
   const isPremium = useSlice('auth.session', (s) => s?.premium ?? false);
 
   return (
@@ -53,7 +53,7 @@ const PlaybackCard = memo(function PlaybackCard() {
             { id: 'similar', label: t('stSearchSimilar') },
             { id: 'results', label: t('stSearchResults') },
           ]}
-          onChange={(next) => void rpc('settings.patch', { searchPlayback: next }).catch(() => {})}
+          onChange={(next) => void rpc('settings.patch', { search_playback: next }).catch(() => {})}
         />
       </SettingsRow>
       <SettingsRow
@@ -71,7 +71,7 @@ const PlaybackCard = memo(function PlaybackCard() {
           ]}
           onChange={(v) =>
             void rpc('settings.patch', {
-              skipStuckAfterSec: Number(v) as SkipStuckAfterSec,
+              skip_stuck_after_sec: Number(v) as SkipStuckAfterSec,
             }).catch(() => {})
           }
         />
@@ -82,7 +82,7 @@ const PlaybackCard = memo(function PlaybackCard() {
             checked={playAlt}
             label={t('stPlayAlt')}
             onChange={(next) =>
-              void rpc('settings.patch', { playAltUploads: next }).catch(() => {})
+              void rpc('settings.patch', { play_alt_uploads: next }).catch(() => {})
             }
           />
         </SettingsRow>
@@ -92,7 +92,7 @@ const PlaybackCard = memo(function PlaybackCard() {
           checked={hoverPrev}
           label={t('stHoverPreview')}
           onChange={(next) =>
-            void rpc('settings.patch', { hoverPreviewDuringPlayback: next }).catch(() => {})
+            void rpc('settings.patch', { hover_preview_during_playback: next }).catch(() => {})
           }
         />
       </SettingsRow>
@@ -102,9 +102,9 @@ const PlaybackCard = memo(function PlaybackCard() {
 
 const LyricsCard = memo(function LyricsCard() {
   const t = useT();
-  const highlight = useSlice('settings.core', (s) => s?.lyricsHighlight ?? 'word');
-  const vis = useSlice('settings.core', (s) => s?.lyricsVisualizer ?? false);
-  const comments = useSlice('settings.core', (s) => s?.floatingComments ?? true);
+  const highlight = useSlice('settings.core', (s) => s?.lyrics_highlight ?? 'word');
+  const vis = useSlice('settings.core', (s) => s?.lyrics_visualizer ?? false);
+  const comments = useSlice('settings.core', (s) => s?.floating_comments ?? true);
 
   return (
     <SettingsCard title={t('stLyricsTitle')} icon={<AudioLinesIcon size={17} />}>
@@ -115,7 +115,9 @@ const LyricsCard = memo(function LyricsCard() {
             { id: 'word', label: t('stLyricsWord') },
             { id: 'line', label: t('stLyricsLine') },
           ]}
-          onChange={(next) => void rpc('settings.patch', { lyricsHighlight: next }).catch(() => {})}
+          onChange={(next) =>
+            void rpc('settings.patch', { lyrics_highlight: next }).catch(() => {})
+          }
         />
       </SettingsRow>
       <SettingsRow title={t('stLyricsVis')} desc={t('stLyricsVisDesc')}>
@@ -123,7 +125,7 @@ const LyricsCard = memo(function LyricsCard() {
           checked={vis}
           label={t('stLyricsVis')}
           onChange={(next) =>
-            void rpc('settings.patch', { lyricsVisualizer: next }).catch(() => {})
+            void rpc('settings.patch', { lyrics_visualizer: next }).catch(() => {})
           }
         />
       </SettingsRow>
@@ -132,7 +134,7 @@ const LyricsCard = memo(function LyricsCard() {
           checked={comments}
           label={t('stFloatingComments')}
           onChange={(next) =>
-            void rpc('settings.patch', { floatingComments: next }).catch(() => {})
+            void rpc('settings.patch', { floating_comments: next }).catch(() => {})
           }
         />
       </SettingsRow>
@@ -185,7 +187,7 @@ const AudioDeviceCard = memo(function AudioDeviceCard() {
   const t = useT();
   const devices = useSlice('player.output', (o) => o?.devices ?? EMPTY_SINKS);
   const selected = useSlice('player.output', (o) => o?.selected ?? null);
-  const switching = useSlice('ui.settings_actions', (a) => a?.outputSwitching ?? false);
+  const switching = useSlice('ui.settings_actions', (a) => a?.output_switching ?? false);
   const [refreshing, setRefreshing] = useState(false);
 
   const refresh = useCallback(() => {
@@ -201,8 +203,8 @@ const AudioDeviceCard = memo(function AudioDeviceCard() {
     return () => window.removeEventListener('focus', refresh);
   }, [refresh]);
 
-  const activeName = selected ?? devices.find((d) => d.isActive)?.name ?? null;
-  const defaultSink = devices.find((d) => d.isDefault);
+  const activeName = selected ?? devices.find((d) => d.is_active)?.name ?? null;
+  const defaultSink = devices.find((d) => d.is_default);
 
   const choose = (device: string | null) => {
     if (switching || activeName === device) return;
@@ -238,7 +240,7 @@ const AudioDeviceCard = memo(function AudioDeviceCard() {
             <DeviceOption
               key={dev.name}
               label={dev.description || dev.name}
-              tag={dev.isDefault ? t('stAudioDeviceSystemTag') : undefined}
+              tag={dev.is_default ? t('stAudioDeviceSystemTag') : undefined}
               active={activeName === dev.name}
               disabled={switching}
               onSelect={() => choose(dev.name)}

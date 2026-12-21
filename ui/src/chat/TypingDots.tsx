@@ -6,7 +6,7 @@ const RESTING = [0.55, 1, 0.7] as const;
 
 export const TypingDots = memo(function TypingDots() {
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const animate = visible && perf !== 'light';
 
   return (

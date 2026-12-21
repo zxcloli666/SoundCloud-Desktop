@@ -17,10 +17,10 @@ export const OpenRoomRow = memo(function OpenRoomRow({
   onJoin: (hostId: string) => void;
 }) {
   const t = useT();
-  const preset = backdropPresetOf(room.backdropPreset);
-  const cover = imageProxyUrl(room.coverRaw, 't200x200');
-  const accent = room.coverAccent;
-  const trackText = room.trackLine ?? t('tgNothingYet');
+  const preset = backdropPresetOf(room.backdrop_preset);
+  const cover = imageProxyUrl(room.cover_raw, 't200x200');
+  const accent = room.cover_accent;
+  const trackText = room.track_line ?? t('tgNothingYet');
 
   return (
     <div
@@ -51,8 +51,8 @@ export const OpenRoomRow = memo(function OpenRoomRow({
             <SafeImg src={cover} alt="" decoding="async" loading="lazy" />
           </div>
           <Avatar
-            src={room.hostAvatarUrl}
-            alt={room.hostName}
+            src={room.host_avatar_url}
+            alt={room.host_name}
             size={18}
             className="tg-open-row__avatar"
           />
@@ -61,9 +61,9 @@ export const OpenRoomRow = memo(function OpenRoomRow({
         <div className="tg-open-row__meta">
           <p className="tg-open-row__host">
             <span className="tg-open-row__name">
-              {room.title ?? <StyledNick userId={room.hostId} name={room.hostName} compact />}
+              {room.title ?? <StyledNick userId={room.host_id} name={room.host_name} compact />}
             </span>
-            {room.starHost && (
+            {room.star_host && (
               <span className="tg-star-mark" title={t('tgStarHost')} aria-label={t('tgStarHost')}>
                 <StarIcon size={8} filled />
               </span>
@@ -85,7 +85,7 @@ export const OpenRoomRow = memo(function OpenRoomRow({
           <span className="tg-seats__bar" aria-hidden="true">
             <span
               className="tg-seats__fill"
-              style={{ transform: `scaleX(${Math.min(1, room.seatRatio / 1000)})` }}
+              style={{ transform: `scaleX(${Math.min(1, room.seat_ratio / 1000)})` }}
             />
           </span>
         </span>
@@ -93,7 +93,7 @@ export const OpenRoomRow = memo(function OpenRoomRow({
         <button
           type="button"
           disabled={room.full || disabled}
-          onClick={() => onJoin(room.hostId)}
+          onClick={() => onJoin(room.host_id)}
           className="tg-open-row__join"
         >
           {joining ? (

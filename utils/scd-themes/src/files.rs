@@ -18,16 +18,17 @@ const EXTENSIONS: [&str; 10] = [
 const TMP_MAX_AGE: Duration = Duration::from_secs(60 * 60);
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ThemeFiles {
     pub css: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(alias = "miniPlayer")]
     pub mini_player: Option<String>,
     pub assets: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct InstalledVersion {
     pub version: String,
     pub hash: String,

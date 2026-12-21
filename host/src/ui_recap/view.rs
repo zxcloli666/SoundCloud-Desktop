@@ -17,7 +17,7 @@ pub(super) fn sync_locked(g: &State, app: &App) {
     let logged_in = app
         .store()
         .get(sc_auth::SLICE_KEY)
-        .and_then(|s| s.value.get("loggedIn").and_then(Value::as_bool))
+        .and_then(|s| s.value.get("logged_in").and_then(Value::as_bool))
         .unwrap_or(true);
     let state = read_recap_state(app);
     let clamped = if state.acts.is_empty() {

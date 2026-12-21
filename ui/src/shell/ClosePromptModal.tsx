@@ -6,7 +6,7 @@ import './ClosePromptModal.css';
 
 export const ClosePromptModal = memo(function ClosePromptModal() {
   const t = useT();
-  const open = useSlice('tray.status', (s) => s?.closePromptOpen ?? false);
+  const open = useSlice('tray.status', (s) => s?.close_prompt_open ?? false);
   const [remember, setRemember] = useState(false);
 
   useEffect(() => {

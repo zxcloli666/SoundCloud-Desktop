@@ -89,7 +89,7 @@ impl MiniPlayerModel {
             .unwrap_or(Lang::En);
         let logged_in = store
             .get("auth.session")
-            .and_then(|s| s.value.get("loggedIn")?.as_bool())
+            .and_then(|s| s.value.get("logged_in")?.as_bool())
             .unwrap_or(false);
         let offline = store
             .get("api.hosts")
@@ -100,32 +100,32 @@ impl MiniPlayerModel {
         let game_look = read_game_look(desktop.as_ref().map(|s| &*s.value));
         let game_animations = desktop
             .as_ref()
-            .and_then(|s| s.value.get("miniPlayerGameAnimations")?.as_bool())
+            .and_then(|s| s.value.get("mini_player_game_animations")?.as_bool())
             .unwrap_or(false);
         let opacity = desktop
             .as_ref()
-            .and_then(|s| s.value.get("miniPlayerOpacity")?.as_f64());
+            .and_then(|s| s.value.get("mini_player_opacity")?.as_f64());
         let solid = desktop
             .as_ref()
-            .and_then(|s| s.value.get("miniPlayerSolid")?.as_bool())
+            .and_then(|s| s.value.get("mini_player_solid")?.as_bool())
             .unwrap_or(false);
         let click_through_hotkey = desktop
             .as_ref()
             .and_then(|s| {
                 s.value
-                    .get("globalHotkeys")?
-                    .get("miniPlayerClickThrough")?
+                    .get("global_hotkeys")?
+                    .get("mini_player_click_through")?
                     .as_str()
                     .map(str::to_owned)
             })
             .unwrap_or_default();
         let stock_opacity = store
             .get("ui.perf")
-            .and_then(|s| s.value.get("trayStockOpacity")?.as_f64())
+            .and_then(|s| s.value.get("tray_stock_opacity")?.as_f64())
             .unwrap_or(0.80);
         let perf_mode = desktop
             .as_ref()
-            .and_then(|s| s.value.get("perfMode")?.as_str())
+            .and_then(|s| s.value.get("perf_mode")?.as_str())
             .map(parse_perf_mode)
             .unwrap_or(PerfMode::Beauty);
 
@@ -218,14 +218,14 @@ fn read_rgb_array(raw: Option<&Value>) -> Option<Color> {
 }
 
 fn read_mode(desktop: Option<&Value>) -> MiniPlayerMode {
-    match desktop.and_then(|d| d.get("miniPlayerMode")?.as_str()) {
+    match desktop.and_then(|d| d.get("mini_player_mode")?.as_str()) {
         Some("game") => MiniPlayerMode::Game,
         _ => MiniPlayerMode::Normal,
     }
 }
 
 fn read_game_look(desktop: Option<&Value>) -> MiniPlayerGameLook {
-    match desktop.and_then(|d| d.get("miniPlayerGameLook")?.as_str()) {
+    match desktop.and_then(|d| d.get("mini_player_game_look")?.as_str()) {
         Some("full") => MiniPlayerGameLook::Full,
         _ => MiniPlayerGameLook::Compact,
     }

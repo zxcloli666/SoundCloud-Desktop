@@ -107,8 +107,8 @@ function GateBody({ note, onClose }: { note: ChatGateNoteView; onClose: () => vo
           <LockIcon size={16} />
           <h3>{t('chMedGateRoomHostTitle')}</h3>
         </div>
-        <p>{note.roomHost ? t('chMedGateRoomHostSelf') : t('chMedGateRoomHostDesc')}</p>
-        {note.roomHost && (
+        <p>{note.room_host ? t('chMedGateRoomHostSelf') : t('chMedGateRoomHostDesc')}</p>
+        {note.room_host && (
           <div className="ch-gate-note__cta">
             <StarCta size="sm" onOpen={onClose} />
           </div>
@@ -144,13 +144,13 @@ function GateBody({ note, onClose }: { note: ChatGateNoteView; onClose: () => vo
         <LockIcon size={16} />
         <h3>{t('chMedGateRoomOffTitle')}</h3>
       </div>
-      <p>{note.roomHost ? t('chMedGateRoomOffSelf') : t('chMedGateRoomOffDesc')}</p>
+      <p>{note.room_host ? t('chMedGateRoomOffSelf') : t('chMedGateRoomOffDesc')}</p>
     </div>
   );
 }
 
 export const GateNoteHost = memo(function GateNoteHost() {
-  const note = useSlice('ui.chat_media_overlays', (o) => o?.gateNote ?? null);
+  const note = useSlice('ui.chat_media_overlays', (o) => o?.gate_note ?? null);
   if (!note) return null;
 
   const close = () => void rpc('ui.chat_gate_close').catch(() => {});

@@ -11,7 +11,7 @@ use super::settings_types::HISTORY_SHOWN_DEFAULT;
 use super::types::VoiceToolMarkView;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceMicItemUi {
     pub id: String,
     pub name: String,
@@ -24,7 +24,7 @@ pub struct VoiceMicItemUi {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceMicsSettingsUiView {
     pub mode: VoiceListenMode,
     pub echo: VoiceEchoMode,
@@ -48,7 +48,7 @@ impl Default for VoiceMicsSettingsUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceTileUi {
     pub id: VoiceId,
     pub model: VoiceModelId,
@@ -59,7 +59,7 @@ pub struct VoiceTileUi {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceOutputItemUi {
     pub id: String,
     pub name: String,
@@ -68,7 +68,7 @@ pub struct VoiceOutputItemUi {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceVoicesSettingsUiView {
     pub mode: VoiceMode,
     pub server_locked: bool,
@@ -106,7 +106,7 @@ impl Default for VoiceVoicesSettingsUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceYouSettingsUiView {
     pub mode: VoiceMode,
     pub llm: bool,
@@ -148,7 +148,7 @@ impl Default for VoiceYouSettingsUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceHistoryReplyUi {
     pub voice: VoiceId,
     pub text: String,
@@ -158,7 +158,7 @@ pub struct VoiceHistoryReplyUi {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceHistoryRowUi {
     pub id: String,
     #[ts(type = "number")]
@@ -173,7 +173,7 @@ pub struct VoiceHistoryRowUi {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceHistorySettingsUiView {
     pub can_talk: bool,
     pub shown_default: u32,
@@ -191,7 +191,7 @@ impl Default for VoiceHistorySettingsUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceRecordHotkeyArgs {
     pub code: String,
     #[serde(default)]
@@ -205,37 +205,37 @@ pub struct VoiceRecordHotkeyArgs {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceHeadsetEnabledArgs {
     pub on: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceHeadsetGestureArgs {
     pub gesture: VoiceHeadsetGesture,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceToggleMicDeviceArgs {
     pub id: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceSpeakModeArgs {
     pub mode: VoiceSpeakMode,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceTogglePreviewArgs {
     pub voice: VoiceId,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceRescanArgs {
     #[serde(default)]
     pub silent: bool,

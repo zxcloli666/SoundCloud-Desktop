@@ -216,7 +216,7 @@ fn read_local_counts(app: &App) -> (usize, usize) {
         .get(sc_local::VIEW_KEY)
         .and_then(|s| {
             s.value
-                .get("playableUrns")
+                .get("playable_urns")
                 .and_then(Value::as_array)
                 .map(Vec::len)
         })

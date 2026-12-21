@@ -20,19 +20,19 @@ export type TrackRowItem = Pick<
   | 'urn'
   | 'title'
   | 'artist'
-  | 'artistUrn'
-  | 'artistRoute'
-  | 'albumId'
-  | 'coverRaw'
-  | 'durationMs'
+  | 'artist_urn'
+  | 'artist_route'
+  | 'album_id'
+  | 'cover_raw'
+  | 'duration_ms'
   | 'plays'
   | 'likes'
   | 'rating'
-  | 'hasVideo'
+  | 'has_video'
 > & {
-  genreColor?: string | null;
-  releaseYear?: number | null;
-  releaseDate?: string | null;
+  genre_color?: string | null;
+  release_year?: number | null;
+  release_date?: string | null;
 };
 
 export type CollectionTrackRowProps = {
@@ -58,19 +58,19 @@ export function sameCollectionTrack(a: TrackRowItem, b: TrackRowItem): boolean {
     (a.urn === b.urn &&
       a.title === b.title &&
       a.artist === b.artist &&
-      a.artistUrn === b.artistUrn &&
-      a.artistRoute === b.artistRoute &&
-      a.albumId === b.albumId &&
-      a.coverRaw === b.coverRaw &&
-      a.durationMs === b.durationMs &&
+      a.artist_urn === b.artist_urn &&
+      a.artist_route === b.artist_route &&
+      a.album_id === b.album_id &&
+      a.cover_raw === b.cover_raw &&
+      a.duration_ms === b.duration_ms &&
       a.plays === b.plays &&
       a.likes === b.likes &&
-      a.genreColor === b.genreColor &&
-      a.releaseYear === b.releaseYear &&
-      a.releaseDate === b.releaseDate &&
+      a.genre_color === b.genre_color &&
+      a.release_year === b.release_year &&
+      a.release_date === b.release_date &&
       a.rating?.tier === b.rating?.tier &&
       a.rating?.quality === b.rating?.quality &&
-      a.hasVideo === b.hasVideo)
+      a.has_video === b.has_video)
   );
 }
 

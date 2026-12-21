@@ -8,7 +8,7 @@ const DOC_VERSION: u32 = 1;
 const LEGACY_FILE: &str = "call_enabled.json";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
+#[serde(default, rename_all = "snake_case")]
 pub(crate) struct CallFlag {
     pub enabled: bool,
 }

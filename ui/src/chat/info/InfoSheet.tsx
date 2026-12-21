@@ -25,7 +25,7 @@ export const InfoSheet = memo(function InfoSheet({
   const t = useT();
   const lang = useLang();
   const info = useSlice('ui.chat_thread_modals', (m) =>
-    m?.info?.convId === convId ? m.info : null,
+    m?.info?.conv_id === convId ? m.info : null,
   );
   const conv = useSlice(`chat_conv:${convId}`, (c) => c);
   const thread = useSlice(`chat_thread:${convId}`, (th) => th);
@@ -39,7 +39,7 @@ export const InfoSheet = memo(function InfoSheet({
   const isGroup = conv.kind === 'group';
   const isPublic = conv.kind === 'public';
   const isOwner = publicState?.role === 'owner';
-  const isPublicStaff = Boolean(thread?.isPublicStaff);
+  const isPublicStaff = Boolean(thread?.is_public_staff);
   const subtitle = isPublic
     ? t('chPubOnline', { count: publicState?.online || conv.members })
     : isGroup
@@ -128,18 +128,18 @@ export const InfoSheet = memo(function InfoSheet({
             </div>
           )}
           <BackdropRow convId={convId} />
-          {thread?.hasTimer && (
+          {thread?.has_timer && (
             <div className="ch-info__sec">
               <div className="ch-info__sec-head">
                 <TimerIcon size={14} />
                 <span>{t('chThTimerTitle')}</span>
               </div>
               <div className="ch-info__chips">
-                {info.ttlOptions.map((ttl) => (
+                {info.ttl_options.map((ttl) => (
                   <button
                     key={String(ttl)}
                     type="button"
-                    disabled={!thread.canSetTimer}
+                    disabled={!thread.can_set_timer}
                     onClick={() =>
                       void rpc('ui.chat_thread_set_ttl', { conv: convId, ttl }).catch(() => {})
                     }
@@ -155,11 +155,11 @@ export const InfoSheet = memo(function InfoSheet({
           )}
           {isPublic && isPublicStaff && (
             <SlowModePicker
-              seconds={publicState?.slowModeS ?? conv.slowModeS}
-              options={info.slowModeOptions}
+              seconds={publicState?.slow_mode_s ?? conv.slow_mode_s}
+              options={info.slow_mode_options}
             />
           )}
-          {isGroup && members?.canInvite && (
+          {isGroup && members?.can_invite && (
             <div className="ch-info__sec">
               <div className="ch-info__sec-head">
                 <LinkIcon size={14} />
@@ -195,7 +195,7 @@ export const InfoSheet = memo(function InfoSheet({
               ) : (
                 <button
                   type="button"
-                  disabled={info.inviteBusy}
+                  disabled={info.invite_busy}
                   onClick={() =>
                     void rpc('ui.chat_invite_create', { conv: convId }).catch(() => {})
                   }

@@ -53,11 +53,11 @@ pub fn read_list_snap(store: &Store, key: &ListKey) -> ListSnap {
         .unwrap_or_default();
     let loading = v.get("loading").and_then(Value::as_bool).unwrap_or(false);
     let loading_more = v
-        .get("loadingMore")
+        .get("loading_more")
         .and_then(Value::as_bool)
         .unwrap_or(false);
     let more = v.get("more").and_then(Value::as_bool).unwrap_or(false);
-    let loaded = v.get("updatedAt").and_then(Value::as_u64).unwrap_or(0) > 0;
+    let loaded = v.get("updated_at").and_then(Value::as_u64).unwrap_or(0) > 0;
     let err = v.get("error").filter(|e| !e.is_null());
     let error = err.is_some();
     let trouble = err
@@ -110,7 +110,7 @@ fn parse_trouble(raw: &str) -> Trouble {
         "timeout" => Trouble::Timeout,
         "busy" => Trouble::Busy,
         "soundcloud" => Trouble::Soundcloud,
-        "scBusy" => Trouble::ScBusy,
+        "sc_busy" => Trouble::ScBusy,
         "vibe" => Trouble::Vibe,
         "offline" => Trouble::Offline,
         _ => Trouble::Failed,

@@ -50,7 +50,7 @@ export const VideoToggle = memo(function VideoToggle({
   className?: string;
 }) {
   const t = useT();
-  const enabled = useSlice('settings.core', (s) => s?.videoEnabled ?? true);
+  const enabled = useSlice('settings.core', (s) => s?.video_enabled ?? true);
   const summary = useSlice('video.now', (v) => summarizeVideo(v, urn));
 
   if (!canPlayH264() || summary === 'no-h264') return null;
@@ -71,7 +71,7 @@ export const VideoToggle = memo(function VideoToggle({
       void rpc('video.retry', { track: urn }).catch(() => {});
       return;
     }
-    void rpc('settings.patch', { videoEnabled: !enabled }).catch(() => {});
+    void rpc('settings.patch', { video_enabled: !enabled }).catch(() => {});
   };
 
   return (

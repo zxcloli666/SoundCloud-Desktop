@@ -15,7 +15,7 @@ const PLAYER_NOW_KEY: &str = "player.now";
 const LOCAL_PREFIX: &str = "local:track:";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlayerTrackView {
     pub urn: Option<String>,
     pub is_local: bool,
@@ -35,7 +35,7 @@ pub struct PlayerTrackView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlayerReactionsView {
     pub urn: Option<String>,
     pub usable: bool,
@@ -145,7 +145,7 @@ fn build_track_view(store: &Store, last_quality: &mut Option<String>) -> PlayerT
         let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
             .or_else(|| non_empty(v.get("title").and_then(Value::as_str)))
             .unwrap_or_default();
-        let artist = non_empty(v.pointer("/display/artistLine").and_then(Value::as_str))
+        let artist = non_empty(v.pointer("/display/artist_line").and_then(Value::as_str))
             .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
             .unwrap_or_default();
         let cover_raw = non_empty(v.get("artwork_url").and_then(Value::as_str))
@@ -195,14 +195,14 @@ fn build_track_view(store: &Store, last_quality: &mut Option<String>) -> PlayerT
     if let Some(slice) = store.get(&format!("local_track:{urn}")) {
         let v = &slice.value;
         let title = non_empty(v.pointer("/track/title").and_then(Value::as_str))
-            .or_else(|| non_empty(v.get("fileName").and_then(Value::as_str)))
+            .or_else(|| non_empty(v.get("file_name").and_then(Value::as_str)))
             .unwrap_or_default();
         let artist = non_empty(v.get("artist").and_then(Value::as_str))
             .or_else(|| non_empty(v.pointer("/track/user/username").and_then(Value::as_str)))
             .unwrap_or_default();
         let cover_raw = non_empty(v.pointer("/track/artwork_url").and_then(Value::as_str));
         let duration_ms = v
-            .get("durationMs")
+            .get("duration_ms")
             .and_then(Value::as_u64)
             .or_else(|| v.pointer("/track/duration").and_then(Value::as_u64))
             .unwrap_or(0);

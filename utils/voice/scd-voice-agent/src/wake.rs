@@ -21,7 +21,7 @@ pub struct VoiceWakeHour {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceWake {
     pub names: Vec<String>,
     pub false_today: u32,

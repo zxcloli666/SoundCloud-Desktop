@@ -44,7 +44,7 @@ export function buildClusterColorLookup(
 ): (id: number) => string {
   const map = new Map<number, string>();
   for (const c of clusters) {
-    map.set(c.id, c.colorHex || CLUSTER_HEX[c.id % CLUSTER_HEX.length] || '#ff5500');
+    map.set(c.id, c.color_hex || CLUSTER_HEX[c.id % CLUSTER_HEX.length] || '#ff5500');
   }
   return (id: number): string => map.get(id) ?? CLUSTER_HEX[id % CLUSTER_HEX.length] ?? '#ff5500';
 }
@@ -94,7 +94,7 @@ export function projectGalaxyPoints(
       baseR: 4.2 + weight * 8.5,
       isHover: hoveredUrn === pt.urn,
       isPlay: playingUrn === pt.urn,
-      color: clusterColor(pt.clusterId),
+      color: clusterColor(pt.cluster_id),
     };
   });
 }
@@ -118,9 +118,9 @@ export function toPreviewTarget(pt: RecapGalaxyPoint): PreviewTarget {
   return {
     urn: pt.urn,
     title: pt.title,
-    artistName: pt.artistName,
-    artworkUrl: pt.artworkUrl ?? null,
-    startMs: pt.highlight?.startMs ?? 0,
-    lengthMs: pt.highlight?.lengthMs ?? 20_000,
+    artistName: pt.artist_name,
+    artworkUrl: pt.artwork_url ?? null,
+    startMs: pt.highlight?.start_ms ?? 0,
+    lengthMs: pt.highlight?.length_ms ?? 20_000,
   };
 }

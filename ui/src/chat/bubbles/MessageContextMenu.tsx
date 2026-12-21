@@ -47,7 +47,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
 
   useEffect(() => {
     let alive = true;
-    void rpc('chat.actions', { conv: convId, clientId: msg.clientId })
+    void rpc('chat.actions', { conv: convId, client_id: msg.client_id })
       .then((res) => {
         if (alive) setActions(res);
       })
@@ -55,7 +55,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
     return () => {
       alive = false;
     };
-  }, [convId, msg.clientId]);
+  }, [convId, msg.client_id]);
 
   const ready = actions !== null;
   useLayoutEffect(() => {
@@ -117,7 +117,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
           role="menuitem"
           className="ui-menu__item"
           onClick={() =>
-            run(() => void rpc('ui.chat_msg_retry', { conv: convId, clientId: msg.clientId }))
+            run(() => void rpc('ui.chat_msg_retry', { conv: convId, client_id: msg.client_id }))
           }
         >
           <span className="ui-menu__icon">
@@ -132,7 +132,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
           role="menuitem"
           className="ui-menu__item"
           onClick={() =>
-            run(() => void rpc('chat.compose_reply', { conv: convId, clientId: msg.clientId }))
+            run(() => void rpc('chat.compose_reply', { conv: convId, client_id: msg.client_id }))
           }
         >
           <span className="ui-menu__icon">
@@ -148,7 +148,8 @@ export const MessageContextMenu = memo(function MessageContextMenu({
           className="ui-menu__item"
           onClick={() =>
             run(
-              () => void rpc('ui.chat_msg_forward_open', { conv: convId, clientId: msg.clientId }),
+              () =>
+                void rpc('ui.chat_msg_forward_open', { conv: convId, client_id: msg.client_id }),
             )
           }
         >
@@ -177,7 +178,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
           role="menuitem"
           className="ui-menu__item"
           onClick={() =>
-            run(() => void rpc('chat.compose_edit', { conv: convId, clientId: msg.clientId }))
+            run(() => void rpc('chat.compose_edit', { conv: convId, client_id: msg.client_id }))
           }
         >
           <span className="ui-menu__icon">
@@ -196,7 +197,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
               () =>
                 void rpc('ui.chat_msg_pin', {
                   conv: convId,
-                  clientId: msg.clientId,
+                  client_id: msg.client_id,
                   pinned: !msg.pinned,
                 }),
             )
@@ -221,7 +222,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
           <span className="ui-menu__label">{t('chThActProfile')}</span>
         </button>
       )}
-      {actions?.canSanction && isPublic && !msg.webhook && (
+      {actions?.can_sanction && isPublic && !msg.webhook && (
         <PublicUserMenuItems
           convId={convId}
           userId={msg.author}
@@ -232,7 +233,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
       )}
       {((actions?.report && !msg.webhook) ||
         actions?.delete ||
-        actions?.deleteForAll ||
+        actions?.delete_for_all ||
         actions?.discard) && <MenuSeparator />}
       {actions?.report && !msg.webhook && (
         <button
@@ -244,10 +245,10 @@ export const MessageContextMenu = memo(function MessageContextMenu({
               () =>
                 void rpc('ui.chat_open_report', {
                   conv: convId,
-                  userId: msg.author,
+                  user_id: msg.author,
                   name: authorName,
-                  seqFrom: msg.seq ?? 0,
-                  seqTo: msg.seq ?? 0,
+                  seq_from: msg.seq ?? 0,
+                  seq_to: msg.seq ?? 0,
                 }),
             )
           }
@@ -264,7 +265,7 @@ export const MessageContextMenu = memo(function MessageContextMenu({
           role="menuitem"
           className="ui-menu__item is-danger"
           onClick={() =>
-            run(() => void rpc('ui.chat_msg_discard', { conv: convId, clientId: msg.clientId }))
+            run(() => void rpc('ui.chat_msg_discard', { conv: convId, client_id: msg.client_id }))
           }
         >
           <span className="ui-menu__icon">
@@ -273,13 +274,15 @@ export const MessageContextMenu = memo(function MessageContextMenu({
           <span className="ui-menu__label">{t('chThActDiscard')}</span>
         </button>
       )}
-      {(actions?.delete || actions?.deleteForAll) && !actions?.discard && (
+      {(actions?.delete || actions?.delete_for_all) && !actions?.discard && (
         <button
           type="button"
           role="menuitem"
           className="ui-menu__item is-danger"
           onClick={() =>
-            run(() => void rpc('ui.chat_msg_delete_open', { conv: convId, clientId: msg.clientId }))
+            run(
+              () => void rpc('ui.chat_msg_delete_open', { conv: convId, client_id: msg.client_id }),
+            )
           }
         >
           <span className="ui-menu__icon">

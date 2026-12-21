@@ -87,29 +87,32 @@ async fn ui_chat_media_storage_selection_delete_undo_and_escape() {
     assert_eq!(pick_count, 50);
     assert!(!keys.iter().any(|k| k == UI_CHAT_STORAGE_ITEMS_KEY));
     let summary = until(&f, UI_CHAT_STORAGE_SUMMARY_KEY, |s| {
-        s["selectedCount"] == 50
+        s["selected_count"] == 50
     })
     .await;
     assert_eq!(summary["selecting"], true);
-    assert_eq!(summary["usageExpanded"], false);
-    assert_eq!(summary["usageHiddenCount"], 0);
+    assert_eq!(summary["usage_expanded"], false);
+    assert_eq!(summary["usage_hidden_count"], 0);
     call(&f, "ui.chat_storage_usage_toggle", Value::Null).await;
 
     call(&f, "ui.chat_storage_delete_open", json!({ "ids": [] })).await;
     let ov = until(&f, UI_CHAT_MEDIA_OVERLAYS_KEY, |o| {
-        o["deleteConfirm"]["count"] == 50
+        o["delete_confirm"]["count"] == 50
     })
     .await;
-    assert_eq!(ov["deleteConfirm"]["thumbs"].as_array().unwrap().len(), 4);
-    assert_eq!(ov["deleteConfirm"]["chatReach"], 1);
+    assert_eq!(ov["delete_confirm"]["thumbs"].as_array().unwrap().len(), 4);
+    assert_eq!(ov["delete_confirm"]["chat_reach"], 1);
 
     call(&f, "ui.close_overlay", Value::Null).await;
     until(&f, UI_CHAT_MEDIA_OVERLAYS_KEY, |o| {
-        o["deleteConfirm"].is_null()
+        o["delete_confirm"].is_null()
     })
     .await;
     call(&f, "ui.close_overlay", Value::Null).await;
-    until(&f, UI_CHAT_STORAGE_SUMMARY_KEY, |s| s["selectedCount"] == 0).await;
+    until(&f, UI_CHAT_STORAGE_SUMMARY_KEY, |s| {
+        s["selected_count"] == 0
+    })
+    .await;
 
     let two = vec![Uuid::from_u128(0x5201), Uuid::from_u128(0x5202)];
     call(&f, "ui.chat_storage_delete_open", json!({ "ids": two })).await;
@@ -162,7 +165,7 @@ async fn ui_chat_media_viewer_gallery_and_escape_order() {
     call(
         &f,
         "ui.chat_viewer_open_bubble",
-        json!({ "conv": cid, "clientId": client(2), "index": 0 }),
+        json!({ "conv": cid, "client_id": client(2), "index": 0 }),
     )
     .await;
     until(&f, UI_CHAT_MEDIA_OVERLAYS_KEY, |o| {
@@ -230,7 +233,7 @@ async fn ui_chat_media_hidden_upload_zero_publishes_and_drop_toast() {
         .unwrap();
     let cid_str = cid.to_string();
     until(&f, UI_CHAT_UPLOAD_INDEX_KEY, |u| {
-        u["stagedByConv"][&cid_str]["total"] == 1
+        u["staged_by_conv"][&cid_str]["total"] == 1
     })
     .await;
 
@@ -255,7 +258,7 @@ async fn ui_chat_media_hidden_upload_zero_publishes_and_drop_toast() {
 
     f.host.set_surface("main", true);
     until(&f, UI_CHAT_UPLOAD_INDEX_KEY, |u| {
-        u["stagedByConv"][&cid_str]["done"] == 1
+        u["staged_by_conv"][&cid_str]["done"] == 1
     })
     .await;
 
@@ -264,7 +267,7 @@ async fn ui_chat_media_hidden_upload_zero_publishes_and_drop_toast() {
     std::fs::write(&drop_file, test_png()).unwrap();
     f.host.drop_paths(vec![drop_file.clone()]);
     until(&f, UI_CHAT_UPLOAD_INDEX_KEY, |u| {
-        u["stagedByConv"][&cid_str]["total"] == 2
+        u["staged_by_conv"][&cid_str]["total"] == 2
     })
     .await;
     call(&f, "chat.close", json!({ "conv": cid })).await;

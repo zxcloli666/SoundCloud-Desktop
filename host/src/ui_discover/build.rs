@@ -136,10 +136,10 @@ fn read_station_tracks(
             .iter()
             .take(STATION_TRACK_CAP)
             .filter_map(|n| {
-                let urn = n.get("trackUrn").and_then(Value::as_str)?.to_owned();
-                let artist_id = non_empty(n.get("artistId").and_then(Value::as_str));
-                let title = non_empty(n.get("artistName").and_then(Value::as_str))?;
-                let cover_raw = non_empty(n.get("avatarUrl").and_then(Value::as_str));
+                let urn = n.get("track_urn").and_then(Value::as_str)?.to_owned();
+                let artist_id = non_empty(n.get("artist_id").and_then(Value::as_str));
+                let title = non_empty(n.get("artist_name").and_then(Value::as_str))?;
+                let cover_raw = non_empty(n.get("avatar_url").and_then(Value::as_str));
                 let track = store.get(&format!("{TRACK_FAMILY}{urn}")).map(|s| s.value);
                 let subtitle = track
                     .as_ref()
@@ -186,7 +186,7 @@ fn read_station_tracks(
                     let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
                         .or_else(|| non_empty(v.get("title").and_then(Value::as_str)))?;
                     let subtitle =
-                        non_empty(v.pointer("/display/artistLine").and_then(Value::as_str))
+                        non_empty(v.pointer("/display/artist_line").and_then(Value::as_str))
                             .or_else(|| {
                                 non_empty(v.pointer("/user/username").and_then(Value::as_str))
                             })

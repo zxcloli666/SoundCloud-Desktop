@@ -159,7 +159,7 @@ export const HotkeyRecorder = memo(function HotkeyRecorder({
 
       void rpc('hotkeys.validate', {
         ...chord,
-        excludeAction: excludeAction ?? undefined,
+        exclude_action: excludeAction ?? undefined,
       })
         .then((res) => {
           if (pendingRef.current !== seq) return;
@@ -169,7 +169,7 @@ export const HotkeyRecorder = memo(function HotkeyRecorder({
             onChangeRef.current(res.accelerator);
             setRecording(false);
           } else {
-            onProblemRef.current?.(res.problem ?? 'invalid', res.duplicateAction ?? null);
+            onProblemRef.current?.(res.problem ?? 'invalid', res.duplicate_action ?? null);
             clearHeld();
           }
         })

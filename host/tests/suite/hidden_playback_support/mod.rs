@@ -191,7 +191,7 @@ pub async fn sign_in_and_open_hidden_main(fixture: &Fixture, cookie: &str) -> So
         .await;
     eventually("user signed in", || {
         let app = app.clone();
-        async move { slice_val(&app, "auth.session")["loggedIn"] == true }
+        async move { slice_val(&app, "auth.session")["logged_in"] == true }
     })
     .await;
     fixture

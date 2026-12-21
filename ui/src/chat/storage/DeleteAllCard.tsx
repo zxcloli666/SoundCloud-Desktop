@@ -34,7 +34,7 @@ export const DeleteAllCard = memo(function DeleteAllCard() {
 export const DeleteAllDialog = memo(function DeleteAllDialog() {
   const t = useT();
   const lang = useLang();
-  const dialog = useSlice('ui.chat_media_overlays', (o) => o?.deleteAllConfirm ?? null);
+  const dialog = useSlice('ui.chat_media_overlays', (o) => o?.delete_all_confirm ?? null);
   const [typed, setTyped] = useState('');
 
   useEffect(() => {
@@ -50,11 +50,11 @@ export const DeleteAllDialog = memo(function DeleteAllDialog() {
   };
 
   const confirmLabel =
-    dialog.cooldownLeftS > 0
+    dialog.cooldown_left_s > 0
       ? tPlural(
           t,
           lang,
-          dialog.cooldownLeftS,
+          dialog.cooldown_left_s,
           'chStoRetryInOne',
           'chStoRetryInFew',
           'chStoRetryInOther',
@@ -90,7 +90,7 @@ export const DeleteAllDialog = memo(function DeleteAllDialog() {
         </div>
 
         <p className="ch-sto-modal__warn">
-          {t('chStoDelAllWarn', { seconds: dialog.restoreWindowS })}
+          {t('chStoDelAllWarn', { seconds: dialog.restore_window_s })}
         </p>
 
         <div className="ch-sto-modal__stats">
@@ -130,7 +130,7 @@ export const DeleteAllDialog = memo(function DeleteAllDialog() {
           <Button
             variant="danger"
             size="sm"
-            disabled={!matches || dialog.busy || dialog.cooldownLeftS > 0}
+            disabled={!matches || dialog.busy || dialog.cooldown_left_s > 0}
             icon={<TrashIcon size={13} />}
             onClick={() => void rpc('ui.chat_storage_delete_all_confirm').catch(() => {})}
           >

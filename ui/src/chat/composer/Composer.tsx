@@ -22,10 +22,10 @@ const ComposerInner = memo(function ComposerInner({
   const t = useT();
   const compose = useSlice(`chat_compose:${convId}`, (c) => c, composeDisplayEqual);
   const slowLeftS = useSlice('ui.chat_thread_clock', (c) =>
-    isPublic ? (c?.publicSlowLeftS ?? 0) : 0,
+    isPublic ? (c?.public_slow_left_s ?? 0) : 0,
   );
   const slowTotalS = useSlice('ui.chat_thread_clock', (c) =>
-    isPublic ? (c?.publicSlowTotalS ?? 0) : 0,
+    isPublic ? (c?.public_slow_total_s ?? 0) : 0,
   );
 
   const areaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -93,12 +93,12 @@ const ComposerInner = memo(function ComposerInner({
   }, [convId]);
 
   const cancel = useCallback(() => {
-    void rpc('chat.compose_reply', { conv: convId, clientId: null }).catch(() => {});
+    void rpc('chat.compose_reply', { conv: convId, client_id: null }).catch(() => {});
   }, [convId]);
 
   const pickMention = useCallback(
     (userId: string) => {
-      void rpc('chat.compose_pick_mention', { conv: convId, userId }).catch(() => {});
+      void rpc('chat.compose_pick_mention', { conv: convId, user_id: userId }).catch(() => {});
       areaRef.current?.focus();
     },
     [convId],
@@ -170,7 +170,7 @@ const ComposerInner = memo(function ComposerInner({
         const target = findLastEditableMine(convId);
         if (target) {
           e.preventDefault();
-          void rpc('chat.compose_edit', { conv: convId, clientId: target }).catch(() => {});
+          void rpc('chat.compose_edit', { conv: convId, client_id: target }).catch(() => {});
         }
         return;
       }
@@ -190,7 +190,7 @@ const ComposerInner = memo(function ComposerInner({
       }
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        if (compose?.canSend) send();
+        if (compose?.can_send) send();
       }
     },
     [compose, mentionIdx, mentionKey, pickMention, wrapSelection, convId, cancel, send],
@@ -199,7 +199,9 @@ const ComposerInner = memo(function ComposerInner({
   const onPaste = useCallback(
     (e: ClipboardEvent<HTMLTextAreaElement>) => {
       if (!compose || compose.mode === 'edit') return;
-      if (handleComposerImagePaste(convId, compose.attachGate, compose.roomHost, e.clipboardData)) {
+      if (
+        handleComposerImagePaste(convId, compose.attach_gate, compose.room_host, e.clipboardData)
+      ) {
         e.preventDefault();
       }
     },
@@ -227,19 +229,23 @@ const ComposerInner = memo(function ComposerInner({
           <ComposerMediaTray
             convId={convId}
             preparing={compose.preparing}
-            attachMax={compose.attachMax}
-            attachFull={compose.attachFull}
+            attachMax={compose.attach_max}
+            attachFull={compose.attach_full}
           />
-          <ComposerEmbeds convId={convId} attached={compose.attachedEmbeds} links={compose.links} />
+          <ComposerEmbeds
+            convId={convId}
+            attached={compose.attached_embeds}
+            links={compose.links}
+          />
         </>
       )}
       <div className="ch-comp__bar">
         {compose.mode !== 'edit' && (
           <AttachButton
             convId={convId}
-            gate={compose.attachGate}
-            full={compose.attachFull}
-            roomHost={compose.roomHost}
+            gate={compose.attach_gate}
+            full={compose.attach_full}
+            roomHost={compose.room_host}
             disabled={compose.sending}
           />
         )}
@@ -263,16 +269,16 @@ const ComposerInner = memo(function ComposerInner({
           className="ch-comp__input"
         />
         <div className="ch-comp__tools">
-          {compose.newcomerMax !== null && compose.newcomerBytes !== null && (
+          {compose.newcomer_max !== null && compose.newcomer_bytes !== null && (
             <NewcomerRing
-              used={compose.newcomerBytes}
-              max={compose.newcomerMax}
-              over={compose.newcomerOver}
+              used={compose.newcomer_bytes}
+              max={compose.newcomer_max}
+              over={compose.newcomer_over}
             />
           )}
-          {compose.showCounter && (
-            <span className={compose.overMax ? 'ch-comp__count is-over' : 'ch-comp__count'}>
-              {compose.textMax - compose.richLen}
+          {compose.show_counter && (
+            <span className={compose.over_max ? 'ch-comp__count is-over' : 'ch-comp__count'}>
+              {compose.text_max - compose.rich_len}
             </span>
           )}
           {compose.mode !== 'edit' && (
@@ -281,7 +287,7 @@ const ComposerInner = memo(function ComposerInner({
           <EmojiButton onFocusInput={() => areaRef.current?.focus()} />
           <SendButton
             mode={compose.mode}
-            canSend={compose.canSend}
+            canSend={compose.can_send}
             sending={compose.sending}
             slowLeftS={slowLeftS}
             slowTotalS={slowTotalS}

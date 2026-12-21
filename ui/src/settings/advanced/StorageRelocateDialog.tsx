@@ -10,8 +10,8 @@ const ERROR_KEYS: Record<StorageRelocateErrorKind, MessageKey> = {
   missing: 'stStorageErrMissing',
   same: 'stStorageErrSame',
   nested: 'stStorageErrNested',
-  notWritable: 'stStorageErrNotWritable',
-  noSpace: 'stStorageErrNoSpace',
+  not_writable: 'stStorageErrNotWritable',
+  no_space: 'stStorageErrNoSpace',
   sandboxed: 'stStorageErrSandboxed',
   failed: 'stStorageErrFailed',
 };
@@ -24,9 +24,9 @@ function sameProgress(
   if (!a || !b) return false;
   return (
     a.files === b.files &&
-    a.totalFiles === b.totalFiles &&
+    a.total_files === b.total_files &&
     a.bytes === b.bytes &&
-    a.totalBytes === b.totalBytes
+    a.total_bytes === b.total_bytes
   );
 }
 
@@ -39,7 +39,7 @@ const ConfirmDetails = memo(function ConfirmDetails({
   const formatBytes = useFormatBytes();
   const cacheBytes = useSlice(
     'ui.settings_storage',
-    (s) => (s?.audioBytes ?? 0) + (s?.likedBytes ?? 0),
+    (s) => (s?.audio_bytes ?? 0) + (s?.liked_bytes ?? 0),
   );
 
   return (
@@ -68,16 +68,16 @@ const RelocateProgressLeaf = memo(function RelocateProgressLeaf() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>
           <span style={{ fontSize: 12.5 }}>
-            {progress && progress.totalFiles > 0
+            {progress && progress.total_files > 0
               ? t('stStorageMoveFiles', {
                   files: progress.files,
-                  total: progress.totalFiles,
+                  total: progress.total_files,
                 })
               : t('stStorageMovePreparing')}
           </span>
-          {progress && progress.totalBytes > 0 && (
+          {progress && progress.total_bytes > 0 && (
             <span className="set-muted">
-              {formatBytes(progress.bytes)} / {formatBytes(progress.totalBytes)}
+              {formatBytes(progress.bytes)} / {formatBytes(progress.total_bytes)}
             </span>
           )}
         </div>
@@ -92,8 +92,8 @@ export const StorageRelocateDialog = memo(function StorageRelocateDialog() {
   const t = useT();
   const open = useSlice('ui.settings_relocate', (r) => r?.open ?? false);
   const phase = useSlice('ui.settings_relocate', (r) => r?.phase ?? 'idle');
-  const fromPath = useSlice('ui.settings_relocate', (r) => r?.fromPath ?? '');
-  const displayTarget = useSlice('ui.settings_relocate', (r) => r?.displayTarget ?? '');
+  const fromPath = useSlice('ui.settings_relocate', (r) => r?.from_path ?? '');
+  const displayTarget = useSlice('ui.settings_relocate', (r) => r?.display_target ?? '');
   const busy = useSlice('ui.settings_relocate', (r) => r?.busy ?? false);
   const error = useSlice('ui.settings_relocate', (r) => r?.error ?? null);
 
@@ -103,7 +103,7 @@ export const StorageRelocateDialog = memo(function StorageRelocateDialog() {
 
   const confirm = (moveFiles: boolean) => {
     if (busy) return;
-    void rpc('ui.settings_storage_confirm', { moveFiles }).catch(() => {});
+    void rpc('ui.settings_storage_confirm', { move_files: moveFiles }).catch(() => {});
   };
 
   return (

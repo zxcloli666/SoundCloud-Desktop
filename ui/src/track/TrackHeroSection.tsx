@@ -49,8 +49,8 @@ const TrackCover = memo(function TrackCover({
   coverUrl: string | null;
   hasVideo: boolean;
 }) {
-  const isCurrent = useSlice('ui.track_play', (p) => p?.isCurrent ?? false);
-  const isPlaying = useSlice('ui.track_play', (p) => p?.isPlaying ?? false);
+  const isCurrent = useSlice('ui.track_play', (p) => p?.is_current ?? false);
+  const isPlaying = useSlice('ui.track_play', (p) => p?.is_playing ?? false);
   const videoOpaque = useSlice(
     'video.now',
     (v) => v?.host === 'room' && (v.curtain?.opaque ?? false),
@@ -133,10 +133,10 @@ export const TrackHeroSection = memo(function TrackHeroSection({
   const hero = useSlice('ui.track_hero', (h) => h);
   if (!hero?.loaded) return null;
 
-  const pa = hero.primaryArtist;
-  const kindKey = pa.uploadKind ? UPLOAD_KIND_KEYS[pa.uploadKind] : undefined;
+  const pa = hero.primary_artist;
+  const kindKey = pa.upload_kind ? UPLOAD_KIND_KEYS[pa.upload_kind] : undefined;
   const hasSubline =
-    hero.featArtists.length > 0 ||
+    hero.feat_artists.length > 0 ||
     hero.remixers.length > 0 ||
     hero.producers.length > 0 ||
     Boolean(hero.uploader);
@@ -149,24 +149,24 @@ export const TrackHeroSection = memo(function TrackHeroSection({
         <TrackCover
           urn={hero.urn}
           title={hero.title}
-          coverUrl={hero.coverUrl}
-          hasVideo={hero.hasVideo}
+          coverUrl={hero.cover_url}
+          hasVideo={hero.has_video}
         />
       }
       badges={
         <>
-          <TrackRating rating={hero.rating} hasVideo={hero.hasVideo} />
+          <TrackRating rating={hero.rating} hasVideo={hero.has_video} />
           {hero.genre && <span className="ui-hero__chip">{hero.genre}</span>}
           {hero.year != null && <span className="ui-hero__chip tr-num">{hero.year}</span>}
-          {hero.albumTitle && hero.albumTarget && (
+          {hero.album_title && hero.album_target && (
             <button
               type="button"
               className="ui-hero__chip tr-album-chip"
-              title={t('trOpenAlbum', { title: hero.albumTitle })}
-              onClick={() => hero.albumTarget && navigate(hero.albumTarget)}
+              title={t('trOpenAlbum', { title: hero.album_title })}
+              onClick={() => hero.album_target && navigate(hero.album_target)}
             >
               <DiscIcon size={11} />
-              <span className="tr-album-chip__txt">{hero.albumTitle}</span>
+              <span className="tr-album-chip__txt">{hero.album_title}</span>
             </button>
           )}
         </>
@@ -175,13 +175,13 @@ export const TrackHeroSection = memo(function TrackHeroSection({
       subtitle={
         <div className="tr-artist-block">
           <div className="tr-artist-row">
-            {pa.avatarUrl && (
+            {pa.avatar_url && (
               <button
                 type="button"
                 className="tr-artist-av"
                 onClick={() => pa.target && navigate(pa.target)}
               >
-                <Avatar src={imageProxyUrl(pa.avatarUrl, 'small')} alt={pa.name} size={28} />
+                <Avatar src={imageProxyUrl(pa.avatar_url, 'small')} alt={pa.name} size={28} />
               </button>
             )}
             {pa.target ? (
@@ -226,33 +226,33 @@ export const TrackHeroSection = memo(function TrackHeroSection({
                 ?
               </span>
             )}
-            {pa.uploadKind && (
-              <span className="tr-upload-kind">{kindKey ? t(kindKey) : pa.uploadKind}</span>
+            {pa.upload_kind && (
+              <span className="tr-upload-kind">{kindKey ? t(kindKey) : pa.upload_kind}</span>
             )}
           </div>
 
           {hasSubline && (
             <div className="tr-credits-sub">
-              {hero.featArtists.length > 0 && (
+              {hero.feat_artists.length > 0 && (
                 <span>
-                  {t('trFeat')} <InlineLinks items={hero.featArtists} />
+                  {t('trFeat')} <InlineLinks items={hero.feat_artists} />
                 </span>
               )}
               {hero.remixers.length > 0 && (
                 <span>
-                  {hero.featArtists.length > 0 && ' · '}
+                  {hero.feat_artists.length > 0 && ' · '}
                   <InlineLinks items={hero.remixers} /> {t('trRemix')}
                 </span>
               )}
               {hero.producers.length > 0 && (
                 <span>
-                  {(hero.featArtists.length > 0 || hero.remixers.length > 0) && ' · '}
+                  {(hero.feat_artists.length > 0 || hero.remixers.length > 0) && ' · '}
                   {t('trProd')} <InlineLinks items={hero.producers} />
                 </span>
               )}
               {hero.uploader && (
                 <span>
-                  {(hero.featArtists.length > 0 ||
+                  {(hero.feat_artists.length > 0 ||
                     hero.remixers.length > 0 ||
                     hero.producers.length > 0) &&
                     ' · '}

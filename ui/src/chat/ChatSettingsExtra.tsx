@@ -25,7 +25,7 @@ import { QuotaRing } from './storage/QuotaRing';
 export const DockHotkeyCard = memo(function DockHotkeyCard() {
   const t = useT();
   const hotkey = useSlice('ui.chat_dock', (d) => d?.hotkey ?? '');
-  const defaultHotkey = useSlice('ui.chat_dock', (d) => d?.defaultHotkey ?? '');
+  const defaultHotkey = useSlice('ui.chat_dock', (d) => d?.default_hotkey ?? '');
 
   return (
     <SettingsCard
@@ -59,7 +59,7 @@ export const DockHotkeyCard = memo(function DockHotkeyCard() {
 
 export const KeysCard = memo(function KeysCard() {
   const t = useT();
-  const storage = useSlice('ui.chat_shell', (s) => s?.keyStorage ?? 'os');
+  const storage = useSlice('ui.chat_shell', (s) => s?.key_storage ?? 'os');
   const os = useSlice('ui.chat_shell', (s) => s?.os ?? 'linux');
 
   return (
@@ -143,7 +143,7 @@ export const BlockedCard = memo(function BlockedCard({
                   color: 'inherit',
                 }}
               >
-                <Avatar src={user.avatarUrl} alt={user.name} size={32} />
+                <Avatar src={user.avatar_url} alt={user.name} size={32} />
                 <span className="ch-row__title">
                   <StyledNick userId={user.id} name={user.name} compact />
                 </span>
@@ -151,7 +151,7 @@ export const BlockedCard = memo(function BlockedCard({
               <Button
                 variant="default"
                 size="xs"
-                onClick={() => void rpc('chat.unblock', { userId: user.id }).catch(() => {})}
+                onClick={() => void rpc('chat.unblock', { user_id: user.id }).catch(() => {})}
               >
                 {t('chSetBlockedUnblock')}
               </Button>
@@ -186,9 +186,9 @@ export const StorageEntryCard = memo(function StorageEntryCard() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {meter.quota > 0 && (
               <QuotaRing
-                shareMilli={meter.shareMilli}
-                tone={meter.ringTone}
-                heat={meter.ringHeat}
+                shareMilli={meter.share_milli}
+                tone={meter.ring_tone}
+                heat={meter.ring_heat}
                 size={28}
                 stroke={2.6}
               />

@@ -42,15 +42,15 @@ async fn ui_voice_settings_activation_projects_wake_fields_and_false_warning() {
     voice.mark_wake(false);
 
     let act = wait_slice(store, UI_VOICE_ACTIVATION_KEY, |v| {
-        v["wakeOn"] == true && v["wakeFalseToday"] == 3
+        v["wake_on"] == true && v["wake_false_today"] == 3
     })
     .await;
 
-    assert_eq!(act["wakeOn"], true);
-    assert_eq!(act["wakeSensitivity"], 0.75);
-    assert_eq!(act["echoOff"], true);
-    assert_eq!(act["wakeFalseToday"], 3);
-    assert_eq!(act["wakeFalseWarn"], true);
-    assert_eq!(act["wakeHours"][23]["okPct"], 25);
-    assert_eq!(act["wakeHours"][23]["badPct"], 75);
+    assert_eq!(act["wake_on"], true);
+    assert_eq!(act["wake_sensitivity"], 0.75);
+    assert_eq!(act["echo_off"], true);
+    assert_eq!(act["wake_false_today"], 3);
+    assert_eq!(act["wake_false_warn"], true);
+    assert_eq!(act["wake_hours"][23]["ok_pct"], 25);
+    assert_eq!(act["wake_hours"][23]["bad_pct"], 75);
 }

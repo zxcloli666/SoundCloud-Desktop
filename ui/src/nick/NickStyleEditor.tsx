@@ -52,14 +52,16 @@ export const NickStyleEditor = memo(function NickStyleEditor({
   useEffect(() => {
     if (!current) return;
     setFontKind(
-      current.fontKind === 'preset' || current.fontKind === 'custom' ? current.fontKind : 'default',
+      current.font_kind === 'preset' || current.font_kind === 'custom'
+        ? current.font_kind
+        : 'default',
     );
-    setFontId(current.fontId);
-    setColors(current.gradientColors);
-    setAngle(current.gradientAngle);
-    setSpeed(current.gradientSpeed);
-    setGlowColor(current.glowColor ?? '#ff2a85');
-    setGlowIntensity(current.glowIntensity);
+    setFontId(current.font_id);
+    setColors(current.gradient_colors);
+    setAngle(current.gradient_angle);
+    setSpeed(current.gradient_speed);
+    setGlowColor(current.glow_color ?? '#ff2a85');
+    setGlowIntensity(current.glow_intensity);
   }, [current]);
 
   useEffect(() => {
@@ -71,15 +73,16 @@ export const NickStyleEditor = memo(function NickStyleEditor({
 
   const previewModel = useMemo<NickStyleView>(
     () => ({
-      userUrn: user?.urn ?? 'preview',
-      fontKind,
-      fontId,
-      fontUrl: current?.fontKind === 'custom' && current.fontId === fontId ? current.fontUrl : null,
-      gradientColors: colors,
-      gradientAngle: angle,
-      gradientSpeed: speed,
-      glowColor: glowIntensity > 0 ? glowColor : null,
-      glowIntensity,
+      user_urn: user?.urn ?? 'preview',
+      font_kind: fontKind,
+      font_id: fontId,
+      font_url:
+        current?.font_kind === 'custom' && current.font_id === fontId ? current.font_url : null,
+      gradient_colors: colors,
+      gradient_angle: angle,
+      gradient_speed: speed,
+      glow_color: glowIntensity > 0 ? glowColor : null,
+      glow_intensity: glowIntensity,
     }),
     [user?.urn, fontKind, fontId, current, colors, angle, speed, glowColor, glowIntensity],
   );
@@ -94,13 +97,13 @@ export const NickStyleEditor = memo(function NickStyleEditor({
     setBusy(true);
     setStatusMsg(null);
     void rpc('ui.nick_style_save', {
-      fontKind,
-      fontId,
-      gradientColors: colors,
-      gradientAngle: angle,
-      gradientSpeed: speed,
-      glowColor: glowIntensity > 0 ? glowColor : null,
-      glowIntensity,
+      font_kind: fontKind,
+      font_id: fontId,
+      gradient_colors: colors,
+      gradient_angle: angle,
+      gradient_speed: speed,
+      glow_color: glowIntensity > 0 ? glowColor : null,
+      glow_intensity: glowIntensity,
     })
       .then(() => setStatusMsg(t('nickSaved')))
       .catch((err) => setStatusMsg(err instanceof Error ? err.message : t('nickSaveError')))
@@ -137,7 +140,7 @@ export const NickStyleEditor = memo(function NickStyleEditor({
       reader.onload = () => {
         const result = typeof reader.result === 'string' ? reader.result : '';
         const b64 = result.includes(',') ? result.split(',')[1]! : result;
-        void rpc('ui.nick_font_upload', { name, dataBase64: b64 })
+        void rpc('ui.nick_font_upload', { name, data_base64: b64 })
           .then((meta) => {
             setUploadName('');
             setMyFonts((prev) => [meta, ...prev]);

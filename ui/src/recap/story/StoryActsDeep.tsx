@@ -8,33 +8,33 @@ import type { PreviewTarget } from '../useRecapAudio';
 
 export function signatureMomentPreview(data: RecapData): PreviewTarget | null {
   const { insights } = data;
-  if (insights.dropTrap) {
-    const tr = insights.dropTrap.track;
+  if (insights.drop_trap) {
+    const tr = insights.drop_trap.track;
     return {
       urn: tr.urn,
       title: tr.title,
-      artistName: tr.artistName,
-      artworkUrl: tr.artworkUrl ?? null,
-      startMs: insights.dropTrap.momentMs,
+      artistName: tr.artist_name,
+      artworkUrl: tr.artwork_url ?? null,
+      startMs: insights.drop_trap.moment_ms,
       lengthMs: 20_000,
-      durationMs: tr.durationMs,
+      durationMs: tr.duration_ms,
     };
   }
   const ref =
-    insights.repeatStreak?.track ??
-    insights.desktopCrown?.track ??
-    insights.superlikeAnthem?.track ??
-    insights.loveAtFirstPlay?.track ??
-    insights.untouchableTrack?.track;
+    insights.repeat_streak?.track ??
+    insights.desktop_crown?.track ??
+    insights.superlike_anthem?.track ??
+    insights.love_at_first_play?.track ??
+    insights.untouchable_track?.track;
   if (!ref) return null;
   return {
     urn: ref.urn,
     title: ref.title,
-    artistName: ref.artistName,
-    artworkUrl: ref.artworkUrl ?? null,
-    startMs: ref.highlight?.startMs ?? 0,
-    lengthMs: ref.highlight?.lengthMs ?? 20_000,
-    durationMs: ref.durationMs,
+    artistName: ref.artist_name,
+    artworkUrl: ref.artwork_url ?? null,
+    startMs: ref.highlight?.start_ms ?? 0,
+    lengthMs: ref.highlight?.length_ms ?? 20_000,
+    durationMs: ref.duration_ms,
   };
 }
 
@@ -49,18 +49,18 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
   const lang = useLang();
   const { insights } = data;
 
-  if (insights.dropTrap) {
-    const trap = insights.dropTrap;
-    const time = formatMsClock(trap.momentMs);
+  if (insights.drop_trap) {
+    const trap = insights.drop_trap;
+    const time = formatMsClock(trap.moment_ms);
     const ratio =
-      trap.track.durationMs > 0
-        ? Math.max(0.06, Math.min(0.94, trap.momentMs / trap.track.durationMs))
+      trap.track.duration_ms > 0
+        ? Math.max(0.06, Math.min(0.94, trap.moment_ms / trap.track.duration_ms))
         : 0.4;
     return (
       <div className="rc-act rc-act--drop-trap">
         <div className="rc-eyebrow">{t('recapDropTrapEyebrow')}</div>
         <div className="rc-hero-num rc-hero-num--mono">{time}</div>
-        <p className="rc-lead">{t('recapDropTrapSub', { time, count: trap.rewindsCount })}</p>
+        <p className="rc-lead">{t('recapDropTrapSub', { time, count: trap.rewinds_count })}</p>
         <div className="rc-drop-bar" aria-hidden="true">
           <div className="rc-drop-bar__track" />
           <div className="rc-drop-bar__pin" style={{ left: `${ratio * 100}%` }} />
@@ -69,10 +69,10 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
           <RecapTrackChip
             urn={trap.track.urn}
             title={trap.track.title}
-            artistName={trap.track.artistName}
-            artworkUrl={trap.track.artworkUrl}
-            durationMs={trap.track.durationMs}
-            highlight={{ startMs: trap.momentMs, lengthMs: 20_000 }}
+            artistName={trap.track.artist_name}
+            artworkUrl={trap.track.artwork_url}
+            durationMs={trap.track.duration_ms}
+            highlight={{ start_ms: trap.moment_ms, length_ms: 20_000 }}
             onPreview={onPreview}
           />
           <button
@@ -83,11 +83,11 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
               onPreview({
                 urn: trap.track.urn,
                 title: trap.track.title,
-                artistName: trap.track.artistName,
-                artworkUrl: trap.track.artworkUrl ?? null,
-                startMs: trap.momentMs,
+                artistName: trap.track.artist_name,
+                artworkUrl: trap.track.artwork_url ?? null,
+                startMs: trap.moment_ms,
                 lengthMs: 20_000,
-                durationMs: trap.track.durationMs,
+                durationMs: trap.track.duration_ms,
               });
             }}
           >
@@ -99,8 +99,8 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
     );
   }
 
-  if (insights.repeatStreak) {
-    const streak = insights.repeatStreak;
+  if (insights.repeat_streak) {
+    const streak = insights.repeat_streak;
     return (
       <div className="rc-act rc-act--moment">
         <div className="rc-eyebrow">{t('recapMomentEyebrow')}</div>
@@ -115,9 +115,9 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
           <RecapTrackChip
             urn={streak.track.urn}
             title={streak.track.title}
-            artistName={streak.track.artistName}
-            artworkUrl={streak.track.artworkUrl}
-            durationMs={streak.track.durationMs}
+            artistName={streak.track.artist_name}
+            artworkUrl={streak.track.artwork_url}
+            durationMs={streak.track.duration_ms}
             highlight={streak.track.highlight}
             onPreview={onPreview}
           />
@@ -126,9 +126,9 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
     );
   }
 
-  if (insights.desktopCrown) {
-    const crown = insights.desktopCrown;
-    const pct = Math.min(100, Math.max(1, Math.round(crown.sharePct)));
+  if (insights.desktop_crown) {
+    const crown = insights.desktop_crown;
+    const pct = Math.min(100, Math.max(1, Math.round(crown.share_pct)));
     return (
       <div className="rc-act rc-act--crown">
         <div className="rc-eyebrow">{t('recapCrownEyebrow')}</div>
@@ -137,21 +137,21 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
         </div>
         <div className="rc-hero-num">{pct}%</div>
         <p className="rc-lead">
-          {crown.isSoleListener ? t('recapCrownSole') : t('recapCrownShare', { pct })}
+          {crown.is_sole_listener ? t('recapCrownSole') : t('recapCrownShare', { pct })}
         </p>
         <div className="rc-mono-foot">
           {t('recapCrownCounts', {
-            user: formatCount(crown.userPlays),
-            total: formatCount(crown.totalDesktopPlays),
+            user: formatCount(crown.user_plays),
+            total: formatCount(crown.total_desktop_plays),
           })}
         </div>
         <div className="rc-act__narrow">
           <RecapTrackChip
             urn={crown.track.urn}
             title={crown.track.title}
-            artistName={crown.track.artistName}
-            artworkUrl={crown.track.artworkUrl}
-            durationMs={crown.track.durationMs}
+            artistName={crown.track.artist_name}
+            artworkUrl={crown.track.artwork_url}
+            durationMs={crown.track.duration_ms}
             highlight={crown.track.highlight}
             onPreview={onPreview}
           />
@@ -160,8 +160,8 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
     );
   }
 
-  if (insights.superlikeAnthem) {
-    const anthem = insights.superlikeAnthem;
+  if (insights.superlike_anthem) {
+    const anthem = insights.superlike_anthem;
     return (
       <div className="rc-act rc-act--moment">
         <div className="rc-eyebrow">{t('recapSuperlikeAnthemTitle')}</div>
@@ -174,9 +174,9 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
           <RecapTrackChip
             urn={anthem.track.urn}
             title={anthem.track.title}
-            artistName={anthem.track.artistName}
-            artworkUrl={anthem.track.artworkUrl}
-            durationMs={anthem.track.durationMs}
+            artistName={anthem.track.artist_name}
+            artworkUrl={anthem.track.artwork_url}
+            durationMs={anthem.track.duration_ms}
             highlight={anthem.track.highlight}
             onPreview={onPreview}
           />
@@ -185,23 +185,23 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
     );
   }
 
-  if (insights.loveAtFirstPlay) {
-    const love = insights.loveAtFirstPlay;
+  if (insights.love_at_first_play) {
+    const love = insights.love_at_first_play;
     return (
       <div className="rc-act rc-act--moment">
         <div className="rc-eyebrow">{t('recapObsessionLove')}</div>
         <div className="rc-crown-badge">
           <HeartIcon size={26} />
         </div>
-        <div className="rc-hero-num">{love.secondsToLike}s</div>
-        <p className="rc-lead">{t('recapObsessionLoveSec', { sec: love.secondsToLike })}</p>
+        <div className="rc-hero-num">{love.seconds_to_like}s</div>
+        <p className="rc-lead">{t('recapObsessionLoveSec', { sec: love.seconds_to_like })}</p>
         <div className="rc-act__narrow">
           <RecapTrackChip
             urn={love.track.urn}
             title={love.track.title}
-            artistName={love.track.artistName}
-            artworkUrl={love.track.artworkUrl}
-            durationMs={love.track.durationMs}
+            artistName={love.track.artist_name}
+            artworkUrl={love.track.artwork_url}
+            durationMs={love.track.duration_ms}
             highlight={love.track.highlight}
             onPreview={onPreview}
           />
@@ -210,28 +210,28 @@ export const ActSignatureMoment = memo(function ActSignatureMoment({
     );
   }
 
-  if (insights.untouchableTrack) {
-    const unt = insights.untouchableTrack;
+  if (insights.untouchable_track) {
+    const unt = insights.untouchable_track;
     return (
       <div className="rc-act rc-act--moment">
         <div className="rc-eyebrow">{t('recapObsessionUntouchable')}</div>
         <div className="rc-crown-badge">
           <ShieldIcon size={26} />
         </div>
-        <div className="rc-hero-num">{unt.avgCompletionPct}%</div>
+        <div className="rc-hero-num">{unt.avg_completion_pct}%</div>
         <p className="rc-lead">
           {t('recapObsessionUntouchableSub', {
             plays: unt.plays,
-            pct: unt.avgCompletionPct,
+            pct: unt.avg_completion_pct,
           })}
         </p>
         <div className="rc-act__narrow">
           <RecapTrackChip
             urn={unt.track.urn}
             title={unt.track.title}
-            artistName={unt.track.artistName}
-            artworkUrl={unt.track.artworkUrl}
-            durationMs={unt.track.durationMs}
+            artistName={unt.track.artist_name}
+            artworkUrl={unt.track.artwork_url}
+            durationMs={unt.track.duration_ms}
             highlight={unt.track.highlight}
             onPreview={onPreview}
           />

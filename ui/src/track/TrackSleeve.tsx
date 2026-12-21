@@ -43,7 +43,7 @@ const RelatedTrackRow = memo(function RelatedTrackRow({
     void rpc('ui.track_hover', { urn: null }).catch(() => {});
   }, []);
 
-  const cover = imageProxyUrl(item.artworkUrl, 't200x200');
+  const cover = imageProxyUrl(item.artwork_url, 't200x200');
   const rowCls = isCurrent ? 'tr-rel-row is-active' : 'tr-rel-row';
 
   return (
@@ -86,12 +86,12 @@ const RelatedTrackRow = memo(function RelatedTrackRow({
           {item.title}
         </button>
         <div className="tr-rel-row__sub">
-          {item.artistTarget ? (
+          {item.artist_target ? (
             <button
               type="button"
               data-ui="artist-name"
               className="tr-rel-row__artist tr-rel-row__artist--link"
-              onClick={() => navigate(item.artistTarget!)}
+              onClick={() => navigate(item.artist_target!)}
             >
               {item.artist}
             </button>
@@ -100,14 +100,14 @@ const RelatedTrackRow = memo(function RelatedTrackRow({
               {item.artist}
             </span>
           )}
-          <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+          <TrackRating rating={item.rating} hasVideo={item.has_video} />
         </div>
       </div>
 
       <div className="tr-rel-row__right">
         <RowLikeLeaf urn={item.urn} />
         <div className="tr-rel-row__meta">
-          <span>{formatTime(item.durationMs / 1000)}</span>
+          <span>{formatTime(item.duration_ms / 1000)}</span>
           {item.plays != null && (
             <span className="tr-rel-row__plays">{formatCount(item.plays)}</span>
           )}
@@ -133,20 +133,20 @@ export const TrackSleeveSection = memo(function TrackSleeveSection() {
           className="tr-uploader"
         >
           <Avatar
-            src={imageProxyUrl(uploader.avatarUrl, 't200x200')}
+            src={imageProxyUrl(uploader.avatar_url, 't200x200')}
             alt={uploader.username}
             size={76}
           />
           <strong className="tr-uploader__name">
             <StyledNick userId={uploader.urn} name={uploader.username} compact />
           </strong>
-          {(uploader.followersCount != null || uploader.trackCount != null) && (
+          {(uploader.followers_count != null || uploader.track_count != null) && (
             <span className="tr-uploader__stats">
-              {uploader.followersCount != null &&
-                `${formatCount(uploader.followersCount)} ${t('userFollowers')}`}
-              {uploader.followersCount != null && uploader.trackCount != null && ' · '}
-              {uploader.trackCount != null &&
-                `${formatCount(uploader.trackCount)} ${t('userTracks')}`}
+              {uploader.followers_count != null &&
+                `${formatCount(uploader.followers_count)} ${t('userFollowers')}`}
+              {uploader.followers_count != null && uploader.track_count != null && ' · '}
+              {uploader.track_count != null &&
+                `${formatCount(uploader.track_count)} ${t('userTracks')}`}
             </span>
           )}
         </button>
@@ -165,12 +165,12 @@ export const TrackSleeveSection = memo(function TrackSleeveSection() {
                   onClick={() => navigate(`/user/${encodeURIComponent(u.urn)}`)}
                   className="tr-vibes__av"
                 >
-                  <Avatar src={imageProxyUrl(u.avatarUrl, 'small')} alt={u.username} size={34} />
+                  <Avatar src={imageProxyUrl(u.avatar_url, 'small')} alt={u.username} size={34} />
                 </button>
               ))}
             </div>
-            {sleeve.favoritersExtra > 0 && (
-              <span className="tr-vibes__extra">+{formatCount(sleeve.favoritersExtra)}</span>
+            {sleeve.favoriters_extra > 0 && (
+              <span className="tr-vibes__extra">+{formatCount(sleeve.favoriters_extra)}</span>
             )}
           </div>
         </div>
@@ -178,7 +178,7 @@ export const TrackSleeveSection = memo(function TrackSleeveSection() {
 
       <div className="tr-related">
         <h3 className="tr-kicker tr-related__head">{t('trRelated')}</h3>
-        {sleeve.relatedLoading ? (
+        {sleeve.related_loading ? (
           <div className="tr-related__empty">
             <span className="ui-save-spin" aria-hidden="true" />
           </div>
@@ -187,7 +187,7 @@ export const TrackSleeveSection = memo(function TrackSleeveSection() {
         ) : (
           <div className="tr-related__list">
             {sleeve.related.map((item) => (
-              <RelatedTrackRow key={item.urn} item={item} selectionKey={sleeve.selectionKey} />
+              <RelatedTrackRow key={item.urn} item={item} selectionKey={sleeve.selection_key} />
             ))}
           </div>
         )}

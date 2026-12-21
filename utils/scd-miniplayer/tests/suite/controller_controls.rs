@@ -58,9 +58,9 @@ fn build_app() -> (App, tempfile::TempDir) {
     };
     let mut b = App::builder(cfg, tokio::runtime::Handle::current(), ports);
     let _ = b.slice("settings.core", json!({ "language": "en" }));
-    let _ = b.slice("auth.session", json!({ "loggedIn": true }));
+    let _ = b.slice("auth.session", json!({ "logged_in": true }));
     let _ = b.slice("api.hosts", json!({ "offline": false }));
-    let _ = b.slice("settings.desktop", json!({ "miniPlayerMode": "normal" }));
+    let _ = b.slice("settings.desktop", json!({ "mini_player_mode": "normal" }));
     let _ = b.slice(
         "player.now",
         json!({ "track": "soundcloud:tracks:42", "playing": true, "rate": 1.0, "volume": 60 }),

@@ -22,7 +22,7 @@ export const ThemeTryBar = memo(function ThemeTryBar() {
   return createPortal(
     <div className="sh-try-wrap">
       <div className="sh-try-bar">
-        <span className="sh-try-bar__time">{trial.remainingSecs}s</span>
+        <span className="sh-try-bar__time">{trial.remaining_secs}s</span>
         <span className="sh-try-bar__name">{trial.name}</span>
         <Button
           variant="ghost"

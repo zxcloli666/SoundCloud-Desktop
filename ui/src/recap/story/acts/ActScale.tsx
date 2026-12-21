@@ -7,8 +7,8 @@ import { formatTopPct } from '../../types';
 export const ActScale = memo(function ActScale({ data }: { data: RecapData }) {
   const t = useT();
   const { totals } = data;
-  const delta = totals.prevYear?.minutesDeltaPct;
-  const topPct = totals.topListenerPct;
+  const delta = totals.prev_year?.minutes_delta_pct;
+  const topPct = totals.top_listener_pct;
   const beatPct = topPct != null ? Math.max(1, Math.min(99, Math.round(100 - topPct))) : null;
 
   return (
@@ -37,20 +37,20 @@ export const ActScale = memo(function ActScale({ data }: { data: RecapData }) {
           </span>
         </div>
         <div className="rc-scale-stat">
-          <span className="rc-scale-stat__val">{formatCount(totals.activeDays)}</span>
+          <span className="rc-scale-stat__val">{formatCount(totals.active_days)}</span>
           <span className="rc-scale-stat__lbl">{t('recapScaleActiveDays')}</span>
         </div>
         <div className="rc-scale-stat">
-          <span className="rc-scale-stat__val">{formatCount(totals.uniqueTracks)}</span>
+          <span className="rc-scale-stat__val">{formatCount(totals.unique_tracks)}</span>
           <span className="rc-scale-stat__lbl">{t('recapScaleTracks')}</span>
         </div>
       </div>
-      {typeof delta === 'number' && delta !== 0 && totals.prevYear && (
+      {typeof delta === 'number' && delta !== 0 && totals.prev_year && (
         <div className="rc-pill-row">
           <span className={delta > 0 ? 'rc-pill is-pos' : 'rc-pill is-neg'}>
             {delta > 0
-              ? t('recapScalePrevUp', { pct: delta, year: totals.prevYear.year })
-              : t('recapScalePrevDown', { pct: delta, year: totals.prevYear.year })}
+              ? t('recapScalePrevUp', { pct: delta, year: totals.prev_year.year })
+              : t('recapScalePrevDown', { pct: delta, year: totals.prev_year.year })}
           </span>
         </div>
       )}

@@ -13,65 +13,65 @@ async fn shell_overlay_rpcs_update_slice_and_close_in_priority_order() {
     assert_eq!(
         *slice(&snapshot, UI_SHELL_KEY),
         json!({
-            "queueOpen": false,
-            "lyricsOpen": false,
-            "shortcutsOpen": false,
-            "soundOpen": false,
-            "soundSection": "main"
+            "queue_open": false,
+            "lyrics_open": false,
+            "shortcuts_open": false,
+            "sound_open": false,
+            "sound_section": "main"
         })
     );
     assert_eq!(*slice(&snapshot, UI_TOASTS_KEY), json!([]));
 
     let toggled = fixture.rpc(&cookie, "ui.toggle_queue", json!(null)).await;
-    assert_eq!(toggled["queueOpen"], true);
+    assert_eq!(toggled["queue_open"], true);
     assert_eq!(
-        next_slice(&mut socket, UI_SHELL_KEY).await["queueOpen"],
+        next_slice(&mut socket, UI_SHELL_KEY).await["queue_open"],
         true
     );
 
     let lyrics = fixture
         .rpc(&cookie, "ui.set_lyrics_open", json!({ "open": true }))
         .await;
-    assert_eq!(lyrics["lyricsOpen"], true);
+    assert_eq!(lyrics["lyrics_open"], true);
     assert_eq!(
-        next_slice(&mut socket, UI_SHELL_KEY).await["lyricsOpen"],
+        next_slice(&mut socket, UI_SHELL_KEY).await["lyrics_open"],
         true
     );
 
     let shortcuts = fixture
         .rpc(&cookie, "ui.toggle_shortcuts", json!(null))
         .await;
-    assert_eq!(shortcuts["shortcutsOpen"], true);
+    assert_eq!(shortcuts["shortcuts_open"], true);
     assert_eq!(
-        next_slice(&mut socket, UI_SHELL_KEY).await["shortcutsOpen"],
+        next_slice(&mut socket, UI_SHELL_KEY).await["shortcuts_open"],
         true
     );
 
     let sound = fixture
         .rpc(&cookie, "ui.open_sound_section", json!({ "section": "eq" }))
         .await;
-    assert_eq!(sound["soundOpen"], true);
-    assert_eq!(sound["soundSection"], "eq");
+    assert_eq!(sound["sound_open"], true);
+    assert_eq!(sound["sound_section"], "eq");
     assert_eq!(
-        next_slice(&mut socket, UI_SHELL_KEY).await["soundOpen"],
+        next_slice(&mut socket, UI_SHELL_KEY).await["sound_open"],
         true
     );
 
     let after_sound = fixture.rpc(&cookie, "ui.close_overlay", json!(null)).await;
-    assert_eq!(after_sound["soundOpen"], false);
-    assert_eq!(after_sound["shortcutsOpen"], true);
+    assert_eq!(after_sound["sound_open"], false);
+    assert_eq!(after_sound["shortcuts_open"], true);
 
     let after_first = fixture.rpc(&cookie, "ui.close_overlay", json!(null)).await;
-    assert_eq!(after_first["shortcutsOpen"], false);
-    assert_eq!(after_first["lyricsOpen"], true);
-    assert_eq!(after_first["queueOpen"], true);
+    assert_eq!(after_first["shortcuts_open"], false);
+    assert_eq!(after_first["lyrics_open"], true);
+    assert_eq!(after_first["queue_open"], true);
 
     let after_second = fixture.rpc(&cookie, "ui.close_overlay", json!(null)).await;
-    assert_eq!(after_second["lyricsOpen"], false);
-    assert_eq!(after_second["queueOpen"], true);
+    assert_eq!(after_second["lyrics_open"], false);
+    assert_eq!(after_second["queue_open"], true);
 
     let after_third = fixture.rpc(&cookie, "ui.close_overlay", json!(null)).await;
-    assert_eq!(after_third["queueOpen"], false);
+    assert_eq!(after_third["queue_open"], false);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -86,8 +86,8 @@ async fn theme_notice_events_become_toasts_and_can_be_dismissed() {
             &cookie,
             "settings.desktop_patch",
             json!({
-                "customCss": "[data-ui=\"sidebar\"] { opacity: 0.9; }",
-                "customCssEnabled": true
+                "custom_css": "[data-ui=\"sidebar\"] { opacity: 0.9; }",
+                "custom_css_enabled": true
             }),
         )
         .await;
@@ -214,7 +214,7 @@ async fn player_views_resolve_track_and_reactions_on_next_without_quality_drop()
             t.value["urn"] == "soundcloud:tracks:202"
                 && t.value["title"] == "Acid Rain"
                 && t.value["artist"] == "Lorn"
-                && t.value["durationMs"] == 204000
+                && t.value["duration_ms"] == 204000
                 && t.value["quality"] == "hq"
                 && r.value["urn"] == "soundcloud:tracks:202"
                 && r.value["liked"] == false

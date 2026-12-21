@@ -7,7 +7,7 @@ function sameLook(a: LookSlice | undefined, b: LookSlice | undefined): boolean {
   if (!a || !b) return false;
   if (
     a.scheme !== b.scheme ||
-    a.perfMode !== b.perfMode ||
+    a.perf_mode !== b.perf_mode ||
     a.accent !== b.accent ||
     a.bg !== b.bg
   ) {
@@ -24,7 +24,7 @@ let lastAppliedKeys: string[] = [];
 export function applyThemeLook(look: LookSlice | undefined) {
   const root = document.documentElement;
   const scheme = look?.scheme ?? 'dark';
-  const perf = look?.perfMode ?? 'beauty';
+  const perf = look?.perf_mode ?? 'beauty';
   if (root.dataset.scheme !== scheme) root.dataset.scheme = scheme;
   if (root.dataset.perf !== perf) root.dataset.perf = perf;
   for (const key of lastAppliedKeys) {

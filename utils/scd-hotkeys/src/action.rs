@@ -2,19 +2,27 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum HotkeyAction {
+    #[serde(alias = "playPause")]
     PlayPause,
     Next,
     Prev,
+    #[serde(alias = "volumeUp")]
     VolumeUp,
+    #[serde(alias = "volumeDown")]
     VolumeDown,
     Mute,
     Like,
+    #[serde(alias = "seekForward")]
     SeekForward,
+    #[serde(alias = "seekBack")]
     SeekBack,
+    #[serde(alias = "miniPlayerToggle")]
     MiniPlayerToggle,
+    #[serde(alias = "miniPlayerMode")]
     MiniPlayerMode,
+    #[serde(alias = "miniPlayerClickThrough")]
     MiniPlayerClickThrough,
 }
 
@@ -36,36 +44,44 @@ impl HotkeyAction {
 
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::PlayPause => "playPause",
+            Self::PlayPause => "play_pause",
             Self::Next => "next",
             Self::Prev => "prev",
-            Self::VolumeUp => "volumeUp",
-            Self::VolumeDown => "volumeDown",
+            Self::VolumeUp => "volume_up",
+            Self::VolumeDown => "volume_down",
             Self::Mute => "mute",
             Self::Like => "like",
-            Self::SeekForward => "seekForward",
-            Self::SeekBack => "seekBack",
-            Self::MiniPlayerToggle => "miniPlayerToggle",
-            Self::MiniPlayerMode => "miniPlayerMode",
-            Self::MiniPlayerClickThrough => "miniPlayerClickThrough",
+            Self::SeekForward => "seek_forward",
+            Self::SeekBack => "seek_back",
+            Self::MiniPlayerToggle => "mini_player_toggle",
+            Self::MiniPlayerMode => "mini_player_mode",
+            Self::MiniPlayerClickThrough => "mini_player_click_through",
         }
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct GlobalHotkeys {
+    #[serde(alias = "playPause")]
     pub play_pause: String,
     pub next: String,
     pub prev: String,
+    #[serde(alias = "volumeUp")]
     pub volume_up: String,
+    #[serde(alias = "volumeDown")]
     pub volume_down: String,
     pub mute: String,
     pub like: String,
+    #[serde(alias = "seekForward")]
     pub seek_forward: String,
+    #[serde(alias = "seekBack")]
     pub seek_back: String,
+    #[serde(alias = "miniPlayerToggle")]
     pub mini_player_toggle: String,
+    #[serde(alias = "miniPlayerMode")]
     pub mini_player_mode: String,
+    #[serde(alias = "miniPlayerClickThrough")]
     pub mini_player_click_through: String,
 }
 

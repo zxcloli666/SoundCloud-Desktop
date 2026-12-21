@@ -96,7 +96,7 @@ async fn presence_follows_player_and_settings_through_the_host() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "discordRpcHidePaused": true }),
+            json!({ "discord_rpc_hide_paused": true }),
         )
         .await;
     fixture.rpc(&cookie, "player.pause", json!(null)).await;
@@ -115,7 +115,7 @@ async fn presence_follows_player_and_settings_through_the_host() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "discordRpcLyrics": true }),
+            json!({ "discord_rpc_lyrics": true }),
         )
         .await;
     eventually("the lyric line from the lyrics module shown", || async {
@@ -127,7 +127,7 @@ async fn presence_follows_player_and_settings_through_the_host() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "discordRpcLyrics": false }),
+            json!({ "discord_rpc_lyrics": false }),
         )
         .await;
     eventually("the artist back without lyrics", || async {

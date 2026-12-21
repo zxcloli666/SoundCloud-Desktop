@@ -25,9 +25,9 @@ const StorageButton = memo(function StorageButton({ big }: { big: boolean }) {
       className={big ? 'ch-storage-btn' : 'ch-storage-btn ch-storage-btn--sm'}
     >
       <QuotaRing
-        shareMilli={meter.shareMilli}
-        tone={meter.ringTone}
-        heat={meter.ringHeat}
+        shareMilli={meter.share_milli}
+        tone={meter.ring_tone}
+        heat={meter.ring_heat}
         size={big ? 26 : 22}
         stroke={2.2}
       />

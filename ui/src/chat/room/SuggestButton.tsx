@@ -51,7 +51,7 @@ const SuggestSearch = memo(function SuggestSearch() {
       </label>
       <div className="ch-rm-sug-list">
         {tracks.map((track: RoomSuggestTrackView) => {
-          const cover = imageProxyUrl(track.coverRaw, 't200x200');
+          const cover = imageProxyUrl(track.cover_raw, 't200x200');
           return (
             <button
               key={track.urn}
@@ -88,7 +88,7 @@ const SuggestButtonInner = memo(function SuggestButtonInner({
 }) {
   const t = useT();
   const open = useSlice('ui.chat_room_suggest', (s) => s?.open ?? false);
-  const wait = useSlice('ui.chat_room_suggest', (s) => s?.waitS ?? 0);
+  const wait = useSlice('ui.chat_room_suggest', (s) => s?.wait_s ?? 0);
 
   const label =
     wait > 0

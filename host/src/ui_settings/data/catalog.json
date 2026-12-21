@@ -2,56 +2,56 @@
   "categories": [
     {
       "id": "general",
-      "labelKey": "settings.catGeneral"
+      "label_key": "settings.catGeneral"
     },
     {
       "id": "appearance",
-      "labelKey": "settings.catAppearance"
+      "label_key": "settings.catAppearance"
     },
     {
       "id": "audio",
-      "labelKey": "settings.catAudio"
+      "label_key": "settings.catAudio"
     },
     {
       "id": "voice",
-      "labelKey": "voice.category"
+      "label_key": "voice.category"
     },
     {
       "id": "chats",
-      "labelKey": "chat.settings.title"
+      "label_key": "chat.settings.title"
     },
     {
       "id": "account",
-      "labelKey": "settings.catAccount"
+      "label_key": "settings.catAccount"
     },
     {
       "id": "network",
-      "labelKey": "settings.catNetwork",
-      "parentKey": "settings.catAdvanced"
+      "label_key": "settings.catNetwork",
+      "parent_key": "settings.catAdvanced"
     },
     {
       "id": "integrations",
-      "labelKey": "settings.catIntegrations",
-      "parentKey": "settings.catAdvanced"
+      "label_key": "settings.catIntegrations",
+      "parent_key": "settings.catAdvanced"
     },
     {
       "id": "storage",
-      "labelKey": "settings.catStorage",
-      "parentKey": "settings.catAdvanced"
+      "label_key": "settings.catStorage",
+      "parent_key": "settings.catAdvanced"
     },
     {
       "id": "video",
-      "labelKey": "settings.video",
-      "parentKey": "settings.catAdvanced"
+      "label_key": "settings.video",
+      "parent_key": "settings.catAdvanced"
     },
     {
       "id": "css",
-      "labelKey": "settings.customCssTitle",
-      "parentKey": "settings.catAdvanced"
+      "label_key": "settings.customCssTitle",
+      "parent_key": "settings.catAdvanced"
     },
     {
       "id": "about",
-      "labelKey": "settings.catAbout"
+      "label_key": "settings.catAbout"
     }
   ],
   "entries": [

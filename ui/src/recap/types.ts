@@ -170,34 +170,35 @@ export function buildTwinClues(
   limit = 5,
 ): string[] {
   const clues: string[] = [];
-  if (twin.clueCity) clues.push(t('recapTwinClueCity', { city: twin.clueCity }));
-  else if (twin.clueCountry) clues.push(t('recapTwinClueCountry', { country: twin.clueCountry }));
-  if (twin.twinHours && twin.twinHours > 0) {
-    clues.push(t('recapTwinClueHours', { hours: twin.twinHours, year }));
+  if (twin.clue_city) clues.push(t('recapTwinClueCity', { city: twin.clue_city }));
+  else if (twin.clue_country) clues.push(t('recapTwinClueCountry', { country: twin.clue_country }));
+  if (twin.twin_hours && twin.twin_hours > 0) {
+    clues.push(t('recapTwinClueHours', { hours: twin.twin_hours, year }));
   }
-  if (twin.twinPeakHour != null) {
-    const hour = String(twin.twinPeakHour).padStart(2, '0');
-    if (twin.twinRhythmKey === 'nightOwl') clues.push(t('recapTwinClueNightOwl', { hour }));
-    else if (twin.twinRhythmKey === 'earlyBird') clues.push(t('recapTwinClueEarlyBird', { hour }));
+  if (twin.twin_peak_hour != null) {
+    const hour = String(twin.twin_peak_hour).padStart(2, '0');
+    if (twin.twin_rhythm_key === 'nightOwl') clues.push(t('recapTwinClueNightOwl', { hour }));
+    else if (twin.twin_rhythm_key === 'earlyBird')
+      clues.push(t('recapTwinClueEarlyBird', { hour }));
     else clues.push(t('recapTwinCluePeakHour', { hour }));
   }
-  if (twin.sharedTracksCount > 0) {
-    clues.push(t('recapTwinClueSharedCount', { count: twin.sharedTracksCount }));
+  if (twin.shared_tracks_count > 0) {
+    clues.push(t('recapTwinClueSharedCount', { count: twin.shared_tracks_count }));
   }
-  if (twin.twinDesktopSinceYear != null) {
-    clues.push(t('recapTwinClueSince', { year: twin.twinDesktopSinceYear }));
+  if (twin.twin_desktop_since_year != null) {
+    clues.push(t('recapTwinClueSince', { year: twin.twin_desktop_since_year }));
   }
-  if (twin.twinPlatform) {
-    clues.push(t('recapTwinCluePlatform', { platform: twin.twinPlatform }));
+  if (twin.twin_platform) {
+    clues.push(t('recapTwinCluePlatform', { platform: twin.twin_platform }));
   }
-  if (twin.sharedGenre && clues.length < limit) {
-    clues.push(t('recapTwinClueGenre', { genre: twin.sharedGenre }));
+  if (twin.shared_genre && clues.length < limit) {
+    clues.push(t('recapTwinClueGenre', { genre: twin.shared_genre }));
   }
-  if (twin.sharedArtistName && clues.length < limit) {
-    clues.push(t('recapTwinClueArtist', { artist: twin.sharedArtistName }));
+  if (twin.shared_artist_name && clues.length < limit) {
+    clues.push(t('recapTwinClueArtist', { artist: twin.shared_artist_name }));
   }
-  if (twin.clusterSize >= 2 && clues.length < limit) {
-    clues.push(t('recapTwinClueCluster', { count: twin.clusterSize }));
+  if (twin.cluster_size >= 2 && clues.length < limit) {
+    clues.push(t('recapTwinClueCluster', { count: twin.cluster_size }));
   }
   return clues.slice(0, limit);
 }

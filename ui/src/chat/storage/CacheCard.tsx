@@ -13,11 +13,11 @@ export const CacheCard = memo(function CacheCard() {
     (s) =>
       s
         ? {
-            cacheBytes: s.cacheBytes,
-            cacheLoading: s.cacheLoading,
-            cacheFailed: s.cacheFailed,
-            cacheClearing: s.cacheClearing,
-            cacheFreed: s.cacheFreed,
+            cacheBytes: s.cache_bytes,
+            cacheLoading: s.cache_loading,
+            cacheFailed: s.cache_failed,
+            cacheClearing: s.cache_clearing,
+            cacheFreed: s.cache_freed,
           }
         : null,
     shallowEq,

@@ -3,7 +3,7 @@ import { usePageVisible, useSlice } from '../core';
 
 export const ChatsGlow = memo(function ChatsGlow() {
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   if (!visible || perf === 'light') return null;
   return (
     <div

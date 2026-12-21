@@ -21,7 +21,7 @@ pub type AvailabilityCallback = Arc<dyn Fn(bool) + Send + Sync>;
 pub type RouteCallback = Arc<dyn Fn(&str) + Send + Sync>;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct TrayStatus {
     pub available: bool,

@@ -83,10 +83,10 @@ const HistoryReply = memo(function HistoryReply({ reply }: { reply: VoiceHistory
         {reply.marks.length > 0 && (
           <div className="vs-hist-reply__marks">
             {reply.marks.map((mark, i) => {
-              const label = mark.text || (mark.tool ? t(toolLabelKey(mark.tool)) : mark.rawTool);
+              const label = mark.text || (mark.tool ? t(toolLabelKey(mark.tool)) : mark.raw_tool);
               return (
                 <span
-                  key={`${mark.rawTool}-${i}`}
+                  key={`${mark.raw_tool}-${i}`}
                   role="img"
                   aria-label={label}
                   title={label}
@@ -94,7 +94,7 @@ const HistoryReply = memo(function HistoryReply({ reply }: { reply: VoiceHistory
                   className="vs-mark"
                 >
                   {markIcon(mark, 11)}
-                  {reply.showLabels && <span className="vs-mark__label">{label}</span>}
+                  {reply.show_labels && <span className="vs-mark__label">{label}</span>}
                 </span>
               );
             })}
@@ -164,7 +164,7 @@ export const HistoryCard = memo(function HistoryCard() {
   const [expanded, setExpanded] = useState(false);
 
   if (!data) return null;
-  const shown = expanded ? data.rows : data.rows.slice(0, data.shownDefault);
+  const shown = expanded ? data.rows : data.rows.slice(0, data.shown_default);
 
   return (
     <SettingsCard
@@ -185,7 +185,7 @@ export const HistoryCard = memo(function HistoryCard() {
           icon={<HistoryIcon size={22} />}
           text={t('vsHistEmpty')}
           action={
-            data.canTalk ? (
+            data.can_talk ? (
               <SettingsButton
                 tone="accent"
                 icon={<VxMic size={13} />}
@@ -202,7 +202,7 @@ export const HistoryCard = memo(function HistoryCard() {
               <HistoryRow key={row.id} row={row} lang={lang} />
             ))}
           </div>
-          {data.rows.length > data.shownDefault && (
+          {data.rows.length > data.shown_default && (
             <button
               type="button"
               className="vs-hist-more"
@@ -210,7 +210,7 @@ export const HistoryCard = memo(function HistoryCard() {
             >
               {expanded
                 ? t('vsHistLess')
-                : t('vsHistMore', { count: data.rows.length - data.shownDefault })}
+                : t('vsHistMore', { count: data.rows.length - data.shown_default })}
             </button>
           )}
         </>

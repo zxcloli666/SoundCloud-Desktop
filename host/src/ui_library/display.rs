@@ -48,7 +48,7 @@ pub fn read_track_item(store: &Store, urn: &str, heard: bool) -> LibraryTrackIte
     let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
         .or_else(|| non_empty(v.get("title").and_then(Value::as_str)))
         .unwrap_or_default();
-    let artist = non_empty(v.pointer("/display/artistLine").and_then(Value::as_str))
+    let artist = non_empty(v.pointer("/display/artist_line").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
@@ -239,14 +239,14 @@ pub fn read_local_item(store: &Store, urn: &str) -> Option<LibraryLocalItem> {
         return None;
     }
     let title = non_empty(v.pointer("/track/title").and_then(Value::as_str))
-        .or_else(|| non_empty(v.get("fileName").and_then(Value::as_str)))
+        .or_else(|| non_empty(v.get("file_name").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist = non_empty(v.get("artist").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/track/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let cover_raw = non_empty(v.pointer("/track/artwork_url").and_then(Value::as_str));
     let duration_ms = v
-        .get("durationMs")
+        .get("duration_ms")
         .and_then(Value::as_u64)
         .or_else(|| v.pointer("/track/duration").and_then(Value::as_u64))
         .unwrap_or(0);

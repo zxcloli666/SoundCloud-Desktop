@@ -154,14 +154,14 @@ async fn playlist_page_slices_edits_play_and_picker() {
         &fixture,
         "playlist tracks loaded",
         UI_PLAYLIST_TRACKS_KEY,
-        |v| v["tracks"].as_array().is_some_and(|a| a.len() == 3) && v["isOwner"] == true,
+        |v| v["tracks"].as_array().is_some_and(|a| a.len() == 3) && v["is_owner"] == true,
     )
     .await;
     wait_slice(&fixture, "playlist hero ready", UI_PLAYLIST_HERO_KEY, |v| {
         v["loaded"] == true
             && v["title"] == "Night Drive"
-            && v["isOwner"] == true
-            && v["canArrange"] == true
+            && v["is_owner"] == true
+            && v["can_arrange"] == true
     })
     .await;
     wait_slice(
@@ -169,10 +169,10 @@ async fn playlist_page_slices_edits_play_and_picker() {
         "playlist ledger ready",
         UI_PLAYLIST_LEDGER_KEY,
         |v| {
-            v["distinctArtists"] == 2
-                && v["distinctGenres"] == 2
-                && v["yearFrom"] == 2013
-                && v["yearTo"] == 2015
+            v["distinct_artists"] == 2
+                && v["distinct_genres"] == 2
+                && v["year_from"] == 2013
+                && v["year_to"] == 2015
         },
     )
     .await;
@@ -193,7 +193,9 @@ async fn playlist_page_slices_edits_play_and_picker() {
         "playlist curator ready",
         UI_PLAYLIST_CURATOR_KEY,
         |v| {
-            v["username"] == "loli" && v["description"] == "Late cruise set" && v["isOwner"] == true
+            v["username"] == "loli"
+                && v["description"] == "Late cruise set"
+                && v["is_owner"] == true
         },
     )
     .await;
@@ -270,7 +272,7 @@ async fn playlist_page_slices_edits_play_and_picker() {
         .rpc(&cookie, "ui.playlist_play_track", json!({ "index": 0 }))
         .await;
     wait_slice(&fixture, "playing track 0", UI_PLAYLIST_PLAY_KEY, |v| {
-        v["playingFrom"] == true && v["activeIndex"] == 0
+        v["playing_from"] == true && v["active_index"] == 0
     })
     .await;
 

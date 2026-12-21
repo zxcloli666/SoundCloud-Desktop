@@ -12,7 +12,7 @@ use crate::ui_library::layout::{AuthSnap, read_slice};
 pub const UI_ACTION_HISTORY_KEY: &str = "ui.action_history";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct ActionHistoryView {
     pub signed_in: bool,

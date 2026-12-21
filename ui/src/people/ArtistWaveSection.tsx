@@ -66,7 +66,7 @@ function clusterMeta(id: ClusterId): ClusterMeta {
 
 const ArtistWavePlayButton = memo(function ArtistWavePlayButton({ canPlay }: { canPlay: boolean }) {
   const t = useT();
-  const wavePlaying = useSlice('ui.artist_play', (p) => p?.wavePlaying ?? false);
+  const wavePlaying = useSlice('ui.artist_play', (p) => p?.wave_playing ?? false);
 
   return (
     <button
@@ -109,25 +109,25 @@ const WaveTrackCard = memo(function WaveTrackCard({
   }, [item.urn]);
 
   const onSubtitleClick = useCallback(() => {
-    if (item.artistTarget) navigate(item.artistTarget);
-  }, [item.artistTarget]);
+    if (item.artist_target) navigate(item.artist_target);
+  }, [item.artist_target]);
 
   return (
     <Card
       size="md"
       width={168}
-      cover={imageProxyUrl(item.artworkUrl, 't200x200')}
+      cover={imageProxyUrl(item.artwork_url, 't200x200')}
       title={item.title}
       subtitle={item.artist}
       active={playState > 0}
       playing={playState === 2}
       onOpen={onPlay}
       onTitleClick={onTitleClick}
-      onSubtitleClick={item.artistTarget ? onSubtitleClick : undefined}
+      onSubtitleClick={item.artist_target ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'collection' })}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      topRight={<TrackRating rating={item.rating} hasVideo={item.hasVideo} />}
+      topRight={<TrackRating rating={item.rating} hasVideo={item.has_video} />}
       action={
         <RowLikeLeaf urn={item.urn} initialLiked={item.liked} initialSuperliked={item.superliked} />
       }
@@ -143,45 +143,45 @@ const WaveNeighborCard = memo(function WaveNeighborCard({
   item: TrackNeighborCardItem;
 }) {
   const playState = useSlice('player.now', (n) =>
-    n?.track !== item.trackUrn ? 0 : n.playing ? 2 : 1,
+    n?.track !== item.track_urn ? 0 : n.playing ? 2 : 1,
   );
 
   const onPlay = useCallback(() => {
-    void rpc('ui.artist_play_wave_item', { cluster: clusterId, urn: item.trackUrn }).catch(
+    void rpc('ui.artist_play_wave_item', { cluster: clusterId, urn: item.track_urn }).catch(
       () => {},
     );
-  }, [clusterId, item.trackUrn]);
+  }, [clusterId, item.track_urn]);
 
   const onEnter = useCallback(() => {
-    void rpc('ui.artist_hover', { urn: item.trackUrn }).catch(() => {});
-  }, [item.trackUrn]);
+    void rpc('ui.artist_hover', { urn: item.track_urn }).catch(() => {});
+  }, [item.track_urn]);
 
   const onLeave = useCallback(() => {
     void rpc('ui.artist_hover', { urn: null }).catch(() => {});
   }, []);
 
   const onOpenArtist = useCallback(() => {
-    navigate(`/artist/${encodeURIComponent(item.artistId)}`);
-  }, [item.artistId]);
+    navigate(`/artist/${encodeURIComponent(item.artist_id)}`);
+  }, [item.artist_id]);
 
   return (
     <Card
       size="md"
       width={168}
-      cover={imageProxyUrl(item.artworkUrl ?? item.avatarUrl, 't300x300')}
-      title={item.trackTitle || item.artistName}
-      subtitle={item.artistName}
+      cover={imageProxyUrl(item.artwork_url ?? item.avatar_url, 't300x300')}
+      title={item.track_title || item.artist_name}
+      subtitle={item.artist_name}
       active={playState > 0}
       playing={playState === 2}
       onOpen={onPlay}
-      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.trackUrn)}`)}
+      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.track_urn)}`)}
       onSubtitleClick={onOpenArtist}
-      onContextMenu={(e) => openTrackMenu(e, { urn: item.trackUrn, surface: 'collection' })}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.track_urn, surface: 'collection' })}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      action={<RowLikeLeaf urn={item.trackUrn} />}
+      action={<RowLikeLeaf urn={item.track_urn} />}
       mediaBadge={
-        <CardArtistBadge src={item.avatarUrl} name={item.artistName} onClick={onOpenArtist} />
+        <CardArtistBadge src={item.avatar_url} name={item.artist_name} onClick={onOpenArtist} />
       }
     />
   );
@@ -208,7 +208,7 @@ const ArtistClusterRow = memo(function ArtistClusterRow({
       <Shelf itemWidth={168} gap={14} prevLabel={t('back')} nextLabel={t('open')}>
         {isNeighbors
           ? cluster.neighbors.map((n) => (
-              <WaveNeighborCard key={n.artistId} clusterId={cluster.id} item={n} />
+              <WaveNeighborCard key={n.artist_id} clusterId={cluster.id} item={n} />
             ))
           : cluster.tracks.map((tr) => (
               <WaveTrackCard key={tr.urn} clusterId={cluster.id} item={tr} />
@@ -222,10 +222,10 @@ export const ArtistWaveSection = memo(function ArtistWaveSection() {
   const t = useT();
   const wave = useSlice('ui.artist_wave', (w) => w);
   const artistName = useSlice('ui.artist_hero', (h) => h?.name ?? '');
-  if (!wave?.artistId) return null;
+  if (!wave?.artist_id) return null;
 
   const canPlay = !wave.loading && wave.clusters.some((c) => c.tracks.length > 0);
-  const name = artistName || wave.artistName;
+  const name = artistName || wave.artist_name;
 
   return (
     <section data-ui="soundwave" className="art-wave">

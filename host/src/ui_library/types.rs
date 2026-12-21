@@ -9,7 +9,7 @@ pub const UI_LIBRARY_HUB_KEY: &str = "ui.library_hub";
 pub const UI_LIBRARY_COLLECTION_KEY: &str = "ui.library_collection";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum LibraryHubBlock {
     Fresh,
     Continue,
@@ -25,7 +25,7 @@ pub enum LibraryHubBlock {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum LibrarySection {
     Likes,
     Playlists,
@@ -37,7 +37,7 @@ pub enum LibrarySection {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryLayoutView {
     pub authenticated: bool,
     pub validated: bool,
@@ -50,7 +50,7 @@ pub struct LibraryLayoutView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibrarySoundprint {
     pub has_data: bool,
     pub spectrum: Vec<GenreShare>,
@@ -58,7 +58,7 @@ pub struct LibrarySoundprint {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryTrackItem {
     pub key: String,
     pub urn: String,
@@ -83,7 +83,7 @@ pub struct LibraryTrackItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryPlaylistItem {
     pub urn: String,
     pub title: String,
@@ -99,7 +99,7 @@ pub struct LibraryPlaylistItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryUserItem {
     pub urn: String,
     pub id: String,
@@ -110,7 +110,7 @@ pub struct LibraryUserItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryHistoryItem {
     pub id: String,
     pub track_urn: String,
@@ -125,7 +125,7 @@ pub struct LibraryHistoryItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryLocalItem {
     pub urn: String,
     pub title: String,
@@ -136,7 +136,7 @@ pub struct LibraryLocalItem {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum LibraryNoticeKind {
     Syncing,
     Stalled,
@@ -145,7 +145,7 @@ pub enum LibraryNoticeKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibrarySyncNotice {
     pub kind: LibraryNoticeKind,
     pub waiting: Option<WaitKind>,
@@ -169,14 +169,14 @@ pub struct LibrarySyncNotice {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryWaitRail {
     pub id: LibraryHubBlock,
     pub notice: LibrarySyncNotice,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryFreshView {
     pub tracks: Vec<LibraryTrackItem>,
     #[ts(type = "number")]
@@ -187,7 +187,7 @@ pub struct LibraryFreshView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryStatsTeaser {
     #[ts(type = "number")]
     pub plays: u64,
@@ -199,7 +199,7 @@ pub struct LibraryStatsTeaser {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryHubView {
     pub genre: Option<String>,
     pub soundprint: LibrarySoundprint,
@@ -232,7 +232,7 @@ pub struct LibraryHubView {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryCollectionView {
     pub section: LibrarySection,
     #[ts(type = "`ui_selection:${string}` | null")]

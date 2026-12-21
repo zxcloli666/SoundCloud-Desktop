@@ -13,7 +13,7 @@ function sameMomentsScene(
   return (
     a.live === b.live &&
     a.animate === b.animate &&
-    a.coverRaw === b.coverRaw &&
+    a.cover_raw === b.cover_raw &&
     a.primary === b.primary &&
     a.secondary === b.secondary
   );
@@ -23,7 +23,7 @@ export const MomentsBackdrop = memo(function MomentsBackdrop() {
   const gates = usePerfGates();
   const visible = usePageVisible();
   const scene = useSlice('ui.scene_moments', (s) => s, sameMomentsScene);
-  const art = imageProxyUrl(scene?.coverRaw ?? null, 't500x500');
+  const art = imageProxyUrl(scene?.cover_raw ?? null, 't500x500');
   const blurPx = gates.blur(64);
   const style = {
     ['--mo-tint-a' as string]: scene?.primary ?? 'var(--color-accent)',

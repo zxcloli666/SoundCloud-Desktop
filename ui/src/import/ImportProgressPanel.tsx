@@ -80,13 +80,13 @@ export const ImportProgressPanel = memo(function ImportProgressPanel() {
       const saving = stage === 'saving';
       return {
         stage,
-        current: saving ? (state?.saveDone ?? 0) : (state?.progress?.current ?? 0),
-        total: saving ? (state?.saveTotal ?? 0) : (state?.progress?.total ?? 0),
-        found: state?.foundCount ?? 0,
-        missed: state?.missedCount ?? 0,
+        current: saving ? (state?.save_done ?? 0) : (state?.progress?.current ?? 0),
+        total: saving ? (state?.save_total ?? 0) : (state?.progress?.total ?? 0),
+        found: state?.found_count ?? 0,
+        missed: state?.missed_count ?? 0,
         partial: state?.progress?.partial ?? false,
         hasProgress: Boolean(state?.progress),
-        etaMs: state?.progress?.etaMs ?? null,
+        etaMs: state?.progress?.eta_ms ?? null,
       };
     },
     sameProg,

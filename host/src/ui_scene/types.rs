@@ -11,7 +11,7 @@ pub(crate) const DEFAULT_B: &str = "rgb(var(--info))";
 pub(crate) const DEFAULT_C: &str = "var(--color-accent-hover)";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DeckSceneMotion {
     pub long_side: u32,
     pub frame_ms: f64,
@@ -87,7 +87,7 @@ impl Default for DeckSceneMotion {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DeckSceneView {
     pub live: bool,
     pub animate: bool,
@@ -99,7 +99,7 @@ pub struct DeckSceneView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct GlowSceneView {
     pub live: bool,
     pub animate: bool,
@@ -129,7 +129,7 @@ impl Default for GlowSceneView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AmbientSceneView {
     pub live: bool,
     pub animate: bool,
@@ -137,7 +137,7 @@ pub struct AmbientSceneView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MomentsSceneView {
     pub live: bool,
     pub animate: bool,

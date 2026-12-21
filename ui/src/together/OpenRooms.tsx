@@ -15,8 +15,8 @@ const OpenRoomsHeader = memo(function OpenRoomsHeader() {
   const loading = useSlice('ui.together_open', (s) => s?.loading ?? false);
   const query = useSlice('ui.together_open', (s) => s?.query ?? '');
   const [draft, setDraft] = useState(query);
-  const hideFull = useSlice('ui.together_open', (s) => s?.hideFull ?? false);
-  const totalCount = useSlice('ui.together_open', (s) => s?.totalCount ?? 0);
+  const hideFull = useSlice('ui.together_open', (s) => s?.hide_full ?? false);
+  const totalCount = useSlice('ui.together_open', (s) => s?.total_count ?? 0);
 
   const refresh = useCallback(() => {
     void rpc('rooms.open_list').catch(() => {});
@@ -24,7 +24,7 @@ const OpenRoomsHeader = memo(function OpenRoomsHeader() {
 
   const onQuery = useCallback((value: string) => {
     setDraft(value);
-    void rpc('ui.together_set_open_filter', { query: value, hideFull: null }).catch(() => {});
+    void rpc('ui.together_set_open_filter', { query: value, hide_full: null }).catch(() => {});
   }, []);
 
   const showFilter = totalCount > 4 || draft.length > 0 || hideFull;
@@ -75,7 +75,7 @@ const OpenRoomsHeader = memo(function OpenRoomsHeader() {
             onClick={() =>
               void rpc('ui.together_set_open_filter', {
                 query: null,
-                hideFull: !hideFull,
+                hide_full: !hideFull,
               }).catch(() => {})
             }
           >
@@ -98,12 +98,12 @@ const OpenRoomsWindow = memo(function OpenRoomsWindow({
   disabled: boolean;
   onJoin: (hostId: string) => void;
 }) {
-  const getKey = useCallback((room: TogetherOpenRoomItem) => room.hostId, []);
+  const getKey = useCallback((room: TogetherOpenRoomItem) => room.host_id, []);
   const renderRow = useCallback(
     (room: TogetherOpenRoomItem) => (
       <OpenRoomRow
         room={room}
-        joining={joining === room.hostId}
+        joining={joining === room.host_id}
         disabled={disabled}
         onJoin={onJoin}
       />
@@ -134,7 +134,7 @@ const OpenRoomsBody = memo(function OpenRoomsBody() {
   const loading = useSlice('ui.together_open', (s) => s?.loading ?? false);
   const failed = useSlice('ui.together_open', (s) => s?.failed ?? false);
   const listError = useSlice('ui.together_open', (s) => s?.error ?? null);
-  const totalCount = useSlice('ui.together_open', (s) => s?.totalCount ?? 0);
+  const totalCount = useSlice('ui.together_open', (s) => s?.total_count ?? 0);
   const items = useSlice('ui.together_open', (s) => s?.rooms ?? EMPTY_ROOMS);
 
   const [joining, setJoining] = useState<string | null>(null);
@@ -144,7 +144,7 @@ const OpenRoomsBody = memo(function OpenRoomsBody() {
     (hostId: string) => {
       setJoining(hostId);
       setJoinErr(null);
-      void rpc('rooms.join_open', { hostId })
+      void rpc('rooms.join_open', { host_id: hostId })
         .catch((err: unknown) => {
           if (err instanceof RpcFailure && err.message) setJoinErr(err.message);
           else setJoinErr(t('tgErrClosed'));
@@ -205,9 +205,9 @@ const OpenRoomsBody = memo(function OpenRoomsBody() {
           <div className="tg-open__list">
             {items.map((room) => (
               <OpenRoomRow
-                key={room.hostId}
+                key={room.host_id}
                 room={room}
-                joining={joining === room.hostId}
+                joining={joining === room.host_id}
                 disabled={joining !== null || connecting}
                 onJoin={onJoin}
               />

@@ -22,7 +22,7 @@ const TRAY_OPACITY_LIGHT: f64 = 0.92;
 pub(crate) const TRAY_OPACITY_DEFAULT: f64 = 0.55;
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PerfView {
     pub perf_mode: PerfMode,
     pub software: bool,

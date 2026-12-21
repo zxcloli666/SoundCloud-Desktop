@@ -115,9 +115,9 @@ async fn look_variables_cover_palette_safe_mode_and_panic_toggle() {
             "settings.desktop_patch",
             serde_json::json!({
                 "scheme": "system",
-                "coverAccent": true,
-                "customCss": "@import 'https://evil.test/x.css'; a{background:url(sc-assets/bg.png)}",
-                "customCssEnabled": true
+                "cover_accent": true,
+                "custom_css": "@import 'https://evil.test/x.css'; a{background:url(sc-assets/bg.png)}",
+                "custom_css_enabled": true
             }),
         )
         .await

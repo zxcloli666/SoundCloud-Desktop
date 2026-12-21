@@ -101,7 +101,7 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
 
   const active = playState > 0;
   const playing = playState === 2;
-  const artwork = imageProxyUrl(item.artworkRaw ?? null, 't200x200');
+  const artwork = imageProxyUrl(item.artwork_raw ?? null, 't200x200');
   const cls = ['off-row', active && 'is-active', !item.cached && likesSection && 'is-dim']
     .filter(Boolean)
     .join(' ');
@@ -182,8 +182,8 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
               urn={urn}
               artist={item.artist}
               artistRoute={
-                item.artistRoute ??
-                (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null)
+                item.artist_route ??
+                (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null)
               }
               forging={item.forging}
             />
@@ -191,7 +191,7 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
         </div>
 
         <div className="off-row__stamps">
-          <TrackRating rating={item.rating ?? null} hasVideo={item.hasVideo} />
+          <TrackRating rating={item.rating ?? null} hasVideo={item.has_video} />
           {item.stage === 'raw' && !item.forging && (
             <span className="off-stamp off-stamp--raw">RAW</span>
           )}
@@ -206,7 +206,7 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
 
         <div className="off-row__size">{item.cached ? formatBytes(item.bytes) : '—'}</div>
         <div className={item.truncated ? 'off-row__dur is-cut' : 'off-row__dur'}>
-          {item.durationMs > 0 ? formatTime(item.durationMs / 1000) : '—'}
+          {item.duration_ms > 0 ? formatTime(item.duration_ms / 1000) : '—'}
         </div>
 
         <div className="off-row__acts">

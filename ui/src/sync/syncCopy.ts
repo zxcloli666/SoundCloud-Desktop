@@ -101,11 +101,11 @@ function sameActions(a: readonly SyncActionBucket[], b: readonly SyncActionBucke
       !x ||
       !y ||
       x.kind !== y.kind ||
-      x.pendingCount !== y.pendingCount ||
-      x.delayedCount !== y.delayedCount ||
-      x.failedCount !== y.failedCount ||
-      x.deadCount !== y.deadCount ||
-      (x.retryInSec ?? null) !== (y.retryInSec ?? null)
+      x.pending_count !== y.pending_count ||
+      x.delayed_count !== y.delayed_count ||
+      x.failed_count !== y.failed_count ||
+      x.dead_count !== y.dead_count ||
+      (x.retry_in_sec ?? null) !== (y.retry_in_sec ?? null)
     ) {
       return false;
     }
@@ -146,11 +146,11 @@ export function selectSyncSnap(view: SyncView | undefined): SyncChipSnap {
     hasStatus: true,
     phase: view.phase,
     cooling: view.cooling,
-    pendingCount: s.pendingCount,
-    failedOnly: view.failedOnly,
-    delayedCount: s.delayedCount,
-    deadCount: s.deadCount,
-    retryInSec: s.retryInSec ?? null,
+    pendingCount: s.pending_count,
+    failedOnly: view.failed_only,
+    delayedCount: s.delayed_count,
+    deadCount: s.dead_count,
+    retryInSec: s.retry_in_sec ?? null,
     actions: s.actions?.length ? s.actions : EMPTY_ACTIONS,
   };
 }
@@ -162,34 +162,34 @@ export function useSyncSnap(): SyncChipSnap {
 function buildBreakdown(snap: SyncChipSnap, lang: Language, t: Translator): SyncBreakdownItem[] {
   const items: SyncBreakdownItem[] = [];
   for (const bucket of snap.actions) {
-    if (bucket.delayedCount > 0) {
+    if (bucket.delayed_count > 0) {
       items.push({
         kind: bucket.kind,
-        count: bucket.delayedCount,
-        label: formatActionCount(t, lang, bucket.kind, bucket.delayedCount),
-        meta: syncTimeText(t, bucket.retryInSec ?? snap.retryInSec),
+        count: bucket.delayed_count,
+        label: formatActionCount(t, lang, bucket.kind, bucket.delayed_count),
+        meta: syncTimeText(t, bucket.retry_in_sec ?? snap.retryInSec),
         tone: 'delayed',
       });
     }
-    if (bucket.deadCount > 0) {
+    if (bucket.dead_count > 0) {
       items.push({
         kind: bucket.kind,
-        count: bucket.deadCount,
-        label: formatActionCount(t, lang, bucket.kind, bucket.deadCount),
+        count: bucket.dead_count,
+        label: formatActionCount(t, lang, bucket.kind, bucket.dead_count),
         meta: t('syncStateDead'),
         tone: 'dead',
       });
     }
-    if (bucket.failedCount > 0) {
+    if (bucket.failed_count > 0) {
       items.push({
         kind: bucket.kind,
-        count: bucket.failedCount,
-        label: formatActionCount(t, lang, bucket.kind, bucket.failedCount),
+        count: bucket.failed_count,
+        label: formatActionCount(t, lang, bucket.kind, bucket.failed_count),
         meta: t('syncStateRetrying'),
         tone: 'failed',
       });
     }
-    const queued = Math.max(0, bucket.pendingCount - bucket.delayedCount);
+    const queued = Math.max(0, bucket.pending_count - bucket.delayed_count);
     if (queued > 0) {
       items.push({
         kind: bucket.kind,

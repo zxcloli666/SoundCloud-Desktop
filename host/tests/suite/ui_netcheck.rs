@@ -192,7 +192,7 @@ async fn hidden_probe_publishes_zero_slices_and_rebuilds_once_on_show() {
         match timeout(Duration::from_millis(150), bus.recv()).await {
             Ok(Ok(Change::Slice(slice))) if slice.key.as_ref() == UI_NETCHECK_KEY => {
                 saw_ui_on_show += 1;
-                has_report = slice.value["hasReport"] == true && slice.value["running"] == false;
+                has_report = slice.value["has_report"] == true && slice.value["running"] == false;
             }
             Ok(Ok(_)) => {}
             _ => {

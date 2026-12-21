@@ -51,7 +51,7 @@ export const MomentsPage = memo(function MomentsPage() {
   useEffect(() => {
     const startUrn = pendingStartUrn ?? new URLSearchParams(window.location.search).get('start');
     pendingStartUrn = null;
-    void rpc('ui.moments_mount', { mounted: true, startUrn: startUrn || undefined }).catch(
+    void rpc('ui.moments_mount', { mounted: true, start_urn: startUrn || undefined }).catch(
       () => {},
     );
     return () => {
@@ -87,7 +87,7 @@ export const MomentsPage = memo(function MomentsPage() {
                 <Skeleton width={196} height={44} radius={999} />
               </div>
             </div>
-          ) : data.status === 'loggedOut' ? (
+          ) : data.status === 'logged_out' ? (
             <div data-ui="moments-empty" className="mo-empty">
               <Empty
                 icon={<UserIcon size={26} />}
@@ -125,8 +125,8 @@ export const MomentsPage = memo(function MomentsPage() {
               next={data.next}
               rail={data.rail}
               direction={data.direction}
-              canPrev={data.canPrev}
-              canNext={data.canNext}
+              canPrev={data.can_prev}
+              canNext={data.can_next}
               onStep={onStep}
               onToggle={onToggle}
             />

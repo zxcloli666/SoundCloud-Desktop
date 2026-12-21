@@ -40,7 +40,7 @@ async fn composed_hidden_playback_keeps_audio_features_alive_with_zero_drawing()
         .rpc(
             &cookie,
             "settings.patch",
-            json!({ "crossfadeSec": 1, "autoplay": true, "videoEnabled": true }),
+            json!({ "crossfade_sec": 1, "autoplay": true, "video_enabled": true }),
         )
         .await;
     fixture
@@ -199,7 +199,7 @@ async fn soak_ten_minutes_hidden_playback() {
     );
     let mut main = sign_in_and_open_hidden_main(&fixture, &cookie).await;
     fixture
-        .rpc(&cookie, "settings.patch", json!({ "crossfadeSec": 1 }))
+        .rpc(&cookie, "settings.patch", json!({ "crossfade_sec": 1 }))
         .await;
 
     let (visual_changes, counter_task) = spawn_visual_counter(&app);

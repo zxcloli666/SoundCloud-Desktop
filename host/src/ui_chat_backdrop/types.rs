@@ -90,9 +90,7 @@ pub enum BackdropShownView {
         light: BackdropLuminance,
     },
     Image {
-        #[serde(rename = "convId")]
         conv_id: String,
-        #[serde(rename = "mediaId")]
         media_id: String,
         src: String,
         placeholder: String,
@@ -102,14 +100,14 @@ pub enum BackdropShownView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct BackdropUploadChipView {
     pub failed: bool,
     pub percent: u8,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct BackdropMenuView {
     pub can_edit: bool,
     pub can_toggle_hide: bool,
@@ -119,7 +117,7 @@ pub struct BackdropMenuView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct BackdropInfoRowView {
     pub visible: bool,
     pub access: BackdropAccess,
@@ -129,7 +127,7 @@ pub struct BackdropInfoRowView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatBackdropLayerView {
     pub conv_id: String,
     pub shown: BackdropShownView,
@@ -141,7 +139,7 @@ pub struct ChatBackdropLayerView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct BackdropProblemView {
     pub code: String,
     pub fix: BackdropFix,
@@ -156,7 +154,6 @@ pub enum BackdropPhotoStateView {
     Idle,
     Current {
         src: String,
-        #[serde(rename = "mediaId")]
         media_id: String,
     },
     Uploading {
@@ -165,13 +162,12 @@ pub enum BackdropPhotoStateView {
     Waiting,
     Failed,
     Cooldown {
-        #[serde(rename = "leftS")]
         left_s: u32,
     },
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatBackdropDialogView {
     pub kind: Option<BackdropDialogKind>,
     pub scope: Option<String>,
@@ -202,7 +198,7 @@ pub struct ChatBackdropDialogView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatBackdropStoredItemView {
     pub id: String,
     pub conversation_id: String,
@@ -217,7 +213,7 @@ pub struct ChatBackdropStoredItemView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatBackdropStoredView {
     pub open: bool,
     pub loading: bool,

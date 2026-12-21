@@ -90,7 +90,7 @@ const MomentMarks = memo(function MomentMarks({
           <span className="tr-mark__tip" role="tooltip">
             <span className="tr-mark__tip-time">{formatTime(m.second)}</span>
             {m.breakdown.map((b) => (
-              <span key={b.valueUrn} className="tr-mark__tip-item">
+              <span key={b.value_urn} className="tr-mark__tip-item">
                 {b.emoji} {formatCount(b.count)}
               </span>
             ))}
@@ -129,7 +129,7 @@ const WaveVoices = memo(function WaveVoices({
         const delta = nextRatio - prevRatio;
         if (delta > 0 && delta < 0.03) {
           for (const d of dots) {
-            const r = d.timestampMs / durationMs;
+            const r = d.timestamp_ms / durationMs;
             if (r >= prevRatio && r <= nextRatio) {
               const el = nodesRef.current.get(d.slot);
               if (el) {
@@ -175,12 +175,12 @@ const WaveVoices = memo(function WaveVoices({
           type="button"
           style={{ left: `${d.pct}%` }}
           className="tr-voice-dot"
-          aria-label={t('trSeekTo', { time: formatTime(d.timestampMs / 1000) })}
-          onClick={() => onSeek(d.timestampMs / 1000)}
+          aria-label={t('trSeekTo', { time: formatTime(d.timestamp_ms / 1000) })}
+          onClick={() => onSeek(d.timestamp_ms / 1000)}
         >
           <span className="tr-voice-pip" />
           <span className="tr-voice-pill" role="tooltip">
-            <Avatar src={imageProxyUrl(d.avatarUrl, 'small')} alt={d.username} size={20} />
+            <Avatar src={imageProxyUrl(d.avatar_url, 'small')} alt={d.username} size={20} />
             <span className="tr-voice-pill__body">{d.body}</span>
             {d.count > 1 && (
               <span className="tr-voice-pill__more">
@@ -197,20 +197,20 @@ const WaveVoices = memo(function WaveVoices({
 export const TrackWaveformSection = memo(function TrackWaveformSection() {
   const t = useT();
   const wave = useSlice('ui.track_waveform', (w) => w);
-  const isCurrent = useSlice('ui.track_play', (p) => p?.isCurrent ?? false);
-  const isPlaying = useSlice('ui.track_play', (p) => p?.isPlaying ?? false);
+  const isCurrent = useSlice('ui.track_play', (p) => p?.is_current ?? false);
+  const isPlaying = useSlice('ui.track_play', (p) => p?.is_playing ?? false);
 
   const onSeek = useCallback((seconds: number) => {
     void rpc('ui.track_seek', { seconds }).catch(() => {});
   }, []);
 
   if (!wave?.urn) return null;
-  const durationSec = Math.max(0, wave.durationMs / 1000);
+  const durationSec = Math.max(0, wave.duration_ms / 1000);
 
   return (
     <div className="tr-floor">
       <MomentMarks
-        marks={wave.momentMarks}
+        marks={wave.moment_marks}
         durationSec={durationSec}
         isCurrent={isCurrent}
         onSeek={onSeek}
@@ -231,8 +231,8 @@ export const TrackWaveformSection = memo(function TrackWaveformSection() {
           className="tr-seek"
         />
         <WaveVoices
-          dots={wave.voiceDots}
-          durationMs={wave.durationMs}
+          dots={wave.voice_dots}
+          durationMs={wave.duration_ms}
           isCurrent={isCurrent}
           onSeek={onSeek}
         />

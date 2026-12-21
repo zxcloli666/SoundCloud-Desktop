@@ -85,12 +85,12 @@ async fn a_done_card_hides_after_the_undo_window() {
     let rig = rig();
     rig.island.set(done());
     let shown = rig.started.slice("test.island");
-    assert_eq!(shown["hideAt"], json!(common::NOW + 6000));
+    assert_eq!(shown["hide_at"], json!(common::NOW + 6000));
     wait(5900).await;
     assert!(matches!(rig.island.view(), VoiceIslandView::Done { .. }));
     wait(200).await;
     assert_eq!(rig.island.view(), VoiceIslandView::Hidden);
-    assert_eq!(rig.started.slice("test.island")["hideAt"], json!(null));
+    assert_eq!(rig.started.slice("test.island")["hide_at"], json!(null));
 }
 
 #[tokio::test(start_paused = true)]
@@ -120,7 +120,7 @@ async fn a_hold_keeps_the_card_and_the_release_starts_the_wait_again() {
     rig.island.set(done());
     rig.island.hold(true);
     assert_eq!(rig.started.slice("test.island")["held"], json!(true));
-    assert_eq!(rig.started.slice("test.island")["hideAt"], json!(null));
+    assert_eq!(rig.started.slice("test.island")["hide_at"], json!(null));
     wait(60_000).await;
     assert!(matches!(rig.island.view(), VoiceIslandView::Done { .. }));
     rig.island.hold(false);
@@ -216,7 +216,7 @@ async fn a_lost_voice_marks_the_chat_card_and_a_read_time_follows_its_length() {
         chars: 100,
     });
     assert_eq!(
-        rig.started.slice("test.island")["hideAt"],
+        rig.started.slice("test.island")["hide_at"],
         json!(common::NOW + 9500)
     );
     rig.island.failed(VoiceErrorCode::TtsFailed);

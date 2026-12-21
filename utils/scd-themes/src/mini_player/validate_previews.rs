@@ -12,7 +12,7 @@ use crate::mini_player::validate_mini_player_bytes;
 use crate::rules::{AssetType, image_size, sniff_asset_type};
 
 #[derive(Debug, Clone, Default, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MiniPlayerBundleReport {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mini_player: Option<ThemeFile>,

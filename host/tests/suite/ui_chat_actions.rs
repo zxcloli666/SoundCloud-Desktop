@@ -42,7 +42,7 @@ pub(crate) async fn until<T: DeserializeOwned + std::fmt::Debug>(
 }
 
 fn picked_len(m: &Value) -> usize {
-    m["newChat"]["picked"].as_array().map_or(0, Vec::len)
+    m["new_chat"]["picked"].as_array().map_or(0, Vec::len)
 }
 
 pub(crate) async fn start_chat(
@@ -74,10 +74,10 @@ async fn ui_chat_new_chat_draft_rules_and_error_state() {
 
     call(&fixture, "ui.chat_open_new", Value::Null).await;
     let modals = until::<Value>(&fixture, UI_CHAT_MODALS_KEY, |m| {
-        m["newChat"]["open"] == true
+        m["new_chat"]["open"] == true
     })
     .await;
-    assert_eq!(modals["newChat"]["canSubmit"], false);
+    assert_eq!(modals["new_chat"]["can_submit"], false);
 
     toggle(&fixture, ME, "Me").await;
     assert_eq!(
@@ -87,23 +87,23 @@ async fn ui_chat_new_chat_draft_rules_and_error_state() {
 
     toggle(&fixture, PEER, "Peer").await;
     let one = until::<Value>(&fixture, UI_CHAT_MODALS_KEY, |m| picked_len(m) == 1).await;
-    assert_eq!(one["newChat"]["isGroup"], false);
-    assert_eq!(one["newChat"]["canSubmit"], true);
+    assert_eq!(one["new_chat"]["is_group"], false);
+    assert_eq!(one["new_chat"]["can_submit"], true);
 
     toggle(&fixture, "u-extra-1", "Extra One").await;
     let two = until::<Value>(&fixture, UI_CHAT_MODALS_KEY, |m| picked_len(m) == 2).await;
-    assert_eq!(two["newChat"]["isGroup"], true);
+    assert_eq!(two["new_chat"]["is_group"], true);
 
     toggle(&fixture, PEER, "Peer").await;
     let removed = until::<Value>(&fixture, UI_CHAT_MODALS_KEY, |m| picked_len(m) == 1).await;
-    assert_eq!(removed["newChat"]["isGroup"], false);
+    assert_eq!(removed["new_chat"]["is_group"], false);
 
     for idx in 2..=199 {
         let uid = format!("u-extra-{idx}");
         toggle(&fixture, &uid, &uid).await;
     }
     let full = until::<Value>(&fixture, UI_CHAT_MODALS_KEY, |m| {
-        m["newChat"]["full"] == true
+        m["new_chat"]["full"] == true
     })
     .await;
     assert_eq!(picked_len(&full), 199);
@@ -121,10 +121,10 @@ async fn ui_chat_new_chat_draft_rules_and_error_state() {
     );
     call(&fixture, "ui.chat_new_create", json!({ "title": "Studio" })).await;
     let failed = until::<Value>(&fixture, UI_CHAT_MODALS_KEY, |m| {
-        !m["newChat"]["error"].is_null() && m["newChat"]["busy"] == false
+        !m["new_chat"]["error"].is_null() && m["new_chat"]["busy"] == false
     })
     .await;
-    assert_eq!(failed["newChat"]["open"], true);
+    assert_eq!(failed["new_chat"]["open"], true);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -193,12 +193,12 @@ async fn ui_chat_alert_auto_close_action_states_and_row_time_family() {
         if app
             .store()
             .get(UI_CHAT_DEVICES_KEY)
-            .is_some_and(|s| s.value["loadFailed"] == true)
+            .is_some_and(|s| s.value["load_failed"] == true)
         {
             break;
         }
     }
-    until::<Value>(&fixture, UI_CHAT_DEVICES_KEY, |d| d["loadFailed"] == true).await;
+    until::<Value>(&fixture, UI_CHAT_DEVICES_KEY, |d| d["load_failed"] == true).await;
 
     let (time_key_1, time_key_2) = (
         format!("{UI_CHAT_TIME_FAMILY}{id1}"),
@@ -245,18 +245,18 @@ async fn ui_chat_alert_auto_close_action_states_and_row_time_family() {
 
     call(&fixture, "ui.chat_reset_open", Value::Null).await;
     until::<Value>(&fixture, UI_CHAT_RELOGIN_KEY, |r| {
-        r["keychain"]["resetOpen"] == true
+        r["keychain"]["reset_open"] == true
     })
     .await;
     call(&fixture, "ui.close_overlay", Value::Null).await;
     until::<Value>(&fixture, UI_CHAT_RELOGIN_KEY, |r| {
-        r["keychain"]["resetOpen"] == false
+        r["keychain"]["reset_open"] == false
     })
     .await;
 
     call(&fixture, "ui.chat_toast_reply_open", json!({ "conv": id1 })).await;
     until::<Value>(&fixture, UI_CHAT_TOASTS_KEY, |s| {
-        s["replyingConv"] == id1.to_string()
+        s["replying_conv"] == id1.to_string()
     })
     .await;
     call(
@@ -266,7 +266,7 @@ async fn ui_chat_alert_auto_close_action_states_and_row_time_family() {
     )
     .await;
     until::<Value>(&fixture, UI_CHAT_TOASTS_KEY, |s| {
-        s["replyingConv"].is_null()
+        s["replying_conv"].is_null()
     })
     .await;
 }

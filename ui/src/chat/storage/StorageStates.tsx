@@ -34,9 +34,9 @@ export const StoragePageError = memo(function StoragePageError() {
   const state = useSlice(
     'ui.chat_storage_summary',
     (s) => ({
-      error: s?.usageError ?? null,
-      rateLimited: s?.usageRateLimited ?? false,
-      cooldownLeftS: s?.usageCooldownLeftS ?? 0,
+      error: s?.usage_error ?? null,
+      rateLimited: s?.usage_rate_limited ?? false,
+      cooldownLeftS: s?.usage_cooldown_left_s ?? 0,
     }),
     shallowEq,
   );

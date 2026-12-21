@@ -19,10 +19,10 @@ const EMPTY_ITEMS: ReadonlyArray<HomeActivityItem> = [];
 
 export const ActivityShelf = memo(function ActivityShelf() {
   const items = useSlice('ui.home_activity', (a) => a?.items ?? EMPTY_ITEMS);
-  const shareActivity = useSlice('settings.desktop', (s) => s?.shareListeningActivity ?? true);
+  const shareActivity = useSlice('settings.desktop', (s) => s?.share_listening_activity ?? true);
 
   const openRooms = () => {
-    void rpc('ui.together_set_open', { open: true, view: 'openRooms' }).catch(() => {});
+    void rpc('ui.together_set_open', { open: true, view: 'open_rooms' }).catch(() => {});
   };
 
   const refresh = () => {
@@ -30,7 +30,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
   };
 
   const toggleShareActivity = () => {
-    void rpc('settings.desktop_patch', { shareListeningActivity: !shareActivity })
+    void rpc('settings.desktop_patch', { share_listening_activity: !shareActivity })
       .then(() => rpc('ui.home_refresh_activity'))
       .catch(() => {});
   };
@@ -91,21 +91,21 @@ export const ActivityShelf = memo(function ActivityShelf() {
       ) : (
         <div ref={railRef} className="hm-act__rail" onWheel={onRailWheel}>
           {items.map((item) => {
-            const isRoom = Boolean(item.roomHostId);
-            const avatarSrc = imageProxyUrl(item.avatarUrl, 't120x120');
-            const coverSrc = imageProxyUrl(item.artworkUrl, 't200x200');
+            const isRoom = Boolean(item.room_host_id);
+            const avatarSrc = imageProxyUrl(item.avatar_url, 't120x120');
+            const coverSrc = imageProxyUrl(item.artwork_url, 't200x200');
             return (
               <article
-                key={`${item.userUrn}:${item.trackUrn}`}
+                key={`${item.user_urn}:${item.track_urn}`}
                 className={isRoom ? 'hm-act-card is-room' : 'hm-act-card'}
               >
                 <div className="hm-act-card__user">
                   <button
                     type="button"
                     className={
-                      item.hasStar ? 'hm-act-card__avatar-btn is-star' : 'hm-act-card__avatar-btn'
+                      item.has_star ? 'hm-act-card__avatar-btn is-star' : 'hm-act-card__avatar-btn'
                     }
-                    onClick={() => navigate(`/user/${item.userUrn}`)}
+                    onClick={() => navigate(`/user/${item.user_urn}`)}
                   >
                     {avatarSrc && <SafeImg src={avatarSrc} alt="" />}
                   </button>
@@ -113,11 +113,11 @@ export const ActivityShelf = memo(function ActivityShelf() {
                     <button
                       type="button"
                       className="hm-act-card__username"
-                      onClick={() => navigate(`/user/${item.userUrn}`)}
+                      onClick={() => navigate(`/user/${item.user_urn}`)}
                     >
-                      <StyledNick userId={item.userUrn} name={item.username} compact />
+                      <StyledNick userId={item.user_urn} name={item.username} compact />
                     </button>
-                    <UserTagBadge userId={item.userUrn} tag={item.tag} compact />
+                    <UserTagBadge userId={item.user_urn} tag={item.tag} compact />
                   </div>
                 </div>
 
@@ -139,19 +139,19 @@ export const ActivityShelf = memo(function ActivityShelf() {
                     <span className="hm-act-card__badge is-room">
                       <UsersIcon size={11} />
                       <span>
-                        Комната · {item.roomListeners ?? 1}/{item.roomMaxListeners ?? 10}
+                        Комната · {item.room_listeners ?? 1}/{item.room_max_listeners ?? 10}
                       </span>
                     </span>
                   ) : (
                     <span className="hm-act-card__badge">LIVE</span>
                   )}
 
-                  {isRoom && item.roomHostId ? (
+                  {isRoom && item.room_host_id ? (
                     <button
                       type="button"
                       className="hm-act-card__cta"
                       onClick={() =>
-                        void rpc('rooms.join_open', { hostId: item.roomHostId! }).catch(() => {})
+                        void rpc('rooms.join_open', { host_id: item.room_host_id! }).catch(() => {})
                       }
                     >
                       <UsersIcon size={12} />
@@ -162,7 +162,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
                       type="button"
                       className="hm-act-card__cta"
                       onClick={() =>
-                        void rpc('ui.home_play_activity', { trackUrn: item.trackUrn }).catch(
+                        void rpc('ui.home_play_activity', { track_urn: item.track_urn }).catch(
                           () => {},
                         )
                       }

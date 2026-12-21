@@ -208,7 +208,7 @@ pub(crate) fn build_memory(store: &Store) -> VoiceMemorySettingsUiView {
         .and_then(|v| serde_json::from_value::<Vec<String>>(v).ok())
         .unwrap_or_default();
     let armed = read_value(store, CHAT_KEY)
-        .and_then(|v| v.get("disarmUntil").cloned())
+        .and_then(|v| v.get("disarm_until").cloned())
         .is_some_and(|v| !v.is_null());
     let count = notes.len() as u32;
     let cap = NOTES_CAP as u32;

@@ -115,7 +115,7 @@ async fn activity_projection_orders_items_coalesces_export_and_gates_when_hidden
         let store = fixture.host.app().store().clone();
         async move {
             store.get(UI_ACTIVITY_KEY).is_some_and(|v| {
-                v.value["totalCount"] == 1 && v.value["items"][0]["kind"] == "sleep"
+                v.value["total_count"] == 1 && v.value["items"][0]["kind"] == "sleep"
             })
         }
     })
@@ -141,7 +141,7 @@ async fn activity_projection_orders_items_coalesces_export_and_gates_when_hidden
                             && items.len() >= 2
                             && items[0]["kind"] == "export"
                             && items[1]["kind"] == "sleep"
-                            && s.value["leadKind"] == "export"
+                            && s.value["lead_kind"] == "export"
                         {
                             ord_c.store(true, Ordering::SeqCst);
                         }
@@ -209,7 +209,7 @@ async fn activity_projection_orders_items_coalesces_export_and_gates_when_hidden
         async move {
             store
                 .get(UI_ACTIVITY_KEY)
-                .is_some_and(|v| v.value["totalCount"] == 0)
+                .is_some_and(|v| v.value["total_count"] == 0)
         }
     })
     .await;

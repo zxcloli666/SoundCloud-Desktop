@@ -17,13 +17,13 @@ import './PlayerParts.css';
 function sameAmbient(a: AmbientSceneView | undefined, b: AmbientSceneView | undefined): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
-  return a.live === b.live && a.coverRaw === b.coverRaw;
+  return a.live === b.live && a.cover_raw === b.cover_raw;
 }
 
 const NowPlayingGlow = memo(function NowPlayingGlow() {
   const reduced = useReducedMotion();
   const scene = useSlice('ui.scene_ambient', (s) => s, sameAmbient);
-  const cover = scene?.live && !reduced ? imageProxyUrl(scene.coverRaw, 't200x200') : null;
+  const cover = scene?.live && !reduced ? imageProxyUrl(scene.cover_raw, 't200x200') : null;
   if (!cover) return null;
   return (
     <div className="npb-bg-glow" style={{ backgroundImage: `url(${cover})` }} aria-hidden="true" />

@@ -20,10 +20,10 @@ function sendAction(action: WallpaperSearchAction) {
 
 export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
   const t = useT();
-  const sources = useSlice('ui.appearance_meta', (m) => m?.wallpaperSources ?? EMPTY_SOURCES);
-  const colors = useSlice('ui.appearance_meta', (m) => m?.wallpaperColors ?? EMPTY_COLORS);
+  const sources = useSlice('ui.appearance_meta', (m) => m?.wallpaper_sources ?? EMPTY_SOURCES);
+  const colors = useSlice('ui.appearance_meta', (m) => m?.wallpaper_colors ?? EMPTY_COLORS);
   const view = useSlice('ui.appearance_wallpaper_search', (v) => v);
-  const pickingId = useSlice('ui.appearance_actions', (a) => a?.wallpaperPickingId ?? null);
+  const pickingId = useSlice('ui.appearance_actions', (a) => a?.wallpaper_picking_id ?? null);
 
   const [draft, setDraft] = useState(view?.query ?? '');
   const [apiKeyDraft, setApiKeyDraft] = useState('');
@@ -41,9 +41,9 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
     color,
     adult,
     caps,
-    keySet,
-    adultNeedsKey,
-    adultLive,
+    key_set: keySet,
+    adult_needs_key: adultNeedsKey,
+    adult_live: adultLive,
     status,
     items,
     cursor,
@@ -54,25 +54,25 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
 
   const onQueryChange = (next: string) => {
     setDraft(next);
-    sendAction({ kind: 'setQuery', query: next });
+    sendAction({ kind: 'set_query', query: next });
   };
 
   const onPick = (hit: WallpaperHit) => {
     if (pickingId) return;
-    void rpc('ui.appearance_wallpaper_download', { url: hit.full, hitId: hit.id }).catch(() => {});
+    void rpc('ui.appearance_wallpaper_download', { url: hit.full, hit_id: hit.id }).catch(() => {});
   };
 
   const saveKey = () => {
     const trimmed = apiKeyDraft.trim();
     if (!trimmed) return;
-    void rpc('wallpaper.set_api_key', { apiKey: trimmed })
+    void rpc('wallpaper.set_api_key', { api_key: trimmed })
       .then(() => setApiKeyDraft(''))
       .catch(() => {});
   };
 
   const clearKey = () => {
     setApiKeyDraft('');
-    void rpc('wallpaper.set_api_key', { apiKey: '' }).catch(() => {});
+    void rpc('wallpaper.set_api_key', { api_key: '' }).catch(() => {});
   };
 
   return (
@@ -83,7 +83,7 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
           columns={sources.length}
           full
           options={sources.map((s) => ({ id: s.id, label: s.label }))}
-          onChange={(next: WallpaperSource) => sendAction({ kind: 'setSource', source: next })}
+          onChange={(next: WallpaperSource) => sendAction({ kind: 'set_source', source: next })}
         />
       )}
 
@@ -95,7 +95,7 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
           onKeyDown={(e) => {
             if (e.key === 'Enter') sendAction({ kind: 'submit' });
           }}
-          placeholder={caps.tagBased ? t('apWpTags') : t('apWpPlaceholder')}
+          placeholder={caps.tag_based ? t('apWpTags') : t('apWpPlaceholder')}
           spellCheck={false}
           className="set-input ap-wp-bar__input"
         />
@@ -109,7 +109,7 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
               { id: 'people', label: t('apWpPeople') },
             ]}
             onChange={(next: WallpaperCategory) =>
-              sendAction({ kind: 'setCategory', category: next })
+              sendAction({ kind: 'set_category', category: next })
             }
           />
         )}
@@ -121,7 +121,7 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
           <SettingsButton
             tone={color === null ? 'accent' : 'default'}
             label={t('apWpAnyColor')}
-            onClick={() => sendAction({ kind: 'setColor', color: null })}
+            onClick={() => sendAction({ kind: 'set_color', color: null })}
           />
           {colors.map((hex) => {
             const on = color === hex;
@@ -131,7 +131,7 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
                 type="button"
                 aria-label={`#${hex}`}
                 aria-pressed={on}
-                onClick={() => sendAction({ kind: 'setColor', color: on ? null : hex })}
+                onClick={() => sendAction({ kind: 'set_color', color: on ? null : hex })}
                 className={on ? 'ap-wp-color is-active' : 'ap-wp-color'}
                 style={{ backgroundColor: `#${hex}` }}
               />
@@ -147,12 +147,12 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
               tone={adult ? 'accent' : 'default'}
               pressed={adult}
               label="18+"
-              onClick={() => sendAction({ kind: 'toggleAdult' })}
+              onClick={() => sendAction({ kind: 'toggle_adult' })}
             />
             <span className="set-muted">{adult ? t('apWpAdultOn') : t('apWpAdultOff')}</span>
           </div>
 
-          {caps.adultNeedsKey && adult && (
+          {caps.adult_needs_key && adult && (
             <div className="ap-stack-sm">
               <div className="set-inline-row">
                 <LockIcon size={13} />
@@ -213,7 +213,7 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
                 onClick={() => onPick(hit)}
                 className="ap-wp-hit"
               >
-                <SafeImg src={hit.thumbUrl} alt="" loading="lazy" decoding="async" />
+                <SafeImg src={hit.thumb_url} alt="" loading="lazy" decoding="async" />
                 {hit.resolution && <span className="ap-wp-hit__res">{hit.resolution}</span>}
                 <span className={busy ? 'ap-wp-hit__hover is-busy' : 'ap-wp-hit__hover'}>
                   {busy ? (
@@ -236,7 +236,7 @@ export const WallpaperSearchBox = memo(function WallpaperSearchBox() {
           {sourceInfo?.label ?? source} · {adultLive ? 'SFW + 18+' : 'SFW'}
         </span>
         {cursor && !loading && (
-          <SettingsButton label={t('apWpMore')} onClick={() => sendAction({ kind: 'loadMore' })} />
+          <SettingsButton label={t('apWpMore')} onClick={() => sendAction({ kind: 'load_more' })} />
         )}
         {loading && items.length > 0 && <LoaderIcon size={14} className="ap-spin" />}
       </div>

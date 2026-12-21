@@ -21,15 +21,15 @@ export const TrackEmbed = memo(function TrackEmbed({
   const t = useT();
   const isCurrent = useSlice('player.now', (n) => n?.track === embed.urn);
   const isPlaying = useSlice('player.now', (n) => n?.track === embed.urn && Boolean(n?.playing));
-  const durationMs = embed.durationMs ?? 0;
+  const durationMs = embed.duration_ms ?? 0;
 
   const togglePlay = useCallback(() => {
-    void rpc('ui.chat_embed_play_track', { embed, atMs: null }).catch(() => {});
+    void rpc('ui.chat_embed_play_track', { embed, at_ms: null }).catch(() => {});
   }, [embed]);
 
   const seekTo = useCallback(
     (ms: number) => {
-      void rpc('ui.chat_embed_play_track', { embed, atMs: ms }).catch(() => {});
+      void rpc('ui.chat_embed_play_track', { embed, at_ms: ms }).catch(() => {});
     },
     [embed],
   );
@@ -47,7 +47,7 @@ export const TrackEmbed = memo(function TrackEmbed({
   }, [embed]);
 
   const together = useCallback(() => {
-    void rpc('ui.chat_embed_listen_together', { embed, atMs: null }).catch(() => {});
+    void rpc('ui.chat_embed_listen_together', { embed, at_ms: null }).catch(() => {});
   }, [embed]);
 
   const share = useCallback(() => {
@@ -58,7 +58,7 @@ export const TrackEmbed = memo(function TrackEmbed({
     <EmbedShell kind="track" compact={compact} playing={isPlaying} onRemove={onRemove}>
       <div className="ch-emb__row">
         <EmbedSleeve
-          artworkUrl={embed.artworkUrl}
+          artworkUrl={embed.artwork_url}
           playing={isPlaying}
           action={
             <button
@@ -76,8 +76,8 @@ export const TrackEmbed = memo(function TrackEmbed({
             <button type="button" onClick={openTrack} className="ch-emb__title">
               {embed.title}
             </button>
-            {embed.atMs ? (
-              <TimestampChip atMs={embed.atMs} onClick={() => seekTo(embed.atMs!)} />
+            {embed.at_ms ? (
+              <TimestampChip atMs={embed.at_ms} onClick={() => seekTo(embed.at_ms!)} />
             ) : null}
           </div>
           {embed.artist && <div className="ch-emb__sub">{embed.artist}</div>}

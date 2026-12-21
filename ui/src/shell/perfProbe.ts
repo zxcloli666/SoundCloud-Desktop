@@ -95,37 +95,37 @@ export function startPerfProbe(): () => void {
   void (async () => {
     const plan = await rpc('settings.desktop_perf_probe_plan').catch(() => null);
     if (signal.cancelled || !plan || plan.kind !== 'sample') return;
-    if (!(await sleep(plan.delayMs, signal))) return;
+    if (!(await sleep(plan.delay_ms, signal))) return;
     if (!canSample()) return;
 
     const { webglAvailable, renderer } = detectWebgl();
-    const medianFrameMs = await sampleMedianFrameMs(plan.durationMs, signal);
+    const medianFrameMs = await sampleMedianFrameMs(plan.duration_ms, signal);
     if (signal.cancelled) return;
 
     const first = await rpc('settings.desktop_report_perf_probe', {
-      webglAvailable,
+      webgl_available: webglAvailable,
       renderer,
-      medianFrameMs,
-      resampleFrameMs: null,
-      focusedVisible: canSample(),
+      median_frame_ms: medianFrameMs,
+      resample_frame_ms: null,
+      focused_visible: canSample(),
     }).catch(() => null);
 
     if (signal.cancelled || !first || typeof first !== 'object' || !('resample' in first)) {
       return;
     }
 
-    if (!(await sleep(first.resample.delayMs, signal))) return;
+    if (!(await sleep(first.resample.delay_ms, signal))) return;
     if (!canSample()) return;
 
-    const resampleFrameMs = await sampleMedianFrameMs(first.resample.durationMs, signal);
+    const resampleFrameMs = await sampleMedianFrameMs(first.resample.duration_ms, signal);
     if (signal.cancelled) return;
 
     await rpc('settings.desktop_report_perf_probe', {
-      webglAvailable,
+      webgl_available: webglAvailable,
       renderer,
-      medianFrameMs,
-      resampleFrameMs,
-      focusedVisible: canSample(),
+      median_frame_ms: medianFrameMs,
+      resample_frame_ms: resampleFrameMs,
+      focused_visible: canSample(),
     }).catch(() => {});
   })();
 

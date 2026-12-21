@@ -8,7 +8,7 @@ use ts_rs::TS;
 pub const UI_VOICE_MODE_KEY: &str = "ui.voice_mode";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceQwenOptionUi {
     pub id: VoiceModelId,
     pub tier: String,
@@ -27,7 +27,7 @@ pub struct VoiceQwenOptionUi {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceModeOptionUi {
     pub mode: VoiceMode,
     pub selected: bool,
@@ -39,7 +39,7 @@ pub struct VoiceModeOptionUi {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceModeSettingsUiView {
     pub mode: VoiceMode,
     pub options: Vec<VoiceModeOptionUi>,
@@ -101,25 +101,25 @@ impl Default for VoiceModeSettingsUiView {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceModeArgs {
     pub mode: VoiceMode,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceLlmSourceArgs {
     pub source: VoiceLlmSource,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceSelectQwenArgs {
     pub id: VoiceModelId,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceEndpointSaveArgs {
     pub compat: VoiceEndpointCompat,
     pub base_url: String,

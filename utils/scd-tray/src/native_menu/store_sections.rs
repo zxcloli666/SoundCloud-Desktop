@@ -36,7 +36,7 @@ pub(crate) fn read_activity(
                     .filter(|s| !s.is_empty())
                     .map(str::to_owned)
                     .unwrap_or_else(|| t(lang, "tray.activity_room"));
-                let online_count = raw.get("onlineCount").and_then(Value::as_u64).unwrap_or(0);
+                let online_count = raw.get("online_count").and_then(Value::as_u64).unwrap_or(0);
                 room = Some(MenuRoom {
                     title,
                     online_count,
@@ -46,9 +46,9 @@ pub(crate) fn read_activity(
         }
         if kind == "sleep" {
             if sleep.is_none()
-                && let Some(sk) = raw.get("sleepKind").and_then(Value::as_str)
+                && let Some(sk) = raw.get("sleep_kind").and_then(Value::as_str)
             {
-                let ends_at_ms = raw.get("sleepEndsAt").and_then(Value::as_u64);
+                let ends_at_ms = raw.get("sleep_ends_at").and_then(Value::as_u64);
                 let end_of_track = sk == "track";
                 let remaining_secs = ends_at_ms
                     .map(|e| e.saturating_sub(now_ms) / 1000)
@@ -75,7 +75,7 @@ fn parse_activity_bar(raw: &Value, kind_str: &str, lang: Lang) -> Option<MenuAct
         "bulk" => MenuActivityKind::Bulk,
         "sync" => MenuActivityKind::Sync,
         "import" => MenuActivityKind::Import,
-        "autoSync" => MenuActivityKind::AutoSync,
+        "auto_sync" => MenuActivityKind::AutoSync,
         "upload" => MenuActivityKind::Upload,
         "export" => MenuActivityKind::Export,
         "scan" => MenuActivityKind::Scan,
@@ -148,11 +148,11 @@ fn parse_activity_bar(raw: &Value, kind_str: &str, lang: Lang) -> Option<MenuAct
         .and_then(Value::as_bool)
         .unwrap_or(false);
     let can_cancel = raw
-        .get("canCancel")
+        .get("can_cancel")
         .and_then(Value::as_bool)
         .unwrap_or(false);
     let can_retry = raw
-        .get("canRetry")
+        .get("can_retry")
         .and_then(Value::as_bool)
         .unwrap_or(false);
     let id = raw.get("id").and_then(Value::as_str).map(str::to_owned);

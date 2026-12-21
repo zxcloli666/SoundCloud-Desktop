@@ -30,7 +30,7 @@ export const SyncedLyricsView = memo(function SyncedLyricsView({
   variant?: 'panel' | 'compact';
 }) {
   const gates = usePerfGates();
-  const highlight = useSlice('settings.core', (s) => s?.lyricsHighlight ?? 'word');
+  const highlight = useSlice('settings.core', (s) => s?.lyrics_highlight ?? 'word');
   const perChar = !gates.light && !gates.reduced && highlight === 'word';
 
   const containerRef = useRef<HTMLDivElement | null>(null);

@@ -176,7 +176,7 @@ async fn hidden_window_during_export_publishes_zero_save_slices_and_shows_toast_
             store.get(UI_TOASTS_KEY).is_some_and(|v| {
                 v.value.as_array().is_some_and(|arr| {
                     arr.iter().any(|t| {
-                        t["key"] == "library.export_done" && t["actionKey"] == "export_reveal"
+                        t["key"] == "library.export_done" && t["action_key"] == "export_reveal"
                     })
                 })
             })

@@ -4,7 +4,7 @@ import { ProfileScope } from '../core/profile';
 import { unreadLabel } from './format';
 
 export const ChatNavBadge = memo(function ChatNavBadge({ collapsed }: { collapsed: boolean }) {
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const count = useSlice('ui.chat_badge', (b) => b?.count ?? 0);
   const mention = useSlice('ui.chat_badge', (b) => b?.mention ?? false);
   if (count <= 0 && !mention) return null;

@@ -8,7 +8,7 @@ import { formatSoonTime } from '../format';
 export const PublicGate = memo(function PublicGate({ gate }: { gate: ChatPublicGate }) {
   const t = useT();
   const lang = useLang();
-  const gateUntil = useSlice('ui.chat_thread_clock', (c) => c?.publicGateUntil ?? null);
+  const gateUntil = useSlice('ui.chat_thread_clock', (c) => c?.public_gate_until ?? null);
 
   if (gate.kind === 'muted') {
     const untilText = gateUntil ? formatSoonTime(gateUntil, lang) : '';
@@ -66,12 +66,12 @@ export const PublicSanctionBar = memo(function PublicSanctionBar({
 }) {
   const t = useT();
   const lang = useLang();
-  const muteLeftS = useSlice('ui.chat_thread_clock', (c) => c?.publicMuteLeftS ?? 0);
+  const muteLeftS = useSlice('ui.chat_thread_clock', (c) => c?.public_mute_left_s ?? 0);
   const muteProgressMilli = useSlice(
     'ui.chat_thread_clock',
-    (c) => c?.publicMuteProgressMilli ?? 0,
+    (c) => c?.public_mute_progress_milli ?? 0,
   );
-  const muteSoon = useSlice('ui.chat_thread_clock', (c) => c?.publicMuteUntil ?? null);
+  const muteSoon = useSlice('ui.chat_thread_clock', (c) => c?.public_mute_until ?? null);
 
   if (banned) {
     return (

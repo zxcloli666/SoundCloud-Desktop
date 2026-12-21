@@ -27,8 +27,8 @@ export async function renderTopFiveCard(
   isCancelled?: () => boolean,
 ): Promise<void> {
   const { w, h, pad, hue, isWide, isPortrait4x5, topY, bottomY, contentW } = layout;
-  const items = data.topTracks.slice(0, 5);
-  const covers = await Promise.all(items.map((tr) => loadImage(tr.artworkUrl)));
+  const items = data.top_tracks.slice(0, 5);
+  const covers = await Promise.all(items.map((tr) => loadImage(tr.artwork_url)));
   if (isCancelled?.()) return;
 
   drawBackdrop(ctx, w, h, hue, covers[0]);
@@ -73,11 +73,11 @@ export async function renderTopFiveCard(
     hy += heroTitleSize + 12;
     ctx.fillStyle = 'rgba(255,255,255,0.68)';
     ctx.font = `500 26px ${SANS}`;
-    ctx.fillText(fitText(ctx, hero.artistName, leftW - 60), pad + leftW / 2, hy);
+    ctx.fillText(fitText(ctx, hero.artist_name, leftW - 60), pad + leftW / 2, hy);
     hy += 46;
     const tagText =
-      hero.topListenerPct != null
-        ? `${labels.topPctLabel(hero.topListenerPct)} · ${hero.plays}x`
+      hero.top_listener_pct != null
+        ? `${labels.topPctLabel(hero.top_listener_pct)} · ${hero.plays}x`
         : `${hero.plays}x`;
     drawPill(ctx, tagText, pad + leftW / 2, hy, {
       font: `700 22px ${MONO}`,
@@ -104,9 +104,9 @@ export async function renderTopFiveCard(
       ctx.font = `700 28px ${MONO}`;
       const playsW = Math.ceil(ctx.measureText(`${tr.plays}x`).width);
       let pctW = 0;
-      if (tr.topListenerPct != null) {
+      if (tr.top_listener_pct != null) {
         ctx.font = `700 21px ${MONO}`;
-        pctW = Math.ceil(ctx.measureText(labels.topPctLabel(tr.topListenerPct)).width) + 22;
+        pctW = Math.ceil(ctx.measureText(labels.topPctLabel(tr.top_listener_pct)).width) + 22;
       }
       const rightReserve = 46 + playsW + pctW;
       const maxTw = Math.max(120, rightW - (108 + thumb) - rightReserve);
@@ -115,7 +115,7 @@ export async function renderTopFiveCard(
       ctx.fillText(fitText(ctx, tr.title, maxTw), tx, y + rowH / 2 - 16);
       ctx.fillStyle = 'rgba(255,255,255,0.6)';
       ctx.font = `500 22px ${SANS}`;
-      ctx.fillText(fitText(ctx, tr.artistName, maxTw), tx, y + rowH / 2 + 18);
+      ctx.fillText(fitText(ctx, tr.artist_name, maxTw), tx, y + rowH / 2 + 18);
 
       const barW = Math.max(40, Math.round((rightW - 140) * (tr.plays / maxPlays)));
       roundRect(ctx, rightX + 88, y + rowH - 8, barW, 4, 2);
@@ -123,11 +123,11 @@ export async function renderTopFiveCard(
       ctx.fill();
 
       ctx.textAlign = 'right';
-      if (tr.topListenerPct != null) {
+      if (tr.top_listener_pct != null) {
         ctx.fillStyle = '#ff9860';
         ctx.font = `700 21px ${MONO}`;
         ctx.fillText(
-          labels.topPctLabel(tr.topListenerPct),
+          labels.topPctLabel(tr.top_listener_pct),
           rightX + rightW - 44 - playsW,
           y + rowH / 2,
         );
@@ -167,12 +167,12 @@ export async function renderTopFiveCard(
     }
     ctx.fillStyle = 'rgba(255,255,255,0.68)';
     ctx.font = `500 ${isPortrait4x5 ? 24 : 28}px ${SANS}`;
-    ctx.fillText(fitText(ctx, hero.artistName, tw), tx, ty + 4);
+    ctx.fillText(fitText(ctx, hero.artist_name, tw), tx, ty + 4);
 
     const pillY = listTop + heroH - (isPortrait4x5 ? 64 : 84);
     const pillLabel =
-      hero.topListenerPct != null
-        ? `${labels.topPctLabel(hero.topListenerPct)} · ${hero.plays}x`
+      hero.top_listener_pct != null
+        ? `${labels.topPctLabel(hero.top_listener_pct)} · ${hero.plays}x`
         : `${hero.plays}x`;
     drawPill(ctx, pillLabel, tx, pillY, {
       font: `700 ${isPortrait4x5 ? 20 : 23}px ${MONO}`,
@@ -200,11 +200,11 @@ export async function renderTopFiveCard(
     const tx = pad + 114 + thumb;
     ctx.font = `700 ${isPortrait4x5 ? 26 : 30}px ${MONO}`;
     let rightColW = Math.ceil(ctx.measureText(`${tr.plays}x`).width);
-    if (tr.topListenerPct != null) {
+    if (tr.top_listener_pct != null) {
       ctx.font = `700 ${isPortrait4x5 ? 20 : 23}px ${MONO}`;
       rightColW = Math.max(
         rightColW,
-        Math.ceil(ctx.measureText(labels.topPctLabel(tr.topListenerPct)).width),
+        Math.ceil(ctx.measureText(labels.topPctLabel(tr.top_listener_pct)).width),
       );
     }
     const maxTw = Math.max(120, contentW - (114 + thumb) - rightColW - 48);
@@ -213,7 +213,7 @@ export async function renderTopFiveCard(
     ctx.fillText(fitText(ctx, tr.title, maxTw), tx, y + rowH / 2 - 18);
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     ctx.font = `500 ${isPortrait4x5 ? 22 : 25}px ${SANS}`;
-    ctx.fillText(fitText(ctx, tr.artistName, maxTw), tx, y + rowH / 2 + 20);
+    ctx.fillText(fitText(ctx, tr.artist_name, maxTw), tx, y + rowH / 2 + 20);
 
     const barW = Math.max(48, Math.round((contentW - 140) * (tr.plays / maxPlays)));
     roundRect(ctx, pad + 92, y + rowH - 8, barW, 4, 2);
@@ -221,14 +221,18 @@ export async function renderTopFiveCard(
     ctx.fill();
 
     ctx.textAlign = 'right';
-    if (tr.topListenerPct != null) {
+    if (tr.top_listener_pct != null) {
       ctx.fillStyle = '#ff9c66';
       ctx.font = `700 ${isPortrait4x5 ? 20 : 23}px ${MONO}`;
-      ctx.fillText(labels.topPctLabel(tr.topListenerPct), w - pad - 26, y + rowH / 2 - 18);
+      ctx.fillText(labels.topPctLabel(tr.top_listener_pct), w - pad - 26, y + rowH / 2 - 18);
     }
     ctx.fillStyle = 'rgba(255,255,255,0.88)';
     ctx.font = `700 ${isPortrait4x5 ? 26 : 30}px ${MONO}`;
-    ctx.fillText(`${tr.plays}x`, w - pad - 26, y + rowH / 2 + (tr.topListenerPct != null ? 20 : 0));
+    ctx.fillText(
+      `${tr.plays}x`,
+      w - pad - 26,
+      y + rowH / 2 + (tr.top_listener_pct != null ? 20 : 0),
+    );
     ctx.textAlign = 'left';
   });
 }

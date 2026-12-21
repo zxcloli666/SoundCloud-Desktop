@@ -32,8 +32,8 @@ export const StatsTeaserCard = memo(function StatsTeaserCard({
         <p className="lib-teaser__sub">
           {t('libStatsPlaysCount', { count: stats.plays.toLocaleString() })}
           {' · '}
-          {formatHours(stats.listenedMs)}
-          {stats.topArtist ? ` · ${t('libStatsTopArtist', { name: stats.topArtist })}` : ''}
+          {formatHours(stats.listened_ms)}
+          {stats.top_artist ? ` · ${t('libStatsTopArtist', { name: stats.top_artist })}` : ''}
         </p>
       </div>
       {stats.bars.length > 0 && (

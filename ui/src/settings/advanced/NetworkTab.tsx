@@ -34,11 +34,11 @@ const NetCheckCard = memo(function NetCheckCard() {
   const t = useT();
   const lang = useLang();
   const running = useSlice('ui.netcheck', (s) => s?.running ?? false);
-  const hasReport = useSlice('ui.netcheck', (s) => s?.hasReport ?? false);
+  const hasReport = useSlice('ui.netcheck', (s) => s?.has_report ?? false);
   const settled = useSlice('ui.netcheck', (s) => s?.settled ?? false);
   const verdict = useSlice('ui.netcheck', (s) => s?.verdict ?? 'checking');
   const title = useSlice('ui.netcheck', (s) => s?.title ?? '');
-  const checkedAtMs = useSlice('ui.netcheck', (s) => s?.checkedAtMs ?? null);
+  const checkedAtMs = useSlice('ui.netcheck', (s) => s?.checked_at_ms ?? null);
 
   const showResult = running || hasReport;
   const displayTitle = running

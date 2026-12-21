@@ -112,7 +112,7 @@ fn resolve_track(store: &Store, urn: &str) -> (String, String, Option<String>, f
             .to_owned();
         let artist = v
             .get("display")
-            .and_then(|d| d.get("artistLine")?.as_str())
+            .and_then(|d| d.get("artist_line")?.as_str())
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .or_else(|| v.get("user")?.get("username")?.as_str().map(str::trim))
@@ -141,7 +141,7 @@ fn resolve_track(store: &Store, urn: &str) -> (String, String, Option<String>, f
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .or_else(|| {
-                v.get("fileName")?
+                v.get("file_name")?
                     .as_str()
                     .map(str::trim)
                     .filter(|s| !s.is_empty())
@@ -161,7 +161,7 @@ fn resolve_track(store: &Store, urn: &str) -> (String, String, Option<String>, f
             .filter(|s| !s.is_empty())
             .map(str::to_owned);
         let ms = v
-            .get("durationMs")
+            .get("duration_ms")
             .and_then(Value::as_f64)
             .or_else(|| track?.get("duration")?.as_f64())
             .unwrap_or(0.0);

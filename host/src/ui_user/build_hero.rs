@@ -24,13 +24,13 @@ struct PaySubSnap {
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 struct ViewerAuraSnap {
     orbs: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct UserExtraSnap {
     pub web_profiles: Option<Vec<WebProfile>>,
     pub premium: Option<bool>,

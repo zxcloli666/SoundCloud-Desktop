@@ -13,7 +13,7 @@ export const NewsRow = memo(function NewsRow({
 }) {
   const t = useT();
   const lang = useLang();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const channel = useSlice('news.channel', (c) => c);
   const rowTime = useSlice('ui_chat_time:news', (tm) => tm);
   if (!channel || channel.total <= 0) return null;

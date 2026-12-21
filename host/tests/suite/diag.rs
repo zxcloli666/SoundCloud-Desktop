@@ -98,9 +98,9 @@ fn diag_log_writes_redacted_line_and_open_reveal_dispatch_actions() {
 
         let snapshot = subscribe(&mut socket, &[sc_diag_app::INFO_KEY]).await;
         let info = slice(&snapshot, sc_diag_app::INFO_KEY);
-        assert_eq!(info["logDir"], log_dir.to_string_lossy().as_ref());
-        assert_eq!(info["logFile"], log_file.to_string_lossy().as_ref());
-        assert_eq!(info["lastSavedFile"], Value::Null);
+        assert_eq!(info["log_dir"], log_dir.to_string_lossy().as_ref());
+        assert_eq!(info["log_file"], log_file.to_string_lossy().as_ref());
+        assert_eq!(info["last_saved_file"], Value::Null);
 
         assert!(!log_file.exists());
         fixture.rpc(&cookie, "diag.open_log_dir", Value::Null).await;
@@ -176,7 +176,7 @@ fn send_report_fallback_updates_slice_and_reveals_only_saved_file() {
 
         let snapshot = subscribe(&mut socket, &[sc_diag_app::INFO_KEY]).await;
         assert_eq!(
-            slice(&snapshot, sc_diag_app::INFO_KEY)["lastSavedFile"],
+            slice(&snapshot, sc_diag_app::INFO_KEY)["last_saved_file"],
             Value::Null
         );
 
@@ -201,7 +201,7 @@ fn send_report_fallback_updates_slice_and_reveals_only_saved_file() {
         assert_eq!(bundle.app.install, "source");
 
         let pushed = next_slice_within(&mut socket, sc_diag_app::INFO_KEY).await;
-        assert_eq!(pushed["lastSavedFile"], saved.to_string_lossy().as_ref());
+        assert_eq!(pushed["last_saved_file"], saved.to_string_lossy().as_ref());
 
         let refused = rpc_error(
             &fixture,

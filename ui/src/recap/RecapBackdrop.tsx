@@ -11,38 +11,38 @@ import { usePerfGates } from '../ui';
 import type { RecapPalette } from './palettes';
 
 const RECAP_MOTION: DeckSceneMotion = {
-  longSide: 280,
-  frameMs: 33,
-  maxStepMs: 100,
-  blendMs: 320,
-  accentGapMs: 400,
-  scrollSettleMs: 180,
-  speedsUp: [0.22, 0.22, 0.22, 0.22],
-  speedsDown: [0.18, 0.18, 0.18, 0.18],
-  bassBins: 8,
-  bassGain: 1,
-  energyGain: 1,
-  pulseGain: 1,
-  accentBassMin: 0.4,
-  accentPulseMin: 0.4,
-  accentKickBase: 0.2,
-  accentKickPulse: 0.4,
-  contourAttackMs: 180,
-  contourDecayMs: 420,
-  phaseBase: 0.22,
-  phaseBlend: 0.2,
-  scaleBassFloor: 0.25,
-  scaleEnergy: 0.06,
-  scaleBass: 0.08,
-  scalePulse: 0.06,
-  contourBase: 0.44,
-  contourIdleGain: 0.08,
-  contourLiveGain: 0.16,
-  contourEnergy: 0.35,
-  contourBass: 0.45,
-  contourPulse: 0.2,
-  contourFloor: 0.18,
-  contourSpan: 0.65,
+  long_side: 280,
+  frame_ms: 33,
+  max_step_ms: 100,
+  blend_ms: 320,
+  accent_gap_ms: 400,
+  scroll_settle_ms: 180,
+  speeds_up: [0.22, 0.22, 0.22, 0.22],
+  speeds_down: [0.18, 0.18, 0.18, 0.18],
+  bass_bins: 8,
+  bass_gain: 1,
+  energy_gain: 1,
+  pulse_gain: 1,
+  accent_bass_min: 0.4,
+  accent_pulse_min: 0.4,
+  accent_kick_base: 0.2,
+  accent_kick_pulse: 0.4,
+  contour_attack_ms: 180,
+  contour_decay_ms: 420,
+  phase_base: 0.22,
+  phase_blend: 0.2,
+  scale_bass_floor: 0.25,
+  scale_energy: 0.06,
+  scale_bass: 0.08,
+  scale_pulse: 0.06,
+  contour_base: 0.44,
+  contour_idle_gain: 0.08,
+  contour_live_gain: 0.16,
+  contour_energy: 0.35,
+  contour_bass: 0.45,
+  contour_pulse: 0.2,
+  contour_floor: 0.18,
+  contour_span: 0.65,
 };
 
 function lerpColors(cur: SceneColors, dst: SceneColors, k: number): SceneColors {
@@ -97,7 +97,7 @@ export const RecapBackdrop = memo(function RecapBackdrop({
 
     const resize = (w: number, h: number) => {
       if (!w || !h) return;
-      const scale = Math.min(1, RECAP_MOTION.longSide / Math.max(w, h));
+      const scale = Math.min(1, RECAP_MOTION.long_side / Math.max(w, h));
       canvas.width = Math.max(1, Math.round(w * scale));
       canvas.height = Math.max(1, Math.round(h * scale));
       rendererRef.current?.draw(phaseRef.current, stillReaction, 0.25, 0.92);
@@ -140,7 +140,7 @@ export const RecapBackdrop = memo(function RecapBackdrop({
     }
     let raf = 0;
     let last = performance.now();
-    const minStep = RECAP_MOTION.frameMs;
+    const minStep = RECAP_MOTION.frame_ms;
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -148,7 +148,7 @@ export const RecapBackdrop = memo(function RecapBackdrop({
       if (dt < minStep) return;
       last = now;
       const sec = Math.min(0.1, dt / 1000);
-      phaseRef.current += sec * RECAP_MOTION.phaseBase;
+      phaseRef.current += sec * RECAP_MOTION.phase_base;
       currentRef.current = lerpColors(
         currentRef.current,
         targetRef.current,

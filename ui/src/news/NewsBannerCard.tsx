@@ -34,7 +34,7 @@ export const NewsBannerCard = memo(function NewsBannerCard({ item }: { item: New
     if (!item.action) return;
     setBusy(true);
     try {
-      const res = await rpc('news.act', { itemId: item.id, actionId: item.action.id });
+      const res = await rpc('news.act', { item_id: item.id, action_id: item.action.id });
       if (res.ok && item.dismissible) {
         dismiss();
       }

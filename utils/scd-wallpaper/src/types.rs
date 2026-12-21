@@ -3,26 +3,34 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct WallpaperState {
     pub name: Option<String>,
     pub url: Option<String>,
     pub opacity: f64,
     pub dim: f64,
     pub blur: u8,
+    #[serde(alias = "followingDesktop")]
     pub following_desktop: bool,
+    #[serde(alias = "desktopAvailable")]
     pub desktop_available: bool,
+    #[serde(alias = "desktopProbing")]
     pub desktop_probing: bool,
+    #[serde(alias = "desktopLost")]
     pub desktop_lost: bool,
     pub rotation: bool,
+    #[serde(alias = "rotationNames")]
     pub rotation_names: Vec<String>,
+    #[serde(alias = "rotationMinutes")]
     pub rotation_minutes: u16,
+    #[serde(alias = "rotationOrder")]
     pub rotation_order: WallpaperRotationOrder,
+    #[serde(alias = "wallhavenKeySet")]
     pub wallhaven_key_set: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct WallpaperItem {
     pub name: String,
     pub url: String,
@@ -46,12 +54,14 @@ pub const WALLPAPER_COLORS: [&str; 29] = [
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct WallpaperSourceCaps {
     pub category: bool,
     pub color: bool,
+    #[serde(alias = "tagBased")]
     pub tag_based: bool,
     pub adult: bool,
+    #[serde(alias = "adultNeedsKey")]
     pub adult_needs_key: bool,
 }
 
@@ -135,7 +145,7 @@ impl WallpaperCategory {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct WallpaperSearchQuery {
     #[serde(default)]
     pub source: WallpaperSource,
@@ -175,10 +185,11 @@ impl WallpaperSearchQuery {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct WallpaperHit {
     pub id: String,
     pub thumb: String,
+    #[serde(alias = "thumbUrl")]
     pub thumb_url: String,
     pub full: String,
     pub resolution: String,
@@ -203,7 +214,7 @@ pub enum SearchError {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct WallpaperSearchState {
     pub key: String,
     pub source: WallpaperSource,
@@ -215,6 +226,8 @@ pub struct WallpaperSearchState {
     pub cursor: Option<String>,
     pub status: SearchStatus,
     pub error: Option<SearchError>,
+    #[serde(alias = "adultActive")]
     pub adult_active: bool,
+    #[serde(alias = "adultNeedsKey")]
     pub adult_needs_key: bool,
 }

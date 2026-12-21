@@ -21,6 +21,22 @@ pub(crate) fn import_legacy(path: &Path) -> Option<(DesktopSettings, Option<Stri
     Some((from_v27(&v27), key))
 }
 
+fn snake_to_camel(key: &str) -> String {
+    let mut out = String::with_capacity(key.len());
+    let mut upper = false;
+    for ch in key.chars() {
+        if ch == '_' {
+            upper = true;
+        } else if upper {
+            out.push(ch.to_ascii_uppercase());
+            upper = false;
+        } else {
+            out.push(ch);
+        }
+    }
+    out
+}
+
 pub(crate) fn from_v27(v27: &Value) -> DesktopSettings {
     let Some(obj) = v27.as_object() else {
         return DesktopSettings::default();
@@ -28,7 +44,7 @@ pub(crate) fn from_v27(v27: &Value) -> DesktopSettings {
     let mut merged = to_map(&DesktopSettings::default());
     let keys: Vec<String> = merged.keys().cloned().collect();
     for key in keys {
-        let Some(raw) = obj.get(&key) else {
+        let Some(raw) = obj.get(&key).or_else(|| obj.get(&snake_to_camel(&key))) else {
             continue;
         };
         let candidate = prepare(&key, raw);
@@ -48,10 +64,10 @@ pub(crate) fn from_v27(v27: &Value) -> DesktopSettings {
 
 fn prepare(key: &str, raw: &Value) -> Value {
     match key {
-        "pinnedPlaylists" => keep_valid::<PinnedPlaylist>(raw),
-        "pinnedArtists" => keep_valid::<PinnedArtist>(raw),
+        "pinned_playlists" => keep_valid::<PinnedPlaylist>(raw),
+        "pinned_artists" => keep_valid::<PinnedArtist>(raw),
         "layouts" => layouts(raw),
-        "wallpaperRotationNames" => keep_strings(raw),
+        "wallpaper_rotation_names" => keep_strings(raw),
         _ => raw.clone(),
     }
 }

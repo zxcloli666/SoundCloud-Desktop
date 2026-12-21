@@ -45,7 +45,7 @@ async fn rooms_slices_rpc_invite_link_discord_party_and_sign_out_through_the_hos
 
     let open = app.dispatch("rooms.open_list", json!(null)).await.unwrap();
     assert_eq!(open["loaded"], true);
-    assert_eq!(open["rooms"][0]["hostId"], "99");
+    assert_eq!(open["rooms"][0]["host_id"], "99");
 
     let created = app
         .dispatch(
@@ -125,7 +125,7 @@ async fn rooms_slices_rpc_invite_link_discord_party_and_sign_out_through_the_hos
         state["phase"] == "idle"
             && state["code"].is_null()
             && sync["phase"] == "idle"
-            && sync["onlineCount"] == 0
+            && sync["online_count"] == 0
             && open["loaded"] == false
             && open["rooms"].as_array().unwrap().is_empty()
             && chat["link"] == "idle"

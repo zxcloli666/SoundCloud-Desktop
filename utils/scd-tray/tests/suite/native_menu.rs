@@ -68,11 +68,11 @@ fn build_playing_app(star_kind: &str) -> TestSlices {
     let mut b = App::builder(cfg, tokio::runtime::Handle::current(), ports);
     let auth = b.slice(
         "auth.session",
-        json!({ "loggedIn": true, "premium": star_kind == "active" }),
+        json!({ "logged_in": true, "premium": star_kind == "active" }),
     );
     let _ = b.slice(
         "player.deck",
-        json!({ "duration": 258.0, "canPrev": true, "canNext": true }),
+        json!({ "duration": 258.0, "can_prev": true, "can_next": true }),
     );
     let _ = b.slice(
         "player.now",
@@ -104,11 +104,11 @@ fn build_playing_app(star_kind: &str) -> TestSlices {
     );
     let _ = b.slice(
         "settings.core",
-        json!({ "language": "en", "streamQuality": "hq" }),
+        json!({ "language": "en", "stream_quality": "hq" }),
     );
     let _ = b.slice(
         "tray.status",
-        json!({ "available": true, "closePromptOpen": false }),
+        json!({ "available": true, "close_prompt_open": false }),
     );
     let _ = b.slice("miniplayer.status", json!({ "open": true }));
     let _ = b.slice("api.hosts", json!({ "offline": false }));
@@ -121,8 +121,8 @@ fn build_playing_app(star_kind: &str) -> TestSlices {
         "ui.activity",
         json!({
             "items": [
-                { "id": "bulk", "kind": "bulk", "label": "", "current": 14, "total": 20, "progress": 0.7, "canCancel": true, "route": "/downloads" },
-                { "id": "sleep", "kind": "sleep", "label": "", "sleepKind": "time", "sleepEndsAt": 1_700_001_455_000u64, "canCancel": true }
+                { "id": "bulk", "kind": "bulk", "label": "", "current": 14, "total": 20, "progress": 0.7, "can_cancel": true, "route": "/downloads" },
+                { "id": "sleep", "kind": "sleep", "label": "", "sleep_kind": "time", "sleep_ends_at": 1_700_001_455_000u64, "can_cancel": true }
             ]
         }),
     );
@@ -167,13 +167,13 @@ async fn store_reader_covers_all_slices_and_states() {
     assert!(model.sleep.is_some());
     assert!(matches!(model.star, MenuStar::Active { .. }));
 
-    fx.auth.set(json!({ "loggedIn": true, "premium": false }));
+    fx.auth.set(json!({ "logged_in": true, "premium": false }));
     fx.pay.set(star_value("expired"));
     let expired = NativeMenuModel::from_store(fx.app.store(), "9.1.0", 1_700_000_000_000);
     assert!(!expired.uq_allowed);
     assert!(matches!(expired.star, MenuStar::Expired));
 
-    fx.auth.set(json!({ "loggedIn": true, "premium": true }));
+    fx.auth.set(json!({ "logged_in": true, "premium": true }));
     let auth_only = NativeMenuModel::from_store(fx.app.store(), "9.1.0", 1_700_000_000_000);
     assert!(auth_only.uq_allowed);
 

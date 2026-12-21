@@ -20,10 +20,10 @@ const PRESET_LABELS: Record<Exclude<ThemePreset, 'custom'>, MessageKey> = {
 
 export const ThemeCard = memo(function ThemeCard() {
   const t = useT();
-  const preset = useSlice('settings.desktop', (s) => s?.themePreset ?? 'soundcloud');
-  const defaultAccent = useSlice('ui.appearance_meta', (m) => m?.defaultAccent ?? '');
-  const accent = useSlice('settings.desktop', (s) => s?.accentColor) ?? defaultAccent;
-  const overrideName = useSlice('themes.look', (l) => l?.fromTheme ?? null);
+  const preset = useSlice('settings.desktop', (s) => s?.theme_preset ?? 'soundcloud');
+  const defaultAccent = useSlice('ui.appearance_meta', (m) => m?.default_accent ?? '');
+  const accent = useSlice('settings.desktop', (s) => s?.accent_color) ?? defaultAccent;
+  const overrideName = useSlice('themes.look', (l) => l?.from_theme ?? null);
   const presets = useSlice('ui.appearance_meta', (m) => m?.presets ?? EMPTY_PRESETS);
   const accents = useSlice('ui.appearance_meta', (m) => m?.accents ?? EMPTY_ACCENTS);
   const colorRef = useRef<HTMLInputElement>(null);

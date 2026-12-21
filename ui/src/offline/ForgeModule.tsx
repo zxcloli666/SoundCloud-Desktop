@@ -75,7 +75,7 @@ export const ForgeModule = memo(function ForgeModule() {
   const transcoding = status?.transcoding ?? 0;
   const clean = status?.clean ?? 0;
   const ffmpeg = status?.ffmpeg ?? 'preparing';
-  const forgingTitle = status?.forgingTitle ?? null;
+  const forgingTitle = status?.forging_title ?? null;
 
   const badgeLabel =
     ffmpeg === 'ready'

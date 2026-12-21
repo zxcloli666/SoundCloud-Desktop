@@ -15,14 +15,14 @@ pub const UI_TRACK_COMMENTS_KEY: &str = "ui.track_comments";
 pub const UI_TRACK_SLEEVE_KEY: &str = "ui.track_sleeve";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackLinkItem {
     pub name: String,
     pub target: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackPrimaryArtist {
     pub name: String,
     pub avatar_url: Option<String>,
@@ -34,7 +34,7 @@ pub struct TrackPrimaryArtist {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackHeroView {
     pub urn: Option<String>,
     pub loaded: bool,
@@ -69,7 +69,7 @@ pub struct TrackHeroView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackPlayView {
     pub urn: Option<String>,
     pub is_current: bool,
@@ -78,7 +78,7 @@ pub struct TrackPlayView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackLikeView {
     pub urn: Option<String>,
     pub liked: bool,
@@ -91,7 +91,7 @@ pub struct TrackLikeView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MomentEmojiCount {
     pub value_urn: String,
     pub emoji: String,
@@ -99,7 +99,7 @@ pub struct MomentEmojiCount {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MomentMarkView {
     pub slot: u32,
     pub second: u32,
@@ -111,7 +111,7 @@ pub struct MomentMarkView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct WaveVoiceDotView {
     pub slot: u32,
     pub timestamp_ms: u32,
@@ -123,7 +123,7 @@ pub struct WaveVoiceDotView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackWaveformView {
     pub urn: Option<String>,
     pub bars: Vec<f32>,
@@ -138,7 +138,7 @@ pub struct TrackWaveformView {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum TrackCreditKind {
     Album,
     Released,
@@ -148,7 +148,7 @@ pub enum TrackCreditKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackCreditItem {
     pub kind: TrackCreditKind,
     pub value: String,
@@ -156,7 +156,7 @@ pub struct TrackCreditItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackLinerView {
     pub urn: Option<String>,
     #[ts(type = "number | null")]
@@ -175,7 +175,7 @@ pub struct TrackLinerView {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum TrackLyricsTab {
     #[default]
     Lyrics,
@@ -183,7 +183,7 @@ pub enum TrackLyricsTab {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackLyricsView {
     pub urn: Option<String>,
     pub open: bool,

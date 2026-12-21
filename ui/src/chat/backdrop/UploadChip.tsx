@@ -14,7 +14,7 @@ export const UploadChip = memo(function UploadChip({
   const key: `ui_chat_backdrop:${string}` = convId
     ? `ui_chat_backdrop:${convId}`
     : 'ui_chat_backdrop:';
-  const chip = useSlice(key, (b) => (convId ? (b?.uploadChip ?? null) : null));
+  const chip = useSlice(key, (b) => (convId ? (b?.upload_chip ?? null) : null));
   if (!chip) return null;
 
   return (

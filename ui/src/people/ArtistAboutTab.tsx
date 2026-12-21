@@ -19,7 +19,7 @@ export const ArtistAboutTab = memo(function ArtistAboutTab() {
         </h3>
         {hero.bio ? (
           <p className="art-about-bio">
-            <RichText parts={hero.bioParts} fallback={hero.bio} />
+            <RichText parts={hero.bio_parts} fallback={hero.bio} />
           </p>
         ) : (
           <p className="art-about-bio">{t('artNoBio')}</p>
@@ -43,14 +43,14 @@ export const ArtistAboutTab = memo(function ArtistAboutTab() {
       </div>
 
       <div className="art-about-side">
-        {hero.scAccounts.length > 0 && (
+        {hero.sc_accounts.length > 0 && (
           <div className="art-about-card">
             <h3>
               <SocialIcon kind="soundcloud" size={12} />
               <span>{t('artScAccounts')}</span>
             </h3>
             <div className="art-about-list">
-              {hero.scAccounts.map((acc) => {
+              {hero.sc_accounts.map((acc) => {
                 const label =
                   acc.role === 'main'
                     ? t('artMainAccount')
@@ -59,14 +59,14 @@ export const ArtistAboutTab = memo(function ArtistAboutTab() {
                       : acc.role;
                 return (
                   <button
-                    key={acc.scUserId}
+                    key={acc.sc_user_id}
                     type="button"
                     onClick={() => navigate(`/user/${encodeURIComponent(acc.urn)}`)}
                     className="art-about-row"
                   >
                     <SocialIcon kind="soundcloud" size={14} />
                     <span>{label}</span>
-                    <span className="art-about-row__sub">ID {acc.scUserId}</span>
+                    <span className="art-about-row__sub">ID {acc.sc_user_id}</span>
                     {acc.verified && (
                       <span className="pp-chip-link__ok">
                         <CheckIcon size={12} />

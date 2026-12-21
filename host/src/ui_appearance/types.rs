@@ -14,7 +14,7 @@ pub const UI_APPEARANCE_ACTIONS_KEY: &str = "ui.appearance_actions";
 pub const UI_LAYOUTS_KEY: &str = "ui.layouts";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PresetMetaView {
     pub id: ThemePreset,
     pub accent: String,
@@ -23,7 +23,7 @@ pub struct PresetMetaView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct FontMetaView {
     pub id: InterfaceFont,
     pub label: String,
@@ -31,7 +31,7 @@ pub struct FontMetaView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct WallpaperSourceMetaView {
     pub id: WallpaperSource,
     pub label: String,
@@ -39,7 +39,7 @@ pub struct WallpaperSourceMetaView {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SliderRange {
     pub min: f64,
     pub max: f64,
@@ -48,7 +48,7 @@ pub struct SliderRange {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AppearanceMetaView {
     pub presets: Vec<PresetMetaView>,
     pub accents: Vec<String>,
@@ -74,7 +74,7 @@ pub struct AppearanceMetaView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ThemeCatalogItemView {
     pub id: String,
     pub name: String,
@@ -109,7 +109,7 @@ pub struct ThemeCatalogItemView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AppearanceThemesView {
     pub status: CatalogStatus,
     pub enabled: bool,
@@ -125,7 +125,7 @@ pub struct AppearanceThemesView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AppearanceActionsView {
     pub wallpaper_downloading_url: bool,
     pub wallpaper_picking_id: Option<String>,
@@ -137,7 +137,7 @@ pub struct AppearanceActionsView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LayoutItemView {
     pub id: String,
     pub hidden: bool,
@@ -146,7 +146,7 @@ pub struct LayoutItemView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SurfaceItemView {
     pub id: String,
     pub hidden: bool,
@@ -154,7 +154,7 @@ pub struct SurfaceItemView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SurfaceLayoutView {
     pub entries: Vec<SurfaceItemView>,
     pub zones: ZoneIds,
@@ -163,7 +163,7 @@ pub struct SurfaceLayoutView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LayoutsView {
     pub sidebar: Vec<LayoutItemView>,
     pub quick: Vec<LayoutItemView>,
@@ -182,13 +182,13 @@ pub struct LayoutsView {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AppearanceThemeIdArgs {
     pub id: String,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AppearanceWallpaperDownloadArgs {
     pub url: String,
     #[serde(default)]
@@ -197,7 +197,7 @@ pub struct AppearanceWallpaperDownloadArgs {
 }
 
 #[derive(Debug, Clone, Default, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AppearancePickDialogArgs {
     #[serde(default)]
     #[ts(optional)]
@@ -205,7 +205,7 @@ pub struct AppearancePickDialogArgs {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AppearanceLayoutMoveArgs {
     pub scope: LayoutScope,
     pub from: String,
@@ -213,14 +213,14 @@ pub struct AppearanceLayoutMoveArgs {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AppearanceLayoutToggleArgs {
     pub scope: LayoutScope,
     pub id: String,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AppearanceLayoutPlaceArgs {
     pub scope: LayoutScope,
     pub id: String,
@@ -241,19 +241,19 @@ pub enum LayoutResetGroup {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AppearanceLayoutResetGroupArgs {
     pub group: LayoutResetGroup,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AppearanceRenderModeArgs {
     pub software: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AppearanceCustomFontNameArgs {
     pub name: String,
     #[serde(default)]

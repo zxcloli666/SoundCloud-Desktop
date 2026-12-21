@@ -123,7 +123,7 @@ async fn act_news(fixture: &common::Fixture, cookie: &str, item_id: &str, action
         .rpc(
             cookie,
             "news.act",
-            json!({ "itemId": item_id, "actionId": action_id }),
+            json!({ "item_id": item_id, "action_id": action_id }),
         )
         .await;
     assert_eq!(out, json!({ "ok": true, "error": null }), "{action_id}");
@@ -230,7 +230,7 @@ async fn news_navigate_updates_ui_route_and_skips_rooms() {
     act_news(&fixture, &cookie, "nav-pack-a", "open-track").await;
     let r1 = wait_route_nav(&fixture.host, 1).await;
     assert_eq!(r1["pathname"], "/track/soundcloud%3Atracks%3A42");
-    assert!(r1["settingsSection"].is_null());
+    assert!(r1["settings_section"].is_null());
 
     fixture.host.set_surface("main", true);
     let mut socket = fixture.socket(&cookie).await;
@@ -244,17 +244,17 @@ async fn news_navigate_updates_ui_route_and_skips_rooms() {
     act_news(&fixture, &cookie, "nav-pack-a", "open-setting").await;
     let r2 = wait_route_nav(&fixture.host, 2).await;
     assert_eq!(r2["pathname"], "/settings");
-    assert_eq!(r2["settingsSection"], "network");
+    assert_eq!(r2["settings_section"], "network");
 
     act_news(&fixture, &cookie, "nav-pack-a", "open-theme").await;
     let r3 = wait_route_nav(&fixture.host, 3).await;
     assert_eq!(r3["pathname"], "/settings");
-    assert_eq!(r3["settingsSection"], "appearance");
+    assert_eq!(r3["settings_section"], "appearance");
 
     act_news(&fixture, &cookie, "nav-pack-b", "open-chat").await;
     let r4 = wait_route_nav(&fixture.host, 4).await;
     assert_eq!(r4["pathname"], format!("/chats/{conv_str}"));
-    assert!(r4["settingsSection"].is_null());
+    assert!(r4["settings_section"].is_null());
 
     act_news(&fixture, &cookie, "nav-pack-b", "open-rooms").await;
     act_news(&fixture, &cookie, "nav-pack-b", "join-room").await;

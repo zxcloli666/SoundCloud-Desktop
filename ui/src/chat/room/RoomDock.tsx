@@ -24,7 +24,7 @@ const RoomDockInner = memo(function RoomDockInner({
   if (shell.exit) {
     return (
       <div data-ui="chat-room" className="ch-rm">
-        <RoomExitCard exit={shell.exit} code={shell.exitCode} />
+        <RoomExitCard exit={shell.exit} code={shell.exit_code} />
       </div>
     );
   }
@@ -33,22 +33,22 @@ const RoomDockInner = memo(function RoomDockInner({
     <div data-ui="chat-room" className="ch-rm">
       <RoomHeader onBack={onBack} />
       <div data-ui="chat-room-stage" className="ch-rm-stage">
-        <BackdropLayer convId={shell.convId} />
+        <BackdropLayer convId={shell.conv_id} />
         <MemberStrip
           trailing={
-            shell.canSuggest ? (
-              <SuggestButton disabled={shell.muted !== null} direct={shell.isModerator} />
+            shell.can_suggest ? (
+              <SuggestButton disabled={shell.muted !== null} direct={shell.is_moderator} />
             ) : null
           }
         />
         <div className="ch-rm-body">
           <HandoffBanner />
-          {shell.isHost && <UploadChip convId={shell.convId} scope={null} />}
+          {shell.is_host && <UploadChip convId={shell.conv_id} scope={null} />}
           <div className="ch-rm-body__slot">
-            {shell.showThread && shell.convId ? (
+            {shell.show_thread && shell.conv_id ? (
               <ChatThread
-                key={shell.convId}
-                conversationId={shell.convId}
+                key={shell.conv_id}
+                conversationId={shell.conv_id}
                 variant={variant}
                 isRoom
                 bare
@@ -60,7 +60,7 @@ const RoomDockInner = memo(function RoomDockInner({
             {extra}
           </div>
         </div>
-        {shell.showThread && shell.muted && <MutedBar muted={shell.muted} />}
+        {shell.show_thread && shell.muted && <MutedBar muted={shell.muted} />}
       </div>
     </div>
   );

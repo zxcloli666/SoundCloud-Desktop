@@ -32,7 +32,7 @@ export const ImportFinder = memo(function ImportFinder({
 }) {
   const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState(() => row.finderQuery);
+  const [query, setQuery] = useState(() => row.finder_query);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<Track[]>([]);
   const [searched, setSearched] = useState(false);

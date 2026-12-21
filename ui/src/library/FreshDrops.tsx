@@ -27,7 +27,7 @@ const FreshLead = memo(function FreshLead({ item }: { item: LibraryTrackItem }) 
   const t = useT();
   const active = useSlice('player.now', (n) => n?.track === item.urn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
-  const cover = imageProxyUrl(item.coverRaw, 't500x500');
+  const cover = imageProxyUrl(item.cover_raw, 't500x500');
   const when = formatRelativeAge(item.age);
 
   const onPlay = useCallback(() => {
@@ -67,7 +67,7 @@ const FreshLead = memo(function FreshLead({ item }: { item: LibraryTrackItem }) 
             {item.heard ? t('homeReleaseHeard') : t('libFreshNew')}
           </span>
           {when && <span className="lib-fresh-age">{when}</span>}
-          <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+          <TrackRating rating={item.rating} hasVideo={item.has_video} />
         </div>
         <button
           type="button"
@@ -82,8 +82,8 @@ const FreshLead = memo(function FreshLead({ item }: { item: LibraryTrackItem }) 
           data-ui="artist-name"
           onClick={() => {
             const route =
-              item.artistRoute ??
-              (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+              item.artist_route ??
+              (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
             if (route) navigate(route);
           }}
           className="lib-fresh-lead__artist"
@@ -100,7 +100,7 @@ const FreshLead = memo(function FreshLead({ item }: { item: LibraryTrackItem }) 
 const FreshDropRow = memo(function FreshDropRow({ item }: { item: LibraryTrackItem }) {
   const active = useSlice('player.now', (n) => n?.track === item.urn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
-  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+  const cover = imageProxyUrl(item.cover_raw, 't200x200');
   const when = formatRelativeAge(item.age);
 
   const onPlay = useCallback(() => {
@@ -108,7 +108,7 @@ const FreshDropRow = memo(function FreshDropRow({ item }: { item: LibraryTrackIt
   }, [item.urn]);
 
   const artistRoute =
-    item.artistRoute ?? (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+    item.artist_route ?? (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
 
   const onOpenArtist = useCallback(() => {
     if (artistRoute) navigate(artistRoute);
@@ -125,7 +125,7 @@ const FreshDropRow = memo(function FreshDropRow({ item }: { item: LibraryTrackIt
         onPlay={onPlay}
         onSubtitleClick={artistRoute ? onOpenArtist : undefined}
         onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library' })}
-        badge={<TrackRating rating={item.rating} hasVideo={item.hasVideo} />}
+        badge={<TrackRating rating={item.rating} hasVideo={item.has_video} />}
         trailing={
           <span className="lib-fresh-row__trail">
             {when && <span className="lib-fresh-age">{when}</span>}
@@ -208,7 +208,7 @@ export const FreshDrops = memo(function FreshDrops() {
             <AudioLinesIcon size={22} />
           </span>
           <p className="lib-fresh__empty-txt">
-            {fresh?.hasFollowings ? t('libFreshQuiet') : t('libFreshEmpty')}
+            {fresh?.has_followings ? t('libFreshQuiet') : t('libFreshEmpty')}
           </p>
         </div>
       ) : (

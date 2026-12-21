@@ -53,12 +53,12 @@ const ExportProgressLeaf = memo(function ExportProgressLeaf({
   const state = useSlice(
     sliceKey,
     (s): ExportProgressSlice => ({
-      preparing: s?.exportPreparing ?? false,
-      cancelling: s?.exportCancelling ?? false,
-      done: s?.exportDone ?? 0,
-      total: s?.exportTotal ?? 0,
-      failed: s?.exportFailed ?? 0,
-      skipped: s?.exportSkipped ?? 0,
+      preparing: s?.export_preparing ?? false,
+      cancelling: s?.export_cancelling ?? false,
+      done: s?.export_done ?? 0,
+      total: s?.export_total ?? 0,
+      failed: s?.export_failed ?? 0,
+      skipped: s?.export_skipped ?? 0,
     }),
     sameExportProgress,
   );
@@ -92,10 +92,10 @@ const ExportIdleSection = memo(function ExportIdleSection({
   const state = useSlice(
     sliceKey,
     (s): ExportIdleSlice => ({
-      busy: s?.exportBusy ?? false,
+      busy: s?.export_busy ?? false,
       total: s?.total ?? 0,
-      format: s?.exportFormat ?? 'm4a',
-      mp3Supported: s?.mp3Supported ?? false,
+      format: s?.export_format ?? 'm4a',
+      mp3Supported: s?.mp3_supported ?? false,
     }),
     sameExportIdle,
   );
@@ -160,7 +160,7 @@ const ExportSection = memo(function ExportSection({
   onStart: (format: ExportFormat) => void;
   onCancel: () => void;
 }) {
-  const active = useSlice(sliceKey, (s) => s?.exportActive ?? false);
+  const active = useSlice(sliceKey, (s) => s?.export_active ?? false);
   if (active) {
     return (
       <ProfileScope id="save-export-progress">

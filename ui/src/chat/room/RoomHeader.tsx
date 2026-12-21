@@ -14,7 +14,7 @@ import { RoomTuning } from './RoomTuning';
 
 const RoomHeaderControls = memo(function RoomHeaderControls({ onBack }: { onBack?: () => void }) {
   const t = useT();
-  const isHost = useSlice('ui.chat_room_header', (h) => h?.isHost ?? false);
+  const isHost = useSlice('ui.chat_room_header', (h) => h?.is_host ?? false);
   const moderation = useSlice('ui.chat_room_header', (h) => h?.moderation ?? false);
 
   return (

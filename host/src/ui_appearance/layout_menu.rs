@@ -11,7 +11,7 @@ pub const UI_LAYOUT_MENU_KEY: &str = "ui.layout_menu";
 const TWO_COLUMN_MIN: usize = 9;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LayoutMenuEntryView {
     pub id: String,
     pub hidden: bool,
@@ -19,7 +19,7 @@ pub struct LayoutMenuEntryView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LayoutMenuView {
     pub open: bool,
     pub scope: Option<LayoutScope>,
@@ -30,7 +30,7 @@ pub struct LayoutMenuView {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LayoutMenuOpenArgs {
     pub scope: LayoutScope,
 }

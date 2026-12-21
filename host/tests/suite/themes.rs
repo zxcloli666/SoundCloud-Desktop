@@ -206,8 +206,8 @@ async fn installs_and_activates_theme_through_host_rpc_slices_and_media_route() 
             &cookie,
             "settings.desktop_patch",
             json!({
-                "customCss": "@import 'https://evil.test/x.css'; [data-ui=\"sidebar\"]{opacity:0.9}",
-                "customCssEnabled": true
+                "custom_css": "@import 'https://evil.test/x.css'; [data-ui=\"sidebar\"]{opacity:0.9}",
+                "custom_css_enabled": true
             }),
         )
         .await;
@@ -220,7 +220,7 @@ async fn installs_and_activates_theme_through_host_rpc_slices_and_media_route() 
     let off = fixture
         .rpc(&cookie, "themes.panic_toggle", json!(null))
         .await;
-    assert_eq!(off["safeMode"], true);
+    assert_eq!(off["safe_mode"], true);
     assert!(fixture.host.themes().custom_css().suppressed);
     assert_eq!(fixture.host.themes().active().id, None);
 

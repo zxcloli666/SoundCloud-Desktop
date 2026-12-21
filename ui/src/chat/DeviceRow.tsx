@@ -99,7 +99,7 @@ export const DeviceRow = memo(function DeviceRow({
       armedLabel={t('chDevListRemoveSure')}
       busy={busy === 'remove'}
       disabled={locked || !device.actions.remove}
-      title={hintText(row.removeHint, young, t)}
+      title={hintText(row.remove_hint, young, t)}
       onConfirm={() => onRun(device.id, 'remove', false)}
     />
   );
@@ -109,9 +109,9 @@ export const DeviceRow = memo(function DeviceRow({
       <DeviceGlyph
         device={device}
         waiting={waiting}
-        progress={row.progressMilli / 1000}
+        progress={row.progress_milli / 1000}
         size={44}
-        title={t('chDevListAdded', { at: formatExactTime(lang, device.createdAt) })}
+        title={t('chDevListAdded', { at: formatExactTime(lang, device.created_at) })}
       />
       <div className="ch-dev-row__info">
         <div className="ch-dev-row__top">
@@ -142,7 +142,7 @@ export const DeviceRow = memo(function DeviceRow({
           removeBtn
         ) : (
           <>
-            <span title={hintText(row.confirmHint, young, t)}>
+            <span title={hintText(row.confirm_hint, young, t)}>
               <Button
                 variant="primary"
                 size="xs"
@@ -153,7 +153,7 @@ export const DeviceRow = memo(function DeviceRow({
                 {t('chDevAlertConfirm')}
               </Button>
             </span>
-            {device.actions.notMe ? (
+            {device.actions.not_me ? (
               <Button
                 variant="danger"
                 size="xs"

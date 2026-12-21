@@ -40,7 +40,7 @@ export const LightboxBar = memo(function LightboxBar({
   return (
     <div className="ch-lb__bar">
       <div className="ch-lb__who">
-        {item.authorName && <span className="ch-lb__author">{item.authorName}</span>}
+        {item.author_name && <span className="ch-lb__author">{item.author_name}</span>}
         {dateText && <span className="ch-lb__date">{dateText}</span>}
         {total > 1 && (
           <span className="ch-lb__counter">{t('chGalViewCounter', { n: index + 1, total })}</span>

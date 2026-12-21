@@ -28,7 +28,7 @@ export const PinnedBar = memo(function PinnedBar({
   const t = useT();
   const [cursor, setCursor] = useState(0);
   const pinsKey = useSlice(`chat_thread:${convId}`, (th) => (th ? th.pins.join(',') : ''));
-  const canPin = useSlice(`chat_thread:${convId}`, (th) => Boolean(th?.canPin));
+  const canPin = useSlice(`chat_thread:${convId}`, (th) => Boolean(th?.can_pin));
 
   const ordered = useMemo(
     () =>
@@ -106,7 +106,7 @@ export const PinnedBar = memo(function PinnedBar({
     if (!clientId) return;
     void rpc('ui.chat_msg_pin', {
       conv: convId,
-      clientId,
+      client_id: clientId,
       pinned: false,
     }).catch(() => {});
   };

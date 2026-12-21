@@ -48,7 +48,7 @@ function Body({
         />
       );
     case 'speaking':
-      return <SpeakingView voiceId={island.voiceId} onClose={handlers.onClose} />;
+      return <SpeakingView voiceId={island.voice_id} onClose={handlers.onClose} />;
     case 'asking':
       return (
         <AskView
@@ -64,13 +64,13 @@ function Body({
         <DoneView
           heard={view.heard}
           items={view.items}
-          voiceId={island.voiceId}
+          voiceId={island.voice_id}
           speaking={island.speaking}
-          undoId={island.undoId}
-          undoMs={island.undoMs}
+          undoId={island.undo_id}
+          undoMs={island.undo_ms}
           mac={island.mac}
           held={island.held}
-          onUndo={() => island.undoId && handlers.onUndo(island.undoId)}
+          onUndo={() => island.undo_id && handlers.onUndo(island.undo_id)}
         />
       );
     case 'not_found':
@@ -83,7 +83,7 @@ function Body({
       return (
         <ErrorView
           code={view.code}
-          gender={island.voiceGender}
+          gender={island.voice_gender}
           fix={island.fix}
           onFix={handlers.onFix}
           onClose={handlers.onClose}
@@ -94,16 +94,16 @@ function Body({
         <ChatView
           heard={view.heard}
           phase={view.phase}
-          voiceId={island.voiceId}
+          voiceId={island.voice_id}
           speaking={island.speaking}
           coming={island.coming}
           following={island.following}
           talking={island.talking}
           input={island.input}
-          undoId={island.undoId}
+          undoId={island.undo_id}
           voiceLost={view.voice_lost}
-          failure={island.chatFailure}
-          onUndo={() => island.undoId && handlers.onUndo(island.undoId)}
+          failure={island.chat_failure}
+          onUndo={() => island.undo_id && handlers.onUndo(island.undo_id)}
           onClose={handlers.onClose}
         />
       );

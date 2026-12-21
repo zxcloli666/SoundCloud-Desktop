@@ -73,8 +73,8 @@ export const MessageText = memo(function MessageText({ parts }: { parts: readonl
   return (
     <div className="ch-bub__text">
       {parts.map((seg, i) => {
-        if (seg.inviteToken) {
-          return <InviteChip key={i} token={seg.inviteToken} />;
+        if (seg.invite_token) {
+          return <InviteChip key={i} token={seg.invite_token} />;
         }
         if (seg.mention) {
           return (
@@ -101,9 +101,9 @@ export const MessageText = memo(function MessageText({ parts }: { parts: readonl
                 e.stopPropagation();
                 void rpc('ui.chat_link_open', { url: href }).catch(() => {});
               }}
-              className={seg.scLink ? 'ch-seg-link is-sc' : 'ch-seg-link'}
+              className={seg.sc_link ? 'ch-seg-link is-sc' : 'ch-seg-link'}
             >
-              {seg.scLink && <LinkIcon size={11} />}
+              {seg.sc_link && <LinkIcon size={11} />}
               <span>{seg.text}</span>
             </button>
           );

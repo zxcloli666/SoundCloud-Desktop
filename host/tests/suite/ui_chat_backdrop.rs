@@ -106,14 +106,14 @@ async fn backdrop_picker_set_stored_hide_escape_and_error() {
         d["kind"] == "picker" && d["access"] == "ready"
     })
     .await;
-    assert_eq!(dlg["presetsEnabled"], true);
-    assert_eq!(dlg["currentKey"], "none");
+    assert_eq!(dlg["presets_enabled"], true);
+    assert_eq!(dlg["current_key"], "none");
     assert_eq!(dlg["presets"].as_array().unwrap().len(), 13);
     assert_eq!(dlg["presets"][0]["tone"], "dark");
 
     let layer = until(&f, &layer_key, |l| l["held"] == true).await;
     assert_eq!(layer["shown"]["kind"], "none");
-    assert_eq!(layer["infoRow"]["visible"], true);
+    assert_eq!(layer["info_row"]["visible"], true);
 
     let mut conv_with_bg = view(cid, 2);
     conv_with_bg["backdrop"] = json!({ "kind": "preset", "id": "aurora", "by": ME });
@@ -135,7 +135,7 @@ async fn backdrop_picker_set_stored_hide_escape_and_error() {
     })
     .await;
     assert_eq!(layer["shown"]["tone"], "dark");
-    assert_eq!(layer["menu"]["canToggleHide"], true);
+    assert_eq!(layer["menu"]["can_toggle_hide"], true);
 
     stack
         .server
@@ -151,10 +151,10 @@ async fn backdrop_picker_set_stored_hide_escape_and_error() {
     call(&f, "ui.close_overlay", Value::Null).await;
     until(&f, UI_CHAT_BACKDROP_STORED_KEY, |s| s["open"] == false).await;
     let dlg_still_open = until(&f, UI_CHAT_BACKDROP_DIALOG_KEY, |d| {
-        d["kind"] == "picker" && d["storedOpen"] == false
+        d["kind"] == "picker" && d["stored_open"] == false
     })
     .await;
-    assert_eq!(dlg_still_open["currentKey"], "aurora");
+    assert_eq!(dlg_still_open["current_key"], "aurora");
 
     call(&f, "ui.close_overlay", Value::Null).await;
     until(&f, UI_CHAT_BACKDROP_DIALOG_KEY, |d| d["kind"].is_null()).await;
@@ -196,7 +196,7 @@ async fn backdrop_picker_set_stored_hide_escape_and_error() {
         d["problem"]["code"] == "request_limit"
     })
     .await;
-    assert_eq!(limited["presetsEnabled"], false);
+    assert_eq!(limited["presets_enabled"], false);
     assert_eq!(limited["problem"]["fix"], "wait");
 }
 
@@ -221,7 +221,7 @@ async fn backdrop_hidden_window_publishes_zero_and_rebuilds_once_on_show() {
         .json("GET", &members_path, members_json.clone());
     stack.server.json("GET", &members_path, members_json);
     call(&f, "chat.open", json!({ "conv": cid.to_string() })).await;
-    until(&f, &layer_key, |l| l["infoRow"]["access"] == "ready").await;
+    until(&f, &layer_key, |l| l["info_row"]["access"] == "ready").await;
 
     let mut rx = f.host.app().store().bus().subscribe();
     f.host.set_surface("main", false);

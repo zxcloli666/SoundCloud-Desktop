@@ -29,7 +29,7 @@ pub enum CatalogStatus {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CatalogSlice {
     pub status: CatalogStatus,
     #[ts(type = "number")]
@@ -42,7 +42,7 @@ pub struct CatalogSlice {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct InstalledSlice {
     pub items: BTreeMap<String, InstalledTheme>,
     pub active_id: Option<String>,
@@ -51,7 +51,7 @@ pub struct InstalledSlice {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ActiveThemeSlice {
     pub id: Option<String>,
     pub name: Option<String>,
@@ -64,7 +64,7 @@ pub struct ActiveThemeSlice {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrialState {
     pub id: String,
     pub name: String,
@@ -77,13 +77,13 @@ pub struct TrialState {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrialSlice {
     pub active: Option<TrialState>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CustomCssSlice {
     pub css: String,
     pub enabled: bool,
@@ -93,13 +93,13 @@ pub struct CustomCssSlice {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CssAssetsSlice {
     pub items: Vec<CssAssetItem>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ThemeNoticeKind {
     Updated,
     Revoked,
@@ -154,14 +154,14 @@ impl ThemeNoticeKind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ThemeNoticeAction {
     Rollback,
     Enable,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ThemeNotice {
     pub kind: ThemeNoticeKind,
     pub theme_id: Option<String>,
@@ -172,7 +172,7 @@ pub struct ThemeNotice {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ThemeErrorSlice {
     pub last: Option<ThemeNotice>,
 }

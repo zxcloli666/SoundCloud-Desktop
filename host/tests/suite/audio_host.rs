@@ -130,7 +130,7 @@ async fn the_hover_preload_setting_decides_what_a_hover_may_fetch() {
     let hover = json!({ "urn": URN, "kind": "hover" });
     assert!(cache.hover_preload());
     fixture
-        .rpc(&cookie, "settings.patch", json!({ "hoverPreload": false }))
+        .rpc(&cookie, "settings.patch", json!({ "hover_preload": false }))
         .await;
     eventually("the pref follows the setting", async || {
         !cache.hover_preload()
@@ -142,7 +142,7 @@ async fn the_hover_preload_setting_decides_what_a_hover_may_fetch() {
         .unwrap_err();
     assert_eq!(refused.code, "preview_uncached");
     fixture
-        .rpc(&cookie, "settings.patch", json!({ "hoverPreload": true }))
+        .rpc(&cookie, "settings.patch", json!({ "hover_preload": true }))
         .await;
     eventually("the pref follows back", async || cache.hover_preload()).await;
     app.dispatch("preview.play", hover).await.unwrap();
@@ -160,7 +160,7 @@ async fn the_preview_rpc_drives_the_preview_slice() {
         .dispatch("preview.play", json!({ "urn": URN, "kind": "moment" }))
         .await
         .unwrap();
-    assert!(started["startMs"].is_u64(), "{started}");
+    assert!(started["start_ms"].is_u64(), "{started}");
     let view = next_slice(&mut socket, sc_player::PREVIEW_KEY).await;
     assert_eq!(view["phase"], "playing");
     assert_eq!(view["urn"], URN);
@@ -176,7 +176,7 @@ async fn the_preview_rpc_drives_the_preview_slice() {
     app.dispatch("preview.set_volume", json!({ "volume": 0.5 }))
         .await
         .unwrap();
-    app.dispatch("preview.stop", json!({ "fadeMs": 0 }))
+    app.dispatch("preview.stop", json!({ "fade_ms": 0 }))
         .await
         .unwrap();
     loop {

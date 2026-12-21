@@ -71,7 +71,7 @@ export const NickCustomFonts = memo(function NickCustomFonts({
               f.status === 'approved'
                 ? t('nickFontApproved')
                 : f.status === 'rejected'
-                  ? `${t('nickFontRejected')}${f.rejectReason ? `: ${f.rejectReason}` : ''}`
+                  ? `${t('nickFontRejected')}${f.reject_reason ? `: ${f.reject_reason}` : ''}`
                   : t('nickFontPending');
             return (
               <div key={f.id} className="nick-ed__custom-item">

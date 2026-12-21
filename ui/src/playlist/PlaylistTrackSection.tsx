@@ -43,14 +43,14 @@ function asLibNotice(notice: PlaylistNoticeView): LibrarySyncNotice {
     waiting: notice.waiting,
     lane: notice.lane,
     ahead: notice.ahead,
-    etaSeconds: notice.etaSeconds,
-    errorCode: notice.errorCode,
-    queuedSince: notice.queuedSince,
-    waitingSince: notice.waitingSince,
-    longAt: notice.longAt,
-    retryAt: notice.retryAt,
-    waitAt: notice.waitAt,
-    syncedItems: notice.syncedItems,
+    eta_seconds: notice.eta_seconds,
+    error_code: notice.error_code,
+    queued_since: notice.queued_since,
+    waiting_since: notice.waiting_since,
+    long_at: notice.long_at,
+    retry_at: notice.retry_at,
+    wait_at: notice.wait_at,
+    synced_items: notice.synced_items,
   };
 }
 
@@ -143,7 +143,7 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
   }, []);
 
   const onRemove = useCallback((trackUrn: string) => {
-    void rpc('ui.playlist_remove_track', { trackUrn }).catch(() => {});
+    void rpc('ui.playlist_remove_track', { track_urn: trackUrn }).catch(() => {});
   }, []);
 
   const onNearEnd = useCallback(() => {
@@ -164,7 +164,7 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
 
   const trimmed = view.query.trim();
   const countLabel = trimmed
-    ? t('plFindCount', { count: view.tracks.length, total: view.totalLoaded })
+    ? t('plFindCount', { count: view.tracks.length, total: view.total_loaded })
     : String(view.tracks.length);
 
   const currentSortLabel =
@@ -211,7 +211,7 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
         )}
       </div>
 
-      {view.canSaveOrder && (
+      {view.can_save_order && (
         <Button
           variant="primary"
           size="sm"
@@ -282,7 +282,7 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
         countLabel={countLabel}
         headerRight={headerRight}
         tracks={view.tracks}
-        selectionKey={view.selectionKey}
+        selectionKey={view.selection_key}
         playlistUrn={view.urn}
         reorderable={view.reorderable}
         showGenreBar
@@ -290,9 +290,9 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
         onPlay={onPlay}
         onHover={onHover}
         onMove={view.reorderable ? onMove : undefined}
-        onRemove={view.isOwner ? onRemove : undefined}
+        onRemove={view.is_owner ? onRemove : undefined}
         onNearEnd={view.more ? onNearEnd : undefined}
-        fetchingMore={view.fetchingMore}
+        fetchingMore={view.fetching_more}
         empty={empty}
       />
     </div>

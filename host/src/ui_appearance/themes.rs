@@ -255,6 +255,6 @@ pub(crate) fn is_theme_key(key: &str) -> bool {
 pub(crate) fn read_chat_nav_visible(store: &Store) -> bool {
     store
         .get(crate::ui_chat::UI_CHAT_SHELL_KEY)
-        .and_then(|s| s.value.get("navVisible").and_then(Value::as_bool))
+        .and_then(|s| s.value.get("nav_visible").and_then(Value::as_bool))
         .unwrap_or(true)
 }

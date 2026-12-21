@@ -54,8 +54,8 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
         onGranted={(order) => {
           setPaying(false);
           onOpened(order);
-          if (order.shopResult?.opening) {
-            setDrop(order.shopResult.opening);
+          if (order.shop_result?.opening) {
+            setDrop(order.shop_result.opening);
           } else {
             onClose();
           }

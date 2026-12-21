@@ -59,15 +59,15 @@ export const RoomCapacity = memo(function RoomCapacity() {
   const m = useSlice('ui.chat_room_members', (s) => s);
   if (!m) return null;
 
-  const preview = m.isHost && !m.starHost ? m.starCapacity : null;
-  const over = m.seatsState === 'over';
-  const showPaused = (m.isHost && m.seatsState !== 'open') || over;
-  const modOver = m.moderatorsCount > m.modsMax;
+  const preview = m.is_host && !m.star_host ? m.star_capacity : null;
+  const over = m.seats_state === 'over';
+  const showPaused = (m.is_host && m.seats_state !== 'open') || over;
+  const modOver = m.moderators_count > m.mods_max;
 
   return (
     <div data-ui="room-capacity" className="ch-rm-cap">
       <div className="ch-rm-cap__head">
-        {m.starHost ? (
+        {m.star_host ? (
           <span className="ch-rm-star-mark">
             <StarIcon size={9} filled />
           </span>
@@ -87,15 +87,15 @@ export const RoomCapacity = memo(function RoomCapacity() {
           )}
         </span>
         <span className={over ? 'ch-rm-cap__num is-warn' : 'ch-rm-cap__num'}>
-          {m.memberCount}/{m.capacity}
+          {m.member_count}/{m.capacity}
         </span>
       </div>
 
-      <SeatStrip members={m.memberCount} capacity={m.capacity} preview={preview} />
+      <SeatStrip members={m.member_count} capacity={m.capacity} preview={preview} />
 
       {preview !== null && (
         <div className="ch-rm-cap__star">
-          {m.starState === 'free' ? (
+          {m.star_state === 'free' ? (
             <>
               <span className="ch-rm-cap__star-lbl">
                 <StarIcon size={10} filled />
@@ -126,18 +126,18 @@ export const RoomCapacity = memo(function RoomCapacity() {
         </div>
       )}
 
-      {m.isHost && m.moderation && (
+      {m.is_host && m.moderation && (
         <div className="ch-rm-cap__mods">
           <ShieldIcon size={13} className="ch-rm-muted-ico" />
           <span className="ch-rm-rule-label">{t('chRmPerksModerators')}</span>
-          {!m.starHost && (
+          {!m.star_host && (
             <span className="ch-rm-cap__mod-star">
               <StarIcon size={9} filled />
-              {m.starModsMax}
+              {m.star_mods_max}
             </span>
           )}
           <span className={modOver ? 'ch-rm-cap__num is-warn' : 'ch-rm-cap__num'}>
-            {m.moderatorsCount}/{m.modsMax}
+            {m.moderators_count}/{m.mods_max}
           </span>
         </div>
       )}

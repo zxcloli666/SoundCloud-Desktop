@@ -16,8 +16,8 @@ function moveId(list: readonly string[], from: string, to: string): string[] {
 
 export const PinnedEditor = memo(function PinnedEditor() {
   const t = useT();
-  const playlists = useSlice('ui.layouts', (l) => l?.pinnedPlaylists ?? []);
-  const artists = useSlice('ui.layouts', (l) => l?.pinnedArtists ?? []);
+  const playlists = useSlice('ui.layouts', (l) => l?.pinned_playlists ?? []);
+  const artists = useSlice('ui.layouts', (l) => l?.pinned_artists ?? []);
 
   const playlistUrns = playlists.map((p) => p.urn);
   const artistIds = artists.map((a) => a.id);
@@ -36,7 +36,7 @@ export const PinnedEditor = memo(function PinnedEditor() {
               }).catch(() => {})
             }
             items={playlists.map((pl) => {
-              const cover = imageProxyUrl(pl.artworkUrl, 't200x200');
+              const cover = imageProxyUrl(pl.artwork_url, 't200x200');
               return {
                 id: pl.urn,
                 icon: (
@@ -77,7 +77,7 @@ export const PinnedEditor = memo(function PinnedEditor() {
             }
             items={artists.map((artist) => ({
               id: artist.id,
-              icon: <Avatar src={artist.avatarUrl} alt={artist.name} size={28} />,
+              icon: <Avatar src={artist.avatar_url} alt={artist.name} size={28} />,
               label: artist.name,
               trailing: (
                 <RowIconButton

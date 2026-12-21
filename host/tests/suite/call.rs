@@ -192,7 +192,7 @@ fn legacy_profile_shares_device_id_migrates_flag_and_enforces_star() {
             let initial = slice(&snapshot, scd_call::SLICE_KEY);
             assert_eq!(initial["enabled"], false);
             assert_eq!(initial["available"], true);
-            assert_eq!(initial["deviceId"], OLD_DEVICE);
+            assert_eq!(initial["device_id"], OLD_DEVICE);
             assert_eq!(initial["status"], json!({ "kind": "disabled" }));
 
             let device_id = rig.rpc_ok(&cookie, "call.device_id", json!(null)).await;

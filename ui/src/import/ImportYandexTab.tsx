@@ -10,7 +10,7 @@ const LIKES = 'likes';
 
 export const ImportYandexTab = memo(function ImportYandexTab() {
   const t = useT();
-  const ymConnected = useSlice('import.sync', (s) => s?.ymConnected ?? false);
+  const ymConnected = useSlice('import.sync', (s) => s?.ym_connected ?? false);
   const [token, setToken] = useState('');
   const [library, setLibrary] = useState<YmLibrary | null>(null);
   const [loading, setLoading] = useState(false);
@@ -125,7 +125,7 @@ export const ImportYandexTab = memo(function ImportYandexTab() {
               <ListMusicIcon size={15} />
             </span>
             <span className="imp-ym-row__title">{playlist.title}</span>
-            <span className="imp-mono imp-ym-row__count">{playlist.trackCount}</span>
+            <span className="imp-mono imp-ym-row__count">{playlist.track_count}</span>
           </button>
         ))}
       </div>

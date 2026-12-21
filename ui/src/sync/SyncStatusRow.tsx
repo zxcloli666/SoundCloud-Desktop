@@ -9,7 +9,7 @@ export const SyncStatusRow = memo(function SyncStatusRow() {
   const t = useT();
   const snap = useSyncSnap();
   const mobileCanStart = useSlice('desktop.mobile_sync', (s) =>
-    Boolean(s?.canStart || s?.phase === 'needs_consent'),
+    Boolean(s?.can_start || s?.phase === 'needs_consent'),
   );
   const { state, hint, items, action } = useSyncCopy(snap);
   if (!snap.hasStatus) return null;

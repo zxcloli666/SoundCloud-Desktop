@@ -74,7 +74,7 @@ async fn run_hidden_parity(hide: bool) -> (Value, Value) {
                 == Some(2);
             let up_ready = store
                 .get(UI_UPLOAD_DIALOG_KEY)
-                .is_some_and(|s| s.value["activeId"].is_string());
+                .is_some_and(|s| s.value["active_id"].is_string());
             pl_ready && up_ready
         }
     })
@@ -163,7 +163,7 @@ async fn upload_dialog_open_and_close_overlay_work_and_paste_pushes_toast() {
                 .and_then(|s| s.value.as_array().cloned())
                 .is_some_and(|items| {
                     items.iter().any(|item| {
-                        item["key"] == "import.paste.spotify" && item["importLink"] == url
+                        item["key"] == "import.paste.spotify" && item["import_link"] == url
                     })
                 })
         }
@@ -237,7 +237,7 @@ async fn upload_finished_while_hidden_toasts_once_on_show_and_cancel_cleans_up_w
                 .is_some_and(|u| u.phase == UploadPhase::Processing)
                 && store
                     .get(UI_UPLOAD_DIALOG_KEY)
-                    .is_some_and(|s| s.value["activeId"] == id)
+                    .is_some_and(|s| s.value["active_id"] == id)
         }
     })
     .await;

@@ -14,7 +14,7 @@ pub enum TagRole {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserTagView {
     #[serde(alias = "user_urn")]
     pub user_urn: String,
@@ -31,19 +31,19 @@ pub struct UserTagView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserTagsView {
     pub tags: BTreeMap<String, UserTagView>,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TagsFetchArgs {
     pub urns: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UnlockedTagView {
     pub id: String,
     #[serde(alias = "user_urn")]
@@ -59,7 +59,7 @@ pub struct UnlockedTagView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MyTagsView {
     #[serde(default, alias = "active_tag_id")]
     pub active_tag_id: Option<String>,
@@ -68,7 +68,7 @@ pub struct MyTagsView {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TagSetActiveArgs {
     pub tag_id: Option<String>,
 }

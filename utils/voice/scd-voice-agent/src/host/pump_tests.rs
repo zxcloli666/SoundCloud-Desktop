@@ -107,13 +107,13 @@ async fn wake_event_through_pump_records_confirmed_and_false_wakes() {
         rig.slice("voice.wake")["hours"][23]["ok"] == 1
     })
     .await;
-    assert_eq!(rig.slice("voice.wake")["falseToday"], 0);
+    assert_eq!(rig.slice("voice.wake")["false_today"], 0);
 
     rig.send(Event::Wake(WakeEvent {
         phrase: "лоля".into(),
     }));
     wait_until("false wake recorded on timeout", || {
-        rig.slice("voice.wake")["falseToday"] == 1
+        rig.slice("voice.wake")["false_today"] == 1
             && rig.slice("voice.wake")["hours"][23]["bad"] == 1
     })
     .await;

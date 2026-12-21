@@ -20,8 +20,8 @@ export const StartView = memo(function StartView() {
   const t = useT();
   const connecting = useSlice('ui.together_shell', (s) => s?.connecting ?? false);
   const access = useSlice('ui.together_shell', (s) => s?.access ?? 'private');
-  const openAvailable = useSlice('ui.together_shell', (s) => s?.openAvailable ?? true);
-  const openCount = useSlice('ui.together_shell', (s) => s?.openCount ?? 0);
+  const openAvailable = useSlice('ui.together_shell', (s) => s?.open_available ?? true);
+  const openCount = useSlice('ui.together_shell', (s) => s?.open_count ?? 0);
   const roomError = useSlice('ui.together_shell', (s) => s?.error ?? null);
 
   const [code, setCode] = useState('');
@@ -31,7 +31,7 @@ export const StartView = memo(function StartView() {
   const goPublic = openAvailable && access === 'public';
 
   const setAccess = useCallback((next: RoomAccess) => {
-    void rpc('settings.patch', { roomAccess: next }).catch(() => {});
+    void rpc('settings.patch', { room_access: next }).catch(() => {});
   }, []);
 
   const createRoom = useCallback(() => {
@@ -146,7 +146,7 @@ export const StartView = memo(function StartView() {
         <button
           type="button"
           className="tg-open-entry"
-          onClick={() => void rpc('ui.together_set_view', { view: 'openRooms' }).catch(() => {})}
+          onClick={() => void rpc('ui.together_set_view', { view: 'open_rooms' }).catch(() => {})}
         >
           <span className="tg-open-entry__icon">
             <GlobeIcon size={15} />

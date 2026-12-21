@@ -74,7 +74,7 @@ export const TrackShelfCard = memo(function TrackShelfCard({
 }) {
   const active = useSlice('player.now', (n) => n?.track === item.urn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
-  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const cover = imageProxyUrl(item.cover_raw, 't300x300');
 
   const onOpen = useCallback(() => {
     void rpc('ui.home_play_shelf', { shelf, urn: item.urn }).catch(() => {});
@@ -85,8 +85,8 @@ export const TrackShelfCard = memo(function TrackShelfCard({
   }, [item.urn]);
 
   const onSubtitleClick = useCallback(() => {
-    if (item.artistRoute) navigate(item.artistRoute);
-  }, [item.artistRoute]);
+    if (item.artist_route) navigate(item.artist_route);
+  }, [item.artist_route]);
 
   return (
     <Card
@@ -100,9 +100,9 @@ export const TrackShelfCard = memo(function TrackShelfCard({
       playing={playing}
       onOpen={onOpen}
       onTitleClick={onTitleClick}
-      onSubtitleClick={item.artistRoute ? onSubtitleClick : undefined}
+      onSubtitleClick={item.artist_route ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'home' })}
-      bottomLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
+      bottomLeft={<TrackRating rating={item.rating} hasVideo={item.has_video} onArt />}
       action={removes ? <RemoveAction urn={item.urn} kind={removes} /> : undefined}
     />
   );
@@ -112,7 +112,7 @@ export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item:
   const t = useT();
   const active = useSlice('player.now', (n) => n?.track === item.urn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
-  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const cover = imageProxyUrl(item.cover_raw, 't300x300');
   const age = formatRelativeAge(item.age);
 
   const onOpen = useCallback(() => {
@@ -124,8 +124,8 @@ export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item:
   }, [item.urn]);
 
   const onSubtitleClick = useCallback(() => {
-    if (item.artistRoute) navigate(item.artistRoute);
-  }, [item.artistRoute]);
+    if (item.artist_route) navigate(item.artist_route);
+  }, [item.artist_route]);
 
   return (
     <Card
@@ -140,7 +140,7 @@ export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item:
       dimmed={item.heard && !active}
       onOpen={onOpen}
       onTitleClick={onTitleClick}
-      onSubtitleClick={item.artistRoute ? onSubtitleClick : undefined}
+      onSubtitleClick={item.artist_route ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'home' })}
       topLeft={
         item.heard ? (
@@ -163,14 +163,14 @@ export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item:
           </span>
         ) : undefined
       }
-      bottomRight={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
+      bottomRight={<TrackRating rating={item.rating} hasVideo={item.has_video} onArt />}
     />
   );
 });
 
 export const ArtistShelfCard = memo(function ArtistShelfCard({ item }: { item: HomeShelfItem }) {
   const t = useT();
-  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const cover = imageProxyUrl(item.cover_raw, 't300x300');
   const subtitle =
     item.count != null ? t('homeFollowers', { value: formatCount(item.count) }) : undefined;
 
@@ -198,7 +198,7 @@ export const PlaylistShelfCard = memo(function PlaylistShelfCard({
 }: {
   item: HomeShelfItem;
 }) {
-  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const cover = imageProxyUrl(item.cover_raw, 't300x300');
 
   const onOpen = useCallback(() => {
     navigate(`/playlist/${encodeURIComponent(item.urn)}`);

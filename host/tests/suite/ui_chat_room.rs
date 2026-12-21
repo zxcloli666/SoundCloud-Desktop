@@ -57,14 +57,14 @@ async fn chat_room_slices_overlays_and_error_toast() {
         let members = store_slice(&fixture.host, UI_CHAT_ROOM_MEMBERS_KEY);
         let rules = store_slice(&fixture.host, UI_CHAT_ROOM_RULES_KEY);
         shell["active"] == true
-            && shell["isHost"] == true
+            && shell["is_host"] == true
             && header["code"] == HOST_CODE
-            && header["inviteText"]
+            && header["invite_text"]
                 .as_str()
                 .is_some_and(|t| t.contains(HOST_CODE))
-            && members["memberCount"] == 1
-            && rules["chatEnabled"] == true
-            && rules["slowOptions"]
+            && members["member_count"] == 1
+            && rules["chat_enabled"] == true
+            && rules["slow_options"]
                 .as_array()
                 .is_some_and(|a| a.len() == 4)
     })
@@ -81,8 +81,8 @@ async fn chat_room_slices_overlays_and_error_toast() {
         let header = store_slice(&fixture.host, UI_CHAT_ROOM_HEADER_KEY);
         let rules = store_slice(&fixture.host, UI_CHAT_ROOM_RULES_KEY);
         header["public"] == true
-            && header["publicBusy"] == false
-            && rules["imageOptions"]
+            && header["public_busy"] == false
+            && rules["image_options"]
                 .as_array()
                 .is_some_and(|a| a.len() == 2)
     })
@@ -169,7 +169,7 @@ async fn chat_room_track_change_publishes_only_sleeve() {
         .rpc(&cookie, "player.play", json!({ "track": t1 }))
         .await;
     eventually("sleeve reflects first track", || async {
-        store_slice(&fixture.host, UI_CHAT_ROOM_SLEEVE_KEY)["coverRaw"] == art1
+        store_slice(&fixture.host, UI_CHAT_ROOM_SLEEVE_KEY)["cover_raw"] == art1
     })
     .await;
 
@@ -181,7 +181,7 @@ async fn chat_room_track_change_publishes_only_sleeve() {
         .rpc(&cookie, "player.play", json!({ "track": t2 }))
         .await;
     eventually("sleeve reflects second track", || async {
-        store_slice(&fixture.host, UI_CHAT_ROOM_SLEEVE_KEY)["coverRaw"] == art2
+        store_slice(&fixture.host, UI_CHAT_ROOM_SLEEVE_KEY)["cover_raw"] == art2
     })
     .await;
     flush_host(&fixture).await;

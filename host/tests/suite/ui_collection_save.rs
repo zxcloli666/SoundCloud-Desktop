@@ -135,20 +135,20 @@ async fn export_end_toast_appears_with_reveal_action_and_reaches_opener() {
         .store()
         .get(UI_PLAYLIST_SAVE_KEY)
         .unwrap()
-        .value["estimatedBytes"]
+        .value["estimated_bytes"]
         .as_u64()
         .unwrap();
     assert_eq!(uq_bytes, 400 * 32_000);
 
     fixture
-        .rpc(&cookie, "settings.patch", json!({ "streamQuality": "sq" }))
+        .rpc(&cookie, "settings.patch", json!({ "stream_quality": "sq" }))
         .await;
     eventually("size estimate reflects sq quality", || {
         let store = fixture.host.app().store().clone();
         async move {
             store
                 .get(UI_PLAYLIST_SAVE_KEY)
-                .is_some_and(|v| v.value["estimatedBytes"] == 400 * 20_000)
+                .is_some_and(|v| v.value["estimated_bytes"] == 400 * 20_000)
         }
     })
     .await;
@@ -167,8 +167,8 @@ async fn export_end_toast_appears_with_reveal_action_and_reaches_opener() {
         .get(UI_PLAYLIST_SAVE_KEY)
         .unwrap()
         .value;
-    assert_eq!(after_fmt["mp3Supported"], false);
-    assert_eq!(after_fmt["exportFormat"], "m4a");
+    assert_eq!(after_fmt["mp3_supported"], false);
+    assert_eq!(after_fmt["export_format"], "m4a");
 
     let mut watch_rx = fixture.host.app().store().bus().subscribe();
     let seen_active = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -178,8 +178,8 @@ async fn export_end_toast_appears_with_reveal_action_and_reaches_opener() {
             match watch_rx.recv().await {
                 Ok(sc_app::Change::Slice(msg))
                     if msg.key.as_ref() == UI_PLAYLIST_SAVE_KEY
-                        && msg.value["exportActive"] == true
-                        && msg.value["exportBusy"] == false =>
+                        && msg.value["export_active"] == true
+                        && msg.value["export_busy"] == false =>
                 {
                     seen_flag.store(true, std::sync::atomic::Ordering::SeqCst);
                     break;
@@ -207,7 +207,7 @@ async fn export_end_toast_appears_with_reveal_action_and_reaches_opener() {
                     arr.iter().any(|t| {
                         t["key"] == "library.export_done"
                             && t["tone"] == "ok"
-                            && t["actionKey"] == "export_reveal"
+                            && t["action_key"] == "export_reveal"
                             && t["text"] == "Night Drive"
                             && t["badge"] == "M4A"
                             && t["counts"]
@@ -226,7 +226,7 @@ async fn export_end_toast_appears_with_reveal_action_and_reaches_opener() {
         .get(sc_library::EXPORT_KEY)
         .unwrap()
         .value;
-    assert_eq!(export_slice["hasFile"], true);
+    assert_eq!(export_slice["has_file"], true);
     assert!(export_slice.get("firstPath").is_none());
     assert_eq!(
         export_slice["scope"],

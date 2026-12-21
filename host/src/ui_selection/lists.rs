@@ -24,7 +24,7 @@ pub(crate) fn ordered_urns_for_list(store: &Store, list_id: &str) -> Vec<String>
         return read_urns(store, UI_LIBRARY_COLLECTION_KEY, "tracks", "urn");
     }
     if list_id.starts_with("library:history") {
-        return read_urns(store, UI_LIBRARY_COLLECTION_KEY, "history", "trackUrn");
+        return read_urns(store, UI_LIBRARY_COLLECTION_KEY, "history", "track_urn");
     }
     if list_id.starts_with("library:dislikes") {
         return read_urns(store, UI_LIBRARY_COLLECTION_KEY, "tracks", "urn");

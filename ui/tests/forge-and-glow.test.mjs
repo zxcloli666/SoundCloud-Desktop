@@ -28,23 +28,23 @@ test('SoundForgeCard renders reactor pipeline, status pill, and bottom banner', 
   await i18n.ensureLocale('ru');
   setSlice('settings.core', { language: 'ru' });
   setSlice('ui.perf', {
-    perfMode: 'beauty',
+    perf_mode: 'beauty',
     software: false,
     light: false,
     glow: true,
-    blurScale: 1,
-    crateMaxLayers: 5,
-    authStarRatio: 1,
-    trayStockOpacity: 0.55,
+    blur_scale: 1,
+    crate_max_layers: 5,
+    auth_star_ratio: 1,
+    tray_stock_opacity: 0.55,
   });
   setSlice('cache.forge', {
     ffmpeg: 'ready',
     incoming: 0,
-    incomingBytes: 0,
+    incoming_bytes: 0,
     transcoding: 0,
-    transcodingUrns: [],
+    transcoding_urns: [],
     clean: 151,
-    cleanBytes: 501_000_000,
+    clean_bytes: 501_000_000,
   });
 
   const { SoundForgeCard } = await vite.ssrLoadModule('/src/settings/advanced/SoundForgeCard.tsx');
@@ -74,9 +74,9 @@ test('PageGlow stays active in calm mode by default and CoverTint mounts when en
     a: 'rgb(240 76 92)',
     b: 'rgb(244 121 133)',
     c: 'rgb(184 58 70)',
-    coverTint: false,
-    coverA: null,
-    coverB: null,
+    cover_tint: false,
+    cover_a: null,
+    cover_b: null,
   });
 
   const { CoverTint, PageGlow } = await vite.ssrLoadModule('/src/shell/BackgroundLayers.tsx');
@@ -97,9 +97,9 @@ test('PageGlow stays active in calm mode by default and CoverTint mounts when en
     a: 'rgb(240 76 92)',
     b: 'rgb(244 121 133)',
     c: 'rgb(184 58 70)',
-    coverTint: true,
-    coverA: 'rgb(120 80 220)',
-    coverB: 'rgb(220 90 140)',
+    cover_tint: true,
+    cover_a: 'rgb(120 80 220)',
+    cover_b: 'rgb(220 90 140)',
   });
   const quietGlowHtml = renderToStaticMarkup(createElement(PageGlow));
   const tintOnHtml = renderToStaticMarkup(createElement(CoverTint));

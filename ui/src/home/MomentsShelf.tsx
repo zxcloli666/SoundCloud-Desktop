@@ -14,19 +14,19 @@ const FanTile = memo(function FanTile({ urn, tilt }: { urn: string; tilt: number
   const track = useSlice(`track:${urn}`, (tr) => tr);
   const previewing = useSlice('player.preview', (p) => p?.phase === 'playing' && p.urn === urn);
   const cover = imageProxyUrl(track?.artwork_url ?? track?.user.avatar_url, 't300x300');
-  const startMs = track?.highlight?.startMs ?? 0;
+  const startMs = track?.highlight?.start_ms ?? 0;
 
   const onEnter = useCallback(() => {
     if (!track) return;
     void rpc('preview.play', {
       urn,
       kind: 'hover',
-      startMs: track.highlight?.startMs ?? 30_000,
-      endMs: track.highlight ? track.highlight.startMs + track.highlight.lengthMs : null,
-      fadeInMs: 250,
-      crossfadeMs: 200,
-      durationMs: track.duration,
-      storageQuality: null,
+      start_ms: track.highlight?.start_ms ?? 30_000,
+      end_ms: track.highlight ? track.highlight.start_ms + track.highlight.length_ms : null,
+      fade_in_ms: 250,
+      crossfade_ms: 200,
+      duration_ms: track.duration,
+      storage_quality: null,
       quality: null,
     }).catch(() => {});
   }, [track, urn]);
@@ -75,7 +75,7 @@ export const MomentsShelf = memo(function MomentsShelf() {
         <div
           className="hx-fan"
           onMouseLeave={() =>
-            void rpc('preview.stop', { fadeMs: 200, kind: 'hover' }).catch(() => {})
+            void rpc('preview.stop', { fade_ms: 200, kind: 'hover' }).catch(() => {})
           }
         >
           {urns.map((urn, i) => (

@@ -7,13 +7,13 @@ use crate::hotkeys;
 use crate::normalize::{OBS_PORT_MIN, normalize, port_is_valid};
 use crate::types::DesktopSettings;
 
-const WALLHAVEN_KEY_FIELD: &str = "wallhavenApiKey";
-const WALLHAVEN_SET_FIELD: &str = "wallhavenApiKeySet";
+const WALLHAVEN_KEY_FIELD: &str = "wallhaven_api_key";
+const WALLHAVEN_SET_FIELD: &str = "wallhaven_api_key_set";
 
 #[derive(Debug, Default, Clone, Deserialize, TS)]
 #[serde(transparent)]
 #[ts(
-    type = "Partial<Omit<DesktopSettings, \"wallhavenApiKeySet\">> & { wallhavenApiKey?: string }"
+    type = "Partial<Omit<DesktopSettings, \"wallhaven_api_key_set\">> & { wallhaven_api_key?: string }"
 )]
 pub(crate) struct DesktopPatch(pub Map<String, Value>);
 
@@ -23,7 +23,7 @@ pub(crate) struct DesktopResetArgs {
     #[serde(default)]
     #[ts(
         optional,
-        type = "Array<Exclude<keyof DesktopSettings, \"wallhavenApiKeySet\"> | \"wallhavenApiKey\">"
+        type = "Array<Exclude<keyof DesktopSettings, \"wallhaven_api_key_set\"> | \"wallhaven_api_key\">"
     )]
     pub keys: Option<Vec<String>>,
 }
@@ -32,14 +32,14 @@ pub(crate) fn split_wallhaven_patch(
     patch: &mut Map<String, Value>,
 ) -> Result<Option<String>, String> {
     if patch.contains_key(WALLHAVEN_SET_FIELD) {
-        return Err("wallhavenApiKeySet is read-only; set wallhavenApiKey instead".to_owned());
+        return Err("wallhaven_api_key_set is read-only; set wallhaven_api_key instead".to_owned());
     }
     let Some(raw) = patch.remove(WALLHAVEN_KEY_FIELD) else {
         return Ok(None);
     };
     let text = raw
         .as_str()
-        .ok_or_else(|| "wallhavenApiKey must be a string".to_owned())?;
+        .ok_or_else(|| "wallhaven_api_key must be a string".to_owned())?;
     Ok(Some(text.to_owned()))
 }
 
@@ -67,10 +67,10 @@ pub(crate) fn apply_patch(
         return Ok(());
     }
     let mut next = merge_patch(settings, &patch)?;
-    if patch.contains_key("obsPort") && !port_is_valid(next.obs_port) {
-        return Err(format!("obsPort must be {OBS_PORT_MIN}..65535"));
+    if patch.contains_key("obs_port") && !port_is_valid(next.obs_port) {
+        return Err(format!("obs_port must be {OBS_PORT_MIN}..65535"));
     }
-    if patch.contains_key("globalHotkeys") {
+    if patch.contains_key("global_hotkeys") {
         hotkeys::validate_map(&mut next.global_hotkeys)?;
     }
     normalize(&mut next);

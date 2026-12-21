@@ -17,7 +17,7 @@ pub const UI_LIBRARY_BADGE_KEY: &str = "ui.library_badge";
 const MAX_BADGE: usize = 99;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct LibraryBadgeView {
     #[ts(type = "number")]
@@ -26,7 +26,7 @@ pub struct LibraryBadgeView {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 struct ReleaseAnnouncement {
     #[serde(default)]
     urns: Vec<String>,

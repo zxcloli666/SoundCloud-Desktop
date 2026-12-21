@@ -164,7 +164,7 @@ async fn playlist_filter_offline_save_cover_editor_and_delete() {
             .store()
             .get(UI_PLAYLIST_HERO_KEY)
             .unwrap()
-            .value["offlineCopy"],
+            .value["offline_copy"],
         false
     );
     let queued = fixture
@@ -182,7 +182,7 @@ async fn playlist_filter_offline_save_cover_editor_and_delete() {
         &fixture,
         "playlist hero offlineCopy link active",
         UI_PLAYLIST_HERO_KEY,
-        |v| v["offlineCopy"] == true,
+        |v| v["offline_copy"] == true,
     )
     .await;
     let cache = fixture.host.app().state::<Cache>();
@@ -205,7 +205,7 @@ async fn playlist_filter_offline_save_cover_editor_and_delete() {
         &fixture,
         "cover change reported on hero",
         UI_PLAYLIST_HERO_KEY,
-        |v| v["coverChange"]["phase"] == "syncing",
+        |v| v["cover_change"]["phase"] == "syncing",
     )
     .await;
     fixture
@@ -215,7 +215,7 @@ async fn playlist_filter_offline_save_cover_editor_and_delete() {
         &fixture,
         "cover change cleared after drop",
         UI_PLAYLIST_HERO_KEY,
-        |v| v["coverChange"].is_null(),
+        |v| v["cover_change"].is_null(),
     )
     .await;
 

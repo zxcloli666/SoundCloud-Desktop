@@ -28,7 +28,7 @@ export const VerdictIcon = memo(function VerdictIcon({
         </span>
       );
     case 'ok':
-    case 'backupDown':
+    case 'backup_down':
       return (
         <span className="nc-tone-ok">
           <CircleCheckIcon size={size} />
@@ -40,7 +40,7 @@ export const VerdictIcon = memo(function VerdictIcon({
           <TriangleAlertIcon size={size} />
         </span>
       );
-    case 'relayOnly':
+    case 'relay_only':
       return (
         <span className="nc-tone-ok">
           <RadioIcon size={size} />
@@ -58,7 +58,7 @@ export const VerdictIcon = memo(function VerdictIcon({
           <GlobeIcon size={size} />
         </span>
       );
-    case 'dnsFailed':
+    case 'dns_failed':
       return (
         <span className="nc-tone-fail">
           <GlobeIcon size={size} />

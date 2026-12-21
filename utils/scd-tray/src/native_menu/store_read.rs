@@ -56,7 +56,7 @@ impl NativeMenuModel {
             .unwrap_or(Lang::En);
         let logged_in = store
             .get("auth.session")
-            .and_then(|s| s.value.get("loggedIn")?.as_bool())
+            .and_then(|s| s.value.get("logged_in")?.as_bool())
             .unwrap_or(false);
         let offline = store
             .get("api.hosts")
@@ -177,7 +177,7 @@ fn read_update(store: &Store) -> Option<MenuUpdate> {
     let self_update = slice
         .value
         .get("info")
-        .and_then(|i| i.get("selfUpdate")?.as_bool())
+        .and_then(|i| i.get("self_update")?.as_bool())
         .unwrap_or(false);
     Some(MenuUpdate {
         version,
@@ -190,7 +190,7 @@ fn read_quality(store: &Store) -> MenuQuality {
     let Some(slice) = store.get("settings.core") else {
         return MenuQuality::Auto;
     };
-    match slice.value.get("streamQuality").and_then(Value::as_str) {
+    match slice.value.get("stream_quality").and_then(Value::as_str) {
         Some("sq") => MenuQuality::Sq,
         Some("hq") => MenuQuality::Hq,
         Some("uq") => MenuQuality::Uq,

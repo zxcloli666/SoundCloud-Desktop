@@ -58,9 +58,9 @@ async fn offline_slices_collections_search_sort_play_and_clear_cache() {
     assert_eq!(
         (
             head["loading"].as_bool(),
-            head["cachedCount"].as_u64(),
-            head["likedCachedCount"].as_u64(),
-            head["totalBytes"].as_u64()
+            head["cached_count"].as_u64(),
+            head["liked_cached_count"].as_u64(),
+            head["total_bytes"].as_u64()
         ),
         (Some(false), Some(3), Some(1), Some(16_384 + 32_768 + 8_192))
     );
@@ -82,20 +82,20 @@ async fn offline_slices_collections_search_sort_play_and_clear_cache() {
     assert_eq!(
         (
             tb["section"].as_str(),
-            tb["likesCount"].as_u64(),
-            tb["cachedCount"].as_u64(),
-            tb["playlistsCount"].as_u64(),
-            tb["playableCount"].as_u64()
+            tb["likes_count"].as_u64(),
+            tb["cached_count"].as_u64(),
+            tb["playlists_count"].as_u64(),
+            tb["playable_count"].as_u64()
         ),
         (Some("likes"), Some(2), Some(3), Some(1), Some(1))
     );
     let st = slice(&snap, "ui.offline_storage");
     assert_eq!(
         (
-            st["likedBytes"].as_u64(),
-            st["cacheBytes"].as_u64(),
-            st["likedCount"].as_u64(),
-            st["likedCachedCount"].as_u64()
+            st["liked_bytes"].as_u64(),
+            st["cache_bytes"].as_u64(),
+            st["liked_count"].as_u64(),
+            st["liked_cached_count"].as_u64()
         ),
         (Some(16_384 + 8_192), Some(32_768), Some(2), Some(1))
     );
@@ -108,7 +108,7 @@ async fn offline_slices_collections_search_sort_play_and_clear_cache() {
         )
         .await;
     let list = next_slice(&mut socket, "ui.offline_list").await;
-    assert_eq!(list["openScope"], "playlist:p1");
+    assert_eq!(list["open_scope"], "playlist:p1");
     assert_eq!(
         list["items"],
         json!(["soundcloud:tracks:101", "soundcloud:tracks:103"])
@@ -165,8 +165,8 @@ async fn offline_slices_collections_search_sort_play_and_clear_cache() {
         .await;
     loop {
         let s = next_slice(&mut socket, "ui.offline_storage").await;
-        if s["clearing"] == false && s["cacheBytes"] == 0 {
-            assert_eq!(s["fileCount"], 2);
+        if s["clearing"] == false && s["cache_bytes"] == 0 {
+            assert_eq!(s["file_count"], 2);
             break;
         }
     }
@@ -205,7 +205,7 @@ async fn hidden_drawing_skips_offline_publishes_and_recovers_once_on_show() {
         async move {
             app.store()
                 .get("ui.offline_head")
-                .is_some_and(|s| s.value["loading"] == false && s.value["cachedCount"] == 1)
+                .is_some_and(|s| s.value["loading"] == false && s.value["cached_count"] == 1)
         }
     })
     .await;
@@ -252,7 +252,7 @@ async fn hidden_drawing_skips_offline_publishes_and_recovers_once_on_show() {
         async move {
             app.store()
                 .get("ui.offline_head")
-                .is_some_and(|s| s.value["cachedCount"] == 2)
+                .is_some_and(|s| s.value["cached_count"] == 2)
         }
     })
     .await;

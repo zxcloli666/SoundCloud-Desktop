@@ -10,7 +10,7 @@ use crate::rules::{INDEX_MAX_BYTES, ThemeScheme};
 use crate::seams::{FetchError, NetFetcher};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ThemeFile {
     pub path: String,
     pub sha256: String,
@@ -18,7 +18,7 @@ pub struct ThemeFile {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ThemePreview {
     pub path: String,
     pub sha256: String,
@@ -28,7 +28,7 @@ pub struct ThemePreview {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ThemeAuthor {
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -36,7 +36,7 @@ pub struct ThemeAuthor {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CatalogTheme {
     pub id: String,
     pub rev: String,
@@ -46,6 +46,7 @@ pub struct CatalogTheme {
     pub author: ThemeAuthor,
     pub license: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(alias = "minApp")]
     pub min_app: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accent: Option<String>,
@@ -60,25 +61,28 @@ pub struct CatalogTheme {
     pub size: u32,
     pub preview: ThemePreview,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(alias = "miniPreview")]
     pub mini_preview: Option<ThemePreview>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(alias = "miniPreviewGame")]
     pub mini_preview_game: Option<ThemePreview>,
     pub css: ThemeFile,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(alias = "miniPlayer")]
     pub mini_player: Option<ThemeFile>,
     pub assets: Vec<ThemeFile>,
     pub compatible: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct RevokedTheme {
     pub id: String,
     pub hash: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct Catalog {
     pub generated: String,
     pub rev: String,

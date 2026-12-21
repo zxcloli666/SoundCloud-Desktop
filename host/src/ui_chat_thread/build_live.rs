@@ -20,7 +20,7 @@ pub(crate) fn scan_expiring_msgs(store: &Store) -> bool {
     let snap = store.snapshot(&[MSG_FAMILY.to_owned()]);
     snap.slices
         .iter()
-        .any(|s| s.value.get("expiresAt").is_some_and(|v| !v.is_null()))
+        .any(|s| s.value.get("expires_at").is_some_and(|v| !v.is_null()))
 }
 
 fn ceil_secs(ms: i64) -> u32 {
@@ -32,7 +32,7 @@ pub(crate) fn keys_have_expiring(store: &Store, keys: &[String]) -> bool {
         k.starts_with(MSG_FAMILY)
             && store
                 .get(k)
-                .is_some_and(|s| s.value.get("expiresAt").is_some_and(|v| !v.is_null()))
+                .is_some_and(|s| s.value.get("expires_at").is_some_and(|v| !v.is_null()))
     })
 }
 

@@ -224,15 +224,15 @@ async fn second_instance_no_custom_css_triggers_safe_mode_and_relaunch_notice() 
         loop {
             if let Ok(Change::Event(ev)) = bus.recv().await
                 && ev.name.as_ref() == NOTICE_EVENT
-                && ev.payload["kind"] == "safeModeRelaunch"
+                && ev.payload["kind"] == "safe_mode_relaunch"
             {
                 return (*ev.payload).clone();
             }
         }
     })
     .await
-    .expect("safeModeRelaunch notice never arrived");
-    assert_eq!(notice["kind"], "safeModeRelaunch");
+    .expect("safe_mode_relaunch notice never arrived");
+    assert_eq!(notice["kind"], "safe_mode_relaunch");
     assert!(primary.themes.custom_css().suppressed);
     assert_eq!(primary.themes.active().id, None);
     primary.themes.shutdown();

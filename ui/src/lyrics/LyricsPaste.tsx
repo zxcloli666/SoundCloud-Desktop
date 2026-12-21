@@ -56,7 +56,7 @@ export const LyricsPasteTab = memo(function LyricsPasteTab({
   };
 
   const save = () => {
-    if (!check?.canSave || saving) return;
+    if (!check?.can_save || saving) return;
     void rpc('ui.lyrics_editor_paste', { urn, text }).catch(() => {});
   };
 
@@ -80,15 +80,15 @@ export const LyricsPasteTab = memo(function LyricsPasteTab({
         <div className="ly-attach__status">
           {failed ? (
             <span className="ly-attach__err">{t('lySaveRefused')}</span>
-          ) : check?.tooLong ? (
+          ) : check?.too_long ? (
             <span className="ly-attach__err">{t('trLyricsPasteTooLong')}</span>
-          ) : check?.badLine != null ? (
+          ) : check?.bad_line != null ? (
             <button
               type="button"
               className="ly-attach__bad"
-              onClick={() => jumpToLine(check.badLine as number)}
+              onClick={() => jumpToLine(check.bad_line as number)}
             >
-              {t('trLyricsPasteBadLine', { line: check.badLine + 1 })}
+              {t('trLyricsPasteBadLine', { line: check.bad_line + 1 })}
             </button>
           ) : check && check.lines > 0 ? (
             <span className="ly-attach__hint">
@@ -101,7 +101,7 @@ export const LyricsPasteTab = memo(function LyricsPasteTab({
           <Button variant="ghost" size="sm" onClick={onCancel}>
             {t('cancel')}
           </Button>
-          <Button variant="primary" size="sm" disabled={!check?.canSave || saving} onClick={save}>
+          <Button variant="primary" size="sm" disabled={!check?.can_save || saving} onClick={save}>
             {saving ? t('plSaving') : t('plSave')}
           </Button>
         </div>

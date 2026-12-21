@@ -22,15 +22,15 @@ const LB_ERROR_KEYS: Record<ScrobbleTokenError, MessageKey> = {
 export const LastfmTile = memo(function LastfmTile() {
   const t = useT();
   const lastfm = useSlice('scrobble.state', (s) => s?.lastfm ?? null);
-  const auth = useSlice('scrobble.state', (s) => s?.lastfmAuth ?? { phase: 'idle' as const });
-  const busy = useSlice('ui.settings_actions', (a) => a?.scrobbleLfmBusy ?? false);
+  const auth = useSlice('scrobble.state', (s) => s?.lastfm_auth ?? { phase: 'idle' as const });
+  const busy = useSlice('ui.settings_actions', (a) => a?.scrobble_lfm_busy ?? false);
   const authPhaseRef = useRef(auth.phase);
   authPhaseRef.current = auth.phase;
 
   useEffect(() => {
     const onFocus = () => {
       if (authPhaseRef.current === 'waiting') {
-        void rpc('ui.settings_scrobble_action', { action: 'lastfmFinish' }).catch(() => {});
+        void rpc('ui.settings_scrobble_action', { action: 'lastfm_finish' }).catch(() => {});
       }
     };
     window.addEventListener('focus', onFocus);
@@ -41,21 +41,21 @@ export const LastfmTile = memo(function LastfmTile() {
 
   const startAuth = () => {
     if (busy) return;
-    void rpc('ui.settings_scrobble_action', { action: 'lastfmStart' }).catch(() => {});
+    void rpc('ui.settings_scrobble_action', { action: 'lastfm_start' }).catch(() => {});
   };
 
   const finishAuth = () => {
     if (busy) return;
-    void rpc('ui.settings_scrobble_action', { action: 'lastfmFinish' }).catch(() => {});
+    void rpc('ui.settings_scrobble_action', { action: 'lastfm_finish' }).catch(() => {});
   };
 
   const cancelAuth = () => {
-    void rpc('ui.settings_scrobble_action', { action: 'lastfmCancel' }).catch(() => {});
+    void rpc('ui.settings_scrobble_action', { action: 'lastfm_cancel' }).catch(() => {});
   };
 
   const disconnect = () => {
     if (busy) return;
-    void rpc('ui.settings_scrobble_action', { action: 'disconnectLastfm' }).catch(() => {});
+    void rpc('ui.settings_scrobble_action', { action: 'disconnect_lastfm' }).catch(() => {});
   };
 
   return (
@@ -153,8 +153,8 @@ export const ListenbrainzTile = memo(function ListenbrainzTile() {
   const t = useT();
   const lb = useSlice('scrobble.state', (s) => s?.listenbrainz ?? null);
   const [token, setToken] = useState('');
-  const busy = useSlice('ui.settings_actions', (a) => a?.scrobbleLbConnecting ?? false);
-  const errKind = useSlice('ui.settings_actions', (a) => a?.scrobbleLbError ?? null);
+  const busy = useSlice('ui.settings_actions', (a) => a?.scrobble_lb_connecting ?? false);
+  const errKind = useSlice('ui.settings_actions', (a) => a?.scrobble_lb_error ?? null);
   const errKey = errKind ? LB_ERROR_KEYS[errKind] : null;
   const profile = lb?.profile ?? null;
 
@@ -170,7 +170,7 @@ export const ListenbrainzTile = memo(function ListenbrainzTile() {
 
   const disconnect = () => {
     if (busy) return;
-    void rpc('ui.settings_scrobble_action', { action: 'disconnectListenbrainz' }).catch(() => {});
+    void rpc('ui.settings_scrobble_action', { action: 'disconnect_listenbrainz' }).catch(() => {});
   };
 
   return (

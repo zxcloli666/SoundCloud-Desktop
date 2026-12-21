@@ -5,8 +5,8 @@ use ts_rs::TS;
 pub const UI_DISCOVER_CHARTS_KEY: &str = "ui.discover_charts";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
+#[ts(rename_all = "snake_case")]
 pub struct DiscoverChartItemView {
     pub rank: u16,
     pub prev_rank: Option<u16>,
@@ -27,8 +27,8 @@ pub struct DiscoverChartItemView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
+#[ts(rename_all = "snake_case")]
 pub struct DiscoverChartsView {
     pub window: DiscoverChartWindow,
     pub loading: bool,

@@ -167,8 +167,8 @@ async fn library_badge_and_release_toasts_track_unheard_and_navigation() {
         v.as_array().is_some_and(|a| {
             a.iter().any(|t| {
                 t["key"] == "notice.library.releasesReady"
-                    && t["actionRoute"] == "/library"
-                    && t["actionKey"] == "releases_open"
+                    && t["action_route"] == "/library"
+                    && t["action_key"] == "releases_open"
             })
         })
     })
@@ -201,8 +201,8 @@ async fn library_badge_and_release_toasts_track_unheard_and_navigation() {
             a.iter().any(|t| {
                 t["key"] == "notice.library.releasesReady"
                     && t["text"].as_str().is_some_and(|s| s.contains("Lorn"))
-                    && t["actionRoute"] == "/library"
-                    && t["actionKey"] == "releases_open"
+                    && t["action_route"] == "/library"
+                    && t["action_key"] == "releases_open"
             })
         })
     })
@@ -242,5 +242,5 @@ async fn library_badge_and_release_toasts_track_unheard_and_navigation() {
     )
     .await;
     assert_eq!(route["page"], "library");
-    assert!(route["settingsSection"].is_null());
+    assert!(route["settings_section"].is_null());
 }

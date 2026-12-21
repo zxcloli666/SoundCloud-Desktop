@@ -24,15 +24,18 @@ export const PublicUserMenuItems = memo(function PublicUserMenuItems({
   const lang = useLang();
   const publicState = useSlice('chat.public', (p) => p);
   const members = useSlice(`chat_members:${convId}`, (m) => m);
-  const muteOptions = useSlice('ui.chat_thread_modals', (m) => m?.publicMuteOptions ?? EMPTY_NUMS);
+  const muteOptions = useSlice(
+    'ui.chat_thread_modals',
+    (m) => m?.public_mute_options ?? EMPTY_NUMS,
+  );
   const sanction = publicState?.sanctions[userId];
   const isOwner = publicState?.role === 'owner';
-  const targetIsMod = members?.list.find((m) => m.userId === userId)?.role === 'admin';
+  const targetIsMod = members?.list.find((m) => m.user_id === userId)?.role === 'admin';
 
   return (
     <>
       <MenuSeparator />
-      {sanction?.mutedUntil ? (
+      {sanction?.muted_until ? (
         <button
           type="button"
           role="menuitem"
@@ -41,7 +44,7 @@ export const PublicUserMenuItems = memo(function PublicUserMenuItems({
             onRun(
               () =>
                 void rpc('ui.chat_public_quick_moderate', {
-                  userId,
+                  user_id: userId,
                   name: authorName,
                   action: { kind: 'unmute' },
                 }),
@@ -65,7 +68,7 @@ export const PublicUserMenuItems = memo(function PublicUserMenuItems({
                 () =>
                   void rpc('ui.chat_public_sanction_open', {
                     conv: convId,
-                    userId,
+                    user_id: userId,
                     name: authorName,
                     avatar,
                     kind: 'mute',
@@ -92,7 +95,7 @@ export const PublicUserMenuItems = memo(function PublicUserMenuItems({
             onRun(
               () =>
                 void rpc('ui.chat_public_quick_moderate', {
-                  userId,
+                  user_id: userId,
                   name: authorName,
                   action: { kind: 'unban' },
                 }),
@@ -114,7 +117,7 @@ export const PublicUserMenuItems = memo(function PublicUserMenuItems({
               () =>
                 void rpc('ui.chat_public_sanction_open', {
                   conv: convId,
-                  userId,
+                  user_id: userId,
                   name: authorName,
                   avatar,
                   kind: 'ban',
@@ -138,7 +141,7 @@ export const PublicUserMenuItems = memo(function PublicUserMenuItems({
             onRun(
               () =>
                 void rpc('ui.chat_public_quick_moderate', {
-                  userId,
+                  user_id: userId,
                   name: authorName,
                   action: { kind: 'moderator', on: !targetIsMod },
                 }),

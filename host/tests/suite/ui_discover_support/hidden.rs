@@ -44,10 +44,11 @@ pub async fn assert_discover_hidden_gating() {
     common::eventually("discover loaded", || {
         let s = store.clone();
         async move {
-            s.get(UI_DISCOVER_ATLAS_KEY)
-                .is_some_and(|v| v.value["artistsCount"] == 1200 && v.value["canPlayWave"] == true)
-                && s.get(UI_DISCOVER_TERRITORY_KEY)
-                    .is_some_and(|v| v.value["items"].as_array().is_some_and(|a| !a.is_empty()))
+            s.get(UI_DISCOVER_ATLAS_KEY).is_some_and(|v| {
+                v.value["artists_count"] == 1200 && v.value["can_play_wave"] == true
+            }) && s
+                .get(UI_DISCOVER_TERRITORY_KEY)
+                .is_some_and(|v| v.value["items"].as_array().is_some_and(|a| !a.is_empty()))
                 && s.get(UI_DISCOVER_FEATURED_KEY)
                     .is_some_and(|v| v.value["item"]["title"] == "Glass Meridian")
                 && s.get(UI_DISCOVER_STATIONS_KEY)
@@ -138,7 +139,7 @@ pub async fn assert_discover_hidden_gating() {
         let s = store.clone();
         async move {
             s.get(UI_DISCOVER_ATLAS_KEY)
-                .is_some_and(|v| v.value["artistsCount"] == 1202)
+                .is_some_and(|v| v.value["artists_count"] == 1202)
                 && s.get(UI_DISCOVER_TERRITORY_KEY)
                     .is_some_and(|v| v.value["items"][0]["title"] == "Amb 1 v2")
                 && s.get(UI_DISCOVER_FEATURED_KEY)

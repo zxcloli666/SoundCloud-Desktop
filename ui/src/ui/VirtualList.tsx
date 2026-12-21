@@ -28,7 +28,7 @@ function savedOffset(useMainScroll: boolean): number {
   if (pathname === '/') return 0;
   const saved = store.get('ui.scroll') as UiScroll | undefined;
   if (!saved || saved.pathname !== pathname) return 0;
-  const raw = useMainScroll ? saved.pageTop : saved.listTop;
+  const raw = useMainScroll ? saved.page_top : saved.list_top;
   return Number.isFinite(raw) && raw > 0 ? Math.round(raw) : 0;
 }
 

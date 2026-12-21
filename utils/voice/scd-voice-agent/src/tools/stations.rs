@@ -30,11 +30,11 @@ impl Args for StationArgs {
 
 fn cluster_of(station: &str) -> &'static str {
     match station {
-        "same_vibe" => "sameVibe",
-        "deep_cuts" => "deepCuts",
+        "same_vibe" => "same_vibe",
+        "deep_cuts" => "deep_cuts",
         "adjacent" => "adjacent",
-        "top_artists" => "topArtists",
-        "fresh_drops" => "freshDrops",
+        "top_artists" => "top_artists",
+        "fresh_drops" => "fresh_drops",
         _ => "wave",
     }
 }
@@ -78,7 +78,7 @@ impl Tool for PlayStationTool {
     fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
         let (parsed, args) = parse_args::<StationArgs>(raw)?;
         let cluster = cluster_of(&parsed.station);
-        let key = json!({ "list": "homeWave" });
+        let key = json!({ "list": "home_wave" });
         let Some(slice_key) = invoke(env.port, "library.open", json!({ "key": key }))
             .ok()
             .and_then(|v| v.as_str().map(str::to_owned))

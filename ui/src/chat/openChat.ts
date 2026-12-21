@@ -54,7 +54,7 @@ export type DockMode = 'hidden' | 'docked' | 'overlay';
 
 export function useDockMode(): DockMode {
   const shown = useSlice('ui.chat_shell', (s) => s?.shown ?? false);
-  const open = useSlice('ui.chat_dock', (d) => d?.dockOpen ?? false);
+  const open = useSlice('ui.chat_dock', (d) => d?.dock_open ?? false);
   const onPage = useOnChatsPage();
   const wide = useViewportWidth() >= DOCK_OVERLAY_BELOW;
   if (!shown || !open || onPage) return 'hidden';
@@ -63,7 +63,7 @@ export function useDockMode(): DockMode {
 
 export function useChatDockWidth(): number {
   const mode = useDockMode();
-  const width = useSlice('ui.chat_dock', (d) => d?.dockWidth ?? DOCK_DEFAULT);
+  const width = useSlice('ui.chat_dock', (d) => d?.dock_width ?? DOCK_DEFAULT);
   return mode === 'docked' ? width : 0;
 }
 

@@ -24,7 +24,7 @@ pub enum VoiceNoticeKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceNotice {
     pub kind: VoiceNoticeKind,
 }

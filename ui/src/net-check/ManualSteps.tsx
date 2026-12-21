@@ -11,7 +11,7 @@ export const ManualSteps = memo(function ManualSteps() {
   return (
     <div className="nc-manual">
       <div className="nc-manual__title">{t('ncManualTitle')}</div>
-      <p className="nc-manual__desc">{t(manual.osWindows ? 'ncManualWindows' : 'ncManualUnix')}</p>
+      <p className="nc-manual__desc">{t(manual.os_windows ? 'ncManualWindows' : 'ncManualUnix')}</p>
       <div className="nc-manual__steps">
         {manual.steps.map((step, index) => (
           <CopyLine

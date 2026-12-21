@@ -15,26 +15,26 @@ import {
 import './UploadStatus.css';
 
 const PROBLEM_KEY: Record<UploadProblem, MessageKey> = {
-  tooLarge: 'upErrTooLarge',
+  too_large: 'upErrTooLarge',
   format: 'upErrFormat',
   artwork: 'upErrArtwork',
-  inProgress: 'upErrInProgress',
+  in_progress: 'upErrInProgress',
   busy: 'upErrBusy',
   invalid: 'upErrInvalid',
-  signIn: 'upErrSignIn',
-  fileUnreadable: 'upErrFileUnreadable',
-  artworkTooLarge: 'upErrArtworkTooLarge',
+  sign_in: 'upErrSignIn',
+  file_unreadable: 'upErrFileUnreadable',
+  artwork_too_large: 'upErrArtworkTooLarge',
   network: 'upErrNetwork',
-  networkAfterSend: 'upErrNetworkAfterSend',
-  soundcloudDownFor: 'upErrSoundcloudDownFor',
-  soundcloudDown: 'upErrSoundcloudDown',
+  network_after_send: 'upErrNetworkAfterSend',
+  soundcloud_down_for: 'upErrSoundcloudDownFor',
+  soundcloud_down: 'upErrSoundcloudDown',
   session: 'upErrSession',
   rejected: 'upErrRejected',
   failed: 'upErrFailed',
 };
 
 const ACTION_LABEL: Record<UploadAction, MessageKey> = {
-  signIn: 'syncSignIn',
+  sign_in: 'syncSignIn',
   retry: 'retry',
   restart: 'upTryAgain',
 };
@@ -126,7 +126,7 @@ const UploadFinished = memo(function UploadFinished({
 }) {
   const t = useT();
   const title = useSlice(`upload:${id}`, (u) => u?.title ?? '');
-  const trackUrn = useSlice(`upload:${id}`, (u) => u?.trackUrn ?? null);
+  const trackUrn = useSlice(`upload:${id}`, (u) => u?.track_urn ?? null);
 
   return (
     <div className="up-done">
@@ -172,14 +172,14 @@ const UploadFailed = memo(function UploadFailed({
   const problem = useSlice(`upload:${id}`, (u) => u?.problem ?? 'failed');
   const action = useSlice(`upload:${id}`, (u) => u?.action ?? 'restart');
   const reason = useSlice(`upload:${id}`, (u) => u?.reason ?? null);
-  const retryAfter = useSlice(`upload:${id}`, (u) => u?.retryAfter ?? 0);
-  const signedIn = useSlice('ui.upload_dialog', (d) => d?.signedInAfterFailure ?? false);
+  const retryAfter = useSlice(`upload:${id}`, (u) => u?.retry_after ?? 0);
+  const signedIn = useSlice('ui.upload_dialog', (d) => d?.signed_in_after_failure ?? false);
 
-  const primary: UploadAction = signedIn && action === 'signIn' ? 'retry' : action;
+  const primary: UploadAction = signedIn && action === 'sign_in' ? 'retry' : action;
   const minutes = Math.max(1, Math.ceil((retryAfter ?? 0) / 60));
 
   const runPrimary = () => {
-    if (primary === 'signIn') {
+    if (primary === 'sign_in') {
       onClose();
       void rpc('login.start', { plain: false, sealed_only: false }).catch(() => {});
     } else if (primary === 'retry') {
@@ -197,11 +197,11 @@ const UploadFailed = memo(function UploadFailed({
         </span>
         <div className="up-alert__body">
           <p className="up-alert__msg">
-            {t(signedIn && action === 'signIn' ? 'upErrSignedIn' : PROBLEM_KEY[problem], {
+            {t(signedIn && action === 'sign_in' ? 'upErrSignedIn' : PROBLEM_KEY[problem], {
               minutes,
             })}
           </p>
-          {reason && !(signedIn && action === 'signIn') && (
+          {reason && !(signedIn && action === 'sign_in') && (
             <p className="up-alert__reason">{reason}</p>
           )}
         </div>
@@ -225,7 +225,7 @@ const UploadFailed = memo(function UploadFailed({
           size="md"
           onClick={runPrimary}
           icon={
-            primary === 'signIn' ? (
+            primary === 'sign_in' ? (
               <LockIcon size={13} />
             ) : primary === 'retry' ? (
               <RotateCcwIcon size={13} />

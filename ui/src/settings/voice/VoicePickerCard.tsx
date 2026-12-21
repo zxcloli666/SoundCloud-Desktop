@@ -66,7 +66,7 @@ export const VoicePickerCard = memo(function VoicePickerCard() {
       title={t('vsVoiceTitle')}
       icon={<MessageCircleIcon size={17} />}
       action={
-        data.serverLocked ? (
+        data.server_locked ? (
           <VoicePill tone="accent">
             <CloudIcon size={11} />
             {t('vsVoiceServerHint')}
@@ -76,7 +76,7 @@ export const VoicePickerCard = memo(function VoicePickerCard() {
     >
       <div role="radiogroup" aria-label={t('vsVoiceTitle')} className="vs-voices-grid">
         {data.voices.map((tile) => {
-          const locked = data.serverLocked && !tile.hasServer;
+          const locked = data.server_locked && !tile.has_server;
           return (
             <VoiceTile
               key={tile.id}
@@ -125,7 +125,7 @@ export const VoicePickerCard = memo(function VoicePickerCard() {
           title={t('vsVoiceSpeakOn')}
         >
           <SettingsSegmented<VoiceSpeakMode>
-            value={data.speakMode}
+            value={data.speak_mode}
             options={[
               { id: 'with_music', label: t('vsVoiceSpeakWithMusic') },
               { id: 'device', label: t('vsVoiceSpeakDevice') },
@@ -133,7 +133,7 @@ export const VoicePickerCard = memo(function VoicePickerCard() {
             ]}
             onChange={(mode) => void rpc('ui.voice_set_speak_mode', { mode }).catch(() => {})}
           />
-          {data.speakMode === 'device' && data.outputs.length > 0 && (
+          {data.speak_mode === 'device' && data.outputs.length > 0 && (
             <div className="vs-outputs">
               {data.outputs.map((out) => (
                 <button

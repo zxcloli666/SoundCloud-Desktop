@@ -37,13 +37,13 @@ export const ThemeDetails = memo(function ThemeDetails({
 
   if (!item) return null;
   const miniNormal =
-    item.miniPreviewUrl && miniFailedUrl !== item.miniPreviewUrl ? item.miniPreviewUrl : null;
+    item.mini_preview_url && miniFailedUrl !== item.mini_preview_url ? item.mini_preview_url : null;
   const miniGame =
-    item.miniPreviewGameUrl && miniGameFailedUrl !== item.miniPreviewGameUrl
-      ? item.miniPreviewGameUrl
+    item.mini_preview_game_url && miniGameFailedUrl !== item.mini_preview_game_url
+      ? item.mini_preview_game_url
       : null;
-  const canApply = !busy && item.canApply;
-  const shownVersion = item.installedVersion ?? item.version;
+  const canApply = !busy && item.can_apply;
+  const shownVersion = item.installed_version ?? item.version;
 
   const onApply = () => {
     onClose();
@@ -61,7 +61,7 @@ export const ThemeDetails = memo(function ThemeDetails({
     >
       <div className="ap-modal-hero">
         <SafeImg
-          src={item.previewUrl}
+          src={item.preview_url}
           alt=""
           decoding="async"
           fallback={
@@ -87,7 +87,7 @@ export const ThemeDetails = memo(function ThemeDetails({
             <h3 className="ap-modal-title">{item.name}</h3>
             <div className="ap-modal-meta">
               <span>v{shownVersion}</span>
-              {item.authorName && <span>{item.authorName}</span>}
+              {item.author_name && <span>{item.author_name}</span>}
               {item.size > 0 && <span>{formatBytes(item.size)}</span>}
               {item.accent && (
                 <span
@@ -103,8 +103,8 @@ export const ThemeDetails = memo(function ThemeDetails({
                   style={{ background: item.background }}
                 />
               )}
-              {item.fontFamily && (
-                <span style={{ fontFamily: item.fontFamily, color: 'rgb(var(--ink) / 0.72)' }}>
+              {item.font_family && (
+                <span style={{ fontFamily: item.font_family, color: 'rgb(var(--ink) / 0.72)' }}>
                   Aa
                 </span>
               )}
@@ -164,15 +164,15 @@ export const ThemeDetails = memo(function ThemeDetails({
           </div>
         )}
 
-        {item.inCatalog && !item.compatible && (
-          <p className="ap-warn-text">{t('apThemesNeedsApp', { version: item.minApp ?? '' })}</p>
+        {item.in_catalog && !item.compatible && (
+          <p className="ap-warn-text">{t('apThemesNeedsApp', { version: item.min_app ?? '' })}</p>
         )}
 
-        {item.isBroken && <p className="ap-bad-text">{t('apThemesBroken')}</p>}
+        {item.is_broken && <p className="ap-bad-text">{t('apThemesBroken')}</p>}
 
         {item.installed && (
           <div className="ap-modal-foot">
-            {item.hasUpdate && (
+            {item.has_update && (
               <SettingsButton
                 icon={<ArrowUpIcon size={13} />}
                 label={t('apThemesUpdate')}
@@ -180,7 +180,7 @@ export const ThemeDetails = memo(function ThemeDetails({
                 onClick={() => void rpc('themes.update', { id: item.id }).catch(() => {})}
               />
             )}
-            {item.canRollback && (
+            {item.can_rollback && (
               <SettingsButton
                 icon={<RotateCcwIcon size={13} />}
                 label={t('apThemesRollback')}

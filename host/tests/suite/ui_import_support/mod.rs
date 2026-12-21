@@ -130,8 +130,8 @@ pub async fn wait_upload_phase(fixture: &Fixture, id: &str, expected: UploadPhas
 pub fn normalized_upload_dialog(value: &Value) -> Value {
     json!({
         "open": value["open"],
-        "hasActive": value["activeId"].is_string(),
-        "signedInAfterFailure": value["signedInAfterFailure"],
+        "hasActive": value["active_id"].is_string(),
+        "signedInAfterFailure": value["signed_in_after_failure"],
     })
 }
 

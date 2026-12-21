@@ -118,7 +118,7 @@ export const LikesSortMenu = memo(function LikesSortMenu({
         setOpenAtSort(null);
         return;
       }
-      void rpc('settings.patch', { likesSort: next }).catch(() => {
+      void rpc('settings.patch', { likes_sort: next }).catch(() => {
         setOpenAtSort(null);
       });
     },

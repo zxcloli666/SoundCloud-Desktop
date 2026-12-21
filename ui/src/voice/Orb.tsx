@@ -26,7 +26,7 @@ export const Orb = memo(function Orb({
   label: string;
   onClick?: () => void;
 }) {
-  const perf = useSlice('settings.desktop', (s) => s?.perfMode ?? 'beauty');
+  const perf = useSlice('settings.desktop', (s) => s?.perf_mode ?? 'beauty');
   const rootRef = useRef<HTMLDivElement>(null);
   useLevelDrive(rootRef, input, mode === 'listening');
 

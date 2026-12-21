@@ -36,17 +36,17 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
   const t = useT();
   const closeParent = useRoomPopoverClose();
   const view = useSlice('ui.chat_room_cover', (c) => c);
-  const [draftUrl, setDraftUrl] = useState<string | null>(view?.currentUrl ?? null);
-  const [draftAccent, setDraftAccent] = useState<number>(view?.currentAccent ?? 0);
+  const [draftUrl, setDraftUrl] = useState<string | null>(view?.current_url ?? null);
+  const [draftAccent, setDraftAccent] = useState<number>(view?.current_accent ?? 0);
   const [brokenPreview, setBrokenPreview] = useState<string | null>(null);
 
   if (!view?.open) return null;
 
   const chosen = view.choices.find((c) => c.url === draftUrl) ?? null;
-  const previewSrc = imageProxyUrl(draftUrl ?? view.trackCoverRaw, 't200x200');
+  const previewSrc = imageProxyUrl(draftUrl ?? view.track_cover_raw, 't200x200');
   const accentHex = draftUrl ? accentColor(draftAccent) : null;
   const changed =
-    draftUrl !== null && (draftUrl !== view.currentUrl || draftAccent !== view.currentAccent);
+    draftUrl !== null && (draftUrl !== view.current_url || draftAccent !== view.current_accent);
 
   const apply = () => {
     if (!draftUrl) return;
@@ -82,7 +82,7 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
           <div className="ch-rm-cp__prev-meta">
             <p className="ch-rm-cp__prev-title">
               <span>{t('chRmPerksCoverTitle')}</span>
-              {view.starState !== 'star' && (
+              {view.star_state !== 'star' && (
                 <span className="ch-rm-star-mark">
                   <StarIcon size={9} filled />
                 </span>
@@ -185,23 +185,23 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
         })}
       </div>
 
-      {view.errorCode && (
+      {view.error_code && (
         <div role="alert" className="ch-rm-cp__err">
           <AlertCircleIcon size={13} />
-          <span className="ch-rm-cp__err-txt">{t(coverIssueKey(view.errorCode))}</span>
-          {view.errorCode === 'invalid' ? (
+          <span className="ch-rm-cp__err-txt">{t(coverIssueKey(view.error_code))}</span>
+          {view.error_code === 'invalid' ? (
             <button type="button" className="ch-rm-cp__pill" onClick={() => setDraftUrl(null)}>
               {t('chRmPerksCoverPickOther')}
             </button>
-          ) : view.errorCode !== 'room_star_required' && view.errorCode !== 'star_required' ? (
+          ) : view.error_code !== 'room_star_required' && view.error_code !== 'star_required' ? (
             <button
               type="button"
-              disabled={view.waitS > 0}
+              disabled={view.wait_s > 0}
               className="ch-rm-cp__pill"
               onClick={apply}
             >
-              {view.waitS > 0
-                ? t('chRmPerksCoverWait', { value: view.waitS })
+              {view.wait_s > 0
+                ? t('chRmPerksCoverWait', { value: view.wait_s })
                 : t('chRmPerksCoverRetry')}
             </button>
           ) : null}
@@ -209,7 +209,7 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
       )}
 
       <div className="ch-rm-cp__foot">
-        {view.starState === 'star' && view.currentUrl && (
+        {view.star_state === 'star' && view.current_url && (
           <button
             type="button"
             disabled={view.saving !== null}
@@ -225,10 +225,10 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
           </button>
         )}
         <span className="ch-rm-cp__spacer" />
-        {view.starState === 'star' ? (
+        {view.star_state === 'star' ? (
           <button
             type="button"
-            disabled={!changed || view.saving !== null || view.waitS > 0}
+            disabled={!changed || view.saving !== null || view.wait_s > 0}
             onClick={apply}
             className="ch-rm-cp__apply"
             style={{

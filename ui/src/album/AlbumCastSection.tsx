@@ -43,7 +43,7 @@ export const AlbumCastSection = memo(function AlbumCastSection() {
                   className="alb-cast__card"
                   onClick={() => navigate(`/artist/${encodeURIComponent(artist.id)}`)}
                 >
-                  <Avatar src={artist.avatarRaw} alt={artist.name} size={26} />
+                  <Avatar src={artist.avatar_raw} alt={artist.name} size={26} />
                   <span className="alb-cast__name">{artist.name}</span>
                 </button>
               ))}

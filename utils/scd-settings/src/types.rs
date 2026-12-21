@@ -23,68 +23,127 @@ pub const DEFAULT_DECK_COVER_OPACITY: f64 = 1.0;
 pub const OBS_TEMPLATE: &str = "{artist} - {title}";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct DesktopSettings {
     pub scheme: Scheme,
+    #[serde(alias = "accentColor")]
     pub accent_color: String,
+    #[serde(alias = "bgPrimary")]
     pub bg_primary: String,
+    #[serde(alias = "themePreset")]
     pub theme_preset: ThemePreset,
+    #[serde(alias = "coverTint")]
     pub cover_tint: bool,
+    #[serde(alias = "coverAccent")]
     pub cover_accent: bool,
+    #[serde(alias = "liveBackground")]
     pub live_background: bool,
+    #[serde(alias = "customCss")]
     pub custom_css: String,
+    #[serde(alias = "customCssEnabled")]
     pub custom_css_enabled: bool,
+    #[serde(alias = "perfMode")]
     pub perf_mode: PerfMode,
+    #[serde(alias = "perfModeUserSet")]
     pub perf_mode_user_set: bool,
+    #[serde(alias = "perfProbed")]
     pub perf_probed: bool,
+    #[serde(alias = "backgroundImage")]
     pub background_image: String,
+    #[serde(alias = "backgroundOpacity")]
     pub background_opacity: f64,
+    #[serde(alias = "backgroundDim")]
     pub background_dim: f64,
+    #[serde(alias = "backgroundBlur")]
     pub background_blur: u8,
+    #[serde(alias = "wallpaperRotation")]
     pub wallpaper_rotation: bool,
+    #[serde(alias = "wallpaperRotationNames")]
     pub wallpaper_rotation_names: Vec<String>,
+    #[serde(alias = "wallpaperRotationMinutes")]
     pub wallpaper_rotation_minutes: u16,
+    #[serde(alias = "wallpaperRotationOrder")]
     pub wallpaper_rotation_order: WallpaperRotationOrder,
+    #[serde(alias = "wallhavenApiKeySet")]
     pub wallhaven_api_key_set: bool,
+    #[serde(alias = "sidebarCollapsed")]
     pub sidebar_collapsed: bool,
+    #[serde(alias = "startupPage")]
     pub startup_page: StartupPage,
+    #[serde(alias = "closeAction")]
     pub close_action: CloseAction,
+    #[serde(alias = "uiScale")]
     pub ui_scale: u16,
+    #[serde(alias = "miniPlayerOpacity")]
     pub mini_player_opacity: Option<f64>,
+    #[serde(alias = "miniPlayerSolid")]
     pub mini_player_solid: bool,
+    #[serde(alias = "miniPlayerMode")]
     pub mini_player_mode: MiniPlayerMode,
+    #[serde(alias = "miniPlayerGameLook")]
     pub mini_player_game_look: MiniPlayerGameLook,
+    #[serde(alias = "miniPlayerGameAnimations")]
     pub mini_player_game_animations: bool,
+    #[serde(alias = "trackColumns")]
     pub track_columns: TrackColumns,
+    #[serde(alias = "pinnedPlaylists")]
     pub pinned_playlists: Vec<PinnedPlaylist>,
+    #[serde(alias = "pinnedArtists")]
     pub pinned_artists: Vec<PinnedArtist>,
+    #[serde(alias = "interfaceFont")]
     pub interface_font: InterfaceFont,
+    #[serde(alias = "customFontName")]
     pub custom_font_name: String,
+    #[serde(alias = "customFontFile")]
     pub custom_font_file: String,
     pub layouts: Layouts,
+    #[serde(alias = "playerSeekStyle")]
     pub player_seek_style: PlayerSeekStyle,
+    #[serde(alias = "deckCoverOpacity")]
     pub deck_cover_opacity: f64,
+    #[serde(alias = "homeShelfTab")]
     pub home_shelf_tab: HomeShelfTab,
+    #[serde(alias = "homeShelfOpen")]
     pub home_shelf_open: bool,
+    #[serde(alias = "homeAside")]
     pub home_aside: HomeAside,
+    #[serde(alias = "artistWaveCollapsed")]
     pub artist_wave_collapsed: bool,
+    #[serde(alias = "shareListeningActivity")]
     pub share_listening_activity: bool,
+    #[serde(alias = "globalHotkeysEnabled")]
     pub global_hotkeys_enabled: bool,
+    #[serde(alias = "globalHotkeys")]
     pub global_hotkeys: GlobalHotkeys,
+    #[serde(alias = "discordRpcEnabled")]
     pub discord_rpc_enabled: bool,
+    #[serde(alias = "discordRpcMode")]
     pub discord_rpc_mode: DiscordRpcMode,
+    #[serde(alias = "discordRpcStatus")]
     pub discord_rpc_status: DiscordRpcStatus,
+    #[serde(alias = "discordRpcShowButton")]
     pub discord_rpc_show_button: bool,
+    #[serde(alias = "discordRpcHidePaused")]
     pub discord_rpc_hide_paused: bool,
+    #[serde(alias = "discordRpcLyrics")]
     pub discord_rpc_lyrics: bool,
+    #[serde(alias = "obsEnabled")]
     pub obs_enabled: bool,
+    #[serde(alias = "obsServer")]
     pub obs_server: bool,
+    #[serde(alias = "obsPort")]
     pub obs_port: u16,
+    #[serde(alias = "obsTheme")]
     pub obs_theme: ObsTheme,
+    #[serde(alias = "obsProgress")]
     pub obs_progress: bool,
+    #[serde(alias = "obsHidePaused")]
     pub obs_hide_paused: bool,
+    #[serde(alias = "obsTxt")]
     pub obs_txt: bool,
+    #[serde(alias = "obsTxtPath")]
     pub obs_txt_path: String,
+    #[serde(alias = "obsTemplate")]
     pub obs_template: String,
 }
 

@@ -17,16 +17,16 @@ const UpNextRow = memo(function UpNextRow({
   item: HomeUpNextItem;
   asListItem?: boolean;
 }) {
-  const cover = imageProxyUrl(item.coverRaw, 't200x200');
-  const duration = item.durationMs > 0 ? formatTime(item.durationMs / 1000) : '';
+  const cover = imageProxyUrl(item.cover_raw, 't200x200');
+  const duration = item.duration_ms > 0 ? formatTime(item.duration_ms / 1000) : '';
 
   const onPlay = useCallback(() => {
-    void rpc('player.play_index', { index: item.queueIndex }).catch(() => {});
-  }, [item.queueIndex]);
+    void rpc('player.play_index', { index: item.queue_index }).catch(() => {});
+  }, [item.queue_index]);
 
   const onOpenArtist = useCallback(() => {
-    if (item.artistRoute) navigate(item.artistRoute);
-  }, [item.artistRoute]);
+    if (item.artist_route) navigate(item.artist_route);
+  }, [item.artist_route]);
 
   const row = (
     <TrackRow
@@ -36,11 +36,11 @@ const UpNextRow = memo(function UpNextRow({
       subtitle={item.artist}
       duration={duration}
       framed
-      badge={<TrackRating rating={item.rating} hasVideo={item.hasVideo} />}
+      badge={<TrackRating rating={item.rating} hasVideo={item.has_video} />}
       onPlay={onPlay}
-      onSubtitleClick={item.artistRoute ? onOpenArtist : undefined}
+      onSubtitleClick={item.artist_route ? onOpenArtist : undefined}
       onContextMenu={(e) =>
-        openTrackMenu(e, { urn: item.urn, surface: 'queue', queueIndex: item.queueIndex })
+        openTrackMenu(e, { urn: item.urn, surface: 'queue', queueIndex: item.queue_index })
       }
     />
   );
@@ -54,10 +54,10 @@ export const DeckAside = memo(function DeckAside({ idle }: { idle: boolean }) {
   const items = useSlice('ui.home_up_next', (u) => u?.items ?? EMPTY_ITEMS);
   const stations = useSlice('ui.home_wave', (w) => w?.stations ?? DEFAULT_STATIONS);
   const active = useSlice('ui.home_wave', (w) => w?.active ?? 'wave');
-  const savedAside = useSlice('settings.desktop', (s) => s?.homeAside ?? 'next');
+  const savedAside = useSlice('settings.desktop', (s) => s?.home_aside ?? 'next');
 
   const pickStation = useCallback((station: ClusterId) => {
-    void rpc('settings.desktop_patch', { homeAside: 'wave' }).catch(() => {});
+    void rpc('settings.desktop_patch', { home_aside: 'wave' }).catch(() => {});
     void rpc('library.home_station', { station }).catch(() => {});
   }, []);
 
@@ -67,7 +67,7 @@ export const DeckAside = memo(function DeckAside({ idle }: { idle: boolean }) {
   const nextTab: WaveTabSpec = {
     id: 'next',
     label: t('homeUpNext'),
-    pick: () => void rpc('settings.desktop_patch', { homeAside: 'next' }).catch(() => {}),
+    pick: () => void rpc('settings.desktop_patch', { home_aside: 'next' }).catch(() => {}),
   };
   const waveTab: WaveTabSpec = {
     id: 'wave',
@@ -82,7 +82,7 @@ export const DeckAside = memo(function DeckAside({ idle }: { idle: boolean }) {
       pick: () => pickStation(id),
     }));
 
-  const getKey = useCallback((item: HomeUpNextItem) => `${item.queueIndex}:${item.urn}`, []);
+  const getKey = useCallback((item: HomeUpNextItem) => `${item.queue_index}:${item.urn}`, []);
   const renderRow = useCallback(
     (item: HomeUpNextItem) => <UpNextRow item={item} asListItem={false} />,
     [],
@@ -125,7 +125,7 @@ export const DeckAside = memo(function DeckAside({ idle }: { idle: boolean }) {
           ) : (
             <ul className={items.length > 3 ? 'dk-upnext__list is-scroll' : 'dk-upnext__list'}>
               {items.map((item) => (
-                <UpNextRow key={`${item.queueIndex}:${item.urn}`} item={item} />
+                <UpNextRow key={`${item.queue_index}:${item.urn}`} item={item} />
               ))}
               {items.length === 0 && <li className="dk-upnext__empty">{t('homeEmptyQueue')}</li>}
             </ul>

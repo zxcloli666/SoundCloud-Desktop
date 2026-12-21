@@ -71,12 +71,12 @@ async fn wake_confirm_marks_false_on_timeout_and_true_on_command() {
     );
 
     confirm.heard();
-    assert_eq!(rig.slice("voice.wake")["falseToday"], 0);
+    assert_eq!(rig.slice("voice.wake")["false_today"], 0);
     assert_eq!(rig.slice("voice.wake")["hours"][23]["ok"], 0);
     assert_eq!(rig.slice("voice.wake")["hours"][23]["bad"], 0);
 
     eventually("false wake recorded after timeout", || {
-        rig.slice("voice.wake")["falseToday"] == 1
+        rig.slice("voice.wake")["false_today"] == 1
     })
     .await;
     assert_eq!(rig.slice("voice.wake")["hours"][23]["bad"], 1);
@@ -89,7 +89,7 @@ async fn wake_confirm_marks_false_on_timeout_and_true_on_command() {
     })
     .await;
     tokio::time::sleep(Duration::from_millis(120)).await;
-    assert_eq!(rig.slice("voice.wake")["falseToday"], 1);
+    assert_eq!(rig.slice("voice.wake")["false_today"], 1);
     assert_eq!(rig.slice("voice.wake")["hours"][23]["bad"], 1);
     confirm.shutdown();
 }

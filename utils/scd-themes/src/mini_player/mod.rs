@@ -62,7 +62,7 @@ pub use crate::mini_player::validate_previews::{
 pub const MINI_PLAYER_KEY: &str = "themes.mini_player";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ActiveMiniPlayerSlice {
     pub theme_id: Option<String>,
     pub hash: Option<String>,

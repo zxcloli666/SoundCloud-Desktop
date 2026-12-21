@@ -108,7 +108,7 @@ async fn sanction_submit(app: App, arg: ChatSanctionSubmitArg) -> Result<bool, R
                             s.value
                                 .get("sanctions")
                                 .and_then(|m| m.get(&target.user_id))
-                                .and_then(|v| v.get("mutedUntil"))
+                                .and_then(|v| v.get("muted_until"))
                                 .and_then(|u| u.as_i64())
                         })
                         .unwrap_or_else(|| {

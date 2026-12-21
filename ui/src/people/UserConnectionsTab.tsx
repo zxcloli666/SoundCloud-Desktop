@@ -27,7 +27,7 @@ const ConnectionCard = memo(function ConnectionCard({
   user: LibraryUserItem;
   followersLabel: string;
 }) {
-  const src = imageProxyUrl(user.avatarRaw, 't200x200');
+  const src = imageProxyUrl(user.avatar_raw, 't200x200');
   return (
     <button
       type="button"
@@ -86,7 +86,7 @@ const ConnectionsMoreBar = memo(function ConnectionsMoreBar({
 export const UserConnectionsPanel = memo(function UserConnectionsPanel() {
   const t = useT();
   const data = useSlice('ui.user_connections', (v) => v);
-  const isOwnProfile = useSlice('ui.user_hero', (h) => h?.isOwnProfile ?? false);
+  const isOwnProfile = useSlice('ui.user_hero', (h) => h?.is_own_profile ?? false);
 
   const onMore = useCallback(() => {
     void rpc('ui.user_more').catch(() => {});
@@ -118,7 +118,7 @@ export const UserConnectionsPanel = memo(function UserConnectionsPanel() {
     );
   }
 
-  if (data.privateBlocked) {
+  if (data.private_blocked) {
     return (
       <ProfileScope id="user-tab-panel">
         <Empty icon={<LockIcon size={22} />} title={t('usrPrivateTab')} />
@@ -177,11 +177,11 @@ export const UserConnectionsPanel = memo(function UserConnectionsPanel() {
           useMainScroll
           getKey={getKey}
           renderItem={renderItem}
-          onNearEnd={data.more && !data.loadingMore ? onMore : undefined}
+          onNearEnd={data.more && !data.loading_more ? onMore : undefined}
         />
       </ProfileScope>
       <ProfileScope id="user-tab-panel">
-        <ConnectionsMoreBar more={data.more} loadingMore={data.loadingMore} onMore={onMore} />
+        <ConnectionsMoreBar more={data.more} loadingMore={data.loading_more} onMore={onMore} />
       </ProfileScope>
     </>
   );

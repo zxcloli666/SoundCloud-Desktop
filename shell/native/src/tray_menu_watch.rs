@@ -118,7 +118,7 @@ fn sync_timers(
 fn store_is_playing(store: &sc_app::Store) -> bool {
     let logged_in = store
         .get("auth.session")
-        .and_then(|s| s.value.get("loggedIn")?.as_bool())
+        .and_then(|s| s.value.get("logged_in")?.as_bool())
         .unwrap_or(false);
     if !logged_in {
         return false;
@@ -138,8 +138,8 @@ fn store_has_live_sleep(store: &sc_app::Store) -> bool {
     };
     items.iter().any(|item| {
         item.get("kind").and_then(|v| v.as_str()) == Some("sleep")
-            && item.get("sleepKind").and_then(|v| v.as_str()) == Some("time")
-            && item.get("sleepEndsAt").and_then(|v| v.as_u64()).is_some()
+            && item.get("sleep_kind").and_then(|v| v.as_str()) == Some("time")
+            && item.get("sleep_ends_at").and_then(|v| v.as_u64()).is_some()
     })
 }
 

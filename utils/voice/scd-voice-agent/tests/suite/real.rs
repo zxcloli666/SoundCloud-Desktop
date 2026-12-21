@@ -143,7 +143,7 @@ async fn spoken_phrases_are_recognised_through_the_agent() {
     for (file, said) in rows {
         let (text, writes, keys) = recognise(&models, &file).await;
         assert_eq!(keys.len(), 1, "{keys:?}");
-        assert_eq!(keys[0]["list"], "artistTracks");
+        assert_eq!(keys[0]["list"], "artist_tracks");
         eprintln!(
             "said \"{said}\" heard \"{text}\" with {} writes",
             writes.len()

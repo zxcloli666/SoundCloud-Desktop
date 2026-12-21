@@ -116,7 +116,7 @@ async fn slices_publish_only_on_a_real_change() {
     assert_eq!(started.version(), version + 1);
     started.voice.mark_wake(false);
     assert_eq!(started.version(), version + 2);
-    assert_eq!(started.slice("voice.wake")["falseToday"], 1);
+    assert_eq!(started.slice("voice.wake")["false_today"], 1);
 }
 
 #[tokio::test]
@@ -198,7 +198,7 @@ async fn a_hotkey_taken_by_a_global_action_is_a_duplicate_only_while_those_are_o
         .await;
     let error = error.unwrap_err();
     assert_eq!(error.code, HOTKEY_DUPLICATE);
-    assert_eq!(error.message, "playPause");
+    assert_eq!(error.message, "play_pause");
     assert_eq!(started.version(), version);
     call(
         &started,

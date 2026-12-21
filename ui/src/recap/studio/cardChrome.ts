@@ -186,7 +186,7 @@ export function drawChrome(
   ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(255,255,255,0.72)';
   ctx.font = `600 23px ${MONO}`;
-  ctx.fillText(data.archetype.dnaCode, w - pad, pad + 28);
+  ctx.fillText(data.archetype.dna_code, w - pad, pad + 28);
 
   const footY = h - pad - 24;
   ctx.beginPath();

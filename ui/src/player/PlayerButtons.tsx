@@ -16,8 +16,8 @@ import { RepeatBtn, ShuffleBtn } from './PlayerTransport';
 
 const AlbumBtn = memo(function AlbumBtn() {
   const t = useT();
-  const albumRoute = useSlice('ui.player_track', (v) => v?.albumRoute ?? null);
-  const albumTitle = useSlice('ui.player_track', (v) => v?.albumTitle ?? null);
+  const albumRoute = useSlice('ui.player_track', (v) => v?.album_route ?? null);
+  const albumTitle = useSlice('ui.player_track', (v) => v?.album_title ?? null);
 
   return (
     <IconButton
@@ -37,16 +37,16 @@ const AlbumBtn = memo(function AlbumBtn() {
   );
 });
 
-type QualitySnap = Pick<PlayerTrackView, 'urn' | 'isLocal' | 'quality' | 'rating' | 'hasVideo'>;
+type QualitySnap = Pick<PlayerTrackView, 'urn' | 'is_local' | 'quality' | 'rating' | 'has_video'>;
 
 function sameQuality(a: QualitySnap | null, b: QualitySnap | null): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
   return (
     a.urn === b.urn &&
-    a.isLocal === b.isLocal &&
+    a.is_local === b.is_local &&
     a.quality === b.quality &&
-    a.hasVideo === b.hasVideo &&
+    a.has_video === b.has_video &&
     a.rating?.tier === b.rating?.tier &&
     a.rating?.quality === b.rating?.quality
   );
@@ -60,16 +60,16 @@ const QualityBadgeBtn = memo(function QualityBadgeBtn() {
       v?.urn
         ? {
             urn: v.urn,
-            isLocal: v.isLocal,
+            is_local: v.is_local,
             quality: v.quality,
             rating: v.rating,
-            hasVideo: v.hasVideo,
+            has_video: v.has_video,
           }
         : null,
     sameQuality,
   );
   if (!info) return null;
-  if (info.isLocal) {
+  if (info.is_local) {
     return (
       <div data-ui="player-quality" className="npb-qual-wrap">
         <span className="npb-qual">{t('localTrack')}</span>
@@ -80,13 +80,13 @@ const QualityBadgeBtn = memo(function QualityBadgeBtn() {
     info.rating?.tier === 'analyzed' ||
     info.rating?.tier === 'cached' ||
     info.rating?.tier === 'failed';
-  if (!info.quality && !info.rating?.quality && !hasTier && !info.hasVideo) return null;
+  if (!info.quality && !info.rating?.quality && !hasTier && !info.has_video) return null;
   return (
     <div data-ui="player-quality" className="npb-qual-wrap">
       <TrackRating
         rating={info.rating}
         quality={info.quality}
-        hasVideo={info.hasVideo}
+        hasVideo={info.has_video}
         dataUi="player-rating"
       />
     </div>

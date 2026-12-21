@@ -23,7 +23,7 @@ function sameLyric(a: ActiveLyric, b: ActiveLyric): boolean {
 }
 
 function useActiveLyric(urn: string | null): ActiveLyric {
-  const lyricsOpen = useSlice('ui.shell', (s) => s?.lyricsOpen ?? false);
+  const lyricsOpen = useSlice('ui.shell', (s) => s?.lyrics_open ?? false);
   const activeIndex = useSlice('lyrics.active', (a) =>
     !lyricsOpen && a?.track === urn ? (a.line ?? -1) : -1,
   );

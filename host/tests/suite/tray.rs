@@ -133,9 +133,12 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
     let snapshot = subscribe(&mut socket, &[SLICE_KEY, scd_autostart::SLICE_KEY]).await;
     assert_eq!(slice(&snapshot, SLICE_KEY)["available"], true);
     assert_eq!(slice(&snapshot, SLICE_KEY)["backend"], "native");
-    assert_eq!(slice(&snapshot, SLICE_KEY)["closeDecision"], "hideToTray");
     assert_eq!(
-        slice(&snapshot, scd_autostart::SLICE_KEY)["trayAvailable"],
+        slice(&snapshot, SLICE_KEY)["close_decision"],
+        "hide_to_tray"
+    );
+    assert_eq!(
+        slice(&snapshot, scd_autostart::SLICE_KEY)["tray_available"],
         true
     );
 
@@ -254,7 +257,7 @@ async fn tray_drives_player_library_autostart_and_menu_diffs() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "closeAction": "quit" }),
+            json!({ "close_action": "quit" }),
         )
         .await;
     eventually(

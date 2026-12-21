@@ -40,7 +40,7 @@ async fn hidden_main_gets_no_frames_while_playback_media_keys_discord_and_overla
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "discordRpcEnabled": true, "discordRpcLyrics": true }),
+            json!({ "discord_rpc_enabled": true, "discord_rpc_lyrics": true }),
         )
         .await;
 

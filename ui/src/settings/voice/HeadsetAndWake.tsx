@@ -38,7 +38,7 @@ export const HeadsetTester = memo(function HeadsetTester({
   act: VoiceActivationSettingsUiView;
 }) {
   const t = useT();
-  const phase = act.headsetPhase;
+  const phase = act.headset_phase;
   const learning = phase === 'learning' || phase === 'single';
   const shown = act.headset === 'off' ? null : act.headset;
 
@@ -59,7 +59,7 @@ export const HeadsetTester = memo(function HeadsetTester({
             <CheckIcon size={16} />
           </span>
         ) : learning ? (
-          <CountdownRing key={phase} ms={act.headsetLearnMs} size={36}>
+          <CountdownRing key={phase} ms={act.headset_learn_ms} size={36}>
             <HeadsetIcon size={15} />
           </CountdownRing>
         ) : (
@@ -69,9 +69,9 @@ export const HeadsetTester = memo(function HeadsetTester({
         )}
 
         <span className="vs-headset__body">
-          {shown && !learning && phase !== 'missed' && act.headsetDots > 0 && (
+          {shown && !learning && phase !== 'missed' && act.headset_dots > 0 && (
             <span aria-hidden="true" className="vs-headset__dots">
-              {Array.from({ length: act.headsetDots }, (_, i) => (
+              {Array.from({ length: act.headset_dots }, (_, i) => (
                 <span
                   key={i}
                   className={phase === 'learned' ? 'vs-headset__dot is-lit' : 'vs-headset__dot'}
@@ -118,8 +118,8 @@ const Sparkline = memo(function Sparkline({ hours }: { hours: VoiceWakeHourUi[] 
     <span aria-hidden="true" className="vs-spark">
       {hours.map((bin, i) => (
         <span key={i} className="vs-spark__bar">
-          <span className="vs-spark__ok" style={{ height: `${bin.okPct}%` }} />
-          <span className="vs-spark__bad" style={{ height: `${bin.badPct}%` }} />
+          <span className="vs-spark__ok" style={{ height: `${bin.ok_pct}%` }} />
+          <span className="vs-spark__bad" style={{ height: `${bin.bad_pct}%` }} />
         </span>
       ))}
     </span>
@@ -132,7 +132,7 @@ export const WakeBlock = memo(function WakeBlock({ act }: { act: VoiceActivation
 
   return (
     <div className="vs-wake">
-      {act.echoOff && (
+      {act.echo_off && (
         <div className="vs-wake__warn">
           <span className="vs-wake__warn-text">{t('vsActNeedsEcho')}</span>
           <SettingsButton
@@ -142,9 +142,9 @@ export const WakeBlock = memo(function WakeBlock({ act }: { act: VoiceActivation
         </div>
       )}
 
-      {act.wakeNames.length > 0 && (
+      {act.wake_names.length > 0 && (
         <ul aria-label={t('vsActNames')} className="vs-wake__names">
-          {act.wakeNames.map((name) => (
+          {act.wake_names.map((name) => (
             <li key={name}>
               <VoicePill tone="accent">{name}</VoicePill>
             </li>
@@ -155,11 +155,11 @@ export const WakeBlock = memo(function WakeBlock({ act }: { act: VoiceActivation
       <div>
         <div className="vs-wake__scale">
           <span>{t('vsActRarer')}</span>
-          <span className="vs-slider__val">{Math.round(act.wakeSensitivity * 100)}</span>
+          <span className="vs-slider__val">{Math.round(act.wake_sensitivity * 100)}</span>
           <span>{t('vsActOftener')}</span>
         </div>
         <SettingsRange
-          value={act.wakeSensitivity}
+          value={act.wake_sensitivity}
           min={0}
           max={1}
           step={0.05}
@@ -171,16 +171,16 @@ export const WakeBlock = memo(function WakeBlock({ act }: { act: VoiceActivation
       </div>
 
       <div className="vs-wake__stat">
-        <Sparkline hours={act.wakeHours} />
+        <Sparkline hours={act.wake_hours} />
         <span style={{ fontSize: 12, lineHeight: 1.25 }}>
           <span
             style={{
               display: 'block',
               fontWeight: 600,
-              color: act.wakeFalseWarn ? 'rgb(var(--bad))' : 'rgb(var(--ink) / 0.82)',
+              color: act.wake_false_warn ? 'rgb(var(--bad))' : 'rgb(var(--ink) / 0.82)',
             }}
           >
-            {t(falseWakeKey(lang, act.wakeFalseToday), { count: act.wakeFalseToday })}
+            {t(falseWakeKey(lang, act.wake_false_today), { count: act.wake_false_today })}
           </span>
           <span style={{ color: 'rgb(var(--ink) / 0.42)' }}>{t('vsActLastDay')}</span>
         </span>

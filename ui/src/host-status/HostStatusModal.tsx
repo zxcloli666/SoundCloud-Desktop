@@ -53,9 +53,9 @@ const HostStatusModalOpen = memo(function HostStatusModalOpen() {
   const t = useT();
   const failover = useSlice('api.hosts', (h) => h?.failover ?? 'none');
   const probing = useSlice('api.hosts', (h) => h?.probing ?? false);
-  const routeBlocked = useSlice('api.hosts', (h) => h?.routeBlocked ?? false);
+  const routeBlocked = useSlice('api.hosts', (h) => h?.route_blocked ?? false);
   const remote = useSlice('api.hosts', (h) => h?.remote ?? 'unknown');
-  const loggedIn = useSlice('auth.session', (s) => s?.loggedIn ?? false);
+  const loggedIn = useSlice('auth.session', (s) => s?.logged_in ?? false);
 
   const allDown = failover === 'all_down';
   const kind = copyKind(allDown, routeBlocked, remote);
@@ -152,7 +152,7 @@ const HostStatusModalOpen = memo(function HostStatusModalOpen() {
 
 export const HostStatusModal = memo(function HostStatusModal() {
   const open = useSlice('api.hosts', (h) =>
-    Boolean(h && (h.failover === 'star_offer' || h.failover === 'all_down') && !h.modalDismissed),
+    Boolean(h && (h.failover === 'star_offer' || h.failover === 'all_down') && !h.modal_dismissed),
   );
   const recoveryModal = useSlice('auth.session', (s) => s?.recovery.phase === 'modal');
 

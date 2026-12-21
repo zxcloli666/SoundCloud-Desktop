@@ -72,20 +72,24 @@ pub struct VoiceApiKeyArgs {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceEndpointTestArgs {
     pub compat: VoiceEndpointCompat,
+    #[serde(alias = "baseUrl")]
     pub base_url: String,
     pub model: String,
     #[serde(default)]
+    #[serde(alias = "apiKey")]
     pub api_key: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct VoiceEndpointModelsArgs {
     pub compat: VoiceEndpointCompat,
+    #[serde(alias = "baseUrl")]
     pub base_url: String,
     #[serde(default)]
+    #[serde(alias = "apiKey")]
     pub api_key: Option<String>,
 }

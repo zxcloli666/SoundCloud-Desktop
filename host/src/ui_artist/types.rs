@@ -17,7 +17,7 @@ pub const UI_ARTIST_ALBUMS_KEY: &str = "ui.artist_albums";
 pub const UI_ARTIST_RELATED_KEY: &str = "ui.artist_related";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ArtistTabId {
     #[default]
     Tracks,
@@ -30,7 +30,7 @@ pub enum ArtistTabId {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ArtistTracksViewMode {
     #[default]
     List,
@@ -38,7 +38,7 @@ pub enum ArtistTracksViewMode {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistSocialItem {
     pub kind: String,
     pub label: String,
@@ -48,7 +48,7 @@ pub struct ArtistSocialItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistScAccountItem {
     pub sc_user_id: String,
     pub urn: String,
@@ -57,7 +57,7 @@ pub struct ArtistScAccountItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistHeroView {
     pub id: String,
     pub loaded: bool,
@@ -88,7 +88,7 @@ pub struct ArtistHeroView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistPlayView {
     pub playing_all: bool,
     pub paused_all: bool,
@@ -99,7 +99,7 @@ pub struct ArtistPlayView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistWaveView {
     pub artist_id: String,
     pub artist_name: String,
@@ -109,14 +109,14 @@ pub struct ArtistWaveView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistTabItem {
     pub id: ArtistTabId,
     pub count: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistTabsView {
     pub active: ArtistTabId,
     pub tabs: Vec<ArtistTabItem>,
@@ -136,7 +136,7 @@ impl Default for ArtistTabsView {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistYearTracksGroup {
     pub year: Option<u32>,
     #[ts(type = "number")]
@@ -145,7 +145,7 @@ pub struct ArtistYearTracksGroup {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistTracksView {
     pub id: String,
     #[ts(type = "`ui_selection:${string}` | null")]
@@ -183,7 +183,7 @@ impl Default for ArtistTracksView {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistSnippetsView {
     pub id: String,
     #[ts(type = "`ui_selection:${string}` | null")]
@@ -217,7 +217,7 @@ impl Default for ArtistSnippetsView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistCoversView {
     pub id: String,
     #[ts(type = "`ui_selection:${string}` | null")]
@@ -228,7 +228,7 @@ pub struct ArtistCoversView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistAlbumCardItem {
     pub id: String,
     pub title: String,
@@ -239,14 +239,14 @@ pub struct ArtistAlbumCardItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistYearAlbumsGroup {
     pub year: Option<u32>,
     pub items: Vec<ArtistAlbumCardItem>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistAlbumsView {
     pub id: String,
     pub loading: bool,
@@ -256,7 +256,7 @@ pub struct ArtistAlbumsView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistRelatedItem {
     pub id: String,
     pub name: String,
@@ -266,7 +266,7 @@ pub struct ArtistRelatedItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ArtistRelatedView {
     pub id: String,
     pub items: Vec<ArtistRelatedItem>,

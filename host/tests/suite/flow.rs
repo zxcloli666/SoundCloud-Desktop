@@ -23,21 +23,25 @@ async fn legacy_settings_load_and_patches_reach_the_socket() {
     let snapshot = subscribe(&mut socket, &[sc_settings::SLICE_KEY]).await;
     let core = slice(&snapshot, sc_settings::SLICE_KEY);
     assert_eq!(core["language"], "ru");
-    assert_eq!(core["crossfadeSec"], 4);
+    assert_eq!(core["crossfade_sec"], 4);
 
     let patched = fixture
-        .rpc(&cookie, "settings.patch", json!({ "crossfadeSec": 6 }))
+        .rpc(&cookie, "settings.patch", json!({ "crossfade_sec": 6 }))
         .await;
-    assert_eq!(patched["crossfadeSec"], 6);
+    assert_eq!(patched["crossfade_sec"], 6);
     assert_eq!(patched["language"], "ru");
     let pushed = next_slice(&mut socket, sc_settings::SLICE_KEY).await;
     assert_eq!(pushed, patched);
 
     let desktop = fixture
-        .rpc(&cookie, "settings.desktop_patch", json!({ "uiScale": 120 }))
+        .rpc(
+            &cookie,
+            "settings.desktop_patch",
+            json!({ "ui_scale": 120 }),
+        )
         .await;
-    assert_eq!(desktop["uiScale"], 120);
-    assert_eq!(desktop["accentColor"], "#112233");
+    assert_eq!(desktop["ui_scale"], 120);
+    assert_eq!(desktop["accent_color"], "#112233");
 
     let state = fixture.dir.path().join("state");
     eventually("settings docs on disk", async || {
@@ -52,7 +56,7 @@ async fn session_hosts_netcheck_and_scrobble_answer() {
     let cookie = fixture.login().await;
 
     let status = fixture.rpc(&cookie, "auth.status", Value::Null).await;
-    assert_eq!(status["loggedIn"], true);
+    assert_eq!(status["logged_in"], true);
     eventually("the imported session reads the user", async || {
         let status = fixture.rpc(&cookie, "auth.status", Value::Null).await;
         status["user"]["username"] == "fixture"
@@ -77,8 +81,8 @@ async fn session_hosts_netcheck_and_scrobble_answer() {
     assert_eq!(scrobble["listenbrainz"]["available"], true);
     assert_eq!(scrobble["listenbrainz"]["profile"]["name"], "fixture");
     assert_eq!(scrobble["listenbrainz"]["pending"], 0);
-    assert_eq!(scrobble["lastfmAuth"]["phase"], "idle");
-    assert_eq!(scrobble["lastError"], Value::Null);
+    assert_eq!(scrobble["lastfm_auth"]["phase"], "idle");
+    assert_eq!(scrobble["last_error"], Value::Null);
 }
 
 #[tokio::test]
@@ -90,8 +94,8 @@ async fn autostart_rpc_and_slice_round_trip() {
     let snapshot = subscribe(&mut socket, &[scd_autostart::SLICE_KEY]).await;
     let initial = slice(&snapshot, scd_autostart::SLICE_KEY);
     assert_eq!(initial["enabled"], false);
-    assert_eq!(initial["startMinimized"], false);
-    assert_eq!(initial["trayAvailable"], false);
+    assert_eq!(initial["start_minimized"], false);
+    assert_eq!(initial["tray_available"], false);
 
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     {
@@ -120,7 +124,7 @@ async fn old_files_are_only_read() {
         .rpc(&cookie, "settings.patch", json!({ "language": "fr" }))
         .await;
     fixture
-        .rpc(&cookie, "settings.desktop_patch", json!({ "uiScale": 90 }))
+        .rpc(&cookie, "settings.desktop_patch", json!({ "ui_scale": 90 }))
         .await;
     fixture.rpc(&cookie, "auth.logout", Value::Null).await;
     let state = fixture.dir.path().join("state");
@@ -139,7 +143,10 @@ async fn second_instance_forwards_link_over_host_socket_and_requests_focus() {
     let mut focus = fixture.host.focus_requests();
 
     let snapshot = subscribe(&mut socket, &[scd_instance::SLICE_KEY, sc_link::OPEN_EVENT]).await;
-    assert_eq!(slice(&snapshot, scd_instance::SLICE_KEY)["safeMode"], false);
+    assert_eq!(
+        slice(&snapshot, scd_instance::SLICE_KEY)["safe_mode"],
+        false
+    );
 
     let data_dir = fixture.dir.path().to_path_buf();
     let args = vec!["app".into(), "sc://auth?code=hostc&state=hosts".into()];
@@ -262,7 +269,7 @@ async fn pinned_playlists_follow_library_renames_and_deletes() {
     let kept = "soundcloud:playlists:1";
     let gone = "soundcloud:playlists:2";
     for urn in [gone, kept] {
-        let playlist = json!({ "urn": urn, "title": "old", "artworkUrl": null });
+        let playlist = json!({ "urn": urn, "title": "old", "artwork_url": null });
         fixture
             .rpc(
                 &cookie,
@@ -273,7 +280,7 @@ async fn pinned_playlists_follow_library_renames_and_deletes() {
     }
     let mut socket = fixture.socket(&cookie).await;
     let snapshot = subscribe(&mut socket, &["settings.desktop"]).await;
-    let mut pins = slice(&snapshot, "settings.desktop")["pinnedPlaylists"].clone();
+    let mut pins = slice(&snapshot, "settings.desktop")["pinned_playlists"].clone();
     assert_eq!(pins.as_array().map(Vec::len), Some(2));
 
     fixture
@@ -286,9 +293,9 @@ async fn pinned_playlists_follow_library_renames_and_deletes() {
     fixture
         .rpc(&cookie, "library.playlist_delete", json!({ "urn": gone }))
         .await;
-    let want = json!([{ "urn": kept, "title": "new", "artworkUrl": null }]);
+    let want = json!([{ "urn": kept, "title": "new", "artwork_url": null }]);
     while pins != want {
-        pins = next_slice(&mut socket, "settings.desktop").await["pinnedPlaylists"].clone();
+        pins = next_slice(&mut socket, "settings.desktop").await["pinned_playlists"].clone();
     }
 }
 
@@ -303,7 +310,7 @@ async fn keychain_slice_and_wallhaven_secret_round_trip_over_host() {
         &json!({ "storage": "os", "denied": false })
     );
     assert_eq!(
-        slice(&snapshot, "settings.desktop")["wallhavenApiKeySet"],
+        slice(&snapshot, "settings.desktop")["wallhaven_api_key_set"],
         false
     );
 
@@ -311,13 +318,13 @@ async fn keychain_slice_and_wallhaven_secret_round_trip_over_host() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "wallhavenApiKey": "host-wh-secret" }),
+            json!({ "wallhaven_api_key": "host-wh-secret" }),
         )
         .await;
-    assert_eq!(patched["wallhavenApiKeySet"], true);
+    assert_eq!(patched["wallhaven_api_key_set"], true);
     assert!(patched.get("wallhavenApiKey").is_none());
     let pushed = next_slice(&mut socket, "settings.desktop").await;
-    assert_eq!(pushed["wallhavenApiKeySet"], true);
+    assert_eq!(pushed["wallhaven_api_key_set"], true);
     assert!(pushed.get("wallhavenApiKey").is_none());
     assert_eq!(
         fixture

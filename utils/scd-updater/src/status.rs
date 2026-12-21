@@ -7,7 +7,7 @@ use crate::kind::InstallKind;
 pub const SLICE_KEY: &str = "updater.status";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UpdaterInfo {
     pub os: String,
     pub arch: String,
@@ -17,7 +17,7 @@ pub struct UpdaterInfo {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum UpdateError {
     Network,
     Manifest,
@@ -26,7 +26,7 @@ pub enum UpdateError {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(tag = "name", rename_all = "camelCase")]
+#[serde(tag = "name", rename_all = "snake_case")]
 pub enum UpdatePhase {
     Idle,
     Checking,
@@ -61,7 +61,7 @@ impl UpdatePhase {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UpdateAsset {
     pub name: String,
     #[ts(type = "number")]
@@ -70,7 +70,7 @@ pub struct UpdateAsset {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ManualUpdate {
     pub hint: String,
     pub download: Option<UpdateAsset>,
@@ -80,7 +80,7 @@ pub struct ManualUpdate {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UpdateRelease {
     pub version: String,
     pub title: Option<String>,
@@ -90,7 +90,7 @@ pub struct UpdateRelease {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UpdaterStatus {
     pub info: UpdaterInfo,
     pub phase: UpdatePhase,

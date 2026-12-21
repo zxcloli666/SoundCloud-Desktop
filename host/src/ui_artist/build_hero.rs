@@ -12,7 +12,7 @@ use crate::ui_library::layout::{ListSnap, read_list, read_slice};
 use crate::ui_track::rich_text::parse_rich_text;
 
 #[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 struct ViewerAuraSnap {
     orbs: Vec<String>,
 }

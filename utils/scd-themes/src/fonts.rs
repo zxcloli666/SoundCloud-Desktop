@@ -13,7 +13,7 @@ const FALLBACK_STACK: &str =
     "\"Inter\", \"SF Pro Display\", -apple-system, BlinkMacSystemFont, system-ui, sans-serif";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct FontSlice {
     pub font: InterfaceFont,
     pub family: String,

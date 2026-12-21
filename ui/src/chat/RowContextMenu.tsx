@@ -169,7 +169,7 @@ export const RowContextMenu = memo(function RowContextMenu({
             label={t('chMenuBlock')}
             onClick={() => {
               onClose();
-              void rpc('chat.block', { userId: c.peer! }).catch(() => {});
+              void rpc('chat.block', { user_id: c.peer! }).catch(() => {});
             }}
           />
         </>

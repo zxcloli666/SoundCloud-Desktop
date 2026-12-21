@@ -83,7 +83,7 @@ async fn track_and_playlist_context_menu_actions_drive_player_library_cache_and_
         &c,
         t1,
         "remove_from_queue",
-        json!({ "surface": "queue", "queueIndex": 1 }),
+        json!({ "surface": "queue", "queue_index": 1 }),
     )
     .await;
     wait_slice(&f, "remove_from_queue", sc_player::QUEUE_KEY, |q| {
@@ -96,7 +96,7 @@ async fn track_and_playlist_context_menu_actions_drive_player_library_cache_and_
         &c,
         t3,
         "toggle_select",
-        json!({ "selectionKey": "ui_selection:library:likes" }),
+        json!({ "selection_key": "ui_selection:library:likes" }),
     )
     .await;
     wait_slice(&f, "toggle_select", UI_SELECTION_KEY, |v| v["count"] == 1).await;
@@ -135,9 +135,9 @@ async fn track_and_playlist_context_menu_actions_drive_player_library_cache_and_
         "/user/soundcloud%3Ausers%3A105"
     );
     let link = track_act(&f, &c, t5, "copy_link", json!({})).await;
-    assert_eq!(link["copyKind"], "link");
+    assert_eq!(link["copy_kind"], "link");
     assert!(
-        link["copyText"]
+        link["copy_text"]
             .as_str()
             .unwrap()
             .contains("soundcloud.com")
@@ -150,7 +150,7 @@ async fn track_and_playlist_context_menu_actions_drive_player_library_cache_and_
     )
     .await;
     wait_slice(&f, "playlists", UI_LIBRARY_COLLECTION_KEY, |v| {
-        v["createdPlaylists"]
+        v["created_playlists"]
             .as_array()
             .is_some_and(|a| !a.is_empty())
     })
@@ -166,14 +166,17 @@ async fn track_and_playlist_context_menu_actions_drive_player_library_cache_and_
         "/user/soundcloud%3Ausers%3A42"
     );
     assert_eq!(
-        pl_act(&f, &c, pl, "pl_copy_title").await["copyText"],
+        pl_act(&f, &c, pl, "pl_copy_title").await["copy_text"],
         "My Mix"
     );
-    assert_eq!(pl_act(&f, &c, pl, "pl_copy_link").await["copyKind"], "link");
+    assert_eq!(
+        pl_act(&f, &c, pl, "pl_copy_link").await["copy_kind"],
+        "link"
+    );
 
     pl_act(&f, &c, pl, "pl_toggle_pin").await;
     wait_slice(&f, "playlist pinned", scd_settings::SLICE_KEY, |v| {
-        v["pinnedPlaylists"]
+        v["pinned_playlists"]
             .as_array()
             .is_some_and(|a| a.iter().any(|p| p["urn"] == pl))
     })

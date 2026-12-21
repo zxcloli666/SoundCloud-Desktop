@@ -8,7 +8,7 @@ use crate::ui_collection::helpers::set_if_changed;
 pub const UI_SCROLL_KEY: &str = "ui.scroll";
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UiScroll {
     pub pathname: String,
     pub page_top: f64,
@@ -16,7 +16,7 @@ pub struct UiScroll {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct UiScrollArgs {
     pub pathname: String,
     #[serde(default)]

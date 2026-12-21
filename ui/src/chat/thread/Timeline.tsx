@@ -86,15 +86,15 @@ const TimelineInner = memo(
     const [highlightId, setHighlightId] = useState<string | null>(null);
     const pageVisible = usePageVisible();
     const ready = thread?.load === 'ready';
-    const tailActive = settled && atBottom && !thread?.moreAfter && pageVisible;
+    const tailActive = settled && atBottom && !thread?.more_after && pageVisible;
 
     useEffect(() => {
-      void rpc('chat.tail', { conv: convId, atBottom: tailActive }).catch(() => {});
+      void rpc('chat.tail', { conv: convId, at_bottom: tailActive }).catch(() => {});
     }, [convId, tailActive]);
 
     useEffect(() => {
       return () => {
-        void rpc('chat.tail', { conv: convId, atBottom: false }).catch(() => {});
+        void rpc('chat.tail', { conv: convId, at_bottom: false }).catch(() => {});
       };
     }, [convId]);
 
@@ -140,13 +140,13 @@ const TimelineInner = memo(
 
     const scrollToBottom = useCallback(
       (smooth = true) => {
-        if (thread?.moreAfter) {
+        if (thread?.more_after) {
           void rpc('chat.open', { conv: convId }).catch(() => {});
           return;
         }
         vlistRef.current?.scrollToBottom(smooth);
       },
-      [convId, thread?.moreAfter],
+      [convId, thread?.more_after],
     );
 
     useImperativeHandle(ref, () => ({ jumpToSeq, scrollToBottom }), [jumpToSeq, scrollToBottom]);
@@ -185,20 +185,20 @@ const TimelineInner = memo(
     );
 
     const onNearTop = useCallback(() => {
-      if (thread?.moreBefore && !thread.loadingBefore) {
+      if (thread?.more_before && !thread.loading_before) {
         void rpc('chat.load_before', { conv: convId }).catch(() => {});
       }
-    }, [convId, thread?.moreBefore, thread?.loadingBefore]);
+    }, [convId, thread?.more_before, thread?.loading_before]);
 
     const onNearBottom = useCallback(() => {
-      if (thread?.moreAfter && !thread.loadingAfter) {
+      if (thread?.more_after && !thread.loading_after) {
         void rpc('chat.load_after', { conv: convId }).catch(() => {});
       }
-    }, [convId, thread?.moreAfter, thread?.loadingAfter]);
+    }, [convId, thread?.more_after, thread?.loading_after]);
 
     const groupLike = kind === 'group' || kind === 'public' || kind === 'room';
     const isPublic = kind === 'public';
-    const unreadCount = thread?.unreadCount ?? 0;
+    const unreadCount = thread?.unread_count ?? 0;
 
     const renderRow = useCallback(
       (key: string) => {
@@ -241,7 +241,7 @@ const TimelineInner = memo(
     return (
       <div className="ch-tl">
         <FloatingDay dayKey={floatDay} visible={scrolling} />
-        {thread?.loadingBefore && (
+        {thread?.loading_before && (
           <div className="ch-tl__spin is-top">
             <LoaderIcon size={15} />
           </div>
@@ -259,13 +259,13 @@ const TimelineInner = memo(
           onNearBottom={onNearBottom}
           onScrollingChange={setScrolling}
         />
-        {thread?.loadingAfter && (
+        {thread?.loading_after && (
           <div className="ch-tl__spin is-bottom">
             <LoaderIcon size={15} />
           </div>
         )}
         <JumpButton
-          visible={settled && (!atBottom || Boolean(thread?.moreAfter))}
+          visible={settled && (!atBottom || Boolean(thread?.more_after))}
           unread={unreadCount}
           onClick={() => scrollToBottom(true)}
         />

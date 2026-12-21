@@ -83,20 +83,20 @@ async fn backdrop_photo_waits_then_retries_instead_of_a_broken_image() {
         d["photo"]["kind"] == "current"
     })
     .await;
-    assert_eq!(shown["currentKey"], "photo");
-    assert_eq!(shown["photo"]["mediaId"], media.to_string());
+    assert_eq!(shown["current_key"], "photo");
+    assert_eq!(shown["photo"]["media_id"], media.to_string());
     let src = shown["photo"]["src"].clone();
 
-    let failed = json!({ "conv": cid.to_string(), "mediaId": media.to_string() });
+    let failed = json!({ "conv": cid.to_string(), "media_id": media.to_string() });
     call(&f, "ui.chat_backdrop_img_failed", failed.clone()).await;
     let waiting = until(&f, UI_CHAT_BACKDROP_DIALOG_KEY, |d| {
         d["photo"]["kind"] == "waiting"
     })
     .await;
-    assert_eq!(waiting["imageSrc"], Value::Null);
-    assert_eq!(waiting["currentKey"], "photo");
+    assert_eq!(waiting["image_src"], Value::Null);
+    assert_eq!(waiting["current_key"], "photo");
     let layer = until(&f, &layer_key, |l| l["shown"]["face"] == "waiting").await;
-    assert_eq!(layer["shown"]["mediaId"], media.to_string());
+    assert_eq!(layer["shown"]["media_id"], media.to_string());
 
     let first = Instant::now();
     let back = until(&f, UI_CHAT_BACKDROP_DIALOG_KEY, |d| {

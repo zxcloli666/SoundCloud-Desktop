@@ -37,7 +37,7 @@ pub struct LookInput<'a> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LookSlice {
     pub scheme: ResolvedScheme,
     pub preset: ThemePreset,

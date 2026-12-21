@@ -136,7 +136,7 @@ export const SearchMoments = memo(function SearchMoments() {
                   onClick={() => void rpc('ui.search_moments_toggle').catch(() => {})}
                 >
                   <SafeImg
-                    src={imageProxyUrl(active.coverRaw, 't500x500')}
+                    src={imageProxyUrl(active.cover_raw, 't500x500')}
                     alt=""
                     decoding="async"
                     draggable={false}
@@ -147,7 +147,7 @@ export const SearchMoments = memo(function SearchMoments() {
                       </span>
                     }
                   />
-                  <VideoSlot host="moments" active={active.hasVideo} />
+                  <VideoSlot host="moments" active={active.has_video} />
                   <MomentPlayBadge urn={active.urn} />
                   <VideoLoadMark host="moments" className="sr-mo-vload" />
                 </button>
@@ -159,14 +159,20 @@ export const SearchMoments = memo(function SearchMoments() {
                     className="sr-mo-artist"
                     onClick={() => {
                       const route =
-                        active.artistRoute ??
-                        (active.artistUrn ? `/user/${encodeURIComponent(active.artistUrn)}` : null);
+                        active.artist_route ??
+                        (active.artist_urn
+                          ? `/user/${encodeURIComponent(active.artist_urn)}`
+                          : null);
                       if (route) navigate(route);
                     }}
                   >
                     {active.artist}
                   </button>
-                  <SearchMomentBar urn={active.urn} startMs={active.startMs} endMs={active.endMs} />
+                  <SearchMomentBar
+                    urn={active.urn}
+                    startMs={active.start_ms}
+                    endMs={active.end_ms}
+                  />
                   <div className="sr-mo-acts">
                     <MomentLikeLeaf urn={active.urn} />
                     <button
@@ -203,7 +209,7 @@ export const SearchMoments = memo(function SearchMoments() {
             ) : (
               <div data-ui="search-wave-tail" className="sr-mo-tail">
                 <div className="sr-mo-tail__fan">
-                  {data.tailCovers.slice(0, 5).map((raw, i) => {
+                  {data.tail_covers.slice(0, 5).map((raw, i) => {
                     const src = imageProxyUrl(raw, 't300x300');
                     return (
                       <span
@@ -220,7 +226,7 @@ export const SearchMoments = memo(function SearchMoments() {
                   variant="primary"
                   size="md"
                   pill
-                  disabled={data.waveBusy}
+                  disabled={data.wave_busy}
                   icon={<WaveIcon size={16} />}
                   onClick={() => void rpc('ui.search_moments_continue_wave').catch(() => {})}
                 >
@@ -259,7 +265,7 @@ export const SearchMoments = memo(function SearchMoments() {
             {next && (
               <button type="button" className="sr-mo-peek" onClick={() => step(1)}>
                 <SafeImg
-                  src={imageProxyUrl(next.coverRaw, 't67x67')}
+                  src={imageProxyUrl(next.cover_raw, 't67x67')}
                   alt=""
                   className="sr-mo-peek__img"
                   fallback={<span className="sr-mo-peek__fb" />}

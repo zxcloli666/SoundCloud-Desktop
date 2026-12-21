@@ -12,7 +12,7 @@ pub const UI_OFFLINE_LIST_KEY: &str = "ui.offline_list";
 pub const OFFLINE_TRACK_FAMILY: &str = "offline_track:";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum OfflineSection {
     #[default]
     Likes,
@@ -22,7 +22,7 @@ pub enum OfflineSection {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum OfflineSortMode {
     #[default]
     Custom,
@@ -34,7 +34,7 @@ pub enum OfflineSortMode {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum OfflineFilterMode {
     #[default]
     All,
@@ -43,14 +43,14 @@ pub enum OfflineFilterMode {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum OfflineErrorCode {
     InventoryReadFailed,
     ClearCacheFailed,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct OfflineHeadView {
     pub loading: bool,
@@ -62,7 +62,7 @@ pub struct OfflineHeadView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct OfflineForgeView {
     pub ffmpeg: TranscoderState,
@@ -78,7 +78,7 @@ pub struct OfflineForgeView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct OfflineStorageView {
     #[ts(type = "number")]
@@ -96,7 +96,7 @@ pub struct OfflineStorageView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct OfflineToolbarView {
     pub section: OfflineSection,
     pub sort: OfflineSortMode,
@@ -110,7 +110,7 @@ pub struct OfflineToolbarView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct OfflineCollectionItem {
     pub scope: String,
@@ -125,7 +125,7 @@ pub struct OfflineCollectionItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct OfflineCollectionsView {
     pub open_scope: Option<String>,
@@ -134,7 +134,7 @@ pub struct OfflineCollectionsView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct OfflineTrackItem {
     pub urn: String,
@@ -158,7 +158,7 @@ pub struct OfflineTrackItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct OfflineTrackListView {
     pub section: OfflineSection,

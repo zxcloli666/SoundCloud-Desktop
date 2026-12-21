@@ -8,7 +8,7 @@ pub const LYRICS_SPLIT_MAX: f64 = 0.68;
 pub const LYRICS_SPLIT_DEFAULT: f64 = 0.50;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum LyricsPanelTab {
     #[default]
     Lyrics,
@@ -16,7 +16,7 @@ pub enum LyricsPanelTab {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LyricsPanelView {
     pub open: bool,
     pub tab: LyricsPanelTab,
@@ -44,7 +44,7 @@ impl Default for LyricsPanelView {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LyricsPanelOpenArgs {
     #[serde(default)]
     pub tab: Option<LyricsPanelTab>,
@@ -53,19 +53,19 @@ pub struct LyricsPanelOpenArgs {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LyricsPanelTabArgs {
     pub tab: LyricsPanelTab,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LyricsPanelRightArgs {
     pub open: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LyricsPanelSplitArgs {
     pub ratio: f64,
 }

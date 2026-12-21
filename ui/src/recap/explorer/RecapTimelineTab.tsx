@@ -45,9 +45,12 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
     () => Math.max(1, ...data.calendar.map((d) => d.plays)),
     [data.calendar],
   );
-  const maxHeat = useMemo(() => Math.max(1, ...data.rhythm.heatmap7x24), [data.rhythm.heatmap7x24]);
+  const maxHeat = useMemo(
+    () => Math.max(1, ...data.rhythm.heatmap_7x24),
+    [data.rhythm.heatmap_7x24],
+  );
 
-  const pivotMonth = data.sonic.pivotMonth?.month ?? null;
+  const pivotMonth = data.sonic.pivot_month?.month ?? null;
   const activeDay = selectedDay ?? data.calendar[data.calendar.length - 1] ?? null;
 
   return (
@@ -64,24 +67,26 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
               type="button"
               className={pivotMonth === era.month ? 'rc-era-tile is-pivot' : 'rc-era-tile'}
               onClick={() => {
-                if (!era.topTrack) return;
+                if (!era.top_track) return;
                 onPreview({
-                  urn: era.topTrack.urn,
-                  title: era.topTrack.title,
-                  artistName: era.topTrack.artistName,
-                  artworkUrl: era.topTrack.artworkUrl ?? null,
-                  startMs: era.topTrack.highlight?.startMs ?? 0,
-                  lengthMs: era.topTrack.highlight?.lengthMs ?? 20_000,
-                  durationMs: era.topTrack.durationMs,
+                  urn: era.top_track.urn,
+                  title: era.top_track.title,
+                  artistName: era.top_track.artist_name,
+                  artworkUrl: era.top_track.artwork_url ?? null,
+                  startMs: era.top_track.highlight?.start_ms ?? 0,
+                  lengthMs: era.top_track.highlight?.length_ms ?? 20_000,
+                  durationMs: era.top_track.duration_ms,
                 });
               }}
             >
               <div className="rc-era-tile__head">
                 <span className="rc-era-tile__month">{formatMonthShort(lang, era.month)}</span>
-                <span className="rc-era-tile__mood">{t(moodLabelKey(era.moodTag))}</span>
+                <span className="rc-era-tile__mood">{t(moodLabelKey(era.mood_tag))}</span>
               </div>
-              <div className="rc-era-tile__artist">{era.topArtistName || era.topGenre || '-'}</div>
-              {era.topTrack && <div className="rc-era-tile__track">{era.topTrack.title}</div>}
+              <div className="rc-era-tile__artist">
+                {era.top_artist_name || era.top_genre || '-'}
+              </div>
+              {era.top_track && <div className="rc-era-tile__track">{era.top_track.title}</div>}
               <div className="rc-era-tile__meta">
                 {t('recapEraMinutes', { minutes: era.minutes, plays: era.plays })}
               </div>
@@ -126,11 +131,11 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
                 onClick={() => {
                   if (!entry) return;
                   setSelectedDay(entry);
-                  if (entry.topTrackUrn) {
+                  if (entry.top_track_urn) {
                     onPreview({
-                      urn: entry.topTrackUrn,
-                      title: entry.topTrackTitle ?? null,
-                      artistName: entry.topTrackArtist ?? null,
+                      urn: entry.top_track_urn,
+                      title: entry.top_track_title ?? null,
+                      artistName: entry.top_track_artist ?? null,
                       startMs: 0,
                       lengthMs: 20_000,
                     });
@@ -140,21 +145,21 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
             );
           })}
         </div>
-        {activeDay?.topTrackTitle && (
+        {activeDay?.top_track_title && (
           <div className="rc-cal-inspect">
             <span className="rc-cal-inspect__label">
-              {formatIsoDateShort(lang, activeDay.date)} · {activeDay.topTrackArtist} -{' '}
-              {activeDay.topTrackTitle}
+              {formatIsoDateShort(lang, activeDay.date)} · {activeDay.top_track_artist} -{' '}
+              {activeDay.top_track_title}
             </span>
-            {activeDay.topTrackUrn && (
+            {activeDay.top_track_urn && (
               <button
                 type="button"
                 className="rc-mini-play"
                 onClick={() =>
                   onPreview({
-                    urn: activeDay.topTrackUrn!,
-                    title: activeDay.topTrackTitle ?? null,
-                    artistName: activeDay.topTrackArtist ?? null,
+                    urn: activeDay.top_track_urn!,
+                    title: activeDay.top_track_title ?? null,
+                    artistName: activeDay.top_track_artist ?? null,
                     startMs: 0,
                     lengthMs: 20_000,
                   })
@@ -173,8 +178,8 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
           <div className="rc-panel__head">
             <span>{t('recapHeatmapTitle')}</span>
             <span className="rc-mono-num">
-              {formatWeekdayShort(lang, data.rhythm.peakWeekday)}{' '}
-              {String(data.rhythm.peakHour).padStart(2, '0')}:00
+              {formatWeekdayShort(lang, data.rhythm.peak_weekday)}{' '}
+              {String(data.rhythm.peak_hour).padStart(2, '0')}:00
             </span>
           </div>
           <div className="rc-heat-matrix">
@@ -183,7 +188,7 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
                 <span className="rc-heat-row__day">{formatWeekdayShort(lang, dayIdx)}</span>
                 <div className="rc-heat-row__cells">
                   {Array.from({ length: 24 }, (_, hour) => {
-                    const count = data.rhythm.heatmap7x24[dayIdx * 24 + hour] ?? 0;
+                    const count = data.rhythm.heatmap_7x24[dayIdx * 24 + hour] ?? 0;
                     const alpha = count > 0 ? 0.14 + (count / maxHeat) * 0.86 : 0.04;
                     return (
                       <span
@@ -205,35 +210,35 @@ export const RecapTimelineTab = memo(function RecapTimelineTab({
             <span>{t('recapRhythmEyebrow')}</span>
           </div>
           <div className="rc-records-list">
-            {data.insights.recordDay && (
+            {data.insights.record_day && (
               <div className="rc-record-item">
                 <span>{t('recapRecordDay')}</span>
                 <strong>
-                  {formatIsoDateShort(lang, data.insights.recordDay.date)} ·{' '}
-                  {data.insights.recordDay.minutes}m
+                  {formatIsoDateShort(lang, data.insights.record_day.date)} ·{' '}
+                  {data.insights.record_day.minutes}m
                 </strong>
               </div>
             )}
-            {data.insights.longestMarathon && (
+            {data.insights.longest_marathon && (
               <div className="rc-record-item">
                 <span>{t('recapMarathon')}</span>
                 <strong>
-                  {formatDurationMinutes(data.insights.longestMarathon.durationMinutes)} ·{' '}
-                  {data.insights.longestMarathon.tracksCount}
+                  {formatDurationMinutes(data.insights.longest_marathon.duration_minutes)} ·{' '}
+                  {data.insights.longest_marathon.tracks_count}
                 </strong>
               </div>
             )}
-            {data.insights.longestStreak && (
+            {data.insights.longest_streak && (
               <div className="rc-record-item">
                 <span>{t('recapStreak')}</span>
-                <strong>{data.insights.longestStreak.days}d</strong>
+                <strong>{data.insights.longest_streak.days}d</strong>
               </div>
             )}
-            {data.insights.bingeDay && (
+            {data.insights.binge_day && (
               <div className="rc-record-item">
                 <span>{t('recapBinge')}</span>
                 <strong>
-                  {data.insights.bingeDay.playsInDay}x · {data.insights.bingeDay.track.title}
+                  {data.insights.binge_day.plays_in_day}x · {data.insights.binge_day.track.title}
                 </strong>
               </div>
             )}

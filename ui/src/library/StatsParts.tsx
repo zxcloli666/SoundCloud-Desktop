@@ -73,15 +73,17 @@ export const TopArtistsPanel = memo(function TopArtistsPanel({
       {lead && (
         <button
           type="button"
-          onClick={() => lead.artistUrn && navigate(`/user/${encodeURIComponent(lead.artistUrn)}`)}
+          onClick={() =>
+            lead.artist_urn && navigate(`/user/${encodeURIComponent(lead.artist_urn)}`)
+          }
           className="lib-top-lead"
         >
           <span className="lib-top-lead__crown" aria-hidden="true">
             <CrownIcon size={14} />
           </span>
-          <Avatar src={lead.artworkUrl} alt={lead.artistName} size={48} />
+          <Avatar src={lead.artwork_url} alt={lead.artist_name} size={48} />
           <div className="lib-top-lead__body">
-            <span className="lib-top-lead__name">{lead.artistName}</span>
+            <span className="lib-top-lead__name">{lead.artist_name}</span>
             <span className="lib-top-lead__sub">
               {t('libStatsPlaysCount', { count: lead.plays.toLocaleString() })}
             </span>
@@ -91,16 +93,16 @@ export const TopArtistsPanel = memo(function TopArtistsPanel({
       <div className="lib-rank-list">
         {rest.slice(0, 7).map((item, idx) => (
           <button
-            key={`${item.artistName}:${idx}`}
+            key={`${item.artist_name}:${idx}`}
             type="button"
             onClick={() =>
-              item.artistUrn && navigate(`/user/${encodeURIComponent(item.artistUrn)}`)
+              item.artist_urn && navigate(`/user/${encodeURIComponent(item.artist_urn)}`)
             }
             className="lib-rank-row"
           >
             <span className="lib-rank-row__num">{idx + 2}</span>
             <div className="lib-rank-row__mid">
-              <span className="lib-rank-row__name">{item.artistName}</span>
+              <span className="lib-rank-row__name">{item.artist_name}</span>
               <span className="lib-rank-row__bar">
                 <span
                   className="lib-rank-row__fill"
@@ -126,28 +128,28 @@ const TopTrackItem = memo(function TopTrackItem({
   max: number;
 }) {
   const t = useT();
-  const active = useSlice('player.now', (n) => n?.track === item.trackUrn);
-  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.trackUrn));
+  const active = useSlice('player.now', (n) => n?.track === item.track_urn);
+  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.track_urn));
   const primaryArtistId = useSlice(
-    `track:${item.trackUrn}`,
+    `track:${item.track_urn}`,
     (tr) => tr?.enrichment?.primary_artist?.id?.trim() || null,
   );
   const artistRoute = primaryArtistId
     ? `/artist/${encodeURIComponent(primaryArtistId)}`
-    : item.artistUrn
-      ? `/user/${encodeURIComponent(item.artistUrn)}`
+    : item.artist_urn
+      ? `/user/${encodeURIComponent(item.artist_urn)}`
       : null;
-  const cover = imageProxyUrl(item.artworkUrl, 't200x200');
+  const cover = imageProxyUrl(item.artwork_url, 't200x200');
 
   const onPlay = useCallback(() => {
-    void rpc('ui.library_play_track', { source: 'statsTop', urn: item.trackUrn }).catch(() => {});
-  }, [item.trackUrn]);
+    void rpc('ui.library_play_track', { source: 'stats_top', urn: item.track_urn }).catch(() => {});
+  }, [item.track_urn]);
 
   return (
     <div
       data-ui="track-row"
       className={active ? 'lib-strack is-active' : 'lib-strack'}
-      onContextMenu={(e) => openTrackMenu(e, { urn: item.trackUrn, surface: 'library' })}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.track_urn, surface: 'library' })}
     >
       <span className="lib-rank-row__num">{index + 1}</span>
       <button
@@ -176,7 +178,7 @@ const TopTrackItem = memo(function TopTrackItem({
         <button
           type="button"
           data-ui="track-title"
-          onClick={() => navigate(`/track/${encodeURIComponent(item.trackUrn)}`)}
+          onClick={() => navigate(`/track/${encodeURIComponent(item.track_urn)}`)}
           className="lib-strack__title"
         >
           {item.title}
@@ -187,13 +189,13 @@ const TopTrackItem = memo(function TopTrackItem({
           onClick={() => artistRoute && navigate(artistRoute)}
           className="lib-strack__artist"
         >
-          {item.artistName}
+          {item.artist_name}
         </button>
         <span className="lib-rank-row__bar">
           <span className="lib-rank-row__fill" style={{ width: `${(item.plays / max) * 100}%` }} />
         </span>
       </div>
-      <RowLikeLeaf urn={item.trackUrn} />
+      <RowLikeLeaf urn={item.track_urn} />
       <span className="lib-rank-row__val">{item.plays.toLocaleString()}</span>
     </div>
   );
@@ -206,7 +208,7 @@ export const TopTracksPanel = memo(function TopTracksPanel({
 }) {
   const t = useT();
   const onPlayAll = useCallback(() => {
-    void rpc('ui.library_play_all', { source: 'statsTop', shuffle: false }).catch(() => {});
+    void rpc('ui.library_play_all', { source: 'stats_top', shuffle: false }).catch(() => {});
   }, []);
 
   if (tracks.length === 0) return null;
@@ -223,7 +225,7 @@ export const TopTracksPanel = memo(function TopTracksPanel({
       </div>
       <div className="lib-rank-list">
         {tracks.slice(0, 8).map((item, idx) => (
-          <TopTrackItem key={item.trackUrn} item={item} index={idx} max={max} />
+          <TopTrackItem key={item.track_urn} item={item} index={idx} max={max} />
         ))}
       </div>
     </section>
@@ -261,14 +263,14 @@ export const RhythmPanel = memo(function RhythmPanel({ rhythm }: { rhythm: Rhyth
           <span className="lib-rhythm__pill">
             {icon}
             <span>
-              {t(ARCHETYPE_KEY[rhythm.kind])} · {Math.round(rhythm.kindShare * 100)}%
+              {t(ARCHETYPE_KEY[rhythm.kind])} · {Math.round(rhythm.kind_share * 100)}%
             </span>
           </span>
           <span className="lib-rhythm__pill">
-            {t('libStatsPeakHour')}: {formatHour(rhythm.peakHour)}
+            {t('libStatsPeakHour')}: {formatHour(rhythm.peak_hour)}
           </span>
           <span className="lib-rhythm__pill">
-            {t('libStatsPeakDay')}: {days.short[rhythm.peakWeekday] ?? ''}
+            {t('libStatsPeakDay')}: {days.short[rhythm.peak_weekday] ?? ''}
           </span>
         </div>
       </div>

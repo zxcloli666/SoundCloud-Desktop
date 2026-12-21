@@ -9,9 +9,9 @@ export const TogetherButton = memo(function TogetherButton() {
   const t = useT();
   const openRoomChat = useOpenRoomChat();
   const open = useSlice('ui.together_shell', (s) => s?.open ?? false);
-  const inRoom = useSlice('ui.together_shell', (s) => s?.inRoom ?? false);
+  const inRoom = useSlice('ui.together_shell', (s) => s?.in_room ?? false);
   const reconnecting = useSlice('ui.together_shell', (s) => s?.reconnecting ?? false);
-  const onlineCount = useSlice('ui.together_shell', (s) => s?.onlineCount ?? 0);
+  const onlineCount = useSlice('ui.together_shell', (s) => s?.online_count ?? 0);
   const docked = useSlice('ui.together_shell', (s) => s?.docked ?? false);
 
   const onClick = () => {

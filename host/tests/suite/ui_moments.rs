@@ -112,8 +112,8 @@ async fn moments_steps_forward_backward_and_hands_off_to_full_player() {
     let first = wait_slice(&fixture, "moments ready", |v| v["status"] == "ready").await;
     assert_eq!(first["current"]["urn"], "soundcloud:tracks:501");
     assert_eq!(first["next"]["urn"], "soundcloud:tracks:502");
-    assert_eq!(first["canPrev"], false);
-    assert_eq!(first["canNext"], true);
+    assert_eq!(first["can_prev"], false);
+    assert_eq!(first["can_next"], true);
     let settled = wait_slice(&fixture, "moment preview settled", |v| {
         v["current"]["urn"] == "soundcloud:tracks:501" && v["current"]["loading"] == false
     })
@@ -129,7 +129,7 @@ async fn moments_steps_forward_backward_and_hands_off_to_full_player() {
     let second = wait_slice(&fixture, "step next", |v| v["index"] == 1).await;
     assert_eq!(second["current"]["urn"], "soundcloud:tracks:502");
     assert_eq!(second["direction"], 1);
-    assert_eq!(second["canPrev"], true);
+    assert_eq!(second["can_prev"], true);
 
     assert_eq!(
         fixture

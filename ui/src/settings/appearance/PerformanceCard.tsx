@@ -49,8 +49,8 @@ const SoftwareRenderingRow = memo(function SoftwareRenderingRow({
 }) {
   const t = useT();
   const renderMode = useSlice('render_mode.state', (v) => v);
-  const saving = useSlice('ui.appearance_actions', (a) => a?.renderModeSaving ?? false);
-  const restarting = useSlice('ui.appearance_actions', (a) => a?.renderModeRestarting ?? false);
+  const saving = useSlice('ui.appearance_actions', (a) => a?.render_mode_saving ?? false);
+  const restarting = useSlice('ui.appearance_actions', (a) => a?.render_mode_restarting ?? false);
 
   if (!renderMode?.supported) return null;
 
@@ -58,7 +58,7 @@ const SoftwareRenderingRow = memo(function SoftwareRenderingRow({
     <>
       <SettingsRow title={t('stSoftRender')} info={t('stSoftRenderDesc')}>
         <Switch
-          checked={renderMode.softwareRendering}
+          checked={renderMode.software_rendering}
           disabled={saving}
           label={t('stSoftRender')}
           onChange={(software) =>
@@ -67,7 +67,7 @@ const SoftwareRenderingRow = memo(function SoftwareRenderingRow({
         />
       </SettingsRow>
 
-      {renderMode.restartRequired && (
+      {renderMode.restart_required && (
         <div className="ap-override">
           <span className="ap-override__icon">
             <RefreshIcon size={14} />
@@ -83,7 +83,7 @@ const SoftwareRenderingRow = memo(function SoftwareRenderingRow({
         </div>
       )}
 
-      {renderMode.softwareRendering && perfMode !== 'light' && (
+      {renderMode.software_rendering && perfMode !== 'light' && (
         <div className="ap-row-between">
           <span className="set-muted" style={{ flex: 1 }}>
             {t('apSoftRenderLightHint')}
@@ -102,7 +102,7 @@ const SoftwareRenderingRow = memo(function SoftwareRenderingRow({
 
 export const PerformanceCard = memo(function PerformanceCard() {
   const t = useT();
-  const mode = useSlice('settings.desktop', (s) => s?.perfMode ?? 'beauty');
+  const mode = useSlice('settings.desktop', (s) => s?.perf_mode ?? 'beauty');
 
   return (
     <SettingsCard title={t('stPerfTitle')} desc={t('stPerfDesc')} icon={<CpuIcon size={17} />}>

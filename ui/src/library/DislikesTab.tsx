@@ -35,7 +35,7 @@ const DislikedTrackRow = memo(function DislikedTrackRow({
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
   const disliked = useSlice(`reaction:${item.urn}`, (r) => r?.disliked ?? true);
   const select = useRowSelect(selectionKey, item.urn);
-  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+  const cover = imageProxyUrl(item.cover_raw, 't200x200');
 
   const onPlay = useCallback(() => {
     void rpc('ui.library_play_track', { source: 'dislikes', urn: item.urn }).catch(() => {});
@@ -94,8 +94,8 @@ const DislikedTrackRow = memo(function DislikedTrackRow({
           data-ui="artist-name"
           onClick={() => {
             const route =
-              item.artistRoute ??
-              (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+              item.artist_route ??
+              (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
             if (route) navigate(route);
           }}
           className="lib-hrow__artist"
@@ -104,8 +104,8 @@ const DislikedTrackRow = memo(function DislikedTrackRow({
         </button>
       </div>
 
-      <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
-      <span className="lib-trow__dur">{formatTime(item.durationMs / 1000)}</span>
+      <TrackRating rating={item.rating} hasVideo={item.has_video} />
+      <span className="lib-trow__dur">{formatTime(item.duration_ms / 1000)}</span>
       <button
         type="button"
         aria-pressed={disliked}
@@ -122,7 +122,7 @@ const DislikedTrackRow = memo(function DislikedTrackRow({
 export const DislikesTab = memo(function DislikesTab() {
   const t = useT();
   const tracks = useSlice('ui.library_collection', (c) => c?.tracks ?? EMPTY_TRACKS);
-  const selectionKey = useSlice('ui.library_collection', (c) => c?.selectionKey ?? null);
+  const selectionKey = useSlice('ui.library_collection', (c) => c?.selection_key ?? null);
   const loading = useSlice('ui.library_collection', (c) => c?.loading ?? false);
   const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
   const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');

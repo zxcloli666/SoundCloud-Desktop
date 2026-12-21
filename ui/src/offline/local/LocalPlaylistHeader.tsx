@@ -69,7 +69,7 @@ export const LocalPlaylistHeader = memo(function LocalPlaylistHeader({
           </button>
         )}
         <div className="off-chead__sub">
-          {t('locTracksCount', { count: playlist.trackCount })} · {t('locOnThisDevice')}
+          {t('locTracksCount', { count: playlist.track_count })} · {t('locOnThisDevice')}
         </div>
       </div>
       <button

@@ -21,10 +21,10 @@ export const MediaGrid = memo(function MediaGrid() {
     (s) => ({
       selecting: s?.selecting ?? false,
       hasUndo: s?.undo !== null && s?.undo !== undefined,
-      moreLoading: s?.moreLoading ?? false,
-      moreError: s?.moreError ?? false,
-      itemsError: s?.itemsError !== null && s?.itemsError !== undefined,
-      cooldownLeftS: s?.itemsCooldownLeftS ?? 0,
+      moreLoading: s?.more_loading ?? false,
+      moreError: s?.more_error ?? false,
+      itemsError: s?.items_error !== null && s?.items_error !== undefined,
+      cooldownLeftS: s?.items_cooldown_left_s ?? 0,
     }),
     shallowEq,
   );

@@ -4,7 +4,7 @@ use ts_rs::TS;
 use crate::ui_settings::SoundSection;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ShellState {
     pub queue_open: bool,
     pub lyrics_open: bool,
@@ -35,7 +35,7 @@ pub enum ToastTone {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ToastCounts {
     #[ts(type = "number")]
     pub ok: usize,
@@ -48,7 +48,7 @@ pub struct ToastCounts {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ShellToast {
     #[ts(type = "number")]
     pub id: u64,

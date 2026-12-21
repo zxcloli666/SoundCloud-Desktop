@@ -27,19 +27,19 @@ function resolveBootTarget(): { preload: Promise<unknown>; lang: Settings['langu
   const lang = core?.language ?? 'en';
   const auth = store.get('auth.session') as AuthSession | undefined;
   const hosts = store.get('api.hosts') as Hosts | undefined;
-  if (auth && !auth.loggedIn && !hosts?.offlineBypass) {
+  if (auth && !auth.logged_in && !hosts?.offline_bypass) {
     return { preload: preloadLogin(), lang };
   }
   let target = normalizePathname(location.pathname);
   if (target === '/') {
     const saved = (store.get('ui.route') as UiRoute | undefined)?.pathname;
     const desktop = store.get('settings.desktop') as DesktopSettings | undefined;
-    if (auth && !auth.loggedIn && hosts?.offlineBypass) {
+    if (auth && !auth.logged_in && hosts?.offline_bypass) {
       target = '/offline';
     } else if (saved && saved !== '/') {
       target = saved;
     } else if (desktop) {
-      target = startupPath(desktop.startupPage);
+      target = startupPath(desktop.startup_page);
     }
     if (target !== '/') {
       navigate(target, true);

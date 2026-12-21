@@ -17,7 +17,7 @@ import './WaveSettings.css';
 export const WaveSettings = memo(function WaveSettings() {
   const t = useT();
   const fetching = useSlice('ui.home_wave', (w) => w?.fetching ?? false);
-  const hideLiked = useSlice('settings.core', (s) => s?.soundwaveHideLiked ?? false);
+  const hideLiked = useSlice('settings.core', (s) => s?.soundwave_hide_liked ?? false);
 
   const openVibe = useCallback(() => {
     void rpc('library.search_prefs', { mode: 'vibe' }).catch(() => {});
@@ -50,7 +50,7 @@ export const WaveSettings = memo(function WaveSettings() {
           icon={<HeartIcon size={12} filled={hideLiked} />}
           label={t('homeHideLiked')}
           onClick={() =>
-            void rpc('settings.patch', { soundwaveHideLiked: !hideLiked }).catch(() => {})
+            void rpc('settings.patch', { soundwave_hide_liked: !hideLiked }).catch(() => {})
           }
         />
         <WaveGenreFilter />

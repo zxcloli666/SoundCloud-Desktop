@@ -52,7 +52,7 @@ function sortLabelKey(mode: OfflineSortMode, section: OfflineSection): MessageKe
 export const OfflineToolbar = memo(function OfflineToolbar() {
   const t = useT();
   const bar = useSlice('ui.offline_toolbar', (s) => s);
-  const openScope = useSlice('ui.offline_collections', (c) => c?.openScope ?? null);
+  const openScope = useSlice('ui.offline_collections', (c) => c?.open_scope ?? null);
   const [sortOpen, setSortOpen] = useState(false);
   const sortRef = useRef<HTMLButtonElement | null>(null);
 
@@ -67,11 +67,11 @@ export const OfflineToolbar = memo(function OfflineToolbar() {
   } = useSyncedInput(remoteQuery, (next) => {
     void rpc('ui.offline_set_query', { query: next }).catch(() => {});
   });
-  const likesCount = bar?.likesCount ?? 0;
-  const cachedCount = bar?.cachedCount ?? 0;
-  const playlistsCount = bar?.playlistsCount ?? 0;
-  const localCount = bar?.localCount ?? 0;
-  const playableCount = bar?.playableCount ?? 0;
+  const likesCount = bar?.likes_count ?? 0;
+  const cachedCount = bar?.cached_count ?? 0;
+  const playlistsCount = bar?.playlists_count ?? 0;
+  const localCount = bar?.local_count ?? 0;
+  const playableCount = bar?.playable_count ?? 0;
 
   const showFilter =
     section === 'likes' || section === 'local' || (section === 'playlists' && openScope !== null);

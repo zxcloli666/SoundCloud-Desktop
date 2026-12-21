@@ -81,7 +81,7 @@ pub enum CallStatus {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CallState {
     pub enabled: bool,
     pub available: bool,

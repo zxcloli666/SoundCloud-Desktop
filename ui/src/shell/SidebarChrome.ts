@@ -69,6 +69,6 @@ export function useNarrowWindow(): boolean {
 
 export function useSidebarCollapsed(): boolean {
   const narrow = useNarrowWindow();
-  const stored = useSlice('settings.desktop', (s) => s?.sidebarCollapsed ?? false);
+  const stored = useSlice('settings.desktop', (s) => s?.sidebar_collapsed ?? false);
   return narrow || stored;
 }

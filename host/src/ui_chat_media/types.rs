@@ -17,7 +17,7 @@ pub const UI_CHAT_UPLOAD_INDEX_KEY: &str = "ui.chat_upload_index";
 pub const UI_CHAT_MEDIA_OVERLAYS_KEY: &str = "ui.chat_media_overlays";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatTrayMetaView {
     pub id: String,
     pub conv_id: String,
@@ -26,7 +26,7 @@ pub struct ChatTrayMetaView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatStagedGroupView {
     pub album_id: String,
     pub ids: Vec<String>,
@@ -37,7 +37,7 @@ pub struct ChatStagedGroupView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatPendingAlbumView {
     pub album_id: String,
     pub conv_id: String,
@@ -50,14 +50,14 @@ pub struct ChatPendingAlbumView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatAvatarWorkView {
     pub upload_id: Option<String>,
     pub applying: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatUploadIndexView {
     pub tray_ids: Vec<String>,
     pub tray_meta: Vec<ChatTrayMetaView>,
@@ -72,7 +72,7 @@ pub struct ChatUploadIndexView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatViewerItem {
     pub media_id: String,
     pub conv_id: String,
@@ -94,7 +94,7 @@ pub struct ChatViewerItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatViewerView {
     pub conv_id: String,
     pub items: Vec<ChatViewerItem>,
@@ -106,7 +106,7 @@ pub struct ChatViewerView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatGateNoteView {
     pub conv_id: String,
     pub gate: ChatAttachGate,
@@ -114,7 +114,7 @@ pub struct ChatGateNoteView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatAlbumUndoView {
     pub conv_id: String,
     pub album_id: String,
@@ -123,7 +123,7 @@ pub struct ChatAlbumUndoView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatMediaOverlaysView {
     pub viewer: Option<ChatViewerView>,
     pub gate_note: Option<ChatGateNoteView>,

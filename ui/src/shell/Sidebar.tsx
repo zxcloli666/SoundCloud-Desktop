@@ -64,7 +64,7 @@ const NAV_MAP: Record<string, NavSpec> = {
 
 const SidebarRecapItem = memo(function SidebarRecapItem({ collapsed }: { collapsed: boolean }) {
   const t = useT();
-  const windowYear = useSlice('recap.state', (s) => s?.windowYear ?? null);
+  const windowYear = useSlice('recap.state', (s) => s?.window_year ?? null);
   if (!windowYear) return null;
   const label = `${t('navRecap')} ${windowYear}`;
   return (
@@ -183,7 +183,7 @@ export const Sidebar = memo(function Sidebar() {
     (l) => l?.sidebar ?? EMPTY_LAYOUT_ITEMS,
     sameLayoutItems,
   );
-  const offline = useSlice('api.hosts', (h) => Boolean(h?.offline || h?.offlineBypass));
+  const offline = useSlice('api.hosts', (h) => Boolean(h?.offline || h?.offline_bypass));
   const sidebarMenu = useLayoutContextMenu('sidebar');
   const quickMenu = useLayoutContextMenu('quick');
   const [dragging, setDragging] = useState<string | null>(null);

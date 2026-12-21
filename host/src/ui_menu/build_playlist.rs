@@ -32,9 +32,9 @@ pub(crate) fn resolve_playlist(store: &Store, urn: &str) -> Option<PlaylistInfo>
             permalink_url: non_empty(pl.permalink_url.as_deref()),
         });
     }
-    find_in_list_slice(store, "ui.library_collection", "createdPlaylists", urn)
-        .or_else(|| find_in_list_slice(store, "ui.library_collection", "likedPlaylists", urn))
-        .or_else(|| find_in_list_slice(store, "ui.library_collection", "likedAlbums", urn))
+    find_in_list_slice(store, "ui.library_collection", "created_playlists", urn)
+        .or_else(|| find_in_list_slice(store, "ui.library_collection", "liked_playlists", urn))
+        .or_else(|| find_in_list_slice(store, "ui.library_collection", "liked_albums", urn))
         .or_else(|| find_in_list_slice(store, "ui.library_hub", "playlists", urn))
         .or_else(|| find_in_list_slice(store, "ui.playlist_more", "playlists", urn))
         .or_else(|| find_in_list_slice(store, "ui.user_playlists", "items", urn))
@@ -151,9 +151,9 @@ fn find_in_list_slice(
         author: str_field(item, "owner")
             .or_else(|| str_field(item, "author"))
             .unwrap_or_default(),
-        author_urn: str_field(item, "ownerUrn"),
-        cover_raw: str_field(item, "coverRaw"),
-        permalink_url: str_field(item, "permalinkUrl"),
+        author_urn: str_field(item, "owner_urn"),
+        cover_raw: str_field(item, "cover_raw"),
+        permalink_url: str_field(item, "permalink_url"),
     })
 }
 
@@ -168,7 +168,7 @@ fn find_in_home_shelf(store: &Store, urn: &str) -> Option<PlaylistInfo> {
         title: str_field(item, "title").unwrap_or_default(),
         author: str_field(item, "subtitle").unwrap_or_default(),
         author_urn: None,
-        cover_raw: str_field(item, "coverRaw"),
+        cover_raw: str_field(item, "cover_raw"),
         permalink_url: None,
     })
 }
@@ -185,7 +185,7 @@ fn find_in_search(store: &Store, urn: &str) -> Option<PlaylistInfo> {
             title: str_field(item, "title").unwrap_or_default(),
             author: str_field(item, "author").unwrap_or_default(),
             author_urn: None,
-            cover_raw: str_field(item, "coverRaw"),
+            cover_raw: str_field(item, "cover_raw"),
             permalink_url: None,
         });
     }
@@ -201,7 +201,7 @@ fn find_in_search(store: &Store, urn: &str) -> Option<PlaylistInfo> {
                 title: str_field(item, "label").unwrap_or_default(),
                 author: str_field(item, "sub").unwrap_or_default(),
                 author_urn: None,
-                cover_raw: str_field(item, "imageRaw"),
+                cover_raw: str_field(item, "image_raw"),
                 permalink_url: None,
             });
         }
@@ -221,7 +221,7 @@ fn find_in_offline(store: &Store, urn: &str) -> Option<PlaylistInfo> {
         title: str_field(item, "title").unwrap_or_default(),
         author: str_field(item, "author").unwrap_or_default(),
         author_urn: None,
-        cover_raw: str_field(item, "artworkUrl"),
+        cover_raw: str_field(item, "artwork_url"),
         permalink_url: None,
     })
 }

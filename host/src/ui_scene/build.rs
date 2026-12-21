@@ -93,7 +93,7 @@ fn read_playing(store: &Store) -> bool {
 fn read_lyrics_open(store: &Store) -> bool {
     store
         .get(UI_SHELL_KEY)
-        .and_then(|s| s.value.get("lyricsOpen").and_then(Value::as_bool))
+        .and_then(|s| s.value.get("lyrics_open").and_then(Value::as_bool))
         .unwrap_or(false)
 }
 

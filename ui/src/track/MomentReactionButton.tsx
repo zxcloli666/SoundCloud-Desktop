@@ -7,9 +7,9 @@ import { extrapolatePosition, formatTime, SmilePlusIcon } from '../ui';
 
 export const MomentReactionButton = memo(function MomentReactionButton() {
   const t = useT();
-  const isCurrent = useSlice('ui.track_play', (p) => p?.isCurrent ?? false);
-  const mobileButtons = useSlice('ui.track_waveform', (w) => w?.mobileButtons ?? false);
-  const values = useSlice('ui.track_waveform', (w) => w?.reactionValues ?? []);
+  const isCurrent = useSlice('ui.track_play', (p) => p?.is_current ?? false);
+  const mobileButtons = useSlice('ui.track_waveform', (w) => w?.mobile_buttons ?? false);
+  const values = useSlice('ui.track_waveform', (w) => w?.reaction_values ?? []);
   const [open, setOpen] = useState(false);
   const [second, setSecond] = useState(0);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -64,11 +64,11 @@ export const MomentReactionButton = memo(function MomentReactionButton() {
           <span className="tr-moment-pop__time">{formatTime(second)}</span>
           {values.map((item) => (
             <button
-              key={item.valueUrn}
+              key={item.value_urn}
               type="button"
               className="tr-moment-pop__emoji"
               onClick={() => {
-                void rpc('ui.track_react_moment', { second, valueUrn: item.valueUrn }).catch(
+                void rpc('ui.track_react_moment', { second, value_urn: item.value_urn }).catch(
                   () => {},
                 );
                 setOpen(false);

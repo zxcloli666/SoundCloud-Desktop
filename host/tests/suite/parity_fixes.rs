@@ -157,7 +157,7 @@ async fn context_menu_remove_from_playlist_removes_track_from_library() {
                 "surface": "collection",
                 "x": 120.0,
                 "y": 140.0,
-                "playlistUrn": PLAYLIST_URN
+                "playlist_urn": PLAYLIST_URN
             }),
         )
         .await;
@@ -210,7 +210,7 @@ async fn context_menu_remove_from_playlist_shows_toast_on_failure() {
                 "surface": "collection",
                 "x": 120.0,
                 "y": 140.0,
-                "playlistUrn": PLAYLIST_URN
+                "playlist_urn": PLAYLIST_URN
             }),
         )
         .await;
@@ -265,8 +265,8 @@ async fn appearance_software_rendering_toggle_writes_file_and_updates_slice() {
         .get(scd_boot::RENDER_MODE_KEY)
         .expect("render_mode.state slice");
     assert_eq!(state.value["supported"], true);
-    assert_eq!(state.value["softwareRendering"], true);
-    assert_eq!(state.value["restartRequired"], true);
+    assert_eq!(state.value["software_rendering"], true);
+    assert_eq!(state.value["restart_required"], true);
 
     let off = fixture
         .rpc(
@@ -284,6 +284,6 @@ async fn appearance_software_rendering_toggle_writes_file_and_updates_slice() {
         .store()
         .get(scd_boot::RENDER_MODE_KEY)
         .unwrap();
-    assert_eq!(state.value["softwareRendering"], false);
-    assert_eq!(state.value["restartRequired"], false);
+    assert_eq!(state.value["software_rendering"], false);
+    assert_eq!(state.value["restart_required"], false);
 }

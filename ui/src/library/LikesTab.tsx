@@ -48,7 +48,7 @@ export const LikesTab = memo(function LikesTab() {
   const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
   const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');
   const orderable = useSlice('ui.library_collection', (c) => c?.orderable ?? false);
-  const selectionKey = useSlice('ui.library_collection', (c) => c?.selectionKey ?? null);
+  const selectionKey = useSlice('ui.library_collection', (c) => c?.selection_key ?? null);
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
   const draggingRef = useRef<string | null>(null);
 

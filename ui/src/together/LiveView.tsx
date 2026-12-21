@@ -126,8 +126,8 @@ const CrossfadeChoice = memo(function CrossfadeChoice({ mode }: { mode: RoomCros
 
 const GuestBackdropActions = memo(function GuestBackdropActions({ hidden }: { hidden: boolean }) {
   const t = useT();
-  const convId = useSlice('ui.together_backdrop', (s) => s?.conversationId ?? null);
-  const mediaId = useSlice('ui.together_backdrop', (s) => s?.mediaId ?? null);
+  const convId = useSlice('ui.together_backdrop', (s) => s?.conversation_id ?? null);
+  const mediaId = useSlice('ui.together_backdrop', (s) => s?.media_id ?? null);
   if (!convId || !mediaId) return null;
   return (
     <div className="tg-guest-bg">
@@ -157,8 +157,8 @@ const GuestBackdropActions = memo(function GuestBackdropActions({ hidden }: { hi
 });
 
 const LiveBackdrop = memo(function LiveBackdrop() {
-  const presetId = useSlice('ui.together_live', (s) => s?.backdropPreset ?? null);
-  const imageSrc = useSlice('ui.together_live', (s) => s?.backdropImageSrc ?? null);
+  const presetId = useSlice('ui.together_live', (s) => s?.backdrop_preset ?? null);
+  const imageSrc = useSlice('ui.together_live', (s) => s?.backdrop_image_src ?? null);
   const preset = backdropPresetOf(presetId);
   const bgImage = preset ? preset.tile : imageSrc;
   if (!bgImage) return null;
@@ -172,7 +172,7 @@ const LiveBackdrop = memo(function LiveBackdrop() {
 
 const LiveCodeSection = memo(function LiveCodeSection() {
   const code = useSlice('ui.together_live', (s) => s?.code ?? '');
-  const inviteText = useSlice('ui.together_live', (s) => s?.inviteText ?? '');
+  const inviteText = useSlice('ui.together_live', (s) => s?.invite_text ?? '');
   return <CodeCard code={code} inviteText={inviteText} />;
 });
 
@@ -181,30 +181,30 @@ const LiveControlsSection = memo(function LiveControlsSection() {
   if (!live?.active) return null;
   return (
     <>
-      <RoomVisibility isPublic={live.public} isHost={live.isHost} />
-      {live.isHost && live.moderationEnabled && (
+      <RoomVisibility isPublic={live.public} isHost={live.is_host} />
+      {live.is_host && live.moderation_enabled && (
         <RoomRulesPanel
-          chatEnabled={live.chatEnabled}
+          chatEnabled={live.chat_enabled}
           links={live.links}
-          slowModeS={live.slowModeS}
-          roomImages={live.roomImages}
+          slowModeS={live.slow_mode_s}
+          roomImages={live.room_images}
           isPublic={live.public}
-          starHost={live.starHost}
-          backdropPreset={live.backdropPreset}
-          backdropHasImage={live.backdropHasImage}
+          starHost={live.star_host}
+          backdropPreset={live.backdrop_preset}
+          backdropHasImage={live.backdrop_has_image}
         />
       )}
-      {!live.isHost && live.backdropHasImage && (
-        <GuestBackdropActions hidden={live.backdropHidden} />
+      {!live.is_host && live.backdrop_has_image && (
+        <GuestBackdropActions hidden={live.backdrop_hidden} />
       )}
-      {!live.isHost && <CrossfadeChoice mode={live.crossfade} />}
+      {!live.is_host && <CrossfadeChoice mode={live.crossfade} />}
     </>
   );
 });
 
 const LiveLeaveFooter = memo(function LiveLeaveFooter() {
   const t = useT();
-  const endsOnLeave = useSlice('ui.together_live', (s) => s?.endsOnLeave ?? false);
+  const endsOnLeave = useSlice('ui.together_live', (s) => s?.ends_on_leave ?? false);
   return (
     <button
       type="button"

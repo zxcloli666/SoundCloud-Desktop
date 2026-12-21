@@ -91,16 +91,16 @@ export const LayoutCard = memo(function LayoutCard() {
   const [tab, setTab] = useState<MainTab>('sidebar');
   const [surface, setSurface] = useState<PlayerSurface>('player');
   const layouts = useSlice('ui.layouts', (v) => v);
-  const seekStyle = useSlice('settings.desktop', (s) => s?.playerSeekStyle ?? 'waveform');
+  const seekStyle = useSlice('settings.desktop', (s) => s?.player_seek_style ?? 'waveform');
 
   const resetGroup: LayoutResetGroup = tab === 'player' ? surface : tab;
   const pristine = (() => {
     if (!layouts) return true;
-    if (resetGroup === 'sidebar') return layouts.sidebarDefault;
-    if (resetGroup === 'library') return layouts.libraryDefault;
-    if (resetGroup === 'home') return layouts.homeDefault;
-    if (resetGroup === 'player') return layouts.playerDefault;
-    return layouts.deckDefault;
+    if (resetGroup === 'sidebar') return layouts.sidebar_default;
+    if (resetGroup === 'library') return layouts.library_default;
+    if (resetGroup === 'home') return layouts.home_default;
+    if (resetGroup === 'player') return layouts.player_default;
+    return layouts.deck_default;
   })();
 
   const entriesOf = (scope: Exclude<LayoutScope, 'player' | 'deck'>) => layouts?.[scope] ?? [];
@@ -147,7 +147,7 @@ export const LayoutCard = memo(function LayoutCard() {
                 { id: 'bar', label: 'Полоса' },
               ]}
               onChange={(next) =>
-                void rpc('settings.desktop_patch', { playerSeekStyle: next }).catch(() => {})
+                void rpc('settings.desktop_patch', { player_seek_style: next }).catch(() => {})
               }
             />
           </SettingsRow>

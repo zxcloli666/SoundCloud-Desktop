@@ -6,8 +6,8 @@ import { GlobeIcon, LoaderIcon, LockIcon } from '../../ui';
 export const RoomAccessToggle = memo(function RoomAccessToggle() {
   const t = useT();
   const open = useSlice('ui.chat_room_header', (h) => h?.public ?? null);
-  const host = useSlice('ui.chat_room_header', (h) => h?.isHost ?? false);
-  const busy = useSlice('ui.chat_room_header', (h) => h?.publicBusy ?? false);
+  const host = useSlice('ui.chat_room_header', (h) => h?.is_host ?? false);
+  const busy = useSlice('ui.chat_room_header', (h) => h?.public_busy ?? false);
 
   if (open === null) return null;
 

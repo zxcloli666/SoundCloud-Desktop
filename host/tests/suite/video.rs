@@ -150,7 +150,7 @@ async fn video_user_set_overrides_reduced_motion_freeze() {
         .rpc(
             &cookie,
             "video.set_env",
-            json!({ "h264": true, "reducedMotion": true }),
+            json!({ "h264": true, "reduced_motion": true }),
         )
         .await;
     let url = format!("{}/video/1-1.mp4", videos.base);
@@ -166,7 +166,7 @@ async fn video_user_set_overrides_reduced_motion_freeze() {
                 .is_some_and(|v| v.value["status"] == "ready");
             let frozen = store
                 .get("video.sync")
-                .is_some_and(|v| v.value["playing"] == false && v.value["positionS"] == 0.0);
+                .is_some_and(|v| v.value["playing"] == false && v.value["position_s"] == 0.0);
             ready && frozen
         }
     })
@@ -176,7 +176,7 @@ async fn video_user_set_overrides_reduced_motion_freeze() {
         .rpc(
             &cookie,
             "settings.patch",
-            json!({ "videoEnabled": true, "videoUserSet": true }),
+            json!({ "video_enabled": true, "video_user_set": true }),
         )
         .await;
 
@@ -222,7 +222,7 @@ async fn video_cache_limit_setting_automatically_trims_cached_files() {
         .rpc(
             &cookie,
             "settings.patch",
-            json!({ "videoCacheLimitMB": 256 }),
+            json!({ "video_cache_limit_mb": 256 }),
         )
         .await;
 

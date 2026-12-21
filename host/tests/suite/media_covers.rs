@@ -65,7 +65,7 @@ async fn local_tracks_reach_the_media_keys_with_a_file_cover_only_when_one_exist
         .await;
     let mut socket = fixture.socket(&cookie).await;
     let snapshot = subscribe(&mut socket, &["local.library"]).await;
-    let urns = snapshot["slices"][0]["value"]["railUrns"].clone();
+    let urns = snapshot["slices"][0]["value"]["rail_urns"].clone();
     let local = fixture.host.app().state::<Local>().clone();
 
     for urn in urns.as_array().unwrap() {

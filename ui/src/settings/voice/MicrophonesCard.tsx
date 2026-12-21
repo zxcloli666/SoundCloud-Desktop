@@ -50,7 +50,7 @@ const DeviceTile = memo(function DeviceTile({ device }: { device: VoiceMicItemUi
             )}
           </div>
         </div>
-        {device.canToggle && (
+        {device.can_toggle && (
           <Switch
             checked={device.on}
             label={device.name}
@@ -61,7 +61,7 @@ const DeviceTile = memo(function DeviceTile({ device }: { device: VoiceMicItemUi
         )}
       </div>
       <LevelBar input={device.id} on={device.on} />
-      {device.btWarning && (
+      {device.bt_warning && (
         <p className="vs-device__bt">
           <TriangleAlertIcon size={12} />
           <span>{t('vsMicsBtWarning')}</span>
@@ -107,7 +107,7 @@ export const MicrophonesCard = memo(function MicrophonesCard() {
           icon={<ShieldAlertIcon size={22} />}
           text={t('vxErrMicDenied')}
           action={
-            mics.hasPrivacyUrl ? (
+            mics.has_privacy_url ? (
               <SettingsButton
                 tone="accent"
                 label={t('vxFixPrivacy')}

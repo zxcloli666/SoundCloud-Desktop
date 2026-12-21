@@ -142,8 +142,8 @@ async fn superlike_limit_modal_frees_extra_slot_then_moves_with_toast() {
         v["open"] == true && v["slots"].as_array().is_some_and(|a| a.len() == 3)
     })
     .await;
-    assert_eq!(view["wantedUrn"], json!("soundcloud:tracks:105"));
-    assert_eq!(view["toFree"], json!(2));
+    assert_eq!(view["wanted_urn"], json!("soundcloud:tracks:105"));
+    assert_eq!(view["to_free"], json!(2));
     assert_eq!(view["limit"], json!(2));
     assert!(
         fixture
@@ -162,12 +162,12 @@ async fn superlike_limit_modal_frees_extra_slot_then_moves_with_toast() {
         .rpc(
             &cookie,
             "ui.superlike_limit_pick",
-            json!({ "fromUrn": "soundcloud:tracks:101" }),
+            json!({ "from_urn": "soundcloud:tracks:101" }),
         )
         .await;
     assert_eq!(removed, json!(true));
     let after = wait_slice(&fixture, "toFree 1", UI_SUPERLIKE_LIMIT_KEY, |v| {
-        v["open"] == true && v["toFree"] == 1 && v["busyUrn"].is_null()
+        v["open"] == true && v["to_free"] == 1 && v["busy_urn"].is_null()
     })
     .await;
     assert_eq!(after["used"], json!(2));
@@ -176,7 +176,7 @@ async fn superlike_limit_modal_frees_extra_slot_then_moves_with_toast() {
         .rpc(
             &cookie,
             "ui.superlike_limit_pick",
-            json!({ "fromUrn": "soundcloud:tracks:102" }),
+            json!({ "from_urn": "soundcloud:tracks:102" }),
         )
         .await;
     assert_eq!(moved, json!(true));
@@ -255,12 +255,12 @@ async fn superlike_limit_unknown_quota_stays_loading_until_counts_arrive() {
     assert_eq!(view["loading"], json!(true));
     assert_eq!(view["limit"], json!(0));
     assert_eq!(view["used"], json!(0));
-    assert_eq!(view["toFree"], json!(0));
+    assert_eq!(view["to_free"], json!(0));
     let refused = fixture
         .rpc(
             &cookie,
             "ui.superlike_limit_pick",
-            json!({ "fromUrn": "soundcloud:tracks:101" }),
+            json!({ "from_urn": "soundcloud:tracks:101" }),
         )
         .await;
     assert_eq!(refused, json!(false));
@@ -273,5 +273,5 @@ async fn superlike_limit_unknown_quota_stays_loading_until_counts_arrive() {
     .await;
     assert_eq!(loaded["limit"], json!(2));
     assert_eq!(loaded["used"], json!(3));
-    assert_eq!(loaded["toFree"], json!(2));
+    assert_eq!(loaded["to_free"], json!(2));
 }

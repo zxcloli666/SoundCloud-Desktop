@@ -10,15 +10,15 @@ export const DEFAULT_STATIONS: ClusterId[] = ['wave'];
 
 export function stationLabelKey(id: ClusterId): MessageKey {
   switch (id) {
-    case 'sameVibe':
+    case 'same_vibe':
       return 'homeStationSameVibe';
-    case 'deepCuts':
+    case 'deep_cuts':
       return 'homeStationDeepCuts';
     case 'adjacent':
       return 'homeStationAdjacent';
-    case 'topArtists':
+    case 'top_artists':
       return 'homeStationTopArtists';
-    case 'freshDrops':
+    case 'fresh_drops':
       return 'homeStationFreshDrops';
     case 'discover':
       return 'homeStationDiscover';
@@ -39,21 +39,21 @@ export const StationTrackRow = memo(function StationTrackRow({
   const active = useSlice('player.now', (n) => n?.track === row.urn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === row.urn));
 
-  const isArtist = Boolean(row.artistId);
-  const cover = imageProxyUrl(row.coverRaw, 't200x200');
-  const duration = row.durationMs > 0 ? formatTime(row.durationMs / 1000) : '';
+  const isArtist = Boolean(row.artist_id);
+  const cover = imageProxyUrl(row.cover_raw, 't200x200');
+  const duration = row.duration_ms > 0 ? formatTime(row.duration_ms / 1000) : '';
 
   const onPlay = useCallback(() => {
     void rpc('ui.home_play_station_row', {
       station,
       urn: row.urn,
-      artistId: row.artistId ?? undefined,
+      artist_id: row.artist_id ?? undefined,
     }).catch(() => {});
-  }, [station, row.urn, row.artistId]);
+  }, [station, row.urn, row.artist_id]);
 
   const onOpenArtist = useCallback(() => {
-    if (row.artistRoute) navigate(row.artistRoute);
-  }, [row.artistRoute]);
+    if (row.artist_route) navigate(row.artist_route);
+  }, [row.artist_route]);
 
   return (
     <li className="wv-item">
@@ -67,10 +67,10 @@ export const StationTrackRow = memo(function StationTrackRow({
         active={active}
         playing={playing}
         framed={framed}
-        badge={<TrackRating rating={row.rating} hasVideo={row.hasVideo} />}
+        badge={<TrackRating rating={row.rating} hasVideo={row.has_video} />}
         onPlay={onPlay}
-        onTitleClick={isArtist && row.artistRoute ? onOpenArtist : undefined}
-        onSubtitleClick={!isArtist && row.artistRoute ? onOpenArtist : undefined}
+        onTitleClick={isArtist && row.artist_route ? onOpenArtist : undefined}
+        onSubtitleClick={!isArtist && row.artist_route ? onOpenArtist : undefined}
         onContextMenu={
           isArtist ? undefined : (e) => openTrackMenu(e, { urn: row.urn, surface: 'home' })
         }

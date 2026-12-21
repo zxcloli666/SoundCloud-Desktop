@@ -26,7 +26,7 @@ const sameRow = (a: ImportRow | null, b: ImportRow | null) =>
     a!.position === b!.position &&
     a!.artist === b!.artist &&
     a!.title === b!.title &&
-    a!.finderQuery === b!.finderQuery &&
+    a!.finder_query === b!.finder_query &&
     a!.urn === b!.urn);
 
 const ImportRowTrackLeaf = memo(function ImportRowTrackLeaf({ urn }: { urn: string }) {
@@ -36,7 +36,7 @@ const ImportRowTrackLeaf = memo(function ImportRowTrackLeaf({ urn }: { urn: stri
       t
         ? {
             title: t.display?.title || t.title,
-            artist: t.display?.artistLine || t.user.username,
+            artist: t.display?.artist_line || t.user.username,
             artworkUrl: t.artwork_url ?? t.user.avatar_url ?? null,
           }
         : null,

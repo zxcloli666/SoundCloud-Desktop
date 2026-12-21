@@ -119,7 +119,7 @@ fn check_set_values(slices: &Slices, skip: &[&str]) {
         }
     }
     assert_eq!(
-        field(slices, sc_api::HOSTS_KEY, "offlineBypass"),
+        field(slices, sc_api::HOSTS_KEY, "offline_bypass"),
         &json!(true)
     );
     assert_eq!(
@@ -128,7 +128,7 @@ fn check_set_values(slices: &Slices, skip: &[&str]) {
     );
     if SUPPORTED {
         let mode = &slices[scd_boot::RENDER_MODE_KEY];
-        assert_eq!(mode["softwareRendering"], true);
+        assert_eq!(mode["software_rendering"], true);
     }
 }
 
@@ -158,18 +158,18 @@ fn a_9_1_0_profile_comes_through_two_boots_and_a_change_sticks() {
         }
 
         let third = rt.block_on(boot(root, async |app| {
-            app.dispatch("settings.patch", json!({ "crossfadeSec": 9 }))
+            app.dispatch("settings.patch", json!({ "crossfade_sec": 9 }))
                 .await
                 .unwrap();
-            app.dispatch("settings.desktop_patch", json!({ "uiScale": 90 }))
+            app.dispatch("settings.desktop_patch", json!({ "ui_scale": 90 }))
                 .await
                 .unwrap();
         }));
         assert_eq!(
-            field(&third, sc_settings::SLICE_KEY, "crossfadeSec"),
+            field(&third, sc_settings::SLICE_KEY, "crossfade_sec"),
             &json!(9)
         );
-        check_set_values(&third, &["crossfadeSec", "uiScale"]);
+        check_set_values(&third, &["crossfade_sec", "ui_scale"]);
 
         let fourth = rt.block_on(boot(root, async |_| {}));
         assert_eq!(
@@ -177,7 +177,7 @@ fn a_9_1_0_profile_comes_through_two_boots_and_a_change_sticks() {
             "the migration does not run over later changes"
         );
         assert_eq!(
-            field(&fourth, scd_settings::SLICE_KEY, "uiScale"),
+            field(&fourth, scd_settings::SLICE_KEY, "ui_scale"),
             &json!(90)
         );
     });

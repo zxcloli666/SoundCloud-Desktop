@@ -27,7 +27,7 @@ const BAND_LABEL: Record<DiscoverEnergyBand, MessageKey> = {
 
 const TerritoryRow = memo(function TerritoryRow({ item }: { item: DiscoverTerritoryTrack }) {
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
-  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+  const cover = imageProxyUrl(item.cover_raw, 't200x200');
 
   const onPlay = useCallback(() => {
     void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
@@ -62,7 +62,7 @@ const TerritoryRow = memo(function TerritoryRow({ item }: { item: DiscoverTerrit
   );
 
   const artistRoute =
-    item.artistRoute ?? (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+    item.artist_route ?? (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
 
   return (
     <div
@@ -128,8 +128,8 @@ const TerritoryRow = memo(function TerritoryRow({ item }: { item: DiscoverTerrit
       </span>
 
       <span className="at-trow-end">
-        <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
-        <span className="at-trow-d">{formatTime(item.durationMs / 1000)}</span>
+        <TrackRating rating={item.rating} hasVideo={item.has_video} />
+        <span className="at-trow-d">{formatTime(item.duration_ms / 1000)}</span>
       </span>
     </div>
   );
@@ -147,7 +147,7 @@ export const DiscoverTerritory = memo(function DiscoverTerritory() {
     '--terr-col': data?.color ?? '#5eead4',
   } as CSSProperties;
 
-  const bandKey = data ? BAND_LABEL[data.energyBand] : 'discEnergyMid';
+  const bandKey = data ? BAND_LABEL[data.energy_band] : 'discEnergyMid';
   const energyText = data ? `${data.energy.toFixed(2)} · ${t(bandKey)}` : '';
 
   return (
@@ -163,7 +163,7 @@ export const DiscoverTerritory = memo(function DiscoverTerritory() {
             type="button"
             data-ui="play-button"
             className="at-terr-play"
-            disabled={!data?.canPlay}
+            disabled={!data?.can_play}
             onClick={onPlayAll}
           >
             <PlayIcon size={10} />

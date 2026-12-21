@@ -45,24 +45,24 @@ export const ChatThread = memo(function ChatThread({
     : 'chat_thread:';
   const convKind = useSlice(convKey, (c) => (conversationId ? (c?.kind ?? null) : null));
   const convRequest = useSlice(convKey, (c) => Boolean(conversationId && c?.request));
-  const publicId = useSlice('ui.chat_list', (l) => l?.publicId ?? null);
+  const publicId = useSlice('ui.chat_list', (l) => l?.public_id ?? null);
   const isPublic =
     !isRoom && (convKind === 'public' || (conversationId !== null && conversationId === publicId));
   const publicGate = useSlice('chat.public', (p) => (isPublic ? (p?.gate ?? null) : null));
   const publicMutedUntil = useSlice('chat.public', (p) =>
-    isPublic ? (p?.mutedUntil ?? null) : null,
+    isPublic ? (p?.muted_until ?? null) : null,
   );
   const publicMuteReason = useSlice('chat.public', (p) =>
-    isPublic ? (p?.muteReason ?? null) : null,
+    isPublic ? (p?.mute_reason ?? null) : null,
   );
   const load = useSlice(threadKey, (t) => (conversationId ? (t?.load ?? 'loading') : 'loading'));
   const banner = useSlice(threadKey, (t) => (conversationId ? (t?.banner ?? null) : null));
   const ttl = useSlice(threadKey, (t) => (conversationId ? (t?.ttl ?? null) : null));
-  const hasTimer = useSlice(threadKey, (t) => Boolean(conversationId && t?.hasTimer));
-  const isPublicStaff = useSlice(threadKey, (t) => Boolean(conversationId && t?.isPublicStaff));
+  const hasTimer = useSlice(threadKey, (t) => Boolean(conversationId && t?.has_timer));
+  const isPublicStaff = useSlice(threadKey, (t) => Boolean(conversationId && t?.is_public_staff));
   const hasPins = useSlice(threadKey, (t) => Boolean(conversationId && t && t.pins.length > 0));
   const infoOpen = useSlice('ui.chat_thread_modals', (m) =>
-    Boolean(conversationId && m?.info?.convId === conversationId),
+    Boolean(conversationId && m?.info?.conv_id === conversationId),
   );
 
   const timelineRef = useRef<TimelineHandle | null>(null);

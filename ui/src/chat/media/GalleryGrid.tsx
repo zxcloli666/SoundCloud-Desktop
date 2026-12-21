@@ -30,7 +30,7 @@ const GalleryTile = memo(function GalleryTile({
       type="button"
       data-ui="chat-gallery-tile"
       tabIndex={focused ? 0 : -1}
-      aria-label={t('chGalGridItem', { name: item.webhookName ?? item.author, date: dateText })}
+      aria-label={t('chGalGridItem', { name: item.webhook_name ?? item.author, date: dateText })}
       onFocus={() => onFocusIndex(index)}
       onClick={() =>
         void rpc('ui.chat_viewer_open_gallery', { conv: convId, index }).catch(() => {})
@@ -55,7 +55,7 @@ export const GalleryGrid = memo(function GalleryGrid({
   const [focusIdx, setFocusIdx] = useState(0);
 
   const getKey = useCallback(
-    (item: ChatGalleryItem, idx: number) => `${item.clientId}:${item.id}:${idx}`,
+    (item: ChatGalleryItem, idx: number) => `${item.client_id}:${item.id}:${idx}`,
     [],
   );
 

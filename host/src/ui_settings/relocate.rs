@@ -21,7 +21,7 @@ pub enum StorageRelocatePhase {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum StorageRelocateErrorKind {
     Busy,
     Missing,
@@ -34,7 +34,7 @@ pub enum StorageRelocateErrorKind {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct StorageRelocateProgressView {
     pub files: usize,
     pub total_files: usize,
@@ -46,7 +46,7 @@ pub struct StorageRelocateProgressView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct StorageRelocateView {
     pub open: bool,
     pub phase: StorageRelocatePhase,
@@ -59,7 +59,7 @@ pub struct StorageRelocateView {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct StorageRelocateConfirmArgs {
     pub move_files: bool,
 }

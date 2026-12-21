@@ -8,10 +8,10 @@ const TOKENS = ['{artist}', '{title}'] as const;
 
 export const ObsTextPanel = memo(function ObsTextPanel() {
   const t = useT();
-  const txt = useSlice('settings.desktop', (s) => s?.obsTxt ?? false);
-  const txtPath = useSlice('settings.desktop', (s) => s?.obsTxtPath ?? '');
-  const template = useSlice('settings.desktop', (s) => s?.obsTemplate ?? '{artist} - {title}');
-  const txtError = useSlice('obs.status', (o) => o?.txtError ?? null);
+  const txt = useSlice('settings.desktop', (s) => s?.obs_txt ?? false);
+  const txtPath = useSlice('settings.desktop', (s) => s?.obs_txt_path ?? '');
+  const template = useSlice('settings.desktop', (s) => s?.obs_template ?? '{artist} - {title}');
+  const txtError = useSlice('obs.status', (o) => o?.txt_error ?? null);
   const preview = useSlice('obs.status', (o) => o?.preview ?? '');
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -20,14 +20,14 @@ export const ObsTextPanel = memo(function ObsTextPanel() {
       void rpc('ui.settings_pick_obs_txt')
         .then((picked) => {
           if (picked) {
-            return rpc('settings.desktop_patch', { obsTxt: true });
+            return rpc('settings.desktop_patch', { obs_txt: true });
           }
           return undefined;
         })
         .catch(() => {});
       return;
     }
-    void rpc('settings.desktop_patch', { obsTxt: next }).catch(() => {});
+    void rpc('settings.desktop_patch', { obs_txt: next }).catch(() => {});
   };
 
   const insertToken = (token: string) => {
@@ -35,7 +35,7 @@ export const ObsTextPanel = memo(function ObsTextPanel() {
     const start = el?.selectionStart ?? template.length;
     const end = el?.selectionEnd ?? template.length;
     const next = template.slice(0, start) + token + template.slice(end);
-    void rpc('settings.desktop_patch', { obsTemplate: next }).catch(() => {});
+    void rpc('settings.desktop_patch', { obs_template: next }).catch(() => {});
     const caret = start + token.length;
     requestAnimationFrame(() => {
       el?.focus();
@@ -76,7 +76,7 @@ export const ObsTextPanel = memo(function ObsTextPanel() {
               value={template}
               className="set-input set-mono"
               onChange={(e) =>
-                void rpc('settings.desktop_patch', { obsTemplate: e.target.value }).catch(() => {})
+                void rpc('settings.desktop_patch', { obs_template: e.target.value }).catch(() => {})
               }
             />
             <div className="set-inline-row" style={{ gap: 6 }}>

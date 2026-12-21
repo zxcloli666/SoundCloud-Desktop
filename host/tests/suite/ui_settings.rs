@@ -16,7 +16,7 @@ async fn settings_search_finds_entries_typos_layout_and_pointers() {
     let res: SettingsSearchView = serde_json::from_value(
         app.dispatch(
             "ui.settings_search",
-            json!({ "query": "crossfade", "voiceVisible": true }),
+            json!({ "query": "crossfade", "voice_visible": true }),
         )
         .await
         .expect("search crossfade"),
@@ -32,7 +32,7 @@ async fn settings_search_finds_entries_typos_layout_and_pointers() {
     let eq: SettingsSearchView = serde_json::from_value(
         app.dispatch(
             "ui.settings_search",
-            json!({ "query": "equalizer", "voiceVisible": true }),
+            json!({ "query": "equalizer", "voice_visible": true }),
         )
         .await
         .expect("search equalizer"),
@@ -51,7 +51,7 @@ async fn settings_search_finds_entries_typos_layout_and_pointers() {
     let layout_swap: SettingsSearchView = serde_json::from_value(
         app.dispatch(
             "ui.settings_search",
-            json!({ "query": "treqfkqpth", "voiceVisible": true }),
+            json!({ "query": "treqfkqpth", "voice_visible": true }),
         )
         .await
         .expect("search swapped"),
@@ -64,7 +64,7 @@ async fn settings_search_finds_entries_typos_layout_and_pointers() {
     let swapped_theme: SettingsSearchView = serde_json::from_value(
         app.dispatch(
             "ui.settings_search",
-            json!({ "query": "ntvf", "voiceVisible": true }),
+            json!({ "query": "ntvf", "voice_visible": true }),
         )
         .await
         .expect("search ntvf -> тема"),
@@ -75,7 +75,7 @@ async fn settings_search_finds_entries_typos_layout_and_pointers() {
     let typo: SettingsSearchView = serde_json::from_value(
         app.dispatch(
             "ui.settings_search",
-            json!({ "query": "ekvalizer", "voiceVisible": true }),
+            json!({ "query": "ekvalizer", "voice_visible": true }),
         )
         .await
         .expect("search typo"),
@@ -90,7 +90,7 @@ async fn settings_search_finds_entries_typos_layout_and_pointers() {
     let no_voice: SettingsSearchView = serde_json::from_value(
         app.dispatch(
             "ui.settings_search",
-            json!({ "query": "voice", "voiceVisible": false }),
+            json!({ "query": "voice", "voice_visible": false }),
         )
         .await
         .expect("search voice hidden"),

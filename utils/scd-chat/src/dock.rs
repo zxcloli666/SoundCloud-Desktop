@@ -17,7 +17,7 @@ pub const WIDTH_MAX: f64 = 480.0;
 pub const TABS_MAX: usize = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct DockLayout {
     pub hotkey: String,
     pub dock_open: bool,

@@ -215,7 +215,7 @@ pub(crate) fn build_devices(store: &Store, local: &LocalState, now: Millis) -> C
 }
 
 #[derive(Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 struct PeopleListSlice {
     items: Vec<String>,
     loading: bool,

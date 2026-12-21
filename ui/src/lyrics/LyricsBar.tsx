@@ -24,7 +24,7 @@ const SourceMark = memo(function SourceMark({ entry }: { entry: LyricsEntry }) {
         <span data-ui="lyrics-own" title={t('lyOwnHint')} className="ly-bar__own">
           <UserIcon size={10} />
           <span>{t('trLyricsOwn')}</span>
-          {entry.lrclibId != null && <span className="ly-bar__own-sub">· LRCLib</span>}
+          {entry.lrclib_id != null && <span className="ly-bar__own-sub">· LRCLib</span>}
         </span>
         {entry.unsynced && (
           <span

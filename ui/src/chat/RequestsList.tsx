@@ -29,7 +29,7 @@ export const RequestActions = memo(function RequestActions({
 }) {
   const t = useT();
   const route = useRoute();
-  const busy = useSlice('ui.chat_list', (l) => l?.busyRequests.includes(conv.id) ?? false);
+  const busy = useSlice('ui.chat_list', (l) => l?.busy_requests.includes(conv.id) ?? false);
 
   const act = (action: ChatRequestAction) => {
     if (busy) return;

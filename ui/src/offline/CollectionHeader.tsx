@@ -9,7 +9,7 @@ const CONFIRM_MS = 4000;
 export const CollectionHeader = memo(function CollectionHeader() {
   const t = useT();
   const formatBytes = useFormatBytes();
-  const view = useSlice('ui.offline_collections', (c) => c?.openView ?? null);
+  const view = useSlice('ui.offline_collections', (c) => c?.open_view ?? null);
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export const CollectionHeader = memo(function CollectionHeader() {
 
   const meta = [
     view.author,
-    t('offCollectionSaved', { saved: view.savedCount, total: view.total }),
+    t('offCollectionSaved', { saved: view.saved_count, total: view.total }),
     formatBytes(view.bytes),
   ]
     .filter(Boolean)
@@ -38,7 +38,11 @@ export const CollectionHeader = memo(function CollectionHeader() {
       >
         <ChevronLeftIcon size={18} />
       </button>
-      <CollectionCover kind={view.kind} artworkUrl={view.artworkUrl} className="off-chead__cover" />
+      <CollectionCover
+        kind={view.kind}
+        artworkUrl={view.artwork_url}
+        className="off-chead__cover"
+      />
       <div className="off-chead__info">
         <div className="off-chead__kind">
           {view.kind === 'album' ? t('offKindAlbum') : t('offKindPlaylist')}

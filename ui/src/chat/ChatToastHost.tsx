@@ -25,7 +25,7 @@ function portalRoot(): HTMLElement {
 
 const QuickReply = memo(function QuickReply({ convId }: { convId: string }) {
   const t = useT();
-  const textMax = useSlice('ui.chat_shell', (s) => s?.textMax ?? 4096);
+  const textMax = useSlice('ui.chat_shell', (s) => s?.text_max ?? 4096);
   const busy = useSlice('ui.chat_toasts', (st) => st?.busy ?? false);
   const error = useSlice('ui.chat_toasts', (st) => st?.error ?? null);
   const [text, setText] = useState('');
@@ -89,7 +89,7 @@ const ChatToastCard = memo(function ChatToastCard({
   const t = useT();
   const moveToDock = useMoveToDock();
   const conv = useSlice(`chat_conv:${item.conv}`, (c) => c);
-  const replying = useSlice('ui.chat_toasts', (st) => st?.replyingConv === item.conv);
+  const replying = useSlice('ui.chat_toasts', (st) => st?.replying_conv === item.conv);
 
   const hold = (held: boolean) => {
     void rpc('chat.toast_hold', { conv: item.conv, held }).catch(() => {});

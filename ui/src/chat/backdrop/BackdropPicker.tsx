@@ -17,9 +17,9 @@ import { SheetTitle, StoredSheet } from './StoredSheet';
 import { NoneTile, PresetTile } from './Tile';
 
 function defaultFocus(view: ChatBackdropDialogView): PickerFocus {
-  const preset = view.presets.find((p) => p.id === view.currentKey);
+  const preset = view.presets.find((p) => p.id === view.current_key);
   if (preset) return { kind: 'preset', preset };
-  if (view.currentKey === 'photo') return { kind: 'photo' };
+  if (view.current_key === 'photo') return { kind: 'photo' };
   return { kind: 'none' };
 }
 
@@ -44,40 +44,40 @@ export const BackdropPicker = memo(function BackdropPicker({
 
   const pickPhoto = useCallback(() => {
     setHovered({ kind: 'photo' });
-    if (!view.imageActs) return;
+    if (!view.image_acts) return;
     if (view.photo.kind === 'failed') {
       void rpc('ui.chat_backdrop_retry').catch(() => {});
     } else {
       void rpc('ui.chat_backdrop_pick').catch(() => {});
     }
-  }, [view.imageActs, view.photo.kind]);
+  }, [view.image_acts, view.photo.kind]);
 
-  const conv = view.conversationId;
-  const shownMedia = view.photo.kind === 'current' ? view.photo.mediaId : null;
+  const conv = view.conversation_id;
+  const shownMedia = view.photo.kind === 'current' ? view.photo.media_id : null;
   const onImgFail = useCallback(() => {
     if (!conv || !shownMedia) return;
-    void rpc('ui.chat_backdrop_img_failed', { conv, mediaId: shownMedia }).catch(() => {});
+    void rpc('ui.chat_backdrop_img_failed', { conv, media_id: shownMedia }).catch(() => {});
   }, [conv, shownMedia]);
 
   const openStored = useCallback(() => {
-    if (!view.imageActs) return;
+    if (!view.image_acts) return;
     void rpc('ui.chat_backdrop_stored_open').catch(() => {});
-  }, [view.imageActs]);
+  }, [view.image_acts]);
 
   const closeStored = useCallback(() => {
     void rpc('ui.chat_backdrop_stored_close').catch(() => {});
   }, []);
 
   const onStoredPick = useCallback((item: ChatBackdropStoredItemView) => {
-    setHovered({ kind: 'stored', src: item.imageSrc });
+    setHovered({ kind: 'stored', src: item.image_src });
     void rpc('ui.chat_backdrop_stored_pick', {
-      source: item.conversationId,
-      mediaId: item.id,
+      source: item.conversation_id,
+      media_id: item.id,
     }).catch(() => {});
   }, []);
 
   const onStoredPreview = useCallback((item: ChatBackdropStoredItemView) => {
-    setHovered({ kind: 'stored', src: item.imageSrc });
+    setHovered({ kind: 'stored', src: item.image_src });
   }, []);
 
   const onPhotoInstead = useCallback(() => {
@@ -86,13 +86,13 @@ export const BackdropPicker = memo(function BackdropPicker({
   }, []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (view.storedOpen && event.key === 'Escape') {
+    if (view.stored_open && event.key === 'Escape') {
       event.stopPropagation();
       closeStored();
     }
   };
 
-  const closed = !view.waiting && !view.presetsEnabled;
+  const closed = !view.waiting && !view.presets_enabled;
 
   return (
     <ProfileScope id="chat-backdrop-picker">
@@ -103,7 +103,7 @@ export const BackdropPicker = memo(function BackdropPicker({
         className="ch-bg-picker"
       >
         <div className="ch-bg-picker__head">
-          {view.storedOpen ? (
+          {view.stored_open ? (
             <SheetTitle onBack={closeStored} />
           ) : (
             <h2 className="ch-bg-picker__title">{t('chBgTitle')}</h2>
@@ -122,13 +122,13 @@ export const BackdropPicker = memo(function BackdropPicker({
           focus={focus}
           photo={view.photo}
           onImgFail={onImgFail}
-          coverRaw={view.coverRaw}
+          coverRaw={view.cover_raw}
           title={view.title}
           count={view.count}
           motionFps={motionFps}
         />
 
-        {view.storedOpen ? (
+        {view.stored_open ? (
           <StoredSheet onPick={onStoredPick} onPreview={onStoredPreview} onPhoto={onPhotoInstead} />
         ) : (
           <div className="ch-bg-picker__body">
@@ -140,9 +140,9 @@ export const BackdropPicker = memo(function BackdropPicker({
               className="ch-bg-grid"
             >
               <NoneTile
-                coverRaw={view.coverRaw}
-                current={view.currentKey === 'none'}
-                pending={view.pendingKey === 'none'}
+                coverRaw={view.cover_raw}
+                current={view.current_key === 'none'}
+                pending={view.pending_key === 'none'}
                 disabled={view.waiting || closed}
                 onPick={() => {
                   setHovered({ kind: 'none' });
@@ -152,8 +152,8 @@ export const BackdropPicker = memo(function BackdropPicker({
               />
               <PhotoTile
                 state={view.photo}
-                current={view.currentKey === 'photo'}
-                disabled={view.imageDisabled}
+                current={view.current_key === 'photo'}
+                disabled={view.image_disabled}
                 starred={view.lock === 'star'}
                 onPick={pickPhoto}
                 onFocus={() => setHovered({ kind: 'photo' })}
@@ -161,7 +161,7 @@ export const BackdropPicker = memo(function BackdropPicker({
               />
               <StoredTile
                 state={view.photo}
-                disabled={view.imageDisabled}
+                disabled={view.image_disabled}
                 starred={view.lock === 'star'}
                 onPick={openStored}
                 onFocus={() =>
@@ -175,8 +175,8 @@ export const BackdropPicker = memo(function BackdropPicker({
                   key={preset.id}
                   preset={preset}
                   live={liveTiles}
-                  current={view.currentKey === preset.id}
-                  pending={view.pendingKey === preset.id}
+                  current={view.current_key === preset.id}
+                  pending={view.pending_key === preset.id}
                   disabled={view.waiting || closed}
                   onPick={() => {
                     setHovered({ kind: 'preset', preset });
@@ -192,7 +192,7 @@ export const BackdropPicker = memo(function BackdropPicker({
               scene={view.scene}
               waiting={view.waiting}
               problem={view.problem}
-              uploadingPercent={view.uploadingPercent}
+              uploadingPercent={view.uploading_percent}
               onRetry={() => void rpc('ui.chat_backdrop_retry').catch(() => {})}
               onPhoto={() => void rpc('ui.chat_backdrop_pick').catch(() => {})}
               onStored={openStored}
@@ -200,7 +200,9 @@ export const BackdropPicker = memo(function BackdropPicker({
                 onClose();
                 navigate('/chats/storage');
               }}
-              onDrop={view.canDrop ? () => void rpc('ui.chat_backdrop_stop').catch(() => {}) : null}
+              onDrop={
+                view.can_drop ? () => void rpc('ui.chat_backdrop_stop').catch(() => {}) : null
+              }
               onStar={onClose}
             />
           </div>

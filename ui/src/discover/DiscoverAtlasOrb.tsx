@@ -35,7 +35,7 @@ export const AtlasOrb = memo(function AtlasOrb({
   const style = {
     '--x': `${node.x}%`,
     '--y': `${node.y}%`,
-    '--sz': `${node.sizePx}px`,
+    '--sz': `${node.size_px}px`,
     '--col': node.color,
   } as CSSProperties;
 
@@ -55,7 +55,7 @@ export const AtlasOrb = memo(function AtlasOrb({
       <span className="at-orb-core" aria-hidden="true" />
       <span className="at-orb-lbl">
         <span>{node.label}</span>
-        {node.sharePct !== null && <span className="at-orb-share">{node.sharePct}%</span>}
+        {node.share_pct !== null && <span className="at-orb-share">{node.share_pct}%</span>}
       </span>
     </button>
   );

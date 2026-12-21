@@ -93,13 +93,13 @@ export function activeSyncedLyricsUrn(): string | null {
   let key: string | null = null;
   if (
     panel?.open &&
-    panel.rightPanelOpen &&
+    panel.right_panel_open &&
     panel.tab === 'lyrics' &&
     panel.urn &&
-    panel.lyricsKey
+    panel.lyrics_key
   ) {
     urn = panel.urn;
-    key = panel.lyricsKey;
+    key = panel.lyrics_key;
   } else {
     const track = store.get('ui.track_lyrics') as TrackLyricsView | undefined;
     if (track?.open && track.tab === 'lyrics' && track.urn) {

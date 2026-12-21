@@ -138,7 +138,7 @@ const AddressPicker = memo(function AddressPicker({ you }: { you: VoiceYouSettin
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
         <div role="group" aria-label={t('vsYouGenderLabel')} style={{ display: 'flex', gap: 6 }}>
           {GENDERS.map((g) => {
-            const on = you.listenerGender === g;
+            const on = you.listener_gender === g;
             return (
               <button
                 key={g}
@@ -162,8 +162,8 @@ const AddressPicker = memo(function AddressPicker({ you }: { you: VoiceYouSettin
 
         <div role="group" aria-label={t('vsYouFormLabel')} style={{ display: 'flex', gap: 6 }}>
           {FORMS.map((form) => {
-            const on = you.listenerAddress === form;
-            const implied = !on && you.listenerAddress === null && you.impliedAddress === form;
+            const on = you.listener_address === form;
+            const implied = !on && you.listener_address === null && you.implied_address === form;
             const look = on ? 'on' : implied ? 'implied' : 'off';
             return (
               <button
@@ -192,8 +192,8 @@ const AddressPicker = memo(function AddressPicker({ you }: { you: VoiceYouSettin
 
       <div style={{ maxWidth: 340 }}>
         <LineField
-          value={you.listenerName}
-          max={you.nameMax}
+          value={you.listener_name}
+          max={you.name_max}
           label={t('vsYouName')}
           icon={<AtSignIcon size={13} />}
           onCommit={(name) => void rpc('voice.patch', { listener: { name } }).catch(() => {})}
@@ -229,7 +229,7 @@ const RolePicker = memo(function RolePicker({ you }: { you: VoiceYouSettingsUiVi
               onClick={() => toggle(item.id)}
             >
               <span className="vs-role__icon">{item.icon}</span>
-              <span className="vs-role__name">{t(roleLabelKey(item.id, you.voiceGender))}</span>
+              <span className="vs-role__name">{t(roleLabelKey(item.id, you.voice_gender))}</span>
             </button>
           );
         })}
@@ -239,7 +239,7 @@ const RolePicker = memo(function RolePicker({ you }: { you: VoiceYouSettingsUiVi
         <div style={{ marginTop: 10 }}>
           <LineField
             value={you.own}
-            max={you.ownMax}
+            max={you.own_max}
             label={t('vsYouOwn')}
             icon={<PenLineIcon size={13} />}
             counted
@@ -263,9 +263,9 @@ export const YouCard = memo(function YouCard() {
       label={t('vsYouChatOn')}
       onClick={() => void rpc('voice.patch', { llm: true }).catch(() => {})}
     />
-  ) : you.canTalk ? (
+  ) : you.can_talk ? (
     <SettingsButton
-      disabled={you.sayHiBusy}
+      disabled={you.say_hi_busy}
       icon={<HandIcon size={13} />}
       label={t('vsYouTry')}
       onClick={() => void rpc('voice.text', { text: t('vsYouHello') }).catch(() => {})}

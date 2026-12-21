@@ -55,14 +55,14 @@ const LoginBody = memo(function LoginBody({
   onOffline: () => void;
 }) {
   const t = useT();
-  const perfMode = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perfMode = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const phase = useSlice('login.state', (s) => s?.phase ?? 'idle');
   const stage = useSlice('login.state', (s) => s?.stage ?? null);
   const url = useSlice('login.state', (s) => s?.url ?? null);
   const error = useSlice('login.state', (s) => s?.error ?? null);
   const keychain = useSlice('login.state', (s) => s?.keychain ?? null);
-  const browserFailed = useSlice('login.state', (s) => s?.browserFailed ?? false);
-  const callbackSlow = useSlice('login.state', (s) => s?.callbackSlow ?? false);
+  const browserFailed = useSlice('login.state', (s) => s?.browser_failed ?? false);
+  const callbackSlow = useSlice('login.state', (s) => s?.callback_slow ?? false);
   const checking = useSlice('chat.status', (s) => s?.checking ?? false);
   const [copied, setCopied] = useState(false);
 

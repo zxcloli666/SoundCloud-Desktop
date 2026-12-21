@@ -36,12 +36,12 @@ pub(super) async fn read_storage(app: &App) -> SettingsStorageView {
             .to_owned(),
         incoming: raw.get("incoming").and_then(Value::as_u64).unwrap_or(0) as u32,
         incoming_bytes: raw
-            .get("incomingBytes")
+            .get("incoming_bytes")
             .and_then(Value::as_u64)
             .unwrap_or(0),
         transcoding: raw.get("transcoding").and_then(Value::as_u64).unwrap_or(0) as u32,
         clean: raw.get("clean").and_then(Value::as_u64).unwrap_or(0) as u32,
-        clean_bytes: raw.get("cleanBytes").and_then(Value::as_u64).unwrap_or(0),
+        clean_bytes: raw.get("clean_bytes").and_then(Value::as_u64).unwrap_or(0),
     };
     SettingsStorageView {
         audio_bytes,

@@ -15,8 +15,8 @@ function portalRoot(): HTMLElement {
 }
 
 export const SoundConsole = memo(function SoundConsole() {
-  const open = useSlice('ui.shell', (s) => s?.soundOpen ?? false);
-  const section = useSlice('ui.shell', (s) => s?.soundSection ?? 'main');
+  const open = useSlice('ui.shell', (s) => s?.sound_open ?? false);
+  const section = useSlice('ui.shell', (s) => s?.sound_section ?? 'main');
 
   const close = useCallback(
     () => void rpc('ui.set_sound_open', { open: false }).catch(() => {}),

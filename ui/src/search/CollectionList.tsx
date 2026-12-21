@@ -18,7 +18,7 @@ const CollectionRow = memo(function CollectionRow({
 }) {
   const t = useT();
   const [busy, setBusy] = useState(false);
-  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const cover = imageProxyUrl(item.cover_raw, 't300x300');
 
   const onPlay = useCallback(() => {
     if (busy) return;
@@ -66,9 +66,9 @@ const CollectionRow = memo(function CollectionRow({
         {item.author && <span className="sr-col-row__author">{item.author}</span>}
       </button>
 
-      {(item.year != null || item.trackCount != null) && (
+      {(item.year != null || item.track_count != null) && (
         <span className="sr-col-row__meta">
-          {item.year != null ? item.year : `${item.trackCount}`}
+          {item.year != null ? item.year : `${item.track_count}`}
         </span>
       )}
     </div>

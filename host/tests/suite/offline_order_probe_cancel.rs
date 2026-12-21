@@ -88,7 +88,7 @@ async fn offline_custom_reorder_and_try_online_probe_update_slices_and_bypass() 
         .unwrap()
         .value;
     assert_eq!(
-        offline_slice["cacheOrder"],
+        offline_slice["cache_order"],
         json!([
             "soundcloud:tracks:303",
             "soundcloud:tracks:301",
@@ -105,7 +105,7 @@ async fn offline_custom_reorder_and_try_online_probe_update_slices_and_bypass() 
         .await;
     loop {
         let hosts = next_slice(&mut socket, sc_api::HOSTS_KEY).await;
-        if hosts["offlineBypass"] == true {
+        if hosts["offline_bypass"] == true {
             break;
         }
     }
@@ -116,7 +116,7 @@ async fn offline_custom_reorder_and_try_online_probe_update_slices_and_bypass() 
     assert_eq!(online, json!(true));
     loop {
         let hosts = next_slice(&mut socket, sc_api::HOSTS_KEY).await;
-        if hosts["offlineBypass"] == false {
+        if hosts["offline_bypass"] == false {
             break;
         }
     }

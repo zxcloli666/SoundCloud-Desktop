@@ -16,12 +16,12 @@ import { ObsTextPanel } from './ObsTextPanel';
 export const ObsCard = memo(function ObsCard() {
   const t = useT();
   const lang = useLang();
-  const enabled = useSlice('settings.desktop', (s) => s?.obsEnabled ?? false);
-  const server = useSlice('settings.desktop', (s) => s?.obsServer ?? true);
-  const port = useSlice('settings.desktop', (s) => s?.obsPort ?? 48555);
-  const theme = useSlice('settings.desktop', (s) => s?.obsTheme ?? 'card');
-  const progress = useSlice('settings.desktop', (s) => s?.obsProgress ?? true);
-  const hidePaused = useSlice('settings.desktop', (s) => s?.obsHidePaused ?? false);
+  const enabled = useSlice('settings.desktop', (s) => s?.obs_enabled ?? false);
+  const server = useSlice('settings.desktop', (s) => s?.obs_server ?? true);
+  const port = useSlice('settings.desktop', (s) => s?.obs_port ?? 48555);
+  const theme = useSlice('settings.desktop', (s) => s?.obs_theme ?? 'card');
+  const progress = useSlice('settings.desktop', (s) => s?.obs_progress ?? true);
+  const hidePaused = useSlice('settings.desktop', (s) => s?.obs_hide_paused ?? false);
 
   const overlayUrl = buildOverlayUrl(port, theme, progress, hidePaused, lang);
   const origin = `http://127.0.0.1:${port}`;
@@ -39,7 +39,7 @@ export const ObsCard = memo(function ObsCard() {
             checked={enabled}
             label={t('stObsTitle')}
             onChange={(next) =>
-              void rpc('settings.desktop_patch', { obsEnabled: next }).catch(() => {})
+              void rpc('settings.desktop_patch', { obs_enabled: next }).catch(() => {})
             }
           />
         </div>
@@ -56,7 +56,7 @@ export const ObsCard = memo(function ObsCard() {
               checked={server}
               label={t('stObsOverlay')}
               onChange={(next) =>
-                void rpc('settings.desktop_patch', { obsServer: next }).catch(() => {})
+                void rpc('settings.desktop_patch', { obs_server: next }).catch(() => {})
               }
             />
           </SettingsRow>
@@ -77,7 +77,7 @@ export const ObsCard = memo(function ObsCard() {
                     { id: 'vinyl', label: t('stObsThemeVinyl') },
                   ]}
                   onChange={(next) =>
-                    void rpc('settings.desktop_patch', { obsTheme: next }).catch(() => {})
+                    void rpc('settings.desktop_patch', { obs_theme: next }).catch(() => {})
                   }
                 />
               </SettingsRow>
@@ -86,7 +86,7 @@ export const ObsCard = memo(function ObsCard() {
                   checked={progress}
                   label={t('stObsProgress')}
                   onChange={(next) =>
-                    void rpc('settings.desktop_patch', { obsProgress: next }).catch(() => {})
+                    void rpc('settings.desktop_patch', { obs_progress: next }).catch(() => {})
                   }
                 />
               </SettingsRow>
@@ -95,7 +95,7 @@ export const ObsCard = memo(function ObsCard() {
                   checked={hidePaused}
                   label={t('stObsHidePaused')}
                   onChange={(next) =>
-                    void rpc('settings.desktop_patch', { obsHidePaused: next }).catch(() => {})
+                    void rpc('settings.desktop_patch', { obs_hide_paused: next }).catch(() => {})
                   }
                 />
               </SettingsRow>

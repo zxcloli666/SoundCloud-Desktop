@@ -16,7 +16,7 @@ export const VoiceAvatar = memo(function VoiceAvatar({
   speaking?: boolean;
 }) {
   const uid = useId().replace(/:/g, '');
-  const perf = useSlice('settings.desktop', (s) => s?.perfMode ?? 'beauty');
+  const perf = useSlice('settings.desktop', (s) => s?.perf_mode ?? 'beauty');
   const pulseRef = useRef<HTMLSpanElement>(null);
   useLevelDrive(pulseRef, SPEECH, speaking);
 

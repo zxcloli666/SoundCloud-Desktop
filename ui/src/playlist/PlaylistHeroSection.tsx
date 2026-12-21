@@ -41,7 +41,7 @@ const CuratorCard = memo(function CuratorCard() {
   if (!curator?.urn) return null;
 
   const goUser = () => navigate(`/user/${encodeURIComponent(curator.urn)}`);
-  const avatar = imageProxyUrl(curator.avatarRaw, 't200x200');
+  const avatar = imageProxyUrl(curator.avatar_raw, 't200x200');
 
   return (
     <div className="pl-curator">
@@ -55,7 +55,7 @@ const CuratorCard = memo(function CuratorCard() {
             <StyledNick userId={curator.urn} name={curator.username} compact />
           </button>
         </div>
-        {!curator.isOwner && (
+        {!curator.is_owner && (
           <button
             type="button"
             onClick={() => void rpc('ui.playlist_toggle_follow').catch(() => {})}
@@ -66,7 +66,7 @@ const CuratorCard = memo(function CuratorCard() {
         )}
       </div>
 
-      {(curator.followers != null || curator.trackCount != null) && (
+      {(curator.followers != null || curator.track_count != null) && (
         <div className="pl-curator__orbs">
           {curator.followers != null && (
             <div className="pl-stat-orb">
@@ -74,9 +74,9 @@ const CuratorCard = memo(function CuratorCard() {
               <span className="pl-stat-orb__lbl">{t('userFollowers')}</span>
             </div>
           )}
-          {curator.trackCount != null && (
+          {curator.track_count != null && (
             <div className="pl-stat-orb">
-              <span className="pl-stat-orb__val">{formatCount(curator.trackCount)}</span>
+              <span className="pl-stat-orb__val">{formatCount(curator.track_count)}</span>
               <span className="pl-stat-orb__lbl">{t('userTracks')}</span>
             </div>
           )}
@@ -123,9 +123,9 @@ export const PlaylistHeroSection = memo(function PlaylistHeroSection({
           urn={hero.urn}
           title={hero.title}
           covers={hero.covers}
-          trackCount={hero.trackCount}
-          isOwner={hero.isOwner}
-          coverChange={hero.coverChange}
+          trackCount={hero.track_count}
+          isOwner={hero.is_owner}
+          coverChange={hero.cover_change}
           inputRef={coverInput}
         />
       }
@@ -133,7 +133,7 @@ export const PlaylistHeroSection = memo(function PlaylistHeroSection({
         <>
           <span className="ui-hero__chip ui-hero__chip--strong">
             <LibraryIcon size={11} />
-            {t(kindMessage(hero.kindKey))}
+            {t(kindMessage(hero.kind_key))}
           </span>
           {hero.genres.length > 1 && (
             <span className="ui-hero__chip">
@@ -157,19 +157,19 @@ export const PlaylistHeroSection = memo(function PlaylistHeroSection({
       }
       meta={
         <>
-          {hero.durationMs > 0 && (
+          {hero.duration_ms > 0 && (
             <span className="ui-hero__chip">
               <ClockIcon size={11} />
-              {formatDurationLong(hero.durationMs)}
+              {formatDurationLong(hero.duration_ms)}
             </span>
           )}
-          {hero.lastModified && (
+          {hero.last_modified && (
             <span className="ui-hero__chip">
               <CalendarIcon size={11} />
-              {t('plLastEdited', { date: formatDateShort(hero.lastModified, lang) })}
+              {t('plLastEdited', { date: formatDateShort(hero.last_modified, lang) })}
             </span>
           )}
-          {hero.labelName && <span className="ui-hero__chip">{hero.labelName}</span>}
+          {hero.label_name && <span className="ui-hero__chip">{hero.label_name}</span>}
           {hero.delivery === 'sending' && (
             <span className="ui-hero__chip">
               <span className="ui-save-spin" aria-hidden="true" />

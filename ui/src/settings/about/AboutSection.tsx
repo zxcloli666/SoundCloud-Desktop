@@ -26,8 +26,8 @@ const KIND_LABELS: Record<InstallKind, MessageKey> = {
   nsis: 'stUpdateKindNsis',
   msi: 'stUpdateKindMsi',
   portable: 'stUpdateKindPortable',
-  macApp: 'stUpdateKindMacApp',
-  appImage: 'stUpdateKindAppImage',
+  mac_app: 'stUpdateKindMacApp',
+  app_image: 'stUpdateKindAppImage',
   deb: 'stUpdateKindDeb',
   rpm: 'stUpdateKindRpm',
   aur: 'stUpdateKindAur',
@@ -52,8 +52,8 @@ const UpdatesCard = memo(function UpdatesCard() {
   const phase = useSlice('updater.status', (s) => s?.phase.name ?? 'idle');
   const release = useSlice('updater.status', (s) => s?.release ?? null);
   const kind = useSlice('updater.status', (s) => s?.info.kind ?? null);
-  const selfUpdate = useSlice('updater.status', (s) => s?.info.selfUpdate ?? false);
-  const checkedAt = useSlice('updater.status', (s) => s?.checkedAt ?? null);
+  const selfUpdate = useSlice('updater.status', (s) => s?.info.self_update ?? false);
+  const checkedAt = useSlice('updater.status', (s) => s?.checked_at ?? null);
 
   useEffect(() => {
     void rpc('app.info')
@@ -158,8 +158,8 @@ const SupportAndMobileCards = memo(function SupportAndMobileCards() {
 
 const DiagnosticsCard = memo(function DiagnosticsCard() {
   const t = useT();
-  const logDir = useSlice('diag.info', (d) => d?.logDir ?? '');
-  const sendReports = useSlice('settings.core', (s) => s?.sendErrorReports ?? true);
+  const logDir = useSlice('diag.info', (d) => d?.log_dir ?? '');
+  const sendReports = useSlice('settings.core', (s) => s?.send_error_reports ?? true);
   const [copiedLog, setCopiedLog] = useState(false);
 
   const copyLogDir = () => {
@@ -197,7 +197,7 @@ const DiagnosticsCard = memo(function DiagnosticsCard() {
           checked={sendReports}
           label={t('stDiagSend')}
           onChange={(next) =>
-            void rpc('settings.patch', { sendErrorReports: next }).catch(() => {})
+            void rpc('settings.patch', { send_error_reports: next }).catch(() => {})
           }
         />
       </SettingsRow>

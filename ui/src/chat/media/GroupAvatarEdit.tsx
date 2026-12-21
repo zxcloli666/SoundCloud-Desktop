@@ -19,7 +19,7 @@ const GroupAvatarUploadOverlay = memo(function GroupAvatarUploadOverlay({
 
   const failed = upload.state === 'failed';
   const waiting = upload.state === 'queued' || upload.state === 'reserved';
-  const retryable = upload.failureAction === 'retry';
+  const retryable = upload.failure_action === 'retry';
 
   return (
     <>
@@ -77,9 +77,9 @@ export const GroupAvatarEdit = memo(function GroupAvatarEdit({
   canEdit: boolean;
 }) {
   const t = useT();
-  const work = useSlice('ui.chat_upload_index', (idx) => idx?.avatarByConv[convId] ?? null);
-  const mediaEnabled = useSlice('ui.chat_shell', (s) => s?.mediaEnabled ?? false);
-  const busy = Boolean(work?.uploadId || work?.applying);
+  const work = useSlice('ui.chat_upload_index', (idx) => idx?.avatar_by_conv[convId] ?? null);
+  const mediaEnabled = useSlice('ui.chat_shell', (s) => s?.media_enabled ?? false);
+  const busy = Boolean(work?.upload_id || work?.applying);
   const editable = canEdit && mediaEnabled;
 
   if (!editable && !busy) {
@@ -89,8 +89,8 @@ export const GroupAvatarEdit = memo(function GroupAvatarEdit({
   return (
     <div data-ui="chat-group-avatar" className="ch-gav">
       <div className="ch-gav__ring">
-        {work?.uploadId ? (
-          <GroupAvatarUploadOverlay uploadId={work.uploadId} />
+        {work?.upload_id ? (
+          <GroupAvatarUploadOverlay uploadId={work.upload_id} />
         ) : (
           <>
             <ConversationAvatar kind="group" src={src} name={title} size={64} />

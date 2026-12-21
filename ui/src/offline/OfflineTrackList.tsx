@@ -76,9 +76,9 @@ const OfflineTrackWindow = memo(function OfflineTrackWindow({
 export const OfflineTrackList = memo(function OfflineTrackList() {
   const t = useT();
   const items = useSlice('ui.offline_list', (l) => l?.items ?? EMPTY_URNS);
-  const selectionKey = useSlice('ui.offline_list', (l) => l?.selectionKey ?? null);
+  const selectionKey = useSlice('ui.offline_list', (l) => l?.selection_key ?? null);
   const sortable = useSlice('ui.offline_list', (l) => l?.sortable ?? false);
-  const likesSection = useSlice('ui.offline_list', (l) => l?.likesSection ?? false);
+  const likesSection = useSlice('ui.offline_list', (l) => l?.likes_section ?? false);
   const section = useSlice('ui.offline_list', (l) => l?.section ?? 'likes');
   const hasQuery = useSlice('ui.offline_toolbar', (b) => Boolean(b?.query.trim()));
 

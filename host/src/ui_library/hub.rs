@@ -24,7 +24,7 @@ const ARTISTS_LIMIT: usize = 14;
 const LOCAL_LIMIT: usize = 14;
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 struct ViewerAuraSnap {
     orbs: Vec<String>,
 }

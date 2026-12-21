@@ -228,8 +228,8 @@ mod tests {
         let (delayed, delayed_err) = parse(serde_json::json!({
             "phase": "delayed",
             "cooling": false,
-            "failedOnly": 0,
-            "status": { "pendingCount": 27, "delayedCount": 27, "deadCount": 0 }
+            "failed_only": 0,
+            "status": { "pending_count": 27, "delayed_count": 27, "dead_count": 0 }
         }))
         .unwrap();
         assert!(!delayed_err);
@@ -242,8 +242,8 @@ mod tests {
         let (failed, failed_err) = parse(serde_json::json!({
             "phase": "failed",
             "cooling": false,
-            "failedOnly": 3,
-            "status": { "pendingCount": 0, "delayedCount": 0, "deadCount": 0 }
+            "failed_only": 3,
+            "status": { "pending_count": 0, "delayed_count": 0, "dead_count": 0 }
         }))
         .unwrap();
         assert!(!failed_err);
@@ -255,8 +255,8 @@ mod tests {
         let (dead, dead_err) = parse(serde_json::json!({
             "phase": "dead",
             "cooling": false,
-            "failedOnly": 0,
-            "status": { "pendingCount": 0, "delayedCount": 0, "deadCount": 2 }
+            "failed_only": 0,
+            "status": { "pending_count": 0, "delayed_count": 0, "dead_count": 2 }
         }))
         .unwrap();
         assert!(dead_err);
@@ -268,8 +268,8 @@ mod tests {
         let (relogin, relogin_err) = parse(serde_json::json!({
             "phase": "relogin",
             "cooling": false,
-            "failedOnly": 0,
-            "status": { "pendingCount": 0, "delayedCount": 0, "deadCount": 0 }
+            "failed_only": 0,
+            "status": { "pending_count": 0, "delayed_count": 0, "dead_count": 0 }
         }))
         .unwrap();
         assert!(relogin_err);
@@ -280,8 +280,8 @@ mod tests {
         let synced = parse(serde_json::json!({
             "phase": "synced",
             "cooling": false,
-            "failedOnly": 0,
-            "status": { "pendingCount": 0, "delayedCount": 0, "deadCount": 0 }
+            "failed_only": 0,
+            "status": { "pending_count": 0, "delayed_count": 0, "dead_count": 0 }
         }));
         assert!(synced.is_none());
     }

@@ -7,7 +7,7 @@ use super::types::{ActivityItem, ActivityKind, ActivityStatus, ActivityTone};
 use crate::ui_import::UI_UPLOAD_DIALOG_KEY;
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct SyncStatusIn {
     #[serde(default)]
     pub(crate) pending_count: u64,
@@ -18,7 +18,7 @@ pub(crate) struct SyncStatusIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct SyncViewIn {
     pub(crate) phase: String,
     #[serde(default)]
@@ -27,7 +27,7 @@ pub(crate) struct SyncViewIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct ImportProgressIn {
     #[serde(default)]
     pub(crate) current: u64,
@@ -36,7 +36,7 @@ pub(crate) struct ImportProgressIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct ImportStateIn {
     pub(crate) phase: String,
     pub(crate) progress: Option<ImportProgressIn>,
@@ -47,7 +47,7 @@ pub(crate) struct ImportStateIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct ImportSyncEntryIn {
     pub(crate) id: String,
     #[serde(default)]
@@ -55,7 +55,7 @@ pub(crate) struct ImportSyncEntryIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct ImportSyncIn {
     pub(crate) running: Option<String>,
     #[serde(default)]
@@ -63,13 +63,13 @@ pub(crate) struct ImportSyncIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 struct UploadDialogIn {
     active_id: Option<String>,
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 struct UploadIn {
     phase: String,
     #[serde(default)]
@@ -81,7 +81,7 @@ struct UploadIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct LocalScanIn {
     #[serde(default)]
     pub(crate) done: u64,
@@ -90,13 +90,13 @@ pub(crate) struct LocalScanIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct LocalImportIn {
     pub(crate) scanning: Option<LocalScanIn>,
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct StorageProgressIn {
     #[serde(default)]
     pub(crate) files: u64,
@@ -105,7 +105,7 @@ pub(crate) struct StorageProgressIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct StorageLocationIn {
     #[serde(default)]
     pub(crate) relocating: bool,
@@ -113,7 +113,7 @@ pub(crate) struct StorageLocationIn {
 }
 
 #[derive(Deserialize)]
-#[serde(tag = "name", rename_all = "camelCase")]
+#[serde(tag = "name", rename_all = "snake_case")]
 pub(crate) enum UpdatePhaseIn {
     Downloading {
         #[serde(default)]
@@ -125,13 +125,13 @@ pub(crate) enum UpdatePhaseIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct UpdaterStatusIn {
     pub(crate) phase: UpdatePhaseIn,
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct RoomStateIn {
     pub(crate) phase: String,
     pub(crate) title: Option<String>,
@@ -141,7 +141,7 @@ pub(crate) struct RoomStateIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub(crate) struct PlayerSleepIn {
     pub(crate) kind: Option<SleepKind>,
     pub(crate) ends_at: Option<u64>,

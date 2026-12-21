@@ -5,7 +5,7 @@ use ts_rs::TS;
 use super::rich_text::RichTextPart;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackSimilarCardItem {
     pub urn: String,
     pub title: String,
@@ -21,7 +21,7 @@ pub struct TrackSimilarCardItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackNeighborCardItem {
     pub artist_id: String,
     pub artist_name: String,
@@ -32,7 +32,7 @@ pub struct TrackNeighborCardItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackSimilarClusterView {
     pub id: ClusterId,
     pub tracks: Vec<TrackSimilarCardItem>,
@@ -40,7 +40,7 @@ pub struct TrackSimilarClusterView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackSimilarView {
     pub urn: Option<String>,
     pub loading: bool,
@@ -50,7 +50,7 @@ pub struct TrackSimilarView {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackCommentItem {
     pub urn: String,
     #[ts(type = "number")]
@@ -72,7 +72,7 @@ pub struct TrackCommentItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackCommentsView {
     pub urn: Option<String>,
     #[ts(type = "number | null")]
@@ -88,7 +88,7 @@ pub struct TrackCommentsView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackUploaderView {
     pub urn: String,
     pub username: String,
@@ -100,7 +100,7 @@ pub struct TrackUploaderView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackFavoriterItem {
     pub urn: String,
     pub username: String,
@@ -108,7 +108,7 @@ pub struct TrackFavoriterItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackRelatedItem {
     pub urn: String,
     pub title: String,
@@ -124,7 +124,7 @@ pub struct TrackRelatedItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrackSleeveView {
     pub urn: Option<String>,
     #[ts(type = "`ui_selection:${string}` | null")]

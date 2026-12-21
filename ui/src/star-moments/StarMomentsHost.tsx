@@ -263,7 +263,7 @@ const WinbackSheet = memo(function WinbackSheet() {
 });
 
 export const StarMomentsHost = memo(function StarMomentsHost() {
-  const loggedIn = useSlice('auth.session', (s) => s?.loggedIn ?? false);
+  const loggedIn = useSlice('auth.session', (s) => s?.logged_in ?? false);
   const moment = useSlice('pay.moment', (m) => m?.moment ?? null);
   const pathname = usePathname();
 

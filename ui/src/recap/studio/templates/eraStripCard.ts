@@ -20,7 +20,7 @@ export async function renderEraStripCard(
   const { w, h, pad, hue, isWide, topY, bottomY, contentW } = layout;
   const eraMap = new Map(data.eras.map((e) => [e.month, e]));
   const eraImages = await Promise.all(
-    Array.from({ length: 12 }, (_, idx) => loadImage(eraMap.get(idx + 1)?.topTrack?.artworkUrl)),
+    Array.from({ length: 12 }, (_, idx) => loadImage(eraMap.get(idx + 1)?.top_track?.artwork_url)),
   );
   if (isCancelled?.()) return;
 
@@ -40,7 +40,7 @@ export async function renderEraStripCard(
   const gridTop = topY + (isWide ? 96 : 114);
   const tileW = (contentW - gap * (cols - 1)) / cols;
   const tileH = (bottomY - gridTop - gap * (rows - 1)) / rows;
-  const pivot = data.sonic.pivotMonth?.month;
+  const pivot = data.sonic.pivot_month?.month;
 
   for (let m = 1; m <= 12; m++) {
     const col = (m - 1) % cols;
@@ -88,14 +88,14 @@ export async function renderEraStripCard(
       ctx.fillStyle = '#ffffff';
       ctx.font = `800 ${isWide ? 24 : 26}px ${SANS}`;
       ctx.fillText(
-        fitText(ctx, era.topArtistName || era.topGenre || '-', tileW - 36),
+        fitText(ctx, era.top_artist_name || era.top_genre || '-', tileW - 36),
         x + 18,
         y + tileH - (isWide ? 74 : 84),
       );
-      if (era.topTrack && tileH > 190) {
+      if (era.top_track && tileH > 190) {
         ctx.fillStyle = 'rgba(255,255,255,0.7)';
         ctx.font = `500 20px ${SANS}`;
-        ctx.fillText(fitText(ctx, era.topTrack.title, tileW - 36), x + 18, y + tileH - 52);
+        ctx.fillText(fitText(ctx, era.top_track.title, tileW - 36), x + 18, y + tileH - 52);
       }
       ctx.fillStyle = 'rgba(255,255,255,0.58)';
       ctx.font = `600 18px ${MONO}`;

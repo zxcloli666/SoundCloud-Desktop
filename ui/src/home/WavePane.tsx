@@ -134,13 +134,13 @@ export const StationList = memo(function StationList({ framed = false }: { frame
     if (trouble) {
       const titleMap: Record<typeof trouble, MessageKey> = {
         error: 'homeWaveErrorTitle',
-        allLiked: 'homeWaveAllLikedTitle',
+        all_liked: 'homeWaveAllLikedTitle',
         building: 'homeWaveBuildingTitle',
         cold: 'homeWaveColdTitle',
       };
       const descMap: Record<typeof trouble, MessageKey> = {
         error: 'homeWaveErrorDesc',
-        allLiked: 'homeWaveAllLikedDesc',
+        all_liked: 'homeWaveAllLikedDesc',
         building: 'homeWaveBuildingDesc',
         cold: 'homeWaveColdDesc',
       };
@@ -173,7 +173,7 @@ export const StationList = memo(function StationList({ framed = false }: { frame
     <ul className={rows.length > 5 ? 'wv-list is-scroll' : 'wv-list'}>
       {rows.map((row) => (
         <StationTrackRow
-          key={row.artistId ? `${row.artistId}:${row.urn}` : row.urn}
+          key={row.artist_id ? `${row.artist_id}:${row.urn}` : row.urn}
           station={active}
           row={row}
           framed={framed}

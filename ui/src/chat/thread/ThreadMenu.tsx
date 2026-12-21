@@ -31,7 +31,7 @@ export const ThreadMenu = memo(function ThreadMenu({
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const conv = useSlice(`chat_conv:${convId}`, (c) => (open ? c : undefined));
   const bgMenu = useSlice(`ui_chat_backdrop:${convId}`, (b) => (open ? b?.menu : undefined));
-  const infoOpen = useSlice('ui.chat_thread_modals', (m) => m?.info?.convId === convId);
+  const infoOpen = useSlice('ui.chat_thread_modals', (m) => m?.info?.conv_id === convId);
 
   useEffect(() => {
     if (!open) return;
@@ -139,7 +139,7 @@ export const ThreadMenu = memo(function ThreadMenu({
               <span className="ui-menu__label">{t('chPubMenuLog')}</span>
             </button>
           )}
-          {bgMenu?.canEdit && (
+          {bgMenu?.can_edit && (
             <button
               type="button"
               role="menuitem"
@@ -154,7 +154,7 @@ export const ThreadMenu = memo(function ThreadMenu({
               <span className="ui-menu__label">{t('chBgTitle')}</span>
             </button>
           )}
-          {bgMenu?.canToggleHide && (
+          {bgMenu?.can_toggle_hide && (
             <button
               type="button"
               role="menuitem"
@@ -171,7 +171,7 @@ export const ThreadMenu = memo(function ThreadMenu({
               <span className="ui-menu__label">{t(bgMenu.hidden ? 'chBgShow' : 'chBgHide')}</span>
             </button>
           )}
-          {bgMenu?.canReport && (
+          {bgMenu?.can_report && (
             <button
               type="button"
               role="menuitem"
@@ -186,7 +186,7 @@ export const ThreadMenu = memo(function ThreadMenu({
               <span className="ui-menu__label">{t('chBgReportEntry')}</span>
             </button>
           )}
-          {bgMenu?.canClear && (
+          {bgMenu?.can_clear && (
             <button
               type="button"
               role="menuitem"
@@ -206,7 +206,7 @@ export const ThreadMenu = memo(function ThreadMenu({
                 type="button"
                 role="menuitem"
                 className="ui-menu__item is-danger"
-                onClick={() => run(() => void rpc('chat.block', { userId: conv.peer! }))}
+                onClick={() => run(() => void rpc('chat.block', { user_id: conv.peer! }))}
               >
                 <span className="ui-menu__icon">
                   <BanIcon size={14} />
@@ -222,10 +222,10 @@ export const ThreadMenu = memo(function ThreadMenu({
                     () =>
                       void rpc('ui.chat_open_report', {
                         conv: convId,
-                        userId: conv.peer!,
+                        user_id: conv.peer!,
                         name: title,
-                        seqFrom: 0,
-                        seqTo: 0,
+                        seq_from: 0,
+                        seq_to: 0,
                       }),
                   )
                 }

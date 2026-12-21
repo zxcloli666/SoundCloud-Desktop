@@ -15,7 +15,7 @@ import {
 
 const StreamQualityRow = memo(function StreamQualityRow() {
   const t = useT();
-  const stored = useSlice('settings.core', (s) => s?.streamQuality ?? 'auto');
+  const stored = useSlice('settings.core', (s) => s?.stream_quality ?? 'auto');
   const isPremium = useSlice('auth.session', (s) => s?.premium ?? false);
   const playingQuality = useSlice('player.now', (s) => s?.quality ?? null);
   const playingSource = useSlice('player.now', (s) => s?.source ?? null);
@@ -77,7 +77,7 @@ const StreamQualityRow = memo(function StreamQualityRow() {
       <SettingsSegmented
         value={effective}
         options={options}
-        onChange={(next) => void rpc('settings.patch', { streamQuality: next }).catch(() => {})}
+        onChange={(next) => void rpc('settings.patch', { stream_quality: next }).catch(() => {})}
       />
     </SettingsRow>
   );
@@ -85,8 +85,8 @@ const StreamQualityRow = memo(function StreamQualityRow() {
 
 const CrossfadeRows = memo(function CrossfadeRows() {
   const t = useT();
-  const sec = useSlice('settings.core', (s) => s?.crossfadeSec ?? 0);
-  const curve = useSlice('settings.core', (s) => s?.crossfadeCurve ?? 'equal_power');
+  const sec = useSlice('settings.core', (s) => s?.crossfade_sec ?? 0);
+  const curve = useSlice('settings.core', (s) => s?.crossfade_curve ?? 'equal_power');
 
   const fadePath =
     curve === 'linear'
@@ -149,7 +149,7 @@ const CrossfadeRows = memo(function CrossfadeRows() {
           max={12}
           step={1}
           ariaLabel={t('stCrossfade')}
-          onChange={(v) => void rpc('settings.patch', { crossfadeSec: v }).catch(() => {})}
+          onChange={(v) => void rpc('settings.patch', { crossfade_sec: v }).catch(() => {})}
         />
       </SettingsRow>
 
@@ -163,7 +163,7 @@ const CrossfadeRows = memo(function CrossfadeRows() {
               { id: 'smooth', label: t('stCurveSmooth') },
             ]}
             onChange={(next) =>
-              void rpc('settings.patch', { crossfadeCurve: next }).catch(() => {})
+              void rpc('settings.patch', { crossfade_curve: next }).catch(() => {})
             }
           />
         </SettingsRow>
@@ -174,8 +174,8 @@ const CrossfadeRows = memo(function CrossfadeRows() {
 
 export const SoundCard = memo(function SoundCard() {
   const t = useT();
-  const norm = useSlice('settings.core', (s) => s?.normalizeVolume ?? true);
-  const skipSilence = useSlice('settings.core', (s) => s?.skipSilence ?? false);
+  const norm = useSlice('settings.core', (s) => s?.normalize_volume ?? true);
+  const skipSilence = useSlice('settings.core', (s) => s?.skip_silence ?? false);
 
   return (
     <SettingsCard
@@ -194,14 +194,16 @@ export const SoundCard = memo(function SoundCard() {
         <Switch
           checked={norm}
           label={t('stNormalize')}
-          onChange={(next) => void rpc('settings.patch', { normalizeVolume: next }).catch(() => {})}
+          onChange={(next) =>
+            void rpc('settings.patch', { normalize_volume: next }).catch(() => {})
+          }
         />
       </SettingsRow>
       <SettingsRow title={t('stSkipSilence')} info={t('stSkipSilenceDesc')}>
         <Switch
           checked={skipSilence}
           label={t('stSkipSilence')}
-          onChange={(next) => void rpc('settings.patch', { skipSilence: next }).catch(() => {})}
+          onChange={(next) => void rpc('settings.patch', { skip_silence: next }).catch(() => {})}
         />
       </SettingsRow>
       <CrossfadeRows />

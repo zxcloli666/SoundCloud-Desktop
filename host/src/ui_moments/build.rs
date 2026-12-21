@@ -48,7 +48,7 @@ pub(crate) fn read_raw_moment(store: &Store, urn: &str) -> Option<RawMoment> {
     let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
         .or_else(|| non_empty(v.get("title").and_then(Value::as_str)))
         .unwrap_or_default();
-    let artist = non_empty(v.pointer("/display/artistLine").and_then(Value::as_str))
+    let artist = non_empty(v.pointer("/display/artist_line").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
@@ -58,9 +58,9 @@ pub(crate) fn read_raw_moment(store: &Store, urn: &str) -> Option<RawMoment> {
     let waveform_url = non_empty(v.get("waveform_url").and_then(Value::as_str));
     let duration_ms = v.get("duration").and_then(Value::as_u64).unwrap_or(0);
     let hl = v
-        .pointer("/highlight/startMs")
+        .pointer("/highlight/start_ms")
         .and_then(Value::as_u64)
-        .zip(v.pointer("/highlight/lengthMs").and_then(Value::as_u64));
+        .zip(v.pointer("/highlight/length_ms").and_then(Value::as_u64));
     let win = moment_window(duration_ms, hl, None);
     let videos = v.get("videos").and_then(Value::as_array);
     let first_video_url = videos.and_then(|arr| {
@@ -99,7 +99,7 @@ pub(crate) struct BuildInput<'a> {
 pub(crate) fn build_view(store: &Store, input: &BuildInput<'_>) -> (MomentsView, Vec<RawMoment>) {
     let logged_in = store
         .get(sc_auth::SLICE_KEY)
-        .and_then(|s| s.value.get("loggedIn").and_then(Value::as_bool))
+        .and_then(|s| s.value.get("logged_in").and_then(Value::as_bool))
         .unwrap_or(true);
     if !logged_in {
         return (

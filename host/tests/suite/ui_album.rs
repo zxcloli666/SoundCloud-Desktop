@@ -115,7 +115,7 @@ async fn album_page_slices_star_cast_wanted_and_play() {
         &fixture,
         "album hero and star loaded",
         UI_ALBUM_HERO_KEY,
-        |v| v["loaded"] == true && v["hasStar"] == true,
+        |v| v["loaded"] == true && v["has_star"] == true,
     )
     .await;
 
@@ -123,10 +123,10 @@ async fn album_page_slices_star_cast_wanted_and_play() {
     assert_eq!(hero["verified"], true);
     assert_eq!(hero["aura"]["id"], "magma");
     assert_eq!(hero["aura"]["primary"], "#ff5500");
-    assert_eq!(hero["aura"]["ringStops"].as_array().unwrap().len(), 4);
-    assert_eq!(hero["trackCount"], 3);
-    assert_eq!(hero["availableCount"], 2);
-    assert_eq!(hero["totalDurationMs"], 440_000);
+    assert_eq!(hero["aura"]["ring_stops"].as_array().unwrap().len(), 4);
+    assert_eq!(hero["track_count"], 3);
+    assert_eq!(hero["available_count"], 2);
+    assert_eq!(hero["total_duration_ms"], 440_000);
 
     let cast = app.store().get(UI_ALBUM_CAST_KEY).unwrap();
     assert_eq!(cast.value["total"], 3);
@@ -138,7 +138,7 @@ async fn album_page_slices_star_cast_wanted_and_play() {
     let tracks = app.store().get(UI_ALBUM_TRACKS_KEY).unwrap();
     assert_eq!(tracks.value["available"].as_array().unwrap().len(), 2);
     assert_eq!(tracks.value["wanted"].as_array().unwrap().len(), 1);
-    assert_eq!(tracks.value["totalDurationMs"], 440_000);
+    assert_eq!(tracks.value["total_duration_ms"], 440_000);
 
     fixture
         .rpc(&cookie, "ui.album_toggle_like", json!(null))
@@ -152,7 +152,7 @@ async fn album_page_slices_star_cast_wanted_and_play() {
         .rpc(&cookie, "ui.album_play_all", json!({ "shuffle": false }))
         .await;
     wait_slice(&fixture, "album playing", UI_ALBUM_PLAY_KEY, |v| {
-        v["playingFrom"] == true && v["activeIndex"] == 0
+        v["playing_from"] == true && v["active_index"] == 0
     })
     .await;
     assert_eq!(
@@ -187,7 +187,7 @@ async fn album_offline_save_updates_save_slice_and_offline_copy_flag() {
         v["loaded"] == true
     })
     .await;
-    assert_eq!(initial_hero["offlineCopy"], false);
+    assert_eq!(initial_hero["offline_copy"], false);
 
     let initial_save = wait_slice(&fixture, "album save ready", UI_ALBUM_SAVE_KEY, |v| {
         v["total"] == 2 && v["saved"] == 0
@@ -213,7 +213,7 @@ async fn album_offline_save_updates_save_slice_and_offline_copy_flag() {
         &fixture,
         "album hero offlineCopy flag set",
         UI_ALBUM_HERO_KEY,
-        |v| v["offlineCopy"] == true,
+        |v| v["offline_copy"] == true,
     )
     .await;
 

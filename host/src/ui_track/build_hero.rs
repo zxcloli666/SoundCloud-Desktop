@@ -189,7 +189,7 @@ fn build_artists(
         .filter(|k| k != "official");
 
     let display_names: Vec<String> = v
-        .pointer("/display/artistNames")
+        .pointer("/display/artist_names")
         .and_then(Value::as_array)
         .map(|arr| arr.iter().filter_map(|x| non_empty(x.as_str())).collect())
         .unwrap_or_default();

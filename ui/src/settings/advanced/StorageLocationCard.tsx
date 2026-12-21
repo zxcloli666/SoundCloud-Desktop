@@ -21,9 +21,9 @@ function sameProgress(
   if (!a || !b) return false;
   return (
     a.files === b.files &&
-    a.totalFiles === b.totalFiles &&
+    a.total_files === b.total_files &&
     a.bytes === b.bytes &&
-    a.totalBytes === b.totalBytes
+    a.total_bytes === b.total_bytes
   );
 }
 
@@ -38,16 +38,16 @@ const InlineRelocateProgress = memo(function InlineRelocateProgress() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>
             <span style={{ fontSize: 12.5 }}>
-              {progress && progress.totalFiles > 0
+              {progress && progress.total_files > 0
                 ? t('stStorageMoveFiles', {
                     files: progress.files,
-                    total: progress.totalFiles,
+                    total: progress.total_files,
                   })
                 : t('stStorageMovePreparing')}
             </span>
-            {progress && progress.totalBytes > 0 && (
+            {progress && progress.total_bytes > 0 && (
               <span className="set-muted">
-                {formatBytes(progress.bytes)} / {formatBytes(progress.totalBytes)}
+                {formatBytes(progress.bytes)} / {formatBytes(progress.total_bytes)}
               </span>
             )}
           </div>
@@ -62,12 +62,12 @@ const InlineRelocateProgress = memo(function InlineRelocateProgress() {
 export const StorageLocationCard = memo(function StorageLocationCard() {
   const t = useT();
   const path = useSlice('storage.location', (s) => s?.path ?? '');
-  const isDefault = useSlice('storage.location', (s) => s?.isDefault ?? true);
-  const unavailablePath = useSlice('storage.location', (s) => s?.unavailablePath ?? null);
+  const isDefault = useSlice('storage.location', (s) => s?.is_default ?? true);
+  const unavailablePath = useSlice('storage.location', (s) => s?.unavailable_path ?? null);
   const relocating = useSlice('storage.location', (s) => s?.relocating ?? false);
   const busy = useSlice('ui.settings_relocate', (r) => r?.busy ?? false);
   const dialogOpen = useSlice('ui.settings_relocate', (r) => r?.open ?? false);
-  const forgetting = useSlice('ui.settings_actions', (a) => a?.storageForgetting ?? false);
+  const forgetting = useSlice('ui.settings_actions', (a) => a?.storage_forgetting ?? false);
   const locked = relocating || busy;
 
   const forgetUnavailable = () => {

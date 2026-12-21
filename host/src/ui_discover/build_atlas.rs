@@ -33,7 +33,7 @@ pub(crate) fn build_atlas(
 ) -> DiscoverAtlasView {
     let logged_in = store
         .get(sc_auth::SLICE_KEY)
-        .and_then(|s| s.value.get("loggedIn").and_then(Value::as_bool))
+        .and_then(|s| s.value.get("logged_in").and_then(Value::as_bool))
         .unwrap_or(true);
     let sum_key = ListKey::DiscoverSummary;
     let sum_present = store.get(&sum_key.family_key()).is_some();

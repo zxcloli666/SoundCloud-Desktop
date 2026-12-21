@@ -39,12 +39,12 @@ export const VoiceIsland = memo(function VoiceIsland() {
       onFix: (code) => {
         void rpc('ui.voice_fix_error', { code })
           .then((outcome) => {
-            if (outcome.openStar) {
+            if (outcome.open_star) {
               openStar({ intent: 'buy' });
               return;
             }
-            if (outcome.settingsSection) {
-              openSettings(outcome.settingsSection);
+            if (outcome.settings_section) {
+              openSettings(outcome.settings_section);
               return;
             }
             if (outcome.navigate) {
@@ -77,9 +77,9 @@ export const VoiceIsland = memo(function VoiceIsland() {
         handlers.onPick(e.key === '1' ? 'first' : 'second');
         return;
       }
-      if (cur.undoId && e.code === 'KeyZ' && (mac ? e.metaKey : e.ctrlKey)) {
+      if (cur.undo_id && e.code === 'KeyZ' && (mac ? e.metaKey : e.ctrlKey)) {
         e.preventDefault();
-        handlers.onUndo(cur.undoId);
+        handlers.onUndo(cur.undo_id);
       }
     };
     window.addEventListener('keydown', onKey, true);

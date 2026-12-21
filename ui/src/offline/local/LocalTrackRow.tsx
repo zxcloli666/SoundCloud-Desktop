@@ -48,7 +48,7 @@ export const LocalTrackRow = memo(function LocalTrackRow({
     void rpc('local.play', {
       id,
       scope: playlistId ? 'playlist' : 'view',
-      playlistId: playlistId ?? undefined,
+      playlist_id: playlistId ?? undefined,
       shuffle: false,
     }).catch(() => {});
   }, [id, playlistId]);
@@ -66,7 +66,7 @@ export const LocalTrackRow = memo(function LocalTrackRow({
   const onRemove = useCallback(() => {
     if (!id) return;
     if (playlistId) {
-      void rpc('local.playlist_remove', { id: playlistId, trackIds: [id] }).catch(() => {});
+      void rpc('local.playlist_remove', { id: playlistId, track_ids: [id] }).catch(() => {});
     } else {
       void rpc('local.remove_tracks', { ids: [id] }).catch(() => {});
     }
@@ -105,11 +105,11 @@ export const LocalTrackRow = memo(function LocalTrackRow({
   const active = playState > 0;
   const playing = playState === 2;
   const cover = imageProxyUrl(item.track.artwork_url);
-  const title = item.track.title.trim() || item.fileName;
+  const title = item.track.title.trim() || item.file_name;
   const sub = item.missing
     ? t('locFileMissing')
-    : [item.artist, item.album].filter(Boolean).join(' · ') || item.fileName;
-  const durationMs = item.durationMs ?? item.track.duration ?? 0;
+    : [item.artist, item.album].filter(Boolean).join(' · ') || item.file_name;
+  const durationMs = item.duration_ms ?? item.track.duration ?? 0;
 
   const cls = ['off-row', active && 'is-active', item.missing && 'is-dim']
     .filter(Boolean)

@@ -83,7 +83,7 @@ const MemoryList = memo(function MemoryList({ mem }: { mem: VoiceMemorySettingsU
         </span>
         <input
           value={draft}
-          maxLength={mem.noteMax}
+          maxLength={mem.note_max}
           disabled={mem.full}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={t(mem.full ? 'vsChatMemoryFull' : 'vsChatMemoryAdd')}

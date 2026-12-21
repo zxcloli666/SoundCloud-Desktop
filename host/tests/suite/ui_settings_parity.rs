@@ -62,7 +62,7 @@ async fn step_scale(fixture: &common::Fixture, cookie: &str, action: &str) -> i6
             "settings.desktop_step_scale",
             json!({ "action": action }),
         )
-        .await["uiScale"]
+        .await["ui_scale"]
         .as_i64()
         .unwrap()
 }
@@ -99,7 +99,7 @@ async fn output_switch_ok_and_failed_emit_toasts_and_respect_show_error_toasts()
         next_slice(&mut socket, sc_player::OUTPUT_KEY).await["selected"],
         "headset"
     );
-    assert_eq!(actions_of(&fixture)["outputSwitching"], false);
+    assert_eq!(actions_of(&fixture)["output_switching"], false);
     assert!(has_toast(&fixture, "audio.device_switched", "ok"));
 
     let bad = json!({ "device": "nonexistent-device-for-test" });
@@ -107,14 +107,14 @@ async fn output_switch_ok_and_failed_emit_toasts_and_respect_show_error_toasts()
         post_status(&fixture, &cookie, "ui.settings_set_output", bad.clone()).await,
         StatusCode::OK
     );
-    assert_eq!(actions_of(&fixture)["outputSwitching"], false);
+    assert_eq!(actions_of(&fixture)["output_switching"], false);
     assert!(has_toast(&fixture, "audio.device_failed", "bad"));
 
     fixture
         .rpc(
             &cookie,
             "settings.patch",
-            json!({ "showErrorToasts": false }),
+            json!({ "show_error_toasts": false }),
         )
         .await;
     let before = toasts_of(&fixture)
@@ -144,7 +144,7 @@ async fn autostart_denied_and_failed_emit_toasts() {
             json!({ "enabled": true, "reason": "Start at login" }),
         )
         .await;
-    assert_eq!(actions_of(&denied)["autostartSaving"], false);
+    assert_eq!(actions_of(&denied)["autostart_saving"], false);
     assert!(has_toast(&denied, "autostart.denied", "warn"));
 
     let failing = common::start_custom(|_| {}, |s| s.autostart = AutostartConfig::failing()).await;
@@ -159,7 +159,7 @@ async fn autostart_denied_and_failed_emit_toasts() {
         .await,
         StatusCode::OK
     );
-    assert_eq!(actions_of(&failing)["autostartSaving"], false);
+    assert_eq!(actions_of(&failing)["autostart_saving"], false);
     assert!(has_toast(&failing, "autostart.failed", "bad"));
 }
 
@@ -201,7 +201,7 @@ async fn cache_clear_hotkey_record_and_diag_report_update_actions_and_toasts() {
             json!({ "kind": "audio" }),
         )
         .await;
-    assert_eq!(actions_of(&fixture)["cacheClearing"], Value::Null);
+    assert_eq!(actions_of(&fixture)["cache_clearing"], Value::Null);
     assert!(has_toast(&fixture, "cache.cleared", "ok"));
 
     let rejected = fixture
@@ -215,10 +215,10 @@ async fn cache_clear_hotkey_record_and_diag_report_update_actions_and_toasts() {
         )
         .await;
     assert_eq!(rejected, false);
-    assert_eq!(actions_of(&fixture)["hotkeyProblem"]["action"], "mute");
+    assert_eq!(actions_of(&fixture)["hotkey_problem"]["action"], "mute");
     assert_eq!(
-        actions_of(&fixture)["hotkeyProblem"]["problem"],
-        "needsModifier"
+        actions_of(&fixture)["hotkey_problem"]["problem"],
+        "needs_modifier"
     );
 
     let accepted = fixture
@@ -232,7 +232,7 @@ async fn cache_clear_hotkey_record_and_diag_report_update_actions_and_toasts() {
         )
         .await;
     assert_eq!(accepted, true);
-    assert_eq!(actions_of(&fixture)["hotkeyProblem"], Value::Null);
+    assert_eq!(actions_of(&fixture)["hotkey_problem"], Value::Null);
     assert!(has_toast(&fixture, "hotkeys.saved", "ok"));
 
     assert_eq!(

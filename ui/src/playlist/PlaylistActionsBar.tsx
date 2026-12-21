@@ -22,7 +22,7 @@ import { ArrangeBtn, CopyLinkBtn } from './PlaylistRailButtons';
 
 const PlaylistPlayBtn = memo(function PlaylistPlayBtn() {
   const t = useT();
-  const playing = useSlice('ui.playlist_play', (p) => p?.playingFrom ?? false);
+  const playing = useSlice('ui.playlist_play', (p) => p?.playing_from ?? false);
   return (
     <button
       type="button"
@@ -108,7 +108,7 @@ export const PlaylistActionsBar = memo(function PlaylistActionsBar({
   const t = useT();
   const isPrivate = hero.sharing === 'private';
   const sharingLabel = isPrivate ? t('plMakePublic') : t('plMakePrivate');
-  const dupesLabel = hero.canArrange ? t('plDupes') : t('plDupesWait');
+  const dupesLabel = hero.can_arrange ? t('plDupes') : t('plDupesWait');
 
   return (
     <div className="pl-acts">
@@ -130,16 +130,16 @@ export const PlaylistActionsBar = memo(function PlaylistActionsBar({
         <button
           type="button"
           onClick={() => void rpc('ui.playlist_toggle_pin').catch(() => {})}
-          title={hero.isPinned ? t('unpinPlaylist') : t('pinPlaylist')}
-          aria-label={hero.isPinned ? t('unpinPlaylist') : t('pinPlaylist')}
-          className={hero.isPinned ? 'pl-rail__btn is-pinned' : 'pl-rail__btn'}
+          title={hero.is_pinned ? t('unpinPlaylist') : t('pinPlaylist')}
+          aria-label={hero.is_pinned ? t('unpinPlaylist') : t('pinPlaylist')}
+          className={hero.is_pinned ? 'pl-rail__btn is-pinned' : 'pl-rail__btn'}
         >
           <PinIcon size={16} />
         </button>
 
-        <CopyLinkBtn url={hero.permalinkUrl} />
+        <CopyLinkBtn url={hero.permalink_url} />
 
-        {hero.canShare && (
+        {hero.can_share && (
           <button
             type="button"
             onClick={onShare}
@@ -153,7 +153,7 @@ export const PlaylistActionsBar = memo(function PlaylistActionsBar({
 
         <PlaylistSaveLeaf />
 
-        {hero.isOwner && (
+        {hero.is_owner && (
           <>
             <span className="pl-rail__sep" aria-hidden="true" />
             <button
@@ -174,10 +174,10 @@ export const PlaylistActionsBar = memo(function PlaylistActionsBar({
             >
               <ImagePlusIcon size={15} />
             </button>
-            <ArrangeBtn disabled={!hero.canArrange} />
+            <ArrangeBtn disabled={!hero.can_arrange} />
             <button
               type="button"
-              disabled={!hero.canArrange}
+              disabled={!hero.can_arrange}
               onClick={onDupes}
               title={dupesLabel}
               aria-label={dupesLabel}

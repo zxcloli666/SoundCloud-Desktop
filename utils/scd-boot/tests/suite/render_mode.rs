@@ -83,7 +83,10 @@ fn render_mode_file_round_trip_and_corrupt_fallback() {
 
     save_flag_atomic(dir.path(), true).unwrap();
     let raw = fs::read_to_string(dir.path().join(FLAG_FILE)).unwrap();
-    assert_eq!(raw, r#"{"softwareRendering":true}"#);
+    assert_eq!(raw, r#"{"software_rendering":true}"#);
+    assert!(load_flag(dir.path()));
+
+    fs::write(dir.path().join(FLAG_FILE), br#"{"softwareRendering":true}"#).unwrap();
     assert!(load_flag(dir.path()));
 
     let state = current_state(
@@ -124,7 +127,7 @@ async fn boot_rpc_render_mode_restart_and_dpr() {
     assert!(!got.restart_required);
 
     let set_result = app
-        .dispatch("render_mode.set", json!({ "softwareRendering": true }))
+        .dispatch("render_mode.set", json!({ "software_rendering": true }))
         .await;
     if SUPPORTED {
         let updated: RenderModeState = serde_json::from_value(set_result.unwrap()).unwrap();
@@ -137,7 +140,7 @@ async fn boot_rpc_render_mode_restart_and_dpr() {
         assert_eq!(slice_state, updated);
 
         let reverted: RenderModeState = serde_json::from_value(
-            app.dispatch("render_mode.set", json!({ "softwareRendering": false }))
+            app.dispatch("render_mode.set", json!({ "software_rendering": false }))
                 .await
                 .unwrap(),
         )

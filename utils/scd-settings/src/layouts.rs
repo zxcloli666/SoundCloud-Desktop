@@ -110,7 +110,7 @@ impl Zone {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ZoneIds {
     pub title: Vec<String>,
     pub left: Vec<String>,

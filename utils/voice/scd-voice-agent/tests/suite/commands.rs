@@ -126,7 +126,7 @@ async fn an_artist_is_found_and_played_through_the_library() {
         port.methods().contains(&"library.play".to_owned())
     })
     .await;
-    let key = json!({"list": "artistTracks", "id": "a1", "role": "primary", "sort": "popular"});
+    let key = json!({"list": "artist_tracks", "id": "a1", "role": "primary", "sort": "popular"});
     assert_eq!(port.calls()[0].1, json!({"key": key}));
     eventually_for("the card and the row", 30, || {
         island(&rig)["view"]["kind"] == "done" && !history(&rig).is_empty()
@@ -169,14 +169,14 @@ async fn the_island_can_be_held_and_closed_over_rpc() {
     rig.say("пауза");
     eventually_for("the card with its hide time", 30, || {
         let island = island(&rig);
-        island["view"]["kind"] == "done" && island["hideAt"].is_number()
+        island["view"]["kind"] == "done" && island["hide_at"].is_number()
     })
     .await;
     rig.call("voice.island_hold", json!({"on": true}))
         .await
         .unwrap();
     assert_eq!(island(&rig)["held"], true);
-    assert_eq!(island(&rig)["hideAt"], Value::Null);
+    assert_eq!(island(&rig)["hide_at"], Value::Null);
     rig.call("voice.island_close", Value::Null).await.unwrap();
     assert_eq!(island(&rig)["view"]["kind"], "hidden");
     assert_eq!(island(&rig)["held"], false);

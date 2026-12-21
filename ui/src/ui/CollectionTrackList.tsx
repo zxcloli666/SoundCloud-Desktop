@@ -53,7 +53,7 @@ const WantedTrackRow = memo(function WantedTrackRow({
         <span className="ui-crow__artist ui-crow__artist--static">{item.artist}</span>
       </div>
       <span className="ui-crow__dur">
-        {item.durationMs > 0 ? formatTime(item.durationMs / 1000) : '—'}
+        {item.duration_ms > 0 ? formatTime(item.duration_ms / 1000) : '—'}
       </span>
     </div>
   );

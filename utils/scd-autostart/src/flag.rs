@@ -8,9 +8,11 @@ const DOC_VERSION: u32 = 1;
 const LEGACY_FILE: &str = "autostart.json";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
+#[serde(default, rename_all = "snake_case")]
 pub(crate) struct Flag {
+    #[serde(alias = "startMinimized")]
     pub start_minimized: bool,
+    #[serde(alias = "portalEnabled")]
     pub portal_enabled: bool,
 }
 
@@ -50,12 +52,16 @@ mod tests {
     }
 
     #[test]
-    fn flag_round_trips_in_camel_case() {
+    fn flag_round_trips_in_snake_case() {
         let bytes = serde_json::to_vec(&Flag {
             start_minimized: false,
             portal_enabled: true,
         })
         .unwrap();
-        assert_eq!(bytes, br#"{"startMinimized":false,"portalEnabled":true}"#);
+        assert_eq!(bytes, br#"{"start_minimized":false,"portal_enabled":true}"#);
+        let legacy: Flag =
+            serde_json::from_slice(br#"{"startMinimized":false,"portalEnabled":true}"#).unwrap();
+        assert!(!legacy.start_minimized);
+        assert!(legacy.portal_enabled);
     }
 }

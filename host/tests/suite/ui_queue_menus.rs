@@ -42,11 +42,11 @@ async fn queue_projection_grouping_reorder_clear_undo_and_played_toggle() {
         .await;
 
     wait_slice(&fixture, "queue head synced", UI_QUEUE_HEAD_KEY, |v| {
-        v["upcomingCount"] == 3
-            && v["upcomingDurationMs"] == 555_000
-            && v["hasTracks"] == true
+        v["upcoming_count"] == 3
+            && v["upcoming_duration_ms"] == 555_000
+            && v["has_tracks"] == true
             && v["empty"] == false
-            && v["startingWave"] == false
+            && v["starting_wave"] == false
     })
     .await;
     wait_slice(&fixture, "queue list grouped", UI_QUEUE_LIST_KEY, |v| {
@@ -96,7 +96,7 @@ async fn queue_projection_grouping_reorder_clear_undo_and_played_toggle() {
         .rpc(&cookie, "player.queue_remove", json!({ "index": 3 }))
         .await;
     wait_slice(&fixture, "queue removed", UI_QUEUE_HEAD_KEY, |v| {
-        v["upcomingCount"] == 2
+        v["upcoming_count"] == 2
     })
     .await;
 
@@ -105,7 +105,7 @@ async fn queue_projection_grouping_reorder_clear_undo_and_played_toggle() {
     wait_slice(&fixture, "undo clear toast", UI_TOASTS_KEY, |v| {
         v.as_array().is_some_and(|arr| {
             arr.iter()
-                .any(|t| t["key"] == "queue.cleared" && t["actionKey"] == "undo_queue_clear")
+                .any(|t| t["key"] == "queue.cleared" && t["action_key"] == "undo_queue_clear")
         })
     })
     .await;
@@ -114,7 +114,7 @@ async fn queue_projection_grouping_reorder_clear_undo_and_played_toggle() {
         .rpc(&cookie, "player.queue_undo_clear", json!(null))
         .await;
     wait_slice(&fixture, "queue restored", UI_QUEUE_HEAD_KEY, |v| {
-        v["upcomingCount"] == 2 && v["empty"] == false
+        v["upcoming_count"] == 2 && v["empty"] == false
     })
     .await;
 
@@ -150,7 +150,7 @@ async fn selection_shift_range_actions_route_and_escape_priority() {
         .await;
     wait_slice(&fixture, "likes loaded", UI_LIBRARY_COLLECTION_KEY, |v| {
         v["tracks"].as_array().is_some_and(|a| a.len() == 60)
-            && v["selectionKey"] == "ui_selection:library:likes"
+            && v["selection_key"] == "ui_selection:library:likes"
     })
     .await;
 
@@ -177,7 +177,7 @@ async fn selection_shift_range_actions_route_and_escape_priority() {
         )
         .await;
     wait_slice(&fixture, "50 selected", UI_SELECTION_KEY, |v| {
-        v["count"] == 50 && v["activeKey"] == "ui_selection:library:likes"
+        v["count"] == 50 && v["active_key"] == "ui_selection:library:likes"
     })
     .await;
     wait_slice(
@@ -234,13 +234,13 @@ async fn selection_shift_range_actions_route_and_escape_priority() {
     })
     .await;
     assert_eq!(
-        fixture.host.app().store().get(UI_SHELL_KEY).unwrap().value["queueOpen"],
+        fixture.host.app().store().get(UI_SHELL_KEY).unwrap().value["queue_open"],
         true
     );
 
     fixture.rpc(&cookie, "ui.close_overlay", json!(null)).await;
     wait_slice(&fixture, "esc 3 closes queue", UI_SHELL_KEY, |v| {
-        v["queueOpen"] == false
+        v["queue_open"] == false
     })
     .await;
 

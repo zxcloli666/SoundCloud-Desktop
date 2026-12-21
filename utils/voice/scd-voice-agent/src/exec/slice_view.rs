@@ -28,7 +28,7 @@ pub fn sleep_of(slice: Option<&Value>) -> Option<SleepView> {
     match slice.get("kind").and_then(Value::as_str)? {
         "track" => Some(SleepView::TrackEnd),
         "time" => slice
-            .get("endsAt")
+            .get("ends_at")
             .and_then(Value::as_i64)
             .map(SleepView::EndsAt),
         _ => None,
@@ -49,9 +49,9 @@ pub fn effect_of(slice: Option<&Value>) -> Option<String> {
         return None;
     }
     let name = match preset {
-        "slowedReverb" => "slowed_reverb",
-        "spedUp" => "sped_up",
-        "eightD" => "eight_d",
+        "slowed_reverb" => "slowed_reverb",
+        "sped_up" => "sped_up",
+        "eight_d" => "eight_d",
         "bass" => "bass",
         _ => "custom",
     };
@@ -218,7 +218,7 @@ pub fn view_from_slices(read: impl Fn(&str) -> Option<Value>) -> View {
             .unwrap_or(0) as u32,
         muted_volume: now
             .as_ref()
-            .and_then(|n| n.get("mutedVolume"))
+            .and_then(|n| n.get("muted_volume"))
             .and_then(Value::as_u64)
             .unwrap_or(0) as u32,
         rate: now

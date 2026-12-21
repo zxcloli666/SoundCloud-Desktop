@@ -56,10 +56,10 @@ async fn together_ui_open_filter_live_invite_link_and_close_overlay() {
         .rpc(
             &cookie,
             "ui.together_set_view",
-            json!({ "view": "openRooms" }),
+            json!({ "view": "open_rooms" }),
         )
         .await;
-    assert_eq!(view["view"], "openRooms");
+    assert_eq!(view["view"], "open_rooms");
 
     eventually("open rooms loaded into ui.together_open", || async {
         let open = store_slice(&fixture.host, UI_TOGETHER_OPEN_KEY);
@@ -71,22 +71,22 @@ async fn together_ui_open_filter_live_invite_link_and_close_overlay() {
         .rpc(
             &cookie,
             "ui.together_set_open_filter",
-            json!({ "query": "zzz-nomatch", "hideFull": false }),
+            json!({ "query": "zzz-nomatch", "hide_full": false }),
         )
         .await;
     assert_eq!(filtered["rooms"].as_array().unwrap().len(), 0);
-    assert_eq!(filtered["totalCount"], 1);
+    assert_eq!(filtered["total_count"], 1);
 
     let unfiltered = fixture
         .rpc(
             &cookie,
             "ui.together_set_open_filter",
-            json!({ "query": "dj", "hideFull": true }),
+            json!({ "query": "dj", "hide_full": true }),
         )
         .await;
     assert_eq!(unfiltered["rooms"].as_array().unwrap().len(), 1);
-    assert_eq!(unfiltered["rooms"][0]["hostId"], "99");
-    assert_eq!(unfiltered["rooms"][0]["seatRatio"], 200);
+    assert_eq!(unfiltered["rooms"][0]["host_id"], "99");
+    assert_eq!(unfiltered["rooms"][0]["seat_ratio"], 200);
 
     fixture
         .rpc(
@@ -102,10 +102,10 @@ async fn together_ui_open_filter_live_invite_link_and_close_overlay() {
         let members = store_slice(&fixture.host, UI_TOGETHER_MEMBERS_KEY);
         let sync = store_slice(&fixture.host, UI_TOGETHER_SYNC_KEY);
         shell["view"] == "live"
-            && shell["inRoom"] == true
+            && shell["in_room"] == true
             && live["active"] == true
             && live["code"] == HOST_CODE
-            && live["inviteText"]
+            && live["invite_text"]
                 .as_str()
                 .is_some_and(|t| t.contains(HOST_CODE))
             && members["total"] == 1
@@ -154,7 +154,7 @@ async fn together_ui_open_filter_live_invite_link_and_close_overlay() {
     eventually("guest live view populated", || async {
         let live = store_slice(&fixture.host, UI_TOGETHER_LIVE_KEY);
         let members = store_slice(&fixture.host, UI_TOGETHER_MEMBERS_KEY);
-        live["code"] == INVITE_CODE && live["isHost"] == false && members["total"] == 2
+        live["code"] == INVITE_CODE && live["is_host"] == false && members["total"] == 2
     })
     .await;
 
@@ -177,7 +177,7 @@ async fn together_ui_open_filter_live_invite_link_and_close_overlay() {
         .unwrap();
     eventually("invite deep link opens together popover", || async {
         let shell = store_slice(&fixture.host, UI_TOGETHER_SHELL_KEY);
-        shell["open"] == true && shell["inRoom"] == true && shell["view"] == "live"
+        shell["open"] == true && shell["in_room"] == true && shell["view"] == "live"
     })
     .await;
 }

@@ -71,12 +71,12 @@ const LyricsPreview = memo(function LyricsPreview() {
 export const DiscordCard = memo(function DiscordCard() {
   const t = useT();
   const status = useSlice('discord.status', (s) => s ?? 'idle');
-  const enabled = useSlice('settings.desktop', (s) => s?.discordRpcEnabled ?? true);
-  const mode = useSlice('settings.desktop', (s) => s?.discordRpcMode ?? 'track');
-  const line = useSlice('settings.desktop', (s) => s?.discordRpcStatus ?? 'track');
-  const lyrics = useSlice('settings.desktop', (s) => s?.discordRpcLyrics ?? false);
-  const hidePaused = useSlice('settings.desktop', (s) => s?.discordRpcHidePaused ?? false);
-  const showBtn = useSlice('settings.desktop', (s) => s?.discordRpcShowButton ?? true);
+  const enabled = useSlice('settings.desktop', (s) => s?.discord_rpc_enabled ?? true);
+  const mode = useSlice('settings.desktop', (s) => s?.discord_rpc_mode ?? 'track');
+  const line = useSlice('settings.desktop', (s) => s?.discord_rpc_status ?? 'track');
+  const lyrics = useSlice('settings.desktop', (s) => s?.discord_rpc_lyrics ?? false);
+  const hidePaused = useSlice('settings.desktop', (s) => s?.discord_rpc_hide_paused ?? false);
+  const showBtn = useSlice('settings.desktop', (s) => s?.discord_rpc_show_button ?? true);
 
   const shownStatus = effectiveStatus(mode, line);
   const lyricsAvailable = mode !== 'activity';
@@ -112,7 +112,7 @@ export const DiscordCard = memo(function DiscordCard() {
             checked={enabled}
             label={t('stDiscordTitle')}
             onChange={(next) =>
-              void rpc('settings.desktop_patch', { discordRpcEnabled: next }).catch(() => {})
+              void rpc('settings.desktop_patch', { discord_rpc_enabled: next }).catch(() => {})
             }
           />
         </div>
@@ -130,7 +130,7 @@ export const DiscordCard = memo(function DiscordCard() {
                 { id: 'activity', label: t('stDiscordModeActivity') },
               ]}
               onChange={(next) =>
-                void rpc('settings.desktop_patch', { discordRpcMode: next }).catch(() => {})
+                void rpc('settings.desktop_patch', { discord_rpc_mode: next }).catch(() => {})
               }
             />
           </SettingsRow>
@@ -146,7 +146,7 @@ export const DiscordCard = memo(function DiscordCard() {
                 full
                 options={statusOptions}
                 onChange={(next) =>
-                  void rpc('settings.desktop_patch', { discordRpcStatus: next }).catch(() => {})
+                  void rpc('settings.desktop_patch', { discord_rpc_status: next }).catch(() => {})
                 }
               />
             )}
@@ -162,7 +162,7 @@ export const DiscordCard = memo(function DiscordCard() {
                 disabled={!lyricsAvailable}
                 label={t('stDiscordLyrics')}
                 onChange={(next) =>
-                  void rpc('settings.desktop_patch', { discordRpcLyrics: next }).catch(() => {})
+                  void rpc('settings.desktop_patch', { discord_rpc_lyrics: next }).catch(() => {})
                 }
               />
             }
@@ -175,7 +175,9 @@ export const DiscordCard = memo(function DiscordCard() {
               checked={hidePaused}
               label={t('stDiscordHidePaused')}
               onChange={(next) =>
-                void rpc('settings.desktop_patch', { discordRpcHidePaused: next }).catch(() => {})
+                void rpc('settings.desktop_patch', { discord_rpc_hide_paused: next }).catch(
+                  () => {},
+                )
               }
             />
           </SettingsRow>
@@ -184,7 +186,9 @@ export const DiscordCard = memo(function DiscordCard() {
               checked={showBtn}
               label={t('stDiscordShowBtn')}
               onChange={(next) =>
-                void rpc('settings.desktop_patch', { discordRpcShowButton: next }).catch(() => {})
+                void rpc('settings.desktop_patch', { discord_rpc_show_button: next }).catch(
+                  () => {},
+                )
               }
             />
           </SettingsRow>

@@ -11,13 +11,13 @@ export const ImportDone = memo(function ImportDone() {
   const t = useT();
   const result = useSlice('import.state', (s) => s?.result ?? null);
   const history = useSlice('import.history', (list) =>
-    result ? (list?.find((entry) => entry.id === result.historyId) ?? null) : null,
+    result ? (list?.find((entry) => entry.id === result.history_id) ?? null) : null,
   );
 
   if (!result) return null;
 
   const playlist = result.playlist;
-  const cover = playlist?.artworkUrl ? imageProxyUrl(playlist.artworkUrl, 't200x200') : null;
+  const cover = playlist?.artwork_url ? imageProxyUrl(playlist.artwork_url, 't200x200') : null;
   const modeLabel =
     result.mode === 'likes'
       ? t('impModeLikes')

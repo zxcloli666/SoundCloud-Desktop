@@ -46,7 +46,7 @@ pub enum VoiceHeroState {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceHeroUiView {
     pub star: bool,
     pub enabled: bool,
@@ -98,7 +98,7 @@ impl Default for VoiceHeroUiView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceModelsSummaryUiView {
     pub required: u32,
     pub ready: u32,
@@ -117,7 +117,7 @@ pub struct VoiceModelsSummaryUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceHotkeyProblemView {
     pub problem: ChordProblem,
     pub duplicate_action: Option<HotkeyAction>,
@@ -135,21 +135,21 @@ pub enum VoiceHeadsetPhase {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceWakeHourUi {
     pub ok_pct: u8,
     pub bad_pct: u8,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceTimeoutOptionUi {
     pub seconds: u32,
     pub selected: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceActivationSettingsUiView {
     pub hotkey: Option<String>,
     pub hold: bool,
@@ -203,7 +203,7 @@ impl Default for VoiceActivationSettingsUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceMemorySettingsUiView {
     pub notes: Vec<String>,
     pub count: u32,
@@ -227,14 +227,14 @@ impl Default for VoiceMemorySettingsUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceCreditGroupUi {
     pub group: VoiceCreditGroup,
     pub items: Vec<VoiceCredit>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceCreditsSettingsUiView {
     pub total: u32,
     pub groups: Vec<VoiceCreditGroupUi>,

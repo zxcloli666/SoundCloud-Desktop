@@ -15,14 +15,14 @@ const EMPTY_IDS: never[] = [];
 export const LocalSection = memo(function LocalSection() {
   const t = useT();
   const count = useSlice('local.library', (l) => l?.count ?? 0);
-  const totalBytes = useSlice('local.library', (l) => l?.totalBytes ?? 0);
+  const totalBytes = useSlice('local.library', (l) => l?.total_bytes ?? 0);
   const folders = useSlice('local.library', (l) => l?.folders ?? EMPTY_FOLDERS);
-  const playlistIds = useSlice('local.library', (l) => l?.playlistIds ?? EMPTY_IDS);
+  const playlistIds = useSlice('local.library', (l) => l?.playlist_ids ?? EMPTY_IDS);
 
   const items = useSlice('local.view', (v) => v?.items ?? EMPTY_IDS);
   const sortable = useSlice('local.view', (v) => v?.sortable ?? false);
   const query = useSlice('local.view', (v) => v?.query ?? '');
-  const playlistId = useSlice('local.view', (v) => v?.playlistId ?? null);
+  const playlistId = useSlice('local.view', (v) => v?.playlist_id ?? null);
 
   useEffect(() => {
     void rpc('local.check_missing').catch(() => {});

@@ -18,18 +18,18 @@ import { HeadsetTester, WakeBlock } from './HeadsetAndWake';
 import { HandIcon, HeadsetIcon } from './voiceIcons';
 
 const ACTION_LABEL_MAP: Record<HotkeyAction, MessageKey> = {
-  playPause: 'stHkPlayPause',
+  play_pause: 'stHkPlayPause',
   next: 'stHkNext',
   prev: 'stHkPrev',
-  volumeUp: 'stHkVolUp',
-  volumeDown: 'stHkVolDown',
+  volume_up: 'stHkVolUp',
+  volume_down: 'stHkVolDown',
   mute: 'stHkMute',
   like: 'stHkLike',
-  seekForward: 'stHkSeekFwd',
-  seekBack: 'stHkSeekBack',
-  miniPlayerToggle: 'stHkMiniToggle',
-  miniPlayerMode: 'stHkMiniMode',
-  miniPlayerClickThrough: 'stHkMiniClickThrough',
+  seek_forward: 'stHkSeekFwd',
+  seek_back: 'stHkSeekBack',
+  mini_player_toggle: 'stHkMiniToggle',
+  mini_player_mode: 'stHkMiniMode',
+  mini_player_click_through: 'stHkMiniClickThrough',
 };
 
 export const ActivationCard = memo(function ActivationCard() {
@@ -51,26 +51,26 @@ export const ActivationCard = memo(function ActivationCard() {
 
   if (!act) return null;
 
-  const problemText = act.hotkeyProblem
-    ? act.hotkeyProblem.problem === 'needsModifier'
+  const problemText = act.hotkey_problem
+    ? act.hotkey_problem.problem === 'needs_modifier'
       ? t('hkProblemNeedsModifier', { super: superKeyName() })
-      : act.hotkeyProblem.problem === 'mediaKey'
+      : act.hotkey_problem.problem === 'media_key'
         ? t('hkProblemMediaKey')
-        : act.hotkeyProblem.problem === 'unsupported'
+        : act.hotkey_problem.problem === 'unsupported'
           ? t('hkProblemUnsupported')
-          : act.hotkeyProblem.problem === 'reserved'
+          : act.hotkey_problem.problem === 'reserved'
             ? t('hkProblemReserved')
-            : act.hotkeyProblem.problem === 'duplicate' && act.hotkeyProblem.duplicateAction
+            : act.hotkey_problem.problem === 'duplicate' && act.hotkey_problem.duplicate_action
               ? t('hkProblemDuplicate', {
-                  action: t(ACTION_LABEL_MAP[act.hotkeyProblem.duplicateAction]),
+                  action: t(ACTION_LABEL_MAP[act.hotkey_problem.duplicate_action]),
                 })
               : t('hkProblemInvalid')
     : null;
 
   const statusErr =
-    act.hotkey && act.hotkeyStatus?.status === 'taken'
+    act.hotkey && act.hotkey_status?.status === 'taken'
       ? t('hkStatusTaken')
-      : act.hotkey && act.hotkeyStatus?.status === 'unsupported'
+      : act.hotkey && act.hotkey_status?.status === 'unsupported'
         ? t('hkStatusUnsupported')
         : null;
 
@@ -78,9 +78,9 @@ export const ActivationCard = memo(function ActivationCard() {
     seconds === 0 ? t('vsActFollowOff') : t('vsActSeconds', { count: seconds });
 
   const followAfterSelected =
-    act.followAfterOptions.find((o) => o.selected)?.seconds ?? act.followAfter;
+    act.follow_after_options.find((o) => o.selected)?.seconds ?? act.follow_after;
   const followTalkSelected =
-    act.followTalkOptions.find((o) => o.selected)?.seconds ?? act.followTalk;
+    act.follow_talk_options.find((o) => o.selected)?.seconds ?? act.follow_talk;
 
   return (
     <SettingsCard title={t('vsActTitle')} icon={<HandIcon size={17} />}>
@@ -142,13 +142,13 @@ export const ActivationCard = memo(function ActivationCard() {
         title={t('vsActHeadset')}
         control={
           <Switch
-            checked={act.headsetOn}
+            checked={act.headset_on}
             label={t('vsActHeadset')}
             onChange={(on) => void rpc('ui.voice_set_headset_enabled', { on }).catch(() => {})}
           />
         }
       >
-        {act.headsetOn && <HeadsetTester act={act} />}
+        {act.headset_on && <HeadsetTester act={act} />}
       </VoiceBlock>
 
       <VoiceBlock
@@ -157,8 +157,8 @@ export const ActivationCard = memo(function ActivationCard() {
         title={t('vsActWake')}
         control={
           <Switch
-            checked={act.wakeSupported && act.wakeOn}
-            disabled={!act.wakeSupported}
+            checked={act.wake_supported && act.wake_on}
+            disabled={!act.wake_supported}
             label={t('vsActWake')}
             onChange={(on) =>
               void rpc('voice.patch', { activation: { wake: { on } } }).catch(() => {})
@@ -166,7 +166,7 @@ export const ActivationCard = memo(function ActivationCard() {
           />
         }
       >
-        {!act.wakeSupported ? (
+        {!act.wake_supported ? (
           <div className="vs-wake-unavail">
             <span>{t('vsActWakeServerNote')}</span>
             <SettingsButton
@@ -175,7 +175,7 @@ export const ActivationCard = memo(function ActivationCard() {
             />
           </div>
         ) : (
-          act.wakeOn && <WakeBlock act={act} />
+          act.wake_on && <WakeBlock act={act} />
         )}
       </VoiceBlock>
 
@@ -186,7 +186,7 @@ export const ActivationCard = memo(function ActivationCard() {
         control={
           <SettingsSegmented<string>
             value={String(followAfterSelected)}
-            options={act.followAfterOptions.map((o) => ({
+            options={act.follow_after_options.map((o) => ({
               id: String(o.seconds),
               label: secLabel(o.seconds),
             }))}
@@ -205,7 +205,7 @@ export const ActivationCard = memo(function ActivationCard() {
         control={
           <SettingsSegmented<string>
             value={String(followTalkSelected)}
-            options={act.followTalkOptions.map((o) => ({
+            options={act.follow_talk_options.map((o) => ({
               id: String(o.seconds),
               label: secLabel(o.seconds),
             }))}

@@ -61,7 +61,7 @@ async fn diag_bundle_reflects_auth_premium_quality_and_locale_changes() {
     wait_until("premium session ready", || {
         store
             .get("auth.session")
-            .is_some_and(|s| s.value["loggedIn"] == true && s.value["premium"] == true)
+            .is_some_and(|s| s.value["logged_in"] == true && s.value["premium"] == true)
     })
     .await;
 
@@ -69,7 +69,7 @@ async fn diag_bundle_reflects_auth_premium_quality_and_locale_changes() {
         .rpc(
             &cookie,
             "settings.patch",
-            json!({ "language": "ru", "streamQuality": "hq" }),
+            json!({ "language": "ru", "stream_quality": "hq" }),
         )
         .await;
     let first = build_bundle(&fixture, &cookie).await;
@@ -82,7 +82,7 @@ async fn diag_bundle_reflects_auth_premium_quality_and_locale_changes() {
         .rpc(
             &cookie,
             "settings.patch",
-            json!({ "language": "en", "streamQuality": "sq" }),
+            json!({ "language": "en", "stream_quality": "sq" }),
         )
         .await;
     let second = build_bundle(&fixture, &cookie).await;
@@ -95,7 +95,7 @@ async fn diag_bundle_reflects_auth_premium_quality_and_locale_changes() {
     wait_until("logged out", || {
         store
             .get("auth.session")
-            .is_some_and(|s| s.value["loggedIn"] == false)
+            .is_some_and(|s| s.value["logged_in"] == false)
     })
     .await;
     let third = build_bundle(&fixture, &cookie).await;

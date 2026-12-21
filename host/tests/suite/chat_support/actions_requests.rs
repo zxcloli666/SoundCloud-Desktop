@@ -158,7 +158,7 @@ async fn ui_chat_request_actions_and_news_act_state() {
         .await
         .unwrap();
     until::<Value>(&fixture, UI_CHAT_LIST_KEY, |l| {
-        l["busyRequests"]
+        l["busy_requests"]
             .as_array()
             .is_some_and(|a| a.contains(&json!(id3.to_string())))
     })
@@ -174,7 +174,7 @@ async fn ui_chat_request_actions_and_news_act_state() {
     assert_eq!(first.await.unwrap(), json!(true));
     assert_eq!(hits.load(Ordering::SeqCst), 1);
     until::<Value>(&fixture, UI_CHAT_LIST_KEY, |l| {
-        l["busyRequests"].as_array().is_some_and(Vec::is_empty)
+        l["busy_requests"].as_array().is_some_and(Vec::is_empty)
     })
     .await;
 
@@ -182,15 +182,15 @@ async fn ui_chat_request_actions_and_news_act_state() {
     call(
         &fixture,
         "ui.chat_news_act",
-        json!({ "itemId": "missing-item", "actionId": "act-1" }),
+        json!({ "item_id": "missing-item", "action_id": "act-1" }),
     )
     .await;
     let mut saw_busy = false;
     while let Ok(change) = shell_bus.try_recv() {
         if let Change::Slice(slice) = change
             && slice.key.as_ref() == UI_CHAT_SHELL_KEY
-            && slice.value["newsBusyItem"] == "missing-item"
-            && slice.value["newsBusyAction"] == "act-1"
+            && slice.value["news_busy_item"] == "missing-item"
+            && slice.value["news_busy_action"] == "act-1"
         {
             saw_busy = true;
         }
@@ -200,7 +200,7 @@ async fn ui_chat_request_actions_and_news_act_state() {
         "news action must publish busy id on ui.chat_shell"
     );
     let shell_after = app.store().get(UI_CHAT_SHELL_KEY).unwrap().value.clone();
-    assert!(shell_after["newsBusyItem"].is_null() && shell_after["newsBusyAction"].is_null());
+    assert!(shell_after["news_busy_item"].is_null() && shell_after["news_busy_action"].is_null());
     until::<Value>(&fixture, UI_TOASTS_KEY, |t| {
         t.as_array().is_some_and(|a| {
             a.iter()

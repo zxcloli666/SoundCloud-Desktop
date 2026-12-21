@@ -117,7 +117,7 @@ async fn ui_voice_route_section_drop_and_screen_page_from_route() {
         .await
         .unwrap();
     assert_eq!(route["page"], "settings");
-    assert!(route["settingsSection"].is_null());
+    assert!(route["settings_section"].is_null());
 
     slices.models.put(VoiceModels {
         models: vec![VoiceModelInfo {
@@ -152,7 +152,7 @@ async fn ui_voice_route_section_drop_and_screen_page_from_route() {
         .dispatch("ui.set_settings_section", json!({ "section": "voice" }))
         .await
         .unwrap();
-    assert_eq!(route["settingsSection"], "voice");
+    assert_eq!(route["settings_section"], "voice");
     wait_slice_eq(&app, UI_VOICE_ISLAND_KEY, &["shown"], json!(false)).await;
 
     let route = app
@@ -160,8 +160,8 @@ async fn ui_voice_route_section_drop_and_screen_page_from_route() {
         .await
         .unwrap();
     assert_eq!(route["page"], "library");
-    assert!(route["settingsSection"].is_null());
-    assert!(store.get(UI_ROUTE_KEY).unwrap().value["settingsSection"].is_null());
+    assert!(route["settings_section"].is_null());
+    assert!(store.get(UI_ROUTE_KEY).unwrap().value["settings_section"].is_null());
     wait_slice_eq(&app, UI_VOICE_ISLAND_KEY, &["shown"], json!(true)).await;
 
     let res = run_screen_tool(app.clone(), "Likes").await;
@@ -193,7 +193,7 @@ async fn ui_voice_errors_propagate_without_engine_and_close_with_engine() {
         done: true,
         failed: Some("rate_limited".into()),
     });
-    wait_slice_eq(app, UI_VOICE_ISLAND_KEY, &["chatFailure"], json!("busy")).await;
+    wait_slice_eq(app, UI_VOICE_ISLAND_KEY, &["chat_failure"], json!("busy")).await;
     wait_slice_eq(app, UI_VOICE_REPLY_KEY, &["failure"], json!("busy")).await;
 
     slices.island.set(island(VoiceIslandView::Error {
@@ -247,7 +247,7 @@ async fn ui_voice_errors_propagate_without_engine_and_close_with_engine() {
         .await
         .unwrap();
     assert_eq!(outcome["navigate"], "/settings");
-    assert_eq!(outcome["settingsSection"], "voice");
+    assert_eq!(outcome["settings_section"], "voice");
     assert_eq!(slices.island.get().view, VoiceIslandView::Hidden);
 
     slices.island.set(island(VoiceIslandView::NotFound {

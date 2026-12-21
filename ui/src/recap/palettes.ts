@@ -39,22 +39,22 @@ function makePalette(hue: number, secondaryHue: number): RecapPalette {
 
 export const ACT_PALETTES: Record<RecapActKind, RecapPalette> = {
   opening: makePalette(20, 345),
-  timeAndScale: makePalette(26, 200),
-  quizArtist: makePalette(272, 20),
-  topArtist: makePalette(340, 22),
-  topArtists: makePalette(324, 18),
-  quizTrack: makePalette(258, 36),
-  topTrack: makePalette(18, 36),
-  topTracks: makePalette(12, 348),
-  signatureMoment: makePalette(42, 18),
-  nightVsDay: makePalette(242, 20),
-  soundTwin: makePalette(292, 198),
-  tasteCoords: makePalette(148, 212),
-  archetypeFinale: makePalette(20, 268),
+  time_and_scale: makePalette(26, 200),
+  quiz_artist: makePalette(272, 20),
+  top_artist: makePalette(340, 22),
+  top_artists: makePalette(324, 18),
+  quiz_track: makePalette(258, 36),
+  top_track: makePalette(18, 36),
+  top_tracks: makePalette(12, 348),
+  signature_moment: makePalette(42, 18),
+  night_vs_day: makePalette(242, 20),
+  sound_twin: makePalette(292, 198),
+  taste_coords: makePalette(148, 212),
+  archetype_finale: makePalette(20, 268),
 };
 
 export function paletteForAct(act: RecapActKind | undefined, archetypeHue?: number): RecapPalette {
-  if (act === 'archetypeFinale' && typeof archetypeHue === 'number') {
+  if (act === 'archetype_finale' && typeof archetypeHue === 'number') {
     return makePalette(archetypeHue, (archetypeHue + 52) % 360);
   }
   if (act && act in ACT_PALETTES) {

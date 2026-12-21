@@ -8,7 +8,7 @@ const COPIED_MS = 1600;
 export const RoomCodeChip = memo(function RoomCodeChip() {
   const t = useT();
   const code = useSlice('ui.chat_room_header', (h) => h?.code ?? '');
-  const inviteText = useSlice('ui.chat_room_header', (h) => h?.inviteText ?? '');
+  const inviteText = useSlice('ui.chat_room_header', (h) => h?.invite_text ?? '');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

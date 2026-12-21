@@ -28,10 +28,10 @@ import './AdvancedCards.css';
 const CACHE_SHADES = [1, 0.62, 0.38, 0.2] as const;
 
 const CacheUsageBar = memo(function CacheUsageBar() {
-  const audio = useSlice('ui.settings_storage', (s) => s?.audioBytes ?? 0);
-  const liked = useSlice('ui.settings_storage', (s) => s?.likedBytes ?? 0);
-  const images = useSlice('ui.settings_storage', (s) => s?.imageBytes ?? 0);
-  const video = useSlice('ui.settings_storage', (s) => s?.videoBytes ?? 0);
+  const audio = useSlice('ui.settings_storage', (s) => s?.audio_bytes ?? 0);
+  const liked = useSlice('ui.settings_storage', (s) => s?.liked_bytes ?? 0);
+  const images = useSlice('ui.settings_storage', (s) => s?.image_bytes ?? 0);
+  const video = useSlice('ui.settings_storage', (s) => s?.video_bytes ?? 0);
   const sizes = [audio, liked, images, video];
   const total = audio + liked + images + video;
 
@@ -56,8 +56,8 @@ const CacheUsageBar = memo(function CacheUsageBar() {
 const CacheLikesRow = memo(function CacheLikesRow() {
   const t = useT();
   const active = useSlice('cache.bulk', (b) => (b?.active?.scope === 'likes' ? b.active : null));
-  const starting = useSlice('ui.settings_actions', (a) => a?.cacheLikesStarting ?? false);
-  const busyErr = useSlice('ui.settings_actions', (a) => Boolean(a?.cacheLikesError));
+  const starting = useSlice('ui.settings_actions', (a) => a?.cache_likes_starting ?? false);
+  const busyErr = useSlice('ui.settings_actions', (a) => Boolean(a?.cache_likes_error));
 
   const start = () => {
     if (starting) return;
@@ -114,15 +114,15 @@ const CacheLikesRow = memo(function CacheLikesRow() {
 
 const HoverPreloadRow = memo(function HoverPreloadRow() {
   const t = useT();
-  const hoverPreload = useSlice('settings.core', (s) => s?.hoverPreload ?? true);
-  const cacheOff = useSlice('settings.core', (s) => (s?.audioCacheLimitMB ?? 1024) < 0);
+  const hoverPreload = useSlice('settings.core', (s) => s?.hover_preload ?? true);
+  const cacheOff = useSlice('settings.core', (s) => (s?.audio_cache_limit_mb ?? 1024) < 0);
   return (
     <SettingsRow title={t('stCacheHoverPreload')} desc={t('stCacheHoverPreloadDesc')}>
       <Switch
         checked={hoverPreload && !cacheOff}
         disabled={cacheOff}
         label={t('stCacheHoverPreload')}
-        onChange={(next) => void rpc('settings.patch', { hoverPreload: next }).catch(() => {})}
+        onChange={(next) => void rpc('settings.patch', { hover_preload: next }).catch(() => {})}
       />
     </SettingsRow>
   );
@@ -131,12 +131,12 @@ const HoverPreloadRow = memo(function HoverPreloadRow() {
 const CacheCard = memo(function CacheCard() {
   const t = useT();
   const formatBytes = useFormatBytes();
-  const audioBytes = useSlice('ui.settings_storage', (s) => s?.audioBytes ?? 0);
-  const likedBytes = useSlice('ui.settings_storage', (s) => s?.likedBytes ?? 0);
-  const imageBytes = useSlice('ui.settings_storage', (s) => s?.imageBytes ?? 0);
-  const videoBytes = useSlice('ui.settings_storage', (s) => s?.videoBytes ?? 0);
-  const totalBytes = useSlice('ui.settings_storage', (s) => s?.totalBytes ?? 0);
-  const clearing = useSlice('ui.settings_actions', (a) => a?.cacheClearing ?? null);
+  const audioBytes = useSlice('ui.settings_storage', (s) => s?.audio_bytes ?? 0);
+  const likedBytes = useSlice('ui.settings_storage', (s) => s?.liked_bytes ?? 0);
+  const imageBytes = useSlice('ui.settings_storage', (s) => s?.image_bytes ?? 0);
+  const videoBytes = useSlice('ui.settings_storage', (s) => s?.video_bytes ?? 0);
+  const totalBytes = useSlice('ui.settings_storage', (s) => s?.total_bytes ?? 0);
+  const clearing = useSlice('ui.settings_actions', (a) => a?.cache_clearing ?? null);
 
   const clear = (kind: CacheClearKind) => {
     if (clearing !== null) return;

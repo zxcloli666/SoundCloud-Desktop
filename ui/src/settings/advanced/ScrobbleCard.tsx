@@ -18,8 +18,8 @@ const ScrobbleLivePanel = memo(function ScrobbleLivePanel({ paused }: { paused: 
     'scrobble.state',
     (s) => (s?.lastfm.pending ?? 0) + (s?.listenbrainz.pending ?? 0),
   );
-  const lastError = useSlice('scrobble.state', (s) => s?.lastError ?? null);
-  const refreshing = useSlice('ui.settings_actions', (a) => a?.scrobbleRefreshing ?? false);
+  const lastError = useSlice('scrobble.state', (s) => s?.last_error ?? null);
+  const refreshing = useSlice('ui.settings_actions', (a) => a?.scrobble_refreshing ?? false);
 
   const phase = live?.phase ?? 'idle';
   const played = live?.played ?? 0;
@@ -93,8 +93,8 @@ const ScrobbleLivePanel = memo(function ScrobbleLivePanel({ paused }: { paused: 
 
 export const ScrobbleCard = memo(function ScrobbleCard() {
   const t = useT();
-  const enabled = useSlice('settings.core', (s) => s?.scrobbleEnabled ?? true);
-  const nowPlaying = useSlice('settings.core', (s) => s?.scrobbleNowPlaying ?? true);
+  const enabled = useSlice('settings.core', (s) => s?.scrobble_enabled ?? true);
+  const nowPlaying = useSlice('settings.core', (s) => s?.scrobble_now_playing ?? true);
   const linked = useSlice('scrobble.state', (s) =>
     Boolean(s?.lastfm.profile || s?.listenbrainz.profile),
   );
@@ -109,7 +109,9 @@ export const ScrobbleCard = memo(function ScrobbleCard() {
         <Switch
           checked={enabled}
           label={t('stScrobbleTitle')}
-          onChange={(next) => void rpc('settings.patch', { scrobbleEnabled: next }).catch(() => {})}
+          onChange={(next) =>
+            void rpc('settings.patch', { scrobble_enabled: next }).catch(() => {})
+          }
         />
       }
     >
@@ -127,7 +129,7 @@ export const ScrobbleCard = memo(function ScrobbleCard() {
             disabled={!enabled}
             label={t('stScrobbleNowPlaying')}
             onChange={(next) =>
-              void rpc('settings.patch', { scrobbleNowPlaying: next }).catch(() => {})
+              void rpc('settings.patch', { scrobble_now_playing: next }).catch(() => {})
             }
           />
         </SettingsRow>

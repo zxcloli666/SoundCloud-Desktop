@@ -36,7 +36,7 @@ function sameTitle(a: TitleInfo, b: TitleInfo): boolean {
 
 export const DeckFrame = memo(function DeckFrame({ children }: { children: ReactNode }) {
   const t = useT();
-  const opacity = useSlice('settings.desktop', (s) => s?.deckCoverOpacity ?? 1);
+  const opacity = useSlice('settings.desktop', (s) => s?.deck_cover_opacity ?? 1);
 
   return (
     <div data-ui="deck-frame" className="dk-frame">
@@ -47,7 +47,7 @@ export const DeckFrame = memo(function DeckFrame({ children }: { children: React
       <CoverFade
         value={opacity}
         onChange={(v) =>
-          void rpc('settings.desktop_patch', { deckCoverOpacity: v }).catch(() => {})
+          void rpc('settings.desktop_patch', { deck_cover_opacity: v }).catch(() => {})
         }
         label={t('homeCoverOpacity')}
         dataUi="deck-cover-fade"
@@ -64,10 +64,10 @@ export const DeckHeading = memo(function DeckHeading() {
     'ui.player_track',
     (v): HeadingInfo => ({
       artist: v?.artist ?? '',
-      artistHref: v?.primaryArtistId
-        ? `/artist/${encodeURIComponent(v.primaryArtistId)}`
-        : v?.userUrn
-          ? `/user/${encodeURIComponent(v.userUrn)}`
+      artistHref: v?.primary_artist_id
+        ? `/artist/${encodeURIComponent(v.primary_artist_id)}`
+        : v?.user_urn
+          ? `/user/${encodeURIComponent(v.user_urn)}`
           : null,
     }),
     sameHeading,
@@ -103,7 +103,7 @@ export const DeckCover = memo(function DeckCover() {
     'ui.player_track',
     (v): CoverInfo => ({
       title: v?.title ?? '',
-      coverRaw: v?.coverRaw ?? null,
+      coverRaw: v?.cover_raw ?? null,
     }),
     sameCover,
   );
@@ -116,7 +116,7 @@ export const DeckCover = memo(function DeckCover() {
         data-ui="deck-cover"
         aria-label={info.title || t('lyrics')}
         onClick={() =>
-          void rpc('ui.lyrics_open_panel', { tab: null, rightPanelOpen: false }).catch(() => {})
+          void rpc('ui.lyrics_open_panel', { tab: null, right_panel_open: false }).catch(() => {})
         }
         className="dk-cover"
       >
@@ -195,8 +195,8 @@ const EMPTY_URNS: string[] = [];
 
 export const DeckIdle = memo(function DeckIdle() {
   const t = useT();
-  const mosaicUrns = useSlice('ui.home_wave', (w) => w?.mosaicUrns ?? EMPTY_URNS);
-  const canPlay = useSlice('ui.home_wave', (w) => w?.canPlay ?? false);
+  const mosaicUrns = useSlice('ui.home_wave', (w) => w?.mosaic_urns ?? EMPTY_URNS);
+  const canPlay = useSlice('ui.home_wave', (w) => w?.can_play ?? false);
 
   return (
     <div data-ui="deck-idle" className="dk-idle">

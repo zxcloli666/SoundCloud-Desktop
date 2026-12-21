@@ -37,8 +37,8 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         v["player"]["zones"]["left"] == json!(["like", "dislike", "more"])
             && v["deck"]["zones"]["title"] == json!(["more", "queue"])
             && v["deck"]["zones"]["left"] == json!(["like", "dislike", "sound"])
-            && v["sidebarDefault"] == true
-            && v["homeDefault"] == true
+            && v["sidebar_default"] == true
+            && v["home_default"] == true
     })
     .await;
     assert_eq!(initial["stations"][0]["id"], "wave");
@@ -53,7 +53,7 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
     );
 
     assert_eq!(slice(&fixture, UI_SCENE_GLOW_KEY)["live"], true);
-    assert_eq!(slice(&fixture, UI_SCENE_GLOW_KEY)["coverTint"], false);
+    assert_eq!(slice(&fixture, UI_SCENE_GLOW_KEY)["cover_tint"], false);
 
     let toggle = json!({ "scope": "stations", "id": "wave" });
     fixture
@@ -72,7 +72,7 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         )
         .await;
     wait_slice(&fixture, UI_LAYOUTS_KEY, "sidebar group dirty", |v| {
-        v["sidebarDefault"] == false
+        v["sidebar_default"] == false
     })
     .await;
     fixture
@@ -83,7 +83,7 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         )
         .await;
     wait_slice(&fixture, UI_LAYOUTS_KEY, "sidebar+quick reset", |v| {
-        v["sidebarDefault"] == true
+        v["sidebar_default"] == true
     })
     .await;
 
@@ -102,7 +102,7 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         )
         .await;
     wait_slice(&fixture, UI_LAYOUTS_KEY, "home+stations modified", |v| {
-        v["homeDefault"] == false && v["home"][0]["id"] == "shelf"
+        v["home_default"] == false && v["home"][0]["id"] == "shelf"
     })
     .await;
     fixture
@@ -113,7 +113,7 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         )
         .await;
     wait_slice(&fixture, UI_LAYOUTS_KEY, "home+stations reset", |v| {
-        v["homeDefault"] == true && v["home"][0]["id"] == "river"
+        v["home_default"] == true && v["home"][0]["id"] == "river"
     })
     .await;
 
@@ -130,8 +130,8 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         "deck lyrics placed in title",
         |v| {
             v["deck"]["zones"]["title"] == json!(["more", "lyrics", "queue"])
-                && v["deckDefault"] == false
-                && v["playerDefault"] == true
+                && v["deck_default"] == false
+                && v["player_default"] == true
         },
     )
     .await;
@@ -143,7 +143,7 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         )
         .await;
     wait_slice(&fixture, UI_LAYOUTS_KEY, "deck reset", |v| {
-        v["deckDefault"] == true && v["deck"]["zones"]["title"] == json!(["more", "queue"])
+        v["deck_default"] == true && v["deck"]["zones"]["title"] == json!(["more", "queue"])
     })
     .await;
 
@@ -151,14 +151,14 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         .rpc(
             &cookie,
             "settings.desktop_pin_playlist",
-            json!({ "playlist": { "urn": "pl:1", "title": "First", "artworkUrl": null } }),
+            json!({ "playlist": { "urn": "pl:1", "title": "First", "artwork_url": null } }),
         )
         .await;
     fixture
         .rpc(
             &cookie,
             "settings.desktop_pin_playlist",
-            json!({ "playlist": { "urn": "pl:2", "title": "Second", "artworkUrl": null } }),
+            json!({ "playlist": { "urn": "pl:2", "title": "Second", "artwork_url": null } }),
         )
         .await;
     fixture
@@ -172,14 +172,14 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         .rpc(
             &cookie,
             "settings.desktop_pin_artist",
-            json!({ "artist": { "id": "a1", "name": "Alpha", "avatarUrl": null, "path": "/artist/a1" } }),
+            json!({ "artist": { "id": "a1", "name": "Alpha", "avatar_url": null, "path": "/artist/a1" } }),
         )
         .await;
     fixture
         .rpc(
             &cookie,
             "settings.desktop_pin_artist",
-            json!({ "artist": { "id": "a2", "name": "Beta", "avatarUrl": null, "path": "/artist/a2" } }),
+            json!({ "artist": { "id": "a2", "name": "Beta", "avatar_url": null, "path": "/artist/a2" } }),
         )
         .await;
     fixture
@@ -190,7 +190,7 @@ async fn layouts_projection_move_toggle_place_reset_and_pins() {
         )
         .await;
     wait_slice(&fixture, UI_LAYOUTS_KEY, "pins reordered", |v| {
-        v["pinnedPlaylists"][0]["urn"] == "pl:1" && v["pinnedArtists"][0]["id"] == "a1"
+        v["pinned_playlists"][0]["urn"] == "pl:1" && v["pinned_artists"][0]["id"] == "a1"
     })
     .await;
 }
@@ -241,10 +241,10 @@ async fn player_track_album_block_and_hidden_gating() {
         )
         .await;
     let tv = wait_slice(&fixture, UI_PLAYER_TRACK_KEY, "album populated", |v| {
-        v["albumRoute"] == "/album/al-3" && v["albumTitle"] == "OutRun"
+        v["album_route"] == "/album/al-3" && v["album_title"] == "OutRun"
     })
     .await;
-    assert_eq!(tv["artistRoute"], "/artist/ar-7");
+    assert_eq!(tv["artist_route"], "/artist/ar-7");
 
     let bv = wait_slice(&fixture, UI_PLAYER_BLOCK_KEY, "block targets", |v| {
         v["targets"].as_array().is_some_and(|a| a.len() == 2)
@@ -288,7 +288,7 @@ async fn player_track_album_block_and_hidden_gating() {
 
     fixture.host.set_surface("main", true);
     wait_slice(&fixture, UI_PLAYER_BLOCK_KEY, "rebuilt on show", |v| {
-        v["trackUrn"] == "soundcloud:tracks:78"
+        v["track_urn"] == "soundcloud:tracks:78"
     })
     .await;
     drop(api);

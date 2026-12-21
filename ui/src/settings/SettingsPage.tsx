@@ -57,7 +57,7 @@ const SettingsBodySlot = memo(function SettingsBodySlot({
 });
 
 export const SettingsPage = memo(function SettingsPage() {
-  const chatShown = useSlice('ui.chat_shell', (s) => s?.settingsShown ?? false);
+  const chatShown = useSlice('ui.chat_shell', (s) => s?.settings_shown ?? false);
 
   const categories = useMemo(
     () =>
@@ -80,10 +80,10 @@ export const SettingsPage = memo(function SettingsPage() {
       if (route === undefined) return;
       if (
         !userPicked.current &&
-        route.settingsSection &&
-        findPlace(categories, route.settingsSection)
+        route.settings_section &&
+        findPlace(categories, route.settings_section)
       ) {
-        setTarget(route.settingsSection);
+        setTarget(route.settings_section);
       }
       setSectionReady(true);
       stop?.();

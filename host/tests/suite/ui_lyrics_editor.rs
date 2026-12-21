@@ -117,38 +117,38 @@ async fn editor_actions_and_track_column_rules_live_in_rust() {
         )
         .await;
     let pt1 = wait_slice(&fixture, UI_PLAYER_TRACK_KEY, "artist route primary", |v| {
-        v["urn"] == TRACK_1 && v["artistRoute"] == "/artist/art-42"
+        v["urn"] == TRACK_1 && v["artist_route"] == "/artist/art-42"
     })
     .await;
-    assert_eq!(pt1["artistRoute"], "/artist/art-42");
+    assert_eq!(pt1["artist_route"], "/artist/art-42");
 
     fixture
         .rpc(
             &cookie,
             "ui.lyrics_open_panel",
-            json!({ "tab": "lyrics", "rightPanelOpen": true }),
+            json!({ "tab": "lyrics", "right_panel_open": true }),
         )
         .await;
     let p0 = wait_slice(&fixture, UI_LYRICS_PANEL_KEY, "panel open", |v| {
         v["open"] == true && v["urn"] == TRACK_1
     })
     .await;
-    assert_eq!(p0["coverBoxOpacity"], 1.0);
+    assert_eq!(p0["cover_box_opacity"], 1.0);
 
     fixture
         .rpc(
             &cookie,
             "settings.patch",
-            json!({ "videoPlace": "background", "videoCoverOpacity": 0.4 }),
+            json!({ "video_place": "background", "video_cover_opacity": 0.4 }),
         )
         .await;
     let p1 = wait_slice(&fixture, UI_LYRICS_PANEL_KEY, "cover opacity", |v| {
-        v["coverBoxOpacity"]
+        v["cover_box_opacity"]
             .as_f64()
             .is_some_and(|n| (n - 0.4).abs() < 0.01)
     })
     .await;
-    assert!((p1["coverBoxOpacity"].as_f64().unwrap() - 0.4).abs() < 0.01);
+    assert!((p1["cover_box_opacity"].as_f64().unwrap() - 0.4).abs() < 0.01);
 
     let ed = fixture
         .rpc(
@@ -164,7 +164,7 @@ async fn editor_actions_and_track_column_rules_live_in_rust() {
         .rpc(
             &cookie,
             "ui.lyrics_editor_apply",
-            json!({ "urn": TRACK_1, "lrclibId": 123456 }),
+            json!({ "urn": TRACK_1, "lrclib_id": 123456 }),
         )
         .await;
     assert_eq!(bad_apply["tab"], "find");
@@ -182,7 +182,7 @@ async fn editor_actions_and_track_column_rules_live_in_rust() {
         .rpc(
             &cookie,
             "ui.lyrics_editor_apply",
-            json!({ "urn": TRACK_1, "lrclibId": 9901 }),
+            json!({ "urn": TRACK_1, "lrclib_id": 9901 }),
         )
         .await;
     assert_eq!(ok_apply["tab"], Value::Null);
@@ -266,11 +266,11 @@ async fn editor_actions_and_track_column_rules_live_in_rust() {
         "artist route fallback",
         |v| {
             v["urn"] == "soundcloud:tracks:402"
-                && v["artistRoute"] == "/user/soundcloud%3Ausers%3A7"
+                && v["artist_route"] == "/user/soundcloud%3Ausers%3A7"
         },
     )
     .await;
-    assert_eq!(pt2["artistRoute"], "/user/soundcloud%3Ausers%3A7");
+    assert_eq!(pt2["artist_route"], "/user/soundcloud%3Ausers%3A7");
 
     fixture.host.set_surface("main", false);
     tokio::time::sleep(Duration::from_millis(30)).await;

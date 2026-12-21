@@ -54,7 +54,7 @@ export const PhotoTile = memo(function PhotoTile({
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const label =
     state.kind === 'cooldown'
-      ? t('chBgPhotoIn', { time: formatClockSeconds(state.leftS) })
+      ? t('chBgPhotoIn', { time: formatClockSeconds(state.left_s) })
       : t('chBgPhoto');
 
   return (
@@ -107,7 +107,7 @@ export const PhotoTile = memo(function PhotoTile({
         ) : state.kind === 'cooldown' ? (
           <>
             <ImageIcon size={16} className="ch-bg-muted" />
-            <span className="ch-bg-tile__text is-num">{formatClockSeconds(state.leftS)}</span>
+            <span className="ch-bg-tile__text is-num">{formatClockSeconds(state.left_s)}</span>
           </>
         ) : (
           <>
@@ -136,7 +136,7 @@ export const StoredTile = memo(function StoredTile({
   const t = useT();
   const cooling = state.kind === 'cooldown';
   const label = cooling
-    ? t('chBgStoredIn', { time: formatClockSeconds(state.leftS) })
+    ? t('chBgStoredIn', { time: formatClockSeconds(state.left_s) })
     : t('chBgStored');
 
   return (
@@ -154,7 +154,7 @@ export const StoredTile = memo(function StoredTile({
       <span className="ch-bg-tile__center ch-bg-tile__center--pad">
         <ImageIcon size={16} className={cooling ? 'ch-bg-muted' : undefined} />
         <span className={cooling ? 'ch-bg-tile__text is-num' : 'ch-bg-tile__text is-clamp'}>
-          {cooling ? formatClockSeconds(state.leftS) : t('chBgStored')}
+          {cooling ? formatClockSeconds(state.left_s) : t('chBgStored')}
         </span>
       </span>
     </Tile>

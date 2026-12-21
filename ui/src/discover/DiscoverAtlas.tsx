@@ -65,7 +65,7 @@ export const DiscoverAtlas = memo(function DiscoverAtlas() {
   }, []);
 
   const nodes = data?.nodes ?? [];
-  const activeKey = data?.activeGenre ?? nodes[0]?.key ?? '';
+  const activeKey = data?.active_genre ?? nodes[0]?.key ?? '';
 
   const onOrbKey = useCallback(
     (e: React.KeyboardEvent, idx: number) => {
@@ -93,17 +93,19 @@ export const DiscoverAtlas = memo(function DiscoverAtlas() {
   );
 
   const summaryParts = [
-    data?.artistsCount != null
-      ? t('discMetaArtists', { count: formatCount(data.artistsCount) })
+    data?.artists_count != null
+      ? t('discMetaArtists', { count: formatCount(data.artists_count) })
       : '',
-    data?.albumsCount != null ? t('discMetaAlbums', { count: formatCount(data.albumsCount) }) : '',
-    data?.freshCount != null ? t('discMetaFresh', { count: formatCount(data.freshCount) }) : '',
+    data?.albums_count != null
+      ? t('discMetaAlbums', { count: formatCount(data.albums_count) })
+      : '',
+    data?.fresh_count != null ? t('discMetaFresh', { count: formatCount(data.fresh_count) }) : '',
   ].filter(Boolean);
 
   const fieldStyle = {
-    '--orb-x': `${data?.activeX ?? 50}%`,
-    '--orb-y': `${data?.activeY ?? 40}%`,
-    '--orb-col': data?.activeColor ?? '#5eead4',
+    '--orb-x': `${data?.active_x ?? 50}%`,
+    '--orb-y': `${data?.active_y ?? 40}%`,
+    '--orb-col': data?.active_color ?? '#5eead4',
   } as CSSProperties;
 
   return (
@@ -126,7 +128,7 @@ export const DiscoverAtlas = memo(function DiscoverAtlas() {
             type="button"
             data-ui="button"
             className="at-btn-wave"
-            disabled={!data?.canPlayWave || !data?.loggedIn}
+            disabled={!data?.can_play_wave || !data?.logged_in}
             onClick={onWave}
           >
             <PlayIcon size={11} />
@@ -134,7 +136,7 @@ export const DiscoverAtlas = memo(function DiscoverAtlas() {
           </button>
         </div>
 
-        {data?.summaryLoading ? (
+        {data?.summary_loading ? (
           <div className="at-summary">
             <Skeleton width={172} height={12} radius={999} />
           </div>

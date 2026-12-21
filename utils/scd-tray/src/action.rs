@@ -4,7 +4,7 @@ use ts_rs::TS;
 use crate::menu::MenuQuality;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum TrayAction {
     ShowWindow,
     ToggleMiniPlayer,
@@ -23,7 +23,7 @@ pub enum TrayAction {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum LeftClickAction {
     #[default]
     MiniPlayer,
@@ -31,7 +31,7 @@ pub enum LeftClickAction {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ClosePreference {
     Ask,
     #[default]
@@ -56,13 +56,13 @@ impl ClosePromptAction {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CloseSaveFailedNotice {
     pub reason: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum CloseDecision {
     Ask,
     HideToTray,
@@ -79,7 +79,7 @@ pub fn decide_close(preference: ClosePreference, tray_available: bool) -> CloseD
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TrayRect {
     pub x: f64,
     pub y: f64,
@@ -88,7 +88,7 @@ pub struct TrayRect {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct TrayAnchor {
     pub cursor_x: Option<f64>,
@@ -97,7 +97,7 @@ pub struct TrayAnchor {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum TrayShellEvent {
     ShowWindow,
     HideWindow,

@@ -47,7 +47,7 @@ export function SyncKindIcon({ kind, size = 12 }: { kind: SyncActionKind; size?:
 }
 
 function StateIcon({ state }: { state: SyncPhase }) {
-  const perf = useSlice('themes.look', (v) => v?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (v) => v?.perf_mode ?? 'beauty');
   if (state === 'synced') return <CheckIcon size={11} />;
   if (state === 'delayed') return <ClockIcon size={11} />;
   if (state === 'relogin') return <LockIcon size={11} />;
@@ -83,7 +83,7 @@ export const SyncBreakdownPills = memo(function SyncBreakdownPills({
 function SyncDetailsPopover({ copy, onClose }: { copy: SyncCopy; onClose: () => void }) {
   const t = useT();
   const mobileCanStart = useSlice('desktop.mobile_sync', (s) =>
-    Boolean(s?.canStart || s?.phase === 'needs_consent'),
+    Boolean(s?.can_start || s?.phase === 'needs_consent'),
   );
   const canStartMobileSync = mobileCanStart && copy.state !== 'relogin';
 

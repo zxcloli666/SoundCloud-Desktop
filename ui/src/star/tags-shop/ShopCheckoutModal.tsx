@@ -67,7 +67,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
     async (orderId: string, manual = false) => {
       if (manual) setChecking(true);
       try {
-        const next = await rpc('ui.tags_shop_order', { orderId });
+        const next = await rpc('ui.tags_shop_order', { order_id: orderId });
         setOrder(next);
         if (next.status === 'granted') {
           onGranted(next);
@@ -85,7 +85,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
     if (!order) return;
     if (order.status !== 'pending' && order.status !== 'unknown') return;
     const timer = window.setInterval(() => {
-      void pollOrder(order.orderId);
+      void pollOrder(order.order_id);
     }, 2500);
     return () => window.clearInterval(timer);
   }, [order, pollOrder]);
@@ -96,16 +96,16 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
     setError(null);
     try {
       const created = await rpc('ui.tags_shop_checkout', {
-        productKind,
-        productRef,
+        product_kind: productKind,
+        product_ref: productRef,
         method: activeMethod.id,
-        idempotencyKey: idempotencyRef.current,
+        idempotency_key: idempotencyRef.current,
       });
       setOrder(created);
       if (created.status === 'granted') {
         onGranted(created);
-      } else if (created.payUrl && !created.qrMatrix && !created.sbpQr) {
-        openPayUrl(created.payUrl);
+      } else if (created.pay_url && !created.qr_matrix && !created.sbp_qr) {
+        openPayUrl(created.pay_url);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t('spCheckoutError'));
@@ -187,12 +187,12 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
         ) : (
           <div className="ts-checkout-body">
             <div className="ts-order-amount">
-              {formatOrderAmount(order.amountMinor, order.currency)}
+              {formatOrderAmount(order.amount_minor, order.currency)}
             </div>
 
-            {(order.qrMatrix || order.sbpQr) && !isTerminalFail && (
+            {(order.qr_matrix || order.sbp_qr) && !isTerminalFail && (
               <div className="ts-qr-wrap">
-                <QrBox matrix={order.qrMatrix} size={172} />
+                <QrBox matrix={order.qr_matrix} size={172} />
                 <div className="ts-order-hint">{t('spSbpStep1')}</div>
               </div>
             )}
@@ -209,17 +209,17 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
             {error && <div className="ts-error-box">{error}</div>}
 
             <div className="ts-order-actions">
-              {order.payUrl && !isTerminalFail && (
+              {order.pay_url && !isTerminalFail && (
                 <button
                   type="button"
                   className="ts-btn ts-btn--primary"
-                  onClick={() => openPayUrl(order.payUrl as string)}
+                  onClick={() => openPayUrl(order.pay_url as string)}
                 >
                   <OpenExternalIcon size={14} />
                   <span>{t('shopOpenPayLink')}</span>
                 </button>
               )}
-              {order.altLinks.map((alt) => (
+              {order.alt_links.map((alt) => (
                 <button
                   key={`${alt.kind}-${alt.url}`}
                   type="button"
@@ -235,7 +235,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
                   type="button"
                   className="ts-btn ts-btn--ghost"
                   disabled={checking}
-                  onClick={() => void pollOrder(order.orderId, true)}
+                  onClick={() => void pollOrder(order.order_id, true)}
                 >
                   <RefreshIcon size={14} />
                   <span>{t('shopCheckStatus')}</span>

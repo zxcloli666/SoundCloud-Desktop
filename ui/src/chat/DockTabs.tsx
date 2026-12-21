@@ -87,12 +87,12 @@ const ChatTab = memo(function ChatTab({ id, active }: { id: string; active: bool
 export const DockTabs = memo(function DockTabs() {
   const t = useT();
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const tabs = useSlice('ui.chat_dock', (d) => d?.tabs ?? EMPTY_TABS, sameTabs);
   const active = useSlice('ui.chat_dock', (d) => d?.active ?? DOCK_LIST);
-  const roomCode = useSlice('ui.chat_shell', (s) => s?.roomCode ?? null);
-  const roomTitle = useSlice('ui.chat_shell', (s) => s?.roomTitle ?? null);
-  const roomUnread = useSlice('ui.chat_shell', (s) => (s?.roomUnread ?? 0) > 0);
+  const roomCode = useSlice('ui.chat_shell', (s) => s?.room_code ?? null);
+  const roomTitle = useSlice('ui.chat_shell', (s) => s?.room_title ?? null);
+  const roomUnread = useSlice('ui.chat_shell', (s) => (s?.room_unread ?? 0) > 0);
   const hasUnread = useSlice('ui.chat_badge', (b) => (b?.count ?? 0) > 0);
 
   const show = (view: string) => void rpc('chat.dock_show', { view }).catch(() => {});

@@ -66,15 +66,15 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
         json!({ "urn": "soundcloud:playlists:10", "title": "Ночь в городе" }),
     );
     rig.on("library.open", |_, args, sl| {
-        if args["key"]["list"] == "myPlaylists" {
+        if args["key"]["list"] == "my_playlists" {
             sl.lists.set(
-                "myPlaylists",
+                "my_playlists",
                 json!({
                     "items": ["soundcloud:playlists:10"],
                     "loading": false,
-                    "loadingMore": false,
+                    "loading_more": false,
                     "more": false,
-                    "updatedAt": 1
+                    "updated_at": 1
                 }),
             );
         }
@@ -114,14 +114,14 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
     assert_eq!(picker.result, json!({ "ok": true }));
     assert_eq!(
         rig.calls(),
-        vec![("settings.patch".into(), json!({ "playlistPlace": "end" }))]
+        vec![("settings.patch".into(), json!({ "playlist_place": "end" }))]
     );
 
     rig.slices.now.set(json!({
         "track": "local:tracks:99",
         "playing": true,
         "volume": 50,
-        "mutedVolume": 0,
+        "muted_volume": 0,
         "rate": 1.0
     }));
     assert_eq!(
@@ -131,7 +131,7 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
     );
 
     rig.slices.now.set(
-        json!({ "track": null, "playing": false, "volume": 50, "mutedVolume": 0, "rate": 1.0 }),
+        json!({ "track": null, "playing": false, "volume": 50, "muted_volume": 0, "rate": 1.0 }),
     );
     assert_eq!(
         rig.run("add_to_playlist", json!({})).result,
@@ -150,7 +150,7 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
         "track": "local:tracks:99",
         "playing": true,
         "volume": 50,
-        "mutedVolume": 0,
+        "muted_volume": 0,
         "rate": 1.0
     }));
     assert_eq!(
@@ -162,12 +162,12 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
         "track": "soundcloud:tracks:1",
         "playing": true,
         "volume": 50,
-        "mutedVolume": 0,
+        "muted_volume": 0,
         "rate": 1.0
     }));
     rig.slices.lyrics.set(
         "soundcloud:tracks:1",
-        json!({ "status": "synced", "alignStatus": "synced", "alignRequesting": false }),
+        json!({ "status": "synced", "align_status": "synced", "align_requesting": false }),
     );
     assert_eq!(
         rig.run("lyrics_align", json!({})).result,
@@ -176,7 +176,7 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
 
     rig.slices.lyrics.set(
         "soundcloud:tracks:1",
-        json!({ "status": "plain", "alignStatus": "unavailable", "alignRequesting": false }),
+        json!({ "status": "plain", "align_status": "unavailable", "align_requesting": false }),
     );
     assert_eq!(
         rig.run("lyrics_align", json!({})).result,
@@ -185,7 +185,7 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
 
     rig.slices.lyrics.set(
         "soundcloud:tracks:1",
-        json!({ "status": "plain", "alignStatus": "queued", "alignRequesting": false }),
+        json!({ "status": "plain", "align_status": "queued", "align_requesting": false }),
     );
     assert_eq!(
         rig.run("lyrics_align", json!({})).result,
@@ -194,7 +194,7 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
 
     rig.slices.lyrics.set(
         "soundcloud:tracks:1",
-        json!({ "status": "plain", "alignStatus": "available", "alignRequesting": false }),
+        json!({ "status": "plain", "align_status": "available", "align_requesting": false }),
     );
     rig.clear_calls();
     assert_eq!(
@@ -239,7 +239,7 @@ async fn sleep_timer_effect_and_play_station_dispatch_exact_rpcs() {
     assert_eq!(bad_high.result["reason"], "bad_minutes");
 
     rig.slices.now.set(
-        json!({ "track": null, "playing": false, "volume": 50, "mutedVolume": 0, "rate": 1.0 }),
+        json!({ "track": null, "playing": false, "volume": 50, "muted_volume": 0, "rate": 1.0 }),
     );
     assert_eq!(
         rig.run("sleep_timer", json!({ "when": "minutes", "minutes": 15 }))
@@ -253,9 +253,9 @@ async fn sleep_timer_effect_and_play_station_dispatch_exact_rpcs() {
 
     rig.clear_calls();
     for (name, preset) in [
-        ("slowed_reverb", "slowedReverb"),
-        ("sped_up", "spedUp"),
-        ("eight_d", "eightD"),
+        ("slowed_reverb", "slowed_reverb"),
+        ("sped_up", "sped_up"),
+        ("eight_d", "eight_d"),
         ("bass", "bass"),
         ("off", "off"),
     ] {
@@ -281,26 +281,26 @@ async fn sleep_timer_effect_and_play_station_dispatch_exact_rpcs() {
     );
 
     rig.on("library.open", |_, args, sl| {
-        if args["key"]["list"] == "homeWave" {
+        if args["key"]["list"] == "home_wave" {
             sl.lists.set(
-                "homeWave",
+                "home_wave",
                 json!({
                     "items": [],
                     "loading": false,
-                    "loadingMore": false,
+                    "loading_more": false,
                     "more": false,
-                    "updatedAt": 1,
+                    "updated_at": 1,
                     "page": {
                         "page": "clusters",
                         "clusters": [
-                            { "id": "deepCuts", "tracks": ["soundcloud:tracks:2"], "neighbors": [] },
-                            { "id": "freshDrops", "tracks": [], "neighbors": [] }
+                            { "id": "deep_cuts", "tracks": ["soundcloud:tracks:2"], "neighbors": [] },
+                            { "id": "fresh_drops", "tracks": [], "neighbors": [] }
                         ]
                     }
                 }),
             );
         }
-        Ok(json!("list:homeWave"))
+        Ok(json!("list:home_wave"))
     });
     rig.clear_calls();
     let played = rig.run("play_station", json!({ "station": "deep_cuts" }));
@@ -308,13 +308,13 @@ async fn sleep_timer_effect_and_play_station_dispatch_exact_rpcs() {
     assert!(!played.returns);
     assert!(rig.calls().contains(&(
         "library.home_station".into(),
-        json!({ "station": "deepCuts" })
+        json!({ "station": "deep_cuts" })
     )));
     assert!(rig.calls().contains(&(
         "library.play_cluster".into(),
         json!({
-            "key": { "list": "homeWave" },
-            "cluster": "deepCuts",
+            "key": { "list": "home_wave" },
+            "cluster": "deep_cuts",
             "start": "soundcloud:tracks:2"
         })
     )));

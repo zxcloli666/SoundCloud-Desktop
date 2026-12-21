@@ -4,28 +4,27 @@ use ts_rs::TS;
 pub const UI_LYRICS_EDITOR_KEY: &str = "ui.lyrics_editor";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum LyricsEditorTab {
     Find,
     Paste,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum LyricsEditorBusy {
     #[default]
     Idle,
     Reset,
     Paste,
     Apply {
-        #[serde(rename = "lrclibId")]
         #[ts(type = "number")]
         lrclib_id: i64,
     },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum LyricsEditorFailure {
     Reset,
     Paste,
@@ -33,7 +32,7 @@ pub enum LyricsEditorFailure {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct LyricsEditorView {
     pub urn: Option<String>,
     pub tab: Option<LyricsEditorTab>,
@@ -42,7 +41,7 @@ pub struct LyricsEditorView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LyricsEditorOpenArgs {
     pub urn: String,
     #[serde(default)]
@@ -50,27 +49,27 @@ pub struct LyricsEditorOpenArgs {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LyricsEditorTabArgs {
     pub urn: String,
     pub tab: LyricsEditorTab,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LyricsEditorResetArgs {
     pub urn: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LyricsEditorPasteArgs {
     pub urn: String,
     pub text: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LyricsEditorApplyArgs {
     pub urn: String,
     #[ts(type = "number")]

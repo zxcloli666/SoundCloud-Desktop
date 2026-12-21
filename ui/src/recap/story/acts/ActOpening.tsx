@@ -5,35 +5,35 @@ import { imageProxyUrl, MusicNoteIcon, SafeImg } from '../../../ui';
 
 export const ActOpening = memo(function ActOpening({ data }: { data: RecapData }) {
   const t = useT();
-  const covers: typeof data.topTracks = [];
+  const covers: typeof data.top_tracks = [];
   const seenArt = new Set<string>();
-  for (const tr of data.topTracks.slice(0, 12)) {
-    const key = tr.artworkUrl || tr.urn;
+  for (const tr of data.top_tracks.slice(0, 12)) {
+    const key = tr.artwork_url || tr.urn;
     if (seenArt.has(key)) continue;
     seenArt.add(key);
     covers.push(tr);
     if (covers.length === 3) break;
   }
   if (covers.length < 3) {
-    for (const tr of data.topTracks) {
+    for (const tr of data.top_tracks) {
       if (covers.some((c) => c.urn === tr.urn)) continue;
       covers.push(tr);
       if (covers.length === 3) break;
     }
   }
-  const firstTrack = data.insights.firstTrackOfYear?.track ?? null;
+  const firstTrack = data.insights.first_track_of_year?.track ?? null;
 
   return (
     <div className="rc-act rc-act--opening">
       <div className="rc-eyebrow">{t('recapActOpeningEyebrow')}</div>
       <div className="rc-opening__year">{data.year}</div>
-      <div className="rc-dna-chip">{data.archetype.dnaCode}</div>
+      <div className="rc-dna-chip">{data.archetype.dna_code}</div>
       <p className="rc-lead">{t('recapActOpeningSub', { year: data.year })}</p>
       {firstTrack && (
         <div className="rc-pill-row">
           <span className="rc-pill rc-pill--clamp">
             {t('recapFirstTrackHook', {
-              artist: firstTrack.artistName,
+              artist: firstTrack.artist_name,
               title: firstTrack.title,
             })}
           </span>
@@ -42,7 +42,7 @@ export const ActOpening = memo(function ActOpening({ data }: { data: RecapData }
       {covers.length > 0 && (
         <div className="rc-triptych">
           {covers.map((tr, i) => {
-            const img = imageProxyUrl(tr.artworkUrl ?? null, 't500x500');
+            const img = imageProxyUrl(tr.artwork_url ?? null, 't500x500');
             return (
               <div key={tr.urn} className={`rc-triptych__card rc-triptych__card--${i}`}>
                 {img ? (

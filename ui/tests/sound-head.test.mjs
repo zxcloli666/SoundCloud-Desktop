@@ -28,19 +28,19 @@ test('SoundHead renders only a single TrackRating badge without duplicate HQ spa
 
   setSlice('ui.player_track', {
     urn: 'soundcloud:tracks:100',
-    isLocal: false,
+    is_local: false,
     title: 'Test',
     artist: 'Artist',
-    coverRaw: null,
-    primaryArtistId: null,
-    userUrn: null,
-    artistRoute: null,
-    albumRoute: null,
-    albumTitle: null,
+    cover_raw: null,
+    primary_artist_id: null,
+    user_urn: null,
+    artist_route: null,
+    album_route: null,
+    album_title: null,
     quality: 'hq',
-    durationMs: 120000,
+    duration_ms: 120000,
     rating: { tier: 'analyzed', quality: 'hq' },
-    hasVideo: false,
+    has_video: false,
   });
 
   const html = renderToStaticMarkup(createElement(SoundHead));
@@ -55,19 +55,19 @@ test('SoundHead renders quality via TrackRating when rating is null and sound-q 
 
   setSlice('ui.player_track', {
     urn: 'soundcloud:tracks:101',
-    isLocal: false,
+    is_local: false,
     title: 'Quality Only',
     artist: 'Artist',
-    coverRaw: null,
-    primaryArtistId: null,
-    userUrn: null,
-    artistRoute: null,
-    albumRoute: null,
-    albumTitle: null,
+    cover_raw: null,
+    primary_artist_id: null,
+    user_urn: null,
+    artist_route: null,
+    album_route: null,
+    album_title: null,
     quality: 'hq',
-    durationMs: 120000,
+    duration_ms: 120000,
     rating: null,
-    hasVideo: false,
+    has_video: false,
   });
 
   const qualityOnly = renderToStaticMarkup(createElement(SoundHead));
@@ -77,19 +77,19 @@ test('SoundHead renders quality via TrackRating when rating is null and sound-q 
 
   setSlice('ui.player_track', {
     urn: 'local:1',
-    isLocal: true,
+    is_local: true,
     title: 'Local',
     artist: 'Artist',
-    coverRaw: null,
-    primaryArtistId: null,
-    userUrn: null,
-    artistRoute: null,
-    albumRoute: null,
-    albumTitle: null,
+    cover_raw: null,
+    primary_artist_id: null,
+    user_urn: null,
+    artist_route: null,
+    album_route: null,
+    album_title: null,
     quality: null,
-    durationMs: 120000,
+    duration_ms: 120000,
     rating: null,
-    hasVideo: false,
+    has_video: false,
   });
 
   const localHtml = renderToStaticMarkup(createElement(SoundHead));
@@ -102,19 +102,19 @@ test('PlayerButtons quality slot renders only TrackRating without duplicate npb-
 
   setSlice('ui.player_track', {
     urn: 'soundcloud:tracks:102',
-    isLocal: false,
+    is_local: false,
     title: 'Test',
     artist: 'Artist',
-    coverRaw: null,
-    primaryArtistId: null,
-    userUrn: null,
-    artistRoute: null,
-    albumRoute: null,
-    albumTitle: null,
+    cover_raw: null,
+    primary_artist_id: null,
+    user_urn: null,
+    artist_route: null,
+    album_route: null,
+    album_title: null,
     quality: 'hq',
-    durationMs: 120000,
+    duration_ms: 120000,
     rating: { tier: 'analyzed', quality: 'hq' },
-    hasVideo: false,
+    has_video: false,
   });
 
   const html = renderToStaticMarkup(renderPlayerButton('quality'));

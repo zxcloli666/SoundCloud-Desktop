@@ -40,19 +40,19 @@ function clusterMeta(id: ClusterId): ClusterMeta {
         desc: 'trClusterWaveDesc',
         icon: <AudioLinesIcon size={14} />,
       };
-    case 'sameArtist':
+    case 'same_artist':
       return {
         title: 'trClusterSameArtist',
         desc: 'trClusterSameArtistDesc',
         icon: <DiscIcon size={14} />,
       };
-    case 'sameVibe':
+    case 'same_vibe':
       return {
         title: 'trClusterSameVibe',
         desc: 'trClusterSameVibeDesc',
         icon: <AudioLinesIcon size={14} />,
       };
-    case 'featuredWith':
+    case 'featured_with':
       return {
         title: 'trClusterFeaturedWith',
         desc: 'trClusterFeaturedWithDesc',
@@ -86,8 +86,8 @@ const SimilarTrackCard = memo(function SimilarTrackCard({
   }, [item.urn]);
 
   const onSubtitleClick = useCallback(() => {
-    if (item.artistTarget) navigate(item.artistTarget);
-  }, [item.artistTarget]);
+    if (item.artist_target) navigate(item.artist_target);
+  }, [item.artist_target]);
 
   const onEnter = useCallback(() => {
     void rpc('ui.track_hover', { urn: item.urn }).catch(() => {});
@@ -101,18 +101,18 @@ const SimilarTrackCard = memo(function SimilarTrackCard({
     <Card
       size="md"
       width={168}
-      cover={imageProxyUrl(item.artworkUrl, 't200x200')}
+      cover={imageProxyUrl(item.artwork_url, 't200x200')}
       title={item.title}
       subtitle={item.artist}
       active={isCurrent}
       playing={isPlaying}
       onOpen={onPlay}
       onTitleClick={onTitleClick}
-      onSubtitleClick={item.artistTarget ? onSubtitleClick : undefined}
+      onSubtitleClick={item.artist_target ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'track' })}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      topLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} />}
+      topLeft={<TrackRating rating={item.rating} hasVideo={item.has_video} />}
       action={<RowLikeLeaf urn={item.urn} />}
     />
   );
@@ -125,45 +125,45 @@ const NeighborArtistCard = memo(function NeighborArtistCard({
   clusterId: ClusterId;
   item: TrackNeighborCardItem;
 }) {
-  const isCurrent = useSlice('player.now', (n) => n?.track === item.trackUrn);
-  const isPlaying = useSlice('player.now', (n) => n?.track === item.trackUrn && n.playing);
+  const isCurrent = useSlice('player.now', (n) => n?.track === item.track_urn);
+  const isPlaying = useSlice('player.now', (n) => n?.track === item.track_urn && n.playing);
 
   const onPlay = useCallback(() => {
-    void rpc('ui.track_play_similar_item', { cluster: clusterId, urn: item.trackUrn }).catch(
+    void rpc('ui.track_play_similar_item', { cluster: clusterId, urn: item.track_urn }).catch(
       () => {},
     );
-  }, [clusterId, item.trackUrn]);
+  }, [clusterId, item.track_urn]);
 
   const onEnter = useCallback(() => {
-    void rpc('ui.track_hover', { urn: item.trackUrn }).catch(() => {});
-  }, [item.trackUrn]);
+    void rpc('ui.track_hover', { urn: item.track_urn }).catch(() => {});
+  }, [item.track_urn]);
 
   const onLeave = useCallback(() => {
     void rpc('ui.track_hover', { urn: null }).catch(() => {});
   }, []);
 
   const onOpenArtist = useCallback(() => {
-    navigate(`/artist/${encodeURIComponent(item.artistId)}`);
-  }, [item.artistId]);
+    navigate(`/artist/${encodeURIComponent(item.artist_id)}`);
+  }, [item.artist_id]);
 
   return (
     <Card
       size="md"
       width={168}
-      cover={imageProxyUrl(item.artworkUrl ?? item.avatarUrl, 't300x300')}
-      title={item.trackTitle || item.artistName}
-      subtitle={item.artistName}
+      cover={imageProxyUrl(item.artwork_url ?? item.avatar_url, 't300x300')}
+      title={item.track_title || item.artist_name}
+      subtitle={item.artist_name}
       active={isCurrent}
       playing={isPlaying}
       onOpen={onPlay}
-      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.trackUrn)}`)}
+      onTitleClick={() => navigate(`/track/${encodeURIComponent(item.track_urn)}`)}
       onSubtitleClick={onOpenArtist}
-      onContextMenu={(e) => openTrackMenu(e, { urn: item.trackUrn, surface: 'track' })}
+      onContextMenu={(e) => openTrackMenu(e, { urn: item.track_urn, surface: 'track' })}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      action={<RowLikeLeaf urn={item.trackUrn} />}
+      action={<RowLikeLeaf urn={item.track_urn} />}
       mediaBadge={
-        <CardArtistBadge src={item.avatarUrl} name={item.artistName} onClick={onOpenArtist} />
+        <CardArtistBadge src={item.avatar_url} name={item.artist_name} onClick={onOpenArtist} />
       }
     />
   );
@@ -176,7 +176,7 @@ const SimilarClusterRow = memo(function SimilarClusterRow({
 }) {
   const t = useT();
   const meta = clusterMeta(cluster.id);
-  const hasNeighbors = cluster.id === 'featuredWith' && cluster.neighbors.length > 0;
+  const hasNeighbors = cluster.id === 'featured_with' && cluster.neighbors.length > 0;
 
   return (
     <div className="tr-cluster">
@@ -190,7 +190,7 @@ const SimilarClusterRow = memo(function SimilarClusterRow({
       <Shelf itemWidth={168} gap={14} prevLabel={t('back')} nextLabel={t('open')}>
         {hasNeighbors
           ? cluster.neighbors.map((n) => (
-              <NeighborArtistCard key={n.artistId} clusterId={cluster.id} item={n} />
+              <NeighborArtistCard key={n.artist_id} clusterId={cluster.id} item={n} />
             ))
           : cluster.tracks.map((tr) => (
               <SimilarTrackCard key={tr.urn} clusterId={cluster.id} item={tr} />
@@ -220,14 +220,14 @@ export const TrackSimilarSection = memo(function TrackSimilarSection() {
         </div>
         <button
           type="button"
-          disabled={!similar.canPlayWave || similar.loading}
+          disabled={!similar.can_play_wave || similar.loading}
           onClick={() => void rpc('ui.track_play_similar_wave').catch(() => {})}
           className="tr-similar__play"
         >
           <span className="tr-similar__play-well">
-            {similar.wavePlaying ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
+            {similar.wave_playing ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
           </span>
-          <span>{similar.wavePlaying ? t('trPause') : t('trSimilarPlayAll')}</span>
+          <span>{similar.wave_playing ? t('trPause') : t('trSimilarPlayAll')}</span>
         </button>
       </div>
 

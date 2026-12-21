@@ -25,9 +25,9 @@ export const SyncNoticeCard = memo(function SyncNoticeCard({
   const t = useT();
   const premium = useSlice('auth.session', (s) => s?.premium ?? false);
   const [now, setNow] = useState(Date.now);
-  const queuedAt = notice.queuedSince ? Date.parse(notice.queuedSince) : Number.NaN;
+  const queuedAt = notice.queued_since ? Date.parse(notice.queued_since) : Number.NaN;
   const waiting = notice.kind === 'syncing' && !Number.isNaN(queuedAt);
-  const unavailable = notice.kind === 'refused' && notice.errorCode === 'unavailable';
+  const unavailable = notice.kind === 'refused' && notice.error_code === 'unavailable';
   const ticking = waiting || unavailable;
 
   useVisibleInterval(ticking, () => setNow(Date.now()), WAIT_TICK_MS, true);
@@ -42,8 +42,8 @@ export const SyncNoticeCard = memo(function SyncNoticeCard({
         <SyncWait
           kind="syncing"
           scope={scope}
-          since={notice.waitingSince}
-          longAt={notice.longAt}
+          since={notice.waiting_since}
+          longAt={notice.long_at}
           note={note}
         />
       );
@@ -66,8 +66,8 @@ export const SyncNoticeCard = memo(function SyncNoticeCard({
         <SyncWait
           kind="stalled"
           scope={scope}
-          since={notice.waitingSince}
-          longAt={notice.longAt}
+          since={notice.waiting_since}
+          longAt={notice.long_at}
           note={note}
         />
       );
@@ -83,7 +83,7 @@ export const SyncNoticeCard = memo(function SyncNoticeCard({
   }
 
   if (notice.kind === 'refused') {
-    const code = notice.errorCode ?? '';
+    const code = notice.error_code ?? '';
     const signIn = code === 'auth_required' && ownedByMe;
     const msg =
       code === 'auth_required' && ownedByMe
@@ -95,7 +95,7 @@ export const SyncNoticeCard = memo(function SyncNoticeCard({
             : code === 'unavailable'
               ? t('syncRefusedUnavailable')
               : t('libSyncRefused');
-    const retryLeft = (notice.retryAt - now) / 1000;
+    const retryLeft = (notice.retry_at - now) / 1000;
     const line = unavailable
       ? `${msg} · ${t('syncRetryIn', { time: syncTimeText(t, retryLeft) })}`
       : msg;

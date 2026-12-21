@@ -39,7 +39,7 @@ const SeatRow = memo(function SeatRow({
   return (
     <StarRow
       data-ui="star-seat"
-      icon={<Avatar src={user?.avatarUrl} alt={user?.username ?? member.sc_user_id} size={36} />}
+      icon={<Avatar src={user?.avatar_url} alt={user?.username ?? member.sc_user_id} size={36} />}
       title={
         user?.username ? (
           <StyledNick userId={member.sc_user_id} name={user.username} compact />

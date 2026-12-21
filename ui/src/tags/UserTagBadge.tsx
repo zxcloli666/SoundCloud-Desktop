@@ -200,7 +200,7 @@ export const UserTagBadge = memo(function UserTagBadge({
 }) {
   const fetched = useUserTag(directTag ? null : userId);
   const tag = directTag ?? fetched;
-  if (!tag || (!tag.role && !tag.customLabel)) return null;
+  if (!tag || (!tag.role && !tag.custom_label)) return null;
 
   const iconSize = compact ? 9 : 11;
 
@@ -215,9 +215,9 @@ export const UserTagBadge = memo(function UserTagBadge({
           <span>{ROLE_LABELS[tag.role]}</span>
         </span>
       )}
-      {tag.customLabel && (
+      {tag.custom_label && (
         <CustomTagPill
-          label={tag.customLabel}
+          label={tag.custom_label}
           gradient={tag.gradient}
           style={tag.style}
           compact={compact}

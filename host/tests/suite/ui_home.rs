@@ -158,7 +158,7 @@ async fn home_layout_toggle_and_reset_keeps_wave_locked() {
         .get(UI_HOME_LAYOUT_KEY)
         .unwrap()
         .value;
-    assert_eq!(after_wave["allStations"][0]["hidden"], false);
+    assert_eq!(after_wave["all_stations"][0]["hidden"], false);
 
     fixture
         .rpc(
@@ -213,7 +213,7 @@ async fn home_play_rules_isolate_wave_clusters_artists_and_shelves() {
         u["items"].as_array().is_some_and(|items| {
             items.len() == 1
                 && items[0]["urn"] == "soundcloud:tracks:102"
-                && items[0]["queueIndex"] == 1
+                && items[0]["queue_index"] == 1
         })
     })
     .await;
@@ -236,7 +236,7 @@ async fn home_play_rules_isolate_wave_clusters_artists_and_shelves() {
         .rpc(
             &cookie,
             "ui.home_play_station_row",
-            json!({ "station": "adjacent", "urn": "soundcloud:tracks:301", "artistId": "31" }),
+            json!({ "station": "adjacent", "urn": "soundcloud:tracks:301", "artist_id": "31" }),
         )
         .await;
     wait_slice(
@@ -259,7 +259,7 @@ async fn home_play_rules_isolate_wave_clusters_artists_and_shelves() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "homeShelfTab": "history" }),
+            json!({ "home_shelf_tab": "history" }),
         )
         .await;
     wait_slice(&fixture, "history deduped", UI_HOME_SHELF_KEY, |s| {
@@ -294,7 +294,7 @@ async fn home_play_rules_isolate_wave_clusters_artists_and_shelves() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "homeShelfTab": "releases" }),
+            json!({ "home_shelf_tab": "releases" }),
         )
         .await;
     wait_slice(&fixture, "releases locked", UI_HOME_SHELF_KEY, |s| {

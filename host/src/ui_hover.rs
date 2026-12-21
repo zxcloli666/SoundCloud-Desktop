@@ -20,7 +20,7 @@ const HOVER_WINDOW_MS: u64 = 15_000;
 const LOCAL_PREFIX: &str = "local:track:";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct HoverTrackArgs {
     pub urn: Option<String>,
     #[serde(default)]

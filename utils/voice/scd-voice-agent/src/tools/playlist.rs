@@ -106,7 +106,7 @@ impl Tool for AddToPlaylistTool {
                 && invoke(
                     env.port,
                     "settings.patch",
-                    json!({ "playlistPlace": place }),
+                    json!({ "playlist_place": place }),
                 )
                 .is_err()
             {
@@ -114,7 +114,7 @@ impl Tool for AddToPlaylistTool {
             }
             return Ok(Some((tool_ok(ok()), args)));
         };
-        let key = json!({ "list": "myPlaylists" });
+        let key = json!({ "list": "my_playlists" });
         let Some(urns) = load_list_items(env.port, key.clone(), PLAYLISTS_CAP) else {
             let _ = invoke(env.port, "library.close", json!({ "key": key }));
             return Ok(Some((fail("failed"), args)));

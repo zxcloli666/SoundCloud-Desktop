@@ -40,13 +40,13 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         .rpc(&cookie, "ui.artist_mount", json!({ "id": "11" }))
         .await;
     let hero = wait_slice(&fixture, "artist hero", UI_ARTIST_HERO_KEY, |v| {
-        v["loaded"] == true && v["hasStar"] == true
+        v["loaded"] == true && v["has_star"] == true
     })
     .await;
     assert_eq!(hero["name"], "Kavinsky");
     assert_eq!(hero["verified"], true);
-    assert_eq!(hero["snippetCount"], 32);
-    assert!(hero["bioParts"].as_array().is_some_and(|a| a.len() >= 3));
+    assert_eq!(hero["snippet_count"], 32);
+    assert!(hero["bio_parts"].as_array().is_some_and(|a| a.len() >= 3));
     let tabs = wait_slice(&fixture, "artist tabs", UI_ARTIST_TABS_KEY, |v| {
         v["tabs"]
             .as_array()
@@ -63,7 +63,7 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         .rpc(&cookie, "ui.artist_play_wave", json!(null))
         .await;
     wait_slice(&fixture, "artist wave playing", UI_ARTIST_PLAY_KEY, |v| {
-        v["wavePlaying"] == true
+        v["wave_playing"] == true
     })
     .await;
 
@@ -75,10 +75,10 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         )
         .await;
     let tracks = wait_slice(&fixture, "artist years", UI_ARTIST_TRACKS_KEY, |v| {
-        v["yearBuckets"].as_array().is_some_and(|a| a.len() == 2)
+        v["year_buckets"].as_array().is_some_and(|a| a.len() == 2)
     })
     .await;
-    assert_eq!(tracks["yearBuckets"][0]["year"], 2024);
+    assert_eq!(tracks["year_buckets"][0]["year"], 2024);
     assert_eq!(tracks["wanted"].as_array().unwrap().len(), 1);
 
     fixture
@@ -96,8 +96,8 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
     )
     .await;
     assert_eq!(snippets_p0["tracks"][0]["urn"], "soundcloud:tracks:500");
-    assert_eq!(snippets_p0["tracks"][0]["releaseYear"], 2025);
-    assert_eq!(snippets_p0["tracks"][0]["releaseDate"], "2025-04-12");
+    assert_eq!(snippets_p0["tracks"][0]["release_year"], 2025);
+    assert_eq!(snippets_p0["tracks"][0]["release_date"], "2025-04-12");
 
     fixture
         .rpc(&cookie, "ui.artist_load_more_snippets", json!(null))
@@ -110,7 +110,7 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
     )
     .await;
     assert_eq!(snippets_p1["tracks"][30]["urn"], "soundcloud:tracks:530");
-    assert_eq!(snippets_p1["tracks"][31]["releaseYear"], 2024);
+    assert_eq!(snippets_p1["tracks"][31]["release_year"], 2024);
 
     fixture
         .rpc(
@@ -132,7 +132,7 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         },
     )
     .await;
-    assert_eq!(snippets_recent["tracks"][0]["releaseDate"], "2026-03-10");
+    assert_eq!(snippets_recent["tracks"][0]["release_date"], "2026-03-10");
 
     fixture
         .rpc(&cookie, "ui.artist_set_tab", json!({ "tab": "albums" }))
@@ -155,7 +155,7 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         .rpc(&cookie, "ui.artist_toggle_pin", json!(null))
         .await;
     wait_slice(&fixture, "artist pinned", UI_ARTIST_HERO_KEY, |v| {
-        v["isPinned"] == true
+        v["is_pinned"] == true
     })
     .await;
 
@@ -163,14 +163,14 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         .rpc(&cookie, "ui.artist_toggle_block", json!(null))
         .await;
     wait_slice(&fixture, "artist blocked", UI_ARTIST_HERO_KEY, |v| {
-        v["isBlocked"] == true
+        v["is_blocked"] == true
     })
     .await;
     fixture
         .rpc(&cookie, "ui.artist_toggle_block", json!(null))
         .await;
     wait_slice(&fixture, "artist unblocked", UI_ARTIST_HERO_KEY, |v| {
-        v["isBlocked"] == false
+        v["is_blocked"] == false
     })
     .await;
 
@@ -182,7 +182,7 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         )
         .await;
     let uhero = wait_slice(&fixture, "user hero", UI_USER_HERO_KEY, |v| {
-        v["loaded"] == true && v["hasStar"] == true
+        v["loaded"] == true && v["has_star"] == true
     })
     .await;
     assert_eq!(uhero["username"], "Kavinsky");
@@ -198,26 +198,26 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         .rpc(&cookie, "ui.user_toggle_follow", json!(null))
         .await;
     let followed = wait_slice(&fixture, "user followed", UI_USER_FOLLOW_KEY, |v| {
-        v["following"] == true && v["followersCount"] == 1001 && v["busy"] == false
+        v["following"] == true && v["followers_count"] == 1001 && v["busy"] == false
     })
     .await;
-    assert_eq!(followed["followersCount"], 1001);
+    assert_eq!(followed["followers_count"], 1001);
 
     fixture
         .rpc(&cookie, "ui.user_retry", json!({ "scope": "profile" }))
         .await;
     tokio::time::sleep(std::time::Duration::from_millis(80)).await;
     let after_stale = fixture.host.app().store().get(UI_USER_FOLLOW_KEY).unwrap();
-    assert_eq!(after_stale.value["followersCount"], 1001);
+    assert_eq!(after_stale.value["followers_count"], 1001);
 
     fixture
         .rpc(&cookie, "ui.user_toggle_follow", json!(null))
         .await;
     let rolled = wait_slice(&fixture, "follow 429 rollback", UI_USER_FOLLOW_KEY, |v| {
-        v["busy"] == false && v["following"] == true && v["followersCount"] == 1001
+        v["busy"] == false && v["following"] == true && v["followers_count"] == 1001
     })
     .await;
-    assert_eq!(rolled["followersCount"], 1001);
+    assert_eq!(rolled["followers_count"], 1001);
 
     fixture
         .rpc(&cookie, "ui.user_set_tab", json!({ "tab": "followers" }))
@@ -240,7 +240,7 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         )
         .await;
     wait_slice(&fixture, "user 404", UI_USER_HERO_KEY, |v| {
-        v["errorKind"] == "notFound"
+        v["error_kind"] == "not_found"
     })
     .await;
 
@@ -252,7 +252,7 @@ async fn artist_and_user_slices_follow_stale_paging_and_error_states() {
         )
         .await;
     wait_slice(&fixture, "user 403", UI_USER_HERO_KEY, |v| {
-        v["errorKind"] == "private"
+        v["error_kind"] == "private"
     })
     .await;
 }

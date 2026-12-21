@@ -13,10 +13,10 @@ const EMPTY_SCALES: number[] = [];
 
 export const UiScaleCard = memo(function UiScaleCard() {
   const t = useT();
-  const scales = useSlice('ui.appearance_meta', (m) => m?.uiScales ?? EMPTY_SCALES);
-  const defaultScale = useSlice('ui.appearance_meta', (m) => m?.uiScaleDefault);
-  const scale = useSlice('settings.desktop', (s) => s?.uiScale) ?? defaultScale;
-  const isMacos = useSlice('ui.appearance_meta', (m) => m?.isMacos ?? false);
+  const scales = useSlice('ui.appearance_meta', (m) => m?.ui_scales ?? EMPTY_SCALES);
+  const defaultScale = useSlice('ui.appearance_meta', (m) => m?.ui_scale_default);
+  const scale = useSlice('settings.desktop', (s) => s?.ui_scale) ?? defaultScale;
+  const isMacos = useSlice('ui.appearance_meta', (m) => m?.is_macos ?? false);
   const mod = isMacos ? '⌘' : 'Ctrl';
 
   if (scales.length === 0 || defaultScale === undefined || scale === undefined) return null;
@@ -33,7 +33,7 @@ export const UiScaleCard = memo(function UiScaleCard() {
           icon={<RotateCcwIcon size={13} />}
           label={t('apUiScaleReset')}
           onClick={() =>
-            void rpc('settings.desktop_patch', { uiScale: defaultScale }).catch(() => {})
+            void rpc('settings.desktop_patch', { ui_scale: defaultScale }).catch(() => {})
           }
         />
       }
@@ -49,7 +49,7 @@ export const UiScaleCard = memo(function UiScaleCard() {
             data-active={scale === value ? 'true' : 'false'}
             aria-pressed={scale === value}
             title={value === defaultScale ? t('apUiScaleDefault') : undefined}
-            onClick={() => void rpc('settings.desktop_patch', { uiScale: value }).catch(() => {})}
+            onClick={() => void rpc('settings.desktop_patch', { ui_scale: value }).catch(() => {})}
             className="set-tile"
           >
             <span className="set-tile-art ap-scale-art">
@@ -90,11 +90,11 @@ function rgbCss(c: readonly [number, number, number], alpha = 1): string {
 
 const CoverPreview = memo(function CoverPreview() {
   const t = useT();
-  const coverRaw = useSlice('ui.player_track', (tr) => tr?.coverRaw ?? null);
+  const coverRaw = useSlice('ui.player_track', (tr) => tr?.cover_raw ?? null);
   const cover = useSlice('palette.current', (p) => p?.cover ?? null);
   const artwork = imageProxyUrl(coverRaw, 't200x200');
-  const a = cover?.tintPrimary ?? null;
-  const b = cover?.tintSecondary ?? null;
+  const a = cover?.tint_primary ?? null;
+  const b = cover?.tint_secondary ?? null;
 
   if (!artwork || !cover || !a || !b) {
     return (
@@ -128,8 +128,8 @@ const CoverPreview = memo(function CoverPreview() {
 
 export const CoverColorsCard = memo(function CoverColorsCard() {
   const t = useT();
-  const coverTint = useSlice('settings.desktop', (s) => s?.coverTint ?? false);
-  const coverAccent = useSlice('settings.desktop', (s) => s?.coverAccent ?? false);
+  const coverTint = useSlice('settings.desktop', (s) => s?.cover_tint ?? false);
+  const coverAccent = useSlice('settings.desktop', (s) => s?.cover_accent ?? false);
 
   return (
     <SettingsCard
@@ -142,14 +142,14 @@ export const CoverColorsCard = memo(function CoverColorsCard() {
         <Switch
           checked={coverTint}
           label={t('stCoverTint')}
-          onChange={(v) => void rpc('settings.desktop_patch', { coverTint: v }).catch(() => {})}
+          onChange={(v) => void rpc('settings.desktop_patch', { cover_tint: v }).catch(() => {})}
         />
       </SettingsRow>
       <SettingsRow title={t('stCoverAccent')} desc={t('stCoverAccentDesc')}>
         <Switch
           checked={coverAccent}
           label={t('stCoverAccent')}
-          onChange={(v) => void rpc('settings.desktop_patch', { coverAccent: v }).catch(() => {})}
+          onChange={(v) => void rpc('settings.desktop_patch', { cover_accent: v }).catch(() => {})}
         />
       </SettingsRow>
     </SettingsCard>

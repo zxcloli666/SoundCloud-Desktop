@@ -40,7 +40,7 @@ export const KeychainCard = memo(function KeychainCard({
   onSkip?: () => void;
 }) {
   const t = useT();
-  const storage = useSlice('chat.status', (s) => s?.keyStorage ?? 'os');
+  const storage = useSlice('chat.status', (s) => s?.key_storage ?? 'os');
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [resetting, setResetting] = useState(false);

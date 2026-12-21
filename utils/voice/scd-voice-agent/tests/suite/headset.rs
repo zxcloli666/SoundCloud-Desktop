@@ -120,14 +120,14 @@ async fn without_a_binding_every_key_passes_through() {
 async fn learning_swallows_the_keys_binds_a_gesture_and_ends_at_the_deadline() {
     let (rig, keys) = ready("off").await;
     rig.call("voice.headset_learn", json!(null)).await.unwrap();
-    let learn = rig.slice("voice.activation")["headsetLearn"].clone();
+    let learn = rig.slice("voice.activation")["headset_learn"].clone();
     assert_eq!(learn["until"], NOW + 20_000);
     assert_eq!(learn["saw"], Value::Null);
 
     assert!(keys.press(HeadsetKey::Toggle));
     wait(520).await;
     assert_eq!(
-        rig.slice("voice.activation")["headsetLearn"]["saw"],
+        rig.slice("voice.activation")["headset_learn"]["saw"],
         "single"
     );
     assert!(keys.replayed().is_empty());
@@ -137,21 +137,21 @@ async fn learning_swallows_the_keys_binds_a_gesture_and_ends_at_the_deadline() {
     assert!(keys.press(HeadsetKey::Toggle));
     wait(520).await;
     let activation = rig.slice("voice.activation");
-    assert_eq!(activation["headsetLearn"], Value::Null);
-    assert_eq!(activation["headsetBound"], "double");
+    assert_eq!(activation["headset_learn"], Value::Null);
+    assert_eq!(activation["headset_bound"], "double");
     assert_eq!(rig.slice("voice.config")["activation"]["headset"], "double");
 
     rig.call("voice.headset_learn", json!(null)).await.unwrap();
     assert!(keys.press(HeadsetKey::Next));
     assert_eq!(rig.slice("voice.config")["activation"]["headset"], "next");
-    assert_eq!(rig.slice("voice.activation")["headsetBound"], "next");
+    assert_eq!(rig.slice("voice.activation")["headset_bound"], "next");
 
     rig.call("voice.headset_learn", json!(null)).await.unwrap();
-    assert_ne!(rig.slice("voice.activation")["headsetLearn"], Value::Null);
+    assert_ne!(rig.slice("voice.activation")["headset_learn"], Value::Null);
     wait(19_900).await;
-    assert_ne!(rig.slice("voice.activation")["headsetLearn"], Value::Null);
+    assert_ne!(rig.slice("voice.activation")["headset_learn"], Value::Null);
     wait(200).await;
-    assert_eq!(rig.slice("voice.activation")["headsetLearn"], Value::Null);
+    assert_eq!(rig.slice("voice.activation")["headset_learn"], Value::Null);
     assert!(!keys.press(HeadsetKey::Previous));
 
     rig.call("voice.headset_learn", json!(null)).await.unwrap();

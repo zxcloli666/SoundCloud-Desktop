@@ -74,7 +74,7 @@ const ArtistGate = memo(function ArtistGate() {
   const t = useT();
   const gate = useSlice('ui.artist_hero', (h) => {
     if (h?.loaded) return 'ok';
-    if (h?.notFound) return '404';
+    if (h?.not_found) return '404';
     if (h?.error) return `err:${h.error}`;
     return 'loading';
   });

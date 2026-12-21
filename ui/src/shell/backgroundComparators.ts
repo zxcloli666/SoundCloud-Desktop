@@ -55,7 +55,7 @@ export function sameAmbient(
 ): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
-  return a.live === b.live && a.animate === b.animate && a.coverRaw === b.coverRaw;
+  return a.live === b.live && a.animate === b.animate && a.cover_raw === b.cover_raw;
 }
 
 export function sameStarPerf(a: StarPerf, b: StarPerf): boolean {

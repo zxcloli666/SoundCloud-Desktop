@@ -5,7 +5,7 @@ use ts_rs::TS;
 pub const UI_DISCOVER_CATALOG_KEY: &str = "ui.discover_catalog";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum DiscoverTab {
     #[default]
     Albums,
@@ -13,7 +13,7 @@ pub enum DiscoverTab {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum DiscoverAlbumMode {
     #[default]
     Feed,
@@ -21,7 +21,7 @@ pub enum DiscoverAlbumMode {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum DiscoverAlbumKindFilter {
     #[default]
     All,
@@ -44,7 +44,7 @@ impl DiscoverAlbumKindFilter {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverAlbumCard {
     pub id: String,
     pub title: String,
@@ -63,7 +63,7 @@ pub struct DiscoverAlbumCard {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverArtistCard {
     pub id: String,
     pub name: String,
@@ -87,7 +87,7 @@ pub struct DiscoverArtistCard {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverAlbumShelf {
     pub items: Vec<DiscoverAlbumCard>,
     #[ts(type = "number | null")]
@@ -95,7 +95,7 @@ pub struct DiscoverAlbumShelf {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverAlbumFeedView {
     pub personalized: bool,
     pub today: DiscoverAlbumShelf,
@@ -104,14 +104,14 @@ pub struct DiscoverAlbumFeedView {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverYearBucket {
     pub year: i32,
     pub items: Vec<DiscoverAlbumCard>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverCatalogView {
     pub tab: DiscoverTab,
     pub query: String,

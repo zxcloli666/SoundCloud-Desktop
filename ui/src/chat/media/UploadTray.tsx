@@ -20,10 +20,10 @@ export const UploadTray = memo(function UploadTray({
   const idx = useSlice('ui.chat_upload_index', (u) => u);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  const total = idx?.trayTotal ?? 0;
-  const done = idx?.trayDone ?? 0;
-  const failed = idx?.trayFailed ?? 0;
-  const open = idx?.trayOpen ?? false;
+  const total = idx?.tray_total ?? 0;
+  const done = idx?.tray_done ?? 0;
+  const failed = idx?.tray_failed ?? 0;
+  const open = idx?.tray_open ?? false;
 
   useLayoutEffect(() => {
     if (!onSpace) return;
@@ -63,11 +63,11 @@ export const UploadTray = memo(function UploadTray({
       >
         {open && (
           <div className="ch-up-tray__panel">
-            {idx.trayMeta.map((meta) => (
+            {idx.tray_meta.map((meta) => (
               <TrayRow
                 key={meta.id}
                 meta={meta}
-                showChatTitle={currentConvId === null || meta.convId !== currentConvId}
+                showChatTitle={currentConvId === null || meta.conv_id !== currentConvId}
               />
             ))}
           </div>

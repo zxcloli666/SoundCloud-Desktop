@@ -73,7 +73,7 @@ export const ThemeTile = memo(function ThemeTile({
     >
       <div className="set-tile-art ap-theme-art">
         <SafeImg
-          src={item.previewUrl}
+          src={item.preview_url}
           alt=""
           loading="lazy"
           decoding="async"
@@ -87,22 +87,22 @@ export const ThemeTile = memo(function ThemeTile({
         />
 
         <div className="ap-theme-badges">
-          {item.isBroken && (
+          {item.is_broken && (
             <Badge title={t('apThemesBroken')} tone="bad">
               <span className="set-dot" style={{ background: 'currentColor' }} />
             </Badge>
           )}
-          {item.hasUpdate && (
+          {item.has_update && (
             <Badge title={t('apThemesHasUpdate')} tone="accent">
               <ArrowUpIcon size={12} />
             </Badge>
           )}
           {item.locked && (
-            <Badge title={t('apThemesNeedsApp', { version: item.minApp ?? '' })}>
+            <Badge title={t('apThemesNeedsApp', { version: item.min_app ?? '' })}>
               <LockIcon size={12} />
             </Badge>
           )}
-          {item.installed && !item.active && !item.hasUpdate && !item.isBroken && (
+          {item.installed && !item.active && !item.has_update && !item.is_broken && (
             <Badge title={t('apThemesInstalled')}>
               <ArrowDownToLineIcon size={12} />
             </Badge>
@@ -123,7 +123,7 @@ export const ThemeTile = memo(function ThemeTile({
 
       <div className="set-tile-label">
         <div className="set-truncate">{item.name}</div>
-        {item.authorName && <div className="ap-theme-author">{item.authorName}</div>}
+        {item.author_name && <div className="ap-theme-author">{item.author_name}</div>}
       </div>
     </button>
   );

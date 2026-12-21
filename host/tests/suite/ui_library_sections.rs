@@ -128,15 +128,17 @@ async fn library_collection_sections_reset_order_and_quick_pin() {
         UI_LIBRARY_COLLECTION_KEY,
         |v| {
             v["section"] == "playlists"
-                && v["createdPlaylists"]
+                && v["created_playlists"]
                     .as_array()
                     .is_some_and(|a| a.len() == 1)
-                && v["likedPlaylists"].as_array().is_some_and(|a| a.len() == 1)
-                && v["likedAlbums"].as_array().is_some_and(|a| a.len() == 1)
+                && v["liked_playlists"]
+                    .as_array()
+                    .is_some_and(|a| a.len() == 1)
+                && v["liked_albums"].as_array().is_some_and(|a| a.len() == 1)
         },
     )
     .await;
-    assert_eq!(playlists["createdPlaylists"][0]["title"], "Late Night");
+    assert_eq!(playlists["created_playlists"][0]["title"], "Late Night");
 
     fixture
         .rpc(
@@ -165,7 +167,7 @@ async fn library_collection_sections_reset_order_and_quick_pin() {
         v["section"] == "history" && v["history"].as_array().is_some_and(|a| a.len() == 1)
     })
     .await;
-    assert_eq!(history["history"][0]["trackUrn"], "soundcloud:tracks:10");
+    assert_eq!(history["history"][0]["track_urn"], "soundcloud:tracks:10");
 
     fixture
         .rpc(
@@ -218,7 +220,7 @@ async fn library_collection_sections_reset_order_and_quick_pin() {
     );
 
     fixture
-        .rpc(&cookie, "settings.patch", json!({ "likesSort": "plays" }))
+        .rpc(&cookie, "settings.patch", json!({ "likes_sort": "plays" }))
         .await;
     assert_eq!(
         fixture
@@ -238,15 +240,15 @@ async fn library_collection_sections_reset_order_and_quick_pin() {
             .any(|c| c.starts_with("POST /me/likes/tracks/order ") && c.contains("\"reset\""))
     );
     wait_slice(&fixture, "likesSort reset", sc_settings::SLICE_KEY, |v| {
-        v["likesSort"] == "default"
+        v["likes_sort"] == "default"
     })
     .await;
 
     let before = wait_slice(&fixture, "initial quick pins", UI_LIBRARY_LAYOUT_KEY, |v| {
-        v["quickPinned"].is_array()
+        v["quick_pinned"].is_array()
     })
     .await;
-    let was_pinned = before["quickPinned"]
+    let was_pinned = before["quick_pinned"]
         .as_array()
         .unwrap()
         .contains(&json!("superlikes"));
@@ -258,7 +260,7 @@ async fn library_collection_sections_reset_order_and_quick_pin() {
         )
         .await;
     wait_slice(&fixture, "quick pin toggled", UI_LIBRARY_LAYOUT_KEY, |v| {
-        v["quickPinned"]
+        v["quick_pinned"]
             .as_array()
             .is_some_and(|a| a.contains(&json!("superlikes")) != was_pinned)
     })

@@ -104,12 +104,12 @@ async fn hotkeys_drive_player_and_library_and_follow_settings_diffs() {
             &cookie,
             "settings.desktop_patch",
             json!({
-                "globalHotkeysEnabled": true,
-                "globalHotkeys": {
+                "global_hotkeys_enabled": true,
+                "global_hotkeys": {
                     "mute": "Control+Alt+KeyM",
                     "like": "Control+Alt+KeyL",
-                    "seekForward": "Control+Alt+Period",
-                    "seekBack": "Control+Alt+Comma"
+                    "seek_forward": "Control+Alt+Period",
+                    "seek_back": "Control+Alt+Comma"
                 }
             }),
         )

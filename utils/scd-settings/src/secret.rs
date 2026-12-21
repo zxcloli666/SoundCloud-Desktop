@@ -25,10 +25,13 @@ pub(crate) fn inspect_doc(path: &Path) -> Option<DocInspection> {
         .get("value")
         .or_else(|| obj.get("state"))
         .and_then(Value::as_object)?;
-    let plain = body.get("wallhavenApiKey").map(|raw| match raw.as_str() {
-        Some(text) if !text.trim().is_empty() => PlainKey::Value(text.trim().to_owned()),
-        _ => PlainKey::Empty,
-    });
+    let plain = body
+        .get("wallhaven_api_key")
+        .or_else(|| body.get("wallhavenApiKey"))
+        .map(|raw| match raw.as_str() {
+            Some(text) if !text.trim().is_empty() => PlainKey::Value(text.trim().to_owned()),
+            _ => PlainKey::Empty,
+        });
     Some(DocInspection { version, plain })
 }
 
@@ -60,8 +63,9 @@ pub(crate) fn read_wallhaven_key(
 pub(crate) fn strip_wallhaven_field(mut value: Value, mark_set: bool) -> Result<Value, String> {
     if let Some(obj) = value.as_object_mut() {
         obj.remove("wallhavenApiKey");
+        obj.remove("wallhaven_api_key");
         if mark_set {
-            obj.insert("wallhavenApiKeySet".to_owned(), Value::Bool(true));
+            obj.insert("wallhaven_api_key_set".to_owned(), Value::Bool(true));
         }
     }
     Ok(value)

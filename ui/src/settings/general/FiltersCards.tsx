@@ -41,7 +41,7 @@ export const BlockedArtistsCard = memo(function BlockedArtistsCard() {
                   padding: '0 4px',
                 }}
               >
-                <Avatar src={artist.avatarUrl} alt={artist.name} size={30} />
+                <Avatar src={artist.avatar_url} alt={artist.name} size={30} />
                 <button
                   type="button"
                   className="set-btn"
@@ -79,7 +79,7 @@ export const BlockedArtistsCard = memo(function BlockedArtistsCard() {
 
 export const HiddenKeywordsCard = memo(function HiddenKeywordsCard() {
   const t = useT();
-  const keywords = useSlice('settings.core', (s) => s?.blockedKeywords ?? EMPTY_KEYWORDS);
+  const keywords = useSlice('settings.core', (s) => s?.blocked_keywords ?? EMPTY_KEYWORDS);
   const [draft, setDraft] = useState('');
 
   const add = (raw: string) => {
@@ -90,13 +90,13 @@ export const HiddenKeywordsCard = memo(function HiddenKeywordsCard() {
       setDraft('');
       return;
     }
-    void rpc('settings.patch', { blockedKeywords: [...keywords, clean] }).catch(() => {});
+    void rpc('settings.patch', { blocked_keywords: [...keywords, clean] }).catch(() => {});
     setDraft('');
   };
 
   const remove = (word: string) => {
     void rpc('settings.patch', {
-      blockedKeywords: keywords.filter((k) => k !== word),
+      blocked_keywords: keywords.filter((k) => k !== word),
     }).catch(() => {});
   };
 

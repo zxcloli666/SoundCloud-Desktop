@@ -22,8 +22,8 @@ const MemberRow = memo(function MemberRow({
   myRole: string;
 }) {
   const t = useT();
-  const user = useSlice(`chat_user:${member.userId}`, (u) => u);
-  const name = user?.name || member.userId;
+  const user = useSlice(`chat_user:${member.user_id}`, (u) => u);
+  const name = user?.name || member.user_id;
   const canEditRole = canManage && !isMe && myRole === 'owner' && member.role !== 'owner';
   const canKick =
     canManage &&
@@ -35,7 +35,7 @@ const MemberRow = memo(function MemberRow({
     const next = member.role === 'admin' ? 'member' : 'admin';
     void rpc('ui.chat_member_role', {
       conv: convId,
-      userId: member.userId,
+      user_id: member.user_id,
       role: next,
     }).catch(() => {});
   };
@@ -43,7 +43,7 @@ const MemberRow = memo(function MemberRow({
   const remove = () => {
     void rpc('ui.chat_member_remove', {
       conv: convId,
-      userId: member.userId,
+      user_id: member.user_id,
     }).catch(() => {});
   };
 
@@ -60,14 +60,14 @@ const MemberRow = memo(function MemberRow({
     <div className="ch-mem-row">
       <button
         type="button"
-        onClick={() => openUserProfile(member.userId)}
+        onClick={() => openUserProfile(member.user_id)}
         className="ch-mem-row__main"
       >
         <Avatar src={user?.avatar ?? null} alt={name} size={34} />
         <div className="ch-mem-row__copy">
           <div className="ch-mem-row__name">
-            <StyledNick userId={member.userId} name={name} compact />
-            <UserTagBadge userId={member.userId} compact />
+            <StyledNick userId={member.user_id} name={name} compact />
+            <UserTagBadge userId={member.user_id} compact />
           </div>
           {badge && <span className="ch-mem-row__role">{badge}</span>}
         </div>
@@ -114,7 +114,7 @@ export const MembersTab = memo(function MembersTab({
 
   return (
     <div className="ch-info__tab-body">
-      {members?.canInvite && (
+      {members?.can_invite && (
         <button
           type="button"
           onClick={() =>
@@ -128,11 +128,11 @@ export const MembersTab = memo(function MembersTab({
       )}
       {active.map((m) => (
         <MemberRow
-          key={m.userId}
+          key={m.user_id}
           convId={convId}
           member={m}
-          isMe={Boolean(meId && m.userId === meId)}
-          canManage={Boolean(members?.canManage)}
+          isMe={Boolean(meId && m.user_id === meId)}
+          canManage={Boolean(members?.can_manage)}
           myRole={myRole}
         />
       ))}

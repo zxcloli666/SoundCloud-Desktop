@@ -5,7 +5,7 @@ import { WaveIcon } from '../ui';
 
 export const QueueEmpty = memo(function QueueEmpty() {
   const t = useT();
-  const busy = useSlice('ui.queue_head', (h) => h?.startingWave ?? false);
+  const busy = useSlice('ui.queue_head', (h) => h?.starting_wave ?? false);
 
   return (
     <div data-ui="queue-empty" className="q-empty">

@@ -13,8 +13,8 @@ pub fn install_label(kind: InstallKind) -> &'static str {
         InstallKind::Nsis => "nsis",
         InstallKind::Msi => "msi",
         InstallKind::Portable => "portable",
-        InstallKind::MacApp => "macApp",
-        InstallKind::AppImage => "appImage",
+        InstallKind::MacApp => "mac_app",
+        InstallKind::AppImage => "app_image",
         InstallKind::Deb => "deb",
         InstallKind::Rpm => "rpm",
         InstallKind::Aur => "aur",
@@ -42,7 +42,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn install_labels_match_serde_camel_case() {
+    fn install_labels_match_serde_snake_case() {
         let all = [
             InstallKind::Nsis,
             InstallKind::Msi,
@@ -67,7 +67,7 @@ mod tests {
         assert_eq!(meta.version, "9.1.0");
         assert_eq!(meta.os, std::env::consts::OS);
         assert_eq!(meta.arch, std::env::consts::ARCH);
-        assert_eq!(meta.install, "macApp");
+        assert_eq!(meta.install, "mac_app");
         assert_eq!(meta.os_version, os_version());
     }
 }

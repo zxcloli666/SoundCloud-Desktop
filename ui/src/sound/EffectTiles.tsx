@@ -8,9 +8,9 @@ import { type EffectVisualScene, QUIET_EFFECT_SCENE } from './effectScene';
 
 const TILES: ReadonlyArray<{ id: EffectPreset; label: MessageKey }> = [
   { id: 'off', label: 'sndFxOff' },
-  { id: 'slowedReverb', label: 'sndFxSlowedReverb' },
-  { id: 'spedUp', label: 'sndFxSpedUp' },
-  { id: 'eightD', label: 'sndFxEightDPreset' },
+  { id: 'slowed_reverb', label: 'sndFxSlowedReverb' },
+  { id: 'sped_up', label: 'sndFxSpedUp' },
+  { id: 'eight_d', label: 'sndFxEightDPreset' },
   { id: 'bass', label: 'sndFxBassPreset' },
   { id: 'custom', label: 'sndFxCustom' },
 ];
@@ -33,9 +33,9 @@ function sceneOf(item: EffectScene): EffectVisualScene {
     reverb: item.reverb,
     room: item.room,
     warmth: item.warmth,
-    eightD: item.eightD,
-    eightDHz: item.eightDHz,
-    bassDb: item.bassDb,
+    eightD: item.eight_d,
+    eightDHz: item.eight_d_hz,
+    bassDb: item.bass_db,
     rate: item.rate,
   };
 }
@@ -52,9 +52,9 @@ export const EffectTiles = memo(function EffectTiles({
   const reverb = useSlice('sound.effects', (s) => s?.reverb ?? 0);
   const room = useSlice('sound.effects', (s) => s?.room ?? 0.5);
   const warmth = useSlice('sound.effects', (s) => s?.warmth ?? 0.55);
-  const eightD = useSlice('sound.effects', (s) => s?.eightD ?? false);
-  const eightDHz = useSlice('sound.effects', (s) => s?.eightDHz ?? 0.15);
-  const bassDb = useSlice('sound.effects', (s) => s?.bassDb ?? 0);
+  const eightD = useSlice('sound.effects', (s) => s?.eight_d ?? false);
+  const eightDHz = useSlice('sound.effects', (s) => s?.eight_d_hz ?? 0.15);
+  const bassDb = useSlice('sound.effects', (s) => s?.bass_db ?? 0);
   const catalog = useSlice('sound.catalog', (c) => c?.effects ?? EMPTY);
 
   const scenes = useMemo(() => {

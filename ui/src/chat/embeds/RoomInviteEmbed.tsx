@@ -43,10 +43,10 @@ export const RoomInviteEmbed = memo(function RoomInviteEmbed({
     preview?.title?.trim() || embed.room?.title?.trim() || embed.title || t('chEmbRoomUntitled');
   const host = preview?.host?.trim() || embed.room?.host?.trim() || embed.artist || '';
   const cover = imageProxyUrl(
-    preview?.coverUrl ?? preview?.trackArt ?? embed.artworkUrl,
+    preview?.cover_url ?? preview?.track_art ?? embed.artwork_url,
     't200x200',
   );
-  const trackArt = imageProxyUrl(preview?.trackArt ?? null, 't120x120');
+  const trackArt = imageProxyUrl(preview?.track_art ?? null, 't120x120');
   const [brokenCover, setBrokenCover] = useState<string | null>(null);
   const [brokenTrackArt, setBrokenTrackArt] = useState<string | null>(null);
 
@@ -75,14 +75,14 @@ export const RoomInviteEmbed = memo(function RoomInviteEmbed({
           {host && (
             <div className="ch-emb__sub ch-emb__host">
               <span className="ch-emb__host-name">{t('chEmbRoomHost', { name: host })}</span>
-              {preview?.hostStar && (
+              {preview?.host_star && (
                 <span className="ch-emb__star">
                   <StarIcon size={11} filled />
                 </span>
               )}
             </div>
           )}
-          {!compact && preview?.live && preview.trackTitle && (
+          {!compact && preview?.live && preview.track_title && (
             <div className="ch-emb__now">
               {trackArt && brokenTrackArt !== trackArt ? (
                 <img
@@ -96,8 +96,8 @@ export const RoomInviteEmbed = memo(function RoomInviteEmbed({
                 <MusicNoteIcon size={12} />
               )}
               <span className="ch-emb__now-copy">
-                {preview.trackTitle}
-                {preview.trackArtist ? ` · ${preview.trackArtist}` : ''}
+                {preview.track_title}
+                {preview.track_artist ? ` · ${preview.track_artist}` : ''}
               </span>
             </div>
           )}

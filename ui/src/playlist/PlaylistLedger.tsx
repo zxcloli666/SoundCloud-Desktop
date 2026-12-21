@@ -25,34 +25,34 @@ function Fact({ icon, text }: { icon: ReactNode; text: string }) {
 export const PlaylistLedger = memo(function PlaylistLedger() {
   const t = useT();
   const ledger = useSlice('ui.playlist_ledger', (s) => s);
-  if (!ledger || ledger.trackCount === 0) return null;
+  if (!ledger || ledger.track_count === 0) return null;
 
   const yearText =
-    ledger.yearFrom && ledger.yearTo
-      ? ledger.yearFrom === ledger.yearTo
-        ? String(ledger.yearFrom)
-        : t('plYearRange', { from: ledger.yearFrom, to: ledger.yearTo })
+    ledger.year_from && ledger.year_to
+      ? ledger.year_from === ledger.year_to
+        ? String(ledger.year_from)
+        : t('plYearRange', { from: ledger.year_from, to: ledger.year_to })
       : null;
 
   return (
     <div className="pl-ledger" data-ui="playlist-ledger">
       <Fact
         icon={<ListMusicIcon size={13} />}
-        text={t('plTracksCount', { count: ledger.trackCount })}
+        text={t('plTracksCount', { count: ledger.track_count })}
       />
-      {ledger.durationMs > 0 && (
-        <Fact icon={<ClockIcon size={13} />} text={formatDurationLong(ledger.durationMs)} />
+      {ledger.duration_ms > 0 && (
+        <Fact icon={<ClockIcon size={13} />} text={formatDurationLong(ledger.duration_ms)} />
       )}
-      {ledger.distinctArtists > 1 && (
+      {ledger.distinct_artists > 1 && (
         <Fact
           icon={<UserIcon size={13} />}
-          text={t('plDistinctArtists', { count: ledger.distinctArtists })}
+          text={t('plDistinctArtists', { count: ledger.distinct_artists })}
         />
       )}
-      {ledger.distinctGenres > 1 && (
+      {ledger.distinct_genres > 1 && (
         <Fact
           icon={<HashIcon size={13} />}
-          text={t('plSpansGenres', { count: ledger.distinctGenres })}
+          text={t('plSpansGenres', { count: ledger.distinct_genres })}
         />
       )}
       {yearText && <Fact icon={<CalendarIcon size={13} />} text={yearText} />}

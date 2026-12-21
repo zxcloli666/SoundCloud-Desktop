@@ -164,13 +164,13 @@ const QueueVirtualWindow = memo(function QueueVirtualWindow({
                   urn={item.urn}
                   title={item.title}
                   artist={item.artist}
-                  artistRoute={item.artistRoute}
-                  coverRaw={item.coverRaw}
-                  durationMs={item.durationMs}
+                  artistRoute={item.artist_route}
+                  coverRaw={item.cover_raw}
+                  durationMs={item.duration_ms}
                   rating={item.rating}
                   liked={item.liked}
                   superliked={item.superliked}
-                  hasVideo={item.hasVideo}
+                  hasVideo={item.has_video}
                   local={item.local}
                   tone={item.tone}
                   group={item.group}
@@ -206,7 +206,7 @@ export const QueueList = memo(function QueueList({
   scrollRef: RefObject<HTMLDivElement | null>;
 }) {
   const items = useSlice('ui.queue_list', (l) => l?.items ?? EMPTY_ITEMS);
-  const totalHeight = useSlice('ui.queue_list', (l) => l?.totalHeight ?? 0);
+  const totalHeight = useSlice('ui.queue_list', (l) => l?.total_height ?? 0);
 
   return (
     <ProfileScope id="queue-virtual-window">

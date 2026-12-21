@@ -64,19 +64,19 @@ fn build_env() -> Env {
     };
     let mut b = App::builder(cfg, tokio::runtime::Handle::current(), ports);
     let _ = b.slice("settings.core", json!({ "language": "en" }));
-    let _ = b.slice("auth.session", json!({ "loggedIn": true }));
+    let _ = b.slice("auth.session", json!({ "logged_in": true }));
     let _ = b.slice("api.hosts", json!({ "offline": false }));
     let desktop = b.slice(
         "settings.desktop",
         json!({
-            "miniPlayerMode": "normal",
-            "miniPlayerGameLook": "compact",
-            "miniPlayerOpacity": null,
-            "miniPlayerSolid": false,
-            "perfMode": "beauty"
+            "mini_player_mode": "normal",
+            "mini_player_game_look": "compact",
+            "mini_player_opacity": null,
+            "mini_player_solid": false,
+            "perf_mode": "beauty"
         }),
     );
-    let perf = b.slice("ui.perf", json!({ "trayStockOpacity": 0.55 }));
+    let perf = b.slice("ui.perf", json!({ "tray_stock_opacity": 0.55 }));
     let _ = b.slice(
         "player.now",
         json!({ "track": "soundcloud:tracks:42", "playing": true, "rate": 1.0, "volume": 60 }),
@@ -189,14 +189,14 @@ async fn miniplayer_opacity_and_solid_control_effective_alpha_and_rendered_backd
     assert!(!stock_beauty.solid);
     assert!((stock_beauty.effective_alpha() - 0.55).abs() < 1e-4);
 
-    env.perf.set(json!({ "trayStockOpacity": 0.92 }));
+    env.perf.set(json!({ "tray_stock_opacity": 0.92 }));
     let stock_light_perf = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &rt);
     assert!((stock_light_perf.effective_alpha() - 0.92).abs() < 1e-4);
 
     env.desktop.set(json!({
-        "miniPlayerMode": "normal",
-        "miniPlayerOpacity": 0.45,
-        "miniPlayerSolid": false
+        "mini_player_mode": "normal",
+        "mini_player_opacity": 0.45,
+        "mini_player_solid": false
     }));
     let low = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &rt);
     assert_eq!(low.opacity, Some(0.45));
@@ -211,9 +211,9 @@ async fn miniplayer_opacity_and_solid_control_effective_alpha_and_rendered_backd
     );
 
     env.desktop.set(json!({
-        "miniPlayerMode": "normal",
-        "miniPlayerOpacity": 0.85,
-        "miniPlayerSolid": false
+        "mini_player_mode": "normal",
+        "mini_player_opacity": 0.85,
+        "mini_player_solid": false
     }));
     let high = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &rt);
     assert_eq!(high.opacity, Some(0.85));
@@ -225,9 +225,9 @@ async fn miniplayer_opacity_and_solid_control_effective_alpha_and_rendered_backd
     assert!(high_px > low_px, "expected alpha {high_px} > {low_px}");
 
     env.desktop.set(json!({
-        "miniPlayerMode": "normal",
-        "miniPlayerOpacity": 0.45,
-        "miniPlayerSolid": true
+        "mini_player_mode": "normal",
+        "mini_player_opacity": 0.45,
+        "mini_player_solid": true
     }));
     let solid = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &rt);
     assert!(solid.solid);
@@ -248,11 +248,11 @@ async fn miniplayer_supports_full_transparency_in_game_and_normal_modes() {
     let opts = MiniPlayerBuildOptions::default();
 
     env.desktop.set(json!({
-        "miniPlayerMode": "game",
-        "miniPlayerGameLook": "compact",
-        "miniPlayerOpacity": 0.0,
-        "miniPlayerSolid": false,
-        "perfMode": "beauty"
+        "mini_player_mode": "game",
+        "mini_player_game_look": "compact",
+        "mini_player_opacity": 0.0,
+        "mini_player_solid": false,
+        "perf_mode": "beauty"
     }));
     let clear_game = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &rt);
     assert_eq!(clear_game.effective_alpha(), 0.0);
@@ -277,11 +277,11 @@ async fn miniplayer_supports_full_transparency_in_game_and_normal_modes() {
     assert_eq!(render_backdrop_alpha_at(&clear_ct, &dark, 200, 64), 0);
 
     env.desktop.set(json!({
-        "miniPlayerMode": "game",
-        "miniPlayerGameLook": "full",
-        "miniPlayerOpacity": 0.0,
-        "miniPlayerSolid": false,
-        "perfMode": "beauty"
+        "mini_player_mode": "game",
+        "mini_player_game_look": "full",
+        "mini_player_opacity": 0.0,
+        "mini_player_solid": false,
+        "perf_mode": "beauty"
     }));
     let clear_full = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &rt);
     let (full_scene, _) = build_miniplayer_scene(&clear_full, &dark, &opts);
@@ -289,11 +289,11 @@ async fn miniplayer_supports_full_transparency_in_game_and_normal_modes() {
     assert!(render_backdrop_alpha(&clear_full, &dark) <= 1);
 
     env.desktop.set(json!({
-        "miniPlayerMode": "game",
-        "miniPlayerGameLook": "compact",
-        "miniPlayerOpacity": 0.12,
-        "miniPlayerSolid": false,
-        "perfMode": "beauty"
+        "mini_player_mode": "game",
+        "mini_player_game_look": "compact",
+        "mini_player_opacity": 0.12,
+        "mini_player_solid": false,
+        "perf_mode": "beauty"
     }));
     let faint = MiniPlayerModel::from_store(env.app.store(), 1_000_000, &rt);
     assert!((faint.effective_alpha() - 0.12).abs() < 1e-4);

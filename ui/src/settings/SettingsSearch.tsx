@@ -7,7 +7,7 @@ import { SettingsButton } from './primitives';
 import { pageIcon } from './registry';
 import { SearchHeader } from './SettingsChrome';
 
-const EMPTY_VIEW: SettingsSearchView = { query: '', results: [], settingsCount: 0 };
+const EMPTY_VIEW: SettingsSearchView = { query: '', results: [], settings_count: 0 };
 export const RESULTS_ID = 'settings-search-results';
 
 export type SearchPaneHandle = {
@@ -112,7 +112,7 @@ export const SettingsSearchPane = memo(function SettingsSearchPane({
 
   return (
     <>
-      <SearchHeader count={view.settingsCount} />
+      <SearchHeader count={view.settings_count} />
       {view.results.length === 0 ? (
         <section data-ui="settings-search-results" className="set-panel" style={{ padding: 24 }}>
           <div

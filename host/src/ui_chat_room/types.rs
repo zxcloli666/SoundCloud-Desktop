@@ -27,7 +27,7 @@ pub enum RoomStarState {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRoomMutedView {
     pub until: Millis,
     pub left_s: u32,
@@ -35,7 +35,7 @@ pub struct ChatRoomMutedView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRoomShellView {
     pub active: bool,
     pub exit: Option<RoomExit>,
@@ -53,7 +53,7 @@ pub struct ChatRoomShellView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRoomHeaderView {
     pub code: String,
     pub invite_text: String,
@@ -69,7 +69,7 @@ pub struct ChatRoomHeaderView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRoomSleeveView {
     pub cover_raw: Option<String>,
     pub accent_index: Option<u8>,
@@ -78,7 +78,7 @@ pub struct ChatRoomSleeveView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRoomMemberPuckView {
     pub user_id: String,
     pub name: String,
@@ -92,7 +92,7 @@ pub struct ChatRoomMemberPuckView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRoomMembersView {
     pub items: Vec<ChatRoomMemberPuckView>,
     pub member_count: u32,
@@ -130,7 +130,7 @@ impl Default for ChatRoomMembersView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRoomRulesView {
     pub chat_enabled: bool,
     pub links: bool,
@@ -184,7 +184,7 @@ pub enum RoomArtworkKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct RoomArtworkChoiceView {
     pub url: String,
     pub kind: RoomArtworkKind,
@@ -199,7 +199,7 @@ pub enum RoomCoverSaving {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRoomCoverView {
     pub open: bool,
     pub loading: bool,
@@ -218,7 +218,7 @@ pub struct ChatRoomCoverView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct RoomSuggestTrackView {
     pub urn: String,
     pub title: String,
@@ -229,7 +229,7 @@ pub struct RoomSuggestTrackView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRoomSuggestView {
     pub open: bool,
     pub query: String,

@@ -38,7 +38,7 @@ const UploadButtonProgress = memo(function UploadButtonProgress({ id }: { id: st
 
 export const UploadTrackButton = memo(function UploadTrackButton() {
   const t = useT();
-  const activeId = useSlice('ui.upload_dialog', (d) => d?.activeId ?? null);
+  const activeId = useSlice('ui.upload_dialog', (d) => d?.active_id ?? null);
 
   return (
     <button

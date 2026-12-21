@@ -47,7 +47,7 @@ fn read_presence(store: &Store, player: &Player) -> PresenceSnap {
     let auth = store.get(sc_auth::SLICE_KEY);
     let logged_in = auth
         .as_ref()
-        .and_then(|msg| msg.value.get("loggedIn"))
+        .and_then(|msg| msg.value.get("logged_in"))
         .and_then(Value::as_bool)
         .unwrap_or(false);
     if !logged_in {
@@ -61,7 +61,7 @@ fn read_presence(store: &Store, player: &Player) -> PresenceSnap {
         .to_string();
     let avatar_url = auth
         .as_ref()
-        .and_then(|msg| msg.value.get("avatarUrl"))
+        .and_then(|msg| msg.value.get("avatar_url"))
         .and_then(Value::as_str)
         .map(str::to_string);
 
@@ -83,7 +83,7 @@ fn read_presence(store: &Store, player: &Player) -> PresenceSnap {
         .to_string();
     let artwork_url = player_track
         .as_ref()
-        .and_then(|msg| msg.value.get("artworkUrl"))
+        .and_then(|msg| msg.value.get("artwork_url"))
         .and_then(Value::as_str)
         .map(str::to_string);
 
@@ -92,16 +92,16 @@ fn read_presence(store: &Store, player: &Player) -> PresenceSnap {
         .as_ref()
         .filter(|msg| {
             msg.value
-                .get("inRoom")
+                .get("in_room")
                 .and_then(Value::as_bool)
                 .unwrap_or(false)
                 && msg
                     .value
-                    .get("isPublic")
+                    .get("is_public")
                     .and_then(Value::as_bool)
                     .unwrap_or(false)
         })
-        .and_then(|msg| msg.value.get("hostId"))
+        .and_then(|msg| msg.value.get("host_id"))
         .and_then(Value::as_str)
         .map(str::to_string);
 
@@ -109,7 +109,7 @@ fn read_presence(store: &Store, player: &Player) -> PresenceSnap {
         .get(scd_settings::SLICE_KEY)
         .and_then(|msg| {
             msg.value
-                .get("shareListeningActivity")
+                .get("share_listening_activity")
                 .and_then(Value::as_bool)
         })
         .unwrap_or(true);
@@ -166,7 +166,7 @@ pub async fn refresh_live_activity(app: &App, slice: &Slice<HomeActivityView>) {
     let store = app.store();
     let logged_in = store
         .get(sc_auth::SLICE_KEY)
-        .and_then(|msg| msg.value.get("loggedIn").and_then(Value::as_bool))
+        .and_then(|msg| msg.value.get("logged_in").and_then(Value::as_bool))
         .unwrap_or(false);
     if !logged_in {
         slice.set(HomeActivityView::default());
@@ -261,16 +261,16 @@ fn read_open_rooms(store: &Store) -> HashMap<String, OpenRoomMeta> {
         return out;
     };
     for room in rooms {
-        let Some(host_id) = room.get("hostId").and_then(Value::as_str) else {
+        let Some(host_id) = room.get("host_id").and_then(Value::as_str) else {
             continue;
         };
         let host_name = room
-            .get("hostName")
+            .get("host_name")
             .and_then(Value::as_str)
             .unwrap_or("Room")
             .to_string();
         let host_avatar = room
-            .get("hostAvatar")
+            .get("host_avatar")
             .and_then(Value::as_str)
             .map(str::to_string);
         let track = room.get("track");
@@ -295,7 +295,7 @@ fn read_open_rooms(store: &Store) -> HashMap<String, OpenRoomMeta> {
             .map(str::to_string);
         let listeners = room.get("listeners").and_then(Value::as_u64).unwrap_or(1) as u32;
         let max_listeners = room
-            .get("maxListeners")
+            .get("max_listeners")
             .and_then(Value::as_u64)
             .unwrap_or(10) as u32;
         if track_title.is_empty() {

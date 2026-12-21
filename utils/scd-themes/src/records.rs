@@ -9,24 +9,29 @@ use crate::files::InstalledVersion;
 use crate::rules::compare_versions;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct InstalledTheme {
     #[serde(flatten)]
     pub current: InstalledVersion,
     pub pinned: bool,
     #[ts(type = "number")]
+    #[serde(alias = "installedAt")]
     pub installed_at: u64,
     pub previous: Option<InstalledVersion>,
+    #[serde(alias = "brokenFor")]
     pub broken_for: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct PersistedThemes {
     pub installed: BTreeMap<String, InstalledTheme>,
+    #[serde(alias = "activeId")]
     pub active_id: Option<String>,
     pub enabled: bool,
+    #[serde(alias = "autoUpdate")]
     pub auto_update: bool,
+    #[serde(alias = "checkedAt")]
     pub checked_at: u64,
 }
 

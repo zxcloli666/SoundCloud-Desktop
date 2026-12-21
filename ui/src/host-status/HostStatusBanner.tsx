@@ -8,8 +8,8 @@ export const HostStatusBanner = memo(function HostStatusBanner() {
   const t = useT();
   const mode = useSlice('api.hosts', (h) => {
     if (!h) return 'none' as const;
-    if (h.failover === 'star_active' && !h.bannerDismissed) return 'star' as const;
-    if ((h.failover === 'star_offer' || h.failover === 'all_down') && h.modalDismissed) {
+    if (h.failover === 'star_active' && !h.banner_dismissed) return 'star' as const;
+    if ((h.failover === 'star_offer' || h.failover === 'all_down') && h.modal_dismissed) {
       if (h.failover === 'all_down' && h.remote === 'up') return 'network' as const;
       return 'outage' as const;
     }

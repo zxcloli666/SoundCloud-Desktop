@@ -27,7 +27,7 @@ function makeState(overrides = {}) {
   return {
     choice: 'ember',
     version: 3,
-    customAllowed: true,
+    custom_allowed: true,
     persistence: 'persistent',
     presets: [
       { id: 'ember', name: 'Ember' },
@@ -63,18 +63,18 @@ test('AppIconCard hides caveat tooltip when persistent and shows active badge', 
   assert.doesNotMatch(html, /Reset/);
 });
 
-test('AppIconCard shows platform info tooltip for runtimeOnly and sandboxManaged', async () => {
+test('AppIconCard shows platform info tooltip for runtime_only and sandbox_managed', async () => {
   const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
   const store = await vite.ssrLoadModule('/src/core/store.ts');
   const { AppIconCard } = await vite.ssrLoadModule('/src/settings/appearance/AppIconCard.tsx');
   await ensureLocale('en');
 
-  setAppIconSlice(store, { persistence: 'runtimeOnly' });
+  setAppIconSlice(store, { persistence: 'runtime_only' });
   const runtimeHtml = renderToStaticMarkup(createElement(AppIconCard));
   assert.match(runtimeHtml, /data-ui="settings-info"/);
   assert.match(runtimeHtml, /Dock shows the standard icon/);
 
-  setAppIconSlice(store, { persistence: 'sandboxManaged' });
+  setAppIconSlice(store, { persistence: 'sandbox_managed' });
   const sandboxHtml = renderToStaticMarkup(createElement(AppIconCard));
   assert.match(sandboxHtml, /data-ui="settings-info"/);
   assert.match(sandboxHtml, /Flatpak manages the launcher icon/);

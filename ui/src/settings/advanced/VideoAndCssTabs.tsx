@@ -71,9 +71,9 @@ const IS_MAC = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platfor
 export const CustomCssTab = memo(function CustomCssTab() {
   const t = useT();
   const lang = useLang();
-  const css = useSlice('settings.desktop', (s) => s?.customCss ?? '');
-  const enabled = useSlice('settings.desktop', (s) => s?.customCssEnabled ?? true);
-  const blockedCount = useSlice('themes.custom_css', (c) => c?.blockedCount ?? 0);
+  const css = useSlice('settings.desktop', (s) => s?.custom_css ?? '');
+  const enabled = useSlice('settings.desktop', (s) => s?.custom_css_enabled ?? true);
+  const blockedCount = useSlice('themes.custom_css', (c) => c?.blocked_count ?? 0);
   const suppressed = useSlice('themes.custom_css', (c) => c?.suppressed ?? false);
   const [draft, setDraft] = useState(css);
   const draftRef = useRef(draft);
@@ -96,7 +96,7 @@ export const CustomCssTab = memo(function CustomCssTab() {
         timerRef.current = null;
       }
       if (draftRef.current !== savedRef.current) {
-        void rpc('settings.desktop_patch', { customCss: draftRef.current }).catch(() => {});
+        void rpc('settings.desktop_patch', { custom_css: draftRef.current }).catch(() => {});
       }
     };
   }, []);
@@ -109,7 +109,7 @@ export const CustomCssTab = memo(function CustomCssTab() {
     draftRef.current = next;
     savedRef.current = next;
     setDraft(next);
-    void rpc('settings.desktop_patch', { customCss: next }).catch(() => {});
+    void rpc('settings.desktop_patch', { custom_css: next }).catch(() => {});
   };
 
   const scheduleSave = (next: string) => {
@@ -119,7 +119,7 @@ export const CustomCssTab = memo(function CustomCssTab() {
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       savedRef.current = draftRef.current;
-      void rpc('settings.desktop_patch', { customCss: draftRef.current }).catch(() => {});
+      void rpc('settings.desktop_patch', { custom_css: draftRef.current }).catch(() => {});
     }, DEBOUNCE_MS);
   };
 
@@ -153,7 +153,7 @@ export const CustomCssTab = memo(function CustomCssTab() {
             checked={enabled}
             label={t('stCssTitle')}
             onChange={(next) =>
-              void rpc('settings.desktop_patch', { customCssEnabled: next }).catch(() => {})
+              void rpc('settings.desktop_patch', { custom_css_enabled: next }).catch(() => {})
             }
           />
         </div>

@@ -23,7 +23,7 @@ const RoomTuningBody = memo(function RoomTuningBody() {
 
   return (
     <div className="ch-rm-tuning-panel">
-      {!rules.isHost && (
+      {!rules.is_host && (
         <div className="ch-rm-tuning__cf">
           <p className="ch-rm-tuning__lbl">{t('tgCrossfade')}</p>
           <Segmented
@@ -35,15 +35,15 @@ const RoomTuningBody = memo(function RoomTuningBody() {
         </div>
       )}
       <RoomCapacity />
-      {!rules.isHost && (
+      {!rules.is_host && (
         <BackdropEntry
           isHost={false}
-          starHost={rules.starHost}
-          presetId={rules.backdropPreset}
-          hasImage={rules.backdropHasImage}
-          hidden={rules.backdropHidden}
-          canReport={rules.backdropCanReport}
-          convId={rules.backdropConvId}
+          starHost={rules.star_host}
+          presetId={rules.backdrop_preset}
+          hasImage={rules.backdrop_has_image}
+          hidden={rules.backdrop_hidden}
+          canReport={rules.backdrop_can_report}
+          convId={rules.backdrop_conv_id}
         />
       )}
     </div>
@@ -52,7 +52,7 @@ const RoomTuningBody = memo(function RoomTuningBody() {
 
 export const RoomTuning = memo(function RoomTuning() {
   const t = useT();
-  const isHost = useSlice('ui.chat_room_header', (h) => h?.isHost ?? false);
+  const isHost = useSlice('ui.chat_room_header', (h) => h?.is_host ?? false);
   const [open, setOpen] = useState(false);
   const label = isHost ? t('chRmPerksTuning') : t('tgCrossfade');
 

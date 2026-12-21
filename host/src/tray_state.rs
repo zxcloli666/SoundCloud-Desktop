@@ -211,12 +211,12 @@ fn download_of(store: &Store) -> Option<(u32, u32)> {
     {
         let done = slice
             .value
-            .get("saveDone")
+            .get("save_done")
             .and_then(|v| v.as_u64())
             .unwrap_or(0) as u32;
         let total = slice
             .value
-            .get("saveTotal")
+            .get("save_total")
             .and_then(|v| v.as_u64())
             .unwrap_or(0) as u32;
         if total > 0 {
@@ -235,7 +235,7 @@ fn sync_of(store: &Store) -> (Option<u32>, bool) {
         let pending = slice
             .value
             .get("status")
-            .and_then(|st| st.get("pendingCount")?.as_u64())
+            .and_then(|st| st.get("pending_count")?.as_u64())
             .map(|n| n as u32);
         return (pending, error);
     }
@@ -267,7 +267,7 @@ fn room_of(store: &Store) -> Option<(String, usize)> {
         .to_owned();
     let count = slice
         .value
-        .get("onlineCount")
+        .get("online_count")
         .and_then(|v| v.as_u64())
         .unwrap_or(0) as usize;
     Some((title, count))

@@ -31,14 +31,14 @@ pub const STATION_ORDER: [ClusterId; 7] = [
 ];
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct AuthSnap {
     pub logged_in: bool,
     pub premium: bool,
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct HomeStateSnap {
     pub station: ClusterId,
     pub active: ClusterId,
@@ -54,14 +54,14 @@ impl Default for HomeStateSnap {
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct QueueSnap {
     pub tracks: Vec<String>,
     pub index: Option<usize>,
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct NeighborSnap {
     pub artist_id: String,
     pub artist_name: String,
@@ -70,7 +70,7 @@ pub struct NeighborSnap {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ClusterSnap {
     pub id: ClusterId,
     #[serde(default)]
@@ -80,7 +80,7 @@ pub struct ClusterSnap {
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct ListSnap {
     pub items: Vec<String>,
     pub loading: bool,
@@ -108,7 +108,7 @@ impl ListSnap {
             .and_then(Value::as_str)
             .and_then(|s| match s {
                 "error" => Some(WaveTrouble::Error),
-                "allLiked" => Some(WaveTrouble::AllLiked),
+                "all_liked" => Some(WaveTrouble::AllLiked),
                 "building" => Some(WaveTrouble::Building),
                 "cold" => Some(WaveTrouble::Cold),
                 _ => None,
