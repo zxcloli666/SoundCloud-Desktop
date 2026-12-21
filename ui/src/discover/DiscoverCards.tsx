@@ -1,5 +1,5 @@
 import { type CSSProperties, memo, useCallback, useMemo } from 'react';
-import { rpc } from '../core';
+import { rpc, useSlice } from '../core';
 import type { AlbumKind, DiscoverAlbumCard, DiscoverArtistCard } from '../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../i18n';
 import { navigate } from '../router';
@@ -11,6 +11,7 @@ import {
   HeadphonesIcon,
   imageProxyUrl,
   MusicNoteIcon,
+  PauseIcon,
   PlayIcon,
   SafeImg,
   StarIcon,
@@ -49,6 +50,11 @@ export const AlbumGridCard = memo(function AlbumGridCard({ album }: { album: Dis
   const t = useT();
   const lang = useLang();
   const cover = imageProxyUrl(album.coverRaw, 't300x300');
+  const active = useSlice(
+    'player.queue',
+    (q) => q?.context?.kind === 'album' && q.context.id === album.id,
+  );
+  const playing = useSlice('player.now', (n) => Boolean(active && n?.playing));
   const dateLabel = useMemo(
     () => formatReleaseDate(album.releaseDate, lang) ?? album.releaseYear ?? null,
     [album.releaseDate, album.releaseYear, lang],
@@ -67,12 +73,17 @@ export const AlbumGridCard = memo(function AlbumGridCard({ album }: { album: Dis
     [album.id],
   );
 
+  const cardCls = ['ds-al-card', active && 'is-active', playing && 'is-playing']
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <div
       data-ui="playlist-card"
+      data-active={active ? 'true' : undefined}
       role="button"
       tabIndex={0}
-      className="ds-al-card"
+      className={cardCls}
       onClick={() => navigate(`/album/${encodeURIComponent(album.id)}`)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -106,11 +117,12 @@ export const AlbumGridCard = memo(function AlbumGridCard({ album }: { album: Dis
         <button
           type="button"
           data-ui="play-button"
-          className="ds-al-card__play"
-          aria-label={album.title}
+          className={playing ? 'ds-al-card__play is-playing' : 'ds-al-card__play'}
+          aria-pressed={playing}
+          aria-label={playing ? t('pause') : t('play')}
           onClick={onPlay}
         >
-          <PlayIcon size={13} />
+          {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
         </button>
       </div>
       <span className="ds-al-card__title">{album.title}</span>

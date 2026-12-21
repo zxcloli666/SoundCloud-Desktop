@@ -17,6 +17,7 @@ export const queueEn = {
   qFromSuperlikes: 'From Superlikes',
   qFromPlaylist: 'From “{name}”',
   qFromPlaylistAny: 'From playlist',
+  qFromAlbumAny: 'From album',
   qRemove: 'Remove from queue',
   qReorderGrip: 'Drag to reorder',
   qSeek: 'Seek track',

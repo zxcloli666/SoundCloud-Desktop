@@ -19,6 +19,7 @@ export const queueFr: QueueMessages = {
   qFromSuperlikes: 'De vos superlikes',
   qFromPlaylist: 'De « {name} »',
   qFromPlaylistAny: 'De la playlist',
+  qFromAlbumAny: 'De l’album',
   qRemove: 'Retirer de la file',
   qReorderGrip: 'Glisser pour réorganiser',
   qSeek: 'Avancer dans le titre',

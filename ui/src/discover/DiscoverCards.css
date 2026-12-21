@@ -99,7 +99,8 @@
 }
 
 .ds-al-card:hover .ds-al-card__play,
-.ds-al-card:focus-within .ds-al-card__play {
+.ds-al-card:focus-within .ds-al-card__play,
+.ds-al-card.is-playing .ds-al-card__play {
   opacity: 1;
   transform: none;
 }

@@ -6,8 +6,8 @@ use sc_model::Track;
 use sc_player::{Player, QueueContextKind, QueueOrigin};
 
 use super::read::{
-    has_current_track, read_autoplay, read_playlist_title, read_queue, row_meta, track_duration,
-    upcoming_start,
+    has_current_track, read_album_title, read_autoplay, read_playlist_title, read_queue, row_meta,
+    track_duration, upcoming_start,
 };
 use super::types::{QueueGroup, QueueHeadView, QueueListItem, QueueListView, QueueRowTone};
 
@@ -32,6 +32,7 @@ pub(crate) fn build_head(store: &Store, player: &Player, starting_wave: bool) ->
     let autoplay = read_autoplay(store);
     let playlist_title = match (raw.context_kind, raw.context_id.as_deref()) {
         (Some(QueueContextKind::Playlist), Some(id)) => read_playlist_title(store, id),
+        (Some(QueueContextKind::Album), Some(id)) => read_album_title(store, id),
         _ => None,
     };
 

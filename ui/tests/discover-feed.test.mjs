@@ -183,3 +183,59 @@ test('DiscoverCatalog shows full catalog year buckets in catalog mode and taste 
   );
   assert.match(artistsHtml, /Vespera/);
 });
+
+test('AlbumGridCard reflects active and playing state from album queue context', async () => {
+  const store = await vite.ssrLoadModule('/src/core/store.ts');
+  const i18n = await vite.ssrLoadModule('/src/i18n/index.ts');
+  const { AlbumGridCard } = await vite.ssrLoadModule('/src/discover/DiscoverCards.tsx');
+
+  store.apply({ key: 'settings.core', version: 2, value: { language: 'ru' } });
+  await i18n.ensureLocale('ru');
+
+  const album = makeAlbum('al-77', 'Orbit', '2026-12-10', 2026);
+
+  store.apply({
+    key: 'player.queue',
+    version: 1,
+    value: { tracks: [], context: null },
+  });
+  store.apply({
+    key: 'player.now',
+    version: 1,
+    value: { track: null, playing: false },
+  });
+  const idleHtml = renderToStaticMarkup(createElement(AlbumGridCard, { album }));
+  assert.doesNotMatch(idleHtml, /is-playing/);
+  assert.doesNotMatch(idleHtml, /data-active="true"/);
+  assert.match(idleHtml, /class="ds-al-card__play" aria-pressed="false"/);
+
+  store.apply({
+    key: 'player.queue',
+    version: 2,
+    value: { tracks: ['t1'], context: { kind: 'album', id: 'al-77' } },
+  });
+  store.apply({
+    key: 'player.now',
+    version: 2,
+    value: { track: 't1', playing: true },
+  });
+  const playingHtml = renderToStaticMarkup(createElement(AlbumGridCard, { album }));
+  assert.match(
+    playingHtml,
+    /data-ui="playlist-card" data-active="true"[^>]*class="ds-al-card is-active is-playing"/,
+  );
+  assert.match(playingHtml, /class="ds-al-card__play is-playing" aria-pressed="true"/);
+
+  store.apply({
+    key: 'player.now',
+    version: 3,
+    value: { track: 't1', playing: false },
+  });
+  const pausedHtml = renderToStaticMarkup(createElement(AlbumGridCard, { album }));
+  assert.match(
+    pausedHtml,
+    /data-ui="playlist-card" data-active="true"[^>]*class="ds-al-card is-active"/,
+  );
+  assert.doesNotMatch(pausedHtml, /is-playing/);
+  assert.match(pausedHtml, /class="ds-al-card__play" aria-pressed="false"/);
+});

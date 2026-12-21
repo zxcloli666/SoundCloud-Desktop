@@ -123,6 +123,20 @@ pub(crate) fn read_playlist_title(store: &Store, urn: &str) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
+pub(crate) fn read_album_title(store: &Store, id: &str) -> Option<String> {
+    let key = sc_library::ListKey::Album { id: id.to_owned() }.id();
+    store
+        .get(&key)
+        .and_then(|s| {
+            s.value
+                .pointer("/page/album/title")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .map(ToOwned::to_owned)
+        })
+        .filter(|s| !s.is_empty())
+}
+
 pub(crate) fn track_duration(track: &Track) -> u64 {
     u64::from(
         track

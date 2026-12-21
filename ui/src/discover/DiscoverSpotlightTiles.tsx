@@ -1,9 +1,17 @@
 import { type CSSProperties, memo, useCallback } from 'react';
-import { rpc } from '../core';
+import { rpc, useSlice } from '../core';
 import type { AlbumKind, DiscoverAlbumCard, DiscoverArtistCard } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { navigate } from '../router';
-import { DiscIcon, formatCount, imageProxyUrl, PlayIcon, SafeImg, UserIcon } from '../ui';
+import {
+  DiscIcon,
+  formatCount,
+  imageProxyUrl,
+  PauseIcon,
+  PlayIcon,
+  SafeImg,
+  UserIcon,
+} from '../ui';
 import './DiscoverSpotlightTiles.css';
 
 const KIND_KEY: Record<AlbumKind, MessageKey> = {
@@ -22,6 +30,11 @@ export const SpotlightAlbumTile = memo(function SpotlightAlbumTile({
 }) {
   const t = useT();
   const cover = imageProxyUrl(album.coverRaw, 't500x500');
+  const active = useSlice(
+    'player.queue',
+    (q) => q?.context?.kind === 'album' && q.context.id === album.id,
+  );
+  const playing = useSlice('player.now', (n) => Boolean(active && n?.playing));
   const badge = [t(KIND_KEY[album.kind]), album.releaseYear].filter(Boolean).join(' · ');
 
   const onPlay = useCallback(
@@ -32,13 +45,18 @@ export const SpotlightAlbumTile = memo(function SpotlightAlbumTile({
     [album.id],
   );
 
+  const cls = ['st-spot-al', active && 'is-active', playing && 'is-playing']
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <div
       data-ui="playlist-card"
+      data-active={active ? 'true' : undefined}
       data-scheme="dark"
       role="button"
       tabIndex={0}
-      className="st-spot-al"
+      className={cls}
       onClick={() => navigate(`/album/${encodeURIComponent(album.id)}`)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -75,11 +93,12 @@ export const SpotlightAlbumTile = memo(function SpotlightAlbumTile({
         <button
           type="button"
           data-ui="play-button"
-          className="st-spot-fab"
-          aria-label={album.title}
+          className={playing ? 'st-spot-fab is-playing' : 'st-spot-fab'}
+          aria-pressed={playing}
+          aria-label={playing ? t('pause') : t('play')}
           onClick={onPlay}
         >
-          <PlayIcon size={14} />
+          {playing ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
         </button>
       </div>
     </div>
