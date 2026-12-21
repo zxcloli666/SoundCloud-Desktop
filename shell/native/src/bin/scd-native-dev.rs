@@ -49,6 +49,7 @@ fn main() {
 
     let mut boot = BootState::init_early(forward_args.clone());
     let mut setup = Setup::dev_in_dir(data_dir);
+    setup.version = env!("CARGO_PKG_VERSION").to_owned();
     setup.silent = silent;
     if no_tray {
         setup.tray = TrayConfig::disabled();

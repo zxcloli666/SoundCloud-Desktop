@@ -1,5 +1,5 @@
 name: target-cache
-description: Restore or save layered cargo target snapshots in ghcr package cache/desktop-ci
+description: Restore or save 4-layer per-crate cargo target snapshots in ghcr
 
 inputs:
   mode:
@@ -17,6 +17,21 @@ inputs:
   layout:
     description: Layer layout (workspace or voice)
     default: workspace
+  profile:
+    description: Cargo profile (dev or release)
+    default: dev
+  target_triple:
+    description: Optional Cargo target triple (cross-compilation)
+    default: ""
+  repo:
+    description: GHCR package suffix under ghcr.io/<owner>/
+    default: cache/desktop-ci
+  patch_core:
+    description: Patch SoundCloud-Core git deps to local path for per-crate incrementality
+    default: auto
+  locked:
+    description: Pass --locked to cargo fetch before patching Core
+    default: "true"
   token:
     description: Token that may read or push packages
     default: ${{ github.token }}
@@ -53,12 +68,26 @@ runs:
         TARGET: ${{ inputs.target }}
         LOCKS: ${{ inputs.lock }}
         LAYOUT: ${{ inputs.layout }}
+        PROFILE: ${{ inputs.profile }}
+        TARGET_TRIPLE: ${{ inputs.target_triple }}
+        REPO_PATH: ${{ inputs.repo }}
+        PATCH_CORE: ${{ inputs.patch_core }}
+        LOCKED: ${{ inputs.locked }}
         TOKEN: ${{ inputs.token }}
       run: |
         cd "$GITHUB_WORKSPACE"
         owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
-        export REPO="ghcr.io/$owner/cache/desktop-ci"
+        export REPO="ghcr.io/$owner/$REPO_PATH"
         if [ -n "${TOKEN:-}" ]; then
           printf '%s' "$TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin > /dev/null 2>&1 || true
+        fi
+        if [ "$MODE" = restore ]; then
+          use_patch="$PATCH_CORE"
+          if [ "$use_patch" = auto ]; then
+            [ "$LAYOUT" = workspace ] && use_patch=true || use_patch=false
+          fi
+          if [ "$use_patch" = true ]; then
+            LOCKED="$LOCKED" bash scripts/ci-core-patch.sh apply
+          fi
         fi
         bash scripts/ci-layers.sh "$MODE"

@@ -76,7 +76,7 @@ impl Host {
         dev_ui: Option<&str>,
     ) -> Result<Self, StartError> {
         let config = Config {
-            version: env!("CARGO_PKG_VERSION").to_owned(),
+            version: setup.version.clone(),
             data_dir: setup.data_dir.clone(),
             cache_dir: setup.cache_dir.clone(),
         };
