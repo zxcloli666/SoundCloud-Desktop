@@ -103,4 +103,5 @@ export const voiceKo = {
   vxToolMiniPlayerClickThrough: '클릭 통과',
   vxToolOpenDiscoverCharts: '인기 차트',
   vxToolOpenTagShop: '태그 상점',
+  vxToolActionHistory: '활동 기록',
 } as const;

@@ -38,7 +38,9 @@ pub const TOOL_TARGETS: [&str; 37] = [
     "rooms.set_public",
 ];
 
-pub const EXTRA_TOOL_TARGETS: [&str; 19] = [
+pub const EXTRA_TOOL_TARGETS: [&str; 21] = [
+    "library.action_history_clear",
+    "library.action_history_refresh",
     "miniplayer.close",
     "miniplayer.open",
     "miniplayer.set_click_through",

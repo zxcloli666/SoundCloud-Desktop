@@ -103,4 +103,5 @@ export const voiceTr = {
   vxToolMiniPlayerClickThrough: 'Tıklama geçirgenliği',
   vxToolOpenDiscoverCharts: 'Popüler listeler',
   vxToolOpenTagShop: 'Etiket mağazası',
+  vxToolActionHistory: 'İşlem geçmişi',
 } as const;

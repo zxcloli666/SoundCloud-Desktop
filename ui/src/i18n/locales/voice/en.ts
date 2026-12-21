@@ -103,4 +103,5 @@ export const voiceEn = {
   vxToolMiniPlayerClickThrough: 'Click-through',
   vxToolOpenDiscoverCharts: 'Top charts',
   vxToolOpenTagShop: 'Tag shop',
+  vxToolActionHistory: 'Action history',
 } as const;
