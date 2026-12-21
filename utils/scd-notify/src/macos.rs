@@ -10,13 +10,13 @@ use objc2_foundation::{NSBundle, NSError, NSObject, NSObjectProtocol, NSString};
 use objc2_user_notifications::{
     UNAuthorizationOptions, UNAuthorizationStatus, UNMutableNotificationContent, UNNotification,
     UNNotificationDefaultActionIdentifier, UNNotificationPresentationOptions,
-    UNNotificationRequest, UNNotificationResponse, UNNotificationSettings, UNNotificationSound,
+    UNNotificationRequest, UNNotificationResponse, UNNotificationSettings,
     UNUserNotificationCenter, UNUserNotificationCenterDelegate,
 };
 
-use crate::driver::{ClickCallback, NoopDriver, NotifyDriver, NotifyStatus, PreparedAlert};
+use crate::driver::{ClickCallback, NotifyDriver, NotifyStatus, PreparedAlert};
+use crate::macos_banner;
 use crate::platform::MainThread;
-use crate::sound::{MacSound, macos_sound};
 
 const MAX_TRACKED_IDS: usize = 256;
 
@@ -42,8 +42,7 @@ define_class!(
             completion_handler: &DynBlock<dyn Fn(UNNotificationPresentationOptions)>,
         ) {
             completion_handler.call((UNNotificationPresentationOptions::Banner
-                | UNNotificationPresentationOptions::List
-                | UNNotificationPresentationOptions::Sound,));
+                | UNNotificationPresentationOptions::List,));
         }
 
         #[unsafe(method(userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:))]
@@ -84,16 +83,40 @@ struct SendDelegate(Retained<NotifyDelegate>);
 unsafe impl Send for SendDelegate {}
 unsafe impl Sync for SendDelegate {}
 
+#[derive(Clone)]
+struct FallbackCtx {
+    on_click: ClickCallback,
+    main_thread: Option<MainThread>,
+}
+
+impl FallbackCtx {
+    fn show(&self, alert: PreparedAlert) {
+        let on_click = Arc::clone(&self.on_click);
+        let main_thread = self.main_thread.clone();
+        let sound = alert.sound;
+        if let Some(dispatch) = &self.main_thread {
+            dispatch(Box::new(move || {
+                macos_banner::show(&alert, on_click, main_thread);
+                crate::audio::play(sound);
+            }));
+        } else {
+            macos_banner::show(&alert, on_click, None);
+            crate::audio::play(sound);
+        }
+    }
+}
+
 struct MacDriver {
     status: Arc<Mutex<NotifyStatus>>,
     ids: Arc<Mutex<HashMap<String, String>>>,
     delegate: Mutex<Option<SendDelegate>>,
-    main_thread: Option<MainThread>,
+    center_enabled: bool,
+    fallback: FallbackCtx,
 }
 
 impl MacDriver {
     fn run_on_main(&self, job: impl FnOnce() + Send + 'static) {
-        if let Some(dispatch) = &self.main_thread {
+        if let Some(dispatch) = &self.fallback.main_thread {
             dispatch(Box::new(job));
         } else {
             job();
@@ -104,9 +127,14 @@ impl MacDriver {
 impl NotifyDriver for MacDriver {
     fn show(&self, alert: &PreparedAlert) {
         let alert = alert.clone();
+        if !self.center_enabled {
+            self.fallback.show(alert);
+            return;
+        }
         let ids = Arc::clone(&self.ids);
         let status = Arc::clone(&self.status);
-        self.run_on_main(move || deliver(alert, ids, status));
+        let fallback = self.fallback.clone();
+        self.run_on_main(move || deliver(alert, ids, status, fallback));
     }
 
     fn status(&self) -> NotifyStatus {
@@ -125,7 +153,10 @@ impl NotifyDriver for MacDriver {
         if existing.is_some() {
             self.run_on_main(|| {
                 UNUserNotificationCenter::currentNotificationCenter().setDelegate(None);
+                macos_banner::clear_all();
             });
+        } else {
+            self.run_on_main(macos_banner::clear_all);
         }
         self.ids
             .lock()
@@ -144,19 +175,28 @@ pub(crate) fn create(
     main_thread: Option<MainThread>,
     on_click: ClickCallback,
 ) -> Box<dyn NotifyDriver> {
-    if !has_app_bundle() {
-        return Box::new(NoopDriver::unavailable(
-            "macOS notifications require an .app bundle",
-        ));
-    }
+    let fallback = FallbackCtx {
+        on_click: Arc::clone(&on_click),
+        main_thread,
+    };
     let ids = Arc::new(Mutex::new(HashMap::new()));
+    if !has_app_bundle() {
+        return Box::new(MacDriver {
+            status: Arc::new(Mutex::new(NotifyStatus::Ready)),
+            ids,
+            delegate: Mutex::new(None),
+            center_enabled: false,
+            fallback,
+        });
+    }
     let status = Arc::new(Mutex::new(NotifyStatus::NotDetermined));
     let delegate = SendDelegate(NotifyDelegate::new(on_click, Arc::clone(&ids)));
     let driver = MacDriver {
         status: Arc::clone(&status),
         ids,
         delegate: Mutex::new(Some(delegate)),
-        main_thread,
+        center_enabled: true,
+        fallback,
     };
     let install_delegate = driver
         .delegate
@@ -181,26 +221,52 @@ fn install_center(delegate: &SendDelegate, status: Arc<Mutex<NotifyStatus>>) {
     center.setDelegate(Some(proto));
     let block = RcBlock::new(move |settings: NonNull<UNNotificationSettings>| {
         let auth = unsafe { settings.as_ref() }.authorizationStatus();
-        *status.lock().unwrap_or_else(PoisonError::into_inner) = map_auth(auth);
+        let mapped = map_auth(auth);
+        *status.lock().unwrap_or_else(PoisonError::into_inner) = mapped.clone();
+        if matches!(mapped, NotifyStatus::NotDetermined) {
+            request_initial_auth(Arc::clone(&status));
+        }
     });
     center.getNotificationSettingsWithCompletionHandler(&block);
+}
+
+fn request_initial_auth(status: Arc<Mutex<NotifyStatus>>) {
+    let options = UNAuthorizationOptions::Alert | UNAuthorizationOptions::Sound;
+    let block = RcBlock::new(move |granted: Bool, error: *mut NSError| {
+        if !error.is_null() {
+            let err = unsafe { &*error };
+            tracing::warn!(%err, "macOS notification startup authorization failed");
+        }
+        let next = if granted.as_bool() {
+            NotifyStatus::Ready
+        } else {
+            NotifyStatus::Denied
+        };
+        *status.lock().unwrap_or_else(PoisonError::into_inner) = next;
+    });
+    UNUserNotificationCenter::currentNotificationCenter()
+        .requestAuthorizationWithOptions_completionHandler(options, &block);
 }
 
 fn deliver(
     alert: PreparedAlert,
     ids: Arc<Mutex<HashMap<String, String>>>,
     status: Arc<Mutex<NotifyStatus>>,
+    fallback: FallbackCtx,
 ) {
     let block = RcBlock::new(move |settings: NonNull<UNNotificationSettings>| {
         let auth = unsafe { settings.as_ref() }.authorizationStatus();
         let mapped = map_auth(auth);
         *status.lock().unwrap_or_else(PoisonError::into_inner) = mapped.clone();
         match mapped {
-            NotifyStatus::Ready => post_notification(&alert, &ids, &status),
-            NotifyStatus::NotDetermined => {
-                ask_then_post(alert.clone(), Arc::clone(&ids), Arc::clone(&status))
-            }
-            _ => {}
+            NotifyStatus::Ready => post_notification(alert.clone(), &ids, &status, fallback.clone()),
+            NotifyStatus::NotDetermined => ask_then_post(
+                alert.clone(),
+                Arc::clone(&ids),
+                Arc::clone(&status),
+                fallback.clone(),
+            ),
+            _ => fallback.show(alert.clone()),
         }
     });
     UNUserNotificationCenter::currentNotificationCenter()
@@ -211,6 +277,7 @@ fn ask_then_post(
     alert: PreparedAlert,
     ids: Arc<Mutex<HashMap<String, String>>>,
     status: Arc<Mutex<NotifyStatus>>,
+    fallback: FallbackCtx,
 ) {
     let options = UNAuthorizationOptions::Alert | UNAuthorizationOptions::Sound;
     let block = RcBlock::new(move |granted: Bool, error: *mut NSError| {
@@ -220,9 +287,10 @@ fn ask_then_post(
         }
         if granted.as_bool() {
             *status.lock().unwrap_or_else(PoisonError::into_inner) = NotifyStatus::Ready;
-            post_notification(&alert, &ids, &status);
+            post_notification(alert.clone(), &ids, &status, fallback.clone());
         } else {
             *status.lock().unwrap_or_else(PoisonError::into_inner) = NotifyStatus::Denied;
+            fallback.show(alert.clone());
         }
     });
     UNUserNotificationCenter::currentNotificationCenter()
@@ -230,21 +298,15 @@ fn ask_then_post(
 }
 
 fn post_notification(
-    alert: &PreparedAlert,
+    alert: PreparedAlert,
     ids: &Arc<Mutex<HashMap<String, String>>>,
     status: &Arc<Mutex<NotifyStatus>>,
+    fallback: FallbackCtx,
 ) {
     let content = UNMutableNotificationContent::new();
     content.setTitle(&NSString::from_str(&alert.title));
     content.setBody(&NSString::from_str(&alert.body));
-    match macos_sound(alert.sound) {
-        MacSound::Silent => content.setSound(None),
-        MacSound::Default => content.setSound(Some(&UNNotificationSound::defaultSound())),
-        MacSound::Named(name) => {
-            let sound = UNNotificationSound::soundNamed(&NSString::from_str(name));
-            content.setSound(Some(&sound));
-        }
-    }
+    content.setSound(None);
     if let Some(group) = &alert.group {
         content.setThreadIdentifier(&NSString::from_str(group));
     }
@@ -273,6 +335,9 @@ fn post_notification(
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner) = NotifyStatus::Denied;
             }
+            fallback.show(alert.clone());
+        } else {
+            crate::audio::play(alert.sound);
         }
     });
     UNUserNotificationCenter::currentNotificationCenter()

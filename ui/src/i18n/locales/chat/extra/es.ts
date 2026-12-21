@@ -141,6 +141,8 @@ export const chatExtraEs = {
   chSetNotifStream: 'Solo el nombre en directo',
   chSetNotifStreamHint: 'Mientras OBS está transmitiendo',
   chSetNotifSound: 'Sonido',
+  chSetNotifInAppSound: 'Sonido con la app abierta',
+  chSetNotifInAppSoundHint: 'Reproducir sonido en avisos internos cuando ves otra pantalla',
   chSetDockTitle: 'Dock de chats',
   chSetDockHotkey: 'Mostrar u ocultar',
   chSetDockReset: 'Restablecer',

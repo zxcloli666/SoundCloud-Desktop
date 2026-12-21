@@ -5,8 +5,7 @@ use sc_notify::{Alert, Notifier, SoundKind};
 use crate::driver::{NotifyDriver, NotifyStatus, PreparedAlert};
 use crate::markup;
 use crate::sound::{
-    LINUX_MESSAGE_SOUND, LinuxSound, MACOS_MESSAGE_SOUND, MacSound, WINDOWS_DEFAULT_SOUND,
-    WINDOWS_MESSAGE_SOUND, linux_sound, macos_sound, windows_sound,
+    LinuxSound, MacSound, linux_sound, macos_sound, uses_custom_sound, windows_sound,
 };
 use crate::toast_xml;
 use crate::{NotifyConfig, NotifyHandle};
@@ -55,49 +54,32 @@ fn linux_markup_escapes_html_metacharacters() {
 }
 
 #[test]
-fn sound_pick_matches_each_os_and_kind() {
-    assert_eq!(macos_sound(SoundKind::Silent), MacSound::Silent);
-    assert_eq!(macos_sound(SoundKind::Default), MacSound::Default);
-    assert_eq!(
-        macos_sound(SoundKind::Message),
-        MacSound::Named(MACOS_MESSAGE_SOUND)
-    );
-
-    assert_eq!(windows_sound(SoundKind::Silent), None);
-    assert_eq!(
-        windows_sound(SoundKind::Default),
-        Some(WINDOWS_DEFAULT_SOUND)
-    );
-    assert_eq!(
-        windows_sound(SoundKind::Message),
-        Some(WINDOWS_MESSAGE_SOUND)
-    );
-
-    assert_eq!(
-        linux_sound(SoundKind::Silent),
-        LinuxSound {
-            name: None,
-            suppress: true,
-        }
-    );
-    assert_eq!(
-        linux_sound(SoundKind::Default),
-        LinuxSound {
-            name: None,
-            suppress: false,
-        }
-    );
-    assert_eq!(
-        linux_sound(SoundKind::Message),
-        LinuxSound {
-            name: Some(LINUX_MESSAGE_SOUND),
-            suppress: false,
-        }
-    );
+fn embedded_rebound_mp3_decodes_cleanly() {
+    let rate = crate::audio::decode_rebound().expect("rebound.mp3 should decode");
+    assert_eq!(rate, 44_100);
 }
 
 #[test]
-fn windows_toast_xml_escapes_fields_and_selects_audio() {
+fn sound_pick_suppresses_os_audio_and_tracks_custom_playback() {
+    assert!(!uses_custom_sound(SoundKind::Silent));
+    assert!(uses_custom_sound(SoundKind::Default));
+    assert!(uses_custom_sound(SoundKind::Message));
+
+    for kind in [SoundKind::Silent, SoundKind::Default, SoundKind::Message] {
+        assert_eq!(macos_sound(kind), MacSound::Silent);
+        assert_eq!(windows_sound(kind), None);
+        assert_eq!(
+            linux_sound(kind),
+            LinuxSound {
+                name: None,
+                suppress: true,
+            }
+        );
+    }
+}
+
+#[test]
+fn windows_toast_xml_escapes_fields_and_silences_os_audio() {
     let message = PreparedAlert {
         id: "chat:42&\"x\"".to_owned(),
         title: "Alice & <Bob>".to_owned(),
@@ -109,7 +91,7 @@ fn windows_toast_xml_escapes_fields_and_selects_audio() {
     assert!(xml.contains(r#"<toast launch="chat:42&amp;&quot;x&quot;">"#));
     assert!(xml.contains("<text>Alice &amp; &lt;Bob&gt;</text>"));
     assert!(xml.contains("<text>hi &apos;there&apos; &lt;3!</text>"));
-    assert!(xml.contains(r#"<audio src="ms-winsoundevent:Notification.IM"/>"#));
+    assert!(xml.contains(r#"<audio silent="true"/>"#));
 
     let silent = PreparedAlert {
         sound: SoundKind::Silent,
@@ -121,10 +103,7 @@ fn windows_toast_xml_escapes_fields_and_selects_audio() {
         sound: SoundKind::Default,
         ..message
     };
-    assert!(
-        toast_xml::build(&default)
-            .contains(r#"<audio src="ms-winsoundevent:Notification.Default"/>"#)
-    );
+    assert!(toast_xml::build(&default).contains(r#"<audio silent="true"/>"#));
 }
 
 #[test]

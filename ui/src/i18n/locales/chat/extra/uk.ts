@@ -137,6 +137,8 @@ export const chatExtraUk = {
   chSetNotifStream: "Лише ім'я під час ефіру",
   chSetNotifStreamHint: 'Поки OBS веде стрім',
   chSetNotifSound: 'Звук',
+  chSetNotifInAppSound: 'Звук у відкритому вікні',
+  chSetNotifInAppSoundHint: 'Відтворювати звук для тостів у додатку, коли відкрито інший екран',
   chSetDockTitle: 'Панель чатів',
   chSetDockHotkey: 'Показати чи сховати',
   chSetDockReset: 'Скинути',

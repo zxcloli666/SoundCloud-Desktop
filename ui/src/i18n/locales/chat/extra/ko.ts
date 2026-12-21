@@ -135,6 +135,8 @@ export const chatExtraKo = {
   chSetNotifStream: '방송 중에는 이름만',
   chSetNotifStreamHint: 'OBS로 방송하는 동안',
   chSetNotifSound: '소리',
+  chSetNotifInAppSound: '앱이 열려 있을 때 소리',
+  chSetNotifInAppSoundHint: '다른 화면을 보는 동안 앱 내 알림에도 소리를 재생합니다',
   chSetDockTitle: '채팅 도크',
   chSetDockHotkey: '열기 또는 숨기기',
   chSetDockReset: '초기화',

@@ -135,6 +135,8 @@ export const chatExtraAr = {
   chSetNotifStream: 'الاسم فقط أثناء البث',
   chSetNotifStreamHint: 'أثناء بث OBS',
   chSetNotifSound: 'الصوت',
+  chSetNotifInAppSound: 'الصوت أثناء فتح التطبيق',
+  chSetNotifInAppSoundHint: 'تشغيل الصوت مع التنبيهات الداخلية عند فتح شاشة أخرى',
   chSetDockTitle: 'شريط الدردشة',
   chSetDockHotkey: 'إظهار أو إخفاء',
   chSetDockReset: 'إعادة ضبط',

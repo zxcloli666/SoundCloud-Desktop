@@ -141,6 +141,8 @@ export const chatExtraFr = {
   chSetNotifStream: 'Nom seulement en direct',
   chSetNotifStreamHint: 'Pendant un stream OBS',
   chSetNotifSound: 'Son',
+  chSetNotifInAppSound: 'Son quand la fenêtre est ouverte',
+  chSetNotifInAppSoundHint: 'Jouer le son sur les alertes internes quand un autre écran est ouvert',
   chSetDockTitle: 'Dock des chats',
   chSetDockHotkey: 'Afficher ou masquer',
   chSetDockReset: 'Réinitialiser',

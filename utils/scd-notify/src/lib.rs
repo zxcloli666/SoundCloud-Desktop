@@ -1,8 +1,11 @@
+mod audio;
 mod driver;
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
+#[cfg(target_os = "macos")]
+mod macos_banner;
 #[cfg(any(target_os = "linux", test))]
 mod markup;
 mod platform;
@@ -104,6 +107,7 @@ struct Inner {
     driver: Box<dyn NotifyDriver>,
     app_name: String,
     disabled: bool,
+    system_audio: bool,
     on_click: Arc<RwLock<Vec<ClickHandler>>>,
 }
 
@@ -126,6 +130,7 @@ impl NotifyHandle {
     pub fn new(config: NotifyConfig, runtime: Handle) -> Self {
         let on_click: Arc<RwLock<Vec<ClickHandler>>> = Arc::new(RwLock::new(Vec::new()));
         let disabled = matches!(config.backend, Backend::Disabled);
+        let system_audio = matches!(config.backend, Backend::System);
         let callback: ClickCallback = {
             let handlers = Arc::clone(&on_click);
             Arc::new(move |id| dispatch_click(&handlers, id))
@@ -148,6 +153,7 @@ impl NotifyHandle {
                 driver,
                 app_name,
                 disabled,
+                system_audio,
                 on_click,
             }),
         }
@@ -187,6 +193,13 @@ impl Notifier for NotifyHandle {
             return;
         }
         dispatch_click(&self.inner.on_click, id);
+    }
+
+    fn play_sound(&self, sound: SoundKind) {
+        if self.inner.disabled || !self.inner.system_audio {
+            return;
+        }
+        crate::audio::play(sound);
     }
 }
 
