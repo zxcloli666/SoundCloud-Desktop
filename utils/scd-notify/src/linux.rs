@@ -145,6 +145,7 @@ async fn run_loop(
                 match send_notify(&connection, &app_name, &desktop_entry, replaces_id, &alert).await {
                     Ok(id) => {
                         *status.lock().unwrap_or_else(PoisonError::into_inner) = NotifyStatus::Ready;
+                        crate::audio::play(alert.sound);
                         if let Some(group) = &alert.group {
                             group_to_id.insert(group.clone(), id);
                         }

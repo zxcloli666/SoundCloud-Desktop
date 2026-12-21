@@ -138,6 +138,8 @@ export const chatExtraRu = {
   chSetNotifStream: 'В эфире только имя',
   chSetNotifStreamHint: 'Пока идёт трансляция через OBS',
   chSetNotifSound: 'Звук',
+  chSetNotifInAppSound: 'Звук в открытом окне',
+  chSetNotifInAppSoundHint: 'Проигрывать звук при всплывающем тосте, если открыт другой экран',
   chSetDockTitle: 'Док чатов',
   chSetDockHotkey: 'Открыть или скрыть',
   chSetDockReset: 'Сбросить',

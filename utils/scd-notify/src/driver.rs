@@ -66,6 +66,7 @@ impl NoopDriver {
     }
 
     #[cfg(not(target_os = "linux"))]
+    #[allow(dead_code)]
     pub fn unavailable(reason: impl Into<String>) -> Self {
         Self {
             status: NotifyStatus::Unavailable(reason.into()),

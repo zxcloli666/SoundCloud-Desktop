@@ -140,6 +140,8 @@ export const chatExtraPt = {
   chSetNotifStream: 'Só o nome durante a live',
   chSetNotifStreamHint: 'Enquanto o OBS transmite',
   chSetNotifSound: 'Som',
+  chSetNotifInAppSound: 'Som com a janela aberta',
+  chSetNotifInAppSoundHint: 'Tocar som nos avisos internos quando outra tela estiver aberta',
   chSetDockTitle: 'Painel de chats',
   chSetDockHotkey: 'Mostrar ou ocultar',
   chSetDockReset: 'Redefinir',

@@ -137,6 +137,8 @@ export const chatExtraEn = {
   chSetNotifStream: 'Name only while live',
   chSetNotifStreamHint: 'While OBS is streaming',
   chSetNotifSound: 'Sound',
+  chSetNotifInAppSound: 'Sound when app is open',
+  chSetNotifInAppSoundHint: 'Play sound on in-app toasts while viewing another screen',
   chSetDockTitle: 'Chat dock',
   chSetDockHotkey: 'Show or hide',
   chSetDockReset: 'Reset',

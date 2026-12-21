@@ -68,6 +68,8 @@ impl NotifyDriver for WindowsDriver {
                 .unwrap_or_else(PoisonError::into_inner)
                 .remove(&tag);
             tracing::warn!(%error, "windows toast show failed");
+        } else {
+            crate::audio::play(alert.sound);
         }
     }
 

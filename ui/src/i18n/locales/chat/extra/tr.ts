@@ -140,6 +140,8 @@ export const chatExtraTr = {
   chSetNotifStream: 'Yayında sadece ad',
   chSetNotifStreamHint: 'OBS yayın yaparken',
   chSetNotifSound: 'Ses',
+  chSetNotifInAppSound: 'Pencere açıkken ses',
+  chSetNotifInAppSoundHint: 'Başka bir ekran açıkken uygulama içi bildirimlerde ses çal',
   chSetDockTitle: 'Sohbet paneli',
   chSetDockHotkey: 'Göster veya gizle',
   chSetDockReset: 'Sıfırla',

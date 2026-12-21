@@ -141,6 +141,8 @@ export const chatExtraDe = {
   chSetNotifStream: 'Nur Name beim Streamen',
   chSetNotifStreamHint: 'Während OBS streamt',
   chSetNotifSound: 'Ton',
+  chSetNotifInAppSound: 'Ton bei geöffnetem Fenster',
+  chSetNotifInAppSoundHint: 'Ton bei In-App-Hinweisen abspielen, wenn ein anderer Bereich offen ist',
   chSetDockTitle: 'Chat-Dock',
   chSetDockHotkey: 'Ein- oder ausblenden',
   chSetDockReset: 'Zurücksetzen',

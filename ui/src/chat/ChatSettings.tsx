@@ -119,6 +119,7 @@ const ChatNotifyCard = memo(function ChatNotifyCard() {
     enabled: true,
     preview: 'full' as PreviewMode,
     sound: true,
+    inAppSound: false,
     streamMode: false,
   };
 
@@ -169,6 +170,23 @@ const ChatNotifyCard = memo(function ChatNotifyCard() {
             onChange={(sound) => set({ sound })}
           />
         </SettingsRow>
+        <div
+          style={{
+            opacity: prefs.sound ? 1 : 0.45,
+            pointerEvents: prefs.sound ? 'auto' : 'none',
+          }}
+        >
+          <SettingsRow
+            title={t('chSetNotifInAppSound')}
+            desc={t('chSetNotifInAppSoundHint')}
+          >
+            <Switch
+              checked={prefs.inAppSound}
+              label={t('chSetNotifInAppSound')}
+              onChange={(inAppSound) => set({ inAppSound })}
+            />
+          </SettingsRow>
+        </div>
       </div>
     </SettingsCard>
   );
