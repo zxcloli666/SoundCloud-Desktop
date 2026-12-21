@@ -15,7 +15,9 @@ import {
 } from '../../tags/tagStyles';
 import { CustomTagPill } from '../../tags/UserTagBadge';
 import { Avatar, CrownIcon, PlusIcon } from '../../ui';
-import { formatCatalogPrice } from './format';
+import { formatCatalogPrice, isReservedRoleLabel } from './format';
+import './tags-shop-studio.css';
+import './tags-shop-submissions.css';
 
 type LookMode = 'preset' | 'custom' | 'special';
 
@@ -63,9 +65,15 @@ const SubmissionStudio = memo(function SubmissionStudio({
   const previewStyle = mode === 'special' ? special : null;
   const previewLabel = label.trim() || 'Night Owl';
 
+  const reservedRole = isReservedRoleLabel(label);
+
   const submit = useCallback(async () => {
     const trimmed = label.trim();
     if (!trimmed || busy) return;
+    if (isReservedRoleLabel(trimmed)) {
+      setError(t('shopCustomReservedRole'));
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -170,7 +178,8 @@ const SubmissionStudio = memo(function SubmissionStudio({
             {t('shopCustomRejectReason').replace('{reason}', submission.reject_reason)}
           </div>
         )}
-        {error && <div className="ts-error-box">{error}</div>}
+        {reservedRole && <div className="ts-error-box">{t('shopCustomReservedRole')}</div>}
+        {error && !reservedRole && <div className="ts-error-box">{error}</div>}
       </div>
 
       <div className="ts-studio-preview">
@@ -200,7 +209,7 @@ const SubmissionStudio = memo(function SubmissionStudio({
           <button
             type="button"
             className="ts-btn ts-btn--primary ts-btn--lg ts-btn--full"
-            disabled={busy || label.trim().length < 2}
+            disabled={busy || reservedRole || label.trim().length < 2}
             onClick={() => void submit()}
           >
             {busy

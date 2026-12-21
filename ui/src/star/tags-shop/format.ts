@@ -20,6 +20,30 @@ export const RARITY_ORDER: Record<TagRarity, number> = {
   common: 3,
 };
 
+const RESERVED_ROLE_LABELS = new Set([
+  'dev',
+  'developer',
+  'mod',
+  'moderator',
+  'admin',
+  'administrator',
+  'founder',
+  'staff',
+  'owner',
+  'разработчик',
+  'модератор',
+  'администратор',
+  'админ',
+]);
+
+export function isReservedRoleLabel(raw: string): boolean {
+  const normalized = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[\s._-]+/g, '');
+  return RESERVED_ROLE_LABELS.has(normalized);
+}
+
 export function rarityLabelKey(rarity: TagRarity): MessageKey {
   switch (rarity) {
     case 'legendary':
@@ -93,18 +117,6 @@ export function formatCatalogPrice(prices: ShopPrices, methods: ReadonlyArray<Pa
   );
 }
 
-export function formatOrderAmount(amountMinor: number, currency: PayCurrency): string {
-  if (currency === 'RUB') {
-    const rub = amountMinor / 100;
-    return amountMinor % 100 === 0 ? `${rub.toFixed(0)} ₽` : `${rub.toFixed(2)} ₽`;
-  }
-  if (currency === 'USD') {
-    const usd = amountMinor / 100;
-    return amountMinor % 100 === 0 ? `$${usd.toFixed(0)}` : `$${usd.toFixed(2)}`;
-  }
-  return `${amountMinor} XTR`;
-}
-
 const TIME_UNITS: Record<string, [string, string, string]> = {
   ru: ['д', 'ч', 'м'],
   uk: ['д', 'г', 'хв'],
@@ -115,9 +127,13 @@ const TIME_UNITS: Record<string, [string, string, string]> = {
   ar: ['ي', 'س', 'د'],
 };
 
-export function formatTimeLeft(endsAtSec: number | null | undefined, lang = 'en'): string | null {
+export function formatTimeLeft(
+  endsAtSec: number | null | undefined,
+  lang = 'en',
+  nowMs = Date.now(),
+): string | null {
   if (!endsAtSec) return null;
-  const diff = Math.floor(endsAtSec - Date.now() / 1000);
+  const diff = Math.floor(endsAtSec - nowMs / 1000);
   if (diff <= 0) return null;
   const [d, h, m] = TIME_UNITS[lang] ?? ['d', 'h', 'm'];
   const days = Math.floor(diff / 86400);

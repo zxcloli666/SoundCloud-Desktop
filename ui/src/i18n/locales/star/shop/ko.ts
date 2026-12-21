@@ -76,6 +76,7 @@ export const starShopKo = {
   shopCustomStatusExhausted: '시도 횟수 소진',
   shopCustomAttempts: '시도 {used} / {max}',
   shopCustomRejectReason: '사유: {reason}',
+  shopCustomReservedRole: '시스템 역할 이름은 태그로 사용할 수 없습니다.',
   shopCustomPreview: '미리보기',
   shopEmptyCatalog: '아직 구매 가능한 태그가 없습니다.',
   styleTab: '스타일',

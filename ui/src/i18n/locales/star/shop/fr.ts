@@ -77,6 +77,7 @@ export const starShopFr = {
   shopCustomStatusExhausted: 'Essais épuisés',
   shopCustomAttempts: 'Essai {used} sur {max}',
   shopCustomRejectReason: 'Motif : {reason}',
+  shopCustomReservedRole: 'Les noms de rôles système ne peuvent pas servir de tag.',
   shopCustomPreview: 'Aperçu',
   shopEmptyCatalog: 'Aucun tag disponible pour le moment.',
   styleTab: 'Style',

@@ -77,6 +77,7 @@ export const starShopEn = {
   shopCustomStatusExhausted: 'No attempts left',
   shopCustomAttempts: 'Attempt {used} of {max}',
   shopCustomRejectReason: 'Reason: {reason}',
+  shopCustomReservedRole: 'System role names cannot be used as a tag.',
   shopCustomPreview: 'Preview',
   shopEmptyCatalog: 'No tags available yet.',
   styleTab: 'Style',

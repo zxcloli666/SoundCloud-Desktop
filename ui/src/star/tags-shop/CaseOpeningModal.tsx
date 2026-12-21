@@ -1,8 +1,8 @@
 import { memo, useMemo, useState } from 'react';
 import type {
   PayMethod,
+  PayOrderSummary,
   ShopCaseOpeningView,
-  ShopOrderView,
   ShopTagCase,
   TagRarity,
 } from '../../core/gen/rpc';
@@ -11,6 +11,7 @@ import { CustomTagPill } from '../../tags/UserTagBadge';
 import { CheckIcon, CloseIcon, CrownIcon, SparklesIcon } from '../../ui';
 import { formatCatalogPrice, RARITY_ORDER, rarityLabelKey } from './format';
 import { ShopCheckoutModal } from './ShopCheckoutModal';
+import './tags-shop-modal.css';
 
 export const CaseOpeningModal = memo(function CaseOpeningModal({
   tagCase,
@@ -21,7 +22,7 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
   tagCase: ShopTagCase;
   methods: ReadonlyArray<PayMethod>;
   onClose: () => void;
-  onOpened: (order: ShopOrderView) => void;
+  onOpened: (order: PayOrderSummary) => void;
 }) {
   const t = useT();
   const [paying, setPaying] = useState(false);
@@ -34,7 +35,7 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
       .sort((a, b) => {
         const ra = RARITY_ORDER[(a.rarity ?? 'common') as TagRarity];
         const rb = RARITY_ORDER[(b.rarity ?? 'common') as TagRarity];
-        return ra - rb;
+        return ra - rb || a.effective_chance_bps - b.effective_chance_bps || a.weight - b.weight;
       });
     return { jackpotItem: jackpot, tagItems: rest };
   }, [tagCase.items]);
@@ -43,11 +44,23 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
   const canBuy = tagCase.available && tagCase.unowned_count > 0;
 
   if (paying) {
+    const previewTags = tagItems.filter((item) => !item.owned).slice(0, 3);
+    const showcase = (previewTags.length > 0 ? previewTags : tagItems.slice(0, 3)).map((item) => (
+      <CustomTagPill
+        key={item.id}
+        label={item.label ?? ''}
+        gradient={item.gradient}
+        style={item.style}
+        compact
+      />
+    ));
     return (
       <ShopCheckoutModal
         title={tagCase.name}
+        subtitle={t('shopCaseRemaining').replace('{count}', String(tagCase.unowned_count))}
+        preview={showcase.length > 0 ? showcase : undefined}
         productKind="tag_case"
-        productRef={tagCase.slug}
+        productRef={tagCase.id}
         prices={tagCase}
         methods={methods}
         onClose={() => setPaying(false)}

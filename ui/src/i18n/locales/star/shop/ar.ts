@@ -75,6 +75,7 @@ export const starShopAr = {
   shopCustomStatusExhausted: 'انتهت المحاولات',
   shopCustomAttempts: 'المحاولة {used} من {max}',
   shopCustomRejectReason: 'السبب: {reason}',
+  shopCustomReservedRole: 'لا يمكن استخدام أسماء أدوار النظام كوسم.',
   shopCustomPreview: 'معاينة',
   shopEmptyCatalog: 'لا توجد وسوم متاحة حالياً.',
   styleTab: 'المظهر',

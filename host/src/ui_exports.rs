@@ -190,8 +190,8 @@ pub use crate::ui_superlike::{
     SuperlikeLimitPickArgs, SuperlikeLimitView, SuperlikeSlotItem, UI_SUPERLIKE_LIMIT_KEY,
 };
 pub use crate::ui_tags::{
-    CustomTagSubmitArgs, MyTagsView, ShopCheckoutArgs, ShopOrderArgs, ShopOrderView, TagRole,
-    TagSetActiveArgs, TagsFetchArgs, UI_USER_TAGS_KEY, UnlockedTagView, UserTagView, UserTagsView,
+    CustomTagSubmitArgs, MyTagsView, TagRole, TagSetActiveArgs, TagsFetchArgs, UI_USER_TAGS_KEY,
+    UnlockedTagView, UserTagView, UserTagsView,
 };
 pub use crate::ui_together::{
     TogetherBackdropKind, TogetherBackdropLock, TogetherBackdropOpenArgs, TogetherBackdropView,

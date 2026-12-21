@@ -1,0 +1,173 @@
+.ts-studio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ts-studio-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgba(251, 191, 36, 0.08), transparent 65%),
+    rgb(var(--surface));
+}
+
+@media (max-width: 740px) {
+  .ts-studio-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ts-studio-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ts-studio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ts-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 180px;
+}
+
+.ts-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 46px 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--ink) / 0.11);
+  background: rgb(var(--paper) / 0.55);
+  color: rgb(var(--ink));
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+}
+
+[data-scheme="white"] .ts-input {
+  background: rgb(var(--ink) / 0.04);
+}
+
+.ts-input:focus {
+  border-color: var(--color-accent);
+}
+
+.ts-input-count {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.36);
+  pointer-events: none;
+}
+
+.ts-orbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ts-orb {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform 0.16s var(--ease-snap),
+    box-shadow 0.16s;
+}
+
+.ts-orb:hover {
+  transform: scale(1.1);
+}
+
+.ts-orb.is-active {
+  border-color: rgb(var(--ink));
+  box-shadow:
+    0 0 0 2px rgb(var(--surface)),
+    0 0 0 4px rgb(var(--ink) / 0.35);
+}
+
+.ts-color-pair {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ts-color-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 11px 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.04);
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: rgb(var(--ink) / 0.78);
+  cursor: pointer;
+}
+
+.ts-color-pill input {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ts-style-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ts-style-pick {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.03);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+
+[data-scheme="white"] .ts-style-pick {
+  border-color: rgb(var(--ink) / 0.16);
+  background: rgb(var(--ink) / 0.045);
+}
+
+.ts-style-pick:hover {
+  background: rgb(var(--ink) / 0.07);
+}
+
+.ts-style-pick.is-active {
+  border-color: rgb(var(--accent-rgb) / 0.8);
+  background: rgb(var(--accent-rgb) / 0.12);
+}

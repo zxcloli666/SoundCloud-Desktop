@@ -10,7 +10,7 @@ use sc_rpc::RpcError;
 use serde::Serialize;
 use tokio::task::AbortHandle;
 
-pub use shop_types::{CustomTagSubmitArgs, ShopCheckoutArgs, ShopOrderArgs, ShopOrderView};
+pub use shop_types::CustomTagSubmitArgs;
 pub use types::{
     MyTagsView, TagRole, TagSetActiveArgs, TagsFetchArgs, UI_USER_TAGS_KEY, UnlockedTagView,
     UserTagView, UserTagsView,
