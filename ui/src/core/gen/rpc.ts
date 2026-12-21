@@ -1,5 +1,8 @@
 export type AbBound = "a" | "b";
 export type AbLoop = { a: number, b?: number | null, };
+export type ActionHistoryItem = { id: string, action: string, targetUrn: string, targetTitle?: string | null, secondaryUrn?: string | null, secondaryTitle?: string | null, createdAt: string, };
+export type ActionHistoryState = { items: Array<ActionHistoryItem>, nextCursor?: string | null, loading: boolean, loadingMore: boolean, loaded: boolean, error?: string | null, };
+export type ActionHistoryView = { signedIn: boolean, items: Array<ActionHistoryItem>, hasMore: boolean, loading: boolean, loadingMore: boolean, loaded: boolean, error?: string | null, };
 export type ActiveMiniPlayerSlice = { themeId: string | null, hash: string | null, revision: number, active: boolean, error: string | null, };
 export type ActiveThemeSlice = { id: string | null, name: string | null, version: string | null, hash: string | null, css: string, assetBase: string, trying: boolean, verifying: boolean, };
 export type ActivityItem = { kind: ActivityKind, status: ActivityStatus, tone: ActivityTone, title: string | null, subtitle: string | null, badge: string | null, id: string | null, done: number, total: number | null, failed: number, skipped: number, pending: number, onlineCount: number, ratio: number | null, pct: number | null, indeterminate: boolean, canCancel: boolean, canRetry: boolean, sleepKind: SleepKind | null, sleepEndsAt: number | null, };
@@ -686,6 +689,7 @@ export type LayoutScope = "sidebar" | "quick" | "library" | "home" | "stations" 
 export type LayoutScopeArgs = { scope: LayoutScope, };
 export type Layouts = { sidebar: Array<LayoutEntry>, quick: Array<LayoutEntry>, library: Array<LayoutEntry>, home: Array<LayoutEntry>, stations: Array<LayoutEntry>, player: Array<LayoutEntry>, deck: Array<LayoutEntry>, };
 export type LayoutsView = { sidebar: Array<LayoutItemView>, quick: Array<LayoutItemView>, library: Array<LayoutItemView>, home: Array<LayoutItemView>, stations: Array<LayoutItemView>, player: SurfaceLayoutView, deck: SurfaceLayoutView, sidebarDefault: boolean, libraryDefault: boolean, homeDefault: boolean, playerDefault: boolean, deckDefault: boolean, pinnedPlaylists: Array<PinnedPlaylist>, pinnedArtists: Array<PinnedArtist>, };
+export type LibraryActionHistoryPage = { limit?: number, };
 export type LibraryArrangeMode = "reverse" | "title" | "artist" | "duration";
 export type LibraryAura = { auraId: string, customHex?: string, };
 export type LibraryBadgeView = { count: number, label?: string | null, };
@@ -1925,7 +1929,7 @@ export type VoiceToggleMicDeviceArgs = { id: string, };
 export type VoiceTogglePreviewArgs = { voice: VoiceId, };
 export type VoiceToolMark = { tool: string, ok: boolean, intent?: VoiceIntent, kind?: VoiceEntityKind, text?: string, };
 export type VoiceToolMarkView = { tool: VoiceToolName | null, rawTool: string, ok: boolean, intent?: VoiceIntent, kind?: VoiceEntityKind, text?: string, };
-export type VoiceToolName = "pause" | "resume" | "next" | "previous" | "seek" | "volume" | "like" | "shuffle" | "repeat" | "speed" | "undo" | "play_likes" | "play_wave" | "play_similar" | "play" | "queue_add" | "search" | "play_found" | "list_tracks" | "play_list" | "open_page" | "get_settings" | "set_setting" | "app_icon" | "lyrics" | "lyrics_align" | "queue_list" | "queue_clear" | "add_to_playlist" | "screen" | "press" | "type_text" | "scroll" | "play_screen" | "open_item" | "sleep_timer" | "effect" | "sound_window" | "player_buttons" | "player_button" | "play_station" | "dislike" | "superlike" | "together" | "open_rooms" | "go_plus_quality" | "ask_user" | "talk_mode" | "remember" | "forget" | "open_news" | "latest_news" | "mini_player" | "mini_player_game_mode" | "mini_player_click_through" | "open_discover_charts" | "open_tag_shop";
+export type VoiceToolName = "pause" | "resume" | "next" | "previous" | "seek" | "volume" | "like" | "shuffle" | "repeat" | "speed" | "undo" | "play_likes" | "play_wave" | "play_similar" | "play" | "queue_add" | "search" | "play_found" | "list_tracks" | "play_list" | "open_page" | "get_settings" | "set_setting" | "app_icon" | "lyrics" | "lyrics_align" | "queue_list" | "queue_clear" | "add_to_playlist" | "screen" | "press" | "type_text" | "scroll" | "play_screen" | "open_item" | "sleep_timer" | "effect" | "sound_window" | "player_buttons" | "player_button" | "play_station" | "dislike" | "superlike" | "together" | "open_rooms" | "go_plus_quality" | "ask_user" | "talk_mode" | "remember" | "forget" | "open_news" | "latest_news" | "mini_player" | "mini_player_game_mode" | "mini_player_click_through" | "open_discover_charts" | "open_tag_shop" | "action_history";
 export type VoiceUiAnswer = { "kind": "ok" } | { "kind": "screen", screen: VoiceDomScreen, } | { "kind": "play_screen", started: boolean, title: string, urn: string, } | { "kind": "fail", reason: string, };
 export type VoiceUiAnswerArgs = { id: string, answer: VoiceUiAnswer, };
 export type VoiceUiAsk = { "kind": "screen" } | { "kind": "press", ref: string, } | { "kind": "type", ref: string, text: string, submit: boolean, } | { "kind": "scroll", to: VoiceScroll, } | { "kind": "open_item", item: VoiceItemKind, id: string, } | { "kind": "play_screen", n: number, } | { "kind": "navigate", to: string, query?: string, section?: string, } | { "kind": "open_panel", panel: VoiceUiPanel, open: boolean, view?: VoiceSoundView, };
@@ -2175,6 +2179,9 @@ export type Methods = {
   "import.ym_library": { args: ImportYmLibraryArg | null, out: YmLibrary };
   "keychain.retry": { args: null, out: KeychainStatus };
   "keychain.status": { args: null, out: KeychainStatus };
+  "library.action_history_clear": { args: null, out: boolean };
+  "library.action_history_more": { args: LibraryActionHistoryPage, out: boolean };
+  "library.action_history_refresh": { args: LibraryActionHistoryPage, out: boolean };
   "library.aura_set": { args: LibraryAura, out: boolean };
   "library.block": { args: LibraryBlock, out: boolean };
   "library.check": { args: LibraryUrn, out: null };
@@ -3178,6 +3185,7 @@ export type Slices = {
   "import.sync": ImportSyncState;
   "instance.state": InstanceState;
   "keychain.status": KeychainStatus;
+  "library.action_history": ActionHistoryState;
   "library.blocked": Array<BlockedArtist>;
   "library.counts": ReactionCounts;
   "library.export": CollectionExport | null;
@@ -3258,6 +3266,7 @@ export type Slices = {
   "themes.mini_player": ActiveMiniPlayerSlice;
   "themes.trial": TrialSlice;
   "tray.status": TrayStatus;
+  "ui.action_history": ActionHistoryView;
   "ui.activity": ActivityView;
   "ui.album_cast": AlbumCastView;
   "ui.album_hero": AlbumHeroView;
