@@ -155,7 +155,7 @@ jobs:
             app_arch: arm64
             dmg_arch: aarch64
             job_name: macos-arm64
-          - platform: macos-26-intel
+          - platform: macos-26
             target: x86_64-apple-darwin
             triple: x86_64-apple-darwin
             app_arch: x64
@@ -331,6 +331,18 @@ jobs:
           bash scripts/ci-toolchain.sh
           if [ -n "$TARGET" ]; then rustup target add "$TARGET"; fi
 
+      - name: Cache Cargo registry
+        if: steps.release_cache.outputs.hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-${{ runner.arch }}-cargo-reg-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-cargo-reg-
+
       - name: Build UI
         if: steps.release_cache.outputs.hit != 'true'
         working-directory: ui
@@ -379,18 +391,10 @@ jobs:
             fi
             if [ "$target_arch" = "x86_64" ]; then export MACOSX_DEPLOYMENT_TARGET="10.15"; fi
           fi
-          low_priority() {
-            if [ "$RUNNER_OS" = "Windows" ]; then
-              powershell -NoProfile -Command "(Get-Process -Id $(cat /proc/$$/winpid)).PriorityClass = 'BelowNormal'"
-              "$@"
-            else
-              nice -n 10 "$@"
-            fi
-          }
           if [ -n "$TARGET" ]; then
-            low_priority cargo build --release --target "$TARGET" -p scd-shell-native --bin soundcloud-desktop
+            cargo build --release --target "$TARGET" -p scd-shell-native --bin soundcloud-desktop
           else
-            low_priority cargo build --release -p scd-shell-native --bin soundcloud-desktop
+            cargo build --release -p scd-shell-native --bin soundcloud-desktop
           fi
           if [ "${RUNNER_OS}" = "Windows" ]; then
             cargo build --release -p scd-installer-windows --bin soundcloud-uninstall

@@ -52,7 +52,7 @@ sc-waveform = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = 
 sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
 
 [profile.release]
-lto = true
+lto = "thin"
 panic = "unwind"
 
 [profile.dev.package.signalsmith-stretch]
