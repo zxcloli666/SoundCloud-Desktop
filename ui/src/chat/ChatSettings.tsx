@@ -176,10 +176,7 @@ const ChatNotifyCard = memo(function ChatNotifyCard() {
             pointerEvents: prefs.sound ? 'auto' : 'none',
           }}
         >
-          <SettingsRow
-            title={t('chSetNotifInAppSound')}
-            desc={t('chSetNotifInAppSoundHint')}
-          >
+          <SettingsRow title={t('chSetNotifInAppSound')} desc={t('chSetNotifInAppSoundHint')}>
             <Switch
               checked={prefs.inAppSound}
               label={t('chSetNotifInAppSound')}
