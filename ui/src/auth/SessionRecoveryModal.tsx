@@ -35,8 +35,8 @@ const RecoveryBody = memo(function RecoveryBody({
   const stage = useSlice('login.state', (s) => s?.stage ?? null);
   const url = useSlice('login.state', (s) => s?.url ?? null);
   const error = useSlice('login.state', (s) => s?.error ?? null);
-  const browserFailed = useSlice('login.state', (s) => s?.browserFailed ?? false);
-  const callbackSlow = useSlice('login.state', (s) => s?.callbackSlow ?? false);
+  const browserFailed = useSlice('login.state', (s) => s?.browser_failed ?? false);
+  const callbackSlow = useSlice('login.state', (s) => s?.callback_slow ?? false);
   const [copied, setCopied] = useState(false);
 
   const polling = phase === 'starting' || phase === 'waiting' || phase === 'stalled';
@@ -228,7 +228,7 @@ const SessionRecoveryModalOpen = memo(function SessionRecoveryModalOpen() {
 
 export const SessionRecoveryModal = memo(function SessionRecoveryModal() {
   const open = useSlice('auth.session', (s) =>
-    Boolean(s?.loggedIn && s.recovery.phase === 'modal'),
+    Boolean(s?.logged_in && s.recovery.phase === 'modal'),
   );
   if (!open) return null;
   return <SessionRecoveryModalOpen />;

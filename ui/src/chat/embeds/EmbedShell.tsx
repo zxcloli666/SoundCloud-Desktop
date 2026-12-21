@@ -59,7 +59,7 @@ export const EmbedSleeve = memo(function EmbedSleeve({
   action?: ReactNode;
 }) {
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const src = imageProxyUrl(artworkUrl, 't200x200');
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const spin = playing && visible && perf !== 'light';

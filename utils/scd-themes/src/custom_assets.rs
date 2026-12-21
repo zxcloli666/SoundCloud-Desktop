@@ -12,7 +12,7 @@ pub const CSS_ASSET_MAX_BYTES: usize = 10 * 1024 * 1024;
 pub const CSS_ASSET_EXTENSIONS: [&str; 7] = ["png", "jpg", "jpeg", "webp", "gif", "svg", "avif"];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CssAssetItem {
     pub name: String,
     pub url: String,

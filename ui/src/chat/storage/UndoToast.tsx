@@ -15,7 +15,7 @@ export const UndoToast = memo(function UndoToast() {
   if (!undo && !outcome) return null;
 
   if (undo) {
-    const pct = Math.min(100, Math.max(0, (undo.leftMs / Math.max(1, undo.totalMs)) * 100));
+    const pct = Math.min(100, Math.max(0, (undo.left_ms / Math.max(1, undo.total_ms)) * 100));
     const title = tPlural(
       t,
       lang,
@@ -25,10 +25,10 @@ export const UndoToast = memo(function UndoToast() {
       'chStoUndoDeletedOther',
     );
     const sub =
-      undo.error === 'quota_exceeded' && undo.quotaUsed !== null && undo.quotaLimit !== null
+      undo.error === 'quota_exceeded' && undo.quota_used !== null && undo.quota_limit !== null
         ? t('chStoUndoQuota', {
-            used: formatBytes(undo.quotaUsed, lang),
-            quota: formatBytes(undo.quotaLimit, lang),
+            used: formatBytes(undo.quota_used, lang),
+            quota: formatBytes(undo.quota_limit, lang),
           })
         : undo.error
           ? t(storageErrorKey(undo.error))
@@ -52,8 +52,8 @@ export const UndoToast = memo(function UndoToast() {
             <RotateCcwIcon size={12} />
           )}
           <span>{t('chStoUndoAction')}</span>
-          {!undo.restoring && undo.leftS > 0 && (
-            <span className="ch-sto-undo__sec">{undo.leftS}s</span>
+          {!undo.restoring && undo.left_s > 0 && (
+            <span className="ch-sto-undo__sec">{undo.left_s}s</span>
           )}
         </button>
         <span className="ch-sto-undo__bar" aria-hidden="true">

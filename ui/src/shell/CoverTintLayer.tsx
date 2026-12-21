@@ -8,10 +8,10 @@ export const CoverTint = memo(function CoverTint() {
   const tint = useSlice(
     'ui.scene_glow',
     (s): CoverTintView => ({
-      enabled: s?.coverTint ?? false,
+      enabled: s?.cover_tint ?? false,
       animate: s?.animate ?? true,
-      a: s?.coverA ?? null,
-      b: s?.coverB ?? null,
+      a: s?.cover_a ?? null,
+      b: s?.cover_b ?? null,
     }),
     sameCoverTint,
   );

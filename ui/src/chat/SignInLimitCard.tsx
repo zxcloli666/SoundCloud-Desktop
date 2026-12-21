@@ -12,8 +12,8 @@ export const SignInLimitCard = memo(function SignInLimitCard({ limit }: { limit:
   const t = useT();
   const lang = useLang();
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
-  const soon = useSlice('ui.chat_shell', (s) => s?.deviceLimitSoon ?? null);
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
+  const soon = useSlice('ui.chat_shell', (s) => s?.device_limit_soon ?? null);
 
   return (
     <div data-ui="chat-sign-in-limit" data-kind={limit.kind} className="ch-card">
@@ -32,8 +32,8 @@ export const SignInLimitCard = memo(function SignInLimitCard({ limit }: { limit:
         </div>
         {limit.kind === 'cap' ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-            <p className="ch-card__title">{t('chLimCapTitle', { count: limit.devicesMax })}</p>
-            <DeviceLimitBars used={limit.devicesMax} max={limit.devicesMax} />
+            <p className="ch-card__title">{t('chLimCapTitle', { count: limit.devices_max })}</p>
+            <DeviceLimitBars used={limit.devices_max} max={limit.devices_max} />
             <p className="ch-card__sub">{t('chLimCapRemove')}</p>
             <p data-ui="chat-sign-in-limit-path" className="ch-card__path">
               {DEVICES_PATH.map((key, idx) => (

@@ -14,10 +14,10 @@ export const PlaylistSetRibbon = memo(function PlaylistSetRibbon() {
   const fillRef = useRef<HTMLDivElement | null>(null);
 
   const bars = ribbon?.bars ?? [];
-  const totalTracks = ribbon?.totalTracks ?? 0;
+  const totalTracks = ribbon?.total_tracks ?? 0;
   const playing = ribbon?.playing ?? false;
   const isHere = playing || (ribbon?.paused ?? false);
-  const activeIndex = isHere && ribbon?.activeIndex != null ? ribbon.activeIndex : -1;
+  const activeIndex = isHere && ribbon?.active_index != null ? ribbon.active_index : -1;
 
   const activeBarIdx =
     activeIndex >= 0 && bars.length > 0 && totalTracks > 0

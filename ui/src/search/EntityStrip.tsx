@@ -16,7 +16,7 @@ const ChipItem = memo(function ChipItem({
   query: string;
 }) {
   const t = useT();
-  const img = imageProxyUrl(item.imageRaw, 't120x120');
+  const img = imageProxyUrl(item.image_raw, 't120x120');
   const playable = item.kind === 'artist' || item.kind === 'playlist' || item.kind === 'album';
 
   const onOpen = () => {

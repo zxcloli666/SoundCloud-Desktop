@@ -39,8 +39,8 @@ export const CollectionCover = memo(function CollectionCover({
 const CollectionCard = memo(function CollectionCard({ item }: { item: OfflineCollectionItem }) {
   const t = useT();
   const formatBytes = useFormatBytes();
-  const pct = item.total > 0 ? item.savedCount / item.total : 0;
-  const complete = item.total > 0 && item.savedCount >= item.total;
+  const pct = item.total > 0 ? item.saved_count / item.total : 0;
+  const complete = item.total > 0 && item.saved_count >= item.total;
 
   return (
     <button
@@ -53,7 +53,7 @@ const CollectionCard = memo(function CollectionCard({ item }: { item: OfflineCol
       <div className="off-ccard__media">
         <CollectionCover
           kind={item.kind}
-          artworkUrl={item.artworkUrl}
+          artworkUrl={item.artwork_url}
           className="off-ccard__cover"
         />
         <span data-scheme="dark" className="off-ccard__kind">
@@ -71,7 +71,7 @@ const CollectionCard = memo(function CollectionCard({ item }: { item: OfflineCol
         {item.author && <div className="off-ccard__author">{item.author}</div>}
         <div className="off-ccard__foot">
           <span className={complete ? 'is-done' : undefined}>
-            {item.savedCount} / {item.total}
+            {item.saved_count} / {item.total}
           </span>
           <span>{formatBytes(item.bytes)}</span>
         </div>

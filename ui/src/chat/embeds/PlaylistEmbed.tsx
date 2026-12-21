@@ -18,7 +18,7 @@ const MosaicTile = memo(function MosaicTile({ src }: { src: string }) {
 });
 
 const PlaylistCover = memo(function PlaylistCover({ embed }: { embed: Embed }) {
-  const single = imageProxyUrl(embed.artworkUrl, 't200x200');
+  const single = imageProxyUrl(embed.artwork_url, 't200x200');
   const [brokenSingle, setBrokenSingle] = useState<string | null>(null);
 
   if (single && brokenSingle !== single) {
@@ -29,7 +29,7 @@ const PlaylistCover = memo(function PlaylistCover({ embed }: { embed: Embed }) {
     );
   }
   const thumbs = embed.tracks
-    .map((t) => imageProxyUrl(t.artworkUrl, 't120x120'))
+    .map((t) => imageProxyUrl(t.artwork_url, 't120x120'))
     .filter((u): u is string => Boolean(u))
     .slice(0, 4);
   if (thumbs.length >= 2) {
@@ -63,7 +63,9 @@ export const PlaylistEmbed = memo(function PlaylistEmbed({
 
   const play = useCallback(
     (trackUrn: string | null = null, shuffle = false) => {
-      void rpc('ui.chat_embed_play_playlist', { embed, trackUrn, shuffle }).catch(() => {});
+      void rpc('ui.chat_embed_play_playlist', { embed, track_urn: trackUrn, shuffle }).catch(
+        () => {},
+      );
     },
     [embed],
   );
@@ -135,8 +137,8 @@ export const PlaylistEmbed = memo(function PlaylistEmbed({
             >
               <span className="ch-emb__track-idx">{idx + 1}</span>
               <span className="ch-emb__track-name">{tr.title}</span>
-              {tr.durationMs > 0 && (
-                <span className="ch-emb__track-dur">{formatMsClock(tr.durationMs)}</span>
+              {tr.duration_ms > 0 && (
+                <span className="ch-emb__track-dur">{formatMsClock(tr.duration_ms)}</span>
               )}
             </button>
           ))}

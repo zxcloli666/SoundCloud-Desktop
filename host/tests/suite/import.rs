@@ -39,12 +39,12 @@ async fn the_old_ym_token_moves_into_the_keychain_under_the_account() {
     let cookie = fixture.login().await;
     let mut socket = fixture.socket(&cookie).await;
     let snapshot = subscribe(&mut socket, &[SYNC_KEY]).await;
-    assert_eq!(slice(&snapshot, SYNC_KEY)["ymConnected"], true);
+    assert_eq!(slice(&snapshot, SYNC_KEY)["ym_connected"], true);
 
     fixture.rpc(&cookie, "auth.logout", json!(null)).await;
     loop {
         let sync = next_slice(&mut socket, SYNC_KEY).await;
-        if sync["ymConnected"] == false {
+        if sync["ym_connected"] == false {
             break;
         }
     }
@@ -120,12 +120,12 @@ async fn a_dropped_list_file_opens_the_import_dialog_with_its_text() {
     fixture.host.drop_paths(vec![image, list]);
     let state = next_state(&mut socket).await;
     assert_eq!(state["dropping"], false, "{state}");
-    let state = if state["dialogOpen"] == true {
+    let state = if state["dialog_open"] == true {
         state
     } else {
         next_state(&mut socket).await
     };
-    assert_eq!(state["dialogOpen"], true, "{state}");
+    assert_eq!(state["dialog_open"], true, "{state}");
     assert_eq!(state["prefill"], json!({ "tab": "text", "value": LIST }));
 }
 
@@ -144,9 +144,9 @@ async fn a_list_file_that_cannot_be_read_gives_a_notice_and_no_dialog() {
             break message["payload"].clone();
         }
     };
-    assert_eq!(notice["kind"], "listFileError", "{notice}");
+    assert_eq!(notice["kind"], "list_file_error", "{notice}");
     let snapshot = subscribe(&mut socket, &[STATE_KEY]).await;
-    assert_eq!(slice(&snapshot, STATE_KEY)["dialogOpen"], false);
+    assert_eq!(slice(&snapshot, STATE_KEY)["dialog_open"], false);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -167,7 +167,7 @@ async fn an_audio_file_dropped_with_a_list_still_goes_to_the_local_library() {
             continue;
         }
         match message["key"].as_str() {
-            Some(STATE_KEY) => opened |= message["value"]["dialogOpen"] == true,
+            Some(STATE_KEY) => opened |= message["value"]["dialog_open"] == true,
             Some("local.import") => added |= message["value"]["last"]["outcome"] == "added",
             _ => {}
         }

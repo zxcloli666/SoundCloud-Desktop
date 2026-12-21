@@ -20,9 +20,9 @@ const MobileLinkDialogOpen = memo(function MobileLinkDialogOpen() {
   const account = useSlice('link.phone', (s) => s?.account ?? null);
   const step = useSlice('link.phone', (s) => s?.step ?? 0);
   const minutes = useSlice('link.phone', (s) => s?.minutes ?? 0);
-  const canReopen = useSlice('link.phone', (s) => s?.canReopen ?? false);
-  const browserFailed = useSlice('link.phone', (s) => s?.browserFailed ?? false);
-  const pasteInvalid = useSlice('link.phone', (s) => s?.pasteInvalid ?? false);
+  const canReopen = useSlice('link.phone', (s) => s?.can_reopen ?? false);
+  const browserFailed = useSlice('link.phone', (s) => s?.browser_failed ?? false);
+  const pasteInvalid = useSlice('link.phone', (s) => s?.paste_invalid ?? false);
 
   const retryable = phase === 'mismatch' || phase === 'failed' || phase === 'expired';
   const pasteable = phase === 'waiting' || phase === 'failed' || phase === 'expired';
@@ -110,7 +110,7 @@ const MobileLinkDialogOpen = memo(function MobileLinkDialogOpen() {
 });
 
 export const MobileLinkDialog = memo(function MobileLinkDialog() {
-  const open = useSlice('link.phone', (s) => s?.dialogOpen ?? false);
+  const open = useSlice('link.phone', (s) => s?.dialog_open ?? false);
   if (!open) return null;
   return <MobileLinkDialogOpen />;
 });

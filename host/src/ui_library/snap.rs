@@ -7,7 +7,7 @@ use serde_json::Value;
 use super::types::{LibraryNoticeKind, LibrarySyncNotice};
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct AuthUserSnap {
     pub urn: String,
     pub username: String,
@@ -24,7 +24,7 @@ pub struct AuthUserSnap {
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct AuthSnap {
     pub logged_in: bool,
     pub validated: bool,
@@ -33,21 +33,21 @@ pub struct AuthSnap {
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct HostsSnap {
     pub offline: bool,
     pub offline_bypass: bool,
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct QuotaSnap {
     pub used: u32,
     pub limit: Option<u32>,
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct CountsSnap {
     pub disliked: u32,
     pub superlikes: Option<QuotaSnap>,
@@ -63,14 +63,14 @@ impl CountsSnap {
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct LocalLibSnap {
     pub playable_count: usize,
     pub rail_urns: Vec<String>,
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct WaitSnap {
     pub lane: Option<String>,
     pub ahead: u64,
@@ -78,7 +78,7 @@ pub struct WaitSnap {
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct SyncSnap {
     pub state: String,
     pub waiting: Option<String>,
@@ -106,7 +106,7 @@ impl SyncSnap {
 }
 
 #[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct ListSnap {
     pub items: Vec<String>,
     pub loading: bool,

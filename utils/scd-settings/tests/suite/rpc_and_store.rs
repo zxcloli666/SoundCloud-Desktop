@@ -17,39 +17,39 @@ async fn defaults_match_the_old_store() {
     let (_dir, _app, handle) = test_app();
     let value = serde_json::to_value(handle.get()).unwrap();
     assert_eq!(value.as_object().unwrap().len(), 61);
-    assert_eq!(value["shareListeningActivity"], true);
-    assert_eq!(value["playerSeekStyle"], "waveform");
-    assert_eq!(value["accentColor"], "#ff5500");
-    assert_eq!(value["bgPrimary"], "#08080a");
-    assert_eq!(value["backgroundOpacity"], 0.15);
-    assert_eq!(value["wallpaperRotationMinutes"], 15);
-    assert_eq!(value["uiScale"], 100);
-    assert_eq!(value["miniPlayerOpacity"], Value::Null);
-    assert_eq!(value["miniPlayerMode"], "normal");
-    assert_eq!(value["miniPlayerGameLook"], "compact");
-    assert_eq!(value["miniPlayerGameAnimations"], false);
-    assert_eq!(value["trackColumns"], json!({}));
-    assert_eq!(value["liveBackground"], true);
-    assert_eq!(value["customCssEnabled"], true);
-    assert_eq!(value["discordRpcEnabled"], true);
-    assert_eq!(value["obsPort"], 48555);
-    assert_eq!(value["obsTemplate"], "{artist} - {title}");
-    assert_eq!(value["globalHotkeys"]["playPause"], "Control+Alt+Space");
+    assert_eq!(value["share_listening_activity"], true);
+    assert_eq!(value["player_seek_style"], "waveform");
+    assert_eq!(value["accent_color"], "#ff5500");
+    assert_eq!(value["bg_primary"], "#08080a");
+    assert_eq!(value["background_opacity"], 0.15);
+    assert_eq!(value["wallpaper_rotation_minutes"], 15);
+    assert_eq!(value["ui_scale"], 100);
+    assert_eq!(value["mini_player_opacity"], Value::Null);
+    assert_eq!(value["mini_player_mode"], "normal");
+    assert_eq!(value["mini_player_game_look"], "compact");
+    assert_eq!(value["mini_player_game_animations"], false);
+    assert_eq!(value["track_columns"], json!({}));
+    assert_eq!(value["live_background"], true);
+    assert_eq!(value["custom_css_enabled"], true);
+    assert_eq!(value["discord_rpc_enabled"], true);
+    assert_eq!(value["obs_port"], 48555);
+    assert_eq!(value["obs_template"], "{artist} - {title}");
+    assert_eq!(value["global_hotkeys"]["play_pause"], "Control+Alt+Space");
     assert_eq!(
-        value["globalHotkeys"]["miniPlayerToggle"],
+        value["global_hotkeys"]["mini_player_toggle"],
         "Control+Alt+Shift+KeyM"
     );
     assert_eq!(
-        value["globalHotkeys"]["miniPlayerMode"],
+        value["global_hotkeys"]["mini_player_mode"],
         "Control+Alt+Shift+KeyG"
     );
     assert_eq!(
-        value["globalHotkeys"]["miniPlayerClickThrough"],
+        value["global_hotkeys"]["mini_player_click_through"],
         scd_hotkeys::DEFAULT_MINI_PLAYER_CLICK_THROUGH
     );
-    assert_eq!(value["globalHotkeys"]["mute"], "");
+    assert_eq!(value["global_hotkeys"]["mute"], "");
     assert_eq!(value["layouts"]["deck"], json!([]));
-    assert_eq!(value["deckCoverOpacity"], 1.0);
+    assert_eq!(value["deck_cover_opacity"], 1.0);
 }
 
 #[tokio::test]
@@ -59,20 +59,20 @@ async fn patch_validates_clamps_and_updates_slice() {
         &app,
         "settings.desktop_patch",
         json!({
-            "accentColor": " #AABBCC ",
-            "bgPrimary": "red",
-            "backgroundOpacity": 2,
-            "backgroundDim": 0.9,
-            "backgroundBlur": 99,
-            "wallpaperRotationNames": [" a.jpg ", "a.jpg", "", "b.jpg"],
-            "wallpaperRotationMinutes": 7,
-            "uiScale": 94,
-            "miniPlayerOpacity": -0.2,
-            "deckCoverOpacity": -1,
-            "wallhavenApiKey": "  key ",
-            "customFontName": "  My \"Font\"  (x) ",
-            "trackColumns": {"plays": 10, "time": 500},
-            "globalHotkeys": {"mute": " Control+KeyM "}
+            "accent_color": " #AABBCC ",
+            "bg_primary": "red",
+            "background_opacity": 2,
+            "background_dim": 0.9,
+            "background_blur": 99,
+            "wallpaper_rotation_names": [" a.jpg ", "a.jpg", "", "b.jpg"],
+            "wallpaper_rotation_minutes": 7,
+            "ui_scale": 94,
+            "mini_player_opacity": -0.2,
+            "deck_cover_opacity": -1,
+            "wallhaven_api_key": "  key ",
+            "custom_font_name": "  My \"Font\"  (x) ",
+            "track_columns": {"plays": 10, "time": 500},
+            "global_hotkeys": {"mute": " Control+KeyM "}
         }),
     )
     .await
@@ -105,7 +105,7 @@ async fn patch_is_raw_and_refuses_bad_input() {
     let next = call(
         &app,
         "settings.desktop_patch",
-        json!({"accentColor": "#112233", "perfMode": "light"}),
+        json!({"accent_color": "#112233", "perf_mode": "light"}),
     )
     .await
     .unwrap();
@@ -123,20 +123,20 @@ async fn patch_is_raw_and_refuses_bad_input() {
     let err = call(
         &app,
         "settings.desktop_patch",
-        json!({"startupPage": "nowhere"}),
+        json!({"startup_page": "nowhere"}),
     )
     .await
     .unwrap_err();
     assert!(err.contains("unknown variant"), "{err}");
-    let err = call(&app, "settings.desktop_patch", json!({"obsPort": 80}))
+    let err = call(&app, "settings.desktop_patch", json!({"obs_port": 80}))
         .await
         .unwrap_err();
-    assert!(err.contains("obsPort"), "{err}");
-    let err = call(&app, "settings.desktop_patch", json!({"obsPort": 70000}))
+    assert!(err.contains("obs_port"), "{err}");
+    let err = call(&app, "settings.desktop_patch", json!({"obs_port": 70000}))
         .await
         .unwrap_err();
     assert!(!err.is_empty());
-    let kept = call(&app, "settings.desktop_patch", json!({"obsPort": 4000}))
+    let kept = call(&app, "settings.desktop_patch", json!({"obs_port": 4000}))
         .await
         .unwrap();
     assert_eq!(kept.obs_port, 4000);
@@ -148,14 +148,14 @@ async fn reset_all_and_by_key() {
     call(
         &app,
         "settings.desktop_patch",
-        json!({"uiScale": 120, "obsPort": 5000, "customCss": "a{}"}),
+        json!({"ui_scale": 120, "obs_port": 5000, "custom_css": "a{}"}),
     )
     .await
     .unwrap();
     let some = call(
         &app,
         "settings.desktop_reset",
-        json!({"keys": ["uiScale", "customCss"]}),
+        json!({"keys": ["ui_scale", "custom_css"]}),
     )
     .await
     .unwrap();
@@ -180,7 +180,7 @@ async fn doc_survives_restart() {
         call(
             &app,
             "settings.desktop_patch",
-            json!({"uiScale": 120, "obsPort": 4321}),
+            json!({"ui_scale": 120, "obs_port": 4321}),
         )
         .await
         .unwrap();
@@ -211,7 +211,7 @@ async fn startup_page_accepts_all_valid_routes_and_persists() {
             let next = call(
                 &app,
                 "settings.desktop_patch",
-                json!({ "startupPage": expected }),
+                json!({ "startup_page": expected }),
             )
             .await
             .unwrap();
@@ -242,7 +242,7 @@ async fn home_aside_switches_to_wave_and_persists() {
         let next = call(
             &app,
             "settings.desktop_patch",
-            json!({ "homeAside": "wave" }),
+            json!({ "home_aside": "wave" }),
         )
         .await
         .unwrap();

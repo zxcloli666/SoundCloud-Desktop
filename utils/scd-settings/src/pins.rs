@@ -4,18 +4,20 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PinnedPlaylist {
     pub urn: String,
     pub title: String,
+    #[serde(alias = "artworkUrl")]
     pub artwork_url: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PinnedArtist {
     pub id: String,
     pub name: String,
+    #[serde(alias = "avatarUrl")]
     pub avatar_url: Option<String>,
     pub path: String,
 }

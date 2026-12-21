@@ -8,7 +8,7 @@ import { EmbedCard } from '../embeds/EmbedCard';
 import { chatErrorKey } from '../format';
 
 function targetTitle(target: ChatShareTargetView, t: ReturnType<typeof useT>): string {
-  if (target.isRoom) return target.title?.trim() || t('chShareRoom');
+  if (target.is_room) return target.title?.trim() || t('chShareRoom');
   if (target.kind === 'self') return t('chShareSaved');
   if (target.kind === 'public') return t('chPubTitle');
   return target.title?.trim() || t('chShareUntitled');
@@ -70,7 +70,7 @@ export const SharePickerHost = memo(function SharePickerHost() {
                   className={picked ? 'ch-share__tile is-picked' : 'ch-share__tile'}
                 >
                   <span className="ch-share__tile-av">
-                    {target.isRoom ? (
+                    {target.is_room ? (
                       <span
                         className="ch-av-tile ch-av-tile--accent"
                         style={{ width: 44, height: 44 }}

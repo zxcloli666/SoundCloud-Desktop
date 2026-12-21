@@ -13,7 +13,7 @@ const SLEEP_MINUTES: [u32; 4] = [15, 30, 45, 60];
 const NEAR: f64 = 0.001;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SoundPanelView {
     pub gains: Vec<String>,
     pub gain_top: String,
@@ -28,14 +28,14 @@ pub struct SoundPanelView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SpeedPreset {
     pub rate: f64,
     pub text: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SoundFxTexts {
     pub reverb: String,
     pub room: String,
@@ -45,7 +45,7 @@ pub struct SoundFxTexts {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SoundKnob {
     pub value: f64,
     pub text: String,

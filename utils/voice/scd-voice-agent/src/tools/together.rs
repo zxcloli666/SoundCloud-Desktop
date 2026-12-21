@@ -135,7 +135,11 @@ fn run_join(port: &dyn Port, code: &str, host: &str) -> ToolRun {
     if picked.full {
         return fail("room_full");
     }
-    match invoke(port, "rooms.join_open", json!({ "hostId": picked.host_id })) {
+    match invoke(
+        port,
+        "rooms.join_open",
+        json!({ "host_id": picked.host_id }),
+    ) {
         Ok(state) => match code_from_state(&state) {
             Some(joined) => room_result(Some(joined), false),
             None => fail("failed"),

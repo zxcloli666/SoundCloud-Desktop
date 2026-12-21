@@ -22,9 +22,9 @@ function formatNotice(
   notice: ThemeNotice,
   t: (key: MessageKey, vars?: Record<string, string | number>) => string,
 ): string {
-  const key = NOTICE_KEYS[notice.i18nKey];
+  const key = NOTICE_KEYS[notice.i18n_key];
   if (key) {
-    return t(key, { name: notice.themeName ?? '', reason: notice.message ?? '' });
+    return t(key, { name: notice.theme_name ?? '', reason: notice.message ?? '' });
   }
   return notice.message || t('apThemesOffline');
 }
@@ -33,10 +33,10 @@ export const ThemesCard = memo(function ThemesCard() {
   const t = useT();
   const state = useSlice('ui.appearance_themes', (v) => v);
   const meta = useSlice('ui.appearance_meta', (v) => v);
-  const desktopAccent = useSlice('settings.desktop', (s) => s?.accentColor);
-  const desktopBg = useSlice('settings.desktop', (s) => s?.bgPrimary);
-  const accent = desktopAccent ?? meta?.defaultAccent ?? '';
-  const bg = desktopBg ?? meta?.defaultBg ?? '';
+  const desktopAccent = useSlice('settings.desktop', (s) => s?.accent_color);
+  const desktopBg = useSlice('settings.desktop', (s) => s?.bg_primary);
+  const accent = desktopAccent ?? meta?.default_accent ?? '';
+  const bg = desktopBg ?? meta?.default_bg ?? '';
   const [query, setQuery] = useState('');
 
   const items = state?.items ?? [];
@@ -44,13 +44,13 @@ export const ThemesCard = memo(function ThemesCard() {
   const shown = useMemo(() => {
     if (!needle) return items;
     return items.filter((item) =>
-      `${item.name} ${item.authorName ?? ''} ${item.description}`.toLowerCase().includes(needle),
+      `${item.name} ${item.author_name ?? ''} ${item.description}`.toLowerCase().includes(needle),
     );
   }, [items, needle]);
 
   const openItem = useMemo(
-    () => (state?.openId ? (items.find((item) => item.id === state.openId) ?? null) : null),
-    [items, state?.openId],
+    () => (state?.open_id ? (items.find((item) => item.id === state.open_id) ?? null) : null),
+    [items, state?.open_id],
   );
 
   const openModal = useCallback((id: string) => {
@@ -63,7 +63,7 @@ export const ThemesCard = memo(function ThemesCard() {
 
   const status = state?.status ?? 'idle';
   const enabled = state?.enabled ?? true;
-  const autoUpdate = state?.autoUpdate ?? true;
+  const autoUpdate = state?.auto_update ?? true;
   const plain = state?.plain ?? true;
   const busy = state?.busy ?? null;
   const trial = state?.trial ?? null;
@@ -94,7 +94,7 @@ export const ThemesCard = memo(function ThemesCard() {
       {trial && (
         <div className="ap-banner ap-banner--warn">
           <span className="ap-banner__text">
-            {trial.name} · {trial.remainingSecs}s
+            {trial.name} · {trial.remaining_secs}s
           </span>
           <SettingsButton
             tone="accent"
@@ -130,7 +130,7 @@ export const ThemesCard = memo(function ThemesCard() {
         </div>
       )}
 
-      {meta && items.length > meta.catalogSearchFrom && (
+      {meta && items.length > meta.catalog_search_from && (
         <input
           type="text"
           value={query}
@@ -172,16 +172,16 @@ export const ThemesCard = memo(function ThemesCard() {
           checked={autoUpdate}
           label={t('stThemesAutoUpdate')}
           onChange={(next) =>
-            void rpc('themes.set_auto_update', { autoUpdate: next }).catch(() => {})
+            void rpc('themes.set_auto_update', { auto_update: next }).catch(() => {})
           }
         />
       </SettingsRow>
 
-      {state?.guideUrl && (
+      {state?.guide_url && (
         <button
           type="button"
           className="ap-guide-link"
-          onClick={() => void rpc('opener.open_url', { url: state.guideUrl }).catch(() => {})}
+          onClick={() => void rpc('opener.open_url', { url: state.guide_url }).catch(() => {})}
         >
           <OpenExternalIcon size={12} />
           <span>{t('stThemesGuide')}</span>

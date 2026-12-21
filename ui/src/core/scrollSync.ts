@@ -77,8 +77,8 @@ export function bindScrollSync(
     lastSent = next;
     const args =
       field === 'pageTop'
-        ? { pathname, pageTop: next, listTop: null }
-        : { pathname, pageTop: null, listTop: next };
+        ? { pathname, page_top: next, list_top: null }
+        : { pathname, page_top: null, list_top: next };
     void rpc('ui.set_scroll', args).catch(() => {});
   };
 
@@ -94,7 +94,7 @@ export function bindScrollSync(
       endRestore();
       return;
     }
-    const desired = Math.round(saved[field]);
+    const desired = Math.round(field === 'pageTop' ? saved.page_top : saved.list_top);
     if (desired <= 0) {
       endRestore();
       return;

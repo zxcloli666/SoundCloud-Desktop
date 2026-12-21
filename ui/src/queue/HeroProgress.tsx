@@ -7,7 +7,7 @@ import { extrapolatePosition, formatTime } from '../ui';
 export const HeroProgress = memo(function HeroProgress({ thin = false }: { thin?: boolean }) {
   const t = useT();
   const durationSec = useSlice('ui.player_track', (v) =>
-    v && v.durationMs > 0 ? v.durationMs / 1000 : 0,
+    v && v.duration_ms > 0 ? v.duration_ms / 1000 : 0,
   );
   const fillRef = useRef<HTMLSpanElement | null>(null);
   const nowRef = useRef<HTMLSpanElement | null>(null);

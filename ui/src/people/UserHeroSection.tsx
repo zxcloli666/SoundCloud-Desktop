@@ -58,13 +58,13 @@ const UserFollowButton = memo(function UserFollowButton() {
 
 const UserFollowersStatOrb = memo(function UserFollowersStatOrb() {
   const t = useT();
-  const count = useSlice('ui.user_follow', (f) => f?.followersCount);
+  const count = useSlice('ui.user_follow', (f) => f?.followers_count);
   return <StatOrb value={count} label={t('usrFollowers')} />;
 });
 
 const UserPlayAllButton = memo(function UserPlayAllButton() {
   const t = useT();
-  const playing = useSlice('ui.user_play', (p) => p?.playingFrom ?? false);
+  const playing = useSlice('ui.user_play', (p) => p?.playing_from ?? false);
   const total = useSlice('ui.user_play', (p) => p?.total ?? 0);
 
   return (
@@ -98,22 +98,22 @@ export const UserHeroSection = memo(function UserHeroSection() {
 
   if (!hero?.loaded) return null;
 
-  const joined = hero.createdAt ? formatDateShort(hero.createdAt, lang) : '';
+  const joined = hero.created_at ? formatDateShort(hero.created_at, lang) : '';
 
   return (
     <EntityHero
       bodyDataUi="user-hero"
       glow={hero.glow}
-      star={hero.hasStar}
+      star={hero.has_star}
       banner={
-        hero.bannerRaw ? <ProfileBanner key={hero.bannerRaw} url={hero.bannerRaw} /> : undefined
+        hero.banner_raw ? <ProfileBanner key={hero.banner_raw} url={hero.banner_raw} /> : undefined
       }
       media={
         <AvatarArtifact
           name={hero.username}
-          avatarRaw={hero.avatarRaw}
-          hasStar={hero.hasStar}
-          tier={hero.starTier}
+          avatarRaw={hero.avatar_raw}
+          hasStar={hero.has_star}
+          tier={hero.star_tier}
           aura={hero.aura}
         />
       }
@@ -134,7 +134,7 @@ export const UserHeroSection = memo(function UserHeroSection() {
               <span>{hero.location}</span>
             </span>
           )}
-          {hero.isOwnProfile && (
+          {hero.is_own_profile && (
             <span className="ui-hero__chip ui-hero__chip--accent">
               <SparklesIcon size={11} />
               <span>{t('usrPublicProfile')}</span>
@@ -148,17 +148,17 @@ export const UserHeroSection = memo(function UserHeroSection() {
             <StyledNick
               userId={hero.urn}
               name={hero.username}
-              fallbackStyle={hero.hasStar ? starTitleStyle(hero.aura) : undefined}
+              fallbackStyle={hero.has_star ? starTitleStyle(hero.aura) : undefined}
             />
           </h1>
-          {hero.fullName && <p className="usr-hero__fullname">{hero.fullName}</p>}
+          {hero.full_name && <p className="usr-hero__fullname">{hero.full_name}</p>}
         </div>
       }
       subtitle={
         hero.description ? (
           <button type="button" onClick={toggleBio} className="pp-bio-toggle">
             <p className={bioOpen ? 'pp-bio-text' : 'pp-bio-text is-clamped'}>
-              <RichText parts={hero.descriptionParts} fallback={hero.description} />
+              <RichText parts={hero.description_parts} fallback={hero.description} />
             </p>
             <span className="pp-bio-more">
               <span className={bioOpen ? 'pp-bio-more__chev is-open' : 'pp-bio-more__chev'}>
@@ -170,9 +170,9 @@ export const UserHeroSection = memo(function UserHeroSection() {
         ) : undefined
       }
       meta={
-        hero.webProfiles.length > 0 ? (
+        hero.web_profiles.length > 0 ? (
           <div className="pp-social-row">
-            {hero.webProfiles.map((link) => (
+            {hero.web_profiles.map((link) => (
               <button
                 key={link.id}
                 type="button"
@@ -189,12 +189,12 @@ export const UserHeroSection = memo(function UserHeroSection() {
       actions={
         <>
           <UserPlayAllButton />
-          {!hero.isOwnProfile && <UserFollowButton />}
-          {!hero.isOwnProfile && chatShown && (
+          {!hero.is_own_profile && <UserFollowButton />}
+          {!hero.is_own_profile && chatShown && (
             <button
               type="button"
               onClick={() => {
-                void rpc('ui.chat_start_direct', { userId: hero.urn })
+                void rpc('ui.chat_start_direct', { user_id: hero.urn })
                   .then((convId) => openChat(convId))
                   .catch(() => navigate('/chats'));
               }}
@@ -204,33 +204,33 @@ export const UserHeroSection = memo(function UserHeroSection() {
               <span>{t('usrMessage')}</span>
             </button>
           )}
-          {!hero.isOwnProfile && (
+          {!hero.is_own_profile && (
             <button
               type="button"
-              aria-pressed={hero.isPinned}
+              aria-pressed={hero.is_pinned}
               onClick={() => void rpc('ui.user_toggle_pin').catch(() => {})}
-              className={hero.isPinned ? 'pp-act-pill is-pinned' : 'pp-act-pill'}
+              className={hero.is_pinned ? 'pp-act-pill is-pinned' : 'pp-act-pill'}
             >
               <PinIcon size={14} />
-              <span>{hero.isPinned ? t('artPinned') : t('artPin')}</span>
+              <span>{hero.is_pinned ? t('artPinned') : t('artPin')}</span>
             </button>
           )}
-          <CopyLinkButton url={hero.permalinkUrl} />
+          <CopyLinkButton url={hero.permalink_url} />
           <ShareButton kind="user" urn={hero.urn} className="pp-act-pill" />
-          {!hero.isOwnProfile && (
+          {!hero.is_own_profile && (
             <button
               type="button"
-              aria-pressed={hero.isBlocked}
-              title={hero.isBlocked ? t('artUnblock') : t('artBlockHint')}
+              aria-pressed={hero.is_blocked}
+              title={hero.is_blocked ? t('artUnblock') : t('artBlockHint')}
               onClick={() => void rpc('ui.user_toggle_block').catch(() => {})}
-              className={hero.isBlocked ? 'pp-act-pill is-danger' : 'pp-act-pill'}
+              className={hero.is_blocked ? 'pp-act-pill is-danger' : 'pp-act-pill'}
             >
               <BanIcon size={14} />
-              <span>{hero.isBlocked ? t('artBlocked') : t('artBlock')}</span>
+              <span>{hero.is_blocked ? t('artBlocked') : t('artBlock')}</span>
             </button>
           )}
-          {hero.isOwnProfile && <UploadTrackButton />}
-          {hero.isOwnProfile && (
+          {hero.is_own_profile && <UploadTrackButton />}
+          {hero.is_own_profile && (
             <button
               type="button"
               data-ui="profile-tags-btn"
@@ -241,11 +241,11 @@ export const UserHeroSection = memo(function UserHeroSection() {
               <span>{t('styleProfileButton')}</span>
             </button>
           )}
-          {hero.isOwnProfile && hero.hasStar && (
+          {hero.is_own_profile && hero.has_star && (
             <AuraPicker
               activeId={hero.aura?.id ?? 'aurora'}
-              customHex={hero.customHex}
-              presets={hero.auraPresets}
+              customHex={hero.custom_hex}
+              presets={hero.aura_presets}
             />
           )}
         </>
@@ -253,9 +253,9 @@ export const UserHeroSection = memo(function UserHeroSection() {
       aside={
         <div className="pp-stats-col">
           <UserFollowersStatOrb />
-          <StatOrb value={hero.followingsCount} label={t('usrFollowing')} />
-          <StatOrb value={hero.trackCount} label={t('usrTracks')} />
-          <StatOrb value={hero.likesCount} label={t('usrLikes')} />
+          <StatOrb value={hero.followings_count} label={t('usrFollowing')} />
+          <StatOrb value={hero.track_count} label={t('usrTracks')} />
+          <StatOrb value={hero.likes_count} label={t('usrLikes')} />
         </div>
       }
     />

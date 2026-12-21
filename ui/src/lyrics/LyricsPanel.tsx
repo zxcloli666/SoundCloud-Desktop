@@ -17,11 +17,11 @@ function samePanel(a: LyricsPanelView | undefined, b: LyricsPanelView | undefine
   return (
     a.open === b.open &&
     a.tab === b.tab &&
-    a.rightPanelOpen === b.rightPanelOpen &&
-    a.splitRatio === b.splitRatio &&
+    a.right_panel_open === b.right_panel_open &&
+    a.split_ratio === b.split_ratio &&
     a.urn === b.urn &&
-    a.lyricsKey === b.lyricsKey &&
-    a.isLocal === b.isLocal
+    a.lyrics_key === b.lyrics_key &&
+    a.is_local === b.is_local
   );
 }
 
@@ -29,10 +29,10 @@ const LyricsPanelBody = memo(function LyricsPanelBody({ panel }: { panel: Lyrics
   const gates = usePerfGates();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const splitLayoutRef = useRef<HTMLDivElement | null>(null);
-  const coverRaw = useSlice('ui.player_track', (t) => t?.coverRaw ?? null);
-  const hasVideo = useSlice('ui.player_track', (t) => t?.hasVideo ?? false);
-  const visualizerEnabled = useSlice('settings.core', (s) => s?.lyricsVisualizer ?? false);
-  const videoBehind = useSlice('settings.core', (s) => s?.videoPlace === 'background');
+  const coverRaw = useSlice('ui.player_track', (t) => t?.cover_raw ?? null);
+  const hasVideo = useSlice('ui.player_track', (t) => t?.has_video ?? false);
+  const visualizerEnabled = useSlice('settings.core', (s) => s?.lyrics_visualizer ?? false);
+  const videoBehind = useSlice('settings.core', (s) => s?.video_place === 'background');
 
   useEffect(() => {
     const el = rootRef.current;
@@ -65,7 +65,7 @@ const LyricsPanelBody = memo(function LyricsPanelBody({ panel }: { panel: Lyrics
   const urn = panel.urn;
   if (!urn) return null;
 
-  const splitPercent = panel.splitRatio * 100;
+  const splitPercent = panel.split_ratio * 100;
 
   return (
     <div
@@ -83,16 +83,16 @@ const LyricsPanelBody = memo(function LyricsPanelBody({ panel }: { panel: Lyrics
 
       <LyricsHeader
         urn={urn}
-        isLocal={panel.isLocal}
+        isLocal={panel.is_local}
         hasVideo={hasVideo}
         tab={panel.tab}
-        rightPanelOpen={panel.rightPanelOpen}
+        rightPanelOpen={panel.right_panel_open}
         onSelectTab={onSelectTab}
         onTogglePanel={onTogglePanel}
         onClose={onClose}
       />
 
-      {panel.rightPanelOpen ? (
+      {panel.right_panel_open ? (
         <div
           ref={splitLayoutRef}
           className="ly-panel__split"
@@ -103,7 +103,7 @@ const LyricsPanelBody = memo(function LyricsPanelBody({ panel }: { panel: Lyrics
           </div>
 
           <SplitDivider
-            splitRatio={panel.splitRatio}
+            splitRatio={panel.split_ratio}
             onChange={onSplitChange}
             layoutRef={splitLayoutRef}
           />
@@ -112,7 +112,7 @@ const LyricsPanelBody = memo(function LyricsPanelBody({ panel }: { panel: Lyrics
             {panel.tab === 'comments' ? (
               <TimedCommentsRail urn={urn} onSeek={onSeek} variant="panel" />
             ) : (
-              <LyricsPane urn={urn} lyricsKey={panel.lyricsKey} isLocal={panel.isLocal} />
+              <LyricsPane urn={urn} lyricsKey={panel.lyrics_key} isLocal={panel.is_local} />
             )}
           </div>
         </div>

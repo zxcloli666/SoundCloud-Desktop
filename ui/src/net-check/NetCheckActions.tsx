@@ -10,8 +10,8 @@ export const NetCheckActions = memo(function NetCheckActions() {
   const t = useT();
   const lang = useLang();
   const running = useSlice('ui.netcheck', (s) => s?.running ?? false);
-  const hasReport = useSlice('ui.netcheck', (s) => s?.hasReport ?? false);
-  const worthSending = useSlice('ui.netcheck', (s) => s?.worthSending ?? false);
+  const hasReport = useSlice('ui.netcheck', (s) => s?.has_report ?? false);
+  const worthSending = useSlice('ui.netcheck', (s) => s?.worth_sending ?? false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

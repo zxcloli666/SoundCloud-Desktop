@@ -13,14 +13,14 @@ use ts_rs::TS;
 const MAX_CHIPS: usize = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum NetCheckChipTone {
     Amber,
     Sky,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum NetCheckChipKind {
     Dpi,
     TimestampsOff,
@@ -29,7 +29,7 @@ pub enum NetCheckChipKind {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct NetCheckChip {
     pub key: String,
     pub tone: NetCheckChipTone,
@@ -38,7 +38,7 @@ pub struct NetCheckChip {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct NetCheckRow {
     pub id: TargetId,
     pub node: Option<String>,
@@ -53,7 +53,7 @@ pub struct NetCheckRow {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct NetCheckManual {
     pub os_windows: bool,
     pub host: String,
@@ -61,7 +61,7 @@ pub struct NetCheckManual {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct NetCheckUi {
     pub open: bool,
     pub running: bool,

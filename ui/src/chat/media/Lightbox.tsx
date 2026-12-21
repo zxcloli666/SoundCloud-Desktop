@@ -81,20 +81,20 @@ export const LightboxHost = memo(function LightboxHost({
       ? t('chGalViewAltOf', {
           n: item.position + 1,
           total: item.count,
-          name: item.authorName,
+          name: item.author_name,
         })
-      : t('chGalViewAlt', { name: item.authorName });
+      : t('chGalViewAlt', { name: item.author_name });
 
   const handleJump =
-    viewer.canJump && item.seq !== null
+    viewer.can_jump && item.seq !== null
       ? () => {
           const seq = item.seq;
           close();
           if (seq !== null) {
             if (onJumpMessage) {
-              onJumpMessage(viewer.convId, seq);
+              onJumpMessage(viewer.conv_id, seq);
             } else {
-              void rpc('chat.jump', { conv: viewer.convId, seq }).catch(() => {});
+              void rpc('chat.jump', { conv: viewer.conv_id, seq }).catch(() => {});
             }
           }
         }
@@ -114,7 +114,7 @@ export const LightboxHost = memo(function LightboxHost({
           item={item}
           index={viewer.index}
           total={viewer.items.length}
-          canJump={viewer.canJump}
+          canJump={viewer.can_jump}
           zoom={zoom}
           onJump={handleJump}
           onClose={close}
@@ -133,7 +133,7 @@ export const LightboxHost = memo(function LightboxHost({
             </button>
           )}
           <LightboxStage
-            key={item.mediaId}
+            key={item.media_id}
             item={item}
             alt={alt}
             remoteZoomed={viewer.zoomed}
@@ -156,7 +156,7 @@ export const LightboxHost = memo(function LightboxHost({
         <LightboxStrip
           items={viewer.items}
           index={viewer.index}
-          loadingOlder={viewer.loadingOlder}
+          loadingOlder={viewer.loading_older}
           onSelect={select}
         />
       </div>

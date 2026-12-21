@@ -38,7 +38,7 @@ pub enum ChatSanctionKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatShareTargetView {
     pub id: String,
     pub kind: ConversationKind,
@@ -48,7 +48,7 @@ pub struct ChatShareTargetView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatDeleteMsgView {
     pub conv_id: String,
     pub client_id: String,
@@ -58,7 +58,7 @@ pub struct ChatDeleteMsgView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatForwardView {
     pub from_conv_id: String,
     pub client_id: String,
@@ -70,14 +70,14 @@ pub struct ChatForwardView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatLinkConfirmView {
     pub url: String,
     pub host: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatSanctionView {
     pub conv_id: String,
     pub user_id: String,
@@ -90,7 +90,7 @@ pub struct ChatSanctionView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatInfoView {
     pub conv_id: String,
     pub tab: ChatInfoTab,
@@ -101,7 +101,7 @@ pub struct ChatInfoView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatAddMembersView {
     pub conv_id: String,
     pub mode: ChatAddMembersMode,
@@ -116,7 +116,7 @@ pub struct ChatAddMembersView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatThreadModalsView {
     pub delete_msg: Option<ChatDeleteMsgView>,
     pub forward: Option<ChatForwardView>,
@@ -129,7 +129,7 @@ pub struct ChatThreadModalsView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatShareUiView {
     pub open: bool,
     pub session: u32,
@@ -142,7 +142,7 @@ pub struct ChatShareUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatPublicLogRowView {
     pub entry: PublicLogEntry,
     pub date: ChatRowTimeView,
@@ -152,7 +152,7 @@ pub struct ChatPublicLogRowView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatPublicLogView {
     pub open: bool,
     pub entries: Vec<ChatPublicLogRowView>,
@@ -162,7 +162,7 @@ pub struct ChatPublicLogView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatThreadClockView {
     pub today_key: String,
     pub yesterday_key: String,
@@ -180,7 +180,7 @@ pub struct ChatThreadClockView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRoomPreviewView {
     pub code: String,
     pub live: bool,

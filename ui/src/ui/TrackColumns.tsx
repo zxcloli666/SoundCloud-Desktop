@@ -54,7 +54,7 @@ function sameColumns(a: TrackColumns | undefined, b: TrackColumns | undefined): 
 }
 
 export const TrackColumnsSync = memo(function TrackColumnsSync() {
-  const cols = useSlice('settings.desktop', (s) => s?.trackColumns, sameColumns);
+  const cols = useSlice('settings.desktop', (s) => s?.track_columns, sameColumns);
 
   useEffect(() => {
     for (const id of IDS) {
@@ -70,7 +70,7 @@ export const ColumnHandle = memo(function ColumnHandle({ id }: { id: TrackColumn
   const t = useT();
   const stored = useSlice(
     'settings.desktop',
-    (s) => s?.trackColumns?.[id] ?? TRACK_COLUMN_DEFAULTS[id],
+    (s) => s?.track_columns?.[id] ?? TRACK_COLUMN_DEFAULTS[id],
   );
 
   const commit = useCallback(

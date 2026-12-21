@@ -13,8 +13,8 @@ function portalRoot(): HTMLElement {
 const SelectionBarInner = memo(function SelectionBarInner() {
   const t = useT();
   const count = useSlice('ui.selection', (s) => s?.count ?? 0);
-  const canShuffle = useSlice('ui.selection', (s) => s?.canShuffle ?? false);
-  const canQueue = useSlice('ui.selection', (s) => s?.canQueue ?? false);
+  const canShuffle = useSlice('ui.selection', (s) => s?.can_shuffle ?? false);
+  const canQueue = useSlice('ui.selection', (s) => s?.can_queue ?? false);
 
   const onShuffle = useCallback(() => {
     void rpc('ui.selection_shuffle').catch(() => {});

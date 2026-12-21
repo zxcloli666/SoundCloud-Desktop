@@ -23,11 +23,11 @@ export const AlbumTrackSection = memo(function AlbumTrackSection() {
       : String(view.available.length);
 
   const footer =
-    view.totalDurationMs > 0 ? (
+    view.total_duration_ms > 0 ? (
       <div className="alb-tracks-foot">
         <span>
           {t('albTracksCount', { count: view.available.length })} ·{' '}
-          {formatDurationLong(view.totalDurationMs)}
+          {formatDurationLong(view.total_duration_ms)}
         </span>
       </div>
     ) : undefined;
@@ -40,7 +40,7 @@ export const AlbumTrackSection = memo(function AlbumTrackSection() {
         tracks={view.available}
         wanted={view.wanted}
         wantedLabel={t('albComingSoon')}
-        selectionKey={view.selectionKey}
+        selectionKey={view.selection_key}
         showAddToPlaylist
         onPlay={onPlay}
         onHover={onHover}

@@ -122,12 +122,12 @@ async fn catalog_search_paging_kinds_and_play_rules() {
             .unwrap()
     };
     assert_eq!(
-        chip("artist")["imageRaw"],
+        chip("artist")["image_raw"],
         "https://i1.sndcdn.com/avatars-kavinsky-large.jpg"
     );
-    assert_eq!(chip("user")["imageRaw"], Value::Null);
+    assert_eq!(chip("user")["image_raw"], Value::Null);
     assert_eq!(
-        lyrics["hits"][0]["matchedLine"],
+        lyrics["hits"][0]["matched_line"],
         "synthetic rain across the neon road"
     );
     assert_eq!(strips["chips"].as_array().unwrap().len(), 4);
@@ -225,7 +225,7 @@ async fn genre_vibe_soundcloud_links_and_moments_work() {
     .await;
     wait_slice(&f, "soundcloud strips", UI_SEARCH_STRIPS_KEY, |v| {
         v["mode"] == "soundcloud"
-            && v["scPlaylistChips"]
+            && v["sc_playlist_chips"]
                 .as_array()
                 .is_some_and(|a| a.len() == 1)
     })
@@ -252,6 +252,6 @@ async fn genre_vibe_soundcloud_links_and_moments_work() {
         v["link"]["status"] == "failed"
     })
     .await;
-    assert_eq!(failed["link"]["failure"], "notFound");
+    assert_eq!(failed["link"]["failure"], "not_found");
     rpc(&f, &c, "ui.search_mount", json!({ "mounted": false })).await;
 }

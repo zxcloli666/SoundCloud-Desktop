@@ -153,7 +153,7 @@ export const PlayerVolume = memo(function PlayerVolume() {
 
 export const LyricsBtn = memo(function LyricsBtn() {
   const t = useT();
-  const open = useSlice('ui.shell', (s) => s?.lyricsOpen ?? false);
+  const open = useSlice('ui.shell', (s) => s?.lyrics_open ?? false);
   return (
     <IconButton
       variant="ghost"
@@ -173,7 +173,7 @@ export const LyricsBtn = memo(function LyricsBtn() {
 
 export const QueueBtn = memo(function QueueBtn() {
   const t = useT();
-  const open = useSlice('ui.shell', (s) => s?.queueOpen ?? false);
+  const open = useSlice('ui.shell', (s) => s?.queue_open ?? false);
   return (
     <IconButton
       variant="ghost"

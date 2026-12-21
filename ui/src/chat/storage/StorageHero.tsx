@@ -30,9 +30,9 @@ export const StorageHero = memo(function StorageHero() {
             pct: s.pct,
             reserved: s.reserved,
             files: s.files,
-            shareMilli: s.shareMilli,
-            ringTone: s.ringTone,
-            ringHeat: s.ringHeat,
+            shareMilli: s.share_milli,
+            ringTone: s.ring_tone,
+            ringHeat: s.ring_heat,
             full: s.full,
             lapsed: s.lapsed,
           }

@@ -120,7 +120,7 @@ pub fn read_track_item(store: &Store, urn: &str, matched_line: Option<String>) -
     let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
         .or_else(|| non_empty(v.get("title").and_then(Value::as_str)))
         .unwrap_or_default();
-    let artist = non_empty(v.pointer("/display/artistLine").and_then(Value::as_str))
+    let artist = non_empty(v.pointer("/display/artist_line").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));
@@ -166,8 +166,8 @@ pub fn read_moment_item(store: &Store, urn: &str) -> Option<SearchMomentItem> {
     let slice = store.get(&format!("{TRACK_FAMILY}{urn}"))?;
     let v = &slice.value;
     let item = read_track_item(store, urn, None);
-    let hl_start = v.pointer("/highlight/startMs").and_then(Value::as_u64);
-    let hl_len = v.pointer("/highlight/lengthMs").and_then(Value::as_u64);
+    let hl_start = v.pointer("/highlight/start_ms").and_then(Value::as_u64);
+    let hl_len = v.pointer("/highlight/length_ms").and_then(Value::as_u64);
     let (start_ms, end_ms) = moment_window(item.duration_ms, hl_start, hl_len);
     Some(SearchMomentItem {
         urn: item.urn,

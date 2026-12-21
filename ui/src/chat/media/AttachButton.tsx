@@ -18,12 +18,12 @@ export const AttachButton = memo(function AttachButton({
   disabled: boolean;
 }) {
   const t = useT();
-  const mediaEnabled = useSlice('ui.chat_shell', (s) => s?.mediaEnabled ?? false);
+  const mediaEnabled = useSlice('ui.chat_shell', (s) => s?.media_enabled ?? false);
 
   const onClick = useCallback(() => {
     if (disabled) return;
     if (gate && gate !== 'open') {
-      void rpc('ui.chat_gate_open', { conv: convId, gate, roomHost }).catch(() => {});
+      void rpc('ui.chat_gate_open', { conv: convId, gate, room_host: roomHost }).catch(() => {});
       return;
     }
     if (full) return;

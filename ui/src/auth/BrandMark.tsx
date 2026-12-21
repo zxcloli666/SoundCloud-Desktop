@@ -3,7 +3,7 @@ import { useSlice } from '../core';
 import { AudioLinesIcon } from '../ui';
 
 export const BrandMark = memo(function BrandMark({ subtitle }: { subtitle: string }) {
-  const perfMode = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perfMode = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const animate = perfMode !== 'light';
 
   return (

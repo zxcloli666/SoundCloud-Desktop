@@ -67,7 +67,7 @@ const PaceRow = memo(function PaceRow({
 export const RateControl = memo(function RateControl() {
   const t = useT();
   const knob = useSlice('ui.sound', (s) => s?.rate, sameFields);
-  const presets = useSlice('ui.sound', (s) => s?.speedPresets ?? EMPTY_PRESETS, sameObjects);
+  const presets = useSlice('ui.sound', (s) => s?.speed_presets ?? EMPTY_PRESETS, sameObjects);
   if (!knob) return null;
   return (
     <PaceRow
@@ -112,7 +112,7 @@ export const RateControl = memo(function RateControl() {
 export const PitchControl = memo(function PitchControl() {
   const t = useT();
   const knob = useSlice('ui.sound', (s) => s?.pitch, sameFields);
-  const auto = useSlice('ui.sound', (s) => s?.pitchAuto ?? true);
+  const auto = useSlice('ui.sound', (s) => s?.pitch_auto ?? true);
   if (!knob) return null;
   return (
     <PaceRow

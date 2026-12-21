@@ -34,7 +34,7 @@ async fn wait_for(what: &str, mut ready: impl FnMut() -> bool) {
 }
 
 fn disarm_until(started: &Started) -> Value {
-    started.slice("voice.chat")["disarmUntil"].clone()
+    started.slice("voice.chat")["disarm_until"].clone()
 }
 
 #[tokio::test(start_paused = true)]

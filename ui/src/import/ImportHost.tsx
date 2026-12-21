@@ -14,7 +14,7 @@ function isTextTarget(target: EventTarget | null): boolean {
 
 export const ImportHost = memo(function ImportHost() {
   const t = useT();
-  const dialogOpen = useSlice('import.state', (s) => s?.dialogOpen ?? false);
+  const dialogOpen = useSlice('import.state', (s) => s?.dialog_open ?? false);
   const dropping = useSlice('import.state', (s) => s?.dropping ?? false);
 
   useEffect(() => {

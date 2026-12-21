@@ -29,12 +29,12 @@ function sampleHooks(root: ProbeRoot): ElementSample[] {
     if (!el) {
       return {
         name,
-        displayNone: true,
-        visibilityVisible: false,
+        display_none: true,
+        visibility_visible: false,
         opacity: 0,
-        pointerEventsNone: true,
-        visibleWidth: 0,
-        visibleHeight: 0,
+        pointer_events_none: true,
+        visible_width: 0,
+        visible_height: 0,
       };
     }
     const style = window.getComputedStyle(el);
@@ -43,20 +43,20 @@ function sampleHooks(root: ProbeRoot): ElementSample[] {
     const y0 = Math.max(0, rect.top);
     const x1 = Math.min(vw, rect.right);
     const y1 = Math.min(vh, rect.bottom);
-    const visibleWidth = Math.max(0, x1 - x0);
-    const visibleHeight = Math.max(0, y1 - y0);
-    const cx = x0 + visibleWidth / 2;
-    const cy = y0 + visibleHeight / 2;
-    const hit = visibleWidth > 0 && visibleHeight > 0 ? document.elementFromPoint(cx, cy) : null;
+    const visible_width = Math.max(0, x1 - x0);
+    const visible_height = Math.max(0, y1 - y0);
+    const cx = x0 + visible_width / 2;
+    const cy = y0 + visible_height / 2;
+    const hit = visible_width > 0 && visible_height > 0 ? document.elementFromPoint(cx, cy) : null;
     return {
       name,
-      displayNone: style.display === 'none',
-      visibilityVisible: style.visibility === 'visible',
+      display_none: style.display === 'none',
+      visibility_visible: style.visibility === 'visible',
       opacity: Number.parseFloat(style.opacity) || 0,
-      pointerEventsNone: style.pointerEvents === 'none',
-      visibleWidth,
-      visibleHeight,
-      hitInside: hit ? el === hit || el.contains(hit) : false,
+      pointer_events_none: style.pointerEvents === 'none',
+      visible_width,
+      visible_height,
+      hit_inside: hit ? el === hit || el.contains(hit) : false,
     };
   });
 }
@@ -67,8 +67,8 @@ export function useThemeCss(root: ProbeRoot) {
   const activeHash = useSlice('themes.active', (a) => a?.hash ?? null);
   const customCss = useSlice('themes.custom_css', (c) => c?.css ?? '');
   const activeFont = useSlice('themes.font', (f) => f?.font ?? null);
-  const customFontName = useSlice('themes.font', (f) => f?.customName ?? '');
-  const customFontUrl = useSlice('themes.font', (f) => f?.customUrl ?? null);
+  const customFontName = useSlice('themes.font', (f) => f?.custom_name ?? '');
+  const customFontUrl = useSlice('themes.font', (f) => f?.custom_url ?? null);
 
   useEffect(() => {
     if (activeFont) void loadBundledFont(activeFont);

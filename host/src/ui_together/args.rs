@@ -23,7 +23,7 @@ pub struct TogetherJoinInputArgs {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct TogetherOpenFilterArgs {
     pub query: Option<String>,
     pub hide_full: Option<bool>,

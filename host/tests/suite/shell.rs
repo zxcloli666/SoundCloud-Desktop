@@ -61,31 +61,31 @@ async fn render_mode_perf_probe_and_dpr_work_over_http_and_ws() {
     .await;
     assert_eq!(slice(&snapshot, RENDER_MODE_KEY)["supported"], SUPPORTED);
     assert_eq!(
-        slice(&snapshot, RENDER_MODE_KEY)["softwareRendering"],
+        slice(&snapshot, RENDER_MODE_KEY)["software_rendering"],
         false
     );
-    assert_eq!(slice(&snapshot, DESKTOP_SLICE)["perfMode"], "beauty");
+    assert_eq!(slice(&snapshot, DESKTOP_SLICE)["perf_mode"], "beauty");
 
     let mut commands = fixture.host.shell_commands();
     let set_response = fixture
         .client
         .post(format!("{}/rpc/render_mode.set", fixture.base))
         .header("cookie", &cookie)
-        .json(&json!({ "softwareRendering": true }))
+        .json(&json!({ "software_rendering": true }))
         .send()
         .await
         .unwrap();
     if SUPPORTED {
         assert_eq!(set_response.status(), StatusCode::OK);
         let body: Value = set_response.json().await.unwrap();
-        assert_eq!(body["softwareRendering"], true);
-        assert_eq!(body["restartRequired"], true);
+        assert_eq!(body["software_rendering"], true);
+        assert_eq!(body["restart_required"], true);
         let updated = next_slice_deadline(&mut socket, RENDER_MODE_KEY).await;
-        assert_eq!(updated["softwareRendering"], true);
+        assert_eq!(updated["software_rendering"], true);
         let desktop = next_slice_deadline(&mut socket, DESKTOP_SLICE).await;
-        assert_eq!(desktop["perfMode"], "light");
+        assert_eq!(desktop["perf_mode"], "light");
         let notice = next_event(&mut socket, PERF_NOTICE_EVENT).await;
-        assert_eq!(notice["kind"], "softwareRenderingAutoLight");
+        assert_eq!(notice["kind"], "software_rendering_auto_light");
     } else {
         assert_eq!(set_response.status(), StatusCode::UNPROCESSABLE_ENTITY);
         let err: Value = set_response.json().await.unwrap();
@@ -96,20 +96,20 @@ async fn render_mode_perf_probe_and_dpr_work_over_http_and_ws() {
                 &cookie,
                 "settings.desktop_report_perf_probe",
                 json!({
-                    "webglAvailable": true,
+                    "webgl_available": true,
                     "renderer": "Google SwiftShader",
-                    "medianFrameMs": 16.0,
-                    "resampleFrameMs": null,
-                    "focusedVisible": true,
+                    "median_frame_ms": 16.0,
+                    "resample_frame_ms": null,
+                    "focused_visible": true,
                 }),
             )
             .await;
-        assert_eq!(probe, "switchedToLight");
+        assert_eq!(probe, "switched_to_light");
         let desktop = next_slice_deadline(&mut socket, DESKTOP_SLICE).await;
-        assert_eq!(desktop["perfMode"], "light");
-        assert_eq!(desktop["perfProbed"], true);
+        assert_eq!(desktop["perf_mode"], "light");
+        assert_eq!(desktop["perf_probed"], true);
         let notice = next_event(&mut socket, PERF_NOTICE_EVENT).await;
-        assert_eq!(notice["kind"], "perfAutoLight");
+        assert_eq!(notice["kind"], "perf_auto_light");
     }
 
     fixture

@@ -172,16 +172,16 @@ export const QwenPanel = memo(function QwenPanel({ data }: { data: VoiceModeSett
 
   const hwLine =
     hw.backend === 'cpu'
-      ? t('vsModeHwCpu', { ram: bytes(hw.ramBytes) })
-      : hw.unifiedMemory
+      ? t('vsModeHwCpu', { ram: bytes(hw.ram_bytes) })
+      : hw.unified_memory
         ? t('vsModeHwUnified', {
-            gpu: hw.gpuName ?? 'Apple Silicon',
-            ram: bytes(hw.ramBytes),
+            gpu: hw.gpu_name ?? 'Apple Silicon',
+            ram: bytes(hw.ram_bytes),
             backend,
           })
         : t('vsModeHwDiscrete', {
-            gpu: hw.gpuName ?? 'GPU',
-            vram: bytes(hw.vramBytes),
+            gpu: hw.gpu_name ?? 'GPU',
+            vram: bytes(hw.vram_bytes),
             backend,
           });
 
@@ -193,9 +193,9 @@ export const QwenPanel = memo(function QwenPanel({ data }: { data: VoiceModeSett
           <CpuIcon size={15} />
         </span>
         <span className="vs-hw-banner__text">{hwLine}</span>
-        {data.llamaRunning ? (
+        {data.llama_running ? (
           <VoicePill tone="ok">{t('vsModeLlamaRunning')}</VoicePill>
-        ) : data.llamaEngineAvailable ? (
+        ) : data.llama_engine_available ? (
           <VoicePill tone="muted">{t('vsModeLlamaOnDemand')}</VoicePill>
         ) : (
           <VoicePill tone="warn">{t('vsModeLlamaMissing')}</VoicePill>
@@ -203,13 +203,13 @@ export const QwenPanel = memo(function QwenPanel({ data }: { data: VoiceModeSett
       </div>
 
       <div role="radiogroup" aria-label={t('vsModeCustomQwen')} className="vs-qwen-list">
-        {data.qwenModels.map((item) => (
+        {data.qwen_models.map((item) => (
           <QwenRow
             key={item.id}
             id={item.id}
             tier={item.tier}
-            sizeBytes={item.sizeBytes}
-            doneBytes={item.doneBytes}
+            sizeBytes={item.size_bytes}
+            doneBytes={item.done_bytes}
             quality={item.quality}
             fit={item.fit}
             recommended={item.recommended}

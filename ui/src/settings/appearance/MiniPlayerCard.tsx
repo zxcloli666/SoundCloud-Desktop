@@ -15,15 +15,18 @@ import {
 
 export const MiniPlayerCard = memo(function MiniPlayerCard() {
   const t = useT();
-  const opacity = useSlice('settings.desktop', (s) => s?.miniPlayerOpacity ?? null);
-  const solid = useSlice('settings.desktop', (s) => s?.miniPlayerSolid ?? false);
-  const mode = useSlice('settings.desktop', (s) => s?.miniPlayerMode ?? 'normal');
-  const gameLook = useSlice('settings.desktop', (s) => s?.miniPlayerGameLook ?? 'compact');
-  const gameAnimations = useSlice('settings.desktop', (s) => s?.miniPlayerGameAnimations ?? false);
-  const onTopAvailable = useSlice('miniplayer.status', (s) => s?.onTopAvailable ?? true);
-  const onTopReason = useSlice('miniplayer.status', (s) => s?.onTopUnavailableReason ?? null);
-  const stockOpacity = useSlice('ui.perf', (p) => p?.trayStockOpacity);
-  const range = useSlice('ui.appearance_meta', (m) => m?.miniPlayerOpacity);
+  const opacity = useSlice('settings.desktop', (s) => s?.mini_player_opacity ?? null);
+  const solid = useSlice('settings.desktop', (s) => s?.mini_player_solid ?? false);
+  const mode = useSlice('settings.desktop', (s) => s?.mini_player_mode ?? 'normal');
+  const gameLook = useSlice('settings.desktop', (s) => s?.mini_player_game_look ?? 'compact');
+  const gameAnimations = useSlice(
+    'settings.desktop',
+    (s) => s?.mini_player_game_animations ?? false,
+  );
+  const onTopAvailable = useSlice('miniplayer.status', (s) => s?.on_top_available ?? true);
+  const onTopReason = useSlice('miniplayer.status', (s) => s?.on_top_unavailable_reason ?? null);
+  const stockOpacity = useSlice('ui.perf', (p) => p?.tray_stock_opacity);
+  const range = useSlice('ui.appearance_meta', (m) => m?.mini_player_opacity);
 
   const modeOptions = useMemo<ReadonlyArray<SegmentOption<MiniPlayerMode>>>(
     () => [
@@ -74,7 +77,7 @@ export const MiniPlayerCard = memo(function MiniPlayerCard() {
           value={gameLook}
           options={lookOptions}
           onChange={(next) =>
-            void rpc('settings.desktop_patch', { miniPlayerGameLook: next }).catch(() => {})
+            void rpc('settings.desktop_patch', { mini_player_game_look: next }).catch(() => {})
           }
         />
       </SettingsRow>
@@ -83,7 +86,7 @@ export const MiniPlayerCard = memo(function MiniPlayerCard() {
           checked={gameAnimations}
           label={t('stMiniGameAnim')}
           onChange={(v) =>
-            void rpc('settings.desktop_patch', { miniPlayerGameAnimations: v }).catch(() => {})
+            void rpc('settings.desktop_patch', { mini_player_game_animations: v }).catch(() => {})
           }
         />
       </SettingsRow>
@@ -120,7 +123,7 @@ export const MiniPlayerCard = memo(function MiniPlayerCard() {
               ariaLabel={t('stMiniOpacity')}
               onChange={(v) =>
                 void rpc('settings.desktop_patch', {
-                  miniPlayerOpacity: Math.round(v * 100) / 100,
+                  mini_player_opacity: Math.round(v * 100) / 100,
                 }).catch(() => {})
               }
             />
@@ -132,7 +135,7 @@ export const MiniPlayerCard = memo(function MiniPlayerCard() {
           checked={solid}
           label={t('stMiniSolid')}
           onChange={(v) =>
-            void rpc('settings.desktop_patch', { miniPlayerSolid: v }).catch(() => {})
+            void rpc('settings.desktop_patch', { mini_player_solid: v }).catch(() => {})
           }
         />
       </SettingsRow>

@@ -22,7 +22,7 @@ const FAN = [
 ] as const;
 
 const CratePlayOverlay = memo(function CratePlayOverlay() {
-  const playing = useSlice('ui.playlist_play', (p) => p?.playingFrom ?? false);
+  const playing = useSlice('ui.playlist_play', (p) => p?.playing_from ?? false);
   return (
     <span data-scheme="dark" className={playing ? 'pl-crate__ov is-playing' : 'pl-crate__ov'}>
       <span className="pl-crate__disc">
@@ -50,7 +50,7 @@ export const CrateStack = memo(function CrateStack({
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
   const t = useT();
-  const max = useSlice('ui.perf', (p) => p?.crateMaxLayers ?? 5);
+  const max = useSlice('ui.perf', (p) => p?.crate_max_layers ?? 5);
   const light = useSlice('ui.perf', (p) => p?.light ?? false);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<CoverDraft>({ kind: 'loading' });

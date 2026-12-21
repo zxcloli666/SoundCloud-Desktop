@@ -44,7 +44,7 @@ export const ResetKeysDialog = memo(function ResetKeysDialog({
   onDone?: () => void;
 }) {
   const t = useT();
-  const plan = useSlice('chat.status', (s) => s?.resetPlan ?? 'file');
+  const plan = useSlice('chat.status', (s) => s?.reset_plan ?? 'file');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 

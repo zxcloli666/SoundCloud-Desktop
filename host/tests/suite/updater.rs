@@ -74,7 +74,7 @@ async fn installed_update_frees_the_lock_relaunches_and_quits() {
     let checked = fixture.rpc(&cookie, "updater.check", Value::Null).await;
     assert_eq!(checked["phase"]["name"], "available", "{checked}");
     assert_eq!(checked["release"]["version"], "99.0.0");
-    assert_eq!(checked["info"]["selfUpdate"], true);
+    assert_eq!(checked["info"]["self_update"], true);
     let started = fixture.rpc(&cookie, "updater.install", Value::Null).await;
     assert_eq!(started["phase"]["name"], "downloading", "{started}");
 

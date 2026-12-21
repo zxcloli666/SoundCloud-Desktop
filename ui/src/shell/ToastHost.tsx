@@ -57,7 +57,7 @@ const ExportEndToastCard = memo(function ExportEndToastCard({
           onClick={() => void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {})}
         />
       </div>
-      {toast.actionKey === 'export_reveal' && (
+      {toast.action_key === 'export_reveal' && (
         <div className="sh-export-toast__foot">
           <button
             type="button"
@@ -94,7 +94,7 @@ export const ToastHost = memo(function ToastHost() {
           >
             <span className="sh-toast__dot" aria-hidden="true" />
             <span className="sh-toast__msg">{toastLabel(toast, t, lang)}</span>
-            {toast.actionKey === 'undo_queue_clear' ? (
+            {toast.action_key === 'undo_queue_clear' ? (
               <Button
                 variant="ghost"
                 size="xs"
@@ -107,14 +107,14 @@ export const ToastHost = memo(function ToastHost() {
               >
                 {t('qUndo')}
               </Button>
-            ) : toast.importLink ? (
+            ) : toast.import_link ? (
               <Button
                 variant="ghost"
                 size="xs"
                 pill
                 onClick={() => {
-                  if (toast.importLink) {
-                    void rpc('import.open_dialog', { tab: 'link', value: toast.importLink }).catch(
+                  if (toast.import_link) {
+                    void rpc('import.open_dialog', { tab: 'link', value: toast.import_link }).catch(
                       () => {},
                     );
                   }
@@ -123,38 +123,40 @@ export const ToastHost = memo(function ToastHost() {
               >
                 {t('impStart')}
               </Button>
-            ) : toast.undoPlaylist ? (
+            ) : toast.undo_playlist ? (
               <Button
                 variant="ghost"
                 size="xs"
                 pill
                 data-ui="toast-undo"
                 onClick={() => {
-                  if (toast.undoPlaylist) {
-                    void rpc('ui.playlist_undo_order', { urn: toast.undoPlaylist }).catch(() => {});
-                  }
-                  void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
-                }}
-              >
-                {toast.actionLabel || t('plUndo')}
-              </Button>
-            ) : toast.undoComment ? (
-              <Button
-                variant="ghost"
-                size="xs"
-                pill
-                onClick={() => {
-                  if (toast.undoComment) {
-                    void rpc('library.comment_undo_delete', { comment: toast.undoComment }).catch(
+                  if (toast.undo_playlist) {
+                    void rpc('ui.playlist_undo_order', { urn: toast.undo_playlist }).catch(
                       () => {},
                     );
                   }
                   void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
                 }}
               >
-                {toast.actionLabel || t('trUndo')}
+                {toast.action_label || t('plUndo')}
               </Button>
-            ) : toast.actionKey === 'perf_undo' ? (
+            ) : toast.undo_comment ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                pill
+                onClick={() => {
+                  if (toast.undo_comment) {
+                    void rpc('library.comment_undo_delete', { comment: toast.undo_comment }).catch(
+                      () => {},
+                    );
+                  }
+                  void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
+                }}
+              >
+                {toast.action_label || t('trUndo')}
+              </Button>
+            ) : toast.action_key === 'perf_undo' ? (
               <Button
                 variant="ghost"
                 size="xs"
@@ -166,7 +168,7 @@ export const ToastHost = memo(function ToastHost() {
               >
                 {t('perfAutoLightUndo')}
               </Button>
-            ) : toast.actionKey === 'phone_link' ? (
+            ) : toast.action_key === 'phone_link' ? (
               <Button
                 variant="ghost"
                 size="xs"
@@ -179,23 +181,23 @@ export const ToastHost = memo(function ToastHost() {
                 {t('mlRetry')}
               </Button>
             ) : (
-              toast.actionRoute &&
-              toast.actionKey && (
+              toast.action_route &&
+              toast.action_key && (
                 <Button
                   variant="ghost"
                   size="xs"
                   pill
                   onClick={() => {
-                    if (toast.actionRoute) navigate(toast.actionRoute);
+                    if (toast.action_route) navigate(toast.action_route);
                     void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {});
                   }}
                 >
-                  {toast.actionKey === 'settings'
+                  {toast.action_key === 'settings'
                     ? t('navSettings')
-                    : toast.actionKey === 'open_playlist'
+                    : toast.action_key === 'open_playlist'
                       ? t('impOpenPlaylist')
-                      : toast.actionKey === 'releases_open'
-                        ? toast.actionLabel || t('releasesOpen')
+                      : toast.action_key === 'releases_open'
+                        ? toast.action_label || t('releasesOpen')
                         : t('open')}
                 </Button>
               )

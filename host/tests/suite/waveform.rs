@@ -78,7 +78,7 @@ async fn waveform_bars_answers_over_http_for_fixture_track_and_caches() {
         }
     };
     assert_eq!(entity["display"]["title"], "Nightcall");
-    assert_eq!(entity["display"]["artistLine"], "Kavinsky");
+    assert_eq!(entity["display"]["artist_line"], "Kavinsky");
 
     let answer = fixture
         .rpc(

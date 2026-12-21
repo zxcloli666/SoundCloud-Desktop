@@ -32,17 +32,17 @@ export const ActivityIndicator = memo(function ActivityIndicator() {
   const syncSnap = useSyncSnap();
   const syncCopy = useSyncCopy(syncSnap);
 
-  if (!view || view.totalCount === 0) return null;
+  if (!view || view.total_count === 0) return null;
 
   const summary = pillSummary(
     view.items,
-    view.totalCount,
+    view.total_count,
     t,
     syncSnap.hasStatus ? syncCopy.label : null,
   );
 
-  const waiting = !view.hasError && view.items.some((item) => item.status === 'waiting');
-  const pillClass = view.hasError
+  const waiting = !view.has_error && view.items.some((item) => item.status === 'waiting');
+  const pillClass = view.has_error
     ? 'sh-act-pill is-warn'
     : waiting
       ? 'sh-act-pill is-waiting'
@@ -63,9 +63,9 @@ export const ActivityIndicator = memo(function ActivityIndicator() {
         <span className="sh-act-pill__dot" aria-hidden="true" />
         <ActivityIcon size={13} />
         <span className="sh-act-pill__text">{summary}</span>
-        {view.leadPct !== null && (
+        {view.lead_pct !== null && (
           <span className="sh-act-pill__bar" aria-hidden="true">
-            <span style={{ width: `${view.leadPct}%` }} />
+            <span style={{ width: `${view.lead_pct}%` }} />
           </span>
         )}
       </button>

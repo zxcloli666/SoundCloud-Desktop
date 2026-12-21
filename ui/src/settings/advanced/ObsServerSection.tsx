@@ -157,7 +157,7 @@ export const ObsPortRow = memo(function ObsPortRow({ port }: { port: number }) {
   const commit = () => {
     if (valid) {
       if (parsed !== port) {
-        void rpc('settings.desktop_patch', { obsPort: parsed }).catch(() => {});
+        void rpc('settings.desktop_patch', { obs_port: parsed }).catch(() => {});
       }
     } else {
       setDraft(String(port));

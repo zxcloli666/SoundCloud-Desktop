@@ -43,11 +43,11 @@ async fn hotkeys_and_layouts() {
     let err = call(
         &app,
         "settings.desktop_patch",
-        json!({"globalHotkeys": {"mute": "Control+Alt+Space"}}),
+        json!({"global_hotkeys": {"mute": "Control+Alt+Space"}}),
     )
     .await
     .unwrap_err();
-    assert!(err.contains("playPause"), "{err}");
+    assert!(err.contains("play_pause"), "{err}");
     let cleared = call(
         &app,
         "settings.desktop_set_global_hotkey",
@@ -120,12 +120,12 @@ async fn wallhaven_key_stays_in_keychain_and_never_leaks_to_json_or_ui() {
     let raw = app
         .dispatch(
             "settings.desktop_patch",
-            json!({"wallhavenApiKey": "  super-secret-wh  "}),
+            json!({"wallhaven_api_key": "  super-secret-wh  "}),
         )
         .await
         .unwrap();
-    assert_eq!(raw["wallhavenApiKeySet"], true);
-    assert!(raw.get("wallhavenApiKey").is_none());
+    assert_eq!(raw["wallhaven_api_key_set"], true);
+    assert!(raw.get("wallhaven_api_key").is_none());
     assert_eq!(
         handle.wallhaven_api_key().unwrap().unwrap().as_str(),
         "super-secret-wh"
@@ -140,20 +140,20 @@ async fn wallhaven_key_stays_in_keychain_and_never_leaks_to_json_or_ui() {
     let err = call(
         &app,
         "settings.desktop_patch",
-        json!({"wallhavenApiKeySet": false}),
+        json!({"wallhaven_api_key_set": false}),
     )
     .await
     .unwrap_err();
-    assert!(err.contains("wallhavenApiKeySet"), "{err}");
+    assert!(err.contains("wallhaven_api_key_set"), "{err}");
 
     let err = call(
         &app,
         "settings.desktop_patch",
-        json!({"wallhavenApiKey": "should-not-save", "obsPort": 80}),
+        json!({"wallhaven_api_key": "should-not-save", "obs_port": 80}),
     )
     .await
     .unwrap_err();
-    assert!(err.contains("obsPort"), "{err}");
+    assert!(err.contains("obs_port"), "{err}");
     assert_eq!(
         handle.wallhaven_api_key().unwrap().unwrap().as_str(),
         "super-secret-wh"
@@ -162,7 +162,7 @@ async fn wallhaven_key_stays_in_keychain_and_never_leaks_to_json_or_ui() {
     let cleared = call(
         &app,
         "settings.desktop_patch",
-        json!({"wallhavenApiKey": "   "}),
+        json!({"wallhaven_api_key": "   "}),
     )
     .await
     .unwrap();
@@ -172,13 +172,17 @@ async fn wallhaven_key_stays_in_keychain_and_never_leaks_to_json_or_ui() {
     call(
         &app,
         "settings.desktop_patch",
-        json!({"wallhavenApiKey": "again"}),
+        json!({"wallhaven_api_key": "again"}),
     )
     .await
     .unwrap();
-    let after_other_reset = call(&app, "settings.desktop_reset", json!({"keys": ["uiScale"]}))
-        .await
-        .unwrap();
+    let after_other_reset = call(
+        &app,
+        "settings.desktop_reset",
+        json!({"keys": ["ui_scale"]}),
+    )
+    .await
+    .unwrap();
     assert!(after_other_reset.wallhaven_api_key_set);
     assert_eq!(
         handle.wallhaven_api_key().unwrap().unwrap().as_str(),
@@ -188,7 +192,7 @@ async fn wallhaven_key_stays_in_keychain_and_never_leaks_to_json_or_ui() {
     let after_key_reset = call(
         &app,
         "settings.desktop_reset",
-        json!({"keys": ["wallhavenApiKey"]}),
+        json!({"keys": ["wallhaven_api_key"]}),
     )
     .await
     .unwrap();
@@ -224,7 +228,7 @@ async fn wallhaven_patch_reports_keychain_denial_without_mutating_settings() {
     let err = app
         .dispatch(
             "settings.desktop_patch",
-            json!({"uiScale": 120, "wallhavenApiKey": "secret"}),
+            json!({"ui_scale": 120, "wallhaven_api_key": "secret"}),
         )
         .await
         .unwrap_err();

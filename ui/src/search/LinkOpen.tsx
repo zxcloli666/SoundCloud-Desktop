@@ -7,13 +7,13 @@ import { AlertCircleIcon, ArrowLeftIcon, Button, LinkIcon, RefreshIcon } from '.
 import './LinkOpen.css';
 
 const TITLE_KEY: Record<LinkFailure, MessageKey> = {
-  notFound: 'searchLinkNotFoundTitle',
+  not_found: 'searchLinkNotFoundTitle',
   unsupported: 'searchLinkUnsupportedTitle',
   unreachable: 'searchLinkUnreachableTitle',
 };
 
 const BODY_KEY: Partial<Record<LinkFailure, MessageKey>> = {
-  notFound: 'searchLinkNotFoundBody',
+  not_found: 'searchLinkNotFoundBody',
   unreachable: 'searchLinkUnreachableBody',
 };
 

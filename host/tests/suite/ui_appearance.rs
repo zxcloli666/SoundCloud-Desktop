@@ -98,7 +98,7 @@ async fn desktop_probe_on_show_and_open_and_current_search_slice() {
     .await;
     let meta = slice(&snap, UI_APPEARANCE_META_KEY);
     assert_eq!(meta["presets"].as_array().unwrap().len(), 5);
-    assert_eq!(meta["wallpaperColors"].as_array().unwrap().len(), 29);
+    assert_eq!(meta["wallpaper_colors"].as_array().unwrap().len(), 29);
 
     let q1 = json!({ "source": "wallhaven", "query": "neon", "category": "anime", "adult": true });
     fixture.rpc(&cookie, "wallpaper.search", q1).await;
@@ -117,12 +117,12 @@ async fn desktop_probe_on_show_and_open_and_current_search_slice() {
     assert_eq!(page2.items.len(), 2);
     assert_eq!(page2.items[1].id, "wh-2");
 
-    let key_arg = json!({ "apiKey": "secret-key" });
+    let key_arg = json!({ "api_key": "secret-key" });
     fixture.rpc(&cookie, "wallpaper.set_api_key", key_arg).await;
     let keyed = fixture.host.wallpaper().current_search().unwrap();
     assert!(!keyed.adult_needs_key && keyed.adult_active);
 
-    let ok_arg = json!({ "url": "https://w.wallhaven.cc/full/wh-1.png", "hitId": "wh-1" });
+    let ok_arg = json!({ "url": "https://w.wallhaven.cc/full/wh-1.png", "hit_id": "wh-1" });
     let ok = fixture
         .rpc(&cookie, "ui.appearance_wallpaper_download", ok_arg)
         .await;
@@ -195,21 +195,21 @@ async fn themes_preview_modal_escape_font_error_and_hidden_gating() {
         .find(|i| i["id"] == "future-theme")
         .unwrap();
     assert_eq!(bonbon["description"], "Soft candy look");
-    assert_eq!(bonbon["canApply"], true);
+    assert_eq!(bonbon["can_apply"], true);
     assert_eq!(future["compatible"], false);
     assert_eq!(future["locked"], true);
-    let preview_url = bonbon["previewUrl"].as_str().unwrap();
+    let preview_url = bonbon["preview_url"].as_str().unwrap();
     assert_eq!(get_bytes(&fixture, &cookie, preview_url).await, PNG);
 
     let open = json!({ "id": "bonbon" });
     fixture.rpc(&cookie, "ui.appearance_open_theme", open).await;
     assert_eq!(
-        store.get(UI_APPEARANCE_THEMES_KEY).unwrap().value["openId"],
+        store.get(UI_APPEARANCE_THEMES_KEY).unwrap().value["open_id"],
         "bonbon"
     );
     fixture.rpc(&cookie, "ui.close_overlay", json!(null)).await;
     assert_eq!(
-        store.get(UI_APPEARANCE_THEMES_KEY).unwrap().value["openId"],
+        store.get(UI_APPEARANCE_THEMES_KEY).unwrap().value["open_id"],
         Value::Null
     );
 
@@ -220,14 +220,14 @@ async fn themes_preview_modal_escape_font_error_and_hidden_gating() {
         json!(false)
     );
     assert_eq!(
-        store.get(UI_APPEARANCE_ACTIONS_KEY).unwrap().value["fontUploadFailed"],
+        store.get(UI_APPEARANCE_ACTIONS_KEY).unwrap().value["font_upload_failed"],
         true
     );
     fixture
         .rpc(&cookie, "ui.appearance_clear_font_error", json!(null))
         .await;
     assert_eq!(
-        store.get(UI_APPEARANCE_ACTIONS_KEY).unwrap().value["fontUploadFailed"],
+        store.get(UI_APPEARANCE_ACTIONS_KEY).unwrap().value["font_upload_failed"],
         false
     );
 
@@ -271,7 +271,7 @@ async fn themes_preview_modal_escape_font_error_and_hidden_gating() {
                     a.iter()
                         .any(|i| i["id"] == "bonbon" && i["description"] == "Myagkiy stil")
                 })
-            }) && l.is_some_and(|v| v.value["libraryDefault"] == false)
+            }) && l.is_some_and(|v| v.value["library_default"] == false)
         }
     })
     .await;

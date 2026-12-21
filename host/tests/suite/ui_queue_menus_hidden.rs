@@ -35,7 +35,7 @@ async fn context_menu_surfaces_and_playlist_menu() {
             json!({
                 "urn": "soundcloud:tracks:1",
                 "surface": "queue",
-                "queueIndex": 0,
+                "queue_index": 0,
                 "x": 100.0,
                 "y": 100.0
             }),
@@ -62,7 +62,7 @@ async fn context_menu_surfaces_and_playlist_menu() {
             json!({
                 "urn": "soundcloud:tracks:2",
                 "surface": "queue",
-                "queueIndex": 1,
+                "queue_index": 1,
                 "x": 100.0,
                 "y": 100.0
             }),
@@ -110,13 +110,13 @@ async fn context_menu_surfaces_and_playlist_menu() {
     let copied = fixture
         .rpc(&cookie, "ui.menu_run", json!({ "id": "copy_label" }))
         .await;
-    assert_eq!(copied["copyText"], json!("Lorn - Acid Rain"));
+    assert_eq!(copied["copy_text"], json!("Lorn - Acid Rain"));
 
     fixture
         .rpc(
             &cookie,
             "library.open",
-            json!({ "key": { "list": "myPlaylists" } }),
+            json!({ "key": { "list": "my_playlists" } }),
         )
         .await;
     wait_slice(
@@ -165,7 +165,7 @@ async fn hidden_window_gates_queue_menu_and_hover_preview() {
         .rpc(&cookie, "ui.set_queue_open", json!({ "open": true }))
         .await;
     wait_slice(&fixture, "queue settled", UI_QUEUE_HEAD_KEY, |v| {
-        v["upcomingCount"] == 2
+        v["upcoming_count"] == 2
     })
     .await;
 
@@ -223,7 +223,7 @@ async fn hidden_window_gates_queue_menu_and_hover_preview() {
         &fixture,
         "queue catches up on show",
         UI_QUEUE_HEAD_KEY,
-        |v| v["upcomingCount"] == 3,
+        |v| v["upcoming_count"] == 3,
     )
     .await;
 }

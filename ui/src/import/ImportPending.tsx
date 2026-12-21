@@ -8,10 +8,10 @@ const EMPTY_CREATES: ImportPendingCreate[] = [];
 
 export const ImportPending = memo(function ImportPending() {
   const t = useT();
-  const pendingState = useSlice('import.state', (s) => s?.result?.pendingState ?? null);
+  const pendingState = useSlice('import.state', (s) => s?.result?.pending_state ?? null);
   const pendingCreates = useSlice(
     'import.state',
-    (s) => s?.result?.pendingCreates ?? EMPTY_CREATES,
+    (s) => s?.result?.pending_creates ?? EMPTY_CREATES,
   );
   const cooling = useSlice('library.sync', (s) => s?.cooling ?? false);
 

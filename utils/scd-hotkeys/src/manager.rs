@@ -13,10 +13,11 @@ use crate::registrar::{HotkeyBackend, HotkeyStatus, KeyEvent, KeyState, Registra
 pub type ActionCallback = Arc<dyn Fn(HotkeyAction) + Send + Sync>;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HotkeysStatus {
     pub backend: HotkeyBackend,
     pub suspended: bool,
+    #[serde(alias = "isDefault")]
     pub is_default: bool,
     pub statuses: BTreeMap<HotkeyAction, HotkeyStatus>,
 }

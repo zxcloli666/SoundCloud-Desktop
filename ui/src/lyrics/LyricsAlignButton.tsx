@@ -21,7 +21,7 @@ export const LyricsAlignButton = memo(function LyricsAlignButton({
   if (
     entry.status !== 'plain' ||
     entry.own ||
-    (entry.alignStatus !== 'available' && entry.alignStatus !== 'queued')
+    (entry.align_status !== 'available' && entry.align_status !== 'queued')
   ) {
     return null;
   }
@@ -45,7 +45,7 @@ export const LyricsAlignButton = memo(function LyricsAlignButton({
     );
   }
 
-  const queued = entry.alignRequesting || entry.alignStatus === 'queued';
+  const queued = entry.align_requesting || entry.align_status === 'queued';
 
   return (
     <button

@@ -73,7 +73,7 @@ impl AppRig {
                     "track": "soundcloud:tracks:1",
                     "playing": true,
                     "volume": 50,
-                    "mutedVolume": 0,
+                    "muted_volume": 0,
                     "rate": 1.0
                 }),
             ),
@@ -87,32 +87,32 @@ impl AppRig {
                 }),
             ),
             clock: builder.slice("player.clock", json!({ "pos": 30.0 })),
-            sleep: builder.slice("player.sleep", json!({ "kind": null, "endsAt": null })),
+            sleep: builder.slice("player.sleep", json!({ "kind": null, "ends_at": null })),
             core: builder.slice(
                 "settings.core",
                 json!({
                     "language": "ru",
-                    "eqEnabled": false,
-                    "eqPreset": "flat",
-                    "normalizeVolume": true,
-                    "skipSilence": false,
-                    "crossfadeSec": 0,
-                    "crossfadeCurve": "equal_power",
-                    "streamQuality": "auto",
+                    "eq_enabled": false,
+                    "eq_preset": "flat",
+                    "normalize_volume": true,
+                    "skip_silence": false,
+                    "crossfade_sec": 0,
+                    "crossfade_curve": "equal_power",
+                    "stream_quality": "auto",
                     "autoplay": true,
-                    "soundwaveHideLiked": false,
-                    "soundwaveHideListened": true,
-                    "lyricsHighlight": "word",
-                    "lyricsVisualizer": false,
-                    "floatingComments": true
+                    "soundwave_hide_liked": false,
+                    "soundwave_hide_listened": true,
+                    "lyrics_highlight": "word",
+                    "lyrics_visualizer": false,
+                    "floating_comments": true
                 }),
             ),
             desktop: builder.slice(
                 "settings.desktop",
                 json!({
                     "scheme": "dark",
-                    "perfMode": "beauty",
-                    "deckCoverOpacity": 1.0
+                    "perf_mode": "beauty",
+                    "deck_cover_opacity": 1.0
                 }),
             ),
             voice: builder.slice(
@@ -130,7 +130,7 @@ impl AppRig {
             ),
             mobile: builder.slice(
                 "link.mobile",
-                json!({ "loaded": true, "uqOptIn": true, "uq": "allowed" }),
+                json!({ "loaded": true, "uq_opt_in": true, "uq": "allowed" }),
             ),
             counts: builder.slice(
                 "library.counts",

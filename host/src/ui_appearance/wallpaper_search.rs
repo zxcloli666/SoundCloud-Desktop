@@ -18,7 +18,7 @@ pub const UI_APPEARANCE_WALLPAPER_SEARCH_KEY: &str = "ui.appearance_wallpaper_se
 const SEARCH_DEBOUNCE_MS: u64 = 360;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AppearanceWallpaperSearchView {
     pub open: bool,
     pub source: WallpaperSource,
@@ -59,7 +59,7 @@ impl Default for AppearanceWallpaperSearchView {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum WallpaperSearchAction {
     SetOpen { open: bool },
     SetSource { source: WallpaperSource },

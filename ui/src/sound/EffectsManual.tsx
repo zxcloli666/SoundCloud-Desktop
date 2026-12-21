@@ -65,8 +65,8 @@ const EffectSlider = memo(function EffectSlider({
 export const EffectsManual = memo(function EffectsManual({ locked }: { locked: boolean }) {
   const t = useT();
   const fx = useSlice('sound.effects', (s) => s, sameFields);
-  const ranges = useSlice('sound.catalog', (c) => c?.fxRanges);
-  const spaces = useSlice('sound.catalog', (c) => c?.reverbPresets ?? EMPTY_REVERB, sameObjects);
+  const ranges = useSlice('sound.catalog', (c) => c?.fx_ranges);
+  const spaces = useSlice('sound.catalog', (c) => c?.reverb_presets ?? EMPTY_REVERB, sameObjects);
   const texts = useSlice('ui.sound', (s) => s?.fx, sameFields);
   if (!fx) return null;
   const on = fx.enabled && !locked;
@@ -134,29 +134,29 @@ export const EffectsManual = memo(function EffectsManual({ locked }: { locked: b
       <div className="sound-manual__extra">
         <EffectSlider
           label={t('sndFxEightD')}
-          readout={t('sndHz', { value: texts?.eightDHz ?? '' })}
-          value={fx.eightDHz}
-          range={ranges?.eightDHz ?? SPAN}
-          lit={on && fx.eightD}
+          readout={t('sndHz', { value: texts?.eight_d_hz ?? '' })}
+          value={fx.eight_d_hz}
+          range={ranges?.eight_d_hz ?? SPAN}
+          lit={on && fx.eight_d}
           locked={locked}
           toggle={
             <Switch
-              checked={fx.eightD}
+              checked={fx.eight_d}
               disabled={locked}
               label={t('sndFxEightD')}
-              onChange={(eightD) => patch({ eightD })}
+              onChange={(eightD) => patch({ eight_d: eightD })}
             />
           }
-          onChange={(eightDHz) => patch({ eightDHz })}
+          onChange={(eightDHz) => patch({ eight_d_hz: eightDHz })}
         />
         <EffectSlider
           label={t('sndFxBass')}
-          readout={t('sndDb', { value: texts?.bassDb ?? '' })}
-          value={fx.bassDb}
-          range={ranges?.bassDb ?? SPAN}
-          lit={on && fx.bassDb > 0}
+          readout={t('sndDb', { value: texts?.bass_db ?? '' })}
+          value={fx.bass_db}
+          range={ranges?.bass_db ?? SPAN}
+          lit={on && fx.bass_db > 0}
           locked={locked}
-          onChange={(bassDb) => patch({ bassDb })}
+          onChange={(bassDb) => patch({ bass_db: bassDb })}
         />
       </div>
     </div>

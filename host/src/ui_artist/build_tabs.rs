@@ -328,7 +328,7 @@ fn queue_is_artist_wave(value: &Value, id: &str) -> bool {
         .pointer("/context/kind")
         .and_then(Value::as_str)
         .is_some_and(|k| {
-            k == "artistWave"
+            k == "artist_wave"
                 || k.eq_ignore_ascii_case(&format!("{:?}", QueueContextKind::ArtistWave))
         });
     let id_match = value
@@ -351,10 +351,10 @@ mod tests {
 
     #[test]
     fn queue_is_artist_wave_matches_context_kind_and_artist_id() {
-        let wave = json!({ "context": { "kind": "artistWave", "id": "42" } });
+        let wave = json!({ "context": { "kind": "artist_wave", "id": "42" } });
         assert!(queue_is_artist_wave(&wave, "42"));
         assert!(!queue_is_artist_wave(&wave, "99"));
-        let tracks = json!({ "context": { "kind": "artistTracks", "id": "42" } });
+        let tracks = json!({ "context": { "kind": "artist_tracks", "id": "42" } });
         assert!(!queue_is_artist_wave(&tracks, "42"));
     }
 }

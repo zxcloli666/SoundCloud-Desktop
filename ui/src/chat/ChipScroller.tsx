@@ -42,7 +42,7 @@ export const ChipScroller = memo(function ChipScroller({
   children: ReactNode;
 }) {
   const t = useT();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const smooth = perf !== 'light';
   const rowRef = useRef<HTMLDivElement>(null);
   useChipScroller(rowRef);

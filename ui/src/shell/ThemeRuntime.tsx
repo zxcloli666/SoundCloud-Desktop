@@ -6,8 +6,8 @@ export const ThemeRuntime = memo(function ThemeRuntime() {
   useThemeLook();
   useThemeCss('main');
 
-  const uiScale = useSlice('settings.desktop', (s) => s?.uiScale);
-  const defaultScale = useSlice('ui.appearance_meta', (m) => m?.uiScaleDefault);
+  const uiScale = useSlice('settings.desktop', (s) => s?.ui_scale);
+  const defaultScale = useSlice('ui.appearance_meta', (m) => m?.ui_scale_default);
 
   useEffect(() => {
     const nativeZoom = new URLSearchParams(window.location.search).get('surface') === 'main';

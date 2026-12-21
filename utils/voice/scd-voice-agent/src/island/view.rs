@@ -80,7 +80,7 @@ pub enum VoiceIslandView {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceIsland {
     pub view: VoiceIslandView,
     #[ts(type = "number | null")]

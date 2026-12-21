@@ -14,16 +14,18 @@ const TEST_TIMEOUT: Duration = Duration::from_secs(20);
 const MODELS_TIMEOUT: Duration = Duration::from_secs(12);
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceEndpointTestResult {
     pub ok: bool,
+    #[serde(alias = "latencyMs")]
     pub latency_ms: u32,
+    #[serde(alias = "toolsSupported")]
     pub tools_supported: bool,
     pub error: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceEndpointModelsResult {
     pub models: Vec<String>,
 }

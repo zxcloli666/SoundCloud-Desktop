@@ -24,7 +24,7 @@ export const EqActions = memo(function EqActions({
   const t = useT();
   const changed = useSlice('sound.eq', (s) => s?.changed ?? false);
   const limited = useSlice('sound.presets', (s) => s?.full ?? false);
-  const limit = useSlice('sound.catalog', (c) => c?.eq.customLimit ?? 0);
+  const limit = useSlice('sound.catalog', (c) => c?.eq.custom_limit ?? 0);
   const flip = (next: EqForm) => onForm(form === next ? null : next);
 
   return (
@@ -76,7 +76,7 @@ export const EqActions = memo(function EqActions({
 
 export const SavePresetForm = memo(function SavePresetForm({ onDone }: { onDone: () => void }) {
   const t = useT();
-  const nameMax = useSlice('sound.catalog', (c) => c?.eq.nameMax ?? 24);
+  const nameMax = useSlice('sound.catalog', (c) => c?.eq.name_max ?? 24);
   const [name, setName] = useState('');
   const ready = name.trim().length > 0;
 

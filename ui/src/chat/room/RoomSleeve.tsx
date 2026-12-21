@@ -5,8 +5,8 @@ import { imageProxyUrl } from '../../ui';
 import { accentColor } from './accents';
 
 const RoomSleeveInner = memo(function RoomSleeveInner() {
-  const coverRaw = useSlice('ui.chat_room_sleeve', (s) => s?.coverRaw ?? null);
-  const accentIndex = useSlice('ui.chat_room_sleeve', (s) => s?.accentIndex ?? null);
+  const coverRaw = useSlice('ui.chat_room_sleeve', (s) => s?.cover_raw ?? null);
+  const accentIndex = useSlice('ui.chat_room_sleeve', (s) => s?.accent_index ?? null);
   const blur = useSlice('ui.chat_room_sleeve', (s) => s?.blur ?? 34);
   const bloom = useSlice('ui.chat_room_sleeve', (s) => s?.bloom ?? true);
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);

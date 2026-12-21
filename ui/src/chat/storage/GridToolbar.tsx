@@ -69,10 +69,10 @@ export const GridToolbar = memo(function GridToolbar() {
         ? {
             order: s.order,
             selecting: s.selecting,
-            selectedCount: s.selectedCount,
-            selectedBytes: s.selectedBytes,
-            allSelected: s.allSelected,
-            hasItems: s.hasItems,
+            selectedCount: s.selected_count,
+            selectedBytes: s.selected_bytes,
+            allSelected: s.all_selected,
+            hasItems: s.has_items,
           }
         : null,
     shallowEq,

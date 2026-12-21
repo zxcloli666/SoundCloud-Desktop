@@ -60,7 +60,7 @@ async fn storage_relocate_flow_moves_files_reports_progress_and_restarts() {
     assert_eq!(confirm["phase"], "confirm");
     assert_eq!(confirm["busy"], false);
     assert_eq!(
-        confirm["displayTarget"],
+        confirm["display_target"],
         picked.join(scd_storage::ROOT_FOLDER).display().to_string()
     );
 
@@ -81,7 +81,7 @@ async fn storage_relocate_flow_moves_files_reports_progress_and_restarts() {
             .rpc(
                 &cookie,
                 "ui.settings_storage_confirm",
-                json!({ "moveFiles": true }),
+                json!({ "move_files": true }),
             )
             .await,
         true
@@ -108,7 +108,7 @@ async fn storage_relocate_flow_moves_files_reports_progress_and_restarts() {
             if slice.value["phase"] == "moving" {
                 saw_moving = true;
             }
-            if slice.value["progress"]["totalBytes"]
+            if slice.value["progress"]["total_bytes"]
                 .as_u64()
                 .is_some_and(|b| b > 0)
             {
@@ -167,7 +167,7 @@ async fn storage_relocate_hidden_publishes_zero_and_restores_same_state_on_show(
             .rpc(
                 &cookie,
                 "ui.settings_storage_confirm",
-                json!({ "moveFiles": true }),
+                json!({ "move_files": true }),
             )
             .await,
         true
@@ -206,7 +206,7 @@ async fn storage_relocate_hidden_publishes_zero_and_restores_same_state_on_show(
         &fixture,
         "storage location synced on show",
         scd_storage::SLICE_KEY,
-        |v| v["pendingPath"] == expected,
+        |v| v["pending_path"] == expected,
     )
     .await;
 }
@@ -234,7 +234,7 @@ async fn storage_relocate_error_stays_in_confirm_with_typed_error() {
             .rpc(
                 &cookie,
                 "ui.settings_storage_confirm",
-                json!({ "moveFiles": true }),
+                json!({ "move_files": true }),
             )
             .await,
         false

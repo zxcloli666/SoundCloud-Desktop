@@ -243,8 +243,8 @@ async fn together_cover_accent_index_and_typed_chat_status() {
     })
     .await;
     let open = store_slice(&fixture.host, UI_TOGETHER_OPEN_KEY);
-    assert_eq!(open["rooms"][0]["coverAccent"], 5);
-    assert_eq!(open["rooms"][1]["coverAccent"], 0);
+    assert_eq!(open["rooms"][0]["cover_accent"], 5);
+    assert_eq!(open["rooms"][1]["cover_accent"], 0);
 
     fixture
         .rpc(
@@ -260,7 +260,7 @@ async fn together_cover_accent_index_and_typed_chat_status() {
     let chat: ChatState = serde_json::from_value(store_slice(&fixture.host, CHAT_STATUS_KEY))
         .expect("chat.status deserializes as typed ChatState");
     assert_eq!(
-        store_slice(&fixture.host, UI_TOGETHER_LIVE_KEY)["moderationEnabled"],
+        store_slice(&fixture.host, UI_TOGETHER_LIVE_KEY)["moderation_enabled"],
         chat.phase != ChatPhase::Off
     );
 }

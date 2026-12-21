@@ -46,9 +46,9 @@ function ReasonIcon({ reason }: { reason: ReportReason }) {
 
 export const ReportBackdropModal = memo(function ReportBackdropModal() {
   const t = useT();
-  const open = useSlice('ui.together_backdrop', (s) => s?.reportOpen ?? false);
-  const mediaId = useSlice('ui.together_backdrop', (s) => s?.mediaId ?? null);
-  const convId = useSlice('ui.together_backdrop', (s) => s?.conversationId ?? null);
+  const open = useSlice('ui.together_backdrop', (s) => s?.report_open ?? false);
+  const mediaId = useSlice('ui.together_backdrop', (s) => s?.media_id ?? null);
+  const convId = useSlice('ui.together_backdrop', (s) => s?.conversation_id ?? null);
   const hidden = useSlice('ui.together_backdrop', (s) => s?.hidden ?? false);
 
   const [reason, setReason] = useState<ReportReason | null>(null);
@@ -70,7 +70,7 @@ export const ReportBackdropModal = memo(function ReportBackdropModal() {
     setErrMsg(null);
     try {
       await rpc('rooms.backdrop_report', {
-        mediaId,
+        media_id: mediaId,
         reason,
         comment: comment.trim() || null,
       });

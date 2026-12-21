@@ -6,7 +6,7 @@ import { useT } from '../../i18n';
 import { CheckIcon, DiscIcon, imageProxyUrl, ListPlusIcon, LoaderIcon, ShieldIcon } from '../../ui';
 
 export const TrackChangeRow = memo(function TrackChangeRow({ track }: { track: Embed }) {
-  const cover = imageProxyUrl(track.artworkUrl, 't200x200');
+  const cover = imageProxyUrl(track.artwork_url, 't200x200');
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   return (
     <ProfileScope id="chat-room-track-row">
@@ -39,16 +39,16 @@ export const SuggestCard = memo(function SuggestCard({
   by: string;
 }) {
   const t = useT();
-  const isHost = useSlice('ui.chat_room_suggest', (s) => s?.isHost ?? false);
-  const playing = useSlice('ui.chat_room_suggest', (s) => s?.playingUrn === track.urn);
+  const isHost = useSlice('ui.chat_room_suggest', (s) => s?.is_host ?? false);
+  const playing = useSlice('ui.chat_room_suggest', (s) => s?.playing_urn === track.urn);
   const queued = useSlice('ui.chat_room_suggest', (s) =>
-    Boolean(s?.queuedUrns.includes(track.urn)),
+    Boolean(s?.queued_urns.includes(track.urn)),
   );
   const queuing = useSlice('ui.chat_room_suggest', (s) =>
-    Boolean(s?.queuingUrns.includes(track.urn)),
+    Boolean(s?.queuing_urns.includes(track.urn)),
   );
   const added = event.role === 'admin' || event.role === 'owner' || queued;
-  const cover = imageProxyUrl(track.artworkUrl, 't200x200');
+  const cover = imageProxyUrl(track.artwork_url, 't200x200');
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
 
   return (

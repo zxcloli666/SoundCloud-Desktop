@@ -69,7 +69,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
   const playing = playState === 2;
-  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+  const cover = imageProxyUrl(item.cover_raw, 't200x200');
 
   const handlePlay = useCallback(() => {
     onPlay(index);
@@ -102,9 +102,9 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   const handleOpenAlbum = useCallback(
     (e?: MouseEvent) => {
       e?.stopPropagation();
-      if (item.albumId) navigate(`/album/${encodeURIComponent(item.albumId)}`);
+      if (item.album_id) navigate(`/album/${encodeURIComponent(item.album_id)}`);
     },
-    [item.albumId],
+    [item.album_id],
   );
 
   const handleContextMenu = useCallback(
@@ -156,7 +156,8 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   }, [onHover]);
 
   const releaseLabel = showReleaseDate
-    ? formatDateShort(item.releaseDate, lang) || (item.releaseYear ? String(item.releaseYear) : '')
+    ? formatDateShort(item.release_date, lang) ||
+      (item.release_year ? String(item.release_year) : '')
     : '';
   const cls = ['ui-crow', active && 'is-active', playing && 'is-playing'].filter(Boolean).join(' ');
 
@@ -177,10 +178,10 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         onMouseLeave={onHover ? handleLeave : undefined}
         className={cls}
       >
-        {showGenreBar && item.genreColor && (
+        {showGenreBar && item.genre_color && (
           <span
             className="ui-crow__bar"
-            style={{ background: item.genreColor, opacity: active ? 1 : 0.42 }}
+            style={{ background: item.genre_color, opacity: active ? 1 : 0.42 }}
             aria-hidden="true"
           />
         )}
@@ -241,8 +242,8 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
               data-ui="artist-name"
               onClick={() => {
                 const route =
-                  item.artistRoute ??
-                  (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+                  item.artist_route ??
+                  (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
                 if (route) navigate(route);
               }}
               className="ui-crow__artist"
@@ -259,7 +260,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         </div>
 
         <span className="ui-crow__rate">
-          <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
+          <TrackRating rating={item.rating} hasVideo={item.has_video} />
         </span>
 
         <span className="ui-crow__stat ui-crow__stat--plays">
@@ -282,14 +283,14 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
 
         <CollectionTrackActions
           urn={item.urn}
-          albumId={item.albumId}
+          albumId={item.album_id}
           showAddToPlaylist={showAddToPlaylist}
           onAddPlaylist={handleAddPlaylist}
           onOpenAlbum={handleOpenAlbum}
           onPlayNext={handlePlayNext}
         />
 
-        <span className="ui-crow__dur">{formatTime(item.durationMs / 1000)}</span>
+        <span className="ui-crow__dur">{formatTime(item.duration_ms / 1000)}</span>
 
         {onRemove && (
           <button

@@ -41,7 +41,7 @@ function tabLabelKey(id: UserTabId): MessageKey {
 }
 
 const FollowersTabCountLeaf = memo(function FollowersTabCountLeaf() {
-  const count = useSlice('ui.user_follow', (f) => f?.followersCount);
+  const count = useSlice('ui.user_follow', (f) => f?.followers_count);
   if (count == null) return null;
   return <span className="pp-dock__count">{formatCount(count)}</span>;
 });
@@ -160,7 +160,7 @@ const UserGate = memo(function UserGate() {
   const t = useT();
   const gate = useSlice('ui.user_hero', (h) => {
     if (h?.loaded) return 'ok';
-    if (h?.errorKind) return `kind:${h.errorKind}:${h.error ?? ''}`;
+    if (h?.error_kind) return `kind:${h.error_kind}:${h.error ?? ''}`;
     if (h?.error) return `kind:failed:${h.error}`;
     return 'loading';
   });
@@ -172,7 +172,7 @@ const UserGate = memo(function UserGate() {
     const sep = rest.indexOf(':');
     const kind = sep >= 0 ? rest.slice(0, sep) : rest;
     const detail = sep >= 0 ? rest.slice(sep + 1) : '';
-    if (kind === 'notFound') {
+    if (kind === 'not_found') {
       return (
         <div data-ui="error-state" className="usr-page__error">
           <Empty
@@ -198,7 +198,7 @@ const UserGate = memo(function UserGate() {
         </div>
       );
     }
-    if (kind === 'signedOut') {
+    if (kind === 'signed_out') {
       return (
         <div data-ui="error-state" className="usr-page__error">
           <Empty

@@ -59,24 +59,24 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
   selectionKey?: SelectionKey | null;
 }) {
   const t = useT();
-  const active = useSlice('player.now', (n) => n?.track === item.trackUrn);
-  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.trackUrn));
-  const select = useRowSelect(selectionKey, item.trackUrn);
-  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+  const active = useSlice('player.now', (n) => n?.track === item.track_urn);
+  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.track_urn));
+  const select = useRowSelect(selectionKey, item.track_urn);
+  const cover = imageProxyUrl(item.cover_raw, 't200x200');
   const time = useMemo(() => {
-    const d = new Date(item.playedAt);
+    const d = new Date(item.played_at);
     return Number.isNaN(d.getTime())
       ? ''
       : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }, [item.playedAt]);
+  }, [item.played_at]);
 
   const onPlay = useCallback(() => {
     void rpc('ui.library_play_track', {
       source: 'history',
-      urn: item.trackUrn,
-      rowId: item.id,
+      urn: item.track_urn,
+      row_id: item.id,
     }).catch(() => {});
-  }, [item.id, item.trackUrn]);
+  }, [item.id, item.track_urn]);
 
   return (
     <div
@@ -84,7 +84,7 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
       data-picked={select['data-picked']}
       onClickCapture={select.onClickCapture}
       onContextMenu={(e) =>
-        openTrackMenu(e, { urn: item.trackUrn, surface: 'library', selectionKey })
+        openTrackMenu(e, { urn: item.track_urn, surface: 'library', selectionKey })
       }
       className={active ? 'lib-hrow is-active' : 'lib-hrow'}
     >
@@ -117,7 +117,7 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
         <button
           type="button"
           data-ui="track-title"
-          onClick={() => navigate(`/track/${encodeURIComponent(item.trackUrn)}`)}
+          onClick={() => navigate(`/track/${encodeURIComponent(item.track_urn)}`)}
           className="lib-hrow__title"
         >
           {item.title}
@@ -127,8 +127,8 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
           data-ui="artist-name"
           onClick={() => {
             const route =
-              item.artistRoute ??
-              (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+              item.artist_route ??
+              (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
             if (route) navigate(route);
           }}
           className="lib-hrow__artist"
@@ -137,7 +137,7 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
         </button>
       </div>
 
-      <RowLikeLeaf urn={item.trackUrn} />
+      <RowLikeLeaf urn={item.track_urn} />
       <span className="lib-hrow__time">{time}</span>
     </div>
   );
@@ -147,7 +147,7 @@ export const HistoryTab = memo(function HistoryTab() {
   const t = useT();
   const lang = useLang();
   const entries = useSlice('ui.library_collection', (c) => c?.history ?? EMPTY_HISTORY);
-  const selectionKey = useSlice('ui.library_collection', (c) => c?.selectionKey ?? null);
+  const selectionKey = useSlice('ui.library_collection', (c) => c?.selection_key ?? null);
   const loading = useSlice('ui.library_collection', (c) => c?.loading ?? false);
   const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
@@ -161,7 +161,7 @@ export const HistoryTab = memo(function HistoryTab() {
     const out: HistRow[] = [];
     let current = '';
     for (const item of entries) {
-      const label = dateGroupLabel(item.playedAt, lang, today, yesterday);
+      const label = dateGroupLabel(item.played_at, lang, today, yesterday);
       if (label && label !== current) {
         current = label;
         out.push({ kind: 'header', key: `h:${label}`, label });

@@ -47,7 +47,7 @@ export function reportUiError(kind: DiagErrorKind, error: unknown, details: Repo
     kind,
     message: failure.message,
     stack: failure.stack ?? null,
-    componentStack: details.componentStack ?? null,
+    component_stack: details.componentStack ?? null,
     trace: details.trace ?? null,
     context: {
       route: `${location.pathname}${location.search}`,

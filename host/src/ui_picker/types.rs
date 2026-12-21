@@ -5,7 +5,7 @@ use ts_rs::TS;
 pub const UI_PLAYLIST_PICKER_KEY: &str = "ui.playlist_picker";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PickerPlaylistItem {
     pub urn: String,
     pub title: String,
@@ -18,7 +18,7 @@ pub struct PickerPlaylistItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlaylistPickerView {
     pub open: bool,
     pub track_urn: Option<String>,
@@ -35,26 +35,26 @@ pub struct PlaylistPickerView {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct PickerQueryArgs {
     pub query: String,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct PickerToggleArgs {
     pub playlist: String,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct PickerCreateArgs {
     pub title: String,
     pub sharing: Visibility,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct PickerPlaceArgs {
     pub place: PlaylistPlace,
 }

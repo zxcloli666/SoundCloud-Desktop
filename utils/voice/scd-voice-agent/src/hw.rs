@@ -27,15 +27,20 @@ pub enum VoiceModelFit {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceHardwareInfo {
+    #[serde(alias = "gpuName")]
     pub gpu_name: Option<String>,
     #[ts(type = "number")]
+    #[serde(alias = "vramBytes")]
     pub vram_bytes: u64,
     #[ts(type = "number")]
+    #[serde(alias = "ramBytes")]
     pub ram_bytes: u64,
+    #[serde(alias = "unifiedMemory")]
     pub unified_memory: bool,
     pub backend: VoiceGpuBackend,
+    #[serde(alias = "recommendedQwen")]
     pub recommended_qwen: VoiceModelId,
 }
 

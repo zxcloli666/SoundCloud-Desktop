@@ -29,7 +29,7 @@ export async function renderRecapCard(
     w,
     h,
     pad,
-    hue: data.archetype.accentHue || 20,
+    hue: data.archetype.accent_hue || 20,
     isWide: aspect === 'wide16x9',
     isPortrait4x5: aspect === 'portrait4x5',
     topY,
@@ -42,15 +42,15 @@ export async function renderRecapCard(
     await renderPassportCard(ctx, data, labels, layout, isCancelled);
     return;
   }
-  if (template === 'topFive') {
+  if (template === 'top_five') {
     await renderTopFiveCard(ctx, data, labels, layout, isCancelled);
     return;
   }
-  if (template === 'sonicMap') {
+  if (template === 'sonic_map') {
     await renderSonicMapCard(ctx, data, labels, layout, isCancelled);
     return;
   }
-  if (template === 'eraStrip') {
+  if (template === 'era_strip') {
     await renderEraStripCard(ctx, data, labels, layout, isCancelled);
     return;
   }

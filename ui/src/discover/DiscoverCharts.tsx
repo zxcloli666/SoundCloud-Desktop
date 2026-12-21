@@ -38,7 +38,7 @@ const ChartRow = memo(function ChartRow({
   const t = useT();
   const isCurrent = item.playing;
   const isPlaying = isCurrent && deckPlaying;
-  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+  const cover = imageProxyUrl(item.cover_raw, 't200x200');
 
   const onPlay = useCallback(() => {
     void rpc('ui.discover_charts_play', { index }).catch(() => {});
@@ -66,14 +66,14 @@ const ChartRow = memo(function ChartRow({
 
   let deltaText = '·';
   let deltaClass = 'at-ch-delta is-flat';
-  if (item.isNew) {
+  if (item.is_new) {
     deltaText = t('discChartsNew');
     deltaClass = 'at-ch-delta is-new';
-  } else if (item.rankDelta !== null && item.rankDelta > 0) {
-    deltaText = `+${item.rankDelta}`;
+  } else if (item.rank_delta !== null && item.rank_delta > 0) {
+    deltaText = `+${item.rank_delta}`;
     deltaClass = 'at-ch-delta is-up';
-  } else if (item.rankDelta !== null && item.rankDelta < 0) {
-    deltaText = `${item.rankDelta}`;
+  } else if (item.rank_delta !== null && item.rank_delta < 0) {
+    deltaText = `${item.rank_delta}`;
     deltaClass = 'at-ch-delta is-down';
   }
 
@@ -123,14 +123,14 @@ const ChartRow = memo(function ChartRow({
           <span className="at-ch-track-title">{item.title}</span>
           {item.explicit && <span className="at-ch-exp">E</span>}
         </div>
-        {item.artistRoute ? (
+        {item.artist_route ? (
           <button
             type="button"
             data-ui="artist-name"
             className="at-ch-artist at-ch-artist--link"
             onClick={(e) => {
               e.stopPropagation();
-              navigate(item.artistRoute as string);
+              navigate(item.artist_route as string);
             }}
           >
             {item.artist}
@@ -143,9 +143,9 @@ const ChartRow = memo(function ChartRow({
       <div className="at-ch-meta">
         <span className="at-ch-listeners" title={t('discChartsListeners')}>
           <UsersIcon size={11} />
-          <span>{item.uniqueListeners}</span>
+          <span>{item.unique_listeners}</span>
         </span>
-        <span className="at-ch-dur">{formatTime(item.durationMs / 1000)}</span>
+        <span className="at-ch-dur">{formatTime(item.duration_ms / 1000)}</span>
         <TrackHeartButton
           urn={item.urn}
           size={13}

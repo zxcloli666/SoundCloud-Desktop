@@ -9,7 +9,7 @@ import { UploadStatus } from './UploadStatus';
 export const UploadTrackDialog = memo(function UploadTrackDialog() {
   const t = useT();
   const open = useSlice('ui.upload_dialog', (d) => d?.open ?? false);
-  const activeId = useSlice('ui.upload_dialog', (d) => d?.activeId ?? null);
+  const activeId = useSlice('ui.upload_dialog', (d) => d?.active_id ?? null);
 
   const close = useCallback(() => {
     void rpc('ui.set_upload_open', { open: false }).catch(() => {});

@@ -11,9 +11,9 @@ export const COVER_TYPES = 'image/jpeg,image/png,image/webp';
 
 function coverErrorKey(problem: CoverChange['problem']): MessageKey {
   switch (problem) {
-    case 'tooSmall':
+    case 'too_small':
       return 'plCoverTooSmall';
-    case 'tooLarge':
+    case 'too_large':
       return 'plCoverTooLarge';
     case 'unsupported':
       return 'plCoverUnsupported';
@@ -78,8 +78,8 @@ export const CoverBadge = memo(function CoverBadge({
   const t = useT();
   if (change.phase === 'failed') {
     const isImgErr =
-      change.problem === 'tooSmall' ||
-      change.problem === 'tooLarge' ||
+      change.problem === 'too_small' ||
+      change.problem === 'too_large' ||
       change.problem === 'unsupported' ||
       change.problem === 'unreadable';
     return (

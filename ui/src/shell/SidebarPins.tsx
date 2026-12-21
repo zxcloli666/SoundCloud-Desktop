@@ -149,8 +149,8 @@ export const SidebarPins = memo(function SidebarPins({
   const pins = useSlice(
     'ui.layouts',
     (l): PinsView => ({
-      playlists: l?.pinnedPlaylists ?? [],
-      artists: l?.pinnedArtists ?? [],
+      playlists: l?.pinned_playlists ?? [],
+      artists: l?.pinned_artists ?? [],
     }),
     samePins,
   );
@@ -185,7 +185,7 @@ export const SidebarPins = memo(function SidebarPins({
         })}
 
         {pins.playlists.map((pl) => {
-          const cover = imageProxyUrl(pl.artworkUrl, 't200x200');
+          const cover = imageProxyUrl(pl.artwork_url, 't200x200');
           return (
             <QuickRow
               key={pl.urn}
@@ -236,7 +236,7 @@ export const SidebarPins = memo(function SidebarPins({
             onUnpin={() =>
               void rpc('settings.desktop_unpin_artist', { id: artist.id }).catch(() => {})
             }
-            icon={<Avatar src={artist.avatarUrl} alt={artist.name} size={20} />}
+            icon={<Avatar src={artist.avatar_url} alt={artist.name} size={20} />}
           />
         ))}
       </div>

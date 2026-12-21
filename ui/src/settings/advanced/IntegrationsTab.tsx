@@ -32,7 +32,7 @@ const ImportCard = memo(function ImportCard() {
 const ImportSyncCard = memo(function ImportSyncCard() {
   const t = useT();
   const entries = useSlice('import.sync', (s) => s?.entries ?? EMPTY_SYNC);
-  const ymConnected = useSlice('import.sync', (s) => s?.ymConnected ?? false);
+  const ymConnected = useSlice('import.sync', (s) => s?.ym_connected ?? false);
   const premium = useSlice('import.sync', (s) => s?.premium ?? false);
 
   useEffect(() => {

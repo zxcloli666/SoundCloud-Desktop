@@ -32,7 +32,7 @@ const USE_KEYS: Record<VoiceCreditUse, MessageKey> = {
 
 const CreditRow = memo(function CreditRow({ credit }: { credit: VoiceCredit }) {
   const t = useT();
-  const useText = t(USE_KEYS[credit.useKind]);
+  const useText = t(USE_KEYS[credit.use_kind]);
   return (
     <button
       type="button"

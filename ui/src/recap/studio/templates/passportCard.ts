@@ -77,8 +77,8 @@ function renderPassportWide(
   }
   cy += 18;
 
-  if (data.totals.topListenerPct != null) {
-    drawPill(ctx, labels.topListenerBadge(data.totals.topListenerPct), rightX, cy, {
+  if (data.totals.top_listener_pct != null) {
+    drawPill(ctx, labels.topListenerBadge(data.totals.top_listener_pct), rightX, cy, {
       font: `700 24px ${SANS}`,
       height: 48,
     });
@@ -103,8 +103,8 @@ function renderPassportWide(
     22,
     [
       [labels.plays, data.totals.plays.toLocaleString()],
-      [labels.tracks, data.totals.uniqueTracks.toLocaleString()],
-      [labels.artists, data.totals.uniqueArtists.toLocaleString()],
+      [labels.tracks, data.totals.unique_tracks.toLocaleString()],
+      [labels.artists, data.totals.unique_artists.toLocaleString()],
     ],
     false,
     40,
@@ -116,8 +116,8 @@ function renderPassportWide(
 
   const cardH = Math.min(138, bottomY - cy);
   const halfW = (rightW - 18) / 2;
-  if (data.topArtists[0]) {
-    const ar = data.topArtists[0];
+  if (data.top_artists[0]) {
+    const ar = data.top_artists[0];
     drawHighlightCard(ctx, {
       x: rightX,
       y: cy,
@@ -138,12 +138,12 @@ function renderPassportWide(
       img: avatar,
       label: labels.topArtist,
       name: ar.name,
-      topListenerPct: ar.topListenerPct,
+      topListenerPct: ar.top_listener_pct,
       topPctLabel: labels.topPctLabel,
     });
   }
-  if (data.topTracks[0]) {
-    const tr = data.topTracks[0];
+  if (data.top_tracks[0]) {
+    const tr = data.top_tracks[0];
     drawHighlightCard(ctx, {
       x: rightX + halfW + 18,
       y: cy,
@@ -164,7 +164,7 @@ function renderPassportWide(
       img: cover,
       label: labels.topTrack,
       name: tr.title,
-      topListenerPct: tr.topListenerPct,
+      topListenerPct: tr.top_listener_pct,
       topPctLabel: labels.topPctLabel,
     });
   }
@@ -241,8 +241,8 @@ function renderPassportPortrait(
   ctx.restore();
   cy += isPortrait4x5 ? 16 : 26;
 
-  if (data.totals.topListenerPct != null) {
-    drawPill(ctx, labels.topListenerBadge(data.totals.topListenerPct), w / 2, cy, {
+  if (data.totals.top_listener_pct != null) {
+    drawPill(ctx, labels.topListenerBadge(data.totals.top_listener_pct), w / 2, cy, {
       font: `700 ${isPortrait4x5 ? 22 : 25}px ${SANS}`,
       height: isPortrait4x5 ? 46 : 52,
       align: 'center',
@@ -274,8 +274,8 @@ function renderPassportPortrait(
     24,
     [
       [labels.plays, data.totals.plays.toLocaleString()],
-      [labels.tracks, data.totals.uniqueTracks.toLocaleString()],
-      [labels.artists, data.totals.uniqueArtists.toLocaleString()],
+      [labels.tracks, data.totals.unique_tracks.toLocaleString()],
+      [labels.artists, data.totals.unique_artists.toLocaleString()],
     ],
     true,
     isPortrait4x5 ? 36 : 44,
@@ -290,8 +290,8 @@ function renderPassportPortrait(
     const halfW = (contentW - 20) / 2;
     const thumb = Math.min(isPortrait4x5 ? 92 : 116, cardH - 36);
     const tw = halfW - thumb - 52;
-    if (data.topArtists[0]) {
-      const ar = data.topArtists[0];
+    if (data.top_artists[0]) {
+      const ar = data.top_artists[0];
       drawHighlightCard(ctx, {
         x: pad,
         y: cy,
@@ -312,12 +312,12 @@ function renderPassportPortrait(
         img: avatar,
         label: labels.topArtist,
         name: ar.name,
-        topListenerPct: ar.topListenerPct,
+        topListenerPct: ar.top_listener_pct,
         topPctLabel: labels.topPctLabel,
       });
     }
-    if (data.topTracks[0]) {
-      const tr = data.topTracks[0];
+    if (data.top_tracks[0]) {
+      const tr = data.top_tracks[0];
       drawHighlightCard(ctx, {
         x: pad + halfW + 20,
         y: cy,
@@ -338,7 +338,7 @@ function renderPassportPortrait(
         img: cover,
         label: labels.topTrack,
         name: tr.title,
-        topListenerPct: tr.topListenerPct,
+        topListenerPct: tr.top_listener_pct,
         topPctLabel: labels.topPctLabel,
       });
     }
@@ -353,8 +353,8 @@ export async function renderPassportCard(
   isCancelled?: () => boolean,
 ): Promise<void> {
   const [cover, avatar] = await Promise.all([
-    loadImage(data.topTracks[0]?.artworkUrl),
-    loadImage(data.topArtists[0]?.avatarUrl),
+    loadImage(data.top_tracks[0]?.artwork_url),
+    loadImage(data.top_artists[0]?.avatar_url),
   ]);
   if (isCancelled?.()) return;
 

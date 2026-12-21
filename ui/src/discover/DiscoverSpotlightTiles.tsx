@@ -29,13 +29,13 @@ export const SpotlightAlbumTile = memo(function SpotlightAlbumTile({
   lazy: boolean;
 }) {
   const t = useT();
-  const cover = imageProxyUrl(album.coverRaw, 't500x500');
+  const cover = imageProxyUrl(album.cover_raw, 't500x500');
   const active = useSlice(
     'player.queue',
     (q) => q?.context?.kind === 'album' && q.context.id === album.id,
   );
   const playing = useSlice('player.now', (n) => Boolean(active && n?.playing));
-  const badge = [t(KIND_KEY[album.kind]), album.releaseYear].filter(Boolean).join(' · ');
+  const badge = [t(KIND_KEY[album.kind]), album.release_year].filter(Boolean).join(' · ');
 
   const onPlay = useCallback(
     (e: React.MouseEvent) => {
@@ -87,7 +87,7 @@ export const SpotlightAlbumTile = memo(function SpotlightAlbumTile({
         <div className="st-spot-copy">
           <div className="st-spot-title">{album.title}</div>
           <div className="st-cov-sub">
-            {album.artistName} · {t('discTracksCount', { count: album.trackCount })}
+            {album.artist_name} · {t('discTracksCount', { count: album.track_count })}
           </div>
         </div>
         <button
@@ -113,8 +113,8 @@ export const SpotlightArtistTile = memo(function SpotlightArtistTile({
   lazy: boolean;
 }) {
   const t = useT();
-  const avatar = imageProxyUrl(artist.avatarRaw, 't300x300');
-  const ring = artist.auraOrbs;
+  const avatar = imageProxyUrl(artist.avatar_raw, 't300x300');
+  const ring = artist.aura_orbs;
   const ringStyle = ring
     ? ({
         '--aura-1': ring[0],
@@ -164,7 +164,7 @@ export const SpotlightArtistTile = memo(function SpotlightArtistTile({
       </div>
       <div className="st-spot-ar-name">{artist.name}</div>
       <div className="st-spot-ar-meta">
-        {t('discPerMonth', { count: formatCount(artist.monthlyListeners) })}
+        {t('discPerMonth', { count: formatCount(artist.monthly_listeners) })}
         {artist.star ? ' · STAR' : ''}
       </div>
       <button

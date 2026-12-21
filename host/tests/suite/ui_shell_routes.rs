@@ -166,7 +166,7 @@ async fn offline_only_shell_gates_boot_routes_to_offline_and_settings() {
         async move {
             store
                 .get(sc_auth::SLICE_KEY)
-                .is_some_and(|s| s.value["loggedIn"] == false)
+                .is_some_and(|s| s.value["logged_in"] == false)
         }
     })
     .await;
@@ -184,7 +184,7 @@ async fn offline_only_shell_gates_boot_routes_to_offline_and_settings() {
         async move {
             store
                 .get(sc_api::HOSTS_KEY)
-                .is_some_and(|s| s.value["offlineBypass"] == true)
+                .is_some_and(|s| s.value["offline_bypass"] == true)
         }
     })
     .await;
@@ -217,7 +217,7 @@ async fn index_route_boot_resolves_startup_page_setting() {
         async move {
             store
                 .get(sc_auth::SLICE_KEY)
-                .is_some_and(|s| s.value["loggedIn"] == true)
+                .is_some_and(|s| s.value["logged_in"] == true)
         }
     })
     .await;
@@ -235,7 +235,7 @@ async fn index_route_boot_resolves_startup_page_setting() {
             &base,
             &cookie,
             "settings.desktop_patch",
-            json!({ "startupPage": page }),
+            json!({ "startup_page": page }),
         )
         .await;
         eventually("startupPage applied", || {
@@ -243,7 +243,7 @@ async fn index_route_boot_resolves_startup_page_setting() {
             async move {
                 store
                     .get(scd_settings::SLICE_KEY)
-                    .is_some_and(|s| s.value["startupPage"] == page)
+                    .is_some_and(|s| s.value["startup_page"] == page)
             }
         })
         .await;

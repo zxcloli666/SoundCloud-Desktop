@@ -20,7 +20,7 @@ export const AccountChip = memo(function AccountChip({
   }
   return (
     <div data-ui="mobile-link-account" className="ml-account">
-      <Avatar src={account.avatarUrl} alt={account.username} size={32} />
+      <Avatar src={account.avatar_url} alt={account.username} size={32} />
       <div className="ml-account__meta">
         <p className="ml-account__kicker">{t('mlAccount')}</p>
         <p className="ml-account__name">{account.username}</p>

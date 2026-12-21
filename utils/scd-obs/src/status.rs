@@ -11,7 +11,7 @@ pub enum ObsError {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ObsStatus {
     pub running: bool,
     pub port: u16,

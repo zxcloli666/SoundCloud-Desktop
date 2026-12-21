@@ -256,12 +256,12 @@ impl Tool for LyricsAlignTool {
             if entry.get("status").and_then(Value::as_str) == Some("synced") {
                 return Ok(Some((fail("already_synced"), args)));
             }
-            if entry.get("alignRequesting").and_then(Value::as_bool) == Some(true)
-                || entry.get("alignStatus").and_then(Value::as_str) == Some("queued")
+            if entry.get("align_requesting").and_then(Value::as_bool) == Some(true)
+                || entry.get("align_status").and_then(Value::as_str) == Some("queued")
             {
                 return Ok(Some((tool_ok(ok_with(json!({ "queued": true }))), args)));
             }
-            if entry.get("alignStatus").and_then(Value::as_str) == Some("unavailable")
+            if entry.get("align_status").and_then(Value::as_str) == Some("unavailable")
                 || entry.get("status").and_then(Value::as_str) == Some("none")
             {
                 return Ok(Some((fail("unavailable"), args)));

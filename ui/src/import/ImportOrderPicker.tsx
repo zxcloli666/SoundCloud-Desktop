@@ -15,7 +15,7 @@ export const ImportOrderPicker = memo(function ImportOrderPicker({
   disabled: boolean;
 }) {
   const t = useT();
-  const order = useSlice('settings.core', (s) => s?.ymImportOrder ?? 'newest');
+  const order = useSlice('settings.core', (s) => s?.ym_import_order ?? 'newest');
 
   return (
     <div className="imp-order">
@@ -29,7 +29,7 @@ export const ImportOrderPicker = memo(function ImportOrderPicker({
               role="radio"
               aria-checked={order === value}
               disabled={disabled}
-              onClick={() => void rpc('settings.patch', { ymImportOrder: value }).catch(() => {})}
+              onClick={() => void rpc('settings.patch', { ym_import_order: value }).catch(() => {})}
               className={order === value ? 'imp-seg__opt is-on' : 'imp-seg__opt'}
             >
               {t(label)}

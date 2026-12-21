@@ -5,7 +5,7 @@ pub const UI_IMPORT_PLAYLISTS_KEY: &str = "ui.import_playlists";
 pub const UI_UPLOAD_DIALOG_KEY: &str = "ui.upload_dialog";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ImportPlaylistOption {
     pub urn: String,
     pub title: String,
@@ -14,14 +14,14 @@ pub struct ImportPlaylistOption {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ImportPlaylistsView {
     pub loading: bool,
     pub items: Vec<ImportPlaylistOption>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UploadDialogView {
     pub open: bool,
     pub active_id: Option<String>,

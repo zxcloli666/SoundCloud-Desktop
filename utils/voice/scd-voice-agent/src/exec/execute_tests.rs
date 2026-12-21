@@ -128,13 +128,13 @@ fn every_intent_reaches_its_method() {
             "play_wave",
             None,
             "library.play",
-            json!({"key": {"list": "homeWave"}}),
+            json!({"key": {"list": "home_wave"}}),
         ),
         (
             "play_similar",
             None,
             "library.play",
-            json!({"key": {"list": "similarWave", "urn": "soundcloud:tracks:1"}}),
+            json!({"key": {"list": "similar_wave", "urn": "soundcloud:tracks:1"}}),
         ),
     ];
     for (intent, number, method, args) in table {

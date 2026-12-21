@@ -13,7 +13,7 @@ pub const UI_HOME_ARCHIVE_KEY: &str = "ui.home_archive";
 pub const UI_HOME_ACTIVITY_KEY: &str = "ui.home_activity";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum HomeBlock {
     River,
     Activity,
@@ -26,7 +26,7 @@ pub enum HomeBlock {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeStationEntry {
     pub id: ClusterId,
     pub hidden: bool,
@@ -34,7 +34,7 @@ pub struct HomeStationEntry {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeLayoutView {
     pub blocks: Vec<HomeBlock>,
     pub all_stations: Vec<HomeStationEntry>,
@@ -43,7 +43,7 @@ pub struct HomeLayoutView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeWaveRow {
     pub urn: String,
     pub artist_id: Option<String>,
@@ -58,7 +58,7 @@ pub struct HomeWaveRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeWaveView {
     pub stations: Vec<ClusterId>,
     pub active: ClusterId,
@@ -86,7 +86,7 @@ impl Default for HomeWaveView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeUpNextItem {
     pub urn: String,
     #[ts(type = "number")]
@@ -102,13 +102,13 @@ pub struct HomeUpNextItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeUpNextView {
     pub items: Vec<HomeUpNextItem>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum HomeShelfItemKind {
     Track,
     Release,
@@ -117,7 +117,7 @@ pub enum HomeShelfItemKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeShelfItem {
     pub key: String,
     pub urn: String,
@@ -136,7 +136,7 @@ pub struct HomeShelfItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeShelfView {
     pub tab: HomeShelfTab,
     pub open: bool,
@@ -170,14 +170,14 @@ impl Default for HomeShelfView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeMomentsView {
     pub urns: Vec<String>,
     pub loading: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeReleasesView {
     pub urns: Vec<String>,
     pub heard: Vec<String>,
@@ -189,7 +189,7 @@ pub struct HomeReleasesView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeArchiveShelf {
     pub urns: Vec<String>,
     pub loading: bool,
@@ -197,7 +197,7 @@ pub struct HomeArchiveShelf {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeArchiveView {
     pub superlikes: HomeArchiveShelf,
     pub likes: HomeArchiveShelf,
@@ -211,7 +211,7 @@ pub struct HomeMountArgs {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct HomePlayStationRowArgs {
     pub station: ClusterId,
     pub urn: String,
@@ -221,7 +221,7 @@ pub struct HomePlayStationRowArgs {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum HomeShelfKind {
     Liked,
     Superliked,
@@ -233,7 +233,7 @@ pub enum HomeShelfKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeActivityItem {
     #[serde(alias = "user_urn")]
     pub user_urn: String,
@@ -262,20 +262,20 @@ pub struct HomeActivityItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HomeActivityView {
     pub items: Vec<HomeActivityItem>,
     pub loading: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct HomePlayActivityArgs {
     pub track_urn: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct HomePlayShelfArgs {
     pub shelf: HomeShelfKind,
     #[serde(default)]
@@ -284,7 +284,7 @@ pub struct HomePlayShelfArgs {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct HomeShelfArgs {
     pub shelf: HomeShelfKind,
 }

@@ -26,7 +26,7 @@ export const ChatGate = memo(function ChatGate({
   const t = useT();
   const gate = useSlice('ui.chat_shell', (s) => s?.gate ?? 'loading');
   const phase = useSlice('ui.chat_shell', (s) => s?.phase ?? 'off');
-  const limit = useSlice('ui.chat_shell', (s) => s?.deviceLimit ?? null);
+  const limit = useSlice('ui.chat_shell', (s) => s?.device_limit ?? null);
 
   if (gate === 'keychain') {
     return (

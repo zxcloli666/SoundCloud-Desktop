@@ -31,18 +31,18 @@ const PrivacyCards = memo(function PrivacyCards({ settings }: { settings: ChatSe
   }) => {
     void rpc('chat.settings_put', {
       patch: {
-        dmPolicy: next.dmPolicy ?? null,
-        readReceipts: next.readReceipts ?? null,
+        dm_policy: next.dmPolicy ?? null,
+        read_receipts: next.readReceipts ?? null,
         typing: next.typing ?? null,
-        presenceShare: next.presenceShare ?? null,
+        presence_share: next.presenceShare ?? null,
       },
     }).catch(() => {});
   };
 
   const hintKey =
-    settings.dmPolicy === 'following'
+    settings.dm_policy === 'following'
       ? 'chSetWhoHintFollowing'
-      : settings.dmPolicy === 'nobody'
+      : settings.dm_policy === 'nobody'
         ? 'chSetWhoHintNobody'
         : 'chSetWhoHintEveryone';
 
@@ -50,7 +50,7 @@ const PrivacyCards = memo(function PrivacyCards({ settings }: { settings: ChatSe
     <>
       <SettingsCard title={t('chSetWhoTitle')} icon={<MessageCircleIcon size={17} />}>
         <SettingsSegmented<DmPolicy>
-          value={settings.dmPolicy}
+          value={settings.dm_policy}
           options={[
             { id: 'everyone', label: t('chSetWhoEveryone') },
             { id: 'following', label: t('chSetWhoFollowing') },
@@ -74,7 +74,7 @@ const PrivacyCards = memo(function PrivacyCards({ settings }: { settings: ChatSe
           desc={t('chSetVisPresenceHint')}
         >
           <Switch
-            checked={settings.presenceShare}
+            checked={settings.presence_share}
             label={t('chSetVisPresence')}
             onChange={(presenceShare) => patch({ presenceShare })}
           />
@@ -88,7 +88,7 @@ const PrivacyCards = memo(function PrivacyCards({ settings }: { settings: ChatSe
           }
         >
           <Switch
-            checked={settings.readReceipts}
+            checked={settings.read_receipts}
             label={t('chSetVisReceipts')}
             onChange={(readReceipts) => patch({ readReceipts })}
           />
@@ -119,8 +119,8 @@ const ChatNotifyCard = memo(function ChatNotifyCard() {
     enabled: true,
     preview: 'full' as PreviewMode,
     sound: true,
-    inAppSound: false,
-    streamMode: false,
+    in_app_sound: false,
+    stream_mode: false,
   };
 
   const set = (next: Partial<typeof prefs>) => {
@@ -158,9 +158,9 @@ const ChatNotifyCard = memo(function ChatNotifyCard() {
         </SettingsRow>
         <SettingsRow title={t('chSetNotifStream')} desc={t('chSetNotifStreamHint')}>
           <Switch
-            checked={prefs.streamMode}
+            checked={prefs.stream_mode}
             label={t('chSetNotifStream')}
-            onChange={(streamMode) => set({ streamMode })}
+            onChange={(stream_mode) => set({ stream_mode })}
           />
         </SettingsRow>
         <SettingsRow title={t('chSetNotifSound')}>
@@ -178,9 +178,9 @@ const ChatNotifyCard = memo(function ChatNotifyCard() {
         >
           <SettingsRow title={t('chSetNotifInAppSound')} desc={t('chSetNotifInAppSoundHint')}>
             <Switch
-              checked={prefs.inAppSound}
+              checked={prefs.in_app_sound}
               label={t('chSetNotifInAppSound')}
-              onChange={(inAppSound) => set({ inAppSound })}
+              onChange={(in_app_sound) => set({ in_app_sound })}
             />
           </SettingsRow>
         </div>
@@ -191,7 +191,7 @@ const ChatNotifyCard = memo(function ChatNotifyCard() {
 
 export const ChatSettings = memo(function ChatSettings() {
   const t = useT();
-  const shown = useSlice('ui.chat_shell', (s) => s?.settingsShown ?? false);
+  const shown = useSlice('ui.chat_shell', (s) => s?.settings_shown ?? false);
   const ready = useSlice('ui.chat_shell', (s) => s?.phase === 'ready');
   const settings = useSlice('chat.settings', (s) => s);
 

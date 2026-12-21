@@ -63,9 +63,9 @@ export const LanguageCard = memo(function LanguageCard() {
 const AutostartRows = memo(function AutostartRows() {
   const t = useT();
   const enabled = useSlice('autostart.state', (s) => s?.enabled ?? false);
-  const startMinimized = useSlice('autostart.state', (s) => s?.startMinimized ?? false);
-  const trayAvailable = useSlice('autostart.state', (s) => s?.trayAvailable ?? true);
-  const saving = useSlice('ui.settings_actions', (a) => a?.autostartSaving ?? false);
+  const startMinimized = useSlice('autostart.state', (s) => s?.start_minimized ?? false);
+  const trayAvailable = useSlice('autostart.state', (s) => s?.tray_available ?? true);
+  const saving = useSlice('ui.settings_actions', (a) => a?.autostart_saving ?? false);
 
   const toggleEnabled = (next: boolean) => {
     if (saving) return;
@@ -77,7 +77,7 @@ const AutostartRows = memo(function AutostartRows() {
 
   const toggleMinimized = (next: boolean) => {
     if (saving) return;
-    void rpc('ui.settings_set_autostart_minimized', { startMinimized: next }).catch(() => {});
+    void rpc('ui.settings_set_autostart_minimized', { start_minimized: next }).catch(() => {});
   };
 
   return (
@@ -112,7 +112,7 @@ const AutostartRows = memo(function AutostartRows() {
 
 export const StartupCard = memo(function StartupCard() {
   const t = useT();
-  const page = useSlice('settings.desktop', (s) => s?.startupPage ?? 'home');
+  const page = useSlice('settings.desktop', (s) => s?.startup_page ?? 'home');
   const options: ReadonlyArray<{ id: StartupPage; label: string }> = [
     { id: 'home', label: t('stStartupHome') },
     { id: 'search', label: t('stStartupSearch') },
@@ -129,7 +129,7 @@ export const StartupCard = memo(function StartupCard() {
           value={page}
           options={options}
           onChange={(next) =>
-            void rpc('settings.desktop_patch', { startupPage: next }).catch(() => {})
+            void rpc('settings.desktop_patch', { startup_page: next }).catch(() => {})
           }
         />
       }
@@ -141,7 +141,7 @@ export const StartupCard = memo(function StartupCard() {
 
 export const CloseButtonCard = memo(function CloseButtonCard() {
   const t = useT();
-  const closeAction = useSlice('settings.desktop', (s) => s?.closeAction ?? 'tray');
+  const closeAction = useSlice('settings.desktop', (s) => s?.close_action ?? 'tray');
   const trayAvailable = useSlice('tray.status', (s) => s?.available ?? true);
   const active: CloseAction = trayAvailable ? closeAction : 'quit';
   const options: ReadonlyArray<{ id: CloseAction; label: string; disabled?: boolean }> = [
@@ -165,7 +165,7 @@ export const CloseButtonCard = memo(function CloseButtonCard() {
           value={active}
           options={options}
           onChange={(next) =>
-            void rpc('settings.desktop_patch', { closeAction: next }).catch(() => {})
+            void rpc('settings.desktop_patch', { close_action: next }).catch(() => {})
           }
         />
       }
@@ -184,13 +184,13 @@ export const CloseButtonCard = memo(function CloseButtonCard() {
 
 const ErrorToastsRow = memo(function ErrorToastsRow() {
   const t = useT();
-  const checked = useSlice('settings.core', (s) => s?.showErrorToasts ?? true);
+  const checked = useSlice('settings.core', (s) => s?.show_error_toasts ?? true);
   return (
     <SettingsRow title={t('stShowErrorToasts')} desc={t('stShowErrorToastsDesc')}>
       <Switch
         checked={checked}
         label={t('stShowErrorToasts')}
-        onChange={(next) => void rpc('settings.patch', { showErrorToasts: next }).catch(() => {})}
+        onChange={(next) => void rpc('settings.patch', { show_error_toasts: next }).catch(() => {})}
       />
     </SettingsRow>
   );
@@ -198,7 +198,7 @@ const ErrorToastsRow = memo(function ErrorToastsRow() {
 
 const ReleaseNotifsRow = memo(function ReleaseNotifsRow() {
   const t = useT();
-  const checked = useSlice('settings.core', (s) => s?.releaseNotifications ?? true);
+  const checked = useSlice('settings.core', (s) => s?.release_notifications ?? true);
   const isPremium = useSlice('auth.session', (s) => s?.premium ?? false);
   return (
     <SettingsRow
@@ -215,7 +215,7 @@ const ReleaseNotifsRow = memo(function ReleaseNotifsRow() {
           checked={checked}
           label={t('stReleaseNotifs')}
           onChange={(next) =>
-            void rpc('settings.patch', { releaseNotifications: next }).catch(() => {})
+            void rpc('settings.patch', { release_notifications: next }).catch(() => {})
           }
         />
       ) : (
@@ -226,7 +226,7 @@ const ReleaseNotifsRow = memo(function ReleaseNotifsRow() {
 });
 
 const ShareActivityRow = memo(function ShareActivityRow() {
-  const checked = useSlice('settings.desktop', (s) => s?.shareListeningActivity ?? true);
+  const checked = useSlice('settings.desktop', (s) => s?.share_listening_activity ?? true);
   return (
     <SettingsRow
       title="Показывать мою активность"
@@ -236,7 +236,7 @@ const ShareActivityRow = memo(function ShareActivityRow() {
         checked={checked}
         label="Показывать мою активность"
         onChange={(next) =>
-          void rpc('settings.desktop_patch', { shareListeningActivity: next })
+          void rpc('settings.desktop_patch', { share_listening_activity: next })
             .then(() => rpc('ui.home_refresh_activity'))
             .catch(() => {})
         }

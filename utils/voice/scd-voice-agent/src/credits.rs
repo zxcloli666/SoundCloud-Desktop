@@ -30,7 +30,7 @@ pub enum VoiceCreditUse {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceCredit {
     pub id: String,
     pub name: String,

@@ -92,13 +92,13 @@ fn every_player_tool_dispatches_exact_rpc_and_args_and_pushes_undo() {
             "play_wave",
             json!({}),
             "library.play",
-            json!({ "key": { "list": "homeWave" } }),
+            json!({ "key": { "list": "home_wave" } }),
         ),
         (
             "play_similar",
             json!({}),
             "library.play",
-            json!({ "key": { "list": "similarWave", "urn": "soundcloud:tracks:9" } }),
+            json!({ "key": { "list": "similar_wave", "urn": "soundcloud:tracks:9" } }),
         ),
     ];
 

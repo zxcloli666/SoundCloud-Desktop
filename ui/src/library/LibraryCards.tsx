@@ -53,10 +53,10 @@ export const LibraryTrackCard = memo(function LibraryTrackCard({
 }) {
   const active = useSlice('player.now', (n) => n?.track === item.urn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
-  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const cover = imageProxyUrl(item.cover_raw, 't300x300');
 
   const artistRoute =
-    item.artistRoute ?? (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+    item.artist_route ?? (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
 
   const onOpen = useCallback(() => {
     void rpc('ui.library_play_track', { source, urn: item.urn }).catch(() => {});
@@ -85,7 +85,7 @@ export const LibraryTrackCard = memo(function LibraryTrackCard({
       onTitleClick={onTitleClick}
       onSubtitleClick={artistRoute ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library' })}
-      bottomLeft={<TrackRating rating={item.rating} hasVideo={item.hasVideo} onArt />}
+      bottomLeft={<TrackRating rating={item.rating} hasVideo={item.has_video} onArt />}
       action={
         <RowLikeLeaf urn={item.urn} fixedLiked={fixedLiked} fixedSuperliked={fixedSuperliked} />
       }
@@ -101,7 +101,7 @@ export const LibraryPlaylistCard = memo(function LibraryPlaylistCard({
   rail?: boolean;
 }) {
   const t = useT();
-  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const cover = imageProxyUrl(item.cover_raw, 't300x300');
   const active = useSlice(
     'player.queue',
     (q) => q?.context?.kind === 'playlist' && q.context.id === item.urn,
@@ -120,7 +120,7 @@ export const LibraryPlaylistCard = memo(function LibraryPlaylistCard({
     [item.urn],
   );
 
-  const kindLabel = item.releaseKind ? t(KIND_LABELS[item.releaseKind]) : null;
+  const kindLabel = item.release_kind ? t(KIND_LABELS[item.release_kind]) : null;
   const owner = item.owner || t('libUnknownArtist');
 
   return (
@@ -159,10 +159,10 @@ export const LibraryPlaylistCard = memo(function LibraryPlaylistCard({
         ) : undefined
       }
       bottomRight={
-        item.trackCount != null ? (
+        item.track_count != null ? (
           <span data-scheme="dark" className="lib-pl-badge">
             <ListMusicIcon size={11} />
-            {item.trackCount}
+            {item.track_count}
           </span>
         ) : undefined
       }
@@ -190,7 +190,7 @@ export const LibraryArtistCard = memo(function LibraryArtistCard({
   rail?: boolean;
 }) {
   const t = useT();
-  const cover = imageProxyUrl(item.avatarRaw, 't300x300');
+  const cover = imageProxyUrl(item.avatar_raw, 't300x300');
   const subtitle =
     item.followers != null ? t('homeFollowers', { value: formatCount(item.followers) }) : undefined;
 
@@ -253,10 +253,10 @@ export const LibraryLocalCard = memo(function LibraryLocalCard({
 }) {
   const active = useSlice('player.now', (n) => n?.track === item.urn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
-  const cover = imageProxyUrl(item.coverRaw, 't300x300');
+  const cover = imageProxyUrl(item.cover_raw, 't300x300');
 
   const onOpen = useCallback(() => {
-    void rpc('ui.library_play_track', { source: 'hubLocal', urn: item.urn }).catch(() => {});
+    void rpc('ui.library_play_track', { source: 'hub_local', urn: item.urn }).catch(() => {});
   }, [item.urn]);
 
   return (

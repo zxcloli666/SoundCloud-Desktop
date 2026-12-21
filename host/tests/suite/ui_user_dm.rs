@@ -51,7 +51,7 @@ async fn other_user_dm_shortcut_starts_direct_chat_conversation() {
         .rpc(
             &cookie,
             "ui.chat_start_direct",
-            json!({ "userId": format!("soundcloud:users:{PEER}") }),
+            json!({ "user_id": format!("soundcloud:users:{PEER}") }),
         )
         .await;
     assert_eq!(conv_id, json!(dm_id.to_string()));

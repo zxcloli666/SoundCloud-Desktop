@@ -57,7 +57,7 @@ export const PlacementEditor = memo(function PlacementEditor({
   }, [layout]);
 
   const zones = SURFACE_ZONES[surface];
-  const allZones = layout?.allZones;
+  const allZones = layout?.all_zones;
 
   const place = (id: string, zone: Zone, before?: string) => {
     void rpc('ui.appearance_layout_place', { scope: surface, id, zone, before }).catch(() => {});

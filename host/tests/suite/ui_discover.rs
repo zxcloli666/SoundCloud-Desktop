@@ -45,26 +45,26 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         .await;
 
     let atlas = wait_slice(&fixture, "atlas", UI_DISCOVER_ATLAS_KEY, |v| {
-        v["albumsCount"] == 3400
-            && v["canPlayWave"] == true
+        v["albums_count"] == 3400
+            && v["can_play_wave"] == true
             && v["nodes"]
                 .as_array()
-                .is_some_and(|n| n.len() >= 8 && n.iter().any(|x| x["inTaste"] == true))
+                .is_some_and(|n| n.len() >= 8 && n.iter().any(|x| x["in_taste"] == true))
     })
     .await;
-    assert_eq!(atlas["artistsCount"], 1200);
+    assert_eq!(atlas["artists_count"], 1200);
     let nodes = atlas["nodes"].as_array().unwrap();
     let amb = nodes.iter().find(|n| n["key"] == "ambient").unwrap();
     let house = nodes.iter().find(|n| n["key"] == "house").unwrap();
     let tech = nodes.iter().find(|n| n["key"] == "techno").unwrap();
-    assert_eq!(amb["inTaste"], true);
-    assert_eq!(tech["inTaste"], false);
+    assert_eq!(amb["in_taste"], true);
+    assert_eq!(tech["in_taste"], false);
     assert!(amb["y"].as_f64().unwrap() < tech["y"].as_f64().unwrap());
     assert!(amb["x"].as_f64().unwrap() < tech["x"].as_f64().unwrap());
-    assert!(amb["sizePx"].as_u64().unwrap() >= 52);
-    assert!(amb["sizePx"].as_u64().unwrap() > house["sizePx"].as_u64().unwrap());
-    assert!(house["sizePx"].as_u64().unwrap() > tech["sizePx"].as_u64().unwrap());
-    assert_eq!(tech["sizePx"].as_u64().unwrap(), 22);
+    assert!(amb["size_px"].as_u64().unwrap() >= 52);
+    assert!(amb["size_px"].as_u64().unwrap() > house["size_px"].as_u64().unwrap());
+    assert!(house["size_px"].as_u64().unwrap() > tech["size_px"].as_u64().unwrap());
+    assert_eq!(tech["size_px"].as_u64().unwrap(), 22);
 
     fixture
         .rpc(
@@ -78,7 +78,7 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
     })
     .await;
     assert_eq!(narrow["nodes"].as_array().unwrap().len(), nodes.len());
-    assert_eq!(narrow["activeGenre"], atlas["activeGenre"]);
+    assert_eq!(narrow["active_genre"], atlas["active_genre"]);
     fixture
         .rpc(
             &cookie,
@@ -88,10 +88,10 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         .await;
 
     let terr = wait_slice(&fixture, "territory", UI_DISCOVER_TERRITORY_KEY, |v| {
-        v["genreKey"] == "ambient" && v["items"].as_array().is_some_and(|a| a.len() == 4)
+        v["genre_key"] == "ambient" && v["items"].as_array().is_some_and(|a| a.len() == 4)
     })
     .await;
-    assert_eq!(terr["inTaste"], true);
+    assert_eq!(terr["in_taste"], true);
 
     let atlas_ver_before_play = fixture
         .host
@@ -144,7 +144,7 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         )
         .await;
     wait_slice(&fixture, "vibe territory", UI_DISCOVER_TERRITORY_KEY, |v| {
-        v["genreKey"] == "techno" && v["items"].as_array().is_some_and(|a| !a.is_empty())
+        v["genre_key"] == "techno" && v["items"].as_array().is_some_and(|a| !a.is_empty())
     })
     .await;
     assert_eq!(
@@ -184,7 +184,7 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         v["tracks"].as_array().is_some_and(|a| a.len() == 2)
     })
     .await;
-    assert_eq!(stations["activeTab"], "freshDrops");
+    assert_eq!(stations["active_tab"], "fresh_drops");
 
     fixture
         .rpc(
@@ -194,11 +194,11 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         )
         .await;
     let spot = wait_slice(&fixture, "spotlight", UI_DISCOVER_STATIONS_KEY, |v| {
-        v["activeTab"] == "spotlight" && v["spotlight"].as_array().is_some_and(|a| a.len() == 2)
+        v["active_tab"] == "spotlight" && v["spotlight"].as_array().is_some_and(|a| a.len() == 2)
     })
     .await;
     assert_eq!(spot["spotlight"][1]["artist"]["star"], true);
-    assert!(spot["spotlight"][1]["artist"]["auraOrbs"].is_array());
+    assert!(spot["spotlight"][1]["artist"]["aura_orbs"].is_array());
 
     assert_eq!(
         fixture
@@ -267,7 +267,7 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
     assert_eq!(q_wave["context"]["kind"], "wave");
 
     let album_feed = wait_slice(&fixture, "album feed", UI_DISCOVER_CATALOG_KEY, |v| {
-        v["albumMode"] == "feed"
+        v["album_mode"] == "feed"
             && v["feed"]["today"]["items"]
                 .as_array()
                 .is_some_and(|a| !a.is_empty())
@@ -276,11 +276,11 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
     assert_eq!(album_feed["feed"]["personalized"], true);
     assert_eq!(album_feed["feed"]["today"]["items"][0]["id"], "al-1");
     assert_eq!(
-        album_feed["feed"]["today"]["items"][0]["releaseDate"],
+        album_feed["feed"]["today"]["items"][0]["release_date"],
         "2026-12-14"
     );
     assert_eq!(album_feed["feed"]["week"]["items"][0]["id"], "al-2");
-    assert_eq!(album_feed["feed"]["forYou"]["items"][0]["id"], "al-3");
+    assert_eq!(album_feed["feed"]["for_you"]["items"][0]["id"], "al-3");
 
     fixture
         .rpc(
@@ -290,10 +290,10 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         )
         .await;
     let album_cat = wait_slice(&fixture, "album catalog", UI_DISCOVER_CATALOG_KEY, |v| {
-        v["albumMode"] == "catalog" && v["yearBuckets"].as_array().is_some_and(|a| !a.is_empty())
+        v["album_mode"] == "catalog" && v["year_buckets"].as_array().is_some_and(|a| !a.is_empty())
     })
     .await;
-    assert_eq!(album_cat["yearBuckets"][0]["year"], 2026);
+    assert_eq!(album_cat["year_buckets"][0]["year"], 2026);
 
     fixture
         .rpc(
@@ -310,7 +310,7 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         )
         .await;
     let back_to_feed = wait_slice(&fixture, "back to feed", UI_DISCOVER_CATALOG_KEY, |v| {
-        v["albumMode"] == "feed" && v["query"] == ""
+        v["album_mode"] == "feed" && v["query"] == ""
     })
     .await;
     assert_eq!(back_to_feed["feed"]["today"]["items"][0]["id"], "al-1");
@@ -326,7 +326,7 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         )
         .await;
     let catalog = wait_slice(&fixture, "artists", UI_DISCOVER_CATALOG_KEY, |v| {
-        v["artistSort"] == "taste" && v["artists"].as_array().is_some_and(|a| !a.is_empty())
+        v["artist_sort"] == "taste" && v["artists"].as_array().is_some_and(|a| !a.is_empty())
     })
     .await;
     assert_eq!(catalog["artists"][0]["name"], "Vespera");
@@ -335,17 +335,17 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         v["items"].as_array().is_some_and(|a| a.len() == 2)
     })
     .await;
-    assert_eq!(charts["computedAt"], "2026-12-21T00:00:00Z");
+    assert_eq!(charts["computed_at"], "2026-12-21T00:00:00Z");
     assert_eq!(charts["items"][0]["rank"], 1);
-    assert_eq!(charts["items"][0]["prevRank"], 3);
-    assert_eq!(charts["items"][0]["rankDelta"], 2);
-    assert_eq!(charts["items"][0]["isNew"], false);
-    assert_eq!(charts["items"][0]["uniqueListeners"], 142);
-    assert_eq!(charts["items"][0]["cappedPlays"], 510);
+    assert_eq!(charts["items"][0]["prev_rank"], 3);
+    assert_eq!(charts["items"][0]["rank_delta"], 2);
+    assert_eq!(charts["items"][0]["is_new"], false);
+    assert_eq!(charts["items"][0]["unique_listeners"], 142);
+    assert_eq!(charts["items"][0]["capped_plays"], 510);
     assert_eq!(charts["items"][1]["rank"], 2);
-    assert_eq!(charts["items"][1]["prevRank"], Value::Null);
-    assert_eq!(charts["items"][1]["isNew"], true);
-    assert_eq!(charts["items"][1]["uniqueListeners"], 87);
+    assert_eq!(charts["items"][1]["prev_rank"], Value::Null);
+    assert_eq!(charts["items"][1]["is_new"], true);
+    assert_eq!(charts["items"][1]["unique_listeners"], 87);
 
     let surprise = fixture
         .rpc(&cookie, "ui.discover_surprise", json!(null))

@@ -8,7 +8,7 @@ const ERROR_TEXT: Record<Trouble, { title: MessageKey; body?: MessageKey }> = {
   timeout: { title: 'searchErrTimeout' },
   busy: { title: 'searchErrBusy' },
   soundcloud: { title: 'searchScUnavailableTitle', body: 'searchScUnavailableBody' },
-  scBusy: { title: 'searchScBusyTitle', body: 'searchScBusyBody' },
+  sc_busy: { title: 'searchScBusyTitle', body: 'searchScBusyBody' },
   vibe: { title: 'searchVibeUnavailableTitle', body: 'searchVibeUnavailableBody' },
   offline: { title: 'searchErrOffline' },
   failed: { title: 'searchErrFailed' },

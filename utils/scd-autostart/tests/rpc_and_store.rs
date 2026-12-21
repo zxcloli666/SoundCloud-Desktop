@@ -13,12 +13,12 @@ async fn call(app: &sc_app::App, method: &str, args: Value) -> Result<AutostartS
 }
 
 #[tokio::test]
-async fn defaults_and_slice_use_camel_case() {
+async fn defaults_and_slice_use_snake_case() {
     let (_dir, app, handle) = test_app();
     let raw = app.dispatch("autostart.get", Value::Null).await.unwrap();
     assert_eq!(raw["enabled"], false);
-    assert_eq!(raw["startMinimized"], false);
-    assert_eq!(raw["trayAvailable"], false);
+    assert_eq!(raw["start_minimized"], false);
+    assert_eq!(raw["tray_available"], false);
     let shown = handle.set_tray_available(true);
     assert!(shown.start_minimized);
     let raw = app.dispatch("autostart.get", Value::Null).await.unwrap();
@@ -133,7 +133,7 @@ async fn rpc_rejects_unknown_fields() {
     let err = call(
         &app,
         "autostart.set_minimized",
-        json!({ "start_minimized": false }),
+        json!({ "start_minimized": false, "bogus": 1 }),
     )
     .await
     .unwrap_err();

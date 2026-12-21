@@ -26,7 +26,7 @@ import './TrackActionRail.css';
 
 const TrackPlayPill = memo(function TrackPlayPill() {
   const t = useT();
-  const isPlaying = useSlice('ui.track_play', (p) => p?.isPlaying ?? false);
+  const isPlaying = useSlice('ui.track_play', (p) => p?.is_playing ?? false);
 
   return (
     <button
@@ -48,7 +48,7 @@ const TrackLikeChips = memo(function TrackLikeChips() {
   const like = useSlice('ui.track_like', (v) => v);
   const liked = like?.liked ?? false;
   const superliked = like?.superliked ?? false;
-  const count = like?.likesCount;
+  const count = like?.likes_count;
 
   return (
     <>
@@ -99,8 +99,8 @@ const TrackLyricsToggle = memo(function TrackLyricsToggle() {
 
 const TrackSaveButtons = memo(function TrackSaveButtons({ urn }: { urn: string }) {
   const t = useT();
-  const inPlaylist = useSlice('ui.track_like', (v) => v?.inPlaylist ?? false);
-  const savedOffline = useSlice('ui.track_like', (v) => v?.savedOffline ?? false);
+  const inPlaylist = useSlice('ui.track_like', (v) => v?.in_playlist ?? false);
+  const savedOffline = useSlice('ui.track_like', (v) => v?.saved_offline ?? false);
 
   return (
     <>
@@ -165,7 +165,7 @@ export const TrackActionRail = memo(function TrackActionRail({
   }, []);
 
   const onCopy = useCallback(() => {
-    const link = hero.permalinkUrl;
+    const link = hero.permalink_url;
     if (!link) return;
     navigator.clipboard
       ?.writeText(link)
@@ -175,7 +175,7 @@ export const TrackActionRail = memo(function TrackActionRail({
         timerRef.current = window.setTimeout(() => setCopied(false), 1600);
       })
       .catch(() => {});
-  }, [hero.permalinkUrl]);
+  }, [hero.permalink_url]);
 
   const urn = hero.urn ?? '';
   const isPrivate = hero.sharing === 'private';
@@ -190,7 +190,7 @@ export const TrackActionRail = memo(function TrackActionRail({
         <MomentReactionButton />
         <span className="tr-rail__sep" aria-hidden="true" />
         <TrackSaveButtons urn={urn} />
-        {hero.permalinkUrl && (
+        {hero.permalink_url && (
           <button
             type="button"
             title={copied ? t('copied') : t('copyLink')}
@@ -201,7 +201,7 @@ export const TrackActionRail = memo(function TrackActionRail({
             {copied ? <CheckIcon size={14} /> : <LinkIcon size={14} />}
           </button>
         )}
-        {hero.isOwner && (
+        {hero.is_owner && (
           <>
             <span className="tr-rail__sep" aria-hidden="true" />
             <button

@@ -13,11 +13,11 @@ import {
 
 export const BackdropRow = memo(function BackdropRow({ convId }: { convId: string }) {
   const t = useT();
-  const row = useSlice(`ui_chat_backdrop:${convId}`, (b) => b?.infoRow);
+  const row = useSlice(`ui_chat_backdrop:${convId}`, (b) => b?.info_row);
   const [brokenTile, setBrokenTile] = useState<string | null>(null);
   if (!row?.visible) return null;
 
-  const preset = backdropPresetOf(row.presetId);
+  const preset = backdropPresetOf(row.preset_id);
   const showPreset = Boolean(preset && brokenTile !== preset.tile);
   const closed = row.access === 'role' || row.access === 'pending';
 
@@ -38,7 +38,7 @@ export const BackdropRow = memo(function BackdropRow({ convId }: { convId: strin
       <span className={closed ? 'ch-bg-info-row__label is-closed' : 'ch-bg-info-row__label'}>
         {t('chBgTitle')}
       </span>
-      {row.hasBackdrop && (
+      {row.has_backdrop && (
         <span className="ch-bg-info-row__swatch">
           {showPreset && preset && (
             <img

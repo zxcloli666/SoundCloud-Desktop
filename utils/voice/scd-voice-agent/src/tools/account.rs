@@ -21,9 +21,10 @@ impl Args for GoPlusArgs {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 struct MobileSlice {
     loaded: bool,
+    #[serde(alias = "uqOptIn")]
     uq_opt_in: bool,
     uq: String,
 }

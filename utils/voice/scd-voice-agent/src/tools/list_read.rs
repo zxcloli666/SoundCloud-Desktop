@@ -13,7 +13,7 @@ pub(crate) fn load_list_items(port: &dyn Port, key: Value, want: usize) -> Optio
             .and_then(Value::as_bool)
             .unwrap_or(true);
         let has_err = value.get("error").is_some_and(|e| !e.is_null());
-        let updated = value.get("updatedAt").and_then(Value::as_u64).unwrap_or(0) > 0;
+        let updated = value.get("updated_at").and_then(Value::as_u64).unwrap_or(0) > 0;
         let has_items = value
             .get("items")
             .and_then(Value::as_array)
@@ -38,7 +38,7 @@ pub(crate) fn load_list_items(port: &dyn Port, key: Value, want: usize) -> Optio
         }
         let next = port.wait_slice(&slice_key, &|value| {
             let loading_more = value
-                .get("loadingMore")
+                .get("loading_more")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
             let now_len = value
@@ -93,7 +93,7 @@ pub(crate) fn track_entry(port: &dyn Port, urn: &str, n: usize) -> Listed {
 pub(crate) fn history_entry(port: &dyn Port, id: &str, n: usize) -> Option<(String, Listed)> {
     let slice = port.slice(&format!("history:{id}"))?;
     let urn = slice
-        .get("trackUrn")
+        .get("track_urn")
         .and_then(Value::as_str)
         .filter(|urn| !urn.is_empty())?
         .to_owned();
@@ -103,7 +103,7 @@ pub(crate) fn history_entry(port: &dyn Port, id: &str, n: usize) -> Option<(Stri
         .unwrap_or_default()
         .to_owned();
     let artist = slice
-        .get("artistName")
+        .get("artist_name")
         .and_then(Value::as_str)
         .unwrap_or_default()
         .to_owned();

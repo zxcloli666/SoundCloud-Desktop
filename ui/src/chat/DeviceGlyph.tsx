@@ -143,7 +143,7 @@ export const DeviceFacts = memo(function DeviceFacts({
         {time}
       </span>
       <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-        {t('chDevVersion', { version: device.appVersion })}
+        {t('chDevVersion', { version: device.app_version })}
       </span>
     </div>
   );

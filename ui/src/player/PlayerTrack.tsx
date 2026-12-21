@@ -12,12 +12,12 @@ function sameTrackView(a: PlayerTrackView | undefined, b: PlayerTrackView | unde
   if (!a || !b) return false;
   return (
     a.urn === b.urn &&
-    a.isLocal === b.isLocal &&
+    a.is_local === b.is_local &&
     a.title === b.title &&
     a.artist === b.artist &&
-    a.coverRaw === b.coverRaw &&
-    a.primaryArtistId === b.primaryArtistId &&
-    a.userUrn === b.userUrn
+    a.cover_raw === b.cover_raw &&
+    a.primary_artist_id === b.primary_artist_id &&
+    a.user_urn === b.user_urn
   );
 }
 
@@ -42,12 +42,12 @@ export const PlayerTrack = memo(function PlayerTrack() {
   }
 
   const title = view.title || t('nothingPlaying');
-  const cover = imageProxyUrl(view.coverRaw);
-  const trackTo = view.isLocal ? '/offline' : `/track/${encodeURIComponent(urn)}`;
-  const artistTo = view.primaryArtistId
-    ? `/artist/${encodeURIComponent(view.primaryArtistId)}`
-    : view.userUrn
-      ? `/user/${encodeURIComponent(view.userUrn)}`
+  const cover = imageProxyUrl(view.cover_raw);
+  const trackTo = view.is_local ? '/offline' : `/track/${encodeURIComponent(urn)}`;
+  const artistTo = view.primary_artist_id
+    ? `/artist/${encodeURIComponent(view.primary_artist_id)}`
+    : view.user_urn
+      ? `/user/${encodeURIComponent(view.user_urn)}`
       : null;
 
   return (

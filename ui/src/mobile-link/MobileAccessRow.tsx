@@ -28,7 +28,7 @@ export const MobileAccessRow = memo(function MobileAccessRow() {
   const loaded = useSlice('link.mobile', (s) => s?.loaded ?? false);
   const available = useSlice('link.mobile', (s) => s?.available ?? false);
   const linked = useSlice('link.mobile', (s) => s?.linked ?? false);
-  const relinkRequired = useSlice('link.mobile', (s) => s?.relinkRequired ?? false);
+  const relinkRequired = useSlice('link.mobile', (s) => s?.relink_required ?? false);
   const busy = useSlice('link.mobile', (s) => s?.busy ?? false);
   const running = useSlice('link.phone', (s) =>
     Boolean(

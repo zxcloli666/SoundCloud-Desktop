@@ -84,8 +84,8 @@ export const SuperlikesTab = memo(function SuperlikesTab() {
   const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
   const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');
   const orderable = useSlice('ui.library_collection', (c) => c?.orderable ?? false);
-  const selectionKey = useSlice('ui.library_collection', (c) => c?.selectionKey ?? null);
-  const quota = useSlice('ui.library_collection', (c) => c?.superlikeQuota ?? null);
+  const selectionKey = useSlice('ui.library_collection', (c) => c?.selection_key ?? null);
+  const quota = useSlice('ui.library_collection', (c) => c?.superlike_quota ?? null);
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
   const draggingRef = useRef<string | null>(null);
 

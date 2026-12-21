@@ -5,12 +5,12 @@ import { imageProxyUrl, SafeImg } from '../ui';
 
 export const NowShared = memo(function NowShared() {
   const t = useT();
-  const hostName = useSlice('ui.together_track', (s) => s?.hostName ?? '');
-  const isHost = useSlice('ui.together_track', (s) => s?.isHost ?? false);
+  const hostName = useSlice('ui.together_track', (s) => s?.host_name ?? '');
+  const isHost = useSlice('ui.together_track', (s) => s?.is_host ?? false);
   const status = useSlice('ui.together_track', (s) => s?.status ?? 'idle');
   const title = useSlice('ui.together_track', (s) => s?.title ?? null);
   const artist = useSlice('ui.together_track', (s) => s?.artist ?? null);
-  const coverRaw = useSlice('ui.together_track', (s) => s?.coverRaw ?? null);
+  const coverRaw = useSlice('ui.together_track', (s) => s?.cover_raw ?? null);
 
   const caption = isHost ? t('tgFriendsHear') : t('tgHostPlays', { name: hostName });
   const cover = imageProxyUrl(coverRaw, 't200x200');

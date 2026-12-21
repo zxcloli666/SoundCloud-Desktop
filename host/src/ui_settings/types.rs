@@ -23,7 +23,7 @@ pub enum SettingsSearchKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SettingsSearchHit {
     pub id: String,
     pub kind: SettingsSearchKind,
@@ -39,7 +39,7 @@ pub struct SettingsSearchHit {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SettingsSearchView {
     pub query: String,
     pub results: Vec<SettingsSearchHit>,
@@ -47,7 +47,7 @@ pub struct SettingsSearchView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SettingsTranscodeView {
     pub ffmpeg: String,
     pub incoming: u32,
@@ -60,7 +60,7 @@ pub struct SettingsTranscodeView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SettingsStorageView {
     #[ts(type = "number")]
     pub audio_bytes: u64,
@@ -77,7 +77,7 @@ pub struct SettingsStorageView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SettingsMountArgs {
     pub active: bool,
     #[serde(default)]
@@ -85,7 +85,7 @@ pub struct SettingsMountArgs {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SettingsSearchArgs {
     pub query: String,
     #[serde(default)]

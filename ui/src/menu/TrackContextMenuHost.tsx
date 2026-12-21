@@ -46,29 +46,29 @@ function renderIcon(icon: MenuIcon, active: boolean): ReactNode {
   switch (icon) {
     case 'play':
       return <PlayIcon size={14} />;
-    case 'listStart':
+    case 'list_start':
       return <ListStartIcon size={14} />;
-    case 'listEnd':
+    case 'list_end':
       return <ListEndIcon size={14} />;
-    case 'listX':
+    case 'list_x':
       return <ListXIcon size={14} />;
-    case 'listChecks':
+    case 'list_checks':
       return <ListChecksIcon size={14} />;
     case 'heart':
       return <HeartIcon size={14} filled={active} />;
     case 'star':
       return <StarIcon size={14} filled={active} />;
-    case 'playlistAdd':
+    case 'playlist_add':
       return <PlaylistAddIcon size={14} />;
-    case 'hardDrive':
+    case 'hard_drive':
       return <HardDriveIcon size={14} />;
     case 'download':
       return <DownloadIcon size={14} />;
     case 'image':
       return <ImageIcon size={14} />;
-    case 'arrowUp':
+    case 'arrow_up':
       return <ArrowUpToLineIcon size={14} />;
-    case 'arrowDown':
+    case 'arrow_down':
       return <ArrowDownToLineIcon size={14} />;
     case 'trash':
       return <TrashIcon size={14} />;
@@ -103,22 +103,25 @@ async function runItem(id: string) {
     if (outcome.navigate) {
       navigate(outcome.navigate);
     }
-    if (outcome.copyText && outcome.copyKind) {
+    if (outcome.copy_text && outcome.copy_kind) {
       let ok = false;
       try {
-        await navigator.clipboard.writeText(outcome.copyText);
+        await navigator.clipboard.writeText(outcome.copy_text);
         ok = true;
       } catch {
         ok = false;
       }
-      void rpc('ui.menu_copy_done', { kind: outcome.copyKind, ok }).catch(() => {});
+      void rpc('ui.menu_copy_done', { kind: outcome.copy_kind, ok }).catch(() => {});
     }
   } catch {}
 }
 
 const ContextMenuRow = memo(function ContextMenuRow({ item }: { item: ContextMenuItem }) {
   const t = useT();
-  const label = t(item.labelKey as MessageKey, item.labelArg ? { name: item.labelArg } : undefined);
+  const label = t(
+    item.label_key as MessageKey,
+    item.label_arg ? { name: item.label_arg } : undefined,
+  );
   const cls = ['ui-menu__item', item.active && 'is-active', item.danger && 'is-danger']
     .filter(Boolean)
     .join(' ');
@@ -142,7 +145,7 @@ const ContextMenuRow = memo(function ContextMenuRow({ item }: { item: ContextMen
 
 const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: ContextMenuView }) {
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const cover = imageProxyUrl(menu.header.coverRaw, 't200x200');
+  const cover = imageProxyUrl(menu.header.cover_raw, 't200x200');
 
   useLayoutEffect(() => {
     const el = menuRef.current;

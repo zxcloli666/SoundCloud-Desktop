@@ -88,12 +88,12 @@ async fn cover_colors_reach_the_theme_accent_through_the_host() {
         }
     };
     assert_eq!(
-        current["coverUrl"],
+        current["cover_url"],
         "https://i1.sndcdn.com/artworks-000-t200x200.jpg"
     );
     assert_eq!(current["cover"]["accent"], expected.as_str());
     assert_eq!(
-        current["sceneUrl"],
+        current["scene_url"],
         "https://i1.sndcdn.com/artworks-000-t500x500.jpg"
     );
     assert!(current["scene"].is_object(), "{current}");
@@ -104,7 +104,7 @@ async fn cover_colors_reach_the_theme_accent_through_the_host() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "coverAccent": true }),
+            json!({ "cover_accent": true }),
         )
         .await;
     eventually("cover accent applied", || async {
@@ -116,7 +116,7 @@ async fn cover_colors_reach_the_theme_accent_through_the_host() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "coverAccent": false }),
+            json!({ "cover_accent": false }),
         )
         .await;
     eventually("plain accent back", || async {

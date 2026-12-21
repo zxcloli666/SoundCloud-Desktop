@@ -83,7 +83,7 @@ export const LocalTrackList = memo(function LocalTrackList({
         urn.startsWith('local:tracks:') ? urn.slice('local:tracks:'.length) : urn,
       );
       if (playlistId) {
-        void rpc('local.playlist_reorder', { id: playlistId, trackIds: ids }).catch(() => {});
+        void rpc('local.playlist_reorder', { id: playlistId, track_ids: ids }).catch(() => {});
       } else {
         void rpc('local.reorder', { ids }).catch(() => {});
       }

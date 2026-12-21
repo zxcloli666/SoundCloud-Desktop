@@ -20,9 +20,9 @@ const DOCS_ERRORS = {
 export const HelpCard = memo(function HelpCard() {
   const t = useT();
   const lang = useLang();
-  const sending = useSlice('ui.settings_actions', (a) => a?.reportSending ?? false);
-  const report = useSlice('ui.settings_actions', (a) => a?.reportResult ?? null);
-  const failed = useSlice('ui.settings_actions', (a) => a?.reportFailed ?? false);
+  const sending = useSlice('ui.settings_actions', (a) => a?.report_sending ?? false);
+  const report = useSlice('ui.settings_actions', (a) => a?.report_result ?? null);
+  const failed = useSlice('ui.settings_actions', (a) => a?.report_failed ?? false);
   const [copied, setCopied] = useState(false);
   const autoCopiedRef = useRef<string | null>(null);
 

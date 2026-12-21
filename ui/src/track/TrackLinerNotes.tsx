@@ -22,7 +22,7 @@ function creditLabel(kind: TrackCreditItem['kind']): MessageKey {
       return 'trReleased';
     case 'language':
       return 'trLanguage';
-    case 'fullLength':
+    case 'full_length':
       return 'trFullLength';
     case 'isrc':
       return 'trIsrc';
@@ -82,7 +82,7 @@ export const TrackLinerNotes = memo(function TrackLinerNotes() {
         <div className="tr-liner__desc-wrap">
           <h3 className="tr-kicker">{t('trDescription')}</h3>
           <p className={!expanded && descLong ? 'tr-liner__desc is-clamped' : 'tr-liner__desc'}>
-            <RichText parts={liner.descriptionParts} fallback={desc} onSeek={onSeek} />
+            <RichText parts={liner.description_parts} fallback={desc} onSeek={onSeek} />
           </p>
           {descLong && (
             <button type="button" className="tr-liner__more" onClick={() => setExpanded((v) => !v)}>
@@ -97,7 +97,7 @@ export const TrackLinerNotes = memo(function TrackLinerNotes() {
         <div className="tr-credits-grid">
           {liner.credits.map((item) => {
             const display =
-              item.kind === 'fullLength'
+              item.kind === 'full_length'
                 ? formatDurationLong(Number(item.value) || 0)
                 : item.kind === 'released' && item.value.includes('-')
                   ? formatDateShort(item.value, lang)

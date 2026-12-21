@@ -30,7 +30,7 @@ pub(crate) fn read_track(
         .unwrap_or(1.0);
     let quality_str = now.value.get("quality").and_then(Value::as_str);
     let source = now.value.get("source").and_then(Value::as_str);
-    let ab_loop = now.value.get("abLoop").and_then(|ab| {
+    let ab_loop = now.value.get("ab_loop").and_then(|ab| {
         let a = ab.get("a")?.as_f64()?;
         let b = ab.get("b").and_then(Value::as_f64);
         Some(AbLoop { a, b })
@@ -218,7 +218,7 @@ fn resolve_track(store: &Store, urn: &str) -> (String, String, Option<String>, f
             .unwrap_or(urn)
             .to_owned();
         let artist = v
-            .pointer("/display/artistLine")
+            .pointer("/display/artist_line")
             .and_then(Value::as_str)
             .map(str::trim)
             .filter(|s| !s.is_empty())
@@ -248,7 +248,7 @@ fn resolve_track(store: &Store, urn: &str) -> (String, String, Option<String>, f
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .or_else(|| {
-                v.get("fileName")?
+                v.get("file_name")?
                     .as_str()
                     .map(str::trim)
                     .filter(|s| !s.is_empty())
@@ -268,7 +268,7 @@ fn resolve_track(store: &Store, urn: &str) -> (String, String, Option<String>, f
             .filter(|s| !s.is_empty())
             .map(str::to_owned);
         let ms = v
-            .get("durationMs")
+            .get("duration_ms")
             .and_then(Value::as_f64)
             .or_else(|| track?.get("duration")?.as_f64())
             .unwrap_or(0.0);

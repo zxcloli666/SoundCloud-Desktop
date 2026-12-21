@@ -6,7 +6,7 @@ use ts_rs::TS;
 pub const UI_NICK_STYLES_KEY: &str = "ui.nick_styles";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct NickStyleView {
     #[serde(alias = "user_urn")]
     pub user_urn: String,
@@ -39,19 +39,19 @@ fn default_speed() -> i16 {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct NickStylesView {
     pub styles: BTreeMap<String, NickStyleView>,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct NickStylesFetchArgs {
     pub urns: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct NickStyleSaveArgs {
     pub font_kind: String,
     pub font_id: Option<String>,
@@ -63,7 +63,7 @@ pub struct NickStyleSaveArgs {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CustomFontMetaView {
     pub id: String,
     #[serde(alias = "owner_urn")]
@@ -80,14 +80,14 @@ pub struct CustomFontMetaView {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CustomFontUploadArgs {
     pub name: String,
     pub data_base64: String,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CustomFontDeleteArgs {
     pub id: String,
 }

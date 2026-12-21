@@ -98,7 +98,7 @@ async fn css_assets_and_fonts_http_routes_serve_files_and_reject_bad_paths() {
     assert_eq!(traversal_asset.status(), StatusCode::BAD_REQUEST);
 
     let font = fixture.rpc(&cookie, "themes.font_pick", json!({})).await;
-    let font_url = font["customUrl"].as_str().unwrap();
+    let font_url = font["custom_url"].as_str().unwrap();
     assert_eq!(font_url, "/m/fonts/Nice-Font.woff2");
 
     let ok_font = fixture

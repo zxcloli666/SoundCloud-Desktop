@@ -10,7 +10,7 @@ use serde_json::{Map, Value};
 use super::Trigger;
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 struct SyncBucketIn {
     #[serde(default)]
     kind: String,
@@ -21,7 +21,7 @@ struct SyncBucketIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 struct SyncStatusIn {
     #[serde(default)]
     pending_count: u32,
@@ -34,7 +34,7 @@ struct SyncStatusIn {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 struct SyncViewIn {
     #[serde(default)]
     status: Option<SyncStatusIn>,

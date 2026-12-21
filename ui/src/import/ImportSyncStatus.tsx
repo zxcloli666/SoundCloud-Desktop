@@ -29,7 +29,7 @@ export const ImportSyncStatus = memo(function ImportSyncStatus({
     );
   }
 
-  if (entry.needsReconnect || entry.error === 'ym_token_invalid') {
+  if (entry.needs_reconnect || entry.error === 'ym_token_invalid') {
     return (
       <div className="imp-sync-errbox">
         <p className="imp-sync-err">{t('impSyncNeedsReconnect')}</p>
@@ -54,7 +54,7 @@ export const ImportSyncStatus = memo(function ImportSyncStatus({
       ) : failed ? (
         <span className="imp-sync-err">{t(ERR_KEY[failed] ?? 'impErrUnknown')}</span>
       ) : (
-        <span>{t('impSyncLast', { when: agoOf(entry.lastAt, lang) })}</span>
+        <span>{t('impSyncLast', { when: agoOf(entry.last_at, lang) })}</span>
       )}
       {entry.fresh > 0 && (
         <span className="imp-sync-fresh">{t('impSyncNew', { count: entry.fresh })}</span>

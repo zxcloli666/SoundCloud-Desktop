@@ -17,7 +17,7 @@ use crate::ui_shell::{ToastTone, push_toast};
 pub const UI_SUPERLIKE_LIMIT_KEY: &str = "ui.superlike_limit";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct SuperlikeSlotItem {
     pub urn: String,
@@ -26,7 +26,7 @@ pub struct SuperlikeSlotItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 #[ts(optional_fields = nullable)]
 pub struct SuperlikeLimitView {
     pub open: bool,
@@ -40,7 +40,7 @@ pub struct SuperlikeLimitView {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SuperlikeLimitPickArgs {
     pub from_urn: String,
 }

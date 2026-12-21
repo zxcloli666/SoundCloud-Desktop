@@ -50,24 +50,24 @@ export const ReportBackdrop = memo(function ReportBackdrop({
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [comment, setComment] = useState('');
 
-  if (view.reportPhase === 'sent' || view.reportPhase === 'changed') {
+  if (view.report_phase === 'sent' || view.report_phase === 'changed') {
     return (
       <div className="ch-bg-report-done">
         <span className="ch-bg-report-done__ico">
           <CircleCheckIcon size={22} />
         </span>
         <h2 className="ch-bg-picker__title">
-          {t(view.reportPhase === 'sent' ? 'chBgReportSent' : 'chBgReportChanged')}
+          {t(view.report_phase === 'sent' ? 'chBgReportSent' : 'chBgReportChanged')}
         </h2>
         <div className="ch-bg-report-done__acts">
-          {view.reportPhase === 'sent' && !view.reportHidden && view.conversationId && (
+          {view.report_phase === 'sent' && !view.report_hidden && view.conversation_id && (
             <Button
               variant="default"
               size="md"
               icon={<EyeOffIcon size={14} />}
               onClick={() => {
                 void rpc('ui.chat_backdrop_hide', {
-                  conv: view.conversationId!,
+                  conv: view.conversation_id!,
                   hidden: true,
                 }).catch(() => {});
                 onClose();
@@ -85,9 +85,9 @@ export const ReportBackdrop = memo(function ReportBackdrop({
   }
 
   const errKey: MessageKey =
-    view.reportError === 'request_limit'
+    view.report_error === 'request_limit'
       ? 'chBgErrorsRequestLimit'
-      : view.reportError === 'offline'
+      : view.report_error === 'offline'
         ? 'chBgErrorsOffline'
         : 'chBgReportFailed';
 
@@ -137,7 +137,7 @@ export const ReportBackdrop = memo(function ReportBackdrop({
         className="ch-bg-comment"
       />
 
-      {view.reportPhase === 'failed' && (
+      {view.report_phase === 'failed' && (
         <p role="alert" className="ch-bg-report__err">
           <TriangleAlertIcon size={14} />
           <span>{t(errKey)}</span>
@@ -151,10 +151,10 @@ export const ReportBackdrop = memo(function ReportBackdrop({
         <Button
           variant="warn"
           size="md"
-          disabled={!reason || view.reportPhase === 'sending'}
+          disabled={!reason || view.report_phase === 'sending'}
           onClick={send}
         >
-          {t(view.reportPhase === 'failed' ? 'chBgRetry' : 'chBgReportSend')}
+          {t(view.report_phase === 'failed' ? 'chBgRetry' : 'chBgReportSend')}
         </Button>
       </div>
     </div>

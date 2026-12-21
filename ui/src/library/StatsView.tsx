@@ -133,8 +133,8 @@ const ActivityChart = memo(function ActivityChart({
               <strong className="lib-tip__val">
                 {t('libStatsPlaysCount', { count: hovered.plays.toLocaleString(lang) })}
               </strong>
-              {hovered.listenedMs > 0 && (
-                <span className="lib-tip__sub">· {formatHours(hovered.listenedMs)}</span>
+              {hovered.listened_ms > 0 && (
+                <span className="lib-tip__sub">· {formatHours(hovered.listened_ms)}</span>
               )}
             </span>
           </div>
@@ -161,8 +161,8 @@ const ActivityChart = memo(function ActivityChart({
 export const StatsView = memo(function StatsView() {
   const t = useT();
   const stats = useSlice('ui.library_collection', (c) => c?.stats ?? null);
-  const period = useSlice('ui.library_collection', (c) => c?.statsPeriod ?? 'month');
-  const placeholder = useSlice('ui.library_collection', (c) => c?.statsPlaceholder ?? false);
+  const period = useSlice('ui.library_collection', (c) => c?.stats_period ?? 'month');
+  const placeholder = useSlice('ui.library_collection', (c) => c?.stats_placeholder ?? false);
   const loading = useSlice('ui.library_collection', (c) => c?.loading ?? false);
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
 
@@ -221,8 +221,8 @@ export const StatsView = memo(function StatsView() {
               <div>
                 <p className="lib-shero__eyebrow">{t('libStatsListeningTime')}</p>
                 <div className="lib-shero__big">
-                  <span>{formatHours(stats.totals.listenedMs)}</span>
-                  <DeltaChip value={stats.delta.listenedMs} />
+                  <span>{formatHours(stats.totals.listened_ms)}</span>
+                  <DeltaChip value={stats.delta.listened_ms} />
                 </div>
               </div>
               <div className="lib-shero__tiles">
@@ -250,8 +250,8 @@ export const StatsView = memo(function StatsView() {
           </section>
 
           <div className="lib-stats__two">
-            <TopArtistsPanel artists={stats.topArtists} />
-            <TopTracksPanel tracks={stats.topTracks} />
+            <TopArtistsPanel artists={stats.top_artists} />
+            <TopTracksPanel tracks={stats.top_tracks} />
           </div>
 
           <RhythmPanel rhythm={stats.rhythm} />

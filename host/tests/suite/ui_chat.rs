@@ -180,36 +180,36 @@ async fn ui_chat_devices_modals_and_dock_toggle_work() {
     assert_eq!(names[1], "New Phone");
     assert_eq!(names[2], "Studio Mac");
     assert_eq!(names[3], "Old Linux");
-    assert_eq!(devs["activeCount"], 3);
+    assert_eq!(devs["active_count"], 3);
 
     let opened = app
         .dispatch("ui.chat_dock_toggle", Value::Null)
         .await
         .unwrap();
     assert_eq!(opened, true);
-    until::<Value>(&fixture, UI_CHAT_DOCK_KEY, |d| d["dockOpen"] == true).await;
+    until::<Value>(&fixture, UI_CHAT_DOCK_KEY, |d| d["dock_open"] == true).await;
 
     app.dispatch("ui.chat_open_delete", json!({ "conv": id }))
         .await
         .unwrap();
     let modals = until::<Value>(&fixture, UI_CHAT_MODALS_KEY, |m| {
-        !m["deleteTarget"].is_null()
+        !m["delete_target"].is_null()
     })
     .await;
-    assert_eq!(modals["deleteTarget"]["canDeleteForEveryone"], true);
+    assert_eq!(modals["delete_target"]["can_delete_for_everyone"], true);
 
     app.dispatch("ui.close_overlay", Value::Null).await.unwrap();
     until::<Value>(&fixture, UI_CHAT_MODALS_KEY, |m| {
-        m["deleteTarget"].is_null()
+        m["delete_target"].is_null()
     })
     .await;
     assert_eq!(
-        app.store().get(UI_CHAT_DOCK_KEY).unwrap().value["dockOpen"],
+        app.store().get(UI_CHAT_DOCK_KEY).unwrap().value["dock_open"],
         true
     );
 
     app.dispatch("ui.close_overlay", Value::Null).await.unwrap();
-    until::<Value>(&fixture, UI_CHAT_DOCK_KEY, |d| d["dockOpen"] == false).await;
+    until::<Value>(&fixture, UI_CHAT_DOCK_KEY, |d| d["dock_open"] == false).await;
 
     assert_eq!(app.store().get(STATUS_KEY).unwrap().value["user"], ME);
 }

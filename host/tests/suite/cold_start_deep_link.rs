@@ -102,7 +102,7 @@ async fn cold_start_sc_auth_deep_link_drains_on_phone_resume_to_callback_endpoin
         first_app
             .store()
             .get("auth.session")
-            .is_some_and(|s| s.value["loggedIn"] == true)
+            .is_some_and(|s| s.value["logged_in"] == true)
     })
     .await;
     first_app

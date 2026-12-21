@@ -33,7 +33,7 @@ function sameLinks(a: ChatCompose['links'], b: ChatCompose['links']): boolean {
   return true;
 }
 
-function sameEmbeds(a: ChatCompose['attachedEmbeds'], b: ChatCompose['attachedEmbeds']): boolean {
+function sameEmbeds(a: ChatCompose['attached_embeds'], b: ChatCompose['attached_embeds']): boolean {
   if (a === b) return true;
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i += 1) {
@@ -61,27 +61,27 @@ export function composeDisplayEqual(
     a.rev === b.rev &&
     a.mode === b.mode &&
     a.target === b.target &&
-    a.canSend === b.canSend &&
+    a.can_send === b.can_send &&
     a.hint === b.hint &&
     a.sending === b.sending &&
-    a.showCounter === b.showCounter &&
-    a.overMax === b.overMax &&
-    a.textMax === b.textMax &&
-    (!a.showCounter || a.richLen === b.richLen) &&
-    a.newcomerBytes === b.newcomerBytes &&
-    a.newcomerMax === b.newcomerMax &&
-    a.newcomerOver === b.newcomerOver &&
+    a.show_counter === b.show_counter &&
+    a.over_max === b.over_max &&
+    a.text_max === b.text_max &&
+    (!a.show_counter || a.rich_len === b.rich_len) &&
+    a.newcomer_bytes === b.newcomer_bytes &&
+    a.newcomer_max === b.newcomer_max &&
+    a.newcomer_over === b.newcomer_over &&
     sameMention(a.mention, b.mention) &&
     sameLinks(a.links, b.links) &&
-    sameEmbeds(a.attachedEmbeds, b.attachedEmbeds) &&
+    sameEmbeds(a.attached_embeds, b.attached_embeds) &&
     sameStrings(a.attachments, b.attachments) &&
     a.album === b.album &&
     a.preparing === b.preparing &&
-    a.attachGate === b.attachGate &&
-    a.attachMax === b.attachMax &&
-    a.attachLeft === b.attachLeft &&
-    a.attachFull === b.attachFull &&
-    a.roomHost === b.roomHost
+    a.attach_gate === b.attach_gate &&
+    a.attach_max === b.attach_max &&
+    a.attach_left === b.attach_left &&
+    a.attach_full === b.attach_full &&
+    a.room_host === b.room_host
   );
 }
 

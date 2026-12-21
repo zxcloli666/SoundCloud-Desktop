@@ -27,13 +27,13 @@ const NewsMediaImg = memo(function NewsMediaImg({ src, alt }: { src: string; alt
 const NewsFeedItem = memo(function NewsFeedItem({ item }: { item: NewsMessage }) {
   const lang = useLang();
   const busyActionId = useSlice('ui.chat_shell', (s) =>
-    s?.newsBusyItem === item.id ? s.newsBusyAction : null,
+    s?.news_busy_item === item.id ? s.news_busy_action : null,
   );
   const heroMedia = item.media.filter((m) => m.url);
 
   const runAction = useCallback(
     (action: NewsAction) => {
-      void rpc('ui.chat_news_act', { itemId: item.id, actionId: action.id }).catch(() => {});
+      void rpc('ui.chat_news_act', { item_id: item.id, action_id: action.id }).catch(() => {});
     },
     [item.id],
   );
@@ -45,9 +45,9 @@ const NewsFeedItem = memo(function NewsFeedItem({ item }: { item: NewsMessage })
         <h3 className="ch-news-card__title">{item.title}</h3>
         <span
           className="ch-news-card__date"
-          title={item.publishedAt > 0 ? formatExactTime(lang, item.publishedAt) : undefined}
+          title={item.published_at > 0 ? formatExactTime(lang, item.published_at) : undefined}
         >
-          {formatNewsDate(item.publishedAt, lang)}
+          {formatNewsDate(item.published_at, lang)}
         </span>
       </div>
       {heroMedia.length > 0 &&

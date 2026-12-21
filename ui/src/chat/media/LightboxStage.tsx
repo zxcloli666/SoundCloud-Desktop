@@ -117,9 +117,9 @@ export const LightboxStage = memo(function LightboxStage({
   onBackdrop: () => void;
 }) {
   const calm = useCalmMotion();
-  const pic = useSlice(`chat_media:${item.mediaId}`, (p) => p);
+  const pic = useSlice(`chat_media:${item.media_id}`, (p) => p);
   const state = pic?.state ?? 'idle';
-  const fullState = pic?.fullState ?? 'idle';
+  const fullState = pic?.full_state ?? 'idle';
   const rev = pic?.rev ?? 0;
   const gone = state === 'deleted' || state === 'lost' ? state : null;
   const stageRef = useRef<HTMLDivElement>(null);
@@ -138,7 +138,7 @@ export const LightboxStage = memo(function LightboxStage({
   const zoom = useZoomPan(stageRef, targetRef, fit, stage, calm, gone === null, onZoomedChange);
   const [thumbShown, setThumbShown] = useState(false);
   const [thumbBrokenSrc, setThumbBrokenSrc] = useState<string | null>(null);
-  const fullKey = `${item.mediaId}:${rev}`;
+  const fullKey = `${item.media_id}:${rev}`;
   const [decodedKey, setDecodedKey] = useState<string | null>(null);
   const [fullBrokenKey, setFullBrokenKey] = useState<string | null>(null);
   const [wanted, setWanted] = useState(false);
@@ -154,13 +154,13 @@ export const LightboxStage = memo(function LightboxStage({
   }, [remoteZoomed, zoom]);
 
   useEffect(() => {
-    if (!item.mediaId) return;
+    if (!item.media_id) return;
     setNatural(null);
     setThumbShown(false);
     setWanted(false);
     const timer = window.setTimeout(() => setWanted(true), FULL_DWELL_MS);
     return () => window.clearTimeout(timer);
-  }, [item.mediaId]);
+  }, [item.media_id]);
 
   const learn = (event: SyntheticEvent<HTMLImageElement>, isFull: boolean) => {
     const { naturalWidth, naturalHeight } = event.currentTarget;
@@ -169,8 +169,8 @@ export const LightboxStage = memo(function LightboxStage({
   };
 
   const retry = useCallback(() => {
-    void rpc('chat.media_retry', { id: item.mediaId }).catch(() => {});
-  }, [item.mediaId]);
+    void rpc('chat.media_retry', { id: item.media_id }).catch(() => {});
+  }, [item.media_id]);
 
   const failed = fullState === 'failed' || fullBrokenKey === fullKey;
   const ready = decodedKey === fullKey && !failed;
@@ -223,8 +223,8 @@ export const LightboxStage = memo(function LightboxStage({
                   className={ready ? 'ch-lb__img is-full is-ready' : 'ch-lb__img is-full'}
                 />
               )}
-              {wanted && item.motion && item.motionSrc && (
-                <MotionImage src={item.motionSrc} cover={false} />
+              {wanted && item.motion && item.motion_src && (
+                <MotionImage src={item.motion_src} cover={false} />
               )}
             </div>
           </div>

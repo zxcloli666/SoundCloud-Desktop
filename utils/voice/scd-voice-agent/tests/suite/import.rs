@@ -65,7 +65,7 @@ async fn v2_keeps_every_choice_and_prunes_the_wake_log() {
     assert_eq!(config.echo, VoiceEchoMode::Auto);
     assert_eq!(started.voice.wake_marks().len(), 2);
     let wake = started.slice("voice.wake");
-    assert_eq!(wake["falseToday"], 1);
+    assert_eq!(wake["false_today"], 1);
     assert_eq!(wake["hours"].as_array().unwrap().len(), 24);
     assert_eq!(wake["hours"][22]["bad"], 1);
     assert_eq!(wake["hours"][23]["ok"], 1);

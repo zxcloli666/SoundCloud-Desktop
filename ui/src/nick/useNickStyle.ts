@@ -97,9 +97,9 @@ export function useNickCss(
   const [customFamily, setCustomFamily] = useState<string | null>(null);
 
   useEffect(() => {
-    if (style?.fontKind === 'custom' && style.fontId && style.fontUrl) {
+    if (style?.font_kind === 'custom' && style.font_id && style.font_url) {
       let active = true;
-      void loadCustomFontFace(style.fontId, style.fontUrl).then((fam) => {
+      void loadCustomFontFace(style.font_id, style.font_url).then((fam) => {
         if (active && fam) setCustomFamily(fam);
       });
       return () => {
@@ -108,50 +108,50 @@ export function useNickCss(
     }
     setCustomFamily(null);
     return undefined;
-  }, [style?.fontKind, style?.fontId, style?.fontUrl]);
+  }, [style?.font_kind, style?.font_id, style?.font_url]);
 
   if (!style) return undefined;
 
   const out: CSSProperties = {};
   let hasAny = false;
 
-  if (style.fontKind === 'preset') {
-    const fam = presetFontFamily(style.fontId);
+  if (style.font_kind === 'preset') {
+    const fam = presetFontFamily(style.font_id);
     if (fam) {
       out.fontFamily = fam;
       hasAny = true;
     }
-  } else if (style.fontKind === 'custom' && customFamily) {
+  } else if (style.font_kind === 'custom' && customFamily) {
     out.fontFamily = customFamily;
     hasAny = true;
   }
 
-  if (style.gradientColors.length >= 2) {
-    const colors = [...style.gradientColors];
-    if (style.gradientSpeed > 0) {
-      colors.push(style.gradientColors[0]!);
+  if (style.gradient_colors.length >= 2) {
+    const colors = [...style.gradient_colors];
+    if (style.gradient_speed > 0) {
+      colors.push(style.gradient_colors[0]!);
     }
-    out.backgroundImage = `linear-gradient(${style.gradientAngle}deg, ${colors.join(', ')})`;
-    out.backgroundSize = style.gradientSpeed > 0 ? '240% 240%' : '100% 100%';
+    out.backgroundImage = `linear-gradient(${style.gradient_angle}deg, ${colors.join(', ')})`;
+    out.backgroundSize = style.gradient_speed > 0 ? '240% 240%' : '100% 100%';
     out.WebkitBackgroundClip = 'text';
     out.backgroundClip = 'text';
     out.WebkitTextFillColor = 'transparent';
-    if (style.gradientSpeed > 0) {
-      const secs = Math.max(1.5, 11 - style.gradientSpeed);
+    if (style.gradient_speed > 0) {
+      const secs = Math.max(1.5, 11 - style.gradient_speed);
       out.animation = `sc-nick-shimmer ${secs}s ease infinite`;
     }
     hasAny = true;
   }
 
-  if (style.glowColor && style.glowIntensity > 0) {
+  if (style.glow_color && style.glow_intensity > 0) {
     const blur = opts?.compact
-      ? style.glowIntensity === 2
+      ? style.glow_intensity === 2
         ? 4
         : 2
-      : style.glowIntensity === 2
+      : style.glow_intensity === 2
         ? 16
         : 8;
-    out.filter = `drop-shadow(0 0 ${blur}px ${style.glowColor})`;
+    out.filter = `drop-shadow(0 0 ${blur}px ${style.glow_color})`;
     hasAny = true;
   }
 

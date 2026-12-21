@@ -37,8 +37,8 @@ export const RecapPage = memo(function RecapPage() {
   const activeAct = acts[index];
 
   const palette = useMemo(
-    () => paletteForMode(mode, activeAct, data?.archetype.accentHue),
-    [activeAct, data?.archetype.accentHue, mode],
+    () => paletteForMode(mode, activeAct, data?.archetype.accent_hue),
+    [activeAct, data?.archetype.accent_hue, mode],
   );
 
   const autoTarget = useMemo(() => {
@@ -66,7 +66,7 @@ export const RecapPage = memo(function RecapPage() {
   );
 
   const hasReadyData = Boolean(data && view?.status === 'ready');
-  const displayYear = view?.selectedYear ?? view?.windowYear ?? data?.year ?? null;
+  const displayYear = view?.selected_year ?? view?.window_year ?? data?.year ?? null;
 
   return (
     <ProfileScope id="recap-page">
@@ -74,7 +74,7 @@ export const RecapPage = memo(function RecapPage() {
         <RecapBackdrop palette={palette} animate={mode !== 'studio'} />
         <RecapHeader
           year={displayYear}
-          availableYears={view?.availableYears ?? []}
+          availableYears={view?.available_years ?? []}
           mode={mode}
           muted={Boolean(view?.muted)}
           hasData={hasReadyData}
@@ -83,7 +83,7 @@ export const RecapPage = memo(function RecapPage() {
         <div className="rc-body">
           {!view || view.status === 'idle' || view.status === 'loading' ? (
             <RecapLoadingView year={displayYear} />
-          ) : !view.loggedIn ? (
+          ) : !view.logged_in ? (
             <RecapSignedOutView />
           ) : view.status === 'closed' ? (
             <ClosedWindowPoster windowStatus={view.window ?? null} />
@@ -93,7 +93,7 @@ export const RecapPage = memo(function RecapPage() {
             <InsufficientPlaysView
               year={displayYear ?? new Date().getUTCFullYear()}
               plays={data?.totals.plays ?? 0}
-              required={data?.minPlaysRequired ?? 20}
+              required={data?.min_plays_required ?? 20}
             />
           ) : mode === 'story' ? (
             <RecapStory
@@ -108,15 +108,15 @@ export const RecapPage = memo(function RecapPage() {
               onPreview={handlePreview}
             />
           ) : mode === 'explorer' ? (
-            <RecapExplorer data={data} tab={view.explorerTab} onPreview={handlePreview} />
+            <RecapExplorer data={data} tab={view.explorer_tab} onPreview={handlePreview} />
           ) : (
             <RecapStudio
               data={data}
-              template={view.cardTemplate}
-              aspect={view.cardAspect}
-              shareText={view.shareText}
-              shareCopied={view.shareCopied}
-              shareSaved={view.shareSaved}
+              template={view.card_template}
+              aspect={view.card_aspect}
+              shareText={view.share_text}
+              shareCopied={view.share_copied}
+              shareSaved={view.share_saved}
             />
           )}
         </div>

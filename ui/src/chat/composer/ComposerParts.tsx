@@ -146,7 +146,7 @@ export const MentionPopup = memo(function MentionPopup({
           }}
           className={idx === activeIdx ? 'ch-mention-pop__row is-active' : 'ch-mention-pop__row'}
         >
-          <Avatar src={user.avatarUrl} alt={user.name} size={24} />
+          <Avatar src={user.avatar_url} alt={user.name} size={24} />
           <span className="ch-mention-pop__name">
             <StyledNick userId={user.id} name={user.name} compact />
           </span>

@@ -12,7 +12,7 @@ pub const UI_VOICE_HEARD_KEY: &str = "ui.voice_heard";
 pub const UI_VOICE_REPLY_KEY: &str = "ui.voice_reply";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UiRoute {
     pub pathname: String,
     pub page: String,
@@ -22,19 +22,19 @@ pub struct UiRoute {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct UiRouteArgs {
     pub pathname: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct UiSettingsSectionArgs {
     pub section: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceMicUiView {
     pub visible: bool,
     pub listening: bool,
@@ -54,7 +54,7 @@ impl Default for VoiceMicUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceDownloadSummary {
     #[ts(type = "number")]
     pub done: u64,
@@ -139,7 +139,7 @@ pub enum VoiceToolName {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceToolMarkView {
     pub tool: Option<VoiceToolName>,
     pub raw_tool: String,
@@ -156,7 +156,7 @@ pub struct VoiceToolMarkView {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceIslandUiView {
     pub shown: bool,
     pub view: VoiceIslandView,
@@ -200,7 +200,7 @@ impl Default for VoiceIslandUiView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceReplyUiView {
     pub id: String,
     pub chunks: Vec<String>,
@@ -217,7 +217,7 @@ pub struct VoiceFixArgs {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceFixOutcome {
     pub navigate: Option<String>,
     pub settings_section: Option<String>,

@@ -110,7 +110,7 @@ pub fn read_collection_track(
     let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
         .or_else(|| non_empty(v.get("title").and_then(Value::as_str)))
         .unwrap_or_default();
-    let artist = non_empty(v.pointer("/display/artistLine").and_then(Value::as_str))
+    let artist = non_empty(v.pointer("/display/artist_line").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_urn = non_empty(v.pointer("/user/urn").and_then(Value::as_str));

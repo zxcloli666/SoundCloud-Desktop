@@ -193,7 +193,7 @@ async fn wallpaper_rpc_media_search_and_desktop_follow_work_through_host() {
     assert_eq!(initial["name"], json!(null));
     assert_eq!(initial["opacity"], json!(0.4));
     assert_eq!(initial["blur"], json!(8));
-    assert_eq!(initial["wallhavenKeySet"], json!(true));
+    assert_eq!(initial["wallhaven_key_set"], json!(true));
     assert_eq!(slice(&snapshot, LIST_KEY), &json!([]));
 
     let picked = fixture.dir.path().join("picked.png");
@@ -235,7 +235,7 @@ async fn wallpaper_rpc_media_search_and_desktop_follow_work_through_host() {
         )
         .await;
     assert_eq!(search["status"], json!("ready"));
-    assert_eq!(search["adultActive"], json!(true));
+    assert_eq!(search["adult_active"], json!(true));
     assert_eq!(search["items"][0]["id"], json!("host1"));
     let search_key = WallpaperSearchQuery {
         source: WallpaperSource::Wallhaven,
@@ -297,8 +297,8 @@ async fn wallpaper_rpc_media_search_and_desktop_follow_work_through_host() {
             json!({ "enabled": true }),
         )
         .await;
-    assert_eq!(followed["followingDesktop"], json!(true));
-    assert_eq!(followed["desktopLost"], json!(false));
+    assert_eq!(followed["following_desktop"], json!(true));
+    assert_eq!(followed["desktop_lost"], json!(false));
 
     fixture.host.set_window(WindowState {
         visible: true,

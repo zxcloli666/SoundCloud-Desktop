@@ -11,14 +11,14 @@ export async function renderSoundTwinCard(
   isCancelled?: () => boolean,
 ): Promise<void> {
   const { w, h, pad, hue, isWide, isPortrait4x5, topY, bottomY, contentH, contentW } = layout;
-  const twin = data.soundTwin;
-  const twinRevealed = Boolean(twin?.isRevealed && twin.name);
-  const sharedList = (twin?.sharedTracks ?? []).slice(0, 2);
-  const giftList = (twin?.giftTracks ?? []).slice(0, 2);
+  const twin = data.sound_twin;
+  const twinRevealed = Boolean(twin?.is_revealed && twin.name);
+  const sharedList = (twin?.shared_tracks ?? []).slice(0, 2);
+  const giftList = (twin?.gift_tracks ?? []).slice(0, 2);
   const [twinImg, ...trackImgs] = await Promise.all([
-    twinRevealed ? loadImage(twin?.avatarUrl) : Promise.resolve(null),
-    ...sharedList.map((t) => loadImage(t.artworkUrl)),
-    ...giftList.map((t) => loadImage(t.artworkUrl)),
+    twinRevealed ? loadImage(twin?.avatar_url) : Promise.resolve(null),
+    ...sharedList.map((t) => loadImage(t.artwork_url)),
+    ...giftList.map((t) => loadImage(t.artwork_url)),
   ]);
   if (isCancelled?.()) return;
 
@@ -27,8 +27,8 @@ export async function renderSoundTwinCard(
   drawBackdrop(ctx, w, h, (hue + 26) % 360, twinImg ?? sharedImgs[0] ?? giftImgs[0]);
   drawChrome(ctx, w, h, data, labels, pad);
 
-  const auraHex = twin?.twinAuraHex || '#ff6526';
-  const hasCustomAura = Boolean(twin?.twinAuraHex);
+  const auraHex = twin?.twin_aura_hex || '#ff6526';
+  const hasCustomAura = Boolean(twin?.twin_aura_hex);
   const twinTitle = twinRevealed ? (twin?.name ?? labels.twinAnonName) : labels.twinAnonName;
 
   if (isWide) {
@@ -52,7 +52,7 @@ export async function renderSoundTwinCard(
     ctx.fillStyle = '#ffffff';
     ctx.font = `900 96px ${SANS}`;
     ctx.fillText(
-      twin ? `${twin.similarityPct}%` : `${data.sonic.diversityScore}`,
+      twin ? `${twin.similarity_pct}%` : `${data.sonic.diversity_score}`,
       pad + leftW / 2,
       topY + contentH * 0.72,
     );
@@ -133,7 +133,7 @@ export async function renderSoundTwinCard(
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#ffffff';
   ctx.font = `900 ${isPortrait4x5 ? 88 : 114}px ${SANS}`;
-  ctx.fillText(twin ? `${twin.similarityPct}%` : `${data.sonic.diversityScore}`, w / 2, cy);
+  ctx.fillText(twin ? `${twin.similarity_pct}%` : `${data.sonic.diversity_score}`, w / 2, cy);
   cy += isPortrait4x5 ? 96 : 122;
 
   drawPill(ctx, labels.matchPct, w / 2, cy, {

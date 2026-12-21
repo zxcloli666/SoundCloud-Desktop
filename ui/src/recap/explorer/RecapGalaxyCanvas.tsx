@@ -58,7 +58,7 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
     () =>
       clusterFilter === null
         ? sonic.galaxy
-        : sonic.galaxy.filter((p) => p.clusterId === clusterFilter),
+        : sonic.galaxy.filter((p) => p.cluster_id === clusterFilter),
     [clusterFilter, sonic.galaxy],
   );
 
@@ -118,8 +118,8 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
     draw();
   }, [draw]);
 
-  const hoveredArt = hovered ? imageProxyUrl(hovered.artworkUrl ?? null, 't200x200') : null;
-  const pivotTracks = [sonic.pivotMonth?.beforeTrack, sonic.pivotMonth?.afterTrack].filter(
+  const hoveredArt = hovered ? imageProxyUrl(hovered.artwork_url ?? null, 't200x200') : null;
+  const pivotTracks = [sonic.pivot_month?.before_track, sonic.pivot_month?.after_track].filter(
     (tr): tr is NonNullable<typeof tr> => Boolean(tr),
   );
 
@@ -138,7 +138,7 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
                 key={c.id}
                 active={clusterFilter === c.id}
                 icon={<span className="rc-dot-swatch" style={{ background: clusterColor(c.id) }} />}
-                label={`${c.topGenre || t(clusterLabelKey(c.id))} · ${c.sharePct}%`}
+                label={`${c.top_genre || t(clusterLabelKey(c.id))} · ${c.share_pct}%`}
                 onClick={() => setClusterFilter(clusterFilter === c.id ? null : c.id)}
               />
             ))}
@@ -220,7 +220,7 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
             <div className="rc-galaxy-tip__copy">
               <div className="rc-galaxy-tip__title">{hovered.title}</div>
               <div className="rc-galaxy-tip__sub">
-                {hovered.artistName} ·{' '}
+                {hovered.artist_name} ·{' '}
                 {t('recapPlaysCount', { formatted: formatCount(hovered.plays) })}
               </div>
             </div>
@@ -236,7 +236,7 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
           <div className="rc-panel__head">
             <span>{t('recapSonicDnaEyebrow')}</span>
             <span className="rc-mono-num">
-              {t('recapSonicDiversity', { score: sonic.diversityScore })}
+              {t('recapSonicDiversity', { score: sonic.diversity_score })}
             </span>
           </div>
           <div className="rc-axes">
@@ -252,17 +252,17 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
           </div>
         </div>
 
-        {sonic.pivotMonth && (
+        {sonic.pivot_month && (
           <div className="rc-panel">
             <div className="rc-panel__head">
               <span>{t('recapErasEyebrow')}</span>
-              <span className="rc-mono-num">{sonic.pivotMonth.shiftPct}%</span>
+              <span className="rc-mono-num">{sonic.pivot_month.shift_pct}%</span>
             </div>
             <p className="rc-panel__desc">
               {t('recapEraPivot', {
-                from: formatMonthLong(lang, sonic.pivotMonth.fromMonth),
-                to: formatMonthLong(lang, sonic.pivotMonth.month),
-                pct: sonic.pivotMonth.shiftPct,
+                from: formatMonthLong(lang, sonic.pivot_month.from_month),
+                to: formatMonthLong(lang, sonic.pivot_month.month),
+                pct: sonic.pivot_month.shift_pct,
               })}
             </p>
             <div className="rc-stack-sm">
@@ -271,9 +271,9 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
                   key={tr.urn}
                   urn={tr.urn}
                   title={tr.title}
-                  artistName={tr.artistName}
-                  artworkUrl={tr.artworkUrl}
-                  durationMs={tr.durationMs}
+                  artistName={tr.artist_name}
+                  artworkUrl={tr.artwork_url}
+                  durationMs={tr.duration_ms}
                   highlight={tr.highlight}
                   onPreview={onPreview}
                   compact
@@ -288,18 +288,18 @@ export const RecapGalaxyTab = memo(function RecapGalaxyTab({
             <div className="rc-panel__head">
               <span>{t('recapSonicOpposites')}</span>
               <span className="rc-mono-num">
-                {t('recapSonicDistance', { pct: sonic.opposites.distancePct })}
+                {t('recapSonicDistance', { pct: sonic.opposites.distance_pct })}
               </span>
             </div>
             <div className="rc-stack-sm">
-              {[sonic.opposites.trackA, sonic.opposites.trackB].map((tr) => (
+              {[sonic.opposites.track_a, sonic.opposites.track_b].map((tr) => (
                 <RecapTrackChip
                   key={tr.urn}
                   urn={tr.urn}
                   title={tr.title}
-                  artistName={tr.artistName}
-                  artworkUrl={tr.artworkUrl}
-                  durationMs={tr.durationMs}
+                  artistName={tr.artist_name}
+                  artworkUrl={tr.artwork_url}
+                  durationMs={tr.duration_ms}
                   highlight={tr.highlight}
                   onPreview={onPreview}
                   compact

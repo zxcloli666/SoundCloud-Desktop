@@ -8,7 +8,7 @@ use crate::{CallHandle, CallState, SetEnabledError};
 pub const STAR_REQUIRED: &str = "star_required";
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct CallSetEnabledArgs {
     pub enabled: bool,
 }

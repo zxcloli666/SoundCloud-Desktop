@@ -100,10 +100,12 @@ impl Default for AutostartConfig {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AutostartState {
     pub enabled: bool,
+    #[serde(alias = "startMinimized")]
     pub start_minimized: bool,
+    #[serde(alias = "trayAvailable")]
     pub tray_available: bool,
 }
 

@@ -46,25 +46,27 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
 
 function sceneScale(reaction: SceneReaction, playback: number, m: DeckSceneMotion): number {
   if (!reaction.available) return 1;
-  const denom = Math.max(1e-4, 1 - m.scaleBassFloor);
-  const bass = unit((reaction.bass - m.scaleBassFloor) / denom);
+  const denom = Math.max(1e-4, 1 - m.scale_bass_floor);
+  const bass = unit((reaction.bass - m.scale_bass_floor) / denom);
   return (
     1 +
     playback *
-      (reaction.energy * m.scaleEnergy + smooth(bass) * m.scaleBass + reaction.pulse * m.scalePulse)
+      (reaction.energy * m.scale_energy +
+        smooth(bass) * m.scale_bass +
+        reaction.pulse * m.scale_pulse)
   );
 }
 
 function contour(reaction: SceneReaction, playback: number, m: DeckSceneMotion): number {
-  if (!reaction.available) return m.contourBase + m.contourIdleGain * playback;
+  if (!reaction.available) return m.contour_base + m.contour_idle_gain * playback;
   const strength = unit(
-    (reaction.energy * m.contourEnergy +
-      reaction.bass * m.contourBass +
-      reaction.pulse * m.contourPulse -
-      m.contourFloor) /
-      Math.max(1e-4, m.contourSpan),
+    (reaction.energy * m.contour_energy +
+      reaction.bass * m.contour_bass +
+      reaction.pulse * m.contour_pulse -
+      m.contour_floor) /
+      Math.max(1e-4, m.contour_span),
   );
-  return m.contourBase + m.contourLiveGain * smooth(strength) * playback;
+  return m.contour_base + m.contour_live_gain * smooth(strength) * playback;
 }
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {

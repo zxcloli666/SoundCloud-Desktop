@@ -19,7 +19,7 @@ export async function renderSonicMapCard(
   isCancelled?: () => boolean,
 ): Promise<void> {
   const { w, h, pad, hue, isWide, topY, bottomY, contentH, contentW } = layout;
-  const cover = await loadImage(data.topTracks[0]?.artworkUrl);
+  const cover = await loadImage(data.top_tracks[0]?.artwork_url);
   if (isCancelled?.()) return;
 
   drawBackdrop(ctx, w, h, (hue + 28) % 360, cover);
@@ -38,7 +38,7 @@ export async function renderSonicMapCard(
 
   const clusterColors = new Map<number, string>();
   for (const c of data.sonic.clusters) {
-    clusterColors.set(c.id, c.colorHex || CLUSTER_HEX[c.id % CLUSTER_HEX.length] || '#ff5500');
+    clusterColors.set(c.id, c.color_hex || CLUSTER_HEX[c.id % CLUSTER_HEX.length] || '#ff5500');
   }
 
   const cx = w / 2;
@@ -88,9 +88,9 @@ export async function renderSonicMapCard(
   for (const pt of data.sonic.galaxy) {
     const px = cx + pt.x * radius * 0.92;
     const py = cy - pt.y * radius * 0.92;
-    const list = byCluster.get(pt.clusterId) ?? [];
+    const list = byCluster.get(pt.cluster_id) ?? [];
     list.push({ px, py, plays: pt.plays, title: pt.title });
-    byCluster.set(pt.clusterId, list);
+    byCluster.set(pt.cluster_id, list);
   }
 
   for (const [cid, pts] of byCluster.entries()) {
@@ -113,8 +113,8 @@ export async function renderSonicMapCard(
     const px = cx + pt.x * radius * 0.92;
     const py = cy - pt.y * radius * 0.92;
     const color =
-      clusterColors.get(pt.clusterId) ??
-      CLUSTER_HEX[pt.clusterId % CLUSTER_HEX.length] ??
+      clusterColors.get(pt.cluster_id) ??
+      CLUSTER_HEX[pt.cluster_id % CLUSTER_HEX.length] ??
       '#ff5500';
     const r = 7 + Math.sqrt(pt.plays / maxPlays) * 20;
     const g = ctx.createRadialGradient(px, py, 1, px, py, r * 2.8);
@@ -168,7 +168,7 @@ export async function renderSonicMapCard(
   let lx = pad;
   for (const c of data.sonic.clusters.slice(0, 4)) {
     const col = clusterColors.get(c.id) || CLUSTER_HEX[c.id % CLUSTER_HEX.length] || '#ff5500';
-    const label = `${c.topGenre || `C${c.id + 1}`} ${c.sharePct}%`;
+    const label = `${c.top_genre || `C${c.id + 1}`} ${c.share_pct}%`;
     ctx.font = `600 22px ${SANS}`;
     const pillW = ctx.measureText(label).width + 54;
     if (lx + pillW > w - pad) break;

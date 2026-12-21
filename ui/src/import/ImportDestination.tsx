@@ -43,9 +43,9 @@ export const ImportDestination = memo(function ImportDestination() {
     (s): DestSnap => ({
       mode: s?.destination.mode ?? 'create',
       name: s?.destination.name ?? '',
-      playlistUrn: s?.destination.playlistUrn ?? null,
-      firstMatchedUrn: s?.firstMatchedUrn ?? null,
-      foundCount: s?.foundCount ?? 0,
+      playlistUrn: s?.destination.playlist_urn ?? null,
+      firstMatchedUrn: s?.first_matched_urn ?? null,
+      foundCount: s?.found_count ?? 0,
     }),
     sameDest,
   );

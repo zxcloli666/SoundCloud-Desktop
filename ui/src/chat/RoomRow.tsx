@@ -13,10 +13,10 @@ export const RoomRow = memo(function RoomRow({
 }) {
   const t = useT();
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
-  const code = useSlice('ui.chat_shell', (s) => s?.roomCode ?? null);
-  const title = useSlice('ui.chat_shell', (s) => s?.roomTitle ?? null);
-  const unread = useSlice('ui.chat_shell', (s) => s?.roomUnread ?? 0);
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
+  const code = useSlice('ui.chat_shell', (s) => s?.room_code ?? null);
+  const title = useSlice('ui.chat_shell', (s) => s?.room_title ?? null);
+  const unread = useSlice('ui.chat_shell', (s) => s?.room_unread ?? 0);
   if (!code) return null;
 
   const label = title?.trim() || t('chRoom');

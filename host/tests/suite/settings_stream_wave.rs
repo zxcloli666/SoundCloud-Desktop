@@ -81,7 +81,7 @@ async fn stream_quality_controls_requested_tier_and_upgrades_cached_track() {
 
     let cache = fixture.host.app().state::<Cache>().clone();
     fixture
-        .rpc(&cookie, "settings.patch", json!({ "streamQuality": "sq" }))
+        .rpc(&cookie, "settings.patch", json!({ "stream_quality": "sq" }))
         .await;
     eventually("cache pref follows sq", || {
         let cache = cache.clone();
@@ -107,7 +107,7 @@ async fn stream_quality_controls_requested_tier_and_upgrades_cached_track() {
     );
 
     fixture
-        .rpc(&cookie, "settings.patch", json!({ "streamQuality": "hq" }))
+        .rpc(&cookie, "settings.patch", json!({ "stream_quality": "hq" }))
         .await;
     eventually("cache pref follows hq", || {
         let cache = cache.clone();
@@ -197,7 +197,7 @@ async fn soundwave_hide_liked_excludes_liked_tracks_from_wave() {
         .rpc(
             &cookie,
             "settings.patch",
-            json!({ "soundwaveHideLiked": true }),
+            json!({ "soundwave_hide_liked": true }),
         )
         .await;
     wait_slice(
@@ -216,7 +216,7 @@ async fn soundwave_hide_liked_excludes_liked_tracks_from_wave() {
         .rpc(
             &cookie,
             "settings.patch",
-            json!({ "soundwaveHideLiked": false }),
+            json!({ "soundwave_hide_liked": false }),
         )
         .await;
     wait_slice(

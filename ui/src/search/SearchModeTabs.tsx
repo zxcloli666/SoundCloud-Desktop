@@ -30,7 +30,7 @@ export const SearchModeTabs = memo(function SearchModeTabs() {
   const view = useSlice('ui.search_header', (s) => s?.view ?? 'covers');
   const layout = useSlice('ui.search_header', (s) => s?.layout ?? 'tiles');
   const searching = useSlice('ui.search_header', (s) => s?.searching ?? false);
-  const covers = useSlice('ui.search_header', (s) => s?.previewCovers ?? EMPTY_COVERS, sameCovers);
+  const covers = useSlice('ui.search_header', (s) => s?.preview_covers ?? EMPTY_COVERS, sameCovers);
   const compact = searching && view === 'moments';
 
   const modes: { id: SearchMode; label: string; hint: string; icon: React.ReactNode }[] = [

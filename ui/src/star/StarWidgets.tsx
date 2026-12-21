@@ -14,7 +14,7 @@ export const StarOrb = memo(function StarOrb({
   tone: 'wait' | 'bad' | 'ok';
   children: ReactNode;
 }) {
-  const perf = useSlice('settings.desktop', (s) => s?.perfMode ?? 'beauty');
+  const perf = useSlice('settings.desktop', (s) => s?.perf_mode ?? 'beauty');
   const pulse = perf === 'beauty' && tone === 'wait';
   return (
     <span className={`sp-orb sp-orb--${tone}`}>

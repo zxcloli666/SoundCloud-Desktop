@@ -14,7 +14,7 @@ pub(crate) struct SafeOffSnapshot {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PanicResult {
     pub safe_mode: bool,
     pub changed: bool,

@@ -14,11 +14,11 @@ export const ThreadModalsHost = memo(function ThreadModalsHost() {
 
   return (
     <>
-      {modals.deleteMsg && <DeleteMsgDialog view={modals.deleteMsg} />}
+      {modals.delete_msg && <DeleteMsgDialog view={modals.delete_msg} />}
       {modals.forward && <ForwardDialog view={modals.forward} />}
-      {modals.linkConfirm && <LinkConfirmDialog view={modals.linkConfirm} />}
+      {modals.link_confirm && <LinkConfirmDialog view={modals.link_confirm} />}
       {modals.sanction && <SanctionDialog view={modals.sanction} />}
-      {modals.addMembers && <AddMembersDialog view={modals.addMembers} />}
+      {modals.add_members && <AddMembersDialog view={modals.add_members} />}
     </>
   );
 });

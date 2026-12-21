@@ -10,7 +10,7 @@ export function oauthErrorText(error: LoginError, t: Translator): { title: strin
     case 'limited':
       return {
         title: t('auErrLimitedTitle'),
-        desc: t('auErrLimitedDesc', { seconds: error.retryAfterS ?? 60 }),
+        desc: t('auErrLimitedDesc', { seconds: error.retry_after_s ?? 60 }),
       };
     case 'expired':
       return {

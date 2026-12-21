@@ -31,7 +31,7 @@ export const ImportSyncSwitch = memo(function ImportSyncSwitch({
   const turnOn = async (token?: string) => {
     setErrorCode(null);
     const code = await rpc('import.sync_enable', {
-      historyId: history.id,
+      history_id: history.id,
       ...(token ? { token } : {}),
     }).catch(() => 'unknown' as ImportFailureCode);
     if (code === 'ym_token_invalid' && !token) {

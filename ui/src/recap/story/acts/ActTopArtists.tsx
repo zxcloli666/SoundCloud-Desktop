@@ -15,12 +15,12 @@ export const ActTopArtist = memo(function ActTopArtist({
 }) {
   const t = useT();
   const lang = useLang();
-  const artist = data.topArtists[0];
+  const artist = data.top_artists[0];
   if (!artist) return null;
 
   const openArtist = () => {
-    if (artist.canonicalId) navigate(`/artist/${encodeURIComponent(artist.canonicalId)}`);
-    else if (artist.artistUrn) navigate(`/user/${encodeURIComponent(artist.artistUrn)}`);
+    if (artist.canonical_id) navigate(`/artist/${encodeURIComponent(artist.canonical_id)}`);
+    else if (artist.artist_urn) navigate(`/user/${encodeURIComponent(artist.artist_urn)}`);
   };
 
   return (
@@ -28,7 +28,7 @@ export const ActTopArtist = memo(function ActTopArtist({
       <div className="rc-eyebrow">{t('recapTopArtistEyebrow')}</div>
       <div className="rc-artist-spot">
         <Avatar
-          src={imageProxyUrl(artist.avatarUrl ?? null, 't500x500')}
+          src={imageProxyUrl(artist.avatar_url ?? null, 't500x500')}
           alt={artist.name}
           size={146}
         />
@@ -43,10 +43,10 @@ export const ActTopArtist = memo(function ActTopArtist({
       >
         {artist.name}
       </button>
-      {artist.topListenerPct != null && (
+      {artist.top_listener_pct != null && (
         <div className="rc-rank-banner">
           <CrownIcon size={15} />
-          <span>{t('recapTopListenerBadge', { pct: formatTopPct(artist.topListenerPct) })}</span>
+          <span>{t('recapTopListenerBadge', { pct: formatTopPct(artist.top_listener_pct) })}</span>
         </div>
       )}
       <div className="rc-pill-row">
@@ -54,31 +54,33 @@ export const ActTopArtist = memo(function ActTopArtist({
           {t('recapPlaysCount', { formatted: formatCount(artist.plays) })}
         </span>
         <span className="rc-pill">
-          {t('recapTopArtistShare', { pct: Math.round(artist.shareOfPlaysPct) })}
+          {t('recapTopArtistShare', { pct: Math.round(artist.share_of_plays_pct) })}
         </span>
-        <span className="rc-pill">{t('recapTopArtistTracks', { count: artist.uniqueTracks })}</span>
+        <span className="rc-pill">
+          {t('recapTopArtistTracks', { count: artist.unique_tracks })}
+        </span>
       </div>
       <div className="rc-mono-foot">
-        {t('recapTopArtistFirstMet', { date: formatIsoDateShort(lang, artist.firstPlayedAt) })}
+        {t('recapTopArtistFirstMet', { date: formatIsoDateShort(lang, artist.first_played_at) })}
       </div>
-      {artist.topTrackUrn && artist.topTrackTitle && (
+      {artist.top_track_urn && artist.top_track_title && (
         <button
           type="button"
           className="rc-jump-btn"
           onClick={(e) => {
             e.stopPropagation();
             onPreview({
-              urn: artist.topTrackUrn!,
-              title: artist.topTrackTitle,
+              urn: artist.top_track_urn!,
+              title: artist.top_track_title,
               artistName: artist.name,
-              artworkUrl: artist.topTrackArtworkUrl ?? artist.avatarUrl ?? null,
-              startMs: artist.topTrackHighlight?.startMs ?? 0,
-              lengthMs: artist.topTrackHighlight?.lengthMs ?? 20_000,
+              artworkUrl: artist.top_track_artwork_url ?? artist.avatar_url ?? null,
+              startMs: artist.top_track_highlight?.start_ms ?? 0,
+              lengthMs: artist.top_track_highlight?.length_ms ?? 20_000,
             });
           }}
         >
           <PlayIcon size={14} />
-          <span>{artist.topTrackTitle}</span>
+          <span>{artist.top_track_title}</span>
         </button>
       )}
     </div>
@@ -93,7 +95,7 @@ export const ActTopArtists = memo(function ActTopArtists({
   onPreview: (target: PreviewTarget) => void;
 }) {
   const t = useT();
-  const artists = data.topArtists.slice(0, 5);
+  const artists = data.top_artists.slice(0, 5);
   if (artists.length < 2) return null;
 
   return (
@@ -101,14 +103,14 @@ export const ActTopArtists = memo(function ActTopArtists({
       <div className="rc-eyebrow">{t('recapTopArtistsTitle')}</div>
       <div className="rc-top-list">
         {artists.map((ar, idx) => {
-          const route = ar.canonicalId
-            ? `/artist/${encodeURIComponent(ar.canonicalId)}`
-            : ar.artistUrn
-              ? `/user/${encodeURIComponent(ar.artistUrn)}`
+          const route = ar.canonical_id
+            ? `/artist/${encodeURIComponent(ar.canonical_id)}`
+            : ar.artist_urn
+              ? `/user/${encodeURIComponent(ar.artist_urn)}`
               : null;
           return (
             <div
-              key={ar.artistKey}
+              key={ar.artist_key}
               className={idx === 0 ? 'rc-top-row is-first' : 'rc-top-row'}
               role={route ? 'button' : undefined}
               tabIndex={route ? 0 : undefined}
@@ -123,7 +125,7 @@ export const ActTopArtists = memo(function ActTopArtists({
             >
               <span className="rc-top-row__rank">0{idx + 1}</span>
               <Avatar
-                src={imageProxyUrl(ar.avatarUrl ?? null, 't200x200')}
+                src={imageProxyUrl(ar.avatar_url ?? null, 't200x200')}
                 alt={ar.name}
                 size={42}
               />
@@ -131,15 +133,15 @@ export const ActTopArtists = memo(function ActTopArtists({
                 <div className="rc-top-row__name">{ar.name}</div>
                 <div className="rc-top-row__sub">
                   {t('recapPlaysCount', { formatted: formatCount(ar.plays) })} ·{' '}
-                  {t('recapTopArtistTracks', { count: ar.uniqueTracks })}
+                  {t('recapTopArtistTracks', { count: ar.unique_tracks })}
                 </div>
               </div>
-              {ar.topListenerPct != null && (
+              {ar.top_listener_pct != null && (
                 <span className="rc-pct-chip">
-                  {t('recapTopPctShort', { pct: formatTopPct(ar.topListenerPct) })}
+                  {t('recapTopPctShort', { pct: formatTopPct(ar.top_listener_pct) })}
                 </span>
               )}
-              {ar.topTrackUrn && (
+              {ar.top_track_urn && (
                 <button
                   type="button"
                   className="rc-top-row__play"
@@ -147,12 +149,12 @@ export const ActTopArtists = memo(function ActTopArtists({
                   onClick={(e) => {
                     e.stopPropagation();
                     onPreview({
-                      urn: ar.topTrackUrn!,
-                      title: ar.topTrackTitle ?? ar.name,
+                      urn: ar.top_track_urn!,
+                      title: ar.top_track_title ?? ar.name,
                       artistName: ar.name,
-                      artworkUrl: ar.topTrackArtworkUrl ?? ar.avatarUrl ?? null,
-                      startMs: ar.topTrackHighlight?.startMs ?? 0,
-                      lengthMs: ar.topTrackHighlight?.lengthMs ?? 20_000,
+                      artworkUrl: ar.top_track_artwork_url ?? ar.avatar_url ?? null,
+                      startMs: ar.top_track_highlight?.start_ms ?? 0,
+                      lengthMs: ar.top_track_highlight?.length_ms ?? 20_000,
                     });
                   }}
                 >

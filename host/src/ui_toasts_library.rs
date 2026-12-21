@@ -16,7 +16,7 @@ const EXPORT_TOAST_TTL: Duration = Duration::from_secs(12);
 const ACTION_TOAST_TTL: Duration = Duration::from_secs(8);
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 struct ReleaseAnnouncementPayload {
     count: usize,
     #[serde(default)]

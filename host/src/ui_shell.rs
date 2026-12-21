@@ -140,7 +140,12 @@ impl ShellController {
 fn show_error_toasts(store: &Store) -> bool {
     store
         .get(sc_settings::SLICE_KEY)
-        .and_then(|slice| slice.value.get("showErrorToasts").and_then(Value::as_bool))
+        .and_then(|slice| {
+            slice
+                .value
+                .get("show_error_toasts")
+                .and_then(Value::as_bool)
+        })
         .unwrap_or(true)
 }
 

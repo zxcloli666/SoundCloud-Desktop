@@ -27,7 +27,7 @@ function usageEqual(a: UsageSlice, b: UsageSlice): boolean {
       x.id !== y.id ||
       x.bytes !== y.bytes ||
       x.files !== y.files ||
-      x.shareMilli !== y.shareMilli ||
+      x.share_milli !== y.share_milli ||
       x.active !== y.active ||
       x.title !== y.title ||
       x.kind !== y.kind ||
@@ -50,7 +50,7 @@ const UsageRow = memo(function UsageRow({ row }: { row: ChatStorageConvRowView }
   const t = useT();
   const lang = useLang();
   const title = row.gone ? t('chStoChatsGoneChat') : row.title || t(convFallbackKey(row.kind));
-  const share = Math.min(1, Math.max(0, row.shareMilli / 1000));
+  const share = Math.min(1, Math.max(0, row.share_milli / 1000));
   const filesLabel = row.gone
     ? t('chStoChatsGone')
     : tPlural(t, lang, row.files, 'chStoFilesOne', 'chStoFilesFew', 'chStoFilesOther');
@@ -101,8 +101,8 @@ export const ChatUsageList = memo(function ChatUsageList() {
     'ui.chat_storage_summary',
     (s): UsageSlice => ({
       rows: s?.conversations ?? EMPTY_ROWS,
-      expanded: s?.usageExpanded ?? false,
-      hiddenCount: s?.usageHiddenCount ?? 0,
+      expanded: s?.usage_expanded ?? false,
+      hiddenCount: s?.usage_hidden_count ?? 0,
     }),
     usageEqual,
   );

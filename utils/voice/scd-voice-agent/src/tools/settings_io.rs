@@ -39,13 +39,13 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
         .as_ref()
         .and_then(|v| v.get("enabled"))
         .and_then(Value::as_bool)
-        .unwrap_or_else(|| bool_field(&core, "eqEnabled", false));
+        .unwrap_or_else(|| bool_field(&core, "eq_enabled", false));
     let eq_preset = eq
         .as_ref()
         .and_then(|v| v.get("preset"))
         .and_then(Value::as_str)
         .map(str::to_owned)
-        .unwrap_or_else(|| str_field(&core, "eqPreset", "flat"));
+        .unwrap_or_else(|| str_field(&core, "eq_preset", "flat"));
 
     let entries = [
         (
@@ -54,29 +54,29 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
         ),
         (
             "performance",
-            SettingValue::Choice(str_field(&desktop, "perfMode", "beauty")),
+            SettingValue::Choice(str_field(&desktop, "perf_mode", "beauty")),
         ),
         ("equalizer", SettingValue::Switch(eq_enabled)),
         ("equalizer_preset", SettingValue::Choice(eq_preset)),
         (
             "normalize_volume",
-            SettingValue::Switch(bool_field(&core, "normalizeVolume", true)),
+            SettingValue::Switch(bool_field(&core, "normalize_volume", true)),
         ),
         (
             "skip_silence",
-            SettingValue::Switch(bool_field(&core, "skipSilence", false)),
+            SettingValue::Switch(bool_field(&core, "skip_silence", false)),
         ),
         (
             "crossfade",
-            SettingValue::Number(num_field(&core, "crossfadeSec", 0.0)),
+            SettingValue::Number(num_field(&core, "crossfade_sec", 0.0)),
         ),
         (
             "crossfade_curve",
-            SettingValue::Choice(str_field(&core, "crossfadeCurve", "equal_power")),
+            SettingValue::Choice(str_field(&core, "crossfade_curve", "equal_power")),
         ),
         (
             "stream_quality",
-            SettingValue::Choice(str_field(&core, "streamQuality", "auto")),
+            SettingValue::Choice(str_field(&core, "stream_quality", "auto")),
         ),
         (
             "autoplay",
@@ -84,27 +84,27 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
         ),
         (
             "wave_hide_liked",
-            SettingValue::Switch(bool_field(&core, "soundwaveHideLiked", false)),
+            SettingValue::Switch(bool_field(&core, "soundwave_hide_liked", false)),
         ),
         (
             "wave_hide_listened",
-            SettingValue::Switch(bool_field(&core, "soundwaveHideListened", true)),
+            SettingValue::Switch(bool_field(&core, "soundwave_hide_listened", true)),
         ),
         (
             "lyrics_highlight",
-            SettingValue::Choice(str_field(&core, "lyricsHighlight", "word")),
+            SettingValue::Choice(str_field(&core, "lyrics_highlight", "word")),
         ),
         (
             "lyrics_visualizer",
-            SettingValue::Switch(bool_field(&core, "lyricsVisualizer", false)),
+            SettingValue::Switch(bool_field(&core, "lyrics_visualizer", false)),
         ),
         (
             "home_cover_opacity",
-            SettingValue::Number((num_field(&desktop, "deckCoverOpacity", 1.0) * 100.0).round()),
+            SettingValue::Number((num_field(&desktop, "deck_cover_opacity", 1.0) * 100.0).round()),
         ),
         (
             "floating_comments",
-            SettingValue::Switch(bool_field(&core, "floatingComments", true)),
+            SettingValue::Switch(bool_field(&core, "floating_comments", true)),
         ),
         (
             "spoken_replies",
@@ -137,39 +137,40 @@ pub fn apply_setting(port: &dyn Port, key: &str, value: &SettingValue) -> Result
             ("sound.apply_eq_preset", json!({ "id": v }))
         }
         ("normalize_volume", SettingValue::Switch(v)) => {
-            ("settings.patch", json!({ "normalizeVolume": v }))
+            ("settings.patch", json!({ "normalize_volume": v }))
         }
         ("skip_silence", SettingValue::Switch(v)) => {
-            ("settings.patch", json!({ "skipSilence": v }))
+            ("settings.patch", json!({ "skip_silence": v }))
         }
-        ("crossfade", SettingValue::Number(v)) => {
-            ("settings.patch", json!({ "crossfadeSec": v.round() as u8 }))
-        }
+        ("crossfade", SettingValue::Number(v)) => (
+            "settings.patch",
+            json!({ "crossfade_sec": v.round() as u8 }),
+        ),
         ("crossfade_curve", SettingValue::Choice(v)) => {
-            ("settings.patch", json!({ "crossfadeCurve": v }))
+            ("settings.patch", json!({ "crossfade_curve": v }))
         }
         ("stream_quality", SettingValue::Choice(v)) => {
-            ("settings.patch", json!({ "streamQuality": v }))
+            ("settings.patch", json!({ "stream_quality": v }))
         }
         ("autoplay", SettingValue::Switch(v)) => ("settings.patch", json!({ "autoplay": v })),
         ("wave_hide_liked", SettingValue::Switch(v)) => {
-            ("settings.patch", json!({ "soundwaveHideLiked": v }))
+            ("settings.patch", json!({ "soundwave_hide_liked": v }))
         }
         ("wave_hide_listened", SettingValue::Switch(v)) => {
-            ("settings.patch", json!({ "soundwaveHideListened": v }))
+            ("settings.patch", json!({ "soundwave_hide_listened": v }))
         }
         ("lyrics_highlight", SettingValue::Choice(v)) => {
-            ("settings.patch", json!({ "lyricsHighlight": v }))
+            ("settings.patch", json!({ "lyrics_highlight": v }))
         }
         ("lyrics_visualizer", SettingValue::Switch(v)) => {
-            ("settings.patch", json!({ "lyricsVisualizer": v }))
+            ("settings.patch", json!({ "lyrics_visualizer": v }))
         }
         ("home_cover_opacity", SettingValue::Number(v)) => (
             "settings.desktop_patch",
-            json!({ "deckCoverOpacity": v / 100.0 }),
+            json!({ "deck_cover_opacity": v / 100.0 }),
         ),
         ("floating_comments", SettingValue::Switch(v)) => {
-            ("settings.patch", json!({ "floatingComments": v }))
+            ("settings.patch", json!({ "floating_comments": v }))
         }
         ("spoken_replies", SettingValue::Switch(v)) => {
             ("voice.patch", json!({ "speak": { "replies": v } }))

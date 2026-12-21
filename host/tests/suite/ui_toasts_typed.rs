@@ -202,11 +202,11 @@ async fn typed_toast_parsers_preserve_keys_tones_and_actions() {
             &cookie,
             "settings.desktop_report_perf_probe",
             json!({
-                "webglAvailable": true,
+                "webgl_available": true,
                 "renderer": "Apple M1",
-                "medianFrameMs": 60.0,
-                "resampleFrameMs": 60.0,
-                "focusedVisible": true
+                "median_frame_ms": 60.0,
+                "resample_frame_ms": 60.0,
+                "focused_visible": true
             }),
         )
         .await;
@@ -216,7 +216,7 @@ async fn typed_toast_parsers_preserve_keys_tones_and_actions() {
             store.get(UI_TOASTS_KEY).is_some_and(|v| {
                 v.value.as_array().is_some_and(|arr| {
                     arr.iter().any(|t| {
-                        t["key"] == "notice.perf.perfAutoLight" && t["actionRoute"] == "/settings"
+                        t["key"] == "notice.perf.perfAutoLight" && t["action_route"] == "/settings"
                     })
                 })
             })

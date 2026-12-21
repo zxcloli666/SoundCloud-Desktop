@@ -74,8 +74,9 @@ impl Default for InstanceConfig {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct InstanceState {
+    #[serde(alias = "safeMode")]
     pub safe_mode: bool,
 }
 

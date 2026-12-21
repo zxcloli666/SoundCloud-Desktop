@@ -43,24 +43,24 @@ const sameIsland = (a: IslandSnap | null, b: IslandSnap | null) =>
 
 export const ImportIsland = memo(function ImportIsland() {
   const t = useT();
-  const perf = useSlice('themes.look', (v) => v?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (v) => v?.perf_mode ?? 'beauty');
   const s = useSlice(
     'import.state',
     (state): IslandSnap | null => {
-      if (!state?.stage || state.dialogOpen || state.phase === 'idle') return null;
-      const total = state.phase === 'saving' ? state.saveTotal : (state.progress?.total ?? 0);
+      if (!state?.stage || state.dialog_open || state.phase === 'idle') return null;
+      const total = state.phase === 'saving' ? state.save_total : (state.progress?.total ?? 0);
       if (state.phase === 'error' && total === 0) return null;
       return {
         phase: state.phase,
         stage: state.stage,
         kind: state.kind,
         title: state.title || state.progress?.title || '',
-        current: state.phase === 'saving' ? state.saveDone : (state.progress?.current ?? 0),
+        current: state.phase === 'saving' ? state.save_done : (state.progress?.current ?? 0),
         total,
-        found: state.foundCount,
-        missed: state.missedCount,
-        etaMs: state.progress?.etaMs ?? null,
-        open: state.dialogOpen,
+        found: state.found_count,
+        missed: state.missed_count,
+        etaMs: state.progress?.eta_ms ?? null,
+        open: state.dialog_open,
       };
     },
     sameIsland,

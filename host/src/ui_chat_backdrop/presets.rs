@@ -11,7 +11,7 @@ pub enum BackdropTone {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct BackdropLuminance {
     pub mean: f64,
     pub low: f64,
@@ -31,7 +31,7 @@ pub const UNKNOWN_LIGHT: BackdropLuminance = BackdropLuminance {
 };
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct BackdropPresetView {
     pub id: String,
     pub tone: BackdropTone,

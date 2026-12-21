@@ -11,7 +11,7 @@ export const EqPreamp = memo(function EqPreamp() {
   const t = useT();
   const on = useSlice('sound.eq', (s) => s?.enabled ?? false);
   const preamp = useSlice('sound.eq', (s) => s?.preamp ?? null);
-  const safe = useSlice('sound.eq', (s) => s?.autoPreamp ?? 0);
+  const safe = useSlice('sound.eq', (s) => s?.auto_preamp ?? 0);
   const clipping = useSlice('sound.eq', (s) => s?.clipping ?? false);
   const range = useSlice('sound.catalog', (c) => c?.eq.preamp);
   const text = useSlice('ui.sound', (s) => s?.preamp ?? '');

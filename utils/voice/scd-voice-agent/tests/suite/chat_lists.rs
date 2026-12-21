@@ -33,16 +33,16 @@ async fn list_tracks_pages_clamps_filters_by_artist_and_loads_more_pages() {
         if list == "likes" {
             sl.lists.set(
                 "likes",
-                json!({ "items": p1, "loading": false, "loadingMore": false, "more": true, "updatedAt": 1 }),
+                json!({ "items": p1, "loading": false, "loading_more": false, "more": true, "updated_at": 1 }),
             );
         } else if list == "history" {
             sl.history.set(
                 "h1",
-                json!({ "id": "h1", "trackUrn": "soundcloud:tracks:5", "title": "Track 5", "artistName": "Psychosis", "duration": 200_000, "playedAt": "2026-12-01" }),
+                json!({ "id": "h1", "track_urn": "soundcloud:tracks:5", "title": "Track 5", "artist_name": "Psychosis", "duration": 200_000, "played_at": "2026-12-01" }),
             );
             sl.lists.set(
                 "history",
-                json!({ "items": ["h1"], "loading": false, "loadingMore": false, "more": false, "updatedAt": 1 }),
+                json!({ "items": ["h1"], "loading": false, "loading_more": false, "more": false, "updated_at": 1 }),
             );
         }
         Ok(json!(format!("list:{list}")))
@@ -51,7 +51,7 @@ async fn list_tracks_pages_clamps_filters_by_artist_and_loads_more_pages() {
         if args["key"]["list"] == "likes" {
             sl.lists.set(
                 "likes",
-                json!({ "items": p2, "loading": false, "loadingMore": false, "more": false, "updatedAt": 2 }),
+                json!({ "items": p2, "loading": false, "loading_more": false, "more": false, "updated_at": 2 }),
             );
         }
         Ok(Value::Null)
@@ -117,19 +117,19 @@ async fn play_list_dispatches_exact_rpc_for_each_list_and_pushes_undo() {
                 json!({
                     "items": ["soundcloud:tracks:1", "soundcloud:tracks:9"],
                     "loading": false,
-                    "loadingMore": false,
+                    "loading_more": false,
                     "more": false,
-                    "updatedAt": 1
+                    "updated_at": 1
                 }),
             );
         } else if list == "history" {
             sl.history.set(
                 "row-1",
-                json!({ "id": "row-1", "trackUrn": "soundcloud:tracks:9", "title": "Super 9", "artistName": "Psychosis", "duration": 200_000, "playedAt": "2026-12-01" }),
+                json!({ "id": "row-1", "track_urn": "soundcloud:tracks:9", "title": "Super 9", "artist_name": "Psychosis", "duration": 200_000, "played_at": "2026-12-01" }),
             );
             sl.lists.set(
                 "history",
-                json!({ "items": ["row-1"], "loading": false, "loadingMore": false, "more": false, "updatedAt": 1 }),
+                json!({ "items": ["row-1"], "loading": false, "loading_more": false, "more": false, "updated_at": 1 }),
             );
         }
         Ok(json!(format!("list:{list}")))
@@ -142,7 +142,7 @@ async fn play_list_dispatches_exact_rpc_for_each_list_and_pushes_undo() {
             start
         };
         sl.now.set(
-            json!({ "track": urn, "playing": true, "volume": 50, "mutedVolume": 0, "rate": 1.0 }),
+            json!({ "track": urn, "playing": true, "volume": 50, "muted_volume": 0, "rate": 1.0 }),
         );
         sl.queue
             .set(json!({ "tracks": [urn], "index": 0, "shuffle": false, "repeat": "off" }));
@@ -152,7 +152,7 @@ async fn play_list_dispatches_exact_rpc_for_each_list_and_pushes_undo() {
         let idx = args["index"].as_u64().unwrap() as usize;
         let urn = sl.queue.get()["tracks"][idx].as_str().unwrap().to_owned();
         sl.now.set(
-            json!({ "track": urn, "playing": true, "volume": 50, "mutedVolume": 0, "rate": 1.0 }),
+            json!({ "track": urn, "playing": true, "volume": 50, "muted_volume": 0, "rate": 1.0 }),
         );
         sl.queue.update(|q| q["index"] = json!(idx));
         Ok(Value::Null)

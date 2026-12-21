@@ -39,7 +39,7 @@ const BigReleaseCard = memo(function BigReleaseCard({
 
   const cover = imageProxyUrl(track?.artwork_url ?? track?.user.avatar_url, 't300x300');
   const title = track?.display.title || track?.title || '';
-  const subtitle = track?.display.artistLine || track?.user.username || '';
+  const subtitle = track?.display.artist_line || track?.user.username || '';
   const primaryArtistId = track?.enrichment?.primary_artist?.id?.trim();
   const artistRoute = primaryArtistId
     ? `/artist/${encodeURIComponent(primaryArtistId)}`

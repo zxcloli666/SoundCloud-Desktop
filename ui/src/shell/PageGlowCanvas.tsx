@@ -41,7 +41,7 @@ const PageStarField = memo(function PageStarField({
     'ui.perf',
     (p): StarPerf => ({
       light: p?.light ?? false,
-      ratio: p?.authStarRatio ?? 1,
+      ratio: p?.auth_star_ratio ?? 1,
     }),
     sameStarPerf,
   );

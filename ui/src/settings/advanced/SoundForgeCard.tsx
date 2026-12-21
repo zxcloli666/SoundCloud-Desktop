@@ -199,10 +199,10 @@ export const SoundForgeCard = memo(function SoundForgeCard() {
 
   const engine: TranscoderState = forge?.ffmpeg ?? 'preparing';
   const incoming = forge?.incoming ?? 0;
-  const incomingBytes = forge?.incomingBytes ?? 0;
+  const incomingBytes = forge?.incoming_bytes ?? 0;
   const transcoding = forge?.transcoding ?? 0;
   const clean = forge?.clean ?? 0;
-  const cleanBytes = forge?.cleanBytes ?? 0;
+  const cleanBytes = forge?.clean_bytes ?? 0;
 
   const active = engine === 'ready' && transcoding > 0;
   const idleAnim = !perf.light && !perf.reduced;

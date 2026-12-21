@@ -31,9 +31,9 @@ export const SlowModePicker = memo(function SlowModePicker({
   const t = useT();
   const pick = (sec: number) => {
     void rpc('ui.chat_public_quick_moderate', {
-      userId: '',
+      user_id: '',
       name: '',
-      action: { kind: 'slowMode', seconds: sec },
+      action: { kind: 'slow_mode', seconds: sec },
     }).catch(() => {});
   };
 
@@ -67,12 +67,12 @@ const StaffRow = memo(function StaffRow({
   canDemote: boolean;
 }) {
   const t = useT();
-  const user = useSlice(`chat_user:${member.userId}`, (u) => u);
-  const name = user?.name || member.userId;
+  const user = useSlice(`chat_user:${member.user_id}`, (u) => u);
+  const name = user?.name || member.user_id;
 
   const demote = () => {
     void rpc('ui.chat_public_quick_moderate', {
-      userId: member.userId,
+      user_id: member.user_id,
       name,
       action: { kind: 'moderator', on: false },
     }).catch(() => {});
@@ -82,15 +82,15 @@ const StaffRow = memo(function StaffRow({
     <div className="ch-mem-row">
       <button
         type="button"
-        onClick={() => openUserProfile(member.userId)}
+        onClick={() => openUserProfile(member.user_id)}
         className="ch-mem-row__main"
       >
         <Avatar src={user?.avatar ?? null} alt={name} size={34} />
         <div className="ch-mem-row__copy">
           <div className="ch-mem-row__name">
-            <StyledNick userId={member.userId} name={name} compact />
+            <StyledNick userId={member.user_id} name={name} compact />
             <StaffMark role={member.role} size={12} />
-            <UserTagBadge userId={member.userId} compact />
+            <UserTagBadge userId={member.user_id} compact />
           </div>
           <span className="ch-mem-row__role">
             {member.role === 'owner' ? t('chPubRoleOwner') : t('chPubRoleMod')}
@@ -144,7 +144,7 @@ export const StaffTab = memo(function StaffTab({
       {staff.length === 0 ? (
         <div className="ch-info__empty">{t('chPubStaffEmpty')}</div>
       ) : (
-        staff.map((m) => <StaffRow key={m.userId} member={m} canDemote={isOwner} />)
+        staff.map((m) => <StaffRow key={m.user_id} member={m} canDemote={isOwner} />)
       )}
     </div>
   );
@@ -186,14 +186,14 @@ export const LogTab = memo(function LogTab() {
             {row.entry.reason && <span className="ch-log-row__reason">{row.entry.reason}</span>}
             <span className="ch-log-row__time">{formatRowTime(row.date, lang)}</span>
           </div>
-          {row.canLift && row.entry.user && (
+          {row.can_lift && row.entry.user && (
             <button
               type="button"
               disabled={row.busy}
               onClick={() =>
                 void rpc('ui.chat_public_log_lift', {
-                  entryId: row.entry.id,
-                  userId: row.entry.user!.id,
+                  entry_id: row.entry.id,
+                  user_id: row.entry.user!.id,
                   name: row.entry.user!.name,
                   action: row.entry.action,
                 }).catch(() => {})
@@ -205,7 +205,7 @@ export const LogTab = memo(function LogTab() {
           )}
         </div>
       ))}
-      {log.hasMore && (
+      {log.has_more && (
         <button
           type="button"
           disabled={log.loading}

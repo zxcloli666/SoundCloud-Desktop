@@ -25,12 +25,12 @@ const PlaylistMenuRow = memo(function PlaylistMenuRow({
 }) {
   const playlist = useSlice(`local_playlist:${playlistId}`, (p) => p);
   const onClick = useCallback(() => {
-    void rpc('local.playlist_add', { id: playlistId, trackIds: [trackId] }).catch(() => {});
+    void rpc('local.playlist_add', { id: playlistId, track_ids: [trackId] }).catch(() => {});
     onDone();
   }, [onDone, playlistId, trackId]);
 
   if (!playlist) return null;
-  const has = playlist.trackIds.includes(trackId);
+  const has = playlist.track_ids.includes(trackId);
   return (
     <MenuItem
       icon={<ListMusicIcon size={13} />}
@@ -51,7 +51,7 @@ export const AddToLocalPlaylist = memo(function AddToLocalPlaylist({
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
-  const playlistIds = useSlice('local.library', (l) => l?.playlistIds ?? EMPTY_IDS);
+  const playlistIds = useSlice('local.library', (l) => l?.playlist_ids ?? EMPTY_IDS);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -60,7 +60,7 @@ export const AddToLocalPlaylist = memo(function AddToLocalPlaylist({
 
   const onCreate = useCallback(
     (title: string) => {
-      void rpc('local.playlist_create', { title, trackIds: [trackId] }).catch(() => {});
+      void rpc('local.playlist_create', { title, track_ids: [trackId] }).catch(() => {});
       close();
     },
     [close, trackId],

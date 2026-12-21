@@ -202,7 +202,7 @@ fn is_pick_current(store: &Store, lrclib_id: i64) -> bool {
         .and_then(Value::as_array)
         .is_some_and(|picks| {
             picks.iter().any(|p| {
-                p.get("lrclibId").and_then(Value::as_i64) == Some(lrclib_id)
+                p.get("lrclib_id").and_then(Value::as_i64) == Some(lrclib_id)
                     && p.get("current").and_then(Value::as_bool) == Some(true)
             })
         })

@@ -32,7 +32,7 @@ const FirstFailedLine = memo(function FirstFailedLine({
   return (
     <div className="ch-staged__err">
       <span className="ch-staged__err-text">{reason}</span>
-      <FailureAction action={upload.failureAction} onRetry={retry} compact />
+      <FailureAction action={upload.failure_action} onRetry={retry} compact />
     </div>
   );
 });
@@ -49,7 +49,7 @@ export const StagedAlbum = memo(function StagedAlbum({
   attachFull: boolean;
 }) {
   const t = useT();
-  const group = useSlice('ui.chat_upload_index', (idx) => idx?.stagedByConv[convId] ?? null);
+  const group = useSlice('ui.chat_upload_index', (idx) => idx?.staged_by_conv[convId] ?? null);
   const count = (group?.total ?? 0) + preparing;
   if (count === 0) return null;
 
@@ -116,8 +116,8 @@ export const StagedAlbum = memo(function StagedAlbum({
         )}
       </div>
 
-      {group?.firstFailedId && (
-        <FirstFailedLine id={group.firstFailedId} failedCount={group.failed} allIds={group.ids} />
+      {group?.first_failed_id && (
+        <FirstFailedLine id={group.first_failed_id} failedCount={group.failed} allIds={group.ids} />
       )}
     </div>
   );

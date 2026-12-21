@@ -92,15 +92,17 @@ const ShelfTabs = memo(function ShelfTabs() {
   const t = useT();
   const tab = useSlice('ui.home_shelf', (s) => s?.tab ?? 'liked');
   const open = useSlice('ui.home_shelf', (s) => s?.open ?? true);
-  const unheard = useSlice('ui.home_shelf', (s) => s?.unheardReleases ?? 0);
-  const releasesCount = useSlice('ui.home_shelf', (s) => s?.releasesCount ?? 0);
+  const unheard = useSlice('ui.home_shelf', (s) => s?.unheard_releases ?? 0);
+  const releasesCount = useSlice('ui.home_shelf', (s) => s?.releases_count ?? 0);
 
   const pickTab = (id: HomeShelfTab) => {
-    void rpc('settings.desktop_patch', { homeShelfTab: id, homeShelfOpen: true }).catch(() => {});
+    void rpc('settings.desktop_patch', { home_shelf_tab: id, home_shelf_open: true }).catch(
+      () => {},
+    );
   };
 
   const toggleOpen = () => {
-    void rpc('settings.desktop_patch', { homeShelfOpen: !open }).catch(() => {});
+    void rpc('settings.desktop_patch', { home_shelf_open: !open }).catch(() => {});
   };
 
   return (

@@ -88,7 +88,7 @@ fn resolve_route(shared: &Shared, request_path: &str) -> String {
         .app
         .store()
         .get("settings.desktop")
-        .and_then(|s| s.value.get("startupPage")?.as_str().map(str::to_owned));
+        .and_then(|s| s.value.get("startup_page")?.as_str().map(str::to_owned));
     match startup.as_deref() {
         Some("search") => "/search".to_owned(),
         Some("library") => "/library".to_owned(),
@@ -116,10 +116,10 @@ fn auth_bypass(shared: &Shared) -> (Option<bool>, bool) {
     let store = shared.app.store();
     let logged_in = store
         .get("auth.session")
-        .and_then(|s| s.value.get("loggedIn")?.as_bool());
+        .and_then(|s| s.value.get("logged_in")?.as_bool());
     let bypass = store
         .get("api.hosts")
-        .and_then(|s| s.value.get("offlineBypass")?.as_bool())
+        .and_then(|s| s.value.get("offline_bypass")?.as_bool())
         .unwrap_or(false);
     (logged_in, bypass)
 }

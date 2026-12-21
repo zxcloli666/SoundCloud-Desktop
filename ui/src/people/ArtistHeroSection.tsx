@@ -19,8 +19,8 @@ import { AvatarArtifact, StatOrb, starTitleStyle, VerifiedBadge } from './People
 
 const ArtistPlayAllButton = memo(function ArtistPlayAllButton() {
   const t = useT();
-  const playing = useSlice('ui.artist_play', (p) => p?.playingAll ?? false);
-  const canPlay = useSlice('ui.artist_play', (p) => p?.canPlayAll ?? false);
+  const playing = useSlice('ui.artist_play', (p) => p?.playing_all ?? false);
+  const canPlay = useSlice('ui.artist_play', (p) => p?.can_play_all ?? false);
 
   return (
     <button
@@ -54,12 +54,12 @@ export const ArtistHeroSection = memo(function ArtistHeroSection() {
     <EntityHero
       bodyDataUi="artist-hero"
       glow={hero.glow}
-      star={hero.hasStar}
+      star={hero.has_star}
       media={
         <AvatarArtifact
           name={hero.name}
-          avatarRaw={hero.avatarRaw}
-          hasStar={hero.hasStar}
+          avatarRaw={hero.avatar_raw}
+          hasStar={hero.has_star}
           aura={hero.aura}
         />
       }
@@ -82,12 +82,12 @@ export const ArtistHeroSection = memo(function ArtistHeroSection() {
           </span>
         </>
       }
-      title={<h1 style={hero.hasStar ? starTitleStyle(hero.aura) : undefined}>{hero.name}</h1>}
+      title={<h1 style={hero.has_star ? starTitleStyle(hero.aura) : undefined}>{hero.name}</h1>}
       subtitle={
         hero.bio ? (
           <button type="button" onClick={toggleBio} className="pp-bio-toggle">
             <p className={bioOpen ? 'pp-bio-text' : 'pp-bio-text is-clamped'}>
-              <RichText parts={hero.bioParts} fallback={hero.bio} />
+              <RichText parts={hero.bio_parts} fallback={hero.bio} />
             </p>
             <span className="pp-bio-more">
               <span className={bioOpen ? 'pp-bio-more__chev is-open' : 'pp-bio-more__chev'}>
@@ -99,9 +99,9 @@ export const ArtistHeroSection = memo(function ArtistHeroSection() {
         ) : undefined
       }
       meta={
-        hero.scAccounts.length > 0 || hero.socials.length > 0 ? (
+        hero.sc_accounts.length > 0 || hero.socials.length > 0 ? (
           <div className="pp-social-row">
-            {hero.scAccounts.map((acc) => {
+            {hero.sc_accounts.map((acc) => {
               const roleLabel =
                 acc.role === 'main'
                   ? t('artMainAccount')
@@ -110,7 +110,7 @@ export const ArtistHeroSection = memo(function ArtistHeroSection() {
                     : acc.role;
               return (
                 <button
-                  key={acc.scUserId}
+                  key={acc.sc_user_id}
                   type="button"
                   onClick={() => navigate(`/user/${encodeURIComponent(acc.urn)}`)}
                   className="pp-chip-link"
@@ -144,31 +144,31 @@ export const ArtistHeroSection = memo(function ArtistHeroSection() {
           <ArtistPlayAllButton />
           <button
             type="button"
-            aria-pressed={hero.isPinned}
+            aria-pressed={hero.is_pinned}
             onClick={() => void rpc('ui.artist_toggle_pin').catch(() => {})}
-            className={hero.isPinned ? 'pp-act-pill is-pinned' : 'pp-act-pill'}
+            className={hero.is_pinned ? 'pp-act-pill is-pinned' : 'pp-act-pill'}
           >
             <PinIcon size={14} />
-            <span>{hero.isPinned ? t('artPinned') : t('artPin')}</span>
+            <span>{hero.is_pinned ? t('artPinned') : t('artPin')}</span>
           </button>
           <button
             type="button"
-            aria-pressed={hero.isBlocked}
-            title={hero.isBlocked ? t('artUnblock') : t('artBlockHint')}
+            aria-pressed={hero.is_blocked}
+            title={hero.is_blocked ? t('artUnblock') : t('artBlockHint')}
             onClick={() => void rpc('ui.artist_toggle_block').catch(() => {})}
-            className={hero.isBlocked ? 'pp-act-pill is-danger' : 'pp-act-pill'}
+            className={hero.is_blocked ? 'pp-act-pill is-danger' : 'pp-act-pill'}
           >
             <BanIcon size={14} />
-            <span>{hero.isBlocked ? t('artBlocked') : t('artBlock')}</span>
+            <span>{hero.is_blocked ? t('artBlocked') : t('artBlock')}</span>
           </button>
         </>
       }
       aside={
         <div className="pp-stats-col">
-          <StatOrb value={hero.trackCountPrimary} label={t('artStatsTracks')} />
-          <StatOrb value={hero.trackCountFeatured} label={t('artStatsFeatured')} />
-          <StatOrb value={hero.albumCount} label={t('artStatsAlbums')} />
-          <StatOrb value={hero.relatedCount} label={t('artStatsRelated')} />
+          <StatOrb value={hero.track_count_primary} label={t('artStatsTracks')} />
+          <StatOrb value={hero.track_count_featured} label={t('artStatsFeatured')} />
+          <StatOrb value={hero.album_count} label={t('artStatsAlbums')} />
+          <StatOrb value={hero.related_count} label={t('artStatsRelated')} />
         </div>
       }
     />

@@ -16,8 +16,8 @@ const DeviceAlertBody = memo(function DeviceAlertBody({
   const t = useT();
   const lang = useLang();
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
-  const { device, queued, waiting, progressMilli, added, countdown, busy, outcome, error } = alert;
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
+  const { device, queued, waiting, progress_milli, added, countdown, busy, outcome, error } = alert;
 
   const ringOutcome = outcome === 'confirmed' ? 'open' : outcome === 'revoked' ? 'closed' : null;
   const pulse = visible && perf === 'beauty' && outcome === null;
@@ -44,7 +44,7 @@ const DeviceAlertBody = memo(function DeviceAlertBody({
         <DeviceGlyph
           device={device}
           waiting={waiting}
-          progress={progressMilli / 1000}
+          progress={progress_milli / 1000}
           size={104}
           stroke={3}
           outcome={ringOutcome}
@@ -106,7 +106,7 @@ const DeviceAlertBody = memo(function DeviceAlertBody({
       ) : (
         <div
           className={
-            device.actions.notMe
+            device.actions.not_me
               ? 'ch-alert-modal__grid'
               : 'ch-alert-modal__grid ch-alert-modal__grid--one'
           }
@@ -120,7 +120,7 @@ const DeviceAlertBody = memo(function DeviceAlertBody({
           >
             {t('chDevAlertConfirm')}
           </Button>
-          {device.actions.notMe && (
+          {device.actions.not_me && (
             <Button
               variant="danger"
               size="md"

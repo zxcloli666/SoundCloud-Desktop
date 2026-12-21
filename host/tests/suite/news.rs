@@ -118,7 +118,7 @@ async fn host_news_serves_slices_media_and_link_confirm_over_http_and_ws() {
         .rpc(
             &cookie,
             "news.act",
-            json!({ "itemId": "outage-banner", "actionId": "join-discord" }),
+            json!({ "item_id": "outage-banner", "action_id": "join-discord" }),
         )
         .await;
     assert_eq!(act_link, json!({ "ok": true, "error": null }));
@@ -143,7 +143,7 @@ async fn host_news_serves_slices_media_and_link_confirm_over_http_and_ws() {
         .rpc(
             &cookie,
             "news.act",
-            json!({ "itemId": "chat-update", "actionId": "open-home" }),
+            json!({ "item_id": "chat-update", "action_id": "open-home" }),
         )
         .await;
     assert_eq!(act_route, json!({ "ok": true, "error": null }));

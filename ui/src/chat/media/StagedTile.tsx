@@ -16,7 +16,7 @@ const StagedTileInner = memo(function StagedTileInner({ id }: { id: string }) {
   const failed = upload.state === 'failed';
   const done = upload.state === 'uploaded' || upload.state === 'committed';
   const waiting = upload.state === 'queued' || upload.state === 'reserved';
-  const retryable = upload.failureAction === 'retry';
+  const retryable = upload.failure_action === 'retry';
 
   return (
     <div

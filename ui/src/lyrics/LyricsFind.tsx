@@ -27,12 +27,12 @@ export const LyricsFindTab = memo(function LyricsFindTab({
   const query = find?.query ?? '';
   const picks = find?.picks ?? [];
   const safeSelected = picks.length > 0 ? Math.min(selected, picks.length - 1) : 0;
-  const applyingId = busy?.kind === 'apply' ? busy.lrclibId : null;
+  const applyingId = busy?.kind === 'apply' ? busy.lrclib_id : null;
   const isBusy = busy !== null && busy.kind !== 'idle';
 
   const applyPick = (lrclibId: number) => {
     if (isBusy) return;
-    void rpc('ui.lyrics_editor_apply', { urn, lrclibId }).catch(() => {});
+    void rpc('ui.lyrics_editor_apply', { urn, lrclib_id: lrclibId }).catch(() => {});
   };
 
   return (
@@ -50,7 +50,7 @@ export const LyricsFindTab = memo(function LyricsFindTab({
           const target = picks[safeSelected];
           if (target) {
             e.preventDefault();
-            applyPick(target.lrclibId);
+            applyPick(target.lrclib_id);
           }
         }
       }}
@@ -99,11 +99,11 @@ export const LyricsFindTab = memo(function LyricsFindTab({
       ) : (
         <div className="ly-attach__picks">
           {picks.map((pick, idx) => {
-            const isOpen = expanded === pick.lrclibId;
-            const isApplying = applyingId === pick.lrclibId;
+            const isOpen = expanded === pick.lrclib_id;
+            const isApplying = applyingId === pick.lrclib_id;
             return (
               <div
-                key={pick.lrclibId}
+                key={pick.lrclib_id}
                 data-ui="lyrics-candidate"
                 data-active={pick.current ? 'true' : undefined}
                 className={idx === safeSelected ? 'ly-cand is-selected' : 'ly-cand'}
@@ -112,12 +112,12 @@ export const LyricsFindTab = memo(function LyricsFindTab({
                   <button
                     type="button"
                     className="ly-cand__meta"
-                    onClick={() => setExpanded(isOpen ? null : pick.lrclibId)}
+                    onClick={() => setExpanded(isOpen ? null : pick.lrclib_id)}
                   >
                     <div className="ly-cand__top">
                       <strong>{pick.title}</strong>
                       <span className="ly-cand__artist">{pick.artist}</span>
-                      <span className={pick.sameLength ? 'ly-cand__len is-match' : 'ly-cand__len'}>
+                      <span className={pick.same_length ? 'ly-cand__len is-match' : 'ly-cand__len'}>
                         {pick.length}
                       </span>
                       <span className={pick.synced ? 'ly-cand__badge is-synced' : 'ly-cand__badge'}>
@@ -144,7 +144,7 @@ export const LyricsFindTab = memo(function LyricsFindTab({
                         <CheckIcon size={12} />
                       ) : undefined
                     }
-                    onClick={() => applyPick(pick.lrclibId)}
+                    onClick={() => applyPick(pick.lrclib_id)}
                   >
                     {pick.current ? t('lyCurrent') : t('trLyricsUse')}
                   </Button>

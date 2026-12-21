@@ -88,21 +88,21 @@ async fn lyrics_visualizer_artist_wave_collapsed_and_home_shelf_open_drive_slice
             .store()
             .get(sc_settings::SLICE_KEY)
             .unwrap()
-            .value["lyricsVisualizer"],
+            .value["lyrics_visualizer"],
         false
     );
     fixture
         .rpc(
             &cookie,
             "settings.patch",
-            json!({ "lyricsVisualizer": true }),
+            json!({ "lyrics_visualizer": true }),
         )
         .await;
     wait_slice(
         &fixture,
         "lyricsVisualizer true",
         sc_settings::SLICE_KEY,
-        |v| v["lyricsVisualizer"] == true,
+        |v| v["lyrics_visualizer"] == true,
     )
     .await;
 
@@ -127,14 +127,14 @@ async fn lyrics_visualizer_artist_wave_collapsed_and_home_shelf_open_drive_slice
             .store()
             .get(scd_settings::SLICE_KEY)
             .unwrap()
-            .value["artistWaveCollapsed"],
+            .value["artist_wave_collapsed"],
         true
     );
     fixture
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "artistWaveCollapsed": false }),
+            json!({ "artist_wave_collapsed": false }),
         )
         .await;
     wait_slice(&fixture, "artist wave expanded", UI_ARTIST_WAVE_KEY, |v| {
@@ -146,7 +146,7 @@ async fn lyrics_visualizer_artist_wave_collapsed_and_home_shelf_open_drive_slice
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "homeShelfOpen": false }),
+            json!({ "home_shelf_open": false }),
         )
         .await;
     fixture
@@ -162,7 +162,7 @@ async fn lyrics_visualizer_artist_wave_collapsed_and_home_shelf_open_drive_slice
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "homeShelfOpen": true }),
+            json!({ "home_shelf_open": true }),
         )
         .await;
     wait_slice(

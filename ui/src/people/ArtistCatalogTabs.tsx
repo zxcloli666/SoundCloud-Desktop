@@ -30,7 +30,7 @@ function albumKindKey(kind: string): MessageKey {
 
 const AlbumTile = memo(function AlbumTile({ album }: { album: ArtistAlbumCardItem }) {
   const t = useT();
-  const cover = imageProxyUrl(album.coverRaw, 't500x500');
+  const cover = imageProxyUrl(album.cover_raw, 't500x500');
   const kindLabel = t(albumKindKey(album.kind));
 
   return (
@@ -56,7 +56,7 @@ const AlbumTile = memo(function AlbumTile({ album }: { album: ArtistAlbumCardIte
         <p className="art-album-card__title">{album.title}</p>
         <p className="art-album-card__sub">
           {album.role === 'primary' ? kindLabel : t('artFeatured')}
-          {album.releaseYear != null ? ` · ${album.releaseYear}` : ''}
+          {album.release_year != null ? ` · ${album.release_year}` : ''}
         </p>
       </div>
     </button>
@@ -122,7 +122,7 @@ const RelatedArtistTile = memo(function RelatedArtistTile({ item }: { item: Arti
       onClick={() => navigate(`/artist/${encodeURIComponent(item.id)}`)}
       className="art-related-card"
     >
-      <Avatar src={imageProxyUrl(item.avatarRaw, 't200x200')} alt={item.name} size={78} />
+      <Avatar src={imageProxyUrl(item.avatar_raw, 't200x200')} alt={item.name} size={78} />
       <p className="art-related-card__name">{item.name}</p>
       {item.country && (
         <span className="art-related-card__country">
@@ -131,10 +131,10 @@ const RelatedArtistTile = memo(function RelatedArtistTile({ item }: { item: Arti
         </span>
       )}
       <div className="art-related-card__bar">
-        <div className="art-related-card__fill" style={{ width: `${item.affinityPct}%` }} />
+        <div className="art-related-card__fill" style={{ width: `${item.affinity_pct}%` }} />
       </div>
       <span className="art-related-card__aff">
-        {t('artAffinity')} {item.affinityPct}%
+        {t('artAffinity')} {item.affinity_pct}%
       </span>
     </button>
   );

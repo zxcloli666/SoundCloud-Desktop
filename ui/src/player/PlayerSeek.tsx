@@ -56,8 +56,8 @@ export const PlayerSeek = memo(function PlayerSeek() {
     'ui.player_track',
     (v): SeekTrack => ({
       urn: v?.urn ?? null,
-      isLocal: v?.isLocal ?? false,
-      durationSec: v && v.durationMs > 0 ? v.durationMs / 1000 : 0,
+      isLocal: v?.is_local ?? false,
+      durationSec: v && v.duration_ms > 0 ? v.duration_ms / 1000 : 0,
     }),
     sameSeekTrack,
   );
@@ -65,12 +65,12 @@ export const PlayerSeek = memo(function PlayerSeek() {
     'player.now',
     (now): SeekPlayback => ({
       playing: now?.playing ?? false,
-      abLoop: now?.abLoop ?? null,
+      abLoop: now?.ab_loop ?? null,
     }),
     samePlayback,
   );
 
-  const seekStyle = useSlice('settings.desktop', (s) => s?.playerSeekStyle ?? 'waveform');
+  const seekStyle = useSlice('settings.desktop', (s) => s?.player_seek_style ?? 'waveform');
   const visible = usePageVisible();
   const [loaded, setLoaded] = useState<{ urn: string; bars: number[] } | null>(() =>
     track.urn && cachedBars?.urn === track.urn ? cachedBars : null,

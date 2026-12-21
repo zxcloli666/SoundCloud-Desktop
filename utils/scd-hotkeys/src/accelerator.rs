@@ -12,9 +12,11 @@ const MOD_SHIFT: u8 = 1 << 2;
 const MOD_SUPER: u8 = 1 << 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ChordProblem {
+    #[serde(alias = "needsModifier")]
     NeedsModifier,
+    #[serde(alias = "mediaKey")]
     MediaKey,
     Unsupported,
     Reserved,
@@ -38,7 +40,7 @@ impl fmt::Display for ChordProblem {
 impl std::error::Error for ChordProblem {}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct DomChord {
     pub code: String,
     #[serde(default)]

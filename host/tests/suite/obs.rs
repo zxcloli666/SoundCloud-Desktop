@@ -74,11 +74,11 @@ async fn overlay_server_and_text_file_follow_player_and_settings_through_the_hos
             &cookie,
             "settings.desktop_patch",
             json!({
-                "obsEnabled": true,
-                "obsPort": port,
-                "obsTxt": true,
-                "obsTxtPath": file.to_str().unwrap(),
-                "obsTemplate": "{title} by {artist}",
+                "obs_enabled": true,
+                "obs_port": port,
+                "obs_txt": true,
+                "obs_txt_path": file.to_str().unwrap(),
+                "obs_template": "{title} by {artist}",
             }),
         )
         .await;
@@ -113,7 +113,7 @@ async fn overlay_server_and_text_file_follow_player_and_settings_through_the_hos
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "obsHidePaused": true }),
+            json!({ "obs_hide_paused": true }),
         )
         .await;
     fixture.rpc(&cookie, "player.pause", json!(null)).await;
@@ -126,7 +126,7 @@ async fn overlay_server_and_text_file_follow_player_and_settings_through_the_hos
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "obsServer": false }),
+            json!({ "obs_server": false }),
         )
         .await;
     eventually("server stopped", || async {

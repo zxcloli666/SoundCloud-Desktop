@@ -15,7 +15,7 @@ import {
 } from '../ui';
 
 function DupeLine({ item }: { item: PlaylistDuplicateItem }) {
-  const cover = imageProxyUrl(item.coverRaw, 't200x200');
+  const cover = imageProxyUrl(item.cover_raw, 't200x200');
   return (
     <>
       <span className="pl-dupe__art">
@@ -31,8 +31,8 @@ function DupeLine({ item }: { item: PlaylistDuplicateItem }) {
         <span className="pl-dupe__title">{item.title}</span>
         <span className="pl-dupe__artist">{item.artist}</span>
       </span>
-      <TrackRating rating={item.rating} hasVideo={item.hasVideo} />
-      <span className="pl-dupe__dur">{formatTime(item.durationMs / 1000)}</span>
+      <TrackRating rating={item.rating} hasVideo={item.has_video} />
+      <span className="pl-dupe__dur">{formatTime(item.duration_ms / 1000)}</span>
     </>
   );
 }
@@ -134,7 +134,7 @@ export const DuplicatesModal = memo(function DuplicatesModal({
                   >
                     <DupeLine item={copy} />
                     <span className="pl-dupe__kind">
-                      {copy.sameTrack ? t('plDupesSame') : t('plDupesSimilar')}
+                      {copy.same_track ? t('plDupesSame') : t('plDupesSimilar')}
                     </span>
                     <span className={drop ? 'pl-dupe__chk is-on' : 'pl-dupe__chk'}>
                       <CheckIcon size={12} />

@@ -16,7 +16,7 @@ pub const UI_TOGETHER_OPEN_KEY: &str = "ui.together_open";
 pub const UI_TOGETHER_BACKDROP_KEY: &str = "ui.together_backdrop";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum TogetherView {
     #[default]
     Start,
@@ -25,7 +25,7 @@ pub enum TogetherView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TogetherShellView {
     pub open: bool,
     pub view: TogetherView,
@@ -59,7 +59,7 @@ impl Default for TogetherShellView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TogetherLiveView {
     pub active: bool,
     pub code: String,
@@ -117,7 +117,7 @@ impl Default for TogetherLiveView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TogetherTrackView {
     pub host_name: String,
     pub is_host: bool,
@@ -129,7 +129,7 @@ pub struct TogetherTrackView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TogetherMemberItem {
     pub user_id: String,
     pub name: String,
@@ -144,7 +144,7 @@ pub struct TogetherMemberItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TogetherMembersView {
     pub total: u32,
     pub online_count: u32,
@@ -170,7 +170,7 @@ impl Default for TogetherMembersView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TogetherSyncView {
     pub visible: bool,
     pub tone: RoomSyncTone,
@@ -197,7 +197,7 @@ impl Default for TogetherSyncView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TogetherOpenRoomItem {
     pub host_id: String,
     pub title: Option<String>,
@@ -215,7 +215,7 @@ pub struct TogetherOpenRoomItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TogetherOpenView {
     pub available: bool,
     pub loaded: bool,
@@ -245,7 +245,7 @@ impl Default for TogetherOpenView {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum TogetherBackdropKind {
     #[default]
     None,
@@ -254,7 +254,7 @@ pub enum TogetherBackdropKind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum TogetherBackdropLock {
     Star,
     Role,
@@ -262,7 +262,7 @@ pub enum TogetherBackdropLock {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct TogetherBackdropView {
     pub report_open: bool,
     pub active_kind: TogetherBackdropKind,

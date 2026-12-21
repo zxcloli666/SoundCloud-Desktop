@@ -28,7 +28,7 @@ import './UserTabsSection.css';
 const UserTracksPanel = memo(function UserTracksPanel() {
   const t = useT();
   const data = useSlice('ui.user_tracks', (v) => v);
-  const isOwnProfile = useSlice('ui.user_hero', (h) => h?.isOwnProfile ?? false);
+  const isOwnProfile = useSlice('ui.user_hero', (h) => h?.is_own_profile ?? false);
 
   const onPlay = useCallback((index: number) => {
     void rpc('ui.user_play_track', { index }).catch(() => {});
@@ -59,7 +59,7 @@ const UserTracksPanel = memo(function UserTracksPanel() {
     );
   }
 
-  if (data.privateBlocked) {
+  if (data.private_blocked) {
     return <Empty icon={<LockIcon size={22} />} title={t('usrPrivateTab')} />;
   }
 
@@ -108,19 +108,19 @@ const UserTracksPanel = memo(function UserTracksPanel() {
       title={listTitle}
       countLabel={formatCount(data.tracks.length)}
       tracks={data.tracks}
-      selectionKey={data.selectionKey}
+      selectionKey={data.selection_key}
       showAddToPlaylist
       onPlay={onPlay}
       onHover={onHover}
-      onNearEnd={data.more && !data.loadingMore ? onMore : undefined}
-      fetchingMore={data.loadingMore}
+      onNearEnd={data.more && !data.loading_more ? onMore : undefined}
+      fetchingMore={data.loading_more}
     />
   );
 });
 
 const UserPlaylistCard = memo(function UserPlaylistCard({ item }: { item: LibraryPlaylistItem }) {
   const t = useT();
-  const cover = imageProxyUrl(item.coverRaw, 't500x500');
+  const cover = imageProxyUrl(item.cover_raw, 't500x500');
 
   return (
     <div
@@ -160,8 +160,8 @@ const UserPlaylistCard = memo(function UserPlaylistCard({ item }: { item: Librar
       </div>
       <div>
         <p className="usr-pl-card__title">{item.title}</p>
-        {item.trackCount != null && (
-          <p className="usr-pl-card__sub">{t('plTracksCount', { count: item.trackCount })}</p>
+        {item.track_count != null && (
+          <p className="usr-pl-card__sub">{t('plTracksCount', { count: item.track_count })}</p>
         )}
       </div>
     </div>
@@ -171,7 +171,7 @@ const UserPlaylistCard = memo(function UserPlaylistCard({ item }: { item: Librar
 const UserPlaylistsPanel = memo(function UserPlaylistsPanel() {
   const t = useT();
   const data = useSlice('ui.user_playlists', (v) => v);
-  const isOwnProfile = useSlice('ui.user_hero', (h) => h?.isOwnProfile ?? false);
+  const isOwnProfile = useSlice('ui.user_hero', (h) => h?.is_own_profile ?? false);
 
   const onMore = useCallback(() => {
     void rpc('ui.user_more').catch(() => {});
@@ -197,7 +197,7 @@ const UserPlaylistsPanel = memo(function UserPlaylistsPanel() {
     );
   }
 
-  if (data.privateBlocked) {
+  if (data.private_blocked) {
     return <Empty icon={<LockIcon size={22} />} title={t('usrPrivateTab')} />;
   }
 
@@ -245,11 +245,11 @@ const UserPlaylistsPanel = memo(function UserPlaylistsPanel() {
         useMainScroll
         getKey={getKey}
         renderItem={renderItem}
-        onNearEnd={data.more && !data.loadingMore ? onMore : undefined}
+        onNearEnd={data.more && !data.loading_more ? onMore : undefined}
       />
       {data.more && (
         <div className="usr-more-bar">
-          <Button variant="ghost" size="sm" disabled={data.loadingMore} onClick={onMore}>
+          <Button variant="ghost" size="sm" disabled={data.loading_more} onClick={onMore}>
             {t('usrLoadMore')}
           </Button>
         </div>

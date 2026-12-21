@@ -99,9 +99,9 @@ function renderPage(route: Exclude<RouteMatch, { kind: 'index' }>): ReactNode {
 
 export const PageOutlet = memo(function PageOutlet() {
   const route = useRoute();
-  const loggedIn = useSlice('auth.session', (s) => s?.loggedIn ?? true);
-  const offlineBypass = useSlice('api.hosts', (h) => h?.offlineBypass ?? false);
-  const startup = useSlice('settings.desktop', (s) => s?.startupPage);
+  const loggedIn = useSlice('auth.session', (s) => s?.logged_in ?? true);
+  const offlineBypass = useSlice('api.hosts', (h) => h?.offline_bypass ?? false);
+  const startup = useSlice('settings.desktop', (s) => s?.startup_page);
   const savedRoute = useSlice('ui.route', (r) => (r === undefined ? undefined : r.pathname));
 
   useEffect(() => {

@@ -15,7 +15,7 @@ pub const UI_PLAYER_LOAD_KEY: &str = "ui.player_load";
 const STEP: Duration = Duration::from_millis(150);
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlayerLoadView {
     pub percent: Option<u8>,
 }

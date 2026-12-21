@@ -171,7 +171,7 @@ async fn tick_opt(slot: &mut Option<Interval>) {
 fn sync_clock_timer(store: &sc_app::Store, clock_iv: &mut Option<Interval>) {
     let logged_in = store
         .get("auth.session")
-        .and_then(|s| s.value.get("loggedIn")?.as_bool())
+        .and_then(|s| s.value.get("logged_in")?.as_bool())
         .unwrap_or(false);
     let playing = logged_in
         && store

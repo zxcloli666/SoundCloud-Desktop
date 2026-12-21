@@ -198,7 +198,7 @@ pub(crate) fn is_model_ready(store: &Store) -> bool {
         return true;
     }
     access
-        .get("modelsReady")
+        .get("models_ready")
         .and_then(Value::as_bool)
         .unwrap_or(true)
 }

@@ -14,7 +14,7 @@ use crate::miniplayer_actions::register_rpcs;
 pub const MINIPLAYER_SLICE_KEY: &str = "miniplayer.status";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MiniPlayerStatus {
     pub open: bool,
     pub mode: MiniPlayerMode,

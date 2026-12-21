@@ -65,7 +65,7 @@ async fn dislike_superlike_and_go_plus_quality_match_old_rules() {
 
     rig.on("link.mobile_set_uq", |_, args, sl| {
         sl.mobile
-            .update(|m| m["uqOptIn"] = json!(args["opt_in"].as_bool().unwrap()));
+            .update(|m| m["uq_opt_in"] = json!(args["opt_in"].as_bool().unwrap()));
         Ok(Value::Null)
     });
     rig.clear_calls();
@@ -90,7 +90,7 @@ async fn dislike_superlike_and_go_plus_quality_match_old_rules() {
 
     rig.slices
         .mobile
-        .set(json!({ "loaded": true, "uqOptIn": false, "uq": "no_go_plus" }));
+        .set(json!({ "loaded": true, "uq_opt_in": false, "uq": "no_go_plus" }));
     let missing = rig.run("go_plus_quality", json!({ "on": true }));
     assert_eq!(
         missing.result,

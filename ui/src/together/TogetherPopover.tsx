@@ -40,7 +40,7 @@ export const TogetherHost = memo(function TogetherHost() {
               <div className="tg-popover__sheen" aria-hidden="true" />
               {view === 'live' ? (
                 <LiveView />
-              ) : view === 'openRooms' ? (
+              ) : view === 'open_rooms' ? (
                 <OpenRooms />
               ) : (
                 <ProfileScope id="together-start">

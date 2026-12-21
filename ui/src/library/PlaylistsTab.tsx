@@ -32,14 +32,14 @@ const PlaylistGroup = memo(function PlaylistGroup({
 
 export const PlaylistsTab = memo(function PlaylistsTab() {
   const t = useT();
-  const created = useSlice('ui.library_collection', (c) => c?.createdPlaylists ?? EMPTY_PLAYLISTS);
-  const liked = useSlice('ui.library_collection', (c) => c?.likedPlaylists ?? EMPTY_PLAYLISTS);
-  const albums = useSlice('ui.library_collection', (c) => c?.likedAlbums ?? EMPTY_PLAYLISTS);
+  const created = useSlice('ui.library_collection', (c) => c?.created_playlists ?? EMPTY_PLAYLISTS);
+  const liked = useSlice('ui.library_collection', (c) => c?.liked_playlists ?? EMPTY_PLAYLISTS);
+  const albums = useSlice('ui.library_collection', (c) => c?.liked_albums ?? EMPTY_PLAYLISTS);
   const loading = useSlice('ui.library_collection', (c) => c?.loading ?? false);
   const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
-  const mineWait = useSlice('ui.library_collection', (c) => c?.mineWait ?? null);
-  const likedWait = useSlice('ui.library_collection', (c) => c?.likedWait ?? null);
+  const mineWait = useSlice('ui.library_collection', (c) => c?.mine_wait ?? null);
+  const likedWait = useSlice('ui.library_collection', (c) => c?.liked_wait ?? null);
 
   const onRetry = useCallback(() => {
     void rpc('ui.library_refresh', { scope: 'collection' }).catch(() => {});

@@ -63,16 +63,16 @@ fn build_playing_app() -> TestApp {
     };
     let mut b = App::builder(cfg, tokio::runtime::Handle::current(), ports);
     let _ = b.slice("settings.core", json!({ "language": "en" }));
-    let _ = b.slice("auth.session", json!({ "loggedIn": true }));
+    let _ = b.slice("auth.session", json!({ "logged_in": true }));
     let _ = b.slice("api.hosts", json!({ "offline": false }));
     let desktop = b.slice(
         "settings.desktop",
         json!({
-            "miniPlayerMode": "normal",
-            "miniPlayerGameLook": "compact",
-            "miniPlayerGameAnimations": false,
-            "globalHotkeys": {
-                "miniPlayerClickThrough": "Control+Alt+Shift+K"
+            "mini_player_mode": "normal",
+            "mini_player_game_look": "compact",
+            "mini_player_game_animations": false,
+            "global_hotkeys": {
+                "mini_player_click_through": "Control+Alt+Shift+K"
             }
         }),
     );
@@ -174,9 +174,9 @@ async fn store_reads_all_miniplayer_slices() {
 async fn game_mode_clock_tick_damages_only_seek_and_paused_does_zero_renders() {
     let env = build_playing_app();
     env.desktop.set(json!({
-        "miniPlayerMode": "game",
-        "miniPlayerGameLook": "compact",
-        "miniPlayerGameAnimations": false
+        "mini_player_mode": "game",
+        "mini_player_game_look": "compact",
+        "mini_player_game_animations": false
     }));
 
     let rt = RuntimeOverrides::desktop_default();
@@ -235,9 +235,9 @@ async fn game_mode_clock_tick_damages_only_seek_and_paused_does_zero_renders() {
 async fn game_full_look_clock_tick_damages_only_seek_bay() {
     let env = build_playing_app();
     env.desktop.set(json!({
-        "miniPlayerMode": "game",
-        "miniPlayerGameLook": "full",
-        "miniPlayerGameAnimations": false
+        "mini_player_mode": "game",
+        "mini_player_game_look": "full",
+        "mini_player_game_animations": false
     }));
 
     let rt = RuntimeOverrides::desktop_default();

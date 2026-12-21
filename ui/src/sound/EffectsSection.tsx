@@ -36,9 +36,9 @@ const LiveEffect = memo(function LiveEffect({ locked }: { locked: boolean }) {
   const reverb = useSlice('sound.effects', (s) => s?.reverb ?? 0);
   const room = useSlice('sound.effects', (s) => s?.room ?? 0.5);
   const warmth = useSlice('sound.effects', (s) => s?.warmth ?? 0.55);
-  const eightD = useSlice('sound.effects', (s) => s?.eightD ?? false);
-  const eightDHz = useSlice('sound.effects', (s) => s?.eightDHz ?? 0.15);
-  const bassDb = useSlice('sound.effects', (s) => s?.bassDb ?? 0);
+  const eightD = useSlice('sound.effects', (s) => s?.eight_d ?? false);
+  const eightDHz = useSlice('sound.effects', (s) => s?.eight_d_hz ?? 0.15);
+  const bassDb = useSlice('sound.effects', (s) => s?.bass_db ?? 0);
   const rate = useSlice('player.now', (s) => s?.rate ?? 1);
 
   const scene = useMemo<EffectVisualScene>(() => {

@@ -50,7 +50,7 @@ const ORB_COLORS = [
 
 export const AuthBackdrop = memo(function AuthBackdrop() {
   const light = useSlice('ui.perf', (p) => p?.light ?? false);
-  const ratio = useSlice('ui.perf', (p) => p?.authStarRatio ?? 1);
+  const ratio = useSlice('ui.perf', (p) => p?.auth_star_ratio ?? 1);
 
   if (light) {
     return (

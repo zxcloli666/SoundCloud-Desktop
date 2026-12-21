@@ -9,13 +9,13 @@ export const BackdropLayer = memo(function BackdropLayer({ convId }: { convId: s
     : 'ui_chat_backdrop:';
   const shown = useSlice(key, (b) => (convId ? (b?.shown ?? null) : null));
   const held = useSlice(key, (b) => Boolean(convId && b?.held));
-  const motionFps = useSlice(key, (b) => (convId ? (b?.motionFps ?? 30) : 0));
+  const motionFps = useSlice(key, (b) => (convId ? (b?.motion_fps ?? 30) : 0));
 
   const onFail = useCallback(() => {
     if (!convId || shown?.kind !== 'image') return;
     void rpc('ui.chat_backdrop_img_failed', {
       conv: convId,
-      mediaId: shown.mediaId,
+      media_id: shown.media_id,
     }).catch(() => {});
   }, [convId, shown]);
 

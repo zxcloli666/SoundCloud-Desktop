@@ -31,7 +31,7 @@ pub(crate) fn is_online(store: &Store) -> bool {
         .unwrap_or(false);
     let bypass = slice
         .value
-        .get("offlineBypass")
+        .get("offline_bypass")
         .and_then(Value::as_bool)
         .unwrap_or(false);
     !offline && !bypass

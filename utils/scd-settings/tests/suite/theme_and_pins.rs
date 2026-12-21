@@ -13,11 +13,11 @@ async fn call(app: &sc_app::App, method: &str, args: Value) -> Result<DesktopSet
 }
 
 fn playlist(urn: &str, title: &str) -> Value {
-    json!({"urn": urn, "title": title, "artworkUrl": null})
+    json!({"urn": urn, "title": title, "artwork_url": null})
 }
 
 fn artist(id: &str, name: &str) -> Value {
-    json!({"id": id, "name": name, "avatarUrl": null, "path": format!("/a/{id}")})
+    json!({"id": id, "name": name, "avatar_url": null, "path": format!("/a/{id}")})
 }
 
 #[tokio::test]
@@ -79,7 +79,7 @@ async fn theme_setters_follow_the_old_store() {
     call(
         &app,
         "settings.desktop_patch",
-        json!({"scheme": "white", "coverTint": true, "backgroundImage": "x.png", "sidebarCollapsed": true}),
+        json!({"scheme": "white", "cover_tint": true, "background_image": "x.png", "sidebar_collapsed": true}),
     )
     .await
     .unwrap();

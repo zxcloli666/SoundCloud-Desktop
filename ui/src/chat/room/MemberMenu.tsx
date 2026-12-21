@@ -27,18 +27,18 @@ export const MemberMenu = memo(function MemberMenu({
   const actions = member.actions;
   if (!actions) return null;
 
-  const locked = Boolean(actions.moderator && actions.moderatorsFull && starState !== 'star');
+  const locked = Boolean(actions.moderator && actions.moderators_full && starState !== 'star');
   const moreMods = locked && starState === 'free';
   const soon = locked && starState === 'soon';
 
   return (
     <div role="menu" className="ch-rm-mmenu">
       <div className="ch-rm-mmenu__head">
-        <Avatar src={member.avatarUrl} alt="" size={28} />
+        <Avatar src={member.avatar_url} alt="" size={28} />
         <span className="ch-rm-mmenu__name">
-          <StyledNick userId={member.userId} name={member.name} compact />
+          <StyledNick userId={member.user_id} name={member.name} compact />
         </span>
-        <UserTagBadge userId={member.userId} compact />
+        <UserTagBadge userId={member.user_id} compact />
       </div>
       <div className="ch-rm-mmenu__sep" />
 
@@ -48,7 +48,7 @@ export const MemberMenu = memo(function MemberMenu({
         className="ch-rm-mmenu__item"
         onClick={() => {
           onDone();
-          openUserProfile(member.userId);
+          openUserProfile(member.user_id);
         }}
       >
         <UserIcon size={14} />
@@ -64,7 +64,7 @@ export const MemberMenu = memo(function MemberMenu({
             onClick={() => {
               onDone();
               void rpc('ui.chat_room_member_mute', {
-                userId: member.userId,
+                user_id: member.user_id,
                 seconds: 0,
               }).catch(() => {});
             }}
@@ -88,7 +88,7 @@ export const MemberMenu = memo(function MemberMenu({
                   onClick={() => {
                     onDone();
                     void rpc('ui.chat_room_member_mute', {
-                      userId: member.userId,
+                      user_id: member.user_id,
                       seconds: mins * 60,
                     }).catch(() => {});
                   }}
@@ -130,12 +130,12 @@ export const MemberMenu = memo(function MemberMenu({
         <button
           type="button"
           role="menuitem"
-          disabled={actions.moderatorsFull}
+          disabled={actions.moderators_full}
           className="ch-rm-mmenu__item"
           onClick={() => {
             onDone();
             void rpc('ui.chat_room_member_mod', {
-              userId: member.userId,
+              user_id: member.user_id,
               on: actions.moderator === 'add',
             }).catch(() => {});
           }}
@@ -147,7 +147,7 @@ export const MemberMenu = memo(function MemberMenu({
           )}
           <span>
             {t(
-              actions.moderatorsFull
+              actions.moderators_full
                 ? 'chRmMenuModeratorsFull'
                 : actions.moderator === 'add'
                   ? 'chRmMenuMakeModerator'
@@ -166,7 +166,7 @@ export const MemberMenu = memo(function MemberMenu({
           className="ch-rm-mmenu__item"
           onClick={() => {
             onDone();
-            void rpc('ui.chat_room_member_kick', { userId: member.userId }).catch(() => {});
+            void rpc('ui.chat_room_member_kick', { user_id: member.user_id }).catch(() => {});
           }}
         >
           <UserMinusIcon size={14} />
@@ -185,7 +185,7 @@ export const MemberMenu = memo(function MemberMenu({
               return;
             }
             onDone();
-            void rpc('ui.chat_room_member_ban', { userId: member.userId }).catch(() => {});
+            void rpc('ui.chat_room_member_ban', { user_id: member.user_id }).catch(() => {});
           }}
         >
           <BanIcon size={14} />

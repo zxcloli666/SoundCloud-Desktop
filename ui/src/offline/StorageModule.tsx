@@ -101,13 +101,13 @@ export const StorageModule = memo(function StorageModule() {
     return () => window.clearTimeout(id);
   }, [confirmClear]);
 
-  const totalBytes = storage?.totalBytes ?? 0;
-  const likedBytes = storage?.likedBytes ?? 0;
-  const cacheBytes = storage?.cacheBytes ?? 0;
-  const fileCount = storage?.fileCount ?? 0;
-  const likedCount = storage?.likedCount ?? 0;
-  const likedCachedCount = storage?.likedCachedCount ?? 0;
-  const limitMb = storage?.limitMb ?? 1024;
+  const totalBytes = storage?.total_bytes ?? 0;
+  const likedBytes = storage?.liked_bytes ?? 0;
+  const cacheBytes = storage?.cache_bytes ?? 0;
+  const fileCount = storage?.file_count ?? 0;
+  const likedCount = storage?.liked_count ?? 0;
+  const likedCachedCount = storage?.liked_cached_count ?? 0;
+  const limitMb = storage?.limit_mb ?? 1024;
   const clearing = storage?.clearing ?? false;
   const error = storage?.error ?? null;
 
@@ -175,7 +175,7 @@ export const StorageModule = memo(function StorageModule() {
             right={limitMb === mb ? <CheckIcon size={12} /> : undefined}
             onClick={() => {
               setLimitOpen(false);
-              void rpc('ui.offline_set_limit', { limitMb: mb }).catch(() => {});
+              void rpc('ui.offline_set_limit', { limit_mb: mb }).catch(() => {});
             }}
           />
         ))}
@@ -221,7 +221,7 @@ export const StorageModule = memo(function StorageModule() {
 
       {error && (
         <div className="off-store__err">
-          {error === 'clearCacheFailed' ? t('offErrorClearCache') : t('offErrorLoad')}
+          {error === 'clear_cache_failed' ? t('offErrorClearCache') : t('offErrorLoad')}
         </div>
       )}
 

@@ -13,11 +13,11 @@ function tokenLabel(token: SoundToken, t: (key: MessageKey) => string): string {
     case 'pitch':
       return token.text;
     case 'fx':
-      return token.preset === 'slowedReverb'
+      return token.preset === 'slowed_reverb'
         ? t('sndFxSlowedReverb')
-        : token.preset === 'spedUp'
+        : token.preset === 'sped_up'
           ? t('sndFxSpedUp')
-          : token.preset === 'eightD'
+          : token.preset === 'eight_d'
             ? t('sndFxEightDPreset')
             : token.preset === 'bass'
               ? t('sndFxBassPreset')
@@ -46,7 +46,7 @@ function tokenIcon(token: SoundToken) {
 
 export const SoundBtn = memo(function SoundBtn() {
   const t = useT();
-  const open = useSlice('ui.shell', (s) => s?.soundOpen ?? false);
+  const open = useSlice('ui.shell', (s) => s?.sound_open ?? false);
   const tokens = useSlice('sound.tokens', (s) => s?.tokens ?? EMPTY);
   const live = tokens.length > 0;
   const shown = tokens.slice(0, 2);

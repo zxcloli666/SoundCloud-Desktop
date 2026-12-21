@@ -28,7 +28,7 @@ pub const SLICE_KEY: &str = "opener.offer";
 pub type Runner = Arc<dyn Fn(OpenAction) -> Result<(), OpenerError> + Send + Sync>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum SettingsPage {
     Microphone,
 }
@@ -114,7 +114,7 @@ impl fmt::Debug for OpenerConfig {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct OpenerOffer {
     pub url: Option<String>,
 }

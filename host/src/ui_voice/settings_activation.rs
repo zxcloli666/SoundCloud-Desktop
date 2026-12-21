@@ -37,12 +37,12 @@ pub(crate) fn build_activation(
         .and_then(|v| v.get("hotkey"))
         .and_then(|v| serde_json::from_value::<Option<VoiceHotkey>>(v.clone()).ok())
         .flatten();
-    let learn_val = act.as_ref().and_then(|v| v.get("headsetLearn"));
+    let learn_val = act.as_ref().and_then(|v| v.get("headset_learn"));
     let learning = learn_val.is_some_and(|v| !v.is_null());
     let saw_single = learn_val.and_then(|v| v.get("saw")).and_then(Value::as_str) == Some("single");
     let headset_bound = act
         .as_ref()
-        .and_then(|v| v.get("headsetBound"))
+        .and_then(|v| v.get("headset_bound"))
         .and_then(|v| serde_json::from_value::<Option<VoiceHeadsetGesture>>(v.clone()).ok())
         .flatten();
     let headset = cfg.activation.headset;
@@ -121,7 +121,7 @@ fn read_wake_parts(store: &Store) -> (Vec<String>, u32, Vec<(u32, u32)>) {
         .get("names")
         .and_then(|n| serde_json::from_value::<Vec<String>>(n.clone()).ok())
         .unwrap_or_default();
-    let false_today = v.get("falseToday").and_then(Value::as_u64).unwrap_or(0) as u32;
+    let false_today = v.get("false_today").and_then(Value::as_u64).unwrap_or(0) as u32;
     let hours = v
         .get("hours")
         .and_then(Value::as_array)

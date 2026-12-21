@@ -143,11 +143,11 @@ async fn lyrics_panel_opens_switches_tabs_clamps_split_and_watches_lyrics() {
         .rpc(
             &cookie,
             "ui.lyrics_open_panel",
-            json!({ "rightPanelOpen": false }),
+            json!({ "right_panel_open": false }),
         )
         .await;
     assert_eq!(opened["open"], true);
-    assert_eq!(opened["rightPanelOpen"], false);
+    assert_eq!(opened["right_panel_open"], false);
     assert_eq!(opened["urn"], TRACK_1);
 
     eventually("lyrics entry loaded for active track", || {
@@ -164,7 +164,7 @@ async fn lyrics_panel_opens_switches_tabs_clamps_split_and_watches_lyrics() {
         .rpc(&cookie, "ui.lyrics_set_tab", json!({ "tab": "comments" }))
         .await;
     assert_eq!(comments["tab"], "comments");
-    assert_eq!(comments["rightPanelOpen"], true);
+    assert_eq!(comments["right_panel_open"], true);
 
     eventually("timed comments timeline populated", || {
         let store = fixture.host.app().store().clone();
@@ -182,17 +182,17 @@ async fn lyrics_panel_opens_switches_tabs_clamps_split_and_watches_lyrics() {
     let low = fixture
         .rpc(&cookie, "ui.lyrics_set_split", json!({ "ratio": 0.1 }))
         .await;
-    assert_eq!(low["splitRatio"].as_f64().unwrap(), LYRICS_SPLIT_MIN);
+    assert_eq!(low["split_ratio"].as_f64().unwrap(), LYRICS_SPLIT_MIN);
 
     let high = fixture
         .rpc(&cookie, "ui.lyrics_set_split", json!({ "ratio": 0.95 }))
         .await;
-    assert_eq!(high["splitRatio"].as_f64().unwrap(), LYRICS_SPLIT_MAX);
+    assert_eq!(high["split_ratio"].as_f64().unwrap(), LYRICS_SPLIT_MAX);
 
     let toggled = fixture
         .rpc(&cookie, "ui.lyrics_toggle_right", json!(null))
         .await;
-    assert_eq!(toggled["rightPanelOpen"], false);
+    assert_eq!(toggled["right_panel_open"], false);
 
     fixture.rpc(&cookie, "player.next", json!(null)).await;
     let switched = wait_panel(&fixture, "panel tracks next song", |v| v["urn"] == TRACK_2).await;

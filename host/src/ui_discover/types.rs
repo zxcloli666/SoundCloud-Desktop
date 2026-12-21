@@ -15,7 +15,7 @@ pub const UI_DISCOVER_FEATURED_KEY: &str = "ui.discover_featured";
 pub const UI_DISCOVER_STATIONS_KEY: &str = "ui.discover_stations";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum DiscoverEnergyBand {
     Calm,
     #[default]
@@ -24,7 +24,7 @@ pub enum DiscoverEnergyBand {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverAtlasNode {
     pub key: String,
     pub label: String,
@@ -42,7 +42,7 @@ pub struct DiscoverAtlasNode {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverAtlasView {
     #[ts(type = "number | null")]
     pub artists_count: Option<u64>,
@@ -87,7 +87,7 @@ impl Default for DiscoverAtlasView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverTerritoryTrack {
     pub urn: String,
     pub title: String,
@@ -102,7 +102,7 @@ pub struct DiscoverTerritoryTrack {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverTerritoryView {
     pub genre_key: String,
     pub label: String,
@@ -134,7 +134,7 @@ impl Default for DiscoverTerritoryView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum DiscoverFeaturedItem {
     Track {
         urn: String,
@@ -171,14 +171,14 @@ pub enum DiscoverFeaturedItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverFeaturedView {
     pub loading: bool,
     pub item: Option<DiscoverFeaturedItem>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum DiscoverStationTab {
     #[default]
     FreshDrops,
@@ -189,7 +189,7 @@ pub enum DiscoverStationTab {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverStationTrack {
     pub urn: String,
     pub artist_id: Option<String>,
@@ -204,14 +204,14 @@ pub struct DiscoverStationTrack {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum DiscoverSpotlightItem {
     Album { album: DiscoverAlbumCard },
     Artist { artist: DiscoverArtistCard },
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct DiscoverStationsView {
     pub loading: bool,
     pub error: bool,

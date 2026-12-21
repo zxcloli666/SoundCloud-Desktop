@@ -13,13 +13,13 @@ use crate::miniplayer::{MiniPlayerHandle, MiniPlayerStatus};
 use crate::tray::trigger_playlist_picker;
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct MiniPlayerModeArgs {
     pub mode: MiniPlayerMode,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct MiniPlayerClickThroughArgs {
     pub enabled: bool,
 }

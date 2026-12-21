@@ -37,7 +37,7 @@ export const SuperlikeLimitHost = memo(function SuperlikeLimitHost() {
   }, []);
 
   const onPick = useCallback((fromUrn: string) => {
-    void rpc('ui.superlike_limit_pick', { fromUrn }).catch(() => {});
+    void rpc('ui.superlike_limit_pick', { from_urn: fromUrn }).catch(() => {});
   }, []);
 
   if (!view?.open) return null;
@@ -71,9 +71,9 @@ export const SuperlikeLimitHost = memo(function SuperlikeLimitHost() {
 
         <SlotPicker
           slots={view.slots}
-          toFree={view.toFree}
+          toFree={view.to_free}
           loading={view.loading}
-          busyUrn={view.busyUrn ?? null}
+          busyUrn={view.busy_urn ?? null}
           onPick={onPick}
         />
       </div>

@@ -45,7 +45,7 @@ pub fn read_rating(store: &Store, urn: &str) -> Option<TrackRating> {
         "analyzed" => RatingTier::Analyzed,
         "cached" => RatingTier::Cached,
         "pending" => RatingTier::Pending,
-        "tooLong" => RatingTier::TooLong,
+        "too_long" => RatingTier::TooLong,
         "failed" => RatingTier::Failed,
         _ => return None,
     };
@@ -75,7 +75,7 @@ pub fn read_track(store: &Store, urn: &str) -> TrackDisplay {
     let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
         .or_else(|| non_empty(v.get("title").and_then(Value::as_str)))
         .unwrap_or_default();
-    let artist = non_empty(v.pointer("/display/artistLine").and_then(Value::as_str))
+    let artist = non_empty(v.pointer("/display/artist_line").and_then(Value::as_str))
         .or_else(|| non_empty(v.pointer("/user/username").and_then(Value::as_str)))
         .unwrap_or_default();
     let artist_route = crate::ui_collection::helpers::track_artist_route(v);

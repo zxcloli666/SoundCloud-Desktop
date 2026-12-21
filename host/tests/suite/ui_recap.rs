@@ -251,21 +251,21 @@ async fn recap_loads_server_data_and_controls_modes_and_acts() {
 
     let ready = wait_slice(&fixture, "recap ready", |v| v["status"] == "ready").await;
     assert_eq!(ready["data"]["totals"]["minutes"], 4000);
-    assert_eq!(ready["windowYear"], 2026);
+    assert_eq!(ready["window_year"], 2026);
     assert!(ready["acts"].as_array().unwrap().len() >= 6);
-    assert!(ready["shareText"].as_str().unwrap().contains("NO-26-4A9F"));
+    assert!(ready["share_text"].as_str().unwrap().contains("NO-26-4A9F"));
 
     fixture
         .rpc(&cookie, "ui.recap_step", json!({ "delta": 1 }))
         .await;
     let step1 = wait_slice(&fixture, "act 1", |v| v["index"] == 1).await;
-    assert_eq!(step1["acts"][1], "timeAndScale");
+    assert_eq!(step1["acts"][1], "time_and_scale");
 
     fixture
         .rpc(&cookie, "ui.recap_set_mode", json!({ "mode": "explorer" }))
         .await;
     let exp = wait_slice(&fixture, "explorer", |v| v["mode"] == "explorer").await;
-    assert_eq!(exp["explorerTab"], "galaxy");
+    assert_eq!(exp["explorer_tab"], "galaxy");
 
     fixture
         .rpc(
@@ -274,7 +274,7 @@ async fn recap_loads_server_data_and_controls_modes_and_acts() {
             json!({ "tab": "timeline" }),
         )
         .await;
-    wait_slice(&fixture, "timeline", |v| v["explorerTab"] == "timeline").await;
+    wait_slice(&fixture, "timeline", |v| v["explorer_tab"] == "timeline").await;
 
     fixture
         .rpc(
@@ -284,15 +284,15 @@ async fn recap_loads_server_data_and_controls_modes_and_acts() {
         )
         .await;
     let picked = wait_slice(&fixture, "quiz pick", |v| {
-        v["quiz"]["trackPick"] == "soundcloud:tracks:1"
+        v["quiz"]["track_pick"] == "soundcloud:tracks:1"
     })
     .await;
-    assert_eq!(picked["quiz"]["trackPick"], "soundcloud:tracks:1");
+    assert_eq!(picked["quiz"]["track_pick"], "soundcloud:tracks:1");
 
     fixture
         .rpc(&cookie, "ui.recap_mark_shared", json!({ "copied": true }))
         .await;
-    wait_slice(&fixture, "copied", |v| v["shareCopied"] == true).await;
+    wait_slice(&fixture, "copied", |v| v["share_copied"] == true).await;
 
     fixture
         .rpc(
@@ -302,7 +302,7 @@ async fn recap_loads_server_data_and_controls_modes_and_acts() {
         )
         .await;
     wait_slice(&fixture, "twin hidden", |v| {
-        v["data"]["twinVisible"] == false
+        v["data"]["twin_visible"] == false
     })
     .await;
 
@@ -314,7 +314,7 @@ async fn recap_loads_server_data_and_controls_modes_and_acts() {
         )
         .await;
     wait_slice(&fixture, "twin visible", |v| {
-        v["data"]["twinVisible"] == true
+        v["data"]["twin_visible"] == true
     })
     .await;
 
@@ -323,7 +323,7 @@ async fn recap_loads_server_data_and_controls_modes_and_acts() {
         v["index"] == 0 && v["mode"] == "story"
     })
     .await;
-    assert_eq!(reset["shareCopied"], false);
+    assert_eq!(reset["share_copied"], false);
 
     fixture
         .rpc(&cookie, "ui.recap_mount", json!({ "mounted": false }))

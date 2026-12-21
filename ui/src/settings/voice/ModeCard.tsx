@@ -123,8 +123,8 @@ export const ModeCard = memo(function ModeCard() {
 
   const activeOption = data.options.find((o) => o.selected);
   const headerBadge = activeOption ? (
-    <VoicePill tone={activeOption.diskBytes === 0 ? 'ok' : 'muted'}>
-      {activeOption.diskBytes === 0 ? t('vsModeZeroDisk') : bytes(activeOption.diskBytes)}
+    <VoicePill tone={activeOption.disk_bytes === 0 ? 'ok' : 'muted'}>
+      {activeOption.disk_bytes === 0 ? t('vsModeZeroDisk') : bytes(activeOption.disk_bytes)}
     </VoicePill>
   ) : undefined;
 
@@ -141,10 +141,10 @@ export const ModeCard = memo(function ModeCard() {
               key={option.mode}
               mode={option.mode}
               selected={option.selected}
-              diskBytes={option.diskBytes}
-              sttLocal={option.sttLocal}
-              llmSource={option.llmSource}
-              ttsLocal={option.ttsLocal}
+              diskBytes={option.disk_bytes}
+              sttLocal={option.stt_local}
+              llmSource={option.llm_source}
+              ttsLocal={option.tts_local}
             />
           ))}
         </div>
@@ -176,7 +176,7 @@ export const ModeCard = memo(function ModeCard() {
               desc={t('vsChatToggleDesc')}
               control={
                 <Switch
-                  checked={data.pcLlmEnabled}
+                  checked={data.pc_llm_enabled}
                   label={t('vsChatToggle')}
                   onChange={(llm) => void rpc('voice.patch', { llm }).catch(() => {})}
                 />
@@ -188,7 +188,7 @@ export const ModeCard = memo(function ModeCard() {
             <>
               <div style={{ maxWidth: 360 }}>
                 <SettingsSegmented<VoiceLlmSource>
-                  value={data.customSource}
+                  value={data.custom_source}
                   options={[
                     { id: 'local_qwen', label: t('vsModeCustomQwen') },
                     { id: 'endpoint', label: t('vsModeCustomEndpoint') },
@@ -199,7 +199,7 @@ export const ModeCard = memo(function ModeCard() {
                 />
               </div>
 
-              {data.customSource === 'local_qwen' ? (
+              {data.custom_source === 'local_qwen' ? (
                 <QwenPanel data={data} />
               ) : (
                 <EndpointPanel data={data} />

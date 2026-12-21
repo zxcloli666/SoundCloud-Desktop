@@ -8,7 +8,7 @@ import { AlbumFrame, PendingStatus, PendingTile } from './PendingAlbum';
 
 export function useHasBubbleMedia(msg: ChatMsg): boolean {
   const pending = useSlice('ui.chat_upload_index', (idx) =>
-    msg.seq === null ? Boolean(idx?.pendingByAlbum[msg.clientId]) : false,
+    msg.seq === null ? Boolean(idx?.pending_by_album[msg.client_id]) : false,
   );
   return msg.kind === 'text' && (msg.media.length > 0 || pending);
 }
@@ -24,15 +24,15 @@ export const MediaBubble = memo(function MediaBubble({
 }) {
   const t = useT();
   const pending = useSlice('ui.chat_upload_index', (idx) =>
-    msg.seq === null ? (idx?.pendingByAlbum[msg.clientId] ?? null) : null,
+    msg.seq === null ? (idx?.pending_by_album[msg.client_id] ?? null) : null,
   );
 
   const overlay = solo ? (
     <span className="ch-album__meta-pill">
       <BubbleMeta
         at={msg.at}
-        editedAt={msg.editedAt}
-        expiresAt={msg.expiresAt}
+        editedAt={msg.edited_at}
+        expiresAt={msg.expires_at}
         pinned={msg.pinned}
         tick={msg.tick}
       />
@@ -51,13 +51,13 @@ export const MediaBubble = memo(function MediaBubble({
             return id ? <PendingTile key={id} id={id} style={style} /> : null;
           }}
         </AlbumFrame>
-        {showStatus && <PendingStatus convId={convId} clientId={msg.clientId} pending={pending} />}
+        {showStatus && <PendingStatus convId={convId} clientId={msg.client_id} pending={pending} />}
         {showStatus && solo && (
           <div className="ch-media-bub__foot">
             <BubbleMeta
               at={msg.at}
-              editedAt={msg.editedAt}
-              expiresAt={msg.expiresAt}
+              editedAt={msg.edited_at}
+              expiresAt={msg.expires_at}
               pinned={msg.pinned}
               tick={msg.tick}
             />
@@ -74,7 +74,7 @@ export const MediaBubble = memo(function MediaBubble({
     if (isLocal) return;
     void rpc('ui.chat_viewer_open_bubble', {
       conv: convId,
-      clientId: msg.clientId,
+      client_id: msg.client_id,
       index,
     }).catch(() => {});
   };

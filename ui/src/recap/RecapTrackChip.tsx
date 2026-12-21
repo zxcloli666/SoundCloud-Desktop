@@ -43,8 +43,8 @@ export const RecapTrackChip = memo(function RecapTrackChip({
       title,
       artistName,
       artworkUrl: artworkUrl ?? null,
-      startMs: highlight?.startMs ?? 0,
-      lengthMs: highlight?.lengthMs ?? 20_000,
+      startMs: highlight?.start_ms ?? 0,
+      lengthMs: highlight?.length_ms ?? 20_000,
       durationMs: durationMs ?? null,
     });
   };

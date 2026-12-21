@@ -23,7 +23,7 @@ export const WaitCard = memo(function WaitCard({
   note: string;
 }) {
   const t = useT();
-  const perf = useSlice('themes.look', (v) => v?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (v) => v?.perf_mode ?? 'beauty');
   const shape = SHAPE_OF[scope];
 
   return (

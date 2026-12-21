@@ -72,8 +72,8 @@ const TrayRowInner = memo(function TrayRowInner({
       <div className="ch-tray-row__meta">
         <div className="ch-tray-row__title">
           <span>{label}</span>
-          {showChatTitle && meta.chatTitle && (
-            <span className="ch-tray-row__chat">· {meta.chatTitle}</span>
+          {showChatTitle && meta.chat_title && (
+            <span className="ch-tray-row__chat">· {meta.chat_title}</span>
           )}
         </div>
         <div className={failed ? 'ch-tray-row__sub is-failed' : 'ch-tray-row__sub'}>{sub}</div>
@@ -82,7 +82,7 @@ const TrayRowInner = memo(function TrayRowInner({
       <div className="ch-tray-row__acts">
         {failed && (
           <FailureAction
-            action={upload.failureAction}
+            action={upload.failure_action}
             onRetry={() => void rpc('ui.chat_upload_retry', { id: meta.id }).catch(() => {})}
             compact
           />

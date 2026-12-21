@@ -49,11 +49,11 @@ function drawClusterGlows(
   const groups = new Map<number, { sx: number; sy: number; count: number }>();
   for (const pt of points) {
     const p = worldToScreen(pt.x, pt.y, size, transform);
-    const acc = groups.get(pt.clusterId) ?? { sx: 0, sy: 0, count: 0 };
+    const acc = groups.get(pt.cluster_id) ?? { sx: 0, sy: 0, count: 0 };
     acc.sx += p.sx;
     acc.sy += p.sy;
     acc.count += 1;
-    groups.set(pt.clusterId, acc);
+    groups.set(pt.cluster_id, acc);
   }
 
   for (const [cid, acc] of groups) {

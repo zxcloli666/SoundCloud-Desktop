@@ -22,7 +22,7 @@ pub enum ScrobbleTokenError {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ScrobbleUiAction {
     LastfmStart,
     LastfmFinish,
@@ -32,7 +32,7 @@ pub enum ScrobbleUiAction {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HotkeyProblemView {
     pub action: HotkeyAction,
     pub problem: ChordProblem,
@@ -40,7 +40,7 @@ pub struct HotkeyProblemView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SettingsActionsView {
     pub output_switching: bool,
     pub autostart_saving: bool,
@@ -59,14 +59,14 @@ pub struct SettingsActionsView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SettingsOutputArgs {
     #[serde(default)]
     pub device: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SettingsAutostartArgs {
     pub enabled: bool,
     #[serde(default)]
@@ -75,19 +75,19 @@ pub struct SettingsAutostartArgs {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SettingsAutostartMinArgs {
     pub start_minimized: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SettingsClearCacheArgs {
     pub kind: CacheClearKind,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SettingsRecordHotkeyArgs {
     pub action: HotkeyAction,
     pub code: String,
@@ -102,20 +102,20 @@ pub struct SettingsRecordHotkeyArgs {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SettingsSetHotkeyArgs {
     pub action: HotkeyAction,
     pub accelerator: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SettingsLbConnectArgs {
     pub token: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct SettingsScrobbleActionArgs {
     pub action: ScrobbleUiAction,
 }

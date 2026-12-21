@@ -12,7 +12,7 @@ const LIMIT: usize = 20;
 const SECTION_LIMIT: usize = 2;
 
 #[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CatalogCategory {
     pub id: String,
     pub label_key: String,
@@ -29,7 +29,7 @@ pub enum EntryKind {
 }
 
 #[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct CatalogEntry {
     pub id: String,
     pub kind: EntryKind,

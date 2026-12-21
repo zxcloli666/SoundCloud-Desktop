@@ -165,7 +165,7 @@ async fn in_app_shortcut_actions_drive_playback_panels_lyrics_scale_fullscreen_a
 
     rpc.call("player.toggle_mute", json!(null)).await;
     wait_slice(&host, "muted", sc_player::NOW_KEY, |v| {
-        v["volume"] == 0 && v["mutedVolume"] == 85
+        v["volume"] == 0 && v["muted_volume"] == 85
     })
     .await;
 
@@ -179,7 +179,7 @@ async fn in_app_shortcut_actions_drive_playback_panels_lyrics_scale_fullscreen_a
     rpc.call("player.ab_cycle", json!({ "pos": 2.0 })).await;
     rpc.call("player.ab_cycle", json!({ "pos": 8.0 })).await;
     wait_slice(&host, "ab loop", sc_player::NOW_KEY, |v| {
-        v["abLoop"]["a"] == 2.0 && v["abLoop"]["b"] == 8.0
+        v["ab_loop"]["a"] == 2.0 && v["ab_loop"]["b"] == 8.0
     })
     .await;
 
@@ -208,7 +208,7 @@ async fn in_app_shortcut_actions_drive_playback_panels_lyrics_scale_fullscreen_a
     rpc.call("settings.desktop_toggle_sidebar", json!(null))
         .await;
     assert_eq!(
-        store.get(scd_settings::SLICE_KEY).unwrap().value["sidebarCollapsed"],
+        store.get(scd_settings::SLICE_KEY).unwrap().value["sidebar_collapsed"],
         true
     );
 
@@ -216,7 +216,7 @@ async fn in_app_shortcut_actions_drive_playback_panels_lyrics_scale_fullscreen_a
         rpc.call("settings.desktop_step_scale", json!({ "action": action }))
             .await;
         assert_eq!(
-            store.get(scd_settings::SLICE_KEY).unwrap().value["uiScale"],
+            store.get(scd_settings::SLICE_KEY).unwrap().value["ui_scale"],
             expected
         );
     }
@@ -231,22 +231,22 @@ async fn in_app_shortcut_actions_drive_playback_panels_lyrics_scale_fullscreen_a
     rpc.call("ui.toggle_lyrics", json!(null)).await;
     rpc.call("ui.toggle_shortcuts", json!(null)).await;
     let shell = store.get(UI_SHELL_KEY).unwrap().value;
-    assert_eq!(shell["queueOpen"], true);
-    assert_eq!(shell["lyricsOpen"], true);
-    assert_eq!(shell["shortcutsOpen"], true);
+    assert_eq!(shell["queue_open"], true);
+    assert_eq!(shell["lyrics_open"], true);
+    assert_eq!(shell["shortcuts_open"], true);
 
     rpc.call("ui.close_overlay", json!(null)).await;
     assert_eq!(
-        store.get(UI_SHELL_KEY).unwrap().value["shortcutsOpen"],
+        store.get(UI_SHELL_KEY).unwrap().value["shortcuts_open"],
         false
     );
 
     rpc.call(
         "settings.desktop_patch",
-        json!({ "customCss": "[data-ui=\"app\"]{opacity:0.95}", "customCssEnabled": true }),
+        json!({ "custom_css": "[data-ui=\"app\"]{opacity:0.95}", "custom_css_enabled": true }),
     )
     .await;
     let panic_on = rpc.call("themes.panic_toggle", json!(null)).await;
-    assert_eq!(panic_on["safeMode"], true);
+    assert_eq!(panic_on["safe_mode"], true);
     assert!(host.themes().custom_css().suppressed);
 }

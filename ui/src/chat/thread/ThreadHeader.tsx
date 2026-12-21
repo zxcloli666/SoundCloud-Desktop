@@ -39,20 +39,20 @@ const ThreadHeaderInner = memo(function ThreadHeaderInner({
   const convAvatar = useSlice(convKey, (c) => (convId ? (c?.avatar ?? null) : null));
   const convMembers = useSlice(convKey, (c) => (convId ? (c?.members ?? 0) : 0));
   const convRole = useSlice(convKey, (c) => (convId ? (c?.role ?? 'member') : 'member'));
-  const convSlowModeS = useSlice(convKey, (c) => (convId ? (c?.slowModeS ?? 0) : 0));
+  const convSlowModeS = useSlice(convKey, (c) => (convId ? (c?.slow_mode_s ?? 0) : 0));
   const convPeer = useSlice(convKey, (c) => (convId ? (c?.peer ?? null) : null));
-  const roomTitle = useSlice('ui.chat_shell', (s) => (isRoom ? (s?.roomTitle ?? null) : null));
+  const roomTitle = useSlice('ui.chat_shell', (s) => (isRoom ? (s?.room_title ?? null) : null));
   const publicOnline = useSlice('chat.public', (p) =>
     convKind === 'public' ? (p?.online ?? 0) : 0,
   );
   const publicSlow = useSlice('chat.public', (p) =>
-    convKind === 'public' ? (p?.slowModeS ?? 0) : 0,
+    convKind === 'public' ? (p?.slow_mode_s ?? 0) : 0,
   );
   const hasTyping = useSlice(convId ? `chat_typing:${convId}` : 'chat_typing:', (ty) =>
     Boolean(convId && ty && (ty.names.length > 0 || ty.more > 0)),
   );
   const infoOpen = useSlice('ui.chat_thread_modals', (m) =>
-    Boolean(convId && m?.info?.convId === convId),
+    Boolean(convId && m?.info?.conv_id === convId),
   );
 
   const kind = isRoom ? 'room' : (convKind ?? 'direct');

@@ -31,7 +31,7 @@ async fn the_offline_bypass_rpc_reaches_the_hosts_slice() {
     let cookie = fixture.login().await;
     let mut socket = fixture.socket(&cookie).await;
     let snapshot = subscribe(&mut socket, &[sc_api::HOSTS_KEY]).await;
-    assert_eq!(slice(&snapshot, sc_api::HOSTS_KEY)["offlineBypass"], false);
+    assert_eq!(slice(&snapshot, sc_api::HOSTS_KEY)["offline_bypass"], false);
     fixture
         .rpc(
             &cookie,
@@ -41,7 +41,7 @@ async fn the_offline_bypass_rpc_reaches_the_hosts_slice() {
         .await;
     loop {
         let hosts = next_slice(&mut socket, sc_api::HOSTS_KEY).await;
-        if hosts["offlineBypass"] == true {
+        if hosts["offline_bypass"] == true {
             break;
         }
     }
@@ -54,7 +54,7 @@ async fn the_offline_bypass_rpc_reaches_the_hosts_slice() {
         .await;
     loop {
         let hosts = next_slice(&mut socket, sc_api::HOSTS_KEY).await;
-        if hosts["offlineBypass"] == false {
+        if hosts["offline_bypass"] == false {
             break;
         }
     }
@@ -80,7 +80,7 @@ async fn a_library_notice_reaches_the_bus() {
             break message["payload"].clone();
         }
     };
-    assert_eq!(notice["kind"], "commentDeleted", "{notice}");
+    assert_eq!(notice["kind"], "comment_deleted", "{notice}");
     assert_eq!(notice["comment"], "soundcloud:comments:9");
     let undone = fixture
         .rpc(

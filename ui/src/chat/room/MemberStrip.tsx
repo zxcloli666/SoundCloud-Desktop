@@ -21,9 +21,9 @@ const MemberPuck = memo(function MemberPuck({
 
   return (
     <button type="button" title={label} aria-label={label} onClick={onClick} className="ch-rm-puck">
-      <span className={member.isSelf ? 'ch-rm-puck__av is-self' : 'ch-rm-puck__av'}>
+      <span className={member.is_self ? 'ch-rm-puck__av is-self' : 'ch-rm-puck__av'}>
         <Avatar
-          src={member.avatarUrl}
+          src={member.avatar_url}
           alt=""
           size={36}
           className={member.online ? undefined : 'ch-rm-puck__away'}
@@ -50,7 +50,7 @@ const MemberPuck = memo(function MemberPuck({
         )}
       </span>
       <span className={member.online ? 'ch-rm-puck__name' : 'ch-rm-puck__name is-away'}>
-        <StyledNick userId={member.userId} name={member.name} compact />
+        <StyledNick userId={member.user_id} name={member.name} compact />
       </span>
     </button>
   );
@@ -68,7 +68,7 @@ const MemberSlot = memo(function MemberSlot({
   const [open, setOpen] = useState(false);
 
   if (!member.actions) {
-    return <MemberPuck member={member} onClick={() => openUserProfile(member.userId)} />;
+    return <MemberPuck member={member} onClick={() => openUserProfile(member.user_id)} />;
   }
 
   return (
@@ -90,15 +90,15 @@ const MemberSlot = memo(function MemberSlot({
 
 const MemberStripInner = memo(function MemberStripInner({ trailing }: { trailing?: ReactNode }) {
   const items = useSlice('ui.chat_room_members', (m) => m?.items);
-  const starState = useSlice('ui.chat_room_members', (m) => m?.starState ?? 'free');
-  const starModsMax = useSlice('ui.chat_room_members', (m) => m?.starModsMax ?? 8);
+  const starState = useSlice('ui.chat_room_members', (m) => m?.star_state ?? 'free');
+  const starModsMax = useSlice('ui.chat_room_members', (m) => m?.star_mods_max ?? 8);
   const list = items ?? [];
 
   return (
     <div className="ch-rm-strip">
       {list.map((member) => (
         <MemberSlot
-          key={member.userId}
+          key={member.user_id}
           member={member}
           starState={starState}
           starModsMax={starModsMax}

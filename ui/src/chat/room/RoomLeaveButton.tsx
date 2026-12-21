@@ -7,8 +7,8 @@ const ARMED_MS = 3000;
 
 export const RoomLeaveButton = memo(function RoomLeaveButton() {
   const t = useT();
-  const ends = useSlice('ui.chat_room_header', (h) => h?.endsOnLeave ?? false);
-  const nextHostName = useSlice('ui.chat_room_header', (h) => h?.nextHostName ?? null);
+  const ends = useSlice('ui.chat_room_header', (h) => h?.ends_on_leave ?? false);
+  const nextHostName = useSlice('ui.chat_room_header', (h) => h?.next_host_name ?? null);
   const [armed, setArmed] = useState(false);
 
   useEffect(() => {

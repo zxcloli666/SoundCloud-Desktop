@@ -16,7 +16,7 @@ import './OfflineHead.css';
 const OfflineNetChips = memo(function OfflineNetChips() {
   const t = useT();
   const offline = useSlice('api.hosts', (h) => h?.offline ?? false);
-  const bypass = useSlice('api.hosts', (h) => h?.offlineBypass ?? false);
+  const bypass = useSlice('api.hosts', (h) => h?.offline_bypass ?? false);
   const net = useSlice('api.hosts', (h) => h?.net ?? 'ok');
   const probing = useSlice('api.hosts', (h) => h?.probing ?? false);
   const checking = useSlice('netcheck.state', (s) => s?.running ?? false);
@@ -93,9 +93,9 @@ const OfflineNetChips = memo(function OfflineNetChips() {
 export const OfflineHead = memo(function OfflineHead() {
   const t = useT();
   const formatBytes = useFormatBytes();
-  const cachedCount = useSlice('ui.offline_head', (h) => h?.cachedCount ?? 0);
-  const likedCachedCount = useSlice('ui.offline_head', (h) => h?.likedCachedCount ?? 0);
-  const totalBytes = useSlice('ui.offline_head', (h) => h?.totalBytes ?? 0);
+  const cachedCount = useSlice('ui.offline_head', (h) => h?.cached_count ?? 0);
+  const likedCachedCount = useSlice('ui.offline_head', (h) => h?.liked_cached_count ?? 0);
+  const totalBytes = useSlice('ui.offline_head', (h) => h?.total_bytes ?? 0);
 
   return (
     <header className="off-head">

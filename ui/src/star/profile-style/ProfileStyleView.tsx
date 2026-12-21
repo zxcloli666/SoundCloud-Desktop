@@ -101,7 +101,7 @@ export const ProfileStyleView = memo(function ProfileStyleView({
     (order: ShopOrderView) => {
       setBuyingCustom(false);
       setRefreshKey((k) => k + 1);
-      if (order.shopResult?.submission) {
+      if (order.shop_result?.submission) {
         setNotice(t('shopCaseJackpotReady'));
       }
       void loadShop();

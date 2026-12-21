@@ -1,7 +1,7 @@
 import type { RecapData } from '../../../core/gen/rpc';
 import { drawCover, drawGlassBox, fitText, MONO, SANS } from '../canvasPrimitives';
 
-export type TwinTrackList = NonNullable<RecapData['soundTwin']>['sharedTracks'];
+export type TwinTrackList = NonNullable<RecapData['sound_twin']>['shared_tracks'];
 
 export function drawTwinOrb(
   ctx: CanvasRenderingContext2D,
@@ -124,6 +124,6 @@ export function drawTrackMiniList(
     ctx.fillText(fitText(ctx, tr.title, tw), tx, ry + (rowH - thumb) / 2 + 8);
     ctx.fillStyle = 'rgba(255,255,255,0.62)';
     ctx.font = `500 20px ${SANS}`;
-    ctx.fillText(fitText(ctx, tr.artistName, tw), tx, ry + (rowH - thumb) / 2 + 40);
+    ctx.fillText(fitText(ctx, tr.artist_name, tw), tx, ry + (rowH - thumb) / 2 + 40);
   });
 }

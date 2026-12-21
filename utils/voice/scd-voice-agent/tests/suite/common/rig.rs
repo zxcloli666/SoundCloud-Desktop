@@ -69,7 +69,7 @@ impl Registrar for Keys {
 }
 
 #[derive(Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct FakeAuth {
     pub premium: bool,
     pub logged_in: bool,

@@ -64,15 +64,15 @@ async fn wallpaper_search_debounce_flags_custom_font_and_meta() {
     for font in meta["fonts"].as_array().unwrap() {
         assert!(font["family"].as_str().unwrap().contains("sans-serif"));
     }
-    assert_eq!(meta["miniPlayerOpacity"]["min"], json!(0.0));
-    assert_eq!(meta["miniPlayerOpacity"]["step"], json!(0.01));
-    assert_eq!(meta["miniPlayerOpacity"]["default"], json!(0.55));
-    assert_eq!(meta["deckCoverOpacity"]["default"], json!(1.0));
-    assert_eq!(meta["uiScaleDefault"], json!(100));
-    assert_eq!(meta["fontNameMax"], json!(64));
-    assert_eq!(meta["catalogSearchFrom"], json!(12));
+    assert_eq!(meta["mini_player_opacity"]["min"], json!(0.0));
+    assert_eq!(meta["mini_player_opacity"]["step"], json!(0.01));
+    assert_eq!(meta["mini_player_opacity"]["default"], json!(0.55));
+    assert_eq!(meta["deck_cover_opacity"]["default"], json!(1.0));
+    assert_eq!(meta["ui_scale_default"], json!(100));
+    assert_eq!(meta["font_name_max"], json!(64));
+    assert_eq!(meta["catalog_search_from"], json!(12));
 
-    f.rpc(&c, ACT, json!({ "kind": "setOpen", "open": true }))
+    f.rpc(&c, ACT, json!({ "kind": "set_open", "open": true }))
         .await;
     wait_slice(&f, WS_KEY, "init", |v| {
         v["open"] == true && v["status"] == "ready" && v["items"].as_array().unwrap().len() == 1
@@ -82,7 +82,7 @@ async fn wallpaper_search_debounce_flags_custom_font_and_meta() {
     assert_eq!(h0, 1);
 
     for q in ["n", "ne", "neo", "neon"] {
-        f.rpc(&c, ACT, json!({ "kind": "setQuery", "query": q }))
+        f.rpc(&c, ACT, json!({ "kind": "set_query", "query": q }))
             .await;
         tokio::time::sleep(Duration::from_millis(25)).await;
     }
@@ -99,37 +99,37 @@ async fn wallpaper_search_debounce_flags_custom_font_and_meta() {
     tokio::time::sleep(Duration::from_millis(120)).await;
     assert_eq!(srv.search_hits.load(Ordering::SeqCst), h0 + 1);
 
-    f.rpc(&c, ACT, json!({ "kind": "toggleAdult" })).await;
+    f.rpc(&c, ACT, json!({ "kind": "toggle_adult" })).await;
     let av = wait_slice(&f, WS_KEY, "adult", |v| {
         v["adult"] == true
-            && v["adultNeedsKey"] == true
-            && v["adultLive"] == false
+            && v["adult_needs_key"] == true
+            && v["adult_live"] == false
             && v["status"] == "ready"
     })
     .await;
-    assert_eq!(av["caps"]["adultNeedsKey"], true);
+    assert_eq!(av["caps"]["adult_needs_key"], true);
 
     let h1 = srv.search_hits.load(Ordering::SeqCst);
-    f.rpc(&c, "wallpaper.set_api_key", json!({ "apiKey": "k-123" }))
+    f.rpc(&c, "wallpaper.set_api_key", json!({ "api_key": "k-123" }))
         .await;
     let hits = srv.search_hits.clone();
     let st = store.clone();
     eventually("key re-search", move || {
         let ok = hits.load(Ordering::SeqCst) > h1
             && st.get(WS_KEY).is_some_and(|v| {
-                v.value["keySet"] == true
-                    && v.value["adultNeedsKey"] == false
-                    && v.value["adultLive"] == true
+                v.value["key_set"] == true
+                    && v.value["adult_needs_key"] == false
+                    && v.value["adult_live"] == true
                     && v.value["status"] == "ready"
             })
             && st
                 .get(scd_wallpaper::CURRENT_SEARCH_KEY)
-                .is_some_and(|v| v.value["status"] == "ready" && v.value["adultActive"] == true);
+                .is_some_and(|v| v.value["status"] == "ready" && v.value["adult_active"] == true);
         async move { ok }
     })
     .await;
 
-    f.rpc(&c, ACT, json!({ "kind": "loadMore" })).await;
+    f.rpc(&c, ACT, json!({ "kind": "load_more" })).await;
     wait_slice(&f, WS_KEY, "page 2", |v| {
         v["items"].as_array().is_some_and(|a| a.len() == 2)
     })
@@ -139,7 +139,7 @@ async fn wallpaper_search_debounce_flags_custom_font_and_meta() {
     f.rpc(&c, "ui.appearance_set_custom_font_name", fn_arg)
         .await;
     wait_slice(&f, DESKTOP_KEY, "custom font", |v| {
-        v["customFontName"] == "JetBrains Mono"
+        v["custom_font_name"] == "JetBrains Mono"
     })
     .await;
 
@@ -151,7 +151,7 @@ async fn wallpaper_search_debounce_flags_custom_font_and_meta() {
     .await;
     tokio::time::sleep(Duration::from_millis(40)).await;
     let mut rx = store.bus().subscribe();
-    f.rpc(&c, "wallpaper.set_api_key", json!({ "apiKey": "" }))
+    f.rpc(&c, "wallpaper.set_api_key", json!({ "api_key": "" }))
         .await;
     tokio::time::sleep(Duration::from_millis(60)).await;
     while let Ok(msg) = rx.try_recv() {
@@ -162,7 +162,7 @@ async fn wallpaper_search_debounce_flags_custom_font_and_meta() {
 
     f.host.set_surface("main", true);
     wait_slice(&f, WS_KEY, "show rebuild", |v| {
-        v["keySet"] == false && v["adultNeedsKey"] == true
+        v["key_set"] == false && v["adult_needs_key"] == true
     })
     .await;
 }
@@ -225,24 +225,24 @@ async fn overlay_escape_stack_closes_one_layer_at_a_time() {
     let lm = slice(&f, UI_LAYOUT_MENU_KEY);
     assert_eq!(lm["open"], true);
     assert_eq!(lm["scope"], "player");
-    assert_eq!(lm["twoColumns"], true);
+    assert_eq!(lm["two_columns"], true);
     assert_eq!(lm["pristine"], true);
-    assert_eq!(lm["resetGroup"], "player");
+    assert_eq!(lm["reset_group"], "player");
     assert!(lm["entries"].as_array().unwrap().len() >= 8);
     assert_eq!(slice(&f, UI_PLAYER_BLOCK_KEY)["open"], true);
-    assert_eq!(slice(&f, UI_APPEARANCE_THEMES_KEY)["openId"], "bonbon");
+    assert_eq!(slice(&f, UI_APPEARANCE_THEMES_KEY)["open_id"], "bonbon");
 
     f.rpc(&c, "ui.close_overlay", json!(null)).await;
     assert_eq!(slice(&f, UI_LAYOUT_MENU_KEY)["open"], false);
     assert_eq!(slice(&f, UI_PLAYER_BLOCK_KEY)["open"], true);
-    assert_eq!(slice(&f, UI_APPEARANCE_THEMES_KEY)["openId"], "bonbon");
+    assert_eq!(slice(&f, UI_APPEARANCE_THEMES_KEY)["open_id"], "bonbon");
 
     f.rpc(&c, "ui.close_overlay", json!(null)).await;
     assert_eq!(slice(&f, UI_PLAYER_BLOCK_KEY)["open"], false);
-    assert_eq!(slice(&f, UI_APPEARANCE_THEMES_KEY)["openId"], "bonbon");
+    assert_eq!(slice(&f, UI_APPEARANCE_THEMES_KEY)["open_id"], "bonbon");
 
     f.rpc(&c, "ui.close_overlay", json!(null)).await;
-    assert_eq!(slice(&f, UI_APPEARANCE_THEMES_KEY)["openId"], Value::Null);
+    assert_eq!(slice(&f, UI_APPEARANCE_THEMES_KEY)["open_id"], Value::Null);
 
     f.rpc(&c, "ui.layout_menu_open", json!({ "scope": "player" }))
         .await;

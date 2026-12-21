@@ -213,7 +213,7 @@ async fn miniplayer_actions_drive_player_library_picker_and_opacity_solid_settin
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "miniPlayerOpacity": 0.45, "miniPlayerSolid": false }),
+            json!({ "mini_player_opacity": 0.45, "mini_player_solid": false }),
         )
         .await;
     let rt = RuntimeOverrides::desktop_default();
@@ -226,7 +226,7 @@ async fn miniplayer_actions_drive_player_library_picker_and_opacity_solid_settin
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "miniPlayerSolid": true }),
+            json!({ "mini_player_solid": true }),
         )
         .await;
     let solid = MiniPlayerModel::from_store(store, now_epoch_ms(), &rt);

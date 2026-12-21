@@ -128,7 +128,7 @@ export const ActionHistoryButton = memo(function ActionHistoryButton() {
     navigate(path);
   }, []);
 
-  if (!view?.signedIn) return null;
+  if (!view?.signed_in) return null;
 
   const items = view.items;
 
@@ -183,23 +183,26 @@ export const ActionHistoryButton = memo(function ActionHistoryButton() {
           {items.length > 0 && (
             <div className="sh-ah-list">
               {items.map((item) => {
-                const primaryRoute = routeForUrn(item.targetUrn);
-                const secondaryRoute = routeForUrn(item.secondaryUrn);
+                const primaryRoute = routeForUrn(item.target_urn);
+                const secondaryRoute = routeForUrn(item.secondary_urn);
                 const isPlaylistTrack =
                   item.action === 'playlist_track_add' || item.action === 'playlist_track_remove';
                 const headline = isPlaylistTrack
-                  ? item.secondaryTitle || item.secondaryUrn || item.targetTitle || item.targetUrn
-                  : item.targetTitle || item.targetUrn;
+                  ? item.secondary_title ||
+                    item.secondary_urn ||
+                    item.target_title ||
+                    item.target_urn
+                  : item.target_title || item.target_urn;
                 const headlineUrn = isPlaylistTrack
-                  ? item.secondaryUrn || item.targetUrn
-                  : item.targetUrn;
+                  ? item.secondary_urn || item.target_urn
+                  : item.target_urn;
                 const headlineRoute = isPlaylistTrack
                   ? secondaryRoute || primaryRoute
                   : primaryRoute;
-                const contextTitle = isPlaylistTrack ? item.targetTitle : item.secondaryTitle;
-                const contextUrn = isPlaylistTrack ? item.targetUrn : item.secondaryUrn;
+                const contextTitle = isPlaylistTrack ? item.target_title : item.secondary_title;
+                const contextUrn = isPlaylistTrack ? item.target_urn : item.secondary_urn;
                 const contextRoute = isPlaylistTrack ? primaryRoute : secondaryRoute;
-                const when = formatRelativeTime(item.createdAt, lang, t('actionHistoryJustNow'));
+                const when = formatRelativeTime(item.created_at, lang, t('actionHistoryJustNow'));
 
                 return (
                   <div key={item.id} className="sh-ah-row">
@@ -240,11 +243,11 @@ export const ActionHistoryButton = memo(function ActionHistoryButton() {
                 );
               })}
 
-              {view.hasMore && (
+              {view.has_more && (
                 <button
                   type="button"
                   className="sh-ah-pop__more"
-                  disabled={view.loadingMore}
+                  disabled={view.loading_more}
                   onClick={onMore}
                 >
                   {t('actionHistoryLoadMore')}

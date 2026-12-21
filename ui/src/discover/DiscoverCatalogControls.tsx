@@ -48,8 +48,8 @@ export const CatalogControls = memo(function CatalogControls({
   query: string;
 }) {
   const t = useT();
-  const albumsCount = useSlice('ui.discover_atlas', (a) => a?.albumsCount ?? null);
-  const artistsCount = useSlice('ui.discover_atlas', (a) => a?.artistsCount ?? null);
+  const albumsCount = useSlice('ui.discover_atlas', (a) => a?.albums_count ?? null);
+  const artistsCount = useSlice('ui.discover_atlas', (a) => a?.artists_count ?? null);
   const [draft, setDraft] = useState(query);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 

@@ -26,12 +26,12 @@ export const EqCurve = memo(function EqCurve({ full }: { full: boolean }) {
   const points = useSlice('sound.eq', (s) => s?.points ?? EMPTY_POINTS);
   const gains = useSlice('sound.eq', (s) => s?.gains ?? FLAT);
   const bands = useSlice('sound.catalog', (c) => c?.eq.bands ?? EMPTY_BANDS);
-  const width = useSlice('sound.catalog', (c) => c?.eq.curveWidth ?? 400);
-  const height = useSlice('sound.catalog', (c) => c?.eq.curveHeight ?? 100);
+  const width = useSlice('sound.catalog', (c) => c?.eq.curve_width ?? 400);
+  const height = useSlice('sound.catalog', (c) => c?.eq.curve_height ?? 100);
   const step = useSlice('sound.catalog', (c) => c?.eq.gain.step ?? 0.5);
   const texts = useSlice('ui.sound', (s) => s?.gains ?? EMPTY_TEXTS, sameList);
-  const top = useSlice('ui.sound', (s) => s?.gainTop ?? '');
-  const bottom = useSlice('ui.sound', (s) => s?.gainBottom ?? '');
+  const top = useSlice('ui.sound', (s) => s?.gain_top ?? '');
+  const bottom = useSlice('ui.sound', (s) => s?.gain_bottom ?? '');
   const [held, setHeld] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const lit = held ?? hover;

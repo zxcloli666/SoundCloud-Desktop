@@ -34,45 +34,47 @@ export const ActNightVsDay = memo(function ActNightVsDay({
   onPreview: (target: PreviewTarget) => void;
 }) {
   const t = useT();
-  const contrast = data.insights.contrast3amVsDay;
+  const contrast = data.insights.contrast_3am_vs_day;
   if (!contrast) return null;
 
   return (
     <div className="rc-act rc-act--contrast">
       <div className="rc-eyebrow">{t('recapRhythmEyebrow')}</div>
       <div className="rc-contrast rc-contrast--hero">
-        {contrast.nightTrack && (
+        {contrast.night_track && (
           <div className="rc-contrast__side rc-contrast__side--night">
             <div className="rc-contrast__head">
               <MoonIcon size={16} />
-              <span>{t('recapNightLabel', { pct: contrast.nightSharePct })}</span>
+              <span>{t('recapNightLabel', { pct: contrast.night_share_pct })}</span>
             </div>
-            {contrast.nightGenre && <div className="rc-contrast__genre">{contrast.nightGenre}</div>}
+            {contrast.night_genre && (
+              <div className="rc-contrast__genre">{contrast.night_genre}</div>
+            )}
             <RecapTrackChip
-              urn={contrast.nightTrack.urn}
-              title={contrast.nightTrack.title}
-              artistName={contrast.nightTrack.artistName}
-              artworkUrl={contrast.nightTrack.artworkUrl}
-              durationMs={contrast.nightTrack.durationMs}
-              highlight={contrast.nightTrack.highlight}
+              urn={contrast.night_track.urn}
+              title={contrast.night_track.title}
+              artistName={contrast.night_track.artist_name}
+              artworkUrl={contrast.night_track.artwork_url}
+              durationMs={contrast.night_track.duration_ms}
+              highlight={contrast.night_track.highlight}
               onPreview={onPreview}
             />
           </div>
         )}
-        {contrast.dayTrack && (
+        {contrast.day_track && (
           <div className="rc-contrast__side rc-contrast__side--day">
             <div className="rc-contrast__head">
               <SunIcon size={16} />
-              <span>{t('recapDayLabel', { pct: contrast.daySharePct })}</span>
+              <span>{t('recapDayLabel', { pct: contrast.day_share_pct })}</span>
             </div>
-            {contrast.dayGenre && <div className="rc-contrast__genre">{contrast.dayGenre}</div>}
+            {contrast.day_genre && <div className="rc-contrast__genre">{contrast.day_genre}</div>}
             <RecapTrackChip
-              urn={contrast.dayTrack.urn}
-              title={contrast.dayTrack.title}
-              artistName={contrast.dayTrack.artistName}
-              artworkUrl={contrast.dayTrack.artworkUrl}
-              durationMs={contrast.dayTrack.durationMs}
-              highlight={contrast.dayTrack.highlight}
+              urn={contrast.day_track.urn}
+              title={contrast.day_track.title}
+              artistName={contrast.day_track.artist_name}
+              artworkUrl={contrast.day_track.artwork_url}
+              durationMs={contrast.day_track.duration_ms}
+              highlight={contrast.day_track.highlight}
               onPreview={onPreview}
             />
           </div>
@@ -90,8 +92,8 @@ export const ActTasteCoords = memo(function ActTasteCoords({
   onPreview: (target: PreviewTarget) => void;
 }) {
   const t = useT();
-  const { timeMachine, underground } = data.insights;
-  const gem = underground?.rarestGem ?? null;
+  const { time_machine: timeMachine, underground } = data.insights;
+  const gem = underground?.rarest_gem ?? null;
 
   return (
     <div className="rc-act rc-act--coords">
@@ -101,20 +103,20 @@ export const ActTasteCoords = memo(function ActTasteCoords({
           <div className="rc-glass-card rc-glass-card--spacious">
             <div className="rc-glass-card__head">
               <ClockIcon size={16} />
-              <span>{t('recapMedianYear', { year: timeMachine.medianReleaseYear })}</span>
+              <span>{t('recapMedianYear', { year: timeMachine.median_release_year })}</span>
             </div>
             <div className="rc-big-stat">
-              {t('recapMusicAge', { years: timeMachine.musicAgeYears })}
+              {t('recapMusicAge', { years: timeMachine.music_age_years })}
             </div>
-            {timeMachine.oldestTrack && (
+            {timeMachine.oldest_track && (
               <RecapTrackChip
-                urn={timeMachine.oldestTrack.track.urn}
-                title={timeMachine.oldestTrack.track.title}
-                artistName={timeMachine.oldestTrack.track.artistName}
-                artworkUrl={timeMachine.oldestTrack.track.artworkUrl}
-                durationMs={timeMachine.oldestTrack.track.durationMs}
-                highlight={timeMachine.oldestTrack.track.highlight}
-                meta={t('recapOldestTrack', { year: timeMachine.oldestTrack.releaseYear })}
+                urn={timeMachine.oldest_track.track.urn}
+                title={timeMachine.oldest_track.track.title}
+                artistName={timeMachine.oldest_track.track.artist_name}
+                artworkUrl={timeMachine.oldest_track.track.artwork_url}
+                durationMs={timeMachine.oldest_track.track.duration_ms}
+                highlight={timeMachine.oldest_track.track.highlight}
+                meta={t('recapOldestTrack', { year: timeMachine.oldest_track.release_year })}
                 onPreview={onPreview}
                 compact
               />
@@ -128,22 +130,22 @@ export const ActTasteCoords = memo(function ActTasteCoords({
               <span>{t('recapRareGem')}</span>
             </div>
             <div className="rc-big-stat">
-              {t('recapUndergroundScore', { pct: underground.undergroundScorePct })}
+              {t('recapUndergroundScore', { pct: underground.underground_score_pct })}
             </div>
             {gem && (
               <>
                 <p className="rc-glass-card__sub">
                   {t('recapRareGemSub', {
                     plays: gem.plays,
-                    scPlays: formatCount(gem.scPlayCount),
+                    scPlays: formatCount(gem.sc_play_count),
                   })}
                 </p>
                 <RecapTrackChip
                   urn={gem.track.urn}
                   title={gem.track.title}
-                  artistName={gem.track.artistName}
-                  artworkUrl={gem.track.artworkUrl}
-                  durationMs={gem.track.durationMs}
+                  artistName={gem.track.artist_name}
+                  artworkUrl={gem.track.artwork_url}
+                  durationMs={gem.track.duration_ms}
                   highlight={gem.track.highlight}
                   onPreview={onPreview}
                   compact
@@ -166,12 +168,12 @@ export const ActSoundTwin = memo(function ActSoundTwin({
 }) {
   const t = useT();
   const [saving, setSaving] = useState(false);
-  const twin = data.soundTwin;
+  const twin = data.sound_twin;
   if (!twin) return null;
 
-  const isRevealed = twin.isRevealed && Boolean(twin.name);
+  const isRevealed = twin.is_revealed && Boolean(twin.name);
   const isClub = twin.kind === 'club';
-  const selfVisible = data.twinVisible;
+  const selfVisible = data.twin_visible;
 
   const displayName = isClub
     ? t('recapTwinClubName')
@@ -180,12 +182,12 @@ export const ActSoundTwin = memo(function ActSoundTwin({
       : t('recapTwinAnonName');
 
   const subtitle = isClub
-    ? t('recapTwinSubClub', { count: Math.max(2, twin.clusterSize) })
-    : t(twinSubtitleKey(twin.subtitleKey));
+    ? t('recapTwinSubClub', { count: Math.max(2, twin.cluster_size) })
+    : t(twinSubtitleKey(twin.subtitle_key));
 
   const clues = buildTwinClues(twin, data.year, t, 4);
-  const auraStyle = twin.twinAuraHex
-    ? ({ '--rc-twin-aura': twin.twinAuraHex } as CSSProperties)
+  const auraStyle = twin.twin_aura_hex
+    ? ({ '--rc-twin-aura': twin.twin_aura_hex } as CSSProperties)
     : undefined;
 
   const toggleVisibility = (e: React.MouseEvent) => {
@@ -203,11 +205,11 @@ export const ActSoundTwin = memo(function ActSoundTwin({
       <div className="rc-twin-hero">
         {isRevealed ? (
           <div
-            className={twin.twinAuraHex ? 'rc-twin-avatar is-aura' : 'rc-twin-avatar'}
+            className={twin.twin_aura_hex ? 'rc-twin-avatar is-aura' : 'rc-twin-avatar'}
             style={auraStyle}
           >
             <Avatar
-              src={imageProxyUrl(twin.avatarUrl ?? null, 't500x500')}
+              src={imageProxyUrl(twin.avatar_url ?? null, 't500x500')}
               alt={displayName}
               size={64}
             />
@@ -220,7 +222,7 @@ export const ActSoundTwin = memo(function ActSoundTwin({
         <div className="rc-twin-hero__copy">
           <div className="rc-pill-row rc-pill-row--left">
             <span className="rc-pill is-accent">
-              {t('recapTwinMatch', { pct: twin.similarityPct })}
+              {t('recapTwinMatch', { pct: twin.similarity_pct })}
             </span>
           </div>
           {isRevealed && twin.urn ? (
@@ -252,18 +254,18 @@ export const ActSoundTwin = memo(function ActSoundTwin({
       )}
 
       <div className="rc-twin-cols">
-        {twin.sharedTracks.length > 0 && (
+        {twin.shared_tracks.length > 0 && (
           <div className="rc-glass-card">
             <div className="rc-glass-card__head">{t('recapTwinShared')}</div>
             <div className="rc-stack-sm">
-              {twin.sharedTracks.slice(0, 2).map((tr) => (
+              {twin.shared_tracks.slice(0, 2).map((tr) => (
                 <RecapTrackChip
                   key={tr.urn}
                   urn={tr.urn}
                   title={tr.title}
-                  artistName={tr.artistName}
-                  artworkUrl={tr.artworkUrl}
-                  durationMs={tr.durationMs}
+                  artistName={tr.artist_name}
+                  artworkUrl={tr.artwork_url}
+                  durationMs={tr.duration_ms}
                   highlight={tr.highlight}
                   meta={tr.plays ? t('recapTwinTrackPlays', { count: tr.plays }) : undefined}
                   onPreview={onPreview}
@@ -273,18 +275,18 @@ export const ActSoundTwin = memo(function ActSoundTwin({
             </div>
           </div>
         )}
-        {twin.giftTracks.length > 0 && (
+        {twin.gift_tracks.length > 0 && (
           <div className="rc-glass-card">
             <div className="rc-glass-card__head">{t('recapTwinGifts')}</div>
             <div className="rc-stack-sm">
-              {twin.giftTracks.slice(0, 2).map((tr) => (
+              {twin.gift_tracks.slice(0, 2).map((tr) => (
                 <RecapTrackChip
                   key={tr.urn}
                   urn={tr.urn}
                   title={tr.title}
-                  artistName={tr.artistName}
-                  artworkUrl={tr.artworkUrl}
-                  durationMs={tr.durationMs}
+                  artistName={tr.artist_name}
+                  artworkUrl={tr.artwork_url}
+                  durationMs={tr.duration_ms}
                   highlight={tr.highlight}
                   meta={tr.plays ? t('recapTwinTrackPlays', { count: tr.plays }) : undefined}
                   onPreview={onPreview}
@@ -336,7 +338,7 @@ export const ActArchetypeFinale = memo(function ActArchetypeFinale({
   return (
     <div className="rc-act rc-act--finale" onPointerDown={(e) => e.stopPropagation()}>
       <div className="rc-eyebrow">{t('recapFinaleEyebrow')}</div>
-      <div className="rc-dna-chip">{data.archetype.dnaCode}</div>
+      <div className="rc-dna-chip">{data.archetype.dna_code}</div>
       <h1 className="rc-finale__title">{t(meta.title)}</h1>
       <p className="rc-lead">{t(meta.desc)}</p>
 

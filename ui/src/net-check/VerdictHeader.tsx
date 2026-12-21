@@ -39,7 +39,7 @@ const EnvChip = memo(function EnvChip({ chip }: { chip: NetCheckChip }) {
   const label =
     chip.kind === 'dpi'
       ? t('ncEnvDpi', { name: chip.name ?? '' })
-      : chip.kind === 'timestampsOff'
+      : chip.kind === 'timestamps_off'
         ? t('ncEnvTimestampsOff')
         : chip.kind === 'proxy'
           ? t('ncEnvProxy')
@@ -62,12 +62,12 @@ export const VerdictHeader = memo(function VerdictHeader() {
   const title = useSlice('ui.netcheck', (s) => s?.title ?? '');
   const hint = useSlice('ui.netcheck', (s) => s?.hint ?? '');
   const failed = useSlice('ui.netcheck', (s) => s?.failed ?? false);
-  const checkedAtMs = useSlice('ui.netcheck', (s) => s?.checkedAtMs ?? null);
+  const checkedAtMs = useSlice('ui.netcheck', (s) => s?.checked_at_ms ?? null);
   const chips = useSlice('ui.netcheck', (s) => s?.chips ?? []);
-  const fixCommand = useSlice('ui.netcheck', (s) => s?.fixCommand ?? null);
-  const fixAdmin = useSlice('ui.netcheck', (s) => s?.fixAdmin ?? false);
-  const dpiAdvice = useSlice('ui.netcheck', (s) => s?.dpiAdvice ?? null);
-  const cutPlan = useSlice('ui.netcheck', (s) => s?.cutPlan ?? null);
+  const fixCommand = useSlice('ui.netcheck', (s) => s?.fix_command ?? null);
+  const fixAdmin = useSlice('ui.netcheck', (s) => s?.fix_admin ?? false);
+  const dpiAdvice = useSlice('ui.netcheck', (s) => s?.dpi_advice ?? null);
+  const cutPlan = useSlice('ui.netcheck', (s) => s?.cut_plan ?? null);
 
   const time = checkedAtMs !== null ? formatCheckedTime(checkedAtMs, lang) : null;
 
@@ -91,7 +91,7 @@ export const VerdictHeader = memo(function VerdictHeader() {
           </ol>
           <div className="nc-block">
             <CopyLine text={cutPlan.domains.join('\n')} />
-            {cutPlan.addrsList && <ListLines list={cutPlan.addrsList} />}
+            {cutPlan.addrs_list && <ListLines list={cutPlan.addrs_list} />}
           </div>
         </>
       ) : (

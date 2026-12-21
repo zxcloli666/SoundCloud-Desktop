@@ -28,18 +28,18 @@ const KIND_META: Record<VideoKind, { label: MessageKey; icon: ReactNode; hint?: 
 
 export const VideoTab = memo(function VideoTab() {
   const t = useT();
-  const enabled = useSlice('settings.core', (s) => s?.videoEnabled ?? true);
-  const place = useSlice('settings.core', (s) => s?.videoPlace ?? 'background');
-  const opacity = useSlice('settings.core', (s) => s?.videoCoverOpacity ?? 1);
-  const order = useSlice('settings.core', (s) => s?.videoOrder ?? DEFAULT_VIDEO_ORDER);
-  const off = useSlice('settings.core', (s) => s?.videoOff ?? EMPTY_VIDEO_OFF);
+  const enabled = useSlice('settings.core', (s) => s?.video_enabled ?? true);
+  const place = useSlice('settings.core', (s) => s?.video_place ?? 'background');
+  const opacity = useSlice('settings.core', (s) => s?.video_cover_opacity ?? 1);
+  const order = useSlice('settings.core', (s) => s?.video_order ?? DEFAULT_VIDEO_ORDER);
+  const off = useSlice('settings.core', (s) => s?.video_off ?? EMPTY_VIDEO_OFF);
   const h264 = useSlice('video.now', (v) => v?.h264 ?? true);
 
   useEffect(() => {
     const v = document.createElement('video');
     const canH264 = v.canPlayType('video/mp4; codecs="avc1.640028"') !== '';
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    void rpc('video.set_env', { h264: canH264, reducedMotion }).catch(() => {});
+    void rpc('video.set_env', { h264: canH264, reduced_motion: reducedMotion }).catch(() => {});
   }, []);
 
   const live = enabled && h264;
@@ -52,7 +52,7 @@ export const VideoTab = memo(function VideoTab() {
     const next = [...order];
     const [item] = next.splice(fromIdx, 1);
     if (item) next.splice(toIdx, 0, item);
-    void rpc('settings.patch', { videoOrder: next }).catch(() => {});
+    void rpc('settings.patch', { video_order: next }).catch(() => {});
   };
 
   const items: LayoutListItem[] = order.map((kind) => {
@@ -87,7 +87,7 @@ export const VideoTab = memo(function VideoTab() {
           <Switch
             checked={enabled}
             label={t('stVideoTitle')}
-            onChange={(next) => void rpc('settings.patch', { videoEnabled: next }).catch(() => {})}
+            onChange={(next) => void rpc('settings.patch', { video_enabled: next }).catch(() => {})}
           />
         ) : (
           <SettingsChip tone="warn">{t('stVideoNoCodec')}</SettingsChip>
@@ -102,7 +102,7 @@ export const VideoTab = memo(function VideoTab() {
               { id: 'cover', label: t('stVideoCover'), disabled: !live },
               { id: 'background', label: t('stVideoBg'), disabled: !live },
             ]}
-            onChange={(next) => void rpc('settings.patch', { videoPlace: next }).catch(() => {})}
+            onChange={(next) => void rpc('settings.patch', { video_place: next }).catch(() => {})}
           />
         </SettingsRow>
         <div
@@ -119,7 +119,7 @@ export const VideoTab = memo(function VideoTab() {
                 disabled={!coverActive}
                 ariaLabel={t('stVideoOpacity')}
                 onChange={(v) =>
-                  void rpc('settings.patch', { videoCoverOpacity: v }).catch(() => {})
+                  void rpc('settings.patch', { video_cover_opacity: v }).catch(() => {})
                 }
               />
               <span className="set-chip set-video-opacity__val">{Math.round(opacity * 100)}%</span>

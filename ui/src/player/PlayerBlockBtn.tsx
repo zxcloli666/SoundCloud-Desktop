@@ -17,7 +17,7 @@ export const PlayerBlockBtn = memo(function PlayerBlockBtn() {
 
   const open = view?.open ?? false;
   const targets = view?.targets ?? [];
-  const busyId = view?.busyId ?? null;
+  const busyId = view?.busy_id ?? null;
 
   useEffect(() => {
     if (!open) return;
@@ -93,7 +93,7 @@ export const PlayerBlockBtn = memo(function PlayerBlockBtn() {
                 const busy = busyId === key;
                 return (
                   <div key={key} className="npb-block-row">
-                    <Avatar src={target.avatarUrl} alt={target.name} size={32} />
+                    <Avatar src={target.avatar_url} alt={target.name} size={32} />
                     <div className="npb-block-row__meta">
                       <div className="npb-block-row__name">{target.name}</div>
                       <div className="npb-block-row__kind">

@@ -37,7 +37,7 @@ export function handleComposerImagePaste(
   if (files.length === 0) return false;
   if (gate !== 'open') {
     if (gate !== 'hidden') {
-      void rpc('ui.chat_gate_open', { conv: convId, gate, roomHost }).catch(() => {});
+      void rpc('ui.chat_gate_open', { conv: convId, gate, room_host: roomHost }).catch(() => {});
     }
     return true;
   }

@@ -30,7 +30,7 @@ export const Lane = memo(function Lane({
   size: 'md' | 'sm';
   className?: string;
 }) {
-  const perf = useSlice('themes.look', (v) => v?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (v) => v?.perf_mode ?? 'beauty');
   const box = SIZES[size];
   const width = ghostWidth(shape, box.tile);
   const gap = shape === 'rows' ? box.gap + 4 : box.gap;

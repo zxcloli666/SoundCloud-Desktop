@@ -19,11 +19,11 @@ import { keychainBodyKey, resetWhereKey } from './format';
 
 export const ResetKeysDialog = memo(function ResetKeysDialog() {
   const t = useT();
-  const plan = useSlice('ui.chat_shell', (s) => s?.resetPlan ?? 'in_place');
+  const plan = useSlice('ui.chat_shell', (s) => s?.reset_plan ?? 'in_place');
   const os = useSlice('ui.chat_shell', (s) => s?.os ?? 'linux');
-  const open = useSlice('ui.chat_relogin', (r) => r?.keychain.resetOpen ?? false);
-  const busy = useSlice('ui.chat_relogin', (r) => r?.keychain.resetBusy ?? false);
-  const failed = useSlice('ui.chat_relogin', (r) => r?.keychain.resetFailed ?? false);
+  const open = useSlice('ui.chat_relogin', (r) => r?.keychain.reset_open ?? false);
+  const busy = useSlice('ui.chat_relogin', (r) => r?.keychain.reset_busy ?? false);
+  const failed = useSlice('ui.chat_relogin', (r) => r?.keychain.reset_failed ?? false);
 
   const close = () => {
     if (busy) return;
@@ -106,8 +106,8 @@ export const KeychainCard = memo(function KeychainCard({
 }) {
   const t = useT();
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
-  const storage = useSlice('ui.chat_shell', (s) => s?.keyStorage ?? 'os');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
+  const storage = useSlice('ui.chat_shell', (s) => s?.key_storage ?? 'os');
   const os = useSlice('ui.chat_shell', (s) => s?.os ?? 'linux');
   const retries = useSlice('ui.chat_relogin', (r) => r?.keychain.retries ?? 0);
   const pending = useSlice('ui.chat_relogin', (r) => r?.keychain.pending ?? false);

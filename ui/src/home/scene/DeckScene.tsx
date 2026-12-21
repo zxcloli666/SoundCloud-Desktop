@@ -13,10 +13,10 @@ function sameDeckScene(a: DeckSceneView | undefined, b: DeckSceneView | undefine
     a.live === b.live &&
     a.animate === b.animate &&
     a.key === b.key &&
-    a.cssA === b.cssA &&
-    a.cssB === b.cssB &&
-    a.motion.scrollSettleMs === b.motion.scrollSettleMs &&
-    a.motion.longSide === b.motion.longSide
+    a.css_a === b.css_a &&
+    a.css_b === b.css_b &&
+    a.motion.scroll_settle_ms === b.motion.scroll_settle_ms &&
+    a.motion.long_side === b.motion.long_side
   );
 }
 
@@ -26,8 +26,8 @@ export const DeckScene = memo(function DeckScene() {
   const visible = usePageVisible();
   const reduced = useReducedMotion();
   const scene = useSlice('ui.scene_deck', (s) => s, sameDeckScene);
-  const settleMsRef = useRef(scene?.motion.scrollSettleMs ?? 110);
-  settleMsRef.current = scene?.motion.scrollSettleMs ?? 110;
+  const settleMsRef = useRef(scene?.motion.scroll_settle_ms ?? 110);
+  settleMsRef.current = scene?.motion.scroll_settle_ms ?? 110;
 
   useEffect(() => {
     const root = ref.current?.closest<HTMLElement>('[data-ui="main"]');
@@ -50,14 +50,14 @@ export const DeckScene = memo(function DeckScene() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (scene?.cssA && scene?.cssB) {
-      el.style.setProperty('--scene-a', scene.cssA);
-      el.style.setProperty('--scene-b', scene.cssB);
+    if (scene?.css_a && scene?.css_b) {
+      el.style.setProperty('--scene-a', scene.css_a);
+      el.style.setProperty('--scene-b', scene.css_b);
     } else {
       el.style.removeProperty('--scene-a');
       el.style.removeProperty('--scene-b');
     }
-  }, [scene?.cssA, scene?.cssB]);
+  }, [scene?.css_a, scene?.css_b]);
 
   const colors = scene?.colors as SceneColors | null | undefined;
   const live = Boolean(scene?.live && !reduced && colors);

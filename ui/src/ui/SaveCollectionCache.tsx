@@ -44,10 +44,10 @@ const CacheProgressLeaf = memo(function CacheProgressLeaf({
   const state = useSlice(
     sliceKey,
     (s): CacheProgressSlice => ({
-      preparing: s?.cachePreparing ?? true,
-      done: s?.cacheDone ?? 0,
-      total: s?.cacheTotal ?? 0,
-      failed: s?.cacheFailed ?? 0,
+      preparing: s?.cache_preparing ?? true,
+      done: s?.cache_done ?? 0,
+      total: s?.cache_total ?? 0,
+      failed: s?.cache_failed ?? 0,
     }),
     sameCacheProgress,
   );
@@ -74,11 +74,11 @@ const CacheIdleTile = memo(function CacheIdleTile({
   const state = useSlice(
     sliceKey,
     (s): CacheIdleSlice => ({
-      busy: s?.cacheBusy ?? false,
+      busy: s?.cache_busy ?? false,
       saved: s?.saved ?? 0,
       total: s?.total ?? 0,
-      estimatedBytes: s?.estimatedBytes ?? 0,
-      large: s?.largeCollection ?? false,
+      estimatedBytes: s?.estimated_bytes ?? 0,
+      large: s?.large_collection ?? false,
     }),
     sameCacheIdle,
   );

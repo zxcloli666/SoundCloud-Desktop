@@ -73,12 +73,12 @@ export function formatDayHeading(
   lang: Language,
 ): string {
   if (!clock) return '';
-  if (dayKey === clock.todayKey) return t('chThDayToday');
-  if (dayKey === clock.yesterdayKey) return t('chThDayYesterday');
+  if (dayKey === clock.today_key) return t('chThDayToday');
+  if (dayKey === clock.yesterday_key) return t('chThDayYesterday');
   const [y, m, d] = dayKey.split('-').map(Number);
   if (!y || !m || !d) return dayKey;
   const date = new Date(y, m - 1, d);
-  const sameYear = y === clock.thisYear;
+  const sameYear = y === clock.this_year;
   return dtf(
     lang,
     sameYear ? 'daySameYear' : 'dayWithYear',
@@ -156,8 +156,8 @@ export function formatSystemRow(
     row.name?.trim() || resolvedName?.trim() || row.track?.title?.trim() || t('chThSomeone');
   switch (row.kind) {
     case 'ttl':
-      return row.ttlS && row.ttlS > 0
-        ? t('chThSysTtlOn', { ttl: formatTtlLabel(row.ttlS, t) })
+      return row.ttl_s && row.ttl_s > 0
+        ? t('chThSysTtlOn', { ttl: formatTtlLabel(row.ttl_s, t) })
         : t('chThSysTtlOff');
     case 'created':
       return t('chThSysCreated');

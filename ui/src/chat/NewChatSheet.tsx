@@ -27,7 +27,7 @@ const NewChatBody = memo(function NewChatBody({ state }: { state: ChatNewChatUiV
   const [query, setQuery] = useState('');
   const [title, setTitle] = useState('');
 
-  const { picked, isGroup, full, canSubmit, busy, error } = state;
+  const { picked, is_group: isGroup, full, can_submit: canSubmit, busy, error } = state;
   const pickedIds = useMemo(() => new Set(picked.map((p) => p.id)), [picked]);
 
   const onQuery = (next: string) => {
@@ -83,7 +83,7 @@ const NewChatBody = memo(function NewChatBody({ state }: { state: ChatNewChatUiV
               title={t('chNewRemove')}
               className="ch-picked__chip"
             >
-              <Avatar src={person.avatarUrl} alt={person.name} size={24} />
+              <Avatar src={person.avatar_url} alt={person.name} size={24} />
               <span style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 <StyledNick userId={person.id} name={person.name} compact />
               </span>
@@ -144,7 +144,7 @@ const NewChatBody = memo(function NewChatBody({ state }: { state: ChatNewChatUiV
               onClick={() => toggle(person)}
               className="ch-person-row"
             >
-              <Avatar src={person.avatarUrl} alt={person.name} size={38} />
+              <Avatar src={person.avatar_url} alt={person.name} size={38} />
               <span
                 style={{
                   minWidth: 0,
@@ -177,7 +177,7 @@ const NewChatBody = memo(function NewChatBody({ state }: { state: ChatNewChatUiV
 
 export const NewChatSheet = memo(function NewChatSheet() {
   const t = useT();
-  const state = useSlice('ui.chat_modals', (m) => m?.newChat ?? null);
+  const state = useSlice('ui.chat_modals', (m) => m?.new_chat ?? null);
   const close = () => {
     if (state?.busy) return;
     void rpc('ui.chat_close_new').catch(() => {});

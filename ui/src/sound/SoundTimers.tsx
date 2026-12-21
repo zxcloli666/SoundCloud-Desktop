@@ -30,8 +30,8 @@ const SleepRunning = memo(function SleepRunning({ endsAt }: { endsAt: number | n
 export const SleepControl = memo(function SleepControl() {
   const t = useT();
   const kind = useSlice('player.sleep', (s) => s?.kind ?? null);
-  const endsAt = useSlice('player.sleep', (s) => s?.endsAt ?? null);
-  const minutes = useSlice('ui.sound', (s) => s?.sleepMinutes ?? EMPTY, sameList);
+  const endsAt = useSlice('player.sleep', (s) => s?.ends_at ?? null);
+  const minutes = useSlice('ui.sound', (s) => s?.sleep_minutes ?? EMPTY, sameList);
 
   return (
     <div data-ui="sound-sleep" className="sound-knob">
@@ -70,8 +70,8 @@ export const SleepControl = memo(function SleepControl() {
 export const LoopControl = memo(function LoopControl() {
   const t = useT();
   const playing = useSlice('player.now', (s) => Boolean(s?.track));
-  const a = useSlice('player.now', (s) => s?.abLoop?.a ?? null);
-  const b = useSlice('player.now', (s) => s?.abLoop?.b ?? null);
+  const a = useSlice('player.now', (s) => s?.ab_loop?.a ?? null);
+  const b = useSlice('player.now', (s) => s?.ab_loop?.b ?? null);
   const mark = (bound: 'a' | 'b') => void rpc('ui.sound_mark_loop', { bound }).catch(() => {});
 
   return (

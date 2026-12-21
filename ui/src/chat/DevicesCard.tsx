@@ -59,11 +59,11 @@ export const DevicesCard = memo(function DevicesCard() {
   }, [refresh]);
 
   const run = useCallback((id: string, kind: ChatDeviceActionKind, isCurrent: boolean) => {
-    void rpc('ui.chat_device_act', { id, kind, isCurrent }).catch(() => {});
+    void rpc('ui.chat_device_act', { id, kind, is_current: isCurrent }).catch(() => {});
   }, []);
 
-  const loadFailed = view?.loadFailed ?? false;
-  const locked = view?.busyDevice !== null && view?.busyDevice !== undefined;
+  const loadFailed = view?.load_failed ?? false;
+  const locked = view?.busy_device !== null && view?.busy_device !== undefined;
   const young = view?.young && !view.young.expired ? view.young : null;
 
   return (
@@ -71,7 +71,9 @@ export const DevicesCard = memo(function DevicesCard() {
       title={t('chDevListTitle')}
       icon={<MonitorSmartphoneIcon size={17} />}
       action={
-        view?.loaded ? <DeviceLimitBars used={view.activeCount} max={view.maxDevices} /> : undefined
+        view?.loaded ? (
+          <DeviceLimitBars used={view.active_count} max={view.max_devices} />
+        ) : undefined
       }
     >
       {loadFailed && !view?.devices.length && (
@@ -119,7 +121,7 @@ export const DevicesCard = memo(function DevicesCard() {
                 padding: '10px 12px',
               }}
             >
-              <HistoryRing size={30} stroke={2} tone="wait" progress={young.progressMilli / 1000}>
+              <HistoryRing size={30} stroke={2} tone="wait" progress={young.progress_milli / 1000}>
                 <LockIcon size={11} />
               </HistoryRing>
               <p style={{ margin: 0, fontSize: 12, color: 'rgb(var(--ink) / 0.6)' }}>
@@ -133,15 +135,15 @@ export const DevicesCard = memo(function DevicesCard() {
                 key={row.device.id}
                 row={row}
                 young={young}
-                busy={view.busyDevice === row.device.id ? view.busyKind : null}
+                busy={view.busy_device === row.device.id ? view.busy_kind : null}
                 locked={locked}
                 onRun={run}
               />
             ))}
           </div>
-          {view.actionError && (
+          {view.action_error && (
             <p className="ch-card__err" style={{ marginTop: 10 }}>
-              {t(deviceErrorKey(view.actionError))}
+              {t(deviceErrorKey(view.action_error))}
             </p>
           )}
         </>

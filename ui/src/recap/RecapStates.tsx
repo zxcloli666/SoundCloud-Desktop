@@ -45,8 +45,8 @@ export const ClosedWindowPoster = memo(function ClosedWindowPoster({
   const t = useT();
   const lang = useLang();
   const visible = usePageVisible();
-  const serverMs = windowStatus ? Date.parse(windowStatus.serverTime) : Number.NaN;
-  const opensMs = windowStatus ? Date.parse(windowStatus.opensAt) : Number.NaN;
+  const serverMs = windowStatus ? Date.parse(windowStatus.server_time) : Number.NaN;
+  const opensMs = windowStatus ? Date.parse(windowStatus.opens_at) : Number.NaN;
   const initialLeft =
     !Number.isNaN(serverMs) && !Number.isNaN(opensMs) ? Math.max(0, opensMs - serverMs) : null;
   const [elapsedMs, setElapsedMs] = useState(0);

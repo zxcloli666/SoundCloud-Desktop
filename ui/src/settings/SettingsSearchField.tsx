@@ -33,12 +33,12 @@ export const SearchField = memo(function SearchField({
   const sendQuery = (next: string) => {
     const voiceBtn = document.querySelector('[data-ui="voice-mic"]');
     const voiceVisible = Boolean(voiceBtn && voiceBtn.getClientRects().length > 0);
-    void rpc('ui.settings_search', { query: next, voiceVisible }).catch(() => {});
+    void rpc('ui.settings_search', { query: next, voice_visible: voiceVisible }).catch(() => {});
   };
 
   const clear = useCallback(() => {
     setValue('');
-    void rpc('ui.settings_search', { query: '', voiceVisible: null }).catch(() => {});
+    void rpc('ui.settings_search', { query: '', voice_visible: null }).catch(() => {});
   }, []);
 
   useImperativeHandle(fieldRef, () => ({ clear }), [clear]);

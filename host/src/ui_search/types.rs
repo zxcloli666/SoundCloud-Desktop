@@ -12,7 +12,7 @@ pub const UI_SEARCH_COLLECTIONS_KEY: &str = "ui.search_collections";
 pub const UI_SEARCH_MOMENTS_KEY: &str = "ui.search_moments";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum SearchResultKind {
     #[default]
     Tracks,
@@ -22,7 +22,7 @@ pub enum SearchResultKind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum SearchLinkStatus {
     Resolving,
     Resolved,
@@ -30,7 +30,7 @@ pub enum SearchLinkStatus {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchLinkView {
     pub display: String,
     pub status: SearchLinkStatus,
@@ -39,7 +39,7 @@ pub struct SearchLinkView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchGenreChip {
     pub key: String,
     pub label: String,
@@ -47,7 +47,7 @@ pub struct SearchGenreChip {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchHeaderView {
     pub mode: SearchMode,
     pub view: SearchView,
@@ -62,7 +62,7 @@ pub struct SearchHeaderView {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum SearchEntityKind {
     Artist,
     User,
@@ -71,7 +71,7 @@ pub enum SearchEntityKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchEntityChip {
     pub key: String,
     pub id: String,
@@ -84,7 +84,7 @@ pub struct SearchEntityChip {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchTrackItem {
     pub urn: String,
     pub title: String,
@@ -105,14 +105,14 @@ pub struct SearchTrackItem {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum SearchCollectionKind {
     Album,
     Playlist,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchCollectionItem {
     pub key: String,
     pub kind: SearchCollectionKind,
@@ -128,7 +128,7 @@ pub struct SearchCollectionItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchStateView {
     pub mode: SearchMode,
     pub query: String,
@@ -138,7 +138,7 @@ pub struct SearchStateView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchTracksView {
     pub mode: SearchMode,
     #[ts(type = "`ui_selection:${string}` | null")]
@@ -156,7 +156,7 @@ pub struct SearchTracksView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchLyricsView {
     pub hits: Vec<SearchTrackItem>,
     pub more: bool,
@@ -166,7 +166,7 @@ pub struct SearchLyricsView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchStripsView {
     pub query: String,
     pub mode: SearchMode,
@@ -179,7 +179,7 @@ pub struct SearchStripsView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchCollectionsView {
     pub query: String,
     pub albums: Vec<SearchCollectionItem>,
@@ -191,7 +191,7 @@ pub struct SearchCollectionsView {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum SearchMomentsStatus {
     #[default]
     Loading,
@@ -200,7 +200,7 @@ pub enum SearchMomentsStatus {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchMomentItem {
     pub urn: String,
     pub title: String,
@@ -220,7 +220,7 @@ pub struct SearchMomentItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct SearchMomentsView {
     pub query: String,
     pub mode: SearchMode,

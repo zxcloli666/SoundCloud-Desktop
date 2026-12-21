@@ -10,14 +10,14 @@ function sameMobileSync(a: MobileSyncState | null, b: MobileSyncState | null): b
   if (!a || !b) return false;
   return (
     a.phase === b.phase &&
-    a.canStart === b.canStart &&
+    a.can_start === b.can_start &&
     a.pending === b.pending &&
     a.synced === b.synced &&
     a.failed === b.failed &&
-    a.allowManualDone === b.allowManualDone &&
-    a.titleKey === b.titleKey &&
-    a.promptKey === b.promptKey &&
-    a.messageKey === b.messageKey &&
+    a.allow_manual_done === b.allow_manual_done &&
+    a.title_key === b.title_key &&
+    a.prompt_key === b.prompt_key &&
+    a.message_key === b.message_key &&
     a.error === b.error
   );
 }
@@ -96,7 +96,7 @@ export const MobileSyncBanner = memo(function MobileSyncBanner() {
           )}
           {state.phase === 'waiting_user' && (
             <>
-              {state.allowManualDone && (
+              {state.allow_manual_done && (
                 <Button variant="primary" size="xs" pill onClick={done}>
                   {t('syncMobileManualDone')}
                 </Button>

@@ -29,7 +29,7 @@ export const PublicMark = memo(function PublicMark({
   live?: boolean;
 }) {
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const pulse = live && visible && perf === 'beauty';
 
   return (

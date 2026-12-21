@@ -34,7 +34,9 @@ export const AuraPicker = memo(function AuraPicker({
               aria-label={preset.id}
               aria-pressed={active}
               onClick={() =>
-                void rpc('ui.user_set_aura', { auraId: preset.id, customHex: null }).catch(() => {})
+                void rpc('ui.user_set_aura', { aura_id: preset.id, custom_hex: null }).catch(
+                  () => {},
+                )
               }
               className="usr-aura__dot"
               style={{
@@ -60,7 +62,7 @@ export const AuraPicker = memo(function AuraPicker({
             type="color"
             value={customHex}
             onChange={(e) =>
-              void rpc('ui.user_set_aura', { auraId: 'custom', customHex: e.target.value }).catch(
+              void rpc('ui.user_set_aura', { aura_id: 'custom', custom_hex: e.target.value }).catch(
                 () => {},
               )
             }

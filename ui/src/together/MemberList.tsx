@@ -27,7 +27,7 @@ const MemberRow = memo(function MemberRow({
     <>
       <div className="tg-member__av">
         <Avatar
-          src={member.avatarUrl}
+          src={member.avatar_url}
           alt={member.name}
           size={28}
           className={member.online ? undefined : 'tg-member__av--away'}
@@ -37,9 +37,9 @@ const MemberRow = memo(function MemberRow({
 
       <div className="tg-member__info">
         <span className={member.online ? 'tg-member__name' : 'tg-member__name is-away'}>
-          <StyledNick userId={member.userId} name={member.name} compact />
+          <StyledNick userId={member.user_id} name={member.name} compact />
         </span>
-        <UserTagBadge userId={member.userId} compact />
+        <UserTagBadge userId={member.user_id} compact />
         {member.role === 'host' && (
           <span className="tg-chip tg-chip--host">
             <CrownIcon size={9} />
@@ -52,12 +52,12 @@ const MemberRow = memo(function MemberRow({
           </span>
         )}
         {member.muted && <MicOffIcon size={11} className="tg-member__muted" />}
-        {member.isSelf && <span className="tg-chip tg-chip--you">{t('tgMemberYou')}</span>}
+        {member.is_self && <span className="tg-chip tg-chip--you">{t('tgMemberYou')}</span>}
       </div>
 
       {!member.online ? (
         <span className="tg-member__state is-away">{t('tgMemberAway')}</span>
-      ) : member.showReady ? (
+      ) : member.show_ready ? (
         member.ready ? (
           <span className="tg-member__state is-ready">
             <CheckIcon size={11} />
@@ -82,7 +82,7 @@ const MemberRow = memo(function MemberRow({
           aria-expanded={menuOpen}
           onClick={() => {
             setBanArmed(false);
-            onToggleMenu(member.userId);
+            onToggleMenu(member.user_id);
           }}
         >
           {content}
@@ -101,7 +101,7 @@ const MemberRow = memo(function MemberRow({
                 className="tg-member-menu__btn"
                 onClick={() => {
                   onCloseMenu();
-                  void rpc('rooms.mute', { userId: member.userId, seconds: 0 }).catch(() => {});
+                  void rpc('rooms.mute', { user_id: member.user_id, seconds: 0 }).catch(() => {});
                 }}
               >
                 <MicOffIcon size={12} />
@@ -120,7 +120,7 @@ const MemberRow = memo(function MemberRow({
                       onClick={() => {
                         onCloseMenu();
                         void rpc('rooms.mute', {
-                          userId: member.userId,
+                          user_id: member.user_id,
                           seconds: mins * 60,
                         }).catch(() => {});
                       }}
@@ -136,12 +136,12 @@ const MemberRow = memo(function MemberRow({
             <button
               type="button"
               role="menuitem"
-              disabled={actions.moderatorsFull}
+              disabled={actions.moderators_full}
               className="tg-member-menu__btn"
               onClick={() => {
                 onCloseMenu();
                 void rpc('rooms.set_moderator', {
-                  userId: member.userId,
+                  user_id: member.user_id,
                   on: actions.moderator === 'add',
                 }).catch(() => {});
               }}
@@ -149,7 +149,7 @@ const MemberRow = memo(function MemberRow({
               <ShieldIcon size={12} />
               <span>
                 {t(
-                  actions.moderatorsFull
+                  actions.moderators_full
                     ? 'tgMenuModsFull'
                     : actions.moderator === 'add'
                       ? 'tgMenuMakeMod'
@@ -166,7 +166,7 @@ const MemberRow = memo(function MemberRow({
               className="tg-member-menu__btn"
               onClick={() => {
                 onCloseMenu();
-                void rpc('rooms.kick', { userId: member.userId }).catch(() => {});
+                void rpc('rooms.kick', { user_id: member.user_id }).catch(() => {});
               }}
             >
               <span>{t('tgMenuKick')}</span>
@@ -184,7 +184,7 @@ const MemberRow = memo(function MemberRow({
                   return;
                 }
                 onCloseMenu();
-                void rpc('rooms.ban', { userId: member.userId }).catch(() => {});
+                void rpc('rooms.ban', { user_id: member.user_id }).catch(() => {});
               }}
             >
               <BanIcon size={12} />
@@ -224,9 +224,9 @@ export const MemberList = memo(function MemberList() {
       <ul className="tg-members">
         {members.map((member) => (
           <MemberRow
-            key={member.userId}
+            key={member.user_id}
             member={member}
-            menuOpen={openMenuId === member.userId}
+            menuOpen={openMenuId === member.user_id}
             onToggleMenu={toggleMenu}
             onCloseMenu={closeMenu}
           />

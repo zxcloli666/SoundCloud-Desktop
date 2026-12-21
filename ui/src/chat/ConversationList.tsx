@@ -34,7 +34,7 @@ export const ConversationList = memo(function ConversationList({
   const [searching, setSearching] = useState(false);
   const [menu, setMenu] = useState<RowMenuState | null>(null);
   const filter = useSlice('ui.chat_list', (l) => l?.filter ?? 'all');
-  const publicId = useSlice('ui.chat_list', (l) => l?.publicId ?? null);
+  const publicId = useSlice('ui.chat_list', (l) => l?.public_id ?? null);
 
   const onMenu = useCallback(
     (event: Pick<MouseEvent, 'clientX' | 'clientY' | 'preventDefault'>, conv: ChatConv) => {

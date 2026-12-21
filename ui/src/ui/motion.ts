@@ -3,26 +3,26 @@ import { useSlice } from '../core';
 import type { PerfMode, PerfView } from '../core/gen/rpc';
 
 const DEFAULT_PERF: PerfView = {
-  perfMode: 'beauty',
+  perf_mode: 'beauty',
   software: false,
   light: false,
   glow: true,
-  blurScale: 1,
-  crateMaxLayers: 5,
-  authStarRatio: 1,
-  trayStockOpacity: 0.82,
+  blur_scale: 1,
+  crate_max_layers: 5,
+  auth_star_ratio: 1,
+  tray_stock_opacity: 0.82,
 };
 
 function samePerf(a: PerfView, b: PerfView): boolean {
   return (
-    a.perfMode === b.perfMode &&
+    a.perf_mode === b.perf_mode &&
     a.software === b.software &&
     a.light === b.light &&
     a.glow === b.glow &&
-    a.blurScale === b.blurScale &&
-    a.crateMaxLayers === b.crateMaxLayers &&
-    a.authStarRatio === b.authStarRatio &&
-    a.trayStockOpacity === b.trayStockOpacity
+    a.blur_scale === b.blur_scale &&
+    a.crate_max_layers === b.crate_max_layers &&
+    a.auth_star_ratio === b.auth_star_ratio &&
+    a.tray_stock_opacity === b.tray_stock_opacity
   );
 }
 
@@ -57,14 +57,14 @@ export function usePerfGates(): PerfGates {
   const perf = useSlice('ui.perf', (p) => p ?? DEFAULT_PERF, samePerf);
   const reduced = useReducedMotion();
   const canvasAllowed = !perf.light && !reduced;
-  const blur = (px: number) => Math.round(px * perf.blurScale);
+  const blur = (px: number) => Math.round(px * perf.blur_scale);
   return {
-    perfMode: perf.perfMode,
+    perfMode: perf.perf_mode,
     software: perf.software,
     reduced,
     light: perf.light,
     glow: perf.glow,
-    blurScale: perf.blurScale,
+    blurScale: perf.blur_scale,
     canvasAllowed,
     blur,
   };

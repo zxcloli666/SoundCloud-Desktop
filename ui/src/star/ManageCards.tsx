@@ -150,7 +150,7 @@ export const MemberCard = memo(function MemberCard() {
   return (
     <StarPanel data-ui="star-member">
       <div className="sp-member-row">
-        <Avatar src={owner?.avatarUrl} alt={owner?.username ?? plan.owner_sc_user_id} size={40} />
+        <Avatar src={owner?.avatar_url} alt={owner?.username ?? plan.owner_sc_user_id} size={40} />
         <div className="sp-member-row__body">
           <div className="sp-member-row__title">
             {t('spSharedMemberFrom', {

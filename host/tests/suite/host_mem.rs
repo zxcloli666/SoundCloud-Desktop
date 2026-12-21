@@ -257,7 +257,7 @@ async fn chat_people_and_playlist_menu_release_library_watchers() {
         .rpc(
             &cookie,
             "library.open",
-            json!({ "key": { "list": "myPlaylists" } }),
+            json!({ "key": { "list": "my_playlists" } }),
         )
         .await;
     eventually("playlist slice loaded", || {

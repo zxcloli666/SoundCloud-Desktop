@@ -69,7 +69,7 @@ const WaylandHotkeysHint = memo(function WaylandHotkeysHint() {
 
 const HotkeysResetButton = memo(function HotkeysResetButton() {
   const t = useT();
-  const isDefault = useSlice('hotkeys.status', (s) => s?.isDefault ?? true);
+  const isDefault = useSlice('hotkeys.status', (s) => s?.is_default ?? true);
   return (
     <SettingsButton
       tone="quiet"
@@ -92,10 +92,10 @@ const HotkeyRow = memo(function HotkeyRow({
   enabled: boolean;
 }) {
   const t = useT();
-  const value = useSlice('settings.desktop', (s) => s?.globalHotkeys[action] ?? '');
+  const value = useSlice('settings.desktop', (s) => s?.global_hotkeys[action] ?? '');
   const status = useSlice('hotkeys.status', (s) => s?.statuses[action]);
   const problem = useSlice('ui.settings_actions', (a) =>
-    a?.hotkeyProblem?.action === action ? a.hotkeyProblem : null,
+    a?.hotkey_problem?.action === action ? a.hotkey_problem : null,
   );
 
   const clearProblem = useCallback(() => {
@@ -116,16 +116,16 @@ const HotkeyRow = memo(function HotkeyRow({
   );
 
   const problemText = problem
-    ? problem.problem === 'needsModifier'
+    ? problem.problem === 'needs_modifier'
       ? t('hkProblemNeedsModifier', { super: superKeyName() })
-      : problem.problem === 'mediaKey'
+      : problem.problem === 'media_key'
         ? t('hkProblemMediaKey')
         : problem.problem === 'unsupported'
           ? t('hkProblemUnsupported')
           : problem.problem === 'reserved'
             ? t('hkProblemReserved')
-            : problem.problem === 'duplicate' && problem.duplicateAction
-              ? t('hkProblemDuplicate', { action: t(ACTION_LABEL_MAP[problem.duplicateAction]) })
+            : problem.problem === 'duplicate' && problem.duplicate_action
+              ? t('hkProblemDuplicate', { action: t(ACTION_LABEL_MAP[problem.duplicate_action]) })
               : t('hkProblemInvalid')
     : null;
 
@@ -190,7 +190,7 @@ const HotkeyRow = memo(function HotkeyRow({
 
 const HotkeysCardInner = memo(function HotkeysCardInner() {
   const t = useT();
-  const enabled = useSlice('settings.desktop', (s) => s?.globalHotkeysEnabled ?? false);
+  const enabled = useSlice('settings.desktop', (s) => s?.global_hotkeys_enabled ?? false);
   const backend = useSlice('hotkeys.status', (s) => s?.backend ?? 'native');
 
   return (
@@ -203,7 +203,7 @@ const HotkeysCardInner = memo(function HotkeysCardInner() {
           checked={enabled}
           label={t('stHotkeysTitle')}
           onChange={(next) =>
-            void rpc('settings.desktop_patch', { globalHotkeysEnabled: next }).catch(() => {})
+            void rpc('settings.desktop_patch', { global_hotkeys_enabled: next }).catch(() => {})
           }
         />
       }

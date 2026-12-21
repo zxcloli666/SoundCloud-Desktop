@@ -21,7 +21,7 @@ const SIDEBAR_EXPANDED = 228;
 const SIDEBAR_COLLAPSED = 68;
 
 function useQueueDock(open: boolean): boolean {
-  const collapsed = useSlice('settings.desktop', (s) => s?.sidebarCollapsed ?? false);
+  const collapsed = useSlice('settings.desktop', (s) => s?.sidebar_collapsed ?? false);
   const chatDocked = useChatDockWidth();
   const vw = useViewportWidth();
   const sidebar = collapsed ? SIDEBAR_COLLAPSED : SIDEBAR_EXPANDED;
@@ -57,8 +57,8 @@ const QueueFrame = memo(function QueueFrame({ beside }: { beside: boolean }) {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const headState = useSlice('ui.queue_head', (h) => (h === undefined ? -1 : h.empty ? 1 : 0));
   const listReady = useSlice('ui.queue_list', (l) => l !== undefined);
-  const primary = useSlice('palette.current', (p) => p?.cover?.tintPrimary);
-  const secondary = useSlice('palette.current', (p) => p?.cover?.tintSecondary);
+  const primary = useSlice('palette.current', (p) => p?.cover?.tint_primary);
+  const secondary = useSlice('palette.current', (p) => p?.cover?.tint_secondary);
 
   const ready = headState !== -1 && listReady;
   const empty = headState !== 0;
@@ -134,7 +134,7 @@ const QueueFrame = memo(function QueueFrame({ beside }: { beside: boolean }) {
 });
 
 export const QueueDrawer = memo(function QueueDrawer() {
-  const open = useSlice('ui.shell', (s) => s?.queueOpen ?? false);
+  const open = useSlice('ui.shell', (s) => s?.queue_open ?? false);
   const beside = useQueueDock(open);
   if (!open) return null;
   return <QueueFrame beside={beside} />;

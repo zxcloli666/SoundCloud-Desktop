@@ -47,7 +47,7 @@ const NewsAnnouncementCard = memo(function NewsAnnouncementCard({
       setBusyId(action.id);
       setActionErr(null);
       try {
-        const res = await rpc('news.act', { itemId: item.id, actionId: action.id });
+        const res = await rpc('news.act', { item_id: item.id, action_id: action.id });
         if (!res.ok) {
           setActionErr(res.error || t('newsActionFailed'));
           return;

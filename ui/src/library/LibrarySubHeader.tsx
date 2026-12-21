@@ -47,7 +47,7 @@ const LibraryFilterInput = memo(function LibraryFilterInput() {
 
 const PinQuickButton = memo(function PinQuickButton({ section }: { section: LibrarySection }) {
   const t = useT();
-  const pinned = useSlice('ui.library_layout', (l) => l?.quickPinned.includes(section) ?? false);
+  const pinned = useSlice('ui.library_layout', (l) => l?.quick_pinned.includes(section) ?? false);
   const label = pinned ? t('libUnpinQuick') : t('libPinQuick');
 
   const toggle = useCallback(() => {

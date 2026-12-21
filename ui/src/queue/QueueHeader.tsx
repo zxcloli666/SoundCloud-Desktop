@@ -17,8 +17,8 @@ function formatQueueDuration(
 
 const QueueTitle = memo(function QueueTitle() {
   const t = useT();
-  const count = useSlice('ui.queue_head', (h) => h?.upcomingCount ?? 0);
-  const ms = useSlice('ui.queue_head', (h) => h?.upcomingDurationMs ?? 0);
+  const count = useSlice('ui.queue_head', (h) => h?.upcoming_count ?? 0);
+  const ms = useSlice('ui.queue_head', (h) => h?.upcoming_duration_ms ?? 0);
 
   return (
     <span className="q-head__title-wrap">
@@ -36,7 +36,7 @@ const HeaderNow = memo(function HeaderNow({ onTop }: { onTop: () => void }) {
   const t = useT();
   const title = useSlice('ui.player_track', (v) => v?.title ?? '');
   const artist = useSlice('ui.player_track', (v) => v?.artist ?? '');
-  const coverRaw = useSlice('ui.player_track', (v) => v?.coverRaw ?? null);
+  const coverRaw = useSlice('ui.player_track', (v) => v?.cover_raw ?? null);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing));
   const cover = imageProxyUrl(coverRaw, 't200x200');
 
@@ -76,7 +76,7 @@ export const QueueHeader = memo(function QueueHeader({
   onTop: () => void;
 }) {
   const t = useT();
-  const hasTracks = useSlice('ui.queue_head', (h) => h?.hasTracks ?? false);
+  const hasTracks = useSlice('ui.queue_head', (h) => h?.has_tracks ?? false);
   const [gone, setGone] = useState(false);
 
   useEffect(() => {

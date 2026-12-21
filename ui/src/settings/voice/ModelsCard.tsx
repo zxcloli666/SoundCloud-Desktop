@@ -76,13 +76,13 @@ const ModelsHeaderAction = memo(function ModelsHeaderAction({
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
       {summary && (
-        <span className="vs-prog-num">{t('vsModelsOnDisk', { size: bytes(summary.onDisk) })}</span>
+        <span className="vs-prog-num">{t('vsModelsOnDisk', { size: bytes(summary.on_disk) })}</span>
       )}
       {summary && summary.missing > 0 && !summary.downloading && (
         <SettingsButton
           tone="accent"
           icon={<DownloadIcon size={13} />}
-          label={t('vsModelsGetAll', { size: bytes(summary.missingBytes) })}
+          label={t('vsModelsGetAll', { size: bytes(summary.missing_bytes) })}
           onClick={() => void rpc('ui.voice_download_missing').catch(() => {})}
         />
       )}

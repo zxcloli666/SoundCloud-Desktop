@@ -35,7 +35,7 @@ export const SceneCanvas = memo(function SceneCanvas({
     const redraw = () => rendererRef.current?.draw(clockRef.current.phase, stillReaction, 0);
     const resize = (width: number, height: number) => {
       if (!width || !height) return;
-      const scale = Math.min(1, motionRef.current.longSide / Math.max(width, height));
+      const scale = Math.min(1, motionRef.current.long_side / Math.max(width, height));
       canvas.width = Math.max(1, Math.round(width * scale));
       canvas.height = Math.max(1, Math.round(height * scale));
       redraw();
@@ -87,8 +87,8 @@ export const SceneCanvas = memo(function SceneCanvas({
     <canvas
       ref={canvasRef}
       className="deck-scene__canvas"
-      width={motion.longSide}
-      height={Math.round((motion.longSide * 333) / 420)}
+      width={motion.long_side}
+      height={Math.round((motion.long_side * 333) / 420)}
     />
   );
 });

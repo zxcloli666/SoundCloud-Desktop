@@ -7,13 +7,13 @@ use crate::accelerator::{ChordProblem, DomChord, build_accelerator, validate_acc
 use crate::{HotkeyAction, HotkeysHandle, HotkeysStatus};
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct HotkeysSuspendArgs {
     pub suspended: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct HotkeysValidateArgs {
     #[serde(default)]
     #[ts(optional)]
@@ -35,15 +35,17 @@ pub struct HotkeysValidateArgs {
     pub meta: Option<bool>,
     #[serde(default)]
     #[ts(optional)]
+    #[serde(alias = "excludeAction")]
     pub exclude_action: Option<HotkeyAction>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct HotkeysValidation {
     pub valid: bool,
     pub accelerator: Option<String>,
     pub problem: Option<ChordProblem>,
+    #[serde(alias = "duplicateAction")]
     pub duplicate_action: Option<HotkeyAction>,
 }
 

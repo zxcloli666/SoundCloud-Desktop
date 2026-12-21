@@ -26,7 +26,7 @@ export const UpdateActions = memo(function UpdateActions({
 }) {
   const t = useT();
   const os = useSlice('updater.status', (u) => u?.info.os ?? '');
-  const selfUpdate = useSlice('updater.status', (u) => u?.info.selfUpdate ?? false);
+  const selfUpdate = useSlice('updater.status', (u) => u?.info.self_update ?? false);
   const phase = useSlice(
     'updater.status',
     (u): PhaseSummary => {

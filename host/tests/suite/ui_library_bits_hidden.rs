@@ -191,7 +191,7 @@ async fn hidden_window_gates_superlike_limit_until_show() {
         &fixture,
         "limit catches up on show",
         UI_SUPERLIKE_LIMIT_KEY,
-        |v| v["open"] == true && v["wantedUrn"] == "soundcloud:tracks:409",
+        |v| v["open"] == true && v["wanted_urn"] == "soundcloud:tracks:409",
     )
     .await;
     flush_host(&fixture).await;

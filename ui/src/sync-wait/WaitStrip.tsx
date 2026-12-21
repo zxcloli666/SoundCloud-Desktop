@@ -29,9 +29,9 @@ export const WaitStrip = memo(function WaitStrip({
 }) {
   const t = useT();
   const premium = useSlice('auth.session', (s) => s?.premium ?? false);
-  const { long, from } = useLongWait(notice.waitingSince, notice.longAt);
+  const { long, from } = useLongWait(notice.waiting_since, notice.long_at);
   const lane = lead && long && !(premium && kind === 'stalled');
-  const hasWait = notice.lane != null && notice.etaSeconds != null;
+  const hasWait = notice.lane != null && notice.eta_seconds != null;
 
   return (
     <section
@@ -53,9 +53,9 @@ export const WaitStrip = memo(function WaitStrip({
         <WaitProgress
           lane={notice.lane}
           ahead={notice.ahead}
-          etaSeconds={notice.etaSeconds}
-          waitAt={notice.waitAt}
-          synced={notice.syncedItems}
+          etaSeconds={notice.eta_seconds}
+          waitAt={notice.wait_at}
+          synced={notice.synced_items}
         />
       </div>
       {lane && (

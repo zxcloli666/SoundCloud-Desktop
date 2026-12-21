@@ -48,8 +48,8 @@ function TitleEditor({
 export const RoomTitle = memo(function RoomTitle() {
   const t = useT();
   const title = useSlice('ui.chat_room_header', (h) => h?.title ?? null);
-  const hostName = useSlice('ui.chat_room_header', (h) => h?.hostName ?? '');
-  const editable = useSlice('ui.chat_room_header', (h) => h?.titleEditable ?? false);
+  const hostName = useSlice('ui.chat_room_header', (h) => h?.host_name ?? '');
+  const editable = useSlice('ui.chat_room_header', (h) => h?.title_editable ?? false);
   const [editing, setEditing] = useState(false);
 
   const shown = title ?? t('chRmUntitled', { name: hostName });

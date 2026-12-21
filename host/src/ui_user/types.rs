@@ -18,7 +18,7 @@ pub const UI_USER_PLAYLISTS_KEY: &str = "ui.user_playlists";
 pub const UI_USER_CONNECTIONS_KEY: &str = "ui.user_connections";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum UserTabId {
     #[default]
     Popular,
@@ -36,7 +36,7 @@ impl UserTabId {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum UserErrorKind {
     NotFound,
     Private,
@@ -45,7 +45,7 @@ pub enum UserErrorKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserWebProfileItem {
     pub id: String,
     pub service: String,
@@ -54,7 +54,7 @@ pub struct UserWebProfileItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserHeroView {
     pub urn: String,
     pub loaded: bool,
@@ -90,7 +90,7 @@ pub struct UserHeroView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserFollowView {
     pub urn: String,
     pub following: bool,
@@ -99,7 +99,7 @@ pub struct UserFollowView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserMyMusicView {
     pub visible: bool,
     pub soundprint: LibrarySoundprint,
@@ -107,14 +107,14 @@ pub struct UserMyMusicView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserTabItem {
     pub id: UserTabId,
     pub count: Option<u32>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserTabsView {
     pub active: UserTabId,
     pub tabs: Vec<UserTabItem>,
@@ -124,7 +124,7 @@ pub struct UserTabsView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserTracksView {
     pub urn: String,
     #[ts(type = "`ui_selection:${string}` | null")]
@@ -143,7 +143,7 @@ pub struct UserTracksView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserPlaylistsView {
     pub urn: String,
     pub searching: bool,
@@ -157,7 +157,7 @@ pub struct UserPlaylistsView {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum UserConnectionsMode {
     #[default]
     Followers,
@@ -165,7 +165,7 @@ pub enum UserConnectionsMode {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct UserConnectionsView {
     pub urn: String,
     pub mode: UserConnectionsMode,

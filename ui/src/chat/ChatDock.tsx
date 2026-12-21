@@ -87,8 +87,8 @@ const DockBody = memo(function DockBody() {
   const hasActiveTab = useSlice('ui.chat_dock', (d) =>
     Boolean(d && d.active !== DOCK_LIST && d.active !== DOCK_ROOM && d.tabs.includes(d.active)),
   );
-  const roomCode = useSlice('ui.chat_shell', (s) => s?.roomCode ?? null);
-  const roomConvId = useSlice('ui.chat_shell', (s) => s?.roomConvId ?? null);
+  const roomCode = useSlice('ui.chat_shell', (s) => s?.room_code ?? null);
+  const roomConvId = useSlice('ui.chat_shell', (s) => s?.room_conv_id ?? null);
 
   let content = <DockList />;
   if (active === DOCK_ROOM && roomCode) {
@@ -105,7 +105,7 @@ const DockBody = memo(function DockBody() {
 });
 
 const DockPanel = memo(function DockPanel({ mode }: { mode: Exclude<DockMode, 'hidden'> }) {
-  const width = useSlice('ui.chat_dock', (d) => d?.dockWidth ?? DOCK_DEFAULT);
+  const width = useSlice('ui.chat_dock', (d) => d?.dock_width ?? DOCK_DEFAULT);
   const vw = useViewportWidth();
   const overlay = mode === 'overlay';
   const chatDock = overlay ? 0 : width;

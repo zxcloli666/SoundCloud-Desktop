@@ -11,11 +11,11 @@ const EMPTY_INTERVALS: number[] = [];
 export const WallpaperSlideshow = memo(function WallpaperSlideshow() {
   const t = useT();
   const enabled = useSlice('wallpaper.state', (s) => s?.rotation ?? false);
-  const names = useSlice('wallpaper.state', (s) => s?.rotationNames ?? EMPTY_NAMES);
-  const defaultMinutes = useSlice('ui.appearance_meta', (m) => m?.defaultRotationMinutes);
-  const minutes = useSlice('wallpaper.state', (s) => s?.rotationMinutes) ?? defaultMinutes;
-  const order = useSlice('wallpaper.state', (s) => s?.rotationOrder ?? 'sequence');
-  const intervals = useSlice('ui.appearance_meta', (m) => m?.rotationMinutes ?? EMPTY_INTERVALS);
+  const names = useSlice('wallpaper.state', (s) => s?.rotation_names ?? EMPTY_NAMES);
+  const defaultMinutes = useSlice('ui.appearance_meta', (m) => m?.default_rotation_minutes);
+  const minutes = useSlice('wallpaper.state', (s) => s?.rotation_minutes) ?? defaultMinutes;
+  const order = useSlice('wallpaper.state', (s) => s?.rotation_order ?? 'sequence');
+  const intervals = useSlice('ui.appearance_meta', (m) => m?.rotation_minutes ?? EMPTY_INTERVALS);
 
   const ready = names.length >= 2;
 
@@ -64,7 +64,7 @@ export const WallpaperSlideshow = memo(function WallpaperSlideshow() {
               options={intervalOptions}
               onChange={(v) =>
                 void rpc('settings.desktop_patch', {
-                  wallpaperRotationMinutes: Number(v),
+                  wallpaper_rotation_minutes: Number(v),
                 }).catch(() => {})
               }
             />
@@ -76,7 +76,7 @@ export const WallpaperSlideshow = memo(function WallpaperSlideshow() {
               options={orderOptions}
               onChange={(v) =>
                 void rpc('settings.desktop_patch', {
-                  wallpaperRotationOrder: v,
+                  wallpaper_rotation_order: v,
                 }).catch(() => {})
               }
             />

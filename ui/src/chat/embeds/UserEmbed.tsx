@@ -57,7 +57,7 @@ export const UserEmbed = memo(function UserEmbed({
     void rpc('ui.chat_share_open_embed', { embed }).catch(() => {});
   }, [embed]);
 
-  const avatar = profile?.avatar_url || embed.artworkUrl || chatUser?.avatar || null;
+  const avatar = profile?.avatar_url || embed.artwork_url || chatUser?.avatar || null;
   const title = profile?.username || embed.title || chatUser?.name || '';
   const followers = profile?.followers_count;
   const subtitle =

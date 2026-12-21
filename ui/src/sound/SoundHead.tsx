@@ -4,16 +4,16 @@ import type { PlayerTrackView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { BookmarkMarkIcon, Chip, IconButton, RotateCcwIcon, TrackRating } from '../ui';
 
-type Badge = Pick<PlayerTrackView, 'urn' | 'isLocal' | 'quality' | 'rating' | 'hasVideo'>;
+type Badge = Pick<PlayerTrackView, 'urn' | 'is_local' | 'quality' | 'rating' | 'has_video'>;
 
 function sameBadge(a: Badge | null, b: Badge | null): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
   return (
     a.urn === b.urn &&
-    a.isLocal === b.isLocal &&
+    a.is_local === b.is_local &&
     a.quality === b.quality &&
-    a.hasVideo === b.hasVideo &&
+    a.has_video === b.has_video &&
     a.rating?.tier === b.rating?.tier &&
     a.rating?.quality === b.rating?.quality
   );
@@ -27,23 +27,23 @@ const TrackBadges = memo(function TrackBadges() {
       v?.urn
         ? {
             urn: v.urn,
-            isLocal: v.isLocal,
+            is_local: v.is_local,
             quality: v.quality,
             rating: v.rating,
-            hasVideo: v.hasVideo,
+            has_video: v.has_video,
           }
         : null,
     sameBadge,
   );
   if (!badge) return null;
-  if (badge.isLocal) {
+  if (badge.is_local) {
     return <span className="sound-q">{t('localTrack')}</span>;
   }
   return (
     <TrackRating
       rating={badge.rating}
       quality={badge.quality}
-      hasVideo={badge.hasVideo}
+      hasVideo={badge.has_video}
       dataUi="player-rating"
     />
   );

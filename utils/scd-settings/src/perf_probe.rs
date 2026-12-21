@@ -14,53 +14,56 @@ pub const SOFTWARE_RENDERER_PATTERNS: &[&str] =
     &["swiftshader", "basic render", "llvmpipe", "softpipe"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum PerfNoticeKind {
+    #[serde(alias = "softwareRenderingAutoLight")]
     SoftwareRenderingAutoLight,
+    #[serde(alias = "perfAutoLight")]
     PerfAutoLight,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PerfNotice {
     pub kind: PerfNoticeKind,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct PerfProbeInput {
+    #[serde(alias = "webglAvailable")]
     pub webgl_available: bool,
     pub renderer: Option<String>,
+    #[serde(alias = "medianFrameMs")]
     pub median_frame_ms: f64,
+    #[serde(alias = "resampleFrameMs")]
     pub resample_frame_ms: Option<f64>,
+    #[serde(alias = "focusedVisible")]
     pub focused_visible: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum PerfProbePlan {
     None,
     Sample {
-        #[serde(rename = "delayMs")]
         #[ts(type = "number")]
         delay_ms: u64,
-        #[serde(rename = "durationMs")]
         #[ts(type = "number")]
         duration_ms: u64,
     },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum PerfProbeOutcome {
     Passed,
+    #[serde(alias = "switchedToLight")]
     SwitchedToLight,
     Ignored,
     Resample {
-        #[serde(rename = "delayMs")]
         #[ts(type = "number")]
         delay_ms: u64,
-        #[serde(rename = "durationMs")]
         #[ts(type = "number")]
         duration_ms: u64,
     },

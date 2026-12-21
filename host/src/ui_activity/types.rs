@@ -5,7 +5,7 @@ use ts_rs::TS;
 pub const UI_ACTIVITY_KEY: &str = "ui.activity";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ActivityKind {
     Bulk,
     Sync,
@@ -21,7 +21,7 @@ pub enum ActivityKind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ActivityTone {
     Info,
     Warn,
@@ -30,7 +30,7 @@ pub enum ActivityTone {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum ActivityStatus {
     Active,
     Waiting,
@@ -40,7 +40,7 @@ pub enum ActivityStatus {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ActivityItem {
     pub kind: ActivityKind,
     pub status: ActivityStatus,
@@ -65,7 +65,7 @@ pub struct ActivityItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ActivityView {
     pub items: Vec<ActivityItem>,
     pub lead_kind: Option<ActivityKind>,

@@ -92,10 +92,10 @@ export const StoredSheet = memo(function StoredSheet({
     [onPick, onPreview],
   );
   const onNearEnd = useCallback(() => {
-    if (stored?.more && !stored.moreLoading && !stored.loading && !stored.moreError) {
+    if (stored?.more && !stored.more_loading && !stored.loading && !stored.more_error) {
       void rpc('ui.chat_backdrop_stored_more').catch(() => {});
     }
-  }, [stored?.more, stored?.moreLoading, stored?.loading, stored?.moreError]);
+  }, [stored?.more, stored?.more_loading, stored?.loading, stored?.more_error]);
 
   const reload = () => void rpc('ui.chat_backdrop_stored_open').catch(() => {});
 
@@ -143,12 +143,12 @@ export const StoredSheet = memo(function StoredSheet({
             renderItem={renderItem}
             onNearEnd={onNearEnd}
           />
-          {stored.moreLoading && (
+          {stored.more_loading && (
             <div className="ch-bg-stored__foot">
               <LoaderIcon size={15} className="ch-bg-spin" />
             </div>
           )}
-          {stored.moreError && !stored.moreLoading && (
+          {stored.more_error && !stored.more_loading && (
             <div className="ch-bg-stored__foot">
               <button
                 type="button"

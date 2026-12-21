@@ -70,12 +70,12 @@ const CommentRow = memo(function CommentRow({
       <article data-ui="comment" className={item.pending ? 'tr-cmt is-pending' : 'tr-cmt'}>
         <button
           type="button"
-          data-author-urn={item.authorUrn || undefined}
+          data-author-urn={item.author_urn || undefined}
           className="tr-cmt__av"
-          aria-label={item.authorName}
+          aria-label={item.author_name}
         >
           <SafeImg
-            src={item.authorAvatarProxy}
+            src={item.author_avatar_proxy}
             alt=""
             width={34}
             height={34}
@@ -85,7 +85,7 @@ const CommentRow = memo(function CommentRow({
             className="tr-cmt__img"
             fallback={
               <span className="tr-cmt__init" aria-hidden="true">
-                {item.authorInitials}
+                {item.author_initials}
               </span>
             }
           />
@@ -94,14 +94,14 @@ const CommentRow = memo(function CommentRow({
           <div className="tr-cmt__head">
             <button
               type="button"
-              data-author-urn={item.authorUrn || undefined}
+              data-author-urn={item.author_urn || undefined}
               className="tr-cmt__author"
             >
-              <StyledNick userId={item.authorUrn} name={item.authorName} compact />
+              <StyledNick userId={item.author_urn} name={item.author_name} compact />
             </button>
-            {item.ageLabel && <span className="tr-cmt__age">{item.ageLabel}</span>}
+            {item.age_label && <span className="tr-cmt__age">{item.age_label}</span>}
             <div className="tr-cmt__actions">
-              {item.canDelete && (
+              {item.can_delete && (
                 <button
                   type="button"
                   data-ui="comment-delete"
@@ -118,19 +118,19 @@ const CommentRow = memo(function CommentRow({
                 enabled={mobileButtons && !item.pending}
                 label={labels.likeComment}
               />
-              {item.timestampLabel && item.timestampSec != null && (
-                <button type="button" data-seek-sec={item.timestampSec} className="tr-cmt-ts">
+              {item.timestamp_label && item.timestamp_sec != null && (
+                <button type="button" data-seek-sec={item.timestamp_sec} className="tr-cmt-ts">
                   <PlayIcon size={8} />
-                  <span>{item.timestampLabel}</span>
+                  <span>{item.timestamp_label}</span>
                 </button>
               )}
             </div>
           </div>
           <p className="tr-cmt__body">
-            {item.bodyParts.length === 0 ? (
+            {item.body_parts.length === 0 ? (
               item.body
             ) : (
-              <RichText parts={item.bodyParts} onSeek={onSeek} />
+              <RichText parts={item.body_parts} onSeek={onSeek} />
             )}
           </p>
         </div>
@@ -190,7 +190,7 @@ export const TrackCommentsSection = memo(function TrackCommentsSection() {
     [t],
   );
 
-  const mobileButtons = data?.mobileButtons ?? false;
+  const mobileButtons = data?.mobile_buttons ?? false;
 
   const renderRow = useCallback(
     (item: TrackCommentItem) => (
@@ -208,8 +208,8 @@ export const TrackCommentsSection = memo(function TrackCommentsSection() {
       <div className="tr-comments__head">
         <MessageCircleIcon size={16} />
         <h2>{t('trListenersVoices')}</h2>
-        {data.totalCount != null && (
-          <span className="tr-comments__count">{formatCount(data.totalCount)}</span>
+        {data.total_count != null && (
+          <span className="tr-comments__count">{formatCount(data.total_count)}</span>
         )}
       </div>
 
@@ -235,13 +235,13 @@ export const TrackCommentsSection = memo(function TrackCommentsSection() {
             useMainScroll
             getKey={keyOf}
             renderRow={renderRow}
-            onNearEnd={data.hasMore && !data.loadingMore ? onNearEnd : undefined}
+            onNearEnd={data.has_more && !data.loading_more ? onNearEnd : undefined}
           />
-          {data.hasMore && (
+          {data.has_more && (
             <div className="tr-comments__more">
               <button
                 type="button"
-                disabled={data.loadingMore}
+                disabled={data.loading_more}
                 onClick={onNearEnd}
                 className="tr-comments__more-btn"
               >

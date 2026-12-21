@@ -57,7 +57,7 @@ export function startSceneLoop(
       const next = target[i] ?? 0;
       const curLead = lead[i] ?? 0;
       const curVal = values[i] ?? 0;
-      const speed = next > curLead ? m.speedsUp[i]! : m.speedsDown[i]!;
+      const speed = next > curLead ? m.speeds_up[i]! : m.speeds_down[i]!;
       const factor = Math.exp(-elapsed / speed);
       const difference = curLead - next;
       lead[i] = next + difference * factor;
@@ -77,7 +77,7 @@ export function startSceneLoop(
     if (len === 0) return;
     const m = motion();
     available = true;
-    const bassBins = Math.max(1, Math.min(m.bassBins, len));
+    const bassBins = Math.max(1, Math.min(m.bass_bins, len));
     let bass = 0;
     let energy = 0;
     for (let i = 0; i < len; i += 1) {
@@ -85,15 +85,19 @@ export function startSceneLoop(
       energy += v;
       if (i < bassBins) bass += v;
     }
-    bass = Math.min(1, (bass * m.bassGain) / bassBins);
-    const pulse = Math.min(1, Math.max(0, bass - lastBass) * m.pulseGain);
+    bass = Math.min(1, (bass * m.bass_gain) / bassBins);
+    const pulse = Math.min(1, Math.max(0, bass - lastBass) * m.pulse_gain);
     const now = performance.now();
-    if (bass >= m.accentBassMin && pulse >= m.accentPulseMin && now - lastAccent >= m.accentGapMs) {
-      contourKick = Math.min(1, contourKick + m.accentKickBase + pulse * m.accentKickPulse);
+    if (
+      bass >= m.accent_bass_min &&
+      pulse >= m.accent_pulse_min &&
+      now - lastAccent >= m.accent_gap_ms
+    ) {
+      contourKick = Math.min(1, contourKick + m.accent_kick_base + pulse * m.accent_kick_pulse);
       lastAccent = now;
     }
     lastBass = bass;
-    target = [Math.min(1, (energy * m.energyGain) / len), bass, pulse, pulse];
+    target = [Math.min(1, (energy * m.energy_gain) / len), bass, pulse, pulse];
   };
 
   const pauseLoop = () => {
@@ -114,18 +118,18 @@ export function startSceneLoop(
     stopRaf = startVisibleRaf(
       (now) => {
         const m = motion();
-        const elapsed = last ? now - last : m.frameMs + 3;
-        if (elapsed < m.frameMs) return;
+        const elapsed = last ? now - last : m.frame_ms + 3;
+        if (elapsed < m.frame_ms) return;
         last = now;
-        const dt = Math.min(elapsed, m.maxStepMs);
-        blend += (1 - blend) * (1 - Math.exp(-dt / m.blendMs));
-        clock.phase += (dt / 1000) * (m.phaseBase + blend * m.phaseBlend);
+        const dt = Math.min(elapsed, m.max_step_ms);
+        blend += (1 - blend) * (1 - Math.exp(-dt / m.blend_ms));
+        clock.phase += (dt / 1000) * (m.phase_base + blend * m.phase_blend);
         follow(dt, m);
-        const attack = Math.exp(-dt / m.contourAttackMs);
-        const decay = Math.exp(-dt / m.contourDecayMs);
-        const span = Math.max(1, m.contourDecayMs - m.contourAttackMs);
+        const attack = Math.exp(-dt / m.contour_attack_ms);
+        const decay = Math.exp(-dt / m.contour_decay_ms);
+        const span = Math.max(1, m.contour_decay_ms - m.contour_attack_ms);
         contourExposure =
-          contourExposure * attack + (contourKick * (decay - attack) * m.contourDecayMs) / span;
+          contourExposure * attack + (contourKick * (decay - attack) * m.contour_decay_ms) / span;
         contourKick *= decay;
         renderer()?.draw(clock.phase, reaction, blend, 1 + contourExposure);
       },

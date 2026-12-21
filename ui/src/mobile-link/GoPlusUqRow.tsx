@@ -7,7 +7,7 @@ import { Switch } from '../ui';
 export const GoPlusUqRow = memo(function GoPlusUqRow() {
   const t = useT();
   const allowed = useSlice('link.mobile', (s) => s?.uq === 'allowed');
-  const uqOptIn = useSlice('link.mobile', (s) => s?.uqOptIn ?? false);
+  const uqOptIn = useSlice('link.mobile', (s) => s?.uq_opt_in ?? false);
   const busy = useSlice('link.mobile', (s) => s?.busy ?? false);
 
   if (!allowed) return null;

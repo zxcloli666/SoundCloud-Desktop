@@ -6,16 +6,18 @@ pub const CODE_LENGTH: usize = 6;
 const CODE_ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 #[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct OpenRoomTrack {
     pub title: String,
     pub artist: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct OpenRoomEntry {
+    #[serde(alias = "hostId")]
     pub host_id: String,
+    #[serde(alias = "hostName")]
     pub host_name: String,
     pub track: Option<OpenRoomTrack>,
     pub listeners: usize,

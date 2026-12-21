@@ -65,11 +65,11 @@ const UploadedFontRow = memo(function UploadedFontRow({
 
 const CustomFontInput = memo(function CustomFontInput() {
   const t = useT();
-  const customName = useSlice('settings.desktop', (s) => s?.customFontName ?? '');
-  const customFile = useSlice('settings.desktop', (s) => s?.customFontFile ?? '');
-  const maxLen = useSlice('ui.appearance_meta', (m) => m?.fontNameMax);
-  const picking = useSlice('ui.appearance_actions', (a) => a?.fontPicking ?? false);
-  const uploadFailed = useSlice('ui.appearance_actions', (a) => a?.fontUploadFailed ?? false);
+  const customName = useSlice('settings.desktop', (s) => s?.custom_font_name ?? '');
+  const customFile = useSlice('settings.desktop', (s) => s?.custom_font_file ?? '');
+  const maxLen = useSlice('ui.appearance_meta', (m) => m?.font_name_max);
+  const picking = useSlice('ui.appearance_actions', (a) => a?.font_picking ?? false);
+  const uploadFailed = useSlice('ui.appearance_actions', (a) => a?.font_upload_failed ?? false);
   const [draft, setDraft] = useState(customName);
 
   useEffect(() => {
@@ -159,9 +159,9 @@ const CustomFontInput = memo(function CustomFontInput() {
 
 export const FontCard = memo(function FontCard() {
   const t = useT();
-  const font = useSlice('settings.desktop', (s) => s?.interfaceFont ?? 'inter');
-  const customName = useSlice('settings.desktop', (s) => s?.customFontName ?? '');
-  const overriddenBy = useSlice('themes.font', (f) => f?.overriddenByTheme ?? null);
+  const font = useSlice('settings.desktop', (s) => s?.interface_font ?? 'inter');
+  const customName = useSlice('settings.desktop', (s) => s?.custom_font_name ?? '');
+  const overriddenBy = useSlice('themes.font', (f) => f?.overridden_by_theme ?? null);
   const fonts = useSlice('ui.appearance_meta', (m) => m?.fonts ?? EMPTY_FONTS);
   const gridRef = useRef<HTMLDivElement | null>(null);
 
@@ -187,7 +187,7 @@ export const FontCard = memo(function FontCard() {
 
   const selectFont = (id: InterfaceFont) => {
     void rpc('ui.appearance_clear_font_error').catch(() => {});
-    void rpc('settings.desktop_patch', { interfaceFont: id }).catch(() => {});
+    void rpc('settings.desktop_patch', { interface_font: id }).catch(() => {});
   };
 
   const customFamily = customName

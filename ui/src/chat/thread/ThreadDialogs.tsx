@@ -28,7 +28,7 @@ export const DeleteMsgDialog = memo(function DeleteMsgDialog({
   const t = useT();
   const close = () => void rpc('ui.chat_msg_delete_close').catch(() => {});
   const confirm = (forAll: boolean) => {
-    void rpc('ui.chat_msg_delete_confirm', { forAll }).catch(() => {});
+    void rpc('ui.chat_msg_delete_confirm', { for_all: forAll }).catch(() => {});
   };
 
   return (
@@ -36,7 +36,7 @@ export const DeleteMsgDialog = memo(function DeleteMsgDialog({
       <div data-ui="chat-delete-msg-dialog" className="ch-modal-col">
         {view.error && <p className="ch-modal__err">{t(chatErrorKey(view.error))}</p>}
         <div className="ch-modal__acts ch-modal__acts--col">
-          {view.canDeleteForAll && (
+          {view.can_delete_for_all && (
             <button
               type="button"
               disabled={view.busy}
@@ -174,7 +174,7 @@ export const LinkConfirmDialog = memo(function LinkConfirmDialog({
 
 export const SanctionDialog = memo(function SanctionDialog({ view }: { view: ChatSanctionView }) {
   const t = useT();
-  const reasonKey = `${view.userId}:${view.kind}`;
+  const reasonKey = `${view.user_id}:${view.kind}`;
   const [reasonState, setReasonState] = useState({ key: '', text: '' });
   const reason = reasonState.key === reasonKey ? reasonState.text : '';
 
@@ -258,7 +258,7 @@ export const AddMembersDialog = memo(function AddMembersDialog({
                 onClick={() => void rpc('ui.chat_add_members_toggle', { user }).catch(() => {})}
                 className={picked ? 'ch-fwd-row is-picked' : 'ch-fwd-row'}
               >
-                <Avatar src={user.avatarUrl} alt={user.name} size={32} />
+                <Avatar src={user.avatar_url} alt={user.name} size={32} />
                 <span className="ch-fwd-row__name">
                   <StyledNick userId={user.id} name={user.name} compact />
                 </span>

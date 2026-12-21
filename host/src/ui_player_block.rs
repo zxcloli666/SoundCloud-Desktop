@@ -20,7 +20,7 @@ pub const UI_PLAYER_BLOCK_KEY: &str = "ui.player_block";
 const PLAYER_NOW_KEY: &str = "player.now";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlayerBlockTargetView {
     pub kind: BlockKind,
     pub id: String,
@@ -30,7 +30,7 @@ pub struct PlayerBlockTargetView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlayerBlockView {
     pub open: bool,
     pub track_urn: Option<String>,
@@ -39,14 +39,14 @@ pub struct PlayerBlockView {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct PlayerToggleBlockArgs {
     pub kind: BlockKind,
     pub id: String,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct PlayerBlockOpenArgs {
     pub open: bool,
 }

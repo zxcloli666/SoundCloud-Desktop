@@ -42,9 +42,9 @@ fn custom_root_and_cache_rpcs_work_over_http_and_ws() {
             let snapshot =
                 subscribe(&mut socket, &[scd_storage::SLICE_KEY, sc_cache::SAVED_KEY]).await;
             let info = slice(&snapshot, scd_storage::SLICE_KEY);
-            assert_eq!(info["isDefault"], false);
+            assert_eq!(info["is_default"], false);
             assert_eq!(info["path"], custom_root.display().to_string());
-            assert_eq!(info["unavailablePath"], Value::Null);
+            assert_eq!(info["unavailable_path"], Value::Null);
             assert_eq!(info["relocating"], false);
             assert_eq!(
                 slice(&snapshot, sc_cache::SAVED_KEY)["urns"],
@@ -77,7 +77,7 @@ fn custom_root_and_cache_rpcs_work_over_http_and_ws() {
                 rig.rpc_ok(
                     &cookie,
                     "image_cache.enforce_limit",
-                    json!({ "limitMb": 0 })
+                    json!({ "limit_mb": 0 })
                 )
                 .await,
                 json!(0)
@@ -119,8 +119,8 @@ fn missing_root_fallback_and_stale_rescue_refreshes_cache_saved() {
             let mut socket = offline.socket(&cookie).await;
             let snapshot = subscribe(&mut socket, &[scd_storage::SLICE_KEY]).await;
             let info = slice(&snapshot, scd_storage::SLICE_KEY);
-            assert_eq!(info["isDefault"], true);
-            assert_eq!(info["unavailablePath"], drive_root.display().to_string());
+            assert_eq!(info["is_default"], true);
+            assert_eq!(info["unavailable_path"], drive_root.display().to_string());
             write_file(
                 &app_root.join("cache/audio_liked/soundcloud_tracks_202.audio"),
                 b"saved-while-offline",
@@ -136,8 +136,8 @@ fn missing_root_fallback_and_stale_rescue_refreshes_cache_saved() {
             let snapshot =
                 subscribe(&mut socket, &[scd_storage::SLICE_KEY, sc_cache::SAVED_KEY]).await;
             let info = slice(&snapshot, scd_storage::SLICE_KEY);
-            assert_eq!(info["isDefault"], false);
-            assert_eq!(info["unavailablePath"], Value::Null);
+            assert_eq!(info["is_default"], false);
+            assert_eq!(info["unavailable_path"], Value::Null);
             assert_eq!(info["path"], drive_root.display().to_string());
 
             let has_rescued = |val: &Value| {
@@ -190,12 +190,12 @@ fn relocate_and_restart_opens_moved_folder() {
             let picked = first
                 .rpc_ok(&cookie, "storage.pick_folder", Value::Null)
                 .await;
-            assert_eq!(picked["targetPath"], moved_root.display().to_string());
+            assert_eq!(picked["target_path"], moved_root.display().to_string());
             let relocated = first
                 .rpc_ok(
                     &cookie,
                     "storage.relocate",
-                    json!({ "target": picked["picked"], "moveFiles": true }),
+                    json!({ "target": picked["picked"], "move_files": true }),
                 )
                 .await;
             assert_eq!(relocated, moved_root.display().to_string());
@@ -206,7 +206,7 @@ fn relocate_and_restart_opens_moved_folder() {
             let cookie = second.login().await;
             let info = second.rpc_ok(&cookie, "storage.info", Value::Null).await;
             assert_eq!(info["path"], moved_root.display().to_string());
-            assert_eq!(info["isDefault"], false);
+            assert_eq!(info["is_default"], false);
             second
                 .rpc_ok(&cookie, "storage.open_folder", Value::Null)
                 .await;

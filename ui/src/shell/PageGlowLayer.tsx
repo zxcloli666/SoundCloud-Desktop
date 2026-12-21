@@ -22,8 +22,8 @@ const ArtistPageGlow = memo(function ArtistPageGlow({
   const packed = useSlice('ui.artist_hero', (h) => {
     if (!h?.loaded) return null;
     const colors = h.glow.length > 0 ? packList(h.glow) : '';
-    const stars = h.hasStar && h.aura ? packList(h.aura.orbs) : '';
-    return `${h.hasStar ? 'star' : 'page'}::${colors}::${stars}`;
+    const stars = h.has_star && h.aura ? packList(h.aura.orbs) : '';
+    return `${h.has_star ? 'star' : 'page'}::${colors}::${stars}`;
   });
   const [lvl = 'calm', rawColors = '', rawStars = ''] = packed ? packed.split('::') : [];
   return (
@@ -49,8 +49,8 @@ const UserPageGlow = memo(function UserPageGlow({
   const packed = useSlice('ui.user_hero', (h) => {
     if (!h?.loaded) return null;
     const colors = h.glow.length > 0 ? packList(h.glow) : '';
-    const stars = h.hasStar && h.aura ? packList(h.aura.orbs) : '';
-    return `${h.hasStar ? 'star' : 'page'}::${colors}::${stars}`;
+    const stars = h.has_star && h.aura ? packList(h.aura.orbs) : '';
+    return `${h.has_star ? 'star' : 'page'}::${colors}::${stars}`;
   });
   const [lvl = 'calm', rawColors = '', rawStars = ''] = packed ? packed.split('::') : [];
   return (
@@ -76,7 +76,7 @@ const AlbumPageGlow = memo(function AlbumPageGlow({
   const packed = useSlice('ui.album_hero', (h) => {
     if (!h?.loaded) return null;
     const colors = h.aura ? packList(h.aura.orbs) : '';
-    return `${h.hasStar ? 'star' : 'page'}::${colors}`;
+    return `${h.has_star ? 'star' : 'page'}::${colors}`;
   });
   const [lvl = 'calm', rawColors = ''] = packed ? packed.split('::') : [];
   return (
@@ -151,7 +151,7 @@ const LibraryPageGlow = memo(function LibraryPageGlow({
   reduced: boolean;
 }) {
   const rawColors = useSlice('ui.library_hub', (h) => {
-    if (!h?.soundprint?.hasData) return null;
+    if (!h?.soundprint?.has_data) return null;
     const cols = h.soundprint.spectrum
       .slice(0, 3)
       .map((g) => g.color)
@@ -179,7 +179,7 @@ const DiscoverPageGlow = memo(function DiscoverPageGlow({
   scene: GlowSceneView | undefined;
   reduced: boolean;
 }) {
-  const color = useSlice('ui.discover_atlas', (a) => a?.activeColor ?? null);
+  const color = useSlice('ui.discover_atlas', (a) => a?.active_color ?? null);
   return (
     <PageGlowCanvas
       scene={scene}

@@ -53,7 +53,7 @@ export const CoverTile = memo(function CoverTile({
   const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
   const playing = playState === 2;
-  const cover = imageProxyUrl(item.coverRaw, hero ? 't500x500' : 't300x300');
+  const cover = imageProxyUrl(item.cover_raw, hero ? 't500x500' : 't300x300');
 
   const h = hashUrn(item.urn);
   const breathStyle: CSSProperties = {
@@ -104,7 +104,7 @@ export const CoverTile = memo(function CoverTile({
     .join(' ');
 
   const artistRoute =
-    item.artistRoute ?? (item.artistUrn ? `/user/${encodeURIComponent(item.artistUrn)}` : null);
+    item.artist_route ?? (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
 
   return (
     <div
@@ -142,9 +142,9 @@ export const CoverTile = memo(function CoverTile({
               }
             />
 
-            {item.matchedLine && (
+            {item.matched_line && (
               <span className="sr-tile__quote">
-                <span>{item.matchedLine}</span>
+                <span>{item.matched_line}</span>
               </span>
             )}
 
@@ -159,7 +159,7 @@ export const CoverTile = memo(function CoverTile({
             </span>
           </button>
 
-          {!item.matchedLine && (
+          {!item.matched_line && (
             <span className="sr-tile__cap">
               <span data-ui="track-title" className="sr-tile__title">
                 {item.title}

@@ -44,7 +44,7 @@ const AlbumPlayButtons = memo(function AlbumPlayButtons({
 }) {
   const t = useT();
   const play = useSlice('ui.album_play', (s) => s);
-  const activePlaying = Boolean(play?.playingFrom);
+  const activePlaying = Boolean(play?.playing_from);
 
   return (
     <>
@@ -134,13 +134,13 @@ export const AlbumHeroSection = memo(function AlbumHeroSection() {
 
   if (!hero?.loaded) return null;
 
-  const cover = imageProxyUrl(hero.coverRaw, 't500x500');
+  const cover = imageProxyUrl(hero.cover_raw, 't500x500');
   const starStyle = aura
     ? ({
         '--alb-aura-primary': aura.primary,
         '--alb-aura-secondary': aura.secondary,
         '--alb-aura-glow': aura.glow,
-        '--alb-aura-ring': `conic-gradient(from 0deg, ${aura.ringStops.join(', ')})`,
+        '--alb-aura-ring': `conic-gradient(from 0deg, ${aura.ring_stops.join(', ')})`,
       } as CSSProperties)
     : undefined;
 
@@ -148,11 +148,11 @@ export const AlbumHeroSection = memo(function AlbumHeroSection() {
     <div style={starStyle}>
       <EntityHero
         bodyDataUi="album-hero"
-        star={hero.hasStar}
+        star={hero.has_star}
         glow={glow}
         media={
-          <div className={hero.hasStar ? 'alb-cover is-star' : 'alb-cover'}>
-            {hero.hasStar && <div className="alb-cover__ring" aria-hidden="true" />}
+          <div className={hero.has_star ? 'alb-cover is-star' : 'alb-cover'}>
+            {hero.has_star && <div className="alb-cover__ring" aria-hidden="true" />}
             <div className="alb-cover__frame" data-ui="artwork">
               <SafeImg
                 src={cover}
@@ -177,7 +177,7 @@ export const AlbumHeroSection = memo(function AlbumHeroSection() {
                 <span>{t('albVerified')}</span>
               </span>
             )}
-            {hero.hasStar && (
+            {hero.has_star && (
               <span className="alb-badge is-star">
                 <SparklesIcon size={11} />
                 <span>STAR</span>
@@ -185,28 +185,28 @@ export const AlbumHeroSection = memo(function AlbumHeroSection() {
             )}
           </>
         }
-        title={<h1 className={hero.hasStar ? 'alb-title is-star' : 'alb-title'}>{hero.title}</h1>}
+        title={<h1 className={hero.has_star ? 'alb-title is-star' : 'alb-title'}>{hero.title}</h1>}
         meta={
           <div className="alb-meta">
             <div className="alb-artists">
-              {hero.primaryArtist && (
+              {hero.primary_artist && (
                 <button
                   type="button"
                   className="alb-artist-chip is-primary"
                   onClick={() =>
-                    hero.primaryArtist &&
-                    navigate(`/artist/${encodeURIComponent(hero.primaryArtist.id)}`)
+                    hero.primary_artist &&
+                    navigate(`/artist/${encodeURIComponent(hero.primary_artist.id)}`)
                   }
                 >
                   <Avatar
-                    src={hero.primaryArtist.avatarRaw}
-                    alt={hero.primaryArtist.name}
+                    src={hero.primary_artist.avatar_raw}
+                    alt={hero.primary_artist.name}
                     size={22}
                   />
-                  <span>{hero.primaryArtist.name}</span>
+                  <span>{hero.primary_artist.name}</span>
                 </button>
               )}
-              {hero.featuredArtists.slice(0, 4).map((feat) => (
+              {hero.featured_artists.slice(0, 4).map((feat) => (
                 <button
                   key={feat.id}
                   type="button"
@@ -219,27 +219,27 @@ export const AlbumHeroSection = memo(function AlbumHeroSection() {
             </div>
 
             <div className="alb-chips">
-              {hero.releaseYear && (
+              {hero.release_year && (
                 <span className="alb-chip">
                   <CalendarIcon size={12} />
-                  <span>{hero.releaseYear}</span>
+                  <span>{hero.release_year}</span>
                 </span>
               )}
               <span className="alb-chip">
                 <LibraryIcon size={12} />
                 <span>
-                  {hero.availableCount < hero.trackCount
+                  {hero.available_count < hero.track_count
                     ? t('albAvailability', {
-                        indexed: hero.availableCount,
-                        total: hero.trackCount,
+                        indexed: hero.available_count,
+                        total: hero.track_count,
                       })
-                    : t('albTracksCount', { count: hero.trackCount })}
+                    : t('albTracksCount', { count: hero.track_count })}
                 </span>
               </span>
-              {hero.totalDurationMs > 0 && (
+              {hero.total_duration_ms > 0 && (
                 <span className="alb-chip">
                   <ClockIcon size={12} />
-                  <span>{formatDurationLong(hero.totalDurationMs)}</span>
+                  <span>{formatDurationLong(hero.total_duration_ms)}</span>
                 </span>
               )}
             </div>
@@ -247,8 +247,8 @@ export const AlbumHeroSection = memo(function AlbumHeroSection() {
         }
         actions={
           <div className="alb-actions">
-            <AlbumPlayButtons disabled={hero.availableCount === 0} star={hero.hasStar} />
-            <AlbumLikeButton hasUrn={Boolean(hero.scPlaylistUrn)} />
+            <AlbumPlayButtons disabled={hero.available_count === 0} star={hero.has_star} />
+            <AlbumLikeButton hasUrn={Boolean(hero.sc_playlist_urn)} />
             <AlbumSaveMenu />
           </div>
         }

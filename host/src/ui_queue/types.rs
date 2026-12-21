@@ -7,7 +7,7 @@ pub const UI_QUEUE_HEAD_KEY: &str = "ui.queue_head";
 pub const UI_QUEUE_LIST_KEY: &str = "ui.queue_list";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum QueueGroup {
     Added,
     Context,
@@ -15,7 +15,7 @@ pub enum QueueGroup {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum QueueRowTone {
     Played,
     Now,
@@ -23,7 +23,7 @@ pub enum QueueRowTone {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct QueueHeadView {
     pub empty: bool,
     pub has_tracks: bool,
@@ -37,7 +37,7 @@ pub struct QueueHeadView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum QueueListItem {
     Played {
         key: String,
@@ -54,7 +54,7 @@ pub enum QueueListItem {
         count: usize,
         autoplay: bool,
     },
-    #[serde(rename_all = "camelCase")]
+    #[serde(rename_all = "snake_case")]
     Track {
         key: String,
         y: u32,
@@ -84,7 +84,7 @@ pub enum QueueListItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct QueueListView {
     pub played_open: bool,
     pub total_height: u32,

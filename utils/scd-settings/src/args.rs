@@ -90,8 +90,9 @@ pub(crate) struct SetLayoutArgs {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ScaleNotice {
+    #[serde(alias = "uiScale")]
     pub ui_scale: u16,
 }
 

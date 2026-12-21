@@ -124,17 +124,17 @@ async fn ui_voice_settings_rust_rules_timeouts_memory_credits_and_labels() {
     fixture.host.set_surface("main", true);
 
     let act = wait_slice(store, UI_VOICE_ACTIVATION_KEY, |v| {
-        v["followAfterOptions"]
+        v["follow_after_options"]
             .as_array()
             .is_some_and(|a| a.len() == 3)
     })
     .await;
     assert_eq!(
-        act["followAfterOptions"],
+        act["follow_after_options"],
         json!([{"seconds":0,"selected":false},{"seconds":5,"selected":true},{"seconds":10,"selected":false}])
     );
     assert_eq!(
-        act["followTalkOptions"],
+        act["follow_talk_options"],
         json!([{"seconds":10,"selected":false},{"seconds":20,"selected":true},{"seconds":40,"selected":false}])
     );
 
@@ -168,8 +168,8 @@ async fn ui_voice_settings_rust_rules_timeouts_memory_credits_and_labels() {
     })
     .await;
     assert_eq!(hist["rows"][0]["undoable"], true);
-    assert_eq!(hist["rows"][0]["reply"]["showLabels"], true);
-    assert_eq!(hist["rows"][1]["reply"]["showLabels"], false);
+    assert_eq!(hist["rows"][0]["reply"]["show_labels"], true);
+    assert_eq!(hist["rows"][1]["reply"]["show_labels"], false);
 }
 
 #[tokio::test]
@@ -222,15 +222,15 @@ async fn ui_voice_settings_controls_and_progress_isolation_work() {
         )],
     });
     wait_slice(store, UI_VOICE_ACTIVATION_KEY, |v| {
-        v["headsetPhase"] == "learned"
+        v["headset_phase"] == "learned"
     })
     .await;
     wait_slice(store, UI_VOICE_MICS_KEY, |v| {
-        v["inputs"][1]["btWarning"] == true
+        v["inputs"][1]["bt_warning"] == true
     })
     .await;
     wait_slice(store, UI_VOICE_VOICES_KEY, |v| {
-        v["speakDevice"] == "out-builtin"
+        v["speak_device"] == "out-builtin"
     })
     .await;
     wait_slice(store, UI_VOICE_MODELS_SUMMARY_KEY, |v| {
@@ -274,44 +274,44 @@ async fn ui_voice_settings_mode_switching_qwen_and_endpoint() {
     })
     .await;
     assert_eq!(mode["mode"], "pc");
-    assert_eq!(mode["qwenModels"].as_array().unwrap().len(), 4);
+    assert_eq!(mode["qwen_models"].as_array().unwrap().len(), 4);
 
     app.dispatch("ui.voice_set_mode", json!({"mode": "server"}))
         .await
         .unwrap();
     wait_slice(store, UI_VOICE_MODE_KEY, |v| v["mode"] == "server").await;
     wait_slice(store, UI_VOICE_ACTIVATION_KEY, |v| {
-        v["wakeSupported"] == false
+        v["wake_supported"] == false
     })
     .await;
-    wait_slice(store, UI_VOICE_VOICES_KEY, |v| v["serverLocked"] == true).await;
+    wait_slice(store, UI_VOICE_VOICES_KEY, |v| v["server_locked"] == true).await;
 
     app.dispatch("ui.voice_set_mode", json!({"mode": "hybrid"}))
         .await
         .unwrap();
     wait_slice(store, UI_VOICE_MODE_KEY, |v| v["mode"] == "hybrid").await;
     wait_slice(store, UI_VOICE_ACTIVATION_KEY, |v| {
-        v["wakeSupported"] == true
+        v["wake_supported"] == true
     })
     .await;
-    wait_slice(store, UI_VOICE_VOICES_KEY, |v| v["serverLocked"] == true).await;
+    wait_slice(store, UI_VOICE_VOICES_KEY, |v| v["server_locked"] == true).await;
 
     app.dispatch("ui.voice_set_mode", json!({"mode": "pc"}))
         .await
         .unwrap();
-    wait_slice(store, UI_VOICE_VOICES_KEY, |v| v["serverLocked"] == false).await;
+    wait_slice(store, UI_VOICE_VOICES_KEY, |v| v["server_locked"] == false).await;
 
     app.dispatch("ui.voice_set_mode", json!({"mode": "custom"}))
         .await
         .unwrap();
     let custom = wait_slice(store, UI_VOICE_MODE_KEY, |v| v["mode"] == "custom").await;
-    assert_eq!(custom["customSource"], "local_qwen");
+    assert_eq!(custom["custom_source"], "local_qwen");
 
     app.dispatch("ui.voice_select_qwen", json!({"id": "qwen-llm-4b"}))
         .await
         .unwrap();
     wait_slice(store, UI_VOICE_MODE_KEY, |v| {
-        v["selectedQwen"] == "qwen-llm-4b"
+        v["selected_qwen"] == "qwen-llm-4b"
     })
     .await;
 
@@ -319,7 +319,7 @@ async fn ui_voice_settings_mode_switching_qwen_and_endpoint() {
         .await
         .unwrap();
     wait_slice(store, UI_VOICE_MODE_KEY, |v| {
-        v["customSource"] == "endpoint"
+        v["custom_source"] == "endpoint"
     })
     .await;
 
@@ -327,18 +327,18 @@ async fn ui_voice_settings_mode_switching_qwen_and_endpoint() {
         "ui.voice_save_endpoint",
         json!({
             "compat": "claude",
-            "baseUrl": "https://api.anthropic.com",
+            "base_url": "https://api.anthropic.com",
             "model": "claude-sonnet-5-5"
         }),
     )
     .await
     .unwrap();
     let saved = wait_slice(store, UI_VOICE_MODE_KEY, |v| {
-        v["endpointCompat"] == "claude"
-            && v["endpointBaseUrl"] == "https://api.anthropic.com"
-            && v["endpointModel"] == "claude-sonnet-5-5"
+        v["endpoint_compat"] == "claude"
+            && v["endpoint_base_url"] == "https://api.anthropic.com"
+            && v["endpoint_model"] == "claude-sonnet-5-5"
     })
     .await;
-    assert_eq!(saved["hasApiKey"], false);
-    assert_eq!(saved["endpointConfigured"], true);
+    assert_eq!(saved["has_api_key"], false);
+    assert_eq!(saved["endpoint_configured"], true);
 }

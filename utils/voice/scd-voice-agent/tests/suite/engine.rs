@@ -78,7 +78,7 @@ async fn starting_without_models_says_why_and_access_lists_them() {
     })
     .await;
     assert_eq!(rig.slice("voice.access")["star"], true);
-    assert_eq!(rig.slice("voice.access")["modelsReady"], false);
+    assert_eq!(rig.slice("voice.access")["models_ready"], false);
     assert_eq!(rig.slice("voice.access")["mic"], "granted");
     assert!(
         !rig.slice("voice.access")["needed"]

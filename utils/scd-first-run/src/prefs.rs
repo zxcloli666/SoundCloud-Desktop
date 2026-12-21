@@ -7,9 +7,11 @@ use serde::{Deserialize, Serialize};
 const PREFS_FILE: &str = "first-run.json";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
+#[serde(default, rename_all = "snake_case")]
 pub struct FirstRunPrefs {
+    #[serde(alias = "skipMoveToApplications")]
     pub skip_move_to_applications: bool,
+    #[serde(alias = "skipAppimageIntegration")]
     pub skip_appimage_integration: bool,
 }
 

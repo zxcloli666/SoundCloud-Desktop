@@ -79,7 +79,7 @@ async fn accent_bg_preset_font_and_custom_css_enabled_propagate_to_themes_slices
             .store()
             .get(scd_settings::SLICE_KEY)
             .unwrap()
-            .value["themePreset"],
+            .value["theme_preset"],
         "forest"
     );
 
@@ -87,7 +87,7 @@ async fn accent_bg_preset_font_and_custom_css_enabled_propagate_to_themes_slices
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "interfaceFont": "rubik" }),
+            json!({ "interface_font": "rubik" }),
         )
         .await;
     let look = wait_slice(&fixture, "built-in font rubik applied", LOOK_KEY, |v| {
@@ -108,8 +108,8 @@ async fn accent_bg_preset_font_and_custom_css_enabled_propagate_to_themes_slices
             &cookie,
             "settings.desktop_patch",
             json!({
-                "customCss": "[data-ui=\"sidebar\"] { opacity: 0.85; }",
-                "customCssEnabled": true
+                "custom_css": "[data-ui=\"sidebar\"] { opacity: 0.85; }",
+                "custom_css_enabled": true
             }),
         )
         .await;
@@ -125,7 +125,7 @@ async fn accent_bg_preset_font_and_custom_css_enabled_propagate_to_themes_slices
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "customCssEnabled": false }),
+            json!({ "custom_css_enabled": false }),
         )
         .await;
     let disabled = wait_slice(&fixture, "custom css disabled", CUSTOM_CSS_KEY, |v| {
@@ -156,7 +156,7 @@ async fn background_dim_propagates_to_wallpaper_state_slice() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "backgroundDim": 0.45 }),
+            json!({ "background_dim": 0.45 }),
         )
         .await;
     let updated = wait_slice(
@@ -172,7 +172,7 @@ async fn background_dim_propagates_to_wallpaper_state_slice() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "backgroundDim": 0.95 }),
+            json!({ "background_dim": 0.95 }),
         )
         .await;
     wait_slice(

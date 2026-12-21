@@ -6,7 +6,7 @@ use ts_rs::TS;
 use crate::{AutostartHandle, AutostartState};
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AutostartSetEnabledArgs {
     pub enabled: bool,
     #[serde(default)]
@@ -14,8 +14,9 @@ pub struct AutostartSetEnabledArgs {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct AutostartSetMinimizedArgs {
+    #[serde(alias = "startMinimized")]
     pub start_minimized: bool,
 }
 

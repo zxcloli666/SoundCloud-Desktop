@@ -45,7 +45,7 @@ impl ChatDesktopOs {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatShellUiView {
     pub shown: bool,
     pub nav_visible: bool,
@@ -119,7 +119,7 @@ impl Default for ChatShellUiView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatBadgeUiView {
     pub count: u32,
     pub mention: bool,
@@ -129,7 +129,7 @@ pub struct ChatBadgeUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatDockUiView {
     pub hotkey: String,
     pub default_hotkey: String,
@@ -156,7 +156,7 @@ impl Default for ChatDockUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatListUiView {
     pub filter: ListFilter,
     pub ids: Vec<String>,
@@ -184,7 +184,7 @@ impl Default for ChatListUiView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatReloginUiView {
     pub phase: LoginPhase,
     pub stage: Option<LoginStage>,
@@ -205,7 +205,7 @@ pub enum ChatDeviceHint {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatDeviceRowView {
     pub device: Device,
     pub waiting: bool,
@@ -217,7 +217,7 @@ pub struct ChatDeviceRowView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatConfirmerView {
     pub id: String,
     pub name: String,
@@ -225,7 +225,7 @@ pub struct ChatConfirmerView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatHistoryBannerView {
     pub unlocks_at: Millis,
     pub alone: bool,
@@ -234,7 +234,7 @@ pub struct ChatHistoryBannerView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatDeviceAlertView {
     pub device: Device,
     pub queued: u32,
@@ -249,7 +249,7 @@ pub struct ChatDeviceAlertView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatDevicesUiView {
     pub loaded: bool,
     pub load_failed: bool,
@@ -283,7 +283,7 @@ impl Default for ChatDevicesUiView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatPeopleUiView {
     pub query: String,
     pub searching: bool,

@@ -7,7 +7,7 @@ export const LibraryNavBadge = memo(function LibraryNavBadge({
 }: {
   collapsed: boolean;
 }) {
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const count = useSlice('ui.library_badge', (b) => b?.count ?? 0);
   const label = useSlice('ui.library_badge', (b) => b?.label ?? null);
   if (count <= 0) return null;

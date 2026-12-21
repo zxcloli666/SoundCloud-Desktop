@@ -117,7 +117,7 @@ async fn the_whole_choice_flow_reaches_slice_route_driver_and_tray() {
     let initial = slice(&snapshot, STATE_KEY);
     assert_eq!(initial["choice"], "ember");
     assert_eq!(initial["version"], 0);
-    assert_eq!(initial["customAllowed"], true);
+    assert_eq!(initial["custom_allowed"], true);
     assert_eq!(initial["persistence"], "persistent");
     assert_eq!(
         initial["presets"].as_array().unwrap().len(),

@@ -11,7 +11,7 @@ function isFinal(phase: PhonePhase): boolean {
 export const MobileLinkIsland = memo(function MobileLinkIsland() {
   const t = useT();
   const visible = useSlice('link.phone', (s) =>
-    Boolean(s?.active && !isFinal(s.phase) && !s.dialogOpen),
+    Boolean(s?.active && !isFinal(s.phase) && !s.dialog_open),
   );
   const minutes = useSlice('link.phone', (s) => s?.minutes ?? 0);
 

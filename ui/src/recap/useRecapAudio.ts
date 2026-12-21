@@ -43,7 +43,7 @@ export function useRecapAudio(
       activeKeyRef.current = null;
       manualRef.current = false;
       setPlayingKey(null);
-      void rpc('preview.stop', { fadeMs, kind: 'moment' }).catch(() => {});
+      void rpc('preview.stop', { fade_ms: fadeMs, kind: 'moment' }).catch(() => {});
     },
     [clearLoop],
   );
@@ -63,12 +63,12 @@ export function useRecapAudio(
       void rpc('preview.play', {
         urn: target.urn,
         kind: 'moment',
-        startMs,
-        endMs,
-        fadeInMs: 380,
-        crossfadeMs: 380,
-        durationMs: target.durationMs ?? null,
-        storageQuality: null,
+        start_ms: startMs,
+        end_ms: endMs,
+        fade_in_ms: 380,
+        crossfade_ms: 380,
+        duration_ms: target.durationMs ?? null,
+        storage_quality: null,
         quality: null,
       }).catch(() => {});
 
@@ -130,7 +130,7 @@ export function useRecapAudio(
   useEffect(() => {
     return () => {
       clearLoop();
-      void rpc('preview.stop', { fadeMs: 180, kind: 'moment' }).catch(() => {});
+      void rpc('preview.stop', { fade_ms: 180, kind: 'moment' }).catch(() => {});
     };
   }, [clearLoop]);
 

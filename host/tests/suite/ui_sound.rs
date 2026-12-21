@@ -28,13 +28,13 @@ async fn the_sound_button_opens_the_main_view_after_a_section_was_shown() {
     let eq = fixture
         .rpc(&cookie, "ui.open_sound_section", json!({ "section": "eq" }))
         .await;
-    assert_eq!(eq["soundSection"], "eq");
+    assert_eq!(eq["sound_section"], "eq");
     fixture
         .rpc(&cookie, "ui.set_sound_open", json!({ "open": false }))
         .await;
     let reopened = fixture.rpc(&cookie, "ui.toggle_sound", json!(null)).await;
-    assert_eq!(reopened["soundOpen"], true);
-    assert_eq!(reopened["soundSection"], "main");
+    assert_eq!(reopened["sound_open"], true);
+    assert_eq!(reopened["sound_section"], "main");
 
     let effects = fixture
         .rpc(
@@ -43,7 +43,7 @@ async fn the_sound_button_opens_the_main_view_after_a_section_was_shown() {
             json!({ "section": "effects" }),
         )
         .await;
-    assert_eq!(effects["soundSection"], "effects");
+    assert_eq!(effects["sound_section"], "effects");
     let back = fixture
         .rpc(
             &cookie,
@@ -51,8 +51,8 @@ async fn the_sound_button_opens_the_main_view_after_a_section_was_shown() {
             json!({ "section": "effects" }),
         )
         .await;
-    assert_eq!(back["soundSection"], "main");
-    assert_eq!(read(&fixture, UI_SHELL_KEY)["soundOpen"], true);
+    assert_eq!(back["sound_section"], "main");
+    assert_eq!(read(&fixture, UI_SHELL_KEY)["sound_open"], true);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -82,13 +82,13 @@ async fn the_sound_panel_shows_readouts_ranges_and_sleep_choices() {
         panel["gains"],
         json!(["+6", "+5", "+4", "+2", "0", "0", "0", "0", "0", "0"])
     );
-    assert_eq!(panel["gainTop"], "+12");
-    assert_eq!(panel["gainBottom"], "-12");
+    assert_eq!(panel["gain_top"], "+12");
+    assert_eq!(panel["gain_bottom"], "-12");
     assert!(
         panel["preamp"].as_str().unwrap().starts_with('-'),
         "{panel}"
     );
-    assert_eq!(panel["pitchAuto"], false);
+    assert_eq!(panel["pitch_auto"], false);
     assert_eq!(panel["pitch"]["changed"], true);
     assert_eq!(panel["pitch"]["min"], -12.0);
     assert_eq!(panel["pitch"]["step"], 0.5);
@@ -98,7 +98,7 @@ async fn the_sound_panel_shows_readouts_ranges_and_sleep_choices() {
     assert_eq!(panel["rate"]["max"], 2.0);
     assert_eq!(panel["rate"]["step"], 0.01);
     assert_eq!(
-        panel["speedPresets"],
+        panel["speed_presets"],
         json!([
             { "rate": 0.75, "text": "0.75x" },
             { "rate": 0.9, "text": "0.9x" },
@@ -108,7 +108,7 @@ async fn the_sound_panel_shows_readouts_ranges_and_sleep_choices() {
             { "rate": 1.5, "text": "1.5x" },
         ])
     );
-    assert_eq!(panel["sleepMinutes"], json!([15, 30, 45, 60]));
+    assert_eq!(panel["sleep_minutes"], json!([15, 30, 45, 60]));
     assert_eq!(panel["fx"]["room"], "50%");
     assert_eq!(panel["fx"]["warmth"], "55%");
 }
@@ -128,12 +128,12 @@ async fn the_loop_buttons_set_a_then_b_at_the_playing_position() {
     fixture
         .rpc(&cookie, "ui.sound_mark_loop", json!({ "bound": "b" }))
         .await;
-    assert_eq!(read(&fixture, "player.now")["abLoop"], Value::Null);
+    assert_eq!(read(&fixture, "player.now")["ab_loop"], Value::Null);
 
     fixture
         .rpc(&cookie, "ui.sound_mark_loop", json!({ "bound": "a" }))
         .await;
-    let a = read(&fixture, "player.now")["abLoop"]["a"]
+    let a = read(&fixture, "player.now")["ab_loop"]["a"]
         .as_f64()
         .unwrap();
     wait_slice(
@@ -146,7 +146,7 @@ async fn the_loop_buttons_set_a_then_b_at_the_playing_position() {
     fixture
         .rpc(&cookie, "ui.sound_mark_loop", json!({ "bound": "b" }))
         .await;
-    let ab = read(&fixture, "player.now")["abLoop"].clone();
+    let ab = read(&fixture, "player.now")["ab_loop"].clone();
     assert_eq!(ab["a"].as_f64(), Some(a));
     assert!(ab["b"].as_f64().unwrap() > a, "{ab}");
 }

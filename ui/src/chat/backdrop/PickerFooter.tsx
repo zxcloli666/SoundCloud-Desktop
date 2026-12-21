@@ -46,9 +46,9 @@ function ProblemBar({
   onStar: () => void;
 }) {
   const t = useT();
-  const timeText = formatClockSeconds(problem.leftS);
+  const timeText = formatClockSeconds(problem.left_s);
   const action =
-    problem.fix === 'retry' || (problem.fix === 'wait' && problem.leftS === 0)
+    problem.fix === 'retry' || (problem.fix === 'wait' && problem.left_s === 0)
       ? { label: t('chBgRetry'), run: onRetry }
       : problem.fix === 'photo'
         ? { label: t('chBgPickAgain'), run: onPhoto }
@@ -66,7 +66,7 @@ function ProblemBar({
       <span className="ch-bg-bar__text">
         {t(backdropErrorKey(problem.code), { time: timeText })}
       </span>
-      {problem.fix === 'wait' && problem.leftS > 0 && !problem.timeInText && (
+      {problem.fix === 'wait' && problem.left_s > 0 && !problem.time_in_text && (
         <span className="ch-bg-bar__time">{timeText}</span>
       )}
       {problem.fix === 'star' && (

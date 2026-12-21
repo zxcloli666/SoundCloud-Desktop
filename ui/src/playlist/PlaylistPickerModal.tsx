@@ -33,7 +33,7 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
   if (!view?.open) return null;
 
   const close = () => void rpc('ui.picker_close').catch(() => {});
-  const trackCover = imageProxyUrl(view.trackCover, 't200x200');
+  const trackCover = imageProxyUrl(view.track_cover, 't200x200');
 
   const submitCreate = async () => {
     const title = newTitle.trim();
@@ -65,8 +65,8 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
             />
           </span>
           <div className="pl-picker__track-meta">
-            <span className="pl-picker__track-title">{view.trackTitle}</span>
-            <span className="pl-picker__track-artist">{view.trackArtist}</span>
+            <span className="pl-picker__track-title">{view.track_title}</span>
+            <span className="pl-picker__track-artist">{view.track_artist}</span>
           </div>
         </div>
 
@@ -145,7 +145,7 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
             <div className="pl-picker__empty">{t('plEmptyCrate')}</div>
           ) : (
             view.playlists.map((pl) => {
-              const cover = imageProxyUrl(pl.coverRaw, 't200x200');
+              const cover = imageProxyUrl(pl.cover_raw, 't200x200');
               return (
                 <button
                   key={pl.urn}
@@ -168,7 +168,7 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
                   <span className="pl-picker__row-meta">
                     <span className="pl-picker__row-title">{pl.title}</span>
                     <span className="pl-picker__row-sub">
-                      {t('plTracksCount', { count: pl.trackCount })}
+                      {t('plTracksCount', { count: pl.track_count })}
                       {pl.sharing === 'private' ? ` · ${t('plPrivate')}` : ''}
                     </span>
                   </span>

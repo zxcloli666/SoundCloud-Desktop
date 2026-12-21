@@ -30,7 +30,7 @@ export const RecapStudio = memo(function RecapStudio({
 
   const labels = useMemo<CardLabels>(() => {
     const meta = archetypeMeta(data.archetype.id);
-    const twin = data.soundTwin;
+    const twin = data.sound_twin;
     const twinClues = twin ? buildTwinClues(twin, data.year, t, 3) : [];
     return {
       yearLabel: t('recapYearLabel', { year: data.year }),
@@ -44,14 +44,14 @@ export const RecapStudio = memo(function RecapStudio({
       topArtist: t('recapShareTopArtist'),
       topTrack: t('recapShareTopTrack'),
       dna: t('recapFinaleDna'),
-      diversity: t('recapSonicDiversity', { score: data.sonic.diversityScore }),
+      diversity: t('recapSonicDiversity', { score: data.sonic.diversity_score }),
       soundTwin: t('recapTwinEyebrow'),
       twinAnonName: twin?.kind === 'club' ? t('recapTwinClubName') : t('recapTwinAnonName'),
       twinSharedTitle: t('recapTwinShared'),
       twinGiftsTitle: t('recapTwinGifts'),
       twinClues: twinClues.slice(0, 3),
       matchPct: twin
-        ? t('recapTwinMatch', { pct: twin.similarityPct })
+        ? t('recapTwinMatch', { pct: twin.similarity_pct })
         : t('recapActOpeningEyebrow'),
       topPctLabel: (pct) => t('recapTopPctShort', { pct: formatTopPct(pct) }),
       topListenerBadge: (pct) => t('recapTopListenerBadge', { pct: formatTopPct(pct) }),
@@ -107,7 +107,7 @@ export const RecapStudio = memo(function RecapStudio({
     if (!canvas) return;
     const pngBase64 = canvas.toDataURL('image/png');
     const filename = `soundcloud-recap-${data.year}-${template}.png`;
-    await rpc('ui.recap_save_png', { filename, pngBase64 }).catch(() => {});
+    await rpc('ui.recap_save_png', { filename, png_base64: pngBase64 }).catch(() => {});
   }, [data.year, template]);
 
   const copySummaryText = useCallback(async () => {
@@ -119,10 +119,10 @@ export const RecapStudio = memo(function RecapStudio({
   const [cw, ch] = cardDimensions(aspect);
   const templates: Array<{ id: RecapCardTemplate; label: string }> = [
     { id: 'passport', label: t('recapStudioTplPassport') },
-    { id: 'topFive', label: t('recapStudioTplTopFive') },
-    { id: 'sonicMap', label: t('recapStudioTplSonicMap') },
-    { id: 'eraStrip', label: t('recapStudioTplEraStrip') },
-    { id: 'soundTwin', label: t('recapStudioTplSoundTwin') },
+    { id: 'top_five', label: t('recapStudioTplTopFive') },
+    { id: 'sonic_map', label: t('recapStudioTplSonicMap') },
+    { id: 'era_strip', label: t('recapStudioTplEraStrip') },
+    { id: 'sound_twin', label: t('recapStudioTplSoundTwin') },
   ];
   const aspects: Array<{ id: RecapCardAspect; label: string }> = [
     { id: 'story9x16', label: t('recapStudioAspectStory') },

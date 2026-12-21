@@ -15,7 +15,7 @@ export const PublicRow = memo(function PublicRow({
 }) {
   const t = useT();
   const lang = useLang();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const conv = useSlice(publicId ? `chat_conv:${publicId}` : 'chat_conv:', (c) =>
     publicId ? c : undefined,
   );

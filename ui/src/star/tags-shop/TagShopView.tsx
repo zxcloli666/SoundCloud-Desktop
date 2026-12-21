@@ -46,9 +46,9 @@ export const TagShopView = memo(function TagShopView({
   const handleFulfilled = useCallback(
     (order: ShopOrderView) => {
       setRefreshKey((k) => k + 1);
-      if (order.shopResult?.grant) {
+      if (order.shop_result?.grant) {
         setNotice({ text: t('shopPurchaseDone') });
-      } else if (order.shopResult?.submission) {
+      } else if (order.shop_result?.submission) {
         setNotice({ text: t('shopCaseJackpotReady'), openStyle: true });
       }
       void loadShop();

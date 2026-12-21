@@ -97,8 +97,8 @@ export const ShellRuntime = memo(function ShellRuntime() {
       if (!route || route.nav <= seenNav) return;
       seenNav = route.nav;
       if (!route.pathname || route.pathname === '/') return;
-      if (route.pathname === '/settings' && route.settingsSection) {
-        openSettings(route.settingsSection);
+      if (route.pathname === '/settings' && route.settings_section) {
+        openSettings(route.settings_section);
       } else if (route.pathname !== pathnameRef.current) {
         navigate(route.pathname);
       }
@@ -180,7 +180,7 @@ export const ShellRuntime = memo(function ShellRuntime() {
   useEffect(() => {
     return onEvent('lyrics.notice', (payload) => {
       const notice = payload as LyricsNotice | null;
-      if (notice?.kind === 'alignStarRequired') {
+      if (notice?.kind === 'align_star_required') {
         openStar({ intent: 'buy' });
       }
     });

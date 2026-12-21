@@ -29,7 +29,7 @@ function failureCopy(
   if (error.kind === 'limited') {
     return {
       title: t('chReloginErrLimited'),
-      desc: t('chReloginErrLimitedDesc', { seconds: error.retryAfterS ?? 30 }),
+      desc: t('chReloginErrLimitedDesc', { seconds: error.retry_after_s ?? 30 }),
     };
   }
   if (error.kind === 'expired') {
@@ -100,16 +100,16 @@ export const ReloginCard = memo(function ReloginCard({
 }) {
   const t = useT();
   const visible = usePageVisible();
-  const perf = useSlice('themes.look', (l) => l?.perfMode ?? 'beauty');
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const login = useSlice('ui.chat_relogin', (l) => l);
 
   const phase = login?.phase ?? 'idle';
   const polling = phase === 'starting' || phase === 'waiting' || phase === 'stalled';
   const done = phase === 'done';
   const failure = phase === 'failed' && login?.error ? failureCopy(login.error, t) : null;
-  const hint = login?.browserFailed
+  const hint = login?.browser_failed
     ? t('chBrowserFailed')
-    : login?.callbackSlow
+    : login?.callback_slow
       ? t('chCallbackSlow')
       : null;
 

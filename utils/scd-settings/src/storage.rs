@@ -95,28 +95,35 @@ fn open_existing(
 }
 
 fn migrate_click_through_hotkey(mut value: Value) -> Result<Value, String> {
-    let Some(hotkeys) = value
-        .get_mut("globalHotkeys")
-        .and_then(Value::as_object_mut)
-    else {
+    let key = if value.get("global_hotkeys").is_some() {
+        "global_hotkeys"
+    } else {
+        "globalHotkeys"
+    };
+    let Some(hotkeys) = value.get_mut(key).and_then(Value::as_object_mut) else {
         return Ok(value);
     };
+    let action_key = if hotkeys.contains_key("mini_player_click_through") {
+        "mini_player_click_through"
+    } else {
+        "miniPlayerClickThrough"
+    };
     let is_legacy = hotkeys
-        .get("miniPlayerClickThrough")
+        .get(action_key)
         .and_then(Value::as_str)
         .is_some_and(|raw| raw.trim() == LEGACY_MINI_PLAYER_CLICK_THROUGH);
     if !is_legacy {
         return Ok(value);
     }
-    let taken = hotkeys.iter().any(|(key, val)| {
-        key != "miniPlayerClickThrough"
+    let taken = hotkeys.iter().any(|(k, val)| {
+        k != action_key
             && val
                 .as_str()
                 .is_some_and(|raw| raw.trim() == DEFAULT_MINI_PLAYER_CLICK_THROUGH)
     });
     if !taken {
         hotkeys.insert(
-            "miniPlayerClickThrough".to_owned(),
+            action_key.to_owned(),
             Value::String(DEFAULT_MINI_PLAYER_CLICK_THROUGH.to_owned()),
         );
     }

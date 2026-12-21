@@ -62,9 +62,9 @@ export const EndpointPanel = memo(function EndpointPanel({
   data: VoiceModeSettingsUiView;
 }) {
   const t = useT();
-  const [compat, setCompat] = useState<VoiceEndpointCompat>(data.endpointCompat);
-  const [baseUrl, setBaseUrl] = useState(data.endpointBaseUrl);
-  const [model, setModel] = useState(data.endpointModel);
+  const [compat, setCompat] = useState<VoiceEndpointCompat>(data.endpoint_compat);
+  const [baseUrl, setBaseUrl] = useState(data.endpoint_base_url);
+  const [model, setModel] = useState(data.endpoint_model);
   const [apiKey, setApiKey] = useState('');
   const [models, setModels] = useState<string[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
@@ -90,10 +90,10 @@ export const EndpointPanel = memo(function EndpointPanel({
   }, []);
 
   useEffect(() => {
-    setCompat(data.endpointCompat);
-    setBaseUrl(data.endpointBaseUrl);
-    setModel(data.endpointModel);
-  }, [data.endpointCompat, data.endpointBaseUrl, data.endpointModel]);
+    setCompat(data.endpoint_compat);
+    setBaseUrl(data.endpoint_base_url);
+    setModel(data.endpoint_model);
+  }, [data.endpoint_compat, data.endpoint_base_url, data.endpoint_model]);
 
   const applyPreset = (preset: Preset) => {
     setCompat(preset.compat);
@@ -111,9 +111,9 @@ export const EndpointPanel = memo(function EndpointPanel({
     try {
       await rpc('ui.voice_save_endpoint', {
         compat,
-        baseUrl: baseUrl.trim(),
+        base_url: baseUrl.trim(),
         model: model.trim(),
-        apiKey: trimmedKey ? trimmedKey : null,
+        api_key: trimmedKey ? trimmedKey : null,
       });
       if (!mountedRef.current) return;
       if (trimmedKey) setApiKey('');
@@ -138,8 +138,8 @@ export const EndpointPanel = memo(function EndpointPanel({
     try {
       const res = await rpc('ui.voice_list_models', {
         compat,
-        baseUrl: baseUrl.trim(),
-        apiKey: apiKey.trim() || null,
+        base_url: baseUrl.trim(),
+        api_key: apiKey.trim() || null,
       });
       if (!mountedRef.current || fetchSeqRef.current !== seq) return;
       setModels(res.models.slice(0, 24));
@@ -163,9 +163,9 @@ export const EndpointPanel = memo(function EndpointPanel({
     try {
       const res = await rpc('ui.voice_test_endpoint', {
         compat,
-        baseUrl: baseUrl.trim(),
+        base_url: baseUrl.trim(),
         model: model.trim(),
-        apiKey: apiKey.trim() || null,
+        api_key: apiKey.trim() || null,
       });
       if (!mountedRef.current || testSeqRef.current !== seq) return;
       setTestResult(res);
@@ -173,8 +173,8 @@ export const EndpointPanel = memo(function EndpointPanel({
       if (!mountedRef.current || testSeqRef.current !== seq) return;
       setTestResult({
         ok: false,
-        latencyMs: 0,
-        toolsSupported: false,
+        latency_ms: 0,
+        tools_supported: false,
         error: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -185,9 +185,9 @@ export const EndpointPanel = memo(function EndpointPanel({
   };
 
   const dirty =
-    compat !== data.endpointCompat ||
-    baseUrl.trim() !== data.endpointBaseUrl ||
-    model.trim() !== data.endpointModel ||
+    compat !== data.endpoint_compat ||
+    baseUrl.trim() !== data.endpoint_base_url ||
+    model.trim() !== data.endpoint_model ||
     apiKey.trim().length > 0;
 
   return (
@@ -286,11 +286,11 @@ export const EndpointPanel = memo(function EndpointPanel({
                 autoComplete="off"
                 spellCheck={false}
                 onChange={(e) => setApiKey(e.target.value)}
-                placeholder={data.hasApiKey ? t('vsModeEpKeySaved') : t('vsModeEpKeyPlaceholder')}
+                placeholder={data.has_api_key ? t('vsModeEpKeySaved') : t('vsModeEpKeyPlaceholder')}
                 className="vs-line__input"
               />
             </div>
-            {data.hasApiKey && (
+            {data.has_api_key && (
               <SettingsButton
                 label={t('vsModeEpKeyClear')}
                 onClick={() => void rpc('ui.voice_clear_api_key').catch(() => {})}
@@ -318,15 +318,15 @@ export const EndpointPanel = memo(function EndpointPanel({
           <span
             className={
               testResult.ok
-                ? testResult.toolsSupported
+                ? testResult.tools_supported
                   ? 'vs-ep-status is-ok'
                   : 'vs-ep-status is-warn'
                 : 'vs-ep-status is-bad'
             }
           >
             {testResult.ok
-              ? t(testResult.toolsSupported ? 'vsModeEpOkTools' : 'vsModeEpOkNoTools', {
-                  ms: testResult.latencyMs,
+              ? t(testResult.tools_supported ? 'vsModeEpOkTools' : 'vsModeEpOkNoTools', {
+                  ms: testResult.latency_ms,
                 })
               : testResult.error}
           </span>

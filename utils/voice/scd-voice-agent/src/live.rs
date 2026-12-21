@@ -129,7 +129,7 @@ pub enum VoiceMic {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceAccess {
     pub star: bool,
     pub mic: VoiceMic,
@@ -209,7 +209,7 @@ pub struct VoiceHeadsetLearn {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceActivation {
     pub hotkey: Option<VoiceHotkey>,
     pub headset_learn: Option<VoiceHeadsetLearn>,
@@ -244,7 +244,7 @@ pub struct VoiceReply {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceChat {
     pub busy: bool,
     pub phase: Option<VoiceChatPhase>,
@@ -256,7 +256,7 @@ pub struct VoiceChat {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct VoiceLlmStatus {
     pub has_api_key: bool,
     pub llama_running: bool,

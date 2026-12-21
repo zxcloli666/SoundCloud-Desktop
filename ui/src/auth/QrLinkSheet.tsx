@@ -21,7 +21,7 @@ function qrErrorLabel(
   if (!error) return t('qrFailed');
   if (error.kind === 'sign_in_required') return t('qrSignInRequired');
   if (error.kind === 'limited') {
-    return t('auErrLimitedDesc', { seconds: error.retryAfterS ?? 60 });
+    return t('auErrLimitedDesc', { seconds: error.retry_after_s ?? 60 });
   }
   if (error.kind === 'unreachable') return t('auErrServerDesc');
   return error.message || t('qrFailed');
@@ -61,7 +61,7 @@ const QrSheetBody = memo(function QrSheetBody({
   const lang = useLang();
   const status = useSlice('link.qr', (s) => s?.status ?? 'idle');
   const matrix = useSlice('link.qr', (s) => s?.matrix ?? null);
-  const expiresAt = useSlice('link.qr', (s) => s?.expiresAt ?? null);
+  const expiresAt = useSlice('link.qr', (s) => s?.expires_at ?? null);
   const keychain = useSlice('link.qr', (s) => s?.keychain ?? null);
   const error = useSlice('link.qr', (s) => s?.error ?? null);
   const checking = useSlice('chat.status', (s) => s?.checking ?? false);

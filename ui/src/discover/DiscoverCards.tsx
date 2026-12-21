@@ -49,19 +49,19 @@ function formatReleaseDate(raw: string | null | undefined, lang: string): string
 export const AlbumGridCard = memo(function AlbumGridCard({ album }: { album: DiscoverAlbumCard }) {
   const t = useT();
   const lang = useLang();
-  const cover = imageProxyUrl(album.coverRaw, 't300x300');
+  const cover = imageProxyUrl(album.cover_raw, 't300x300');
   const active = useSlice(
     'player.queue',
     (q) => q?.context?.kind === 'album' && q.context.id === album.id,
   );
   const playing = useSlice('player.now', (n) => Boolean(active && n?.playing));
   const dateLabel = useMemo(
-    () => formatReleaseDate(album.releaseDate, lang) ?? album.releaseYear ?? null,
-    [album.releaseDate, album.releaseYear, lang],
+    () => formatReleaseDate(album.release_date, lang) ?? album.release_year ?? null,
+    [album.release_date, album.release_year, lang],
   );
   const facts = [
-    t('discTracksCount', { count: album.trackCount }),
-    album.totalDurationMs > 0 ? formatTime(album.totalDurationMs / 1000) : null,
+    t('discTracksCount', { count: album.track_count }),
+    album.total_duration_ms > 0 ? formatTime(album.total_duration_ms / 1000) : null,
     dateLabel,
   ].filter(Boolean);
 
@@ -126,7 +126,7 @@ export const AlbumGridCard = memo(function AlbumGridCard({ album }: { album: Dis
         </button>
       </div>
       <span className="ds-al-card__title">{album.title}</span>
-      <span className="ds-al-card__artist">{album.artistName}</span>
+      <span className="ds-al-card__artist">{album.artist_name}</span>
       <span className="ds-al-card__facts">{facts.join(' · ')}</span>
     </div>
   );
@@ -138,8 +138,8 @@ export const ArtistGridCard = memo(function ArtistGridCard({
   artist: DiscoverArtistCard;
 }) {
   const t = useT();
-  const avatar = imageProxyUrl(artist.avatarRaw, 't300x300');
-  const ring = artist.auraOrbs;
+  const avatar = imageProxyUrl(artist.avatar_raw, 't300x300');
+  const ring = artist.aura_orbs;
   const ringStyle = ring
     ? ({
         '--aura-1': ring[0],
@@ -228,7 +228,7 @@ export const ArtistGridCard = memo(function ArtistGridCard({
       <div className="ds-ar-card__meta">
         <span className="ds-ar-card__meta-item">
           <HeadphonesIcon size={10} />
-          {formatCount(artist.monthlyListeners)}
+          {formatCount(artist.monthly_listeners)}
         </span>
         {artist.country && <span className="ds-ar-card__meta-item">{artist.country}</span>}
       </div>
@@ -246,19 +246,21 @@ export const ArtistGridCard = memo(function ArtistGridCard({
       <div className="ds-ar-card__foot">
         <span className="ds-ar-card__stat">
           <MusicNoteIcon size={10} />
-          <strong>{formatCount(artist.tracksPrimary)}</strong>
+          <strong>{formatCount(artist.tracks_primary)}</strong>
         </span>
-        {artist.tracksFeatured > 0 && (
+        {artist.tracks_featured > 0 && (
           <span className="ds-ar-card__stat">
             <StarIcon size={10} filled={false} />
-            <strong>{formatCount(artist.tracksFeatured)}</strong>
+            <strong>{formatCount(artist.tracks_featured)}</strong>
           </span>
         )}
         <span className="ds-ar-card__stat">
           <DiscIcon size={10} />
-          <strong>{formatCount(artist.albumsCount)}</strong>
+          <strong>{formatCount(artist.albums_count)}</strong>
         </span>
-        <span className="ds-ar-card__trend">{t('discTrendValue', { value: artist.trendPct })}</span>
+        <span className="ds-ar-card__trend">
+          {t('discTrendValue', { value: artist.trend_pct })}
+        </span>
       </div>
     </div>
   );

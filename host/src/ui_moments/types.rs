@@ -4,7 +4,7 @@ use ts_rs::TS;
 pub const UI_MOMENTS_KEY: &str = "ui.moments";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum MomentsStatus {
     #[default]
     Loading,
@@ -15,7 +15,7 @@ pub enum MomentsStatus {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum MomentRailState {
     Past,
     Current,
@@ -23,7 +23,7 @@ pub enum MomentRailState {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MomentRailDot {
     pub urn: String,
     #[ts(type = "number")]
@@ -32,7 +32,7 @@ pub struct MomentRailDot {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MomentPeekView {
     pub urn: String,
     pub title: String,
@@ -40,7 +40,7 @@ pub struct MomentPeekView {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MomentCardView {
     pub urn: String,
     pub title: String,
@@ -62,7 +62,7 @@ pub struct MomentCardView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MomentsView {
     pub status: MomentsStatus,
     #[ts(type = "number")]

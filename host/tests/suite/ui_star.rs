@@ -152,7 +152,7 @@ async fn star_resolves_shared_member_profiles_and_routes_pay_toasts() {
     })
     .await;
     assert_eq!(
-        users["users"]["42"]["avatarUrl"],
+        users["users"]["42"]["avatar_url"],
         "https://i1.sndcdn.com/avatars-miku.png"
     );
 
@@ -261,11 +261,11 @@ async fn star_hidden_skips_slices_and_rebuilds_once_on_show() {
         "users": {
             "42": {
                 "username": "Miku",
-                "avatarUrl": "https://i1.sndcdn.com/avatars-miku.png"
+                "avatar_url": "https://i1.sndcdn.com/avatars-miku.png"
             },
             "43": {
                 "username": "Ren",
-                "avatarUrl": "https://i1.sndcdn.com/avatars-ren.png"
+                "avatar_url": "https://i1.sndcdn.com/avatars-ren.png"
             }
         }
     });

@@ -84,7 +84,7 @@ pub enum ChatRowTimeKind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatRowTimeView {
     pub at: Millis,
     pub kind: ChatRowTimeKind,
@@ -119,14 +119,14 @@ pub enum ChatSpanUnit {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatSpanPart {
     pub unit: ChatSpanUnit,
     pub count: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatCountdownView {
     pub target_at: Millis,
     pub expired: bool,
@@ -136,7 +136,7 @@ pub struct ChatCountdownView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatKeychainUiView {
     pub retries: u32,
     pub pending: bool,
@@ -147,7 +147,7 @@ pub struct ChatKeychainUiView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatNewChatUiView {
     pub open: bool,
     pub session: u32,
@@ -160,7 +160,7 @@ pub struct ChatNewChatUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatDeleteTargetView {
     pub id: String,
     pub title: Option<String>,
@@ -171,7 +171,7 @@ pub struct ChatDeleteTargetView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatReportTargetView {
     pub conv_id: String,
     pub name: String,
@@ -185,7 +185,7 @@ pub struct ChatReportTargetView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatModalsUiView {
     pub new_chat: ChatNewChatUiView,
     pub delete_target: Option<ChatDeleteTargetView>,
@@ -193,7 +193,7 @@ pub struct ChatModalsUiView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatToastsUiView {
     pub replying_conv: Option<String>,
     pub busy: bool,

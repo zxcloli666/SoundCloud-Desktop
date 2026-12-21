@@ -40,7 +40,7 @@ export const HandoffBanner = memo(function HandoffBanner() {
 
 export const MutedBar = memo(function MutedBar({ muted }: { muted: ChatRoomMutedView }) {
   const t = useT();
-  const share = Math.max(0, Math.min(1, muted.shareMilli / 1000));
+  const share = Math.max(0, Math.min(1, muted.share_milli / 1000));
 
   return (
     <div className="ch-rm-muted">
@@ -69,7 +69,7 @@ export const MutedBar = memo(function MutedBar({ muted }: { muted: ChatRoomMuted
         <MicOffIcon size={13} />
       </span>
       <span className="ch-rm-muted__title">{t('chRmMutedTitle')}</span>
-      <span className="ch-rm-muted__time">{formatClockSeconds(muted.leftS)}</span>
+      <span className="ch-rm-muted__time">{formatClockSeconds(muted.left_s)}</span>
     </div>
   );
 });

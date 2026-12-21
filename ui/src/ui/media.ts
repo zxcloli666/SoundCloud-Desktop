@@ -32,7 +32,7 @@ export function resolveTrackDisplay(
 ): DisplayTrack {
   if (track) {
     const title = track.display.title.trim() || track.title.trim() || fallbackTitle;
-    const artist = track.display.artistLine.trim() || track.user.username.trim();
+    const artist = track.display.artist_line.trim() || track.user.username.trim();
     const cover = imageProxyUrl(track.artwork_url ?? track.user.avatar_url);
     return {
       title,
@@ -42,10 +42,10 @@ export function resolveTrackDisplay(
     };
   }
   if (local) {
-    const title = local.track.title.trim() || local.fileName || fallbackTitle;
+    const title = local.track.title.trim() || local.file_name || fallbackTitle;
     const artist = (local.artist ?? local.track.user.username ?? '').trim();
     const cover = imageProxyUrl(local.track.artwork_url);
-    const ms = local.durationMs ?? local.track.duration;
+    const ms = local.duration_ms ?? local.track.duration;
     return {
       title,
       artist,

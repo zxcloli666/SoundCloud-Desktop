@@ -10,7 +10,7 @@ use crate::types::{
 use crate::{WallpaperError, WallpaperHandle};
 
 #[derive(Debug, Clone, Default, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct WallpaperPickArgs {
     #[serde(default)]
     #[ts(optional)]
@@ -18,31 +18,31 @@ pub struct WallpaperPickArgs {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct WallpaperDownloadArgs {
     pub url: String,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct WallpaperNameArgs {
     pub name: String,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct WallpaperRotationArgs {
     pub enabled: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct WallpaperDesktopArgs {
     pub enabled: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct WallpaperSearchArgs {
     #[serde(default)]
     pub source: WallpaperSource,
@@ -64,8 +64,9 @@ pub struct WallpaperSearchArgs {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct WallpaperApiKeyArgs {
+    #[serde(alias = "apiKey")]
     pub api_key: String,
 }
 

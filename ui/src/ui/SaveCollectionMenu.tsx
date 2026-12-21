@@ -16,7 +16,7 @@ type TriggerMode = 'none' | 'cache' | 'export' | 'done' | 'idle';
 function selectTriggerMode(view: CollectionSaveView | undefined): TriggerMode {
   if (!view) return 'none';
   if (view.caching) return 'cache';
-  if (view.exportActive) return 'export';
+  if (view.export_active) return 'export';
   if (view.total > 0 && view.saved >= view.total) return 'done';
   return 'idle';
 }
@@ -26,8 +26,8 @@ const samePair = (a: Pair, b: Pair) => a.done === b.done && a.total === b.total;
 
 function selectActivePair(view: CollectionSaveView | undefined): Pair {
   if (!view) return { done: 0, total: 0 };
-  if (view.caching) return { done: view.cacheDone, total: view.cacheTotal };
-  if (view.exportActive) return { done: view.exportDone, total: view.exportTotal };
+  if (view.caching) return { done: view.cache_done, total: view.cache_total };
+  if (view.export_active) return { done: view.export_done, total: view.export_total };
   return { done: 0, total: 0 };
 }
 

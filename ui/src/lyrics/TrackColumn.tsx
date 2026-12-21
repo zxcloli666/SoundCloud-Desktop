@@ -24,12 +24,12 @@ function sameTrack(a: PlayerTrackView | undefined, b: PlayerTrackView | undefine
   if (!a || !b) return false;
   return (
     a.urn === b.urn &&
-    a.isLocal === b.isLocal &&
+    a.is_local === b.is_local &&
     a.title === b.title &&
     a.artist === b.artist &&
-    a.coverRaw === b.coverRaw &&
-    a.artistRoute === b.artistRoute &&
-    a.hasVideo === b.hasVideo
+    a.cover_raw === b.cover_raw &&
+    a.artist_route === b.artist_route &&
+    a.has_video === b.has_video
   );
 }
 
@@ -45,9 +45,9 @@ const TrackArtwork = memo(function TrackArtwork({
   widthClass: string;
 }) {
   const t = useT();
-  const videoPlace = useSlice('settings.core', (s) => s?.videoPlace ?? 'cover');
-  const coverOpacity = useSlice('settings.core', (s) => s?.videoCoverOpacity ?? 1);
-  const coverBoxOpacity = useSlice('ui.lyrics_panel', (p) => p?.coverBoxOpacity ?? 1);
+  const videoPlace = useSlice('settings.core', (s) => s?.video_place ?? 'cover');
+  const coverOpacity = useSlice('settings.core', (s) => s?.video_cover_opacity ?? 1);
+  const coverBoxOpacity = useSlice('ui.lyrics_panel', (p) => p?.cover_box_opacity ?? 1);
   const opaque = useVideoOpaque();
 
   const [view, setView] = useState<'art' | 'video' | null>(null);
@@ -159,7 +159,7 @@ const TrackArtwork = memo(function TrackArtwork({
         {behind && (
           <CoverFade
             value={coverOpacity}
-            onChange={(v) => void rpc('settings.patch', { videoCoverOpacity: v }).catch(() => {})}
+            onChange={(v) => void rpc('settings.patch', { video_cover_opacity: v }).catch(() => {})}
             label={t('lyVideoCoverOpacity')}
             dataUi="lyrics-cover-fade"
             className="ly-art__fade"
@@ -197,12 +197,12 @@ export const TrackColumn = memo(function TrackColumn({ focus = false }: { focus?
   if (!track?.urn) return null;
 
   const widthClass = focus ? 'ly-col__w is-focus' : 'ly-col__w';
-  const artistRoute = track.artistRoute;
+  const artistRoute = track.artist_route;
 
   return (
     <div className="ly-col">
       <TrackArtwork
-        coverRaw={track.coverRaw}
+        coverRaw={track.cover_raw}
         title={track.title}
         artist={track.artist}
         widthClass={widthClass}
@@ -230,7 +230,7 @@ export const TrackColumn = memo(function TrackColumn({ focus = false }: { focus?
         <PlayerSeek />
       </div>
 
-      <LyricsControls urn={track.urn} isLocal={track.isLocal} />
+      <LyricsControls urn={track.urn} isLocal={track.is_local} />
 
       <LyricsAudioCard widthClass={widthClass} />
     </div>

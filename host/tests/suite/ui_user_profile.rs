@@ -143,17 +143,17 @@ async fn own_user_profile_my_music_web_profiles_aura_tabs_and_inline_search() {
 
     let hero = wait_slice(&fixture, "own hero loaded", UI_USER_HERO_KEY, |v| {
         v["loaded"] == true
-            && v["isOwnProfile"] == true
-            && v["hasStar"] == true
-            && v["webProfiles"].as_array().is_some_and(|a| a.len() == 1)
+            && v["is_own_profile"] == true
+            && v["has_star"] == true
+            && v["web_profiles"].as_array().is_some_and(|a| a.len() == 1)
     })
     .await;
-    assert!(hero["starTier"].as_u64().unwrap_or(0) >= 1);
-    assert_eq!(hero["webProfiles"][0]["service"], "github");
-    assert!(!hero["auraPresets"].as_array().unwrap().is_empty());
+    assert!(hero["star_tier"].as_u64().unwrap_or(0) >= 1);
+    assert_eq!(hero["web_profiles"][0]["service"], "github");
+    assert!(!hero["aura_presets"].as_array().unwrap().is_empty());
 
     wait_slice(&fixture, "my music", UI_USER_MY_MUSIC_KEY, |v| {
-        v["visible"] == true && v["soundprint"]["hasData"] == true
+        v["visible"] == true && v["soundprint"]["has_data"] == true
     })
     .await;
     fixture
@@ -164,7 +164,7 @@ async fn own_user_profile_my_music_web_profiles_aura_tabs_and_inline_search() {
         )
         .await;
     wait_slice(&fixture, "genre set", UI_USER_MY_MUSIC_KEY, |v| {
-        v["selectedGenre"] == "Synthwave"
+        v["selected_genre"] == "Synthwave"
     })
     .await;
 
@@ -172,11 +172,11 @@ async fn own_user_profile_my_music_web_profiles_aura_tabs_and_inline_search() {
         .rpc(
             &cookie,
             "ui.user_set_aura",
-            json!({ "auraId": "custom", "customHex": "#33ccff" }),
+            json!({ "aura_id": "custom", "custom_hex": "#33ccff" }),
         )
         .await;
     wait_slice(&fixture, "custom aura", UI_USER_HERO_KEY, |v| {
-        v["aura"]["id"] == "custom" && v["customHex"] == "#33ccff"
+        v["aura"]["id"] == "custom" && v["custom_hex"] == "#33ccff"
     })
     .await;
     assert!(

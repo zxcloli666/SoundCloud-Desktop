@@ -49,9 +49,9 @@ function Panel({ className, children }: { className: string; children: ReactNode
 export const ChatsPage = memo(function ChatsPage({ selectedId }: { selectedId?: string }) {
   const selected = selectedId ?? null;
   const gate = useSlice('ui.chat_shell', (s) => s?.gate ?? 'loading');
-  const newsVisible = useSlice('ui.chat_list', (l) => l?.newsVisible ?? false);
-  const roomCode = useSlice('ui.chat_shell', (s) => s?.roomCode ?? null);
-  const roomConvId = useSlice('ui.chat_shell', (s) => s?.roomConvId ?? null);
+  const newsVisible = useSlice('ui.chat_list', (l) => l?.news_visible ?? false);
+  const roomCode = useSlice('ui.chat_shell', (s) => s?.room_code ?? null);
+  const roomConvId = useSlice('ui.chat_shell', (s) => s?.room_conv_id ?? null);
 
   const isNews = selected === NEWS_ID;
   const isRoom = roomCode !== null && (selected === DOCK_ROOM || selected === roomConvId);

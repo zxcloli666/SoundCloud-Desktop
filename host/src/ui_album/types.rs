@@ -12,7 +12,7 @@ pub const UI_ALBUM_TRACKS_KEY: &str = "ui.album_tracks";
 pub const UI_ALBUM_SAVE_KEY: &str = "ui.album_save";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AlbumArtistItem {
     pub id: String,
     pub name: String,
@@ -21,7 +21,7 @@ pub struct AlbumArtistItem {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AlbumHeroView {
     pub id: String,
     pub loaded: bool,
@@ -48,14 +48,14 @@ pub struct AlbumHeroView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AlbumCastGroup {
     pub role: String,
     pub items: Vec<AlbumArtistItem>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AlbumCastView {
     #[ts(type = "number")]
     pub total: usize,
@@ -63,7 +63,7 @@ pub struct AlbumCastView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct AlbumTracksView {
     pub id: String,
     #[ts(type = "`ui_selection:${string}` | null")]

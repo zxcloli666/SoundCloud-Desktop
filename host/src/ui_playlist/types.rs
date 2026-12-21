@@ -17,7 +17,7 @@ pub const UI_PLAYLIST_MORE_KEY: &str = "ui.playlist_more";
 pub const UI_PLAYLIST_SAVE_KEY: &str = "ui.playlist_save";
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlaylistHeroView {
     pub urn: String,
     pub loaded: bool,
@@ -46,7 +46,7 @@ pub struct PlaylistHeroView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlaylistCuratorView {
     pub urn: String,
     pub username: String,
@@ -61,7 +61,7 @@ pub struct PlaylistCuratorView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlaylistLedgerView {
     #[ts(type = "number")]
     pub track_count: u64,
@@ -76,7 +76,7 @@ pub struct PlaylistLedgerView {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct RibbonBar {
     #[ts(type = "number")]
     pub index: usize,
@@ -87,7 +87,7 @@ pub struct RibbonBar {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlaylistRibbonView {
     pub urn: String,
     #[ts(type = "number")]
@@ -100,7 +100,7 @@ pub struct PlaylistRibbonView {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum PlaylistNoticeKind {
     Syncing,
     Stalled,
@@ -111,7 +111,7 @@ pub enum PlaylistNoticeKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlaylistNoticeView {
     pub kind: PlaylistNoticeKind,
     pub waiting: Option<WaitKind>,
@@ -140,7 +140,7 @@ pub struct PlaylistNoticeView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlaylistTracksView {
     pub urn: String,
     #[ts(type = "`ui_selection:${string}` | null")]
@@ -161,14 +161,14 @@ pub struct PlaylistTracksView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlaylistMoreView {
     pub curator_name: String,
     pub playlists: Vec<LibraryPlaylistItem>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlaylistDuplicateItem {
     #[ts(type = "number")]
     pub index: usize,
@@ -184,7 +184,7 @@ pub struct PlaylistDuplicateItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct PlaylistDuplicateGroup {
     pub keep: PlaylistDuplicateItem,
     pub copies: Vec<PlaylistDuplicateItem>,

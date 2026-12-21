@@ -39,7 +39,7 @@ pub enum ChatStorageErrorCode {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatStorageThumbView {
     pub id: String,
     pub thumb: String,
@@ -48,7 +48,7 @@ pub struct ChatStorageThumbView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatStorageDeleteConfirmView {
     pub ids: Vec<String>,
     pub thumbs: Vec<ChatStorageThumbView>,
@@ -63,7 +63,7 @@ pub struct ChatStorageDeleteConfirmView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatStorageDeleteAllView {
     pub files: u32,
     #[ts(type = "number")]
@@ -75,7 +75,7 @@ pub struct ChatStorageDeleteAllView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatStorageMeterView {
     pub enabled: bool,
     pub star: bool,
@@ -94,7 +94,7 @@ pub struct ChatStorageMeterView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatStorageConvRowView {
     pub id: String,
     pub title: Option<String>,
@@ -109,7 +109,7 @@ pub struct ChatStorageConvRowView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatStorageOriginView {
     pub id: String,
     pub title: Option<String>,
@@ -119,7 +119,7 @@ pub struct ChatStorageOriginView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatStorageUndoView {
     #[ts(type = "number")]
     pub key: u64,
@@ -158,7 +158,7 @@ pub enum ChatStorageOutcomeView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatStorageSummaryView {
     pub mode: ChatStorageMode,
     pub lapsed: bool,
@@ -210,7 +210,7 @@ pub struct ChatStorageSummaryView {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct ChatStorageItemsView {
     pub items: Vec<ChatStored>,
     pub more: bool,

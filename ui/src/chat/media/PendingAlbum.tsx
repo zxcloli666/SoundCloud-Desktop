@@ -100,15 +100,15 @@ export const PendingStatus = memo(function PendingStatus({
   const lang = useLang();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const firstFailed = useSlice(
-    pending.firstFailedId ? `chat_upload:${pending.firstFailedId}` : 'chat_upload:',
-    (u) => (pending.firstFailedId ? u : undefined),
+    pending.first_failed_id ? `chat_upload:${pending.first_failed_id}` : 'chat_upload:',
+    (u) => (pending.first_failed_id ? u : undefined),
   );
 
   const retry = () => {
     if (pending.failed > 1) {
       void rpc('ui.chat_upload_retry_many', { ids: [...pending.ids] }).catch(() => {});
-    } else if (pending.firstFailedId) {
-      void rpc('ui.chat_upload_retry', { id: pending.firstFailedId }).catch(() => {});
+    } else if (pending.first_failed_id) {
+      void rpc('ui.chat_upload_retry', { id: pending.first_failed_id }).catch(() => {});
     }
   };
 
@@ -127,9 +127,9 @@ export const PendingStatus = memo(function PendingStatus({
           <TriangleAlertIcon size={13} />
           <span>{label}</span>
           {firstFailed && (
-            <FailureAction action={firstFailed.failureAction} onRetry={retry} compact />
+            <FailureAction action={firstFailed.failure_action} onRetry={retry} compact />
           )}
-          {pending.failed > 1 && firstFailed?.failureAction === 'retry' && (
+          {pending.failed > 1 && firstFailed?.failure_action === 'retry' && (
             <button type="button" onClick={retry} className="ch-fail-act is-compact">
               <RotateCcwIcon size={11} />
               <span>{t('chGalUpRetryAll')}</span>
@@ -146,7 +146,9 @@ export const PendingStatus = memo(function PendingStatus({
               <button
                 type="button"
                 onClick={() =>
-                  void rpc('ui.chat_msg_discard', { conv: convId, clientId }).catch(() => {})
+                  void rpc('ui.chat_msg_discard', { conv: convId, client_id: clientId }).catch(
+                    () => {},
+                  )
                 }
                 className="ch-album-status__danger"
               >

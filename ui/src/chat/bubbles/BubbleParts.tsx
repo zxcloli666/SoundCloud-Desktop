@@ -21,15 +21,15 @@ export const ReplyQuote = memo(function ReplyQuote({
   onJump: (seq: number) => void;
 }) {
   const t = useT();
-  const lookupAuthor = reply.webhookName ? null : reply.author;
+  const lookupAuthor = reply.webhook_name ? null : reply.author;
   const user = useSlice(lookupAuthor ? `chat_user:${lookupAuthor}` : 'chat_user:', (u) =>
     lookupAuthor ? u : undefined,
   );
   const historyLocked = useSlice('ui.chat_devices', (d) =>
-    reply.kind === 'locked' ? Boolean(d?.historyLocked) : false,
+    reply.kind === 'locked' ? Boolean(d?.history_locked) : false,
   );
-  const authorName = reply.webhookName || user?.name || t('chThReplyMissing');
-  const colorSeed = reply.webhookName || reply.author;
+  const authorName = reply.webhook_name || user?.name || t('chThReplyMissing');
+  const colorSeed = reply.webhook_name || reply.author;
   const snippet =
     reply.kind === 'deleted'
       ? t('chThBubDeleted')
@@ -37,7 +37,7 @@ export const ReplyQuote = memo(function ReplyQuote({
         ? historyLocked
           ? t('chThBubLocked')
           : t('chThBubKeyUnavailable')
-        : reply.snippet.trim() || (reply.hasMedia ? t('chPrevImage') : t('chThReplyGone'));
+        : reply.snippet.trim() || (reply.has_media ? t('chPrevImage') : t('chThReplyGone'));
 
   return (
     <button
@@ -59,7 +59,7 @@ export const ReplyQuote = memo(function ReplyQuote({
 
 const ExpiryBadge = memo(function ExpiryBadge({ expiresAt }: { expiresAt: number }) {
   const t = useT();
-  const nowMs = useSlice('ui.chat_thread_clock', (c) => c?.expiryNowMs ?? 0);
+  const nowMs = useSlice('ui.chat_thread_clock', (c) => c?.expiry_now_ms ?? 0);
   const label = formatExpiryLeft(expiresAt, nowMs, t);
   if (!label) return null;
   return (

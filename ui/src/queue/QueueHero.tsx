@@ -35,13 +35,13 @@ export const QueueHero = memo(function QueueHero({
 
   if (!track || !urn) return null;
 
-  const cover = imageProxyUrl(track.coverRaw, 't500x500');
+  const cover = imageProxyUrl(track.cover_raw, 't500x500');
   const title = track.title || t('nothingPlaying');
-  const trackTo = track.isLocal ? '/offline' : `/track/${encodeURIComponent(urn)}`;
-  const artistTo = track.primaryArtistId
-    ? `/artist/${encodeURIComponent(track.primaryArtistId)}`
-    : track.userUrn
-      ? `/user/${encodeURIComponent(track.userUrn)}`
+  const trackTo = track.is_local ? '/offline' : `/track/${encodeURIComponent(urn)}`;
+  const artistTo = track.primary_artist_id
+    ? `/artist/${encodeURIComponent(track.primary_artist_id)}`
+    : track.user_urn
+      ? `/user/${encodeURIComponent(track.user_urn)}`
       : null;
 
   return (
@@ -117,7 +117,7 @@ export const QueueHero = memo(function QueueHero({
               </span>
             ))}
         </div>
-        {!track.isLocal && (
+        {!track.is_local && (
           <span className="q-hero__like">
             <HeroLikeLeaf urn={urn} />
           </span>

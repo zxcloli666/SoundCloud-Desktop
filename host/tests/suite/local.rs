@@ -40,7 +40,7 @@ async fn imported_urns(fixture: &Fixture, cookie: &str) -> Vec<String> {
     let snapshot = subscribe(&mut socket, &["local.library"]).await;
     let library = slice(&snapshot, "local.library");
     assert_eq!(library["count"], 2);
-    library["railUrns"]
+    library["rail_urns"]
         .as_array()
         .unwrap()
         .iter()
@@ -192,7 +192,7 @@ async fn native_drop_events_reach_the_import_without_paths_in_the_slices() {
     let import = until_import(&mut socket, |import| !import["last"].is_null()).await;
     assert_eq!(import["dragging"], Value::Null);
     assert_eq!(import["last"]["outcome"], "added");
-    assert_eq!(import["last"]["addedIds"].as_array().unwrap().len(), 1);
+    assert_eq!(import["last"]["added_ids"].as_array().unwrap().len(), 1);
     let text = import.to_string();
     assert!(!text.contains(drops.path().to_str().unwrap()));
     let library = fixture

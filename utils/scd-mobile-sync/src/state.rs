@@ -18,16 +18,21 @@ pub enum Phase {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub struct MobileSyncState {
     pub phase: Phase,
+    #[serde(alias = "canStart")]
     pub can_start: bool,
     pub pending: u32,
     pub synced: u32,
     pub failed: u32,
+    #[serde(alias = "allowManualDone")]
     pub allow_manual_done: bool,
+    #[serde(alias = "titleKey")]
     pub title_key: Option<String>,
+    #[serde(alias = "promptKey")]
     pub prompt_key: Option<String>,
+    #[serde(alias = "messageKey")]
     pub message_key: Option<String>,
     pub error: Option<String>,
 }

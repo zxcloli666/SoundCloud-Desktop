@@ -6,7 +6,7 @@ use ts_rs::TS;
 const IMAGES_UPSTREAM: &str = "https://images.scnative.dev";
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum RichTextPart {
     Text { text: String },
     Link { text: String, href: String },

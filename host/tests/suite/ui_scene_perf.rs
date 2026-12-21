@@ -92,11 +92,11 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
         )
         .await;
     let perf_b = wait_slice(&fixture, UI_PERF_KEY, "perf beauty", |v| {
-        v["perfMode"] == "beauty" && v["crateMaxLayers"] == 5
+        v["perf_mode"] == "beauty" && v["crate_max_layers"] == 5
     })
     .await;
     assert_eq!(perf_b["glow"], true);
-    assert_eq!(perf_b["trayStockOpacity"], 0.55);
+    assert_eq!(perf_b["tray_stock_opacity"], 0.55);
 
     fixture
         .rpc(
@@ -106,14 +106,14 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
         )
         .await;
     let perf_m = wait_slice(&fixture, UI_PERF_KEY, "perf medium", |v| {
-        v["perfMode"] == "medium" && v["crateMaxLayers"] == 3
+        v["perf_mode"] == "medium" && v["crate_max_layers"] == 3
     })
     .await;
-    assert_eq!(perf_m["blurScale"], 0.5);
-    assert_eq!(perf_m["authStarRatio"], 0.5);
+    assert_eq!(perf_m["blur_scale"], 0.5);
+    assert_eq!(perf_m["auth_star_ratio"], 0.5);
 
     let glow_default = wait_slice(&fixture, UI_SCENE_GLOW_KEY, "glow default calm", |v| {
-        v["live"] == true && v["animate"] == true && v["drift"] == true && v["coverTint"] == false
+        v["live"] == true && v["animate"] == true && v["drift"] == true && v["cover_tint"] == false
     })
     .await;
     assert!(
@@ -127,14 +127,14 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "coverTint": true }),
+            json!({ "cover_tint": true }),
         )
         .await;
     let glow_m = wait_slice(&fixture, UI_SCENE_GLOW_KEY, "glow cover tint on", |v| {
-        v["live"] == false && v["coverTint"] == true && v["animate"] == true && v["drift"] == true
+        v["live"] == false && v["cover_tint"] == true && v["animate"] == true && v["drift"] == true
     })
     .await;
-    assert_eq!(glow_m["coverTint"], true);
+    assert_eq!(glow_m["cover_tint"], true);
 
     fixture
         .rpc(
@@ -147,7 +147,7 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "liveBackground": false }),
+            json!({ "live_background": false }),
         )
         .await;
     wait_slice(&fixture, UI_SCENE_MOMENTS_KEY, "moments live off", |v| {
@@ -198,7 +198,7 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
         .rpc(
             &cookie,
             "settings.desktop_patch",
-            json!({ "liveBackground": true }),
+            json!({ "live_background": true }),
         )
         .await;
     tokio::time::sleep(Duration::from_millis(60)).await;
@@ -206,10 +206,10 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
 
     fixture.host.set_surface("main", true);
     let perf_l = wait_slice(&fixture, UI_PERF_KEY, "perf light on show", |v| {
-        v["perfMode"] == "light" && v["light"] == true && v["trayStockOpacity"] == 0.92
+        v["perf_mode"] == "light" && v["light"] == true && v["tray_stock_opacity"] == 0.92
     })
     .await;
-    assert_eq!(perf_l["crateMaxLayers"], 1);
+    assert_eq!(perf_l["crate_max_layers"], 1);
     wait_slice(
         &fixture,
         UI_SCENE_MOMENTS_KEY,
@@ -221,8 +221,8 @@ async fn ui_perf_and_scene_slices_react_and_respect_hidden_drawing() {
         v["live"] == false && v["animate"] == false
     })
     .await;
-    assert_eq!(deck_l["motion"]["bassBins"], 8);
-    assert_eq!(deck_l["motion"]["scrollSettleMs"], 110);
-    assert_eq!(deck_l["motion"]["speedsUp"][1], 24.0);
-    assert_eq!(deck_l["motion"]["speedsDown"][1], 88.0);
+    assert_eq!(deck_l["motion"]["bass_bins"], 8);
+    assert_eq!(deck_l["motion"]["scroll_settle_ms"], 110);
+    assert_eq!(deck_l["motion"]["speeds_up"][1], 24.0);
+    assert_eq!(deck_l["motion"]["speeds_down"][1], 88.0);
 }

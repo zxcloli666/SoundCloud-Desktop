@@ -201,7 +201,7 @@ async fn play_and_queue_add_deduplicate_per_turn_and_retry_after_miss() {
         rig.calls()[0],
         (
             "library.play".into(),
-            json!({ "key": { "list": "artistTracks", "id": "a1", "role": "primary", "sort": "popular" } })
+            json!({ "key": { "list": "artist_tracks", "id": "a1", "role": "primary", "sort": "popular" } })
         )
     );
 

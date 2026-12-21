@@ -57,7 +57,7 @@ export function itemTitle(item: ActivityItem, t: ReturnType<typeof useT>): strin
       return item.status === 'error' ? t('activitySyncError') : t('activitySync');
     case 'import':
       return t('activityImport');
-    case 'autoSync':
+    case 'auto_sync':
       return item.title || t('activityAutoSync');
     case 'upload':
       return item.title || t('activityUpload');
@@ -98,7 +98,7 @@ function SyncJobCard({ item, onClose }: { item: ActivityItem; onClose: () => voi
   const snap = useSyncSnap();
   const copy = useSyncCopy(snap);
   const mobileCanStart = useSlice('desktop.mobile_sync', (s) =>
-    Boolean(s?.canStart || s?.phase === 'needs_consent'),
+    Boolean(s?.can_start || s?.phase === 'needs_consent'),
   );
   const canStartMobileSync = mobileCanStart && copy.state !== 'relogin';
   const title =
@@ -210,7 +210,7 @@ function JobCard({ item, onClose }: { item: ActivityItem; onClose: () => void })
             }
           : undefined;
 
-  const onCancel = !item.canCancel
+  const onCancel = !item.can_cancel
     ? undefined
     : item.kind === 'bulk'
       ? () => void rpc('cache.bulk_cancel').catch(() => {})
@@ -222,7 +222,7 @@ function JobCard({ item, onClose }: { item: ActivityItem; onClose: () => void })
             ? () => void rpc('library.upload_cancel', { id: item.id as string }).catch(() => {})
             : undefined;
 
-  const onRetry = !item.canRetry
+  const onRetry = !item.can_retry
     ? undefined
     : item.kind === 'sync'
       ? () => void rpc('library.sync_retry', {}).catch(() => {})
@@ -319,7 +319,7 @@ export function ActivityPopoverBody({
                 <span>{item.title || t('activityRoom')}</span>
               </span>
               <span className="sh-act-chip__r">
-                <span>{item.onlineCount}</span>
+                <span>{item.online_count}</span>
                 <IconButton
                   variant="subtle"
                   size="xs"
@@ -335,7 +335,7 @@ export function ActivityPopoverBody({
             </div>
           );
         }
-        if (item.kind === 'sleep' && item.sleepKind) {
+        if (item.kind === 'sleep' && item.sleep_kind) {
           return (
             <div key="sleep" className="sh-act-chip">
               <span className="sh-act-chip__l">
@@ -343,7 +343,7 @@ export function ActivityPopoverBody({
                 <span>{t('activitySleep')}</span>
               </span>
               <span className="sh-act-chip__r">
-                <span>{item.sleepKind === 'track' ? t('sleepEndOfTrack') : '...'}</span>
+                <span>{item.sleep_kind === 'track' ? t('sleepEndOfTrack') : '...'}</span>
                 <IconButton
                   variant="subtle"
                   size="xs"

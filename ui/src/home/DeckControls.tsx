@@ -56,8 +56,8 @@ const DeckSeek = memo(function DeckSeek() {
     'ui.player_track',
     (v): SeekTrack => ({
       urn: v?.urn ?? null,
-      isLocal: v?.isLocal ?? false,
-      durationSec: v && v.durationMs > 0 ? v.durationMs / 1000 : 0,
+      isLocal: v?.is_local ?? false,
+      durationSec: v && v.duration_ms > 0 ? v.duration_ms / 1000 : 0,
     }),
     sameTrack,
   );
@@ -65,7 +65,7 @@ const DeckSeek = memo(function DeckSeek() {
     'player.now',
     (n): SeekPlayback => ({
       playing: n?.playing ?? false,
-      abLoop: n?.abLoop ?? null,
+      abLoop: n?.ab_loop ?? null,
     }),
     samePlayback,
   );

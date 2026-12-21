@@ -76,8 +76,8 @@ const MomentsRail = memo(function MomentsRail({
             <LiveRailSegment
               key={dot.urn}
               urn={current.urn}
-              startMs={current.startMs}
-              lengthMs={current.lengthMs}
+              startMs={current.start_ms}
+              lengthMs={current.length_ms}
             />
           ) : (
             <span
@@ -109,7 +109,7 @@ const NextPeek = memo(function NextPeek({
   onNext: () => void;
 }) {
   const t = useT();
-  const cover = imageProxyUrl(peek.coverRaw, 't67x67');
+  const cover = imageProxyUrl(peek.cover_raw, 't67x67');
   return (
     <button type="button" className="mo-peek" title={t('moNext')} onClick={onNext}>
       <SafeImg

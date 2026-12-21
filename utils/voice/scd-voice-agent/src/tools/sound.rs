@@ -127,9 +127,9 @@ impl Args for EffectArgs {
 
 fn preset_of(name: &str) -> Option<&'static str> {
     match name {
-        "slowed_reverb" => Some("slowedReverb"),
-        "sped_up" => Some("spedUp"),
-        "eight_d" => Some("eightD"),
+        "slowed_reverb" => Some("slowed_reverb"),
+        "sped_up" => Some("sped_up"),
+        "eight_d" => Some("eight_d"),
         "bass" => Some("bass"),
         "off" => Some("off"),
         _ => None,

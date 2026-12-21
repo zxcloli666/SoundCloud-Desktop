@@ -192,7 +192,7 @@ mod tests {
     #[tokio::test]
     async fn hero_waits_for_signed_in_user_before_publishing_ownership() {
         let (app, auth) = app_with_playlist(json!({
-            "loggedIn": true,
+            "logged_in": true,
             "validated": false,
             "user": null
         }));
@@ -202,7 +202,7 @@ mod tests {
         assert!(!pending.is_owner);
 
         auth.set(json!({
-            "loggedIn": true,
+            "logged_in": true,
             "validated": true,
             "user": { "urn": "soundcloud:users:7", "username": "loli" }
         }));
@@ -214,7 +214,7 @@ mod tests {
     #[tokio::test]
     async fn hero_loads_immediately_when_logged_out_or_validated_without_user() {
         let (guest, _) = app_with_playlist(json!({
-            "loggedIn": false,
+            "logged_in": false,
             "validated": false,
             "user": null
         }));
@@ -223,7 +223,7 @@ mod tests {
         assert!(!guest_hero.is_owner);
 
         let (offline, _) = app_with_playlist(json!({
-            "loggedIn": true,
+            "logged_in": true,
             "validated": true,
             "user": null
         }));

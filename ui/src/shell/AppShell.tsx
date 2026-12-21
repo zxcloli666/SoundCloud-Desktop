@@ -94,12 +94,12 @@ export const AppShell = memo(function AppShell() {
   const pathname = usePathname();
   const hasWall = useSlice('wallpaper.state', (w) => Boolean(w?.url));
   const authLoaded = useSlice('auth.session', (s) => s !== undefined);
-  const authenticated = useSlice('auth.session', (s) => s?.loggedIn ?? false);
-  const offlineBypass = useSlice('api.hosts', (h) => h?.offlineBypass ?? false);
+  const authenticated = useSlice('auth.session', (s) => s?.logged_in ?? false);
+  const offlineBypass = useSlice('api.hosts', (h) => h?.offline_bypass ?? false);
   const deckVisible = useSlice('ui.home_layout', (l) => (l ? l.blocks.includes('river') : true));
-  const immediatePanels = useSlice('ui.shell', (s) => Boolean(s?.queueOpen || s?.shortcutsOpen));
+  const immediatePanels = useSlice('ui.shell', (s) => Boolean(s?.queue_open || s?.shortcuts_open));
   const lyricsOpen = useSlice('ui.lyrics_panel', (p) => Boolean(p?.open));
-  const chatDockOpen = useSlice('ui.chat_dock', (d) => Boolean(d?.dockOpen));
+  const chatDockOpen = useSlice('ui.chat_dock', (d) => Boolean(d?.dock_open));
   const hostsReady = useAfterPaint(immediatePanels || lyricsOpen || chatDockOpen);
   const showLogin = authLoaded && !authenticated && !offlineBypass;
   const loggedInShell = authLoaded && !showLogin;

@@ -27,8 +27,8 @@ export const TagPicker = memo(function TagPicker({
       .then((res) => {
         if (!alive) return;
         setUnlocked(res.unlocked);
-        setActiveId(res.activeTagId);
-        onPick?.(res.unlocked.find((item) => item.id === res.activeTagId) ?? null);
+        setActiveId(res.active_tag_id);
+        onPick?.(res.unlocked.find((item) => item.id === res.active_tag_id) ?? null);
         setLoaded(true);
       })
       .catch(() => {
@@ -48,9 +48,9 @@ export const TagPicker = memo(function TagPicker({
   const pick = (tagId: string | null) => {
     if (busy || tagId === activeId) return;
     setBusy(true);
-    void rpc('ui.tags_set_active', { tagId })
+    void rpc('ui.tags_set_active', { tag_id: tagId })
       .then((updated) => {
-        const nextId = updated?.activeTagId ?? null;
+        const nextId = updated?.active_tag_id ?? null;
         setActiveId(nextId);
         onPick?.(unlocked.find((item) => item.id === nextId) ?? null);
       })

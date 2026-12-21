@@ -56,7 +56,7 @@ export const SkippedNote = memo(function SkippedNote({ convId }: { convId: strin
 export const AlbumUndoBar = memo(function AlbumUndoBar({ convId }: { convId: string }) {
   const t = useT();
   const undo = useSlice('ui.chat_media_overlays', (o) =>
-    o?.albumUndo?.convId === convId ? o.albumUndo : null,
+    o?.album_undo?.conv_id === convId ? o.album_undo : null,
   );
   if (!undo) return null;
 

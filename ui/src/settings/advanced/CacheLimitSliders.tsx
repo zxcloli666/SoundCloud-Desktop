@@ -19,7 +19,7 @@ function formatLimit(mb: number, offLabel: string, unlimitedLabel: string): stri
 
 export const AudioLimitSlider = memo(function AudioLimitSlider() {
   const t = useT();
-  const audioLimit = useSlice('settings.core', (s) => s?.audioCacheLimitMB ?? 1024);
+  const audioLimit = useSlice('settings.core', (s) => s?.audio_cache_limit_mb ?? 1024);
   const cacheOff = audioLimit < 0;
   return (
     <SettingsRow
@@ -40,8 +40,8 @@ export const AudioLimitSlider = memo(function AudioLimitSlider() {
         ariaLabel={t('stCacheAudioLimit')}
         onChange={(idx) => {
           const next = AUDIO_STEPS[idx] ?? 1024;
-          void rpc('settings.patch', { audioCacheLimitMB: next })
-            .then(() => rpc('cache.enforce_limit', { limitMb: next }))
+          void rpc('settings.patch', { audio_cache_limit_mb: next })
+            .then(() => rpc('cache.enforce_limit', { limit_mb: next }))
             .catch(() => {});
         }}
       />
@@ -55,7 +55,7 @@ export const AudioLimitSlider = memo(function AudioLimitSlider() {
 
 export const ImageLimitSlider = memo(function ImageLimitSlider() {
   const t = useT();
-  const imageLimit = useSlice('settings.core', (s) => s?.imageCacheLimitMB ?? 1024);
+  const imageLimit = useSlice('settings.core', (s) => s?.image_cache_limit_mb ?? 1024);
   return (
     <SettingsRow
       title={t('stCacheImageLimit')}
@@ -75,8 +75,8 @@ export const ImageLimitSlider = memo(function ImageLimitSlider() {
         ariaLabel={t('stCacheImageLimit')}
         onChange={(idx) => {
           const next = MEDIA_STEPS[idx] ?? 1024;
-          void rpc('settings.patch', { imageCacheLimitMB: next })
-            .then(() => rpc('image_cache.enforce_limit', { limitMb: next }))
+          void rpc('settings.patch', { image_cache_limit_mb: next })
+            .then(() => rpc('image_cache.enforce_limit', { limit_mb: next }))
             .catch(() => {});
         }}
       />
@@ -90,7 +90,7 @@ export const ImageLimitSlider = memo(function ImageLimitSlider() {
 
 export const VideoLimitSlider = memo(function VideoLimitSlider() {
   const t = useT();
-  const videoLimit = useSlice('settings.core', (s) => s?.videoCacheLimitMB ?? 1024);
+  const videoLimit = useSlice('settings.core', (s) => s?.video_cache_limit_mb ?? 1024);
   return (
     <SettingsRow
       title={t('stCacheVideoLimit')}
@@ -110,8 +110,8 @@ export const VideoLimitSlider = memo(function VideoLimitSlider() {
         ariaLabel={t('stCacheVideoLimit')}
         onChange={(idx) => {
           const next = MEDIA_STEPS[idx] ?? 1024;
-          void rpc('settings.patch', { videoCacheLimitMB: next })
-            .then(() => rpc('video.cache_enforce_limit', { limitMb: next }))
+          void rpc('settings.patch', { video_cache_limit_mb: next })
+            .then(() => rpc('video.cache_enforce_limit', { limit_mb: next }))
             .catch(() => {});
         }}
       />

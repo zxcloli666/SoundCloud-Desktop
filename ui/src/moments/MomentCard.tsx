@@ -93,7 +93,7 @@ export const MomentCard = memo(function MomentCard({
   onToggle: () => void;
 }) {
   const t = useT();
-  const cover = imageProxyUrl(card.coverRaw, 't500x500');
+  const cover = imageProxyUrl(card.cover_raw, 't500x500');
 
   const onListenFull = useCallback(() => {
     void rpc('ui.moments_listen_full', { urn: card.urn }).catch(() => {});
@@ -115,7 +115,7 @@ export const MomentCard = memo(function MomentCard({
               </span>
             }
           />
-          <VideoSlot host="moments" active={card.hasVideo} />
+          <VideoSlot host="moments" active={card.has_video} />
           <CoverOverlay urn={card.urn} loading={card.loading} failed={card.failed} />
           <VideoLoadMark host="moments" className="mo-cover__vload" />
           {card.handed && (
@@ -139,8 +139,8 @@ export const MomentCard = memo(function MomentCard({
               className="mo-artist"
               onClick={() => {
                 const route =
-                  card.artistRoute ??
-                  (card.artistUrn ? `/user/${encodeURIComponent(card.artistUrn)}` : null);
+                  card.artist_route ??
+                  (card.artist_urn ? `/user/${encodeURIComponent(card.artist_urn)}` : null);
                 if (route) navigate(route);
               }}
             >
@@ -150,9 +150,9 @@ export const MomentCard = memo(function MomentCard({
 
           <MomentWave
             urn={card.urn}
-            startMs={card.startMs}
-            lengthMs={card.lengthMs}
-            bars={card.waveformBars}
+            startMs={card.start_ms}
+            lengthMs={card.length_ms}
+            bars={card.waveform_bars}
           />
 
           <div className="mo-actions">

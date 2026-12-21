@@ -28,7 +28,7 @@ export const EditTrackModal = memo(function EditTrackModal({
 
   useEffect(() => {
     if (!open || !hero) return;
-    setTitle(hero.rawTitle || hero.title);
+    setTitle(hero.raw_title || hero.title);
     setGenre(hero.genre ?? '');
     setTagsRaw(hero.tags.join(', '));
     setDescription(hero.description ?? '');
