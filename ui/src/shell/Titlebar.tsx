@@ -24,6 +24,7 @@ import {
   SafeImg,
   SunIcon,
 } from '../ui';
+import { ActionHistoryButton } from './ActionHistoryButton';
 import { ActivityIndicator } from './ActivityIndicator';
 import { GlobalSearch } from './GlobalSearch';
 import { useSidebarCollapsed } from './SidebarChrome';
@@ -262,6 +263,7 @@ export const Titlebar = memo(function Titlebar() {
         <ProfileScope id="activity-indicator">
           <ActivityIndicator />
         </ProfileScope>
+        <ActionHistoryButton />
         <MiniPlayerToggle />
         <SchemeToggle />
         <WindowControls />

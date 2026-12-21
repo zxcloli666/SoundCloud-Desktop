@@ -135,6 +135,7 @@ pub enum VoiceToolName {
     MiniPlayerClickThrough,
     OpenDiscoverCharts,
     OpenTagShop,
+    ActionHistory,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]

@@ -36,6 +36,7 @@ mod track_ask;
 mod tray;
 mod tray_menu;
 mod tray_state;
+mod ui_action_history;
 mod ui_activity;
 mod ui_album;
 mod ui_appearance;

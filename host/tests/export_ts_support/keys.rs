@@ -131,6 +131,8 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_SCROLL_KEY,
     scd_host::UI_TOASTS_KEY,
     scd_host::UI_ACTIVITY_KEY,
+    scd_host::UI_ACTION_HISTORY_KEY,
+    sc_library::ACTION_HISTORY_KEY,
     scd_host::UI_PERF_KEY,
     scd_host::UI_SCENE_DECK_KEY,
     scd_host::UI_SCENE_GLOW_KEY,

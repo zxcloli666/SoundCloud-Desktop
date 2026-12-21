@@ -1,3 +1,4 @@
+pub use crate::ui_action_history::{ActionHistoryView, UI_ACTION_HISTORY_KEY};
 pub use crate::ui_activity::{
     ActivityItem, ActivityKind, ActivityStatus, ActivityTone, ActivityView, UI_ACTIVITY_KEY,
     build_activity, should_publish as should_publish_activity,

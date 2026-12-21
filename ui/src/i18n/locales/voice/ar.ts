@@ -103,4 +103,5 @@ export const voiceAr = {
   vxToolMiniPlayerClickThrough: 'النقر عبر النافذة',
   vxToolOpenDiscoverCharts: 'أفضل القوائم',
   vxToolOpenTagShop: 'متجر الوسوم',
+  vxToolActionHistory: 'سجل الإجراءات',
 } as const;

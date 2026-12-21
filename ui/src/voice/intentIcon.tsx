@@ -221,6 +221,8 @@ function toolIcon(tool: VoiceToolName, size: number): ReactNode {
       return <CompassIcon size={size} />;
     case 'open_tag_shop':
       return <SparklesIcon size={size} />;
+    case 'action_history':
+      return <VxTimer size={size} />;
   }
 }
 

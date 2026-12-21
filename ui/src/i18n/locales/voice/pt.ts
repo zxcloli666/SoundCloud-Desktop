@@ -103,4 +103,5 @@ export const voicePt = {
   vxToolMiniPlayerClickThrough: 'Atravessar cliques',
   vxToolOpenDiscoverCharts: 'Top paradas',
   vxToolOpenTagShop: 'Loja de tags',
+  vxToolActionHistory: 'Histórico de ações',
 } as const;

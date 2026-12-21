@@ -103,4 +103,5 @@ export const voiceDe = {
   vxToolMiniPlayerClickThrough: 'Durchklickbar',
   vxToolOpenDiscoverCharts: 'Top-Charts',
   vxToolOpenTagShop: 'Tag-Shop',
+  vxToolActionHistory: 'Aktionsverlauf',
 } as const;

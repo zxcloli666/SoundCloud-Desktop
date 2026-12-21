@@ -103,4 +103,5 @@ export const voiceRu = {
   vxToolMiniPlayerClickThrough: 'Сквозь клики',
   vxToolOpenDiscoverCharts: 'Топ-чарты',
   vxToolOpenTagShop: 'Магазин тегов',
+  vxToolActionHistory: 'История действий',
 } as const;

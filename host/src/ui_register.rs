@@ -11,6 +11,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     let perf = crate::ui_perf::register(&mut builder);
     let scene = crate::ui_scene::register(&mut builder);
     let activity = crate::ui_activity::register(&mut builder);
+    let action_history = crate::ui_action_history::register(&mut builder);
     crate::ui_collection::register(&mut builder);
     let home = crate::ui_home::register(&mut builder);
     let lyrics_panel = crate::ui_lyrics::register(&mut builder);
@@ -54,6 +55,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
         crate::ui_perf::bind(&app, perf),
         crate::ui_scene::bind(&app, scene),
         crate::ui_activity::bind(&app, activity),
+        crate::ui_action_history::bind(&app, action_history),
         crate::ui_home::bind(&app, home),
         crate::ui_lyrics::bind(&app, lyrics_panel),
         crate::ui_library::bind(&app, library),

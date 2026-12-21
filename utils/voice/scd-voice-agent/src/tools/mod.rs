@@ -1,4 +1,5 @@
 pub mod account;
+mod action_history;
 pub mod app;
 mod args;
 pub mod buttons;
@@ -180,6 +181,7 @@ fn all_tools() -> Vec<Arc<dyn Tool>> {
     all.extend(news::tools());
     all.extend(miniplayer::tools());
     all.extend(discover_shop::tools());
+    all.extend(action_history::tools());
     all
 }
 
