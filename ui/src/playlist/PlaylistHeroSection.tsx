@@ -1,6 +1,7 @@
 import { memo, useCallback, useMemo, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import { type MessageKey, useLang, useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import {
   Avatar,
@@ -51,7 +52,7 @@ const CuratorCard = memo(function CuratorCard() {
         <div className="pl-curator__id">
           <span className="pl-curator__kicker">{t('plCuratedBy')}</span>
           <button type="button" onClick={goUser} className="pl-curator__name">
-            {curator.username}
+            <StyledNick userId={curator.urn} name={curator.username} compact />
           </button>
         </div>
         {!curator.isOwner && (

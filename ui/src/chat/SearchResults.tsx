@@ -2,6 +2,7 @@ import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { ChatHit } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import { VirtualList } from '../ui';
 import { ConversationAvatar } from './ConversationAvatar';
 import { convTitle, formatRowTime } from './format';
@@ -44,7 +45,13 @@ const HitRow = memo(function HitRow({
       />
       <span className="ch-row__body">
         <span className="ch-row__top">
-          <span className="ch-row__title">{title}</span>
+          <span className="ch-row__title">
+            {conv?.kind === 'direct' && conv.peer ? (
+              <StyledNick userId={conv.peer} name={title} compact />
+            ) : (
+              title
+            )}
+          </span>
           <span className="ch-row__time">{formatRowTime(rowTime, lang)}</span>
         </span>
         <span className="ch-row__bot">

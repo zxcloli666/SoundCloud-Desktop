@@ -2,6 +2,7 @@ import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { openPlaylistMenu, openTrackMenu } from '../menu';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import {
   ChevronRightIcon,
@@ -123,7 +124,9 @@ export const FeaturedPin = memo(function FeaturedPin() {
       </span>
       <span className="at-feat-copy">
         <span className="at-feat-kicker">{t('discFeaturedKicker')}</span>
-        <span className="at-feat-name">{title}</span>
+        <span className="at-feat-name">
+          {item.kind === 'user' ? <StyledNick userId={item.urn} name={title} compact /> : title}
+        </span>
         {item.kind === 'track' && item.artist && trackArtistRoute ? (
           <span className="at-feat-by">
             <button

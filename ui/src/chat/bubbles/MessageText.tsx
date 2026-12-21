@@ -2,6 +2,7 @@ import { memo, useState } from 'react';
 import { rpc } from '../../core';
 import type { ChatSegment } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
 import { navigate } from '../../router';
 import { LinkIcon, UsersIcon } from '../../ui';
 import { openUserProfile } from '../format';
@@ -86,7 +87,7 @@ export const MessageText = memo(function MessageText({ parts }: { parts: readonl
               }}
               className="ch-seg-mention"
             >
-              {seg.text}
+              <StyledNick userId={seg.mention} name={seg.text} compact />
             </button>
           );
         }

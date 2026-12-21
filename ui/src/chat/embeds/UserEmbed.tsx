@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { Embed } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
 import { Avatar, formatCount, PlayIcon, SendIcon } from '../../ui';
 import { openUserProfile } from '../format';
 import { tPlural } from '../threadFormat';
@@ -80,7 +81,7 @@ export const UserEmbed = memo(function UserEmbed({
         </button>
         <div className="ch-emb__body">
           <button type="button" onClick={openProfile} className="ch-emb__title">
-            {title}
+            <StyledNick userId={urn} name={title} compact />
           </button>
           {subtitle && <div className="ch-emb__sub">{subtitle}</div>}
         </div>

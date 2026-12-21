@@ -102,6 +102,8 @@ test('all 7 special tag styles render distinct pills and CSS has no forbidden pr
   for (const rel of [
     'src/tags/tags.css',
     'src/star/tags-shop/tags-shop.css',
+    'src/star/profile-style/profile-style.css',
+    'src/nick/NickStyleEditor.css',
     'src/discover/DiscoverCharts.css',
   ]) {
     const css = readFileSync(join(uiPath(), rel), 'utf8');
@@ -109,12 +111,32 @@ test('all 7 special tag styles render distinct pills and CSS has no forbidden pr
   }
 });
 
-test('StarHeader renders STAR and Tags tab switcher', async () => {
+test('StarHeader renders STAR, Style and Tags tab switcher', async () => {
   const { StarHeader } = await vite.ssrLoadModule('/src/star/StarHeader.tsx');
   const html = renderToStaticMarkup(
-    createElement(StarHeader, { tab: 'tags', onTabChange: () => {} }),
+    createElement(StarHeader, { tab: 'style', onTabChange: () => {} }),
   );
+  assert.ok(html.includes('data-ui="star-tab-style"'));
   assert.ok(html.includes('data-ui="star-tab-tags"'));
   assert.ok(html.includes('STAR'));
+  assert.ok(html.includes('Style'));
   assert.ok(html.includes('Tags'));
+});
+
+test('sc-nick-unifraktur bundles Cyrillic woff2 and StyledNick renders fallback cleanly', async () => {
+  const css = readFileSync(join(uiPath(), 'src/nick/nick-fonts.css'), 'utf8');
+  assert.ok(css.includes('/fonts/nicknames/unifraktur-cyr.woff2'));
+  assert.ok(css.includes('U+0401, U+0410-044F, U+0451'));
+
+  const woff2 = readFileSync(join(uiPath(), 'public/fonts/nicknames/unifraktur-cyr.woff2'));
+  assert.equal(woff2.subarray(0, 4).toString('ascii'), 'wOF2');
+
+  const { presetFontFamily } = await vite.ssrLoadModule('/src/nick/useNickStyle.ts');
+  assert.equal(presetFontFamily('unifraktur'), '"sc-nick-unifraktur", serif');
+
+  const { StyledNick } = await vite.ssrLoadModule('/src/nick/StyledNick.tsx');
+  const html = renderToStaticMarkup(
+    createElement(StyledNick, { userId: 'soundcloud:users:42', name: 'Астольфо', compact: true }),
+  );
+  assert.ok(html.includes('Астольфо'));
 });

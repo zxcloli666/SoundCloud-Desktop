@@ -105,16 +105,27 @@ export function formatOrderAmount(amountMinor: number, currency: PayCurrency): s
   return `${amountMinor} XTR`;
 }
 
-export function formatTimeLeft(endsAtSec: number | null | undefined): string | null {
+const TIME_UNITS: Record<string, [string, string, string]> = {
+  ru: ['д', 'ч', 'м'],
+  uk: ['д', 'г', 'хв'],
+  de: ['T', 'Std', 'Min'],
+  fr: ['j', 'h', 'min'],
+  tr: ['g', 's', 'dk'],
+  ko: ['일', '시간', '분'],
+  ar: ['ي', 'س', 'د'],
+};
+
+export function formatTimeLeft(endsAtSec: number | null | undefined, lang = 'en'): string | null {
   if (!endsAtSec) return null;
   const diff = Math.floor(endsAtSec - Date.now() / 1000);
   if (diff <= 0) return null;
+  const [d, h, m] = TIME_UNITS[lang] ?? ['d', 'h', 'm'];
   const days = Math.floor(diff / 86400);
   const hours = Math.floor((diff % 86400) / 3600);
   const mins = Math.floor((diff % 3600) / 60);
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${mins}m`;
-  return `${Math.max(1, mins)}m`;
+  if (days > 0) return `${days}${d} ${hours}${h}`;
+  if (hours > 0) return `${hours}${h} ${mins}${m}`;
+  return `${Math.max(1, mins)}${m}`;
 }
 
 export function availableMethodsForPrices(

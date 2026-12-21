@@ -4,6 +4,7 @@ import type { TrackLinkItem } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
 import { openTrackMenu } from '../menu';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import {
   Avatar,
@@ -190,7 +191,15 @@ export const TrackHeroSection = memo(function TrackHeroSection({
                 className="tr-artist-name"
                 onClick={() => pa.target && navigate(pa.target)}
               >
-                {pa.name}
+                {pa.target.startsWith('/user/') ? (
+                  <StyledNick
+                    userId={decodeURIComponent(pa.target.slice('/user/'.length))}
+                    name={pa.name}
+                    compact
+                  />
+                ) : (
+                  pa.name
+                )}
               </button>
             ) : (
               <span data-ui="artist-name" className="tr-artist-name">

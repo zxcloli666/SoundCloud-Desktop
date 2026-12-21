@@ -2,6 +2,8 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { ChatMember } from '../../core/gen/rpc';
 import { useLang, useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
+import { UserTagBadge } from '../../tags/UserTagBadge';
 import { Avatar, ClockIcon, PlusIcon, RefreshIcon } from '../../ui';
 import { StaffMark } from '../ConversationAvatar';
 import { formatRowTime, openUserProfile } from '../format';
@@ -86,8 +88,9 @@ const StaffRow = memo(function StaffRow({
         <Avatar src={user?.avatar ?? null} alt={name} size={34} />
         <div className="ch-mem-row__copy">
           <div className="ch-mem-row__name">
-            <span>{name}</span>
+            <StyledNick userId={member.userId} name={name} compact />
             <StaffMark role={member.role} size={12} />
+            <UserTagBadge userId={member.userId} compact />
           </div>
           <span className="ch-mem-row__role">
             {member.role === 'owner' ? t('chPubRoleOwner') : t('chPubRoleMod')}

@@ -8,14 +8,8 @@ import type {
 } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { CustomTagPill } from '../../tags/UserTagBadge';
-import { CloseIcon, CrownIcon, SparklesIcon } from '../../ui';
-import {
-  caseKindLabelKey,
-  formatCatalogPrice,
-  formatChanceBps,
-  RARITY_ORDER,
-  rarityLabelKey,
-} from './format';
+import { CheckIcon, CloseIcon, CrownIcon, SparklesIcon } from '../../ui';
+import { formatCatalogPrice, RARITY_ORDER, rarityLabelKey } from './format';
 import { ShopCheckoutModal } from './ShopCheckoutModal';
 
 export const CaseOpeningModal = memo(function CaseOpeningModal({
@@ -33,13 +27,16 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
   const [paying, setPaying] = useState(false);
   const [drop, setDrop] = useState<ShopCaseOpeningView | null>(null);
 
-  const sortedItems = useMemo(() => {
-    return [...tagCase.items].sort((a, b) => {
-      const ra = RARITY_ORDER[(a.rarity ?? 'legendary') as TagRarity];
-      const rb = RARITY_ORDER[(b.rarity ?? 'legendary') as TagRarity];
-      if (ra !== rb) return ra - rb;
-      return b.effective_chance_bps - a.effective_chance_bps;
-    });
+  const { jackpotItem, tagItems } = useMemo(() => {
+    const jackpot = tagCase.items.find((item) => item.reward_kind === 'custom_tag_slot') ?? null;
+    const rest = tagCase.items
+      .filter((item) => item.reward_kind !== 'custom_tag_slot')
+      .sort((a, b) => {
+        const ra = RARITY_ORDER[(a.rarity ?? 'common') as TagRarity];
+        const rb = RARITY_ORDER[(b.rarity ?? 'common') as TagRarity];
+        return ra - rb;
+      });
+    return { jackpotItem: jackpot, tagItems: rest };
   }, [tagCase.items]);
 
   const priceLabel = formatCatalogPrice(tagCase, methods);
@@ -76,13 +73,17 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="ts-modal ts-modal--wide" data-ui="tag-shop-case-modal">
+      <div className="ts-modal" data-ui="tag-shop-case-modal">
         <div className="ts-modal__head">
-          <div className="ts-modal__title-group">
-            <span className={`ts-kind-badge ts-kind-badge--${tagCase.kind}`}>
-              {t(caseKindLabelKey(tagCase.kind))}
-            </span>
+          <div className="ts-modal__title-row">
             <h3 className="ts-modal__title">{tagCase.name}</h3>
+            {tagCase.unowned_count > 0 ? (
+              <span className="ts-chip">
+                {t('shopCaseRemaining').replace('{count}', String(tagCase.unowned_count))}
+              </span>
+            ) : (
+              <span className="ts-chip ts-chip--ok">{t('shopCaseCompleted')}</span>
+            )}
           </div>
           <button
             type="button"
@@ -90,7 +91,7 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
             aria-label={t('shopClose')}
             onClick={onClose}
           >
-            <CloseIcon size={16} />
+            <CloseIcon size={15} />
           </button>
         </div>
 
@@ -99,10 +100,10 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
             <div className="ts-drop-stage__eyebrow">{t('shopCaseDropTitle')}</div>
             <div className="ts-drop-stage__reward">
               {drop.reward_kind === 'custom_tag_slot' ? (
-                <div className="ts-jackpot-pill">
-                  <CrownIcon size={16} />
+                <span className="ts-jackpot">
+                  <CrownIcon size={13} />
                   <span>{t('shopCaseJackpotLabel')}</span>
-                </div>
+                </span>
               ) : (
                 <CustomTagPill
                   label={drop.rolled_label ?? ''}
@@ -112,101 +113,70 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
               )}
             </div>
             {drop.rolled_rarity && (
-              <span className={`ts-rarity ts-rarity--${drop.rolled_rarity}`}>
-                {t(rarityLabelKey(drop.rolled_rarity))}
-              </span>
-            )}
-            {drop.effective_chance_bps != null && (
-              <div className="ts-drop-stage__chance">
-                {t('shopCaseDropChance').replace(
-                  '{pct}',
-                  formatChanceBps(drop.effective_chance_bps),
-                )}
-              </div>
+              <span className="ts-chip">{t(rarityLabelKey(drop.rolled_rarity))}</span>
             )}
             <div className="ts-drop-stage__note">
               {drop.reward_kind === 'custom_tag_slot'
                 ? t('shopCaseJackpotReady')
                 : t('shopPurchaseDone')}
             </div>
-            <button type="button" className="ts-btn ts-btn--primary" onClick={onClose}>
+            <button type="button" className="ts-btn ts-btn--primary ts-btn--full" onClick={onClose}>
               {t('shopClose')}
             </button>
           </div>
         ) : (
           <>
-            {tagCase.description && <p className="ts-modal__desc">{tagCase.description}</p>}
-            <div className="ts-case-meta-row">
-              <span>{t('shopCasesHint')}</span>
-              {tagCase.unowned_count > 0 ? (
-                <span className="ts-chip">
-                  {t('shopCaseRemaining').replace('{count}', String(tagCase.unowned_count))}
+            {jackpotItem && (
+              <div className="ts-loot-jackpot">
+                <span className="ts-jackpot">
+                  <CrownIcon size={11} />
+                  <span>{t('shopCaseJackpotLabel')}</span>
                 </span>
-              ) : (
-                <span className="ts-chip ts-chip--ok">{t('shopCaseCompleted')}</span>
-              )}
-            </div>
+              </div>
+            )}
 
-            <div className="ts-field-label">{t('shopCasePoolTitle')}</div>
-            <div className="ts-pool-list">
-              {sortedItems.map((item) => {
-                const rarity = (item.rarity ?? 'legendary') as TagRarity;
+            <div className="ts-loot-grid">
+              {tagItems.map((item) => {
+                const rarity = (item.rarity ?? 'common') as TagRarity;
                 return (
                   <div
                     key={item.id}
-                    className={item.owned ? 'ts-pool-row is-owned' : 'ts-pool-row'}
+                    className={`ts-loot-cell ts-loot-cell--${rarity}${item.owned ? ' is-owned' : ''}`}
+                    title={t(rarityLabelKey(rarity))}
                   >
-                    <div className="ts-pool-row__left">
-                      {item.reward_kind === 'custom_tag_slot' ? (
-                        <span className="ts-jackpot-pill is-small">
-                          <CrownIcon size={12} />
-                          <span>{t('shopCaseJackpotLabel')}</span>
-                        </span>
-                      ) : (
-                        <CustomTagPill
-                          label={item.label ?? ''}
-                          gradient={item.gradient}
-                          style={item.style}
-                        />
-                      )}
-                      <span className={`ts-rarity ts-rarity--${rarity}`}>
-                        {t(rarityLabelKey(rarity))}
+                    <CustomTagPill
+                      label={item.label ?? ''}
+                      gradient={item.gradient}
+                      style={item.style}
+                      compact
+                    />
+                    {item.owned ? (
+                      <span className="ts-loot-check" title={t('shopOwned')}>
+                        <CheckIcon size={11} />
                       </span>
-                    </div>
-                    <div className="ts-pool-row__right">
-                      {item.owned ? (
-                        <span className="ts-owned-pill">{t('shopOwned')}</span>
-                      ) : (
-                        <span className="ts-chance-pill">
-                          {formatChanceBps(item.effective_chance_bps)}
-                        </span>
-                      )}
-                    </div>
+                    ) : (
+                      <span className="ts-loot-dot" />
+                    )}
                   </div>
                 );
               })}
             </div>
 
-            <div className="ts-modal__foot">
-              <button type="button" className="ts-btn ts-btn--ghost" onClick={onClose}>
-                {t('shopClose')}
-              </button>
-              <button
-                type="button"
-                className="ts-btn ts-btn--primary"
-                disabled={!canBuy}
-                onClick={() => setPaying(true)}
-              >
-                <SparklesIcon size={14} />
-                <span>
-                  {tagCase.unowned_count === 0
-                    ? t('shopCaseCompleted')
-                    : !tagCase.available
-                      ? t('shopUnavailable')
-                      : `${t('shopOpenCase')} · ${priceLabel}`}
-                </span>
-              </button>
-            </div>
+            <button
+              type="button"
+              className="ts-btn ts-btn--primary ts-btn--lg ts-btn--full"
+              disabled={!canBuy}
+              onClick={() => setPaying(true)}
+            >
+              <SparklesIcon size={14} />
+              <span>
+                {tagCase.unowned_count === 0
+                  ? t('shopCaseCompleted')
+                  : !tagCase.available
+                    ? t('shopUnavailable')
+                    : `${t('shopOpenCase')} · ${priceLabel}`}
+              </span>
+            </button>
           </>
         )}
       </div>

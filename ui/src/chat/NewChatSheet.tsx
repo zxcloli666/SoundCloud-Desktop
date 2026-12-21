@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { ChatNewChatUiView, UserRef } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import {
   Avatar,
   BookmarkIcon,
@@ -84,7 +85,7 @@ const NewChatBody = memo(function NewChatBody({ state }: { state: ChatNewChatUiV
             >
               <Avatar src={person.avatarUrl} alt={person.name} size={24} />
               <span style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {person.name}
+                <StyledNick userId={person.id} name={person.name} compact />
               </span>
               <CloseIcon size={10} />
             </button>
@@ -156,7 +157,7 @@ const NewChatBody = memo(function NewChatBody({ state }: { state: ChatNewChatUiV
                   color: 'rgb(var(--ink) / 0.85)',
                 }}
               >
-                {person.name}
+                <StyledNick userId={person.id} name={person.name} compact />
               </span>
               <span className={on ? 'ch-person-row__check is-on' : 'ch-person-row__check'}>
                 {on && <CheckIcon size={12} />}

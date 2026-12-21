@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { ChatConv, ChatRequestAction } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate, useRoute } from '../router';
 import { BanIcon, CheckIcon, CloseIcon, FlagIcon } from '../ui';
 import { ConversationAvatar } from './ConversationAvatar';
@@ -144,7 +145,11 @@ const RequestRow = memo(function RequestRow({
           <ConversationAvatar kind={conv.kind} src={conv.avatar} name={title} size={40} />
           <div className="ch-row__body">
             <p className="ch-row__title" style={{ margin: 0 }}>
-              {title}
+              {conv.kind === 'direct' && conv.peer ? (
+                <StyledNick userId={conv.peer} name={title} compact />
+              ) : (
+                title
+              )}
             </p>
             <p className="ch-thread__sub">{sub}</p>
           </div>

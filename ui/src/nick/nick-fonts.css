@@ -1,5 +1,13 @@
 @font-face {
   font-family: "sc-nick-unifraktur";
+  src: url("/fonts/nicknames/unifraktur-cyr.woff2") format("woff2");
+  unicode-range: U+0401, U+0410-044F, U+0451;
+  ascent-override: 85%;
+  descent-override: 28%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "sc-nick-unifraktur";
   src: url("/fonts/nicknames/unifraktur-latin.woff2") format("woff2");
   font-display: swap;
 }

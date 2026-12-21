@@ -132,6 +132,21 @@
   color: rgb(var(--ink) / 0.9);
 }
 
+.ui-hero__chip--btn {
+  cursor: pointer;
+  color: rgb(var(--ink) / 0.78);
+  transition:
+    background 0.16s var(--ease-snap),
+    border-color 0.16s var(--ease-snap),
+    color 0.16s var(--ease-snap);
+}
+
+.ui-hero__chip--btn:hover {
+  background: rgb(var(--ink) / 0.1);
+  border-color: rgb(var(--ink) / 0.18);
+  color: rgb(var(--ink));
+}
+
 @container (min-width: 512px) {
   .ui-hero__body {
     padding: 36px 40px;

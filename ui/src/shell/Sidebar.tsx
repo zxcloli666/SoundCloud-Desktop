@@ -2,6 +2,7 @@ import { memo, type ReactNode, useRef, useState } from 'react';
 import { ChatNavBadge } from '../chat/ChatNavBadge';
 import { rpc, useSlice } from '../core';
 import { type MessageKey, useLang, useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import { useLayoutContextMenu } from '../player/LayoutContextMenu';
 import { NavLink } from '../router';
 import {
@@ -16,6 +17,7 @@ import {
   Menu,
   MenuItem,
   MomentsIcon,
+  PaletteIcon,
   SearchIcon,
   SettingsIcon,
   SidebarToggleIcon,
@@ -51,6 +53,12 @@ const NAV_MAP: Record<string, NavSpec> = {
   },
   library: { id: 'library', to: '/library', label: 'navLibrary', icon: <LibraryIcon size={17} /> },
   chats: { id: 'chats', to: '/chats', label: 'navChats', icon: <ChatsIcon size={17} /> },
+  style: {
+    id: 'style',
+    to: '/star?tab=style',
+    label: 'styleProfileButton',
+    icon: <PaletteIcon size={17} />,
+  },
   offline: { id: 'offline', to: '/offline', label: 'navOffline', icon: <DownloadIcon size={17} /> },
 };
 
@@ -104,7 +112,9 @@ const SidebarProfile = memo(function SidebarProfile({ collapsed }: { collapsed: 
         <span
           className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label sh-profile__name'}
         >
-          <span className="sh-profile__text">{profile.username}</span>
+          <span className="sh-profile__text">
+            <StyledNick userId={profile.urn} name={profile.username} compact />
+          </span>
           {profile.premium && (
             <span className="sh-profile__star" aria-hidden="true">
               <StarIcon size={11} filled />

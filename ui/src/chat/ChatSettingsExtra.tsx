@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { ChatSettings as ChatSettingsData } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import { SettingsButton, SettingsCard, SettingsRow } from '../settings/primitives';
 import {
@@ -143,7 +144,9 @@ export const BlockedCard = memo(function BlockedCard({
                 }}
               >
                 <Avatar src={user.avatarUrl} alt={user.name} size={32} />
-                <span className="ch-row__title">{user.name}</span>
+                <span className="ch-row__title">
+                  <StyledNick userId={user.id} name={user.name} compact />
+                </span>
               </button>
               <Button
                 variant="default"

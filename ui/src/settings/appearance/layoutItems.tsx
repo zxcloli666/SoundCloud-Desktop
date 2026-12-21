@@ -23,6 +23,7 @@ import {
   LyricsIcon,
   MicIcon,
   MomentsIcon,
+  PaletteIcon,
   QualityIcon,
   QueueIcon,
   RepeatIcon,
@@ -46,6 +47,7 @@ const SIDEBAR: Record<string, LayoutItemMeta> = {
   discover: { icon: <CompassIcon size={15} />, label: 'navDiscover' },
   library: { icon: <LibraryIcon size={15} />, label: 'navLibrary' },
   chats: { icon: <ChatsIcon size={15} />, label: 'navChats' },
+  style: { icon: <PaletteIcon size={15} />, label: 'styleProfileButton' },
   offline: { icon: <DownloadIcon size={15} />, label: 'navOffline' },
 };
 

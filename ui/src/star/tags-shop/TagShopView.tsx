@@ -4,24 +4,26 @@ import type { ShopOrderView, ShopTagCase, ShopTagSku, TagShopPayload } from '../
 import { useT } from '../../i18n';
 import { TagPicker } from '../../tags/TagPicker';
 import { CustomTagPill } from '../../tags/UserTagBadge';
-import { RefreshIcon } from '../../ui';
+import { CloseIcon, PaletteIcon, RefreshIcon } from '../../ui';
 import { CaseGrid } from './CaseGrid';
 import { CaseOpeningModal } from './CaseOpeningModal';
-import { CustomTagPanel } from './CustomTagPanel';
 import { ShopCheckoutModal } from './ShopCheckoutModal';
 import { SkuCatalogGrid } from './SkuCatalogGrid';
 import './tags-shop.css';
 
-export const TagShopView = memo(function TagShopView() {
+export const TagShopView = memo(function TagShopView({
+  onOpenStyle,
+}: {
+  onOpenStyle?: () => void;
+}) {
   const t = useT();
   const [payload, setPayload] = useState<TagShopPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [buyingSku, setBuyingSku] = useState<ShopTagSku | null>(null);
-  const [buyingCustom, setBuyingCustom] = useState(false);
   const [activeCase, setActiveCase] = useState<ShopTagCase | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; openStyle?: boolean } | null>(null);
   const casesRef = useRef<HTMLDivElement | null>(null);
 
   const loadShop = useCallback(async () => {
@@ -45,9 +47,9 @@ export const TagShopView = memo(function TagShopView() {
     (order: ShopOrderView) => {
       setRefreshKey((k) => k + 1);
       if (order.shopResult?.grant) {
-        setNotice(t('shopPurchaseDone'));
+        setNotice({ text: t('shopPurchaseDone') });
       } else if (order.shopResult?.submission) {
-        setNotice(t('shopCaseJackpotReady'));
+        setNotice({ text: t('shopCaseJackpotReady'), openStyle: true });
       }
       void loadShop();
     },
@@ -60,32 +62,51 @@ export const TagShopView = memo(function TagShopView() {
 
   return (
     <div className="ts-page" data-ui="tag-shop-page">
-      <div className="ts-hero">
-        <p className="ts-hero__sub">{t('shopSubtitle')}</p>
-        <button
-          type="button"
-          className="ts-btn ts-btn--ghost"
-          disabled={loading}
-          onClick={() => void loadShop()}
-        >
-          <RefreshIcon size={14} />
-          <span>{t('shopRefresh')}</span>
-        </button>
+      <div className="ts-dock">
+        <div className="ts-dock__main">
+          <span className="ts-dock__label">{t('shopMyTagsTitle')}</span>
+          <TagPicker refreshKey={refreshKey} showEmptyHint />
+        </div>
+        <div className="ts-dock__acts">
+          {onOpenStyle && (
+            <button type="button" className="ts-btn ts-btn--ghost" onClick={onOpenStyle}>
+              <PaletteIcon size={13} />
+              <span>{t('styleOpenStudio')}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="ts-icon-btn"
+            title={t('shopRefresh')}
+            aria-label={t('shopRefresh')}
+            disabled={loading}
+            onClick={() => void loadShop()}
+          >
+            <RefreshIcon size={14} />
+          </button>
+        </div>
       </div>
 
       {notice && (
         <div className="ts-notice">
-          <span>{notice}</span>
-          <button type="button" className="ts-btn ts-btn--ghost" onClick={() => setNotice(null)}>
-            {t('shopClose')}
-          </button>
+          <span>{notice.text}</span>
+          <div className="ts-dock__acts">
+            {notice.openStyle && onOpenStyle && (
+              <button type="button" className="ts-btn ts-btn--primary" onClick={onOpenStyle}>
+                {t('styleCustomTagAction')}
+              </button>
+            )}
+            <button
+              type="button"
+              className="ts-icon-btn"
+              aria-label={t('shopClose')}
+              onClick={() => setNotice(null)}
+            >
+              <CloseIcon size={13} />
+            </button>
+          </div>
         </div>
       )}
-
-      <section className="ts-section ts-picker-card">
-        <h2 className="ts-section__title">{t('shopMyTagsTitle')}</h2>
-        <TagPicker refreshKey={refreshKey} showEmptyHint />
-      </section>
 
       {loading && !payload && <div className="ts-state-box">{t('shopLoading')}</div>}
 
@@ -115,16 +136,6 @@ export const TagShopView = memo(function TagShopView() {
             onFocusCases={focusCases}
           />
 
-          <CustomTagPanel
-            config={payload.custom_tag}
-            methods={payload.methods}
-            onBuySlot={() => setBuyingCustom(true)}
-            onSubmitted={() => {
-              setRefreshKey((k) => k + 1);
-              void loadShop();
-            }}
-          />
-
           {activeCase && (
             <CaseOpeningModal
               tagCase={activeCase}
@@ -151,21 +162,6 @@ export const TagShopView = memo(function TagShopView() {
               onClose={() => setBuyingSku(null)}
               onGranted={(order) => {
                 setBuyingSku(null);
-                handleFulfilled(order);
-              }}
-            />
-          )}
-
-          {buyingCustom && (
-            <ShopCheckoutModal
-              title={t('shopCustomTitle')}
-              productKind="custom_tag_slot"
-              productRef={null}
-              prices={payload.custom_tag}
-              methods={payload.methods}
-              onClose={() => setBuyingCustom(false)}
-              onGranted={(order) => {
-                setBuyingCustom(false);
                 handleFulfilled(order);
               }}
             />

@@ -2,6 +2,7 @@ import { type CSSProperties, memo, useState } from 'react';
 import { rpc } from '../../core';
 import type { RecapData } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
+import { StyledNick } from '../../nick/StyledNick';
 import { navigate } from '../../router';
 import {
   Avatar,
@@ -231,7 +232,7 @@ export const ActSoundTwin = memo(function ActSoundTwin({
                 navigate(`/user/${encodeURIComponent(twin.urn!)}`);
               }}
             >
-              {displayName}
+              <StyledNick userId={twin.urn} name={displayName} compact />
             </button>
           ) : (
             <div className="rc-twin-anon-title">{displayName}</div>

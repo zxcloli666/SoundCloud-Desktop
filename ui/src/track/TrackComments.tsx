@@ -2,6 +2,7 @@ import { type MouseEvent, memo, useCallback, useMemo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { TrackCommentItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import {
   formatCount,
@@ -96,7 +97,7 @@ const CommentRow = memo(function CommentRow({
               data-author-urn={item.authorUrn || undefined}
               className="tr-cmt__author"
             >
-              {item.authorName}
+              <StyledNick userId={item.authorUrn} name={item.authorName} compact />
             </button>
             {item.ageLabel && <span className="tr-cmt__age">{item.ageLabel}</span>}
             <div className="tr-cmt__actions">

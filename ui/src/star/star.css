@@ -37,6 +37,11 @@
   background: rgb(var(--surface));
 }
 
+[data-scheme="white"] .sp-header__tabs {
+  border-color: rgb(var(--ink) / 0.15);
+  box-shadow: 0 1px 3px rgb(var(--shade) / 0.06);
+}
+
 .sp-header__tab {
   display: inline-flex;
   align-items: center;
@@ -45,13 +50,17 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: rgb(var(--ink) / 0.65);
+  color: rgb(var(--ink) / 0.68);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   transition:
     background-color 140ms ease,
     color 140ms ease;
+}
+
+[data-scheme="white"] .sp-header__tab {
+  color: rgb(var(--ink) / 0.72);
 }
 
 .sp-header__tab:hover {
