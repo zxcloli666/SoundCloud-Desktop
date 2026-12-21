@@ -6,6 +6,7 @@ import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
 import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
+import { openStar } from '../star';
 import { UserTagBadge } from '../tags/UserTagBadge';
 import {
   BanIcon,
@@ -230,6 +231,17 @@ export const UserHeroSection = memo(function UserHeroSection() {
             </button>
           )}
           {hero.isOwnProfile && <UploadTrackButton />}
+          {hero.isOwnProfile && (
+            <button
+              type="button"
+              data-ui="profile-tags-btn"
+              onClick={() => openStar({ tab: 'tags' })}
+              className="pp-act-pill"
+            >
+              <SparklesIcon size={14} />
+              <span>{t('shopTagsButton')}</span>
+            </button>
+          )}
           {hero.isOwnProfile && hero.hasStar && (
             <AuraPicker
               activeId={hero.aura?.id ?? 'aurora'}

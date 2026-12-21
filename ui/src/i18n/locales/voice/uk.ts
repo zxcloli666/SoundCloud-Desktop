@@ -103,4 +103,6 @@ export const voiceUk: Record<keyof typeof voiceEn, string> = {
   vxToolMiniPlayer: 'Мініплеєр',
   vxToolMiniPlayerGameMode: 'Ігровий режим',
   vxToolMiniPlayerClickThrough: 'Крізь кліки',
+  vxToolOpenDiscoverCharts: 'Топчарти',
+  vxToolOpenTagShop: 'Крамниця тегів',
 };

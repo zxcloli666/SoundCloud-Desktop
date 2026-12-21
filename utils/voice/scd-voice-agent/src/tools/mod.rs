@@ -3,6 +3,7 @@ pub mod app;
 mod args;
 pub mod buttons;
 pub mod catalog;
+mod discover_shop;
 mod intent;
 mod list_read;
 pub mod lists;
@@ -178,6 +179,7 @@ fn all_tools() -> Vec<Arc<dyn Tool>> {
     all.extend(memory::tools());
     all.extend(news::tools());
     all.extend(miniplayer::tools());
+    all.extend(discover_shop::tools());
     all
 }
 

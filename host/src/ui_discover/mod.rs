@@ -6,6 +6,7 @@ mod atlas_tests;
 pub(crate) mod build;
 mod build_atlas;
 mod build_catalog;
+mod build_charts;
 mod build_featured;
 mod build_territory;
 mod controller;
@@ -13,6 +14,7 @@ mod effects;
 mod state;
 mod types;
 mod types_catalog;
+mod types_charts;
 mod watch;
 
 use sc_app::{App, Builder};
@@ -22,18 +24,20 @@ use crate::ui_gate::{Batch, run_projection};
 
 pub use args::{
     DiscoverAlbumKindArgs, DiscoverAlbumModeArgs, DiscoverAlbumSortArgs, DiscoverArtistSortArgs,
-    DiscoverArtistTagArgs, DiscoverAtlasBoxArgs, DiscoverGenreArgs, DiscoverIdArgs,
-    DiscoverMountArgs, DiscoverPlayStationItemArgs, DiscoverPlayTerritoryArgs, DiscoverQueryArgs,
-    DiscoverRetryArgs, DiscoverRetryScope, DiscoverStationTabArgs, DiscoverTabArgs,
+    DiscoverArtistTagArgs, DiscoverAtlasBoxArgs, DiscoverChartsPlayArgs, DiscoverChartsWindowArgs,
+    DiscoverGenreArgs, DiscoverIdArgs, DiscoverMountArgs, DiscoverPlayStationItemArgs,
+    DiscoverPlayTerritoryArgs, DiscoverQueryArgs, DiscoverRetryArgs, DiscoverRetryScope,
+    DiscoverStationTabArgs, DiscoverTabArgs,
 };
 pub use types::{
     DiscoverAlbumCard, DiscoverAlbumFeedView, DiscoverAlbumKindFilter, DiscoverAlbumMode,
     DiscoverAlbumShelf, DiscoverArtistCard, DiscoverAtlasNode, DiscoverAtlasView,
-    DiscoverCatalogView, DiscoverEnergyBand, DiscoverFeaturedItem, DiscoverFeaturedView,
-    DiscoverSpotlightItem, DiscoverStationTab, DiscoverStationTrack, DiscoverStationsView,
-    DiscoverTab, DiscoverTerritoryTrack, DiscoverTerritoryView, DiscoverYearBucket,
-    UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY, UI_DISCOVER_FEATURED_KEY,
-    UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
+    DiscoverCatalogView, DiscoverChartItemView, DiscoverChartsView, DiscoverEnergyBand,
+    DiscoverFeaturedItem, DiscoverFeaturedView, DiscoverSpotlightItem, DiscoverStationTab,
+    DiscoverStationTrack, DiscoverStationsView, DiscoverTab, DiscoverTerritoryTrack,
+    DiscoverTerritoryView, DiscoverYearBucket, UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY,
+    UI_DISCOVER_CHARTS_KEY, UI_DISCOVER_FEATURED_KEY, UI_DISCOVER_STATIONS_KEY,
+    UI_DISCOVER_TERRITORY_KEY,
 };
 
 use controller::DiscoverController;
@@ -47,6 +51,7 @@ pub(crate) fn register(app: &mut Builder) -> DiscoverSlices {
         featured: app.slice(UI_DISCOVER_FEATURED_KEY, DiscoverFeaturedView::default()),
         stations: app.slice(UI_DISCOVER_STATIONS_KEY, DiscoverStationsView::default()),
         catalog: app.slice(UI_DISCOVER_CATALOG_KEY, DiscoverCatalogView::default()),
+        charts: app.slice(UI_DISCOVER_CHARTS_KEY, DiscoverChartsView::default()),
     };
     actions::register(app, controller.clone());
     app.provide(controller);
@@ -74,6 +79,7 @@ pub(crate) fn bind(app: &App, slices: DiscoverSlices) -> AbortHandle {
                         d.featured |= next.featured;
                         d.stations |= next.stations;
                         d.catalog |= next.catalog;
+                        d.charts |= next.charts;
                     }
                     d
                 }

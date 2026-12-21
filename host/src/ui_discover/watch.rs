@@ -10,6 +10,7 @@ pub(crate) struct Dirty {
     pub featured: bool,
     pub stations: bool,
     pub catalog: bool,
+    pub charts: bool,
 }
 
 impl Dirty {
@@ -20,11 +21,17 @@ impl Dirty {
             featured: true,
             stations: true,
             catalog: true,
+            charts: true,
         }
     }
 
     pub(crate) fn any(self) -> bool {
-        self.atlas || self.territory || self.featured || self.stations || self.catalog
+        self.atlas
+            || self.territory
+            || self.featured
+            || self.stations
+            || self.catalog
+            || self.charts
     }
 
     pub(crate) fn atlas_only() -> Self {
@@ -47,6 +54,13 @@ impl Dirty {
             ..Self::default()
         }
     }
+
+    pub(crate) fn charts_only() -> Self {
+        Self {
+            charts: true,
+            ..Self::default()
+        }
+    }
 }
 
 pub(crate) fn classify(key: &str) -> Dirty {
@@ -57,6 +71,8 @@ pub(crate) fn classify(key: &str) -> Dirty {
         d.featured = true;
     } else if key.starts_with("list:discover_spotlight") {
         d.stations = true;
+    } else if key.starts_with("list:discover_charts") || key == sc_player::NOW_KEY {
+        d.charts = true;
     } else if key == "list:home_wave" || key == HOME_KEY {
         d.atlas = true;
         d.stations = true;
@@ -74,6 +90,8 @@ pub(crate) fn classify(key: &str) -> Dirty {
         || key.starts_with("list:discover_artists")
     {
         d.catalog = true;
+    } else if key.starts_with("reaction:") {
+        d.charts = true;
     } else if key.starts_with(TRACK_FAMILY) || key.starts_with(RATING_FAMILY) {
         d.territory = true;
         d.featured = true;

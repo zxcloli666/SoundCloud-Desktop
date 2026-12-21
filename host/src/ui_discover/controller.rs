@@ -3,10 +3,12 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use sc_app::App;
-use sc_library::{AlbumSort, ArtistSort, ListKey};
+use sc_library::{AlbumSort, ArtistSort, DiscoverChartWindow, ListKey};
+use sc_model::Track;
 
 use super::build_atlas::build_atlas;
 use super::build_catalog::{TAGS_LIMIT, catalog_list_key, sanitize_query};
+use super::build_charts::{charts_key, read_charts_tracks};
 use super::build_territory::vibe_key;
 use super::effects::{DiscoverSlices, SyncSnap, apply_lists, diff_lists, push_slices};
 use super::state::{State, params_of, set_eq};
@@ -182,6 +184,20 @@ impl DiscoverController {
         }
     }
 
+    pub(crate) fn set_charts_window(&self, app: &App, window: DiscoverChartWindow) {
+        let mut g = self.lock();
+        if !set_eq(&mut g.charts_window, window) {
+            return;
+        }
+        reconcile_lists(&mut g, app);
+        sync_locked(&mut g, app, Dirty::charts_only());
+    }
+
+    pub(crate) fn charts_tracks(&self, app: &App) -> Vec<Track> {
+        let window = self.lock().charts_window;
+        read_charts_tracks(app.store(), window)
+    }
+
     pub(crate) fn active_node_info(&self, app: &App) -> Option<(String, bool)> {
         let (surprising, active, atlas_box) = {
             let g = self.lock();
@@ -256,6 +272,7 @@ fn reconcile_lists(g: &mut State, app: &App) {
         desired.insert(ListKey::DiscoverFeed);
         desired.insert(ListKey::DiscoverTags { limit: TAGS_LIMIT });
         desired.insert(catalog_list_key(&params_of(g)));
+        desired.insert(charts_key(g.charts_window));
         if let Some(q) = &g.vibe_query {
             desired.insert(vibe_key(q));
         }
@@ -277,6 +294,7 @@ fn sync_locked(g: &mut State, app: &App, dirty: Dirty) {
         atlas_box: g.atlas_box,
         active_station_tab: g.active_station_tab,
         catalog: params_of(g),
+        charts_window: g.charts_window,
     };
     let vibe_needed = push_slices(slices, app, dirty, &snap);
     if (dirty.atlas || dirty.territory) && set_eq(&mut g.vibe_query, vibe_needed) {

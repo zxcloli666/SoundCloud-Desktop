@@ -3,6 +3,7 @@ import { rpc } from '../core';
 import { ProfileScope } from '../core/profile';
 import { DiscoverAtlas } from './DiscoverAtlas';
 import { DiscoverCatalog } from './DiscoverCatalog';
+import { DiscoverCharts } from './DiscoverCharts';
 import { DiscoverStations } from './DiscoverStations';
 import { DiscoverTerritory } from './DiscoverTerritory';
 import './DiscoverPage.css';
@@ -30,6 +31,10 @@ export const DiscoverPage = memo(function DiscoverPage() {
 
         <ProfileScope id="discover-stations">
           <DiscoverStations />
+        </ProfileScope>
+
+        <ProfileScope id="discover-charts">
+          <DiscoverCharts />
         </ProfileScope>
 
         <ProfileScope id="discover-catalog">

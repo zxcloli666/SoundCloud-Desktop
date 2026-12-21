@@ -262,3 +262,46 @@ fn player_button_defaults_to_home_or_bar_from_route_page() {
         assert_eq!(screen_res.result["screen"]["page"], page);
     }
 }
+
+#[test]
+fn discover_charts_and_tag_shop_tools_work() {
+    let asks = Arc::new(Mutex::new(Vec::new()));
+    let calls = Arc::new(Mutex::new(Vec::new()));
+    let port = UiFakePort {
+        view: View::default(),
+        slices: Vec::new(),
+        asks: asks.clone(),
+        calls: calls.clone(),
+        responder: Box::new(|_| Ok(VoiceUiAnswer::Ok)),
+    };
+    let registry = Registry::standard();
+    let notes = FakeNotes::default();
+    let mut stack = Stack::default();
+
+    let (res, _, _, _) = run_one(
+        &registry,
+        &port,
+        &notes,
+        &mut stack,
+        "open_discover_charts",
+        json!({ "window": "24h", "play": true }),
+    );
+    assert_eq!(res.result["ok"], true);
+
+    let (res, _, _, _) = run_one(
+        &registry,
+        &port,
+        &notes,
+        &mut stack,
+        "open_tag_shop",
+        json!({}),
+    );
+    assert_eq!(res.result["ok"], true);
+
+    let recorded_calls = calls.lock().unwrap();
+    assert_eq!(recorded_calls.len(), 2);
+    assert_eq!(recorded_calls[0].0, "ui.discover_charts_window");
+    assert_eq!(recorded_calls[0].1["window"], "24h");
+    assert_eq!(recorded_calls[1].0, "ui.discover_charts_play");
+    assert_eq!(recorded_calls[1].1["index"], 0);
+}

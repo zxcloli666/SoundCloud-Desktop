@@ -1,3 +1,5 @@
+mod shop;
+pub mod shop_types;
 pub mod types;
 
 use std::collections::{BTreeMap, HashMap};
@@ -8,6 +10,7 @@ use sc_rpc::RpcError;
 use serde::Serialize;
 use tokio::task::AbortHandle;
 
+pub use shop_types::{CustomTagSubmitArgs, ShopCheckoutArgs, ShopOrderArgs, ShopOrderView};
 pub use types::{
     MyTagsView, TagRole, TagSetActiveArgs, TagsFetchArgs, UI_USER_TAGS_KEY, UnlockedTagView,
     UserTagView, UserTagsView,
@@ -31,6 +34,7 @@ pub fn register(builder: &mut Builder) -> TagsSlices {
         .method("ui.tags_fetch", fetch_tags)
         .method("ui.tags_my_list", my_tags_list)
         .method("ui.tags_set_active", set_active_tag);
+    shop::register(builder);
     slices
 }
 
@@ -117,7 +121,7 @@ async fn set_active_tag(app: App, args: TagSetActiveArgs) -> Result<Option<UserT
     Ok(updated)
 }
 
-fn read_tags_view(store: &sc_app::Store) -> UserTagsView {
+pub(crate) fn read_tags_view(store: &sc_app::Store) -> UserTagsView {
     store
         .get(UI_USER_TAGS_KEY)
         .and_then(|msg| serde_json::from_value((*msg.value).clone()).ok())

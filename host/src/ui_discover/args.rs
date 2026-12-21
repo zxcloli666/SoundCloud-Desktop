@@ -1,4 +1,4 @@
-use sc_library::{AlbumSort, ArtistSort};
+use sc_library::{AlbumSort, ArtistSort, DiscoverChartWindow};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -105,4 +105,17 @@ pub enum DiscoverRetryScope {
 #[serde(deny_unknown_fields)]
 pub struct DiscoverRetryArgs {
     pub scope: DiscoverRetryScope,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct DiscoverChartsWindowArgs {
+    pub window: DiscoverChartWindow,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct DiscoverChartsPlayArgs {
+    #[ts(type = "number")]
+    pub index: usize,
 }

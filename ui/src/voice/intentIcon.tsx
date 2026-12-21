@@ -217,6 +217,10 @@ function toolIcon(tool: VoiceToolName, size: number): ReactNode {
       return <PinIcon size={size} />;
     case 'mini_player_click_through':
       return <ShieldIcon size={size} />;
+    case 'open_discover_charts':
+      return <CompassIcon size={size} />;
+    case 'open_tag_shop':
+      return <SparklesIcon size={size} />;
   }
 }
 

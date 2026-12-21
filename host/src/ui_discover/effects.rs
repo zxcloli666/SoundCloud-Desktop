@@ -1,16 +1,17 @@
 use std::collections::HashSet;
 
 use sc_app::{App, Slice};
-use sc_library::{Library, ListKey};
+use sc_library::{DiscoverChartWindow, Library, ListKey};
 
 use super::build::build_stations;
 use super::build_atlas::build_atlas;
 use super::build_catalog::{CatalogParams, build_catalog};
+use super::build_charts::build_charts;
 use super::build_featured::build_featured;
 use super::build_territory::build_territory;
 use super::types::{
-    DiscoverAtlasView, DiscoverCatalogView, DiscoverFeaturedView, DiscoverStationTab,
-    DiscoverStationsView, DiscoverTerritoryView,
+    DiscoverAtlasView, DiscoverCatalogView, DiscoverChartsView, DiscoverFeaturedView,
+    DiscoverStationTab, DiscoverStationsView, DiscoverTerritoryView,
 };
 use super::watch::Dirty;
 use crate::ui_collection::helpers::set_if_changed;
@@ -21,6 +22,7 @@ pub(crate) struct DiscoverSlices {
     pub featured: Slice<DiscoverFeaturedView>,
     pub stations: Slice<DiscoverStationsView>,
     pub catalog: Slice<DiscoverCatalogView>,
+    pub charts: Slice<DiscoverChartsView>,
 }
 
 pub(crate) struct SyncSnap<'a> {
@@ -29,6 +31,7 @@ pub(crate) struct SyncSnap<'a> {
     pub atlas_box: (f32, f32),
     pub active_station_tab: Option<DiscoverStationTab>,
     pub catalog: CatalogParams<'a>,
+    pub charts_window: DiscoverChartWindow,
 }
 
 pub(crate) fn push_slices(
@@ -75,6 +78,9 @@ pub(crate) fn push_slices(
     }
     if dirty.catalog {
         set_if_changed(&s.catalog, build_catalog(store, &snap.catalog));
+    }
+    if dirty.charts {
+        set_if_changed(&s.charts, build_charts(store, snap.charts_window));
     }
     vibe_needed
 }

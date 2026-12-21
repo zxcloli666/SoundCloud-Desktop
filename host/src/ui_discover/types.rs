@@ -7,6 +7,7 @@ pub use super::types_catalog::{
     DiscoverAlbumShelf, DiscoverArtistCard, DiscoverCatalogView, DiscoverTab, DiscoverYearBucket,
     UI_DISCOVER_CATALOG_KEY,
 };
+pub use super::types_charts::{DiscoverChartItemView, DiscoverChartsView, UI_DISCOVER_CHARTS_KEY};
 
 pub const UI_DISCOVER_ATLAS_KEY: &str = "ui.discover_atlas";
 pub const UI_DISCOVER_TERRITORY_KEY: &str = "ui.discover_territory";

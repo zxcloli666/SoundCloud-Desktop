@@ -26,6 +26,7 @@ import { settingsParityFr } from '../locales/settings/parity/fr';
 import { soundFr } from '../locales/sound/fr';
 import { starCoreFr } from '../locales/star/core/fr';
 import { starManageFr } from '../locales/star/manage/fr';
+import { starShopFr } from '../locales/star/shop/fr';
 import { systemFr } from '../locales/system/fr';
 import { togetherFr } from '../locales/together/fr';
 import { trackFr } from '../locales/track/fr';
@@ -48,6 +49,7 @@ const fr: Messages = {
   ...soundFr,
   ...starCoreFr,
   ...starManageFr,
+  ...starShopFr,
   ...settingsCoreFr,
   ...settingsExtraFr,
   ...settingsParityFr,

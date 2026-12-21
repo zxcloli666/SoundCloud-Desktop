@@ -1,17 +1,20 @@
 use sc_app::{App, Builder};
 use sc_library::{ClusterId, Library, ListKey, RandomKind, TERRITORY_CAP};
+use sc_player::Player;
 use sc_rpc::RpcError;
 
 use super::args::{
     DiscoverAlbumKindArgs, DiscoverAlbumModeArgs, DiscoverAlbumSortArgs, DiscoverArtistSortArgs,
-    DiscoverArtistTagArgs, DiscoverAtlasBoxArgs, DiscoverGenreArgs, DiscoverIdArgs,
-    DiscoverMountArgs, DiscoverPlayStationItemArgs, DiscoverPlayTerritoryArgs, DiscoverQueryArgs,
-    DiscoverRetryArgs, DiscoverRetryScope, DiscoverStationTabArgs, DiscoverTabArgs,
+    DiscoverArtistTagArgs, DiscoverAtlasBoxArgs, DiscoverChartsPlayArgs, DiscoverChartsWindowArgs,
+    DiscoverGenreArgs, DiscoverIdArgs, DiscoverMountArgs, DiscoverPlayStationItemArgs,
+    DiscoverPlayTerritoryArgs, DiscoverQueryArgs, DiscoverRetryArgs, DiscoverRetryScope,
+    DiscoverStationTabArgs, DiscoverTabArgs,
 };
 use super::build::{build_stations, tab_cluster};
 use super::build_territory::vibe_key;
 use super::controller::DiscoverController;
 use super::types::{DiscoverSpotlightItem, DiscoverStationTab, DiscoverTab};
+use crate::ui_collection::helpers::current_track_urn;
 
 type Done = Result<(), RpcError>;
 type Answer = Result<bool, RpcError>;
@@ -155,6 +158,38 @@ pub(crate) fn register(app: &mut Builder, ctrl: DiscoverController) {
         "ui.discover_play_artist",
         |app: App, args: DiscoverIdArgs| async move {
             Answer::Ok(app.state::<Library>().play_artist(&args.id, None).await)
+        },
+    );
+
+    let c = ctrl.clone();
+    app.method(
+        "ui.discover_charts_window",
+        move |app: App, args: DiscoverChartsWindowArgs| {
+            let c = c.clone();
+            async move {
+                c.set_charts_window(&app, args.window);
+                Done::Ok(())
+            }
+        },
+    );
+
+    let c = ctrl.clone();
+    app.method(
+        "ui.discover_charts_play",
+        move |app: App, args: DiscoverChartsPlayArgs| {
+            let c = c.clone();
+            async move {
+                let tracks = c.charts_tracks(&app);
+                let Some(track) = tracks.get(args.index).cloned() else {
+                    return Answer::Ok(false);
+                };
+                if current_track_urn(app.store()).as_deref() == Some(track.urn.as_str()) {
+                    app.state::<Player>().toggle();
+                    return Answer::Ok(true);
+                }
+                app.state::<Player>().play(track, Some(tracks), None);
+                Answer::Ok(true)
+            }
         },
     );
 

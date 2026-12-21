@@ -107,10 +107,18 @@ export const AccountSection = memo(function AccountSection() {
         </SettingsBlock>
         <QrLinkSheet open={qrOpen} mode="push" onClose={closeQr} />
       </SettingsCard>
-      <SettingsCard title="Стиль ника STAR" icon={<SparklesIcon size={17} />}>
+      <SettingsCard
+        title={t('shopTagsCardTitle')}
+        icon={<SparklesIcon size={17} />}
+        action={
+          <SettingsButton label={t('shopOpenStore')} onClick={() => openStar({ tab: 'tags' })} />
+        }
+      >
         <SettingsBlock>
-          <TagPicker />
+          <TagPicker showEmptyHint />
         </SettingsBlock>
+      </SettingsCard>
+      <SettingsCard title="Стиль ника STAR" icon={<SparklesIcon size={17} />}>
         <SettingsBlock>
           <NickStyleEditor />
         </SettingsBlock>

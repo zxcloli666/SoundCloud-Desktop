@@ -1,4 +1,5 @@
 .sc-tag {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -18,6 +19,7 @@
   white-space: nowrap;
   vertical-align: middle;
   user-select: none;
+  overflow: hidden;
 }
 
 .sc-tag.is-compact {
@@ -41,7 +43,6 @@
   --tag-c2: #f59e0b;
 }
 
-/* Christmas 2026 event tag (ready for final divine CSS/SVG drop-in) */
 .sc-tag--xmas26 {
   background: linear-gradient(120deg, #0ea5e9, #6366f1, #e0f2fe, #38bdf8);
   background-size: 260% 260%;
@@ -50,16 +51,153 @@
     0 0 14px rgba(56, 189, 248, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
-  animation: sc-tag-xmas26-shimmer 4.5s ease-in-out infinite;
+  animation: sc-tag-shimmer 4.5s ease-in-out infinite;
 }
 
-@keyframes sc-tag-xmas26-shimmer {
+.sc-tag--holo {
+  background: linear-gradient(115deg, #22d3ee, #a855f7, #f472b6, #fde047, #34d399, #38bdf8);
+  background-size: 320% 320%;
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 0 16px rgba(168, 85, 247, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.55);
+  animation: sc-tag-shimmer 5s linear infinite;
+}
+
+.sc-tag--prism {
+  background: linear-gradient(
+    135deg,
+    #1d4ed8 0%,
+    #38bdf8 28%,
+    #f8fafc 48%,
+    #a855f7 72%,
+    #2563eb 100%
+  );
+  background-size: 280% 280%;
+  border-color: rgba(224, 242, 254, 0.65);
+  box-shadow:
+    0 0 14px rgba(56, 189, 248, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.65);
+  animation: sc-tag-shimmer 3.8s ease-in-out infinite;
+}
+
+.sc-tag--ember {
+  background: linear-gradient(120deg, #450a0a, #b91c1c, #f97316, #fbbf24, #991b1b);
+  background-size: 260% 260%;
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow:
+    0 0 16px rgba(249, 115, 22, 0.48),
+    inset 0 1px 0 rgba(254, 243, 199, 0.45);
+  text-shadow: 0 1px 2px rgba(69, 10, 10, 0.75);
+  animation: sc-tag-ember 3.4s ease-in-out infinite;
+}
+
+.sc-tag--cyber_glitch {
+  background: linear-gradient(120deg, #090d1f 0%, #0891b2 45%, #ec4899 80%, #111827 100%);
+  background-size: 240% 240%;
+  border-color: rgba(34, 211, 238, 0.7);
+  box-shadow:
+    -1.5px 0 8px rgba(34, 211, 238, 0.55),
+    1.5px 0 8px rgba(236, 72, 153, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  text-shadow:
+    -1px 0 0 rgba(34, 211, 238, 0.75),
+    1px 0 0 rgba(236, 72, 153, 0.75);
+  animation: sc-tag-glitch 3.2s steps(2, end) infinite;
+}
+
+.sc-tag--legendary_gold {
+  background: linear-gradient(
+    115deg,
+    #78350f 0%,
+    #d97706 24%,
+    #fef08a 50%,
+    #f59e0b 74%,
+    #78350f 100%
+  );
+  background-size: 280% 280%;
+  color: #fffbeb;
+  border-color: rgba(254, 240, 138, 0.75);
+  box-shadow:
+    0 0 18px rgba(245, 158, 11, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  text-shadow: 0 1px 2px rgba(69, 26, 3, 0.75);
+  animation: sc-tag-shimmer 3.6s ease-in-out infinite;
+}
+
+.sc-tag--mythic_void {
+  background: linear-gradient(
+    125deg,
+    #090514 0%,
+    #3b0764 32%,
+    #7c3aed 55%,
+    #1e1b4b 82%,
+    #05030a 100%
+  );
+  background-size: 280% 280%;
+  color: #f5f3ff;
+  border-color: rgba(196, 181, 253, 0.58);
+  box-shadow:
+    0 0 18px rgba(139, 92, 246, 0.55),
+    inset 0 0 10px rgba(167, 139, 250, 0.35);
+  text-shadow: 0 0 8px rgba(196, 181, 253, 0.7);
+  animation: sc-tag-shimmer 5.2s ease-in-out infinite;
+}
+
+@keyframes sc-tag-shimmer {
   0%,
   100% {
     background-position: 0% 50%;
   }
   50% {
     background-position: 100% 50%;
+  }
+}
+
+@keyframes sc-tag-ember {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    box-shadow:
+      0 0 12px rgba(249, 115, 22, 0.4),
+      inset 0 1px 0 rgba(254, 243, 199, 0.45);
+  }
+  50% {
+    background-position: 100% 50%;
+    box-shadow:
+      0 0 20px rgba(251, 191, 36, 0.62),
+      inset 0 1px 0 rgba(254, 243, 199, 0.65);
+  }
+}
+
+@keyframes sc-tag-glitch {
+  0%,
+  92%,
+  100% {
+    background-position: 0% 50%;
+    transform: translate3d(0, 0, 0);
+  }
+  94% {
+    background-position: 60% 50%;
+    transform: translate3d(-0.6px, 0, 0);
+  }
+  96% {
+    background-position: 100% 50%;
+    transform: translate3d(0.6px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-tag--xmas26,
+  .sc-tag--holo,
+  .sc-tag--prism,
+  .sc-tag--ember,
+  .sc-tag--cyber_glitch,
+  .sc-tag--legendary_gold,
+  .sc-tag--mythic_void {
+    animation: none;
   }
 }
 
@@ -80,6 +218,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.sc-tag-picker__empty {
+  font-size: 12.5px;
+  color: rgb(var(--ink) / 0.55);
 }
 
 .sc-tag-picker__btn {

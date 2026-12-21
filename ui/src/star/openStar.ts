@@ -4,11 +4,18 @@ import { navigate } from '../router';
 
 let pendingOpen = false;
 
+export type StarTab = 'star' | 'tags';
+
 export function openStar(opts?: {
   intent?: PayIntent | null;
   plan?: string | null;
   offerId?: string | null;
+  tab?: StarTab;
 }) {
+  if (opts?.tab === 'tags') {
+    navigate('/star?tab=tags');
+    return;
+  }
   pendingOpen = true;
   void rpc('pay.open', {
     intent: opts?.intent ?? null,

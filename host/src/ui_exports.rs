@@ -46,14 +46,15 @@ pub use crate::ui_discover::{
     DiscoverAlbumCard, DiscoverAlbumFeedView, DiscoverAlbumKindArgs, DiscoverAlbumKindFilter,
     DiscoverAlbumMode, DiscoverAlbumModeArgs, DiscoverAlbumShelf, DiscoverAlbumSortArgs,
     DiscoverArtistCard, DiscoverArtistSortArgs, DiscoverArtistTagArgs, DiscoverAtlasBoxArgs,
-    DiscoverAtlasNode, DiscoverAtlasView, DiscoverCatalogView, DiscoverEnergyBand,
+    DiscoverAtlasNode, DiscoverAtlasView, DiscoverCatalogView, DiscoverChartItemView,
+    DiscoverChartsPlayArgs, DiscoverChartsView, DiscoverChartsWindowArgs, DiscoverEnergyBand,
     DiscoverFeaturedItem, DiscoverFeaturedView, DiscoverGenreArgs, DiscoverIdArgs,
     DiscoverMountArgs, DiscoverPlayStationItemArgs, DiscoverPlayTerritoryArgs, DiscoverQueryArgs,
     DiscoverRetryArgs, DiscoverRetryScope, DiscoverSpotlightItem, DiscoverStationTab,
     DiscoverStationTabArgs, DiscoverStationTrack, DiscoverStationsView, DiscoverTab,
     DiscoverTabArgs, DiscoverTerritoryTrack, DiscoverTerritoryView, DiscoverYearBucket,
-    UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY, UI_DISCOVER_FEATURED_KEY,
-    UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
+    UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY, UI_DISCOVER_CHARTS_KEY,
+    UI_DISCOVER_FEATURED_KEY, UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
 };
 pub use crate::ui_home::{
     HomeActivityItem, HomeActivityView, HomeArchiveShelf, HomeArchiveView, HomeBlock,
@@ -188,8 +189,8 @@ pub use crate::ui_superlike::{
     SuperlikeLimitPickArgs, SuperlikeLimitView, SuperlikeSlotItem, UI_SUPERLIKE_LIMIT_KEY,
 };
 pub use crate::ui_tags::{
-    MyTagsView, TagRole, TagSetActiveArgs, TagsFetchArgs, UI_USER_TAGS_KEY, UnlockedTagView,
-    UserTagView, UserTagsView,
+    CustomTagSubmitArgs, MyTagsView, ShopCheckoutArgs, ShopOrderArgs, ShopOrderView, TagRole,
+    TagSetActiveArgs, TagsFetchArgs, UI_USER_TAGS_KEY, UnlockedTagView, UserTagView, UserTagsView,
 };
 pub use crate::ui_together::{
     TogetherBackdropKind, TogetherBackdropLock, TogetherBackdropOpenArgs, TogetherBackdropView,

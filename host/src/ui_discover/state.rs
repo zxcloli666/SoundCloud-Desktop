@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use sc_library::{AlbumSort, ArtistSort, ListKey};
+use sc_library::{AlbumSort, ArtistSort, DiscoverChartWindow, ListKey};
 use tokio::task::AbortHandle;
 
 use super::atlas_layout::{DEFAULT_BOX_H, DEFAULT_BOX_W};
@@ -22,6 +22,7 @@ pub(crate) struct State {
     pub album_sort: AlbumSort,
     pub artist_sort: ArtistSort,
     pub artist_tag: String,
+    pub charts_window: DiscoverChartWindow,
     pub surprising: bool,
     pub opened: HashSet<ListKey>,
     pub query_task: Option<AbortHandle>,
@@ -44,6 +45,7 @@ impl Default for State {
             album_sort: AlbumSort::Recent,
             artist_sort: ArtistSort::Popular,
             artist_tag: "all".into(),
+            charts_window: DiscoverChartWindow::D7,
             surprising: false,
             opened: HashSet::new(),
             query_task: None,

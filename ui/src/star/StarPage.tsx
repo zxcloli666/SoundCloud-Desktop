@@ -1,14 +1,15 @@
-import { memo, useEffect } from 'react';
+import { memo, useCallback, useEffect } from 'react';
 import { rpc, useSlice } from '../core';
 import type { PayStep } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
+import { navigate, useSearch } from '../router';
 import { CardPane } from './CardPane';
 import { GiftsStep } from './GiftsStep';
 import { InviteStep } from './InviteStep';
 import { ManageView } from './ManageView';
 import { MethodPanel } from './MethodPanel';
-import { consumePendingOpen } from './openStar';
+import { consumePendingOpen, type StarTab } from './openStar';
 import { PassSummary } from './PassSummary';
 import { PayStage } from './PayStage';
 import { PerkChips } from './PerkChips';
@@ -22,6 +23,7 @@ import { LegalNote } from './StarWidgets';
 import { SuccessView } from './SuccessView';
 import { TermPanel } from './TermPanel';
 import { TrialPane } from './TrialPane';
+import { TagShopView } from './tags-shop/TagShopView';
 import { WhoPanel } from './WhoPanel';
 import './star.css';
 import './star-who.css';
@@ -101,7 +103,15 @@ const StarAside = memo(function StarAside() {
 });
 
 export const StarPage = memo(function StarPage() {
+  const search = useSearch();
+  const tab: StarTab = new URLSearchParams(search).get('tab') === 'tags' ? 'tags' : 'star';
+
+  const onTabChange = useCallback((next: StarTab) => {
+    navigate(next === 'tags' ? '/star?tab=tags' : '/star');
+  }, []);
+
   useEffect(() => {
+    if (tab !== 'star') return;
     if (!consumePendingOpen()) {
       void rpc('pay.open', { intent: null, plan: null, offer_id: null }).catch(() => {});
     }
@@ -110,21 +120,25 @@ export const StarPage = memo(function StarPage() {
       void rpc('ui.star_mount', { mounted: false }).catch(() => {});
       void rpc('pay.close').catch(() => {});
     };
-  }, []);
+  }, [tab]);
 
   return (
     <ProfileScope id="star-page">
       <div data-ui="page" data-page="star" className="sp-page">
         <div className="sp-wrap">
           <ProfileScope id="star-header">
-            <StarHeader />
+            <StarHeader tab={tab} onTabChange={onTabChange} />
           </ProfileScope>
-          <div className="sp-layout">
-            <StarMain />
-            <div className="sp-aside-slot">
-              <StarAside />
+          {tab === 'tags' ? (
+            <TagShopView />
+          ) : (
+            <div className="sp-layout">
+              <StarMain />
+              <div className="sp-aside-slot">
+                <StarAside />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </ProfileScope>

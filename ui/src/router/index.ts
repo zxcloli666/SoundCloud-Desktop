@@ -8,6 +8,7 @@ export {
   useIsRouteActive,
   usePathname,
   useRoute,
+  useSearch,
 } from './router';
 export {
   matchRoute,

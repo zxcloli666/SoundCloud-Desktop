@@ -101,4 +101,6 @@ export const voicePt = {
   vxToolMiniPlayer: 'Miniplayer',
   vxToolMiniPlayerGameMode: 'Modo jogo',
   vxToolMiniPlayerClickThrough: 'Atravessar cliques',
+  vxToolOpenDiscoverCharts: 'Top paradas',
+  vxToolOpenTagShop: 'Loja de tags',
 } as const;
