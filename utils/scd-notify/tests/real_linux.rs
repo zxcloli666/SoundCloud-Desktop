@@ -70,8 +70,8 @@ async fn linux_notify_sends_dbus_notify_replaces_by_group_and_routes_action_invo
     assert_eq!(first.app_icon, "soundcloud-desktop");
     assert_eq!(first.summary, "Alice");
     assert_eq!(first.body, "&lt;b&gt;hi &amp; bye&lt;/b&gt;");
-    assert_eq!(first.sound_name.as_deref(), Some("message-new-instant"));
-    assert_eq!(first.suppress_sound, None);
+    assert_eq!(first.sound_name, None);
+    assert_eq!(first.suppress_sound, Some(true));
     assert_eq!(first.desktop_entry.as_deref(), Some("soundcloud-desktop"));
     assert_eq!(first.category.as_deref(), Some("im.received"));
 

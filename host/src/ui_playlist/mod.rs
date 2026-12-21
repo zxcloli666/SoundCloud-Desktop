@@ -75,6 +75,9 @@ pub fn register(app: &mut Builder) -> PlaylistSlices {
 }
 
 pub(crate) fn sync_save(app: &App) {
+    if !*app.watch_drawing().borrow() {
+        return;
+    }
     let controller = app.state::<PlaylistController>();
     if controller.current_urn().is_some() {
         controller.sync(

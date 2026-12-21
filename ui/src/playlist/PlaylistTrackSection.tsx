@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useSlice, useSyncedInput } from '../core';
 import type { LibrarySyncNotice, PlaylistNoticeView, TrackSort } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { SyncNoticeCard } from '../library/LibraryNotices';
@@ -106,6 +106,13 @@ function NoticeBanner({ notice }: { notice: PlaylistNoticeView }) {
 export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
   const t = useT();
   const view = useSlice('ui.playlist_tracks', (s) => s);
+  const {
+    value: query,
+    setValue: setQuery,
+    commitNow: commitQuery,
+  } = useSyncedInput(view?.query ?? '', (next) => {
+    void rpc('ui.playlist_set_query', { query: next }).catch(() => {});
+  });
   const [sortOpen, setSortOpen] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
   const sortRef = useRef<HTMLButtonElement | null>(null);
@@ -172,18 +179,16 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
         <input
           ref={inputRef}
           type="text"
-          value={view.query}
-          onChange={(e) =>
-            void rpc('ui.playlist_set_query', { query: e.target.value }).catch(() => {})
-          }
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
           placeholder={t('plFind')}
           aria-label={t('plFind')}
           className="pl-filter__input"
           onKeyDown={(e) => {
             if (e.code === 'Escape') {
               e.stopPropagation();
-              if (view.query) {
-                void rpc('ui.playlist_set_query', { query: '' }).catch(() => {});
+              if (query) {
+                commitQuery('');
               } else {
                 inputRef.current?.blur();
               }
@@ -193,12 +198,12 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
         {view.searching ? (
           <span className="ui-save-spin" aria-hidden="true" />
         ) : (
-          view.query && (
+          query && (
             <button
               type="button"
               aria-label={t('plFindClear')}
               className="pl-filter__clear"
-              onClick={() => void rpc('ui.playlist_set_query', { query: '' }).catch(() => {})}
+              onClick={() => commitQuery('')}
             >
               <CloseIcon size={11} />
             </button>

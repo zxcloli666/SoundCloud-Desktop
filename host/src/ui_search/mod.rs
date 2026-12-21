@@ -110,7 +110,15 @@ pub fn bind(app: &App, slices: SearchSlices) -> AbortHandle {
                 }
             };
             if hit {
-                proj_ctrl.sync(&proj_app);
+                let only_search = matches!(
+                    &batch,
+                    Batch::Keys(keys)
+                        if keys
+                            .iter()
+                            .filter(|k| is_search_key(k))
+                            .all(|k| k.as_str() == sc_library::SEARCH_KEY)
+                );
+                proj_ctrl.sync_batch(&proj_app, only_search);
             }
         });
         let mut events = store.bus().subscribe_events();

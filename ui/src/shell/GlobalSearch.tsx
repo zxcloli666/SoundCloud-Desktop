@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useSlice, useSyncedInput } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { navigate, usePathname } from '../router';
@@ -19,12 +19,19 @@ function sameHistory(a: readonly string[], b: readonly string[]): boolean {
 export const GlobalSearch = memo(function GlobalSearch() {
   const t = useT();
   const pathname = usePathname();
-  const q = useSlice('library.search', (s) => s?.typed.text ?? '');
+  const remoteQ = useSlice('library.search', (s) => s?.typed.text ?? '');
   const isUrl = useSlice('library.search', (s) => s?.link != null);
   const history = useSlice('library.search', (s) => s?.history ?? [], sameHistory);
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const {
+    value: q,
+    setValue,
+    commitNow,
+  } = useSyncedInput(remoteQ, (text, now) => {
+    void rpc('library.type', { box: 'search', text, now }).catch(() => {});
+  });
 
   useEffect(() => {
     const el = inputRef.current;
@@ -58,12 +65,8 @@ export const GlobalSearch = memo(function GlobalSearch() {
     if (pathname !== '/search') navigate('/search');
   };
 
-  const setQuery = (text: string, now = false) => {
-    void rpc('library.type', { box: 'search', text, now }).catch(() => {});
-  };
-
   const pick = (item: string) => {
-    setQuery(item, true);
+    commitNow(item);
     ensureSearchRoute();
     setFocused(false);
     inputRef.current?.blur();
@@ -84,7 +87,7 @@ export const GlobalSearch = memo(function GlobalSearch() {
             className="sh-search__input"
             onChange={(event) => {
               const next = event.target.value;
-              setQuery(next);
+              setValue(next);
               if (next) ensureSearchRoute();
             }}
             onKeyDown={(event) => {
@@ -93,7 +96,7 @@ export const GlobalSearch = memo(function GlobalSearch() {
                 if (!isUrl && trimmed.length >= 2) {
                   void rpc('library.search_remember', { q: trimmed }).catch(() => {});
                 }
-                setQuery(q, true);
+                commitNow(q);
                 ensureSearchRoute();
                 event.currentTarget.blur();
               } else if (event.key === 'Escape') {
@@ -108,7 +111,7 @@ export const GlobalSearch = memo(function GlobalSearch() {
               className="sh-search__clear"
               aria-label={t('clear')}
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => setQuery('', true)}
+              onClick={() => commitNow('')}
             >
               <CloseIcon size={14} />
             </button>

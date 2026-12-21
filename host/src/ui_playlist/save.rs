@@ -78,7 +78,12 @@ pub async fn export(app: App, args: PlaylistExportArgs) -> Result<bool, RpcError
         )
         .await
     {
-        Ok(started) => Ok(started),
+        Ok(started) => {
+            if started {
+                super::sync_save(&app);
+            }
+            Ok(started)
+        }
         Err(err) => {
             push_toast(&app, ToastTone::Bad, "library.export_failed", None);
             Err(err)

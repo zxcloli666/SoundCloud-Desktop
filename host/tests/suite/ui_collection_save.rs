@@ -174,14 +174,18 @@ async fn export_end_toast_appears_with_reveal_action_and_reaches_opener() {
     let seen_active = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let seen_flag = seen_active.clone();
     let watch_task = tokio::spawn(async move {
-        while let Ok(change) = watch_rx.recv().await {
-            if let sc_app::Change::Slice(msg) = change
-                && msg.key.as_ref() == UI_PLAYLIST_SAVE_KEY
-                && msg.value["exportActive"] == true
-                && msg.value["exportBusy"] == false
-            {
-                seen_flag.store(true, std::sync::atomic::Ordering::SeqCst);
-                break;
+        loop {
+            match watch_rx.recv().await {
+                Ok(sc_app::Change::Slice(msg))
+                    if msg.key.as_ref() == UI_PLAYLIST_SAVE_KEY
+                        && msg.value["exportActive"] == true
+                        && msg.value["exportBusy"] == false =>
+                {
+                    seen_flag.store(true, std::sync::atomic::Ordering::SeqCst);
+                    break;
+                }
+                Ok(_) | Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
+                Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
             }
         }
     });

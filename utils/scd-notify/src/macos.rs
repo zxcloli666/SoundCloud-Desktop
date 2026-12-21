@@ -41,8 +41,9 @@ define_class!(
             _notification: &UNNotification,
             completion_handler: &DynBlock<dyn Fn(UNNotificationPresentationOptions)>,
         ) {
-            completion_handler.call((UNNotificationPresentationOptions::Banner
-                | UNNotificationPresentationOptions::List,));
+            completion_handler
+                .call((UNNotificationPresentationOptions::Banner
+                    | UNNotificationPresentationOptions::List,));
         }
 
         #[unsafe(method(userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:))]
@@ -259,7 +260,9 @@ fn deliver(
         let mapped = map_auth(auth);
         *status.lock().unwrap_or_else(PoisonError::into_inner) = mapped.clone();
         match mapped {
-            NotifyStatus::Ready => post_notification(alert.clone(), &ids, &status, fallback.clone()),
+            NotifyStatus::Ready => {
+                post_notification(alert.clone(), &ids, &status, fallback.clone())
+            }
             NotifyStatus::NotDetermined => ask_then_post(
                 alert.clone(),
                 Arc::clone(&ids),

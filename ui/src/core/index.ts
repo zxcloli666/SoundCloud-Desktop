@@ -22,6 +22,7 @@ export {
   useConnectionStatus,
 } from './socket';
 export { useSlice, watchSlice } from './useSlice';
+export { useSyncedInput } from './useSyncedInput';
 export {
   isPageVisible,
   startVisibleInterval,
