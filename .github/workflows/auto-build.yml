@@ -207,13 +207,6 @@ jobs:
           sudo swapon /swap-build
           free -h
 
-      - name: Restore target
-        if: steps.release_cache.outputs.hit != 'true'
-        uses: ./.github/actions/ghcr-cache
-        with:
-          mode: restore
-          triple: ${{ matrix.triple }}
-
       - name: Replace mock crates with real (unix)
         if: ${{ steps.release_cache.outputs.hit != 'true' && env.HAS_INTERNAL_PAT == 'true' && runner.os != 'Windows' }}
         run: |
@@ -229,13 +222,6 @@ jobs:
           Remove-Item -Recurse -Force utils/decrypt-client
           Copy-Item -Recurse _internal/call ./utils/call
           Copy-Item -Recurse _internal/decrypt-client ./utils/decrypt-client
-
-      - name: Mtimes
-        if: steps.release_cache.outputs.hit != 'true'
-        shell: bash
-        env:
-          INTERNAL_KEY: ${{ steps.release_cache.outputs.internal_key }}
-        run: bash scripts/ci-mtime.sh restore
 
       - name: Install dependencies (ubuntu only)
         if: steps.release_cache.outputs.hit != 'true' && runner.os == 'Linux'
@@ -351,10 +337,23 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm build
 
+      - name: Restore target
+        if: steps.release_cache.outputs.hit != 'true'
+        uses: ./.github/actions/target-cache
+        with:
+          mode: restore
+          name: release-${{ matrix.triple }}
+          repo: cache/desktop-target-${{ matrix.triple }}
+          profile: release
+          target_triple: ${{ matrix.target }}
+          locked: "false"
+
       - name: Build packaging tool
         if: steps.release_cache.outputs.hit != 'true'
         shell: bash
-        run: cargo build --release -p scd-package --bin scd-package
+        run: |
+          : > "$RUNNER_TEMP/build.json"
+          cargo build --release --offline -p scd-package --bin scd-package --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
 
       - name: Build native app
         if: steps.release_cache.outputs.hit != 'true'
@@ -392,12 +391,12 @@ jobs:
             if [ "$target_arch" = "x86_64" ]; then export MACOSX_DEPLOYMENT_TARGET="10.15"; fi
           fi
           if [ -n "$TARGET" ]; then
-            cargo build --release --target "$TARGET" -p scd-shell-native --bin soundcloud-desktop
+            cargo build --release --offline --target "$TARGET" -p scd-shell-native --bin soundcloud-desktop --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
           else
-            cargo build --release -p scd-shell-native --bin soundcloud-desktop
+            cargo build --release --offline -p scd-shell-native --bin soundcloud-desktop --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
           fi
           if [ "${RUNNER_OS}" = "Windows" ]; then
-            cargo build --release -p scd-installer-windows --bin soundcloud-uninstall
+            cargo build --release --offline -p scd-installer-windows --bin soundcloud-uninstall --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
           fi
 
       - name: Stamp
@@ -627,10 +626,13 @@ jobs:
 
       - name: Save target
         if: ${{ !cancelled() && steps.release_cache.outputs.hit != 'true' && (success() || steps.build.outcome == 'success') && github.ref == 'refs/heads/main' }}
-        uses: ./.github/actions/ghcr-cache
+        uses: ./.github/actions/target-cache
         with:
           mode: save
-          triple: ${{ matrix.triple }}
+          name: release-${{ matrix.triple }}
+          repo: cache/desktop-target-${{ matrix.triple }}
+          profile: release
+          target_triple: ${{ matrix.target }}
 
   flatpak:
     needs: version

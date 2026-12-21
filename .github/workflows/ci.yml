@@ -18,6 +18,7 @@ on:
       - '.cargo/**'
       - '.config/nextest.toml'
       - 'scripts/ci-layers.sh'
+      - 'scripts/ci-core-patch.sh'
       - 'scripts/ci-mtime.sh'
       - 'scripts/ci-prune.sh'
       - 'scripts/ci-run-built-test.sh'
@@ -44,6 +45,7 @@ on:
       - '.cargo/**'
       - '.config/nextest.toml'
       - 'scripts/ci-layers.sh'
+      - 'scripts/ci-core-patch.sh'
       - 'scripts/ci-mtime.sh'
       - 'scripts/ci-prune.sh'
       - 'scripts/ci-run-built-test.sh'
@@ -227,11 +229,11 @@ jobs:
 
       - name: Clippy
         id: clippy
-        run: cargo clippy --workspace --all-targets --locked --message-format=json-render-diagnostics -- -D warnings >> "$RUNNER_TEMP/build.json"
+        run: cargo clippy --workspace --all-targets --offline --message-format=json-render-diagnostics -- -D warnings >> "$RUNNER_TEMP/build.json"
 
       - name: Native shell binary
         id: native
-        run: cargo build --locked -p scd-shell-native --bin soundcloud-desktop --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
+        run: cargo build --offline -p scd-shell-native --bin soundcloud-desktop --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
 
       - name: Stamp
         if: always()
@@ -364,7 +366,7 @@ jobs:
 
       - name: Build tests
         id: build
-        run: cargo test --workspace --locked --no-run --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
+        run: cargo test --workspace --offline --no-run --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
 
       - name: Stamp
         if: always()
@@ -410,7 +412,7 @@ jobs:
           SCD_VOICE_FETCH_STALL_MS: 800
           SCD_MOMENTS_UNMOUNT_ROUNDS: ${{ github.event_name == 'pull_request' && '40' || '150' }}
         run: |
-          cargo nextest run --workspace --locked --profile ci --no-fail-fast -E 'not (binary(macos_canvas_input) | binary(macos_pinning_and_input) | binary(real_macos_tray) | binary(real_macos))'
+          cargo nextest run --workspace --offline --profile ci --no-fail-fast -E 'not (binary(macos_canvas_input) | binary(macos_pinning_and_input) | binary(real_macos_tray) | binary(real_macos))'
           if [ "${{ matrix.os }}" = macos ]; then
             bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-surface macos_canvas_input
             bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-surface macos_pinning_and_input
@@ -428,7 +430,7 @@ jobs:
         if: runner.os == 'Windows'
         env:
           CHAT_OTHER_VOLUME: ${{ runner.temp }}
-        run: cargo nextest run --workspace --locked --profile ci --run-ignored only -E 'package(scd-chat) & test(=relocate::tests::a_folder_on_a_real_other_volume_is_copied_verified_and_then_removed)'
+        run: cargo nextest run --workspace --offline --profile ci --run-ignored only -E 'package(scd-chat) & test(=relocate::tests::a_folder_on_a_real_other_volume_is_copied_verified_and_then_removed)'
 
       - name: Real OS session
         run: |
@@ -441,12 +443,12 @@ jobs:
           printf 'ci-keyring\n' | gnome-keyring-daemon --login --components=secrets
           eval "$(gnome-keyring-daemon --start --components=secrets)"
           export GNOME_KEYRING_CONTROL
-          cargo nextest run --workspace --locked --profile ci --no-fail-fast --run-ignored only -j 1 \
+          cargo nextest run --workspace --offline --profile ci --no-fail-fast --run-ignored only -j 1 \
             -E 'package(scd-keychain) | package(scd-autostart) | package(scd-instance) | package(scd-badge) | package(scd-tray) | package(scd-media-keys) | package(scd-app-icon) | package(scd-wallpaper) | package(scd-notify) | package(scd-hotkeys)'
           EOF
               ;;
             macos)
-              cargo nextest run --workspace --locked --profile ci --no-fail-fast --run-ignored only -j 1 \
+              cargo nextest run --workspace --offline --profile ci --no-fail-fast --run-ignored only -j 1 \
                 -E 'package(scd-keychain) | package(scd-voice-agent)'
               bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-tray real_macos_tray --ignored
               bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-badge real_macos --ignored
@@ -455,7 +457,7 @@ jobs:
               bash scripts/ci-run-built-test.sh "$RUNNER_TEMP/build.json" scd-wallpaper real_macos --ignored
               ;;
             windows)
-              cargo nextest run --workspace --locked --profile ci --no-fail-fast --run-ignored only -j 1 \
+              cargo nextest run --workspace --offline --profile ci --no-fail-fast --run-ignored only -j 1 \
                 -E 'package(scd-keychain) | package(scd-autostart) | package(scd-instance) | package(scd-badge) | package(scd-tray) | package(scd-media-keys) | package(scd-app-icon) | package(scd-wallpaper) | package(scd-netprobe) | package(scd-shell-native) | package(scd-installer-windows)'
               ;;
           esac
@@ -642,12 +644,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
-      - name: Restore targets
-        uses: ./.github/actions/target-cache
-        with:
-          mode: restore
-          name: real-crates
-
       - uses: actions/checkout@v7
         with:
           repository: ${{ github.repository_owner }}/SoundCloud-Internal
@@ -659,14 +655,15 @@ jobs:
 
       - name: Real crates
         run: |
-          internal=$(git -C _internal rev-parse HEAD)
           rm -rf utils/call utils/decrypt-client
           mv _internal/call _internal/decrypt-client utils/
-          if [ "$(cat .ci/internal-sha 2>/dev/null || true)" = "$internal" ]; then
-            find utils/call utils/decrypt-client -type f -exec touch -t 200001010000 {} +
-          fi
-          mkdir -p .ci
-          printf '%s' "$internal" > .ci/internal-sha
+
+      - name: Restore targets
+        uses: ./.github/actions/target-cache
+        with:
+          mode: restore
+          name: real-crates
+          locked: "false"
 
       - name: Check sherpa-onnx native libraries
         run: |
@@ -676,7 +673,7 @@ jobs:
 
       - name: Check
         id: build
-        run: cargo check -p scd-call -p scd-host -p scd-shell-native --all-targets --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.json"
+        run: cargo check --offline -p scd-call -p scd-host -p scd-shell-native --all-targets --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.json"
 
       - name: Stamp
         if: always()

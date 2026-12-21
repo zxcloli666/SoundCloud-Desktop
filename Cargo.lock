@@ -6375,7 +6375,7 @@ dependencies = [
 
 [[package]]
 name = "scd-diag"
-version = "10.1.0"
+version = "0.1.0"
 dependencies = [
  "sc-app",
  "sc-diag-app",
@@ -6419,7 +6419,7 @@ dependencies = [
 
 [[package]]
 name = "scd-first-run"
-version = "10.1.0"
+version = "0.1.0"
 dependencies = [
  "dirs 6.0.0",
  "image",
@@ -6440,7 +6440,7 @@ dependencies = [
 
 [[package]]
 name = "scd-host"
-version = "10.1.0"
+version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -6793,7 +6793,7 @@ dependencies = [
 
 [[package]]
 name = "scd-package"
-version = "10.1.0"
+version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "flate2",

@@ -9,6 +9,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut boot = BootState::init_early(args.clone());
     let mut setup = Setup::installed().expect("failed to resolve app directories");
+    setup.version = env!("CARGO_PKG_VERSION").to_owned();
     boot.apply_render_mode(&setup.data_dir);
 
     match sc_diag_app::boot(BootConfig::new(

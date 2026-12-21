@@ -16,6 +16,12 @@ concurrency:
   group: voice-speech-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
 jobs:
   models:
     name: voice and codec
@@ -36,6 +42,9 @@ jobs:
 
   speak:
     needs: models
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -68,6 +77,41 @@ jobs:
         shell: bash
         run: bash scripts/ci-toolchain.sh
 
+      - name: Restore cargo cache
+        id: cargo-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-voice-cargo-${{ hashFiles('utils/voice/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-voice-cargo-
+
+      - name: Restore targets
+        uses: ./.github/actions/target-cache
+        with:
+          mode: restore
+          name: voice-speech-${{ matrix.platform }}
+          target: utils/voice/target
+          lock: utils/voice/Cargo.lock
+          layout: voice
+
+      - name: Build tests
+        id: build
+        shell: bash
+        working-directory: utils/voice
+        run: |
+          : > "$RUNNER_TEMP/build.json"
+          cargo test --locked -p voice-qwen --test fallback --test engine --no-run --message-format=json-render-diagnostics >> "$RUNNER_TEMP/build.json"
+
+      - name: Stamp
+        if: always()
+        shell: bash
+        env:
+          BUILD: ${{ steps.build.outcome }}
+        run: bash scripts/ci-mtime.sh stamp "$BUILD"
+
       - name: Speak
         shell: bash
         working-directory: utils/voice
@@ -76,6 +120,16 @@ jobs:
           SCD_QWEN_TALKER: ${{ github.workspace }}/models/qwen-loli/qwen-talker-1.7b-loli-Q4_K_M.gguf
           SCD_QWEN_CODEC: ${{ github.workspace }}/models/qwen-codec/qwen-tokenizer-12hz-Q8_0.gguf
         run: |
-          cargo test -p voice-qwen --test fallback
-          cargo test -p voice-qwen --test engine -- --nocapture --test-threads 1 2>&1 | tee speak.log
+          cargo test --locked -p voice-qwen --test fallback
+          cargo test --locked -p voice-qwen --test engine -- --nocapture --test-threads 1 2>&1 | tee speak.log
           grep -oE '(starts on|runs on|speech engine left) .*' speak.log >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Save targets
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.build.outcome == 'success' }}
+        uses: ./.github/actions/target-cache
+        with:
+          mode: save
+          name: voice-speech-${{ matrix.platform }}
+          target: utils/voice/target
+          lock: utils/voice/Cargo.lock
+          layout: voice

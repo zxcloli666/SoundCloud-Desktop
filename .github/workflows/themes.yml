@@ -27,7 +27,7 @@ jobs:
           mode: restore
           name: ci-linux
       - name: Build theme validator
-        run: cargo build -p scd-themes --bin scd-themes-validate --locked
+        run: cargo build -p scd-themes --bin scd-themes-validate --offline
       - name: Fetch themes-dist
         run: |
           code=0
@@ -90,7 +90,7 @@ jobs:
             echo "::warning::the ui did not build, no previews"
             exit 0
           fi
-          if ! cargo build -p scd-themes --bin scd-themes-validate -p scd-host --example preview --locked; then
+          if ! cargo build -p scd-themes --bin scd-themes-validate -p scd-host --example preview --offline; then
             echo "::warning::the preview host did not build, no previews"
             exit 0
           fi
@@ -125,7 +125,7 @@ jobs:
           mode: restore
           name: ci-linux
       - name: Build theme validator
-        run: cargo build -p scd-themes --bin scd-themes-validate --locked
+        run: cargo build -p scd-themes --bin scd-themes-validate --offline
       - name: Fetch themes-dist
         run: |
           code=0

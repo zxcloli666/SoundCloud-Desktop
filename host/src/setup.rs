@@ -43,6 +43,7 @@ pub struct DiagSetup {
 }
 
 pub struct Setup {
+    pub version: String,
     pub data_dir: PathBuf,
     pub local_data_dir: PathBuf,
     pub cache_dir: PathBuf,
@@ -254,6 +255,7 @@ impl Setup {
                 .with_reset_dirs(chat_reset_dirs(&chat.dir));
         let tray = TrayConfig::disabled().with_data_dir(data_dir.clone());
         Self {
+            version: env!("CARGO_PKG_VERSION").to_owned(),
             data_dir,
             local_data_dir,
             cache_dir,
