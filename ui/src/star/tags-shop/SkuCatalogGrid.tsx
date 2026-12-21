@@ -1,15 +1,15 @@
-import { memo, useMemo, useState } from 'react';
-import type { PayMethod, ShopTagSku, TagSaleMode } from '../../core/gen/rpc';
-import { useLang, useT } from '../../i18n';
-import { CustomTagPill } from '../../tags/UserTagBadge';
-import { CheckIcon } from '../../ui';
-import { formatCatalogPrice, formatTimeLeft, rarityLabelKey, saleModeLabelKey } from './format';
+import { memo, useCallback, useRef } from 'react';
+import type { PayMethod, ShopTagSku } from '../../core/gen/rpc';
+import { useT } from '../../i18n';
+import { CatalogControls } from './CatalogControls';
+import { ExclusiveShelf } from './ExclusiveShelf';
+import { SkuTile } from './SkuTile';
+import { useCatalogState } from './useCatalogState';
+import { useFlipRestack } from './useFlipRestack';
 import { useShopNow } from './useShopNow';
 import './tags-shop-catalog.css';
-
-type FilterMode = 'all' | TagSaleMode;
-
-const MODES: ReadonlyArray<TagSaleMode> = ['permanent', 'rotating', 'limited', 'case_only'];
+import './tags-shop-controls.css';
+import './tags-shop-shelves.css';
 
 export const SkuCatalogGrid = memo(function SkuCatalogGrid({
   skus,
@@ -23,113 +23,112 @@ export const SkuCatalogGrid = memo(function SkuCatalogGrid({
   onFocusCases: () => void;
 }) {
   const t = useT();
-  const lang = useLang();
-  const [filter, setFilter] = useState<FilterMode>('all');
-  const hasCountdown = useMemo(() => skus.some((sku) => sku.ends_at != null), [skus]);
-  const nowMs = useShopNow(hasCountdown);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const captureRef = useRef<() => void>(() => {});
+  const capture = useCallback(() => captureRef.current(), []);
+  const state = useCatalogState(skus, methods, capture);
+  captureRef.current = useFlipRestack(stageRef, state.flipKey);
+  const nowMs = useShopNow(state.hasCountdown);
 
-  const presentModes = useMemo(
-    () => MODES.filter((mode) => skus.some((sku) => sku.sale_mode === mode)),
-    [skus],
-  );
-
-  const visible = useMemo(
-    () => (filter === 'all' ? skus : skus.filter((sku) => sku.sale_mode === filter)),
-    [filter, skus],
-  );
+  const gridClass =
+    state.prefs.density === 'compact' ? 'ts-sku-grid ts-sku-grid--compact' : 'ts-sku-grid';
 
   return (
     <section className="ts-block" data-ui="tag-shop-catalog">
-      <div className="ts-block__head">
-        <h2 className="ts-block__title">{t('shopCatalogTitle')}</h2>
-        {presentModes.length > 1 && (
-          <div className="ts-seg">
-            <button
-              type="button"
-              className={filter === 'all' ? 'ts-seg__btn is-active' : 'ts-seg__btn'}
-              onClick={() => setFilter('all')}
-            >
-              {t('shopFilterAll')}
+      <CatalogControls
+        prefs={state.prefs}
+        query={state.query}
+        currency={state.currency}
+        totalCount={skus.length}
+        visibleCount={state.sortedVisible.length}
+        hasBothGroups={state.hasBothGroups}
+        hasTimed={state.hasCountdown}
+        hasUnavailable={state.hasUnavailable}
+        presentModes={state.presentModes}
+        rarityCounts={state.rarityCounts}
+        pricePresets={state.pricePresets}
+        activeCount={state.activeCount}
+        onLayoutChange={state.onLayoutChange}
+        onSortChange={state.onSortChange}
+        onToggleRarity={state.onToggleRarity}
+        onSaleModeChange={state.onSaleModeChange}
+        onPriceChange={state.onPriceChange}
+        onToggleHideOwned={state.onToggleHideOwned}
+        onToggleOnlyAvailable={state.onToggleOnlyAvailable}
+        onToggleDensity={state.onToggleDensity}
+        onQueryChange={state.onQueryChange}
+        onReset={state.onReset}
+      />
+
+      <div ref={stageRef} className="ts-cat-stage" data-layout={state.effectiveLayout}>
+        {skus.length === 0 ? (
+          <div className="ts-empty-note">{t('shopEmptyCatalog')}</div>
+        ) : state.sortedVisible.length === 0 ? (
+          <div className="ts-empty-filter">
+            <span>{t('shopNoMatches')}</span>
+            <button type="button" className="ts-btn ts-btn--ghost" onClick={state.onReset}>
+              {t('shopFilterReset')}
             </button>
-            {presentModes.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={filter === mode ? 'ts-seg__btn is-active' : 'ts-seg__btn'}
-                onClick={() => setFilter(mode)}
-              >
-                {t(saleModeLabelKey(mode))}
-              </button>
+          </div>
+        ) : state.effectiveLayout === 'merged' ? (
+          <div className={gridClass} data-ui="tag-shop-merged-grid">
+            {state.sortedVisible.map((sku) => (
+              <SkuTile
+                key={sku.id}
+                sku={sku}
+                methods={methods}
+                nowMs={nowMs}
+                density={state.prefs.density}
+                showExclusiveMark
+                onBuy={onBuy}
+                onFocusCases={onFocusCases}
+              />
             ))}
           </div>
+        ) : (
+          <>
+            {state.exclusive.length > 0 && (
+              <ExclusiveShelf
+                skus={state.exclusive}
+                methods={methods}
+                nowMs={nowMs}
+                density={state.prefs.density}
+                expanded={state.exclExpanded || state.exclusiveOnlyFilter}
+                folded={state.exclFolded && !state.exclusiveOnlyFilter}
+                onToggleExpand={state.onToggleExclExpand}
+                onToggleFold={state.onToggleExclFold}
+                onBuy={onBuy}
+                onFocusCases={onFocusCases}
+              />
+            )}
+
+            {state.regular.length > 0 && (
+              <div className="ts-main-shelf" data-ui="tag-shop-regular-shelf">
+                {state.exclusive.length > 0 && (
+                  <div className="ts-main-shelf__head">
+                    <span className="ts-main-shelf__title">{t('shopFilterPermanent')}</span>
+                    <span className="ts-block__badge">{state.regular.length}</span>
+                  </div>
+                )}
+                <div className={gridClass}>
+                  {state.regular.map((sku) => (
+                    <SkuTile
+                      key={sku.id}
+                      sku={sku}
+                      methods={methods}
+                      nowMs={nowMs}
+                      density={state.prefs.density}
+                      showExclusiveMark={false}
+                      onBuy={onBuy}
+                      onFocusCases={onFocusCases}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
-
-      {visible.length === 0 ? (
-        <div className="ts-empty-note">{t('shopEmptyCatalog')}</div>
-      ) : (
-        <div className="ts-sku-grid">
-          {visible.map((sku) => {
-            const timeLeft = formatTimeLeft(sku.ends_at, lang, nowMs);
-            const priceLabel = formatCatalogPrice(sku, methods);
-            const soldOut =
-              sku.stock_limit != null && sku.remaining_stock != null && sku.remaining_stock <= 0;
-            const metaParts: string[] = [];
-            if (timeLeft) metaParts.push(timeLeft);
-            if (sku.stock_limit != null && sku.remaining_stock != null) {
-              metaParts.push(`${sku.remaining_stock}/${sku.stock_limit}`);
-            }
-
-            return (
-              <article key={sku.id} className={`ts-tile ts-tile--${sku.rarity}`}>
-                <div className="ts-tile__top">
-                  <span className="ts-rarity-dot">{t(rarityLabelKey(sku.rarity))}</span>
-                  {metaParts.length > 0 && (
-                    <span className="ts-meta-line">{metaParts.join(' · ')}</span>
-                  )}
-                </div>
-
-                <div className="ts-tile__stage">
-                  <CustomTagPill label={sku.label} gradient={sku.gradient} style={sku.style} />
-                </div>
-
-                <div className="ts-tile__foot">
-                  {sku.owned ? (
-                    <span className="ts-owned">
-                      <CheckIcon size={12} />
-                      <span>{t('shopOwned')}</span>
-                    </span>
-                  ) : sku.sale_mode === 'case_only' ? (
-                    <button
-                      type="button"
-                      className="ts-btn ts-btn--ghost ts-btn--full"
-                      onClick={onFocusCases}
-                    >
-                      {t('shopCaseOnlyBtn')}
-                    </button>
-                  ) : (
-                    <>
-                      <span className="ts-price">{priceLabel}</span>
-                      <button
-                        type="button"
-                        className="ts-btn ts-btn--primary"
-                        disabled={!sku.available || soldOut}
-                        onClick={() => onBuy(sku)}
-                      >
-                        {soldOut
-                          ? t('shopSoldOut')
-                          : sku.available
-                            ? t('shopBuy')
-                            : t('shopUnavailable')}
-                      </button>
-                    </>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
     </section>
   );
 });

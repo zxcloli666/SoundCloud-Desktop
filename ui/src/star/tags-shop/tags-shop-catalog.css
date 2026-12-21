@@ -101,6 +101,11 @@
   gap: 10px;
 }
 
+.ts-sku-grid--compact {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
+}
+
 .ts-tile {
   --r-dot: rgb(var(--ink) / 0.35);
   --r-glow: rgb(var(--ink) / 0.04);
@@ -114,7 +119,14 @@
     radial-gradient(100% 75% at 50% 0%, var(--r-glow), transparent 72%), rgb(var(--surface));
   transition:
     transform 0.2s var(--ease-apple),
-    border-color 0.2s var(--ease-apple);
+    border-color 0.2s var(--ease-apple),
+    box-shadow 0.2s var(--ease-apple);
+}
+
+.ts-tile--compact {
+  gap: 7px;
+  padding: 10px;
+  border-radius: 14px;
 }
 
 .ts-tile:hover {
@@ -134,8 +146,12 @@
 
 .ts-tile--legendary {
   --r-dot: #fbbf24;
-  --r-glow: rgba(251, 191, 36, 0.15);
-  border-color: rgba(251, 191, 36, 0.2);
+  --r-glow: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.24);
+}
+
+.ts-tile--exclusive {
+  box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.26);
 }
 
 .ts-tile__top {
@@ -145,13 +161,35 @@
   gap: 6px;
   font-size: 10.5px;
   font-weight: 600;
-  color: rgb(var(--ink) / 0.48);
+  color: rgb(var(--ink) / 0.5);
+}
+
+.ts-tile__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ts-time-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.13);
+  color: #fbbf24;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .ts-rarity-dot {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
 }
 
 .ts-rarity-dot::before {
@@ -169,6 +207,11 @@
   justify-content: center;
   min-height: 54px;
   padding: 6px 4px;
+}
+
+.ts-tile--compact .ts-tile__stage {
+  min-height: 42px;
+  padding: 4px 2px;
 }
 
 .ts-tile__stage .sc-tag {
@@ -191,4 +234,13 @@
 [data-scheme="white"] .ts-tile,
 [data-scheme="white"] .ts-crate {
   border-color: rgb(var(--ink) / 0.14);
+}
+
+[data-scheme="white"] .ts-tile--legendary {
+  border-color: rgba(217, 119, 6, 0.34);
+}
+
+[data-scheme="white"] .ts-time-pill {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.14);
 }
