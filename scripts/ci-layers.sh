@@ -182,7 +182,7 @@ do_restore() {
     fetch_manifest "$l" "$work/$l" &
     pids+=($!)
   done
-  for p in "${pids[@]}"; do wait "$p" || true; done
+  for p in ${pids[@]+"${pids[@]}"}; do wait "$p" || true; done
 
   for l in $layers; do
     [ -s "$work/$l.meta" ] && found=true
@@ -238,7 +238,7 @@ do_restore() {
     done < <(jq -r '.layers[].digest' "$work/$l.manifest.json" | tr -d '\r')
   done
 
-  for p in "${dl_pids[@]}"; do
+  for p in ${dl_pids[@]+"${dl_pids[@]}"}; do
     wait "$p" || failed=1
   done
   if [ -n "$deps_pid" ]; then
@@ -506,7 +506,7 @@ save_crate_layer() {
     fi
   done < <(awk -F'\t' -v l="$layer" '$1 == l' "$build_tsv")
 
-  for p in "${pids[@]}"; do wait "$p"; done
+  for p in ${pids[@]+"${pids[@]}"}; do wait "$p"; done
 
   if [ "$rebuilt_cnt" -eq 0 ] && oras manifest fetch "$REPO:$exact" >/dev/null 2>&1; then
     echo "layer $layer ($exact): $reused_cnt fresh, 0 rebuilt, up to date"
@@ -524,7 +524,7 @@ save_crate_layer() {
   fi
 
   local layers_json
-  layers_json=$(cat "$ddir"/*.json 2>/dev/null | jq -s 'sort_by(.annotations["sc.crate"])')
+  layers_json=$(find "$ddir" -maxdepth 1 -name '*.json' -exec cat {} + | jq -s 'sort_by(.annotations["sc.crate"])')
   [ -n "$layers_json" ] && [ "$layers_json" != "[]" ] || { echo "layer $layer empty, skipped"; return 0; }
 
   jq -n \
@@ -561,8 +561,8 @@ save_crate_layer() {
         pids=("${pids[@]:1}")
       fi
     done < <(awk -F'\t' -v l="$layer" '$1 == l' "$build_tsv")
-    for p in "${pids[@]}"; do wait "$p"; done
-    layers_json=$(cat "$ddir"/*.json | jq -s 'sort_by(.annotations["sc.crate"])')
+    for p in ${pids[@]+"${pids[@]}"}; do wait "$p"; done
+    layers_json=$(find "$ddir" -maxdepth 1 -name '*.json' -exec cat {} + | jq -s 'sort_by(.annotations["sc.crate"])')
     jq -n \
       --arg mt "$OCI_MANIFEST_MT" \
       --arg cfg_digest "$EMPTY_CFG_DIGEST" \
