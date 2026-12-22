@@ -127,6 +127,7 @@ export const settingsAppearanceKo = {
   apPlayerVolume: '볼륨',
   apPlayerSound: '사운드',
   apPlayerTogether: '함께 듣기',
+  apHomeActivity: '지금 듣는 중',
   apHomeShelf: '선반',
   apHomeRecommended: '나를 위한 추천',
   apReleasesTitle: '새 릴리스',

@@ -128,6 +128,7 @@ export const settingsAppearanceTr = {
   apPlayerVolume: 'Ses',
   apPlayerSound: 'Ses',
   apPlayerTogether: 'Birlikte dinle',
+  apHomeActivity: 'Şimdi dinleniyor',
   apHomeShelf: 'Raf',
   apHomeRecommended: 'Sizin İçin Önerilenler',
   apReleasesTitle: 'Yeni çıkışlar',

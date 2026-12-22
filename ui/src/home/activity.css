@@ -128,6 +128,9 @@
 
 .hm-act-card__avatar-btn {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 28px;
   height: 28px;
   border-radius: 999px;
@@ -189,6 +192,13 @@
   object-fit: cover;
   background: rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
+}
+
+.hm-act-card__cover--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(var(--ink) / 0.35);
 }
 
 .hm-act-card__track-meta {

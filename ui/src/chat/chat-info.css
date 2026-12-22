@@ -144,6 +144,11 @@
 
 .ch-info__invite-copy {
   flex: 1;
+  min-width: 0;
+}
+
+.ch-info__sec > .ch-btn {
+  width: 100%;
 }
 
 .ch-info__tabs {

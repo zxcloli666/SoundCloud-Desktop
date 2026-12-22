@@ -92,6 +92,7 @@
 .ch-hover-acts {
   position: relative;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 2px;
   opacity: 0;

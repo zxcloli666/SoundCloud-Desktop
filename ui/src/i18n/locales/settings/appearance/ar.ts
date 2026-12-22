@@ -127,6 +127,7 @@ export const settingsAppearanceAr = {
   apPlayerVolume: 'الصوت',
   apPlayerSound: 'تأثيرات الصوت',
   apPlayerTogether: 'الاستماع معاً',
+  apHomeActivity: 'يستمعون الآن',
   apHomeShelf: 'الرف',
   apHomeRecommended: 'مقترح لك',
   apReleasesTitle: 'إصدارات جديدة',

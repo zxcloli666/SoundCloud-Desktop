@@ -127,6 +127,7 @@ export const settingsAppearanceEn = {
   apPlayerVolume: 'Volume',
   apPlayerSound: 'Sound',
   apPlayerTogether: 'Listen together',
+  apHomeActivity: 'Listening now',
   apHomeShelf: 'Shelf',
   apHomeRecommended: 'Recommended For You',
   apReleasesTitle: 'New releases',

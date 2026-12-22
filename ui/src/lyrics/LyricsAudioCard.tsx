@@ -44,6 +44,7 @@ export const LyricsAudioCard = memo(function LyricsAudioCard({
 }) {
   const t = useT();
   const volLabelRef = useRef<HTMLSpanElement | null>(null);
+  const rateLabelRef = useRef<HTMLButtonElement | null>(null);
   const rate = useSlice('player.now', (n) => n?.rate ?? 1);
   const volume = useSlice('player.now', (n) => n?.volume ?? 100);
   const isDefaultRate = Math.abs(rate - 1) < 0.005;
@@ -55,10 +56,21 @@ export const LyricsAudioCard = memo(function LyricsAudioCard({
     }
   }, []);
 
+  const paintRate = useCallback((r: number) => {
+    const text = formatRate(r);
+    if (rateLabelRef.current && rateLabelRef.current.textContent !== text) {
+      rateLabelRef.current.textContent = text;
+    }
+  }, []);
+
   useEffect(() => {
     paintVol(readVolume());
-    return subscribeNow(() => paintVol(readVolume()));
-  }, [paintVol]);
+    paintRate(readRate());
+    return subscribeNow(() => {
+      paintVol(readVolume());
+      paintRate(readRate());
+    });
+  }, [paintRate, paintVol]);
 
   const onVolumeChange = useCallback(
     (next: number) => {
@@ -68,10 +80,14 @@ export const LyricsAudioCard = memo(function LyricsAudioCard({
     [paintVol],
   );
 
-  const onRateChange = useCallback((next: number) => {
-    const snapped = Math.round(next / RATE_STEP) * RATE_STEP;
-    void rpc('player.set_rate', { rate: Number(snapped.toFixed(2)) }).catch(() => {});
-  }, []);
+  const onRateChange = useCallback(
+    (next: number) => {
+      const snapped = Number((Math.round(next / RATE_STEP) * RATE_STEP).toFixed(2));
+      paintRate(snapped);
+      void rpc('player.set_rate', { rate: snapped }).catch(() => {});
+    },
+    [paintRate],
+  );
 
   const tickLeft = `${((1 - RATE_MIN) / (RATE_MAX - RATE_MIN)) * 100}%`;
 
@@ -113,6 +129,7 @@ export const LyricsAudioCard = memo(function LyricsAudioCard({
         <div className="ly-audio__rate-head">
           <span className="ly-audio__rate-label">{t('lyPlaybackSpeed')}</span>
           <button
+            ref={rateLabelRef}
             type="button"
             className={isDefaultRate ? 'ly-audio__rate-val' : 'ly-audio__rate-val is-custom'}
             title={isDefaultRate ? t('lyPlaybackSpeed') : t('lyPlaybackSpeedReset')}
@@ -131,8 +148,10 @@ export const LyricsAudioCard = memo(function LyricsAudioCard({
           max={RATE_MAX}
           step={RATE_STEP}
           snapPoints={RATE_SNAPS}
+          snapRadius={0.03}
           ariaLabel={t('lyPlaybackSpeed')}
           title={t('lyPlaybackSpeedReset')}
+          dataUi="playback-rate"
           formatTip={null}
           onChange={onRateChange}
           onDoubleClick={() => void rpc('player.reset_rate').catch(() => {})}
