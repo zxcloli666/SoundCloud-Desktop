@@ -20,9 +20,9 @@ export function loadMiniPlayerExtras(dir, at, names) {
   }
   const report = validateMiniPlayerDir(dir);
   return {
-    miniPlayer: report.miniPlayer,
-    miniPreview: report.miniPreview,
-    miniPreviewGame: report.miniPreviewGame,
+    miniPlayer: report.mini_player ?? report.miniPlayer,
+    miniPreview: report.mini_preview ?? report.miniPreview,
+    miniPreviewGame: report.mini_preview_game ?? report.miniPreviewGame,
     usedAssets: report.assets ?? [],
     errors: (report.errors ?? []).map((msg) => `${at}/${msg}`),
     warnings: (report.warnings ?? []).map((msg) => `${at}/${msg}`),

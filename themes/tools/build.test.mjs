@@ -272,9 +272,9 @@ test('build publishes mini-player.json and mini previews, and 9.1.0 parses the i
 
   const parsedNew = parseIndex(built.index, '9.2.0');
   assert.equal(parsedNew.themes.length, 1);
-  assert.equal(parsedNew.themes[0].miniPlayer.path, 'mini-player.json');
-  assert.equal(parsedNew.themes[0].miniPreview.path, 'mini-preview.png');
-  assert.equal(parsedNew.themes[0].miniPreviewGame.path, 'mini-preview-game.png');
+  assert.equal(parsedNew.themes[0].mini_player.path, 'mini-player.json');
+  assert.equal(parsedNew.themes[0].mini_preview.path, 'mini-preview.png');
+  assert.equal(parsedNew.themes[0].mini_preview_game.path, 'mini-preview-game.png');
 
   const legacyView = {
     ...built.index,
