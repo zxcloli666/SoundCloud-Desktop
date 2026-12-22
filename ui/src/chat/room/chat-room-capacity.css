@@ -22,7 +22,7 @@
 }
 
 .ch-rm-cap__num.is-warn {
-  color: #fde68a;
+  color: rgb(var(--warn));
 }
 
 .ch-rm-cap__mod-star {
@@ -60,7 +60,7 @@
 }
 
 .ch-rm-seat.is-over {
-  background: #fcd34d;
+  background: rgb(var(--warn));
 }
 
 .ch-rm-seat.is-free {
@@ -86,11 +86,11 @@
   align-items: center;
   gap: 6px;
   border-radius: 8px;
-  background: rgb(252 211 77 / 0.12);
+  background: rgb(var(--warn) / 0.12);
   padding: 6px 8px;
   font-size: 11px;
   font-weight: 600;
-  color: #fde68a;
+  color: rgb(var(--warn));
 }
 
 .ch-rm-cap__paused-sub {

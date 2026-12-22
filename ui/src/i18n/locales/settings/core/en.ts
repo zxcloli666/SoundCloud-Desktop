@@ -183,4 +183,10 @@ export const settingsCoreEn = {
     'Show listener comments on the track waveform and pop them up as the playhead passes',
   stAudioDevice: 'Audio output',
   stAudioDeviceDefault: 'System default',
+  stPlayerSeekStyle: 'Player seek bar',
+  stPlayerSeekStyleDesc: 'Track waveform by default, or a plain bar',
+  stPlayerSeekWaveform: 'Waveform',
+  stPlayerSeekBar: 'Bar',
+  stShareListeningActivity: 'Show my activity',
+  stShareListeningActivityDesc: 'Other users see what you play in Listening now',
 } as const;

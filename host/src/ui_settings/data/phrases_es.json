@@ -1487,28 +1487,37 @@
   "settings.themesAutoUpdate": [
     "actualizar temas automáticamente",
     "temas al día",
-    "instalar actualizaciones de temas"
+    "instalar actualizaciones de temas",
+    "autoactualizar temas",
+    "revisión de temas"
   ],
   "settings.sound": [
     "ajustes de sonido",
     "calidad y volumen",
     "cómo suena",
-    "procesado de audio"
+    "procesado de audio",
+    "audio y ecualizador"
   ],
   "settings.lyricsAndComments": [
     "ajustes de letras",
     "letra y comentarios",
-    "comentarios en la pista"
+    "comentarios en la pista",
+    "letras sincronizadas",
+    "comentarios en onda"
   ],
   "settings.cacheLikes": [
     "descargar todos los me gusta",
     "likes sin conexión",
-    "guardar favoritos"
+    "guardar favoritos",
+    "caché de likes",
+    "precachear me gusta"
   ],
   "settings.cacheLimits": [
     "límite de caché",
     "tamaño máximo de caché",
-    "cuánto disco usar"
+    "cuánto disco usar",
+    "espacio de caché",
+    "borrar límite caché"
   ],
   "settings.miniPlayerMode": [
     "modo juego",
@@ -1520,11 +1529,16 @@
   "settings.miniPlayerGameLook": [
     "minirreproductor compacto",
     "minirreproductor completo en juego",
-    "tamaño del overlay"
+    "tamaño del overlay",
+    "aspecto modo juego",
+    "vista compacta mini"
   ],
   "settings.miniPlayerGameAnimations": [
     "pausar animaciones en modo juego",
-    "cpu modo juego"
+    "cpu modo juego",
+    "animaciones overlay",
+    "quitar animaciones juego",
+    "rendimiento mini juego"
   ],
   "voice.mode.title": [
     "modo de voz",
@@ -1549,5 +1563,28 @@
     "ollama lm studio",
     "openrouter",
     "url base propia"
+  ],
+  "settings.playerSeekStyle": [
+    "barra de progreso",
+    "onda de audio",
+    "barra simple",
+    "estilo de línea de tiempo",
+    "barra del reproductor",
+    "barra como v8"
+  ],
+  "settings.shareListeningActivity": [
+    "mostrar mi actividad",
+    "escuchando ahora",
+    "ocultar mi actividad",
+    "compartir lo que escucho",
+    "estado de escucha",
+    "privacidad de actividad"
+  ],
+  "settings.appIcon": [
+    "icono de la app",
+    "cambiar icono",
+    "icono de escritorio",
+    "icono personalizado",
+    "logo de la app"
   ]
 }

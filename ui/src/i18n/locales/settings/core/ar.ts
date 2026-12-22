@@ -180,4 +180,10 @@ export const settingsCoreAr = {
   stFloatingCommentsDesc: 'عرض تعليقات المستمعين على موجة المقطع وإظهارها عند مرور مؤشر التشغيل',
   stAudioDevice: 'مخرج الصوت',
   stAudioDeviceDefault: 'افتراضي النظام',
+  stPlayerSeekStyle: 'شريط التقديم في المشغل',
+  stPlayerSeekStyleDesc: 'موجة المقطع افتراضيا أو شريط بسيط',
+  stPlayerSeekWaveform: 'موجة',
+  stPlayerSeekBar: 'شريط',
+  stShareListeningActivity: 'إظهار نشاطي',
+  stShareListeningActivityDesc: 'يرى الآخرون ما تستمع إليه في "يستمعون الآن"',
 } as const;

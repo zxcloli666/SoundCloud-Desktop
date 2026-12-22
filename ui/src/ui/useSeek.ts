@@ -12,9 +12,16 @@ import * as socket from '../core/socket';
 import * as store from '../core/store';
 import { isPageVisible, useVisibleRaf } from '../core/visibility';
 import { extrapolatePosition } from './clock';
-import { clampPos, paintSeek, ratioFromClientX } from './seekPaint';
+import { clampPos, createSeekPaintCache, paintSeek, ratioFromClientX } from './seekPaint';
 
 const WHEEL_COMMIT_MS = 180;
+const PENDING_SEEK_MS = 500;
+
+type PendingSeek = {
+  pos: number;
+  setAtMs: number;
+  clockAtMs: number;
+};
 
 export type SeekControllerArgs = {
   clock: PlayerClock | undefined;
@@ -49,6 +56,8 @@ export function useSeekController({
     tipDelta: null as HTMLSpanElement | null,
   });
 
+  const paintCacheRef = useRef(createSeekPaintCache());
+
   const stateRef = useRef({
     clock: liveClock ? (store.get('player.clock') as PlayerClock | undefined) : clock,
     deckDuration: liveClock
@@ -59,6 +68,7 @@ export function useSeekController({
     dragPos: null as number | null,
     wheelPos: null as number | null,
     wheelTimer: null as ReturnType<typeof setTimeout> | null,
+    pendingSeek: null as PendingSeek | null,
     hoverRatio: null as number | null,
     showRemaining: false,
   });
@@ -77,6 +87,35 @@ export function useSeekController({
   stateRef.current.disabled = disabled;
   stateRef.current.showRemaining = showRemaining;
 
+  const resolvePendingSeek = useCallback((nowMs: number, dur: number): number | null => {
+    const s = stateRef.current;
+    const pending = s.pendingSeek;
+    if (!pending) return null;
+    if (nowMs - pending.setAtMs >= PENDING_SEEK_MS) {
+      s.pendingSeek = null;
+      return null;
+    }
+    const curClock = s.clock;
+    if (curClock && curClock.at !== pending.clockAtMs) {
+      const clockPos = extrapolatePosition(curClock, dur, nowMs);
+      if (Math.abs(clockPos - pending.pos) <= 1.5) {
+        s.pendingSeek = null;
+        return null;
+      }
+    }
+    return pending.pos;
+  }, []);
+
+  const commitSeek = (target: number) => {
+    const s = stateRef.current;
+    s.pendingSeek = {
+      pos: target,
+      setAtMs: Date.now(),
+      clockAtMs: s.clock?.at ?? 0,
+    };
+    onSeek(target);
+  };
+
   const paint = useCallback(
     (nowMs: number) => {
       const r = refs.current;
@@ -84,6 +123,7 @@ export function useSeekController({
       const dur =
         liveClock && s.deckDuration !== null && s.deckDuration > 0 ? s.deckDuration : s.durationSec;
       if (r.track) r.track.setAttribute('aria-valuemax', String(Math.round(dur)));
+      const overridePos = s.dragPos ?? s.wheelPos ?? resolvePendingSeek(nowMs, dur);
       paintSeek(
         {
           rootEl: r.root,
@@ -101,15 +141,16 @@ export function useSeekController({
         {
           clock: s.clock,
           durationSec: dur,
-          overridePos: s.dragPos ?? s.wheelPos,
+          overridePos,
           hoverRatio: s.hoverRatio,
           showRemaining: s.showRemaining,
           disabled: s.disabled,
           nowMs,
         },
+        paintCacheRef.current,
       );
     },
-    [liveClock],
+    [liveClock, resolvePendingSeek],
   );
 
   useEffect(() => {
@@ -193,7 +234,7 @@ export function useSeekController({
     if (refs.current.track?.hasPointerCapture(event.pointerId)) {
       refs.current.track.releasePointerCapture(event.pointerId);
     }
-    onSeek(clampPos(pos, effectiveDur()));
+    commitSeek(clampPos(pos, effectiveDur()));
     paint(Date.now());
   };
 
@@ -216,7 +257,7 @@ export function useSeekController({
       const target = s.wheelPos;
       s.wheelPos = null;
       s.wheelTimer = null;
-      if (target !== null) onSeek(target);
+      if (target !== null) commitSeek(target);
       setHover(null);
     }, WHEEL_COMMIT_MS);
   };
@@ -230,7 +271,8 @@ export function useSeekController({
     const step = event.shiftKey ? 15 : 5;
     const dir = event.key === 'ArrowRight' ? 1 : -1;
     const cur = extrapolatePosition(stateRef.current.clock, dur);
-    onSeek(clampPos(cur + dir * step, dur));
+    commitSeek(clampPos(cur + dir * step, dur));
+    paint(Date.now());
   };
 
   return {

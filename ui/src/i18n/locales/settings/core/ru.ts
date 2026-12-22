@@ -183,4 +183,11 @@ export const settingsCoreRu = {
     'Показывать комментарии слушателей на волне трека и всплывающие пилюли, когда до них доходит воспроизведение',
   stAudioDevice: 'Аудиовыход',
   stAudioDeviceDefault: 'Системный по умолчанию',
+  stPlayerSeekStyle: 'Полоса перемотки плеера',
+  stPlayerSeekStyleDesc: 'Волна трека по умолчанию или простая полоса как в v8',
+  stPlayerSeekWaveform: 'Волна',
+  stPlayerSeekBar: 'Полоса',
+  stShareListeningActivity: 'Показывать мою активность',
+  stShareListeningActivityDesc:
+    'Другие пользователи видят, что играет сейчас, в блоке "Сейчас слушают"',
 } as const;

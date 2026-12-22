@@ -1,36 +1,77 @@
 import { type CSSProperties, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { NickStyleView } from '../core/gen/rpc';
+import type { MessageKey } from '../i18n';
 import './nick-fonts.css';
 
 export interface PresetNickFont {
   id: string;
   label: string;
   family: string;
-  tag: string;
+  tagKey: MessageKey;
 }
 
 export const PRESET_NICK_FONTS: ReadonlyArray<PresetNickFont> = [
-  { id: 'unifraktur', label: 'Gothic', family: '"sc-nick-unifraktur", serif', tag: 'Готика' },
+  {
+    id: 'unifraktur',
+    label: 'Gothic',
+    family: '"sc-nick-unifraktur", serif',
+    tagKey: 'nickFontTagGothic',
+  },
   {
     id: 'rubik-glitch',
     label: 'Glitch',
     family: '"sc-nick-rubik-glitch", sans-serif',
-    tag: 'Глитч',
+    tagKey: 'nickFontTagGlitch',
   },
-  { id: 'rubik-wet', label: 'Wet Paint', family: '"sc-nick-rubik-wet", sans-serif', tag: 'Потёки' },
-  { id: 'press-start', label: '8-Bit', family: '"sc-nick-press-start", monospace', tag: 'Пиксель' },
-  { id: 'ruslan', label: 'Slavic', family: '"sc-nick-ruslan", serif', tag: 'Брутал' },
-  { id: 'syne', label: 'Syne Heavy', family: '"sc-nick-syne", sans-serif', tag: 'Широкий' },
-  { id: 'syncopate', label: 'Cyber', family: '"sc-nick-syncopate", sans-serif', tag: 'Кибер' },
+  {
+    id: 'rubik-wet',
+    label: 'Wet Paint',
+    family: '"sc-nick-rubik-wet", sans-serif',
+    tagKey: 'nickFontTagWet',
+  },
+  {
+    id: 'press-start',
+    label: '8-Bit',
+    family: '"sc-nick-press-start", monospace',
+    tagKey: 'nickFontTagPixel',
+  },
+  {
+    id: 'ruslan',
+    label: 'Slavic',
+    family: '"sc-nick-ruslan", serif',
+    tagKey: 'nickFontTagBrutal',
+  },
+  {
+    id: 'syne',
+    label: 'Syne Heavy',
+    family: '"sc-nick-syne", sans-serif',
+    tagKey: 'nickFontTagWide',
+  },
+  {
+    id: 'syncopate',
+    label: 'Cyber',
+    family: '"sc-nick-syncopate", sans-serif',
+    tagKey: 'nickFontTagCyber',
+  },
   {
     id: 'space-grotesk',
     label: 'Techno',
     family: '"sc-nick-space-grotesk", sans-serif',
-    tag: 'Техно',
+    tagKey: 'nickFontTagTechno',
   },
-  { id: 'caveat', label: 'Marker', family: '"sc-nick-caveat", cursive', tag: 'Маркер' },
-  { id: 'comforter', label: 'Brush', family: '"sc-nick-comforter", cursive', tag: 'Кисть' },
+  {
+    id: 'caveat',
+    label: 'Marker',
+    family: '"sc-nick-caveat", cursive',
+    tagKey: 'nickFontTagMarker',
+  },
+  {
+    id: 'comforter',
+    label: 'Brush',
+    family: '"sc-nick-comforter", cursive',
+    tagKey: 'nickFontTagBrush',
+  },
 ];
 
 const pendingBatch = new Set<string>();

@@ -228,6 +228,7 @@ const TimelineInner = memo(
 
     const historyLocked = thread?.banner === 'history_locked';
     const headerSlot = useMemo(() => <HistorySlot locked={historyLocked} />, [historyLocked]);
+    const handleJumpBottom = useCallback(() => scrollToBottom(true), [scrollToBottom]);
 
     if (rows.length === 0) {
       return (
@@ -267,7 +268,7 @@ const TimelineInner = memo(
         <JumpButton
           visible={settled && (!atBottom || Boolean(thread?.more_after))}
           unread={unreadCount}
-          onClick={() => scrollToBottom(true)}
+          onClick={handleJumpBottom}
         />
       </div>
     );

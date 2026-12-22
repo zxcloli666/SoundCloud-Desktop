@@ -176,6 +176,19 @@
       "keys": []
     },
     {
+      "id": "settings.shareListeningActivity",
+      "kind": "row",
+      "category": "general",
+      "card": "settings.notifications",
+      "title": [
+        "settings.shareListeningActivity"
+      ],
+      "desc": [
+        "settings.shareListeningActivityDesc"
+      ],
+      "keys": []
+    },
+    {
       "id": "hotkeys.title",
       "kind": "card",
       "category": "general",
@@ -626,6 +639,22 @@
         "settings.coverAccentDesc"
       ],
       "keys": []
+    },
+    {
+      "id": "settings.playerSeekStyle",
+      "kind": "card",
+      "category": "appearance",
+      "card": "settings.playerSeekStyle",
+      "title": [
+        "settings.playerSeekStyle"
+      ],
+      "desc": [
+        "settings.playerSeekStyleDesc"
+      ],
+      "keys": [
+        "settings.playerSeekWaveform",
+        "settings.playerSeekBar"
+      ]
     },
     {
       "id": "settings.layoutTitle",
@@ -4020,7 +4049,13 @@
       "voice.mode.customDesc": "Fully local with Qwen on your GPU or your own OpenAI / Claude API",
       "voice.mode.qwen": "Local Qwen",
       "voice.mode.endpoint": "Custom endpoint",
-      "voice.mode.endpointDesc": "OpenAI or Claude compatible API endpoint with your own key"
+      "voice.mode.endpointDesc": "OpenAI or Claude compatible API endpoint with your own key",
+      "settings.playerSeekStyle": "Player seek bar",
+      "settings.playerSeekStyleDesc": "Track waveform by default, or a plain bar",
+      "settings.playerSeekWaveform": "Waveform",
+      "settings.playerSeekBar": "Bar",
+      "settings.shareListeningActivity": "Show my activity",
+      "settings.shareListeningActivityDesc": "Other users see what you play in Listening now"
     },
     "ru": {
       "auth.signOut": "Выйти",
@@ -5017,7 +5052,13 @@
       "voice.mode.customDesc": "Полностью на ПК с локальной Qwen или вашим OpenAI / Claude API",
       "voice.mode.qwen": "Локальный Qwen",
       "voice.mode.endpoint": "Свой эндпоинт",
-      "voice.mode.endpointDesc": "OpenAI или Claude совместимый API со своим ключом"
+      "voice.mode.endpointDesc": "OpenAI или Claude совместимый API со своим ключом",
+      "settings.playerSeekStyle": "Полоса перемотки плеера",
+      "settings.playerSeekStyleDesc": "Волна трека по умолчанию или простая полоса как в v8",
+      "settings.playerSeekWaveform": "Волна",
+      "settings.playerSeekBar": "Полоса",
+      "settings.shareListeningActivity": "Показывать мою активность",
+      "settings.shareListeningActivityDesc": "Другие пользователи видят, что играет сейчас, в блоке \"Сейчас слушают\""
     },
     "tr": {
       "auth.signOut": "Çıkış Yap",
@@ -6014,7 +6055,13 @@
       "voice.mode.customDesc": "Yerel Qwen veya kendi OpenAI / Claude API’n",
       "voice.mode.qwen": "Yerel Qwen",
       "voice.mode.endpoint": "Özel uç nokta",
-      "voice.mode.endpointDesc": "OpenAI veya Claude uyumlu API"
+      "voice.mode.endpointDesc": "OpenAI veya Claude uyumlu API",
+      "settings.playerSeekStyle": "Oynatıcı sarma çubuğu",
+      "settings.playerSeekStyleDesc": "Varsayılan olarak dalga formu veya sade çubuk",
+      "settings.playerSeekWaveform": "Dalga",
+      "settings.playerSeekBar": "Çubuk",
+      "settings.shareListeningActivity": "Etkinliğimi göster",
+      "settings.shareListeningActivityDesc": "Diğerleri \"Şimdi dinleniyor\" bölümünde ne çaldığını görür"
     },
     "ko": {
       "auth.signOut": "로그아웃",
@@ -7011,7 +7058,13 @@
       "voice.mode.customDesc": "로컬 Qwen 또는 개인 OpenAI / Claude API",
       "voice.mode.qwen": "로컬 Qwen",
       "voice.mode.endpoint": "직접 엔드포인트",
-      "voice.mode.endpointDesc": "OpenAI 또는 Claude 호환 API"
+      "voice.mode.endpointDesc": "OpenAI 또는 Claude 호환 API",
+      "settings.playerSeekStyle": "플레이어 탐색 막대",
+      "settings.playerSeekStyleDesc": "기본 파형 또는 단순한 막대",
+      "settings.playerSeekWaveform": "파형",
+      "settings.playerSeekBar": "막대",
+      "settings.shareListeningActivity": "내 활동 표시",
+      "settings.shareListeningActivityDesc": "다른 사용자가 \"지금 듣는 중\"에서 재생 중인 트랙을 봅니다"
     },
     "pt": {
       "auth.signOut": "Sair",
@@ -8008,7 +8061,13 @@
       "voice.mode.customDesc": "Qwen local na GPU ou API OpenAI / Claude",
       "voice.mode.qwen": "Qwen local",
       "voice.mode.endpoint": "Endpoint próprio",
-      "voice.mode.endpointDesc": "API compatível com OpenAI ou Claude"
+      "voice.mode.endpointDesc": "API compatível com OpenAI ou Claude",
+      "settings.playerSeekStyle": "Barra de progresso",
+      "settings.playerSeekStyleDesc": "Onda da faixa por padrão ou barra simples",
+      "settings.playerSeekWaveform": "Onda",
+      "settings.playerSeekBar": "Barra",
+      "settings.shareListeningActivity": "Mostrar minha atividade",
+      "settings.shareListeningActivityDesc": "Outros usuários veem o que você ouve em \"Ouvindo agora\""
     },
     "es": {
       "auth.signOut": "Cerrar sesión",
@@ -9005,7 +9064,13 @@
       "voice.mode.customDesc": "Qwen local en GPU o API OpenAI / Claude",
       "voice.mode.qwen": "Qwen local",
       "voice.mode.endpoint": "Endpoint propio",
-      "voice.mode.endpointDesc": "API compatible con OpenAI o Claude"
+      "voice.mode.endpointDesc": "API compatible con OpenAI o Claude",
+      "settings.playerSeekStyle": "Barra de progreso",
+      "settings.playerSeekStyleDesc": "Onda de la pista por defecto o barra simple",
+      "settings.playerSeekWaveform": "Onda",
+      "settings.playerSeekBar": "Barra",
+      "settings.shareListeningActivity": "Mostrar mi actividad",
+      "settings.shareListeningActivityDesc": "Otros usuarios ven lo que escuchas en \"Escuchando ahora\""
     },
     "fr": {
       "auth.signOut": "Se déconnecter",
@@ -10002,7 +10067,13 @@
       "voice.mode.customDesc": "Qwen local sur GPU ou API OpenAI / Claude",
       "voice.mode.qwen": "Qwen local",
       "voice.mode.endpoint": "Endpoint perso",
-      "voice.mode.endpointDesc": "API compatible OpenAI ou Claude"
+      "voice.mode.endpointDesc": "API compatible OpenAI ou Claude",
+      "settings.playerSeekStyle": "Barre de progression",
+      "settings.playerSeekStyleDesc": "Onde du morceau par défaut ou barre simple",
+      "settings.playerSeekWaveform": "Onde",
+      "settings.playerSeekBar": "Barre",
+      "settings.shareListeningActivity": "Afficher mon activité",
+      "settings.shareListeningActivityDesc": "Les autres voient ce que vous écoutez dans \"En écoute\""
     },
     "uk": {
       "auth.signOut": "Вийти",
@@ -10999,7 +11070,13 @@
       "voice.mode.customDesc": "Повністю на ПК з локальною Qwen або вашим OpenAI / Claude API",
       "voice.mode.qwen": "Локальний Qwen",
       "voice.mode.endpoint": "Свій ендпоінт",
-      "voice.mode.endpointDesc": "OpenAI або Claude сумісний API зі своїм ключем"
+      "voice.mode.endpointDesc": "OpenAI або Claude сумісний API зі своїм ключем",
+      "settings.playerSeekStyle": "Смужка перемотування плеєра",
+      "settings.playerSeekStyleDesc": "Хвиля треку за замовчуванням або проста смужка як у v8",
+      "settings.playerSeekWaveform": "Хвиля",
+      "settings.playerSeekBar": "Смужка",
+      "settings.shareListeningActivity": "Показувати мою активність",
+      "settings.shareListeningActivityDesc": "Інші користувачі бачать, що грає зараз, у блоці \"Зараз слухають\""
     },
     "de": {
       "auth.signOut": "Abmelden",
@@ -11996,7 +12073,13 @@
       "voice.mode.customDesc": "Komplett lokal mit Qwen auf deiner GPU oder eigener OpenAI- / Claude-API",
       "voice.mode.qwen": "Lokales Qwen",
       "voice.mode.endpoint": "Eigener Endpoint",
-      "voice.mode.endpointDesc": "OpenAI- oder Claude-kompatibler API-Endpoint mit eigenem Key"
+      "voice.mode.endpointDesc": "OpenAI- oder Claude-kompatibler API-Endpoint mit eigenem Key",
+      "settings.playerSeekStyle": "Fortschrittsbalken",
+      "settings.playerSeekStyleDesc": "Wellenform als Standard oder ein einfacher Balken",
+      "settings.playerSeekWaveform": "Wellenform",
+      "settings.playerSeekBar": "Balken",
+      "settings.shareListeningActivity": "Meine Aktivität zeigen",
+      "settings.shareListeningActivityDesc": "Andere sehen unter \"Gerade gehört\", was du abspielst"
     },
     "ar": {
       "auth.signOut": "تسجيل الخروج",
@@ -12993,7 +13076,13 @@
       "voice.mode.customDesc": "محلي بالكامل مع Qwen على بطاقة الرسوميات أو واجهة OpenAI / Claude الخاصة بك",
       "voice.mode.qwen": "Qwen محلي",
       "voice.mode.endpoint": "نقطة نهاية مخصصة",
-      "voice.mode.endpointDesc": "نقطة نهاية API متوافقة مع OpenAI أو Claude بمفتاحك الخاص"
+      "voice.mode.endpointDesc": "نقطة نهاية API متوافقة مع OpenAI أو Claude بمفتاحك الخاص",
+      "settings.playerSeekStyle": "شريط التقديم في المشغل",
+      "settings.playerSeekStyleDesc": "موجة المقطع افتراضيا أو شريط بسيط",
+      "settings.playerSeekWaveform": "موجة",
+      "settings.playerSeekBar": "شريط",
+      "settings.shareListeningActivity": "إظهار نشاطي",
+      "settings.shareListeningActivityDesc": "يرى الآخرون ما تستمع إليه في \"يستمعون الآن\""
     }
   }
 }

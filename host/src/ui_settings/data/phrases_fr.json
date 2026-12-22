@@ -1487,28 +1487,37 @@
   "settings.themesAutoUpdate": [
     "mettre à jour les thèmes automatiquement",
     "thèmes à jour",
-    "installer les mises à jour des thèmes"
+    "installer les mises à jour des thèmes",
+    "maj auto des thèmes",
+    "suivi des thèmes"
   ],
   "settings.sound": [
     "réglages du son",
     "qualité et volume",
     "comment ça sonne",
-    "traitement audio"
+    "traitement audio",
+    "audio et égaliseur"
   ],
   "settings.lyricsAndComments": [
     "réglages des paroles",
     "paroles et commentaires",
-    "commentaires sur le morceau"
+    "commentaires sur le morceau",
+    "paroles synchronisées",
+    "commentaires sur onde"
   ],
   "settings.cacheLikes": [
     "télécharger tous les likes",
     "likes hors ligne",
-    "enregistrer mes favoris"
+    "enregistrer mes favoris",
+    "cache des likes",
+    "précharger les favoris"
   ],
   "settings.cacheLimits": [
     "limite du cache",
     "taille max du cache",
-    "combien d'espace utiliser"
+    "combien d'espace utiliser",
+    "espace disque cache",
+    "plafond de stockage"
   ],
   "settings.miniPlayerMode": [
     "mode jeu",
@@ -1520,11 +1529,16 @@
   "settings.miniPlayerGameLook": [
     "mini lecteur compact",
     "mini lecteur complet en mode jeu",
-    "taille de l'overlay"
+    "taille de l'overlay",
+    "apparence mode jeu",
+    "vue compacte mini"
   ],
   "settings.miniPlayerGameAnimations": [
     "mettre en pause les animations en mode jeu",
-    "cpu mode jeu"
+    "cpu mode jeu",
+    "animations overlay",
+    "désactiver effets jeu",
+    "fluide en jeu"
   ],
   "voice.mode.title": [
     "mode vocal",
@@ -1549,5 +1563,28 @@
     "ollama lm studio",
     "openrouter",
     "url personnalisee"
+  ],
+  "settings.playerSeekStyle": [
+    "barre de progression",
+    "onde du morceau",
+    "barre simple",
+    "style de timeline",
+    "barre de lecture",
+    "barre comme v8"
+  ],
+  "settings.shareListeningActivity": [
+    "afficher mon activité",
+    "en écoute",
+    "masquer mon activité",
+    "partager ce que j'écoute",
+    "statut d'écoute",
+    "confidentialité activité"
+  ],
+  "settings.appIcon": [
+    "icône de l'app",
+    "changer l'icône",
+    "icône du dock",
+    "icône personnalisée",
+    "logo application"
   ]
 }

@@ -271,4 +271,7 @@ export const importTr = {
   upDescPlaceholder: 'Dinleyicilere bu parçadan bahsedin',
   upSharingPublic: 'Herkese açık',
   upSharingPrivate: 'Gizli',
+  syncMobileIpRestrictedTitle: 'SoundCloud eşitlemeyi geçici olarak kısıtladı',
+  syncMobileIpRestrictedSub:
+    'Ağınız için sınır devreye girdi. Daha sonra deneyin veya ağ/VPN değiştirin.',
 } as const;

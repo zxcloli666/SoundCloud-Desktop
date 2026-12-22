@@ -95,7 +95,7 @@
   margin: 0;
   font-size: clamp(32px, 5vw, 64px);
   font-weight: 900;
-  line-height: 0.92;
+  line-height: 1.14;
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
   color: rgb(var(--ink));

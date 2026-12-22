@@ -252,7 +252,7 @@ export const NickStyleEditor = memo(function NickStyleEditor({
                 <span className="nick-ed__font-sample" style={{ fontFamily: f.family }}>
                   {f.label}
                 </span>
-                <span className="nick-ed__font-tag">{f.tag}</span>
+                <span className="nick-ed__font-tag">{t(f.tagKey)}</span>
               </button>
             ))}
           </div>

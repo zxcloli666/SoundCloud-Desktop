@@ -86,11 +86,15 @@
   border: 2px dashed color-mix(in srgb, var(--color-accent) 62%, transparent);
   border-radius: 18px;
   background: rgb(var(--surface) / 0.78);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(var(--glass-blur-soft));
+}
+
+html[data-perf="light"] .ch-drop {
+  backdrop-filter: none;
 }
 
 .ch-drop.is-warn {
-  border-color: rgb(245 158 11 / 0.65);
+  border-color: rgb(var(--warn) / 0.65);
 }
 
 .ch-drop.is-closed {
@@ -152,8 +156,8 @@
   justify-content: center;
   border: 0;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.45);
-  color: #fff;
+  background: rgb(var(--shade) / 0.58);
+  color: var(--color-accent-contrast);
 }
 
 .ch-gav__pick {
@@ -168,7 +172,7 @@
 }
 
 .ch-gav__scrim.is-failed {
-  background: rgb(185 28 28 / 0.62);
+  background: rgb(var(--bad) / 0.62);
 }
 
 .ch-gav__act {
@@ -180,8 +184,8 @@
   justify-content: center;
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.2);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-accent-contrast) 20%, transparent);
+  color: var(--color-accent-contrast);
 }
 
 .ch-gav__cancel {
@@ -196,8 +200,8 @@
   justify-content: center;
   border: 0;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.72);
-  color: #fff;
+  background: rgb(var(--shade) / 0.72);
+  color: var(--color-accent-contrast);
 }
 
 .ch-gav__clear {

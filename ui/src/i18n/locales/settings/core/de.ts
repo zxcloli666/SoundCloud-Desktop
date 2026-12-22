@@ -187,4 +187,10 @@ export const settingsCoreDe = {
     'Zeigt Hörerkommentare auf der Wellenform und blendet sie beim Abspielen ein',
   stAudioDevice: 'Audioausgabe',
   stAudioDeviceDefault: 'Systemstandard',
+  stPlayerSeekStyle: 'Fortschrittsbalken',
+  stPlayerSeekStyleDesc: 'Wellenform als Standard oder ein einfacher Balken',
+  stPlayerSeekWaveform: 'Wellenform',
+  stPlayerSeekBar: 'Balken',
+  stShareListeningActivity: 'Meine Aktivität zeigen',
+  stShareListeningActivityDesc: 'Andere sehen unter "Gerade gehört", was du abspielst',
 } as const;

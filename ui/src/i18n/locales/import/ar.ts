@@ -265,4 +265,6 @@ export const importAr = {
   upDescPlaceholder: 'أخبر المستمعين عن هذا المقطع',
   upSharingPublic: 'عام',
   upSharingPrivate: 'خاص',
+  syncMobileIpRestrictedTitle: 'أوقف SoundCloud المزامنة مؤقتا لهذه الشبكة',
+  syncMobileIpRestrictedSub: 'تم تقييد شبكتك. حاول لاحقا أو غير الشبكة أو VPN.',
 } as const;

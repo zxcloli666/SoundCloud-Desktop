@@ -5,9 +5,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(0 0 0 / 0.56);
+  background: rgb(var(--shade) / calc(0.56 * var(--shade-alpha)));
   padding: 20px;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(var(--glass-blur-soft));
+}
+
+html[data-perf="light"] .ch-sto-modal-bg,
+html[data-perf="light"] .ch-sto-undo {
+  backdrop-filter: none;
 }
 
 .ch-sto-modal {
@@ -19,7 +24,7 @@
   border: 1px solid rgb(var(--ink) / 0.1);
   background: rgb(var(--surface-hi) / 0.96);
   padding: 18px 20px;
-  box-shadow: 0 24px 64px rgb(0 0 0 / 0.42);
+  box-shadow: 0 24px 64px rgb(var(--shade) / calc(0.42 * var(--shade-alpha)));
 }
 
 .ch-sto-modal__head {
@@ -40,7 +45,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: rgb(var(--danger, 239 68 68));
+  color: rgb(var(--bad));
 }
 
 .ch-sto-fan {
@@ -59,7 +64,7 @@
   border-radius: 12px;
   border: 2px solid rgb(var(--surface-hi));
   background: rgb(var(--ink) / 0.08);
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.28);
+  box-shadow: 0 6px 16px rgb(var(--shade) / calc(0.28 * var(--shade-alpha)));
 }
 
 .ch-sto-fan__card img {
@@ -117,7 +122,7 @@
   margin: 0;
   font-size: 12.5px;
   font-weight: 600;
-  color: rgb(var(--danger, 239 68 68));
+  color: rgb(var(--bad));
 }
 
 .ch-sto-modal__field {
@@ -165,8 +170,8 @@
   border: 1px solid rgb(var(--ink) / 0.12);
   background: rgb(var(--surface-hi) / 0.95);
   padding: 10px 14px 13px;
-  box-shadow: 0 14px 36px rgb(0 0 0 / 0.34);
-  backdrop-filter: blur(18px);
+  box-shadow: 0 14px 36px rgb(var(--shade) / calc(0.34 * var(--shade-alpha)));
+  backdrop-filter: blur(var(--glass-blur-soft));
 }
 
 .ch-sto-undo__body {
@@ -189,7 +194,7 @@
 }
 
 .ch-sto-undo__sub.is-err {
-  color: rgb(var(--danger, 239 68 68));
+  color: rgb(var(--bad));
 }
 
 .ch-sto-undo__btn {

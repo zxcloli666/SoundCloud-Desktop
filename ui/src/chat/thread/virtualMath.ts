@@ -78,6 +78,15 @@ export function pickAnchorIndex(rows: readonly string[], firstVis: number): numb
   return firstVis;
 }
 
+function buildRowIndexMap(rows: readonly string[]): Map<string, number> {
+  const indexMap = new Map<string, number>();
+  for (let i = 0; i < rows.length; i += 1) {
+    const key = rows[i];
+    if (key !== undefined) indexMap.set(key, i);
+  }
+  return indexMap;
+}
+
 export function syncDomOffsets(
   rows: readonly string[],
   heights: Map<string, number>,
@@ -88,10 +97,13 @@ export function syncDomOffsets(
   if (canvas) {
     canvas.style.height = `${next.total}px`;
   }
-  for (const [key, node] of nodes) {
-    const idx = rows.indexOf(key);
-    if (idx >= 0) {
-      node.style.transform = `translateY(${next.offsets[idx] ?? 0}px)`;
+  if (nodes.size > 0) {
+    const indexMap = buildRowIndexMap(rows);
+    for (const [key, node] of nodes) {
+      const idx = indexMap.get(key);
+      if (idx !== undefined) {
+        node.style.transform = `translateY(${next.offsets[idx] ?? 0}px)`;
+      }
     }
   }
   return next;
@@ -106,7 +118,12 @@ export function applyMeasuredEntries(
 ): { changed: boolean; scrollDelta: number } {
   let changed = false;
   let scrollDelta = 0;
-  const anchorIdx = anchorKey ? rows.indexOf(anchorKey) : -1;
+  let indexMap: Map<string, number> | null = null;
+  let anchorIdx = -1;
+  if (!atBottom && anchorKey && entries.length > 0) {
+    indexMap = buildRowIndexMap(rows);
+    anchorIdx = indexMap.get(anchorKey) ?? -1;
+  }
   for (const entry of entries) {
     const node = entry.target as HTMLDivElement;
     const key = node.dataset.rowKey;
@@ -117,9 +134,9 @@ export function applyMeasuredEntries(
     if (Math.abs(h - prev) > 0.5) {
       heights.set(key, h);
       changed = true;
-      if (!atBottom && anchorIdx > 0) {
-        const idx = rows.indexOf(key);
-        if (idx >= 0 && idx < anchorIdx) scrollDelta += h - prev;
+      if (indexMap && anchorIdx > 0) {
+        const idx = indexMap.get(key);
+        if (idx !== undefined && idx < anchorIdx) scrollDelta += h - prev;
       }
     }
   }

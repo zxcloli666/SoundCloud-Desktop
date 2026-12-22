@@ -16,6 +16,36 @@ export type SeekPaintTargets = {
   tipDeltaEl: HTMLSpanElement | null;
 };
 
+export type SeekPaintCache = {
+  lastPct: string;
+  lastRatio: number;
+  lastRoundedPos: number;
+  lastPlayedIdx: number;
+  lastPreviewLow: number;
+  lastPreviewHigh: number;
+  lastHoverActive: boolean | null;
+  lastHoverPct: string;
+  barsEl: HTMLDivElement | null;
+  barCount: number;
+  barNodes: HTMLElement[];
+};
+
+export function createSeekPaintCache(): SeekPaintCache {
+  return {
+    lastPct: '',
+    lastRatio: -1,
+    lastRoundedPos: -1,
+    lastPlayedIdx: -1,
+    lastPreviewLow: -1,
+    lastPreviewHigh: -1,
+    lastHoverActive: null,
+    lastHoverPct: '',
+    barsEl: null,
+    barCount: 0,
+    barNodes: [],
+  };
+}
+
 export type SeekPaintState = {
   clock: PlayerClock | undefined;
   durationSec: number;
@@ -26,58 +56,161 @@ export type SeekPaintState = {
   nowMs: number;
 };
 
-export function paintSeek(targets: SeekPaintTargets, state: SeekPaintState) {
+function syncBarNodes(barsEl: HTMLDivElement, cache: SeekPaintCache): HTMLElement[] {
+  const children = barsEl.children;
+  if (cache.barsEl === barsEl && cache.barCount === children.length) {
+    return cache.barNodes;
+  }
+  const nodes: HTMLElement[] = [];
+  for (let i = 0; i < children.length; i += 1) {
+    const node = children[i] as HTMLElement | undefined;
+    if (node?.classList.contains('ui-seek__bar')) nodes.push(node);
+  }
+  cache.barsEl = barsEl;
+  cache.barCount = children.length;
+  cache.barNodes = nodes;
+  cache.lastPlayedIdx = -1;
+  cache.lastPreviewLow = -1;
+  cache.lastPreviewHigh = -1;
+  return nodes;
+}
+
+export function paintSeek(
+  targets: SeekPaintTargets,
+  state: SeekPaintState,
+  cache?: SeekPaintCache,
+) {
   const dur = state.durationSec;
   const activePos = state.overridePos ?? extrapolatePosition(state.clock, dur, state.nowMs);
   const ratio = dur > 0 ? Math.max(0, Math.min(1, activePos / dur)) : 0;
   const pct = `${(ratio * 100).toFixed(3)}%`;
+  const roundedPos = Math.round(activePos);
 
-  if (targets.playheadEl) targets.playheadEl.style.left = pct;
-  if (targets.fillEl) targets.fillEl.style.width = pct;
-  if (targets.trackEl) targets.trackEl.setAttribute('aria-valuenow', String(Math.round(activePos)));
+  if (!cache || cache.lastPct !== pct) {
+    if (targets.playheadEl) targets.playheadEl.style.left = pct;
+    if (targets.fillEl) targets.fillEl.style.transform = `scaleX(${ratio.toFixed(5)})`;
+    if (cache) {
+      cache.lastPct = pct;
+      cache.lastRatio = ratio;
+    }
+  }
+  if (targets.trackEl && (!cache || cache.lastRoundedPos !== roundedPos)) {
+    targets.trackEl.setAttribute('aria-valuenow', String(roundedPos));
+    if (cache) cache.lastRoundedPos = roundedPos;
+  }
 
   if (targets.barsEl) {
-    const nodes = targets.barsEl.children;
-    let barCount = 0;
-    for (let i = 0; i < nodes.length; i += 1) {
-      if ((nodes[i] as HTMLElement | undefined)?.classList.contains('ui-seek__bar')) {
-        barCount += 1;
-      }
-    }
+    const barNodes = cache
+      ? syncBarNodes(targets.barsEl, cache)
+      : (() => {
+          const nodes: HTMLElement[] = [];
+          const children = targets.barsEl.children;
+          for (let i = 0; i < children.length; i += 1) {
+            const node = children[i] as HTMLElement | undefined;
+            if (node?.classList.contains('ui-seek__bar')) nodes.push(node);
+          }
+          return nodes;
+        })();
+    const barCount = barNodes.length;
     const preview = state.hoverRatio;
     const low = preview !== null ? Math.min(ratio, preview) : -1;
     const high = preview !== null ? Math.max(ratio, preview) : -1;
-    let barIdx = 0;
-    for (let i = 0; i < nodes.length; i += 1) {
-      const node = nodes[i] as HTMLElement | undefined;
-      if (!node?.classList.contains('ui-seek__bar')) continue;
-      const barRatio = barCount > 0 ? (barIdx + 0.5) / barCount : 0;
-      barIdx += 1;
-      const played = barRatio <= ratio;
-      const inPreview = preview !== null && barRatio >= low && barRatio <= high;
-      node.classList.toggle('is-played', played);
-      node.classList.toggle('is-preview', inPreview && !played);
+    const playedIdx = barCount > 0 ? Math.floor(ratio * barCount + 0.5) - 1 : -1;
+    const previewLowIdx =
+      preview !== null && barCount > 0 ? Math.max(0, Math.ceil(low * barCount - 0.5)) : -1;
+    const previewHighIdx =
+      preview !== null && barCount > 0
+        ? Math.min(barCount - 1, Math.floor(high * barCount - 0.5))
+        : -1;
+
+    if (!cache) {
+      for (let i = 0; i < barCount; i += 1) {
+        const played = i <= playedIdx;
+        const inPreview = preview !== null && i >= previewLowIdx && i <= previewHighIdx;
+        barNodes[i]!.classList.toggle('is-played', played);
+        barNodes[i]!.classList.toggle('is-preview', inPreview && !played);
+      }
+    } else if (
+      cache.lastPlayedIdx !== playedIdx ||
+      cache.lastPreviewLow !== previewLowIdx ||
+      cache.lastPreviewHigh !== previewHighIdx
+    ) {
+      const prevPlayed = cache.lastPlayedIdx;
+      const prevLow = cache.lastPreviewLow;
+      const prevHigh = cache.lastPreviewHigh;
+      const fullReset = prevPlayed < 0 && prevLow < 0;
+      if (fullReset) {
+        for (let i = 0; i < barCount; i += 1) {
+          const played = i <= playedIdx;
+          const inPreview = preview !== null && i >= previewLowIdx && i <= previewHighIdx;
+          barNodes[i]!.classList.toggle('is-played', played);
+          barNodes[i]!.classList.toggle('is-preview', inPreview && !played);
+        }
+      } else {
+        if (playedIdx !== prevPlayed) {
+          const from = Math.max(0, Math.min(playedIdx, prevPlayed) + 1);
+          const to = Math.min(barCount - 1, Math.max(playedIdx, prevPlayed));
+          for (let i = from; i <= to; i += 1) {
+            barNodes[i]!.classList.toggle('is-played', i <= playedIdx);
+          }
+        }
+        const ranges = [
+          [prevLow, prevHigh],
+          [previewLowIdx, previewHighIdx],
+          [
+            playedIdx !== prevPlayed ? Math.min(playedIdx, prevPlayed) + 1 : -1,
+            playedIdx !== prevPlayed ? Math.max(playedIdx, prevPlayed) : -1,
+          ],
+        ] as const;
+        for (const [rStart, rEnd] of ranges) {
+          if (rStart < 0 || rEnd < rStart) continue;
+          const from = Math.max(0, rStart);
+          const to = Math.min(barCount - 1, rEnd);
+          for (let i = from; i <= to; i += 1) {
+            const played = i <= playedIdx;
+            const inPreview = preview !== null && i >= previewLowIdx && i <= previewHighIdx;
+            barNodes[i]!.classList.toggle('is-preview', inPreview && !played);
+          }
+        }
+      }
+      cache.lastPlayedIdx = playedIdx;
+      cache.lastPreviewLow = previewLowIdx;
+      cache.lastPreviewHigh = previewHighIdx;
     }
   }
 
   const hoverActive = state.hoverRatio !== null && !state.disabled && dur > 0;
-  if (targets.rootEl) targets.rootEl.classList.toggle('is-hover', hoverActive);
+  if (targets.rootEl && (!cache || cache.lastHoverActive !== hoverActive)) {
+    targets.rootEl.classList.toggle('is-hover', hoverActive);
+    if (cache) cache.lastHoverActive = hoverActive;
+  }
 
   if (targets.needleEl && targets.tipEl) {
     if (hoverActive && state.hoverRatio !== null) {
       const hoverTime = state.hoverRatio * dur;
+      const hoverRawPct = `${(state.hoverRatio * 100).toFixed(3)}%`;
       const hoverPct = Math.max(8, Math.min(92, state.hoverRatio * 100));
       targets.needleEl.hidden = false;
-      targets.needleEl.style.left = `${(state.hoverRatio * 100).toFixed(3)}%`;
       targets.tipEl.hidden = false;
-      targets.tipEl.style.left = `${hoverPct.toFixed(2)}%`;
-      if (targets.tipTimeEl) targets.tipTimeEl.textContent = formatTime(hoverTime);
+      if (!cache || cache.lastHoverPct !== hoverRawPct) {
+        targets.needleEl.style.left = hoverRawPct;
+        targets.tipEl.style.left = `${hoverPct.toFixed(2)}%`;
+        if (cache) cache.lastHoverPct = hoverRawPct;
+      }
+      if (targets.tipTimeEl) {
+        const nextTip = formatTime(hoverTime);
+        if (targets.tipTimeEl.textContent !== nextTip) targets.tipTimeEl.textContent = nextTip;
+      }
       if (targets.tipDeltaEl) {
-        targets.tipDeltaEl.textContent = formatSignedDelta(hoverTime - activePos);
+        const nextDelta = formatSignedDelta(hoverTime - activePos);
+        if (targets.tipDeltaEl.textContent !== nextDelta) {
+          targets.tipDeltaEl.textContent = nextDelta;
+        }
       }
     } else {
       targets.needleEl.hidden = true;
       targets.tipEl.hidden = true;
+      if (cache) cache.lastHoverPct = '';
     }
   }
 

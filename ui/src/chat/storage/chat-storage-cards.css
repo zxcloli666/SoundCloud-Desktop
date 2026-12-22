@@ -10,7 +10,7 @@
   padding: 16px;
   box-shadow:
     0 18px 50px -20px rgb(var(--shade) / calc(0.45 * var(--shade-alpha))),
-    inset 0 1px 0 rgb(255 255 255 / 0.06);
+    inset 0 1px 0 rgb(var(--ink) / 0.06);
 }
 
 .ch-sto-card::before {

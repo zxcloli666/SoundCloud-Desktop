@@ -5,17 +5,21 @@ use crate::types::DesktopSettings;
 pub(crate) fn set_accent(settings: &mut DesktopSettings, color: &str) -> Result<(), String> {
     settings.accent_color = parse_hex(color).ok_or("accent color must be #rrggbb")?;
     settings.theme_preset = ThemePreset::Custom;
+    settings.cover_accent = false;
     Ok(())
 }
 
 pub(crate) fn set_background(settings: &mut DesktopSettings, color: &str) -> Result<(), String> {
     settings.bg_primary = parse_hex(color).ok_or("background color must be #rrggbb")?;
     settings.theme_preset = ThemePreset::Custom;
+    settings.cover_tint = false;
     Ok(())
 }
 
 pub(crate) fn set_preset(settings: &mut DesktopSettings, preset: ThemePreset) {
     settings.theme_preset = preset;
+    settings.cover_accent = false;
+    settings.cover_tint = false;
     if let Some((accent, bg)) = preset.colors() {
         settings.accent_color = accent.to_owned();
         settings.bg_primary = bg.to_owned();

@@ -92,7 +92,7 @@
   border: 1px solid rgb(var(--ink) / 0.08);
   background: rgb(var(--ink) / 0.05);
   color: rgb(var(--ink) / 0.55);
-  box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
+  box-shadow: 0 20px 50px rgb(var(--shade) / calc(0.35 * var(--shade-alpha)));
 }
 
 .ch-empty-thread__bubble {

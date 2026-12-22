@@ -270,4 +270,6 @@ export const importPt = {
   upDescPlaceholder: 'Conte aos ouvintes sobre esta faixa',
   upSharingPublic: 'Pública',
   upSharingPrivate: 'Privada',
+  syncMobileIpRestrictedTitle: 'O SoundCloud limitou temporariamente a sincronização',
+  syncMobileIpRestrictedSub: 'Sua rede atingiu um limite. Tente mais tarde ou troque de rede/VPN.',
 } as const;

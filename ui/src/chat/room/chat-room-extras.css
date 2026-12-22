@@ -14,13 +14,13 @@
   align-items: center;
   gap: 8px;
   border-radius: 999px;
-  border: 1px solid rgb(252 211 77 / 0.28);
-  background: color-mix(in srgb, #fcd34d 10%, rgb(var(--surface)));
+  border: 1px solid rgb(var(--warn) / 0.28);
+  background: color-mix(in srgb, rgb(var(--warn)) 10%, rgb(var(--surface)));
   padding: 6px 14px 6px 6px;
   font-size: 12px;
   font-weight: 600;
-  color: #fef3c7;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  color: rgb(var(--warn));
+  box-shadow: 0 10px 30px rgb(var(--shade) / calc(0.45 * var(--shade-alpha)));
   animation: ch-rm-drop 450ms var(--ease-apple) both;
 }
 
@@ -32,8 +32,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #fcd34d;
-  color: #17141d;
+  background: rgb(var(--warn));
+  color: rgb(var(--paper));
 }
 
 .ch-rm-handoff__txt {
@@ -169,9 +169,9 @@
 }
 
 .ch-rm-exit__ring.is-ended {
-  border-color: rgb(252 211 77 / 0.32);
-  background: rgb(252 211 77 / 0.14);
-  color: #fde68a;
+  border-color: rgb(var(--warn) / 0.32);
+  background: rgb(var(--warn) / 0.14);
+  color: rgb(var(--warn));
 }
 
 .ch-rm-exit__ring.is-kicked {

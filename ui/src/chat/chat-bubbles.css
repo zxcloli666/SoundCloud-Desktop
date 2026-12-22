@@ -66,8 +66,8 @@
   justify-content: center;
   border: 0;
   border-radius: 999px;
-  background: rgb(var(--danger, 239 68 68) / 0.16);
-  color: rgb(var(--danger, 239 68 68));
+  background: rgb(var(--bad) / 0.16);
+  color: rgb(var(--bad));
 }
 
 .ch-bub {

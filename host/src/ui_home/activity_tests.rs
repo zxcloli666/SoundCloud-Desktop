@@ -43,7 +43,8 @@ fn build_presence_reads_nested_auth_and_player_cover_and_room_state() {
         Some(&settings),
         true,
         Some("soundcloud:tracks:99"),
-    );
+    )
+    .expect("presence snapshot");
     assert!(snap.logged_in);
     assert_eq!(snap.username, "astralqq");
     assert_eq!(
@@ -96,11 +97,40 @@ fn build_presence_ignores_private_rooms_and_local_tracks() {
         None,
         true,
         Some("local:track:1"),
-    );
+    )
+    .expect("presence snapshot");
     assert!(snap.logged_in);
     assert!(!snap.playing);
     assert!(snap.track_urn.is_empty());
     assert!(snap.room_host_id.is_none());
+}
+
+#[test]
+fn build_presence_skips_when_playing_track_metadata_not_ready() {
+    let auth = json!({
+        "logged_in": true,
+        "user": {
+            "id": 42,
+            "urn": "soundcloud:users:42",
+            "username": "astralqq",
+            "avatar_url": null
+        }
+    });
+    let track = serde_json::to_value(PlayerTrackView {
+        urn: Some("soundcloud:tracks:99".to_owned()),
+        title: String::new(),
+        ..PlayerTrackView::default()
+    })
+    .unwrap();
+    let snap = build_presence_from_values(
+        Some(&auth),
+        Some(&track),
+        None,
+        None,
+        true,
+        Some("soundcloud:tracks:99"),
+    );
+    assert!(snap.is_none());
 }
 
 #[test]
