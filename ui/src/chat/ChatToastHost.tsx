@@ -132,6 +132,7 @@ const ChatToastCard = memo(function ChatToastCard({
                 </span>
               ) : (
                 <ConversationAvatar
+                  id={item.conv}
                   kind={conv?.kind ?? 'direct'}
                   src={conv?.avatar ?? null}
                   name={title}

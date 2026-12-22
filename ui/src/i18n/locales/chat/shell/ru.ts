@@ -140,4 +140,9 @@ export const chatShellRu = {
   chBrowserFailed: 'Не удалось автоматически открыть браузер',
   chCallbackSlow: 'Ожидаем завершения входа в браузере...',
   chStorageUsed: '{used} из {quota}',
+  chStarLocked: 'Доступно с подпиской STAR',
+  chStarWelcome: 'Общий чат подписчиков STAR',
+  chStarGateTitle: 'Чат для подписчиков STAR',
+  chStarGateDesc: 'Оформите STAR, чтобы общаться в STAR Club',
+  chStarOpen: 'Открыть STAR',
 } as const;

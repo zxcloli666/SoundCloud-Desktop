@@ -2,7 +2,9 @@ use std::collections::BTreeSet;
 use std::sync::PoisonError;
 
 use sc_app::{App, Store};
-use sc_chat::{ChatResult, ConvId, ConversationKind, ConversationSummary};
+use sc_chat::{
+    ChatResult, ConvId, ConversationKind, ConversationSummary, STAR_CHAT_TITLE, is_star_chat,
+};
 use sc_chat_app::{CONV_FAMILY, Chat, ChatConv, ChatStorage, STORAGE_KEY};
 
 use crate::ui_chat::build::read_slice;
@@ -29,6 +31,13 @@ pub(crate) fn look_of(store: &Store, local: &MediaLocalState, id: ConvId) -> Opt
 }
 
 fn look_from(summary: &ConversationSummary) -> ConvLook {
+    if is_star_chat(summary.id) {
+        return ConvLook {
+            kind: summary.kind,
+            title: Some(STAR_CHAT_TITLE.to_owned()),
+            avatar: None,
+        };
+    }
     let titled = summary
         .title
         .as_deref()

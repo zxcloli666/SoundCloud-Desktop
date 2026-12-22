@@ -2,7 +2,7 @@ use std::sync::PoisonError;
 use std::time::Duration;
 
 use sc_app::{App, Builder};
-use sc_chat::ReportInput;
+use sc_chat::{ReportInput, is_star_chat};
 use sc_chat_app::{Chat, ChatConvArg, ChatRemoveArg};
 use sc_rpc::RpcError;
 
@@ -25,6 +25,9 @@ pub(crate) fn register_action_methods(app: &mut Builder) {
 }
 
 async fn delete_confirm(app: App, arg: ChatDeleteConfirmArg) -> Result<bool, RpcError> {
+    if is_star_chat(arg.conv) {
+        return Ok(false);
+    }
     let ctrl = app.state::<ChatUiController>().clone();
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);

@@ -140,4 +140,9 @@ export const chatShellAr = {
   chBrowserFailed: 'تعذر فتح المتصفح تلقائياً',
   chCallbackSlow: 'بانتظار إكمال المتصفح لتسجيل الدخول...',
   chStorageUsed: '{used} من {quota}',
+  chStarLocked: 'متاح مع اشتراك STAR',
+  chStarWelcome: 'دردشة لمشتركي STAR',
+  chStarGateTitle: 'لمشتركي STAR فقط',
+  chStarGateDesc: 'اشترك في STAR للانضمام إلى STAR Club',
+  chStarOpen: 'عرض STAR',
 } as const;

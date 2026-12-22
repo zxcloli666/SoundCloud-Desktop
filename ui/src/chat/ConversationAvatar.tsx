@@ -10,7 +10,9 @@ import {
   MegaphoneIcon,
   RadioIcon,
   ShieldIcon,
+  SparklesIcon,
 } from '../ui';
+import { STAR_CHAT_ID } from './format';
 
 function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -79,12 +81,31 @@ export const StaffMark = memo(function StaffMark({
   return null;
 });
 
+export const StarMark = memo(function StarMark({ size }: { size: number }) {
+  const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
+  return (
+    <span
+      data-ui="chat-star-mark"
+      className="ch-av-tile ch-av-tile--star ch-av-tile--sq"
+      style={{
+        width: size,
+        height: size,
+        boxShadow: perf === 'beauty' ? '0 4px 14px rgba(236, 72, 153, 0.28)' : undefined,
+      }}
+    >
+      <SparklesIcon size={Math.round(size * 0.46)} />
+    </span>
+  );
+});
+
 export const ConversationAvatar = memo(function ConversationAvatar({
+  id,
   kind,
   src,
   name,
   size,
 }: {
+  id?: string;
   kind: ConversationKind | 'news';
   src: string | null;
   name: string;
@@ -92,6 +113,8 @@ export const ConversationAvatar = memo(function ConversationAvatar({
 }) {
   const glyph = Math.round(size * 0.44);
   const [broken, setBroken] = useState<string | null>(null);
+
+  if (id === STAR_CHAT_ID) return <StarMark size={size} />;
 
   if (kind === 'news') {
     return (
