@@ -45,8 +45,9 @@
 .ch-mrow__body {
   position: relative;
   display: flex;
+  flex: 1;
   min-width: 0;
-  max-width: min(76%, 560px);
+  max-width: 100%;
   align-items: flex-end;
   gap: 6px;
 }
@@ -73,7 +74,7 @@
   position: relative;
   display: flex;
   min-width: 0;
-  max-width: 100%;
+  max-width: min(76%, 560px, calc(100% - 118px));
   box-sizing: border-box;
   flex-direction: column;
   gap: 5px;
@@ -161,15 +162,25 @@
 }
 
 .ch-bub__sender {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 3px 5px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ch-bub__sender-btn,
 .ch-bub__sender-name {
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.3;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: normal;
 }
 
 .ch-bub__sender-btn {
@@ -177,6 +188,12 @@
   border: 0;
   background: transparent;
   padding: 0;
+  text-align: left;
+}
+
+.ch-bub__sender .sc-tag-group {
+  flex-shrink: 1;
+  max-width: 100%;
 }
 
 .ch-bub__webhook-badge {

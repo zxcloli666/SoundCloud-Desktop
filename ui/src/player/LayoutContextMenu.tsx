@@ -52,7 +52,7 @@ export const LayoutContextMenuHost = memo(function LayoutContextMenuHost() {
   if (!open || !view?.scope) return null;
 
   const { scope, entries, pristine, reset_group: resetGroup, two_columns: twoColumns } = view;
-  const width = twoColumns ? 416 : 212;
+  const width = twoColumns ? 432 : 244;
   const left = Math.max(10, Math.min(window.innerWidth - width - 10, anchorPoint.x));
   const estHeight = Math.min(
     window.innerHeight - 20,

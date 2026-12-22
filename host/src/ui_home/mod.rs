@@ -1,4 +1,6 @@
 mod activity;
+#[cfg(test)]
+mod activity_tests;
 mod build;
 pub(crate) mod display;
 mod layout;
@@ -133,11 +135,11 @@ pub fn bind(app: &App, slices: HomeSlices) -> AbortHandle {
         let api = activity_app.state::<sc_api::Api>().clone();
         let player = activity_app.state::<sc_player::Player>().clone();
         let store = activity_app.store().clone();
-        let mut last_presence = None;
+        let mut presence = activity::PresenceTracker::default();
         let mut tick = tokio::time::interval(std::time::Duration::from_secs(15));
         loop {
             tick.tick().await;
-            activity::push_presence_if_changed(&api, &store, &player, &mut last_presence).await;
+            activity::push_presence_if_changed(&api, &store, &player, &mut presence).await;
             let mounted = activity_app
                 .state::<HomeController>()
                 .mount

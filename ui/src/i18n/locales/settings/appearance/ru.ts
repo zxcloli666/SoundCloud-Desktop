@@ -127,6 +127,7 @@ export const settingsAppearanceRu = {
   apPlayerVolume: 'Громкость',
   apPlayerSound: 'Звук',
   apPlayerTogether: 'Слушать вместе',
+  apHomeActivity: 'Сейчас слушают',
   apHomeShelf: 'Полка',
   apHomeRecommended: 'Рекомендации для вас',
   apReleasesTitle: 'Новые релизы',

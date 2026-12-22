@@ -132,6 +132,7 @@ export const settingsAppearancePt = {
   apPlayerVolume: 'Volume',
   apPlayerSound: 'Som',
   apPlayerTogether: 'Ouvir juntos',
+  apHomeActivity: 'Ouvindo agora',
   apHomeShelf: 'Prateleira',
   apHomeRecommended: 'Recomendadas para você',
   apReleasesTitle: 'Novos lançamentos',

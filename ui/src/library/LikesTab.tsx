@@ -125,6 +125,7 @@ export const LikesTab = memo(function LikesTab() {
         gap={2}
         overscan={8}
         initialCount={16}
+        useMainScroll
         getKey={getKey}
         renderRow={renderRow}
         onNearEnd={more ? onNearEnd : undefined}

@@ -78,7 +78,7 @@ const LIBRARY: Record<string, LayoutItemMeta> = {
 
 const HOME: Record<string, LayoutItemMeta> = {
   river: { icon: <AudioLinesIcon size={15} />, label: 'apLayoutRiver' },
-  activity: { icon: <ActivityIcon size={15} />, label: 'apHomeShelf' },
+  activity: { icon: <ActivityIcon size={15} />, label: 'apHomeActivity' },
   moments: { icon: <MomentsIcon size={15} />, label: 'apStationMoments' },
   shelf: { icon: <HeartIcon size={15} />, label: 'apHomeShelf' },
   releases: { icon: <SparklesIcon size={15} />, label: 'apReleasesTitle' },

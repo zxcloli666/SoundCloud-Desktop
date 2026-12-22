@@ -135,6 +135,7 @@ export const FollowingTab = memo(function FollowingTab() {
         rowHeight={220}
         gap={16}
         overscan={3}
+        useMainScroll
         getKey={getKey}
         renderItem={renderItem}
         onNearEnd={more ? onNearEnd : undefined}

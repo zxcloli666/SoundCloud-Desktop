@@ -2,9 +2,7 @@ use std::collections::HashMap;
 
 use sc_api::{Api, Call};
 use sc_app::{App, Builder};
-use sc_pay::{
-    ClientError, Pay, ShopCustomTagSubmission, SubmitCustomTagBody, TagShopPayload,
-};
+use sc_pay::{ClientError, Pay, ShopCustomTagSubmission, SubmitCustomTagBody, TagShopPayload};
 use sc_rpc::RpcError;
 use serde::Serialize;
 

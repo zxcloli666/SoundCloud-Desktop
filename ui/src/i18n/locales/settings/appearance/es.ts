@@ -131,6 +131,7 @@ export const settingsAppearanceEs = {
   apPlayerVolume: 'Volumen',
   apPlayerSound: 'Sonido',
   apPlayerTogether: 'Escuchar juntos',
+  apHomeActivity: 'Escuchando ahora',
   apHomeShelf: 'Estante',
   apHomeRecommended: 'Recomendado para ti',
   apReleasesTitle: 'Lanzamientos nuevos',

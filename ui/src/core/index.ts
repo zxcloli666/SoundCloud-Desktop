@@ -1,4 +1,9 @@
 export {
+  installContextMenuGuard,
+  isEditableContextTarget,
+  shouldAllowNativeContextMenu,
+} from './contextMenuGuard';
+export {
   DUPLICATE_WINDOW_MS,
   EVENT_LOOP_TICK_MS,
   EVENT_LOOP_WARN_MS,

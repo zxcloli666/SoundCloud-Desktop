@@ -130,6 +130,7 @@ export const settingsAppearanceUk: Record<keyof typeof settingsAppearanceEn, str
   apPlayerVolume: 'Гучність',
   apPlayerSound: 'Звук',
   apPlayerTogether: 'Слухати разом',
+  apHomeActivity: 'Зараз слухають',
   apHomeShelf: 'Полиця',
   apHomeRecommended: 'Рекомендації для вас',
   apReleasesTitle: 'Нові релізи',

@@ -1,13 +1,16 @@
 import { memo, useRef, type WheelEvent } from 'react';
 import { rpc, useSlice } from '../core';
 import type { HomeActivityItem } from '../core/gen/rpc';
+import { useT } from '../i18n';
 import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import { UserTagBadge } from '../tags/UserTagBadge';
 import {
+  Avatar,
   EyeIcon,
   EyeOffIcon,
   imageProxyUrl,
+  MusicNoteIcon,
   PlayIcon,
   RefreshIcon,
   SafeImg,
@@ -18,6 +21,7 @@ import './activity.css';
 const EMPTY_ITEMS: ReadonlyArray<HomeActivityItem> = [];
 
 export const ActivityShelf = memo(function ActivityShelf() {
+  const t = useT();
   const items = useSlice('ui.home_activity', (a) => a?.items ?? EMPTY_ITEMS);
   const shareActivity = useSlice('settings.desktop', (s) => s?.share_listening_activity ?? true);
 
@@ -50,7 +54,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
       <div className="hm-act__head">
         <div className="hm-act__title-wrap">
           <span className="hm-act__live-dot" aria-hidden="true" />
-          <h2 className="hm-act__title">Сейчас слушают</h2>
+          <h2 className="hm-act__title">{t('apHomeActivity')}</h2>
         </div>
         <div className="hm-act__actions">
           <button
@@ -92,8 +96,8 @@ export const ActivityShelf = memo(function ActivityShelf() {
         <div ref={railRef} className="hm-act__rail" onWheel={onRailWheel}>
           {items.map((item) => {
             const isRoom = Boolean(item.room_host_id);
-            const avatarSrc = imageProxyUrl(item.avatar_url, 't120x120');
             const coverSrc = imageProxyUrl(item.artwork_url, 't200x200');
+            const userRoute = `/user/${encodeURIComponent(item.user_urn)}`;
             return (
               <article
                 key={`${item.user_urn}:${item.track_urn}`}
@@ -105,15 +109,15 @@ export const ActivityShelf = memo(function ActivityShelf() {
                     className={
                       item.has_star ? 'hm-act-card__avatar-btn is-star' : 'hm-act-card__avatar-btn'
                     }
-                    onClick={() => navigate(`/user/${item.user_urn}`)}
+                    onClick={() => navigate(userRoute)}
                   >
-                    {avatarSrc && <SafeImg src={avatarSrc} alt="" />}
+                    <Avatar src={item.avatar_url} alt={item.username} size={28} />
                   </button>
                   <div className="hm-act-card__user-meta">
                     <button
                       type="button"
                       className="hm-act-card__username"
-                      onClick={() => navigate(`/user/${item.user_urn}`)}
+                      onClick={() => navigate(userRoute)}
                     >
                       <StyledNick userId={item.user_urn} name={item.username} compact />
                     </button>
@@ -126,7 +130,11 @@ export const ActivityShelf = memo(function ActivityShelf() {
                     src={coverSrc}
                     alt=""
                     className="hm-act-card__cover"
-                    fallback={<div className="hm-act-card__cover" />}
+                    fallback={
+                      <div className="hm-act-card__cover hm-act-card__cover--empty">
+                        <MusicNoteIcon size={18} />
+                      </div>
+                    }
                   />
                   <div className="hm-act-card__track-meta">
                     <div className="hm-act-card__track-title">{item.title}</div>
