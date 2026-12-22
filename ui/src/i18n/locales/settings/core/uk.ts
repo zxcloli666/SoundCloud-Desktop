@@ -190,7 +190,7 @@ export const settingsCoreUk: Record<keyof typeof settingsCoreEn, string> = {
   stAudioDevice: 'Аудіовихід',
   stAudioDeviceDefault: 'Системний за замовчуванням',
   stPlayerSeekStyle: 'Смужка перемотування плеєра',
-  stPlayerSeekStyleDesc: 'Хвиля треку за замовчуванням або проста смужка як у v8',
+  stPlayerSeekStyleDesc: 'Хвиля треку або проста смужка',
   stPlayerSeekWaveform: 'Хвиля',
   stPlayerSeekBar: 'Смужка',
   stShareListeningActivity: 'Показувати мою активність',

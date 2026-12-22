@@ -80,7 +80,7 @@ export const settingsAppearanceFr = {
   apWpColor: 'Couleur',
   apWpAnyColor: 'Any',
   apWpAdultOn: 'Contenu 18+ activé',
-  apWpAdultOff: 'SFW uniquement — touchez pour autoriser le 18+',
+  apWpAdultOff: 'SFW uniquement, touchez pour autoriser le 18+',
   apWpKeyPlaceholder: 'Clé API Wallhaven',
   apWpKeyNeeded: 'Saisissez votre clé API Wallhaven pour débloquer les résultats 18+.',
   apWpKeyHint: 'Stockée localement. Obtenez-en une dans les paramètres de votre compte Wallhaven.',

@@ -82,3 +82,31 @@ test('player_seek_style lives in LookCards and no unexpected Cyrillic remains ou
     assert.doesNotMatch(text, /[А-Яа-яЁё]/, `unexpected hardcoded Cyrillic in ${rel}`);
   }
 });
+
+test('locales and settings catalog have no old-version references, dev jargon, or catalog em-dashes', () => {
+  const root = join(SRC, '..', '..');
+  const localeFiles = walk(join(SRC, 'i18n', 'locales'), '.ts');
+  const settingsDataFiles = walk(join(root, 'host', 'src', 'ui_settings', 'data'), '.json');
+  const banned = [
+    /\b(?:v|в)[6789]\b/i,
+    /как в v\d/i,
+    /як у v\d/i,
+    /вернули как было/i,
+    /повернули як було/i,
+    /бэкенд не отвечает/i,
+    /the backend isn't responding/i,
+    /залогинен/i,
+  ];
+  for (const file of [...localeFiles, ...settingsDataFiles]) {
+    const text = readFileSync(file, 'utf8');
+    const rel = relative(root, file).replaceAll('\\', '/');
+    for (const pattern of banned) {
+      assert.doesNotMatch(text, pattern, `legacy or dev-jargon copy (${pattern}) in ${rel}`);
+    }
+  }
+  const catalog = readFileSync(
+    join(root, 'host', 'src', 'ui_settings', 'data', 'catalog.json'),
+    'utf8',
+  );
+  assert.doesNotMatch(catalog, /[\u2014\u2013]/, 'em/en dash found in catalog.json');
+});

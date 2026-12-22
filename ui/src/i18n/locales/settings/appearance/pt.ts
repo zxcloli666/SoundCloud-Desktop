@@ -79,7 +79,7 @@ export const settingsAppearancePt = {
   apWpColor: 'Cor',
   apWpAnyColor: 'Qualquer',
   apWpAdultOn: 'Conteúdo adulto ativado',
-  apWpAdultOff: 'Só conteúdo seguro — toque para liberar 18+',
+  apWpAdultOff: 'Só conteúdo seguro, toque para liberar 18+',
   apWpKeyPlaceholder: 'Chave de API do Wallhaven',
   apWpKeyNeeded: 'Informe sua chave de API do Wallhaven para liberar resultados 18+.',
   apWpKeyHint: 'Guardada localmente. Pegue uma nas configurações da sua conta do Wallhaven.',

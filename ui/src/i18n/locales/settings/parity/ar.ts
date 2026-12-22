@@ -90,7 +90,7 @@ export const settingsParityAr = {
   stStorageErrNested: 'لا يمكن أن يكون المجلد الجديد داخل مجلد التخزين الحالي',
   stStorageErrNotWritable: 'تعذرت الكتابة في المجلد المحدد',
   stStorageErrNoSpace: 'لا توجد مساحة فارغة كافية في المجلد المحدد',
-  stStorageErrSandboxed: 'الوصول إلى المجلد محجوب بواسطة بيئة الحماية',
+  stStorageErrSandboxed: 'لا يمكن للتطبيق الوصول إلى هذا المجلد',
   stStorageErrFailed: 'تعذر نقل مجلد التخزين المؤقت',
   stForgeEngine: 'المحرك',
   stForgeEmpty: 'فارغ',
@@ -101,9 +101,9 @@ export const settingsParityAr = {
   stForgeMsgReady: 'المحرك جاهز. تُحول المقاطع الجديدة تلقائياً إلى m4a نظيف في الخلفية.',
   stForgeMsgWorking: 'جارٍ تحويل {active} الآن · {queued} في الانتظار.',
   stForgeMsgPreparing:
-    'جارٍ تجهيز المحرك، تنزيل ffmpeg لمرة واحدة. يعمل التشغيل في هذه الأثناء من الذاكرة الخام.',
+    'جارٍ تجهيز محرك الصوت (تنزيل لمرة واحدة). يعمل التشغيل في هذه الأثناء من الذاكرة الخام.',
   stForgeMsgUnavailable:
-    'المحرك غير متاح، تُشغل المقاطع مباشرة من الذاكرة الخام وتُنسخ التنزيلات كما هي.',
+    'محرك الصوت غير متاح. تُشغل المقاطع مباشرة من الذاكرة الخام وتُنسخ التنزيلات كما هي.',
   stVideoNoCodec: 'لا يوجد H.264',
   stVideoClip: 'كليب',
   stVideoLoop: 'حلقة',

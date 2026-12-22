@@ -28,7 +28,7 @@ export const settingsAppearanceUk: Record<keyof typeof settingsAppearanceEn, str
   apThemesRevokedToast: 'Версію теми {name} відкликано',
   apThemesDownloadFailed: 'Не вдалося завантажити тему {name}',
   apThemesCheckFailed: 'Тема {name} не пройшла перевірку',
-  apThemesBreaksUi: 'Тема {name} ламає інтерфейс, повернули як було',
+  apThemesBreaksUi: 'Тема {name} ламає інтерфейс. Увімкнули стандартний вигляд.',
   apThemesCrashOff: 'Тему {name} вимкнено після збою',
   apThemesMiniPreviewTitle: 'Мініплеєр',
   apThemesMiniPreviewNormal: 'Звичайний',
