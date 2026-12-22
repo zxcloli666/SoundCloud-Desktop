@@ -53,24 +53,32 @@
 
 @keyframes ch-media-shimmer {
   0% {
-    background-position: -200% 0;
+    transform: translate3d(-100%, 0, 0);
   }
   100% {
-    background-position: 200% 0;
+    transform: translate3d(100%, 0, 0);
   }
 }
 
 .ch-media-shimmer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgb(var(--ink) / 0.04) 25%,
-    rgb(var(--ink) / 0.1) 50%,
-    rgb(var(--ink) / 0.04) 75%
-  );
-  background-size: 200% 100%;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.04);
+}
+
+.ch-media-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(var(--ink) / 0.08) 50%, transparent);
   animation: ch-media-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-media-shimmer::after {
+    animation: none;
+  }
 }
 
 .ch-media-face {
@@ -106,8 +114,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: rgb(255 255 255 / 0.92);
-  backdrop-filter: blur(8px);
+  color: rgb(var(--ink) / 0.92);
 }
 
 .ch-media-gone {
@@ -141,8 +148,7 @@
   padding: 5px 10px;
   font-size: 11.5px;
   font-weight: 600;
-  color: rgb(255 255 255 / 0.92);
-  backdrop-filter: blur(8px);
+  color: rgb(var(--ink) / 0.92);
 }
 
 .ch-media-fail-btn {
@@ -209,12 +215,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(0 0 0 / 0.42);
-  color: #fff;
+  background: rgb(var(--shade) / 0.56);
+  color: var(--color-accent-contrast);
 }
 
 .ch-album__scrim.is-failed {
-  background: rgb(185 28 28 / 0.56);
+  background: rgb(var(--bad) / 0.56);
 }
 
 .ch-album__tile-x {
@@ -230,8 +236,8 @@
   justify-content: center;
   border: 0;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.62);
-  color: #fff;
+  background: rgb(var(--shade) / 0.62);
+  color: var(--color-accent-contrast);
 }
 
 .ch-album__meta-pill {
@@ -242,13 +248,12 @@
   pointer-events: none;
   white-space: nowrap;
   border-radius: 999px;
-  background: rgb(16 16 20 / 0.68);
+  background: rgb(var(--paper) / 0.72);
   padding: 2px 7px;
-  color: rgb(255 255 255 / 0.92);
-  backdrop-filter: blur(8px);
+  color: rgb(var(--ink) / 0.92);
 }
 
 .ch-album__meta-pill .ch-bub__meta,
 .ch-album__meta-pill .ch-bub__time {
-  color: rgb(255 255 255 / 0.9);
+  color: rgb(var(--ink) / 0.9);
 }

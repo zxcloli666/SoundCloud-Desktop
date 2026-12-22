@@ -1341,28 +1341,37 @@
   "settings.themesAutoUpdate": [
     "temaları otomatik güncelle",
     "tema güncellemeleri",
-    "temalar kendiliğinden güncellensin"
+    "temalar kendiliğinden güncellensin",
+    "otomatik tema güncelleme",
+    "tema sürümleri"
   ],
   "settings.sound": [
     "ses ayarları",
     "kalite ve seviye",
     "nasıl duyuluyor",
-    "ses işleme"
+    "ses işleme",
+    "ses ve ekolayzır"
   ],
   "settings.lyricsAndComments": [
     "şarkı sözü ayarları",
     "sözler ve yorumlar",
-    "parça yorumları"
+    "parça yorumları",
+    "senkron sözler",
+    "dalga yorumları"
   ],
   "settings.cacheLikes": [
     "tüm beğenileri indir",
     "çevrimdışı beğeniler",
-    "favorileri kaydet"
+    "favorileri kaydet",
+    "beğeni önbelleği",
+    "beğenileri önceden yükle"
   ],
   "settings.cacheLimits": [
     "önbellek sınırı",
     "en fazla önbellek",
-    "ne kadar yer kullansın"
+    "ne kadar yer kullansın",
+    "depolama sınırı",
+    "önbellek boyutu"
   ],
   "settings.miniPlayerMode": [
     "oyun modu",
@@ -1374,11 +1383,16 @@
   "settings.miniPlayerGameLook": [
     "kompakt mini oynatıcı",
     "oyunda tam mini oynatıcı",
-    "oyun modu boyutu"
+    "oyun modu boyutu",
+    "oyun modu görünümü",
+    "küçük mini görünüm"
   ],
   "settings.miniPlayerGameAnimations": [
     "oyun modunda animasyonları kapat",
-    "oyun modu cpu"
+    "oyun modu cpu",
+    "oyun animasyonları",
+    "cpu tasarrufu oyun",
+    "efektleri duraklat"
   ],
   "voice.mode.title": [
     "ses çalışma modu",
@@ -1403,5 +1417,21 @@
     "ollama lm studio",
     "openrouter",
     "özel api adresi"
+  ],
+  "settings.playerSeekStyle": [
+    "sarma çubuğu",
+    "dalga formu",
+    "sade çubuk",
+    "ilerleme çubuğu stili",
+    "zaman çizelgesi",
+    "v8 çubuğu"
+  ],
+  "settings.shareListeningActivity": [
+    "etkinliğimi göster",
+    "şimdi dinleniyor",
+    "etkinliği gizle",
+    "dinleme durumunu paylaş",
+    "ne dinlediğimi gizle",
+    "etkinlik gizliliği"
   ]
 }

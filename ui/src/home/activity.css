@@ -78,10 +78,11 @@
 .hm-act__rail {
   display: flex;
   gap: 12px;
-  width: 100%;
+  width: calc(100% + 14px);
   min-width: 0;
   overflow-x: auto;
-  padding: 4px 28px 8px 2px;
+  padding: 16px 28px 22px 16px;
+  margin: -12px 0 -14px -14px;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
   mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
@@ -116,7 +117,7 @@
 
 .hm-act-card.is-room {
   border-color: rgba(249, 115, 22, 0.35);
-  box-shadow: 0 6px 24px rgba(249, 115, 22, 0.1);
+  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.14);
 }
 
 .hm-act-card__user {

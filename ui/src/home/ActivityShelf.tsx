@@ -61,22 +61,20 @@ export const ActivityShelf = memo(function ActivityShelf() {
             type="button"
             className="hm-act__pill-btn"
             aria-pressed={!shareActivity}
-            title={
-              shareActivity ? 'Скрыть мою активность из ленты' : 'Показывать мою активность в ленте'
-            }
+            title={shareActivity ? t('apActHideMine') : t('apActShowMine')}
             onClick={toggleShareActivity}
           >
             {shareActivity ? <EyeIcon size={13} /> : <EyeOffIcon size={13} />}
-            <span>{shareActivity ? 'Видят все' : 'Скрыт'}</span>
+            <span>{shareActivity ? t('apActVisibleAll') : t('apActHidden')}</span>
           </button>
           <button type="button" className="hm-act__pill-btn" onClick={openRooms}>
             <UsersIcon size={13} />
-            <span>Комнаты</span>
+            <span>{t('apActRooms')}</span>
           </button>
           <button
             type="button"
             className="hm-act__pill-btn"
-            aria-label="Обновить активность"
+            aria-label={t('apActRefresh')}
             onClick={refresh}
           >
             <RefreshIcon size={13} />
@@ -86,10 +84,10 @@ export const ActivityShelf = memo(function ActivityShelf() {
 
       {items.length === 0 ? (
         <div className="hm-act__empty">
-          <span>Пока никто не в эфире. Включи трек или открой комнату, чтобы слушать вместе.</span>
+          <span>{t('apActEmpty')}</span>
           <button type="button" className="hm-act__pill-btn" onClick={openRooms}>
             <UsersIcon size={13} />
-            <span>Открыть комнаты</span>
+            <span>{t('apActOpenRooms')}</span>
           </button>
         </div>
       ) : (
@@ -147,7 +145,10 @@ export const ActivityShelf = memo(function ActivityShelf() {
                     <span className="hm-act-card__badge is-room">
                       <UsersIcon size={11} />
                       <span>
-                        Комната · {item.room_listeners ?? 1}/{item.room_max_listeners ?? 10}
+                        {t('apActRoomCount', {
+                          count: item.room_listeners ?? 1,
+                          max: item.room_max_listeners ?? 10,
+                        })}
                       </span>
                     </span>
                   ) : (
@@ -163,7 +164,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
                       }
                     >
                       <UsersIcon size={12} />
-                      <span>Залететь</span>
+                      <span>{t('apActJoin')}</span>
                     </button>
                   ) : (
                     <button
@@ -176,7 +177,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
                       }
                     >
                       <PlayIcon size={12} />
-                      <span>Слушать</span>
+                      <span>{t('apActListen')}</span>
                     </button>
                   )}
                 </div>

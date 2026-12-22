@@ -122,19 +122,22 @@ pub(crate) fn build_presence_from_values(
     settings_val: Option<&Value>,
     now_playing: bool,
     now_track: Option<&str>,
-) -> PresenceSnap {
+) -> Option<PresenceSnap> {
     let auth: AuthSnap = parse_json(auth_val);
     if !auth.logged_in {
-        return PresenceSnap::default();
+        return Some(PresenceSnap::default());
     }
     let Some(user) = auth.user else {
-        return PresenceSnap::default();
+        return Some(PresenceSnap::default());
     };
     let username = user.username.trim().to_owned();
     let avatar_url = non_empty(user.avatar_url);
 
     let track: PlayerTrackSnap = parse_json(track_val);
     let track_urn = now_track.unwrap_or_default().trim().to_owned();
+    if now_playing && !track_urn.is_empty() && !track.is_local && track.title.trim().is_empty() {
+        return None;
+    }
     let playable = !track.is_local && !track_urn.is_empty() && !track.title.trim().is_empty();
     let playing = now_playing && playable;
 
@@ -148,7 +151,7 @@ pub(crate) fn build_presence_from_values(
 
     let settings: ActivitySettingsSnap = parse_json(settings_val);
 
-    PresenceSnap {
+    Some(PresenceSnap {
         logged_in: true,
         username,
         avatar_url,
@@ -167,14 +170,14 @@ pub(crate) fn build_presence_from_values(
         room_host_id,
         playing,
         visible: settings.share_listening_activity,
-    }
+    })
 }
 
 pub(crate) fn build_presence(
     store: &Store,
     now_playing: bool,
     now_track: Option<&str>,
-) -> PresenceSnap {
+) -> Option<PresenceSnap> {
     let auth = store.get(sc_auth::SLICE_KEY);
     let track = store.get(crate::ui_player::UI_PLAYER_TRACK_KEY);
     let room = store.get(sc_rooms::STATE_KEY);
@@ -196,7 +199,9 @@ pub async fn push_presence_if_changed(
     tracker: &mut PresenceTracker,
 ) {
     let now = player.now();
-    let snap = build_presence(store, now.playing, now.track.as_deref());
+    let Some(snap) = build_presence(store, now.playing, now.track.as_deref()) else {
+        return;
+    };
     if !snap.logged_in || snap.username.is_empty() {
         tracker.last = None;
         tracker.sent_at = None;
@@ -222,13 +227,17 @@ pub async fn push_presence_if_changed(
         playing: snap.playing,
         visible: snap.visible,
     };
-    if api
+    match api
         .call::<Value>(Call::put("/me/activity").json(&body).quiet())
         .await
-        .is_ok()
     {
-        tracker.last = Some(snap);
-        tracker.sent_at = Some(Instant::now());
+        Ok(_) => {
+            tracker.last = Some(snap);
+            tracker.sent_at = Some(Instant::now());
+        }
+        Err(err) => {
+            tracing::debug!(error = %err, "activity push failed");
+        }
     }
 }
 
@@ -337,7 +346,13 @@ pub async fn refresh_live_activity(app: &App, slice: &Slice<HomeActivityView>) {
             }
         }
     );
-    let live_items = live_res.map(|res| res.items).unwrap_or_default();
+    let live_items = match live_res {
+        Ok(res) => res.items,
+        Err(err) => {
+            tracing::debug!(error = %err, "activity live fetch failed");
+            Vec::new()
+        }
+    };
     let items = merge_live_items(live_items, &open_list);
 
     let tags_slices = app.state::<TagsSlices>();

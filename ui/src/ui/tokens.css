@@ -134,6 +134,11 @@
   --ui-menu-shadow: 0 18px 42px rgb(var(--shade) / 0.18), 0 2px 10px rgb(var(--shade) / 0.08);
   --ui-play-bg: rgb(var(--ink) / 0.92);
   --ui-play-fg: rgb(var(--surface));
+  --ui-eq-bg: rgb(var(--surface) / 0.78);
+  --ui-eq-fg: rgb(var(--ink));
+  --ui-vu-bg: rgb(var(--surface) / 0.84);
+  --ui-vu-border: rgb(var(--ink) / 0.14);
+  --ui-spinner-track: rgb(var(--ink) / 0.2);
 }
 
 :root,

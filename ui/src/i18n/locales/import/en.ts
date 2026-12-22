@@ -269,4 +269,6 @@ export const importEn = {
   upDescPlaceholder: 'Tell listeners about this track',
   upSharingPublic: 'Public',
   upSharingPrivate: 'Private',
+  syncMobileIpRestrictedTitle: 'SoundCloud paused sync for this network',
+  syncMobileIpRestrictedSub: 'A rate limit hit your network. Try later or switch network/VPN.',
 } as const;

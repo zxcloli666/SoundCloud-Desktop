@@ -1,20 +1,9 @@
 import { memo, useState } from 'react';
 import { rpc, useSlice } from '../../core';
-import type {
-  LayoutItemView,
-  LayoutResetGroup,
-  LayoutScope,
-  PlayerSeekStyle,
-} from '../../core/gen/rpc';
+import type { LayoutItemView, LayoutResetGroup, LayoutScope } from '../../core/gen/rpc';
 import { type MessageKey, useT } from '../../i18n';
 import { EyeIcon, EyeOffIcon, LayoutGridIcon, LockIcon, RotateCcwIcon } from '../../ui';
-import {
-  SettingsBlock,
-  SettingsButton,
-  SettingsCard,
-  SettingsRow,
-  SettingsSegmented,
-} from '../primitives';
+import { SettingsBlock, SettingsButton, SettingsCard, SettingsSegmented } from '../primitives';
 import { LayoutList, RowIconButton } from './LayoutList';
 import { layoutItemMeta } from './layoutItems';
 import { PinnedEditor } from './PinnedEditor';
@@ -91,7 +80,6 @@ export const LayoutCard = memo(function LayoutCard() {
   const [tab, setTab] = useState<MainTab>('sidebar');
   const [surface, setSurface] = useState<PlayerSurface>('player');
   const layouts = useSlice('ui.layouts', (v) => v);
-  const seekStyle = useSlice('settings.desktop', (s) => s?.player_seek_style ?? 'waveform');
 
   const resetGroup: LayoutResetGroup = tab === 'player' ? surface : tab;
   const pristine = (() => {
@@ -133,26 +121,7 @@ export const LayoutCard = memo(function LayoutCard() {
         {tab !== 'player' && <BlocksEditor scope={tab} entries={entriesOf(tab)} />}
       </SettingsBlock>
 
-      {tab === 'player' && (
-        <>
-          <PlacementEditor surface={surface} onSurface={setSurface} />
-          <SettingsRow
-            title="Полоса перемотки плеера"
-            desc="Волна трека по умолчанию или простая полоса как в v8"
-          >
-            <SettingsSegmented<PlayerSeekStyle>
-              value={seekStyle}
-              options={[
-                { id: 'waveform', label: 'Волна' },
-                { id: 'bar', label: 'Полоса' },
-              ]}
-              onChange={(next) =>
-                void rpc('settings.desktop_patch', { player_seek_style: next }).catch(() => {})
-              }
-            />
-          </SettingsRow>
-        </>
-      )}
+      {tab === 'player' && <PlacementEditor surface={surface} onSurface={setSurface} />}
 
       {tab === 'sidebar' && (
         <>

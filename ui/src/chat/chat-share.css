@@ -53,7 +53,7 @@
 }
 
 .ch-icon-round--danger:hover {
-  color: rgb(var(--danger, 239 68 68));
+  color: rgb(var(--bad));
 }
 
 .ch-log-row {

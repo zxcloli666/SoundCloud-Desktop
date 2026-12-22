@@ -269,4 +269,7 @@ export const importUk = {
   upDescPlaceholder: 'Розкажіть слухачам про цей трек',
   upSharingPublic: 'Публічний',
   upSharingPrivate: 'Приватний',
+  syncMobileIpRestrictedTitle: 'SoundCloud тимчасово обмежив синхронізацію',
+  syncMobileIpRestrictedSub:
+    'Для вашої мережі спрацювало обмеження. Спробуйте пізніше або змініть мережу/VPN.',
 };

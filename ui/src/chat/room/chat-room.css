@@ -95,8 +95,8 @@
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgb(0 0 0 / 0.06),
-    rgb(0 0 0 / 0.24) 55%,
+    rgb(var(--shade) / calc(0.06 * var(--shade-alpha))),
+    rgb(var(--shade) / calc(0.24 * var(--shade-alpha))) 55%,
     rgb(var(--paper) / 0.86)
   );
 }

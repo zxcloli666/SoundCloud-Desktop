@@ -18,8 +18,8 @@
   border-radius: 22px;
   border: 1px solid rgb(var(--ink) / 0.1);
   box-shadow:
-    0 24px 60px rgb(0 0 0 / 0.45),
-    inset 0 1px 0 rgb(255 255 255 / 0.08);
+    0 24px 60px rgb(var(--shade) / calc(0.45 * var(--shade-alpha))),
+    inset 0 1px 0 rgb(var(--ink) / 0.08);
   animation: chat-pop 420ms var(--ease-apple) both;
 }
 

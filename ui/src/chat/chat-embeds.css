@@ -70,9 +70,9 @@
   background: radial-gradient(
     circle,
     var(--color-accent) 0 18%,
-    rgb(18 18 22) 19% 68%,
-    rgb(38 38 46) 72%,
-    rgb(16 16 20) 100%
+    rgb(var(--surface)) 19% 68%,
+    rgb(var(--surface-hi)) 72%,
+    rgb(var(--paper)) 100%
   );
   opacity: 0;
   transform: translateX(-8px);
@@ -149,8 +149,8 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  background: rgb(0 0 0 / 0.42);
-  color: #fff;
+  background: rgb(var(--shade) / 0.56);
+  color: var(--color-accent-contrast);
   opacity: 0;
   transition: opacity 160ms;
 }

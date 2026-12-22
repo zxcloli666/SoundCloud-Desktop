@@ -54,7 +54,7 @@
 }
 
 .ch-tick.is-failed {
-  color: rgb(var(--danger, 239 68 68));
+  color: rgb(var(--bad));
 }
 
 .ch-reacts {
@@ -101,7 +101,7 @@
   border: 1px solid rgb(var(--ink) / 0.08);
   background: rgb(var(--surface-hi) / 0.94);
   padding: 2px 4px;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.26);
+  box-shadow: 0 4px 16px rgb(var(--shade) / calc(0.26 * var(--shade-alpha)));
   transition: opacity 140ms;
 }
 
@@ -141,8 +141,12 @@
   border: 1px solid rgb(var(--ink) / 0.1);
   background: rgb(var(--surface-hi) / 0.96);
   padding: 6px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
-  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgb(var(--shade) / calc(0.4 * var(--shade-alpha)));
+  backdrop-filter: blur(var(--glass-blur-soft));
+}
+
+html[data-perf="light"] .ch-react-picker {
+  backdrop-filter: none;
 }
 
 .ch-hover-acts.is-mine .ch-react-picker {

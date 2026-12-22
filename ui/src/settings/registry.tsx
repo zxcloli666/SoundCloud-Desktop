@@ -30,6 +30,7 @@ import {
   FontCard,
   MiniPlayerCard,
   PerformanceCard,
+  PlayerSeekStyleCard,
   UiScaleCard,
 } from './appearance/LookCards';
 import { ThemeCard } from './appearance/ThemeCards';
@@ -122,6 +123,9 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
         </ProfileScope>
         <ProfileScope id="appearance-cover-colors">
           <CoverColorsCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-seek-style">
+          <PlayerSeekStyleCard />
         </ProfileScope>
         <ProfileScope id="appearance-layout">
           <LayoutCard />

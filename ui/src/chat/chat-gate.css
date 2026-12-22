@@ -22,7 +22,7 @@
   backdrop-filter: blur(var(--glass-blur-soft));
   box-shadow:
     0 20px 48px rgb(var(--shade) / 0.35),
-    inset 0 1px 0 rgb(255 255 255 / 0.07);
+    inset 0 1px 0 rgb(var(--ink) / 0.07);
 }
 
 html[data-perf="light"] .ch-card {

@@ -73,10 +73,8 @@ export const MobileSyncBanner = memo(function MobileSyncBanner() {
             {state.phase === 'error' &&
               (state.error === 'ip_restricted' ? (
                 <>
-                  <p className="msync-bar__title">SoundCloud временно ограничил синхронизацию</p>
-                  <p className="msync-bar__sub">
-                    Для вашей сети сработало ограничение. Попробуйте позже или смените сеть/VPN.
-                  </p>
+                  <p className="msync-bar__title">{t('syncMobileIpRestrictedTitle')}</p>
+                  <p className="msync-bar__sub">{t('syncMobileIpRestrictedSub')}</p>
                 </>
               ) : (
                 <p className="msync-bar__title">{t('syncMobileError')}</p>

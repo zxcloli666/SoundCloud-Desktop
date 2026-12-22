@@ -226,15 +226,13 @@ const ReleaseNotifsRow = memo(function ReleaseNotifsRow() {
 });
 
 const ShareActivityRow = memo(function ShareActivityRow() {
+  const t = useT();
   const checked = useSlice('settings.desktop', (s) => s?.share_listening_activity ?? true);
   return (
-    <SettingsRow
-      title="Показывать мою активность"
-      desc="Другие пользователи видят, что вы сейчас слушаете, в блоке «Сейчас слушают»"
-    >
+    <SettingsRow title={t('stShareListeningActivity')} desc={t('stShareListeningActivityDesc')}>
       <Switch
         checked={checked}
-        label="Показывать мою активность"
+        label={t('stShareListeningActivity')}
         onChange={(next) =>
           void rpc('settings.desktop_patch', { share_listening_activity: next })
             .then(() => rpc('ui.home_refresh_activity'))

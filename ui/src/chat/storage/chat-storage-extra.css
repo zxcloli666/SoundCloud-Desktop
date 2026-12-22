@@ -142,10 +142,10 @@
   height: 20px;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid rgb(255 255 255 / 0.8);
+  border: 1.5px solid color-mix(in srgb, var(--color-accent-contrast) 80%, transparent);
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.35);
-  color: #fff;
+  background: rgb(var(--shade) / 0.45);
+  color: var(--color-accent-contrast);
   opacity: 0;
   transition: opacity 140ms;
 }
@@ -167,11 +167,11 @@
   right: 7px;
   z-index: 2;
   border-radius: 6px;
-  background: rgb(0 0 0 / 0.62);
+  background: rgb(var(--shade) / 0.62);
   padding: 2px 6px;
   font-size: 10px;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-accent-contrast);
 }
 
 .ch-sto-tile__acts {
@@ -199,12 +199,12 @@
   justify-content: center;
   border: 0;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.66);
-  color: #fff;
+  background: rgb(var(--shade) / 0.66);
+  color: var(--color-accent-contrast);
 }
 
 .ch-sto-tile__act.is-danger:hover {
-  background: rgb(220 38 38);
+  background: rgb(var(--bad));
 }
 
 .ch-sto-tile__foot {
@@ -217,11 +217,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  background: linear-gradient(transparent, rgb(0 0 0 / 0.76));
+  background: linear-gradient(transparent, rgb(var(--shade) / 0.76));
   padding: 18px 8px 6px;
   font-size: 10.5px;
   font-weight: 600;
-  color: rgb(255 255 255 / 0.9);
+  color: var(--color-accent-contrast);
   font-variant-numeric: tabular-nums;
 }
 
@@ -229,5 +229,5 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: rgb(255 255 255 / 0.68);
+  color: color-mix(in srgb, var(--color-accent-contrast) 72%, transparent);
 }

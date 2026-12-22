@@ -186,4 +186,10 @@ export const settingsCoreTr = {
     'Dinleyici yorumlarını parça dalga formunda göster ve çalma noktası geldiğinde baloncuk olarak aç',
   stAudioDevice: 'Ses çıkışı',
   stAudioDeviceDefault: 'Sistem varsayılanı',
+  stPlayerSeekStyle: 'Oynatıcı sarma çubuğu',
+  stPlayerSeekStyleDesc: 'Varsayılan olarak dalga formu veya sade çubuk',
+  stPlayerSeekWaveform: 'Dalga',
+  stPlayerSeekBar: 'Çubuk',
+  stShareListeningActivity: 'Etkinliğimi göster',
+  stShareListeningActivityDesc: 'Diğerleri "Şimdi dinleniyor" bölümünde ne çaldığını görür',
 } as const;

@@ -42,7 +42,10 @@
 
 .ui-seek--bar .ui-seek__fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--color-accent-hover) 0%, var(--color-accent) 100%);
 }
@@ -94,7 +97,6 @@
   min-width: 0;
   border-radius: 1.5px;
   background: rgb(var(--ink) / 0.18);
-  transition: background 90ms linear;
 }
 
 [data-scheme="white"] .ui-seek__bar {

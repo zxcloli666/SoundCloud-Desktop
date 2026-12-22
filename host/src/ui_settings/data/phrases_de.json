@@ -1201,5 +1201,21 @@
     "claude anthropic api",
     "ollama lm studio",
     "benutzerdefinierter server"
+  ],
+  "settings.playerSeekStyle": [
+    "fortschrittsbalken",
+    "wellenform",
+    "einfacher balken",
+    "suchleiste",
+    "timeline stil",
+    "balken wie v8"
+  ],
+  "settings.shareListeningActivity": [
+    "meine aktivität zeigen",
+    "gerade gehört",
+    "aktivität verbergen",
+    "hörstatus teilen",
+    "aktivität ausblenden",
+    "privatsphäre aktivität"
   ]
 }

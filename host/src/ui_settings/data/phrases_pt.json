@@ -1329,28 +1329,37 @@
   "settings.themesAutoUpdate": [
     "atualizar temas automaticamente",
     "temas sempre atualizados",
-    "instalar atualizações de temas"
+    "instalar atualizações de temas",
+    "atualização automática temas",
+    "manter temas atualizados"
   ],
   "settings.sound": [
     "ajustes de som",
     "qualidade e volume",
     "como soa",
-    "processamento de áudio"
+    "processamento de áudio",
+    "áudio e equalizador"
   ],
   "settings.lyricsAndComments": [
     "ajustes de letra",
     "letra e comentários",
-    "comentários na faixa"
+    "comentários na faixa",
+    "letras sincronizadas",
+    "comentários na onda"
   ],
   "settings.cacheLikes": [
     "baixar todas as curtidas",
     "curtidas offline",
-    "salvar favoritos"
+    "salvar favoritos",
+    "cache de curtidas",
+    "pré-carregar favoritas"
   ],
   "settings.cacheLimits": [
     "limite de cache",
     "tamanho máximo do cache",
-    "quanto disco usar"
+    "quanto disco usar",
+    "espaço de cache",
+    "limite de armazenamento"
   ],
   "settings.miniPlayerMode": [
     "modo jogo",
@@ -1362,11 +1371,16 @@
   "settings.miniPlayerGameLook": [
     "miniplayer compacto",
     "miniplayer completo no jogo",
-    "tamanho do overlay"
+    "tamanho do overlay",
+    "visual modo jogo",
+    "mini compacto jogo"
   ],
   "settings.miniPlayerGameAnimations": [
     "pausar animações no modo jogo",
-    "cpu modo jogo"
+    "cpu modo jogo",
+    "animações do overlay",
+    "desativar efeitos jogo",
+    "economizar cpu jogo"
   ],
   "voice.mode.title": [
     "modo de voz",
@@ -1391,5 +1405,21 @@
     "ollama lm studio",
     "openrouter",
     "url personalizada"
+  ],
+  "settings.playerSeekStyle": [
+    "barra de progresso",
+    "onda da faixa",
+    "barra simples",
+    "estilo da timeline",
+    "barra do player",
+    "barra como v8"
+  ],
+  "settings.shareListeningActivity": [
+    "mostrar minha atividade",
+    "ouvindo agora",
+    "ocultar minha atividade",
+    "compartilhar o que estou ouvindo",
+    "status de escuta",
+    "privacidade da atividade"
   ]
 }

@@ -1628,5 +1628,23 @@
     "openrouter voice",
     "bring your own llm",
     "custom base url"
+  ],
+  "settings.playerSeekStyle": [
+    "seek bar",
+    "waveform bar",
+    "plain bar",
+    "progress bar style",
+    "timeline style",
+    "v8 seek bar",
+    "player seek style"
+  ],
+  "settings.shareListeningActivity": [
+    "show my activity",
+    "listening now",
+    "hide activity",
+    "share listening activity",
+    "listening status",
+    "activity privacy",
+    "live listening feed"
   ]
 }

@@ -278,4 +278,7 @@ export const importDe = {
   upDescPlaceholder: 'Erzähl den Hörern etwas über diesen Track',
   upSharingPublic: 'Öffentlich',
   upSharingPrivate: 'Privat',
+  syncMobileIpRestrictedTitle: 'SoundCloud hat die Synchronisierung vorübergehend begrenzt',
+  syncMobileIpRestrictedSub:
+    'Für dein Netzwerk gilt ein Limit. Versuche es später oder wechsle Netzwerk/VPN.',
 };

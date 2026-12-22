@@ -1,6 +1,7 @@
 import { type CSSProperties, memo, type ReactNode, useEffect } from 'react';
 import { rpc, useSlice } from '../core';
 import type { TagRole, UserTagView } from '../core/gen/rpc';
+import { type MessageKey, useT } from '../i18n';
 import { CrownIcon, ShieldIcon, SparklesIcon } from '../ui';
 import { resolveTagGradientColors } from './tagStyles';
 import './tags.css';
@@ -27,10 +28,10 @@ export function normalizeTagUserId(urn: string): string {
   return (parts[parts.length - 1] ?? urn).trim();
 }
 
-const ROLE_LABELS: Record<TagRole, string> = {
-  developer: 'Разработчик',
-  moderator: 'Модератор',
-  admin: 'Администратор',
+const ROLE_LABELS: Record<TagRole, MessageKey> = {
+  developer: 'tagRoleDeveloper',
+  moderator: 'tagRoleModerator',
+  admin: 'tagRoleAdmin',
 };
 
 function Xmas26Icon({ size }: { size: number }) {
@@ -197,6 +198,7 @@ export const UserTagBadge = memo(function UserTagBadge({
   tag?: UserTagView | null;
   compact?: boolean;
 }) {
+  const t = useT();
   const fetched = useUserTag(directTag ? null : userId);
   const tag = directTag ?? fetched;
   if (!tag || (!tag.role && !tag.custom_label)) return null;
@@ -211,7 +213,7 @@ export const UserTagBadge = memo(function UserTagBadge({
           data-ui="user-tag"
         >
           {tag.role === 'admin' ? <CrownIcon size={iconSize} /> : <ShieldIcon size={iconSize} />}
-          <span>{ROLE_LABELS[tag.role]}</span>
+          <span>{t(ROLE_LABELS[tag.role])}</span>
         </span>
       )}
       {tag.custom_label && (

@@ -185,4 +185,10 @@ export const settingsCoreKo = {
   stFloatingCommentsDesc: '트랙 파형 위에 리스너 댓글을 표시하고, 재생 위치가 지나갈 때 띄워 줘요',
   stAudioDevice: '오디오 출력',
   stAudioDeviceDefault: '시스템 기본값',
+  stPlayerSeekStyle: '플레이어 탐색 막대',
+  stPlayerSeekStyleDesc: '기본 파형 또는 단순한 막대',
+  stPlayerSeekWaveform: '파형',
+  stPlayerSeekBar: '막대',
+  stShareListeningActivity: '내 활동 표시',
+  stShareListeningActivityDesc: '다른 사용자가 "지금 듣는 중"에서 재생 중인 트랙을 봅니다',
 } as const;
