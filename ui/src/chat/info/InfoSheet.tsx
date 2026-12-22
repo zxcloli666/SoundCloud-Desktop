@@ -7,7 +7,7 @@ import { UserTagBadge } from '../../tags/UserTagBadge';
 import { BellOffIcon, CloseIcon, CopyIcon, LinkIcon, Switch, TimerIcon, TrashIcon } from '../../ui';
 import { BackdropRow } from '../backdrop/BackdropRow';
 import { ConversationAvatar } from '../ConversationAvatar';
-import { convTitle } from '../format';
+import { convTitle, STAR_CHAT_ID } from '../format';
 import { GalleryTab } from '../media/GalleryTab';
 import { GroupAvatarEdit } from '../media/GroupAvatarEdit';
 import { LogTab, SlowModePicker, StaffTab } from '../public/PublicTabs';
@@ -36,6 +36,7 @@ export const InfoSheet = memo(function InfoSheet({
   if (!info || !conv) return null;
 
   const title = convTitle(conv, t);
+  const isStar = convId === STAR_CHAT_ID;
   const isGroup = conv.kind === 'group';
   const isPublic = conv.kind === 'public';
   const isOwner = publicState?.role === 'owner';
@@ -90,7 +91,7 @@ export const InfoSheet = memo(function InfoSheet({
       </div>
       <div className="ch-info__scroll">
         <div className="ch-info__hero">
-          {isGroup ? (
+          {isGroup && !isStar ? (
             <GroupAvatarEdit
               convId={convId}
               title={title}
@@ -98,7 +99,13 @@ export const InfoSheet = memo(function InfoSheet({
               canEdit={conv.role === 'owner' || conv.role === 'admin'}
             />
           ) : (
-            <ConversationAvatar kind={conv.kind} src={conv.avatar} name={title} size={64} />
+            <ConversationAvatar
+              id={convId}
+              kind={conv.kind}
+              src={conv.avatar}
+              name={title}
+              size={64}
+            />
           )}
           <h3 className="ch-info__name">
             {conv.kind === 'direct' && conv.peer ? (

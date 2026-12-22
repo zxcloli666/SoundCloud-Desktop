@@ -149,11 +149,15 @@ export function unreadLabel(count: number): string {
   return count > 99 ? '99+' : String(count);
 }
 
+export const STAR_CHAT_ID = '00000000-0000-7000-8000-737461726368';
+export const STAR_CHAT_TITLE = 'STAR Club';
+
 export function convTitle(
-  conv: Pick<ChatConv, 'kind' | 'title'> | undefined,
+  conv: (Pick<ChatConv, 'kind' | 'title'> & { id?: string }) | undefined,
   t: (k: MessageKey) => string,
 ): string {
   if (!conv) return t('chUnknown');
+  if (conv.id === STAR_CHAT_ID) return STAR_CHAT_TITLE;
   if (conv.kind === 'self') return t('chSaved');
   if (conv.kind === 'public') return t('chPubTitle');
   if (conv.title?.trim()) return conv.title.trim();

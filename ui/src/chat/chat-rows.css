@@ -38,6 +38,23 @@
     linear-gradient(90deg, var(--color-accent-glow), transparent 72%), rgb(var(--ink) / 0.05);
 }
 
+.ch-row--star {
+  border-color: rgb(236 72 153 / 0.28);
+  background: linear-gradient(
+    90deg,
+    rgb(245 158 11 / 0.12),
+    rgb(236 72 153 / 0.08) 45%,
+    transparent 78%
+  );
+}
+
+.ch-row--star[aria-current="true"] {
+  border-color: rgb(236 72 153 / 0.65);
+  background:
+    linear-gradient(90deg, rgb(245 158 11 / 0.18), rgb(236 72 153 / 0.12) 45%, transparent 78%),
+    rgb(var(--ink) / 0.05);
+}
+
 .ch-row--room {
   height: 52px;
 }
@@ -242,6 +259,11 @@
 .ch-av-tile--news {
   color: #fff;
   background: linear-gradient(145deg, #a78bfa, #6366f1);
+}
+
+.ch-av-tile--star {
+  color: #fff;
+  background: linear-gradient(135deg, #f59e0b, #ec4899 55%, #8b5cf6);
 }
 
 .ch-av-img {

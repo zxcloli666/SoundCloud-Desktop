@@ -102,7 +102,13 @@ export const ForwardDialog = memo(function ForwardDialog({ view }: { view: ChatF
                 }
                 className={picked ? 'ch-fwd-row is-picked' : 'ch-fwd-row'}
               >
-                <ConversationAvatar kind={target.kind} src={target.avatar} name={label} size={34} />
+                <ConversationAvatar
+                  id={target.id}
+                  kind={target.kind}
+                  src={target.avatar}
+                  name={label}
+                  size={34}
+                />
                 <span className="ch-fwd-row__name">{label}</span>
                 {picked && (
                   <span className="ch-fwd-row__check">

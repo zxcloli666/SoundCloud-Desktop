@@ -140,4 +140,9 @@ export const chatShellDe = {
   chBrowserFailed: 'Browser konnte nicht automatisch geöffnet werden',
   chCallbackSlow: 'Warte darauf, dass der Browser die Anmeldung abschließt...',
   chStorageUsed: '{used} von {quota}',
+  chStarLocked: 'Mit STAR verfügbar',
+  chStarWelcome: 'Chat für STAR-Abonnenten',
+  chStarGateTitle: 'Nur für STAR-Abonnenten',
+  chStarGateDesc: 'Hol dir STAR, um im STAR Club zu chatten',
+  chStarOpen: 'STAR ansehen',
 };

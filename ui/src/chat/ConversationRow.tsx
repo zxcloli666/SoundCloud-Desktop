@@ -156,7 +156,13 @@ export const ConversationRow = memo(function ConversationRow({
         className="ch-row"
       >
         {fresh && !selected && <span aria-hidden="true" className="ch-row__bar" />}
-        <ConversationAvatar kind={conv.kind} src={conv.avatar} name={title} size={44} />
+        <ConversationAvatar
+          id={conv.id}
+          kind={conv.kind}
+          src={conv.avatar}
+          name={title}
+          size={44}
+        />
         <div className="ch-row__body">
           <div className="ch-row__top">
             <span className={fresh ? 'ch-row__title ch-row__title--fresh' : 'ch-row__title'}>

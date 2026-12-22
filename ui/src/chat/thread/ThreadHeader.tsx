@@ -58,7 +58,14 @@ const ThreadHeaderInner = memo(function ThreadHeaderInner({
   const kind = isRoom ? 'room' : (convKind ?? 'direct');
   const title = isRoom
     ? roomTitle?.trim() || t('chRoom')
-    : convTitle(hasConv && convKind ? { kind: convKind, title: convName } : undefined, t);
+    : convTitle(
+        hasConv && convKind
+          ? { id: convId ?? undefined, kind: convKind, title: convName }
+          : convId
+            ? { id: convId, kind: 'group', title: null }
+            : undefined,
+        t,
+      );
   const groupLike = kind === 'group' || kind === 'public' || kind === 'room';
   const ttlShort = formatTtlShort(ttl, t);
 
@@ -97,7 +104,13 @@ const ThreadHeaderInner = memo(function ThreadHeaderInner({
         {kind === 'public' ? (
           <PublicMark size={36} live />
         ) : (
-          <ConversationAvatar kind={kind} src={convAvatar} name={title} size={36} />
+          <ConversationAvatar
+            id={convId ?? undefined}
+            kind={kind}
+            src={convAvatar}
+            name={title}
+            size={36}
+          />
         )}
         <div className="ch-thread__head-info">
           <div className="ch-thread__head-row">

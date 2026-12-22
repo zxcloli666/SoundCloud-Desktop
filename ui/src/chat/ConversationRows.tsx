@@ -17,10 +17,12 @@ function sameIds(a: ReadonlyArray<string>, b: ReadonlyArray<string>): boolean {
 
 export const ConversationRows = memo(function ConversationRows({
   selectedId,
+  hasPinnedStar = false,
   onOpen,
   onMenu,
 }: {
   selectedId: string | null;
+  hasPinnedStar?: boolean;
   onOpen: (convId: string) => void;
   onMenu: RowMenuTrigger;
 }) {
@@ -46,6 +48,7 @@ export const ConversationRows = memo(function ConversationRows({
 
   if (ids.length === 0) {
     if (loading) return <ListSkeleton />;
+    if (hasPinnedStar) return null;
     return <ListEmpty kind={filter} />;
   }
 

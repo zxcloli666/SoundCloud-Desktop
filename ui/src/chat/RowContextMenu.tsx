@@ -18,7 +18,7 @@ import {
   TrashIcon,
   UserIcon,
 } from '../ui';
-import { openUserProfile } from './format';
+import { openUserProfile, STAR_CHAT_ID } from './format';
 import { chatPath, useMoveToDock } from './openChat';
 
 export type RowMenuState = {
@@ -40,6 +40,7 @@ export const RowContextMenu = memo(function RowContextMenu({
   const moveToDock = useMoveToDock();
   if (!state) return null;
   const c = state.conv;
+  const isStar = c.id === STAR_CHAT_ID;
 
   const patch = (me: {
     mute?: { kind: 'off' } | { kind: 'forever' } | null;
@@ -89,14 +90,16 @@ export const RowContextMenu = memo(function RowContextMenu({
           }}
         />
       )}
-      <MenuItem
-        icon={<PinIcon size={14} />}
-        label={t(c.pinned ? 'chMenuUnpin' : 'chMenuPin')}
-        onClick={() => {
-          onClose();
-          patch({ pinned: !c.pinned });
-        }}
-      />
+      {!isStar && (
+        <MenuItem
+          icon={<PinIcon size={14} />}
+          label={t(c.pinned ? 'chMenuUnpin' : 'chMenuPin')}
+          onClick={() => {
+            onClose();
+            patch({ pinned: !c.pinned });
+          }}
+        />
+      )}
       {c.unread > 0 && (
         <MenuItem
           icon={<CheckCheckIcon size={14} />}
@@ -145,15 +148,17 @@ export const RowContextMenu = memo(function RowContextMenu({
           />
         </>
       )}
-      <MenuItem
-        icon={<ArchiveIcon size={14} />}
-        label={t(c.archived ? 'chMenuUnarchive' : 'chMenuArchive')}
-        onClick={() => {
-          onClose();
-          patch({ archived: !c.archived });
-        }}
-      />
-      <MenuSeparator />
+      {!isStar && (
+        <MenuItem
+          icon={<ArchiveIcon size={14} />}
+          label={t(c.archived ? 'chMenuUnarchive' : 'chMenuArchive')}
+          onClick={() => {
+            onClose();
+            patch({ archived: !c.archived });
+          }}
+        />
+      )}
+      {!isStar && <MenuSeparator />}
       {c.kind === 'direct' && c.peer && (
         <>
           <MenuItem
@@ -174,15 +179,17 @@ export const RowContextMenu = memo(function RowContextMenu({
           />
         </>
       )}
-      <MenuItem
-        icon={<TrashIcon size={14} />}
-        label={t('chMenuDelete')}
-        danger
-        onClick={() => {
-          onClose();
-          void rpc('ui.chat_open_delete', { conv: c.id }).catch(() => {});
-        }}
-      />
+      {!isStar && (
+        <MenuItem
+          icon={<TrashIcon size={14} />}
+          label={t('chMenuDelete')}
+          danger
+          onClick={() => {
+            onClose();
+            void rpc('ui.chat_open_delete', { conv: c.id }).catch(() => {});
+          }}
+        />
+      )}
     </Menu>
   );
 });

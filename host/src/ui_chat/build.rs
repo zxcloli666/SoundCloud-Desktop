@@ -1,5 +1,5 @@
 use sc_app::{App, Store};
-use sc_chat::{ChatPhase, ConversationKind, MemberRole};
+use sc_chat::{ChatPhase, ConversationKind, MemberRole, is_star_chat};
 use sc_chat_app::{
     BADGE_KEY, CONFIG_KEY, CONV_FAMILY, ChatBadge, ChatCaps, ChatConv, ChatGate, ChatList,
     ChatState, ChatStorage, ChatToast, LIST_KEY, STATUS_KEY, STORAGE_KEY, TOASTS_KEY,
@@ -215,6 +215,9 @@ pub(crate) fn build_modals(store: &Store, local: &LocalState) -> ChatModalsUiVie
     };
     let delete_target = local.delete_conv.as_deref().and_then(|id| {
         let conv = read_slice::<ChatConv>(store, &format!("{CONV_FAMILY}{id}"))?;
+        if is_star_chat(conv.id) {
+            return None;
+        }
         let can_delete_for_everyone = matches!(conv.kind, ConversationKind::Direct)
             || (matches!(conv.kind, ConversationKind::Group) && conv.role == MemberRole::Owner);
         Some(ChatDeleteTargetView {

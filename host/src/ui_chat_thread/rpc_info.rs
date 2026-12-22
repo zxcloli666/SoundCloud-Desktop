@@ -1,7 +1,7 @@
 use std::sync::PoisonError;
 
 use sc_app::{App, Builder};
-use sc_chat::ConvId;
+use sc_chat::{ConvId, is_star_chat};
 use sc_chat_app::{ChatConvArg, ChatMembersArg, ChatModerateArg, PublicAction};
 use sc_library::Library;
 use sc_rpc::RpcError;
@@ -119,6 +119,9 @@ async fn activate_info_tab(app: &App, conv: ConvId, tab: ChatInfoTab) {
 }
 
 async fn add_members_open(app: App, arg: ChatAddMembersOpenArg) -> Result<(), RpcError> {
+    if is_star_chat(arg.conv) && arg.mode == ChatAddMembersMode::Members {
+        return Ok(());
+    }
     let ctrl = app.state::<ChatThreadUiController>();
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);

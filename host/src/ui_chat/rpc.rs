@@ -3,7 +3,7 @@ use std::sync::PoisonError;
 use sc_app::{App, Builder};
 use sc_chat::{
     ConvId, ConversationKind, ConversationPatch, CreateConversation, ListFilter, ListQuery, Mute,
-    MyPatch,
+    MyPatch, is_star_chat,
 };
 use sc_chat_app::{Chat, ChatConvArg, ChatJoinArg};
 use sc_link::Link;
@@ -43,6 +43,9 @@ async fn dock_toggle(app: App, _: ()) -> Result<bool, RpcError> {
 }
 
 async fn open_delete(app: App, arg: ChatConvArg) -> Result<(), RpcError> {
+    if is_star_chat(arg.conv) {
+        return Ok(());
+    }
     let ctrl = app.state::<ChatUiController>();
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);

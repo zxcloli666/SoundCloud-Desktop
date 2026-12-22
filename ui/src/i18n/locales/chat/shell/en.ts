@@ -140,4 +140,9 @@ export const chatShellEn = {
   chBrowserFailed: 'Could not open the browser automatically',
   chCallbackSlow: 'Waiting for the browser to finish sign-in...',
   chStorageUsed: '{used} of {quota}',
+  chStarLocked: 'Available with STAR',
+  chStarWelcome: 'Chat for STAR subscribers',
+  chStarGateTitle: 'STAR subscribers only',
+  chStarGateDesc: 'Get STAR to join STAR Club',
+  chStarOpen: 'Get STAR',
 } as const;

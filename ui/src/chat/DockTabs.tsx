@@ -65,7 +65,7 @@ const ChatTab = memo(function ChatTab({ id, active }: { id: string; active: bool
       >
         <span className="ch-puck__face">
           {conv ? (
-            <ConversationAvatar kind={conv.kind} src={conv.avatar} name={title} size={36} />
+            <ConversationAvatar id={id} kind={conv.kind} src={conv.avatar} name={title} size={36} />
           ) : (
             <MessageCircleIcon size={15} />
           )}

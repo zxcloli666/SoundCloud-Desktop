@@ -140,4 +140,9 @@ export const chatShellUk = {
   chBrowserFailed: 'Не вдалося відкрити браузер автоматично',
   chCallbackSlow: 'Очікуємо завершення входу в браузері...',
   chStorageUsed: '{used} з {quota}',
+  chStarLocked: 'Доступно з підпискою STAR',
+  chStarWelcome: 'Спільний чат підписників STAR',
+  chStarGateTitle: 'Чат для підписників STAR',
+  chStarGateDesc: 'Оформіть STAR, щоб спілкуватися в STAR Club',
+  chStarOpen: 'Відкрити STAR',
 };
