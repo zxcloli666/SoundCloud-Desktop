@@ -19,7 +19,7 @@ export const authDe = {
   auRetry: 'Erneut versuchen',
   auErrServerTitle: 'Server nicht erreichbar',
   auErrServerDesc:
-    'Das Backend antwortet nicht. Prüfe deine Verbindung oder versuch es gleich nochmal.',
+    'Der Server antwortet nicht. Prüfe deine Verbindung oder versuch es gleich nochmal.',
   auErrExpiredTitle: 'Anmeldung abgelaufen',
   auErrExpiredDesc: 'Die Anmeldeanfrage ist abgelaufen. Starte neu.',
   auErrFailedTitle: 'Anmeldung fehlgeschlagen',

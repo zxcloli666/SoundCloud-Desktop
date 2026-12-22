@@ -20,7 +20,7 @@ export const authFr = {
   auRetry: 'Réessayer',
   auErrServerTitle: 'Serveur injoignable',
   auErrServerDesc:
-    'Le backend ne répond pas. Vérifiez votre connexion ou réessayez dans un instant.',
+    'Le serveur ne répond pas. Vérifiez votre connexion ou réessayez dans un instant.',
   auErrExpiredTitle: 'Connexion expirée',
   auErrExpiredDesc: 'La demande de connexion a expiré. Recommencez.',
   auErrFailedTitle: 'Échec de la connexion',

@@ -97,7 +97,7 @@ export const settingsParityFr: Record<keyof typeof settingsParityEn, string> = {
   stStorageErrNested: 'Le nouveau dossier ne peut pas être dans le dossier actuel',
   stStorageErrNotWritable: 'Impossible d’écrire dans le dossier sélectionné',
   stStorageErrNoSpace: 'Espace disque insuffisant dans le dossier sélectionné',
-  stStorageErrSandboxed: 'L’accès au dossier est bloqué par le bac à sable',
+  stStorageErrSandboxed: 'L’application ne peut pas accéder à ce dossier',
   stStorageErrFailed: 'Impossible de déplacer le dossier de cache',
   stForgeEngine: 'Moteur',
   stForgeEmpty: 'vide',
@@ -109,9 +109,9 @@ export const settingsParityFr: Record<keyof typeof settingsParityEn, string> = {
     'Moteur prêt. Les nouveaux titres sont automatiquement forgés en m4a propre en arrière-plan.',
   stForgeMsgWorking: 'Forge de {active} en cours · {queued} en attente.',
   stForgeMsgPreparing:
-    'Préparation du moteur — un téléchargement unique de ffmpeg. La lecture se fait entre-temps depuis le cache brut.',
+    'Préparation du moteur audio (téléchargement unique). La lecture se fait entre-temps depuis le cache brut.',
   stForgeMsgUnavailable:
-    'Moteur indisponible — les titres sont lus directement depuis le cache brut et les téléchargements sont copiés tels quels.',
+    'Moteur audio indisponible. Les titres sont lus directement depuis le cache brut et les téléchargements sont copiés tels quels.',
   stVideoNoCodec: 'Pas de H.264',
   stVideoClip: 'Clip',
   stVideoLoop: 'Boucle',

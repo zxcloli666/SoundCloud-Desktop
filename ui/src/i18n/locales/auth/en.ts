@@ -18,7 +18,7 @@ export const authEn = {
   auContinueOfflineDesc: 'Listen to downloaded tracks and likes from your local library',
   auRetry: 'Try again',
   auErrServerTitle: "Can't reach the server",
-  auErrServerDesc: "The backend isn't responding. Check your connection or try again in a moment.",
+  auErrServerDesc: "The server isn't responding. Check your connection or try again in a moment.",
   auErrExpiredTitle: 'Sign-in expired',
   auErrExpiredDesc: 'The sign-in request timed out. Start again.',
   auErrFailedTitle: 'Sign-in failed',

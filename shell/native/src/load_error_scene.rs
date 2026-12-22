@@ -212,9 +212,9 @@ fn format_detail(view: &LoadErrorView, ru: bool) -> String {
         }
         LoadErrorKind::ProcessCrashed { detail: None } => {
             parts.push(if ru {
-                "сбой процесса webview".to_owned()
+                "сбой окна интерфейса".to_owned()
             } else {
-                "webview process terminated".to_owned()
+                "interface window terminated".to_owned()
             });
         }
         LoadErrorKind::PaintTimedOut => {
