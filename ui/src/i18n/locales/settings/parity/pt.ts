@@ -27,6 +27,7 @@ export const settingsParityPt: Record<keyof typeof settingsParityEn, string> = {
   stUiScaleToast: 'Escala: {value}%',
   stCloseTrayHint: 'Fechar oculta a janela na bandeja enquanto a música continua tocando',
   stCloseQuitHint: 'Fechar encerra o aplicativo completamente',
+  stKeepWebview: 'Manter a interface na memória ao minimizar',
   stCloseNoTray:
     'A bandeja do sistema está indisponível, então fechar a janela sempre encerra o app',
   closePromptTitle: 'Fechar o SoundCloud Desktop?',

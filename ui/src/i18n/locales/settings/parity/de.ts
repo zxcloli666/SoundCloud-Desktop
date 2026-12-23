@@ -25,6 +25,7 @@ export const settingsParityDe = {
   stUiScaleToast: 'Skalierung: {value}%',
   stCloseTrayHint: 'Schließen minimiert das Fenster in den System-Tray, Musik läuft weiter',
   stCloseQuitHint: 'Schließen beendet die App komplett',
+  stKeepWebview: 'Oberfläche beim Minimieren im Speicher behalten',
   stCloseNoTray: 'System-Tray nicht verfügbar, Schließen beendet die App immer',
   closePromptTitle: 'SoundCloud Desktop schließen?',
   closePromptDesc: 'Im System-Tray weiterspielen oder App beenden.',

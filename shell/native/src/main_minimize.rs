@@ -227,6 +227,14 @@ impl MainWindowHost {
         runtime: &Handle,
     ) {
         self.unload_timer = None;
+        if host
+            .app()
+            .state::<scd_settings::DesktopSettingsHandle>()
+            .get()
+            .keep_webview
+        {
+            return;
+        }
         let not_hidden = self.is_window_not_hidden();
         let minimized = effective_minimized(
             self.window.is_minimized(),

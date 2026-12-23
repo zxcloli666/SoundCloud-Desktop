@@ -25,6 +25,7 @@ export const settingsParityEn = {
   stUiScaleToast: 'Scale: {value}%',
   stCloseTrayHint: 'Closing hides the window to the system tray while music keeps playing',
   stCloseQuitHint: 'Closing quits the app completely',
+  stKeepWebview: 'Keep interface in memory when minimized',
   stCloseNoTray: 'System tray is unavailable, so closing the window always quits the app',
   closePromptTitle: 'Close SoundCloud Desktop?',
   closePromptDesc: 'Keep playing in the system tray or quit the app.',

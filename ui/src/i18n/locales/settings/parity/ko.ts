@@ -27,6 +27,7 @@ export const settingsParityKo: Record<keyof typeof settingsParityEn, string> = {
   stUiScaleToast: '배율: {value}%',
   stCloseTrayHint: '닫기 버튼을 누르면 음악을 유지한 채 시스템 트레이로 숨깁니다',
   stCloseQuitHint: '닫기 버튼을 누르면 앱을 완전히 종료합니다',
+  stKeepWebview: '최소화 시 인터페이스를 메모리에 유지',
   stCloseNoTray: '시스템 트레이를 사용할 수 없으므로 창을 닫으면 항상 앱이 종료됩니다',
   closePromptTitle: 'SoundCloud Desktop을 닫을까요?',
   closePromptDesc: '시스템 트레이에서 계속 재생하거나 앱을 종료하세요.',

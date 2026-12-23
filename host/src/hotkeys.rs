@@ -18,7 +18,16 @@ pub fn register(
 ) -> HotkeysHandle {
     let runtime = app.runtime().clone();
     let mp = miniplayer.clone();
+    let picker = app.state::<crate::tray::PlaylistPickerEvent>().cloned();
     let handle = scd_hotkeys::register(app, config, move |action| match action {
+        HotkeyAction::AddToPlaylist => {
+            if let Some(picker) = &picker
+                && let Some(track) = player.current()
+                && !sc_local::is_local_urn(&track.urn)
+            {
+                picker.open(&track.urn);
+            }
+        }
         HotkeyAction::MiniPlayerToggle => mp.toggle(),
         HotkeyAction::MiniPlayerMode => {
             let _ = mp.toggle_mode();
@@ -69,9 +78,11 @@ fn map_action(action: HotkeyAction) -> Option<MediaAction> {
         HotkeyAction::VolumeDown => Some(MediaAction::VolumeDown),
         HotkeyAction::Mute => Some(MediaAction::Mute),
         HotkeyAction::Like => Some(MediaAction::Like),
+        HotkeyAction::Dislike => Some(MediaAction::Dislike),
         HotkeyAction::SeekForward => Some(MediaAction::SeekForward),
         HotkeyAction::SeekBack => Some(MediaAction::SeekBack),
-        HotkeyAction::MiniPlayerToggle
+        HotkeyAction::AddToPlaylist
+        | HotkeyAction::MiniPlayerToggle
         | HotkeyAction::MiniPlayerMode
         | HotkeyAction::MiniPlayerClickThrough => None,
     }
