@@ -19,6 +19,7 @@ export const ShuffleBtn = memo(function ShuffleBtn() {
       variant="ghost"
       size="md"
       round
+      led
       active={shuffle}
       aria-pressed={shuffle}
       aria-label={t('shuffle')}
@@ -41,6 +42,7 @@ export const RepeatBtn = memo(function RepeatBtn() {
       variant="ghost"
       size="md"
       round
+      led
       active={active}
       aria-pressed={active}
       aria-label={label}

@@ -44,7 +44,7 @@
 }
 
 .imp-rows__box {
-  height: 300px;
+  height: clamp(112px, 88vh - 420px, 300px);
   border-radius: 16px;
   border: 1px solid rgb(var(--ink) / 0.07);
   background: rgb(var(--ink) / 0.02);
