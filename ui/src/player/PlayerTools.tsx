@@ -52,6 +52,7 @@ function DynamicVolumeSvg() {
 export const PlayerVolume = memo(function PlayerVolume() {
   const t = useT();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const muteRef = useRef<HTMLButtonElement>(null);
   const labelInlineRef = useRef<HTMLSpanElement | null>(null);
   const labelPopRef = useRef<HTMLSpanElement | null>(null);
 
@@ -94,6 +95,7 @@ export const PlayerVolume = memo(function PlayerVolume() {
       <div className="npb-vol">
         <button
           type="button"
+          ref={muteRef}
           className="npb-btn npb-vol-mute"
           aria-label={t('volume')}
           title={t('mute')}
@@ -129,6 +131,7 @@ export const PlayerVolume = memo(function PlayerVolume() {
       <div className="npb-vol-slider" data-no-drag="">
         <Slider
           orientation="horizontal"
+          wheelTarget={muteRef}
           readValue={readVolume}
           subscribeValue={subscribeVolume}
           min={0}
