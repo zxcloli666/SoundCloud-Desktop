@@ -22,11 +22,32 @@ use crate::ui_library::layout::{read_list, read_slice};
 
 #[derive(Default)]
 pub(crate) struct State {
+    session: u64,
     pub(crate) track_urn: Option<String>,
     pub(crate) query: String,
     pub(crate) busy: HashSet<String>,
     pub(crate) creating: bool,
     pub(crate) opened: HashSet<ListKey>,
+}
+
+impl State {
+    fn reset(&mut self, urn: Option<String>) {
+        self.session = self.session.wrapping_add(1);
+        self.track_urn = urn;
+        self.query.clear();
+        self.busy.clear();
+        self.creating = false;
+    }
+
+    fn finish(&mut self, session: u64, playlist: Option<&str>) -> bool {
+        if self.session != session {
+            return false;
+        }
+        match playlist {
+            Some(id) => self.busy.remove(id),
+            None => std::mem::take(&mut self.creating),
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -39,10 +60,7 @@ impl PickerController {
     pub(crate) fn open(&self, app: &App, urn: String) {
         {
             let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            g.track_urn = Some(urn);
-            g.query.clear();
-            g.busy.clear();
-            g.creating = false;
+            g.reset(Some(urn));
         }
         self.sync(app);
     }
@@ -50,12 +68,20 @@ impl PickerController {
     pub(crate) fn close(&self, app: &App) {
         {
             let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            g.track_urn = None;
-            g.query.clear();
-            g.busy.clear();
-            g.creating = false;
+            g.reset(None);
         }
         self.sync(app);
+    }
+
+    fn finish(&self, app: &App, session: u64, playlist: Option<&str>) {
+        let changed = self
+            .state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .finish(session, playlist);
+        if changed {
+            self.sync(app);
+        }
     }
 
     pub(crate) fn sync(&self, app: &App) {
@@ -264,4 +290,24 @@ pub fn bind(app: &App) -> AbortHandle {
         }
     })
     .abort_handle()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::State;
+
+    #[test]
+    fn old_requests_cannot_unlock_a_reopened_picker() {
+        let mut state = State::default();
+        state.reset(Some("track".into()));
+        let old = state.session;
+        state.reset(None);
+        state.reset(Some("track".into()));
+        state.busy.insert("playlist".into());
+        state.creating = true;
+        assert!(!state.finish(old, Some("playlist")));
+        assert!(!state.finish(old, None));
+        assert!(state.finish(state.session, Some("playlist")));
+        assert!(state.finish(state.session, None));
+    }
 }
