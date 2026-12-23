@@ -31,35 +31,18 @@ pub(crate) async fn run_projection(
                     }
                 }
                 msg = rx.recv() => {
-                    let first = match msg {
-                        Ok(Change::Slice(changed)) => Some(changed.key.to_string()),
+                    let batch = match msg {
+                        Ok(Change::Slice(changed)) => collect_batch(changed.key.to_string(), rx),
                         Ok(Change::Event(_)) => continue,
                         Err(RecvError::Closed) => return,
-                        Err(RecvError::Lagged(_)) => None,
+                        Err(RecvError::Lagged(_)) => Batch::All,
                     };
-                    let mut all = first.is_none();
-                    let mut keys = Vec::new();
-                    if let Some(key) = first {
-                        keys.push(key);
-                    }
-                    while let Ok(next) = rx.try_recv() {
-                        if let Change::Slice(changed) = next {
-                            keys.push(changed.key.to_string());
-                        }
-                    }
-                    if keys.len() > 256 {
-                        all = true;
-                    }
                     if !*drawing.borrow_and_update() {
                         bus = None;
                         dirty = true;
                         continue;
                     }
-                    if all {
-                        on_batch(Batch::All);
-                    } else if !keys.is_empty() {
-                        on_batch(Batch::Keys(keys));
-                    }
+                    on_batch(batch);
                 }
             }
         } else {
@@ -74,5 +57,39 @@ pub(crate) async fn run_projection(
                 }
             }
         }
+    }
+}
+
+fn collect_batch(first: String, rx: &mut tokio::sync::broadcast::Receiver<Change>) -> Batch {
+    use tokio::sync::broadcast::error::TryRecvError;
+    let mut keys = vec![first];
+    for _ in 1..=256 {
+        match rx.try_recv() {
+            Ok(Change::Slice(slice)) => keys.push(slice.key.to_string()),
+            Ok(Change::Event(_)) => {}
+            Err(TryRecvError::Lagged(_)) => return Batch::All,
+            Err(TryRecvError::Empty | TryRecvError::Closed) => return Batch::Keys(keys),
+        }
+    }
+    Batch::All
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn lost_changes_during_drain_force_a_full_refresh() {
+        let (tx, mut rx) = tokio::sync::broadcast::channel(1);
+        assert!(matches!(collect_batch("a".into(), &mut rx), Batch::Keys(keys) if keys == ["a"]));
+        for _ in 0..2 {
+            assert!(
+                tx.send(Change::Event(sc_rpc::EventMsg {
+                    name: "test".into(),
+                    payload: serde_json::Value::Null.into(),
+                }))
+                .is_ok()
+            );
+        }
+        assert!(matches!(collect_batch("a".into(), &mut rx), Batch::All));
     }
 }
