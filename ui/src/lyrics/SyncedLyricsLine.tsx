@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { type MouseEvent, memo } from 'react';
 import type { LyricLine } from '../core/gen/rpc';
 import { PAUSE_MARKER, splitWordGroups } from './marks';
 
@@ -11,6 +11,17 @@ export const SyncedLineRow = memo(function SyncedLineRow({
   perChar: boolean;
   onPick: (time: number) => void;
 }) {
+  function pick(event: MouseEvent<HTMLButtonElement>) {
+    const selection = window.getSelection();
+    if (
+      event.detail &&
+      selection &&
+      !selection.isCollapsed &&
+      selection.containsNode(event.currentTarget, true)
+    )
+      return;
+    onPick(line.time);
+  }
   if (line.pause) {
     return (
       <div
@@ -27,12 +38,7 @@ export const SyncedLineRow = memo(function SyncedLineRow({
   }
   if (!perChar) {
     return (
-      <button
-        type="button"
-        data-ui="lyrics-line"
-        className="lyric-line"
-        onClick={() => onPick(line.time)}
-      >
+      <button type="button" data-ui="lyrics-line" className="lyric-line" onClick={pick}>
         <span className="lyric-fill">{line.text}</span>
       </button>
     );
@@ -40,12 +46,7 @@ export const SyncedLineRow = memo(function SyncedLineRow({
   const groups = splitWordGroups(line.text);
   let animatedIndex = 0;
   return (
-    <button
-      type="button"
-      data-ui="lyrics-line"
-      className="lyric-line"
-      onClick={() => onPick(line.time)}
-    >
+    <button type="button" data-ui="lyrics-line" className="lyric-line" onClick={pick}>
       <span className="lyric-fill">
         {groups.map((group, gi) => {
           const first = group[0];

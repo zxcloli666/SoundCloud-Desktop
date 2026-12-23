@@ -3,11 +3,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  flex-shrink: 0;
+  flex-shrink: 1;
   max-width: 100%;
   box-sizing: border-box;
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  min-width: 0;
+  isolation: isolate;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -25,9 +27,26 @@
   overflow: hidden;
 }
 
+.sc-tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(165deg, rgb(9 12 24 / 42%), rgb(9 12 24 / 64%));
+}
+
+.sc-tag > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-tag > svg {
+  flex: none;
+}
+
 .sc-tag.is-compact {
   padding: 1px 6px;
-  font-size: 9.5px;
+  font-size: 10px;
   gap: 3px;
 }
 
@@ -198,6 +217,12 @@
   }
 }
 
+.sc-tag-group .sc-tag.is-compact {
+  animation: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sc-tag--xmas26,
   .sc-tag--holo,
@@ -215,7 +240,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  flex-shrink: 0;
+  flex-shrink: 1;
   min-width: 0;
   max-width: 100%;
 }

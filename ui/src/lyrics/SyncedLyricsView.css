@@ -50,7 +50,7 @@
     opacity 0.45s var(--ease-apple),
     transform 0.45s var(--ease-apple),
     filter 0.45s var(--ease-apple);
-  user-select: none;
+  user-select: text;
 }
 
 .ly-sync--compact .lyric-line {
@@ -186,6 +186,7 @@ html[data-perf="light"] .lyric-line[data-state="active"] .note-gradient-text {
 }
 
 .lyric-fill {
+  user-select: text;
   position: relative;
   display: inline-block;
   max-width: 100%;

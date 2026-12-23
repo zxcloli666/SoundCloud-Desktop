@@ -6,22 +6,9 @@ import { CrownIcon, ShieldIcon, SparklesIcon } from '../ui';
 import { resolveTagGradientColors } from './tagStyles';
 import './tags.css';
 
-const pendingBatch = new Set<string>();
-let batchTimer: number | null = null;
+import { tagBatch } from './tagBatch';
 
-function queueFetch(id: string) {
-  if (!id || pendingBatch.has(id)) return;
-  pendingBatch.add(id);
-  if (batchTimer !== null) return;
-  batchTimer = window.setTimeout(() => {
-    batchTimer = null;
-    const urns = Array.from(pendingBatch).slice(0, 100);
-    pendingBatch.clear();
-    if (urns.length > 0) {
-      void rpc('ui.tags_fetch', { urns }).catch(() => {});
-    }
-  }, 60);
-}
+const queueFetch = tagBatch((urns) => rpc('ui.tags_fetch', { urns }).catch(() => {}));
 
 export function normalizeTagUserId(urn: string): string {
   const parts = urn.split(':');
