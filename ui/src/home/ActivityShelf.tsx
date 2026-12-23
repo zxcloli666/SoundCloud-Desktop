@@ -1,4 +1,4 @@
-import { memo, useRef, type WheelEvent } from 'react';
+import { memo, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import type { HomeActivityItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
@@ -16,6 +16,7 @@ import {
   SafeImg,
   UsersIcon,
 } from '../ui';
+import { useChipScroller } from '../ui/chipStrip';
 import './activity.css';
 
 const EMPTY_ITEMS: ReadonlyArray<HomeActivityItem> = [];
@@ -41,16 +42,11 @@ export const ActivityShelf = memo(function ActivityShelf() {
 
   const railRef = useRef<HTMLDivElement | null>(null);
 
-  const onRailWheel = (e: WheelEvent<HTMLDivElement>) => {
-    const el = railRef.current;
-    if (!el || el.scrollWidth <= el.clientWidth) return;
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      el.scrollLeft += e.deltaY;
-    }
-  };
+  const shelfRef = useRef<HTMLElement | null>(null);
+  useChipScroller(railRef, items.length > 0, shelfRef);
 
   return (
-    <section className="hm-act" data-ui="home-activity">
+    <section ref={shelfRef} className="hm-act" data-ui="home-activity">
       <div className="hm-act__head">
         <div className="hm-act__title-wrap">
           <span className="hm-act__live-dot" aria-hidden="true" />
@@ -91,7 +87,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
           </button>
         </div>
       ) : (
-        <div ref={railRef} className="hm-act__rail" onWheel={onRailWheel}>
+        <div ref={railRef} className="hm-act__rail">
           {items.map((item) => {
             const isRoom = Boolean(item.room_host_id);
             const coverSrc = imageProxyUrl(item.artwork_url, 't200x200');

@@ -327,6 +327,20 @@ pub(crate) fn merge_live_items(
 
 pub async fn refresh_live_activity(app: &App, slice: &Slice<HomeActivityView>) {
     let store = app.store();
+    let controller = app.state::<super::HomeController>();
+    let auth_version = || store.get(sc_auth::SLICE_KEY).map(|s| s.version);
+    let started = auth_version();
+    let revision = {
+        let mut state = controller
+            .mount
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !state.mounted {
+            return;
+        }
+        state.revision = state.revision.wrapping_add(1);
+        state.revision
+    };
     let auth: AuthSnap = read_json(store, sc_auth::SLICE_KEY);
     if !auth.logged_in {
         slice.set_if_changed(HomeActivityView::default());
@@ -354,6 +368,13 @@ pub async fn refresh_live_activity(app: &App, slice: &Slice<HomeActivityView>) {
         }
     };
     let items = merge_live_items(live_items, &open_list);
+    let state = controller
+        .mount
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if state.revision != revision || !state.mounted || started != auth_version() {
+        return;
+    }
 
     let tags_slices = app.state::<TagsSlices>();
     let mut tags_view: UserTagsView = read_json(store, UI_USER_TAGS_KEY);
