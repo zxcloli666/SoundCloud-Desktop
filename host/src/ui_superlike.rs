@@ -1,6 +1,9 @@
+mod state;
+mod view;
+
 use std::sync::{Arc, Mutex, PoisonError};
 
-use sc_app::{App, Builder, Slice, Store};
+use sc_app::{App, Builder, Slice};
 use sc_library::{COUNTS_KEY, Library, LibraryNotice, ListKey, NOTICE_EVENT};
 use sc_rpc::RpcError;
 use serde::{Deserialize, Serialize};
@@ -10,9 +13,10 @@ use ts_rs::TS;
 
 use crate::ui_collection::helpers::set_if_changed;
 use crate::ui_gate::{Batch, run_projection};
-use crate::ui_library::display::read_track_item;
-use crate::ui_library::layout::{AuthSnap, CountsSnap, read_list, read_slice};
+use crate::ui_library::layout::{AuthSnap, read_slice};
 use crate::ui_shell::{ToastTone, push_toast};
+use state::LimitState;
+use view::{build_view, quota_state};
 
 pub const UI_SUPERLIKE_LIMIT_KEY: &str = "ui.superlike_limit";
 
@@ -45,14 +49,6 @@ pub struct SuperlikeLimitPickArgs {
     pub from_urn: String,
 }
 
-#[derive(Default)]
-struct LimitState {
-    wanted_urn: Option<String>,
-    busy_urn: Option<String>,
-    list_open: bool,
-    slice: Option<Slice<SuperlikeLimitView>>,
-}
-
 #[derive(Clone, Default)]
 pub(crate) struct SuperlikeLimitController {
     inner: Arc<Mutex<LimitState>>,
@@ -71,8 +67,7 @@ impl SuperlikeLimitController {
     pub(crate) fn open(&self, app: &App, urn: String) {
         {
             let mut st = self.lock_state();
-            st.wanted_urn = Some(urn);
-            st.busy_urn = None;
+            st.open(urn);
             if !std::mem::replace(&mut st.list_open, true) {
                 app.state::<Library>().open(ListKey::Superlikes);
             }
@@ -83,19 +78,23 @@ impl SuperlikeLimitController {
     }
 
     pub(crate) fn close_if_open(&self, app: &App) -> bool {
-        let was_open = {
+        self.finish(app, None, true)
+    }
+
+    fn finish(&self, app: &App, session: Option<u64>, close: bool) -> bool {
+        {
             let mut st = self.lock_state();
-            st.busy_urn = None;
-            let was_open = st.wanted_urn.take().is_some();
-            if std::mem::take(&mut st.list_open) {
+            if !st.finish(session, close) {
+                return false;
+            }
+            if close && std::mem::take(&mut st.list_open) {
                 app.state::<Library>().close(&ListKey::Superlikes);
             }
-            was_open
-        };
-        if was_open && *app.watch_drawing().borrow() {
+        }
+        if *app.watch_drawing().borrow() {
             self.publish(app);
         }
-        was_open
+        true
     }
 
     fn is_open(&self) -> bool {
@@ -107,42 +106,40 @@ impl SuperlikeLimitController {
             .publish_mu
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        let (wanted, busy, slice) = {
+        let (wanted, busy, slice, session) = {
             let st = self.lock_state();
-            (st.wanted_urn.clone(), st.busy_urn.clone(), st.slice.clone())
+            (
+                st.wanted_urn.clone(),
+                st.busy_urn.clone(),
+                st.slice.clone(),
+                st.session,
+            )
         };
         let Some(slice) = slice else { return };
         let auth = read_slice::<AuthSnap>(app.store(), sc_auth::SLICE_KEY);
         if wanted.is_some() && (!auth.logged_in || auth.premium) {
             drop(_guard);
-            self.close_if_open(app);
+            self.finish(app, Some(session), true);
             return;
         }
         set_if_changed(&slice, build_view(app.store(), wanted, busy));
     }
 
-    fn begin_pick(&self, app: &App, from_urn: &str) -> Option<(String, u32)> {
+    fn begin_pick(&self, app: &App, from_urn: &str) -> Option<(String, u32, u64)> {
         let (_, _, to_free) = quota_state(app.store())?;
-        let wanted = {
+        let (wanted, session) = {
             let mut st = self.lock_state();
             if st.busy_urn.is_some() {
                 return None;
             }
             let wanted = st.wanted_urn.clone()?;
             st.busy_urn = Some(from_urn.to_owned());
-            wanted
+            (wanted, st.session)
         };
         if *app.watch_drawing().borrow() {
             self.publish(app);
         }
-        Some((wanted, to_free))
-    }
-
-    fn clear_busy(&self, app: &App) {
-        self.lock_state().busy_urn = None;
-        if *app.watch_drawing().borrow() {
-            self.publish(app);
-        }
+        Some((wanted, to_free, session))
     }
 }
 
@@ -214,48 +211,6 @@ pub(crate) fn bind(app: &App, slice: Slice<SuperlikeLimitView>) -> Vec<AbortHand
     vec![proj_handle, ev_handle]
 }
 
-fn quota_state(store: &Store) -> Option<(u32, u32, u32)> {
-    let quota = read_slice::<CountsSnap>(store, COUNTS_KEY).superlikes?;
-    let limit = quota.limit?;
-    let to_free = quota.used.saturating_sub(limit).saturating_add(1).max(1);
-    Some((limit, quota.used, to_free))
-}
-
-fn build_view(
-    store: &Store,
-    wanted_urn: Option<String>,
-    busy_urn: Option<String>,
-) -> SuperlikeLimitView {
-    let Some(wanted) = wanted_urn else {
-        return SuperlikeLimitView::default();
-    };
-    let quota = quota_state(store);
-    let (limit, used, to_free) = quota.unwrap_or((0, 0, 0));
-    let list = read_list(store, &ListKey::Superlikes);
-    let slots = list
-        .items
-        .iter()
-        .map(|urn| {
-            let item = read_track_item(store, urn, false);
-            SuperlikeSlotItem {
-                urn: urn.clone(),
-                title: item.title,
-                cover_raw: item.cover_raw,
-            }
-        })
-        .collect();
-    SuperlikeLimitView {
-        open: true,
-        wanted_urn: Some(wanted),
-        limit,
-        used,
-        to_free,
-        loading: quota.is_none() || list.loading,
-        busy_urn,
-        slots,
-    }
-}
-
 async fn close_limit(app: App, _: ()) -> Result<(), RpcError> {
     app.state::<SuperlikeLimitController>().close_if_open(&app);
     Ok(())
@@ -263,24 +218,24 @@ async fn close_limit(app: App, _: ()) -> Result<(), RpcError> {
 
 async fn pick_slot(app: App, args: SuperlikeLimitPickArgs) -> Result<bool, RpcError> {
     let controller = app.state::<SuperlikeLimitController>().clone();
-    let Some((wanted_urn, to_free)) = controller.begin_pick(&app, &args.from_urn) else {
+    let Some((wanted_urn, to_free, session)) = controller.begin_pick(&app, &args.from_urn) else {
         return Ok(false);
     };
     let library = app.state::<Library>().clone();
     if to_free > 1 {
         let removed = library.superlike(&args.from_urn, false).await;
-        controller.clear_busy(&app);
-        if !removed {
+        if controller.finish(&app, Some(session), false) && !removed {
             push_toast(&app, ToastTone::Bad, "superlike.remove_failed", None);
         }
         return Ok(removed);
     }
     let moved = library.move_superlike(&args.from_urn, &wanted_urn).await;
+    if !controller.finish(&app, Some(session), moved) {
+        return Ok(moved);
+    }
     if moved {
-        controller.close_if_open(&app);
         push_toast(&app, ToastTone::Ok, "superlike.moved", None);
     } else {
-        controller.clear_busy(&app);
         push_toast(&app, ToastTone::Bad, "superlike.move_failed", None);
     }
     Ok(moved)
