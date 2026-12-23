@@ -64,6 +64,7 @@ export const PlayerTrack = memo(function PlayerTrack() {
           onClick={() => void rpc('ui.toggle_lyrics').catch(() => {})}
         >
           <SafeImg
+            key={cover}
             src={cover}
             alt=""
             decoding="async"
