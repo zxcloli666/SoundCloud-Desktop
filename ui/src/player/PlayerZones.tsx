@@ -6,15 +6,14 @@ import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import { rpc, useSlice } from '../core';
 import type { Zone } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { IconButton, NextIcon, PrevIcon } from '../ui';
+import { usePointerReorder } from '../ui/usePointerReorder';
 import { renderPlayerButton } from './PlayerButtons';
 import { PlayPauseBtn } from './PlayerTransport';
 
@@ -30,7 +29,6 @@ type BoardState = {
 const BoardCtx = createContext<BoardState | null>(null);
 
 const EMPTY: readonly string[] = [];
-const DRAG_THRESHOLD_PX = 5;
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
   if (a === b) return true;
@@ -41,39 +39,24 @@ function sameIds(a: readonly string[], b: readonly string[]): boolean {
   return true;
 }
 
-function readZone(el: Element | null): Zone | null {
-  const raw = el?.getAttribute('data-zone');
-  if (raw === 'left' || raw === 'before' || raw === 'after' || raw === 'right') {
-    return raw;
-  }
-  return null;
-}
-
-function hitTestZone(
-  x: number,
-  y: number,
-  draggingId: string,
+export function hitTestZone(
+  el: Element | null,
+  surface: PlayerSurface,
+  id: string,
 ): { zone: Zone; before?: string } | null {
-  const els = document.elementsFromPoint(x, y);
-  let zone: Zone | null = null;
-  let before: string | undefined;
-  for (const el of els) {
-    if (!before) {
-      const itemEl = el.closest('[data-zone-item]');
-      const itemId = itemEl?.getAttribute('data-zone-item');
-      if (itemId && itemId !== draggingId) {
-        before = itemId;
-      }
-    }
-    if (!zone) {
-      const zoneEl = el.closest('[data-ui="player-zone"]');
-      if (zoneEl) {
-        zone = readZone(zoneEl);
-      }
-    }
-    if (zone && before) break;
-  }
-  return zone ? { zone, before } : null;
+  const container = el?.closest('[data-ui="player-zone"]');
+  if (!container || container.getAttribute('data-surface') !== surface) return null;
+  const zone = container.getAttribute('data-zone');
+  if (
+    zone !== 'left' &&
+    zone !== 'right' &&
+    zone !== 'before' &&
+    zone !== 'after' &&
+    !(surface === 'deck' && zone === 'title')
+  )
+    return null;
+  const before = el?.closest('[data-zone-item]')?.getAttribute('data-zone-item') ?? undefined;
+  return before === id ? null : { zone, before };
 }
 
 export const PlayerZoneBoard = memo(function PlayerZoneBoard({
@@ -85,91 +68,28 @@ export const PlayerZoneBoard = memo(function PlayerZoneBoard({
 }) {
   const [dragging, setDragging] = useState<string | null>(null);
   const [overZone, setOverZone] = useState<Zone | null>(null);
-  const sessionRef = useRef<{
-    id: string;
-    startX: number;
-    startY: number;
-    active: boolean;
-    target: { zone: Zone; before?: string } | null;
-  } | null>(null);
-
-  const cleanupRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => () => cleanupRef.current?.(), []);
-
+  const begin = usePointerReorder();
   const beginPointerDrag = useCallback(
     (id: string, event: ReactPointerEvent<HTMLElement>) => {
-      if (event.button !== 0) return;
-      cleanupRef.current?.();
-
-      const session = {
-        id,
-        startX: event.clientX,
-        startY: event.clientY,
-        active: false,
-        target: null as { zone: Zone; before?: string } | null,
-      };
-      sessionRef.current = session;
-
-      const onMove = (e: PointerEvent) => {
-        const cur = sessionRef.current;
-        if (!cur) return;
-        if (!cur.active) {
-          if (Math.hypot(e.clientX - cur.startX, e.clientY - cur.startY) < DRAG_THRESHOLD_PX) {
-            return;
-          }
-          cur.active = true;
-          setDragging(cur.id);
-        }
-        const hit = hitTestZone(e.clientX, e.clientY, cur.id);
-        cur.target = hit;
-        setOverZone(hit?.zone ?? null);
-      };
-
-      const finish = (applyDrop: boolean) => {
-        cleanupRef.current?.();
-        const cur = sessionRef.current;
-        sessionRef.current = null;
-        setDragging(null);
-        setOverZone(null);
-
-        if (cur?.active) {
-          const blockClick = (ev: MouseEvent) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-          };
-          window.addEventListener('click', blockClick, { capture: true, once: true });
-          window.setTimeout(
-            () => window.removeEventListener('click', blockClick, { capture: true }),
-            120,
-          );
-
-          if (applyDrop && cur.target && cur.id !== cur.target.before) {
-            void rpc('ui.appearance_layout_place', {
-              scope: surface,
-              id: cur.id,
-              zone: cur.target.zone,
-              before: cur.target.before,
-            }).catch(() => {});
-          }
-        }
-      };
-
-      const onUp = () => finish(true);
-      const onCancel = () => finish(false);
-
-      window.addEventListener('pointermove', onMove, { passive: true });
-      window.addEventListener('pointerup', onUp);
-      window.addEventListener('pointercancel', onCancel);
-
-      cleanupRef.current = () => {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', onCancel);
-        cleanupRef.current = null;
-      };
+      const hit = (e: PointerEvent) =>
+        hitTestZone(document.elementFromPoint(e.clientX, e.clientY), surface, id);
+      begin(event, {
+        over(e) {
+          setDragging(id);
+          setOverZone(hit(e)?.zone ?? null);
+        },
+        end(e) {
+          setDragging(null);
+          setOverZone(null);
+          const target = e && hit(e);
+          if (target)
+            void rpc('ui.appearance_layout_place', { scope: surface, id, ...target }).catch(
+              () => {},
+            );
+        },
+      });
     },
-    [surface],
+    [surface, begin],
   );
 
   const value = useMemo(
@@ -205,6 +125,7 @@ export const PlayerZone = memo(function PlayerZone({
   return (
     <div
       data-ui="player-zone"
+      data-surface={surface}
       data-zone={zone}
       data-drop={dropState}
       onContextMenu={onContextMenu}
