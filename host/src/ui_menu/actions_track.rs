@@ -36,6 +36,9 @@ pub(crate) async fn run_track_action(
     };
 
     match id {
+        "similar_wave" => {
+            app.state::<Library>().play_similar_wave(urn).await;
+        }
         "play_next" => {
             let player = app.state::<Player>();
             if player.now().track.is_none() {
