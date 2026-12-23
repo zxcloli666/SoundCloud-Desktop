@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PREFIXED = /-webkit-backdrop-filter\s*:/;
-const root = new URL('../src', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../src', import.meta.url));
 
 const offenders = readdirSync(root, { recursive: true })
   .filter((file) => file.endsWith('.css'))
