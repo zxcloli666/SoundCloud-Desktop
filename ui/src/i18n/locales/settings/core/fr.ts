@@ -120,6 +120,7 @@ export const settingsCoreFr = {
   stLayoutHome: 'Accueil',
   stLayoutPlayer: 'Lecteur',
   stLayoutDeck: 'Accueil',
+  stMiniEnabled: 'Autoriser l’ouverture du mini lecteur',
   stMiniPlayer: 'Mini lecteur',
   stMiniOpacity: "Opacité de l'arrière-plan",
   stMiniSolid: 'Plein, sans cadre',

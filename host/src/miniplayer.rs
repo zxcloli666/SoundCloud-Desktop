@@ -67,8 +67,14 @@ impl MiniPlayerHandle {
         self.sync_forced_hotkeys();
     }
 
+    pub fn enabled(&self) -> bool {
+        !self.desktop.get().disable_mini_player
+    }
+
     pub fn open(&self) {
-        let _ = self.cmd_tx.send(MiniPlayerCommand::Open);
+        if self.enabled() {
+            let _ = self.cmd_tx.send(MiniPlayerCommand::Open);
+        }
     }
 
     pub fn close(&self) {
@@ -76,7 +82,9 @@ impl MiniPlayerHandle {
     }
 
     pub fn toggle(&self) {
-        let _ = self.cmd_tx.send(MiniPlayerCommand::Toggle);
+        if self.enabled() {
+            let _ = self.cmd_tx.send(MiniPlayerCommand::Toggle);
+        }
     }
 
     pub fn set_open_state(&self, open: bool) {
@@ -247,7 +255,9 @@ pub fn register(
                 }
                 let prev = follower.status();
                 let next = follower.publish();
-                if prev != next {
+                if next.open && !follower.enabled() {
+                    follower.close();
+                } else if prev != next {
                     let _ = follower.cmd_tx.send(MiniPlayerCommand::Sync);
                 }
             }

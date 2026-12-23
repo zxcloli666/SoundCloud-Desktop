@@ -116,6 +116,28 @@ async fn native_tray_menu_actions_slices_and_driver_work_end_to_end() {
     assert_eq!(cmd, MiniPlayerCommand::Toggle);
     let _ = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::HideMenu)).await;
 
+    fixture
+        .rpc(
+            &cookie,
+            "settings.desktop_patch",
+            json!({"disable_mini_player": true}),
+        )
+        .await;
+    assert!(!fixture.host.miniplayer().enabled());
+    act(NativeMenuAction::ToggleMiniPlayer);
+    fixture.host.miniplayer().open();
+    assert!(matches!(
+        mp_cmds.try_recv(),
+        Err(tokio::sync::broadcast::error::TryRecvError::Empty)
+    ));
+    fixture
+        .rpc(
+            &cookie,
+            "settings.desktop_patch",
+            json!({"disable_mini_player": false}),
+        )
+        .await;
+    assert!(fixture.host.miniplayer().enabled());
     fixture.host.miniplayer().set_open_state(true);
     assert_eq!(
         next_slice(&mut socket, MINIPLAYER_SLICE_KEY).await["open"],

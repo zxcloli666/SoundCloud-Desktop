@@ -116,6 +116,7 @@ export const settingsCoreEn = {
   stLayoutHome: 'Home',
   stLayoutPlayer: 'Player',
   stLayoutDeck: 'Home',
+  stMiniEnabled: 'Allow opening the mini player',
   stMiniPlayer: 'Mini player',
   stMiniOpacity: 'Background opacity',
   stMiniSolid: 'Solid, no frame',

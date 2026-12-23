@@ -118,6 +118,7 @@ export const settingsCorePt = {
   stLayoutHome: 'Início',
   stLayoutPlayer: 'Player',
   stLayoutDeck: 'Início',
+  stMiniEnabled: 'Permitir abrir o miniplayer',
   stMiniPlayer: 'Miniplayer',
   stMiniOpacity: 'Opacidade do fundo',
   stMiniSolid: 'Sólido, sem moldura',

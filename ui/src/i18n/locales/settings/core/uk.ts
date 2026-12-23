@@ -119,6 +119,7 @@ export const settingsCoreUk: Record<keyof typeof settingsCoreEn, string> = {
   stLayoutHome: 'Головна',
   stLayoutPlayer: 'Плеєр',
   stLayoutDeck: 'Головна',
+  stMiniEnabled: 'Дозволити відкриття мініплеєра',
   stMiniPlayer: 'Мініплеєр',
   stMiniOpacity: 'Непрозорість фону',
   stMiniSolid: 'Суцільний, без рамки',

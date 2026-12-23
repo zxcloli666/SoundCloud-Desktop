@@ -15,6 +15,7 @@ import {
 
 export const MiniPlayerCard = memo(function MiniPlayerCard() {
   const t = useT();
+  const disabled = useSlice('settings.desktop', (s) => s?.disable_mini_player ?? false);
   const opacity = useSlice('settings.desktop', (s) => s?.mini_player_opacity ?? null);
   const solid = useSlice('settings.desktop', (s) => s?.mini_player_solid ?? false);
   const mode = useSlice('settings.desktop', (s) => s?.mini_player_mode ?? 'normal');
@@ -54,6 +55,15 @@ export const MiniPlayerCard = memo(function MiniPlayerCard() {
       desc={t('apMiniPlayerDesc')}
       icon={<MiniPlayerIcon size={17} />}
     >
+      <SettingsRow title={t('stMiniEnabled')}>
+        <Switch
+          checked={!disabled}
+          label={t('stMiniEnabled')}
+          onChange={(on) =>
+            void rpc('settings.desktop_patch', { disable_mini_player: !on }).catch(() => {})
+          }
+        />
+      </SettingsRow>
       <SettingsRow title={t('stMiniMode')} desc={t('stMiniModeDesc')}>
         <SettingsSegmented
           value={mode}

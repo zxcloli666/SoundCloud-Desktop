@@ -119,6 +119,7 @@ export const settingsCoreEs = {
   stLayoutHome: 'Inicio',
   stLayoutPlayer: 'Reproductor',
   stLayoutDeck: 'Inicio',
+  stMiniEnabled: 'Permitir abrir el minirreproductor',
   stMiniPlayer: 'Minirreproductor',
   stMiniOpacity: 'Opacidad del fondo',
   stMiniSolid: 'Sólido, sin marco',

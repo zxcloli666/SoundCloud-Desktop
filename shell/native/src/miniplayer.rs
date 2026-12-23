@@ -185,6 +185,9 @@ impl MiniPlayerState {
         host: &Arc<Host>,
         runtime: &Handle,
     ) {
+        if !host.miniplayer().enabled() {
+            return;
+        }
         if self.visible {
             self.reassert_topmost();
             return;
