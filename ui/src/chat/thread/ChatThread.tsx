@@ -1,5 +1,6 @@
-import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
+import { memo, type ReactNode, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../../core';
+import { latestRequest } from '../../core/latestRequest';
 import { ProfileScope } from '../../core/profile';
 import { BackdropLayer } from '../backdrop/BackdropLayer';
 import { UploadChip } from '../backdrop/UploadChip';
@@ -67,44 +68,39 @@ export const ChatThread = memo(function ChatThread({
 
   const timelineRef = useRef<TimelineHandle | null>(null);
 
-  useEffect(() => {
+  const [request] = useState(latestRequest);
+  const retryLoad = useCallback(() => {
     if (!conversationId) return;
-    void rpc('chat.show', {
-      nav: { dock: variant === 'dock', view: 'thread', conv: conversationId },
-    }).catch(() => {});
+    const current = request.start();
     if (isPublic) {
       void rpc('chat.public_open')
         .then((id) => {
-          if (id) void rpc('chat.public_people', { conv: id }).catch(() => {});
+          if (id && current()) void rpc('chat.public_people', { conv: id }).catch(() => {});
         })
         .catch(() => {});
     } else {
       void rpc('chat.open', { conv: conversationId }).catch(() => {});
     }
+  }, [conversationId, isPublic, request]);
+
+  useLayoutEffect(() => {
+    if (!conversationId) return;
+    void rpc('chat.show', {
+      nav: { dock: variant === 'dock', view: 'thread', conv: conversationId },
+    }).catch(() => {});
+    retryLoad();
     return () => {
+      request.invalidate();
       void rpc('chat.close', { conv: conversationId }).catch(() => {});
       void rpc('chat.show', {
         nav: { dock: variant === 'dock', view: 'list', conv: null },
       }).catch(() => {});
     };
-  }, [conversationId, variant, isPublic]);
+  }, [conversationId, variant, retryLoad, request]);
 
   const onJump = useCallback((seq: number) => {
     timelineRef.current?.jumpToSeq(seq);
   }, []);
-
-  const retryLoad = useCallback(() => {
-    if (!conversationId) return;
-    if (isPublic) {
-      void rpc('chat.public_open')
-        .then((id) => {
-          if (id) void rpc('chat.public_people', { conv: id }).catch(() => {});
-        })
-        .catch(() => {});
-    } else {
-      void rpc('chat.open', { conv: conversationId }).catch(() => {});
-    }
-  }, [conversationId, isPublic]);
 
   const kind = isRoom ? 'room' : isPublic ? 'public' : (convKind ?? 'direct');
   const showPublicSanction =
