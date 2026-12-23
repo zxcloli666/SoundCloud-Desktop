@@ -59,7 +59,7 @@ export const trackPage = makeLazy<{ urn: string }>('track', () =>
   import('../track').then((m) => ({ default: m.TrackPage })),
 );
 export const settingsPage = makeLazy<Record<string, never>>('settings', () =>
-  import('../settings').then((m) => ({ default: m.SettingsPage })),
+  import('../settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 );
 export const starPage = makeLazy<Record<string, never>>('star', () =>
   import('../star/StarPage').then((m) => ({ default: m.StarPage })),
