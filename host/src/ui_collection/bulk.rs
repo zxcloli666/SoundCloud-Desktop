@@ -100,3 +100,22 @@ pub fn preload_hover_track(cache: &Cache, store: &Store, urn: &str) {
         ask: value_ask(&slice.value),
     }]);
 }
+
+pub(crate) fn schedule_hover(
+    app: &App,
+    urn: Option<String>,
+    delay: std::time::Duration,
+) -> Option<tokio::task::AbortHandle> {
+    let urn = urn.filter(|u| !u.trim().is_empty())?;
+    let owner = app.clone();
+    Some(
+        app.runtime()
+            .spawn(async move {
+                tokio::time::sleep(delay).await;
+                if owner.drawing() {
+                    preload_hover_track(owner.state::<Cache>(), owner.store(), &urn);
+                }
+            })
+            .abort_handle(),
+    )
+}
