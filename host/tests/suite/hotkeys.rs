@@ -6,6 +6,7 @@ use common::{eventually, slice, subscribe};
 use reqwest::StatusCode;
 use sc_library::Library;
 use sc_player::Player;
+use scd_host::OPEN_PLAYLIST_PICKER_EVENT;
 use scd_hotkeys::{
     DEFAULT_MINI_PLAYER_CLICK_THROUGH, HotKey, HotkeyBackend, HotkeysConfig, KeyEvent, KeyState,
     RegisterError, Registrar, SLICE_KEY, parse_accelerator,
@@ -95,7 +96,7 @@ async fn hotkeys_drive_player_and_library_and_follow_settings_diffs() {
 
     let cookie = fixture.login().await;
     let mut socket = fixture.socket(&cookie).await;
-    let snapshot = subscribe(&mut socket, &[SLICE_KEY]).await;
+    let snapshot = subscribe(&mut socket, &[SLICE_KEY, OPEN_PLAYLIST_PICKER_EVENT]).await;
     assert_eq!(slice(&snapshot, SLICE_KEY)["backend"], "native");
     assert_eq!(slice(&snapshot, SLICE_KEY)["statuses"], json!({}));
 
@@ -108,6 +109,8 @@ async fn hotkeys_drive_player_and_library_and_follow_settings_diffs() {
                 "global_hotkeys": {
                     "mute": "Control+Alt+KeyM",
                     "like": "Control+Alt+KeyL",
+                    "dislike": "Control+Alt+KeyD",
+                    "add_to_playlist": "Control+Alt+KeyP",
                     "seek_forward": "Control+Alt+Period",
                     "seek_back": "Control+Alt+Comma"
                 }
@@ -115,12 +118,12 @@ async fn hotkeys_drive_player_and_library_and_follow_settings_diffs() {
         )
         .await;
 
-    eventually("all 12 hotkeys registered", || async {
+    eventually("all 14 hotkeys registered", || async {
         let status = fixture.host.hotkeys().status();
-        status.statuses.len() == 12
+        status.statuses.len() == 14
     })
     .await;
-    assert_eq!(registrar.take_ops().len(), 12);
+    assert_eq!(registrar.take_ops().len(), 14);
 
     fixture
         .rpc(
@@ -257,6 +260,18 @@ async fn hotkeys_drive_player_and_library_and_follow_settings_diffs() {
     eventually("like toggles current track unliked", || {
         let library = library.clone();
         async move { !library.reaction(TRACK_1).liked }
+    })
+    .await;
+
+    press(&event_tx, "Control+Alt+KeyP");
+    assert_eq!(
+        super::tray_menu::next_ws_event(&mut socket, OPEN_PLAYLIST_PICKER_EVENT).await,
+        json!({ "urn": TRACK_1 })
+    );
+    press(&event_tx, "Control+Alt+KeyD");
+    eventually("dislike skips the currently playing track", || {
+        let player = player.clone();
+        async move { player.now().track.as_deref() == Some(TRACK_2) }
     })
     .await;
 }
