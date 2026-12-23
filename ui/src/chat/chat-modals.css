@@ -1,3 +1,81 @@
+.ch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background 150ms var(--ease-apple),
+    border-color 150ms var(--ease-apple),
+    color 150ms var(--ease-apple),
+    filter 150ms var(--ease-apple),
+    transform 100ms var(--ease-snap);
+}
+
+.ch-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ch-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ch-btn--ghost {
+  border-color: rgb(var(--ink) / 0.11);
+  background: rgb(var(--ink) / 0.055);
+  color: rgb(var(--ink) / 0.88);
+}
+
+.ch-btn--ghost:hover:not(:disabled) {
+  border-color: rgb(var(--ink) / 0.2);
+  background: rgb(var(--ink) / 0.11);
+  color: rgb(var(--ink));
+}
+
+.ch-btn--accent {
+  border-color: color-mix(in srgb, var(--color-accent-contrast) 16%, transparent);
+  background: linear-gradient(160deg, var(--color-accent-hover), var(--color-accent));
+  color: var(--color-accent-contrast);
+  box-shadow: 0 4px 16px -2px var(--color-accent-glow);
+}
+
+.ch-btn--accent:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.ch-btn--danger {
+  border-color: rgb(var(--bad) / 0.28);
+  background: rgb(var(--bad) / 0.14);
+  color: rgb(var(--bad));
+}
+
+.ch-btn--danger:hover:not(:disabled) {
+  border-color: rgb(var(--bad) / 0.42);
+  background: rgb(var(--bad) / 0.22);
+}
+
+.ch-modal__err {
+  margin: 0;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--bad) / 0.26);
+  background: rgb(var(--bad) / 0.1);
+  padding: 8px 11px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgb(var(--bad));
+}
+
 .ch-btn-round {
   display: flex;
   width: 32px;
@@ -22,12 +100,12 @@
 }
 
 .ch-btn-round--danger {
-  color: rgb(253 164 175 / 0.75);
+  color: rgb(var(--bad) / 0.78);
 }
 
 .ch-btn-round--danger:hover {
-  background: rgb(244 63 94 / 0.15);
-  color: rgb(254 205 211);
+  background: rgb(var(--bad) / 0.15);
+  color: rgb(var(--bad));
 }
 
 .ch-btn-round--outline {
@@ -175,8 +253,8 @@
 }
 
 .ch-reason[aria-pressed="true"] {
-  border-color: rgb(251 113 133 / 0.45);
-  background: rgb(244 63 94 / 0.15);
+  border-color: rgb(var(--bad) / 0.45);
+  background: rgb(var(--bad) / 0.15);
   color: rgb(var(--ink));
 }
 

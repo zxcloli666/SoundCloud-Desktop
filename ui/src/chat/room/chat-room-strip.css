@@ -8,7 +8,7 @@
   border-radius: 999px;
   border: 1px solid rgb(var(--ink) / 0.09);
   background: rgb(var(--shade) / 0.25);
-  color: #fde68a;
+  color: rgb(var(--warn));
 }
 
 .ch-rm-access {
@@ -220,22 +220,22 @@
 .ch-rm-badge.is-host {
   right: -4px;
   bottom: -4px;
-  background: #fcd34d;
-  color: #451a03;
+  background: rgb(var(--warn));
+  color: rgb(var(--paper));
 }
 
 .ch-rm-badge.is-mod {
   right: -4px;
   bottom: -4px;
-  background: #7dd3fc;
-  color: #082f49;
+  background: rgb(var(--info-hi));
+  color: rgb(var(--paper));
 }
 
 .ch-rm-badge.is-muted {
   top: -4px;
   right: -4px;
-  background: #fda4af;
-  color: #4c0519;
+  background: rgb(var(--bad));
+  color: var(--color-accent-contrast);
 }
 
 .ch-rm-badge.is-star {

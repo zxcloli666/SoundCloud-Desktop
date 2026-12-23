@@ -1,0 +1,108 @@
+.ts-studio-preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgb(var(--paper) / 0.6);
+  border: 1px solid rgb(var(--ink) / 0.08);
+}
+
+[data-scheme="white"] .ts-studio-preview {
+  background: rgb(var(--ink) / 0.035);
+  border-color: rgb(var(--ink) / 0.13);
+}
+
+.ts-preview-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ts-preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ts-preview-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: rgb(var(--ink) / 0.94);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-preview-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ts-preview-attempts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.45);
+}
+
+.ts-sub-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--ink) / 0.07);
+  background: rgb(var(--surface));
+}
+
+[data-scheme="white"] .ts-sub-strip {
+  border-color: rgb(var(--ink) / 0.14);
+}
+
+.ts-sub-strip__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ts-status-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.ts-status-pill--draft,
+.ts-status-pill--approved {
+  background: rgb(var(--ok) / 0.16);
+  color: rgb(var(--ok));
+}
+
+.ts-status-pill--pending_review {
+  background: rgb(var(--warn) / 0.16);
+  color: rgb(var(--warn));
+}
+
+.ts-status-pill--rejected,
+.ts-status-pill--exhausted {
+  background: rgb(var(--bad) / 0.15);
+  color: rgb(var(--bad));
+}
+
+.ts-reject-note {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgb(var(--bad) / 0.1);
+  border: 1px solid rgb(var(--bad) / 0.25);
+  color: rgb(var(--bad));
+  font-size: 12px;
+}

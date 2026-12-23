@@ -38,6 +38,7 @@ const HitRow = memo(function HitRow({
       }}
     >
       <ConversationAvatar
+        id={hit.conv}
         kind={conv?.kind ?? 'direct'}
         src={conv?.avatar ?? null}
         name={title}

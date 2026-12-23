@@ -52,7 +52,13 @@ const OriginChip = memo(function OriginChip() {
       onClick={() => void rpc('ui.chat_storage_origin', { conv: null }).catch(() => {})}
       className="ch-sto-chip"
     >
-      <ConversationAvatar kind={origin.kind} src={origin.avatar} name={name} size={22} />
+      <ConversationAvatar
+        id={origin.id}
+        kind={origin.kind}
+        src={origin.avatar}
+        name={name}
+        size={22}
+      />
       <span className="ch-sto-chip__name">{name}</span>
       <CloseIcon size={11} />
     </button>

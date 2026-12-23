@@ -4,11 +4,13 @@ import type { DeleteScope } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { navigate, useRoute } from '../router';
 import { Button, Modal, TrashIcon } from '../ui';
-import { chatErrorKey } from './format';
+import { chatErrorKey, STAR_CHAT_ID } from './format';
 
 export const DeleteChatDialog = memo(function DeleteChatDialog() {
   const t = useT();
-  const target = useSlice('ui.chat_modals', (m) => m?.delete_target ?? null);
+  const target = useSlice('ui.chat_modals', (m) =>
+    m?.delete_target && m.delete_target.id !== STAR_CHAT_ID ? m.delete_target : null,
+  );
   const route = useRoute();
   const busy = target?.busy ?? false;
   const error = target?.error ? t(chatErrorKey(target.error)) : null;

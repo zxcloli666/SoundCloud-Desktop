@@ -14,7 +14,7 @@ import {
   TimerIcon,
   TrashIcon,
 } from '../../ui';
-import { convTitle } from '../format';
+import { convTitle, STAR_CHAT_ID } from '../format';
 import { InfoIcon, ScrollTextIcon } from '../threadIcons';
 
 export const ThreadMenu = memo(function ThreadMenu({
@@ -57,6 +57,7 @@ export const ThreadMenu = memo(function ThreadMenu({
   const title = convTitle(conv, t);
   const isDirect = conv?.kind === 'direct';
   const isPublic = conv?.kind === 'public';
+  const isStar = convId === STAR_CHAT_ID;
 
   const run = (fn: () => void) => {
     setOpen(false);
@@ -199,7 +200,7 @@ export const ThreadMenu = memo(function ThreadMenu({
               <span className="ui-menu__label">{t('chBgClear')}</span>
             </button>
           )}
-          {(isDirect || conv.kind === 'group') && <MenuSeparator />}
+          {(isDirect || (conv.kind === 'group' && !isStar)) && <MenuSeparator />}
           {isDirect && conv.peer && (
             <>
               <button
@@ -237,7 +238,7 @@ export const ThreadMenu = memo(function ThreadMenu({
               </button>
             </>
           )}
-          {!isPublic && conv.kind !== 'self' && conv.kind !== 'room' && (
+          {!isPublic && !isStar && conv.kind !== 'self' && conv.kind !== 'room' && (
             <button
               type="button"
               role="menuitem"

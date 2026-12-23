@@ -27,16 +27,16 @@
 .ch-mem-row__copy {
   display: flex;
   min-width: 0;
+  flex: 1;
   flex-direction: column;
 }
 
 .ch-mem-row__name {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  gap: 3px 5px;
+  min-width: 0;
   font-size: 13px;
   font-weight: 600;
 }
@@ -53,7 +53,7 @@
 }
 
 .ch-icon-round--danger:hover {
-  color: rgb(var(--danger, 239 68 68));
+  color: rgb(var(--bad));
 }
 
 .ch-log-row {
@@ -87,6 +87,13 @@
 .ch-log-row__time {
   font-size: 10.5px;
   color: rgb(var(--ink) / 0.4);
+}
+
+.ch-log-row__lift {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  align-self: center;
 }
 
 .ch-slow-chip {
@@ -263,6 +270,10 @@
 
 .ch-modal__acts--col {
   flex-direction: column;
+}
+
+.ch-modal__acts--col .ch-btn {
+  width: 100%;
 }
 
 .ch-link-box {

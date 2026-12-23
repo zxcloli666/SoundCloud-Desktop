@@ -134,16 +134,11 @@ export const LibraryCollectionPage = memo(function LibraryCollectionPage({
 
   if (!section) return null;
 
-  const isScrollBody = section === 'playlists' || section === 'stats';
   const pageAttr = section === 'history' ? 'history' : 'library';
 
   return (
     <ProfileScope id="library-collection-page">
-      <div
-        data-ui="page"
-        data-page={pageAttr}
-        className={isScrollBody ? 'lib-col-page is-flow' : 'lib-col-page'}
-      >
+      <div data-ui="page" data-page={pageAttr} className="lib-col-page">
         <div className="lib-col-inner">
           {!hasUser ? (
             <ProfileGate />

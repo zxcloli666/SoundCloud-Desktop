@@ -12,7 +12,7 @@ import { RequestsList } from './RequestsList';
 import { RoomRow } from './RoomRow';
 import { RowContextMenu, type RowMenuState } from './RowContextMenu';
 import { SearchResults } from './SearchResults';
-import { StarChatRow } from './StarChatRow';
+import { STAR_CHAT_ID, StarChatRow } from './StarChatRow';
 
 export const ConversationList = memo(function ConversationList({
   variant,
@@ -35,6 +35,11 @@ export const ConversationList = memo(function ConversationList({
   const [menu, setMenu] = useState<RowMenuState | null>(null);
   const filter = useSlice('ui.chat_list', (l) => l?.filter ?? 'all');
   const publicId = useSlice('ui.chat_list', (l) => l?.public_id ?? null);
+  const starInList = useSlice('ui.chat_list', (l) => Boolean(l?.ids.includes(STAR_CHAT_ID)));
+  const showStarRow =
+    serverReady &&
+    !searching &&
+    (filter === 'all' || ((filter === 'groups' || filter === 'unread') && starInList));
 
   const onMenu = useCallback(
     (event: Pick<MouseEvent, 'clientX' | 'clientY' | 'preventDefault'>, conv: ChatConv) => {
@@ -61,12 +66,7 @@ export const ConversationList = memo(function ConversationList({
           onOpen={onOpen}
         />
       )}
-      {serverReady && !searching && filter === 'all' && (
-        <StarChatRow
-          selected={selectedId === '00000000-0000-7000-8000-737461726368'}
-          onOpen={onOpen}
-        />
-      )}
+      {showStarRow && <StarChatRow selected={selectedId === STAR_CHAT_ID} onOpen={onOpen} />}
       {serverReady && !searching && filter === 'all' && (
         <RoomRow selected={roomSelected} onOpen={onOpenRoom} />
       )}
@@ -77,7 +77,12 @@ export const ConversationList = memo(function ConversationList({
           ) : filter === 'requests' ? (
             <RequestsList selectedId={selectedId} onOpen={onOpen} />
           ) : (
-            <ConversationRows selectedId={selectedId} onOpen={onOpen} onMenu={onMenu} />
+            <ConversationRows
+              selectedId={selectedId}
+              hasPinnedStar={showStarRow && filter !== 'all'}
+              onOpen={onOpen}
+              onMenu={onMenu}
+            />
           )}
         </ProfileScope>
       )}

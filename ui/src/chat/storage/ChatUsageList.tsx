@@ -66,7 +66,7 @@ const UsageRow = memo(function UsageRow({ row }: { row: ChatStorageConvRowView }
       className={row.active ? 'ch-sto-usage__row is-active' : 'ch-sto-usage__row'}
     >
       <span className={row.gone ? 'ch-sto-usage__av is-gone' : 'ch-sto-usage__av'}>
-        <ConversationAvatar kind={row.kind} src={row.avatar} name={title} size={32} />
+        <ConversationAvatar id={row.id} kind={row.kind} src={row.avatar} name={title} size={32} />
         {row.active && (
           <span className="ch-sto-usage__check">
             <CheckIcon size={10} />

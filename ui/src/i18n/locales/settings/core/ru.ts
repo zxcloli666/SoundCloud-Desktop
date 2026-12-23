@@ -121,7 +121,7 @@ export const settingsCoreRu = {
   stMiniSolid: 'Сплошной, без рамки',
   stMiniSolidDesc: 'Непрозрачный фон без стеклянной рамки',
   stMiniMode: 'Режим',
-  stMiniModeDesc: 'Обычный — стандартное окно. Игровой — поверх окон и без перехвата фокуса.',
+  stMiniModeDesc: 'Обычный: стандартное окно. Игровой: поверх окон и без перехвата фокуса.',
   stMiniModeNormal: 'Обычный',
   stMiniModeGame: 'Игровой',
   stMiniGameLook: 'Вид в игровом режиме',
@@ -134,7 +134,7 @@ export const settingsCoreRu = {
   stMiniNoOnTopDesc:
     'GNOME Wayland не даёт приложениям закрепляться поверх окон. Игровой режим всё равно не забирает фокус.',
   stPerfTitle: 'Производительность',
-  stPerfDesc: 'Подстройте визуальные эффекты под железо. «Красота» — полный дизайн.',
+  stPerfDesc: 'Подстройте визуальные эффекты под железо. «Красота»: полный дизайн.',
   stPerfLight: 'Лайт',
   stPerfMedium: 'Средний',
   stPerfBeauty: 'Красота',
@@ -183,4 +183,11 @@ export const settingsCoreRu = {
     'Показывать комментарии слушателей на волне трека и всплывающие пилюли, когда до них доходит воспроизведение',
   stAudioDevice: 'Аудиовыход',
   stAudioDeviceDefault: 'Системный по умолчанию',
+  stPlayerSeekStyle: 'Полоса перемотки плеера',
+  stPlayerSeekStyleDesc: 'Волна трека или простая полоса',
+  stPlayerSeekWaveform: 'Волна',
+  stPlayerSeekBar: 'Полоса',
+  stShareListeningActivity: 'Показывать мою активность',
+  stShareListeningActivityDesc:
+    'Другие пользователи видят, что играет сейчас, в блоке "Сейчас слушают"',
 } as const;

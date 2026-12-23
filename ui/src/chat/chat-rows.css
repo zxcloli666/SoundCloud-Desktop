@@ -38,6 +38,28 @@
     linear-gradient(90deg, var(--color-accent-glow), transparent 72%), rgb(var(--ink) / 0.05);
 }
 
+.ch-row--star {
+  border-color: rgb(var(--star-to) / 0.28);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--star-from) / 0.12),
+    rgb(var(--star-to) / 0.08) 45%,
+    transparent 78%
+  );
+}
+
+.ch-row--star[aria-current="true"] {
+  border-color: rgb(var(--star-to) / 0.65);
+  background:
+    linear-gradient(
+      90deg,
+      rgb(var(--star-from) / 0.18),
+      rgb(var(--star-to) / 0.12) 45%,
+      transparent 78%
+    ),
+    rgb(var(--ink) / 0.05);
+}
+
 .ch-row--room {
   height: 52px;
 }
@@ -133,7 +155,7 @@
 .ch-row__draft {
   flex-shrink: 0;
   font-weight: 600;
-  color: rgb(251 113 133 / 0.9);
+  color: rgb(var(--bad) / 0.9);
 }
 
 .ch-row__typing {
@@ -240,8 +262,18 @@
 }
 
 .ch-av-tile--news {
-  color: #fff;
-  background: linear-gradient(145deg, #a78bfa, #6366f1);
+  color: var(--color-accent-contrast);
+  background: linear-gradient(145deg, rgb(var(--info-hi)), rgb(var(--info)));
+}
+
+.ch-av-tile--star {
+  color: var(--color-accent-contrast);
+  background: linear-gradient(
+    135deg,
+    var(--color-superlike-from),
+    var(--color-superlike-via) 55%,
+    var(--color-superlike-to)
+  );
 }
 
 .ch-av-img {

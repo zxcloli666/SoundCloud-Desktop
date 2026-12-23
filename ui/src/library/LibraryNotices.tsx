@@ -157,13 +157,20 @@ export const WaitStripCard = memo(function WaitStripCard({
 export const ProfileGate = memo(function ProfileGate() {
   const t = useT();
   const online = useSlice('ui.library_layout', (l) => l?.online ?? true);
+  const validated = useSlice('auth.session', (s) => s?.validated ?? false);
+  const loggedIn = useSlice('auth.session', (s) => s?.logged_in ?? false);
   const [slow, setSlow] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    void validated;
+    void loggedIn;
+    void attempt;
     if (!online) return;
-    const id = window.setTimeout(() => setSlow(true), 4000);
+    setSlow(false);
+    const id = window.setTimeout(() => setSlow(true), 10000);
     return () => window.clearTimeout(id);
-  }, [online]);
+  }, [online, validated, loggedIn, attempt]);
 
   if (!online) {
     return (
@@ -181,7 +188,11 @@ export const ProfileGate = memo(function ProfileGate() {
       <Empty
         title={t('libProfileFailed')}
         actionLabel={t('retry')}
-        onAction={() => void rpc('auth.status').catch(() => {})}
+        onAction={() => {
+          setSlow(false);
+          setAttempt((n) => n + 1);
+          void rpc('auth.status').catch(() => {});
+        }}
       />
     );
   }

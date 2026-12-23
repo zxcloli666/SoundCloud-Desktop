@@ -118,10 +118,12 @@ export const MethodChoice = memo(function MethodChoice({
   id,
   on,
   onPick,
+  price,
 }: {
   id: PayMethodId;
   on: boolean;
   onPick: (id: PayMethodId) => void;
+  price?: string | null;
 }) {
   const t = useT();
   return (
@@ -137,6 +139,7 @@ export const MethodChoice = memo(function MethodChoice({
         <span className="sp-method-choice__title">{t(methodTitleKey(id))}</span>
         <span className="sp-method-choice__body">{t(methodBodyKey(id))}</span>
       </span>
+      {price && <span className="sp-method-choice__price">{price}</span>}
       <span className={on ? 'sp-radio is-on' : 'sp-radio'}>{on && <CheckIcon size={11} />}</span>
     </button>
   );

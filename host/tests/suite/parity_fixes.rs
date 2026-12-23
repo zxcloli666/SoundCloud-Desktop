@@ -256,7 +256,7 @@ async fn appearance_software_rendering_toggle_writes_file_and_updates_slice() {
     assert_eq!(ok, json!(true));
     assert!(flag_path.exists(), "render_mode.json must be written");
     let raw: Value = serde_json::from_slice(&std::fs::read(&flag_path).unwrap()).unwrap();
-    assert_eq!(raw, json!({ "softwareRendering": true }));
+    assert_eq!(raw, json!({ "software_rendering": true }));
 
     let state = fixture
         .host
@@ -277,7 +277,7 @@ async fn appearance_software_rendering_toggle_writes_file_and_updates_slice() {
         .await;
     assert_eq!(off, json!(true));
     let raw: Value = serde_json::from_slice(&std::fs::read(&flag_path).unwrap()).unwrap();
-    assert_eq!(raw, json!({ "softwareRendering": false }));
+    assert_eq!(raw, json!({ "software_rendering": false }));
     let state = fixture
         .host
         .app()

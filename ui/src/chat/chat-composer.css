@@ -7,7 +7,12 @@
   border-top: 1px solid rgb(var(--ink) / 0.06);
   background: rgb(var(--surface) / 0.72);
   padding: 8px 14px 12px;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(var(--glass-blur-soft));
+}
+
+html[data-perf="light"] .ch-comp,
+html[data-perf="light"] .ch-mention-pop {
+  backdrop-filter: none;
 }
 
 .ch-comp__ctx {
@@ -109,7 +114,7 @@
 }
 
 .ch-comp__count.is-over {
-  color: rgb(var(--danger, 239 68 68));
+  color: rgb(var(--bad));
 }
 
 .ch-ring svg,
@@ -138,7 +143,7 @@
   font-size: 11.5px;
   font-weight: 600;
   color: rgb(var(--ink) / 0.85);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.32);
+  box-shadow: 0 8px 24px rgb(var(--shade) / calc(0.32 * var(--shade-alpha)));
 }
 
 .ch-comp__send {
@@ -184,8 +189,8 @@
   border: 1px solid rgb(var(--ink) / 0.1);
   background: rgb(var(--surface-hi) / 0.96);
   padding: 5px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.38);
-  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgb(var(--shade) / calc(0.38 * var(--shade-alpha)));
+  backdrop-filter: blur(var(--glass-blur-soft));
 }
 
 .ch-mention-pop__row {
@@ -234,7 +239,7 @@
 }
 
 .ch-ring.is-over .ch-ring__fill {
-  stroke: rgb(var(--danger, 239 68 68));
+  stroke: rgb(var(--bad));
 }
 
 .ch-slow-ring {
@@ -279,7 +284,7 @@
 }
 
 .ch-sanc-bar.is-banned {
-  color: rgb(var(--danger, 239 68 68));
+  color: rgb(var(--bad));
 }
 
 .ch-sanc-bar__copy {

@@ -269,4 +269,7 @@ export const importKo = {
   upDescPlaceholder: '리스너에게 이 트랙을 소개해 보세요',
   upSharingPublic: '공개',
   upSharingPrivate: '비공개',
+  syncMobileIpRestrictedTitle: 'SoundCloud가 이 네트워크의 동기화를 일시 제한했습니다',
+  syncMobileIpRestrictedSub:
+    '네트워크 제한이 걸렸습니다. 나중에 다시 시도하거나 네트워크/VPN을 바꾸세요.',
 } as const;

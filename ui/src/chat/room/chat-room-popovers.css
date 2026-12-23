@@ -13,12 +13,16 @@
   border-radius: 16px;
   border: 1px solid var(--color-border-glass-hi, rgb(var(--ink) / 0.14));
   background: rgb(var(--surface) / 0.92);
-  backdrop-filter: blur(var(--glass-blur-soft, 24px)) saturate(1.7);
+  backdrop-filter: blur(var(--glass-blur-soft)) saturate(1.7);
   padding: 6px;
   box-shadow:
-    0 18px 50px rgb(0 0 0 / 0.55),
-    inset 0 1px 0 rgb(255 255 255 / 0.05);
+    0 18px 50px rgb(var(--shade) / calc(0.55 * var(--shade-alpha))),
+    inset 0 1px 0 rgb(var(--ink) / 0.05);
   outline: none;
+}
+
+html[data-perf="light"] .ch-rm-popover {
+  backdrop-filter: none;
 }
 
 .ch-rm-rules-panel,

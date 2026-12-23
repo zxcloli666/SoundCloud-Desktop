@@ -216,6 +216,11 @@
   color: rgb(var(--ink) / 0.9);
 }
 
+.ch-icon-round.is-active {
+  background: rgb(var(--ink) / 0.1);
+  color: var(--color-accent);
+}
+
 .ch-resize {
   position: absolute;
   top: 0;
@@ -263,11 +268,11 @@
   top: 12px;
   left: 8px;
   border-radius: 6px;
-  background: rgb(0 0 0 / 0.75);
+  background: rgb(var(--paper) / 0.75);
   padding: 2px 6px;
   font-family: var(--font-mono);
   font-size: 10px;
-  color: rgb(255 255 255 / 0.85);
+  color: rgb(var(--ink) / 0.85);
   font-variant-numeric: tabular-nums;
 }
 
@@ -276,15 +281,28 @@
 }
 
 .ch-dock .ch-mrow__body {
-  max-width: calc(100% - 36px);
-}
-
-.ch-dock .ch-mrow.is-mine .ch-mrow__body {
-  max-width: 92%;
+  max-width: 100%;
 }
 
 .ch-dock .ch-bub {
+  max-width: 88%;
   padding: 7px 9px 6px;
+}
+
+.ch-dock .ch-mrow.is-mine .ch-bub {
+  max-width: 92%;
+}
+
+.ch-dock .ch-hover-acts {
+  position: absolute;
+  top: -14px;
+  right: 2px;
+  z-index: 6;
+}
+
+.ch-dock .ch-mrow.is-mine .ch-hover-acts {
+  left: 2px;
+  right: auto;
 }
 
 .ch-dock .ch-emb {

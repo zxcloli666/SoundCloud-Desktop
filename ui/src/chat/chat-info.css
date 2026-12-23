@@ -8,7 +8,11 @@
   flex-direction: column;
   border-left: 1px solid rgb(var(--ink) / 0.07);
   background: rgb(var(--surface) / 0.88);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(var(--glass-blur-soft));
+}
+
+html[data-perf="light"] .ch-info {
+  backdrop-filter: none;
 }
 
 .ch-info__head {
@@ -144,6 +148,11 @@
 
 .ch-info__invite-copy {
   flex: 1;
+  min-width: 0;
+}
+
+.ch-info__sec > .ch-btn {
+  width: 100%;
 }
 
 .ch-info__tabs {

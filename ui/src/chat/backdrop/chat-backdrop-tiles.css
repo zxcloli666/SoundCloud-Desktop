@@ -54,7 +54,7 @@
 .ch-bg-tile__check {
   background: var(--color-accent);
   color: var(--color-accent-contrast);
-  box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
+  box-shadow: 0 3px 10px rgb(var(--shade) / calc(0.35 * var(--shade-alpha)));
 }
 
 .ch-bg-tile__star {
@@ -169,21 +169,11 @@
 }
 
 .ch-bg-tile__sheen.is-dark {
-  background: linear-gradient(
-    100deg,
-    transparent 30%,
-    rgb(255 255 255 / 0.09) 50%,
-    transparent 70%
-  );
+  background: linear-gradient(100deg, transparent 30%, rgb(var(--ink) / 0.09) 50%, transparent 70%);
 }
 
 .ch-bg-tile__sheen.is-light {
-  background: linear-gradient(
-    100deg,
-    transparent 30%,
-    rgb(255 255 255 / 0.24) 50%,
-    transparent 70%
-  );
+  background: linear-gradient(100deg, transparent 30%, rgb(var(--ink) / 0.24) 50%, transparent 70%);
 }
 
 .ch-bg-tile__label {

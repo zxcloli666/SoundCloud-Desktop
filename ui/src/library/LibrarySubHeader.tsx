@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useCallback, useState } from 'react';
+import { memo, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibrarySection } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
@@ -17,25 +17,56 @@ const SECTIONS: ReadonlyArray<{ id: LibrarySection; label: MessageKey }> = [
   { id: 'dislikes', label: 'quickDislikes' },
 ];
 
+const FILTER_DEBOUNCE_MS = 160;
+
 const LibraryFilterInput = memo(function LibraryFilterInput() {
   const t = useT();
   const [value, setValue] = useState('');
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flush = useCallback((query: string) => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    void rpc('ui.library_set_filter', { query }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const onChange = useCallback((next: string) => {
     setValue(next);
-    void rpc('ui.library_set_filter', { query: next }).catch(() => {});
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (next === '') {
+      void rpc('ui.library_set_filter', { query: '' }).catch(() => {});
+      return;
+    }
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      void rpc('ui.library_set_filter', { query: next }).catch(() => {});
+    }, FILTER_DEBOUNCE_MS);
   }, []);
 
   const onClear = useCallback(() => {
     setValue('');
-    void rpc('ui.library_set_filter', { query: '' }).catch(() => {});
-  }, []);
+    flush('');
+  }, [flush]);
 
   return (
     <Input
       value={value}
       onChange={onChange}
       onClear={onClear}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') flush(value);
+      }}
       clearLabel={t('libClearFilter')}
       placeholder={t('libFilter')}
       aria-label={t('libFilter')}

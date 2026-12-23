@@ -106,12 +106,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(0 0 0 / 0.44);
-  color: #fff;
+  background: rgb(var(--shade) / 0.58);
+  color: var(--color-accent-contrast);
 }
 
 .ch-staged-tile__scrim.is-failed {
-  background: rgb(185 28 28 / 0.62);
+  background: rgb(var(--bad) / 0.62);
 }
 
 .ch-staged-tile__retry {
@@ -123,8 +123,8 @@
   justify-content: center;
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.22);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-accent-contrast) 22%, transparent);
+  color: var(--color-accent-contrast);
 }
 
 .ch-staged-tile__remove {
@@ -140,8 +140,8 @@
   justify-content: center;
   border: 0;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.65);
-  color: #fff;
+  background: rgb(var(--shade) / 0.65);
+  color: var(--color-accent-contrast);
 }
 
 .ch-staged-add {
@@ -165,7 +165,7 @@
   justify-content: space-between;
   gap: 8px;
   font-size: 11.5px;
-  color: rgb(var(--danger, 239 68 68));
+  color: rgb(var(--bad));
 }
 
 .ch-staged__err-text {
@@ -189,7 +189,7 @@
 
 .ch-skip-note__ico {
   flex-shrink: 0;
-  color: rgb(245 158 11);
+  color: rgb(var(--warn));
 }
 
 .ch-skip-note__body {

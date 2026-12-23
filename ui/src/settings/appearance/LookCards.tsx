@@ -1,8 +1,17 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
+import type { PlayerSeekStyle } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
-import { ExpandIcon, imageProxyUrl, PaletteIcon, RotateCcwIcon, SafeImg, Switch } from '../../ui';
-import { SettingsButton, SettingsCard, SettingsRow } from '../primitives';
+import {
+  ExpandIcon,
+  imageProxyUrl,
+  PaletteIcon,
+  RotateCcwIcon,
+  SafeImg,
+  SlidersIcon,
+  Switch,
+} from '../../ui';
+import { SettingsButton, SettingsCard, SettingsRow, SettingsSegmented } from '../primitives';
 
 export { AppIconCard } from './AppIconCard';
 export { FontCard } from './FontCard';
@@ -153,5 +162,30 @@ export const CoverColorsCard = memo(function CoverColorsCard() {
         />
       </SettingsRow>
     </SettingsCard>
+  );
+});
+
+export const PlayerSeekStyleCard = memo(function PlayerSeekStyleCard() {
+  const t = useT();
+  const seekStyle = useSlice('settings.desktop', (s) => s?.player_seek_style ?? 'waveform');
+
+  return (
+    <SettingsCard
+      title={t('stPlayerSeekStyle')}
+      desc={t('stPlayerSeekStyleDesc')}
+      icon={<SlidersIcon size={17} />}
+      action={
+        <SettingsSegmented<PlayerSeekStyle>
+          value={seekStyle}
+          options={[
+            { id: 'waveform', label: t('stPlayerSeekWaveform') },
+            { id: 'bar', label: t('stPlayerSeekBar') },
+          ]}
+          onChange={(next) =>
+            void rpc('settings.desktop_patch', { player_seek_style: next }).catch(() => {})
+          }
+        />
+      }
+    />
   );
 });

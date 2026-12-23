@@ -84,6 +84,14 @@
   color: rgb(var(--ink) / 0.45);
 }
 
+.sp-method-choice__price {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.92);
+}
+
 .sp-radio {
   width: 18px;
   height: 18px;

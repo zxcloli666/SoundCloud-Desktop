@@ -1,15 +1,17 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { rpc } from '../../core';
-import type { ShopOrderView, ShopTagCase, ShopTagSku, TagShopPayload } from '../../core/gen/rpc';
+import type { PayOrderSummary, ShopTagCase, ShopTagSku, TagShopPayload } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { TagPicker } from '../../tags/TagPicker';
 import { CustomTagPill } from '../../tags/UserTagBadge';
 import { CloseIcon, PaletteIcon, RefreshIcon } from '../../ui';
 import { CaseGrid } from './CaseGrid';
 import { CaseOpeningModal } from './CaseOpeningModal';
+import { rarityLabelKey } from './format';
 import { ShopCheckoutModal } from './ShopCheckoutModal';
 import { SkuCatalogGrid } from './SkuCatalogGrid';
 import './tags-shop.css';
+import './tags-shop-ui.css';
 
 export const TagShopView = memo(function TagShopView({
   onOpenStyle,
@@ -44,7 +46,7 @@ export const TagShopView = memo(function TagShopView({
   }, [loadShop]);
 
   const handleFulfilled = useCallback(
-    (order: ShopOrderView) => {
+    (order: PayOrderSummary) => {
       setRefreshKey((k) => k + 1);
       if (order.shop_result?.grant) {
         setNotice({ text: t('shopPurchaseDone') });
@@ -147,8 +149,8 @@ export const TagShopView = memo(function TagShopView({
 
           {buyingSku && (
             <ShopCheckoutModal
-              key={buyingSku.slug}
               title={buyingSku.label}
+              subtitle={t(rarityLabelKey(buyingSku.rarity))}
               preview={
                 <CustomTagPill
                   label={buyingSku.label}
@@ -157,7 +159,7 @@ export const TagShopView = memo(function TagShopView({
                 />
               }
               productKind="tag_sku"
-              productRef={buyingSku.slug}
+              productRef={buyingSku.id}
               prices={buyingSku}
               methods={payload.methods}
               onClose={() => setBuyingSku(null)}

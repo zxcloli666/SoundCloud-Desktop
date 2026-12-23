@@ -1,0 +1,165 @@
+.ts-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgb(var(--shade) / 0.64);
+  backdrop-filter: blur(12px);
+}
+
+.ts-modal {
+  width: 100%;
+  max-width: 408px;
+  max-height: 84vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 22px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--surface));
+  box-shadow: var(--ui-menu-shadow);
+}
+
+.ts-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ts-modal__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ts-modal__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-loot-jackpot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, rgba(146, 64, 14, 0.24), rgba(245, 158, 11, 0.16));
+  border: 1px solid rgba(251, 191, 36, 0.34);
+}
+
+.ts-loot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ts-loot-cell {
+  --r-dot: rgb(var(--ink) / 0.35);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--ink) / 0.07);
+  background: rgb(var(--paper) / 0.5);
+}
+
+[data-scheme="white"] .ts-loot-cell {
+  background: rgb(var(--ink) / 0.035);
+}
+
+.ts-loot-cell--rare {
+  --r-dot: #38bdf8;
+}
+
+.ts-loot-cell--epic {
+  --r-dot: #c084fc;
+}
+
+.ts-loot-cell--legendary {
+  --r-dot: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.24);
+}
+
+.ts-loot-cell.is-owned {
+  opacity: 0.45;
+}
+
+.ts-loot-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--r-dot);
+}
+
+.ts-loot-check {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  color: rgb(var(--ok));
+  display: inline-flex;
+}
+
+.ts-drop-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 14px;
+  border-radius: 16px;
+  background:
+    radial-gradient(90% 80% at 50% 25%, rgb(var(--accent-rgb) / 0.14), transparent 72%),
+    rgb(var(--paper) / 0.55);
+  border: 1px solid rgb(var(--ink) / 0.08);
+  text-align: center;
+}
+
+.ts-drop-stage--epic {
+  background:
+    radial-gradient(90% 80% at 50% 25%, rgba(168, 85, 247, 0.22), transparent 72%),
+    rgb(var(--paper) / 0.55);
+  border-color: rgba(168, 85, 247, 0.32);
+}
+
+.ts-drop-stage--legendary {
+  background:
+    radial-gradient(90% 80% at 50% 25%, rgba(251, 191, 36, 0.24), transparent 72%),
+    rgb(var(--paper) / 0.55);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+.ts-drop-stage__eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.ts-drop-stage__reward {
+  padding: 4px 0;
+}
+
+.ts-drop-stage__note {
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.65);
+}

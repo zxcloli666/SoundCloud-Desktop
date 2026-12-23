@@ -275,4 +275,7 @@ export const importFr = {
   upDescPlaceholder: 'Parlez de ce titre aux auditeurs',
   upSharingPublic: 'Public',
   upSharingPrivate: 'Privé',
+  syncMobileIpRestrictedTitle: 'SoundCloud a temporairement limité la synchro',
+  syncMobileIpRestrictedSub:
+    'Une limite touche votre réseau. Réessayez plus tard ou changez de réseau/VPN.',
 } as const;

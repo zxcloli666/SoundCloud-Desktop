@@ -37,7 +37,7 @@ function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
-function snapValue(
+export function snapValue(
   raw: number,
   min: number,
   max: number,
@@ -46,13 +46,14 @@ function snapValue(
   radius: number,
   bypass: boolean,
 ): number {
-  const stepped = Math.round(raw / step) * step;
-  const clamped = clamp(stepped, min, max);
-  if (bypass || !points || points.length === 0) return clamped;
-  for (const point of points) {
-    if (Math.abs(clamped - point) <= radius) return point;
+  const bounded = clamp(raw, min, max);
+  if (!bypass && points && points.length > 0) {
+    for (const point of points) {
+      if (Math.abs(bounded - point) <= radius) return clamp(point, min, max);
+    }
   }
-  return clamped;
+  const stepped = Number((Math.round(bounded / step) * step).toFixed(6));
+  return clamp(stepped, min, max);
 }
 
 export const Slider = memo(function Slider({
@@ -63,7 +64,7 @@ export const Slider = memo(function Slider({
   max = 100,
   step = 1,
   snapPoints,
-  snapRadius = 3,
+  snapRadius,
   warnAbove,
   orientation = 'horizontal',
   ariaLabel,
@@ -75,14 +76,14 @@ export const Slider = memo(function Slider({
   onDoubleClick,
 }: SliderProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const fillRef = useRef<HTMLDivElement | null>(null);
-  const thumbRef = useRef<HTMLDivElement | null>(null);
   const tipRef = useRef<HTMLSpanElement | null>(null);
   const draggingRef = useRef(false);
+  const localWriteUntilRef = useRef(0);
   const currentRef = useRef(readValue ? readValue() : (value ?? min));
 
   const vertical = orientation === 'vertical';
-  const span = Math.max(1, max - min);
+  const span = Math.max(1e-6, max - min);
+  const resolvedSnapRadius = snapRadius ?? span * 0.02;
 
   const paint = useCallback(
     (next: number) => {
@@ -92,32 +93,27 @@ export const Slider = memo(function Slider({
       const warn = warnAbove !== undefined && next > warnAbove;
 
       if (rootRef.current) {
-        rootRef.current.setAttribute('aria-valuenow', String(Math.round(next)));
+        rootRef.current.style.setProperty('--ui-slider-pct', pct);
+        rootRef.current.setAttribute('aria-valuenow', String(Number(next.toFixed(4))));
         rootRef.current.toggleAttribute('data-warn', warn);
-      }
-      if (fillRef.current) {
-        if (vertical) fillRef.current.style.height = pct;
-        else fillRef.current.style.width = pct;
-      }
-      if (thumbRef.current) {
-        if (vertical) thumbRef.current.style.bottom = pct;
-        else thumbRef.current.style.left = pct;
       }
       if (tipRef.current && formatTip) {
         tipRef.current.textContent = formatTip(next);
       }
     },
-    [formatTip, min, span, vertical, warnAbove],
+    [formatTip, min, span, warnAbove],
   );
 
   useEffect(() => {
     if (subscribeValue && readValue) {
       paint(readValue());
       return subscribeValue(() => {
-        if (!draggingRef.current) paint(readValue());
+        if (!draggingRef.current && Date.now() >= localWriteUntilRef.current) {
+          paint(readValue());
+        }
       });
     }
-    if (value !== undefined) paint(value);
+    if (value !== undefined && Date.now() >= localWriteUntilRef.current) paint(value);
   }, [value, readValue, subscribeValue, paint]);
 
   const applyClientPos = (clientX: number, clientY: number, bypassSnap: boolean) => {
@@ -132,7 +128,8 @@ export const Slider = memo(function Slider({
         ? (clientX - rect.left) / rect.width
         : 0;
     const raw = min + clamp(ratio, 0, 1) * span;
-    const next = snapValue(raw, min, max, step, snapPoints, snapRadius, bypassSnap);
+    const next = snapValue(raw, min, max, step, snapPoints, resolvedSnapRadius, bypassSnap);
+    localWriteUntilRef.current = Date.now() + 250;
     paint(next);
     onChange(next);
   };
@@ -155,6 +152,7 @@ export const Slider = memo(function Slider({
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
     draggingRef.current = false;
+    localWriteUntilRef.current = Date.now() + 250;
     rootRef.current?.removeAttribute('data-dragging');
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -165,7 +163,11 @@ export const Slider = memo(function Slider({
     event.preventDefault();
     const delta = event.shiftKey ? step : step * 5;
     const dir = event.deltaY < 0 || event.deltaX > 0 ? 1 : -1;
-    const next = clamp(currentRef.current + dir * delta, min, max);
+    const stepped = Number(
+      (Math.round((currentRef.current + dir * delta) / step) * step).toFixed(6),
+    );
+    const next = clamp(stepped, min, max);
+    localWriteUntilRef.current = Date.now() + 250;
     paint(next);
     onChange(next);
   };
@@ -179,7 +181,11 @@ export const Slider = memo(function Slider({
     event.stopPropagation();
     const delta = event.shiftKey ? step : step * 5;
     const dir = key === 'ArrowUp' || key === 'ArrowRight' ? 1 : -1;
-    const next = clamp(currentRef.current + dir * delta, min, max);
+    const stepped = Number(
+      (Math.round((currentRef.current + dir * delta) / step) * step).toFixed(6),
+    );
+    const next = clamp(stepped, min, max);
+    localWriteUntilRef.current = Date.now() + 250;
     paint(next);
     onChange(next);
   };
@@ -205,7 +211,7 @@ export const Slider = memo(function Slider({
       aria-orientation={orientation}
       aria-valuemin={min}
       aria-valuemax={max}
-      aria-valuenow={Math.round(currentRef.current)}
+      aria-valuenow={Number(currentRef.current.toFixed(4))}
       title={title}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -216,7 +222,7 @@ export const Slider = memo(function Slider({
       onKeyDown={onKeyDown}
     >
       <div className="ui-slider__track">
-        <div ref={fillRef} className="ui-slider__fill" />
+        <div className="ui-slider__fill" />
         {snapPoints?.map((point) => {
           if (point <= min || point >= max) return null;
           const pct = `${((point - min) / span) * 100}%`;
@@ -229,7 +235,7 @@ export const Slider = memo(function Slider({
           );
         })}
       </div>
-      <div ref={thumbRef} className="ui-slider__thumb">
+      <div className="ui-slider__thumb">
         {formatTip && <span ref={tipRef} className="ui-slider__tip" aria-hidden="true" />}
       </div>
     </div>

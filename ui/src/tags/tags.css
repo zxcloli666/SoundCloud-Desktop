@@ -4,6 +4,8 @@
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 10.5px;
@@ -210,10 +212,12 @@
 
 .sc-tag-group {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
   min-width: 0;
+  max-width: 100%;
 }
 
 .sc-tag-picker {

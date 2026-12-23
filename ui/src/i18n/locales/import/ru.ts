@@ -270,4 +270,7 @@ export const importRu = {
   upDescPlaceholder: 'Расскажите слушателям о треке',
   upSharingPublic: 'Публичный',
   upSharingPrivate: 'Приватный',
+  syncMobileIpRestrictedTitle: 'SoundCloud временно ограничил синхронизацию',
+  syncMobileIpRestrictedSub:
+    'Для вашей сети сработало ограничение. Попробуйте позже или смените сеть/VPN.',
 } as const;

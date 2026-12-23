@@ -72,7 +72,7 @@ export const SearchTrackList = memo(function SearchTrackList({
             gap={2}
             overscan={6}
             initialCount={16}
-            height="calc(100vh - 280px)"
+            useMainScroll
             getKey={getKey}
             renderRow={renderRow}
             onNearEnd={handleNearEnd}

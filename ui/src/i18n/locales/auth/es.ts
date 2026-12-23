@@ -19,7 +19,7 @@ export const authEs = {
   auRetry: 'Reintentar',
   auErrServerTitle: 'No se puede conectar con el servidor',
   auErrServerDesc:
-    'El backend no responde. Comprueba tu conexión o inténtalo de nuevo en un momento.',
+    'El servidor no responde. Comprueba tu conexión o inténtalo de nuevo en un momento.',
   auErrExpiredTitle: 'La sesión caducó',
   auErrExpiredDesc: 'La solicitud de inicio de sesión caducó. Empieza de nuevo.',
   auErrFailedTitle: 'Error al iniciar sesión',

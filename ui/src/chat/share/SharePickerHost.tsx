@@ -79,6 +79,7 @@ export const SharePickerHost = memo(function SharePickerHost() {
                       </span>
                     ) : (
                       <ConversationAvatar
+                        id={target.id}
                         kind={target.kind}
                         src={target.avatar}
                         name={label}

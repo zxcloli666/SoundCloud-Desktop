@@ -191,4 +191,10 @@ export const settingsCoreFr = {
     "Affiche les commentaires des auditeurs sur la forme d'onde du titre et les fait apparaître au passage de la tête de lecture",
   stAudioDevice: 'Sortie audio',
   stAudioDeviceDefault: 'Par défaut du système',
+  stPlayerSeekStyle: 'Barre de progression',
+  stPlayerSeekStyleDesc: 'Onde du morceau par défaut ou barre simple',
+  stPlayerSeekWaveform: 'Onde',
+  stPlayerSeekBar: 'Barre',
+  stShareListeningActivity: 'Afficher mon activité',
+  stShareListeningActivityDesc: 'Les autres voient ce que vous écoutez dans "En écoute"',
 } as const;

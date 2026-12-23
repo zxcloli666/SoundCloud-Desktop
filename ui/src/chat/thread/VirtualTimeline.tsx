@@ -77,9 +77,9 @@ export const VirtualTimeline = memo(
     const programmaticRef = useRef(false);
     const rafRef = useRef<number | null>(null);
     const settleRafRef = useRef<number | null>(null);
+    const lastRangeRef = useRef({ first: -1, last: -1 });
 
     const [win, setWin] = useState({ start: 0, end: 0 });
-    const [, setMeasured] = useState(0);
     const rowsRef = useRef(rows);
     rowsRef.current = rows;
 
@@ -119,7 +119,10 @@ export const VirtualTimeline = memo(
         }
         if (el.scrollTop <= LOAD_EDGE_PX) onNearTop?.();
         if (distBottom <= LOAD_EDGE_PX) onNearBottom?.();
-        onRangeChange?.({ start, end, firstVisible: firstVis, lastVisible: lastVis });
+        if (firstVis !== lastRangeRef.current.first || lastVis !== lastRangeRef.current.last) {
+          lastRangeRef.current = { first: firstVis, last: lastVis };
+          onRangeChange?.({ start, end, firstVisible: firstVis, lastVisible: lastVis });
+        }
       }
       setWin((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
     }, [onAtBottomChange, onNearTop, onNearBottom, onRangeChange]);
@@ -133,7 +136,6 @@ export const VirtualTimeline = memo(
     }, [computeWindow]);
 
     const onMeasured = useCallback(() => {
-      setMeasured((n) => n + 1);
       scheduleWindow();
     }, [scheduleWindow]);
 

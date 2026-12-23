@@ -140,4 +140,9 @@ export const chatShellTr = {
   chBrowserFailed: 'Tarayıcı otomatik olarak açılamadı',
   chCallbackSlow: 'Tarayıcıda giriş tamamlanması bekleniyor...',
   chStorageUsed: '{used} / {quota}',
+  chStarLocked: 'STAR ile kullanılabilir',
+  chStarWelcome: 'STAR aboneleri için sohbet',
+  chStarGateTitle: 'Sadece STAR aboneleri için',
+  chStarGateDesc: 'STAR Club sohbetine katılmak için STAR alın',
+  chStarOpen: 'STAR planları',
 } as const;

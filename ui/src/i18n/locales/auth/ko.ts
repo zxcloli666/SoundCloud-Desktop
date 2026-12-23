@@ -18,7 +18,7 @@ export const authKo = {
   auContinueOfflineDesc: '다운로드한 트랙과 로컬 라이브러리의 좋아요를 들어 보세요',
   auRetry: '다시 시도',
   auErrServerTitle: '서버에 연결할 수 없어요',
-  auErrServerDesc: '백엔드가 응답하지 않아요. 연결을 확인하거나 잠시 후 다시 시도해 주세요.',
+  auErrServerDesc: '서버가 응답하지 않아요. 연결을 확인하거나 잠시 후 다시 시도해 주세요.',
   auErrExpiredTitle: '로그인이 만료됐어요',
   auErrExpiredDesc: '로그인 요청 시간이 초과되었습니다. 다시 시작하세요.',
   auErrFailedTitle: '로그인에 실패했어요',

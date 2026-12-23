@@ -177,5 +177,5 @@
 }
 
 .ch-rm-mod-row__ico {
-  color: #7dd3fc;
+  color: rgb(var(--info-hi));
 }

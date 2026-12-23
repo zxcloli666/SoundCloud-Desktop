@@ -189,4 +189,10 @@ export const settingsCoreEs = {
     'Muestra los comentarios de los oyentes en la forma de onda de la pista y los hace aparecer cuando la reproducción pasa por ellos',
   stAudioDevice: 'Salida de audio',
   stAudioDeviceDefault: 'Predeterminado del sistema',
+  stPlayerSeekStyle: 'Barra de progreso',
+  stPlayerSeekStyleDesc: 'Onda de la pista por defecto o barra simple',
+  stPlayerSeekWaveform: 'Onda',
+  stPlayerSeekBar: 'Barra',
+  stShareListeningActivity: 'Mostrar mi actividad',
+  stShareListeningActivityDesc: 'Otros usuarios ven lo que escuchas en "Escuchando ahora"',
 } as const;

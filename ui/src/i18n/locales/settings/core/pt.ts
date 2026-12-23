@@ -186,4 +186,10 @@ export const settingsCorePt = {
     'Mostra comentários dos ouvintes na forma de onda da faixa e os exibe quando a reprodução passa por eles',
   stAudioDevice: 'Saída de áudio',
   stAudioDeviceDefault: 'Padrão do sistema',
+  stPlayerSeekStyle: 'Barra de progresso',
+  stPlayerSeekStyleDesc: 'Onda da faixa por padrão ou barra simples',
+  stPlayerSeekWaveform: 'Onda',
+  stPlayerSeekBar: 'Barra',
+  stShareListeningActivity: 'Mostrar minha atividade',
+  stShareListeningActivityDesc: 'Outros usuários veem o que você ouve em "Ouvindo agora"',
 } as const;

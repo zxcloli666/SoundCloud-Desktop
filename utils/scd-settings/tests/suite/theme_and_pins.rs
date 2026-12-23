@@ -91,6 +91,49 @@ async fn theme_setters_follow_the_old_store() {
     assert_eq!(next.background_image, "");
     assert!(next.sidebar_collapsed);
     assert!(next.perf_mode_user_set);
+
+    call(
+        &app,
+        "settings.desktop_patch",
+        json!({"cover_accent": true, "cover_tint": true}),
+    )
+    .await
+    .unwrap();
+    let next = call(
+        &app,
+        "settings.desktop_set_accent_color",
+        json!({"color": "#112233"}),
+    )
+    .await
+    .unwrap();
+    assert!(!next.cover_accent);
+    assert!(next.cover_tint);
+
+    let next = call(
+        &app,
+        "settings.desktop_set_bg_primary",
+        json!({"color": "#050607"}),
+    )
+    .await
+    .unwrap();
+    assert!(!next.cover_tint);
+
+    call(
+        &app,
+        "settings.desktop_patch",
+        json!({"cover_accent": true, "cover_tint": true}),
+    )
+    .await
+    .unwrap();
+    let next = call(
+        &app,
+        "settings.desktop_set_theme_preset",
+        json!({"preset": "neon"}),
+    )
+    .await
+    .unwrap();
+    assert!(!next.cover_accent);
+    assert!(!next.cover_tint);
 }
 
 #[tokio::test]

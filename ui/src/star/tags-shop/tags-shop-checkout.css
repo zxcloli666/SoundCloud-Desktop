@@ -1,0 +1,140 @@
+.ts-co-modal {
+  max-width: 440px;
+  gap: 16px;
+  padding: 20px;
+  background:
+    radial-gradient(110% 55% at 50% 0%, rgb(var(--accent-rgb) / 0.11), transparent 64%),
+    rgb(var(--surface));
+}
+
+.ts-co-modal--stage {
+  max-width: 560px;
+}
+
+.ts-co-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ts-co-head__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ts-co-head__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: rgb(var(--ink));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-co-head__sub {
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.52);
+}
+
+.ts-co-head__amount {
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.78);
+}
+
+.ts-co-showcase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: rgb(var(--paper) / 0.55);
+  border: 1px solid rgb(var(--ink) / 0.06);
+}
+
+.ts-co-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ts-co-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ts-co-methods .sp-method-choice {
+  width: 100%;
+  background: rgb(var(--ink) / 0.035);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.07);
+}
+
+.ts-co-methods .sp-method-choice:hover {
+  background: rgb(var(--ink) / 0.065);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.13);
+}
+
+.ts-co-methods .sp-method-choice.is-on {
+  background: color-mix(in srgb, var(--color-accent) 11%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+
+.ts-co-stage {
+  padding: 4px 2px 2px;
+}
+
+@media (max-width: 560px) {
+  .ts-co-stage .sp-stage {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .ts-co-stage .sp-stage__head,
+  .ts-co-stage .sp-stage__acts,
+  .ts-co-stage .sp-stage__back {
+    justify-content: center;
+  }
+}
+
+.ts-co-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.ts-co-foot__cancel {
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.ts-co-foot__pay {
+  flex: 1;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+[data-scheme="white"] .ts-co-showcase {
+  background: rgb(var(--ink) / 0.035);
+  border-color: rgb(var(--ink) / 0.12);
+}
+
+[data-scheme="white"] .ts-co-methods .sp-method-choice {
+  background: rgb(var(--ink) / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.12);
+}

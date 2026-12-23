@@ -189,4 +189,10 @@ export const settingsCoreUk: Record<keyof typeof settingsCoreEn, string> = {
     'Показувати коментарі слухачів на хвилі треку та спливні підказки, коли до них доходить відтворення',
   stAudioDevice: 'Аудіовихід',
   stAudioDeviceDefault: 'Системний за замовчуванням',
+  stPlayerSeekStyle: 'Смужка перемотування плеєра',
+  stPlayerSeekStyleDesc: 'Хвиля треку або проста смужка',
+  stPlayerSeekWaveform: 'Хвиля',
+  stPlayerSeekBar: 'Смужка',
+  stShareListeningActivity: 'Показувати мою активність',
+  stShareListeningActivityDesc: 'Інші користувачі бачать, що грає зараз, у блоці "Зараз слухають"',
 };

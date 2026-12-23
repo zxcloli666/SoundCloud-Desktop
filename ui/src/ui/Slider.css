@@ -58,14 +58,14 @@
   left: 0;
   top: 0;
   bottom: 0;
-  width: 0%;
+  width: var(--ui-slider-pct, 0%);
 }
 
 .ui-slider--vertical .ui-slider__fill {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 0%;
+  height: var(--ui-slider-pct, 0%);
 }
 
 .ui-slider[data-warn] .ui-slider__fill {
@@ -107,11 +107,13 @@
 
 .ui-slider--horizontal .ui-slider__thumb {
   top: 50%;
+  left: var(--ui-slider-pct, 0%);
   transform: translate(-50%, -50%) scale(0.6);
 }
 
 .ui-slider--vertical .ui-slider__thumb {
   left: 50%;
+  bottom: var(--ui-slider-pct, 0%);
   transform: translate(-50%, 50%) scale(0.6);
 }
 

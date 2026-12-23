@@ -108,7 +108,7 @@ export const LikesTab = memo(function LikesTab() {
 
   if (tracks.length === 0) {
     if (filter.trim()) {
-      return <Empty compact title={more ? t('libSyncSyncing') : t('libNoMatches')} />;
+      return <Empty compact title={more ? `${t('libFilter')}...` : t('libNoMatches')} />;
     }
     if (notice) {
       return <SyncNoticeCard notice={notice} ownedByMe scope="likes" onRetry={onRetry} />;
@@ -125,6 +125,7 @@ export const LikesTab = memo(function LikesTab() {
         gap={2}
         overscan={8}
         initialCount={16}
+        useMainScroll
         getKey={getKey}
         renderRow={renderRow}
         onNearEnd={more ? onNearEnd : undefined}

@@ -140,4 +140,9 @@ export const chatShellKo = {
   chBrowserFailed: '브라우저를 자동으로 열 수 없습니다',
   chCallbackSlow: '브라우저에서 로그인 완료를 기다리는 중...',
   chStorageUsed: '{quota} 중 {used}',
+  chStarLocked: 'STAR 구독 시 이용 가능',
+  chStarWelcome: 'STAR 구독자 전용 채팅',
+  chStarGateTitle: 'STAR 구독자 전용',
+  chStarGateDesc: 'STAR를 구독하고 STAR Club에 참여하세요',
+  chStarOpen: 'STAR 보기',
 } as const;

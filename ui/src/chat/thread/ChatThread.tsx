@@ -5,6 +5,7 @@ import { ProfileScope } from '../../core/profile';
 import { BackdropLayer } from '../backdrop/BackdropLayer';
 import { UploadChip } from '../backdrop/UploadChip';
 import { Composer } from '../composer/Composer';
+import { STAR_CHAT_ID } from '../format';
 import { InfoSheet } from '../info/InfoSheet';
 import { ThreadDrop } from '../media/ThreadDrop';
 import { UploadTray } from '../media/UploadTray';
@@ -12,7 +13,7 @@ import { PublicGate, PublicSanctionBar } from '../public/PublicGate';
 import { RequestBar } from '../RequestsList';
 import { PinnedBar } from './PinnedBar';
 import { ThreadHeader } from './ThreadHeader';
-import { ThreadFailed, ThreadGone, ThreadSkeleton } from './ThreadStates';
+import { StarChatGate, ThreadFailed, ThreadGone, ThreadSkeleton } from './ThreadStates';
 import { Timeline, type TimelineHandle } from './Timeline';
 
 const ThreadRequestSlot = memo(function ThreadRequestSlot({ convId }: { convId: string }) {
@@ -46,6 +47,11 @@ export const ChatThread = memo(function ChatThread({
     : 'chat_thread:';
   const convKind = useSlice(convKey, (c) => (conversationId ? (c?.kind ?? null) : null));
   const convRequest = useSlice(convKey, (c) => Boolean(conversationId && c?.request));
+  const authPremium = useSlice('auth.session', (a) => Boolean(a?.premium));
+  const subPremium = useSlice('pay.subscription', (s) => Boolean(s?.premium));
+  const hasStar = authPremium || subPremium;
+  const isStar = !isRoom && conversationId === STAR_CHAT_ID;
+  const starLocked = isStar && !hasStar;
   const publicId = useSlice('ui.chat_list', (l) => l?.public_id ?? null);
   const isPublic =
     !isRoom && (convKind === 'public' || (conversationId !== null && conversationId === publicId));
@@ -70,7 +76,7 @@ export const ChatThread = memo(function ChatThread({
 
   const [request] = useState(latestRequest);
   const retryLoad = useCallback(() => {
-    if (!conversationId) return;
+    if (!conversationId || starLocked) return;
     const current = request.start();
     if (isPublic) {
       void rpc('chat.public_open')
@@ -81,10 +87,10 @@ export const ChatThread = memo(function ChatThread({
     } else {
       void rpc('chat.open', { conv: conversationId }).catch(() => {});
     }
-  }, [conversationId, isPublic, request]);
+  }, [conversationId, isPublic, request, starLocked]);
 
   useLayoutEffect(() => {
-    if (!conversationId) return;
+    if (!conversationId || starLocked) return;
     void rpc('chat.show', {
       nav: { dock: variant === 'dock', view: 'thread', conv: conversationId },
     }).catch(() => {});
@@ -96,7 +102,7 @@ export const ChatThread = memo(function ChatThread({
         nav: { dock: variant === 'dock', view: 'list', conv: null },
       }).catch(() => {});
     };
-  }, [conversationId, variant, retryLoad, request]);
+  }, [conversationId, variant, retryLoad, request, starLocked]);
 
   const onJump = useCallback((seq: number) => {
     timelineRef.current?.jumpToSeq(seq);
@@ -107,14 +113,16 @@ export const ChatThread = memo(function ChatThread({
     isPublic && (banner === 'banned' || Boolean(publicMutedUntil && publicMutedUntil > 0));
 
   let body: ReactNode;
-  if (publicGate) {
+  if (starLocked) {
+    body = <StarChatGate />;
+  } else if (publicGate) {
     body = <PublicGate gate={publicGate} />;
   } else if (!conversationId || load === 'loading') {
     body = <ThreadSkeleton />;
   } else if (load === 'failed') {
     body = <ThreadFailed onRetry={retryLoad} />;
   } else if (load === 'gone') {
-    body = <ThreadGone />;
+    body = isStar ? <StarChatGate /> : <ThreadGone />;
   } else {
     body = <Timeline key={conversationId} ref={timelineRef} convId={conversationId} kind={kind} />;
   }
@@ -146,14 +154,17 @@ export const ChatThread = memo(function ChatThread({
             />
           )}
           {conversationId && convRequest && <ThreadRequestSlot convId={conversationId} />}
-          {conversationId && hasPins && !publicGate && (
+          {conversationId && hasPins && !publicGate && !starLocked && (
             <PinnedBar convId={conversationId} onJump={onJump} />
           )}
           <div className="ch-thread__main">{body}</div>
-          {conversationId && <UploadTray currentConvId={conversationId} place="thread" />}
+          {conversationId && !starLocked && (
+            <UploadTray currentConvId={conversationId} place="thread" />
+          )}
           {conversationId &&
             !hideComposer &&
             !publicGate &&
+            !starLocked &&
             load === 'ready' &&
             (showPublicSanction ? (
               <PublicSanctionBar

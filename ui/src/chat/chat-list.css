@@ -109,7 +109,7 @@
   background: linear-gradient(160deg, var(--color-accent-hover), var(--color-accent));
   box-shadow:
     0 6px 18px var(--color-accent-glow),
-    inset 0 1px 0 rgb(255 255 255 / 0.25);
+    inset 0 1px 0 rgb(var(--ink) / 0.25);
   transition: transform 200ms var(--ease-apple);
 }
 
