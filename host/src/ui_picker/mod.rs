@@ -1,24 +1,23 @@
+mod projection;
 mod rpc;
 mod types;
 
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use sc_app::{App, Builder, Change, Slice};
+use sc_app::{App, Builder, Slice};
 use sc_library::{Library, ListKey, search_key};
 use sc_settings::{PlaylistPlace as SettingsPlace, Settings};
 use serde_json::Value;
-use tokio::sync::broadcast::error::RecvError;
-use tokio::task::AbortHandle;
 
 pub use self::types::{
     PickerCreateArgs, PickerPlaceArgs, PickerPlaylistItem, PickerQueryArgs, PickerToggleArgs,
     PlaylistPickerView, UI_PLAYLIST_PICKER_KEY,
 };
-use crate::tray::OPEN_PLAYLIST_PICKER_EVENT;
 use crate::ui_collection::helpers::{non_empty, set_if_changed};
 use crate::ui_library::display::read_playlist_item;
 use crate::ui_library::layout::{read_list, read_slice};
+pub use projection::bind;
 
 #[derive(Default)]
 pub(crate) struct State {
@@ -106,6 +105,9 @@ impl PickerController {
             library.close(key);
         }
         g.opened = desired;
+        if !app.drawing() {
+            return;
+        }
 
         let Some(urn) = track_urn else {
             set_if_changed(&self.slice, PlaylistPickerView::default());
@@ -195,101 +197,6 @@ pub fn register(app: &mut Builder) {
     app.method("ui.picker_toggle", rpc::toggle);
     app.method("ui.picker_create", rpc::create);
     app.method("ui.picker_set_place", rpc::set_place);
-}
-
-pub fn bind(app: &App) -> AbortHandle {
-    let app = app.clone();
-    let rt = app.runtime().clone();
-    let controller = app.state::<PickerController>().clone();
-    let mut drawing = app.watch_drawing();
-    let mut events = app.store().bus().subscribe_events();
-
-    rt.spawn(async move {
-        let mut bus = (*drawing.borrow()).then(|| app.store().bus().subscribe());
-        let mut dirty = bus.is_none();
-        loop {
-            if let Some(rx) = bus.as_mut() {
-                tokio::select! {
-                    biased;
-                    changed = drawing.changed() => {
-                        if changed.is_err() {
-                            return;
-                        }
-                        if !*drawing.borrow_and_update() {
-                            bus = None;
-                            dirty = true;
-                        }
-                    }
-                    ev = events.recv() => match ev {
-                        Ok(ev) if ev.name.as_ref() == OPEN_PLAYLIST_PICKER_EVENT => {
-                            if let Some(urn) = ev.payload.get("urn").and_then(Value::as_str) {
-                                controller.open(&app, urn.to_owned());
-                            }
-                        }
-                        Ok(_) | Err(RecvError::Lagged(_)) => {}
-                        Err(RecvError::Closed) => return,
-                    },
-                    msg = rx.recv() => match msg {
-                        Ok(Change::Slice(changed)) => {
-                            let is_open = controller
-                                .state
-                                .lock()
-                                .unwrap_or_else(PoisonError::into_inner)
-                                .track_urn
-                                .is_some();
-                            if is_open {
-                                let k = changed.key.as_ref();
-                                if k == "list:my_playlists"
-                                    || k.starts_with("list:playlists_with:")
-                                    || k.starts_with("playlist:")
-                                    || k == sc_settings::SLICE_KEY
-                                {
-                                    controller.sync(&app);
-                                }
-                            }
-                        }
-                        Ok(Change::Event(_)) => {}
-                        Err(RecvError::Closed) => return,
-                        Err(RecvError::Lagged(_)) => controller.sync(&app),
-                    },
-                }
-            } else {
-                tokio::select! {
-                    biased;
-                    changed = drawing.changed() => {
-                        if changed.is_err() {
-                            return;
-                        }
-                        if *drawing.borrow_and_update() {
-                            bus = Some(app.store().bus().subscribe());
-                            if dirty {
-                                dirty = false;
-                                let is_open = controller
-                                    .state
-                                    .lock()
-                                    .unwrap_or_else(PoisonError::into_inner)
-                                    .track_urn
-                                    .is_some();
-                                if is_open {
-                                    controller.sync(&app);
-                                }
-                            }
-                        }
-                    }
-                    ev = events.recv() => match ev {
-                        Ok(ev) if ev.name.as_ref() == OPEN_PLAYLIST_PICKER_EVENT => {
-                            if let Some(urn) = ev.payload.get("urn").and_then(Value::as_str) {
-                                controller.open(&app, urn.to_owned());
-                            }
-                        }
-                        Ok(_) | Err(RecvError::Lagged(_)) => {}
-                        Err(RecvError::Closed) => return,
-                    },
-                }
-            }
-        }
-    })
-    .abort_handle()
 }
 
 #[cfg(test)]
