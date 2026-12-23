@@ -61,7 +61,7 @@ export const LyricsAttach = memo(function LyricsAttach({
       {tab === 'find' ? (
         <LyricsFindTab urn={urn} onSwitchPaste={onSwitchPaste} />
       ) : (
-        <LyricsPasteTab urn={urn} onCancel={onClose} />
+        <LyricsPasteTab key={urn} urn={urn} onCancel={onClose} />
       )}
     </div>
   );
