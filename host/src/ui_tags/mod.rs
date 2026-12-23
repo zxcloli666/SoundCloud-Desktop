@@ -54,14 +54,14 @@ struct BatchBody<'a> {
 async fn fetch_tags(app: App, args: TagsFetchArgs) -> Result<bool, RpcError> {
     let api = app.state::<Api>();
     let slices = app.state::<TagsSlices>();
-    let current = read_tags_view(app.store());
-    let missing: Vec<String> = args
-        .urns
-        .iter()
-        .map(|u| normalize_user_id(u))
-        .filter(|id| !id.is_empty() && !current.tags.contains_key(id))
-        .take(100)
-        .collect();
+    let missing: Vec<String> = slices.tags.read(|current| {
+        args.urns
+            .iter()
+            .map(|u| normalize_user_id(u))
+            .filter(|id| !id.is_empty() && !current.tags.contains_key(id))
+            .take(100)
+            .collect()
+    });
     if missing.is_empty() {
         return Ok(true);
     }
@@ -74,11 +74,11 @@ async fn fetch_tags(app: App, args: TagsFetchArgs) -> Result<bool, RpcError> {
         return Ok(false);
     };
 
-    let mut next = read_tags_view(app.store());
-    for (urn, tag) in fetched {
-        next.tags.insert(normalize_user_id(&urn), tag);
-    }
-    slices.tags.set(next);
+    slices.tags.update(|next| {
+        for (urn, tag) in fetched {
+            next.tags.entry(normalize_user_id(&urn)).or_insert(tag);
+        }
+    });
     Ok(true)
 }
 
@@ -105,27 +105,18 @@ async fn set_active_tag(app: App, args: TagSetActiveArgs) -> Result<Option<UserT
         .await
         .map_err(|e| RpcError::internal(e.to_string()))?;
 
-    let mut next = read_tags_view(app.store());
-    if let Some(tag) = &updated {
-        next.tags
-            .insert(normalize_user_id(&tag.user_urn), tag.clone());
-    } else if let Some(urn) = app.store().get(sc_auth::SLICE_KEY).and_then(|msg| {
-        msg.value
-            .get("urn")
-            .and_then(|v| v.as_str())
-            .map(str::to_owned)
-    }) {
-        next.tags.remove(&normalize_user_id(&urn));
-    }
-    slices.tags.set(next);
+    slices.tags.update(|next| {
+        if let Some(tag) = &updated {
+            next.tags
+                .insert(normalize_user_id(&tag.user_urn), tag.clone());
+        } else if let Some(urn) = app.store().get(sc_auth::SLICE_KEY).and_then(|msg| {
+            msg.value
+                .get("urn")
+                .and_then(|v| v.as_str())
+                .map(str::to_owned)
+        }) {
+            next.tags.remove(&normalize_user_id(&urn));
+        }
+    });
     Ok(updated)
-}
-
-pub(crate) fn read_tags_view(store: &sc_app::Store) -> UserTagsView {
-    store
-        .get(UI_USER_TAGS_KEY)
-        .and_then(|msg| serde_json::from_value((*msg.value).clone()).ok())
-        .unwrap_or_else(|| UserTagsView {
-            tags: BTreeMap::new(),
-        })
 }

@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use super::types::{HomeActivityItem, HomeActivityView, HomePlayActivityArgs};
 use crate::ui_search::encode_uri;
-use crate::ui_tags::{TagsSlices, UI_USER_TAGS_KEY, UserTagsView, normalize_user_id};
+use crate::ui_tags::{TagsSlices, normalize_user_id};
 use crate::ui_together::valid_cover;
 
 const PRESENCE_HEARTBEAT: Duration = Duration::from_secs(45);
@@ -377,19 +377,18 @@ pub async fn refresh_live_activity(app: &App, slice: &Slice<HomeActivityView>) {
     }
 
     let tags_slices = app.state::<TagsSlices>();
-    let mut tags_view: UserTagsView = read_json(store, UI_USER_TAGS_KEY);
-    let mut changed = false;
-    for item in &items {
-        if let Some(tag) = &item.tag {
-            let id = normalize_user_id(&item.user_urn);
-            if tags_view.tags.get(&id) != Some(tag) {
-                tags_view.tags.insert(id, tag.clone());
-                changed = true;
-            }
-        }
-    }
-    if changed {
-        tags_slices.tags.set(tags_view);
+    let changes = tags_slices.tags.read(|view| {
+        items
+            .iter()
+            .filter_map(|item| {
+                let tag = item.tag.as_ref()?;
+                let id = normalize_user_id(&item.user_urn);
+                (view.tags.get(&id) != Some(tag)).then_some((id, tag.clone()))
+            })
+            .collect::<Vec<_>>()
+    });
+    if !changes.is_empty() {
+        tags_slices.tags.update(|view| view.tags.extend(changes));
     }
 
     slice.set_if_changed(HomeActivityView {
