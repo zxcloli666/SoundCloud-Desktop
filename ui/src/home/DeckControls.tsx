@@ -12,6 +12,7 @@ const DeckSeek = memo(function DeckSeek() {
   return (
     <div data-ui="deck-seek" className="dk-seek">
       <Seek
+        key={track.urn}
         variant="waveform"
         bars={bars}
         liveClock

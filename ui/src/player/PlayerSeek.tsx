@@ -30,6 +30,7 @@ export const PlayerSeek = memo(function PlayerSeek() {
 
   return (
     <Seek
+      key={track.urn}
       variant={seekStyle}
       bars={seekStyle === 'waveform' ? bars : undefined}
       liveClock
