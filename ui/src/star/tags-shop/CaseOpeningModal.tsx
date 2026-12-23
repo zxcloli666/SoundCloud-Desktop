@@ -45,6 +45,7 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
   if (paying) {
     return (
       <ShopCheckoutModal
+        key={tagCase.slug}
         title={tagCase.name}
         productKind="tag_case"
         productRef={tagCase.slug}

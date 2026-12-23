@@ -1,5 +1,4 @@
-import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { rpc } from '../../core';
+import { memo, type ReactNode, useEffect, useMemo, useState } from 'react';
 import type { PayMethod, PayMethodId, ShopOrderView, ShopProductKind } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { CloseIcon, OpenExternalIcon, RefreshIcon } from '../../ui';
@@ -11,6 +10,7 @@ import {
   formatPriceForCurrency,
   type ShopPrices,
 } from './format';
+import { useCheckout } from './useCheckout';
 
 export const ShopCheckoutModal = memo(function ShopCheckoutModal({
   title,
@@ -34,16 +34,6 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
   const t = useT();
   const eligible = useMemo(() => availableMethodsForPrices(methods, prices), [methods, prices]);
   const [selected, setSelected] = useState<PayMethodId | null>(() => eligible[0]?.id ?? null);
-  const [order, setOrder] = useState<ShopOrderView | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [checking, setChecking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const idempotencyRef = useRef<string>(
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-  );
-
   useEffect(() => {
     if (!selected && eligible[0]) {
       setSelected(eligible[0].id);
@@ -57,62 +47,8 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
 
   const selectedPrice = activeMethod ? formatPriceForCurrency(prices, activeMethod.currency) : null;
 
-  const openPayUrl = useCallback((url: string) => {
-    void rpc('pay.open_checkout_url', { url }).catch(() => {
-      void rpc('opener.open_url', { url }).catch(() => {});
-    });
-  }, []);
-
-  const pollOrder = useCallback(
-    async (orderId: string, manual = false) => {
-      if (manual) setChecking(true);
-      try {
-        const next = await rpc('ui.tags_shop_order', { order_id: orderId });
-        setOrder(next);
-        if (next.status === 'granted') {
-          onGranted(next);
-        }
-      } catch (err) {
-        if (manual) setError(err instanceof Error ? err.message : t('spCheckoutError'));
-      } finally {
-        if (manual) setChecking(false);
-      }
-    },
-    [onGranted, t],
-  );
-
-  useEffect(() => {
-    if (!order) return;
-    if (order.status !== 'pending' && order.status !== 'unknown') return;
-    const timer = window.setInterval(() => {
-      void pollOrder(order.order_id);
-    }, 2500);
-    return () => window.clearInterval(timer);
-  }, [order, pollOrder]);
-
-  const startCheckout = useCallback(async () => {
-    if (!activeMethod || creating) return;
-    setCreating(true);
-    setError(null);
-    try {
-      const created = await rpc('ui.tags_shop_checkout', {
-        product_kind: productKind,
-        product_ref: productRef,
-        method: activeMethod.id,
-        idempotency_key: idempotencyRef.current,
-      });
-      setOrder(created);
-      if (created.status === 'granted') {
-        onGranted(created);
-      } else if (created.pay_url && !created.qr_matrix && !created.sbp_qr) {
-        openPayUrl(created.pay_url);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('spCheckoutError'));
-    } finally {
-      setCreating(false);
-    }
-  }, [activeMethod, creating, onGranted, openPayUrl, productKind, productRef, t]);
+  const { order, creating, checking, error, openPayUrl, pollOrder, startCheckout, retry, close } =
+    useCheckout(productKind, productRef, activeMethod, onGranted, onClose);
 
   const isTerminalFail =
     order?.status === 'failed' || order?.status === 'expired' || order?.status === 'refunded';
@@ -123,18 +59,13 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) close();
       }}
     >
       <div className="ts-modal" data-ui="tag-shop-checkout-modal">
         <div className="ts-modal__head">
           <h3 className="ts-modal__title">{order ? t('shopCheckoutTitle') : title}</h3>
-          <button
-            type="button"
-            className="ts-icon-btn"
-            aria-label={t('shopClose')}
-            onClick={onClose}
-          >
+          <button type="button" className="ts-icon-btn" aria-label={t('shopClose')} onClick={close}>
             <CloseIcon size={16} />
           </button>
         </div>
@@ -156,6 +87,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
                       key={method.id}
                       type="button"
                       className={active ? 'ts-method-btn is-active' : 'ts-method-btn'}
+                      disabled={creating}
                       onClick={() => setSelected(method.id)}
                     >
                       <span className="ts-method-btn__name">{t(methodTitleKey(method.id))}</span>
@@ -169,7 +101,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
             {error && <div className="ts-error-box">{error}</div>}
 
             <div className="ts-modal__foot">
-              <button type="button" className="ts-btn ts-btn--ghost" onClick={onClose}>
+              <button type="button" className="ts-btn ts-btn--ghost" onClick={close}>
                 {t('shopClose')}
               </button>
               <button
@@ -242,14 +174,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
                 </button>
               )}
               {isTerminalFail && (
-                <button
-                  type="button"
-                  className="ts-btn ts-btn--primary"
-                  onClick={() => {
-                    setOrder(null);
-                    setError(null);
-                  }}
-                >
+                <button type="button" className="ts-btn ts-btn--primary" onClick={retry}>
                   {t('spRetry')}
                 </button>
               )}

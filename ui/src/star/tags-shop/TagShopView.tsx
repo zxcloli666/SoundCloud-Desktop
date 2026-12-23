@@ -147,6 +147,7 @@ export const TagShopView = memo(function TagShopView({
 
           {buyingSku && (
             <ShopCheckoutModal
+              key={buyingSku.slug}
               title={buyingSku.label}
               preview={
                 <CustomTagPill
