@@ -67,28 +67,26 @@ pub(crate) fn bind(app: &App) -> AbortHandle {
 }
 
 async fn hover_track(app: App, args: HoverTrackArgs) -> Result<(), RpcError> {
-    handle_hover(&app, args.urn, args.preview, args.hard).await;
+    if let Some(urn) = args.urn.filter(|u| !u.trim().is_empty()) {
+        schedule_hover(&app, urn, args.preview);
+    } else {
+        stop_hover(&app, args.hard).await;
+    }
     Ok(())
 }
 
-pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, hard: bool) {
-    let Some(urn) = urn.filter(|u| !u.trim().is_empty()) else {
-        stop_hover(app, hard).await;
-        return;
-    };
+pub(crate) fn schedule_hover(app: &App, urn: String, preview: bool) -> Option<AbortHandle> {
     if !app.drawing() || urn.starts_with(LOCAL_PREFIX) {
-        return;
+        return None;
     }
-    if read_track(app.store(), &urn).is_none() {
-        return;
-    }
+    read_track(app.store(), &urn)?;
     preload_hover_track(app.state::<Cache>(), app.store(), &urn);
     if !preview {
-        return;
+        return None;
     }
     let controller = app.state::<HoverController>().clone();
     let app_bg = app.clone();
-    let urn_bg = urn.clone();
+    let urn_bg = urn;
     let handle = app
         .runtime()
         .spawn(async move {
@@ -116,7 +114,8 @@ pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, 
                 .await;
         })
         .abort_handle();
-    controller.set_task(Some(handle));
+    controller.set_task(Some(handle.clone()));
+    Some(handle)
 }
 
 pub(crate) async fn stop_hover(app: &App, hard: bool) {

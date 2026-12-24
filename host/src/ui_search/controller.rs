@@ -38,6 +38,7 @@ impl SearchController {
         let mut guard = self.lock_state();
         guard.mounted = mounted;
         if !mounted {
+            guard.cancel_hover();
             if let Some(task) = guard.moment_task.take() {
                 task.abort();
             }
@@ -47,7 +48,9 @@ impl SearchController {
     }
 
     pub(crate) fn set_kind(&self, kind: SearchResultKind) {
-        self.lock_state().kind = kind;
+        let mut state = self.lock_state();
+        state.cancel_hover();
+        state.kind = kind;
     }
 
     pub(crate) fn abort_moment_task(&self) {
@@ -115,7 +118,11 @@ impl SearchController {
 fn sync_query_reset(g: &mut State, search: &SearchState, store: &Store) {
     let (q, searching) = active_query(search);
     let mkey = format!("{:?}:{q}", search.prefs.mode);
-    if g.last_query != q || g.last_mode != search.prefs.mode {
+    let changed = g.last_query != q || g.last_mode != search.prefs.mode;
+    if changed || search.prefs.view == SearchView::Moments {
+        g.cancel_hover();
+    }
+    if changed {
         g.last_query = q.clone();
         g.last_mode = search.prefs.mode;
         g.kind = SearchResultKind::Tracks;
@@ -172,5 +179,23 @@ fn set_if_changed<T: PartialEq + Clone + serde::Serialize + Send + Sync + 'stati
 ) {
     if slice.read(|cur| *cur != next) {
         slice.set(next);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SearchController;
+
+    #[tokio::test]
+    async fn leaving_search_cancels_pending_hover_even_after_immediate_reopen() {
+        let search = SearchController::new();
+        search.set_mounted(true);
+        let pending = tokio::spawn(std::future::pending::<()>());
+        search.lock_state().hover_task = Some(pending.abort_handle());
+        search.set_mounted(false);
+        search.set_mounted(true);
+        assert!(search.lock_state().hover_task.is_none());
+        let result = tokio::time::timeout(std::time::Duration::from_secs(2), pending).await;
+        assert!(matches!(result, Ok(Err(err)) if err.is_cancelled()));
     }
 }
