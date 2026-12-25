@@ -25,7 +25,7 @@ scd_first_run::maybe_run_appimage_integration(&setup.data_dir);
 ## Owns
 
 - Direct JSON file (not `sc-store`): `<data_dir>/first-run.json` (`FirstRunPrefs { skipMoveToApplications, skipAppimageIntegration }`, written atomically).
-- macOS bundle install target: `/Applications/soundcloud-desktop.app` (strips `com.apple.quarantine`, falls back to `osascript` admin copy when `/Applications` is not writable, relaunches with non-PSN args, and ejects source DMG via `hdiutil`).
+- macOS bundle install target: `/Applications/SoundCloud Desktop.app` (strips `com.apple.quarantine`, falls back to `osascript` admin copy when `/Applications` is not writable, relaunches with non-PSN args, and ejects source DMG via `hdiutil`).
 - Linux desktop artifacts: `$XDG_DATA_HOME/applications/soundcloud-desktop.desktop` (defaults to `~/.local/share/applications/`) with `x-scheme-handler/sc` and `$XDG_DATA_HOME/icons/hicolor/256x256/apps/soundcloud-desktop.png`.
 - Localized strings in `utils/scd-first-run/locales/*.json` (en, ru, tr, ko, pt, es, fr) and scene builders `build_mac_move_scene` / `build_appimage_scene`.
 - No `sc-app` slices, RPCs, events, streams, routes, or `sc-store` docs.

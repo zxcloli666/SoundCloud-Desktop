@@ -464,8 +464,8 @@ jobs:
             fi
           fi
           "$pkg" mac-app --bin "$bin" --version "$V" --arch "$APP_ARCH" --out "$out/macos" "${notarize_flag[@]}"
-          "$pkg" mac-dmg --app "$out/macos/soundcloud-desktop.app" --version "$V" --arch "$DMG_ARCH" --out "$out/dmg" "${notarize_flag[@]}"
-          rm -rf "$out/macos/soundcloud-desktop.app" "$RUNNER_TEMP/apple-api-key.p8"
+          "$pkg" mac-dmg --app "$out/macos/SoundCloud Desktop.app" --version "$V" --arch "$DMG_ARCH" --out "$out/dmg" "${notarize_flag[@]}"
+          rm -rf "$out/macos/SoundCloud Desktop.app" "$RUNNER_TEMP/apple-api-key.p8"
           if [ "$HAS_UPDATER_KEY" = "true" ]; then
             "$pkg" sign --version "$V" "$out/macos/soundcloud-desktop_${APP_ARCH}.app.tar.gz"
           fi

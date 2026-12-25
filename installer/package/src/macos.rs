@@ -6,13 +6,15 @@ use flate2::Compression;
 use flate2::write::GzEncoder;
 
 use crate::{
-    APP_NAME, BUNDLE_ID, DISPLAY_NAME, copy_file_mode, icons_dir, repo_root, run_command,
-    strip_v_prefix,
+    APP_NAME, BUNDLE_ID, DISPLAY_NAME, MAC_APP_BUNDLE_NAME, copy_file_mode, icons_dir, repo_root,
+    run_command, run_command_output, strip_v_prefix,
 };
 
 const MIC_USAGE: &str = "Микрофон нужен для голосовых команд, пока вы держите или нажимаете кнопку. The microphone is used for voice commands while you hold or press the voice key.";
 const AUDIO_CAPTURE_USAGE: &str = "Доступ к системному аудио нужен для распознавания играющих треков. System audio access is used to recognize playing tracks.";
 const MIN_MACOS_VERSION: &str = "10.15";
+const APP_ICON_NAME: &str = "AppIcon";
+const APP_ICON_BUNDLE: &str = "AppIcon.icon";
 
 pub struct MacAppOptions<'a> {
     pub binary: &'a Path,
@@ -37,7 +39,19 @@ pub enum NotarizeAuth {
 }
 
 pub fn render_info_plist(version: &str) -> String {
+    render_info_plist_with_icon(version, APP_ICON_NAME, Some(APP_ICON_NAME))
+}
+
+pub fn render_info_plist_with_icon(
+    version: &str,
+    icon_file: &str,
+    icon_name: Option<&str>,
+) -> String {
     let ver = strip_v_prefix(version);
+    let icon_name_entry = match icon_name {
+        Some(name) => format!("\n\t<key>CFBundleIconName</key>\n\t<string>{name}</string>"),
+        None => String::new(),
+    };
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -66,7 +80,7 @@ pub fn render_info_plist(version: &str) -> String {
 	<key>LSMinimumSystemVersion</key>
 	<string>{MIN_MACOS_VERSION}</string>
 	<key>CFBundleIconFile</key>
-	<string>icon.icns</string>
+	<string>{icon_file}</string>{icon_name_entry}
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -90,6 +104,36 @@ pub fn render_info_plist(version: &str) -> String {
 </plist>
 "#
     )
+}
+
+pub fn compile_app_icon(icon_bundle: &Path, resources_dir: &Path) -> Result<(), String> {
+    let tmp = tempfile::tempdir().map_err(|e| format!("tempdir for actool: {e}"))?;
+    let partial_plist = tmp.path().join("assetcatalog_generated_info.plist");
+    let mut cmd = Command::new("xcrun");
+    cmd.arg("actool")
+        .arg(icon_bundle)
+        .arg("--compile")
+        .arg(resources_dir)
+        .args(["--app-icon", APP_ICON_NAME])
+        .args(["--platform", "macosx"])
+        .args(["--minimum-deployment-target", MIN_MACOS_VERSION])
+        .args(["--standalone-icon-behavior", "all"])
+        .arg("--output-partial-info-plist")
+        .arg(&partial_plist)
+        .args(["--warnings", "--errors", "--notices"]);
+    run_command_output(&mut cmd, "xcrun actool")?;
+    let assets_car = resources_dir.join("Assets.car");
+    let icns = resources_dir.join(format!("{APP_ICON_NAME}.icns"));
+    if !assets_car.is_file() {
+        return Err(format!(
+            "xcrun actool did not produce {}",
+            assets_car.display()
+        ));
+    }
+    if !icns.is_file() {
+        return Err(format!("xcrun actool did not produce {}", icns.display()));
+    }
+    Ok(())
 }
 
 pub fn detect_notarize_auth() -> Option<NotarizeAuth> {
@@ -127,7 +171,7 @@ pub fn detect_notarize_auth() -> Option<NotarizeAuth> {
 pub fn build_app_and_archive(opts: &MacAppOptions<'_>) -> Result<(PathBuf, PathBuf), String> {
     fs::create_dir_all(opts.out_dir)
         .map_err(|e| format!("mkdir {}: {e}", opts.out_dir.display()))?;
-    let app_dir = opts.out_dir.join(format!("{APP_NAME}.app"));
+    let app_dir = opts.out_dir.join(MAC_APP_BUNDLE_NAME);
     if app_dir.exists() {
         fs::remove_dir_all(&app_dir).map_err(|e| format!("clean {}: {e}", app_dir.display()))?;
     }
@@ -140,13 +184,36 @@ pub fn build_app_and_archive(opts: &MacAppOptions<'_>) -> Result<(PathBuf, PathB
 
     copy_file_mode(opts.binary, &macos_dir.join(APP_NAME), true)
         .map_err(|e| format!("copy binary: {e}"))?;
-    copy_file_mode(
-        &icons_dir().join("icon.icns"),
-        &resources_dir.join("icon.icns"),
-        false,
-    )
-    .map_err(|e| format!("copy icon.icns: {e}"))?;
-    fs::write(contents.join("Info.plist"), render_info_plist(opts.version))
+
+    let icon_bundle = icons_dir().join(APP_ICON_BUNDLE);
+    let compiled_icon = if cfg!(target_os = "macos") && icon_bundle.is_dir() {
+        match compile_app_icon(&icon_bundle, &resources_dir) {
+            Ok(()) => true,
+            Err(err) if std::env::var_os("CI").is_some() => return Err(err),
+            Err(err) => {
+                eprintln!(
+                    "warning: failed to compile {APP_ICON_BUNDLE} with actool, falling back to icon.icns: {err}"
+                );
+                false
+            }
+        }
+    } else {
+        false
+    };
+
+    let info_plist = if compiled_icon {
+        render_info_plist(opts.version)
+    } else {
+        copy_file_mode(
+            &icons_dir().join("icon.icns"),
+            &resources_dir.join("icon.icns"),
+            false,
+        )
+        .map_err(|e| format!("copy icon.icns: {e}"))?;
+        render_info_plist_with_icon(opts.version, "icon.icns", None)
+    };
+
+    fs::write(contents.join("Info.plist"), info_plist)
         .map_err(|e| format!("write Info.plist: {e}"))?;
 
     let auth = if opts.notarize {
@@ -300,9 +367,42 @@ mod tests {
         assert!(
             plist.contains("<key>CFBundleExecutable</key>\n\t<string>soundcloud-desktop</string>")
         );
+        assert!(plist.contains("<key>CFBundleIconFile</key>\n\t<string>AppIcon</string>"));
+        assert!(plist.contains("<key>CFBundleIconName</key>\n\t<string>AppIcon</string>"));
         assert!(plist.contains("<string>9.2.0</string>"));
         assert!(plist.contains("<string>sc</string>"));
         assert!(plist.contains("NSMicrophoneUsageDescription"));
         assert!(plist.contains("NSAudioCaptureUsageDescription"));
+
+        let fallback = render_info_plist_with_icon("v9.2.0", "icon.icns", None);
+        assert!(fallback.contains("<key>CFBundleIconFile</key>\n\t<string>icon.icns</string>"));
+        assert!(!fallback.contains("CFBundleIconName"));
+    }
+
+    #[test]
+    fn icon_composer_bundle_has_valid_manifest_and_vector_layer() {
+        let icon_dir = icons_dir().join(APP_ICON_BUNDLE);
+        let manifest_raw = fs::read_to_string(icon_dir.join("icon.json")).unwrap();
+        let manifest: serde_json::Value = serde_json::from_str(&manifest_raw).unwrap();
+        let layer = &manifest["groups"][0]["layers"][0];
+        let image_name = layer["image-name"].as_str().unwrap();
+        assert!(icon_dir.join("Assets").join(image_name).is_file());
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn compiles_icon_composer_bundle_when_actool_supports_it() {
+        let icon_dir = icons_dir().join(APP_ICON_BUNDLE);
+        let out = tempfile::tempdir().unwrap();
+        match compile_app_icon(&icon_dir, out.path()) {
+            Ok(()) => {
+                assert!(out.path().join("Assets.car").is_file());
+                assert!(out.path().join("AppIcon.icns").is_file());
+            }
+            Err(err) if std::env::var_os("CI").is_none() => {
+                eprintln!("skipping actool assertion on non-CI host: {err}");
+            }
+            Err(err) => panic!("compile_app_icon failed in CI: {err}"),
+        }
     }
 }
