@@ -1445,5 +1445,34 @@
     "로컬 모델 용량",
     "모델 다시 받기",
     "lyrics sync model"
+  ],
+  "account.editProfile": [
+    "프로필 편집",
+    "아바타 변경",
+    "프로필 사진",
+    "배너 변경",
+    "이름 변경",
+    "핸들 변경",
+    "사용자 이름",
+    "edit profile"
+  ],
+  "account.soundcloud": [
+    "soundcloud 연결",
+    "사운드클라우드 연결",
+    "계정 연동",
+    "웹 동기화",
+    "클라우드 계정",
+    "라이브러리 병합",
+    "트랙 업로드"
+  ],
+  "account.providers": [
+    "로그인 방법",
+    "discord 연결",
+    "telegram 연결",
+    "google 연결",
+    "apple 연결",
+    "디스코드 로그인",
+    "텔레그램 로그인",
+    "보조 로그인"
   ]
 }

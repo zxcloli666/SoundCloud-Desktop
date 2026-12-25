@@ -1444,5 +1444,32 @@
     "apagar modelo local",
     "lyrics sync model",
     "liberar espaco modelo"
+  ],
+  "account.editProfile": [
+    "editar perfil",
+    "mudar avatar",
+    "foto de perfil",
+    "alterar banner",
+    "capa do perfil",
+    "mudar nome",
+    "alterar usuário",
+    "handle"
+  ],
+  "account.soundcloud": [
+    "conectar soundcloud",
+    "vincular soundcloud",
+    "sincronizar com o site",
+    "conta na nuvem",
+    "mesclar biblioteca",
+    "enviar faixas"
+  ],
+  "account.providers": [
+    "métodos de entrada",
+    "conectar discord",
+    "conectar telegram",
+    "conectar google",
+    "conectar apple",
+    "login alternativo",
+    "desvincular conta"
   ]
 }

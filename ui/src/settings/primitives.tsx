@@ -89,11 +89,17 @@ export const SettingsCard = memo(function SettingsCard({
 export const SettingsBlock = memo(function SettingsBlock({
   children,
   className = '',
+  mark,
 }: {
   children: ReactNode;
   className?: string;
+  mark?: string;
 }) {
-  return <div className={`set-row set-block ${className}`}>{children}</div>;
+  return (
+    <div data-ui={mark} className={`set-row set-block ${className}`}>
+      {children}
+    </div>
+  );
 });
 
 export type SegmentOption<T extends string> = {

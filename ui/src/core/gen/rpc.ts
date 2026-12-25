@@ -1,5 +1,6 @@
 export type AbBound = "a" | "b";
 export type AbLoop = { a: number, b?: number | null, };
+export type AccountView = { loaded: boolean, owner_user_id: string, urn: string, is_native: boolean, username: string, handle: string | null, avatar_url: string | null, banner_url: string | null, sc_connected: boolean, sc_user_id: string | null, sc_username: string | null, has_mobile_access: boolean, providers: Array<LinkedProviderView>, enabled_providers: Array<string>, };
 export type ActionHistoryItem = { id: string, action: string, target_urn: string, target_title?: string | null, secondary_urn?: string | null, secondary_title?: string | null, created_at: string, };
 export type ActionHistoryState = { items: Array<ActionHistoryItem>, next_cursor?: string | null, loading: boolean, loading_more: boolean, loaded: boolean, error?: string | null, };
 export type ActionHistoryView = { signed_in: boolean, items: Array<ActionHistoryItem>, has_more: boolean, loading: boolean, loading_more: boolean, loaded: boolean, error?: string | null, };
@@ -427,7 +428,10 @@ export type ColorArgs = { color: string, };
 export type Comment = { id: number, urn: string, body: string, created_at: string, timestamp?: number | null, track_id: number, user: User, };
 export type CommentLike = { liked: boolean, count: number, };
 export type CommentsTimeline = { track?: string | null, loading: boolean, items: Array<string>, active?: number | null, shown?: Span | null, };
+export type CompleteMergeArgs = { login_request_id: string, mode: string, };
+export type CompleteMergeView = { connected: boolean, sc_user_id: string, enqueued_likes: number, enqueued_playlists: number, enqueued_followings: number, enqueued_comments: number, };
 export type ComposeMode = "new" | "reply" | "edit";
+export type ConflictPreviewView = { provider: string, existing_owner_user_id: string, existing_username: string | null, existing_avatar_url: string | null, };
 export type ContextMenuGroup = { id: string, items: Array<ContextMenuItem>, };
 export type ContextMenuHeader = { title: string, subtitle: string, cover_raw: string | null, };
 export type ContextMenuItem = { id: string, icon: MenuIcon, label_key: string, label_arg: string | null, active: boolean, danger: boolean, disabled: boolean, };
@@ -547,6 +551,7 @@ export type EmbedHit = { seq: number, position: number, ts: number, sender: stri
 export type EmbedKind = "track" | "playlist" | "user" | "room_invite";
 export type EmbedTrack = { urn: string, title: string, artist: string, duration_ms: number, artwork_url: string | null, };
 export type EnabledArgs = { enabled: boolean, };
+export type EnabledProvidersView = { loaded: boolean, providers: Array<string>, };
 export type EndReason = "stopped" | "autoplay_off" | "local" | "no_continuation";
 export type EnrichState = "pending" | "done" | "failed" | "unknown";
 export type EnrichmentAlbum = { id: string, title: string, year?: number | null, cover_url?: string | null, type: string, primary_artist?: EnrichmentArtist | null, };
@@ -779,6 +784,7 @@ export type LimitArgs = { limit_mb: number, };
 export type LinkFailure = "not_found" | "unsupported" | "unreachable";
 export type LinkIntent = { "kind": "auth", code: string, state: string, } | { "kind": "qr", token: string, mode: QrMode, } | { "kind": "invite", token: string, } | { "kind": "resolve", url: string, };
 export type LinkText = { text: string, };
+export type LinkedProviderView = { provider: string, display_name: string | null, username: string | null, linked_at: string, };
 export type ListError = { status?: number | null, code?: string | null, message: string, trouble?: Trouble | null, };
 export type ListFilter = "all" | "direct" | "groups" | "unread" | "requests" | "archived";
 export type ListKey = { "list": "likes" } | { "list": "liked_playlists" } | { "list": "my_playlists" } | { "list": "followings" } | { "list": "following_tracks" } | { "list": "dislikes" } | { "list": "superlikes" } | { "list": "history" } | { "list": "featured" } | { "list": "track", urn: string, } | { "list": "user", urn: string, } | { "list": "user_extra", urn: string, } | { "list": "playlist", urn: string, } | { "list": "playlist_tracks", urn: string, } | { "list": "user_tracks", urn: string, } | { "list": "user_popular", urn: string, } | { "list": "user_playlists", urn: string, } | { "list": "user_likes", urn: string, } | { "list": "user_followings", urn: string, } | { "list": "user_followers", urn: string, } | { "list": "favoriters", urn: string, } | { "list": "comments", urn: string, } | { "list": "timed_comments", urn: string, } | { "list": "playlists_with", urn: string, } | { "list": "playlist_head", urn: string, } | { "list": "user_aura", urn: string, } | { "list": "artist", id: string, } | { "list": "artist_tracks", id: string, role: ArtistRole, sort: TracksSort, } | { "list": "artist_snippets", id: string, sort: TracksSort, } | { "list": "artist_covers", id: string, } | { "list": "artist_albums", id: string, } | { "list": "artist_star", id: string, } | { "list": "album", id: string, } | { "list": "stats", period: StatsPeriod, offset: number, } | { "list": "search_tracks", mode: SearchMode, q: string, user?: string, } | { "list": "search_playlists", q: string, user?: string, } | { "list": "search_strip", source: SearchSource, kind: StripKind, q: string, } | { "list": "search_lyrics", q: string, } | { "list": "search_wave", mode: SearchMode, q: string, } | { "list": "discover_artists", sort: ArtistSort, tag?: string, q?: string, } | { "list": "discover_albums", sort: AlbumSort, kind?: AlbumKind, q?: string, } | { "list": "discover_album_feed", kind?: AlbumKind, } | { "list": "discover_years", years: number, albums: number, kind?: AlbumKind, } | { "list": "discover_tags", limit: number, } | { "list": "discover_spotlight", limit?: number, } | { "list": "discover_charts", window: DiscoverChartWindow, limit?: number, } | { "list": "discover_summary" } | { "list": "discover_feed" } | { "list": "related", urn: string, limit: number, } | { "list": "home_wave" } | { "list": "similar_wave", urn: string, } | { "list": "artist_wave", id: string, } | { "list": "moments", start?: string, } | { "list": "moments_teaser" } | { "list": "releases" };
@@ -877,6 +883,7 @@ export type MenuCopyDoneArgs = { kind: MenuCopyKind, ok: boolean, };
 export type MenuCopyKind = "link" | "label";
 export type MenuIcon = "play" | "list_start" | "list_end" | "list_x" | "list_checks" | "heart" | "star" | "playlist_add" | "hard_drive" | "download" | "image" | "arrow_up" | "arrow_down" | "trash" | "moments" | "disc" | "user" | "link" | "copy" | "dislike" | "ban" | "pin" | "send";
 export type MenuRunOutcome = { navigate: string | null, copy_text: string | null, copy_kind: MenuCopyKind | null, };
+export type MergePreviewView = { sc_user_id: string, sc_username: string, sc_avatar_url: string | null, local_likes: number, local_playlists: number, local_followings: number, local_comments: number, };
 export type MessageActions = { retry: boolean, reply: boolean, react: boolean, forward: boolean, copy: boolean, edit: boolean, pin: boolean, unpin: boolean, discard: boolean, delete: boolean, delete_for_all: boolean, report: boolean, can_sanction: boolean, };
 export type MetaPatch = { title: string | null, description: string | null, };
 export type MineOrder = "new" | "old" | "big";
@@ -1229,6 +1236,9 @@ export type ProbeArgs = { force: boolean, };
 export type ProbeReport = { root: ProbeRoot, themed: Array<ElementSample>, baseline: Array<ElementSample>, };
 export type ProbeRoot = "main";
 export type ProbeVerdict = { ok: boolean, failed: Array<string>, reverted: boolean, };
+export type ProfileEditView = { username: string | null, handle: string | null, avatar_url: string | null, banner_url: string | null, synced_to_soundcloud: boolean, };
+export type ProviderAuthView = { phase: ProviderPhase, provider: string | null, mode: string | null, url: string | null, login_request_id: string | null, browser_failed: boolean, error: string | null, merge: MergePreviewView | null, conflict: ConflictPreviewView | null, };
+export type ProviderPhase = "idle" | "starting" | "waiting" | "merge_pending" | "conflict" | "failed" | "done";
 export type PublicAction = { "kind": "ban", reason: string | null, } | { "kind": "unban" } | { "kind": "mute", seconds: number, reason: string | null, } | { "kind": "unmute" } | { "kind": "moderator", on: boolean, } | { "kind": "slow_mode", seconds: number, };
 export type PublicLog = { entries: Array<PublicLogEntry>, next: string | null, };
 export type PublicLogEntry = { id: string, by: UserRef, action: string, user: UserRef | null, seq: number | null, until: number | null, seconds: number | null, reason: string | null, ts: number, };
@@ -1596,6 +1606,7 @@ export type Stage = "clean" | "raw";
 export type StarMountArgs = { mounted: boolean, };
 export type StarUserBrief = { username: string, avatar_url: string | null, };
 export type StarUsersView = { users: { [key in string]: StarUserBrief }, };
+export type StartProviderArgs = { provider: string, mode: string | null, };
 export type StartupPage = "home" | "search" | "library" | "settings";
 export type Stats = { period: StatsPeriod, unit: StatsUnit, from: string, to: string, totals: StatsTotals, previous?: StatsTotals | null, delta: StatsDelta, top_tracks: Array<TopTrack>, top_artists: Array<TopArtist>, bars: Array<TimelineBar>, rhythm: Rhythm, };
 export type StatsDelta = { plays?: number | null, listened_ms?: number | null, tracks?: number | null, artists?: number | null, };
@@ -1750,10 +1761,12 @@ export type UiRouteArgs = { pathname: string, };
 export type UiScroll = { pathname: string, page_top: number, list_top: number, };
 export type UiScrollArgs = { pathname: string, page_top: number | null, list_top: number | null, };
 export type UiSettingsSectionArgs = { section: string | null, };
+export type UnlinkProviderArgs = { provider: string, };
 export type UnlockedTagView = { id: string, user_urn: string, slug: string, label: string, gradient: string | null, style: string | null, granted_at: string, };
 export type UpdateAsset = { name: string, size: number, url: string, };
 export type UpdateError = "network" | "manifest" | "signature" | "install";
 export type UpdatePhase = { "name": "idle" } | { "name": "checking" } | { "name": "available" } | { "name": "downloading", done: number, total: number | null, stalled: boolean, } | { "name": "verifying" } | { "name": "installing" } | { "name": "ready" } | { "name": "manual" } | { "name": "error", kind: UpdateError, };
+export type UpdateProfileArgs = { username: string | null, handle: string | null, };
 export type UpdateRelease = { version: string, title: string | null, notes: string | null, date: string | null, manual: ManualUpdate, };
 export type UpdaterInfo = { os: string, arch: string, kind: InstallKind, self_update: boolean, flatpak_scope: FlatpakScope | null, };
 export type UpdaterStatus = { info: UpdaterInfo, phase: UpdatePhase, release: UpdateRelease | null, checked_at: number | null, prompt: boolean, };
@@ -1762,6 +1775,7 @@ export type UploadAction = "sign_in" | "retry" | "restart";
 export type UploadDialogView = { open: boolean, active_id: string | null, signed_in_after_failure: boolean, };
 export type UploadDraft = { audio?: string | null, artwork?: string | null, title?: string | null, };
 export type UploadFields = { title: string, description: string, genre: string, tags: Array<string>, sharing: Visibility, };
+export type UploadMediaArgs = { data_base64: string, };
 export type UploadOpenArgs = { open: boolean, };
 export type UploadPhase = "sending" | "processing" | "done" | "failed" | "cancelled";
 export type UploadProblem = "too_large" | "format" | "artwork" | "in_progress" | "busy" | "invalid" | "sign_in" | "file_unreadable" | "artwork_too_large" | "network" | "network_after_send" | "soundcloud_down_for" | "soundcloud_down" | "session" | "rejected" | "failed";
@@ -2006,34 +2020,6 @@ export type YmPlaylistInfo = { kind: string, title: string, track_count: number,
 export type ZapretConfig = { path: string, values: { [key in string]: string }, };
 export type Zone = "title" | "left" | "before" | "after" | "right";
 export type ZoneIds = { title: Array<string>, left: Array<string>, before: Array<string>, after: Array<string>, right: Array<string>, };
-
-export type LinkedProviderView = { provider: string, display_name: string | null, username: string | null, linked_at: string, };
-
-export type AccountView = { loaded: boolean, owner_user_id: string, urn: string, is_native: boolean, username: string, handle: string | null, avatar_url: string | null, banner_url: string | null, sc_connected: boolean, sc_user_id: string | null, sc_username: string | null, has_mobile_access: boolean, providers: Array<LinkedProviderView>, enabled_providers: Array<string>, };
-
-export type UpdateProfileArgs = { username: string | null, handle: string | null, };
-
-export type UploadMediaArgs = { data_base64: string, };
-
-export type UnlinkProviderArgs = { provider: string, };
-
-export type ProfileEditView = { username: string | null, handle: string | null, avatar_url: string | null, banner_url: string | null, synced_to_soundcloud: boolean, };
-
-export type ProviderPhase = "idle" | "starting" | "waiting" | "merge_pending" | "conflict" | "failed" | "done";
-
-export type MergePreviewView = { sc_user_id: string, sc_username: string, sc_avatar_url: string | null, local_likes: number, local_playlists: number, local_followings: number, local_comments: number, };
-
-export type ConflictPreviewView = { provider: string, existing_owner_user_id: string, existing_username: string | null, existing_avatar_url: string | null, };
-
-export type ProviderAuthView = { phase: ProviderPhase, provider: string | null, mode: string | null, url: string | null, login_request_id: string | null, browser_failed: boolean, error: string | null, merge: MergePreviewView | null, conflict: ConflictPreviewView | null, };
-
-export type EnabledProvidersView = { loaded: boolean, providers: Array<string>, };
-
-export type StartProviderArgs = { provider: string, mode?: string | null, };
-
-export type CompleteMergeArgs = { login_request_id: string, mode: string, };
-
-export type CompleteMergeView = { connected: boolean, sc_user_id: string, enqueued_likes: number, enqueued_playlists: number, enqueued_followings: number, enqueued_comments: number, };
 
 export type Methods = {
   "api.dismiss_banner": { args: null, out: null };

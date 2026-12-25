@@ -1,7 +1,7 @@
 .acc-sc-box {
-  margin: 0 14px 12px;
+  margin: 0;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 0.5px solid rgb(var(--ink) / 0.1);
   background: rgb(var(--ink) / 0.03);
 }
@@ -72,8 +72,16 @@
 
 .acc-sc-nested {
   margin-top: 10px;
-  padding-top: 8px;
+  padding-top: 4px;
   border-top: 0.5px solid rgb(var(--ink) / 0.08);
+}
+
+.acc-sc-nested:empty {
+  display: none;
+}
+
+.acc-sc-nested .set-row:last-child {
+  padding-bottom: 2px;
 }
 
 .acc-prov-list {

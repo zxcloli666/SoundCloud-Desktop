@@ -3090,6 +3090,60 @@
         "settings.lyricsLocalModelDesc"
       ],
       "keys": []
+    },
+    {
+      "id": "account.editProfile",
+      "kind": "row",
+      "category": "account",
+      "card": "settings.account",
+      "title": [
+        "account.editProfile",
+        "account.editBtn"
+      ],
+      "desc": [
+        "account.editProfileDesc"
+      ],
+      "keys": [
+        "account.editDisplayName",
+        "account.editHandle",
+        "account.editAvatar",
+        "account.editBanner"
+      ]
+    },
+    {
+      "id": "account.soundcloud",
+      "kind": "row",
+      "category": "account",
+      "card": "settings.account",
+      "title": [
+        "account.scConnect",
+        "account.scBrand"
+      ],
+      "desc": [
+        "account.scConnectedSub",
+        "account.scCloudOnly"
+      ],
+      "keys": [
+        "account.scPerkSync",
+        "account.scPerkUpload",
+        "account.scPerkGoPlus"
+      ]
+    },
+    {
+      "id": "account.providers",
+      "kind": "row",
+      "category": "account",
+      "card": "settings.account",
+      "title": [
+        "account.providersTitle"
+      ],
+      "desc": [
+        "account.providersDesc"
+      ],
+      "keys": [
+        "account.providerConnect",
+        "account.providerUnlink"
+      ]
     }
   ],
   "texts": {

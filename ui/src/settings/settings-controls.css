@@ -264,9 +264,9 @@
   height: 32px;
   padding: 0 12px;
   flex: none;
-  border: 1px solid var(--set-line);
+  border: 1px solid var(--set-line, var(--shell-line));
   border-radius: 10px;
-  background: var(--set-well);
+  background: var(--set-well, rgb(var(--ink) / 0.05));
   color: rgb(var(--ink) / 0.82);
   font-size: 12.5px;
   font-weight: 500;
@@ -289,7 +289,7 @@
 
 .set-btn:hover:not(:disabled) {
   border-color: var(--shell-line-hi);
-  background: var(--set-well-hi);
+  background: var(--set-well-hi, rgb(var(--ink) / 0.09));
   color: rgb(var(--ink));
 }
 

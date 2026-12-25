@@ -32,7 +32,7 @@ export const ProvidersCard = memo(function ProvidersCard() {
   };
 
   return (
-    <SettingsBlock>
+    <SettingsBlock mark="settings-row">
       <div style={{ marginBottom: 8 }}>
         <div style={{ fontSize: 13, fontWeight: 600 }}>{t('accProvidersTitle')}</div>
         <div className="set-muted">{t('accProvidersDesc')}</div>

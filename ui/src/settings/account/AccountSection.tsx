@@ -30,7 +30,7 @@ const ProfileBlock = memo(function ProfileBlock({ onEdit }: { onEdit: () => void
     : (user.permalink_url ?? '').replace(/^https?:\/\//, '');
 
   return (
-    <SettingsBlock>
+    <SettingsBlock mark="settings-row">
       <div className="set-inline-row" style={{ justifyContent: 'space-between', gap: 12 }}>
         <div className="set-inline-row" style={{ gap: 12, minWidth: 0 }}>
           <Avatar src={avatarUrl} alt={displayName} size={42} />

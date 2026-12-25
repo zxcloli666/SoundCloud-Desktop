@@ -55,7 +55,13 @@ export function revealHit(hit: SettingsSearchHit) {
     const root = document.querySelector('[data-page="settings"]');
     if (!root) return;
     const targets = hit.titles.map((s) => s.toLowerCase()).filter(Boolean);
-    const rows = Array.from(root.querySelectorAll('[data-ui="settings-row"], [data-ui="card"]'));
+    const rows =
+      hit.kind === 'row'
+        ? [
+            ...Array.from(root.querySelectorAll('[data-ui="settings-row"]')),
+            ...Array.from(root.querySelectorAll('[data-ui="card"]')),
+          ]
+        : Array.from(root.querySelectorAll('[data-ui="card"], [data-ui="settings-row"]'));
     const match = rows.find((el) => {
       const text = (el.textContent ?? '').toLowerCase();
       return targets.some((needle) => text.includes(needle));

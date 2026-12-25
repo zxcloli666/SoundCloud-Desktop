@@ -1240,5 +1240,31 @@
     "lokales modell speicher",
     "lyrics model",
     "modell neu laden"
+  ],
+  "account.editProfile": [
+    "profil bearbeiten",
+    "avatar ändern",
+    "profilbild",
+    "banner ändern",
+    "anzeigename ändern",
+    "handle ändern",
+    "benutzername"
+  ],
+  "account.soundcloud": [
+    "soundcloud verbinden",
+    "soundcloud verknüpfen",
+    "website sync",
+    "cloud konto",
+    "bibliothek zusammenführen",
+    "track upload"
+  ],
+  "account.providers": [
+    "anmeldemethoden",
+    "discord verbinden",
+    "telegram verbinden",
+    "google verbinden",
+    "apple verbinden",
+    "ersatzlogin",
+    "konto trennen"
   ]
 }
