@@ -144,7 +144,7 @@ const RequestRow = memo(function RequestRow({
         <div className="ch-req-card__head">
           <ConversationAvatar kind={conv.kind} src={conv.avatar} name={title} size={40} />
           <div className="ch-row__body">
-            <p className="ch-row__title" style={{ margin: 0 }}>
+            <p className="ch-row__title">
               {conv.kind === 'direct' && conv.peer ? (
                 <StyledNick userId={conv.peer} name={title} compact />
               ) : (

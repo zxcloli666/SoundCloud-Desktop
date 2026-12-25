@@ -33,6 +33,7 @@ export const togetherDe = {
   tgOpenEmptyHint: 'Starte eine Session und mach sie öffentlich.',
   tgOpenFailed: 'Räume konnten nicht geladen werden.',
   tgOpenRefresh: 'Aktualisieren',
+  tgOpenCreate: 'Erstellen',
   tgOpenBack: 'Zurück',
   tgOpenFull: 'Voll',
   tgMemberHost: 'Host',

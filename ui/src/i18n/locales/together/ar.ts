@@ -33,6 +33,7 @@ export const togetherAr = {
   tgOpenEmptyHint: 'ابدأ جلسة واجعلها عامة.',
   tgOpenFailed: 'تعذر تحميل الغرف.',
   tgOpenRefresh: 'تحديث',
+  tgOpenCreate: 'إنشاء',
   tgOpenBack: 'رجوع',
   tgOpenFull: 'ممتلئة',
   tgMemberHost: 'المضيف',

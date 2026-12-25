@@ -1585,5 +1585,13 @@
     "icono de escritorio",
     "icono personalizado",
     "logo de la app"
+  ],
+  "settings.videoAppBackground": [
+    "vídeo de fondo en la app",
+    "fondo animado de clip",
+    "vídeo detrás de toda la app",
+    "fondo de pantalla con vídeo",
+    "clip de fondo global",
+    "app background video"
   ]
 }

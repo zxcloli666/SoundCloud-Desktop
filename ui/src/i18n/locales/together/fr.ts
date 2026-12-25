@@ -34,6 +34,7 @@ export const togetherFr = {
   tgOpenEmptyHint: 'Lancez une session et rendez-la publique.',
   tgOpenFailed: 'Impossible de charger les salons.',
   tgOpenRefresh: 'Actualiser',
+  tgOpenCreate: 'Créer',
   tgOpenBack: 'Retour',
   tgOpenFull: 'Complet',
   tgMemberHost: 'Hôte',

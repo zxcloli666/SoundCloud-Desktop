@@ -64,6 +64,8 @@ export const settingsExtraTr = {
   stForgeWorking: 'İşleniyor',
   stForgeClean: 'Temiz',
   stVideoTitle: 'Video',
+  stVideoAppBg: 'Uygulama arka planı',
+  stVideoAppBgDesc: 'Parça videosu tüm uygulamanın arka planında oynar',
   stVideoPlace: 'Video nerede oynar',
   stVideoCover: 'Kapak',
   stVideoBg: 'Arka plan',

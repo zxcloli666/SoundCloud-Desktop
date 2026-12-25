@@ -1,0 +1,66 @@
+.sh-vid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.sh-vid-bg__slot {
+  transform: scale(1.03);
+}
+
+.sh-vid-bg__veil,
+.sh-vid-bg__tint,
+.sh-vid-bg__vignette {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sh-vid-bg__veil {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.sh-vid-bg[data-shown="1"] .sh-vid-bg__veil {
+  opacity: 1;
+}
+
+.sh-vid-bg__tint {
+  background: rgb(var(--paper) / 0.72);
+}
+
+[data-scheme="white"] .sh-vid-bg__tint {
+  background: rgb(var(--paper) / 0.8);
+}
+
+.sh-vid-bg__vignette {
+  background: radial-gradient(125% 110% at 50% 38%, transparent 34%, rgb(var(--paper) / 0.86) 100%);
+}
+
+.sh-vid-bg__leg-top {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 140px;
+  background: linear-gradient(to bottom, rgb(var(--paper) / 0.84), transparent);
+}
+
+.sh-vid-bg__leg-bot {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 200px;
+  background: linear-gradient(to top, rgb(var(--paper) / 0.9), transparent);
+}
+
+.sh-vid-bg__leg-left {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 180px;
+  background: linear-gradient(to right, rgb(var(--paper) / 0.8), transparent);
+}

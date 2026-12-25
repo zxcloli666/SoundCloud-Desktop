@@ -64,6 +64,8 @@ export const settingsExtraEn = {
   stForgeWorking: 'Forging',
   stForgeClean: 'Clean',
   stVideoTitle: 'Video',
+  stVideoAppBg: 'App background',
+  stVideoAppBgDesc: 'Play track video behind the whole app',
   stVideoPlace: 'Where video plays',
   stVideoCover: 'Cover',
   stVideoBg: 'Background',

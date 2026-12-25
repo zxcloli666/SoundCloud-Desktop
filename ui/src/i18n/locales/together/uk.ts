@@ -35,6 +35,7 @@ export const togetherUk: Record<keyof typeof togetherEn, string> = {
   tgOpenEmptyHint: 'Почніть сесію й зробіть її публічною.',
   tgOpenFailed: 'Не вдалося завантажити кімнати.',
   tgOpenRefresh: 'Оновити',
+  tgOpenCreate: 'Створити',
   tgOpenBack: 'Назад',
   tgOpenFull: 'Заповнено',
   tgMemberHost: 'Ведучий',

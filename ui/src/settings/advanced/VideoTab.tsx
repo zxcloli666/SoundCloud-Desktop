@@ -29,6 +29,7 @@ const KIND_META: Record<VideoKind, { label: MessageKey; icon: ReactNode; hint?: 
 export const VideoTab = memo(function VideoTab() {
   const t = useT();
   const enabled = useSlice('settings.core', (s) => s?.video_enabled ?? true);
+  const appBg = useSlice('settings.core', (s) => s?.video_app_background ?? true);
   const place = useSlice('settings.core', (s) => s?.video_place ?? 'background');
   const opacity = useSlice('settings.core', (s) => s?.video_cover_opacity ?? 1);
   const order = useSlice('settings.core', (s) => s?.video_order ?? DEFAULT_VIDEO_ORDER);
@@ -95,6 +96,16 @@ export const VideoTab = memo(function VideoTab() {
       }
     >
       <div className={live ? undefined : 'set-row-dim'} data-inert={!live ? 'true' : undefined}>
+        <SettingsRow title={t('stVideoAppBg')} desc={t('stVideoAppBgDesc')}>
+          <Switch
+            checked={appBg}
+            disabled={!live}
+            label={t('stVideoAppBg')}
+            onChange={(next) =>
+              void rpc('settings.patch', { video_app_background: next }).catch(() => {})
+            }
+          />
+        </SettingsRow>
         <SettingsRow title={t('stVideoPlace')}>
           <SettingsSegmented<VideoPlace>
             value={place}

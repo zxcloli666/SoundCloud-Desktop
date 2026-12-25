@@ -33,6 +33,7 @@ export const togetherRu = {
   tgOpenEmptyHint: 'Начните сессию и сделайте её открытой.',
   tgOpenFailed: 'Не удалось загрузить комнаты.',
   tgOpenRefresh: 'Обновить',
+  tgOpenCreate: 'Создать',
   tgOpenBack: 'Назад',
   tgOpenFull: 'Мест нет',
   tgMemberHost: 'Ведущий',

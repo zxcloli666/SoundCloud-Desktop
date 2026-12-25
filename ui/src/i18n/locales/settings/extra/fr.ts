@@ -64,6 +64,8 @@ export const settingsExtraFr = {
   stForgeWorking: 'Forge en cours',
   stForgeClean: 'Propre',
   stVideoTitle: 'Vidéo',
+  stVideoAppBg: "Arrière-plan de l'app",
+  stVideoAppBgDesc: "La vidéo du titre joue en fond dans toute l'app",
   stVideoPlace: 'Où la vidéo est lue',
   stVideoCover: 'Pochette',
   stVideoBg: 'Arrière-plan',
