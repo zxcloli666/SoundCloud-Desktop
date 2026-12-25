@@ -1,0 +1,56 @@
+.rec-trigger {
+  position: relative;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.48);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--ease-apple),
+    color 140ms var(--ease-apple),
+    transform 140ms var(--ease-apple);
+}
+
+.rec-trigger:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: rgb(var(--ink) / 0.9);
+}
+
+.rec-trigger:active {
+  transform: scale(0.94);
+}
+
+.rec-trigger[data-state="listening"] {
+  color: var(--color-accent);
+  background: rgb(var(--accent-rgb) / 0.14);
+}
+
+.rec-trigger[data-state="listening"]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 1.5px solid rgb(var(--accent-rgb) / 0.55);
+  animation: rec-trigger-pulse 1.6s var(--ease-apple) infinite;
+  pointer-events: none;
+}
+
+html[data-perf="light"] .rec-trigger[data-state="listening"]::after {
+  animation: none;
+}
+
+@keyframes rec-trigger-pulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}

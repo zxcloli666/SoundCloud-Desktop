@@ -29,6 +29,7 @@ mod playback;
 mod prefs;
 mod raise;
 mod recap;
+mod recognize;
 mod rooms;
 mod setup;
 mod shell;

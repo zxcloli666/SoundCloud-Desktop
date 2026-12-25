@@ -32,6 +32,7 @@ Tailwind class names change from release to release. These attributes do not.
 | `[data-ui="scheme-toggle"]` | Light and dark switch in the title bar |
 | `[data-ui="window-controls"]` | Minimize, maximize, close |
 | `[data-ui="search"]` | Search field in the title bar |
+| `[data-ui="recognize-trigger"]` | Track recognition button inside the search field; `data-state` is `idle` or `listening` |
 | `[data-ui="sidebar"]` | Left navigation |
 | `[data-ui="nav-item"]` | A link in the left navigation |
 | `[data-ui="quick-access"]` | Quick access block in the left navigation: library shortcuts and pins |
@@ -125,6 +126,11 @@ Tailwind class names change from release to release. These attributes do not.
 | `[data-ui="voice-island"]` | Voice popup above the player, `data-state` names its view |
 | `[data-ui="voice-orb"]` | Listening orb, with `data-mode` |
 | `[data-ui="voice-avatar"]` | Assistant avatar |
+| `[data-ui="recognize-modal"]` | Track recognition modal; `data-phase` is `idle`, `listening`, `matching`, `matched`, `no_match` or `error` |
+| `[data-ui="recognize-visualizer"]` | Radial audio visualizer and listen button inside the recognition modal |
+| `[data-ui="recognize-source"]` | System audio / microphone source switcher in the recognition modal |
+| `[data-ui="recognize-result"]` | Recognized track card; `data-provider` is `soundcloud` or `shazam` |
+| `[data-ui="recognize-history"]` | Recent recognized tracks list |
 | `[data-ui="voice-hero"]` | Top block of Settings > Voice |
 | `[data-ui="voice-locked"]` | Voice block without STAR |
 | `[data-ui="voice-device"]` | A microphone tile, with `data-on` |

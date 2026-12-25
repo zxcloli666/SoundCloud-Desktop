@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice, useSyncedInput } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
+import { RecognizeTrigger } from '../recognize';
 import { navigate, usePathname } from '../router';
 import { ClockIcon, CloseIcon, SearchIcon } from '../ui';
 import './GlobalSearch.css';
@@ -122,6 +123,7 @@ export const GlobalSearch = memo(function GlobalSearch() {
               </kbd>
             )
           )}
+          <RecognizeTrigger />
         </div>
 
         {showHistory && (

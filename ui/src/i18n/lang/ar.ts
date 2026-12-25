@@ -18,6 +18,7 @@ import { offlineAr } from '../locales/offline/ar';
 import { peopleAr } from '../locales/people/ar';
 import { queueAr } from '../locales/queue/ar';
 import { recapAr } from '../locales/recap/ar';
+import { recognizeAr } from '../locales/recognize/ar';
 import { searchAr } from '../locales/search/ar';
 import { settingsAppearanceAr } from '../locales/settings/appearance/ar';
 import { settingsCoreAr } from '../locales/settings/core/ar';
@@ -69,6 +70,7 @@ export const ar: Messages = {
   ...chatBackdropAr,
   ...chatRoomAr,
   ...recapAr,
+  ...recognizeAr,
 };
 
 export default ar;

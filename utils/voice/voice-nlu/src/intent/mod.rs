@@ -80,6 +80,9 @@ pub fn detect(toks: &[Tok]) -> Detected {
     if let Some(d) = library::repeat(&c) {
         return d;
     }
+    if let Some(d) = library::recognize(&c) {
+        return d;
+    }
     if let Some(d) = library::now_playing(&c) {
         return d;
     }

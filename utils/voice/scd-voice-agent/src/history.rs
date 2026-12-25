@@ -41,6 +41,7 @@ pub enum VoiceIntent {
     RepeatOff,
     QueueAdd,
     NowPlaying,
+    Recognize,
     PlayLikes,
     PlayWave,
     PlaySimilar,

@@ -26,6 +26,7 @@ pub enum Intent {
     RepeatOff,
     QueueAdd,
     NowPlaying,
+    Recognize,
     PlayLikes,
     PlayWave,
     PlaySimilar,
@@ -34,7 +35,7 @@ pub enum Intent {
     None,
 }
 
-const INTENT_NAMES: [(Intent, &str); 29] = [
+const INTENT_NAMES: [(Intent, &str); 30] = [
     (Intent::Play, "play"),
     (Intent::Pause, "pause"),
     (Intent::Resume, "resume"),
@@ -58,6 +59,7 @@ const INTENT_NAMES: [(Intent, &str); 29] = [
     (Intent::RepeatOff, "repeat_off"),
     (Intent::QueueAdd, "queue_add"),
     (Intent::NowPlaying, "now_playing"),
+    (Intent::Recognize, "recognize"),
     (Intent::PlayLikes, "play_likes"),
     (Intent::PlayWave, "play_wave"),
     (Intent::PlaySimilar, "play_similar"),

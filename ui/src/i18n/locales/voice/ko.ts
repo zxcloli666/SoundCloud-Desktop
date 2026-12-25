@@ -104,4 +104,5 @@ export const voiceKo = {
   vxToolOpenDiscoverCharts: '인기 차트',
   vxToolOpenTagShop: '태그 상점',
   vxToolActionHistory: '활동 기록',
+  vxToolRecognizeTrack: '트랙 인식',
 } as const;

@@ -104,6 +104,7 @@ export function intentIcon(intent: VoiceIntent, size = 14): ReactNode {
     case 'queue_add':
       return <ListPlusIcon size={size} />;
     case 'now_playing':
+    case 'recognize':
       return <WaveIcon size={size} />;
     case 'play_wave':
       return <RadioIcon size={size} />;
@@ -223,6 +224,8 @@ function toolIcon(tool: VoiceToolName, size: number): ReactNode {
       return <SparklesIcon size={size} />;
     case 'action_history':
       return <VxTimer size={size} />;
+    case 'recognize_track':
+      return <WaveIcon size={size} />;
   }
 }
 

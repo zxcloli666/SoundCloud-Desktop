@@ -343,6 +343,48 @@ pub fn repeat(c: &Ctx) -> Option<Detected> {
     Some(Detected::new(Intent::RepeatOne, vec![]))
 }
 
+pub fn recognize(c: &Ctx) -> Option<Detected> {
+    if c.len() == 0 || c.len() > 7 {
+        return None;
+    }
+    let known = |w: &str| {
+        RECOGNIZE_DIRECT.contains(&w)
+            || RECOGNIZE_VERBS.contains(&w)
+            || RECOGNIZE_FILL.contains(&w)
+            || PRE.contains(&w)
+            || GENERIC.contains(&w)
+            || ENDEARMENTS.contains(&w)
+    };
+    if !c.w.iter().all(|w| known(w)) {
+        return None;
+    }
+    if c.has(RECOGNIZE_DIRECT) {
+        return Some(Detected::new(Intent::Recognize, vec![]));
+    }
+    if c.has(RECOGNIZE_VERBS)
+        && (c.has(&[
+            "трек",
+            "песня",
+            "песню",
+            "музыка",
+            "музыку",
+            "композиция",
+            "композицию",
+            "мелодия",
+            "мелодию",
+            "track",
+            "song",
+            "music",
+            "играет",
+            "звучит",
+            "playing",
+        ]) || c.len() <= 2)
+    {
+        return Some(Detected::new(Intent::Recognize, vec![]));
+    }
+    None
+}
+
 pub const NOW_SET: &[&str] = &[
     "что",
     "чё",

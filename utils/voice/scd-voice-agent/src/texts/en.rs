@@ -58,6 +58,12 @@ pub fn line(key: ReplyKey, v: &Vars) -> Reply {
             format!("{} — {}", v.artist, v.name),
         ),
         NothingPlaying => Reply::same("Nothing is playing"),
+        RecognizeMatched => Reply::of(
+            format!("That's {} by {}", v.name, v.artist),
+            format!("{} - {}", v.artist, v.name),
+        ),
+        RecognizeNoMatch => Reply::same("Couldn't recognize the track"),
+        RecognizeUnavailable => Reply::same("Track recognition is unavailable right now"),
         Undo => Reply::of("Back as it was", "Undone"),
         NothingToUndo => Reply::same("Nothing to undo"),
         Help => Reply::of(

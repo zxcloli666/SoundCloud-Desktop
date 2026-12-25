@@ -18,6 +18,7 @@ import { offlineFr } from '../locales/offline/fr';
 import { peopleFr } from '../locales/people/fr';
 import { queueFr } from '../locales/queue/fr';
 import { recapFr } from '../locales/recap/fr';
+import { recognizeFr } from '../locales/recognize/fr';
 import { searchFr } from '../locales/search/fr';
 import { settingsAppearanceFr } from '../locales/settings/appearance/fr';
 import { settingsCoreFr } from '../locales/settings/core/fr';
@@ -69,6 +70,7 @@ const fr: Messages = {
   ...chatBackdropFr,
   ...chatRoomFr,
   ...recapFr,
+  ...recognizeFr,
 };
 
 export default fr;

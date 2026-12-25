@@ -11,6 +11,7 @@ import { NewsToast, OpenerOfferModal } from '../news';
 import { DropImportOverlay } from '../offline/local/DropImportOverlay';
 import { LayoutContextMenuHost } from '../player/LayoutContextMenu';
 import { PlaylistPickerModal } from '../playlist';
+import { RecognizeModal } from '../recognize';
 import { SelectionBar } from '../selection';
 import { SoundConsole } from '../sound/SoundConsole';
 import { StarMomentsHost } from '../star-moments';
@@ -54,6 +55,9 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
           <SoundConsole />
           <TogetherHost />
           <VoiceHost />
+          <ProfileScope id="recognize-modal">
+            <RecognizeModal />
+          </ProfileScope>
           <MobileLinkHost />
           <MobileSyncBanner />
           <DropImportOverlay />

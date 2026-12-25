@@ -104,4 +104,5 @@ export const voicePt = {
   vxToolOpenDiscoverCharts: 'Top paradas',
   vxToolOpenTagShop: 'Loja de tags',
   vxToolActionHistory: 'Histórico de ações',
+  vxToolRecognizeTrack: 'Identificar faixa',
 } as const;

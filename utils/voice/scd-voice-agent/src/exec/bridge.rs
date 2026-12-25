@@ -211,6 +211,15 @@ impl Port for AppBridge {
         key: &str,
         ready: &(dyn Fn(&Value) -> bool + Send + Sync),
     ) -> Option<Value> {
+        self.wait_slice_timeout(key, SLICE_WAIT, ready)
+    }
+
+    fn wait_slice_timeout(
+        &self,
+        key: &str,
+        timeout: Duration,
+        ready: &(dyn Fn(&Value) -> bool + Send + Sync),
+    ) -> Option<Value> {
         if let Some(current) = self.slice(key)
             && ready(&current)
         {
@@ -224,7 +233,7 @@ impl Port for AppBridge {
             {
                 return Some(current);
             }
-            let deadline = Instant::now() + SLICE_WAIT;
+            let deadline = Instant::now() + timeout;
             loop {
                 let got = tokio::time::timeout_at(deadline, rx.recv()).await;
                 match got {

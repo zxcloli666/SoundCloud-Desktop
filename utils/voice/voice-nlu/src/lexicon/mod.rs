@@ -69,6 +69,8 @@ pub const ALL_LISTS: &[&[&str]] = &[
     RESTART,
     UNDO_WORDS,
     HELP_WORDS,
+    RECOGNIZE_DIRECT,
+    RECOGNIZE_VERBS,
     QUEUE_WORDS,
     LIKE_WORDS,
     UNLIKE_WORDS,

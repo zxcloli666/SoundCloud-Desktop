@@ -434,6 +434,7 @@ fn asked_once(i: Intent) -> bool {
     matches!(
         i,
         Intent::NowPlaying
+            | Intent::Recognize
             | Intent::Help
             | Intent::Pause
             | Intent::Stop

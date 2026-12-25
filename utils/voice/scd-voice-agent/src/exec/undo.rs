@@ -32,7 +32,7 @@ pub fn scope_of(intent: VoiceIntent) -> &'static [Scope] {
         ShuffleOn | ShuffleOff => &[Scope::Shuffle],
         RepeatOne | RepeatAll | RepeatOff => &[Scope::Repeat],
         QueueAdd => &[Scope::Queue],
-        NowPlaying | Undo | Help | None => &[],
+        NowPlaying | Recognize | Undo | Help | None => &[],
     }
 }
 

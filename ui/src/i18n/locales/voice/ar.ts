@@ -104,4 +104,5 @@ export const voiceAr = {
   vxToolOpenDiscoverCharts: 'أفضل القوائم',
   vxToolOpenTagShop: 'متجر الوسوم',
   vxToolActionHistory: 'سجل الإجراءات',
+  vxToolRecognizeTrack: 'التعرف على المقطع',
 } as const;

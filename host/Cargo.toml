@@ -36,6 +36,7 @@ sc-palette.workspace = true
 sc-pay.workspace = true
 sc-player.workspace = true
 sc-recap.workspace = true
+sc-recognize.workspace = true
 sc-rooms.workspace = true
 sc-rpc.workspace = true
 sc-scrobble.workspace = true
@@ -66,6 +67,7 @@ scd-netprobe = { path = "../utils/scd-netprobe" }
 scd-notify = { path = "../utils/scd-notify" }
 scd-obs = { path = "../utils/scd-obs" }
 scd-opener = { path = "../utils/scd-opener" }
+scd-recognize = { path = "../utils/scd-recognize" }
 scd-settings = { path = "../utils/scd-settings" }
 scd-storage = { path = "../utils/scd-storage" }
 scd-themes = { path = "../utils/scd-themes" }

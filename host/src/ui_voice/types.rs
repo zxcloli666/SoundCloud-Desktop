@@ -136,6 +136,7 @@ pub enum VoiceToolName {
     OpenDiscoverCharts,
     OpenTagShop,
     ActionHistory,
+    RecognizeTrack,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]

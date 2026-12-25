@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use sc_player::SavedQueue;
 use serde::Serialize;
 use serde_json::Value;
@@ -48,6 +50,15 @@ pub trait Port: Send + Sync {
         ready: &(dyn Fn(&Value) -> bool + Send + Sync),
     ) -> Option<Value> {
         self.slice(key).filter(ready)
+    }
+
+    fn wait_slice_timeout(
+        &self,
+        key: &str,
+        _timeout: Duration,
+        ready: &(dyn Fn(&Value) -> bool + Send + Sync),
+    ) -> Option<Value> {
+        self.wait_slice(key, ready)
     }
 
     fn resolve(&self, _query: &str, _kinds: &[String]) -> Result<Vec<EntityEvent>, String> {

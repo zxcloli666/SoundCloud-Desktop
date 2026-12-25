@@ -49,7 +49,7 @@ pub fn register(
     let badge = scd_badge::register(app, setup.badge);
     let notify = scd_notify::register(app, setup.notify);
     let opener_handle = scd_opener::register(app, opener);
-    scd_storage::register(app, storage_location.clone(), opener_handle);
+    scd_storage::register(app, storage_location.clone(), opener_handle.clone());
     let origins = setup.chat.origins(&setup.api);
     let net = network::register(
         app,
@@ -87,6 +87,17 @@ pub fn register(
             storage: storage_location,
             notifier: notifier.clone(),
             library_timing: setup.library_timing,
+        },
+    )?;
+    crate::recognize::register(
+        app,
+        &store,
+        crate::recognize::Wiring {
+            api: net.api.clone(),
+            auth: net.auth.clone(),
+            player: playback.player.clone(),
+            settings: settings.clone(),
+            opener: opener_handle,
         },
     )?;
     let diag = diag::register(

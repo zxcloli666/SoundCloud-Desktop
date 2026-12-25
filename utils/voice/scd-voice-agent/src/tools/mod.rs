@@ -17,6 +17,7 @@ pub mod open_rooms;
 pub mod pages;
 mod player;
 mod playlist;
+pub mod recognize;
 pub mod screen;
 mod screen_actions;
 pub mod settings;
@@ -183,6 +184,7 @@ fn all_tools() -> Vec<Arc<dyn Tool>> {
     all.extend(miniplayer::tools());
     all.extend(discover_shop::tools());
     all.extend(action_history::tools());
+    all.extend(recognize::tools());
     all
 }
 

@@ -32,6 +32,7 @@
 | `[data-ui="scheme-toggle"]` | Переключатель светлой и тёмной темы в заголовке |
 | `[data-ui="window-controls"]` | Свернуть, развернуть, закрыть |
 | `[data-ui="search"]` | Поле поиска в заголовке |
+| `[data-ui="recognize-trigger"]` | Кнопка распознавания трека в поле поиска; `data-state`: `idle` или `listening` |
 | `[data-ui="sidebar"]` | Левое меню |
 | `[data-ui="nav-item"]` | Ссылка в левом меню |
 | `[data-ui="quick-access"]` | Блок быстрого доступа в левом меню: разделы библиотеки и закрепы |
@@ -125,6 +126,11 @@
 | `[data-ui="voice-island"]` | Окно голоса над плеером, вид в `data-state` |
 | `[data-ui="voice-orb"]` | Шар прослушивания, режим в `data-mode` |
 | `[data-ui="voice-avatar"]` | Аватар ассистента |
+| `[data-ui="recognize-modal"]` | Окно распознавания трека; `data-phase`: `idle`, `listening`, `matching`, `matched`, `no_match` или `error` |
+| `[data-ui="recognize-visualizer"]` | Круговой визуализатор звука и кнопка прослушивания в окне распознавания |
+| `[data-ui="recognize-source"]` | Переключатель источника звука (система / микрофон) в окне распознавания |
+| `[data-ui="recognize-result"]` | Карточка найденного трека; `data-provider`: `soundcloud` или `shazam` |
+| `[data-ui="recognize-history"]` | Список недавно распознанных треков |
 | `[data-ui="voice-hero"]` | Верхний блок в Настройки > Голос |
 | `[data-ui="voice-locked"]` | Блок голоса без STAR |
 | `[data-ui="voice-device"]` | Плитка микрофона, выбор в `data-on` |
