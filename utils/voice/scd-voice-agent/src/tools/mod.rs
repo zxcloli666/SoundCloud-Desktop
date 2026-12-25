@@ -8,6 +8,7 @@ mod discover_shop;
 mod intent;
 mod list_read;
 pub mod lists;
+mod lyrics;
 mod memory;
 mod miniplayer;
 mod news;

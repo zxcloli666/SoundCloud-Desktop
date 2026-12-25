@@ -30,6 +30,8 @@ pub struct RigSlices {
     pub mobile: Slice<Value>,
     pub counts: Slice<Value>,
     pub lyrics_active: Slice<Value>,
+    pub lyrics_align_model: Slice<Value>,
+    pub lyrics_align_jobs: Slice<Value>,
     pub tracks: Family<Value>,
     pub history: Family<Value>,
     pub playlists: Family<Value>,
@@ -112,7 +114,8 @@ impl AppRig {
                 json!({
                     "scheme": "dark",
                     "perf_mode": "beauty",
-                    "deck_cover_opacity": 1.0
+                    "deck_cover_opacity": 1.0,
+                    "lyrics_local_autosync": true
                 }),
             ),
             voice: builder.slice(
@@ -137,6 +140,14 @@ impl AppRig {
                 json!({ "disliked": 0, "superlikes": { "used": 1, "limit": 5 } }),
             ),
             lyrics_active: builder.slice("lyrics.active", json!({ "track": null, "rev": 0 })),
+            lyrics_align_model: builder.slice(
+                "lyrics_align.model",
+                json!({ "id": "test", "state": "missing", "size_bytes": 0, "done_bytes": 0, "percent": 0, "error": null, "pending_urn": null }),
+            ),
+            lyrics_align_jobs: builder.slice(
+                "lyrics_align.jobs",
+                json!({ "active": null, "queued": [], "auto_paused_reason": null, "auto_paused_urn": null, "load": null, "last_error": null }),
+            ),
             tracks: builder.family("track:"),
             history: builder.family("history:"),
             playlists: builder.family("playlist:"),

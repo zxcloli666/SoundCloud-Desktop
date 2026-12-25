@@ -125,6 +125,9 @@ pub(crate) fn close_child_overlay(app: &App) -> bool {
             .state::<crate::ui_import::ImportUiController>()
             .close_overlay_if_open(app)
         || app
+            .state::<crate::ui_lyrics::LyricsSyncDialogController>()
+            .close_if_open(app)
+        || app
             .state::<crate::ui_lyrics::LyricsEditorController>()
             .close_if_open(app)
         || app

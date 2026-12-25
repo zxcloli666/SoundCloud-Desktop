@@ -208,6 +208,42 @@ async fn app_icon_lyrics_queue_list_queue_clear_and_add_to_playlist() {
             json!({ "urn": "soundcloud:tracks:1" })
         )]
     );
+
+    assert_eq!(
+        rig.run("lyrics_align", json!({ "mode": "local" })).result,
+        json!({ "ok": false, "reason": "model_missing" })
+    );
+
+    rig.slices.lyrics.set(
+        "soundcloud:tracks:1",
+        json!({ "status": "plain", "own": true, "align_status": "available", "align_requesting": false }),
+    );
+    assert_eq!(
+        rig.run("lyrics_align", json!({})).result,
+        json!({ "ok": false, "reason": "model_missing" })
+    );
+
+    rig.slices.lyrics_align_model.set(json!({
+        "id": "test",
+        "state": "ready",
+        "size_bytes": 100,
+        "done_bytes": 100,
+        "percent": 100,
+        "error": null,
+        "pending_urn": null
+    }));
+    rig.clear_calls();
+    assert_eq!(
+        rig.run("lyrics_align", json!({ "mode": "local" })).result,
+        json!({ "ok": true })
+    );
+    assert_eq!(
+        rig.calls(),
+        vec![(
+            "lyrics_align.start".into(),
+            json!({ "urn": "soundcloud:tracks:1" })
+        )]
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

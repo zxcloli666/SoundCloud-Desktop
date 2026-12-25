@@ -1645,5 +1645,24 @@
     "listening status",
     "activity privacy",
     "live listening feed"
+  ],
+  "settings.lyricsAutoSync": [
+    "auto sync lyrics",
+    "local lyrics sync",
+    "sync plain lyrics automatically",
+    "cpu gpu lyrics sync",
+    "auto align lyrics on pc",
+    "karaoke timing automatic",
+    "disable local lyrics cpu load",
+    "stop lyrics syncing during games"
+  ],
+  "settings.lyricsLocalModel": [
+    "lyrics sync model",
+    "download lyrics model",
+    "delete lyrics model",
+    "local alignment model",
+    "free up lyrics model space",
+    "redownload lyrics model",
+    "offline lyrics timing model"
   ]
 }

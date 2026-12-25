@@ -213,6 +213,48 @@ pub fn build_activity(store: &Store) -> ActivityView {
         items.push(item);
     }
 
+    if let Some(model) =
+        read_slice::<scd_lyrics_align::LyricsAlignModelView>(store, scd_lyrics_align::MODEL_KEY)
+        && model.state == scd_lyrics_align::LyricsAlignModelState::Downloading
+    {
+        let (ratio, pct) = progress_ratio(model.done_bytes, model.size_bytes);
+        if lead_ratio.is_none() && model.size_bytes > 0 {
+            lead_ratio = ratio;
+            lead_pct = pct;
+        }
+        let mut item = base_item(ActivityKind::LyricsModel);
+        item.tone = ActivityTone::Accent;
+        item.done = model.done_bytes;
+        item.total = (model.size_bytes > 0).then_some(model.size_bytes);
+        item.ratio = ratio;
+        item.pct = pct;
+        item.indeterminate = model.size_bytes == 0;
+        item.can_cancel = true;
+        items.push(item);
+    }
+
+    if let Some(active) =
+        read_slice::<scd_lyrics_align::LyricsAlignJobsView>(store, scd_lyrics_align::JOBS_KEY)
+            .and_then(|jobs| jobs.active)
+    {
+        let done = u64::from(active.percent);
+        let (ratio, pct) = progress_ratio(done, 100);
+        if lead_ratio.is_none() {
+            lead_ratio = ratio;
+            lead_pct = pct;
+        }
+        let mut item = base_item(ActivityKind::LyricsAlign);
+        item.id = Some(active.urn);
+        item.title = non_empty(active.title);
+        item.done = done;
+        item.total = Some(100);
+        item.ratio = ratio;
+        item.pct = pct;
+        item.indeterminate = active.phase == scd_lyrics_align::LyricsAlignPhase::LoadingAudio;
+        item.can_cancel = true;
+        items.push(item);
+    }
+
     if let Some(room) = read_slice::<RoomStateIn>(store, sc_rooms::STATE_KEY)
         && room.phase != "idle"
     {

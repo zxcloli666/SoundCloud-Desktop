@@ -72,6 +72,8 @@ export const fr: Messages = {
   activityScan: 'Fichiers locaux',
   activityRelocate: 'Déplacement du cache',
   activityUpdate: 'Mise à jour',
+  activityLyricsModel: 'Modèle de synchro',
+  activityLyricsAlign: 'Synchro des paroles',
   activityRoom: 'Salon',
   activitySleep: 'Minuteur',
   actionHistory: 'Historique des actions',

@@ -1087,6 +1087,32 @@
       "keys": []
     },
     {
+      "id": "settings.lyricsAutoSync",
+      "kind": "row",
+      "category": "audio",
+      "card": "settings.lyricsAndComments",
+      "title": [
+        "settings.lyricsAutoSync"
+      ],
+      "desc": [
+        "settings.lyricsAutoSyncDesc"
+      ],
+      "keys": []
+    },
+    {
+      "id": "settings.lyricsLocalModel",
+      "kind": "row",
+      "category": "audio",
+      "card": "settings.lyricsAndComments",
+      "title": [
+        "settings.lyricsLocalModel"
+      ],
+      "desc": [
+        "settings.lyricsLocalModelDesc"
+      ],
+      "keys": []
+    },
+    {
       "id": "settings.audioDevice",
       "kind": "card",
       "category": "audio",
@@ -4055,7 +4081,11 @@
       "settings.playerSeekWaveform": "Waveform",
       "settings.playerSeekBar": "Bar",
       "settings.shareListeningActivity": "Show my activity",
-      "settings.shareListeningActivityDesc": "Other users see what you play in Listening now"
+      "settings.shareListeningActivityDesc": "Other users see what you play in Listening now",
+      "settings.lyricsAutoSync": "Auto-sync lyrics on PC",
+      "settings.lyricsAutoSyncDesc": "Automatically sync plain lyrics when you open them and CPU and GPU load is under 35%",
+      "settings.lyricsLocalModel": "Local lyrics sync model",
+      "settings.lyricsLocalModelDesc": "Needed for syncing plain lyrics on your PC"
     },
     "ru": {
       "auth.signOut": "Выйти",
@@ -5058,7 +5088,11 @@
       "settings.playerSeekWaveform": "Волна",
       "settings.playerSeekBar": "Полоса",
       "settings.shareListeningActivity": "Показывать мою активность",
-      "settings.shareListeningActivityDesc": "Другие пользователи видят, что играет сейчас, в блоке \"Сейчас слушают\""
+      "settings.shareListeningActivityDesc": "Другие пользователи видят, что играет сейчас, в блоке \"Сейчас слушают\"",
+      "settings.lyricsAutoSync": "Автосинхра текста на ПК",
+      "settings.lyricsAutoSyncDesc": "Сама синхронизирует обычный текст при открытии, если CPU и GPU загружены меньше чем на 35%",
+      "settings.lyricsLocalModel": "Модель синхронизации текста",
+      "settings.lyricsLocalModelDesc": "Нужна для синхронизации обычного текста на ПК"
     },
     "tr": {
       "auth.signOut": "Çıkış Yap",
@@ -6061,7 +6095,11 @@
       "settings.playerSeekWaveform": "Dalga",
       "settings.playerSeekBar": "Çubuk",
       "settings.shareListeningActivity": "Etkinliğimi göster",
-      "settings.shareListeningActivityDesc": "Diğerleri \"Şimdi dinleniyor\" bölümünde ne çaldığını görür"
+      "settings.shareListeningActivityDesc": "Diğerleri \"Şimdi dinleniyor\" bölümünde ne çaldığını görür",
+      "settings.lyricsAutoSync": "PC üzerinde otomatik söz eşitleme",
+      "settings.lyricsAutoSyncDesc": "Düz sözler açıldığında CPU ve GPU yükü %35 altındaysa otomatik eşitler",
+      "settings.lyricsLocalModel": "Yerel söz eşitleme modeli",
+      "settings.lyricsLocalModelDesc": "Düz sözleri bilgisayarında eşitlemek için gerekir"
     },
     "ko": {
       "auth.signOut": "로그아웃",
@@ -7064,7 +7102,11 @@
       "settings.playerSeekWaveform": "파형",
       "settings.playerSeekBar": "막대",
       "settings.shareListeningActivity": "내 활동 표시",
-      "settings.shareListeningActivityDesc": "다른 사용자가 \"지금 듣는 중\"에서 재생 중인 트랙을 봅니다"
+      "settings.shareListeningActivityDesc": "다른 사용자가 \"지금 듣는 중\"에서 재생 중인 트랙을 봅니다",
+      "settings.lyricsAutoSync": "PC에서 가사 자동 싱크",
+      "settings.lyricsAutoSyncDesc": "일반 가사를 열 때 CPU와 GPU 부하가 35% 미만이면 자동으로 싱크를 맞춰요",
+      "settings.lyricsLocalModel": "로컬 가사 싱크 모델",
+      "settings.lyricsLocalModelDesc": "PC에서 일반 가사 싱크를 맞추는 데 필요해요"
     },
     "pt": {
       "auth.signOut": "Sair",
@@ -8067,7 +8109,11 @@
       "settings.playerSeekWaveform": "Onda",
       "settings.playerSeekBar": "Barra",
       "settings.shareListeningActivity": "Mostrar minha atividade",
-      "settings.shareListeningActivityDesc": "Outros usuários veem o que você ouve em \"Ouvindo agora\""
+      "settings.shareListeningActivityDesc": "Outros usuários veem o que você ouve em \"Ouvindo agora\"",
+      "settings.lyricsAutoSync": "Sincronia automática da letra no PC",
+      "settings.lyricsAutoSyncDesc": "Sincroniza letras simples ao abrir quando CPU e GPU estão abaixo de 35%",
+      "settings.lyricsLocalModel": "Modelo local de sincronia de letras",
+      "settings.lyricsLocalModelDesc": "Necessário para sincronizar letras simples no seu PC"
     },
     "es": {
       "auth.signOut": "Cerrar sesión",
@@ -9070,7 +9116,11 @@
       "settings.playerSeekWaveform": "Onda",
       "settings.playerSeekBar": "Barra",
       "settings.shareListeningActivity": "Mostrar mi actividad",
-      "settings.shareListeningActivityDesc": "Otros usuarios ven lo que escuchas en \"Escuchando ahora\""
+      "settings.shareListeningActivityDesc": "Otros usuarios ven lo que escuchas en \"Escuchando ahora\"",
+      "settings.lyricsAutoSync": "Autosincronizar letras en PC",
+      "settings.lyricsAutoSyncDesc": "Sincroniza letras simples automáticamente al abrirlas si CPU y GPU están bajo 35%",
+      "settings.lyricsLocalModel": "Modelo local de sincronización",
+      "settings.lyricsLocalModelDesc": "Necesario para sincronizar letras simples en tu PC"
     },
     "fr": {
       "auth.signOut": "Se déconnecter",
@@ -10073,7 +10123,11 @@
       "settings.playerSeekWaveform": "Onde",
       "settings.playerSeekBar": "Barre",
       "settings.shareListeningActivity": "Afficher mon activité",
-      "settings.shareListeningActivityDesc": "Les autres voient ce que vous écoutez dans \"En écoute\""
+      "settings.shareListeningActivityDesc": "Les autres voient ce que vous écoutez dans \"En écoute\"",
+      "settings.lyricsAutoSync": "Synchro auto des paroles sur PC",
+      "settings.lyricsAutoSyncDesc": "Synchronise les paroles simples à leur ouverture si le CPU et le GPU sont sous 35%",
+      "settings.lyricsLocalModel": "Modèle local de synchro des paroles",
+      "settings.lyricsLocalModelDesc": "Nécessaire pour synchroniser les paroles simples sur votre PC"
     },
     "uk": {
       "auth.signOut": "Вийти",
@@ -11076,7 +11130,11 @@
       "settings.playerSeekWaveform": "Хвиля",
       "settings.playerSeekBar": "Смужка",
       "settings.shareListeningActivity": "Показувати мою активність",
-      "settings.shareListeningActivityDesc": "Інші користувачі бачать, що грає зараз, у блоці \"Зараз слухають\""
+      "settings.shareListeningActivityDesc": "Інші користувачі бачать, що грає зараз, у блоці \"Зараз слухають\"",
+      "settings.lyricsAutoSync": "Автосинхра тексту на ПК",
+      "settings.lyricsAutoSyncDesc": "Сама синхронізує звичайний текст при відкритті, якщо CPU та GPU завантажені менше ніж на 35%",
+      "settings.lyricsLocalModel": "Модель синхронізації тексту",
+      "settings.lyricsLocalModelDesc": "Потрібна для синхронізації звичайного тексту на ПК"
     },
     "de": {
       "auth.signOut": "Abmelden",
@@ -12079,7 +12137,11 @@
       "settings.playerSeekWaveform": "Wellenform",
       "settings.playerSeekBar": "Balken",
       "settings.shareListeningActivity": "Meine Aktivität zeigen",
-      "settings.shareListeningActivityDesc": "Andere sehen unter \"Gerade gehört\", was du abspielst"
+      "settings.shareListeningActivityDesc": "Andere sehen unter \"Gerade gehört\", was du abspielst",
+      "settings.lyricsAutoSync": "Texte automatisch auf PC syncen",
+      "settings.lyricsAutoSyncDesc": "Synchronisiert einfache Texte beim Öffnen automatisch, wenn CPU und GPU unter 35% liegen",
+      "settings.lyricsLocalModel": "Lokales Text-Sync-Modell",
+      "settings.lyricsLocalModelDesc": "Wird zum Synchronisieren einfacher Texte auf dem PC benötigt"
     },
     "ar": {
       "auth.signOut": "تسجيل الخروج",
@@ -13082,7 +13144,11 @@
       "settings.playerSeekWaveform": "موجة",
       "settings.playerSeekBar": "شريط",
       "settings.shareListeningActivity": "إظهار نشاطي",
-      "settings.shareListeningActivityDesc": "يرى الآخرون ما تستمع إليه في \"يستمعون الآن\""
+      "settings.shareListeningActivityDesc": "يرى الآخرون ما تستمع إليه في \"يستمعون الآن\"",
+      "settings.lyricsAutoSync": "مزامنة تلقائية للكلمات على الجهاز",
+      "settings.lyricsAutoSyncDesc": "تزامن النص العادي تلقائيا عند فتحه إذا كان حمل CPU و GPU أقل من 35%",
+      "settings.lyricsLocalModel": "نموذج مزامنة الكلمات المحلي",
+      "settings.lyricsLocalModelDesc": "مطلوب لمزامنة النص العادي على جهازك"
     }
   }
 }

@@ -72,6 +72,8 @@ export const pt: Messages = {
   activityScan: 'Arquivos locais',
   activityRelocate: 'Movendo cache',
   activityUpdate: 'Baixando atualização',
+  activityLyricsModel: 'Modelo de sincronia',
+  activityLyricsAlign: 'Sincronizando letra',
   activityRoom: 'Sala',
   activitySleep: 'Timer de sono',
   actionHistory: 'Histórico de ações',

@@ -186,4 +186,18 @@ export const settingsCoreAr = {
   stPlayerSeekBar: 'شريط',
   stShareListeningActivity: 'إظهار نشاطي',
   stShareListeningActivityDesc: 'يرى الآخرون ما تستمع إليه في "يستمعون الآن"',
+  stLyricsAutoSync: 'مزامنة تلقائية للكلمات على الجهاز',
+  stLyricsAutoSyncDesc: 'تزامن النص العادي تلقائيا عند فتحه إذا كان حمل CPU و GPU أقل من 35%',
+  stLyricsAutoSyncWarn:
+    'تستهلك المعالج أثناء المزامنة وقد ترفع حرارة اللابتوب. تعمل فقط بعد تنزيل النموذج وعند حمل أقل من 35%.',
+  stLyricsAutoSyncEnable: 'تفعيل',
+  stLyricsLocalModel: 'نموذج مزامنة الكلمات المحلي',
+  stLyricsLocalModelDesc: 'مطلوب لمزامنة النص العادي على جهازك ({size})',
+  stLyricsLocalModelReady: 'تم التنزيل · {size}',
+  stLyricsLocalModelPartial: 'متوقف · {done} / {total}',
+  stLyricsLocalModelCorrupt: 'الملف تالف. أعد التنزيل.',
+  stLyricsLocalModelDownload: 'تنزيل',
+  stLyricsLocalModelResume: 'متابعة',
+  stLyricsLocalModelRepair: 'إعادة التنزيل',
+  stLyricsLocalModelDelete: 'حذف النموذج',
 } as const;

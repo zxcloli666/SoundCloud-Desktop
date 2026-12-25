@@ -99,6 +99,10 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
             SettingValue::Switch(bool_field(&core, "lyrics_visualizer", false)),
         ),
         (
+            "lyrics_auto_sync",
+            SettingValue::Switch(bool_field(&desktop, "lyrics_local_autosync", true)),
+        ),
+        (
             "home_cover_opacity",
             SettingValue::Number((num_field(&desktop, "deck_cover_opacity", 1.0) * 100.0).round()),
         ),
@@ -165,6 +169,10 @@ pub fn apply_setting(port: &dyn Port, key: &str, value: &SettingValue) -> Result
         ("lyrics_visualizer", SettingValue::Switch(v)) => {
             ("settings.patch", json!({ "lyrics_visualizer": v }))
         }
+        ("lyrics_auto_sync", SettingValue::Switch(v)) => (
+            "settings.desktop_patch",
+            json!({ "lyrics_local_autosync": v }),
+        ),
         ("home_cover_opacity", SettingValue::Number(v)) => (
             "settings.desktop_patch",
             json!({ "deck_cover_opacity": v / 100.0 }),

@@ -72,6 +72,8 @@ export const es: Messages = {
   activityScan: 'Archivos locales',
   activityRelocate: 'Moviendo caché',
   activityUpdate: 'Descargando actualización',
+  activityLyricsModel: 'Modelo de sincronización',
+  activityLyricsAlign: 'Sincronizando letra',
   activityRoom: 'Sala',
   activitySleep: 'Temporizador',
   actionHistory: 'Historial de acciones',

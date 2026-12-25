@@ -195,4 +195,19 @@ export const settingsCoreEs = {
   stPlayerSeekBar: 'Barra',
   stShareListeningActivity: 'Mostrar mi actividad',
   stShareListeningActivityDesc: 'Otros usuarios ven lo que escuchas en "Escuchando ahora"',
+  stLyricsAutoSync: 'Autosincronizar letras en PC',
+  stLyricsAutoSyncDesc:
+    'Sincroniza letras simples automáticamente al abrirlas si CPU y GPU están bajo 35%',
+  stLyricsAutoSyncWarn:
+    'Usa CPU durante la sincronización y puede calentar portátiles. Solo corre cuando el modelo está descargado y la carga es menor al 35%.',
+  stLyricsAutoSyncEnable: 'Activar',
+  stLyricsLocalModel: 'Modelo local de sincronización',
+  stLyricsLocalModelDesc: 'Necesario para sincronizar letras simples en tu PC ({size})',
+  stLyricsLocalModelReady: 'Descargado · {size}',
+  stLyricsLocalModelPartial: 'En pausa · {done} / {total}',
+  stLyricsLocalModelCorrupt: 'Archivo dañado. Descárgalo de nuevo.',
+  stLyricsLocalModelDownload: 'Descargar',
+  stLyricsLocalModelResume: 'Reanudar',
+  stLyricsLocalModelRepair: 'Volver a descargar',
+  stLyricsLocalModelDelete: 'Eliminar modelo',
 } as const;

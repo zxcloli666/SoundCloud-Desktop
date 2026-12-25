@@ -24,6 +24,7 @@ import {
   SettingsSegmented,
 } from '../primitives';
 import { SoundCard } from './AudioSoundCard';
+import { LyricsLocalRows } from './LyricsLocalRows';
 import './AudioDeviceCard.css';
 
 const EMPTY_SINKS: PlayerSink[] = [];
@@ -138,6 +139,7 @@ const LyricsCard = memo(function LyricsCard() {
           }
         />
       </SettingsRow>
+      <LyricsLocalRows />
     </SettingsCard>
   );
 });

@@ -192,4 +192,18 @@ export const settingsCoreTr = {
   stPlayerSeekBar: 'Çubuk',
   stShareListeningActivity: 'Etkinliğimi göster',
   stShareListeningActivityDesc: 'Diğerleri "Şimdi dinleniyor" bölümünde ne çaldığını görür',
+  stLyricsAutoSync: 'PC üzerinde otomatik söz eşitleme',
+  stLyricsAutoSyncDesc: 'Düz sözler açıldığında CPU ve GPU yükü %35 altındaysa otomatik eşitler',
+  stLyricsAutoSyncWarn:
+    'Eşitleme sırasında CPU kullanır ve dizüstü bilgisayarları ısıtabilir. Yalnızca model indirildikten sonra ve yük %35 altındayken çalışır.',
+  stLyricsAutoSyncEnable: 'Aç',
+  stLyricsLocalModel: 'Yerel söz eşitleme modeli',
+  stLyricsLocalModelDesc: 'Düz sözleri bilgisayarında eşitlemek için gerekir ({size})',
+  stLyricsLocalModelReady: 'İndirildi · {size}',
+  stLyricsLocalModelPartial: 'Duraklatıldı · {done} / {total}',
+  stLyricsLocalModelCorrupt: 'Dosya bozuk. Yeniden indirin.',
+  stLyricsLocalModelDownload: 'İndir',
+  stLyricsLocalModelResume: 'Devam et',
+  stLyricsLocalModelRepair: 'Yeniden indir',
+  stLyricsLocalModelDelete: 'Modeli sil',
 } as const;

@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use voice_chat::{ArgSpec, ArgType, ArgsSchema};
 
 use super::args::{Args, EmptyArgs, parse_args};
+use super::lyrics::{LyricsAlignTool, LyricsTool};
 use super::pages::open_page_tool;
 use super::playlist::AddToPlaylistTool;
 use super::settings::{
@@ -166,111 +167,6 @@ impl Tool for AppIconTool {
             tool_ok(ok_with(json!({ "icon": parsed.icon }))),
             args,
         )))
-    }
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct LyricsArgs {
-    open: bool,
-}
-
-impl Args for LyricsArgs {
-    fn schema() -> ArgsSchema {
-        ArgsSchema::object([("open", ArgSpec::of(ArgType::Boolean))], &["open"])
-    }
-}
-
-struct LyricsTool;
-
-impl Tool for LyricsTool {
-    fn name(&self) -> &'static str {
-        "lyrics"
-    }
-
-    fn description(&self) -> &'static str {
-        "Open or close the lyrics panel of the current track."
-    }
-
-    fn args(&self) -> ArgsSchema {
-        LyricsArgs::schema()
-    }
-
-    fn targets(&self) -> &'static [&'static str] {
-        &["lyrics.open", "lyrics.close"]
-    }
-
-    fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
-        let (parsed, args) = parse_args::<LyricsArgs>(raw)?;
-        if parsed.open {
-            let Some(urn) = env.port.view().urn().map(str::to_owned) else {
-                return Ok(Some((fail("nothing_playing"), args)));
-            };
-            if invoke(env.port, "lyrics.open", json!({ "urn": urn })).is_err() {
-                return Ok(Some((fail("failed"), args)));
-            }
-            return Ok(Some((tool_ok(ok()), args)));
-        }
-        let active = env
-            .port
-            .slice("lyrics.active")
-            .and_then(|v| v.get("track").and_then(Value::as_str).map(str::to_owned));
-        let urn = active.or_else(|| env.port.view().urn().map(str::to_owned));
-        if let Some(urn) = urn
-            && invoke(env.port, "lyrics.close", json!({ "urn": urn })).is_err()
-        {
-            return Ok(Some((fail("failed"), args)));
-        }
-        Ok(Some((tool_ok(ok()), args)))
-    }
-}
-
-struct LyricsAlignTool;
-
-impl Tool for LyricsAlignTool {
-    fn name(&self) -> &'static str {
-        "lyrics_align"
-    }
-
-    fn description(&self) -> &'static str {
-        "Sync plain lyrics of the current track to the audio so lines follow playback."
-    }
-
-    fn args(&self) -> ArgsSchema {
-        EmptyArgs::schema()
-    }
-
-    fn targets(&self) -> &'static [&'static str] {
-        &["lyrics.align"]
-    }
-
-    fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
-        let (_, args) = parse_args::<EmptyArgs>(raw)?;
-        let Some(urn) = env.port.view().urn().map(str::to_owned) else {
-            return Ok(Some((fail("nothing_playing"), args)));
-        };
-        if urn.starts_with("local:tracks:") {
-            return Ok(Some((fail("local_track"), args)));
-        }
-        if let Some(entry) = env.port.slice(&format!("lyrics:{urn}")) {
-            if entry.get("status").and_then(Value::as_str) == Some("synced") {
-                return Ok(Some((fail("already_synced"), args)));
-            }
-            if entry.get("align_requesting").and_then(Value::as_bool) == Some(true)
-                || entry.get("align_status").and_then(Value::as_str) == Some("queued")
-            {
-                return Ok(Some((tool_ok(ok_with(json!({ "queued": true }))), args)));
-            }
-            if entry.get("align_status").and_then(Value::as_str) == Some("unavailable")
-                || entry.get("status").and_then(Value::as_str) == Some("none")
-            {
-                return Ok(Some((fail("unavailable"), args)));
-            }
-        }
-        if invoke(env.port, "lyrics.align", json!({ "urn": urn })).is_err() {
-            return Ok(Some((fail("failed"), args)));
-        }
-        Ok(Some((tool_ok(ok()), args)))
     }
 }
 

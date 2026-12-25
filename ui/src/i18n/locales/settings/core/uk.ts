@@ -195,4 +195,19 @@ export const settingsCoreUk: Record<keyof typeof settingsCoreEn, string> = {
   stPlayerSeekBar: 'Смужка',
   stShareListeningActivity: 'Показувати мою активність',
   stShareListeningActivityDesc: 'Інші користувачі бачать, що грає зараз, у блоці "Зараз слухають"',
+  stLyricsAutoSync: 'Автосинхра тексту на ПК',
+  stLyricsAutoSyncDesc:
+    'Сама синхронізує звичайний текст при відкритті, якщо CPU та GPU завантажені менше ніж на 35%',
+  stLyricsAutoSyncWarn:
+    'Навантажує процесор під час роботи і може гріти ноутбук. Працює лише після завантаження моделі та при навантаженні ПК нижче 35%.',
+  stLyricsAutoSyncEnable: 'Увімкнути',
+  stLyricsLocalModel: 'Модель синхронізації тексту',
+  stLyricsLocalModelDesc: 'Потрібна для синхронізації звичайного тексту на ПК ({size})',
+  stLyricsLocalModelReady: 'Завантажено · {size}',
+  stLyricsLocalModelPartial: 'На паузі · {done} / {total}',
+  stLyricsLocalModelCorrupt: 'Файл пошкоджено. Завантажте заново.',
+  stLyricsLocalModelDownload: 'Завантажити',
+  stLyricsLocalModelResume: 'Продовжити',
+  stLyricsLocalModelRepair: 'Завантажити заново',
+  stLyricsLocalModelDelete: 'Видалити модель',
 };

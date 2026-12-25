@@ -11,7 +11,7 @@ async fn get_settings_reads_all_19_keys_from_real_slices() {
     assert_eq!(read.result["ok"], true);
     assert!(read.returns);
     let settings = read.result["settings"].as_object().unwrap();
-    assert_eq!(settings.len(), 19);
+    assert_eq!(settings.len(), 20);
     for key in SETTING_KEYS {
         assert!(settings.contains_key(key), "missing {key}");
     }
@@ -30,6 +30,7 @@ async fn get_settings_reads_all_19_keys_from_real_slices() {
     assert_eq!(settings["wave_hide_listened"], "on");
     assert_eq!(settings["lyrics_highlight"], "word");
     assert_eq!(settings["lyrics_visualizer"], "off");
+    assert_eq!(settings["lyrics_auto_sync"], "on");
     assert_eq!(settings["home_cover_opacity"], 100);
     assert_eq!(settings["floating_comments"], "on");
     assert_eq!(settings["spoken_replies"], "on");
@@ -138,6 +139,13 @@ async fn set_setting_dispatches_exact_rpc_and_args_for_all_19_rules() {
             json!("on"),
             "settings.patch",
             json!({ "lyrics_visualizer": true }),
+        ),
+        (
+            "lyrics_auto_sync",
+            "off",
+            json!("off"),
+            "settings.desktop_patch",
+            json!({ "lyrics_local_autosync": false }),
         ),
         (
             "home_cover_opacity",

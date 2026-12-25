@@ -57,6 +57,7 @@ scd-hotkeys = { path = "../utils/scd-hotkeys" }
 scd-http = { path = "../utils/scd-http" }
 scd-instance = { path = "../utils/scd-instance" }
 scd-keychain = { path = "../utils/scd-keychain" }
+scd-lyrics-align = { path = "../utils/scd-lyrics-align" }
 scd-media-keys = { path = "../utils/scd-media-keys" }
 scd-miniplayer = { path = "../utils/scd-miniplayer" }
 scd-mobile-sync = { path = "../utils/scd-mobile-sync" }

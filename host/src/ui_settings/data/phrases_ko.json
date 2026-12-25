@@ -1421,5 +1421,21 @@
     "재생 활동 공유",
     "듣는 트랙 숨기기",
     "활동 공개 설정"
+  ],
+  "settings.lyricsAutoSync": [
+    "가사 자동 싱크",
+    "로컬 가사 싱크",
+    "일반 가사 자동 맞추기",
+    "가사 CPU 부하",
+    "게임 중 가사 싱크 끄기",
+    "auto sync lyrics"
+  ],
+  "settings.lyricsLocalModel": [
+    "가사 싱크 모델",
+    "가사 모델 다운로드",
+    "가사 모델 삭제",
+    "로컬 모델 용량",
+    "모델 다시 받기",
+    "lyrics sync model"
   ]
 }

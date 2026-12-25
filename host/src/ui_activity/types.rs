@@ -16,6 +16,8 @@ pub enum ActivityKind {
     Scan,
     Relocate,
     Update,
+    LyricsModel,
+    LyricsAlign,
     Room,
     Sleep,
 }

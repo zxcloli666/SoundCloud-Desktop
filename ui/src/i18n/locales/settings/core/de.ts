@@ -193,4 +193,19 @@ export const settingsCoreDe = {
   stPlayerSeekBar: 'Balken',
   stShareListeningActivity: 'Meine Aktivität zeigen',
   stShareListeningActivityDesc: 'Andere sehen unter "Gerade gehört", was du abspielst',
+  stLyricsAutoSync: 'Texte automatisch auf PC syncen',
+  stLyricsAutoSyncDesc:
+    'Synchronisiert einfache Texte beim Öffnen automatisch, wenn CPU und GPU unter 35% liegen',
+  stLyricsAutoSyncWarn:
+    'Belastet beim Sync die CPU und kann Laptops erwärmen. Läuft erst nach dem Modell-Download und unter 35% Auslastung.',
+  stLyricsAutoSyncEnable: 'Aktivieren',
+  stLyricsLocalModel: 'Lokales Text-Sync-Modell',
+  stLyricsLocalModelDesc: 'Wird zum Synchronisieren einfacher Texte auf dem PC benötigt ({size})',
+  stLyricsLocalModelReady: 'Geladen · {size}',
+  stLyricsLocalModelPartial: 'Pausiert · {done} / {total}',
+  stLyricsLocalModelCorrupt: 'Datei beschädigt. Bitte erneut laden.',
+  stLyricsLocalModelDownload: 'Laden',
+  stLyricsLocalModelResume: 'Fortsetzen',
+  stLyricsLocalModelRepair: 'Neu laden',
+  stLyricsLocalModelDelete: 'Modell löschen',
 } as const;

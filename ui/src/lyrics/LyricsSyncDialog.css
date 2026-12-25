@@ -1,0 +1,248 @@
+.ly-sync-dlg {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ly-sync-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .ly-sync-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ly-sync-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--ui-card-border);
+  background: var(--ui-card-bg);
+  min-width: 0;
+}
+
+.ly-sync-card.is-dim {
+  opacity: 0.62;
+}
+
+.ly-sync-card__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ly-sync-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+}
+
+.ly-sync-card__icon.is-star {
+  background: var(--ui-star-bg);
+  color: var(--ui-star-fg);
+}
+
+.ly-sync-card__title {
+  min-width: 0;
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ui-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ly-sync-badge,
+.ly-sync-star-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.ly-sync-badge {
+  gap: 4px;
+  background: rgb(var(--ink) / 0.08);
+  color: var(--ui-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ly-sync-badge.is-ok {
+  background: rgb(var(--ok) / 0.14);
+  color: rgb(var(--ok));
+}
+
+.ly-sync-badge.is-warn {
+  background: rgb(var(--warn) / 0.14);
+  color: rgb(var(--warn));
+}
+
+.ly-sync-star-pill {
+  gap: 3px;
+  background: var(--ui-star-bg);
+  color: var(--ui-star-fg);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.ly-sync-card__desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ui-muted);
+}
+
+.ly-sync-warn,
+.ly-sync-err,
+.ly-sync-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.ly-sync-warn,
+.ly-sync-confirm {
+  background: rgb(var(--warn) / 0.1);
+  color: rgb(var(--ink) / 0.85);
+}
+
+.ly-sync-warn__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: rgb(var(--warn));
+}
+
+.ly-sync-err {
+  background: rgb(var(--bad) / 0.12);
+  color: rgb(var(--bad));
+}
+
+.ly-sync-err svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ly-sync-prog {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ly-sync-prog__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-muted);
+}
+
+.ly-sync-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ui-subtle);
+}
+
+.ly-sync-card__foot {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.ly-sync-card__row,
+.ly-sync-confirm__acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ly-sync-card__btn {
+  width: 100%;
+  flex: 1;
+}
+
+.ly-sync-auto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--shell-line);
+  background: var(--shell-fill);
+}
+
+.ly-sync-auto__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ly-sync-auto__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.ly-sync-auto__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ly-sync-auto__title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.ly-sync-auto__desc {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ui-muted);
+}
+
+.ly-sync-auto__ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ly-sync-confirm {
+  padding: 10px 11px;
+}
+
+.ly-sync-confirm__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}

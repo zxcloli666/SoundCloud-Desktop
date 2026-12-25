@@ -70,6 +70,8 @@ export const ar = {
   activityScan: 'فحص محلي',
   activityRelocate: 'نقل ذاكرة التخزين',
   activityUpdate: 'تنزيل التحديث',
+  activityLyricsModel: 'نموذج مزامنة الكلمات',
+  activityLyricsAlign: 'جار مزامنة الكلمات',
   activityRoom: 'الغرفة',
   activitySleep: 'مؤقت النوم',
   actionHistory: 'سجل الإجراءات',

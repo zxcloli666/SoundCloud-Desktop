@@ -191,4 +191,18 @@ export const settingsCoreKo = {
   stPlayerSeekBar: '막대',
   stShareListeningActivity: '내 활동 표시',
   stShareListeningActivityDesc: '다른 사용자가 "지금 듣는 중"에서 재생 중인 트랙을 봅니다',
+  stLyricsAutoSync: 'PC에서 가사 자동 싱크',
+  stLyricsAutoSyncDesc: '일반 가사를 열 때 CPU와 GPU 부하가 35% 미만이면 자동으로 싱크를 맞춰요',
+  stLyricsAutoSyncWarn:
+    '싱크 중 CPU를 사용하며 노트북 발열이 생길 수 있어요. 모델 다운로드 후 부하가 35% 미만일 때만 실행돼요.',
+  stLyricsAutoSyncEnable: '켜기',
+  stLyricsLocalModel: '로컬 가사 싱크 모델',
+  stLyricsLocalModelDesc: 'PC에서 일반 가사 싱크를 맞추는 데 필요해요 ({size})',
+  stLyricsLocalModelReady: '다운로드됨 · {size}',
+  stLyricsLocalModelPartial: '일시 중지 · {done} / {total}',
+  stLyricsLocalModelCorrupt: '파일이 손상됐어요. 다시 다운로드하세요.',
+  stLyricsLocalModelDownload: '다운로드',
+  stLyricsLocalModelResume: '이어받기',
+  stLyricsLocalModelRepair: '다시 다운로드',
+  stLyricsLocalModelDelete: '모델 삭제',
 } as const;

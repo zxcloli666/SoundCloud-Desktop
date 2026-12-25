@@ -104,6 +104,13 @@
 | `[data-ui="lyrics-attach"]` | Поиск или вставка своего текста |
 | `[data-ui="lyrics-candidate"]` | Найденный текст, у выбранного `data-state="active"` |
 | `[data-ui="lyrics-paste"]` | Поле для своего текста или LRC |
+| `[data-ui="lyrics-align"]` | Кнопка и полоса прогресса синхронизации текста, состояние в `data-state` (`idle`, `downloading`, `aligning`, `queued`) |
+| `[data-ui="lyrics-align-paused"]` | Чип паузы автосинхры при высокой нагрузке CPU/GPU |
+| `[data-ui="lyrics-sync-dialog"]` | Окно выбора синхронизации текста (на ПК или на сервере) |
+| `[data-ui="lyrics-sync-option"]` | Карточка варианта в окне синхронизации, `data-mode`: `local` или `server` |
+| `[data-ui="lyrics-sync-warning"]` | Предупреждение о загрузке модели и нагрузке на CPU |
+| `[data-ui="lyrics-sync-auto"]` | Строка автосинхры внизу окна синхронизации |
+| `[data-ui="lyrics-local-model"]` | Строка локальной модели синхры в Настройки > Звук, состояние в `data-state` |
 | `[data-ui="track-video"]` | Видео трека; `data-place`: `player-cover`, `player-background`, `player-view`, `moments` или `room` (обложка страницы трека) |
 | `html[data-video-opaque]` | Стоит, пока видео целиком закрывает своё место (значения как у `data-place`); то, что под ним, скрыто |
 | `[data-ui="lyrics-video-toggle"]` | Кнопка видео вкл/выкл в полноэкранном плеере; `data-state`: `off`, `none`, `loading`, `failed` или `on` |

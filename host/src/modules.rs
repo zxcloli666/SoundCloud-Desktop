@@ -99,7 +99,7 @@ pub fn register(
             auth: net.auth.clone(),
             settings: settings.clone(),
             netcheck: net.netcheck,
-            cache: playback.cache,
+            cache: playback.cache.clone(),
         },
     )?;
     import::register(
@@ -177,6 +177,7 @@ pub fn register(
         },
     ));
     let voice_api = net.api.clone();
+    let align_auth = net.auth.clone();
     let mut room_deps =
         sc_rooms::Deps::new(net.api, net.auth, playback.player.clone(), settings.clone());
     room_deps.chat = Some(chats.chat);
@@ -192,6 +193,21 @@ pub fn register(
         })
     })?;
     let voice_net = net.net.clone();
+    let align_net = net.net.clone();
+    let (lyrics_align, align_tasks) = scd_lyrics_align::register(
+        app,
+        scd_lyrics_align::Deps {
+            net: align_net,
+            auth: align_auth,
+            cache: playback.cache,
+            local: playback.local.clone(),
+            lyrics: playback.lyrics.clone(),
+            desktop: desktop.clone(),
+            storage_base: storage.clone(),
+            models_root: None,
+        },
+    );
+    tasks.extend(align_tasks);
     let (miniplayer, miniplayer_task) = miniplayer::register(app, desktop.clone());
     tasks.push(miniplayer_task);
     let integrated = integrations::register(
@@ -253,6 +269,7 @@ pub fn register(
         dock: chats.dock,
         title: title.subscribe(),
         hotkeys: integrated.hotkeys,
+        lyrics_align,
         media_keys: integrated.media_keys,
         miniplayer,
         mobile_sync,

@@ -72,6 +72,8 @@ export const ru: Messages = {
   activityScan: 'Локальные файлы',
   activityRelocate: 'Перенос кеша',
   activityUpdate: 'Загрузка обновления',
+  activityLyricsModel: 'Модель синхры текста',
+  activityLyricsAlign: 'Синхронизация текста',
   activityRoom: 'Комната',
   activitySleep: 'Таймер сна',
   actionHistory: 'История действий',

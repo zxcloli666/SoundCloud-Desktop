@@ -189,4 +189,19 @@ export const settingsCoreEn = {
   stPlayerSeekBar: 'Bar',
   stShareListeningActivity: 'Show my activity',
   stShareListeningActivityDesc: 'Other users see what you play in Listening now',
+  stLyricsAutoSync: 'Auto-sync lyrics on PC',
+  stLyricsAutoSyncDesc:
+    'Automatically sync plain lyrics when you open them and CPU and GPU load is under 35%',
+  stLyricsAutoSyncWarn:
+    'Uses CPU while syncing and can warm up laptops. Runs only after the model is downloaded and PC load is below 35%.',
+  stLyricsAutoSyncEnable: 'Enable',
+  stLyricsLocalModel: 'Local lyrics sync model',
+  stLyricsLocalModelDesc: 'Needed for syncing plain lyrics on your PC ({size})',
+  stLyricsLocalModelReady: 'Downloaded · {size}',
+  stLyricsLocalModelPartial: 'Paused · {done} / {total}',
+  stLyricsLocalModelCorrupt: 'Damaged file. Download again.',
+  stLyricsLocalModelDownload: 'Download',
+  stLyricsLocalModelResume: 'Resume',
+  stLyricsLocalModelRepair: 'Redownload',
+  stLyricsLocalModelDelete: 'Delete model',
 } as const;

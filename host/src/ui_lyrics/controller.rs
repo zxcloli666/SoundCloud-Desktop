@@ -11,7 +11,7 @@ use crate::ui_shell::UI_SHELL_KEY;
 use crate::ui_track::TrackController;
 
 const PLAYER_NOW_KEY: &str = "player.now";
-const LOCAL_PREFIX: &str = "local:track:";
+const LOCAL_PREFIX: &str = "local:tracks:";
 
 struct State {
     slice: Option<Slice<LyricsPanelView>>,

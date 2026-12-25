@@ -127,6 +127,8 @@ pub struct DesktopSettings {
     pub discord_rpc_hide_paused: bool,
     #[serde(alias = "discordRpcLyrics")]
     pub discord_rpc_lyrics: bool,
+    #[serde(alias = "lyricsLocalAutosync")]
+    pub lyrics_local_autosync: bool,
     #[serde(alias = "obsEnabled")]
     pub obs_enabled: bool,
     #[serde(alias = "obsServer")]
@@ -202,6 +204,7 @@ impl Default for DesktopSettings {
             discord_rpc_show_button: true,
             discord_rpc_hide_paused: false,
             discord_rpc_lyrics: false,
+            lyrics_local_autosync: true,
             obs_enabled: false,
             obs_server: true,
             obs_port: DEFAULT_OBS_PORT,

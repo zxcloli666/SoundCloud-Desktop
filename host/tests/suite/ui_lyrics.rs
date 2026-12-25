@@ -283,3 +283,63 @@ async fn lyrics_panel_hidden_skips_slices_and_catches_up_on_show() {
     let updates = published(&mut rx);
     assert!(!updates.is_empty());
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn lyrics_sync_dialog_and_align_missing_model_flow() {
+    let api = Server::start(lyrics_answer).await;
+    let closed = Server::closed().await;
+    let api_base = api.base.clone();
+    let fixture = common::start_custom(common::legacy_files, move |setup| {
+        setup.api = endpoints(&api_base, &api_base, &closed);
+        setup.bases = common::bases(&api_base);
+    })
+    .await;
+    let cookie = fixture.login().await;
+    let store = fixture.host.app().store().clone();
+
+    let model = store
+        .get(scd_lyrics_align::MODEL_KEY)
+        .expect("lyrics_align.model slice registered");
+    assert_eq!(model.value["state"], "missing");
+
+    let track = seed_track(301, "Nightcall");
+    fixture
+        .rpc(
+            &cookie,
+            "player.play",
+            json!({ "track": track, "queue": [track] }),
+        )
+        .await;
+    let opened = fixture
+        .rpc(&cookie, "ui.lyrics_sync_open", json!({ "urn": TRACK_1 }))
+        .await;
+    assert_eq!(opened["open"], true);
+    assert_eq!(opened["urn"], TRACK_1);
+    assert_eq!(opened["title"], "Nightcall");
+    assert_eq!(opened["artist"], "Kavinsky");
+
+    let closed_view = fixture
+        .rpc(&cookie, "ui.lyrics_sync_close", json!(null))
+        .await;
+    assert_eq!(closed_view["open"], false);
+
+    fixture
+        .rpc(&cookie, "lyrics_align.observe", json!({ "urn": TRACK_1 }))
+        .await;
+    fixture
+        .rpc(&cookie, "lyrics_align.start", json!({ "urn": TRACK_1 }))
+        .await;
+    eventually("missing model error recorded in lyrics_align.jobs", || {
+        let s = store.clone();
+        async move {
+            s.get(scd_lyrics_align::JOBS_KEY).is_some_and(|v| {
+                v.value["last_error"]["urn"] == TRACK_1
+                    && v.value["last_error"]["kind"] == "model_missing"
+            })
+        }
+    })
+    .await;
+    fixture
+        .rpc(&cookie, "lyrics_align.cancel", json!({ "urn": TRACK_1 }))
+        .await;
+}

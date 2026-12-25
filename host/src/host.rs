@@ -19,6 +19,7 @@ use scd_hotkeys::HotkeysHandle;
 use scd_http::{Server, StreamsMsg, Ui, WsControl};
 use scd_instance::InstanceHandle;
 use scd_keychain::KeychainHandle;
+use scd_lyrics_align::LyricsAlignHandle;
 use scd_media_keys::MediaKeysHandle;
 use scd_notify::NotifyHandle;
 use scd_obs::ObsHandle;
@@ -56,6 +57,7 @@ pub struct Host {
     dock: DockHandle,
     pub(crate) title: watch::Receiver<String>,
     hotkeys: HotkeysHandle,
+    lyrics_align: LyricsAlignHandle,
     pub(crate) media_keys: MediaKeysHandle,
     pub(crate) miniplayer: MiniPlayerHandle,
     notify: NotifyHandle,
@@ -126,6 +128,7 @@ impl Host {
             dock: handles.dock,
             title: handles.title,
             hotkeys: handles.hotkeys,
+            lyrics_align: handles.lyrics_align,
             media_keys: handles.media_keys,
             miniplayer: handles.miniplayer,
             notify: handles.notify,
@@ -269,6 +272,7 @@ impl Drop for Host {
         self.diag.shutdown();
         self.updater.shutdown();
         self.voice.shutdown();
+        self.lyrics_align.shutdown();
         self.wallpaper.shutdown();
         self.themes.shutdown();
         self.app().state::<NewsHandle>().shutdown();
