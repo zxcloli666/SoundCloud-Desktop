@@ -34,6 +34,21 @@ pub(crate) fn settings_url(page: SettingsPage) -> Result<&'static str, OpenerErr
     }
 }
 
+pub(crate) fn settings_fallback_url(page: SettingsPage) -> Option<&'static str> {
+    #[cfg(target_os = "macos")]
+    {
+        match page {
+            SettingsPage::AudioCapture => Some(crate::macos::audio_capture_fallback_url()),
+            SettingsPage::Microphone => None,
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = page;
+        None
+    }
+}
+
 pub(crate) fn run(action: OpenAction) -> Result<(), OpenerError> {
     #[cfg(target_os = "macos")]
     {

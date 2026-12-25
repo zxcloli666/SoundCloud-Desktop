@@ -11,6 +11,7 @@ use crate::{
 };
 
 const MIC_USAGE: &str = "Микрофон нужен для голосовых команд, пока вы держите или нажимаете кнопку. The microphone is used for voice commands while you hold or press the voice key.";
+const AUDIO_CAPTURE_USAGE: &str = "Доступ к системному аудио нужен для распознавания играющих треков. System audio access is used to recognize playing tracks.";
 const MIN_MACOS_VERSION: &str = "10.15";
 
 pub struct MacAppOptions<'a> {
@@ -83,6 +84,8 @@ pub fn render_info_plist(version: &str) -> String {
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>{MIC_USAGE}</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>{AUDIO_CAPTURE_USAGE}</string>
 </dict>
 </plist>
 "#
@@ -300,5 +303,6 @@ mod tests {
         assert!(plist.contains("<string>9.2.0</string>"));
         assert!(plist.contains("<string>sc</string>"));
         assert!(plist.contains("NSMicrophoneUsageDescription"));
+        assert!(plist.contains("NSAudioCaptureUsageDescription"));
     }
 }

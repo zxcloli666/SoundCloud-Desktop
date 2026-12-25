@@ -226,6 +226,15 @@ pub fn execute(cmd: &CommandEvent, port: &dyn Port, ctx: &mut Context) -> StepRe
     match intent {
         VoiceIntent::Help | VoiceIntent::None => return talk(cmd, ctx),
         VoiceIntent::Undo => return undone(cmd, port, ctx),
+        VoiceIntent::Recognize => {
+            let (matched, said) = crate::tools::recognize::run_quick(port, ctx.language);
+            let kind = if matched {
+                StepKind::Done
+            } else {
+                StepKind::Failed
+            };
+            return result(kind, said, cmd, None, false);
+        }
         _ => {}
     }
     let before = port.view();

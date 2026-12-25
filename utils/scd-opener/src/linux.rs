@@ -8,8 +8,9 @@ use crate::platform::spawn_detached;
 use crate::{OpenerError, SettingsPage};
 
 pub(crate) fn settings_url(page: SettingsPage) -> Option<&'static str> {
-    let SettingsPage::Microphone = page;
-    None
+    match page {
+        SettingsPage::Microphone | SettingsPage::AudioCapture => None,
+    }
 }
 
 #[cfg(target_os = "linux")]
@@ -153,5 +154,8 @@ mod tests {
         let err =
             crate::platform::settings_result(settings_url(SettingsPage::Microphone)).unwrap_err();
         assert_eq!(sc_rpc::RpcError::from(err).code, "unsupported");
+        let capture_err =
+            crate::platform::settings_result(settings_url(SettingsPage::AudioCapture)).unwrap_err();
+        assert_eq!(sc_rpc::RpcError::from(capture_err).code, "unsupported");
     }
 }

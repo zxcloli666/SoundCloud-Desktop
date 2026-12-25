@@ -61,6 +61,12 @@ pub fn line(key: ReplyKey, v: &Vars) -> Reply {
             format!("{} — {}", v.artist, v.name),
         ),
         NothingPlaying => Reply::same("Сейчас ничего не играет"),
+        RecognizeMatched => Reply::of(
+            format!("Это {}, {}", v.artist, v.name),
+            format!("{} - {}", v.artist, v.name),
+        ),
+        RecognizeNoMatch => Reply::same("Трек не распознан"),
+        RecognizeUnavailable => Reply::same("Распознавание сейчас недоступно"),
         Undo => Reply::of("Возвращаю как было", "Отменено"),
         NothingToUndo => Reply::same("Отменять нечего"),
         Help => Reply::of(

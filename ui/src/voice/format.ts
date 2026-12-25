@@ -108,6 +108,7 @@ const TOOL_KEYS: Record<VoiceToolName, MessageKey> = {
   open_discover_charts: 'vxToolOpenDiscoverCharts',
   open_tag_shop: 'vxToolOpenTagShop',
   action_history: 'vxToolActionHistory',
+  recognize_track: 'vxToolRecognizeTrack',
 };
 
 export function toolLabelKey(tool: VoiceToolName): MessageKey {

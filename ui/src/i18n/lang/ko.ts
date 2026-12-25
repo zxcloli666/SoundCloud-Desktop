@@ -18,6 +18,7 @@ import { offlineKo } from '../locales/offline/ko';
 import { peopleKo } from '../locales/people/ko';
 import { queueKo } from '../locales/queue/ko';
 import { recapKo } from '../locales/recap/ko';
+import { recognizeKo } from '../locales/recognize/ko';
 import { searchKo } from '../locales/search/ko';
 import { settingsAppearanceKo } from '../locales/settings/appearance/ko';
 import { settingsCoreKo } from '../locales/settings/core/ko';
@@ -69,6 +70,7 @@ const ko: Messages = {
   ...chatBackdropKo,
   ...chatRoomKo,
   ...recapKo,
+  ...recognizeKo,
 };
 
 export default ko;

@@ -8,6 +8,7 @@ use crate::{OpenerError, SettingsPage};
 pub(crate) fn settings_url(page: SettingsPage) -> &'static str {
     match page {
         SettingsPage::Microphone => "ms-settings:privacy-microphone",
+        SettingsPage::AudioCapture => "ms-settings:sound",
     }
 }
 
@@ -171,6 +172,10 @@ mod tests {
                 verb: "open",
                 target: "ms-settings:privacy-microphone".to_owned(),
             }
+        );
+        assert_eq!(
+            settings_url(SettingsPage::AudioCapture),
+            "ms-settings:sound"
         );
         assert_eq!(
             open_dir_call(Path::new(r"\\?\C:\Users\me\AppData\Roaming\app")),

@@ -208,7 +208,7 @@ impl Run<'_> {
                 },
                 K::RepeatOff,
             ),
-            I::NowPlaying | I::Undo | I::Help | I::None => None,
+            I::NowPlaying | I::Recognize | I::Undo | I::Help | I::None => None,
         }
     }
 }

@@ -31,6 +31,7 @@ pub type Runner = Arc<dyn Fn(OpenAction) -> Result<(), OpenerError> + Send + Syn
 #[serde(rename_all = "snake_case")]
 pub enum SettingsPage {
     Microphone,
+    AudioCapture,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -135,7 +136,13 @@ impl SystemOpener {
 
     pub fn open_settings(&self, page: SettingsPage) -> Result<(), OpenerError> {
         let url = platform::settings_url(page)?;
-        self.execute(OpenAction::OpenUrl(url.to_owned()))
+        match self.execute(OpenAction::OpenUrl(url.to_owned())) {
+            Ok(()) => Ok(()),
+            Err(err) => match platform::settings_fallback_url(page) {
+                Some(fallback) => self.execute(OpenAction::OpenUrl(fallback.to_owned())),
+                None => Err(err),
+            },
+        }
     }
 
     pub fn reveal(&self, path: &Path) -> Result<(), OpenerError> {

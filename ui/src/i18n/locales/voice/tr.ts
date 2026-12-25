@@ -104,4 +104,5 @@ export const voiceTr = {
   vxToolOpenDiscoverCharts: 'Popüler listeler',
   vxToolOpenTagShop: 'Etiket mağazası',
   vxToolActionHistory: 'İşlem geçmişi',
+  vxToolRecognizeTrack: 'Parçayı tanı',
 } as const;

@@ -17,6 +17,7 @@ import { offlineUk } from '../locales/offline/uk';
 import { peopleUk } from '../locales/people/uk';
 import { queueUk } from '../locales/queue/uk';
 import { recapUk } from '../locales/recap/uk';
+import { recognizeUk } from '../locales/recognize/uk';
 import { searchUk } from '../locales/search/uk';
 import { settingsAppearanceUk } from '../locales/settings/appearance/uk';
 import { settingsCoreUk } from '../locales/settings/core/uk';
@@ -69,6 +70,7 @@ export const uk: Messages = {
   ...chatBackdropUk,
   ...chatRoomUk,
   ...recapUk,
+  ...recognizeUk,
 };
 
 export default uk;

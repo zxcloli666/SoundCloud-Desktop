@@ -18,6 +18,7 @@ import { peoplePt } from '../locales/people/pt';
 import { pt as basePt } from '../locales/pt';
 import { queuePt } from '../locales/queue/pt';
 import { recapPt } from '../locales/recap/pt';
+import { recognizePt } from '../locales/recognize/pt';
 import { searchPt } from '../locales/search/pt';
 import { settingsAppearancePt } from '../locales/settings/appearance/pt';
 import { settingsCorePt } from '../locales/settings/core/pt';
@@ -69,6 +70,7 @@ const pt: Messages = {
   ...chatBackdropPt,
   ...chatRoomPt,
   ...recapPt,
+  ...recognizePt,
 };
 
 export default pt;

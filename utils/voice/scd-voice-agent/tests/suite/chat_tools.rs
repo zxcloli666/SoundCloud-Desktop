@@ -14,7 +14,7 @@ use voice_chat::{
     bytes_of,
 };
 
-const EXPECTED_TOOLS: [&str; 58] = [
+const EXPECTED_TOOLS: [&str; 59] = [
     "pause",
     "resume",
     "next",
@@ -73,9 +73,10 @@ const EXPECTED_TOOLS: [&str; 58] = [
     "open_discover_charts",
     "open_tag_shop",
     "action_history",
+    "recognize_track",
 ];
 
-const EXPECTED_RETURNS: [&str; 14] = [
+const EXPECTED_RETURNS: [&str; 15] = [
     "play",
     "queue_add",
     "search",
@@ -90,6 +91,7 @@ const EXPECTED_RETURNS: [&str; 14] = [
     "go_plus_quality",
     "latest_news",
     "action_history",
+    "recognize_track",
 ];
 
 struct DummyTool(&'static str);
@@ -117,7 +119,7 @@ fn registry_has_stable_unique_4b_tools_with_valid_schemas_and_64_cap() {
     let registry = Registry::standard();
     let specs = registry.specs();
     assert_eq!(registry.names(), EXPECTED_TOOLS);
-    assert_eq!(specs.len(), 58);
+    assert_eq!(specs.len(), 59);
     assert!(specs.len() <= TOOLS_MAX);
     let unique: HashSet<&str> = registry.names().into_iter().collect();
     assert_eq!(unique.len(), specs.len());
@@ -147,7 +149,7 @@ fn registry_has_stable_unique_4b_tools_with_valid_schemas_and_64_cap() {
             assert!(spec.args.properties.contains_key(req), "{}", spec.name);
         }
     }
-    assert_eq!(all_tool_targets().len(), 61);
+    assert_eq!(all_tool_targets().len(), 63);
 
     let names: Vec<&'static str> = (0..70)
         .map(|n| -> &'static str { Box::leak(format!("t_{n}").into_boxed_str()) })
@@ -219,4 +221,64 @@ async fn registry_for_port_hides_tools_whose_target_rpc_is_missing() {
     let no_rooms = AppRig::start_without(None, &["rooms.open_list"]);
     assert!(!no_rooms.registry().names().contains(&"together"));
     assert!(!no_rooms.registry().names().contains(&"open_rooms"));
+
+    let no_recognize = AppRig::start_without(None, &["recognize.start"]);
+    assert!(!no_recognize.registry().names().contains(&"recognize_track"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn recognize_track_tool_handles_match_no_match_and_error() {
+    let rig = AppRig::start(None);
+    rig.on("recognize.start", |_method, args, slices| {
+        assert_eq!(args["source"], "mic");
+        slices.recognize_state.set(serde_json::json!({
+            "phase": "matched",
+            "result": {
+                "title": "Nightcall",
+                "artist": "Kavinsky",
+                "source": "shazam",
+                "track": {
+                    "urn": "soundcloud:tracks:42",
+                    "title": "Nightcall",
+                    "user": { "username": "Kavinsky" }
+                }
+            }
+        }));
+        Ok(Value::Null)
+    });
+    let ran = rig.run("recognize_track", serde_json::json!({ "source": "mic" }));
+    assert!(ran.mark.ok);
+    assert_eq!(ran.result["matched"], true);
+    assert_eq!(ran.result["title"], "Nightcall");
+    assert_eq!(ran.result["artist"], "Kavinsky");
+    assert_eq!(ran.result["urn"], "soundcloud:tracks:42");
+    assert_eq!(ran.result["source"], "shazam");
+
+    rig.on("recognize.start", |_method, args, slices| {
+        assert_eq!(args["source"], "system");
+        slices
+            .recognize_state
+            .set(serde_json::json!({ "phase": "no_match" }));
+        Ok(Value::Null)
+    });
+    let miss = rig.run("recognize_track", serde_json::json!({}));
+    assert!(miss.mark.ok);
+    assert_eq!(miss.result["matched"], false);
+    assert_eq!(miss.result["reason"], "no_match");
+
+    rig.on("recognize.start", |_method, _args, slices| {
+        slices.recognize_state.set(serde_json::json!({
+            "phase": "error",
+            "error_code": "permission_denied",
+            "error_message": "capture permission denied"
+        }));
+        Ok(Value::Null)
+    });
+    let denied = rig.run("recognize_track", serde_json::json!({}));
+    assert!(!denied.mark.ok);
+    assert_eq!(denied.result["reason"], "permission_denied");
+
+    let bad = rig.run("recognize_track", serde_json::json!({ "source": "tape" }));
+    assert!(!bad.mark.ok);
+    assert_eq!(bad.result["reason"], "bad_args:source");
 }

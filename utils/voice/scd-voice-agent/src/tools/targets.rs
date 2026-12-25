@@ -38,7 +38,7 @@ pub const TOOL_TARGETS: [&str; 37] = [
     "rooms.set_public",
 ];
 
-pub const EXTRA_TOOL_TARGETS: [&str; 22] = [
+pub const EXTRA_TOOL_TARGETS: [&str; 24] = [
     "library.action_history_clear",
     "library.action_history_refresh",
     "lyrics_align.start",
@@ -47,6 +47,8 @@ pub const EXTRA_TOOL_TARGETS: [&str; 22] = [
     "miniplayer.set_click_through",
     "miniplayer.set_mode",
     "news.refresh",
+    "recognize.start",
+    "recognize.stop",
     "rooms.share_text",
     "settings.desktop_patch",
     "settings.desktop_set_layout",

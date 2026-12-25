@@ -10,7 +10,14 @@ pub(crate) fn settings_url(page: SettingsPage) -> &'static str {
         SettingsPage::Microphone => {
             "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
         }
+        SettingsPage::AudioCapture => {
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture"
+        }
     }
+}
+
+pub(crate) fn audio_capture_fallback_url() -> &'static str {
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
 }
 
 pub(crate) fn open_url_command(url: &str) -> Command {
@@ -80,6 +87,16 @@ mod tests {
         let prefs_cmd = open_url_command(prefs_url);
         assert_eq!(prefs_cmd.get_program(), "open");
         assert_eq!(args(&prefs_cmd), [prefs_url]);
+
+        let capture_url = settings_url(SettingsPage::AudioCapture);
+        assert_eq!(
+            capture_url,
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture"
+        );
+        assert_eq!(
+            audio_capture_fallback_url(),
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
+        );
 
         let reveal_cmd = reveal_command(Path::new("/Users/me/Logs/my log.txt"));
         assert_eq!(reveal_cmd.get_program(), "open");

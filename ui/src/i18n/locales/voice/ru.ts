@@ -104,4 +104,5 @@ export const voiceRu = {
   vxToolOpenDiscoverCharts: 'Топ-чарты',
   vxToolOpenTagShop: 'Магазин тегов',
   vxToolActionHistory: 'История действий',
+  vxToolRecognizeTrack: 'Узнать трек',
 } as const;

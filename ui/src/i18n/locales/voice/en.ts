@@ -104,4 +104,5 @@ export const voiceEn = {
   vxToolOpenDiscoverCharts: 'Top charts',
   vxToolOpenTagShop: 'Tag shop',
   vxToolActionHistory: 'Action history',
+  vxToolRecognizeTrack: 'Identify track',
 } as const;

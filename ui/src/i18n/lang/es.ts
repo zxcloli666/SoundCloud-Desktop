@@ -18,6 +18,7 @@ import { offlineEs } from '../locales/offline/es';
 import { peopleEs } from '../locales/people/es';
 import { queueEs } from '../locales/queue/es';
 import { recapEs } from '../locales/recap/es';
+import { recognizeEs } from '../locales/recognize/es';
 import { searchEs } from '../locales/search/es';
 import { settingsAppearanceEs } from '../locales/settings/appearance/es';
 import { settingsCoreEs } from '../locales/settings/core/es';
@@ -69,6 +70,7 @@ const es: Messages = {
   ...chatBackdropEs,
   ...chatRoomEs,
   ...recapEs,
+  ...recognizeEs,
 };
 
 export default es;

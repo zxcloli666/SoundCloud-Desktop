@@ -35,6 +35,9 @@ pub enum ReplyKey {
     PlaySimilar,
     NowPlaying,
     NothingPlaying,
+    RecognizeMatched,
+    RecognizeNoMatch,
+    RecognizeUnavailable,
     Undo,
     NothingToUndo,
     Help,
@@ -48,7 +51,7 @@ pub enum ReplyKey {
 }
 
 #[cfg(test)]
-pub const ALL: [ReplyKey; 40] = [
+pub const ALL: [ReplyKey; 43] = [
     ReplyKey::PlayArtist,
     ReplyKey::PlayTrack,
     ReplyKey::PlayAlbum,
@@ -79,6 +82,9 @@ pub const ALL: [ReplyKey; 40] = [
     ReplyKey::PlaySimilar,
     ReplyKey::NowPlaying,
     ReplyKey::NothingPlaying,
+    ReplyKey::RecognizeMatched,
+    ReplyKey::RecognizeNoMatch,
+    ReplyKey::RecognizeUnavailable,
     ReplyKey::Undo,
     ReplyKey::NothingToUndo,
     ReplyKey::Help,

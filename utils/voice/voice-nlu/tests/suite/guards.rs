@@ -575,3 +575,19 @@ fn a_volume_word_with_a_verb_of_making_asks_the_player_even_beside_a_verb_of_spe
         "говорите потише пожалуйста",
     ]);
 }
+
+#[test]
+fn recognize_phrases_map_to_recognize_and_keep_now_playing() {
+    acts(&[
+        ("шазам", "recognize"),
+        ("шазамни", "recognize"),
+        ("узнай трек", "recognize"),
+        ("распознай трек", "recognize"),
+        ("определи песню", "recognize"),
+        ("shazam", "recognize"),
+        ("identify track", "recognize"),
+        ("recognize track", "recognize"),
+        ("что сейчас играет", "now_playing"),
+        ("what song is this", "now_playing"),
+    ]);
+}
