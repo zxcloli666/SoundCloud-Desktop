@@ -98,6 +98,7 @@ pub fn bind(app: &App, slices: LyricsSlices) -> AbortHandle {
                             || k == "ui.player_track"
                             || k == "ui.track_hero"
                             || k.starts_with("track:")
+                            || k.starts_with("local_track:")
                     }),
                 };
             if hit {

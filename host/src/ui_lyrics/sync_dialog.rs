@@ -1,6 +1,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
-use sc_app::{App, Slice, Store};
+use sc_app::{App, Slice};
+use sc_player::Player;
 use scd_lyrics_align::LyricsAlignHandle;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -101,7 +102,7 @@ fn refresh_locked(g: &mut Inner, app: &App) {
         push_locked(g, app);
         return;
     };
-    let (title, artist) = read_track_meta(app.store(), urn);
+    let (title, artist) = read_track_meta(app, urn);
     g.view.title = title;
     g.view.artist = artist;
     g.view.pending_start_after_download = app
@@ -121,7 +122,8 @@ fn push_locked(g: &Inner, app: &App) {
     }
 }
 
-fn read_track_meta(store: &Store, urn: &str) -> (Option<String>, Option<String>) {
+fn read_track_meta(app: &App, urn: &str) -> (Option<String>, Option<String>) {
+    let store = app.store();
     if let Some(slice) = store.get("ui.player_track")
         && slice.value.get("urn").and_then(Value::as_str) == Some(urn)
     {
@@ -142,14 +144,57 @@ fn read_track_meta(store: &Store, urn: &str) -> (Option<String>, Option<String>)
     }
     let key = format!("track:{urn}");
     if let Some(slice) = store.get(&key) {
-        let title = non_empty(slice.value.get("title").and_then(Value::as_str));
+        let title = non_empty(
+            slice
+                .value
+                .pointer("/display/title")
+                .and_then(Value::as_str),
+        )
+        .or_else(|| non_empty(slice.value.get("title").and_then(Value::as_str)));
         let artist = non_empty(
             slice
                 .value
-                .pointer("/user/username")
+                .pointer("/display/artist_line")
                 .and_then(Value::as_str),
+        )
+        .or_else(|| {
+            non_empty(
+                slice
+                    .value
+                    .pointer("/user/username")
+                    .and_then(Value::as_str),
+            )
+        });
+        if title.is_some() || artist.is_some() {
+            return (title, artist);
+        }
+    }
+    let local_key = format!("local_track:{urn}");
+    if let Some(slice) = store.get(&local_key) {
+        let title = non_empty(slice.value.pointer("/track/title").and_then(Value::as_str))
+            .or_else(|| non_empty(slice.value.get("file_name").and_then(Value::as_str)));
+        let artist = non_empty(slice.value.get("artist").and_then(Value::as_str)).or_else(|| {
+            non_empty(
+                slice
+                    .value
+                    .pointer("/track/user/username")
+                    .and_then(Value::as_str),
+            )
+        });
+        if title.is_some() || artist.is_some() {
+            return (title, artist);
+        }
+    }
+    let player = app.state::<Player>();
+    if let Some(track) = player
+        .current()
+        .filter(|t| t.urn == urn)
+        .or_else(|| player.tracks().into_iter().find(|t| t.urn == urn))
+    {
+        return (
+            non_empty(Some(track.title.as_str())),
+            non_empty(Some(track.user.username.as_str())),
         );
-        return (title, artist);
     }
     (None, None)
 }
