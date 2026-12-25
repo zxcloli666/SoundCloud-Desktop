@@ -59,6 +59,14 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
     void rpc('ui.library_play_track', { source, urn: item.urn }).catch(() => {});
   }, [source, item.urn]);
 
+  const onMouseEnter = useCallback(() => {
+    void rpc('ui.hover_track', { urn: item.urn, preview: false, hard: false }).catch(() => {});
+  }, [item.urn]);
+
+  const onMouseLeave = useCallback(() => {
+    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
+  }, []);
+
   const onPlayNext = useCallback(
     (e?: MouseEvent) => {
       e?.stopPropagation();
@@ -146,6 +154,8 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDrop={onDrop}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
         onContextMenu={onContextMenu}
         className={rowCls}
       >

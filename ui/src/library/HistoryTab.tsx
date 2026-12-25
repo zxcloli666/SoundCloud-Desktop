@@ -78,11 +78,23 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
     }).catch(() => {});
   }, [item.id, item.track_urn]);
 
+  const onMouseEnter = useCallback(() => {
+    void rpc('ui.hover_track', { urn: item.track_urn, preview: false, hard: false }).catch(
+      () => {},
+    );
+  }, [item.track_urn]);
+
+  const onMouseLeave = useCallback(() => {
+    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
+  }, []);
+
   return (
     <div
       data-ui="track-row"
       data-picked={select['data-picked']}
       onClickCapture={select.onClickCapture}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       onContextMenu={(e) =>
         openTrackMenu(e, { urn: item.track_urn, surface: 'library', selectionKey })
       }

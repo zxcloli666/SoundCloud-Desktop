@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, usePageVisible, useSlice } from '../core';
+import type { PlaybackQuality, Track } from '../core/gen/rpc';
+import * as store from '../core/store';
+
+function cachedStorageQuality(urn: string): PlaybackQuality | null {
+  const track = store.get(`track:${urn}`) as Track | undefined;
+  const stored = track?._scd_meta?.storage_quality;
+  return stored === 'sq' || stored === 'hq' || stored === 'uq' ? stored : null;
+}
 
 export type PreviewTarget = {
   urn: string;
@@ -68,7 +76,7 @@ export function useRecapAudio(
         fade_in_ms: 380,
         crossfade_ms: 380,
         duration_ms: target.durationMs ?? null,
-        storage_quality: null,
+        storage_quality: cachedStorageQuality(target.urn),
         quality: null,
       }).catch(() => {});
 

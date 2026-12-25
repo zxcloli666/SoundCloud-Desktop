@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
+import type { PlaybackQuality, StorageQuality } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openTrackMenu } from '../menu';
 import { setPendingMomentStart } from '../moments';
@@ -9,6 +10,10 @@ import './MomentsShelf.css';
 
 const FAN_TILTS = [-7, -3.5, 0, 3.5, 7];
 const EMPTY_URNS: string[] = [];
+
+function toPlaybackQuality(stored?: StorageQuality | null): PlaybackQuality | null {
+  return stored === 'sq' || stored === 'hq' || stored === 'uq' ? stored : null;
+}
 
 const FanTile = memo(function FanTile({ urn, tilt }: { urn: string; tilt: number }) {
   const track = useSlice(`track:${urn}`, (tr) => tr);
@@ -25,8 +30,8 @@ const FanTile = memo(function FanTile({ urn, tilt }: { urn: string; tilt: number
       end_ms: track.highlight ? track.highlight.start_ms + track.highlight.length_ms : null,
       fade_in_ms: 250,
       crossfade_ms: 200,
-      duration_ms: track.duration,
-      storage_quality: null,
+      duration_ms: track.full_duration ?? track.duration,
+      storage_quality: toPlaybackQuality(track._scd_meta?.storage_quality),
       quality: null,
     }).catch(() => {});
   }, [track, urn]);
