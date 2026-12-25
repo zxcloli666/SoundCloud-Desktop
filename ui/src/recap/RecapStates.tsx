@@ -1,5 +1,5 @@
-import { memo, useEffect, useState } from 'react';
-import { rpc, usePageVisible } from '../core';
+import { memo, useEffect, useRef, useState } from 'react';
+import { rpc, useVisibleInterval } from '../core';
 import type { RecapWindowStatus } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
 import { navigate } from '../router';
@@ -23,13 +23,13 @@ function formatRemaining(ms: number, lang: string): string {
   if (days > 0) {
     const h = hours.toString().padStart(2, '0');
     const m = mins.toString().padStart(2, '0');
-    if (lang === 'ru') return `${days} д ${h} ч ${m} м`;
-    if (lang === 'uk') return `${days} д ${h} год ${m} хв`;
+    if (lang === 'ru') return `${days} Рґ ${h} С‡ ${m} Рј`;
+    if (lang === 'uk') return `${days} Рґ ${h} РіРѕРґ ${m} С…РІ`;
     if (lang === 'de') return `${days} T. ${h} Std. ${m} Min.`;
-    if (lang === 'ar') return `${days} ي ${h} س ${m} د`;
+    if (lang === 'ar') return `${days} ЩЉ ${h} Ші ${m} ШЇ`;
     if (lang === 'fr') return `${days} j ${h} h ${m} min`;
     if (lang === 'tr') return `${days} g ${h} sa ${m} dk`;
-    if (lang === 'ko') return `${days}일 ${h}시간 ${m}분`;
+    if (lang === 'ko') return `${days}мќј ${h}м‹њк°„ ${m}л¶„`;
     return `${days}d ${h}h ${m}m`;
   }
   return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs
@@ -44,32 +44,34 @@ export const ClosedWindowPoster = memo(function ClosedWindowPoster({
 }) {
   const t = useT();
   const lang = useLang();
-  const visible = usePageVisible();
+
   const serverMs = windowStatus ? Date.parse(windowStatus.server_time) : Number.NaN;
   const opensMs = windowStatus ? Date.parse(windowStatus.opens_at) : Number.NaN;
   const initialLeft =
     !Number.isNaN(serverMs) && !Number.isNaN(opensMs) ? Math.max(0, opensMs - serverMs) : null;
-  const [elapsedMs, setElapsedMs] = useState(0);
-
+  const [remaining, setRemaining] = useState(initialLeft);
+  const deadline = useRef<number | null>(null);
   useEffect(() => {
-    setElapsedMs(0);
-    if (!visible || initialLeft === null || initialLeft <= 0) return;
-    const started = performance.now();
-    const id = window.setInterval(() => {
-      const next = Math.max(0, performance.now() - started);
-      setElapsedMs(next);
-      if (next >= initialLeft) {
-        window.clearInterval(id);
+    deadline.current = initialLeft !== null && initialLeft > 0 ? Date.now() + initialLeft : null;
+    setRemaining(initialLeft);
+  }, [initialLeft]);
+  useVisibleInterval(
+    remaining !== null && remaining > 0,
+    () => {
+      if (deadline.current === null) return;
+      const left = Math.max(0, deadline.current - Date.now());
+      setRemaining(left);
+      if (left === 0) {
+        deadline.current = null;
         void rpc('recap.status', null).catch(() => {});
       }
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [initialLeft, visible]);
+    },
+    1000,
+  );
 
   const targetYear = !Number.isNaN(opensMs)
     ? new Date(opensMs).getUTCFullYear()
     : new Date().getUTCFullYear();
-  const remaining = initialLeft !== null ? Math.max(0, initialLeft - elapsedMs) : null;
 
   return (
     <div className="rc-state-card" data-ui="recap-closed">

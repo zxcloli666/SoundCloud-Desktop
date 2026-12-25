@@ -116,6 +116,7 @@ export const settingsCoreKo = {
   stLayoutHome: '홈',
   stLayoutPlayer: '플레이어',
   stLayoutDeck: '홈',
+  stMiniEnabled: '미니 플레이어 열기 허용',
   stMiniPlayer: '미니 플레이어',
   stMiniOpacity: '배경 불투명도',
   stMiniSolid: '단색, 테두리 없음',

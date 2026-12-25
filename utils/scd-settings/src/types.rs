@@ -72,6 +72,8 @@ pub struct DesktopSettings {
     pub startup_page: StartupPage,
     #[serde(alias = "closeAction")]
     pub close_action: CloseAction,
+    pub keep_webview: bool,
+    pub disable_mini_player: bool,
     #[serde(alias = "uiScale")]
     pub ui_scale: u16,
     #[serde(alias = "miniPlayerOpacity")]
@@ -174,6 +176,8 @@ impl Default for DesktopSettings {
             sidebar_collapsed: false,
             startup_page: StartupPage::Home,
             close_action: CloseAction::Tray,
+            keep_webview: false,
+            disable_mini_player: false,
             ui_scale: DEFAULT_UI_SCALE,
             mini_player_opacity: None,
             mini_player_solid: false,

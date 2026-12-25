@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { bindShelfWheel } from './chipStrip';
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
 import './Shelf.css';
 
@@ -114,6 +115,7 @@ export function Shelf<T>({
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
+    const unbind = bindShelfWheel(el);
     let raf = 0;
     const onScroll = () => {
       syncEdges();
@@ -139,6 +141,7 @@ export function Shelf<T>({
     ro.observe(el);
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      unbind();
       ro.disconnect();
       el.removeEventListener('scroll', onScroll);
       if (raf !== 0) cancelAnimationFrame(raf);

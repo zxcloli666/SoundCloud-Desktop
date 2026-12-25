@@ -34,7 +34,19 @@ pub struct OpenPlaylistPickerArgs {
 }
 
 #[derive(Clone)]
-struct PlaylistPickerEvent(Event<OpenPlaylistPickerArgs>);
+pub(crate) struct PlaylistPickerEvent(Event<OpenPlaylistPickerArgs>, TrayHandle);
+
+impl PlaylistPickerEvent {
+    pub(crate) fn open(&self, urn: &str) {
+        let urn = urn.trim();
+        if !urn.is_empty() {
+            self.0.emit(&OpenPlaylistPickerArgs {
+                urn: urn.to_owned(),
+            });
+            self.1.show_window();
+        }
+    }
+}
 
 #[allow(clippy::too_many_arguments)]
 pub fn register(
@@ -110,7 +122,7 @@ pub fn register(
     });
 
     let picker_event = app.event::<OpenPlaylistPickerArgs>(OPEN_PLAYLIST_PICKER_EVENT);
-    app.provide(PlaylistPickerEvent(picker_event));
+    app.provide(PlaylistPickerEvent(picker_event, handle.clone()));
     app.method("ui.open_playlist_picker", open_playlist_picker);
 
     let initial_dark = look_is_dark(&store);
@@ -173,16 +185,7 @@ pub fn register(
 }
 
 pub(crate) fn trigger_playlist_picker(app: &App, urn: &str) {
-    let urn = urn.trim();
-    if urn.is_empty() {
-        return;
-    }
-    app.state::<PlaylistPickerEvent>()
-        .0
-        .emit(&OpenPlaylistPickerArgs {
-            urn: urn.to_owned(),
-        });
-    app.state::<TrayHandle>().show_window();
+    app.state::<PlaylistPickerEvent>().open(urn);
 }
 
 async fn open_playlist_picker(app: App, args: OpenPlaylistPickerArgs) -> Result<(), RpcError> {

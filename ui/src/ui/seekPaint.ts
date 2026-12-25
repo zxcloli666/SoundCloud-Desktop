@@ -247,3 +247,35 @@ export function abLoopStyle(abLoop: AbLoop | null, durationSec: number): CSSProp
     )}%`,
   };
 }
+
+export function createSeekRefs() {
+  return {
+    root: null as HTMLDivElement | null,
+    track: null as HTMLDivElement | null,
+    bars: null as HTMLDivElement | null,
+    playhead: null as HTMLDivElement | null,
+    fill: null as HTMLDivElement | null,
+    cur: null as HTMLSpanElement | null,
+    dur: null as HTMLButtonElement | null,
+    needle: null as HTMLDivElement | null,
+    tip: null as HTMLDivElement | null,
+    tipTime: null as HTMLSpanElement | null,
+    tipDelta: null as HTMLSpanElement | null,
+  };
+}
+
+export function seekTargets(r: ReturnType<typeof createSeekRefs>): SeekPaintTargets {
+  return {
+    rootEl: r.root,
+    trackEl: r.track,
+    barsEl: r.bars,
+    playheadEl: r.playhead,
+    fillEl: r.fill,
+    curEl: r.cur,
+    durEl: r.dur,
+    needleEl: r.needle,
+    tipEl: r.tip,
+    tipTimeEl: r.tipTime,
+    tipDeltaEl: r.tipDelta,
+  };
+}

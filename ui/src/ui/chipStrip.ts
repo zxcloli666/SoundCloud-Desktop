@@ -19,6 +19,19 @@ export function revealChip(row: HTMLElement | null, smooth: boolean): void {
   row.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'instant' });
 }
 
+export function bindShelfWheel(row: HTMLElement, wheelTarget = row) {
+  function onWheel(event: WheelEvent) {
+    if (event.ctrlKey || event.defaultPrevented || Math.abs(event.deltaY) <= Math.abs(event.deltaX))
+      return;
+    if (row.scrollWidth <= row.clientWidth) return;
+    event.preventDefault();
+    const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? row.clientWidth : 1;
+    row.scrollLeft += event.deltaY * scale;
+  }
+  wheelTarget.addEventListener('wheel', onWheel, { passive: false });
+  return () => wheelTarget.removeEventListener('wheel', onWheel);
+}
+
 export function useChipScroller(
   ref: RefObject<HTMLElement | null>,
   active = true,
@@ -29,25 +42,18 @@ export function useChipScroller(
     const row = ref.current;
     if (!row) return;
     const wheelTarget = wheelRef?.current ?? row;
-    const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      if (row.scrollWidth <= row.clientWidth) return;
-      event.preventDefault();
-      row.scrollLeft += event.deltaY;
-      markChipEdges(row);
-    };
+    const unbind = bindShelfWheel(row, wheelTarget);
     const onScroll = () => markChipEdges(row);
     const resizeObserver = new ResizeObserver(onScroll);
     resizeObserver.observe(row);
     const mutationObserver = new MutationObserver(onScroll);
     mutationObserver.observe(row, { childList: true, subtree: true });
     markChipEdges(row);
-    wheelTarget.addEventListener('wheel', onWheel, { passive: false });
     row.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       resizeObserver.disconnect();
       mutationObserver.disconnect();
-      wheelTarget.removeEventListener('wheel', onWheel);
+      unbind();
       row.removeEventListener('scroll', onScroll);
     };
   }, [ref, wheelRef, active]);

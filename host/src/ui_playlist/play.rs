@@ -1,7 +1,6 @@
 use std::time::Duration;
 
 use sc_app::App;
-use sc_cache::Cache;
 use sc_library::{Library, ListKey};
 use sc_player::Player;
 use sc_rpc::RpcError;
@@ -11,7 +10,7 @@ use super::args::{PlaylistHoverArgs, PlaylistPlayAllArgs, PlaylistPlayTrackArgs,
 use super::build_hero::read_playlist;
 use super::build_tracks::{raw_track_urns, visible_track_urns};
 use super::controller::PlaylistController;
-use crate::ui_collection::save::preload_hover_track;
+use crate::ui_collection::bulk::schedule_hover;
 use crate::ui_library::layout::read_list;
 
 const HOVER_DELAY: Duration = Duration::from_millis(120);
@@ -61,19 +60,7 @@ pub async fn play_track(app: App, args: PlaylistPlayTrackArgs) -> Result<bool, R
 
 pub async fn hover(app: App, args: PlaylistHoverArgs) -> Result<(), RpcError> {
     let controller = app.state::<PlaylistController>().clone();
-    let Some(urn) = args.urn.filter(|u| !u.trim().is_empty()) else {
-        controller.set_hover_task(None);
-        return Ok(());
-    };
-    let app_bg = app.clone();
-    let task = app
-        .runtime()
-        .spawn(async move {
-            tokio::time::sleep(HOVER_DELAY).await;
-            preload_hover_track(app_bg.state::<Cache>(), app_bg.store(), &urn);
-        })
-        .abort_handle();
-    controller.set_hover_task(Some(task));
+    controller.set_hover_task(schedule_hover(&app, args.urn, HOVER_DELAY));
     Ok(())
 }
 

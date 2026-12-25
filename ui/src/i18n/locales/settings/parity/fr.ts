@@ -28,6 +28,7 @@ export const settingsParityFr: Record<keyof typeof settingsParityEn, string> = {
   stUiScaleToast: 'Échelle : {value}%',
   stCloseTrayHint: 'Fermer masque la fenêtre dans la barre système pendant que la musique continue',
   stCloseQuitHint: 'Fermer quitte complètement l’application',
+  stKeepWebview: 'Garder l’interface en mémoire en arrière-plan',
   stCloseNoTray:
     'La barre système est indisponible, fermer la fenêtre quitte donc toujours l’application',
   closePromptTitle: 'Fermer SoundCloud Desktop ?',

@@ -92,18 +92,18 @@
   transform: translateZ(0);
   background:
     radial-gradient(
-      75% 65% at 0% 0%,
+      68% 84% at 12% -12%,
       color-mix(in srgb, var(--cover-a) 26%, transparent) 0%,
       transparent 72%
     ),
     radial-gradient(
-      60% 55% at 100% 6%,
-      color-mix(in srgb, var(--cover-b) 18%, transparent) 0%,
+      64% 76% at 96% 28%,
+      color-mix(in srgb, var(--cover-b) 21%, transparent) 0%,
       transparent 70%
     ),
     radial-gradient(
-      90% 60% at 50% 108%,
-      color-mix(in srgb, var(--cover-a) 16%, transparent) 0%,
+      72% 48% at 34% 114%,
+      color-mix(in srgb, var(--cover-a) 12%, transparent) 0%,
       transparent 70%
     ),
     linear-gradient(

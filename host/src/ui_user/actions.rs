@@ -1,7 +1,6 @@
 use std::time::Duration;
 
 use sc_app::App;
-use sc_cache::Cache;
 use sc_library::{BLOCKED_KEY, BlockKind, BlockedArtist, Library, ListKey};
 use sc_player::Player;
 use sc_rpc::RpcError;
@@ -16,8 +15,8 @@ use super::build_tabs::active_list_key;
 use super::controller::UserController;
 use super::types::UserTabId;
 use super::watch::Dirty;
+use crate::ui_collection::bulk::schedule_hover;
 use crate::ui_collection::helpers::{current_track_urn, non_empty};
-use crate::ui_collection::save::preload_hover_track;
 use crate::ui_library::layout::{AuthSnap, read_list, read_slice};
 use crate::ui_shell::{ToastTone, push_toast};
 
@@ -274,18 +273,6 @@ pub async fn play_playlist(app: App, args: UserPlayPlaylistArgs) -> Result<bool,
 
 pub async fn hover(app: App, args: UserHoverArgs) -> Result<(), RpcError> {
     let controller = app.state::<UserController>().clone();
-    let Some(urn) = args.urn.filter(|u| !u.trim().is_empty()) else {
-        controller.set_hover_task(None);
-        return Ok(());
-    };
-    let app_clone = app.clone();
-    let task = app
-        .runtime()
-        .spawn(async move {
-            tokio::time::sleep(Duration::from_millis(150)).await;
-            preload_hover_track(app_clone.state::<Cache>(), app_clone.store(), &urn);
-        })
-        .abort_handle();
-    controller.set_hover_task(Some(task));
+    controller.set_hover_task(schedule_hover(&app, args.urn, Duration::from_millis(150)));
     Ok(())
 }

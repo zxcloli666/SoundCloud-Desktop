@@ -48,8 +48,6 @@ export type CollectionTrackRowProps = {
   onPlay: (index: number) => void;
   onHover?: (urn: string | null) => void;
   onRemove?: (urn: string) => void;
-  onDragStartIndex?: (index: number) => void;
-  onDropAtIndex?: (targetIndex: number) => void;
 };
 
 export function sameCollectionTrack(a: TrackRowItem, b: TrackRowItem): boolean {

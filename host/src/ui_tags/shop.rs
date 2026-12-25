@@ -7,7 +7,7 @@ use sc_rpc::RpcError;
 use serde::Serialize;
 
 use super::shop_types::CustomTagSubmitArgs;
-use super::{TagsSlices, UserTagView, normalize_user_id, read_tags_view};
+use super::{TagsSlices, UserTagView, normalize_user_id};
 
 pub(crate) fn register(builder: &mut Builder) {
     builder
@@ -87,11 +87,11 @@ async fn refresh_current_user_tag(app: &App) {
     else {
         return;
     };
-    let mut next = read_tags_view(app.store());
-    if let Some((_, tag)) = fetched.into_iter().next() {
-        next.tags.insert(id, tag);
-    } else {
-        next.tags.remove(&id);
-    }
-    slices.tags.set(next);
+    slices.tags.update(|next| {
+        if let Some((_, tag)) = fetched.into_iter().next() {
+            next.tags.insert(id, tag);
+        } else {
+            next.tags.remove(&id);
+        }
+    });
 }

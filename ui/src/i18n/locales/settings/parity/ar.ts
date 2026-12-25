@@ -25,6 +25,7 @@ export const settingsParityAr = {
   stUiScaleToast: 'المقياس: {value}%',
   stCloseTrayHint: 'الإغلاق يخفي النافذة في شريط النظام مع استمرار تشغيل الموسيقى',
   stCloseQuitHint: 'الإغلاق ينهي التطبيق بالكامل',
+  stKeepWebview: 'إبقاء الواجهة في الذاكرة عند التصغير',
   stCloseNoTray: 'شريط النظام غير متاح، لذا إغلاق النافذة ينهي التطبيق دائماً',
   closePromptTitle: 'إغلاق SoundCloud Desktop؟',
   closePromptDesc: 'استمر في التشغيل بشريط النظام أو أنهِ التطبيق.',

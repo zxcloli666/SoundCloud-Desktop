@@ -36,6 +36,11 @@ html[data-perf="light"] .ui-modal {
   animation: none;
 }
 
+.ui-modal__head,
+.ui-modal__foot {
+  flex: none;
+}
+
 .ui-modal__head {
   display: flex;
   align-items: center;

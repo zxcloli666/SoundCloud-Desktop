@@ -16,7 +16,7 @@ use super::build_hero::read_track;
 use super::controller::TrackController;
 use super::watch::Dirty;
 use crate::track_ask::track_ask;
-use crate::ui_collection::save::preload_hover_track;
+use crate::ui_collection::bulk::schedule_hover;
 
 const HOVER_DELAY: Duration = Duration::from_millis(120);
 
@@ -236,19 +236,7 @@ pub async fn play_related(app: App, args: TrackUrnArg) -> Result<bool, RpcError>
 
 pub async fn hover(app: App, args: TrackHoverArgs) -> Result<(), RpcError> {
     let controller = app.state::<TrackController>().clone();
-    let Some(urn) = args.urn.filter(|u| !u.trim().is_empty()) else {
-        controller.set_hover_task(None);
-        return Ok(());
-    };
-    let app_bg = app.clone();
-    let task = app
-        .runtime()
-        .spawn(async move {
-            tokio::time::sleep(HOVER_DELAY).await;
-            preload_hover_track(app_bg.state::<Cache>(), app_bg.store(), &urn);
-        })
-        .abort_handle();
-    controller.set_hover_task(Some(task));
+    controller.set_hover_task(schedule_hover(&app, args.urn, HOVER_DELAY));
     Ok(())
 }
 

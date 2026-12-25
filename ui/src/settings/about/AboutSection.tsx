@@ -127,6 +127,13 @@ const SupportAndMobileCards = memo(function SupportAndMobileCards() {
             onClick={() => openStar()}
           />
         </SettingsRow>
+        <SettingsRow title="GitHub">
+          <SettingsButton
+            icon={<OpenExternalIcon size={13} />}
+            label="SoundCloud Desktop"
+            onClick={() => void rpc('opener.open_url', { url: APP_LINKS.github }).catch(() => {})}
+          />
+        </SettingsRow>
         <SettingsRow title="Boosty" desc={t('stSupportDonateDesc')}>
           <SettingsButton
             icon={<OpenExternalIcon size={13} />}

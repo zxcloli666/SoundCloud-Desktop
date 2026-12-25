@@ -55,6 +55,7 @@ pub(super) struct State {
     pub(super) moments_index: usize,
     pub(super) wave_continued: bool,
     pub(super) played_moment: Option<String>,
+    pub(super) hover_task: Option<AbortHandle>,
     pub(super) moment_task: Option<AbortHandle>,
     pub(super) slices: Option<SearchSlices>,
 }
@@ -73,8 +74,17 @@ impl Default for State {
             moments_index: 0,
             wave_continued: false,
             played_moment: None,
+            hover_task: None,
             moment_task: None,
             slices: None,
+        }
+    }
+}
+
+impl State {
+    pub(super) fn cancel_hover(&mut self) {
+        if let Some(task) = self.hover_task.take() {
+            task.abort();
         }
     }
 }

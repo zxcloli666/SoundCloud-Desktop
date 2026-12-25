@@ -48,12 +48,14 @@ pub struct HomeSlices {
 #[derive(Default)]
 struct MountState {
     mounted: bool,
+    revision: u64,
     opened: HashSet<ListKey>,
 }
 
 #[derive(Clone)]
 struct HomeController {
     mount: Arc<Mutex<MountState>>,
+    opened: Arc<tokio::sync::Notify>,
 }
 
 impl HomeController {
@@ -64,6 +66,12 @@ impl HomeController {
 
     fn set_mounted(&self, mounted: bool, store: &Store, library: &Library, lyrics: &Lyrics) {
         let mut guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
+        if mounted != guard.mounted {
+            guard.revision = guard.revision.wrapping_add(1);
+        }
+        if mounted && !guard.mounted {
+            self.opened.notify_one();
+        }
         guard.mounted = mounted;
         sync_locked(&mut guard, store, library, lyrics);
     }
@@ -104,6 +112,7 @@ pub fn register(app: &mut Builder) -> HomeSlices {
     app.provide(slices.activity.clone());
     app.provide(HomeController {
         mount: Arc::new(Mutex::new(MountState::default())),
+        opened: Arc::default(),
     });
     app.method("ui.home_mount", home_mount);
     app.method("ui.home_play_wave", play::play_wave);
@@ -138,17 +147,14 @@ pub fn bind(app: &App, slices: HomeSlices) -> AbortHandle {
         let mut presence = activity::PresenceTracker::default();
         let mut tick = tokio::time::interval(std::time::Duration::from_secs(15));
         loop {
-            tick.tick().await;
-            activity::push_presence_if_changed(&api, &store, &player, &mut presence).await;
-            let mounted = activity_app
-                .state::<HomeController>()
-                .mount
-                .lock()
-                .map(|g| g.mounted)
-                .unwrap_or(false);
-            if mounted {
-                activity::refresh_live_activity(&activity_app, &activity_slice).await;
+            let home = activity_app.state::<HomeController>();
+            tokio::select! {
+                _ = tick.tick() => {
+                    activity::push_presence_if_changed(&api, &store, &player, &mut presence).await;
+                }
+                _ = home.opened.notified() => {}
             }
+            activity::refresh_live_activity(&activity_app, &activity_slice).await;
         }
     });
 
@@ -167,7 +173,11 @@ pub fn bind(app: &App, slices: HomeSlices) -> AbortHandle {
                         .set_if_changed(build_layout_view(&store))
                         .is_some()
                     {
+                        let previous = last_layout.authenticated;
                         last_layout = slices.layout.get();
+                        if last_layout.authenticated != previous {
+                            controller.opened.notify_one();
+                        }
                     }
                     controller.sync_opened(&store, &library, &lyrics);
                 }
@@ -228,13 +238,6 @@ async fn home_mount(app: App, args: HomeMountArgs) -> Result<(), RpcError> {
     let library = app.state::<Library>().clone();
     let lyrics = app.state::<Lyrics>().clone();
     controller.set_mounted(args.mounted, app.store(), &library, &lyrics);
-    if args.mounted {
-        let activity_app = app.clone();
-        let activity_slice = app.state::<Slice<HomeActivityView>>().clone();
-        app.runtime().spawn(async move {
-            activity::refresh_live_activity(&activity_app, &activity_slice).await;
-        });
-    }
     Ok(())
 }
 

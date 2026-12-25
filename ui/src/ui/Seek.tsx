@@ -1,4 +1,4 @@
-import { type CSSProperties, memo, type RefObject } from 'react';
+import { type CSSProperties, memo } from 'react';
 import type { AbLoop, PlayerClock } from '../core/gen/rpc';
 import { formatTime } from './clock';
 import { abLoopStyle } from './seekPaint';
@@ -10,7 +10,6 @@ export type SeekVariant = 'waveform' | 'bar';
 export type SeekProps = {
   variant?: SeekVariant;
   bars?: ReadonlyArray<number>;
-  barsRef?: RefObject<HTMLDivElement | null>;
   clock?: PlayerClock | undefined;
   liveClock?: boolean;
   playing?: boolean;
@@ -33,7 +32,6 @@ const FALLBACK_BARS = Array.from({ length: 52 }, () => 0.14);
 export const Seek = memo(function Seek({
   variant = 'waveform',
   bars,
-  barsRef,
   clock,
   liveClock = false,
   playing,
@@ -94,7 +92,6 @@ export const Seek = memo(function Seek({
         <div
           ref={(el) => {
             refs.current.bars = el;
-            if (barsRef) barsRef.current = el;
           }}
           className={loading ? 'ui-seek__bars is-loading' : 'ui-seek__bars'}
           data-ui="waveform"

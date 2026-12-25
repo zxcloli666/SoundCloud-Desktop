@@ -124,6 +124,8 @@ const NavButtons = memo(function NavButtons() {
 const MiniPlayerToggle = memo(function MiniPlayerToggle() {
   const t = useT();
   const open = useSlice('miniplayer.status', (s) => s?.open ?? false);
+  const disabled = useSlice('settings.desktop', (s) => s?.disable_mini_player ?? false);
+  if (disabled) return null;
   const label = t('miniPlayer');
 
   return (

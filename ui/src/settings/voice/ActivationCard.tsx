@@ -1,7 +1,6 @@
 import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../../core';
-import type { HotkeyAction } from '../../core/gen/rpc';
-import { type MessageKey, useT } from '../../i18n';
+import { useT } from '../../i18n';
 import {
   CloseIcon,
   type HotkeyChordInput,
@@ -12,25 +11,11 @@ import {
   superKeyName,
 } from '../../ui';
 import { VxEar, VxWand } from '../../voice/icons';
+import { ACTION_LABEL_MAP } from '../general/hotkeysActions';
 import { SettingsButton, SettingsCard, SettingsSegmented } from '../primitives';
 import { VoiceBlock } from './Block';
 import { HeadsetTester, WakeBlock } from './HeadsetAndWake';
 import { HandIcon, HeadsetIcon } from './voiceIcons';
-
-const ACTION_LABEL_MAP: Record<HotkeyAction, MessageKey> = {
-  play_pause: 'stHkPlayPause',
-  next: 'stHkNext',
-  prev: 'stHkPrev',
-  volume_up: 'stHkVolUp',
-  volume_down: 'stHkVolDown',
-  mute: 'stHkMute',
-  like: 'stHkLike',
-  seek_forward: 'stHkSeekFwd',
-  seek_back: 'stHkSeekBack',
-  mini_player_toggle: 'stHkMiniToggle',
-  mini_player_mode: 'stHkMiniMode',
-  mini_player_click_through: 'stHkMiniClickThrough',
-};
 
 export const ActivationCard = memo(function ActivationCard() {
   const t = useT();

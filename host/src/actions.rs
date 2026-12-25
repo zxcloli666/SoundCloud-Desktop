@@ -14,6 +14,7 @@ pub enum MediaAction {
     VolumeDown,
     Mute,
     Like,
+    Dislike,
     SeekForward,
     SeekBack,
 }
@@ -30,7 +31,7 @@ pub fn dispatch(action: MediaAction, player: &Player, library: &Library, runtime
             player.set_volume(f64::from(player.now().volume) - VOLUME_STEP);
         }
         MediaAction::Mute => player.toggle_mute(),
-        MediaAction::Like => {
+        MediaAction::Like | MediaAction::Dislike => {
             if let Some(track) = player.current()
                 && !sc_local::is_local_urn(&track.urn)
             {
@@ -38,12 +39,24 @@ pub fn dispatch(action: MediaAction, player: &Player, library: &Library, runtime
                 let urn = track.urn.clone();
                 let library = library.clone();
                 runtime.spawn(async move {
-                    library.like(&urn, !liked).await;
+                    if action == MediaAction::Dislike {
+                        toggle_dislike(&library, &urn).await;
+                    } else {
+                        library.like(&urn, !liked).await;
+                    }
                 });
             }
         }
         MediaAction::SeekForward => seek_by(player, SEEK_STEP_SECS),
         MediaAction::SeekBack => seek_by(player, -SEEK_STEP_SECS),
+    }
+}
+
+pub(crate) async fn toggle_dislike(library: &Library, urn: &str) {
+    if library.reaction(urn).disliked {
+        library.set_disliked(urn, false).await;
+    } else {
+        library.dislike(urn).await;
     }
 }
 

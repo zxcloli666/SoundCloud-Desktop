@@ -19,7 +19,7 @@ export const CoverTint = memo(function CoverTint() {
 
   const style = {
     ['--cover-a' as string]: tint.a ?? 'transparent',
-    ['--cover-b' as string]: tint.b ?? 'transparent',
+    ['--cover-b' as string]: tint.b ?? tint.a ?? 'transparent',
     opacity: tint.a ? 1 : 0,
   } as CSSProperties;
 

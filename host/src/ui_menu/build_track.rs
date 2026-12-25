@@ -60,6 +60,9 @@ pub(crate) fn build_track_menu(
         item("play_next", MenuIcon::ListStart, "menuPlayNext"),
         item("play_last", MenuIcon::ListEnd, "menuPlayLast"),
     ];
+    if online && remote {
+        queue_items.push(item("similar_wave", MenuIcon::Play, "trSimilarTitle"));
+    }
     if can_remove_from_queue(store, args) {
         let mut rm = item("remove_from_queue", MenuIcon::ListX, "menuRemoveFromQueue");
         rm.danger = true;

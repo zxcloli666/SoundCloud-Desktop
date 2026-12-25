@@ -21,7 +21,9 @@
 }
 
 .hs-tab {
-  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   height: 28px;
   padding: 0 12px;
   border: 0;
@@ -48,9 +50,7 @@
 }
 
 .hs-tab__count {
-  position: absolute;
-  right: -4px;
-  top: -5px;
+  flex: none;
   min-width: 15px;
   padding: 0 4px;
   border-radius: 999px;

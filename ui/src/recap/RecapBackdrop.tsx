@@ -1,5 +1,5 @@
 import { type CSSProperties, memo, useEffect, useRef } from 'react';
-import { usePageVisible } from '../core';
+import { startVisibleRaf, usePageVisible } from '../core';
 import type { DeckSceneMotion } from '../core/gen/rpc';
 import {
   type AmbientMatter,
@@ -138,12 +138,10 @@ export const RecapBackdrop = memo(function RecapBackdrop({
       rendererRef.current?.draw(phaseRef.current, stillReaction, 0.25, 0.92);
       return;
     }
-    let raf = 0;
     let last = performance.now();
     const minStep = RECAP_MOTION.frame_ms;
 
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
       const dt = now - last;
       if (dt < minStep) return;
       last = now;
@@ -158,8 +156,7 @@ export const RecapBackdrop = memo(function RecapBackdrop({
       rendererRef.current?.draw(phaseRef.current, stillReaction, 0.28, 0.94);
     };
 
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return startVisibleRaf(frame);
   }, [shouldRun]);
 
   const style = {

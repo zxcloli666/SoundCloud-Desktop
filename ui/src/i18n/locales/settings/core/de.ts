@@ -118,6 +118,7 @@ export const settingsCoreDe = {
   stLayoutHome: 'Start',
   stLayoutPlayer: 'Player',
   stLayoutDeck: 'Start',
+  stMiniEnabled: 'Öffnen des Mini-Players erlauben',
   stMiniPlayer: 'Mini-Player',
   stMiniOpacity: 'Hintergrund-Deckkraft',
   stMiniSolid: 'Deckend, ohne Rahmen',

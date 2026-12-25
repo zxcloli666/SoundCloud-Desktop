@@ -2,11 +2,12 @@ import {
   type KeyboardEvent,
   memo,
   type PointerEvent,
+  type RefObject,
   useCallback,
   useEffect,
   useRef,
-  type WheelEvent,
 } from 'react';
+import { bindSliderWheel } from './sliderWheel';
 import './Slider.css';
 
 export type SliderProps = {
@@ -26,6 +27,7 @@ export type SliderProps = {
   className?: string;
   formatTip?: ((value: number) => string) | null;
   onChange: (value: number) => void;
+  wheelTarget?: RefObject<HTMLElement | null>;
   onDoubleClick?: () => void;
 };
 
@@ -73,6 +75,7 @@ export const Slider = memo(function Slider({
   className,
   formatTip = defaultFormatTip,
   onChange,
+  wheelTarget,
   onDoubleClick,
 }: SliderProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -159,18 +162,20 @@ export const Slider = memo(function Slider({
     }
   };
 
-  const onWheel = (event: WheelEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    const delta = event.shiftKey ? step : step * 5;
-    const dir = event.deltaY < 0 || event.deltaX > 0 ? 1 : -1;
-    const stepped = Number(
-      (Math.round((currentRef.current + dir * delta) / step) * step).toFixed(6),
-    );
-    const next = clamp(stepped, min, max);
-    localWriteUntilRef.current = Date.now() + 250;
-    paint(next);
-    onChange(next);
-  };
+  useEffect(() => {
+    const slider = rootRef.current;
+    if (!slider) return;
+    return bindSliderWheel(slider, wheelTarget?.current, (steps) => {
+      const next = clamp(
+        Number(((Math.round(currentRef.current / step) + steps) * step).toFixed(6)),
+        min,
+        max,
+      );
+      localWriteUntilRef.current = Date.now() + 250;
+      paint(next);
+      onChange(next);
+    });
+  }, [wheelTarget, min, max, step, paint, onChange]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const key = event.key;
@@ -218,7 +223,6 @@ export const Slider = memo(function Slider({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onDoubleClick={onDoubleClick}
-      onWheel={onWheel}
       onKeyDown={onKeyDown}
     >
       <div className="ui-slider__track">

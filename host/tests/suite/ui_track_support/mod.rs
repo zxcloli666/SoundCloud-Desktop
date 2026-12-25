@@ -257,3 +257,26 @@ pub async fn wait_slice(
     .await;
     (*fixture.host.app().store().get(key).unwrap().value).clone()
 }
+
+pub async fn start_wave_from_menu(fixture: &common::Fixture, cookie: &str, seed: &str) {
+    fixture
+        .rpc(
+            cookie,
+            "ui.menu_open_track",
+            json!({ "urn": seed, "surface": "track", "x": 20, "y": 20 }),
+        )
+        .await;
+    wait_slice(fixture, "wave action", scd_host::UI_CONTEXT_MENU_KEY, |v| {
+        v["groups"].as_array().is_some_and(|groups| {
+            groups.iter().any(|g| {
+                g["items"]
+                    .as_array()
+                    .is_some_and(|items| items.iter().any(|i| i["id"] == "similar_wave"))
+            })
+        })
+    })
+    .await;
+    fixture
+        .rpc(cookie, "ui.menu_run", json!({ "id": "similar_wave" }))
+        .await;
+}

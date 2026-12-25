@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, sep as pathSep, relative } from 'node:path';
 import { after, before, test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -204,7 +204,7 @@ test('no raw img tags remain outside ui/src/chat and SafeImg', () => {
   const files = collectSourceFiles(srcRoot);
   const offenders = [];
   for (const file of files) {
-    const rel = relative(srcRoot, file);
+    const rel = relative(srcRoot, file).split(pathSep).join('/');
     if (rel.startsWith('chat/') || rel === 'ui/SafeImg.tsx') continue;
     const text = readFileSync(file, 'utf8');
     if (/<img\b/.test(text)) offenders.push(rel);

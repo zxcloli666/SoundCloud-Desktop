@@ -1,10 +1,11 @@
-import { memo, type ReactNode, useCallback, useRef } from 'react';
+import { memo, type ReactNode, useCallback, useLayoutEffect, useRef } from 'react';
 import type { CollectionTrackItem } from '../core/gen/rpc';
 import type { SelectionKey } from '../selection';
 import { TrackRowColumns } from './CollectionTrackParts';
 import { CollectionTrackRow } from './CollectionTrackRow';
 import { formatTime } from './clock';
 import { ClockIcon, ListMusicIcon, MusicNoteIcon } from './Icons';
+import { usePointerReorder } from './usePointerReorder';
 import { VirtualList } from './VirtualList';
 import './CollectionTrackList.css';
 
@@ -81,21 +82,11 @@ export const CollectionTrackList = memo(function CollectionTrackList({
   empty,
   footer,
 }: CollectionTrackListProps) {
-  const dragFromRef = useRef<number | null>(null);
-
-  const onDragStartIndex = useCallback((index: number) => {
-    dragFromRef.current = index;
-  }, []);
-
-  const onDropAtIndex = useCallback(
-    (targetIndex: number) => {
-      const from = dragFromRef.current;
-      dragFromRef.current = null;
-      if (from === null || from === targetIndex) return;
-      onMove?.(from, targetIndex);
-    },
-    [onMove],
-  );
+  const begin = usePointerReorder();
+  const current = useRef({ tracks, playlistUrn, reorderable });
+  useLayoutEffect(() => {
+    current.current = { tracks, playlistUrn, reorderable };
+  }, [tracks, playlistUrn, reorderable]);
 
   const getKey = useCallback((item: CollectionTrackItem) => item.key, []);
 
@@ -113,13 +104,9 @@ export const CollectionTrackList = memo(function CollectionTrackList({
         onPlay={onPlay}
         onHover={onHover}
         onRemove={onRemove}
-        onDragStartIndex={reorderable ? onDragStartIndex : undefined}
-        onDropAtIndex={reorderable ? onDropAtIndex : undefined}
       />
     ),
     [
-      onDragStartIndex,
-      onDropAtIndex,
       onHover,
       onPlay,
       onRemove,
@@ -132,8 +119,47 @@ export const CollectionTrackList = memo(function CollectionTrackList({
     ],
   );
 
+  function startMove(event: React.PointerEvent<HTMLElement>) {
+    if (!onMove || !reorderable) return;
+    if (!(event.target instanceof Element) || event.target.closest('button,a')) return;
+    const source = event.target.closest<HTMLElement>('[data-order-index]');
+    if (!source) return;
+    const from = Number(source.dataset.orderIndex);
+    const list = event.currentTarget;
+    const rowAt = (e: PointerEvent) => {
+      const row = document
+        .elementFromPoint(e.clientX, e.clientY)
+        ?.closest<HTMLElement>('[data-order-index]');
+      return row && list.contains(row) && source !== row ? row : null;
+    };
+    let highlight: HTMLElement | null = null;
+    begin(event, {
+      over(e) {
+        const row = rowAt(e);
+        if (row === highlight) return;
+        highlight?.removeAttribute('data-order-over');
+        highlight = row;
+        row?.setAttribute('data-order-over', '');
+      },
+      end(e) {
+        highlight?.removeAttribute('data-order-over');
+        const row = e && rowAt(e);
+        if (!row) return;
+        const to = Number(row.dataset.orderIndex);
+        const view = current.current;
+        if (
+          view.reorderable &&
+          view.playlistUrn === playlistUrn &&
+          view.tracks[from]?.key === tracks[from]?.key &&
+          view.tracks[to]?.key === tracks[to]?.key
+        )
+          onMove(from, to);
+      },
+    });
+  }
+
   return (
-    <section className="ui-clist">
+    <section className="ui-clist" onPointerDown={reorderable ? startMove : undefined}>
       <div className="ui-clist__head">
         <span className="ui-clist__title">
           <ListMusicIcon size={12} />

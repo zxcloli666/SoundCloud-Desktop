@@ -116,11 +116,14 @@ export const DeckCover = memo(function DeckCover() {
         data-ui="deck-cover"
         aria-label={info.title || t('lyrics')}
         onClick={() =>
-          void rpc('ui.lyrics_open_panel', { tab: null, right_panel_open: false }).catch(() => {})
+          void rpc('ui.lyrics_open_panel', { tab: 'lyrics', right_panel_open: true }).catch(
+            () => {},
+          )
         }
         className="dk-cover"
       >
         <SafeImg
+          key={src}
           src={src}
           alt=""
           draggable={false}

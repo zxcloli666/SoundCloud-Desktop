@@ -1,115 +1,20 @@
-import { type MouseEventHandler, memo, useCallback, useEffect, useMemo, useRef } from 'react';
-import { rpc, useConnectionStatus, usePageVisible, useSlice } from '../core';
-import type { AbLoop } from '../core/gen/rpc';
+import { type MouseEventHandler, memo } from 'react';
 import { useT } from '../i18n';
 import { PlayerTransportRow, PlayerZone } from '../player/PlayerZones';
+import { usePlaybackSeek } from '../player/usePlaybackSeek';
 import { Seek } from '../ui';
 import './DeckControls.css';
 
-const DECK_BARS = 84;
-
-type SeekTrack = {
-  urn: string | null;
-  isLocal: boolean;
-  durationSec: number;
-};
-
-type SeekPlayback = {
-  playing: boolean;
-  abLoop: AbLoop | null;
-};
-
-function sameTrack(a: SeekTrack, b: SeekTrack): boolean {
-  return a.urn === b.urn && a.isLocal === b.isLocal && a.durationSec === b.durationSec;
-}
-
-function sameAb(a: AbLoop | null, b: AbLoop | null): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  return a.a === b.a && (a.b ?? null) === (b.b ?? null);
-}
-
-function samePlayback(a: SeekPlayback, b: SeekPlayback): boolean {
-  return a.playing === b.playing && sameAb(a.abLoop, b.abLoop);
-}
-
-function fallbackBars(seedText: string): number[] {
-  let seed = 2166136261;
-  for (let i = 0; i < seedText.length; i += 1) {
-    seed ^= seedText.charCodeAt(i);
-    seed = Math.imul(seed, 16777619);
-  }
-  const bars: number[] = [];
-  for (let i = 0; i < DECK_BARS; i += 1) {
-    seed = Math.imul(seed ^ (seed >>> 15), 2246822519);
-    const wave = Math.sin((i / DECK_BARS) * Math.PI);
-    const jitter = ((seed >>> 0) % 1000) / 1000;
-    bars.push(0.18 + wave * 0.44 + jitter * 0.34);
-  }
-  return bars;
-}
-
 const DeckSeek = memo(function DeckSeek() {
   const t = useT();
-  const connection = useConnectionStatus();
-  const track = useSlice(
-    'ui.player_track',
-    (v): SeekTrack => ({
-      urn: v?.urn ?? null,
-      isLocal: v?.is_local ?? false,
-      durationSec: v && v.duration_ms > 0 ? v.duration_ms / 1000 : 0,
-    }),
-    sameTrack,
-  );
-  const playback = useSlice(
-    'player.now',
-    (n): SeekPlayback => ({
-      playing: n?.playing ?? false,
-      abLoop: n?.ab_loop ?? null,
-    }),
-    samePlayback,
-  );
-  const visible = usePageVisible();
-  const barsRef = useRef<HTMLDivElement | null>(null);
-  const loadedUrnRef = useRef<string | null>(null);
-  const fallback = useMemo(() => (track.urn ? fallbackBars(track.urn) : undefined), [track.urn]);
-
-  useEffect(() => {
-    const urn = track.urn;
-    if (!visible || !urn || track.isLocal || loadedUrnRef.current === urn) return;
-    let alive = true;
-    void rpc('waveform.bars', { urn, count: DECK_BARS })
-      .then((res) => {
-        if (!alive || !res || res.bars.length === 0) return;
-        loadedUrnRef.current = urn;
-        const container = barsRef.current;
-        if (!container) return;
-        const nodes = container.querySelectorAll<HTMLElement>('.ui-seek__bar');
-        const len = Math.min(nodes.length, res.bars.length);
-        for (let i = 0; i < len; i += 1) {
-          const h = res.bars[i] ?? 0.14;
-          const pct = Math.max(12, Math.min(100, Math.round(h * 100)));
-          const node = nodes[i];
-          if (node) node.style.height = `${pct}%`;
-        }
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [track.urn, track.isLocal, visible]);
-
-  const onSeek = useCallback((pos: number) => {
-    void rpc('player.seek', { pos }).catch(() => {});
-  }, []);
-  const disconnected = connection === 'disconnected';
+  const { track, playback, bars, onSeek, disconnected } = usePlaybackSeek(84);
 
   return (
     <div data-ui="deck-seek" className="dk-seek">
       <Seek
+        key={track.urn}
         variant="waveform"
-        bars={fallback}
-        barsRef={barsRef}
+        bars={bars}
         liveClock
         playing={playback.playing}
         durationSec={track.durationSec}

@@ -27,6 +27,7 @@ export const settingsParityRu: Record<keyof typeof settingsParityEn, string> = {
   stUiScaleToast: 'Масштаб: {value}%',
   stCloseTrayHint: 'При закрытии окно сворачивается в трей, а музыка продолжает играть',
   stCloseQuitHint: 'При закрытии приложение полностью завершает работу',
+  stKeepWebview: 'Оставлять интерфейс в памяти при сворачивании',
   stCloseNoTray: 'Системный трей недоступен, поэтому закрытие окна всегда завершает приложение',
   closePromptTitle: 'Закрыть SoundCloud Desktop?',
   closePromptDesc: 'Свернуть в системный трей или полностью выйти из приложения.',

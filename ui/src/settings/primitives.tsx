@@ -1,18 +1,10 @@
 import { memo, type ReactNode } from 'react';
-import { InfoCircleIcon, StarIcon, Switch } from '../ui';
+import { StarIcon, Switch } from '../ui';
+import { SettingsInfo } from './SettingsInfo';
 
 export type ButtonTone = 'default' | 'accent' | 'brand' | 'erase' | 'danger' | 'quiet';
 
-export const SettingsInfo = memo(function SettingsInfo({ text }: { text: ReactNode }) {
-  return (
-    <span data-ui="settings-info" tabIndex={0} className="set-info">
-      <InfoCircleIcon size={14} />
-      <span role="tooltip" className="set-tip">
-        {text}
-      </span>
-    </span>
-  );
-});
+export { SettingsInfo } from './SettingsInfo';
 
 export const SettingsRow = memo(function SettingsRow({
   title,

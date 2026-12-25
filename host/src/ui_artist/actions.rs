@@ -1,7 +1,6 @@
 use std::time::Duration;
 
 use sc_app::App;
-use sc_cache::Cache;
 use sc_library::{BLOCKED_KEY, BlockKind, BlockedArtist, Library, ListKey, TracksSort};
 use sc_player::Player;
 use sc_rpc::RpcError;
@@ -16,8 +15,8 @@ use super::build_tabs::is_on_artist_wave;
 use super::controller::ArtistController;
 use super::types::{ArtistTabId, ArtistTracksViewMode};
 use super::watch::Dirty;
+use crate::ui_collection::bulk::schedule_hover;
 use crate::ui_collection::helpers::{current_track_urn, non_empty, track_is_wanted};
-use crate::ui_collection::save::preload_hover_track;
 use crate::ui_library::layout::{read_list, read_slice};
 use crate::ui_shell::{ToastTone, push_toast};
 
@@ -344,18 +343,6 @@ pub async fn toggle_block(app: App, _: ()) -> Result<bool, RpcError> {
 
 pub async fn hover(app: App, args: ArtistHoverArgs) -> Result<(), RpcError> {
     let controller = app.state::<ArtistController>().clone();
-    let Some(urn) = args.urn.filter(|u| !u.trim().is_empty()) else {
-        controller.set_hover_task(None);
-        return Ok(());
-    };
-    let app_clone = app.clone();
-    let task = app
-        .runtime()
-        .spawn(async move {
-            tokio::time::sleep(Duration::from_millis(150)).await;
-            preload_hover_track(app_clone.state::<Cache>(), app_clone.store(), &urn);
-        })
-        .abort_handle();
-    controller.set_hover_task(Some(task));
+    controller.set_hover_task(schedule_hover(&app, args.urn, Duration::from_millis(150)));
     Ok(())
 }
