@@ -1456,5 +1456,34 @@
     "yerel model alani",
     "modeli yeniden indir",
     "lyrics sync model"
+  ],
+  "account.editProfile": [
+    "profili düzenle",
+    "avatar değiştir",
+    "profil fotoğrafı",
+    "kapak değiştir",
+    "banner değiştir",
+    "ad değiştir",
+    "kullanıcı adı",
+    "handle"
+  ],
+  "account.soundcloud": [
+    "soundcloud bağla",
+    "soundcloud hesabı bağla",
+    "site senkronizasyonu",
+    "bulut hesabı",
+    "kitaplık birleştir",
+    "parça yükleme",
+    "connect soundcloud"
+  ],
+  "account.providers": [
+    "giriş yöntemleri",
+    "discord bağla",
+    "telegram bağla",
+    "google bağla",
+    "apple bağla",
+    "yedek giriş",
+    "hızlı giriş",
+    "bağlantıyı kes"
   ]
 }

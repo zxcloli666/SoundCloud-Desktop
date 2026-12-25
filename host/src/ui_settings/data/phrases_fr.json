@@ -1609,5 +1609,31 @@
     "modele local paroles",
     "lyrics sync model",
     "liberer espace modele"
+  ],
+  "account.editProfile": [
+    "modifier le profil",
+    "changer avatar",
+    "photo de profil",
+    "changer la bannière",
+    "changer de nom",
+    "identifiant",
+    "handle"
+  ],
+  "account.soundcloud": [
+    "connecter soundcloud",
+    "lier soundcloud",
+    "synchronisation web",
+    "compte cloud",
+    "fusionner bibliothèque",
+    "mise en ligne"
+  ],
+  "account.providers": [
+    "méthodes de connexion",
+    "connecter discord",
+    "connecter telegram",
+    "connecter google",
+    "connecter apple",
+    "connexion rapide",
+    "dissocier compte"
   ]
 }

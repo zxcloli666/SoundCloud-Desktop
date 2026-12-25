@@ -146,6 +146,60 @@ fn settings_catalog_and_phrases_are_complete() {
 }
 
 #[tokio::test]
+async fn settings_search_finds_account_blocks() {
+    let fixture = common::start().await;
+    let app = fixture.host.app();
+
+    for (query, expected) in [
+        ("connect soundcloud", "account.soundcloud"),
+        ("discord", "account.providers"),
+        ("change banner", "account.editProfile"),
+    ] {
+        let res: SettingsSearchView = serde_json::from_value(
+            app.dispatch(
+                "ui.settings_search",
+                json!({ "query": query, "voice_visible": true }),
+            )
+            .await
+            .expect("search en account"),
+        )
+        .expect("parse en account");
+        assert!(
+            res.results.iter().any(|h| h.id == expected),
+            "en query '{query}' did not find {expected}: {:?}",
+            res.results.iter().map(|h| &h.id).collect::<Vec<_>>()
+        );
+    }
+
+    let _ = app
+        .dispatch("settings.patch", json!({ "language": "ru" }))
+        .await
+        .expect("switch to ru");
+
+    for (query, expected) in [
+        ("подключить soundcloud", "account.soundcloud"),
+        ("телеграм", "account.providers"),
+        ("сменить аватар", "account.editProfile"),
+        ("хэндл", "account.editProfile"),
+    ] {
+        let res: SettingsSearchView = serde_json::from_value(
+            app.dispatch(
+                "ui.settings_search",
+                json!({ "query": query, "voice_visible": true }),
+            )
+            .await
+            .expect("search ru account"),
+        )
+        .expect("parse ru account");
+        assert!(
+            res.results.iter().any(|h| h.id == expected),
+            "ru query '{query}' did not find {expected}: {:?}",
+            res.results.iter().map(|h| &h.id).collect::<Vec<_>>()
+        );
+    }
+}
+
+#[tokio::test]
 async fn settings_mount_storage_and_sound_shell() {
     let fixture = common::start().await;
     let app = fixture.host.app();

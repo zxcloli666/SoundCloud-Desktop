@@ -17,7 +17,9 @@ import { BrandMark } from './BrandMark';
 import { KeychainCard } from './KeychainCard';
 import { OfflineEntryCard } from './OfflineEntryCard';
 import { oauthErrorText } from './oauthError';
+import { PROVIDER_LABEL, type ProviderId } from './ProviderGlyphs';
 import { QrLinkSheet } from './QrLinkSheet';
+import { QuickLoginBar } from './QuickLoginBar';
 import './LoginPage.css';
 import './OfflineEntryCard.css';
 
@@ -64,6 +66,11 @@ const LoginBody = memo(function LoginBody({
   const browserFailed = useSlice('login.state', (s) => s?.browser_failed ?? false);
   const callbackSlow = useSlice('login.state', (s) => s?.callback_slow ?? false);
   const checking = useSlice('chat.status', (s) => s?.checking ?? false);
+  const provPhase = useSlice('login.provider', (p) => p?.phase ?? 'idle');
+  const provName = useSlice('login.provider', (p) => p?.provider ?? null);
+  const provUrl = useSlice('login.provider', (p) => p?.url ?? null);
+  const provErr = useSlice('login.provider', (p) => p?.error ?? null);
+  const provBrowserFailed = useSlice('login.provider', (p) => p?.browser_failed ?? false);
   const [copied, setCopied] = useState(false);
 
   const start = (plain = false) => {
@@ -73,10 +80,67 @@ const LoginBody = memo(function LoginBody({
   const retry = () => void rpc('login.retry').catch(() => {});
   const reopen = () => void rpc('login.reopen').catch(() => {});
   const cancel = () => void rpc('login.cancel').catch(() => {});
+  const reopenProv = () => void rpc('login.provider_reopen').catch(() => {});
+  const cancelProv = () => void rpc('login.provider_cancel').catch(() => {});
 
   const polling = phase === 'starting' || phase === 'waiting' || phase === 'stalled';
+  const provPolling = provPhase === 'starting' || provPhase === 'waiting';
   const errorText = phase === 'failed' && error ? oauthErrorText(error, t) : null;
   const idleAnim = perfMode !== 'light';
+
+  if (provPolling) {
+    const label = provName ? (PROVIDER_LABEL[provName as ProviderId] ?? provName) : '';
+    return (
+      <div className="au-poll">
+        <div className="au-poll__spin" />
+        <p className="au-poll__label">{t('auQuickWaiting', { provider: label })}</p>
+        {provBrowserFailed && <p className="au-poll__warn">{t('auBrowserFailed')}</p>}
+        {provUrl && (
+          <>
+            <button type="button" onClick={reopenProv} className="au-pill-btn">
+              <OpenExternalIcon size={12} />
+              {t('auReopenLink')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard?.writeText(provUrl);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              className="au-pill-btn"
+            >
+              {copied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
+              {copied ? t('auCopied') : t('auCopyLink')}
+            </button>
+          </>
+        )}
+        <button type="button" onClick={cancelProv} className="au-cancel">
+          {t('cancel')}
+        </button>
+      </div>
+    );
+  }
+
+  if (provPhase === 'failed' && provErr) {
+    return (
+      <div className="au-stack">
+        <div className="au-err-box">
+          <div className="au-err-box__ic">
+            <AlertCircleIcon size={20} />
+          </div>
+          <div>
+            <p className="au-err-box__title">{t('auErrFailedTitle')}</p>
+            <p className="au-err-box__desc">{provErr}</p>
+          </div>
+        </div>
+        <QuickLoginBar />
+        <button type="button" onClick={cancelProv} className="au-cancel">
+          {t('cancel')}
+        </button>
+      </div>
+    );
+  }
 
   const stepLabel = checking
     ? t('auChecking')
@@ -110,6 +174,7 @@ const LoginBody = memo(function LoginBody({
           <RefreshIcon size={15} />
           {t('auRetry')}
         </PrimaryButton>
+        <QuickLoginBar fallback />
         <OfflineEntryCard onClick={onOffline} />
       </div>
     );
@@ -157,15 +222,17 @@ const LoginBody = memo(function LoginBody({
         {t('auSignIn')}
         <ChevronRightIcon size={16} />
       </PrimaryButton>
+      <p className="au-cta__sub">{t('auScSyncSub')}</p>
+      <div className="au-sep">
+        <div className="au-sep__line" />
+        {t('auOrQuick')}
+        <div className="au-sep__line au-sep__line--r" />
+      </div>
+      <QuickLoginBar />
       <button type="button" onClick={onOpenQr} className="au-qr-btn">
         <SmartphoneIcon size={14} />
         {t('qrScan')}
       </button>
-      <div className="au-sep">
-        <div className="au-sep__line" />
-        {t('auOr')}
-        <div className="au-sep__line au-sep__line--r" />
-      </div>
       <OfflineEntryCard onClick={onOffline} />
     </div>
   );

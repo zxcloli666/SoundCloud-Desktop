@@ -1,0 +1,169 @@
+.pe-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pe-preview {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 0.5px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--ink) / 0.03);
+}
+
+.pe-banner {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  border: 0;
+  padding: 0;
+  display: block;
+  cursor: pointer;
+  background: linear-gradient(135deg, rgba(255, 85, 0, 0.22), rgb(var(--ink) / 0.06));
+  overflow: hidden;
+}
+
+.pe-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pe-banner__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.36);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.pe-banner:hover .pe-banner__overlay,
+.pe-banner:focus-visible .pe-banner__overlay {
+  opacity: 1;
+}
+
+.pe-banner__clear {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 0.5px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.pe-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0 14px 14px;
+  margin-top: -28px;
+  position: relative;
+}
+
+.pe-avatar-btn {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 999px;
+  border: 3px solid rgb(var(--surface));
+  background: rgb(var(--surface));
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pe-avatar-btn__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.48);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.pe-avatar-btn:hover .pe-avatar-btn__overlay,
+.pe-avatar-btn:focus-visible .pe-avatar-btn__overlay {
+  opacity: 1;
+}
+
+.pe-name-preview {
+  padding-top: 34px;
+  min-width: 0;
+}
+
+.pe-name-preview__main {
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pe-name-preview__sub {
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.52);
+}
+
+.pe-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pe-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.72);
+}
+
+.pe-input {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 0.5px solid rgb(var(--ink) / 0.14);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.94);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.pe-input:focus {
+  border-color: var(--color-accent);
+}
+
+.pe-note {
+  margin: 0;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.5);
+}
+
+.pe-err {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-danger, #ff5b5b);
+}
+
+.pe-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
