@@ -1645,5 +1645,13 @@
     "listening status",
     "activity privacy",
     "live listening feed"
+  ],
+  "settings.videoAppBackground": [
+    "app background video",
+    "animated video background",
+    "track video behind app",
+    "global video wallpaper",
+    "live video background",
+    "clip behind interface"
   ]
 }

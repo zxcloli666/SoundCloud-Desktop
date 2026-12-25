@@ -104,6 +104,7 @@ impl AppRig {
                     "soundwave_hide_listened": true,
                     "lyrics_highlight": "word",
                     "lyrics_visualizer": false,
+                    "video_app_background": true,
                     "floating_comments": true
                 }),
             ),

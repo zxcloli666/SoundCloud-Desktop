@@ -64,6 +64,8 @@ export const settingsExtraDe = {
   stForgeWorking: 'Schmiedet',
   stForgeClean: 'Sauber',
   stVideoTitle: 'Video',
+  stVideoAppBg: 'App-Hintergrund',
+  stVideoAppBgDesc: 'Track-Video läuft im Hintergrund der gesamten App',
   stVideoPlace: 'Wo Videos laufen',
   stVideoCover: 'Cover',
   stVideoBg: 'Hintergrund',

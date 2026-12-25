@@ -64,6 +64,8 @@ export const settingsExtraEs = {
   stForgeWorking: 'Procesando',
   stForgeClean: 'Limpio',
   stVideoTitle: 'Vídeo',
+  stVideoAppBg: 'Fondo de la app',
+  stVideoAppBgDesc: 'El vídeo de la pista se reproduce de fondo en toda la app',
   stVideoPlace: 'Dónde se reproduce el vídeo',
   stVideoCover: 'Portada',
   stVideoBg: 'Fondo',

@@ -99,6 +99,10 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
             SettingValue::Switch(bool_field(&core, "lyrics_visualizer", false)),
         ),
         (
+            "video_app_background",
+            SettingValue::Switch(bool_field(&core, "video_app_background", true)),
+        ),
+        (
             "home_cover_opacity",
             SettingValue::Number((num_field(&desktop, "deck_cover_opacity", 1.0) * 100.0).round()),
         ),
@@ -164,6 +168,9 @@ pub fn apply_setting(port: &dyn Port, key: &str, value: &SettingValue) -> Result
         }
         ("lyrics_visualizer", SettingValue::Switch(v)) => {
             ("settings.patch", json!({ "lyrics_visualizer": v }))
+        }
+        ("video_app_background", SettingValue::Switch(v)) => {
+            ("settings.patch", json!({ "video_app_background": v }))
         }
         ("home_cover_opacity", SettingValue::Number(v)) => (
             "settings.desktop_patch",

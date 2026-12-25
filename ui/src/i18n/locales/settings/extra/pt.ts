@@ -63,6 +63,8 @@ export const settingsExtraPt = {
   stForgeWorking: 'Forjando',
   stForgeClean: 'Limpo',
   stVideoTitle: 'Vídeo',
+  stVideoAppBg: 'Fundo do app',
+  stVideoAppBgDesc: 'O vídeo da faixa toca no fundo de todo o app',
   stVideoPlace: 'Onde o vídeo aparece',
   stVideoCover: 'Capa',
   stVideoBg: 'Fundo',

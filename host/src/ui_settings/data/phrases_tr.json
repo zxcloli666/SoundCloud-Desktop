@@ -1432,5 +1432,13 @@
     "dinleme durumunu paylaş",
     "ne dinlediğimi gizle",
     "etkinlik gizliliği"
+  ],
+  "settings.videoAppBackground": [
+    "uygulama arka plan videosu",
+    "hareketli video arka plan",
+    "tüm uygulamada klip arka plan",
+    "canlı video duvar kağıdı",
+    "parça videosu arka planı",
+    "app background video"
   ]
 }

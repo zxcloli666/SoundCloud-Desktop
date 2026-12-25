@@ -1420,5 +1420,13 @@
     "compartilhar o que estou ouvindo",
     "status de escuta",
     "privacidade da atividade"
+  ],
+  "settings.videoAppBackground": [
+    "vídeo no fundo do app",
+    "fundo animado de clipe",
+    "clipe atrás de todo o app",
+    "papel de parede de vídeo",
+    "vídeo da faixa de fundo",
+    "app background video"
   ]
 }

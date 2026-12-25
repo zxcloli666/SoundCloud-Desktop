@@ -1,0 +1,47 @@
+.sc-styled-nick {
+  display: inline;
+  padding: 0.24em 0.38em 0.24em 0.16em;
+  margin: -0.24em -0.38em -0.24em -0.16em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+:is(
+  .ch-row__title,
+  .ch-thread__name,
+  .ch-bub__sender-btn,
+  .ch-fwd-row__name,
+  .ch-comp__ctx-title,
+  .ch-mention-pop__name,
+  .ch-emb__title,
+  .ch-rm-puck__name,
+  .ch-rm-mmenu__name,
+  .at-feat-name,
+  .lib-user-panel__name,
+  .pl-curator__name,
+  .usr-conn-card__name,
+  .tr-cmt__author,
+  .tg-open-row__name,
+  .tg-member__name,
+  .sh-profile__text,
+  .sr-echip__label,
+  .hm-act-card__username,
+  .ts-preview-name,
+  .ly-tc-card__name,
+  .sc-nick-clip-host
+):has(> .sc-styled-nick) {
+  padding: 0.28em 0.44em 0.28em 0.22em;
+  margin: -0.28em -0.44em -0.28em -0.22em;
+}
+
+:is(.ch-bub__sender-btn, .ch-emb__title, .usr-conn-card__name):has(> .sc-styled-nick) {
+  max-width: calc(100% + 0.66em);
+}
+
+.ch-rm-puck__name:has(> .sc-styled-nick) {
+  width: calc(100% + 0.66em);
+}
+
+.sr-echip__label:has(> .sc-styled-nick) {
+  max-width: calc(148px + 0.66em);
+}
