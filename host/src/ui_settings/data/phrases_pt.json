@@ -1421,6 +1421,14 @@
     "status de escuta",
     "privacidade da atividade"
   ],
+  "settings.videoAppBackground": [
+    "vídeo no fundo do app",
+    "fundo animado de clipe",
+    "clipe atrás de todo o app",
+    "papel de parede de vídeo",
+    "vídeo da faixa de fundo",
+    "app background video"
+  ],
   "settings.lyricsAutoSync": [
     "sincronia automatica letra",
     "sincronizar letra no pc",

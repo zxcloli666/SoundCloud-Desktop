@@ -1217,6 +1217,14 @@
     "aktivität ausblenden",
     "privatsphäre aktivität"
   ],
+  "settings.videoAppBackground": [
+    "App-Hintergrundvideo",
+    "animierter Video-Hintergrund",
+    "Clip hinter der gesamten App",
+    "Live-Video-Hintergrundbild",
+    "Track-Video im Hintergrund",
+    "app background video"
+  ],
   "settings.lyricsAutoSync": [
     "songtext automatisch synchronisieren",
     "lokaler text sync",

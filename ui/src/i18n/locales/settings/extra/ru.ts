@@ -64,6 +64,8 @@ export const settingsExtraRu = {
   stForgeWorking: 'Куёт',
   stForgeClean: 'Чисто',
   stVideoTitle: 'Видео',
+  stVideoAppBg: 'Фон приложения',
+  stVideoAppBgDesc: 'Видео трека играет фоном по всему приложению',
   stVideoPlace: 'Где играет видео',
   stVideoCover: 'Обложка',
   stVideoBg: 'Фон',

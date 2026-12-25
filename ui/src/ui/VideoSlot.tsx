@@ -26,7 +26,7 @@ export const VideoSlot = memo(function VideoSlot({
 
   const cls = [
     'ui-vslot',
-    host === 'room' ? 'is-clear' : 'is-solid',
+    host === 'room' || host === 'app-background' ? 'is-clear' : 'is-solid',
     dim || host === 'player-background' ? 'is-dim' : '',
     className ?? '',
   ]

@@ -1646,6 +1646,14 @@
     "activity privacy",
     "live listening feed"
   ],
+  "settings.videoAppBackground": [
+    "app background video",
+    "animated video background",
+    "track video behind app",
+    "global video wallpaper",
+    "live video background",
+    "clip behind interface"
+  ],
   "settings.lyricsAutoSync": [
     "auto sync lyrics",
     "local lyrics sync",

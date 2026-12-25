@@ -62,6 +62,8 @@ export const settingsExtraKo = {
   stForgeWorking: '변환 중',
   stForgeClean: '완성',
   stVideoTitle: '비디오',
+  stVideoAppBg: '앱 배경',
+  stVideoAppBgDesc: '앱 전체 배경에서 트랙 영상 재생',
   stVideoPlace: '영상 위치',
   stVideoCover: '커버',
   stVideoBg: '배경',

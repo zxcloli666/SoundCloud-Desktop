@@ -33,6 +33,7 @@ export const togetherKo = {
   tgOpenEmptyHint: '세션을 시작하고 공개로 바꿔 보세요.',
   tgOpenFailed: '방 목록을 불러오지 못했습니다.',
   tgOpenRefresh: '새로고침',
+  tgOpenCreate: '만들기',
   tgOpenBack: '뒤로',
   tgOpenFull: '가득 참',
   tgMemberHost: '호스트',

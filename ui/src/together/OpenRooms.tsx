@@ -3,14 +3,30 @@ import { RpcFailure, rpc, useSlice } from '../core';
 import type { TogetherOpenRoomItem } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
-import { ChevronLeftIcon, RadioIcon, RefreshIcon, SearchIcon, VirtualList } from '../ui';
+import {
+  ChevronLeftIcon,
+  LoaderIcon,
+  PlusIcon,
+  RadioIcon,
+  RefreshIcon,
+  SearchIcon,
+  VirtualList,
+} from '../ui';
 import { roomErrorKey } from './errors';
 import { OpenRoomRow } from './OpenRoomRow';
 
 const SKELETON_ROWS = [0, 1, 2];
 const EMPTY_ROOMS: ReadonlyArray<TogetherOpenRoomItem> = [];
 
-const OpenRoomsHeader = memo(function OpenRoomsHeader() {
+const OpenRoomsHeader = memo(function OpenRoomsHeader({
+  creating,
+  createDisabled,
+  onCreate,
+}: {
+  creating: boolean;
+  createDisabled: boolean;
+  onCreate: () => void;
+}) {
   const t = useT();
   const loading = useSlice('ui.together_open', (s) => s?.loading ?? false);
   const query = useSlice('ui.together_open', (s) => s?.query ?? '');
@@ -42,6 +58,15 @@ const OpenRoomsHeader = memo(function OpenRoomsHeader() {
           <ChevronLeftIcon size={16} />
         </button>
         <p className="tg-open__title">{t('tgOpenTitle')}</p>
+        <button
+          type="button"
+          disabled={creating || createDisabled}
+          className="tg-open__create"
+          onClick={onCreate}
+        >
+          {creating ? <LoaderIcon size={12} className="tg-spin" /> : <PlusIcon size={12} />}
+          <span>{t('tgOpenCreate')}</span>
+        </button>
         <button
           type="button"
           title={t('tgOpenRefresh')}
@@ -127,7 +152,15 @@ const OpenRoomsWindow = memo(function OpenRoomsWindow({
   );
 });
 
-const OpenRoomsBody = memo(function OpenRoomsBody() {
+const OpenRoomsBody = memo(function OpenRoomsBody({
+  creating,
+  createErr,
+  onClearCreateErr,
+}: {
+  creating: boolean;
+  createErr: string | null;
+  onClearCreateErr: () => void;
+}) {
   const t = useT();
   const connecting = useSlice('ui.together_shell', (s) => s?.connecting ?? false);
   const loaded = useSlice('ui.together_open', (s) => s?.loaded ?? false);
@@ -144,6 +177,7 @@ const OpenRoomsBody = memo(function OpenRoomsBody() {
     (hostId: string) => {
       setJoining(hostId);
       setJoinErr(null);
+      onClearCreateErr();
       void rpc('rooms.join_open', { host_id: hostId })
         .catch((err: unknown) => {
           if (err instanceof RpcFailure && err.message) setJoinErr(err.message);
@@ -151,10 +185,11 @@ const OpenRoomsBody = memo(function OpenRoomsBody() {
         })
         .finally(() => setJoining(null));
     },
-    [t],
+    [onClearCreateErr, t],
   );
 
-  const errText = joinErr ?? (listError ? t(roomErrorKey(listError, true)) : null);
+  const errText = createErr ?? joinErr ?? (listError ? t(roomErrorKey(listError, true)) : null);
+  const rowDisabled = joining !== null || creating || connecting;
 
   return (
     <>
@@ -195,12 +230,7 @@ const OpenRoomsBody = memo(function OpenRoomsBody() {
 
       {items.length > 0 &&
         (items.length > 12 ? (
-          <OpenRoomsWindow
-            items={items}
-            joining={joining}
-            disabled={joining !== null || connecting}
-            onJoin={onJoin}
-          />
+          <OpenRoomsWindow items={items} joining={joining} disabled={rowDisabled} onJoin={onJoin} />
         ) : (
           <div className="tg-open__list">
             {items.map((room) => (
@@ -208,7 +238,7 @@ const OpenRoomsBody = memo(function OpenRoomsBody() {
                 key={room.host_id}
                 room={room}
                 joining={joining === room.host_id}
-                disabled={joining !== null || connecting}
+                disabled={rowDisabled}
                 onJoin={onJoin}
               />
             ))}
@@ -221,12 +251,32 @@ const OpenRoomsBody = memo(function OpenRoomsBody() {
 });
 
 export const OpenRooms = memo(function OpenRooms() {
+  const t = useT();
+  const connecting = useSlice('ui.together_shell', (s) => s?.connecting ?? false);
+  const openAvailable = useSlice('ui.together_shell', (s) => s?.open_available ?? true);
+  const [creating, setCreating] = useState(false);
+  const [createErr, setCreateErr] = useState<string | null>(null);
+
+  const onCreate = useCallback(() => {
+    setCreating(true);
+    setCreateErr(null);
+    void rpc('rooms.clear_error').catch(() => {});
+    void rpc('rooms.create', { public: openAvailable, title: null })
+      .catch((err: unknown) => {
+        if (err instanceof RpcFailure && err.message) setCreateErr(err.message);
+        else setCreateErr(t('tgErrGeneric'));
+      })
+      .finally(() => setCreating(false));
+  }, [openAvailable, t]);
+
+  const clearCreateErr = useCallback(() => setCreateErr(null), []);
+
   return (
     <div className="tg-open">
       <ProfileScope id="together-open-panel">
-        <OpenRoomsHeader />
+        <OpenRoomsHeader creating={creating} createDisabled={connecting} onCreate={onCreate} />
       </ProfileScope>
-      <OpenRoomsBody />
+      <OpenRoomsBody creating={creating} createErr={createErr} onClearCreateErr={clearCreateErr} />
     </div>
   );
 });

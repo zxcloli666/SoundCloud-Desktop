@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 
 pub use super::settings_io::{apply_setting, read_settings};
 
-pub const SETTING_KEYS: [&str; 20] = [
+pub const SETTING_KEYS: [&str; 21] = [
     "theme",
     "performance",
     "equalizer",
@@ -19,6 +19,7 @@ pub const SETTING_KEYS: [&str; 20] = [
     "lyrics_highlight",
     "lyrics_visualizer",
     "lyrics_auto_sync",
+    "video_app_background",
     "home_cover_opacity",
     "floating_comments",
     "spoken_replies",
@@ -73,6 +74,7 @@ fn rule_of(key: &str) -> Option<Rule> {
         "lyrics_highlight" => Rule::Choice(LYRICS_HIGHLIGHTS.to_vec()),
         "lyrics_visualizer" => Rule::Switch,
         "lyrics_auto_sync" => Rule::Switch,
+        "video_app_background" => Rule::Switch,
         "home_cover_opacity" => Rule::Range {
             min: 0.0,
             max: 100.0,

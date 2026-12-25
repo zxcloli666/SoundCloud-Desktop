@@ -33,6 +33,7 @@ export const togetherEn = {
   tgOpenEmptyHint: 'Start a session and make it public.',
   tgOpenFailed: 'Could not load the rooms.',
   tgOpenRefresh: 'Refresh',
+  tgOpenCreate: 'Create',
   tgOpenBack: 'Back',
   tgOpenFull: 'Full',
   tgMemberHost: 'Host',

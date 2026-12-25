@@ -66,6 +66,8 @@ export const settingsExtraUk: Record<keyof typeof settingsExtraEn, string> = {
   stForgeWorking: 'Кує',
   stForgeClean: 'Чисто',
   stVideoTitle: 'Відео',
+  stVideoAppBg: 'Фон застосунку',
+  stVideoAppBgDesc: 'Відео треку грає фоном по всьому застосунку',
   stVideoPlace: 'Де грає відео',
   stVideoCover: 'Обкладинка',
   stVideoBg: 'Фон',

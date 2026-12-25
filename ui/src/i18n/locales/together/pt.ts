@@ -33,6 +33,7 @@ export const togetherPt = {
   tgOpenEmptyHint: 'Inicie uma sessão e torne-a pública.',
   tgOpenFailed: 'Não foi possível carregar as salas.',
   tgOpenRefresh: 'Atualizar',
+  tgOpenCreate: 'Criar',
   tgOpenBack: 'Voltar',
   tgOpenFull: 'Lotada',
   tgMemberHost: 'Anfitrião',

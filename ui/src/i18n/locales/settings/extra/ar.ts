@@ -62,6 +62,8 @@ export const settingsExtraAr = {
   stForgeWorking: 'جارٍ التحويل',
   stForgeClean: 'نظيف',
   stVideoTitle: 'الفيديو',
+  stVideoAppBg: 'خلفية التطبيق',
+  stVideoAppBgDesc: 'تشغيل فيديو المقطع كخلفية للتطبيق بالكامل',
   stVideoPlace: 'مكان تشغيل الفيديو',
   stVideoCover: 'الغلاف',
   stVideoBg: 'الخلفية',

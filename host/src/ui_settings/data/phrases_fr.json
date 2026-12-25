@@ -1586,6 +1586,14 @@
     "icône personnalisée",
     "logo application"
   ],
+  "settings.videoAppBackground": [
+    "vidéo en fond de l'app",
+    "arrière-plan vidéo animé",
+    "clip derrière toute l'app",
+    "fond d'écran vidéo",
+    "vidéo du titre en fond",
+    "app background video"
+  ],
   "settings.lyricsAutoSync": [
     "synchro auto paroles",
     "synchronisation locale paroles",

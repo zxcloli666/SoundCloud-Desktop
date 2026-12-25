@@ -84,7 +84,10 @@ const NewChatBody = memo(function NewChatBody({ state }: { state: ChatNewChatUiV
               className="ch-picked__chip"
             >
               <Avatar src={person.avatar_url} alt={person.name} size={24} />
-              <span style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <span
+                className="sc-nick-clip-host"
+                style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis' }}
+              >
                 <StyledNick userId={person.id} name={person.name} compact />
               </span>
               <CloseIcon size={10} />
@@ -146,6 +149,7 @@ const NewChatBody = memo(function NewChatBody({ state }: { state: ChatNewChatUiV
             >
               <Avatar src={person.avatar_url} alt={person.name} size={38} />
               <span
+                className="sc-nick-clip-host"
                 style={{
                   minWidth: 0,
                   flex: 1,

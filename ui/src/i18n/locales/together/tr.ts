@@ -33,6 +33,7 @@ export const togetherTr = {
   tgOpenEmptyHint: 'Bir oturum başlat ve herkese aç.',
   tgOpenFailed: 'Odalar yüklenemedi.',
   tgOpenRefresh: 'Yenile',
+  tgOpenCreate: 'Oluştur',
   tgOpenBack: 'Geri',
   tgOpenFull: 'Dolu',
   tgMemberHost: 'Sunucu',
