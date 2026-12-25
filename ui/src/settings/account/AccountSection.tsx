@@ -1,11 +1,9 @@
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { QrLinkSheet } from '../../auth';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
-import { GoPlusUqRow, MobileAccessRow } from '../../mobile-link';
 import { StyledNick } from '../../nick/StyledNick';
 import { openStar } from '../../star';
-import { SyncStatusRow } from '../../sync';
 import { Avatar, PaletteIcon, SmartphoneIcon, StarIcon, UserIcon } from '../../ui';
 import {
   SettingsBlock,
@@ -14,20 +12,36 @@ import {
   SettingsChip,
   SettingsRow,
 } from '../primitives';
+import { ProfileEditModal } from './ProfileEditModal';
+import { ProvidersCard } from './ProvidersCard';
+import { SoundCloudCard } from './SoundCloudCard';
+import './AccountSection.css';
 
-const ProfileBlock = memo(function ProfileBlock() {
+const ProfileBlock = memo(function ProfileBlock({ onEdit }: { onEdit: () => void }) {
+  const t = useT();
   const user = useSlice('auth.session', (s) => s?.user ?? null);
+  const account = useSlice('auth.account', (a) => a);
   if (!user) return null;
+
+  const displayName = account?.username || user.username;
+  const avatarUrl = account?.avatar_url ?? user.avatar_url;
+  const sub = account?.handle
+    ? `@${account.handle}`
+    : (user.permalink_url ?? '').replace(/^https?:\/\//, '');
+
   return (
     <SettingsBlock>
-      <div className="set-inline-row" style={{ gap: 12 }}>
-        <Avatar src={user.avatar_url} alt={user.username} size={42} />
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 600 }}>
-            <StyledNick userId={user.urn} name={user.username} compact />
+      <div className="set-inline-row" style={{ justifyContent: 'space-between', gap: 12 }}>
+        <div className="set-inline-row" style={{ gap: 12, minWidth: 0 }}>
+          <Avatar src={avatarUrl} alt={displayName} size={42} />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 14, fontWeight: 600 }}>
+              <StyledNick userId={user.urn} name={displayName} compact />
+            </div>
+            {sub && <div className="set-muted">{sub}</div>}
           </div>
-          <div className="set-muted">{(user.permalink_url ?? '').replace(/^https?:\/\//, '')}</div>
         </div>
+        <SettingsButton label={t('accEditBtn')} onClick={onEdit} />
       </div>
     </SettingsBlock>
   );
@@ -78,10 +92,20 @@ const ProfileStyleRow = memo(function ProfileStyleRow() {
 export const AccountSection = memo(function AccountSection() {
   const t = useT();
   const loggedIn = useSlice('auth.session', (s) => s?.logged_in ?? false);
+  const accountLoaded = useSlice('auth.account', (a) => a?.loaded ?? false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+
+  useEffect(() => {
+    if (loggedIn && !accountLoaded) {
+      void rpc('auth.account_refresh').catch(() => {});
+    }
+  }, [loggedIn, accountLoaded]);
 
   const openQr = useCallback(() => setQrOpen(true), []);
   const closeQr = useCallback(() => setQrOpen(false), []);
+  const openEdit = useCallback(() => setEditOpen(true), []);
+  const closeEdit = useCallback(() => setEditOpen(false), []);
 
   if (!loggedIn) {
     return (
@@ -103,10 +127,9 @@ export const AccountSection = memo(function AccountSection() {
 
   return (
     <SettingsCard title={t('stAccount')} icon={<UserIcon size={17} />}>
-      <ProfileBlock />
-      <SyncStatusRow />
-      <MobileAccessRow />
-      <GoPlusUqRow />
+      <ProfileBlock onEdit={openEdit} />
+      <SoundCloudCard />
+      <ProvidersCard />
       <StarStatusRow />
       <ProfileStyleRow />
       <SettingsBlock>
@@ -124,6 +147,7 @@ export const AccountSection = memo(function AccountSection() {
         </div>
       </SettingsBlock>
       <QrLinkSheet open={qrOpen} mode="push" onClose={closeQr} />
+      <ProfileEditModal open={editOpen} onClose={closeEdit} />
     </SettingsCard>
   );
 });

@@ -13,6 +13,7 @@ import { LayoutContextMenuHost } from '../player/LayoutContextMenu';
 import { PlaylistPickerModal } from '../playlist';
 import { RecognizeModal } from '../recognize';
 import { SelectionBar } from '../selection';
+import { SoundCloudMergeDialog } from '../settings/account/SoundCloudMergeDialog';
 import { SoundConsole } from '../sound/SoundConsole';
 import { StarMomentsHost } from '../star-moments';
 import { SuperlikeLimitHost } from '../superlike';
@@ -66,6 +67,7 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
           </ProfileScope>
           <ImportHost />
           <UploadTrackDialog />
+          <SoundCloudMergeDialog />
           {authenticated && <NewsToast />}
         </>
       )}

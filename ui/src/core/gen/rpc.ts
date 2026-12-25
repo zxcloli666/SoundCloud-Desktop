@@ -2007,6 +2007,34 @@ export type ZapretConfig = { path: string, values: { [key in string]: string }, 
 export type Zone = "title" | "left" | "before" | "after" | "right";
 export type ZoneIds = { title: Array<string>, left: Array<string>, before: Array<string>, after: Array<string>, right: Array<string>, };
 
+export type LinkedProviderView = { provider: string, display_name: string | null, username: string | null, linked_at: string, };
+
+export type AccountView = { loaded: boolean, owner_user_id: string, urn: string, is_native: boolean, username: string, handle: string | null, avatar_url: string | null, banner_url: string | null, sc_connected: boolean, sc_user_id: string | null, sc_username: string | null, has_mobile_access: boolean, providers: Array<LinkedProviderView>, enabled_providers: Array<string>, };
+
+export type UpdateProfileArgs = { username: string | null, handle: string | null, };
+
+export type UploadMediaArgs = { data_base64: string, };
+
+export type UnlinkProviderArgs = { provider: string, };
+
+export type ProfileEditView = { username: string | null, handle: string | null, avatar_url: string | null, banner_url: string | null, synced_to_soundcloud: boolean, };
+
+export type ProviderPhase = "idle" | "starting" | "waiting" | "merge_pending" | "conflict" | "failed" | "done";
+
+export type MergePreviewView = { sc_user_id: string, sc_username: string, sc_avatar_url: string | null, local_likes: number, local_playlists: number, local_followings: number, local_comments: number, };
+
+export type ConflictPreviewView = { provider: string, existing_owner_user_id: string, existing_username: string | null, existing_avatar_url: string | null, };
+
+export type ProviderAuthView = { phase: ProviderPhase, provider: string | null, mode: string | null, url: string | null, login_request_id: string | null, browser_failed: boolean, error: string | null, merge: MergePreviewView | null, conflict: ConflictPreviewView | null, };
+
+export type EnabledProvidersView = { loaded: boolean, providers: Array<string>, };
+
+export type StartProviderArgs = { provider: string, mode?: string | null, };
+
+export type CompleteMergeArgs = { login_request_id: string, mode: string, };
+
+export type CompleteMergeView = { connected: boolean, sc_user_id: string, enqueued_likes: number, enqueued_playlists: number, enqueued_followings: number, enqueued_comments: number, };
+
 export type Methods = {
   "api.dismiss_banner": { args: null, out: null };
   "api.dismiss_modal": { args: null, out: null };
@@ -2018,7 +2046,9 @@ export type Methods = {
   "app_icon.pick": { args: null, out: AppIconState | null };
   "app_icon.reset": { args: null, out: AppIconState };
   "app_icon.set": { args: AppIconSet, out: AppIconState };
+  "auth.account_refresh": { args: null, out: AccountView };
   "auth.ask_relogin": { args: AskRelogin, out: null };
+  "auth.clear_banner": { args: null, out: ProfileEditView };
   "auth.dismiss": { args: null, out: null };
   "auth.logout": { args: null, out: null };
   "auth.refresh_premium": { args: null, out: boolean };
@@ -2026,6 +2056,10 @@ export type Methods = {
   "auth.set_oauth_active": { args: SetOauthActive, out: null };
   "auth.set_session": { args: SetSession, out: null };
   "auth.status": { args: null, out: AuthSession };
+  "auth.unlink_provider": { args: UnlinkProviderArgs, out: null };
+  "auth.update_profile": { args: UpdateProfileArgs, out: ProfileEditView };
+  "auth.upload_avatar": { args: UploadMediaArgs, out: ProfileEditView };
+  "auth.upload_banner": { args: UploadMediaArgs, out: ProfileEditView };
   "autostart.get": { args: null, out: AutostartState };
   "autostart.set_enabled": { args: AutostartSetEnabledArgs, out: AutostartState };
   "autostart.set_minimized": { args: AutostartSetMinimizedArgs, out: AutostartState };
@@ -2297,6 +2331,8 @@ export type Methods = {
   "link.approve_cancel": { args: null, out: null };
   "link.approve_confirm": { args: null, out: null };
   "link.approve_scan": { args: LinkText, out: null };
+  "link.complete_soundcloud_merge": { args: CompleteMergeArgs, out: CompleteMergeView };
+  "link.connect_soundcloud": { args: null, out: null };
   "link.incoming": { args: LinkText, out: LinkIntent | null };
   "link.mobile_refresh": { args: null, out: null };
   "link.mobile_set_uq": { args: UqChoice, out: null };
@@ -2335,9 +2371,13 @@ export type Methods = {
   "local.set_sort": { args: LocalSortArg, out: null };
   "local.toggle_selection": { args: LocalIdArg, out: null };
   "login.cancel": { args: null, out: null };
+  "login.provider_cancel": { args: null, out: null };
+  "login.provider_reopen": { args: null, out: null };
+  "login.providers_refresh": { args: null, out: EnabledProvidersView };
   "login.reopen": { args: null, out: null };
   "login.retry": { args: null, out: null };
   "login.start": { args: LoginStart, out: null };
+  "login.start_provider": { args: StartProviderArgs, out: null };
   "lyrics.align": { args: LyricsUrn, out: null };
   "lyrics.check": { args: LyricsText, out: OwnCheck };
   "lyrics.close": { args: LyricsUrn, out: null };
@@ -3197,6 +3237,7 @@ export type BytesMethods = {
 export type Slices = {
   "api.hosts": Hosts;
   "app_icon.state": AppIconState;
+  "auth.account": AccountView;
   "auth.session": AuthSession;
   "autostart.state": AutostartState;
   "cache.bulk": BulkView;
@@ -3244,6 +3285,8 @@ export type Slices = {
   "local.import": LocalImportState;
   "local.library": LocalLibraryView;
   "local.view": LocalViewState;
+  "login.provider": ProviderAuthView;
+  "login.providers": EnabledProvidersView;
   "login.state": LoginView;
   "lyrics.active": LyricsActive;
   "lyrics.comments": CommentsTimeline;

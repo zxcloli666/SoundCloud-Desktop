@@ -1,0 +1,92 @@
+.au-quick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.au-quick__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 8px;
+}
+
+.au-quick__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border-radius: 14px;
+  border: 0.5px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.86);
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-apple),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.au-quick__btn:hover {
+  transform: translateY(-1px);
+  background: rgb(var(--ink) / 0.09);
+  border-color: rgb(var(--ink) / 0.22);
+}
+
+.au-quick__btn:active {
+  transform: scale(0.96);
+}
+
+.au-quick__btn[data-provider="discord"]:hover {
+  color: #5865f2;
+  border-color: rgba(88, 101, 242, 0.45);
+  background: rgba(88, 101, 242, 0.12);
+}
+
+.au-quick__btn[data-provider="telegram"]:hover {
+  color: #29a9ea;
+  border-color: rgba(41, 169, 234, 0.45);
+  background: rgba(41, 169, 234, 0.12);
+}
+
+.au-quick__btn[data-provider="google"]:hover {
+  color: #ea4335;
+  border-color: rgba(234, 67, 53, 0.4);
+  background: rgba(234, 67, 53, 0.1);
+}
+
+.au-quick__btn[data-provider="apple"]:hover {
+  color: rgb(var(--ink) / 0.98);
+  border-color: rgb(var(--ink) / 0.34);
+  background: rgb(var(--ink) / 0.11);
+}
+
+.au-quick__hint {
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgb(var(--ink) / 0.44);
+}
+
+.au-quick--fallback {
+  padding: 12px;
+  border-radius: 16px;
+  border: 0.5px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.03);
+}
+
+.au-quick__fallback-title {
+  margin: 0 0 2px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--ink) / 0.8);
+}
+
+.au-cta__sub {
+  margin: -4px 0 2px;
+  text-align: center;
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.42);
+}
