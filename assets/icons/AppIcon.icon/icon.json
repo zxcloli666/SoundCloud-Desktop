@@ -1,0 +1,90 @@
+{
+  "color-space-for-untagged-svg-colors": "display-p3",
+  "fill": {
+    "linear-gradient": [
+      "srgb:1.00000,0.65000,0.32000,1.00000",
+      "srgb:0.93000,0.19000,0.30000,1.00000"
+    ],
+    "orientation": {
+      "start": {
+        "x": 0.15,
+        "y": 0.0
+      },
+      "stop": {
+        "x": 0.85,
+        "y": 1.0
+      }
+    }
+  },
+  "fill-specializations": [
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.15500,0.13000,0.14000,1.00000",
+          "srgb:0.06500,0.05500,0.06500,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0.0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1.0
+          }
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "fill": {
+            "linear-gradient": [
+              "srgb:1.00000,0.99500,0.98800,1.00000",
+              "srgb:1.00000,0.93000,0.88000,1.00000"
+            ]
+          },
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:1.00000,0.60000,0.25000,1.00000",
+                  "srgb:0.94000,0.20000,0.32000,1.00000"
+                ]
+              }
+            }
+          ],
+          "glass": true,
+          "image-name": "cloud.svg",
+          "name": "Cloud",
+          "position": {
+            "scale": 1.0,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.3
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

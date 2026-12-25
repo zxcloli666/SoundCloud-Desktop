@@ -22,6 +22,7 @@ use sha2::{Digest, Sha256};
 
 pub const APP_NAME: &str = "soundcloud-desktop";
 pub const DISPLAY_NAME: &str = "SoundCloud Desktop";
+pub const MAC_APP_BUNDLE_NAME: &str = "SoundCloud Desktop.app";
 pub const BUNDLE_ID: &str = "com.soundcloud.desktop";
 pub const FLATPAK_APP_ID: &str = "io.github.zxcloli666.SoundcloudDesktop";
 pub const MANUFACTURER: &str = "soundcloud";

@@ -189,7 +189,7 @@ chmod +x soundcloud-desktop_*.AppImage
 > [!NOTE]
 > **macOS блокирует запуск?** Приложение не подписано Apple Developer сертификатом, поэтому Gatekeeper может показать ошибку "приложение повреждено". Исправляется одной командой:
 > ```bash
-> xattr -cr /Applications/soundcloud-desktop.app
+> xattr -cr "/Applications/SoundCloud Desktop.app"
 > ```
 > После этого приложение запустится нормально.
 
