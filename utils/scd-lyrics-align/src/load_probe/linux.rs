@@ -1,4 +1,4 @@
-use std::ffi::{CStr, c_char, c_int, c_uint, c_void};
+use std::ffi::{CStr, c_int, c_uint, c_void};
 use std::fs;
 use std::path::Path;
 use std::ptr;
@@ -37,24 +37,28 @@ impl Drop for Nvml {
 
 impl Nvml {
     fn open() -> Option<Self> {
-        let lib_name = CStr::from_bytes_with_nul(b"libnvidia-ml.so.1\0").ok()?;
-        let lib = unsafe { libc::dlopen(lib_name.as_ptr(), libc::RTLD_LAZY | libc::RTLD_LOCAL) };
+        let lib = unsafe {
+            libc::dlopen(
+                c"libnvidia-ml.so.1".as_ptr(),
+                libc::RTLD_LAZY | libc::RTLD_LOCAL,
+            )
+        };
         if lib.is_null() {
             return None;
         }
         unsafe {
-            let init = load_sym::<NvmlInit>(lib, b"nvmlInit_v2\0")
-                .or_else(|| load_sym::<NvmlInit>(lib, b"nvmlInit\0"));
-            let shutdown = load_sym::<NvmlShutdown>(lib, b"nvmlShutdown\0");
-            let get_count = load_sym::<NvmlDeviceGetCount>(lib, b"nvmlDeviceGetCount_v2\0")
-                .or_else(|| load_sym::<NvmlDeviceGetCount>(lib, b"nvmlDeviceGetCount\0"));
+            let init = load_sym::<NvmlInit>(lib, c"nvmlInit_v2")
+                .or_else(|| load_sym::<NvmlInit>(lib, c"nvmlInit"));
+            let shutdown = load_sym::<NvmlShutdown>(lib, c"nvmlShutdown");
+            let get_count = load_sym::<NvmlDeviceGetCount>(lib, c"nvmlDeviceGetCount_v2")
+                .or_else(|| load_sym::<NvmlDeviceGetCount>(lib, c"nvmlDeviceGetCount"));
             let get_handle =
-                load_sym::<NvmlDeviceGetHandleByIndex>(lib, b"nvmlDeviceGetHandleByIndex_v2\0")
+                load_sym::<NvmlDeviceGetHandleByIndex>(lib, c"nvmlDeviceGetHandleByIndex_v2")
                     .or_else(|| {
-                        load_sym::<NvmlDeviceGetHandleByIndex>(lib, b"nvmlDeviceGetHandleByIndex\0")
+                        load_sym::<NvmlDeviceGetHandleByIndex>(lib, c"nvmlDeviceGetHandleByIndex")
                     });
             let get_util =
-                load_sym::<NvmlDeviceGetUtilizationRates>(lib, b"nvmlDeviceGetUtilizationRates\0");
+                load_sym::<NvmlDeviceGetUtilizationRates>(lib, c"nvmlDeviceGetUtilizationRates");
             let (Some(init), Some(shutdown), Some(get_count), Some(get_handle), Some(get_util)) =
                 (init, shutdown, get_count, get_handle, get_util)
             else {
@@ -96,8 +100,8 @@ impl Nvml {
     }
 }
 
-unsafe fn load_sym<T>(lib: *mut c_void, name: &[u8]) -> Option<T> {
-    let ptr = unsafe { libc::dlsym(lib, name.as_ptr().cast::<c_char>()) };
+unsafe fn load_sym<T>(lib: *mut c_void, name: &CStr) -> Option<T> {
+    let ptr = unsafe { libc::dlsym(lib, name.as_ptr()) };
     if ptr.is_null() {
         return None;
     }
