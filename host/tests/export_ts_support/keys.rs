@@ -140,6 +140,9 @@ pub const SLICES: &[&str] = &[
     scd_host::UI_SCENE_MOMENTS_KEY,
     scd_host::UI_LYRICS_PANEL_KEY,
     scd_host::UI_LYRICS_EDITOR_KEY,
+    scd_host::UI_LYRICS_SYNC_DIALOG_KEY,
+    scd_lyrics_align::MODEL_KEY,
+    scd_lyrics_align::JOBS_KEY,
     scd_host::UI_PLAYER_TRACK_KEY,
     scd_host::UI_PLAYER_REACTIONS_KEY,
     scd_host::UI_PLAYER_BLOCK_KEY,
@@ -294,5 +297,6 @@ pub const EVENTS: &[&str] = &[
     sc_library::RELEASES_EVENT,
     sc_library::RELEASES_OPEN_EVENT,
     sc_cache::BULK_FINISHED_EVENT,
+    scd_lyrics_align::NOTICE_EVENT,
     scd_host::UI_CHAT_OPEN_EVENT,
 ];

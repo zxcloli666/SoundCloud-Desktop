@@ -1440,5 +1440,21 @@
     "canlı video duvar kağıdı",
     "parça videosu arka planı",
     "app background video"
+  ],
+  "settings.lyricsAutoSync": [
+    "otomatik soz esitleme",
+    "yerel soz esitleme",
+    "duz sozleri esitle",
+    "cpu yuku sozler",
+    "oyunda esitleme kapat",
+    "auto sync lyrics"
+  ],
+  "settings.lyricsLocalModel": [
+    "soz esitleme modeli",
+    "soz modeli indir",
+    "soz modeli sil",
+    "yerel model alani",
+    "modeli yeniden indir",
+    "lyrics sync model"
   ]
 }

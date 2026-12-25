@@ -190,4 +190,19 @@ export const settingsCoreRu = {
   stShareListeningActivity: 'Показывать мою активность',
   stShareListeningActivityDesc:
     'Другие пользователи видят, что играет сейчас, в блоке "Сейчас слушают"',
+  stLyricsAutoSync: 'Автосинхра текста на ПК',
+  stLyricsAutoSyncDesc:
+    'Сама синхронизирует обычный текст при открытии, если CPU и GPU загружены меньше чем на 35%',
+  stLyricsAutoSyncWarn:
+    'Нагружает процессор во время работы и может греть ноутбук. Работает только после скачивания модели и при нагрузке ПК ниже 35%.',
+  stLyricsAutoSyncEnable: 'Включить',
+  stLyricsLocalModel: 'Модель синхронизации текста',
+  stLyricsLocalModelDesc: 'Нужна для синхронизации обычного текста на ПК ({size})',
+  stLyricsLocalModelReady: 'Скачана · {size}',
+  stLyricsLocalModelPartial: 'На паузе · {done} / {total}',
+  stLyricsLocalModelCorrupt: 'Файл повреждён. Скачайте заново.',
+  stLyricsLocalModelDownload: 'Скачать',
+  stLyricsLocalModelResume: 'Продолжить',
+  stLyricsLocalModelRepair: 'Скачать заново',
+  stLyricsLocalModelDelete: 'Удалить модель',
 } as const;

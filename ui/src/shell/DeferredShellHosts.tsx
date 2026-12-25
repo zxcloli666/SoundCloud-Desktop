@@ -3,7 +3,7 @@ import { SessionRecoveryModal } from '../auth/SessionRecoveryModal';
 import { ProfileScope } from '../core/profile';
 import { HostStatusBanner, HostStatusModal } from '../host-status';
 import { ImportHost } from '../import';
-import { LyricsPanel } from '../lyrics';
+import { LyricsPanel, LyricsSyncDialog } from '../lyrics';
 import { TrackContextMenuHost } from '../menu/TrackContextMenuHost';
 import { MobileLinkHost } from '../mobile-link';
 import { NetCheckModal } from '../net-check';
@@ -36,6 +36,7 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
           <ProfileScope id="lyrics-panel">
             <LyricsPanel />
           </ProfileScope>
+          <LyricsSyncDialog />
           <ProfileScope id="queue-drawer">
             <QueueDrawer />
           </ProfileScope>

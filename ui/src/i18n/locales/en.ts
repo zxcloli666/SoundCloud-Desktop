@@ -70,6 +70,8 @@ export const en = {
   activityScan: 'Local scan',
   activityRelocate: 'Moving cache',
   activityUpdate: 'Downloading update',
+  activityLyricsModel: 'Lyrics sync model',
+  activityLyricsAlign: 'Syncing lyrics',
   activityRoom: 'Room',
   activitySleep: 'Sleep timer',
   actionHistory: 'Action history',

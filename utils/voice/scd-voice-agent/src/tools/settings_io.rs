@@ -99,6 +99,10 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
             SettingValue::Switch(bool_field(&core, "lyrics_visualizer", false)),
         ),
         (
+            "lyrics_auto_sync",
+            SettingValue::Switch(bool_field(&desktop, "lyrics_local_autosync", true)),
+        ),
+        (
             "video_app_background",
             SettingValue::Switch(bool_field(&core, "video_app_background", true)),
         ),
@@ -169,6 +173,10 @@ pub fn apply_setting(port: &dyn Port, key: &str, value: &SettingValue) -> Result
         ("lyrics_visualizer", SettingValue::Switch(v)) => {
             ("settings.patch", json!({ "lyrics_visualizer": v }))
         }
+        ("lyrics_auto_sync", SettingValue::Switch(v)) => (
+            "settings.desktop_patch",
+            json!({ "lyrics_local_autosync": v }),
+        ),
         ("video_app_background", SettingValue::Switch(v)) => {
             ("settings.patch", json!({ "video_app_background": v }))
         }

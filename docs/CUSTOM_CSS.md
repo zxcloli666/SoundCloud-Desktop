@@ -104,6 +104,13 @@ Tailwind class names change from release to release. These attributes do not.
 | `[data-ui="lyrics-attach"]` | Find or paste your own lyrics |
 | `[data-ui="lyrics-candidate"]` | A found lyrics record, `data-state="active"` on the selected one |
 | `[data-ui="lyrics-paste"]` | Box to paste your own lyrics or LRC |
+| `[data-ui="lyrics-align"]` | Lyrics sync button and live progress pill, with `data-state` (`idle`, `downloading`, `aligning`, `queued`) |
+| `[data-ui="lyrics-align-paused"]` | Chip shown when auto-sync is paused due to high CPU/GPU load |
+| `[data-ui="lyrics-sync-dialog"]` | Lyrics sync mode dialog (on PC vs on server) |
+| `[data-ui="lyrics-sync-option"]` | Option card in the sync dialog, `data-mode` is `local` or `server` |
+| `[data-ui="lyrics-sync-warning"]` | Model size and CPU load notice inside the local sync card |
+| `[data-ui="lyrics-sync-auto"]` | Auto-sync toggle bar at the bottom of the sync dialog |
+| `[data-ui="lyrics-local-model"]` | Local lyrics sync model row in Settings > Audio, with `data-state` |
 | `[data-ui="track-video"]` | Track video; `data-place` is `player-cover`, `player-background`, `player-view`, `moments` or `room` (track page cover) |
 | `html[data-video-opaque]` | Set while the video fully covers its place (same values as `data-place`); what it covers is hidden |
 | `[data-ui="lyrics-video-toggle"]` | Video on/off button in full screen; `data-state` is `off`, `none`, `loading`, `failed` or `on` |

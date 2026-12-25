@@ -70,6 +70,8 @@ export const uk = {
   activityScan: 'Сканування файлів',
   activityRelocate: 'Перенесення кешу',
   activityUpdate: 'Завантаження оновлення',
+  activityLyricsModel: 'Модель синхри тексту',
+  activityLyricsAlign: 'Синхронізація тексту',
   activityRoom: 'Кімната',
   activitySleep: 'Таймер сну',
   actionHistory: 'Історія дій',

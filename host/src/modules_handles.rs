@@ -12,6 +12,7 @@ use scd_chat::DockHandle;
 use scd_discord::DiscordHandle;
 use scd_hotkeys::HotkeysHandle;
 use scd_instance::InstanceHandle;
+use scd_lyrics_align::LyricsAlignHandle;
 use scd_media_keys::MediaKeysHandle;
 use scd_notify::NotifyHandle;
 use scd_obs::ObsHandle;
@@ -38,6 +39,7 @@ pub struct Handles {
     pub dock: DockHandle,
     pub title: watch::Receiver<String>,
     pub hotkeys: HotkeysHandle,
+    pub lyrics_align: LyricsAlignHandle,
     pub media_keys: MediaKeysHandle,
     pub miniplayer: MiniPlayerHandle,
     pub(crate) mobile_sync: crate::mobile_sync::Registered,

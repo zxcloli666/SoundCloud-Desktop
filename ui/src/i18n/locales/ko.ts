@@ -72,6 +72,8 @@ export const ko: Messages = {
   activityScan: '로컬 스캔',
   activityRelocate: '캐시 이동 중',
   activityUpdate: '업데이트 다운로드 중',
+  activityLyricsModel: '가사 싱크 모델',
+  activityLyricsAlign: '가사 싱크 맞추는 중',
   activityRoom: '함께 듣기',
   activitySleep: '취침 타이머',
   actionHistory: '활동 기록',

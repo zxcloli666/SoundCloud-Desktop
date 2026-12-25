@@ -1224,5 +1224,21 @@
     "Live-Video-Hintergrundbild",
     "Track-Video im Hintergrund",
     "app background video"
+  ],
+  "settings.lyricsAutoSync": [
+    "songtext automatisch synchronisieren",
+    "lokaler text sync",
+    "einfache texte syncen",
+    "cpu last songtext",
+    "auto sync lyrics",
+    "karaoke timing automatisch"
+  ],
+  "settings.lyricsLocalModel": [
+    "text sync modell",
+    "songtext modell laden",
+    "songtext modell löschen",
+    "lokales modell speicher",
+    "lyrics model",
+    "modell neu laden"
   ]
 }

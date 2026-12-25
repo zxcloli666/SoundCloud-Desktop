@@ -18,6 +18,7 @@ import {
   Meter,
   type MeterTone,
   MoonIcon,
+  SparklesIcon,
   SyncIcon,
   UploadIcon,
   UsersIcon,
@@ -42,6 +43,8 @@ export function formatItemValue(
         : undefined;
     case 'upload':
     case 'update':
+    case 'lyrics_model':
+    case 'lyrics_align':
       return item.pct !== null ? `${item.pct}%` : undefined;
     default:
       return undefined;
@@ -71,6 +74,10 @@ export function itemTitle(item: ActivityItem, t: ReturnType<typeof useT>): strin
       return t('activityRelocate');
     case 'update':
       return t('activityUpdate');
+    case 'lyrics_model':
+      return t('activityLyricsModel');
+    case 'lyrics_align':
+      return item.title || t('activityLyricsAlign');
     case 'room':
       return item.title || t('activityRoom');
     case 'sleep':
@@ -83,7 +90,10 @@ function itemIcon(item: ActivityItem): ReactNode {
     case 'bulk':
     case 'import':
     case 'update':
+    case 'lyrics_model':
       return <DownloadIcon size={13} />;
+    case 'lyrics_align':
+      return <SparklesIcon size={13} />;
     case 'export':
       return <FolderInputIcon size={13} />;
     case 'upload':
@@ -208,7 +218,17 @@ function JobCard({ item, onClose }: { item: ActivityItem; onClose: () => void })
               onClose();
               void rpc('ui.set_upload_open', { open: true }).catch(() => {});
             }
-          : undefined;
+          : item.kind === 'lyrics_model'
+            ? () => {
+                onClose();
+                openSettings('audio');
+              }
+            : item.kind === 'lyrics_align' && item.id
+              ? () => {
+                  onClose();
+                  void rpc('ui.lyrics_sync_open', { urn: item.id as string }).catch(() => {});
+                }
+              : undefined;
 
   const onCancel = !item.can_cancel
     ? undefined
@@ -220,7 +240,12 @@ function JobCard({ item, onClose }: { item: ActivityItem; onClose: () => void })
           ? () => void rpc('library.export_cancel').catch(() => {})
           : item.kind === 'upload' && item.id
             ? () => void rpc('library.upload_cancel', { id: item.id as string }).catch(() => {})
-            : undefined;
+            : item.kind === 'lyrics_model'
+              ? () => void rpc('lyrics_align.model_cancel').catch(() => {})
+              : item.kind === 'lyrics_align'
+                ? () =>
+                    void rpc('lyrics_align.cancel', item.id ? { urn: item.id } : {}).catch(() => {})
+                : undefined;
 
   const onRetry = !item.can_retry
     ? undefined

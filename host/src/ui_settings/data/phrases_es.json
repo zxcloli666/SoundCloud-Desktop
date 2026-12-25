@@ -1593,5 +1593,21 @@
     "fondo de pantalla con vídeo",
     "clip de fondo global",
     "app background video"
+  ],
+  "settings.lyricsAutoSync": [
+    "autosincronizar letras",
+    "sincronizacion local de letras",
+    "sincronizar letra simple",
+    "carga cpu letras",
+    "auto sync lyrics",
+    "letras sincronizadas en pc"
+  ],
+  "settings.lyricsLocalModel": [
+    "modelo de sincronizacion de letras",
+    "descargar modelo letras",
+    "eliminar modelo letras",
+    "borrar modelo local",
+    "lyrics sync model",
+    "espacio modelo letra"
   ]
 }

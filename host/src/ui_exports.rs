@@ -88,7 +88,8 @@ pub use crate::ui_lyrics::{
     LyricsEditorBusy, LyricsEditorFailure, LyricsEditorOpenArgs, LyricsEditorPasteArgs,
     LyricsEditorResetArgs, LyricsEditorTab, LyricsEditorTabArgs, LyricsEditorView,
     LyricsPanelOpenArgs, LyricsPanelRightArgs, LyricsPanelSplitArgs, LyricsPanelTab,
-    LyricsPanelTabArgs, LyricsPanelView, UI_LYRICS_EDITOR_KEY, UI_LYRICS_PANEL_KEY,
+    LyricsPanelTabArgs, LyricsPanelView, LyricsSyncDialogView, LyricsSyncOpenArgs,
+    UI_LYRICS_EDITOR_KEY, UI_LYRICS_PANEL_KEY, UI_LYRICS_SYNC_DIALOG_KEY,
 };
 pub use crate::ui_menu::{
     ContextMenuGroup, ContextMenuHeader, ContextMenuItem, ContextMenuView, MenuCopyDoneArgs,

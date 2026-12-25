@@ -9,6 +9,9 @@ use sc_local::{IMPORTED_EVENT as LOCAL_IMPORTED_EVENT, LocalImportOutcome, Local
 use sc_lyrics::{LyricsNotice, NOTICE_EVENT as LYRICS_NOTICE_EVENT};
 use sc_player::{NOTICE_EVENT as PLAYER_NOTICE_EVENT, NoticeKind, PlayerNotice};
 use sc_rooms::{NOTICE_EVENT as ROOMS_NOTICE_EVENT, RoomNotice, RoomNoticeKind};
+use scd_lyrics_align::{
+    LyricsAlignErrorKind, LyricsAlignNotice, NOTICE_EVENT as LYRICS_ALIGN_NOTICE_EVENT,
+};
 use scd_settings::{
     PERF_NOTICE_EVENT, PerfNotice, PerfNoticeKind, SCALE_NOTICE_EVENT, ScaleNotice,
 };
@@ -79,6 +82,9 @@ pub fn toast_from_event(store: &Store, name: &str, payload: &Value) -> Option<To
         "import.notice" => import_toast(store, serde_json::from_value(payload.clone()).ok()?),
         "pay.notice" => pay_toast(serde_json::from_value(payload.clone()).ok()?),
         LYRICS_NOTICE_EVENT => lyrics_toast(serde_json::from_value(payload.clone()).ok()?),
+        LYRICS_ALIGN_NOTICE_EVENT => {
+            lyrics_align_toast(store, serde_json::from_value(payload.clone()).ok()?)
+        }
         VOICE_NOTICE_EVENT => voice_toast(serde_json::from_value(payload.clone()).ok()?),
         _ => None,
     }
@@ -274,6 +280,60 @@ fn lyrics_toast(notice: LyricsNotice) -> Option<ToastSpec> {
         LyricsNotice::AlignFailed { .. } => "lyrics.align_failed",
     };
     Some(ToastSpec::simple(ToastTone::Bad, key.to_owned(), None))
+}
+
+fn lyrics_align_toast(store: &Store, notice: LyricsAlignNotice) -> Option<ToastSpec> {
+    match notice {
+        LyricsAlignNotice::ModelDownloadFailed { .. } => Some(ToastSpec::simple(
+            ToastTone::Bad,
+            "lyrics_align.model_download_failed".to_owned(),
+            None,
+        )),
+        LyricsAlignNotice::ModelDeleteFailed => Some(ToastSpec::simple(
+            ToastTone::Bad,
+            "lyrics_align.model_delete_failed".to_owned(),
+            None,
+        )),
+        LyricsAlignNotice::Completed { urn, title, auto } => {
+            let dialog_open_for = store
+                .get(crate::ui_lyrics::UI_LYRICS_SYNC_DIALOG_KEY)
+                .is_some_and(|s| {
+                    s.value.get("open").and_then(Value::as_bool) == Some(true)
+                        && s.value.get("urn").and_then(Value::as_str) == Some(urn.as_str())
+                });
+            let viewing_lyrics = ["ui.lyrics_panel", "ui.track_lyrics"].iter().any(|k| {
+                store.get(k).is_some_and(|s| {
+                    s.value.get("open").and_then(Value::as_bool) == Some(true)
+                        && s.value.get("tab").and_then(Value::as_str) == Some("lyrics")
+                        && s.value.get("right_panel_open").and_then(Value::as_bool) != Some(false)
+                        && s.value.get("urn").and_then(Value::as_str) == Some(urn.as_str())
+                })
+            });
+            if dialog_open_for || (auto && viewing_lyrics) {
+                return None;
+            }
+            Some(ToastSpec::simple(
+                ToastTone::Ok,
+                "lyrics_align.completed".to_owned(),
+                title.filter(|t| !t.trim().is_empty()),
+            ))
+        }
+        LyricsAlignNotice::Failed { error, auto, .. } => {
+            if auto {
+                return None;
+            }
+            let tone = if error == LyricsAlignErrorKind::SignInRequired {
+                ToastTone::Warn
+            } else {
+                ToastTone::Bad
+            };
+            Some(ToastSpec::simple(
+                tone,
+                format!("lyrics_align.failed.{}", error.as_str()),
+                None,
+            ))
+        }
+    }
 }
 
 fn voice_toast(notice: VoiceNotice) -> Option<ToastSpec> {

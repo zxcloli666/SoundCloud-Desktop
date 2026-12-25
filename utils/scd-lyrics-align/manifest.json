@@ -1,0 +1,26 @@
+{
+  "models": [
+    {
+      "id": "omniasr-ctc-300m-v2-int8",
+      "version": "1",
+      "kind": "aux",
+      "language": "any",
+      "license": "Apache-2.0",
+      "unpacked_size": 365932083,
+      "requires": [],
+      "files": [
+        {
+          "path": "model.int8.onnx",
+          "size": 365841453,
+          "sha256": "e3042b2f3b3ef0af2211bf99d2b4bf94a21f5ac0e9898827e7dd6d003a860e91"
+        },
+        {
+          "path": "tokens.txt",
+          "size": 90630,
+          "sha256": "7d99997ef207ff14c2cfe825f2aa037528ea250113cc3c6392bfe49326884ba6"
+        }
+      ]
+    }
+  ],
+  "retired": []
+}

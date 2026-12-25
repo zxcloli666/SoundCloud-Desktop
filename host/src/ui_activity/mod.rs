@@ -76,6 +76,8 @@ fn is_activity_key(key: &str) -> bool {
             | sc_local::IMPORT_KEY
             | scd_storage::SLICE_KEY
             | scd_updater::SLICE_KEY
+            | scd_lyrics_align::MODEL_KEY
+            | scd_lyrics_align::JOBS_KEY
             | sc_rooms::STATE_KEY
             | sc_player::SLEEP_KEY
     ) || key.starts_with(sc_library::UPLOAD_FAMILY)

@@ -70,6 +70,8 @@ export const de = {
   activityScan: 'Lokaler Scan',
   activityRelocate: 'Cache wird verschoben',
   activityUpdate: 'Update wird geladen',
+  activityLyricsModel: 'Text-Sync-Modell',
+  activityLyricsAlign: 'Songtext wird synchronisiert',
   activityRoom: 'Raum',
   activitySleep: 'Sleep-Timer',
   actionHistory: 'Aktionsverlauf',

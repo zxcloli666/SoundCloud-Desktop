@@ -72,6 +72,8 @@ export const tr: Messages = {
   activityScan: 'Yerel tarama',
   activityRelocate: 'Önbellek taşınıyor',
   activityUpdate: 'Güncelleme indiriliyor',
+  activityLyricsModel: 'Söz eşitleme modeli',
+  activityLyricsAlign: 'Sözler eşitleniyor',
   activityRoom: 'Oda',
   activitySleep: 'Uyku zamanlayıcısı',
   actionHistory: 'İşlem geçmişi',

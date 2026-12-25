@@ -1428,5 +1428,21 @@
     "papel de parede de vídeo",
     "vídeo da faixa de fundo",
     "app background video"
+  ],
+  "settings.lyricsAutoSync": [
+    "sincronia automatica letra",
+    "sincronizar letra no pc",
+    "sincronizar letra simples",
+    "uso cpu letra",
+    "auto sync lyrics",
+    "pausar sincronia em jogos"
+  ],
+  "settings.lyricsLocalModel": [
+    "modelo sincronia letras",
+    "baixar modelo letra",
+    "excluir modelo letra",
+    "apagar modelo local",
+    "lyrics sync model",
+    "liberar espaco modelo"
   ]
 }

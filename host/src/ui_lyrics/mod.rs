@@ -1,6 +1,7 @@
 mod controller;
 mod editor;
 mod editor_types;
+mod sync_dialog;
 mod types;
 
 use sc_app::{App, Builder, Slice};
@@ -17,6 +18,8 @@ pub use self::editor_types::{
     LyricsEditorPasteArgs, LyricsEditorResetArgs, LyricsEditorTab, LyricsEditorTabArgs,
     LyricsEditorView, UI_LYRICS_EDITOR_KEY,
 };
+pub(crate) use self::sync_dialog::LyricsSyncDialogController;
+pub use self::sync_dialog::{LyricsSyncDialogView, LyricsSyncOpenArgs, UI_LYRICS_SYNC_DIALOG_KEY};
 pub use self::types::{
     LYRICS_SPLIT_DEFAULT, LYRICS_SPLIT_MAX, LYRICS_SPLIT_MIN, LyricsPanelOpenArgs,
     LyricsPanelRightArgs, LyricsPanelSplitArgs, LyricsPanelTab, LyricsPanelTabArgs,
@@ -28,13 +31,16 @@ const PLAYER_NOW_KEY: &str = "player.now";
 pub struct LyricsSlices {
     pub panel: Slice<LyricsPanelView>,
     pub editor: Slice<LyricsEditorView>,
+    pub sync_dialog: Slice<LyricsSyncDialogView>,
 }
 
 pub fn register(app: &mut Builder) -> LyricsSlices {
     let panel = app.slice(UI_LYRICS_PANEL_KEY, LyricsPanelView::default());
     let editor = app.slice(UI_LYRICS_EDITOR_KEY, LyricsEditorView::default());
+    let sync_dialog = app.slice(UI_LYRICS_SYNC_DIALOG_KEY, LyricsSyncDialogView::default());
     app.provide(LyricsPanelController::new());
     app.provide(LyricsEditorController::new());
+    app.provide(LyricsSyncDialogController::new());
     app.method("ui.lyrics_open_panel", open_panel);
     app.method("ui.lyrics_set_tab", set_tab);
     app.method("ui.lyrics_set_right_open", set_right_open);
@@ -46,7 +52,13 @@ pub fn register(app: &mut Builder) -> LyricsSlices {
     app.method("ui.lyrics_editor_reset", editor_reset);
     app.method("ui.lyrics_editor_paste", editor_paste);
     app.method("ui.lyrics_editor_apply", editor_apply);
-    LyricsSlices { panel, editor }
+    app.method("ui.lyrics_sync_open", sync_open);
+    app.method("ui.lyrics_sync_close", sync_close);
+    LyricsSlices {
+        panel,
+        editor,
+        sync_dialog,
+    }
 }
 
 pub fn bind(app: &App, slices: LyricsSlices) -> AbortHandle {
@@ -54,10 +66,13 @@ pub fn bind(app: &App, slices: LyricsSlices) -> AbortHandle {
     let rt = app.runtime().clone();
     let controller = app.state::<LyricsPanelController>().clone();
     let editor = app.state::<LyricsEditorController>().clone();
+    let sync_dialog = app.state::<LyricsSyncDialogController>().clone();
     controller.attach(slices.panel);
     editor.attach(slices.editor);
+    sync_dialog.attach(slices.sync_dialog);
     controller.sync(&app);
     editor.republish(&app);
+    sync_dialog.sync(&app);
     let drawing = app.watch_drawing();
 
     rt.spawn(async move {
@@ -74,11 +89,25 @@ pub fn bind(app: &App, slices: LyricsSlices) -> AbortHandle {
                             || k == sc_video::NOW_KEY
                     }),
                 };
+            let dialog_hit = show_all
+                || match &batch {
+                    Batch::All => true,
+                    Batch::Keys(keys) => keys.iter().any(|k| {
+                        k == scd_lyrics_align::MODEL_KEY
+                            || k == scd_lyrics_align::JOBS_KEY
+                            || k == "ui.player_track"
+                            || k == "ui.track_hero"
+                            || k.starts_with("track:")
+                    }),
+                };
             if hit {
                 controller.sync(&app);
             }
             if show_all {
                 editor.republish(&app);
+            }
+            if dialog_hit {
+                sync_dialog.sync(&app);
             }
         })
         .await;
@@ -153,4 +182,14 @@ async fn editor_apply(app: App, args: LyricsEditorApplyArgs) -> Result<LyricsEdi
         .state::<LyricsEditorController>()
         .apply(&app, args.urn, args.lrclib_id)
         .await)
+}
+
+async fn sync_open(app: App, args: LyricsSyncOpenArgs) -> Result<LyricsSyncDialogView, RpcError> {
+    Ok(app
+        .state::<LyricsSyncDialogController>()
+        .open(&app, args.urn))
+}
+
+async fn sync_close(app: App, _: ()) -> Result<LyricsSyncDialogView, RpcError> {
+    Ok(app.state::<LyricsSyncDialogController>().close(&app))
 }
