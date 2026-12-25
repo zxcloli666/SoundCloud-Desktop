@@ -1,4 +1,5 @@
-use std::sync::{Mutex, MutexGuard};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 use http::Uri;
@@ -11,12 +12,21 @@ use crate::snapshot::{Snapshot, read_system};
 
 const REREAD: Duration = Duration::from_secs(3);
 
-type Reader = Box<dyn Fn() -> Snapshot + Send + Sync>;
+type Reader = Arc<dyn Fn() -> Snapshot + Send + Sync>;
+
+struct RefreshGuard(Arc<AtomicBool>);
+
+impl Drop for RefreshGuard {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Release);
+    }
+}
 
 pub struct OsSystemProxy {
     read: Reader,
     reread: Duration,
-    snapshot: Mutex<Snapshot>,
+    snapshot: Arc<RwLock<Arc<Snapshot>>>,
+    refreshing: Arc<AtomicBool>,
 }
 
 impl OsSystemProxy {
@@ -25,23 +35,57 @@ impl OsSystemProxy {
     }
 
     fn with_reader(read: impl Fn() -> Snapshot + Send + Sync + 'static, reread: Duration) -> Self {
-        let snapshot = Mutex::new(read());
+        let initial = Arc::new(read());
         Self {
-            read: Box::new(read),
+            read: Arc::new(read),
             reread,
-            snapshot,
+            snapshot: Arc::new(RwLock::new(initial)),
+            refreshing: Arc::new(AtomicBool::new(false)),
         }
     }
 
-    fn fresh(&self) -> MutexGuard<'_, Snapshot> {
-        let mut snapshot = self
-            .snapshot
-            .lock()
-            .unwrap_or_else(|poison| poison.into_inner());
-        if snapshot.read_at.elapsed() >= self.reread {
-            *snapshot = (self.read)();
+    fn current(&self) -> Arc<Snapshot> {
+        let current = Arc::clone(
+            &self
+                .snapshot
+                .read()
+                .unwrap_or_else(|poison| poison.into_inner()),
+        );
+        if current.read_at.elapsed() < self.reread {
+            return current;
         }
-        snapshot
+        if self.reread.is_zero() {
+            let next = Arc::new((self.read)());
+            let mut guard = self
+                .snapshot
+                .write()
+                .unwrap_or_else(|poison| poison.into_inner());
+            *guard = Arc::clone(&next);
+            return next;
+        }
+        if self
+            .refreshing
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .is_ok()
+        {
+            let read = Arc::clone(&self.read);
+            let snapshot = Arc::clone(&self.snapshot);
+            let refreshing = Arc::clone(&self.refreshing);
+            let refresh = move || {
+                let _guard = RefreshGuard(refreshing);
+                let next = Arc::new(read());
+                let mut guard = snapshot
+                    .write()
+                    .unwrap_or_else(|poison| poison.into_inner());
+                *guard = next;
+            };
+            if let Ok(handle) = tokio::runtime::Handle::try_current() {
+                handle.spawn_blocking(refresh);
+            } else {
+                std::thread::spawn(refresh);
+            }
+        }
+        current
     }
 }
 
@@ -53,7 +97,7 @@ impl Default for OsSystemProxy {
 
 impl SystemProxy for OsSystemProxy {
     fn proxy_for(&self, uri: &Uri) -> Option<wreq::Proxy> {
-        let snapshot = self.fresh();
+        let snapshot = self.current();
         match &snapshot.registry {
             Some(registry) => registry_proxy(&registry.server, &registry.overrides, uri),
             None => first_hop(&snapshot.matcher, uri),
@@ -68,7 +112,7 @@ impl SystemProxy for OsSystemProxy {
         let Ok(uri) = url.parse::<Uri>() else {
             return false;
         };
-        intercept(&self.fresh().matcher, &uri).is_some()
+        intercept(&self.current().matcher, &uri).is_some()
     }
 }
 

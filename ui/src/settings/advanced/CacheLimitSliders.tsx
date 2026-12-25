@@ -41,7 +41,14 @@ export const AudioLimitSlider = memo(function AudioLimitSlider() {
         onChange={(idx) => {
           const next = AUDIO_STEPS[idx] ?? 1024;
           void rpc('settings.patch', { audio_cache_limit_mb: next })
-            .then(() => rpc('cache.enforce_limit', { limit_mb: next }))
+            .then(() => {
+              if (next < 0) {
+                return rpc('cache.purge_played', { keep_urn: null });
+              }
+              if (next > 0) {
+                return rpc('cache.enforce_limit', { limit_mb: next });
+              }
+            })
             .catch(() => {});
         }}
       />

@@ -15,6 +15,7 @@ use ts_rs::TS;
 use crate::track_ask::track_ask;
 use crate::ui_collection::save::preload_hover_track;
 
+const PRELOAD_DELAY: Duration = Duration::from_millis(120);
 const HOVER_DEBOUNCE: Duration = Duration::from_millis(1000);
 const HOVER_WINDOW_MS: u64 = 15_000;
 const LOCAL_PREFIX: &str = "local:track:";
@@ -82,17 +83,21 @@ pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, 
     if read_track(app.store(), &urn).is_none() {
         return;
     }
-    preload_hover_track(app.state::<Cache>(), app.store(), &urn);
-    if !preview {
-        return;
-    }
     let controller = app.state::<HoverController>().clone();
     let app_bg = app.clone();
     let urn_bg = urn.clone();
     let handle = app
         .runtime()
         .spawn(async move {
-            tokio::time::sleep(HOVER_DEBOUNCE).await;
+            tokio::time::sleep(PRELOAD_DELAY).await;
+            if !app_bg.drawing() {
+                return;
+            }
+            preload_hover_track(app_bg.state::<Cache>(), app_bg.store(), &urn_bg);
+            if !preview {
+                return;
+            }
+            tokio::time::sleep(HOVER_DEBOUNCE.saturating_sub(PRELOAD_DELAY)).await;
             if !app_bg.drawing() || !can_hover_preview(&app_bg, &urn_bg) {
                 return;
             }
