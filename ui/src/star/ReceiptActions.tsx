@@ -1,7 +1,8 @@
 import { memo, useState } from 'react';
 import { rpc, useSlice } from '../core';
+import { APP_LINKS } from '../core/links';
 import { useT } from '../i18n';
-import { CheckIcon, CloseIcon, UsersIcon } from '../ui';
+import { CheckIcon, CloseIcon, OpenExternalIcon, UsersIcon } from '../ui';
 import { orderFailureKey, refFailureKey } from './format';
 import { ArrowRightIcon, KeyRoundIcon } from './StarIcons';
 import { AccentSpinner, StarBtn } from './StarPrimitives';
@@ -264,6 +265,15 @@ export const ReceiptExtras = memo(function ReceiptExtras() {
       >
         <UsersIcon size={13} />
         {t('spInviteLink')}
+      </StarBtn>
+      <StarBtn
+        size="sm"
+        tone="quiet"
+        act="portal"
+        onClick={() => void rpc('opener.open_url', { url: APP_LINKS.portal }).catch(() => {})}
+      >
+        <OpenExternalIcon size={13} />
+        {t('spPortalLink')}
       </StarBtn>
       {!premium && plain && !hasOffer && <RefCode />}
     </div>

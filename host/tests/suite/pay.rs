@@ -14,7 +14,7 @@ const RUNNER_CAPS: &str = "runner=3; flows=open,qr,card_form,confirm,script";
 const PLAIN_CAPS: &str = "runner=3; flows=open,qr,script";
 const OLD_DEVICE: &str = "old-device-1";
 
-const SLICES: [&str; 16] = [
+const SLICES: [&str; 17] = [
     sc_pay::PLANS_KEY,
     sc_pay::CHOOSER_KEY,
     sc_pay::ORDER_KEY,
@@ -25,6 +25,7 @@ const SLICES: [&str; 16] = [
     sc_pay::SHARED_KEY,
     sc_pay::REDEEM_KEY,
     sc_pay::GROWTH_KEY,
+    sc_pay::PARTNER_KEY,
     sc_pay::OFFER_KEY,
     sc_pay::MOMENT_KEY,
     sc_pay::WINBACK_KEY,
@@ -34,8 +35,29 @@ const SLICES: [&str; 16] = [
 ];
 
 fn answer(hit: &Hit) -> Reply {
-    match hit.path.split('?').next() {
-        Some("/api/plans") => Reply::json(200, &plans().to_string()),
+    match (hit.method.as_str(), hit.path.split('?').next()) {
+        ("GET", Some("/api/plans")) => Reply::json(200, &plans().to_string()),
+        ("POST", Some("/api/partners/attach")) => Reply::json(
+            200,
+            &json!({
+                "status": "attached",
+                "ineligible_reason": null,
+                "attribution": {
+                    "id": "attr-1",
+                    "partner_id": "part-1",
+                    "partner_name": "Vanya",
+                    "slug": "vanya",
+                    "choice": "discount",
+                    "allowed_choices": ["days", "discount"],
+                    "bonus_days": 14,
+                    "discount_pct": 30,
+                    "expires_at": 2_000_000_000,
+                    "attached_at": 1_900_000_000,
+                    "is_returning": false
+                }
+            })
+            .to_string(),
+        ),
         _ => Reply::json(404, r#"{"message":"not_found"}"#),
     }
 }
@@ -84,6 +106,7 @@ async fn pay_runs_on_the_shell_window_with_the_old_device_id() {
     let hits = pay.hits();
     let asked = hits.iter().find(|hit| hit.path == "/api/plans").unwrap();
     assert_eq!(asked.header("x-pay-caps"), Some(RUNNER_CAPS));
+    assert_eq!(asked.header("x-pay-source"), Some("desktop"));
     assert_eq!(asked.header("x-session-id"), Some(FAKE_TOKEN));
     eventually(
         "the subscription is asked with the old device id",
@@ -124,4 +147,63 @@ async fn without_a_shell_window_card_flows_are_off_and_a_device_id_is_kept() {
             .device_id(),
         Some(id)
     );
+}
+
+#[tokio::test]
+async fn ref_deep_link_attaches_partner_and_navigates_to_star() {
+    let pay = Server::start(answer).await;
+    let setup = PaySetup {
+        base: pay.base.clone(),
+        keys: TEST_KEYS.to_owned(),
+        window: None,
+    };
+    let fixture = common::start_custom(old_profile, move |s| s.pay = setup).await;
+    let cookie = fixture.login().await;
+
+    eventually("auth logged in", || {
+        let store = fixture.host.app().store().clone();
+        async move {
+            store
+                .get(sc_auth::SLICE_KEY)
+                .is_some_and(|v| v.value["logged_in"] == true)
+        }
+    })
+    .await;
+
+    fixture
+        .rpc(
+            &cookie,
+            "link.incoming",
+            json!({ "text": "sc://ref/Vanya?bonus=discount" }),
+        )
+        .await;
+
+    eventually("partner slice attached", || {
+        let store = fixture.host.app().store().clone();
+        async move {
+            store.get(sc_pay::PARTNER_KEY).is_some_and(|v| {
+                v.value["status"] == "attached"
+                    && v.value["attribution"]["slug"] == "vanya"
+                    && v.value["attribution"]["choice"] == "discount"
+            })
+        }
+    })
+    .await;
+
+    eventually("route navigated to star", || {
+        let store = fixture.host.app().store().clone();
+        async move {
+            store
+                .get(scd_host::UI_ROUTE_KEY)
+                .is_some_and(|v| v.value["pathname"] == "/star")
+        }
+    })
+    .await;
+
+    let attach_hit = pay
+        .hits()
+        .into_iter()
+        .find(|hit| hit.path == "/api/partners/attach")
+        .unwrap();
+    assert_eq!(attach_hit.header("x-pay-source"), Some("desktop"));
 }

@@ -27,6 +27,7 @@ import { settingsParityAr } from '../locales/settings/parity/ar';
 import { soundAr } from '../locales/sound/ar';
 import { starCoreAr } from '../locales/star/core/ar';
 import { starManageAr } from '../locales/star/manage/ar';
+import { starPartnerAr } from '../locales/star/partner/ar';
 import { starShopAr } from '../locales/star/shop/ar';
 import { systemAr } from '../locales/system/ar';
 import { togetherAr } from '../locales/together/ar';
@@ -50,6 +51,7 @@ export const ar: Messages = {
   ...soundAr,
   ...starCoreAr,
   ...starManageAr,
+  ...starPartnerAr,
   ...starShopAr,
   ...settingsCoreAr,
   ...settingsExtraAr,

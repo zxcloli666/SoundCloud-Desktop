@@ -75,7 +75,6 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
         crate::ui_offline::bind(&app, offline),
         crate::ui_netcheck::bind(&app),
         crate::ui_import::bind(&app, import),
-        crate::ui_star::bind(&app, star),
         crate::ui_picker::bind(&app),
         crate::ui_queue::bind(&app, queue),
         crate::ui_selection::bind(&app, selection),
@@ -83,6 +82,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
         crate::ui_hover::bind(&app),
     ]);
     tasks.extend(crate::ui_voice::bind(&app, voice));
+    tasks.extend(crate::ui_star::bind(&app, star));
     tasks.extend(crate::ui_together::bind(&app, together));
     tasks.extend(crate::ui_chat::bind(&app, chat));
     tasks.extend(crate::ui_chat_thread::bind(&app, chat_thread));

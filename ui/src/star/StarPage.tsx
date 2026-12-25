@@ -37,6 +37,7 @@ import './star-deep.css';
 import './star-shared.css';
 import './star-cards.css';
 import './star-pass.css';
+import './star-partner.css';
 
 const ChooseView = memo(function ChooseView() {
   const t = useT();

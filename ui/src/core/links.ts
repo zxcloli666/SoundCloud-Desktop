@@ -3,6 +3,7 @@ export const APP_LINKS = {
   telegram: 'https://t.me/soundcloud_desktop?direct',
   boosty: 'https://boosty.to/scnative',
   status: 'https://status.getsoundcloud.app',
+  portal: 'https://portal.getsoundcloud.app',
   android: 'https://scnative.dev/android',
   ios: 'https://scnative.dev/ios',
 } as const;

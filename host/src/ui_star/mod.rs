@@ -1,3 +1,5 @@
+mod ref_link;
+
 use std::collections::{BTreeMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -12,6 +14,8 @@ use ts_rs::TS;
 
 use crate::ui_collection::helpers::set_if_changed;
 use crate::ui_gate::{Batch, run_projection};
+
+pub(crate) use self::ref_link::ColdRefLink;
 
 pub const UI_STAR_USERS_KEY: &str = "ui.star_users";
 
@@ -171,27 +175,30 @@ pub fn register(app: &mut Builder) -> Slice<StarUsersView> {
     slice
 }
 
-pub fn bind(app: &App, slice: Slice<StarUsersView>) -> AbortHandle {
+pub fn bind(app: &App, slice: Slice<StarUsersView>) -> Vec<AbortHandle> {
+    let ref_task = ref_link::bind(app);
     let app = app.clone();
     let rt = app.runtime().clone();
     let controller = app.state::<StarController>().clone();
     controller.attach(slice);
     let drawing = app.watch_drawing();
 
-    rt.spawn(async move {
-        let store = app.store().clone();
-        run_projection(store, drawing, move |batch| {
-            let hit = match &batch {
-                Batch::All => true,
-                Batch::Keys(keys) => keys
-                    .iter()
-                    .any(|k| k == SHARED_KEY || k.starts_with(USER_FAMILY)),
-            };
-            if hit {
-                controller.sync(&app);
-            }
+    let proj = rt
+        .spawn(async move {
+            let store = app.store().clone();
+            run_projection(store, drawing, move |batch| {
+                let hit = match &batch {
+                    Batch::All => true,
+                    Batch::Keys(keys) => keys
+                        .iter()
+                        .any(|k| k == SHARED_KEY || k.starts_with(USER_FAMILY)),
+                };
+                if hit {
+                    controller.sync(&app);
+                }
+            })
+            .await;
         })
-        .await;
-    })
-    .abort_handle()
+        .abort_handle();
+    vec![proj, ref_task]
 }

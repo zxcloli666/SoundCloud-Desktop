@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import type { PayBindFlow, PayMethodId } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { trialRefusalKey } from './format';
+import { PartnerBonusBanner } from './PartnerBonusBanner';
 import { AccentSpinner, StarBtn, StarTitle } from './StarPrimitives';
 import { MethodChoice } from './StarWidgets';
 
@@ -70,6 +71,7 @@ export const TrialPane = memo(function TrialPane() {
           ? t('spTrialPaidCta', { count: days, price: initialText })
           : t('spTrialCta', { count: days })}
       </StarTitle>
+      <PartnerBonusBanner forTrial />
       <div className="sp-method-grid sp-method-grid--tight">
         {trial.methods.map((id) => (
           <MethodChoice key={id} id={id} on={id === method} onPick={pickTrial} />

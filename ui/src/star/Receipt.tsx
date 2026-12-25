@@ -1,15 +1,20 @@
 import { memo } from 'react';
 import { useSlice } from '../core';
+import type { PayPlan } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { formatPayText } from '../star-moments/payText';
 import { SparklesIcon } from '../ui';
 import { methodTitleKey, monthsPlanKey, passDate, tierLabelKey } from './format';
 import { OfferBar, OfferProof, OfferTimer } from './OfferCopy';
+import { activePartnerAttribution, computePartnerDiscount } from './partner';
+import { PartnerBonusBanner } from './PartnerBonusBanner';
 import { ReceiptActions, ReceiptExtras } from './ReceiptActions';
 import { StarBadge } from './StarBadge';
 import { GiftIcon } from './StarIcons';
 import { LegalNote } from './StarWidgets';
+
+const EMPTY_PLANS: PayPlan[] = [];
 
 const Line = memo(function Line({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -69,6 +74,9 @@ const ReceiptLines = memo(function ReceiptLines() {
   const chooserRecurring = useSlice('pay.chooser', (c) => c?.receipt.recurring ?? false);
   const chooserRenewAt = useSlice('pay.chooser', (c) => c?.receipt.next_renew_at ?? null);
   const refDays = useSlice('pay.chooser', (c) => c?.receipt.ref_days ?? 0);
+  const offerId = useSlice('pay.chooser', (c) => c?.offer_id ?? null);
+  const hasRefBonus = useSlice('pay.chooser', (c) => c?.ref_bonus != null);
+  const partner = useSlice('pay.partner', (p) => p ?? null);
 
   const payingContinue = continueUntil != null && step === 'pay' && activeOrder != null;
   const shownTier = payingContinue ? activeOrder.tier : tier;
@@ -76,6 +84,12 @@ const ReceiptLines = memo(function ReceiptLines() {
   const method = payingContinue ? activeOrder.method : chooserMethod;
   const recurring = payingContinue ? true : chooserRecurring;
   const nextRenewAt = payingContinue ? continueUntil : chooserRenewAt;
+  const partnerAttr = activePartnerAttribution(partner, {
+    offerId,
+    hasRefBonus,
+    isGift: !payingContinue && isGift,
+    continueUntil,
+  });
 
   return (
     <div data-ui="star-receipt-lines" className="sp-lines">
@@ -83,13 +97,25 @@ const ReceiptLines = memo(function ReceiptLines() {
         label={t('spForWhom')}
         value={t(!payingContinue && isGift ? 'spRecipientGift' : tierLabelKey(shownTier))}
       />
-      <Line label={t('spTerm')} value={months > 0 ? t(monthsPlanKey(months)) : '—'} />
-      <Line label={t('spProviderTitle')} value={method ? t(methodTitleKey(method)) : '—'} />
-      <Line label={t('spRenewTitle')} value={recurring ? passDate(nextRenewAt) : '—'} />
+      <Line label={t('spTerm')} value={months > 0 ? t(monthsPlanKey(months)) : '-'} />
+      <Line label={t('spProviderTitle')} value={method ? t(methodTitleKey(method)) : '-'} />
+      <Line label={t('spRenewTitle')} value={recurring ? passDate(nextRenewAt) : '-'} />
       {refDays > 0 && !payingContinue && (
         <Line
           label={t('spInviteCta')}
           value={<span className="sp-accent-text">{t('spRefApplied', { days: refDays })}</span>}
+        />
+      )}
+      {partnerAttr && !payingContinue && (
+        <Line
+          label={t('spPartnerLineLabel')}
+          value={
+            <span className="sp-accent-text">
+              {partnerAttr.choice === 'discount'
+                ? t('spPartnerChoiceDiscount', { pct: partnerAttr.discount_pct })
+                : t('spPartnerChoiceDays', { days: partnerAttr.bonus_days })}
+            </span>
+          }
         />
       )}
     </div>
@@ -106,6 +132,10 @@ const TrialLines = memo(function TrialLines() {
   const blocked = useSlice('pay.chooser', (c) => c?.trial_blocked != null);
   const method = useSlice('pay.chooser', (c) => c?.trial_method ?? null);
   const nextAt = useSlice('pay.chooser', (c) => c?.trial_next_at ?? null);
+  const offerId = useSlice('pay.chooser', (c) => c?.offer_id ?? null);
+  const hasRefBonus = useSlice('pay.chooser', (c) => c?.ref_bonus != null);
+  const partner = useSlice('pay.partner', (p) => p ?? null);
+  const partnerAttr = activePartnerAttribution(partner, { offerId, hasRefBonus });
   const days = !blocked && available ? chooserDays || rawDays : 0;
   const termValue =
     days > 0
@@ -123,6 +153,18 @@ const TrialLines = memo(function TrialLines() {
         value={days > 0 && method ? t(methodTitleKey(method)) : '-'}
       />
       <Line label={t('spRenewTitle')} value={days > 0 ? passDate(nextAt) : '-'} />
+      {partnerAttr && (
+        <Line
+          label={t('spPartnerLineLabel')}
+          value={
+            <span className="sp-accent-text">
+              {partnerAttr.choice === 'discount'
+                ? t('spPartnerChoiceDiscount', { pct: partnerAttr.discount_pct })
+                : t('spPartnerChoiceDays', { days: partnerAttr.bonus_days })}
+            </span>
+          }
+        />
+      )}
     </div>
   );
 });
@@ -141,12 +183,17 @@ const ReceiptTotal = memo(function ReceiptTotal() {
     s?.status?.kind === 'relink' ? s.status.continue_plan : null,
   );
   const activeOrder = useSlice('pay.order', (o) => o?.order ?? null);
+  const chooser = useSlice('pay.chooser', (c) => c ?? null);
+  const plans = useSlice('pay.plans', (p) => p?.plans ?? EMPTY_PLANS);
+  const partner = useSlice('pay.partner', (p) => p ?? null);
   const perMonth = useSlice('pay.chooser', (c) => {
     const picked = c?.plans.find((p) => p.selected);
     return picked?.per_month_text ?? null;
   });
 
+  const partnerDiscount = !paid ? computePartnerDiscount(plans, chooser, partner) : null;
   let shownAmount = amount;
+  let wasAmount: string | null = null;
   let subText: string | null = null;
   if (continueUntil != null) {
     if (continuePlan?.mode === 'bind_zero') {
@@ -175,6 +222,13 @@ const ReceiptTotal = memo(function ReceiptTotal() {
         : renewsText
           ? t(twoMonths ? 'spOfferReadoutTwo' : 'spOfferReadoutOne', { price: renewsText })
           : t(twoMonths ? 'spOfferReadoutPlainTwo' : 'spOfferReadoutPlainOne');
+  } else if (partnerDiscount) {
+    shownAmount = partnerDiscount.discountedText;
+    wasAmount = partnerDiscount.originalText;
+    subText = t('spPartnerDiscountNote', {
+      pct: partnerDiscount.discountPct,
+      price: partnerDiscount.originalText,
+    });
   } else if (perMonth) {
     subText = `${perMonth}${t('spPerMonth')}`;
   }
@@ -183,8 +237,11 @@ const ReceiptTotal = memo(function ReceiptTotal() {
     <div data-ui="star-total" className="sp-total">
       <span className="sp-total__label">{t(paid ? 'spPaidTotal' : 'spToPay')}</span>
       <span className="sp-total__right">
-        <span key={shownAmount} className="sp-total__amount sp-tabular star-in">
-          {shownAmount || '—'}
+        <span className="sp-total__price-row">
+          {wasAmount && <s className="sp-total__was sp-tabular">{wasAmount}</s>}
+          <span key={shownAmount} className="sp-total__amount sp-tabular star-in">
+            {shownAmount || '-'}
+          </span>
         </span>
         {subText && <span className="sp-total__sub sp-tabular">{subText}</span>}
       </span>
@@ -204,7 +261,7 @@ const TrialTotal = memo(function TrialTotal() {
     <div data-ui="star-total" className="sp-total">
       <span className="sp-total__label">{t('spToPay')}</span>
       <span className="sp-total__right">
-        <span className="sp-total__amount sp-tabular">{open ? zeroText || '—' : '—'}</span>
+        <span className="sp-total__amount sp-tabular">{open ? zeroText || '-' : '-'}</span>
         {open && amount && (
           <span className="sp-total__sub sp-tabular">{t('spTrialThen', { amount })}</span>
         )}
@@ -242,6 +299,7 @@ export const Receipt = memo(function Receipt() {
         <ReceiptHead />
         <div className="sp-receipt__top">
           <OfferSlot />
+          {!trial && <PartnerBonusBanner interactive={choosing} />}
           {trial ? <TrialLines /> : <ReceiptLines />}
         </div>
         <div className="sp-receipt__tear" aria-hidden="true">

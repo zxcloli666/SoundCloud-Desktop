@@ -782,7 +782,7 @@ export type LibraryUserItem = { urn: string, id: string, username: string, avata
 export type LibraryWaitRail = { id: LibraryHubBlock, notice: LibrarySyncNotice, };
 export type LimitArgs = { limit_mb: number, };
 export type LinkFailure = "not_found" | "unsupported" | "unreachable";
-export type LinkIntent = { "kind": "auth", code: string, state: string, } | { "kind": "qr", token: string, mode: QrMode, } | { "kind": "invite", token: string, } | { "kind": "resolve", url: string, };
+export type LinkIntent = { "kind": "auth", code: string, state: string, } | { "kind": "qr", token: string, mode: QrMode, } | { "kind": "invite", token: string, } | { "kind": "resolve", url: string, } | { "kind": "ref", slug: string, choice: string | null, };
 export type LinkText = { text: string, };
 export type LinkedProviderView = { provider: string, display_name: string | null, username: string | null, linked_at: string, };
 export type ListError = { status?: number | null, code?: string | null, message: string, trouble?: Trouble | null, };
@@ -1001,11 +1001,15 @@ export type Owned = { epoch: number, };
 export type PageData = { "page": "artist", artist: Artist, } | { "page": "album", album: Album, } | { "page": "artist_albums", albums: Array<ArtistAlbum>, } | { "page": "star", star: ArtistStar, } | { "page": "aura", aura: Aura, } | { "page": "stats", stats: Stats, } | { "page": "vibe", genres: Array<string>, preparing: boolean, slow: boolean, } | { "page": "lyrics", lines: { [key in string]: string }, } | { "page": "album_feed", feed: AlbumFeedPage, } | { "page": "years", buckets: Array<YearBucket>, } | { "page": "tags", tags: Array<CatalogTag>, } | { "page": "spotlight", items: Array<SpotlightItem>, } | { "page": "summary", summary: DiscoverSummary, } | { "page": "charts", charts: DiscoverChartResponse, } | { "page": "clusters", clusters: Array<Cluster>, trouble?: WaveTrouble | null, } | { "page": "feed", genres: Array<GenreShelf>, } | { "page": "releases", heard: Array<string>, };
 export type PaletteUrl = { url: string, };
 export type PanicResult = { safe_mode: boolean, changed: boolean, };
+export type PartnerAttachResult = { ok: boolean, staged: boolean, error: string | null, partner: PartnerBonusView, };
+export type PartnerAttributionView = { id: string, partner_id: string, partner_name: string, slug: string, choice: string, allowed_choices: Array<string>, bonus_days: number, discount_pct: number, expires_at: number, attached_at: number, is_returning: boolean, };
+export type PartnerBonusView = { status: string, ineligible_reason: string | null, attribution: PartnerAttributionView | null, };
 export type PathEvent = { at_ms: number, origin: string, tier: Tier, role: Role, ok: boolean, status: number | null, fail: FailKind | null, ms: number | null, source: string, };
 export type PayAltKind = "app" | "web" | "mini";
 export type PayAltLink = { kind: PayAltKind, url: string, };
 export type PayArtistView = { state: PayLoadState, has_star: boolean, aura: PayAura, };
 export type PayAskTrialArgs = { ask: boolean, };
+export type PayAttachPartnerArgs = { slug: string, choice: string | null, via: string | null, };
 export type PayAura = { id: PayAuraId, name: string, orbs: Array<string>, accent: Array<number>, name_gradient: string, };
 export type PayAuraArgs = { id: PayAuraId, };
 export type PayAuraId = "aurora" | "magma" | "cyber" | "void" | "sunset" | "forest" | "ocean" | "custom";
@@ -1062,6 +1066,7 @@ export type PayOrderPhase = "idle" | "creating" | "waiting" | "refreshing" | "co
 export type PayOrderStatus = "pending" | "granted" | "failed" | "expired" | "refunded" | "unknown";
 export type PayOrderSummary = { order_id: string, status: PayOrderStatus, reason: string | null, method: PayMethodId, plan_id: string, tier: PayTierId, amount_minor: number, currency: PayCurrency, formatted_amount: string, recurring: boolean, gift: boolean, gift_code: string | null, expires_at: number | null, paid_at: number | null, granted_at: number | null, premium_until: number, serial: string, product_kind: ShopProductKind | null, product_ref: string | null, shop_result: ShopOrderResult | null, };
 export type PayOrderView = { phase: PayOrderPhase, order: PayOrderSummary | null, action: PayOrderActionView | null, failure: PayOrderFailure | null, relink: boolean, qr_refreshes: number, can_pay_once: boolean, shop: boolean, };
+export type PayPartnerChoiceArgs = { choice: string, };
 export type PayPlan = { id: string, months: number, period_days: number, savings_pct: number, price: PayPrice, };
 export type PayPlanArgs = { plan_id: string, };
 export type PayPlanItem = { id: string, months: number, period_days: number, savings_pct: number, price_text: string, list_price_text: string | null, per_month_text: string | null, selected: boolean, };
@@ -1100,6 +1105,7 @@ export type PaySharedView = { loading: boolean, loaded: boolean, error: PayShare
 export type PayShopCheckoutArgs = { product_kind: ShopProductKind, product_ref: string | null, method: PayMethodId, };
 export type PaySource = { category: PaySourceCategory, ends_at: number, renews: boolean, };
 export type PaySourceCategory = "paid" | "code" | "supporter" | "admin" | "community" | "trial" | "referral" | "shared" | "other";
+export type PayStagePendingRefArgs = { slug: string, choice: string | null, };
 export type PayStarStatus = { "kind": "renews", at: number, days: number, charge: string, method: PayMethodId, soon: boolean, trial_until: number | null, } | { "kind": "relink", at: number, method: PayMethodId, continue_plan: PayContinueView | null, } | { "kind": "confirm", at: number, charge: string, method: PayMethodId, renewal: PayRenewal, } | { "kind": "ends", at: number, days: number, level: PayEndLevel, trial: boolean, can_extend: boolean, } | { "kind": "open", category: PaySourceCategory, };
 export type PayStep = "overview" | "method" | "card" | "sbp" | "pay" | "success" | "redeem" | "manage" | "invite" | "gifts" | "plan" | "trial";
 export type PayStepArgs = { step: PayStep, };
@@ -2421,6 +2427,7 @@ export type Methods = {
   "palette.scene": { args: PaletteUrl, out: ScenePalette | null };
   "pay.artist_load": { args: PayIdArgs, out: null };
   "pay.ask_trial": { args: PayAskTrialArgs, out: null };
+  "pay.attach_partner": { args: PayAttachPartnerArgs, out: PartnerAttachResult };
   "pay.aura_pick": { args: PayAuraArgs, out: null };
   "pay.aura_pick_custom": { args: PayHexArgs, out: null };
   "pay.back": { args: null, out: null };
@@ -2456,6 +2463,7 @@ export type Methods = {
   "pay.refresh_binds": { args: null, out: null };
   "pay.refresh_gifts": { args: null, out: null };
   "pay.refresh_offer": { args: null, out: null };
+  "pay.refresh_partner": { args: null, out: PartnerBonusView };
   "pay.refresh_plans": { args: null, out: null };
   "pay.refresh_referral": { args: null, out: null };
   "pay.refresh_shared": { args: null, out: null };
@@ -2463,6 +2471,7 @@ export type Methods = {
   "pay.sbp_link_cancel": { args: null, out: null };
   "pay.sbp_link_relink": { args: null, out: null };
   "pay.sbp_link_start": { args: PayLinkStartArgs, out: null };
+  "pay.set_partner_choice": { args: PayPartnerChoiceArgs, out: PartnerBonusView };
   "pay.set_recipient": { args: PayRecipientArgs, out: null };
   "pay.set_ref_bonus": { args: PayRefBonusArgs, out: null };
   "pay.set_renew": { args: PayRenewArgs, out: null };
@@ -2476,6 +2485,7 @@ export type Methods = {
   "pay.shared_regenerate_invite": { args: null, out: null };
   "pay.shared_remove": { args: PaySharedMemberArgs, out: null };
   "pay.shop_checkout": { args: PayShopCheckoutArgs, out: null };
+  "pay.stage_pending_ref": { args: PayStagePendingRefArgs, out: null };
   "pay.trial_checkout": { args: PayMethodArgs, out: null };
   "player.ab_clear": { args: null, out: null };
   "player.ab_cycle": { args: PlayerAbCycle, out: null };
@@ -3297,6 +3307,7 @@ export type Slices = {
   "pay.moment": PayMomentView;
   "pay.offer": PayOfferSlice;
   "pay.order": PayOrderView;
+  "pay.partner": PartnerBonusView;
   "pay.plans": PayPlansView;
   "pay.redeem": PayRedeemView;
   "pay.sbp_link": PaySbpLinkView;

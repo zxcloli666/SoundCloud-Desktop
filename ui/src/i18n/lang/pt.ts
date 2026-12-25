@@ -27,6 +27,7 @@ import { settingsParityPt } from '../locales/settings/parity/pt';
 import { soundPt } from '../locales/sound/pt';
 import { starCorePt } from '../locales/star/core/pt';
 import { starManagePt } from '../locales/star/manage/pt';
+import { starPartnerPt } from '../locales/star/partner/pt';
 import { starShopPt } from '../locales/star/shop/pt';
 import { systemPt } from '../locales/system/pt';
 import { togetherPt } from '../locales/together/pt';
@@ -50,6 +51,7 @@ const pt: Messages = {
   ...soundPt,
   ...starCorePt,
   ...starManagePt,
+  ...starPartnerPt,
   ...starShopPt,
   ...settingsCorePt,
   ...settingsExtraPt,

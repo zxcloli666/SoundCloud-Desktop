@@ -1,9 +1,10 @@
 import { memo, type ReactNode } from 'react';
 import { rpc, useSlice } from '../core';
 import type { PayStarStatus, PayStep } from '../core/gen/rpc';
+import { APP_LINKS } from '../core/links';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
-import { ChevronRightIcon, PlusIcon, UsersIcon } from '../ui';
+import { ChevronRightIcon, OpenExternalIcon, PlusIcon, UsersIcon } from '../ui';
 import { methodTitleKey, passDate, sourceLabelKey } from './format';
 import { StarBadge } from './StarBadge';
 import { GiftIcon, KeyRoundIcon } from './StarIcons';
@@ -142,6 +143,18 @@ export const PassSummary = memo(function PassSummary() {
               </span>
             </button>
           ))}
+          <button
+            type="button"
+            data-star-act="portal"
+            className="sp-summary-act sp-summary-act--portal"
+            onClick={() => void rpc('opener.open_url', { url: APP_LINKS.portal }).catch(() => {})}
+          >
+            <OpenExternalIcon size={14} />
+            <span className="sp-summary-act__label">{t('spPortalLink')}</span>
+            <span className="sp-summary-act__chev">
+              <ChevronRightIcon size={15} />
+            </span>
+          </button>
         </div>
       </aside>
     </ProfileScope>

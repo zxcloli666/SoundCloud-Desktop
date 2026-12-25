@@ -1,7 +1,8 @@
 use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use sc_app::Builder;
+use sc_link::LinkIntent;
 use sc_notify::Notifier;
 use sc_store::Store;
 use scd_opener::SystemOpener;
@@ -14,6 +15,7 @@ use crate::miniplayer;
 pub use crate::modules_handles::Handles;
 use crate::playback::{self, Playback};
 use crate::setup::Setup;
+use crate::ui_star::ColdRefLink;
 use crate::{boot, diag, import, integrations, network, pay, pins, tray, voice};
 
 const STATE_DIR: &str = "state";
@@ -193,9 +195,20 @@ pub fn register(
         sc_rooms::Deps::new(net.api, net.auth, playback.player.clone(), settings.clone());
     room_deps.chat = Some(chats.chat);
     let rooms = sc_rooms::register(app, room_deps);
+    let cold_ref = ColdRefLink::default();
+    app.provide(cold_ref.clone());
+    let capturing_cold = Arc::new(AtomicBool::new(true));
     let instance = scd_instance::register(app, setup.instance, setup.lock, {
         let link = chats.link;
+        let cold_ref = cold_ref.clone();
+        let capturing_cold = Arc::clone(&capturing_cold);
         Arc::new(move |raw| match link.incoming(raw) {
+            Ok(Some(LinkIntent::Ref { slug, choice })) => {
+                if capturing_cold.load(Ordering::Relaxed) {
+                    cold_ref.store(slug, choice);
+                }
+                true
+            }
             Ok(intent) => intent.is_some(),
             Err(error) => {
                 tracing::warn!(%error, "ignored an invalid app link");
@@ -203,6 +216,7 @@ pub fn register(
             }
         })
     })?;
+    capturing_cold.store(false, Ordering::Relaxed);
     let voice_net = net.net.clone();
     let align_net = net.net.clone();
     let (lyrics_align, align_tasks) = scd_lyrics_align::register(

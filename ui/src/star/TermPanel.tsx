@@ -1,12 +1,14 @@
 import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
-import type { PayPlanItem } from '../core/gen/rpc';
+import type { PayPlan, PayPlanItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { CheckIcon } from '../ui';
 import { monthsPlanKey, passDate } from './format';
+import { computePartnerDiscount, type PartnerDiscount } from './partner';
 import { StarLabel, StarPanel } from './StarPrimitives';
 
 const EMPTY_PLANS: PayPlanItem[] = [];
+const EMPTY_RAW_PLANS: PayPlan[] = [];
 
 function samePlans(a: PayPlanItem[], b: PayPlanItem[]): boolean {
   if (a === b) return true;
@@ -47,13 +49,19 @@ const OfferCaptionLeaf = memo(function OfferCaptionLeaf() {
 const PlanTile = memo(function PlanTile({
   plan,
   hasOffer,
+  partnerDiscount,
   onPick,
 }: {
   plan: PayPlanItem;
   hasOffer: boolean;
+  partnerDiscount: PartnerDiscount | null;
   onPick: (id: string) => void;
 }) {
   const t = useT();
+  const discounted = !hasOffer && plan.months === 1 ? partnerDiscount : null;
+  const shownPct = discounted ? discounted.discountPct : plan.savings_pct;
+  const shownPrice = discounted ? discounted.discountedText : plan.price_text;
+  const shownWas = discounted ? discounted.originalText : plan.list_price_text;
   return (
     <button
       type="button"
@@ -64,19 +72,17 @@ const PlanTile = memo(function PlanTile({
     >
       <span className="sp-plan-tile__top">
         <span className="sp-plan-tile__name">{t(monthsPlanKey(plan.months))}</span>
-        {plan.savings_pct > 0 && (
-          <span className="sp-plan-tile__pct sp-tabular">−{plan.savings_pct}%</span>
-        )}
+        {shownPct > 0 && <span className="sp-plan-tile__pct sp-tabular">-{shownPct}%</span>}
       </span>
       <span className="sp-plan-tile__price-row">
-        <span className="sp-plan-tile__price sp-tabular">{plan.price_text}</span>
-        {plan.list_price_text && (
-          <s className="sp-plan-tile__was sp-tabular">{plan.list_price_text}</s>
-        )}
+        <span className="sp-plan-tile__price sp-tabular">{shownPrice}</span>
+        {shownWas && <s className="sp-plan-tile__was sp-tabular">{shownWas}</s>}
       </span>
       <span className="sp-plan-tile__sub sp-tabular">
         {hasOffer ? (
           <OfferCaptionLeaf />
+        ) : discounted ? (
+          t('spPartnerChoiceDiscount', { pct: discounted.discountPct })
         ) : plan.per_month_text ? (
           `${plan.per_month_text}${t('spPerMonth')}`
         ) : (
@@ -108,8 +114,18 @@ export const TermPanel = memo(function TermPanel() {
   const t = useT();
   const loading = useSlice('pay.plans', (p) => Boolean(p?.loading && !p.loaded));
   const hasError = useSlice('pay.plans', (p) => Boolean(p?.error && !p.loaded));
+  const rawPlans = useSlice('pay.plans', (p) => p?.plans ?? EMPTY_RAW_PLANS);
   const plans = useSlice('pay.chooser', (c) => c?.plans ?? EMPTY_PLANS, samePlans);
-  const hasOffer = useSlice('pay.chooser', (c) => c?.offer_id != null);
+  const chooser = useSlice('pay.chooser', (c) => c ?? null);
+  const partner = useSlice('pay.partner', (p) => p ?? null);
+  const hasOffer = chooser?.offer_id != null;
+  const partnerDiscount = chooser
+    ? computePartnerDiscount(
+        rawPlans,
+        { ...chooser, plan_id: 'm1' },
+        partner,
+      )
+    : null;
 
   const onPick = useCallback((planId: string) => {
     void rpc('pay.pick_plan', { plan_id: planId }).catch(() => {});
@@ -132,7 +148,13 @@ export const TermPanel = memo(function TermPanel() {
             plans.length === 0 &&
             [0, 1, 2].map((i) => <div key={i} className="sp-plan-skel" />)}
           {plans.map((plan) => (
-            <PlanTile key={plan.id} plan={plan} hasOffer={hasOffer} onPick={onPick} />
+            <PlanTile
+              key={plan.id}
+              plan={plan}
+              hasOffer={hasOffer}
+              partnerDiscount={partnerDiscount}
+              onPick={onPick}
+            />
           ))}
         </div>
       )}

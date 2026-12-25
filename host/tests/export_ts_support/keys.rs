@@ -82,6 +82,7 @@ pub const SLICES: &[&str] = &[
     sc_pay::SHARED_KEY,
     sc_pay::REDEEM_KEY,
     sc_pay::GROWTH_KEY,
+    sc_pay::PARTNER_KEY,
     sc_pay::OFFER_KEY,
     sc_pay::MOMENT_KEY,
     sc_pay::WINBACK_KEY,

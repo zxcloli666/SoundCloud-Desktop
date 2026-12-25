@@ -27,6 +27,7 @@ import { settingsParityEs } from '../locales/settings/parity/es';
 import { soundEs } from '../locales/sound/es';
 import { starCoreEs } from '../locales/star/core/es';
 import { starManageEs } from '../locales/star/manage/es';
+import { starPartnerEs } from '../locales/star/partner/es';
 import { starShopEs } from '../locales/star/shop/es';
 import { systemEs } from '../locales/system/es';
 import { togetherEs } from '../locales/together/es';
@@ -50,6 +51,7 @@ const es: Messages = {
   ...soundEs,
   ...starCoreEs,
   ...starManageEs,
+  ...starPartnerEs,
   ...starShopEs,
   ...settingsCoreEs,
   ...settingsExtraEs,

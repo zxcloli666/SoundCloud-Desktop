@@ -26,6 +26,7 @@ import { settingsParityTr } from '../locales/settings/parity/tr';
 import { soundTr } from '../locales/sound/tr';
 import { starCoreTr } from '../locales/star/core/tr';
 import { starManageTr } from '../locales/star/manage/tr';
+import { starPartnerTr } from '../locales/star/partner/tr';
 import { starShopTr } from '../locales/star/shop/tr';
 import { systemTr } from '../locales/system/tr';
 import { togetherTr } from '../locales/together/tr';
@@ -50,6 +51,7 @@ const tr: Messages = {
   ...soundTr,
   ...starCoreTr,
   ...starManageTr,
+  ...starPartnerTr,
   ...starShopTr,
   ...settingsCoreTr,
   ...settingsExtraTr,

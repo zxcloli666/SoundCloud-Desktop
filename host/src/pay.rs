@@ -42,6 +42,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> AbortHandle {
         base: wiring.setup.base,
         app_version: app.config().version.clone(),
         device_id: Some(wiring.device_id),
+        source_pay: Some("desktop".to_owned()),
         bundle_keys: wiring.setup.keys,
         tz_offset: tz_offset(),
         pay_window: wiring.setup.window,
