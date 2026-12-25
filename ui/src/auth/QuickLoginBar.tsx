@@ -4,7 +4,7 @@ import { useT } from '../i18n';
 import { PROVIDER_LABEL, ProviderGlyph, type ProviderId } from './ProviderGlyphs';
 import './QuickLoginBar.css';
 
-const DEFAULT_PROVIDERS: ProviderId[] = ['discord', 'telegram', 'google', 'apple'];
+const DEFAULT_PROVIDERS: ProviderId[] = ['discord', 'telegram', 'google'];
 
 export const QuickLoginBar = memo(function QuickLoginBar({
   fallback = false,
