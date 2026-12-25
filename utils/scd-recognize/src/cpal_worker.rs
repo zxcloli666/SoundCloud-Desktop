@@ -91,17 +91,10 @@ fn start_stream(source: CaptureSource) -> Result<CaptureSession, CaptureError> {
             CaptureSource::System => "recognize-loopback".into(),
         })
         .spawn(move || {
-            let opened = run_on_host(move || open_device_stream(source, tx));
-            let stream = match opened {
-                Some(Ok(stream)) => stream,
-                Some(Err(err)) => {
+            let stream = match open_device_stream(source, tx) {
+                Ok(stream) => stream,
+                Err(err) => {
                     let _ = ready_tx.send(Err(err));
-                    return;
-                }
-                None => {
-                    let _ = ready_tx.send(Err(CaptureError::Other(
-                        "audio worker thread unavailable".into(),
-                    )));
                     return;
                 }
             };

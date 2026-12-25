@@ -66,10 +66,10 @@ pub(crate) fn start_system() -> Result<CaptureSession, CaptureError> {
 
 #[cfg(target_os = "linux")]
 pub(crate) fn start_mic() -> Result<CaptureSession, CaptureError> {
-    if let Some(source) = default_mic_source() {
-        if let Ok(session) = start_parec(&source, CaptureSource::Mic) {
-            return Ok(session);
-        }
+    if let Some(source) = default_mic_source()
+        && let Ok(session) = start_parec(&source, CaptureSource::Mic)
+    {
+        return Ok(session);
     }
     crate::cpal_worker::start_mic()
 }
