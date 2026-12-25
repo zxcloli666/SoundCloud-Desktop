@@ -63,14 +63,17 @@ impl fmt::Display for CaptureError {
 
 impl std::error::Error for CaptureError {}
 
+#[cfg(target_os = "macos")]
 pub trait CaptureStop: Send {}
 
+#[cfg(target_os = "macos")]
 impl<T: Send> CaptureStop for T {}
 
 pub struct CaptureSession {
     pub chunks: Receiver<PcmChunk>,
     stop: Arc<AtomicBool>,
     worker: Option<JoinHandle<()>>,
+    #[cfg(target_os = "macos")]
     guard: Option<Box<dyn CaptureStop>>,
 }
 
@@ -84,10 +87,12 @@ impl CaptureSession {
             chunks,
             stop,
             worker: Some(worker),
+            #[cfg(target_os = "macos")]
             guard: None,
         }
     }
 
+    #[cfg(target_os = "macos")]
     pub(crate) fn from_guard(
         chunks: Receiver<PcmChunk>,
         stop: Arc<AtomicBool>,
@@ -107,6 +112,7 @@ impl CaptureSession {
 impl Drop for CaptureSession {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Relaxed);
+        #[cfg(target_os = "macos")]
         drop(self.guard.take());
         if let Some(worker) = self.worker.take() {
             let _ = worker.join();
