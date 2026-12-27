@@ -290,10 +290,11 @@ async fn discover_sound_atlas_stations_spotlight_and_play_rules() {
         )
         .await;
     let album_cat = wait_slice(&fixture, "album catalog", UI_DISCOVER_CATALOG_KEY, |v| {
-        v["album_mode"] == "catalog" && v["year_buckets"].as_array().is_some_and(|a| !a.is_empty())
+        v["album_mode"] == "catalog" && v["albums"].as_array().is_some_and(|a| !a.is_empty())
     })
     .await;
-    assert_eq!(album_cat["year_buckets"][0]["year"], 2026);
+    assert_eq!(album_cat["albums"][0]["id"], "al-1");
+    assert_eq!(album_cat["albums"][0]["release_year"], 2026);
 
     fixture
         .rpc(
