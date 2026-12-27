@@ -227,8 +227,8 @@ pub fn build_albums(store: &Store, id: &str) -> ArtistAlbumsView {
                 .albums
                 .into_iter()
                 .map(|a| {
-                    let album_id = non_empty(a.album_id.as_deref())
-                        .or_else(|| non_empty(Some(a.id.as_str())));
+                    let album_id =
+                        non_empty(a.album_id.as_deref()).or_else(|| non_empty(Some(a.id.as_str())));
                     let sc_playlist_urn = non_empty(a.sc_playlist_urn.as_deref());
                     let route = if let Some(aid) = &album_id {
                         format!("/album/{}", crate::ui_search::encode_uri(aid))

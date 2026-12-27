@@ -102,7 +102,7 @@ export const trackUk: Record<keyof typeof trackEn, string> = {
   trLyricsFindPlaceholder: 'Пошук у LRCLIB...',
   trLyricsFindEmpty: 'Відповідних текстів не знайдено',
   trLyricsUse: 'Вибрати',
-  trLyricsPastePlaceholder: 'Вставте LRC ([00:12.34] рядок) або звичайний текст...',
+  trLyricsPastePlaceholder: 'Вставте LRC ([00:12.34] рядок), YAML або звичайний текст...',
   trLyricsPasteHint: '{lines} рядків',
   trLyricsPasteBadLine: 'Невірний таймкод у рядку {line}',
   trLyricsPasteTooLong: 'Текст занадто довгий',

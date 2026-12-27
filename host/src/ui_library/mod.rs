@@ -50,7 +50,10 @@ pub fn register(app: &mut Builder) -> LibrarySlices {
     app.method("ui.library_set_genre", library_set_genre);
     app.method("ui.library_set_filter", library_set_filter);
     app.method("ui.library_set_stats_period", library_set_stats_period);
-    app.method("ui.library_set_releases_filter", library_set_releases_filter);
+    app.method(
+        "ui.library_set_releases_filter",
+        library_set_releases_filter,
+    );
     app.method("ui.library_more_releases", actions::more_releases);
     app.method("ui.library_play_release_album", play::play_release_album);
     app.method("ui.library_play_sound", play::play_sound);

@@ -102,7 +102,7 @@ export const trackFr: Record<keyof typeof trackEn, string> = {
   trLyricsFindPlaceholder: 'Rechercher sur LRCLIB...',
   trLyricsFindEmpty: 'Aucune parole correspondante',
   trLyricsUse: 'Utiliser',
-  trLyricsPastePlaceholder: 'Collez du LRC ([00:12.34] ligne) ou du texte brut...',
+  trLyricsPastePlaceholder: 'Collez du LRC ([00:12.34] ligne), du YAML ou du texte brut...',
   trLyricsPasteHint: '{lines} lignes',
   trLyricsPasteBadLine: 'Horodatage invalide à la ligne {line}',
   trLyricsPasteTooLong: 'Le texte est trop long',

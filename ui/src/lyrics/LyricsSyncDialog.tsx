@@ -1,4 +1,4 @@
-import { memo, useEffect } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LyricsSyncDialogView } from '../core/gen/rpc';
 import { useT } from '../i18n';
@@ -27,13 +27,22 @@ const LyricsSyncDialogBody = memo(function LyricsSyncDialogBody({
   artist: string | null;
 }) {
   const t = useT();
-  const synced = useSlice(`lyrics:${urn}` as `lyrics:${string}`, (e) => e?.status === 'synced');
+  const entryState = useSlice(
+    `lyrics:${urn}` as `lyrics:${string}`,
+    (e) => ({ status: e?.status ?? null, hasWords: e?.has_words ?? false }),
+    (a, b) => a.status === b.status && a.hasWords === b.hasWords,
+  );
+  const startedLineOnlyRef = useRef(entryState.status === 'synced' && !entryState.hasWords);
+  const lineOnly = entryState.status === 'synced' && !entryState.hasWords;
 
   useEffect(() => {
-    if (synced) {
+    const done = startedLineOnlyRef.current
+      ? entryState.status === 'synced' && entryState.hasWords
+      : entryState.status === 'synced';
+    if (done) {
       void rpc('ui.lyrics_sync_close').catch(() => {});
     }
-  }, [synced]);
+  }, [entryState.status, entryState.hasWords]);
 
   const close = () => {
     void rpc('ui.lyrics_sync_close').catch(() => {});
@@ -46,7 +55,7 @@ const LyricsSyncDialogBody = memo(function LyricsSyncDialogBody({
       open
       width={560}
       icon={<SparklesIcon size={17} />}
-      title={t('lySyncDialogTitle')}
+      title={lineOnly ? t('lySyncWordsDialogTitle') : t('lySyncDialogTitle')}
       subtitle={subtitle}
       closeLabel={t('close')}
       onClose={close}
@@ -65,5 +74,12 @@ const LyricsSyncDialogBody = memo(function LyricsSyncDialogBody({
 export const LyricsSyncDialog = memo(function LyricsSyncDialog() {
   const dialog = useSlice('ui.lyrics_sync_dialog', (d) => d, sameDialog);
   if (!dialog?.open || !dialog.urn) return null;
-  return <LyricsSyncDialogBody urn={dialog.urn} title={dialog.title} artist={dialog.artist} />;
+  return (
+    <LyricsSyncDialogBody
+      key={dialog.urn}
+      urn={dialog.urn}
+      title={dialog.title}
+      artist={dialog.artist}
+    />
+  );
 });

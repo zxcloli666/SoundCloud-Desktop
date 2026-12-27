@@ -165,6 +165,18 @@ fetch_manifest() {
   return 1
 }
 
+restore_layer_compatible() {
+  local work=$1 layer=$2 deps_tag=$3 layer_deps
+  [ -s "$work/$layer.manifest.json" ] || return 1
+  layer_deps=$(jq -r '.annotations["sc.deps"] // ""' "$work/$layer.manifest.json" | tr -d '\r')
+  if [ -n "$layer_deps" ] && [ -n "$deps_tag" ] && [ "$layer_deps" != "$deps_tag" ]; then
+    echo "skipping $layer: built for deps $layer_deps, restored deps $deps_tag"
+    rm -f "$work/$layer.meta" "$work/$layer.manifest.json"
+    return 1
+  fi
+  return 0
+}
+
 stream_blob() {
   local digest=$1
   oras blob fetch "$REPO@$digest" --output - | zstd -dc | tar -xf - ||
@@ -194,10 +206,12 @@ do_restore() {
     return 0
   fi
 
-  local failed=0 deps_pid=""
+  local failed=0 deps_pid="" deps_tag="" deps_key_restored=""
   if [ -s "$work/deps.meta" ]; then
     local tag kind digest size
     IFS=$'\t' read -r tag kind < "$work/deps.meta"
+    deps_tag="$tag"
+    deps_key_restored=$(jq -r '.annotations["sc.deps"] // ""' "$work/deps.manifest.json" | tr -d '\r')
     digest=$(jq -r '.layers[0].digest' "$work/deps.manifest.json" | tr -d '\r')
     size=$(jq -r '.layers[0].size // 0' "$work/deps.manifest.json" | tr -d '\r')
     cp "$work/deps.manifest.json" .ci/layers/deps.manifest.json
@@ -213,6 +227,11 @@ do_restore() {
     [ -s "$work/$l.meta" ] || continue
     local tag kind count total_bytes d
     IFS=$'\t' read -r tag kind < "$work/$l.meta"
+    if [ "$kind" = latest ] && [ -n "$deps_tag" ] && [ "${deps_tag%-latest}" = "$deps_tag" ] && [ -z "$deps_key_restored" ]; then
+      echo "skipping $l ($tag): latest crate layer may not match historical deps $deps_tag"
+      continue
+    fi
+    restore_layer_compatible "$work" "$l" "$deps_key_restored" || continue
     cp "$work/$l.manifest.json" ".ci/layers/$l.manifest.json"
     printf '%s' "$kind" > ".ci/layers/$l.kind"
     count=$(jq -r '.layers | length' "$work/$l.manifest.json" | tr -d '\r')
@@ -456,7 +475,8 @@ save_deps() {
   (
     cd "$pack"
     oras push "$REPO:$exact,$latest" deps.tar.zst:application/zstd \
-      --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" > /dev/null
+      --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+      --annotation "sc.deps=$KEY_DEPS" > /dev/null
   )
   rm -f "$pack/deps.tar.zst"
 }
@@ -531,13 +551,14 @@ save_crate_layer() {
     --arg mt "$OCI_MANIFEST_MT" \
     --arg cfg_digest "$EMPTY_CFG_DIGEST" \
     --arg src "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+    --arg deps "$KEY_DEPS" \
     --argjson layers "$layers_json" \
     '{
       schemaVersion: 2,
       mediaType: $mt,
       config: {mediaType: "application/vnd.oci.empty.v1+json", digest: $cfg_digest, size: 2},
       layers: $layers,
-      annotations: {"org.opencontainers.image.source": $src}
+      annotations: {"org.opencontainers.image.source": $src, "sc.deps": $deps}
     }' > "$pack/$layer.manifest.json"
 
   if ! oras manifest push --media-type "$OCI_MANIFEST_MT" "$REPO:$exact,$latest" "$pack/$layer.manifest.json" >/dev/null 2>&1; then
@@ -567,13 +588,14 @@ save_crate_layer() {
       --arg mt "$OCI_MANIFEST_MT" \
       --arg cfg_digest "$EMPTY_CFG_DIGEST" \
       --arg src "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+      --arg deps "$KEY_DEPS" \
       --argjson layers "$layers_json" \
       '{
         schemaVersion: 2,
         mediaType: $mt,
         config: {mediaType: "application/vnd.oci.empty.v1+json", digest: $cfg_digest, size: 2},
         layers: $layers,
-        annotations: {"org.opencontainers.image.source": $src}
+        annotations: {"org.opencontainers.image.source": $src, "sc.deps": $deps}
       }' > "$pack/$layer.manifest.json"
     oras manifest push --media-type "$OCI_MANIFEST_MT" "$REPO:$exact,$latest" "$pack/$layer.manifest.json" >/dev/null
   fi

@@ -210,6 +210,19 @@ pub fn discover_answer_rev(hit: &Hit, rev: usize) -> Reply {
                 }]
             }
         }),
+        "/discover/albums" => json!({
+            "items": [{
+                "id": "al-1",
+                "title": format!("Afterlight 04{suffix}"),
+                "type": "ep",
+                "release_year": 2026,
+                "primary_artist": { "id": "ar-1", "name": "Nox & Teller" },
+                "track_count": 6,
+                "total_duration_ms": 1_200_000,
+                "star": true
+            }],
+            "next_cursor": Value::Null
+        }),
         "/discover/albums/by-year" => json!({
             "buckets": [{
                 "year": 2026,

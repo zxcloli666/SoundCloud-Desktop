@@ -11,6 +11,12 @@ mod rpc;
 pub mod tokenize;
 pub mod types;
 pub mod viterbi;
+mod word_format;
+
+#[cfg(test)]
+mod viterbi_tests;
+#[cfg(test)]
+mod word_format_tests;
 
 use std::path::PathBuf;
 use std::sync::Arc;

@@ -102,7 +102,7 @@ export const trackPt: Record<keyof typeof trackEn, string> = {
   trLyricsFindPlaceholder: 'Buscar no LRCLIB...',
   trLyricsFindEmpty: 'Nenhuma letra correspondente encontrada',
   trLyricsUse: 'Usar',
-  trLyricsPastePlaceholder: 'Cole LRC ([00:12.34] linha) ou letra simples...',
+  trLyricsPastePlaceholder: 'Cole LRC ([00:12.34] linha), YAML ou letra simples...',
   trLyricsPasteHint: '{lines} linhas',
   trLyricsPasteBadLine: 'Tempo inválido na linha {line}',
   trLyricsPasteTooLong: 'Texto longo demais',

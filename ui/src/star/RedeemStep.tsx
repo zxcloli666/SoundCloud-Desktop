@@ -158,13 +158,7 @@ export const RedeemStep = memo(function RedeemStep() {
           </div>
         )}
         <div className="sp-redeem-acts">
-          <StarBtn
-            tone="primary"
-            size="lg"
-            act="redeem-activate"
-            submit
-            disabled={!canSubmit}
-          >
+          <StarBtn tone="primary" size="lg" act="redeem-activate" submit disabled={!canSubmit}>
             {partnerBusy
               ? t('spPartnerCodeApplying')
               : submitting

@@ -1,9 +1,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use sc_app::Store;
-use sc_lyrics::{Lyrics, OwnInput};
-use serde_json::Value;
+use sc_lyrics::OwnInput;
 use tokio::sync::Notify;
 
 use crate::align::{AlignError, run_alignment};
@@ -15,6 +13,7 @@ use crate::types::{
 };
 
 use super::Coordinator;
+use super::source::{read_align_lyrics, read_track_title};
 use super::state::{RunOutcome, RunningJob};
 
 impl Coordinator {
@@ -32,12 +31,12 @@ impl Coordinator {
             self.fail_job(&urn, LyricsAlignErrorKind::SignInRequired, auto, plain_hash);
             return RunOutcome::Other;
         }
-        let Some(plain_text) =
-            read_plain_lyrics(&self.store, &self.lyrics, &urn).filter(|t| !t.trim().is_empty())
-        else {
+        let Some(source) = read_align_lyrics(&self.store, &self.lyrics, &urn) else {
             self.fail_job(&urn, LyricsAlignErrorKind::NoPlainLyrics, auto, plain_hash);
             return RunOutcome::Other;
         };
+        let plain_text = source.text;
+        let was_synced = source.was_synced;
         let plain_hash = plain_hash.or_else(|| Some(hash_plain(&plain_text)));
         let title = read_track_title(&self.store, &urn);
         let cancel = Arc::new(AtomicBool::new(false));
@@ -149,11 +148,18 @@ impl Coordinator {
             }
         };
 
+        if was_synced && output.synced_words.is_none() {
+            tracing::warn!(%urn, "word-level alignment collapsed on already-synced track");
+            self.fail_job(&urn, LyricsAlignErrorKind::LowConfidence, auto, plain_hash);
+            return RunOutcome::Other;
+        }
+
         self.update_progress(LyricsAlignPhase::Saving, 98);
         let save = self.lyrics.save_own(
             &urn,
             OwnInput {
                 synced_lrc: Some(output.lrc),
+                synced_words: output.synced_words,
                 ..Default::default()
             },
         );
@@ -175,48 +181,4 @@ impl Coordinator {
             }
         }
     }
-}
-
-fn read_plain_lyrics(store: &Store, lyrics: &Lyrics, urn: &str) -> Option<String> {
-    let key = format!("{}{urn}", sc_lyrics::FAMILY);
-    if let Some(plain) = store
-        .get(&key)
-        .and_then(|s| {
-            s.value
-                .get("plain")
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-        })
-        .filter(|t| !t.trim().is_empty())
-    {
-        return Some(plain);
-    }
-    let edited = lyrics.edit_text(urn);
-    (!edited.trim().is_empty()).then_some(edited)
-}
-
-fn read_track_title(store: &Store, urn: &str) -> Option<String> {
-    if let Some(title) = store
-        .get("ui.player_track")
-        .filter(|s| s.value.get("urn").and_then(Value::as_str) == Some(urn))
-        .and_then(|s| {
-            s.value
-                .get("title")
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-        })
-        .filter(|t| !t.trim().is_empty())
-    {
-        return Some(title);
-    }
-    store
-        .get("ui.track_hero")
-        .filter(|s| s.value.get("urn").and_then(Value::as_str) == Some(urn))
-        .and_then(|s| {
-            s.value
-                .get("title")
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-        })
-        .filter(|t| !t.trim().is_empty())
 }

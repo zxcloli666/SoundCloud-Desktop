@@ -9,15 +9,17 @@ use tokio::task::AbortHandle;
 
 use crate::ui_voice::VoiceUiController;
 
+type PendingRefLink = (String, Option<String>);
+
 #[derive(Clone, Default)]
-pub(crate) struct ColdRefLink(Arc<Mutex<Option<(String, Option<String>)>>>);
+pub(crate) struct ColdRefLink(Arc<Mutex<Option<PendingRefLink>>>);
 
 impl ColdRefLink {
     pub(crate) fn store(&self, slug: String, choice: Option<String>) {
         *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some((slug, choice));
     }
 
-    pub(crate) fn take(&self) -> Option<(String, Option<String>)> {
+    pub(crate) fn take(&self) -> Option<PendingRefLink> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner).take()
     }
 }

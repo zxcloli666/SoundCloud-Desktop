@@ -1,7 +1,6 @@
-use sc_lyrics::OWN_LYRICS_MAX_BYTES;
-
 use crate::tokenize::PreparedLyrics;
 use crate::types::LyricsAlignErrorKind;
+use crate::word_format::format_alignment;
 
 const ADLIB_PENALTY: f32 = 2.0;
 const ONSET_GAP_FRAMES: usize = 40;
@@ -15,8 +14,10 @@ const COLLAPSE_FRAME_GAP: usize = 3;
 #[derive(Debug, Clone)]
 pub struct AlignOutput {
     pub lrc: String,
+    pub synced_words: Option<String>,
     pub avg_log_prob: f32,
     pub collapsed_share: f32,
+    pub word_collapsed_share: f32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,11 +108,15 @@ pub fn align_emissions(
     }
 
     let mut first = vec![usize::MAX; prepared.compact_want.len()];
+    let mut last = vec![0usize; prepared.compact_want.len()];
     let mut token_log_prob_sum = 0.0f64;
     let mut token_frames = 0usize;
     for t in (0..frames).rev() {
         if s % 2 == 1 {
             let tok_idx = s / 2;
+            if first[tok_idx] == usize::MAX {
+                last[tok_idx] = t;
+            }
             first[tok_idx] = t;
             let row = &compact_lp[t * stride..(t + 1) * stride];
             token_log_prob_sum += f64::from(row[prepared.compact_want[tok_idx]]);
@@ -154,28 +159,17 @@ pub fn align_emissions(
         return Err(ViterbiError::LowConfidence);
     }
 
-    let mut lrc = String::new();
-    for (line, &frame) in prepared.lines.iter().zip(&line_frames) {
-        let cs = ((frame as f64 * frame_ms) / 10.0).round() as u64;
-        let minutes = cs / 6000;
-        let seconds = (cs / 100) % 60;
-        let centis = cs % 100;
-        lrc.push_str(&format!(
-            "[{minutes:02}:{seconds:02}.{centis:02}]{}\n",
-            line.text
-        ));
-    }
-    if lrc.len() > OWN_LYRICS_MAX_BYTES {
-        return Err(ViterbiError::OutputTooLarge);
-    }
+    let formatted = format_alignment(prepared, &line_frames, &first, &last, frames, frame_ms)?;
     Ok(AlignOutput {
-        lrc,
+        lrc: formatted.lrc,
+        synced_words: formatted.synced_words,
         avg_log_prob,
         collapsed_share,
+        word_collapsed_share: formatted.word_collapsed_share,
     })
 }
 
-fn onset(frames: &[usize]) -> usize {
+pub(crate) fn onset(frames: &[usize]) -> usize {
     if frames.is_empty() {
         return 0;
     }
@@ -184,54 +178,4 @@ fn onset(frames: &[usize]) -> usize {
         .windows(2)
         .rposition(|w| w[1].saturating_sub(w[0]) > ONSET_GAP_FRAMES);
     head[gap.map_or(0, |i| i + 1)]
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::tokenize::{Vocab, prepare_lyrics};
-
-    #[test]
-    fn aligns_lines_and_formats_lrc() {
-        let vocab = Vocab::MmsFa;
-        let prep = prepare_lyrics("[Verse]\nда\nнет", &vocab);
-        let stride = prep.unique_tokens.len() + 2;
-        let mut lp = vec![-9.0f32; 600 * stride];
-        for t in 0..600 {
-            lp[t * stride] = -0.1;
-            lp[t * stride + stride - 1] = -9.0;
-        }
-        let col_of = |ch: char| {
-            let id = "-aienoutsrmkldghybpwcvjzf'qx".find(ch).unwrap();
-            prep.unique_tokens.iter().position(|&u| u == id).unwrap() + 1
-        };
-        for (frame, ch) in [(100, 'd'), (101, 'a'), (400, 'n'), (401, 'e'), (402, 't')] {
-            lp[frame * stride] = -9.0;
-            lp[frame * stride + col_of(ch)] = -0.1;
-            lp[frame * stride + stride - 1] = -0.1;
-        }
-        let out = align_emissions(&prep, &lp, 20.0).unwrap();
-        assert_eq!(out.lrc, "[00:02.00]да\n[00:08.00]нет\n");
-    }
-
-    #[test]
-    fn rejects_silence_low_confidence() {
-        let vocab = Vocab::MmsFa;
-        let prep = prepare_lyrics("hello world\nsecond line", &vocab);
-        let stride = prep.unique_tokens.len() + 2;
-        let mut lp = vec![-18.0f32; 400 * stride];
-        for t in 0..400 {
-            lp[t * stride] = -0.01;
-            lp[t * stride + stride - 1] = -18.0;
-        }
-        let err = align_emissions(&prep, &lp, 20.0).unwrap_err();
-        assert_eq!(err, ViterbiError::LowConfidence);
-    }
-
-    #[test]
-    fn onset_skips_stranded_letter_without_underflow() {
-        assert_eq!(onset(&[10, 500, 503, 506, 509, 512]), 500);
-        assert_eq!(onset(&[100, 104, 109, 115, 120]), 100);
-        assert_eq!(onset(&[50, 10, 12]), 50);
-    }
 }

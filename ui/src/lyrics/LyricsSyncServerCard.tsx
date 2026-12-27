@@ -7,14 +7,16 @@ import { Button, CloudIcon, LoaderIcon, SparklesIcon, StarIcon } from '../ui';
 export const LyricsSyncServerCard = memo(function LyricsSyncServerCard({ urn }: { urn: string }) {
   const t = useT();
   const premium = useSlice('auth.session', (s) => s?.premium ?? false);
-  const entry = useSlice(`lyrics:${urn}` as `lyrics:${string}`, (e) => e);
+  const key = `lyrics:${urn}` as `lyrics:${string}`;
+  const own = useSlice(key, (e) => e?.own ?? false);
+  const status = useSlice(key, (e) => e?.status ?? null);
+  const alignStatus = useSlice(key, (e) => e?.align_status ?? null);
+  const alignRequesting = useSlice(key, (e) => e?.align_requesting ?? false);
 
-  const own = entry?.own ?? false;
+  const alreadySynced = status === 'synced';
   const available =
-    !own && (entry?.align_status === 'available' || entry?.align_status === 'queued');
-  const queued = Boolean(
-    available && (entry?.align_requesting || entry?.align_status === 'queued'),
-  );
+    !own && !alreadySynced && (alignStatus === 'available' || alignStatus === 'queued');
+  const queued = Boolean(available && (alignRequesting || alignStatus === 'queued'));
 
   const openBuyStar = () => {
     void rpc('ui.lyrics_sync_close').catch(() => {});
@@ -47,7 +49,11 @@ export const LyricsSyncServerCard = memo(function LyricsSyncServerCard({ urn }: 
 
       {!available && (
         <p className="ly-sync-hint">
-          {own ? t('lySyncServerOwnUnavailable') : t('lySyncServerUnavailable')}
+          {alreadySynced
+            ? t('lySyncServerPlainOnly')
+            : own
+              ? t('lySyncServerOwnUnavailable')
+              : t('lySyncServerUnavailable')}
         </p>
       )}
 

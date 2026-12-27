@@ -5,8 +5,7 @@ use sc_library::{Album, AlbumArtist, ArtistStar, ListKey, resolve_aura};
 use serde_json::Value;
 
 use super::types::{
-    AlbumArtistItem, AlbumCastGroup, AlbumCastView, AlbumHeroView, AlbumTrackEntry,
-    AlbumTracksView,
+    AlbumArtistItem, AlbumCastGroup, AlbumCastView, AlbumHeroView, AlbumTrackEntry, AlbumTracksView,
 };
 use crate::ui_collection::CollectionTrackItem;
 use crate::ui_collection::helpers::{non_empty, read_collection_track, unique_keys};

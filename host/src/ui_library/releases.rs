@@ -107,8 +107,7 @@ pub fn project_release_items(
             ReleaseEntry::Album { album } => {
                 if let Some(g) = genre {
                     let matches = album.track_urns.iter().any(|u| {
-                        read_track_genre(store, u)
-                            .is_some_and(|tg| tg.eq_ignore_ascii_case(g))
+                        read_track_genre(store, u).is_some_and(|tg| tg.eq_ignore_ascii_case(g))
                     });
                     if !matches {
                         continue;
