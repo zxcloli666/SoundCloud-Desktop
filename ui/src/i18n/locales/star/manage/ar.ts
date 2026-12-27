@@ -85,7 +85,7 @@ export const starManageAr = {
   spSourceOther: 'أخرى',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord غير مربوط',
-  spDiscordLinkHint: 'افتح خادم Discord الخاص بنا ونفذ /sc-link',
+  spDiscordLinkHint: 'اربط Discord للحصول على رتبة STAR والمزامنة مع Boosty',
   spDiscordBooster: 'داعم Boost',
   spDiscordStarRole: 'رتبة STAR',
   spDiscordMember: 'عضو',

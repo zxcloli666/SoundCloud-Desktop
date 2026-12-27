@@ -75,6 +75,23 @@
   color: rgb(var(--ink) / 0.56);
 }
 
+.mg-blockers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mg-blockers__label {
+  font-size: 12px;
+  color: rgb(var(--ink) / 0.54);
+}
+
+.mg-err {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-danger, #ff5b5b);
+}
+
 .mg-actions {
   display: flex;
   justify-content: flex-end;

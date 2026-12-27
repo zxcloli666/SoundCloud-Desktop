@@ -432,7 +432,7 @@ export type CommentsTimeline = { track?: string | null, loading: boolean, items:
 export type CompleteMergeArgs = { login_request_id: string, mode: string, };
 export type CompleteMergeView = { connected: boolean, sc_user_id: string, enqueued_likes: number, enqueued_playlists: number, enqueued_followings: number, enqueued_comments: number, };
 export type ComposeMode = "new" | "reply" | "edit";
-export type ConflictPreviewView = { provider: string, existing_owner_user_id: string, existing_username: string | null, existing_avatar_url: string | null, };
+export type ConflictPreviewView = { provider: string, existing_owner_user_id: string, existing_username: string | null, existing_avatar_url: string | null, action: string, blockers: Array<string>, };
 export type ContextMenuGroup = { id: string, items: Array<ContextMenuItem>, };
 export type ContextMenuHeader = { title: string, subtitle: string, cover_raw: string | null, };
 export type ContextMenuItem = { id: string, icon: MenuIcon, label_key: string, label_arg: string | null, active: boolean, danger: boolean, disabled: boolean, };
@@ -1390,6 +1390,8 @@ export type ReportReason = "spam" | "harassment" | "doxxing" | "illegal" | "othe
 export type ReportTextArgs = { lang: string | null, };
 export type ResetArgs = { keys?: Array<Exclude<keyof Settings, "eq_enabled" | "eq_gains" | "eq_preset" | "eq_preamp" | "eq_custom_presets">>, };
 export type ResetPlan = "file" | "probe" | "in_place";
+export type ResolveConflictArgs = { login_request_id: string, };
+export type ResolveConflictView = { resolved: boolean, switched_account: boolean, username: string | null, };
 export type ResolvedScheme = "dark" | "white";
 export type ReverbPreset = { id: ReverbSpace, reverb: number, room: number, warmth: number, };
 export type ReverbSpace = "room" | "hall" | "air";
@@ -2050,6 +2052,7 @@ export type Methods = {
   "auth.account_refresh": { args: null, out: AccountView };
   "auth.ask_relogin": { args: AskRelogin, out: null };
   "auth.clear_banner": { args: null, out: ProfileEditView };
+  "auth.delete_account": { args: null, out: null };
   "auth.dismiss": { args: null, out: null };
   "auth.logout": { args: null, out: null };
   "auth.refresh_premium": { args: null, out: boolean };
@@ -2346,6 +2349,7 @@ export type Methods = {
   "link.phone_start": { args: null, out: null };
   "link.qr_start": { args: QrStart, out: null };
   "link.qr_stop": { args: null, out: null };
+  "link.resolve_provider_conflict": { args: ResolveConflictArgs, out: ResolveConflictView };
   "link.take_pending": { args: null, out: LinkIntent | null };
   "local.check_missing": { args: null, out: Array<string> };
   "local.clear_import": { args: null, out: null };

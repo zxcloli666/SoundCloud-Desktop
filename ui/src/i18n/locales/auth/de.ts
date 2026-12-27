@@ -199,6 +199,28 @@ export const authDe = {
   accMergeStatComments: 'Kommentare: {count}',
   accConflictTitle: 'Bereits verknüpft',
   accConflictDesc: 'Dieser Dienst ist bereits mit einem anderen Konto verbunden.',
+  accConflictClaimDesc:
+    'Diese Anmeldung hängt an einem leeren Konto. Du kannst sie hierher übertragen.',
+  accConflictClaimBtn: 'Hierher übertragen',
+  accConflictSwitchDesc:
+    'Für dieses SoundCloud gibt es schon ein Konto in der App. Du kannst dahin wechseln und deine aktuelle Anmeldung anhängen.',
+  accConflictSwitchBtn: 'Wechseln und Anmeldung anhängen',
+  accConflictResolving: 'Wird ausgeführt...',
+  accConflictResolveErr: 'Kontokonflikt konnte nicht gelöst werden.',
+  accConflictBlockersLabel: 'Dieses Konto enthält:',
+  accConflictBlockerStar: 'STAR',
+  accConflictBlockerChats: 'Chats',
+  accConflictBlockerTags: 'Tags',
+  accConflictBlockerSoundCloud: 'SoundCloud',
+  accDeleteTitle: 'Konto löschen',
+  accDeleteRowDesc: 'Dieses leere App-Konto entfernen',
+  accDeleteBtn: 'Konto löschen',
+  accDeleteModalTitle: 'Konto löschen?',
+  accDeleteModalDesc:
+    'Dieses leere App-Konto wird entfernt. Seine Anmeldemethoden (Google, Discord, Telegram, Apple) werden wieder frei für ein anderes Konto.',
+  accDeleteConfirm: 'Konto löschen',
+  accDeleteBusy: 'Wird gelöscht...',
+  accDeleteErr: 'Konto konnte nicht gelöscht werden.',
   accUploadNeedsScTitle: 'Uploads laufen über SoundCloud',
   accUploadNeedsScDesc: 'Verbinde SoundCloud mit deinem Konto, um Tracks hochzuladen.',
 };

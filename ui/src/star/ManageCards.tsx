@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useState } from 'react';
+import { memo, type ReactNode, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { type MessageKey, selectPluralKey, useLang, useT } from '../i18n';
 import { Avatar, imageProxyUrl, SafeImg, TriangleAlertIcon } from '../ui';
@@ -259,25 +259,59 @@ export const TenureCard = memo(function TenureCard() {
   );
 });
 
+function discordInitials(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return '?';
+  const parts = trimmed.split(/\s+/);
+  const first = parts[0]?.[0];
+  const second = parts[1]?.[0];
+  if (first && second) return `${first}${second}`.toUpperCase();
+  return trimmed.slice(0, 2).toUpperCase();
+}
+
 export const DiscordCard = memo(function DiscordCard() {
   const t = useT();
   const discord = useSlice('pay.discord', (d) => d);
-  const linked = discord?.linked ?? false;
-  const name = linked ? discord?.name || t('spDiscordMember') : '';
+  const account = useSlice('auth.account', (a) => a);
+  const provPhase = useSlice('login.provider', (p) => p?.phase ?? 'idle');
+  const provName = useSlice('login.provider', (p) => p?.provider ?? null);
+  const accountLoaded = account?.loaded ?? false;
+
+  useEffect(() => {
+    if (!accountLoaded) {
+      void rpc('auth.account_refresh').catch(() => {});
+    }
+  }, [accountLoaded]);
+
+  const accountDiscord = account?.providers.find((item) => item.provider === 'discord') ?? null;
+  const payLinked = discord?.linked ?? false;
+  const linked = payLinked || accountDiscord !== null;
+  const pending = provName === 'discord' && (provPhase === 'starting' || provPhase === 'waiting');
+
+  const name = payLinked
+    ? discord?.name || t('spDiscordMember')
+    : accountDiscord
+      ? accountDiscord.display_name || accountDiscord.username || t('spDiscordMember')
+      : '';
+  const rawUsername = payLinked ? discord?.username : accountDiscord?.username;
+  const username = rawUsername ? rawUsername.replace(/^@/, '') : null;
+  const initials = payLinked ? discord?.initials || '?' : discordInitials(name);
 
   return (
     <StarPanel data-ui="star-discord" className="sp-discord">
       <span className="sp-discord__avatar">
         {linked ? (
           <>
-            <span className="sp-discord__initials">{discord?.initials || '?'}</span>
-            <SafeImg
-              src={imageProxyUrl(discord?.avatar_url)}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="sp-discord__img"
-            />
+            <span className="sp-discord__initials">{initials}</span>
+            {payLinked && (
+              <SafeImg
+                src={imageProxyUrl(discord?.avatar_url)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="sp-discord__img"
+              />
+            )}
           </>
         ) : (
           <DiscordMarkIcon size={18} />
@@ -291,7 +325,7 @@ export const DiscordCard = memo(function DiscordCard() {
         {linked ? (
           <>
             <div className="sp-discord__name">{name}</div>
-            {discord?.username && <div className="sp-discord__sub">@{discord.username}</div>}
+            {username && <div className="sp-discord__sub">@{username}</div>}
           </>
         ) : (
           <>
@@ -301,6 +335,7 @@ export const DiscordCard = memo(function DiscordCard() {
         )}
       </div>
       {linked ? (
+        payLinked &&
         (discord?.booster || discord?.star_role) && (
           <div className="sp-discord__chips">
             {discord.booster && <span className="sp-discord-chip">{t('spDiscordBooster')}</span>}
@@ -308,13 +343,17 @@ export const DiscordCard = memo(function DiscordCard() {
           </div>
         )
       ) : (
-        <button
-          type="button"
-          className="sp-discord__cmd"
-          onClick={() => void rpc('pay.discord_open').catch(() => {})}
+        <StarBtn
+          tone="primary"
+          size="sm"
+          act="discord-connect"
+          disabled={pending}
+          onClick={() =>
+            void rpc('login.start_provider', { provider: 'discord', mode: 'link' }).catch(() => {})
+          }
         >
-          {discord?.command || '/sc-link'}
-        </button>
+          {pending ? t('auSigningIn') : t('accProviderConnect')}
+        </StarBtn>
       )}
     </StarPanel>
   );

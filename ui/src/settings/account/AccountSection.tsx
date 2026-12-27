@@ -12,6 +12,7 @@ import {
   SettingsChip,
   SettingsRow,
 } from '../primitives';
+import { DeleteAccountCard } from './DeleteAccountCard';
 import { ProfileEditModal } from './ProfileEditModal';
 import { ProvidersCard } from './ProvidersCard';
 import { SoundCloudCard } from './SoundCloudCard';
@@ -132,6 +133,7 @@ export const AccountSection = memo(function AccountSection() {
       <ProvidersCard />
       <StarStatusRow />
       <ProfileStyleRow />
+      <DeleteAccountCard />
       <SettingsBlock>
         <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>
           <SettingsButton
