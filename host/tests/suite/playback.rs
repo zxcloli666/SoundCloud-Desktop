@@ -96,10 +96,13 @@ async fn a_track_played_over_rpc_loads_through_the_cache_and_the_clock_runs_on_t
             clock["playing"] == true
         })
         .await;
-    let cached = fixture
-        .rpc(&cookie, "cache.is_cached", json!({ "urn": URN }))
-        .await;
-    assert_eq!(cached, true);
+    common::eventually("the track cached", async || {
+        fixture
+            .rpc(&cookie, "cache.is_cached", json!({ "urn": URN }))
+            .await
+            == true
+    })
+    .await;
     let mut other = fixture.socket(&cookie).await;
     let snapshot = subscribe(&mut other, &["player.now"]).await;
     let now = slice(&snapshot, "player.now");
