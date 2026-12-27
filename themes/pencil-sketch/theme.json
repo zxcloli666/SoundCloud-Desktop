@@ -1,0 +1,19 @@
+﻿{
+  "$schema": "../theme.schema.json",
+  "id": "pencil-sketch",
+  "name": "Pencil Sketch",
+  "description": {
+    "ru": "Графитовый интерфейс поверх карандашного скетча",
+    "en": "Graphite UI over a pencil sketch"
+  },
+  "version": "1.0.0",
+  "author": {
+    "name": "Mio",
+    "github": "blackgopa1337-design"
+  },
+  "license": "MIT",
+  "accent": "#e5e5e5",
+  "background": "#0c0c0e",
+  "scheme": "dark",
+  "font": "system"
+}

@@ -1,0 +1,204 @@
+﻿:root {
+  --color-accent: #e5e5e5 !important;
+  --ink: #f8fafc !important;
+  --glass-blur: 14px !important;
+  --font-sans: "JetBrains Mono", "Cascadia Code", "Consolas", monospace !important;
+}
+
+body, button, input, [data-ui="app"], [data-ui="lyrics"] * {
+  font-family: var(--font-sans) !important;
+}
+
+/* Фоновый карандашный скетч из папки темы */
+html, body, #root, [data-ui="app"] {
+  background-color: #0c0c0e !important;
+  background-image: url("./assets/sketch.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+#root > div,
+[data-ui="app"] > div {
+  background: transparent !important;
+}
+
+/* 1. Боковое меню и верхняя панель: читаемы в покое, четкие при наведении */
+[data-ui="sidebar"],
+[data-ui="titlebar"] {
+  background: transparent !important;
+  border: none !important;
+  opacity: 0.58 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9) !important;
+  transition: opacity 0.25s ease, background 0.25s ease !important;
+}
+
+[data-ui="sidebar"]:hover,
+[data-ui="titlebar"]:hover {
+  opacity: 1 !important;
+  background: rgba(10, 10, 12, 0.52) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+/* Активный пункт меню слева */
+[data-ui="nav-item"][aria-current="page"],
+[data-ui="nav-item"].active {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 12px !important;
+  color: #ffffff !important;
+}
+
+/* 2. Центральная область без коробок — мягкая виньетка для читаемости */
+[data-ui="main"],
+[data-ui="page"] {
+  background: radial-gradient(circle at center, rgba(10, 10, 12, 0.12) 0%, rgba(8, 8, 10, 0.54) 100%) !important;
+  border: none !important;
+}
+
+/* Поиск, вкладки и фильтры */
+[data-ui="search"],
+[data-ui="tab"],
+[data-ui="chip"] {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+[data-ui="tab"][aria-selected="true"],
+[data-ui="chip"].active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+
+/* 3. Строки треков поверх карандаша */
+[data-ui="track-row"] {
+  background: transparent !important;
+  border-radius: 12px !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92) !important;
+  transition: background 0.18s ease !important;
+}
+
+[data-ui="track-row"]:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+/* 4. Нижняя панель плеера — прозрачная, сливается с задним фоном */
+[data-ui="player"] {
+  background: rgba(12, 12, 14, 0.18) !important;
+  backdrop-filter: blur(6px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 18px !important;
+  margin: 0 16px 12px 16px !important;
+  opacity: 0.88 !important;
+  box-shadow: none !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95) !important;
+  transition: opacity 0.25s ease, background 0.25s ease, border-color 0.25s ease !important;
+}
+
+[data-ui="player"]:hover {
+  opacity: 1 !important;
+  background: rgba(12, 12, 14, 0.36) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Главная кнопка Play / Pause */
+[data-ui="play-button"] {
+  background: #f2f2f2 !important;
+  color: #18181b !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 5. Обложки треков */
+[data-ui="artwork"] {
+  border-radius: 9px !important;
+  filter: grayscale(45%) contrast(104%);
+  transition: filter 0.22s ease !important;
+}
+
+[data-ui="track-row"]:hover [data-ui="artwork"],
+[data-ui="player"] [data-ui="artwork"] {
+  filter: grayscale(0%) contrast(100%);
+}
+
+/* 6. Всплывающие окна, очередь и меню */
+[data-ui="context-menu"],
+[data-ui="modal"],
+[data-ui="queue"] {
+  background: rgba(14, 14, 16, 0.84) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 16px !important;
+}
+
+/* 7. Текст песен (Lyrics) */
+[data-ui="lyrics"] {
+  background: rgba(10, 10, 12, 0.22) !important;
+  backdrop-filter: blur(8px) !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95) !important;
+}
+
+[data-ui="lyrics"] > div,
+[data-ui="lyrics"] button {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-ui="lyrics"] button:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+}
+
+[data-ui="lyrics"] [aria-current="true"],
+[data-ui="lyrics"] [data-active="true"],
+[data-ui="lyrics"] [class*="active"] {
+  background: transparent !important;
+  border: none !important;
+  color: #ffffff !important;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.65), 0 2px 8px rgba(0, 0, 0, 1) !important;
+}
+
+/* 8. Слайдер громкости */
+div:not([data-ui="player"]):has(> [role="slider"][aria-orientation="vertical"]),
+div:not([data-ui="player"]):has(> [data-orientation="vertical"]) {
+  background: rgba(16, 16, 18, 0.88) !important;
+  backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65) !important;
+}
+
+[role="slider"][aria-orientation="vertical"],
+[data-orientation="vertical"]:not([role="slider"]) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[role="slider"][aria-orientation="vertical"] > *:first-child,
+[data-orientation="vertical"] > span:first-child {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: none !important;
+  border-radius: 999px !important;
+  width: 6px !important;
+  box-shadow: none !important;
+}
+
+[role="slider"][aria-orientation="vertical"] > *:first-child > *,
+[role="slider"][aria-orientation="vertical"] > *:nth-child(2),
+[data-orientation="vertical"] > span:first-child > span,
+[data-orientation="vertical"] > span:nth-child(2) [role="slider"] {
+  background: #f2f2f2 !important;
+  border: 1px solid #ffffff !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.55) !important;
+}
