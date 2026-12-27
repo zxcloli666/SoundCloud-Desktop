@@ -83,7 +83,7 @@ impl Tool for LyricsAlignTool {
     }
 
     fn description(&self) -> &'static str {
-        "Sync plain lyrics of the current track to the audio on this PC (local) or on the server (STAR)."
+        "Sync plain or line-synced lyrics of the current track to the audio on this PC (local) or on the server (STAR)."
     }
 
     fn args(&self) -> ArgsSchema {
@@ -104,13 +104,16 @@ impl Tool for LyricsAlignTool {
             return Ok(Some((fail("local_track"), args)));
         }
         let entry = env.port.slice(&format!("lyrics:{urn}"));
-        if let Some(entry) = &entry {
-            if entry.get("status").and_then(Value::as_str) == Some("synced") {
-                return Ok(Some((fail("already_synced"), args)));
-            }
-            if entry.get("status").and_then(Value::as_str) == Some("none") {
-                return Ok(Some((fail("unavailable"), args)));
-            }
+        let status = entry
+            .as_ref()
+            .and_then(|e| e.get("status").and_then(Value::as_str));
+        let is_synced = status == Some("synced");
+        let has_words = entry.as_ref().is_some_and(entry_has_words);
+        if status == Some("none") {
+            return Ok(Some((fail("unavailable"), args)));
+        }
+        if is_synced && has_words {
+            return Ok(Some((fail("already_synced"), args)));
         }
         let local_ready = env
             .port
@@ -151,6 +154,9 @@ impl Tool for LyricsAlignTool {
                 true
             }
             Some("server") => {
+                if is_synced {
+                    return Ok(Some((fail("already_synced"), args)));
+                }
                 if server_queued {
                     return Ok(Some((tool_ok(ok_with(json!({ "queued": true }))), args)));
                 }
@@ -160,10 +166,17 @@ impl Tool for LyricsAlignTool {
                 false
             }
             _ => {
-                if local_busy || server_queued {
+                if is_synced {
+                    if local_busy {
+                        return Ok(Some((tool_ok(ok_with(json!({ "queued": true }))), args)));
+                    }
+                    if !local_ready {
+                        return Ok(Some((fail("already_synced"), args)));
+                    }
+                    true
+                } else if local_busy || server_queued {
                     return Ok(Some((tool_ok(ok_with(json!({ "queued": true }))), args)));
-                }
-                if is_own {
+                } else if is_own {
                     if !local_ready {
                         return Ok(Some((fail("model_missing"), args)));
                     }
@@ -188,4 +201,16 @@ impl Tool for LyricsAlignTool {
         }
         Ok(Some((tool_ok(ok()), args)))
     }
+}
+
+fn entry_has_words(entry: &Value) -> bool {
+    entry.get("has_words").and_then(Value::as_bool) == Some(true)
+        || entry
+            .get("lines")
+            .and_then(Value::as_array)
+            .is_some_and(|lines| {
+                lines
+                    .iter()
+                    .any(|line| line.get("words").and_then(Value::as_bool) == Some(true))
+            })
 }

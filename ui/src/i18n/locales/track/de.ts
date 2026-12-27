@@ -100,7 +100,7 @@ export const trackDe = {
   trLyricsFindPlaceholder: 'Auf LRCLIB suchen...',
   trLyricsFindEmpty: 'Kein passender Songtext gefunden',
   trLyricsUse: 'Verwenden',
-  trLyricsPastePlaceholder: 'LRC ([00:12.34] Zeile) oder normalen Text einfügen...',
+  trLyricsPastePlaceholder: 'LRC ([00:12.34] Zeile), YAML oder normalen Text einfügen...',
   trLyricsPasteHint: '{lines} Zeilen',
   trLyricsPasteBadLine: 'Ungültiger Zeitstempel in Zeile {line}',
   trLyricsPasteTooLong: 'Text ist zu lang',

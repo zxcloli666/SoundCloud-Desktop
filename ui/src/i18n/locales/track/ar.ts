@@ -100,7 +100,7 @@ export const trackAr = {
   trLyricsFindPlaceholder: 'ابحث في LRCLIB...',
   trLyricsFindEmpty: 'لم يتم العثور على كلمات مطابقة',
   trLyricsUse: 'استخدام',
-  trLyricsPastePlaceholder: 'الصق LRC ([00:12.34] سطر) أو نص الكلمات...',
+  trLyricsPastePlaceholder: 'الصق LRC ([00:12.34] سطر) أو YAML أو نص الكلمات...',
   trLyricsPasteHint: '{lines} أسطر',
   trLyricsPasteBadLine: 'طابع زمني غير صالح في السطر {line}',
   trLyricsPasteTooLong: 'النص طويل جداً',

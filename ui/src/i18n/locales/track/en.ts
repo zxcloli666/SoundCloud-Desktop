@@ -100,7 +100,7 @@ export const trackEn = {
   trLyricsFindPlaceholder: 'Search LRCLIB...',
   trLyricsFindEmpty: 'No matching lyrics found',
   trLyricsUse: 'Use',
-  trLyricsPastePlaceholder: 'Paste LRC ([00:12.34] line) or plain lyrics...',
+  trLyricsPastePlaceholder: 'Paste LRC ([00:12.34] line), YAML, or plain lyrics...',
   trLyricsPasteHint: '{lines} lines',
   trLyricsPasteBadLine: 'Invalid timestamp on line {line}',
   trLyricsPasteTooLong: 'Text is too long',

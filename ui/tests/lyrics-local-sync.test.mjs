@@ -61,7 +61,8 @@ test('settings search catalog and all 10 phrase banks include auto-sync and loca
 
 test('local lyrics sync components wire dialog, settings rows, activity, toasts, and hooks', () => {
   const alignBtn = readFileSync(join(UI_SRC, 'lyrics', 'LyricsAlignButton.tsx'), 'utf8');
-  assert.match(alignBtn, /entry\.status !== 'plain'/);
+  assert.match(alignBtn, /entry\.status === 'plain'/);
+  assert.match(alignBtn, /!entry\.has_words/);
   assert.doesNotMatch(alignBtn, /entry\.own \|\|/);
   assert.match(alignBtn, /ui\.lyrics_sync_open/);
   assert.match(alignBtn, /lyrics-align-paused/);

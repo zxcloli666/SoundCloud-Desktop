@@ -102,7 +102,7 @@ export const trackTr: Record<keyof typeof trackEn, string> = {
   trLyricsFindPlaceholder: 'LRCLIB içinde ara...',
   trLyricsFindEmpty: 'Eşleşen söz bulunamadı',
   trLyricsUse: 'Kullan',
-  trLyricsPastePlaceholder: 'LRC ([00:12.34] satır) veya düz söz yapıştır...',
+  trLyricsPastePlaceholder: 'LRC ([00:12.34] satır), YAML veya düz söz yapıştır...',
   trLyricsPasteHint: '{lines} satır',
   trLyricsPasteBadLine: '{line}. satırda geçersiz zaman damgası',
   trLyricsPasteTooLong: 'Metin çok uzun',

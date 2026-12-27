@@ -39,7 +39,9 @@ export const LyricsAlignButton = memo(function LyricsAlignButton({
   );
   const autoEnabled = useSlice('settings.desktop', (s) => s?.lyrics_local_autosync ?? true);
 
-  if (entry.status !== 'plain') {
+  const isPlain = entry.status === 'plain';
+  const isLineOnly = entry.status === 'synced' && !entry.has_words;
+  if (!isPlain && !isLineOnly) {
     return null;
   }
 
@@ -113,7 +115,8 @@ export const LyricsAlignButton = memo(function LyricsAlignButton({
     );
   }
 
-  const serverQueued = !entry.own && (entry.align_requesting || entry.align_status === 'queued');
+  const serverQueued =
+    isPlain && !entry.own && (entry.align_requesting || entry.align_status === 'queued');
 
   if (localQueued || serverQueued) {
     return (
@@ -131,7 +134,7 @@ export const LyricsAlignButton = memo(function LyricsAlignButton({
     );
   }
 
-  const showLoadChip = autoEnabled && modelState === 'ready' && pausedHighLoad;
+  const showLoadChip = isPlain && autoEnabled && modelState === 'ready' && pausedHighLoad;
   const loadText = load
     ? load.gpu_percent !== null
       ? t('lySyncPausedCpuGpu', {
@@ -168,7 +171,7 @@ export const LyricsAlignButton = memo(function LyricsAlignButton({
         className={`ly-align-btn ly-align-btn--${variant}`}
       >
         <SparklesIcon size={iconSize} />
-        <span>{t('lySync')}</span>
+        <span>{isLineOnly ? t('lySyncWords') : t('lySync')}</span>
       </button>
     </span>
   );

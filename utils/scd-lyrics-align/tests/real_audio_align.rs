@@ -111,8 +111,17 @@ fn aligns_real_song_end_to_end_against_reference_lrc() {
     let within_1000 =
         abs_ms.iter().filter(|&&d| d <= 1000.0).count() as f64 * 100.0 / abs_ms.len() as f64;
 
+    let words_present = output.synced_words.is_some();
+    if let Some(words) = output.synced_words.as_deref() {
+        assert_eq!(
+            sc_lyrics::strip_word_tags(words),
+            output.lrc,
+            "synced_words stripped of tags must match synced_lrc exactly"
+        );
+    }
+
     eprintln!(
-        "REAL_ALIGN audio={} lines={} audio_s={:.1} decode_ms={} align_s={:.2} med_ms={:.0} shf_med_ms={:.0} p90_ms={:.0} <=500ms={:.1}% <=1s={:.1}% avg_lp={:.2} collapsed={:.2} progress_steps={}",
+        "REAL_ALIGN audio={} lines={} audio_s={:.1} decode_ms={} align_s={:.2} med_ms={:.0} shf_med_ms={:.0} p90_ms={:.0} <=500ms={:.1}% <=1s={:.1}% avg_lp={:.2} collapsed={:.2} word_collapsed={:.2} words={} progress_steps={}",
         audio_path.file_name().unwrap().to_string_lossy(),
         got_lines.len(),
         pcm.len() as f64 / 16000.0,
@@ -125,6 +134,8 @@ fn aligns_real_song_end_to_end_against_reference_lrc() {
         within_1000,
         output.avg_log_prob,
         output.collapsed_share,
+        output.word_collapsed_share,
+        words_present,
         progress_steps.len(),
     );
 

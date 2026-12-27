@@ -102,7 +102,7 @@ export const trackKo: Record<keyof typeof trackEn, string> = {
   trLyricsFindPlaceholder: 'LRCLIB 검색...',
   trLyricsFindEmpty: '일치하는 가사가 없습니다',
   trLyricsUse: '사용',
-  trLyricsPastePlaceholder: 'LRC ([00:12.34] 가사) 또는 일반 가사를 붙여넣으세요...',
+  trLyricsPastePlaceholder: 'LRC ([00:12.34] 가사), YAML 또는 일반 가사를 붙여넣으세요...',
   trLyricsPasteHint: '{lines}줄',
   trLyricsPasteBadLine: '{line}번째 줄의 타임스탬프가 올바르지 않습니다',
   trLyricsPasteTooLong: '텍스트가 너무 깁니다',

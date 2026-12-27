@@ -51,33 +51,42 @@ pub fn strip_leading_timestamps(mut line: &str) -> &str {
     }
 }
 
-fn is_lrc_timestamp(tag: &str) -> bool {
-    let Some((mins, secs)) = tag.split_once(':') else {
-        return false;
-    };
-    !mins.is_empty()
-        && mins.bytes().all(|b| b.is_ascii_digit())
-        && !secs.is_empty()
-        && secs
-            .bytes()
-            .all(|b| b.is_ascii_digit() || b == b'.' || b == b',')
-}
-
-pub fn strip_inline_brackets(line: &str) -> String {
+pub fn strip_inline_word_tags(line: &str) -> String {
     let mut out = String::with_capacity(line.len());
-    let mut depth = 0usize;
-    for ch in line.chars() {
-        match ch {
-            '[' => depth += 1,
-            ']' => depth = depth.saturating_sub(1),
-            _ if depth == 0 => out.push(ch),
-            _ => {}
+    let mut rest = line;
+    while let Some(open) = rest.find('<') {
+        out.push_str(&rest[..open]);
+        let tail = &rest[open + 1..];
+        if let Some((tag, after)) = tail.split_once('>')
+            && is_lrc_timestamp(tag)
+        {
+            rest = after;
+            continue;
         }
+        out.push('<');
+        rest = tail;
     }
+    out.push_str(rest);
     out
 }
 
-fn has_cyrillic(text: &str) -> bool {
+fn is_lrc_timestamp(tag: &str) -> bool {
+    let Some((mins, rest)) = tag.split_once(':') else {
+        return false;
+    };
+    let (secs, frac) = match rest.split_once(['.', ',', ':']) {
+        Some((s, f)) => (s, Some(f)),
+        None => (rest, None),
+    };
+    (1..=3).contains(&mins.len())
+        && mins.bytes().all(|b| b.is_ascii_digit())
+        && secs.len() == 2
+        && secs.bytes().all(|b| b.is_ascii_digit())
+        && secs < "60"
+        && frac.is_none_or(|f| (1..=3).contains(&f.len()) && f.bytes().all(|b| b.is_ascii_digit()))
+}
+
+pub fn has_cyrillic(text: &str) -> bool {
     text.chars().any(|c| ('\u{0400}'..='\u{04FF}').contains(&c))
 }
 
@@ -98,13 +107,9 @@ fn romanize_char(c: char) -> &'static str {
     }
 }
 
-pub fn tokenize_mms(line: &str) -> Vec<usize> {
-    let lower: String = line.chars().flat_map(char::to_lowercase).collect();
-    let digits = if has_cyrillic(&lower) {
-        DIGITS_RU
-    } else {
-        DIGITS_EN
-    };
+pub fn tokenize_mms_word(word: &str, cyrillic: bool) -> Vec<usize> {
+    let lower: String = word.chars().flat_map(char::to_lowercase).collect();
+    let digits = if cyrillic { DIGITS_RU } else { DIGITS_EN };
     let mut out = String::with_capacity(lower.len() * 2);
     for ch in lower.chars() {
         if let Some(d) = ch.to_digit(10) {
@@ -132,17 +137,14 @@ pub fn tokenize_mms(line: &str) -> Vec<usize> {
         .collect()
 }
 
-pub fn tokenize_native(
-    line: &str,
+pub fn tokenize_native_word(
+    word: &str,
+    cyrillic: bool,
     tokens: &HashMap<String, usize>,
     max_chars: usize,
 ) -> Vec<usize> {
-    let lower: String = line.nfkc().flat_map(char::to_lowercase).collect();
-    let digits = if has_cyrillic(&lower) {
-        DIGITS_RU_CYR
-    } else {
-        DIGITS_EN
-    };
+    let lower: String = word.nfkc().flat_map(char::to_lowercase).collect();
+    let digits = if cyrillic { DIGITS_RU_CYR } else { DIGITS_EN };
     let mut expanded = String::with_capacity(lower.len() * 2);
     for ch in lower.chars() {
         if let Some(d) = ch.to_digit(10) {
@@ -159,7 +161,7 @@ pub fn tokenize_native(
     }
     let space_id = tokens.get(" ").copied();
     let mut out = Vec::new();
-    for word in expanded.split_whitespace() {
+    for piece in expanded.split_whitespace() {
         let before = out.len();
         if !out.is_empty()
             && let Some(sp) = space_id
@@ -167,7 +169,7 @@ pub fn tokenize_native(
             out.push(sp);
         }
         let after_space = out.len();
-        let chars: Vec<char> = word.chars().collect();
+        let chars: Vec<char> = piece.chars().collect();
         let mut pos = 0usize;
         while pos < chars.len() {
             let max_end = (pos + max_chars).min(chars.len());
@@ -197,4 +199,9 @@ pub fn tokenize_native(
         }
     }
     out
+}
+
+#[cfg(test)]
+pub fn tokenize_mms(line: &str) -> Vec<usize> {
+    tokenize_mms_word(line, has_cyrillic(line))
 }
