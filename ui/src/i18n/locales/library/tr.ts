@@ -142,4 +142,12 @@ export const libraryTr: LibraryMessages = {
   plRemoveFailed: 'Parça çalma listesinden çıkarılamadı',
   libMoveFailed: 'Parça taşınamadı',
   releasesOpen: 'Aç',
+  libReleasesTitle: 'Yeni çıkanlar',
+  libReleasesAll: 'Tümü',
+  libReleasesAlbums: 'Albüm ve EP',
+  libReleasesTracks: 'Parçalar',
+  libReleasesUnheard: 'Dinlenmemiş',
+  libReleasesShowAll: 'Tümünü gör',
+  libReleasesLoadMore: 'Daha fazla yükle',
+  libReleasesEmptyFilter: 'Bu filtreye uygun yayın yok',
 };

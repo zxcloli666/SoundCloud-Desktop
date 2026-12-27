@@ -25,6 +25,7 @@ export type RouteMatch =
   | { kind: 'moments'; page: 'moments' }
   | { kind: 'search'; page: 'search' }
   | { kind: 'library'; page: 'library' }
+  | { kind: 'libraryReleases'; page: 'library' }
   | { kind: 'librarySection'; page: 'library' | 'history'; section: string }
   | {
       kind: 'offline';
@@ -86,6 +87,9 @@ export function matchRoute(rawPathname: string): RouteMatch {
     case 'search':
       return { kind: 'search', page: 'search' };
     case 'library':
+      if (second === 'releases') {
+        return { kind: 'libraryReleases', page: 'library' };
+      }
       if (second) {
         const section = decode(second);
         return {

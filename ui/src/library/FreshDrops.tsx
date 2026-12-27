@@ -3,10 +3,11 @@ import { rpc, useSlice } from '../core';
 import type { LibraryTrackItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openTrackMenu } from '../menu';
-import { navigate } from '../router';
+import { Link, navigate } from '../router';
 import {
   AudioLinesIcon,
   CheckIcon,
+  ChevronRightIcon,
   formatRelativeAge,
   imageProxyUrl,
   ListPlusIcon,
@@ -21,6 +22,7 @@ import {
   TrackRow,
 } from '../ui';
 import { RowLikeLeaf } from './LibraryCards';
+import { ReleaseAlbumCard } from './ReleaseAlbumCard';
 import './FreshDrops.css';
 
 const FreshLead = memo(function FreshLead({ item }: { item: LibraryTrackItem }) {
@@ -97,7 +99,7 @@ const FreshLead = memo(function FreshLead({ item }: { item: LibraryTrackItem }) 
   );
 });
 
-const FreshDropRow = memo(function FreshDropRow({ item }: { item: LibraryTrackItem }) {
+export const FreshDropRow = memo(function FreshDropRow({ item }: { item: LibraryTrackItem }) {
   const active = useSlice('player.now', (n) => n?.track === item.urn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
   const cover = imageProxyUrl(item.cover_raw, 't200x200');
@@ -156,9 +158,9 @@ export const FreshDrops = memo(function FreshDrops() {
     window.setTimeout(() => setQueued(false), 2200);
   }, []);
 
-  const tracks = fresh?.tracks ?? [];
-  const lead = tracks[0];
-  const rest = tracks.slice(1, 7);
+  const items = fresh?.items ?? [];
+  const lead = items[0];
+  const rest = items.slice(1, 7);
 
   return (
     <section className="lib-fresh">
@@ -179,7 +181,7 @@ export const FreshDrops = memo(function FreshDrops() {
           <RefreshIcon size={13} />
         </button>
         <span className="lib-fresh__spacer" />
-        {tracks.length > 0 && (
+        {items.length > 0 && (
           <div className="lib-fresh__acts">
             <button type="button" onClick={onPlayAll} className="lib-fresh__play">
               <PlayIcon size={12} />
@@ -194,15 +196,19 @@ export const FreshDrops = memo(function FreshDrops() {
             >
               {queued ? <CheckIcon size={14} /> : <ListPlusIcon size={14} />}
             </button>
+            <Link to="/library/releases" className="lib-fresh__all-link">
+              <span>{t('libReleasesShowAll')}</span>
+              <ChevronRightIcon size={13} />
+            </Link>
           </div>
         )}
       </div>
 
-      {fresh?.loading && tracks.length === 0 ? (
+      {fresh?.loading && items.length === 0 ? (
         <div className="lib-fresh__skel">
           <Skeleton height={132} radius={22} />
         </div>
-      ) : tracks.length === 0 ? (
+      ) : items.length === 0 ? (
         <div className="lib-fresh__empty">
           <span className="lib-fresh__empty-ico" aria-hidden="true">
             <AudioLinesIcon size={22} />
@@ -213,12 +219,21 @@ export const FreshDrops = memo(function FreshDrops() {
         </div>
       ) : (
         <div className="lib-fresh__body">
-          {lead && <FreshLead item={lead} />}
+          {lead &&
+            (lead.kind === 'album' ? (
+              <ReleaseAlbumCard album={lead.album} lead />
+            ) : (
+              <FreshLead item={lead.track} />
+            ))}
           {rest.length > 0 && (
             <div className="lib-fresh__list">
-              {rest.map((item) => (
-                <FreshDropRow key={item.urn} item={item} />
-              ))}
+              {rest.map((item) =>
+                item.kind === 'album' ? (
+                  <ReleaseAlbumCard key={item.album.key} album={item.album} />
+                ) : (
+                  <FreshDropRow key={item.track.urn} item={item.track} />
+                ),
+              )}
             </div>
           )}
         </div>

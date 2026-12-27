@@ -7,7 +7,8 @@ use sc_library::{Library, ListKey, Stats, StatsPeriod};
 use super::args::LibraryMountMode;
 use super::collection::build_collection_view;
 use super::hub::build_hub_view;
-use super::layout::{build_layout_view, read_list};
+use super::layout::{AuthSnap, build_layout_view, read_list, read_slice};
+use super::releases::{LibraryReleasesView, ReleaseFeedFilter, build_releases_view};
 use super::types::{LibraryCollectionView, LibraryHubView, LibraryLayoutView, LibrarySection};
 use super::watch::desired_lists;
 
@@ -15,6 +16,7 @@ pub struct LibrarySlices {
     pub(crate) layout: Slice<LibraryLayoutView>,
     pub(crate) hub: Slice<LibraryHubView>,
     pub(crate) collection: Slice<LibraryCollectionView>,
+    pub(crate) releases: Slice<LibraryReleasesView>,
 }
 
 struct MountState {
@@ -22,6 +24,7 @@ struct MountState {
     section: LibrarySection,
     genre: Option<String>,
     filter: String,
+    releases_filter: ReleaseFeedFilter,
     stats_period: StatsPeriod,
     prev_stats: Option<Stats>,
     opened: HashSet<ListKey>,
@@ -35,6 +38,7 @@ impl Default for MountState {
             section: LibrarySection::Likes,
             genre: None,
             filter: String::new(),
+            releases_filter: ReleaseFeedFilter::All,
             stats_period: StatsPeriod::Month,
             prev_stats: None,
             opened: HashSet::new(),
@@ -125,6 +129,31 @@ impl LibraryController {
     pub(crate) fn set_stats_period(&self, period: StatsPeriod) {
         let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         guard.stats_period = period;
+    }
+
+    pub(crate) fn set_releases_filter(&self, filter: ReleaseFeedFilter) {
+        let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        guard.releases_filter = filter;
+    }
+
+    pub(crate) fn push_releases(&self, store: &Store) {
+        let guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let list = read_list(store, &ListKey::Releases);
+        let auth = read_slice::<AuthSnap>(store, sc_auth::SLICE_KEY);
+        let followings = read_list(store, &ListKey::Followings);
+        let has_followings = auth
+            .user
+            .as_ref()
+            .and_then(|u| u.followings_count)
+            .unwrap_or(0)
+            > 0
+            || !followings.items.is_empty();
+        let next = build_releases_view(store, &list, guard.releases_filter, has_followings);
+        if let Some(s) = guard.slices.as_ref()
+            && s.releases.read(|cur| *cur != next)
+        {
+            s.releases.set(next);
+        }
     }
 
     pub(crate) fn sync_opened(&self, store: &Store, library: &Library) {

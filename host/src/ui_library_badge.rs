@@ -103,7 +103,8 @@ impl BadgeController {
         let list = read_list(store, &ListKey::Releases);
         let heard_vec = list.releases_heard();
         let heard: HashSet<&str> = heard_vec.iter().map(String::as_str).collect();
-        let in_list: HashSet<&str> = list.items.iter().map(String::as_str).collect();
+        let entries = list.releases_entries();
+        let in_list: HashSet<&str> = entries.iter().map(|entry| entry.key()).collect();
 
         let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
         guard
@@ -112,10 +113,9 @@ impl BadgeController {
         let pending_count = guard.pending_urns.len();
         drop(guard);
 
-        let list_unheard = list
-            .items
+        let list_unheard = entries
             .iter()
-            .filter(|u| !heard.contains(u.as_str()))
+            .filter(|entry| !entry.is_heard(&heard))
             .count();
         let count = list_unheard + pending_count;
         LibraryBadgeView {

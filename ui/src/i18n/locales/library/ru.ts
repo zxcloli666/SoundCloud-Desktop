@@ -142,4 +142,12 @@ export const libraryRu: LibraryMessages = {
   plRemoveFailed: 'Не удалось удалить трек из плейлиста',
   libMoveFailed: 'Не удалось переместить трек',
   releasesOpen: 'Открыть',
+  libReleasesTitle: 'Новые релизы',
+  libReleasesAll: 'Все',
+  libReleasesAlbums: 'Альбомы и EP',
+  libReleasesTracks: 'Треки',
+  libReleasesUnheard: 'Непрослушанные',
+  libReleasesShowAll: 'Показать все',
+  libReleasesLoadMore: 'Показать ещё',
+  libReleasesEmptyFilter: 'По этому фильтру релизов нет',
 };

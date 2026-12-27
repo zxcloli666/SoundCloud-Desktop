@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use sc_app::Store;
 use sc_library::{Library, ListKey, StatsPeriod, genre_color, top_genres};
 use serde::Deserialize;
@@ -239,16 +237,13 @@ fn build_fresh(
     genre: Option<&str>,
     has_followings: bool,
 ) -> LibraryFreshView {
-    let heard_vec = list.releases_heard();
-    let heard: HashSet<&str> = heard_vec.iter().map(String::as_str).collect();
-    let urns = filtered_urns(library, &ListKey::Releases, &list.items, genre);
-    let tracks: Vec<_> = urns
-        .iter()
-        .map(|urn| read_track_item(store, urn, heard.contains(urn.as_str())))
-        .collect();
-    let unheard = tracks.iter().filter(|t| !t.heard).count();
+    let (items, tracks, unheard) =
+        super::releases::project_release_items(store, Some(library), list, genre);
+    let total = items.len();
     LibraryFreshView {
+        items,
         tracks,
+        total,
         unheard,
         loading: list.loading,
         fetching: list.fetching,

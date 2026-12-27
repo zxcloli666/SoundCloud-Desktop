@@ -143,4 +143,12 @@ export const libraryFr: LibraryMessages = {
   plRemoveFailed: 'Impossible de retirer le titre de la playlist',
   libMoveFailed: 'Impossible de déplacer le titre',
   releasesOpen: 'Ouvrir',
+  libReleasesTitle: 'Nouvelles sorties',
+  libReleasesAll: 'Tout',
+  libReleasesAlbums: 'Albums et EP',
+  libReleasesTracks: 'Titres',
+  libReleasesUnheard: 'Non écoutés',
+  libReleasesShowAll: 'Tout afficher',
+  libReleasesLoadMore: 'Charger plus',
+  libReleasesEmptyFilter: 'Aucune sortie pour ce filtre',
 };

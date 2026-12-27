@@ -178,7 +178,10 @@ pub struct LibraryWaitRail {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub struct LibraryFreshView {
+    pub items: Vec<super::releases::LibraryReleaseItem>,
     pub tracks: Vec<LibraryTrackItem>,
+    #[ts(type = "number")]
+    pub total: usize,
     #[ts(type = "number")]
     pub unheard: usize,
     pub loading: bool,

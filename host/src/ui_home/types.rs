@@ -176,9 +176,10 @@ pub struct HomeMomentsView {
     pub loading: bool,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub struct HomeReleasesView {
+    pub items: Vec<crate::ui_library::LibraryReleaseItem>,
     pub urns: Vec<String>,
     pub heard: Vec<String>,
     #[ts(type = "number")]

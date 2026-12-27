@@ -2,6 +2,7 @@ use sc_library::{OrderTarget, StatsPeriod};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::releases::ReleaseFeedFilter;
 use super::types::LibrarySection;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -10,6 +11,7 @@ pub enum LibraryMountMode {
     None,
     Hub,
     Collection,
+    Releases,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -126,4 +128,21 @@ pub struct LibraryReorderArgs {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LibraryResetOrderArgs {
     pub section: LibraryOrderSection,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct LibraryReleasesFilterArgs {
+    pub filter: ReleaseFeedFilter,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct LibraryPlayReleaseAlbumArgs {
+    #[serde(default)]
+    #[ts(optional)]
+    pub album_id: Option<String>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub sc_playlist_urn: Option<String>,
 }

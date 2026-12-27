@@ -90,12 +90,10 @@ pub fn build_shelf_view(store: &Store, layout: &HomeLayoutView) -> HomeShelfView
     let heard_vec = releases.releases_heard();
     let heard_set: HashSet<&str> = heard_vec.iter().map(String::as_str).collect();
     let (unheard_releases, releases_count) = if layout.premium {
-        let unheard = releases
-            .items
-            .iter()
-            .filter(|urn| !heard_set.contains(urn.as_str()))
-            .count();
-        (unheard, releases.items.len())
+        let lib_list = crate::ui_library::layout::read_list(store, &ListKey::Releases);
+        let (items, _, unheard) =
+            crate::ui_library::releases::project_release_items(store, None, &lib_list, None);
+        (unheard, items.len())
     } else {
         (0, 0)
     };
@@ -148,15 +146,13 @@ pub fn build_releases_view(store: &Store, layout: &HomeLayoutView) -> HomeReleas
         };
     }
     let list = read_list(store, &ListKey::Releases);
+    let lib_list = crate::ui_library::layout::read_list(store, &ListKey::Releases);
+    let (items, _, unheard) =
+        crate::ui_library::releases::project_release_items(store, None, &lib_list, None);
     let heard = list.releases_heard();
-    let heard_set: HashSet<&str> = heard.iter().map(String::as_str).collect();
-    let unheard = list
-        .items
-        .iter()
-        .filter(|urn| !heard_set.contains(urn.as_str()))
-        .count();
     HomeReleasesView {
-        error: list.error.is_some() && list.items.is_empty(),
+        error: list.error.is_some() && items.is_empty(),
+        items,
         urns: list.items,
         heard,
         unheard,

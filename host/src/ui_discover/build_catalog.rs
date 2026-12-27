@@ -12,8 +12,6 @@ use super::types::{
 use crate::ui_collection::helpers::non_empty;
 use crate::ui_library::layout::read_list;
 
-pub(crate) const YEARS_LIMIT: u32 = 8;
-pub(crate) const ALBUMS_PER_YEAR: u32 = 20;
 pub(crate) const TAGS_LIMIT: u32 = 8;
 const CATALOG_CAP: usize = 400;
 
@@ -33,12 +31,6 @@ pub(crate) fn catalog_list_key(params: &CatalogParams<'_>) -> ListKey {
         DiscoverTab::Albums => {
             if params.album_mode == DiscoverAlbumMode::Feed && params.applied_query.is_none() {
                 ListKey::DiscoverAlbumFeed {
-                    kind: params.album_kind.as_kind(),
-                }
-            } else if params.album_sort == AlbumSort::Recent && params.applied_query.is_none() {
-                ListKey::DiscoverYears {
-                    years: YEARS_LIMIT,
-                    albums: ALBUMS_PER_YEAR,
                     kind: params.album_kind.as_kind(),
                 }
             } else {
@@ -73,10 +65,7 @@ pub(crate) fn build_catalog(store: &Store, params: &CatalogParams<'_>) -> Discov
     let use_feed = params.tab == DiscoverTab::Albums
         && params.album_mode == DiscoverAlbumMode::Feed
         && params.applied_query.is_none();
-    let use_year_buckets = params.tab == DiscoverTab::Albums
-        && !use_feed
-        && params.album_sort == AlbumSort::Recent
-        && params.applied_query.is_none();
+    let use_year_buckets = false;
 
     let mut feed = DiscoverAlbumFeedView::default();
     let mut year_buckets = Vec::new();

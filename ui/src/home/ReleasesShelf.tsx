@@ -1,6 +1,7 @@
-import { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
-import { useT } from '../i18n';
+import type { LibraryReleaseAlbumItem, LibraryReleaseItem } from '../core/gen/rpc';
+import { type MessageKey, useT } from '../i18n';
 import { openTrackMenu } from '../menu';
 import { Link, navigate } from '../router';
 import { openStar } from '../star';
@@ -10,6 +11,7 @@ import {
   Card,
   CheckIcon,
   ChevronRightIcon,
+  DiscIcon,
   formatRelativeAge,
   imageProxyUrl,
   LockIcon,
@@ -23,7 +25,87 @@ import { ReleaseActions } from './HomeShelf';
 import './ReleasesShelf.css';
 
 const TEASER_HUES = [18, 200, 285, 150, 340];
-const EMPTY_URNS: string[] = [];
+const EMPTY_ITEMS: LibraryReleaseItem[] = [];
+
+function albumKindKey(kind: string): MessageKey {
+  switch (kind) {
+    case 'ep':
+      return 'libKindEp';
+    case 'single':
+      return 'libKindSingle';
+    case 'compilation':
+      return 'libKindCompilation';
+    default:
+      return 'libKindAlbum';
+  }
+}
+
+const BigReleaseAlbumCard = memo(function BigReleaseAlbumCard({
+  album,
+}: {
+  album: LibraryReleaseAlbumItem;
+}) {
+  const t = useT();
+  const active = useSlice('player.now', (n) =>
+    Boolean(n?.track && album.track_urns.includes(n.track)),
+  );
+  const playing = useSlice('player.now', (n) =>
+    Boolean(n?.playing && n.track && album.track_urns.includes(n.track)),
+  );
+  const cover = imageProxyUrl(album.cover_raw, 't300x300');
+  const age = formatRelativeAge(album.age);
+  const kindLabel = t(albumKindKey(album.release_type));
+  const count = album.track_count || album.available_track_count;
+  const meta = count > 0 ? `${kindLabel} · ${t('libTracksCount', { count })}` : kindLabel;
+
+  const onOpen = useCallback(() => {
+    void rpc('ui.library_play_release_album', {
+      album_id: album.album_id ?? undefined,
+      sc_playlist_urn: album.sc_playlist_urn ?? undefined,
+    }).catch(() => {});
+  }, [album.album_id, album.sc_playlist_urn]);
+
+  const onTitleClick = useCallback(() => {
+    if (album.route) navigate(album.route);
+  }, [album.route]);
+
+  const onSubtitleClick = useCallback(() => {
+    if (album.artist_route) navigate(album.artist_route);
+  }, [album.artist_route]);
+
+  return (
+    <Card
+      size="lg"
+      dataUi="playlist-card"
+      scrollKey={album.key}
+      cover={cover}
+      title={album.title}
+      subtitle={album.artist_name}
+      active={active}
+      playing={playing}
+      dimmed={album.heard && !active}
+      glow={!album.heard}
+      onOpen={onOpen}
+      onTitleClick={album.route ? onTitleClick : undefined}
+      onSubtitleClick={album.artist_route ? onSubtitleClick : undefined}
+      topLeft={
+        album.heard ? (
+          <span data-scheme="dark" title={t('homeReleaseHeard')} className="hx-rel-heard">
+            <CheckIcon size={12} />
+          </span>
+        ) : (
+          <span className="hx-rel-new">{t('homeReleaseNew')}</span>
+        )
+      }
+      bottomLeft={
+        <span data-scheme="dark" className="hx-dur">
+          {age ? `${meta} · ${age}` : meta}
+        </span>
+      }
+      footerLeft={<DiscIcon size={15} />}
+    />
+  );
+});
 
 const BigReleaseCard = memo(function BigReleaseCard({
   urn,
@@ -101,12 +183,18 @@ const BigReleaseCard = memo(function BigReleaseCard({
 export const ReleasesShelf = memo(function ReleasesShelf() {
   const t = useT();
   const rel = useSlice('ui.home_releases', (r) => r);
-  const heardList = rel?.heard ?? EMPTY_URNS;
-  const heardSet = useMemo(() => new Set(heardList), [heardList]);
-  const getKey = useCallback((urn: string) => urn, []);
+  const getKey = useCallback(
+    (item: LibraryReleaseItem) => (item.kind === 'album' ? item.album.key : item.track.urn),
+    [],
+  );
   const renderItem = useCallback(
-    (urn: string) => <BigReleaseCard urn={urn} heard={heardSet.has(urn)} />,
-    [heardSet],
+    (item: LibraryReleaseItem) =>
+      item.kind === 'album' ? (
+        <BigReleaseAlbumCard album={item.album} />
+      ) : (
+        <BigReleaseCard urn={item.track.urn} heard={item.track.heard} />
+      ),
+    [],
   );
 
   if (rel?.locked) {
@@ -146,8 +234,8 @@ export const ReleasesShelf = memo(function ReleasesShelf() {
     );
   }
 
-  const urns = rel?.urns ?? EMPTY_URNS;
-  if (!rel?.loading && !rel?.error && urns.length === 0) return null;
+  const items = rel?.items ?? EMPTY_ITEMS;
+  if (!rel?.loading && !rel?.error && items.length === 0) return null;
 
   return (
     <section className="hx-rel">
@@ -163,8 +251,8 @@ export const ReleasesShelf = memo(function ReleasesShelf() {
           <p className="hx-sub">{t('homeReleasesWhy')}</p>
         </div>
         <span className="hs-spacer" />
-        <ReleaseActions count={urns.length} />
-        <Link to="/library" className="hx-see-all">
+        <ReleaseActions count={items.length} />
+        <Link to="/library/releases" className="hx-see-all">
           {t('homeSeeAll')}
           <ChevronRightIcon size={14} />
         </Link>
@@ -180,7 +268,7 @@ export const ReleasesShelf = memo(function ReleasesShelf() {
             {t('retry')}
           </button>
         </div>
-      ) : rel?.loading && urns.length === 0 ? (
+      ) : rel?.loading && items.length === 0 ? (
         <div className="hs-skels" aria-hidden="true">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="hx-skel-lg">
@@ -191,7 +279,7 @@ export const ReleasesShelf = memo(function ReleasesShelf() {
         </div>
       ) : (
         <Shelf
-          items={urns}
+          items={items}
           itemWidth={188}
           gap={16}
           getKey={getKey}

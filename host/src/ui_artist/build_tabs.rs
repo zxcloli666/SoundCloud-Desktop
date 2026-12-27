@@ -226,17 +226,38 @@ pub fn build_albums(store: &Store, id: &str) -> ArtistAlbumsView {
             items: group
                 .albums
                 .into_iter()
-                .map(|a| ArtistAlbumCardItem {
-                    id: a.id,
-                    title: a.title,
-                    kind: if a.kind.trim().is_empty() {
-                        "album".to_owned()
+                .map(|a| {
+                    let album_id = non_empty(a.album_id.as_deref())
+                        .or_else(|| non_empty(Some(a.id.as_str())));
+                    let sc_playlist_urn = non_empty(a.sc_playlist_urn.as_deref());
+                    let route = if let Some(aid) = &album_id {
+                        format!("/album/{}", crate::ui_search::encode_uri(aid))
+                    } else if let Some(urn) = &sc_playlist_urn {
+                        format!("/playlist/{}", crate::ui_search::encode_uri(urn))
                     } else {
-                        a.kind.to_lowercase()
-                    },
-                    release_year: a.release_year,
-                    cover_raw: non_empty(a.cover_url.as_deref()),
-                    role: a.role,
+                        String::new()
+                    };
+                    let key_id = album_id
+                        .clone()
+                        .or_else(|| sc_playlist_urn.clone())
+                        .unwrap_or_else(|| a.id.clone());
+                    ArtistAlbumCardItem {
+                        id: key_id,
+                        album_id,
+                        sc_playlist_urn,
+                        route,
+                        title: a.title,
+                        kind: if a.kind.trim().is_empty() {
+                            "album".to_owned()
+                        } else {
+                            a.kind.to_lowercase()
+                        },
+                        release_year: a.release_year,
+                        cover_raw: non_empty(a.cover_url.as_deref()),
+                        role: a.role,
+                        available_track_count: a.available_track_count,
+                        total_track_count: a.total_track_count,
+                    }
                 })
                 .collect(),
         })

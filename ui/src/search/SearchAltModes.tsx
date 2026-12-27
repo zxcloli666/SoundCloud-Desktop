@@ -15,15 +15,19 @@ const SoundCloudStripsSection = memo(function SoundCloudStripsSection() {
 
   return (
     <div className="sr-chips-wrap">
-      {data.loading && data.sc_user_chips.length === 0 && data.sc_playlist_chips.length === 0 && (
-        <StripSkeleton />
-      )}
+      {data.loading &&
+        data.sc_user_chips.length === 0 &&
+        data.sc_album_chips.length === 0 &&
+        data.sc_playlist_chips.length === 0 && <StripSkeleton />}
       {data.sc_user_chips.length > 0 && (
         <EntityStrip
           items={data.sc_user_chips}
           label={t('searchArtistsUsers')}
           query={data.query}
         />
+      )}
+      {data.sc_album_chips.length > 0 && (
+        <EntityStrip items={data.sc_album_chips} label={t('searchAlbums')} query={data.query} />
       )}
       {data.sc_playlist_chips.length > 0 && (
         <EntityStrip

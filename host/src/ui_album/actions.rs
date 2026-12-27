@@ -53,7 +53,7 @@ pub async fn play_track(app: App, args: AlbumPlayTrackArgs) -> Result<bool, RpcE
     };
     let key = ListKey::Album { id };
     let list = read_list(app.store(), &key);
-    let (available, _, _) = partition_tracks(app.store(), &list.items);
+    let (available, _, _, _) = partition_tracks(app.store(), &list.items);
     let Some(clicked) = available.get(args.index) else {
         return Ok(false);
     };
@@ -106,7 +106,7 @@ pub async fn save_cache(app: App, _: ()) -> Result<usize, RpcError> {
     let Some(album) = read_album(&list) else {
         return Ok(0);
     };
-    let (available, _, _) = partition_tracks(app.store(), &list.items);
+    let (available, _, _, _) = partition_tracks(app.store(), &list.items);
     let urns: Vec<String> = available.into_iter().map(|t| t.urn).collect();
     let author = album
         .primary_artist

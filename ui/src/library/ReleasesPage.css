@@ -1,0 +1,102 @@
+.lib-rel-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 20px 28px 48px;
+  box-sizing: border-box;
+}
+
+.lib-rel-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lib-rel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lib-rel-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ui-pill-bg);
+  color: var(--ui-text);
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.lib-rel-back:hover {
+  background: var(--ui-pill-hover);
+}
+
+.lib-rel-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+}
+
+.lib-rel-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lib-rel-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--shell-line);
+  border-radius: 999px;
+  background: var(--ui-card-bg);
+  color: var(--ui-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.lib-rel-chip:hover {
+  color: var(--ui-text);
+  background: var(--ui-pill-hover);
+}
+
+.lib-rel-chip.is-active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.lib-rel-chip__count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.lib-rel-skels,
+.lib-rel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lib-rel-more {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}

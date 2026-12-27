@@ -5,7 +5,7 @@ use super::build::strip_key;
 use super::display::{read_list_snap, read_track_item};
 use super::entities::{
     read_album_chip, read_album_collection, read_artist_chip, read_playlist_chip,
-    read_playlist_collection, read_user_chip,
+    read_playlist_collection, read_sc_album_chip, read_user_chip,
 };
 use super::types::{SearchCollectionsView, SearchEntityChip, SearchLyricsView, SearchStripsView};
 
@@ -61,15 +61,21 @@ pub fn build_strips_view(
             store,
             &strip_key(SearchSource::Soundcloud, StripKind::Users, q),
         );
+        let albums_list = read_list_snap(
+            store,
+            &strip_key(SearchSource::Soundcloud, StripKind::Albums, q),
+        );
         let playlists_list = read_list_snap(
             store,
             &strip_key(SearchSource::Soundcloud, StripKind::Playlists, q),
         );
         let loading = users_list.loading
+            || albums_list.loading
             || playlists_list.loading
             || (!users_list.loaded && !users_list.error)
+            || (!albums_list.loaded && !albums_list.error)
             || (!playlists_list.loaded && !playlists_list.error);
-        let error = users_list.error || playlists_list.error;
+        let error = users_list.error || albums_list.error || playlists_list.error;
         if loading {
             return SearchStripsView {
                 query: q.to_owned(),
@@ -86,6 +92,11 @@ pub fn build_strips_view(
                 .items
                 .iter()
                 .filter_map(|urn| read_user_chip(store, urn))
+                .collect(),
+            sc_album_chips: albums_list
+                .items
+                .iter()
+                .filter_map(|urn| read_sc_album_chip(store, urn))
                 .collect(),
             sc_playlist_chips: playlists_list
                 .items

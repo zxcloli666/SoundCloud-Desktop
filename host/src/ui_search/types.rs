@@ -173,6 +173,7 @@ pub struct SearchStripsView {
     pub chips: Vec<SearchEntityChip>,
     pub performer_chips: Vec<SearchEntityChip>,
     pub sc_user_chips: Vec<SearchEntityChip>,
+    pub sc_album_chips: Vec<SearchEntityChip>,
     pub sc_playlist_chips: Vec<SearchEntityChip>,
     pub loading: bool,
     pub error: bool,

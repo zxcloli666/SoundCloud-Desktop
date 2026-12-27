@@ -42,6 +42,9 @@ export const searchPage = makeLazy<Record<string, never>>('search', () =>
 export const libraryPage = makeLazy<Record<string, never>>('library', () =>
   import('../library/LibraryPage').then((m) => ({ default: m.LibraryPage })),
 );
+export const libraryReleasesPage = makeLazy<Record<string, never>>('libraryReleases', () =>
+  import('../library/ReleasesPage').then((m) => ({ default: m.ReleasesPage })),
+);
 export const libraryCollectionPage = makeLazy<{ section: string }>('librarySection', () =>
   import('../library/LibraryCollectionPage').then((m) => ({ default: m.LibraryCollectionPage })),
 );
@@ -99,6 +102,8 @@ export function preloadRoute(pathname: string): Promise<unknown> {
       return searchPage.load();
     case 'library':
       return libraryPage.load();
+    case 'libraryReleases':
+      return libraryReleasesPage.load();
     case 'librarySection':
       return libraryCollectionPage.load();
     case 'offline':

@@ -8,10 +8,11 @@ use super::args::{Args, parse_args};
 use super::{Attempt, Tool, ToolEnv, fail, ok, tool_ok};
 use crate::ui_port::{VoiceUiAnswer, VoiceUiAsk};
 
-pub const PAGES: [&str; 17] = [
+pub const PAGES: [&str; 18] = [
     "home",
     "search",
     "library",
+    "releases",
     "likes",
     "playlists",
     "following",
@@ -44,10 +45,11 @@ pub const SETTINGS_SECTIONS: [&str; 13] = [
     "about",
 ];
 
-const STATIC_ROUTES: [(&str, &str); 13] = [
+const STATIC_ROUTES: [(&str, &str); 14] = [
     ("home", "/home"),
     ("search", "/search"),
     ("library", "/library"),
+    ("releases", "/library/releases"),
     ("likes", "/library/likes"),
     ("playlists", "/library/playlists"),
     ("following", "/library/following"),
@@ -180,7 +182,7 @@ impl Tool for OpenPageTool {
     }
 
     fn description(&self) -> &'static str {
-        "Open a page in the app: home, search (with optional query), library, likes, playlists, following, history, stats, dislikes, superlikes, discover, recap, settings (with optional section), chats, current_track, current_artist, current_album."
+        "Open a page in the app: home, search (with optional query), library, releases, likes, playlists, following, history, stats, dislikes, superlikes, discover, recap, settings (with optional section), chats, current_track, current_artist, current_album."
     }
 
     fn args(&self) -> ArgsSchema {

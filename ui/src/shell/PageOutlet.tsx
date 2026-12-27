@@ -12,6 +12,7 @@ import {
   homePage,
   libraryCollectionPage,
   libraryPage,
+  libraryReleasesPage,
   momentsPage,
   offlinePage,
   playlistPage,
@@ -47,6 +48,10 @@ function renderPage(route: Exclude<RouteMatch, { kind: 'index' }>): ReactNode {
   }
   if (route.kind === 'library') {
     const C = libraryPage.sync() ?? libraryPage.Component;
+    return <C />;
+  }
+  if (route.kind === 'libraryReleases') {
+    const C = libraryReleasesPage.sync() ?? libraryReleasesPage.Component;
     return <C />;
   }
   if (route.kind === 'librarySection') {

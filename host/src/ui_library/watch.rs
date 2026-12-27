@@ -51,6 +51,10 @@ pub fn desired_lists(
                 }
             }
         }
+        LibraryMountMode::Releases => {
+            keys.insert(ListKey::Releases);
+            keys.insert(ListKey::Followings);
+        }
         LibraryMountMode::Collection => match section {
             LibrarySection::Likes => {
                 keys.insert(ListKey::Likes);
@@ -97,6 +101,13 @@ pub fn is_hub_key(k: &str) -> bool {
         || k.starts_with("playlist:")
         || k.starts_with("user:")
         || k.starts_with("history:")
+        || k.starts_with("rating:")
+}
+
+pub fn is_releases_key(k: &str) -> bool {
+    k == ListKey::Releases.family_key()
+        || k == ListKey::Followings.family_key()
+        || k.starts_with("track:")
         || k.starts_with("rating:")
 }
 

@@ -62,6 +62,15 @@ pub struct AlbumCastView {
     pub groups: Vec<AlbumCastGroup>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub struct AlbumTrackEntry {
+    pub item: CollectionTrackItem,
+    pub position: u32,
+    #[ts(type = "number | null")]
+    pub play_index: Option<usize>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub struct AlbumTracksView {
@@ -70,6 +79,7 @@ pub struct AlbumTracksView {
     pub selection_key: Option<String>,
     pub available: Vec<CollectionTrackItem>,
     pub wanted: Vec<CollectionTrackItem>,
+    pub ordered: Vec<AlbumTrackEntry>,
     #[ts(type = "number")]
     pub total_duration_ms: u64,
 }

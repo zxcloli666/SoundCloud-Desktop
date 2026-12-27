@@ -5,8 +5,8 @@ use sc_player::Player;
 use sc_rpc::RpcError;
 
 use super::args::{
-    LibraryPlayAllArgs, LibraryPlayAllSource, LibraryPlayPlaylistArgs, LibraryPlaySource,
-    LibraryPlayTrackArgs,
+    LibraryPlayAllArgs, LibraryPlayAllSource, LibraryPlayPlaylistArgs, LibraryPlayReleaseAlbumArgs,
+    LibraryPlaySource, LibraryPlayTrackArgs,
 };
 use super::controller::LibraryController;
 use super::layout::utc_offset_minutes;
@@ -162,6 +162,22 @@ pub async fn queue_fresh(app: App, _: ()) -> Result<bool, RpcError> {
 pub async fn play_playlist(app: App, args: LibraryPlayPlaylistArgs) -> Result<bool, RpcError> {
     let key = ListKey::PlaylistTracks { urn: args.urn };
     Ok(app.state::<Library>().play(&key, None, false).await)
+}
+
+pub async fn play_release_album(
+    app: App,
+    args: LibraryPlayReleaseAlbumArgs,
+) -> Result<bool, RpcError> {
+    let library = app.state::<Library>();
+    if let Some(id) = args.album_id.filter(|s| !s.trim().is_empty()) {
+        return Ok(library.play(&ListKey::Album { id }, None, false).await);
+    }
+    if let Some(urn) = args.sc_playlist_urn.filter(|s| !s.trim().is_empty()) {
+        return Ok(library
+            .play(&ListKey::PlaylistTracks { urn }, None, false)
+            .await);
+    }
+    Ok(false)
 }
 
 pub async fn queue_next(app: App, args: LibraryPlayPlaylistArgs) -> Result<bool, RpcError> {

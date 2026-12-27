@@ -143,4 +143,12 @@ export const libraryEs: LibraryMessages = {
   plRemoveFailed: 'No se pudo quitar la pista de la playlist',
   libMoveFailed: 'No se pudo mover la pista',
   releasesOpen: 'Abrir',
+  libReleasesTitle: 'Nuevos lanzamientos',
+  libReleasesAll: 'Todos',
+  libReleasesAlbums: 'Álbumes y EP',
+  libReleasesTracks: 'Pistas',
+  libReleasesUnheard: 'Sin escuchar',
+  libReleasesShowAll: 'Ver todos',
+  libReleasesLoadMore: 'Cargar más',
+  libReleasesEmptyFilter: 'No hay lanzamientos con este filtro',
 };
