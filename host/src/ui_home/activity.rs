@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use super::types::{HomeActivityItem, HomeActivityView, HomePlayActivityArgs};
 use crate::ui_search::encode_uri;
-use crate::ui_tags::{TagsSlices, UI_USER_TAGS_KEY, UserTagsView, normalize_user_id};
+use crate::ui_tags::{normalize_tag, normalize_user_id, sync_user_tags};
 use crate::ui_together::valid_cover;
 
 const PRESENCE_HEARTBEAT: Duration = Duration::from_secs(45);
@@ -347,29 +347,24 @@ pub async fn refresh_live_activity(app: &App, slice: &Slice<HomeActivityView>) {
         }
     );
     let live_items = match live_res {
-        Ok(res) => res.items,
+        Ok(res) => {
+            let mut items = res.items;
+            for item in &mut items {
+                item.tag = item.tag.take().and_then(normalize_tag);
+            }
+            let tag_entries = items
+                .iter()
+                .map(|item| (item.user_urn.clone(), item.tag.clone()))
+                .collect();
+            sync_user_tags(app, tag_entries);
+            items
+        }
         Err(err) => {
             tracing::debug!(error = %err, "activity live fetch failed");
             Vec::new()
         }
     };
     let items = merge_live_items(live_items, &open_list);
-
-    let tags_slices = app.state::<TagsSlices>();
-    let mut tags_view: UserTagsView = read_json(store, UI_USER_TAGS_KEY);
-    let mut changed = false;
-    for item in &items {
-        if let Some(tag) = &item.tag {
-            let id = normalize_user_id(&item.user_urn);
-            if tags_view.tags.get(&id) != Some(tag) {
-                tags_view.tags.insert(id, tag.clone());
-                changed = true;
-            }
-        }
-    }
-    if changed {
-        tags_slices.tags.set(tags_view);
-    }
 
     slice.set_if_changed(HomeActivityView {
         items,
