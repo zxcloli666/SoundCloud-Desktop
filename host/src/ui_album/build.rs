@@ -5,7 +5,8 @@ use sc_library::{Album, AlbumArtist, ArtistStar, ListKey, resolve_aura};
 use serde_json::Value;
 
 use super::types::{
-    AlbumArtistItem, AlbumCastGroup, AlbumCastView, AlbumHeroView, AlbumTracksView,
+    AlbumArtistItem, AlbumCastGroup, AlbumCastView, AlbumHeroView, AlbumTrackEntry,
+    AlbumTracksView,
 };
 use crate::ui_collection::CollectionTrackItem;
 use crate::ui_collection::helpers::{non_empty, read_collection_track, unique_keys};
@@ -52,21 +53,47 @@ fn artist_item(a: &AlbumArtist, role_override: Option<&str>) -> AlbumArtistItem 
 pub fn partition_tracks(
     store: &Store,
     urns: &[String],
-) -> (Vec<CollectionTrackItem>, Vec<CollectionTrackItem>, u64) {
+) -> (
+    Vec<CollectionTrackItem>,
+    Vec<CollectionTrackItem>,
+    Vec<AlbumTrackEntry>,
+    u64,
+) {
     let keys = unique_keys(urns);
     let mut available = Vec::new();
     let mut wanted = Vec::new();
+    let mut ordered = Vec::new();
     let mut duration = 0u64;
     for (urn, key) in urns.iter().zip(keys) {
         let item = read_collection_track(store, urn, key, false);
+        if item.wanted && sc_library::is_unreleased_snippet_title(&item.title) {
+            continue;
+        }
+        let raw_pos = store
+            .get(&format!("track:{urn}"))
+            .and_then(|s| s.value.get("position").and_then(Value::as_u64))
+            .and_then(|p| u32::try_from(p).ok())
+            .filter(|&p| p > 0);
+        let position = raw_pos.unwrap_or((ordered.len() + 1) as u32);
         if item.wanted {
+            ordered.push(AlbumTrackEntry {
+                item: item.clone(),
+                position,
+                play_index: None,
+            });
             wanted.push(item);
         } else {
+            let play_index = available.len();
             duration += item.duration_ms;
+            ordered.push(AlbumTrackEntry {
+                item: item.clone(),
+                position,
+                play_index: Some(play_index),
+            });
             available.push(item);
         }
     }
-    (available, wanted, duration)
+    (available, wanted, ordered, duration)
 }
 
 pub fn build_hero(
@@ -181,6 +208,7 @@ pub fn build_tracks(
     id: &str,
     available: Vec<CollectionTrackItem>,
     wanted: Vec<CollectionTrackItem>,
+    ordered: Vec<AlbumTrackEntry>,
     total_duration_ms: u64,
 ) -> AlbumTracksView {
     AlbumTracksView {
@@ -190,6 +218,7 @@ pub fn build_tracks(
         ))),
         available,
         wanted,
+        ordered,
         total_duration_ms,
     }
 }

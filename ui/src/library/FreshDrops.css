@@ -292,3 +292,124 @@
   font-size: 13px;
   color: var(--ui-muted);
 }
+
+.lib-fresh__all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.lib-fresh__all-link:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: var(--ui-text);
+}
+
+.lib-fresh-type-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.07);
+  color: var(--ui-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lib-fresh-album-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--shell-line);
+  background: var(--ui-card-bg);
+  transition:
+    opacity 150ms ease,
+    border-color 150ms ease;
+}
+
+.lib-fresh-album-row.is-active {
+  border-color: rgb(var(--accent-rgb) / 0.35);
+}
+
+.lib-fresh-album-row.is-heard {
+  opacity: 0.68;
+}
+
+.lib-fresh-album-row.is-heard:hover {
+  opacity: 1;
+}
+
+.lib-fresh-album-row__art {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.05);
+  cursor: pointer;
+}
+
+.lib-fresh-album-row__art:hover .lib-fresh-lead__ov {
+  opacity: 1;
+}
+
+.lib-fresh-album-row__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+  color: #ffffff;
+}
+
+.lib-fresh-album-row__title {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ui-text);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lib-fresh-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 11px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ui-pill-bg);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.lib-fresh-open-btn:hover {
+  background: var(--ui-pill-hover);
+}

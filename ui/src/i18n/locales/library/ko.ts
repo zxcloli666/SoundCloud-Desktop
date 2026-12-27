@@ -142,4 +142,12 @@ export const libraryKo: LibraryMessages = {
   plRemoveFailed: '재생 목록에서 트랙을 제거하지 못했어요',
   libMoveFailed: '트랙을 옮기지 못했어요',
   releasesOpen: '열기',
+  libReleasesTitle: '새 릴리스',
+  libReleasesAll: '전체',
+  libReleasesAlbums: '앨범 및 EP',
+  libReleasesTracks: '트랙',
+  libReleasesUnheard: '미청취',
+  libReleasesShowAll: '모두 보기',
+  libReleasesLoadMore: '더 보기',
+  libReleasesEmptyFilter: '이 필터에 맞는 릴리스가 없습니다',
 };

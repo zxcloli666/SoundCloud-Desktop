@@ -68,7 +68,7 @@ pub fn desired_lists(mounted: bool, state: &SearchState, wave_continued: bool) -
             }
         }
         SearchMode::Soundcloud => {
-            for kind in [StripKind::Users, StripKind::Playlists] {
+            for kind in [StripKind::Users, StripKind::Albums, StripKind::Playlists] {
                 keys.insert(strip_key(SearchSource::Soundcloud, kind, &q));
             }
         }
@@ -155,6 +155,7 @@ pub fn build_sections(store: &Store, state: &SearchState, kind: SearchResultKind
                     && !strips.error
                     && tracks.tracks.is_empty()
                     && strips.sc_user_chips.is_empty()
+                    && strips.sc_album_chips.is_empty()
                     && strips.sc_playlist_chips.is_empty()
             }
             SearchMode::Vibe => {

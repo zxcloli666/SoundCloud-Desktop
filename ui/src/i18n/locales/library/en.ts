@@ -140,6 +140,14 @@ export const libraryEn = {
   plRemoveFailed: 'Could not remove track from playlist',
   libMoveFailed: 'Could not move track',
   releasesOpen: 'Open',
+  libReleasesTitle: 'New releases',
+  libReleasesAll: 'All',
+  libReleasesAlbums: 'Albums & EPs',
+  libReleasesTracks: 'Tracks',
+  libReleasesUnheard: 'Unheard',
+  libReleasesShowAll: 'See all',
+  libReleasesLoadMore: 'Load more',
+  libReleasesEmptyFilter: 'No releases match this filter',
 } as const;
 
 export type LibraryMessageKey = keyof typeof libraryEn;

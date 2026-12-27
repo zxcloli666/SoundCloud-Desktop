@@ -66,6 +66,25 @@ pub fn read_playlist_chip(store: &Store, urn: &str) -> Option<SearchEntityChip> 
     })
 }
 
+pub fn read_sc_album_chip(store: &Store, urn: &str) -> Option<SearchEntityChip> {
+    let slice = store.get(&format!("{PLAYLIST_FAMILY}{urn}"))?;
+    let v = &slice.value;
+    let title = non_empty(v.get("title").and_then(Value::as_str))?;
+    let sub = non_empty(v.pointer("/user/username").and_then(Value::as_str));
+    let image_raw = non_empty(v.get("artwork_url").and_then(Value::as_str))
+        .or_else(|| real_avatar(v.pointer("/user/avatar_url").and_then(Value::as_str)));
+    Some(SearchEntityChip {
+        key: format!("scal-{urn}"),
+        id: urn.to_owned(),
+        kind: SearchEntityKind::Album,
+        label: title,
+        sub,
+        image_raw,
+        round: false,
+        route: format!("/playlist/{}", encode_uri(urn)),
+    })
+}
+
 pub fn read_album_chip(store: &Store, id: &str) -> Option<SearchEntityChip> {
     let slice = store.get(&format!("{CATALOG_ALBUM_FAMILY}{id}"))?;
     let v = &slice.value;

@@ -32,13 +32,11 @@ const AlbumTile = memo(function AlbumTile({ album }: { album: ArtistAlbumCardIte
   const t = useT();
   const cover = imageProxyUrl(album.cover_raw, 't500x500');
   const kindLabel = t(albumKindKey(album.kind));
+  const targetRoute = album.route || `/album/${encodeURIComponent(album.id)}`;
+  const tracksCount = album.total_track_count ?? album.available_track_count;
 
   return (
-    <button
-      type="button"
-      onClick={() => navigate(`/album/${encodeURIComponent(album.id)}`)}
-      className="art-album-card"
-    >
+    <button type="button" onClick={() => navigate(targetRoute)} className="art-album-card">
       <div className="art-album-card__art">
         <SafeImg
           src={cover}
@@ -57,6 +55,7 @@ const AlbumTile = memo(function AlbumTile({ album }: { album: ArtistAlbumCardIte
         <p className="art-album-card__sub">
           {album.role === 'primary' ? kindLabel : t('artFeatured')}
           {album.release_year != null ? ` · ${album.release_year}` : ''}
+          {tracksCount != null && tracksCount > 0 ? ` · ${tracksCount}` : ''}
         </p>
       </div>
     </button>

@@ -141,4 +141,12 @@ export const libraryDe = {
   plRemoveFailed: 'Track konnte nicht aus der Playlist entfernt werden',
   libMoveFailed: 'Track konnte nicht verschoben werden',
   releasesOpen: 'Öffnen',
+  libReleasesTitle: 'Neue Releases',
+  libReleasesAll: 'Alle',
+  libReleasesAlbums: 'Alben & EPs',
+  libReleasesTracks: 'Tracks',
+  libReleasesUnheard: 'Ungehört',
+  libReleasesShowAll: 'Alle anzeigen',
+  libReleasesLoadMore: 'Mehr laden',
+  libReleasesEmptyFilter: 'Keine Releases für diesen Filter',
 };

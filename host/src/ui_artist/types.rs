@@ -231,11 +231,16 @@ pub struct ArtistCoversView {
 #[serde(rename_all = "snake_case")]
 pub struct ArtistAlbumCardItem {
     pub id: String,
+    pub album_id: Option<String>,
+    pub sc_playlist_urn: Option<String>,
+    pub route: String,
     pub title: String,
     pub kind: String,
     pub release_year: Option<u32>,
     pub cover_raw: Option<String>,
     pub role: String,
+    pub available_track_count: Option<u32>,
+    pub total_track_count: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]

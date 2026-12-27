@@ -172,7 +172,7 @@ impl AlbumController {
         };
         let mp3 = g.mp3_supported;
 
-        let (available, wanted, duration) = partition_tracks(store, &list.items);
+        let (available, wanted, ordered, duration) = partition_tracks(store, &list.items);
         let playable_urns: Vec<String> = available.iter().map(|t| t.urn.clone()).collect();
 
         if dirty.play {
@@ -198,7 +198,7 @@ impl AlbumController {
             set_if_changed(&s.cast, build_cast(album.as_ref()));
             set_if_changed(
                 &s.tracks,
-                build_tracks(&id, available.clone(), wanted, duration),
+                build_tracks(&id, available.clone(), wanted, ordered, duration),
             );
         }
         if dirty.save {

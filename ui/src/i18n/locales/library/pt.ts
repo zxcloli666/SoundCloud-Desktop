@@ -143,4 +143,12 @@ export const libraryPt: LibraryMessages = {
   plRemoveFailed: 'Não foi possível remover a faixa da playlist',
   libMoveFailed: 'Não foi possível mover a faixa',
   releasesOpen: 'Abrir',
+  libReleasesTitle: 'Novos lançamentos',
+  libReleasesAll: 'Todos',
+  libReleasesAlbums: 'Álbuns e EPs',
+  libReleasesTracks: 'Faixas',
+  libReleasesUnheard: 'Não ouvidos',
+  libReleasesShowAll: 'Ver tudo',
+  libReleasesLoadMore: 'Carregar mais',
+  libReleasesEmptyFilter: 'Nenhum lançamento com este filtro',
 };

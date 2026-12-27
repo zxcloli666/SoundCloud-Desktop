@@ -14,6 +14,11 @@ use super::controller::LibraryController;
 use super::layout::{read_list, read_slice, section_wire_id, utc_offset_minutes};
 use super::types::LibrarySection;
 
+pub async fn more_releases(app: App, _: ()) -> Result<(), RpcError> {
+    app.state::<Library>().more(&ListKey::Releases);
+    Ok(())
+}
+
 pub async fn more_section(app: App, args: LibrarySectionArgs) -> Result<(), RpcError> {
     let library = app.state::<Library>();
     match args.section {

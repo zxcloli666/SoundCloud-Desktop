@@ -141,4 +141,12 @@ export const libraryUk = {
   plRemoveFailed: 'Не вдалося прибрати трек із плейлиста',
   libMoveFailed: 'Не вдалося перемістити трек',
   releasesOpen: 'Відкрити',
+  libReleasesTitle: 'Нові релізи',
+  libReleasesAll: 'Усі',
+  libReleasesAlbums: 'Альбоми та EP',
+  libReleasesTracks: 'Треки',
+  libReleasesUnheard: 'Непрослухані',
+  libReleasesShowAll: 'Показати всі',
+  libReleasesLoadMore: 'Показати ще',
+  libReleasesEmptyFilter: 'За цим фільтром релізів немає',
 };

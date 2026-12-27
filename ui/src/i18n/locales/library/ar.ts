@@ -140,6 +140,14 @@ export const libraryAr = {
   plRemoveFailed: 'تعذرت إزالة المقطع من القائمة',
   libMoveFailed: 'تعذر نقل المقطع',
   releasesOpen: 'فتح',
+  libReleasesTitle: 'الإصدارات الجديدة',
+  libReleasesAll: 'الكل',
+  libReleasesAlbums: 'ألبومات وEP',
+  libReleasesTracks: 'مقاطع',
+  libReleasesUnheard: 'غير مسموع',
+  libReleasesShowAll: 'عرض الكل',
+  libReleasesLoadMore: 'تحميل المزيد',
+  libReleasesEmptyFilter: 'لا توجد إصدارات مطابقة لهذا الفلتر',
 } as const;
 
 export type LibraryMessageKey = keyof typeof libraryAr;

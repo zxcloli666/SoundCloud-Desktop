@@ -141,6 +141,26 @@ impl ListSnap {
             .unwrap_or_default()
     }
 
+    pub fn releases_entries(&self) -> Vec<sc_library::ReleaseEntry> {
+        if let Some(page) = &self.page
+            && page.get("page").and_then(Value::as_str) == Some("releases")
+            && let Some(entries) = page
+                .get("entries")
+                .cloned()
+                .and_then(|v| serde_json::from_value::<Vec<sc_library::ReleaseEntry>>(v).ok())
+            && !entries.is_empty()
+        {
+            return entries;
+        }
+        self.items
+            .iter()
+            .map(|urn| sc_library::ReleaseEntry::Track {
+                urn: urn.clone(),
+                released_at: None,
+            })
+            .collect()
+    }
+
     pub fn stats(&self) -> Option<Stats> {
         let page = self.page.as_ref()?;
         if page.get("page").and_then(Value::as_str) != Some("stats") {
