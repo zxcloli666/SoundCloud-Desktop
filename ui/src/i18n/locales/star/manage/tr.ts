@@ -90,7 +90,7 @@ export const starManageTr = {
   spSourceOther: 'Diğer',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord bağlı değil',
-  spDiscordLinkHint: 'Discord sunucumuzu aç ve /sc-link yaz',
+  spDiscordLinkHint: 'STAR rolü ve Boosty eşitlemesi için Discord bağla',
   spDiscordBooster: 'Booster',
   spDiscordStarRole: 'STAR rolü',
   spDiscordMember: 'Üye',

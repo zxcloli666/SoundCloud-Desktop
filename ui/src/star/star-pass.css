@@ -75,22 +75,6 @@
   background: color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
-.sp-discord__cmd {
-  flex-shrink: 0;
-  border: 0;
-  border-radius: 8px;
-  background: rgb(var(--ink) / 0.06);
-  padding: 5px 10px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: rgb(var(--ink) / 0.85);
-  cursor: pointer;
-}
-
-.sp-discord__cmd:hover {
-  background: rgb(var(--ink) / 0.11);
-}
-
 .sp-pass-summary__mid {
   display: flex;
   align-items: center;

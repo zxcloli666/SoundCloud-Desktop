@@ -92,7 +92,7 @@ export const starManageEs = {
   spSourceOther: 'Otro',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord no vinculado',
-  spDiscordLinkHint: 'Abre nuestro servidor de Discord y escribe /sc-link',
+  spDiscordLinkHint: 'Vincula Discord para el rol STAR y la sincronización con Boosty',
   spDiscordBooster: 'Booster',
   spDiscordStarRole: 'Rol STAR',
   spDiscordMember: 'Miembro',

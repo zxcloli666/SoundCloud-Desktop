@@ -90,7 +90,7 @@ export const starManageKo = {
   spSourceOther: '기타',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord 연결 안 됨',
-  spDiscordLinkHint: 'Discord 서버를 열고 /sc-link를 실행하세요',
+  spDiscordLinkHint: 'STAR 역할과 Boosty 동기화를 위해 Discord를 연결하세요',
   spDiscordBooster: '부스터',
   spDiscordStarRole: 'STAR 역할',
   spDiscordMember: '멤버',
