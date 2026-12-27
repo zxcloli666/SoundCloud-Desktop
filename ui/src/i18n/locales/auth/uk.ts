@@ -195,6 +195,28 @@ export const authUk = {
   accMergeStatComments: 'Коменти: {count}',
   accConflictTitle: 'Акаунт уже прив’язано',
   accConflictDesc: 'Цей сервіс уже використовується в іншому акаунті додатка.',
+  accConflictClaimDesc:
+    'Цей спосіб входу прив’язано до порожнього акаунта. Його можна перенести сюди.',
+  accConflictClaimBtn: 'Перенести сюди',
+  accConflictSwitchDesc:
+    'У цього SoundCloud вже є акаунт у додатку. Можна увійти в нього та прив’язати поточний вхід.',
+  accConflictSwitchBtn: 'Увійти та прив’язати вхід',
+  accConflictResolving: 'Виконуємо...',
+  accConflictResolveErr: 'Не вдалося вирішити конфлікт акаунта.',
+  accConflictBlockersLabel: 'У цьому акаунті є:',
+  accConflictBlockerStar: 'STAR',
+  accConflictBlockerChats: 'Чати',
+  accConflictBlockerTags: 'Теги',
+  accConflictBlockerSoundCloud: 'SoundCloud',
+  accDeleteTitle: 'Видалити акаунт',
+  accDeleteRowDesc: 'Видалити цей порожній акаунт додатка',
+  accDeleteBtn: 'Видалити акаунт',
+  accDeleteModalTitle: 'Видалити акаунт?',
+  accDeleteModalDesc:
+    'Цей порожній акаунт додатка буде видалено. Його способи входу (Google, Discord, Telegram, Apple) звільняться, і їх можна буде прив’язати до іншого акаунта.',
+  accDeleteConfirm: 'Видалити акаунт',
+  accDeleteBusy: 'Видаляємо...',
+  accDeleteErr: 'Не вдалося видалити акаунт.',
   accUploadNeedsScTitle: 'Завантаження працює через SoundCloud',
   accUploadNeedsScDesc: 'Підключіть SoundCloud до акаунта, щоб публікувати треки.',
 };

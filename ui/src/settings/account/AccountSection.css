@@ -166,3 +166,29 @@
   color: rgb(var(--ink) / 0.58);
   max-width: 340px;
 }
+
+.acc-del-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.acc-del-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgb(var(--ink) / 0.78);
+}
+
+.acc-del-err {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-danger, #ff5b5b);
+}
+
+.acc-del-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}

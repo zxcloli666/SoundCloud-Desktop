@@ -4,6 +4,7 @@ import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
 import { Avatar, Modal } from '../../ui';
 import { SettingsButton } from '../primitives';
+import { ProviderConflictDialog } from './ProviderConflictDialog';
 import './SoundCloudMergeDialog.css';
 
 export const SoundCloudMergeDialog = memo(function SoundCloudMergeDialog() {
@@ -24,33 +25,11 @@ export const SoundCloudMergeDialog = memo(function SoundCloudMergeDialog() {
 
   if (phase === 'conflict' && state.conflict) {
     return (
-      <Modal
-        open
-        icon={<ProviderGlyph provider={state.conflict.provider} size={17} />}
-        title={t('accConflictTitle')}
-        closeLabel={t('close')}
+      <ProviderConflictDialog
+        conflict={state.conflict}
+        requestId={state.login_request_id}
         onClose={close}
-        width={420}
-      >
-        <div className="mg-wrap" data-ui="provider-conflict-dialog">
-          <div className="mg-account">
-            <Avatar
-              src={state.conflict.existing_avatar_url}
-              alt={state.conflict.existing_username || 'Account'}
-              size={40}
-            />
-            <div>
-              <div className="mg-account__name">
-                {state.conflict.existing_username || state.conflict.existing_owner_user_id}
-              </div>
-              <div className="mg-account__sub">{t('accConflictDesc')}</div>
-            </div>
-          </div>
-          <div className="mg-actions">
-            <SettingsButton tone="accent" label={t('close')} onClick={close} />
-          </div>
-        </div>
-      </Modal>
+      />
     );
   }
 
@@ -146,7 +125,7 @@ export const SoundCloudMergeDialog = memo(function SoundCloudMergeDialog() {
           </button>
         </div>
 
-        {error && <p className="pe-err">{error}</p>}
+        {error && <p className="mg-err">{error}</p>}
 
         <div className="mg-actions">
           <SettingsButton label={t('cancel')} onClick={close} />
