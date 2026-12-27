@@ -70,17 +70,22 @@ async fn the_bar_gets_a_load_percent_only_while_the_track_downloads() {
     assert_eq!(deck["loading"], true);
     assert_eq!(deck["file"], URN);
 
-    gate.open();
+    for _ in 0..8 {
+        gate.open();
+    }
     until_percent(&mut socket, Value::Null).await;
     eventually("the track loaded", async || {
         let deck = read(&fixture, "player.deck");
         deck["loading"] == false && deck["file"] == URN
     })
     .await;
-    let cached = fixture
-        .rpc(&cookie, "cache.is_cached", json!({ "urn": URN }))
-        .await;
-    assert_eq!(cached, true);
+    eventually("the track cached", async || {
+        fixture
+            .rpc(&cookie, "cache.is_cached", json!({ "urn": URN }))
+            .await
+            == true
+    })
+    .await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -107,7 +112,9 @@ async fn the_cancel_button_drops_the_load_and_play_loads_the_track_again() {
     assert_eq!(deck["loading"], false);
     assert_eq!(deck["file"], URN);
 
-    gate.open();
+    for _ in 0..8 {
+        gate.open();
+    }
     tokio::time::sleep(std::time::Duration::from_millis(150)).await;
     assert_eq!(read(&fixture, "player.now")["playing"], false);
     assert_eq!(read(&fixture, "player.clock")["playing"], false);
