@@ -76,10 +76,13 @@ export function chargeAmount(amount: number, currency: PayCurrency): string {
 
 export function computePartnerDiscount(
   plans: readonly PayPlan[],
-  chooser: Pick<
-    PayChooserView,
-    'tier' | 'plan_id' | 'currency' | 'offer_id' | 'ref_bonus' | 'continue_until' | 'receipt'
-  > | null | undefined,
+  chooser:
+    | Pick<
+        PayChooserView,
+        'tier' | 'plan_id' | 'currency' | 'offer_id' | 'ref_bonus' | 'continue_until' | 'receipt'
+      >
+    | null
+    | undefined,
   partner: PartnerBonusView | null | undefined,
 ): PartnerDiscount | null {
   if (!chooser) return null;

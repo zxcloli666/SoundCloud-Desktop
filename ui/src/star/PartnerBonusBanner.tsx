@@ -44,7 +44,9 @@ export const PartnerBonusBanner = memo(function PartnerBonusBanner({
   return (
     <div
       data-ui="star-partner-bonus"
-      className={forTrial ? 'sp-partner-slot sp-partner-slot--trial star-in' : 'sp-partner-slot star-in'}
+      className={
+        forTrial ? 'sp-partner-slot sp-partner-slot--trial star-in' : 'sp-partner-slot star-in'
+      }
     >
       <div className="sp-partner-slot__head">
         <span className="sp-partner-slot__spark">

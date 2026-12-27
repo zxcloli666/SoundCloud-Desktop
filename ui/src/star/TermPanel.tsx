@@ -120,11 +120,7 @@ export const TermPanel = memo(function TermPanel() {
   const partner = useSlice('pay.partner', (p) => p ?? null);
   const hasOffer = chooser?.offer_id != null;
   const partnerDiscount = chooser
-    ? computePartnerDiscount(
-        rawPlans,
-        { ...chooser, plan_id: 'm1' },
-        partner,
-      )
+    ? computePartnerDiscount(rawPlans, { ...chooser, plan_id: 'm1' }, partner)
     : null;
 
   const onPick = useCallback((planId: string) => {
