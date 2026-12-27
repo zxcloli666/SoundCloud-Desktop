@@ -149,6 +149,44 @@ async fn a_proxied_host_redirecting_to_a_bypassed_one_goes_direct_on_that_hop() 
 }
 
 #[tokio::test]
+async fn stale_refresh_runs_in_background_without_blocking_callers() {
+    use std::sync::atomic::AtomicUsize;
+    use std::time::Instant;
+
+    use sc_net::SystemProxy;
+
+    let calls = Arc::new(AtomicUsize::new(0));
+    let calls_bg = Arc::clone(&calls);
+    let proxy = OsSystemProxy::with_reader(
+        move || {
+            let n = calls_bg.fetch_add(1, Ordering::SeqCst);
+            let mut builder = Matcher::builder();
+            if n > 0 {
+                std::thread::sleep(Duration::from_millis(120));
+                builder = builder.http("http://127.0.0.1:8080");
+            }
+            Snapshot::new(builder.build(), None)
+        },
+        Duration::from_millis(20),
+    );
+
+    tokio::time::sleep(Duration::from_millis(30)).await;
+
+    let start = Instant::now();
+    assert!(!proxy.is_proxied("http://api.scnative.dev/health"));
+    assert!(!proxy.is_proxied("http://api.scnative.dev/health"));
+    assert!(
+        start.elapsed() < Duration::from_millis(80),
+        "stale proxy refresh blocked caller for {:?}",
+        start.elapsed()
+    );
+
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    assert!(proxy.is_proxied("http://api.scnative.dev/health"));
+}
+
+#[tokio::test]
 async fn a_per_protocol_setting_proxies_the_scheme_of_the_first_hop() {
     let http = serve("via http proxy").await;
     let client = registry_client(format!("http={http};https=127.0.0.1:9"), "");
