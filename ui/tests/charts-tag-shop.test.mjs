@@ -80,7 +80,7 @@ test('tag shop formatters handle bps precision, currencies, and method filtering
 });
 
 test('all 7 special tag styles render distinct pills and CSS has no forbidden prefixes', async () => {
-  const { SPECIAL_TAG_STYLES, CustomTagPill } = await vite.ssrLoadModule(
+  const { SPECIAL_TAG_STYLES, CustomTagPill, UserTagBadge } = await vite.ssrLoadModule(
     '/src/tags/UserTagBadge.tsx',
   );
   const expected = [
@@ -98,6 +98,38 @@ test('all 7 special tag styles render distinct pills and CSS has no forbidden pr
     const html = renderToStaticMarkup(createElement(CustomTagPill, { label: 'VIP', style }));
     assert.ok(html.includes(`sc-tag--${style}`), `missing class for ${style}`);
   }
+
+  const singleHtml = renderToStaticMarkup(
+    createElement(UserTagBadge, {
+      userId: 'soundcloud:users:42',
+      tag: {
+        user_urn: '42',
+        role: 'developer',
+        custom_label: 'Developed',
+        gradient: 'aurora',
+        style: null,
+        active_tag_id: null,
+      },
+    }),
+  );
+  assert.equal((singleHtml.match(/data-ui="user-tag"/g) ?? []).length, 1);
+  assert.ok(singleHtml.includes('Developed'));
+  assert.ok(!singleHtml.includes('sc-tag--developer'));
+
+  const roleOnlyHtml = renderToStaticMarkup(
+    createElement(UserTagBadge, {
+      userId: 'soundcloud:users:42',
+      tag: {
+        user_urn: '42',
+        role: 'moderator',
+        custom_label: null,
+        gradient: null,
+        style: null,
+        active_tag_id: null,
+      },
+    }),
+  );
+  assert.equal(roleOnlyHtml, '');
 
   for (const rel of [
     'src/tags/tags.css',

@@ -1,8 +1,10 @@
+mod cache;
 mod shop;
 pub mod shop_types;
 pub mod types;
 
 use std::collections::{BTreeMap, HashMap};
+use std::time::Instant;
 
 use sc_api::{Api, Call};
 use sc_app::{App, Builder, Slice};
@@ -10,6 +12,7 @@ use sc_rpc::RpcError;
 use serde::Serialize;
 use tokio::task::AbortHandle;
 
+pub(crate) use cache::{TagsCache, apply_batch, apply_entries, normalize_tag};
 pub use shop_types::CustomTagSubmitArgs;
 pub use types::{
     MyTagsView, TagRole, TagSetActiveArgs, TagsFetchArgs, UI_USER_TAGS_KEY, UnlockedTagView,
@@ -30,6 +33,7 @@ pub fn register(builder: &mut Builder) -> TagsSlices {
     );
     let slices = TagsSlices { tags };
     builder.provide(slices.clone());
+    builder.provide(TagsCache::default());
     builder
         .method("ui.tags_fetch", fetch_tags)
         .method("ui.tags_my_list", my_tags_list)
@@ -46,6 +50,27 @@ pub(crate) fn normalize_user_id(urn: &str) -> String {
     urn.rsplit(':').next().unwrap_or(urn).trim().to_string()
 }
 
+pub(crate) fn sync_user_tags(app: &App, entries: Vec<(String, Option<UserTagView>)>) {
+    if entries.is_empty() {
+        return;
+    }
+    let normalized: Vec<(String, Option<UserTagView>)> = entries
+        .into_iter()
+        .map(|(urn, tag)| (normalize_user_id(&urn), tag))
+        .filter(|(id, _)| !id.is_empty())
+        .collect();
+    if normalized.is_empty() {
+        return;
+    }
+    let slices = app.state::<TagsSlices>();
+    let cache = app.state::<TagsCache>();
+    let mut next = read_tags_view(app.store());
+    if apply_entries(&mut next.tags, &normalized) {
+        slices.tags.set(next);
+    }
+    cache.mark_fresh(normalized.into_iter().map(|(id, _)| id), Instant::now());
+}
+
 #[derive(Serialize)]
 struct BatchBody<'a> {
     urns: &'a [String],
@@ -54,19 +79,14 @@ struct BatchBody<'a> {
 async fn fetch_tags(app: App, args: TagsFetchArgs) -> Result<bool, RpcError> {
     let api = app.state::<Api>();
     let slices = app.state::<TagsSlices>();
-    let current = read_tags_view(app.store());
-    let missing: Vec<String> = args
-        .urns
-        .iter()
-        .map(|u| normalize_user_id(u))
-        .filter(|id| !id.is_empty() && !current.tags.contains_key(id))
-        .take(100)
-        .collect();
-    if missing.is_empty() {
+    let cache = app.state::<TagsCache>();
+    let started_at = Instant::now();
+    let (stale, _in_flight) = cache.begin_fetch(&args.urns, started_at, 100);
+    if stale.is_empty() {
         return Ok(true);
     }
 
-    let body = BatchBody { urns: &missing };
+    let body = BatchBody { urns: &stale };
     let Ok(fetched) = api
         .call::<HashMap<String, UserTagView>>(Call::post("/users/tags").json(&body).quiet())
         .await
@@ -74,11 +94,13 @@ async fn fetch_tags(app: App, args: TagsFetchArgs) -> Result<bool, RpcError> {
         return Ok(false);
     };
 
+    let skip = cache.fresh_mask(&stale, started_at);
     let mut next = read_tags_view(app.store());
-    for (urn, tag) in fetched {
-        next.tags.insert(normalize_user_id(&urn), tag);
+    if apply_batch(&mut next.tags, &stale, fetched, &skip) {
+        slices.tags.set(next);
     }
-    slices.tags.set(next);
+    let applied = stale.into_iter().filter(|id| !skip.contains(id));
+    cache.mark_fresh(applied, Instant::now());
     Ok(true)
 }
 
@@ -96,28 +118,25 @@ struct SetActiveBody<'a> {
 
 async fn set_active_tag(app: App, args: TagSetActiveArgs) -> Result<Option<UserTagView>, RpcError> {
     let api = app.state::<Api>();
-    let slices = app.state::<TagsSlices>();
     let body = SetActiveBody {
         tag_id: args.tag_id.as_deref(),
     };
     let updated = api
         .call::<Option<UserTagView>>(Call::put("/me/tag/active").json(&body))
         .await
-        .map_err(|e| RpcError::internal(e.to_string()))?;
+        .map_err(|e| RpcError::internal(e.to_string()))?
+        .and_then(normalize_tag);
 
-    let mut next = read_tags_view(app.store());
     if let Some(tag) = &updated {
-        next.tags
-            .insert(normalize_user_id(&tag.user_urn), tag.clone());
+        sync_user_tags(&app, vec![(tag.user_urn.clone(), Some(tag.clone()))]);
     } else if let Some(urn) = app.store().get(sc_auth::SLICE_KEY).and_then(|msg| {
         msg.value
             .get("urn")
             .and_then(|v| v.as_str())
             .map(str::to_owned)
     }) {
-        next.tags.remove(&normalize_user_id(&urn));
+        sync_user_tags(&app, vec![(urn, None)]);
     }
-    slices.tags.set(next);
     Ok(updated)
 }
 

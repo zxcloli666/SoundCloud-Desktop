@@ -1,13 +1,27 @@
 import { type CSSProperties, memo, type ReactNode, useEffect } from 'react';
-import { rpc, useSlice } from '../core';
-import type { TagRole, UserTagView } from '../core/gen/rpc';
-import { type MessageKey, useT } from '../i18n';
-import { CrownIcon, ShieldIcon, SparklesIcon } from '../ui';
+import { rpc, startVisibleInterval, useSlice } from '../core';
+import type { UserTagView } from '../core/gen/rpc';
+import { CrownIcon, SparklesIcon } from '../ui';
 import { resolveTagGradientColors } from './tagStyles';
 import './tags.css';
 
+const TAG_REFRESH_MS = 90_000;
+const BATCH_DELAY_MS = 60;
+const MAX_BATCH_URNS = 100;
+
 const pendingBatch = new Set<string>();
+const watchedCounts = new Map<string, number>();
 let batchTimer: number | null = null;
+let stopRefreshLoop: (() => void) | null = null;
+
+function dispatchBatches(urns: string[]) {
+  for (let i = 0; i < urns.length; i += MAX_BATCH_URNS) {
+    const chunk = urns.slice(i, i + MAX_BATCH_URNS);
+    if (chunk.length > 0) {
+      void rpc('ui.tags_fetch', { urns: chunk }).catch(() => {});
+    }
+  }
+}
 
 function queueFetch(id: string) {
   if (!id || pendingBatch.has(id)) return;
@@ -15,24 +29,44 @@ function queueFetch(id: string) {
   if (batchTimer !== null) return;
   batchTimer = window.setTimeout(() => {
     batchTimer = null;
-    const urns = Array.from(pendingBatch).slice(0, 100);
+    const urns = Array.from(pendingBatch);
     pendingBatch.clear();
-    if (urns.length > 0) {
-      void rpc('ui.tags_fetch', { urns }).catch(() => {});
+    dispatchBatches(urns);
+  }, BATCH_DELAY_MS);
+}
+
+function refreshWatched() {
+  if (watchedCounts.size === 0) return;
+  dispatchBatches(Array.from(watchedCounts.keys()));
+}
+
+function watchUserTag(id: string): () => void {
+  const next = (watchedCounts.get(id) ?? 0) + 1;
+  watchedCounts.set(id, next);
+  if (watchedCounts.size === 1 && !stopRefreshLoop) {
+    stopRefreshLoop = startVisibleInterval(refreshWatched, TAG_REFRESH_MS, {
+      onShow: refreshWatched,
+    });
+  }
+  queueFetch(id);
+  return () => {
+    const cur = watchedCounts.get(id) ?? 0;
+    if (cur <= 1) {
+      watchedCounts.delete(id);
+    } else {
+      watchedCounts.set(id, cur - 1);
     }
-  }, 60);
+    if (watchedCounts.size === 0 && stopRefreshLoop) {
+      stopRefreshLoop();
+      stopRefreshLoop = null;
+    }
+  };
 }
 
 export function normalizeTagUserId(urn: string): string {
   const parts = urn.split(':');
   return (parts[parts.length - 1] ?? urn).trim();
 }
-
-const ROLE_LABELS: Record<TagRole, MessageKey> = {
-  developer: 'tagRoleDeveloper',
-  moderator: 'tagRoleModerator',
-  admin: 'tagRoleAdmin',
-};
 
 function Xmas26Icon({ size }: { size: number }) {
   return (
@@ -142,13 +176,11 @@ export const SPECIAL_TAG_STYLES: Record<string, SpecialTagDef> = {
 export function useUserTag(userId: string | null | undefined): UserTagView | null {
   const id = userId ? normalizeTagUserId(userId) : '';
   const tag = useSlice('ui.user_tags', (v) => (id ? (v?.tags[id] ?? null) : null));
-  const hasEntry = useSlice('ui.user_tags', (v) => (id ? id in (v?.tags ?? {}) : true));
 
   useEffect(() => {
-    if (id && !hasEntry) {
-      queueFetch(id);
-    }
-  }, [id, hasEntry]);
+    if (!id) return;
+    return watchUserTag(id);
+  }, [id]);
 
   return tag;
 }
@@ -198,32 +230,15 @@ export const UserTagBadge = memo(function UserTagBadge({
   tag?: UserTagView | null;
   compact?: boolean;
 }) {
-  const t = useT();
-  const fetched = useUserTag(directTag ? null : userId);
-  const tag = directTag ?? fetched;
-  if (!tag || (!tag.role && !tag.custom_label)) return null;
-
-  const iconSize = compact ? 9 : 11;
+  const directLabel = directTag?.custom_label?.trim() ? directTag : null;
+  const fetched = useUserTag(directLabel ? null : userId);
+  const tag = directLabel ?? fetched;
+  const label = tag?.custom_label?.trim();
+  if (!tag || !label) return null;
 
   return (
     <span className="sc-tag-group">
-      {tag.role && (
-        <span
-          className={`sc-tag sc-tag--${tag.role}${compact ? ' is-compact' : ''}`}
-          data-ui="user-tag"
-        >
-          {tag.role === 'admin' ? <CrownIcon size={iconSize} /> : <ShieldIcon size={iconSize} />}
-          <span>{t(ROLE_LABELS[tag.role])}</span>
-        </span>
-      )}
-      {tag.custom_label && (
-        <CustomTagPill
-          label={tag.custom_label}
-          gradient={tag.gradient}
-          style={tag.style}
-          compact={compact}
-        />
-      )}
+      <CustomTagPill label={label} gradient={tag.gradient} style={tag.style} compact={compact} />
     </span>
   );
 });
