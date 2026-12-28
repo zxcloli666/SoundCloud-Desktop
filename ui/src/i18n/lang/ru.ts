@@ -26,6 +26,7 @@ import { settingsExtraRu } from '../locales/settings/extra/ru';
 import { settingsParityRu } from '../locales/settings/parity/ru';
 import { soundRu } from '../locales/sound/ru';
 import { starCoreRu } from '../locales/star/core/ru';
+import { starGiftBoxRu } from '../locales/star/gift-box/ru';
 import { starManageRu } from '../locales/star/manage/ru';
 import { starPartnerRu } from '../locales/star/partner/ru';
 import { starShopRu } from '../locales/star/shop/ru';
@@ -53,6 +54,7 @@ const ru: Messages = {
   ...starManageRu,
   ...starPartnerRu,
   ...starShopRu,
+  ...starGiftBoxRu,
   ...settingsCoreRu,
   ...settingsExtraRu,
   ...settingsParityRu,

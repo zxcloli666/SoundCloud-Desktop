@@ -1,5 +1,5 @@
 mod cache;
-mod shop;
+pub(crate) mod shop;
 pub mod shop_types;
 pub mod types;
 

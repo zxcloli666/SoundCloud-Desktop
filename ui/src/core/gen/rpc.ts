@@ -1579,8 +1579,125 @@ export type ShellToast = { id: number, tone: ToastTone, key: string, text: strin
 export type ShopCaseOpeningView = { id: string, case_id: string, reward_kind: TagCaseRewardKind, sku_id: string | null, custom_submission_id: string | null, rolled_rarity: TagRarity | null, rolled_label: string | null, rolled_gradient: string | null, rolled_style: string | null, effective_chance_bps: number | null, };
 export type ShopCustomTagConfig = { enabled: boolean, price_rub: number, price_usd_cents: number, price_xtr: number | null, max_attempts: number, submissions: Array<ShopCustomTagSubmission>, };
 export type ShopCustomTagSubmission = { id: string, order_id: string | null, status: CustomTagStatus, label: string | null, gradient: string | null, style: string | null, attempts_used: number, max_attempts: number, reject_reason: string | null, reviewed_at: number | null, created_at: number, updated_at: number, };
-export type ShopOrderResult = { kind: ShopProductKind, grant: ShopTagGrant | null, opening: ShopCaseOpeningView | null, submission: ShopCustomTagSubmission | null, };
-export type ShopProductKind = "subscription" | "tag_sku" | "tag_case" | "custom_tag_slot";
+export type GiftBoxTheme = "newyear" | "pink_y2k" | "noir_gold" | "cyber";
+
+export type GiftBoxPlanOption = {
+  id: string;
+  months: number;
+  period_days: number;
+  savings_pct: number;
+  price_rub: number;
+  price_usd_cents: number;
+  price_xtr: number;
+};
+
+export type GiftBoxTagOption = {
+  id: string;
+  slug: string;
+  label: string;
+  description: string | null;
+  rarity: string;
+  gradient: string | null;
+  style: string | null;
+  exclusive: boolean;
+  price_rub: number;
+  price_usd_cents: number;
+  price_xtr: number;
+  collections: Array<string>;
+};
+
+export type GiftBoxCatalogPayload = {
+  combo_discount_pct: number;
+  themes: Array<string>;
+  plans: Array<GiftBoxPlanOption>;
+  tags: Array<GiftBoxTagOption>;
+  methods: Array<PayMethod>;
+};
+
+export type GiftBoxTagView = {
+  sku_id: string | null;
+  slug: string;
+  label: string;
+  rarity: string;
+  gradient: string | null;
+  style: string | null;
+};
+
+export type GiftBoxPublicView = {
+  token: string;
+  code: string;
+  share_url: string;
+  status: string;
+  theme: string;
+  from_name: string | null;
+  message: string | null;
+  plan_id: string | null;
+  period_days: number;
+  combo_discount_pct: number;
+  tag: GiftBoxTagView | null;
+  granted_tag: GiftBoxTagView | null;
+  compensation_days: number;
+  created_at: number;
+  claimed_at: number | null;
+};
+
+export type GiftBoxReplacementTag = {
+  id: string;
+  slug: string;
+  label: string;
+  rarity: string;
+  gradient: string | null;
+  style: string | null;
+};
+
+export type GiftBoxInspectPayload = {
+  gift_box: GiftBoxPublicView;
+  already_owned_tag: boolean;
+  replacement_tags: Array<GiftBoxReplacementTag>;
+  fallback_compensation_days: number;
+};
+
+export type GiftBoxCheckoutBody = {
+  plan_id?: string | null;
+  tag_sku_id?: string | null;
+  tag_slug?: string | null;
+  theme?: string | null;
+  from_name?: string | null;
+  message?: string | null;
+  method: PayMethodId;
+  idempotency_key?: string | null;
+  source_pay?: string | null;
+};
+
+export type GiftBoxOrderView = {
+  order_id: string;
+  status: string;
+  reason: string | null;
+  action_type: string | null;
+  pay_url: string | null;
+  qr_matrix: PayQrMatrix | null;
+  gift_box: GiftBoxPublicView | null;
+};
+
+export type GiftBoxMineResponse = {
+  gift_boxes: Array<GiftBoxPublicView>;
+};
+
+export type GiftBoxClaimResult = {
+  ok: boolean;
+  premium_until: number;
+  granted_days: number;
+  compensation_days: number;
+  granted_tag: GiftBoxTagView | null;
+  gift_box: GiftBoxPublicView | null;
+};
+
+export type GiftBoxTokenArgs = { token: string };
+export type GiftBoxOrderArgs = { order_id: string };
+export type GiftBoxClaimArgs = { token: string; replacement_tag_sku_id?: string | null };
+
+export type ShopOrderResult = { kind: ShopProductKind, grant: ShopTagGrant | null, opening: ShopCaseOpeningView | null, submission: ShopCustomTagSubmission | null, gift_box?: GiftBoxPublicView | null, };
+export type ShopProductKind = "subscription" | "tag_sku" | "tag_case" | "custom_tag_slot" | "gift_box";
 export type ShopTagCase = { id: string, slug: string, name: string, description: string | null, kind: TagCaseKind, theme: string | null, price_rub: number, price_usd_cents: number, price_xtr: number | null, odds_mode: TagCaseOddsMode, tier_odds: TierOdds | null, overflow_policy: TagCaseOverflowPolicy | null, starts_at: number | null, ends_at: number | null, stock_limit: number | null, stock_sold: number, remaining_stock: number | null, available: boolean, unowned_count: number, items: Array<ShopTagCaseItem>, };
 export type ShopTagCaseItem = { id: string, reward_kind: TagCaseRewardKind, sku_id: string | null, rarity: TagRarity | null, label: string | null, gradient: string | null, style: string | null, weight: number, effective_chance_bps: number, owned: boolean, };
 export type ShopTagGrant = { id: string, slug: string, label: string, gradient: string | null, style: string | null, rarity: TagRarity, source: string, sync_state: string, created_at: number, };
@@ -3096,6 +3213,12 @@ export type Methods = {
   "ui.star_mount": { args: StarMountArgs, out: null };
   "ui.superlike_limit_close": { args: null, out: null };
   "ui.superlike_limit_pick": { args: SuperlikeLimitPickArgs, out: boolean };
+  "ui.gift_box_catalog": { args: null, out: GiftBoxCatalogPayload };
+  "ui.gift_box_checkout": { args: GiftBoxCheckoutBody, out: GiftBoxOrderView };
+  "ui.gift_box_claim": { args: GiftBoxClaimArgs, out: GiftBoxClaimResult };
+  "ui.gift_box_inspect": { args: GiftBoxTokenArgs, out: GiftBoxInspectPayload };
+  "ui.gift_box_mine": { args: null, out: GiftBoxMineResponse };
+  "ui.gift_box_order": { args: GiftBoxOrderArgs, out: GiftBoxOrderView };
   "ui.tags_custom_submit": { args: CustomTagSubmitArgs, out: ShopCustomTagSubmission };
   "ui.tags_fetch": { args: TagsFetchArgs, out: boolean };
   "ui.tags_my_list": { args: null, out: MyTagsView };

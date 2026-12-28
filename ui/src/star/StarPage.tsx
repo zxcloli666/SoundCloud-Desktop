@@ -6,6 +6,7 @@ import { useT } from '../i18n';
 import { navigate, useSearch } from '../router';
 import { CardPane } from './CardPane';
 import { GiftsStep } from './GiftsStep';
+import { GiftBoxView } from './gift-box/GiftBoxView';
 import { InviteStep } from './InviteStep';
 import { ManageView } from './ManageView';
 import { MethodPanel } from './MethodPanel';
@@ -107,10 +108,25 @@ const StarAside = memo(function StarAside() {
 export const StarPage = memo(function StarPage() {
   const search = useSearch();
   const rawTab = new URLSearchParams(search).get('tab');
-  const tab: StarTab = rawTab === 'tags' ? 'tags' : rawTab === 'style' ? 'style' : 'star';
+  const tab: StarTab =
+    rawTab === 'tags'
+      ? 'tags'
+      : rawTab === 'style'
+        ? 'style'
+        : rawTab === 'gift'
+          ? 'gift'
+          : 'star';
 
   const onTabChange = useCallback((next: StarTab) => {
-    navigate(next === 'tags' ? '/star?tab=tags' : next === 'style' ? '/star?tab=style' : '/star');
+    navigate(
+      next === 'tags'
+        ? '/star?tab=tags'
+        : next === 'style'
+          ? '/star?tab=style'
+          : next === 'gift'
+            ? '/star?tab=gift'
+            : '/star',
+    );
   }, []);
 
   useEffect(() => {
@@ -136,6 +152,8 @@ export const StarPage = memo(function StarPage() {
             <ProfileStyleView onOpenShop={() => onTabChange('tags')} />
           ) : tab === 'tags' ? (
             <TagShopView onOpenStyle={() => onTabChange('style')} />
+          ) : tab === 'gift' ? (
+            <GiftBoxView />
           ) : (
             <div className="sp-layout">
               <StarMain />

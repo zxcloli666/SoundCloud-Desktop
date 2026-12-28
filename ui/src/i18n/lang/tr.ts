@@ -25,6 +25,7 @@ import { settingsExtraTr } from '../locales/settings/extra/tr';
 import { settingsParityTr } from '../locales/settings/parity/tr';
 import { soundTr } from '../locales/sound/tr';
 import { starCoreTr } from '../locales/star/core/tr';
+import { starGiftBoxTr } from '../locales/star/gift-box/tr';
 import { starManageTr } from '../locales/star/manage/tr';
 import { starPartnerTr } from '../locales/star/partner/tr';
 import { starShopTr } from '../locales/star/shop/tr';
@@ -53,6 +54,7 @@ const tr: Messages = {
   ...starManageTr,
   ...starPartnerTr,
   ...starShopTr,
+  ...starGiftBoxTr,
   ...settingsCoreTr,
   ...settingsExtraTr,
   ...settingsParityTr,

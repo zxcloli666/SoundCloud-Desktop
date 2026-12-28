@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { ChevronLeftIcon, PaletteIcon, SparklesIcon, StarIcon } from '../ui';
+import { GiftIcon } from './StarIcons';
 import type { StarTab } from './openStar';
 
 export const StarHeader = memo(function StarHeader({
@@ -14,7 +15,14 @@ export const StarHeader = memo(function StarHeader({
   const t = useT();
   const backStep = useSlice('pay.chooser', (c) => c?.back_step ?? null);
 
-  const title = tab === 'style' ? t('styleTitle') : tab === 'tags' ? t('shopOpenStore') : 'STAR';
+  const title =
+    tab === 'style'
+      ? t('styleTitle')
+      : tab === 'tags'
+        ? t('shopOpenStore')
+        : tab === 'gift'
+          ? 'STAR BOX'
+          : 'STAR';
 
   return (
     <header data-ui="star-header" className="sp-header">
@@ -34,6 +42,8 @@ export const StarHeader = memo(function StarHeader({
               <PaletteIcon size={20} />
             ) : tab === 'tags' ? (
               <SparklesIcon size={20} />
+            ) : tab === 'gift' ? (
+              <GiftIcon size={20} />
             ) : (
               <StarIcon size={20} filled />
             )}
@@ -71,6 +81,16 @@ export const StarHeader = memo(function StarHeader({
         >
           <SparklesIcon size={13} />
           <span>{t('shopTagsTab')}</span>
+        </button>
+        <button
+          type="button"
+          data-ui="star-tab-gift"
+          className={tab === 'gift' ? 'sp-header__tab is-active' : 'sp-header__tab'}
+          aria-pressed={tab === 'gift'}
+          onClick={() => onTabChange('gift')}
+        >
+          <GiftIcon size={13} />
+          <span>STAR BOX</span>
         </button>
       </nav>
     </header>

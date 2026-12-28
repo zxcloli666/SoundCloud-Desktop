@@ -50,6 +50,7 @@ mod ui_chat_thread;
 mod ui_collection;
 mod ui_discover;
 mod ui_gate;
+mod ui_gift_box;
 mod ui_home;
 mod ui_hover;
 mod ui_import;

@@ -63,7 +63,7 @@ struct BatchBody<'a> {
     urns: &'a [String],
 }
 
-async fn refresh_current_user_tag(app: &App) {
+pub(crate) async fn refresh_current_user_tag(app: &App) {
     let Some(urn) = app.store().get(sc_auth::SLICE_KEY).and_then(|msg| {
         msg.value
             .get("urn")

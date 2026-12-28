@@ -25,6 +25,7 @@ import { settingsExtraUk } from '../locales/settings/extra/uk';
 import { settingsParityUk } from '../locales/settings/parity/uk';
 import { soundUk } from '../locales/sound/uk';
 import { starCoreUk } from '../locales/star/core/uk';
+import { starGiftBoxUk } from '../locales/star/gift-box/uk';
 import { starManageUk } from '../locales/star/manage/uk';
 import { starPartnerUk } from '../locales/star/partner/uk';
 import { starShopUk } from '../locales/star/shop/uk';
@@ -53,6 +54,7 @@ export const uk: Messages = {
   ...starManageUk,
   ...starPartnerUk,
   ...starShopUk,
+  ...starGiftBoxUk,
   ...settingsCoreUk,
   ...settingsExtraUk,
   ...settingsParityUk,

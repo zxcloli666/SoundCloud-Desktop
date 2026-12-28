@@ -57,6 +57,7 @@ pub use crate::ui_discover::{
     UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY, UI_DISCOVER_CHARTS_KEY,
     UI_DISCOVER_FEATURED_KEY, UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
 };
+pub use crate::ui_gift_box::{GiftBoxClaimArgs, GiftBoxOrderArgs, GiftBoxTokenArgs};
 pub use crate::ui_home::{
     HomeActivityItem, HomeActivityView, HomeArchiveShelf, HomeArchiveView, HomeBlock,
     HomeLayoutView, HomeMomentsView, HomeMountArgs, HomePlayActivityArgs, HomePlayShelfArgs,

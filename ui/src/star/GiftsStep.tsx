@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { monthsPlanKey } from './format';
+import { openStar } from './openStar';
 import { GiftIcon } from './StarIcons';
 import { StarBtn, StarTitle } from './StarPrimitives';
 import { CopyBtn } from './StarWidgets';
@@ -62,6 +63,16 @@ export const GiftsStep = memo(function GiftsStep() {
 
   return (
     <div data-ui="star-gifts">
+      <div className="sgb-cta-banner">
+        <div>
+          <strong style={{ fontSize: 13.5, display: 'block' }}>STAR BOX</strong>
+          <span className="sgb-plan-btn__sub">{t('gbBannerSub')}</span>
+        </div>
+        <StarBtn tone="primary" size="sm" onClick={() => openStar({ tab: 'gift' })}>
+          <GiftIcon size={13} />
+          {t('gbBannerBtn')}
+        </StarBtn>
+      </div>
       <StarTitle sub={gifts.length > 0 ? t('spGiftHowTo') : undefined}>{t('spGiftMine')}</StarTitle>
       {loading && gifts.length === 0 ? (
         <div className="sp-gift-list">
