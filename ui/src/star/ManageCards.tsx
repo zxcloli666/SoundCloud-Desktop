@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useEffect, useState } from 'react';
+import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { type MessageKey, selectPluralKey, useLang, useT } from '../i18n';
 import { Avatar, imageProxyUrl, SafeImg, TriangleAlertIcon } from '../ui';
@@ -275,13 +275,23 @@ export const DiscordCard = memo(function DiscordCard() {
   const account = useSlice('auth.account', (a) => a);
   const provPhase = useSlice('login.provider', (p) => p?.phase ?? 'idle');
   const provName = useSlice('login.provider', (p) => p?.provider ?? null);
+  const provMode = useSlice('login.provider', (p) => p?.mode ?? null);
   const accountLoaded = account?.loaded ?? false;
+  const prevProvPhase = useRef(provPhase);
 
   useEffect(() => {
     if (!accountLoaded) {
       void rpc('auth.account_refresh').catch(() => {});
     }
   }, [accountLoaded]);
+
+  useEffect(() => {
+    const prev = prevProvPhase.current;
+    prevProvPhase.current = provPhase;
+    if (prev !== 'done' && provPhase === 'done' && provName === 'discord' && provMode === 'link') {
+      void rpc('pay.refresh_subscription').catch(() => {});
+    }
+  }, [provPhase, provName, provMode]);
 
   const accountDiscord = account?.providers.find((item) => item.provider === 'discord') ?? null;
   const payLinked = discord?.linked ?? false;

@@ -1,7 +1,7 @@
 import { type ChangeEvent, memo, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
-import { Avatar, Modal, SafeImg, UserIcon } from '../../ui';
+import { Avatar, imageProxyUrl, Modal, SafeImg, UserIcon } from '../../ui';
 import { SettingsButton } from '../primitives';
 import './ProfileEditModal.css';
 
@@ -46,6 +46,7 @@ export const ProfileEditModal = memo(function ProfileEditModal({
 
   const avatarUrl = account?.avatar_url ?? user?.avatar_url ?? null;
   const bannerUrl = account?.banner_url ?? user?.banner_url ?? null;
+  const bannerSrc = imageProxyUrl(bannerUrl, 't500x500');
   const scConnected = account?.sc_connected ?? false;
   const hasMobile = account?.has_mobile_access ?? false;
 
@@ -148,7 +149,7 @@ export const ProfileEditModal = memo(function ProfileEditModal({
               disabled={uploading !== null}
               onClick={() => bannerInput.current?.click()}
             >
-              {bannerUrl && <SafeImg src={bannerUrl} alt="" />}
+              {bannerSrc && <SafeImg src={bannerSrc} alt="" />}
               <span className="pe-banner__overlay">
                 {uploading === 'banner' ? t('accEditUploading') : t('accEditBanner')}
               </span>
