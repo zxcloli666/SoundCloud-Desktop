@@ -22,6 +22,8 @@ export const starManageDe = {
   spPerkSuperlikesTitle: 'Unbegrenzte Superlikes',
   spPerkSuperlikesTag: 'Kein Limit von 10',
   spPerkSupportTitle: 'Projekt unterstützen',
+  spPerkActivityTitle: 'Priorität in "Gerade gehört"',
+  spPerkActivityTag: 'STAR-Räume und Tracks stehen oben',
   spPerkSupportTag: 'Server & Entwicklung',
   spBindLinkPay: 'Verknüpfen & zahlen',
   spBindLink: 'Verknüpfen',

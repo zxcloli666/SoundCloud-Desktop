@@ -9,6 +9,7 @@ use sc_rpc::RpcError;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::activity_rank::{ActivityRankContext, collect_rank_context, sort_key};
 use super::types::{HomeActivityItem, HomeActivityView, HomePlayActivityArgs};
 use crate::ui_search::encode_uri;
 use crate::ui_tags::{normalize_tag, normalize_user_id, sync_user_tags};
@@ -17,9 +18,17 @@ use crate::ui_together::valid_cover;
 const PRESENCE_HEARTBEAT: Duration = Duration::from_secs(45);
 
 #[derive(Deserialize)]
+struct LiveApiItem {
+    #[serde(flatten)]
+    item: HomeActivityItem,
+    #[serde(default)]
+    has_nick_style: bool,
+}
+
+#[derive(Deserialize)]
 struct LiveApiResponse {
     #[serde(default)]
-    items: Vec<HomeActivityItem>,
+    items: Vec<LiveApiItem>,
 }
 
 #[derive(Deserialize, Default)]
@@ -39,6 +48,7 @@ struct AuthSnap {
 #[derive(Deserialize, Default)]
 #[serde(rename_all = "snake_case", default)]
 struct PlayerTrackSnap {
+    urn: Option<String>,
     is_local: bool,
     title: String,
     artist: String,
@@ -135,8 +145,15 @@ pub(crate) fn build_presence_from_values(
 
     let track: PlayerTrackSnap = parse_json(track_val);
     let track_urn = now_track.unwrap_or_default().trim().to_owned();
-    if now_playing && !track_urn.is_empty() && !track.is_local && track.title.trim().is_empty() {
-        return None;
+    if now_playing && !track_urn.is_empty() {
+        let track_matches = track
+            .urn
+            .as_deref()
+            .map(str::trim)
+            .is_some_and(|u| u == track_urn);
+        if !track_matches || (!track.is_local && track.title.trim().is_empty()) {
+            return None;
+        }
     }
     let playable = !track.is_local && !track_urn.is_empty() && !track.title.trim().is_empty();
     let playing = now_playing && playable;
@@ -173,18 +190,81 @@ pub(crate) fn build_presence_from_values(
     })
 }
 
+fn non_empty_str(value: Option<&str>) -> Option<String> {
+    value.and_then(|raw| {
+        let trimmed = raw.trim();
+        (!trimmed.is_empty()).then(|| trimmed.to_owned())
+    })
+}
+
+fn track_value_for_presence(
+    store: &Store,
+    now_track: Option<&str>,
+    current: Option<&sc_model::Track>,
+) -> Option<Value> {
+    let urn = now_track.map(str::trim).filter(|s| !s.is_empty())?;
+    if urn.starts_with("local:") {
+        return Some(serde_json::json!({
+            "urn": urn,
+            "is_local": true,
+            "title": "",
+            "artist": "",
+            "cover_raw": null,
+        }));
+    }
+    if let Some(slice) = store.get(&format!("track:{urn}")) {
+        let v = &slice.value;
+        let title = non_empty_str(v.pointer("/display/title").and_then(Value::as_str))
+            .or_else(|| non_empty_str(v.get("title").and_then(Value::as_str)))
+            .unwrap_or_default();
+        let artist = non_empty_str(v.pointer("/display/artist_line").and_then(Value::as_str))
+            .or_else(|| non_empty_str(v.pointer("/user/username").and_then(Value::as_str)))
+            .unwrap_or_default();
+        let cover_raw = non_empty_str(v.get("artwork_url").and_then(Value::as_str))
+            .or_else(|| non_empty_str(v.pointer("/user/avatar_url").and_then(Value::as_str)));
+        if !title.is_empty() {
+            return Some(serde_json::json!({
+                "urn": urn,
+                "is_local": false,
+                "title": title,
+                "artist": artist,
+                "cover_raw": cover_raw,
+            }));
+        }
+    }
+    if let Some(track) = current
+        && track.urn.trim() == urn
+    {
+        let title = track.title.trim().to_owned();
+        let artist = track.user.username.trim().to_owned();
+        let cover_raw = non_empty(track.artwork_url.clone())
+            .or_else(|| non_empty(track.user.avatar_url.clone()));
+        return Some(serde_json::json!({
+            "urn": urn,
+            "is_local": false,
+            "title": title,
+            "artist": artist,
+            "cover_raw": cover_raw,
+        }));
+    }
+    store
+        .get(crate::ui_player::UI_PLAYER_TRACK_KEY)
+        .map(|m| (*m.value).clone())
+}
+
 pub(crate) fn build_presence(
     store: &Store,
     now_playing: bool,
     now_track: Option<&str>,
+    current: Option<&sc_model::Track>,
 ) -> Option<PresenceSnap> {
     let auth = store.get(sc_auth::SLICE_KEY);
-    let track = store.get(crate::ui_player::UI_PLAYER_TRACK_KEY);
+    let track = track_value_for_presence(store, now_track, current);
     let room = store.get(sc_rooms::STATE_KEY);
     let settings = store.get(scd_settings::SLICE_KEY);
     build_presence_from_values(
         auth.as_ref().map(|m| m.value.as_ref()),
-        track.as_ref().map(|m| m.value.as_ref()),
+        track.as_ref(),
         room.as_ref().map(|m| m.value.as_ref()),
         settings.as_ref().map(|m| m.value.as_ref()),
         now_playing,
@@ -199,7 +279,9 @@ pub async fn push_presence_if_changed(
     tracker: &mut PresenceTracker,
 ) {
     let now = player.now();
-    let Some(snap) = build_presence(store, now.playing, now.track.as_deref()) else {
+    let current = player.current();
+    let Some(snap) = build_presence(store, now.playing, now.track.as_deref(), current.as_deref())
+    else {
         return;
     };
     if !snap.logged_in || snap.username.is_empty() {
@@ -251,9 +333,19 @@ fn room_artwork(room: &OpenRoomItem) -> Option<String> {
         })
 }
 
+fn room_has_style(room: &OpenRoomItem) -> bool {
+    valid_cover(room.cover.as_ref(), room.star_host).is_some()
+        || (room.star_host && room.backdrop.is_some())
+}
+
+fn room_is_full(room: &OpenRoomItem) -> bool {
+    room.full || (room.capacity > 0 && room.listeners >= room.capacity)
+}
+
 pub(crate) fn merge_live_items(
-    mut items: Vec<HomeActivityItem>,
+    live: Vec<(HomeActivityItem, bool)>,
     open_list: &RoomOpenList,
+    ctx: &ActivityRankContext,
 ) -> Vec<HomeActivityItem> {
     let mut rooms_by_key: HashMap<String, &OpenRoomItem> = HashMap::new();
     for room in &open_list.rooms {
@@ -268,25 +360,33 @@ pub(crate) fn merge_live_items(
     }
 
     let mut seen_hosts: HashSet<String> = HashSet::new();
-    for item in &mut items {
-        let Some(host_id) = item.room_host_id.as_deref() else {
-            continue;
-        };
-        let key = normalize_user_id(host_id);
-        let Some(room) = rooms_by_key.get(&key).copied() else {
-            continue;
-        };
-        item.room_host_id = Some(room.host_id.clone());
-        item.room_listeners = Some(room.listeners.min(u32::MAX as usize) as u32);
-        item.room_max_listeners = Some(room.capacity.min(u32::MAX as usize) as u32);
-        item.has_star |= room.star_host;
-        if non_empty(item.avatar_url.clone()).is_none() {
-            item.avatar_url = non_empty(room.host_avatar_url.clone());
+    let mut ranked: Vec<(HomeActivityItem, bool, bool)> = Vec::with_capacity(live.len());
+
+    for (mut item, api_has_style) in live {
+        let user_key = normalize_user_id(&item.user_urn);
+        let mut has_style = api_has_style || ctx.nick_styles.contains(&user_key);
+        let mut is_full = false;
+
+        if let Some(host_id) = item.room_host_id.as_deref() {
+            let key = normalize_user_id(host_id);
+            if let Some(room) = rooms_by_key.get(&key).copied() {
+                item.room_host_id = Some(room.host_id.clone());
+                item.room_listeners = Some(room.listeners.min(u32::MAX as usize) as u32);
+                item.room_max_listeners = Some(room.capacity.min(u32::MAX as usize) as u32);
+                item.has_star |= room.star_host;
+                has_style |= room_has_style(room);
+                is_full = room_is_full(room);
+                if non_empty(item.avatar_url.clone()).is_none() {
+                    item.avatar_url = non_empty(room.host_avatar_url.clone());
+                }
+                if non_empty(item.artwork_url.clone()).is_none() {
+                    item.artwork_url = room_artwork(room);
+                }
+                seen_hosts.insert(key);
+            }
         }
-        if non_empty(item.artwork_url.clone()).is_none() {
-            item.artwork_url = room_artwork(room);
-        }
-        seen_hosts.insert(key);
+
+        ranked.push((item, has_style, is_full));
     }
 
     for room in &open_list.rooms {
@@ -297,7 +397,7 @@ pub(crate) fn merge_live_items(
             continue;
         }
         let key = normalize_user_id(&room.host_id);
-        if !seen_hosts.insert(key) {
+        if !seen_hosts.insert(key.clone()) {
             continue;
         }
         let username = if room.host_name.trim().is_empty() {
@@ -305,25 +405,37 @@ pub(crate) fn merge_live_items(
         } else {
             room.host_name.clone()
         };
-        items.push(HomeActivityItem {
-            user_urn: room.host_id.clone(),
-            username,
-            avatar_url: non_empty(room.host_avatar_url.clone()),
-            track_urn: String::new(),
-            title: track.title.clone(),
-            artist: track.artist.clone().unwrap_or_default(),
-            artwork_url: room_artwork(room),
-            room_host_id: Some(room.host_id.clone()),
-            room_listeners: Some(room.listeners.min(u32::MAX as usize) as u32),
-            room_max_listeners: Some(room.capacity.min(u32::MAX as usize) as u32),
-            has_star: room.star_host,
-            tag: None,
-            updated_secs_ago: 0,
-        });
+        let has_style = room_has_style(room) || ctx.nick_styles.contains(&key);
+        let is_full = room_is_full(room);
+        let tag = ctx.user_tags.get(&key).cloned().and_then(normalize_tag);
+        ranked.push((
+            HomeActivityItem {
+                user_urn: room.host_id.clone(),
+                username,
+                avatar_url: non_empty(room.host_avatar_url.clone()),
+                track_urn: String::new(),
+                title: track.title.clone(),
+                artist: track.artist.clone().unwrap_or_default(),
+                artwork_url: room_artwork(room),
+                room_host_id: Some(room.host_id.clone()),
+                room_listeners: Some(room.listeners.min(u32::MAX as usize) as u32),
+                room_max_listeners: Some(room.capacity.min(u32::MAX as usize) as u32),
+                has_star: room.star_host,
+                tag,
+                updated_secs_ago: 0,
+            },
+            has_style,
+            is_full,
+        ));
     }
 
-    items.sort_by_key(|item| (item.room_host_id.is_none(), !item.has_star));
-    items
+    ranked.sort_by_key(|(item, has_style, is_full)| {
+        let user_key = normalize_user_id(&item.user_urn);
+        let is_friend = ctx.friends.contains(&user_key);
+        sort_key(item, *has_style, is_friend, *is_full)
+    });
+
+    ranked.into_iter().map(|(item, _, _)| item).collect()
 }
 
 pub async fn refresh_live_activity(app: &App, slice: &Slice<HomeActivityView>) {
@@ -347,17 +459,22 @@ pub async fn refresh_live_activity(app: &App, slice: &Slice<HomeActivityView>) {
             }
         }
     );
-    let live_items = match live_res {
+    let live_items: Vec<(HomeActivityItem, bool)> = match live_res {
         Ok(res) => {
-            let mut items = res.items;
-            for item in &mut items {
-                item.tag = item.tag.take().and_then(normalize_tag);
-            }
+            let mut items: Vec<(HomeActivityItem, bool)> = res
+                .items
+                .into_iter()
+                .map(|mut entry| {
+                    entry.item.tag = entry.item.tag.take().and_then(normalize_tag);
+                    (entry.item, entry.has_nick_style)
+                })
+                .collect();
             let tag_entries = items
                 .iter()
-                .map(|item| (item.user_urn.clone(), item.tag.clone()))
+                .map(|(item, _)| (item.user_urn.clone(), item.tag.clone()))
                 .collect();
             sync_user_tags(app, tag_entries);
+            items.shrink_to_fit();
             items
         }
         Err(err) => {
@@ -365,7 +482,8 @@ pub async fn refresh_live_activity(app: &App, slice: &Slice<HomeActivityView>) {
             Vec::new()
         }
     };
-    let items = merge_live_items(live_items, &open_list);
+    let rank_ctx = collect_rank_context(store);
+    let items = merge_live_items(live_items, &open_list, &rank_ctx);
 
     slice.set_if_changed(HomeActivityView {
         items,

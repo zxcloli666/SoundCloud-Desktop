@@ -6,6 +6,8 @@ export const starShopKo = {
   shopNoTag: '태그 없음',
   shopPickerEmpty: '구매하거나 상자에서 뽑은 태그가 여기에 표시됩니다.',
   shopMyTagsTitle: '내 태그',
+  shopActivityBoostHint:
+    '희귀 태그와 프로필 스타일은 "지금 듣는 중"에서 방과 트랙을 더 위에 표시합니다.',
   shopSubtitle:
     '프로필, 채팅, 댓글에 표시되는 꾸미기 태그입니다. STAR 없이 누구나 이용할 수 있습니다.',
   shopLoading: '상점 불러오는 중...',

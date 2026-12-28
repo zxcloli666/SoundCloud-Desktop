@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import { type MessageKey, useT } from '../i18n';
 import {
+  ActivityIcon,
   AudioLinesIcon,
   BellIcon,
   DatabaseIcon,
@@ -78,6 +79,12 @@ const PERKS: ReadonlyArray<PerkSpec> = [
     title: 'spPerkSuperlikesTitle',
     tag: 'spPerkSuperlikesTag',
     icon: <StarIcon size={11} filled />,
+  },
+  {
+    id: 'activity',
+    title: 'spPerkActivityTitle',
+    tag: 'spPerkActivityTag',
+    icon: <ActivityIcon size={11} />,
   },
   {
     id: 'support',

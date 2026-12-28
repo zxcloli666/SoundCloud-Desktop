@@ -6,6 +6,8 @@ export const starShopEn = {
   shopNoTag: 'No tag',
   shopPickerEmpty: 'Tags you buy or unbox will show up here.',
   shopMyTagsTitle: 'Your tags',
+  shopActivityBoostHint:
+    'Rare tags and profile styles boost your rooms and tracks in Listening now.',
   shopSubtitle:
     'Cosmetic tags for your profile, chats and comments. Available to everyone, no STAR needed.',
   shopLoading: 'Loading shop...',

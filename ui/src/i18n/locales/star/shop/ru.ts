@@ -6,6 +6,8 @@ export const starShopRu = {
   shopNoTag: 'Без тега',
   shopPickerEmpty: 'Купленные и выбитые теги появятся здесь.',
   shopMyTagsTitle: 'Твои теги',
+  shopActivityBoostHint:
+    'Редкие теги и оформление поднимают комнаты и треки выше в "Сейчас слушают".',
   shopSubtitle:
     'Косметические теги для профиля, чатов и комментариев. Доступны всем, без подписки STAR.',
   shopLoading: 'Загружаем магазин...',

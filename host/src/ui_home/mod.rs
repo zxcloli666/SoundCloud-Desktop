@@ -1,4 +1,5 @@
 mod activity;
+mod activity_rank;
 #[cfg(test)]
 mod activity_tests;
 mod build;

@@ -6,6 +6,8 @@ export const starShopDe = {
   shopNoTag: 'Kein Tag',
   shopPickerEmpty: 'Gekaufte und geöffnete Tags erscheinen hier.',
   shopMyTagsTitle: 'Deine Tags',
+  shopActivityBoostHint:
+    'Seltene Tags und Profilstile heben deine Räume und Tracks in "Gerade gehört" an.',
   shopSubtitle: 'Kosmetische Tags für Profil, Chats und Kommentare. Für alle verfügbar, ohne STAR.',
   shopLoading: 'Shop wird geladen...',
   shopLoadError: 'Shop konnte nicht geladen werden.',

@@ -6,6 +6,8 @@ export const starShopTr = {
   shopNoTag: 'Etiket yok',
   shopPickerEmpty: 'Satın aldığın veya kasadan çıkardığın etiketler burada görünür.',
   shopMyTagsTitle: 'Etiketlerin',
+  shopActivityBoostHint:
+    'Nadir etiketler ve stiller odalarını ve parçalarını "Şimdi dinleniyor" listesinde üste taşır.',
   shopSubtitle:
     'Profil, sohbet ve yorumlar için kozmetik etiketler. STAR gerekmeden herkes kullanabilir.',
   shopLoading: 'Mağaza yükleniyor...',
