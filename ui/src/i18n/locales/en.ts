@@ -40,6 +40,8 @@ export const en = {
   dislike: 'Dislike',
   removeDislike: 'Remove dislike',
   addToPlaylist: 'Add to playlist',
+  downloadTrack: 'Download',
+  removeDownload: 'Remove download',
   lyrics: 'Lyrics',
   queue: 'Queue',
   queueCount: '{count} in queue',

@@ -6,6 +6,7 @@ import { openTrackMenu } from '../menu';
 import { type SelectionKey, useRowSelect } from '../selection';
 import {
   ArrowDownToLineIcon,
+  DownloadedMark,
   DownloadIcon,
   formatTime,
   GripIcon,
@@ -167,6 +168,7 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
               forging={item.forging}
             />
           </div>
+          <DownloadedMark urn={urn} className="off-row__dl" />
         </div>
 
         <div className="off-row__stamps">

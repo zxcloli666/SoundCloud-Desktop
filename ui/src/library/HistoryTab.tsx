@@ -10,6 +10,7 @@ import {
   ChartBarIcon,
   ClockIcon,
   ColumnHandle,
+  DownloadedMark,
   Empty,
   imageProxyUrl,
   Modal,
@@ -114,14 +115,17 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
       </button>
 
       <div className="lib-hrow__info">
-        <button
-          type="button"
-          data-ui="track-title"
-          onClick={() => navigate(`/track/${encodeURIComponent(item.track_urn)}`)}
-          className="lib-hrow__title"
-        >
-          {item.title}
-        </button>
+        <div className="lib-hrow__head">
+          <button
+            type="button"
+            data-ui="track-title"
+            onClick={() => navigate(`/track/${encodeURIComponent(item.track_urn)}`)}
+            className="lib-hrow__title"
+          >
+            {item.title}
+          </button>
+          <DownloadedMark urn={item.track_urn} className="lib-hrow__dl" />
+        </div>
         <button
           type="button"
           data-ui="artist-name"

@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use sc_app::{App, Builder, Change, Event};
 use sc_app_icon::{AppIcon, IconRgba};
+use sc_cache::Cache;
 use sc_library::Library;
 use sc_player::Player;
 use sc_rpc::RpcError;
@@ -19,6 +20,7 @@ use tokio::task::AbortHandle;
 use ts_rs::TS;
 
 use crate::actions::{self, MediaAction};
+use crate::track_download::TrackDownloader;
 use crate::tray_state::{
     is_relevant, look_is_dark, map_stream_quality, menu_state_of, tooltip_of, uq_allowed_of,
 };
@@ -46,6 +48,7 @@ pub fn register(
     app_icon: AppIcon,
     player: Player,
     library: Library,
+    cache: Cache,
     started_hidden: Arc<AtomicBool>,
 ) -> (TrayHandle, AbortHandle) {
     let store = app.store().clone();
@@ -86,6 +89,7 @@ pub fn register(
     let runtime = app.runtime().clone();
     let action_player = player.clone();
     let action_library = library.clone();
+    let action_downloader = TrackDownloader::new(desktop.clone(), cache, store.clone());
     let action_settings = settings.clone();
     let action_store = store.clone();
     let handle = scd_tray::register(app, config, move |action| match action {
@@ -104,7 +108,13 @@ pub fn register(
         }
         other => {
             if let Some(media) = map_action(other) {
-                actions::dispatch(media, &action_player, &action_library, &runtime);
+                actions::dispatch(
+                    media,
+                    &action_player,
+                    &action_library,
+                    &action_downloader,
+                    &runtime,
+                );
             }
         }
     });

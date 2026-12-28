@@ -1,12 +1,11 @@
 use sc_app::{App, PickText};
-use sc_cache::{Cache, Priority};
+use sc_cache::Cache;
 use sc_library::{Library, LibraryPlaylistTrack, LibrarySearchFrom, OrderTarget};
 use sc_model::display::track_display;
 use sc_player::{Player, PlayerIndex, PlayerTracks};
 use sc_rpc::RpcError;
 use serde_json::Value;
 
-use crate::track_ask::track_ask;
 use crate::tray::OpenPlaylistPickerArgs;
 use crate::ui_chat_thread::ChatShareOpenUrnArg;
 use crate::ui_library::{LibraryOrderSection, LibraryReorderArgs};
@@ -79,13 +78,13 @@ pub(crate) async fn run_track_action(
         "toggle_like" => {
             let library = app.state::<Library>();
             let liked = library.reaction(urn).liked;
-            library.like(urn, !liked).await;
+            crate::track_download::like_track(app, urn, !liked).await;
         }
         "toggle_superlike" => {
             let library = app.state::<Library>();
             let r = library.reaction(urn);
             let on = !(r.superliked && r.liked);
-            library.superlike(urn, on).await;
+            crate::track_download::superlike_track(app, urn, on).await;
         }
         "add_to_playlist" => {
             let _ = app
@@ -108,15 +107,9 @@ pub(crate) async fn run_track_action(
             }
         }
         "save_offline" => {
-            let cache = app.state::<Cache>().clone();
-            if cache.is_pinned(urn) {
-                cache.remove_cached(urn);
-            } else {
-                let ask = track_ask(&track);
-                let req = cache.request_for(urn, &ask, Priority::Playback, true);
-                cache.offline_remember_tracks(vec![track]);
-                let _ = cache.save_offline(req, false).await;
-            }
+            let _ = crate::track_download::TrackDownloader::from_app(app)
+                .toggle(urn)
+                .await;
         }
         "download_track" => {
             let text = PickText {

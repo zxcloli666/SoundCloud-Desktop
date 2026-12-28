@@ -3,6 +3,7 @@ import { useSlice } from '../core';
 import type { PlayerTrackView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { imageProxyUrl, MusicNoteIcon, SafeImg } from '../ui';
+import { DownloadBtn } from './PlayerDownload';
 import { LikeBtn } from './PlayerReactions';
 import { PlayerSeek } from './PlayerSeek';
 import { PlayPauseBtn } from './PlayerTransport';
@@ -59,6 +60,7 @@ export const MobilePlayerBar = memo(function MobilePlayerBar() {
         </div>
 
         <div className="mpb-actions">
+          <DownloadBtn />
           <LikeBtn />
           <PlayPauseBtn />
         </div>

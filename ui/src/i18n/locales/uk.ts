@@ -40,6 +40,8 @@ export const uk = {
   dislike: 'Дизлайк',
   removeDislike: 'Прибрати дизлайк',
   addToPlaylist: 'Додати в плейлист',
+  downloadTrack: 'Завантажити',
+  removeDownload: 'Видалити завантажене',
   lyrics: 'Текст пісні',
   queue: 'Черга',
   queueCount: '{count} у черзі',

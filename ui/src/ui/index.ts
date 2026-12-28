@@ -26,6 +26,7 @@ export {
   formatSignedDelta,
   formatTime,
 } from './clock';
+export { DownloadedMark } from './DownloadedMark';
 export { Empty, type EmptyProps } from './Empty';
 export { EntityHero, type EntityHeroProps } from './EntityHero';
 export { loadAllBundledFonts, loadBundledFont } from './fonts';

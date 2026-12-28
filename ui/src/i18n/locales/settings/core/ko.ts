@@ -184,6 +184,10 @@ export const settingsCoreKo = {
   stFloatingComments: '떠다니는 댓글',
   stFloatingCommentsDesc: '트랙 파형 위에 리스너 댓글을 표시하고, 재생 위치가 지나갈 때 띄워 줘요',
   stAudioDevice: '오디오 출력',
+  stDownloadTitle: '다운로드',
+  stAutoDownloadLikes: '좋아요한 트랙 다운로드',
+  stAutoDownloadLikesDesc:
+    '좋아요한 트랙은 자동으로 다운로드됩니다. 이 설정을 켜도 이미 좋아요한 트랙은 다운로드되지 않습니다.',
   stAudioDeviceDefault: '시스템 기본값',
   stPlayerSeekStyle: '플레이어 탐색 막대',
   stPlayerSeekStyleDesc: '기본 파형 또는 단순한 막대',

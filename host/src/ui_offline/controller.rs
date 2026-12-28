@@ -204,6 +204,11 @@ impl OfflineController {
                     }
                 }
             }
+            for urn in &offline.pinned_urns {
+                if !known_urns.contains(urn) && seen.insert(urn.as_str()) {
+                    missing_urns.push(urn.clone());
+                }
+            }
             let resolved = if missing_urns.is_empty() {
                 Vec::new()
             } else {
@@ -248,7 +253,11 @@ impl OfflineController {
                 && d.liked_tracks.is_empty()
                 && !inventory.is_empty()
             {
-                d.section = OfflineSection::Cached;
+                d.section = if inventory.iter().any(|entry| entry.liked) {
+                    OfflineSection::Downloaded
+                } else {
+                    OfflineSection::Cached
+                };
             }
             d.inventory = inventory;
             d.offline = offline;

@@ -3,6 +3,12 @@
   flex: 1;
 }
 
+.off-row__dl {
+  margin-left: 2px;
+  width: 16px;
+  height: 16px;
+}
+
 .off-row__title {
   margin: 0;
   overflow: hidden;

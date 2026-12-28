@@ -156,6 +156,7 @@ test('mobile player bar shows cover, track text, like and play controls', async 
   assert.match(html, /data-ui="player-title"[^>]*>Mobile Track</);
   assert.match(html, /data-ui="player-artist"[^>]*>Mobile Artist</);
   assert.match(html, /data-ui="player-like"/);
+  assert.match(html, /data-ui="player-download"/);
   assert.match(html, /data-ui="play-button"/);
   assert.match(html, /data-ui="player-seek"/);
 });
@@ -211,6 +212,7 @@ test('fullscreen mobile player renders track, seek, transport and actions', asyn
     assert.match(html, /data-ui="player-repeat"/);
     assert.match(html, /data-ui="player-like"/);
     assert.match(html, /data-ui="player-dislike"/);
+    assert.match(html, /data-ui="player-download"/);
     assert.match(html, /data-ui="player-playlist"/);
   } finally {
     await portalVite.close();

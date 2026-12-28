@@ -15,6 +15,7 @@ import {
   QueueIcon,
   SafeImg,
 } from '../ui';
+import { DownloadBtn } from './PlayerDownload';
 import { AddToPlaylistBtn, DislikeBtn, LikeBtn } from './PlayerReactions';
 import { PlayerSeek } from './PlayerSeek';
 import { PlayPauseBtn, RepeatBtn, ShuffleBtn } from './PlayerTransport';
@@ -250,6 +251,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
           <div className="mnp-actions">
             <LikeBtn />
             <DislikeBtn />
+            <DownloadBtn />
             <AddToPlaylistBtn />
             <IconButton
               variant="ghost"

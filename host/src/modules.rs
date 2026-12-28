@@ -158,6 +158,7 @@ pub fn register(
         app_icon.clone(),
         playback.player.clone(),
         playback.library.clone(),
+        playback.cache.clone(),
         Arc::clone(&started_hidden),
     );
     crate::raise::on_click(&notify, tray.clone());
@@ -224,7 +225,7 @@ pub fn register(
         scd_lyrics_align::Deps {
             net: align_net,
             auth: align_auth,
-            cache: playback.cache,
+            cache: playback.cache.clone(),
             local: playback.local.clone(),
             lyrics: playback.lyrics.clone(),
             desktop: desktop.clone(),
@@ -245,6 +246,7 @@ pub fn register(
             autostart,
             player: playback.player,
             library: playback.library,
+            cache: playback.cache.clone(),
             lyrics: playback.lyrics,
             local: playback.local,
             rooms,

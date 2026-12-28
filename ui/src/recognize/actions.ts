@@ -39,7 +39,7 @@ export function queueRecognizedTrack(urn: string): Promise<boolean> {
 }
 
 export function toggleRecognizedLike(urn: string, on: boolean): Promise<boolean> {
-  return rpc('library.like', { urn, on });
+  return rpc('ui.like_track', { urn, on });
 }
 
 export function openRecognizedTrack(urn: string) {

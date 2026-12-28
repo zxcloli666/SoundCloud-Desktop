@@ -31,6 +31,7 @@ const UpNextRow = memo(function UpNextRow({
   const row = (
     <TrackRow
       dataUi="up-next-row"
+      urn={item.urn}
       cover={cover}
       title={item.title}
       subtitle={item.artist}

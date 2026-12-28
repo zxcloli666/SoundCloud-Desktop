@@ -182,6 +182,10 @@ export const settingsCoreRu = {
   stFloatingCommentsDesc:
     'Показывать комментарии слушателей на волне трека и всплывающие пилюли, когда до них доходит воспроизведение',
   stAudioDevice: 'Аудиовыход',
+  stDownloadTitle: 'Скачивание',
+  stAutoDownloadLikes: 'Скачивать лайкнутые треки',
+  stAutoDownloadLikesDesc:
+    'Лайкнутые треки скачиваются автоматически. Уже поставленные лайки при включении не скачиваются.',
   stAudioDeviceDefault: 'Системный по умолчанию',
   stPlayerSeekStyle: 'Полоса перемотки плеера',
   stPlayerSeekStyleDesc: 'Волна трека или простая полоса',

@@ -120,6 +120,19 @@
   gap: 2px;
 }
 
+.lib-trow__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lib-trow__dl {
+  width: 15px;
+  height: 15px;
+}
+
 .lib-trow__title,
 .lib-trow__artist {
   max-width: 100%;

@@ -57,6 +57,8 @@ pub fn register(app: &mut Builder) -> TrackSlices {
     app.method("ui.track_seek", actions::seek);
     app.method("ui.track_toggle_like", actions::toggle_like);
     app.method("ui.track_toggle_superlike", actions::toggle_superlike);
+    app.method("ui.like_track", actions::like_track);
+    app.method("ui.superlike_track", actions::superlike_track);
     app.method("ui.track_play_next", actions::play_next);
     app.method("ui.track_save_offline", actions::save_offline);
     app.method("ui.track_download", actions::download);

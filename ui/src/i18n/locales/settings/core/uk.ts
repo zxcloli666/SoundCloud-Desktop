@@ -188,6 +188,10 @@ export const settingsCoreUk: Record<keyof typeof settingsCoreEn, string> = {
   stFloatingCommentsDesc:
     'Показувати коментарі слухачів на хвилі треку та спливні підказки, коли до них доходить відтворення',
   stAudioDevice: 'Аудіовихід',
+  stDownloadTitle: 'Завантаження',
+  stAutoDownloadLikes: 'Завантажувати вподобані треки',
+  stAutoDownloadLikesDesc:
+    'Вподобані треки завантажуються автоматично. Уже вподобані треки при ввімкненні не завантажуються.',
   stAudioDeviceDefault: 'Системний за замовчуванням',
   stPlayerSeekStyle: 'Смужка перемотування плеєра',
   stPlayerSeekStyleDesc: 'Хвиля треку або проста смужка',

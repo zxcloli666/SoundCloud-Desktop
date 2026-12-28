@@ -107,27 +107,61 @@ pub fn build_likes_entries(
     out
 }
 
+pub fn entry_with_inv(
+    inv: &CacheInventoryEntry,
+    track_by_urn: &HashMap<String, Arc<Track>>,
+) -> OfflineEntry {
+    match track_by_urn.get(&inv.urn) {
+        Some(track) => OfflineEntry {
+            urn: inv.urn.clone(),
+            track: Arc::clone(track),
+            inv: Some(inv.clone()),
+            stub: false,
+        },
+        None => OfflineEntry {
+            urn: inv.urn.clone(),
+            track: stub_track(inv),
+            inv: Some(inv.clone()),
+            stub: true,
+        },
+    }
+}
+
 pub fn build_cached_entries(
     inventory: &[CacheInventoryEntry],
     track_by_urn: &HashMap<String, Arc<Track>>,
 ) -> Vec<OfflineEntry> {
     inventory
         .iter()
-        .map(|inv| match track_by_urn.get(&inv.urn) {
-            Some(track) => OfflineEntry {
-                urn: inv.urn.clone(),
-                track: Arc::clone(track),
-                inv: Some(inv.clone()),
-                stub: false,
-            },
-            None => OfflineEntry {
-                urn: inv.urn.clone(),
-                track: stub_track(inv),
-                inv: Some(inv.clone()),
-                stub: true,
-            },
-        })
+        .map(|inv| entry_with_inv(inv, track_by_urn))
         .collect()
+}
+
+pub fn build_downloaded_entries(
+    pinned_urns: &[String],
+    inventory: &[CacheInventoryEntry],
+    track_by_urn: &HashMap<String, Arc<Track>>,
+) -> Vec<OfflineEntry> {
+    let saved: HashMap<&str, &CacheInventoryEntry> = inventory
+        .iter()
+        .filter(|inv| inv.liked)
+        .map(|inv| (inv.urn.as_str(), inv))
+        .collect();
+    let mut seen: HashSet<&str> = HashSet::with_capacity(saved.len());
+    let mut out: Vec<OfflineEntry> = Vec::with_capacity(saved.len());
+    for urn in pinned_urns {
+        if let Some(inv) = saved.get(urn.as_str())
+            && seen.insert(inv.urn.as_str())
+        {
+            out.push(entry_with_inv(inv, track_by_urn));
+        }
+    }
+    for inv in inventory {
+        if inv.liked && seen.insert(inv.urn.as_str()) {
+            out.push(entry_with_inv(inv, track_by_urn));
+        }
+    }
+    out
 }
 
 pub fn build_collection_views(

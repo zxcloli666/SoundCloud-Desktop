@@ -226,13 +226,13 @@ a.mnp-artist:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 6px;
   margin-top: 8px;
 }
 
 .mnp-actions .npb-btn {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   color: rgb(var(--ink) / 0.6);
 }
 

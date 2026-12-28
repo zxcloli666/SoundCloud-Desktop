@@ -8,8 +8,8 @@ use sc_settings::SettingsHandle;
 use serde_json::Value;
 
 use super::build::{
-    build_cached_entries, build_collection_entries, build_collection_views, build_forge_view,
-    build_likes_entries,
+    build_cached_entries, build_collection_entries, build_collection_views,
+    build_downloaded_entries, build_forge_view, build_likes_entries,
 };
 use super::controller::{OfflineController, OfflineData, OfflineSlices};
 use super::sort::{filter_collections, filter_entries, sort_entries};
@@ -76,6 +76,8 @@ fn publish_locked(
         &d.track_by_urn,
         &d.kept_urns,
     );
+    let downloaded_entries =
+        build_downloaded_entries(&d.offline.pinned_urns, &d.inventory, &d.track_by_urn);
     let cached_entries = build_cached_entries(&d.inventory, &d.track_by_urn);
     let all_collections = build_collection_views(&d.offline.collections, &inv_by_urn);
     let open_collection = d
@@ -114,6 +116,7 @@ fn publish_locked(
     };
     let base_entries = match d.section {
         OfflineSection::Likes => &likes_entries[..],
+        OfflineSection::Downloaded => &downloaded_entries[..],
         OfflineSection::Cached => &cached_entries[..],
         OfflineSection::Playlists => &collection_entries[..],
         OfflineSection::Local => &[],
@@ -169,6 +172,7 @@ fn publish_locked(
         filter: d.filter,
         query: d.query.clone(),
         likes_count: liked_count,
+        downloaded_count: downloaded_entries.len(),
         cached_count: cached_entries.len(),
         playlists_count: all_collections.len(),
         local_count,
@@ -185,6 +189,7 @@ fn publish_locked(
 
     let sel_tag = match d.section {
         OfflineSection::Likes => "offline:likes",
+        OfflineSection::Downloaded => "offline:downloaded",
         OfflineSection::Playlists => "offline:playlists",
         OfflineSection::Cached => "offline:cached",
         OfflineSection::Local => "offline:local",

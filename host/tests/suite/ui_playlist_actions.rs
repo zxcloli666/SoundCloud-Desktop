@@ -188,6 +188,8 @@ async fn playlist_filter_offline_save_cover_editor_and_delete() {
     let cache = fixture.host.app().state::<Cache>();
     assert!(cache.is_cached("soundcloud:tracks:701"));
     assert!(cache.is_cached("soundcloud:tracks:702"));
+    assert!(cache.is_pinned("soundcloud:tracks:701"));
+    assert!(cache.is_pinned("soundcloud:tracks:702"));
 
     let data_url = format!(
         "data:image/png;base64,{}",

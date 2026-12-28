@@ -2,6 +2,8 @@ use sc_library::Library;
 use sc_player::Player;
 use tokio::runtime::Handle;
 
+use crate::track_download::TrackDownloader;
+
 const VOLUME_STEP: f64 = 5.0;
 const SEEK_STEP_SECS: f64 = 10.0;
 
@@ -18,7 +20,13 @@ pub enum MediaAction {
     SeekBack,
 }
 
-pub fn dispatch(action: MediaAction, player: &Player, library: &Library, runtime: &Handle) {
+pub fn dispatch(
+    action: MediaAction,
+    player: &Player,
+    library: &Library,
+    downloader: &TrackDownloader,
+    runtime: &Handle,
+) {
     match action {
         MediaAction::PlayPause => player.toggle(),
         MediaAction::Next => player.next(),
@@ -37,8 +45,9 @@ pub fn dispatch(action: MediaAction, player: &Player, library: &Library, runtime
                 let liked = library.reaction(&track.urn).liked;
                 let urn = track.urn.clone();
                 let library = library.clone();
+                let downloader = downloader.clone();
                 runtime.spawn(async move {
-                    library.like(&urn, !liked).await;
+                    downloader.like(&library, &urn, !liked).await;
                 });
             }
         }

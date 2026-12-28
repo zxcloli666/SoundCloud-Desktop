@@ -42,6 +42,8 @@ export const ru: Messages = {
   dislike: 'Не нравится',
   removeDislike: 'Убрать дизлайк',
   addToPlaylist: 'Добавить в плейлист',
+  downloadTrack: 'Скачать',
+  removeDownload: 'Удалить скачанное',
   lyrics: 'Текст',
   queue: 'Очередь',
   queueCount: 'В очереди: {count}',

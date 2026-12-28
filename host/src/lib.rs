@@ -34,6 +34,7 @@ mod rooms;
 mod setup;
 mod shell;
 mod track_ask;
+mod track_download;
 mod tray;
 mod tray_menu;
 mod tray_state;

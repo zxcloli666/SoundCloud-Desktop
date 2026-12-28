@@ -42,6 +42,8 @@ export const es: Messages = {
   dislike: 'No me gusta',
   removeDislike: 'Quitar no me gusta',
   addToPlaylist: 'Añadir a lista',
+  downloadTrack: 'Descargar',
+  removeDownload: 'Quitar descarga',
   lyrics: 'Letra',
   queue: 'Cola',
   queueCount: '{count} en cola',

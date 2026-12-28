@@ -277,6 +277,7 @@ async fn pick_slot(app: App, args: SuperlikeLimitPickArgs) -> Result<bool, RpcEr
     }
     let moved = library.move_superlike(&args.from_urn, &wanted_urn).await;
     if moved {
+        crate::track_download::TrackDownloader::from_app(&app).after_like(&wanted_urn, true);
         controller.close_if_open(&app);
         push_toast(&app, ToastTone::Ok, "superlike.moved", None);
     } else {

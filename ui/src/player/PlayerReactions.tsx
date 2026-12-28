@@ -27,13 +27,13 @@ export const LikeBtn = memo(function LikeBtn() {
 
   const onTap = useCallback(() => {
     const urn = readCurrentUrn();
-    if (urn) void rpc('library.like', { urn, on: !liked }).catch(() => {});
+    if (urn) void rpc('ui.like_track', { urn, on: !liked }).catch(() => {});
   }, [liked]);
 
   const onSuperlike = useCallback(() => {
     const urn = readCurrentUrn();
     if (!urn) return false;
-    return rpc('library.superlike', { urn, on: !superliked }).catch(() => false);
+    return rpc('ui.superlike_track', { urn, on: !superliked }).catch(() => false);
   }, [superliked]);
 
   const gesture = useHeartGesture({

@@ -59,6 +59,7 @@ export const StationTrackRow = memo(function StationTrackRow({
     <li className="wv-item">
       <TrackRow
         dataUi="wave-row"
+        urn={row.urn}
         cover={cover}
         title={row.title}
         subtitle={row.subtitle}

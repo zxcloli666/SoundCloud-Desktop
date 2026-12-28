@@ -16,6 +16,7 @@ pub const OFFLINE_TRACK_FAMILY: &str = "offline_track:";
 pub enum OfflineSection {
     #[default]
     Likes,
+    Downloaded,
     Playlists,
     Cached,
     Local,
@@ -103,6 +104,7 @@ pub struct OfflineToolbarView {
     pub filter: OfflineFilterMode,
     pub query: String,
     pub likes_count: usize,
+    pub downloaded_count: usize,
     pub cached_count: usize,
     pub playlists_count: usize,
     pub local_count: usize,

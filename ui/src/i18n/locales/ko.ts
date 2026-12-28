@@ -42,6 +42,8 @@ export const ko: Messages = {
   dislike: '싫어요',
   removeDislike: '싫어요 취소',
   addToPlaylist: '플레이리스트에 추가',
+  downloadTrack: '다운로드',
+  removeDownload: '다운로드 삭제',
   lyrics: '가사',
   queue: '재생목록',
   queueCount: '대기열 {count}곡',

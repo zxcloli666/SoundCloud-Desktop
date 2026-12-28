@@ -122,4 +122,6 @@ export const offlineRu = {
   offErrorLoad: 'Не удалось загрузить локальную фонотеку',
   offErrorClearCache: 'Не удалось очистить кэш',
   offNetCheck: 'Проверка сети',
+  offDownloadedTitle: 'Скачанные',
+  offDownloadedEmpty: 'Скачанных треков пока нет.',
 };

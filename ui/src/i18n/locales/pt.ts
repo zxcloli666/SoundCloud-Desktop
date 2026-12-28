@@ -42,6 +42,8 @@ export const pt: Messages = {
   dislike: 'Não curtir',
   removeDislike: 'Remover descurtida',
   addToPlaylist: 'Adicionar à playlist',
+  downloadTrack: 'Baixar',
+  removeDownload: 'Remover download',
   lyrics: 'Letra',
   queue: 'Fila',
   queueCount: '{count} na fila',

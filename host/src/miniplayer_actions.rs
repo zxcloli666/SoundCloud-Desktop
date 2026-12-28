@@ -95,15 +95,15 @@ impl Host {
             MiniPlayerAction::ToggleMute => app.state::<Player>().toggle_mute(),
             MiniPlayerAction::ResetVolume => app.state::<Player>().reset_volume(),
             MiniPlayerAction::ToggleLike { urn, on } => {
-                let library = app.state::<Library>().clone();
+                let app = app.clone();
                 rt.spawn(async move {
-                    library.like(&urn, on).await;
+                    crate::track_download::like_track(&app, &urn, on).await;
                 });
             }
             MiniPlayerAction::ToggleSuperlike { urn, on } => {
-                let library = app.state::<Library>().clone();
+                let app = app.clone();
                 rt.spawn(async move {
-                    library.superlike(&urn, on).await;
+                    crate::track_download::superlike_track(&app, &urn, on).await;
                 });
             }
             MiniPlayerAction::ToggleDislike { urn, on } => {

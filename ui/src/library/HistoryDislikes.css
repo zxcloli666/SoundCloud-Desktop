@@ -139,6 +139,19 @@
   cursor: pointer;
 }
 
+.lib-hrow__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lib-hrow__dl {
+  width: 15px;
+  height: 15px;
+}
+
 .lib-hrow__title {
   font-size: 13.5px;
   font-weight: 600;

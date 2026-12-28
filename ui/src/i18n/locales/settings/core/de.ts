@@ -186,6 +186,10 @@ export const settingsCoreDe = {
   stFloatingCommentsDesc:
     'Zeigt Hörerkommentare auf der Wellenform und blendet sie beim Abspielen ein',
   stAudioDevice: 'Audioausgabe',
+  stDownloadTitle: 'Downloads',
+  stAutoDownloadLikes: 'Gelikte Titel herunterladen',
+  stAutoDownloadLikesDesc:
+    'Gelikte Titel werden automatisch heruntergeladen. Bereits gelikte Titel werden beim Einschalten nicht heruntergeladen.',
   stAudioDeviceDefault: 'Systemstandard',
   stPlayerSeekStyle: 'Fortschrittsbalken',
   stPlayerSeekStyleDesc: 'Wellenform als Standard oder ein einfacher Balken',

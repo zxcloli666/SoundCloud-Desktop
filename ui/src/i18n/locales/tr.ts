@@ -42,6 +42,8 @@ export const tr: Messages = {
   dislike: 'Beğenme',
   removeDislike: 'Beğenmemeyi kaldır',
   addToPlaylist: 'Listeye ekle',
+  downloadTrack: 'İndir',
+  removeDownload: 'İndirmeyi kaldır',
   lyrics: 'Sözler',
   queue: 'Sıra',
   queueCount: 'Sırada {count}',

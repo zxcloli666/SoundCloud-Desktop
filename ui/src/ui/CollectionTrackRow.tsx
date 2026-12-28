@@ -11,6 +11,7 @@ import {
   sameCollectionTrack,
 } from './CollectionTrackParts';
 import { formatCount, formatDateShort, formatTime } from './clock';
+import { DownloadedMark } from './DownloadedMark';
 import {
   GripIcon,
   HeadphonesIcon,
@@ -205,14 +206,17 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         </button>
 
         <div className="ui-crow__info">
-          <button
-            type="button"
-            data-ui="track-title"
-            onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
-            className="ui-crow__title"
-          >
-            {item.title}
-          </button>
+          <div className="ui-crow__head">
+            <button
+              type="button"
+              data-ui="track-title"
+              onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+              className="ui-crow__title"
+            >
+              {item.title}
+            </button>
+            <DownloadedMark urn={item.urn} className="ui-crow__dl" />
+          </div>
           <div className="ui-crow__sub">
             <button
               type="button"

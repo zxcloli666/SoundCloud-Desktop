@@ -53,6 +53,7 @@ pub fn register(app: &mut Builder) -> OfflineSlices {
     app.method("ui.offline_set_filter", actions::set_filter);
     app.method("ui.offline_play", play::play);
     app.method("ui.offline_download_track", play::download_track);
+    app.method("ui.offline_toggle_track", play::toggle_track);
     app.method("ui.offline_refetch_track", play::refetch_track);
     app.method("ui.offline_remove_track", play::remove_track);
     app.method("ui.offline_reorder", play::reorder);

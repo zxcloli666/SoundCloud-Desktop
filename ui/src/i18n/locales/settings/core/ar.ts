@@ -179,6 +179,10 @@ export const settingsCoreAr = {
   stFloatingComments: 'التعليقات العائمة',
   stFloatingCommentsDesc: 'عرض تعليقات المستمعين على موجة المقطع وإظهارها عند مرور مؤشر التشغيل',
   stAudioDevice: 'مخرج الصوت',
+  stDownloadTitle: 'التنزيلات',
+  stAutoDownloadLikes: 'تنزيل المقاطع التي أعجبتني',
+  stAutoDownloadLikesDesc:
+    'تُنزَّل المقاطع التي أعجبتني تلقائيًا. لا يتم تنزيل الإعجابات السابقة عند تشغيل هذا الإعداد.',
   stAudioDeviceDefault: 'افتراضي النظام',
   stPlayerSeekStyle: 'شريط التقديم في المشغل',
   stPlayerSeekStyleDesc: 'موجة المقطع افتراضيا أو شريط بسيط',

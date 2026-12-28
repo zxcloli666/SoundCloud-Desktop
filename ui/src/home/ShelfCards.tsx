@@ -39,11 +39,11 @@ const RemoveAction = memo(function RemoveAction({
     (e: React.MouseEvent) => {
       e.stopPropagation();
       if (kind === 'superlike') {
-        void rpc('library.superlike', { urn, on: false }).catch(() => {});
+        void rpc('ui.superlike_track', { urn, on: false }).catch(() => {});
       } else if (kind === 'playlist') {
         void rpc('library.like_playlist', { urn, on: false }).catch(() => {});
       } else {
-        void rpc('library.like', { urn, on: false }).catch(() => {});
+        void rpc('ui.like_track', { urn, on: false }).catch(() => {});
       }
     },
     [urn, kind],

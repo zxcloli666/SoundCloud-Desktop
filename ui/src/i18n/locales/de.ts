@@ -40,6 +40,8 @@ export const de = {
   dislike: 'Gefällt mir nicht',
   removeDislike: 'Dislike entfernen',
   addToPlaylist: 'Zur Playlist hinzufügen',
+  downloadTrack: 'Herunterladen',
+  removeDownload: 'Download entfernen',
   lyrics: 'Songtext',
   queue: 'Warteschlange',
   queueCount: '{count} in der Warteschlange',

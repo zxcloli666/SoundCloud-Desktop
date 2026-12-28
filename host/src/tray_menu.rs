@@ -84,9 +84,9 @@ impl Host {
                 });
             }
             NativeMenuAction::ToggleLike { urn, on } => {
-                let library = app.state::<Library>().clone();
+                let app = app.clone();
                 rt.spawn(async move {
-                    library.like(&urn, on).await;
+                    crate::track_download::like_track(&app, &urn, on).await;
                 });
             }
             NativeMenuAction::Prev => app.state::<Player>().prev(),

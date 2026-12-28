@@ -8,6 +8,7 @@ import { navigate } from '../router';
 import { type SelectionKey, useRowSelect } from '../selection';
 import {
   DiscIcon,
+  DownloadedMark,
   formatCount,
   formatTime,
   GripIcon,
@@ -168,17 +169,20 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
         </button>
 
         <div className="lib-trow__info">
-          <button
-            type="button"
-            data-ui="track-title"
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate(`/track/${encodeURIComponent(item.urn)}`);
-            }}
-            className="lib-trow__title"
-          >
-            {item.title}
-          </button>
+          <div className="lib-trow__head">
+            <button
+              type="button"
+              data-ui="track-title"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/track/${encodeURIComponent(item.urn)}`);
+              }}
+              className="lib-trow__title"
+            >
+              {item.title}
+            </button>
+            <DownloadedMark urn={item.urn} className="lib-trow__dl" />
+          </div>
           <button
             type="button"
             data-ui="artist-name"

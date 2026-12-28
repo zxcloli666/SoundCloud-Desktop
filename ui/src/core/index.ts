@@ -13,6 +13,7 @@ export {
   reportUiError,
   setupUiDiag,
 } from './diag';
+export { useDownloadedSet, useIsDownloaded } from './downloaded';
 export { installDragGuard, shouldBlockDragFromTarget } from './dragGuard';
 export { APP_LINKS } from './links';
 export {

@@ -40,6 +40,8 @@ export const ar = {
   dislike: 'عدم إعجاب',
   removeDislike: 'إزالة عدم الإعجاب',
   addToPlaylist: 'إضافة إلى قائمة تشغيل',
+  downloadTrack: 'تنزيل',
+  removeDownload: 'إزالة التنزيل',
   lyrics: 'كلمات الأغنية',
   queue: 'قائمة الانتظار',
   queueCount: '{count} في قائمة الانتظار',

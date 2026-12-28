@@ -58,6 +58,12 @@ pub(crate) async fn play(app: App, args: OfflinePlayArgs) -> Result<(), RpcError
     Ok(())
 }
 
+pub(crate) async fn toggle_track(app: App, args: OfflineUrnArgs) -> Result<bool, RpcError> {
+    Ok(crate::track_download::TrackDownloader::from_app(&app)
+        .toggle(&args.urn)
+        .await)
+}
+
 pub(crate) async fn download_track(app: App, args: OfflineUrnArgs) -> Result<(), RpcError> {
     let controller = app.state::<OfflineController>().clone();
     let ask = {

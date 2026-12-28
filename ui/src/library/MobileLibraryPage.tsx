@@ -56,7 +56,7 @@ const LibraryTabSkeleton = memo(function LibraryTabSkeleton() {
 
 const OfflineLibraryTab = memo(function OfflineLibraryTab() {
   useEffect(() => {
-    void rpc('ui.offline_mount', { active: true, section: 'cached' }).catch(() => {});
+    void rpc('ui.offline_mount', { active: true, section: 'downloaded' }).catch(() => {});
     return () => {
       void rpc('ui.offline_mount', { active: false }).catch(() => {});
     };

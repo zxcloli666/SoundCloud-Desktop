@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use sc_app::Builder;
+use sc_cache::Cache;
 use sc_library::Library;
 use sc_local::Local;
 use sc_lyrics::Lyrics;
@@ -28,6 +29,7 @@ use crate::lyrics;
 use crate::miniplayer::MiniPlayerHandle;
 use crate::palette;
 use crate::rooms;
+use crate::track_download::TrackDownloader;
 use crate::updates;
 
 pub struct Wiring {
@@ -38,6 +40,7 @@ pub struct Wiring {
     pub autostart: AutostartHandle,
     pub player: Player,
     pub library: Library,
+    pub cache: Cache,
     pub lyrics: Lyrics,
     pub local: Local,
     pub rooms: Rooms,
@@ -80,12 +83,18 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartEr
         },
     );
     let mut tasks = vec![palette::follow(app, colors, themes.clone())];
+    let downloader = TrackDownloader::new(
+        wiring.desktop.clone(),
+        wiring.cache.clone(),
+        app.store().clone(),
+    );
     let hotkeys = hotkeys::register(
         app,
         wiring.hotkeys,
         wiring.desktop.clone(),
         wiring.player.clone(),
         wiring.library,
+        downloader,
         wiring.miniplayer,
     );
     let discord = scd_discord::register(

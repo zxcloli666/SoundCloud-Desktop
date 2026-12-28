@@ -7,6 +7,7 @@ use tokio::sync::broadcast::error::RecvError;
 
 use crate::actions::{self, MediaAction};
 use crate::miniplayer::MiniPlayerHandle;
+use crate::track_download::TrackDownloader;
 
 pub fn register(
     app: &mut Builder,
@@ -14,6 +15,7 @@ pub fn register(
     desktop: DesktopSettingsHandle,
     player: Player,
     library: Library,
+    downloader: TrackDownloader,
     miniplayer: MiniPlayerHandle,
 ) -> HotkeysHandle {
     let runtime = app.runtime().clone();
@@ -30,7 +32,7 @@ pub fn register(
         }
         other => {
             if let Some(media) = map_action(other) {
-                actions::dispatch(media, &player, &library, &runtime);
+                actions::dispatch(media, &player, &library, &downloader, &runtime);
             }
         }
     });
