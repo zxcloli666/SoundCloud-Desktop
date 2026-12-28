@@ -186,6 +186,32 @@ impl Setup {
         }
     }
 
+    pub fn android(
+        data_dir: impl Into<PathBuf>,
+        cache_dir: impl Into<PathBuf>,
+        log_dir: impl Into<PathBuf>,
+    ) -> Self {
+        let data_dir = data_dir.into();
+        let mut setup =
+            Self::with_dirs(data_dir.clone(), data_dir, cache_dir.into(), log_dir.into());
+        setup.autostart = scd_autostart::AutostartConfig::denied();
+        setup.diag = DiagSetup {
+            downloads_dir: None,
+            install: "Android".to_owned(),
+            log_sink: None,
+        };
+        setup.instance.single_instance = false;
+        setup.instance.register_on_start = false;
+        setup.mobile_sync = MobileSyncSetup::default();
+        setup.silent = true;
+        setup
+    }
+
+    pub fn with_version(mut self, version: impl Into<String>) -> Self {
+        self.version = version.into();
+        self
+    }
+
     pub fn dev_in_dir(root: impl Into<PathBuf>) -> Self {
         let root = root.into();
         let mut setup = Self::in_dir(root.clone());

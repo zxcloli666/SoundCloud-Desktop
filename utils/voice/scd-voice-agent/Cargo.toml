@@ -8,7 +8,6 @@ workspace = "../../.."
 description = "Voice assistant host side: config, persistence, slices and rpc"
 
 [dependencies]
-audiopus = "0.2.0"
 bytes = "1"
 chrono = "0.4"
 futures-util = "0.3"
@@ -46,6 +45,9 @@ voice-engine = { path = "../voice-engine" }
 voice-models = { path = "../voice-models" }
 voice-nlu = { path = "../voice-nlu" }
 voice-resolve = { path = "../voice-resolve" }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+audiopus = "0.2.0"
 
 [dev-dependencies]
 hound = "3"

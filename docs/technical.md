@@ -52,9 +52,9 @@ cargo run -p scd-shell-native --bin scd-native-dev
 - Run `pnpm gen` inside `ui/` (or `sh scripts/gen-rpc-types.sh`) to regenerate `ui/src/core/gen/rpc.ts` from the Rust schema. CI fails when `rpc.ts` is stale.
 - Workspace dependencies pull shared crates from the `main` branch of [SoundCloud-Core](https://github.com/zxcloli666/SoundCloud-Core). For local co-development across both repos, add an untracked `[patch."https://github.com/zxcloli666/SoundCloud-Core"]` block pointing at `../Core`.
 
-## Android PoC
+## Android (stage 1)
 
-Stage-0 feasibility PoC lives in [shell/android/](../shell/android) and [android/](../android): a Rust `cdylib` starts a loopback `scd-http` server with embedded `ui/dist`, and a Kotlin `Activity` loads its token URL in a `WebView`. Build prerequisites and current host-porting blockers are documented in [android/README.md](../android/README.md).
+The Android port lives in [shell/android/](../shell/android) and [android/](../android): a Rust `cdylib` starts the full `scd-host` composition with `Setup::android(data_dir, cache_dir, log_dir)` and embedded `ui/dist` over loopback `scd-http`, and a Kotlin `Activity` loads its token URL in a `WebView`. Desktop services are disabled in the Android setup, while `scd-surface`, `scd-tray`, `scd-dialogs` and the voice network server have Android no-op/unsupported fallbacks. `scripts/android-build.sh` builds static Android `libopus` and the host libraries for `arm64-v8a`/`x86_64`; Gradle syncs the NDK C++ runtime and prebuilt voice libraries before packaging. Build instructions, verified results and remaining stage 2–8 limitations are in [android/README.md](../android/README.md).
 
 ## Production build
 

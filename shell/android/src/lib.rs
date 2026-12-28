@@ -1,5 +1,6 @@
 #![cfg(target_os = "android")]
 
+#[cfg(not(feature = "full-host"))]
 use std::path::PathBuf;
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -9,7 +10,9 @@ use std::time::Duration;
 use jni::JNIEnv;
 use jni::objects::{JClass, JString};
 use jni::sys::jstring;
-use sc_app::{Config, NoPicker, Opener, PortError, Ports, Window};
+#[cfg(not(feature = "full-host"))]
+use sc_app::{Config, NoPicker, Opener, Ports};
+use sc_app::{PortError, Window};
 use serde_json::json;
 
 const START_TIMEOUT: Duration = Duration::from_secs(60);
@@ -42,8 +45,10 @@ impl Window for AndroidWindow {
     }
 }
 
+#[cfg(not(feature = "full-host"))]
 struct AndroidOpener;
 
+#[cfg(not(feature = "full-host"))]
 impl Opener for AndroidOpener {
     fn open_url(&self, _url: &str) -> Result<(), PortError> {
         Ok(())
@@ -127,13 +132,7 @@ fn run_host(
         .map_err(|error| format!("tokio runtime failed: {error}"))?;
     #[cfg(feature = "full-host")]
     {
-        let mut setup = scd_host::Setup::in_dir(PathBuf::from(&data_dir));
-        setup.data_dir = PathBuf::from(&data_dir);
-        setup.local_data_dir = PathBuf::from(&data_dir);
-        setup.cache_dir = PathBuf::from(&cache_dir);
-        setup.log_dir = PathBuf::from(&log_dir);
-        setup.silent = true;
-        setup.ffmpeg = false;
+        let setup = scd_host::Setup::android(data_dir, cache_dir, log_dir);
         let host = runtime
             .block_on(scd_host::Host::start(setup, Arc::new(AndroidWindow), None))
             .map_err(|error| format!("host start failed: {error}"))?;

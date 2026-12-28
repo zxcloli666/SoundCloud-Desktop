@@ -1,3 +1,5 @@
+#![cfg_attr(target_os = "android", allow(dead_code))]
+
 mod cpal_worker;
 #[cfg(any(target_os = "linux", test))]
 mod linux;

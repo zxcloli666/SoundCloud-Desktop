@@ -35,3 +35,40 @@ android {
 
     sourceSets["main"].jniLibs.srcDirs("src/main/jniLibs")
 }
+
+val nativeAbiTriples = mapOf(
+    "arm64-v8a" to "aarch64-linux-android",
+    "x86_64" to "x86_64-linux-android",
+)
+
+val syncNativeRuntimeLibs by tasks.registering {
+    group = "build"
+    description = "Copies native runtime libraries required by the Android host into jniLibs"
+    doLast {
+        val repoRoot = rootProject.projectDir.parentFile
+        val ndkHome = System.getenv("ANDROID_NDK_HOME")?.let(::File)
+            ?: System.getenv("ANDROID_HOME")?.let { File(it, "ndk/27.2.12479018") }
+            ?: error("ANDROID_NDK_HOME or ANDROID_HOME must point to an Android NDK")
+        val clangRoot = File(ndkHome, "toolchains/llvm/prebuilt")
+            .listFiles()
+            ?.firstOrNull { File(it, "sysroot").isDirectory }
+            ?: error("No LLVM toolchain found in $ndkHome")
+        val jniRoot = projectDir.resolve("src/main/jniLibs")
+        for ((abi, triple) in nativeAbiTriples) {
+            val dest = jniRoot.resolve(abi).apply { mkdirs() }
+            val cxx = File(clangRoot, "sysroot/usr/lib/$triple/libc++_shared.so")
+            check(cxx.isFile) { "Missing NDK C++ runtime: $cxx" }
+            cxx.copyTo(dest.resolve("libc++_shared.so"), overwrite = true)
+            val prebuilt = repoRoot.resolve("target/sherpa-onnx-prebuilt/jniLibs/$abi")
+            for (name in listOf("libsherpa-onnx-c-api.so", "libonnxruntime.so")) {
+                val src = prebuilt.resolve(name)
+                check(src.isFile) { "Missing prebuilt voice library: $src" }
+                src.copyTo(dest.resolve(name), overwrite = true)
+            }
+        }
+    }
+}
+
+tasks.named("preBuild") {
+    dependsOn(syncNativeRuntimeLibs)
+}

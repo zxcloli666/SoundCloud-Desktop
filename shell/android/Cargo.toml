@@ -10,7 +10,7 @@ description = "Android WebView host bridge for SoundCloud Desktop"
 crate-type = ["cdylib"]
 
 [features]
-default = []
+default = ["full-host"]
 full-host = ["dep:scd-host"]
 
 [dependencies]

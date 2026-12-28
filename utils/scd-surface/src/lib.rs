@@ -1,3 +1,5 @@
+#![cfg_attr(target_os = "android", allow(dead_code))]
+
 pub mod a11y;
 mod dirty;
 mod input;
