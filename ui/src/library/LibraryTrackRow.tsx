@@ -1,4 +1,4 @@
-import { type DragEvent, type MouseEvent, memo, useCallback } from 'react';
+import { type MouseEvent, memo, type PointerEvent as ReactPointerEvent, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibraryOrderSection, LibraryPlaySource, LibraryTrackItem } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
@@ -32,10 +32,10 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
   selectionKey,
   orderSection,
   orderable = false,
+  dragging = false,
   fixedLiked,
   fixedSuperliked,
-  onDragStartUrn,
-  onDropAfterUrn,
+  onPointerDownRow,
 }: {
   item: LibraryTrackItem;
   index: number;
@@ -43,10 +43,10 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
   selectionKey?: SelectionKey | null;
   orderSection?: LibraryOrderSection;
   orderable?: boolean;
+  dragging?: boolean;
   fixedLiked?: boolean;
   fixedSuperliked?: boolean;
-  onDragStartUrn?: (urn: string) => void;
-  onDropAfterUrn?: (targetUrn: string) => void;
+  onPointerDownRow?: (index: number, event: ReactPointerEvent<HTMLElement>) => void;
 }) {
   const t = useT();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
@@ -95,32 +95,12 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
     [item.urn, orderSection, orderable, selectionKey],
   );
 
-  const onDragStart = useCallback(
-    (e: DragEvent) => {
-      if (!orderable || !onDragStartUrn) return;
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', item.urn);
-      onDragStartUrn(item.urn);
+  const onPointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (!orderable || !onPointerDownRow) return;
+      onPointerDownRow(index, e);
     },
-    [item.urn, onDragStartUrn, orderable],
-  );
-
-  const onDragOver = useCallback(
-    (e: DragEvent) => {
-      if (!orderable) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-    },
-    [orderable],
-  );
-
-  const onDrop = useCallback(
-    (e: DragEvent) => {
-      if (!orderable || !onDropAfterUrn) return;
-      e.preventDefault();
-      onDropAfterUrn(item.urn);
-    },
-    [item.urn, onDropAfterUrn, orderable],
+    [index, onPointerDownRow, orderable],
   );
 
   const rowCls = ['lib-trow', active && 'is-active', playing && 'is-playing']
@@ -140,12 +120,9 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
               : 'superliked-order'
             : undefined
         }
-        draggable={orderable}
-        data-drag-ignore-controls=""
+        data-dragging={dragging ? 'true' : undefined}
         onClickCapture={select.onClickCapture}
-        onDragStart={onDragStart}
-        onDragOver={onDragOver}
-        onDrop={onDrop}
+        onPointerDown={orderable ? onPointerDown : undefined}
         onContextMenu={onContextMenu}
         className={rowCls}
       >

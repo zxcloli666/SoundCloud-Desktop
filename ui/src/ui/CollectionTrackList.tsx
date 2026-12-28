@@ -1,10 +1,11 @@
-import { memo, type ReactNode, useCallback, useRef } from 'react';
+import { memo, type ReactNode, useCallback } from 'react';
 import type { CollectionTrackItem } from '../core/gen/rpc';
 import type { SelectionKey } from '../selection';
 import { TrackRowColumns } from './CollectionTrackParts';
 import { CollectionTrackRow } from './CollectionTrackRow';
 import { formatTime } from './clock';
 import { ClockIcon, ListMusicIcon, MusicNoteIcon } from './Icons';
+import { useListReorder } from './useListReorder';
 import { VirtualList } from './VirtualList';
 import './CollectionTrackList.css';
 
@@ -81,21 +82,20 @@ export const CollectionTrackList = memo(function CollectionTrackList({
   empty,
   footer,
 }: CollectionTrackListProps) {
-  const dragFromRef = useRef<number | null>(null);
-
-  const onDragStartIndex = useCallback((index: number) => {
-    dragFromRef.current = index;
-  }, []);
-
-  const onDropAtIndex = useCallback(
-    (targetIndex: number) => {
-      const from = dragFromRef.current;
-      dragFromRef.current = null;
-      if (from === null || from === targetIndex) return;
-      onMove?.(from, targetIndex);
+  const handleReorder = useCallback(
+    (from: number, to: number) => {
+      onMove?.(from, to);
     },
     [onMove],
   );
+
+  const reorder = useListReorder({
+    enabled: reorderable && Boolean(onMove),
+    itemCount: tracks.length,
+    rowHeight: 64,
+    gap: 2,
+    onReorder: handleReorder,
+  });
 
   const getKey = useCallback((item: CollectionTrackItem) => item.key, []);
 
@@ -107,23 +107,24 @@ export const CollectionTrackList = memo(function CollectionTrackList({
         selectionKey={selectionKey}
         playlistUrn={playlistUrn}
         reorderable={reorderable}
+        dragging={reorder.draggingIndex === index}
         showGenreBar={showGenreBar}
         showAddToPlaylist={showAddToPlaylist}
         showReleaseDate={showReleaseDate}
         onPlay={onPlay}
         onHover={onHover}
         onRemove={onRemove}
-        onDragStartIndex={reorderable ? onDragStartIndex : undefined}
-        onDropAtIndex={reorderable ? onDropAtIndex : undefined}
+        onPointerDownRow={reorderable && onMove ? reorder.onRowPointerDown : undefined}
       />
     ),
     [
-      onDragStartIndex,
-      onDropAtIndex,
       onHover,
+      onMove,
       onPlay,
       onRemove,
       playlistUrn,
+      reorder.draggingIndex,
+      reorder.onRowPointerDown,
       reorderable,
       selectionKey,
       showAddToPlaylist,
@@ -162,6 +163,10 @@ export const CollectionTrackList = memo(function CollectionTrackList({
                 overscan={10}
                 initialCount={18}
                 useMainScroll
+                innerRef={reorder.innerRef}
+                overlay={
+                  <div ref={reorder.lineRef} className="ui-vlist__drop-line" aria-hidden="true" />
+                }
                 getKey={getKey}
                 renderRow={renderRow}
                 onNearEnd={onNearEnd}

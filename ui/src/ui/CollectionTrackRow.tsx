@@ -1,4 +1,4 @@
-import { type DragEvent, type MouseEvent, memo, useCallback } from 'react';
+import { type MouseEvent, memo, type PointerEvent as ReactPointerEvent, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
@@ -35,14 +35,14 @@ function sameRowProps(a: CollectionTrackRowProps, b: CollectionTrackRowProps): b
     a.playlistUrn === b.playlistUrn &&
     a.menuSurface === b.menuSurface &&
     a.reorderable === b.reorderable &&
+    a.dragging === b.dragging &&
     a.showGenreBar === b.showGenreBar &&
     a.showAddToPlaylist === b.showAddToPlaylist &&
     a.showReleaseDate === b.showReleaseDate &&
     a.onPlay === b.onPlay &&
     a.onHover === b.onHover &&
     a.onRemove === b.onRemove &&
-    a.onDragStartIndex === b.onDragStartIndex &&
-    a.onDropAtIndex === b.onDropAtIndex &&
+    a.onPointerDownRow === b.onPointerDownRow &&
     sameCollectionTrack(a.item, b.item)
   );
 }
@@ -54,14 +54,14 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   playlistUrn,
   menuSurface = 'collection',
   reorderable = false,
+  dragging = false,
   showGenreBar = false,
   showAddToPlaylist = false,
   showReleaseDate = false,
   onPlay,
   onHover,
   onRemove,
-  onDragStartIndex,
-  onDropAtIndex,
+  onPointerDownRow,
 }: CollectionTrackRowProps) {
   const t = useT();
   const lang = useLang();
@@ -119,32 +119,12 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
     [item.urn, menuSurface, playlistUrn, selectionKey],
   );
 
-  const handleDragStart = useCallback(
-    (e: DragEvent) => {
-      if (!reorderable || !onDragStartIndex) return;
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', String(index));
-      onDragStartIndex(index);
+  const handlePointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (!reorderable || !onPointerDownRow) return;
+      onPointerDownRow(index, e);
     },
-    [index, onDragStartIndex, reorderable],
-  );
-
-  const handleDragOver = useCallback(
-    (e: DragEvent) => {
-      if (!reorderable) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-    },
-    [reorderable],
-  );
-
-  const handleDrop = useCallback(
-    (e: DragEvent) => {
-      if (!reorderable || !onDropAtIndex) return;
-      e.preventDefault();
-      onDropAtIndex(index);
-    },
-    [index, onDropAtIndex, reorderable],
+    [index, onPointerDownRow, reorderable],
   );
 
   const handleEnter = useCallback(() => {
@@ -167,12 +147,9 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         data-ui="track-row"
         data-active={active ? 'true' : undefined}
         data-picked={select['data-picked']}
-        draggable={reorderable}
-        data-drag-ignore-controls=""
+        data-dragging={dragging ? 'true' : undefined}
         onClickCapture={select.onClickCapture}
-        onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
+        onPointerDown={reorderable ? handlePointerDown : undefined}
         onContextMenu={handleContextMenu}
         onMouseEnter={onHover ? handleEnter : undefined}
         onMouseLeave={onHover ? handleLeave : undefined}

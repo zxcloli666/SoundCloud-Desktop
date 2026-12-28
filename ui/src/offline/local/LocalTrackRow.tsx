@@ -1,4 +1,4 @@
-import { type DragEvent, memo, useCallback } from 'react';
+import { memo, type PointerEvent as ReactPointerEvent, useCallback } from 'react';
 import { rpc, useSlice } from '../../core';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
@@ -25,16 +25,16 @@ export const LocalTrackRow = memo(function LocalTrackRow({
   urn,
   index,
   sortable,
+  dragging = false,
   playlistId,
-  onDragStartIndex,
-  onDropAtIndex,
+  onPointerDownRow,
 }: {
   urn: string;
   index: number;
   sortable: boolean;
+  dragging?: boolean;
   playlistId: string | null;
-  onDragStartIndex?: (index: number) => void;
-  onDropAtIndex?: (index: number) => void;
+  onPointerDownRow?: (index: number, event: ReactPointerEvent<HTMLElement>) => void;
 }) {
   const t = useT();
   const formatBytes = useFormatBytes();
@@ -72,32 +72,12 @@ export const LocalTrackRow = memo(function LocalTrackRow({
     }
   }, [id, playlistId]);
 
-  const onDragStart = useCallback(
-    (e: DragEvent) => {
-      if (!sortable || !onDragStartIndex) return;
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', String(index));
-      onDragStartIndex(index);
+  const onPointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (!sortable || !onPointerDownRow) return;
+      onPointerDownRow(index, e);
     },
-    [index, onDragStartIndex, sortable],
-  );
-
-  const onDragOver = useCallback(
-    (e: DragEvent) => {
-      if (!sortable) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-    },
-    [sortable],
-  );
-
-  const onDrop = useCallback(
-    (e: DragEvent) => {
-      if (!sortable || !onDropAtIndex) return;
-      e.preventDefault();
-      onDropAtIndex(index);
-    },
-    [index, onDropAtIndex, sortable],
+    [index, onPointerDownRow, sortable],
   );
 
   if (!item) return null;
@@ -121,12 +101,9 @@ export const LocalTrackRow = memo(function LocalTrackRow({
       <div
         data-ui="track-row"
         data-active={active ? 'true' : undefined}
-        draggable={sortable}
-        data-drag-ignore-controls=""
+        data-dragging={dragging ? 'true' : undefined}
+        onPointerDown={sortable ? onPointerDown : undefined}
         onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'offline' })}
-        onDragStart={onDragStart}
-        onDragOver={onDragOver}
-        onDrop={onDrop}
         className={cls}
       >
         <div className={sortable ? 'off-row__idx is-grab' : 'off-row__idx'}>

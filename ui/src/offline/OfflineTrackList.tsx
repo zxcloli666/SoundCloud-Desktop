@@ -1,9 +1,9 @@
-import { memo, useCallback, useRef } from 'react';
+import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import type { SelectionKey } from '../selection';
-import { ColumnHandle, VirtualList } from '../ui';
+import { ColumnHandle, useListReorder, VirtualList } from '../ui';
 import { OFFLINE_ROW_HEIGHT, OfflineTrackRow } from './OfflineTrackRow';
 import './OfflineList.css';
 import './OfflineRow.css';
@@ -21,25 +21,24 @@ const OfflineTrackWindow = memo(function OfflineTrackWindow({
   sortable: boolean;
   likesSection: boolean;
 }) {
-  const dragFromRef = useRef<number | null>(null);
-
-  const onDragStartIndex = useCallback((index: number) => {
-    dragFromRef.current = index;
-  }, []);
-
-  const onDropAtIndex = useCallback(
-    (targetIndex: number) => {
-      const from = dragFromRef.current;
-      dragFromRef.current = null;
-      if (from === null || from === targetIndex) return;
+  const onReorder = useCallback(
+    (from: number, to: number) => {
+      if (from === to) return;
       const next = [...items];
       const [moved] = next.splice(from, 1);
       if (!moved) return;
-      next.splice(targetIndex, 0, moved);
+      next.splice(to, 0, moved);
       void rpc('ui.offline_reorder', { urns: next }).catch(() => {});
     },
     [items],
   );
+
+  const reorder = useListReorder({
+    enabled: sortable,
+    itemCount: items.length,
+    rowHeight: OFFLINE_ROW_HEIGHT,
+    onReorder,
+  });
 
   const getKey = useCallback((urn: string) => urn, []);
 
@@ -50,12 +49,12 @@ const OfflineTrackWindow = memo(function OfflineTrackWindow({
         index={index}
         selectionKey={selectionKey}
         sortable={sortable}
+        dragging={reorder.draggingIndex === index}
         likesSection={likesSection}
-        onDragStartIndex={sortable ? onDragStartIndex : undefined}
-        onDropAtIndex={sortable ? onDropAtIndex : undefined}
+        onPointerDownRow={sortable ? reorder.onRowPointerDown : undefined}
       />
     ),
-    [likesSection, onDragStartIndex, onDropAtIndex, selectionKey, sortable],
+    [likesSection, reorder.draggingIndex, reorder.onRowPointerDown, selectionKey, sortable],
   );
 
   return (
@@ -66,6 +65,8 @@ const OfflineTrackWindow = memo(function OfflineTrackWindow({
         overscan={8}
         initialCount={18}
         useMainScroll
+        innerRef={reorder.innerRef}
+        overlay={<div ref={reorder.lineRef} className="ui-vlist__drop-line" aria-hidden="true" />}
         getKey={getKey}
         renderRow={renderRow}
       />
