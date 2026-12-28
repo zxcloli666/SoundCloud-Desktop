@@ -59,9 +59,6 @@ export function linkedReloginMethods(
     seen.add(item.provider);
     out.push({ id: item.provider, handle: item.username ?? item.display_name ?? null });
   }
-  if (out.length === 0) {
-    out.push({ id: 'soundcloud', handle: null });
-  }
   return out;
 }
 
@@ -189,13 +186,15 @@ export const ReloginCard = memo(function ReloginCard({
   const cancel = () => void rpc('chat.login_cancel').catch(() => {});
   const reopen = () => void rpc('ui.chat_relogin_reopen').catch(() => {});
 
-  const retryProvider: ProviderId =
+  const retryProvider: ProviderId | null =
     lastProvider ??
     (isProviderId(login?.provider) ? login.provider : null) ??
     linkedMethods[0]?.id ??
-    'soundcloud';
+    null;
   const otherMethods =
-    linkedMethods.length >= 2 ? linkedMethods.filter((m) => m.id !== retryProvider) : [];
+    retryProvider && linkedMethods.length >= 2
+      ? linkedMethods.filter((m) => m.id !== retryProvider)
+      : [];
   const boundOther = reason === 'bound_other';
 
   return (
@@ -253,15 +252,17 @@ export const ReloginCard = memo(function ReloginCard({
               <p style={{ margin: 0, fontWeight: 600 }}>{failure.title}</p>
               {failure.desc && <p style={{ margin: '4px 0 0', opacity: 0.7 }}>{failure.desc}</p>}
             </div>
-            <Button
-              variant="default"
-              size="md"
-              icon={<RefreshIcon size={14} />}
-              onClick={() => start(retryProvider)}
-              style={{ width: '100%' }}
-            >
-              {t('chReloginRetry')}
-            </Button>
+            {retryProvider && (
+              <Button
+                variant="default"
+                size="md"
+                icon={<RefreshIcon size={14} />}
+                onClick={() => start(retryProvider)}
+                style={{ width: '100%' }}
+              >
+                {t('chReloginRetry')}
+              </Button>
+            )}
             {otherMethods.map((m) => (
               <Button
                 key={m.id}
@@ -274,6 +275,21 @@ export const ReloginCard = memo(function ReloginCard({
                 {t('chReloginConfirmWith', { provider: PROVIDER_LABEL[m.id] })}
               </Button>
             ))}
+          </div>
+        ) : linkedMethods.length === 0 ? (
+          <div className="ch-card__actions">
+            <div className="ch-card__err">
+              <p style={{ margin: 0, fontWeight: 600 }}>{t('chSetUnavailable')}</p>
+            </div>
+            <Button
+              variant="default"
+              size="md"
+              icon={<RefreshIcon size={14} />}
+              onClick={() => void rpc('auth.account_refresh').catch(() => {})}
+              style={{ width: '100%' }}
+            >
+              {t('chReloginRetry')}
+            </Button>
           </div>
         ) : (
           <div className="ch-card__actions">

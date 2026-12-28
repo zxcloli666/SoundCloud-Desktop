@@ -77,7 +77,10 @@ fn is_cover_url(url: &str) -> bool {
     };
     let host = rest.split('/').next().unwrap_or("");
     let lower = host.to_ascii_lowercase();
-    lower == "sndcdn.com" || lower.ends_with(".sndcdn.com")
+    lower == "sndcdn.com"
+        || lower.ends_with(".sndcdn.com")
+        || lower == "storage.scnative.dev"
+        || lower == "storage-star.scnative.dev"
 }
 
 fn sized_t500(url: &str) -> String {
@@ -284,5 +287,30 @@ pub(crate) fn build_suggest(
         playing_urn,
         is_host,
         is_moderator,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_cover_url;
+
+    #[test]
+    fn is_cover_url_allows_sndcdn_and_storage_hosts() {
+        assert!(is_cover_url(
+            "https://storage.scnative.dev/user-media/avatars/scd_123.webp"
+        ));
+        assert!(is_cover_url(
+            "https://storage-star.scnative.dev/user-media/avatars/scd_123.webp"
+        ));
+        assert!(is_cover_url(
+            "https://i1.sndcdn.com/avatars-0001-t500x500.jpg"
+        ));
+        assert!(!is_cover_url(
+            "http://storage.scnative.dev/user-media/avatars/scd_123.webp"
+        ));
+        assert!(!is_cover_url("https://evil.example.com/avatar.webp"));
+        assert!(!is_cover_url(
+            "https://storage.scnative.dev.evil.com/avatar.webp"
+        ));
     }
 }
