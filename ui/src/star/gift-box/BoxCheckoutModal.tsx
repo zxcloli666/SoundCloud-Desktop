@@ -9,6 +9,8 @@ import type {
 } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { CloseIcon } from '../../ui';
+import { methodTitleKey } from '../format';
+import { MethodGlyph } from '../MethodGlyph';
 import { QrBox } from '../QrMatrix';
 import { StarBtn } from '../StarPrimitives';
 import { CopyBtn } from '../StarWidgets';
@@ -148,15 +150,16 @@ export const BoxCheckoutModal = memo(function BoxCheckoutModal({
           </div>
         ) : (
           <>
-            <div className="sgb-chips">
+            <div className="sgb-methods">
               {methods.map((m) => (
                 <button
                   key={m.id}
                   type="button"
-                  className={m.id === methodId ? 'sgb-chip is-on' : 'sgb-chip'}
+                  className={m.id === methodId ? 'sgb-method-btn is-on' : 'sgb-method-btn'}
                   onClick={() => setMethodId(m.id)}
                 >
-                  {m.id.toUpperCase()}
+                  <MethodGlyph kind={m.id} />
+                  <span>{t(methodTitleKey(m.id))}</span>
                 </button>
               ))}
             </div>

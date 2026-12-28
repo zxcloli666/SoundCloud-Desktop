@@ -110,6 +110,7 @@ export const BoxBuilderForm = memo(function BoxBuilderForm({
       <section className="sgb-card">
         <div className="sgb-card__head">
           <h3 className="sgb-card__title">{t('gbStepTag')}</h3>
+          <span className="sgb-count-badge">{filteredTags.length}</span>
         </div>
         <div className="sgb-chips">
           {TABS.map((item) => (
@@ -130,31 +131,33 @@ export const BoxBuilderForm = memo(function BoxBuilderForm({
           placeholder={t('gbSearchTags')}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className="sgb-tag-grid">
-          <button
-            type="button"
-            className={tagId === null ? 'sgb-tag-tile is-on' : 'sgb-tag-tile'}
-            onClick={() => onTag(null)}
-          >
-            <span className="sgb-plan-btn__name">{t('gbNoTag')}</span>
-            <span className="sgb-tag-tile__meta">0</span>
-          </button>
-          {filteredTags.map((tag) => (
+        <div className="sgb-tag-scroll-wrap">
+          <div className="sgb-tag-grid">
             <button
-              key={tag.id}
               type="button"
-              className={tagId === tag.id ? 'sgb-tag-tile is-on' : 'sgb-tag-tile'}
-              onClick={() => onTag(tag.id)}
+              className={tagId === null ? 'sgb-tag-tile is-on' : 'sgb-tag-tile'}
+              onClick={() => onTag(null)}
             >
-              <CustomTagPill label={tag.label} gradient={tag.gradient} style={tag.style} />
-              <span className="sgb-tag-tile__meta">
-                <span>
-                  {formatGiftPrice(tag.price_rub, tag.price_usd_cents, tag.price_xtr, currency)}
-                </span>
-                {tag.exclusive && <span className="sgb-exc">{t('gbExclusive')}</span>}
-              </span>
+              <span className="sgb-plan-btn__name">{t('gbNoTag')}</span>
+              <span className="sgb-tag-tile__meta">0</span>
             </button>
-          ))}
+            {filteredTags.map((tag) => (
+              <button
+                key={tag.id}
+                type="button"
+                className={tagId === tag.id ? 'sgb-tag-tile is-on' : 'sgb-tag-tile'}
+                onClick={() => onTag(tag.id)}
+              >
+                <CustomTagPill label={tag.label} gradient={tag.gradient} style={tag.style} />
+                <span className="sgb-tag-tile__meta">
+                  <span>
+                    {formatGiftPrice(tag.price_rub, tag.price_usd_cents, tag.price_xtr, currency)}
+                  </span>
+                  {tag.exclusive && <span className="sgb-exc">{t('gbExclusive')}</span>}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
