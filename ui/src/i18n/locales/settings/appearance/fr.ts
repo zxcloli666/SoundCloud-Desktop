@@ -202,4 +202,10 @@ export const settingsAppearanceFr = {
   apActRoomCount: 'Salon · {count}/{max}',
   apActJoin: 'Rejoindre',
   apActListen: 'Écouter',
+  stMobileTitle: 'Interface mobile',
+  stMobileDesc:
+    'Mode téléphone séparé pour les tests. La barre latérale et la barre de titre du bureau sont masquées.',
+  stMobileToggle: 'Activer le mode mobile',
+  stMobileToggleDesc:
+    'Navigation inférieure sous le lecteur, en-tête compact et pages adaptées aux écrans étroits',
 } as const;

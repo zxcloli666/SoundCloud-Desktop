@@ -197,4 +197,9 @@ export const settingsAppearanceKo = {
   apActRoomCount: '방 · {count}/{max}',
   apActJoin: '참여',
   apActListen: '듣기',
+  stMobileTitle: '모바일 인터페이스',
+  stMobileDesc:
+    '테스트용 별도 휴대폰 레이아웃입니다. 데스크톱 사이드바와 제목 표시줄이 숨겨집니다.',
+  stMobileToggle: '모바일 모드 켜기',
+  stMobileToggleDesc: '플레이어 아래 하단 내비게이션, 간결한 헤더, 좁은 화면에 맞춘 페이지',
 } as const;

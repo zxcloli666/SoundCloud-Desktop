@@ -1,0 +1,153 @@
+html[data-mobile] {
+  --mobile-tabbar-height: 56px;
+}
+
+html[data-mobile] .sh-body {
+  min-width: 0;
+}
+
+html[data-mobile] .sh-main,
+html[data-mobile] .sh-main.is-deck,
+html[data-mobile] .sh-main.is-moments,
+html[data-mobile] .sh-main.is-fixed {
+  min-width: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+}
+
+html[data-mobile] .sh-main.is-moments .mo-body {
+  padding-bottom: 0;
+}
+
+html[data-mobile] .sh-top-btn {
+  display: none;
+}
+
+/* Player: floating rounded card above the tab bar */
+
+html[data-mobile] .npb {
+  position: relative;
+  inset: auto;
+  z-index: 30;
+  display: block;
+  flex-shrink: 0;
+  margin: 0 10px 10px;
+  padding: 0;
+  pointer-events: auto;
+  transition: none;
+}
+
+html[data-mobile] .npb-bg-glow {
+  display: none;
+}
+
+html[data-mobile] .npb-dock {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px -12px rgb(var(--shade) / calc(0.55 * var(--shade-alpha)));
+}
+
+html[data-mobile] .npb-glass {
+  border-radius: inherit;
+  border: 1px solid var(--shell-line-hi);
+}
+
+/* Pages: tighter horizontal rhythm on phone widths */
+
+html[data-mobile] .hm-inner,
+html[data-mobile] .lib-inner,
+html[data-mobile] .lib-col-inner,
+html[data-mobile] .at-wrap,
+html[data-mobile] .tr-page,
+html[data-mobile] .usr-page,
+html[data-mobile] .art-page,
+html[data-mobile] .pl-page,
+html[data-mobile] .alb-page,
+html[data-mobile] .lib-rel-page {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+html[data-mobile] .hm-inner {
+  padding-top: 14px;
+  padding-bottom: 28px;
+  gap: 22px;
+}
+
+html[data-mobile] .lib-inner,
+html[data-mobile] .lib-col-inner {
+  padding-top: 14px;
+  padding-bottom: 24px;
+  gap: 20px;
+}
+
+html[data-mobile] .at-wrap {
+  padding-top: 12px;
+  padding-bottom: 24px;
+}
+
+html[data-mobile] .usr-page,
+html[data-mobile] .art-page,
+html[data-mobile] .tr-page {
+  padding-top: 14px;
+  padding-bottom: 32px;
+  gap: 18px;
+}
+
+html[data-mobile] .pl-page,
+html[data-mobile] .alb-page,
+html[data-mobile] .lib-rel-page {
+  padding-top: 14px;
+  padding-bottom: 24px;
+}
+
+html[data-mobile] .off-page {
+  padding: 16px 14px 28px;
+}
+
+html[data-mobile] .set-wrap {
+  padding: 14px 12px 32px;
+}
+
+html[data-mobile] .fl-deck__grid {
+  gap: 26px 0;
+}
+
+html[data-mobile] .dk-head {
+  margin-bottom: 14px;
+}
+
+html[data-mobile] .dk-artist {
+  font-size: clamp(24px, 8vw, 40px);
+}
+
+html[data-mobile] .dk-controls {
+  gap: 14px;
+}
+
+html[data-mobile] .ch-page__wrap {
+  padding: 8px 8px 6px;
+}
+
+html[data-mobile] .ch-panel {
+  border-radius: 20px;
+}
+
+/* Queue covers the whole phone viewport */
+
+html[data-mobile] .q-panel,
+html[data-mobile] .q-panel[data-beside="true"] {
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  width: auto;
+  border: 1px solid var(--queue-line);
+  border-radius: 20px;
+  box-shadow: var(--queue-shadow);
+}
+
+html[data-mobile] .q-scrim {
+  inset: 0;
+}

@@ -15,6 +15,15 @@ export {
 } from './diag';
 export { installDragGuard, shouldBlockDragFromTarget } from './dragGuard';
 export { APP_LINKS } from './links';
+export {
+  isMobileUi,
+  MOBILE_DOCK_SPACE,
+  MOBILE_PLAYER_MARGIN,
+  MOBILE_TAB_BAR_HEIGHT,
+  MOBILE_TAB_BAR_MARGIN,
+  setMobileUi,
+  useMobileUi,
+} from './mobile';
 export { RPC_WARN_MS, RpcFailure, rpc, rpcBytes } from './rpc';
 export { bindScrollSync, type ScrollField } from './scrollSync';
 export { hydrateBoot, login } from './session';

@@ -1,5 +1,5 @@
 import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
-import { bindScrollSync, useSlice } from '../core';
+import { bindScrollSync, useMobileUi, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { NowPlayingBar } from '../player/NowPlayingBar';
 import { usePathname } from '../router';
@@ -7,6 +7,8 @@ import { TrackColumnsSync } from '../ui';
 import { AppVideoBackground } from './AppVideoBackground';
 import { AmbientGlow, CoverTint, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { loginPage } from './lazyPages';
+import { MobileHeader } from './MobileHeader';
+import { MobileTabBar } from './MobileTabBar';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { ShellRuntime } from './ShellRuntime';
 import { Sidebar } from './Sidebar';
@@ -14,6 +16,7 @@ import { ThemeRuntime } from './ThemeRuntime';
 import { Titlebar } from './Titlebar';
 import { ToastHost } from './ToastHost';
 import './AppShell.css';
+import './MobileShell.css';
 
 const ChatDock = lazy(() => import('../chat/ChatDock').then((m) => ({ default: m.ChatDock })));
 const DeferredShellHosts = lazy(() => import('./DeferredShellHosts'));
@@ -93,6 +96,7 @@ function useAfterPaint(immediate: boolean): boolean {
 
 export const AppShell = memo(function AppShell() {
   const pathname = usePathname();
+  const mobile = useMobileUi();
   const hasWall = useSlice('wallpaper.state', (w) => Boolean(w?.url));
   const authLoaded = useSlice('auth.session', (s) => s !== undefined);
   const authenticated = useSlice('auth.session', (s) => s?.logged_in ?? false);
@@ -120,7 +124,12 @@ export const AppShell = memo(function AppShell() {
   const mainRef = useRef<HTMLElement | null>(null);
 
   return (
-    <div data-ui="app" data-wall={!showLogin && hasWall ? '' : undefined} className="sh-app">
+    <div
+      data-ui="app"
+      data-wall={!showLogin && hasWall ? '' : undefined}
+      data-mobile={mobile ? '' : undefined}
+      className="sh-app"
+    >
       <ThemeRuntime />
       <TrackColumnsSync />
       <ShellRuntime />
@@ -143,21 +152,31 @@ export const AppShell = memo(function AppShell() {
             <PageGlow />
             <AmbientGlow />
 
-            <ProfileScope id="titlebar">
-              <Titlebar />
-            </ProfileScope>
+            {mobile ? (
+              <MobileHeader />
+            ) : (
+              <ProfileScope id="titlebar">
+                <Titlebar />
+              </ProfileScope>
+            )}
 
             <div className="sh-body">
-              <ProfileScope id="sidebar">
-                <Sidebar />
-              </ProfileScope>
-              <main ref={mainRef} data-ui="main" className={mainClass}>
+              {!mobile && (
+                <ProfileScope id="sidebar">
+                  <Sidebar />
+                </ProfileScope>
+              )}
+              <main
+                ref={mainRef}
+                data-ui="main"
+                className={mobile ? `${mainClass} is-mobile` : mainClass}
+              >
                 <ScrollGuard mainRef={mainRef} />
                 <ProfileScope id="page-outlet">
                   <PageOutlet />
                 </ProfileScope>
               </main>
-              {hostsReady && (
+              {hostsReady && !mobile && (
                 <Suspense fallback={null}>
                   <ChatDock />
                 </Suspense>
@@ -169,6 +188,11 @@ export const AppShell = memo(function AppShell() {
           {!hideNowPlaying && (
             <ProfileScope id="now-playing">
               <NowPlayingBar />
+            </ProfileScope>
+          )}
+          {mobile && (
+            <ProfileScope id="mobile-tabs">
+              <MobileTabBar />
             </ProfileScope>
           )}
         </>

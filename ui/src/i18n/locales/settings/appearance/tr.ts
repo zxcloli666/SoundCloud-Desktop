@@ -198,4 +198,9 @@ export const settingsAppearanceTr = {
   apActRoomCount: 'Oda · {count}/{max}',
   apActJoin: 'Katıl',
   apActListen: 'Dinle',
+  stMobileTitle: 'Mobil arayüz',
+  stMobileDesc: 'Test için ayrı telefon düzeni. Masaüstü kenar çubuğu ve başlık çubuğu gizlenir.',
+  stMobileToggle: 'Mobil modu etkinleştir',
+  stMobileToggleDesc:
+    'Oynatıcının altında alt gezinme, kompakt başlık ve dar ekranlara uyarlanmış sayfalar',
 } as const;

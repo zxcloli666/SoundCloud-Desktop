@@ -199,4 +199,10 @@ export const settingsAppearanceDe = {
   apActRoomCount: 'Raum · {count}/{max}',
   apActJoin: 'Beitreten',
   apActListen: 'Hören',
+  stMobileTitle: 'Mobile Oberfläche',
+  stMobileDesc:
+    'Eigener Telefonmodus zum Testen. Desktop-Seitenleiste und Titelleiste werden ausgeblendet.',
+  stMobileToggle: 'Mobilen Modus aktivieren',
+  stMobileToggleDesc:
+    'Untere Navigation unter dem Player, kompakte Kopfzeile und für schmale Bildschirme angepasste Seiten',
 } as const;

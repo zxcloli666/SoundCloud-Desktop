@@ -197,4 +197,8 @@ export const settingsAppearanceAr = {
   apActRoomCount: 'غرفة · {count}/{max}',
   apActJoin: 'انضمام',
   apActListen: 'استماع',
+  stMobileTitle: 'واجهة الجوال',
+  stMobileDesc: 'وضع هاتف منفصل للاختبار. يتم إخفاء الشريط الجانبي وشريط العنوان في سطح المكتب.',
+  stMobileToggle: 'تمكين وضع الجوال',
+  stMobileToggleDesc: 'تنقل سفلي أسفل المشغل وشريط علوي مدمج وصفحات مهيأة للشاشات الضيقة',
 } as const;

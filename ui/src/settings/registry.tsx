@@ -33,6 +33,7 @@ import {
   PlayerSeekStyleCard,
   UiScaleCard,
 } from './appearance/LookCards';
+import { MobileUiCard } from './appearance/MobileUiCard';
 import { ThemeCard } from './appearance/ThemeCards';
 import { ThemesCard } from './appearance/ThemeCatalogCard';
 import { WallpaperCard } from './appearance/WallpaperCard';
@@ -129,6 +130,9 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
         </ProfileScope>
         <ProfileScope id="appearance-layout">
           <LayoutCard />
+        </ProfileScope>
+        <ProfileScope id="appearance-mobile">
+          <MobileUiCard />
         </ProfileScope>
         <ProfileScope id="appearance-mini-player">
           <MiniPlayerCard />

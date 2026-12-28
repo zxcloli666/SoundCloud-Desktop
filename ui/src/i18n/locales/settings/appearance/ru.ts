@@ -197,4 +197,9 @@ export const settingsAppearanceRu = {
   apActRoomCount: 'Комната · {count}/{max}',
   apActJoin: 'Залететь',
   apActListen: 'Слушать',
+  stMobileTitle: 'Мобильный интерфейс',
+  stMobileDesc: 'Отдельный режим для телефона. Боковое меню и верхняя панель Desktop скрываются.',
+  stMobileToggle: 'Включить мобильный режим',
+  stMobileToggleDesc:
+    'Нижнее меню под плеером, компактная шапка и страницы, адаптированные под узкий экран',
 } as const;

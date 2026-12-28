@@ -201,4 +201,10 @@ export const settingsAppearanceEs = {
   apActRoomCount: 'Sala · {count}/{max}',
   apActJoin: 'Entrar',
   apActListen: 'Escuchar',
+  stMobileTitle: 'Interfaz móvil',
+  stMobileDesc:
+    'Modo móvil independiente para probar. Se ocultan la barra lateral y la barra de título de escritorio.',
+  stMobileToggle: 'Activar el modo móvil',
+  stMobileToggleDesc:
+    'Navegación inferior bajo el reproductor, cabecera compacta y páginas adaptadas a pantallas estrechas',
 } as const;

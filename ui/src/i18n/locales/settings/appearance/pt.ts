@@ -202,4 +202,10 @@ export const settingsAppearancePt = {
   apActRoomCount: 'Sala · {count}/{max}',
   apActJoin: 'Entrar',
   apActListen: 'Ouvir',
+  stMobileTitle: 'Interface móvel',
+  stMobileDesc:
+    'Modo móvel separado para testes. A barra lateral e a barra de título do desktop ficam ocultas.',
+  stMobileToggle: 'Ativar o modo móvel',
+  stMobileToggleDesc:
+    'Navegação inferior abaixo do player, cabeçalho compacto e páginas adaptadas para telas estreitas',
 } as const;
