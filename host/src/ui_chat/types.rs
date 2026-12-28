@@ -193,6 +193,7 @@ pub struct ChatReloginUiView {
     pub browser_failed: bool,
     pub callback_slow: bool,
     pub sealed: bool,
+    pub provider: Option<String>,
     pub keychain: ChatKeychainUiView,
 }
 

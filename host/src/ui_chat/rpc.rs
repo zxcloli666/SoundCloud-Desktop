@@ -6,7 +6,7 @@ use sc_chat::{
     MyPatch, is_star_chat,
 };
 use sc_chat_app::{Chat, ChatConvArg, ChatJoinArg};
-use sc_link::Link;
+use sc_link::{Link, ProviderPhase};
 use sc_rpc::RpcError;
 use scd_chat::DockHandle;
 
@@ -204,6 +204,12 @@ async fn join_invite(app: App, arg: ChatJoinArg) -> Result<ConvId, RpcError> {
 }
 
 async fn relogin_reopen(app: App, _: ()) -> Result<(), RpcError> {
-    app.state::<Link>().login().reopen();
+    let link = app.state::<Link>();
+    let provider = link.provider().view();
+    if provider.mode.as_deref() == Some("relogin") && provider.phase != ProviderPhase::Idle {
+        link.provider().reopen();
+    } else {
+        link.login().reopen();
+    }
     Ok(())
 }

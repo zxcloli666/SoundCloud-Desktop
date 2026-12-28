@@ -5,7 +5,7 @@ use sc_chat_app::{
     ChatState, ChatStorage, ChatToast, LIST_KEY, STATUS_KEY, STORAGE_KEY, TOASTS_KEY,
 };
 use sc_chat_runtime::DeviceLimit;
-use sc_link::Link;
+use sc_link::{Link, LoginError, LoginErrorKind, LoginPhase, ProviderPhase};
 use sc_news::{CHANNEL_KEY as NEWS_CHANNEL_KEY, NewsChannelSlice};
 use sc_rooms::{
     CHAT_KEY as ROOM_CHAT_KEY, RoomChatState, RoomPhase, RoomState, STATE_KEY as ROOM_STATE_KEY,
@@ -187,7 +187,42 @@ pub(crate) fn build_list(store: &Store, local: &LocalState) -> ChatListUiView {
 }
 
 pub(crate) fn build_relogin(app: &App, local: &LocalState) -> ChatReloginUiView {
-    let login = app.state::<Link>().login().view();
+    let link = app.state::<Link>();
+    let provider = link.provider().view();
+    if provider.mode.as_deref() == Some("relogin") && provider.phase != ProviderPhase::Idle {
+        let phase = match provider.phase {
+            ProviderPhase::Starting => LoginPhase::Starting,
+            ProviderPhase::Waiting => LoginPhase::Waiting,
+            ProviderPhase::Done => LoginPhase::Done,
+            ProviderPhase::Failed => {
+                if provider.keychain.is_some() {
+                    LoginPhase::Keychain
+                } else {
+                    LoginPhase::Failed
+                }
+            }
+            _ => LoginPhase::Idle,
+        };
+        let error = provider.login_error.or_else(|| {
+            provider.error.map(|m| LoginError {
+                kind: LoginErrorKind::Failed,
+                message: Some(m),
+                retry_after_s: None,
+            })
+        });
+        return ChatReloginUiView {
+            phase,
+            stage: None,
+            url: provider.url,
+            error,
+            browser_failed: provider.browser_failed,
+            callback_slow: provider.callback_slow,
+            sealed: provider.sealed,
+            provider: provider.provider,
+            keychain: local.keychain.clone(),
+        };
+    }
+    let login = link.login().view();
     ChatReloginUiView {
         phase: login.phase,
         stage: login.stage,
@@ -196,6 +231,7 @@ pub(crate) fn build_relogin(app: &App, local: &LocalState) -> ChatReloginUiView 
         browser_failed: login.browser_failed,
         callback_slow: login.callback_slow,
         sealed: login.sealed,
+        provider: (login.phase != LoginPhase::Idle).then(|| "soundcloud".to_owned()),
         keychain: local.keychain.clone(),
     }
 }
