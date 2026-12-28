@@ -120,8 +120,10 @@ fn sync_opened(state: &mut State, library: &Library, desired: HashSet<ListKey>) 
 }
 
 fn user_urn(id: &str) -> String {
-    if id.starts_with("soundcloud:users:") {
+    if id.starts_with("soundcloud:users:") || id.starts_with("scd:users:") {
         id.to_owned()
+    } else if id.starts_with("scd_") {
+        format!("scd:users:{id}")
     } else {
         format!("soundcloud:users:{id}")
     }
@@ -201,4 +203,26 @@ pub fn bind(app: &App, slice: Slice<StarUsersView>) -> Vec<AbortHandle> {
         })
         .abort_handle();
     vec![proj, ref_task]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::user_urn;
+
+    #[test]
+    fn user_urn_handles_soundcloud_and_native_ids() {
+        assert_eq!(user_urn("1053353218"), "soundcloud:users:1053353218");
+        assert_eq!(
+            user_urn("soundcloud:users:1053353218"),
+            "soundcloud:users:1053353218"
+        );
+        assert_eq!(
+            user_urn("scd_797234056932213"),
+            "scd:users:scd_797234056932213"
+        );
+        assert_eq!(
+            user_urn("scd:users:scd_797234056932213"),
+            "scd:users:scd_797234056932213"
+        );
+    }
 }

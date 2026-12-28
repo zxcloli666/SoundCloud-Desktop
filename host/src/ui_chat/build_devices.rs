@@ -248,7 +248,14 @@ pub(crate) fn build_people(store: &Store, query: &str) -> ChatPeopleUiView {
                 let Some(profile) = read_slice::<UserProfile>(store, &format!("user:{urn}")) else {
                     continue;
                 };
-                let id = profile.user.id.to_string();
+                let id = profile
+                    .user
+                    .urn
+                    .rsplit(':')
+                    .next()
+                    .filter(|part| !part.is_empty())
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| profile.user.id.to_string());
                 if my_id.as_deref() == Some(id.as_str()) {
                     continue;
                 }

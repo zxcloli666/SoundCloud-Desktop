@@ -38,11 +38,13 @@ const ACTION_KEYS: Record<string, MessageKey> = {
   comment_delete: 'actionHistoryCommentDelete',
 };
 
-function routeForUrn(urn: string | null | undefined): string | null {
+export function routeForUrn(urn: string | null | undefined): string | null {
   if (!urn) return null;
   if (urn.startsWith('soundcloud:tracks:')) return `/track/${encodeURIComponent(urn)}`;
   if (urn.startsWith('soundcloud:playlists:')) return `/playlist/${encodeURIComponent(urn)}`;
-  if (urn.startsWith('soundcloud:users:')) return `/user/${encodeURIComponent(urn)}`;
+  if (urn.startsWith('soundcloud:users:') || urn.startsWith('scd:users:')) {
+    return `/user/${encodeURIComponent(urn)}`;
+  }
   return null;
 }
 
