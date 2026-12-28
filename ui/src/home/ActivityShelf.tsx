@@ -1,9 +1,9 @@
 import { memo, useRef, type WheelEvent } from 'react';
+import { openUserProfile } from '../chat';
 import { rpc, useSlice } from '../core';
 import type { HomeActivityItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { StyledNick } from '../nick/StyledNick';
-import { navigate } from '../router';
 import { UserTagBadge } from '../tags/UserTagBadge';
 import {
   Avatar,
@@ -95,7 +95,6 @@ export const ActivityShelf = memo(function ActivityShelf() {
           {items.map((item) => {
             const isRoom = Boolean(item.room_host_id);
             const coverSrc = imageProxyUrl(item.artwork_url, 't200x200');
-            const userRoute = `/user/${encodeURIComponent(item.user_urn)}`;
             return (
               <article
                 key={`${item.user_urn}:${item.track_urn}`}
@@ -107,7 +106,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
                     className={
                       item.has_star ? 'hm-act-card__avatar-btn is-star' : 'hm-act-card__avatar-btn'
                     }
-                    onClick={() => navigate(userRoute)}
+                    onClick={() => openUserProfile(item.user_urn)}
                   >
                     <Avatar src={item.avatar_url} alt={item.username} size={28} />
                   </button>
@@ -115,7 +114,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
                     <button
                       type="button"
                       className="hm-act-card__username"
-                      onClick={() => navigate(userRoute)}
+                      onClick={() => openUserProfile(item.user_urn)}
                     >
                       <StyledNick userId={item.user_urn} name={item.username} compact />
                     </button>
