@@ -322,6 +322,7 @@ pub(crate) fn merge_live_items(
         });
     }
 
+    items.sort_by_key(|item| (item.room_host_id.is_none(), !item.has_star));
     items
 }
 

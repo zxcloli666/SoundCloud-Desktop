@@ -215,34 +215,115 @@ fn merge_live_items_populates_open_room_media_and_deduplicates() {
     let merged = merge_live_items(live, &open);
     assert_eq!(merged.len(), 3);
 
-    assert!(merged[0].room_host_id.is_none());
-    assert_eq!(merged[0].username, "listener");
-
     assert_eq!(
-        merged[1].room_host_id.as_deref(),
+        merged[0].room_host_id.as_deref(),
         Some("soundcloud:users:200")
     );
     assert_eq!(
-        merged[1].avatar_url.as_deref(),
+        merged[0].avatar_url.as_deref(),
         Some("https://i1.sndcdn.com/host200.jpg")
     );
     assert_eq!(
-        merged[1].artwork_url.as_deref(),
+        merged[0].artwork_url.as_deref(),
         Some("https://i1.sndcdn.com/art2.jpg")
     );
-    assert_eq!(merged[1].room_listeners, Some(3));
-    assert_eq!(merged[1].room_max_listeners, Some(15));
-    assert!(merged[1].has_star);
+    assert_eq!(merged[0].room_listeners, Some(3));
+    assert_eq!(merged[0].room_max_listeners, Some(15));
+    assert!(merged[0].has_star);
 
-    assert_eq!(merged[2].username, "Lol Pol");
+    assert_eq!(merged[1].username, "Lol Pol");
     assert_eq!(
-        merged[2].avatar_url.as_deref(),
+        merged[1].avatar_url.as_deref(),
         Some("https://i1.sndcdn.com/host300.jpg")
     );
     assert_eq!(
-        merged[2].artwork_url.as_deref(),
+        merged[1].artwork_url.as_deref(),
         Some("https://i1.sndcdn.com/art3.jpg")
     );
-    assert_eq!(merged[2].room_listeners, Some(1));
-    assert_eq!(merged[2].room_max_listeners, Some(10));
+    assert_eq!(merged[1].room_listeners, Some(1));
+    assert_eq!(merged[1].room_max_listeners, Some(10));
+
+    assert!(merged[2].room_host_id.is_none());
+    assert_eq!(merged[2].username, "listener");
+}
+
+#[test]
+fn merge_live_items_places_rooms_before_tracks_even_with_star_tracks() {
+    let live = vec![
+        HomeActivityItem {
+            user_urn: "10".to_owned(),
+            username: "star_track".to_owned(),
+            avatar_url: None,
+            track_urn: "soundcloud:tracks:10".to_owned(),
+            title: "Star Track".to_owned(),
+            artist: "Artist".to_owned(),
+            artwork_url: None,
+            room_host_id: None,
+            room_listeners: None,
+            room_max_listeners: None,
+            has_star: true,
+            tag: None,
+            updated_secs_ago: 1,
+        },
+        HomeActivityItem {
+            user_urn: "20".to_owned(),
+            username: "plain_track".to_owned(),
+            avatar_url: None,
+            track_urn: "soundcloud:tracks:20".to_owned(),
+            title: "Plain Track".to_owned(),
+            artist: "Artist".to_owned(),
+            artwork_url: None,
+            room_host_id: None,
+            room_listeners: None,
+            room_max_listeners: None,
+            has_star: false,
+            tag: None,
+            updated_secs_ago: 2,
+        },
+        HomeActivityItem {
+            user_urn: "30".to_owned(),
+            username: "plain_room".to_owned(),
+            avatar_url: None,
+            track_urn: "soundcloud:tracks:30".to_owned(),
+            title: "Plain Room".to_owned(),
+            artist: "Artist".to_owned(),
+            artwork_url: None,
+            room_host_id: Some("30".to_owned()),
+            room_listeners: Some(2),
+            room_max_listeners: Some(10),
+            has_star: false,
+            tag: None,
+            updated_secs_ago: 10,
+        },
+    ];
+
+    let open = RoomOpenList {
+        rooms: vec![OpenRoomItem {
+            host_id: "soundcloud:users:40".to_owned(),
+            title: None,
+            host_name: "star_room".to_owned(),
+            host_avatar_url: None,
+            status: RoomPlaybackStatus::Playing,
+            track: Some(OpenRoomTrack {
+                title: "Star Room".to_owned(),
+                artist: Some("Artist".to_owned()),
+                artwork_url: None,
+            }),
+            listeners: 4,
+            capacity: 15,
+            full: false,
+            star_host: true,
+            cover: None,
+            backdrop: None,
+            created_at: 1,
+        }],
+        ..RoomOpenList::default()
+    };
+
+    let merged = merge_live_items(live, &open);
+    let names: Vec<&str> = merged.iter().map(|i| i.username.as_str()).collect();
+    assert_eq!(
+        names,
+        vec!["star_room", "plain_room", "star_track", "plain_track"]
+    );
 }
