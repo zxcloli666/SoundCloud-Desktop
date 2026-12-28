@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { HomeBlock } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { openLayoutContextMenu } from '../player/LayoutContextMenu';
@@ -7,6 +7,7 @@ import { ActivityShelf } from './ActivityShelf';
 import { type ArchiveKind, ArchiveStation } from './ArchiveStation';
 import { FlowDeck } from './FlowDeck';
 import { HomeShelf } from './HomeShelf';
+import { MobileHomeLibrary } from './MobileHomeLibrary';
 import { MomentsShelf } from './MomentsShelf';
 import { ReleasesShelf } from './ReleasesShelf';
 import './HomePage.css';
@@ -46,6 +47,7 @@ function openHomeMenu(event: React.MouseEvent) {
 }
 
 export const HomePage = memo(function HomePage() {
+  const mobile = useMobileUi();
   const blocks = useSlice('ui.home_layout', (l) => l?.blocks ?? DEFAULT_BLOCKS);
   const groups = useMemo(() => groupBlocks(blocks), [blocks]);
 
@@ -98,6 +100,11 @@ export const HomePage = memo(function HomePage() {
               </ProfileScope>
             );
           })}
+          {mobile && (
+            <ProfileScope id="home-library">
+              <MobileHomeLibrary />
+            </ProfileScope>
+          )}
         </div>
       </div>
     </ProfileScope>

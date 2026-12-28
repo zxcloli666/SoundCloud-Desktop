@@ -52,7 +52,7 @@ test('mobile tab bar uses sidebar order for the primary tabs', async () => {
 
   assert.match(html, /data-ui="mobile-tabbar"/);
   assert.equal([...html.matchAll(/data-ui="mobile-tab"/g)].length, 5);
-  const order = ['/home', '/moments', '/discover', '/library', '/chats'].map((href) =>
+  const order = ['/home', '/moments', '/discover', '/chats', '/library'].map((href) =>
     html.indexOf(`href="${href}"`),
   );
   assert.ok(order.every((index) => index >= 0));
@@ -228,4 +228,152 @@ test('mobile dock and player are floating rounded cards', () => {
   assert.match(hostRule, /margin:\s*0\s*10px\s*10px\s*;/);
   const dockRule = shellCss.match(/html\[data-mobile\]\s+\.npb-dock\s*\{([^}]*)\}/)?.[1] ?? '';
   assert.match(dockRule, /border-radius:\s*20px\s*;/);
+});
+
+test('mobile library shows profile card, toolbar without Soundprint and loading list', async () => {
+  const store = await vite.ssrLoadModule('/src/core/store.ts');
+  apply(store, 'settings.core', { language: 'en' });
+  apply(store, 'ui.library_layout', {
+    authenticated: true,
+    validated: true,
+    online: true,
+    premium: false,
+    username: 'Tester',
+    avatar_raw: null,
+    blocks: [],
+    quick_pinned: [],
+  });
+  const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
+  await ensureLocale('en');
+  const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
+  const { LibraryPage } = await vite.ssrLoadModule('/src/library/LibraryPage.tsx');
+
+  mobile.setMobileUi(true);
+  try {
+    const html = renderToStaticMarkup(createElement(LibraryPage));
+    assert.match(html, /data-ui="page" data-page="library"/);
+    assert.match(html, /class="lib-masthead"/);
+    assert.doesNotMatch(html, /data-ui="soundprint"/);
+    assert.match(html, /data-ui="mobile-library-toolbar"/);
+    const labels = [...html.matchAll(/ui-segmented__btn[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]);
+    assert.deepEqual(labels, ['Likes', 'Playlists', 'History', 'Offline']);
+    assert.match(html, /data-ui="mobile-library-loading"/);
+  } finally {
+    mobile.setMobileUi(false);
+  }
+
+  const desktopHtml = renderToStaticMarkup(createElement(LibraryPage));
+  assert.match(desktopHtml, /data-ui="page" data-page="library"/);
+  assert.doesNotMatch(desktopHtml, /data-ui="mobile-library-toolbar"/);
+});
+
+test('mobile home receives library blocks missing from Home and Soundprint', async () => {
+  const store = await vite.ssrLoadModule('/src/core/store.ts');
+  apply(store, 'settings.core', { language: 'en' });
+  const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
+  await ensureLocale('en');
+
+  apply(store, 'ui.home_layout', { authenticated: true, blocks: ['river'] });
+  apply(store, 'ui.library_layout', {
+    authenticated: true,
+    validated: true,
+    online: true,
+    premium: false,
+    username: 'Tester',
+    avatar_raw: null,
+    blocks: [
+      'fresh',
+      'continue',
+      'stats',
+      'playlists',
+      'liked_playlists',
+      'liked_albums',
+      'local',
+      'artists',
+      'superlikes',
+      'likes',
+      'dislikes',
+    ],
+    quick_pinned: [],
+  });
+  apply(store, 'ui.library_hub', {
+    genre: null,
+    soundprint: {
+      has_data: true,
+      spectrum: [{ genre: 'Pop', share: 0.6, color: '#ff5500' }],
+      tint: null,
+    },
+    fresh: {
+      items: [],
+      tracks: [],
+      total: 0,
+      unheard: 0,
+      loading: false,
+      fetching: false,
+      has_followings: false,
+    },
+    continue_tracks: [],
+    stats_teaser: null,
+    recap_year: null,
+    playlists: [
+      {
+        urn: 'soundcloud:playlists:1',
+        title: 'My Mix',
+        owner: 'Tester',
+        cover_raw: null,
+        track_count: 3,
+        likes_count: null,
+        sharing: null,
+        release_kind: null,
+        genre: null,
+      },
+    ],
+    playlists_count: 1,
+    liked_playlists: [],
+    liked_albums: [],
+    local_tracks: [],
+    local_count: 0,
+    artists: [],
+    artists_count: null,
+    superlikes: [],
+    superlikes_count: 0,
+    likes: [
+      {
+        key: 't1',
+        urn: 'soundcloud:tracks:1',
+        title: 'Track One',
+        artist: 'Artist',
+        artist_urn: null,
+        artist_route: null,
+        album_id: null,
+        cover_raw: null,
+        duration_ms: 180000,
+        plays: null,
+        likes: null,
+        age: null,
+        genre: null,
+        rating: null,
+        has_video: false,
+        superliked: false,
+        heard: false,
+      },
+    ],
+    likes_count: 1,
+    disliked_count: 2,
+    library_empty: false,
+    notice: null,
+    waiting_rails: [],
+  });
+
+  const { MobileHomeLibrary } = await vite.ssrLoadModule('/src/home/MobileHomeLibrary.tsx');
+  const html = renderToStaticMarkup(createElement(MobileHomeLibrary));
+
+  assert.match(html, /data-ui="mobile-home-library"/);
+  assert.match(html, /data-ui="soundprint"/);
+  assert.match(html, />Pop</);
+  assert.match(html, /href="\/library\/playlists"/);
+  assert.match(html, /href="\/library\/dislikes"/);
+  assert.doesNotMatch(html, /href="\/library\/likes"/);
+  assert.doesNotMatch(html, /href="\/library\/superlikes"/);
+  assert.doesNotMatch(html, /href="\/library\/following"/);
 });

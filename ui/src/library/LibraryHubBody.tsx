@@ -57,7 +57,13 @@ const WAIT_ICONS: Partial<Record<LibraryHubBlock, ReactNode>> = {
   likes: <HeartIcon size={16} />,
 };
 
-export const LibraryHubBody = memo(function LibraryHubBody() {
+export const LibraryHubBody = memo(function LibraryHubBody({
+  only,
+  hideEmpty = false,
+}: {
+  only?: readonly LibraryHubBlock[];
+  hideEmpty?: boolean;
+} = {}) {
   const t = useT();
   const blocks = useSlice('ui.library_layout', (l) => l?.blocks ?? EMPTY_BLOCKS);
   const hub = useSlice('ui.library_hub', (h) => h);
@@ -66,6 +72,8 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
   }, []);
 
   if (!hub) return null;
+
+  const visible = only ? blocks.filter((id) => only.includes(id)) : blocks;
 
   const waitMap = new Map(
     hub.waiting_rails.map((w, i) => [w.id, { notice: w.notice, lead: i === 0 }]),
@@ -238,7 +246,7 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
 
   return (
     <>
-      {hub.library_empty && (
+      {!hideEmpty && hub.library_empty && (
         <div className="lib-empty-wrap">
           {hub.notice ? (
             <SyncNoticeCard notice={hub.notice} ownedByMe scope="likes" onRetry={retryAll} />
@@ -247,7 +255,7 @@ export const LibraryHubBody = memo(function LibraryHubBody() {
           )}
         </div>
       )}
-      {blocks.map((id) => {
+      {visible.map((id) => {
         const node = renderBlock(id);
         return node ? <div key={id}>{node}</div> : null;
       })}

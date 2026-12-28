@@ -1,0 +1,10 @@
+.mhl {
+  display: contents;
+}
+
+.mhl-card {
+  border-radius: 20px;
+  border: 1px solid var(--shell-line);
+  background: var(--ui-card-bg);
+  padding: 16px 18px;
+}

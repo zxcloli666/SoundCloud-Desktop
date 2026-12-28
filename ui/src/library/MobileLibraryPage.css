@@ -1,0 +1,76 @@
+.mlib-inner {
+  gap: 18px;
+}
+
+.mlib-page .lib-masthead {
+  padding: 18px;
+  border-radius: 20px;
+}
+
+.mlib-page .lib-masthead__top {
+  gap: 14px;
+}
+
+.mlib-page .lib-masthead__greet {
+  min-width: 0;
+}
+
+.mlib-page .lib-masthead__title {
+  font-size: 24px;
+}
+
+.mlib-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  padding: 8px 0;
+  margin: 0 -2px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--shell) 92%, transparent) 70%,
+    transparent
+  );
+}
+
+.mlib-seg.ui-segmented {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  padding: 4px;
+  border: 1px solid var(--shell-line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--shell-side-solid) 88%, transparent);
+  backdrop-filter: blur(var(--glass-blur-soft));
+}
+
+html[data-perf="light"] .mlib-seg.ui-segmented {
+  background: rgb(var(--surface));
+}
+
+.mlib-seg .ui-segmented__btn {
+  padding: 10px 4px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mlib-seg .ui-segmented__btn.is-active {
+  background: var(--ui-seg-active);
+}
+
+.mlib-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-bottom: 24px;
+}
+
+.mlib-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

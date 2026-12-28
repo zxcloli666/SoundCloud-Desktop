@@ -17,12 +17,18 @@ const TAB_MAP: Record<string, TabSpec> = {
   chats: { to: '/chats', label: 'navChats', icon: <ChatsIcon size={20} /> },
 };
 
-const DEFAULT_TABS = ['home', 'moments', 'discover', 'library', 'chats'] as const;
+const DEFAULT_TABS = ['home', 'moments', 'discover', 'chats', 'library'] as const;
+
+function libraryLast(ids: readonly string[]): string[] {
+  const rest = ids.filter((id) => id !== 'library');
+  if (ids.includes('library')) rest.push('library');
+  return rest;
+}
 
 function tabIds(items: readonly { id: string; hidden: boolean }[]): string[] {
   if (items.length === 0) return [...DEFAULT_TABS];
   const visible = items.filter((item) => !item.hidden && TAB_MAP[item.id]).map((item) => item.id);
-  if (visible.length > 0) return visible;
+  if (visible.length > 0) return libraryLast(visible);
   return [...DEFAULT_TABS];
 }
 
