@@ -1,4 +1,4 @@
-import { type MouseEvent, memo } from 'react';
+import { type MouseEvent, memo, type PointerEvent as ReactPointerEvent } from 'react';
 import type { CollectionTrackItem, TrackMenuSurface } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
@@ -42,14 +42,14 @@ export type CollectionTrackRowProps = {
   playlistUrn?: string | null;
   menuSurface?: TrackMenuSurface;
   reorderable?: boolean;
+  dragging?: boolean;
   showGenreBar?: boolean;
   showAddToPlaylist?: boolean;
   showReleaseDate?: boolean;
   onPlay: (index: number) => void;
   onHover?: (urn: string | null) => void;
   onRemove?: (urn: string) => void;
-  onDragStartIndex?: (index: number) => void;
-  onDropAtIndex?: (targetIndex: number) => void;
+  onPointerDownRow?: (index: number, event: ReactPointerEvent<HTMLElement>) => void;
 };
 
 export function sameCollectionTrack(a: TrackRowItem, b: TrackRowItem): boolean {

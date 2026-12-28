@@ -37,6 +37,7 @@ import {
 } from './SidebarChrome';
 import { SidebarPins } from './SidebarPins';
 import { StarCard } from './StarCard';
+import { useSidebarReorder } from './useSidebarReorder';
 import './Sidebar.css';
 
 type NavSpec = { id: string; to: string; label: MessageKey; icon: ReactNode };
@@ -186,7 +187,11 @@ export const Sidebar = memo(function Sidebar() {
   const offline = useSlice('api.hosts', (h) => Boolean(h?.offline || h?.offline_bypass));
   const sidebarMenu = useLayoutContextMenu('sidebar');
   const quickMenu = useLayoutContextMenu('quick');
-  const [dragging, setDragging] = useState<string | null>(null);
+  const sidebarDrag = useSidebarReorder();
+
+  const moveSidebar = (from: string, to: string) => {
+    void rpc('ui.appearance_layout_move', { scope: 'sidebar', from, to }).catch(() => {});
+  };
 
   const navIds = sidebarItems
     .filter((entry) => !entry.hidden || (entry.id === 'offline' && offline))
@@ -214,32 +219,14 @@ export const Sidebar = memo(function Sidebar() {
             <NavLink
               key={id}
               to={item.to}
-              draggable
               data-ui="nav-item"
+              data-sidebar-drag-group="sidebar"
+              data-sidebar-drag-id={id}
+              data-dragging={sidebarDrag.draggingKey === `sidebar:${id}` ? 'true' : undefined}
+              data-drag-over={sidebarDrag.overKey === `sidebar:${id}` ? 'true' : undefined}
               title={collapsed ? t(item.label) : undefined}
               className={alert ? 'sh-row nav-row is-alert' : 'sh-row nav-row'}
-              onDragStart={(e) => {
-                e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setData('text/plain', id);
-                setDragging(id);
-              }}
-              onDragOver={(e) => {
-                if (!dragging || dragging === id) return;
-                e.preventDefault();
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                const from = dragging ?? e.dataTransfer.getData('text/plain');
-                setDragging(null);
-                if (from && from !== id) {
-                  void rpc('ui.appearance_layout_move', {
-                    scope: 'sidebar',
-                    from,
-                    to: id,
-                  }).catch(() => {});
-                }
-              }}
-              onDragEnd={() => setDragging(null)}
+              onPointerDown={(e) => sidebarDrag.beginDrag('sidebar', id, moveSidebar, e)}
             >
               <span className="sh-row__icon">{item.icon}</span>
               <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>

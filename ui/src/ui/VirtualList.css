@@ -35,3 +35,22 @@
 .ui-vgrid__cell {
   min-width: 0;
 }
+
+.ui-vlist__drop-line {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgb(var(--accent-rgb) / 0.55);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 6;
+  transition: opacity 100ms ease;
+}
+
+[data-ui="track-row"][data-dragging="true"] {
+  opacity: 0.45;
+}

@@ -1,4 +1,12 @@
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { bindScrollSync } from '../core';
 import type { UiScroll } from '../core/gen/rpc';
 import * as store from '../core/store';
@@ -18,6 +26,8 @@ export type VirtualListProps<T> = {
   getKey: (item: T, index: number) => string;
   renderRow: (item: T, index: number) => ReactNode;
   onNearEnd?: () => void;
+  innerRef?: RefObject<HTMLDivElement | null>;
+  overlay?: ReactNode;
   className?: string;
 };
 
@@ -57,6 +67,8 @@ export function VirtualList<T>({
   getKey,
   renderRow,
   onNearEnd,
+  innerRef,
+  overlay,
   className,
 }: VirtualListProps<T>) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
@@ -222,7 +234,7 @@ export function VirtualList<T>({
         .join(' ')}
       style={height !== undefined ? { height } : undefined}
     >
-      <div className="ui-vlist__inner" style={{ height: `${totalHeight}px` }}>
+      <div ref={innerRef} className="ui-vlist__inner" style={{ height: `${totalHeight}px` }}>
         {items.slice(range.start, range.end).map((item, offset) => {
           const index = range.start + offset;
           return (
@@ -238,6 +250,7 @@ export function VirtualList<T>({
             </div>
           );
         })}
+        {overlay}
       </div>
     </div>
   );

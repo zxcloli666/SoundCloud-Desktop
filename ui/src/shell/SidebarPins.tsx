@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useState } from 'react';
+import { memo, type ReactNode, type PointerEvent as ReactPointerEvent, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { PinnedArtist, PinnedPlaylist } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
@@ -19,6 +19,7 @@ import {
   UsersIcon,
 } from '../ui';
 import { EMPTY_LAYOUT_ITEMS, sameLayoutItems } from './SidebarChrome';
+import { useSidebarReorder } from './useSidebarReorder';
 
 const QUICK_META: Record<string, { label: MessageKey; icon: ReactNode }> = {
   history: { label: 'quickHistory', icon: <ClockIcon size={16} /> },
@@ -71,7 +72,9 @@ function QuickRow({
   onUnpin,
   dragId,
   dragGroup,
-  onMove,
+  dragging,
+  dragOver,
+  onDragPointerDown,
 }: {
   to: string;
   icon: ReactNode;
@@ -81,42 +84,20 @@ function QuickRow({
   onUnpin?: () => void;
   dragId?: string;
   dragGroup?: string;
-  onMove?: (from: string, to: string) => void;
+  dragging?: boolean;
+  dragOver?: boolean;
+  onDragPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void;
 }) {
-  const canDrag = Boolean(dragId && onMove);
   return (
     <div
       className="sh-pin-wrap"
-      onDragOver={(e) => {
-        if (!canDrag) return;
-        e.preventDefault();
-      }}
-      onDrop={(e) => {
-        if (!dragId || !dragGroup || !onMove) return;
-        const raw = e.dataTransfer.getData('text/plain');
-        const prefix = `${dragGroup}:`;
-        if (!raw.startsWith(prefix)) return;
-        e.preventDefault();
-        const from = raw.slice(prefix.length);
-        if (from && from !== dragId) onMove(from, dragId);
-      }}
+      data-sidebar-drag-group={dragGroup}
+      data-sidebar-drag-id={dragId}
+      data-dragging={dragging ? 'true' : undefined}
+      data-drag-over={dragOver ? 'true' : undefined}
+      onPointerDown={onDragPointerDown}
     >
-      <NavLink
-        to={to}
-        exact
-        draggable={canDrag}
-        onDragStart={
-          canDrag
-            ? (e) => {
-                if (!dragId || !dragGroup) return;
-                e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setData('text/plain', `${dragGroup}:${dragId}`);
-              }
-            : undefined
-        }
-        title={collapsed ? title : undefined}
-        className="sh-row sh-row--sub"
-      >
+      <NavLink to={to} exact title={collapsed ? title : undefined} className="sh-row sh-row--sub">
         <span className="sh-row__icon">{icon}</span>
         <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>{title}</span>
       </NavLink>
@@ -145,6 +126,7 @@ export const SidebarPins = memo(function SidebarPins({
 }) {
   const t = useT();
   const [moreOpen, setMoreOpen] = useState(false);
+  const drag = useSidebarReorder();
   const quickItems = useSlice('ui.layouts', (l) => l?.quick ?? EMPTY_LAYOUT_ITEMS, sameLayoutItems);
   const pins = useSlice(
     'ui.layouts',
@@ -162,6 +144,17 @@ export const SidebarPins = memo(function SidebarPins({
   const playlistUrns = pins.playlists.map((p) => p.urn);
   const artistIds = pins.artists.map((a) => a.id);
 
+  const moveQuick = (from: string, to: string) =>
+    void rpc('ui.appearance_layout_move', { scope: 'quick', from, to }).catch(() => {});
+  const movePlaylist = (from: string, to: string) =>
+    void rpc('settings.desktop_reorder_pinned_playlists', {
+      urns: moveId(playlistUrns, from, to),
+    }).catch(() => {});
+  const moveArtist = (from: string, to: string) =>
+    void rpc('settings.desktop_reorder_pinned_artists', {
+      ids: moveId(artistIds, from, to),
+    }).catch(() => {});
+
   return (
     <>
       <div data-ui="sidebar-pins" className="sh-pins">
@@ -177,9 +170,9 @@ export const SidebarPins = memo(function SidebarPins({
               collapsed={collapsed}
               dragId={id}
               dragGroup="quick"
-              onMove={(from, to) =>
-                void rpc('ui.appearance_layout_move', { scope: 'quick', from, to }).catch(() => {})
-              }
+              dragging={drag.draggingKey === `quick:${id}`}
+              dragOver={drag.overKey === `quick:${id}`}
+              onDragPointerDown={(e) => drag.beginDrag('quick', id, moveQuick, e)}
             />
           );
         })}
@@ -195,11 +188,9 @@ export const SidebarPins = memo(function SidebarPins({
               unpinLabel={t('sidebarUnpin')}
               dragId={pl.urn}
               dragGroup="pl"
-              onMove={(from, to) =>
-                void rpc('settings.desktop_reorder_pinned_playlists', {
-                  urns: moveId(playlistUrns, from, to),
-                }).catch(() => {})
-              }
+              dragging={drag.draggingKey === `pl:${pl.urn}`}
+              dragOver={drag.overKey === `pl:${pl.urn}`}
+              onDragPointerDown={(e) => drag.beginDrag('pl', pl.urn, movePlaylist, e)}
               onUnpin={() =>
                 void rpc('settings.desktop_unpin_playlist', { urn: pl.urn }).catch(() => {})
               }
@@ -228,11 +219,9 @@ export const SidebarPins = memo(function SidebarPins({
             unpinLabel={t('sidebarUnpin')}
             dragId={artist.id}
             dragGroup="artist"
-            onMove={(from, to) =>
-              void rpc('settings.desktop_reorder_pinned_artists', {
-                ids: moveId(artistIds, from, to),
-              }).catch(() => {})
-            }
+            dragging={drag.draggingKey === `artist:${artist.id}`}
+            dragOver={drag.overKey === `artist:${artist.id}`}
+            onDragPointerDown={(e) => drag.beginDrag('artist', artist.id, moveArtist, e)}
             onUnpin={() =>
               void rpc('settings.desktop_unpin_artist', { id: artist.id }).catch(() => {})
             }

@@ -31,6 +31,8 @@ const BoardCtx = createContext<BoardState | null>(null);
 
 const EMPTY: readonly string[] = [];
 const DRAG_THRESHOLD_PX = 5;
+const BLOCKED_ZONE_DRAG_SELECTOR =
+  '[data-no-drag], [role="slider"], input, textarea, select, [contenteditable="true"], [contenteditable=""]';
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
   if (a === b) return true;
@@ -41,12 +43,19 @@ function sameIds(a: readonly string[], b: readonly string[]): boolean {
   return true;
 }
 
-function readZone(el: Element | null): Zone | null {
+export function readZone(el: Element | null): Zone | null {
   const raw = el?.getAttribute('data-zone');
-  if (raw === 'left' || raw === 'before' || raw === 'after' || raw === 'right') {
+  if (raw === 'title' || raw === 'left' || raw === 'before' || raw === 'after' || raw === 'right') {
     return raw;
   }
   return null;
+}
+
+export function shouldIgnoreZoneDragTarget(target: EventTarget | null): boolean {
+  const el =
+    target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+  if (!el) return true;
+  return Boolean(el.closest(BLOCKED_ZONE_DRAG_SELECTOR));
 }
 
 function hitTestZone(
@@ -100,6 +109,7 @@ export const PlayerZoneBoard = memo(function PlayerZoneBoard({
   const beginPointerDrag = useCallback(
     (id: string, event: ReactPointerEvent<HTMLElement>) => {
       if (event.button !== 0) return;
+      if (shouldIgnoreZoneDragTarget(event.target)) return;
       cleanupRef.current?.();
 
       const session = {
@@ -157,15 +167,20 @@ export const PlayerZoneBoard = memo(function PlayerZoneBoard({
 
       const onUp = () => finish(true);
       const onCancel = () => finish(false);
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') finish(false);
+      };
 
       window.addEventListener('pointermove', onMove, { passive: true });
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onCancel);
+      window.addEventListener('keydown', onKeyDown);
 
       cleanupRef.current = () => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onCancel);
+        window.removeEventListener('keydown', onKeyDown);
         cleanupRef.current = null;
       };
     },

@@ -1,6 +1,6 @@
-import { memo, useCallback, useRef } from 'react';
+import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
-import type { LibraryTrackItem } from '../core/gen/rpc';
+import type { LibraryTrackItem, OrderTarget } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import {
   ClockIcon,
@@ -9,6 +9,7 @@ import {
   HeadphonesIcon,
   HeartIcon,
   Skeleton,
+  useListReorder,
   VirtualList,
 } from '../ui';
 import { SyncNoticeCard } from './LibraryNotices';
@@ -50,7 +51,6 @@ export const LikesTab = memo(function LikesTab() {
   const orderable = useSlice('ui.library_collection', (c) => c?.orderable ?? false);
   const selectionKey = useSlice('ui.library_collection', (c) => c?.selection_key ?? null);
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
-  const draggingRef = useRef<string | null>(null);
 
   const onNearEnd = useCallback(() => {
     if (!more) return;
@@ -61,20 +61,34 @@ export const LikesTab = memo(function LikesTab() {
     void rpc('ui.library_refresh', { scope: 'collection' }).catch(() => {});
   }, []);
 
-  const onDragStartUrn = useCallback((urn: string) => {
-    draggingRef.current = urn;
-  }, []);
+  const onReorder = useCallback(
+    (from: number, to: number) => {
+      const moved = tracks[from];
+      if (!moved || from === to) return;
+      let target: OrderTarget;
+      if (to <= 0) {
+        target = { to: 'top' };
+      } else {
+        const anchor = to > from ? tracks[to] : tracks[to - 1];
+        if (!anchor) return;
+        target = { to: 'after', urn: anchor.urn };
+      }
+      void rpc('ui.library_reorder', {
+        section: 'likes',
+        urn: moved.urn,
+        target,
+      }).catch(() => {});
+    },
+    [tracks],
+  );
 
-  const onDropAfterUrn = useCallback((targetUrn: string) => {
-    const dragged = draggingRef.current;
-    draggingRef.current = null;
-    if (!dragged || dragged === targetUrn) return;
-    void rpc('ui.library_reorder', {
-      section: 'likes',
-      urn: dragged,
-      target: { to: 'after', urn: targetUrn },
-    }).catch(() => {});
-  }, []);
+  const reorder = useListReorder({
+    enabled: orderable,
+    itemCount: tracks.length,
+    rowHeight: 62,
+    gap: 2,
+    onReorder,
+  });
 
   const getKey = useCallback((item: LibraryTrackItem) => item.urn, []);
 
@@ -87,13 +101,13 @@ export const LikesTab = memo(function LikesTab() {
         selectionKey={selectionKey}
         orderSection="likes"
         orderable={orderable}
+        dragging={reorder.draggingIndex === index}
         fixedLiked
         fixedSuperliked={item.superliked}
-        onDragStartUrn={onDragStartUrn}
-        onDropAfterUrn={onDropAfterUrn}
+        onPointerDownRow={orderable ? reorder.onRowPointerDown : undefined}
       />
     ),
-    [onDragStartUrn, onDropAfterUrn, orderable, selectionKey],
+    [orderable, reorder.draggingIndex, reorder.onRowPointerDown, selectionKey],
   );
 
   if (loading && tracks.length === 0) {
@@ -126,6 +140,8 @@ export const LikesTab = memo(function LikesTab() {
         overscan={8}
         initialCount={16}
         useMainScroll
+        innerRef={reorder.innerRef}
+        overlay={<div ref={reorder.lineRef} className="ui-vlist__drop-line" aria-hidden="true" />}
         getKey={getKey}
         renderRow={renderRow}
         onNearEnd={more ? onNearEnd : undefined}

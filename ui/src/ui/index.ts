@@ -89,6 +89,12 @@ export { TrackRating, type TrackRatingProps } from './TrackRating';
 export { TrackRow, type TrackRowProps } from './TrackRow';
 export { applyThemeLook, useThemeLook } from './theme';
 export { useThemeCss } from './themeCss';
+export {
+  type ListDropTarget,
+  resolveListDropTarget,
+  shouldStartListDrag,
+  useListReorder,
+} from './useListReorder';
 export { VideoLoadMark, type VideoLoadMarkProps } from './VideoLoadMark';
 export { VideoLoadRing } from './VideoLoadRing';
 export { VideoSlot, type VideoSlotProps } from './VideoSlot';

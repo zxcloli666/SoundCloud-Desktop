@@ -1,8 +1,8 @@
-import { memo, useCallback, useRef } from 'react';
+import { memo, useCallback } from 'react';
 import { rpc } from '../../core';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
-import { ColumnHandle, VirtualList } from '../../ui';
+import { ColumnHandle, useListReorder, VirtualList } from '../../ui';
 import { LOCAL_ROW_HEIGHT, LocalTrackRow } from './LocalTrackRow';
 import '../OfflineList.css';
 import '../OfflineRow.css';
@@ -11,27 +11,32 @@ const LocalTrackWindow = memo(function LocalTrackWindow({
   items,
   sortable,
   playlistId,
-  onDragStartIndex,
-  onDropAtIndex,
+  onReorder,
 }: {
   items: readonly string[];
   sortable: boolean;
   playlistId: string | null;
-  onDragStartIndex: (index: number) => void;
-  onDropAtIndex: (index: number) => void;
+  onReorder: (from: number, to: number) => void;
 }) {
+  const reorder = useListReorder({
+    enabled: sortable,
+    itemCount: items.length,
+    rowHeight: LOCAL_ROW_HEIGHT,
+    onReorder,
+  });
+
   const renderRow = useCallback(
     (urn: string, index: number) => (
       <LocalTrackRow
         urn={urn}
         index={index}
         sortable={sortable}
+        dragging={reorder.draggingIndex === index}
         playlistId={playlistId}
-        onDragStartIndex={sortable ? onDragStartIndex : undefined}
-        onDropAtIndex={sortable ? onDropAtIndex : undefined}
+        onPointerDownRow={sortable ? reorder.onRowPointerDown : undefined}
       />
     ),
-    [onDragStartIndex, onDropAtIndex, playlistId, sortable],
+    [playlistId, reorder.draggingIndex, reorder.onRowPointerDown, sortable],
   );
 
   const getKey = useCallback((urn: string) => urn, []);
@@ -44,6 +49,8 @@ const LocalTrackWindow = memo(function LocalTrackWindow({
         overscan={8}
         initialCount={18}
         useMainScroll
+        innerRef={reorder.innerRef}
+        overlay={<div ref={reorder.lineRef} className="ui-vlist__drop-line" aria-hidden="true" />}
         getKey={getKey}
         renderRow={renderRow}
       />
@@ -63,17 +70,10 @@ export const LocalTrackList = memo(function LocalTrackList({
   emptyLabel: string;
 }) {
   const t = useT();
-  const dragFrom = useRef<number | null>(null);
 
-  const onDragStartIndex = useCallback((index: number) => {
-    dragFrom.current = index;
-  }, []);
-
-  const onDropAtIndex = useCallback(
-    (to: number) => {
-      const from = dragFrom.current;
-      dragFrom.current = null;
-      if (from === null || from === to || from < 0 || to < 0) return;
+  const onReorder = useCallback(
+    (from: number, to: number) => {
+      if (from === to || from < 0 || to < 0) return;
       if (from >= items.length || to >= items.length) return;
       const next = items.slice();
       const [moved] = next.splice(from, 1);
@@ -115,8 +115,7 @@ export const LocalTrackList = memo(function LocalTrackList({
           items={items}
           sortable={sortable}
           playlistId={playlistId}
-          onDragStartIndex={onDragStartIndex}
-          onDropAtIndex={onDropAtIndex}
+          onReorder={onReorder}
         />
       </section>
     </ProfileScope>
