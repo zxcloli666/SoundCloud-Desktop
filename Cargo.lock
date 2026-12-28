@@ -7002,6 +7002,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "scd-shell-android"
+version = "10.2.1"
+dependencies = [
+ "jni",
+ "rustls",
+ "sc-app",
+ "scd-host",
+ "scd-http",
+ "serde_json",
+ "tokio",
+ "ts-rs",
+]
+
+[[package]]
 name = "scd-shell-native"
 version = "10.2.1"
 dependencies = [

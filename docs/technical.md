@@ -52,6 +52,10 @@ cargo run -p scd-shell-native --bin scd-native-dev
 - Run `pnpm gen` inside `ui/` (or `sh scripts/gen-rpc-types.sh`) to regenerate `ui/src/core/gen/rpc.ts` from the Rust schema. CI fails when `rpc.ts` is stale.
 - Workspace dependencies pull shared crates from the `main` branch of [SoundCloud-Core](https://github.com/zxcloli666/SoundCloud-Core). For local co-development across both repos, add an untracked `[patch."https://github.com/zxcloli666/SoundCloud-Core"]` block pointing at `../Core`.
 
+## Android PoC
+
+Stage-0 feasibility PoC lives in [shell/android/](../shell/android) and [android/](../android): a Rust `cdylib` starts a loopback `scd-http` server with embedded `ui/dist`, and a Kotlin `Activity` loads its token URL in a `WebView`. Build prerequisites and current host-porting blockers are documented in [android/README.md](../android/README.md).
+
 ## Production build
 
 ```bash

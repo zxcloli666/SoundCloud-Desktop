@@ -1,0 +1,26 @@
+[package]
+name = "scd-shell-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Android WebView host bridge for SoundCloud Desktop"
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+default = []
+full-host = ["dep:scd-host"]
+
+[dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+sc-app.workspace = true
+scd-host = { path = "../../host", optional = true }
+scd-http = { path = "../../utils/scd-http" }
+serde_json = "1"
+ts-rs = { version = "12.0.1", features = ["serde-json-impl"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
