@@ -1,6 +1,7 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { PROVIDER_LABEL, ProviderGlyph, type ProviderId } from '../auth/ProviderGlyphs';
 import { rpc, usePageVisible, useSlice } from '../core';
-import type { LoginError, LoginStage } from '../core/gen/rpc';
+import type { AccountView, LoginError, LoginStage } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import {
   Button,
@@ -19,10 +20,58 @@ const STEP_KEY: Record<LoginStage | 'waiting', MessageKey> = {
   finalizing: 'chReloginStepFinalizing',
 };
 
+const OAUTH_PROVIDERS = new Set<ProviderId>(['discord', 'telegram', 'google', 'apple']);
+const ALL_PROVIDERS = new Set<ProviderId>(['soundcloud', 'discord', 'telegram', 'google', 'apple']);
+
+export type LinkedReloginMethod = {
+  id: ProviderId;
+  handle: string | null;
+};
+
+function isOAuthProvider(value: string): value is ProviderId {
+  return OAUTH_PROVIDERS.has(value as ProviderId);
+}
+
+function isProviderId(value: string | null | undefined): value is ProviderId {
+  return typeof value === 'string' && ALL_PROVIDERS.has(value as ProviderId);
+}
+
+function providerLabel(provider: string): string {
+  return isProviderId(provider) ? PROVIDER_LABEL[provider] : provider;
+}
+
+export function linkedReloginMethods(
+  account: AccountView | null | undefined,
+): LinkedReloginMethod[] {
+  if (!account?.loaded) return [];
+  const out: LinkedReloginMethod[] = [];
+  const seen = new Set<ProviderId>();
+  if (account.sc_connected) {
+    seen.add('soundcloud');
+    out.push({ id: 'soundcloud', handle: account.sc_username ?? null });
+  }
+  const enabled = new Set(account.enabled_providers);
+  for (const item of account.providers) {
+    if (item.provider === 'soundcloud') continue;
+    if (!isOAuthProvider(item.provider)) continue;
+    if (!enabled.has(item.provider)) continue;
+    if (seen.has(item.provider)) continue;
+    seen.add(item.provider);
+    out.push({ id: item.provider, handle: item.username ?? item.display_name ?? null });
+  }
+  if (out.length === 0) {
+    out.push({ id: 'soundcloud', handle: null });
+  }
+  return out;
+}
+
 function failureCopy(
   error: LoginError,
   t: (k: MessageKey, v?: Record<string, string | number>) => string,
 ): { title: string; desc: string } {
+  if (error.message?.toLowerCase().includes('same account linked')) {
+    return { title: t('chReloginErrWrongAccount'), desc: t('chReloginErrWrongAccountDesc') };
+  }
   if (error.kind === 'unreachable') {
     return { title: t('chReloginErrUnreachable'), desc: t('chReloginErrUnreachableDesc') };
   }
@@ -40,12 +89,14 @@ function failureCopy(
 
 const ReloginProgress = memo(function ReloginProgress({
   stage,
+  provider,
   url,
   hint,
   onReopen,
   onCancel,
 }: {
   stage: LoginStage | null;
+  provider: string | null;
   url: string | null;
   hint: string | null;
   onReopen: () => void;
@@ -61,10 +112,15 @@ const ReloginProgress = memo(function ReloginProgress({
     window.setTimeout(() => setCopied(false), 2000);
   };
 
+  const stepText =
+    !stage && provider
+      ? t('chReloginStepWaitingWith', { provider: providerLabel(provider) })
+      : t(STEP_KEY[stage ?? 'waiting']);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
       <div className="ch-spin" />
-      <p className="ch-card__hint">{t(STEP_KEY[stage ?? 'waiting'])}</p>
+      <p className="ch-card__hint">{stepText}</p>
       {hint && <p className="ch-card__note">{hint}</p>}
       {url && (
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
@@ -102,10 +158,23 @@ export const ReloginCard = memo(function ReloginCard({
   const visible = usePageVisible();
   const perf = useSlice('themes.look', (l) => l?.perf_mode ?? 'beauty');
   const login = useSlice('ui.chat_relogin', (l) => l);
+  const account = useSlice('auth.account', (a) => a);
+  const [lastProvider, setLastProvider] = useState<ProviderId | null>(null);
+  const refreshed = useRef(false);
+
+  useEffect(() => {
+    if (!account?.loaded && !refreshed.current) {
+      refreshed.current = true;
+      void rpc('auth.account_refresh').catch(() => {});
+    }
+  }, [account?.loaded]);
+
+  const linkedMethods = useMemo(() => linkedReloginMethods(account), [account]);
 
   const phase = login?.phase ?? 'idle';
   const polling = phase === 'starting' || phase === 'waiting' || phase === 'stalled';
   const done = phase === 'done';
+  const loadingMethods = !account?.loaded && phase === 'idle';
   const failure = phase === 'failed' && login?.error ? failureCopy(login.error, t) : null;
   const hint = login?.browser_failed
     ? t('chBrowserFailed')
@@ -113,10 +182,20 @@ export const ReloginCard = memo(function ReloginCard({
       ? t('chCallbackSlow')
       : null;
 
-  const start = () => void rpc('chat.login_begin').catch(() => {});
+  const start = (id: ProviderId) => {
+    setLastProvider(id);
+    void rpc('chat.login_begin', { provider: id }).catch(() => {});
+  };
   const cancel = () => void rpc('chat.login_cancel').catch(() => {});
   const reopen = () => void rpc('ui.chat_relogin_reopen').catch(() => {});
 
+  const retryProvider: ProviderId =
+    lastProvider ??
+    (isProviderId(login?.provider) ? login.provider : null) ??
+    linkedMethods[0]?.id ??
+    'soundcloud';
+  const otherMethods =
+    linkedMethods.length >= 2 ? linkedMethods.filter((m) => m.id !== retryProvider) : [];
   const boundOther = reason === 'bound_other';
 
   return (
@@ -157,28 +236,60 @@ export const ReloginCard = memo(function ReloginCard({
           {!done && <p className="ch-card__hint">{t('chReloginMusicStays')}</p>}
         </div>
 
-        {done ? null : polling ? (
+        {done ? null : loadingMethods ? (
+          <div className="ch-spin" />
+        ) : polling ? (
           <ReloginProgress
             stage={login?.stage ?? null}
+            provider={login?.provider ?? lastProvider}
             url={login?.url ?? null}
             hint={hint}
             onReopen={reopen}
             onCancel={cancel}
           />
         ) : failure ? (
-          <div style={{ display: 'flex', width: '100%', flexDirection: 'column', gap: 10 }}>
+          <div className="ch-card__actions">
             <div className="ch-card__err">
               <p style={{ margin: 0, fontWeight: 600 }}>{failure.title}</p>
               {failure.desc && <p style={{ margin: '4px 0 0', opacity: 0.7 }}>{failure.desc}</p>}
             </div>
-            <Button variant="default" size="md" icon={<RefreshIcon size={14} />} onClick={start}>
+            <Button
+              variant="default"
+              size="md"
+              icon={<RefreshIcon size={14} />}
+              onClick={() => start(retryProvider)}
+              style={{ width: '100%' }}
+            >
               {t('chReloginRetry')}
             </Button>
+            {otherMethods.map((m) => (
+              <Button
+                key={m.id}
+                variant="default"
+                size="md"
+                icon={<ProviderGlyph provider={m.id} size={16} />}
+                onClick={() => start(m.id)}
+                style={{ width: '100%' }}
+              >
+                {t('chReloginConfirmWith', { provider: PROVIDER_LABEL[m.id] })}
+              </Button>
+            ))}
           </div>
         ) : (
-          <Button variant="primary" size="md" onClick={start} style={{ width: '100%' }}>
-            {t('chReloginConfirm')}
-          </Button>
+          <div className="ch-card__actions">
+            {linkedMethods.map((m, idx) => (
+              <Button
+                key={m.id}
+                variant={idx === 0 ? 'primary' : 'default'}
+                size="md"
+                icon={<ProviderGlyph provider={m.id} size={16} />}
+                onClick={() => start(m.id)}
+                style={{ width: '100%' }}
+              >
+                {t('chReloginConfirmWith', { provider: PROVIDER_LABEL[m.id] })}
+              </Button>
+            ))}
+          </div>
         )}
       </div>
     </div>

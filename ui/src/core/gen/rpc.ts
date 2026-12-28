@@ -248,6 +248,7 @@ export type ChatList = { filter: ListFilter, ids: Array<string>, more: boolean, 
 export type ChatListUiView = { filter: ListFilter, ids: Array<string>, more: boolean, loading: boolean, requests: Array<string>, busy_requests: Array<string>, public_id: string | null, news_visible: boolean, };
 export type ChatLoad = "loading" | "ready" | "failed" | "gone";
 export type ChatLogArg = { before: string | null, };
+export type ChatLoginBeginArg = { provider: string | null, };
 export type ChatMediaArg = { conv: string, id: string, };
 export type ChatMediaCaps = { enabled: boolean, star: boolean, quota: number, used: number, image_max_bytes: number, album_max: number, room_album_max: number, restore_window_s: number, };
 export type ChatMediaConvArg = { conv: string, };
@@ -296,7 +297,7 @@ export type ChatQueryArg = { query: string, };
 export type ChatQuickReplyArg = { conv: string, text: string, };
 export type ChatReactArg = { conv: string, client_id: string, emoji: string, };
 export type ChatRelativeTime = { "kind": "now" } | { "kind": "minutes", count: number, } | { "kind": "hours", count: number, } | { "kind": "days", count: number, } | { "kind": "date", at: number, } | { "kind": "today_clock", at: number, } | { "kind": "date_time", at: number, };
-export type ChatReloginUiView = { phase: LoginPhase, stage: LoginStage | null, url: string | null, error: LoginError | null, browser_failed: boolean, callback_slow: boolean, sealed: boolean, keychain: ChatKeychainUiView, };
+export type ChatReloginUiView = { phase: LoginPhase, stage: LoginStage | null, url: string | null, error: LoginError | null, browser_failed: boolean, callback_slow: boolean, sealed: boolean, provider: string | null, keychain: ChatKeychainUiView, };
 export type ChatRemoveArg = { conv: string, scope: DeleteScope, };
 export type ChatRemoveEmbedArg = { conv: string, urn: string, };
 export type ChatReply = { seq: number, client_id: string | null, author: string | null, webhook_name: string | null, kind: ChatMsgKind | null, snippet: string, has_media: boolean, };
@@ -1249,7 +1250,7 @@ export type ProbeReport = { root: ProbeRoot, themed: Array<ElementSample>, basel
 export type ProbeRoot = "main";
 export type ProbeVerdict = { ok: boolean, failed: Array<string>, reverted: boolean, };
 export type ProfileEditView = { username: string | null, handle: string | null, avatar_url: string | null, banner_url: string | null, synced_to_soundcloud: boolean, };
-export type ProviderAuthView = { phase: ProviderPhase, provider: string | null, mode: string | null, url: string | null, login_request_id: string | null, browser_failed: boolean, error: string | null, merge: MergePreviewView | null, conflict: ConflictPreviewView | null, };
+export type ProviderAuthView = { phase: ProviderPhase, provider: string | null, mode: string | null, url: string | null, login_request_id: string | null, browser_failed: boolean, error: string | null, merge: MergePreviewView | null, conflict: ConflictPreviewView | null, sealed: boolean, login_error: LoginError | null, keychain: KeychainReason | null, callback_slow: boolean, };
 export type ProviderPhase = "idle" | "starting" | "waiting" | "merge_pending" | "conflict" | "failed" | "done";
 export type PublicAction = { "kind": "ban", reason: string | null, } | { "kind": "unban" } | { "kind": "mute", seconds: number, reason: string | null, } | { "kind": "unmute" } | { "kind": "moderator", on: boolean, } | { "kind": "slow_mode", seconds: number, };
 export type PublicLog = { entries: Array<PublicLogEntry>, next: string | null, };
@@ -2156,7 +2157,7 @@ export type Methods = {
   "chat.list_more": { args: null, out: null };
   "chat.load_after": { args: ChatConvArg, out: null };
   "chat.load_before": { args: ChatConvArg, out: null };
-  "chat.login_begin": { args: null, out: null };
+  "chat.login_begin": { args: ChatLoginBeginArg | null, out: null };
   "chat.login_cancel": { args: null, out: null };
   "chat.logout": { args: null, out: null };
   "chat.media_delete": { args: ChatIdsArg, out: null };

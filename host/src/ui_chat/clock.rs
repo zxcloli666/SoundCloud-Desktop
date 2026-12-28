@@ -8,7 +8,7 @@ use sc_chat_app::{
     BADGE_KEY, CONFIG_KEY, CONV_FAMILY, ChatConv, ChatGate, ChatList, ChatSearch, ChatState,
     DEVICES_KEY, LIST_KEY, SEARCH_KEY, STATUS_KEY, STORAGE_KEY, TOASTS_KEY,
 };
-use sc_link::LOGIN_KEY;
+use sc_link::{LOGIN_KEY, PROVIDER_KEY};
 use sc_news::{
     CHANNEL_KEY as NEWS_CHANNEL_KEY, FEED_KEY as NEWS_FEED_KEY, NewsChannelSlice, NewsFeedSlice,
 };
@@ -250,7 +250,7 @@ pub(crate) fn handle_keys(ctrl: &ChatUiController, app: &App, keys: &[String]) {
     if has(LIST_KEY) || has(NEWS_CHANNEL_KEY) {
         ctrl.sync_list(app);
     }
-    if has(LOGIN_KEY) {
+    if has(LOGIN_KEY) || has(PROVIDER_KEY) {
         ctrl.sync_relogin(app);
     }
     if has(DEVICES_KEY) || has(CONFIG_KEY) || has(STATUS_KEY) {
