@@ -4,7 +4,7 @@ import type { PayOrderSummary, ShopTagCase, ShopTagSku, TagShopPayload } from '.
 import { useT } from '../../i18n';
 import { TagPicker } from '../../tags/TagPicker';
 import { CustomTagPill } from '../../tags/UserTagBadge';
-import { CloseIcon, PaletteIcon, RefreshIcon } from '../../ui';
+import { ActivityIcon, CloseIcon, PaletteIcon, RefreshIcon } from '../../ui';
 import { CaseGrid } from './CaseGrid';
 import { CaseOpeningModal } from './CaseOpeningModal';
 import { rarityLabelKey } from './format';
@@ -88,6 +88,11 @@ export const TagShopView = memo(function TagShopView({
           </button>
         </div>
       </div>
+
+      <p className="ts-boost-note">
+        <ActivityIcon size={13} />
+        <span>{t('shopActivityBoostHint')}</span>
+      </p>
 
       {notice && (
         <div className="ts-notice">

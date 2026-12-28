@@ -22,6 +22,8 @@ export const starManageAr = {
   spPerkSuperlikesTitle: 'إعجابات فائقة بلا حدود',
   spPerkSuperlikesTag: 'بدون حد 10',
   spPerkSupportTitle: 'دعم المشروع',
+  spPerkActivityTitle: 'أولوية في "يستمعون الآن"',
+  spPerkActivityTag: 'غرف ومقاطع STAR تظهر أولاً',
   spPerkSupportTag: 'الخوادم والتطوير',
   spBindLinkPay: 'ربط ودفع',
   spBindLink: 'ربط',

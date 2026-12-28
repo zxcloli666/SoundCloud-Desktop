@@ -22,6 +22,8 @@ export const starManageRu = {
   spPerkSuperlikesTitle: 'Безлимитные суперлайки',
   spPerkSuperlikesTag: 'Без лимита в 10',
   spPerkSupportTitle: 'Поддержка проекта',
+  spPerkActivityTitle: 'Выше в "Сейчас слушают"',
+  spPerkActivityTag: 'Комнаты и треки STAR всегда сверху',
   spPerkSupportTag: 'Серверы и разработка',
   spBindLinkPay: 'Привязать и оплатить',
   spBindLink: 'Привязать',

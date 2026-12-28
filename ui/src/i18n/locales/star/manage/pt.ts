@@ -22,6 +22,8 @@ export const starManagePt = {
   spPerkSuperlikesTitle: 'Superlikes ilimitados',
   spPerkSuperlikesTag: 'Sem limite de 10',
   spPerkSupportTitle: 'Apoie o projeto',
+  spPerkActivityTitle: 'Prioridade em "Ouvindo agora"',
+  spPerkActivityTag: 'Salas e faixas STAR aparecem primeiro',
   spPerkSupportTag: 'Servidores e dev',
   spBindLinkPay: 'Vincular e pagar',
   spBindLink: 'Vincular',

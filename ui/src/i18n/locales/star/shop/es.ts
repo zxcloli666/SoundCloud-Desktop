@@ -6,6 +6,8 @@ export const starShopEs = {
   shopNoTag: 'Sin etiqueta',
   shopPickerEmpty: 'Las etiquetas que compres o abras aparecerán aquí.',
   shopMyTagsTitle: 'Tus etiquetas',
+  shopActivityBoostHint:
+    'Las etiquetas raras y estilos suben tus salas y pistas en "Escuchando ahora".',
   shopSubtitle:
     'Etiquetas cosméticas para tu perfil, chats y comentarios. Disponibles para todos, sin STAR.',
   shopLoading: 'Cargando tienda...',

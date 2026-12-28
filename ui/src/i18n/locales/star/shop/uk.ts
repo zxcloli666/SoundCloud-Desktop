@@ -6,6 +6,8 @@ export const starShopUk = {
   shopNoTag: 'Без тегу',
   shopPickerEmpty: 'Куплені та вибиті теги зʼявляться тут.',
   shopMyTagsTitle: 'Твої теги',
+  shopActivityBoostHint:
+    'Рідкісні теги й оформлення піднімають кімнати й треки вище в "Зараз слухають".',
   shopSubtitle:
     'Косметичні теги для профілю, чатів і коментарів. Доступні всім, без підписки STAR.',
   shopLoading: 'Завантажуємо магазин...',

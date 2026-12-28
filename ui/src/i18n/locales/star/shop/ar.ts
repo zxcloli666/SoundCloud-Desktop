@@ -6,6 +6,7 @@ export const starShopAr = {
   shopNoTag: 'بدون وسم',
   shopPickerEmpty: 'الوسوم التي تشتريها أو تفتحها ستظهر هنا.',
   shopMyTagsTitle: 'وسومك',
+  shopActivityBoostHint: 'الوسوم النادرة وتنسيق الملف الشخصي ترفع غرفك ومقاطعك في "يستمعون الآن".',
   shopSubtitle: 'وسوم تجميلية للملف الشخصي والمحادثات والتعليقات. متاحة للجميع بدون اشتراك STAR.',
   shopLoading: 'جارٍ تحميل المتجر...',
   shopLoadError: 'تعذر تحميل المتجر.',

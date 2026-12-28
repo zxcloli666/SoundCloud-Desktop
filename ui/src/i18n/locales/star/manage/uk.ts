@@ -24,6 +24,8 @@ export const starManageUk: Record<keyof typeof starManageEn, string> = {
   spPerkSuperlikesTitle: 'Безлімітні суперлайки',
   spPerkSuperlikesTag: 'Без ліміту в 10',
   spPerkSupportTitle: 'Підтримка проєкту',
+  spPerkActivityTitle: 'Вище в "Зараз слухають"',
+  spPerkActivityTag: 'Кімнати й треки STAR завжди зверху',
   spPerkSupportTag: 'Сервери й розробка',
   spBindLinkPay: 'Прив’язати й оплатити',
   spBindLink: 'Прив’язати',

@@ -22,6 +22,8 @@ export const starManageTr = {
   spPerkSuperlikesTitle: 'Sınırsız süper beğeniler',
   spPerkSuperlikesTag: '10 sınırı yok',
   spPerkSupportTitle: 'Projeyi destekle',
+  spPerkActivityTitle: '"Şimdi dinleniyor" önceliği',
+  spPerkActivityTag: 'STAR odaları ve parçaları üstte',
   spPerkSupportTag: 'Sunucular ve geliştirme',
   spBindLinkPay: 'Bağla ve öde',
   spBindLink: 'Bağla',

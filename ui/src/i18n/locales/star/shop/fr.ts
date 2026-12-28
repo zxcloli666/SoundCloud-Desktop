@@ -6,6 +6,8 @@ export const starShopFr = {
   shopNoTag: 'Sans tag',
   shopPickerEmpty: 'Les tags achetés ou gagnés apparaîtront ici.',
   shopMyTagsTitle: 'Tes tags',
+  shopActivityBoostHint:
+    'Les tags rares et styles placent tes salons et titres plus haut dans "En écoute".',
   shopSubtitle:
     'Tags cosmétiques pour ton profil, tes chats et commentaires. Ouvert à tous, sans STAR.',
   shopLoading: 'Chargement de la boutique...',

@@ -22,6 +22,8 @@ export const starManageKo = {
   spPerkSuperlikesTitle: '무제한 슈퍼 좋아요',
   spPerkSuperlikesTag: '10개 제한 없음',
   spPerkSupportTitle: '프로젝트 후원',
+  spPerkActivityTitle: '"지금 듣는 중" 우선 노출',
+  spPerkActivityTag: 'STAR 방과 트랙이 먼저 표시됩니다',
   spPerkSupportTag: '서버 및 개발',
   spBindLinkPay: '연결하고 결제',
   spBindLink: '연결',
