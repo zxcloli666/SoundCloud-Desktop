@@ -59,6 +59,8 @@ pub fn sc_user_urn(raw: &str) -> String {
     let trimmed = raw.trim();
     if trimmed.contains(':') {
         trimmed.to_owned()
+    } else if trimmed.starts_with("scd_") {
+        format!("scd:users:{trimmed}")
     } else {
         format!("soundcloud:users:{trimmed}")
     }

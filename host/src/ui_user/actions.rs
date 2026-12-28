@@ -178,12 +178,20 @@ pub async fn toggle_block(app: App, _: ()) -> Result<bool, RpcError> {
         }
         return Ok(!ok);
     }
+    let bare_id = profile
+        .user
+        .urn
+        .rsplit(':')
+        .next()
+        .filter(|part| !part.is_empty())
+        .map(str::to_owned)
+        .unwrap_or_else(|| profile.user.id.to_string());
     let entry = BlockedArtist {
         kind: BlockKind::User,
         id: profile.user.urn.clone(),
         name: profile.user.username.clone(),
         avatar_url: profile.user.avatar_url.clone(),
-        sc_user_ids: vec![profile.user.id.to_string()],
+        sc_user_ids: vec![bare_id],
         created_at: None,
     };
     let ok = library.block(entry).await;

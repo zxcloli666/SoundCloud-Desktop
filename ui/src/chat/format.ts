@@ -235,7 +235,14 @@ export function keyStorageKey(storage: KeyStorage, os: ChatDesktopOs): MessageKe
 export function profileRoute(userId: string): string | null {
   const clean = userId.trim();
   if (!clean) return null;
-  const urn = clean.startsWith('soundcloud:users:') ? clean : `soundcloud:users:${clean}`;
+  let urn: string;
+  if (clean.startsWith('soundcloud:users:') || clean.startsWith('scd:users:')) {
+    urn = clean;
+  } else if (clean.startsWith('scd_')) {
+    urn = `scd:users:${clean}`;
+  } else {
+    urn = `soundcloud:users:${clean}`;
+  }
   return `/user/${encodeURIComponent(urn)}`;
 }
 

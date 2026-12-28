@@ -20,12 +20,14 @@ export const UserEmbed = memo(function UserEmbed({
   const t = useT();
   const lang = useLang();
   const urn = embed.urn;
-  const numericId = urn.startsWith('soundcloud:users:')
+  const chatUserId = urn.startsWith('soundcloud:users:')
     ? urn.slice('soundcloud:users:'.length)
-    : '';
+    : urn.startsWith('scd:users:')
+      ? urn.slice('scd:users:'.length)
+      : '';
   const profile = useSlice(urn ? `user:${urn}` : 'user:', (u) => (urn ? u : undefined));
-  const chatUser = useSlice(numericId ? `chat_user:${numericId}` : 'chat_user:', (u) =>
-    numericId ? u : undefined,
+  const chatUser = useSlice(chatUserId ? `chat_user:${chatUserId}` : 'chat_user:', (u) =>
+    chatUserId ? u : undefined,
   );
   const following = useSlice(urn ? `reaction:${urn}` : 'reaction:', (r) =>
     Boolean(urn && r?.followed),
