@@ -338,6 +338,19 @@ fn room_has_style(room: &OpenRoomItem) -> bool {
         || (room.star_host && room.backdrop.is_some())
 }
 
+fn to_user_urn(raw: &str) -> String {
+    let clean = raw.trim();
+    if clean.is_empty() || clean.starts_with("soundcloud:users:") || clean.starts_with("scd:users:")
+    {
+        return clean.to_owned();
+    }
+    if clean.starts_with("scd_") {
+        format!("scd:users:{clean}")
+    } else {
+        format!("soundcloud:users:{clean}")
+    }
+}
+
 fn room_is_full(room: &OpenRoomItem) -> bool {
     room.full || (room.capacity > 0 && room.listeners >= room.capacity)
 }
@@ -363,6 +376,7 @@ pub(crate) fn merge_live_items(
     let mut ranked: Vec<(HomeActivityItem, bool, bool)> = Vec::with_capacity(live.len());
 
     for (mut item, api_has_style) in live {
+        item.user_urn = to_user_urn(&item.user_urn);
         let user_key = normalize_user_id(&item.user_urn);
         let mut has_style = api_has_style || ctx.nick_styles.contains(&user_key);
         let mut is_full = false;
@@ -410,7 +424,7 @@ pub(crate) fn merge_live_items(
         let tag = ctx.user_tags.get(&key).cloned().and_then(normalize_tag);
         ranked.push((
             HomeActivityItem {
-                user_urn: room.host_id.clone(),
+                user_urn: to_user_urn(&room.host_id),
                 username,
                 avatar_url: non_empty(room.host_avatar_url.clone()),
                 track_urn: String::new(),

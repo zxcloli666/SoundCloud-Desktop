@@ -284,6 +284,36 @@ fn merge_live_items_populates_open_room_media_and_deduplicates() {
 
     assert!(merged[2].room_host_id.is_none());
     assert_eq!(merged[2].username, "listener");
+    assert_eq!(merged[2].user_urn, "soundcloud:users:100");
+}
+
+#[test]
+fn merge_live_items_normalizes_bare_and_native_user_urns() {
+    let live = vec![
+        (item("42", "sc_user", false, None, None, 1), false),
+        (
+            item("scd_abc123", "native_user", false, None, None, 2),
+            false,
+        ),
+        (
+            item("soundcloud:users:77", "full_sc", false, None, None, 3),
+            false,
+        ),
+    ];
+    let merged = merge_live_items(
+        live,
+        &RoomOpenList::default(),
+        &ActivityRankContext::default(),
+    );
+    let urns: Vec<&str> = merged.iter().map(|i| i.user_urn.as_str()).collect();
+    assert_eq!(
+        urns,
+        vec![
+            "soundcloud:users:42",
+            "scd:users:scd_abc123",
+            "soundcloud:users:77",
+        ]
+    );
 }
 
 fn tag_view(
