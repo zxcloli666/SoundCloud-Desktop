@@ -1,9 +1,10 @@
 import { type MouseEvent, memo, type PointerEvent as ReactPointerEvent, useCallback } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { LibraryOrderSection, LibraryPlaySource, LibraryTrackItem } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { openTrackMenu } from '../menu/openMenu';
+import { RowMenuButton } from '../menu/RowMenuButton';
 import { navigate } from '../router';
 import { type SelectionKey, useRowSelect } from '../selection';
 import {
@@ -50,6 +51,7 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
   onPointerDownRow?: (index: number, event: ReactPointerEvent<HTMLElement>) => void;
 }) {
   const t = useT();
+  const mobile = useMobileUi();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
   const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
@@ -124,7 +126,7 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
         data-dragging={dragging ? 'true' : undefined}
         onClickCapture={select.onClickCapture}
         onPointerDown={orderable ? onPointerDown : undefined}
-        onContextMenu={onContextMenu}
+        onContextMenu={mobile ? undefined : onContextMenu}
         className={rowCls}
       >
         <span
@@ -253,6 +255,16 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
         </div>
 
         <span className="lib-trow__dur">{formatTime(item.duration_ms / 1000)}</span>
+
+        {mobile && (
+          <RowMenuButton
+            className="lib-trow__more"
+            urn={item.urn}
+            surface="library"
+            selectionKey={selectionKey}
+            orderSection={orderable ? orderSection : undefined}
+          />
+        )}
       </div>
     </ProfileScope>
   );

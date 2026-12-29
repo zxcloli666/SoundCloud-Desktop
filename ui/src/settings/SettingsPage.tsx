@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { rpc, useSlice, watchSlice } from '../core';
+import { rpc, usePlatform, useSlice, watchSlice } from '../core';
 import type { SettingsSearchHit } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { consumePendingSettingsSection, subscribeOpenSettings } from './openSettings';
@@ -58,11 +58,14 @@ const SettingsBodySlot = memo(function SettingsBodySlot({
 
 export const SettingsPage = memo(function SettingsPage() {
   const chatShown = useSlice('ui.chat_shell', (s) => s?.settings_shown ?? false);
+  const platform = usePlatform();
 
   const categories = useMemo(
     () =>
-      chatShown ? SETTINGS_CATEGORIES : SETTINGS_CATEGORIES.filter((item) => item.id !== 'chats'),
-    [chatShown],
+      SETTINGS_CATEGORIES.filter(
+        (item) => (item.id !== 'chats' || chatShown) && (item.id !== 'voice' || !platform.mobile),
+      ),
+    [chatShown, platform.mobile],
   );
 
   const initialPending = useRef<string | null>(consumePendingSettingsSection());

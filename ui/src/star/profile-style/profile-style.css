@@ -64,7 +64,7 @@
   position: relative;
   width: 56px;
   height: 56px;
-  border-radius: 16px;
+  border-radius: 999px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -84,7 +84,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 13px;
+  border-radius: 999px;
   overflow: hidden;
   background: rgb(var(--paper));
   display: grid;
@@ -92,7 +92,7 @@
 }
 
 .ps-av-ring__inner img {
-  border-radius: 13px;
+  border-radius: 999px;
 }
 
 @keyframes ps-aura-spin {

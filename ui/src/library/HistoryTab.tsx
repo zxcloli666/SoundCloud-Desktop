@@ -1,8 +1,8 @@
 import { memo, useCallback, useMemo, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { LibraryHistoryItem } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
-import { openTrackMenu } from '../menu';
+import { openTrackMenu, RowMenuButton } from '../menu';
 import { Link, navigate } from '../router';
 import { type SelectionKey, useRowSelect } from '../selection';
 import {
@@ -60,6 +60,7 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
   selectionKey?: SelectionKey | null;
 }) {
   const t = useT();
+  const mobile = useMobileUi();
   const active = useSlice('player.now', (n) => n?.track === item.track_urn);
   const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.track_urn));
   const select = useRowSelect(selectionKey, item.track_urn);
@@ -84,8 +85,10 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
       data-ui="track-row"
       data-picked={select['data-picked']}
       onClickCapture={select.onClickCapture}
-      onContextMenu={(e) =>
-        openTrackMenu(e, { urn: item.track_urn, surface: 'library', selectionKey })
+      onContextMenu={
+        mobile
+          ? undefined
+          : (e) => openTrackMenu(e, { urn: item.track_urn, surface: 'library', selectionKey })
       }
       className={active ? 'lib-hrow is-active' : 'lib-hrow'}
     >
@@ -143,6 +146,14 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
 
       <RowLikeLeaf urn={item.track_urn} />
       <span className="lib-hrow__time">{time}</span>
+      {mobile && (
+        <RowMenuButton
+          className="lib-hrow__more"
+          urn={item.track_urn}
+          surface="library"
+          selectionKey={selectionKey}
+        />
+      )}
     </div>
   );
 });

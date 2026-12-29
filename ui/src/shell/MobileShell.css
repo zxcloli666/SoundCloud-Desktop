@@ -1,9 +1,32 @@
 html[data-mobile] {
   --mobile-tabbar-height: 56px;
+  --mobile-header-height: 54px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+html[data-mobile] body {
+  overscroll-behavior: none;
+}
+
+html[data-mobile] button,
+html[data-mobile] a,
+html[data-mobile] [role="button"] {
+  touch-action: manipulation;
 }
 
 html[data-mobile] .sh-body {
   min-width: 0;
+}
+
+html[data-mobile] .sh-main {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+html[data-mobile] .sh-main::-webkit-scrollbar {
+  display: none;
 }
 
 html[data-mobile] .sh-main,
@@ -15,8 +38,20 @@ html[data-mobile] .sh-main.is-fixed {
   padding-bottom: 0;
 }
 
-html[data-mobile] .sh-main.is-moments .mo-body {
-  padding-bottom: 0;
+html[data-mobile] .sh-main.is-fixed {
+  padding-bottom: var(--dock-height, 110px);
+}
+
+/* Pages scroll under the floating player and dock, with enough end padding */
+
+html[data-mobile] .sh-main > [data-ui="page"] {
+  padding-bottom: calc(var(--dock-height, 110px) + 16px);
+}
+
+/* Deck pages (Home, empty Moments) have no player, only the tab bar */
+
+html[data-mobile] .sh-main.is-deck > [data-ui="page"] {
+  padding-bottom: calc(var(--mobile-tabbar-height) + 36px);
 }
 
 html[data-mobile] .sh-top-btn {
@@ -26,8 +61,10 @@ html[data-mobile] .sh-top-btn {
 /* Player: floating rounded card above the tab bar */
 
 html[data-mobile] .npb {
-  position: relative;
-  inset: auto;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--mobile-tabbar-height) + 10px);
   z-index: 30;
   display: block;
   flex-shrink: 0;
@@ -35,6 +72,13 @@ html[data-mobile] .npb {
   padding: 0;
   pointer-events: auto;
   transition: none;
+}
+
+html[data-mobile] .m-tabbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
 
 html[data-mobile] .npb-bg-glow {
@@ -46,6 +90,7 @@ html[data-mobile] .npb-dock {
   max-width: 100%;
   border-radius: 20px;
   box-shadow: 0 12px 32px -12px rgb(var(--shade) / calc(0.55 * var(--shade-alpha)));
+  user-select: none;
 }
 
 html[data-mobile] .npb-glass {
@@ -106,8 +151,10 @@ html[data-mobile] .off-page {
   padding: 16px 14px 28px;
 }
 
+/* Settings rail is sticky from the very top, so do not push it down before scroll */
+
 html[data-mobile] .set-wrap {
-  padding: 14px 12px 32px;
+  padding: 0 12px 32px;
 }
 
 html[data-mobile] .fl-deck__grid {
@@ -150,4 +197,211 @@ html[data-mobile] .q-panel[data-beside="true"] {
 
 html[data-mobile] .q-scrim {
   inset: 0;
+}
+
+html[data-mobile] .q-panel {
+  overscroll-behavior: contain;
+}
+
+/* Touch targets and pressed feedback */
+
+html[data-mobile] .m-header__search .sh-search__input {
+  font-size: 16px;
+}
+
+html[data-mobile] .mpb-actions .npb-btn {
+  width: 42px;
+  height: 42px;
+}
+
+html[data-mobile] .mpb-actions .npb-play {
+  width: 46px;
+  height: 46px;
+}
+
+html[data-mobile] .m-tab:active {
+  background: rgb(var(--ink) / 0.1);
+}
+
+html[data-mobile] .npb-btn:active:not(:disabled),
+html[data-mobile] .mpb:active {
+  opacity: 0.72;
+}
+
+/* Settings on touch screens */
+
+@container settings (width < 780px) {
+  html[data-mobile] .set-nav-item {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+html[data-mobile] .set-search__kbd {
+  display: none;
+}
+
+/* Toasts sit above the floating player */
+
+html[data-mobile] .sh-toasts {
+  left: 12px;
+  right: 12px;
+  width: auto;
+  align-items: stretch;
+  bottom: calc(var(--dock-height, 96px) + 12px);
+}
+
+/* Compact track rows: no index/columns, like history rows */
+
+html[data-mobile] .lib-trow,
+html[data-mobile] .ui-crow {
+  gap: 10px;
+  padding: 0 8px;
+}
+
+html[data-mobile] .lib-hrow {
+  gap: 10px;
+  padding: 0 8px 0 10px;
+}
+
+html[data-mobile] .lib-hrow__time {
+  width: auto;
+}
+
+html[data-mobile] .lib-trow__grip,
+html[data-mobile] .lib-trow__idx,
+html[data-mobile] .lib-trow__stat,
+html[data-mobile] .lib-trow__act,
+html[data-mobile] .lib-trow > .ui-rating,
+html[data-mobile] .ui-crow__grip,
+html[data-mobile] .ui-crow__idx,
+html[data-mobile] .ui-crow__stat,
+html[data-mobile] .ui-crow__rate,
+html[data-mobile] .ui-crow__act,
+html[data-mobile] .ui-crow__rm,
+html[data-mobile] .lib-cols,
+html[data-mobile] .lib-hcols,
+html[data-mobile] .ui-clist__cols {
+  display: none;
+}
+
+html[data-mobile] .lib-trow__acts,
+html[data-mobile] .ui-crow__acts {
+  width: auto;
+  margin-left: auto;
+}
+
+html[data-mobile] .lib-trow__acts > :first-child,
+html[data-mobile] .ui-crow__acts > :first-child {
+  opacity: 1;
+}
+
+html[data-mobile] .ui-clist {
+  border-radius: 18px;
+  padding: 8px;
+}
+
+/* Home shelf tabs: horizontally scrollable row */
+
+html[data-mobile] .hs-head {
+  gap: 6px;
+  min-width: 0;
+}
+
+html[data-mobile] .hs-spacer,
+html[data-mobile] .hs-actions {
+  display: none;
+}
+
+html[data-mobile] .hs-tabs {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 2px 2px;
+  margin: -2px -2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+html[data-mobile] .hs-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-mobile] .hs-tab {
+  flex-shrink: 0;
+  height: 32px;
+}
+
+/* Landscape phones: shorter chrome, tighter page rhythm */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  html[data-mobile] {
+    --mobile-header-height: 46px;
+  }
+
+  html[data-mobile] .m-header__search .sh-search__box {
+    height: 34px;
+  }
+
+  html[data-mobile] .mpb {
+    padding: 8px 10px 4px;
+    gap: 4px;
+  }
+
+  html[data-mobile] .mpb-cover {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+  }
+
+  html[data-mobile] .hm-inner,
+  html[data-mobile] .lib-inner,
+  html[data-mobile] .lib-col-inner,
+  html[data-mobile] .at-wrap,
+  html[data-mobile] .tr-page,
+  html[data-mobile] .usr-page,
+  html[data-mobile] .art-page,
+  html[data-mobile] .pl-page,
+  html[data-mobile] .alb-page,
+  html[data-mobile] .lib-rel-page,
+  html[data-mobile] .off-page {
+    padding-top: 10px;
+    padding-bottom: 16px;
+  }
+}
+
+/* Tablets and wide screens: keep the mobile column centered */
+
+@media (min-width: 680px) {
+  html[data-mobile] .m-header {
+    padding-left: max(16px, calc((100% - 760px) / 2));
+    padding-right: max(16px, calc((100% - 760px) / 2));
+  }
+
+  html[data-mobile] .hm-inner,
+  html[data-mobile] .lib-inner,
+  html[data-mobile] .lib-col-inner,
+  html[data-mobile] .at-wrap,
+  html[data-mobile] .tr-page,
+  html[data-mobile] .usr-page,
+  html[data-mobile] .art-page,
+  html[data-mobile] .pl-page,
+  html[data-mobile] .alb-page,
+  html[data-mobile] .lib-rel-page,
+  html[data-mobile] .off-page,
+  html[data-mobile] .set-wrap {
+    width: 100%;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  html[data-mobile] .m-tabbar,
+  html[data-mobile] .npb {
+    width: min(560px, calc(100% - 20px));
+    margin-left: auto;
+    margin-right: auto;
+  }
 }

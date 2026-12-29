@@ -67,3 +67,72 @@
 .tcm-menu .ui-menu__item.is-active .ui-menu__icon {
   color: var(--color-accent);
 }
+
+/* Mobile: the menu slides up from the bottom edge */
+
+.tcm-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.tcm-sheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.45);
+  animation: tcm-sheet-fade 180ms ease;
+}
+
+/* Two classes deep so the sheet wins over the shared .ui-menu geometry */
+
+.tcm-sheet .tcm-sheet__panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  max-height: min(74vh, 620px);
+  margin: 0;
+  padding: 8px 10px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  animation: tcm-sheet-in 240ms var(--ease-apple);
+}
+
+.tcm-sheet__grab {
+  width: 38px;
+  height: 4px;
+  margin: 2px auto 8px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.18);
+}
+
+.tcm-sheet .ui-menu__item {
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+@keyframes tcm-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes tcm-sheet-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

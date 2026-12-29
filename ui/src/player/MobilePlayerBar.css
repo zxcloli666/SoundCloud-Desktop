@@ -5,6 +5,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 10px 12px 6px;
+  user-select: none;
 }
 
 .mpb-row {
@@ -12,6 +13,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  touch-action: none;
 }
 
 .mpb-cover {

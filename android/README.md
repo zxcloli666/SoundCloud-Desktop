@@ -1,4 +1,4 @@
-# Android shell (stage 2)
+# Android shell (stage 3)
 
 The Android app runs the full `scd-host` composition in-process behind a
 process-wide application shell:
@@ -18,8 +18,66 @@ process-wide application shell:
   a fresh URL instead of replaying a consumed token;
 - `sc://...` deep links are routed through `Host::open_urls` (including auth
   and chat links); external links leave the WebView through Android `Intent`;
-- Back/predictive Back goes through WebView history, then finishes the Activity;
+- Back/predictive Back first asks the page (`window.__scdBack()` closes the
+  fullscreen player, queue drawer and other overlays), then follows WebView
+  history, then finishes the Activity;
+- edge-to-edge system bars are handled in `MainActivity`: `setDecorFitsSystemWindows(false)`
+  on API 30+, a root `OnApplyWindowInsetsListener` applies status/navigation
+  bar, display cutout and IME insets as padding, and the bars are transparent
+  over the app background (`#08080A`); API 26–29 keep the fitted decor with a
+  matching bar color and `adjustResize` for the keyboard;
 - errors show a retry screen; a crashed WebView renderer is recovered.
+
+## Mobile UI (stage 3)
+
+- `ui/src/core/platform.ts` detects Android from the WebView user agent;
+  `ui/src/core/mobile.ts` forces the mobile shell mode on Android regardless of
+  the stored `scd.mobile_ui` preference, so the mobile UI is the only shell
+  there;
+- desktop-only settings and overlays are hidden on Android through
+  `ui/src/settings/DesktopOnly.tsx`: startup/autostart, close-to-tray, hotkeys,
+  app icon, UI scale, desktop layout, mini player, the mobile-UI toggle,
+  Discord/OBS integrations, update checker, log-folder button, storage
+  relocation card and the voice category (the Android host does not implement
+  them);
+- `ui/index.html` keeps the standard viewport; safe-area padding comes from the
+  native insets listener, while mobile chrome (`MobileHeader`, `MobileTabBar`,
+  `MobilePlayerBar`, `MobileNowPlaying`) adds `env(safe-area-inset-*)` for
+  embedding environments that expose it;
+- touch polish: `touch-action: manipulation` for buttons/links, `pan-y` for the
+  seek bar, `overscroll-behavior: none/contain`, hidden scrollbars, larger touch
+  targets in the header/player, `:active` feedback, `user-select: none` on the
+  player chrome, and `@media (hover: none)` hover resets;
+- responsive layout: landscape phones get a shorter header/player and tighter
+  page padding; wide screens and tablets center the mobile column (`max-width: 760px`)
+  and cap the dock/player width at 560px;
+- the expanded Now Playing view stays in the normal window (no immersive
+  fullscreen), closes on the system Back gesture or a downward swipe, changes
+  tracks with left/right swipes and keeps the queue in its top bar so Back from
+  the queue returns to the player;
+- mobile screens scroll underneath the floating player and dock so page
+  backgrounds reach the bottom of the screen; page roots get end padding so the
+  last rows still scroll fully above the player;
+- mobile rework: Library header shows the avatar, the account name in its Star
+  nickname style, a Star customization button on the right of the account, sync
+  progress, "Play your sound" and a settings button on its right (the top header
+  keeps only the brand and search); settings' sticky search rail sits flush under
+  the mobile header; track rows drop the index and desktop columns like History;
+  the Home shelf tabs scroll horizontally; the Offline tab uses the History row
+  style and the comments-style empty state; Moments keeps only the progress rail,
+  drops the heading and the next-moment preview, moves the filters under the
+  stage, centers the card and navigates by swiping down/up; playlists hide the
+  Back button and the "Find in playlist" field and use compact action buttons
+  under the title; Now Playing keeps download then like next to the title; the
+  mini player supports swipe up to expand and left/right to change tracks;
+  Lyrics/Comments open full-width without the left player column and without the
+  panel collapse button;
+- theme trials (`themes.try_start`) have no countdown timeout: the Keep/Revert
+  bar stays until the user picks Keep or Revert (the old 20 s auto-revert is
+  gone);
+- row menus on mobile open from a trailing "..." button (long press is disabled
+  for those rows) and slide up from the bottom edge as a sheet with a scrim,
+  closable by tapping outside or with the system Back gesture.
 
 Android ports implemented in `shell/android/src/{ports,jni_bridge,picker}.rs`:
 
@@ -83,6 +141,35 @@ when debugging the WebView shell alone.
     `onRenderProcessGone`, shows the error screen, and Retry requests a fresh
     one-time URL from the live host.
 
+## Verified in stage 3
+
+- UI: `pnpm check`, `pnpm build` and the UI test suite pass, including new
+  `tests/mobile-platform.test.mjs` coverage for Android user-agent detection,
+  forcing the mobile shell on Android, hiding desktop-only settings and the
+  Back bridge;
+- Android: Kotlin compiles (`./gradlew assembleDebug`), x86_64 host rebuilt with
+  the updated `ui/dist`;
+- emulator API 35 x86_64, `full-host` APK:
+  - cold start renders the mobile shell directly (`MobileHeader` search/settings,
+    floating `MobilePlayerBar`, rounded bottom dock) with zero JS errors and no
+    desktop titlebar/sidebar;
+  - `insets padding: 0,128,0,63` in portrait and `128,63,0,63` in landscape keep
+    the UI clear of the status/navigation bars and the display cutout;
+  - rotating to landscape switches the header/player to compact metrics and
+    centers the mobile column and dock on the wide screen;
+  - focusing a text field raises the IME and pads the bottom by the keyboard
+    height (`insets padding: 0,128,0,883`); Back hides the keyboard first and
+    restores the padding;
+  - tapping the player bar opens the fullscreen Now Playing, sends
+    `window action: fullscreen fullscreen=true` (immersive bars hidden, cutout
+    still padded); system Back closes the overlay, sends
+    `window action: fullscreen fullscreen=false`, restores `0,128,0,63` and keeps
+    the Activity running;
+  - Settings on Android hides the voice category and the desktop-only cards
+    (startup/autostart, close-to-tray, hotkeys, app icon, UI scale, layout,
+    mobile-UI toggle, mini player, Discord/OBS, updater, log-folder button), and
+    the settings search no longer shows the `Ctrl F` hint.
+
 ## Platform split
 
 - `Setup::android(data_dir, cache_dir, log_dir)` disables desktop integrations
@@ -114,9 +201,9 @@ when debugging the WebView shell alone.
   Downloads folder, and Open File(s) copies selected documents into app cache.
 - Reveal/open-folder opener actions are unsupported on Android until storage
   integration (stage 5).
-- The desktop settings/integrations are still registered and visible; mobile UI
-  auto-enable, hiding desktop modules and app packaging (stages 3, 6, 8) are
-  pending.
+- Desktop host modules (tray, hotkeys, mini player, updater, Discord/OBS,
+  voice) are still registered on Android and only hidden in the UI; skipping
+  their registration is stage 6 work.
 - Debug APK is large (both ABIs, unstripped native libraries); release ABI
   splits, stripping and minification are stage 8 work.
 - Voice assistant listening/network clips are stubbed out on Android (stage 7).
@@ -146,9 +233,22 @@ export PATH="$HOME/.cargo/bin:$JAVA_HOME/bin:$PATH"
 # On a RAM-constrained machine override the job count:
 # CARGO_BUILD_JOBS=1 ./scripts/android-build.sh
 
+# Fast iteration: skips the full-graph thin LTO link (`[profile.android-dev]`),
+# so rebuilds after a UI/`ui/dist` change take minutes instead of ~20 minutes.
+SCD_ANDROID_PROFILE=dev ./scripts/android-build.sh x86_64
+
 cd android
 ./gradlew assembleDebug --max-workers=2
 ```
+
+The UI bundle is embedded into `scd-http` with `rust-embed`, so any `ui/dist`
+change invalidates `scd-http`, `scd-host` and the final `scd-shell-android` cdylib.
+`SCD_ANDROID_PROFILE=dev` keeps `opt-level = 2` but disables LTO for that local
+cdylib; release packaging still uses `[profile.release]` with `lto = "thin"`.
+The first dev-profile build compiles the whole dependency graph once; after that
+a UI-only rebuild on a 2-job machine takes about half the release time (~11 min
+vs ~20 min), because codegen of `scd-host` dominates. Kotlin-only changes do not
+need a Rust rebuild at all.
 
 `scripts/android-build.sh` accepts `arm64-v8a`, `x86_64` or `all` and invokes
 `cargo ndk -P 26` (API 26 matches `minSdk = 26` and makes `libaaudio.so` visible

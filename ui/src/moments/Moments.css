@@ -81,6 +81,27 @@
   padding-bottom: var(--dock-height);
 }
 
+.mo-filters {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px 12px;
+}
+
+/* Mobile: no heading, filters sit under the stage, dock space is reserved by the page */
+
+html[data-mobile] .mo-page {
+  padding-bottom: var(--dock-height, 110px);
+}
+
+html[data-mobile] .sh-main.is-moments .mo-body {
+  padding-bottom: 0;
+}
+
 .mo-loading,
 .mo-empty {
   display: flex;

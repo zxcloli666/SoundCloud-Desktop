@@ -13,6 +13,7 @@ import {
   Switch,
   WrenchIcon,
 } from '../../ui';
+import { DesktopOnly } from '../DesktopOnly';
 import {
   SettingsBlock,
   SettingsButton,
@@ -177,11 +178,13 @@ const DiagnosticsCard = memo(function DiagnosticsCard() {
     <SettingsCard title={t('stDiagTitle')} desc={t('stDiagDesc')} icon={<WrenchIcon size={17} />}>
       <SettingsRow title={t('stDiagTitle')} desc={logDir || undefined}>
         <div className="set-inline-row">
-          <SettingsButton
-            icon={<FolderIcon size={14} />}
-            label={t('stStorageLocOpen')}
-            onClick={() => void rpc('diag.open_log_dir').catch(() => {})}
-          />
+          <DesktopOnly>
+            <SettingsButton
+              icon={<FolderIcon size={14} />}
+              label={t('stStorageLocOpen')}
+              onClick={() => void rpc('diag.open_log_dir').catch(() => {})}
+            />
+          </DesktopOnly>
           {logDir && (
             <SettingsButton
               tone="quiet"
@@ -208,7 +211,9 @@ const DiagnosticsCard = memo(function DiagnosticsCard() {
 export const AboutSection = memo(function AboutSection() {
   return (
     <>
-      <UpdatesCard />
+      <DesktopOnly>
+        <UpdatesCard />
+      </DesktopOnly>
       <HelpCard />
       <SupportAndMobileCards />
       <DiagnosticsCard />

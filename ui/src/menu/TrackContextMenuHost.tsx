@@ -1,6 +1,6 @@
 import { Fragment, memo, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { rpc, useSlice } from '../core';
+import { rpc, useBackHandler, useMobileUi, useSlice } from '../core';
 import type { ContextMenuItem, ContextMenuView, MenuIcon } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
@@ -145,9 +145,13 @@ const ContextMenuRow = memo(function ContextMenuRow({ item }: { item: ContextMen
 
 const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: ContextMenuView }) {
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const mobile = useMobileUi();
   const cover = imageProxyUrl(menu.header.cover_raw, 't200x200');
 
+  useBackHandler(mobile, closeMenu);
+
   useLayoutEffect(() => {
+    if (mobile) return;
     const el = menuRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -170,7 +174,7 @@ const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: Co
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
     el.style.visibility = 'visible';
-  }, [menu.x, menu.y, menu.above]);
+  }, [mobile, menu.x, menu.y, menu.above]);
 
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
@@ -229,16 +233,8 @@ const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: Co
     };
   }, []);
 
-  return createPortal(
-    <div
-      ref={menuRef}
-      role="menu"
-      aria-label={menu.header.title}
-      data-ui="context-menu"
-      className="ui-menu tcm-menu"
-      style={{ left: '-9999px', top: '-9999px', visibility: 'hidden' }}
-      onContextMenu={(e) => e.preventDefault()}
-    >
+  const content = (
+    <>
       <div className="tcm-head">
         <span className="tcm-head__art">
           <SafeImg src={cover} alt="" decoding="async" fallback={<MusicNoteIcon size={15} />} />
@@ -257,6 +253,40 @@ const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: Co
           ))}
         </Fragment>
       ))}
+    </>
+  );
+
+  if (mobile) {
+    return createPortal(
+      <div data-ui="context-menu-sheet" className="tcm-sheet">
+        <div className="tcm-sheet__scrim" aria-hidden="true" onClick={closeMenu} />
+        <div
+          ref={menuRef}
+          role="menu"
+          aria-label={menu.header.title}
+          data-ui="context-menu"
+          className="ui-menu tcm-menu tcm-sheet__panel"
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <div className="tcm-sheet__grab" aria-hidden="true" />
+          {content}
+        </div>
+      </div>,
+      portalRoot(),
+    );
+  }
+
+  return createPortal(
+    <div
+      ref={menuRef}
+      role="menu"
+      aria-label={menu.header.title}
+      data-ui="context-menu"
+      className="ui-menu tcm-menu"
+      style={{ left: '-9999px', top: '-9999px', visibility: 'hidden' }}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {content}
     </div>,
     portalRoot(),
   );

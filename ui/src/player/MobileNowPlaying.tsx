@@ -1,6 +1,6 @@
 import { memo, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { rpc, useSlice } from '../core';
+import { rpc, useBackHandler, useSlice } from '../core';
 import type { PlayerTrackView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { Link, usePathname } from '../router';
@@ -44,21 +44,30 @@ const DISMISS_DRAG_PX = 96;
 export const MobileNowPlaying = memo(function MobileNowPlaying({
   open,
   onClose,
+  onOpenQueue,
 }: {
   open: boolean;
   onClose: () => void;
+  onOpenQueue?: () => void;
 }) {
   const t = useT();
   const pathname = usePathname();
   const view = useSlice('ui.player_track', (v) => v, sameTrackView);
-  const [dragY, setDragY] = useState(0);
+  const [drag, setDrag] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
-  const dragRef = useRef<{ pointerId: number; startY: number } | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    axis: 'x' | 'y' | null;
+  } | null>(null);
   const prevPathRef = useRef(pathname);
+
+  useBackHandler(open, onClose);
 
   useEffect(() => {
     if (!open) return;
-    setDragY(0);
+    setDrag({ x: 0, y: 0 });
     setDragging(false);
     dragRef.current = null;
   }, [open]);
@@ -84,39 +93,69 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     }
   }, [open, pathname, onClose]);
 
-  const onGrabDown = (event: ReactPointerEvent<HTMLElement>) => {
-    if (event.button !== 0) return;
+  const onPanelDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     const target = event.target;
-    if (target instanceof Element && target.closest('button')) return;
-    dragRef.current = { pointerId: event.pointerId, startY: event.clientY };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-    setDragging(true);
-    setDragY(0);
+    if (
+      target instanceof Element &&
+      target.closest('button, a, input, [role="slider"], [data-no-drag]')
+    ) {
+      return;
+    }
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      axis: null,
+    };
   };
 
-  const onGrabMove = (event: ReactPointerEvent<HTMLElement>) => {
+  const onPanelMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const cur = dragRef.current;
     if (!cur || cur.pointerId !== event.pointerId) return;
-    setDragY(Math.max(0, event.clientY - cur.startY));
+    const dx = event.clientX - cur.startX;
+    const dy = event.clientY - cur.startY;
+    if (!cur.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      cur.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+      setDragging(true);
+    }
+    if (cur.axis === 'x') setDrag({ x: dx, y: 0 });
+    else setDrag({ x: 0, y: Math.max(0, dy) });
   };
 
-  const finishGrab = (event: ReactPointerEvent<HTMLElement>) => {
+  const finishPanelDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const cur = dragRef.current;
+    if (!cur || cur.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    const dx = event.clientX - cur.startX;
+    const dy = event.clientY - cur.startY;
+    setDragging(false);
+    setDrag({ x: 0, y: 0 });
+    if (cur.axis === 'x') {
+      if (Math.abs(dx) >= 64) {
+        void rpc(dx < 0 ? 'player.next' : 'player.prev').catch(() => {});
+      }
+      return;
+    }
+    if (cur.axis === 'y' && dy >= DISMISS_DRAG_PX) onClose();
+  };
+
+  const cancelPanelDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     const cur = dragRef.current;
     if (!cur || cur.pointerId !== event.pointerId) return;
     dragRef.current = null;
     setDragging(false);
-    const distance = Math.max(0, event.clientY - cur.startY);
-    setDragY(0);
-    if (distance >= DISMISS_DRAG_PX) onClose();
+    setDrag({ x: 0, y: 0 });
   };
 
-  const cancelGrab = (event: ReactPointerEvent<HTMLElement>) => {
-    const cur = dragRef.current;
-    if (!cur || cur.pointerId !== event.pointerId) return;
-    dragRef.current = null;
-    setDragging(false);
-    setDragY(0);
-  };
+  const openQueue =
+    onOpenQueue ??
+    (() => {
+      onClose();
+      void rpc('ui.toggle_queue').catch(() => {});
+    });
 
   if (!open) return null;
 
@@ -132,7 +171,14 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
       : null;
 
   return createPortal(
-    <div data-ui="mobile-now-playing" data-dragging={dragging ? '' : undefined} className="mnp">
+    <div
+      data-ui="mobile-now-playing"
+      data-dragging={dragging ? '' : undefined}
+      className="mnp"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
       <div
         className="mnp-bg"
         style={cover ? { backgroundImage: `url(${cover})` } : undefined}
@@ -142,15 +188,17 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
 
       <div
         className="mnp-panel"
-        style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
+        style={
+          drag.x !== 0 || drag.y !== 0
+            ? { transform: `translate3d(${drag.x}px, ${drag.y}px, 0)` }
+            : undefined
+        }
+        onPointerDown={onPanelDown}
+        onPointerMove={onPanelMove}
+        onPointerUp={finishPanelDrag}
+        onPointerCancel={cancelPanelDrag}
       >
-        <header
-          className="mnp-top"
-          onPointerDown={onGrabDown}
-          onPointerMove={onGrabMove}
-          onPointerUp={finishGrab}
-          onPointerCancel={cancelGrab}
-        >
+        <header className="mnp-top">
           <span className="mnp-grab" aria-hidden="true" />
           <IconButton
             variant="ghost"
@@ -161,6 +209,16 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
             className="mnp-close"
             icon={<ChevronDownIcon size={22} />}
             onClick={onClose}
+          />
+          <IconButton
+            variant="ghost"
+            size="md"
+            round
+            aria-label={t('queue')}
+            title={t('queue')}
+            className="mnp-queue"
+            icon={<QueueIcon size={20} />}
+            onClick={openQueue}
           />
         </header>
 
@@ -188,34 +246,40 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
           </div>
 
           <div className="mnp-info">
-            {trackTo ? (
-              <Link
-                to={trackTo}
-                className="mnp-title"
-                data-ui="mnp-title"
-                onClick={() => onClose()}
-              >
-                {title}
-              </Link>
-            ) : (
-              <span className="mnp-title" data-ui="mnp-title">
-                {title}
-              </span>
-            )}
-            {artistTo && artist ? (
-              <Link
-                to={artistTo}
-                className="mnp-artist"
-                data-ui="mnp-artist"
-                onClick={() => onClose()}
-              >
-                {artist}
-              </Link>
-            ) : (
-              <span className="mnp-artist" data-ui="mnp-artist">
-                {artist}
-              </span>
-            )}
+            <div className="mnp-info__text">
+              {trackTo ? (
+                <Link
+                  to={trackTo}
+                  className="mnp-title"
+                  data-ui="mnp-title"
+                  onClick={() => onClose()}
+                >
+                  {title}
+                </Link>
+              ) : (
+                <span className="mnp-title" data-ui="mnp-title">
+                  {title}
+                </span>
+              )}
+              {artistTo && artist ? (
+                <Link
+                  to={artistTo}
+                  className="mnp-artist"
+                  data-ui="mnp-artist"
+                  onClick={() => onClose()}
+                >
+                  {artist}
+                </Link>
+              ) : (
+                <span className="mnp-artist" data-ui="mnp-artist">
+                  {artist}
+                </span>
+              )}
+            </div>
+            <div className="mnp-info__acts">
+              <DownloadBtn />
+              <LikeBtn />
+            </div>
           </div>
 
           <div className="mnp-seek">
@@ -249,9 +313,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
           </div>
 
           <div className="mnp-actions">
-            <LikeBtn />
             <DislikeBtn />
-            <DownloadBtn />
             <AddToPlaylistBtn />
             <IconButton
               variant="ghost"
@@ -264,19 +326,6 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
               onClick={() => {
                 onClose();
                 void rpc('ui.toggle_lyrics').catch(() => {});
-              }}
-            />
-            <IconButton
-              variant="ghost"
-              size="md"
-              round
-              aria-label={t('queue')}
-              title={t('queue')}
-              className="npb-btn"
-              icon={<QueueIcon size={18} />}
-              onClick={() => {
-                onClose();
-                void rpc('ui.toggle_queue').catch(() => {});
               }}
             />
           </div>

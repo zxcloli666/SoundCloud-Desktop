@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { goBack, navigate, useCanGoBack } from '../router';
@@ -88,6 +88,7 @@ const PlaylistStateGate = memo(function PlaylistStateGate({
 
 export const PlaylistPage = memo(function PlaylistPage({ urn }: { urn: string }) {
   const t = useT();
+  const mobile = useMobileUi();
   const canBack = useCanGoBack();
   const [editOpen, setEditOpen] = useState(false);
   const [dupesOpen, setDupesOpen] = useState(false);
@@ -109,7 +110,7 @@ export const PlaylistPage = memo(function PlaylistPage({ urn }: { urn: string })
 
   return (
     <section data-ui="page" data-page="playlist" className="pl-page">
-      {canBack && (
+      {canBack && !mobile && (
         <div className="pl-page__top">
           <Button variant="ghost" size="sm" icon={<ArrowLeftIcon size={14} />} onClick={goBack}>
             {t('back')}

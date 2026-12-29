@@ -1,9 +1,12 @@
 import { memo, useCallback, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { GenreShare } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
+import { StyledNick } from '../nick/StyledNick';
+import { Link } from '../router';
+import { openStar } from '../star';
 import { SyncStatusChip } from '../sync';
-import { AudioLinesIcon, Avatar, ShuffleIcon } from '../ui';
+import { AudioLinesIcon, Avatar, SettingsIcon, ShuffleIcon, StarIcon } from '../ui';
 import './SoundPrintMasthead.css';
 
 function greetingKey(): MessageKey {
@@ -89,8 +92,10 @@ export const SoundPrintMasthead = memo(function SoundPrintMasthead({
   showSoundprint?: boolean;
 } = {}) {
   const t = useT();
+  const mobile = useMobileUi();
   const username = useSlice('ui.library_layout', (l) => l?.username ?? '');
   const avatarRaw = useSlice('ui.library_layout', (l) => l?.avatar_raw ?? null);
+  const userUrn = useSlice('auth.session', (s) => s?.user?.urn ?? null);
   const sound = useSlice('ui.library_hub', (h) => h?.soundprint);
   const genre = useSlice('ui.library_hub', (h) => h?.genre ?? null);
   const [busy, setBusy] = useState(false);
@@ -101,6 +106,54 @@ export const SoundPrintMasthead = memo(function SoundPrintMasthead({
       .catch(() => {})
       .finally(() => setBusy(false));
   }, []);
+
+  if (mobile) {
+    return (
+      <section id="soundprint" className="lib-masthead">
+        <div className="lib-mm__top">
+          <Avatar src={avatarRaw} alt={username} size={52} />
+          <div data-ui="greeting" className="lib-mm__titles">
+            <p className="lib-mm__name">
+              <StyledNick userId={userUrn} name={username} />
+            </p>
+          </div>
+          <button
+            type="button"
+            data-ui="library-style"
+            className="lib-mm__style"
+            aria-label={t('styleProfileButton')}
+            title={t('styleProfileButton')}
+            onClick={() => openStar({ tab: 'style' })}
+          >
+            <StarIcon size={17} filled />
+          </button>
+        </div>
+        <div className="lib-mm__sync">
+          <SyncStatusChip quietWhenSynced />
+        </div>
+        <div className="lib-mm__actions">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={playSound}
+            className="lib-masthead__cta lib-mm__play"
+          >
+            <ShuffleIcon size={17} />
+            <span>{t('libPlayYourSound')}</span>
+          </button>
+          <Link
+            to="/settings"
+            data-ui="library-settings"
+            className="lib-mm__settings"
+            aria-label={t('settings')}
+            title={t('settings')}
+          >
+            <SettingsIcon size={18} />
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="soundprint" className="lib-masthead">

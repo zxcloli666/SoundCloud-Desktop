@@ -1,3 +1,4 @@
+export { pushBackHandler, useBackHandler } from './backHandler';
 export {
   installContextMenuGuard,
   isEditableContextTarget,
@@ -25,6 +26,7 @@ export {
   setMobileUi,
   useMobileUi,
 } from './mobile';
+export { isAndroidPlatform, isAndroidUa, usePlatform } from './platform';
 export { RPC_WARN_MS, RpcFailure, rpc, rpcBytes } from './rpc';
 export { bindScrollSync, type ScrollField } from './scrollSync';
 export { hydrateBoot, login } from './session';

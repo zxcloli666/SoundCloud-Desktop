@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isAndroidPlatform, subscribePlatform } from './platform';
 
 const STORAGE_KEY = 'scd.mobile_ui';
 
@@ -19,7 +20,12 @@ function readStored(): boolean {
   }
 }
 
+let platformMobile = isAndroidPlatform();
 let mobile = readStored();
+
+function effective(): boolean {
+  return platformMobile || mobile;
+}
 
 function applyDom(next: boolean) {
   if (typeof document === 'undefined') return;
@@ -29,10 +35,18 @@ function applyDom(next: boolean) {
   else delete root.dataset.mobile;
 }
 
-applyDom(mobile);
+applyDom(effective());
+
+subscribePlatform(() => {
+  const next = isAndroidPlatform();
+  if (next === platformMobile) return;
+  platformMobile = next;
+  applyDom(effective());
+  for (const listener of listeners) listener();
+});
 
 export function isMobileUi(): boolean {
-  return mobile;
+  return effective();
 }
 
 export function setMobileUi(next: boolean) {
@@ -44,7 +58,7 @@ export function setMobileUi(next: boolean) {
   } catch {
     // storage can be unavailable in locked-down webviews
   }
-  applyDom(next);
+  applyDom(effective());
   for (const listener of listeners) listener();
 }
 
@@ -56,9 +70,5 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function useMobileUi(): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => mobile,
-    () => mobile,
-  );
+  return useSyncExternalStore(subscribe, effective, effective);
 }

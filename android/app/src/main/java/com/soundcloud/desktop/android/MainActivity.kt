@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Insets
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -11,6 +12,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -28,20 +30,34 @@ class MainActivity : Activity() {
     private companion object {
         const val TAG = "SCD-Android"
         const val STATE_FULLSCREEN = "scd.fullscreen"
+        const val BACK_BRIDGE_SCRIPT =
+            "(function(){try{return !!(window.__scdBack&&window.__scdBack());}catch(e){return false;}})()"
     }
+
+    private val backgroundColor = Color.parseColor("#08080a")
 
     private var root: FrameLayout? = null
     private var webView: WebView? = null
     private var errorView: View? = null
     private var fullscreen = false
+    private var backPending = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         fullscreen = savedInstanceState?.getBoolean(STATE_FULLSCREEN, false) ?: false
         Log.i(TAG, "activity create fullscreen=$fullscreen")
-        val container = FrameLayout(this)
+        configureWindow()
+        val container = FrameLayout(this).apply {
+            setBackgroundColor(backgroundColor)
+        }
         root = container
         setContentView(container)
+        if (Build.VERSION.SDK_INT >= 30) {
+            container.setOnApplyWindowInsetsListener { view, insets ->
+                applyInsets(view, insets)
+                WindowInsets.CONSUMED
+            }
+        }
         val application = application as SoundCloudApplication
         application.attachActivity(this)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -127,14 +143,21 @@ class MainActivity : Activity() {
 
     private fun handleBack() {
         val web = webView
-        if (web != null && web.canGoBack()) {
-            web.goBack()
+        if (web == null) {
+            finish()
             return
         }
-        finish()
+        if (backPending) return
+        backPending = true
+        web.evaluateJavascript(BACK_BRIDGE_SCRIPT) { result ->
+            backPending = false
+            if (result == "true" || isFinishing || isDestroyed) return@evaluateJavascript
+            if (webView === web && web.canGoBack()) web.goBack() else finish()
+        }
     }
 
     fun handleWindowAction(action: String, fullscreen: Boolean) {
+        Log.i(TAG, "window action: $action fullscreen=$fullscreen")
         when (action) {
             "minimize" -> moveTaskToBack(true)
             "close" -> finish()
@@ -143,6 +166,47 @@ class MainActivity : Activity() {
                 applyFullscreen()
             }
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun configureWindow() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false)
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+            window.statusBarColor = Color.TRANSPARENT
+            window.navigationBarColor = Color.TRANSPARENT
+        } else {
+            window.statusBarColor = backgroundColor
+            window.navigationBarColor = backgroundColor
+        }
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+        }
+    }
+
+    private fun applyInsets(view: View, insets: WindowInsets) {
+        if (Build.VERSION.SDK_INT < 30) return
+        val bars = if (fullscreen) Insets.NONE else insets.getInsets(WindowInsets.Type.systemBars())
+        val cutout =
+            if (fullscreen) Insets.NONE else insets.getInsets(WindowInsets.Type.displayCutout())
+        val ime = insets.getInsets(WindowInsets.Type.ime())
+        val left = maxOf(bars.left, cutout.left)
+        val top = maxOf(bars.top, cutout.top)
+        val right = maxOf(bars.right, cutout.right)
+        val bottom = maxOf(bars.bottom, ime.bottom, cutout.bottom)
+        if (
+            view.paddingLeft == left &&
+            view.paddingTop == top &&
+            view.paddingRight == right &&
+            view.paddingBottom == bottom
+        ) {
+            return
+        }
+        Log.i(TAG, "insets padding: $left,$top,$right,$bottom")
+        view.setPadding(left, top, right, bottom)
     }
 
     private fun applyFullscreen() {
@@ -168,6 +232,7 @@ class MainActivity : Activity() {
                 View.SYSTEM_UI_FLAG_VISIBLE
             }
         }
+        root?.requestApplyInsets()
     }
 
     private fun attachWebView(url: String) {
@@ -184,8 +249,12 @@ class MainActivity : Activity() {
             builtInZoomControls = false
             displayZoomControls = false
             setSupportZoom(false)
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            textZoom = 100
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
+        web.overScrollMode = View.OVER_SCROLL_NEVER
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(web, false)

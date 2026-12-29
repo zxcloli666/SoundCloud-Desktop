@@ -1,5 +1,10 @@
-import { memo } from 'react';
-import { useSlice } from '../core';
+import {
+  memo,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  useRef,
+} from 'react';
+import { rpc, useSlice } from '../core';
 import type { PlayerTrackView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { imageProxyUrl, MusicNoteIcon, SafeImg } from '../ui';
@@ -17,17 +22,69 @@ function sameTrackView(a: PlayerTrackView | undefined, b: PlayerTrackView | unde
   );
 }
 
-export const MobilePlayerBar = memo(function MobilePlayerBar() {
+export const MobilePlayerBar = memo(function MobilePlayerBar({
+  onExpand,
+}: {
+  onExpand?: () => void;
+} = {}) {
   const t = useT();
   const view = useSlice('ui.player_track', (v) => v, sameTrackView);
   const urn = view?.urn ?? null;
   const title = view?.title || t('nothingPlaying');
   const artist = view?.artist ?? '';
   const cover = imageProxyUrl(view?.cover_raw, 't200x200');
+  const swipeRef = useRef<{ id: number; x: number; y: number } | null>(null);
+  const swipedRef = useRef(false);
+
+  const onRowDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest('button, a, input, [role="slider"], [data-no-drag]')
+    ) {
+      return;
+    }
+    swipedRef.current = false;
+    swipeRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  };
+
+  const onRowUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = swipeRef.current;
+    if (!start || start.id !== event.pointerId) return;
+    swipeRef.current = null;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+      swipedRef.current = true;
+      void rpc(dx < 0 ? 'player.next' : 'player.prev').catch(() => {});
+      return;
+    }
+    if (dy < -40 && Math.abs(dy) > Math.abs(dx)) {
+      swipedRef.current = true;
+      onExpand?.();
+    }
+  };
+
+  const onRowCancel = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (swipeRef.current?.id === event.pointerId) swipeRef.current = null;
+  };
+
+  const onRowClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (!swipedRef.current) return;
+    swipedRef.current = false;
+    event.stopPropagation();
+  };
 
   return (
     <div data-ui="mobile-player-bar" className="mpb">
-      <div className="mpb-row">
+      <div
+        className="mpb-row"
+        onPointerDown={onRowDown}
+        onPointerUp={onRowUp}
+        onPointerCancel={onRowCancel}
+        onClickCapture={onRowClickCapture}
+      >
         <div className="mpb-cover" data-ui="player-art">
           {cover ? (
             <SafeImg

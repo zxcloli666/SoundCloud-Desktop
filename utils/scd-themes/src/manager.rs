@@ -33,11 +33,6 @@ use crate::slices::{
 pub(crate) struct ActiveTrial {
     pub id: String,
     pub version: InstalledVersion,
-    pub until_ms: u64,
-    pub remaining_secs: u32,
-    pub total_secs: u32,
-    pub epoch: u64,
-    pub task: Option<AbortHandle>,
 }
 
 pub(crate) struct RuntimeState {
@@ -91,7 +86,6 @@ pub(crate) struct ThemesManager {
     pub slices: ThemeSlices,
     pub state: Mutex<RuntimeState>,
     pub publishing: Mutex<()>,
-    pub trial_secs: u32,
     pub sentinel_settle: Duration,
     pub stop: watch::Sender<bool>,
 }
@@ -107,7 +101,6 @@ pub(crate) struct ManagerParams {
     pub settings: SettingsHandle,
     pub desktop: DesktopSettingsHandle,
     pub instance: InstanceHandle,
-    pub trial_secs: u32,
     pub sentinel_settle: Duration,
 }
 
@@ -224,7 +217,6 @@ impl ThemesManager {
                 mini_player_source: None,
                 mini_player_rev: 0,
             }),
-            trial_secs: params.trial_secs,
             sentinel_settle: params.sentinel_settle,
             stop: stop_tx,
         });
@@ -233,13 +225,11 @@ impl ThemesManager {
         Ok((manager, stop_rx))
     }
 
-    pub(crate) fn cancel_trial_task(&self) {
-        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(trial) = state.trial.take()
-            && let Some(task) = trial.task
-        {
-            task.abort();
-        }
+    pub(crate) fn clear_trial(&self) {
+        self.state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .trial = None;
     }
 
     pub(crate) fn cancel_settle_task(&self) {
@@ -252,7 +242,7 @@ impl ThemesManager {
 
     pub(crate) fn shutdown(&self, hidden: bool) {
         let _ = self.stop.send(true);
-        self.cancel_trial_task();
+        self.clear_trial();
         self.cancel_settle_task();
         let _ = self
             .sentinel

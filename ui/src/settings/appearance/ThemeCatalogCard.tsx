@@ -93,9 +93,7 @@ export const ThemesCard = memo(function ThemesCard() {
     >
       {trial && (
         <div className="ap-banner ap-banner--warn">
-          <span className="ap-banner__text">
-            {trial.name} · {trial.remaining_secs}s
-          </span>
+          <span className="ap-banner__text">{trial.name}</span>
           <SettingsButton
             tone="accent"
             label={t('apThemesKeep')}

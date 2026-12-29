@@ -2,6 +2,7 @@ import { memo, type MouseEvent as ReactMouseEvent, useEffect, useRef, useState }
 import {
   isPageVisible,
   MOBILE_DOCK_SPACE,
+  rpc,
   subscribeVisibility,
   useMobileUi,
   useSlice,
@@ -42,13 +43,42 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
   const collapsed = useSidebarCollapsed();
   const mobile = useMobileUi();
   const hasTrack = useSlice('ui.player_track', (v) => Boolean(v?.urn));
+  const queueOpen = useSlice('ui.shell', (s) => s?.queue_open ?? false);
   const [expanded, setExpanded] = useState(false);
+  const [returnToPlayer, setReturnToPlayer] = useState<'opening' | 'closing' | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
   const layoutMenu = useLayoutContextMenu('player');
 
   useEffect(() => {
-    if (!mobile || !hasTrack) setExpanded(false);
+    if (!mobile || !hasTrack) {
+      setExpanded(false);
+      setReturnToPlayer(null);
+    }
   }, [mobile, hasTrack]);
+
+  useEffect(() => {
+    if (returnToPlayer === 'opening') {
+      if (queueOpen) setReturnToPlayer('closing');
+      return;
+    }
+    if (returnToPlayer === 'closing' && !queueOpen) {
+      setReturnToPlayer(null);
+      if (mobile && hasTrack) setExpanded(true);
+    }
+  }, [queueOpen, returnToPlayer, mobile, hasTrack]);
+
+  const openQueue = () => {
+    setExpanded(false);
+    if (queueOpen) {
+      setReturnToPlayer('closing');
+      return;
+    }
+    setReturnToPlayer('opening');
+    void rpc('ui.toggle_queue').catch(() => {
+      setReturnToPlayer(null);
+      if (mobile && hasTrack) setExpanded(true);
+    });
+  };
 
   const onDockClick = (event: ReactMouseEvent<HTMLDivElement>) => {
     if (!mobile || expanded || !hasTrack) return;
@@ -137,7 +167,7 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
           <DockLoadRing />
 
           {mobile ? (
-            <MobilePlayerBar />
+            <MobilePlayerBar onExpand={() => setExpanded(true)} />
           ) : (
             <div className="npb-content">
               <PlayerZoneBoard surface="player">
@@ -171,7 +201,13 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
         </div>
         {layoutMenu.menu}
       </div>
-      {mobile && <MobileNowPlaying open={expanded} onClose={() => setExpanded(false)} />}
+      {mobile && (
+        <MobileNowPlaying
+          open={expanded}
+          onClose={() => setExpanded(false)}
+          onOpenQueue={openQueue}
+        />
+      )}
     </>
   );
 });

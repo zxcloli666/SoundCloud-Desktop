@@ -56,6 +56,13 @@ sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "ma
 lto = "thin"
 panic = "unwind"
 
+# Fast Android development builds: no LTO link across the full host graph, so
+# rebuilding after a UI/`ui/dist` change takes minutes instead of ~20 minutes.
+[profile.android-dev]
+inherits = "release"
+lto = false
+opt-level = 2
+
 [profile.dev.package.signalsmith-stretch]
 opt-level = 3
 

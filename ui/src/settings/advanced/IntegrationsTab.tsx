@@ -4,6 +4,7 @@ import type { ImportSyncEntry } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { ImportSourceIcon, ImportSyncStatus } from '../../import';
 import { DownloadIcon, LockIcon, Switch, SyncIcon } from '../../ui';
+import { DesktopOnly } from '../DesktopOnly';
 import { SettingsBlock, SettingsButton, SettingsCard, SettingsRow } from '../primitives';
 import { DiscordCard } from './DiscordCard';
 import { ObsCard } from './ObsCard';
@@ -94,9 +95,11 @@ const ImportSyncCard = memo(function ImportSyncCard() {
 export const IntegrationsTab = memo(function IntegrationsTab() {
   return (
     <>
-      <DiscordCard />
+      <DesktopOnly>
+        <DiscordCard />
+        <ObsCard />
+      </DesktopOnly>
       <ScrobbleCard />
-      <ObsCard />
       <ImportCard />
       <ImportSyncCard />
     </>

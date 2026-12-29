@@ -1,8 +1,8 @@
 import { type MouseEvent, memo, type PointerEvent as ReactPointerEvent, useCallback } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
-import { openTrackMenu } from '../menu';
+import { openTrackMenu, RowMenuButton } from '../menu';
 import { navigate } from '../router';
 import { useRowSelect } from '../selection';
 import {
@@ -66,6 +66,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
 }: CollectionTrackRowProps) {
   const t = useT();
   const lang = useLang();
+  const mobile = useMobileUi();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
   const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
@@ -151,7 +152,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         data-dragging={dragging ? 'true' : undefined}
         onClickCapture={select.onClickCapture}
         onPointerDown={reorderable ? handlePointerDown : undefined}
-        onContextMenu={handleContextMenu}
+        onContextMenu={mobile ? undefined : handleContextMenu}
         onMouseEnter={onHover ? handleEnter : undefined}
         onMouseLeave={onHover ? handleLeave : undefined}
         className={cls}
@@ -283,6 +284,16 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           >
             <TrashIcon size={13} />
           </button>
+        )}
+
+        {mobile && (
+          <RowMenuButton
+            className="ui-crow__more"
+            urn={item.urn}
+            surface={menuSurface}
+            selectionKey={selectionKey}
+            playlistUrn={playlistUrn}
+          />
         )}
       </div>
     </ProfileScope>

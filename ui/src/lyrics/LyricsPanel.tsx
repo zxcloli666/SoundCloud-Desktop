@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { LyricsPanelTab, LyricsPanelView } from '../core/gen/rpc';
 import { usePerfGates, VideoSlot } from '../ui';
 import { LyricsBackdrop } from './LyricsBackdrop';
@@ -27,6 +27,7 @@ function samePanel(a: LyricsPanelView | undefined, b: LyricsPanelView | undefine
 
 const LyricsPanelBody = memo(function LyricsPanelBody({ panel }: { panel: LyricsPanelView }) {
   const gates = usePerfGates();
+  const mobile = useMobileUi();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const splitLayoutRef = useRef<HTMLDivElement | null>(null);
   const coverRaw = useSlice('ui.player_track', (t) => t?.cover_raw ?? null);
@@ -92,7 +93,17 @@ const LyricsPanelBody = memo(function LyricsPanelBody({ panel }: { panel: Lyrics
         onClose={onClose}
       />
 
-      {panel.right_panel_open ? (
+      {mobile ? (
+        <div className="ly-panel__mobile">
+          <div className="ly-panel__pane">
+            {panel.tab === 'comments' ? (
+              <TimedCommentsRail urn={urn} onSeek={onSeek} variant="panel" />
+            ) : (
+              <LyricsPane urn={urn} lyricsKey={panel.lyrics_key} isLocal={panel.is_local} />
+            )}
+          </div>
+        </div>
+      ) : panel.right_panel_open ? (
         <div
           ref={splitLayoutRef}
           className="ly-panel__split"

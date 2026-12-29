@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import {
@@ -21,6 +21,16 @@ const LiveDot = memo(function LiveDot() {
   return <span className={live ? 'mo-top__dot is-live' : 'mo-top__dot'} aria-hidden="true" />;
 });
 
+const MomentsFilters = memo(function MomentsFilters() {
+  return (
+    <>
+      <WaveHideListenedToggle />
+      <WaveGenreFilter />
+      <WaveLanguageFilter />
+    </>
+  );
+});
+
 const MomentsTopBar = memo(function MomentsTopBar() {
   const t = useT();
   return (
@@ -30,9 +40,7 @@ const MomentsTopBar = memo(function MomentsTopBar() {
         <h1 className="mo-top__title">{t('moTitle')}</h1>
       </div>
       <div className="mo-top__filters" data-no-drag="">
-        <WaveHideListenedToggle />
-        <WaveGenreFilter />
-        <WaveLanguageFilter />
+        <MomentsFilters />
       </div>
     </header>
   );
@@ -46,6 +54,7 @@ export function setPendingMomentStart(urn: string | null) {
 
 export const MomentsPage = memo(function MomentsPage() {
   const t = useT();
+  const mobile = useMobileUi();
   const data = useSlice('ui.moments', (v) => v);
 
   useEffect(() => {
@@ -75,7 +84,7 @@ export const MomentsPage = memo(function MomentsPage() {
     <ProfileScope id="moments-page">
       <div data-ui="moments" className="mo-page">
         <MomentsBackdrop />
-        <MomentsTopBar />
+        {!mobile && <MomentsTopBar />}
         <div className="mo-body">
           {!data || data.status === 'loading' ? (
             <div className="mo-loading">
@@ -122,16 +131,18 @@ export const MomentsPage = memo(function MomentsPage() {
           ) : (
             <MomentsStage
               current={data.current}
-              next={data.next}
               rail={data.rail}
               direction={data.direction}
-              canPrev={data.can_prev}
-              canNext={data.can_next}
               onStep={onStep}
               onToggle={onToggle}
             />
           )}
         </div>
+        {mobile && (
+          <div data-ui="moments-filters" className="mo-filters" data-no-drag="">
+            <MomentsFilters />
+          </div>
+        )}
       </div>
     </ProfileScope>
   );

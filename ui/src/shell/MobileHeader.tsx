@@ -1,13 +1,11 @@
 import { memo } from 'react';
 import { useSlice } from '../core';
-import { useT } from '../i18n';
 import { Link } from '../router';
-import { SafeImg, SettingsIcon } from '../ui';
+import { SafeImg } from '../ui';
 import { GlobalSearch } from './GlobalSearch';
 import './MobileHeader.css';
 
 export const MobileHeader = memo(function MobileHeader() {
-  const t = useT();
   const iconVersion = useSlice('app_icon.state', (s) => s?.version ?? 0);
 
   return (
@@ -24,15 +22,6 @@ export const MobileHeader = memo(function MobileHeader() {
       <div className="m-header__search">
         <GlobalSearch />
       </div>
-      <Link
-        to="/settings"
-        data-ui="mobile-settings"
-        className="m-header__btn"
-        aria-label={t('settings')}
-        title={t('settings')}
-      >
-        <SettingsIcon size={18} />
-      </Link>
     </header>
   );
 });

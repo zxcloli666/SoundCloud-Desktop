@@ -12,6 +12,7 @@ import {
   TrashIcon,
   useFormatBytes,
 } from '../../ui';
+import { DesktopOnly } from '../DesktopOnly';
 import {
   SettingsBlock,
   SettingsButton,
@@ -228,7 +229,9 @@ export const StorageTab = memo(function StorageTab() {
   return (
     <>
       <CacheCard />
-      <StorageLocationCard />
+      <DesktopOnly>
+        <StorageLocationCard />
+      </DesktopOnly>
       <SoundForgeCard />
     </>
   );

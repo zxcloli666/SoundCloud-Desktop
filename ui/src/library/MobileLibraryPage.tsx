@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
-import { OfflineTrackList } from '../offline/OfflineTrackList';
+import { MobileOfflineList } from '../offline/MobileOfflineList';
 import { Segmented, Skeleton } from '../ui';
 import { HistoryTab } from './HistoryTab';
 import { ProfileGate } from './LibraryNotices';
@@ -62,7 +62,7 @@ const OfflineLibraryTab = memo(function OfflineLibraryTab() {
     };
   }, []);
 
-  return <OfflineTrackList />;
+  return <MobileOfflineList />;
 });
 
 const CollectionLibraryTab = memo(function CollectionLibraryTab({

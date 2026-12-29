@@ -1,22 +1,89 @@
+.mlib-page {
+  display: flex;
+  flex-direction: column;
+}
+
 .mlib-inner {
+  flex: 1 0 auto;
+  width: 100%;
   gap: 18px;
 }
 
 .mlib-page .lib-masthead {
-  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
   border-radius: 20px;
 }
 
-.mlib-page .lib-masthead__top {
-  gap: 14px;
-}
-
-.mlib-page .lib-masthead__greet {
+.lib-mm__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
 }
 
-.mlib-page .lib-masthead__title {
-  font-size: 24px;
+.lib-mm__titles {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lib-mm__name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-mm__style {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--star-from) / 0.42);
+  background: var(--ui-star-bg);
+  color: var(--ui-star-fg);
+  cursor: pointer;
+}
+
+.lib-mm__sync:empty {
+  display: none;
+}
+
+.lib-mm__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lib-mm__settings {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--shell-line);
+  background: var(--ui-card-bg);
+  color: rgb(var(--ink) / 0.72);
+  text-decoration: none;
+}
+
+.lib-mm__play {
+  flex: 1;
+  height: 44px;
+  justify-content: center;
 }
 
 .mlib-toolbar {
@@ -64,6 +131,7 @@ html[data-perf="light"] .mlib-seg.ui-segmented {
 
 .mlib-list {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   min-width: 0;
   padding-bottom: 24px;

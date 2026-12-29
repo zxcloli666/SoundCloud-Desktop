@@ -39,6 +39,7 @@ import { ThemesCard } from './appearance/ThemeCatalogCard';
 import { WallpaperCard } from './appearance/WallpaperCard';
 import { AudioSection } from './audio/AudioSection';
 import { ChatsSection } from './chats/ChatsSection';
+import { DesktopOnly } from './DesktopOnly';
 import { BlockedArtistsCard, HiddenKeywordsCard } from './general/FiltersCards';
 import {
   CloseButtonCard,
@@ -88,10 +89,12 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
     Body: () => (
       <>
         <LanguageCard />
-        <StartupCard />
-        <CloseButtonCard />
+        <DesktopOnly>
+          <StartupCard />
+          <CloseButtonCard />
+          <HotkeysCard />
+        </DesktopOnly>
         <NotificationsCard />
-        <HotkeysCard />
         <BlockedArtistsCard />
         <HiddenKeywordsCard />
       </>
@@ -113,30 +116,36 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
         <ProfileScope id="appearance-wallpaper">
           <WallpaperCard />
         </ProfileScope>
-        <ProfileScope id="appearance-app-icon">
-          <AppIconCard />
-        </ProfileScope>
+        <DesktopOnly>
+          <ProfileScope id="appearance-app-icon">
+            <AppIconCard />
+          </ProfileScope>
+        </DesktopOnly>
         <ProfileScope id="appearance-font">
           <FontCard />
         </ProfileScope>
-        <ProfileScope id="appearance-scale">
-          <UiScaleCard />
-        </ProfileScope>
+        <DesktopOnly>
+          <ProfileScope id="appearance-scale">
+            <UiScaleCard />
+          </ProfileScope>
+        </DesktopOnly>
         <ProfileScope id="appearance-cover-colors">
           <CoverColorsCard />
         </ProfileScope>
         <ProfileScope id="appearance-seek-style">
           <PlayerSeekStyleCard />
         </ProfileScope>
-        <ProfileScope id="appearance-layout">
-          <LayoutCard />
-        </ProfileScope>
-        <ProfileScope id="appearance-mobile">
-          <MobileUiCard />
-        </ProfileScope>
-        <ProfileScope id="appearance-mini-player">
-          <MiniPlayerCard />
-        </ProfileScope>
+        <DesktopOnly>
+          <ProfileScope id="appearance-layout">
+            <LayoutCard />
+          </ProfileScope>
+          <ProfileScope id="appearance-mobile">
+            <MobileUiCard />
+          </ProfileScope>
+          <ProfileScope id="appearance-mini-player">
+            <MiniPlayerCard />
+          </ProfileScope>
+        </DesktopOnly>
         <ProfileScope id="appearance-performance">
           <PerformanceCard />
         </ProfileScope>

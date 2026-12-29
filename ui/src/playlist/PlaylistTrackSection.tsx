@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { rpc, useSlice, useSyncedInput } from '../core';
+import { rpc, useMobileUi, useSlice, useSyncedInput } from '../core';
 import type { LibrarySyncNotice, PlaylistNoticeView, TrackSort } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { SyncNoticeCard } from '../library/LibraryNotices';
@@ -105,6 +105,7 @@ function NoticeBanner({ notice }: { notice: PlaylistNoticeView }) {
 
 export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
   const t = useT();
+  const mobile = useMobileUi();
   const view = useSlice('ui.playlist_tracks', (s) => s);
   const {
     value: query,
@@ -172,44 +173,46 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
 
   const headerRight = (
     <div className="pl-tracks-controls">
-      <div className="pl-filter">
-        <span className="pl-filter__icon" aria-hidden="true">
-          <SearchIcon size={13} />
-        </span>
-        <input
-          ref={inputRef}
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('plFind')}
-          aria-label={t('plFind')}
-          className="pl-filter__input"
-          onKeyDown={(e) => {
-            if (e.code === 'Escape') {
-              e.stopPropagation();
-              if (query) {
-                commitQuery('');
-              } else {
-                inputRef.current?.blur();
+      {!mobile && (
+        <div className="pl-filter">
+          <span className="pl-filter__icon" aria-hidden="true">
+            <SearchIcon size={13} />
+          </span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('plFind')}
+            aria-label={t('plFind')}
+            className="pl-filter__input"
+            onKeyDown={(e) => {
+              if (e.code === 'Escape') {
+                e.stopPropagation();
+                if (query) {
+                  commitQuery('');
+                } else {
+                  inputRef.current?.blur();
+                }
               }
-            }
-          }}
-        />
-        {view.searching ? (
-          <span className="ui-save-spin" aria-hidden="true" />
-        ) : (
-          query && (
-            <button
-              type="button"
-              aria-label={t('plFindClear')}
-              className="pl-filter__clear"
-              onClick={() => commitQuery('')}
-            >
-              <CloseIcon size={11} />
-            </button>
-          )
-        )}
-      </div>
+            }}
+          />
+          {view.searching ? (
+            <span className="ui-save-spin" aria-hidden="true" />
+          ) : (
+            query && (
+              <button
+                type="button"
+                aria-label={t('plFindClear')}
+                className="pl-filter__clear"
+                onClick={() => commitQuery('')}
+              >
+                <CloseIcon size={11} />
+              </button>
+            )
+          )}
+        </div>
+      )}
 
       {view.can_save_order && (
         <Button

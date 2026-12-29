@@ -13,7 +13,19 @@ case "${1:-all}" in
   all) ABIS="arm64-v8a x86_64" ;;
   arm64-v8a | x86_64) ABIS=$1 ;;
   *)
-    echo "usage: $0 [arm64-v8a|x86_64|all]" >&2
+    echo "usage: [SCD_ANDROID_PROFILE=dev] $0 [arm64-v8a|x86_64|all]" >&2
+    exit 2
+    ;;
+esac
+
+case "${SCD_ANDROID_PROFILE:-release}" in
+  release) PROFILE_ARGS=(--release) ;;
+  dev)
+    # Skips the full-graph thin LTO link; use it while iterating on UI/assets.
+    PROFILE_ARGS=(--profile android-dev)
+    ;;
+  *)
+    echo "SCD_ANDROID_PROFILE must be release or dev" >&2
     exit 2
     ;;
 esac
@@ -93,5 +105,5 @@ for abi in $ABIS; do
     LIBOPUS_NO_PKG=1 \
     LIBOPUS_LIB_DIR="$ROOT/target/android-opus/$abi/lib" \
     cargo ndk -P "$API" -t "$abi" -o "$ROOT/android/app/src/main/jniLibs" \
-    build --release -p scd-shell-android --features full-host
+    build "${PROFILE_ARGS[@]}" -p scd-shell-android --features full-host
 done

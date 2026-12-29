@@ -1,6 +1,6 @@
 import { type CSSProperties, memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useChatDockWidth, useViewportWidth } from '../chat/openChat';
-import { rpc, useSlice } from '../core';
+import { rpc, useBackHandler, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { QueueEmpty } from './QueueEmpty';
@@ -136,6 +136,9 @@ const QueueFrame = memo(function QueueFrame({ beside }: { beside: boolean }) {
 export const QueueDrawer = memo(function QueueDrawer() {
   const open = useSlice('ui.shell', (s) => s?.queue_open ?? false);
   const beside = useQueueDock(open);
+  useBackHandler(open, () => {
+    void rpc('ui.set_queue_open', { open: false }).catch(() => {});
+  });
   if (!open) return null;
   return <QueueFrame beside={beside} />;
 });

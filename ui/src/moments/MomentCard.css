@@ -307,7 +307,7 @@ html[data-perf="light"] .mo-eq i {
 
 @container (max-width: 680px) {
   .mo-card {
-    padding: 10px 52px 56px clamp(16px, 5cqi, 48px);
+    padding: 12px 24px;
     overflow-y: auto;
   }
 
