@@ -7006,11 +7006,13 @@ name = "scd-shell-android"
 version = "10.2.1"
 dependencies = [
  "jni",
+ "ndk-context",
  "rustls",
  "sc-app",
  "scd-dialogs",
  "scd-host",
  "scd-http",
+ "scd-media-keys",
  "scd-opener",
  "serde_json",
  "tokio",

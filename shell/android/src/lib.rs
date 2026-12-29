@@ -7,7 +7,7 @@ use std::thread;
 use std::time::Duration;
 
 use jni::JNIEnv;
-use jni::objects::{JClass, JString};
+use jni::objects::{JClass, JObject, JString};
 use jni::sys::{jboolean, jint, jstring};
 #[cfg(not(feature = "full-host"))]
 use sc_app::{Config, NoPicker, Opener, PortError, Ports, Window};
@@ -15,6 +15,8 @@ use serde_json::json;
 
 #[cfg(feature = "full-host")]
 mod jni_bridge;
+#[cfg(feature = "full-host")]
+mod media;
 #[cfg(feature = "full-host")]
 mod picker;
 #[cfg(feature = "full-host")]
@@ -229,6 +231,12 @@ fn run_host(
         .map_err(|error| format!("tokio runtime failed: {error}"))?;
     let mut setup = scd_host::Setup::android(paths.data_dir, paths.cache_dir, paths.log_dir)
         .with_version(paths.version);
+    let (media_tx, media_rx) = tokio::sync::mpsc::unbounded_channel();
+    media::install_events(media_tx);
+    setup.media_keys = scd_media_keys::MediaKeysConfig::custom(
+        Box::new(media::AndroidMediaDriver::new(Arc::clone(&control.bridge))),
+        Some(media_rx),
+    );
     setup.opener = setup
         .opener
         .with_runner(ports::opener_runner(Arc::clone(&control.bridge)));
@@ -524,6 +532,56 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_setActive(
     focused: jboolean,
 ) {
     set_host_active(visible != 0, focused != 0);
+}
+
+static ANDROID_CONTEXT: std::sync::Once = std::sync::Once::new();
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_setAndroidContext(
+    env: JNIEnv,
+    _class: JClass,
+    context: JObject,
+) {
+    ANDROID_CONTEXT.call_once(|| {
+        let vm = match env.get_java_vm() {
+            Ok(vm) => vm,
+            Err(error) => {
+                eprintln!("scd-android: android context vm failed: {error}");
+                return;
+            }
+        };
+        let global = match env.new_global_ref(&context) {
+            Ok(global) => global,
+            Err(error) => {
+                eprintln!("scd-android: android context ref failed: {error}");
+                return;
+            }
+        };
+        let context_ptr = global.as_obj().as_raw() as *mut std::ffi::c_void;
+        // The Application context lives for the whole process, so the global ref is kept.
+        std::mem::forget(global);
+        unsafe {
+            ndk_context::initialize_android_context(vm.get_java_vm_pointer().cast(), context_ptr);
+        }
+    });
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_mediaEvent(
+    mut env: JNIEnv,
+    _class: JClass,
+    event: JString,
+) {
+    #[cfg(feature = "full-host")]
+    {
+        if let Ok(name) = read_string(&mut env, &event, "media event") {
+            media::dispatch_event(&name);
+        }
+    }
+    #[cfg(not(feature = "full-host"))]
+    {
+        let _ = (&mut env, &event);
+    }
 }
 
 #[unsafe(no_mangle)]

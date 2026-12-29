@@ -28,6 +28,29 @@ object HostBridge {
 
     fun attach(application: SoundCloudApplication) {
         app = application
+        MediaPlayback.attach(application)
+        setAndroidContext(application)
+    }
+
+    @JvmStatic
+    external fun setAndroidContext(context: Context)
+
+    @JvmStatic
+    external fun mediaEvent(event: String)
+
+    @JvmStatic
+    fun onMediaMetadata(payload: String) {
+        MediaPlayback.onMetadata(payload)
+    }
+
+    @JvmStatic
+    fun onMediaPlayback(payload: String) {
+        MediaPlayback.onPlayback(payload)
+    }
+
+    @JvmStatic
+    fun onMediaClear() {
+        MediaPlayback.onClear()
     }
 
     @JvmStatic

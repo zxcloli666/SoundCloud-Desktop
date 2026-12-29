@@ -1,4 +1,4 @@
-# Android shell (stage 3)
+# Android shell (stage 4)
 
 The Android app runs the full `scd-host` composition in-process behind a
 process-wide application shell:
@@ -26,7 +26,11 @@ process-wide application shell:
   bar, display cutout and IME insets as padding, and the bars are transparent
   over the app background (`#08080A`); API 26–29 keep the fitted decor with a
   matching bar color and `adjustResize` for the keyboard;
-- errors show a retry screen; a crashed WebView renderer is recovered.
+- errors show a retry screen; a crashed WebView renderer is recovered;
+- playback continues in a foreground service: `MediaPlaybackService` owns the
+  `MediaSession` and the media notification (controls, cover art, audio focus,
+  wake lock), so audio keeps playing while the app is backgrounded or the screen
+  is off.
 
 ## Mobile UI (stage 3)
 
@@ -173,9 +177,14 @@ when debugging the WebView shell alone.
 ## Platform split
 
 - `Setup::android(data_dir, cache_dir, log_dir)` disables desktop integrations
-  (tray, hotkeys, media keys, notifications, Discord, OBS, updater, wallpaper,
-  voice, autostart, single-instance lock, mobile sync keys) and runs the host in
-  silent audio mode.
+  (tray, hotkeys, notifications, Discord, OBS, updater, wallpaper, voice,
+  autostart, single-instance lock, mobile sync keys). Audio is not silent: the
+  host opens cpal's AAudio output, which needs the JNI context that
+  `HostBridge.setAndroidContext` registers through `ndk-context`.
+- Media keys are a custom `scd-media-keys` backend on Android:
+  `shell/android/src/media.rs` (`AndroidMediaDriver`) pushes metadata/playback
+  to Kotlin and turns `MediaSession`/notification commands back into
+  `MediaKeyEvent`s.
 - `scd-surface` has an Android no-op `PlatformSurface`; `scd-tray` and
   `scd-dialogs` move their desktop-only dependencies (`tray-icon`, `muda`, `rfd`)
   to desktop target dependencies and return unavailable/disabled behaviour on
@@ -190,11 +199,29 @@ when debugging the WebView shell alone.
   the NDK C++ runtime and prebuilt voice libraries into `jniLibs` before the APK
   is packaged.
 
+## Verified in stage 4
+
+- Sound: `Engine` runs with real output; `dumpsys media.audio_flinger` shows an
+  active AAudio track (`44100` Hz stereo, 0 underruns) for the app process;
+- MediaSession: `MediaPlaybackService` (foreground service,
+  `foregroundServiceType="mediaPlayback"`) publishes an active session and a
+  `MediaStyle` notification with cover art, title/artist, seek bar and
+  previous/pause/next actions; `dumpsys media_session` reports the app as the
+  media button session;
+- controls: `cmd media_session dispatch play|pause|next|stop`, the notification
+  buttons, media button key events (`KEYCODE_MEDIA_PLAY_PAUSE`) and tapping play
+  in the UI all drive the host player and update the notification/session state
+  (metadata, `STATE_PLAYING`/`STATE_PAUSED`, position);
+- background: playback keeps running after Home and after the screen turns off
+  (position keeps advancing, audio track stays active);
+- audio focus: focus is requested when playback starts, released on manual
+  pause, and the wake lock is held only while playing;
+- stop: `cmd media_session dispatch stop` pauses, destroys the service, removes
+  the notification and releases the session; the next UI play re-creates the
+  service (metadata arrives again from the host).
+
 ## Remaining limitations
 
-- Audio playback is not wired yet: `Engine` runs in silent mode because cpal
-  AAudio needs `ndk-context`, a foreground service and Android audio focus
-  (stage 4). The host currently lives in `Application` (no foreground service).
 - SAF folder selection, SAF create-document dialogs, persisted tree permissions,
   Android Keystore, offline downloads and public storage permissions are still
   pending (stage 5). Current Save writes into the app-specific external

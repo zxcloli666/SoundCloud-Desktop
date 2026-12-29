@@ -11,13 +11,14 @@ crate-type = ["cdylib"]
 
 [features]
 default = ["full-host"]
-full-host = ["dep:scd-host", "dep:scd-dialogs", "dep:scd-opener"]
+full-host = ["dep:scd-host", "dep:scd-dialogs", "dep:scd-opener", "dep:scd-media-keys"]
 
 [dependencies]
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 sc-app.workspace = true
 scd-dialogs = { path = "../../utils/scd-dialogs", optional = true }
 scd-host = { path = "../../host", optional = true }
+scd-media-keys = { path = "../../utils/scd-media-keys", optional = true }
 scd-http = { path = "../../utils/scd-http" }
 scd-opener = { path = "../../utils/scd-opener", optional = true }
 serde_json = "1"
@@ -26,3 +27,4 @@ tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"
+ndk-context = "0.1"

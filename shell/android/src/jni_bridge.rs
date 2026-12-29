@@ -90,6 +90,34 @@ impl JniBridge {
         })
     }
 
+    pub(crate) fn media_metadata(&self, payload: &str) -> Result<(), String> {
+        self.string_static("onMediaMetadata", payload)
+    }
+
+    pub(crate) fn media_playback(&self, payload: &str) -> Result<(), String> {
+        self.string_static("onMediaPlayback", payload)
+    }
+
+    pub(crate) fn media_clear(&self) -> Result<(), String> {
+        self.with_env(|env| {
+            env.call_static_method(&self.class, "onMediaClear", "()V", &[])?;
+            Ok(())
+        })
+    }
+
+    fn string_static(&self, method: &str, payload: &str) -> Result<(), String> {
+        self.with_env(|env| {
+            let payload = env.new_string(payload)?;
+            env.call_static_method(
+                &self.class,
+                method,
+                "(Ljava/lang/String;)V",
+                &[JValue::Object(&payload)],
+            )?;
+            Ok(())
+        })
+    }
+
     pub(crate) fn request_pick(
         &self,
         id: u32,

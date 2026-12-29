@@ -203,7 +203,8 @@ impl Setup {
         setup.instance.single_instance = false;
         setup.instance.register_on_start = false;
         setup.mobile_sync = MobileSyncSetup::default();
-        setup.silent = true;
+        // Audio runs through cpal AAudio; `shell/android` initializes the JNI context cpal needs.
+        setup.silent = false;
         setup
     }
 
