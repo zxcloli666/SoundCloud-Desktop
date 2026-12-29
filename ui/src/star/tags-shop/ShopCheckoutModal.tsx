@@ -63,6 +63,9 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
     handledOrderIdRef.current = orderView.order.order_id;
     hadOrderRef.current = false;
     void rpc('ui.tags_refresh_me').catch(() => {});
+    if ((orderView.order.shop_result?.bonus_star_days ?? 0) > 0) {
+      void rpc('pay.refresh_subscription').catch(() => {});
+    }
     onGranted(orderView.order);
     void rpc('pay.checkout_cancel').catch(() => {});
   }, [onGranted, orderView]);

@@ -73,6 +73,8 @@ export const starShopFr = {
   shopCaseDropChance: 'Chance : {pct}',
   shopCaseJackpotReady: 'Emplacement débloqué. Configure ton tag ci-dessous.',
   shopPurchaseDone: 'Tag ajouté à ta collection.',
+  shopStarBonus: '+{days} j STAR',
+  shopStarBonusGranted: '+{days} j de STAR ajoutés.',
   shopClose: 'Fermer',
   shopCheckoutTitle: 'Paiement',
   shopChooseMethod: 'Choisis un moyen de paiement',

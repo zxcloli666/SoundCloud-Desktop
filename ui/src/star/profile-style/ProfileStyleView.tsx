@@ -102,8 +102,11 @@ export const ProfileStyleView = memo(function ProfileStyleView({
     (order: PayOrderSummary) => {
       setBuyingCustom(false);
       setRefreshKey((k) => k + 1);
+      const bonus = order.shop_result?.bonus_star_days ?? 0;
+      const bonusSuffix =
+        bonus > 0 ? ` ${t('shopStarBonusGranted').replace('{days}', String(bonus))}` : '';
       if (order.shop_result?.submission) {
-        setNotice(t('shopCaseJackpotReady'));
+        setNotice(`${t('shopCaseJackpotReady')}${bonusSuffix}`);
       }
       void loadShop();
     },
@@ -173,6 +176,11 @@ export const ProfileStyleView = memo(function ProfileStyleView({
       {buyingCustom && payload && (
         <ShopCheckoutModal
           title={t('shopCustomTitle')}
+          subtitle={
+            (payload.custom_tag.star_bonus_days ?? 0) > 0
+              ? t('shopStarBonus').replace('{days}', String(payload.custom_tag.star_bonus_days))
+              : undefined
+          }
           productKind="custom_tag_slot"
           productRef={null}
           prices={payload.custom_tag}

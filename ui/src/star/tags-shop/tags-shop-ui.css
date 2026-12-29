@@ -126,6 +126,37 @@
   color: rgb(var(--ok));
 }
 
+.ts-star-bonus {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ts-drop-stage__bonus {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  max-width: 100%;
+}
+
+[data-scheme="white"] .ts-star-bonus,
+[data-scheme="white"] .ts-drop-stage__bonus {
+  background: rgba(245, 158, 11, 0.15);
+  color: #b45309;
+}
+
 .ts-owned {
   display: inline-flex;
   align-items: center;

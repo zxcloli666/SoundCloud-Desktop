@@ -241,10 +241,17 @@ export const CustomTagPanel = memo(function CustomTagPanel({
   return (
     <section className="ts-block" data-ui="tag-shop-custom">
       <div className="ts-block__head">
-        <h2 className="ts-block__title">
-          <CrownIcon size={15} />
-          <span>{t('shopCustomTitle')}</span>
-        </h2>
+        <div className="ts-block__left">
+          <h2 className="ts-block__title">
+            <CrownIcon size={15} />
+            <span>{t('shopCustomTitle')}</span>
+          </h2>
+          {(config.star_bonus_days ?? 0) > 0 && (
+            <span className="ts-star-bonus">
+              {t('shopStarBonus').replace('{days}', String(config.star_bonus_days))}
+            </span>
+          )}
+        </div>
         {config.enabled && (
           <button type="button" className="ts-btn ts-btn--ghost" onClick={onBuySlot}>
             <PlusIcon size={12} />

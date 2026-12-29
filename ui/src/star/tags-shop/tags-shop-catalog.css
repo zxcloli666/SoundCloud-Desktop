@@ -91,7 +91,8 @@
 .ts-crate__price-col {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  align-items: flex-start;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -203,8 +204,11 @@
 
 .ts-tile__stage {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  flex: 1;
+  gap: 6px;
   min-height: 54px;
   padding: 6px 4px;
 }

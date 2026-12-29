@@ -73,6 +73,8 @@ export const starShopRu = {
   shopCaseDropChance: 'Шанс выпадения: {pct}',
   shopCaseJackpotReady: 'Слот открыт. Оформи свой тег в разделе ниже.',
   shopPurchaseDone: 'Тег добавлен в твою коллекцию.',
+  shopStarBonus: '+{days} дн. STAR',
+  shopStarBonusGranted: '+{days} дн. STAR добавлено к подписке.',
   shopClose: 'Закрыть',
   shopCheckoutTitle: 'Оплата',
   shopChooseMethod: 'Выбери способ оплаты',

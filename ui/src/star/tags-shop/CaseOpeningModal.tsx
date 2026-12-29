@@ -27,6 +27,7 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
   const t = useT();
   const [paying, setPaying] = useState(false);
   const [drop, setDrop] = useState<ShopCaseOpeningView | null>(null);
+  const [bonusDays, setBonusDays] = useState(0);
 
   const { jackpotItem, tagItems } = useMemo(() => {
     const jackpot = tagCase.items.find((item) => item.reward_kind === 'custom_tag_slot') ?? null;
@@ -54,10 +55,15 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
         compact
       />
     ));
+    const caseBonus = tagCase.star_bonus_days ?? 0;
+    const checkoutSub =
+      caseBonus > 0
+        ? `${t('shopCaseRemaining').replace('{count}', String(tagCase.unowned_count))} · ${t('shopStarBonus').replace('{days}', String(caseBonus))}`
+        : t('shopCaseRemaining').replace('{count}', String(tagCase.unowned_count));
     return (
       <ShopCheckoutModal
         title={tagCase.name}
-        subtitle={t('shopCaseRemaining').replace('{count}', String(tagCase.unowned_count))}
+        subtitle={checkoutSub}
         preview={showcase.length > 0 ? showcase : undefined}
         productKind="tag_case"
         productRef={tagCase.id}
@@ -67,6 +73,7 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
         onGranted={(order) => {
           setPaying(false);
           onOpened(order);
+          setBonusDays(order.shop_result?.bonus_star_days ?? 0);
           if (order.shop_result?.opening) {
             setDrop(order.shop_result.opening);
           } else {
@@ -96,6 +103,11 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
               </span>
             ) : (
               <span className="ts-chip ts-chip--ok">{t('shopCaseCompleted')}</span>
+            )}
+            {(tagCase.star_bonus_days ?? 0) > 0 && (
+              <span className="ts-star-bonus">
+                {t('shopStarBonus').replace('{days}', String(tagCase.star_bonus_days))}
+              </span>
             )}
           </div>
           <button
@@ -127,6 +139,11 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
             </div>
             {drop.rolled_rarity && (
               <span className="ts-chip">{t(rarityLabelKey(drop.rolled_rarity))}</span>
+            )}
+            {bonusDays > 0 && (
+              <div className="ts-drop-stage__bonus">
+                {t('shopStarBonusGranted').replace('{days}', String(bonusDays))}
+              </div>
             )}
             <div className="ts-drop-stage__note">
               {drop.reward_kind === 'custom_tag_slot'

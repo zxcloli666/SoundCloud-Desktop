@@ -72,6 +72,8 @@ export const starShopDe = {
   shopCaseDropChance: 'Drop-Chance: {pct}',
   shopCaseJackpotReady: 'Slot freigeschaltet. Erstelle dein Tag unten.',
   shopPurchaseDone: 'Tag zu deiner Sammlung hinzugefügt.',
+  shopStarBonus: '+{days} T. STAR',
+  shopStarBonusGranted: '+{days} T. STAR gutgeschrieben.',
   shopClose: 'Schließen',
   shopCheckoutTitle: 'Zahlung',
   shopChooseMethod: 'Zahlungsmethode wählen',
