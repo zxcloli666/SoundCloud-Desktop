@@ -1,6 +1,6 @@
 use sc_player::{PITCH_MAX, PITCH_MIN, PitchMode, PlayerNow, RATE_DEFAULT, RATE_MAX, RATE_MIN};
 use sc_settings::{EQ_MAX_GAIN, EQ_MIN_GAIN};
-use sc_sound::{Equalizer, Fx, format_gain, format_pitch, format_rate};
+use sc_sound_app::{Equalizer, Fx, format_gain, format_pitch, format_rate};
 use serde::Serialize;
 use ts_rs::TS;
 
