@@ -1,0 +1,293 @@
+.ts-perks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: -10px;
+}
+
+.ts-perks--two {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+
+@media (max-width: 900px) {
+  .ts-perks,
+  .ts-perks--two {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ts-perk {
+  --perk-glow: rgb(var(--ink) / 0.05);
+  --perk-ring: rgb(var(--ink) / 0.08);
+  --perk-ico-bg: rgb(var(--ink) / 0.08);
+  --perk-ico-fg: rgb(var(--ink) / 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--perk-ring);
+  background:
+    radial-gradient(120% 95% at 0% 0%, var(--perk-glow), transparent 72%), rgb(var(--surface));
+}
+
+.ts-perk--star {
+  --perk-glow: rgba(251, 191, 36, 0.16);
+  --perk-ring: rgba(251, 191, 36, 0.24);
+  --perk-ico-bg: rgba(251, 191, 36, 0.16);
+  --perk-ico-fg: #fbbf24;
+}
+
+.ts-perk--discord {
+  --perk-glow: rgba(139, 92, 246, 0.18);
+  --perk-ring: rgba(168, 85, 247, 0.26);
+  --perk-ico-bg: rgba(88, 101, 242, 0.2);
+  --perk-ico-fg: #a5b4fc;
+  --act-bg: rgba(88, 101, 242, 0.2);
+  --act-ring: rgba(165, 180, 252, 0.34);
+  --act-fg: #e0e7ff;
+  --act-hover-bg: rgba(88, 101, 242, 0.34);
+  --act-hover-ring: rgba(165, 180, 252, 0.55);
+}
+
+.ts-perk--boost {
+  --perk-glow: rgb(var(--accent-rgb) / 0.12);
+  --perk-ring: rgb(var(--ink) / 0.09);
+  --perk-ico-bg: rgb(var(--accent-rgb) / 0.15);
+  --perk-ico-fg: var(--color-accent);
+}
+
+.ts-perk__top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.ts-perk__ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--perk-ico-bg);
+  color: var(--perk-ico-fg);
+  flex-shrink: 0;
+}
+
+.ts-perk__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: rgb(var(--ink) / 0.94);
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-perk__roles {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ts-ds-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.ts-ds-role--epic {
+  background: linear-gradient(120deg, rgba(168, 85, 247, 0.22), rgba(56, 189, 248, 0.22));
+  border-color: rgba(168, 85, 247, 0.36);
+  color: #e9d5ff;
+}
+
+.ts-ds-role--legendary {
+  background: linear-gradient(120deg, rgba(245, 158, 11, 0.24), rgba(254, 240, 138, 0.2));
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fef08a;
+}
+
+.ts-perk__act {
+  margin-left: auto;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--act-ring);
+  background: var(--act-bg);
+  color: var(--act-fg);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.ts-perk__act:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ts-perk__act:hover:not(:disabled) {
+  background: var(--act-hover-bg);
+  border-color: var(--act-hover-ring);
+}
+
+.ts-perk__desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: rgb(var(--ink) / 0.62);
+}
+
+.ts-tile__perks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ts-tile__perks--start {
+  justify-content: flex-start;
+}
+
+.ts-ds-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.ts-ds-pill--compact {
+  padding: 1px 6px;
+  font-size: 9.5px;
+}
+
+.ts-ds-pill--epic {
+  background: linear-gradient(120deg, rgba(168, 85, 247, 0.18), rgba(56, 189, 248, 0.18));
+  border-color: rgba(168, 85, 247, 0.3);
+  color: #d8b4fe;
+}
+
+.ts-ds-pill--legendary {
+  background: linear-gradient(120deg, rgba(245, 158, 11, 0.2), rgba(254, 240, 138, 0.16));
+  border-color: rgba(251, 191, 36, 0.36);
+  color: #fde68a;
+}
+
+.ts-co-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(var(--ink) / 0.035);
+  border: 1px solid rgb(var(--ink) / 0.08);
+}
+
+.ts-co-perks__head {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--ink) / 0.46);
+}
+
+.ts-co-perks__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ts-co-perk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgb(var(--ink) / 0.88);
+}
+
+.ts-co-perk__ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.ts-co-perk--star .ts-co-perk__ico {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+}
+
+.ts-co-perk--epic .ts-co-perk__ico {
+  background: linear-gradient(120deg, rgba(168, 85, 247, 0.22), rgba(56, 189, 248, 0.22));
+  color: #d8b4fe;
+}
+
+.ts-co-perk--legendary .ts-co-perk__ico {
+  background: linear-gradient(120deg, rgba(245, 158, 11, 0.22), rgba(254, 240, 138, 0.18));
+  color: #fbbf24;
+}
+
+[data-scheme="white"] .ts-perk--star {
+  --perk-ico-fg: #b45309;
+  --perk-ring: rgba(217, 119, 6, 0.28);
+}
+
+[data-scheme="white"] .ts-perk--boost {
+  --perk-ring: rgb(var(--ink) / 0.14);
+}
+
+[data-scheme="white"] .ts-perk--discord {
+  --perk-ico-fg: #4f46e5;
+  --perk-ring: rgba(124, 58, 237, 0.24);
+  --act-bg: rgba(79, 70, 229, 0.12);
+  --act-ring: rgba(79, 70, 229, 0.3);
+  --act-fg: #4338ca;
+  --act-hover-bg: rgba(79, 70, 229, 0.2);
+  --act-hover-ring: rgba(79, 70, 229, 0.45);
+}
+
+[data-scheme="white"] .ts-ds-role--epic,
+[data-scheme="white"] .ts-ds-pill--epic {
+  color: #6b21a8;
+  border-color: rgba(126, 34, 206, 0.28);
+}
+
+[data-scheme="white"] .ts-ds-role--legendary,
+[data-scheme="white"] .ts-ds-pill--legendary {
+  color: #92400e;
+  border-color: rgba(180, 83, 9, 0.3);
+}
+
+[data-scheme="white"] .ts-co-perks {
+  background: rgb(var(--ink) / 0.03);
+  border-color: rgb(var(--ink) / 0.12);
+}
+
+[data-scheme="white"] .ts-co-perk--star .ts-co-perk__ico,
+[data-scheme="white"] .ts-co-perk--legendary .ts-co-perk__ico {
+  color: #b45309;
+}
+
+[data-scheme="white"] .ts-co-perk--epic .ts-co-perk__ico {
+  color: #7c3aed;
+}

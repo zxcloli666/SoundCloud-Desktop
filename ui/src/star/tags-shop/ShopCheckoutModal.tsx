@@ -15,6 +15,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
   title,
   subtitle,
   preview,
+  perks,
   productKind,
   productRef,
   prices,
@@ -25,6 +26,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
   title: string;
   subtitle?: string;
   preview?: ReactNode;
+  perks?: ReactNode;
   productKind: ShopProductKind;
   productRef: string | null;
   prices: ShopPrices;
@@ -136,6 +138,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
         </div>
 
         {preview && !inOrder && <div className="ts-co-showcase">{preview}</div>}
+        {perks && !inOrder && perks}
 
         {inOrder ? (
           <div className="ts-co-stage">

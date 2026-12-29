@@ -91,7 +91,7 @@ export const starManageRu = {
   spSourceOther: 'Другое',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord не привязан',
-  spDiscordLinkHint: 'Привяжите Discord для роли STAR и синхронизации с Boosty',
+  spDiscordLinkHint: 'Привяжите Discord для ролей STAR, Epic/Legendary тегов и Boosty',
   spDiscordBooster: 'Бустер',
   spDiscordStarRole: 'Роль STAR',
   spDiscordMember: 'Участник',

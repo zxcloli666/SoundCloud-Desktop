@@ -11,6 +11,7 @@ import { CustomTagPill } from '../../tags/UserTagBadge';
 import { CheckIcon, CloseIcon, CrownIcon, SparklesIcon } from '../../ui';
 import { formatCatalogPrice, RARITY_ORDER, rarityLabelKey } from './format';
 import { ShopCheckoutModal } from './ShopCheckoutModal';
+import { CheckoutPerksList, isDiscordRoleRarity, StarBonusPill } from './TagPerksBadges';
 import './tags-shop-modal.css';
 
 export const CaseOpeningModal = memo(function CaseOpeningModal({
@@ -56,6 +57,9 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
       />
     ));
     const caseBonus = tagCase.star_bonus_days ?? 0;
+    const hasDiscordDrop =
+      jackpotItem !== null ||
+      tagItems.some((item) => !item.owned && isDiscordRoleRarity(item.rarity));
     const checkoutSub =
       caseBonus > 0
         ? `${t('shopCaseRemaining').replace('{count}', String(tagCase.unowned_count))} · ${t('shopStarBonus').replace('{days}', String(caseBonus))}`
@@ -65,6 +69,9 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
         title={tagCase.name}
         subtitle={checkoutSub}
         preview={showcase.length > 0 ? showcase : undefined}
+        perks={
+          <CheckoutPerksList starDays={caseBonus} discordKind={hasDiscordDrop ? 'case' : 'none'} />
+        }
         productKind="tag_case"
         productRef={tagCase.id}
         prices={tagCase}
@@ -104,11 +111,7 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
             ) : (
               <span className="ts-chip ts-chip--ok">{t('shopCaseCompleted')}</span>
             )}
-            {(tagCase.star_bonus_days ?? 0) > 0 && (
-              <span className="ts-star-bonus">
-                {t('shopStarBonus').replace('{days}', String(tagCase.star_bonus_days))}
-              </span>
-            )}
+            <StarBonusPill days={tagCase.star_bonus_days ?? 0} />
           </div>
           <button
             type="button"

@@ -91,7 +91,7 @@ export const starManageEn = {
   spSourceOther: 'Other',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord not linked',
-  spDiscordLinkHint: 'Link Discord for the STAR role and Boosty sync',
+  spDiscordLinkHint: 'Link Discord for STAR and Epic/Legendary tag roles, plus Boosty sync',
   spDiscordBooster: 'Booster',
   spDiscordStarRole: 'STAR role',
   spDiscordMember: 'Member',

@@ -140,6 +140,11 @@
   white-space: nowrap;
 }
 
+.ts-star-bonus--compact {
+  padding: 1px 6px;
+  font-size: 9.5px;
+}
+
 .ts-drop-stage__bonus {
   padding: 4px 10px;
   border-radius: 10px;

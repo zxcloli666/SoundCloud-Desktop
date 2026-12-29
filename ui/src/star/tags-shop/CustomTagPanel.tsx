@@ -16,6 +16,7 @@ import {
 import { CustomTagPill } from '../../tags/UserTagBadge';
 import { Avatar, CrownIcon, PlusIcon } from '../../ui';
 import { formatCatalogPrice, isReservedRoleLabel } from './format';
+import { DiscordRolePill, StarBonusPill } from './TagPerksBadges';
 import './tags-shop-studio.css';
 import './tags-shop-submissions.css';
 
@@ -246,11 +247,8 @@ export const CustomTagPanel = memo(function CustomTagPanel({
             <CrownIcon size={15} />
             <span>{t('shopCustomTitle')}</span>
           </h2>
-          {(config.star_bonus_days ?? 0) > 0 && (
-            <span className="ts-star-bonus">
-              {t('shopStarBonus').replace('{days}', String(config.star_bonus_days))}
-            </span>
-          )}
+          <StarBonusPill days={config.star_bonus_days ?? 0} />
+          <DiscordRolePill rarity="legendary" showName />
         </div>
         {config.enabled && (
           <button type="button" className="ts-btn ts-btn--ghost" onClick={onBuySlot}>

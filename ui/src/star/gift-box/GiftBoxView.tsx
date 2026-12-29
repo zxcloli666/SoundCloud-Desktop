@@ -6,6 +6,9 @@ import { CustomTagPill } from '../../tags/UserTagBadge';
 import { monthsPlanKey } from '../format';
 import { GiftIcon } from '../StarIcons';
 import { StarBtn } from '../StarPrimitives';
+import { DiscordRolePill, isDiscordRoleRarity, StarBonusPill } from '../tags-shop/TagPerksBadges';
+import '../tags-shop/tags-shop-ui.css';
+import '../tags-shop/tags-shop-perks.css';
 import { BoxBuilderForm } from './BoxBuilderForm';
 import { BoxCheckoutModal } from './BoxCheckoutModal';
 import { BoxStage3D } from './BoxStage3D';
@@ -199,6 +202,12 @@ export const GiftBoxView = memo(function GiftBoxView() {
                     style={activeTag.style}
                   />
                 )}
+                {!activePlan && activeTag && (activeTag.star_bonus_days ?? 0) > 0 && (
+                  <StarBonusPill days={activeTag.star_bonus_days} />
+                )}
+                {activeTag && isDiscordRoleRarity(activeTag.rarity) && (
+                  <DiscordRolePill rarity={activeTag.rarity} showName />
+                )}
               </div>
 
               <div className="sgb-postcard">
@@ -225,9 +234,7 @@ export const GiftBoxView = memo(function GiftBoxView() {
                 )}
                 <div className="sgb-row sgb-row--total">
                   <span>{t('gbTotal')}</span>
-                  <span>
-                    {formatGiftPrice(quote.totRub, quote.totUsd, quote.totXtr, currency)}
-                  </span>
+                  <span>{formatGiftPrice(quote.totRub, quote.totUsd, quote.totXtr, currency)}</span>
                 </div>
               </div>
 
