@@ -94,7 +94,7 @@ export const starManageDe = {
   spSourceOther: 'Sonstiges',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord nicht verknüpft',
-  spDiscordLinkHint: 'Verknüpfe Discord für die STAR-Rolle und Boosty-Sync',
+  spDiscordLinkHint: 'Verknüpfe Discord für STAR- und Epic/Legendary-Tag-Rollen sowie Boosty-Sync',
   spDiscordBooster: 'Booster',
   spDiscordStarRole: 'STAR-Rolle',
   spDiscordMember: 'Mitglied',

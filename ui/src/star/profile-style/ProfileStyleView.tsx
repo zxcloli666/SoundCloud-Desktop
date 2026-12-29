@@ -15,8 +15,10 @@ import { TagPicker } from '../../tags/TagPicker';
 import { ArrowRightIcon, CloseIcon, SparklesIcon } from '../../ui';
 import { CustomTagPanel } from '../tags-shop/CustomTagPanel';
 import { ShopCheckoutModal } from '../tags-shop/ShopCheckoutModal';
+import { CheckoutPerksList } from '../tags-shop/TagPerksBadges';
 import '../tags-shop/tags-shop.css';
 import '../tags-shop/tags-shop-ui.css';
+import '../tags-shop/tags-shop-perks.css';
 import { StylePreviewStage } from './StylePreviewStage';
 import './profile-style.css';
 
@@ -180,6 +182,13 @@ export const ProfileStyleView = memo(function ProfileStyleView({
             (payload.custom_tag.star_bonus_days ?? 0) > 0
               ? t('shopStarBonus').replace('{days}', String(payload.custom_tag.star_bonus_days))
               : undefined
+          }
+          perks={
+            <CheckoutPerksList
+              starDays={payload.custom_tag.star_bonus_days ?? 0}
+              discordKind="custom"
+              rarity="legendary"
+            />
           }
           productKind="custom_tag_slot"
           productRef={null}

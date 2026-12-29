@@ -8,14 +8,13 @@ import type {
 import { useT } from '../../i18n';
 import { CustomTagPill } from '../../tags/UserTagBadge';
 import { monthsPlanKey } from '../format';
-import {
-  formatGiftPrice,
-  GIFT_THEMES,
-  type GiftCollectionTab,
-  type GiftThemeId,
-} from './format';
+import { DiscordRolePill, isDiscordRoleRarity, StarBonusPill } from '../tags-shop/TagPerksBadges';
+import { formatGiftPrice, GIFT_THEMES, type GiftCollectionTab, type GiftThemeId } from './format';
 
-const TABS: ReadonlyArray<{ id: GiftCollectionTab; key: 'gbTabHer' | 'gbTabHim' | 'gbTabWinter' | 'gbTabLegendary' | 'gbTabAll' }> = [
+const TABS: ReadonlyArray<{
+  id: GiftCollectionTab;
+  key: 'gbTabHer' | 'gbTabHim' | 'gbTabWinter' | 'gbTabLegendary' | 'gbTabAll';
+}> = [
   { id: 'her', key: 'gbTabHer' },
   { id: 'him', key: 'gbTabHim' },
   { id: 'winter', key: 'gbTabWinter' },
@@ -23,7 +22,10 @@ const TABS: ReadonlyArray<{ id: GiftCollectionTab; key: 'gbTabHer' | 'gbTabHim' 
   { id: 'all', key: 'gbTabAll' },
 ];
 
-const THEME_KEYS: Record<GiftThemeId, 'gbThemeNewyear' | 'gbThemePink' | 'gbThemeNoir' | 'gbThemeCyber'> = {
+const THEME_KEYS: Record<
+  GiftThemeId,
+  'gbThemeNewyear' | 'gbThemePink' | 'gbThemeNoir' | 'gbThemeCyber'
+> = {
   newyear: 'gbThemeNewyear',
   pink_y2k: 'gbThemePink',
   noir_gold: 'gbThemeNoir',
@@ -75,7 +77,9 @@ export const BoxBuilderForm = memo(function BoxBuilderForm({
       <section className="sgb-card">
         <div className="sgb-card__head">
           <h3 className="sgb-card__title">{t('gbStepStar')}</h3>
-          <span className="sgb-combo-badge">{t('gbComboBadge', { pct: catalog.combo_discount_pct })}</span>
+          <span className="sgb-combo-badge">
+            {t('gbComboBadge', { pct: catalog.combo_discount_pct })}
+          </span>
         </div>
         <div className="sgb-plan-grid">
           <button
@@ -155,6 +159,15 @@ export const BoxBuilderForm = memo(function BoxBuilderForm({
                   </span>
                   {tag.exclusive && <span className="sgb-exc">{t('gbExclusive')}</span>}
                 </span>
+                {((planId === null && (tag.star_bonus_days ?? 0) > 0) ||
+                  isDiscordRoleRarity(tag.rarity)) && (
+                  <span className="ts-tile__perks ts-tile__perks--start">
+                    {planId === null && <StarBonusPill days={tag.star_bonus_days ?? 0} compact />}
+                    {isDiscordRoleRarity(tag.rarity) && (
+                      <DiscordRolePill rarity={tag.rarity} compact />
+                    )}
+                  </span>
+                )}
               </button>
             ))}
           </div>

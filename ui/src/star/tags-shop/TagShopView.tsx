@@ -4,12 +4,14 @@ import type { PayOrderSummary, ShopTagCase, ShopTagSku, TagShopPayload } from '.
 import { useT } from '../../i18n';
 import { TagPicker } from '../../tags/TagPicker';
 import { CustomTagPill } from '../../tags/UserTagBadge';
-import { ActivityIcon, CloseIcon, PaletteIcon, RefreshIcon } from '../../ui';
+import { CloseIcon, PaletteIcon, RefreshIcon } from '../../ui';
 import { CaseGrid } from './CaseGrid';
 import { CaseOpeningModal } from './CaseOpeningModal';
 import { rarityLabelKey } from './format';
 import { ShopCheckoutModal } from './ShopCheckoutModal';
 import { SkuCatalogGrid } from './SkuCatalogGrid';
+import { CheckoutPerksList, isDiscordRoleRarity } from './TagPerksBadges';
+import { TagPerksStrip } from './TagPerksStrip';
 import './tags-shop.css';
 import './tags-shop-ui.css';
 
@@ -92,10 +94,7 @@ export const TagShopView = memo(function TagShopView({
         </div>
       </div>
 
-      <p className="ts-boost-note">
-        <ActivityIcon size={13} />
-        <span>{t('shopActivityBoostHint')}</span>
-      </p>
+      <TagPerksStrip payload={payload} />
 
       {notice && (
         <div className="ts-notice">
@@ -168,6 +167,14 @@ export const TagShopView = memo(function TagShopView({
                   label={buyingSku.label}
                   gradient={buyingSku.gradient}
                   style={buyingSku.style}
+                />
+              }
+              perks={
+                <CheckoutPerksList
+                  starDays={buyingSku.star_bonus_days ?? 0}
+                  discordKind={isDiscordRoleRarity(buyingSku.rarity) ? 'catalog' : 'none'}
+                  rarity={isDiscordRoleRarity(buyingSku.rarity) ? buyingSku.rarity : undefined}
+                  tagLabel={buyingSku.label}
                 />
               }
               productKind="tag_sku"

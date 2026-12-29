@@ -93,7 +93,8 @@ export const starManagePt = {
   spSourceOther: 'Outro',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord não vinculado',
-  spDiscordLinkHint: 'Vincule o Discord para o cargo STAR e sincronização com o Boosty',
+  spDiscordLinkHint:
+    'Vincule o Discord para cargos STAR, tags Epic/Legendary e sincronização com o Boosty',
   spDiscordBooster: 'Booster',
   spDiscordStarRole: 'Cargo STAR',
   spDiscordMember: 'Membro',
