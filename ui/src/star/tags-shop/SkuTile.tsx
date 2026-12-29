@@ -73,6 +73,11 @@ export const SkuTile = memo(function SkuTile({
           style={sku.style}
           compact={compact}
         />
+        {!sku.owned && sku.sale_mode !== 'case_only' && (sku.star_bonus_days ?? 0) > 0 && (
+          <span className="ts-star-bonus">
+            {t('shopStarBonus').replace('{days}', String(sku.star_bonus_days))}
+          </span>
+        )}
       </div>
 
       <div className="ts-tile__foot">

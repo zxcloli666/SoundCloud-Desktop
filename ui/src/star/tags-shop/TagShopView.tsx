@@ -48,10 +48,13 @@ export const TagShopView = memo(function TagShopView({
   const handleFulfilled = useCallback(
     (order: PayOrderSummary) => {
       setRefreshKey((k) => k + 1);
+      const bonus = order.shop_result?.bonus_star_days ?? 0;
+      const bonusSuffix =
+        bonus > 0 ? ` ${t('shopStarBonusGranted').replace('{days}', String(bonus))}` : '';
       if (order.shop_result?.grant) {
-        setNotice({ text: t('shopPurchaseDone') });
+        setNotice({ text: `${t('shopPurchaseDone')}${bonusSuffix}` });
       } else if (order.shop_result?.submission) {
-        setNotice({ text: t('shopCaseJackpotReady'), openStyle: true });
+        setNotice({ text: `${t('shopCaseJackpotReady')}${bonusSuffix}`, openStyle: true });
       }
       void loadShop();
     },
@@ -155,7 +158,11 @@ export const TagShopView = memo(function TagShopView({
           {buyingSku && (
             <ShopCheckoutModal
               title={buyingSku.label}
-              subtitle={t(rarityLabelKey(buyingSku.rarity))}
+              subtitle={
+                (buyingSku.star_bonus_days ?? 0) > 0
+                  ? `${t(rarityLabelKey(buyingSku.rarity))} · ${t('shopStarBonus').replace('{days}', String(buyingSku.star_bonus_days))}`
+                  : t(rarityLabelKey(buyingSku.rarity))
+              }
               preview={
                 <CustomTagPill
                   label={buyingSku.label}

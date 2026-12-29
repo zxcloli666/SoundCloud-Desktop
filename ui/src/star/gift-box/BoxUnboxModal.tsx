@@ -153,6 +153,12 @@ export const BoxUnboxModal = memo(function BoxUnboxModal({
                     <span className="sgb-star-chip">+{box.period_days}d</span>
                   </div>
                 )}
+                {(box.bonus_star_days ?? 0) > 0 && (
+                  <div className="sgb-reward">
+                    <strong>★ STAR</strong>
+                    <span className="sgb-star-chip">+{box.bonus_star_days}d</span>
+                  </div>
+                )}
                 {activeTag && (
                   <div className="sgb-reward">
                     <strong>{t('gbTagReward')}</strong>

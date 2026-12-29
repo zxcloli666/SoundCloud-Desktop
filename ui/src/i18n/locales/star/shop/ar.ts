@@ -71,6 +71,8 @@ export const starShopAr = {
   shopCaseDropChance: 'نسبة الظهور: {pct}',
   shopCaseJackpotReady: 'تم فتح الخانة. صمم وسمك في القسم أدناه.',
   shopPurchaseDone: 'تمت إضافة الوسم إلى مجموعتك.',
+  shopStarBonus: '+{days} يوم STAR',
+  shopStarBonusGranted: 'تمت إضافة +{days} يوم STAR.',
   shopClose: 'إغلاق',
   shopCheckoutTitle: 'الدفع',
   shopChooseMethod: 'اختر طريقة الدفع',

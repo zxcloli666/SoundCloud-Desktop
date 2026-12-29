@@ -73,6 +73,8 @@ export const starShopUk = {
   shopCaseDropChance: 'Шанс випадіння: {pct}',
   shopCaseJackpotReady: 'Слот відкрито. Оформи свій тег у розділі нижче.',
   shopPurchaseDone: 'Тег додано до твоєї колекції.',
+  shopStarBonus: '+{days} дн. STAR',
+  shopStarBonusGranted: '+{days} дн. STAR додано до підписки.',
   shopClose: 'Закрити',
   shopCheckoutTitle: 'Оплата',
   shopChooseMethod: 'Вибери спосіб оплати',

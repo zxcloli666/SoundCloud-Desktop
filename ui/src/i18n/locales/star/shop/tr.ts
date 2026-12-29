@@ -73,6 +73,8 @@ export const starShopTr = {
   shopCaseDropChance: 'Düşme oranı: {pct}',
   shopCaseJackpotReady: 'Slot açıldı. Aşağıdan özel etiketini oluştur.',
   shopPurchaseDone: 'Etiket koleksiyonuna eklendi.',
+  shopStarBonus: '+{days} g STAR',
+  shopStarBonusGranted: '+{days} gün STAR eklendi.',
   shopClose: 'Kapat',
   shopCheckoutTitle: 'Ödeme',
   shopChooseMethod: 'Ödeme yöntemini seç',

@@ -73,6 +73,8 @@ export const starShopEs = {
   shopCaseDropChance: 'Probabilidad: {pct}',
   shopCaseJackpotReady: 'Espacio desbloqueado. Configura tu etiqueta abajo.',
   shopPurchaseDone: 'Etiqueta añadida a tu colección.',
+  shopStarBonus: '+{days} d STAR',
+  shopStarBonusGranted: '+{days} d de STAR añadidos.',
   shopClose: 'Cerrar',
   shopCheckoutTitle: 'Pago',
   shopChooseMethod: 'Elige un método de pago',

@@ -1577,7 +1577,7 @@ export type ShellOpenArgs = { open: boolean, };
 export type ShellState = { queue_open: boolean, lyrics_open: boolean, shortcuts_open: boolean, sound_open: boolean, sound_section: SoundSection, };
 export type ShellToast = { id: number, tone: ToastTone, key: string, text: string | null, badge: string | null, counts: ToastCounts | null, action_route: string | null, action_key: string | null, action_label: string | null, undo_comment: string | null, undo_playlist: string | null, import_link: string | null, };
 export type ShopCaseOpeningView = { id: string, case_id: string, reward_kind: TagCaseRewardKind, sku_id: string | null, custom_submission_id: string | null, rolled_rarity: TagRarity | null, rolled_label: string | null, rolled_gradient: string | null, rolled_style: string | null, effective_chance_bps: number | null, };
-export type ShopCustomTagConfig = { enabled: boolean, price_rub: number, price_usd_cents: number, price_xtr: number | null, max_attempts: number, submissions: Array<ShopCustomTagSubmission>, };
+export type ShopCustomTagConfig = { enabled: boolean, price_rub: number, price_usd_cents: number, price_xtr: number | null, star_bonus_days: number, max_attempts: number, submissions: Array<ShopCustomTagSubmission>, };
 export type ShopCustomTagSubmission = { id: string, order_id: string | null, status: CustomTagStatus, label: string | null, gradient: string | null, style: string | null, attempts_used: number, max_attempts: number, reject_reason: string | null, reviewed_at: number | null, created_at: number, updated_at: number, };
 export type GiftBoxTheme = "newyear" | "pink_y2k" | "noir_gold" | "cyber";
 
@@ -1603,6 +1603,7 @@ export type GiftBoxTagOption = {
   price_rub: number;
   price_usd_cents: number;
   price_xtr: number;
+  star_bonus_days: number;
   collections: Array<string>;
 };
 
@@ -1637,6 +1638,7 @@ export type GiftBoxPublicView = {
   tag: GiftBoxTagView | null;
   granted_tag: GiftBoxTagView | null;
   compensation_days: number;
+  bonus_star_days: number;
   created_at: number;
   claimed_at: number | null;
 };
@@ -1688,6 +1690,7 @@ export type GiftBoxClaimResult = {
   premium_until: number;
   granted_days: number;
   compensation_days: number;
+  bonus_star_days: number;
   granted_tag: GiftBoxTagView | null;
   gift_box: GiftBoxPublicView | null;
 };
@@ -1696,12 +1699,12 @@ export type GiftBoxTokenArgs = { token: string };
 export type GiftBoxOrderArgs = { order_id: string };
 export type GiftBoxClaimArgs = { token: string; replacement_tag_sku_id?: string | null };
 
-export type ShopOrderResult = { kind: ShopProductKind, grant: ShopTagGrant | null, opening: ShopCaseOpeningView | null, submission: ShopCustomTagSubmission | null, gift_box?: GiftBoxPublicView | null, };
+export type ShopOrderResult = { kind: ShopProductKind, grant: ShopTagGrant | null, opening: ShopCaseOpeningView | null, submission: ShopCustomTagSubmission | null, gift_box: GiftBoxPublicView | null, bonus_star_days: number, };
 export type ShopProductKind = "subscription" | "tag_sku" | "tag_case" | "custom_tag_slot" | "gift_box";
-export type ShopTagCase = { id: string, slug: string, name: string, description: string | null, kind: TagCaseKind, theme: string | null, price_rub: number, price_usd_cents: number, price_xtr: number | null, odds_mode: TagCaseOddsMode, tier_odds: TierOdds | null, overflow_policy: TagCaseOverflowPolicy | null, starts_at: number | null, ends_at: number | null, stock_limit: number | null, stock_sold: number, remaining_stock: number | null, available: boolean, unowned_count: number, items: Array<ShopTagCaseItem>, };
+export type ShopTagCase = { id: string, slug: string, name: string, description: string | null, kind: TagCaseKind, theme: string | null, price_rub: number, price_usd_cents: number, price_xtr: number | null, star_bonus_days: number, odds_mode: TagCaseOddsMode, tier_odds: TierOdds | null, overflow_policy: TagCaseOverflowPolicy | null, starts_at: number | null, ends_at: number | null, stock_limit: number | null, stock_sold: number, remaining_stock: number | null, available: boolean, unowned_count: number, items: Array<ShopTagCaseItem>, };
 export type ShopTagCaseItem = { id: string, reward_kind: TagCaseRewardKind, sku_id: string | null, rarity: TagRarity | null, label: string | null, gradient: string | null, style: string | null, weight: number, effective_chance_bps: number, owned: boolean, };
 export type ShopTagGrant = { id: string, slug: string, label: string, gradient: string | null, style: string | null, rarity: TagRarity, source: string, sync_state: string, created_at: number, };
-export type ShopTagSku = { id: string, slug: string, label: string, description: string | null, rarity: TagRarity, gradient: string | null, style: string | null, sale_mode: TagSaleMode, price_rub: number, price_usd_cents: number, price_xtr: number | null, starts_at: number | null, ends_at: number | null, stock_limit: number | null, stock_sold: number, remaining_stock: number | null, owned: boolean, available: boolean, sort_order: number, };
+export type ShopTagSku = { id: string, slug: string, label: string, description: string | null, rarity: TagRarity, gradient: string | null, style: string | null, sale_mode: TagSaleMode, price_rub: number, price_usd_cents: number, price_xtr: number | null, star_bonus_days: number, starts_at: number | null, ends_at: number | null, stock_limit: number | null, stock_sold: number, remaining_stock: number | null, owned: boolean, available: boolean, sort_order: number, };
 export type SkipReason = "disliked" | "hidden";
 export type SkipStuckAfterSec = 0 | 10 | 20 | 30 | 60;
 export type SleepKind = "time" | "track";

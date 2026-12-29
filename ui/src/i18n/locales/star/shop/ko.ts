@@ -73,6 +73,8 @@ export const starShopKo = {
   shopCaseDropChance: '등장 확률: {pct}',
   shopCaseJackpotReady: '슬롯이 열렸습니다. 아래에서 나만의 태그를 설정하세요.',
   shopPurchaseDone: '태그가 컬렉션에 추가되었습니다.',
+  shopStarBonus: 'STAR +{days}일',
+  shopStarBonusGranted: 'STAR {days}일이 추가되었습니다.',
   shopClose: '닫기',
   shopCheckoutTitle: '결제',
   shopChooseMethod: '결제 수단 선택',
