@@ -113,6 +113,7 @@ pub fn register(
             settings: settings.clone(),
             netcheck: net.netcheck,
             cache: playback.cache.clone(),
+            audio: playback.audio.clone(),
         },
     )?;
     import::register(

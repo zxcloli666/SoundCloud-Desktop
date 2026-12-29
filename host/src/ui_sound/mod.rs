@@ -3,7 +3,7 @@ mod view;
 use sc_app::{App, Builder, Slice};
 use sc_player::{AbBound, Player};
 use sc_rpc::RpcError;
-use sc_sound::Sound;
+use sc_sound_app::Sound;
 use serde::Deserialize;
 use tokio::task::AbortHandle;
 use ts_rs::TS;
@@ -95,8 +95,8 @@ fn open_sound(state: &mut ShellState, open: bool) {
 
 fn is_relevant(key: &str) -> bool {
     key == UI_SHELL_KEY
-        || key == sc_sound::EQ_KEY
-        || key == sc_sound::EFFECTS_KEY
+        || key == sc_sound_app::EQ_KEY
+        || key == sc_sound_app::EFFECTS_KEY
         || key == sc_player::NOW_KEY
 }
 
