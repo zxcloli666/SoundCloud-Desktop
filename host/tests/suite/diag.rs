@@ -200,7 +200,10 @@ fn send_report_fallback_updates_slice_and_reveals_only_saved_file() {
         assert_eq!(bundle.app.arch, std::env::consts::ARCH);
         assert_eq!(bundle.app.install, "source");
         assert!(
-            bundle.log_tail.iter().any(|line| line.starts_with("[AUDIO] ")),
+            bundle
+                .log_tail
+                .iter()
+                .any(|line| line.starts_with("[AUDIO] ")),
             "expected [AUDIO] snapshot line in bundle log_tail: {:?}",
             bundle.log_tail
         );
