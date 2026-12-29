@@ -146,4 +146,11 @@ export const starCoreUk: Record<keyof typeof starCoreEn, string> = {
     "Прив'язка {price}, наступне продовження {date}. Оплачені дні збережуться.",
   spContinuePrepaySub: 'Оплачені дні до {date} збережуться, новий місяць додасться зверху.',
   spContinueChooseSub: 'Оберіть новий спосіб оплати. Оплачені дні до {date} збережуться.',
+  spPromoBonusTagChip: '+ випадковий тег',
+  spPromoBonusLineLabel: 'Бонус акції',
+  spPromoBonusLineValue: 'Випадковий тег',
+  spPromoBonusDroppedTitle: 'Бонусний тег за акцією',
+  spPromoBonusOpenStyle: 'Відкрити стиль профілю',
+  spPromoBonusFallbackDays: '+{days} дн. STAR',
+  spPromoBonusFallbackHint: 'Усі теги з акції вже є у твоїй колекції.',
 };

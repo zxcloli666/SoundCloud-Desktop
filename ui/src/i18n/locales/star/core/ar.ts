@@ -142,4 +142,11 @@ export const starCoreAr = {
   spContinuePaidBindSub: 'ربط بـ {price}، التجديد التالي في {date}. تبقى أيامك المدفوعة.',
   spContinuePrepaySub: 'تبقى أيامك المدفوعة حتى {date}، ويُضاف شهر جديد فوقها.',
   spContinueChooseSub: 'اختر وسيلة دفع جديدة. تبقى أيامك المدفوعة حتى {date}.',
+  spPromoBonusTagChip: '+ وسم عشوائي',
+  spPromoBonusLineLabel: 'مكافأة العرض',
+  spPromoBonusLineValue: 'وسم عشوائي',
+  spPromoBonusDroppedTitle: 'وسم مكافأة العرض',
+  spPromoBonusOpenStyle: 'فتح مظهر الملف',
+  spPromoBonusFallbackDays: '+{days} أيام STAR',
+  spPromoBonusFallbackHint: 'كل أوسمة هذا العرض موجودة بالفعل في مجموعتك.',
 };

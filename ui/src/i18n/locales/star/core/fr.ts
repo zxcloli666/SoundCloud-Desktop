@@ -151,4 +151,11 @@ export const starCoreFr = {
   spContinuePrepaySub: "Vos jours payés jusqu'au {date} sont conservés, 1 mois s'ajoute ensuite.",
   spContinueChooseSub:
     "Choisissez un autre moyen de paiement. Vos jours payés jusqu'au {date} sont conservés.",
+  spPromoBonusTagChip: '+ tag aléatoire',
+  spPromoBonusLineLabel: 'Bonus promo',
+  spPromoBonusLineValue: 'Tag aléatoire',
+  spPromoBonusDroppedTitle: 'Tag bonus promo',
+  spPromoBonusOpenStyle: 'Ouvrir le style du profil',
+  spPromoBonusFallbackDays: '+{days} jours de STAR',
+  spPromoBonusFallbackHint: 'Tous les tags de cette promo sont déjà dans votre collection.',
 };

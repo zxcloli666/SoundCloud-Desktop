@@ -150,4 +150,11 @@ export const starCoreDe = {
     '{price} zum Verknüpfen, nächste Verlängerung am {date}. Bezahlte Tage bleiben.',
   spContinuePrepaySub: 'Bezahlte Tage bis {date} bleiben, +1 Monat kommt oben drauf.',
   spContinueChooseSub: 'Wähle eine neue Zahlungsmethode. Bezahlte Tage bis {date} bleiben.',
+  spPromoBonusTagChip: '+ Zufalls-Tag',
+  spPromoBonusLineLabel: 'Aktionsbonus',
+  spPromoBonusLineValue: 'Zufalls-Tag',
+  spPromoBonusDroppedTitle: 'Aktions-Bonus-Tag',
+  spPromoBonusOpenStyle: 'Profilstil öffnen',
+  spPromoBonusFallbackDays: '+{days} Tage STAR',
+  spPromoBonusFallbackHint: 'Alle Tags aus dieser Aktion sind schon in deiner Sammlung.',
 };

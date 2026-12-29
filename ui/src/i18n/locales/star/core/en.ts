@@ -145,4 +145,11 @@ export const starCoreEn = {
   spContinuePaidBindSub: '{price} to link, next renewal on {date}. Paid days stay.',
   spContinuePrepaySub: 'Paid days until {date} stay, +1 month will be added on top.',
   spContinueChooseSub: 'Pick a new payment method. Paid days until {date} stay.',
+  spPromoBonusTagChip: '+ random tag',
+  spPromoBonusLineLabel: 'Promo bonus',
+  spPromoBonusLineValue: 'Random tag',
+  spPromoBonusDroppedTitle: 'Promo bonus tag',
+  spPromoBonusOpenStyle: 'Open profile style',
+  spPromoBonusFallbackDays: '+{days} STAR days',
+  spPromoBonusFallbackHint: 'All tags from this promo are already in your collection.',
 };

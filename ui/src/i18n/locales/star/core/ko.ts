@@ -143,4 +143,11 @@ export const starCoreKo = {
   spContinuePaidBindSub: '연결 {price}, 다음 갱신일 {date}. 결제된 기간은 유지됩니다.',
   spContinuePrepaySub: '{date}까지 결제된 기간은 유지되고 1개월이 추가됩니다.',
   spContinueChooseSub: '새 결제 수단을 선택하세요. {date}까지 결제된 기간은 유지됩니다.',
+  spPromoBonusTagChip: '+ 랜덤 태그',
+  spPromoBonusLineLabel: '프로모션 보너스',
+  spPromoBonusLineValue: '랜덤 태그',
+  spPromoBonusDroppedTitle: '프로모션 보너스 태그',
+  spPromoBonusOpenStyle: '프로필 스타일 열기',
+  spPromoBonusFallbackDays: 'STAR +{days}일',
+  spPromoBonusFallbackHint: '이 프로모션의 태그를 모두 이미 보유하고 있어요.',
 };

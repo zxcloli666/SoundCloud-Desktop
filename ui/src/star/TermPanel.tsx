@@ -2,7 +2,7 @@ import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { PayPlan, PayPlanItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { CheckIcon } from '../ui';
+import { CheckIcon, SparklesIcon } from '../ui';
 import { monthsPlanKey, passDate } from './format';
 import { computePartnerDiscount, type PartnerDiscount } from './partner';
 import { StarLabel, StarPanel } from './StarPrimitives';
@@ -25,7 +25,9 @@ function samePlans(a: PayPlanItem[], b: PayPlanItem[]): boolean {
       x.price_text !== y.price_text ||
       x.list_price_text !== y.list_price_text ||
       x.per_month_text !== y.per_month_text ||
-      x.selected !== y.selected
+      x.selected !== y.selected ||
+      x.promo_discount_pct !== y.promo_discount_pct ||
+      (x.bonus_tag?.case_id ?? null) !== (y.bonus_tag?.case_id ?? null)
     ) {
       return false;
     }
@@ -59,20 +61,32 @@ const PlanTile = memo(function PlanTile({
 }) {
   const t = useT();
   const discounted = !hasOffer && plan.months === 1 ? partnerDiscount : null;
-  const shownPct = discounted ? discounted.discountPct : plan.savings_pct;
+  const isPromoDiscount = !hasOffer && !discounted && plan.promo_discount_pct > 0;
+  const showBonusTag = !hasOffer && plan.bonus_tag != null;
+  const shownPct = discounted
+    ? discounted.discountPct
+    : isPromoDiscount
+      ? plan.promo_discount_pct
+      : plan.savings_pct;
   const shownPrice = discounted ? discounted.discountedText : plan.price_text;
   const shownWas = discounted ? discounted.originalText : plan.list_price_text;
+  const tileClass = ['sp-plan-tile', plan.selected && 'is-on', isPromoDiscount && 'is-promo']
+    .filter(Boolean)
+    .join(' ');
+  const pctClass = isPromoDiscount
+    ? 'sp-plan-tile__pct is-promo sp-tabular'
+    : 'sp-plan-tile__pct sp-tabular';
   return (
     <button
       type="button"
       aria-pressed={plan.selected}
       data-plan={plan.id}
       onClick={() => onPick(plan.id)}
-      className={plan.selected ? 'sp-plan-tile is-on' : 'sp-plan-tile'}
+      className={tileClass}
     >
       <span className="sp-plan-tile__top">
         <span className="sp-plan-tile__name">{t(monthsPlanKey(plan.months))}</span>
-        {shownPct > 0 && <span className="sp-plan-tile__pct sp-tabular">-{shownPct}%</span>}
+        {shownPct > 0 && <span className={pctClass}>-{shownPct}%</span>}
       </span>
       <span className="sp-plan-tile__price-row">
         <span className="sp-plan-tile__price sp-tabular">{shownPrice}</span>
@@ -89,6 +103,12 @@ const PlanTile = memo(function PlanTile({
           '\u00a0'
         )}
       </span>
+      {showBonusTag && (
+        <span className="sp-plan-tile__bonus" data-ui="star-plan-bonus-tag">
+          <SparklesIcon size={11} />
+          <span>{t('spPromoBonusTagChip')}</span>
+        </span>
+      )}
       <span className={plan.selected ? 'sp-plan-tile__check is-on' : 'sp-plan-tile__check'}>
         <CheckIcon size={12} />
       </span>

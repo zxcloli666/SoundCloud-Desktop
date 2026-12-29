@@ -74,6 +74,7 @@ const ReceiptLines = memo(function ReceiptLines() {
   const chooserRecurring = useSlice('pay.chooser', (c) => c?.receipt.recurring ?? false);
   const chooserRenewAt = useSlice('pay.chooser', (c) => c?.receipt.next_renew_at ?? null);
   const refDays = useSlice('pay.chooser', (c) => c?.receipt.ref_days ?? 0);
+  const bonusTag = useSlice('pay.chooser', (c) => c?.receipt.bonus_tag ?? null);
   const offerId = useSlice('pay.chooser', (c) => c?.offer_id ?? null);
   const hasRefBonus = useSlice('pay.chooser', (c) => c?.ref_bonus != null);
   const partner = useSlice('pay.partner', (p) => p ?? null);
@@ -100,6 +101,12 @@ const ReceiptLines = memo(function ReceiptLines() {
       <Line label={t('spTerm')} value={months > 0 ? t(monthsPlanKey(months)) : '-'} />
       <Line label={t('spProviderTitle')} value={method ? t(methodTitleKey(method)) : '-'} />
       <Line label={t('spRenewTitle')} value={recurring ? passDate(nextRenewAt) : '-'} />
+      {bonusTag && !payingContinue && !isGift && !offerId && (
+        <Line
+          label={t('spPromoBonusLineLabel')}
+          value={<span className="sp-accent-text">{t('spPromoBonusLineValue')}</span>}
+        />
+      )}
       {refDays > 0 && !payingContinue && (
         <Line
           label={t('spInviteCta')}
@@ -173,6 +180,7 @@ const ReceiptTotal = memo(function ReceiptTotal() {
   const t = useT();
   const step = useSlice('pay.chooser', (c) => c?.step ?? 'overview');
   const amount = useSlice('pay.chooser', (c) => c?.receipt.amount_text ?? '');
+  const listAmountText = useSlice('pay.chooser', (c) => c?.receipt.list_amount_text ?? null);
   const paid = step === 'success';
   const offerId = useSlice('pay.chooser', (c) => c?.offer_id ?? null);
   const secondText = useSlice('pay.chooser', (c) => c?.offer_second_text ?? null);
@@ -229,8 +237,13 @@ const ReceiptTotal = memo(function ReceiptTotal() {
       pct: partnerDiscount.discountPct,
       price: partnerDiscount.originalText,
     });
-  } else if (perMonth) {
-    subText = `${perMonth}${t('spPerMonth')}`;
+  } else {
+    if (listAmountText) {
+      wasAmount = listAmountText;
+    }
+    if (perMonth) {
+      subText = `${perMonth}${t('spPerMonth')}`;
+    }
   }
 
   return (
