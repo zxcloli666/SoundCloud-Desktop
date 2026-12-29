@@ -1,18 +1,52 @@
-# Android shell (stage 1)
+# Android shell (stage 2)
 
-The Android app now runs the full `scd-host` composition in-process:
+The Android app runs the full `scd-host` composition in-process behind a
+process-wide application shell:
 
 - Rust `cdylib` built with `cargo-ndk` for `arm64-v8a` and `x86_64`
   (`scd-shell-android`, `full-host` feature enabled by default);
-- JNI bridge starts `Host::start` with `Setup::android(data, cache, logs)`,
-  returns the loopback token URL, and stops the host when the activity exits;
-- `scd-http` serves the embedded `ui/dist` and all host RPC/slices;
-- Android `WebView` loads the token URL and persists cookies/localStorage;
-- cleartext traffic is allowed only for `127.0.0.1` and `localhost`.
+- `SoundCloudApplication` owns `HostController`; the host starts once per
+  process, survives Activity destruction/recreation, and stops when the
+  Activity finishes;
+- the Activity maps `onResume` / `onPause` / `onStop` to host window and surface
+  visibility, so host projections pause while the app is in the background;
+- each Activity/WebView gets a fresh one-time host URL from `Host::issue_main_url`
+  (current route is restored from the host store); cookies/localStorage persist
+  in the WebView data directory and are flushed on pause/stop;
+- rotation and multi-window changes are handled without recreating the Activity
+  (`configChanges`), while a destroyed/recreated Activity asks the live host for
+  a fresh URL instead of replaying a consumed token;
+- `sc://...` deep links are routed through `Host::open_urls` (including auth
+  and chat links); external links leave the WebView through Android `Intent`;
+- Back/predictive Back goes through WebView history, then finishes the Activity;
+- errors show a retry screen; a crashed WebView renderer is recovered.
+
+Android ports implemented in `shell/android/src/{ports,jni_bridge,picker}.rs`:
+
+- `Window`: minimize moves the task to back, close finishes the Activity,
+  fullscreen toggles immersive system bars, and fullscreen state is reflected in
+  the host `WindowState`; maximize/drag are no-ops on mobile;
+- `Opener`: external URLs open with `Intent.ACTION_VIEW`; revealing files/folders
+  is reported as unsupported until storage/SAF work;
+- `FilePicker`: Open File(s) uses Android's document picker and copies selected
+  content into the app cache (because the host port consumes filesystem paths);
+  Save exports into the app-specific external Downloads directory; folder
+  selection stays unavailable until stage 5 SAF storage support.
 
 `--no-default-features` still builds the stage-0 minimal self-contained server
 with a single logged-out `auth.session` slice, which is useful as a fallback
 when debugging the WebView shell alone.
+
+## Lifecycle
+
+- `SoundCloudApplication.onCreate` creates `HostController` and starts the host
+  on a worker thread.
+- `MainActivity` requests a fresh URL, creates one WebView, and binds lifecycle
+  callbacks. Rotation is handled in-place via `configChanges`.
+- When the Activity is finishing (Back/last task exit), `onDestroy` stops the
+  host; a backgrounded Activity only marks the host surface hidden.
+- Deep links arriving before the host is ready are queued in `HostController`
+  and dispatched after startup.
 
 ## Verified in stage 1
 
@@ -26,6 +60,28 @@ when debugging the WebView shell alone.
   state (`files/scd/state`, `files/scd/chat`, `call_device.json`);
 - desktop formatting and clippy for the touched crates and `scd-host` stay
   green.
+
+## Verified in stage 2
+
+- Android Rust full-host and minimal (`--no-default-features`) clippy pass;
+- Kotlin compiles (`./gradlew compileDebugKotlin` / `assembleDebug`);
+- emulator API 35 x86_64, `full-host` APK:
+  - cold start starts the host from `SoundCloudApplication`, issues a fresh URL
+    and renders the signed-in home page with `"errors":[]`;
+  - portrait ↔ landscape rotation is handled in place: same process/Activity,
+    no `onDestroy`, no WebView reload, no new host URL;
+  - HOME → reopen maps to `onPause` → `onStop` → `onResume` and host
+    active/visible transitions, keeping the WebView and host alive;
+  - `am start -a android.intent.action.VIEW -d "sc://auth?code=test&state=test"`
+    reaches `onNewIntent` → `Host::open_urls` (`dispatching app link` /
+    `opening app link`), no crash;
+  - Back finishes the Activity (`finishing=true`), `onDestroy` calls
+    `HostBridge.stop()` and the loopback server socket closes (no LISTEN);
+  - `am force-stop` → cold start starts a new host process and restores the
+    persisted login/cookies;
+  - a WebView renderer crash under emulator memory pressure triggers
+    `onRenderProcessGone`, shows the error screen, and Retry requests a fresh
+    one-time URL from the live host.
 
 ## Platform split
 
@@ -51,11 +107,15 @@ when debugging the WebView shell alone.
 
 - Audio playback is not wired yet: `Engine` runs in silent mode because cpal
   AAudio needs `ndk-context`, a foreground service and Android audio focus
-  (stage 4).
-- File pickers/SAF, Android Keystore, offline downloads and storage permissions
-  are still desktop/in-memory (stage 5).
+  (stage 4). The host currently lives in `Application` (no foreground service).
+- SAF folder selection, SAF create-document dialogs, persisted tree permissions,
+  Android Keystore, offline downloads and public storage permissions are still
+  pending (stage 5). Current Save writes into the app-specific external
+  Downloads folder, and Open File(s) copies selected documents into app cache.
+- Reveal/open-folder opener actions are unsupported on Android until storage
+  integration (stage 5).
 - The desktop settings/integrations are still registered and visible; mobile UI
-  auto-enable, lifecycle, save/restore and app packaging (stages 2, 3, 6, 8) are
+  auto-enable, hiding desktop modules and app packaging (stages 3, 6, 8) are
   pending.
 - Debug APK is large (both ABIs, unstripped native libraries); release ABI
   splits, stripping and minification are stage 8 work.
@@ -108,12 +168,30 @@ The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
 ```bash
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n com.soundcloud.desktop.android/.MainActivity
-adb logcat -s SCD-PoC
+adb logcat -s SCD-Android
 ```
 
-Expected log lines: `host ready: http://127.0.0.1:<port>`,
-`page finished: http://127.0.0.1:<port>`, and a `dom:` line containing the real
-login page with `"errors":[]`. On Linux desktop hosts use `-no-snapshot` when
-starting the AVD (`emulator -avd scd-poc -no-window -no-audio -no-snapshot ...`);
-the emulator wrapper can segfault after startup while the QEMU child remains
-reachable through `adb`.
+Expected log lines: `host ready`, `host url issued: http://127.0.0.1:<port>`,
+`loading host url: http://127.0.0.1:<port>`, `page finished: ...`, and (in debug
+builds) a `dom:` line containing the real login page with `"errors":[]`.
+
+Useful checks:
+
+```bash
+# deep link while the app is running
+adb shell am start -a android.intent.action.VIEW -d "sc://auth?code=test&state=test"
+
+# background and return
+adb shell input keyevent KEYCODE_HOME
+adb shell am start -n com.soundcloud.desktop.android/.MainActivity
+
+# rotation in-place
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+adb shell settings put system user_rotation 0
+```
+
+On Linux desktop hosts use `-no-snapshot` when starting the AVD
+(`emulator -avd scd-poc -no-window -no-audio -no-snapshot ...`); the emulator
+wrapper can segfault after startup while the QEMU child remains reachable
+through `adb`.

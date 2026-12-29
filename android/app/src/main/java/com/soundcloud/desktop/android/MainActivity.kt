@@ -1,70 +1,215 @@
 package com.soundcloud.desktop.android
 
 import android.app.Activity
+import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Gravity
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.webkit.ConsoleMessage
+import android.webkit.CookieManager
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
-import org.json.JSONObject
-import java.io.File
 
 class MainActivity : Activity() {
     private companion object {
-        const val TAG = "SCD-PoC"
+        const val TAG = "SCD-Android"
+        const val STATE_FULLSCREEN = "scd.fullscreen"
     }
 
+    private var root: FrameLayout? = null
     private var webView: WebView? = null
-    private var hostStarted = false
+    private var errorView: View? = null
+    private var fullscreen = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val root = FrameLayout(this)
-        setContentView(root)
-
-        val dataDir = File(filesDir, "scd").absolutePath
-        val cacheDir = File(cacheDir, "scd").absolutePath
-        val logDir = File(dataDir, "logs").absolutePath
-
-        Thread {
-            val payload = try {
-                HostBridge.start(dataDir, cacheDir, logDir)
-                    ?: """{"ok":false,"error":"host bridge returned no reply"}"""
-            } catch (error: Throwable) {
-                JSONObject()
-                    .put("ok", false)
-                    .put("error", error.message ?: error.toString())
-                    .toString()
+        fullscreen = savedInstanceState?.getBoolean(STATE_FULLSCREEN, false) ?: false
+        Log.i(TAG, "activity create fullscreen=$fullscreen")
+        val container = FrameLayout(this)
+        root = container
+        setContentView(container)
+        val application = application as SoundCloudApplication
+        application.attachActivity(this)
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+            ) { handleBack() }
+        }
+        dispatchIntent(intent)
+        application.hostController.ensureUrl { result ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                result.onSuccess { url -> attachWebView(url) }
+                    .onFailure { error ->
+                        showError(error.message ?: "host failed to start")
+                    }
             }
-            runOnUiThread { showResult(root, payload) }
-        }.apply { name = "scd-host-start" }.start()
+        }
     }
 
-    private fun showResult(root: FrameLayout, payload: String) {
-        val json = try {
-            JSONObject(payload)
-        } catch (_: Exception) {
-            JSONObject().put("ok", false).put("error", "invalid bridge reply: $payload")
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        dispatchIntent(intent)
+    }
+
+    private fun dispatchIntent(intent: Intent?) {
+        val data = intent?.dataString ?: return
+        if (data.startsWith("sc://", ignoreCase = true)) {
+            (application as SoundCloudApplication).hostController.openLink(data)
         }
-        if (!json.optBoolean("ok", false)) {
-            val error = json.optString("error", "host failed to start")
-            Log.e(TAG, "host start failed: $error")
-            showError(root, error)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.i(TAG, "activity resume")
+        val application = application as SoundCloudApplication
+        application.attachActivity(this)
+        application.hostController.setActive(true, true)
+        webView?.onResume()
+        applyFullscreen()
+    }
+
+    override fun onPause() {
+        Log.i(TAG, "activity pause")
+        CookieManager.getInstance().flush()
+        (application as SoundCloudApplication).hostController.setActive(true, false)
+        super.onPause()
+    }
+
+    override fun onStop() {
+        Log.i(TAG, "activity stop")
+        (application as SoundCloudApplication).hostController.setActive(false, false)
+        webView?.onPause()
+        CookieManager.getInstance().flush()
+        super.onStop()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(STATE_FULLSCREEN, fullscreen)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyFullscreen()
+        webView?.requestLayout()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && fullscreen) applyFullscreen()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        HostBridge.handleActivityResult(requestCode, resultCode, data)
+    }
+
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun onBackPressed() {
+        handleBack()
+    }
+
+    private fun handleBack() {
+        val web = webView
+        if (web != null && web.canGoBack()) {
+            web.goBack()
             return
         }
-        hostStarted = true
+        finish()
+    }
+
+    fun handleWindowAction(action: String, fullscreen: Boolean) {
+        when (action) {
+            "minimize" -> moveTaskToBack(true)
+            "close" -> finish()
+            "fullscreen" -> {
+                this.fullscreen = fullscreen
+                applyFullscreen()
+            }
+        }
+    }
+
+    private fun applyFullscreen() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val controller = window.insetsController ?: return
+            if (fullscreen) {
+                controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                controller.systemBarsBehavior =
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            } else {
+                controller.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = if (fullscreen) {
+                View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            } else {
+                View.SYSTEM_UI_FLAG_VISIBLE
+            }
+        }
+    }
+
+    private fun attachWebView(url: String) {
+        if (webView != null || isFinishing || isDestroyed) return
+        root?.removeAllViews()
+        errorView = null
         val web = WebView(this)
-        web.settings.javaScriptEnabled = true
-        web.settings.domStorageEnabled = true
-        web.settings.mediaPlaybackRequiresUserGesture = false
-        val url = json.optString("url")
-        Log.i(TAG, "host ready: ${url.substringBefore('#')}")
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            allowFileAccess = false
+            allowContentAccess = false
+            builtInZoomControls = false
+            displayZoomControls = false
+            setSupportZoom(false)
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        }
+        CookieManager.getInstance().apply {
+            setAcceptCookie(true)
+            setAcceptThirdPartyCookies(web, false)
+        }
+        web.setBackgroundColor(Color.parseColor("#08080a"))
         web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val uri = request.url ?: return false
+                val host = uri.host
+                if (host == "127.0.0.1" || host == "localhost") return false
+                return when (uri.scheme?.lowercase()) {
+                    "sc" -> {
+                        (application as SoundCloudApplication).hostController.openLink(uri.toString())
+                        true
+                    }
+                    "http", "https", "mailto", "tel" -> {
+                        HostBridge.openExternalUrl(uri.toString())
+                        true
+                    }
+                    "about", "data", "blob" -> false
+                    else -> true
+                }
+            }
+
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                 view.evaluateJavascript(
                     "window.__scdErrors=[];window.addEventListener('error',function(e){window.__scdErrors.push('error:'+(e.message||e.error))});window.addEventListener('unhandledrejection',function(e){window.__scdErrors.push('rejection:'+e.reason)});",
@@ -74,62 +219,120 @@ class MainActivity : Activity() {
 
             override fun onPageFinished(view: WebView, loadedUrl: String) {
                 Log.i(TAG, "page finished: ${loadedUrl.substringBefore('#')}")
-                view.postDelayed(
-                    {
-                        view.evaluateJavascript(
-                            "(function(){return JSON.stringify({title:document.title,text:(document.body&&document.body.innerText||'').slice(0,240),html:(document.body&&document.body.innerHTML||'').slice(0,240),errors:window.__scdErrors||[],resources:performance.getEntriesByType('resource').map(function(e){return e.name+' '+(e.responseStatus||'')}).slice(-12)});})()",
-                        ) { value -> Log.i(TAG, "dom: $value") }
-                    },
-                    3000,
-                )
+                dumpDomIfDebuggable(view)
             }
 
             override fun onReceivedError(
                 view: WebView,
-                request: android.webkit.WebResourceRequest,
-                error: android.webkit.WebResourceError,
+                request: WebResourceRequest,
+                error: WebResourceError,
             ) {
-                Log.e(TAG, "web error: ${error.errorCode} ${error.description}")
+                if (request.isForMainFrame) {
+                    Log.e(TAG, "web error: ${error.errorCode} ${error.description}")
+                    destroyWebView()
+                    showError("Failed to load the interface: ${error.description}")
+                }
+            }
+
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                Log.e(TAG, "web renderer gone: didCrash=${detail.didCrash()}")
+                destroyWebView()
+                showError("The interface renderer stopped. Tap Retry.")
+                return true
             }
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(message: ConsoleMessage): Boolean {
-                Log.i(
-                    TAG,
-                    "console ${message.messageLevel()}: ${message.message()} @ ${message.sourceId()}:${message.lineNumber()}",
-                )
+                val detail = "${message.messageLevel()}: ${message.message()} @ ${message.sourceId()}:${message.lineNumber()}"
+                if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                    Log.e(TAG, "console $detail")
+                } else {
+                    Log.i(TAG, "console $detail")
+                }
                 return true
             }
         }
-        web.setBackgroundColor(Color.parseColor("#08080a"))
         webView = web
-        root.addView(web, FrameLayout.LayoutParams(-1, -1))
+        root?.addView(web, FrameLayout.LayoutParams(-1, -1))
+        Log.i(TAG, "loading host url: ${url.substringBefore('#')}")
         web.loadUrl(url)
+        if (fullscreen) applyFullscreen()
     }
 
-    private fun showError(root: FrameLayout, message: String) {
-        val view = TextView(this).apply {
-            text = "SoundCloud Desktop Android PoC\n\n$message"
-            textSize = 16f
+    private fun dumpDomIfDebuggable(view: WebView) {
+        val debuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!debuggable) return
+        view.postDelayed(
+            {
+                if (webView !== view) return@postDelayed
+                view.evaluateJavascript(
+                    "(function(){return JSON.stringify({title:document.title,text:(document.body&&document.body.innerText||'').slice(0,240),errors:window.__scdErrors||[],resources:performance.getEntriesByType('resource').map(function(e){return e.name+' '+(e.responseStatus||'')}).slice(-12)});})()",
+                ) { value -> Log.i(TAG, "dom: $value") }
+            },
+            3000,
+        )
+    }
+
+    private fun destroyWebView() {
+        val web = webView ?: return
+        webView = null
+        web.stopLoading()
+        web.webViewClient = WebViewClient()
+        web.webChromeClient = WebChromeClient()
+        (web.parent as? FrameLayout)?.removeView(web)
+        web.destroy()
+    }
+
+    private fun showError(message: String) {
+        destroyWebView()
+        val container = root ?: return
+        container.removeAllViews()
+        val context = this
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(48, 48, 48, 48)
         }
-        root.addView(view, FrameLayout.LayoutParams(-1, -1))
+        val messageView = TextView(context).apply {
+            this.text = "SoundCloud Desktop\n\n$message"
+            textSize = 16f
+            gravity = Gravity.CENTER
+        }
+        val retry = Button(context).apply {
+            this.text = "Retry"
+            setOnClickListener { retryFromError() }
+        }
+        layout.addView(messageView)
+        layout.addView(retry)
+        errorView = layout
+        container.addView(layout, FrameLayout.LayoutParams(-1, -1))
+        Log.e(TAG, "error screen: $message")
     }
 
-    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
-    override fun onBackPressed() {
-        val web = webView
-        if (web != null && web.canGoBack()) {
-            web.goBack()
-        } else {
-            super.onBackPressed()
+    private fun retryFromError() {
+        Log.i(TAG, "retry requested")
+        root?.removeAllViews()
+        errorView = null
+        val controller = (application as SoundCloudApplication).hostController
+        controller.ensureUrl { result ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                result.onSuccess { url -> attachWebView(url) }
+                    .onFailure { error ->
+                        showError(error.message ?: "host failed to start")
+                    }
+            }
         }
     }
 
     override fun onDestroy() {
-        if (isFinishing && hostStarted) {
-            HostBridge.stop()
+        Log.i(TAG, "activity destroy finishing=$isFinishing changing=$isChangingConfigurations")
+        val application = application as SoundCloudApplication
+        application.detachActivity(this)
+        destroyWebView()
+        if (isFinishing && !isChangingConfigurations) {
+            CookieManager.getInstance().flush()
+            application.hostController.stop()
         }
         super.onDestroy()
     }

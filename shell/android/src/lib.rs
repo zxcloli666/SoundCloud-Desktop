@@ -1,6 +1,5 @@
 #![cfg(target_os = "android")]
 
-#[cfg(not(feature = "full-host"))]
 use std::path::PathBuf;
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -9,16 +8,56 @@ use std::time::Duration;
 
 use jni::JNIEnv;
 use jni::objects::{JClass, JString};
-use jni::sys::jstring;
+use jni::sys::{jboolean, jint, jstring};
 #[cfg(not(feature = "full-host"))]
-use sc_app::{Config, NoPicker, Opener, Ports};
-use sc_app::{PortError, Window};
+use sc_app::{Config, NoPicker, Opener, PortError, Ports, Window};
 use serde_json::json;
 
-const START_TIMEOUT: Duration = Duration::from_secs(60);
+#[cfg(feature = "full-host")]
+mod jni_bridge;
+#[cfg(feature = "full-host")]
+mod picker;
+#[cfg(feature = "full-host")]
+mod ports;
 
+#[cfg(feature = "full-host")]
+use crate::jni_bridge::JniBridge;
+#[cfg(feature = "full-host")]
+use crate::picker::{PickOutcome, PickerInbox};
+#[cfg(feature = "full-host")]
+use crate::ports::{AndroidWindow, HostControl, HostPaths, WindowFlags};
+
+const START_TIMEOUT: Duration = Duration::from_secs(60);
+#[cfg(feature = "full-host")]
+const ISSUE_URL_TIMEOUT: Duration = Duration::from_secs(10);
+
+#[cfg(feature = "full-host")]
+enum HostCommand {
+    SetActive { visible: bool, focused: bool },
+    Refresh,
+    IssueUrl(mpsc::Sender<Result<String, String>>),
+    OpenUrl(String),
+    Stop,
+}
+
+#[cfg(feature = "full-host")]
+struct HostRuntime {
+    commands: mpsc::Sender<HostCommand>,
+    join: Option<thread::JoinHandle<()>>,
+}
+
+#[cfg(feature = "full-host")]
+static HOST: Mutex<Option<HostRuntime>> = Mutex::new(None);
+#[cfg(feature = "full-host")]
+static STOPPING_HOSTS: Mutex<Vec<thread::JoinHandle<()>>> = Mutex::new(Vec::new());
+
+#[cfg(not(feature = "full-host"))]
+static RUNNING: Mutex<Option<mpsc::Sender<()>>> = Mutex::new(None);
+
+#[cfg(not(feature = "full-host"))]
 struct AndroidWindow;
 
+#[cfg(not(feature = "full-host"))]
 impl Window for AndroidWindow {
     fn minimize(&self) -> Result<(), PortError> {
         Ok(())
@@ -59,8 +98,22 @@ impl Opener for AndroidOpener {
     }
 }
 
-static RUNNING: Mutex<Option<mpsc::Sender<()>>> = Mutex::new(None);
+#[cfg(feature = "full-host")]
+fn stop_host() {
+    let runtime = HOST.lock().unwrap_or_else(PoisonError::into_inner).take();
+    if let Some(runtime) = runtime {
+        let _ = runtime.commands.send(HostCommand::Stop);
+        if let Some(join) = runtime.join {
+            STOPPING_HOSTS
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(join);
+        }
+    }
+    PickerInbox::global().fail_all("host stopped");
+}
 
+#[cfg(not(feature = "full-host"))]
 fn stop_host() {
     let sender = RUNNING
         .lock()
@@ -71,7 +124,214 @@ fn stop_host() {
     }
 }
 
-fn start_host(data_dir: String, cache_dir: String, log_dir: String) -> Result<String, String> {
+#[cfg(feature = "full-host")]
+fn join_stopping_hosts() {
+    let handles = {
+        let mut guard = STOPPING_HOSTS
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        std::mem::take(&mut *guard)
+    };
+    for handle in handles {
+        let _ = handle.join();
+    }
+}
+
+#[cfg(feature = "full-host")]
+fn start_host_full(
+    bridge: Arc<JniBridge>,
+    data_dir: String,
+    cache_dir: String,
+    log_dir: String,
+    export_dir: String,
+    version: String,
+) -> Result<String, String> {
+    stop_host();
+    join_stopping_hosts();
+    let (result_tx, result_rx) = mpsc::channel::<Result<String, String>>();
+    let (commands, command_rx) = mpsc::channel();
+    let control = HostControl {
+        bridge: bridge.clone(),
+        flags: Arc::new(WindowFlags::default()),
+        commands: commands.clone(),
+    };
+    let paths = HostPaths {
+        data_dir: PathBuf::from(data_dir),
+        cache_dir: PathBuf::from(cache_dir),
+        log_dir: PathBuf::from(log_dir),
+        export_dir: PathBuf::from(export_dir),
+        version,
+    };
+    let thread_bridge = Arc::clone(&bridge);
+    let join = thread::Builder::new()
+        .name("scd-android-host".to_owned())
+        .spawn(move || {
+            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                run_host(paths, control, command_rx, &result_tx)
+            }));
+            match outcome {
+                Ok(Ok(())) => {}
+                Ok(Err(error)) => {
+                    let _ = result_tx.send(Err(error));
+                }
+                Err(payload) => {
+                    let message = format!("host panicked: {}", panic_text(payload.as_ref()));
+                    thread_bridge.native_log("error", &message);
+                    let _ = result_tx.send(Err(message));
+                }
+            }
+        })
+        .map_err(|error| format!("android host thread failed: {error}"))?;
+
+    let result = match result_rx.recv_timeout(START_TIMEOUT) {
+        Ok(result) => result,
+        Err(RecvTimeoutError::Timeout) => {
+            let _ = commands.send(HostCommand::Stop);
+            let _ = join.join();
+            return Err("host did not start in time".to_owned());
+        }
+        Err(RecvTimeoutError::Disconnected) => {
+            let _ = join.join();
+            return Err("host thread exited before starting".to_owned());
+        }
+    };
+    match result {
+        Ok(url) => {
+            *HOST.lock().unwrap_or_else(PoisonError::into_inner) = Some(HostRuntime {
+                commands,
+                join: Some(join),
+            });
+            Ok(url)
+        }
+        Err(error) => {
+            let _ = commands.send(HostCommand::Stop);
+            let _ = join.join();
+            Err(error)
+        }
+    }
+}
+
+#[cfg(feature = "full-host")]
+fn run_host(
+    paths: HostPaths,
+    control: HostControl,
+    command_rx: mpsc::Receiver<HostCommand>,
+    result_tx: &mpsc::Sender<Result<String, String>>,
+) -> Result<(), String> {
+    let _ = rustls::crypto::ring::default_provider().install_default();
+    for dir in [&paths.data_dir, &paths.cache_dir, &paths.log_dir] {
+        std::fs::create_dir_all(dir).map_err(|error| format!("data directory: {error}"))?;
+    }
+    let _ = std::fs::create_dir_all(&paths.export_dir);
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .map_err(|error| format!("tokio runtime failed: {error}"))?;
+    let mut setup = scd_host::Setup::android(paths.data_dir, paths.cache_dir, paths.log_dir)
+        .with_version(paths.version);
+    setup.opener = setup
+        .opener
+        .with_runner(ports::opener_runner(Arc::clone(&control.bridge)));
+    setup.dialogs = scd_dialogs::DialogsConfig::with_runner(ports::dialog_runner(
+        control.clone(),
+        paths.export_dir,
+    ));
+    let window = Arc::new(AndroidWindow::new(control.clone()));
+    let host = runtime
+        .block_on(scd_host::Host::start(setup, window, None))
+        .map_err(|error| format!("host start failed: {error}"))?;
+    let url = host.issue_main_url();
+    if result_tx.send(Ok(url)).is_err() {
+        drop(host);
+        return Ok(());
+    }
+    while let Ok(command) = command_rx.recv() {
+        match command {
+            HostCommand::SetActive { visible, focused } => {
+                control.flags.set_active(visible, focused);
+                apply_window(&host, &control.flags);
+            }
+            HostCommand::Refresh => apply_window(&host, &control.flags),
+            HostCommand::IssueUrl(reply) => {
+                let _ = reply.send(Ok(host.issue_main_url()));
+            }
+            HostCommand::OpenUrl(url) => {
+                control.bridge.native_log("info", "opening app link");
+                host.open_urls(&[url]);
+            }
+            HostCommand::Stop => break,
+        }
+    }
+    drop(host);
+    Ok(())
+}
+
+#[cfg(feature = "full-host")]
+fn apply_window(host: &scd_host::Host, flags: &WindowFlags) {
+    let state = flags.state();
+    host.set_window(state);
+    host.set_surface("main", state.visible);
+}
+
+#[cfg(feature = "full-host")]
+fn issue_host_url() -> Result<String, String> {
+    let commands = HOST
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .as_ref()
+        .map(|runtime| runtime.commands.clone())
+        .ok_or_else(|| "host is not running".to_owned())?;
+    let (reply_tx, reply_rx) = mpsc::channel();
+    commands
+        .send(HostCommand::IssueUrl(reply_tx))
+        .map_err(|_| "host thread stopped".to_owned())?;
+    match reply_rx.recv_timeout(ISSUE_URL_TIMEOUT) {
+        Ok(result) => result,
+        Err(_) => Err("host did not answer the URL request".to_owned()),
+    }
+}
+
+#[cfg(not(feature = "full-host"))]
+fn issue_host_url() -> Result<String, String> {
+    Err("host URL is unavailable in the minimal Android build".to_owned())
+}
+
+#[cfg(feature = "full-host")]
+fn set_host_active(visible: bool, focused: bool) {
+    if let Some(runtime) = HOST.lock().unwrap_or_else(PoisonError::into_inner).as_ref() {
+        let _ = runtime
+            .commands
+            .send(HostCommand::SetActive { visible, focused });
+    }
+}
+
+#[cfg(not(feature = "full-host"))]
+fn set_host_active(_visible: bool, _focused: bool) {}
+
+#[cfg(feature = "full-host")]
+fn open_host_url(url: String) -> bool {
+    let Some(runtime) = HOST
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .as_ref()
+        .map(|runtime| runtime.commands.clone())
+    else {
+        return false;
+    };
+    runtime.send(HostCommand::OpenUrl(url)).is_ok()
+}
+
+#[cfg(not(feature = "full-host"))]
+fn open_host_url(_url: String) -> bool {
+    false
+}
+
+#[cfg(not(feature = "full-host"))]
+fn start_host_minimal(
+    data_dir: String,
+    cache_dir: String,
+    log_dir: String,
+) -> Result<String, String> {
     stop_host();
     let (result_tx, result_rx) = mpsc::channel::<Result<String, String>>();
     let (stop_tx, stop_rx) = mpsc::channel::<()>();
@@ -79,7 +339,7 @@ fn start_host(data_dir: String, cache_dir: String, log_dir: String) -> Result<St
         .name("scd-android-host".to_owned())
         .spawn(move || {
             let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                run_host(data_dir, cache_dir, log_dir, &result_tx, &stop_rx)
+                run_minimal_host(data_dir, cache_dir, log_dir, &result_tx, &stop_rx)
             }));
             match outcome {
                 Ok(Ok(())) => {}
@@ -100,12 +360,68 @@ fn start_host(data_dir: String, cache_dir: String, log_dir: String) -> Result<St
         Ok(result) => result,
         Err(RecvTimeoutError::Timeout) => {
             stop_host();
-            Err("host did not start in time".to_owned())
+            return Err("host did not start in time".to_owned());
         }
-        Err(RecvTimeoutError::Disconnected) => Err("host thread exited before starting".to_owned()),
+        Err(RecvTimeoutError::Disconnected) => {
+            return Err("host thread exited before starting".to_owned());
+        }
     }?;
     *RUNNING.lock().unwrap_or_else(PoisonError::into_inner) = Some(stop_tx);
     Ok(result)
+}
+
+#[cfg(not(feature = "full-host"))]
+fn run_minimal_host(
+    data_dir: String,
+    cache_dir: String,
+    log_dir: String,
+    result_tx: &mpsc::Sender<Result<String, String>>,
+    stop_rx: &mpsc::Receiver<()>,
+) -> Result<(), String> {
+    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = &log_dir;
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .map_err(|error| format!("tokio runtime failed: {error}"))?;
+    let mut builder = sc_app::App::builder(
+        Config {
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            data_dir: PathBuf::from(&data_dir),
+            cache_dir: PathBuf::from(&cache_dir),
+        },
+        runtime.handle().clone(),
+        Ports {
+            window: Arc::new(AndroidWindow),
+            opener: Arc::new(AndroidOpener),
+            picker: Arc::new(NoPicker),
+        },
+    );
+    builder.slice(
+        "auth.session",
+        json!({
+            "logged_in": false,
+            "validated": true,
+            "user": null,
+            "premium": false,
+            "recovery": {
+                "phase": "idle",
+                "reason": "session",
+                "busy": false,
+                "failure": null,
+                "signed_in_at": 0
+            }
+        }),
+    );
+    let app = builder.build();
+    let server = runtime
+        .block_on(scd_http::Server::start(app, scd_http::Ui::Embedded))
+        .map_err(|error| format!("local server start failed: {error}"))?;
+    let url = server.issue_url();
+    let _ = result_tx.send(Ok(url));
+    let _ = stop_rx.recv();
+    drop(server);
+    Ok(())
 }
 
 fn panic_text(payload: &(dyn std::any::Any + Send)) -> String {
@@ -116,73 +432,6 @@ fn panic_text(payload: &(dyn std::any::Any + Send)) -> String {
     } else {
         "unknown panic".to_owned()
     }
-}
-
-fn run_host(
-    data_dir: String,
-    cache_dir: String,
-    log_dir: String,
-    result_tx: &mpsc::Sender<Result<String, String>>,
-    stop_rx: &mpsc::Receiver<()>,
-) -> Result<(), String> {
-    let _ = rustls::crypto::ring::default_provider().install_default();
-    let runtime = tokio::runtime::Builder::new_multi_thread()
-        .enable_all()
-        .build()
-        .map_err(|error| format!("tokio runtime failed: {error}"))?;
-    #[cfg(feature = "full-host")]
-    {
-        let setup = scd_host::Setup::android(data_dir, cache_dir, log_dir);
-        let host = runtime
-            .block_on(scd_host::Host::start(setup, Arc::new(AndroidWindow), None))
-            .map_err(|error| format!("host start failed: {error}"))?;
-        let url = host.issue_url();
-        let _ = result_tx.send(Ok(url));
-        let _ = stop_rx.recv();
-        drop(host);
-    }
-    #[cfg(not(feature = "full-host"))]
-    {
-        let _ = &log_dir;
-        let mut builder = sc_app::App::builder(
-            Config {
-                version: env!("CARGO_PKG_VERSION").to_owned(),
-                data_dir: PathBuf::from(&data_dir),
-                cache_dir: PathBuf::from(&cache_dir),
-            },
-            runtime.handle().clone(),
-            Ports {
-                window: Arc::new(AndroidWindow),
-                opener: Arc::new(AndroidOpener),
-                picker: Arc::new(NoPicker),
-            },
-        );
-        builder.slice(
-            "auth.session",
-            json!({
-                "logged_in": false,
-                "validated": true,
-                "user": null,
-                "premium": false,
-                "recovery": {
-                    "phase": "idle",
-                    "reason": "session",
-                    "busy": false,
-                    "failure": null,
-                    "signed_in_at": 0
-                }
-            }),
-        );
-        let app = builder.build();
-        let server = runtime
-            .block_on(scd_http::Server::start(app, scd_http::Ui::Embedded))
-            .map_err(|error| format!("local server start failed: {error}"))?;
-        let url = server.issue_url();
-        let _ = result_tx.send(Ok(url));
-        let _ = stop_rx.recv();
-        drop(server);
-    }
-    Ok(())
 }
 
 fn read_string(env: &mut JNIEnv, value: &JString, name: &str) -> Result<String, String> {
@@ -204,16 +453,29 @@ fn reply(env: &mut JNIEnv, payload: String) -> jstring {
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_start(
     mut env: JNIEnv,
-    _class: JClass,
+    class: JClass,
     data_dir: JString,
     cache_dir: JString,
     log_dir: JString,
+    export_dir: JString,
+    version: JString,
 ) -> jstring {
     let result = (|| -> Result<String, String> {
         let data_dir = read_string(&mut env, &data_dir, "data_dir")?;
         let cache_dir = read_string(&mut env, &cache_dir, "cache_dir")?;
         let log_dir = read_string(&mut env, &log_dir, "log_dir")?;
-        start_host(data_dir, cache_dir, log_dir)
+        let export_dir = read_string(&mut env, &export_dir, "export_dir")?;
+        let version = read_string(&mut env, &version, "version")?;
+        #[cfg(feature = "full-host")]
+        {
+            let bridge = JniBridge::install(&mut env, &class)?;
+            start_host_full(bridge, data_dir, cache_dir, log_dir, export_dir, version)
+        }
+        #[cfg(not(feature = "full-host"))]
+        {
+            let _ = (&class, &export_dir, &version);
+            start_host_minimal(data_dir, cache_dir, log_dir)
+        }
     })();
     let payload = match result {
         Ok(url) => json!({ "ok": true, "url": url }).to_string(),
@@ -228,4 +490,66 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_stop(
     _class: JClass,
 ) {
     stop_host();
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_issueUrl(
+    mut env: JNIEnv,
+    _class: JClass,
+) -> jstring {
+    let payload = match issue_host_url() {
+        Ok(url) => json!({ "ok": true, "url": url }).to_string(),
+        Err(error) => json!({ "ok": false, "error": error }).to_string(),
+    };
+    reply(&mut env, payload)
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_openUrl(
+    mut env: JNIEnv,
+    _class: JClass,
+    url: JString,
+) -> jboolean {
+    let opened = read_string(&mut env, &url, "url")
+        .map(open_host_url)
+        .unwrap_or(false);
+    if opened { 1 } else { 0 }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_setActive(
+    _env: JNIEnv,
+    _class: JClass,
+    visible: jboolean,
+    focused: jboolean,
+) {
+    set_host_active(visible != 0, focused != 0);
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_onPickResult(
+    mut env: JNIEnv,
+    _class: JClass,
+    request_id: jint,
+    paths: JString,
+    error: JString,
+) {
+    #[cfg(feature = "full-host")]
+    {
+        let paths = read_string(&mut env, &paths, "paths").unwrap_or_default();
+        let error = read_string(&mut env, &error, "error").unwrap_or_default();
+        let outcome = if error.is_empty() {
+            match serde_json::from_str::<Vec<String>>(&paths) {
+                Ok(paths) => PickOutcome::Paths(paths.into_iter().map(PathBuf::from).collect()),
+                Err(error) => PickOutcome::Error(format!("invalid picker result: {error}")),
+            }
+        } else {
+            PickOutcome::Error(error)
+        };
+        PickerInbox::global().complete(request_id as u32, outcome);
+    }
+    #[cfg(not(feature = "full-host"))]
+    {
+        let _ = (&mut env, request_id, paths, error);
+    }
 }
