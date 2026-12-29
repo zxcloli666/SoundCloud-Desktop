@@ -85,13 +85,15 @@ pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
     let link = app.state::<Link>().clone();
     let library = app.state::<Library>().clone();
     let mut taste = app.state::<Player>().taste_notes();
+    let mut token = app.state::<sc_auth::Auth>().token();
     let api = reg.api;
     let has_keys = reg.has_keys;
     let refresh = reg.refresh;
     let (tx, mut rx) = tokio::sync::mpsc::channel::<()>(2);
     let owned_write = Arc::new(Notify::new());
 
-    let trigger_tx = tx.clone();
+    let trigger_tx = tx;
+    let visible = drawing.clone();
     let owned_tx = Arc::clone(&owned_write);
     let proj_store = store.clone();
     let mut seen_owned_epoch = read_owned_epoch(&proj_store);
@@ -100,7 +102,9 @@ pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
             let (sync_or_mobile, owned_changed) = match batch {
                 Batch::All => (true, true),
                 Batch::Keys(keys) => (
-                    keys.iter().any(|key| key == SYNC_KEY || key == MOBILE_KEY),
+                    keys.iter().any(|key| {
+                        key == SYNC_KEY || key == MOBILE_KEY || key == sc_auth::SLICE_KEY
+                    }),
                     keys.iter().any(|key| key == OWNED_KEY),
                 ),
             };
@@ -125,68 +129,97 @@ pub(crate) fn bind(app: &App, reg: Registered) -> AbortHandle {
             if !has_keys {
                 return;
             }
-            let mut last_key: Option<(bool, u32, Value)> = None;
-            let mut write_timer: Option<Pin<Box<Sleep>>> = None;
-            let mut pending_like = false;
-            let mut taste_open = true;
             loop {
-                let trigger = tokio::select! {
-                    msg = rx.recv() => {
-                        if msg.is_none() {
-                            return;
-                        }
-                        Trigger::Slice
-                    }
-                    _ = refresh.notified() => {
-                        tokio::time::sleep(FINISH_SETTLE).await;
-                        library.refresh_sync();
-                        last_key = None;
-                        Trigger::Refresh
-                    }
-                    _ = owned_write.notified() => {
-                        write_timer = Some(Box::pin(tokio::time::sleep(WRITE_DEBOUNCE)));
-                        continue;
-                    }
-                    note = taste.recv(), if taste_open => {
-                        match note {
-                            Ok(n) if n.kind == TasteKind::Like => {
-                                pending_like = true;
+                let active = async {
+                    let mut last_key: Option<(bool, u32, Value)> = None;
+                    let mut write_timer: Option<Pin<Box<Sleep>>> = None;
+                    let mut pending_like = false;
+                    let mut taste_open = true;
+                    loop {
+                        let trigger = tokio::select! {
+                            msg = rx.recv() => {
+                                if msg.is_none() {
+                                    return;
+                                }
+                                Trigger::Slice
+                            }
+                            _ = refresh.notified() => {
+                                tokio::time::sleep(FINISH_SETTLE).await;
+                                library.refresh_sync();
+                                last_key = None;
+                                Trigger::Refresh
+                            }
+                            _ = owned_write.notified() => {
                                 write_timer = Some(Box::pin(tokio::time::sleep(WRITE_DEBOUNCE)));
+                                continue;
                             }
-                            Ok(_) => {}
-                            Err(RecvError::Lagged(_)) => {
-                                pending_like = true;
-                                write_timer = Some(Box::pin(tokio::time::sleep(WRITE_DEBOUNCE)));
+                            note = taste.recv(), if taste_open => {
+                                match note {
+                                    Ok(n) if n.kind == TasteKind::Like => {
+                                        pending_like = true;
+                                        write_timer = Some(Box::pin(tokio::time::sleep(WRITE_DEBOUNCE)));
+                                    }
+                                    Ok(_) => {}
+                                    Err(RecvError::Lagged(_)) => {
+                                        pending_like = true;
+                                        write_timer = Some(Box::pin(tokio::time::sleep(WRITE_DEBOUNCE)));
+                                    }
+                                    Err(RecvError::Closed) => {
+                                        taste_open = false;
+                                    }
+                                }
+                                continue;
                             }
-                            Err(RecvError::Closed) => {
-                                taste_open = false;
+                            () = sleep_opt(&mut write_timer), if write_timer.is_some() => {
+                                write_timer = None;
+                                last_key = None;
+                                if std::mem::take(&mut pending_like) {
+                                    Trigger::Like
+                                } else {
+                                    Trigger::OwnedWrite
+                                }
                             }
+                        };
+                        let Some(session) = api.session() else {
+                            last_key = None;
+                            pending_like = false;
+                            write_timer = None;
+                            continue;
+                        };
+                        let Some(snapshot) = build_snapshot(&store, &api, &link, trigger).await else {
+                            continue;
+                        };
+                        if api
+                            .session()
+                            .is_none_or(|current| current.token != session.token)
+                        {
+                            last_key = None;
+                            continue;
                         }
-                        continue;
-                    }
-                    () = sleep_opt(&mut write_timer), if write_timer.is_some() => {
-                        write_timer = None;
-                        last_key = None;
-                        if std::mem::take(&mut pending_like) {
-                            Trigger::Like
-                        } else {
-                            Trigger::OwnedWrite
+                        let key = (
+                            snapshot.mobile_linked,
+                            snapshot.pending_total,
+                            snapshot.pending_by_action.clone(),
+                        );
+                        if last_key.as_ref() == Some(&key) {
+                            continue;
                         }
+                        last_key = Some(key);
+                        controller.evaluate_snapshot(snapshot).await;
                     }
                 };
-                let Some(snapshot) = build_snapshot(&store, &api, &link, trigger).await else {
-                    continue;
-                };
-                let key = (
-                    snapshot.mobile_linked,
-                    snapshot.pending_total,
-                    snapshot.pending_by_action.clone(),
-                );
-                if last_key.as_ref() == Some(&key) {
-                    continue;
+                tokio::select! {
+                    biased;
+                    changed = token.changed() => {
+                        if changed.is_err() { return; }
+                    }
+                    _ = active => return,
                 }
-                last_key = Some(key);
-                controller.evaluate_snapshot(snapshot).await;
+                taste = taste.resubscribe();
+                controller.reset_session().await;
+                if token.borrow().is_some() && *visible.borrow() {
+                    refresh.notify_one();
+                }
             }
         })
         .abort_handle()

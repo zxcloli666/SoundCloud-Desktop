@@ -76,6 +76,7 @@ pub struct PositionStore {
     path: Option<PathBuf>,
     data: StoredPositions,
     placed: Option<Point>,
+    placed_mode: Option<MiniPlayerMode>,
     dirty: bool,
 }
 
@@ -90,6 +91,7 @@ impl PositionStore {
             path: Some(path),
             data,
             placed: None,
+            placed_mode: None,
             dirty: false,
         }
     }
@@ -105,6 +107,7 @@ impl PositionStore {
         let primary = monitors.iter().position(|m| m.is_primary);
         let chosen = self
             .saved_for_mode(mode, monitors)
+            .or(self.placed.filter(|_| self.placed_mode != Some(mode)))
             .and_then(|pt| fit_or_pull_back(pt, size, &screens, primary))
             .or_else(|| {
                 let spec = PopoverSpec {
@@ -114,6 +117,7 @@ impl PositionStore {
                 };
                 anchored(anchor, spec, &screens, primary)
             })?;
+        self.placed_mode = Some(mode);
         self.placed = Some(chosen);
         Some(chosen)
     }
@@ -122,6 +126,7 @@ impl PositionStore {
         if self.placed.is_some_and(|p| near(p, point)) {
             return;
         }
+        self.placed_mode = Some(mode);
         let monitor_id = monitor_id_for_point(point, monitors);
         let (map, last_slot) = self.mode_slots_mut(mode);
         let unchanged = map.get(&monitor_id) == Some(&point)
@@ -219,10 +224,10 @@ pub fn fit_or_pull_back(
     let w = size.0 * fallback.scale;
     let h = size.1 * fallback.scale;
     let margin = POPOVER_MARGIN * fallback.scale;
-    let min_x = fallback.x + margin;
     let max_x = (fallback.x + fallback.width - w - margin).max(fallback.x);
-    let min_y = fallback.y + margin;
+    let min_x = (fallback.x + margin).min(max_x);
     let max_y = (fallback.y + fallback.height - h - margin).max(fallback.y);
+    let min_y = (fallback.y + margin).min(max_y);
     Some(Point {
         x: (f64::from(point.x)).clamp(min_x, max_x).round() as i32,
         y: (f64::from(point.y)).clamp(min_y, max_y).round() as i32,

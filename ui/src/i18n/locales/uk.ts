@@ -187,6 +187,7 @@ export const uk = {
   homeExpand: 'Розгорнути',
   homeCoverOpacity: 'Обкладинка на Головній',
   homeRefresh: 'Оновити',
+  homeRefreshError: 'Не вдалося оновити рекомендації',
   homeAllGenres: 'Усі жанри',
   homeGenres: 'Жанри',
   homeAllLanguages: 'Усі мови',

@@ -21,6 +21,13 @@ impl Args for MiniPlayerOpenArgs {
     }
 }
 
+fn disabled(env: &ToolEnv<'_>) -> bool {
+    env.port
+        .slice("settings.desktop")
+        .and_then(|v| v.get("disable_mini_player")?.as_bool())
+        .unwrap_or(false)
+}
+
 struct MiniPlayerTool;
 
 impl Tool for MiniPlayerTool {
@@ -42,6 +49,9 @@ impl Tool for MiniPlayerTool {
 
     fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
         let (parsed, args) = parse_args::<MiniPlayerOpenArgs>(raw)?;
+        if disabled(env) {
+            return Ok(Some((fail("mini_player_disabled"), args)));
+        }
         let method = if parsed.open {
             "miniplayer.open"
         } else {
@@ -78,6 +88,9 @@ impl Tool for MiniPlayerGameModeTool {
 
     fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
         let (parsed, args) = parse_args::<ToggleArgs>(raw)?;
+        if disabled(env) {
+            return Ok(Some((fail("mini_player_disabled"), args)));
+        }
         let mode = if parsed.on { "game" } else { "normal" };
         if invoke(env.port, "miniplayer.set_mode", json!({ "mode": mode })).is_err() {
             return Ok(Some((fail("failed"), args)));
@@ -107,6 +120,9 @@ impl Tool for MiniPlayerClickThroughTool {
 
     fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
         let (parsed, args) = parse_args::<ToggleArgs>(raw)?;
+        if disabled(env) {
+            return Ok(Some((fail("mini_player_disabled"), args)));
+        }
         if let Err(err) = invoke(
             env.port,
             "miniplayer.set_click_through",

@@ -57,13 +57,7 @@ async fn cover_close(app: App, _: ()) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatRoomUiController>().clone();
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
-        local.cover_open = false;
-        local.cover_error = None;
-        local.cover_wait_until = None;
-        let library = app.state::<Library>();
-        for key in local.cover_keys.drain() {
-            library.close(&key);
-        }
+        local.close_cover(app.state::<Library>());
     }
     ctrl.sync_cover(&app);
     Ok(())
@@ -94,23 +88,32 @@ async fn cover_apply(app: App, args: RoomCoverApplyArgs) -> Result<(), RpcError>
     } else {
         RoomCoverSaving::Reset
     };
-    {
+    let epoch = {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
+        if !local.cover_open
+            || local.cover_saving.is_some()
+            || local.cover_wait_until.is_some_and(|until| until > now_ms())
+        {
+            return Ok(());
+        }
         local.cover_saving = Some(kind);
         local.cover_error = None;
-    }
+        local.cover_epoch
+    };
     ctrl.sync_cover(&app);
     let res = app
         .dispatch_args("rooms.set_cover", RoomCoverArgs { cover: args.cover })
         .await;
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
+        if local.cover_epoch != epoch {
+            return Ok(());
+        }
         local.cover_saving = None;
         match res {
             Ok(_) => {
-                local.cover_error = None;
                 local.cover_wait_until = None;
-                local.cover_open = false;
+                local.close_cover(app.state::<Library>());
             }
             Err(err) => {
                 local.cover_error_attempt = local.cover_error_attempt.saturating_add(1);
@@ -162,6 +165,9 @@ async fn suggest_query(app: App, args: RoomSuggestQueryArgs) -> Result<(), RpcEr
         });
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
+        if !local.suggest_open {
+            return Ok(());
+        }
         local.suggest_query = args.query;
         if local.suggest_list != next_key {
             let library = app.state::<Library>();
@@ -180,30 +186,36 @@ async fn suggest_query(app: App, args: RoomSuggestQueryArgs) -> Result<(), RpcEr
 
 async fn suggest_pick(app: App, args: RoomSuggestUrnArgs) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatRoomUiController>().clone();
-    let track = {
+    let (track, room_code) = {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
+        if !local.suggest_open {
+            return Ok(());
+        }
+        let Some(track) = local.suggest_cache.remove(&args.urn) else {
+            return Ok(());
+        };
         local.suggest_open = false;
         local.suggest_query.clear();
         if let Some(key) = local.suggest_list.take() {
             app.state::<Library>().close(&key);
         }
-        local.suggest_cache.get(&args.urn).cloned()
+        (track, local.last_room_code.clone())
     };
-    let Some(track) = track else {
-        ctrl.sync_suggest(&app);
-        return Ok(());
-    };
+    ctrl.sync_suggest(&app);
     let res = app
         .dispatch_args("rooms.suggest", RoomSuggestArgs { track })
         .await;
-    match res {
-        Ok(_) => {
-            let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
+    {
+        let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
+        if local.last_room_code != room_code {
+            return Ok(());
+        }
+        if res.is_ok() {
             local.suggest_wait_until = Some(now_ms() + SUGGEST_COOLDOWN_MS);
         }
-        Err(_) => {
-            push_toast(&app, ToastTone::Bad, "chat.room.errors.generic", None);
-        }
+    }
+    if res.is_err() {
+        push_toast(&app, ToastTone::Bad, "chat.room.errors.generic", None);
     }
     ctrl.sync_suggest(&app);
     ctrl.wake_clock();
@@ -212,10 +224,13 @@ async fn suggest_pick(app: App, args: RoomSuggestUrnArgs) -> Result<(), RpcError
 
 async fn suggest_queue(app: App, args: RoomSuggestUrnArgs) -> Result<(), RpcError> {
     let ctrl = app.state::<ChatRoomUiController>().clone();
-    {
+    let room_code = {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
-        local.queuing_urns.insert(args.urn.clone());
-    }
+        if !local.queuing_urns.insert(args.urn.clone()) {
+            return Ok(());
+        }
+        local.last_room_code.clone()
+    };
     ctrl.sync_suggest(&app);
     let res = app
         .dispatch_args(
@@ -227,6 +242,9 @@ async fn suggest_queue(app: App, args: RoomSuggestUrnArgs) -> Result<(), RpcErro
         .await;
     {
         let mut local = ctrl.local.lock().unwrap_or_else(PoisonError::into_inner);
+        if local.last_room_code != room_code {
+            return Ok(());
+        }
         local.queuing_urns.remove(&args.urn);
     }
     if res.is_err() {

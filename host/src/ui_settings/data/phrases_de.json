@@ -1266,5 +1266,33 @@
     "apple verbinden",
     "ersatzlogin",
     "konto trennen"
+  ],
+  "settings.keepWebview": [
+    "Oberfläche behalten",
+    "WebView behalten",
+    "schneller öffnen",
+    "Speicher im Hintergrund",
+    "Entladen verhindern"
+  ],
+  "settings.miniPlayerEnabled": [
+    "Miniplayer aktivieren",
+    "Miniplayer deaktivieren",
+    "schwebender Player",
+    "Player im Infobereich",
+    "kleines Fenster"
+  ],
+  "hotkeys.actions.dislike": [
+    "Gefällt mir nicht",
+    "Tastenkürzel Dislike",
+    "Daumen runter",
+    "Titel ablehnen",
+    "Dislike Taste"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Zur Playlist hinzufügen",
+    "Playlist Tastenkürzel",
+    "Titel speichern",
+    "Playlist auswählen",
+    "Song hinzufügen"
   ]
 }

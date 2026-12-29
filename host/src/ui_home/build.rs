@@ -23,6 +23,11 @@ pub fn build_wave_view(store: &Store, layout: &HomeLayoutView) -> HomeWaveView {
     let list = read_list(store, &ListKey::HomeWave);
     let home = read_slice::<HomeStateSnap>(store, sc_library::HOME_KEY);
     let (clusters, trouble) = list.clusters();
+    let trouble = if list.error.is_some() && !list.fetching {
+        Some(sc_library::WaveTrouble::Error)
+    } else {
+        trouble
+    };
     let available: HashSet<ClusterId> = clusters.iter().map(|c| c.id).collect();
     let stations: Vec<ClusterId> = layout
         .all_stations
@@ -57,7 +62,9 @@ pub fn build_wave_view(store: &Store, layout: &HomeLayoutView) -> HomeWaveView {
 
 pub fn build_up_next_view(store: &Store) -> HomeUpNextView {
     let queue = read_slice::<QueueSnap>(store, sc_player::QUEUE_KEY);
-    let start = queue.index.map_or(0, |index| index.saturating_add(1));
+    let start = queue.index.map_or(0, |index| {
+        index.saturating_add(usize::from(!queue.detached))
+    });
     let items = queue
         .tracks
         .iter()
@@ -185,7 +192,6 @@ fn wave_track_urns(list: &ListSnap, clusters: &[ClusterSnap]) -> Vec<String> {
     clusters
         .iter()
         .find(|c| c.id == ClusterId::Wave)
-        .or_else(|| clusters.first())
         .map(|c| c.tracks.clone())
         .unwrap_or_default()
 }

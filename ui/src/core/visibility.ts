@@ -86,6 +86,14 @@ export function startVisibleRaf(
   };
 }
 
+export function nextVisibleFrame(frame: () => void): () => void {
+  const stop = startVisibleRaf(() => {
+    stop();
+    frame();
+  });
+  return stop;
+}
+
 export function useVisibleRaf(
   active: boolean,
   frame: (now: number) => void,

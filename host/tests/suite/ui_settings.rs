@@ -9,6 +9,46 @@ use scd_host::{
 use serde_json::{Value, json};
 
 #[tokio::test]
+async fn storage_refresh_waits_for_main_window_while_mini_is_visible() {
+    let fixture = common::start().await;
+    let app = fixture.host.app();
+    fixture.host.set_surface("mini", true);
+    let mut window = app.window().get();
+    window.visible = false;
+    fixture.host.set_window(window);
+    fixture.host.set_surface("main", false);
+    assert!(app.drawing());
+
+    let before = app.store().get(UI_SETTINGS_STORAGE_KEY).unwrap();
+    app.dispatch(
+        "ui.settings_mount",
+        json!({ "active": true, "page": "storage" }),
+    )
+    .await
+    .unwrap();
+    let cached = app
+        .dispatch("ui.settings_storage_refresh", Value::Null)
+        .await
+        .unwrap();
+    assert_eq!(cached, *before.value);
+    assert_eq!(
+        app.store().get(UI_SETTINGS_STORAGE_KEY).unwrap().version,
+        before.version
+    );
+
+    window.visible = true;
+    fixture.host.set_window(window);
+    fixture.host.set_surface("main", true);
+    common::wait_slice(
+        &fixture,
+        "storage refreshed",
+        UI_SETTINGS_STORAGE_KEY,
+        |v| v != before.value.as_ref(),
+    )
+    .await;
+}
+
+#[tokio::test]
 async fn settings_search_finds_entries_typos_layout_and_pointers() {
     let fixture = common::start().await;
     let app = fixture.host.app();
@@ -141,6 +181,18 @@ fn settings_catalog_and_phrases_are_complete() {
         Language::Ar,
     ] {
         let map = settings_phrases_for(lang);
+        for id in [
+            "settings.keepWebview",
+            "settings.miniPlayerEnabled",
+            "hotkeys.actions.dislike",
+            "hotkeys.actions.addToPlaylist",
+        ] {
+            assert!(cat.entries.iter().any(|entry| entry.id == id));
+            assert!(
+                map.get(id).is_some_and(|phrases| phrases.len() >= 5),
+                "{lang:?}: {id}"
+            );
+        }
         assert!(map.len() >= 160, "too few phrases for {:?}", lang);
     }
 }

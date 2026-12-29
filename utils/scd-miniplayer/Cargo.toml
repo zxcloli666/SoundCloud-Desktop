@@ -9,6 +9,7 @@ description = "Native mini-player scene, named slots, controller, and placement"
 [dependencies]
 sc-app = { workspace = true }
 sc-i18n = { workspace = true }
+sc-local.workspace = true
 scd-native-ui = { path = "../scd-native-ui" }
 scd-paint = { path = "../scd-paint" }
 scd-settings = { path = "../scd-settings" }

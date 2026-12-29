@@ -116,6 +116,8 @@ export const settingsCoreRu = {
   stLayoutHome: 'Главная',
   stLayoutPlayer: 'Плеер',
   stLayoutDeck: 'Главная',
+  stMiniEnabled: 'Разрешить открытие мини-плеера',
+  stMiniEnabledDesc: 'Если выключить, клик по значку в трее откроет главное окно.',
   stMiniPlayer: 'Мини-плеер',
   stMiniOpacity: 'Непрозрачность фона',
   stMiniSolid: 'Сплошной, без рамки',

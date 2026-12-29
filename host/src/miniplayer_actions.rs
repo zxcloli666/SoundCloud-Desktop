@@ -39,8 +39,19 @@ async fn rpc_status(app: App, _: ()) -> Result<MiniPlayerStatus, RpcError> {
     Ok(app.state::<MiniPlayerHandle>().status())
 }
 
+fn enabled_player(app: &App) -> Result<&MiniPlayerHandle, RpcError> {
+    let player = app.state::<MiniPlayerHandle>();
+    if !player.enabled() {
+        return Err(RpcError::new(
+            "mini_player_disabled",
+            "Mini player disabled",
+        ));
+    }
+    Ok(player)
+}
+
 async fn rpc_open(app: App, _: ()) -> Result<MiniPlayerStatus, RpcError> {
-    let mp = app.state::<MiniPlayerHandle>();
+    let mp = enabled_player(&app)?;
     mp.open();
     Ok(mp.status())
 }
@@ -52,30 +63,30 @@ async fn rpc_close(app: App, _: ()) -> Result<MiniPlayerStatus, RpcError> {
 }
 
 async fn rpc_toggle(app: App, _: ()) -> Result<MiniPlayerStatus, RpcError> {
-    let mp = app.state::<MiniPlayerHandle>();
+    let mp = enabled_player(&app)?;
     mp.toggle();
     Ok(mp.status())
 }
 
 async fn rpc_set_mode(app: App, args: MiniPlayerModeArgs) -> Result<MiniPlayerStatus, RpcError> {
-    Ok(app.state::<MiniPlayerHandle>().set_mode(args.mode))
+    Ok(enabled_player(&app)?.set_mode(args.mode))
 }
 
 async fn rpc_toggle_mode(app: App, _: ()) -> Result<MiniPlayerStatus, RpcError> {
-    Ok(app.state::<MiniPlayerHandle>().toggle_mode())
+    Ok(enabled_player(&app)?.toggle_mode())
 }
 
 async fn rpc_set_click_through(
     app: App,
     args: MiniPlayerClickThroughArgs,
 ) -> Result<MiniPlayerStatus, RpcError> {
-    app.state::<MiniPlayerHandle>()
+    enabled_player(&app)?
         .set_click_through(args.enabled)
         .map_err(|msg| RpcError::new(RpcError::BAD_ARGS, msg))
 }
 
 async fn rpc_toggle_click_through(app: App, _: ()) -> Result<MiniPlayerStatus, RpcError> {
-    app.state::<MiniPlayerHandle>()
+    enabled_player(&app)?
         .toggle_click_through()
         .map_err(|msg| RpcError::new(RpcError::BAD_ARGS, msg))
 }

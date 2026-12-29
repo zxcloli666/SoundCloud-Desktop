@@ -117,6 +117,8 @@ export const settingsCoreTr = {
   stLayoutHome: 'Ana sayfa',
   stLayoutPlayer: 'Oynatıcı',
   stLayoutDeck: 'Ana sayfa',
+  stMiniEnabled: 'Mini oynatıcının açılmasına izin ver',
+  stMiniEnabledDesc: 'Kapalıyken tepsi simgesine tıklamak ana pencereyi açar.',
   stMiniPlayer: 'Mini oynatıcı',
   stMiniOpacity: 'Arka plan opaklığı',
   stMiniSolid: 'Düz, çerçevesiz',

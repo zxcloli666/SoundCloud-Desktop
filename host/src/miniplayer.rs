@@ -67,8 +67,14 @@ impl MiniPlayerHandle {
         self.sync_forced_hotkeys();
     }
 
+    pub fn enabled(&self) -> bool {
+        self.desktop.read(|settings| !settings.disable_mini_player)
+    }
+
     pub fn open(&self) {
-        let _ = self.cmd_tx.send(MiniPlayerCommand::Open);
+        if self.enabled() {
+            let _ = self.cmd_tx.send(MiniPlayerCommand::Open);
+        }
     }
 
     pub fn close(&self) {
@@ -76,7 +82,9 @@ impl MiniPlayerHandle {
     }
 
     pub fn toggle(&self) {
-        let _ = self.cmd_tx.send(MiniPlayerCommand::Toggle);
+        if self.enabled() {
+            let _ = self.cmd_tx.send(MiniPlayerCommand::Toggle);
+        }
     }
 
     pub fn set_open_state(&self, open: bool) {
@@ -100,6 +108,9 @@ impl MiniPlayerHandle {
     }
 
     pub fn set_mode(&self, mode: MiniPlayerMode) -> MiniPlayerStatus {
+        if !self.enabled() {
+            return self.status();
+        }
         if mode == MiniPlayerMode::Normal {
             let mut st = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             st.click_through = false;
@@ -122,6 +133,9 @@ impl MiniPlayerHandle {
 
     pub fn set_click_through(&self, enabled: bool) -> Result<MiniPlayerStatus, String> {
         let cfg = self.desktop.get();
+        if cfg.disable_mini_player {
+            return Err("mini_player_disabled".to_owned());
+        }
         if enabled {
             if cfg.mini_player_mode != MiniPlayerMode::Game {
                 return Err("click-through is only available in game mode".to_owned());
@@ -190,7 +204,9 @@ impl MiniPlayerHandle {
             return;
         };
         let status = self.slice.get();
-        if status.click_through || (status.open && status.mode == MiniPlayerMode::Game) {
+        if self.enabled()
+            && (status.click_through || (status.open && status.mode == MiniPlayerMode::Game))
+        {
             hk.set_forced_actions(&[
                 HotkeyAction::MiniPlayerClickThrough,
                 HotkeyAction::MiniPlayerMode,
@@ -247,7 +263,9 @@ pub fn register(
                 }
                 let prev = follower.status();
                 let next = follower.publish();
-                if prev != next {
+                if next.open && !follower.enabled() {
+                    follower.close();
+                } else if prev != next {
                     let _ = follower.cmd_tx.send(MiniPlayerCommand::Sync);
                 }
             }

@@ -37,33 +37,6 @@ const ScrollGuard = memo(function ScrollGuard({
     return bindScrollSync(main, 'pageTop', pathname);
   }, [pathname, mainRef]);
 
-  useEffect(() => {
-    const main = mainRef.current;
-    if (!main) return;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const clear = () => {
-      if (timer !== null) {
-        clearTimeout(timer);
-        timer = null;
-      }
-      if (main.hasAttribute('data-scrolling')) main.removeAttribute('data-scrolling');
-    };
-    const onScroll = () => {
-      if (!main.hasAttribute('data-scrolling')) main.setAttribute('data-scrolling', '1');
-      if (timer !== null) clearTimeout(timer);
-      timer = setTimeout(clear, 120);
-    };
-    main.addEventListener('scroll', onScroll, { passive: true });
-    main.addEventListener('pointermove', clear, { passive: true });
-    main.addEventListener('pointerdown', clear, { passive: true });
-    return () => {
-      main.removeEventListener('scroll', onScroll);
-      main.removeEventListener('pointermove', clear);
-      main.removeEventListener('pointerdown', clear);
-      if (timer !== null) clearTimeout(timer);
-    };
-  }, [mainRef]);
-
   return null;
 });
 

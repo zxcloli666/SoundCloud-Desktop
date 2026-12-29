@@ -118,6 +118,8 @@ export const settingsCoreDe = {
   stLayoutHome: 'Start',
   stLayoutPlayer: 'Player',
   stLayoutDeck: 'Start',
+  stMiniEnabled: 'Öffnen des Mini-Players erlauben',
+  stMiniEnabledDesc: 'Wenn deaktiviert, öffnet das Infobereichssymbol das Hauptfenster.',
   stMiniPlayer: 'Mini-Player',
   stMiniOpacity: 'Hintergrund-Deckkraft',
   stMiniSolid: 'Deckend, ohne Rahmen',

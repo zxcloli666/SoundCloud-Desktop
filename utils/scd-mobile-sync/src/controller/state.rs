@@ -23,6 +23,7 @@ pub(super) struct Inner {
     pub(super) bundle_fetched_at: i64,
     pub(super) trigger: Option<OpenTrigger>,
     pub(super) running: bool,
+    pub(super) session: u64,
     pub(super) challenge_required: bool,
     pub(super) dismissed_until: i64,
     pub(super) silent_backoff_until: i64,
@@ -59,6 +60,7 @@ impl Controller {
                 bundle_fetched_at: 0,
                 trigger: None,
                 running: false,
+                session: 0,
                 challenge_required: false,
                 dismissed_until: 0,
                 silent_backoff_until: 0,
@@ -107,6 +109,21 @@ impl Controller {
         let mut inner = self.inner.lock().await;
         inner.bundle = Some(candidate.clone());
         Ok(Some(candidate))
+    }
+
+    pub async fn reset_session(&self) {
+        let mut inner = self.inner.lock().await;
+        inner.session = inner.session.wrapping_add(1);
+        inner.trigger = None;
+        inner.dismissed_until = 0;
+        inner.silent_backoff_until = 0;
+        inner.challenge_required = false;
+        self.slice.set(MobileSyncState::default());
+        if inner.running {
+            self.cancel.store(true, Ordering::Release);
+            drop(inner);
+            let _ = self.webview.close().await;
+        }
     }
 
     pub async fn manual_done(&self) -> MobileSyncState {

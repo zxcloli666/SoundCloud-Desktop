@@ -15,6 +15,7 @@ import type {
 } from '../core/gen/rpc';
 import type { MessageKey } from '../i18n';
 import { navigate } from '../router';
+import { profileRoute } from '../router/routes';
 
 const dateCache = new Map<string, Intl.DateTimeFormat>();
 const relCache = new Map<string, Intl.RelativeTimeFormat>();
@@ -232,19 +233,7 @@ export function keyStorageKey(storage: KeyStorage, os: ChatDesktopOs): MessageKe
   return 'chSetKeysOsLinux';
 }
 
-export function profileRoute(userId: string): string | null {
-  const clean = userId.trim();
-  if (!clean) return null;
-  let urn: string;
-  if (clean.startsWith('soundcloud:users:') || clean.startsWith('scd:users:')) {
-    urn = clean;
-  } else if (clean.startsWith('scd_')) {
-    urn = `scd:users:${clean}`;
-  } else {
-    urn = `soundcloud:users:${clean}`;
-  }
-  return `/user/${encodeURIComponent(urn)}`;
-}
+export { profileRoute };
 
 export function openUserProfile(userId: string): void {
   const route = profileRoute(userId);

@@ -56,6 +56,10 @@ pub(crate) fn menu_state_of(
     let uq_allowed = uq_allowed_of(store);
 
     MenuState {
+        disable_mini_player: store
+            .get(scd_settings::SLICE_KEY)
+            .and_then(|s| s.value.get("disable_mini_player")?.as_bool())
+            .unwrap_or(false),
         lang,
         version: version.to_owned(),
         offline: offline_of(store),

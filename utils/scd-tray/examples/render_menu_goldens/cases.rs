@@ -70,6 +70,7 @@ fn base_model(lang: Lang) -> NativeMenuModel {
         },
         quality: MenuQuality::Hq,
         uq_allowed: true,
+        disable_mini_player: false,
         mini_player_open: true,
         look: default_look(),
         font: default_font(),

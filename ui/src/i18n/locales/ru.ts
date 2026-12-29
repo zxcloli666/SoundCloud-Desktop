@@ -189,6 +189,7 @@ export const ru: Messages = {
   homeExpand: 'Развернуть',
   homeCoverOpacity: 'Обложка на главной',
   homeRefresh: 'Обновить',
+  homeRefreshError: 'Не удалось обновить рекомендации',
   homeAllGenres: 'Все жанры',
   homeGenres: 'Жанры',
   homeAllLanguages: 'Все языки',

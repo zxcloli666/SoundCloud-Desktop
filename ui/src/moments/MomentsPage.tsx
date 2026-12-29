@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
+import { PlayerVolume } from '../player/PlayerTools';
 import {
   Empty,
   MomentsIcon,
@@ -30,6 +31,7 @@ const MomentsTopBar = memo(function MomentsTopBar() {
         <h1 className="mo-top__title">{t('moTitle')}</h1>
       </div>
       <div className="mo-top__filters" data-no-drag="">
+        <PlayerVolume />
         <WaveHideListenedToggle />
         <WaveGenreFilter />
         <WaveLanguageFilter />

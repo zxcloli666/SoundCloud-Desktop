@@ -139,7 +139,7 @@ const HotkeyRow = memo(function HotkeyRow({
 
   return (
     <ProfileScope id={`hotkey-row-${action}`}>
-      <div className={active ? 'set-hk-row' : 'set-hk-row set-row-dim'}>
+      <div data-ui="settings-row" className={active ? 'set-hk-row' : 'set-hk-row set-row-dim'}>
         <div className="set-hk-row__lead">
           <span className="set-hk-row__icon">{icon}</span>
           <div className="set-hk-row__text">

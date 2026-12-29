@@ -3,7 +3,9 @@ use serde_json::{Value, json};
 
 pub use super::settings_io::{apply_setting, read_settings};
 
-pub const SETTING_KEYS: [&str; 21] = [
+pub const SETTING_KEYS: [&str; 23] = [
+    "keep_webview",
+    "disable_mini_player",
     "theme",
     "performance",
     "equalizer",
@@ -57,7 +59,7 @@ fn rule_of(key: &str) -> Option<Rule> {
     Some(match key {
         "theme" => Rule::Choice(THEMES.to_vec()),
         "performance" => Rule::Choice(PERF_MODES.to_vec()),
-        "equalizer" => Rule::Switch,
+        "keep_webview" | "disable_mini_player" | "equalizer" => Rule::Switch,
         "equalizer_preset" => Rule::Choice(eq_preset_ids()),
         "normalize_volume" => Rule::Switch,
         "skip_silence" => Rule::Switch,

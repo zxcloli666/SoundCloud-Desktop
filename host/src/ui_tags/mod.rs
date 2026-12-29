@@ -4,6 +4,7 @@ pub mod shop_types;
 pub mod types;
 
 use std::collections::{BTreeMap, HashMap};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use sc_api::{Api, Call};
@@ -22,6 +23,8 @@ pub use types::{
 #[derive(Clone)]
 pub struct TagsSlices {
     pub tags: Slice<UserTagsView>,
+    publication: Arc<Mutex<()>>,
+    switching: Arc<tokio::sync::Mutex<()>>,
 }
 
 pub fn register(builder: &mut Builder) -> TagsSlices {
@@ -31,7 +34,11 @@ pub fn register(builder: &mut Builder) -> TagsSlices {
             tags: BTreeMap::new(),
         },
     );
-    let slices = TagsSlices { tags };
+    let slices = TagsSlices {
+        tags,
+        publication: Arc::default(),
+        switching: Arc::default(),
+    };
     builder.provide(slices.clone());
     builder.provide(TagsCache::default());
     builder
@@ -50,11 +57,15 @@ pub(crate) fn normalize_user_id(urn: &str) -> String {
     urn.rsplit(':').next().unwrap_or(urn).trim().to_string()
 }
 
-pub(crate) fn sync_user_tags(app: &App, entries: Vec<(String, Option<UserTagView>)>) {
+pub(crate) fn sync_user_tags(
+    app: &App,
+    entries: Vec<(String, Option<UserTagView>)>,
+    started: Option<Instant>,
+) {
     if entries.is_empty() {
         return;
     }
-    let normalized: Vec<(String, Option<UserTagView>)> = entries
+    let mut normalized: Vec<(String, Option<UserTagView>)> = entries
         .into_iter()
         .map(|(urn, tag)| (normalize_user_id(&urn), tag))
         .filter(|(id, _)| !id.is_empty())
@@ -64,7 +75,19 @@ pub(crate) fn sync_user_tags(app: &App, entries: Vec<(String, Option<UserTagView
     }
     let slices = app.state::<TagsSlices>();
     let cache = app.state::<TagsCache>();
-    let mut next = read_tags_view(app.store());
+    let _guard = slices
+        .publication
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    if let Some(started) = started {
+        let ids = normalized
+            .iter()
+            .map(|(id, _)| id.clone())
+            .collect::<Vec<_>>();
+        let skip = cache.fresh_mask(&ids, started);
+        normalized.retain(|(id, _)| !skip.contains(id));
+    }
+    let mut next = slices.tags.get();
     if apply_entries(&mut next.tags, &normalized) {
         slices.tags.set(next);
     }
@@ -80,6 +103,7 @@ async fn fetch_tags(app: App, args: TagsFetchArgs) -> Result<bool, RpcError> {
     let api = app.state::<Api>();
     let slices = app.state::<TagsSlices>();
     let cache = app.state::<TagsCache>();
+    let session = api.session();
     let started_at = Instant::now();
     let (stale, _in_flight) = cache.begin_fetch(&args.urns, started_at, 100);
     if stale.is_empty() {
@@ -94,8 +118,15 @@ async fn fetch_tags(app: App, args: TagsFetchArgs) -> Result<bool, RpcError> {
         return Ok(false);
     };
 
+    let _guard = slices
+        .publication
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    if api.session() != session {
+        return Ok(false);
+    }
     let skip = cache.fresh_mask(&stale, started_at);
-    let mut next = read_tags_view(app.store());
+    let mut next = slices.tags.get();
     if apply_batch(&mut next.tags, &stale, fetched, &skip) {
         slices.tags.set(next);
     }
@@ -118,6 +149,11 @@ struct SetActiveBody<'a> {
 
 async fn set_active_tag(app: App, args: TagSetActiveArgs) -> Result<Option<UserTagView>, RpcError> {
     let api = app.state::<Api>();
+    let session = api.session();
+    let _switch = app.state::<TagsSlices>().switching.lock().await;
+    if api.session() != session {
+        return Err(RpcError::internal("session_changed"));
+    }
     let body = SetActiveBody {
         tag_id: args.tag_id.as_deref(),
     };
@@ -127,24 +163,18 @@ async fn set_active_tag(app: App, args: TagSetActiveArgs) -> Result<Option<UserT
         .map_err(|e| RpcError::internal(e.to_string()))?
         .and_then(normalize_tag);
 
+    if api.session() != session {
+        return Err(RpcError::internal("session_changed"));
+    }
     if let Some(tag) = &updated {
-        sync_user_tags(&app, vec![(tag.user_urn.clone(), Some(tag.clone()))]);
+        sync_user_tags(&app, vec![(tag.user_urn.clone(), Some(tag.clone()))], None);
     } else if let Some(urn) = app.store().get(sc_auth::SLICE_KEY).and_then(|msg| {
         msg.value
-            .get("urn")
+            .pointer("/user/urn")
             .and_then(|v| v.as_str())
             .map(str::to_owned)
     }) {
-        sync_user_tags(&app, vec![(urn, None)]);
+        sync_user_tags(&app, vec![(urn, None)], None);
     }
     Ok(updated)
-}
-
-pub(crate) fn read_tags_view(store: &sc_app::Store) -> UserTagsView {
-    store
-        .get(UI_USER_TAGS_KEY)
-        .and_then(|msg| serde_json::from_value((*msg.value).clone()).ok())
-        .unwrap_or_else(|| UserTagsView {
-            tags: BTreeMap::new(),
-        })
 }

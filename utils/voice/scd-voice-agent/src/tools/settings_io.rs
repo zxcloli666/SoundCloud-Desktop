@@ -49,6 +49,14 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
 
     let entries = [
         (
+            "keep_webview",
+            SettingValue::Switch(bool_field(&desktop, "keep_webview", false)),
+        ),
+        (
+            "disable_mini_player",
+            SettingValue::Switch(bool_field(&desktop, "disable_mini_player", false)),
+        ),
+        (
             "theme",
             SettingValue::Choice(str_field(&desktop, "scheme", "dark")),
         ),
@@ -136,6 +144,9 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
 
 pub fn apply_setting(port: &dyn Port, key: &str, value: &SettingValue) -> Result<(), String> {
     let (method, args) = match (key, value) {
+        ("keep_webview" | "disable_mini_player", SettingValue::Switch(v)) => {
+            ("settings.desktop_patch", json!({ (key): v }))
+        }
         ("theme", SettingValue::Choice(v)) => ("settings.desktop_patch", json!({ "scheme": v })),
         ("performance", SettingValue::Choice(v)) => {
             ("settings.desktop_set_perf_mode", json!({ "mode": v }))

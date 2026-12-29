@@ -116,6 +116,8 @@ export const settingsCoreKo = {
   stLayoutHome: '홈',
   stLayoutPlayer: '플레이어',
   stLayoutDeck: '홈',
+  stMiniEnabled: '미니 플레이어 열기 허용',
+  stMiniEnabledDesc: '끄면 트레이 아이콘을 클릭할 때 기본 창이 열립니다.',
   stMiniPlayer: '미니 플레이어',
   stMiniOpacity: '배경 불투명도',
   stMiniSolid: '단색, 테두리 없음',

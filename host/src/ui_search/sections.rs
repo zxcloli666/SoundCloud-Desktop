@@ -10,6 +10,7 @@ use super::entities::{
 use super::types::{SearchCollectionsView, SearchEntityChip, SearchLyricsView, SearchStripsView};
 
 const CHIPS_PER_KIND: usize = 6;
+const PLAYLIST_CHIPS: usize = 12;
 
 pub fn build_lyrics_view(
     store: &Store,
@@ -160,7 +161,7 @@ pub fn build_strips_view(
     let mut chips = Vec::new();
     chips.extend(artist_chips.iter().take(CHIPS_PER_KIND).cloned());
     chips.extend(user_chips.iter().take(CHIPS_PER_KIND).cloned());
-    chips.extend(playlist_chips.iter().take(CHIPS_PER_KIND).cloned());
+    chips.extend(playlist_chips.iter().take(PLAYLIST_CHIPS).cloned());
     chips.extend(album_chips.iter().take(CHIPS_PER_KIND).cloned());
 
     let mut performer_chips = artist_chips;

@@ -12,8 +12,6 @@ pub const UI_PLAYER_TRACK_KEY: &str = "ui.player_track";
 pub const UI_PLAYER_REACTIONS_KEY: &str = "ui.player_reactions";
 
 const PLAYER_NOW_KEY: &str = "player.now";
-const LOCAL_PREFIX: &str = "local:track:";
-
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub struct PlayerTrackView {
@@ -129,7 +127,7 @@ fn build_track_view(store: &Store, last_quality: &mut Option<String>) -> PlayerT
         *last_quality = None;
         return PlayerTrackView::default();
     };
-    let is_local = urn.starts_with(LOCAL_PREFIX);
+    let is_local = sc_local::is_local_urn(&urn);
     let quality = if is_local {
         *last_quality = None;
         None
@@ -237,7 +235,7 @@ fn build_reactions_view(store: &Store) -> PlayerReactionsView {
     let Some(urn) = urn else {
         return PlayerReactionsView::default();
     };
-    let usable = !urn.starts_with(LOCAL_PREFIX);
+    let usable = !sc_local::is_local_urn(&urn);
     if !usable {
         return PlayerReactionsView {
             urn: Some(urn),

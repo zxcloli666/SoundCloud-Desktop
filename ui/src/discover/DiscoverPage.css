@@ -123,3 +123,15 @@
     gap: 12px;
   }
 }
+
+html[data-perf="light"]
+  [data-page="discover"]
+  :is(.ds-al-card__art, .ds-ar-card, .st-cov-tile, .st-ar-tile, .st-cov-img) {
+  transition: none;
+  transform: none;
+}
+html[data-perf="light"]
+  [data-page="discover"]
+  :is(.st-cov-tile, .st-ar-tile):hover:not(.is-playing) {
+  box-shadow: none;
+}

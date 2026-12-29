@@ -17,6 +17,7 @@ import {
   TrackRating,
 } from '../ui';
 import { FeaturedPin } from './DiscoverFeaturedPin';
+import { useDiscoverPreview } from './useDiscoverPreview';
 import './DiscoverTerritory.css';
 
 const BAND_LABEL: Record<DiscoverEnergyBand, MessageKey> = {
@@ -29,22 +30,15 @@ const TerritoryRow = memo(function TerritoryRow({ item }: { item: DiscoverTerrit
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
   const cover = imageProxyUrl(item.cover_raw, 't200x200');
 
+  const { onEnter, onLeave } = useDiscoverPreview(item.urn);
   const onPlay = useCallback(() => {
-    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
+    onLeave();
     if (playState > 0) {
       void rpc('player.toggle').catch(() => {});
       return;
     }
     void rpc('ui.discover_play_territory', { urn: item.urn }).catch(() => {});
-  }, [item.urn, playState]);
-
-  const onEnter = useCallback(() => {
-    void rpc('ui.hover_track', { urn: item.urn, preview: true, hard: false }).catch(() => {});
-  }, [item.urn]);
-
-  const onLeave = useCallback(() => {
-    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
-  }, []);
+  }, [item.urn, playState, onLeave]);
 
   const cls = ['at-trow', playState > 0 && 'is-playing', playState === 2 && 'is-animating']
     .filter(Boolean)

@@ -360,6 +360,7 @@ async fn sleep_timer_effect_and_play_station_dispatch_exact_rpcs() {
                         "page": "clusters",
                         "clusters": [
                             { "id": "deep_cuts", "tracks": ["soundcloud:tracks:2"], "neighbors": [] },
+                            { "id": "discover", "tracks": ["soundcloud:tracks:3"], "neighbors": [] },
                             { "id": "fresh_drops", "tracks": [], "neighbors": [] }
                         ]
                     }
@@ -368,22 +369,27 @@ async fn sleep_timer_effect_and_play_station_dispatch_exact_rpcs() {
         }
         Ok(json!("list:home_wave"))
     });
-    rig.clear_calls();
-    let played = rig.run("play_station", json!({ "station": "deep_cuts" }));
-    assert_eq!(played.result, json!({ "ok": true }));
-    assert!(!played.returns);
-    assert!(rig.calls().contains(&(
-        "library.home_station".into(),
-        json!({ "station": "deep_cuts" })
-    )));
-    assert!(rig.calls().contains(&(
-        "library.play_cluster".into(),
-        json!({
-            "key": { "list": "home_wave" },
-            "cluster": "deep_cuts",
-            "start": "soundcloud:tracks:2"
-        })
-    )));
+    for (station, start) in [
+        ("deep_cuts", "soundcloud:tracks:2"),
+        ("discover", "soundcloud:tracks:3"),
+    ] {
+        rig.clear_calls();
+        let played = rig.run("play_station", json!({ "station": station }));
+        assert_eq!(played.result, json!({ "ok": true }));
+        assert!(!played.returns);
+        assert!(
+            rig.calls()
+                .contains(&("library.home_station".into(), json!({ "station": station })))
+        );
+        assert!(rig.calls().contains(&(
+            "library.play_cluster".into(),
+            json!({
+                "key": { "list": "home_wave" },
+                "cluster": station,
+                "start": start
+            })
+        )));
+    }
 
     let empty = rig.run("play_station", json!({ "station": "fresh_drops" }));
     assert_eq!(empty.result, json!({ "ok": false, "reason": "empty" }));

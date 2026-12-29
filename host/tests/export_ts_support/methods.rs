@@ -91,6 +91,7 @@ pub const FIRST: &[&str] = &[
     "ui.home_play_shelf",
     "ui.home_queue_releases",
     "ui.home_refresh_wave",
+    "ui.home_refresh_station",
     "ui.home_refresh_shelf",
     "ui.home_more_shelf",
     "ui.home_refresh_activity",

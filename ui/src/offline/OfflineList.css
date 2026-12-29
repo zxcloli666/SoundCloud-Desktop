@@ -121,6 +121,7 @@
 }
 
 .off-row__idx.is-grab {
+  touch-action: none;
   cursor: grab;
 }
 

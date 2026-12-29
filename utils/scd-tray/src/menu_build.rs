@@ -141,8 +141,8 @@ pub fn build_menu(state: &MenuState) -> Vec<MenuEntry> {
         MenuEntry::Action {
             id: MenuItemId::Mini,
             label: labels.mini.clone(),
-            enabled: true,
-            visible: true,
+            enabled: !state.disable_mini_player,
+            visible: !state.disable_mini_player,
             icon: None,
         },
         MenuEntry::Action {

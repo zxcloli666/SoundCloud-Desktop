@@ -118,6 +118,8 @@ export const settingsCorePt = {
   stLayoutHome: 'Início',
   stLayoutPlayer: 'Player',
   stLayoutDeck: 'Início',
+  stMiniEnabled: 'Permitir abrir o miniplayer',
+  stMiniEnabledDesc: 'Se desativado, clicar no ícone da bandeja abre a janela principal.',
   stMiniPlayer: 'Miniplayer',
   stMiniOpacity: 'Opacidade do fundo',
   stMiniSolid: 'Sólido, sem moldura',

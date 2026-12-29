@@ -26,10 +26,48 @@ export const TAG_SPECIAL_STYLE_IDS = [
 export type TagSpecialStyleId = (typeof TAG_SPECIAL_STYLE_IDS)[number];
 
 export function resolveTagGradientColors(gradient: string | null | undefined): [string, string] {
-  if (!gradient) return DEFAULT_TAG_COLORS;
-  if (gradient.startsWith('custom:')) {
-    const [c1, c2] = gradient.slice('custom:'.length).split(',');
-    if (c1 && c2) return [c1, c2];
+  const value = gradient?.trim();
+  if (!value) return DEFAULT_TAG_COLORS;
+  if (value.startsWith('custom:')) {
+    const colors = value.slice('custom:'.length).split(',');
+    const [first, second] = colors.map((color) => color.trim());
+    if (
+      colors.length === 2 &&
+      first &&
+      second &&
+      /^#[0-9a-f]{6}$/i.test(first) &&
+      /^#[0-9a-f]{6}$/i.test(second)
+    ) {
+      return [first, second];
+    }
+    return DEFAULT_TAG_COLORS;
   }
-  return TAG_GRADIENT_PRESETS[gradient] ?? DEFAULT_TAG_COLORS;
+  return Object.hasOwn(TAG_GRADIENT_PRESETS, value)
+    ? (TAG_GRADIENT_PRESETS[value] ?? DEFAULT_TAG_COLORS)
+    : DEFAULT_TAG_COLORS;
+}
+
+function luminance(hex: string): number {
+  const channel = (offset: number) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+export function tagPalette(gradient: string | null | undefined) {
+  const [first, second] = resolveTagGradientColors(gradient);
+  const a = luminance(first);
+  const b = luminance(second);
+  const light = a >= 0.2 && b >= 0.2;
+  const adjust = (color: string, level: number) => {
+    if (light || level <= 0.18) return color;
+    return `color-mix(in srgb-linear, ${color} ${(18 / level).toFixed(2)}%, black)`;
+  };
+  return {
+    '--tag-c1': adjust(first, a),
+    '--tag-c2': adjust(second, b),
+    '--tag-accent': second,
+    color: light ? '#101016' : '#fff',
+  };
 }

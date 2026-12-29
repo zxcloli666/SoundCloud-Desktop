@@ -7,6 +7,22 @@ use super::{
 use crate::snapshot::fit_rect;
 
 #[test]
+fn retained_window_restores_without_capture_or_unload() {
+    let mut m = MinimizeMachine::new();
+    m.on_webview_painted();
+    m.retain_minimized();
+    assert!(m.is_minimized_phase());
+    assert!(m.needs_restore_on_visible());
+    assert!(!m.can_capture(true));
+    assert_eq!(
+        m.on_unload_timer(0, true, true, false),
+        UnloadDecision::Ignore
+    );
+    assert_eq!(m.on_restore(true), RestoreDecision::CancelQuick);
+    assert!(m.can_capture(true));
+}
+
+#[test]
 fn delay_constant_is_thirty_seconds() {
     assert_eq!(MINIMIZE_UNLOAD_DELAY, Duration::from_secs(30));
 }

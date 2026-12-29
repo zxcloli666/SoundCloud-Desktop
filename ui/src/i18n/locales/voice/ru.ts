@@ -86,6 +86,7 @@ export const voiceRu = {
   vxToolSleepTimer: 'Таймер сна',
   vxToolEffect: 'Эффект',
   vxToolSoundWindow: 'Окно звука',
+  vxToolRefreshStation: 'Обновить станцию',
   vxToolPlayStation: 'Станция волны',
   vxToolPlayerButtons: 'Кнопки плеера',
   vxToolPlayerButton: 'Кнопка плеера',

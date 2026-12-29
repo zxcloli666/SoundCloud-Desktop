@@ -1636,5 +1636,33 @@
     "vincular apple",
     "inicio rápido",
     "desvincular cuenta"
+  ],
+  "settings.keepWebview": [
+    "mantener en memoria",
+    "conservar WebView",
+    "abrir más rápido",
+    "memoria en segundo plano",
+    "evitar descarga de interfaz"
+  ],
+  "settings.miniPlayerEnabled": [
+    "activar minirreproductor",
+    "desactivar minirreproductor",
+    "reproductor flotante",
+    "reproductor en bandeja",
+    "ventana pequeña"
+  ],
+  "hotkeys.actions.dislike": [
+    "No me gusta",
+    "atajo de rechazo",
+    "pulgar abajo",
+    "rechazar canción",
+    "tecla de dislike"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Añadir a lista",
+    "atajo de playlist",
+    "guardar canción",
+    "elegir lista",
+    "agregar pista"
   ]
 }

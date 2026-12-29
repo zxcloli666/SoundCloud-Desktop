@@ -15,6 +15,7 @@ import {
 
 export const MiniPlayerCard = memo(function MiniPlayerCard() {
   const t = useT();
+  const disabled = useSlice('settings.desktop', (s) => s?.disable_mini_player ?? false);
   const opacity = useSlice('settings.desktop', (s) => s?.mini_player_opacity ?? null);
   const solid = useSlice('settings.desktop', (s) => s?.mini_player_solid ?? false);
   const mode = useSlice('settings.desktop', (s) => s?.mini_player_mode ?? 'normal');
@@ -54,91 +55,105 @@ export const MiniPlayerCard = memo(function MiniPlayerCard() {
       desc={t('apMiniPlayerDesc')}
       icon={<MiniPlayerIcon size={17} />}
     >
-      <SettingsRow title={t('stMiniMode')} desc={t('stMiniModeDesc')}>
-        <SettingsSegmented
-          value={mode}
-          options={modeOptions}
-          onChange={(next) => void rpc('miniplayer.set_mode', { mode: next }).catch(() => {})}
-        />
-      </SettingsRow>
-      {!onTopAvailable && (
-        <div className="set-notice">
-          <span className="set-notice__icon">
-            <AlertCircleIcon size={15} />
-          </span>
-          <div className="set-notice__body">
-            <span className="set-notice__title">{t('stMiniNoOnTopTitle')}</span>
-            <span>{onTopReason || t('stMiniNoOnTopDesc')}</span>
-          </div>
-        </div>
-      )}
-      <SettingsRow title={t('stMiniGameLook')} desc={t('stMiniGameLookDesc')}>
-        <SettingsSegmented
-          value={gameLook}
-          options={lookOptions}
-          onChange={(next) =>
-            void rpc('settings.desktop_patch', { mini_player_game_look: next }).catch(() => {})
-          }
-        />
-      </SettingsRow>
-      <SettingsRow title={t('stMiniGameAnim')} desc={t('stMiniGameAnimDesc')}>
+      <SettingsRow title={t('stMiniEnabled')} desc={t('stMiniEnabledDesc')}>
         <Switch
-          checked={gameAnimations}
-          label={t('stMiniGameAnim')}
-          onChange={(v) =>
-            void rpc('settings.desktop_patch', { mini_player_game_animations: v }).catch(() => {})
+          checked={!disabled}
+          label={t('stMiniEnabled')}
+          onChange={(on) =>
+            void rpc('settings.desktop_patch', { disable_mini_player: !on }).catch(() => {})
           }
         />
       </SettingsRow>
-      <SettingsBlock>
-        <div className="ap-mini-wrap">
-          <div className="ap-mini-checker" aria-hidden="true">
+      <div inert={disabled} style={{ opacity: disabled ? 0.5 : 1 }}>
+        <SettingsRow title={t('stMiniMode')} desc={t('stMiniModeDesc')}>
+          <SettingsSegmented
+            value={mode}
+            options={modeOptions}
+            onChange={(next) => void rpc('miniplayer.set_mode', { mode: next }).catch(() => {})}
+          />
+        </SettingsRow>
+        {!onTopAvailable && (
+          <div className="set-notice">
+            <span className="set-notice__icon">
+              <AlertCircleIcon size={15} />
+            </span>
+            <div className="set-notice__body">
+              <span className="set-notice__title">{t('stMiniNoOnTopTitle')}</span>
+              <span>{onTopReason || t('stMiniNoOnTopDesc')}</span>
+            </div>
+          </div>
+        )}
+        <SettingsRow title={t('stMiniGameLook')} desc={t('stMiniGameLookDesc')}>
+          <SettingsSegmented
+            value={gameLook}
+            options={lookOptions}
+            onChange={(next) =>
+              void rpc('settings.desktop_patch', { mini_player_game_look: next }).catch(() => {})
+            }
+          />
+        </SettingsRow>
+        <SettingsRow title={t('stMiniGameAnim')} desc={t('stMiniGameAnimDesc')}>
+          <Switch
+            checked={gameAnimations}
+            label={t('stMiniGameAnim')}
+            onChange={(v) =>
+              void rpc('settings.desktop_patch', { mini_player_game_animations: v }).catch(() => {})
+            }
+          />
+        </SettingsRow>
+        <SettingsBlock>
+          <div className="ap-mini-wrap">
+            <div className="ap-mini-checker" aria-hidden="true">
+              <div
+                className={solid ? 'ap-mini-box is-solid' : 'ap-mini-box'}
+                style={{
+                  background: `rgb(var(--surface) / ${solid ? 1 : alpha})`,
+                  borderColor: solid
+                    ? undefined
+                    : `rgb(var(--ink) / ${(0.14 * Math.min(1, alpha / 0.35)).toFixed(3)})`,
+                }}
+              >
+                <span className="ap-mini-art" />
+                <span className="ap-mini-lines">
+                  <span className="ap-mini-bar ap-mini-bar--title" style={{ width: '80%' }} />
+                  <span className="ap-mini-bar" style={{ width: '55%' }} />
+                </span>
+              </div>
+            </div>
             <div
-              className={solid ? 'ap-mini-box is-solid' : 'ap-mini-box'}
-              style={{
-                background: `rgb(var(--surface) / ${solid ? 1 : alpha})`,
-                borderColor: solid
-                  ? undefined
-                  : `rgb(var(--ink) / ${(0.14 * Math.min(1, alpha / 0.35)).toFixed(3)})`,
-              }}
+              className={solid ? 'ap-mini-slider is-dim' : 'ap-mini-slider'}
+              aria-disabled={solid}
             >
-              <span className="ap-mini-art" />
-              <span className="ap-mini-lines">
-                <span className="ap-mini-bar ap-mini-bar--title" style={{ width: '80%' }} />
-                <span className="ap-mini-bar" style={{ width: '55%' }} />
-              </span>
+              <div className="ap-mini-slider__head">
+                <span>{t('stMiniOpacity')}</span>
+                <SettingsChip>{percent}%</SettingsChip>
+              </div>
+              <SettingsRange
+                value={alpha}
+                min={range.min}
+                max={range.max}
+                step={range.step}
+                disabled={solid}
+                ariaLabel={t('stMiniOpacity')}
+                onChange={(v) =>
+                  void rpc('settings.desktop_patch', {
+                    mini_player_opacity: Math.round(v * 100) / 100,
+                  }).catch(() => {})
+                }
+              />
             </div>
           </div>
-          <div className={solid ? 'ap-mini-slider is-dim' : 'ap-mini-slider'} aria-disabled={solid}>
-            <div className="ap-mini-slider__head">
-              <span>{t('stMiniOpacity')}</span>
-              <SettingsChip>{percent}%</SettingsChip>
-            </div>
-            <SettingsRange
-              value={alpha}
-              min={range.min}
-              max={range.max}
-              step={range.step}
-              disabled={solid}
-              ariaLabel={t('stMiniOpacity')}
-              onChange={(v) =>
-                void rpc('settings.desktop_patch', {
-                  mini_player_opacity: Math.round(v * 100) / 100,
-                }).catch(() => {})
-              }
-            />
-          </div>
-        </div>
-      </SettingsBlock>
-      <SettingsRow title={t('stMiniSolid')} desc={t('stMiniSolidDesc')}>
-        <Switch
-          checked={solid}
-          label={t('stMiniSolid')}
-          onChange={(v) =>
-            void rpc('settings.desktop_patch', { mini_player_solid: v }).catch(() => {})
-          }
-        />
-      </SettingsRow>
+        </SettingsBlock>
+        <SettingsRow title={t('stMiniSolid')} desc={t('stMiniSolidDesc')}>
+          <Switch
+            checked={solid}
+            label={t('stMiniSolid')}
+            onChange={(v) =>
+              void rpc('settings.desktop_patch', { mini_player_solid: v }).catch(() => {})
+            }
+          />
+        </SettingsRow>
+      </div>
     </SettingsCard>
   );
 });

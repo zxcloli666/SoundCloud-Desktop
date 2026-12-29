@@ -9,6 +9,7 @@ import type {
 import { type MessageKey, useT } from '../../i18n';
 import { StyledNick } from '../../nick/StyledNick';
 import {
+  resolveTagGradientColors,
   TAG_GRADIENT_PRESET_IDS,
   TAG_GRADIENT_PRESETS,
   TAG_SPECIAL_STYLE_IDS,
@@ -44,9 +45,7 @@ const SubmissionStudio = memo(function SubmissionStudio({
     : submission.gradient?.startsWith('custom:')
       ? 'custom'
       : 'preset';
-  const initialColors = submission.gradient?.startsWith('custom:')
-    ? submission.gradient.slice('custom:'.length).split(',')
-    : ['#38bdf8', '#a855f7'];
+  const [firstColor, secondColor] = resolveTagGradientColors(submission.gradient);
 
   const [label, setLabel] = useState(submission.label ?? '');
   const [mode, setMode] = useState<LookMode>(initialMode);
@@ -55,8 +54,8 @@ const SubmissionStudio = memo(function SubmissionStudio({
       ? 'aurora'
       : submission.gradient,
   );
-  const [color1, setColor1] = useState(initialColors[0] ?? '#38bdf8');
-  const [color2, setColor2] = useState(initialColors[1] ?? '#a855f7');
+  const [color1, setColor1] = useState(firstColor);
+  const [color2, setColor2] = useState(secondColor);
   const [special, setSpecial] = useState<string>(submission.style ?? 'legendary_gold');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

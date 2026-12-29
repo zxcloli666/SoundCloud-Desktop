@@ -27,6 +27,8 @@ export const settingsParityTr: Record<keyof typeof settingsParityEn, string> = {
   stUiScaleToast: 'Ölçek: %{value}',
   stCloseTrayHint: 'Kapatmak pencereyi sistem tepsisine gizler, müzik çalmaya devam eder',
   stCloseQuitHint: 'Kapatmak uygulamadan tamamen çıkar',
+  stKeepWebview: 'Küçültüldüğünde arayüzü bellekte tut',
+  stKeepWebviewDesc: 'Pencere daha hızlı açılır, ancak daha fazla bellek kullanır.',
   stCloseNoTray:
     'Sistem tepsisi kullanılamıyor, bu nedenle pencereyi kapatmak her zaman uygulamadan çıkar',
   closePromptTitle: 'SoundCloud Desktop kapatılsın mı?',

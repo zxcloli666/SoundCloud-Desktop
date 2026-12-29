@@ -120,6 +120,8 @@ export const settingsCoreFr = {
   stLayoutHome: 'Accueil',
   stLayoutPlayer: 'Lecteur',
   stLayoutDeck: 'Accueil',
+  stMiniEnabled: 'Autoriser l’ouverture du mini lecteur',
+  stMiniEnabledDesc: 'Si désactivé, un clic sur l’icône ouvre la fenêtre principale.',
   stMiniPlayer: 'Mini lecteur',
   stMiniOpacity: "Opacité de l'arrière-plan",
   stMiniSolid: 'Plein, sans cadre',

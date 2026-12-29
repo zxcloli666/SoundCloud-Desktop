@@ -26,35 +26,6 @@
   flex-shrink: 0;
 }
 
-.ws-round--btn {
-  cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
-}
-
-.ws-round--btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.ws-round--btn:hover:not(:disabled) {
-  border-color: rgb(var(--ink) / 0.22);
-  background: rgb(var(--ink) / 0.1);
-  color: rgb(var(--ink));
-}
-
-.ws-round--btn.is-spin svg {
-  animation: ws-spin 850ms linear infinite;
-}
-
-@keyframes ws-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .ws-title {
   min-width: 0;
   flex: 1;

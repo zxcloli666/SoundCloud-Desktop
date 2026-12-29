@@ -5,13 +5,15 @@ use scd_voice_agent::tools::settings::{SETTING_KEYS, SettingValue, parse_setting
 use serde_json::json;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn get_settings_reads_all_19_keys_from_real_slices() {
+async fn get_settings_reads_all_keys_from_real_slices() {
     let rig = AppRig::start(None);
     let read = rig.run("get_settings", json!({}));
     assert_eq!(read.result["ok"], true);
     assert!(read.returns);
     let settings = read.result["settings"].as_object().unwrap();
     assert_eq!(settings.len(), SETTING_KEYS.len());
+    assert_eq!(settings["disable_mini_player"], "off");
+    assert_eq!(settings["keep_webview"], "off");
     for key in SETTING_KEYS {
         assert!(settings.contains_key(key), "missing {key}");
     }
@@ -40,9 +42,23 @@ async fn get_settings_reads_all_19_keys_from_real_slices() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn set_setting_dispatches_exact_rpc_and_args_for_all_19_rules() {
+async fn set_setting_dispatches_exact_rpc_and_args_for_all_rules() {
     let rig = AppRig::start(None);
     let cases = [
+        (
+            "keep_webview",
+            "on",
+            json!("on"),
+            "settings.desktop_patch",
+            json!({"keep_webview": true}),
+        ),
+        (
+            "disable_mini_player",
+            "on",
+            json!("on"),
+            "settings.desktop_patch",
+            json!({"disable_mini_player": true}),
+        ),
         (
             "theme",
             "White",

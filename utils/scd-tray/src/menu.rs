@@ -135,6 +135,7 @@ impl MenuItemId {
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MenuState {
+    pub disable_mini_player: bool,
     pub lang: Lang,
     pub version: String,
     pub offline: bool,

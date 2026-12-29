@@ -1,4 +1,6 @@
-use std::sync::{Arc, Mutex, PoisonError};
+mod controller;
+
+use std::sync::Arc;
 use std::time::Duration;
 
 use sc_app::{App, Builder, Store};
@@ -12,13 +14,13 @@ use serde_json::Value;
 use tokio::task::AbortHandle;
 use ts_rs::TS;
 
+use self::controller::HoverController;
+pub(crate) use self::controller::HoverTask;
 use crate::track_ask::track_ask;
 use crate::ui_collection::save::preload_hover_track;
 
 const HOVER_DEBOUNCE: Duration = Duration::from_millis(1000);
 const HOVER_WINDOW_MS: u64 = 15_000;
-const LOCAL_PREFIX: &str = "local:track:";
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct HoverTrackArgs {
@@ -29,37 +31,31 @@ pub struct HoverTrackArgs {
     pub hard: bool,
 }
 
-#[derive(Clone, Default)]
-pub(crate) struct HoverController {
-    task: Arc<Mutex<Option<AbortHandle>>>,
-}
-
-impl HoverController {
-    pub(crate) fn set_task(&self, next: Option<AbortHandle>) {
-        let mut guard = self.task.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(prev) = guard.take() {
-            prev.abort();
-        }
-        *guard = next;
-    }
-}
-
 pub(crate) fn register(app: &mut Builder) {
-    app.provide(HoverController::default());
+    app.provide(Arc::new(HoverController::default()));
     app.method("ui.hover_track", hover_track);
 }
 
 pub(crate) fn bind(app: &App) -> AbortHandle {
     let watch_app = app.clone();
+    let controller = app.state::<Arc<HoverController>>().clone();
     let mut drawing = app.watch_drawing();
     app.runtime()
         .spawn(async move {
             loop {
-                if drawing.changed().await.is_err() {
-                    return;
-                }
-                if !*drawing.borrow_and_update() {
-                    stop_hover(&watch_app, true).await;
+                tokio::select! {
+                    changed = drawing.changed() => {
+                        if changed.is_err() { return; }
+                        if !*drawing.borrow_and_update() {
+                            stop_hover(&watch_app, true).await;
+                        }
+                    }
+                    _ = controller.stop.notified() => {
+                        let _guard = controller.dispatch.lock().await;
+                        if let Some(hard) = controller.take_stop() {
+                            end_preview(&watch_app, hard).await;
+                        }
+                    }
                 }
             }
         })
@@ -67,39 +63,49 @@ pub(crate) fn bind(app: &App) -> AbortHandle {
 }
 
 async fn hover_track(app: App, args: HoverTrackArgs) -> Result<(), RpcError> {
-    handle_hover(&app, args.urn, args.preview, args.hard).await;
+    if let Some(urn) = args.urn.filter(|u| !u.trim().is_empty()) {
+        schedule_hover(&app, urn, args.preview);
+    } else {
+        stop_hover(&app, args.hard).await;
+    }
     Ok(())
 }
 
-pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, hard: bool) {
-    let Some(urn) = urn.filter(|u| !u.trim().is_empty()) else {
-        stop_hover(app, hard).await;
-        return;
-    };
-    if !app.drawing() || urn.starts_with(LOCAL_PREFIX) {
-        return;
+fn hover_enabled(drawing: bool, urn: &str) -> bool {
+    drawing && !sc_local::is_local_urn(urn)
+}
+
+pub(crate) fn schedule_hover(app: &App, urn: String, preview: bool) -> Option<HoverTask> {
+    if !hover_enabled(app.drawing(), &urn) {
+        return None;
     }
-    if read_track(app.store(), &urn).is_none() {
-        return;
-    }
+    read_track(app.store(), &urn)?;
     preload_hover_track(app.state::<Cache>(), app.store(), &urn);
     if !preview {
-        return;
+        return None;
     }
-    let controller = app.state::<HoverController>().clone();
+    let controller = app.state::<Arc<HoverController>>();
     let app_bg = app.clone();
-    let urn_bg = urn.clone();
+    let urn_bg = urn;
     let handle = app
         .runtime()
         .spawn(async move {
             tokio::time::sleep(HOVER_DEBOUNCE).await;
-            if !app_bg.drawing() || !can_hover_preview(&app_bg, &urn_bg) {
+            if !hover_enabled(app_bg.drawing(), &urn_bg) || !can_hover_preview(&app_bg, &urn_bg) {
                 return;
             }
             let Some(track) = read_track(app_bg.store(), &urn_bg) else {
                 return;
             };
             let (start_ms, end_ms) = hover_window(&track);
+            let controller = app_bg.state::<Arc<HoverController>>();
+            let _guard = controller.dispatch.lock().await;
+            if !app_bg.drawing()
+                || !can_hover_preview(&app_bg, &urn_bg)
+                || !controller.begin_preview()
+            {
+                return;
+            }
             let _ = app_bg
                 .dispatch_args(
                     "preview.play",
@@ -116,11 +122,19 @@ pub(crate) async fn handle_hover(app: &App, urn: Option<String>, preview: bool, 
                 .await;
         })
         .abort_handle();
-    controller.set_task(Some(handle));
+    Some(controller.replace(handle))
 }
 
 pub(crate) async fn stop_hover(app: &App, hard: bool) {
-    app.state::<HoverController>().set_task(None);
+    let controller = app.state::<Arc<HoverController>>();
+    controller.clear(hard);
+    let _guard = controller.dispatch.lock().await;
+    if let Some(hard) = controller.take_stop() {
+        end_preview(app, hard).await;
+    }
+}
+
+async fn end_preview(app: &App, hard: bool) {
     let fade_ms = if hard { 0 } else { 500 };
     let _ = app
         .dispatch_args(
@@ -182,4 +196,18 @@ fn hover_window(track: &Track) -> (u64, u64) {
 fn read_track(store: &Store, urn: &str) -> Option<Track> {
     let slice = store.get(&format!("track:{urn}"))?;
     serde_json::from_value((*slice.value).clone()).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::hover_enabled;
+
+    #[test]
+    fn local_tracks_never_start_hover_or_preload() {
+        let local = sc_local::local_urn("1");
+        assert!(!hover_enabled(true, &local));
+        assert!(!hover_enabled(false, &local));
+        assert!(!hover_enabled(false, "soundcloud:tracks:1"));
+        assert!(hover_enabled(true, "soundcloud:tracks:1"));
+    }
 }

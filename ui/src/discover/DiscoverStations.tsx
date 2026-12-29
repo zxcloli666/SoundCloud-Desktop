@@ -20,6 +20,7 @@ import {
   WaveIcon,
 } from '../ui';
 import { SpotlightAlbumTile, SpotlightArtistTile } from './DiscoverSpotlightTiles';
+import { useDiscoverPreview } from './useDiscoverPreview';
 import './DiscoverStations.css';
 
 const TAB_LABEL: Record<DiscoverStationTab, MessageKey> = {
@@ -54,24 +55,15 @@ const StationTrackTile = memo(function StationTrackTile({
   const playState = useSlice('player.now', (n) => (n?.track !== track.urn ? 0 : n.playing ? 2 : 1));
   const cover = imageProxyUrl(track.cover_raw, 't300x300');
 
+  const { onEnter, onLeave } = useDiscoverPreview(track.urn);
   const onPlay = useCallback(() => {
-    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
+    onLeave();
     if (playState > 0) {
       void rpc('player.toggle').catch(() => {});
       return;
     }
     void rpc('ui.discover_play_station_item', { tab, id: track.urn }).catch(() => {});
-  }, [playState, tab, track.urn]);
-
-  const onEnter = useCallback(() => {
-    if (!(tab === 'close_worlds' && track.artist_id)) {
-      void rpc('ui.hover_track', { urn: track.urn, preview: true, hard: false }).catch(() => {});
-    }
-  }, [tab, track.artist_id, track.urn]);
-
-  const onLeave = useCallback(() => {
-    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
-  }, []);
+  }, [playState, tab, track.urn, onLeave]);
 
   const artistRoute =
     track.artist_route ??

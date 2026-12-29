@@ -4,6 +4,7 @@ import type { ClusterId, HomeWaveRow } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { openLayoutContextMenu } from '../player/LayoutContextMenu';
 import { useChipScroller } from '../ui/chipStrip';
+import { RefreshIcon } from '../ui/Icons';
 import { DEFAULT_STATIONS, StationTrackRow, stationLabelKey } from './StationRow';
 import './WavePane.css';
 
@@ -39,17 +40,51 @@ function openStationsMenu(event: React.MouseEvent) {
   openLayoutContextMenu('stations', event);
 }
 
-export const WaveTabs = memo(function WaveTabs({
-  heads,
-  stations,
-  value,
-  panelId,
-}: {
+type WaveTabsProps = {
   heads: ReadonlyArray<WaveTabSpec>;
   stations: ReadonlyArray<WaveTabSpec>;
   value: string;
   panelId: string;
-}) {
+};
+
+export const WaveTabs = memo(function WaveTabs(props: WaveTabsProps) {
+  const fetching = useSlice('ui.home_wave', (w) => Boolean(w?.fetching || w?.loading));
+  const stationActive = props.value === 'wave' || props.stations.some((s) => s.id === props.value);
+  const failed = useSlice('ui.home_wave', (w) => w?.trouble === 'error' && w.rows.length > 0);
+  const t = useT();
+  return (
+    <>
+      <div className="wv-heading">
+        <StationTabs {...props} />
+        {stationActive && (
+          <button
+            type="button"
+            className="wv-refresh"
+            disabled={fetching}
+            aria-busy={fetching}
+            title={t('homeRefresh')}
+            aria-label={t('homeRefresh')}
+            onClick={() =>
+              void rpc('ui.home_refresh_station', { station: props.value as ClusterId }).catch(
+                () => {},
+              )
+            }
+          >
+            <RefreshIcon size={14} />
+            <span>{t('homeRefresh')}</span>
+          </button>
+        )}
+      </div>
+      {stationActive && failed && !fetching && (
+        <span role="status" className="wv-refresh-error">
+          {t('homeRefreshError')}
+        </span>
+      )}
+    </>
+  );
+});
+
+function StationTabs({ heads, stations, value, panelId }: WaveTabsProps) {
   const t = useT();
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
@@ -122,7 +157,7 @@ export const WaveTabs = memo(function WaveTabs({
       )}
     </div>
   );
-});
+}
 
 export const StationList = memo(function StationList({ framed = false }: { framed?: boolean }) {
   const t = useT();
@@ -133,7 +168,7 @@ export const StationList = memo(function StationList({ framed = false }: { frame
   if (rows.length === 0) {
     if (trouble) {
       const titleMap: Record<typeof trouble, MessageKey> = {
-        error: 'homeWaveErrorTitle',
+        error: active === 'wave' ? 'homeWaveErrorTitle' : 'homeRefreshError',
         all_liked: 'homeWaveAllLikedTitle',
         building: 'homeWaveBuildingTitle',
         cold: 'homeWaveColdTitle',
@@ -151,7 +186,9 @@ export const StationList = memo(function StationList({ framed = false }: { frame
           {trouble === 'error' && (
             <button
               type="button"
-              onClick={() => void rpc('ui.home_refresh_wave').catch(() => {})}
+              onClick={() =>
+                void rpc('ui.home_refresh_station', { station: active }).catch(() => {})
+              }
               className="wv-trouble__retry"
             >
               {t('retry')}

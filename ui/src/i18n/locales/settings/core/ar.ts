@@ -115,6 +115,8 @@ export const settingsCoreAr = {
   stLayoutHome: 'الرئيسية',
   stLayoutPlayer: 'المشغل',
   stLayoutDeck: 'الرئيسية',
+  stMiniEnabled: 'السماح بفتح المشغل المصغر',
+  stMiniEnabledDesc: 'عند التعطيل يفتح النقر على أيقونة النظام النافذة الرئيسية.',
   stMiniPlayer: 'المشغل المصغر',
   stMiniOpacity: 'شفافية الخلفية',
   stMiniSolid: 'صلب، بدون إطار',

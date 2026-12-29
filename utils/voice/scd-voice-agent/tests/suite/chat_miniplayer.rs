@@ -5,6 +5,23 @@ use sc_rpc::RpcError;
 use serde_json::json;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn disabled_mini_player_rejects_all_voice_commands() {
+    let rig = AppRig::start(None);
+    rig.slices.desktop.set(json!({"disable_mini_player": true}));
+    for (name, args) in [
+        ("mini_player", json!({"open": true})),
+        ("mini_player_game_mode", json!({"on": true})),
+        ("mini_player_click_through", json!({"on": true})),
+    ] {
+        assert_eq!(
+            rig.run(name, args).result,
+            json!({"ok":false,"reason":"mini_player_disabled"})
+        );
+    }
+    assert!(rig.calls().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn mini_player_voice_tools_control_open_mode_and_click_through() {
     let rig = AppRig::start(None);
 

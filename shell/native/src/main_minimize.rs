@@ -13,6 +13,19 @@ use crate::minimize::{CaptureOutcome, MinimizeDecision, MinimizeEvent, UnloadDec
 use crate::snapshot;
 
 impl MainWindowHost {
+    fn retain_minimized(&mut self, host: &Host) -> bool {
+        if self.webview.is_none() || !self.keep_webview() {
+            return false;
+        }
+        self.cancel_all_minimize_timers();
+        self.minimize.retain_minimized();
+        self.sync_intercept_flag();
+        self.visibility
+            .mark_main_minimized(self.webview.as_ref(), host);
+        self.report(host);
+        true
+    }
+
     pub fn request_minimize(
         &mut self,
         host: &Host,
@@ -24,6 +37,10 @@ impl MainWindowHost {
             return;
         }
         self.load_error.disarm_watchdog();
+        if self.retain_minimized(host) {
+            self.snapshot.finish_minimize(&self.window);
+            return;
+        }
         match self.minimize.on_minimize_cmd(self.webview.is_some()) {
             MinimizeDecision::CaptureThenMinimize(seq) => {
                 self.sync_intercept_flag();
@@ -90,12 +107,15 @@ impl MainWindowHost {
     pub(crate) fn is_snapshot_capture_pending(&self) -> bool {
         self.minimize.is_capturing()
             || self.capture_timer.is_some()
-            || (self.window.is_minimized() && self.minimize.can_capture(self.webview.is_some()))
+            || (self.window.is_minimized()
+                && !self.keep_webview()
+                && self.minimize.can_capture(self.webview.is_some()))
     }
 
     pub(crate) fn sync_intercept_flag(&self) {
-        self.snapshot
-            .set_can_intercept_minimize(self.minimize.can_capture(self.webview.is_some()));
+        self.snapshot.set_can_intercept_minimize(
+            !self.keep_webview() && self.minimize.can_capture(self.webview.is_some()),
+        );
     }
 
     fn handle_os_will_minimize(
@@ -105,6 +125,12 @@ impl MainWindowHost {
         runtime: &Handle,
     ) {
         let defer = cfg!(windows);
+        if self.retain_minimized(host) {
+            if defer {
+                self.snapshot.finish_minimize(&self.window);
+            }
+            return;
+        }
         match self
             .minimize
             .on_os_will_minimize(self.webview.is_some(), defer)
@@ -138,6 +164,9 @@ impl MainWindowHost {
         proxy: &EventLoopProxy<UserEvent>,
         runtime: &Handle,
     ) {
+        if self.retain_minimized(host) {
+            return;
+        }
         if let MinimizeDecision::ArmUnloadOnly(seq) =
             self.minimize.on_os_minimized(self.webview.is_some())
         {
@@ -227,6 +256,14 @@ impl MainWindowHost {
         runtime: &Handle,
     ) {
         self.unload_timer = None;
+        if self.keep_webview() {
+            if self.minimize.is_minimized_phase() {
+                self.retain_minimized(host);
+            } else if self.minimize.needs_restore_on_visible() {
+                self.restore_if_minimized(web_context, host, proxy, runtime, false);
+            }
+            return;
+        }
         let not_hidden = self.is_window_not_hidden();
         let minimized = effective_minimized(
             self.window.is_minimized(),

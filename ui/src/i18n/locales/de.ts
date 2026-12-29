@@ -187,6 +187,7 @@ export const de = {
   homeExpand: 'Ausklappen',
   homeCoverOpacity: 'Cover auf der Startseite',
   homeRefresh: 'Aktualisieren',
+  homeRefreshError: 'Empfehlungen konnten nicht aktualisiert werden',
   homeAllGenres: 'Alle Genres',
   homeGenres: 'Genres',
   homeAllLanguages: 'Alle Sprachen',

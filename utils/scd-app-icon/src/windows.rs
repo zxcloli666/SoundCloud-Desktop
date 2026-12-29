@@ -10,7 +10,6 @@ use crate::ico;
 use crate::platform::{MainThread, Platform};
 use crate::shortcuts;
 use crate::win_icon::{self, OwnedIcons};
-use crate::win_reg;
 
 const DISPATCH_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -52,7 +51,7 @@ impl WindowsDriver {
                     return;
                 };
                 win_icon::send_to_window(hwnd, &next);
-                std::mem::replace(slot, next)
+                slot.replace_created(next)
             };
             prev.destroy_all();
         };
@@ -80,21 +79,17 @@ impl Platform for WindowsDriver {
         let is_first = !self.applied_once.swap(true, Ordering::SeqCst);
         let seq = self.generation.fetch_add(1, Ordering::Relaxed) + 1;
 
-        self.update_all_windows(Arc::new(icon.clone()));
-
         let file = if is_default {
             None
         } else {
             Some(ico::write(&self.data_dir, icon, is_first, seq)?)
         };
 
-        win_reg::update_registry_icons(&exe, file.as_deref());
         let force_assoc = is_default && !is_first;
-        let pointed = shortcuts::repoint_all(&exe, file.as_deref(), force_assoc);
-        if pointed.is_ok() {
-            ico::remove_others(&self.data_dir, file.as_deref());
-        }
-        pointed.map(|_| ())
+        shortcuts::repoint_all(&exe, file.as_deref(), force_assoc)?;
+        self.update_all_windows(Arc::new(icon.clone()));
+        ico::remove_others(&self.data_dir, file.as_deref());
+        Ok(())
     }
 
     fn attach_window(&self, hwnd: isize) {

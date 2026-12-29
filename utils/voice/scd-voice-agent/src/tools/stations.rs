@@ -8,12 +8,14 @@ use super::args::{Args, parse_args};
 use super::{Attempt, Tool, ToolEnv, fail, ok, tool_ok};
 use crate::exec::port::invoke;
 
-pub const STATIONS: [&str; 5] = [
+const STATIONS: [&str; 7] = [
+    "wave",
     "same_vibe",
     "deep_cuts",
     "adjacent",
     "top_artists",
     "fresh_drops",
+    "discover",
 ];
 
 #[derive(Deserialize)]
@@ -24,18 +26,10 @@ struct StationArgs {
 
 impl Args for StationArgs {
     fn schema() -> ArgsSchema {
-        ArgsSchema::object([("station", ArgSpec::choices(&STATIONS))], &["station"])
-    }
-}
-
-fn cluster_of(station: &str) -> &'static str {
-    match station {
-        "same_vibe" => "same_vibe",
-        "deep_cuts" => "deep_cuts",
-        "adjacent" => "adjacent",
-        "top_artists" => "top_artists",
-        "fresh_drops" => "fresh_drops",
-        _ => "wave",
+        ArgsSchema::object(
+            [("station", ArgSpec::choices(&STATIONS[1..]))],
+            &["station"],
+        )
     }
 }
 
@@ -59,7 +53,7 @@ impl Tool for PlayStationTool {
     }
 
     fn description(&self) -> &'static str {
-        "Play one station of the personal wave: same_vibe is close to what the user listens to now, deep_cuts goes deeper into lesser known tracks, adjacent is neighbouring artists, top_artists is the favourite artists, fresh_drops is new releases. The endless wave itself is play_wave."
+        "Play one station of the personal wave: same_vibe is close to what the user listens to now, deep_cuts goes deeper into lesser known tracks, adjacent is neighbouring artists, top_artists is the favourite artists, fresh_drops is new releases, discover is new music to explore. The endless wave itself is play_wave."
     }
 
     fn args(&self) -> ArgsSchema {
@@ -77,7 +71,7 @@ impl Tool for PlayStationTool {
 
     fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
         let (parsed, args) = parse_args::<StationArgs>(raw)?;
-        let cluster = cluster_of(&parsed.station);
+        let cluster = parsed.station.as_str();
         let key = json!({ "list": "home_wave" });
         let Some(slice_key) = invoke(env.port, "library.open", json!({ "key": key }))
             .ok()
@@ -118,6 +112,53 @@ impl Tool for PlayStationTool {
     }
 }
 
+struct RefreshStationTool;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RefreshArgs {
+    station: String,
+}
+
+impl Args for RefreshArgs {
+    fn schema() -> ArgsSchema {
+        ArgsSchema::object([("station", ArgSpec::choices(&STATIONS))], &["station"])
+    }
+}
+
+impl Tool for RefreshStationTool {
+    fn name(&self) -> &'static str {
+        "refresh_station"
+    }
+
+    fn description(&self) -> &'static str {
+        "Refresh recommendations in a home station without starting playback. Use wave for the personal wave."
+    }
+
+    fn args(&self) -> ArgsSchema {
+        RefreshArgs::schema()
+    }
+
+    fn targets(&self) -> &'static [&'static str] {
+        &["ui.home_refresh_station"]
+    }
+
+    fn run(&self, raw: &Value, env: &mut ToolEnv<'_>) -> Attempt {
+        let (parsed, args) = parse_args::<RefreshArgs>(raw)?;
+        let result = invoke(
+            env.port,
+            "ui.home_refresh_station",
+            json!({"station":parsed.station}),
+        );
+        let run = if matches!(result, Ok(Value::Bool(true))) {
+            tool_ok(ok())
+        } else {
+            fail("unavailable")
+        };
+        Ok(Some((run, args)))
+    }
+}
+
 pub fn tools() -> Vec<Arc<dyn Tool>> {
-    vec![Arc::new(PlayStationTool)]
+    vec![Arc::new(PlayStationTool), Arc::new(RefreshStationTool)]
 }

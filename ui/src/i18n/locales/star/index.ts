@@ -49,13 +49,73 @@ import { starShopRu } from './shop/ru';
 import { starShopTr } from './shop/tr';
 import { starShopUk } from './shop/uk';
 
-export const starEn = { ...starCoreEn, ...starManageEn, ...starPartnerEn, ...starShopEn, ...starGiftBoxEn };
-export const starRu = { ...starCoreRu, ...starManageRu, ...starPartnerRu, ...starShopRu, ...starGiftBoxRu };
-export const starTr = { ...starCoreTr, ...starManageTr, ...starPartnerTr, ...starShopTr, ...starGiftBoxTr };
-export const starKo = { ...starCoreKo, ...starManageKo, ...starPartnerKo, ...starShopKo, ...starGiftBoxKo };
-export const starPt = { ...starCorePt, ...starManagePt, ...starPartnerPt, ...starShopPt, ...starGiftBoxPt };
-export const starEs = { ...starCoreEs, ...starManageEs, ...starPartnerEs, ...starShopEs, ...starGiftBoxEs };
-export const starFr = { ...starCoreFr, ...starManageFr, ...starPartnerFr, ...starShopFr, ...starGiftBoxFr };
-export const starUk = { ...starCoreUk, ...starManageUk, ...starPartnerUk, ...starShopUk, ...starGiftBoxUk };
-export const starDe = { ...starCoreDe, ...starManageDe, ...starPartnerDe, ...starShopDe, ...starGiftBoxDe };
-export const starAr = { ...starCoreAr, ...starManageAr, ...starPartnerAr, ...starShopAr, ...starGiftBoxAr };
+export const starEn = {
+  ...starCoreEn,
+  ...starManageEn,
+  ...starPartnerEn,
+  ...starShopEn,
+  ...starGiftBoxEn,
+};
+export const starRu = {
+  ...starCoreRu,
+  ...starManageRu,
+  ...starPartnerRu,
+  ...starShopRu,
+  ...starGiftBoxRu,
+};
+export const starTr = {
+  ...starCoreTr,
+  ...starManageTr,
+  ...starPartnerTr,
+  ...starShopTr,
+  ...starGiftBoxTr,
+};
+export const starKo = {
+  ...starCoreKo,
+  ...starManageKo,
+  ...starPartnerKo,
+  ...starShopKo,
+  ...starGiftBoxKo,
+};
+export const starPt = {
+  ...starCorePt,
+  ...starManagePt,
+  ...starPartnerPt,
+  ...starShopPt,
+  ...starGiftBoxPt,
+};
+export const starEs = {
+  ...starCoreEs,
+  ...starManageEs,
+  ...starPartnerEs,
+  ...starShopEs,
+  ...starGiftBoxEs,
+};
+export const starFr = {
+  ...starCoreFr,
+  ...starManageFr,
+  ...starPartnerFr,
+  ...starShopFr,
+  ...starGiftBoxFr,
+};
+export const starUk = {
+  ...starCoreUk,
+  ...starManageUk,
+  ...starPartnerUk,
+  ...starShopUk,
+  ...starGiftBoxUk,
+};
+export const starDe = {
+  ...starCoreDe,
+  ...starManageDe,
+  ...starPartnerDe,
+  ...starShopDe,
+  ...starGiftBoxDe,
+};
+export const starAr = {
+  ...starCoreAr,
+  ...starManageAr,
+  ...starPartnerAr,
+  ...starShopAr,
+  ...starGiftBoxAr,
+};

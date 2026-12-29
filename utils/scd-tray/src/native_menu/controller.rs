@@ -195,7 +195,7 @@ fn action_for_layer_id(id: &str, model: &NativeMenuModel) -> Option<NativeMenuAc
         "q-sq" => Some(NativeMenuAction::SetQuality(MenuQuality::Sq)),
         "q-hq" => Some(NativeMenuAction::SetQuality(MenuQuality::Hq)),
         "q-uq" if model.uq_allowed => Some(NativeMenuAction::SetQuality(MenuQuality::Uq)),
-        "act-mini" => Some(NativeMenuAction::ToggleMiniPlayer),
+        "act-mini" if !model.disable_mini_player => Some(NativeMenuAction::ToggleMiniPlayer),
         "act-settings" => Some(NativeMenuAction::OpenRoute("settings".to_owned())),
         "act-quit" => Some(NativeMenuAction::Quit),
         other => activity_action(other, model),

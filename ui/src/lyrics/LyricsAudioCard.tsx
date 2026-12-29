@@ -11,7 +11,7 @@ const VOLUME_MAX = 150;
 const VOLUME_SNAPS = [50, 100] as const;
 const RATE_MIN = 0.5;
 const RATE_MAX = 2.0;
-const RATE_STEP = 0.05;
+const RATE_STEP = 0.01;
 const RATE_SNAPS = [1.0] as const;
 
 function readVolume(): number {
@@ -148,7 +148,7 @@ export const LyricsAudioCard = memo(function LyricsAudioCard({
           max={RATE_MAX}
           step={RATE_STEP}
           snapPoints={RATE_SNAPS}
-          snapRadius={0.03}
+          snapRadius={0.005}
           ariaLabel={t('lyPlaybackSpeed')}
           title={t('lyPlaybackSpeedReset')}
           dataUi="playback-rate"

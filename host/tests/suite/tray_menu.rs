@@ -46,7 +46,7 @@ impl TrayDriver for RecordingDriver {
     }
 }
 
-async fn next_ws_event(socket: &mut common::Socket, expected: &str) -> Value {
+pub(super) async fn next_ws_event(socket: &mut common::Socket, expected: &str) -> Value {
     tokio::time::timeout(DEADLINE, async {
         loop {
             let msg = next(socket).await;
@@ -116,6 +116,45 @@ async fn native_tray_menu_actions_slices_and_driver_work_end_to_end() {
     assert_eq!(cmd, MiniPlayerCommand::Toggle);
     let _ = next_shell(&mut shell, |e| matches!(e, TrayShellEvent::HideMenu)).await;
 
+    fixture
+        .rpc(
+            &cookie,
+            "settings.desktop_patch",
+            json!({"disable_mini_player": true}),
+        )
+        .await;
+    assert!(!fixture.host.miniplayer().enabled());
+    assert!(
+        NativeMenuModel::from_store(fixture.host.app().store(), "9.1.0", now_epoch_ms())
+            .disable_mini_player
+    );
+    for method in [
+        "miniplayer.open",
+        "miniplayer.toggle",
+        "miniplayer.toggle_mode",
+    ] {
+        let err = fixture
+            .host
+            .app()
+            .dispatch(method, Value::Null)
+            .await
+            .unwrap_err();
+        assert_eq!(err.code, "mini_player_disabled");
+    }
+    act(NativeMenuAction::ToggleMiniPlayer);
+    fixture.host.miniplayer().open();
+    assert!(matches!(
+        mp_cmds.try_recv(),
+        Err(tokio::sync::broadcast::error::TryRecvError::Empty)
+    ));
+    fixture
+        .rpc(
+            &cookie,
+            "settings.desktop_patch",
+            json!({"disable_mini_player": false}),
+        )
+        .await;
+    assert!(fixture.host.miniplayer().enabled());
     fixture.host.miniplayer().set_open_state(true);
     assert_eq!(
         next_slice(&mut socket, MINIPLAYER_SLICE_KEY).await["open"],

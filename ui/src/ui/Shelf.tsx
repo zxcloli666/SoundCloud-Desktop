@@ -7,7 +7,10 @@ import {
   useRef,
   useState,
 } from 'react';
+import { nextVisibleFrame } from '../core/visibility';
+import { bindShelfWheel } from './chipStrip';
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
+import { sliceRange } from './sliceRange';
 import './Shelf.css';
 
 const DRAG_THRESHOLD = 6;
@@ -32,20 +35,6 @@ export type ShelfProps<T> = {
 };
 
 type WindowRange = { start: number; end: number };
-
-function computeRange(
-  scrollLeft: number,
-  viewport: number,
-  total: number,
-  stride: number,
-  overscan: number,
-): WindowRange {
-  if (total === 0 || stride <= 0) return { start: 0, end: 0 };
-  const start = Math.max(0, Math.floor(scrollLeft / stride) - overscan);
-  const visible = Math.ceil(Math.max(viewport, stride) / stride);
-  const end = Math.min(total, start + visible + overscan * 2);
-  return { start, end };
-}
 
 export function Shelf<T>({
   items,
@@ -86,64 +75,55 @@ export function Shelf<T>({
   const rangeRef = useRef(range);
   rangeRef.current = range;
 
-  const syncEdges = useCallback(() => {
-    const root = rootRef.current;
-    const el = trackRef.current;
-    if (!root || !el) return;
-    const prev = el.scrollLeft > 4;
-    const next = el.scrollWidth - el.clientWidth - el.scrollLeft > 4;
-    root.toggleAttribute('data-prev', prev);
-    root.toggleAttribute('data-next', next);
-  }, []);
-
-  const syncVirtual = useCallback(() => {
-    if (!virtualized) return;
-    const el = trackRef.current;
-    if (!el) return;
-    const next = computeRange(el.scrollLeft, el.clientWidth, total, stride, overscan);
-    if (rangeRef.current.start === next.start && rangeRef.current.end === next.end) return;
-    rangeRef.current = next;
-    setRange(next);
-  }, [virtualized, total, stride, overscan]);
+  const syncShelf = useCallback(
+    (scroll: boolean) => {
+      const root = rootRef.current;
+      const el = trackRef.current;
+      if (!root || !el) return;
+      const left = el.scrollLeft;
+      const width = el.clientWidth;
+      const remaining = el.scrollWidth - width - left;
+      root.toggleAttribute('data-prev', left > 4);
+      root.toggleAttribute('data-next', remaining > 4);
+      if (virtualized) {
+        const next = sliceRange(left, width, total, stride, overscan);
+        if (rangeRef.current.start !== next.start || rangeRef.current.end !== next.end) {
+          rangeRef.current = next;
+          setRange(next);
+        }
+      }
+      if (scroll && remaining < Math.max(420, width * 0.45)) onNearEndRef.current?.();
+    },
+    [virtualized, total, stride, overscan],
+  );
 
   useLayoutEffect(() => {
-    syncEdges();
-    syncVirtual();
-  }, [syncEdges, syncVirtual]);
+    void children;
+    syncShelf(false);
+  }, [syncShelf, children]);
 
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
-    let raf = 0;
+    const unbind = bindShelfWheel(el);
+    let raf: (() => void) | null = null;
     const onScroll = () => {
-      syncEdges();
-      if (virtualized) {
-        if (raf === 0) {
-          raf = requestAnimationFrame(() => {
-            raf = 0;
-            syncVirtual();
-          });
-        }
-      }
-      if (
-        onNearEndRef.current &&
-        el.scrollWidth - el.clientWidth - el.scrollLeft < Math.max(420, el.clientWidth * 0.45)
-      ) {
-        onNearEndRef.current();
-      }
+      if (!raf)
+        raf = nextVisibleFrame(() => {
+          raf = null;
+          syncShelf(true);
+        });
     };
-    const ro = new ResizeObserver(() => {
-      syncEdges();
-      syncVirtual();
-    });
+    const ro = new ResizeObserver(() => syncShelf(false));
     ro.observe(el);
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      unbind();
       ro.disconnect();
       el.removeEventListener('scroll', onScroll);
-      if (raf !== 0) cancelAnimationFrame(raf);
+      raf?.();
     };
-  }, [syncEdges, syncVirtual, virtualized]);
+  }, [syncShelf]);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -164,12 +144,6 @@ export function Shelf<T>({
     el.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
   }, [activeKey, virtualized, items, getKey, itemWidth, stride]);
 
-  useEffect(() => {
-    return () => {
-      document.body.style.removeProperty('user-select');
-    };
-  }, []);
-
   const page = (dir: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
@@ -181,7 +155,7 @@ export function Shelf<T>({
   };
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (!e.isPrimary || e.button !== 0) return;
     const el = trackRef.current;
     if (!el) return;
     dragRef.current = {
@@ -191,13 +165,16 @@ export function Shelf<T>({
       startX: e.clientX,
       startLeft: el.scrollLeft,
     };
-    document.body.style.userSelect = 'none';
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = trackRef.current;
     const drag = dragRef.current;
     if (!el || !drag.active || drag.pointerId !== e.pointerId) return;
+    if (!e.buttons) {
+      stopDrag(e.pointerId);
+      return;
+    }
     const dx = e.clientX - drag.startX;
     if (!drag.dragging && Math.abs(dx) > DRAG_THRESHOLD) {
       drag.dragging = true;
@@ -217,7 +194,6 @@ export function Shelf<T>({
     window.setTimeout(() => {
       drag.dragging = false;
     }, 0);
-    document.body.style.removeProperty('user-select');
   };
 
   const totalWidth = virtualized ? Math.max(0, total * stride - gap) : 0;
@@ -227,7 +203,6 @@ export function Shelf<T>({
       ref={rootRef}
       data-ui="shelf"
       className={['ui-shelf', className].filter(Boolean).join(' ')}
-      onPointerEnter={syncEdges}
     >
       <div
         ref={trackRef}
@@ -236,6 +211,7 @@ export function Shelf<T>({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={(e) => stopDrag(e.pointerId)}
+        onLostPointerCapture={(e) => stopDrag(e.pointerId)}
         onPointerCancel={(e) => stopDrag(e.pointerId)}
         onClickCapture={(e) => {
           if (dragRef.current.dragging) {

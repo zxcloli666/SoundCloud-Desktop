@@ -38,7 +38,7 @@ pub const TOOL_TARGETS: [&str; 37] = [
     "rooms.set_public",
 ];
 
-pub const EXTRA_TOOL_TARGETS: [&str; 24] = [
+pub const EXTRA_TOOL_TARGETS: [&str; 25] = [
     "library.action_history_clear",
     "library.action_history_refresh",
     "lyrics_align.start",
@@ -61,6 +61,7 @@ pub const EXTRA_TOOL_TARGETS: [&str; 24] = [
     "sound.select_effect",
     "sound.set_eq_enabled",
     "sound.set_fx",
+    "ui.home_refresh_station",
     "ui.discover_charts_play",
     "ui.discover_charts_window",
 ];

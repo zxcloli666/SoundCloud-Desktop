@@ -1635,5 +1635,33 @@
     "connecter apple",
     "connexion rapide",
     "dissocier compte"
+  ],
+  "settings.keepWebview": [
+    "garder en mémoire",
+    "conserver WebView",
+    "ouvrir rapidement",
+    "mémoire en arrière-plan",
+    "éviter le déchargement"
+  ],
+  "settings.miniPlayerEnabled": [
+    "activer le mini lecteur",
+    "désactiver le mini lecteur",
+    "lecteur flottant",
+    "lecteur réduit",
+    "petite fenêtre"
+  ],
+  "hotkeys.actions.dislike": [
+    "Je n’aime pas",
+    "raccourci dislike",
+    "pouce en bas",
+    "rejet du titre",
+    "touche dislike"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Ajouter à la playlist",
+    "raccourci playlist",
+    "enregistrer le titre",
+    "choisir une playlist",
+    "ajouter un morceau"
   ]
 }

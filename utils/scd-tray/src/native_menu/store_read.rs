@@ -27,6 +27,7 @@ pub fn is_menu_slice_key(key: &str) -> bool {
             | "ui.activity"
             | "tray.status"
             | "miniplayer.status"
+            | "settings.desktop"
             | "settings.core"
             | "palette.current"
             | "app_icon.state"
@@ -124,6 +125,10 @@ impl NativeMenuModel {
             star,
             quality,
             uq_allowed,
+            disable_mini_player: store
+                .get("settings.desktop")
+                .and_then(|s| s.value.get("disable_mini_player")?.as_bool())
+                .unwrap_or(false),
             mini_player_open,
             look,
             font,

@@ -189,6 +189,7 @@ export const tr: Messages = {
   homeExpand: 'Genişlet',
   homeCoverOpacity: 'Ana sayfadaki kapak',
   homeRefresh: 'Yenile',
+  homeRefreshError: 'Öneriler yenilenemedi',
   homeAllGenres: 'Tüm türler',
   homeGenres: 'Türler',
   homeAllLanguages: 'Tüm diller',

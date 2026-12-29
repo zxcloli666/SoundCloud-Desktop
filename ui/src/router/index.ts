@@ -2,6 +2,7 @@ export { Link, type LinkProps, NavLink, type NavLinkProps } from './Link';
 export {
   goBack,
   goForward,
+  isRouteActive,
   navigate,
   useCanGoBack,
   useCanGoForward,

@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { RoomArtworkChoiceView } from '../../core/gen/rpc';
 import { type MessageKey, useT } from '../../i18n';
@@ -40,6 +40,8 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
   const [draftAccent, setDraftAccent] = useState<number>(view?.current_accent ?? 0);
   const [brokenPreview, setBrokenPreview] = useState<string | null>(null);
 
+  const resetting = useRef(false);
+
   if (!view?.open) return null;
 
   const chosen = view.choices.find((c) => c.url === draftUrl) ?? null;
@@ -48,17 +50,11 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
   const changed =
     draftUrl !== null && (draftUrl !== view.current_url || draftAccent !== view.current_accent);
 
-  const apply = () => {
-    if (!draftUrl) return;
-    void rpc('ui.chat_room_cover_apply', {
-      cover: { url: draftUrl, accent: draftAccent },
-    }).catch(() => {});
+  const save = (cover: { url: string; accent: number } | null) => {
+    resetting.current = cover === null;
+    void rpc('ui.chat_room_cover_apply', { cover }).catch(() => {});
   };
-
-  const reset = () => {
-    void rpc('ui.chat_room_cover_apply', { cover: null }).catch(() => {});
-  };
-
+  const busy = view.saving !== null || view.wait_s > 0;
   return (
     <div data-ui="room-cover-picker" className="ch-rm-cp">
       <div className="ch-rm-cp__prev">
@@ -131,7 +127,10 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
                   role="radio"
                   aria-checked={selected}
                   title={item.label}
-                  onClick={() => setDraftUrl(item.url)}
+                  onClick={() => {
+                    resetting.current = false;
+                    setDraftUrl(item.url);
+                  }}
                   className={selected ? 'ch-rm-cp__tile is-on' : 'ch-rm-cp__tile'}
                   style={
                     selected ? { boxShadow: `0 0 0 2px ${accentColor(draftAccent)}` } : undefined
@@ -171,7 +170,10 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
               aria-checked={on}
               aria-label={t('chRmPerksCoverAccentN', { value: index + 1 })}
               disabled={draftUrl === null}
-              onClick={() => setDraftAccent(index)}
+              onClick={() => {
+                resetting.current = false;
+                setDraftAccent(index);
+              }}
               className={on ? 'ch-rm-cp__dot is-on' : 'ch-rm-cp__dot'}
               style={{
                 background: hex,
@@ -196,9 +198,13 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
           ) : view.error_code !== 'room_star_required' && view.error_code !== 'star_required' ? (
             <button
               type="button"
-              disabled={view.wait_s > 0}
               className="ch-rm-cp__pill"
-              onClick={apply}
+              disabled={busy || (!resetting.current && !draftUrl)}
+              onClick={() =>
+                resetting.current
+                  ? save(null)
+                  : draftUrl && save({ url: draftUrl, accent: draftAccent })
+              }
             >
               {view.wait_s > 0
                 ? t('chRmPerksCoverWait', { value: view.wait_s })
@@ -212,8 +218,8 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
         {view.star_state === 'star' && view.current_url && (
           <button
             type="button"
-            disabled={view.saving !== null}
-            onClick={reset}
+            disabled={busy}
+            onClick={() => save(null)}
             className="ch-rm-cp__reset"
           >
             {view.saving === 'reset' ? (
@@ -228,8 +234,8 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
         {view.star_state === 'star' ? (
           <button
             type="button"
-            disabled={!changed || view.saving !== null || view.wait_s > 0}
-            onClick={apply}
+            disabled={!changed || busy}
+            onClick={() => draftUrl && save({ url: draftUrl, accent: draftAccent })}
             className="ch-rm-cp__apply"
             style={{
               background: accentColor(draftAccent),

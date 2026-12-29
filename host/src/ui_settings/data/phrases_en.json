@@ -1708,5 +1708,33 @@
     "quick login",
     "connected accounts",
     "social login"
+  ],
+  "settings.keepWebview": [
+    "keep interface loaded",
+    "keep webview",
+    "restore faster",
+    "background memory",
+    "prevent unloading"
+  ],
+  "settings.miniPlayerEnabled": [
+    "enable mini player",
+    "disable mini player",
+    "floating player",
+    "tray player",
+    "mini window"
+  ],
+  "hotkeys.actions.dislike": [
+    "Dislike",
+    "dislike shortcut",
+    "thumbs down",
+    "skip disliked track",
+    "dislike hotkey"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Add to playlist",
+    "playlist shortcut",
+    "save current track",
+    "choose playlist",
+    "playlist hotkey"
   ]
 }

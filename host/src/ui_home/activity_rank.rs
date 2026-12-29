@@ -1,5 +1,5 @@
 use std::cmp::Reverse;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use sc_app::Store;
 use sc_library::ListKey;
@@ -8,13 +8,12 @@ use serde::Deserialize;
 use super::layout::{read_list, read_slice};
 use super::types::HomeActivityItem;
 use crate::ui_nick_styles::{NickStylesView, UI_NICK_STYLES_KEY};
-use crate::ui_tags::{UI_USER_TAGS_KEY, UserTagView, UserTagsView, normalize_user_id};
+use crate::ui_tags::{UserTagView, normalize_user_id};
 
 #[derive(Default)]
 pub(crate) struct ActivityRankContext {
     pub(crate) friends: HashSet<String>,
     pub(crate) nick_styles: HashSet<String>,
-    pub(crate) user_tags: HashMap<String, UserTagView>,
 }
 
 #[derive(Deserialize, Default)]
@@ -64,18 +63,9 @@ pub(crate) fn collect_rank_context(store: &Store) -> ActivityRankContext {
         .filter(|id| !id.is_empty())
         .collect();
 
-    let tags_view: UserTagsView = read_slice(store, UI_USER_TAGS_KEY);
-    let user_tags = tags_view
-        .tags
-        .into_iter()
-        .map(|(k, v)| (normalize_user_id(&k), v))
-        .filter(|(id, _)| !id.is_empty())
-        .collect();
-
     ActivityRankContext {
         friends,
         nick_styles,
-        user_tags,
     }
 }
 

@@ -82,7 +82,11 @@ pub fn measure_menu_height(model: &NativeMenuModel) -> f32 {
         };
         y += QUALITY_HEIGHT;
     }
-    y += SEP_HEIGHT + (ROW_HEIGHT + 2.0) * 2.0 + SEP_HEIGHT + ROW_HEIGHT + 8.0;
+    y += SEP_HEIGHT
+        + (ROW_HEIGHT + 2.0) * if model.disable_mini_player { 1.0 } else { 2.0 }
+        + SEP_HEIGHT
+        + ROW_HEIGHT
+        + 8.0;
     y.ceil()
 }
 
@@ -150,7 +154,9 @@ pub fn menu_focus_groups(model: &NativeMenuModel) -> Vec<FocusGroup> {
         groups.push(FocusGroup::Row(q));
     }
 
-    groups.push(FocusGroup::Single(LayerId::from("act-mini")));
+    if !model.disable_mini_player {
+        groups.push(FocusGroup::Single(LayerId::from("act-mini")));
+    }
     groups.push(FocusGroup::Single(LayerId::from("act-settings")));
     groups.push(FocusGroup::Single(LayerId::from("act-quit")));
     groups

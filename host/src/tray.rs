@@ -34,7 +34,19 @@ pub struct OpenPlaylistPickerArgs {
 }
 
 #[derive(Clone)]
-struct PlaylistPickerEvent(Event<OpenPlaylistPickerArgs>);
+pub(crate) struct PlaylistPickerEvent(Event<OpenPlaylistPickerArgs>, TrayHandle);
+
+impl PlaylistPickerEvent {
+    pub(crate) fn open(&self, urn: &str) {
+        let urn = urn.trim();
+        if !urn.is_empty() {
+            self.0.emit(&OpenPlaylistPickerArgs {
+                urn: urn.to_owned(),
+            });
+            self.1.show_window();
+        }
+    }
+}
 
 #[allow(clippy::too_many_arguments)]
 pub fn register(
@@ -51,11 +63,19 @@ pub fn register(
     let store = app.store().clone();
     let version = app.config().version.clone();
     let initial_menu = menu_state_of(&store, &version, &settings, &player, &library);
+    let left_click = |disabled| {
+        if disabled {
+            scd_tray::LeftClickAction::ShowWindow
+        } else {
+            scd_tray::LeftClickAction::MiniPlayer
+        }
+    };
     let initial_tooltip = tooltip_of(&initial_menu);
     let initial_close = map_close_action(desktop.get().close_action);
     let initial_icon = app_icon.state();
     let save_desktop = desktop.clone();
     let config = config
+        .with_left_click(left_click(initial_menu.disable_mini_player))
         .with_initial_menu(initial_menu.clone())
         .with_tooltip(initial_tooltip.clone())
         .with_close_preference(initial_close)
@@ -110,7 +130,7 @@ pub fn register(
     });
 
     let picker_event = app.event::<OpenPlaylistPickerArgs>(OPEN_PLAYLIST_PICKER_EVENT);
-    app.provide(PlaylistPickerEvent(picker_event));
+    app.provide(PlaylistPickerEvent(picker_event, handle.clone()));
     app.method("ui.open_playlist_picker", open_playlist_picker);
 
     let initial_dark = look_is_dark(&store);
@@ -135,6 +155,9 @@ pub fn register(
                     Err(RecvError::Lagged(_)) => {}
                 }
                 let next_menu = menu_state_of(&store, &version, &settings, &player, &library);
+                if next_menu.disable_mini_player != last_menu.disable_mini_player {
+                    follower.set_left_click(left_click(next_menu.disable_mini_player));
+                }
                 if next_menu != last_menu {
                     let next_tooltip = tooltip_of(&next_menu);
                     if next_tooltip != last_tooltip {
@@ -173,16 +196,7 @@ pub fn register(
 }
 
 pub(crate) fn trigger_playlist_picker(app: &App, urn: &str) {
-    let urn = urn.trim();
-    if urn.is_empty() {
-        return;
-    }
-    app.state::<PlaylistPickerEvent>()
-        .0
-        .emit(&OpenPlaylistPickerArgs {
-            urn: urn.to_owned(),
-        });
-    app.state::<TrayHandle>().show_window();
+    app.state::<PlaylistPickerEvent>().open(urn);
 }
 
 async fn open_playlist_picker(app: App, args: OpenPlaylistPickerArgs) -> Result<(), RpcError> {

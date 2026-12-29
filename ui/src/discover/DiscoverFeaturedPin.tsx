@@ -16,6 +16,7 @@ import {
   Skeleton,
   UserIcon,
 } from '../ui';
+import { useDiscoverPreview } from './useDiscoverPreview';
 
 export const FeaturedPin = memo(function FeaturedPin() {
   const t = useT();
@@ -26,19 +27,20 @@ export const FeaturedPin = memo(function FeaturedPin() {
     !activeUrn || n?.track !== activeUrn ? 0 : n.playing ? 2 : 1,
   );
 
+  const { onEnter, onLeave } = useDiscoverPreview(data?.loading ? null : activeUrn);
   const onAction = useCallback(() => {
     if (!item) return;
     if (item.kind === 'user') {
       navigate(`/user/${encodeURIComponent(item.urn)}`);
       return;
     }
-    void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {});
+    onLeave();
     if (playState > 0) {
       void rpc('player.toggle').catch(() => {});
       return;
     }
     void rpc('ui.discover_play_featured').catch(() => {});
-  }, [item, playState]);
+  }, [item, playState, onLeave]);
 
   if (data?.loading) {
     return (
@@ -83,20 +85,8 @@ export const FeaturedPin = memo(function FeaturedPin() {
       tabIndex={0}
       className="at-feat-pin"
       onClick={onAction}
-      onMouseEnter={
-        item.kind === 'track'
-          ? () =>
-              void rpc('ui.hover_track', { urn: item.urn, preview: true, hard: false }).catch(
-                () => {},
-              )
-          : undefined
-      }
-      onMouseLeave={
-        item.kind === 'track'
-          ? () =>
-              void rpc('ui.hover_track', { urn: null, preview: false, hard: false }).catch(() => {})
-          : undefined
-      }
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
       onContextMenu={
         item.kind === 'track'
           ? (e) => openTrackMenu(e, { urn: item.urn, surface: 'discover' })

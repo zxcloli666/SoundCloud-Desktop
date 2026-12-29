@@ -189,6 +189,7 @@ export const es: Messages = {
   homeExpand: 'Expandir',
   homeCoverOpacity: 'Portada en Inicio',
   homeRefresh: 'Actualizar',
+  homeRefreshError: 'No se pudieron actualizar las recomendaciones',
   homeAllGenres: 'Todos los géneros',
   homeGenres: 'Géneros',
   homeAllLanguages: 'Todos los idiomas',

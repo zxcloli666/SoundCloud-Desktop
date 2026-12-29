@@ -116,6 +116,8 @@ export const settingsCoreEn = {
   stLayoutHome: 'Home',
   stLayoutPlayer: 'Player',
   stLayoutDeck: 'Home',
+  stMiniEnabled: 'Allow opening the mini player',
+  stMiniEnabledDesc: 'When off, clicking the tray icon opens the main window.',
   stMiniPlayer: 'Mini player',
   stMiniOpacity: 'Background opacity',
   stMiniSolid: 'Solid, no frame',

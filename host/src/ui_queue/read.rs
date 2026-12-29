@@ -9,8 +9,6 @@ use serde_json::Value;
 
 use crate::ui_home::display::read_rating;
 
-const LOCAL_PREFIX: &str = "local:track:";
-
 pub(crate) struct RawQueue {
     pub tracks: Vec<String>,
     pub index: Option<usize>,
@@ -166,7 +164,7 @@ pub(crate) fn read_reaction_flags(store: &Store, urn: &str) -> (bool, bool) {
 }
 
 pub(crate) fn row_meta(store: &Store, urn: &str, track: Option<&Track>) -> RowMeta {
-    let local = urn.starts_with(LOCAL_PREFIX);
+    let local = sc_local::is_local_urn(urn);
     let rating = if local { None } else { read_rating(store, urn) };
     let (liked, superliked) = if local {
         (false, false)

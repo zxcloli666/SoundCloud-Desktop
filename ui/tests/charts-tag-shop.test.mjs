@@ -147,6 +147,20 @@ test('all 7 special tag styles render distinct pills and CSS has no forbidden pr
   }
 });
 
+test('tag gradients fall back for unknown styles and malformed stored colors', async () => {
+  const { resolveTagGradientColors, DEFAULT_TAG_COLORS } =
+    await vite.ssrLoadModule('/src/tags/tagStyles.ts');
+  for (const gradient of [
+    'constructor',
+    '__proto__',
+    'custom:red,blue',
+    'custom:#112233,#445566,#778899',
+  ]) {
+    assert.deepEqual(resolveTagGradientColors(gradient), DEFAULT_TAG_COLORS);
+  }
+  assert.deepEqual(resolveTagGradientColors('custom: #112233, #ABCDEF '), ['#112233', '#ABCDEF']);
+});
+
 test('tag shop catalog defaults to legendary first, splits exclusives above regular, and filters cleanly', async () => {
   const { DEFAULT_CATALOG_PREFS, filterAndSortSkus, partitionCatalog, countByRarity } =
     await vite.ssrLoadModule('/src/star/tags-shop/catalogLogic.ts');

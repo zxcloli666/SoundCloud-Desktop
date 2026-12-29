@@ -8,6 +8,17 @@ use tokio::sync::broadcast::error::RecvError;
 use crate::actions::{self, MediaAction};
 use crate::miniplayer::MiniPlayerHandle;
 
+fn bindings(desktop: &DesktopSettingsHandle) -> (bool, scd_hotkeys::GlobalHotkeys) {
+    let current = desktop.get();
+    let mut keys = current.global_hotkeys;
+    if current.disable_mini_player {
+        keys.mini_player_toggle.clear();
+        keys.mini_player_mode.clear();
+        keys.mini_player_click_through.clear();
+    }
+    (current.global_hotkeys_enabled, keys)
+}
+
 pub fn register(
     app: &mut Builder,
     config: HotkeysConfig,
@@ -18,7 +29,16 @@ pub fn register(
 ) -> HotkeysHandle {
     let runtime = app.runtime().clone();
     let mp = miniplayer.clone();
+    let picker = app.state::<crate::tray::PlaylistPickerEvent>().cloned();
     let handle = scd_hotkeys::register(app, config, move |action| match action {
+        HotkeyAction::AddToPlaylist => {
+            if let Some(picker) = &picker
+                && let Some(track) = player.current()
+                && !sc_local::is_local_urn(&track.urn)
+            {
+                picker.open(&track.urn);
+            }
+        }
         HotkeyAction::MiniPlayerToggle => mp.toggle(),
         HotkeyAction::MiniPlayerMode => {
             let _ = mp.toggle_mode();
@@ -35,8 +55,7 @@ pub fn register(
         }
     });
     miniplayer.bind_hotkeys(handle.clone());
-    let current = desktop.get();
-    let mut last = (current.global_hotkeys_enabled, current.global_hotkeys);
+    let mut last = bindings(&desktop);
     handle.apply(last.0, &last.1);
 
     let mut bus = app.store().bus().subscribe();
@@ -49,8 +68,7 @@ pub fn register(
                 Err(RecvError::Closed) => return,
                 Ok(Change::Slice(_)) | Err(RecvError::Lagged(_)) => {}
             }
-            let settings = desktop.get();
-            let next = (settings.global_hotkeys_enabled, settings.global_hotkeys);
+            let next = bindings(&desktop);
             if next != last {
                 follower.apply(next.0, &next.1);
                 last = next;
@@ -69,9 +87,11 @@ fn map_action(action: HotkeyAction) -> Option<MediaAction> {
         HotkeyAction::VolumeDown => Some(MediaAction::VolumeDown),
         HotkeyAction::Mute => Some(MediaAction::Mute),
         HotkeyAction::Like => Some(MediaAction::Like),
+        HotkeyAction::Dislike => Some(MediaAction::Dislike),
         HotkeyAction::SeekForward => Some(MediaAction::SeekForward),
         HotkeyAction::SeekBack => Some(MediaAction::SeekBack),
-        HotkeyAction::MiniPlayerToggle
+        HotkeyAction::AddToPlaylist
+        | HotkeyAction::MiniPlayerToggle
         | HotkeyAction::MiniPlayerMode
         | HotkeyAction::MiniPlayerClickThrough => None,
     }

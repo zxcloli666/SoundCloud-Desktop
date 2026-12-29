@@ -99,24 +99,25 @@ pub(crate) fn draw_actions_section(
     separator(ctx, "sep-actions", 14.0, y + 6.0, width - 28.0);
     y += SEP_HEIGHT;
 
-    let mini_lbl = t(model.lang, "tray.mini");
-    menu_row(
-        ctx,
-        MenuRowSpec {
-            id: "act-mini",
-            rect: Rect::new(6.0, y, width - 12.0, ROW_HEIGHT),
-            icon: Some(UiIcon::MiniPlayer),
-            icon_tint: None,
-            label: &mini_lbl,
-            value: None,
-            dot: model.mini_player_open.then_some(ctx.tokens.accent),
-            checked: Some(model.mini_player_open),
-            force_hover: hover_mini_demo,
-            a11y_name: &mini_lbl,
-        },
-    );
-    y += ROW_HEIGHT + 2.0;
-
+    if !model.disable_mini_player {
+        let mini_lbl = t(model.lang, "tray.mini");
+        menu_row(
+            ctx,
+            MenuRowSpec {
+                id: "act-mini",
+                rect: Rect::new(6.0, y, width - 12.0, ROW_HEIGHT),
+                icon: Some(UiIcon::MiniPlayer),
+                icon_tint: None,
+                label: &mini_lbl,
+                value: None,
+                dot: model.mini_player_open.then_some(ctx.tokens.accent),
+                checked: Some(model.mini_player_open),
+                force_hover: hover_mini_demo,
+                a11y_name: &mini_lbl,
+            },
+        );
+        y += ROW_HEIGHT + 2.0;
+    }
     let settings_lbl = t(model.lang, "tray.settings");
     menu_row(
         ctx,

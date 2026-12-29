@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use sc_chat::{Millis, RoomImages};
-use sc_library::ListKey;
+use sc_library::{Library, ListKey};
 use sc_model::Track;
 
 use super::types::RoomCoverSaving;
@@ -23,6 +23,7 @@ pub(crate) struct RoomLocalState {
     pub images_busy: bool,
     pub mute_started: Option<(Millis, Millis)>,
     pub cover_open: bool,
+    pub cover_epoch: u64,
     pub cover_keys: HashSet<ListKey>,
     pub cover_saving: Option<RoomCoverSaving>,
     pub cover_error: Option<String>,
@@ -35,4 +36,16 @@ pub(crate) struct RoomLocalState {
     pub suggest_wait_until: Option<Millis>,
     pub queuing_urns: HashSet<String>,
     pub last_room_code: Option<String>,
+}
+
+impl RoomLocalState {
+    pub fn close_cover(&mut self, library: &Library) {
+        self.cover_open = false;
+        self.cover_epoch = self.cover_epoch.wrapping_add(1);
+        self.cover_saving = None;
+        self.cover_error = None;
+        for key in self.cover_keys.drain() {
+            library.close(&key);
+        }
+    }
 }

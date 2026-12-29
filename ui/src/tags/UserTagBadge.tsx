@@ -1,8 +1,8 @@
 import { type CSSProperties, memo, type ReactNode, useEffect } from 'react';
-import { rpc, startVisibleInterval, useSlice } from '../core';
+import { isPageVisible, rpc, startVisibleInterval, useSlice } from '../core';
 import type { UserTagView } from '../core/gen/rpc';
 import { CrownIcon, SparklesIcon } from '../ui';
-import { resolveTagGradientColors } from './tagStyles';
+import { tagPalette } from './tagStyles';
 import './tags.css';
 
 const TAG_REFRESH_MS = 90_000;
@@ -31,7 +31,7 @@ function queueFetch(id: string) {
     batchTimer = null;
     const urns = Array.from(pendingBatch);
     pendingBatch.clear();
-    dispatchBatches(urns);
+    if (isPageVisible()) dispatchBatches(urns.filter((id) => watchedCounts.has(id)));
   }, BATCH_DELAY_MS);
 }
 
@@ -197,24 +197,27 @@ export const CustomTagPill = memo(function CustomTagPill({
   compact?: boolean;
 }) {
   const iconSize = compact ? 9 : 11;
-  const special = style ? SPECIAL_TAG_STYLES[style] : undefined;
+  const special =
+    style && Object.hasOwn(SPECIAL_TAG_STYLES, style) ? SPECIAL_TAG_STYLES[style] : undefined;
   if (special) {
     return (
       <span
         className={`sc-tag ${special.className}${compact ? ' is-compact' : ''}`}
         data-ui="user-tag"
+        title={label}
       >
         {special.renderIcon(iconSize)}
         <span>{label}</span>
       </span>
     );
   }
-  const [c1, c2] = resolveTagGradientColors(gradient);
+
   return (
     <span
       className={compact ? 'sc-tag is-compact' : 'sc-tag'}
       data-ui="user-tag"
-      style={{ '--tag-c1': c1, '--tag-c2': c2 } as CSSProperties}
+      title={label}
+      style={tagPalette(gradient) as CSSProperties}
     >
       <span>{label}</span>
     </span>
