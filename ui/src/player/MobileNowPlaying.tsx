@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { rpc, useBackHandler, useSlice } from '../core';
-import type { PlayerTrackView, QueueListItem, QueueListView } from '../core/gen/rpc';
+import type { PlayerTrackView } from '../core/gen/rpc';
 import { DeckSeek } from '../home/DeckControls';
 import { DeckScene } from '../home/scene/DeckScene';
 import { useT } from '../i18n';
@@ -28,6 +28,8 @@ import {
 import { DownloadBtn } from './PlayerDownload';
 import { AddToPlaylistBtn, DislikeBtn, LikeBtn } from './PlayerReactions';
 import { PlayPauseBtn, RepeatBtn, ShuffleBtn } from './PlayerTransport';
+import { artSettleStyles, useArtworkSettle } from './useArtworkSettle';
+import { useQueueNeighborCovers } from './useQueueNeighborCovers';
 import '../home/DeckCenter.css';
 import './MobileNowPlaying.css';
 
@@ -45,30 +47,32 @@ function sameTrackView(a: PlayerTrackView | undefined, b: PlayerTrackView | unde
   );
 }
 
-function isTrackItem(item: QueueListItem): item is Extract<QueueListItem, { kind: 'track' }> {
-  return item.kind === 'track';
-}
-
-function neighborCover(
-  list: QueueListView | undefined,
-  urn: string | null,
-  delta: number,
-): string | null {
-  if (!list || !urn) return null;
-  const tracks = list.items.filter(isTrackItem);
-  const current = tracks.findIndex((item) => item.urn === urn && item.tone === 'now');
-  const index = current >= 0 ? current : tracks.findIndex((item) => item.urn === urn);
-  if (index < 0) return null;
-  const target = tracks[index + delta];
-  return target?.cover_raw ?? null;
-}
-
 function portalRoot(): HTMLElement {
   return document.getElementById('portal-root') ?? document.body;
 }
 
 const DISMISS_DRAG_PX = 96;
 const STEP_DRAG_PX = 58;
+
+const ArtImage = memo(function ArtImage({ cover }: { cover: string | null }) {
+  return cover ? (
+    <SafeImg
+      src={cover}
+      alt=""
+      decoding="async"
+      draggable={false}
+      fallback={
+        <span className="mnp-art-fb" aria-hidden="true">
+          <MusicNoteIcon size={64} />
+        </span>
+      }
+    />
+  ) : (
+    <span className="mnp-art-fb" aria-hidden="true">
+      <MusicNoteIcon size={64} />
+    </span>
+  );
+});
 
 export type MobilePullState = 'idle' | 'dragging' | 'closing';
 
@@ -90,27 +94,33 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const view = useSlice('ui.player_track', (v) => v, sameTrackView);
   const urn = view?.urn ?? null;
   const cover = imageProxyUrl(view?.cover_raw, 't500x500');
-  const nextCoverRaw = useSlice('ui.queue_list', (list) => neighborCover(list, urn, 1));
-  const prevFromQueue = useSlice('ui.queue_list', (list) => neighborCover(list, urn, -1));
-  const prevFromHead = useSlice('ui.queue_head', (head) => head?.prev_cover_raw ?? null);
-  const prevCoverRaw = prevFromQueue ?? prevFromHead;
-  const [drag, setDrag] = useState({ x: 0, y: 0 });
+  const backgroundCover = imageProxyUrl(view?.cover_raw, 't200x200');
+  const { next: nextCoverRaw, prev: prevCoverRaw } = useQueueNeighborCovers();
+  const [swipe, setSwipe] = useState<'next' | 'prev' | null>(null);
   const [dragging, setDragging] = useState(false);
   const [rendered, setRendered] = useState(open);
   const [closing, setClosing] = useState(false);
   const [opening, setOpening] = useState(open);
   const [background, setBackground] = useState<{ current: string | null; previous: string | null }>(
-    () => ({ current: cover, previous: null }),
+    () => ({ current: backgroundCover, previous: null }),
   );
+  const { settle: artSettle, startSettle, clearSettle } = useArtworkSettle(urn);
   const bgTimerRef = useRef<number | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
     startY: number;
     axis: 'x' | 'y' | null;
+    x: number;
+    y: number;
   } | null>(null);
-  const artStepRef = useRef<-1 | 0 | 1>(0);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const artStageRef = useRef<HTMLDivElement | null>(null);
+  const currentArtRef = useRef<HTMLDivElement | null>(null);
+  const adjacentArtRef = useRef<HTMLDivElement | null>(null);
+  const swipeRef = useRef<'next' | 'prev' | null>(null);
+  const dragXRef = useRef(0);
+  const stageWidthRef = useRef(0);
   const closeTimerRef = useRef<number | null>(null);
   const openTimerRef = useRef<number | null>(null);
   const prevOpenRef = useRef(false);
@@ -120,6 +130,18 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const prevPathRef = useRef(pathname);
+
+  const resetDragStyles = useCallback(() => {
+    dragXRef.current = 0;
+    swipeRef.current = null;
+    rootRef.current?.style.removeProperty('transform');
+    artStageRef.current?.style.removeProperty('transform');
+    for (const el of [currentArtRef.current, adjacentArtRef.current]) {
+      if (!el) continue;
+      el.style.removeProperty('transform');
+      el.style.removeProperty('opacity');
+    }
+  }, []);
 
   const stopOpeningAnimation = useCallback(() => {
     if (openTimerRef.current !== null) {
@@ -137,7 +159,8 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     }
     setOpening(false);
     setDragging(false);
-    setDrag({ x: 0, y: 0 });
+    setSwipe(null);
+    resetDragStyles();
     dragRef.current = null;
     setClosing(true);
     closeTimerRef.current = window.setTimeout(() => {
@@ -146,7 +169,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
       setClosing(false);
       onCloseRef.current();
     }, 300);
-  }, []);
+  }, [resetDragStyles]);
 
   useBackHandler(open, beginClose);
 
@@ -187,8 +210,9 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
       }
       setRendered(true);
       setClosing(false);
-      setDrag({ x: 0, y: 0 });
+      setSwipe(null);
       setDragging(false);
+      resetDragStyles();
       dragRef.current = null;
       if (!wasOpen) {
         if (wasPullingRef.current) {
@@ -227,7 +251,8 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     }
     if (closeTimerRef.current !== null) return;
     setDragging(false);
-    setDrag({ x: 0, y: 0 });
+    setSwipe(null);
+    resetDragStyles();
     dragRef.current = null;
     setClosing(true);
     closeTimerRef.current = window.setTimeout(() => {
@@ -235,7 +260,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
       setRendered(false);
       setClosing(false);
     }, 300);
-  }, [open, rendered, urn, pullState, stopOpeningAnimation]);
+  }, [open, rendered, urn, pullState, stopOpeningAnimation, resetDragStyles]);
 
   useEffect(
     () => () => {
@@ -248,8 +273,8 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
 
   useEffect(() => {
     setBackground((prev) => {
-      if (prev.current === cover) return prev;
-      return { current: cover, previous: prev.current };
+      if (prev.current === backgroundCover) return prev;
+      return { current: backgroundCover, previous: prev.current };
     });
     if (bgTimerRef.current !== null) {
       window.clearTimeout(bgTimerRef.current);
@@ -258,14 +283,26 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     bgTimerRef.current = window.setTimeout(() => {
       bgTimerRef.current = null;
       setBackground((prev) => (prev.previous ? { ...prev, previous: null } : prev));
-    }, 560);
-  }, [cover]);
+    }, 460);
+  }, [backgroundCover]);
 
   useEffect(() => {
-    setDrag({ x: 0, y: 0 });
     setDragging(false);
+    setSwipe(null);
+    resetDragStyles();
     dragRef.current = null;
-  }, [urn]);
+  }, [urn, resetDragStyles]);
+
+  useEffect(() => {
+    if (!open) return;
+    for (const raw of [nextCoverRaw, prevCoverRaw]) {
+      const url = imageProxyUrl(raw, 't500x500');
+      if (!url) continue;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+    }
+  }, [open, nextCoverRaw, prevCoverRaw]);
 
   useEffect(() => {
     if (!open) return;
@@ -291,6 +328,23 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     }
   }, [open, pathname, beginClose]);
 
+  const applyHorizontalDrag = (dx: number) => {
+    dragXRef.current = dx;
+    const width = stageWidthRef.current || 1;
+    const ratio = Math.min(1, Math.abs(dx) / width);
+    if (artStageRef.current) {
+      artStageRef.current.style.transform = `translate3d(${dx}px, 0, 0)`;
+    }
+    if (currentArtRef.current) {
+      currentArtRef.current.style.transform = `scale(${1 - 0.18 * ratio})`;
+      currentArtRef.current.style.opacity = String(1 - 0.12 * ratio);
+    }
+    if (adjacentArtRef.current) {
+      adjacentArtRef.current.style.transform = `scale(${0.68 + 0.32 * ratio})`;
+      adjacentArtRef.current.style.opacity = String(Math.min(1, ratio * 1.35));
+    }
+  };
+
   const onPanelDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const target = event.target;
@@ -300,11 +354,14 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     ) {
       return;
     }
+    stageWidthRef.current = artStageRef.current?.getBoundingClientRect().width ?? 0;
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       axis: null,
+      x: 0,
+      y: 0,
     };
   };
 
@@ -318,10 +375,21 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
       cur.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       event.currentTarget.setPointerCapture?.(event.pointerId);
       stopOpeningAnimation();
+      clearSettle();
       setDragging(true);
     }
-    if (cur.axis === 'x') setDrag({ x: dx, y: 0 });
-    else setDrag({ x: 0, y: Math.max(0, dy) });
+    cur.x = dx;
+    cur.y = dy;
+    if (cur.axis === 'x') {
+      const dir = dx < 0 ? 'next' : 'prev';
+      if (swipeRef.current !== dir) {
+        swipeRef.current = dir;
+        setSwipe(dir);
+      }
+      applyHorizontalDrag(dx);
+    } else if (rootRef.current) {
+      rootRef.current.style.transform = `translate3d(0, ${Math.max(0, dy)}px, 0)`;
+    }
   };
 
   const finishPanelDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -332,26 +400,39 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     const dy = event.clientY - cur.startY;
     if (cur.axis === 'x') {
       if (Math.abs(dx) >= STEP_DRAG_PX) {
-        artStepRef.current = dx < 0 ? 1 : -1;
+        const dir = dx < 0 ? 'next' : 'prev';
+        const width =
+          stageWidthRef.current || artStageRef.current?.getBoundingClientRect().width || 280;
+        const ratio = Math.min(1, Math.abs(dx) / width);
+        const incomingRaw = dir === 'next' ? nextCoverRaw : prevCoverRaw;
+        startSettle({
+          swipe: dir,
+          dx,
+          width,
+          ratio,
+          outgoingCover: cover,
+          incomingCover: imageProxyUrl(incomingRaw, 't500x500'),
+          outgoingUrn: urn,
+        });
         setDragging(false);
-        setDrag({ x: dx, y: 0 });
-        void rpc(dx < 0 ? 'player.next' : 'player.prev')
-          .catch(() => {})
-          .finally(() => {
-            window.setTimeout(() => setDrag({ x: 0, y: 0 }), 240);
-          });
+        setSwipe(null);
+        resetDragStyles();
+        void rpc(dir === 'next' ? 'player.next' : 'player.prev').catch(() => {});
         return;
       }
       setDragging(false);
-      setDrag({ x: 0, y: 0 });
+      setSwipe(null);
+      resetDragStyles();
       return;
     }
     if (cur.axis === 'y' && dy >= DISMISS_DRAG_PX) {
+      resetDragStyles();
       beginClose();
       return;
     }
     setDragging(false);
-    setDrag({ x: 0, y: 0 });
+    setSwipe(null);
+    resetDragStyles();
   };
 
   const cancelPanelDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -359,7 +440,8 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     if (!cur || cur.pointerId !== event.pointerId) return;
     dragRef.current = null;
     setDragging(false);
-    setDrag({ x: 0, y: 0 });
+    setSwipe(null);
+    resetDragStyles();
   };
 
   const openQueue =
@@ -379,7 +461,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
 
   const title = view?.title || t('nothingPlaying');
   const artist = view?.artist ?? '';
-  const adjacentRaw = drag.x < 0 ? nextCoverRaw : drag.x > 0 ? prevCoverRaw : null;
+  const adjacentRaw = swipe === 'next' ? nextCoverRaw : swipe === 'prev' ? prevCoverRaw : null;
   const adjacentCover = imageProxyUrl(adjacentRaw, 't500x500');
   const trackTo = view?.is_local ? '/offline' : urn ? `/track/${encodeURIComponent(urn)}` : null;
   const artistTo = view?.primary_artist_id
@@ -387,21 +469,24 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     : view?.user_urn
       ? `/user/${encodeURIComponent(view.user_urn)}`
       : null;
-  const artEnter =
-    artStepRef.current > 0
-      ? 'mnp-art-enter-next'
-      : artStepRef.current < 0
-        ? 'mnp-art-enter-prev'
-        : '';
-  const stageWidth = artStageRef.current?.getBoundingClientRect().width ?? 0;
-  const dragRatio = drag.x !== 0 && stageWidth > 0 ? Math.min(1, Math.abs(drag.x) / stageWidth) : 0;
+  const renderX = dragging ? dragXRef.current : 0;
+  const stageWidth = stageWidthRef.current;
+  const dragRatio =
+    renderX !== 0 && stageWidth > 0 ? Math.min(1, Math.abs(renderX) / stageWidth) : 0;
   const currentScale = 1 - 0.18 * dragRatio;
   const currentOpacity = 1 - 0.12 * dragRatio;
   const adjacentScale = 0.68 + 0.32 * dragRatio;
   const adjacentOpacity = Math.min(1, dragRatio * 1.35);
+  const {
+    outTransform: settleOutTransform,
+    outOpacity: settleOutOpacity,
+    inTransform: settleInTransform,
+    inOpacity: settleInOpacity,
+  } = artSettleStyles(artSettle);
 
   return createPortal(
     <div
+      ref={rootRef}
       data-ui="mobile-now-playing"
       data-dragging={dragging ? '' : undefined}
       className={
@@ -422,9 +507,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
           ? { transform: `translate3d(0, calc(100% - ${pullDistance}px), 0)` }
           : closing || pullClosing
             ? { transform: 'translate3d(0, 100%, 0)' }
-            : drag.y !== 0
-              ? { transform: `translate3d(0, ${drag.y}px, 0)` }
-              : undefined
+            : undefined
       }
       role="dialog"
       aria-modal="true"
@@ -484,40 +567,33 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
             <DeckScene />
             <div
               ref={artStageRef}
-              className="mnp-art-stage"
-              style={drag.x !== 0 ? { transform: `translate3d(${drag.x}px, 0, 0)` } : undefined}
+              className={artSettle ? 'mnp-art-stage is-settling' : 'mnp-art-stage'}
+              style={
+                !artSettle && renderX !== 0
+                  ? { transform: `translate3d(${renderX}px, 0, 0)` }
+                  : undefined
+              }
             >
               <div
                 key={`${urn ?? 'none'}:${cover ?? ''}`}
-                className={artEnter ? `mnp-art-frame ${artEnter}` : 'mnp-art-frame'}
+                ref={currentArtRef}
+                className="mnp-art-frame"
                 style={
-                  drag.x !== 0
-                    ? { transform: `scale(${currentScale})`, opacity: currentOpacity }
-                    : undefined
+                  artSettle
+                    ? { visibility: 'hidden' }
+                    : renderX !== 0
+                      ? { transform: `scale(${currentScale})`, opacity: currentOpacity }
+                      : undefined
                 }
               >
-                {cover ? (
-                  <SafeImg
-                    src={cover}
-                    alt=""
-                    decoding="async"
-                    draggable={false}
-                    fallback={
-                      <span className="mnp-art-fb" aria-hidden="true">
-                        <MusicNoteIcon size={64} />
-                      </span>
-                    }
-                  />
-                ) : (
-                  <span className="mnp-art-fb" aria-hidden="true">
-                    <MusicNoteIcon size={64} />
-                  </span>
-                )}
+                <ArtImage cover={cover} />
               </div>
-              {adjacentCover && (
+              {!artSettle && adjacentCover && (
                 <div
+                  key="mnp-art-adjacent"
+                  ref={adjacentArtRef}
                   className={
-                    drag.x < 0
+                    swipe === 'next'
                       ? 'mnp-art-frame mnp-art-adjacent is-next'
                       : 'mnp-art-frame mnp-art-adjacent is-prev'
                   }
@@ -526,18 +602,26 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
                     opacity: adjacentOpacity,
                   }}
                 >
-                  <SafeImg
-                    src={adjacentCover}
-                    alt=""
-                    decoding="async"
-                    draggable={false}
-                    fallback={
-                      <span className="mnp-art-fb" aria-hidden="true">
-                        <MusicNoteIcon size={64} />
-                      </span>
-                    }
-                  />
+                  <ArtImage cover={adjacentCover} />
                 </div>
+              )}
+              {artSettle && (
+                <>
+                  <div
+                    key="mnp-art-settle-out"
+                    className="mnp-art-frame mnp-art-settle-frame"
+                    style={{ transform: settleOutTransform, opacity: settleOutOpacity }}
+                  >
+                    <ArtImage cover={artSettle.outgoingCover} />
+                  </div>
+                  <div
+                    key="mnp-art-settle-in"
+                    className="mnp-art-frame mnp-art-settle-frame"
+                    style={{ transform: settleInTransform, opacity: settleInOpacity }}
+                  >
+                    <ArtImage cover={artSettle.incomingCover} />
+                  </div>
+                </>
               )}
             </div>
           </div>

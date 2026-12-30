@@ -11,7 +11,6 @@ import { useLayoutContextMenu } from './LayoutContextMenu';
 import { MobileNowPlaying, type MobilePullState } from './MobileNowPlaying';
 import { MobilePlayerBar } from './MobilePlayerBar';
 import { OPEN_MOBILE_PLAYER_EVENT } from './mobileOpen';
-import { NowPlayingGlow } from './NowPlayingGlow';
 import { DockLoadRing } from './PlayerLoad';
 import { usePlayerDockHeight, usePlayerDockStatus } from './usePlayerDock';
 
@@ -125,8 +124,6 @@ export const MobileNowPlayingDock = memo(function MobileNowPlayingDock({
         data-empty={!hasTrack ? 'true' : undefined}
         data-home-hidden={hasTrack && homeHidden ? 'true' : undefined}
       >
-        <NowPlayingGlow />
-
         <div
           ref={dockRef}
           className="npb-dock"

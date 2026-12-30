@@ -7,6 +7,28 @@ import { Seek } from '../ui';
 import './DeckControls.css';
 
 const DECK_BARS = 84;
+const WAVEFORM_CACHE_MAX = 64;
+const waveformCache = new Map<string, number[]>();
+
+function cacheWaveform(urn: string, bars: number[]) {
+  waveformCache.set(urn, bars);
+  if (waveformCache.size > WAVEFORM_CACHE_MAX) {
+    const oldest = waveformCache.keys().next().value;
+    if (oldest) waveformCache.delete(oldest);
+  }
+}
+
+function paintWaveform(container: HTMLDivElement | null, bars: ReadonlyArray<number>) {
+  if (!container) return;
+  const nodes = container.querySelectorAll<HTMLElement>('.ui-seek__bar');
+  const len = Math.min(nodes.length, bars.length);
+  for (let i = 0; i < len; i += 1) {
+    const h = bars[i] ?? 0.14;
+    const pct = Math.max(12, Math.min(100, Math.round(h * 100)));
+    const node = nodes[i];
+    if (node) node.style.height = `${pct}%`;
+  }
+}
 
 type SeekTrack = {
   urn: string | null;
@@ -77,21 +99,19 @@ export const DeckSeek = memo(function DeckSeek() {
   useEffect(() => {
     const urn = track.urn;
     if (!visible || !urn || track.isLocal || loadedUrnRef.current === urn) return;
+    const cached = waveformCache.get(urn);
+    if (cached) {
+      loadedUrnRef.current = urn;
+      paintWaveform(barsRef.current, cached);
+      return;
+    }
     let alive = true;
     void rpc('waveform.bars', { urn, count: DECK_BARS })
       .then((res) => {
         if (!alive || !res || res.bars.length === 0) return;
         loadedUrnRef.current = urn;
-        const container = barsRef.current;
-        if (!container) return;
-        const nodes = container.querySelectorAll<HTMLElement>('.ui-seek__bar');
-        const len = Math.min(nodes.length, res.bars.length);
-        for (let i = 0; i < len; i += 1) {
-          const h = res.bars[i] ?? 0.14;
-          const pct = Math.max(12, Math.min(100, Math.round(h * 100)));
-          const node = nodes[i];
-          if (node) node.style.height = `${pct}%`;
-        }
+        cacheWaveform(urn, res.bars);
+        paintWaveform(barsRef.current, res.bars);
       })
       .catch(() => {});
     return () => {

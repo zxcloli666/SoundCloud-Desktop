@@ -108,12 +108,15 @@ impl QueueController {
             guard.last_head = head.clone();
             head
         });
-        let built = build::build_list(store, player, guard.played_open);
-        let list_next = (built != guard.last_list).then(|| {
-            guard.last_list = built.clone();
-            built
-        });
-        let _ = (force_list, open);
+        let list_next = if open || force_list {
+            let built = build::build_list(store, player, guard.played_open);
+            (built != guard.last_list).then(|| {
+                guard.last_list = built.clone();
+                built
+            })
+        } else {
+            None
+        };
         let Some(slices) = guard.slices.clone() else {
             return;
         };

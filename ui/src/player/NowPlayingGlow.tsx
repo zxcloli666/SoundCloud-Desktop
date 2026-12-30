@@ -6,7 +6,7 @@ import { imageProxyUrl, useReducedMotion } from '../ui';
 function sameAmbient(a: AmbientSceneView | undefined, b: AmbientSceneView | undefined): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
-  return a.live === b.live && a.cover_raw === b.cover_raw;
+  return a.live === b.live && (!a.live || a.cover_raw === b.cover_raw);
 }
 
 export const NowPlayingGlow = memo(function NowPlayingGlow() {

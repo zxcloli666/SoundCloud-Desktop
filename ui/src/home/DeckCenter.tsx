@@ -8,10 +8,11 @@ import {
   useState,
 } from 'react';
 import { rpc, useMobileUi, useSlice } from '../core';
-import type { QueueListItem, QueueListView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { requestOpenMobilePlayer } from '../player/mobileOpen';
 import { PlayerZone } from '../player/PlayerZones';
+import { artSettleStyles, useArtworkSettle } from '../player/useArtworkSettle';
+import { useQueueNeighborCovers } from '../player/useQueueNeighborCovers';
 import { navigate } from '../router';
 import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, SafeImg } from '../ui';
 import { IMAGE_FALLBACK_UPSTREAM } from '../ui/media';
@@ -40,23 +41,6 @@ function sameHeading(a: HeadingInfo, b: HeadingInfo): boolean {
 
 function sameCover(a: CoverInfo, b: CoverInfo): boolean {
   return a.urn === b.urn && a.title === b.title && a.coverRaw === b.coverRaw;
-}
-
-function isTrackItem(item: QueueListItem): item is Extract<QueueListItem, { kind: 'track' }> {
-  return item.kind === 'track';
-}
-
-function neighborCover(
-  list: QueueListView | undefined,
-  urn: string | null,
-  delta: number,
-): string | null {
-  if (!list || !urn) return null;
-  const tracks = list.items.filter(isTrackItem);
-  const current = tracks.findIndex((item) => item.urn === urn && item.tone === 'now');
-  const index = current >= 0 ? current : tracks.findIndex((item) => item.urn === urn);
-  if (index < 0) return null;
-  return tracks[index + delta]?.cover_raw ?? null;
 }
 
 function sameTitle(a: TitleInfo, b: TitleInfo): boolean {
@@ -138,40 +122,22 @@ export const DeckCover = memo(function DeckCover() {
     }),
     sameCover,
   );
-  const nextCoverRaw = useSlice('ui.queue_list', (list) => neighborCover(list, info.urn, 1));
-  const prevFromQueue = useSlice('ui.queue_list', (list) => neighborCover(list, info.urn, -1));
-  const prevFromHead = useSlice('ui.queue_head', (head) => head?.prev_cover_raw ?? null);
-  const prevCoverRaw = prevFromQueue ?? prevFromHead;
+  const { next: nextCoverRaw, prev: prevCoverRaw } = useQueueNeighborCovers();
   const src = imageProxyUrl(info.coverRaw, 't500x500');
   const fallbackSrc = imageProxyUrl(info.coverRaw, 't300x300', IMAGE_FALLBACK_UPSTREAM);
   const swipeRef = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const resetTimerRef = useRef<number | null>(null);
   const swipedRef = useRef(false);
-  const artStepRef = useRef<-1 | 0 | 1>(0);
   const [drag, setDrag] = useState({ x: 0, dragging: false });
+  const { settle: artSettle, startSettle, clearSettle } = useArtworkSettle(info.urn);
 
   useEffect(() => {
     setDrag({ x: 0, dragging: false });
-    if (resetTimerRef.current !== null) {
-      window.clearTimeout(resetTimerRef.current);
-      resetTimerRef.current = null;
-    }
   }, [info.urn, info.coverRaw]);
-
-  useEffect(
-    () => () => {
-      if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
-    },
-    [],
-  );
 
   const onCoverDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (resetTimerRef.current !== null) {
-      window.clearTimeout(resetTimerRef.current);
-      resetTimerRef.current = null;
-    }
+    clearSettle();
     swipedRef.current = false;
     swipeRef.current = {
       id: event.pointerId,
@@ -194,34 +160,38 @@ export const DeckCover = memo(function DeckCover() {
   };
 
   const finishCoverSwipe = (event: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
-    const swipe = swipeRef.current;
-    if (!swipe || swipe.id !== event.pointerId) return;
+    const start = swipeRef.current;
+    if (!start || start.id !== event.pointerId) return;
     swipeRef.current = null;
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (cancelled || !swipe.active) {
+    if (cancelled || !start.active) {
       setDrag({ x: 0, dragging: false });
       return;
     }
-    const dx = event.clientX - swipe.x;
-    const dy = event.clientY - swipe.y;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
     if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) {
       setDrag({ x: 0, dragging: false });
       return;
     }
     swipedRef.current = true;
-    artStepRef.current = dx < 0 ? 1 : -1;
-    setDrag({ x: dx, dragging: false });
-    void rpc(dx < 0 ? 'player.next' : 'player.prev')
-      .catch(() => {})
-      .finally(() => {
-        if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
-        resetTimerRef.current = window.setTimeout(() => {
-          resetTimerRef.current = null;
-          setDrag({ x: 0, dragging: false });
-        }, 240);
-      });
+    const swipe = dx < 0 ? 'next' : 'prev';
+    const width = stageRef.current?.getBoundingClientRect().width || 280;
+    const ratio = Math.min(1, Math.abs(dx) / width);
+    const incomingRaw = swipe === 'next' ? nextCoverRaw : prevCoverRaw;
+    startSettle({
+      swipe,
+      dx,
+      width,
+      ratio,
+      outgoingCover: src,
+      incomingCover: imageProxyUrl(incomingRaw, 't500x500'),
+      outgoingUrn: info.urn,
+    });
+    setDrag({ x: 0, dragging: false });
+    void rpc(swipe === 'next' ? 'player.next' : 'player.prev').catch(() => {});
   };
 
   const adjacentRaw = drag.x < 0 ? nextCoverRaw : drag.x > 0 ? prevCoverRaw : null;
@@ -233,19 +203,27 @@ export const DeckCover = memo(function DeckCover() {
   const currentOpacity = 1 - 0.12 * dragRatio;
   const adjacentScale = 0.68 + 0.32 * dragRatio;
   const adjacentOpacity = Math.min(1, dragRatio * 1.35);
-  const artEnter =
-    artStepRef.current > 0
-      ? 'dk-cover-enter-next'
-      : artStepRef.current < 0
-        ? 'dk-cover-enter-prev'
-        : '';
+  const {
+    outTransform: settleOutTransform,
+    outOpacity: settleOutOpacity,
+    inTransform: settleInTransform,
+    inOpacity: settleInOpacity,
+  } = artSettleStyles(artSettle);
 
   return (
     <DeckFrame>
       <div
         ref={stageRef}
-        className={drag.dragging ? 'dk-cover-stage is-dragging' : 'dk-cover-stage'}
-        style={drag.x !== 0 ? { transform: `translate3d(${drag.x}px, 0, 0)` } : undefined}
+        className={
+          artSettle
+            ? 'dk-cover-stage is-settling'
+            : drag.dragging
+              ? 'dk-cover-stage is-dragging'
+              : 'dk-cover-stage'
+        }
+        style={
+          !artSettle && drag.x !== 0 ? { transform: `translate3d(${drag.x}px, 0, 0)` } : undefined
+        }
       >
         <button
           key={`${info.urn ?? 'none'}:${info.coverRaw ?? ''}`}
@@ -269,11 +247,13 @@ export const DeckCover = memo(function DeckCover() {
               () => {},
             );
           }}
-          className={artEnter ? `dk-cover ${artEnter}` : 'dk-cover'}
+          className="dk-cover"
           style={
-            drag.x !== 0
-              ? { transform: `scale(${currentScale})`, opacity: currentOpacity }
-              : undefined
+            artSettle
+              ? { visibility: 'hidden' }
+              : drag.x !== 0
+                ? { transform: `scale(${currentScale})`, opacity: currentOpacity }
+                : undefined
           }
         >
           <SafeImg
@@ -289,8 +269,9 @@ export const DeckCover = memo(function DeckCover() {
             }
           />
         </button>
-        {adjacentSrc && (
+        {!artSettle && adjacentSrc && (
           <div
+            key="dk-cover-adjacent"
             aria-hidden="true"
             className={
               drag.x < 0
@@ -312,6 +293,46 @@ export const DeckCover = memo(function DeckCover() {
               }
             />
           </div>
+        )}
+        {artSettle && (
+          <>
+            <div
+              key="dk-cover-settle-out"
+              aria-hidden="true"
+              className="dk-cover dk-cover-settle"
+              style={{ transform: settleOutTransform, opacity: settleOutOpacity }}
+            >
+              <SafeImg
+                src={artSettle.outgoingCover}
+                alt=""
+                draggable={false}
+                className="dk-cover__img"
+                fallback={
+                  <span className="dk-cover__fb" aria-hidden="true">
+                    <MusicNoteIcon size={52} />
+                  </span>
+                }
+              />
+            </div>
+            <div
+              key="dk-cover-settle-in"
+              aria-hidden="true"
+              className="dk-cover dk-cover-settle"
+              style={{ transform: settleInTransform, opacity: settleInOpacity }}
+            >
+              <SafeImg
+                src={artSettle.incomingCover}
+                alt=""
+                draggable={false}
+                className="dk-cover__img"
+                fallback={
+                  <span className="dk-cover__fb" aria-hidden="true">
+                    <MusicNoteIcon size={52} />
+                  </span>
+                }
+              />
+            </div>
+          </>
         )}
       </div>
     </DeckFrame>

@@ -53,12 +53,17 @@
   transform: translateZ(0);
 }
 
+html[data-perf="light"] .mnp-bg {
+  inset: -12%;
+  filter: blur(24px) saturate(1.15);
+}
+
 .mnp-bg.is-entering {
-  animation: mnp-bg-in 520ms var(--ease-apple) both;
+  animation: mnp-bg-in 420ms var(--ease-apple) both;
 }
 
 .mnp-bg.is-leaving {
-  animation: mnp-bg-out 520ms var(--ease-apple) both;
+  animation: mnp-bg-out 420ms var(--ease-apple) both;
 }
 
 @keyframes mnp-bg-in {
@@ -165,6 +170,17 @@
   box-shadow:
     0 26px 60px -24px rgb(var(--shade) / calc(0.75 * var(--shade-alpha))),
     0 0 0 1px rgb(255 255 255 / 0.1) inset;
+}
+.mnp-art-frame.mnp-art-settle-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  will-change: transform, opacity;
+  transition:
+    transform 220ms var(--ease-apple),
+    opacity 200ms ease;
 }
 
 .mnp-art-frame img {
@@ -402,6 +418,9 @@ a.mnp-artist:hover {
   z-index: 0;
   opacity: 0.9;
 }
+html[data-perf="light"] .mnp-art .deck-scene {
+  display: none;
+}
 .mnp-art-stage {
   position: relative;
   z-index: 1;
@@ -410,7 +429,8 @@ a.mnp-artist:hover {
   transition: transform 220ms var(--ease-apple);
   will-change: transform;
 }
-.mnp[data-dragging] .mnp-art-stage {
+.mnp[data-dragging] .mnp-art-stage,
+.mnp-art-stage.is-settling {
   transition: none;
 }
 .mnp-art-frame {
