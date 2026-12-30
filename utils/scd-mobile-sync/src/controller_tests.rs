@@ -486,6 +486,18 @@ async fn controller_prompts_when_legacy_script_requests_visible_window_in_silent
     assert_eq!(state.phase, Phase::NeedsConsent);
     assert!(state.can_start);
     assert!(webview.opened.lock().unwrap().is_empty());
+
+    controller.dismiss().await;
+    controller.reset_session().await;
+    let cleared = controller.current();
+    assert_eq!(cleared.phase, Phase::Idle);
+    assert!(!cleared.can_start);
+    assert_eq!(cleared.pending, 0);
+    let inner = controller.inner.lock().await;
+    assert!(!inner.challenge_required);
+    assert!(inner.trigger.is_none());
+    assert_eq!(inner.dismissed_until, 0);
+    assert_eq!(inner.silent_backoff_until, 0);
 }
 
 #[tokio::test]

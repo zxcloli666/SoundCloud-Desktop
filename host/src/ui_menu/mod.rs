@@ -119,8 +119,18 @@ impl MenuController {
         true
     }
 
-    fn take_target(&self) -> Option<OpenTarget> {
+    fn take_target(&self, action: &str) -> Option<OpenTarget> {
         let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        let enabled = guard
+            .last_view
+            .as_ref()?
+            .groups
+            .iter()
+            .flat_map(|group| &group.items)
+            .any(|item| item.id == action && !item.disabled);
+        if !enabled {
+            return None;
+        }
         let target = guard.target.take();
         guard.last_view = None;
         guard.publish(None);
@@ -263,7 +273,7 @@ async fn close_menu(app: App, _: ()) -> Result<bool, RpcError> {
 }
 
 async fn run_menu(app: App, args: RunMenuArgs) -> Result<MenuRunOutcome, RpcError> {
-    let Some(target) = app.state::<MenuController>().take_target() else {
+    let Some(target) = app.state::<MenuController>().take_target(&args.id) else {
         return Ok(MenuRunOutcome::default());
     };
     match target {

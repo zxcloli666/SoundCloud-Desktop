@@ -1,7 +1,7 @@
 import { Fragment, memo, type ReactNode, useMemo, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import type { HotkeyAction } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
+import { HOTKEY_ACTIONS } from '../settings/general/hotkeysActions';
 import { openSettings } from '../settings/openSettings';
 import {
   Button,
@@ -60,21 +60,6 @@ const WINDOW_ROWS: ReadonlyArray<ShortcutRow> = [
   { id: 'safeCss', label: 'kbSafeCss', combos: [[MOD, ALT, 'Shift', 'C']] },
   { id: 'shortcuts', label: 'kbShortcuts', combos: [[MOD, '/']] },
   { id: 'close', label: 'kbCloseOverlay', combos: [['Esc']] },
-];
-
-const GLOBAL_ACTIONS: ReadonlyArray<{ id: HotkeyAction; labelKey: MessageKey }> = [
-  { id: 'play_pause', labelKey: 'stHkPlayPause' },
-  { id: 'next', labelKey: 'stHkNext' },
-  { id: 'prev', labelKey: 'stHkPrev' },
-  { id: 'volume_up', labelKey: 'stHkVolUp' },
-  { id: 'volume_down', labelKey: 'stHkVolDown' },
-  { id: 'mute', labelKey: 'stHkMute' },
-  { id: 'like', labelKey: 'stHkLike' },
-  { id: 'seek_forward', labelKey: 'stHkSeekFwd' },
-  { id: 'seek_back', labelKey: 'stHkSeekBack' },
-  { id: 'mini_player_toggle', labelKey: 'stHkMiniToggle' },
-  { id: 'mini_player_mode', labelKey: 'stHkMiniMode' },
-  { id: 'mini_player_click_through', labelKey: 'stHkMiniClickThrough' },
 ];
 
 function matchesRow(query: string, label: string, keysText: string): boolean {
@@ -191,7 +176,7 @@ export const KeybindingsModal = memo(function KeybindingsModal() {
 
   const globals = useMemo(() => {
     if (!globalEnabled || !globalHotkeys) return [];
-    return GLOBAL_ACTIONS.filter((item) => {
+    return HOTKEY_ACTIONS.filter((item) => {
       const value = globalHotkeys[item.id];
       if (!value) return false;
       return matchesRow(q, t(item.labelKey), value);

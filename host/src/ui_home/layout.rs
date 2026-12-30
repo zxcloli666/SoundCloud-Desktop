@@ -58,6 +58,7 @@ impl Default for HomeStateSnap {
 pub struct QueueSnap {
     pub tracks: Vec<String>,
     pub index: Option<usize>,
+    pub detached: bool,
 }
 
 #[derive(Deserialize, Default)]

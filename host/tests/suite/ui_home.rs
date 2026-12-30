@@ -118,6 +118,38 @@ async fn wait_slice(
     .await;
 }
 
+#[tokio::test]
+async fn activity_refresh_waits_for_main_window_while_mini_is_visible() {
+    let fixture = common::start_with(common::legacy_files).await;
+    let app = fixture.host.app();
+    common::wait_slice(&fixture, "validated auth", sc_auth::SLICE_KEY, |v| {
+        v["validated"] == true
+    })
+    .await;
+    fixture.host.set_surface("mini", true);
+    let mut window = app.window().get();
+    window.visible = false;
+    fixture.host.set_window(window);
+    fixture.host.set_surface("main", false);
+    assert!(app.drawing());
+
+    app.dispatch("ui.home_mount", json!({ "mounted": true }))
+        .await
+        .unwrap();
+    app.dispatch("ui.home_refresh_activity", Value::Null)
+        .await
+        .unwrap();
+    assert_eq!(fixture.api.count("/activity/live"), 0);
+
+    window.visible = true;
+    fixture.host.set_window(window);
+    fixture.host.set_surface("main", true);
+    eventually("activity refreshed", || async {
+        fixture.api.count("/activity/live") > 0
+    })
+    .await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn home_layout_toggle_and_reset_keeps_wave_locked() {
     let fixture = common::start().await;
@@ -173,9 +205,7 @@ async fn home_layout_toggle_and_reset_keeps_wave_locked() {
     .await;
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn home_play_rules_isolate_wave_clusters_artists_and_shelves() {
-    let api = Server::start(home_answer).await;
+async fn mount_home(api: &Server) -> (common::Fixture, String) {
     let closed = Server::closed().await;
     let api_base = api.base.clone();
     let fixture = common::start_custom(common::legacy_files, move |setup| {
@@ -192,6 +222,13 @@ async fn home_play_rules_isolate_wave_clusters_artists_and_shelves() {
     fixture
         .rpc(&cookie, "ui.home_mount", json!({ "mounted": true }))
         .await;
+    (fixture, cookie)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn home_play_rules_isolate_wave_clusters_artists_and_shelves() {
+    let api = Server::start(home_answer).await;
+    let (fixture, cookie) = mount_home(&api).await;
 
     wait_slice(&fixture, "wave loaded", UI_HOME_WAVE_KEY, |v| {
         v["rows"].as_array().is_some_and(|r| r.len() == 2)
@@ -214,6 +251,18 @@ async fn home_play_rules_isolate_wave_clusters_artists_and_shelves() {
             items.len() == 1
                 && items[0]["urn"] == "soundcloud:tracks:102"
                 && items[0]["queue_index"] == 1
+        })
+    })
+    .await;
+
+    fixture
+        .rpc(&cookie, "player.queue_remove", json!({ "index": 0 }))
+        .await;
+    wait_slice(&fixture, "detached up next", UI_HOME_UP_NEXT_KEY, |u| {
+        u["items"].as_array().is_some_and(|items| {
+            items.len() == 1
+                && items[0]["urn"] == "soundcloud:tracks:102"
+                && items[0]["queue_index"] == 0
         })
     })
     .await;

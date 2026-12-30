@@ -37,6 +37,8 @@ export const settingsCoreTr = {
   stCloseButton: 'Kapat düğmesi',
   stCloseTray: 'Tepsiye gizle',
   stCloseQuit: 'Uygulamadan çık',
+  stKeepWebview: 'Küçültüldüğünde arayüzü bellekte tut',
+  stKeepWebviewDesc: 'Pencere daha hızlı açılır, ancak daha fazla bellek kullanır.',
   stNotifications: 'Bildirimler',
   stShowErrorToasts: 'Hata bildirimlerini göster',
   stShowErrorToastsDesc:

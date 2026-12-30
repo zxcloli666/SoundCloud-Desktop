@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { OwnCheck } from '../core/gen/rpc';
 import { useT } from '../i18n';
@@ -15,26 +15,33 @@ export const LyricsPasteTab = memo(function LyricsPasteTab({
   const saving = useSlice('ui.lyrics_editor', (e) => e?.urn === urn && e.busy.kind === 'paste');
   const failed = useSlice('ui.lyrics_editor', (e) => e?.urn === urn && e.failed === 'paste');
   const [text, setText] = useState('');
+  const revision = useRef(0);
   const [check, setCheck] = useState<OwnCheck | null>(null);
+  const edit = useCallback((value: string) => {
+    revision.current++;
+    setCheck(null);
+    setText(value);
+  }, []);
   const areaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     let alive = true;
     void rpc('lyrics.edit_text', { urn })
       .then((initial) => {
-        if (alive && initial) setText(initial);
+        if (alive && initial && revision.current === 0) edit(initial);
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [urn]);
+  }, [urn, edit]);
 
   useEffect(() => {
     let alive = true;
+    const version = revision.current;
     void rpc('lyrics.check', { text })
       .then((res) => {
-        if (alive) setCheck(res);
+        if (alive && revision.current === version) setCheck(res);
       })
       .catch(() => {});
     return () => {
@@ -65,7 +72,7 @@ export const LyricsPasteTab = memo(function LyricsPasteTab({
       <textarea
         ref={areaRef}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => edit(e.target.value)}
         onKeyDown={(e) => {
           if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
             e.preventDefault();

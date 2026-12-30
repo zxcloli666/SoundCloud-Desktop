@@ -38,6 +38,8 @@ export const settingsCoreEs = {
   stCloseButton: 'Botón de cerrar',
   stCloseTray: 'Ocultar en la bandeja',
   stCloseQuit: 'Salir de la app',
+  stKeepWebview: 'Mantener la interfaz en memoria al minimizar',
+  stKeepWebviewDesc: 'La ventana se abre más rápido, pero consume más memoria.',
   stNotifications: 'Notificaciones',
   stShowErrorToasts: 'Mostrar notificaciones de error',
   stShowErrorToastsDesc:

@@ -464,7 +464,7 @@ export type DeleteScope = "me" | "everyone";
 export type Delivery = "sending" | "blocked";
 export type DesktopPatch = Partial<Omit<DesktopSettings, "wallhaven_api_key_set">> & { wallhaven_api_key?: string };
 export type DesktopResetArgs = { keys?: Array<Exclude<keyof DesktopSettings, "wallhaven_api_key_set"> | "wallhaven_api_key">, };
-export type DesktopSettings = { scheme: Scheme, accent_color: string, bg_primary: string, theme_preset: ThemePreset, cover_tint: boolean, cover_accent: boolean, live_background: boolean, custom_css: string, custom_css_enabled: boolean, perf_mode: PerfMode, perf_mode_user_set: boolean, perf_probed: boolean, background_image: string, background_opacity: number, background_dim: number, background_blur: number, wallpaper_rotation: boolean, wallpaper_rotation_names: Array<string>, wallpaper_rotation_minutes: number, wallpaper_rotation_order: WallpaperRotationOrder, wallhaven_api_key_set: boolean, sidebar_collapsed: boolean, startup_page: StartupPage, close_action: CloseAction, ui_scale: number, mini_player_opacity: number | null, mini_player_solid: boolean, mini_player_mode: MiniPlayerMode, mini_player_game_look: MiniPlayerGameLook, mini_player_game_animations: boolean, track_columns: TrackColumns, pinned_playlists: Array<PinnedPlaylist>, pinned_artists: Array<PinnedArtist>, interface_font: InterfaceFont, custom_font_name: string, custom_font_file: string, layouts: Layouts, player_seek_style: PlayerSeekStyle, deck_cover_opacity: number, home_shelf_tab: HomeShelfTab, home_shelf_open: boolean, home_aside: HomeAside, artist_wave_collapsed: boolean, share_listening_activity: boolean, global_hotkeys_enabled: boolean, global_hotkeys: GlobalHotkeys, discord_rpc_enabled: boolean, discord_rpc_mode: DiscordRpcMode, discord_rpc_status: DiscordRpcStatus, discord_rpc_show_button: boolean, discord_rpc_hide_paused: boolean, discord_rpc_lyrics: boolean, lyrics_local_autosync: boolean, obs_enabled: boolean, obs_server: boolean, obs_port: number, obs_theme: ObsTheme, obs_progress: boolean, obs_hide_paused: boolean, obs_txt: boolean, obs_txt_path: string, obs_template: string, };
+export type DesktopSettings = { scheme: Scheme, accent_color: string, bg_primary: string, theme_preset: ThemePreset, cover_tint: boolean, cover_accent: boolean, live_background: boolean, custom_css: string, custom_css_enabled: boolean, perf_mode: PerfMode, perf_mode_user_set: boolean, perf_probed: boolean, background_image: string, background_opacity: number, background_dim: number, background_blur: number, wallpaper_rotation: boolean, wallpaper_rotation_names: Array<string>, wallpaper_rotation_minutes: number, wallpaper_rotation_order: WallpaperRotationOrder, wallhaven_api_key_set: boolean, sidebar_collapsed: boolean, startup_page: StartupPage, close_action: CloseAction, keep_webview: boolean, ui_scale: number, mini_player_opacity: number | null, mini_player_solid: boolean, mini_player_mode: MiniPlayerMode, mini_player_game_look: MiniPlayerGameLook, mini_player_game_animations: boolean, track_columns: TrackColumns, pinned_playlists: Array<PinnedPlaylist>, pinned_artists: Array<PinnedArtist>, interface_font: InterfaceFont, custom_font_name: string, custom_font_file: string, layouts: Layouts, player_seek_style: PlayerSeekStyle, deck_cover_opacity: number, home_shelf_tab: HomeShelfTab, home_shelf_open: boolean, home_aside: HomeAside, artist_wave_collapsed: boolean, share_listening_activity: boolean, global_hotkeys_enabled: boolean, global_hotkeys: GlobalHotkeys, discord_rpc_enabled: boolean, discord_rpc_mode: DiscordRpcMode, discord_rpc_status: DiscordRpcStatus, discord_rpc_show_button: boolean, discord_rpc_hide_paused: boolean, discord_rpc_lyrics: boolean, lyrics_local_autosync: boolean, obs_enabled: boolean, obs_server: boolean, obs_port: number, obs_theme: ObsTheme, obs_progress: boolean, obs_hide_paused: boolean, obs_txt: boolean, obs_txt_path: string, obs_template: string, };
 export type DestinationMode = "create" | "likes" | "existing";
 export type Device = { id: string, platform: string, name: string, app_version: string, tier: ChatTier, status: DeviceStatus, created_at: number, last_seen_at: number, history_unlocked: boolean, current: boolean, actions: DeviceActions, };
 export type DeviceActions = { confirm: boolean, not_me: boolean, remove: boolean, };
@@ -588,7 +588,21 @@ export type GenreAura = { genres: Array<GenreShare>, energy: number, };
 export type GenreChip = { key: string, label: string, color: string, };
 export type GenreShare = { genre: string, share: number, color: string, };
 export type GenreShelf = { genre: string, share: number, color: string, tracks: Array<string>, };
-export type GlobalHotkeys = { play_pause: string, next: string, prev: string, volume_up: string, volume_down: string, mute: string, like: string, seek_forward: string, seek_back: string, mini_player_toggle: string, mini_player_mode: string, mini_player_click_through: string, };
+export type GiftBoxCatalogPayload = { combo_discount_pct: number, themes: Array<string>, plans: Array<GiftBoxPlanOption>, tags: Array<GiftBoxTagOption>, methods: Array<PayMethod>, };
+export type GiftBoxCheckoutBody = { plan_id?: string | null, tag_sku_id?: string | null, tag_slug?: string | null, theme?: string | null, from_name?: string | null, message?: string | null, method: PayMethodId, idempotency_key?: string | null, source_pay?: string | null, };
+export type GiftBoxClaimArgs = { token: string, replacement_tag_sku_id: string | null, };
+export type GiftBoxClaimResult = { ok: boolean, premium_until: number, granted_days: number, compensation_days: number, bonus_star_days: number, granted_tag: GiftBoxTagView | null, gift_box: GiftBoxPublicView | null, };
+export type GiftBoxInspectPayload = { gift_box: GiftBoxPublicView, already_owned_tag: boolean, replacement_tags: Array<GiftBoxReplacementTag>, fallback_compensation_days: number, };
+export type GiftBoxMineResponse = { gift_boxes: Array<GiftBoxPublicView>, };
+export type GiftBoxOrderArgs = { order_id: string, };
+export type GiftBoxOrderView = { order_id: string, status: string, reason: string | null, action_type: string | null, pay_url: string | null, qr_matrix: PayQrMatrix | null, gift_box: GiftBoxPublicView | null, };
+export type GiftBoxPlanOption = { id: string, months: number, period_days: number, savings_pct: number, price_rub: number, price_usd_cents: number, price_xtr: number, };
+export type GiftBoxPublicView = { token: string, code: string, share_url: string, status: string, theme: string, from_name: string | null, message: string | null, plan_id: string | null, period_days: number, combo_discount_pct: number, tag: GiftBoxTagView | null, granted_tag: GiftBoxTagView | null, compensation_days: number, bonus_star_days: number, created_at: number, claimed_at: number | null, };
+export type GiftBoxReplacementTag = { id: string, slug: string, label: string, rarity: string, gradient: string | null, style: string | null, };
+export type GiftBoxTagOption = { id: string, slug: string, label: string, description: string | null, rarity: string, gradient: string | null, style: string | null, exclusive: boolean, price_rub: number, price_usd_cents: number, price_xtr: number, star_bonus_days: number, collections: Array<string>, };
+export type GiftBoxTagView = { sku_id: string | null, slug: string, label: string, rarity: string, gradient: string | null, style: string | null, };
+export type GiftBoxTokenArgs = { token: string, };
+export type GlobalHotkeys = { play_pause: string, next: string, prev: string, volume_up: string, volume_down: string, mute: string, like: string, dislike: string, add_to_playlist: string, seek_forward: string, seek_back: string, mini_player_toggle: string, mini_player_mode: string, mini_player_click_through: string, };
 export type GlowSceneView = { live: boolean, animate: boolean, drift: boolean, a: string, b: string, c: string, cover_tint: boolean, cover_a: string | null, cover_b: string | null, };
 export type Hint = "none" | "zapret" | "zapret_timestamps" | "zapret_cut";
 export type HistoryEntry = { id: string, track_urn: string, title: string, artist_name: string, artist_urn?: string | null, artwork_url?: string | null, duration: number, played_at: string, };
@@ -620,7 +634,7 @@ export type HomeWaveRow = { urn: string, artist_id: string | null, artist_route:
 export type HomeWaveView = { stations: Array<ClusterId>, active: ClusterId, rows: Array<HomeWaveRow>, mosaic_urns: Array<string>, can_play: boolean, loading: boolean, fetching: boolean, trouble: WaveTrouble | null, };
 export type HostVerdict = "unknown" | "up" | "down";
 export type Hosts = { main: HostVerdict, star: HostVerdict, net: NetVerdict, remote: HostVerdict, route_blocked: boolean, main_degraded: boolean, reachable: boolean, offline_bypass: boolean, offline: boolean, probing: boolean, incident: number, modal_dismissed: boolean, banner_dismissed: boolean, failover: Failover, };
-export type HotkeyAction = "play_pause" | "next" | "prev" | "volume_up" | "volume_down" | "mute" | "like" | "seek_forward" | "seek_back" | "mini_player_toggle" | "mini_player_mode" | "mini_player_click_through";
+export type HotkeyAction = "play_pause" | "next" | "prev" | "volume_up" | "volume_down" | "mute" | "like" | "dislike" | "add_to_playlist" | "seek_forward" | "seek_back" | "mini_player_toggle" | "mini_player_mode" | "mini_player_click_through";
 export type HotkeyArgs = { action: HotkeyAction, accelerator: string, };
 export type HotkeyBackend = "native" | "wayland" | "unavailable";
 export type HotkeyProblemView = { action: HotkeyAction, problem: ChordProblem, duplicate_action: HotkeyAction | null, };
@@ -1583,126 +1597,6 @@ export type ShellToast = { id: number, tone: ToastTone, key: string, text: strin
 export type ShopCaseOpeningView = { id: string, case_id: string, reward_kind: TagCaseRewardKind, sku_id: string | null, custom_submission_id: string | null, rolled_rarity: TagRarity | null, rolled_label: string | null, rolled_gradient: string | null, rolled_style: string | null, effective_chance_bps: number | null, };
 export type ShopCustomTagConfig = { enabled: boolean, price_rub: number, price_usd_cents: number, price_xtr: number | null, star_bonus_days: number, max_attempts: number, submissions: Array<ShopCustomTagSubmission>, };
 export type ShopCustomTagSubmission = { id: string, order_id: string | null, status: CustomTagStatus, label: string | null, gradient: string | null, style: string | null, attempts_used: number, max_attempts: number, reject_reason: string | null, reviewed_at: number | null, created_at: number, updated_at: number, };
-export type GiftBoxTheme = "newyear" | "pink_y2k" | "noir_gold" | "cyber";
-
-export type GiftBoxPlanOption = {
-  id: string;
-  months: number;
-  period_days: number;
-  savings_pct: number;
-  price_rub: number;
-  price_usd_cents: number;
-  price_xtr: number;
-};
-
-export type GiftBoxTagOption = {
-  id: string;
-  slug: string;
-  label: string;
-  description: string | null;
-  rarity: string;
-  gradient: string | null;
-  style: string | null;
-  exclusive: boolean;
-  price_rub: number;
-  price_usd_cents: number;
-  price_xtr: number;
-  star_bonus_days: number;
-  collections: Array<string>;
-};
-
-export type GiftBoxCatalogPayload = {
-  combo_discount_pct: number;
-  themes: Array<string>;
-  plans: Array<GiftBoxPlanOption>;
-  tags: Array<GiftBoxTagOption>;
-  methods: Array<PayMethod>;
-};
-
-export type GiftBoxTagView = {
-  sku_id: string | null;
-  slug: string;
-  label: string;
-  rarity: string;
-  gradient: string | null;
-  style: string | null;
-};
-
-export type GiftBoxPublicView = {
-  token: string;
-  code: string;
-  share_url: string;
-  status: string;
-  theme: string;
-  from_name: string | null;
-  message: string | null;
-  plan_id: string | null;
-  period_days: number;
-  combo_discount_pct: number;
-  tag: GiftBoxTagView | null;
-  granted_tag: GiftBoxTagView | null;
-  compensation_days: number;
-  bonus_star_days: number;
-  created_at: number;
-  claimed_at: number | null;
-};
-
-export type GiftBoxReplacementTag = {
-  id: string;
-  slug: string;
-  label: string;
-  rarity: string;
-  gradient: string | null;
-  style: string | null;
-};
-
-export type GiftBoxInspectPayload = {
-  gift_box: GiftBoxPublicView;
-  already_owned_tag: boolean;
-  replacement_tags: Array<GiftBoxReplacementTag>;
-  fallback_compensation_days: number;
-};
-
-export type GiftBoxCheckoutBody = {
-  plan_id?: string | null;
-  tag_sku_id?: string | null;
-  tag_slug?: string | null;
-  theme?: string | null;
-  from_name?: string | null;
-  message?: string | null;
-  method: PayMethodId;
-  idempotency_key?: string | null;
-  source_pay?: string | null;
-};
-
-export type GiftBoxOrderView = {
-  order_id: string;
-  status: string;
-  reason: string | null;
-  action_type: string | null;
-  pay_url: string | null;
-  qr_matrix: PayQrMatrix | null;
-  gift_box: GiftBoxPublicView | null;
-};
-
-export type GiftBoxMineResponse = {
-  gift_boxes: Array<GiftBoxPublicView>;
-};
-
-export type GiftBoxClaimResult = {
-  ok: boolean;
-  premium_until: number;
-  granted_days: number;
-  compensation_days: number;
-  bonus_star_days: number;
-  granted_tag: GiftBoxTagView | null;
-  gift_box: GiftBoxPublicView | null;
-};
-
-export type GiftBoxTokenArgs = { token: string };
-export type GiftBoxOrderArgs = { order_id: string };
-export type GiftBoxClaimArgs = { token: string; replacement_tag_sku_id?: string | null };
-
 export type ShopOrderResult = { kind: ShopProductKind, grant: ShopTagGrant | null, opening: ShopCaseOpeningView | null, submission: ShopCustomTagSubmission | null, gift_box: GiftBoxPublicView | null, bonus_star_days: number, };
 export type ShopProductKind = "subscription" | "tag_sku" | "tag_case" | "custom_tag_slot" | "gift_box";
 export type ShopTagCase = { id: string, slug: string, name: string, description: string | null, kind: TagCaseKind, theme: string | null, price_rub: number, price_usd_cents: number, price_xtr: number | null, star_bonus_days: number, odds_mode: TagCaseOddsMode, tier_odds: TierOdds | null, overflow_policy: TagCaseOverflowPolicy | null, starts_at: number | null, ends_at: number | null, stock_limit: number | null, stock_sold: number, remaining_stock: number | null, available: boolean, unowned_count: number, items: Array<ShopTagCaseItem>, };
@@ -3026,6 +2920,12 @@ export type Methods = {
   "ui.discover_set_tab": { args: DiscoverTabArgs, out: null };
   "ui.discover_surprise": { args: null, out: string | null };
   "ui.dismiss_toast": { args: ToastIdArgs, out: null };
+  "ui.gift_box_catalog": { args: null, out: GiftBoxCatalogPayload };
+  "ui.gift_box_checkout": { args: GiftBoxCheckoutBody, out: GiftBoxOrderView };
+  "ui.gift_box_claim": { args: GiftBoxClaimArgs, out: GiftBoxClaimResult };
+  "ui.gift_box_inspect": { args: GiftBoxTokenArgs, out: GiftBoxInspectPayload };
+  "ui.gift_box_mine": { args: null, out: GiftBoxMineResponse };
+  "ui.gift_box_order": { args: GiftBoxOrderArgs, out: GiftBoxOrderView };
   "ui.home_more_shelf": { args: HomeShelfArgs, out: null };
   "ui.home_mount": { args: HomeMountArgs, out: null };
   "ui.home_play_activity": { args: HomePlayActivityArgs, out: boolean };
@@ -3220,12 +3120,6 @@ export type Methods = {
   "ui.star_mount": { args: StarMountArgs, out: null };
   "ui.superlike_limit_close": { args: null, out: null };
   "ui.superlike_limit_pick": { args: SuperlikeLimitPickArgs, out: boolean };
-  "ui.gift_box_catalog": { args: null, out: GiftBoxCatalogPayload };
-  "ui.gift_box_checkout": { args: GiftBoxCheckoutBody, out: GiftBoxOrderView };
-  "ui.gift_box_claim": { args: GiftBoxClaimArgs, out: GiftBoxClaimResult };
-  "ui.gift_box_inspect": { args: GiftBoxTokenArgs, out: GiftBoxInspectPayload };
-  "ui.gift_box_mine": { args: null, out: GiftBoxMineResponse };
-  "ui.gift_box_order": { args: GiftBoxOrderArgs, out: GiftBoxOrderView };
   "ui.tags_custom_submit": { args: CustomTagSubmitArgs, out: ShopCustomTagSubmission };
   "ui.tags_fetch": { args: TagsFetchArgs, out: boolean };
   "ui.tags_my_list": { args: null, out: MyTagsView };

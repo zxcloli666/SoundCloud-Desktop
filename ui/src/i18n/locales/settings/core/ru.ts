@@ -37,6 +37,8 @@ export const settingsCoreRu = {
   stCloseButton: 'Кнопка закрытия',
   stCloseTray: 'Свернуть в трей',
   stCloseQuit: 'Закрыть приложение',
+  stKeepWebview: 'Оставлять интерфейс в памяти при сворачивании',
+  stKeepWebviewDesc: 'Окно быстрее открывается из трея, но занимает больше памяти.',
   stNotifications: 'Уведомления',
   stShowErrorToasts: 'Показывать уведомления об ошибках',
   stShowErrorToastsDesc:

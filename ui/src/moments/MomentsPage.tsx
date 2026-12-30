@@ -14,6 +14,7 @@ import {
 } from '../ui';
 import { MomentsBackdrop } from './MomentsBackdrop';
 import { MomentsStage } from './MomentsStage';
+import { MomentsVolume } from './MomentsVolume';
 import './Moments.css';
 
 const LiveDot = memo(function LiveDot() {
@@ -33,6 +34,7 @@ const MomentsTopBar = memo(function MomentsTopBar() {
         <WaveHideListenedToggle />
         <WaveGenreFilter />
         <WaveLanguageFilter />
+        <MomentsVolume />
       </div>
     </header>
   );

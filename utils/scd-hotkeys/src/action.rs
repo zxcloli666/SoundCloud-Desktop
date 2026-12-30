@@ -14,6 +14,8 @@ pub enum HotkeyAction {
     VolumeDown,
     Mute,
     Like,
+    Dislike,
+    AddToPlaylist,
     #[serde(alias = "seekForward")]
     SeekForward,
     #[serde(alias = "seekBack")]
@@ -27,7 +29,7 @@ pub enum HotkeyAction {
 }
 
 impl HotkeyAction {
-    pub const ALL: [HotkeyAction; 12] = [
+    pub const ALL: [HotkeyAction; 14] = [
         HotkeyAction::PlayPause,
         HotkeyAction::Next,
         HotkeyAction::Prev,
@@ -35,6 +37,8 @@ impl HotkeyAction {
         HotkeyAction::VolumeDown,
         HotkeyAction::Mute,
         HotkeyAction::Like,
+        HotkeyAction::Dislike,
+        HotkeyAction::AddToPlaylist,
         HotkeyAction::SeekForward,
         HotkeyAction::SeekBack,
         HotkeyAction::MiniPlayerToggle,
@@ -51,6 +55,8 @@ impl HotkeyAction {
             Self::VolumeDown => "volume_down",
             Self::Mute => "mute",
             Self::Like => "like",
+            Self::Dislike => "dislike",
+            Self::AddToPlaylist => "add_to_playlist",
             Self::SeekForward => "seek_forward",
             Self::SeekBack => "seek_back",
             Self::MiniPlayerToggle => "mini_player_toggle",
@@ -73,6 +79,8 @@ pub struct GlobalHotkeys {
     pub volume_down: String,
     pub mute: String,
     pub like: String,
+    pub dislike: String,
+    pub add_to_playlist: String,
     #[serde(alias = "seekForward")]
     pub seek_forward: String,
     #[serde(alias = "seekBack")]
@@ -103,6 +111,8 @@ impl Default for GlobalHotkeys {
             volume_down: "Control+Alt+ArrowDown".to_owned(),
             mute: String::new(),
             like: String::new(),
+            dislike: String::new(),
+            add_to_playlist: String::new(),
             seek_forward: String::new(),
             seek_back: String::new(),
             mini_player_toggle: "Control+Alt+Shift+KeyM".to_owned(),
@@ -122,6 +132,8 @@ impl GlobalHotkeys {
             HotkeyAction::VolumeDown => &self.volume_down,
             HotkeyAction::Mute => &self.mute,
             HotkeyAction::Like => &self.like,
+            HotkeyAction::Dislike => &self.dislike,
+            HotkeyAction::AddToPlaylist => &self.add_to_playlist,
             HotkeyAction::SeekForward => &self.seek_forward,
             HotkeyAction::SeekBack => &self.seek_back,
             HotkeyAction::MiniPlayerToggle => &self.mini_player_toggle,
@@ -139,6 +151,8 @@ impl GlobalHotkeys {
             HotkeyAction::VolumeDown => &mut self.volume_down,
             HotkeyAction::Mute => &mut self.mute,
             HotkeyAction::Like => &mut self.like,
+            HotkeyAction::Dislike => &mut self.dislike,
+            HotkeyAction::AddToPlaylist => &mut self.add_to_playlist,
             HotkeyAction::SeekForward => &mut self.seek_forward,
             HotkeyAction::SeekBack => &mut self.seek_back,
             HotkeyAction::MiniPlayerToggle => &mut self.mini_player_toggle,

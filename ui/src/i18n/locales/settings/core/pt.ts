@@ -37,6 +37,8 @@ export const settingsCorePt = {
   stCloseButton: 'Botão de fechar',
   stCloseTray: 'Ocultar na bandeja',
   stCloseQuit: 'Sair do app',
+  stKeepWebview: 'Manter a interface na memória ao minimizar',
+  stKeepWebviewDesc: 'A janela abre mais rápido, mas usa mais memória.',
   stNotifications: 'Notificações',
   stShowErrorToasts: 'Mostrar notificações de erro',
   stShowErrorToastsDesc:

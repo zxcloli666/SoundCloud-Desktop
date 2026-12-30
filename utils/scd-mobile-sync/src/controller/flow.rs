@@ -14,11 +14,11 @@ impl Controller {
             return self.slice.get();
         }
         let now = unix_now();
-        let (running, cached, should_fetch) = {
+        let (running, cached, should_fetch, session) = {
             let inner = self.inner.lock().await;
             let stale = inner.bundle.is_none()
                 || now.saturating_sub(inner.bundle_fetched_at) >= BUNDLE_REFRESH_SEC;
-            (inner.running, inner.bundle.clone(), stale)
+            (inner.running, inner.bundle.clone(), stale, inner.session)
         };
         if running {
             return self.slice.get();
@@ -74,7 +74,7 @@ impl Controller {
         };
 
         let mut inner = self.inner.lock().await;
-        if inner.running {
+        if inner.running || inner.session != session {
             return self.slice.get();
         }
         inner.trigger = Some(trigger.clone());
@@ -103,47 +103,49 @@ impl Controller {
         }
 
         inner.running = true;
+        self.cancel.store(false, Ordering::Release);
         drop(inner);
-        self.cancel.store(false, Ordering::Relaxed);
         let this = self.clone();
         let pending = snapshot.pending_total;
         self.runtime.spawn(async move {
-            this.run_bundle(bundle, false, pending, Some(trigger)).await;
+            this.run_bundle(session, bundle, false, pending, Some(trigger))
+                .await;
         });
         self.slice.get()
     }
 
     pub async fn start(&self) -> Result<MobileSyncState, RpcError> {
-        let has_bundle = self.inner.lock().await.bundle.is_some();
+        let (has_bundle, session) = {
+            let inner = self.inner.lock().await;
+            (inner.bundle.is_some(), inner.session)
+        };
         if !has_bundle && !self.config.keys.is_empty() {
             let _ = self.sync_bundle().await;
         }
         let now = unix_now();
-        let (bundle, trigger) = {
-            let mut inner = self.inner.lock().await;
-            if inner.running {
-                return Ok(self.slice.get());
-            }
-            let Some(bundle) = inner.bundle.clone() else {
-                return Err(RpcError::new(
-                    "mobile_sync_bundle_missing",
-                    "mobile_sync_bundle_missing",
-                ));
-            };
-            let highest = self.config.serial_store.highest_serial();
-            bundle::check(
-                &bundle,
-                &self.config.keys,
-                &self.config.app_version,
-                now,
-                highest,
-            )
-            .map_err(|reject| RpcError::new(reject.code(), reject.code()))?;
-            inner.running = true;
-            inner.silent_backoff_until = 0;
-            (bundle, inner.trigger.clone())
+        let mut inner = self.inner.lock().await;
+        if inner.running || inner.session != session {
+            return Ok(self.slice.get());
+        }
+        let Some(bundle) = inner.bundle.clone() else {
+            return Err(RpcError::new(
+                "mobile_sync_bundle_missing",
+                "mobile_sync_bundle_missing",
+            ));
         };
-        self.cancel.store(false, Ordering::Relaxed);
+        let highest = self.config.serial_store.highest_serial();
+        bundle::check(
+            &bundle,
+            &self.config.keys,
+            &self.config.app_version,
+            now,
+            highest,
+        )
+        .map_err(|reject| RpcError::new(reject.code(), reject.code()))?;
+        inner.running = true;
+        inner.silent_backoff_until = 0;
+        let trigger = inner.trigger.clone();
+        self.cancel.store(false, Ordering::Release);
         let prev = self.slice.get();
         let starting = MobileSyncState {
             phase: Phase::Syncing,
@@ -158,11 +160,13 @@ impl Controller {
             error: None,
         };
         self.slice.set(starting.clone());
+        drop(inner);
 
         let this = self.clone();
         let pending = prev.pending;
         self.runtime.spawn(async move {
-            this.run_bundle(bundle, true, pending, trigger).await;
+            this.run_bundle(session, bundle, true, pending, trigger)
+                .await;
         });
         Ok(starting)
     }

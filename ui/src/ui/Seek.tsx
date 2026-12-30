@@ -1,4 +1,4 @@
-import { type CSSProperties, memo, type RefObject } from 'react';
+import { type CSSProperties, memo, type RefObject, useLayoutEffect } from 'react';
 import type { AbLoop, PlayerClock } from '../core/gen/rpc';
 import { formatTime } from './clock';
 import { abLoopStyle } from './seekPaint';
@@ -8,6 +8,7 @@ import './Seek.css';
 export type SeekVariant = 'waveform' | 'bar';
 
 export type SeekProps = {
+  trackUrn?: string | null;
   variant?: SeekVariant;
   bars?: ReadonlyArray<number>;
   barsRef?: RefObject<HTMLDivElement | null>;
@@ -31,6 +32,7 @@ export type SeekProps = {
 const FALLBACK_BARS = Array.from({ length: 52 }, () => 0.14);
 
 export const Seek = memo(function Seek({
+  trackUrn,
   variant = 'waveform',
   bars,
   barsRef,
@@ -50,7 +52,8 @@ export const Seek = memo(function Seek({
   onSeek,
   className,
 }: SeekProps) {
-  const { refs, initialPos, toggleShowRemaining, handlers } = useSeekController({
+  const { refs, initialPos, toggleShowRemaining, handlers, onWheel } = useSeekController({
+    trackUrn,
     clock,
     liveClock,
     playing,
@@ -59,6 +62,13 @@ export const Seek = memo(function Seek({
     bars,
     onSeek,
   });
+
+  useLayoutEffect(() => {
+    const track = refs.current.track;
+    if (!track) return;
+    track.addEventListener('wheel', onWheel, { passive: false });
+    return () => track.removeEventListener('wheel', onWheel);
+  }, [refs, onWheel]);
 
   const barValues = bars && bars.length > 0 ? bars : FALLBACK_BARS;
   const abStyle = abLoopStyle(abLoop, durationSec);

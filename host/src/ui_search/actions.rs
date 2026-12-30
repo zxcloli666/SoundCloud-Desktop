@@ -20,7 +20,7 @@ pub async fn mount(app: App, args: SearchMountArgs) -> Result<(), RpcError> {
                 "preview.stop",
                 PlayerPreviewStop {
                     fade_ms: 200,
-                    kind: None,
+                    kind: Some(sc_player::PlayerPreviewKind::Moment),
                 },
             )
             .await;

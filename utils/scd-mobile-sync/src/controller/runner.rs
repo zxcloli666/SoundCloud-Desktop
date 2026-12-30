@@ -13,6 +13,7 @@ use super::state::{
 impl Controller {
     pub(super) async fn run_bundle(
         &self,
+        session: u64,
         bundle: Bundle,
         interactive: bool,
         pending: u32,
@@ -20,7 +21,12 @@ impl Controller {
     ) {
         let on_progress: Arc<dyn Fn(ProgressUpdate) + Send + Sync> = if interactive {
             let slice = self.slice.clone();
+            let inner = self.inner.clone();
             Arc::new(move |update| {
+                let guard = inner.blocking_lock();
+                if guard.session != session {
+                    return;
+                }
                 let mut state = slice.get();
                 if let Some(phase) = update.phase {
                     state.phase = phase;
@@ -77,8 +83,17 @@ impl Controller {
         let now = unix_now();
         let mut notify_finish = false;
 
+        let mut inner = self.inner.lock().await;
+        if inner.session != session {
+            inner.running = false;
+            drop(inner);
+            if let Some(hook) = &self.config.on_finish {
+                hook();
+            }
+            return;
+        }
+
         if !interactive {
-            let mut inner = self.inner.lock().await;
             let trig = trigger
                 .or_else(|| inner.trigger.clone())
                 .unwrap_or_default();
@@ -130,7 +145,6 @@ impl Controller {
             return;
         }
 
-        let mut inner = self.inner.lock().await;
         let can_retry = inner.trigger.as_ref().is_some_and(|t| t.should_prompt);
         let trig = trigger
             .or_else(|| inner.trigger.clone())

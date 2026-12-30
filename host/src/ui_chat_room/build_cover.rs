@@ -228,6 +228,7 @@ pub(crate) fn build_suggest(
     let mut queuing_urns: Vec<String> = local.queuing_urns.iter().cloned().collect();
     queuing_urns.sort();
 
+    local.suggest_cache.clear();
     let trimmed = local.suggest_query.trim().to_owned();
     let ready = local.suggest_open && trimmed.chars().count() >= SUGGEST_MIN_QUERY;
     let mut searching = false;

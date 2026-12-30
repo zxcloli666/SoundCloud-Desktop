@@ -141,9 +141,11 @@ export const StartupCard = memo(function StartupCard() {
 
 export const CloseButtonCard = memo(function CloseButtonCard() {
   const t = useT();
+  const keep = useSlice('settings.desktop', (s) => s?.keep_webview ?? false);
   const closeAction = useSlice('settings.desktop', (s) => s?.close_action ?? 'tray');
   const trayAvailable = useSlice('tray.status', (s) => s?.available ?? true);
   const active: CloseAction = trayAvailable ? closeAction : 'quit';
+  const showKeepWebview = trayAvailable && closeAction !== 'quit';
   const options: ReadonlyArray<{ id: CloseAction; label: string; disabled?: boolean }> = [
     { id: 'tray', label: t('stCloseTray'), disabled: !trayAvailable },
     { id: 'quit', label: t('stCloseQuit') },
@@ -170,6 +172,17 @@ export const CloseButtonCard = memo(function CloseButtonCard() {
         />
       }
     >
+      {showKeepWebview && (
+        <SettingsRow title={t('stKeepWebview')} desc={t('stKeepWebviewDesc')}>
+          <Switch
+            checked={keep}
+            label={t('stKeepWebview')}
+            onChange={(next) =>
+              void rpc('settings.desktop_patch', { keep_webview: next }).catch(() => {})
+            }
+          />
+        </SettingsRow>
+      )}
       {!trayAvailable && (
         <div className="set-notice">
           <span className="set-notice__icon">

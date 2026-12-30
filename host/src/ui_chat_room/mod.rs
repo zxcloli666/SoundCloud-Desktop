@@ -6,6 +6,7 @@ mod clock;
 mod controller;
 mod rpc;
 mod rpc_cover;
+mod rpc_suggest;
 mod state;
 mod types;
 

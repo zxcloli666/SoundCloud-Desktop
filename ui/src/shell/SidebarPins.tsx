@@ -2,7 +2,7 @@ import { memo, type ReactNode, type PointerEvent as ReactPointerEvent, useState 
 import { rpc, useSlice } from '../core';
 import type { PinnedArtist, PinnedPlaylist } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
-import { NavLink } from '../router';
+import { isRouteActive, NavLink, usePathname, useSearch } from '../router';
 import {
   ActivityIcon,
   Avatar,
@@ -70,6 +70,7 @@ function QuickRow({
   collapsed,
   unpinLabel,
   onUnpin,
+  exact = true,
   dragId,
   dragGroup,
   dragging,
@@ -82,6 +83,7 @@ function QuickRow({
   collapsed: boolean;
   unpinLabel?: string;
   onUnpin?: () => void;
+  exact?: boolean;
   dragId?: string;
   dragGroup?: string;
   dragging?: boolean;
@@ -97,7 +99,12 @@ function QuickRow({
       data-drag-over={dragOver ? 'true' : undefined}
       onPointerDown={onDragPointerDown}
     >
-      <NavLink to={to} exact title={collapsed ? title : undefined} className="sh-row sh-row--sub">
+      <NavLink
+        to={to}
+        exact={exact}
+        title={collapsed ? title : undefined}
+        className="sh-row sh-row--sub"
+      >
         <span className="sh-row__icon">{icon}</span>
         <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>{title}</span>
       </NavLink>
@@ -125,6 +132,8 @@ export const SidebarPins = memo(function SidebarPins({
   hiddenNav: ReadonlyArray<{ id: string; to: string; label: MessageKey; icon: ReactNode }>;
 }) {
   const t = useT();
+  const pathname = usePathname();
+  const search = useSearch();
   const [moreOpen, setMoreOpen] = useState(false);
   const drag = useSidebarReorder();
   const quickItems = useSlice('ui.layouts', (l) => l?.quick ?? EMPTY_LAYOUT_ITEMS, sameLayoutItems);
@@ -141,6 +150,10 @@ export const SidebarPins = memo(function SidebarPins({
   const hidden = quickItems.filter((e) => e.hidden && e.id !== 'rest').map((e) => e.id);
   const restVisible = quickItems.find((e) => e.id === 'rest')?.hidden !== true;
   const hasMore = restVisible && (hiddenNav.length > 0 || hidden.length > 0);
+  const moreActive =
+    hidden.some(
+      (id) => QUICK_META[id] && isRouteActive(pathname, search, `/library/${id}`, true),
+    ) || hiddenNav.some((item) => isRouteActive(pathname, search, item.to));
   const playlistUrns = pins.playlists.map((p) => p.urn);
   const artistIds = pins.artists.map((a) => a.id);
 
@@ -235,6 +248,7 @@ export const SidebarPins = memo(function SidebarPins({
           <button
             type="button"
             className="sh-row sh-row--sub"
+            data-active={moreActive ? 'true' : undefined}
             aria-expanded={moreOpen}
             title={collapsed ? t('sidebarMore') : undefined}
             onClick={() => setMoreOpen((v) => !v)}
@@ -256,6 +270,7 @@ export const SidebarPins = memo(function SidebarPins({
               {hiddenNav.map((item) => (
                 <QuickRow
                   key={`nav:${item.id}`}
+                  exact={false}
                   to={item.to}
                   icon={item.icon}
                   title={t(item.label)}

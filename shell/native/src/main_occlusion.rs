@@ -23,7 +23,7 @@ impl MainWindowHost {
         if self.load_error.is_active() {
             return;
         }
-        if focused {
+        if focused || self.keep_webview() {
             self.stop_occlusion_poll();
             return;
         }
@@ -110,6 +110,9 @@ impl MainWindowHost {
     }
 
     fn begin_occluded_wait(&mut self, proxy: &EventLoopProxy<UserEvent>, runtime: &Handle) {
+        if self.keep_webview() {
+            return;
+        }
         if let Some(seq) = self.minimize.on_occluded(self.webview.is_some()) {
             self.sync_intercept_flag();
             if let Some(view) = &self.webview {

@@ -8,12 +8,13 @@ use super::args::{Args, parse_args};
 use super::{Attempt, Tool, ToolEnv, fail, ok, tool_ok};
 use crate::exec::port::invoke;
 
-pub const STATIONS: [&str; 5] = [
+pub const STATIONS: [&str; 6] = [
     "same_vibe",
     "deep_cuts",
     "adjacent",
     "top_artists",
     "fresh_drops",
+    "discover",
 ];
 
 #[derive(Deserialize)]
@@ -35,6 +36,7 @@ fn cluster_of(station: &str) -> &'static str {
         "adjacent" => "adjacent",
         "top_artists" => "top_artists",
         "fresh_drops" => "fresh_drops",
+        "discover" => "discover",
         _ => "wave",
     }
 }
@@ -59,7 +61,7 @@ impl Tool for PlayStationTool {
     }
 
     fn description(&self) -> &'static str {
-        "Play one station of the personal wave: same_vibe is close to what the user listens to now, deep_cuts goes deeper into lesser known tracks, adjacent is neighbouring artists, top_artists is the favourite artists, fresh_drops is new releases. The endless wave itself is play_wave."
+        "Play one station of the personal wave: same_vibe is close to what the user listens to now, deep_cuts goes deeper into lesser known tracks, adjacent is neighbouring artists, top_artists is the favourite artists, fresh_drops is new releases, discover is new music to explore. The endless wave itself is play_wave."
     }
 
     fn args(&self) -> ArgsSchema {

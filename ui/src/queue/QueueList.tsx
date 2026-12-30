@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { useSlice } from '../core';
 import type { QueueListItem } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
+import { usePointerReorder } from '../ui/usePointerReorder';
 import { startQueueDrag } from './QueueDrag';
 import { handleQueueKeyDown } from './QueueKeys';
 import { type QueueDragMeta, QueueRow, QueueRowLifted } from './QueueRow';
@@ -97,9 +98,11 @@ const QueueVirtualWindow = memo(function QueueVirtualWindow({
     };
   }, [scrollRef, syncViewport]);
 
+  const begin = usePointerReorder();
   const onGripDown = useCallback(
     (event: PointerEvent<HTMLSpanElement>, meta: QueueDragMeta) => {
       startQueueDrag({
+        begin,
         event,
         meta,
         itemsRef,
@@ -111,7 +114,7 @@ const QueueVirtualWindow = memo(function QueueVirtualWindow({
         onEnd: () => setDragMeta(null),
       });
     },
-    [scrollRef],
+    [begin, scrollRef],
   );
 
   const onKeyDown = useCallback(

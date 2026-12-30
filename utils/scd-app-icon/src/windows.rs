@@ -10,7 +10,6 @@ use crate::ico;
 use crate::platform::{MainThread, Platform};
 use crate::shortcuts;
 use crate::win_icon::{self, OwnedIcons};
-use crate::win_reg;
 
 const DISPATCH_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -52,7 +51,7 @@ impl WindowsDriver {
                     return;
                 };
                 win_icon::send_to_window(hwnd, &next);
-                std::mem::replace(slot, next)
+                slot.replace_created(next)
             };
             prev.destroy_all();
         };
@@ -88,7 +87,6 @@ impl Platform for WindowsDriver {
             Some(ico::write(&self.data_dir, icon, is_first, seq)?)
         };
 
-        win_reg::update_registry_icons(&exe, file.as_deref());
         let force_assoc = is_default && !is_first;
         let pointed = shortcuts::repoint_all(&exe, file.as_deref(), force_assoc);
         if pointed.is_ok() {

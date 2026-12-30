@@ -19,6 +19,7 @@ const RoomDockInner = memo(function RoomDockInner({
   extra?: ReactNode;
 }) {
   const shell = useSlice('ui.chat_room_shell', (s) => s);
+  const roomCode = useSlice('ui.chat_room_header', (h) => h?.code);
   if (!shell?.active) return null;
 
   if (shell.exit) {
@@ -30,7 +31,7 @@ const RoomDockInner = memo(function RoomDockInner({
   }
 
   return (
-    <div data-ui="chat-room" className="ch-rm">
+    <div key={shell.conv_id ?? roomCode} data-ui="chat-room" className="ch-rm">
       <RoomHeader onBack={onBack} />
       <div data-ui="chat-room-stage" className="ch-rm-stage">
         <BackdropLayer convId={shell.conv_id} />

@@ -233,6 +233,7 @@ export const MomentsStage = memo(function MomentsStage({
 
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+      if (e.target instanceof Element && e.target.closest('.mo-top')) return;
       if (e.code === 'ArrowDown' || e.code === 'PageDown' || e.code === 'KeyJ') {
         e.preventDefault();
         e.stopPropagation();

@@ -1,6 +1,7 @@
 import { type MouseEventHandler, memo, type ReactNode } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
+import { openTrackMenu } from '../menu/openMenu';
 import { PlayerZone } from '../player/PlayerZones';
 import { navigate } from '../router';
 import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, SafeImg } from '../ui';
@@ -13,6 +14,7 @@ type HeadingInfo = {
 };
 
 type CoverInfo = {
+  urn: string | null;
   title: string;
   coverRaw: string | null;
 };
@@ -27,7 +29,7 @@ function sameHeading(a: HeadingInfo, b: HeadingInfo): boolean {
 }
 
 function sameCover(a: CoverInfo, b: CoverInfo): boolean {
-  return a.title === b.title && a.coverRaw === b.coverRaw;
+  return a.urn === b.urn && a.title === b.title && a.coverRaw === b.coverRaw;
 }
 
 function sameTitle(a: TitleInfo, b: TitleInfo): boolean {
@@ -102,6 +104,7 @@ export const DeckCover = memo(function DeckCover() {
   const info = useSlice(
     'ui.player_track',
     (v): CoverInfo => ({
+      urn: v?.urn ?? null,
       title: v?.title ?? '',
       coverRaw: v?.cover_raw ?? null,
     }),
@@ -114,6 +117,7 @@ export const DeckCover = memo(function DeckCover() {
       <button
         type="button"
         data-ui="deck-cover"
+        onContextMenu={(e) => info.urn && openTrackMenu(e, { urn: info.urn, surface: 'player' })}
         aria-label={info.title || t('lyrics')}
         onClick={() =>
           void rpc('ui.lyrics_open_panel', { tab: null, right_panel_open: false }).catch(() => {})
@@ -160,6 +164,9 @@ export const DeckTitle = memo(function DeckTitle({
             <button
               type="button"
               className="dk-title__link"
+              onContextMenu={(e) =>
+                info.urn && openTrackMenu(e, { urn: info.urn, surface: 'player' })
+              }
               onClick={() => navigate(`/track/${encodeURIComponent(info.urn as string)}`)}
             >
               {title}

@@ -3144,6 +3144,41 @@
         "account.providerConnect",
         "account.providerUnlink"
       ]
+    },
+    {
+      "id": "settings.keepWebview",
+      "kind": "row",
+      "category": "general",
+      "card": "settings.closeButton",
+      "title": [
+        "settings.keepWebview"
+      ],
+      "desc": [
+        "settings.keepWebviewDesc"
+      ],
+      "keys": []
+    },
+    {
+      "id": "hotkeys.actions.addToPlaylist",
+      "kind": "row",
+      "category": "general",
+      "card": "hotkeys.title",
+      "title": [
+        "hotkeys.actions.addToPlaylist"
+      ],
+      "desc": [],
+      "keys": []
+    },
+    {
+      "id": "hotkeys.actions.dislike",
+      "kind": "row",
+      "category": "general",
+      "card": "hotkeys.title",
+      "title": [
+        "hotkeys.actions.dislike"
+      ],
+      "desc": [],
+      "keys": []
     }
   ],
   "texts": {
@@ -4154,7 +4189,11 @@
       "settings.lyricsAutoSync": "مزامنة تلقائية للكلمات على الجهاز",
       "settings.lyricsAutoSyncDesc": "تزامن النص العادي تلقائيا عند فتحه إذا كان حمل CPU و GPU أقل من 35%",
       "settings.lyricsLocalModel": "نموذج مزامنة الكلمات المحلي",
-      "settings.lyricsLocalModelDesc": "مطلوب لمزامنة النص العادي على جهازك"
+      "settings.lyricsLocalModelDesc": "مطلوب لمزامنة النص العادي على جهازك",
+      "settings.keepWebview": "إبقاء الواجهة في الذاكرة عند التصغير",
+      "settings.keepWebviewDesc": "تفتح النافذة أسرع ولكنها تستهلك ذاكرة أكبر.",
+      "hotkeys.actions.dislike": "عدم إعجاب",
+      "hotkeys.actions.addToPlaylist": "إضافة إلى قائمة تشغيل"
     },
     "de": {
       "auth.signOut": "Abmelden",
@@ -5163,7 +5202,11 @@
       "settings.lyricsAutoSync": "Texte automatisch auf PC syncen",
       "settings.lyricsAutoSyncDesc": "Synchronisiert einfache Texte beim Öffnen automatisch, wenn CPU und GPU unter 35% liegen",
       "settings.lyricsLocalModel": "Lokales Text-Sync-Modell",
-      "settings.lyricsLocalModelDesc": "Wird zum Synchronisieren einfacher Texte auf dem PC benötigt"
+      "settings.lyricsLocalModelDesc": "Wird zum Synchronisieren einfacher Texte auf dem PC benötigt",
+      "settings.keepWebview": "Oberfläche beim Minimieren im Speicher behalten",
+      "settings.keepWebviewDesc": "Das Fenster öffnet sich schneller, benötigt aber mehr Arbeitsspeicher.",
+      "hotkeys.actions.dislike": "Gefällt mir nicht",
+      "hotkeys.actions.addToPlaylist": "Zur Playlist hinzufügen"
     },
     "en": {
       "auth.signOut": "Sign Out",
@@ -6172,7 +6215,11 @@
       "settings.lyricsAutoSync": "Auto-sync lyrics on PC",
       "settings.lyricsAutoSyncDesc": "Automatically sync plain lyrics when you open them and CPU and GPU load is under 35%",
       "settings.lyricsLocalModel": "Local lyrics sync model",
-      "settings.lyricsLocalModelDesc": "Needed for syncing plain lyrics on your PC"
+      "settings.lyricsLocalModelDesc": "Needed for syncing plain lyrics on your PC",
+      "settings.keepWebview": "Keep interface in memory when minimized",
+      "settings.keepWebviewDesc": "Opens faster from the tray, but uses more memory.",
+      "hotkeys.actions.dislike": "Dislike",
+      "hotkeys.actions.addToPlaylist": "Add to playlist"
     },
     "es": {
       "auth.signOut": "Cerrar sesión",
@@ -7181,7 +7228,11 @@
       "settings.lyricsAutoSync": "Autosincronizar letras en PC",
       "settings.lyricsAutoSyncDesc": "Sincroniza letras simples automáticamente al abrirlas si CPU y GPU están bajo 35%",
       "settings.lyricsLocalModel": "Modelo local de sincronización",
-      "settings.lyricsLocalModelDesc": "Necesario para sincronizar letras simples en tu PC"
+      "settings.lyricsLocalModelDesc": "Necesario para sincronizar letras simples en tu PC",
+      "settings.keepWebview": "Mantener la interfaz en memoria al minimizar",
+      "settings.keepWebviewDesc": "La ventana se abre más rápido, pero consume más memoria.",
+      "hotkeys.actions.dislike": "No me gusta",
+      "hotkeys.actions.addToPlaylist": "Añadir a lista"
     },
     "fr": {
       "auth.signOut": "Se déconnecter",
@@ -8190,7 +8241,11 @@
       "settings.lyricsAutoSync": "Synchro auto des paroles sur PC",
       "settings.lyricsAutoSyncDesc": "Synchronise les paroles simples à leur ouverture si le CPU et le GPU sont sous 35%",
       "settings.lyricsLocalModel": "Modèle local de synchro des paroles",
-      "settings.lyricsLocalModelDesc": "Nécessaire pour synchroniser les paroles simples sur votre PC"
+      "settings.lyricsLocalModelDesc": "Nécessaire pour synchroniser les paroles simples sur votre PC",
+      "settings.keepWebview": "Garder l'interface en mémoire en arrière-plan",
+      "settings.keepWebviewDesc": "Ouverture plus rapide depuis la zone de notification, mais utilise plus de mémoire.",
+      "hotkeys.actions.dislike": "Je n’aime pas",
+      "hotkeys.actions.addToPlaylist": "Ajouter à une playlist"
     },
     "ko": {
       "auth.signOut": "로그아웃",
@@ -9199,7 +9254,11 @@
       "settings.lyricsAutoSync": "PC에서 가사 자동 싱크",
       "settings.lyricsAutoSyncDesc": "일반 가사를 열 때 CPU와 GPU 부하가 35% 미만이면 자동으로 싱크를 맞춰요",
       "settings.lyricsLocalModel": "로컬 가사 싱크 모델",
-      "settings.lyricsLocalModelDesc": "PC에서 일반 가사 싱크를 맞추는 데 필요해요"
+      "settings.lyricsLocalModelDesc": "PC에서 일반 가사 싱크를 맞추는 데 필요해요",
+      "settings.keepWebview": "최소화 시 인터페이스를 메모리에 유지",
+      "settings.keepWebviewDesc": "창이 더 빨리 열리지만 메모리를 더 사용합니다.",
+      "hotkeys.actions.dislike": "싫어요",
+      "hotkeys.actions.addToPlaylist": "플레이리스트에 추가"
     },
     "pt": {
       "auth.signOut": "Sair",
@@ -10208,7 +10267,11 @@
       "settings.lyricsAutoSync": "Sincronia automática da letra no PC",
       "settings.lyricsAutoSyncDesc": "Sincroniza letras simples ao abrir quando CPU e GPU estão abaixo de 35%",
       "settings.lyricsLocalModel": "Modelo local de sincronia de letras",
-      "settings.lyricsLocalModelDesc": "Necessário para sincronizar letras simples no seu PC"
+      "settings.lyricsLocalModelDesc": "Necessário para sincronizar letras simples no seu PC",
+      "settings.keepWebview": "Manter a interface na memória ao minimizar",
+      "settings.keepWebviewDesc": "A janela abre mais rápido, mas usa mais memória.",
+      "hotkeys.actions.dislike": "Não curtir",
+      "hotkeys.actions.addToPlaylist": "Adicionar à playlist"
     },
     "ru": {
       "auth.signOut": "Выйти",
@@ -11217,7 +11280,11 @@
       "settings.lyricsAutoSync": "Автосинхра текста на ПК",
       "settings.lyricsAutoSyncDesc": "Сама синхронизирует обычный текст при открытии, если CPU и GPU загружены меньше чем на 35%",
       "settings.lyricsLocalModel": "Модель синхронизации текста",
-      "settings.lyricsLocalModelDesc": "Нужна для синхронизации обычного текста на ПК"
+      "settings.lyricsLocalModelDesc": "Нужна для синхронизации обычного текста на ПК",
+      "settings.keepWebview": "Оставлять интерфейс в памяти при сворачивании",
+      "settings.keepWebviewDesc": "Окно быстрее открывается из трея, но занимает больше памяти.",
+      "hotkeys.actions.dislike": "Не нравится",
+      "hotkeys.actions.addToPlaylist": "Добавить в плейлист"
     },
     "tr": {
       "auth.signOut": "Çıkış Yap",
@@ -12226,7 +12293,11 @@
       "settings.lyricsAutoSync": "PC üzerinde otomatik söz eşitleme",
       "settings.lyricsAutoSyncDesc": "Düz sözler açıldığında CPU ve GPU yükü %35 altındaysa otomatik eşitler",
       "settings.lyricsLocalModel": "Yerel söz eşitleme modeli",
-      "settings.lyricsLocalModelDesc": "Düz sözleri bilgisayarında eşitlemek için gerekir"
+      "settings.lyricsLocalModelDesc": "Düz sözleri bilgisayarında eşitlemek için gerekir",
+      "settings.keepWebview": "Küçültüldüğünde arayüzü bellekte tut",
+      "settings.keepWebviewDesc": "Pencere daha hızlı açılır, ancak daha fazla bellek kullanır.",
+      "hotkeys.actions.dislike": "Beğenme",
+      "hotkeys.actions.addToPlaylist": "Listeye ekle"
     },
     "uk": {
       "auth.signOut": "Вийти",
@@ -13235,7 +13306,11 @@
       "settings.lyricsAutoSync": "Автосинхра тексту на ПК",
       "settings.lyricsAutoSyncDesc": "Сама синхронізує звичайний текст при відкритті, якщо CPU та GPU завантажені менше ніж на 35%",
       "settings.lyricsLocalModel": "Модель синхронізації тексту",
-      "settings.lyricsLocalModelDesc": "Потрібна для синхронізації звичайного тексту на ПК"
+      "settings.lyricsLocalModelDesc": "Потрібна для синхронізації звичайного тексту на ПК",
+      "settings.keepWebview": "Залишати інтерфейс у пам'яті при згортанні",
+      "settings.keepWebviewDesc": "Вікно швидше відкривається з трея, але займає більше пам'яті.",
+      "hotkeys.actions.dislike": "Дизлайк",
+      "hotkeys.actions.addToPlaylist": "Додати в плейлист"
     }
   }
 }

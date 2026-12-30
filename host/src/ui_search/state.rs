@@ -30,6 +30,10 @@ pub(super) struct SearchSig {
 }
 
 impl SearchSig {
+    pub(super) fn changes_hover(&self, next: &Self) -> bool {
+        self.prefs != next.prefs || self.settled != next.settled || !next.settled_matches_typed
+    }
+
     pub(super) fn from_state(search: &SearchState) -> Self {
         let typed = search.typed.text.trim();
         let settled = search.typed.settled.trim();
@@ -55,6 +59,8 @@ pub(super) struct State {
     pub(super) moments_index: usize,
     pub(super) wave_continued: bool,
     pub(super) played_moment: Option<String>,
+    pub(super) hover_revision: u64,
+    pub(super) hover_task: Option<crate::ui_hover::HoverTask>,
     pub(super) moment_task: Option<AbortHandle>,
     pub(super) slices: Option<SearchSlices>,
 }
@@ -73,8 +79,43 @@ impl Default for State {
             moments_index: 0,
             wave_continued: false,
             played_moment: None,
+            hover_revision: 0,
+            hover_task: None,
             moment_task: None,
             slices: None,
         }
+    }
+}
+
+impl State {
+    pub(super) fn cancel_hover(&mut self) {
+        self.hover_revision = self.hover_revision.wrapping_add(1);
+        if let Some(task) = self.hover_task.take() {
+            task.cancel();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sc_library::{SearchLayout, SearchView};
+
+    #[test]
+    fn changing_query_or_switching_layout_invalidates_hover_but_history_does_not() {
+        let mut search = SearchState::default();
+        search.typed.text = "first".into();
+        search.typed.settled = "first".into();
+        let sig = SearchSig::from_state(&search);
+        search.history.push("other".into());
+        assert!(!sig.changes_hover(&SearchSig::from_state(&search)));
+        search.typed.text = "second".into();
+        assert!(sig.changes_hover(&SearchSig::from_state(&search)));
+        search.typed.text = "first".into();
+        search.prefs.layout = SearchLayout::List;
+        assert!(sig.changes_hover(&SearchSig::from_state(&search)));
+        search.prefs.layout = SearchLayout::Tiles;
+        search.prefs.view = SearchView::Moments;
+        assert!(sig.changes_hover(&SearchSig::from_state(&search)));
     }
 }

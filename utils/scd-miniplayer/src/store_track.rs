@@ -7,8 +7,6 @@ use crate::model::{AbLoop, MiniTrack, QualityBadge, RepeatMode, UpNextTrack};
 use crate::slots::WAVEFORM_BAR_COUNT;
 use crate::store::{RuntimeOverrides, fallback_waveform_bars};
 
-const LOCAL_PREFIX: &str = "local:track:";
-
 pub(crate) fn read_track(
     store: &Store,
     lang: Lang,
@@ -35,7 +33,7 @@ pub(crate) fn read_track(
         let b = ab.get("b").and_then(Value::as_f64);
         Some(AbLoop { a, b })
     });
-    let is_local = urn.starts_with(LOCAL_PREFIX);
+    let is_local = sc_local::is_local_urn(&urn);
 
     let deck = store.get("player.deck");
     let loading = deck

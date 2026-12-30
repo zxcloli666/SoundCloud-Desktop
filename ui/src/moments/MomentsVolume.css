@@ -1,0 +1,203 @@
+.mo-vol {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.mo-vol__pill {
+  height: 32px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.06);
+  color: rgb(var(--ink) / 0.78);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--ease-apple),
+    border-color 160ms var(--ease-apple),
+    color 160ms var(--ease-apple);
+}
+
+.mo-vol__pill:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+html[data-perf="light"] .mo-vol__pill {
+  transition: none;
+}
+
+.mo-vol:hover .mo-vol__pill,
+.mo-vol:focus-within .mo-vol__pill,
+.mo-vol[data-open="true"] .mo-vol__pill {
+  border-color: rgb(var(--ink) / 0.16);
+  background: rgb(var(--ink) / 0.11);
+  color: rgb(var(--ink) / 0.96);
+}
+
+.mo-vol[data-vol="0"] .mo-vol__pill {
+  color: rgb(var(--ink) / 0.5);
+}
+
+.mo-vol[data-warn] .mo-vol__pill {
+  border-color: rgb(var(--warn) / 0.36);
+  background: rgb(var(--warn) / 0.12);
+  color: rgb(var(--warn));
+}
+
+.mo-vol__svg {
+  flex-shrink: 0;
+}
+
+.mo-vol__x,
+.mo-vol__w1,
+.mo-vol__w2 {
+  transition: opacity 150ms var(--ease-apple);
+}
+
+.mo-vol[data-vol="0"] .mo-vol__w1,
+.mo-vol[data-vol="0"] .mo-vol__w2 {
+  opacity: 0;
+}
+
+.mo-vol[data-vol="0"] .mo-vol__x {
+  opacity: 1;
+}
+
+.mo-vol[data-vol="low"] .mo-vol__x,
+.mo-vol[data-vol="low"] .mo-vol__w2 {
+  opacity: 0;
+}
+
+.mo-vol[data-vol="low"] .mo-vol__w1 {
+  opacity: 1;
+}
+
+.mo-vol[data-vol="high"] .mo-vol__x {
+  opacity: 0;
+}
+
+.mo-vol[data-vol="high"] .mo-vol__w1,
+.mo-vol[data-vol="high"] .mo-vol__w2 {
+  opacity: 1;
+}
+
+.mo-vol__pct {
+  min-width: 3ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mo-vol__pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px) scale(0.97);
+  transform-origin: top right;
+  transition:
+    opacity 150ms var(--ease-apple),
+    transform 150ms var(--ease-apple),
+    visibility 150ms var(--ease-apple);
+}
+
+html[data-perf="light"] .mo-vol__pop {
+  transition: none;
+}
+
+.mo-vol__pop::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 10px;
+}
+
+.mo-vol:hover .mo-vol__pop,
+.mo-vol:focus-within .mo-vol__pop,
+.mo-vol:has([data-dragging="true"]) .mo-vol__pop,
+.mo-vol[data-open="true"] .mo-vol__pop {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.mo-vol__card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--ink) / 0.14);
+  background: rgb(var(--surface-hi) / 0.88);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 14px 34px rgb(var(--shade) / calc(0.46 * var(--shade-alpha))),
+    inset 0 1px 0 rgb(var(--ink) / 0.08);
+}
+
+html[data-perf="light"] .mo-vol__card {
+  background: rgb(var(--surface-hi));
+  backdrop-filter: none;
+}
+
+.mo-vol__slider {
+  width: 136px;
+}
+
+.mo-vol__slider .ui-slider__track {
+  height: 4px;
+  background: rgb(var(--ink) / 0.14);
+}
+
+.mo-vol__slider .ui-slider__fill {
+  background: var(--color-accent);
+}
+
+.mo-vol__slider[data-warn] .ui-slider__fill {
+  background: rgb(var(--warn));
+}
+
+.mo-vol__slider .ui-slider__thumb {
+  width: 11px;
+  height: 11px;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  box-shadow: 0 2px 6px rgb(var(--shade) / 0.4);
+}
+
+.mo-vol__readout {
+  min-width: 3.6ch;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink) / 0.86);
+}
+
+.mo-vol[data-warn] .mo-vol__readout {
+  color: rgb(var(--warn));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-vol__pop,
+  .mo-vol__pill,
+  .mo-vol__x,
+  .mo-vol__w1,
+  .mo-vol__w2 {
+    transition: none;
+  }
+}

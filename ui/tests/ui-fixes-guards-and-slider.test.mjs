@@ -116,3 +116,22 @@ test('home layout metadata gives activity and shelf distinct localized labels ac
     );
   }
 });
+
+test('volume icon and slider share wheel steps and release listeners on unmount', async () => {
+  const { bindSliderWheel } = await vite.ssrLoadModule('/src/ui/sliderWheel.ts');
+  const icon = new EventTarget();
+  const slider = new EventTarget();
+  const steps = [];
+  const release = bindSliderWheel(slider, icon, (n) => steps.push(n));
+  const send = (target, fields) =>
+    target.dispatchEvent(Object.assign(new Event('wheel', { cancelable: true }), fields));
+  assert.equal(send(icon, { deltaY: -120 }), false);
+  assert.equal(send(slider, { deltaY: 120 }), false);
+  assert.equal(send(icon, { deltaX: 120, shiftKey: true }), false);
+  assert.equal(send(icon, { deltaY: -120, ctrlKey: true }), true);
+  assert.equal(send(icon, { deltaY: -120, metaKey: true }), true);
+  release();
+  assert.equal(send(icon, { deltaY: 120 }), true);
+  assert.equal(send(slider, { deltaY: -120 }), true);
+  assert.deepEqual(steps, [5, -5, 1]);
+});

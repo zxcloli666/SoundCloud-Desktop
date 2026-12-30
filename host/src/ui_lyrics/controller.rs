@@ -11,8 +11,6 @@ use crate::ui_shell::UI_SHELL_KEY;
 use crate::ui_track::TrackController;
 
 const PLAYER_NOW_KEY: &str = "player.now";
-const LOCAL_PREFIX: &str = "local:tracks:";
-
 struct State {
     slice: Option<Slice<LyricsPanelView>>,
     tab: LyricsPanelTab,
@@ -112,7 +110,7 @@ impl LyricsPanelController {
         let mut g = self.lock();
         let shell_open = read_shell_lyrics_open(store);
         let urn = read_now_urn(store);
-        let is_local = urn.as_deref().is_some_and(|u| u.starts_with(LOCAL_PREFIX));
+        let is_local = urn.as_deref().is_some_and(sc_local::is_local_urn);
         let open = shell_open && urn.is_some();
         let cover_box_opacity = read_cover_box_opacity(store);
 
