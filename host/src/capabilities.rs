@@ -79,10 +79,9 @@ impl Capabilities {
 
     /// Android is a first-class mobile client with a trimmed host:
     /// desktop shell integrations, microphone features (voice + track
-    /// recognition), desktop-side mobile sync, payment WebViews and file
-    /// manager reveal are off; chats, rooms and native notifications stay
-    /// enabled because they have mobile UI, Android Keystore and a native
-    /// notification bridge.
+    /// recognition), desktop-side mobile sync and file manager reveal are off;
+    /// chats, rooms, native notifications and payments (through the native
+    /// Android pay WebView) stay enabled.
     pub const fn android() -> Self {
         Self {
             tray: false,
@@ -103,7 +102,7 @@ impl Capabilities {
             mobile_sync: false,
             chats: true,
             rooms: true,
-            payments: false,
+            payments: true,
         }
     }
 }

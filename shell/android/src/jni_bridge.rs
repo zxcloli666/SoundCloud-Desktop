@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use jni::errors::Result as JniResult;
 use jni::objects::{GlobalRef, JClass, JValue};
-use jni::sys::jint;
+use jni::sys::{jint, jlong};
 use jni::{JNIEnv, JavaVM};
 
 static BRIDGE: Mutex<Option<Arc<JniBridge>>> = Mutex::new(None);
@@ -125,6 +125,31 @@ impl JniBridge {
                 method,
                 "(Ljava/lang/String;)V",
                 &[JValue::Object(&payload)],
+            )?;
+            Ok(())
+        })
+    }
+
+    pub(crate) fn pay_open(&self, id: u64, url: &str) -> Result<(), String> {
+        self.with_env(|env| {
+            let url = env.new_string(url)?;
+            env.call_static_method(
+                &self.class,
+                "onPayOpen",
+                "(JLjava/lang/String;)V",
+                &[JValue::Long(id as jlong), JValue::Object(&url)],
+            )?;
+            Ok(())
+        })
+    }
+
+    pub(crate) fn pay_close(&self, id: u64) -> Result<(), String> {
+        self.with_env(|env| {
+            env.call_static_method(
+                &self.class,
+                "onPayClose",
+                "(J)V",
+                &[JValue::Long(id as jlong)],
             )?;
             Ok(())
         })

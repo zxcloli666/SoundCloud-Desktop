@@ -206,6 +206,12 @@ impl Setup {
         setup.instance.single_instance = false;
         setup.instance.register_on_start = false;
         setup.mobile_sync = MobileSyncSetup::default();
+        setup.pay = PaySetup {
+            keys: option_env!("BOOSTY_BUNDLE_KEYS")
+                .unwrap_or_default()
+                .to_owned(),
+            ..PaySetup::default()
+        };
         setup.ffmpeg = false;
         // Chat keys and desktop secrets live in Android Keystore instead of memory.
         setup.keychain = KeychainConfig::system(

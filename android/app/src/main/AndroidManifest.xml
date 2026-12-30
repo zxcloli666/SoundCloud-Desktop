@@ -39,6 +39,12 @@
                 <data android:scheme="sc" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".PayActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|locale|layoutDirection|colorMode|touchscreen|mcc|mnc"
+            android:exported="false"
+            android:theme="@style/AppTheme"
+            android:windowSoftInputMode="adjustResize" />
         <service
             android:name=".MediaPlaybackService"
             android:exported="false"

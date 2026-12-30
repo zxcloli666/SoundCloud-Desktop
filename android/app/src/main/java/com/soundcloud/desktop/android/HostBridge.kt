@@ -70,6 +70,28 @@ object HostBridge {
     external fun notificationClick(id: String)
 
     @JvmStatic
+    fun onPayOpen(id: Long, url: String) {
+        PayWindowHost.open(app, id, url)
+    }
+
+    @JvmStatic
+    fun onPayClose(id: Long) {
+        PayWindowHost.close(id)
+    }
+
+    @JvmStatic
+    external fun payAllows(id: Long, url: String): Boolean
+
+    @JvmStatic
+    external fun payPageLoaded(id: Long, url: String)
+
+    @JvmStatic
+    external fun payClosed(id: Long)
+
+    @JvmStatic
+    external fun payFailed(id: Long)
+
+    @JvmStatic
     fun onDownloadStatus(payload: String) {
         DownloadNotifications.onStatus(payload)
     }

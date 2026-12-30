@@ -7014,11 +7014,13 @@ dependencies = [
 name = "scd-shell-android"
 version = "10.2.1"
 dependencies = [
+ "async-trait",
  "jni",
  "ndk-context",
  "rustls",
  "sc-app",
  "sc-cache",
+ "sc-pay",
  "sc-rpc",
  "scd-dialogs",
  "scd-host",

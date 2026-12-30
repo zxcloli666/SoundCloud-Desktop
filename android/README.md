@@ -180,9 +180,8 @@ when debugging the WebView shell alone.
   (`host/src/capabilities.rs`) to build a trimmed host: desktop tray, mini
   player, global hotkeys, wallpaper, Discord, OBS, updater, autostart, desktop
   layout mutations, call proxy, voice/microphone features (voice assistant and
-  track recognition), desktop file-manager reveal, mobile companion sync and
-  payment WebViews are not registered. Chats, rooms and native notifications
-  stay enabled. Audio is not silent: the host opens cpal's AAudio output, which
+  track recognition), desktop file-manager reveal and mobile companion sync are
+  not registered. Chats, rooms, native notifications and payments stay enabled. Audio is not silent: the host opens cpal's AAudio output, which
   needs the JNI context that `HostBridge.setAndroidContext` registers through
   `ndk-context`.
 - Media keys are a custom `scd-media-keys` backend on Android:
@@ -204,9 +203,16 @@ when debugging the WebView shell alone.
   dispatches `HostCommand::NotificationClick` back into host notify click
   handlers. `POST_NOTIFICATIONS` is requested on first launch and chat toasts
   work in the foreground.
-- Payment/Boosty checkout relies on the desktop `PayWindow` WebView, so the pay,
-  Star and tag-shop modules are skipped on Android (`payments: false`) and Star
-  entry points are hidden or guarded. Recap still works without payments.
+- Payments use a native Android `PayWindow` implementation
+  (`shell/android/src/pay.rs` + `PayActivity.kt`): the host `sc-pay` runner
+  opens card/Boosty/3DS pages in an isolated `PayActivity` WebView, enforces the
+  same `PayPageJudge` URL allowlist through JNI (`HostBridge.payAllows`), reports
+  page starts (`HostBridge.payPageLoaded`) back into the host sandbox judge, and
+  closes/finishes with `payClosed`/`payFailed` on Back or renderer failure.
+  `Setup::android` embeds `BOOSTY_BUNDLE_KEYS` when provided at build time, just
+  like desktop releases; without keys the backend falls back to plain open/qr
+  payment flows. The Star page, Star moments, tag shop and recap Pay sync are
+  enabled again on Android.
 - `sc-audio`/`sc-audio` decoding still needs `audiopus` → `audiopus_sys`, whose
   build script uses autotools and does not cross-compile. `scripts/android-build.sh`
   builds a static Android `libopus.a` per ABI and passes `LIBOPUS_STATIC=1` /
@@ -250,13 +256,13 @@ when debugging the WebView shell alone.
   `window.__scdBack`; notification permission is requested after media
   permission on first launch.
 - On a debug x86_64 build the app starts with `errors: []`, the mobile shell
-  renders, and the host exposes the trimmed Android capability set.
+  renders, and the host exposes the trimmed Android capability set with
+  payments enabled through `PayActivity`.
 
 ## Remaining limitations
 
-- Payments, Star checkout and the in-app Boosty/card WebView are disabled on
-  Android (`payments: false`); Star-only upsells are hidden. Recap and existing
-  account views remain available without checkout.
+- Payment card-form/3DS bundle flows need `BOOSTY_BUNDLE_KEYS` at build time;
+  local builds without the secret expose only the plain URL/QR payment methods.
 - Voice assistant, track recognition and all microphone-dependent features are
   disabled on Android.
 - Reveal/open-folder opener actions are unsupported on Android; file-manager

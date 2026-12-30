@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use jni::JNIEnv;
 use jni::objects::{JClass, JObject, JString};
-use jni::sys::{jboolean, jint, jstring};
+use jni::sys::{jboolean, jint, jlong, jstring};
 #[cfg(not(feature = "full-host"))]
 use sc_app::{Config, NoPicker, Opener, PortError, Ports, Window};
 use serde_json::json;
@@ -21,6 +21,8 @@ mod jni_bridge;
 mod media;
 #[cfg(feature = "full-host")]
 mod notify;
+#[cfg(feature = "full-host")]
+mod pay;
 #[cfg(feature = "full-host")]
 mod picker;
 #[cfg(feature = "full-host")]
@@ -244,6 +246,10 @@ fn run_host(
     );
     setup.notify = scd_notify::NotifyConfig::custom(Box::new(notify::AndroidNotifyDriver::new(
         Arc::clone(&control.bridge),
+    )));
+    setup.pay.window = Some(Arc::new(pay::AndroidPayWindow::new(
+        Arc::clone(&control.bridge),
+        runtime.handle().clone(),
     )));
     setup.opener = setup
         .opener
@@ -569,6 +575,70 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_notificati
     {
         let _ = (&mut env, &id);
     }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_payAllows(
+    mut env: JNIEnv,
+    _class: JClass,
+    id: jlong,
+    url: JString,
+) -> jboolean {
+    #[cfg(feature = "full-host")]
+    {
+        let allowed = read_string(&mut env, &url, "pay url")
+            .map(|url| pay::allows(id as u64, &url))
+            .unwrap_or(false);
+        if allowed { 1 } else { 0 }
+    }
+    #[cfg(not(feature = "full-host"))]
+    {
+        let _ = (&mut env, id, &url);
+        0
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_payPageLoaded(
+    mut env: JNIEnv,
+    _class: JClass,
+    id: jlong,
+    url: JString,
+) {
+    #[cfg(feature = "full-host")]
+    {
+        if let Ok(url) = read_string(&mut env, &url, "pay url") {
+            pay::loaded(id as u64, url);
+        }
+    }
+    #[cfg(not(feature = "full-host"))]
+    {
+        let _ = (&mut env, id, &url);
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_payClosed(
+    _env: JNIEnv,
+    _class: JClass,
+    id: jlong,
+) {
+    #[cfg(feature = "full-host")]
+    pay::closed(id as u64);
+    #[cfg(not(feature = "full-host"))]
+    let _ = id;
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_payFailed(
+    _env: JNIEnv,
+    _class: JClass,
+    id: jlong,
+) {
+    #[cfg(feature = "full-host")]
+    pay::failed(id as u64);
+    #[cfg(not(feature = "full-host"))]
+    let _ = id;
 }
 
 static ANDROID_CONTEXT: std::sync::Once = std::sync::Once::new();
