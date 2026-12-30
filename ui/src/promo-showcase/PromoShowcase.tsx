@@ -1,5 +1,5 @@
-import { type CSSProperties, memo, useCallback, useMemo, useRef, useState } from 'react';
-import { useSlice, useVisibleInterval } from '../core';
+import { type CSSProperties, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { rpc, useSlice, useVisibleInterval } from '../core';
 import type { PayPromo } from '../core/gen/rpc';
 import { useLang } from '../i18n';
 import { navigate } from '../router';
@@ -11,7 +11,7 @@ import { GiftMark, ShowcaseTimer, SnowflakeMark } from './ShowcaseChrome';
 import {
   dismissPromo,
   isPromoDismissed,
-  parseRemoteShowcase,
+  parseRemotePromoList,
   pickPromoCopy,
   resolveActiveShowcase,
   resolvePromoLocale,
@@ -46,18 +46,31 @@ export const PromoShowcase = memo(function PromoShowcase({
 }) {
   const lang = useLang();
   const livePromo = useSlice('pay.chooser', (c) => c?.promo ?? null, sameLivePromo);
-  const remoteBanner = useSlice('news.banner', (s) => s?.item ?? null);
-  const remoteAnnounce = useSlice('news.announcement', (s) => s?.item ?? null);
+  const isStar = useSlice('pay.subscription', (s) => Boolean(s?.premium));
 
   const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
   const [dismissedId, setDismissedId] = useState<string | null>(null);
+  const [remoteSpecs, setRemoteSpecs] = useState<PromoShowcaseSpec[]>([]);
+  const [appVersion, setAppVersion] = useState('');
+
+  const loadRemote = useCallback(() => {
+    void rpc('promo.list')
+      .then((res) => setRemoteSpecs(parseRemotePromoList(res?.campaigns)))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (specOverride) return;
+    loadRemote();
+    void rpc('app.info')
+      .then((info) => {
+        if (info?.version) setAppVersion(info.version);
+      })
+      .catch(() => {});
+  }, [specOverride, loadRemote]);
 
   useVisibleInterval(!specOverride, () => setNowSec(Math.floor(Date.now() / 1000)), 60_000);
-
-  const remoteSpec = useMemo(
-    () => parseRemoteShowcase(remoteBanner) ?? parseRemoteShowcase(remoteAnnounce),
-    [remoteBanner, remoteAnnounce],
-  );
+  useVisibleInterval(!specOverride, loadRemote, 15 * 60_000);
 
   const spec = useMemo(() => {
     if (specOverride) {
@@ -65,11 +78,13 @@ export const PromoShowcase = memo(function PromoShowcase({
     }
     return resolveActiveShowcase({
       nowSec,
-      remoteSpec,
+      remoteSpecs,
       livePromo,
+      isStar,
+      appVersion,
       isDismissed: (id) => id === dismissedId || isPromoDismissed(id),
     });
-  }, [specOverride, nowSec, remoteSpec, livePromo, dismissedId]);
+  }, [specOverride, nowSec, remoteSpecs, livePromo, isStar, appVersion, dismissedId]);
 
   const pointerRef = useRef<PointerField>({
     x: 0,

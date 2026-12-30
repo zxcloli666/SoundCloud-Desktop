@@ -1,3 +1,4 @@
+pub use crate::promos::PromoListResponse;
 pub use crate::recognize::RecognizePickFileArgs;
 pub use crate::ui_action_history::{ActionHistoryView, UI_ACTION_HISTORY_KEY};
 pub use crate::ui_activity::{

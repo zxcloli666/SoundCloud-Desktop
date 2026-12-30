@@ -27,6 +27,7 @@ mod pay;
 mod pins;
 mod playback;
 mod prefs;
+mod promos;
 mod raise;
 mod recap;
 mod recognize;

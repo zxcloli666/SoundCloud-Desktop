@@ -1290,6 +1290,7 @@ export type ProbeReport = { root: ProbeRoot, themed: Array<ElementSample>, basel
 export type ProbeRoot = "main";
 export type ProbeVerdict = { ok: boolean, failed: Array<string>, reverted: boolean, };
 export type ProfileEditView = { username: string | null, handle: string | null, avatar_url: string | null, banner_url: string | null, synced_to_soundcloud: boolean, };
+export type PromoListResponse = { campaigns: Array<Record<string, unknown>>, };
 export type ProviderAuthView = { phase: ProviderPhase, provider: string | null, mode: string | null, url: string | null, login_request_id: string | null, browser_failed: boolean, error: string | null, merge: MergePreviewView | null, conflict: ConflictPreviewView | null, sealed: boolean, login_error: LoginError | null, keychain: KeychainReason | null, callback_slow: boolean, };
 export type ProviderPhase = "idle" | "starting" | "waiting" | "merge_pending" | "conflict" | "failed" | "done";
 export type PublicAction = { "kind": "ban", reason: string | null, } | { "kind": "unban" } | { "kind": "mute", seconds: number, reason: string | null, } | { "kind": "unmute" } | { "kind": "moderator", on: boolean, } | { "kind": "slow_mode", seconds: number, };
@@ -2602,6 +2603,7 @@ export type Methods = {
   "preview.play": { args: PlayerPreviewPlay, out: PlayerPreviewStarted };
   "preview.set_volume": { args: PlayerPreviewVolume, out: null };
   "preview.stop": { args: PlayerPreviewStop, out: null };
+  "promo.list": { args: null, out: PromoListResponse };
   "recap.clear": { args: JsonValue, out: RecapState };
   "recap.load": { args: RecapLoadArgs, out: RecapState };
   "recap.set_twin_visibility": { args: RecapTwinVisibilityArgs, out: RecapTwinVisibilityResponse };

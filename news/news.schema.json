@@ -55,7 +55,6 @@
         "dismissible": { "type": "boolean" }
       }
     },
-    "showcase": { "$ref": "#/$defs/showcase" },
     "text": {
       "type": "object",
       "additionalProperties": false,
@@ -102,10 +101,7 @@
     {
       "if": { "properties": { "kind": { "const": "chat" } } },
       "then": {
-        "allOf": [
-          { "not": { "required": ["alsoInChat"] } },
-          { "not": { "required": ["showcase"] } }
-        ],
+        "not": { "required": ["alsoInChat"] },
         "properties": {
           "style": { "properties": { "dismissible": { "const": true } } },
           "text": { "additionalProperties": { "required": ["body"] } }
@@ -198,59 +194,6 @@
         "de": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "zh": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] }
-      }
-    },
-    "hexColor": {
-      "type": "string",
-      "pattern": "^#[0-9a-f]{6}$"
-    },
-    "showcase": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "theme": { "enum": ["newyear", "sale", "spring", "cyber", "gold", "custom"] },
-        "accent": { "$ref": "#/$defs/hexColor" },
-        "bgFrom": { "$ref": "#/$defs/hexColor" },
-        "bgTo": { "$ref": "#/$defs/hexColor" },
-        "effect": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["kind"],
-          "properties": {
-            "kind": { "enum": ["snow", "confetti", "sparks", "petals", "stars", "none"] },
-            "density": { "type": "number", "minimum": 0.1, "maximum": 3 },
-            "speed": { "type": "number", "minimum": 0.1, "maximum": 3 },
-            "wind": { "type": "number", "minimum": -3, "maximum": 3 },
-            "tint": { "$ref": "#/$defs/hexColor" }
-          }
-        },
-        "visual": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["kind"],
-          "properties": {
-            "kind": { "enum": ["star-box-3d", "none"] },
-            "boxTheme": { "enum": ["newyear", "pink_y2k", "noir_gold", "cyber"] },
-            "interactive3d": { "type": "boolean" }
-          }
-        },
-        "secondaryAction": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["kind", "label"],
-          "properties": {
-            "kind": { "enum": ["star-box", "star-buy", "route"] },
-            "route": { "type": "string", "pattern": "^/[A-Za-z0-9/_?=&-]{0,127}$" },
-            "label": { "$ref": "#/$defs/labelMap" }
-          },
-          "allOf": [
-            {
-              "if": { "properties": { "kind": { "const": "route" } } },
-              "then": { "required": ["route"] },
-              "else": { "not": { "required": ["route"] } }
-            }
-          ]
-        }
       }
     },
     "actionBase": {

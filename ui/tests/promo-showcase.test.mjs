@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { createUiVite } from './harness.mjs';
 
@@ -44,10 +46,10 @@ test('all 11 locales define clean New Year showcase copy with zero em or en dash
   }
 });
 
-test('schedule resolves remote showcase first, syncs live promo end, and hides expired or dismissed', async () => {
+test('schedule resolves standalone remote promo campaigns first, respects target/priority, and syncs live promo', async () => {
   const {
     NY_2027_STAR_BOX_PROMO,
-    parseRemoteShowcase,
+    parseRemotePromoList,
     resolveActiveShowcase,
     formatPromoCountdown,
     resolvePromoLocale,
@@ -83,45 +85,71 @@ test('schedule resolves remote showcase first, syncs live promo end, and hides e
     null,
   );
 
-  const remote = parseRemoteShowcase({
-    id: 'spring-sale-2027',
-    kind: 'banner',
-    publishedAt: '2027-03-01T00:00:00Z',
-    window: { from: '2027-03-01T00:00:00Z', until: '2027-03-10T00:00:00Z' },
-    showcase: {
+  const remoteSpecs = parseRemotePromoList([
+    {
+      id: 'spring-sale-2027',
+      priority: 80,
+      window: { from: '2027-03-01T00:00:00Z', until: '2027-03-10T00:00:00Z' },
       theme: 'spring',
       effect: { kind: 'petals', density: 1.1, speed: 0.9, wind: 0.4 },
       visual: { kind: 'star-box-3d', boxTheme: 'pink_y2k', interactive3d: true },
-      secondaryAction: {
-        kind: 'route',
-        route: '/star?tab=style',
-        label: { en: 'Styles', ru: 'Стили', zh: '样式' },
+      copy: {
+        en: {
+          badge: 'Spring',
+          title: 'Spring Sale',
+          subtitle: 'Fresh styles on sale.',
+          primaryCta: 'Open Box',
+          secondaryCta: 'Styles',
+        },
+        zh: {
+          badge: '春季',
+          title: '春季特惠',
+          subtitle: '全新装扮折扣中。',
+          primaryCta: '打开礼盒',
+          secondaryCta: '样式',
+        },
       },
+      primaryAction: { kind: 'star-box' },
+      secondaryAction: { kind: 'route', route: '/star?tab=style' },
+      dismissible: true,
+      target: { minAppVersion: '10.0.0', nonStarOnly: true },
     },
-    text: {
-      en: { badge: 'Spring', title: 'Spring Sale', summary: 'Fresh styles on sale.' },
-      zh: { badge: '春季', title: '春季特惠', summary: '全新装扮折扣中。' },
-    },
-    actions: [
-      {
-        id: 'open-box',
-        type: 'route',
-        target: 'star',
-        intent: 'gift',
-        label: { en: 'Open Box', zh: '打开礼盒' },
-      },
-    ],
-  });
-  assert.ok(remote);
-  assert.equal(remote.effect.kind, 'petals');
-  assert.equal(remote.visual.boxTheme, 'pink_y2k');
-  assert.deepEqual(remote.primaryAction, { kind: 'star-box' });
-  assert.deepEqual(remote.secondaryAction, { kind: 'route', route: '/star?tab=style' });
-  assert.equal(remote.copy.zh?.title, '春季特惠');
+  ]);
+  assert.equal(remoteSpecs.length, 1);
+  assert.equal(remoteSpecs[0].effect.kind, 'petals');
+  assert.equal(remoteSpecs[0].visual.boxTheme, 'pink_y2k');
+  assert.deepEqual(remoteSpecs[0].primaryAction, { kind: 'star-box' });
+  assert.deepEqual(remoteSpecs[0].secondaryAction, { kind: 'route', route: '/star?tab=style' });
+  assert.equal(remoteSpecs[0].copy.zh?.title, '春季特惠');
 
   const springNow = Math.floor(Date.parse('2027-03-05T12:00:00Z') / 1000);
-  const pickedRemote = resolveActiveShowcase({ nowSec: springNow, remoteSpec: remote });
+  const pickedRemote = resolveActiveShowcase({
+    nowSec: springNow,
+    remoteSpecs,
+    isStar: false,
+    appVersion: '10.2.1',
+  });
   assert.equal(pickedRemote?.id, 'spring-sale-2027');
+
+  const hiddenForStar = resolveActiveShowcase({
+    nowSec: springNow,
+    remoteSpecs,
+    isStar: true,
+    appVersion: '10.2.1',
+  });
+  assert.equal(hiddenForStar, null);
+
+  const hiddenForOldApp = resolveActiveShowcase({
+    nowSec: springNow,
+    remoteSpecs,
+    isStar: false,
+    appVersion: '9.9.0',
+  });
+  assert.equal(hiddenForOldApp, null);
+
+  const src = readFileSync(resolve('src/promo-showcase/PromoShowcase.tsx'), 'utf8');
+  assert.ok(src.includes("rpc('promo.list')"));
+  assert.ok(!src.includes('news.banner') && !src.includes('news.announcement'));
 
   assert.equal(resolvePromoLocale('zh-CN'), 'zh');
   assert.equal(resolvePromoLocale('ru-RU'), 'ru');

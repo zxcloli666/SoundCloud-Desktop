@@ -1,0 +1,103 @@
+{
+  "$schema": "../../promo.schema.json",
+  "id": "ny-2027",
+  "priority": 100,
+  "window": {
+    "from": "2026-12-30T00:00:00Z",
+    "until": "2027-01-05T20:59:59Z"
+  },
+  "theme": "newyear",
+  "effect": {
+    "kind": "snow",
+    "density": 1.15,
+    "speed": 1,
+    "wind": 0.25
+  },
+  "visual": {
+    "kind": "star-box-3d",
+    "boxTheme": "newyear",
+    "interactive3d": true
+  },
+  "copy": {
+    "ru": {
+      "badge": "Новый год · Скидки",
+      "title": "Купи Star Box и Star по новогодней скидке",
+      "subtitle": "Подарочный бокс с подпиской и стилем профиля или Star для себя по праздничной цене.",
+      "primaryCta": "Купить Star Box",
+      "secondaryCta": "Star со скидкой"
+    },
+    "en": {
+      "badge": "New Year · Sale",
+      "title": "Get Star Box and Star at New Year prices",
+      "subtitle": "A gift box with subscription and profile style, or Star for yourself on holiday sale.",
+      "primaryCta": "Buy Star Box",
+      "secondaryCta": "Star on sale"
+    },
+    "uk": {
+      "badge": "Новий рік · Знижки",
+      "title": "Купуй Star Box і Star за новорічною знижкою",
+      "subtitle": "Подарунковий бокс із підпискою та стилем профілю або Star для себе за святковою ціною.",
+      "primaryCta": "Купити Star Box",
+      "secondaryCta": "Star зі знижкою"
+    },
+    "de": {
+      "badge": "Neujahr · Rabatt",
+      "title": "Star Box und Star zum Neujahrspreis",
+      "subtitle": "Geschenkbox mit Abo und Profilstil oder Star für dich zum Feiertagspreis.",
+      "primaryCta": "Star Box kaufen",
+      "secondaryCta": "Star mit Rabatt"
+    },
+    "es": {
+      "badge": "Año Nuevo · Oferta",
+      "title": "Consigue Star Box y Star con descuento de Año Nuevo",
+      "subtitle": "Caja de regalo con suscripción y estilo de perfil, o Star para ti a precio festivo.",
+      "primaryCta": "Comprar Star Box",
+      "secondaryCta": "Star en oferta"
+    },
+    "fr": {
+      "badge": "Nouvel An · Promo",
+      "title": "Star Box et Star à prix de Nouvel An",
+      "subtitle": "Coffret cadeau avec abonnement et style de profil, ou Star pour toi en promo.",
+      "primaryCta": "Acheter Star Box",
+      "secondaryCta": "Star en promo"
+    },
+    "pt": {
+      "badge": "Ano Novo · Oferta",
+      "title": "Compre Star Box e Star com desconto de Ano Novo",
+      "subtitle": "Caixa de presente com assinatura e estilo de perfil, ou Star para você em promoção.",
+      "primaryCta": "Comprar Star Box",
+      "secondaryCta": "Star com desconto"
+    },
+    "tr": {
+      "badge": "Yeni Yıl · İndirim",
+      "title": "Star Box ve Star yılbaşı indirimiyle",
+      "subtitle": "Abonelik ve profil stili hediye kutusu ya da kendin için indirimli Star.",
+      "primaryCta": "Star Box al",
+      "secondaryCta": "İndirimli Star"
+    },
+    "ko": {
+      "badge": "새해 · 할인",
+      "title": "Star Box와 Star 새해 특별 할인",
+      "subtitle": "구독과 프로필 스타일이 담긴 선물 박스 또는 할인가로 즐기는 Star.",
+      "primaryCta": "Star Box 구매",
+      "secondaryCta": "Star 할인 보기"
+    },
+    "ar": {
+      "badge": "رأس السنة · خصم",
+      "title": "احصل على Star Box و Star بخصم رأس السنة",
+      "subtitle": "صندوق هدية باشتراك ونمط للملف الشخصي، أو اشتراك Star لك بسعر العيد.",
+      "primaryCta": "شراء Star Box",
+      "secondaryCta": "Star بخصم"
+    },
+    "zh": {
+      "badge": "新年 · 特惠",
+      "title": "新年特惠入手 Star Box 与 Star",
+      "subtitle": "含会员与主页装扮的礼盒，或以节日优惠价为自己开通 Star。",
+      "primaryCta": "购买 Star Box",
+      "secondaryCta": "特惠开通 Star"
+    }
+  },
+  "primaryAction": { "kind": "star-box" },
+  "secondaryAction": { "kind": "star-buy" },
+  "dismissible": true
+}

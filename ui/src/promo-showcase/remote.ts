@@ -7,11 +7,13 @@ import {
   type PromoLocale,
   type PromoLocaleMap,
   type PromoShowcaseSpec,
+  type PromoTarget,
   type PromoTheme,
   type PromoVisualKind,
 } from './types';
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const THEMES = new Set<PromoTheme>(['newyear', 'sale', 'spring', 'cyber', 'gold', 'custom']);
 const EFFECTS = new Set<PromoEffectKind>(['snow', 'confetti', 'sparks', 'petals', 'stars', 'none']);
 const VISUALS = new Set<PromoVisualKind>(['star-box-3d', 'none']);
@@ -44,86 +46,70 @@ function parseAction(raw: unknown): PromoAction | null {
   if (raw.kind === 'route' && typeof raw.route === 'string' && raw.route.startsWith('/')) {
     return { kind: 'route', route: raw.route };
   }
-  if (raw.type === 'route' && raw.target === 'star') {
-    return raw.intent === 'gift' ? { kind: 'star-box' } : { kind: 'star-buy' };
-  }
   return null;
 }
 
-function buildCopyFromRemote(raw: Record<string, unknown>): PromoLocaleMap | null {
-  const secondary =
-    isRecord(raw.showcase) && isRecord(raw.showcase.secondaryAction)
-      ? raw.showcase.secondaryAction
-      : null;
-  const secondaryLabels = secondary && isRecord(secondary.label) ? secondary.label : null;
-
-  if (isRecord(raw.text)) {
-    const map: Partial<Record<PromoLocale, PromoCopy>> = {};
-    const actions = Array.isArray(raw.actions) ? raw.actions : [];
-    const primaryLabelMap =
-      isRecord(actions[0]) && isRecord(actions[0].label) ? actions[0].label : null;
-    for (const locale of PROMO_LOCALES) {
-      const entry = raw.text[locale];
-      if (!isRecord(entry)) continue;
-      const title = pickString(entry.title);
-      if (!title) continue;
-      const primaryCta =
-        (primaryLabelMap ? pickString(primaryLabelMap[locale]) : '') ||
-        (primaryLabelMap ? pickString(primaryLabelMap.en) : '') ||
-        'Open';
-      const secondaryCta =
-        (secondaryLabels ? pickString(secondaryLabels[locale]) : '') ||
-        (secondaryLabels ? pickString(secondaryLabels.en) : '') ||
-        undefined;
-      map[locale] = {
-        badge: pickString(entry.badge),
-        title,
-        subtitle: pickString(entry.summary) || pickString(entry.body),
-        primaryCta,
-        secondaryCta,
-      };
-    }
-    const fallback = map.en ?? Object.values(map)[0];
-    if (!fallback) return null;
-    return { ...map, en: map.en ?? fallback };
-  }
-
-  const title = pickString(raw.title);
-  if (!title) return null;
-  const actionObj = isRecord(raw.action) ? raw.action : null;
-  const primaryCta = (actionObj ? pickString(actionObj.label) : '') || 'Open';
-  const secondaryCta = secondaryLabels ? pickString(secondaryLabels.en) || undefined : undefined;
-  return {
-    en: {
-      badge: pickString(raw.badge),
+function parseCopy(raw: unknown): PromoLocaleMap | null {
+  if (!isRecord(raw)) return null;
+  const map: Partial<Record<PromoLocale, PromoCopy>> = {};
+  for (const locale of PROMO_LOCALES) {
+    const entry = raw[locale];
+    if (!isRecord(entry)) continue;
+    const title = pickString(entry.title);
+    const primaryCta = pickString(entry.primaryCta);
+    if (!title || !primaryCta) continue;
+    const secondaryCta = pickString(entry.secondaryCta) || undefined;
+    map[locale] = {
+      badge: pickString(entry.badge),
       title,
-      subtitle: pickString(raw.summary),
+      subtitle: pickString(entry.subtitle),
       primaryCta,
       secondaryCta,
-    },
-  };
+    };
+  }
+  const fallback = map.en ?? Object.values(map)[0];
+  if (!fallback) return null;
+  return { ...map, en: map.en ?? fallback };
 }
 
-export function parseRemoteShowcase(raw: unknown): PromoShowcaseSpec | null {
-  if (!isRecord(raw) || !isRecord(raw.showcase)) return null;
+function parseTarget(raw: unknown): PromoTarget | undefined {
+  if (!isRecord(raw)) return undefined;
+  const minAppVersion =
+    typeof raw.minAppVersion === 'string' && SEMVER.test(raw.minAppVersion)
+      ? raw.minAppVersion
+      : undefined;
+  const starOnly = typeof raw.starOnly === 'boolean' ? raw.starOnly : undefined;
+  const nonStarOnly = typeof raw.nonStarOnly === 'boolean' ? raw.nonStarOnly : undefined;
+  if (!minAppVersion && starOnly === undefined && nonStarOnly === undefined) return undefined;
+  return { minAppVersion, starOnly, nonStarOnly };
+}
+
+export function parseRemotePromoCampaign(raw: unknown): PromoShowcaseSpec | null {
+  if (!isRecord(raw)) return null;
   const id = pickString(raw.id);
   if (!id) return null;
-  const copy = buildCopyFromRemote(raw);
+  const copy = parseCopy(raw.copy);
   if (!copy) return null;
+  const primaryAction = parseAction(raw.primaryAction);
+  if (!primaryAction) return null;
 
-  const sc = raw.showcase;
+  const win = isRecord(raw.window) ? raw.window : null;
+  const startsAt = parseTimestamp(win?.from) ?? 0;
+  const endsAt = parseTimestamp(win?.until);
+  if (endsAt === null || endsAt <= startsAt) return null;
+
   const theme =
-    typeof sc.theme === 'string' && THEMES.has(sc.theme as PromoTheme)
-      ? (sc.theme as PromoTheme)
+    typeof raw.theme === 'string' && THEMES.has(raw.theme as PromoTheme)
+      ? (raw.theme as PromoTheme)
       : 'custom';
-  const effectRaw = isRecord(sc.effect) ? sc.effect : null;
+  const effectRaw = isRecord(raw.effect) ? raw.effect : null;
   const effectKind =
     effectRaw &&
     typeof effectRaw.kind === 'string' &&
     EFFECTS.has(effectRaw.kind as PromoEffectKind)
       ? (effectRaw.kind as PromoEffectKind)
       : 'none';
-  const visualRaw = isRecord(sc.visual) ? sc.visual : null;
+  const visualRaw = isRecord(raw.visual) ? raw.visual : null;
   const visualKind =
     visualRaw &&
     typeof visualRaw.kind === 'string' &&
@@ -137,25 +123,15 @@ export function parseRemoteShowcase(raw: unknown): PromoShowcaseSpec | null {
       ? (visualRaw.boxTheme as PromoBoxTheme)
       : 'newyear';
 
-  const win = isRecord(raw.window) ? raw.window : null;
-  const startsAt =
-    parseTimestamp(win?.from ?? raw.startsAt ?? raw.publishedAt ?? raw.published_at) ?? 0;
-  const endsAt = parseTimestamp(win?.until ?? raw.endsAt) ?? Number.MAX_SAFE_INTEGER;
-  if (endsAt <= startsAt) return null;
-
-  const actions = Array.isArray(raw.actions) ? raw.actions : [];
-  const primaryAction = parseAction(actions[0] ?? raw.action) ?? { kind: 'star-box' };
-  const secondaryAction = parseAction(sc.secondaryAction) ?? undefined;
-  const styleRaw = isRecord(raw.style) ? raw.style : null;
-
   return {
     id,
+    priority: typeof raw.priority === 'number' && Number.isFinite(raw.priority) ? raw.priority : 0,
     startsAt,
     endsAt,
     theme,
-    accent: typeof sc.accent === 'string' && HEX_COLOR.test(sc.accent) ? sc.accent : undefined,
-    bgFrom: typeof sc.bgFrom === 'string' && HEX_COLOR.test(sc.bgFrom) ? sc.bgFrom : undefined,
-    bgTo: typeof sc.bgTo === 'string' && HEX_COLOR.test(sc.bgTo) ? sc.bgTo : undefined,
+    accent: typeof raw.accent === 'string' && HEX_COLOR.test(raw.accent) ? raw.accent : undefined,
+    bgFrom: typeof raw.bgFrom === 'string' && HEX_COLOR.test(raw.bgFrom) ? raw.bgFrom : undefined,
+    bgTo: typeof raw.bgTo === 'string' && HEX_COLOR.test(raw.bgTo) ? raw.bgTo : undefined,
     effect: {
       kind: effectKind,
       density: typeof effectRaw?.density === 'number' ? effectRaw.density : undefined,
@@ -173,12 +149,19 @@ export function parseRemoteShowcase(raw: unknown): PromoShowcaseSpec | null {
     },
     copy,
     primaryAction,
-    secondaryAction,
-    dismissible:
-      typeof styleRaw?.dismissible === 'boolean'
-        ? styleRaw.dismissible
-        : typeof raw.dismissible === 'boolean'
-          ? raw.dismissible
-          : true,
+    secondaryAction: parseAction(raw.secondaryAction) ?? undefined,
+    dismissible: typeof raw.dismissible === 'boolean' ? raw.dismissible : true,
+    target: parseTarget(raw.target),
   };
+}
+
+export function parseRemotePromoList(rawList: unknown): PromoShowcaseSpec[] {
+  if (!Array.isArray(rawList)) return [];
+  const specs: PromoShowcaseSpec[] = [];
+  for (const item of rawList) {
+    const parsed = parseRemotePromoCampaign(item);
+    if (parsed) specs.push(parsed);
+  }
+  specs.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || a.id.localeCompare(b.id));
+  return specs;
 }

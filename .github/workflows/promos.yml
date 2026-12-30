@@ -1,0 +1,46 @@
+name: Promos
+on:
+  pull_request:
+    paths: ['promos/**', '.github/workflows/promos.yml']
+  push:
+    branches: [main]
+    paths: ['promos/**', '.github/workflows/promos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node --test 'promos/tools/*.test.mjs'
+      - run: node promos/tools/check.mjs
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: promos-publish
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node promos/tools/build.mjs --rev "$GITHUB_SHA" --out "$RUNNER_TEMP/dist"
+      - working-directory: ${{ runner.temp }}/dist
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b promos-dist
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "promos ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" promos-dist

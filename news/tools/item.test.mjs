@@ -301,84 +301,8 @@ test('news.schema.json stays in sync with rules.mjs and summary escapes markdown
   assert.equal(schema.properties.text.maxProperties, rules.NEWS_LANGS.length);
   assert.equal(schema.$defs.altMap.maxProperties, rules.NEWS_LANGS.length);
   assert.equal(schema.$defs.labelMap.maxProperties, rules.NEWS_LANGS.length);
-  assert.deepEqual(schema.$defs.showcase.properties.theme.enum, rules.NEWS_SHOWCASE_THEMES);
-  assert.deepEqual(
-    schema.$defs.showcase.properties.effect.properties.kind.enum,
-    rules.NEWS_SHOWCASE_EFFECTS,
-  );
-  assert.deepEqual(
-    schema.$defs.showcase.properties.visual.properties.kind.enum,
-    rules.NEWS_SHOWCASE_VISUALS,
-  );
-  assert.deepEqual(
-    schema.$defs.showcase.properties.visual.properties.boxTheme.enum,
-    rules.NEWS_SHOWCASE_BOX_THEMES,
-  );
-  assert.deepEqual(
-    schema.$defs.showcase.properties.secondaryAction.properties.kind.enum,
-    rules.NEWS_SHOWCASE_ACTION_KINDS,
-  );
   assert.equal(schema.$defs.version.pattern, rules.SEMVER.source);
   assert.equal(schema.$defs.utcTime.pattern, rules.UTC_TIME.source);
   assert.equal(md('a|b'), 'a&#124;b');
   assert.equal(table(['a'], [['x|y'], [['p', 'q']]]), '| a |\n| --- |\n| x&#124;y |\n| p<br>q |');
-});
-
-test('showcase config validates on banner and announce and fails on chat or bad fields', () => {
-  const good = withItem(
-    'promo-ny',
-    {
-      id: 'promo-ny',
-      kind: 'banner',
-      publishedAt: '2026-12-30T00:00:00Z',
-      window: { from: '2026-12-30T00:00:00Z', until: '2027-01-05T20:59:59Z' },
-      target: { strictLang: true },
-      showcase: {
-        theme: 'newyear',
-        effect: { kind: 'snow', density: 1.2, speed: 1, wind: 0.25 },
-        visual: { kind: 'star-box-3d', boxTheme: 'newyear', interactive3d: true },
-        secondaryAction: { kind: 'star-buy', label: { en: 'Star sale', zh: 'Star 特惠' } },
-      },
-      text: { en: { title: 'New Year Sale' }, zh: { title: '新年特惠' } },
-    },
-    (dir) => loadItem(dir, null),
-  );
-  assert.deepEqual(good.errors, []);
-  assert.equal(good.entry.showcase.effect.kind, 'snow');
-  assert.equal(good.entry.showcase.secondaryAction.label.zh, 'Star 特惠');
-
-  const onChat = withItem(
-    'bad-chat-sc',
-    { ...baseChat('bad-chat-sc'), showcase: { theme: 'sale' } },
-    (dir) => loadItem(dir, null),
-  );
-  assert.match(onChat.errors.join('\n'), /showcase is only allowed on announce or banner/);
-
-  const badFields = withItem(
-    'bad-sc',
-    {
-      id: 'bad-sc',
-      kind: 'banner',
-      publishedAt: '2026-12-30T00:00:00Z',
-      window: { until: '2027-01-05T20:59:59Z' },
-      target: { strictLang: true },
-      showcase: {
-        theme: 'mars',
-        accent: 'red',
-        effect: { kind: 'rain', density: 9 },
-        visual: { kind: 'cube', boxTheme: 'lava' },
-        secondaryAction: { kind: 'route', route: 'http://evil', label: { en: 'Go' } },
-      },
-      text: { en: { title: 'Bad' } },
-    },
-    (dir) => loadItem(dir, null),
-  );
-  const text = badFields.errors.join('\n');
-  assert.match(text, /showcase\.theme must be one of/);
-  assert.match(text, /showcase\.accent must be #rrggbb/);
-  assert.match(text, /showcase\.effect\.kind must be one of/);
-  assert.match(text, /showcase\.effect\.density must be a number/);
-  assert.match(text, /showcase\.visual\.kind must be one of/);
-  assert.match(text, /showcase\.visual\.boxTheme must be one of/);
-  assert.match(text, /showcase\.secondaryAction\.route must be an internal route/);
 });

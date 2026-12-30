@@ -41,6 +41,12 @@ export type PromoAction =
   | { kind: 'star-buy' }
   | { kind: 'route'; route: string };
 
+export type PromoTarget = {
+  minAppVersion?: string;
+  starOnly?: boolean;
+  nonStarOnly?: boolean;
+};
+
 export type PromoCopy = {
   badge: string;
   title: string;
@@ -55,6 +61,7 @@ export type PromoLocaleMap = Partial<Record<PromoLocale, PromoCopy>> & {
 
 export type PromoShowcaseSpec = {
   id: string;
+  priority?: number;
   startsAt: number;
   endsAt: number;
   theme: PromoTheme;
@@ -67,6 +74,7 @@ export type PromoShowcaseSpec = {
   primaryAction: PromoAction;
   secondaryAction?: PromoAction;
   dismissible?: boolean;
+  target?: PromoTarget;
 };
 
 export type PointerField = {

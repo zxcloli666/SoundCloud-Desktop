@@ -7,9 +7,10 @@ import {
   type PromoLocale,
   type PromoLocaleMap,
   type PromoShowcaseSpec,
+  type PromoTarget,
 } from './types';
 
-export { parseRemoteShowcase } from './remote';
+export { parseRemotePromoCampaign, parseRemotePromoList } from './remote';
 
 const DISMISS_PREFIX = 'scd.promoShowcase.dismissed.';
 const DAY_MS = 86_400_000;
@@ -27,20 +28,61 @@ export function pickPromoCopy(copy: PromoLocaleMap, lang: string): PromoCopy {
   return copy[locale] ?? copy.en;
 }
 
+function compareSemver(a: string, b: string): number {
+  const pa = a.split('.').map((part) => Number.parseInt(part, 10) || 0);
+  const pb = b.split('.').map((part) => Number.parseInt(part, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+function matchesTarget(
+  target: PromoTarget | undefined,
+  isStar?: boolean,
+  appVersion?: string,
+): boolean {
+  if (!target) return true;
+  if (target.starOnly && isStar === false) return false;
+  if (target.nonStarOnly && isStar === true) return false;
+  if (target.minAppVersion && appVersion) {
+    const clean = appVersion.trim().replace(/^v/i, '').split('-')[0] ?? '';
+    if (/^\d+\.\d+\.\d+$/.test(clean) && compareSemver(clean, target.minAppVersion) < 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function resolveActiveShowcase(input: {
   nowSec: number;
+  remoteSpecs?: ReadonlyArray<PromoShowcaseSpec>;
   remoteSpec?: PromoShowcaseSpec | null;
   livePromo?: PayPromo | null;
   fallback?: PromoShowcaseSpec | null;
+  isStar?: boolean;
+  appVersion?: string;
   isDismissed?: (id: string) => boolean;
 }): PromoShowcaseSpec | null {
-  const { nowSec, remoteSpec, livePromo, fallback = NY_2027_STAR_BOX_PROMO, isDismissed } = input;
+  const {
+    nowSec,
+    remoteSpecs,
+    remoteSpec,
+    livePromo,
+    fallback = NY_2027_STAR_BOX_PROMO,
+    isStar,
+    appVersion,
+    isDismissed,
+  } = input;
   const dismissed = (id: string) => (isDismissed ? isDismissed(id) : false);
 
-  if (remoteSpec && nowSec >= remoteSpec.startsAt && nowSec <= remoteSpec.endsAt) {
-    if (!dismissed(remoteSpec.id) || remoteSpec.dismissible === false) {
-      return remoteSpec;
-    }
+  const candidates = remoteSpecs ? [...remoteSpecs] : remoteSpec ? [remoteSpec] : [];
+  candidates.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || a.id.localeCompare(b.id));
+  for (const spec of candidates) {
+    if (nowSec < spec.startsAt || nowSec > spec.endsAt) continue;
+    if (!matchesTarget(spec.target, isStar, appVersion)) continue;
+    if (!dismissed(spec.id) || spec.dismissible === false) return spec;
     return null;
   }
 
