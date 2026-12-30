@@ -82,13 +82,13 @@
 }
 
 @container (max-width: 680px) {
-  .ps-grid {
+  .ps-banner[data-promo-mode="inline"] .ps-grid {
     grid-template-columns: 1fr;
     padding: 20px 22px;
     gap: 14px;
   }
 
-  .ps-visual {
+  .ps-banner[data-promo-mode="inline"] .ps-visual {
     padding-right: 0;
   }
 }

@@ -20,6 +20,7 @@ import type { PointerField, PromoAction, PromoShowcaseSpec } from './types';
 import { StarBox3D } from './visuals/StarBox3D';
 import './PromoShowcase.css';
 import './PromoShowcaseThemes.css';
+import './PromoShowcaseOverlay.css';
 
 function sameLivePromo(a: PayPromo | null, b: PayPromo | null): boolean {
   if (a === b) return true;
@@ -41,8 +42,12 @@ function runAction(action: PromoAction) {
 
 export const PromoShowcase = memo(function PromoShowcase({
   specOverride,
+  mode = 'overlay',
+  dockHidden = false,
 }: {
   specOverride?: PromoShowcaseSpec;
+  mode?: 'overlay' | 'inline';
+  dockHidden?: boolean;
 }) {
   const lang = useLang();
   const livePromo = useSlice('pay.chooser', (c) => c?.promo ?? null, sameLivePromo);
@@ -155,11 +160,12 @@ export const PromoShowcase = memo(function PromoShowcase({
     ...(spec.bgTo ? { '--ps-bg-to': spec.bgTo } : {}),
   } as CSSProperties;
 
-  return (
+  const banner = (
     <section
       data-ui="promo-showcase"
       data-promo-id={spec.id}
       data-promo-theme={spec.theme}
+      data-promo-mode={mode}
       className="ps-banner"
       style={customStyle}
       onPointerMove={onPointerMove}
@@ -231,5 +237,17 @@ export const PromoShowcase = memo(function PromoShowcase({
         </button>
       )}
     </section>
+  );
+
+  if (mode === 'inline') return banner;
+
+  return (
+    <div
+      className="ps-overlay"
+      data-ui="promo-showcase-overlay"
+      data-dock-hidden={dockHidden ? '1' : undefined}
+    >
+      {banner}
+    </div>
   );
 });

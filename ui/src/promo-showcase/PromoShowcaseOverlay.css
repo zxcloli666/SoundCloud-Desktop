@@ -1,0 +1,104 @@
+.ps-overlay {
+  position: absolute;
+  right: calc(var(--right-float, 0px) + 20px);
+  bottom: calc(var(--dock-height, 110px) + 16px);
+  z-index: 75;
+  width: min(636px, calc(100% - var(--right-float, 0px) - 40px));
+  pointer-events: none;
+  transition:
+    right 220ms var(--ease-apple, ease),
+    bottom 220ms var(--ease-apple, ease);
+  animation: ps-overlay-enter 420ms var(--ease-apple, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.ps-overlay[data-dock-hidden="1"] {
+  bottom: 20px;
+}
+
+.ps-overlay .ps-banner {
+  pointer-events: auto;
+  box-shadow:
+    0 28px 68px rgb(0 0 0 / 0.58),
+    0 8px 24px rgb(0 0 0 / 0.34),
+    0 1px 0 rgb(255 255 255 / 0.2) inset,
+    0 -1px 0 rgb(0 0 0 / 0.4) inset;
+}
+
+[data-scheme="white"] .ps-overlay .ps-banner {
+  box-shadow:
+    0 24px 56px rgb(15 23 42 / 0.22),
+    0 6px 18px rgb(15 23 42 / 0.12),
+    0 1px 0 rgb(255 255 255 / 0.92) inset;
+}
+
+.ps-overlay .ps-grid {
+  padding: 20px 30px 20px 24px;
+  gap: 14px 18px;
+}
+
+.ps-overlay .ps-title {
+  font-size: clamp(19px, 1.9vw, 23px);
+}
+
+.ps-overlay .ps-sub {
+  font-size: 13px;
+}
+
+.ps-overlay .ps-btn {
+  height: 36px;
+  padding: 0 15px;
+  font-size: 13px;
+}
+
+.ps-overlay .ps-visual {
+  padding-right: 6px;
+}
+
+.ps-overlay .ps-box-stage {
+  width: 196px;
+  height: 162px;
+}
+
+.ps-overlay .ps-box-halo {
+  width: 214px;
+  height: 178px;
+}
+
+.ps-overlay .ps-box-hit {
+  width: 184px;
+  height: 156px;
+}
+
+.ps-overlay .ps-box-assembly {
+  transform: translateY(var(--ps-fy, 0px)) scale(calc(var(--ps-scale, 1) * 0.94))
+    rotateX(var(--ps-rx, -15deg)) rotateY(var(--ps-ry, -24deg));
+}
+
+@container (max-width: 520px) {
+  .ps-overlay .ps-grid {
+    grid-template-columns: 1fr;
+    padding: 18px 20px;
+    gap: 12px;
+  }
+
+  .ps-overlay .ps-visual {
+    padding-right: 0;
+  }
+}
+
+@keyframes ps-overlay-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-overlay {
+    animation: none;
+  }
+}
