@@ -8,10 +8,10 @@ use sc_player::Player;
 use sc_rpc::RpcError;
 use sc_settings::SettingsHandle;
 use scd_autostart::AutostartHandle;
-use scd_settings::{CloseAction, DesktopSettingsHandle};
+use scd_settings::{CloseAction, DesktopSettingsHandle, TrayLeftClick};
 use scd_tray::{
-    ClosePreference, ClosePromptAction, MenuQuality, TrayAction, TrayConfig, TrayHandle,
-    TrayIconImage,
+    ClosePreference, ClosePromptAction, LeftClickAction, MenuQuality, TrayAction, TrayConfig,
+    TrayHandle, TrayIconImage,
 };
 use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast::error::RecvError;
@@ -46,6 +46,10 @@ impl PlaylistPickerEvent {
             self.1.show_window();
         }
     }
+
+    pub(crate) fn show_window(&self) {
+        self.1.show_window();
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -64,13 +68,16 @@ pub fn register(
     let version = app.config().version.clone();
     let initial_menu = menu_state_of(&store, &version, &settings, &player, &library);
     let initial_tooltip = tooltip_of(&initial_menu);
-    let initial_close = map_close_action(desktop.get().close_action);
+    let current_desktop = desktop.get();
+    let initial_close = map_close_action(current_desktop.close_action);
+    let initial_left_click = map_left_click(current_desktop.tray_left_click);
     let initial_icon = app_icon.state();
     let save_desktop = desktop.clone();
     let config = config
         .with_initial_menu(initial_menu.clone())
         .with_tooltip(initial_tooltip.clone())
         .with_close_preference(initial_close)
+        .with_left_click(initial_left_click)
         .on_availability(move |available| {
             autostart.set_tray_available(available);
         })
@@ -99,6 +106,7 @@ pub fn register(
     let action_player = player.clone();
     let action_library = library.clone();
     let action_settings = settings.clone();
+    let action_desktop = desktop.clone();
     let action_store = store.clone();
     let handle = scd_tray::register(app, config, move |action| match action {
         TrayAction::SetQuality(quality) => {
@@ -116,7 +124,8 @@ pub fn register(
         }
         other => {
             if let Some(media) = map_action(other) {
-                actions::dispatch(media, &action_player, &action_library, &runtime);
+                let cap = actions::max_volume(action_desktop.read(|s| s.volume_boost_200));
+                actions::dispatch(media, &action_player, &action_library, &runtime, cap);
             }
         }
     });
@@ -131,6 +140,7 @@ pub fn register(
     let mut last_menu = initial_menu;
     let mut last_tooltip = initial_tooltip;
     let mut last_close = initial_close;
+    let mut last_left_click = initial_left_click;
     let mut last_icon_version = initial_icon.version;
     let mut last_dark = initial_dark;
     let mut was_available = handle.is_available();
@@ -156,10 +166,16 @@ pub fn register(
                     follower.sync_menu(next_menu.clone());
                     last_menu = next_menu;
                 }
-                let next_close = map_close_action(desktop.get().close_action);
+                let snap = desktop.get();
+                let next_close = map_close_action(snap.close_action);
                 if next_close != last_close {
                     follower.set_close_preference(next_close);
                     last_close = next_close;
+                }
+                let next_left_click = map_left_click(snap.tray_left_click);
+                if next_left_click != last_left_click {
+                    follower.set_left_click(next_left_click);
+                    last_left_click = next_left_click;
                 }
                 let next_icon_version = app_icon.state().version;
                 if next_icon_version != last_icon_version {
@@ -228,5 +244,12 @@ fn map_close_action(action: CloseAction) -> ClosePreference {
     match action {
         CloseAction::Tray => ClosePreference::Tray,
         CloseAction::Quit => ClosePreference::Quit,
+    }
+}
+
+fn map_left_click(action: TrayLeftClick) -> LeftClickAction {
+    match action {
+        TrayLeftClick::MiniPlayer => LeftClickAction::MiniPlayer,
+        TrayLeftClick::ShowWindow => LeftClickAction::ShowWindow,
     }
 }

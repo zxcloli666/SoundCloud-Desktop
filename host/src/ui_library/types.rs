@@ -84,8 +84,17 @@ pub struct LibraryTrackItem {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+pub struct GenreCountItem {
+    pub name: String,
+    #[ts(type = "number")]
+    pub count: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "snake_case")]
 pub struct LibraryPlaylistItem {
     pub urn: String,
+    pub album_id: Option<String>,
     pub title: String,
     pub owner: String,
     pub cover_raw: Option<String>,
@@ -241,6 +250,8 @@ pub struct LibraryCollectionView {
     #[ts(type = "`ui_selection:${string}` | null")]
     pub selection_key: Option<String>,
     pub filter: String,
+    pub genres: Vec<String>,
+    pub available_genres: Vec<GenreCountItem>,
     pub loading: bool,
     pub fetching_more: bool,
     pub more: bool,
@@ -270,6 +281,8 @@ impl Default for LibraryCollectionView {
             section: LibrarySection::Likes,
             selection_key: Some(crate::ui_selection::selection_slice_key("library:likes")),
             filter: String::new(),
+            genres: Vec::new(),
+            available_genres: Vec::new(),
             loading: false,
             fetching_more: false,
             more: false,

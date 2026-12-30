@@ -57,7 +57,11 @@ pub fn classify(keys: &[String], id: &str) -> Dirty {
             dirty.tabs = true;
             dirty.related = true;
             dirty.play = true;
-        } else if *key == star_key || *key == BLOCKED_KEY || *key == sc_pay::VIEWER_AURA_KEY {
+        } else if *key == star_key
+            || *key == BLOCKED_KEY
+            || *key == sc_pay::VIEWER_AURA_KEY
+            || key.starts_with("reaction:")
+        {
             dirty.hero = true;
         } else if *key == scd_settings::SLICE_KEY {
             dirty.hero = true;

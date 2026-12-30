@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::ui_collection::CollectionTrackItem;
-use crate::ui_library::{LibraryNoticeKind, LibraryPlaylistItem};
+use crate::ui_library::{GenreCountItem, LibraryNoticeKind, LibraryPlaylistItem};
 
 pub const UI_PLAYLIST_HERO_KEY: &str = "ui.playlist_hero";
 pub const UI_PLAYLIST_LIKE_KEY: &str = "ui.playlist_like";
@@ -150,6 +150,8 @@ pub struct PlaylistTracksView {
     pub fetching_more: bool,
     pub sort: TrackSort,
     pub query: String,
+    pub genres: Vec<String>,
+    pub available_genres: Vec<GenreCountItem>,
     pub searching: bool,
     #[ts(type = "number")]
     pub total_loaded: usize,

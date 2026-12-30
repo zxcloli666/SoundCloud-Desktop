@@ -233,26 +233,43 @@ fn draw_track_header(
     }
 
     if let Some(artist_slot) = layout.slot(SlotId::Artist) {
-        let artist = if track.artist.is_empty() {
-            text(model.lang, "app_name")
+        let karaoke_line = model
+            .karaoke_enabled
+            .then_some(model.lyric_line.as_deref())
+            .flatten()
+            .filter(|line| !line.trim().is_empty());
+        let (subtitle, fg, weight) = if let Some(line) = karaoke_line {
+            (
+                line.to_owned(),
+                ctx.tokens.accent,
+                FontWeight(artist_slot.style.font_weight.unwrap_or(600)),
+            )
         } else {
-            track.artist.clone()
+            let artist = if track.artist.is_empty() {
+                text(model.lang, "app_name")
+            } else {
+                track.artist.clone()
+            };
+            (
+                artist,
+                resolve_color_ref_or(
+                    artist_slot.style.fg.as_ref(),
+                    pal,
+                    ctx.tokens.ink.with_alpha(0.56),
+                ),
+                FontWeight(artist_slot.style.font_weight.unwrap_or(500)),
+            )
         };
         let size = artist_slot
             .style
             .font_size
             .unwrap_or(if is_compact { 11.0 } else { 11.5 });
-        let fg = resolve_color_ref_or(
-            artist_slot.style.fg.as_ref(),
-            pal,
-            ctx.tokens.ink.with_alpha(0.56),
-        );
         let mut layer = text_layer(
             SlotId::Artist.as_str(),
-            &artist,
+            &subtitle,
             artist_slot.rect,
             size,
-            FontWeight(artist_slot.style.font_weight.unwrap_or(500)),
+            weight,
             fg.with_alpha(row_opacity * artist_slot.style.opacity.unwrap_or(1.0)),
             TextAlign::Left,
             ctx.tokens,

@@ -104,7 +104,10 @@ pub async fn save_offline(app: App, _: ()) -> Result<bool, RpcError> {
     Ok(cache.save_offline(req, false).await.is_ok())
 }
 
-pub async fn download(app: App, _: ()) -> Result<bool, RpcError> {
+pub async fn download(
+    app: App,
+    args: Option<super::args::TrackSaveArgs>,
+) -> Result<bool, RpcError> {
     let Some(urn) = app.state::<TrackController>().current_urn() else {
         return Ok(false);
     };
@@ -113,7 +116,7 @@ pub async fn download(app: App, _: ()) -> Result<bool, RpcError> {
         label: Some("Audio".to_owned()),
     };
     app.state::<Library>()
-        .save_track_pick(&urn, text)
+        .save_track_pick(&urn, args.and_then(|a| a.effects), text)
         .await
         .map(|saved| saved.is_some())
 }

@@ -1,3 +1,5 @@
+use sc_app::PickText;
+use sc_cache::{ExportEffects, ExportFormat};
 use sc_library::{OrderTarget, StatsPeriod};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -34,6 +36,24 @@ pub struct LibraryGenreArgs {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct LibraryFilterArgs {
     pub query: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct LibraryGenresArgs {
+    pub genres: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct LibraryExportLikesArgs {
+    pub format: ExportFormat,
+    #[serde(default)]
+    #[ts(optional)]
+    pub effects: Option<ExportEffects>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub dialog: Option<PickText>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

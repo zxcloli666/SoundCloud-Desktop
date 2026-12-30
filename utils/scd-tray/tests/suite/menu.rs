@@ -205,6 +205,16 @@ fn labels_translate_in_all_seven_languages() {
             "الجودة",
             "الإعدادات...",
         ),
+        (
+            Lang::Zh,
+            "显示",
+            "播放",
+            "暂停",
+            "喜欢",
+            "退出",
+            "音质",
+            "设置...",
+        ),
     ];
     for (lang, show, play, pause, like, quit, quality, settings) in expected {
         let labels = TrayLabels::for_lang(lang);

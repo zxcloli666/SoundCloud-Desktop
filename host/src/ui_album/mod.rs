@@ -118,10 +118,12 @@ fn classify(
         } else if key == sc_cache::OFFLINE_KEY {
             dirty.save = true;
             dirty.main = true;
+        } else if key == sc_settings::SLICE_KEY {
+            dirty.save = true;
+            dirty.like = true;
         } else if key == sc_cache::BULK_KEY
             || key == sc_cache::SAVED_KEY
             || key == EXPORT_KEY
-            || key == sc_settings::SLICE_KEY
             || key == sc_auth::SLICE_KEY
         {
             dirty.save = true;

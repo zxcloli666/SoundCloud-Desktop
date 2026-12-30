@@ -195,8 +195,14 @@ pub fn build_collections_view(
     );
     let playlists_list = read_list_snap(
         store,
-        &strip_key(SearchSource::Catalog, StripKind::Playlists, q),
+        &ListKey::SearchPlaylists {
+            q: q.to_owned(),
+            user: None,
+        },
     );
+    let playlists_more_error =
+        !playlists_list.items.is_empty() && playlists_list.error && !playlists_list.loading_more;
+    let playlists_more = playlists_list.more && !playlists_more_error;
     SearchCollectionsView {
         query: q.to_owned(),
         albums: albums_list
@@ -213,6 +219,9 @@ pub fn build_collections_view(
             .collect(),
         playlists_loading: playlists_list.loading
             || (!playlists_list.loaded && !playlists_list.error),
-        playlists_error: playlists_list.error,
+        playlists_fetching_more: playlists_list.loading_more,
+        playlists_more,
+        playlists_error: playlists_list.items.is_empty() && playlists_list.error,
+        playlists_more_error,
     }
 }

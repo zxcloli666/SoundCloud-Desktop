@@ -14,9 +14,9 @@ use tokio::task::AbortHandle;
 use crate::ui_gate::{Batch, run_projection};
 
 pub use self::args::{
-    OfflineClearArgs, OfflineFilterArgs, OfflineLimitArgs, OfflineMountArgs, OfflinePlayArgs,
-    OfflineQueryArgs, OfflineReorderArgs, OfflineScopeArgs, OfflineSectionArgs, OfflineSortArgs,
-    OfflineUrnArgs,
+    OfflineClearArgs, OfflineExportCachedArgs, OfflineFilterArgs, OfflineLimitArgs,
+    OfflineMountArgs, OfflinePlayArgs, OfflineQueryArgs, OfflineReorderArgs, OfflineScopeArgs,
+    OfflineSectionArgs, OfflineSortArgs, OfflineUrnArgs,
 };
 pub use self::controller::OfflineSlices;
 pub use self::types::{
@@ -60,6 +60,7 @@ pub fn register(app: &mut Builder) -> OfflineSlices {
     app.method("ui.offline_clear_cache", play::clear_cache);
     app.method("ui.offline_set_limit", play::set_limit);
     app.method("ui.offline_try_online", play::try_online);
+    app.method("ui.offline_export_cached", play::export_cached);
     slices
 }
 

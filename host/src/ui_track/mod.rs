@@ -20,7 +20,7 @@ use crate::ui_gate::{Batch, run_projection};
 pub use self::args::{
     TrackCommentUrnArgs, TrackEditArgs, TrackHoverArgs, TrackLikeCommentArgs, TrackLyricsOpenArgs,
     TrackMountArgs, TrackPlaySimilarArgs, TrackPostCommentArgs, TrackReactMomentArgs,
-    TrackRetryArgs, TrackRetryScope, TrackSeekArgs, TrackSharingArgs, TrackUrnArg,
+    TrackRetryArgs, TrackRetryScope, TrackSaveArgs, TrackSeekArgs, TrackSharingArgs, TrackUrnArg,
 };
 pub(crate) use self::controller::TrackController;
 pub use self::controller::TrackSlices;
@@ -60,6 +60,7 @@ pub fn register(app: &mut Builder) -> TrackSlices {
     app.method("ui.track_play_next", actions::play_next);
     app.method("ui.track_save_offline", actions::save_offline);
     app.method("ui.track_download", actions::download);
+    app.method("ui.track_save", actions::download);
     app.method("ui.track_download_cover", actions::download_cover);
     app.method("ui.track_react_moment", actions::react_moment);
     app.method("ui.track_set_lyrics_open", actions::set_lyrics_open);

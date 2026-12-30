@@ -7,7 +7,7 @@ use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::{broadcast, mpsc};
 
 use self::feed::{is_metadata_slice, next_event};
-use crate::cover::LocalCovers;
+use crate::cover::{LocalCovers, RemoteCoverCache};
 use crate::driver::MediaKeysDriver;
 use crate::headset::{HeadsetKey, HookSlot, Replay};
 use crate::types::{MediaKeyEvent, MediaShellEvent, TrackMetadata};
@@ -35,6 +35,7 @@ pub(crate) struct SessionArgs {
     pub headset: HookSlot,
     pub on_shell: Option<ShellCallback>,
     pub local_covers: Option<LocalCovers>,
+    pub remote_covers: Option<Arc<RemoteCoverCache>>,
     pub sync_interval: Duration,
 }
 
@@ -45,6 +46,9 @@ struct Session {
     replay: Replay,
     on_shell: Option<ShellCallback>,
     local_covers: Option<LocalCovers>,
+    remote_covers: Option<Arc<RemoteCoverCache>>,
+    cover_tx: mpsc::UnboundedSender<(String, String)>,
+    pending_cover_url: Option<String>,
     periodic_sync: bool,
     sync_interval: Duration,
     last_metadata: Option<TrackMetadata>,
@@ -59,6 +63,7 @@ pub(crate) async fn run(args: SessionArgs) {
     let mut bus_rx = args.bus_rx;
     let mut events_rx = args.events_rx;
     let (replay_tx, mut replay_rx) = mpsc::unbounded_channel::<HeadsetKey>();
+    let (cover_tx, mut cover_rx) = mpsc::unbounded_channel::<(String, String)>();
     let replay: Replay = Arc::new(move |key| {
         let _ = replay_tx.send(key);
     });
@@ -69,6 +74,9 @@ pub(crate) async fn run(args: SessionArgs) {
         replay,
         on_shell: args.on_shell,
         local_covers: args.local_covers,
+        remote_covers: args.remote_covers,
+        cover_tx,
+        pending_cover_url: None,
         periodic_sync,
         sync_interval: args.sync_interval,
         last_metadata: None,
@@ -95,6 +103,10 @@ pub(crate) async fn run(args: SessionArgs) {
             Some(key) = replay_rx.recv() => {
                 let Some(deps) = deps_weak.upgrade() else { break };
                 session.apply_key(&deps, key.event());
+            }
+            Some((source_url, file_url)) = cover_rx.recv() => {
+                let Some(deps) = deps_weak.upgrade() else { break };
+                session.on_cover_ready(&deps, &source_url, file_url);
             }
             msg = player_rx.recv() => {
                 let Some(deps) = deps_weak.upgrade() else { break };

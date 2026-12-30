@@ -21,8 +21,15 @@ pub async fn play_all(app: App, args: PlaylistPlayAllArgs) -> Result<bool, RpcEr
         return Ok(false);
     };
     let query = controller.query();
+    let genres = controller.genres();
     let q = (!query.trim().is_empty()).then_some(query.as_str());
     let key = ListKey::PlaylistTracks { urn };
+    if !genres.is_empty() {
+        return Ok(app
+            .state::<Library>()
+            .play_filtered_genres(&key, q, &genres, None, args.shuffle)
+            .await);
+    }
     Ok(app
         .state::<Library>()
         .toggle_collection_play(&key, q, args.shuffle)
@@ -35,12 +42,13 @@ pub async fn play_track(app: App, args: PlaylistPlayTrackArgs) -> Result<bool, R
         return Ok(false);
     };
     let query = controller.query();
+    let genres = controller.genres();
     let library = app.state::<Library>().clone();
     let key = ListKey::PlaylistTracks { urn: urn.clone() };
     let tr_list = read_list(app.store(), &key);
     let playlist = read_playlist(app.store(), &urn);
     let raw = raw_track_urns(playlist.as_ref(), &tr_list);
-    let visible = visible_track_urns(&library, &urn, &query, &raw);
+    let visible = visible_track_urns(&library, &urn, &query, &genres, &raw);
     let Some(clicked_urn) = visible.get(args.index) else {
         return Ok(false);
     };
@@ -55,6 +63,11 @@ pub async fn play_track(app: App, args: PlaylistPlayTrackArgs) -> Result<bool, R
         return Ok(true);
     }
     let q = (!query.trim().is_empty()).then_some(query.as_str());
+    if !genres.is_empty() {
+        return Ok(library
+            .play_filtered_genres(&key, q, &genres, Some(clicked_urn), false)
+            .await);
+    }
     Ok(library.play_at(&key, q, args.index).await)
 }
 

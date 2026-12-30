@@ -58,6 +58,7 @@ pub fn register(app: &mut Builder) -> ArtistSlices {
     app.method("ui.artist_play_track", actions::play_track);
     app.method("ui.artist_toggle_pin", actions::toggle_pin);
     app.method("ui.artist_toggle_block", actions::toggle_block);
+    app.method("ui.artist_toggle_follow", actions::toggle_follow);
     app.method("ui.artist_hover", actions::hover);
     slices
 }

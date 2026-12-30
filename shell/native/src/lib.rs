@@ -25,6 +25,10 @@ mod pay_page;
 mod pay_visit;
 mod shell_state;
 mod snapshot;
+#[cfg(target_os = "windows")]
+mod taskbar_icons_windows;
+#[cfg(target_os = "windows")]
+mod taskbar_windows;
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 mod tray_menu;
 #[cfg(target_os = "linux")]

@@ -28,13 +28,14 @@ pub fn visible_track_urns(
     library: &Library,
     urn: &str,
     query: &str,
+    genres: &[String],
     raw: &[String],
 ) -> Vec<String> {
     let key = ListKey::PlaylistTracks {
         urn: urn.to_owned(),
     };
-    let filtered = library.filter(&key, query);
-    if !filtered.is_empty() || !query.trim().is_empty() {
+    let filtered = library.filter_genres(&key, query, genres);
+    if !filtered.is_empty() || !query.trim().is_empty() || !genres.is_empty() {
         return filtered;
     }
     raw.to_vec()
@@ -97,22 +98,27 @@ pub fn build_ribbon(
 
 pub fn build_tracks(
     store: &Store,
+    library: &Library,
     urn: &str,
     query: &str,
+    genres: &[String],
     raw_urns: &[String],
     visible_urns: &[String],
 ) -> PlaylistTracksView {
-    let tr_list = read_list(
-        store,
-        &ListKey::PlaylistTracks {
-            urn: urn.to_owned(),
-        },
-    );
+    let list_key = ListKey::PlaylistTracks {
+        urn: urn.to_owned(),
+    };
+    let tr_list = read_list(store, &list_key);
     let playlist = read_playlist(store, urn);
     let owner = playlist.as_ref().is_some_and(|p| is_owner(store, p));
     let sort = playlist_sort(store, urn);
     let sorted = sort != TrackSort::Default;
-    let filtering = !query.trim().is_empty();
+    let filtering = !query.trim().is_empty() || !genres.is_empty();
+    let available_genres = library
+        .list_genres(&list_key)
+        .into_iter()
+        .map(|(name, count)| crate::ui_library::GenreCountItem { name, count })
+        .collect();
     let keys = unique_keys(visible_urns);
     let tracks = visible_urns
         .iter()
@@ -135,6 +141,8 @@ pub fn build_tracks(
         fetching_more: tr_list.loading_more,
         sort,
         query: query.to_owned(),
+        genres: genres.to_vec(),
+        available_genres,
         searching: filtering && tr_list.more,
         total_loaded: raw_urns.len(),
         reorderable: owner && !sorted && !filtering,

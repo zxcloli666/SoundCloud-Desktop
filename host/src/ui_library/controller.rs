@@ -24,6 +24,7 @@ struct MountState {
     section: LibrarySection,
     genre: Option<String>,
     filter: String,
+    genres: Vec<String>,
     releases_filter: ReleaseFeedFilter,
     stats_period: StatsPeriod,
     prev_stats: Option<Stats>,
@@ -38,6 +39,7 @@ impl Default for MountState {
             section: LibrarySection::Likes,
             genre: None,
             filter: String::new(),
+            genres: Vec::new(),
             releases_filter: ReleaseFeedFilter::All,
             stats_period: StatsPeriod::Month,
             prev_stats: None,
@@ -82,6 +84,14 @@ impl LibraryController {
             .clone()
     }
 
+    pub(crate) fn genres(&self) -> Vec<String> {
+        self.state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .genres
+            .clone()
+    }
+
     pub(crate) fn section(&self) -> LibrarySection {
         self.state
             .lock()
@@ -113,6 +123,7 @@ impl LibraryController {
         }
         if section_changed || mode_changed {
             guard.filter.clear();
+            guard.genres.clear();
         }
     }
 
@@ -124,6 +135,15 @@ impl LibraryController {
     pub(crate) fn set_filter(&self, query: String) {
         let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         guard.filter = query;
+    }
+
+    pub(crate) fn set_genres(&self, genres: Vec<String>) {
+        let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        guard.genres = genres
+            .into_iter()
+            .map(|g| g.trim().to_owned())
+            .filter(|g| !g.is_empty())
+            .collect();
     }
 
     pub(crate) fn set_stats_period(&self, period: StatsPeriod) {
@@ -159,7 +179,14 @@ impl LibraryController {
     pub(crate) fn sync_opened(&self, store: &Store, library: &Library) {
         let mut guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         let layout = build_layout_view(store);
-        let desired = desired_lists(&layout, guard.mode, guard.section, guard.stats_period);
+        let liked_albums = library.liked_catalog_albums();
+        let desired = desired_lists(
+            &layout,
+            guard.mode,
+            guard.section,
+            guard.stats_period,
+            &liked_albums,
+        );
         for key in desired.difference(&guard.opened) {
             library.open(key.clone());
         }
@@ -170,11 +197,20 @@ impl LibraryController {
     }
 
     pub(crate) fn pump_filter_pages(&self, store: &Store, library: &Library) {
-        let (mode, section, filter) = {
+        let (mode, section, filter, has_genres) = {
             let guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            (guard.mode, guard.section, guard.filter.clone())
+            (
+                guard.mode,
+                guard.section,
+                guard.filter.clone(),
+                !guard.genres.is_empty(),
+            )
         };
-        if mode != LibraryMountMode::Collection || filter.trim().is_empty() {
+        if mode != LibraryMountMode::Collection {
+            return;
+        }
+        let always_pump = section == LibrarySection::Playlists;
+        if !always_pump && filter.trim().is_empty() && !has_genres {
             return;
         }
         let keys: &[ListKey] = match section {
@@ -212,7 +248,10 @@ impl LibraryController {
             library,
             &layout,
             guard.section,
-            &guard.filter,
+            super::collection::CollectionFilter {
+                query: &guard.filter,
+                genres: &guard.genres,
+            },
             guard.stats_period,
             guard.prev_stats.as_ref(),
         );

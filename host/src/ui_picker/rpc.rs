@@ -35,37 +35,51 @@ pub async fn more(app: App, _: ()) -> Result<(), RpcError> {
 
 pub async fn toggle(app: App, args: PickerToggleArgs) -> Result<(), RpcError> {
     let controller = app.state::<PickerController>().clone();
-    let (track_urn, session) = {
+    let (track_urns, session) = {
         let mut g = controller
             .state
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        let Some(urn) = g.track_urn.clone() else {
+        if g.track_urns.is_empty() {
             return Ok(());
-        };
+        }
         if !g.busy.insert(args.playlist.clone()) {
             return Ok(());
         }
-        (urn, g.session)
+        (g.track_urns.clone(), g.session)
     };
     controller.sync(&app);
-    let with = read_list(
-        app.store(),
-        &ListKey::PlaylistsWith {
-            urn: track_urn.clone(),
-        },
-    );
-    let inside = with.items.iter().any(|u| u == &args.playlist);
     let library = app.state::<Library>();
-    let res = if inside {
-        library
-            .remove_from_playlist(&args.playlist, &track_urn)
-            .await
-    } else {
+    let res = if track_urns.len() > 1 {
         let place = library.default_playlist_place();
-        library
-            .add_to_playlist(&args.playlist, &track_urn, place)
-            .await
+        let added = library
+            .add_tracks_to_playlist(&args.playlist, &track_urns, place)
+            .await;
+        if added.is_ok() {
+            app.state::<crate::ui_selection::SelectionController>()
+                .clear_if_active();
+            controller.close(&app);
+        }
+        added.map(|_| ())
+    } else {
+        let track_urn = &track_urns[0];
+        let with = read_list(
+            app.store(),
+            &ListKey::PlaylistsWith {
+                urn: track_urn.clone(),
+            },
+        );
+        let inside = with.items.iter().any(|u| u == &args.playlist);
+        if inside {
+            library
+                .remove_from_playlist(&args.playlist, track_urn)
+                .await
+        } else {
+            let place = library.default_playlist_place();
+            library
+                .add_to_playlist(&args.playlist, track_urn, place)
+                .await
+        }
     };
     controller.finish(&app, session, Some(&args.playlist));
     res
@@ -73,25 +87,31 @@ pub async fn toggle(app: App, args: PickerToggleArgs) -> Result<(), RpcError> {
 
 pub async fn create(app: App, args: PickerCreateArgs) -> Result<(), RpcError> {
     let controller = app.state::<PickerController>().clone();
-    let (track_urn, session) = {
+    let (track_urns, session) = {
         let mut g = controller
             .state
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        let Some(urn) = g.track_urn.clone() else {
+        if g.track_urns.is_empty() {
             return Ok(());
-        };
+        }
         if g.creating {
             return Ok(());
         }
         g.creating = true;
-        (urn, g.session)
+        (g.track_urns.clone(), g.session)
     };
     controller.sync(&app);
+    let multi = track_urns.len() > 1;
     let res = app
         .state::<Library>()
-        .create_playlist(&args.title, args.sharing, &[track_urn])
+        .create_playlist(&args.title, args.sharing, &track_urns)
         .await;
+    if res.is_ok() && multi {
+        app.state::<crate::ui_selection::SelectionController>()
+            .clear_if_active();
+        controller.close(&app);
+    }
     controller.finish(&app, session, None);
     res.map(|_| ())
 }

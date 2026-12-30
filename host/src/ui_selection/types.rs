@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+use sc_app::PickText;
+use sc_cache::{ExportEffects, ExportFormat};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -44,4 +46,18 @@ pub struct SelectionBarView {
     pub count: usize,
     pub can_shuffle: bool,
     pub can_queue: bool,
+    pub can_add_playlist: bool,
+    pub can_export: bool,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct SelectionExportArgs {
+    pub format: ExportFormat,
+    #[serde(default)]
+    #[ts(optional)]
+    pub effects: Option<ExportEffects>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub dialog: Option<PickText>,
 }

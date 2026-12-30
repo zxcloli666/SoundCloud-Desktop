@@ -22,7 +22,7 @@ pub use projection::bind;
 #[derive(Default)]
 pub(crate) struct State {
     session: u64,
-    pub(crate) track_urn: Option<String>,
+    pub(crate) track_urns: Vec<String>,
     pub(crate) query: String,
     pub(crate) busy: HashSet<String>,
     pub(crate) creating: bool,
@@ -30,9 +30,9 @@ pub(crate) struct State {
 }
 
 impl State {
-    fn reset(&mut self, urn: Option<String>) {
+    fn reset(&mut self, urns: Vec<String>) {
         self.session = self.session.wrapping_add(1);
-        self.track_urn = urn;
+        self.track_urns = urns;
         self.query.clear();
         self.busy.clear();
         self.creating = false;
@@ -57,9 +57,13 @@ pub(crate) struct PickerController {
 
 impl PickerController {
     pub(crate) fn open(&self, app: &App, urn: String) {
+        self.open_many(app, vec![urn]);
+    }
+
+    pub(crate) fn open_many(&self, app: &App, urns: Vec<String>) {
         {
             let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            g.reset(Some(urn));
+            g.reset(urns);
         }
         self.sync(app);
     }
@@ -67,7 +71,7 @@ impl PickerController {
     pub(crate) fn close(&self, app: &App) {
         {
             let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            g.reset(None);
+            g.reset(Vec::new());
         }
         self.sync(app);
     }
@@ -87,16 +91,19 @@ impl PickerController {
         let library = app.state::<Library>();
         let store = app.store();
         let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        let (track_urn, query, busy, creating) = (
-            g.track_urn.clone(),
+        let (track_urns, query, busy, creating) = (
+            g.track_urns.clone(),
             g.query.clone(),
             g.busy.clone(),
             g.creating,
         );
+        let single_urn = (track_urns.len() == 1).then(|| track_urns[0].clone());
         let mut desired = HashSet::new();
-        if let Some(urn) = &track_urn {
+        if !track_urns.is_empty() {
             desired.insert(ListKey::MyPlaylists);
-            desired.insert(ListKey::PlaylistsWith { urn: urn.clone() });
+            if let Some(urn) = &single_urn {
+                desired.insert(ListKey::PlaylistsWith { urn: urn.clone() });
+            }
         }
         for key in desired.difference(&g.opened) {
             library.open(key.clone());
@@ -109,14 +116,17 @@ impl PickerController {
             return;
         }
 
-        let Some(urn) = track_urn else {
+        if track_urns.is_empty() {
             set_if_changed(&self.slice, PlaylistPickerView::default());
             return;
-        };
+        }
 
         let mine = read_list(store, &ListKey::MyPlaylists);
-        let with = read_list(store, &ListKey::PlaylistsWith { urn: urn.clone() });
-        let holders: HashSet<&str> = with.items.iter().map(String::as_str).collect();
+        let holders_list = single_urn
+            .as_ref()
+            .map(|urn| read_list(store, &ListKey::PlaylistsWith { urn: urn.clone() }).items)
+            .unwrap_or_default();
+        let holders: HashSet<&str> = holders_list.iter().map(String::as_str).collect();
         let trimmed = query.trim();
         let urns = if trimmed.is_empty() {
             mine.items.clone()
@@ -144,8 +154,9 @@ impl PickerController {
             });
         }
 
+        let first_urn = track_urns[0].clone();
         let (track_title, track_artist, track_cover) = store
-            .get(&format!("track:{urn}"))
+            .get(&format!("track:{first_urn}"))
             .map(|s| {
                 let v = &s.value;
                 let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
@@ -165,11 +176,14 @@ impl PickerController {
             SettingsPlace::Start => "start",
             SettingsPlace::End => "end",
         };
+        let track_count = track_urns.len();
         set_if_changed(
             &self.slice,
             PlaylistPickerView {
                 open: true,
-                track_urn: Some(urn),
+                track_urn: Some(first_urn),
+                track_urns,
+                track_count,
                 track_title,
                 track_artist,
                 track_cover,
@@ -206,10 +220,10 @@ mod tests {
     #[test]
     fn old_requests_cannot_unlock_a_reopened_picker() {
         let mut state = State::default();
-        state.reset(Some("track".into()));
+        state.reset(vec!["track".into()]);
         let old = state.session;
-        state.reset(None);
-        state.reset(Some("track".into()));
+        state.reset(Vec::new());
+        state.reset(vec!["track".into()]);
         state.busy.insert("playlist".into());
         state.creating = true;
         assert!(!state.finish(old, Some("playlist")));

@@ -30,9 +30,9 @@ pub fn bind(app: &App) -> AbortHandle {
                     .state
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner)
-                    .track_urn
-                    .as_deref()
-                    .is_some_and(|urn| keys.iter().any(|key| relevant(key, urn))),
+                    .track_urns
+                    .iter()
+                    .any(|urn| keys.iter().any(|key| relevant(key, urn))),
             };
             if refresh {
                 controller.sync(&app);

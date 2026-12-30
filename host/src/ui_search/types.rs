@@ -188,7 +188,10 @@ pub struct SearchCollectionsView {
     pub albums_error: bool,
     pub playlists: Vec<SearchCollectionItem>,
     pub playlists_loading: bool,
+    pub playlists_fetching_more: bool,
+    pub playlists_more: bool,
     pub playlists_error: bool,
+    pub playlists_more_error: bool,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]

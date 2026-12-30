@@ -570,3 +570,45 @@ async fn controller_auto_syncs_unlike_track_silently() {
     assert_eq!(state.phase, Phase::Idle);
     assert!(!state.can_start);
 }
+
+#[tokio::test]
+async fn controller_exposes_can_start_for_pending_items_before_challenge() {
+    let dir = tempdir().unwrap();
+    let key = SigningKey::from_bytes(&[9u8; 32]);
+    let keys = Keys::from_pair("k1", key.verifying_key());
+    let bundle = signed_bundle(&key, SERIAL_FLOOR + 9);
+
+    let backend = Arc::new(MockBackend {
+        bundle: Mutex::new(Some(bundle)),
+        claims: Mutex::new(VecDeque::new()),
+        acks: Mutex::new(Vec::new()),
+    });
+    let webview = Arc::new(MockWebView::new(Vec::new(), Vec::new()));
+    let (_app, controller, _finished) =
+        make_controller(dir.path(), keys, backend.clone(), webview.clone());
+
+    let state = controller
+        .evaluate_snapshot(SyncSnapshot {
+            mobile_linked: true,
+            pending_total: 4,
+            pending_by_action: json!({ "like_track": 4 }),
+            last_run_at: None,
+        })
+        .await;
+    assert_eq!(state.phase, Phase::Idle);
+    assert!(state.can_start);
+    assert_eq!(state.pending, 4);
+
+    wait_for(
+        "silent empty run finishes while keeping manual sync available",
+        || {
+            let cur = controller.current();
+            cur.can_start && cur.pending == 4
+        },
+    )
+    .await;
+    let after = controller.current();
+    assert_eq!(after.phase, Phase::Idle);
+    assert!(after.can_start);
+    assert_eq!(after.pending, 4);
+}

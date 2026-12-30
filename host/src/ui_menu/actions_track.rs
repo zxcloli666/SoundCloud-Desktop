@@ -126,7 +126,11 @@ pub(crate) async fn run_track_action(
                 title: Some("Save track".to_owned()),
                 label: Some("Audio".to_owned()),
             };
-            if let Ok(Some(_)) = app.state::<Library>().save_track_pick(urn, text).await {
+            if let Ok(Some(_)) = app
+                .state::<Library>()
+                .save_track_pick(urn, None, text)
+                .await
+            {
                 push_toast(app, ToastTone::Ok, "menu.downloaded", None);
             }
         }

@@ -78,13 +78,17 @@ pub async fn hover(app: App, args: AlbumHoverArgs) -> Result<(), RpcError> {
 }
 
 pub async fn toggle_like(app: App, _: ()) -> Result<bool, RpcError> {
-    let (_, _, pl_urn) = app.state::<AlbumController>().tracked();
-    let Some(urn) = pl_urn else {
+    let (album_id, _, pl_urn) = app.state::<AlbumController>().tracked();
+    let library = app.state::<Library>();
+    if let Some(urn) = pl_urn {
+        let next = !library.reaction(&urn).liked;
+        return Ok(library.like_playlist(&urn, next).await);
+    }
+    let Some(id) = album_id else {
         return Ok(false);
     };
-    let library = app.state::<Library>();
-    let next = !library.reaction(&urn).liked;
-    Ok(library.like_playlist(&urn, next).await)
+    let next = !library.is_catalog_album_liked(&id);
+    Ok(library.like_catalog_album(&id, next))
 }
 
 pub async fn save_cache(app: App, _: ()) -> Result<usize, RpcError> {
@@ -132,6 +136,7 @@ pub async fn export(app: App, args: AlbumExportArgs) -> Result<bool, RpcError> {
             ListKey::Album { id },
             &album.title,
             args.format,
+            args.effects,
             args.dialog.unwrap_or_default(),
         )
         .await

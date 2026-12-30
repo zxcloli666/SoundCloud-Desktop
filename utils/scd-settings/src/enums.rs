@@ -176,3 +176,19 @@ pub enum PlayerSeekStyle {
     Waveform,
     Bar,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum TrayLeftClick {
+    #[default]
+    MiniPlayer,
+    ShowWindow,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum LyricsVisualizerStyle {
+    #[default]
+    Bars,
+    TrapNation,
+}

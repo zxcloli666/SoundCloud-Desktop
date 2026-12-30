@@ -23,6 +23,7 @@ pub struct Manifest {
     pub version: Version,
     pub notes: Option<String>,
     pub date: Option<String>,
+    pub force: bool,
     data: Data,
 }
 
@@ -32,6 +33,8 @@ struct Raw {
     version: String,
     notes: Option<String>,
     pub_date: Option<String>,
+    #[serde(default)]
+    force: bool,
     platforms: Option<HashMap<String, Platform>>,
     url: Option<String>,
     signature: Option<String>,
@@ -58,6 +61,7 @@ impl Manifest {
             version,
             notes: raw.notes,
             date: raw.pub_date,
+            force: raw.force,
             data,
         })
     }

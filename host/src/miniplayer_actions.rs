@@ -119,9 +119,14 @@ impl Host {
             MiniPlayerAction::OpenPlaylistPicker { urn } => {
                 trigger_playlist_picker(app, &urn);
             }
-            MiniPlayerAction::PlayUpNext { is_loop } => {
+            MiniPlayerAction::PlayUpNext {
+                is_loop,
+                queue_index,
+            } => {
                 if is_loop {
                     app.state::<Player>().seek(0.0);
+                } else if let Some(index) = queue_index {
+                    app.state::<Player>().play_index(index);
                 } else {
                     app.state::<Player>().next();
                 }

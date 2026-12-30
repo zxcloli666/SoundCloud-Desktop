@@ -17,7 +17,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 10,
+      "maxProperties": 11,
       "properties": {
         "en": { "$ref": "#/$defs/description" },
         "ru": { "$ref": "#/$defs/description" },
@@ -28,7 +28,8 @@
         "fr": { "$ref": "#/$defs/description" },
         "uk": { "$ref": "#/$defs/description" },
         "de": { "$ref": "#/$defs/description" },
-        "ar": { "$ref": "#/$defs/description" }
+        "ar": { "$ref": "#/$defs/description" },
+        "zh": { "$ref": "#/$defs/description" }
       }
     },
     "version": { "$ref": "#/$defs/version" },

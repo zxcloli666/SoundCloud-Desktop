@@ -12,15 +12,61 @@ use crate::metadata::{deck_duration_of, metadata_of};
 use crate::types::TrackMetadata;
 
 impl Session {
-    fn meta(&self, store: &Store, track: &Track) -> TrackMetadata {
+    fn meta(&mut self, store: &Store, track: &Track) -> TrackMetadata {
         let mut meta = metadata_of(track, deck_duration_of(store, &track.urn));
         if meta.cover_url.is_none()
             && let Some(covers) = &self.local_covers
             && let Some(path) = covers(&track.urn)
         {
             meta.cover_url = file_cover_url(&path);
+        } else if let Some(raw_url) = meta.cover_url.clone()
+            && raw_url.starts_with("https://")
+            && let Some(remote) = self.remote_covers.clone()
+        {
+            if let Some(cached) = remote.cached_url(&raw_url) {
+                meta.cover_url = Some(cached);
+                self.pending_cover_url = None;
+            } else {
+                let replace_https = remote.replace_https();
+                if self.pending_cover_url.as_deref() != Some(raw_url.as_str()) {
+                    self.pending_cover_url = Some(raw_url.clone());
+                    let tx = self.cover_tx.clone();
+                    tokio::spawn(async move {
+                        if let Some(file_url) = remote.fetch_and_cache(&raw_url).await {
+                            let _ = tx.send((raw_url, file_url));
+                        }
+                    });
+                }
+                if replace_https {
+                    meta.cover_url = None;
+                }
+            }
         }
         meta
+    }
+
+    pub(super) fn on_cover_ready(
+        &mut self,
+        deps: &SessionDeps,
+        source_url: &str,
+        file_url: String,
+    ) {
+        if self.pending_cover_url.as_deref() == Some(source_url) {
+            self.pending_cover_url = None;
+        }
+        let Some(track) = deps.player.current() else {
+            return;
+        };
+        let expected = crate::metadata::cover_url_of(&track);
+        if expected.as_deref() != Some(source_url) {
+            return;
+        }
+        let mut meta = metadata_of(&track, deck_duration_of(&deps.store, &track.urn));
+        meta.cover_url = Some(file_url);
+        if self.last_metadata.as_ref() != Some(&meta) {
+            self.driver.set_metadata(&meta);
+            self.last_metadata = Some(meta);
+        }
     }
 
     pub(super) fn sync_initial(

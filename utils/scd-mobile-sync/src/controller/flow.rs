@@ -102,7 +102,10 @@ impl Controller {
             return next;
         }
 
+        let ready = prompt_state(snapshot.pending_total, &trigger, true);
+        self.slice.set(ready.clone());
         inner.running = true;
+        inner.interactive = false;
         self.cancel.store(false, Ordering::Release);
         drop(inner);
         let this = self.clone();
@@ -111,7 +114,7 @@ impl Controller {
             this.run_bundle(session, bundle, false, pending, Some(trigger))
                 .await;
         });
-        self.slice.get()
+        ready
     }
 
     pub async fn start(&self) -> Result<MobileSyncState, RpcError> {
@@ -124,7 +127,10 @@ impl Controller {
         }
         let now = unix_now();
         let mut inner = self.inner.lock().await;
-        if inner.running || inner.session != session {
+        if inner.session != session {
+            return Ok(self.slice.get());
+        }
+        if inner.running && inner.interactive {
             return Ok(self.slice.get());
         }
         let Some(bundle) = inner.bundle.clone() else {
@@ -142,7 +148,15 @@ impl Controller {
             highest,
         )
         .map_err(|reject| RpcError::new(reject.code(), reject.code()))?;
+        let run_session = if inner.running {
+            self.cancel.store(true, Ordering::Release);
+            inner.session = inner.session.wrapping_add(1);
+            inner.session
+        } else {
+            session
+        };
         inner.running = true;
+        inner.interactive = true;
         inner.silent_backoff_until = 0;
         let trigger = inner.trigger.clone();
         self.cancel.store(false, Ordering::Release);
@@ -165,7 +179,7 @@ impl Controller {
         let this = self.clone();
         let pending = prev.pending;
         self.runtime.spawn(async move {
-            this.run_bundle(session, bundle, true, pending, trigger)
+            this.run_bundle(run_session, bundle, true, pending, trigger)
                 .await;
         });
         Ok(starting)

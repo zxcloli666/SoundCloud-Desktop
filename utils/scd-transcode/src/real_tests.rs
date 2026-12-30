@@ -113,6 +113,7 @@ async fn real_ffmpeg_remuxes_probes_and_exports() {
         dest: mp3.clone(),
         format: ExportFormat::Mp3,
         tags: tags.clone(),
+        effects: None,
     };
     transcoder.export(job).await.unwrap();
     let probed = probe(&mp3);
@@ -129,6 +130,7 @@ async fn real_ffmpeg_remuxes_probes_and_exports() {
         dest: exported.clone(),
         format: ExportFormat::M4a,
         tags,
+        effects: None,
     };
     transcoder.export(job).await.unwrap();
     let probed = probe(&exported);

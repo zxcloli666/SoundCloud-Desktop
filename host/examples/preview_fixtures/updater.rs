@@ -39,6 +39,8 @@ impl UpdaterFixture {
             exe: Some(root.join("SoundCloud.app/Contents/MacOS/soundcloud-desktop")),
             args: vec!["--preview".to_owned()],
             runner: self.runner.clone(),
+            initial_skipped: None,
+            on_skip: None,
         }
     }
 }

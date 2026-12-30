@@ -112,6 +112,8 @@ impl Harness {
                 .map(str::to_owned)
                 .to_vec(),
             runner: runner.clone(),
+            initial_skipped: None,
+            on_skip: None,
         };
         let handle = register(&mut builder, updater, net, settings);
         let app = builder.build();

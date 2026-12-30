@@ -38,6 +38,7 @@ struct State {
     urn: Option<String>,
     curator_urn: Option<String>,
     query: String,
+    genres: Vec<String>,
     opened: HashSet<ListKey>,
     checked: HashSet<String>,
     mp3_supported: bool,
@@ -85,12 +86,21 @@ impl PlaylistController {
             .clone()
     }
 
+    pub(crate) fn genres(&self) -> Vec<String> {
+        self.state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .genres
+            .clone()
+    }
+
     pub(crate) fn set_mount(&self, urn: Option<String>) {
         let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         if g.urn != urn {
             g.urn = urn;
             g.curator_urn = None;
             g.query.clear();
+            g.genres.clear();
             g.checked.clear();
             if let Some(t) = g.hover_task.take() {
                 t.abort();
@@ -103,6 +113,17 @@ impl PlaylistController {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .query = query;
+    }
+
+    pub(crate) fn set_genres(&self, genres: Vec<String>) {
+        self.state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .genres = genres
+            .into_iter()
+            .map(|g| g.trim().to_owned())
+            .filter(|g| !g.is_empty())
+            .collect();
     }
 
     pub(crate) fn set_mp3(&self, ok: bool) {
@@ -185,7 +206,7 @@ fn push_dirty(g: &State, app: &App, urn: &str, dirty: Dirty) {
     };
     let store = app.store();
     let library = app.state::<Library>();
-    let (query, mp3) = (g.query.clone(), g.mp3_supported);
+    let (query, genres, mp3) = (g.query.clone(), g.genres.clone(), g.mp3_supported);
     let need_raw = dirty.hero || dirty.tracks || dirty.play || dirty.save;
     let playlist = need_raw.then(|| read_playlist(store, urn)).flatten();
     let tr_list = need_raw.then(|| {
@@ -202,7 +223,7 @@ fn push_dirty(g: &State, app: &App, urn: &str, dirty: Dirty) {
         Vec::new()
     };
     let visible = if dirty.tracks || dirty.play {
-        visible_track_urns(library, urn, &query, &raw)
+        visible_track_urns(library, urn, &query, &genres, &raw)
     } else {
         Vec::new()
     };
@@ -214,7 +235,7 @@ fn push_dirty(g: &State, app: &App, urn: &str, dirty: Dirty) {
     let next_curator = dirty.curator.then(|| build_curator(store, urn));
     let next_tracks = dirty
         .tracks
-        .then(|| build_tracks(store, urn, &query, &raw, &visible));
+        .then(|| build_tracks(store, library, urn, &query, &genres, &raw, &visible));
     let next_ribbon = (dirty.tracks || dirty.play).then(|| {
         let play = next_play
             .clone()

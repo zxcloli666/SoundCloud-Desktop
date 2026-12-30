@@ -37,6 +37,117 @@ pub(crate) struct OverlayDrag {
     last_local: (f32, f32),
     win_pos: (f64, f64),
     use_cursor: bool,
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    captured: bool,
+}
+
+impl OverlayDrag {
+    fn from_positions(
+        win_pos: (f64, f64),
+        cursor: Option<(f64, f64)>,
+        local: (f32, f32),
+        captured: bool,
+    ) -> Self {
+        if let Some((cx, cy)) = cursor {
+            Self {
+                offset_x: cx - win_pos.0,
+                offset_y: cy - win_pos.1,
+                last_local: local,
+                win_pos,
+                use_cursor: true,
+                captured,
+            }
+        } else {
+            Self {
+                offset_x: 0.0,
+                offset_y: 0.0,
+                last_local: local,
+                win_pos,
+                use_cursor: false,
+                captured,
+            }
+        }
+    }
+
+    fn advance(&mut self, cursor: Option<(f64, f64)>, local: (f32, f32), scale: f64) -> (f64, f64) {
+        let next = if self.use_cursor
+            && let Some((cx, cy)) = cursor
+        {
+            (cx - self.offset_x, cy - self.offset_y)
+        } else {
+            let dx = f64::from(local.0 - self.last_local.0);
+            let dy = f64::from(local.1 - self.last_local.1);
+            self.last_local = local;
+            (self.win_pos.0 + dx * scale, self.win_pos.1 + dy * scale)
+        };
+        self.win_pos = next;
+        next
+    }
+
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    fn should_end_on_leave(&self, left_button_down: bool) -> bool {
+        !self.captured && !left_button_down
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn win_physical_cursor() -> Option<(f64, f64)> {
+    use windows::Win32::Foundation::POINT;
+    use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
+    let mut pt = POINT::default();
+    unsafe { GetCursorPos(&mut pt) }
+        .ok()
+        .map(|()| (f64::from(pt.x), f64::from(pt.y)))
+}
+
+#[cfg(target_os = "windows")]
+fn win_capture(surface: &SurfaceWindow) -> bool {
+    use tao::platform::windows::WindowExtWindows;
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::Input::KeyboardAndMouse::SetCapture;
+    let hwnd = HWND(surface.window().hwnd() as *mut _);
+    unsafe {
+        SetCapture(hwnd);
+    }
+    true
+}
+
+#[cfg(target_os = "windows")]
+fn win_release_capture() {
+    use windows::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture;
+    let _ = unsafe { ReleaseCapture() };
+}
+
+#[cfg(target_os = "windows")]
+fn win_left_button_down() -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+    unsafe { (GetAsyncKeyState(i32::from(VK_LBUTTON.0)) as u16) & 0x8000 != 0 }
+}
+
+fn drag_win_pos(surface: &SurfaceWindow) -> (f64, f64) {
+    #[cfg(target_os = "windows")]
+    {
+        surface
+            .window()
+            .outer_position()
+            .map(|p| (f64::from(p.x), f64::from(p.y)))
+            .unwrap_or((0.0, 0.0))
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        surface.outer_position().unwrap_or((0.0, 0.0))
+    }
+}
+
+fn drag_cursor_pos(surface: &SurfaceWindow) -> Option<(f64, f64)> {
+    #[cfg(target_os = "windows")]
+    {
+        win_physical_cursor()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        surface.cursor_position()
+    }
 }
 
 fn drag_scale(surface: &SurfaceWindow) -> f64 {
@@ -71,26 +182,15 @@ pub(crate) fn begin_drag(surface: &SurfaceWindow, event: &SurfaceEvent) -> Optio
         SurfaceEvent::Input(SurfaceInput::PointerDown { x, y, .. }) => (*x, *y),
         _ => (0.0, 0.0),
     };
-    let win_pos = surface.outer_position().unwrap_or((0.0, 0.0));
-    let scale = drag_scale(surface);
-    let win_pos = (win_pos.0 * scale, win_pos.1 * scale);
-    if let Some((cx, cy)) = surface.cursor_position() {
-        Some(OverlayDrag {
-            offset_x: cx * scale - win_pos.0,
-            offset_y: cy * scale - win_pos.1,
-            last_local: local,
-            win_pos,
-            use_cursor: true,
-        })
-    } else {
-        Some(OverlayDrag {
-            offset_x: 0.0,
-            offset_y: 0.0,
-            last_local: local,
-            win_pos,
-            use_cursor: false,
-        })
-    }
+    let win_pos = drag_win_pos(surface);
+    let cursor = drag_cursor_pos(surface);
+    #[cfg(target_os = "windows")]
+    let captured = win_capture(surface);
+    #[cfg(not(target_os = "windows"))]
+    let captured = false;
+    Some(OverlayDrag::from_positions(
+        win_pos, cursor, local, captured,
+    ))
 }
 
 pub(crate) fn step_overlay_drag(
@@ -106,17 +206,8 @@ pub(crate) fn step_overlay_drag(
     match event {
         SurfaceEvent::Input(SurfaceInput::PointerMove { x, y }) => {
             let scale = drag_scale(surface);
-            let (nx, ny) = if drag.use_cursor
-                && let Some((cx, cy)) = surface.cursor_position()
-            {
-                (cx * scale - drag.offset_x, cy * scale - drag.offset_y)
-            } else {
-                let dx = f64::from(*x - drag.last_local.0);
-                let dy = f64::from(*y - drag.last_local.1);
-                drag.last_local = (*x, *y);
-                (drag.win_pos.0 + dx * scale, drag.win_pos.1 + dy * scale)
-            };
-            drag.win_pos = (nx, ny);
+            let cursor = drag_cursor_pos(surface);
+            let (nx, ny) = drag.advance(cursor, (*x, *y), scale);
             set_drag_pos(surface, nx, ny);
             true
         }
@@ -124,6 +215,10 @@ pub(crate) fn step_overlay_drag(
             button: PointerButton::Left,
             ..
         }) => {
+            #[cfg(target_os = "windows")]
+            if drag.captured {
+                win_release_capture();
+            }
             *drag_slot = None;
             record_position(surface, positions, mode);
             positions.persist();
@@ -131,6 +226,13 @@ pub(crate) fn step_overlay_drag(
         }
         #[cfg(not(target_os = "macos"))]
         SurfaceEvent::Input(SurfaceInput::PointerLeave) => {
+            #[cfg(target_os = "windows")]
+            let left_down = win_left_button_down();
+            #[cfg(not(target_os = "windows"))]
+            let left_down = false;
+            if !drag.should_end_on_leave(left_down) {
+                return true;
+            }
             *drag_slot = None;
             record_position(surface, positions, mode);
             positions.persist();
@@ -254,4 +356,32 @@ pub(crate) fn sync_surface_props(
         track.click_through = click_through;
     }
     material_changed
+}
+
+#[cfg(test)]
+mod tests {
+    use super::OverlayDrag;
+
+    #[test]
+    fn physical_cursor_drag_keeps_exact_offset_across_dpi_changes() {
+        let mut drag =
+            OverlayDrag::from_positions((1800.0, 200.0), Some((1860.0, 220.0)), (48.0, 16.0), true);
+        let p1 = drag.advance(Some((2000.0, 260.0)), (48.0, 16.0), 1.5);
+        assert_eq!(p1, (1940.0, 240.0));
+        let p2 = drag.advance(Some((2400.0, 320.0)), (48.0, 16.0), 1.0);
+        assert_eq!(p2, (2340.0, 300.0));
+    }
+
+    #[test]
+    fn captured_drag_survives_pointer_leave() {
+        let captured =
+            OverlayDrag::from_positions((100.0, 100.0), Some((120.0, 110.0)), (0.0, 0.0), true);
+        assert!(!captured.should_end_on_leave(false));
+        assert!(!captured.should_end_on_leave(true));
+
+        let uncaptured =
+            OverlayDrag::from_positions((100.0, 100.0), Some((120.0, 110.0)), (0.0, 0.0), false);
+        assert!(!uncaptured.should_end_on_leave(true));
+        assert!(uncaptured.should_end_on_leave(false));
+    }
 }

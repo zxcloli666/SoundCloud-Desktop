@@ -242,6 +242,7 @@ fn lang_of(language: Language) -> Lang {
         Language::Uk => Lang::Uk,
         Language::De => Lang::De,
         Language::Ar => Lang::Ar,
+        Language::Zh => Lang::Zh,
     }
 }
 

@@ -14,20 +14,23 @@ mod types;
 #[cfg(target_os = "windows")]
 mod windows;
 
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use sc_app::Builder;
+use sc_net::Net;
 use sc_player::Player;
 use tokio::sync::{broadcast, mpsc};
 use tokio::task::AbortHandle;
 
+use crate::cover::RemoteCoverCache;
 use crate::driver::NoopDriver;
 use crate::headset::HookSlot;
 use crate::session::{SessionArgs, SessionDeps, ShellCallback};
 
-pub use crate::cover::LocalCovers;
+pub use crate::cover::{LocalCovers, RemoteCoverCache as MediaCoverCache};
 pub use crate::driver::MediaKeysDriver;
 pub use crate::headset::{HeadsetHook, HeadsetKey, Replay};
 pub use crate::metadata::{cover_url_of, duration_of, metadata_of, secs_to_duration};
@@ -51,6 +54,7 @@ pub struct MediaKeysConfig {
     main_thread: Option<MainThread>,
     on_shell: Option<ShellCallback>,
     local_covers: Option<LocalCovers>,
+    remote_covers: Option<RemoteCoverCache>,
     sync_interval: Duration,
 }
 
@@ -61,6 +65,7 @@ impl MediaKeysConfig {
             main_thread: None,
             on_shell: None,
             local_covers: None,
+            remote_covers: None,
             sync_interval: POSITION_SYNC_INTERVAL,
         }
     }
@@ -96,6 +101,16 @@ impl MediaKeysConfig {
 
     pub fn with_local_covers(mut self, covers: LocalCovers) -> Self {
         self.local_covers = Some(covers);
+        self
+    }
+
+    pub fn with_remote_covers(mut self, net: Net, cache_dir: PathBuf) -> Self {
+        self.remote_covers = Some(RemoteCoverCache::new(net, cache_dir));
+        self
+    }
+
+    pub fn with_remote_cover_cache(mut self, cache: RemoteCoverCache) -> Self {
+        self.remote_covers = Some(cache);
         self
     }
 
@@ -178,6 +193,7 @@ pub fn register(app: &mut Builder, config: MediaKeysConfig, player: Player) -> M
     let main_thread = config.main_thread;
     let on_shell = config.on_shell;
     let local_covers = config.local_covers;
+    let remote_covers = config.remote_covers.map(Arc::new);
     let sync_interval = config.sync_interval;
 
     let (driver, events_rx): (Arc<dyn MediaKeysDriver>, Option<_>) = match config.backend {
@@ -211,6 +227,7 @@ pub fn register(app: &mut Builder, config: MediaKeysConfig, player: Player) -> M
             headset: headset.clone(),
             on_shell,
             local_covers,
+            remote_covers,
             sync_interval,
         };
         let task = app.runtime().spawn(session::run(args)).abort_handle();

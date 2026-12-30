@@ -58,6 +58,10 @@ pub fn desired_lists(mounted: bool, state: &SearchState, wave_continued: bool) -
     match mode {
         SearchMode::Catalog => {
             keys.insert(ListKey::SearchLyrics { q: q.clone() });
+            keys.insert(ListKey::SearchPlaylists {
+                q: q.clone(),
+                user: None,
+            });
             for kind in [
                 StripKind::Artists,
                 StripKind::Users,
@@ -99,12 +103,11 @@ pub fn build_header_view(
     } else {
         Vec::new()
     };
-    let effective_kind =
-        if state.prefs.mode == SearchMode::Catalog && state.prefs.layout == SearchLayout::List {
-            kind
-        } else {
-            SearchResultKind::Tracks
-        };
+    let effective_kind = if state.prefs.mode == SearchMode::Catalog {
+        kind
+    } else {
+        SearchResultKind::Tracks
+    };
     SearchHeaderView {
         mode: state.prefs.mode,
         view: state.prefs.view,
@@ -123,7 +126,7 @@ pub fn build_sections(store: &Store, state: &SearchState, kind: SearchResultKind
     let (query, searching) = active_query(state);
     let mode = state.prefs.mode;
     let layout = state.prefs.layout;
-    let effective_kind = if mode == SearchMode::Catalog && layout == SearchLayout::List {
+    let effective_kind = if mode == SearchMode::Catalog {
         kind
     } else {
         SearchResultKind::Tracks
