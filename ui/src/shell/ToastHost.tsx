@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { createPortal } from 'react-dom';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { Language, ShellToast } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
 import { navigate } from '../router';
@@ -28,6 +28,7 @@ const ExportEndToastCard = memo(function ExportEndToastCard({
   lang: Language;
 }) {
   const t = useT();
+  const caps = useCapabilities();
   const success = toast.key === 'library.export_done';
   const skipped = toast.counts?.skipped ?? 0;
 
@@ -57,7 +58,7 @@ const ExportEndToastCard = memo(function ExportEndToastCard({
           onClick={() => void rpc('ui.dismiss_toast', { id: toast.id }).catch(() => {})}
         />
       </div>
-      {toast.action_key === 'export_reveal' && (
+      {caps.file_reveal && toast.action_key === 'export_reveal' && (
         <div className="sh-export-toast__foot">
           <button
             type="button"

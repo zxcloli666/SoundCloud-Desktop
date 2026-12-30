@@ -36,6 +36,7 @@ object HostBridge {
         OfflineMediaStore.attach(application)
         MediaPlayback.attach(application)
         DownloadNotifications.attach(application)
+        ChatNotifications.attach(application)
         setAndroidContext(application)
     }
 
@@ -59,6 +60,14 @@ object HostBridge {
     fun onMediaClear() {
         MediaPlayback.onClear()
     }
+
+    @JvmStatic
+    fun onChatNotification(payload: String) {
+        ChatNotifications.onAlert(payload)
+    }
+
+    @JvmStatic
+    external fun notificationClick(id: String)
 
     @JvmStatic
     fun onDownloadStatus(payload: String) {

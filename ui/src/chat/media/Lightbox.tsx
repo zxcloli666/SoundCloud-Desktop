@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { rpc, useSlice } from '../../core';
+import { rpc, useBackHandler, useSlice } from '../../core';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
 import { ChevronLeftIcon, ChevronRightIcon } from '../../ui';
@@ -31,6 +31,7 @@ export const LightboxHost = memo(function LightboxHost({
   }, []);
 
   const open = Boolean(viewer && viewer.items.length > 0);
+  useBackHandler(open, close);
   useEffect(() => {
     if (!open) return;
     if (document.activeElement instanceof HTMLElement) {

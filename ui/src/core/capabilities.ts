@@ -16,6 +16,8 @@ export const DEFAULT_CAPABILITIES: Capabilities = {
   app_badge: true,
   call_proxy: true,
   voice: true,
+  recognize: true,
+  file_reveal: true,
   mobile_sync: true,
   chats: true,
   rooms: true,

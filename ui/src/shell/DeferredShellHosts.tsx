@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { SessionRecoveryModal } from '../auth/SessionRecoveryModal';
-import { useCapabilities } from '../core';
+import { ChatHosts } from '../chat/ChatHosts';
+import { useCapabilities, useMobileUi } from '../core';
 import { ProfileScope } from '../core/profile';
 import { HostStatusBanner, HostStatusModal } from '../host-status';
 import { ImportHost } from '../import';
@@ -33,8 +34,10 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
   authenticated: boolean;
 }) {
   const caps = useCapabilities();
+  const mobile = useMobileUi();
   return (
     <>
+      {loggedInShell && mobile && caps.chats && <ChatHosts />}
       {loggedInShell && (
         <>
           <ProfileScope id="lyrics-panel">
@@ -60,9 +63,11 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
           <SoundConsole />
           {caps.rooms && <TogetherHost />}
           {caps.voice && <VoiceHost />}
-          <ProfileScope id="recognize-modal">
-            <RecognizeModal />
-          </ProfileScope>
+          {caps.recognize && (
+            <ProfileScope id="recognize-modal">
+              <RecognizeModal />
+            </ProfileScope>
+          )}
           <MobileLinkHost />
           {caps.mobile_sync && <MobileSyncBanner />}
           <DropImportOverlay />

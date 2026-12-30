@@ -113,6 +113,7 @@ const UpdatesCard = memo(function UpdatesCard() {
 
 const SupportAndMobileCards = memo(function SupportAndMobileCards() {
   const t = useT();
+  const caps = useCapabilities();
   return (
     <>
       <SettingsCard
@@ -120,14 +121,16 @@ const SupportAndMobileCards = memo(function SupportAndMobileCards() {
         desc={t('stSupportDesc')}
         icon={<StarIcon size={17} filled />}
       >
-        <SettingsRow title={t('stStarStatus')} desc={t('stSupportStarDesc')}>
-          <SettingsButton
-            tone="accent"
-            icon={<StarIcon size={14} filled />}
-            label={t('stStarStatus')}
-            onClick={() => openStar()}
-          />
-        </SettingsRow>
+        {caps.payments && (
+          <SettingsRow title={t('stStarStatus')} desc={t('stSupportStarDesc')}>
+            <SettingsButton
+              tone="accent"
+              icon={<StarIcon size={14} filled />}
+              label={t('stStarStatus')}
+              onClick={() => openStar()}
+            />
+          </SettingsRow>
+        )}
         <SettingsRow title="Boosty" desc={t('stSupportDonateDesc')}>
           <SettingsButton
             icon={<OpenExternalIcon size={13} />}

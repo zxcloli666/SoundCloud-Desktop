@@ -38,7 +38,12 @@ pub fn register(builder: &mut Builder) -> TagsSlices {
         .method("ui.tags_fetch", fetch_tags)
         .method("ui.tags_my_list", my_tags_list)
         .method("ui.tags_set_active", set_active_tag);
-    shop::register(builder);
+    if builder
+        .state::<crate::capabilities::Capabilities>()
+        .is_none_or(|caps| caps.payments)
+    {
+        shop::register(builder);
+    }
     slices
 }
 

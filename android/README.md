@@ -1,4 +1,4 @@
-# Android shell (stage 4)
+# Android shell
 
 The Android app runs the full `scd-host` composition in-process behind a
 process-wide application shell:
@@ -176,11 +176,15 @@ when debugging the WebView shell alone.
 
 ## Platform split
 
-- `Setup::android(data_dir, cache_dir, log_dir)` disables desktop integrations
-  (tray, hotkeys, notifications, Discord, OBS, updater, wallpaper, voice,
-  autostart, single-instance lock, mobile sync keys). Audio is not silent: the
-  host opens cpal's AAudio output, which needs the JNI context that
-  `HostBridge.setAndroidContext` registers through `ndk-context`.
+- `Setup::android(data_dir, cache_dir, log_dir)` uses `Capabilities::android()`
+  (`host/src/capabilities.rs`) to build a trimmed host: desktop tray, mini
+  player, global hotkeys, wallpaper, Discord, OBS, updater, autostart, desktop
+  layout mutations, call proxy, voice/microphone features (voice assistant and
+  track recognition), desktop file-manager reveal, mobile companion sync and
+  payment WebViews are not registered. Chats, rooms and native notifications
+  stay enabled. Audio is not silent: the host opens cpal's AAudio output, which
+  needs the JNI context that `HostBridge.setAndroidContext` registers through
+  `ndk-context`.
 - Media keys are a custom `scd-media-keys` backend on Android:
   `shell/android/src/media.rs` (`AndroidMediaDriver`) pushes metadata/playback
   to Kotlin and turns `MediaSession`/notification commands back into
@@ -190,7 +194,19 @@ when debugging the WebView shell alone.
   to desktop target dependencies and return unavailable/disabled behaviour on
   Android.
 - `scd-voice-agent` compiles voice network listen/Opus clip paths as Android
-  stubs (voice is disabled in `Setup::android` until stage 7).
+  stubs; the voice assistant and track recognition are disabled through
+  `Capabilities::android()` and have no UI entry points on mobile.
+- Chat notifications use a custom `scd-notify` driver
+  (`shell/android/src/notify.rs`) that calls Kotlin
+  `ChatNotifications`/`HostBridge.onChatNotification`. Messages and device
+  alerts are posted to Android notification channels with a `PendingIntent`
+  carrying the alert id; tapping a notification returns to the Activity and
+  dispatches `HostCommand::NotificationClick` back into host notify click
+  handlers. `POST_NOTIFICATIONS` is requested on first launch and chat toasts
+  work in the foreground.
+- Payment/Boosty checkout relies on the desktop `PayWindow` WebView, so the pay,
+  Star and tag-shop modules are skipped on Android (`payments: false`) and Star
+  entry points are hidden or guarded. Recap still works without payments.
 - `sc-audio`/`sc-audio` decoding still needs `audiopus` → `audiopus_sys`, whose
   build script uses autotools and does not cross-compile. `scripts/android-build.sh`
   builds a static Android `libopus.a` per ABI and passes `LIBOPUS_STATIC=1` /
@@ -220,20 +236,35 @@ when debugging the WebView shell alone.
   the notification and releases the session; the next UI play re-creates the
   service (metadata arrives again from the host).
 
+## Stage 5–7 notes
+
+- Chat hosts (toasts, new-chat/report/delete dialogs, share picker, lightbox,
+  backdrop dialogs, upload tray, device alerts and undo toast) are mounted
+  globally on mobile; chat links, toast taps and notification clicks navigate
+  to `/chats/...` instead of the desktop dock, and desktop dock actions are
+  hidden.
+- Chat attachments use the existing Android document picker (images are copied
+  into app storage and uploaded through the chat media pipeline), while the
+  Android Keystore backs chat keys.
+- Android Back closes modal dialogs and the chat lightbox through
+  `window.__scdBack`; notification permission is requested after media
+  permission on first launch.
+- On a debug x86_64 build the app starts with `errors: []`, the mobile shell
+  renders, and the host exposes the trimmed Android capability set.
+
 ## Remaining limitations
 
-- SAF folder selection, SAF create-document dialogs, persisted tree permissions,
-  Android Keystore, offline downloads and public storage permissions are still
-  pending (stage 5). Current Save writes into the app-specific external
-  Downloads folder, and Open File(s) copies selected documents into app cache.
-- Reveal/open-folder opener actions are unsupported on Android until storage
-  integration (stage 5).
+- Payments, Star checkout and the in-app Boosty/card WebView are disabled on
+  Android (`payments: false`); Star-only upsells are hidden. Recap and existing
+  account views remain available without checkout.
+- Voice assistant, track recognition and all microphone-dependent features are
+  disabled on Android.
+- Reveal/open-folder opener actions are unsupported on Android; file-manager
+  reveal buttons are hidden (`file_reveal: false`). Selected files are copied
+  into app storage, and exports go to the app-specific Downloads directory.
 - Desktop host modules (tray, hotkeys, mini player, updater, Discord/OBS,
-  voice) are still registered on Android and only hidden in the UI; skipping
-  their registration is stage 6 work.
-- Debug APK is large (both ABIs, unstripped native libraries); release ABI
-  splits, stripping and minification are stage 8 work.
-- Voice assistant listening/network clips are stubbed out on Android (stage 7).
+  wallpaper, autostart, call proxy) are not registered on Android.
+- Release builds are split per ABI; release minification is still disabled.
 
 ## Prerequisites
 
@@ -288,12 +319,12 @@ cargo ndk -P 26 -t arm64-v8a -o android/app/src/main/jniLibs \
   build --release -p scd-shell-android --features full-host
 ```
 
-The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
+The split APKs are at `android/app/build/outputs/apk/debug/app-<abi>-debug.apk` (for example `app-x86_64-debug.apk`).
 
 ## Smoke run
 
 ```bash
-adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb install -r android/app/build/outputs/apk/debug/app-x86_64-debug.apk
 adb shell am start -n com.soundcloud.desktop.android/.MainActivity
 adb logcat -s SCD-Android
 ```

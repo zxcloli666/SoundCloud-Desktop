@@ -1,5 +1,5 @@
 import { memo, type ReactNode, useEffect, useRef } from 'react';
-import { useSlice } from '../core';
+import { useCapabilities, useSlice } from '../core';
 import type { PayIntent, PayTenure, PayYearOffer } from '../core/gen/rpc';
 import { type MessageKey, selectPluralKey, useLang, useT } from '../i18n';
 import { openStar } from '../star';
@@ -123,10 +123,12 @@ export const StarCta = memo(function StarCta({
   size?: 'sm' | 'md';
 }) {
   const t = useT();
+  const caps = useCapabilities();
   const trialAvailable = useSlice('pay.subscription', (s) => s?.trial?.available ?? false);
   const trialDays = useSlice('pay.subscription', (s) => s?.trial?.days ?? 3);
   const wanted: PayIntent = intent ?? (trialAvailable ? 'trial' : 'buy');
   const text = label || t(INTENT_LABELS[wanted], { count: trialDays });
+  if (!caps.payments) return null;
 
   return (
     <button
@@ -153,7 +155,8 @@ export const YearCta = memo(function YearCta({
   size?: 'sm' | 'md';
 }) {
   const t = useT();
-  if (!offer) return null;
+  const caps = useCapabilities();
+  if (!offer || !caps.payments) return null;
 
   return (
     <button

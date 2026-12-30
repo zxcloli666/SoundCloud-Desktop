@@ -37,13 +37,17 @@ pub struct Capabilities {
     pub call_proxy: bool,
     /// Local voice assistant engine.
     pub voice: bool,
+    /// Shazam-style track recognition (microphone/system audio capture).
+    pub recognize: bool,
+    /// Reveal files in the desktop file manager.
+    pub file_reveal: bool,
     /// Desktop-hosted mobile companion action sync.
     pub mobile_sync: bool,
     /// Chat and social client.
     pub chats: bool,
     /// Listening rooms (Together).
     pub rooms: bool,
-    /// Star subscriptions and checkout.
+    /// Star subscriptions, checkout and in-app Boosty/card WebView payments.
     pub payments: bool,
 }
 
@@ -64,6 +68,8 @@ impl Capabilities {
             app_badge: true,
             call_proxy: true,
             voice: true,
+            recognize: true,
+            file_reveal: true,
             mobile_sync: true,
             chats: true,
             rooms: true,
@@ -72,10 +78,11 @@ impl Capabilities {
     }
 
     /// Android is a first-class mobile client with a trimmed host:
-    /// desktop shell integrations, the local voice engine and desktop-side
-    /// mobile sync are off; chats, rooms and payments stay enabled because
-    /// they are account/social features with mobile UI and Android Keystore
-    /// support.
+    /// desktop shell integrations, microphone features (voice + track
+    /// recognition), desktop-side mobile sync, payment WebViews and file
+    /// manager reveal are off; chats, rooms and native notifications stay
+    /// enabled because they have mobile UI, Android Keystore and a native
+    /// notification bridge.
     pub const fn android() -> Self {
         Self {
             tray: false,
@@ -87,14 +94,16 @@ impl Capabilities {
             updater: false,
             autostart: false,
             desktop_layout: false,
-            notifications: false,
+            notifications: true,
             app_badge: false,
             call_proxy: false,
             voice: false,
+            recognize: false,
+            file_reveal: false,
             mobile_sync: false,
             chats: true,
             rooms: true,
-            payments: true,
+            payments: false,
         }
     }
 }

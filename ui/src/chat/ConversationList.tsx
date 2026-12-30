@@ -1,5 +1,5 @@
 import { type MouseEvent, memo, useCallback, useState } from 'react';
-import { useSlice } from '../core';
+import { useCapabilities, useSlice } from '../core';
 import type { ChatConv } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { ConversationRows } from './ConversationRows';
@@ -33,10 +33,12 @@ export const ConversationList = memo(function ConversationList({
 }) {
   const [searching, setSearching] = useState(false);
   const [menu, setMenu] = useState<RowMenuState | null>(null);
+  const caps = useCapabilities();
   const filter = useSlice('ui.chat_list', (l) => l?.filter ?? 'all');
   const publicId = useSlice('ui.chat_list', (l) => l?.public_id ?? null);
   const starInList = useSlice('ui.chat_list', (l) => Boolean(l?.ids.includes(STAR_CHAT_ID)));
   const showStarRow =
+    caps.payments &&
     serverReady &&
     !searching &&
     (filter === 'all' || ((filter === 'groups' || filter === 'unread') && starInList));

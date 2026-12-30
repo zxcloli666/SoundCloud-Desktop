@@ -21,6 +21,7 @@ class HostController(private val app: SoundCloudApplication) {
     private var lastVisible = false
     private var lastFocused = false
     private var pendingLink: String? = null
+    private val pendingNotifications = ArrayList<String>()
 
     fun ensureStarted() {
         var startGeneration: Int? = null
@@ -92,12 +93,29 @@ class HostController(private val app: SoundCloudApplication) {
         }
     }
 
+    fun openNotification(id: String) {
+        val send: Boolean
+        synchronized(lock) {
+            if (ready) {
+                send = true
+            } else {
+                pendingNotifications.add(id)
+                send = false
+            }
+        }
+        if (send) {
+            Log.i(TAG, "dispatching notification click")
+            worker.execute { HostBridge.notificationClick(id) }
+        }
+    }
+
     fun stop() {
         synchronized(lock) {
             generation++
             starting = false
             ready = false
             pendingLink = null
+            pendingNotifications.clear()
             callbacks.clear()
         }
         worker.execute { HostBridge.stop() }
@@ -110,6 +128,7 @@ class HostController(private val app: SoundCloudApplication) {
         var visible = false
         var focused = false
         var link: String? = null
+        var notifications: List<String> = emptyList()
         synchronized(lock) {
             stale = token != generation
             if (!stale) {
@@ -122,6 +141,8 @@ class HostController(private val app: SoundCloudApplication) {
                     focused = lastFocused
                     link = pendingLink
                     pendingLink = null
+                    notifications = ArrayList(pendingNotifications)
+                    pendingNotifications.clear()
                 } else {
                     ready = false
                 }
@@ -142,6 +163,9 @@ class HostController(private val app: SoundCloudApplication) {
         Log.i(TAG, "host ready")
         HostBridge.setActive(visible, focused)
         if (link != null) HostBridge.openUrl(link)
+        for (id in notifications) {
+            worker.execute { HostBridge.notificationClick(id) }
+        }
         for (callback in pending) {
             worker.execute { deliverNewUrl(callback) }
         }

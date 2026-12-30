@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { CustomFontMetaView, NickStyleView } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { openStar } from '../star';
@@ -29,6 +29,7 @@ export const NickStyleEditor = memo(function NickStyleEditor({
   onPreviewChange?: (draft: NickStyleView) => void;
 }) {
   const t = useT();
+  const caps = useCapabilities();
   const user = useSlice('auth.session', (s) => s?.user ?? null);
   const isPremium = useSlice('auth.session', (s) => s?.premium ?? false);
   const subPremium = useSlice('pay.subscription', (s) => s?.premium ?? false);
@@ -172,6 +173,7 @@ export const NickStyleEditor = memo(function NickStyleEditor({
   );
 
   if (!hasStar) {
+    if (!caps.payments) return null;
     return (
       <section className="nick-ed nick-ed--locked" data-ui="nick-style-editor">
         <div className="nick-ed__head">

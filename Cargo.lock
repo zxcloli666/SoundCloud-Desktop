@@ -7024,6 +7024,7 @@ dependencies = [
  "scd-host",
  "scd-http",
  "scd-media-keys",
+ "scd-notify",
  "scd-opener",
  "serde_json",
  "tokio",

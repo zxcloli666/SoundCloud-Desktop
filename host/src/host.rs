@@ -105,7 +105,9 @@ impl Host {
             scd_voice_agent::bind(&app);
         }
         crate::news::bind(&app);
-        handles.tasks.push(crate::recap::bind(&app));
+        if let Some(task) = crate::recap::bind(&app, capabilities.payments) {
+            handles.tasks.push(task);
+        }
         if let Some(mobile_sync) = handles.mobile_sync {
             handles.tasks.push(crate::mobile_sync::bind(&app, mobile_sync));
         }
@@ -278,6 +280,10 @@ impl Host {
 
     pub fn notify(&self) -> &NotifyHandle {
         &self.notify
+    }
+
+    pub fn notification_clicked(&self, id: &str) {
+        sc_notify::Notifier::clicked(&self.notify, id);
     }
 
     pub fn obs(&self) -> &ObsHandle {

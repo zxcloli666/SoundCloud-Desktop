@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { rpc, useSlice } from '../../core';
+import { rpc, useCapabilities, useSlice } from '../../core';
 import type { RoomArtworkChoiceView } from '../../core/gen/rpc';
 import { type MessageKey, useT } from '../../i18n';
 import { navigate } from '../../router';
@@ -34,6 +34,7 @@ const CoverChoiceThumb = memo(function CoverChoiceThumb({ src }: { src: string |
 
 export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onClose: () => void }) {
   const t = useT();
+  const caps = useCapabilities();
   const closeParent = useRoomPopoverClose();
   const view = useSlice('ui.chat_room_cover', (c) => c);
   const [draftUrl, setDraftUrl] = useState<string | null>(view?.current_url ?? null);
@@ -243,7 +244,7 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
             )}
             <span>{t('chRmPerksCoverApply')}</span>
           </button>
-        ) : (
+        ) : caps.payments ? (
           <Button
             variant="primary"
             size="sm"
@@ -255,7 +256,7 @@ export const CoverPickerBody = memo(function CoverPickerBody({ onClose }: { onCl
           >
             STAR
           </Button>
-        )}
+        ) : null}
       </div>
     </div>
   );

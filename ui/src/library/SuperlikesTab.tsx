@@ -1,5 +1,5 @@
 import { memo, useCallback } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { LibraryTrackItem, OrderTarget, SuperlikeQuota } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { Link } from '../router';
@@ -27,6 +27,7 @@ export const SuperlikesHero = memo(function SuperlikesHero({
   canPlay: boolean;
 }) {
   const t = useT();
+  const caps = useCapabilities();
 
   const onPlayAll = useCallback(() => {
     void rpc('ui.library_play_all', { source: 'superlikes', shuffle: false }).catch(() => {});
@@ -55,10 +56,12 @@ export const SuperlikesHero = memo(function SuperlikesHero({
                 <span className="lib-super-hero__pill">
                   {t('libSuperUsedOf', { used: quota.used, limit: quota.limit })}
                 </span>
-                <Link to="/star" className="lib-super-hero__star">
-                  <span>{t('libSuperUnlimited')}</span>
-                  <strong>{t('star')}</strong>
-                </Link>
+                {caps.payments && (
+                  <Link to="/star" className="lib-super-hero__star">
+                    <span>{t('libSuperUnlimited')}</span>
+                    <strong>{t('star')}</strong>
+                  </Link>
+                )}
               </>
             )}
           </div>

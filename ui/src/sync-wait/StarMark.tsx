@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { useSlice } from '../core';
+import { useCapabilities, useSlice } from '../core';
 import { useT } from '../i18n';
 import { navigate } from '../router';
 import { StarIcon } from '../ui';
@@ -24,6 +24,7 @@ export const StarCta = memo(function StarCta({
   size?: 'sm' | 'md';
 }) {
   const t = useT();
+  const caps = useCapabilities();
   const trialDays = useSlice('pay.subscription', (s) => (s?.trial?.available ? s.trial.days : 0));
   const wanted = intent ?? (trialDays > 0 ? 'trial' : 'buy');
   const label =
@@ -32,6 +33,7 @@ export const StarCta = memo(function StarCta({
       : wanted === 'trial' && trialDays > 0
         ? t('starCtaTrial', { count: trialDays })
         : t('starCtaGet');
+  if (!caps.payments) return null;
 
   return (
     <button

@@ -1,5 +1,5 @@
 import { memo, useEffect } from 'react';
-import { rpc } from '../core';
+import { rpc, useCapabilities } from '../core';
 import { StyledNick } from '../nick/StyledNick';
 import { Link } from '../router';
 import { openStar } from '../star';
@@ -7,6 +7,7 @@ import { Avatar, SettingsIcon, ShuffleIcon, StarIcon } from '../ui';
 import { useSoundPrintMastheadModel } from './useSoundPrintMasthead';
 
 export const MobileSoundPrintMasthead = memo(function MobileSoundPrintMasthead() {
+  const caps = useCapabilities();
   const { t, username, avatarSrc, userUrn, summary, busy, playSound } =
     useSoundPrintMastheadModel();
 
@@ -30,16 +31,18 @@ export const MobileSoundPrintMasthead = memo(function MobileSoundPrintMasthead()
             </span>
           )}
         </div>
-        <button
-          type="button"
-          data-ui="library-style"
-          className="lib-mm__style"
-          aria-label={t('styleProfileButton')}
-          title={t('styleProfileButton')}
-          onClick={() => openStar({ tab: 'style' })}
-        >
-          <StarIcon size={17} filled />
-        </button>
+        {caps.payments && (
+          <button
+            type="button"
+            data-ui="library-style"
+            className="lib-mm__style"
+            aria-label={t('styleProfileButton')}
+            title={t('styleProfileButton')}
+            onClick={() => openStar({ tab: 'style' })}
+          >
+            <StarIcon size={17} filled />
+          </button>
+        )}
       </div>
       <div className="lib-mm__actions">
         <button

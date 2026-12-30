@@ -32,7 +32,9 @@ class MainActivity : Activity() {
     private companion object {
         const val TAG = "SCD-Android"
         const val STATE_FULLSCREEN = "scd.fullscreen"
+        const val STATE_PENDING_NOTIFICATION = "scd.notification.pending"
         const val MEDIA_PERMISSION_REQUEST = 0x5CD4
+        const val NOTIFICATION_PERMISSION_REQUEST = 0x5CD5
         const val BACK_BRIDGE_SCRIPT =
             "(function(){try{return !!(window.__scdBack&&window.__scdBack());}catch(e){return false;}})()"
     }
@@ -45,10 +47,14 @@ class MainActivity : Activity() {
     private var fullscreen = false
     private var backPending = false
     private var mediaPermissionRequested = false
+    private var notificationPermissionRequested = false
+    private var pageLoaded = false
+    private var pendingNotificationId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         fullscreen = savedInstanceState?.getBoolean(STATE_FULLSCREEN, false) ?: false
+        pendingNotificationId = savedInstanceState?.getString(STATE_PENDING_NOTIFICATION)
         Log.i(TAG, "activity create fullscreen=$fullscreen")
         configureWindow()
         val container = FrameLayout(this).apply {
@@ -70,6 +76,7 @@ class MainActivity : Activity() {
             ) { handleBack() }
         }
         dispatchIntent(intent)
+        dispatchNotification(intent)
         application.hostController.ensureUrl { result ->
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -85,6 +92,7 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         dispatchIntent(intent)
+        dispatchNotification(intent)
     }
 
     private fun dispatchIntent(intent: Intent?) {
@@ -92,6 +100,25 @@ class MainActivity : Activity() {
         if (data.startsWith("sc://", ignoreCase = true)) {
             (application as SoundCloudApplication).hostController.openLink(data)
         }
+    }
+
+    private fun dispatchNotification(intent: Intent?) {
+        val id = intent?.getStringExtra(ChatNotifications.EXTRA_ID)?.trim().orEmpty()
+        if (id.isEmpty()) return
+        if (webView != null && pageLoaded) {
+            intent?.removeExtra(ChatNotifications.EXTRA_ID)
+            (application as SoundCloudApplication).hostController.openNotification(id)
+        } else {
+            pendingNotificationId = id
+        }
+    }
+
+    private fun deliverPendingNotification() {
+        val id = pendingNotificationId ?: return
+        if (!pageLoaded || webView == null) return
+        pendingNotificationId = null
+        intent?.removeExtra(ChatNotifications.EXTRA_ID)
+        (application as SoundCloudApplication).hostController.openNotification(id)
     }
 
     override fun onResume() {
@@ -102,20 +129,34 @@ class MainActivity : Activity() {
         application.hostController.setActive(true, true)
         webView?.onResume()
         applyFullscreen()
-        ensureMediaPermission()
+        if (!ensureMediaPermission()) ensureNotificationPermission()
     }
 
-    private fun ensureMediaPermission() {
-        if (Build.VERSION.SDK_INT < 23) return
+    private fun ensureMediaPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < 23) return false
         val permission =
             if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
             else Manifest.permission.READ_EXTERNAL_STORAGE
-        if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return
+        if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return false
         val prefs = getSharedPreferences("scd_permissions", MODE_PRIVATE)
-        if (mediaPermissionRequested || prefs.getBoolean("media_audio_asked", false)) return
+        if (mediaPermissionRequested || prefs.getBoolean("media_audio_asked", false)) return false
         mediaPermissionRequested = true
         prefs.edit().putBoolean("media_audio_asked", true).apply()
         requestPermissions(arrayOf(permission), MEDIA_PERMISSION_REQUEST)
+        return true
+    }
+
+    private fun ensureNotificationPermission() {
+        if (Build.VERSION.SDK_INT < 33) return
+        if (ChatNotifications.notificationsAllowed(this)) return
+        val prefs = getSharedPreferences("scd_permissions", MODE_PRIVATE)
+        if (notificationPermissionRequested || prefs.getBoolean("notifications_asked", false)) return
+        notificationPermissionRequested = true
+        prefs.edit().putBoolean("notifications_asked", true).apply()
+        requestPermissions(
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            NOTIFICATION_PERMISSION_REQUEST,
+        )
     }
 
     override fun onPause() {
@@ -135,6 +176,7 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean(STATE_FULLSCREEN, fullscreen)
+        pendingNotificationId?.let { outState.putString(STATE_PENDING_NOTIFICATION, it) }
         super.onSaveInstanceState(outState)
     }
 
@@ -168,6 +210,11 @@ class MainActivity : Activity() {
             val granted =
                 grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
             Log.i(TAG, "media audio permission granted=$granted")
+            window.decorView.post { ensureNotificationPermission() }
+        } else if (requestCode == NOTIFICATION_PERMISSION_REQUEST) {
+            val granted =
+                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            Log.i(TAG, "notification permission granted=$granted")
         }
     }
 
@@ -274,6 +321,7 @@ class MainActivity : Activity() {
         if (webView != null || isFinishing || isDestroyed) return
         root?.removeAllViews()
         errorView = null
+        pageLoaded = false
         val web = WebView(this)
         web.settings.apply {
             javaScriptEnabled = true
@@ -323,6 +371,15 @@ class MainActivity : Activity() {
 
             override fun onPageFinished(view: WebView, loadedUrl: String) {
                 Log.i(TAG, "page finished: ${loadedUrl.substringBefore('#')}")
+                pageLoaded = true
+                if (pendingNotificationId != null) {
+                    view.postDelayed(
+                        {
+                            if (webView === view) deliverPendingNotification()
+                        },
+                        1200,
+                    )
+                }
                 dumpDomIfDebuggable(view)
             }
 
@@ -380,6 +437,7 @@ class MainActivity : Activity() {
     private fun destroyWebView() {
         val web = webView ?: return
         webView = null
+        pageLoaded = false
         web.stopLoading()
         web.webViewClient = WebViewClient()
         web.webChromeClient = WebChromeClient()

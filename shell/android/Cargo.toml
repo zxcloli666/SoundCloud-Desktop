@@ -11,7 +11,7 @@ crate-type = ["cdylib"]
 
 [features]
 default = ["full-host"]
-full-host = ["dep:sc-cache", "dep:scd-host", "dep:scd-dialogs", "dep:scd-opener", "dep:scd-media-keys"]
+full-host = ["dep:sc-cache", "dep:scd-host", "dep:scd-dialogs", "dep:scd-opener", "dep:scd-media-keys", "dep:scd-notify"]
 
 [dependencies]
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
@@ -21,6 +21,7 @@ sc-cache = { workspace = true, optional = true }
 scd-dialogs = { path = "../../utils/scd-dialogs", optional = true }
 scd-host = { path = "../../host", optional = true }
 scd-media-keys = { path = "../../utils/scd-media-keys", optional = true }
+scd-notify = { path = "../../utils/scd-notify", optional = true }
 scd-http = { path = "../../utils/scd-http" }
 scd-opener = { path = "../../utils/scd-opener", optional = true }
 serde_json = "1"

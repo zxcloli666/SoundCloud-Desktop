@@ -20,6 +20,8 @@ mod jni_bridge;
 #[cfg(feature = "full-host")]
 mod media;
 #[cfg(feature = "full-host")]
+mod notify;
+#[cfg(feature = "full-host")]
 mod picker;
 #[cfg(feature = "full-host")]
 mod ports;
@@ -41,6 +43,7 @@ enum HostCommand {
     Refresh,
     IssueUrl(mpsc::Sender<Result<String, String>>),
     OpenUrl(String),
+    NotificationClick(String),
     Stop,
 }
 
@@ -239,6 +242,9 @@ fn run_host(
         Box::new(media::AndroidMediaDriver::new(Arc::clone(&control.bridge))),
         Some(media_rx),
     );
+    setup.notify = scd_notify::NotifyConfig::custom(Box::new(notify::AndroidNotifyDriver::new(
+        Arc::clone(&control.bridge),
+    )));
     setup.opener = setup
         .opener
         .with_runner(ports::opener_runner(Arc::clone(&control.bridge)));
@@ -269,6 +275,9 @@ fn run_host(
             HostCommand::OpenUrl(url) => {
                 control.bridge.native_log("info", "opening app link");
                 host.open_urls(&[url]);
+            }
+            HostCommand::NotificationClick(id) => {
+                host.notification_clicked(&id);
             }
             HostCommand::Stop => break,
         }
@@ -535,6 +544,31 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_setActive(
     focused: jboolean,
 ) {
     set_host_active(visible != 0, focused != 0);
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_notificationClick(
+    mut env: JNIEnv,
+    _class: JClass,
+    id: JString,
+) {
+    #[cfg(feature = "full-host")]
+    {
+        if let Ok(id) = read_string(&mut env, &id, "notification id") {
+            let commands = HOST
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .as_ref()
+                .map(|runtime| runtime.commands.clone());
+            if let Some(commands) = commands {
+                let _ = commands.send(HostCommand::NotificationClick(id));
+            }
+        }
+    }
+    #[cfg(not(feature = "full-host"))]
+    {
+        let _ = (&mut env, &id);
+    }
 }
 
 static ANDROID_CONTEXT: std::sync::Once = std::sync::Once::new();

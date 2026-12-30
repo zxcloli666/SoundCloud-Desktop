@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { PayStep } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
@@ -105,6 +105,7 @@ const StarAside = memo(function StarAside() {
 });
 
 export const StarPage = memo(function StarPage() {
+  const payments = useCapabilities().payments;
   const search = useSearch();
   const rawTab = new URLSearchParams(search).get('tab');
   const tab: StarTab = rawTab === 'tags' ? 'tags' : rawTab === 'style' ? 'style' : 'star';
@@ -114,7 +115,7 @@ export const StarPage = memo(function StarPage() {
   }, []);
 
   useEffect(() => {
-    if (tab !== 'star') return;
+    if (tab !== 'star' || !payments) return;
     if (!consumePendingOpen()) {
       void rpc('pay.open', { intent: null, plan: null, offer_id: null }).catch(() => {});
     }
@@ -123,7 +124,9 @@ export const StarPage = memo(function StarPage() {
       void rpc('ui.star_mount', { mounted: false }).catch(() => {});
       void rpc('pay.close').catch(() => {});
     };
-  }, [tab]);
+  }, [tab, payments]);
+
+  if (!payments) return null;
 
   return (
     <ProfileScope id="star-page">

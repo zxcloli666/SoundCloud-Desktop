@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import { useT } from '../i18n';
 import { openStar } from '../star';
 import { Button, LockIcon, Switch } from '../ui';
@@ -12,21 +12,24 @@ import './sound-effects.css';
 
 const LockedBanner = memo(function LockedBanner() {
   const t = useT();
+  const caps = useCapabilities();
   return (
     <div data-ui="sound-locked" className="sound-locked">
       <LockIcon size={13} />
       <p>{t('sndFxLocked')}</p>
-      <Button
-        variant="star"
-        size="xs"
-        pill
-        onClick={() => {
-          void rpc('ui.set_sound_open', { open: false }).catch(() => {});
-          openStar({ intent: 'buy' });
-        }}
-      >
-        {t('sndStarUnlock')}
-      </Button>
+      {caps.payments && (
+        <Button
+          variant="star"
+          size="xs"
+          pill
+          onClick={() => {
+            void rpc('ui.set_sound_open', { open: false }).catch(() => {});
+            openStar({ intent: 'buy' });
+          }}
+        >
+          {t('sndStarUnlock')}
+        </Button>
+      )}
     </div>
   );
 });

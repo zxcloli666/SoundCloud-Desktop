@@ -1,5 +1,5 @@
 import { memo, useCallback } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { HomeShelfItem, HomeShelfKind } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openPlaylistMenu, openTrackMenu } from '../menu';
@@ -224,6 +224,8 @@ export const PlaylistShelfCard = memo(function PlaylistShelfCard({
 
 export const ReleaseTeaser = memo(function ReleaseTeaser() {
   const t = useT();
+  const caps = useCapabilities();
+  if (!caps.payments) return null;
   return (
     <div data-ui="shelf-locked" className="hs-locked">
       <div aria-hidden="true" className="hs-locked__tiles">

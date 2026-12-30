@@ -113,6 +113,10 @@ impl JniBridge {
         })
     }
 
+    pub(crate) fn chat_notification(&self, payload: &str) -> Result<(), String> {
+        self.string_static("onChatNotification", payload)
+    }
+
     fn string_static(&self, method: &str, payload: &str) -> Result<(), String> {
         self.with_env(|env| {
             let payload = env.new_string(payload)?;

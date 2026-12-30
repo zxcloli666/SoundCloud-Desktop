@@ -128,17 +128,21 @@ pub fn register(
             library_timing: setup.library_timing,
         },
     )?;
-    crate::recognize::register(
-        app,
-        &store,
-        crate::recognize::Wiring {
-            api: net.api.clone(),
-            auth: net.auth.clone(),
-            player: playback.player.clone(),
-            settings: settings.clone(),
-            opener: opener_handle,
-        },
-    )?;
+    if capabilities.recognize {
+        crate::recognize::register(
+            app,
+            &store,
+            crate::recognize::Wiring {
+                api: net.api.clone(),
+                auth: net.auth.clone(),
+                player: playback.player.clone(),
+                settings: settings.clone(),
+                opener: opener_handle,
+            },
+        )?;
+    } else {
+        drop(opener_handle);
+    }
     let diag = diag::register(
         app,
         diag::Wiring {
@@ -165,17 +169,22 @@ pub fn register(
             keychain: keychain.clone(),
         },
     )?;
-    tasks.push(pay::register(
-        app,
-        pay::Wiring {
-            setup: setup.pay,
-            device_id: net.device_id,
-            net: net.net.clone(),
-            auth: net.auth.clone(),
-            api: net.api.clone(),
-            notifier: notifier.clone(),
-        },
-    ));
+    if capabilities.payments {
+        tasks.push(pay::register(
+            app,
+            pay::Wiring {
+                setup: setup.pay,
+                device_id: net.device_id,
+                net: net.net.clone(),
+                auth: net.auth.clone(),
+                api: net.api.clone(),
+                notifier: notifier.clone(),
+            },
+        ));
+    } else {
+        drop(setup.pay);
+        drop(net.device_id);
+    }
     let mobile_sync = if capabilities.mobile_sync {
         Some(crate::mobile_sync::register(
             app,

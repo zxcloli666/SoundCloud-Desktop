@@ -1,5 +1,5 @@
 import { type MouseEvent, memo, type ReactNode, useCallback, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, usePlatform, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { navigate } from '../router';
@@ -239,6 +239,7 @@ const LoginBody = memo(function LoginBody({
 });
 
 export const LoginPage = memo(function LoginPage() {
+  const platform = usePlatform();
   const [qrOpen, setQrOpen] = useState(false);
 
   const openQr = useCallback(() => setQrOpen(true), []);
@@ -259,8 +260,10 @@ export const LoginPage = memo(function LoginPage() {
     <div data-ui="page" data-page="login" className="au-page">
       <div
         className="au-drag"
-        onMouseDown={onDragDown}
-        onDoubleClick={() => void rpc('window.toggle_maximize').catch(() => {})}
+        onMouseDown={platform.mobile ? undefined : onDragDown}
+        onDoubleClick={
+          platform.mobile ? undefined : () => void rpc('window.toggle_maximize').catch(() => {})
+        }
       />
       <AuthBackdrop />
       <div className="au-card-wrap">

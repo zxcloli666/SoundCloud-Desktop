@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { APP_LINKS, rpc, useSlice } from '../core';
+import { APP_LINKS, rpc, useCapabilities, useSlice } from '../core';
 import type { HostVerdict } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
@@ -51,6 +51,7 @@ function ExtLink({ href, label }: { href: string; label: string }) {
 
 const HostStatusModalOpen = memo(function HostStatusModalOpen() {
   const t = useT();
+  const caps = useCapabilities();
   const failover = useSlice('api.hosts', (h) => h?.failover ?? 'none');
   const probing = useSlice('api.hosts', (h) => h?.probing ?? false);
   const routeBlocked = useSlice('api.hosts', (h) => h?.route_blocked ?? false);
@@ -115,7 +116,7 @@ const HostStatusModalOpen = memo(function HostStatusModalOpen() {
         </div>
 
         <div className="hst-actions">
-          {!allDown && loggedIn && (
+          {!allDown && loggedIn && caps.payments && (
             <button type="button" onClick={goBuyStar} className="hs-btn-primary">
               <StarIcon size={14} filled />
               {t('hsActBuyStar')}

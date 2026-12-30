@@ -1,5 +1,5 @@
 import { memo, type PointerEvent as ReactPointerEvent, useCallback } from 'react';
-import { rpc, useSlice } from '../../core';
+import { rpc, useCapabilities, useSlice } from '../../core';
 import { useT } from '../../i18n';
 import {
   FolderIcon,
@@ -40,6 +40,7 @@ export const LocalTrackRow = memo(function LocalTrackRow({
   onPointerDownRow?: (index: number, event: ReactPointerEvent<HTMLElement>) => void;
 }) {
   const t = useT();
+  const caps = useCapabilities();
   const formatBytes = useFormatBytes();
   const item = useSlice(`local_track:${urn}`, (v) => v);
   const playState = useSlice('player.now', (n) => (n?.track !== urn ? 0 : n.playing ? 2 : 1));
@@ -152,13 +153,15 @@ export const LocalTrackRow = memo(function LocalTrackRow({
           </OfflineActionButton>
         )}
         <AddToLocalPlaylist trackId={item.id} />
-        <OfflineActionButton
-          onClick={onReveal}
-          title={t('locShowInFolder')}
-          aria-label={t('locShowInFolder')}
-        >
-          <FolderIcon size={13} />
-        </OfflineActionButton>
+        {caps.file_reveal && (
+          <OfflineActionButton
+            onClick={onReveal}
+            title={t('locShowInFolder')}
+            aria-label={t('locShowInFolder')}
+          >
+            <FolderIcon size={13} />
+          </OfflineActionButton>
+        )}
         <OfflineActionButton
           tone="bad"
           onClick={onRemove}
