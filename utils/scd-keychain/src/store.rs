@@ -15,7 +15,12 @@ use crate::config::{
 use crate::file::FileVault;
 use crate::vault::{Vault, validate_secret_name};
 
-#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+#[cfg(not(any(
+    target_os = "macos",
+    target_os = "linux",
+    target_os = "windows",
+    target_os = "android"
+)))]
 use crate::vault::MemoryVault;
 
 pub struct Keychain {
@@ -278,7 +283,17 @@ fn device_vault(service: &str) -> Box<dyn Vault> {
     Box::new(crate::windows::CredVault::new(service))
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+#[cfg(target_os = "android")]
+fn device_vault(service: &str) -> Box<dyn Vault> {
+    Box::new(crate::android::AndroidVault::new(service))
+}
+
+#[cfg(not(any(
+    target_os = "macos",
+    target_os = "linux",
+    target_os = "windows",
+    target_os = "android"
+)))]
 fn device_vault(_service: &str) -> Box<dyn Vault> {
     Box::new(MemoryVault::new())
 }

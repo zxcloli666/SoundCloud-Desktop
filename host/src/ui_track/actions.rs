@@ -106,14 +106,37 @@ pub async fn download(app: App, _: ()) -> Result<bool, RpcError> {
     let Some(urn) = app.state::<TrackController>().current_urn() else {
         return Ok(false);
     };
-    let text = PickText {
-        title: Some("Save track".to_owned()),
-        label: Some("Audio".to_owned()),
-    };
-    app.state::<Library>()
-        .save_track_pick(&urn, text)
-        .await
-        .map(|saved| saved.is_some())
+    #[cfg(target_os = "android")]
+    {
+        let downloader = crate::track_download::TrackDownloader::from_app(&app);
+        let download_urn = urn.clone();
+        let already_saved = downloader.is_saved(&urn);
+        let app_bg = app.clone();
+        let runtime = app.runtime().clone();
+        runtime.spawn(async move {
+            let saved = downloader.save(&download_urn).await;
+            if saved {
+                crate::ui_shell::push_toast(
+                    &app_bg,
+                    crate::ui_shell::ToastTone::Ok,
+                    "menu.downloaded",
+                    None,
+                );
+            }
+        });
+        Ok(!already_saved)
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let text = PickText {
+            title: Some("Save track".to_owned()),
+            label: Some("Audio".to_owned()),
+        };
+        app.state::<Library>()
+            .save_track_pick(&urn, text)
+            .await
+            .map(|saved| saved.is_some())
+    }
 }
 
 pub async fn download_cover(app: App, _: ()) -> Result<bool, RpcError> {

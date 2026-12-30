@@ -6,17 +6,21 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.util.Log
 import org.json.JSONArray
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
 object HostBridge {
     private const val TAG = "SCD-Android"
     private val mainHandler = Handler(Looper.getMainLooper())
+    private data class PendingPick(val requestId: Int, val mode: String)
+
     private val pickerLock = Any()
-    private val pendingPicks = ConcurrentHashMap<Int, Int>()
+    private val pendingPicks = ConcurrentHashMap<Int, PendingPick>()
     private var nextRequestCode = 0x5000
 
     @Volatile
@@ -28,6 +32,8 @@ object HostBridge {
 
     fun attach(application: SoundCloudApplication) {
         app = application
+        AndroidKeyStoreVault.attach(application)
+        OfflineMediaStore.attach(application)
         MediaPlayback.attach(application)
         DownloadNotifications.attach(application)
         setAndroidContext(application)
@@ -57,6 +63,11 @@ object HostBridge {
     @JvmStatic
     fun onDownloadStatus(payload: String) {
         DownloadNotifications.onStatus(payload)
+    }
+
+    @JvmStatic
+    fun onOfflineMediaSync(payload: String) {
+        OfflineMediaStore.sync(payload)
     }
 
     @JvmStatic
@@ -119,14 +130,15 @@ object HostBridge {
     @JvmStatic
     fun requestPick(requestId: Int, mode: String, title: String, extensions: String): Boolean {
         val context = app ?: return false
-        if (mode != "file" && mode != "files") return false
+        val isFolder = mode == "folder" || mode == "folders"
+        if (mode != "file" && mode != "files" && !isFolder) return false
         val code = try {
             allocateRequestCode()
         } catch (error: Throwable) {
             Log.w(TAG, "cannot allocate picker request code: ${error.message}")
             return false
         }
-        pendingPicks[code] = requestId
+        pendingPicks[code] = PendingPick(requestId, mode)
         mainHandler.post {
             val activity = context.currentActivity()
             if (activity == null) {
@@ -145,9 +157,11 @@ object HostBridge {
     }
 
     fun handleActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        val requestId = pendingPicks.remove(requestCode) ?: return
+        val pending = pendingPicks.remove(requestCode) ?: return
+        val requestId = pending.requestId
         val context = app ?: return
         val uris = ArrayList<Uri>()
+        val flags = data?.flags ?: 0
         if (resultCode == Activity.RESULT_OK && data != null) {
             val clip = data.clipData
             if (clip != null) {
@@ -162,11 +176,16 @@ object HostBridge {
             onPickResult(requestId, "[]", "")
             return
         }
+        for (uri in uris) takePersistablePermission(context, uri, flags)
         Thread({
             try {
                 val paths = JSONArray()
-                for ((index, uri) in uris.withIndex()) {
-                    paths.put(copyPickedFile(context, requestId, uri, index))
+                if (pending.mode == "folder" || pending.mode == "folders") {
+                    paths.put(materializeTree(context, requestId, uris.first()))
+                } else {
+                    for ((index, uri) in uris.withIndex()) {
+                        paths.put(copyPickedFile(context, requestId, uri, index))
+                    }
                 }
                 onPickResult(requestId, paths.toString(), "")
             } catch (error: Throwable) {
@@ -184,10 +203,21 @@ object HostBridge {
         error("no file picker request code available")
     }
 
+    private fun persistFlags(): Int =
+        Intent.FLAG_GRANT_READ_URI_PERMISSION or
+            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+
     @Suppress("UNUSED_PARAMETER")
     private fun buildPickIntent(mode: String, title: String, extensions: String): Intent {
+        if (mode == "folder" || mode == "folders") {
+            return Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                addFlags(persistFlags())
+            }
+        }
         return Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
+            addFlags(persistFlags())
             if (mode == "files") putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
             val types = mimeTypes(extensions)
             if (types.size == 1) {
@@ -197,6 +227,102 @@ object HostBridge {
                 if (types.isNotEmpty()) putExtra(Intent.EXTRA_MIME_TYPES, types)
             }
         }
+    }
+
+    private fun takePersistablePermission(context: Context, uri: Uri, resultFlags: Int) {
+        val take = resultFlags and
+            (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        if (take == 0) return
+        try {
+            context.contentResolver.takePersistableUriPermission(uri, take)
+            val prefs = context.getSharedPreferences("scd_saf", Context.MODE_PRIVATE)
+            val granted = prefs.getStringSet("uris", emptySet()).orEmpty().toMutableSet()
+            granted.add(uri.toString())
+            prefs.edit().putStringSet("uris", granted).apply()
+        } catch (error: Throwable) {
+            Log.w(TAG, "cannot persist URI permission: ${error.message}")
+        }
+    }
+
+    private fun materializeTree(context: Context, requestId: Int, treeUri: Uri): String {
+        val rootDocId = try {
+            DocumentsContract.getTreeDocumentId(treeUri)
+        } catch (error: Throwable) {
+            throw IllegalStateException("invalid folder URI: ${error.message}")
+        }
+        val label = sanitizeFileName(rootDocId.substringAfterLast(':').ifEmpty { "folder" })
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(treeUri.toString().toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+            .take(16)
+        val base = File(context.filesDir, "scd/imported-folders")
+        val target = File(base, "$label-$digest")
+        if (target.exists()) target.deleteRecursively()
+        if (!target.mkdirs() && !target.isDirectory) {
+            throw IllegalStateException("cannot create imported folder storage")
+        }
+        val copied = intArrayOf(0)
+        copyTreeChildren(context, treeUri, rootDocId, target, 0, copied)
+        Log.i(TAG, "imported SAF folder '$label' (${copied[0]} files) for pick $requestId")
+        return target.absolutePath
+    }
+
+    private fun copyTreeChildren(
+        context: Context,
+        treeUri: Uri,
+        parentDocId: String,
+        dest: File,
+        depth: Int,
+        copied: IntArray,
+    ) {
+        if (depth > 20 || copied[0] >= 20_000) return
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocId)
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+        )
+        context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+            val idIndex = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+            val nameIndex = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+            val mimeIndex = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
+            while (cursor.moveToNext() && copied[0] < 20_000) {
+                val docId = if (idIndex >= 0) cursor.getString(idIndex) else null
+                val name = if (nameIndex >= 0) cursor.getString(nameIndex) else null
+                val mime = if (mimeIndex >= 0) cursor.getString(mimeIndex) else null
+                if (docId == null || name == null) continue
+                if (name.startsWith(".")) continue
+                if (mime == DocumentsContract.Document.MIME_TYPE_DIR) {
+                    val child = File(dest, sanitizeFileName(name))
+                    if (!child.exists() && !child.mkdirs()) continue
+                    copyTreeChildren(context, treeUri, docId, child, depth + 1, copied)
+                    continue
+                }
+                if (!shouldImportFolderFile(name, mime)) continue
+                val sourceUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
+                val target = uniqueFile(dest, sanitizeFileName(name))
+                try {
+                    context.contentResolver.openInputStream(sourceUri)?.use { input ->
+                        target.outputStream().use { output -> input.copyTo(output) }
+                    } ?: continue
+                    copied[0]++
+                } catch (error: Throwable) {
+                    target.delete()
+                    Log.w(TAG, "cannot import $name: ${error.message}")
+                }
+            }
+        }
+    }
+
+    private fun shouldImportFolderFile(name: String, mime: String?): Boolean {
+        val ext = name.substringAfterLast('.', "").lowercase()
+        if (ext in setOf(
+                "mp3", "m4a", "mp4", "aac", "flac", "ogg", "oga", "opus", "wav",
+                "png", "jpg", "jpeg", "webp", "gif",
+                "txt", "csv", "tsv", "m3u", "m3u8",
+            )
+        ) return true
+        return mime?.startsWith("audio/") == true || mime?.startsWith("image/") == true
     }
 
     private fun mimeTypes(extensions: String): Array<String> {
@@ -219,7 +345,7 @@ object HostBridge {
     }
 
     private fun copyPickedFile(context: Context, requestId: Int, uri: Uri, index: Int): String {
-        val directory = File(File(context.cacheDir, "scd/picked"), requestId.toString())
+        val directory = File(File(context.filesDir, "scd/imported-files"), requestId.toString())
         if (!directory.exists() && !directory.mkdirs()) {
             throw IllegalStateException("cannot create picker cache directory")
         }

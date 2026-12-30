@@ -1,15 +1,17 @@
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
+#[cfg(not(target_os = "android"))]
+use std::path::Path;
+
+#[cfg(not(target_os = "android"))]
 use crate::command::runs;
 
-fn bin_name() -> &'static str {
-    if cfg!(windows) {
-        "ffmpeg.exe"
-    } else {
-        "ffmpeg"
-    }
+#[cfg(target_os = "android")]
+pub async fn acquire(_install_dir: &std::path::Path) -> Option<PathBuf> {
+    None
 }
 
+#[cfg(not(target_os = "android"))]
 pub async fn acquire(install_dir: &Path) -> Option<PathBuf> {
     let bundled = install_dir.join(bin_name());
     if bundled.is_file() && runs(&bundled).await {
@@ -22,6 +24,16 @@ pub async fn acquire(install_dir: &Path) -> Option<PathBuf> {
     download(install_dir).await
 }
 
+#[cfg(not(target_os = "android"))]
+fn bin_name() -> &'static str {
+    if cfg!(windows) {
+        "ffmpeg.exe"
+    } else {
+        "ffmpeg"
+    }
+}
+
+#[cfg(not(target_os = "android"))]
 async fn download(install_dir: &Path) -> Option<PathBuf> {
     let dir = install_dir.to_path_buf();
     let fetched = tokio::task::spawn_blocking(move || fetch(&dir)).await;
@@ -45,10 +57,13 @@ async fn download(install_dir: &Path) -> Option<PathBuf> {
     None
 }
 
+#[cfg(not(target_os = "android"))]
 const MAC_ARM_URL: &str =
     "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip";
+#[cfg(not(target_os = "android"))]
 const MAC_ARM_SHA256: &str = "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1";
 
+#[cfg(not(target_os = "android"))]
 fn source() -> Result<(&'static str, Option<&'static str>), String> {
     if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
         return Ok((MAC_ARM_URL, Some(MAC_ARM_SHA256)));
@@ -58,6 +73,7 @@ fn source() -> Result<(&'static str, Option<&'static str>), String> {
         .map_err(|error| error.to_string())
 }
 
+#[cfg(not(target_os = "android"))]
 fn fetch(dir: &Path) -> Result<(), String> {
     use ffmpeg_sidecar::download::{download_ffmpeg_package, unpack_ffmpeg_without_extras};
     std::fs::create_dir_all(dir).map_err(|error| format!("create ffmpeg dir: {error}"))?;
@@ -74,6 +90,7 @@ fn fetch(dir: &Path) -> Result<(), String> {
     unpacked
 }
 
+#[cfg(not(target_os = "android"))]
 fn verify(archive: &Path, want: &str) -> Result<(), String> {
     use sha2::{Digest, Sha256};
     let bytes = std::fs::read(archive).map_err(|error| format!("read ffmpeg archive: {error}"))?;
@@ -85,7 +102,7 @@ fn verify(archive: &Path, want: &str) -> Result<(), String> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_os = "android")))]
 mod tests {
     use super::verify;
 

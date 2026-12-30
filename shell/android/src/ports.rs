@@ -125,25 +125,23 @@ pub(crate) fn opener_runner(bridge: Arc<JniBridge>) -> Runner {
 
 pub(crate) fn dialog_runner(control: HostControl, export_dir: PathBuf) -> DialogRunner {
     Arc::new(move |spec| match spec.mode {
-        DialogMode::File | DialogMode::Files => open_files(control.bridge.clone(), spec),
+        DialogMode::File | DialogMode::Files | DialogMode::Folder | DialogMode::Folders => {
+            open_files(control.bridge.clone(), spec)
+        }
         DialogMode::Save => {
             let export_dir = export_dir.clone();
             Box::pin(async move { save_export(&export_dir, &spec).map(|path| vec![path]) })
         }
-        DialogMode::Folder | DialogMode::Folders => Box::pin(async {
-            Err(PickError::Unavailable(
-                "folder selection is not available on Android yet".into(),
-            ))
-        }),
     })
 }
 
 fn open_files(bridge: Arc<JniBridge>, spec: DialogSpec) -> DialogFuture {
     let (id, rx) = PickerInbox::global().register();
-    let mode = if spec.mode == DialogMode::Files {
-        "files"
-    } else {
-        "file"
+    let mode = match spec.mode {
+        DialogMode::Files => "files",
+        DialogMode::Folder => "folder",
+        DialogMode::Folders => "folders",
+        DialogMode::File | DialogMode::Save => "file",
     };
     let title = spec.title.unwrap_or_default();
     let extensions = spec

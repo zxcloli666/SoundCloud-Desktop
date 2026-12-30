@@ -181,7 +181,29 @@ class HostController(private val app: SoundCloudApplication) {
 
     private fun hostDataDir(): File = File(app.filesDir, "scd").apply { mkdirs() }
 
-    private fun hostCacheDir(): File = File(app.cacheDir, "scd").apply { mkdirs() }
+    private fun hostCacheDir(): File {
+        val base = app.getExternalFilesDir(null) ?: app.filesDir
+        val target = File(base, "scd-cache").apply { mkdirs() }
+        migrateLegacyCache(File(app.cacheDir, "scd"), target)
+        return target
+    }
+
+    private fun migrateLegacyCache(legacy: File, target: File) {
+        if (!legacy.isDirectory || legacy.canonicalPath == target.canonicalPath) return
+        for (name in listOf("audio", "audio_liked", "audio_incoming", "video", "assets")) {
+            val source = File(legacy, name)
+            if (!source.isDirectory) continue
+            val dest = File(target, name)
+            if (dest.exists() && dest.list()?.isNotEmpty() == true) continue
+            try {
+                source.copyRecursively(dest, overwrite = true)
+                source.deleteRecursively()
+                Log.i(TAG, "migrated legacy cache '$name' to ${dest.absolutePath}")
+            } catch (error: Throwable) {
+                Log.w(TAG, "legacy cache migration failed for $name: ${error.message}")
+            }
+        }
+    }
 
     private fun hostLogDir(): File = File(hostDataDir(), "logs").apply { mkdirs() }
 

@@ -203,6 +203,14 @@ impl Setup {
         setup.instance.single_instance = false;
         setup.instance.register_on_start = false;
         setup.mobile_sync = MobileSyncSetup::default();
+        setup.ffmpeg = false;
+        // Chat keys and desktop secrets live in Android Keystore instead of memory.
+        setup.keychain = KeychainConfig::system(
+            IDENTIFIER,
+            setup.chat.dir.clone(),
+            sc_chat_runtime::database_path(&setup.chat.dir),
+        )
+        .with_reset_dirs(chat_reset_dirs(&setup.chat.dir));
         // Audio runs through cpal AAudio; `shell/android` initializes the JNI context cpal needs.
         setup.silent = false;
         setup

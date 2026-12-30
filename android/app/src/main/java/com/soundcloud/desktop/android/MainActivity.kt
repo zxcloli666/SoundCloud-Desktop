@@ -1,5 +1,6 @@
 package com.soundcloud.desktop.android
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -31,6 +32,7 @@ class MainActivity : Activity() {
     private companion object {
         const val TAG = "SCD-Android"
         const val STATE_FULLSCREEN = "scd.fullscreen"
+        const val MEDIA_PERMISSION_REQUEST = 0x5CD4
         const val BACK_BRIDGE_SCRIPT =
             "(function(){try{return !!(window.__scdBack&&window.__scdBack());}catch(e){return false;}})()"
     }
@@ -42,6 +44,7 @@ class MainActivity : Activity() {
     private var errorView: View? = null
     private var fullscreen = false
     private var backPending = false
+    private var mediaPermissionRequested = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,6 +102,20 @@ class MainActivity : Activity() {
         application.hostController.setActive(true, true)
         webView?.onResume()
         applyFullscreen()
+        ensureMediaPermission()
+    }
+
+    private fun ensureMediaPermission() {
+        if (Build.VERSION.SDK_INT < 23) return
+        val permission =
+            if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
+            else Manifest.permission.READ_EXTERNAL_STORAGE
+        if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences("scd_permissions", MODE_PRIVATE)
+        if (mediaPermissionRequested || prefs.getBoolean("media_audio_asked", false)) return
+        mediaPermissionRequested = true
+        prefs.edit().putBoolean("media_audio_asked", true).apply()
+        requestPermissions(arrayOf(permission), MEDIA_PERMISSION_REQUEST)
     }
 
     override fun onPause() {
@@ -147,6 +164,10 @@ class MainActivity : Activity() {
             val granted =
                 grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
             DownloadNotifications.onPermissionResult(granted)
+        } else if (requestCode == MEDIA_PERMISSION_REQUEST) {
+            val granted =
+                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            Log.i(TAG, "media audio permission granted=$granted")
         }
     }
 

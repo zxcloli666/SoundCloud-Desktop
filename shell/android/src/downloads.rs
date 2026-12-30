@@ -3,6 +3,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use sc_app::{App, Change};
+use sc_cache::Cache;
 use serde_json::{json, Value};
 
 use crate::jni_bridge::JniBridge;
@@ -26,7 +27,8 @@ fn read_saved(snapshot: &[sc_rpc::SliceMsg], out: &mut HashSet<String>) {
 
 pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
     let store = app.store().clone();
-    app.runtime().spawn(async move {
+    let runtime = app.runtime().clone();
+    runtime.spawn(async move {
         let mut rx = store.bus().subscribe();
         let mut tracked: HashSet<String> = HashSet::new();
         let mut active: HashMap<String, (f64, bool)> = HashMap::new();
@@ -34,6 +36,7 @@ pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
         read_saved(&store.snapshot(&[SAVED_KEY.to_owned()]).slices, &mut saved);
         let mut was_active = false;
         let mut last_payload = String::new();
+        sync_media_store(&app, &bridge);
         loop {
             let change = match rx.recv().await {
                 Ok(change) => change,
@@ -49,13 +52,16 @@ pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
                 Change::Event(_) => continue,
             };
             let key = slice.key.as_ref();
+            let mut saved_changed = false;
             if key == SAVED_KEY {
                 if let Some(urns) = slice.value.get("urns").and_then(Value::as_array) {
+                    saved.clear();
                     for urn in urns {
                         if let Some(urn) = urn.as_str() {
                             saved.insert(urn.to_owned());
                         }
                     }
+                    saved_changed = true;
                 }
             } else if let Some(urn) = key.strip_prefix(DOWNLOAD_PREFIX) {
                 if slice.value.is_null() {
@@ -78,6 +84,9 @@ pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
                 }
             } else {
                 continue;
+            }
+            if saved_changed {
+                sync_media_store(&app, &bridge);
             }
             if !active.is_empty() {
                 was_active = true;
@@ -110,4 +119,50 @@ pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
             }
         }
     });
+}
+
+fn sync_media_store(app: &App, bridge: &JniBridge) {
+    let store = app.store();
+    let cache = app.state::<Cache>();
+    let mut tracks = Vec::new();
+    if let Some(saved) = store.get(SAVED_KEY)
+        && let Some(urns) = saved.value.get("urns").and_then(Value::as_array)
+    {
+        for urn in urns {
+            let Some(urn) = urn.as_str() else {
+                continue;
+            };
+            let Some(path) = cache.get_cache_path(urn) else {
+                continue;
+            };
+            let track = store
+                .get(&format!("track:{urn}"))
+                .map(|slice| (*slice.value).clone())
+                .unwrap_or(Value::Null);
+            let title = track
+                .get("title")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned();
+            let artist = track
+                .pointer("/user/username")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned();
+            let duration_ms = track
+                .get("full_duration")
+                .or_else(|| track.get("duration"))
+                .and_then(Value::as_u64)
+                .unwrap_or(0);
+            tracks.push(json!({
+                "urn": urn,
+                "path": path,
+                "title": title,
+                "artist": artist,
+                "durationMs": duration_ms,
+            }));
+        }
+    }
+    let payload = json!({ "tracks": tracks }).to_string();
+    let _ = bridge.media_store_sync(&payload);
 }

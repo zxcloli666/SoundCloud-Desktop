@@ -1,0 +1,25 @@
+[package]
+name = "sc-auth"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/zxcloli666/SoundCloud-Core"
+description = "Session of the SoundCloud apps: the token doc, the validated user, premium with its cooldown, silent renew and the relogin modal"
+
+[dependencies]
+sc-api = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
+sc-app = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
+sc-model = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
+sc-rpc = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
+sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
+scd-android-secret = { path = "../../utils/scd-android-secret" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tokio = { version = "1.54.1", features = ["rt", "sync", "time", "macros"] }
+tracing = "0.1.44"
+ts-rs = { version = "12.0.1", features = ["no-serde-warnings"] }
+
+[dev-dependencies]
+sc-api = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main", features = ["testing"] }
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time"] }

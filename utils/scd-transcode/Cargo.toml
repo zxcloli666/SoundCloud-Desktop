@@ -8,11 +8,13 @@ description = "ffmpeg transcoder of the desktop app: acquisition, m4a remux, dur
 
 [dependencies]
 sc-cache.workspace = true
-ffmpeg-sidecar = "2.5.2"
 futures-util = "0.3"
 sha2 = "0.10"
 tokio = { version = "1", features = ["rt", "sync", "fs", "io-util", "process", "time"] }
 tracing = "0.1"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+ffmpeg-sidecar = "2.5.2"
 
 [dev-dependencies]
 tempfile = "3"
