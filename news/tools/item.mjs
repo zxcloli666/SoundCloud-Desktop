@@ -11,6 +11,7 @@ import {
 } from './fields.mjs';
 import { tryGit } from './git.mjs';
 import { validateMedia } from './media.mjs';
+import { validateShowcase } from './showcase.mjs';
 import {
   canonicalJson,
   isCleanText,
@@ -34,6 +35,7 @@ const ITEM_KEYS = [
   'window',
   'target',
   'style',
+  'showcase',
   'text',
   'media',
   'actions',
@@ -151,6 +153,7 @@ export function loadItem(dir, buildRev) {
   const window = validateWindow(meta.window, meta.kind, bad, warn);
   const target = validateTarget(meta.target, bad);
   const style = validateStyle(meta.style, meta.kind, bad);
+  const showcase = validateShowcase(meta.showcase, meta.kind, bad);
   const text = validateText(meta.text, meta.kind, target?.strictLang === true, bad, warn);
   const media = validateMedia(dir, at, meta.kind, meta.media, mediaNames, errors, warnings, bad);
   const actions = validateActions(meta.actions, meta.kind, errors, at);
@@ -186,6 +189,7 @@ export function loadItem(dir, buildRev) {
     window,
     target,
     style,
+    showcase,
     text,
     media,
     actions,

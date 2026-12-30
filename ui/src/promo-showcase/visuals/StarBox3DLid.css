@@ -1,0 +1,206 @@
+.ps-box-lid {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110px;
+  height: 22px;
+  margin-left: -55px;
+  margin-top: -36px;
+  transform-style: preserve-3d;
+  transform: translateY(var(--ps-lid-y, 0px)) rotateX(var(--ps-lid-rx, 0deg));
+}
+
+.ps-lid-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.ps-lid-face--front {
+  background: linear-gradient(160deg, var(--pb-lid-top-a), var(--pb-front-a));
+  transform: translateZ(55px);
+  box-shadow:
+    0 5px 10px rgb(0 0 0 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.34);
+}
+
+.ps-lid-face--back {
+  background: linear-gradient(160deg, var(--pb-front-b), var(--pb-side-r-b));
+  transform: rotateY(180deg) translateZ(55px);
+}
+
+.ps-lid-face--left {
+  background: linear-gradient(160deg, var(--pb-side-l-a), var(--pb-front-a));
+  transform: rotateY(-90deg) translateZ(55px);
+}
+
+.ps-lid-face--right {
+  background: linear-gradient(160deg, var(--pb-front-b), var(--pb-side-r-a));
+  transform: rotateY(90deg) translateZ(55px);
+}
+
+.ps-lid-face--top {
+  width: 110px;
+  height: 110px;
+  top: -44px;
+  left: 0;
+  border-radius: 9px;
+  background: linear-gradient(145deg, var(--pb-lid-top-a), var(--pb-lid-top-b));
+  transform: rotateX(90deg) translateZ(11px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.ps-lid-rib-x {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 19px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    var(--pb-rib-lo),
+    var(--pb-rib-hi) 42%,
+    var(--pb-rib-mid) 68%,
+    var(--pb-rib-lo)
+  );
+}
+
+.ps-lid-rib-z {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 19px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    180deg,
+    var(--pb-rib-lo),
+    var(--pb-rib-hi) 42%,
+    var(--pb-rib-mid) 68%,
+    var(--pb-rib-lo)
+  );
+}
+
+.ps-bow {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateY(-1px);
+}
+
+.ps-bow-tail {
+  position: absolute;
+  left: -5px;
+  top: -4px;
+  width: 11px;
+  height: 28px;
+  transform-origin: center top;
+  border-radius: 2px 2px 6px 6px;
+  background: linear-gradient(180deg, var(--pb-rib-mid), var(--pb-rib-lo));
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.32);
+}
+
+.ps-bow-tail--l {
+  transform: rotateX(78deg) rotateZ(28deg) translateY(6px);
+}
+
+.ps-bow-tail--r {
+  transform: rotateX(78deg) rotateZ(-28deg) translateY(6px);
+}
+
+.ps-bow-loop {
+  position: absolute;
+  left: 0;
+  top: -21px;
+  width: 34px;
+  height: 20px;
+  transform-origin: left 85%;
+  border-radius: 68% 62% 24% 64%;
+  background: linear-gradient(
+    142deg,
+    var(--pb-rib-hi) 0%,
+    var(--pb-rib-mid) 48%,
+    var(--pb-rib-lo) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 0.52);
+  box-shadow:
+    inset 0 3px 5px rgb(255 255 255 / 0.5),
+    inset 0 -5px 8px rgb(120 45 5 / 0.45),
+    0 5px 12px rgb(0 0 0 / 0.35);
+}
+
+.ps-bow-loop--a {
+  transform: rotateY(-12deg) rotateZ(-14deg);
+}
+
+.ps-bow-loop--b {
+  transform: rotateY(168deg) rotateZ(-14deg);
+}
+
+.ps-bow-loop--c {
+  transform: rotateY(64deg) rotateZ(-24deg) scale(0.84);
+}
+
+.ps-bow-loop--d {
+  transform: rotateY(-116deg) rotateZ(-24deg) scale(0.84);
+}
+
+.ps-bow-knot {
+  position: absolute;
+  left: -8px;
+  top: -11px;
+  width: 16px;
+  height: 12px;
+  border-radius: 6px;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #ffffff 0%,
+    var(--pb-rib-hi) 36%,
+    var(--pb-rib-mid) 70%,
+    var(--pb-rib-lo) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 0.45);
+  box-shadow: 0 3px 9px rgb(0 0 0 / 0.42);
+}
+
+.ps-sparks {
+  position: absolute;
+  inset: -16px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ps-spark {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  border-radius: 2px;
+  animation: ps-spark-burst 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ps-spark-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--ps-dx, 0px)), calc(-50% + var(--ps-dy, -60px)))
+      scale(1.05) rotate(var(--ps-rot, 200deg));
+  }
+}
+
+html[data-perf="light"] .ps-box-halo {
+  filter: none;
+  opacity: 0.45;
+}

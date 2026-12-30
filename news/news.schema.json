@@ -55,11 +55,12 @@
         "dismissible": { "type": "boolean" }
       }
     },
+    "showcase": { "$ref": "#/$defs/showcase" },
     "text": {
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 10,
+      "maxProperties": 11,
       "properties": {
         "en": { "$ref": "#/$defs/localeText" },
         "ru": { "$ref": "#/$defs/localeText" },
@@ -70,7 +71,8 @@
         "fr": { "$ref": "#/$defs/localeText" },
         "uk": { "$ref": "#/$defs/localeText" },
         "de": { "$ref": "#/$defs/localeText" },
-        "ar": { "$ref": "#/$defs/localeText" }
+        "ar": { "$ref": "#/$defs/localeText" },
+        "zh": { "$ref": "#/$defs/localeText" }
       }
     },
     "media": {
@@ -100,7 +102,10 @@
     {
       "if": { "properties": { "kind": { "const": "chat" } } },
       "then": {
-        "not": { "required": ["alsoInChat"] },
+        "allOf": [
+          { "not": { "required": ["alsoInChat"] } },
+          { "not": { "required": ["showcase"] } }
+        ],
         "properties": {
           "style": { "properties": { "dismissible": { "const": true } } },
           "text": { "additionalProperties": { "required": ["body"] } }
@@ -161,7 +166,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 10,
+      "maxProperties": 11,
       "properties": {
         "en": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
         "ru": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
@@ -172,14 +177,15 @@
         "fr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
         "uk": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
         "de": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
-        "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] }
+        "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "zh": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] }
       }
     },
     "labelMap": {
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 10,
+      "maxProperties": 11,
       "properties": {
         "en": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "ru": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
@@ -190,7 +196,61 @@
         "fr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "uk": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "de": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
-        "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] }
+        "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "zh": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] }
+      }
+    },
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}$"
+    },
+    "showcase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "theme": { "enum": ["newyear", "sale", "spring", "cyber", "gold", "custom"] },
+        "accent": { "$ref": "#/$defs/hexColor" },
+        "bgFrom": { "$ref": "#/$defs/hexColor" },
+        "bgTo": { "$ref": "#/$defs/hexColor" },
+        "effect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["snow", "confetti", "sparks", "petals", "stars", "none"] },
+            "density": { "type": "number", "minimum": 0.1, "maximum": 3 },
+            "speed": { "type": "number", "minimum": 0.1, "maximum": 3 },
+            "wind": { "type": "number", "minimum": -3, "maximum": 3 },
+            "tint": { "$ref": "#/$defs/hexColor" }
+          }
+        },
+        "visual": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["star-box-3d", "none"] },
+            "boxTheme": { "enum": ["newyear", "pink_y2k", "noir_gold", "cyber"] },
+            "interactive3d": { "type": "boolean" }
+          }
+        },
+        "secondaryAction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "label"],
+          "properties": {
+            "kind": { "enum": ["star-box", "star-buy", "route"] },
+            "route": { "type": "string", "pattern": "^/[A-Za-z0-9/_?=&-]{0,127}$" },
+            "label": { "$ref": "#/$defs/labelMap" }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "kind": { "const": "route" } } },
+              "then": { "required": ["route"] },
+              "else": { "not": { "required": ["route"] } }
+            }
+          ]
+        }
       }
     },
     "actionBase": {

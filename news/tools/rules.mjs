@@ -25,12 +25,18 @@ export const TEXT_LIMITS = {
 };
 
 export const NEWS_KINDS = ['chat', 'announce', 'banner'];
-export const NEWS_LANGS = ['en', 'ru', 'tr', 'ko', 'pt', 'es', 'fr', 'uk', 'de', 'ar'];
+export const NEWS_LANGS = ['en', 'ru', 'tr', 'ko', 'pt', 'es', 'fr', 'uk', 'de', 'ar', 'zh'];
 export const NEWS_OS = ['windows', 'macos', 'linux', 'android', 'ios'];
 export const NEWS_ACCENTS = ['violet', 'amber', 'sky', 'emerald', 'rose', 'neutral'];
 export const NEWS_TONES = ['info', 'feature', 'promo', 'warning', 'outage'];
 export const NEWS_MEDIA_ROLES = ['hero', 'cover', 'inline'];
 export const NEWS_ACTION_STYLES = ['primary', 'secondary', 'ghost'];
+export const NEWS_SHOWCASE_THEMES = ['newyear', 'sale', 'spring', 'cyber', 'gold', 'custom'];
+export const NEWS_SHOWCASE_EFFECTS = ['snow', 'confetti', 'sparks', 'petals', 'stars', 'none'];
+export const NEWS_SHOWCASE_VISUALS = ['star-box-3d', 'none'];
+export const NEWS_SHOWCASE_BOX_THEMES = ['newyear', 'pink_y2k', 'noir_gold', 'cyber'];
+export const NEWS_SHOWCASE_ACTION_KINDS = ['star-box', 'star-buy', 'route'];
+export const SHOWCASE_ROUTE = /^\/[A-Za-z0-9/_?=&-]{0,127}$/;
 
 export const NEWS_STATIC_PAGES = [
   'home',
