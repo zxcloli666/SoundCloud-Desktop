@@ -150,7 +150,7 @@ const TrackSaveButtons = memo(function TrackSaveButtons({ urn }: { urn: string }
           if (currentEffects) {
             setDownloadOpen((v) => !v);
           } else {
-            void rpc('ui.track_download').catch(() => {});
+            void rpc('ui.track_download', {}).catch(() => {});
           }
         }}
         className="tr-rail-btn"

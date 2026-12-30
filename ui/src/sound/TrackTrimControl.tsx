@@ -30,8 +30,8 @@ export const TrackTrimControl = memo(function TrackTrimControl() {
       if (!urn) return;
       void rpc('player.set_trim', {
         urn,
-        start_ms: nextStart,
-        end_ms: nextEnd,
+        start_ms: nextStart ?? undefined,
+        end_ms: nextEnd ?? undefined,
       }).catch(() => {});
     },
     [urn],

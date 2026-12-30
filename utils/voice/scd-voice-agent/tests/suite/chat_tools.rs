@@ -204,11 +204,7 @@ fn body_caps_hold_with_full_tool_list_and_locales_cover_all_tools() {
     for lang in [
         "en", "ru", "tr", "ko", "pt", "es", "fr", "uk", "de", "ar", "zh",
     ] {
-        let path = root.join(format!("{lang}.ts"));
-        if lang == "zh" && !path.exists() {
-            continue;
-        }
-        let raw = std::fs::read_to_string(path).unwrap();
+        let raw = std::fs::read_to_string(root.join(format!("{lang}.ts"))).unwrap();
         for tool in EXPECTED_TOOLS {
             let label = voice_tool_label(&raw, tool).unwrap_or_default();
             assert!(!label.trim().is_empty(), "{lang}: missing {tool}");
