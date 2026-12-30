@@ -1,25 +1,28 @@
 import { memo, type PointerEvent as ReactPointerEvent, useCallback, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
-import { openTrackMenu } from '../menu';
-import { type SelectionKey, useRowSelect } from '../selection';
+import type { SelectionKey } from '../selection';
 import {
   ArrowDownToLineIcon,
   DownloadedMark,
   DownloadIcon,
   formatTime,
-  GripIcon,
   imageProxyUrl,
-  MusicNoteIcon,
   PauseIcon,
   PlayIcon,
   RefreshIcon,
-  SafeImg,
   TrackRating,
   TrashIcon,
   useFormatBytes,
 } from '../ui';
+import {
+  OfflineActionButton,
+  OfflineRowActions,
+  OfflineRowArtwork,
+  OfflineRowFrame,
+  OfflineRowIndex,
+  OfflineRowInfo,
+} from './OfflineRowParts';
 import { OfflineRowSubtitle } from './OfflineRowSubtitle';
 
 export const OFFLINE_ROW_HEIGHT = 56;
@@ -45,7 +48,6 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
   const formatBytes = useFormatBytes();
   const item = useSlice(`offline_track:${urn}`, (v) => v);
   const playState = useSlice('player.now', (n) => (n?.track !== urn ? 0 : n.playing ? 2 : 1));
-  const select = useRowSelect(selectionKey, urn);
   const [saving, setSaving] = useState(false);
 
   const onPlay = useCallback(
@@ -72,14 +74,6 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
       .finally(() => setSaving(false));
   }, [saving, urn]);
 
-  const onPointerDown = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      if (!sortable || !onPointerDownRow) return;
-      onPointerDownRow(index, e);
-    },
-    [index, onPointerDownRow, sortable],
-  );
-
   if (!item) return null;
 
   const active = playState > 0;
@@ -93,155 +87,120 @@ export const OfflineTrackRow = memo(function OfflineTrackRow({
     .join(' ');
 
   return (
-    <ProfileScope id="offline-track-row">
-      <div
-        data-ui="track-row"
-        data-active={active ? 'true' : undefined}
-        data-picked={select['data-picked']}
-        data-dragging={dragging ? 'true' : undefined}
-        onClickCapture={select.onClickCapture}
-        onPointerDown={sortable ? onPointerDown : undefined}
-        onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'offline', selectionKey })}
-        className={cls}
-      >
-        {item.forging && (
-          <>
-            <span className="off-row__forge-bg" aria-hidden="true" />
-            <span className="off-row__forge-bar" aria-hidden="true" />
-            <span className="off-row__forge-sheen off-anim" aria-hidden="true" />
-          </>
-        )}
+    <OfflineRowFrame
+      urn={urn}
+      index={index}
+      sortable={sortable}
+      dragging={dragging}
+      selectionKey={selectionKey}
+      menuSurface="offline"
+      className={cls}
+      onPointerDownRow={onPointerDownRow}
+    >
+      {item.forging && (
+        <>
+          <span className="off-row__forge-bg" aria-hidden="true" />
+          <span className="off-row__forge-bar" aria-hidden="true" />
+          <span className="off-row__forge-sheen off-anim" aria-hidden="true" />
+        </>
+      )}
 
-        <div className={sortable ? 'off-row__idx is-grab' : 'off-row__idx'}>
-          <span className="off-row__num">{index + 1}</span>
-          {sortable && (
-            <span className="off-row__grip" aria-hidden="true">
-              <GripIcon size={13} />
-            </span>
-          )}
-        </div>
+      <OfflineRowIndex index={index} sortable={sortable} />
 
-        <div className="off-row__main">
-          <button
-            type="button"
-            onClick={item.cached ? onPlay : onDownload}
-            aria-label={item.cached ? t('offActPlay') : t('offActDownload')}
-            className="off-row__art"
-          >
-            <SafeImg
-              data-ui="artwork"
-              src={artwork}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="off-row__art-img"
-              fallback={
-                <span className="off-row__art-fallback">
-                  <MusicNoteIcon size={15} />
-                </span>
-              }
-            />
-            <span className="off-row__art-ov">
-              {item.cached ? (
-                playing ? (
-                  <PauseIcon size={14} />
-                ) : (
-                  <PlayIcon size={14} />
-                )
-              ) : (
-                <ArrowDownToLineIcon size={14} />
-              )}
-            </span>
-          </button>
-
-          <div className="off-row__info">
-            <p data-ui="track-title" className={titleCls}>
-              {item.title}
-            </p>
-            <OfflineRowSubtitle
-              urn={urn}
-              artist={item.artist}
-              artistRoute={
-                item.artist_route ??
-                (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null)
-              }
-              forging={item.forging}
-            />
-          </div>
-          <DownloadedMark urn={urn} className="off-row__dl" />
-        </div>
-
-        <div className="off-row__stamps">
-          <TrackRating rating={item.rating ?? null} hasVideo={item.has_video} />
-          {item.stage === 'raw' && !item.forging && (
-            <span className="off-stamp off-stamp--raw">RAW</span>
-          )}
-          {item.forging && (
-            <span className="off-stamp off-stamp--forge">{t('offStampForging')}</span>
-          )}
-          {item.truncated && <span className="off-stamp off-stamp--cut">{t('offStampCut')}</span>}
-          {!item.cached && likesSection && (
-            <span className="off-stamp off-stamp--missing">{t('offStampMissing')}</span>
-          )}
-        </div>
-
-        <div className="off-row__size">{item.cached ? formatBytes(item.bytes) : '—'}</div>
-        <div className={item.truncated ? 'off-row__dur is-cut' : 'off-row__dur'}>
-          {item.duration_ms > 0 ? formatTime(item.duration_ms / 1000) : '—'}
-        </div>
-
-        <div className="off-row__acts">
-          <button
-            type="button"
-            onClick={item.cached ? onPlay : onDownload}
-            title={item.cached ? t('offActPlay') : t('offActDownload')}
-            aria-label={item.cached ? t('offActPlay') : t('offActDownload')}
-            className={item.cached ? 'off-act off-act--play' : 'off-act'}
-          >
-            {item.cached ? (
+      <div className="off-row__main">
+        <OfflineRowArtwork
+          src={artwork}
+          label={item.cached ? t('offActPlay') : t('offActDownload')}
+          onClick={item.cached ? onPlay : onDownload}
+          overlay={
+            item.cached ? (
               playing ? (
-                <PauseIcon size={13} />
+                <PauseIcon size={14} />
               ) : (
-                <PlayIcon size={13} />
+                <PlayIcon size={14} />
               )
             ) : (
-              <ArrowDownToLineIcon size={13} />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={saving || item.stub}
-            title={t('offActSave')}
-            aria-label={t('offActSave')}
-            className="off-act"
-          >
-            <DownloadIcon size={13} />
-          </button>
-          {item.cached && (
-            <button
-              type="button"
-              onClick={onRefetch}
-              title={t('offActRefetch')}
-              aria-label={t('offActRefetch')}
-              className="off-act"
-            >
-              <RefreshIcon size={13} />
-            </button>
-          )}
-          {item.cached && (
-            <button
-              type="button"
-              onClick={onRemove}
-              title={t('offRemoveCached')}
-              aria-label={t('offRemoveCached')}
-              className="off-act off-act--bad"
-            >
-              <TrashIcon size={13} />
-            </button>
-          )}
-        </div>
+              <ArrowDownToLineIcon size={14} />
+            )
+          }
+        />
+
+        <OfflineRowInfo title={item.title} titleClassName={titleCls}>
+          <OfflineRowSubtitle
+            urn={urn}
+            artist={item.artist}
+            artistRoute={
+              item.artist_route ??
+              (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null)
+            }
+            forging={item.forging}
+          />
+        </OfflineRowInfo>
+        <DownloadedMark urn={urn} className="off-row__dl" />
       </div>
-    </ProfileScope>
+
+      <div className="off-row__stamps">
+        <TrackRating rating={item.rating ?? null} hasVideo={item.has_video} />
+        {item.stage === 'raw' && !item.forging && (
+          <span className="off-stamp off-stamp--raw">RAW</span>
+        )}
+        {item.forging && <span className="off-stamp off-stamp--forge">{t('offStampForging')}</span>}
+        {item.truncated && <span className="off-stamp off-stamp--cut">{t('offStampCut')}</span>}
+        {!item.cached && likesSection && (
+          <span className="off-stamp off-stamp--missing">{t('offStampMissing')}</span>
+        )}
+      </div>
+
+      <div className="off-row__size">{item.cached ? formatBytes(item.bytes) : '—'}</div>
+      <div className={item.truncated ? 'off-row__dur is-cut' : 'off-row__dur'}>
+        {item.duration_ms > 0 ? formatTime(item.duration_ms / 1000) : '—'}
+      </div>
+
+      <OfflineRowActions>
+        <OfflineActionButton
+          tone="play"
+          onClick={item.cached ? onPlay : onDownload}
+          title={item.cached ? t('offActPlay') : t('offActDownload')}
+          aria-label={item.cached ? t('offActPlay') : t('offActDownload')}
+        >
+          {item.cached ? (
+            playing ? (
+              <PauseIcon size={13} />
+            ) : (
+              <PlayIcon size={13} />
+            )
+          ) : (
+            <ArrowDownToLineIcon size={13} />
+          )}
+        </OfflineActionButton>
+        <OfflineActionButton
+          onClick={onSave}
+          disabled={saving || item.stub}
+          title={t('offActSave')}
+          aria-label={t('offActSave')}
+        >
+          <DownloadIcon size={13} />
+        </OfflineActionButton>
+        {item.cached && (
+          <OfflineActionButton
+            onClick={onRefetch}
+            title={t('offActRefetch')}
+            aria-label={t('offActRefetch')}
+          >
+            <RefreshIcon size={13} />
+          </OfflineActionButton>
+        )}
+        {item.cached && (
+          <OfflineActionButton
+            tone="bad"
+            onClick={onRemove}
+            title={t('offRemoveCached')}
+            aria-label={t('offRemoveCached')}
+          >
+            <TrashIcon size={13} />
+          </OfflineActionButton>
+        )}
+      </OfflineRowActions>
+    </OfflineRowFrame>
   );
 });

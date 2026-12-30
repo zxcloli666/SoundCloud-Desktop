@@ -2,16 +2,7 @@ import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibraryTrackItem, OrderTarget } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import {
-  ClockIcon,
-  ColumnHandle,
-  Empty,
-  HeadphonesIcon,
-  HeartIcon,
-  Skeleton,
-  useListReorder,
-  VirtualList,
-} from '../ui';
+import { Empty, HeartIcon, Skeleton, TrackRowColumns, useListReorder, VirtualList } from '../ui';
 import { SyncNoticeCard } from './LibraryNotices';
 import { LibraryTrackRow } from './LibraryTrackRow';
 import './LikesTab.css';
@@ -19,27 +10,7 @@ import './LikesTab.css';
 const EMPTY_TRACKS: LibraryTrackItem[] = [];
 
 export const TrackColumnsHeader = memo(function TrackColumnsHeader() {
-  const t = useT();
-  return (
-    <div data-ui="track-columns" className="lib-cols">
-      <span className="lib-cols__grip" />
-      <span className="lib-cols__idx">#</span>
-      <span className="lib-cols__art" />
-      <span className="lib-cols__title">{t('libColTitle')}</span>
-      <span className="ui-col-cell lib-cols__stat lib-cols__stat--plays">
-        <ColumnHandle id="plays" />
-        <HeadphonesIcon size={12} />
-      </span>
-      <span className="ui-col-cell lib-cols__stat lib-cols__stat--likes">
-        <ColumnHandle id="likes" />
-        <HeartIcon size={12} />
-      </span>
-      <span className="lib-cols__acts" />
-      <span className="lib-cols__dur">
-        <ClockIcon size={12} />
-      </span>
-    </div>
-  );
+  return <TrackRowColumns wideActs removable={false} reserveGrip />;
 });
 
 export const LikesTab = memo(function LikesTab() {

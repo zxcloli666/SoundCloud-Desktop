@@ -243,7 +243,6 @@ html[data-mobile] .sh-toasts {
 
 /* Compact track rows: no index/columns, like history rows */
 
-html[data-mobile] .lib-trow,
 html[data-mobile] .ui-crow {
   gap: 10px;
   padding: 0 8px;
@@ -258,30 +257,22 @@ html[data-mobile] .lib-hrow__time {
   width: auto;
 }
 
-html[data-mobile] .lib-trow__grip,
-html[data-mobile] .lib-trow__idx,
-html[data-mobile] .lib-trow__stat,
-html[data-mobile] .lib-trow__act,
-html[data-mobile] .lib-trow > .ui-rating,
 html[data-mobile] .ui-crow__grip,
 html[data-mobile] .ui-crow__idx,
 html[data-mobile] .ui-crow__stat,
 html[data-mobile] .ui-crow__rate,
 html[data-mobile] .ui-crow__act,
 html[data-mobile] .ui-crow__rm,
-html[data-mobile] .lib-cols,
 html[data-mobile] .lib-hcols,
 html[data-mobile] .ui-clist__cols {
   display: none;
 }
 
-html[data-mobile] .lib-trow__acts,
 html[data-mobile] .ui-crow__acts {
   width: auto;
   margin-left: auto;
 }
 
-html[data-mobile] .lib-trow__acts > :first-child,
 html[data-mobile] .ui-crow__acts > :first-child {
   opacity: 1;
 }

@@ -1,22 +1,25 @@
 import { memo, type PointerEvent as ReactPointerEvent, useCallback } from 'react';
 import { rpc, useSlice } from '../../core';
-import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
-import { openTrackMenu } from '../../menu';
 import {
   FolderIcon,
   formatTime,
-  GripIcon,
   imageProxyUrl,
   ListStartIcon,
-  MusicNoteIcon,
   PauseIcon,
   PlayIcon,
-  SafeImg,
   TrashIcon,
   TriangleAlertIcon,
   useFormatBytes,
 } from '../../ui';
+import {
+  OfflineActionButton,
+  OfflineRowActions,
+  OfflineRowArtwork,
+  OfflineRowFrame,
+  OfflineRowIndex,
+  OfflineRowInfo,
+} from '../OfflineRowParts';
 import { AddToLocalPlaylist } from './AddToLocalPlaylist';
 
 export const LOCAL_ROW_HEIGHT = 56;
@@ -72,14 +75,6 @@ export const LocalTrackRow = memo(function LocalTrackRow({
     }
   }, [id, playlistId]);
 
-  const onPointerDown = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      if (!sortable || !onPointerDownRow) return;
-      onPointerDownRow(index, e);
-    },
-    [index, onPointerDownRow, sortable],
-  );
-
   if (!item) return null;
 
   const active = playState > 0;
@@ -97,115 +92,82 @@ export const LocalTrackRow = memo(function LocalTrackRow({
   const titleCls = ['off-row__title', active && 'is-current'].filter(Boolean).join(' ');
 
   return (
-    <ProfileScope id="local-track-row">
-      <div
-        data-ui="track-row"
-        data-active={active ? 'true' : undefined}
-        data-dragging={dragging ? 'true' : undefined}
-        onPointerDown={sortable ? onPointerDown : undefined}
-        onContextMenu={(e) => openTrackMenu(e, { urn, surface: 'offline' })}
-        className={cls}
-      >
-        <div className={sortable ? 'off-row__idx is-grab' : 'off-row__idx'}>
-          <span className="off-row__num">{index + 1}</span>
-          {sortable && (
-            <span className="off-row__grip" aria-hidden="true">
-              <GripIcon size={13} />
-            </span>
-          )}
-        </div>
+    <OfflineRowFrame
+      urn={urn}
+      index={index}
+      sortable={sortable}
+      dragging={dragging}
+      menuSurface="offline"
+      className={cls}
+      onPointerDownRow={onPointerDownRow}
+    >
+      <OfflineRowIndex index={index} sortable={sortable} />
 
-        <div className="off-row__main">
-          <button
-            type="button"
-            disabled={item.missing}
-            onClick={onPlay}
-            aria-label={t('offActPlay')}
-            className="off-row__art"
-          >
-            <SafeImg
-              data-ui="artwork"
-              src={cover}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="off-row__art-img"
-              fallback={
-                <span className="off-row__art-fallback">
-                  {item.missing ? <TriangleAlertIcon size={15} /> : <MusicNoteIcon size={15} />}
-                </span>
-              }
-            />
-            {!item.missing && (
-              <span className="off-row__art-ov">
-                {playing ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
-              </span>
-            )}
-          </button>
+      <div className="off-row__main">
+        <OfflineRowArtwork
+          src={cover}
+          label={t('offActPlay')}
+          onClick={onPlay}
+          disabled={item.missing}
+          fallback={item.missing ? <TriangleAlertIcon size={15} /> : undefined}
+          overlay={
+            item.missing ? undefined : playing ? <PauseIcon size={14} /> : <PlayIcon size={14} />
+          }
+        />
 
-          <div className="off-row__info">
-            <p data-ui="track-title" className={titleCls}>
-              {title}
-            </p>
-            <p className="off-row__sub">{sub}</p>
-          </div>
-        </div>
-
-        <div className="off-row__stamps">
-          {item.missing ? (
-            <span className="off-stamp off-stamp--cut">{t('locStampMissing')}</span>
-          ) : (
-            <span className="loc-fmt">{item.format}</span>
-          )}
-        </div>
-
-        <div className="off-row__size">{item.bytes > 0 ? formatBytes(item.bytes) : '—'}</div>
-        <div className="off-row__dur">{durationMs > 0 ? formatTime(durationMs / 1000) : '—'}</div>
-
-        <div className="off-row__acts">
-          {!item.missing && (
-            <button
-              type="button"
-              onClick={onPlay}
-              title={t('offActPlay')}
-              aria-label={t('offActPlay')}
-              className="off-act off-act--play"
-            >
-              {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
-            </button>
-          )}
-          {!item.missing && (
-            <button
-              type="button"
-              onClick={onPlayNext}
-              title={t('locPlayNext')}
-              aria-label={t('locPlayNext')}
-              className="off-act"
-            >
-              <ListStartIcon size={13} />
-            </button>
-          )}
-          <AddToLocalPlaylist trackId={item.id} />
-          <button
-            type="button"
-            onClick={onReveal}
-            title={t('locShowInFolder')}
-            aria-label={t('locShowInFolder')}
-            className="off-act"
-          >
-            <FolderIcon size={13} />
-          </button>
-          <button
-            type="button"
-            onClick={onRemove}
-            title={playlistId ? t('locRemoveFromPlaylist') : t('locRemoveFromLibrary')}
-            aria-label={playlistId ? t('locRemoveFromPlaylist') : t('locRemoveFromLibrary')}
-            className="off-act off-act--bad"
-          >
-            <TrashIcon size={13} />
-          </button>
-        </div>
+        <OfflineRowInfo title={title} titleClassName={titleCls}>
+          <p className="off-row__sub">{sub}</p>
+        </OfflineRowInfo>
       </div>
-    </ProfileScope>
+
+      <div className="off-row__stamps">
+        {item.missing ? (
+          <span className="off-stamp off-stamp--cut">{t('locStampMissing')}</span>
+        ) : (
+          <span className="loc-fmt">{item.format}</span>
+        )}
+      </div>
+
+      <div className="off-row__size">{item.bytes > 0 ? formatBytes(item.bytes) : '—'}</div>
+      <div className="off-row__dur">{durationMs > 0 ? formatTime(durationMs / 1000) : '—'}</div>
+
+      <OfflineRowActions>
+        {!item.missing && (
+          <OfflineActionButton
+            tone="play"
+            onClick={onPlay}
+            title={t('offActPlay')}
+            aria-label={t('offActPlay')}
+          >
+            {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
+          </OfflineActionButton>
+        )}
+        {!item.missing && (
+          <OfflineActionButton
+            onClick={onPlayNext}
+            title={t('locPlayNext')}
+            aria-label={t('locPlayNext')}
+          >
+            <ListStartIcon size={13} />
+          </OfflineActionButton>
+        )}
+        <AddToLocalPlaylist trackId={item.id} />
+        <OfflineActionButton
+          onClick={onReveal}
+          title={t('locShowInFolder')}
+          aria-label={t('locShowInFolder')}
+        >
+          <FolderIcon size={13} />
+        </OfflineActionButton>
+        <OfflineActionButton
+          tone="bad"
+          onClick={onRemove}
+          title={playlistId ? t('locRemoveFromPlaylist') : t('locRemoveFromLibrary')}
+          aria-label={playlistId ? t('locRemoveFromPlaylist') : t('locRemoveFromLibrary')}
+        >
+          <TrashIcon size={13} />
+        </OfflineActionButton>
+      </OfflineRowActions>
+    </OfflineRowFrame>
   );
 });

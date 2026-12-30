@@ -2,19 +2,13 @@ import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibraryTrackItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { openTrackMenu } from '../menu';
-import { navigate } from '../router';
-import { type SelectionKey, useRowSelect } from '../selection';
+import type { SelectionKey } from '../selection';
 import {
   DislikeIcon,
   Empty,
   formatTime,
-  imageProxyUrl,
-  MusicNoteIcon,
-  PauseIcon,
-  PlayIcon,
-  SafeImg,
   Skeleton,
+  TrackActivityRow,
   TrackRating,
   VirtualList,
 } from '../ui';
@@ -31,11 +25,7 @@ const DislikedTrackRow = memo(function DislikedTrackRow({
   selectionKey?: SelectionKey | null;
 }) {
   const t = useT();
-  const active = useSlice('player.now', (n) => n?.track === item.urn);
-  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.urn));
   const disliked = useSlice(`reaction:${item.urn}`, (r) => r?.disliked ?? true);
-  const select = useRowSelect(selectionKey, item.urn);
-  const cover = imageProxyUrl(item.cover_raw, 't200x200');
 
   const onPlay = useCallback(() => {
     void rpc('ui.library_play_track', { source: 'dislikes', urn: item.urn }).catch(() => {});
@@ -45,67 +35,21 @@ const DislikedTrackRow = memo(function DislikedTrackRow({
     void rpc('library.set_disliked', { urn: item.urn, on: !disliked }).catch(() => {});
   }, [disliked, item.urn]);
 
-  const cls = ['lib-hrow', active && 'is-active', disliked && 'is-muted'].filter(Boolean).join(' ');
-
   return (
-    <div
-      data-ui="track-row"
-      data-picked={select['data-picked']}
-      onClickCapture={select.onClickCapture}
-      onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library', selectionKey })}
-      className={cls}
+    <TrackActivityRow
+      urn={item.urn}
+      title={item.title}
+      coverRaw={item.cover_raw}
+      artist={item.artist}
+      artistUrn={item.artist_urn}
+      artistRoute={item.artist_route}
+      selectionKey={selectionKey}
+      menuSurface="library"
+      muted={disliked}
+      onPlay={onPlay}
     >
-      <button
-        type="button"
-        onClick={onPlay}
-        data-ui="artwork"
-        aria-label={playing ? t('pause') : t('play')}
-        className="lib-hrow__art"
-      >
-        <SafeImg
-          src={cover}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          className="lib-hrow__img"
-          fallback={
-            <span className="lib-hrow__fallback" aria-hidden="true">
-              <MusicNoteIcon size={14} />
-            </span>
-          }
-        />
-        <span data-scheme="dark" className={playing ? 'lib-hrow__ov is-playing' : 'lib-hrow__ov'}>
-          {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
-        </span>
-      </button>
-
-      <div className="lib-hrow__info">
-        <button
-          type="button"
-          data-ui="track-title"
-          onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
-          className="lib-hrow__title"
-        >
-          {item.title}
-        </button>
-        <button
-          type="button"
-          data-ui="artist-name"
-          onClick={() => {
-            const route =
-              item.artist_route ??
-              (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
-            if (route) navigate(route);
-          }}
-          className="lib-hrow__artist"
-        >
-          {item.artist}
-        </button>
-      </div>
-
       <TrackRating rating={item.rating} hasVideo={item.has_video} />
-      <span className="lib-trow__dur">{formatTime(item.duration_ms / 1000)}</span>
+      <span className="lib-hrow__dur">{formatTime(item.duration_ms / 1000)}</span>
       <button
         type="button"
         aria-pressed={disliked}
@@ -115,7 +59,7 @@ const DislikedTrackRow = memo(function DislikedTrackRow({
         <DislikeIcon size={13} />
         <span>{disliked ? t('removeDislike') : t('dislike')}</span>
       </button>
-    </div>
+    </TrackActivityRow>
   );
 });
 

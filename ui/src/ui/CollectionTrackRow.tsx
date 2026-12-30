@@ -36,10 +36,14 @@ function sameRowProps(a: CollectionTrackRowProps, b: CollectionTrackRowProps): b
     a.playlistUrn === b.playlistUrn &&
     a.menuSurface === b.menuSurface &&
     a.reorderable === b.reorderable &&
+    a.reserveGrip === b.reserveGrip &&
     a.dragging === b.dragging &&
     a.showGenreBar === b.showGenreBar &&
     a.showAddToPlaylist === b.showAddToPlaylist &&
     a.showReleaseDate === b.showReleaseDate &&
+    a.orderSection === b.orderSection &&
+    a.fixedLiked === b.fixedLiked &&
+    a.fixedSuperliked === b.fixedSuperliked &&
     a.onPlay === b.onPlay &&
     a.onHover === b.onHover &&
     a.onRemove === b.onRemove &&
@@ -55,10 +59,14 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   playlistUrn,
   menuSurface = 'collection',
   reorderable = false,
+  reserveGrip = false,
   dragging = false,
   showGenreBar = false,
   showAddToPlaylist = false,
   showReleaseDate = false,
+  orderSection,
+  fixedLiked,
+  fixedSuperliked,
   onPlay,
   onHover,
   onRemove,
@@ -116,9 +124,10 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         surface: menuSurface,
         selectionKey,
         playlistUrn,
+        orderSection: reorderable ? (orderSection ?? undefined) : undefined,
       });
     },
-    [item.urn, menuSurface, playlistUrn, selectionKey],
+    [item.urn, menuSurface, orderSection, playlistUrn, reorderable, selectionKey],
   );
 
   const handlePointerDown = useCallback(
@@ -149,6 +158,13 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         data-ui="track-row"
         data-active={active ? 'true' : undefined}
         data-picked={select['data-picked']}
+        data-menu-scope={
+          reorderable && orderSection
+            ? orderSection === 'likes'
+              ? 'liked-order'
+              : 'superliked-order'
+            : undefined
+        }
         data-dragging={dragging ? 'true' : undefined}
         onClickCapture={select.onClickCapture}
         onPointerDown={reorderable ? handlePointerDown : undefined}
@@ -165,9 +181,9 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           />
         )}
 
-        {reorderable && (
+        {(reorderable || reserveGrip) && (
           <span className="ui-crow__grip" aria-hidden="true">
-            <GripIcon size={13} />
+            {reorderable && <GripIcon size={13} />}
           </span>
         )}
 
@@ -270,6 +286,8 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           urn={item.urn}
           albumId={item.album_id}
           showAddToPlaylist={showAddToPlaylist}
+          fixedLiked={fixedLiked}
+          fixedSuperliked={fixedSuperliked}
           onAddPlaylist={handleAddPlaylist}
           onOpenAlbum={handleOpenAlbum}
           onPlayNext={handlePlayNext}
@@ -296,6 +314,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
             surface={menuSurface}
             selectionKey={selectionKey}
             playlistUrn={playlistUrn}
+            orderSection={reorderable ? (orderSection ?? undefined) : undefined}
           />
         )}
       </div>

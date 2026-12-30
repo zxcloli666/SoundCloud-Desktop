@@ -1,24 +1,18 @@
 import { memo, useCallback, useMemo, useState } from 'react';
-import { rpc, useMobileUi, useSlice } from '../core';
+import { rpc, useSlice } from '../core';
 import type { LibraryHistoryItem } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
-import { openTrackMenu, RowMenuButton } from '../menu';
-import { Link, navigate } from '../router';
-import { type SelectionKey, useRowSelect } from '../selection';
+import { Link } from '../router';
+import type { SelectionKey } from '../selection';
 import {
   Button,
   ChartBarIcon,
   ClockIcon,
   ColumnHandle,
-  DownloadedMark,
   Empty,
-  imageProxyUrl,
   Modal,
-  MusicNoteIcon,
-  PauseIcon,
-  PlayIcon,
-  SafeImg,
   Skeleton,
+  TrackActivityRow,
   TrashIcon,
   VirtualList,
 } from '../ui';
@@ -59,12 +53,6 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
   item: LibraryHistoryItem;
   selectionKey?: SelectionKey | null;
 }) {
-  const t = useT();
-  const mobile = useMobileUi();
-  const active = useSlice('player.now', (n) => n?.track === item.track_urn);
-  const playing = useSlice('player.now', (n) => Boolean(n?.playing && n.track === item.track_urn));
-  const select = useRowSelect(selectionKey, item.track_urn);
-  const cover = imageProxyUrl(item.cover_raw, 't200x200');
   const time = useMemo(() => {
     const d = new Date(item.played_at);
     return Number.isNaN(d.getTime())
@@ -81,83 +69,20 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
   }, [item.id, item.track_urn]);
 
   return (
-    <div
-      data-ui="track-row"
-      data-picked={select['data-picked']}
-      onClickCapture={select.onClickCapture}
-      onContextMenu={
-        mobile
-          ? undefined
-          : (e) => openTrackMenu(e, { urn: item.track_urn, surface: 'library', selectionKey })
-      }
-      className={active ? 'lib-hrow is-active' : 'lib-hrow'}
+    <TrackActivityRow
+      urn={item.track_urn}
+      title={item.title}
+      coverRaw={item.cover_raw}
+      artist={item.artist}
+      artistUrn={item.artist_urn}
+      artistRoute={item.artist_route}
+      selectionKey={selectionKey}
+      menuSurface="library"
+      onPlay={onPlay}
     >
-      <button
-        type="button"
-        onClick={onPlay}
-        data-ui="artwork"
-        aria-label={playing ? t('pause') : t('play')}
-        className="lib-hrow__art"
-      >
-        <SafeImg
-          src={cover}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          className="lib-hrow__img"
-          fallback={
-            <span className="lib-hrow__fallback" aria-hidden="true">
-              <MusicNoteIcon size={14} />
-            </span>
-          }
-        />
-        <span data-scheme="dark" className={playing ? 'lib-hrow__ov is-playing' : 'lib-hrow__ov'}>
-          {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
-        </span>
-      </button>
-
-      <div className="lib-hrow__info">
-        <div className="lib-hrow__head">
-          <button
-            type="button"
-            data-ui="track-title"
-            onClick={() => {
-              if (mobile) onPlay();
-              else navigate(`/track/${encodeURIComponent(item.track_urn)}`);
-            }}
-            className="lib-hrow__title"
-          >
-            {item.title}
-          </button>
-          <DownloadedMark urn={item.track_urn} className="lib-hrow__dl" />
-        </div>
-        <button
-          type="button"
-          data-ui="artist-name"
-          onClick={() => {
-            const route =
-              item.artist_route ??
-              (item.artist_urn ? `/user/${encodeURIComponent(item.artist_urn)}` : null);
-            if (route) navigate(route);
-          }}
-          className="lib-hrow__artist"
-        >
-          {item.artist}
-        </button>
-      </div>
-
       <RowLikeLeaf urn={item.track_urn} />
       <span className="lib-hrow__time">{time}</span>
-      {mobile && (
-        <RowMenuButton
-          className="lib-hrow__more"
-          urn={item.track_urn}
-          surface="library"
-          selectionKey={selectionKey}
-        />
-      )}
-    </div>
+    </TrackActivityRow>
   );
 });
 

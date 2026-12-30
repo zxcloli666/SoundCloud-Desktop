@@ -80,6 +80,7 @@ export {
   type TrackHeartButtonProps,
   useHeartGesture,
 } from './superlike';
+export { TrackActivityRow, type TrackActivityRowProps } from './TrackActivityRow';
 export {
   ColumnHandle,
   TRACK_COLUMN_DEFAULTS,
