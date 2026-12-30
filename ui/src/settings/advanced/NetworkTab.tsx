@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { rpc, useSlice } from '../../core';
+import { rpc, useCapabilities, useSlice } from '../../core';
 import type { CallStatus } from '../../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../../i18n';
 import { VerdictIcon } from '../../net-check/VerdictIcon';
@@ -164,10 +164,11 @@ const CallProxyCard = memo(function CallProxyCard() {
 });
 
 export const NetworkTab = memo(function NetworkTab() {
+  const caps = useCapabilities();
   return (
     <>
       <NetCheckCard />
-      <CallProxyCard />
+      {caps.call_proxy && <CallProxyCard />}
     </>
   );
 });

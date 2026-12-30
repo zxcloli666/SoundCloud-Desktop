@@ -13,11 +13,11 @@ pub struct UpdateFollow {
     pub updater: UpdaterHandle,
     pub boot: BootHandle,
     pub instance: InstanceHandle,
-    pub tray: TrayHandle,
+    pub tray: Option<TrayHandle>,
     pub themes: ThemesHandle,
     pub settings: SettingsHandle,
     pub desktop: DesktopSettingsHandle,
-    pub autostart: AutostartHandle,
+    pub autostart: Option<AutostartHandle>,
 }
 
 pub fn follow(app: &Builder, deps: UpdateFollow) -> AbortHandle {
@@ -29,7 +29,9 @@ pub fn follow(app: &Builder, deps: UpdateFollow) -> AbortHandle {
             }
             let _ = deps.settings.flush().await;
             let _ = deps.desktop.flush().await;
-            let _ = deps.autostart.flush().await;
+            if let Some(autostart) = &deps.autostart {
+                let _ = autostart.flush().await;
+            }
             deps.themes.shutdown();
             deps.instance.shutdown();
             if let Err(error) = deps
@@ -38,7 +40,9 @@ pub fn follow(app: &Builder, deps: UpdateFollow) -> AbortHandle {
             {
                 tracing::warn!(%error, "updated app did not start");
             }
-            deps.tray.trigger_action(TrayAction::Quit);
+            if let Some(tray) = &deps.tray {
+                tray.trigger_action(TrayAction::Quit);
+            }
         })
         .abort_handle()
 }

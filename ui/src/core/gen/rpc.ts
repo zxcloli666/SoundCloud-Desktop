@@ -137,6 +137,7 @@ export type CacheInventoryEntry = { urn: string, bytes: number, stage: Stage, li
 export type CallSetEnabledArgs = { enabled: boolean, };
 export type CallState = { enabled: boolean, available: boolean, device_id: string, status: CallStatus, };
 export type CallStatus = { "kind": "disabled" } | { "kind": "connecting" } | { "kind": "provisioning" } | { "kind": "active" } | { "kind": "failed", error: string, };
+export type Capabilities = { tray: boolean, miniplayer: boolean, hotkeys: boolean, wallpaper: boolean, discord: boolean, obs: boolean, updater: boolean, autostart: boolean, desktop_layout: boolean, notifications: boolean, app_badge: boolean, call_proxy: boolean, voice: boolean, mobile_sync: boolean, chats: boolean, rooms: boolean, payments: boolean, };
 export type CaptureCaps = { mic: boolean, system_audio: boolean, system_audio_needs_permission: boolean, };
 export type CaptureSource = "system" | "mic";
 export type CatalogAlbum = { id: string, title: string, kind: AlbumKind, release_year?: number | null, release_month?: number | null, release_date?: string | null, cover_url?: string | null, confidence: number, primary_artist: CatalogAlbumArtist, track_count: number, total_duration_ms: number, popularity: number, star: boolean, reason?: string | null, };
@@ -3252,6 +3253,7 @@ export type BytesMethods = {
 
 export type Slices = {
   "api.hosts": Hosts;
+  "app.capabilities": Capabilities;
   "app_icon.state": AppIconState;
   "auth.account": AccountView;
   "auth.session": AuthSession;

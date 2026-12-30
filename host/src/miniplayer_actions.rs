@@ -132,13 +132,13 @@ impl Host {
                     let _ = library.play_featured().await;
                 });
             }
-            MiniPlayerAction::OpenMainWindow => self.tray.show_window(),
-            MiniPlayerAction::Close => self.miniplayer.close(),
+            MiniPlayerAction::OpenMainWindow => self.tray().show_window(),
+            MiniPlayerAction::Close => self.miniplayer().close(),
             MiniPlayerAction::ToggleGameMode => {
-                let _ = self.miniplayer.toggle_mode();
+                let _ = self.miniplayer().toggle_mode();
             }
             MiniPlayerAction::EnableClickThrough => {
-                let _ = self.miniplayer.set_click_through(true);
+                let _ = self.miniplayer().set_click_through(true);
             }
             MiniPlayerAction::StartWindowDrag => {}
         }

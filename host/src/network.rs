@@ -29,17 +29,20 @@ pub struct Wiring {
     pub call: CallConfig,
     pub scrobble: sc_scrobble::Endpoints,
     pub install: String,
+    pub wallpaper_enabled: bool,
+    pub updater_enabled: bool,
+    pub call_proxy_enabled: bool,
 }
 
 pub struct Registered {
     pub net: Net,
     pub health: Option<HealthHandle>,
-    pub wallpaper: WallpaperHandle,
-    pub updater: UpdaterHandle,
+    pub wallpaper: Option<WallpaperHandle>,
+    pub updater: Option<UpdaterHandle>,
     pub api: Api,
     pub auth: Auth,
     pub device_id: String,
-    pub call: CallHandle,
+    pub call: Option<CallHandle>,
     pub netcheck: NetCheck,
     pub scrobbler: Scrobbler,
 }
@@ -47,26 +50,40 @@ pub struct Registered {
 pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartError> {
     let net = Net::new(net_config(app.config(), wiring.images_upstream))?;
     sc_net::register(app, &net);
-    let wallpaper = scd_wallpaper::register(app, wiring.wallpaper, net.clone(), wiring.desktop);
+    let wallpaper = wiring
+        .wallpaper_enabled
+        .then(|| scd_wallpaper::register(app, wiring.wallpaper, net.clone(), wiring.desktop));
     let health = wiring.health.then(|| net.start_health_on(app.runtime()));
-    let updater = scd_updater::register(app, wiring.updater, net.clone(), wiring.settings);
+    let updater = wiring
+        .updater_enabled
+        .then(|| scd_updater::register(app, wiring.updater, net.clone(), wiring.settings));
     let api = Api::new(net.clone(), wiring.api);
     sc_api::register(app, &wiring.store, &api)?;
     let auth = sc_auth::register(app, &wiring.store, &api)?;
     let device_id = device::id(&app.config().data_dir);
-    let call = scd_call::register(
-        app,
-        &wiring.store,
-        net.clone(),
-        auth.clone(),
-        device_id.clone(),
-        wiring.call,
-    )?;
-    let call_for_netcheck = call.clone();
-    let call_state: sc_netcheck::CallStateFn = Arc::new(move || {
-        let label = call_for_netcheck.state_label().to_owned();
-        Box::pin(async move { Some(label) })
-    });
+    let call = if wiring.call_proxy_enabled {
+        Some(scd_call::register(
+            app,
+            &wiring.store,
+            net.clone(),
+            auth.clone(),
+            device_id.clone(),
+            wiring.call,
+        )?)
+    } else {
+        None
+    };
+    let call_state: Option<sc_netcheck::CallStateFn> = match call.as_ref() {
+        Some(call) => {
+            let call_for_netcheck = call.clone();
+            let state: sc_netcheck::CallStateFn = Arc::new(move || {
+                let label = call_for_netcheck.state_label().to_owned();
+                Box::pin(async move { Some(label) })
+            });
+            Some(state)
+        }
+        None => None,
+    };
     let netcheck = sc_netcheck::register(
         app,
         net.clone(),

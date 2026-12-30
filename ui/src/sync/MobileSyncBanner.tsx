@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { MobileSyncState } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { AlertCircleIcon, Button, CheckIcon, LoaderIcon, SyncIcon } from '../ui';
@@ -24,9 +24,10 @@ function sameMobileSync(a: MobileSyncState | null, b: MobileSyncState | null): b
 
 export const MobileSyncBanner = memo(function MobileSyncBanner() {
   const t = useT();
+  const caps = useCapabilities();
   const state = useSlice('desktop.mobile_sync', (s) => s ?? null, sameMobileSync);
 
-  if (!state || state.phase === 'idle') return null;
+  if (!caps.mobile_sync || !state || state.phase === 'idle') return null;
 
   const start = () => void rpc('mobile_sync.start').catch(() => {});
   const done = () => void rpc('mobile_sync.done').catch(() => {});

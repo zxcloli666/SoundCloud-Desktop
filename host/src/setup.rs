@@ -23,6 +23,7 @@ use scd_updater::UpdaterConfig;
 use scd_voice_agent::VoiceSetup;
 use scd_wallpaper::WallpaperConfig;
 
+use crate::capabilities::Capabilities;
 use crate::chat::ChatSetup;
 use crate::error::StartError;
 use crate::mobile_sync::MobileSyncSetup;
@@ -44,6 +45,7 @@ pub struct DiagSetup {
 
 pub struct Setup {
     pub version: String,
+    pub capabilities: Capabilities,
     pub data_dir: PathBuf,
     pub local_data_dir: PathBuf,
     pub cache_dir: PathBuf,
@@ -194,6 +196,7 @@ impl Setup {
         let data_dir = data_dir.into();
         let mut setup =
             Self::with_dirs(data_dir.clone(), data_dir, cache_dir.into(), log_dir.into());
+        setup.capabilities = Capabilities::android();
         setup.autostart = scd_autostart::AutostartConfig::denied();
         setup.diag = DiagSetup {
             downloads_dir: None,
@@ -291,6 +294,7 @@ impl Setup {
         let tray = TrayConfig::disabled().with_data_dir(data_dir.clone());
         Self {
             version: env!("CARGO_PKG_VERSION").to_owned(),
+            capabilities: Capabilities::desktop(),
             data_dir,
             local_data_dir,
             cache_dir,

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useCapabilities } from '../core';
 import { ProfileScope } from '../core/profile';
 import type { MessageKey } from '../i18n';
 import {
@@ -80,77 +81,97 @@ export type SettingsCategory = CategoryHead &
 
 const ICON = 17;
 
+const GeneralSection = () => {
+  const caps = useCapabilities();
+  return (
+    <>
+      <LanguageCard />
+      <DesktopOnly>
+        {caps.autostart && <StartupCard />}
+        {caps.tray && <CloseButtonCard />}
+        {caps.hotkeys && <HotkeysCard />}
+      </DesktopOnly>
+      <NotificationsCard />
+      <BlockedArtistsCard />
+      <HiddenKeywordsCard />
+    </>
+  );
+};
+
+const AppearanceSection = () => {
+  const caps = useCapabilities();
+  return (
+    <>
+      <ProfileScope id="appearance-theme">
+        <ThemeCard />
+      </ProfileScope>
+      <ProfileScope id="appearance-catalog">
+        <ThemesCard />
+      </ProfileScope>
+      {caps.wallpaper && (
+        <ProfileScope id="appearance-wallpaper">
+          <WallpaperCard />
+        </ProfileScope>
+      )}
+      <DesktopOnly>
+        {caps.desktop_layout && (
+          <ProfileScope id="appearance-app-icon">
+            <AppIconCard />
+          </ProfileScope>
+        )}
+      </DesktopOnly>
+      <ProfileScope id="appearance-font">
+        <FontCard />
+      </ProfileScope>
+      <DesktopOnly>
+        {caps.desktop_layout && (
+          <ProfileScope id="appearance-scale">
+            <UiScaleCard />
+          </ProfileScope>
+        )}
+      </DesktopOnly>
+      <ProfileScope id="appearance-cover-colors">
+        <CoverColorsCard />
+      </ProfileScope>
+      <ProfileScope id="appearance-seek-style">
+        <PlayerSeekStyleCard />
+      </ProfileScope>
+      <DesktopOnly>
+        {caps.desktop_layout && (
+          <ProfileScope id="appearance-layout">
+            <LayoutCard />
+          </ProfileScope>
+        )}
+        <ProfileScope id="appearance-mobile">
+          <MobileUiCard />
+        </ProfileScope>
+        {caps.miniplayer && (
+          <ProfileScope id="appearance-mini-player">
+            <MiniPlayerCard />
+          </ProfileScope>
+        )}
+      </DesktopOnly>
+      <ProfileScope id="appearance-performance">
+        <PerformanceCard />
+      </ProfileScope>
+    </>
+  );
+};
+
 export const SETTINGS_CATEGORIES: SettingsCategory[] = [
   {
     id: 'general',
     labelKey: 'stCatGeneral',
     summaryKey: 'stSumGeneral',
     icon: <GlobeIcon size={ICON} />,
-    Body: () => (
-      <>
-        <LanguageCard />
-        <DesktopOnly>
-          <StartupCard />
-          <CloseButtonCard />
-          <HotkeysCard />
-        </DesktopOnly>
-        <NotificationsCard />
-        <BlockedArtistsCard />
-        <HiddenKeywordsCard />
-      </>
-    ),
+    Body: GeneralSection,
   },
   {
     id: 'appearance',
     labelKey: 'stCatAppearance',
     summaryKey: 'stSumAppearance',
     icon: <SparklesIcon size={ICON} />,
-    Body: () => (
-      <>
-        <ProfileScope id="appearance-theme">
-          <ThemeCard />
-        </ProfileScope>
-        <ProfileScope id="appearance-catalog">
-          <ThemesCard />
-        </ProfileScope>
-        <ProfileScope id="appearance-wallpaper">
-          <WallpaperCard />
-        </ProfileScope>
-        <DesktopOnly>
-          <ProfileScope id="appearance-app-icon">
-            <AppIconCard />
-          </ProfileScope>
-        </DesktopOnly>
-        <ProfileScope id="appearance-font">
-          <FontCard />
-        </ProfileScope>
-        <DesktopOnly>
-          <ProfileScope id="appearance-scale">
-            <UiScaleCard />
-          </ProfileScope>
-        </DesktopOnly>
-        <ProfileScope id="appearance-cover-colors">
-          <CoverColorsCard />
-        </ProfileScope>
-        <ProfileScope id="appearance-seek-style">
-          <PlayerSeekStyleCard />
-        </ProfileScope>
-        <DesktopOnly>
-          <ProfileScope id="appearance-layout">
-            <LayoutCard />
-          </ProfileScope>
-          <ProfileScope id="appearance-mobile">
-            <MobileUiCard />
-          </ProfileScope>
-          <ProfileScope id="appearance-mini-player">
-            <MiniPlayerCard />
-          </ProfileScope>
-        </DesktopOnly>
-        <ProfileScope id="appearance-performance">
-          <PerformanceCard />
-        </ProfileScope>
-      </>
-    ),
+    Body: AppearanceSection,
   },
   {
     id: 'audio',

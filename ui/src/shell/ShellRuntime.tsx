@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from 'react';
 import { routeKeyToDock } from '../chat/dockFocus';
-import { onEvent, rpc, watchSlice } from '../core';
+import { getCapabilities, onEvent, rpc, watchSlice } from '../core';
 import type {
   HotkeysStatus,
   LyricsNotice,
@@ -36,6 +36,7 @@ function hotkeysSuspended(): boolean {
 }
 
 function stepScale(action: ScaleStep) {
+  if (!getCapabilities().desktop_layout) return;
   void rpc('settings.desktop_step_scale', { action }).catch(() => {});
 }
 

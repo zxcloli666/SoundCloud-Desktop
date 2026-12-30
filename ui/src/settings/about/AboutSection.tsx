@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react';
-import { APP_LINKS, rpc, useSlice } from '../../core';
+import { APP_LINKS, rpc, useCapabilities, useSlice } from '../../core';
 import type { InstallKind } from '../../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../../i18n';
 import { openStar } from '../../star';
@@ -209,11 +209,14 @@ const DiagnosticsCard = memo(function DiagnosticsCard() {
 });
 
 export const AboutSection = memo(function AboutSection() {
+  const caps = useCapabilities();
   return (
     <>
-      <DesktopOnly>
-        <UpdatesCard />
-      </DesktopOnly>
+      {caps.updater && (
+        <DesktopOnly>
+          <UpdatesCard />
+        </DesktopOnly>
+      )}
       <HelpCard />
       <SupportAndMobileCards />
       <DiagnosticsCard />

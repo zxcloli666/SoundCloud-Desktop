@@ -1,5 +1,5 @@
 import { memo, useEffect } from 'react';
-import { rpc, useSlice } from '../../core';
+import { rpc, useCapabilities, useSlice } from '../../core';
 import type { ImportSyncEntry } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { ImportSourceIcon, ImportSyncStatus } from '../../import';
@@ -93,11 +93,12 @@ const ImportSyncCard = memo(function ImportSyncCard() {
 });
 
 export const IntegrationsTab = memo(function IntegrationsTab() {
+  const caps = useCapabilities();
   return (
     <>
       <DesktopOnly>
-        <DiscordCard />
-        <ObsCard />
+        {caps.discord && <DiscordCard />}
+        {caps.obs && <ObsCard />}
       </DesktopOnly>
       <ScrobbleCard />
       <ImportCard />

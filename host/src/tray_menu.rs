@@ -53,7 +53,7 @@ impl Host {
         on_visibility: VisibilityCallback,
     ) {
         let app = self.app.clone();
-        self.tray.attach_menu_window(
+        self.tray().attach_menu_window(
             raw_handle,
             Some(Arc::new(move |visible| {
                 app.set_surface("tray_menu", visible);
@@ -67,15 +67,15 @@ impl Host {
         let rt = app.runtime();
         match action {
             NativeMenuAction::OpenApp => {
-                self.tray.show_window();
-                self.tray.hide_menu();
+                self.tray().show_window();
+                self.tray().hide_menu();
             }
             NativeMenuAction::InstallUpdate => {
                 let _ = self.updater().install();
-                self.tray.hide_menu();
+                self.tray().hide_menu();
             }
             NativeMenuAction::OpenRoute(route) => {
-                self.tray.open_route(route);
+                self.tray().open_route(route);
             }
             NativeMenuAction::PlayMyWave => {
                 let library = app.state::<Library>().clone();
@@ -96,8 +96,8 @@ impl Host {
             NativeMenuAction::CancelBulk => app.state::<Cache>().cancel_bulk_cache(),
             NativeMenuAction::OpenImportDialog => {
                 app.state::<Import>().open_dialog(None);
-                self.tray.show_window();
-                self.tray.hide_menu();
+                self.tray().show_window();
+                self.tray().hide_menu();
             }
             NativeMenuAction::CancelImport => app.state::<Import>().stop(),
             NativeMenuAction::CancelExport => app.state::<Library>().cancel_export(),
@@ -123,8 +123,8 @@ impl Host {
                 rt.spawn(async move {
                     pay.open_page(None, None, None).await;
                 });
-                self.tray.show_window();
-                self.tray.hide_menu();
+                self.tray().show_window();
+                self.tray().hide_menu();
             }
             NativeMenuAction::SetQuality(quality) => {
                 if quality == MenuQuality::Uq && !uq_allowed_of(app.store()) {
@@ -137,11 +137,11 @@ impl Host {
                 });
             }
             NativeMenuAction::ToggleMiniPlayer => {
-                self.miniplayer.toggle();
-                self.tray.hide_menu();
+                self.miniplayer().toggle();
+                self.tray().hide_menu();
             }
-            NativeMenuAction::Quit => self.tray.quit(),
-            NativeMenuAction::Hide => self.tray.hide_menu(),
+            NativeMenuAction::Quit => self.tray().quit(),
+            NativeMenuAction::Hide => self.tray().hide_menu(),
         }
     }
 }

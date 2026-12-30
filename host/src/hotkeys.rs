@@ -16,17 +16,25 @@ pub fn register(
     player: Player,
     library: Library,
     downloader: TrackDownloader,
-    miniplayer: MiniPlayerHandle,
+    miniplayer: Option<MiniPlayerHandle>,
 ) -> HotkeysHandle {
     let runtime = app.runtime().clone();
     let mp = miniplayer.clone();
     let handle = scd_hotkeys::register(app, config, move |action| match action {
-        HotkeyAction::MiniPlayerToggle => mp.toggle(),
+        HotkeyAction::MiniPlayerToggle => {
+            if let Some(mp) = &mp {
+                mp.toggle();
+            }
+        }
         HotkeyAction::MiniPlayerMode => {
-            let _ = mp.toggle_mode();
+            if let Some(mp) = &mp {
+                let _ = mp.toggle_mode();
+            }
         }
         HotkeyAction::MiniPlayerClickThrough => {
-            if let Err(error) = mp.toggle_click_through() {
+            if let Some(mp) = &mp
+                && let Err(error) = mp.toggle_click_through()
+            {
                 tracing::warn!(%error, "mini-player click-through hotkey failed");
             }
         }
@@ -36,7 +44,9 @@ pub fn register(
             }
         }
     });
-    miniplayer.bind_hotkeys(handle.clone());
+    if let Some(miniplayer) = miniplayer {
+        miniplayer.bind_hotkeys(handle.clone());
+    }
     let current = desktop.get();
     let mut last = (current.global_hotkeys_enabled, current.global_hotkeys);
     handle.apply(last.0, &last.1);

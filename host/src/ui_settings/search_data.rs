@@ -4,6 +4,7 @@ use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use sc_settings::Language;
 use serde::Deserialize;
 
+use crate::capabilities::Capabilities;
 use crate::ui_settings::search_hits::{to_result, to_section};
 use crate::ui_settings::search_index::{FieldKind, SearchDoc, SearchField, SearchIndex};
 use crate::ui_settings::types::{SettingsSearchView, SoundSection};
@@ -164,8 +165,79 @@ struct BuiltSearch {
     by_id: HashMap<String, usize>,
 }
 
+fn category_visible(id: &str, chat_shown: bool, caps: &Capabilities) -> bool {
+    match id {
+        "chats" => chat_shown && caps.chats,
+        "voice" => caps.voice,
+        _ => true,
+    }
+}
+
+fn entry_visible(entry: &CatalogEntry, caps: &Capabilities) -> bool {
+    let id = entry.id.as_str();
+    match id {
+        "settings.startup"
+        | "settings.autostart"
+        | "settings.autostartMinimized" => return caps.autostart,
+        "settings.closeButton" => return caps.tray,
+        "hotkeys.title" => return caps.hotkeys,
+        "elsewhere.shortcuts" => return caps.hotkeys,
+        "elsewhere.voice" => return caps.voice,
+        "settings.backgroundImage"
+        | "settings.bgDim"
+        | "settings.bgOpacity"
+        | "settings.bgBlur"
+        | "settings.liveBackground"
+        | "settings.deckCoverOpacity"
+        | "settings.wpSlideshow"
+        | "settings.wpSlideshowInterval"
+        | "settings.wpSlideshowOrder" => return caps.wallpaper,
+        "settings.appIcon"
+        | "settings.uiScale"
+        | "settings.layoutTitle"
+        | "sidebar.quickAccess"
+        | "settings.layoutStations"
+        | "settings.layoutPlacement"
+        | "settings.layoutPinned"
+        | "settings.softwareRendering"
+        | "settings.storageLocation" => return caps.desktop_layout,
+        "trayMenu.mini"
+        | "settings.miniPlayerSolid"
+        | "settings.miniPlayerMode"
+        | "settings.miniPlayerGameLook"
+        | "settings.miniPlayerGameAnimations" => return caps.miniplayer,
+        "call.title" => return caps.call_proxy,
+        "settings.discordRpc"
+        | "settings.discordRpcMode"
+        | "settings.discordRpcStatus"
+        | "settings.discordRpcLyrics"
+        | "settings.discordRpcHidePaused"
+        | "settings.discordRpcButton" => return caps.discord,
+        "settings.obs"
+        | "settings.obsOverlay"
+        | "settings.obsTheme"
+        | "settings.obsProgress"
+        | "settings.obsHidePaused"
+        | "settings.obsLink"
+        | "settings.obsApi"
+        | "settings.obsPort"
+        | "settings.obsText"
+        | "settings.obsTemplate" => return caps.obs,
+        "settings.updates" => return caps.updater,
+        "sync.title" => return caps.mobile_sync,
+        _ => {}
+    }
+    if entry.category == "voice" {
+        return caps.voice;
+    }
+    if entry.category == "chats" {
+        return caps.chats;
+    }
+    true
+}
+
 impl BuiltSearch {
-    fn new(lang: Language, chat_shown: bool) -> Self {
+    fn new(lang: Language, chat_shown: bool, caps: &Capabilities) -> Self {
         let code = lang_code(lang);
         let phrase_files: Vec<&PhraseMap> = if lang == Language::En {
             vec![&PHRASES_EN]
@@ -175,13 +247,15 @@ impl BuiltSearch {
         let visible_cats: Vec<&CatalogCategory> = CATALOG
             .categories
             .iter()
-            .filter(|c| chat_shown || c.id != "chats")
+            .filter(|c| category_visible(&c.id, chat_shown, caps))
             .collect();
         let shown: HashSet<&str> = visible_cats.iter().map(|c| c.id.as_str()).collect();
         let mut by_id = HashMap::new();
         let mut entries = Vec::new();
         for (idx, entry) in CATALOG.entries.iter().enumerate() {
-            if entry.kind == EntryKind::Pointer || shown.contains(entry.category.as_str()) {
+            if (entry.kind == EntryKind::Pointer || shown.contains(entry.category.as_str()))
+                && entry_visible(entry, caps)
+            {
                 by_id.insert(entry.id.clone(), idx);
                 entries.push(entry);
             }
@@ -255,7 +329,7 @@ fn build_doc(
 
 #[derive(Default)]
 pub struct SearchEngine {
-    cache: Mutex<HashMap<(Language, bool), Arc<BuiltSearch>>>,
+    cache: Mutex<HashMap<(Language, bool, Capabilities), Arc<BuiltSearch>>>,
 }
 
 impl SearchEngine {
@@ -265,6 +339,7 @@ impl SearchEngine {
         chat_shown: bool,
         voice_visible: bool,
         query: &str,
+        caps: &Capabilities,
     ) -> SettingsSearchView {
         if query.trim().is_empty() {
             return SettingsSearchView {
@@ -276,8 +351,8 @@ impl SearchEngine {
         let built = {
             let mut guard = self.cache.lock().unwrap_or_else(PoisonError::into_inner);
             guard
-                .entry((lang, chat_shown))
-                .or_insert_with(|| Arc::new(BuiltSearch::new(lang, chat_shown)))
+                .entry((lang, chat_shown, *caps))
+                .or_insert_with(|| Arc::new(BuiltSearch::new(lang, chat_shown, caps)))
                 .clone()
         };
         let code = lang_code(lang);

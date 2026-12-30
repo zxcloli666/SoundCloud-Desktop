@@ -44,7 +44,7 @@ pub fn register(
     config: TrayConfig,
     settings: SettingsHandle,
     desktop: DesktopSettingsHandle,
-    autostart: AutostartHandle,
+    autostart: Option<AutostartHandle>,
     app_icon: AppIcon,
     player: Player,
     library: Library,
@@ -63,7 +63,9 @@ pub fn register(
         .with_tooltip(initial_tooltip.clone())
         .with_close_preference(initial_close)
         .on_availability(move |available| {
-            autostart.set_tray_available(available);
+            if let Some(autostart) = &autostart {
+                autostart.set_tray_available(available);
+            }
         })
         .on_close_save(move |action| {
             let desktop = save_desktop.clone();
@@ -118,10 +120,6 @@ pub fn register(
             }
         }
     });
-
-    let picker_event = app.event::<OpenPlaylistPickerArgs>(OPEN_PLAYLIST_PICKER_EVENT);
-    app.provide(PlaylistPickerEvent(picker_event));
-    app.method("ui.open_playlist_picker", open_playlist_picker);
 
     let initial_dark = look_is_dark(&store);
     handle.set_menu_dark(initial_dark);
@@ -182,6 +180,14 @@ pub fn register(
     (handle, task)
 }
 
+/// Registers the cross-platform playlist picker entry point. Desktop builds
+/// also raise the main window through the tray handle when the event fires.
+pub(crate) fn register_playlist_picker(app: &mut Builder) {
+    let picker_event = app.event::<OpenPlaylistPickerArgs>(OPEN_PLAYLIST_PICKER_EVENT);
+    app.provide(PlaylistPickerEvent(picker_event));
+    app.method("ui.open_playlist_picker", open_playlist_picker);
+}
+
 pub(crate) fn trigger_playlist_picker(app: &App, urn: &str) {
     let urn = urn.trim();
     if urn.is_empty() {
@@ -192,7 +198,9 @@ pub(crate) fn trigger_playlist_picker(app: &App, urn: &str) {
         .emit(&OpenPlaylistPickerArgs {
             urn: urn.to_owned(),
         });
-    app.state::<TrayHandle>().show_window();
+    if app.state::<crate::Capabilities>().tray {
+        app.state::<TrayHandle>().show_window();
+    }
 }
 
 async fn open_playlist_picker(app: App, args: OpenPlaylistPickerArgs) -> Result<(), RpcError> {

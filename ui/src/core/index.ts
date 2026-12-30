@@ -1,4 +1,5 @@
 export { pushBackHandler, useBackHandler } from './backHandler';
+export { getCapabilities, useCapabilities } from './capabilities';
 export {
   installContextMenuGuard,
   isEditableContextTarget,

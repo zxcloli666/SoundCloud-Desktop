@@ -1,5 +1,6 @@
 mod actions;
 mod boot;
+mod capabilities;
 mod chat;
 mod chat_follow;
 mod configs;
@@ -93,6 +94,7 @@ mod ui_voice;
 mod updates;
 mod voice;
 
+pub use capabilities::{CAPABILITIES_KEY, Capabilities};
 pub use chat::ChatSetup;
 pub use error::StartError;
 pub use host::Host;
