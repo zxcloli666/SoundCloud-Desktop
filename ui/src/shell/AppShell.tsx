@@ -2,6 +2,7 @@ import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
 import { bindScrollSync, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { NowPlayingBar } from '../player/NowPlayingBar';
+import { PromoShowcase } from '../promo-showcase';
 import { usePathname } from '../router';
 import { TrackColumnsSync } from '../ui';
 import { AppVideoBackground } from './AppVideoBackground';
@@ -173,6 +174,10 @@ export const AppShell = memo(function AppShell() {
               <NowPlayingBar />
             </ProfileScope>
           )}
+
+          <ProfileScope id="promo-showcase">
+            <PromoShowcase dockHidden={hideNowPlaying} />
+          </ProfileScope>
         </>
       )}
 

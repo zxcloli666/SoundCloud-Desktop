@@ -3,7 +3,6 @@ import { rpc, useSlice } from '../core';
 import type { HomeBlock } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { openLayoutContextMenu } from '../player/LayoutContextMenu';
-import { PromoShowcase } from '../promo-showcase';
 import { ActivityShelf } from './ActivityShelf';
 import { type ArchiveKind, ArchiveStation } from './ArchiveStation';
 import { FlowDeck } from './FlowDeck';
@@ -63,7 +62,6 @@ export const HomePage = memo(function HomePage() {
     <ProfileScope id="home-page">
       <div data-ui="page" data-page="home" className="hm-page" onContextMenu={openHomeMenu}>
         <div className="hm-inner">
-          <PromoShowcase />
           {groups.map((group, idx) => {
             if (group.kind === 'river') return <FlowDeck key="river" />;
             if (group.kind === 'activity') {

@@ -184,6 +184,13 @@ test('schedule resolves standalone remote promo campaigns first, respects target
   assert.ok(src.includes("rpc('promo.list')"));
   assert.ok(!src.includes('news.banner') && !src.includes('news.announcement'));
 
+  const shellSrc = readFileSync(resolve('src/shell/AppShell.tsx'), 'utf8');
+  const homeSrc = readFileSync(resolve('src/home/HomePage.tsx'), 'utf8');
+  const overlayCss = readFileSync(resolve('src/promo-showcase/PromoShowcaseOverlay.css'), 'utf8');
+  assert.ok(shellSrc.includes('<PromoShowcase'));
+  assert.ok(!homeSrc.includes('PromoShowcase'));
+  assert.ok(overlayCss.includes('position: absolute;'));
+
   assert.equal(resolvePromoLocale('zh-CN'), 'zh');
   assert.equal(resolvePromoLocale('ru-RU'), 'ru');
   assert.equal(resolvePromoLocale('ja'), 'en');
