@@ -1,5 +1,5 @@
 import { type CSSProperties, memo } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { LyricsEntry } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { CloseIcon, CpuIcon, DownloadIcon, LoaderIcon, SparklesIcon } from '../ui';
@@ -16,6 +16,7 @@ export const LyricsAlignButton = memo(function LyricsAlignButton({
   variant?: 'bar' | 'compact';
 }) {
   const t = useT();
+  const mobile = useMobileUi();
   const iconSize = variant === 'compact' ? 12 : 13;
 
   const activeJob = useSlice(
@@ -42,6 +43,9 @@ export const LyricsAlignButton = memo(function LyricsAlignButton({
   const isPlain = entry.status === 'plain';
   const isLineOnly = entry.status === 'synced' && !entry.has_words;
   if (!isPlain && !isLineOnly) {
+    return null;
+  }
+  if (mobile && isLineOnly) {
     return null;
   }
 

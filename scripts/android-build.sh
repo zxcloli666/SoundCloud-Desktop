@@ -106,4 +106,8 @@ for abi in $ABIS; do
     LIBOPUS_LIB_DIR="$ROOT/target/android-opus/$abi/lib" \
     cargo ndk -P "$API" -t "$abi" -o "$ROOT/android/app/src/main/jniLibs" \
     build "${PROFILE_ARGS[@]}" -p scd-shell-android --features full-host
+  if [[ "${SCD_ANDROID_PROFILE:-release}" == "release" ]]; then
+    "$TOOLCHAIN/bin/llvm-strip" --strip-unneeded \
+      "$ROOT/android/app/src/main/jniLibs/$abi/libscd_shell_android.so"
+  fi
 done

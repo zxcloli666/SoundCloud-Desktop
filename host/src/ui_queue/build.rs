@@ -133,13 +133,14 @@ pub(crate) fn build_list(store: &Store, player: &Player, played_open: bool) -> Q
             for idx in 0..played {
                 out.push_track(idx, QueueRowTone::Played, false);
             }
-            if let Some(cur) = raw.index
-                && cur < raw.tracks.len()
-                && !raw.detached
-            {
-                out.push_track(cur, QueueRowTone::Now, false);
-            }
         }
+    }
+
+    if let Some(cur) = raw.index
+        && cur < raw.tracks.len()
+        && !raw.detached
+    {
+        out.push_track(cur, QueueRowTone::Now, false);
     }
 
     let start = upcoming_start(&raw);

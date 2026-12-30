@@ -46,7 +46,12 @@
 .mo-drag-wrap {
   width: 100%;
   height: 100%;
+  touch-action: none;
   will-change: transform;
+}
+
+.mo-card {
+  touch-action: none;
 }
 
 .mo-wave-wrap {

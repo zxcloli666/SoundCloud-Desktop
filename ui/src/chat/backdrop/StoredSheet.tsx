@@ -26,6 +26,7 @@ export const SheetTitle = memo(function SheetTitle({ onBack }: { onBack: () => v
         type="button"
         data-stored-back=""
         aria-label={t('chStoBack')}
+        data-ui="back"
         onClick={onBack}
         className="ch-bg-sheet-back"
       >

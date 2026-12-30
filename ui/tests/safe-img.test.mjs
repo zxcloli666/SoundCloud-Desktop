@@ -92,7 +92,8 @@ test('SafeImg switches to fallback on error, recovers on src change, and resets 
               box.ready = true;
             }
             return [box.value, (next) => { box.value = typeof next === 'function' ? next(box.value) : next; }];
-          }`;
+          }
+          export function useEffect() {}`;
         }
         return null;
       },
@@ -157,6 +158,106 @@ test('SafeImg switches to fallback on error, recovers on src change, and resets 
   }
 });
 
+test('SafeImg switches to fallbackSrc when the primary source fails', async () => {
+  const statefulVite = await createUiVite([
+    {
+      name: 'hook-safe-img-fallback-state',
+      enforce: 'pre',
+      transform(code, id) {
+        if (!id.endsWith('/src/ui/SafeImg.tsx')) return null;
+        return code.replace("from 'react'", "from 'virtual:safe-img-fallback-react'");
+      },
+      resolveId(source) {
+        if (source === 'virtual:safe-img-fallback-react')
+          return '\0virtual:safe-img-fallback-react';
+        return null;
+      },
+      load(id) {
+        if (id === '\0virtual:safe-img-fallback-react') {
+          return `export function useState(initial) {
+            const box = globalThis.__safeImgFallbackStateBox;
+            if (!box.ready) {
+              box.value = initial;
+              box.ready = true;
+            }
+            return [box.value, (next) => { box.value = typeof next === 'function' ? next(box.value) : next; }];
+          }
+          export function useEffect() {}`;
+        }
+        return null;
+      },
+    },
+  ]);
+
+  try {
+    globalThis.__safeImgFallbackStateBox = { ready: false, value: null };
+    const { SafeImg } = await statefulVite.ssrLoadModule('/src/ui/SafeImg.tsx');
+    const fallback = createElement('span', { className: 'fb' }, 'fallback');
+
+    const first = SafeImg({
+      src: '/m/img/primary',
+      fallbackSrc: '/m/img/secondary',
+      alt: '',
+      fallback,
+    });
+    assert.equal(first.type, 'img');
+    assert.equal(first.props.src, '/m/img/primary');
+
+    first.props.onError({ type: 'error' });
+    const second = SafeImg({
+      src: '/m/img/primary',
+      fallbackSrc: '/m/img/secondary',
+      alt: '',
+      fallback,
+    });
+    assert.equal(second.type, 'img');
+    assert.equal(second.props.src, '/m/img/secondary');
+
+    second.props.onError({ type: 'error' });
+    const broken = SafeImg({
+      src: '/m/img/primary',
+      fallbackSrc: '/m/img/secondary',
+      alt: '',
+      fallback,
+    });
+    assert.equal(broken.props.children, fallback);
+  } finally {
+    delete globalThis.__safeImgFallbackStateBox;
+    await statefulVite.close();
+  }
+});
+
+test('mobile imageProxyUrl uses the direct mirror x-target path', async () => {
+  const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
+  const { imageProxyUrl } = await vite.ssrLoadModule('/src/ui/media.ts');
+  mobile.setMobileUi(true);
+  try {
+    const raw = 'https://i1.sndcdn.com/artworks-abc-t500x500.jpg';
+    const url = imageProxyUrl(raw, 't300x300');
+    assert.equal(
+      url,
+      `https://images.scnative.dev/x-target/${btoa('https://i1.sndcdn.com/artworks-abc-t300x300.jpg')}`,
+    );
+    const alt = imageProxyUrl(raw, 't200x200', 'https://images.scnative.space');
+    assert.equal(
+      alt,
+      `https://images.scnative.space/x-target/${btoa('https://i1.sndcdn.com/artworks-abc-t200x200.jpg')}`,
+    );
+    const avatar = imageProxyUrl(
+      'https://storage.scnative.dev/user-media/avatars/1/avatar.jpg',
+      't200x200',
+    );
+    assert.ok(avatar?.startsWith('/m/img/'));
+    const relay = imageProxyUrl(
+      'https://storage.r1.relay.scnative.dev/user-media/avatars/1/avatar.jpg',
+      't200x200',
+    );
+    assert.ok(relay?.startsWith('/m/img/'));
+  } finally {
+    mobile.setMobileUi(false);
+  }
+});
+
 test('Card, TrackRow, and Avatar render SafeImg and fallback artwork cleanly', async () => {
   const { Card } = await vite.ssrLoadModule('/src/ui/Card.tsx');
   const { TrackRow } = await vite.ssrLoadModule('/src/ui/TrackRow.tsx');
@@ -194,6 +295,12 @@ test('DiscordCard proxies external Discord avatar URLs through /m/img/', async (
   const decoded = JSON.parse(atob(decodeURIComponent(proxied.slice('/m/img/'.length))));
   assert.equal(decoded[0], raw);
   assert.equal(decoded[1], 'https://images.scnative.dev');
+  assert.equal(decoded[2], 'https://images.scnative.space');
+
+  const sizedRaw = 'https://i1.sndcdn.com/artworks-abc-t500x500.jpg';
+  const down = imageProxyUrl(sizedRaw, 't300x300');
+  const decodedDown = JSON.parse(atob(decodeURIComponent(down.slice('/m/img/'.length))));
+  assert.equal(decodedDown[0], 'https://i1.sndcdn.com/artworks-abc-t300x300.jpg');
 
   const source = readFileSync(uiPath('src/star/ManageCards.tsx'), 'utf8');
   assert.match(source, /src=\{imageProxyUrl\(discord\?\.avatar_url\)\}/);

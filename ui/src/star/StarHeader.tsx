@@ -26,6 +26,7 @@ export const StarHeader = memo(function StarHeader({
             <button
               type="button"
               aria-label={t('spBack')}
+              data-ui="back"
               className="sp-back-btn star-in"
               onClick={() => void rpc('pay.back').catch(() => {})}
             >

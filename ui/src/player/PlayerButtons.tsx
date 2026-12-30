@@ -1,5 +1,5 @@
 import { type MouseEvent, memo, type ReactNode } from 'react';
-import { useSlice } from '../core';
+import { useMobileUi, useSlice } from '../core';
 import type { PlayerTrackView } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
@@ -124,6 +124,8 @@ const TogetherSlot = memo(function TogetherSlot() {
 });
 
 const MicSlot = memo(function MicSlot() {
+  const mobile = useMobileUi();
+  if (mobile) return null;
   return (
     <ProfileScope id="voice-mic">
       <VoiceMicButton />

@@ -111,7 +111,7 @@ export const PlaylistPage = memo(function PlaylistPage({ urn }: { urn: string })
   return (
     <section data-ui="page" data-page="playlist" className="pl-page">
       {canBack && !mobile && (
-        <div className="pl-page__top">
+        <div className="pl-page__top" data-ui="back">
           <Button variant="ghost" size="sm" icon={<ArrowLeftIcon size={14} />} onClick={goBack}>
             {t('back')}
           </Button>

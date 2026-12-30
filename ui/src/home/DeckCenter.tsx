@@ -1,9 +1,19 @@
-import { type MouseEventHandler, memo, type ReactNode } from 'react';
+import {
+  type MouseEventHandler,
+  memo,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { rpc, useSlice } from '../core';
+import type { QueueListItem, QueueListView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { PlayerZone } from '../player/PlayerZones';
 import { navigate } from '../router';
 import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, SafeImg } from '../ui';
+import { IMAGE_FALLBACK_UPSTREAM } from '../ui/media';
 import { DeckScene } from './scene/DeckScene';
 import './DeckCenter.css';
 
@@ -13,6 +23,7 @@ type HeadingInfo = {
 };
 
 type CoverInfo = {
+  urn: string | null;
   title: string;
   coverRaw: string | null;
 };
@@ -27,7 +38,24 @@ function sameHeading(a: HeadingInfo, b: HeadingInfo): boolean {
 }
 
 function sameCover(a: CoverInfo, b: CoverInfo): boolean {
-  return a.title === b.title && a.coverRaw === b.coverRaw;
+  return a.urn === b.urn && a.title === b.title && a.coverRaw === b.coverRaw;
+}
+
+function isTrackItem(item: QueueListItem): item is Extract<QueueListItem, { kind: 'track' }> {
+  return item.kind === 'track';
+}
+
+function neighborCover(
+  list: QueueListView | undefined,
+  urn: string | null,
+  delta: number,
+): string | null {
+  if (!list || !urn) return null;
+  const tracks = list.items.filter(isTrackItem);
+  const current = tracks.findIndex((item) => item.urn === urn && item.tone === 'now');
+  const index = current >= 0 ? current : tracks.findIndex((item) => item.urn === urn);
+  if (index < 0) return null;
+  return tracks[index + delta]?.cover_raw ?? null;
 }
 
 function sameTitle(a: TitleInfo, b: TitleInfo): boolean {
@@ -102,36 +130,182 @@ export const DeckCover = memo(function DeckCover() {
   const info = useSlice(
     'ui.player_track',
     (v): CoverInfo => ({
+      urn: v?.urn ?? null,
       title: v?.title ?? '',
       coverRaw: v?.cover_raw ?? null,
     }),
     sameCover,
   );
+  const nextCoverRaw = useSlice('ui.queue_list', (list) => neighborCover(list, info.urn, 1));
+  const prevCoverRaw = useSlice('ui.queue_list', (list) => neighborCover(list, info.urn, -1));
   const src = imageProxyUrl(info.coverRaw, 't500x500');
+  const fallbackSrc = imageProxyUrl(info.coverRaw, 't300x300', IMAGE_FALLBACK_UPSTREAM);
+  const swipeRef = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const resetTimerRef = useRef<number | null>(null);
+  const swipedRef = useRef(false);
+  const artStepRef = useRef<-1 | 0 | 1>(0);
+  const [drag, setDrag] = useState({ x: 0, dragging: false });
+
+  useEffect(() => {
+    setDrag({ x: 0, dragging: false });
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+  }, [info.urn, info.coverRaw]);
+
+  useEffect(
+    () => () => {
+      if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+    },
+    [],
+  );
+
+  const onCoverDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+    swipedRef.current = false;
+    swipeRef.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      active: false,
+    };
+  };
+
+  const onCoverMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    if (!swipe.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      swipe.active = true;
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    }
+    if (swipe.active) setDrag({ x: dx, dragging: true });
+  };
+
+  const finishCoverSwipe = (event: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.id !== event.pointerId) return;
+    swipeRef.current = null;
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (cancelled || !swipe.active) {
+      setDrag({ x: 0, dragging: false });
+      return;
+    }
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) {
+      setDrag({ x: 0, dragging: false });
+      return;
+    }
+    swipedRef.current = true;
+    artStepRef.current = dx < 0 ? 1 : -1;
+    setDrag({ x: dx, dragging: false });
+    void rpc(dx < 0 ? 'player.next' : 'player.prev')
+      .catch(() => {})
+      .finally(() => {
+        if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = window.setTimeout(() => {
+          resetTimerRef.current = null;
+          setDrag({ x: 0, dragging: false });
+        }, 240);
+      });
+  };
+
+  const adjacentRaw = drag.x < 0 ? nextCoverRaw : drag.x > 0 ? prevCoverRaw : null;
+  const adjacentSrc = imageProxyUrl(adjacentRaw, 't500x500');
+  const adjacentFallbackSrc = imageProxyUrl(adjacentRaw, 't300x300', IMAGE_FALLBACK_UPSTREAM);
+  const stageWidth = stageRef.current?.getBoundingClientRect().width ?? 0;
+  const dragRatio = drag.x !== 0 && stageWidth > 0 ? Math.min(1, Math.abs(drag.x) / stageWidth) : 0;
+  const currentScale = 1 - 0.18 * dragRatio;
+  const currentOpacity = 1 - 0.12 * dragRatio;
+  const adjacentScale = 0.74 + 0.26 * dragRatio;
+  const adjacentOpacity = 0.35 + 0.65 * dragRatio;
+  const artEnter =
+    artStepRef.current > 0
+      ? 'dk-cover-enter-next'
+      : artStepRef.current < 0
+        ? 'dk-cover-enter-prev'
+        : '';
 
   return (
     <DeckFrame>
-      <button
-        type="button"
-        data-ui="deck-cover"
-        aria-label={info.title || t('lyrics')}
-        onClick={() =>
-          void rpc('ui.lyrics_open_panel', { tab: null, right_panel_open: false }).catch(() => {})
-        }
-        className="dk-cover"
+      <div
+        ref={stageRef}
+        className={drag.dragging ? 'dk-cover-stage is-dragging' : 'dk-cover-stage'}
+        style={drag.x !== 0 ? { transform: `translate3d(${drag.x}px, 0, 0)` } : undefined}
       >
-        <SafeImg
-          src={src}
-          alt=""
-          draggable={false}
-          className="dk-cover__img"
-          fallback={
-            <span className="dk-cover__fb" aria-hidden="true">
-              <MusicNoteIcon size={52} />
-            </span>
+        <button
+          key={`${info.urn ?? 'none'}:${info.coverRaw ?? ''}`}
+          type="button"
+          data-ui="deck-cover"
+          aria-label={info.title || t('lyrics')}
+          onPointerDown={onCoverDown}
+          onPointerMove={onCoverMove}
+          onPointerUp={(event) => finishCoverSwipe(event)}
+          onPointerCancel={(event) => finishCoverSwipe(event, true)}
+          onClick={() => {
+            if (swipedRef.current) {
+              swipedRef.current = false;
+              return;
+            }
+            void rpc('ui.lyrics_open_panel', { tab: null, right_panel_open: false }).catch(
+              () => {},
+            );
+          }}
+          className={artEnter ? `dk-cover ${artEnter}` : 'dk-cover'}
+          style={
+            drag.x !== 0
+              ? { transform: `scale(${currentScale})`, opacity: currentOpacity }
+              : undefined
           }
-        />
-      </button>
+        >
+          <SafeImg
+            src={src}
+            fallbackSrc={fallbackSrc}
+            alt=""
+            draggable={false}
+            className="dk-cover__img"
+            fallback={
+              <span className="dk-cover__fb" aria-hidden="true">
+                <MusicNoteIcon size={52} />
+              </span>
+            }
+          />
+        </button>
+        {adjacentSrc && (
+          <div
+            aria-hidden="true"
+            className={
+              drag.x < 0
+                ? 'dk-cover dk-cover--adjacent is-next'
+                : 'dk-cover dk-cover--adjacent is-prev'
+            }
+            style={{ transform: `scale(${adjacentScale})`, opacity: adjacentOpacity }}
+          >
+            <SafeImg
+              src={adjacentSrc}
+              fallbackSrc={adjacentFallbackSrc}
+              alt=""
+              draggable={false}
+              className="dk-cover__img"
+              fallback={
+                <span className="dk-cover__fb" aria-hidden="true">
+                  <MusicNoteIcon size={52} />
+                </span>
+              }
+            />
+          </div>
+        )}
+      </div>
     </DeckFrame>
   );
 });

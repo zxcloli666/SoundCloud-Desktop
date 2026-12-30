@@ -177,7 +177,8 @@ export const LibraryTrackRow = memo(function LibraryTrackRow({
               data-ui="track-title"
               onClick={(e) => {
                 e.stopPropagation();
-                navigate(`/track/${encodeURIComponent(item.urn)}`);
+                if (mobile) onPlay();
+                else navigate(`/track/${encodeURIComponent(item.urn)}`);
               }}
               className="lib-trow__title"
             >

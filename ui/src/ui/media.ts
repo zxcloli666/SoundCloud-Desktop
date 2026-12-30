@@ -1,17 +1,37 @@
 import type { LocalTrackItem, TrackEntity } from '../core/gen/rpc';
+import { isMobileUi } from '../core/mobile';
 
-const IMAGES_UPSTREAM = 'https://images.scnative.dev';
+export const IMAGE_UPSTREAM = 'https://images.scnative.dev';
+export const IMAGE_FALLBACK_UPSTREAM = 'https://images.scnative.space';
+const IMAGES_UPSTREAMS = [IMAGE_UPSTREAM, IMAGE_FALLBACK_UPSTREAM];
 
-export function imageProxyUrl(raw: string | null | undefined, size = 't200x200'): string | null {
+export function imageProxyUrl(
+  raw: string | null | undefined,
+  size = 't200x200',
+  upstream = IMAGE_UPSTREAM,
+): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
   if (trimmed.startsWith('/m/') || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) {
     return trimmed;
   }
-  const sized = trimmed.replace(/-large\.(jpg|jpeg|png|webp)(\?|$)/i, `-${size}.$1$2`);
+  const sized = trimmed.replace(
+    /-(?:large|t\d+x\d+|small|badge|crop|mini|tiny|original)\.(jpg|jpeg|png|webp)(\?|$)/i,
+    `-${size}.$1$2`,
+  );
   try {
-    const payload = encodeURIComponent(btoa(JSON.stringify([sized, IMAGES_UPSTREAM])));
+    const host = trimmed.match(/^https?:\/\/([^/?#]+)/i)?.[1]?.toLowerCase() ?? '';
+    const relayedStorage =
+      host.startsWith('storage') &&
+      (host.endsWith('.scnative.dev') || host.endsWith('.scnative.space'));
+    if (isMobileUi() && !relayedStorage) {
+      // Android WebView loads SoundCloud images directly from our mirror (same
+      // path the native notification cover loader uses). Storage/user-media
+      // URLs still need the local proxy, which routes them through relays.
+      return `${upstream}/x-target/${btoa(sized)}`;
+    }
+    const payload = encodeURIComponent(btoa(JSON.stringify([sized, ...IMAGES_UPSTREAMS])));
     return `/m/img/${payload}`;
   } catch {
     return null;

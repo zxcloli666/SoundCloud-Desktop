@@ -107,17 +107,34 @@ pub(crate) async fn run_track_action(
             }
         }
         "save_offline" => {
-            let _ = crate::track_download::TrackDownloader::from_app(app)
-                .toggle(urn)
-                .await;
+            let downloader = crate::track_download::TrackDownloader::from_app(app);
+            if downloader.is_saved(urn) {
+                let _ = downloader.remove(urn).await;
+            } else {
+                let urn = urn.clone();
+                app.runtime().spawn(async move {
+                    let _ = downloader.save(&urn).await;
+                });
+            }
         }
         "download_track" => {
-            let text = PickText {
-                title: Some("Save track".to_owned()),
-                label: Some("Audio".to_owned()),
-            };
-            if let Ok(Some(_)) = app.state::<Library>().save_track_pick(urn, text).await {
-                push_toast(app, ToastTone::Ok, "menu.downloaded", None);
+            #[cfg(target_os = "android")]
+            {
+                let downloader = crate::track_download::TrackDownloader::from_app(app);
+                let download_urn = urn.clone();
+                app.runtime().spawn(async move {
+                    let _ = downloader.save(&download_urn).await;
+                });
+            }
+            #[cfg(not(target_os = "android"))]
+            {
+                let text = PickText {
+                    title: Some("Save track".to_owned()),
+                    label: Some("Audio".to_owned()),
+                };
+                if let Ok(Some(_)) = app.state::<Library>().save_track_pick(urn, text).await {
+                    push_toast(app, ToastTone::Ok, "menu.downloaded", None);
+                }
             }
         }
         "download_cover" => {

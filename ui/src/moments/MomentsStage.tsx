@@ -7,9 +7,9 @@ import './MomentsStage.css';
 const WHEEL_STEP = 60;
 const WHEEL_QUIET_MS = 220;
 const WHEEL_LOCK_MS = 320;
-const DRAG_START_PX = 8;
-const DRAG_COMMIT_PX = 90;
-const DRAG_FLICK_SPEED = 0.6;
+const DRAG_START_PX = 6;
+const DRAG_COMMIT_PX = 72;
+const DRAG_FLICK_SPEED = 0.45;
 
 function isTyping(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -118,11 +118,16 @@ export const MomentsStage = memo(function MomentsStage({
     };
 
     let pointer: number | null = null;
+    let startX = 0;
     let startY = 0;
-    let startAt = 0;
     let dy = 0;
     let dragging = false;
     let swallowClick = false;
+    let swallowTimer: ReturnType<typeof setTimeout> | null = null;
+    let prevY = 0;
+    let prevAt = 0;
+    let velocity = 0;
+    let pointerType = 'mouse';
 
     const paint = (offset: number, settle: boolean) => {
       const card = cardRef.current;
@@ -134,37 +139,86 @@ export const MomentsStage = memo(function MomentsStage({
       card.style.opacity = offset ? String(1 - Math.min(0.5, Math.abs(offset) / 600)) : '';
     };
 
+    const isNoDrag = (target: EventTarget | null) => {
+      const el = target instanceof Element ? target : null;
+      return Boolean(
+        el?.closest(
+          'input,textarea,select,[contenteditable="true"],input[data-no-drag],[data-no-drag]',
+        ),
+      );
+    };
+
     const onDown = (e: PointerEvent) => {
-      if (e.button !== 0 || (e.target as HTMLElement).closest('a,input,[data-no-drag]')) return;
+      if (pointer !== null) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (isNoDrag(e.target)) return;
       pointer = e.pointerId;
+      pointerType = e.pointerType || 'mouse';
+      startX = e.clientX;
       startY = e.clientY;
-      startAt = performance.now();
       dy = 0;
       dragging = false;
+      velocity = 0;
+      prevY = e.clientY;
+      prevAt = performance.now();
     };
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerId !== pointer) return;
+      const dx = e.clientX - startX;
       dy = e.clientY - startY;
-      if (!dragging && Math.abs(dy) > DRAG_START_PX) {
-        dragging = true;
-        stage.setPointerCapture(e.pointerId);
+      const touch = pointerType === 'touch';
+      const startPx = touch ? 5 : DRAG_START_PX;
+      if (!dragging) {
+        if (Math.abs(dx) > startPx && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          pointer = null;
+          return;
+        }
+        if (Math.abs(dy) > startPx && Math.abs(dy) >= Math.abs(dx) * 0.65) {
+          dragging = true;
+          stage.setPointerCapture(e.pointerId);
+          prevY = e.clientY;
+          prevAt = performance.now();
+        }
       }
-      if (dragging) paint(dy * 0.55, false);
+      if (!dragging) return;
+      e.preventDefault();
+      const now = performance.now();
+      const dt = Math.max(1, now - prevAt);
+      velocity = (e.clientY - prevY) / dt;
+      prevY = e.clientY;
+      prevAt = now;
+      paint(dy * (touch ? 0.82 : 0.6), false);
     };
 
-    const onUp = (e: PointerEvent) => {
+    const finish = (e: PointerEvent, cancelled: boolean) => {
       if (e.pointerId !== pointer) return;
       pointer = null;
       if (!dragging) return;
       dragging = false;
-      swallowClick = true;
+      if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
       paint(0, true);
-      const speed = Math.abs(dy) / Math.max(1, performance.now() - startAt);
-      if (Math.abs(dy) > DRAG_COMMIT_PX || speed > DRAG_FLICK_SPEED) {
-        cbRef.current.onStep(dy > 0 ? 1 : -1);
+      if (cancelled && Math.abs(dy) < 16) return;
+      swallowClick = true;
+      if (swallowTimer !== null) clearTimeout(swallowTimer);
+      swallowTimer = setTimeout(() => {
+        swallowClick = false;
+        swallowTimer = null;
+      }, 320);
+      const touch = pointerType === 'touch';
+      const commit = touch ? 28 : DRAG_COMMIT_PX;
+      const flick = touch ? 0.14 : DRAG_FLICK_SPEED;
+      const recent = performance.now() - prevAt < 180;
+      const fling = recent && Math.abs(velocity) > flick && Math.abs(dy) > 10;
+      if (Math.abs(dy) > commit || fling) {
+        // Finger up (dy < 0) moves to the next moment; finger down goes back.
+        const signed = Math.abs(dy) > commit ? Math.sign(dy) : Math.sign(velocity);
+        if (signed !== 0) cbRef.current.onStep(signed > 0 ? -1 : 1);
       }
     };
+
+    const onUp = (e: PointerEvent) => finish(e, false);
+    const onCancel = (e: PointerEvent) => finish(e, true);
 
     const onClick = (e: MouseEvent) => {
       if (!swallowClick) return;
@@ -192,17 +246,18 @@ export const MomentsStage = memo(function MomentsStage({
 
     stage.addEventListener('wheel', onWheel, { passive: false });
     stage.addEventListener('pointerdown', onDown);
-    stage.addEventListener('pointermove', onMove);
+    stage.addEventListener('pointermove', onMove, { passive: false });
     stage.addEventListener('pointerup', onUp);
-    stage.addEventListener('pointercancel', onUp);
+    stage.addEventListener('pointercancel', onCancel);
     stage.addEventListener('click', onClick, true);
     window.addEventListener('keydown', onKey, true);
     return () => {
+      if (swallowTimer !== null) clearTimeout(swallowTimer);
       stage.removeEventListener('wheel', onWheel);
       stage.removeEventListener('pointerdown', onDown);
       stage.removeEventListener('pointermove', onMove);
       stage.removeEventListener('pointerup', onUp);
-      stage.removeEventListener('pointercancel', onUp);
+      stage.removeEventListener('pointercancel', onCancel);
       stage.removeEventListener('click', onClick, true);
       window.removeEventListener('keydown', onKey, true);
     };

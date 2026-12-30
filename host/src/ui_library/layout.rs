@@ -5,7 +5,7 @@ use sc_app::Store;
 use scd_settings::{DesktopSettings, LayoutEntry, LayoutScope, resolve_scope};
 
 pub use super::snap::{
-    AuthSnap, CountsSnap, HostsSnap, ListSnap, LocalLibSnap, SyncSnap, read_list, read_slice,
+    AccountSnap, AuthSnap, CountsSnap, HostsSnap, ListSnap, LocalLibSnap, SyncSnap, read_list, read_slice,
 };
 use super::types::{LibraryHubBlock, LibraryLayoutView, LibrarySection};
 
@@ -71,8 +71,9 @@ pub fn build_layout_view(store: &Store) -> LibraryLayoutView {
     let hosts = read_slice::<HostsSnap>(store, sc_api::HOSTS_KEY);
     let blocks = visible_blocks(&settings.layouts.library);
     let quick_pinned = resolve_quick_pinned(&settings.layouts.quick);
+    let account = read_slice::<AccountSnap>(store, sc_auth::ACCOUNT_SLICE_KEY);
     let (username, avatar_raw) = match auth.user {
-        Some(u) => (Some(u.username), u.avatar_url),
+        Some(u) => (Some(u.username), u.avatar_url.or(account.avatar_url)),
         None => (None, None),
     };
     LibraryLayoutView {

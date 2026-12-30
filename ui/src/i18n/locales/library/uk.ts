@@ -4,6 +4,7 @@ export const libraryUk = {
   libGreetDay: 'Доброго дня, {name}',
   libGreetEvening: 'Доброго вечора, {name}',
   libPlayYourSound: 'Увімкнути свій звук',
+  libLikesMinutes: '{likes} вподобань · ~{minutes} хвилин',
   libSoundprint: 'Звуковий відбиток',
   libFreshTitle: 'Свіже з підписок',
   libFreshNew: 'Нове',

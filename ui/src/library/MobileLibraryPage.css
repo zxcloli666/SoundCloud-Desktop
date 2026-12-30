@@ -142,3 +142,14 @@ html[data-perf="light"] .mlib-seg.ui-segmented {
   flex-direction: column;
   gap: 8px;
 }
+
+.lib-mm__summary {
+  margin-top: 2px;
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

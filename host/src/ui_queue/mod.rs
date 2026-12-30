@@ -108,15 +108,12 @@ impl QueueController {
             guard.last_head = head.clone();
             head
         });
-        let list_next = if force_list || open {
-            let built = build::build_list(store, player, guard.played_open);
-            (built != guard.last_list).then(|| {
-                guard.last_list = built.clone();
-                built
-            })
-        } else {
-            None
-        };
+        let built = build::build_list(store, player, guard.played_open);
+        let list_next = (built != guard.last_list).then(|| {
+            guard.last_list = built.clone();
+            built
+        });
+        let _ = (force_list, open);
         let Some(slices) = guard.slices.clone() else {
             return;
         };
@@ -197,6 +194,9 @@ fn is_relevant(key: &str) -> bool {
         key,
         QUEUE_KEY | NOW_KEY | sc_settings::SLICE_KEY | UI_SHELL_KEY
     ) || key.starts_with("playlist:")
+        || key.starts_with("track:")
+        || key.starts_with("user:")
+        || key.starts_with("local_track:")
 }
 
 fn is_queue_open(store: &Store) -> bool {

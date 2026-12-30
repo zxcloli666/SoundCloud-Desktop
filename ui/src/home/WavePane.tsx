@@ -1,5 +1,5 @@
 import { type KeyboardEvent, memo, useCallback, useId, useRef } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { ClusterId, HomeWaveRow } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { openLayoutContextMenu } from '../player/LayoutContextMenu';
@@ -126,8 +126,10 @@ export const WaveTabs = memo(function WaveTabs({
 
 export const StationList = memo(function StationList({ framed = false }: { framed?: boolean }) {
   const t = useT();
+  const mobile = useMobileUi();
   const active = useSlice('ui.home_wave', (w) => w?.active ?? 'wave');
-  const rows = useSlice('ui.home_wave', (w) => w?.rows ?? EMPTY_ROWS);
+  const allRows = useSlice('ui.home_wave', (w) => w?.rows ?? EMPTY_ROWS);
+  const rows = mobile ? allRows.slice(0, 6) : allRows;
   const trouble = useSlice('ui.home_wave', (w) => w?.trouble ?? null);
 
   if (rows.length === 0) {
@@ -170,7 +172,7 @@ export const StationList = memo(function StationList({ framed = false }: { frame
   }
 
   return (
-    <ul className={rows.length > 5 ? 'wv-list is-scroll' : 'wv-list'}>
+    <ul className={!mobile && rows.length > 5 ? 'wv-list is-scroll' : 'wv-list'}>
       {rows.map((row) => (
         <StationTrackRow
           key={row.artist_id ? `${row.artist_id}:${row.urn}` : row.urn}

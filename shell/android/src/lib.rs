@@ -14,6 +14,8 @@ use sc_app::{Config, NoPicker, Opener, PortError, Ports, Window};
 use serde_json::json;
 
 #[cfg(feature = "full-host")]
+mod downloads;
+#[cfg(feature = "full-host")]
 mod jni_bridge;
 #[cfg(feature = "full-host")]
 mod media;
@@ -248,6 +250,7 @@ fn run_host(
     let host = runtime
         .block_on(scd_host::Host::start(setup, window, None))
         .map_err(|error| format!("host start failed: {error}"))?;
+    downloads::start(host.app().clone(), Arc::clone(&control.bridge));
     let url = host.issue_main_url();
     if result_tx.send(Ok(url)).is_err() {
         drop(host);

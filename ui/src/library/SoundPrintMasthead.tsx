@@ -1,7 +1,7 @@
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { rpc, useMobileUi, useSlice } from '../core';
 import type { GenreShare } from '../core/gen/rpc';
-import { type MessageKey, useT } from '../i18n';
+import { type MessageKey, useLang, useT } from '../i18n';
 import { StyledNick } from '../nick/StyledNick';
 import { Link } from '../router';
 import { openStar } from '../star';
@@ -92,13 +92,37 @@ export const SoundPrintMasthead = memo(function SoundPrintMasthead({
   showSoundprint?: boolean;
 } = {}) {
   const t = useT();
+  const lang = useLang();
   const mobile = useMobileUi();
   const username = useSlice('ui.library_layout', (l) => l?.username ?? '');
   const avatarRaw = useSlice('ui.library_layout', (l) => l?.avatar_raw ?? null);
+  const sessionAvatar = useSlice('auth.session', (s) => s?.user?.avatar_url ?? null);
+  const accountAvatar = useSlice('auth.account', (a) => a?.avatar_url ?? null);
+  const avatarSrc = avatarRaw ?? sessionAvatar ?? accountAvatar;
   const userUrn = useSlice('auth.session', (s) => s?.user?.urn ?? null);
   const sound = useSlice('ui.library_hub', (h) => h?.soundprint);
   const genre = useSlice('ui.library_hub', (h) => h?.genre ?? null);
+  const userLikes = useSlice(
+    'auth.session',
+    (s) => s?.user?.public_favorites_count ?? s?.user?.likes_count ?? null,
+  );
+  const hubLikes = useSlice('ui.library_hub', (h) => h?.likes_count ?? null);
+  const likesCount = hubLikes ?? userLikes;
+  const listenedMs = useSlice('ui.library_hub', (h) => h?.stats_teaser?.listened_ms ?? null);
+  const summary =
+    likesCount != null || listenedMs != null
+      ? t('libLikesMinutes', {
+          likes: (likesCount ?? 0).toLocaleString(lang),
+          minutes: Math.max(0, Math.round((listenedMs ?? 0) / 60_000)),
+        })
+      : null;
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (mobile && username && !avatarSrc) {
+      void rpc('auth.account_refresh').catch(() => {});
+    }
+  }, [mobile, username, avatarSrc]);
 
   const playSound = useCallback(() => {
     setBusy(true);
@@ -111,11 +135,16 @@ export const SoundPrintMasthead = memo(function SoundPrintMasthead({
     return (
       <section id="soundprint" className="lib-masthead">
         <div className="lib-mm__top">
-          <Avatar src={avatarRaw} alt={username} size={52} />
+          <Avatar src={avatarSrc} alt={username} size={52} />
           <div data-ui="greeting" className="lib-mm__titles">
             <p className="lib-mm__name">
               <StyledNick userId={userUrn} name={username} />
             </p>
+            {summary && (
+              <span data-ui="library-profile-summary" className="lib-mm__summary">
+                {summary}
+              </span>
+            )}
           </div>
           <button
             type="button"
@@ -127,9 +156,6 @@ export const SoundPrintMasthead = memo(function SoundPrintMasthead({
           >
             <StarIcon size={17} filled />
           </button>
-        </div>
-        <div className="lib-mm__sync">
-          <SyncStatusChip quietWhenSynced />
         </div>
         <div className="lib-mm__actions">
           <button
@@ -158,7 +184,7 @@ export const SoundPrintMasthead = memo(function SoundPrintMasthead({
   return (
     <section id="soundprint" className="lib-masthead">
       <div className="lib-masthead__top">
-        <Avatar src={avatarRaw} alt={username} size={76} />
+        <Avatar src={avatarSrc} alt={username} size={76} />
         <div data-ui="greeting" className="lib-masthead__greet">
           <p className="lib-masthead__eyebrow">{t('navLibrary')}</p>
           <h1 className="lib-masthead__title">{t(greetingKey(), { name: username })}</h1>

@@ -29,6 +29,7 @@ object HostBridge {
     fun attach(application: SoundCloudApplication) {
         app = application
         MediaPlayback.attach(application)
+        DownloadNotifications.attach(application)
         setAndroidContext(application)
     }
 
@@ -51,6 +52,11 @@ object HostBridge {
     @JvmStatic
     fun onMediaClear() {
         MediaPlayback.onClear()
+    }
+
+    @JvmStatic
+    fun onDownloadStatus(payload: String) {
+        DownloadNotifications.onStatus(payload)
     }
 
     @JvmStatic

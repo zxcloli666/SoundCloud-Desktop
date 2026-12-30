@@ -116,7 +116,7 @@ export const LibrarySubHeader = memo(function LibrarySubHeader({
   return (
     <div className="lib-sub">
       <div className="lib-sub__nav">
-        <Link to="/library" className="lib-sub__back">
+        <Link to="/library" className="lib-sub__back" data-ui="back">
           <ChevronLeftIcon size={15} />
           <span>{t('navLibrary')}</span>
         </Link>

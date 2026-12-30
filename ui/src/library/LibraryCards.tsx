@@ -86,6 +86,7 @@ export const LibraryTrackCard = memo(function LibraryTrackCard({
       onSubtitleClick={artistRoute ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'library' })}
       bottomLeft={<TrackRating rating={item.rating} hasVideo={item.has_video} onArt />}
+      downloadedUrn={item.urn}
       action={
         <RowLikeLeaf urn={item.urn} fixedLiked={fixedLiked} fixedSuperliked={fixedSuperliked} />
       }

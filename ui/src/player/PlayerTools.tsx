@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { PlayerNow } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import * as socket from '../core/socket';
@@ -51,6 +51,7 @@ function DynamicVolumeSvg() {
 
 export const PlayerVolume = memo(function PlayerVolume() {
   const t = useT();
+  const mobile = useMobileUi();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const labelInlineRef = useRef<HTMLSpanElement | null>(null);
   const labelPopRef = useRef<HTMLSpanElement | null>(null);
@@ -88,6 +89,8 @@ export const PlayerVolume = memo(function PlayerVolume() {
     paintChrome(100);
     void rpc('player.reset_volume').catch(() => {});
   }, [paintChrome]);
+
+  if (mobile) return null;
 
   return (
     <div ref={rootRef} className="npb-vol-group" data-vol="high">

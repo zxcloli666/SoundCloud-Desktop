@@ -211,7 +211,10 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
             <button
               type="button"
               data-ui="track-title"
-              onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
+              onClick={() => {
+                if (mobile) handlePlay();
+                else navigate(`/track/${encodeURIComponent(item.urn)}`);
+              }}
               className="ui-crow__title"
             >
               {item.title}

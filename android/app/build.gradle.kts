@@ -13,9 +13,6 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0-poc"
-        ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
-        }
     }
 
     buildTypes {
@@ -34,6 +31,21 @@ android {
     }
 
     sourceSets["main"].jniLibs.srcDirs("src/main/jniLibs")
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "x86_64")
+            isUniversalApk = false
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
 }
 
 val nativeAbiTriples = mapOf(
@@ -59,12 +71,12 @@ val syncNativeRuntimeLibs by tasks.registering {
             val cxx = File(clangRoot, "sysroot/usr/lib/$triple/libc++_shared.so")
             check(cxx.isFile) { "Missing NDK C++ runtime: $cxx" }
             cxx.copyTo(dest.resolve("libc++_shared.so"), overwrite = true)
+            // Voice ASR/TTS is disabled on Android, so sherpa-onnx is not linked.
+            dest.resolve("libsherpa-onnx-c-api.so").delete()
             val prebuilt = repoRoot.resolve("target/sherpa-onnx-prebuilt/jniLibs/$abi")
-            for (name in listOf("libsherpa-onnx-c-api.so", "libonnxruntime.so")) {
-                val src = prebuilt.resolve(name)
-                check(src.isFile) { "Missing prebuilt voice library: $src" }
-                src.copyTo(dest.resolve(name), overwrite = true)
-            }
+            val onnx = prebuilt.resolve("libonnxruntime.so")
+            check(onnx.isFile) { "Missing prebuilt ONNX runtime: $onnx" }
+            onnx.copyTo(dest.resolve("libonnxruntime.so"), overwrite = true)
         }
     }
 }

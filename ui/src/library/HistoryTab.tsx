@@ -122,7 +122,10 @@ const HistoryEntryRow = memo(function HistoryEntryRow({
           <button
             type="button"
             data-ui="track-title"
-            onClick={() => navigate(`/track/${encodeURIComponent(item.track_urn)}`)}
+            onClick={() => {
+              if (mobile) onPlay();
+              else navigate(`/track/${encodeURIComponent(item.track_urn)}`);
+            }}
             className="lib-hrow__title"
           >
             {item.title}

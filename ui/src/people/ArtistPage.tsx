@@ -152,7 +152,7 @@ export const ArtistPage = memo(function ArtistPage({ id }: { id: string }) {
   return (
     <section data-ui="page" data-page="artist" className="art-page">
       {canBack && (
-        <div className="art-page__top">
+        <div className="art-page__top" data-ui="back">
           <Button variant="ghost" size="sm" icon={<ArrowLeftIcon size={14} />} onClick={goBack}>
             {t('back')}
           </Button>

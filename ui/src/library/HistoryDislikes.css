@@ -163,6 +163,17 @@
   color: var(--ui-muted);
 }
 
+.lib-hrow__info .off-row__sub,
+.lib-hrow__artist {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .lib-hrow__time {
   width: var(--col-time, 64px);
   flex-shrink: 0;

@@ -1,5 +1,6 @@
 import { type CSSProperties, type MouseEventHandler, memo, type ReactNode } from 'react';
 import { Avatar } from './Avatar';
+import { DownloadedMark } from './DownloadedMark';
 import { MusicNoteIcon, PauseIcon, PlayIcon } from './Icons';
 import { SafeImg } from './SafeImg';
 import './Card.css';
@@ -61,6 +62,7 @@ export type CardProps = {
   bottomLeft?: ReactNode;
   bottomRight?: ReactNode;
   mediaBadge?: ReactNode;
+  downloadedUrn?: string | null;
   action?: ReactNode;
   footerLeft?: ReactNode;
   footerRight?: ReactNode;
@@ -94,6 +96,7 @@ export const Card = memo(function Card({
   bottomLeft,
   bottomRight,
   mediaBadge,
+  downloadedUrn,
   action,
   footerLeft,
   footerRight,
@@ -163,7 +166,11 @@ export const Card = memo(function Card({
         </button>
         {action && <span className="ui-card__action">{action}</span>}
         {topRight && <span className="ui-card__slot ui-card__slot--tr">{topRight}</span>}
-        {mediaBadge && <span className="ui-card__badge">{mediaBadge}</span>}
+        {(mediaBadge || downloadedUrn) && (
+          <span className="ui-card__badge">
+            {mediaBadge ?? <DownloadedMark urn={downloadedUrn} />}
+          </span>
+        )}
       </div>
 
       <div className="ui-card__foot">

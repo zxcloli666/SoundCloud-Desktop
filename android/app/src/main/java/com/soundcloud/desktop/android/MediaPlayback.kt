@@ -7,13 +7,16 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Base64
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.io.File
 import java.net.URL
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 data class MediaMeta(
@@ -159,11 +162,13 @@ object MediaPlayback {
 
     private fun loadCover(url: String?) {
         if (url == null) return
+        val context = app
         coverWorker.execute {
             val bitmap = try {
                 when {
                     url.startsWith("file://") -> BitmapFactory.decodeFile(Uri.parse(url).path)
-                    url.startsWith("http://") || url.startsWith("https://") -> downloadCover(url)
+                    url.startsWith("https://") && context != null -> loadRemoteCover(context, url)
+                    url.startsWith("http://") -> downloadCover(url)
                     else -> null
                 }
             } catch (error: Throwable) {
@@ -180,6 +185,49 @@ object MediaPlayback {
         }
     }
 
+    private fun loadRemoteCover(context: SoundCloudApplication, url: String): Bitmap? {
+        for (candidate in coverCandidates(url)) {
+            val cached = hostCachedCover(context, candidate)
+            if (cached != null) return cached
+        }
+        for (candidate in coverCandidates(url)) {
+            for (upstream in COVER_UPSTREAMS) {
+                val fetched = downloadCover(proxyCoverUrl(upstream, candidate))
+                if (fetched != null) return fetched
+            }
+        }
+        return null
+    }
+
+    private fun coverCandidates(url: String): List<String> {
+        val candidates = ArrayList<String>(3)
+        candidates.add(url)
+        if (url.contains("-t500x500.")) {
+            candidates.add(url.replace("-t500x500.", "-t300x300."))
+            candidates.add(url.replace("-t500x500.", "-t200x200."))
+        }
+        return candidates
+    }
+
+    private fun hostCachedCover(context: SoundCloudApplication, url: String): Bitmap? {
+        val key = sha256Hex(url)
+        val file = File(File(context.filesDir, "scd/images"), key.substring(0, 2)).resolve(key)
+        if (!file.isFile) return null
+        return BitmapFactory.decodeFile(file.absolutePath)
+    }
+
+    private fun proxyCoverUrl(upstream: String, target: String): String {
+        val encoded = Base64.encodeToString(target.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        return "${upstream.trimEnd('/')}/x-target/$encoded"
+    }
+
+    private fun sha256Hex(value: String): String {
+        val bytes = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
+        val out = StringBuilder(bytes.size * 2)
+        for (byte in bytes) out.append(String.format("%02x", byte.toInt() and 0xff))
+        return out.toString()
+    }
+
     private fun downloadCover(url: String): Bitmap? {
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 8_000
@@ -193,4 +241,6 @@ object MediaPlayback {
             connection.disconnect()
         }
     }
+
+    private val COVER_UPSTREAMS = listOf("https://images.scnative.dev", "https://images.scnative.space")
 }

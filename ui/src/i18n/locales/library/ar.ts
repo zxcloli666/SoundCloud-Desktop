@@ -4,6 +4,7 @@ export const libraryAr = {
   libGreetDay: 'طاب يومك، {name}',
   libGreetEvening: 'مساء الخير، {name}',
   libPlayYourSound: 'شغّل صوتك',
+  libLikesMinutes: '{likes} إعجاب · ~{minutes} دقيقة',
   libSoundprint: 'بصمتك الصوتية',
   libFreshTitle: 'جديد المتابَعين',
   libFreshNew: 'جديد',

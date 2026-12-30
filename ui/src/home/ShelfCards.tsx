@@ -103,6 +103,7 @@ export const TrackShelfCard = memo(function TrackShelfCard({
       onSubtitleClick={item.artist_route ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'home' })}
       bottomLeft={<TrackRating rating={item.rating} hasVideo={item.has_video} onArt />}
+      downloadedUrn={item.urn}
       action={removes ? <RemoveAction urn={item.urn} kind={removes} /> : undefined}
     />
   );
@@ -164,6 +165,7 @@ export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item:
         ) : undefined
       }
       bottomRight={<TrackRating rating={item.rating} hasVideo={item.has_video} onArt />}
+      downloadedUrn={item.urn}
     />
   );
 });

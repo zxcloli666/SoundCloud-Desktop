@@ -30,6 +30,10 @@
 }
 
 .off-row__sub {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin: 2px 0 0;
   overflow: hidden;
   text-overflow: ellipsis;

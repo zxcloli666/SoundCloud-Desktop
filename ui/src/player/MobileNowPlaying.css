@@ -338,3 +338,157 @@ a.mnp-artist:hover {
     transition: none;
   }
 }
+
+.mnp-art {
+  position: relative;
+  z-index: 0;
+  overflow: visible;
+  isolation: isolate;
+}
+.mnp-info,
+.mnp-seek,
+.mnp-controls,
+.mnp-actions {
+  position: relative;
+  z-index: 2;
+}
+.mnp-art .deck-scene {
+  inset: -22% -12%;
+  z-index: 0;
+  opacity: 0.9;
+}
+.mnp-art-stage {
+  position: relative;
+  z-index: 1;
+  width: min(78vw, 40vh, 380px);
+  aspect-ratio: 1;
+  transition: transform 220ms var(--ease-apple);
+  will-change: transform;
+}
+.mnp[data-dragging] .mnp-art-stage {
+  transition: none;
+}
+.mnp-art-frame {
+  width: 100%;
+  height: 100%;
+  transition:
+    transform 220ms var(--ease-apple),
+    opacity 220ms ease;
+}
+.mnp[data-dragging] .mnp-art-frame {
+  transition: none;
+}
+.mnp-art-adjacent {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  box-shadow:
+    0 26px 60px -24px rgb(var(--shade) / calc(0.75 * var(--shade-alpha))),
+    0 0 0 1px rgb(255 255 255 / 0.1) inset;
+}
+.mnp-art-adjacent.is-next {
+  left: calc(100% + 16px);
+}
+.mnp-art-adjacent.is-prev {
+  right: calc(100% + 16px);
+}
+.mnp-art-enter-next {
+  animation: mnp-art-next 320ms var(--ease-apple);
+}
+.mnp-art-enter-prev {
+  animation: mnp-art-prev 320ms var(--ease-apple);
+}
+@keyframes mnp-art-next {
+  from {
+    opacity: 0.4;
+    transform: translate3d(32px, 0, 0) scale(0.74);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes mnp-art-prev {
+  from {
+    opacity: 0.4;
+    transform: translate3d(-32px, 0, 0) scale(0.74);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+html[data-perf="light"] .mnp-art-enter-next,
+html[data-perf="light"] .mnp-art-enter-prev {
+  animation: none;
+}
+
+.mnp-info__acts {
+  gap: 8px;
+}
+.mnp-info__acts .npb-btn {
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--ink) / 0.05);
+  border-radius: 999px;
+}
+.mnp-info__acts .npb-btn[data-ui="player-download"] {
+  width: 36px;
+  height: 36px;
+}
+.mnp-info__acts .npb-btn[data-ui="player-download"] svg {
+  width: 16px;
+  height: 16px;
+}
+.mnp-info__acts .npb-btn[data-ui="player-like"] {
+  width: 46px;
+  height: 46px;
+  border-color: color-mix(in srgb, var(--color-accent) 34%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+  box-shadow: 0 8px 20px -12px var(--color-accent-glow);
+}
+.mnp-info__acts .npb-btn[data-ui="player-like"] svg {
+  width: 20px;
+  height: 20px;
+}
+.mnp-info__acts .npb-btn[data-ui="player-like"].is-active {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-color: transparent;
+}
+
+.mnp-title,
+.mnp-artist {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.mnp-title .ui-marquee__track,
+.mnp-artist .ui-marquee__track {
+  display: inline-block;
+}
+.mnp-seek {
+  width: 100%;
+}
+.mnp-seek .dk-seek {
+  width: 100%;
+}
+.mnp-seek .dk-seek__capsule.ui-seek--waveform {
+  height: 46px;
+}
+.mnp-seek .dk-seek__capsule .ui-seek__bars {
+  height: 28px;
+}
+
+@media (max-height: 640px) {
+  .mnp-art-stage {
+    width: min(62vw, 32vh, 280px);
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .mnp-art-stage {
+    width: min(30vh, 150px);
+  }
+}

@@ -85,35 +85,37 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
         onPointerCancel={onRowCancel}
         onClickCapture={onRowClickCapture}
       >
-        <div className="mpb-cover" data-ui="player-art">
-          {cover ? (
-            <SafeImg
-              src={cover}
-              alt=""
-              decoding="async"
-              draggable={false}
-              fallback={
-                <span className="mpb-cover-fb" aria-hidden="true">
-                  <MusicNoteIcon size={20} />
-                </span>
-              }
-            />
-          ) : (
-            <span className="mpb-cover-fb" aria-hidden="true">
-              <MusicNoteIcon size={20} />
-            </span>
-          )}
-        </div>
+        <div key={urn ?? 'none'} className="mpb-main">
+          <div className="mpb-cover" data-ui="player-art">
+            {cover ? (
+              <SafeImg
+                src={cover}
+                alt=""
+                decoding="async"
+                draggable={false}
+                fallback={
+                  <span className="mpb-cover-fb" aria-hidden="true">
+                    <MusicNoteIcon size={20} />
+                  </span>
+                }
+              />
+            ) : (
+              <span className="mpb-cover-fb" aria-hidden="true">
+                <MusicNoteIcon size={20} />
+              </span>
+            )}
+          </div>
 
-        <div className="mpb-text">
-          <span data-ui="player-title" className="mpb-title">
-            {title}
-          </span>
-          {urn && artist ? (
-            <span data-ui="player-artist" className="mpb-artist">
-              {artist}
+          <div className="mpb-text">
+            <span data-ui="player-title" className="mpb-title">
+              {title}
             </span>
-          ) : null}
+            {urn && artist ? (
+              <span data-ui="player-artist" className="mpb-artist">
+                {artist}
+              </span>
+            ) : null}
+          </div>
         </div>
 
         <div className="mpb-actions">

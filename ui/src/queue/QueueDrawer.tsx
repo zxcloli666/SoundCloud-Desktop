@@ -5,7 +5,6 @@ import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { QueueEmpty } from './QueueEmpty';
 import { QueueHeader } from './QueueHeader';
-import { QueueHero } from './QueueHero';
 import { QueueList } from './QueueList';
 import './QueueDrawer.css';
 import './QueueHero.css';
@@ -117,9 +116,7 @@ const QueueFrame = memo(function QueueFrame({ beside }: { beside: boolean }) {
                   <QueueEmpty />
                 ) : (
                   <div className="q-inner">
-                    <ProfileScope id="queue-hero">
-                      <QueueHero sentinelRef={sentinelRef} />
-                    </ProfileScope>
+                    <div ref={sentinelRef} className="q-hero__sentinel" aria-hidden="true" />
                     <div className="q-list-pad">
                       <QueueList scrollRef={scrollRef} />
                     </div>

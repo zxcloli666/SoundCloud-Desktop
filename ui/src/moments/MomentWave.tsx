@@ -17,6 +17,12 @@ export const MomentWave = memo(function MomentWave({
   const rootRef = useRef<HTMLDivElement>(null);
   const clockRef = useRef<HTMLSpanElement>(null);
   const scrubRef = useRef(false);
+  const gestureRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    active: boolean;
+  } | null>(null);
 
   useEffect(() => {
     return driveMomentProgress(urn, startMs, lengthMs, (share) => {
@@ -45,21 +51,57 @@ export const MomentWave = memo(function MomentWave({
       <div
         ref={rootRef}
         data-ui="moment-wave"
-        data-no-drag=""
         role="slider"
         tabIndex={-1}
         aria-valuemin={0}
         aria-valuemax={Math.round(lengthMs / 1000)}
         aria-valuenow={0}
         onPointerDown={(event) => {
-          event.preventDefault();
-          event.currentTarget.setPointerCapture(event.pointerId);
-          seekAt(event);
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          gestureRef.current = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            active: false,
+          };
         }}
         onPointerMove={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) seekAt(event);
+          const gesture = gestureRef.current;
+          if (!gesture || gesture.pointerId !== event.pointerId) return;
+          const dx = event.clientX - gesture.startX;
+          const dy = event.clientY - gesture.startY;
+          if (!gesture.active) {
+            if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+              gesture.active = true;
+              event.currentTarget.setPointerCapture(event.pointerId);
+            } else if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+              gestureRef.current = null;
+              return;
+            } else {
+              return;
+            }
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          seekAt(event);
         }}
-        onPointerUp={(event) => seekAt(event, true)}
+        onPointerUp={(event) => {
+          const gesture = gestureRef.current;
+          if (!gesture || gesture.pointerId !== event.pointerId) return;
+          gestureRef.current = null;
+          const dx = event.clientX - gesture.startX;
+          const dy = event.clientY - gesture.startY;
+          if (gesture.active) {
+            event.preventDefault();
+            event.stopPropagation();
+            seekAt(event, true);
+            return;
+          }
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) seekAt(event, true);
+        }}
+        onPointerCancel={() => {
+          gestureRef.current = null;
+        }}
         className="mo-wave"
       >
         <div className="mo-wave__layer mo-wave__layer--muted">

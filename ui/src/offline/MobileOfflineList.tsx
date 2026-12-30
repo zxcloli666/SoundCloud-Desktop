@@ -4,7 +4,6 @@ import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { RowLikeLeaf } from '../library/RowLikeLeaf';
 import { RowMenuButton } from '../menu';
-import { navigate } from '../router';
 import { type SelectionKey, useRowSelect } from '../selection';
 import {
   ArrowDownToLineIcon,
@@ -92,7 +91,7 @@ const MobileOfflineRow = memo(function MobileOfflineRow({
           <button
             type="button"
             data-ui="track-title"
-            onClick={() => navigate(`/track/${encodeURIComponent(urn)}`)}
+            onClick={onActivate}
             className="lib-hrow__title"
           >
             {item.title}

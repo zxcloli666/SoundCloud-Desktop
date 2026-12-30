@@ -134,3 +134,6 @@ opt-level = 3
 
 [profile.dev.package.blake2]
 opt-level = 3
+
+[patch."https://github.com/zxcloli666/SoundCloud-Core"]
+sc-audio = { path = "vendor/sc-audio" }

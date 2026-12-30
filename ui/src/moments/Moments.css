@@ -95,7 +95,7 @@
 /* Mobile: no heading, filters sit under the stage, dock space is reserved by the page */
 
 html[data-mobile] .mo-page {
-  padding-bottom: var(--dock-height, 110px);
+  padding-bottom: calc(var(--mobile-tabbar-height, 56px) + 14px);
 }
 
 html[data-mobile] .sh-main.is-moments .mo-body {

@@ -110,8 +110,8 @@ export const AppShell = memo(function AppShell() {
   const loggedInShell = authLoaded && !showLogin;
   const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
   const onMoments = /^\/moments\/?$/.test(pathname);
-  const hasTrack = useSlice('player.now', (n) => Boolean(n?.track));
-  const hideNowPlaying = onHome || (onMoments && !hasTrack);
+  const [homePlayerVisible, setHomePlayerVisible] = useState(false);
+  const hideNowPlaying = onMoments || (onHome && !homePlayerVisible);
   const isChats = /^\/chats(?:\/(?!storage(?:\/|$)).*)?$/.test(pathname);
   const mainClass = [
     'sh-main',
@@ -122,6 +122,44 @@ export const AppShell = memo(function AppShell() {
     .filter(Boolean)
     .join(' ');
   const mainRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!mobile || !onHome) {
+      setHomePlayerVisible(false);
+      return;
+    }
+    const main = mainRef.current;
+    if (!main) return;
+    let raf = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const measure = () => {
+      const deck = main.querySelector<HTMLElement>('[data-ui="deck-frame"]');
+      if (!deck) {
+        setHomePlayerVisible(main.scrollTop > 240);
+        return;
+      }
+      const mainRect = main.getBoundingClientRect();
+      const deckRect = deck.getBoundingClientRect();
+      setHomePlayerVisible(deckRect.bottom <= mainRect.top + 18);
+    };
+    const schedule = () => {
+      if (raf !== 0) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        measure();
+      });
+    };
+    measure();
+    timer = setTimeout(measure, 120);
+    main.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      main.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (raf !== 0) cancelAnimationFrame(raf);
+      if (timer !== null) clearTimeout(timer);
+    };
+  }, [mobile, onHome]);
 
   return (
     <div

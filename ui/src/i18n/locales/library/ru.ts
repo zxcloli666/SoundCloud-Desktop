@@ -6,6 +6,7 @@ export const libraryRu: LibraryMessages = {
   libGreetDay: 'Добрый день, {name}',
   libGreetEvening: 'Добрый вечер, {name}',
   libPlayYourSound: 'Включить свой звук',
+  libLikesMinutes: '{likes} лайков · ~{minutes} минут',
   libSoundprint: 'Звуковой след',
   libFreshTitle: 'Свежее от подписок',
   libFreshNew: 'Новое',

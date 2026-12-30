@@ -98,6 +98,10 @@ impl JniBridge {
         self.string_static("onMediaPlayback", payload)
     }
 
+    pub(crate) fn download_status(&self, payload: &str) -> Result<(), String> {
+        self.string_static("onDownloadStatus", payload)
+    }
+
     pub(crate) fn media_clear(&self) -> Result<(), String> {
         self.with_env(|env| {
             env.call_static_method(&self.class, "onMediaClear", "()V", &[])?;

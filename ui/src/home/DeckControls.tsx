@@ -49,7 +49,7 @@ function fallbackBars(seedText: string): number[] {
   return bars;
 }
 
-const DeckSeek = memo(function DeckSeek() {
+export const DeckSeek = memo(function DeckSeek() {
   const t = useT();
   const connection = useConnectionStatus();
   const track = useSlice(

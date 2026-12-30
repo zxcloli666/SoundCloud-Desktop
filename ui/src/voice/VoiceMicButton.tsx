@@ -1,5 +1,5 @@
 import { memo, useCallback, useRef } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { VoiceMicUiView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { MicIcon } from '../ui';
@@ -23,6 +23,7 @@ function sameMic(a: VoiceMicUiView, b: VoiceMicUiView): boolean {
 
 export const VoiceMicButton = memo(function VoiceMicButton() {
   const t = useT();
+  const mobile = useMobileUi();
   const { visible, listening, busy } = useSlice('ui.voice_mic', selectMic, sameMic);
   const btnRef = useRef<HTMLButtonElement>(null);
   useLevelDrive(btnRef, null, listening);
@@ -31,7 +32,7 @@ export const VoiceMicButton = memo(function VoiceMicButton() {
     void rpc('ui.voice_toggle_mic', { source: 'button' }).catch(() => {});
   }, []);
 
-  if (!visible) return null;
+  if (mobile || !visible) return null;
 
   const active = listening || busy;
   const label = listening ? t('vxHudStop') : t('vxMicTalk');
