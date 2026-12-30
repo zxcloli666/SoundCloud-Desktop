@@ -30,8 +30,16 @@ pub(crate) fn build_track_menu(
         .and_then(|s| s.value.get("shown").and_then(|v| v.as_bool()))
         .unwrap_or(false);
     let disp = track_display(&track);
-    let title = if disp.title.is_empty() { track.title.clone() } else { disp.title };
-    let subtitle = if disp.artist_line.is_empty() { track.user.username.clone() } else { disp.artist_line };
+    let title = if disp.title.is_empty() {
+        track.title.clone()
+    } else {
+        disp.title
+    };
+    let subtitle = if disp.artist_line.is_empty() {
+        track.user.username.clone()
+    } else {
+        disp.artist_line
+    };
     let cover_raw = track
         .artwork_url
         .clone()

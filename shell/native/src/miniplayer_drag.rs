@@ -40,12 +40,21 @@ pub(crate) struct OverlayDrag {
 }
 
 fn drag_scale(surface: &SurfaceWindow) -> f64 {
-    if cfg!(target_os = "windows") { surface.scale_factor().max(1.0) } else { 1.0 }
+    if cfg!(target_os = "windows") {
+        surface.scale_factor().max(1.0)
+    } else {
+        1.0
+    }
 }
 
 fn set_drag_pos(surface: &mut SurfaceWindow, x: f64, y: f64) {
     #[cfg(target_os = "windows")]
-    surface.window().set_outer_position(tao::dpi::PhysicalPosition::new(x.round() as i32, y.round() as i32));
+    surface
+        .window()
+        .set_outer_position(tao::dpi::PhysicalPosition::new(
+            x.round() as i32,
+            y.round() as i32,
+        ));
     #[cfg(not(target_os = "windows"))]
     surface.set_position(x, y);
 }
@@ -111,7 +120,10 @@ pub(crate) fn step_overlay_drag(
             set_drag_pos(surface, nx, ny);
             true
         }
-        SurfaceEvent::Input(SurfaceInput::PointerUp { button: PointerButton::Left, .. }) => {
+        SurfaceEvent::Input(SurfaceInput::PointerUp {
+            button: PointerButton::Left,
+            ..
+        }) => {
             *drag_slot = None;
             record_position(surface, positions, mode);
             positions.persist();
@@ -128,16 +140,24 @@ pub(crate) fn step_overlay_drag(
     }
 }
 
-pub(crate) fn record_position(surface: &SurfaceWindow, positions: &mut PositionStore, mode: MiniPlayerMode) {
+pub(crate) fn record_position(
+    surface: &SurfaceWindow,
+    positions: &mut PositionStore,
+    mode: MiniPlayerMode,
+) {
     let monitors = MonitorRect::from_surface(&surface.monitors());
     #[cfg(target_os = "windows")]
     let pt = {
-        let Ok(pos) = surface.window().outer_position() else { return };
+        let Ok(pos) = surface.window().outer_position() else {
+            return;
+        };
         scd_tray::Point { x: pos.x, y: pos.y }
     };
     #[cfg(not(target_os = "windows"))]
     let pt = {
-        let Some((lx, ly)) = surface.outer_position() else { return };
+        let Some((lx, ly)) = surface.outer_position() else {
+            return;
+        };
         logical_to_physical(lx, ly, &monitors, surface.scale_factor())
     };
     positions.record_move(mode, pt, &monitors);
@@ -151,9 +171,13 @@ pub(crate) fn place_window(
     anchor: &TrayAnchor,
 ) {
     let monitors = MonitorRect::from_surface(&surface.monitors());
-    if let Some(pt) = positions.place_for_show(mode, (metrics.width, metrics.height), anchor, &monitors) {
+    if let Some(pt) =
+        positions.place_for_show(mode, (metrics.width, metrics.height), anchor, &monitors)
+    {
         #[cfg(target_os = "windows")]
-        surface.window().set_outer_position(tao::dpi::PhysicalPosition::new(pt.x, pt.y));
+        surface
+            .window()
+            .set_outer_position(tao::dpi::PhysicalPosition::new(pt.x, pt.y));
         #[cfg(not(target_os = "windows"))]
         {
             let sc = monitor_scale_at(pt, &monitors, surface.scale_factor());
