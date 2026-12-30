@@ -71,7 +71,19 @@ html[data-mobile] .npb {
   margin: 0 10px 10px;
   padding: 0;
   pointer-events: auto;
-  transition: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms var(--ease-apple);
+}
+
+html[data-mobile] .npb[data-empty="true"] {
+  display: none;
+}
+
+html[data-mobile] .npb[data-home-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(18px) scale(0.98);
 }
 
 html[data-mobile] .m-tabbar {
@@ -179,28 +191,6 @@ html[data-mobile] .ch-page__wrap {
 
 html[data-mobile] .ch-panel {
   border-radius: 20px;
-}
-
-/* Queue covers the whole phone viewport */
-
-html[data-mobile] .q-panel,
-html[data-mobile] .q-panel[data-beside="true"] {
-  top: 8px;
-  right: 8px;
-  bottom: 8px;
-  left: 8px;
-  width: auto;
-  border: 1px solid var(--queue-line);
-  border-radius: 20px;
-  box-shadow: var(--queue-shadow);
-}
-
-html[data-mobile] .q-scrim {
-  inset: 0;
-}
-
-html[data-mobile] .q-panel {
-  overscroll-behavior: contain;
 }
 
 /* Touch targets and pressed feedback */
@@ -487,43 +477,25 @@ html[data-mobile] .mo-card {
   overscroll-behavior: contain;
 }
 
-/* Queue on mobile: bottom sheet sliding up from the bottom edge. */
-html[data-mobile] .q-scrim {
-  inset: 0;
-  background: rgb(0 0 0 / 0.42);
-  animation: q-scrim-in 180ms ease;
-}
-html[data-mobile] .q-panel,
-html[data-mobile] .q-panel[data-beside="true"] {
-  top: auto;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: auto;
+/* Queue on mobile uses the shared MobileSheet component. */
+html[data-mobile] .msheet__panel.q-panel {
   height: min(82dvh, 720px);
   max-height: calc(100dvh - 20px);
   border: 1px solid var(--queue-line);
   border-bottom: 0;
   border-radius: 22px 22px 0 0;
   box-shadow: var(--queue-shadow);
-  animation: q-sheet-in 260ms var(--ease-apple);
+  overscroll-behavior: contain;
 }
-@keyframes q-sheet-in {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: none;
-  }
+html[data-mobile] .msheet__panel.q-panel.is-expanded {
+  height: calc(100dvh - 20px);
+  max-height: calc(100dvh - 20px);
 }
-@keyframes q-scrim-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+html[data-mobile] .msheet__panel.q-panel .q-head {
+  touch-action: none;
 }
-html[data-perf="light"] .q-panel {
-  animation: none;
+
+/* Lyrics/comments cover the full-screen player instead of replacing it. */
+html[data-mobile] .ly-panel {
+  z-index: 160;
 }

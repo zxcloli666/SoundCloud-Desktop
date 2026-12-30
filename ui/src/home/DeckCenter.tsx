@@ -7,9 +7,10 @@ import {
   useRef,
   useState,
 } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { QueueListItem, QueueListView } from '../core/gen/rpc';
 import { useT } from '../i18n';
+import { requestOpenMobilePlayer } from '../player/mobileOpen';
 import { PlayerZone } from '../player/PlayerZones';
 import { navigate } from '../router';
 import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, SafeImg } from '../ui';
@@ -127,6 +128,7 @@ export const DeckHeading = memo(function DeckHeading() {
 
 export const DeckCover = memo(function DeckCover() {
   const t = useT();
+  const mobile = useMobileUi();
   const info = useSlice(
     'ui.player_track',
     (v): CoverInfo => ({
@@ -137,7 +139,9 @@ export const DeckCover = memo(function DeckCover() {
     sameCover,
   );
   const nextCoverRaw = useSlice('ui.queue_list', (list) => neighborCover(list, info.urn, 1));
-  const prevCoverRaw = useSlice('ui.queue_list', (list) => neighborCover(list, info.urn, -1));
+  const prevFromQueue = useSlice('ui.queue_list', (list) => neighborCover(list, info.urn, -1));
+  const prevFromHead = useSlice('ui.queue_head', (head) => head?.prev_cover_raw ?? null);
+  const prevCoverRaw = prevFromQueue ?? prevFromHead;
   const src = imageProxyUrl(info.coverRaw, 't500x500');
   const fallbackSrc = imageProxyUrl(info.coverRaw, 't300x300', IMAGE_FALLBACK_UPSTREAM);
   const swipeRef = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
@@ -227,8 +231,8 @@ export const DeckCover = memo(function DeckCover() {
   const dragRatio = drag.x !== 0 && stageWidth > 0 ? Math.min(1, Math.abs(drag.x) / stageWidth) : 0;
   const currentScale = 1 - 0.18 * dragRatio;
   const currentOpacity = 1 - 0.12 * dragRatio;
-  const adjacentScale = 0.74 + 0.26 * dragRatio;
-  const adjacentOpacity = 0.35 + 0.65 * dragRatio;
+  const adjacentScale = 0.68 + 0.32 * dragRatio;
+  const adjacentOpacity = Math.min(1, dragRatio * 1.35);
   const artEnter =
     artStepRef.current > 0
       ? 'dk-cover-enter-next'
@@ -255,6 +259,10 @@ export const DeckCover = memo(function DeckCover() {
           onClick={() => {
             if (swipedRef.current) {
               swipedRef.current = false;
+              return;
+            }
+            if (mobile) {
+              requestOpenMobilePlayer();
               return;
             }
             void rpc('ui.lyrics_open_panel', { tab: null, right_panel_open: false }).catch(

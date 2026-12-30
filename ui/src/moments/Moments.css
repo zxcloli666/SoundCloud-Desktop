@@ -154,7 +154,7 @@ html[data-mobile] .sh-main.is-moments .mo-body {
   .mo-loading {
     flex-direction: column;
     gap: 18px;
-    padding: 12px 20px 48px;
+    padding: 16px 20px;
   }
 
   .mo-loading__art {
@@ -162,6 +162,7 @@ html[data-mobile] .sh-main.is-moments .mo-body {
   }
 
   .mo-loading__copy {
+    flex: 0 0 auto;
     width: 100%;
     max-width: 360px;
     align-items: center;

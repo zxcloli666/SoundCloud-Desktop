@@ -74,11 +74,17 @@ pub(crate) async fn download_track(app: App, args: OfflineUrnArgs) -> Result<(),
         ask_of(d.track_by_urn.get(&args.urn).map(|t| t.as_ref()))
     };
     let cache = app.state::<Cache>().clone();
+    let track_download = !cache.is_pinned(&args.urn) && !cache.is_cached(&args.urn);
+    if track_download {
+        crate::track_download::mark_offline_download_intent(&args.urn);
+    }
     let req = cache.request_for(&args.urn, &ask, Priority::Playback, false);
-    cache
-        .save_offline(req, false)
-        .await
-        .map_err(|e| RpcError::new("cache", e))?;
+    if let Err(error) = cache.save_offline(req, false).await {
+        if track_download {
+            crate::track_download::clear_offline_download_intent(&args.urn);
+        }
+        return Err(RpcError::new("cache", error));
+    }
     controller.refresh_inventory(&app).await;
     Ok(())
 }
@@ -93,11 +99,12 @@ pub(crate) async fn refetch_track(app: App, args: OfflineUrnArgs) -> Result<(), 
         ask_of(d.track_by_urn.get(&args.urn).map(|t| t.as_ref()))
     };
     let cache = app.state::<Cache>().clone();
+    crate::track_download::mark_offline_download_intent(&args.urn);
     let req = cache.request_for(&args.urn, &ask, Priority::Playback, true);
-    cache
-        .save_offline(req, true)
-        .await
-        .map_err(|e| RpcError::new("cache", e))?;
+    if let Err(error) = cache.save_offline(req, true).await {
+        crate::track_download::clear_offline_download_intent(&args.urn);
+        return Err(RpcError::new("cache", error));
+    }
     controller.refresh_inventory(&app).await;
     Ok(())
 }

@@ -2,14 +2,13 @@ import {
   Fragment,
   memo,
   type ReactNode,
-  type PointerEvent as ReactPointerEvent,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { rpc, useBackHandler, useMobileUi, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { ContextMenuItem, ContextMenuView, MenuIcon } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
@@ -32,6 +31,7 @@ import {
   ListStartIcon,
   ListXIcon,
   MenuSeparator,
+  MobileSheet,
   MomentsIcon,
   MusicNoteIcon,
   PinIcon,
@@ -152,62 +152,18 @@ const ContextMenuRow = memo(function ContextMenuRow({ item }: { item: ContextMen
   );
 });
 
-const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: ContextMenuView }) {
+const ContextMenuSurface = memo(function ContextMenuSurface({
+  menu,
+  open,
+  onClosed,
+}: {
+  menu: ContextMenuView;
+  open: boolean;
+  onClosed: () => void;
+}) {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const mobile = useMobileUi();
   const cover = imageProxyUrl(menu.header.cover_raw, 't200x200');
-  const [sheetFull, setSheetFull] = useState(false);
-  const [sheetDragY, setSheetDragY] = useState(0);
-  const sheetRef = useRef<{
-    pointerId: number;
-    startY: number;
-    startAt: number;
-    active: boolean;
-  } | null>(null);
-
-  useBackHandler(mobile, closeMenu);
-
-  const onHandleDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    event.stopPropagation();
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-    sheetRef.current = {
-      pointerId: event.pointerId,
-      startY: event.clientY,
-      startAt: performance.now(),
-      active: false,
-    };
-  };
-  const onHandleMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = sheetRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const dy = event.clientY - drag.startY;
-    if (!drag.active && Math.abs(dy) < 4) return;
-    drag.active = true;
-    event.preventDefault();
-    setSheetDragY(dy < 0 ? dy * 0.4 : dy);
-  };
-  const finishHandle = (event: ReactPointerEvent<HTMLDivElement>, cancelled = false) => {
-    const drag = sheetRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    sheetRef.current = null;
-    setSheetDragY(0);
-    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    if (cancelled) return;
-    const dy = event.clientY - drag.startY;
-    const velocity = dy / Math.max(1, performance.now() - drag.startAt);
-    if (dy > 56 || (dy > 24 && velocity > 0.35)) {
-      closeMenu();
-      return;
-    }
-    if (dy < -36) {
-      setSheetFull(true);
-      return;
-    }
-    if (sheetFull && dy > 34) setSheetFull(false);
-  };
 
   useLayoutEffect(() => {
     if (mobile) return;
@@ -316,41 +272,23 @@ const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: Co
   );
 
   if (mobile) {
-    return createPortal(
-      <div data-ui="context-menu-sheet" className="tcm-sheet">
-        <div className="tcm-sheet__scrim" aria-hidden="true" onClick={closeMenu} />
-        <div
-          ref={menuRef}
-          role="menu"
-          aria-label={menu.header.title}
-          data-ui="context-menu"
-          data-full={sheetFull ? 'true' : undefined}
-          className={
-            sheetFull
-              ? 'ui-menu tcm-menu tcm-sheet__panel is-full'
-              : 'ui-menu tcm-menu tcm-sheet__panel'
-          }
-          style={
-            sheetDragY !== 0
-              ? { transform: `translate3d(0, ${sheetDragY}px, 0)`, transition: 'none' }
-              : undefined
-          }
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          <div
-            className="tcm-sheet__handle"
-            aria-hidden="true"
-            onPointerDown={onHandleDown}
-            onPointerMove={onHandleMove}
-            onPointerUp={(e) => finishHandle(e)}
-            onPointerCancel={(e) => finishHandle(e, true)}
-          >
-            <div className="tcm-sheet__grab" />
-          </div>
-          {content}
-        </div>
-      </div>,
-      portalRoot(),
+    return (
+      <MobileSheet
+        open={open}
+        onClose={closeMenu}
+        onClosed={onClosed}
+        panelRef={menuRef}
+        panelClassName="ui-menu tcm-menu tcm-sheet__panel"
+        role="menu"
+        ariaLabel={menu.header.title}
+        dataUi="context-menu"
+        rootDataUi="context-menu-sheet"
+        zIndex={120}
+        expandedClassName="is-full"
+        panelProps={{ onContextMenu: (e) => e.preventDefault() }}
+      >
+        {content}
+      </MobileSheet>
     );
   }
 
@@ -372,8 +310,21 @@ const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: Co
 
 const TrackContextMenuInner = memo(function TrackContextMenuInner() {
   const menu = useSlice('ui.context_menu', (m) => m ?? null);
-  if (!menu) return null;
-  return <ContextMenuSurface key={menu.id} menu={menu} />;
+  const mobile = useMobileUi();
+  const [shown, setShown] = useState<ContextMenuView | null>(menu ?? null);
+  useEffect(() => {
+    if (menu) setShown(menu);
+  }, [menu]);
+  const current = menu ?? (mobile ? shown : null);
+  if (!current) return null;
+  return (
+    <ContextMenuSurface
+      key={current.id}
+      menu={current}
+      open={menu !== null}
+      onClosed={() => setShown(null)}
+    />
+  );
 });
 
 export const TrackContextMenuHost = memo(function TrackContextMenuHost() {

@@ -1,4 +1,11 @@
-import { memo, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
+import {
+  memo,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { rpc, useBackHandler, useSlice } from '../core';
 import type { PlayerTrackView, QueueListItem, QueueListView } from '../core/gen/rpc';
@@ -63,23 +70,39 @@ function portalRoot(): HTMLElement {
 const DISMISS_DRAG_PX = 96;
 const STEP_DRAG_PX = 58;
 
+export type MobilePullState = 'idle' | 'dragging' | 'closing';
+
 export const MobileNowPlaying = memo(function MobileNowPlaying({
   open,
   onClose,
   onOpenQueue,
+  pullDistance = 0,
+  pullState = 'idle',
 }: {
   open: boolean;
   onClose: () => void;
   onOpenQueue?: () => void;
+  pullDistance?: number;
+  pullState?: MobilePullState;
 }) {
   const t = useT();
   const pathname = usePathname();
   const view = useSlice('ui.player_track', (v) => v, sameTrackView);
   const urn = view?.urn ?? null;
+  const cover = imageProxyUrl(view?.cover_raw, 't500x500');
   const nextCoverRaw = useSlice('ui.queue_list', (list) => neighborCover(list, urn, 1));
-  const prevCoverRaw = useSlice('ui.queue_list', (list) => neighborCover(list, urn, -1));
+  const prevFromQueue = useSlice('ui.queue_list', (list) => neighborCover(list, urn, -1));
+  const prevFromHead = useSlice('ui.queue_head', (head) => head?.prev_cover_raw ?? null);
+  const prevCoverRaw = prevFromQueue ?? prevFromHead;
   const [drag, setDrag] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  const [rendered, setRendered] = useState(open);
+  const [closing, setClosing] = useState(false);
+  const [opening, setOpening] = useState(open);
+  const [background, setBackground] = useState<{ current: string | null; previous: string | null }>(
+    () => ({ current: cover, previous: null }),
+  );
+  const bgTimerRef = useRef<number | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -88,17 +111,155 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   } | null>(null);
   const artStepRef = useRef<-1 | 0 | 1>(0);
   const artStageRef = useRef<HTMLDivElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const openTimerRef = useRef<number | null>(null);
+  const prevOpenRef = useRef(false);
+  const prevPullRef = useRef<MobilePullState>('idle');
+  const wasPullingRef = useRef(false);
+  const skipCloseAfterPullRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const prevPathRef = useRef(pathname);
 
-  useBackHandler(open, onClose);
+  const stopOpeningAnimation = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    setOpening(false);
+  }, []);
+
+  const beginClose = useCallback(() => {
+    if (closeTimerRef.current !== null) return;
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    setOpening(false);
+    setDragging(false);
+    setDrag({ x: 0, y: 0 });
+    dragRef.current = null;
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setRendered(false);
+      setClosing(false);
+      onCloseRef.current();
+    }, 300);
+  }, []);
+
+  useBackHandler(open, beginClose);
 
   useEffect(() => {
-    if (!open) return;
-    setDrag({ x: 0, y: 0 });
+    const prev = prevPullRef.current;
+    prevPullRef.current = pullState;
+    if (pullState === 'dragging' || pullState === 'closing') {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+      if (openTimerRef.current !== null) {
+        window.clearTimeout(openTimerRef.current);
+        openTimerRef.current = null;
+      }
+      setOpening(false);
+      setClosing(false);
+      setRendered(true);
+      if (pullState === 'dragging') wasPullingRef.current = true;
+      return;
+    }
+    if (!open && (prev === 'closing' || prev === 'dragging')) {
+      skipCloseAfterPullRef.current = true;
+      setRendered(false);
+      setClosing(false);
+      setOpening(false);
+      wasPullingRef.current = false;
+    }
+  }, [pullState, open]);
+
+  useEffect(() => {
+    const wasOpen = prevOpenRef.current;
+    prevOpenRef.current = open;
+    if (open) {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+      setRendered(true);
+      setClosing(false);
+      setDrag({ x: 0, y: 0 });
+      setDragging(false);
+      dragRef.current = null;
+      if (!wasOpen) {
+        if (wasPullingRef.current) {
+          wasPullingRef.current = false;
+          if (openTimerRef.current !== null) {
+            window.clearTimeout(openTimerRef.current);
+            openTimerRef.current = null;
+          }
+          setOpening(false);
+        } else {
+          setOpening(true);
+          if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
+          openTimerRef.current = window.setTimeout(() => {
+            openTimerRef.current = null;
+            setOpening(false);
+          }, 340);
+        }
+      }
+      return;
+    }
+    if (skipCloseAfterPullRef.current) {
+      skipCloseAfterPullRef.current = false;
+      return;
+    }
+    if (pullState !== 'idle') return;
+    if (!rendered) return;
+    stopOpeningAnimation();
+    if (!urn) {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+      setRendered(false);
+      setClosing(false);
+      return;
+    }
+    if (closeTimerRef.current !== null) return;
     setDragging(false);
+    setDrag({ x: 0, y: 0 });
     dragRef.current = null;
-    artStepRef.current = 0;
-  }, [open]);
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setRendered(false);
+      setClosing(false);
+    }, 300);
+  }, [open, rendered, urn, pullState, stopOpeningAnimation]);
+
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+      if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
+      if (bgTimerRef.current !== null) window.clearTimeout(bgTimerRef.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    setBackground((prev) => {
+      if (prev.current === cover) return prev;
+      return { current: cover, previous: prev.current };
+    });
+    if (bgTimerRef.current !== null) {
+      window.clearTimeout(bgTimerRef.current);
+      bgTimerRef.current = null;
+    }
+    bgTimerRef.current = window.setTimeout(() => {
+      bgTimerRef.current = null;
+      setBackground((prev) => (prev.previous ? { ...prev, previous: null } : prev));
+    }, 560);
+  }, [cover]);
 
   useEffect(() => {
     setDrag({ x: 0, y: 0 });
@@ -112,20 +273,23 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
-        onClose();
+        beginClose();
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [open, onClose]);
+  }, [open, beginClose]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      prevPathRef.current = pathname;
+      return;
+    }
     if (prevPathRef.current !== pathname) {
       prevPathRef.current = pathname;
-      onClose();
+      beginClose();
     }
-  }, [open, pathname, onClose]);
+  }, [open, pathname, beginClose]);
 
   const onPanelDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -153,6 +317,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       cur.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       event.currentTarget.setPointerCapture?.(event.pointerId);
+      stopOpeningAnimation();
       setDragging(true);
     }
     if (cur.axis === 'x') setDrag({ x: dx, y: 0 });
@@ -181,9 +346,12 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
       setDrag({ x: 0, y: 0 });
       return;
     }
+    if (cur.axis === 'y' && dy >= DISMISS_DRAG_PX) {
+      beginClose();
+      return;
+    }
     setDragging(false);
     setDrag({ x: 0, y: 0 });
-    if (cur.axis === 'y' && dy >= DISMISS_DRAG_PX) onClose();
   };
 
   const cancelPanelDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -197,15 +365,20 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const openQueue =
     onOpenQueue ??
     (() => {
-      onClose();
+      beginClose();
       void rpc('ui.toggle_queue').catch(() => {});
     });
 
-  if (!open) return null;
+  const pulling = !open && pullState === 'dragging' && pullDistance > 0;
+  const pullClosing =
+    !open &&
+    (pullState === 'closing' ||
+      (pullState === 'idle' &&
+        (prevPullRef.current === 'closing' || prevPullRef.current === 'dragging')));
+  if (!rendered && !pulling && !pullClosing) return null;
 
   const title = view?.title || t('nothingPlaying');
   const artist = view?.artist ?? '';
-  const cover = imageProxyUrl(view?.cover_raw, 't500x500');
   const adjacentRaw = drag.x < 0 ? nextCoverRaw : drag.x > 0 ? prevCoverRaw : null;
   const adjacentCover = imageProxyUrl(adjacentRaw, 't500x500');
   const trackTo = view?.is_local ? '/offline' : urn ? `/track/${encodeURIComponent(urn)}` : null;
@@ -224,28 +397,59 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const dragRatio = drag.x !== 0 && stageWidth > 0 ? Math.min(1, Math.abs(drag.x) / stageWidth) : 0;
   const currentScale = 1 - 0.18 * dragRatio;
   const currentOpacity = 1 - 0.12 * dragRatio;
-  const adjacentScale = 0.74 + 0.26 * dragRatio;
-  const adjacentOpacity = 0.35 + 0.65 * dragRatio;
+  const adjacentScale = 0.68 + 0.32 * dragRatio;
+  const adjacentOpacity = Math.min(1, dragRatio * 1.35);
 
   return createPortal(
     <div
       data-ui="mobile-now-playing"
       data-dragging={dragging ? '' : undefined}
-      className="mnp"
+      className={
+        pullClosing
+          ? 'mnp is-closing'
+          : pulling
+            ? 'mnp is-pulling'
+            : closing
+              ? 'mnp is-closing'
+              : dragging
+                ? 'mnp is-dragging'
+                : opening
+                  ? 'mnp is-opening'
+                  : 'mnp'
+      }
+      style={
+        pulling
+          ? { transform: `translate3d(0, calc(100% - ${pullDistance}px), 0)` }
+          : closing || pullClosing
+            ? { transform: 'translate3d(0, 100%, 0)' }
+            : drag.y !== 0
+              ? { transform: `translate3d(0, ${drag.y}px, 0)` }
+              : undefined
+      }
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div
-        className="mnp-bg"
-        style={cover ? { backgroundImage: `url(${cover})` } : undefined}
-        aria-hidden="true"
-      />
+      {background.previous && background.previous !== background.current && (
+        <div
+          key={`prev:${background.previous}`}
+          className="mnp-bg is-leaving"
+          style={{ backgroundImage: `url(${background.previous})` }}
+          aria-hidden="true"
+        />
+      )}
+      {background.current && (
+        <div
+          key={`cur:${background.current}`}
+          className="mnp-bg is-entering"
+          style={{ backgroundImage: `url(${background.current})` }}
+          aria-hidden="true"
+        />
+      )}
       <div className="mnp-veil" aria-hidden="true" />
 
       <div
         className="mnp-panel"
-        style={drag.y !== 0 ? { transform: `translate3d(0, ${drag.y}px, 0)` } : undefined}
         onPointerDown={onPanelDown}
         onPointerMove={onPanelMove}
         onPointerUp={finishPanelDrag}
@@ -261,7 +465,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
             title={t('close')}
             className="mnp-close"
             icon={<ChevronDownIcon size={22} />}
-            onClick={onClose}
+            onClick={beginClose}
           />
           <IconButton
             variant="ghost"
@@ -341,7 +545,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
           <div className="mnp-info">
             <div className="mnp-info__text">
               {trackTo ? (
-                <Link to={trackTo} className="mnp-title" onClick={() => onClose()}>
+                <Link to={trackTo} className="mnp-title" onClick={beginClose}>
                   <Marquee label={title}>
                     <span data-ui="mnp-title">{title}</span>
                   </Marquee>
@@ -354,7 +558,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
                 </span>
               )}
               {artistTo && artist ? (
-                <Link to={artistTo} className="mnp-artist" onClick={() => onClose()}>
+                <Link to={artistTo} className="mnp-artist" onClick={beginClose}>
                   <Marquee label={artist} durationSec={12}>
                     <span data-ui="mnp-artist">{artist}</span>
                   </Marquee>
@@ -415,7 +619,6 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
               className="npb-btn"
               icon={<LyricsIcon size={18} />}
               onClick={() => {
-                onClose();
                 void rpc('ui.toggle_lyrics').catch(() => {});
               }}
             />

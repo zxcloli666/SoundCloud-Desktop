@@ -133,6 +133,8 @@ export const MomentsPage = memo(function MomentsPage() {
               current={data.current}
               rail={data.rail}
               direction={data.direction}
+              canPrev={data.can_prev}
+              canNext={data.can_next}
               onStep={onStep}
               onToggle={onToggle}
             />

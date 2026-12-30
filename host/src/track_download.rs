@@ -1,3 +1,6 @@
+use std::collections::HashSet;
+use std::sync::{Mutex, OnceLock, PoisonError};
+
 use sc_app::{App, Store};
 use sc_cache::{Cache, Priority};
 use sc_library::Library;
@@ -5,6 +8,32 @@ use scd_settings::DesktopSettingsHandle;
 
 use crate::track_ask::track_ask;
 use crate::ui_selection::read_track_entity;
+
+fn offline_intents() -> &'static Mutex<HashSet<String>> {
+    static INTENTS: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+    INTENTS.get_or_init(|| Mutex::new(HashSet::new()))
+}
+
+pub fn mark_offline_download_intent(urn: &str) {
+    offline_intents()
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(urn.to_owned());
+}
+
+pub fn is_offline_download_intent(urn: &str) -> bool {
+    offline_intents()
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .contains(urn)
+}
+
+pub fn clear_offline_download_intent(urn: &str) {
+    offline_intents()
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .remove(urn);
+}
 
 #[derive(Clone)]
 pub(crate) struct TrackDownloader {
@@ -55,7 +84,17 @@ impl TrackDownloader {
     }
 
     pub(crate) async fn save(&self, urn: &str) -> bool {
-        self.start(urn, Priority::Playback).await
+        let track_download = !urn.starts_with("local:track:")
+            && !self.cache.is_pinned(urn)
+            && !self.cache.is_cached(urn);
+        if track_download {
+            mark_offline_download_intent(urn);
+        }
+        let ok = self.start(urn, Priority::Playback).await;
+        if !ok && track_download {
+            clear_offline_download_intent(urn);
+        }
+        ok
     }
 
     pub(crate) async fn remove(&self, urn: &str) -> bool {

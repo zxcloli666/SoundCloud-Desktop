@@ -1,10 +1,8 @@
-@keyframes mnp-rise {
+@keyframes mnp-in {
   from {
-    opacity: 0;
-    transform: translateY(24px);
+    transform: translate3d(0, 100%, 0);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -20,11 +18,28 @@
   background: rgb(var(--paper));
   color: rgb(var(--ink));
   user-select: none;
-  animation: mnp-rise 280ms var(--ease-apple);
+  will-change: transform;
+  transition: transform 300ms var(--ease-apple);
 }
 
-html[data-perf="light"] .mnp {
+.mnp.is-opening {
+  animation: mnp-in 320ms var(--ease-apple);
+}
+
+.mnp.is-pulling {
   animation: none;
+  transition: none;
+}
+
+.mnp.is-dragging {
+  animation: none;
+  transition: none;
+}
+
+.mnp.is-closing {
+  animation: none;
+  transform: translate3d(0, 100%, 0);
+  pointer-events: none;
 }
 
 .mnp-bg {
@@ -36,6 +51,32 @@ html[data-perf="light"] .mnp {
   opacity: 0.55;
   pointer-events: none;
   transform: translateZ(0);
+}
+
+.mnp-bg.is-entering {
+  animation: mnp-bg-in 520ms var(--ease-apple) both;
+}
+
+.mnp-bg.is-leaving {
+  animation: mnp-bg-out 520ms var(--ease-apple) both;
+}
+
+@keyframes mnp-bg-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes mnp-bg-out {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 .mnp-veil {
@@ -59,11 +100,6 @@ html[data-perf="light"] .mnp {
   flex-direction: column;
   padding: calc(4px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
   touch-action: none;
-  transition: transform 240ms var(--ease-apple);
-}
-
-.mnp[data-dragging] .mnp-panel {
-  transition: none;
 }
 
 .mnp-top {
@@ -331,11 +367,20 @@ a.mnp-artist:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .mnp {
+    transition: none;
+  }
+
+  .mnp.is-opening {
     animation: none;
   }
 
-  .mnp-panel {
-    transition: none;
+  .mnp-bg.is-entering,
+  .mnp-bg.is-leaving {
+    animation: none;
+  }
+
+  .mnp-bg.is-leaving {
+    opacity: 0;
   }
 }
 

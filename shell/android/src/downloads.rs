@@ -64,9 +64,12 @@ pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
                     saved_changed = true;
                 }
             } else if let Some(urn) = key.strip_prefix(DOWNLOAD_PREFIX) {
+                let offline = scd_host::is_offline_download_intent(urn);
                 if slice.value.is_null() {
-                    active.remove(urn);
-                } else {
+                    if active.remove(urn).is_none() {
+                        continue;
+                    }
+                } else if offline {
                     let progress = slice
                         .value
                         .get("progress")
@@ -81,6 +84,8 @@ pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
                         > 0.0;
                     active.insert(urn.to_owned(), (progress, sized));
                     tracked.insert(urn.to_owned());
+                } else {
+                    continue;
                 }
             } else {
                 continue;
@@ -111,6 +116,9 @@ pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
                 tokio::time::sleep(Duration::from_millis(300)).await;
                 read_saved(&store.snapshot(&[SAVED_KEY.to_owned()]).slices, &mut saved);
                 let done = tracked.iter().filter(|urn| saved.contains(*urn)).count();
+                for urn in &tracked {
+                    scd_host::clear_offline_download_intent(urn);
+                }
                 tracked.clear();
                 let payload = json!({ "kind": "done", "count": done }).to_string();
                 last_payload = payload.clone();

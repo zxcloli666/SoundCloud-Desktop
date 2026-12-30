@@ -1,0 +1,112 @@
+.msheet {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.msheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.42);
+  animation: msheet-fade-in 220ms ease;
+  transition: opacity 280ms ease;
+}
+
+.msheet__scrim.is-closing {
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.msheet .msheet__panel {
+  position: relative;
+  z-index: 1;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  animation: none;
+  transition:
+    height 320ms var(--ease-apple),
+    max-height 320ms var(--ease-apple),
+    transform 280ms var(--ease-apple);
+  will-change: transform;
+}
+
+.msheet .msheet__panel.is-entering {
+  animation: msheet-in 320ms var(--ease-apple);
+}
+
+html[data-perf="light"] .msheet .msheet__panel.is-entering {
+  animation: msheet-in 320ms var(--ease-apple);
+}
+
+.msheet .msheet__panel.is-dragging {
+  animation: none;
+  transition: none;
+}
+
+.msheet .msheet__panel.is-closing {
+  animation: none;
+  transform: translate3d(0, 100%, 0);
+  pointer-events: none;
+}
+
+.msheet__grab {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: grab;
+}
+
+.msheet__grab-bar {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.22);
+}
+
+@keyframes msheet-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes msheet-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msheet__scrim {
+    animation: none;
+    transition: none;
+  }
+
+  .msheet .msheet__panel {
+    transition: none;
+  }
+
+  .msheet .msheet__panel.is-entering {
+    animation: none;
+  }
+}

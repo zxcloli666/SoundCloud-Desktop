@@ -23,9 +23,9 @@ function sameTrackView(a: PlayerTrackView | undefined, b: PlayerTrackView | unde
 }
 
 export const MobilePlayerBar = memo(function MobilePlayerBar({
-  onExpand,
+  onPull,
 }: {
-  onExpand?: () => void;
+  onPull?: (offset: number, phase: 'move' | 'release' | 'cancel') => void;
 } = {}) {
   const t = useT();
   const view = useSlice('ui.player_track', (v) => v, sameTrackView);
@@ -33,10 +33,15 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
   const title = view?.title || t('nothingPlaying');
   const artist = view?.artist ?? '';
   const cover = imageProxyUrl(view?.cover_raw, 't200x200');
-  const swipeRef = useRef<{ id: number; x: number; y: number } | null>(null);
+  const swipeRef = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    axis: 'x' | 'y' | null;
+  } | null>(null);
   const swipedRef = useRef(false);
 
-  const onRowDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const onBarDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const target = event.target;
     if (
@@ -46,45 +51,78 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
       return;
     }
     swipedRef.current = false;
-    swipeRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    swipeRef.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      axis: null,
+    };
   };
 
-  const onRowUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const onBarMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = swipeRef.current;
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!start.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      start.axis = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y';
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    }
+    if (start.axis === 'x') return;
+    if (dy < -8) {
+      swipedRef.current = true;
+      onPull?.(Math.min(0, dy), 'move');
+    } else if (dy >= 0 && swipedRef.current) {
+      onPull?.(0, 'move');
+    }
+  };
+
+  const onBarUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     const start = swipeRef.current;
     if (!start || start.id !== event.pointerId) return;
     swipeRef.current = null;
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
-      swipedRef.current = true;
-      void rpc(dx < 0 ? 'player.next' : 'player.prev').catch(() => {});
+    if (start.axis === 'x') {
+      onPull?.(0, 'cancel');
+      if (Math.abs(dx) > 48) {
+        swipedRef.current = true;
+        void rpc(dx < 0 ? 'player.next' : 'player.prev').catch(() => {});
+      }
       return;
     }
-    if (dy < -40 && Math.abs(dy) > Math.abs(dx)) {
-      swipedRef.current = true;
-      onExpand?.();
+    if (start.axis === 'y') {
+      onPull?.(Math.min(0, dy), 'release');
     }
   };
 
-  const onRowCancel = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (swipeRef.current?.id === event.pointerId) swipeRef.current = null;
+  const onBarCancel = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (swipeRef.current?.id !== event.pointerId) return;
+    swipeRef.current = null;
+    onPull?.(0, 'cancel');
   };
 
-  const onRowClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
+  const onBarClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
     if (!swipedRef.current) return;
     swipedRef.current = false;
     event.stopPropagation();
   };
 
   return (
-    <div data-ui="mobile-player-bar" className="mpb">
-      <div
-        className="mpb-row"
-        onPointerDown={onRowDown}
-        onPointerUp={onRowUp}
-        onPointerCancel={onRowCancel}
-        onClickCapture={onRowClickCapture}
-      >
+    <div
+      data-ui="mobile-player-bar"
+      className="mpb"
+      onPointerDown={onBarDown}
+      onPointerMove={onBarMove}
+      onPointerUp={onBarUp}
+      onPointerCancel={onBarCancel}
+      onClickCapture={onBarClickCapture}
+    >
+      <div className="mpb-row">
         <div key={urn ?? 'none'} className="mpb-main">
           <div className="mpb-cover" data-ui="player-art">
             {cover ? (

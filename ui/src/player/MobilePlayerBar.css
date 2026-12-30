@@ -6,6 +6,7 @@
   gap: 6px;
   padding: 10px 12px 6px;
   user-select: none;
+  touch-action: none;
 }
 
 .mpb-row {

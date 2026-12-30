@@ -76,12 +76,16 @@ export const MomentsStage = memo(function MomentsStage({
   current,
   rail,
   direction,
+  canPrev,
+  canNext,
   onStep,
   onToggle,
 }: {
   current: MomentCardView;
   rail: ReadonlyArray<MomentRailDot>;
   direction: number;
+  canPrev: boolean;
+  canNext: boolean;
   onStep: (delta: -1 | 1) => void;
   onToggle: () => void;
 }) {
@@ -89,6 +93,8 @@ export const MomentsStage = memo(function MomentsStage({
   const cardRef = useRef<HTMLDivElement>(null);
   const cbRef = useRef({ onStep, onToggle });
   cbRef.current = { onStep, onToggle };
+  const canRef = useRef({ canPrev, canNext });
+  canRef.current = { canPrev, canNext };
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -124,6 +130,7 @@ export const MomentsStage = memo(function MomentsStage({
     let dragging = false;
     let swallowClick = false;
     let swallowTimer: ReturnType<typeof setTimeout> | null = null;
+    let exitTimer: ReturnType<typeof setTimeout> | null = null;
     let prevY = 0;
     let prevAt = 0;
     let velocity = 0;
@@ -197,8 +204,10 @@ export const MomentsStage = memo(function MomentsStage({
       if (!dragging) return;
       dragging = false;
       if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
-      paint(0, true);
-      if (cancelled && Math.abs(dy) < 16) return;
+      if (cancelled && Math.abs(dy) < 16) {
+        paint(0, true);
+        return;
+      }
       swallowClick = true;
       if (swallowTimer !== null) clearTimeout(swallowTimer);
       swallowTimer = setTimeout(() => {
@@ -210,11 +219,30 @@ export const MomentsStage = memo(function MomentsStage({
       const flick = touch ? 0.14 : DRAG_FLICK_SPEED;
       const recent = performance.now() - prevAt < 180;
       const fling = recent && Math.abs(velocity) > flick && Math.abs(dy) > 10;
-      if (Math.abs(dy) > commit || fling) {
-        // Finger up (dy < 0) moves to the next moment; finger down goes back.
-        const signed = Math.abs(dy) > commit ? Math.sign(dy) : Math.sign(velocity);
-        if (signed !== 0) cbRef.current.onStep(signed > 0 ? -1 : 1);
+      // Finger up (dy < 0) moves to the next moment; finger down goes back.
+      const signed =
+        Math.abs(dy) > commit || fling
+          ? Math.abs(dy) > commit
+            ? Math.sign(dy)
+            : Math.sign(velocity)
+          : 0;
+      const delta: -1 | 1 = signed > 0 ? -1 : 1;
+      const hasTarget =
+        signed !== 0 && (delta > 0 ? canRef.current.canNext : canRef.current.canPrev);
+      if (!hasTarget) {
+        paint(0, true);
+        return;
       }
+      // Keep the old card moving in the swipe direction and bring the next one from the opposite side.
+      const card = cardRef.current;
+      const distance = Math.max(stage.clientHeight, window.innerHeight) + 64;
+      paint(signed < 0 ? -distance : distance, true);
+      if (exitTimer !== null) clearTimeout(exitTimer);
+      exitTimer = setTimeout(() => {
+        exitTimer = null;
+        if (card?.isConnected && cardRef.current === card) paint(0, true);
+      }, 420);
+      cbRef.current.onStep(delta);
     };
 
     const onUp = (e: PointerEvent) => finish(e, false);
@@ -253,6 +281,7 @@ export const MomentsStage = memo(function MomentsStage({
     window.addEventListener('keydown', onKey, true);
     return () => {
       if (swallowTimer !== null) clearTimeout(swallowTimer);
+      if (exitTimer !== null) clearTimeout(exitTimer);
       stage.removeEventListener('wheel', onWheel);
       stage.removeEventListener('pointerdown', onDown);
       stage.removeEventListener('pointermove', onMove);

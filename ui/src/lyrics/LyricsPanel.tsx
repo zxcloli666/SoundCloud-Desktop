@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef } from 'react';
-import { rpc, useMobileUi, useSlice } from '../core';
+import { rpc, useBackHandler, useMobileUi, useSlice } from '../core';
 import type { LyricsPanelTab, LyricsPanelView } from '../core/gen/rpc';
 import { usePerfGates, VideoSlot } from '../ui';
 import { LyricsBackdrop } from './LyricsBackdrop';
@@ -138,6 +138,10 @@ const LyricsPanelBody = memo(function LyricsPanelBody({ panel }: { panel: Lyrics
 
 export const LyricsPanel = memo(function LyricsPanel() {
   const panel = useSlice('ui.lyrics_panel', (v) => v, samePanel);
-  if (!panel?.open || !panel.urn) return null;
+  const open = Boolean(panel?.open && panel.urn);
+  useBackHandler(open, () => {
+    void rpc('ui.set_lyrics_open', { open: false }).catch(() => {});
+  });
+  if (!open || !panel) return null;
   return <LyricsPanelBody panel={panel} />;
 });

@@ -100,5 +100,8 @@ pub use miniplayer::{MINIPLAYER_SLICE_KEY, MiniPlayerCommand, MiniPlayerHandle, 
 pub use mobile_sync::MobileSyncSetup;
 pub use pay::PaySetup;
 pub use setup::{DiagSetup, Setup};
+pub use track_download::{
+    clear_offline_download_intent, is_offline_download_intent, mark_offline_download_intent,
+};
 pub use tray::{OPEN_PLAYLIST_PICKER_EVENT, OpenPlaylistPickerArgs};
 pub use ui_exports::*;

@@ -1,4 +1,11 @@
-import { memo, type MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
+import {
+  memo,
+  type MouseEvent as ReactMouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   isPageVisible,
   MOBILE_DOCK_SPACE,
@@ -14,8 +21,9 @@ import * as store from '../core/store';
 import { sidebarWidth, useSidebarCollapsed } from '../shell/SidebarChrome';
 import { imageProxyUrl, useReducedMotion } from '../ui';
 import { useLayoutContextMenu } from './LayoutContextMenu';
-import { MobileNowPlaying } from './MobileNowPlaying';
+import { MobileNowPlaying, type MobilePullState } from './MobileNowPlaying';
 import { MobilePlayerBar } from './MobilePlayerBar';
+import { OPEN_MOBILE_PLAYER_EVENT } from './mobileOpen';
 import { DockLoadRing } from './PlayerLoad';
 import { PlayerSeek } from './PlayerSeek';
 import { PlayerTrack } from './PlayerTrack';
@@ -39,45 +47,100 @@ const NowPlayingGlow = memo(function NowPlayingGlow() {
   );
 });
 
-export const NowPlayingBar = memo(function NowPlayingBar() {
+export const NowPlayingBar = memo(function NowPlayingBar({
+  homeHidden = false,
+}: {
+  homeHidden?: boolean;
+} = {}) {
   const collapsed = useSidebarCollapsed();
   const mobile = useMobileUi();
   const hasTrack = useSlice('ui.player_track', (v) => Boolean(v?.urn));
-  const queueOpen = useSlice('ui.shell', (s) => s?.queue_open ?? false);
   const [expanded, setExpanded] = useState(false);
-  const [returnToPlayer, setReturnToPlayer] = useState<'opening' | 'closing' | null>(null);
+  const [pull, setPull] = useState<{ distance: number; state: MobilePullState }>({
+    distance: 0,
+    state: 'idle',
+  });
+  const pullRef = useRef(pull);
+  pullRef.current = pull;
+  const pullTimerRef = useRef<number | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
   const layoutMenu = useLayoutContextMenu('player');
+
+  const schedulePullIdle = useCallback(() => {
+    if (pullTimerRef.current !== null) window.clearTimeout(pullTimerRef.current);
+    pullTimerRef.current = window.setTimeout(() => {
+      pullTimerRef.current = null;
+      setPull({ distance: 0, state: 'idle' });
+    }, 320);
+  }, []);
+
+  const onPull = useCallback(
+    (offset: number, phase: 'move' | 'release' | 'cancel') => {
+      if (phase === 'move') {
+        if (pullTimerRef.current !== null) {
+          window.clearTimeout(pullTimerRef.current);
+          pullTimerRef.current = null;
+        }
+        const distance = Math.min(window.innerHeight, Math.max(0, -offset));
+        setPull(distance > 0 ? { distance, state: 'dragging' } : { distance: 0, state: 'idle' });
+        return;
+      }
+      if (phase === 'release') {
+        const distance = Math.min(window.innerHeight, Math.max(0, -offset));
+        const threshold = Math.min(120, window.innerHeight * 0.18);
+        if (distance >= threshold) {
+          if (pullTimerRef.current !== null) {
+            window.clearTimeout(pullTimerRef.current);
+            pullTimerRef.current = null;
+          }
+          setExpanded(true);
+          setPull({ distance: 0, state: 'idle' });
+        } else if (distance > 0) {
+          setPull({ distance, state: 'closing' });
+          schedulePullIdle();
+        } else {
+          setPull({ distance: 0, state: 'idle' });
+        }
+        return;
+      }
+      const current = pullRef.current;
+      if (current.state === 'dragging' && current.distance > 0) {
+        setPull({ distance: current.distance, state: 'closing' });
+        schedulePullIdle();
+      } else {
+        setPull({ distance: 0, state: 'idle' });
+      }
+    },
+    [schedulePullIdle],
+  );
 
   useEffect(() => {
     if (!mobile || !hasTrack) {
       setExpanded(false);
-      setReturnToPlayer(null);
+      setPull({ distance: 0, state: 'idle' });
+      if (pullTimerRef.current !== null) {
+        window.clearTimeout(pullTimerRef.current);
+        pullTimerRef.current = null;
+      }
     }
   }, [mobile, hasTrack]);
 
+  useEffect(
+    () => () => {
+      if (pullTimerRef.current !== null) window.clearTimeout(pullTimerRef.current);
+    },
+    [],
+  );
+
   useEffect(() => {
-    if (returnToPlayer === 'opening') {
-      if (queueOpen) setReturnToPlayer('closing');
-      return;
-    }
-    if (returnToPlayer === 'closing' && !queueOpen) {
-      setReturnToPlayer(null);
-      if (mobile && hasTrack) setExpanded(true);
-    }
-  }, [queueOpen, returnToPlayer, mobile, hasTrack]);
+    if (!mobile || !hasTrack) return;
+    const onOpen = () => setExpanded(true);
+    window.addEventListener(OPEN_MOBILE_PLAYER_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_MOBILE_PLAYER_EVENT, onOpen);
+  }, [mobile, hasTrack]);
 
   const openQueue = () => {
-    setExpanded(false);
-    if (queueOpen) {
-      setReturnToPlayer('closing');
-      return;
-    }
-    setReturnToPlayer('opening');
-    void rpc('ui.toggle_queue').catch(() => {
-      setReturnToPlayer(null);
-      if (mobile && hasTrack) setExpanded(true);
-    });
+    void rpc('ui.toggle_queue').catch(() => {});
   };
 
   const onDockClick = (event: ReactMouseEvent<HTMLDivElement>) => {
@@ -149,6 +212,8 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
       <div
         className="npb"
         data-ui="player"
+        data-empty={mobile && !hasTrack ? 'true' : undefined}
+        data-home-hidden={mobile && hasTrack && homeHidden ? 'true' : undefined}
         style={mobile ? undefined : { left: sidebarWidth(collapsed), right: 'var(--right-dock)' }}
       >
         <NowPlayingGlow />
@@ -167,7 +232,7 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
           <DockLoadRing />
 
           {mobile ? (
-            <MobilePlayerBar onExpand={() => setExpanded(true)} />
+            <MobilePlayerBar onPull={onPull} />
           ) : (
             <div className="npb-content">
               <PlayerZoneBoard surface="player">
@@ -201,11 +266,13 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
         </div>
         {layoutMenu.menu}
       </div>
-      {mobile && (
+      {mobile && hasTrack && (
         <MobileNowPlaying
           open={expanded}
           onClose={() => setExpanded(false)}
           onOpenQueue={openQueue}
+          pullDistance={pull.distance}
+          pullState={pull.state}
         />
       )}
     </>

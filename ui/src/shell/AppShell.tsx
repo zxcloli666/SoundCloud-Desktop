@@ -111,11 +111,13 @@ export const AppShell = memo(function AppShell() {
   const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
   const onMoments = /^\/moments\/?$/.test(pathname);
   const [homePlayerVisible, setHomePlayerVisible] = useState(false);
-  const hideNowPlaying = onMoments || (onHome && !homePlayerVisible);
+  const hideNowPlaying = onMoments;
+  const hideHomePlayer = mobile && onHome && !homePlayerVisible;
+  const deckChrome = hideNowPlaying || hideHomePlayer;
   const isChats = /^\/chats(?:\/(?!storage(?:\/|$)).*)?$/.test(pathname);
   const mainClass = [
     'sh-main',
-    hideNowPlaying && 'is-deck',
+    deckChrome && 'is-deck',
     onMoments && !hideNowPlaying && 'is-moments',
     isChats && 'is-fixed',
   ]
@@ -225,7 +227,7 @@ export const AppShell = memo(function AppShell() {
 
           {!hideNowPlaying && (
             <ProfileScope id="now-playing">
-              <NowPlayingBar />
+              <NowPlayingBar homeHidden={hideHomePlayer} />
             </ProfileScope>
           )}
           {mobile && (
