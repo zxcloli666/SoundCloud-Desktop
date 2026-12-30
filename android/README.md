@@ -211,8 +211,12 @@ when debugging the WebView shell alone.
   closes/finishes with `payClosed`/`payFailed` on Back or renderer failure.
   `Setup::android` embeds `BOOSTY_BUNDLE_KEYS` when provided at build time, just
   like desktop releases; without keys the backend falls back to plain open/qr
-  payment flows. The Star page, Star moments, tag shop and recap Pay sync are
-  enabled again on Android.
+  payment flows. Because `pay.scnative.dev` is relay-only in `sc-net`'s edge
+  routing (and Android does not run edge health discovery), `host/src/pay.rs`
+  starts a loopback HTTP bridge on Android that forwards the `sc-pay` API calls
+  directly through `Net::fetch_hop`; this avoids relay timeouts and makes the
+  plans/subscription/checkout API reachable. The Star page, Star moments, tag
+  shop and recap Pay sync are enabled again on Android.
 - `sc-audio`/`sc-audio` decoding still needs `audiopus` → `audiopus_sys`, whose
   build script uses autotools and does not cross-compile. `scripts/android-build.sh`
   builds a static Android `libopus.a` per ABI and passes `LIBOPUS_STATIC=1` /
