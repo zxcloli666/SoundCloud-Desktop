@@ -46,9 +46,10 @@ function matchesTarget(
   if (!target) return true;
   if (target.starOnly && isStar === false) return false;
   if (target.nonStarOnly && isStar === true) return false;
-  if (target.minAppVersion && appVersion) {
+  if (target.minAppVersion) {
+    if (!appVersion) return false;
     const clean = appVersion.trim().replace(/^v/i, '').split('-')[0] ?? '';
-    if (/^\d+\.\d+\.\d+$/.test(clean) && compareSemver(clean, target.minAppVersion) < 0) {
+    if (!/^\d+\.\d+\.\d+$/.test(clean) || compareSemver(clean, target.minAppVersion) < 0) {
       return false;
     }
   }

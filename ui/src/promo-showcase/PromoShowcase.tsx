@@ -52,21 +52,32 @@ export const PromoShowcase = memo(function PromoShowcase({
   const [dismissedId, setDismissedId] = useState<string | null>(null);
   const [remoteSpecs, setRemoteSpecs] = useState<PromoShowcaseSpec[]>([]);
   const [appVersion, setAppVersion] = useState('');
+  const mountedRef = useRef(true);
+  const remoteSeqRef = useRef(0);
 
   const loadRemote = useCallback(() => {
+    const seq = ++remoteSeqRef.current;
     void rpc('promo.list')
-      .then((res) => setRemoteSpecs(parseRemotePromoList(res?.campaigns)))
+      .then((res) => {
+        if (!mountedRef.current || seq !== remoteSeqRef.current) return;
+        setRemoteSpecs(parseRemotePromoList(res?.campaigns));
+      })
       .catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (specOverride) return;
-    loadRemote();
-    void rpc('app.info')
-      .then((info) => {
-        if (info?.version) setAppVersion(info.version);
-      })
-      .catch(() => {});
+    mountedRef.current = true;
+    if (!specOverride) {
+      loadRemote();
+      void rpc('app.info')
+        .then((info) => {
+          if (mountedRef.current && info?.version) setAppVersion(info.version);
+        })
+        .catch(() => {});
+    }
+    return () => {
+      mountedRef.current = false;
+    };
   }, [specOverride, loadRemote]);
 
   useVisibleInterval(!specOverride, () => setNowSec(Math.floor(Date.now() / 1000)), 60_000);

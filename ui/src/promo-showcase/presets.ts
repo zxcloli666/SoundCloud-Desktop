@@ -2,7 +2,7 @@ import { NY_2027_COPY } from './copy';
 import type { PromoShowcaseSpec } from './types';
 
 export const NY_2027_STAR_BOX_PROMO: PromoShowcaseSpec = {
-  id: 'ny-2027-star-box',
+  id: 'ny-2027',
   startsAt: 1_798_578_000,
   endsAt: 1_799_182_799,
   theme: 'newyear',

@@ -12,7 +12,7 @@ export const PROMO_ID = /^[a-z0-9][a-z0-9-]{2,62}[a-z0-9]$/;
 export const HEX_COLOR = /^#[0-9a-f]{6}$/;
 export const UTC_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 export const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-export const INTERNAL_ROUTE = /^\/[A-Za-z0-9/_?=&-]{0,127}$/;
+export const INTERNAL_ROUTE = /^\/(?!\/)[A-Za-z0-9/_?=&-]{0,127}$/;
 
 const TOP_KEYS = [
   '$schema',

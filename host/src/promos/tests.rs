@@ -86,3 +86,30 @@ async fn fails_soft_to_empty_list_on_404_without_cache() {
     assert_eq!(hits.load(Ordering::SeqCst), 1);
     task.abort();
 }
+
+#[tokio::test]
+async fn concurrent_cold_calls_serialize_into_single_network_fetch() {
+    let payload = json!({
+        "version": 1,
+        "campaigns": [{ "id": "ny-2027", "priority": 100, "theme": "newyear" }]
+    })
+    .to_string();
+    let (url, hits, task) = start_mock_server(200, payload).await;
+    let dir = tempfile::tempdir().unwrap();
+    let cache_dir = dir.path().join("cache");
+    let net = Net::new(NetConfig::new(dir.path(), &cache_dir)).unwrap();
+    let fetcher = PromoFetcher::with_direct_url(net, url, &cache_dir, Duration::from_secs(60));
+
+    let (a, b, c, d) = tokio::join!(
+        fetcher.list(),
+        fetcher.list(),
+        fetcher.list(),
+        fetcher.list(),
+    );
+    assert_eq!(hits.load(Ordering::SeqCst), 1);
+    assert_eq!(a.campaigns.len(), 1);
+    assert_eq!(a, b);
+    assert_eq!(b, c);
+    assert_eq!(c, d);
+    task.abort();
+}

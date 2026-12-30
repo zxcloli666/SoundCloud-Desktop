@@ -81,7 +81,7 @@ test('schedule resolves standalone remote promo campaigns first, respects target
   assert.equal(resolveActiveShowcase({ nowSec: 1_798_577_999 }), null);
   assert.equal(resolveActiveShowcase({ nowSec: 1_799_182_800 }), null);
   assert.equal(
-    resolveActiveShowcase({ nowSec: activeNow, isDismissed: (id) => id === 'ny-2027-star-box' }),
+    resolveActiveShowcase({ nowSec: activeNow, isDismissed: (id) => id === 'ny-2027' }),
     null,
   );
 
@@ -146,6 +146,39 @@ test('schedule resolves standalone remote promo campaigns first, respects target
     appVersion: '9.9.0',
   });
   assert.equal(hiddenForOldApp, null);
+
+  const hiddenForEmptyApp = resolveActiveShowcase({
+    nowSec: springNow,
+    remoteSpecs,
+    isStar: false,
+    appVersion: '',
+  });
+  assert.equal(hiddenForEmptyApp, null);
+
+  const hiddenForInvalidApp = resolveActiveShowcase({
+    nowSec: springNow,
+    remoteSpecs,
+    isStar: false,
+    appVersion: 'dev',
+  });
+  assert.equal(hiddenForInvalidApp, null);
+
+  const rejectedProtocolRelative = parseRemotePromoList([
+    {
+      id: 'bad-route-promo',
+      priority: 90,
+      window: { from: '2027-03-01T00:00:00Z', until: '2027-03-10T00:00:00Z' },
+      theme: 'sale',
+      effect: { kind: 'none' },
+      visual: { kind: 'none' },
+      copy: {
+        en: { badge: 'Sale', title: 'Bad', subtitle: 'Bad', primaryCta: 'Go' },
+      },
+      primaryAction: { kind: 'route', route: '//evil.host/phish' },
+      dismissible: true,
+    },
+  ]);
+  assert.equal(rejectedProtocolRelative.length, 0);
 
   const src = readFileSync(resolve('src/promo-showcase/PromoShowcase.tsx'), 'utf8');
   assert.ok(src.includes("rpc('promo.list')"));

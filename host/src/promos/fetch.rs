@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -13,6 +14,7 @@ pub const DEFAULT_INDEX_PATH: &str = "refs/heads/promos-dist/v1/index.json";
 const MAX_INDEX_BYTES: usize = 512 * 1024;
 const CACHE_TTL: Duration = Duration::from_secs(15 * 60);
 const DISK_CACHE_NAME: &str = "promos-index.json";
+static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Default)]
 struct CacheEntry {
@@ -27,6 +29,7 @@ pub struct PromoFetcher {
     cache_path: PathBuf,
     ttl: Duration,
     mem: Arc<Mutex<CacheEntry>>,
+    refresh_lock: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl PromoFetcher {
@@ -50,6 +53,7 @@ impl PromoFetcher {
                 campaigns: initial,
                 fetched_at: None,
             })),
+            refresh_lock: Arc::new(tokio::sync::Mutex::new(())),
         }
     }
 
@@ -71,10 +75,15 @@ impl PromoFetcher {
                 campaigns: initial,
                 fetched_at: None,
             })),
+            refresh_lock: Arc::new(tokio::sync::Mutex::new(())),
         }
     }
 
     pub async fn list(&self) -> PromoListResponse {
+        if let Some(fresh) = self.read_fresh() {
+            return PromoListResponse { campaigns: fresh };
+        }
+        let _guard = self.refresh_lock.lock().await;
         if let Some(fresh) = self.read_fresh() {
             return PromoListResponse { campaigns: fresh };
         }
@@ -159,7 +168,8 @@ fn write_disk_cache(path: &Path, campaigns: &[Value]) {
     let Ok(bytes) = serde_json::to_vec(&payload) else {
         return;
     };
-    let tmp = path.with_extension("json.tmp");
+    let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    let tmp = path.with_extension(format!("json.{}.{seq}.tmp", std::process::id()));
     if std::fs::write(&tmp, bytes).is_ok() {
         let _ = std::fs::rename(&tmp, path);
     }

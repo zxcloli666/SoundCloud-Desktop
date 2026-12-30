@@ -14,6 +14,7 @@ import {
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const SAFE_ROUTE = /^\/(?!\/)[A-Za-z0-9/_?=&-]{0,127}$/;
 const THEMES = new Set<PromoTheme>(['newyear', 'sale', 'spring', 'cyber', 'gold', 'custom']);
 const EFFECTS = new Set<PromoEffectKind>(['snow', 'confetti', 'sparks', 'petals', 'stars', 'none']);
 const VISUALS = new Set<PromoVisualKind>(['star-box-3d', 'none']);
@@ -43,7 +44,7 @@ function parseAction(raw: unknown): PromoAction | null {
   if (raw.kind === 'star-box' || raw.kind === 'star-buy') {
     return { kind: raw.kind };
   }
-  if (raw.kind === 'route' && typeof raw.route === 'string' && raw.route.startsWith('/')) {
+  if (raw.kind === 'route' && typeof raw.route === 'string' && SAFE_ROUTE.test(raw.route)) {
     return { kind: 'route', route: raw.route };
   }
   return null;
