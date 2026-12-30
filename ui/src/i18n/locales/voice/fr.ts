@@ -86,6 +86,7 @@ export const voiceFr = {
   vxToolSleepTimer: 'Minuterie',
   vxToolEffect: 'Effet',
   vxToolSoundWindow: 'Fenêtre du son',
+  vxToolRefreshStation: 'Actualiser la station',
   vxToolPlayStation: 'Station Wave',
   vxToolPlayerButtons: 'Boutons du lecteur',
   vxToolPlayerButton: 'Bouton du lecteur',

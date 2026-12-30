@@ -187,6 +187,8 @@ export const en = {
   homeExpand: 'Expand',
   homeCoverOpacity: 'Cover on Home',
   homeRefresh: 'Refresh',
+  homeRefreshError: 'Could not refresh recommendations',
+  homeStationEmpty: 'No tracks in this station yet',
   homeAllGenres: 'All genres',
   homeGenres: 'Genres',
   homeAllLanguages: 'All languages',

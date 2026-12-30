@@ -91,6 +91,7 @@ const TOOL_KEYS: Record<VoiceToolName, MessageKey> = {
   player_buttons: 'vxToolPlayerButtons',
   player_button: 'vxToolPlayerButton',
   play_station: 'vxToolPlayStation',
+  refresh_station: 'vxToolRefreshStation',
   dislike: 'vxToolDislike',
   superlike: 'vxToolSuperlike',
   together: 'vxToolTogether',

@@ -6,7 +6,6 @@ import {
   AudioLinesIcon,
   Chip,
   HeartIcon,
-  RefreshIcon,
   SlidersIcon,
   WaveGenreFilter,
   WaveHideListenedToggle,
@@ -16,7 +15,6 @@ import './WaveSettings.css';
 
 export const WaveSettings = memo(function WaveSettings() {
   const t = useT();
-  const fetching = useSlice('ui.home_wave', (w) => w?.fetching ?? false);
   const hideLiked = useSlice('settings.core', (s) => s?.soundwave_hide_liked ?? false);
 
   const openVibe = useCallback(() => {
@@ -31,16 +29,6 @@ export const WaveSettings = memo(function WaveSettings() {
           <SlidersIcon size={13} />
         </span>
         <span className="ws-title">{t('homeWaveSettings')}</span>
-        <button
-          type="button"
-          disabled={fetching}
-          title={t('homeRefresh')}
-          aria-label={t('homeRefresh')}
-          onClick={() => void rpc('ui.home_refresh_wave').catch(() => {})}
-          className={fetching ? 'ws-round ws-round--btn is-spin' : 'ws-round ws-round--btn'}
-        >
-          <RefreshIcon size={12} />
-        </button>
       </div>
       <div className="ws-chips">
         <WaveHideListenedToggle />

@@ -187,6 +187,8 @@ export const ar = {
   homeExpand: 'توسيع',
   homeCoverOpacity: 'الغلاف في الرئيسية',
   homeRefresh: 'تحديث',
+  homeRefreshError: 'تعذر تحديث التوصيات',
+  homeStationEmpty: 'لا توجد مقاطع في هذه المحطة بعد',
   homeAllGenres: 'كل الأنواع',
   homeGenres: 'الأنواع',
   homeAllLanguages: 'كل اللغات',

@@ -189,6 +189,8 @@ export const pt: Messages = {
   homeExpand: 'Expandir',
   homeCoverOpacity: 'Capa no Início',
   homeRefresh: 'Atualizar',
+  homeRefreshError: 'Não foi possível atualizar as recomendações',
+  homeStationEmpty: 'Ainda não há faixas nesta estação',
   homeAllGenres: 'Todos os gêneros',
   homeGenres: 'Gêneros',
   homeAllLanguages: 'Todos os idiomas',

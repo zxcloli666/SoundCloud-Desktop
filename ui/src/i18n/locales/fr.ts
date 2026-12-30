@@ -189,6 +189,8 @@ export const fr: Messages = {
   homeExpand: 'Développer',
   homeCoverOpacity: 'Pochette sur l’accueil',
   homeRefresh: 'Actualiser',
+  homeRefreshError: "Impossible d'actualiser les recommandations",
+  homeStationEmpty: 'Aucun titre dans cette station pour le moment',
   homeAllGenres: 'Tous les genres',
   homeGenres: 'Genres',
   homeAllLanguages: 'Toutes les langues',

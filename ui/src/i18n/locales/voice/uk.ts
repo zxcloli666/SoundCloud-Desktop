@@ -88,6 +88,7 @@ export const voiceUk: Record<keyof typeof voiceEn, string> = {
   vxToolSleepTimer: 'Таймер сну',
   vxToolEffect: 'Ефект',
   vxToolSoundWindow: 'Вікно звуку',
+  vxToolRefreshStation: 'Оновити станцію',
   vxToolPlayStation: 'Станція хвилі',
   vxToolPlayerButtons: 'Кнопки плеєра',
   vxToolPlayerButton: 'Кнопка плеєра',

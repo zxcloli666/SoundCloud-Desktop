@@ -86,6 +86,7 @@ export const voiceTr = {
   vxToolSleepTimer: 'Uyku zamanlayıcı',
   vxToolEffect: 'Efekt',
   vxToolSoundWindow: 'Ses penceresi',
+  vxToolRefreshStation: 'İstasyonu yenile',
   vxToolPlayStation: 'Dalga istasyonu',
   vxToolPlayerButtons: 'Oynatıcı düğmeleri',
   vxToolPlayerButton: 'Oynatıcı düğmesi',

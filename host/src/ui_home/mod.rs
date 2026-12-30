@@ -140,6 +140,7 @@ pub fn register(app: &mut Builder) -> HomeSlices {
     app.method("ui.home_play_shelf", play::play_shelf);
     app.method("ui.home_queue_releases", play::queue_releases);
     app.method("ui.home_refresh_wave", play::refresh_wave);
+    app.method("ui.home_refresh_station", play::refresh_station);
     app.method("ui.home_refresh_shelf", play::refresh_shelf);
     app.method("ui.home_more_shelf", play::more_shelf);
     app.method("ui.home_refresh_activity", activity::refresh_activity);

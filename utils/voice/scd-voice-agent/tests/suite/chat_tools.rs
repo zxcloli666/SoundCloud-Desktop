@@ -14,7 +14,7 @@ use voice_chat::{
     bytes_of,
 };
 
-const EXPECTED_TOOLS: [&str; 59] = [
+const EXPECTED_TOOLS: [&str; 60] = [
     "pause",
     "resume",
     "next",
@@ -56,6 +56,7 @@ const EXPECTED_TOOLS: [&str; 59] = [
     "player_buttons",
     "player_button",
     "play_station",
+    "refresh_station",
     "dislike",
     "superlike",
     "together",
@@ -119,7 +120,7 @@ fn registry_has_stable_unique_4b_tools_with_valid_schemas_and_64_cap() {
     let registry = Registry::standard();
     let specs = registry.specs();
     assert_eq!(registry.names(), EXPECTED_TOOLS);
-    assert_eq!(specs.len(), 59);
+    assert_eq!(specs.len(), EXPECTED_TOOLS.len());
     assert!(specs.len() <= TOOLS_MAX);
     let unique: HashSet<&str> = registry.names().into_iter().collect();
     assert_eq!(unique.len(), specs.len());
@@ -149,7 +150,7 @@ fn registry_has_stable_unique_4b_tools_with_valid_schemas_and_64_cap() {
             assert!(spec.args.properties.contains_key(req), "{}", spec.name);
         }
     }
-    assert_eq!(all_tool_targets().len(), 63);
+    assert_eq!(all_tool_targets().len(), 64);
 
     let names: Vec<&'static str> = (0..70)
         .map(|n| -> &'static str { Box::leak(format!("t_{n}").into_boxed_str()) })
@@ -281,4 +282,24 @@ async fn recognize_track_tool_handles_match_no_match_and_error() {
     let bad = rig.run("recognize_track", serde_json::json!({ "source": "tape" }));
     assert!(!bad.mark.ok);
     assert_eq!(bad.result["reason"], "bad_args:source");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn refresh_station_uses_only_the_requested_home_station() {
+    let rig = AppRig::start(None);
+    rig.clear_calls();
+    let request = serde_json::json!({"station":"wave"});
+    rig.on("ui.home_refresh_station", |_, _, _| Ok(Value::Bool(true)));
+    let result = rig.run("refresh_station", request.clone());
+    assert_eq!(result.result, serde_json::json!({"ok":true}));
+    assert_eq!(
+        rig.calls(),
+        vec![("ui.home_refresh_station".to_owned(), request)]
+    );
+    let rejected = rig.run("refresh_station", serde_json::json!({"station":"unknown"}));
+    assert_eq!(rejected.result["reason"], "bad_args:station");
+    assert_eq!(rig.calls().len(), 1);
+    rig.on("ui.home_refresh_station", |_, _, _| Ok(Value::Bool(false)));
+    let busy = rig.run("refresh_station", serde_json::json!({"station":"wave"}));
+    assert_eq!(busy.result["reason"], "unavailable");
 }
