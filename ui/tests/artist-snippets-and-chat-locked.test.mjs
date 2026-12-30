@@ -15,7 +15,7 @@ after(async () => {
 });
 
 test('all 10 locales define chat missing-key and artist snippet strings', async () => {
-  const langs = ['en', 'ru', 'es', 'fr', 'pt', 'tr', 'ko', 'uk', 'de', 'ar'];
+  const langs = ['en', 'ru', 'es', 'fr', 'pt', 'tr', 'ko', 'uk', 'de', 'ar', 'zh'];
   for (const lang of langs) {
     const shellMod = await vite.ssrLoadModule(`/src/i18n/locales/chat/shell/${lang}.ts`);
     const threadMod = await vite.ssrLoadModule(`/src/i18n/locales/chat/thread/${lang}.ts`);

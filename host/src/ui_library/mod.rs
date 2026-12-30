@@ -19,20 +19,22 @@ use tokio::task::AbortHandle;
 use crate::ui_gate::{Batch, run_projection};
 
 pub use self::args::{
-    LibraryFilterArgs, LibraryGenreArgs, LibraryMountArgs, LibraryMountMode, LibraryOrderSection,
-    LibraryPlayAllArgs, LibraryPlayAllSource, LibraryPlayPlaylistArgs, LibraryPlaySource,
-    LibraryPlayTrackArgs, LibraryRefreshArgs, LibraryRefreshScope, LibraryReleasesFilterArgs,
-    LibraryReorderArgs, LibraryResetOrderArgs, LibrarySectionArgs, LibraryStatsPeriodArgs,
+    LibraryExportLikesArgs, LibraryFilterArgs, LibraryGenreArgs, LibraryGenresArgs,
+    LibraryMountArgs, LibraryMountMode, LibraryOrderSection, LibraryPlayAllArgs,
+    LibraryPlayAllSource, LibraryPlayPlaylistArgs, LibraryPlaySource, LibraryPlayTrackArgs,
+    LibraryRefreshArgs, LibraryRefreshScope, LibraryReleasesFilterArgs, LibraryReorderArgs,
+    LibraryResetOrderArgs, LibrarySectionArgs, LibraryStatsPeriodArgs,
 };
 use self::controller::LibraryController;
 pub use self::controller::LibrarySlices;
 use self::layout::build_layout_view;
 pub use self::releases::{LibraryReleaseItem, LibraryReleasesView, UI_LIBRARY_RELEASES_KEY};
 pub use self::types::{
-    LibraryCollectionView, LibraryFreshView, LibraryHistoryItem, LibraryHubBlock, LibraryHubView,
-    LibraryLayoutView, LibraryLocalItem, LibraryNoticeKind, LibraryPlaylistItem, LibrarySection,
-    LibrarySoundprint, LibraryStatsTeaser, LibrarySyncNotice, LibraryTrackItem, LibraryUserItem,
-    LibraryWaitRail, UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY, UI_LIBRARY_LAYOUT_KEY,
+    GenreCountItem, LibraryCollectionView, LibraryFreshView, LibraryHistoryItem, LibraryHubBlock,
+    LibraryHubView, LibraryLayoutView, LibraryLocalItem, LibraryNoticeKind, LibraryPlaylistItem,
+    LibrarySection, LibrarySoundprint, LibraryStatsTeaser, LibrarySyncNotice, LibraryTrackItem,
+    LibraryUserItem, LibraryWaitRail, UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY,
+    UI_LIBRARY_LAYOUT_KEY,
 };
 use self::watch::{is_collection_key, is_hub_key, is_layout_key, is_releases_key};
 
@@ -49,6 +51,8 @@ pub fn register(app: &mut Builder) -> LibrarySlices {
     app.method("ui.library_mount", library_mount);
     app.method("ui.library_set_genre", library_set_genre);
     app.method("ui.library_set_filter", library_set_filter);
+    app.method("ui.library_set_genres", library_set_genres);
+    app.method("ui.library_export_likes", actions::export_likes);
     app.method("ui.library_set_stats_period", library_set_stats_period);
     app.method(
         "ui.library_set_releases_filter",
@@ -150,6 +154,15 @@ async fn library_set_filter(app: App, args: LibraryFilterArgs) -> Result<(), Rpc
     let controller = app.state::<LibraryController>().clone();
     let library = app.state::<Library>().clone();
     controller.set_filter(args.query);
+    controller.pump_filter_pages(app.store(), &library);
+    controller.push_collection(app.store(), &library);
+    Ok(())
+}
+
+async fn library_set_genres(app: App, args: LibraryGenresArgs) -> Result<(), RpcError> {
+    let controller = app.state::<LibraryController>().clone();
+    let library = app.state::<Library>().clone();
+    controller.set_genres(args.genres);
     controller.pump_filter_pages(app.store(), &library);
     controller.push_collection(app.store(), &library);
     Ok(())

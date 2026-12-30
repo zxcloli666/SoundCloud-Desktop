@@ -40,6 +40,7 @@ struct State {
     primary_view: ArtistTracksViewMode,
     featured_view: ArtistTracksViewMode,
     opened: HashSet<ListKey>,
+    checked: HashSet<String>,
     hover_task: Option<AbortHandle>,
     slices: Option<ArtistSlices>,
 }
@@ -55,6 +56,7 @@ impl Default for State {
             primary_view: ArtistTracksViewMode::List,
             featured_view: ArtistTracksViewMode::List,
             opened: HashSet::new(),
+            checked: HashSet::new(),
             hover_task: None,
             slices: None,
         }
@@ -101,6 +103,7 @@ impl ArtistController {
         g.snippets_sort = TracksSort::Popular;
         g.primary_view = ArtistTracksViewMode::List;
         g.featured_view = ArtistTracksViewMode::List;
+        g.checked.clear();
         if let Some(t) = g.hover_task.take() {
             t.abort();
         }
@@ -188,18 +191,29 @@ impl ArtistController {
         }
         sync_opened(&mut g, library, desired);
 
+        let artist_list = read_list(store, &ListKey::Artist { id: id.clone() });
+        let artist = read_artist(&artist_list);
+        let hero_view = dirty.hero.then(|| build_hero(store, &id, &artist_list));
+        if let Some(urn) = hero_view
+            .as_ref()
+            .and_then(|h| h.primary_sc_user_urn.as_ref())
+            && g.checked.insert(urn.clone())
+        {
+            let lib = library.clone();
+            let check_urn = urn.clone();
+            app.runtime().spawn(async move {
+                lib.check(&check_urn).await;
+            });
+        }
         let Some(s) = g.slices.as_ref() else {
             return;
         };
-
-        let artist_list = read_list(store, &ListKey::Artist { id: id.clone() });
-        let artist = read_artist(&artist_list);
         let covers_count = read_list(store, &ListKey::ArtistCovers { id: id.clone() })
             .items
             .len();
 
-        if dirty.hero {
-            set_if_changed(&s.hero, build_hero(store, &id, &artist_list));
+        if let Some(hv) = hero_view {
+            set_if_changed(&s.hero, hv);
         }
         if dirty.tabs {
             set_if_changed(

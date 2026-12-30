@@ -71,11 +71,12 @@ pub async fn play_track(app: App, args: LibraryPlayTrackArgs) -> Result<bool, Rp
             .is_ok(),
         LibraryPlaySource::Likes => {
             let filter = controller.filter();
+            let genres = controller.genres();
             library
-                .play_filtered(
+                .play_filtered_genres(
                     &ListKey::Likes,
                     non_empty(&filter),
-                    None,
+                    &genres,
                     Some(&args.urn),
                     false,
                 )
@@ -83,11 +84,12 @@ pub async fn play_track(app: App, args: LibraryPlayTrackArgs) -> Result<bool, Rp
         }
         LibraryPlaySource::Superlikes => {
             let filter = controller.filter();
+            let genres = controller.genres();
             library
-                .play_filtered(
+                .play_filtered_genres(
                     &ListKey::Superlikes,
                     non_empty(&filter),
-                    None,
+                    &genres,
                     Some(&args.urn),
                     false,
                 )

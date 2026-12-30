@@ -10,7 +10,6 @@ import { TogetherButton } from '../together/TogetherButton';
 import { IconButton, LyricsIcon, QueueIcon, Slider } from '../ui';
 import { VoiceMicButton } from '../voice/VoiceMicButton';
 
-const VOLUME_MAX = 150;
 const VOLUME_SNAPS = [50, 100] as const;
 
 function readVolume(): number {
@@ -51,6 +50,8 @@ function DynamicVolumeSvg() {
 
 export const PlayerVolume = memo(function PlayerVolume() {
   const t = useT();
+  const volumeBoost200 = useSlice('settings.desktop', (s) => s?.volume_boost_200 ?? false);
+  const volumeMax = volumeBoost200 ? 200 : 150;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const muteRef = useRef<HTMLButtonElement>(null);
   const labelInlineRef = useRef<HTMLSpanElement | null>(null);
@@ -113,7 +114,7 @@ export const PlayerVolume = memo(function PlayerVolume() {
               readValue={readVolume}
               subscribeValue={subscribeVolume}
               min={0}
-              max={VOLUME_MAX}
+              max={volumeMax}
               snapPoints={VOLUME_SNAPS}
               warnAbove={100}
               ariaLabel={t('volume')}
@@ -135,7 +136,7 @@ export const PlayerVolume = memo(function PlayerVolume() {
           readValue={readVolume}
           subscribeValue={subscribeVolume}
           min={0}
-          max={VOLUME_MAX}
+          max={volumeMax}
           snapPoints={VOLUME_SNAPS}
           warnAbove={100}
           ariaLabel={t('volume')}

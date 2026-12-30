@@ -10,7 +10,7 @@ use super::args::{
     ArtistHoverArgs, ArtistMountArgs, ArtistPlayTrackArgs, ArtistPlayWaveItemArgs, ArtistRetryArgs,
     ArtistRetryScope, ArtistSortArgs, ArtistTabArgs, ArtistViewArgs,
 };
-use super::build_hero::read_artist;
+use super::build_hero::{read_artist, sc_user_urn};
 use super::build_tabs::is_on_artist_wave;
 use super::controller::ArtistController;
 use super::types::{ArtistTabId, ArtistTracksViewMode};
@@ -339,6 +339,34 @@ pub async fn toggle_block(app: App, _: ()) -> Result<bool, RpcError> {
         push_toast(&app, ToastTone::Bad, "people.block_failed", None);
     }
     Ok(ok)
+}
+
+pub async fn toggle_follow(app: App, _: ()) -> Result<bool, RpcError> {
+    let Some(id) = app.state::<ArtistController>().current_id() else {
+        return Ok(false);
+    };
+    let artist_list = read_list(app.store(), &ListKey::Artist { id });
+    let Some(artist) = read_artist(&artist_list) else {
+        return Ok(false);
+    };
+    let primary = artist
+        .sc_accounts
+        .iter()
+        .filter(|a| !a.sc_user_id.trim().is_empty())
+        .find(|a| a.verified || a.role.eq_ignore_ascii_case("primary"))
+        .or_else(|| {
+            artist
+                .sc_accounts
+                .iter()
+                .find(|a| !a.sc_user_id.trim().is_empty())
+        });
+    let Some(account) = primary else {
+        return Ok(false);
+    };
+    let urn = sc_user_urn(&account.sc_user_id);
+    let library = app.state::<Library>();
+    let next = !library.reaction(&urn).followed;
+    Ok(library.follow(&urn, next).await)
 }
 
 pub async fn hover(app: App, args: ArtistHoverArgs) -> Result<(), RpcError> {

@@ -35,6 +35,7 @@ pub struct RuntimeOverrides {
     pub on_top_available: bool,
     pub on_top_unavailable_reason: Option<String>,
     pub show_remaining: bool,
+    pub up_next_offset: usize,
     pub waveform_urn: Option<String>,
     pub waveform_bars: Vec<f32>,
 }
@@ -69,6 +70,7 @@ pub fn is_miniplayer_slice_key(key: &str) -> bool {
             | "themes.font"
             | "themes.active"
             | "themes.mini_player"
+            | "miniplayer.lyric"
     ) || key.starts_with("track:")
         || key.starts_with("local_track:")
         || key.starts_with("reaction:")
@@ -109,6 +111,26 @@ impl MiniPlayerModel {
             .as_ref()
             .and_then(|s| s.value.get("mini_player_solid")?.as_bool())
             .unwrap_or(false);
+        let hide_click_through_border = desktop
+            .as_ref()
+            .and_then(|s| s.value.get("hide_click_through_border")?.as_bool())
+            .unwrap_or(false);
+        let volume_boost_200 = desktop
+            .as_ref()
+            .and_then(|s| s.value.get("volume_boost_200")?.as_bool())
+            .unwrap_or(false);
+        let karaoke_enabled = desktop
+            .as_ref()
+            .and_then(|s| s.value.get("mini_player_karaoke")?.as_bool())
+            .unwrap_or(false);
+        let lyric_line = karaoke_enabled
+            .then(|| {
+                store.get("miniplayer.lyric").and_then(|s| {
+                    let trimmed = s.value.as_str()?.trim();
+                    (!trimmed.is_empty()).then(|| trimmed.to_owned())
+                })
+            })
+            .flatten();
         let click_through_hotkey = desktop
             .as_ref()
             .and_then(|s| {
@@ -129,11 +151,12 @@ impl MiniPlayerModel {
             .map(parse_perf_mode)
             .unwrap_or(PerfMode::Beauty);
 
-        let (shuffle, repeat, up_next) = read_queue(store);
+        let (shuffle, repeat, up_next, up_next_count) = read_queue(store, rt.up_next_offset);
+        let max_vol = if volume_boost_200 { 200 } else { 150 };
         let volume = store
             .get("player.now")
             .and_then(|s| s.value.get("volume")?.as_u64())
-            .map(|v| v.min(100) as u8)
+            .map(|v| v.min(max_vol) as u8)
             .unwrap_or(100);
         let track = if logged_in {
             read_track(store, lang, now_ms, rt)
@@ -161,6 +184,7 @@ impl MiniPlayerModel {
             game_look,
             game_animations,
             click_through: rt.click_through && mode == MiniPlayerMode::Game,
+            hide_click_through_border,
             click_through_hotkey,
             on_top_available: rt.on_top_available,
             on_top_unavailable_reason: rt.on_top_unavailable_reason.clone(),
@@ -168,8 +192,12 @@ impl MiniPlayerModel {
             shuffle,
             repeat,
             volume,
+            volume_boost_200,
+            karaoke_enabled,
+            lyric_line,
             track,
             up_next,
+            up_next_count,
             aura_color,
             aura_secondary,
             opacity,

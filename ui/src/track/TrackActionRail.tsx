@@ -1,25 +1,27 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ShareButton } from '../chat/share/ShareButton';
 import { rpc, useSlice } from '../core';
-import type { TrackHeroView } from '../core/gen/rpc';
+import type { ExportEffects, TrackHeroView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import {
   CheckIcon,
   DownloadIcon,
+  ExportPopover,
   formatCount,
   GlobeIcon,
   HardDriveIcon,
   HeartIcon,
   LinkIcon,
-  ListPlusIcon,
   ListStartIcon,
   LockIcon,
   LyricsIcon,
   PauseIcon,
   PencilIcon,
   PlayIcon,
+  PlaylistAddIcon,
   SparklesIcon,
   TrashIcon,
+  useCurrentExportEffects,
 } from '../ui';
 import { MomentReactionButton } from './MomentReactionButton';
 import './TrackActionRail.css';
@@ -101,6 +103,13 @@ const TrackSaveButtons = memo(function TrackSaveButtons({ urn }: { urn: string }
   const t = useT();
   const inPlaylist = useSlice('ui.track_like', (v) => v?.in_playlist ?? false);
   const savedOffline = useSlice('ui.track_like', (v) => v?.saved_offline ?? false);
+  const currentEffects = useCurrentExportEffects();
+  const [downloadOpen, setDownloadOpen] = useState(false);
+  const downloadRef = useRef<HTMLButtonElement | null>(null);
+
+  const onDownload = useCallback((_format: 'm4a' | 'mp3', effects?: ExportEffects) => {
+    void rpc('ui.track_save', effects ? { effects } : null).catch(() => {});
+  }, []);
 
   return (
     <>
@@ -111,7 +120,7 @@ const TrackSaveButtons = memo(function TrackSaveButtons({ urn }: { urn: string }
         onClick={() => void rpc('ui.open_playlist_picker', { urn }).catch(() => {})}
         className={inPlaylist ? 'tr-rail-btn is-active' : 'tr-rail-btn'}
       >
-        <ListPlusIcon size={15} />
+        <PlaylistAddIcon size={15} />
       </button>
       <ShareButton kind="track" urn={urn} compact className="tr-rail-btn" />
       <button
@@ -133,14 +142,29 @@ const TrackSaveButtons = memo(function TrackSaveButtons({ urn }: { urn: string }
         <HardDriveIcon size={15} />
       </button>
       <button
+        ref={downloadRef}
         type="button"
         title={t('trDownload')}
         aria-label={t('trDownload')}
-        onClick={() => void rpc('ui.track_download').catch(() => {})}
+        onClick={() => {
+          if (currentEffects) {
+            setDownloadOpen((v) => !v);
+          } else {
+            void rpc('ui.track_download', {}).catch(() => {});
+          }
+        }}
         className="tr-rail-btn"
       >
         <DownloadIcon size={15} />
       </button>
+      <ExportPopover
+        open={downloadOpen}
+        anchorRef={downloadRef}
+        title={t('trDownload')}
+        showFormat={false}
+        onClose={() => setDownloadOpen(false)}
+        onExport={onDownload}
+      />
     </>
   );
 });

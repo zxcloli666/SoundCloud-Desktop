@@ -3,24 +3,35 @@ use sc_library::{Library, ListKey, Stats, StatsPeriod};
 use sc_settings::{Settings, TrackSort};
 
 use super::display::{
-    read_history_items, read_playlist_item, read_track_item, read_user_item, split_playlist_items,
+    read_history_items, read_liked_catalog_albums, read_playlist_item, read_track_item,
+    read_user_item, split_playlist_items,
 };
 use super::layout::{AuthSnap, CountsSnap, read_list, read_slice, utc_offset_minutes};
-use super::types::{LibraryCollectionView, LibraryLayoutView, LibrarySection};
+use super::types::{GenreCountItem, LibraryCollectionView, LibraryLayoutView, LibrarySection};
+
+pub struct CollectionFilter<'a> {
+    pub query: &'a str,
+    pub genres: &'a [String],
+}
 
 pub fn build_collection_view(
     store: &Store,
     library: &Library,
     layout: &LibraryLayoutView,
     section: LibrarySection,
-    filter: &str,
+    filter: CollectionFilter<'_>,
     stats_period: StatsPeriod,
     prev_stats: Option<&Stats>,
 ) -> LibraryCollectionView {
+    let CollectionFilter {
+        query: filter,
+        genres,
+    } = filter;
     let auth = read_slice::<AuthSnap>(store, sc_auth::SLICE_KEY);
     let core_settings = read_slice::<Settings>(store, sc_settings::SLICE_KEY);
     let counts = read_slice::<CountsSnap>(store, sc_library::COUNTS_KEY);
     let trimmed = filter.trim();
+    let filtering = !trimmed.is_empty() || !genres.is_empty();
 
     let sel_id = match section {
         LibrarySection::Likes => "library:likes",
@@ -33,6 +44,8 @@ pub fn build_collection_view(
         section,
         selection_key: Some(crate::ui_selection::selection_slice_key(sel_id)),
         filter: filter.to_owned(),
+        genres: genres.to_vec(),
+        available_genres: Vec::new(),
         sort: if section == LibrarySection::Likes {
             core_settings.likes_sort
         } else {
@@ -47,15 +60,20 @@ pub fn build_collection_view(
     match section {
         LibrarySection::Likes => {
             let list = read_list(store, &ListKey::Likes);
-            let urns = if trimmed.is_empty() {
+            view.available_genres = library
+                .list_genres(&ListKey::Likes)
+                .into_iter()
+                .map(|(name, count)| GenreCountItem { name, count })
+                .collect();
+            let urns = if !filtering {
                 list.items.clone()
             } else {
-                library.filter(&ListKey::Likes, trimmed)
+                library.filter_genres(&ListKey::Likes, trimmed, genres)
             };
             view.loading = list.loading && list.items.is_empty();
             view.fetching_more = list.loading_more;
             view.more = list.more;
-            view.orderable = layout.online && trimmed.is_empty() && view.sort == TrackSort::Default;
+            view.orderable = layout.online && !filtering && view.sort == TrackSort::Default;
             view.total = auth
                 .user
                 .as_ref()
@@ -70,15 +88,20 @@ pub fn build_collection_view(
         }
         LibrarySection::Superlikes => {
             let list = read_list(store, &ListKey::Superlikes);
-            let urns = if trimmed.is_empty() {
+            view.available_genres = library
+                .list_genres(&ListKey::Superlikes)
+                .into_iter()
+                .map(|(name, count)| GenreCountItem { name, count })
+                .collect();
+            let urns = if !filtering {
                 list.items.clone()
             } else {
-                library.filter(&ListKey::Superlikes, trimmed)
+                library.filter_genres(&ListKey::Superlikes, trimmed, genres)
             };
             view.loading = list.loading && list.items.is_empty();
             view.fetching_more = list.loading_more;
             view.more = list.more;
-            view.orderable = layout.online && trimmed.is_empty();
+            view.orderable = layout.online && !filtering;
             view.total = Some(
                 counts
                     .superlikes
@@ -94,10 +117,15 @@ pub fn build_collection_view(
         }
         LibrarySection::Dislikes => {
             let list = read_list(store, &ListKey::Dislikes);
-            let urns = if trimmed.is_empty() {
+            view.available_genres = library
+                .list_genres(&ListKey::Dislikes)
+                .into_iter()
+                .map(|(name, count)| GenreCountItem { name, count })
+                .collect();
+            let urns = if !filtering {
                 list.items.clone()
             } else {
-                library.filter(&ListKey::Dislikes, trimmed)
+                library.filter_genres(&ListKey::Dislikes, trimmed, genres)
             };
             view.loading = list.loading && list.items.is_empty();
             view.fetching_more = list.loading_more;
@@ -126,7 +154,8 @@ pub fn build_collection_view(
                 .iter()
                 .filter_map(|urn| read_playlist_item(store, urn))
                 .collect();
-            let (sets, releases) = split_playlist_items(store, &liked_urns);
+            let (sets, mut releases) = split_playlist_items(store, &liked_urns);
+            releases.extend(read_liked_catalog_albums(store, library, trimmed));
             view.liked_playlists = sets;
             view.liked_albums = releases;
             view.loading = (mine.loading && mine.items.is_empty())

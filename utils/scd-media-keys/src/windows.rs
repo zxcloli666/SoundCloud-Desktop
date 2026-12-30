@@ -165,7 +165,15 @@ fn worker(rx: mpsc::Receiver<Command>, events_tx: UnboundedSender<MediaKeyEvent>
 }
 
 fn apply_metadata(controls: &mut MediaControls, meta: &TrackMetadata) {
-    if let Err(error) = controls.set_metadata(to_souvlaki_metadata(meta, true)) {
+    let mut safe = meta.clone();
+    if safe
+        .cover_url
+        .as_deref()
+        .is_some_and(|u| u.starts_with("http://") || u.starts_with("https://"))
+    {
+        safe.cover_url = None;
+    }
+    if let Err(error) = controls.set_metadata(to_souvlaki_metadata(&safe, true)) {
         tracing::warn!(%error, "windows smtc metadata update failed");
     }
 }

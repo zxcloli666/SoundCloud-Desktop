@@ -517,13 +517,14 @@ fn initial_window_visible(starts_hidden: bool, is_linux: bool) -> bool {
 }
 
 #[cfg(windows)]
-fn attach_windows_integrations(window: &Window, host: &Host) {
+fn attach_windows_integrations(window: &Window, host: &Arc<Host>) {
     let hwnd = window.hwnd();
     if hwnd != 0 {
         host.attach_taskbar(hwnd);
         host.attach_window_icon(hwnd);
         host.attach_badge(hwnd);
         host.attach_media_keys(hwnd);
+        crate::taskbar_windows::attach(hwnd, host);
     }
 }
 

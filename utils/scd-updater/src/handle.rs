@@ -14,6 +14,7 @@ use tokio::sync::watch;
 use tokio::task::AbortHandle;
 use tokio::time::MissedTickBehavior;
 
+use crate::config::SkipCallback;
 use crate::install::{Launch, Runner};
 use crate::status::{UpdatePhase, UpdaterStatus};
 
@@ -30,6 +31,7 @@ pub(crate) struct Pending {
 pub(crate) struct State {
     pub update: Option<Pending>,
     pub dismissed: Option<String>,
+    pub skipped: Option<String>,
     pub cancel: Option<watch::Sender<bool>>,
     pub launch: Option<Launch>,
     pub ticker: Option<AbortHandle>,
@@ -53,6 +55,7 @@ pub(crate) struct Inner {
     pub args: Vec<String>,
     pub parts: PathBuf,
     pub runner: Arc<dyn Runner>,
+    pub on_skip: Option<SkipCallback>,
     pub ids: AtomicU32,
     pub state: Mutex<State>,
     pub ready: watch::Sender<bool>,
@@ -95,6 +98,34 @@ impl UpdaterHandle {
                 .map(|release| release.version.clone());
             status.prompt = false;
         });
+        self.inner.slice.get()
+    }
+
+    pub fn skip_version(&self, version: Option<String>) -> UpdaterStatus {
+        let target = {
+            let mut state = self.state();
+            let mut chosen = version
+                .map(|v| v.trim().to_owned())
+                .filter(|v| !v.is_empty());
+            self.inner.slice.update(|status| {
+                if chosen.is_none() {
+                    chosen = status
+                        .release
+                        .as_ref()
+                        .map(|release| release.version.clone());
+                }
+                state.skipped = chosen.clone();
+                if chosen.is_some() {
+                    state.dismissed = chosen.clone();
+                }
+                status.skipped_version = chosen.clone();
+                status.prompt = false;
+            });
+            chosen
+        };
+        if let Some(callback) = &self.inner.on_skip {
+            callback(target);
+        }
         self.inner.slice.get()
     }
 

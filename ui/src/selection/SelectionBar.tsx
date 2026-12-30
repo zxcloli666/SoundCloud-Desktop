@@ -1,9 +1,18 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { rpc, useSlice } from '../core';
+import type { ExportEffects, ExportFormat } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
-import { CloseIcon, ListEndIcon, ListStartIcon, ShuffleIcon } from '../ui';
+import {
+  CloseIcon,
+  ExportPopover,
+  FolderInputIcon,
+  ListEndIcon,
+  ListStartIcon,
+  PlaylistAddIcon,
+  ShuffleIcon,
+} from '../ui';
 import './SelectionBar.css';
 
 function portalRoot(): HTMLElement {
@@ -15,6 +24,10 @@ const SelectionBarInner = memo(function SelectionBarInner() {
   const count = useSlice('ui.selection', (s) => s?.count ?? 0);
   const canShuffle = useSlice('ui.selection', (s) => s?.can_shuffle ?? false);
   const canQueue = useSlice('ui.selection', (s) => s?.can_queue ?? false);
+  const canAddPlaylist = useSlice('ui.selection', (s) => s?.can_add_playlist ?? false);
+  const canExport = useSlice('ui.selection', (s) => s?.can_export ?? false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const exportBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const onShuffle = useCallback(() => {
     void rpc('ui.selection_shuffle').catch(() => {});
@@ -28,7 +41,23 @@ const SelectionBarInner = memo(function SelectionBarInner() {
     void rpc('ui.selection_queue_end').catch(() => {});
   }, []);
 
+  const onAddToPlaylist = useCallback(() => {
+    void rpc('ui.selection_open_picker').catch(() => {});
+  }, []);
+
+  const onExport = useCallback(
+    (format: ExportFormat, effects?: ExportEffects) => {
+      void rpc('ui.selection_export', {
+        format,
+        effects,
+        dialog: { title: t('savePickFolder') },
+      }).catch(() => {});
+    },
+    [t],
+  );
+
   const onClear = useCallback(() => {
+    setExportOpen(false);
     void rpc('ui.selection_clear').catch(() => {});
   }, []);
 
@@ -76,6 +105,43 @@ const SelectionBarInner = memo(function SelectionBarInner() {
             >
               <ListEndIcon size={15} />
             </button>
+          </>
+        )}
+
+        {canAddPlaylist && (
+          <button
+            type="button"
+            className="sel-bar__btn"
+            data-ui="selection-playlist"
+            title={t('addToPlaylist')}
+            aria-label={t('addToPlaylist')}
+            onClick={onAddToPlaylist}
+          >
+            <PlaylistAddIcon size={15} />
+            <span>{t('addToPlaylist')}</span>
+          </button>
+        )}
+
+        {canExport && (
+          <>
+            <button
+              ref={exportBtnRef}
+              type="button"
+              className="sel-bar__btn"
+              data-ui="selection-export"
+              title={t('saveExportTitle')}
+              aria-label={t('saveExportTitle')}
+              onClick={() => setExportOpen((v) => !v)}
+            >
+              <FolderInputIcon size={15} />
+            </button>
+            <ExportPopover
+              open={exportOpen}
+              anchorRef={exportBtnRef}
+              title={t('selExportTitle', { count })}
+              onClose={() => setExportOpen(false)}
+              onExport={onExport}
+            />
           </>
         )}
 

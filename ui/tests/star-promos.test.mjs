@@ -25,12 +25,12 @@ after(async () => {
   await vite.close();
 });
 
-test('all 10 star core locales define promo keys with matching placeholders and zero dashes', async () => {
+test('all 11 star core locales define promo keys with matching placeholders and zero dashes', async () => {
   const dir = uiPath('src/i18n/locales/star/core');
   const files = readdirSync(dir)
     .filter((name) => name.endsWith('.ts'))
     .sort();
-  assert.equal(files.length, 10);
+  assert.equal(files.length, 11);
 
   const enMod = await vite.ssrLoadModule('/src/i18n/locales/star/core/en.ts');
   const enObj = enMod.starCoreEn;

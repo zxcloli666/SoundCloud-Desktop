@@ -168,6 +168,13 @@ export const CoverColorsCard = memo(function CoverColorsCard() {
 export const PlayerSeekStyleCard = memo(function PlayerSeekStyleCard() {
   const t = useT();
   const seekStyle = useSlice('settings.desktop', (s) => s?.player_seek_style ?? 'waveform');
+  const showStars = useSlice('settings.desktop', (s) => s?.show_stars_background ?? true);
+  const hideSides = useSlice('settings.desktop', (s) => s?.hide_flowdeck_sides ?? false);
+  const queuePinned = useSlice('settings.desktop', (s) => s?.queue_panel_pinned ?? false);
+  const searchTileLabels = useSlice(
+    'settings.desktop',
+    (s) => s?.search_tiles_always_show_labels ?? true,
+  );
 
   return (
     <SettingsCard
@@ -186,6 +193,45 @@ export const PlayerSeekStyleCard = memo(function PlayerSeekStyleCard() {
           }
         />
       }
-    />
+    >
+      <SettingsRow title={t('stStarsBg')} desc={t('stStarsBgDesc')}>
+        <Switch
+          checked={showStars}
+          label={t('stStarsBg')}
+          onChange={(v) =>
+            void rpc('settings.desktop_patch', { show_stars_background: v }).catch(() => {})
+          }
+        />
+      </SettingsRow>
+      <SettingsRow title={t('stHideFlowdeckSides')} desc={t('stHideFlowdeckSidesDesc')}>
+        <Switch
+          checked={hideSides}
+          label={t('stHideFlowdeckSides')}
+          onChange={(v) =>
+            void rpc('settings.desktop_patch', { hide_flowdeck_sides: v }).catch(() => {})
+          }
+        />
+      </SettingsRow>
+      <SettingsRow title={t('stQueuePanelPinned')} desc={t('stQueuePanelPinnedDesc')}>
+        <Switch
+          checked={queuePinned}
+          label={t('stQueuePanelPinned')}
+          onChange={(v) =>
+            void rpc('settings.desktop_patch', { queue_panel_pinned: v }).catch(() => {})
+          }
+        />
+      </SettingsRow>
+      <SettingsRow title={t('stSearchTilesLabels')} desc={t('stSearchTilesLabelsDesc')}>
+        <Switch
+          checked={searchTileLabels}
+          label={t('stSearchTilesLabels')}
+          onChange={(v) =>
+            void rpc('settings.desktop_patch', { search_tiles_always_show_labels: v }).catch(
+              () => {},
+            )
+          }
+        />
+      </SettingsRow>
+    </SettingsCard>
   );
 });

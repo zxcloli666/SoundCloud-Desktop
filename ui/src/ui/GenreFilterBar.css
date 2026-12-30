@@ -1,0 +1,142 @@
+.ui-gbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.ui-gbar__chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ui-gbar__chip,
+.ui-gbar__more,
+.ui-gbar__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.72);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.ui-gbar__clear {
+  border-color: rgb(var(--bad) / 0.28);
+  background: rgb(var(--bad) / 0.1);
+  color: rgb(var(--bad));
+  flex: none;
+}
+
+.ui-gbar__chip:hover,
+.ui-gbar__more:hover,
+.ui-gbar__clear:hover {
+  background: rgb(var(--ink) / 0.09);
+  color: var(--ui-text);
+}
+
+.ui-gbar__chip.is-active {
+  border-color: rgb(var(--accent-rgb) / 0.5);
+  background: rgb(var(--accent-rgb) / 0.16);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.ui-gbar__num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.62;
+}
+
+.ui-gbar-pop {
+  padding: 8px;
+  border-radius: 14px;
+}
+
+.ui-gbar-pop__search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 9px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  border: 1px solid rgb(var(--ink) / 0.12);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.5);
+}
+
+.ui-gbar-pop__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font-size: 12px;
+  outline: none;
+  user-select: text;
+}
+
+.ui-gbar-pop__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.ui-gbar-pop__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.8);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ui-gbar-pop__item:hover {
+  background: rgb(var(--ink) / 0.07);
+}
+
+.ui-gbar-pop__item.is-active {
+  background: rgb(var(--accent-rgb) / 0.14);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.ui-gbar-pop__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-gbar-pop__count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  opacity: 0.55;
+}

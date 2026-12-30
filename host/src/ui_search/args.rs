@@ -32,6 +32,7 @@ pub struct SearchQueryArgs {
 pub enum SearchMoreScope {
     Tracks,
     Lyrics,
+    Playlists,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]

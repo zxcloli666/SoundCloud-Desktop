@@ -153,7 +153,8 @@ pub(crate) fn draw_full_volume(
         }
         ctx.scene.layers.push(hit);
 
-        let lit = (((f32::from(model.volume) / 100.0) * VOLUME_SEGMENTS as f32).ceil() as usize)
+        let max_vol = f32::from(model.max_volume());
+        let lit = (((f32::from(model.volume) / max_vol) * VOLUME_SEGMENTS as f32).ceil() as usize)
             .min(VOLUME_SEGMENTS);
         let gap = 2.5f32;
         let seg_w = ((meter.width - gap * (VOLUME_SEGMENTS as f32 - 1.0)) / VOLUME_SEGMENTS as f32)

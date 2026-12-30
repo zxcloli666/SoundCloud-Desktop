@@ -74,7 +74,8 @@ pub(crate) fn handle_key_down(
             if focus.focused().map(LayerId::as_str) == Some(SlotId::VolumeMeter.as_str()) {
                 let step = if mods.shift { 1i16 } else { 5 };
                 let dir = if key == KeyCode::ArrowRight { 1 } else { -1 };
-                let next = (i16::from(model.volume) + dir * step).clamp(0, 100) as u8;
+                let max_vol = i16::from(model.max_volume());
+                let next = (i16::from(model.volume) + dir * step).clamp(0, max_vol) as u8;
                 return (false, Some(MiniPlayerAction::SetVolume(next)));
             }
             let Some(track) = &model.track else {
@@ -95,7 +96,8 @@ pub(crate) fn handle_key_down(
         KeyCode::ArrowUp | KeyCode::ArrowDown => {
             let step = if mods.shift { 1i16 } else { 5 };
             let dir = if key == KeyCode::ArrowUp { 1 } else { -1 };
-            let next = (i16::from(model.volume) + dir * step).clamp(0, 100) as u8;
+            let max_vol = i16::from(model.max_volume());
+            let next = (i16::from(model.volume) + dir * step).clamp(0, max_vol) as u8;
             (false, Some(MiniPlayerAction::SetVolume(next)))
         }
         _ => (false, None),
@@ -133,7 +135,10 @@ pub(crate) fn action_for_layer_id(
         return model
             .up_next
             .as_ref()
-            .map(|u| MiniPlayerAction::PlayUpNext { is_loop: u.is_loop });
+            .map(|u| MiniPlayerAction::PlayUpNext {
+                is_loop: u.is_loop,
+                queue_index: u.queue_index,
+            });
     }
     let track = model.track.as_ref()?;
     if id == SlotId::Play.as_str() {
@@ -192,15 +197,23 @@ pub(crate) fn seek_at_x(rect: Rect, model: &MiniPlayerModel, x: f32) -> Option<M
     ))
 }
 
-pub(crate) fn volume_at_x(meter: Rect, x: f32, bypass_snap: bool) -> MiniPlayerAction {
+pub(crate) fn volume_at_x(
+    meter: Rect,
+    x: f32,
+    bypass_snap: bool,
+    max_volume: u8,
+) -> MiniPlayerAction {
     let ratio = seek_ratio_from_x(meter, x);
-    let clamped = (ratio * 100.0).round().clamp(0.0, 100.0) as i32;
+    let cap = i32::from(max_volume.max(100));
+    let clamped = (ratio * cap as f32).round().clamp(0.0, cap as f32) as i32;
     let snapped = if bypass_snap {
         clamped
     } else if (clamped - 50).abs() <= 3 {
         50
-    } else if clamped >= 97 {
+    } else if (clamped - 100).abs() <= 3 {
         100
+    } else if clamped >= cap - 3 {
+        cap
     } else {
         clamped
     };

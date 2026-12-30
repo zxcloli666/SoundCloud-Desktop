@@ -66,4 +66,11 @@ export const soundRu = {
   sndEqPresetLimit: 'Не больше {count} пресетов',
   sndRateReset: 'Сбросить до 1x',
   sndPitchReset: 'Сбросить питч',
+  sndTrimTitle: 'Обрезка трека',
+  sndTrimStart: 'Начало',
+  sndTrimEnd: 'Конец',
+  sndTrimSetStart: 'Задать начало обрезки с текущей позиции',
+  sndTrimSetEnd: 'Задать конец обрезки на текущей позиции',
+  sndTrimReset: 'Сбросить обрезку',
+  sndTrimRoomBypass: 'Отключено в комнате «Вместе»',
 } as const;

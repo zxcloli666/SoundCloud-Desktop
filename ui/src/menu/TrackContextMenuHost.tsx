@@ -10,9 +10,11 @@ import {
   ArrowUpToLineIcon,
   BanIcon,
   CopyIcon,
+  copyCoverImage,
   DiscIcon,
   DislikeIcon,
   DownloadIcon,
+  ExpandIcon,
   HardDriveIcon,
   HeartIcon,
   ImageIcon,
@@ -25,6 +27,7 @@ import {
   MenuSeparator,
   MomentsIcon,
   MusicNoteIcon,
+  openCoverLightbox,
   PinIcon,
   PlayIcon,
   PlaylistAddIcon,
@@ -144,8 +147,10 @@ const ContextMenuRow = memo(function ContextMenuRow({ item }: { item: ContextMen
 });
 
 const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: ContextMenuView }) {
+  const t = useT();
   const menuRef = useRef<HTMLDivElement | null>(null);
   const cover = imageProxyUrl(menu.header.cover_raw, 't200x200');
+  const fullCover = imageProxyUrl(menu.header.cover_raw, 't500x500');
 
   useLayoutEffect(() => {
     const el = menuRef.current;
@@ -257,6 +262,47 @@ const ContextMenuSurface = memo(function ContextMenuSurface({ menu }: { menu: Co
           ))}
         </Fragment>
       ))}
+      {fullCover && (
+        <>
+          <MenuSeparator />
+          <button
+            type="button"
+            role="menuitem"
+            data-ui="menu-item"
+            data-menu-id="cover-view-full"
+            className="ui-menu__item"
+            onClick={() => {
+              closeMenu();
+              openCoverLightbox({
+                src: fullCover,
+                title: menu.header.title,
+                subtitle: menu.header.subtitle ?? undefined,
+              });
+            }}
+          >
+            <span className="ui-menu__icon">
+              <ExpandIcon size={14} />
+            </span>
+            <span className="ui-menu__label">{t('coverViewFull')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            data-ui="menu-item"
+            data-menu-id="cover-copy-image"
+            className="ui-menu__item"
+            onClick={() => {
+              closeMenu();
+              void copyCoverImage(fullCover);
+            }}
+          >
+            <span className="ui-menu__icon">
+              <CopyIcon size={14} />
+            </span>
+            <span className="ui-menu__label">{t('coverCopyImage')}</span>
+          </button>
+        </>
+      )}
     </div>,
     portalRoot(),
   );

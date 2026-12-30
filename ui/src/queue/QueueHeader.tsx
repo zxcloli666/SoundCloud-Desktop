@@ -1,7 +1,7 @@
 import { memo, type RefObject, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { type MessageKey, useT } from '../i18n';
-import { CloseIcon, imageProxyUrl, ListXIcon, MusicNoteIcon, SafeImg } from '../ui';
+import { CloseIcon, imageProxyUrl, ListXIcon, MusicNoteIcon, PinIcon, SafeImg } from '../ui';
 import { HeroProgress } from './HeroProgress';
 
 const MINUTE = 60_000;
@@ -77,6 +77,7 @@ export const QueueHeader = memo(function QueueHeader({
 }) {
   const t = useT();
   const hasTracks = useSlice('ui.queue_head', (h) => h?.has_tracks ?? false);
+  const pinned = useSlice('settings.desktop', (s) => s?.queue_panel_pinned ?? false);
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
@@ -119,6 +120,20 @@ export const QueueHeader = memo(function QueueHeader({
           {compact && <HeaderNow onTop={onTop} />}
         </div>
       </div>
+
+      <button
+        type="button"
+        data-ui="queue-pin"
+        aria-pressed={pinned}
+        aria-label={t('stQueuePanelPinned')}
+        title={t('stQueuePanelPinned')}
+        onClick={() =>
+          void rpc('settings.desktop_patch', { queue_panel_pinned: !pinned }).catch(() => {})
+        }
+        className={pinned ? 'q-icon-btn is-active' : 'q-icon-btn'}
+      >
+        <PinIcon size={15} />
+      </button>
 
       <button
         type="button"

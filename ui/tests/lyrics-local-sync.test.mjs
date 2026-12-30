@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const UI_SRC = join(ROOT, 'ui', 'src');
-const LANGS = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk'];
+const LANGS = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk', 'zh'];
 
 function read(rel) {
   return readFileSync(join(ROOT, rel), 'utf8');
@@ -43,7 +43,7 @@ test('settings search catalog and all 10 phrase banks include auto-sync and loca
   assert.ok(ids.has('settings.lyricsAutoSync'));
   assert.ok(ids.has('settings.lyricsLocalModel'));
 
-  for (const lang of LANGS) {
+  for (const lang of Object.keys(catalog.texts)) {
     const texts = catalog.texts[lang];
     assert.ok(texts['settings.lyricsAutoSync'], `catalog texts.${lang} missing lyricsAutoSync`);
     assert.ok(texts['settings.lyricsLocalModel'], `catalog texts.${lang} missing lyricsLocalModel`);

@@ -2,8 +2,8 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { ChevronLeftIcon, PaletteIcon, SparklesIcon, StarIcon } from '../ui';
-import { GiftIcon } from './StarIcons';
 import type { StarTab } from './openStar';
+import { GiftIcon } from './StarIcons';
 
 export const StarHeader = memo(function StarHeader({
   tab,

@@ -66,4 +66,11 @@ export const soundTr = {
   sndEqPresetLimit: 'En fazla {count} ön ayar',
   sndRateReset: "1x'e sıfırla",
   sndPitchReset: 'Tonu sıfırla',
+  sndTrimTitle: 'Parça kırpma',
+  sndTrimStart: 'Başlangıç',
+  sndTrimEnd: 'Bitiş',
+  sndTrimSetStart: 'Kırpma başlangıcını şu anki konuma ayarla',
+  sndTrimSetEnd: 'Kırpma bitişini şu anki konuma ayarla',
+  sndTrimReset: 'Kırpmayı sıfırla',
+  sndTrimRoomBypass: 'Birlikte odasında devre dışı',
 } as const;

@@ -19,12 +19,8 @@ pub use super::playlist::PLACES;
 
 pub const QUEUE_SHOWN: usize = 10;
 
-static SET_SETTING_DESC: LazyLock<String> = LazyLock::new(|| {
-    format!(
-        "Change one app setting. Switches take on or off. Other values: {}.",
-        settings_hint()
-    )
-});
+static SET_SETTING_DESC: LazyLock<String> =
+    LazyLock::new(|| format!("Set setting (switches: on|off). {}", settings_hint()));
 
 static APP_ICON_IDS: LazyLock<Vec<&'static str>> =
     LazyLock::new(|| sc_app_icon::preset_ids().collect());

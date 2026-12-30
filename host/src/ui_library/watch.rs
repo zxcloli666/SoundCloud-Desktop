@@ -11,6 +11,7 @@ pub fn desired_lists(
     mode: LibraryMountMode,
     section: LibrarySection,
     stats_period: StatsPeriod,
+    liked_catalog_albums: &[String],
 ) -> HashSet<ListKey> {
     let mut keys = HashSet::new();
     if !layout.authenticated {
@@ -39,6 +40,11 @@ pub fn desired_lists(
                     }
                     LibraryHubBlock::LikedPlaylists | LibraryHubBlock::LikedAlbums => {
                         keys.insert(ListKey::LikedPlaylists);
+                        if *block == LibraryHubBlock::LikedAlbums {
+                            for id in liked_catalog_albums {
+                                keys.insert(ListKey::Album { id: id.clone() });
+                            }
+                        }
                     }
                     LibraryHubBlock::Artists => {
                         keys.insert(ListKey::Followings);
@@ -68,6 +74,9 @@ pub fn desired_lists(
             LibrarySection::Playlists => {
                 keys.insert(ListKey::MyPlaylists);
                 keys.insert(ListKey::LikedPlaylists);
+                for id in liked_catalog_albums {
+                    keys.insert(ListKey::Album { id: id.clone() });
+                }
             }
             LibrarySection::Following => {
                 keys.insert(ListKey::Followings);
@@ -92,6 +101,7 @@ pub fn is_layout_key(k: &str) -> bool {
 
 pub fn is_hub_key(k: &str) -> bool {
     k == sc_library::COUNTS_KEY
+        || k == sc_settings::SLICE_KEY
         || k == sc_pay::VIEWER_AURA_KEY
         || k == sc_recap::SLICE_KEY
         || k == sc_local::LIBRARY_KEY
@@ -132,8 +142,10 @@ pub fn is_collection_key(section: LibrarySection, k: &str) -> bool {
                 || k.starts_with("rating:")
         }
         LibrarySection::Playlists => {
-            k == ListKey::MyPlaylists.family_key()
+            k == sc_settings::SLICE_KEY
+                || k == ListKey::MyPlaylists.family_key()
                 || k == ListKey::LikedPlaylists.family_key()
+                || k.starts_with("list:album:")
                 || k.starts_with("playlist:")
         }
         LibrarySection::Following => {

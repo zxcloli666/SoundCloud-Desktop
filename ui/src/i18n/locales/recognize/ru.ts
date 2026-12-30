@@ -40,4 +40,5 @@ export const recognizeRu: Record<keyof typeof recognizeEn, string> = {
   recHistoryEmpty: 'Распознанных треков пока нет',
   recHistoryClear: 'Очистить',
   recHistoryRemove: 'Удалить из истории',
+  recUploadFile: 'Распознать из аудиофайла',
 };

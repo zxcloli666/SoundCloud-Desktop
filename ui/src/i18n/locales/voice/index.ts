@@ -16,8 +16,10 @@ import { voiceSettingsPt } from './settings/pt';
 import { voiceSettingsRu } from './settings/ru';
 import { voiceSettingsTr } from './settings/tr';
 import { voiceSettingsUk } from './settings/uk';
+import { voiceSettingsZh } from './settings/zh';
 import { voiceTr as baseTr } from './tr';
 import { voiceUk as baseUk } from './uk';
+import { voiceZh as baseZh } from './zh';
 
 export const voiceEn = { ...baseEn, ...voiceSettingsEn } as const;
 export const voiceRu = { ...baseRu, ...voiceSettingsRu } as const;
@@ -29,3 +31,4 @@ export const voiceFr = { ...baseFr, ...voiceSettingsFr } as const;
 export const voiceUk = { ...baseUk, ...voiceSettingsUk } as const;
 export const voiceDe = { ...baseDe, ...voiceSettingsDe } as const;
 export const voiceAr = { ...baseAr, ...voiceSettingsAr } as const;
+export const voiceZh = { ...baseZh, ...voiceSettingsZh } as const;

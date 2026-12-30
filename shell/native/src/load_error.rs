@@ -341,6 +341,7 @@ fn current_lang(host: &Host) -> Lang {
         Language::Uk => Lang::Uk,
         Language::De => Lang::De,
         Language::Ar => Lang::Ar,
+        Language::Zh => Lang::Zh,
     }
 }
 

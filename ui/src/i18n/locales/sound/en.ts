@@ -66,4 +66,11 @@ export const soundEn = {
   sndEqPresetLimit: 'Up to {count} presets',
   sndRateReset: 'Reset to 1x',
   sndPitchReset: 'Reset pitch',
+  sndTrimTitle: 'Track trim',
+  sndTrimStart: 'Start',
+  sndTrimEnd: 'End',
+  sndTrimSetStart: 'Set trim start to current position',
+  sndTrimSetEnd: 'Set trim end to current position',
+  sndTrimReset: 'Reset trim',
+  sndTrimRoomBypass: 'Bypassed in Together room',
 } as const;

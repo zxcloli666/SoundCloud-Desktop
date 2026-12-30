@@ -441,7 +441,7 @@ const SAMPLE_DATA = {
 };
 
 test('all 10 Recap locale modules share identical keys and placeholders', async () => {
-  const langs = ['en', 'ru', 'es', 'fr', 'pt', 'tr', 'ko', 'uk', 'de', 'ar'];
+  const langs = ['en', 'ru', 'es', 'fr', 'pt', 'tr', 'ko', 'uk', 'de', 'ar', 'zh'];
   const exportsByLang = {};
   for (const lang of langs) {
     const mod = await vite.ssrLoadModule(`/src/i18n/locales/recap/${lang}.ts`);

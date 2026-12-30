@@ -1,5 +1,5 @@
 use sc_app::PickText;
-use sc_cache::ExportFormat;
+use sc_cache::{ExportEffects, ExportFormat};
 use sc_library::{LibraryArrangeMode, Visibility};
 use sc_settings::TrackSort;
 use serde::Deserialize;
@@ -17,6 +17,12 @@ pub struct PlaylistMountArgs {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct PlaylistQueryArgs {
     pub query: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct PlaylistGenresArgs {
+    pub genres: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
@@ -104,6 +110,9 @@ pub struct PlaylistRetryArgs {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct PlaylistExportArgs {
     pub format: ExportFormat,
+    #[serde(default)]
+    #[ts(optional)]
+    pub effects: Option<ExportEffects>,
     #[serde(default)]
     #[ts(optional)]
     pub dialog: Option<PickText>,

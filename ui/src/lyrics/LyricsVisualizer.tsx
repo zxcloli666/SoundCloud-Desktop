@@ -7,6 +7,7 @@ import {
   useSlice,
 } from '../core';
 import { subscribeVideoOpaque, usePerfGates, videoOpaqueIn } from '../ui';
+import { drawTrapNation } from './drawTrapNation';
 import './LyricsVisualizer.css';
 
 const VIS_BINS = 64;
@@ -42,6 +43,9 @@ function isQuiet(): boolean {
 export const LyricsVisualizer = memo(function LyricsVisualizer() {
   const gates = usePerfGates();
   const themeKey = useSlice('themes.look', (l) => `${l?.accent ?? ''}:${l?.scheme ?? ''}`);
+  const style = useSlice('settings.desktop', (s) => s?.lyrics_visualizer_style ?? 'bars');
+  const styleRef = useRef(style);
+  styleRef.current = style;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const targetRef = useRef<Float32Array>(new Float32Array(VIS_BINS));
@@ -100,6 +104,11 @@ export const LyricsVisualizer = memo(function LyricsVisualizer() {
 
       const display = displayRef.current;
       const accent = accentRef.current;
+
+      if (styleRef.current === 'trap_nation') {
+        drawTrapNation(ctx, cssW, cssH, display, accent, gates.glow);
+        return;
+      }
 
       smoothedBins[0] = ((display[0] ?? 0) * 3 + (display[1] ?? 0)) * 0.25;
       smoothedBins[VIS_BINS - 1] =

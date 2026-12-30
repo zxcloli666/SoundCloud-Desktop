@@ -7,6 +7,7 @@ import { EqSection } from './EqSection';
 import { SoundHead } from './SoundHead';
 import { PitchControl, RateControl } from './SoundPace';
 import { LoopControl, SleepControl } from './SoundTimers';
+import { TrackTrimControl } from './TrackTrimControl';
 import './sound.css';
 import './sound-controls.css';
 
@@ -54,6 +55,7 @@ export const SoundConsole = memo(function SoundConsole() {
             <PitchControl />
             <SleepControl />
             <LoopControl />
+            <TrackTrimControl />
           </div>
         </div>
       </ProfileScope>

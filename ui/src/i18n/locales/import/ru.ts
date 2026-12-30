@@ -273,4 +273,12 @@ export const importRu = {
   syncMobileIpRestrictedTitle: 'SoundCloud временно ограничил синхронизацию',
   syncMobileIpRestrictedSub:
     'Для вашей сети сработало ограничение. Попробуйте позже или смените сеть/VPN.',
+  impTabSpotify: 'Spotify',
+  impTabVk: 'VK',
+  impSpotifyTitle: 'Импорт из Spotify по токену',
+  impSpotifyHint:
+    'Вставьте OAuth-токен Spotify, чтобы загрузить любимые треки и приватные плейлисты.',
+  impSpotifyTokenPlaceholder: 'OAuth-токен Spotify',
+  impVkTitle: 'Импорт из VK Музыки по токену',
+  impVkTokenPlaceholder: 'Токен доступа VK',
 } as const;

@@ -19,6 +19,9 @@ export function formatExportSkipped(
     }
     return t('saveExportSkippedOther', { count });
   }
+  if (lang === 'zh') {
+    return t('saveExportSkippedOther', { count });
+  }
   if (count === 1) {
     return t('saveExportSkippedOne', { count });
   }

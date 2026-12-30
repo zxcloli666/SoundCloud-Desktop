@@ -26,10 +26,11 @@ pub enum HotkeyAction {
     MiniPlayerMode,
     #[serde(alias = "miniPlayerClickThrough")]
     MiniPlayerClickThrough,
+    Equalizer,
 }
 
 impl HotkeyAction {
-    pub const ALL: [HotkeyAction; 14] = [
+    pub const ALL: [HotkeyAction; 15] = [
         HotkeyAction::PlayPause,
         HotkeyAction::Next,
         HotkeyAction::Prev,
@@ -44,6 +45,7 @@ impl HotkeyAction {
         HotkeyAction::MiniPlayerToggle,
         HotkeyAction::MiniPlayerMode,
         HotkeyAction::MiniPlayerClickThrough,
+        HotkeyAction::Equalizer,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -62,6 +64,7 @@ impl HotkeyAction {
             Self::MiniPlayerToggle => "mini_player_toggle",
             Self::MiniPlayerMode => "mini_player_mode",
             Self::MiniPlayerClickThrough => "mini_player_click_through",
+            Self::Equalizer => "equalizer",
         }
     }
 }
@@ -91,6 +94,7 @@ pub struct GlobalHotkeys {
     pub mini_player_mode: String,
     #[serde(alias = "miniPlayerClickThrough")]
     pub mini_player_click_through: String,
+    pub equalizer: String,
 }
 
 pub const LEGACY_MINI_PLAYER_CLICK_THROUGH: &str = "Control+Alt+Shift+KeyK";
@@ -118,6 +122,7 @@ impl Default for GlobalHotkeys {
             mini_player_toggle: "Control+Alt+Shift+KeyM".to_owned(),
             mini_player_mode: "Control+Alt+Shift+KeyG".to_owned(),
             mini_player_click_through: DEFAULT_MINI_PLAYER_CLICK_THROUGH.to_owned(),
+            equalizer: String::new(),
         }
     }
 }
@@ -139,6 +144,7 @@ impl GlobalHotkeys {
             HotkeyAction::MiniPlayerToggle => &self.mini_player_toggle,
             HotkeyAction::MiniPlayerMode => &self.mini_player_mode,
             HotkeyAction::MiniPlayerClickThrough => &self.mini_player_click_through,
+            HotkeyAction::Equalizer => &self.equalizer,
         }
     }
 
@@ -158,6 +164,7 @@ impl GlobalHotkeys {
             HotkeyAction::MiniPlayerToggle => &mut self.mini_player_toggle,
             HotkeyAction::MiniPlayerMode => &mut self.mini_player_mode,
             HotkeyAction::MiniPlayerClickThrough => &mut self.mini_player_click_through,
+            HotkeyAction::Equalizer => &mut self.equalizer,
         }
     }
 

@@ -1,3 +1,5 @@
+use sc_app::PickText;
+use sc_cache::{ExportEffects, ExportFormat};
 use serde::Deserialize;
 use ts_rs::TS;
 
@@ -80,4 +82,16 @@ pub struct OfflineLimitArgs {
 pub struct OfflineClearArgs {
     #[serde(default)]
     pub liked: bool,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct OfflineExportCachedArgs {
+    pub format: ExportFormat,
+    #[serde(default)]
+    #[ts(optional)]
+    pub effects: Option<ExportEffects>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub dialog: Option<PickText>,
 }

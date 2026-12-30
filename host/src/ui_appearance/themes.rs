@@ -41,6 +41,7 @@ fn read_lang(store: &Store) -> &'static str {
         Language::Uk => "uk",
         Language::De => "de",
         Language::Ar => "ar",
+        Language::Zh => "zh",
     }
 }
 

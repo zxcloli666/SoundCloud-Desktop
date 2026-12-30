@@ -19,7 +19,8 @@
     "fr": { "title": "Mise a jour", "body": "Texte de la nouvelle." },
     "uk": { "title": "Оновлення", "body": "Текст новини." },
     "de": { "title": "Update", "body": "Nachrichtentext." },
-    "ar": { "title": "تحديث", "body": "نص الخبر." }
+    "ar": { "title": "تحديث", "body": "نص الخبر." },
+    "zh": { "title": "更新", "body": "新闻正文。" }
   },
   "media": [
     {

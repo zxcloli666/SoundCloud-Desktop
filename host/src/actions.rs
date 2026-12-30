@@ -4,6 +4,16 @@ use tokio::runtime::Handle;
 
 const VOLUME_STEP: f64 = 5.0;
 const SEEK_STEP_SECS: f64 = 10.0;
+pub const VOLUME_CAP_DEFAULT: f64 = 150.0;
+pub const VOLUME_CAP_BOOST: f64 = 200.0;
+
+pub fn max_volume(boost_200: bool) -> f64 {
+    if boost_200 {
+        VOLUME_CAP_BOOST
+    } else {
+        VOLUME_CAP_DEFAULT
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MediaAction {
@@ -19,13 +29,20 @@ pub enum MediaAction {
     SeekBack,
 }
 
-pub fn dispatch(action: MediaAction, player: &Player, library: &Library, runtime: &Handle) {
+pub fn dispatch(
+    action: MediaAction,
+    player: &Player,
+    library: &Library,
+    runtime: &Handle,
+    max_volume: f64,
+) {
     match action {
         MediaAction::PlayPause => player.toggle(),
         MediaAction::Next => player.next(),
         MediaAction::Prev => player.prev(),
         MediaAction::VolumeUp => {
-            player.set_volume(f64::from(player.now().volume) + VOLUME_STEP);
+            let next = (f64::from(player.now().volume) + VOLUME_STEP).min(max_volume);
+            player.set_volume(next);
         }
         MediaAction::VolumeDown => {
             player.set_volume(f64::from(player.now().volume) - VOLUME_STEP);

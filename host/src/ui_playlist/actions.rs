@@ -6,9 +6,9 @@ use sc_settings::{SettingsHandle, TrackSort};
 use scd_settings::{DesktopSettings, DesktopSettingsHandle, PinnedPlaylist};
 
 use super::args::{
-    PlaylistArrangeArgs, PlaylistDropDupesArgs, PlaylistEditArgs, PlaylistMountArgs,
-    PlaylistMoveArgs, PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs, PlaylistRetryScope,
-    PlaylistSharingArgs, PlaylistSortArgs, PlaylistUndoArgs,
+    PlaylistArrangeArgs, PlaylistDropDupesArgs, PlaylistEditArgs, PlaylistGenresArgs,
+    PlaylistMountArgs, PlaylistMoveArgs, PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs,
+    PlaylistRetryScope, PlaylistSharingArgs, PlaylistSortArgs, PlaylistUndoArgs,
 };
 use super::build_hero::read_playlist;
 use super::build_tracks::build_duplicates;
@@ -34,6 +34,27 @@ pub async fn set_query(app: App, args: PlaylistQueryArgs) -> Result<(), RpcError
     if !args.query.trim().is_empty()
         && let Some(urn) = controller.current_urn()
     {
+        let key = ListKey::PlaylistTracks { urn };
+        if read_list(app.store(), &key).more {
+            app.state::<Library>().more(&key);
+        }
+    }
+    controller.sync(
+        &app,
+        Dirty {
+            tracks: true,
+            play: true,
+            ..Default::default()
+        },
+    );
+    Ok(())
+}
+
+pub async fn set_genres(app: App, args: PlaylistGenresArgs) -> Result<(), RpcError> {
+    let controller = app.state::<PlaylistController>().clone();
+    let has_genres = args.genres.iter().any(|g| !g.trim().is_empty());
+    controller.set_genres(args.genres);
+    if has_genres && let Some(urn) = controller.current_urn() {
         let key = ListKey::PlaylistTracks { urn };
         if read_list(app.store(), &key).more {
             app.state::<Library>().more(&key);

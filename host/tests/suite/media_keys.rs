@@ -123,7 +123,8 @@ async fn host_boots_media_keys_drives_player_and_shuts_down_on_drop() {
         title: "track 1".into(),
         artist: "fixture".into(),
         album: Some("Fixture Album".into()),
-        cover_url: Some("https://i1.sndcdn.com/artworks-1-t500x500.jpg".into()),
+        cover_url: (!cfg!(target_os = "windows"))
+            .then(|| "https://i1.sndcdn.com/artworks-1-t500x500.jpg".into()),
         duration: Some(Duration::from_secs(60)),
     };
     eventually("driver receives track 1 metadata", || {

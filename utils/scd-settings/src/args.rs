@@ -115,3 +115,29 @@ pub(crate) struct ScaleStepArgs {
 pub(crate) struct LayoutScopeArgs {
     pub scope: LayoutScope,
 }
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FolderCreateArgs {
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FolderRenameArgs {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FolderAssignArgs {
+    pub folder_id: Option<String>,
+    pub urn: String,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FolderReorderArgs {
+    pub ids: Vec<String>,
+}

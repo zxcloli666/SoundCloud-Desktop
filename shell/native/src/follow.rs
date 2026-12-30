@@ -19,6 +19,8 @@ pub fn spawn_listeners(proxy: &EventLoopProxy<UserEvent>, host: &Arc<Host>, runt
     spawn_shell_commands(proxy.clone(), Arc::clone(host), runtime);
     spawn_tray_events(proxy.clone(), Arc::clone(host), runtime);
     crate::miniplayer_watch::spawn_miniplayer_commands(proxy.clone(), Arc::clone(host), runtime);
+    #[cfg(target_os = "windows")]
+    crate::taskbar_windows::spawn_watcher(proxy.clone(), Arc::clone(host), runtime);
     #[cfg(target_os = "linux")]
     spawn_linux_window_icon(proxy.clone(), host, runtime);
 }

@@ -1,4 +1,5 @@
 import { type MouseEventHandler, memo } from 'react';
+import { useSlice } from '../core';
 import { useT } from '../i18n';
 import { PlayerTransportRow, PlayerZone } from '../player/PlayerZones';
 import { usePlaybackSeek } from '../player/usePlaybackSeek';
@@ -8,6 +9,9 @@ import './DeckControls.css';
 const DeckSeek = memo(function DeckSeek() {
   const t = useT();
   const { track, playback, bars, barsRef, onSeek, disconnected } = usePlaybackSeek(84);
+  const trim = useSlice('settings.core', (s) =>
+    track.urn ? (s?.track_trims?.[track.urn] ?? null) : null,
+  );
 
   return (
     <div data-ui="deck-seek" className="dk-seek">
@@ -22,6 +26,7 @@ const DeckSeek = memo(function DeckSeek() {
         disabled={disconnected || !track.urn}
         disconnected={disconnected}
         abLoop={playback.abLoop}
+        trim={trim}
         showTimes
         timesLayout="overlay"
         dataUi="deck-seek-bar"

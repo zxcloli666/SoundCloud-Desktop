@@ -8,3 +8,4 @@ export { settingsParityPt } from './pt';
 export { settingsParityRu } from './ru';
 export { settingsParityTr } from './tr';
 export { settingsParityUk } from './uk';
+export { settingsParityZh } from './zh';

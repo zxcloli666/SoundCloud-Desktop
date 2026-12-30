@@ -90,6 +90,7 @@ async fn export_writes_dest_and_removes_cover_temp() {
         dest: out.join("song.mp3"),
         format: ExportFormat::Mp3,
         tags: ExportTags::default(),
+        effects: None,
     };
     transcoder.export(job).await.unwrap();
     assert_eq!(names(&out), vec!["song.mp3"]);

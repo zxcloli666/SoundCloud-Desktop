@@ -103,7 +103,7 @@ test('home layout metadata gives activity and shelf distinct localized labels ac
   assert.equal(activity.label, 'apHomeActivity');
   assert.equal(shelf.label, 'apHomeShelf');
 
-  const locales = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk'];
+  const locales = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk', 'zh'];
   for (const lang of locales) {
     const mod = await vite.ssrLoadModule(`/src/i18n/locales/settings/appearance/${lang}.ts`);
     const dict = Object.values(mod)[0];

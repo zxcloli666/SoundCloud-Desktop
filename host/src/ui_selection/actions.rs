@@ -2,15 +2,17 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use sc_app::App;
 use sc_cache::Cache;
+use sc_library::Library;
 use sc_model::Track;
 use sc_player::Player;
 use sc_rpc::RpcError;
 
+use crate::ui_picker::PickerController;
 use crate::ui_shell::{ToastTone, push_toast};
 
 use super::SelectionController;
 use super::lists::{list_id_from_key, resolve_tracks};
-use super::types::SelectionClickArgs;
+use super::types::{SelectionClickArgs, SelectionExportArgs};
 
 fn shuffle_tracks(items: &mut [Track]) {
     let mut state = SystemTime::now()
@@ -96,4 +98,51 @@ pub(crate) async fn selection_queue_end(app: App, _: ()) -> Result<usize, RpcErr
         );
     }
     Ok(count)
+}
+
+pub(crate) async fn selection_open_picker(app: App, _: ()) -> Result<bool, RpcError> {
+    let urns: Vec<String> = app
+        .state::<SelectionController>()
+        .peek_urns()
+        .into_iter()
+        .filter(|u| !sc_local::is_local_urn(u))
+        .collect();
+    if urns.is_empty() {
+        return Ok(false);
+    }
+    app.state::<PickerController>().open_many(&app, urns);
+    Ok(true)
+}
+
+pub(crate) async fn selection_export(
+    app: App,
+    args: SelectionExportArgs,
+) -> Result<bool, RpcError> {
+    let urns = app.state::<SelectionController>().peek_urns();
+    if urns.is_empty() {
+        return Ok(false);
+    }
+    match app
+        .state::<Library>()
+        .export_tracks_pick(
+            "selection",
+            "Selected",
+            urns,
+            args.format,
+            args.effects,
+            args.dialog.unwrap_or_default(),
+        )
+        .await
+    {
+        Ok(started) => {
+            if started {
+                app.state::<SelectionController>().clear_if_active();
+            }
+            Ok(started)
+        }
+        Err(err) => {
+            push_toast(&app, ToastTone::Bad, "library.export_failed", None);
+            Err(err)
+        }
+    }
 }

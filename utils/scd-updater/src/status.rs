@@ -86,6 +86,8 @@ pub struct UpdateRelease {
     pub title: Option<String>,
     pub notes: Option<String>,
     pub date: Option<String>,
+    #[serde(default)]
+    pub force: bool,
     pub manual: ManualUpdate,
 }
 
@@ -98,4 +100,6 @@ pub struct UpdaterStatus {
     #[ts(type = "number | null")]
     pub checked_at: Option<u64>,
     pub prompt: bool,
+    #[serde(default)]
+    pub skipped_version: Option<String>,
 }

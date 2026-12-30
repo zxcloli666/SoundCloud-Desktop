@@ -57,7 +57,9 @@ export function AudioLinesIcon({ size = 14 }: IconProps) {
 export function ListPlusIcon({ size = 15 }: IconProps) {
   return (
     <Svg size={size}>
-      <path d="M4 6h14M4 12h10M4 18h8M18 14v6M15 17h6" />
+      <path d="M4 5.2 9.2 8.5 4 11.8V5.2Z" fill="currentColor" stroke="none" />
+      <path d="M12 6.5h8M12 11h8M4 16h9" />
+      <path d="M18 14v6M15 17h6" />
     </Svg>
   );
 }

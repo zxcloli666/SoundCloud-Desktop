@@ -85,7 +85,6 @@ impl Controller {
 
         let mut inner = self.inner.lock().await;
         if inner.session != session {
-            inner.running = false;
             drop(inner);
             if let Some(hook) = &self.config.on_finish {
                 hook();
@@ -127,7 +126,13 @@ impl Controller {
                     } else if summary.failed > 0 {
                         inner.silent_backoff_until = now + SILENT_ERROR_BACKOFF_SEC;
                     }
-                    self.slice.set(MobileSyncState::default());
+                    let remaining = pending.saturating_sub(summary.synced);
+                    if remaining > 0 || summary.failed > 0 {
+                        let next = prompt_state(remaining.max(1), &trig, true);
+                        self.slice.set(next);
+                    } else {
+                        self.slice.set(MobileSyncState::default());
+                    }
                     notify_finish = summary.synced > 0;
                 }
                 other => {
@@ -138,6 +143,7 @@ impl Controller {
                 }
             }
             inner.running = false;
+            inner.interactive = false;
             drop(inner);
             if notify_finish && let Some(hook) = &self.config.on_finish {
                 hook();
@@ -229,6 +235,7 @@ impl Controller {
         );
         self.slice.set(next);
         inner.running = false;
+        inner.interactive = false;
         drop(inner);
         if close_webview {
             let _ = self.webview.close().await;

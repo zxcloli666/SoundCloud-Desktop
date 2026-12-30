@@ -59,7 +59,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 10,
+      "maxProperties": 11,
       "properties": {
         "en": { "$ref": "#/$defs/localeText" },
         "ru": { "$ref": "#/$defs/localeText" },
@@ -70,7 +70,8 @@
         "fr": { "$ref": "#/$defs/localeText" },
         "uk": { "$ref": "#/$defs/localeText" },
         "de": { "$ref": "#/$defs/localeText" },
-        "ar": { "$ref": "#/$defs/localeText" }
+        "ar": { "$ref": "#/$defs/localeText" },
+        "zh": { "$ref": "#/$defs/localeText" }
       }
     },
     "media": {
@@ -161,7 +162,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 10,
+      "maxProperties": 11,
       "properties": {
         "en": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
         "ru": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
@@ -172,14 +173,15 @@
         "fr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
         "uk": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
         "de": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
-        "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] }
+        "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] },
+        "zh": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 160 }] }
       }
     },
     "labelMap": {
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "maxProperties": 10,
+      "maxProperties": 11,
       "properties": {
         "en": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "ru": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
@@ -190,7 +192,8 @@
         "fr": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "uk": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
         "de": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
-        "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] }
+        "ar": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] },
+        "zh": { "allOf": [{ "$ref": "#/$defs/singleLine" }, { "maxLength": 32 }] }
       }
     },
     "actionBase": {

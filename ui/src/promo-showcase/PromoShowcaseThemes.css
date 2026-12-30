@@ -1,0 +1,98 @@
+.ps-banner[data-promo-theme="sale"] {
+  --ps-accent: #ff7a2f;
+  --ps-accent-2: #fbbf24;
+  --ps-ice: #fdba74;
+  --ps-bg-from: #170d0a;
+  --ps-bg-mid: #22110b;
+  --ps-bg-to: #140c16;
+  --ps-pill-bg: rgb(255 122 47 / 0.18);
+  --ps-pill-border: rgb(255 160 90 / 0.32);
+  --ps-pill-fg: #fed7aa;
+}
+
+.ps-banner[data-promo-theme="spring"] {
+  --ps-accent: #f472b6;
+  --ps-accent-2: #c084fc;
+  --ps-ice: #fbcfe8;
+  --ps-bg-from: #170e1c;
+  --ps-bg-mid: #211228;
+  --ps-bg-to: #14172a;
+  --ps-pill-bg: rgb(244 114 182 / 0.18);
+  --ps-pill-border: rgb(251 207 232 / 0.3);
+  --ps-pill-fg: #fbcfe8;
+}
+
+.ps-banner[data-promo-theme="cyber"] {
+  --ps-accent: #22d3ee;
+  --ps-accent-2: #ec4899;
+  --ps-ice: #a78bfa;
+  --ps-bg-from: #090d1f;
+  --ps-bg-mid: #121533;
+  --ps-bg-to: #1f1030;
+  --ps-pill-bg: rgb(34 211 238 / 0.15);
+  --ps-pill-border: rgb(103 232 249 / 0.32);
+  --ps-pill-fg: #a5f3fc;
+}
+
+.ps-banner[data-promo-theme="gold"] {
+  --ps-accent: #fbbf24;
+  --ps-accent-2: #d97706;
+  --ps-ice: #fef08a;
+  --ps-bg-from: #12100d;
+  --ps-bg-mid: #1b160e;
+  --ps-bg-to: #100f12;
+  --ps-pill-bg: rgb(251 191 36 / 0.16);
+  --ps-pill-border: rgb(254 240 138 / 0.3);
+  --ps-pill-fg: #fef08a;
+}
+
+[data-scheme="white"] .ps-banner {
+  --ps-bg-from: #edf4ff;
+  --ps-bg-mid: #f7f9ff;
+  --ps-bg-to: #fff2f4;
+  --ps-fg: #11131a;
+  --ps-muted: rgb(17 19 26 / 0.66);
+  --ps-border: rgb(17 24 39 / 0.11);
+  --ps-pill-bg: rgb(2 132 199 / 0.1);
+  --ps-pill-border: rgb(2 132 199 / 0.24);
+  --ps-pill-fg: #0369a1;
+  box-shadow:
+    0 18px 42px rgb(30 41 59 / 0.12),
+    0 1px 0 rgb(255 255 255 / 0.9) inset;
+}
+
+[data-scheme="white"] .ps-timer {
+  background: rgb(15 23 42 / 0.05);
+  border-color: rgb(15 23 42 / 0.1);
+}
+
+[data-scheme="white"] .ps-btn--secondary {
+  border-color: rgb(15 23 42 / 0.14);
+  background: rgb(15 23 42 / 0.05);
+}
+
+[data-scheme="white"] .ps-btn--secondary:hover {
+  background: rgb(15 23 42 / 0.1);
+}
+
+[data-scheme="white"] .ps-close {
+  border-color: rgb(15 23 42 / 0.12);
+  background: rgb(255 255 255 / 0.76);
+  color: rgb(15 23 42 / 0.7);
+}
+
+@container (max-width: 680px) {
+  .ps-grid {
+    grid-template-columns: 1fr;
+    padding: 20px 22px;
+    gap: 14px;
+  }
+
+  .ps-visual {
+    padding-right: 0;
+  }
+}
+
+html[data-perf="light"] .ps-banner {
+  backdrop-filter: none;
+}

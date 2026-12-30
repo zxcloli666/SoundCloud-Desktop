@@ -1,4 +1,4 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import type { SearchResultKind } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
@@ -184,6 +184,29 @@ const CatalogCollectionsSection = memo(function CatalogCollectionsSection({
 }) {
   const t = useT();
   const data = useSlice('ui.search_collections', (s) => s);
+  const moreRef = useRef<HTMLDivElement | null>(null);
+  const hasMore = kind === 'playlists' && Boolean(data?.playlists_more);
+  const fetchingMore = kind === 'playlists' && Boolean(data?.playlists_fetching_more);
+  const moreError = kind === 'playlists' && Boolean(data?.playlists_more_error);
+
+  const onMore = useCallback(() => {
+    void rpc('ui.search_more', { scope: 'playlists' }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!hasMore || fetchingMore) return;
+    const node = moreRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) onMore();
+      },
+      { rootMargin: '360px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, fetchingMore, onMore]);
+
   if (!data) return null;
 
   const items = kind === 'albums' ? data.albums : data.playlists;
@@ -195,8 +218,20 @@ const CatalogCollectionsSection = memo(function CatalogCollectionsSection({
       <SectionError onRetry={() => void rpc('ui.search_retry', { scope: kind }).catch(() => {})} />
     );
   }
-  if (loading) return <StripSkeleton />;
-  if (items.length > 0) return <CollectionList items={items} query={data.query} />;
+  if (loading && items.length === 0) return <StripSkeleton />;
+  if (items.length > 0) {
+    return (
+      <>
+        <CollectionList items={items} query={data.query} />
+        {hasMore && (
+          <div ref={moreRef} className="sr-wall__more">
+            {fetchingMore && <span className="sr-wall__spin" />}
+          </div>
+        )}
+        {moreError && <SectionError onRetry={onMore} />}
+      </>
+    );
+  }
   return (
     <div className="sr-state-wrap">
       <Empty
@@ -224,7 +259,7 @@ export const SearchResults = memo(function SearchResults() {
     );
   }
 
-  const tabs = state.layout === 'list' && <ResultKindTabs active={state.kind} />;
+  const tabs = <ResultKindTabs active={state.kind} />;
 
   if (state.kind === 'albums' || state.kind === 'playlists') {
     return (

@@ -82,9 +82,13 @@ export function PlaylistAddIcon({ size = 14 }: IconProps) {
       stroke="currentColor"
       strokeWidth="1.45"
       strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M2.5 4.2h8.5M2.5 8h6M2.5 11.8h5M11.8 9v4.6M9.5 11.3h4.6" />
+      <path d="M2.2 3.8h7.8M2.2 7.2h5.2" />
+      <path d="M7.8 11.4V6.4l4.4-1v4.4" />
+      <circle cx="6.2" cy="11.8" r="1.6" />
+      <path d="M12.2 9.4v4.4M10 11.6h4.4" />
     </svg>
   );
 }

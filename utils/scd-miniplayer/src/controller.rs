@@ -20,11 +20,13 @@ pub struct MiniPlayerController {
     dragging_volume: bool,
     volume_hovered: bool,
     show_remaining: bool,
+    up_next_offset: usize,
     last_vol_click: Option<Instant>,
     like_down_at: Option<Instant>,
     seek_rect: Option<Rect>,
     volume_bay: Option<Rect>,
     volume_meter: Option<Rect>,
+    up_next_rect: Option<Rect>,
     focus_groups: Vec<FocusGroup>,
 }
 
@@ -49,12 +51,21 @@ impl MiniPlayerController {
         self.show_remaining
     }
 
+    pub fn up_next_offset(&self) -> usize {
+        self.up_next_offset
+    }
+
+    pub fn reset_up_next_offset(&mut self) {
+        self.up_next_offset = 0;
+    }
+
     pub fn reset_on_hide(&mut self) {
         self.interaction = InteractionState::default();
         self.focus.clear();
         self.dragging_seek = false;
         self.dragging_volume = false;
         self.volume_hovered = false;
+        self.up_next_offset = 0;
         self.like_down_at = None;
     }
 
@@ -62,6 +73,7 @@ impl MiniPlayerController {
         self.seek_rect = geom.seek_rect;
         self.volume_bay = geom.volume_bay;
         self.volume_meter = geom.volume_meter;
+        self.up_next_rect = geom.up_next_rect;
         self.focus_groups = geom.focus_groups.clone();
         self.focus.prune(&self.focus_groups);
     }
@@ -170,7 +182,10 @@ impl MiniPlayerController {
                 return (true, Some(MiniPlayerAction::ResetVolume));
             }
             self.last_vol_click = Some(now);
-            if let Some(act) = self.volume_meter.map(|r| volume_at_x(r, x, false)) {
+            if let Some(act) = self
+                .volume_meter
+                .map(|r| volume_at_x(r, x, false, model.max_volume()))
+            {
                 self.dragging_volume = true;
                 return (true, Some(act));
             }
@@ -211,7 +226,9 @@ impl MiniPlayerController {
             return (true, Some(act));
         }
         if self.dragging_volume
-            && let Some(act) = self.volume_meter.map(|r| volume_at_x(r, x, false))
+            && let Some(act) = self
+                .volume_meter
+                .map(|r| volume_at_x(r, x, false, model.max_volume()))
         {
             return (true, Some(act));
         }
@@ -253,12 +270,6 @@ impl MiniPlayerController {
         delta_x: f32,
         delta_y: f32,
     ) -> (bool, Option<MiniPlayerAction>) {
-        if !self
-            .volume_bay
-            .is_some_and(|r| r.contains(Point::new(x, y)))
-        {
-            return (false, None);
-        }
         let dir = if delta_y > 0.0 || delta_x > 0.0 {
             1i16
         } else if delta_y < 0.0 || delta_x < 0.0 {
@@ -266,7 +277,31 @@ impl MiniPlayerController {
         } else {
             return (false, None);
         };
-        let next = (i16::from(model.volume) + dir * 5).clamp(0, 100) as u8;
+        if self
+            .up_next_rect
+            .is_some_and(|r| r.contains(Point::new(x, y)))
+            && model.up_next_count > 1
+        {
+            let max_off = model.up_next_count - 1;
+            let next = if dir < 0 {
+                (self.up_next_offset + 1).min(max_off)
+            } else {
+                self.up_next_offset.saturating_sub(1)
+            };
+            if next != self.up_next_offset {
+                self.up_next_offset = next;
+                return (true, None);
+            }
+            return (false, None);
+        }
+        if !self
+            .volume_bay
+            .is_some_and(|r| r.contains(Point::new(x, y)))
+        {
+            return (false, None);
+        }
+        let max_vol = i16::from(model.max_volume());
+        let next = (i16::from(model.volume) + dir * 5).clamp(0, max_vol) as u8;
         (false, Some(MiniPlayerAction::SetVolume(next)))
     }
 

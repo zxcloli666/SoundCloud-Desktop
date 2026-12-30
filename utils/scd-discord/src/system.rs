@@ -30,10 +30,7 @@ impl SystemDriver {
 impl PresenceDriver for SystemDriver {
     fn connect(&mut self) -> Result<(), DriverError> {
         let mut client = DiscordIpcClient::new(&self.client_id);
-        client.connect_ipc().map_err(|error| match error {
-            Error::IPCNotFound | Error::IPCConnectionFailed => DriverError::NotRunning,
-            other => DriverError::Failed(other.to_string()),
-        })?;
+        client.connect_ipc().map_err(map_connect_error)?;
         client
             .send(
                 serde_json::json!({
@@ -133,11 +130,35 @@ fn check_reply(reply: Result<(u32, serde_json::Value), Error>) -> Result<(), Dri
     Ok(())
 }
 
+fn map_connect_error(error: Error) -> DriverError {
+    match error {
+        Error::IPCNotFound => DriverError::NotRunning,
+        Error::IPCConnectionFailed => DriverError::Failed(format!(
+            "discord ipc connection failed: {error} (Discord may be running with different permissions)"
+        )),
+        other => DriverError::Failed(other.to_string()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::check_reply;
+    use super::{check_reply, map_connect_error};
+    use crate::driver::DriverError;
     use discord_rich_presence::error::Error;
     use serde_json::json;
+
+    #[test]
+    fn ipc_connection_failed_is_preserved_as_failed_error() {
+        assert!(matches!(
+            map_connect_error(Error::IPCNotFound),
+            DriverError::NotRunning
+        ));
+        let mapped = map_connect_error(Error::IPCConnectionFailed);
+        assert!(matches!(
+            mapped,
+            DriverError::Failed(ref msg) if msg.contains("ipc connection failed")
+        ));
+    }
 
     #[test]
     fn check_reply_accepts_frame_ok() {

@@ -109,3 +109,41 @@ fn souvlaki_event_mapping_handles_keys_and_relative_seeks() {
         None
     );
 }
+
+#[tokio::test]
+async fn remote_cover_cache_replaces_https_url_with_local_file_url() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
+
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        if let Ok((mut stream, _)) = listener.accept().await {
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf).await;
+            let body = b"\x89PNG\r\n\x1a\nfake";
+            let resp = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            );
+            let _ = stream.write_all(resp.as_bytes()).await;
+            let _ = stream.write_all(body).await;
+        }
+    });
+
+    let dir = tempfile::tempdir().unwrap();
+    let mut cfg = NetConfig::new(dir.path(), dir.path().join("cache"));
+    cfg.images_upstream = format!("http://{addr}");
+    let net = Net::new(cfg).unwrap();
+    let cache =
+        crate::MediaCoverCache::new(net, dir.path().join("media-covers")).with_replace_https(true);
+    let url = "https://i1.sndcdn.com/artworks-test-t500x500.jpg";
+    let local = cache.fetch_and_cache(url).await.unwrap();
+    assert!(
+        local.starts_with("file://"),
+        "expected file URL, got {local}"
+    );
+    let cached = cache.cached_url(url).unwrap();
+    assert_eq!(cached, local);
+    server.abort();
+}

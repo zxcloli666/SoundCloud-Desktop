@@ -74,6 +74,7 @@ pub async fn export(app: App, args: PlaylistExportArgs) -> Result<bool, RpcError
             ListKey::PlaylistTracks { urn },
             &pl.title,
             args.format,
+            args.effects,
             args.dialog.unwrap_or_default(),
         )
         .await

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { rpc, useSlice } from '../../core';
-import type { CloseAction, Language, StartupPage } from '../../core/gen/rpc';
+import type { CloseAction, Language, StartupPage, TrayLeftClick } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import {
   AlertCircleIcon,
@@ -31,6 +31,7 @@ const LANGUAGES: ReadonlyArray<{ id: Language; label: string }> = [
   { id: 'uk', label: 'Українська' },
   { id: 'de', label: 'Deutsch' },
   { id: 'ar', label: 'العربية' },
+  { id: 'zh', label: '中文' },
 ];
 
 const REQUEST_LANG_URL = 'https://github.com/zxcloli666/SoundCloud-Desktop/issues/new';
@@ -143,12 +144,17 @@ export const CloseButtonCard = memo(function CloseButtonCard() {
   const t = useT();
   const keep = useSlice('settings.desktop', (s) => s?.keep_webview ?? false);
   const closeAction = useSlice('settings.desktop', (s) => s?.close_action ?? 'tray');
+  const trayLeftClick = useSlice('settings.desktop', (s) => s?.tray_left_click ?? 'mini_player');
   const trayAvailable = useSlice('tray.status', (s) => s?.available ?? true);
   const active: CloseAction = trayAvailable ? closeAction : 'quit';
   const showKeepWebview = trayAvailable && closeAction !== 'quit';
   const options: ReadonlyArray<{ id: CloseAction; label: string; disabled?: boolean }> = [
     { id: 'tray', label: t('stCloseTray'), disabled: !trayAvailable },
     { id: 'quit', label: t('stCloseQuit') },
+  ];
+  const trayClickOptions: ReadonlyArray<{ id: TrayLeftClick; label: string }> = [
+    { id: 'mini_player', label: t('stTrayLeftClickMini') },
+    { id: 'show_window', label: t('stTrayLeftClickWindow') },
   ];
   return (
     <SettingsCard
@@ -172,6 +178,17 @@ export const CloseButtonCard = memo(function CloseButtonCard() {
         />
       }
     >
+      {trayAvailable && (
+        <SettingsRow title={t('stTrayLeftClick')} desc={t('stTrayLeftClickDesc')}>
+          <SettingsSegmented
+            value={trayLeftClick}
+            options={trayClickOptions}
+            onChange={(next) =>
+              void rpc('settings.desktop_patch', { tray_left_click: next }).catch(() => {})
+            }
+          />
+        </SettingsRow>
+      )}
       {showKeepWebview && (
         <SettingsRow title={t('stKeepWebview')} desc={t('stKeepWebviewDesc')}>
           <Switch

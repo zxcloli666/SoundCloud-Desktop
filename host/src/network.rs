@@ -47,9 +47,17 @@ pub struct Registered {
 pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartError> {
     let net = Net::new(net_config(app.config(), wiring.images_upstream))?;
     sc_net::register(app, &net);
-    let wallpaper = scd_wallpaper::register(app, wiring.wallpaper, net.clone(), wiring.desktop);
+    let wallpaper =
+        scd_wallpaper::register(app, wiring.wallpaper, net.clone(), wiring.desktop.clone());
     let health = wiring.health.then(|| net.start_health_on(app.runtime()));
-    let updater = scd_updater::register(app, wiring.updater, net.clone(), wiring.settings);
+    let skip_desktop = wiring.desktop.clone();
+    let updater_cfg = wiring.updater.with_skipped_version(
+        wiring.desktop.read(|s| s.skipped_update_version.clone()),
+        move |version| {
+            skip_desktop.update(|s| s.skipped_update_version = version);
+        },
+    );
+    let updater = scd_updater::register(app, updater_cfg, net.clone(), wiring.settings);
     let api = Api::new(net.clone(), wiring.api);
     sc_api::register(app, &wiring.store, &api)?;
     let auth = sc_auth::register(app, &wiring.store, &api)?;

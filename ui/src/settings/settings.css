@@ -98,9 +98,10 @@
   flex: 1;
   border: 0;
   background: transparent;
-  padding: 0 38px 0 34px;
+  padding: 0 60px 0 34px;
   color: rgb(var(--ink) / 0.9);
   font-size: 13px;
+  text-overflow: ellipsis;
   outline: none;
   user-select: text;
 }

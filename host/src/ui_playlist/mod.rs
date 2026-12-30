@@ -16,9 +16,10 @@ use crate::ui_gate::{Batch, run_projection};
 
 pub use self::args::{
     PlaylistArrangeArgs, PlaylistDropDupesArgs, PlaylistEditArgs, PlaylistExportArgs,
-    PlaylistHoverArgs, PlaylistMountArgs, PlaylistMoveArgs, PlaylistPlayAllArgs,
-    PlaylistPlayTrackArgs, PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs,
-    PlaylistRetryScope, PlaylistSharingArgs, PlaylistSortArgs, PlaylistUndoArgs, PlaylistUrnArgs,
+    PlaylistGenresArgs, PlaylistHoverArgs, PlaylistMountArgs, PlaylistMoveArgs,
+    PlaylistPlayAllArgs, PlaylistPlayTrackArgs, PlaylistQueryArgs, PlaylistRemoveArgs,
+    PlaylistRetryArgs, PlaylistRetryScope, PlaylistSharingArgs, PlaylistSortArgs, PlaylistUndoArgs,
+    PlaylistUrnArgs,
 };
 use self::controller::PlaylistController;
 pub use self::controller::PlaylistSlices;
@@ -47,6 +48,7 @@ pub fn register(app: &mut Builder) -> PlaylistSlices {
     app.provide(PlaylistController::new());
     app.method("ui.playlist_mount", actions::mount);
     app.method("ui.playlist_set_query", actions::set_query);
+    app.method("ui.playlist_set_genres", actions::set_genres);
     app.method("ui.playlist_set_sort", actions::set_sort);
     app.method("ui.playlist_save_sort", actions::save_sort);
     app.method("ui.playlist_more", actions::more);

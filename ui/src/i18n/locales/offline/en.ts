@@ -122,4 +122,5 @@ export const offlineEn = {
   offErrorLoad: 'Could not load the offline library',
   offErrorClearCache: 'Could not clear the cache',
   offNetCheck: 'Check network',
+  offExportCached: 'Export cache',
 };

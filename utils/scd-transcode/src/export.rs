@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use sc_cache::{ExportFormat, ExportJob, ExportTags};
+use sc_cache::{ExportEffects, ExportFormat, ExportJob, ExportTags};
 
 use crate::command::{quiet, run};
 use crate::m4a::is_mp4_file;
@@ -51,15 +51,46 @@ pub fn tag_args(tags: &ExportTags) -> Vec<String> {
     .collect()
 }
 
+pub fn effects_filter(effects: ExportEffects) -> Option<String> {
+    let fx = effects.normalized()?;
+    let mut chain = Vec::new();
+    let pitch_factor = if fx.pitch.abs() > 0.01 {
+        let factor = 2.0_f64.powf(fx.pitch / 12.0);
+        chain.push(format!("asetrate=44100*{factor:.6}"));
+        chain.push("aresample=44100".to_owned());
+        factor
+    } else {
+        1.0
+    };
+    let mut tempo = (fx.rate / pitch_factor).clamp(0.125, 8.0);
+    while tempo > 2.0 {
+        chain.push("atempo=2.0".to_owned());
+        tempo /= 2.0;
+    }
+    while tempo < 0.5 {
+        chain.push("atempo=0.5".to_owned());
+        tempo /= 0.5;
+    }
+    if (tempo - 1.0).abs() > 0.001 {
+        chain.push(format!("atempo={tempo:.6}"));
+    }
+    (!chain.is_empty()).then(|| chain.join(","))
+}
+
 pub async fn export(ffmpeg: &Path, job: ExportJob) -> Result<(), String> {
     let tmp = sibling(&job.dest, job.format.extension());
     let cover = write_cover(&job).await;
-    let copy_audio = job.format == ExportFormat::M4a && is_mp4_file(&job.audio).await;
+    let audio_filter = job.effects.and_then(effects_filter);
+    let copy_audio =
+        audio_filter.is_none() && job.format == ExportFormat::M4a && is_mp4_file(&job.audio).await;
 
     let mut cmd = quiet(ffmpeg);
     cmd.arg("-i").arg(&job.audio);
     if let Some(cover) = &cover {
         cmd.arg("-i").arg(cover);
+    }
+    if let Some(filter) = &audio_filter {
+        cmd.arg("-af").arg(filter);
     }
     cmd.args(export_args(job.format, cover.is_some(), copy_audio))
         .args(tag_args(&job.tags))
@@ -104,9 +135,28 @@ async fn commit(tmp: &Path, dest: &Path) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use sc_cache::{ExportFormat, ExportTags};
+    use sc_cache::{ExportEffects, ExportFormat, ExportTags};
 
-    use super::{export_args, tag_args};
+    use super::{effects_filter, export_args, tag_args};
+
+    #[test]
+    fn effects_filter_handles_neutral_speed_and_pitch() {
+        assert_eq!(effects_filter(ExportEffects::default()), None);
+        let fast = effects_filter(ExportEffects {
+            rate: 1.25,
+            pitch: 0.0,
+        })
+        .unwrap();
+        assert_eq!(fast, "atempo=1.250000");
+        let pitched = effects_filter(ExportEffects {
+            rate: 0.85,
+            pitch: -3.0,
+        })
+        .unwrap();
+        assert!(pitched.contains("asetrate=44100*"));
+        assert!(pitched.contains("aresample=44100"));
+        assert!(pitched.contains("atempo="));
+    }
 
     #[test]
     fn mp3_export_reencodes_and_m4a_copies() {

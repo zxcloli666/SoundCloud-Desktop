@@ -11,6 +11,9 @@ export const PlayerSeek = memo(function PlayerSeek() {
     96,
     seekStyle === 'waveform',
   );
+  const trim = useSlice('settings.core', (s) =>
+    track.urn ? (s?.track_trims?.[track.urn] ?? null) : null,
+  );
 
   if (!track.urn) {
     return (
@@ -40,6 +43,7 @@ export const PlayerSeek = memo(function PlayerSeek() {
       disabled={disconnected}
       disconnected={disconnected}
       abLoop={playback.abLoop}
+      trim={trim}
       showTimes
       timesLayout="inline"
       toggleRemaining

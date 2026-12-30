@@ -14,7 +14,7 @@ import {
   Switch,
   superKeyName,
 } from '../../ui';
-import { SettingsButton, SettingsCard } from '../primitives';
+import { SettingsButton, SettingsCard, SettingsRow } from '../primitives';
 import { ACTION_LABEL_MAP, eventToAccelerator, HOTKEY_ACTIONS } from './hotkeysActions';
 
 export { HotkeyCaps } from '../../ui';
@@ -191,6 +191,7 @@ const HotkeyRow = memo(function HotkeyRow({
 const HotkeysCardInner = memo(function HotkeysCardInner() {
   const t = useT();
   const enabled = useSlice('settings.desktop', (s) => s?.global_hotkeys_enabled ?? false);
+  const disableLocal = useSlice('settings.desktop', (s) => s?.disable_local_hotkeys ?? false);
   const backend = useSlice('hotkeys.status', (s) => s?.backend ?? 'native');
 
   return (
@@ -209,6 +210,15 @@ const HotkeysCardInner = memo(function HotkeysCardInner() {
       }
     >
       {enabled && backend === 'wayland' && <WaylandHotkeysHint />}
+      <SettingsRow title={t('kbEnableLocal')} desc={t('kbClickToRebind')}>
+        <Switch
+          checked={!disableLocal}
+          label={t('kbEnableLocal')}
+          onChange={(next) =>
+            void rpc('settings.desktop_patch', { disable_local_hotkeys: !next }).catch(() => {})
+          }
+        />
+      </SettingsRow>
       {HOTKEY_ACTIONS.map((item) => (
         <HotkeyRow
           key={item.id}

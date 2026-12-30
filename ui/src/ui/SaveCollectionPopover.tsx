@@ -1,8 +1,9 @@
-import { memo, type RefObject, useCallback } from 'react';
+import { memo, type RefObject, useCallback, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import type { ExportFormat } from '../core/gen/rpc';
+import type { ExportEffects, ExportFormat } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
+import { ExportEffectsToggle, useCurrentExportEffects } from './ExportPopover';
 import { FolderInputIcon } from './Icons';
 import { Menu } from './Menu';
 import { CacheSection, type SaveSliceKey } from './SaveCollectionCache';
@@ -86,9 +87,11 @@ const ExportIdleSection = memo(function ExportIdleSection({
 }: {
   sliceKey: SaveSliceKey;
   onClose: () => void;
-  onStart: (format: ExportFormat) => void;
+  onStart: (format: ExportFormat, effects?: ExportEffects) => void;
 }) {
   const t = useT();
+  const [applyEffects, setApplyEffects] = useState(false);
+  const currentEffects = useCurrentExportEffects();
   const state = useSlice(
     sliceKey,
     (s): ExportIdleSlice => ({
@@ -104,8 +107,8 @@ const ExportIdleSection = memo(function ExportIdleSection({
   }, []);
   const handleStart = useCallback(() => {
     onClose();
-    onStart(state.format);
-  }, [onClose, onStart, state.format]);
+    onStart(state.format, applyEffects && currentEffects ? currentEffects : undefined);
+  }, [applyEffects, currentEffects, onClose, onStart, state.format]);
 
   return (
     <div className="ui-save-export">
@@ -145,6 +148,7 @@ const ExportIdleSection = memo(function ExportIdleSection({
           })}
         </div>
       </div>
+      <ExportEffectsToggle checked={applyEffects} onChange={setApplyEffects} />
     </div>
   );
 });
@@ -157,7 +161,7 @@ const ExportSection = memo(function ExportSection({
 }: {
   sliceKey: SaveSliceKey;
   onClose: () => void;
-  onStart: (format: ExportFormat) => void;
+  onStart: (format: ExportFormat, effects?: ExportEffects) => void;
   onCancel: () => void;
 }) {
   const active = useSlice(sliceKey, (s) => s?.export_active ?? false);
@@ -189,7 +193,7 @@ export const SavePopover = memo(function SavePopover({
   onClose: () => void;
   onCacheStart: () => void;
   onCacheCancel: () => void;
-  onExportStart: (format: ExportFormat) => void;
+  onExportStart: (format: ExportFormat, effects?: ExportEffects) => void;
   onExportCancel: () => void;
 }) {
   const t = useT();

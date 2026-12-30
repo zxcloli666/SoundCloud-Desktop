@@ -1,4 +1,4 @@
-use sc_app::{Builder, Change};
+use sc_app::{Builder, Change, Event};
 use sc_library::Library;
 use sc_player::Player;
 use scd_hotkeys::{HotkeyAction, HotkeysConfig, HotkeysHandle};
@@ -7,6 +7,8 @@ use tokio::sync::broadcast::error::RecvError;
 
 use crate::actions::{self, MediaAction};
 use crate::miniplayer::MiniPlayerHandle;
+
+pub const TOGGLE_EQUALIZER_EVENT: &str = "ui.toggle_equalizer";
 
 pub fn register(
     app: &mut Builder,
@@ -19,6 +21,8 @@ pub fn register(
     let runtime = app.runtime().clone();
     let mp = miniplayer.clone();
     let picker = app.state::<crate::tray::PlaylistPickerEvent>().cloned();
+    let eq_event: Event<()> = app.event(TOGGLE_EQUALIZER_EVENT);
+    let action_desktop = desktop.clone();
     let handle = scd_hotkeys::register(app, config, move |action| match action {
         HotkeyAction::AddToPlaylist => {
             if let Some(picker) = &picker
@@ -26,6 +30,12 @@ pub fn register(
                 && !sc_local::is_local_urn(&track.urn)
             {
                 picker.open(&track.urn);
+            }
+        }
+        HotkeyAction::Equalizer => {
+            eq_event.emit(&());
+            if let Some(picker) = &picker {
+                picker.show_window();
             }
         }
         HotkeyAction::MiniPlayerToggle => mp.toggle(),
@@ -39,7 +49,8 @@ pub fn register(
         }
         other => {
             if let Some(media) = map_action(other) {
-                actions::dispatch(media, &player, &library, &runtime);
+                let cap = actions::max_volume(action_desktop.read(|s| s.volume_boost_200));
+                actions::dispatch(media, &player, &library, &runtime, cap);
             }
         }
     });
@@ -82,6 +93,7 @@ fn map_action(action: HotkeyAction) -> Option<MediaAction> {
         HotkeyAction::SeekForward => Some(MediaAction::SeekForward),
         HotkeyAction::SeekBack => Some(MediaAction::SeekBack),
         HotkeyAction::AddToPlaylist
+        | HotkeyAction::Equalizer
         | HotkeyAction::MiniPlayerToggle
         | HotkeyAction::MiniPlayerMode
         | HotkeyAction::MiniPlayerClickThrough => None,

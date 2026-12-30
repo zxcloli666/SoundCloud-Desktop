@@ -156,6 +156,7 @@ fn settings_catalog_and_phrases_are_complete() {
     assert!(cat.categories.len() >= 12);
     let en = settings_phrases_for(Language::En);
     let ru = settings_phrases_for(Language::Ru);
+    let zh = settings_phrases_for(Language::Zh);
     for entry in &cat.entries {
         assert!(
             en.get(&entry.id).map(|v| v.len()).unwrap_or(0) >= 5,
@@ -165,6 +166,11 @@ fn settings_catalog_and_phrases_are_complete() {
         assert!(
             ru.get(&entry.id).map(|v| v.len()).unwrap_or(0) >= 5,
             "missing ru phrases for {}",
+            entry.id
+        );
+        assert!(
+            zh.get(&entry.id).map(|v| v.len()).unwrap_or(0) >= 5,
+            "missing zh phrases for {}",
             entry.id
         );
     }
@@ -179,12 +185,25 @@ fn settings_catalog_and_phrases_are_complete() {
         Language::Uk,
         Language::De,
         Language::Ar,
+        Language::Zh,
     ] {
         let map = settings_phrases_for(lang);
         for id in [
             "settings.keepWebview",
             "hotkeys.actions.dislike",
             "hotkeys.actions.addToPlaylist",
+            "settings.trayLeftClick",
+            "hotkeys.actions.equalizer",
+            "settings.disableLocalHotkeys",
+            "settings.volumeBoost200",
+            "settings.soundwaveNoRemixes",
+            "settings.miniPlayerKaraoke",
+            "settings.hideClickThroughBorder",
+            "settings.showStarsBackground",
+            "settings.hideFlowdeckSides",
+            "settings.queuePanelPinned",
+            "settings.lyricsVisualizerStyle",
+            "settings.searchTilesAlwaysShowLabels",
         ] {
             assert!(cat.entries.iter().any(|entry| entry.id == id));
             assert!(
@@ -192,7 +211,7 @@ fn settings_catalog_and_phrases_are_complete() {
                 "{lang:?}: {id}"
             );
         }
-        assert!(map.len() >= 160, "too few phrases for {:?}", lang);
+        assert!(map.len() >= 190, "too few phrases for {:?}", lang);
     }
 }
 

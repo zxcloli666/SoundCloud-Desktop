@@ -30,6 +30,7 @@ function formatRemaining(ms: number, lang: string): string {
     if (lang === 'fr') return `${days} j ${h} h ${m} min`;
     if (lang === 'tr') return `${days} g ${h} sa ${m} dk`;
     if (lang === 'ko') return `${days}일 ${h}시간 ${m}분`;
+    if (lang === 'zh') return `${days}天 ${h}小时 ${m}分`;
     return `${days}d ${h}h ${m}m`;
   }
   return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs

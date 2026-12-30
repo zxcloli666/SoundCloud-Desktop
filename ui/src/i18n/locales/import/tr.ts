@@ -19,7 +19,7 @@ export const importTr = {
   impLinkPlaceholder: 'Spotify, YouTube veya Yandex Music bağlantısı yapıştırın...',
   impUnknownLink: 'Bağlantı tanınmadı',
   impTextPlaceholder: 'Sanatçı - Başlık\nSanatçı - Başlık\n...',
-  impVkHint: 'VK çalma listesi: parçaları seçin, kopyalayın, yapıştırın',
+  impVkHint: 'Kayıtlı müzikleri ve listeleri yüklemek için VK Audio erişim jetonunu yapıştırın.',
   impNamePlaceholder: 'Çalma listesi adı',
   impDefaultTitle: 'İçe aktarılan',
   impStart: 'İçe aktarmayı başlat',
@@ -274,4 +274,12 @@ export const importTr = {
   syncMobileIpRestrictedTitle: 'SoundCloud eşitlemeyi geçici olarak kısıtladı',
   syncMobileIpRestrictedSub:
     'Ağınız için sınır devreye girdi. Daha sonra deneyin veya ağ/VPN değiştirin.',
+  impTabSpotify: 'Spotify',
+  impTabVk: 'VK',
+  impSpotifyTitle: "OAuth jetonu ile Spotify'dan aktar",
+  impSpotifyHint:
+    'Beğenilen şarkıları ve özel listeleri yüklemek için Spotify Bearer jetonunu yapıştırın.',
+  impSpotifyTokenPlaceholder: 'Spotify OAuth jetonu',
+  impVkTitle: "Jeton ile VK Music'ten aktar",
+  impVkTokenPlaceholder: 'VK erişim jetonu',
 } as const;

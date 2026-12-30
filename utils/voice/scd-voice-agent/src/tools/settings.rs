@@ -3,13 +3,16 @@ use serde_json::{Value, json};
 
 pub use super::settings_io::{apply_setting, read_settings};
 
-pub const SETTING_KEYS: [&str; 22] = [
+pub const SETTING_KEYS: [&str; 33] = [
     "keep_webview",
+    "tray_left_click",
+    "disable_local_hotkeys",
     "theme",
     "performance",
     "equalizer",
     "equalizer_preset",
     "normalize_volume",
+    "volume_boost_200",
     "skip_silence",
     "crossfade",
     "crossfade_curve",
@@ -17,9 +20,17 @@ pub const SETTING_KEYS: [&str; 22] = [
     "autoplay",
     "wave_hide_liked",
     "wave_hide_listened",
+    "wave_no_remixes",
     "lyrics_highlight",
     "lyrics_visualizer",
+    "lyrics_visualizer_style",
     "lyrics_auto_sync",
+    "mini_player_karaoke",
+    "hide_click_through_border",
+    "show_stars_background",
+    "hide_flowdeck_sides",
+    "queue_panel_pinned",
+    "search_tiles_always_show_labels",
     "video_app_background",
     "home_cover_opacity",
     "floating_comments",
@@ -34,6 +45,8 @@ const THEMES: [&str; 3] = ["dark", "white", "system"];
 const PERF_MODES: [&str; 3] = ["light", "medium", "beauty"];
 const CROSSFADE_CURVES: [&str; 3] = ["equal_power", "linear", "smooth"];
 const STREAM_QUALITIES: [&str; 4] = ["auto", "sq", "hq", "uq"];
+const TRAY_LEFT_CLICKS: [&str; 2] = ["mini_player", "show_window"];
+const LYRICS_VISUALIZER_STYLES: [&str; 2] = ["bars", "trap_nation"];
 const LYRICS_HIGHLIGHTS: [&str; 2] = ["word", "line"];
 const VOICE_MODES: [&str; 4] = ["server", "hybrid", "pc", "custom"];
 
@@ -58,7 +71,19 @@ fn rule_of(key: &str) -> Option<Rule> {
     Some(match key {
         "theme" => Rule::Choice(THEMES.to_vec()),
         "performance" => Rule::Choice(PERF_MODES.to_vec()),
-        "keep_webview" | "equalizer" => Rule::Switch,
+        "tray_left_click" => Rule::Choice(TRAY_LEFT_CLICKS.to_vec()),
+        "keep_webview"
+        | "disable_local_hotkeys"
+        | "equalizer"
+        | "volume_boost_200"
+        | "wave_no_remixes"
+        | "mini_player_karaoke"
+        | "hide_click_through_border"
+        | "show_stars_background"
+        | "hide_flowdeck_sides"
+        | "queue_panel_pinned"
+        | "search_tiles_always_show_labels" => Rule::Switch,
+        "lyrics_visualizer_style" => Rule::Choice(LYRICS_VISUALIZER_STYLES.to_vec()),
         "equalizer_preset" => Rule::Choice(eq_preset_ids()),
         "normalize_volume" => Rule::Switch,
         "skip_silence" => Rule::Switch,
@@ -148,9 +173,9 @@ pub fn settings_hint() -> String {
     SETTING_KEYS
         .iter()
         .filter(|key| !matches!(rule_of(key), Some(Rule::Switch)))
-        .map(|key| format!("{key} {}", allowed_values(key)))
+        .map(|key| format!("{key}={}", allowed_values(key)))
         .collect::<Vec<_>>()
-        .join("; ")
+        .join(",")
 }
 
 pub fn shown_value(value: &SettingValue) -> Value {

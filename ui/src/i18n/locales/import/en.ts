@@ -271,4 +271,12 @@ export const importEn = {
   upSharingPrivate: 'Private',
   syncMobileIpRestrictedTitle: 'SoundCloud paused sync for this network',
   syncMobileIpRestrictedSub: 'A rate limit hit your network. Try later or switch network/VPN.',
+  impTabSpotify: 'Spotify',
+  impTabVk: 'VK',
+  impSpotifyTitle: 'Import from Spotify via OAuth token',
+  impSpotifyHint:
+    'Paste your Spotify Web API Bearer token to load liked songs and private playlists.',
+  impSpotifyTokenPlaceholder: 'Spotify OAuth token',
+  impVkTitle: 'Import from VK Music via token',
+  impVkTokenPlaceholder: 'VK access token',
 } as const;

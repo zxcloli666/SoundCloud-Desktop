@@ -63,6 +63,7 @@ pub fn describe(
             .date
             .clone()
             .or_else(|| shown.and_then(|release| release.published_at.clone())),
+        force: manifest.force,
         manual: manual::build(info, assets, mirror, page),
     }
 }

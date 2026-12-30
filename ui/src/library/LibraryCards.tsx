@@ -9,7 +9,7 @@ import type {
   PlaylistKind,
 } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
-import { openPlaylistMenu, openTrackMenu } from '../menu';
+import { openAlbumMenu, openArtistMenu, openPlaylistMenu, openTrackMenu } from '../menu';
 import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import {
@@ -109,15 +109,23 @@ export const LibraryPlaylistCard = memo(function LibraryPlaylistCard({
   const playing = useSlice('player.now', (n) => Boolean(active && n?.playing));
 
   const openPlaylist = useCallback(() => {
-    navigate(`/playlist/${encodeURIComponent(item.urn)}`);
-  }, [item.urn]);
+    if (item.album_id) {
+      navigate(`/album/${encodeURIComponent(item.album_id)}`);
+    } else {
+      navigate(`/playlist/${encodeURIComponent(item.urn)}`);
+    }
+  }, [item.album_id, item.urn]);
 
   const playPlaylist = useCallback(
     (e: MouseEvent) => {
       e.stopPropagation();
-      void rpc('ui.library_play_playlist', { urn: item.urn }).catch(() => {});
+      if (item.album_id) {
+        void rpc('library.play_album', { id: item.album_id }).catch(() => {});
+      } else {
+        void rpc('ui.library_play_playlist', { urn: item.urn }).catch(() => {});
+      }
     },
-    [item.urn],
+    [item.album_id, item.urn],
   );
 
   const kindLabel = item.release_kind ? t(KIND_LABELS[item.release_kind]) : null;
@@ -137,7 +145,17 @@ export const LibraryPlaylistCard = memo(function LibraryPlaylistCard({
       showPlayOverlay={false}
       onOpen={openPlaylist}
       onTitleClick={openPlaylist}
-      onContextMenu={(e) => openPlaylistMenu(e, item.urn)}
+      onContextMenu={(e) =>
+        item.album_id
+          ? openAlbumMenu(e, {
+              id: item.album_id,
+              title: item.title,
+              artist: item.owner,
+              coverRaw: item.cover_raw,
+              scPlaylistUrn: item.urn.startsWith('soundcloud:') ? item.urn : null,
+            })
+          : openPlaylistMenu(e, item.urn)
+      }
       topLeft={
         item.sharing === 'private' ? (
           <span
@@ -210,12 +228,33 @@ export const LibraryArtistCard = memo(function LibraryArtistCard({
         subtitle={subtitle}
         showPlayOverlay={false}
         onOpen={openUser}
+        onContextMenu={(e) =>
+          openArtistMenu(e, {
+            id: item.urn,
+            kind: 'user',
+            name: item.username,
+            avatarRaw: item.avatar_raw,
+          })
+        }
       />
     );
   }
 
   return (
-    <button type="button" data-ui="shelf-card" onClick={openUser} className="lib-user-panel">
+    <button
+      type="button"
+      data-ui="shelf-card"
+      onClick={openUser}
+      onContextMenu={(e) =>
+        openArtistMenu(e, {
+          id: item.urn,
+          kind: 'user',
+          name: item.username,
+          avatarRaw: item.avatar_raw,
+        })
+      }
+      className="lib-user-panel"
+    >
       <div className="lib-user-panel__avatar">
         <SafeImg
           src={cover}

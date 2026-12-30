@@ -11,6 +11,7 @@ import {
   CloseIcon,
   CollectionTrackList,
   Empty,
+  GenreFilterBar,
   Menu,
   MenuItem,
   MusicNoteIcon,
@@ -160,10 +161,15 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
     }
   }, []);
 
+  const onGenresChange = useCallback((next: string[]) => {
+    void rpc('ui.playlist_set_genres', { genres: next }).catch(() => {});
+  }, []);
+
   if (!view) return null;
 
   const trimmed = view.query.trim();
-  const countLabel = trimmed
+  const hasFilter = trimmed.length > 0 || (view.genres?.length ?? 0) > 0;
+  const countLabel = hasFilter
     ? t('plFindCount', { count: view.tracks.length, total: view.total_loaded })
     : String(view.tracks.length);
 
@@ -277,6 +283,11 @@ export const PlaylistTrackSection = memo(function PlaylistTrackSection() {
   return (
     <div className="pl-tracks-wrap" data-ui="playlist-tracks">
       {view.notice && <NoticeBanner notice={view.notice} />}
+      <GenreFilterBar
+        selected={view.genres ?? []}
+        available={view.available_genres ?? []}
+        onChange={onGenresChange}
+      />
       <CollectionTrackList
         title={t('plTheSequence')}
         countLabel={countLabel}

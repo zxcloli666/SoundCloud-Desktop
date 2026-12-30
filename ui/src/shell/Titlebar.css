@@ -2,7 +2,7 @@
   position: relative;
   z-index: 50;
   height: 56px;
-  padding: 0 12px;
+  padding: 0 0 0 12px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -12,10 +12,10 @@
   background: var(--shell-top);
 }
 
-.sh-titlebar__left,
 .sh-titlebar__right {
   display: flex;
   align-items: center;
+  align-self: stretch;
   gap: 10px;
   flex-shrink: 0;
 }
@@ -101,18 +101,26 @@
   outline: none;
 }
 
-.sh-win-ctrls {
+.sh-titlebar__left {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.sh-win-ctrls {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 0;
   flex-shrink: 0;
 }
 
 .sh-win-btn {
-  width: 38px;
-  height: 34px;
+  width: 44px;
+  height: 100%;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   background: transparent;
   color: rgb(var(--ink) / 0.48);
   display: inline-flex;

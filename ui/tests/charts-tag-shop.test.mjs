@@ -18,12 +18,12 @@ after(async () => {
   await vite.close();
 });
 
-test('all 10 star shop locales share identical keys, placeholders, and zero em/en dashes', async () => {
+test('all 11 star shop locales share identical keys, placeholders, and zero em/en dashes', async () => {
   const dir = uiPath('src/i18n/locales/star/shop');
   const files = readdirSync(dir)
     .filter((name) => name.endsWith('.ts'))
     .sort();
-  assert.equal(files.length, 10);
+  assert.equal(files.length, 11);
 
   const enMod = await vite.ssrLoadModule('/src/i18n/locales/star/shop/en.ts');
   const enObj = enMod.starShopEn;

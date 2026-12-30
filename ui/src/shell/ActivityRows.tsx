@@ -107,9 +107,16 @@ function SyncJobCard({ item, onClose }: { item: ActivityItem; onClose: () => voi
   const t = useT();
   const snap = useSyncSnap();
   const copy = useSyncCopy(snap);
-  const mobileCanStart = useSlice('desktop.mobile_sync', (s) =>
-    Boolean(s?.can_start || s?.phase === 'needs_consent'),
-  );
+  const mobileSync = useSlice('desktop.mobile_sync', (s) => s);
+  const hasPending =
+    snap.pendingCount > 0 ||
+    snap.delayedCount > 0 ||
+    snap.failedOnly > 0 ||
+    item.pending > 0 ||
+    (mobileSync?.pending ?? 0) > 0;
+  const mobileCanStart =
+    mobileSync?.phase !== 'syncing' &&
+    Boolean(mobileSync?.can_start || mobileSync?.phase === 'needs_consent' || hasPending);
   const canStartMobileSync = mobileCanStart && copy.state !== 'relogin';
   const title =
     copy.state === 'delayed'

@@ -23,6 +23,11 @@ export const MiniPlayerCard = memo(function MiniPlayerCard() {
     'settings.desktop',
     (s) => s?.mini_player_game_animations ?? false,
   );
+  const karaoke = useSlice('settings.desktop', (s) => s?.mini_player_karaoke ?? false);
+  const hideClickBorder = useSlice(
+    'settings.desktop',
+    (s) => s?.hide_click_through_border ?? false,
+  );
   const onTopAvailable = useSlice('miniplayer.status', (s) => s?.on_top_available ?? true);
   const onTopReason = useSlice('miniplayer.status', (s) => s?.on_top_unavailable_reason ?? null);
   const stockOpacity = useSlice('ui.perf', (p) => p?.tray_stock_opacity);
@@ -136,6 +141,24 @@ export const MiniPlayerCard = memo(function MiniPlayerCard() {
           label={t('stMiniSolid')}
           onChange={(v) =>
             void rpc('settings.desktop_patch', { mini_player_solid: v }).catch(() => {})
+          }
+        />
+      </SettingsRow>
+      <SettingsRow title={t('stMiniKaraoke')} desc={t('stMiniKaraokeDesc')}>
+        <Switch
+          checked={karaoke}
+          label={t('stMiniKaraoke')}
+          onChange={(v) =>
+            void rpc('settings.desktop_patch', { mini_player_karaoke: v }).catch(() => {})
+          }
+        />
+      </SettingsRow>
+      <SettingsRow title={t('stMiniHideClickBorder')} desc={t('stMiniHideClickBorderDesc')}>
+        <Switch
+          checked={hideClickBorder}
+          label={t('stMiniHideClickBorder')}
+          onChange={(v) =>
+            void rpc('settings.desktop_patch', { hide_click_through_border: v }).catch(() => {})
           }
         />
       </SettingsRow>

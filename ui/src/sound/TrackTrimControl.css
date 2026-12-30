@@ -1,0 +1,49 @@
+.snd-trim {
+  grid-column: 1 / -1;
+}
+
+.snd-trim__room {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(var(--warn) / 0.14);
+  color: rgb(var(--warn));
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.snd-trim__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.snd-trim__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.snd-trim__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.snd-trim__nudge {
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.04);
+  color: rgb(var(--ink) / 0.72);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.snd-trim__nudge:hover {
+  background: rgb(var(--ink) / 0.1);
+  color: var(--ui-text);
+}

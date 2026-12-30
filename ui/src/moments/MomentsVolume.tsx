@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef } from 'react';
-import { rpc } from '../core';
+import { rpc, useSlice } from '../core';
 import type { PlayerNow } from '../core/gen/rpc';
 import * as socket from '../core/socket';
 import * as store from '../core/store';
@@ -7,7 +7,6 @@ import { useT } from '../i18n';
 import { Slider } from '../ui';
 import './MomentsVolume.css';
 
-const VOLUME_MAX = 150;
 const VOLUME_SNAPS = [50, 100] as const;
 
 function readVolume(): number {
@@ -48,6 +47,8 @@ function VolumeIcon() {
 
 export const MomentsVolume = memo(function MomentsVolume() {
   const t = useT();
+  const volumeBoost200 = useSlice('settings.desktop', (s) => s?.volume_boost_200 ?? false);
+  const volumeMax = volumeBoost200 ? 200 : 150;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const pillRef = useRef<HTMLButtonElement | null>(null);
   const pillNumRef = useRef<HTMLSpanElement | null>(null);
@@ -121,7 +122,7 @@ export const MomentsVolume = memo(function MomentsVolume() {
             readValue={readVolume}
             subscribeValue={subscribeVolume}
             min={0}
-            max={VOLUME_MAX}
+            max={volumeMax}
             snapPoints={VOLUME_SNAPS}
             warnAbove={100}
             ariaLabel={t('volume')}

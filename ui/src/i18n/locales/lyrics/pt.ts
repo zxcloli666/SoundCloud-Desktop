@@ -83,4 +83,12 @@ export const lyricsPt: Record<keyof typeof lyricsEn, string> = {
   lySyncErrLowConfidence: 'Não foi possível alinhar a letra com o áudio',
   lySyncErrSave: 'Não foi possível salvar a letra sincronizada',
   lySyncErrModelMissing: 'O modelo de sincronia não foi baixado',
+  lyQuoteCardTitle: 'Cartão de citação',
+  lyQuoteCardSub: 'Escolha até {max} linhas para compartilhar como imagem',
+  lyQuoteDownloadPng: 'Baixar PNG',
+  lyQuoteSelectHint: 'Selecione linhas à esquerda',
+  lyQuoteStyleAurora: 'Aurora',
+  lyQuoteStyleObsidian: 'Obsidiana',
+  lyQuoteStyleEditorial: 'Papel',
+  lyQuoteStyleVinyl: 'Vinil',
 };

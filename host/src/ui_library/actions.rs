@@ -7,12 +7,13 @@ use scd_settings::{
 };
 
 use super::args::{
-    LibraryOrderSection, LibraryRefreshArgs, LibraryRefreshScope, LibraryReorderArgs,
-    LibraryResetOrderArgs, LibrarySectionArgs,
+    LibraryExportLikesArgs, LibraryOrderSection, LibraryRefreshArgs, LibraryRefreshScope,
+    LibraryReorderArgs, LibraryResetOrderArgs, LibrarySectionArgs,
 };
 use super::controller::LibraryController;
 use super::layout::{read_list, read_slice, section_wire_id, utc_offset_minutes};
 use super::types::LibrarySection;
+use crate::ui_shell::{ToastTone, push_toast};
 
 pub async fn more_releases(app: App, _: ()) -> Result<(), RpcError> {
     app.state::<Library>().more(&ListKey::Releases);
@@ -112,4 +113,24 @@ pub async fn reset_order(app: App, args: LibraryResetOrderArgs) -> Result<bool, 
         });
     }
     Ok(ok)
+}
+
+pub async fn export_likes(app: App, args: LibraryExportLikesArgs) -> Result<bool, RpcError> {
+    match app
+        .state::<Library>()
+        .export_pick(
+            ListKey::Likes,
+            "Likes",
+            args.format,
+            args.effects,
+            args.dialog.unwrap_or_default(),
+        )
+        .await
+    {
+        Ok(started) => Ok(started),
+        Err(err) => {
+            push_toast(&app, ToastTone::Bad, "library.export_failed", None);
+            Err(err)
+        }
+    }
 }

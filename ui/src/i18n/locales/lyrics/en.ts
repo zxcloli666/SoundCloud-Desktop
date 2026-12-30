@@ -81,4 +81,12 @@ export const lyricsEn = {
   lySyncErrLowConfidence: 'Could not match these lyrics to the audio',
   lySyncErrSave: 'Could not save synced lyrics',
   lySyncErrModelMissing: 'Sync model is not downloaded',
+  lyQuoteCardTitle: 'Lyric quote card',
+  lyQuoteCardSub: 'Pick up to {max} lines to share as an image',
+  lyQuoteDownloadPng: 'Download PNG',
+  lyQuoteSelectHint: 'Select lines on the left',
+  lyQuoteStyleAurora: 'Aurora',
+  lyQuoteStyleObsidian: 'Obsidian',
+  lyQuoteStyleEditorial: 'Paper',
+  lyQuoteStyleVinyl: 'Vinyl',
 } as const;

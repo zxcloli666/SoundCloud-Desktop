@@ -59,6 +59,7 @@ impl MiniPlayerState {
         {
             return;
         }
+        let prev_up_next_offset = self.controller.up_next_offset();
         let (changed, action) = match (&self.scene, &self.model, &event) {
             (Some(scene), Some(model), SurfaceEvent::Input(inp)) => {
                 self.controller.handle_input(scene, model, inp)
@@ -66,7 +67,9 @@ impl MiniPlayerState {
             (_, Some(model), SurfaceEvent::A11y(act)) => self.controller.handle_a11y(model, act),
             _ => (false, None),
         };
-        if changed {
+        if self.controller.up_next_offset() != prev_up_next_offset {
+            self.sync_and_paint(proxy, host);
+        } else if changed {
             self.paint_current(false);
         }
         if let Some(act) = action {
@@ -85,6 +88,10 @@ impl MiniPlayerState {
                     }
                     host.execute_miniplayer_action(MiniPlayerAction::Seek(pos));
                 }
+                MiniPlayerAction::PlayUpNext { .. } => {
+                    self.controller.reset_up_next_offset();
+                    host.execute_miniplayer_action(act);
+                }
                 other => host.execute_miniplayer_action(other),
             }
         }
@@ -98,6 +105,7 @@ impl MiniPlayerState {
             on_top_available: status.on_top_available,
             on_top_unavailable_reason: status.on_top_unavailable_reason,
             show_remaining: self.controller.show_remaining(),
+            up_next_offset: self.controller.up_next_offset(),
             waveform_urn: wf_urn,
             waveform_bars: wf_bars,
         };

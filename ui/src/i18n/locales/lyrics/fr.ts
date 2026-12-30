@@ -84,4 +84,12 @@ export const lyricsFr: Record<keyof typeof lyricsEn, string> = {
   lySyncErrLowConfidence: "Impossible d'aligner ces paroles sur l'audio",
   lySyncErrSave: "Impossible d'enregistrer les paroles synchronisées",
   lySyncErrModelMissing: "Le modèle de synchro n'est pas téléchargé",
+  lyQuoteCardTitle: 'Carte de citation',
+  lyQuoteCardSub: "Choisissez jusqu'à {max} lignes à partager en image",
+  lyQuoteDownloadPng: 'Télécharger PNG',
+  lyQuoteSelectHint: 'Sélectionnez des lignes à gauche',
+  lyQuoteStyleAurora: 'Aurore',
+  lyQuoteStyleObsidian: 'Obsidienne',
+  lyQuoteStyleEditorial: 'Papier',
+  lyQuoteStyleVinyl: 'Vinyle',
 };

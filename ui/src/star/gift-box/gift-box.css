@@ -34,7 +34,9 @@
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .sgb-pill.is-on {
@@ -131,7 +133,9 @@
   color: rgb(var(--ink) / 0.92);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .sgb-plan-btn.is-on {
@@ -209,7 +213,7 @@
 }
 
 .sgb-tag-scroll-wrap::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   right: 10px;
@@ -562,7 +566,10 @@
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .sgb-method-btn svg {

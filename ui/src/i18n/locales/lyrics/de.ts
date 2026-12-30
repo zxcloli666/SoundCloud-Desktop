@@ -81,4 +81,12 @@ export const lyricsDe = {
   lySyncErrLowConfidence: 'Text passt nicht zum Audio',
   lySyncErrSave: 'Synchronisierter Text konnte nicht gespeichert werden',
   lySyncErrModelMissing: 'Sync-Modell ist nicht heruntergeladen',
+  lyQuoteCardTitle: 'Textzitat-Karte',
+  lyQuoteCardSub: 'Wähle bis zu {max} Zeilen zum Teilen als Bild',
+  lyQuoteDownloadPng: 'PNG herunterladen',
+  lyQuoteSelectHint: 'Zeilen links auswählen',
+  lyQuoteStyleAurora: 'Aurora',
+  lyQuoteStyleObsidian: 'Obsidian',
+  lyQuoteStyleEditorial: 'Papier',
+  lyQuoteStyleVinyl: 'Vinyl',
 };

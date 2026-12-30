@@ -67,4 +67,11 @@ export const soundFr = {
   sndEqPresetLimit: "Jusqu'à {count} préréglages",
   sndRateReset: 'Réinitialiser à 1x',
   sndPitchReset: 'Réinitialiser la hauteur',
+  sndTrimTitle: 'Découpe du titre',
+  sndTrimStart: 'Début',
+  sndTrimEnd: 'Fin',
+  sndTrimSetStart: 'Définir le début à la position actuelle',
+  sndTrimSetEnd: 'Définir la fin à la position actuelle',
+  sndTrimReset: 'Réinitialiser la découpe',
+  sndTrimRoomBypass: 'Ignoré en salon Ensemble',
 } as const;

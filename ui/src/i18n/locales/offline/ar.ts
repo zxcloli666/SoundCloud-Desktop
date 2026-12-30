@@ -121,4 +121,5 @@ export const offlineAr = {
   offErrorLoad: 'تعذر تحميل المكتبة دون اتصال',
   offErrorClearCache: 'تعذر مسح الذاكرة المؤقتة',
   offNetCheck: 'فحص الشبكة',
+  offExportCached: 'تصدير الذاكرة المؤقتة',
 };

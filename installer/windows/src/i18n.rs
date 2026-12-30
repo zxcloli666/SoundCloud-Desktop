@@ -16,6 +16,7 @@ struct Catalog {
     uk: Table,
     de: Table,
     ar: Table,
+    zh: Table,
 }
 
 static CATALOG: OnceLock<Catalog> = OnceLock::new();
@@ -32,6 +33,7 @@ fn catalog() -> &'static Catalog {
         uk: parse_table(include_str!("../locales/uk.json")),
         de: parse_table(include_str!("../locales/de.json")),
         ar: parse_table(include_str!("../locales/ar.json")),
+        zh: parse_table(include_str!("../locales/zh.json")),
     })
 }
 
@@ -52,6 +54,7 @@ fn table_for(lang: Lang) -> &'static Table {
         Lang::Uk => &cat.uk,
         Lang::De => &cat.de,
         Lang::Ar => &cat.ar,
+        Lang::Zh => &cat.zh,
     }
 }
 

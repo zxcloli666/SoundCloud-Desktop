@@ -66,4 +66,11 @@ export const soundDe = {
   sndEqPresetLimit: 'Bis zu {count} Presets',
   sndRateReset: 'Auf 1x zurücksetzen',
   sndPitchReset: 'Tonhöhe zurücksetzen',
+  sndTrimTitle: 'Track-Zuschnitt',
+  sndTrimStart: 'Start',
+  sndTrimEnd: 'Ende',
+  sndTrimSetStart: 'Startpunkt auf aktuelle Position setzen',
+  sndTrimSetEnd: 'Endpunkt auf aktuelle Position setzen',
+  sndTrimReset: 'Zuschnitt zuruecksetzen',
+  sndTrimRoomBypass: 'Im Together-Raum deaktiviert',
 } as const;
