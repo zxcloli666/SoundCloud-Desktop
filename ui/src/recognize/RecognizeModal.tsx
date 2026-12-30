@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useT } from '../i18n';
-import { Modal, Segmented } from '../ui';
-import { clearRecognizeResult, startRecognize, stopRecognize } from './actions';
+import { Button, Modal, Segmented, UploadIcon } from '../ui';
+import { clearRecognizeResult, pickRecognizeFile, startRecognize, stopRecognize } from './actions';
 import { RecognizeHistoryList } from './RecognizeHistoryList';
 import { RecognizeMatchCard } from './RecognizeMatchCard';
 import { RecognizeStatus } from './RecognizeStatus';
@@ -30,7 +30,13 @@ export const RecognizeModal = memo(function RecognizeModal() {
 
   const active = state.phase === 'listening' || state.phase === 'matching';
   const effectiveSource: CaptureSource =
-    chosenSource === 'system' && !state.caps.system_audio ? 'mic' : chosenSource;
+    chosenSource === 'system' && !state.caps.system_audio
+      ? 'mic'
+      : chosenSource === 'file'
+        ? state.caps.system_audio
+          ? 'system'
+          : 'mic'
+        : chosenSource;
 
   useEffect(() => {
     if (!open) return;
@@ -76,6 +82,13 @@ export const RecognizeModal = memo(function RecognizeModal() {
   const handleRetry = useCallback(() => {
     handleStart(effectiveSource);
   }, [effectiveSource, handleStart]);
+
+  const handlePickFile = useCallback(() => {
+    setLocalError(null);
+    void pickRecognizeFile(t('recUploadFile')).catch(() => {
+      setLocalError('failed');
+    });
+  }, [t]);
 
   const tabOptions = useMemo(
     () => [
@@ -168,6 +181,18 @@ export const RecognizeModal = memo(function RecognizeModal() {
                   onRetry={handleRetry}
                   onToggle={handleToggle}
                 />
+                {!active && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    pill
+                    data-ui="recognize-pick-file"
+                    icon={<UploadIcon size={13} />}
+                    onClick={handlePickFile}
+                  >
+                    {t('recUploadFile')}
+                  </Button>
+                )}
               </div>
             )}
           </div>

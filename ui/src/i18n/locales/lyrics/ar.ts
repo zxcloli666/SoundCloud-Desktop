@@ -81,4 +81,12 @@ export const lyricsAr = {
   lySyncErrLowConfidence: 'تعذر مطابقة هذه الكلمات مع الصوت',
   lySyncErrSave: 'تعذر حفظ الكلمات المتزامنة',
   lySyncErrModelMissing: 'نموذج المزامنة غير منزّل',
+  lyQuoteCardTitle: 'بطاقة اقتباس كلمات',
+  lyQuoteCardSub: 'اختر حتى {max} أسطر لمشاركتها كصورة',
+  lyQuoteDownloadPng: 'تنزيل PNG',
+  lyQuoteSelectHint: 'اختر الأسطر من اليسار',
+  lyQuoteStyleAurora: 'شفق',
+  lyQuoteStyleObsidian: 'أوبسيديان',
+  lyQuoteStyleEditorial: 'ورقي',
+  lyQuoteStyleVinyl: 'فينيل',
 } as const;

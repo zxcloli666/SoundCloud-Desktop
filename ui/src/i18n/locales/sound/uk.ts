@@ -68,4 +68,11 @@ export const soundUk: Record<keyof typeof soundEn, string> = {
   sndEqPresetLimit: 'Не більше {count} пресетів',
   sndRateReset: 'Скинути до 1x',
   sndPitchReset: 'Скинути пітч',
+  sndTrimTitle: 'Обрізка треку',
+  sndTrimStart: 'Початок',
+  sndTrimEnd: 'Кінець',
+  sndTrimSetStart: 'Встановити початок обрізки з поточної позиції',
+  sndTrimSetEnd: 'Встановити кінець обрізки на поточній позиції',
+  sndTrimReset: 'Скинути обрізку',
+  sndTrimRoomBypass: 'Вимкнено у кімнаті «Разом»',
 };

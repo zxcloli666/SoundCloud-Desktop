@@ -8,6 +8,7 @@ import { lyricsPt } from './pt';
 import { lyricsRu } from './ru';
 import { lyricsTr } from './tr';
 import { lyricsUk } from './uk';
+import { lyricsZh } from './zh';
 
 export const lyricsLocales = {
   ar: lyricsAr,
@@ -20,4 +21,5 @@ export const lyricsLocales = {
   ru: lyricsRu,
   tr: lyricsTr,
   uk: lyricsUk,
+  zh: lyricsZh,
 };

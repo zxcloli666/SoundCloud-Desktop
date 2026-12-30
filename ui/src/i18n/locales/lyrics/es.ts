@@ -83,4 +83,12 @@ export const lyricsEs: Record<keyof typeof lyricsEn, string> = {
   lySyncErrLowConfidence: 'No se pudo ajustar esta letra al audio',
   lySyncErrSave: 'No se pudo guardar la letra sincronizada',
   lySyncErrModelMissing: 'El modelo de sincronización no está descargado',
+  lyQuoteCardTitle: 'Tarjeta de cita',
+  lyQuoteCardSub: 'Elige hasta {max} líneas para compartir como imagen',
+  lyQuoteDownloadPng: 'Descargar PNG',
+  lyQuoteSelectHint: 'Selecciona líneas a la izquierda',
+  lyQuoteStyleAurora: 'Aurora',
+  lyQuoteStyleObsidian: 'Obsidiana',
+  lyQuoteStyleEditorial: 'Papel',
+  lyQuoteStyleVinyl: 'Vinilo',
 };

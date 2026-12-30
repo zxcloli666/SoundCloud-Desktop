@@ -14,6 +14,7 @@ import {
   PlayIcon,
   RichText,
   SocialIcon,
+  UserPlusIcon,
 } from '../ui';
 import { AvatarArtifact, StatOrb, starTitleStyle, VerifiedBadge } from './PeopleHeroParts';
 
@@ -142,6 +143,18 @@ export const ArtistHeroSection = memo(function ArtistHeroSection() {
       actions={
         <>
           <ArtistPlayAllButton />
+          {hero.primary_sc_user_urn && (
+            <button
+              type="button"
+              data-ui="artist-follow"
+              aria-pressed={hero.is_followed}
+              onClick={() => void rpc('ui.artist_toggle_follow').catch(() => {})}
+              className={hero.is_followed ? 'pp-act-pill is-pinned' : 'pp-act-pill'}
+            >
+              {hero.is_followed ? <CheckIcon size={14} /> : <UserPlusIcon size={14} />}
+              <span>{hero.is_followed ? t('usrFollowing') : t('usrFollow')}</span>
+            </button>
+          )}
           <button
             type="button"
             aria-pressed={hero.is_pinned}

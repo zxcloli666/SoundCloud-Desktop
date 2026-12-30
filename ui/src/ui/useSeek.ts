@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useSlice } from '../core';
 import type { PlayerClock, PlayerDeck } from '../core/gen/rpc';
 import * as socket from '../core/socket';
 import * as store from '../core/store';
@@ -22,6 +23,7 @@ import {
 } from './seekPaint';
 
 const WHEEL_COMMIT_MS = 180;
+const LIGHT_FRAME_MS = 66;
 
 export type SeekControllerArgs = {
   trackUrn?: string | null;
@@ -49,6 +51,8 @@ export function useSeekController({
   const lastMax = useRef<{ track: HTMLElement; value: number } | null>(null);
   const pointerX = useRef(0);
   const pointerFrame = useRef<(() => void) | null>(null);
+  const lastRafPaintRef = useRef(0);
+  const perfMode = useSlice('settings.desktop', (s) => s?.perf_mode ?? 'full');
 
   const stateRef = useRef({
     clock: liveClock ? (store.get('player.clock') as PlayerClock | undefined) : clock,
@@ -159,8 +163,8 @@ export function useSeekController({
     const syncDeck = () => {
       const deck = store.get('player.deck') as PlayerDeck | undefined;
       stateRef.current.deckDuration = deck?.duration ?? null;
-      const busy = Boolean(deck?.loading);
-      refs.current.bars?.classList.toggle('is-loading', busy);
+      const busy = Boolean(deck?.loading) && !stateRef.current.clock?.playing;
+      refs.current.bars?.classList.toggle('is-loading', Boolean(deck?.loading));
       if (refs.current.playhead) refs.current.playhead.hidden = busy;
       paint(Date.now());
     };
@@ -189,9 +193,33 @@ export function useSeekController({
     if (isPageVisible()) paint(Date.now());
   }, [clock, durationSec, disabled, bars, showRemaining, paint]);
 
-  useVisibleRaf(!disabled && isPlaying, () => paint(Date.now()), {
-    onShow: () => paint(Date.now()),
-  });
+  useVisibleRaf(
+    !disabled && isPlaying,
+    (now) => {
+      const throttled =
+        perfMode === 'light' ||
+        (typeof document !== 'undefined' &&
+          typeof document.hasFocus === 'function' &&
+          !document.hasFocus());
+      if (throttled && now - lastRafPaintRef.current < LIGHT_FRAME_MS) return;
+      lastRafPaintRef.current = now;
+      paint(Date.now());
+    },
+    {
+      onShow: () => {
+        lastRafPaintRef.current = 0;
+        paint(Date.now());
+      },
+    },
+  );
+
+  useEffect(() => {
+    const barsEl = refs.current.bars;
+    if (!barsEl || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => paint(Date.now()));
+    ro.observe(barsEl);
+    return () => ro.disconnect();
+  }, [paint]);
 
   useLayoutEffect(() => {
     void trackUrn;

@@ -81,6 +81,7 @@ export const Slider = memo(function Slider({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const tipRef = useRef<HTMLSpanElement | null>(null);
   const draggingRef = useRef(false);
+  const lastClientRef = useRef<{ x: number; y: number } | null>(null);
   const localWriteUntilRef = useRef(0);
   const currentRef = useRef(readValue ? readValue() : (value ?? min));
 
@@ -119,19 +120,30 @@ export const Slider = memo(function Slider({
     if (value !== undefined && Date.now() >= localWriteUntilRef.current) paint(value);
   }, [value, readValue, subscribeValue, paint]);
 
-  const applyClientPos = (clientX: number, clientY: number, bypassSnap: boolean) => {
+  const applyClientPos = (clientX: number, clientY: number, fine: boolean, isMove: boolean) => {
     const el = rootRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const ratio = vertical
-      ? rect.height > 0
-        ? (rect.bottom - clientY) / rect.height
-        : 0
-      : rect.width > 0
-        ? (clientX - rect.left) / rect.width
-        : 0;
-    const raw = min + clamp(ratio, 0, 1) * span;
-    const next = snapValue(raw, min, max, step, snapPoints, resolvedSnapRadius, bypassSnap);
+    let raw: number;
+    if (fine && isMove && lastClientRef.current) {
+      const deltaPx = vertical
+        ? lastClientRef.current.y - clientY
+        : clientX - lastClientRef.current.x;
+      const extent = vertical ? rect.height : rect.width;
+      const deltaRatio = extent > 0 ? (deltaPx / extent) * 0.2 : 0;
+      raw = clamp(currentRef.current + deltaRatio * span, min, max);
+    } else {
+      const ratio = vertical
+        ? rect.height > 0
+          ? (rect.bottom - clientY) / rect.height
+          : 0
+        : rect.width > 0
+          ? (clientX - rect.left) / rect.width
+          : 0;
+      raw = min + clamp(ratio, 0, 1) * span;
+    }
+    lastClientRef.current = { x: clientX, y: clientY };
+    const next = snapValue(raw, min, max, step, snapPoints, resolvedSnapRadius, fine);
     localWriteUntilRef.current = Date.now() + 250;
     paint(next);
     onChange(next);
@@ -143,18 +155,20 @@ export const Slider = memo(function Slider({
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     draggingRef.current = true;
+    lastClientRef.current = { x: event.clientX, y: event.clientY };
     rootRef.current?.setAttribute('data-dragging', 'true');
-    applyClientPos(event.clientX, event.clientY, event.shiftKey);
+    applyClientPos(event.clientX, event.clientY, event.shiftKey, false);
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
-    applyClientPos(event.clientX, event.clientY, event.shiftKey);
+    applyClientPos(event.clientX, event.clientY, event.shiftKey, true);
   };
 
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
     draggingRef.current = false;
+    lastClientRef.current = null;
     localWriteUntilRef.current = Date.now() + 250;
     rootRef.current?.removeAttribute('data-dragging');
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {

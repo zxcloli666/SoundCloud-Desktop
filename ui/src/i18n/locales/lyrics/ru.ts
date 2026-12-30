@@ -84,4 +84,12 @@ export const lyricsRu: Record<keyof typeof lyricsEn, string> = {
   lySyncErrLowConfidence: 'Не удалось сопоставить текст с аудио',
   lySyncErrSave: 'Не удалось сохранить синхронный текст',
   lySyncErrModelMissing: 'Модель синхронизации не скачана',
+  lyQuoteCardTitle: 'Карточка с цитатой',
+  lyQuoteCardSub: 'Выберите до {max} строк, чтобы сохранить или скопировать картинку',
+  lyQuoteDownloadPng: 'Скачать PNG',
+  lyQuoteSelectHint: 'Выберите строки слева',
+  lyQuoteStyleAurora: 'Аврора',
+  lyQuoteStyleObsidian: 'Обсидиан',
+  lyQuoteStyleEditorial: 'Бумага',
+  lyQuoteStyleVinyl: 'Винил',
 };

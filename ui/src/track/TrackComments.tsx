@@ -1,23 +1,13 @@
-import { type MouseEvent, memo, useCallback, useMemo } from 'react';
+import { type MouseEvent, memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import type { TrackCommentItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
-import {
-  formatCount,
-  HeartIcon,
-  MessageCircleIcon,
-  PlayIcon,
-  SafeImg,
-  TrashIcon,
-  VirtualList,
-} from '../ui';
+import { formatCount, HeartIcon, MessageCircleIcon, PlayIcon, SafeImg, TrashIcon } from '../ui';
 import { RichText } from './RichText';
 import { CommentComposer } from './TrackComposer';
 import './TrackComments.css';
-
-const COMMENT_ROW_HEIGHT = 104;
 
 type CommentLabels = {
   deleteComment: string;
@@ -191,15 +181,22 @@ export const TrackCommentsSection = memo(function TrackCommentsSection() {
   );
 
   const mobileButtons = data?.mobile_buttons ?? false;
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const canLoadMore = Boolean(data?.has_more && !data?.loading_more);
 
-  const renderRow = useCallback(
-    (item: TrackCommentItem) => (
-      <CommentRow item={item} mobileButtons={mobileButtons} labels={labels} onSeek={onSeek} />
-    ),
-    [mobileButtons, labels, onSeek],
-  );
-
-  const keyOf = useCallback((item: TrackCommentItem) => item.urn, []);
+  useEffect(() => {
+    if (!canLoadMore) return;
+    const el = sentinelRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) onNearEnd();
+      },
+      { rootMargin: '360px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [canLoadMore, onNearEnd]);
 
   if (!data?.urn) return null;
 
@@ -228,17 +225,19 @@ export const TrackCommentsSection = memo(function TrackCommentsSection() {
         </div>
       ) : (
         <div data-ui="comments" className="tr-comments__list" onClick={onListClick}>
-          <VirtualList
-            items={data.items}
-            rowHeight={COMMENT_ROW_HEIGHT}
-            overscan={6}
-            useMainScroll
-            getKey={keyOf}
-            renderRow={renderRow}
-            onNearEnd={data.has_more && !data.loading_more ? onNearEnd : undefined}
-          />
+          <div className="tr-comments__items">
+            {data.items.map((item) => (
+              <CommentRow
+                key={item.urn}
+                item={item}
+                mobileButtons={mobileButtons}
+                labels={labels}
+                onSeek={onSeek}
+              />
+            ))}
+          </div>
           {data.has_more && (
-            <div className="tr-comments__more">
+            <div ref={sentinelRef} className="tr-comments__more">
               <button
                 type="button"
                 disabled={data.loading_more}

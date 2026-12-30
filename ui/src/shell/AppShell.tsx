@@ -10,6 +10,7 @@ import { loginPage } from './lazyPages';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { ShellRuntime } from './ShellRuntime';
 import { Sidebar } from './Sidebar';
+import { StarsBackdrop } from './StarsBackdrop';
 import { ThemeRuntime } from './ThemeRuntime';
 import { Titlebar } from './Titlebar';
 import { ToastHost } from './ToastHost';
@@ -142,6 +143,7 @@ export const AppShell = memo(function AppShell() {
             <CoverTint />
             <PageGlow />
             <AmbientGlow />
+            <StarsBackdrop />
 
             <ProfileScope id="titlebar">
               <Titlebar />

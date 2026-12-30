@@ -121,4 +121,5 @@ export const offlineKo = {
   offErrorLoad: '오프라인 라이브러리를 불러오지 못했습니다',
   offErrorClearCache: '캐시를 비우지 못했습니다',
   offNetCheck: '네트워크 확인',
+  offExportCached: '캐시 내보내기',
 };

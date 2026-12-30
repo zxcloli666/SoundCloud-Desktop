@@ -7,11 +7,10 @@ import { useT } from '../i18n';
 import { Slider, VolumeIcon } from '../ui';
 import './LyricsAudioCard.css';
 
-const VOLUME_MAX = 150;
 const VOLUME_SNAPS = [50, 100] as const;
 const RATE_MIN = 0.5;
 const RATE_MAX = 2.0;
-const RATE_STEP = 0.05;
+const RATE_STEP = 0.01;
 const RATE_SNAPS = [1.0] as const;
 
 function readVolume(): number {
@@ -47,6 +46,8 @@ export const LyricsAudioCard = memo(function LyricsAudioCard({
   const rateLabelRef = useRef<HTMLButtonElement | null>(null);
   const rate = useSlice('player.now', (n) => n?.rate ?? 1);
   const volume = useSlice('player.now', (n) => n?.volume ?? 100);
+  const volumeBoost200 = useSlice('settings.desktop', (s) => s?.volume_boost_200 ?? false);
+  const volumeMax = volumeBoost200 ? 200 : 150;
   const isDefaultRate = Math.abs(rate - 1) < 0.005;
 
   const paintVol = useCallback((v: number) => {
@@ -109,7 +110,7 @@ export const LyricsAudioCard = memo(function LyricsAudioCard({
             readValue={readVolume}
             subscribeValue={subscribeNow}
             min={0}
-            max={VOLUME_MAX}
+            max={volumeMax}
             snapPoints={VOLUME_SNAPS}
             warnAbove={100}
             ariaLabel={t('volume')}

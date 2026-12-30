@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from 'react';
 import { routeKeyToDock } from '../chat/dockFocus';
 import { onEvent, rpc, watchSlice } from '../core';
 import type {
+  DesktopSettings,
   HotkeysStatus,
   LyricsNotice,
   PlayerClock,
@@ -17,6 +18,12 @@ import { navigate, usePathname } from '../router';
 import { openSettings } from '../settings';
 import { openStar } from '../star';
 import { extrapolatePosition } from '../ui';
+import {
+  isRecordingLocalHotkey,
+  LOCAL_HOTKEYS,
+  matchesLocalCombo,
+  resolveLocalHotkey,
+} from './localHotkeys';
 import { startPerfProbe } from './perfProbe';
 
 const WHEEL_NOTCH = 40;
@@ -216,36 +223,58 @@ export const ShellRuntime = memo(function ShellRuntime() {
         return;
       }
 
-      if (isEditable(event.target) || event.defaultPrevented) return;
+      if (isEditable(event.target) || event.defaultPrevented || isRecordingLocalHotkey()) return;
 
-      if ((event.key === '/' || code === 'Slash') && !mod) {
-        event.preventDefault();
-        document.getElementById('global-search-input')?.focus();
+      if (code === 'Escape') {
+        void rpc('ui.close_overlay').catch(() => {});
         return;
       }
 
-      if (mod || event.altKey) return;
+      const desktop = store.get('settings.desktop') as DesktopSettings | undefined;
+      if (desktop?.disable_local_hotkeys) return;
+      const overrides = desktop?.local_hotkeys;
+      const volumeMax = desktop?.volume_boost_200 ? 200 : 150;
 
-      switch (code) {
-        case 'Space': {
-          if (
-            event.target instanceof HTMLElement &&
-            event.target.closest('[data-ui="window-controls"]')
-          ) {
-            event.target.blur();
-          } else if (event.target instanceof HTMLButtonElement) {
-            return;
+      let matched: string | null = null;
+      for (const def of LOCAL_HOTKEYS) {
+        const bound = resolveLocalHotkey(def, overrides);
+        if (bound && matchesLocalCombo(event, bound)) {
+          matched = def.id;
+          break;
+        }
+        if (
+          def.altCombo &&
+          (!overrides || !Object.hasOwn(overrides, def.id)) &&
+          matchesLocalCombo(event, def.altCombo)
+        ) {
+          matched = def.id;
+          break;
+        }
+      }
+      if (!matched) return;
+
+      switch (matched) {
+        case 'search':
+          event.preventDefault();
+          document.getElementById('global-search-input')?.focus();
+          break;
+        case 'play': {
+          if (code === 'Space') {
+            if (
+              event.target instanceof HTMLElement &&
+              event.target.closest('[data-ui="window-controls"]')
+            ) {
+              event.target.blur();
+            } else if (event.target instanceof HTMLButtonElement) {
+              return;
+            }
           }
           event.preventDefault();
           void rpc('player.toggle').catch(() => {});
           break;
         }
-        case 'KeyK':
-          event.preventDefault();
-          void rpc('player.toggle').catch(() => {});
-          break;
-        case 'ArrowLeft':
-        case 'ArrowRight': {
+        case 'back':
+        case 'fwd': {
           const role =
             event.target instanceof HTMLElement ? event.target.getAttribute('role') : null;
           if (role === 'slider' || role === 'radio' || role === 'tab') {
@@ -258,12 +287,12 @@ export const ShellRuntime = memo(function ShellRuntime() {
           event.preventDefault();
           const step = event.shiftKey ? 15 : 5;
           const pos = extrapolatePosition(clock, dur);
-          const next = Math.max(0, Math.min(dur, pos + (code === 'ArrowRight' ? step : -step)));
+          const next = Math.max(0, Math.min(dur, pos + (matched === 'fwd' ? step : -step)));
           void rpc('player.seek', { pos: next }).catch(() => {});
           break;
         }
-        case 'ArrowUp':
-        case 'ArrowDown': {
+        case 'volUp':
+        case 'volDown': {
           const role =
             event.target instanceof HTMLElement ? event.target.getAttribute('role') : null;
           if (role === 'slider' || role === 'radio' || role === 'tab') {
@@ -274,54 +303,78 @@ export const ShellRuntime = memo(function ShellRuntime() {
           const step = event.shiftKey ? 1 : 5;
           const next = Math.max(
             0,
-            Math.min(150, (now?.volume ?? 100) + (code === 'ArrowUp' ? step : -step)),
+            Math.min(volumeMax, (now?.volume ?? 100) + (matched === 'volUp' ? step : -step)),
           );
           void rpc('player.set_volume', { volume: next }).catch(() => {});
           break;
         }
-        case 'KeyM':
+        case 'mute':
+          event.preventDefault();
           void rpc('player.toggle_mute').catch(() => {});
           break;
-        case 'KeyN':
+        case 'next':
+          event.preventDefault();
           void rpc('player.next').catch(() => {});
           break;
-        case 'KeyP':
+        case 'prev':
+          event.preventDefault();
           void rpc('player.prev').catch(() => {});
           break;
-        case 'KeyS':
+        case 'shuffle':
+          event.preventDefault();
           void rpc('player.toggle_shuffle').catch(() => {});
           break;
-        case 'KeyR':
+        case 'repeat':
+          event.preventDefault();
           void rpc('player.toggle_repeat').catch(() => {});
           break;
-        case 'KeyB': {
+        case 'loop': {
+          event.preventDefault();
           const clock = store.get('player.clock') as PlayerClock | undefined;
           const deck = store.get('player.deck') as PlayerDeck | undefined;
           const pos = extrapolatePosition(clock, deck?.duration ?? 0);
           void rpc('player.ab_cycle', { pos }).catch(() => {});
           break;
         }
-        case 'KeyQ':
+        case 'dislike': {
+          const urn = (store.get('player.now') as PlayerNow | undefined)?.track;
+          if (!urn) return;
+          event.preventDefault();
+          void rpc('library.dislike', { urn }).catch(() => {});
+          break;
+        }
+        case 'addToPlaylist': {
+          const urn = (store.get('player.now') as PlayerNow | undefined)?.track;
+          if (!urn) return;
+          event.preventDefault();
+          void rpc('ui.open_playlist_picker', { urn }).catch(() => {});
+          break;
+        }
+        case 'equalizer':
+          event.preventDefault();
+          void rpc('ui.toggle_sound').catch(() => {});
+          break;
+        case 'queue':
+          event.preventDefault();
           void rpc('ui.toggle_queue').catch(() => {});
           break;
-        case 'KeyL':
+        case 'lyrics':
+          event.preventDefault();
           void rpc('ui.toggle_lyrics').catch(() => {});
           break;
-        case 'Comma':
-        case 'Period': {
+        case 'lyPrev':
+        case 'lyNext': {
           const urn = activeSyncedLyricsUrn();
           if (!urn) return;
           event.preventDefault();
-          void rpc('lyrics.step_offset', { urn, direction: code === 'Period' ? 1 : -1 }).catch(
+          void rpc('lyrics.step_offset', { urn, direction: matched === 'lyNext' ? 1 : -1 }).catch(
             () => {},
           );
           break;
         }
-        case 'BracketLeft':
+        case 'sidebar':
+          event.preventDefault();
           void rpc('settings.desktop_toggle_sidebar').catch(() => {});
-          break;
-        case 'Escape':
-          void rpc('ui.close_overlay').catch(() => {});
           break;
       }
     };

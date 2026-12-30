@@ -26,17 +26,21 @@
   color: rgb(var(--ink) / 0.38);
 }
 
+.tr-comments__items {
+  display: flex;
+  flex-direction: column;
+}
+
 .tr-cmt-wrap {
   padding-bottom: 10px;
-  height: 100%;
   box-sizing: border-box;
-  contain: layout style paint;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
 }
 
 .tr-cmt {
   display: flex;
   gap: 12px;
-  height: 100%;
   box-sizing: border-box;
   padding: 13px 16px;
   border-radius: 16px;
@@ -201,11 +205,8 @@
   font-size: 13px;
   line-height: 1.48;
   color: rgb(var(--ink) / 0.72);
-  overflow: hidden;
   overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: pre-line;
   user-select: text;
 }
 

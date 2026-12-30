@@ -1,0 +1,156 @@
+.sh-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.sh-folders__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 10px 2px 12px;
+}
+
+.sh-folders__title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--ink) / 0.34);
+}
+
+.sh-folders__add {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.5);
+  cursor: pointer;
+}
+
+.sh-folders__add:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: var(--ui-text);
+}
+
+.sh-folder__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sh-folder__btn {
+  padding-right: 42px;
+}
+
+.sh-folder__chev {
+  position: absolute;
+  right: 10px;
+  display: inline-flex;
+  color: rgb(var(--ink) / 0.4);
+  transform: rotate(-90deg);
+  transition: transform 160ms var(--ease-apple);
+}
+
+.sh-folder__chev.is-open {
+  transform: rotate(0deg);
+}
+
+.sh-folder__acts {
+  position: absolute;
+  right: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.sh-folder__head:hover .sh-folder__acts,
+.sh-folder__head:focus-within .sh-folder__acts {
+  opacity: 1;
+}
+
+.sh-folder__act {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: rgb(var(--surface-hi) / 0.9);
+  color: rgb(var(--ink) / 0.6);
+  cursor: pointer;
+}
+
+.sh-folder__act:hover {
+  color: var(--ui-text);
+}
+
+.sh-folder__act.is-danger:hover {
+  color: rgb(var(--bad));
+}
+
+.sh-folder__edit {
+  padding: 2px 8px;
+  width: 100%;
+}
+
+.sh-folder__input {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--color-accent);
+  background: rgb(var(--ink) / 0.06);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  user-select: text;
+}
+
+.sh-folder__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 12px;
+}
+
+.sh-folder__empty {
+  padding: 4px 12px;
+  font-size: 11px;
+  color: rgb(var(--ink) / 0.35);
+}
+
+.sh-pin-folder {
+  position: absolute;
+  right: 30px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ui-subtle);
+  display: inline-grid;
+  place-items: center;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sh-pin-folder:focus-visible {
+  opacity: 1;
+}
+
+.sh-pin-folder:hover {
+  background: rgb(var(--ink) / 0.1);
+  color: var(--ui-text);
+}
+
+.sh-pin-wrap:hover .sh-pin-folder {
+  opacity: 1;
+}

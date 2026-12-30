@@ -1,7 +1,8 @@
 import { memo } from 'react';
+import { rpc, useSlice } from '../core';
 import type { LyricsPanelTab } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { CloseIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from '../ui';
+import { AudioLinesIcon, CloseIcon, ImageIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from '../ui';
 import { VideoToggle } from './VideoToggle';
 import './LyricsHeader.css';
 
@@ -11,6 +12,8 @@ export const LyricsHeader = memo(function LyricsHeader({
   hasVideo,
   tab,
   rightPanelOpen,
+  visualizerEnabled,
+  onOpenQuote,
   onSelectTab,
   onTogglePanel,
   onClose,
@@ -20,11 +23,14 @@ export const LyricsHeader = memo(function LyricsHeader({
   hasVideo: boolean;
   tab: LyricsPanelTab;
   rightPanelOpen: boolean;
+  visualizerEnabled: boolean;
+  onOpenQuote: () => void;
   onSelectTab: (tab: LyricsPanelTab) => void;
   onTogglePanel: () => void;
   onClose: () => void;
 }) {
   const t = useT();
+  const visStyle = useSlice('settings.desktop', (s) => s?.lyrics_visualizer_style ?? 'bars');
 
   return (
     <header className="ly-head">
@@ -52,6 +58,32 @@ export const LyricsHeader = memo(function LyricsHeader({
       </div>
 
       <div className="ly-head__cluster">
+        {visualizerEnabled && (
+          <button
+            type="button"
+            className="ly-glass-btn"
+            data-ui="lyrics-vis-switch"
+            aria-label={t('stLyricsVisStyle')}
+            title={visStyle === 'trap_nation' ? t('stLyricsVisBars') : t('stLyricsVisTrapNation')}
+            onClick={() =>
+              void rpc('settings.desktop_patch', {
+                lyrics_visualizer_style: visStyle === 'trap_nation' ? 'bars' : 'trap_nation',
+              }).catch(() => {})
+            }
+          >
+            <AudioLinesIcon size={15} />
+          </button>
+        )}
+        <button
+          type="button"
+          className="ly-glass-btn"
+          data-ui="lyrics-quote-card"
+          aria-label={t('lyQuoteCardTitle')}
+          title={t('lyQuoteCardTitle')}
+          onClick={onOpenQuote}
+        >
+          <ImageIcon size={15} />
+        </button>
         <VideoToggle urn={urn} isLocal={isLocal} hasVideo={hasVideo} className="ly-glass-btn" />
         <button
           type="button"

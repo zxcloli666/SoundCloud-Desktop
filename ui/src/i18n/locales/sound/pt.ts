@@ -66,4 +66,11 @@ export const soundPt = {
   sndEqPresetLimit: 'Até {count} predefinições',
   sndRateReset: 'Voltar para 1x',
   sndPitchReset: 'Redefinir tom',
+  sndTrimTitle: 'Recorte da faixa',
+  sndTrimStart: 'Início',
+  sndTrimEnd: 'Fim',
+  sndTrimSetStart: 'Definir início do recorte na posição atual',
+  sndTrimSetEnd: 'Definir fim do recorte na posição atual',
+  sndTrimReset: 'Redefinir recorte',
+  sndTrimRoomBypass: 'Ignorado na sala Juntos',
 } as const;

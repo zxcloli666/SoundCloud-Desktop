@@ -6,6 +6,10 @@ export function startRecognize(source: CaptureSource): Promise<null> {
   return rpc('recognize.start', { source });
 }
 
+export function pickRecognizeFile(title?: string): Promise<boolean> {
+  return rpc('ui.recognize_pick_file', title ? { title } : null);
+}
+
 export function stopRecognize(): Promise<null> {
   return rpc('recognize.stop');
 }

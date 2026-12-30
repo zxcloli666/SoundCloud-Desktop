@@ -267,4 +267,11 @@ export const importAr = {
   upSharingPrivate: 'خاص',
   syncMobileIpRestrictedTitle: 'أوقف SoundCloud المزامنة مؤقتا لهذه الشبكة',
   syncMobileIpRestrictedSub: 'تم تقييد شبكتك. حاول لاحقا أو غير الشبكة أو VPN.',
+  impTabSpotify: 'Spotify',
+  impTabVk: 'VK',
+  impSpotifyTitle: 'الاستيراد من Spotify عبر رمز OAuth',
+  impSpotifyHint: 'الصق رمز Spotify Bearer لتحميل المقاطع المعجب بها وقوائم التشغيل الخاصة.',
+  impSpotifyTokenPlaceholder: 'رمز Spotify OAuth',
+  impVkTitle: 'الاستيراد من VK Music عبر الرمز',
+  impVkTokenPlaceholder: 'رمز وصول VK',
 } as const;

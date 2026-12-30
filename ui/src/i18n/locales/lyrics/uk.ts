@@ -82,4 +82,12 @@ export const lyricsUk = {
   lySyncErrLowConfidence: 'Не вдалося зіставити текст з аудіо',
   lySyncErrSave: 'Не вдалося зберегти синхронізований текст',
   lySyncErrModelMissing: 'Модель синхронізації не завантажено',
+  lyQuoteCardTitle: 'Картка з цитатою',
+  lyQuoteCardSub: 'Виберіть до {max} рядків, щоб зберегти чи скопіювати зображення',
+  lyQuoteDownloadPng: 'Завантажити PNG',
+  lyQuoteSelectHint: 'Виберіть рядки ліворуч',
+  lyQuoteStyleAurora: 'Аврора',
+  lyQuoteStyleObsidian: 'Обсидіан',
+  lyQuoteStyleEditorial: 'Папір',
+  lyQuoteStyleVinyl: 'Вініл',
 };

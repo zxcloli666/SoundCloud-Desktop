@@ -28,6 +28,7 @@
 }
 
 .ui-seek--bar .ui-seek__rail {
+  position: relative;
   width: 100%;
   height: 4px;
   border-radius: 999px;
@@ -129,11 +130,13 @@
   position: absolute;
   top: -2px;
   bottom: -1px;
-  width: 1.5px;
+  left: 0;
+  width: 2px;
   border-radius: 2px;
   background: rgb(var(--ink) / 0.94);
   box-shadow: 0 0 6px var(--color-accent-glow);
   pointer-events: none;
+  will-change: transform;
 }
 
 html[data-perf="light"] .ui-seek__playhead {
@@ -206,6 +209,23 @@ html[data-perf="light"] .ui-seek__playhead {
 
 .ui-seek__ab::after {
   right: 0;
+}
+
+.ui-seek__trim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgb(var(--shade) / 0.48);
+  pointer-events: none;
+}
+
+.ui-seek__trim--start {
+  left: 0;
+  border-right: 2px solid rgb(var(--warn));
+}
+
+.ui-seek__trim--end {
+  border-left: 2px solid rgb(var(--warn));
 }
 
 .ui-seek--waveform .ui-seek__times {

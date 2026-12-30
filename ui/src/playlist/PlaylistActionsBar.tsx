@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
-import type { ExportFormat, PlaylistHeroView } from '../core/gen/rpc';
+import type { ExportEffects, ExportFormat, PlaylistHeroView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import {
   CopyIcon,
@@ -66,9 +66,10 @@ const PlaylistSaveLeaf = memo(function PlaylistSaveLeaf() {
     void rpc('ui.playlist_cancel_cache').catch(() => {});
   }, []);
   const onExportStart = useCallback(
-    (format: ExportFormat) => {
+    (format: ExportFormat, effects?: ExportEffects) => {
       void rpc('ui.playlist_export', {
         format,
+        effects,
         dialog: { title: t('savePickFolder') },
       }).catch(() => {});
     },

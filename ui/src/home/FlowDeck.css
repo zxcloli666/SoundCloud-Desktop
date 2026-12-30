@@ -136,6 +136,14 @@
   }
 }
 
+.fl-deck.is-sides-hidden .fl-deck__grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fl-deck.is-sides-hidden .fl-deck__center {
+  grid-column: 1;
+}
+
 [data-ui="app"][data-wall] [data-ui="soundwave"],
 [data-ui="app"][data-wall] [data-ui="home-shelf"] {
   overflow: hidden;

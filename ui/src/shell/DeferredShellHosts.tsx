@@ -19,6 +19,7 @@ import { StarMomentsHost } from '../star-moments';
 import { SuperlikeLimitHost } from '../superlike';
 import { MobileSyncBanner } from '../sync';
 import { TogetherHost } from '../together/TogetherPopover';
+import { CoverLightboxHost } from '../ui';
 import { UpdateChecker } from '../update';
 import { UploadTrackDialog } from '../upload';
 import { VoiceHost } from '../voice/VoiceHost';
@@ -44,6 +45,7 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
           </ProfileScope>
           <SelectionBar />
           <TrackContextMenuHost />
+          <CoverLightboxHost />
           <ProfileScope id="layout-context-menu">
             <LayoutContextMenuHost />
           </ProfileScope>

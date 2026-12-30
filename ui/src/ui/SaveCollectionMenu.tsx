@@ -1,6 +1,6 @@
 import { memo, useCallback, useRef, useState } from 'react';
 import { useSlice } from '../core';
-import type { CollectionSaveView, ExportFormat } from '../core/gen/rpc';
+import type { CollectionSaveView, ExportEffects, ExportFormat } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { ArrowDownToLineIcon, CheckIcon } from './Icons';
@@ -67,7 +67,7 @@ export const SaveCollectionMenu = memo(function SaveCollectionMenu({
   variant: 'rail' | 'pill';
   onCacheStart: () => void;
   onCacheCancel: () => void;
-  onExportStart: (format: ExportFormat) => void;
+  onExportStart: (format: ExportFormat, effects?: ExportEffects) => void;
   onExportCancel: () => void;
 }) {
   const t = useT();

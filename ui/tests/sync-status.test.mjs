@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createUiVite, uiPath } from './harness.mjs';
 
-const ALL_LANGS = ['en', 'ru', 'es', 'fr', 'ko', 'pt', 'tr', 'uk', 'de', 'ar'];
+const ALL_LANGS = ['en', 'ru', 'es', 'fr', 'ko', 'pt', 'tr', 'uk', 'de', 'ar', 'zh'];
 
 let vite;
 

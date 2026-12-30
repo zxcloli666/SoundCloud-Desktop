@@ -49,3 +49,53 @@ export function openPlaylistMenu(event: MouseEvent, urn: string, above = false) 
     above: above || null,
   }).catch(() => {});
 }
+
+export function openAlbumMenu(
+  event: MouseEvent,
+  opts: {
+    id: string;
+    title?: string;
+    artist?: string;
+    coverRaw?: string | null;
+    scPlaylistUrn?: string | null;
+    above?: boolean;
+  },
+) {
+  event.preventDefault();
+  event.stopPropagation();
+  const { x, y } = menuPoint(event);
+  void rpc('ui.menu_open_album', {
+    id: opts.id,
+    x,
+    y,
+    above: opts.above,
+    title: opts.title,
+    artist: opts.artist,
+    cover_raw: opts.coverRaw ?? undefined,
+    sc_playlist_urn: opts.scPlaylistUrn ?? undefined,
+  }).catch(() => {});
+}
+
+export function openArtistMenu(
+  event: MouseEvent,
+  opts: {
+    id: string;
+    kind: 'artist' | 'user';
+    name?: string;
+    avatarRaw?: string | null;
+    above?: boolean;
+  },
+) {
+  event.preventDefault();
+  event.stopPropagation();
+  const { x, y } = menuPoint(event);
+  void rpc('ui.menu_open_artist', {
+    id: opts.id,
+    kind: opts.kind,
+    x,
+    y,
+    above: opts.above,
+    name: opts.name,
+    avatar_raw: opts.avatarRaw ?? undefined,
+  }).catch(() => {});
+}

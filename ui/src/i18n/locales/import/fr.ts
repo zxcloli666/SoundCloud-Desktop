@@ -19,7 +19,7 @@ export const importFr = {
   impLinkPlaceholder: 'Collez un lien Spotify, YouTube ou Yandex Music...',
   impUnknownLink: 'Lien non reconnu',
   impTextPlaceholder: 'Artiste - Titre\nArtiste - Titre\n...',
-  impVkHint: 'Playlist VK : sélectionnez les titres, copiez, collez',
+  impVkHint: "Collez votre jeton d'accès VK Audio pour charger votre musique et vos playlists.",
   impNamePlaceholder: 'Nom de la playlist',
   impDefaultTitle: 'Importée',
   impStart: "Lancer l'import",
@@ -278,4 +278,12 @@ export const importFr = {
   syncMobileIpRestrictedTitle: 'SoundCloud a temporairement limité la synchro',
   syncMobileIpRestrictedSub:
     'Une limite touche votre réseau. Réessayez plus tard ou changez de réseau/VPN.',
+  impTabSpotify: 'Spotify',
+  impTabVk: 'VK',
+  impSpotifyTitle: 'Importer depuis Spotify via jeton OAuth',
+  impSpotifyHint:
+    'Collez votre jeton Bearer Spotify pour charger vos titres aimés et playlists privées.',
+  impSpotifyTokenPlaceholder: 'Jeton OAuth Spotify',
+  impVkTitle: 'Importer depuis VK Music via jeton',
+  impVkTokenPlaceholder: "Jeton d'accès VK",
 } as const;

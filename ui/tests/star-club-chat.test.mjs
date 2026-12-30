@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createUiVite } from './harness.mjs';
 
-const LOCALES = ['en', 'ru', 'tr', 'ko', 'pt', 'es', 'fr', 'uk', 'de', 'ar'];
+const LOCALES = ['en', 'ru', 'tr', 'ko', 'pt', 'es', 'fr', 'uk', 'de', 'ar', 'zh'];
 
 const STAR_CHAT_KEYS = [
   'chStarLocked',

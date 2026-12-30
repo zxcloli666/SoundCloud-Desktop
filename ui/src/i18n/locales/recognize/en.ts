@@ -38,4 +38,5 @@ export const recognizeEn = {
   recHistoryEmpty: 'No recognized tracks yet',
   recHistoryClear: 'Clear',
   recHistoryRemove: 'Remove from history',
+  recUploadFile: 'Recognize from audio file',
 } as const;

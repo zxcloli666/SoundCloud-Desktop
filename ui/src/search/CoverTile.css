@@ -134,6 +134,7 @@ html[data-perf="light"] .sr-tile__breath,
   transition: opacity 280ms var(--ease-apple);
 }
 
+.sr-tile.is-labeled .sr-tile__cap,
 .sr-tile:hover .sr-tile__cap,
 .sr-tile.is-active .sr-tile__cap,
 .sr-tile__hit:focus-visible ~ .sr-tile__cap,

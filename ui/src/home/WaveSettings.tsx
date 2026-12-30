@@ -6,6 +6,7 @@ import {
   AudioLinesIcon,
   Chip,
   HeartIcon,
+  ShieldIcon,
   SlidersIcon,
   WaveGenreFilter,
   WaveHideListenedToggle,
@@ -16,6 +17,7 @@ import './WaveSettings.css';
 export const WaveSettings = memo(function WaveSettings() {
   const t = useT();
   const hideLiked = useSlice('settings.core', (s) => s?.soundwave_hide_liked ?? false);
+  const noRemixes = useSlice('settings.core', (s) => s?.soundwave_no_remixes ?? false);
 
   const openVibe = useCallback(() => {
     void rpc('library.search_prefs', { mode: 'vibe' }).catch(() => {});
@@ -39,6 +41,16 @@ export const WaveSettings = memo(function WaveSettings() {
           label={t('homeHideLiked')}
           onClick={() =>
             void rpc('settings.patch', { soundwave_hide_liked: !hideLiked }).catch(() => {})
+          }
+        />
+        <Chip
+          toggle
+          active={noRemixes}
+          dataUi="wave-no-remixes"
+          icon={<ShieldIcon size={12} />}
+          label={t('homeNoRemixes')}
+          onClick={() =>
+            void rpc('settings.patch', { soundwave_no_remixes: !noRemixes }).catch(() => {})
           }
         />
         <WaveGenreFilter />

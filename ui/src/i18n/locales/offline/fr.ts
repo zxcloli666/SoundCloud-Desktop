@@ -125,4 +125,5 @@ export const offlineFr = {
   offErrorLoad: 'Impossible de charger la bibliothèque hors ligne',
   offErrorClearCache: 'Impossible de vider le cache',
   offNetCheck: 'Vérifier le réseau',
+  offExportCached: 'Exporter le cache',
 };

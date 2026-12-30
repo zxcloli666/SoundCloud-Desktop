@@ -19,6 +19,7 @@ import {
   UsersIcon,
 } from '../ui';
 import { EMPTY_LAYOUT_ITEMS, sameLayoutItems } from './SidebarChrome';
+import { FolderAssignMenu, SidebarFolders } from './SidebarFolders';
 import { useSidebarReorder } from './useSidebarReorder';
 
 const QUICK_META: Record<string, { label: MessageKey; icon: ReactNode }> = {
@@ -70,6 +71,7 @@ function QuickRow({
   collapsed,
   unpinLabel,
   onUnpin,
+  extraAction,
   exact = true,
   dragId,
   dragGroup,
@@ -83,6 +85,7 @@ function QuickRow({
   collapsed: boolean;
   unpinLabel?: string;
   onUnpin?: () => void;
+  extraAction?: ReactNode;
   exact?: boolean;
   dragId?: string;
   dragGroup?: string;
@@ -108,6 +111,7 @@ function QuickRow({
         <span className="sh-row__icon">{icon}</span>
         <span className={collapsed ? 'sh-row__label is-collapsed' : 'sh-row__label'}>{title}</span>
       </NavLink>
+      {!collapsed && extraAction}
       {!collapsed && onUnpin && unpinLabel && (
         <button
           type="button"
@@ -137,6 +141,7 @@ export const SidebarPins = memo(function SidebarPins({
   const [moreOpen, setMoreOpen] = useState(false);
   const drag = useSidebarReorder();
   const quickItems = useSlice('ui.layouts', (l) => l?.quick ?? EMPTY_LAYOUT_ITEMS, sameLayoutItems);
+  const folders = useSlice('settings.desktop', (s) => s?.playlist_folders ?? []);
   const pins = useSlice(
     'ui.layouts',
     (l): PinsView => ({
@@ -190,36 +195,41 @@ export const SidebarPins = memo(function SidebarPins({
           );
         })}
 
-        {pins.playlists.map((pl) => {
-          const cover = imageProxyUrl(pl.artwork_url, 't200x200');
-          return (
-            <QuickRow
-              key={pl.urn}
-              to={`/playlist/${encodeURIComponent(pl.urn)}`}
-              title={pl.title}
-              collapsed={collapsed}
-              unpinLabel={t('sidebarUnpin')}
-              dragId={pl.urn}
-              dragGroup="pl"
-              dragging={drag.draggingKey === `pl:${pl.urn}`}
-              dragOver={drag.overKey === `pl:${pl.urn}`}
-              onDragPointerDown={(e) => drag.beginDrag('pl', pl.urn, movePlaylist, e)}
-              onUnpin={() =>
-                void rpc('settings.desktop_unpin_playlist', { urn: pl.urn }).catch(() => {})
-              }
-              icon={
-                <SafeImg
-                  src={cover}
-                  alt=""
-                  className="sh-pin-cover"
-                  decoding="async"
-                  loading="lazy"
-                  fallback={<MusicNoteIcon size={16} />}
-                />
-              }
-            />
-          );
-        })}
+        <SidebarFolders collapsed={collapsed} playlists={pins.playlists} />
+
+        {pins.playlists
+          .filter((pl) => !folders.some((f) => f.playlist_urns.includes(pl.urn)))
+          .map((pl) => {
+            const cover = imageProxyUrl(pl.artwork_url, 't200x200');
+            return (
+              <QuickRow
+                key={pl.urn}
+                to={`/playlist/${encodeURIComponent(pl.urn)}`}
+                title={pl.title}
+                collapsed={collapsed}
+                unpinLabel={t('sidebarUnpin')}
+                extraAction={<FolderAssignMenu urn={pl.urn} folders={folders} />}
+                dragId={pl.urn}
+                dragGroup="pl"
+                dragging={drag.draggingKey === `pl:${pl.urn}`}
+                dragOver={drag.overKey === `pl:${pl.urn}`}
+                onDragPointerDown={(e) => drag.beginDrag('pl', pl.urn, movePlaylist, e)}
+                onUnpin={() =>
+                  void rpc('settings.desktop_unpin_playlist', { urn: pl.urn }).catch(() => {})
+                }
+                icon={
+                  <SafeImg
+                    src={cover}
+                    alt=""
+                    className="sh-pin-cover"
+                    decoding="async"
+                    loading="lazy"
+                    fallback={<MusicNoteIcon size={16} />}
+                  />
+                }
+              />
+            );
+          })}
 
         {pins.playlists.length > 0 && pins.artists.length > 0 && <div className="sh-pins__sep" />}
 

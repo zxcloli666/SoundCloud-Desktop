@@ -19,6 +19,7 @@ export type SeekPaintTargets = {
 export type SeekPaintCache = {
   lastPct: string;
   lastRatio: number;
+  lastPlayheadPx: number;
   lastRoundedPos: number;
   lastPlayedIdx: number;
   lastPreviewLow: number;
@@ -34,6 +35,7 @@ export function createSeekPaintCache(): SeekPaintCache {
   return {
     lastPct: '',
     lastRatio: -1,
+    lastPlayheadPx: -1,
     lastRoundedPos: -1,
     lastPlayedIdx: -1,
     lastPreviewLow: -1,
@@ -86,12 +88,18 @@ export function paintSeek(
   const pct = `${(ratio * 100).toFixed(3)}%`;
   const roundedPos = Math.round(activePos);
 
-  if (!cache || cache.lastPct !== pct) {
-    if (targets.playheadEl) targets.playheadEl.style.left = pct;
+  const barsWidth = targets.barsEl?.clientWidth ?? 0;
+  const playheadPx = barsWidth > 0 ? Math.round(ratio * Math.max(0, barsWidth - 2)) : -1;
+
+  if (!cache || cache.lastPct !== pct || cache.lastPlayheadPx !== playheadPx) {
+    if (targets.playheadEl && playheadPx >= 0) {
+      targets.playheadEl.style.transform = `translate3d(${playheadPx}px, 0, 0)`;
+    }
     if (targets.fillEl) targets.fillEl.style.transform = `scaleX(${ratio.toFixed(5)})`;
     if (cache) {
       cache.lastPct = pct;
       cache.lastRatio = ratio;
+      cache.lastPlayheadPx = playheadPx;
     }
   }
   if (targets.trackEl && (!cache || cache.lastRoundedPos !== roundedPos)) {

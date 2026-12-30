@@ -40,4 +40,5 @@ export const recognizeKo: Record<keyof typeof recognizeEn, string> = {
   recHistoryEmpty: '인식한 트랙이 아직 없습니다',
   recHistoryClear: '지우기',
   recHistoryRemove: '기록에서 삭제',
+  recUploadFile: '오디오 파일로 인식',
 };
