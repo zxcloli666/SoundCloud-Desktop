@@ -5,6 +5,7 @@
 }
 
 .ui-shelf__track {
+  user-select: none;
   display: flex;
   overflow-x: auto;
   overflow-y: hidden;

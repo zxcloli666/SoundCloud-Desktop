@@ -96,6 +96,50 @@ test('WaveTabs hooks wheel scroller with active hydration guard and directional 
   assert.equal(attrs.get('data-after'), false);
 });
 
+test('Shelves release vertical gestures and wheel input at their edges', async (ctx) => {
+  const { bindShelfWheel } = await vite.ssrLoadModule('/src/ui/chipStrip.ts');
+  const row = Object.assign(new EventTarget(), {
+    scrollWidth: 450,
+    clientWidth: 200,
+    scrollLeft: 0,
+  });
+  const wheel = (element, deltaY, shiftKey = false) => {
+    const event = Object.assign(new Event('wheel', { cancelable: true }), {
+      deltaY,
+      deltaMode: 0,
+      deltaX: 0,
+      shiftKey,
+    });
+    element.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  const old = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = () => ({ direction: 'ltr' });
+  ctx.after(() => {
+    if (old) globalThis.getComputedStyle = old;
+    else delete globalThis.getComputedStyle;
+  });
+  const unbind = bindShelfWheel(row);
+  assert.equal(wheel(row, 100), false);
+  assert.equal(wheel(row, -100, true), false);
+  assert.equal(wheel(row, 100, true), true);
+  assert.equal(row.scrollLeft, 100);
+  unbind();
+  const releaseChips = bindShelfWheel(row, row);
+  assert.equal(wheel(row, -100), true);
+  assert.equal(row.scrollLeft, 0);
+  releaseChips();
+  assert.equal(wheel(row, 100), false);
+  row.scrollLeft = 100;
+  const activity = new EventTarget();
+  const release = bindShelfWheel(row, activity);
+  assert.equal(wheel(activity, 150), true);
+  assert.equal(wheel(activity, 20), false);
+  assert.equal(wheel(activity, -20), true);
+  release();
+  assert.equal(wheel(activity, -20), false);
+});
+
 test('Window controls stay unfocusable so Space toggles playback instead of minimizing', () => {
   const titlebar = readFileSync(uiPath('src/shell/Titlebar.tsx'), 'utf8');
   const runtime = readFileSync(uiPath('src/shell/ShellRuntime.tsx'), 'utf8');

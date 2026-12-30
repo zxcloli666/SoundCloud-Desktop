@@ -1,3 +1,4 @@
+import { nextVisibleFrame } from '../core/visibility';
 import { rpc } from './rpc';
 import { watchSlice } from './useSlice';
 
@@ -15,6 +16,8 @@ export function bindScrollSync(
   let disposed = false;
   let restoring = true;
   let applying = false;
+  let restoreFrame: (() => void) | null = null;
+  let appliedFrame: (() => void) | null = null;
   let target = 0;
   let lastSent = -1;
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -25,6 +28,8 @@ export function bindScrollSync(
 
   const endRestore = () => {
     restoring = false;
+    restoreFrame?.();
+    restoreFrame = null;
     if (stopWatch) {
       stopWatch();
       stopWatch = null;
@@ -45,24 +50,36 @@ export function bindScrollSync(
 
   const applyTarget = () => {
     if (disposed || !restoring || target <= 0) return;
-    if (Math.abs(el.scrollTop - target) <= 1) {
-      lastSent = Math.round(el.scrollTop);
+    const top = el.scrollTop;
+    if (Math.abs(top - target) <= 1) {
+      lastSent = Math.round(top);
       endRestore();
       return;
     }
     const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
     if (maxScroll <= 0) return;
     const clamped = Math.min(target, maxScroll);
+    if (Math.abs(top - clamped) < 0.5) return;
     applying = true;
     el.scrollTop = clamped;
-    onRestored?.();
-    lastSent = Math.round(el.scrollTop);
-    requestAnimationFrame(() => {
+    lastSent = Math.round(clamped);
+    appliedFrame?.();
+    appliedFrame = nextVisibleFrame(() => {
+      appliedFrame = null;
       applying = false;
+      if (!disposed) onRestored?.();
     });
     if (maxScroll >= target - 1) {
       endRestore();
     }
+  };
+
+  const scheduleRestore = () => {
+    if (disposed || !restoring || restoreFrame) return;
+    restoreFrame = nextVisibleFrame(() => {
+      restoreFrame = null;
+      applyTarget();
+    });
   };
 
   const onUserInput = () => {
@@ -100,14 +117,14 @@ export function bindScrollSync(
       return;
     }
     target = desired;
-    applyTarget();
+    scheduleRestore();
     if (restoring && !ro) {
-      ro = new ResizeObserver(() => applyTarget());
+      ro = new ResizeObserver(scheduleRestore);
       ro.observe(el);
       if (el.firstElementChild) ro.observe(el.firstElementChild);
       mo = new MutationObserver(() => {
         if (el.firstElementChild) ro?.observe(el.firstElementChild);
-        applyTarget();
+        scheduleRestore();
       });
       mo.observe(el, { childList: true, subtree: true });
       restoreDeadline = setTimeout(endRestore, RESTORE_TIMEOUT_MS);
@@ -120,6 +137,7 @@ export function bindScrollSync(
 
   return () => {
     disposed = true;
+    appliedFrame?.();
     endRestore();
     if (saveTimer !== null) {
       clearTimeout(saveTimer);

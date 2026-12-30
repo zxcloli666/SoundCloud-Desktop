@@ -77,3 +77,33 @@ export function formatDateShort(iso: string | null | undefined, lang = 'en'): st
     return new Date(parsed).toLocaleDateString();
   }
 }
+
+const PENDING_SEEK_MS = 500;
+
+export type PendingSeek = {
+  pos: number;
+  setAtMs: number;
+  clockAtMs: number;
+};
+
+export function resolvePendingSeek(
+  s: { pendingSeek: PendingSeek | null; clock: PlayerClock | undefined },
+  nowMs: number,
+  dur: number,
+): number | null {
+  const pending = s.pendingSeek;
+  if (!pending) return null;
+  if (nowMs - pending.setAtMs >= PENDING_SEEK_MS) {
+    s.pendingSeek = null;
+    return null;
+  }
+  const curClock = s.clock;
+  if (curClock && curClock.at !== pending.clockAtMs) {
+    const clockPos = extrapolatePosition(curClock, dur, nowMs);
+    if (Math.abs(clockPos - pending.pos) <= 1.5) {
+      s.pendingSeek = null;
+      return null;
+    }
+  }
+  return pending.pos;
+}

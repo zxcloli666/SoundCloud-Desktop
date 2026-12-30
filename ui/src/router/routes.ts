@@ -53,6 +53,19 @@ function decode(part: string): string {
   }
 }
 
+function profileUrn(id: string): string {
+  const clean = id.trim();
+  const bare = clean.replace(/^(?:soundcloud|scd):users:/, '');
+  if (bare.startsWith('scd_')) return `scd:users:${bare}`;
+  if (clean && !clean.includes(':')) return `soundcloud:users:${clean}`;
+  return clean;
+}
+
+export function profileRoute(userId: string): string | null {
+  const urn = profileUrn(userId);
+  return urn ? `/user/${encodeURIComponent(urn)}` : null;
+}
+
 export function normalizePathname(raw: string): string {
   const path = (raw.split('?')[0] ?? '/').split('#')[0] ?? '/';
   if (path === '/' || path === '/index.html') return '/';
@@ -121,7 +134,7 @@ export function matchRoute(rawPathname: string): RouteMatch {
       if (second) return { kind: 'playlist', page: 'playlist', urn: decode(second) };
       return { kind: 'library', page: 'library' };
     case 'user':
-      if (second) return { kind: 'user', page: 'user', urn: decode(second) };
+      if (second) return { kind: 'user', page: 'user', urn: profileUrn(decode(second)) };
       return { kind: 'home', page: 'home' };
     case 'artist':
       if (second) return { kind: 'artist', page: 'artist', id: decode(second) };

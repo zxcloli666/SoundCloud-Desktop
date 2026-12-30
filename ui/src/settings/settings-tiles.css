@@ -18,12 +18,11 @@
 }
 
 .set-tip {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: -10px;
-  z-index: 30;
+  position: fixed;
+  z-index: 110;
   width: max-content;
-  max-width: 280px;
+  max-width: min(280px, 100vw - 16px);
+  overflow-wrap: anywhere;
   padding: 9px 11px;
   border: 1px solid var(--shell-line-hi);
   border-radius: 10px;
@@ -35,17 +34,6 @@
   line-height: 1.45;
   white-space: normal;
   pointer-events: none;
-  opacity: 0;
-  transform: translateY(2px);
-  transition:
-    opacity 120ms,
-    transform 120ms;
-}
-
-.set-info:hover .set-tip,
-.set-info:focus-visible .set-tip {
-  opacity: 1;
-  transform: none;
 }
 
 .set-star-badge {

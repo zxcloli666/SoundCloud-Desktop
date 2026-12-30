@@ -8,6 +8,8 @@ import {
   useState,
 } from 'react';
 import { isPageVisible, subscribeVisibility } from '../core';
+import { observeScroll } from '../core/scrollFrame';
+import { sliceRange } from './sliceRange';
 import './VirtualList.css';
 
 export type VirtualGridProps<T> = {
@@ -27,20 +29,6 @@ export type VirtualGridProps<T> = {
 
 type Range = { start: number; end: number };
 type GridMeasure = { cols: number; colWidth: number };
-
-function sliceRange(
-  scrollTop: number,
-  viewport: number,
-  rows: number,
-  stride: number,
-  over: number,
-) {
-  if (rows === 0 || stride <= 0) return { start: 0, end: 0 };
-  const start = Math.max(0, Math.floor(scrollTop / stride) - over);
-  const count = Math.ceil(Math.max(viewport, stride) / stride);
-  const end = Math.min(rows, start + count + over * 2);
-  return { start, end };
-}
 
 type WindowProps<T> = {
   items: ReadonlyArray<T>;
@@ -158,21 +146,23 @@ export function VirtualGrid<T>({
     viewportRef.current = el.clientHeight;
   }, [gap, minColumnWidth, useMainScroll]);
 
-  const update = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    let scrollTop = el.scrollTop;
-    let viewport = viewportRef.current || el.clientHeight;
-    if (useMainScroll && mainRef.current) {
-      scrollTop = Math.max(0, mainRef.current.scrollTop - offsetTopRef.current);
-      viewport = viewportRef.current || mainRef.current.clientHeight;
-    }
-    const nextRows = Math.ceil(items.length / grid.cols);
-    const next = sliceRange(scrollTop, viewport, nextRows, stride, overscan);
-    if (rangeRef.current.start === next.start && rangeRef.current.end === next.end) return;
-    rangeRef.current = next;
-    setRange(next);
-  }, [grid.cols, items.length, stride, overscan, useMainScroll]);
+  const update = useCallback(
+    (view?: { top: number; height: number }) => {
+      const el = scrollerRef.current;
+      if (!el) return;
+      const main = useMainScroll ? mainRef.current : null;
+      const target = main ?? el;
+      const top = view?.top ?? target.scrollTop;
+      const scrollTop = main ? Math.max(0, top - offsetTopRef.current) : top;
+      const viewport = view?.height ?? (viewportRef.current || target.clientHeight);
+      const nextRows = Math.ceil(items.length / grid.cols);
+      const next = sliceRange(scrollTop, viewport, nextRows, stride, overscan);
+      if (rangeRef.current.start === next.start && rangeRef.current.end === next.end) return;
+      rangeRef.current = next;
+      setRange(next);
+    },
+    [grid.cols, items.length, stride, overscan, useMainScroll],
+  );
 
   useLayoutEffect(() => {
     measure();
@@ -184,27 +174,15 @@ export function VirtualGrid<T>({
     if (!el) return;
     measure();
     const scrollTarget = useMainScroll ? (mainRef.current ?? el) : el;
-    let raf = 0;
     let dirty = false;
-    const flush = () => {
-      raf = 0;
-      dirty = false;
-      update();
-      if (
-        onNearEndRef.current &&
-        scrollTarget.scrollHeight - scrollTarget.clientHeight - scrollTarget.scrollTop <
-          Math.max(420, scrollTarget.clientHeight * 0.6)
-      ) {
-        onNearEndRef.current();
-      }
-    };
-    const onScroll = () => {
+    const stop = observeScroll(scrollTarget, (view) => {
       if (!isPageVisible()) {
         dirty = true;
         return;
       }
-      if (raf === 0) raf = requestAnimationFrame(flush);
-    };
+      update(view);
+      if (view.remaining < Math.max(420, view.height * 0.6)) onNearEndRef.current?.();
+    });
     const onResize = () => {
       if (!isPageVisible()) {
         dirty = true;
@@ -214,17 +192,15 @@ export function VirtualGrid<T>({
       update();
     };
     const unsubVis = subscribeVisibility((visible) => {
-      if (!visible) {
-        if (raf !== 0) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-          dirty = true;
-        }
-        return;
-      }
-      if (dirty) {
+      if (visible && dirty) {
+        dirty = false;
         measure();
-        flush();
+        update();
+        if (
+          scrollTarget.scrollHeight - scrollTarget.clientHeight - scrollTarget.scrollTop <
+          Math.max(420, scrollTarget.clientHeight * 0.6)
+        )
+          onNearEndRef.current?.();
       }
     });
     const ro = new ResizeObserver(onResize);
@@ -233,12 +209,10 @@ export function VirtualGrid<T>({
       ro.observe(el);
       if (scrollTarget.firstElementChild) ro.observe(scrollTarget.firstElementChild);
     }
-    scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       unsubVis();
       ro.disconnect();
-      scrollTarget.removeEventListener('scroll', onScroll);
-      if (raf !== 0) cancelAnimationFrame(raf);
+      stop();
     };
   }, [measure, update, useMainScroll]);
 

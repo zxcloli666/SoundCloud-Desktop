@@ -1,6 +1,7 @@
 import { memo, type RefObject, useImperativeHandle, useRef, useState } from 'react';
 import { isPageVisible, rpc, useSlice } from '../core';
 import type { SettingsSearchHit, SettingsSearchView } from '../core/gen/rpc';
+import { nextVisibleFrame } from '../core/visibility';
 import { useT } from '../i18n';
 import { AudioLinesIcon, KeyboardIcon, MicIcon, MoonIcon, SlidersIcon, SparklesIcon } from '../ui';
 import { SettingsButton } from './primitives';
@@ -67,15 +68,16 @@ export function revealHit(hit: SettingsSearchHit) {
       return targets.some((needle) => text.includes(needle));
     }) as HTMLElement | undefined;
     if (match) {
-      match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      match.closest('.set-stack')?.setAttribute('data-revealed', '');
       match.classList.add('set-flash');
+      match.scrollIntoView({ behavior: 'instant', block: 'center' });
       setTimeout(() => match.classList.remove('set-flash'), 1700);
       return;
     }
     tries += 1;
-    if (tries < 6) requestAnimationFrame(check);
+    if (tries < 6) nextVisibleFrame(check);
   };
-  requestAnimationFrame(check);
+  nextVisibleFrame(check);
 }
 
 export const SettingsSearchPane = memo(function SettingsSearchPane({

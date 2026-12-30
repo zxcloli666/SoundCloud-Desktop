@@ -2,7 +2,9 @@ import type { ReactNode } from 'react';
 import type { HotkeyAction } from '../../core/gen/rpc';
 import type { MessageKey } from '../../i18n';
 import {
+  DislikeIcon,
   HeartIcon,
+  ListPlusIcon,
   MiniPlayerIcon,
   NextIcon,
   PinIcon,
@@ -47,6 +49,8 @@ export const HOTKEY_ACTIONS: ReadonlyArray<{
   { id: 'volume_up', labelKey: 'stHkVolUp', icon: <VolumeIcon size={13} level={80} /> },
   { id: 'volume_down', labelKey: 'stHkVolDown', icon: <VolumeIcon size={13} level={25} /> },
   { id: 'mute', labelKey: 'stHkMute', icon: <VolumeIcon size={13} level={0} /> },
+  { id: 'dislike', labelKey: 'dislike', icon: <DislikeIcon size={13} /> },
+  { id: 'add_to_playlist', labelKey: 'addToPlaylist', icon: <ListPlusIcon size={13} /> },
   { id: 'like', labelKey: 'stHkLike', icon: <HeartIcon size={13} /> },
   { id: 'seek_forward', labelKey: 'stHkSeekFwd', icon: <NextIcon size={13} /> },
   { id: 'seek_back', labelKey: 'stHkSeekBack', icon: <PrevIcon size={13} /> },
@@ -67,6 +71,8 @@ export const ACTION_LABEL_MAP: Record<HotkeyAction, MessageKey> = {
   volume_down: 'stHkVolDown',
   mute: 'stHkMute',
   like: 'stHkLike',
+  dislike: 'dislike',
+  add_to_playlist: 'addToPlaylist',
   seek_forward: 'stHkSeekFwd',
   seek_back: 'stHkSeekBack',
   mini_player_toggle: 'stHkMiniToggle',

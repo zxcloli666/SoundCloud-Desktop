@@ -9,8 +9,10 @@ import {
 } from 'react';
 import { bindScrollSync } from '../core';
 import type { UiScroll } from '../core/gen/rpc';
+import { observeScroll } from '../core/scrollFrame';
 import * as store from '../core/store';
 import { normalizePathname } from '../router';
+import { sliceRange } from './sliceRange';
 import './VirtualList.css';
 
 export { VirtualGrid, type VirtualGridProps } from './VirtualGrid';
@@ -40,20 +42,6 @@ function savedOffset(useMainScroll: boolean): number {
   if (!saved || saved.pathname !== pathname) return 0;
   const raw = useMainScroll ? saved.page_top : saved.list_top;
   return Number.isFinite(raw) && raw > 0 ? Math.round(raw) : 0;
-}
-
-function sliceRange(
-  scrollTop: number,
-  viewport: number,
-  rows: number,
-  stride: number,
-  over: number,
-) {
-  if (rows === 0 || stride <= 0) return { start: 0, end: 0 };
-  const start = Math.max(0, Math.floor(scrollTop / stride) - over);
-  const count = Math.ceil(Math.max(viewport, stride) / stride);
-  const end = Math.min(rows, start + count + over * 2);
-  return { start, end };
 }
 
 export function VirtualList<T>({
@@ -127,23 +115,22 @@ export function VirtualList<T>({
     viewportRef.current = el.clientHeight;
   }, [useMainScroll]);
 
-  const update = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    let scrollTop = el.scrollTop;
-    let viewport = viewportRef.current || el.clientHeight;
-    if (useMainScroll) {
-      const main = mainRef.current;
-      if (main) {
-        scrollTop = Math.max(0, main.scrollTop - offsetTopRef.current);
-        viewport = viewportRef.current || main.clientHeight;
-      }
-    }
-    const next = sliceRange(scrollTop, viewport, total, stride, effectiveOverscan);
-    if (rangeRef.current.start === next.start && rangeRef.current.end === next.end) return;
-    rangeRef.current = next;
-    setRange(next);
-  }, [total, stride, effectiveOverscan, useMainScroll]);
+  const update = useCallback(
+    (view?: { top: number; height: number }) => {
+      const el = scrollerRef.current;
+      if (!el) return;
+      const main = useMainScroll ? mainRef.current : null;
+      const target = main ?? el;
+      const top = view?.top ?? target.scrollTop;
+      const scrollTop = main ? Math.max(0, top - offsetTopRef.current) : top;
+      const viewport = view?.height ?? (viewportRef.current || target.clientHeight);
+      const next = sliceRange(scrollTop, viewport, total, stride, effectiveOverscan);
+      if (rangeRef.current.start === next.start && rangeRef.current.end === next.end) return;
+      rangeRef.current = next;
+      setRange(next);
+    },
+    [total, stride, effectiveOverscan, useMainScroll],
+  );
   const updateRef = useRef(update);
   updateRef.current = update;
 
@@ -170,22 +157,10 @@ export function VirtualList<T>({
       ? (el.closest<HTMLElement>('[data-ui="main"], main') ?? el)
       : el;
     if (useMainScroll) mainRef.current = scrollTarget === el ? null : scrollTarget;
-    let raf = 0;
-    const onScroll = () => {
-      if (raf === 0) {
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          update();
-          if (
-            onNearEndRef.current &&
-            scrollTarget.scrollHeight - scrollTarget.clientHeight - scrollTarget.scrollTop <
-              Math.max(360, scrollTarget.clientHeight * 0.5)
-          ) {
-            onNearEndRef.current();
-          }
-        });
-      }
-    };
+    const stop = observeScroll(scrollTarget, (view) => {
+      update(view);
+      if (view.remaining < Math.max(360, view.height * 0.5)) onNearEndRef.current?.();
+    });
     const onResize = (entries: ResizeObserverEntry[]) => {
       const box = entries[0]?.contentRect;
       if (box && box.height > 0 && !useMainScroll) {
@@ -207,11 +182,9 @@ export function VirtualList<T>({
       ro.observe(el);
       if (scrollTarget.firstElementChild) ro.observe(scrollTarget.firstElementChild);
     }
-    scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       ro.disconnect();
-      scrollTarget.removeEventListener('scroll', onScroll);
-      if (raf !== 0) cancelAnimationFrame(raf);
+      stop();
     };
   }, [effectiveOverscan, fullOverscan, measure, stride, total, update, useMainScroll]);
 
